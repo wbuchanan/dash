@@ -387,7 +387,12 @@ assert strpos(`"`q4ipy'"', `"`c(tmpdir)'"') == 1
 python: _q4_old = __import__("os").environ.get("IPYTHONDIR")
 python: __import__("os").environ["IPYTHONDIR"] = __import__("sfi").Macro.getLocal("q4ipy")
 python: __import__("sfi").Macro.setLocal("q4f", __import__("os").path.join(__import__("os").path.abspath(__import__("os").environ["IPYTHONDIR"]), "profile_default", "startup", "60-dash-notebook.py"))
-assert strpos(`"`q4f'"', `"`c(tmpdir)'"') == 1
+// q4f is os.path.abspath's, so it is held against c(tmpdir) normalised the
+// same way: the certification runner's c(tmpdir) holds a double slash
+// (".../T//dash_cert...", measured 19nov2026), which abspath folds.
+local q4t `"`c(tmpdir)'"'
+python: __import__("sfi").Macro.setLocal("q4tn", __import__("os").path.abspath(__import__("sfi").Macro.getLocal("q4t")))
+assert strpos(`"`q4f'"', `"`q4tn'"') == 1
 python: __import__("sfi").Macro.setLocal("q4ok", "1" if __import__("os").path.realpath(__import__("sfi").Macro.getLocal("q4f")).startswith(__import__("os").path.realpath(__import__("sfi").Macro.getLocal("q4ipy"))) and __import__("os").path.realpath(__import__("sfi").Macro.getLocal("q4ipy")).startswith(__import__("os").path.realpath(__import__("sfi").Macro.getLocal("nbwork"))) else "0")
 assert "`q4ok'" == "1"
 capture findfile dash_magic.py

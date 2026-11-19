@@ -105,8 +105,9 @@ class TestArgv:
         assert "globals().pop" in body
         disp = "\n".join(_program(ado, "dash"))
         # after build, serve and the plot route; 3 -> 4: and after dash
-        # image, which checks its file in Python (WP-33 33-06)
-        assert disp.count("_dash_py_tidy") == 4
+        # image, which checks its file in Python (WP-33 33-06); 4 -> 5: and
+        # after dash notebook, which loads the magics in Python (WP-51 NB-7)
+        assert disp.count("_dash_py_tidy") == 5
         # the render's own names go as soon as the run is over
         ren = "\n".join(_program(ado, "_dash_do_render"))
         assert ren.index("'_dash_render_ns', '_dash_priv_argv'") > \

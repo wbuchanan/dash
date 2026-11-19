@@ -160,7 +160,9 @@ class TestTheInstrumentation:
     def test_the_real_sources_are_probed_once_each(self, m):
         units = m.inventory(_ROOT)
         seen = {}
-        for f in ("dash.ado", "dash_setup.ado"):
+        # Flipped (WP-51 NB-2): every file of ADO_FILES, which gained
+        # _dash_skip.ado; was the two files dash.ado and dash_setup.ado.
+        for f in m.ADO_FILES:
             with open(os.path.join(_ROOT, f), encoding="utf-8") as fh:
                 _out, names, _b = m.instrument_ado(fh.read())
             seen[f] = names
@@ -326,6 +328,8 @@ class TestReadingTheHits:
         repo.mkdir()
         (repo / "dash.ado").write_text(_ADO, encoding="utf-8")
         (repo / "dash_setup.ado").write_text("", encoding="utf-8")
+        # WP-51 NB-2: ADO_FILES names _dash_skip.ado too.
+        (repo / "_dash_skip.ado").write_text("", encoding="utf-8")
         (repo / "dash_parse.mata").write_text(_MATA, encoding="utf-8")
         work = tmp_path / "work"
         work.mkdir()
@@ -350,6 +354,8 @@ class TestPrepare:
         (repo / "dash.ado").write_text(_ADO, encoding="utf-8")
         (repo / "dash_setup.ado").write_text(
             "program define dash_setup\n    syntax\nend\n", encoding="utf-8")
+        # WP-51 NB-2: ADO_FILES names _dash_skip.ado too.
+        (repo / "_dash_skip.ado").write_text("", encoding="utf-8")
         (repo / "dash_parse.mata").write_text(_MATA, encoding="utf-8")
         (repo / "test" / "run_all_cscripts.do").write_text(_RUNNER,
                                                            encoding="utf-8")
