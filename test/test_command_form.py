@@ -110,7 +110,11 @@ class TestTheDisplayRule:
                 owner = m.group(1)
             if "dash__display" in l.split("//", 1)[0]:
                 hits.add(owner)
-        assert hits == {"_dash_browser_wanted", "_dash_dashboard_browser"}
+        # Flipped (WP-51 NB-3): the notebook decider _dash_notebook_wanted
+        # reads the seam too, as index.md's interface for it says (its
+        # r(quiet) follows _dash_display_on's answer); it is a decider.
+        assert hits == {"_dash_browser_wanted", "_dash_dashboard_browser",
+                        "_dash_notebook_wanted"}
         shipped = (glob.glob(os.path.join(_ROOT, "*.sthlp"))
                    + glob.glob(os.path.join(_ROOT, "*.pkg"))
                    + [os.path.join(_ROOT, f) for f in
