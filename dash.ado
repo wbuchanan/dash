@@ -262,8 +262,10 @@ program define _dash_result, rclass
     if `: length local _gn' {
         // WP-51 NB-4 (P4-12): a notebook kernel has no Graph window, so
         // the note is printed outside one only.  The line binds no name
-        // and touches no r().
+        // and touches no r().  The guards run first, as before every
+        // python: line (test_dependency_guards TestTheGuardOrder).
         _dash_require_python
+        _dash_require_deps
         python: __import__("sfi").Macro.setLocal("_nb_k", "1" if getattr(__import__("sys").modules.get("_dash_render_export"), "_dash_nb_kernel", lambda: False)() else "0")
         if "`_nb_k'" != "1" {
             mata: _dash_note("dash: graph export writes the graph in Stata's Graph window, not this dashboard; graphs in memory: ", st_local("_gn"), "")
