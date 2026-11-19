@@ -23,11 +23,23 @@ module reads no file (index PD-51.3).  Only the standard library is imported
 at module level (index PD-51.4), so the rewriter runs, and is tested,
 without IPython.
 
+The IPython part (NB-5), loaded by ``%load_ext dash_magic`` or ``dash
+notebook``: one ``dash`` magic, line and cell (``%dash <command>``,
+``%%dash``), which rewrites its Stata text and runs it through pystata's
+own ``%%stata``/``%stata``, then shows the pages dash queued; the switch
+``%dash on|off|status``; and a cleanup input transformer that, while the
+switch is on, gives every ``%%stata`` cell and ``%stata`` line to the
+magic, and always strips ``-nodash``.  IPython, sfi and pystata are
+imported or looked up inside functions only.
+
 Interface (index "Interfaces"): Statement, Event, RewriteResult,
 EVENT_KINDS, split_statements(text), strip_prefixes(masked, pos),
-rewrite_cell(text, *, first_line=1), rewrite_line(text).
+rewrite_cell(text, *, first_line=1), rewrite_line(text); DashSession,
+SESSION, set_switch(on, *, announce=True), load_ipython_extension(ip),
+unload_ipython_extension(ip).
 """
 import re
+import sys
 from dataclasses import dataclass
 
 
@@ -607,3 +619,320 @@ def rewrite_line(text):
         raise ValueError("rewrite_line takes one line")
     got = rewrite_cell(text)
     return RewriteResult(got.text + end, got.events)
+
+
+# ---- the IPython part (NB-5): the magics, the switch, the transformer ----
+# IPython, sfi and pystata are imported or looked up inside the functions
+# that use them (index PD-51.4): the module itself loads the standard
+# library alone.
+
+
+@dataclass
+class DashSession:
+    """The kernel's dash state (index A-51-05.1): the switch, and whether
+    the notice N1 has been shown."""
+    switch: bool = False
+    n1_shown: bool = False
+
+
+SESSION = DashSession()
+
+# The index's exact text (TR-51-05.2); tests pin it literally.
+N1 = ("dash: from here on, twoway graphs in %%stata cells are drawn by dash.\n"
+      "      graph export, combine, save and display cannot use a graph dash\n"
+      "      draws, so in these cells they are skipped, with a note below the\n"
+      "      graphs.  Each graph carries the data it plots into the notebook.\n"
+      "      Run a cell as %%stata -nodash to have Stata draw it; %dash off\n"
+      "      turns dash off.  A notebook you did not run yourself shows its\n"
+      "      graphs once you trust it.")
+OFF = "dash: off; %%stata cells are drawn by Stata again."
+STATUS_OFF = ("dash: the switch is off; %%dash cells and %dash lines are "
+              "drawn by dash.")
+DISPLAY = {
+    "": "dash: graphs are shown in the notebook (global dash_nbdisplay: "
+        "embed).",
+    "text": "dash: graphs are shown as a line of text (global "
+            "dash_nbdisplay: text).",
+    "browser": "dash: graphs are shown in a browser window (global "
+               "dash_nbdisplay: browser).",
+}
+BAD_DISPLAY = ('dash: global dash_nbdisplay must be empty, text or browser, '
+               'not "{value}".')
+NO_PYSTATA = ("dash: run stata_setup.config() first; %%dash runs its cell "
+              "through pystata's %%stata.")
+IPY_OLD = "dash notebook needs IPython 8 or later; this kernel has {version}."
+WAY = {"switch-cell": "run the cell as %%stata -nodash, or turn dash off "
+                      "with %dash off",
+       "switch-line": "run the line as %stata -nodash, or turn dash off "
+                      "with %dash off",
+       "cell": "run the cell as %%stata",
+       "line": "run the line with %stata"}
+
+#: The first token --switch of the magic's line (D-51-05.b).
+_SWITCH = re.compile(r"[ \t]*--switch(?:[ \t]+|$)")
+#: The transformer's patterns (D-51-05.d).
+_CELL_STATA = re.compile(r"%%stata(?=[ \t]|\r?\n|$)")
+_NODASH = re.compile(r"[ \t]+-nodash(?=[ \t]|\r?\n|$)")
+_LINE_STATA = re.compile(
+    r"(?P<ind>[ \t]*)%stata(?P<rest>[ \t][^\r\n]*|)(?P<nl>\r?\n?)")
+_LEAD_NODASH = re.compile(r"[ \t]+-nodash(?=[ \t]|$)")
+
+
+def set_switch(on, *, announce=True):
+    """Turn the switch on or off (``%dash on|off``; 51-06's ``dash
+    notebook, on`` and the preference).  With *announce*, on prints N1 and
+    marks it shown, off prints the off line; without, nothing prints."""
+    SESSION.switch = bool(on)
+    if not announce:
+        return
+    if SESSION.switch:
+        print(N1)
+        SESSION.n1_shown = True
+    else:
+        print(OFF)
+
+
+def _global(name):
+    """Stata's global *name* through sfi, or "" when sfi is not there yet
+    (before ``stata_setup.config()``) or the read fails."""
+    try:
+        sfi = sys.modules.get("sfi") or __import__("sfi")
+        value = sfi.Macro.getGlobal(name)
+    except Exception:
+        return ""
+    return value if isinstance(value, str) else ""
+
+
+def _set_global(name, value):
+    """Set Stata's global *name* through sfi; nothing when it fails."""
+    try:
+        sfi = sys.modules.get("sfi") or __import__("sfi")
+        sfi.Macro.setGlobal(name, value)
+    except Exception:
+        pass
+
+
+def _display_line():
+    """``%dash status``'s last line: how ``$dash_nbdisplay`` shows graphs,
+    or the refusal the next dash command would print (D-51-05.l)."""
+    value = _global("dash_nbdisplay")
+    if value in DISPLAY:
+        return DISPLAY[value]
+    return BAD_DISPLAY.format(value=value)
+
+
+def _status():
+    """``%dash status`` (and ``%dash`` alone): N1 while on, the off line
+    while off, then the display line."""
+    if SESSION.switch:
+        print(N1)
+        SESSION.n1_shown = True
+    else:
+        print(STATUS_OFF)
+    print(_display_line())
+
+
+def _expand(shell, text, local_ns):
+    """*text* with $name and {expr} expanded as IPython expands a magic's
+    line: the user's namespace, then *local_ns*; *text* unchanged when the
+    expansion fails (D-51-05.c)."""
+    try:
+        from IPython.utils.text import DollarFormatter
+        ns = dict(shell.user_ns)
+        ns.update(local_ns or {})
+        return DollarFormatter().vformat(text, args=[], kwargs=ns)
+    except Exception:
+        return text
+
+
+def _flush_pages():
+    """Show the pages dash queued during the run: 51-04's _dash_nb_flush,
+    found in sys.modules when called, never bound (PD-51.6).  Returns the
+    exception it raised, else None."""
+    fn = getattr(sys.modules.get("_dash_render_export"), "_dash_nb_flush",
+                 None)
+    if not callable(fn):
+        return None
+    try:
+        fn()
+    except Exception as exc:
+        return exc
+    return None
+
+
+def _dash_cleanup(lines):
+    """The switch, as an IPython cleanup transformer (PD-51.5, D-51-05.d).
+
+    A first line ``%%stata [flags]`` holding ``-nodash`` loses every
+    ``-nodash``; else, while the switch is on, it becomes ``%%dash --switch
+    [flags]``.  Any other first line starting ``%%`` leaves the cell alone.
+    Otherwise each line ``%stata ...`` loses a leading ``-nodash``, or,
+    while the switch is on, becomes ``%dash --switch ...``.  Pure: it
+    prints nothing, changes no state, never edits *lines*, and returns
+    *lines* itself when nothing changes."""
+    if not lines:
+        return lines
+    first = lines[0]
+    if first.startswith("%%"):
+        m = _CELL_STATA.match(first)
+        if not m:
+            return lines
+        rest = first[m.end():]
+        if _NODASH.search(rest):
+            new = "%%stata" + _NODASH.sub("", rest)
+        elif SESSION.switch:
+            new = "%%dash --switch" + rest
+        else:
+            return lines
+        return [new] + list(lines[1:])
+    out = None
+    for i, line in enumerate(lines):
+        m = _LINE_STATA.fullmatch(line)
+        if not m:
+            continue
+        rest = m.group("rest")
+        lead = _LEAD_NODASH.match(rest)
+        if lead:
+            new = m.group("ind") + "%stata" + rest[lead.end():] + m.group("nl")
+        elif SESSION.switch:
+            new = m.group("ind") + "%dash --switch" + rest + m.group("nl")
+        else:
+            continue
+        if out is None:
+            out = list(lines)
+        out[i] = new
+    return lines if out is None else out
+
+
+_dash_cleanup._dash_magic_cleanup = True
+
+
+def _magics_class():
+    """The ``dash`` line-and-cell magic's class, built on IPython's
+    Magics (D-51-05.a)."""
+    from IPython.core.magic import (Magics, line_cell_magic, magics_class,
+                                    needs_local_scope, no_var_expand)
+
+    @magics_class
+    class DashMagics(Magics):
+
+        @no_var_expand
+        @needs_local_scope
+        @line_cell_magic
+        def dash(self, line, cell=None, local_ns=None):
+            """Draw twoway graphs with dash in a Stata cell or line.
+
+            %%dash [%%stata's flags]   run the cell as %%stata does, its
+                                       twoway graphs drawn by dash
+            %dash <command>            the same for one line
+            %dash on | off             every later %%stata cell and %stata
+                                       line drawn by dash, or by Stata
+            %dash status               what the switch and
+                                       $dash_nbdisplay do
+
+            %%stata -nodash runs one cell through Stata's twoway while the
+            switch is on.  graph export, combine, save and display are
+            skipped where dash draws, with a note below the graphs."""
+            return _dash(self.shell, line, cell, local_ns)
+
+    return DashMagics
+
+
+def _dash(shell, line, cell, local_ns):
+    """The magic's grammar (D-51-05.b).  Line form: "" or status, on, off;
+    a first token --switch (the transformer's) makes mode switch-line;
+    anything else is one command, mode line.  Cell form: a first token
+    --switch makes mode switch-cell, the rest pystata's flags; else mode
+    cell.  Only the switch modes expand $name and {expr}, as IPython would
+    have for %stata/%%stata (D-51-05.c)."""
+    if cell is None:
+        word = line.strip()
+        if word in ("", "status"):
+            _status()
+            return None
+        if word in ("on", "off"):
+            set_switch(word == "on")
+            return None
+        m = _SWITCH.match(line)
+        if m:
+            return _run(shell, "switch-line", None,
+                        _expand(shell, line[m.end():], local_ns), local_ns)
+        return _run(shell, "line", None, line, local_ns)
+    m = _SWITCH.match(line)
+    if m:
+        return _run(shell, "switch-cell",
+                    _expand(shell, line[m.end():], local_ns), cell, local_ns)
+    return _run(shell, "cell", line, cell, local_ns)
+
+
+def _run(shell, mode, flags, text, local_ns):
+    """Rewrite *text* and run it through pystata's own magic, found now
+    (D-51-05.i); *flags* None means a line form.  A cell's body is
+    numbered from line 2, the %%-line being line 1 (P4-1).  The queued
+    pages are shown after the run, also when it fails; a failed cell
+    gets back the grshow pystata's -nogr left changed (D-51-05.n).  A
+    flush that fails after a good run raises its error last."""
+    cell = flags is not None
+    fn = shell.find_cell_magic("stata") if cell else \
+        shell.find_line_magic("stata")
+    if fn is None:
+        print(NO_PYSTATA)
+        return None
+    result = rewrite_cell(text, first_line=2) if cell else rewrite_line(text)
+    args = (flags, result.text) if cell else (result.text,)
+    kwargs = {"local_ns": local_ns} \
+        if getattr(fn, "needs_local_scope", False) else {}
+    config = sys.modules.get("pystata.config") if cell else None
+    stconfig = getattr(config, "stconfig", None)
+    before = stconfig.get("grshow") if isinstance(stconfig, dict) \
+        and "grshow" in stconfig else None
+    failed = False
+    err = None
+    try:
+        out = fn(*args, **kwargs)
+    except BaseException:
+        failed = True
+        raise
+    finally:
+        if failed and before is not None:
+            try:
+                if config.stconfig.get("grshow") != before:
+                    config.set_graph_show(before)
+            except Exception:
+                pass
+        err = _flush_pages()
+    if err is not None:
+        raise err
+    return out
+
+
+def load_ipython_extension(ip):
+    """``%load_ext dash_magic`` (and 51-06's ``dash notebook``): register
+    the ``dash`` magic and the switch's transformer on *ip*, once however
+    often it is called (D-51-05.j).  IPython below 8 is refused before
+    anything is registered (P4-25)."""
+    import IPython
+    if IPython.version_info[0] < 8:
+        raise ImportError(IPY_OLD.format(version=IPython.__version__))
+    ip.register_magics(_magics_class())
+    cleanup = ip.input_transformers_cleanup
+    cleanup[:] = [t for t in cleanup
+                  if not getattr(t, "_dash_magic_cleanup", False)]
+    cleanup.append(_dash_cleanup)
+
+
+def unload_ipython_extension(ip):
+    """``%unload_ext dash_magic``: remove the transformer and the ``dash``
+    magic dash_magic registered, and turn the switch off; a second call
+    does nothing."""
+    cleanup = ip.input_transformers_cleanup
+    cleanup[:] = [t for t in cleanup
+                  if not getattr(t, "_dash_magic_cleanup", False)]
+    mm = ip.magics_manager
+    for kind in ("line", "cell"):
+        fn = mm.magics[kind].get("dash")
+        if type(getattr(fn, "__self__", None)).__name__ == "DashMagics":
+            del mm.magics[kind]["dash"]
+    if type(mm.registry.get("DashMagics")).__name__ == "DashMagics":
+        del mm.registry["DashMagics"]
+    SESSION.switch = False

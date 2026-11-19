@@ -200,7 +200,7 @@ guide:
 
 # WP-31 I6: ruff with the committed ruff.toml.  ruff is a development tool,
 # not a dependency: RUFF names it, else $(PYTHON) -m ruff, else ruff on PATH.
-LINT_PATHS = dash_render.py dash_setup_lib.py test scripts
+LINT_PATHS = dash_render.py dash_setup_lib.py dash_magic.py test scripts
 lint:
 	@r='$(RUFF)'; \
 	if [ -z "$$r" ]; then \

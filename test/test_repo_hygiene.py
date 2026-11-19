@@ -166,8 +166,9 @@ def test_make_lint_target_exists():
     assert m, "the Makefile has no lint: target"
     assert "check $(LINT_PATHS) --config ruff.toml" in m.group(1)
     assert "exit 2" in m.group(1)
+    # old -> new: dash_magic.py joins the lint paths (WP-51 NB-5)
     assert re.search(r"^LINT_PATHS = dash_render\.py dash_setup_lib\.py "
-                     r"test scripts$", mk, re.M)
+                     r"dash_magic\.py test scripts$", mk, re.M)
     assert re.search(r"^\.PHONY:.*\blint\b", mk, re.M)
     toml = _read("ruff.toml")
     assert re.search(r'^select = \["E4", "E7", "E9", "F"\]$', toml, re.M)
@@ -177,7 +178,9 @@ def test_ruff_findings_are_zero_or_skip():
     cmd = _ruff()
     if cmd is None:
         pytest.skip("ruff is not installed (make lint says how to install it)")
+    # old -> new: dash_magic.py joins the lint paths (WP-51 NB-5)
     p = subprocess.run(cmd + ["check", "dash_render.py", "dash_setup_lib.py",
-                              "test", "scripts", "--config", "ruff.toml"],
+                              "dash_magic.py", "test", "scripts",
+                              "--config", "ruff.toml"],
                        cwd=_REPO, capture_output=True, text=True, timeout=300)
     assert p.returncode == 0, p.stdout[-3000:] + p.stderr[-1000:]

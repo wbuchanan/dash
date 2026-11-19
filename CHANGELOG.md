@@ -1025,6 +1025,7 @@ Twoway graphs in Jupyter notebooks, drawn by dash, following a suggestion by Phi
 - _dash_skip, new: in a cell dash draws, graph export, graph combine, graph save and graph display are run as _dash_skip, which prints nothing and changes nothing but a note of the line it was on, since none of them can use a graph dash draws (WP-51, NB-2).
 - In a Jupyter notebook, a dash graph or dash build page is shown in the cell, in a sealed frame at the graph's own size, and no browser window opens; $dash_nbdisplay set to browser opens the window as before; dash serve stops with a note there; the page's toolbar is always shown in a notebook, and a saved page that loads while hidden shows its whole toolbar once shown (WP-51, NB-3)
 - A notebook cell shows its last unnamed dash graph, then every dash build page, after the cell's text; each carries a line for viewers that cannot show it, $dash_nbdisplay set to text shows that line only, and only a page you named prints its saved-to line (WP-51, NB-4)
+- %%dash, %dash and %dash on|off|status: draw one cell, one line, or every later %%stata cell's twoway graphs with dash, and show them in the notebook; %%stata -nodash runs one cell through Stata's twoway; %%stata's flags work unchanged (WP-51, NB-5).
 
 ### Fixed in WP-50
 

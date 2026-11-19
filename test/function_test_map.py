@@ -1961,6 +1961,7 @@ SETUP_FUNCTIONS = {
 #: dash_magic.py (WP-51): every function and method, by qualified name, mapped to its test
 #: (test_function_test_map.py test_every_dash_magic_function_names_its_test).
 _M = "test/test_dash_magic_rewrite.py::"
+_MI = "test/test_dash_magic_ipython.py::"
 DASH_MAGIC_FUNCTIONS = {
     "_block_kind": _M + "TestHelpers::test_block_kind",
     "_bounded": _M + "TestHelpers::test_scanning_helpers",
@@ -1981,4 +1982,19 @@ DASH_MAGIC_FUNCTIONS = {
     "split_statements.<locals>.blank": _M + "TestSplitStatements::test_lines_offsets_and_masks",
     "split_statements.<locals>.finish": _M + "TestSplitStatements::test_lines_offsets_and_masks",
     "strip_prefixes": _M + "TestStripPrefixes::test_command_position",
+    # WP-51 NB-5: the IPython part (the magics, the switch, the transformer).
+    "_dash": _MI + "TestSwitch::test_replies",
+    "_dash_cleanup": _MI + "TestTransformer::test_rows",
+    "_display_line": _MI + "TestSwitch::test_status_names_the_display_mode",
+    "_expand": _MI + "TestSwitch::test_switch_modes_expand_as_pystata_does",
+    "_flush_pages": _MI + "TestFlush::test_pages_are_flushed_after_the_run",
+    "_global": _MI + "TestGlobals::test_get_and_set_go_through_sfi",
+    "_magics_class": _MI + "TestTheMagic::test_the_decorators",
+    "_magics_class.<locals>.DashMagics.dash": _MI + "TestTheMagic::test_the_decorators",
+    "_run": _MI + "TestCellForm::test_flags_and_namespace_pass_through",
+    "_set_global": _MI + "TestGlobals::test_get_and_set_go_through_sfi",
+    "_status": _MI + "TestSwitch::test_replies",
+    "load_ipython_extension": _MI + "TestLoad::test_loading_twice_adds_one_transformer",
+    "set_switch": _MI + "TestSetSwitch::test_announce_and_silent",
+    "unload_ipython_extension": _MI + "TestLoad::test_unload_removes_everything",
 }
