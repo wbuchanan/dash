@@ -8,10 +8,10 @@ command, and graph export, combine, save and display into _dash_skip:
   Stata accepts, become ``dash``; ``scatter``, ``sc``, ``line``, ``tsline``
   and ``tsrline`` gain ``dash`` in front -- each only with an argument, and
   never before one of dash's own subcommand words;
-* ``graph export``/``combine``/``save``/``display`` become
-  ``_dash_skip <n> <the command as typed>``, ``<n>`` being the notebook line
-  number (0 inside a program body), which _dash_skip.ado appends to the
-  global dash__nbskip;
+* ``graph export``/``combine``/``save``/``display``, in every spelling
+  Stata accepts, become ``_dash_skip <n> <the command as typed>``, ``<n>``
+  being the notebook line number (0 inside a program body), which
+  _dash_skip.ado appends to the global dash__nbskip;
 * comments, strings, Mata, Python, Java and input blocks, and every other
   byte (``\\r\\n`` and ``\\r`` line ends included), are kept, and so is the
   cell's line count; commands inside loops, if-blocks and program bodies
@@ -88,6 +88,20 @@ _PROGRAM_WORDS = frozenset({"pr", "pro", "prog", "progr", "progra",
                             "program"})
 # measured: test/fixtures/wp51_command_words_truth.json
 _DEFINE_WORDS = frozenset({"de", "def", "defi", "defin", "define"})
+# measured: test/fixtures/wp51_command_words_truth.json
+_EXPORT_WORDS = frozenset({"expor", "export"})
+# measured: test/fixtures/wp51_command_words_truth.json
+_COMBINE_WORDS = frozenset({"combine"})
+# measured: test/fixtures/wp51_command_words_truth.json
+_SAVE_WORDS = frozenset({"save"})
+# measured: test/fixtures/wp51_command_words_truth.json
+_DISPLAY_WORDS = frozenset({"di", "dis", "disp", "displ", "displa",
+                            "display"})
+#: graph's subcommands a cell dash draws skips (NB-2), and their events.
+_SKIP_KINDS = ((_EXPORT_WORDS, "skipped-export"),
+               (_COMBINE_WORDS, "skipped-combine"),
+               (_SAVE_WORDS, "skipped-save"),
+               (_DISPLAY_WORDS, "skipped-display"))
 
 #: Every prefix of twoway and of graph, for the guard that never writes
 #: `dash twoway' (compared with the next word lower-cased).
@@ -333,6 +347,9 @@ def _match(masked, pos):
                 and _bounded(masked, e2):
             if w2 in _GRAPH_TWOWAY_WORDS:
                 end = e2
+            for words, kind in _SKIP_KINDS:
+                if w2 in words:
+                    return pos, pos, "_dash_skip {n} ", kind
     if end is not None:
         nxt = _skip(masked, end)
         if nxt >= len(masked):

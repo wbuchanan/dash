@@ -1022,6 +1022,7 @@ and now matches Stata.
 Twoway graphs in Jupyter notebooks, drawn by dash, following a suggestion by Phil Schumm.
 
 - dash_magic.py, new: finds the twoway commands of a notebook cell (twoway, tw, two, graph twoway and every short form Stata accepts; scatter, sc, line, tsline and tsrline with an argument), also inside loops, if-blocks and program bodies, and turns them into dash commands; comments, strings, Mata, Python and input blocks, and the cell's line count, are kept (WP-51, NB-1).
+- _dash_skip, new: in a cell dash draws, graph export, graph combine, graph save and graph display are run as _dash_skip, which prints nothing and changes nothing but a note of the line it was on, since none of them can use a graph dash draws (WP-51, NB-2).
 
 ### Fixed in WP-50
 

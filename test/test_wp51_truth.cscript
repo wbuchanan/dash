@@ -289,6 +289,8 @@ if inlist("`only'", "", "S00") & `: list posof "S00" in w51_run' {
 // W51S03_SKEY_<k>, W51S03_SDATA_<k> and W51S03_SCMD_<k>: a drawing probe's
 // command rewritten by D-51-03.c (dash + what follows the twoway words,
 // or dash + the command), a skip probe's after `_dash_skip 9'.
+// _w51_s03_quiet(log): W51S03_QUIET 1 when a text log holds only its
+// header and footer lines (W51S03_QLINE: the first other line).
 // _w51_s03_clean(work): removes every file in work, then work.
 // The rows are run by include from the block itself, as pystata runs a
 // cell: a program a row defines through an include inside a helper
@@ -341,6 +343,7 @@ def _w51_s03_rows(tsv, work):
 
 def _w51_s03_spellings(json_path, work, groups):
     import json
+    import re
     from sfi import Macro
     with open(json_path, encoding="utf-8") as fh:
         truth = json.load(fh)
@@ -358,12 +361,29 @@ def _w51_s03_spellings(json_path, work, groups):
         else:
             run = "_dash_skip 9 " + cmd
         k += 1
+        m = re.search(r'"(<work>/[^"]+)"', v["cmd"])
+        Macro.setGlobal("W51S03_SFILE_%d" % k,
+                        m.group(1).replace("<work>", work) if m else "")
         Macro.setGlobal("W51S03_SKEY_%d" % k, key)
         Macro.setGlobal("W51S03_SDATA_%d" % k,
                         "ts" if v["group"] in ("shortcut_ts", "shortcut_tsr")
                         else "auto")
         Macro.setGlobal("W51S03_SCMD_%d" % k, run)
     Macro.setGlobal("W51S03_SN", str(k))
+
+
+def _w51_s03_quiet(log):
+    """W51S03_QUIET 1 when the text log *log* holds no line but its
+    header and footer (name:, log:, log type:, opened on:, closed on:,
+    blanks, rules of -), else 0 with the first other line in W51S03_QLINE."""
+    from sfi import Macro
+    heads = ("name:", "log:", "log type:", "opened on:", "closed on:")
+    with open(log, encoding="utf-8", errors="replace") as fh:
+        lines = [ln.strip() for ln in fh.read().splitlines()]
+    bad = [ln for ln in lines if ln and not ln.startswith(heads)
+           and set(ln) != {"-"}]
+    Macro.setGlobal("W51S03_QUIET", "0" if bad else "1")
+    Macro.setGlobal("W51S03_QLINE", bad[0][:120] if bad else "")
 
 
 def _w51_s03_clean(work):
@@ -391,6 +411,54 @@ program define _w51_s03_data
         quietly gen t = _n
         quietly tsset t
     }
+end
+
+// _w51_s03_skips <log>: NB-2's forms, as a cell's rewrite holds them,
+// run under the text log <log> (Q5103-3): quotes, a compound quote, a
+// /// continuation, capture, quietly, and 0 inside a program body.  A
+// program, so that its lines are not echoed into the log; not rclass,
+// so that r() is left as the caller had it; the log is closed whatever
+// the lines return, and their rc is its rc.  log using clears r()
+// (measured 19nov2026), so r() is held over it and restored before the
+// skips run; W51S03_MEAN and W51S03_RN are r(mean) and r(N) after them.
+// W51S03_RC7: capture's rc.
+capture program drop _w51_s03_skips
+program define _w51_s03_skips
+    version 19
+    args log
+    _return hold w51s03r
+    capture log close w51s03
+    quietly log using `"`log'"', text replace name(w51s03)
+    _return restore w51s03r, hold
+    capture noisily {
+        _dash_skip 3 graph export "a b.png", replace
+        _dash_skip 4 graph export `"a "b" c.png"', replace
+        _dash_skip 5 graph export x.png, ///
+            replace width(800)
+        capture _dash_skip 7 graph combine g1 g2
+        global W51S03_RC7 = _rc
+        quietly _dash_skip 8 graph save g1 "x.gph", replace
+        _dash_skip 0 gr display
+    }
+    local rc = _rc
+    global W51S03_MEAN = r(mean)
+    global W51S03_RN = r(N)
+    quietly log close w51s03
+    _return restore w51s03r
+    exit `rc'
+end
+
+// _w51_s03_logged <log> <k>: probe k's command (W51S03_SCMD_<k>) run
+// under the text log <log>, its rc in W51S03_RC (Q5103-4).
+capture program drop _w51_s03_logged
+program define _w51_s03_logged
+    version 19
+    args log k
+    capture log close w51s03
+    quietly log using `"`log'"', text replace name(w51s03)
+    capture noisily ${W51S03_SCMD_`k'}
+    global W51S03_RC = _rc
+    quietly log close w51s03
 end
 
 * ==== S03 NB-1: rewritten cells run in Stata and in dash ====
@@ -479,6 +547,119 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w51_run' {
 
     capture graph drop _all
     quietly dash clear
+    global dash__nbskip
+    macro drop W51S03_*
+    quietly cd "`s03_home'"
+    python: _w51_s03_clean(__import__("sfi").Macro.getLocal("s03w"))
+    set graphics `s03_graphics'
+    display as text "S03 end " c(current_date) " " c(current_time)
+}
+* ==== end S03 ====
+
+* ==== S03 NB-2: _dash_skip accepts any text, records its line and changes nothing else ====
+local only : env WP51_ONLY
+if inlist("`only'", "", "S03") & `: list posof "S03" in w51_run' {
+    display as text "S03 start " c(current_date) " " c(current_time)
+    global dash_nobrowser 1
+    local s03_graphics "`c(graphics)'"
+    set graphics off
+    local s03_home "`c(pwd)'"
+    local s03_json "`s03_home'/fixtures/wp51_command_words_truth.json"
+    local s03w "`w51_work'/s03"
+    capture mkdir "`s03w'"
+    quietly cd "`s03w'"
+
+    // ------------------------------------------------------------
+    // Q5103-3: _dash_skip with NB-2's forms prints nothing, keeps
+    // e(), r(), the data and c(changed), writes no file, and appends
+    // each line number but 0 to dash__nbskip (P4-2, P4-9).
+    // ------------------------------------------------------------
+    quietly sysuse auto, clear
+    quietly regress mpg weight
+    local s03_eN = e(N)
+    quietly datasignature
+    local s03_sig "`r(datasignature)'"
+    quietly summarize mpg
+    local s03_mean = r(mean)
+    local s03_N = r(N)
+    global dash__nbskip
+    global W51S03_RC7 = -1
+    capture noisily _w51_s03_skips "`s03w'/q3.log"
+    local s03_rc = _rc
+    _w51_expect Q5103-3 "(`s03_rc' == 0)" "the skips gave rc `s03_rc'"
+    _w51_expect Q5103-3 "(${W51S03_RC7} == 0)" "capture _dash_skip gave rc ${W51S03_RC7}"
+    _w51_expect Q5103-3 "(${W51S03_MEAN} == `s03_mean' & ${W51S03_RN} == `s03_N')" "r() changed: mean ${W51S03_MEAN} N ${W51S03_RN}"
+    _w51_expect Q5103-3 "(e(N) == `s03_eN')" "e(N) changed: `e(N)'"
+    _w51_expect Q5103-3 "(c(changed) == 0)" "c(changed) is `c(changed)'"
+    python: _w51_s03_quiet(__import__("sfi").Macro.getLocal("s03w") + "/q3.log")
+    _w51_expect Q5103-3 "(${W51S03_QUIET} == 1)" "the log holds: ${W51S03_QLINE}"
+    foreach s03_f in "a b.png" "x.png" "x.gph" {
+        capture confirm file "`s03_f'"
+        _w51_expect Q5103-3 "(_rc != 0)" "`s03_f' was written"
+    }
+    local s03_got "${dash__nbskip}"
+    local s03_want "3 4 5 7 8"
+    local s03_same : list s03_want === s03_got
+    _w51_expect Q5103-3 "(`s03_same')" "dash__nbskip holds [`s03_got'], want [`s03_want']"
+    quietly datasignature
+    _w51_expect Q5103-3 `"("`r(datasignature)'" == "`s03_sig'")"' "the data changed"
+    _w51_done Q5103-3 "_dash_skip printed nothing, changed nothing and recorded 3 4 5 7 8"
+
+    // ------------------------------------------------------------
+    // Q5103-4: every spelling of graph export, combine, save and
+    // display Stata accepts (the fixture's accepted probes), after
+    // _dash_skip 9, prints nothing, writes no file, draws no graph and
+    // leaves dash__nbskip " 9".
+    // ------------------------------------------------------------
+    python: _w51_s03_spellings(__import__("sfi").Macro.getLocal("s03_json"), __import__("sfi").Macro.getLocal("s03w"), "export combine save display")
+    local s03_n = $W51S03_SN
+    forvalues s03_k = 1/`s03_n' {
+        quietly sysuse auto, clear
+        capture graph drop _all
+        global dash__nbskip
+        _w51_s03_logged "`s03w'/q4.log" `s03_k'
+        local s03_key "${W51S03_SKEY_`s03_k'}"
+        _w51_expect Q5103-4 "(${W51S03_RC} == 0)" "`s03_key': rc ${W51S03_RC}"
+        python: _w51_s03_quiet(__import__("sfi").Macro.getLocal("s03w") + "/q4.log")
+        _w51_expect Q5103-4 "(${W51S03_QUIET} == 1)" "`s03_key': printed ${W51S03_QLINE}"
+        local s03_f "${W51S03_SFILE_`s03_k'}"
+        if `"`s03_f'"' != "" {
+            capture confirm file `"`s03_f'"'
+            _w51_expect Q5103-4 "(_rc != 0)" "`s03_key': `s03_f' was written"
+        }
+        quietly graph dir, memory
+        local s03_gl "`r(list)'"
+        local s03_ng : word count `s03_gl'
+        _w51_expect Q5103-4 "(`s03_ng' == 0)" "`s03_key': drew `s03_gl'"
+        _w51_expect Q5103-4 `"("${dash__nbskip}" == " 9")"' "`s03_key': dash__nbskip is [${dash__nbskip}]"
+    }
+    // Measured: gr/graph expor, export, combine, save, di .. display.
+    _w51_expect Q5103-4 "(`s03_n' == 20)" "`s03_n' accepted skip spellings, want 20"
+    _w51_done Q5103-4 "`s03_n' accepted spellings skipped silently"
+
+    // ------------------------------------------------------------
+    // Q5103-5: a cell that stops at an error records only the skips
+    // that ran before it (P4-2): skip-export-6's rewrite, included as
+    // pystata includes a cell.
+    // ------------------------------------------------------------
+    tempname s03_fh
+    file open `s03_fh' using "`s03w'/q5.do", write text replace
+    file write `s03_fh' "_dash_skip 1 graph export zz51a.png, replace" _n
+    file write `s03_fh' "nosuchcmd51" _n
+    file write `s03_fh' "_dash_skip 3 graph export zz51b.png, replace" _n
+    file close `s03_fh'
+    quietly sysuse auto, clear
+    global dash__nbskip
+    capture noisily include "`s03w'/q5.do"
+    local s03_rc = _rc
+    local s03_got "${dash__nbskip}"
+    local s03_want "1"
+    local s03_same : list s03_want === s03_got
+    _w51_expect Q5103-5 "(`s03_rc' == 199)" "the cell gave rc `s03_rc', want 199"
+    _w51_expect Q5103-5 "(`s03_same')" "dash__nbskip holds [`s03_got'], want [1]"
+    _w51_done Q5103-5 "a failed cell recorded only the skip before its error"
+
+    capture graph drop _all
     global dash__nbskip
     macro drop W51S03_*
     quietly cd "`s03_home'"

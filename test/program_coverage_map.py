@@ -505,6 +505,13 @@ COVERAGE = {
         # WP-30 S25 (P1.32): Render-time dependency guards (P1.32)
         "_dash_setup_pystart": ("test_setup_honesty.cscript:HON-42", "test_setup_honesty.cscript:HON-40", "test_setup_honesty.cscript:HON-41"),
     },
+    "_dash_skip.ado": {
+        # WP-51 NB-2: a notebook cell dash draws runs graph export,
+        # combine, save and display as _dash_skip <n> <as typed>.
+        "_dash_skip": ("test_wp51_truth.cscript:Q5103-3",
+                       "test_wp51_truth.cscript:Q5103-4",
+                       "test_wp51_truth.cscript:Q5103-5"),
+    },
     "dash_parse.mata": {
         # e2e: through _dash_json_str_args; direct in PC-28.
         # WP-31 G2: the comma formats under set dp comma.

@@ -33,7 +33,7 @@ sys.path.insert(0, _HERE)
 
 import program_coverage_map as pcm  # noqa: E402
 
-_ADO_FILES = ("dash.ado", "dash_setup.ado")
+_ADO_FILES = ("dash.ado", "dash_setup.ado", "_dash_skip.ado")  # WP-51 NB-2
 _MATA_FILES = ("dash_parse.mata",)
 _SOURCES = _ADO_FILES + _MATA_FILES
 
@@ -213,6 +213,7 @@ class TestTheMapCoversEveryUnit:
         assert len(units["dash_parse.mata"]) >= 55
         for f, name in (("dash.ado", "dash"), ("dash.ado", "_dash_serve"),
                         ("dash_setup.ado", "dash_setup"),
+                        ("_dash_skip.ado", "_dash_skip"),
                         ("dash_parse.mata", "_dash_split_segs"),
                         ("dash_parse.mata", "_dash_spec_types_in")):
             assert name in units[f], (f, name)

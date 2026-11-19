@@ -268,7 +268,10 @@ _DRAWING = ("twoway", "graph_twoway", "shortcut", "shortcut_ts",
             "shortcut_tsr")
 _GROUPS = ("twoway", "graph_twoway", "shortcut", "capture", "quietly",
            "noisily", "frame", "version", "do", "program", "program_define",
-           "case", "by", "bare")
+           "case", "by", "bare", "export", "combine", "save", "display")
+#: NB-2's groups: graph + the subcommand words, and the module set of each.
+_SKIP_GROUPS = {"export": "_EXPORT_WORDS", "combine": "_COMBINE_WORDS",
+                "save": "_SAVE_WORDS", "display": "_DISPLAY_WORDS"}
 
 #: The case probes Stata accepted when measured (19nov2026, the fixture's
 #: _meta): `Graph twoway ...', `graph Twoway ...' and `Graph export ...'
@@ -380,6 +383,18 @@ class TestTheTableFollowsStata:
             # No argument, no rewrite (P4-14).
             for v in _probes(t, group):
                 assert dm.rewrite_line(v["cmd"]).text == v["cmd"], v
+        elif group in _SKIP_GROUPS:
+            words = getattr(dm, _SKIP_GROUPS[group])
+            assert acc == {"%s %s" % (g, w) for g in dm._GRAPH_WORDS
+                           for w in words}
+            for v in _probes(t, group):
+                got = dm.rewrite_line(v["cmd"])
+                if v["word"] in acc:
+                    assert got.text == "_dash_skip 1 " + v["cmd"], v["cmd"]
+                    assert got.events == (
+                        Event(1, "skipped-" + group, v["word"]),), v["cmd"]
+                else:
+                    assert got.text == v["cmd"] and not got.events, v["cmd"]
         if group in _DRAWING or group == "shortcut":
             for g in (("shortcut", "shortcut_ts", "shortcut_tsr")
                       if group == "shortcut" else (group,)):
@@ -602,6 +617,22 @@ class TestHelpers:
         assert m("tsrline a b", 0) == (0, 0, "dash ", "rewritten")
         assert m("qui: tw scatter", 5) == (5, 7, "dash", "rewritten")
         assert m("do x.do", 0) == (0, 0, "", "do-file")
+        assert m("graph export x.png", 0) == (0, 0, "_dash_skip {n} ",
+                                               "skipped-export")
+        assert m("gr  expor x.png", 0) == (0, 0, "_dash_skip {n} ",
+                                            "skipped-export")
+        assert m("gr combine g1 g2", 0) == (0, 0, "_dash_skip {n} ",
+                                             "skipped-combine")
+        assert m("graph save g1 x", 0) == (0, 0, "_dash_skip {n} ",
+                                            "skipped-save")
+        assert m("graph di g1", 0) == (0, 0, "_dash_skip {n} ",
+                                        "skipped-display")
+        assert m("graph display", 0) == (0, 0, "_dash_skip {n} ",
+                                          "skipped-display")
+        for masked in ("graph expo x.png", "graph comb g1", "graph sav g1",
+                       "graph d g1", "graph dir", "gra export x",
+                       "graph exportx x", "Graph export x"):
+            assert m(masked, 0) is None, masked
         for masked in ("scatter", "scatter   ", "twoway", "graph twoway  ",
                        "tw clear", "two build", "graph twoway notebook",
                        "tw serve", "tw kpi x", "gr tw image a",

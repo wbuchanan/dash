@@ -74,3 +74,17 @@ mixed-1	mixed	none	0	sysuse auto, clear\ntwoway scatter mpg weight || lfit mpg w
 crlf-1	crlf	auto	0	mata:\r\nline = 3\r\nend\r\nscatter mpg weight	mata:\r\nline = 3\r\nend\r\ndash scatter mpg weight	4:rewritten:scatter
 crlf-2	crlf	auto	0	#delimit ;\r\ntwoway scatter mpg weight;\r\n#delimit cr\r\nline mpg weight	#delimit ;\r\ndash scatter mpg weight;\r\n#delimit cr\r\ndash line mpg weight	2:rewritten:twoway;4:rewritten:line
 crlf-3	crlf	auto	-	tw scatter mpg weight\rline mpg weight\r\n	dash scatter mpg weight\rdash line mpg weight\r\n	1:rewritten:tw;2:rewritten:line
+skip-export-1	skip-export	auto	0	scatter mpg weight\ngraph export zz51.png, replace	dash scatter mpg weight\n_dash_skip 2 graph export zz51.png, replace	1:rewritten:scatter;2:skipped-export:graph export
+skip-export-2	skip-export	auto	0	twoway scatter mpg weight\ngr expor zz51.png, replace	dash scatter mpg weight\n_dash_skip 2 gr expor zz51.png, replace	1:rewritten:twoway;2:skipped-export:gr expor
+skip-export-3	skip-export	auto	0	capture graph export zz51.png, replace	capture _dash_skip 1 graph export zz51.png, replace	1:skipped-export:graph export
+skip-export-4	skip-export	auto	0	scatter mpg weight\nquietly graph export zz51.png, ///\n    replace	dash scatter mpg weight\nquietly _dash_skip 2 graph export zz51.png, ///\n    replace	1:rewritten:scatter;2:skipped-export:graph export
+skip-export-5	skip-export	auto	!	graph expo zz51.png	=	-
+skip-export-6	skip-export	auto	-	graph export zz51a.png, replace\nnosuchcmd51\ngraph export zz51b.png, replace	_dash_skip 1 graph export zz51a.png, replace\nnosuchcmd51\n_dash_skip 3 graph export zz51b.png, replace	1:skipped-export:graph export;3:skipped-export:graph export
+skip-combine-1	skip-combine	auto	0	scatter mpg weight, name(g1)\nscatter price weight, name(g2)\ngraph combine g1 g2	dash scatter mpg weight, name(g1)\ndash scatter price weight, name(g2)\n_dash_skip 3 graph combine g1 g2	1:rewritten:scatter;2:rewritten:scatter;3:skipped-combine:graph combine
+skip-combine-2	skip-combine	auto	!	graph comb g1 g2	=	-
+skip-save-1	skip-save	auto	0	twoway scatter mpg weight\ngraph save zz51.gph, replace	dash scatter mpg weight\n_dash_skip 2 graph save zz51.gph, replace	1:rewritten:twoway;2:skipped-save:graph save
+skip-display-1	skip-display	auto	0	scatter mpg weight, name(g1)\ngraph display g1	dash scatter mpg weight, name(g1)\n_dash_skip 2 graph display g1	1:rewritten:scatter;2:skipped-display:graph display
+blocks-5	blocks	auto	0	capture program drop zz51q\nprogram zz51q\n    scatter mpg weight\n    graph export zz51.png, replace\nend\nzz51q	capture program drop zz51q\nprogram zz51q\n    dash scatter mpg weight\n    _dash_skip 0 graph export zz51.png, replace\nend\nzz51q	2:program:zz51q skips
+untouched-1	untouched	auto	0	graph dir	=	-
+untouched-2	untouched	auto	0	graph bar mpg, over(foreign)	=	-
+untouched-3	untouched	auto	0	graph drop _all	=	-
