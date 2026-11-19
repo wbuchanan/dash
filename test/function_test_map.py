@@ -748,6 +748,7 @@ FUNCTIONS = {
  '_dash_nb_frame_html': 'test/test_notebook_display.py::TestFrame::test_exact_markup',
  '_dash_nb_title': 'test/test_notebook_display.py::TestMeasure::test_rows',
  '_dash_nb_measure': 'test/test_notebook_display.py::TestMeasure::test_rows',
+ '_dash_nb_bs_size': 'test/test_notebook_display.py::TestMeasure::test_a_bs_page',
  '_dash_nb_queue': 'test/test_notebook_display.py::TestQueue::test_reads_bytes_now',
  '_dash_nb_flush': 'test/test_notebook_display.py::TestFlush::test_order_and_empties',
  '_dash_nb_hook': 'test/test_notebook_display.py::TestHook::test_registered_once',

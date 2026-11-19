@@ -156,7 +156,7 @@ truth:
 	    log="$(TRUTH_DIR)/$$(basename "$$f" .do).log"; \
 	    if grep -q '^r([0-9]*);' "$$log" 2>/dev/null; then echo "make truth: $$f failed, see $$log"; failed=1; fi; \
 	done; \
-	for py in scripts/extract_scheme_truth.py scripts/extract_color_truth.py scripts/gen_utf8_cases.py; do \
+	for py in scripts/extract_scheme_truth.py scripts/extract_color_truth.py scripts/gen_utf8_cases.py scripts/make_notebook_e2e.py; do \
 	    echo "make truth: $$py"; $(PYTHON) "$$py" || failed=1; \
 	done; \
 	echo "make truth: run by hand: $(PYTHON) scripts/extract_pip_refusals.py --managed <python> --plain <python> --out test/fixtures/pip_refusals.json"; \

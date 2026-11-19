@@ -3988,6 +3988,16 @@ _DASH_NB_CHROME_PX = 0
 _DASH_NB_HEADER_PX = 40
 _DASH_NB_KPI_PX = 140
 _DASH_NB_FILTER_PX = 90
+#: A layout(bs) page's parts, px (_DASH_GRID_CSS; WP-51 Q-5(a), measured in
+#: headless Chrome at 1000, 1070 and 1200 px): its row is the frame's width
+#: less 8 (the container pads 12 a side, the row reaches 8 a side past
+#: it), a cell pads its content 8 a side, the rows but the last have 16
+#: under them, and the header's title and subtitle rows.
+_DASH_NB_BS_ROW_PX = 8
+_DASH_NB_BS_CELL_PAD_PX = 16
+_DASH_NB_BS_GAP_PX = 16
+_DASH_NB_BS_TITLE_PX = 23
+_DASH_NB_BS_SUBTITLE_PX = 25
 
 
 def _dash_nb_kernel():
@@ -4110,7 +4120,9 @@ def _dash_nb_measure(renderer, output_path):
     no KPI, filter or build title is shown at its own size; any other page
     stretches to the column at its graphs' ratio (a by() graph at its
     graph's ratio), with fixed rows for the title, subtitle, KPIs and a
-    top filter bar; a page with no figure at all is 600 px high."""
+    top filter bar; a layout(bs) page, which has no one layout root, is
+    sized from the rows it lays out (:func:`_dash_nb_bs_size`, Q-5(a)); a
+    page with no figure at all is 600 px high."""
     from bokeh.models import Plot
     spec = getattr(renderer, "master_spec", None) or {}
     graphs = spec.get("graphs", []) or []
@@ -4123,6 +4135,13 @@ def _dash_nb_measure(renderer, output_path):
     titled = bool(build.get("title"))
     out = {"path": os.path.realpath(output_path), "width": None,
            "height": 600, "per_width": 0.0, "title": _dash_nb_title(spec)}
+    bs_rows = getattr(renderer, "_last_bs_rows", None)
+    if root is None and bs_rows:
+        per, band = _dash_nb_bs_size(bs_rows)
+        band += (_DASH_NB_BS_TITLE_PX * titled
+                 + _DASH_NB_BS_SUBTITLE_PX * bool(build.get("subtitle")))
+        out.update(height=int(round(band)), per_width=per)
+        return out
     if len(sized) == 1 and sized[0].sizing_mode == "fixed" and \
             not kpis and not filters and not titled:
         w, h = sized[0]._dash_nominal_px
@@ -4157,6 +4176,51 @@ def _dash_nb_measure(renderer, output_path):
                                  gx, gy) or (gx, gy)
         out.update(height=band, per_width=float(box[1]) / float(box[0]))
     return out
+
+
+def _dash_nb_bs_size(rows):
+    """A layout(bs) page's grid height at a frame W px wide, as
+    ``(per_width, px)``: ``per_width * W + px`` (WP-51 Q-5(a)).  *rows* is
+    the page's ``_last_bs_rows``: per row, ``(model, span, is a KPI)``
+    cells at the lg breakpoint (W of 992 px or more).  A cell of span s
+    holds content ``(W - row) * s / 12 - pad`` wide: a stretching figure
+    is that times its height-to-width ratio, a fixed one its own height, a
+    by() grid its graph's ratio, a KPI card its cell's minimum height.  A
+    row is as tall as its tallest cell at 1000 px; rows are a gap apart.
+    Pure."""
+    from bokeh.models import Plot
+    per = band = 0.0
+    for row in rows:
+        best = None
+        for model, span, kpi in row:
+            cut = _DASH_NB_BS_ROW_PX * span / 12.0 + _DASH_NB_BS_CELL_PAD_PX
+            models = [m for m, _i in _dash_layout_walk(model)]
+            sized = [m for m in models
+                     if getattr(m, "_dash_nominal_px", None)]
+            gs = next((m._dash_gsize for m in models if isinstance(m, Plot)
+                       and getattr(m, "_dash_gsize", None)), None)
+            if kpi:
+                cell = (0.0, float(dict(_DASH_KPI_CELL_MIN_PX)[
+                    _cell_height_class(span)]))
+            elif len(sized) == 1 and sized[0].sizing_mode == "fixed":
+                cell = (0.0, float(sized[0]._dash_nominal_px[1]))
+            elif sized:
+                q = max(float(m._dash_nominal_px[1]) / m._dash_nominal_px[0]
+                        for m in sized if m._dash_nominal_px[0])
+                cell = (q * span / 12.0, -q * cut)
+            elif gs is not None and gs[0]:
+                q = float(gs[1]) / float(gs[0])
+                cell = (q * span / 12.0, -q * cut)
+            else:
+                continue
+            if best is None or cell[0] * 1000 + cell[1] > \
+                    best[0] * 1000 + best[1]:
+                best = cell
+        if best is not None:
+            per += best[0]
+            band += best[1]
+    n = sum(1 for row in rows if row)
+    return per, band + _DASH_NB_BS_GAP_PX * max(n - 1, 0)
 
 
 def _dash_nb_lines(title, saved):
@@ -79226,6 +79290,17 @@ class DashRenderer:
         # No graph may vanish from a dashboard without an error.
         self._assert_every_graph_was_placed(_placed_figs)
 
+        # WP-51 Q-5(a): the rows as the page lays them out -- (model, lg
+        # span, is a KPI) per cell, the tabs first as a full row -- which a
+        # notebook frame is sized from (_dash_nb_measure); the page has no
+        # one layout root to measure.
+        _cell_of = dict(zip(model_keys, all_models))
+        self._last_bs_rows = (
+            [[(tabs_widget, 12, False)]] if "__tabs__" in _cell_of else []
+        ) + [r for r in ([(_cell_of[name], span, name in kpi_names)
+                          for name, span in row_spec if name in _cell_of]
+                         for row_spec in bs_rows) if r]
+
         # ---- Build common HTML sections ----
         _t_frag, _s_frag = _dash_header_fragments(title_text, subtitle_text)
         header_html = ((_t_frag + "\n") if _t_frag else "") + \
@@ -81221,6 +81296,7 @@ class DashRenderer:
         # again on its way into the embedded JSON, which is correct and
         # would otherwise read as a double escape.
         self._last_layout_root = layout_root
+        self._last_bs_rows = None
         # WP-51 A-3: a kernel's page shows its toolbar always.
         _dash_nb_toolbars([layout_root])
         # The whole dashboard as one PNG or SVG (WP-31 H2x).

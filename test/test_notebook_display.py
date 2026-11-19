@@ -261,6 +261,56 @@ class TestMeasure:
                 (w, h, title), why
             assert got["per_width"] == pytest.approx(pw), why
 
+    def test_a_bs_page(self, tmp_path):
+        """WP-51 Q-5(a): a layout(bs) page has no layout root; its frame
+        is sized from the rows the page lays out, at the lg breakpoint
+        (a frame 992 px wide or more), not 600 px high.  A cell of span s
+        is (W - row) * s / 12 - pad wide; rows are gap apart."""
+        from bokeh.models import Div
+        out = str(tmp_path / "p.html")
+        R, P, G = (dr._DASH_NB_BS_ROW_PX, dr._DASH_NB_BS_CELL_PAD_PX,
+                   dr._DASH_NB_BS_GAP_PX)
+        T, S = dr._DASH_NB_BS_TITLE_PX, dr._DASH_NB_BS_SUBTITLE_PX
+        r = 384 / 528
+
+        def cut(s, q=r):
+            return q * (R * s / 12 + P)
+
+        def bs(rows, build=None):
+            ren = _renderer(None, [{}, {}], dict({"layout": "bs"},
+                                                 **(build or {})))
+            ren._last_bs_rows = rows
+            return ren
+
+        f = _fig
+        rows = [
+            ("one figure, span 12", bs([[(f((528, 384)), 12, False)]]),
+             (r, -cut(12))),
+            ("two figures side by side, titled",
+             bs([[(f((528, 384)), 6, False), (f((528, 384)), 6, False)]],
+                {"title": '"B"'}),
+             (r / 2, T - cut(6))),
+            ("two rows, a subtitle",
+             bs([[(f((528, 384)), 6, False), (f((528, 384)), 6, False)],
+                 [(f((528, 384)), 6, False)]],
+                {"title": '"B"', "subtitle": '"S"'}),
+             (r, T + S + G - 2 * cut(6))),
+            ("a KPI row over a figure",
+             bs([[(Div(text="k"), 3, True)] * 4,
+                 [(f((528, 384)), 12, False)]]),
+             (r, dict(dr._DASH_KPI_CELL_MIN_PX)["sm"] + G - cut(12))),
+            ("a fixed figure", bs([[(f((576, 384), "fixed"), 12, False)]]),
+             (0.0, 384)),
+            ("the taller of two cells sets the row",
+             bs([[(f((528, 264)), 6, False), (f((528, 528)), 6, False)]]),
+             (0.5, -cut(6, 1.0))),
+        ]
+        for why, ren, (pw, band) in rows:
+            got = dr._dash_nb_measure(ren, out)
+            assert got["width"] is None, why
+            assert got["per_width"] == pytest.approx(pw), why
+            assert got["height"] == round(band), why
+
     def test_main_body_records_in_the_export_module(self, monkeypatch,
                                                     tmp_path):
         import test_default_axes as tda
