@@ -19,6 +19,7 @@
 *! Tests: Q5104-1 .. Q5104-8 (the decider), Q5104-10 (the notebook's
 *! names, trial M4, A-1), Q5104-11 (a bad $dash_nbdisplay, P4-11),
 *! Q5104-12 (dash serve in a kernel, P4-5)
+*! Q5106-1 .. Q5106-3, Q5106-8, Q5106-10 (dash notebook, WP-51 NB-7)
 *!
 *! Usage:  do test/test_notebook.cscript
 *! Version: 1.0  19nov2026
@@ -246,6 +247,130 @@ nb_runs
 assert r(n) == `q12r0'
 capture dash clear
 display "Q5104-12 PASS: dash serve stops in a kernel before anything starts"
+
+// ================================================================
+// Q5106-1 .. Q5106-3, Q5106-8 -- dash notebook (WP-51 NB-7)
+// ================================================================
+// The python: state a refused dash notebook must leave as it was:
+// sys.modules["dash_magic"] absent, sys.path as `nb_magic_state mark'
+// took it.  r(loaded) is 1 when the module is there, r(same) 1 when
+// sys.path equals the mark.
+capture program drop nb_magic_state
+program define nb_magic_state, rclass
+    version 19
+    args how
+    python: import sys as _nb_sys, sfi as _nb_sfi
+    if "`how'" == "mark" {
+        python: _nb_pmark = list(_nb_sys.path)
+    }
+    python: _nb_sfi.Macro.setLocal("_ms_m", "1" if "dash_magic" in _nb_sys.modules else "0")
+    python: _nb_sfi.Macro.setLocal("_ms_s", "1" if _nb_sys.path == globals().get("_nb_pmark") else "0")
+    return local loaded "`_ms_m'"
+    return local same "`_ms_s'"
+end
+
+// Q5106-1: outside a kernel, dash notebook is refused, loading nothing.
+nb_magic_state mark
+assert "`r(loaded)'" == "0"
+local q1log "`nbwork'/q5106_1.log"
+log using "`q1log'", text replace name(q5106_1)
+capture noisily dash notebook
+local q1rc = _rc
+log close q5106_1
+assert `q1rc' == 198
+cert_log_has "`q1log'", needle("dash notebook: no Jupyter kernel is running this Stata; run it in a notebook cell after stata_setup.config().")
+assert r(count) == 1
+nb_magic_state
+assert "`r(loaded)'" == "0" & "`r(same)'" == "1"
+display "Q5106-1 PASS: outside a kernel dash notebook is refused, r(198), loading nothing"
+
+// Q5106-2: and so is dash notebook, on.
+local q2log "`nbwork'/q5106_2.log"
+log using "`q2log'", text replace name(q5106_2)
+capture noisily dash notebook, on
+local q2rc = _rc
+log close q5106_2
+assert `q2rc' == 198
+cert_log_has "`q2log'", needle("dash notebook: no Jupyter kernel is running this Stata; run it in a notebook cell after stata_setup.config().")
+assert r(count) == 1
+nb_magic_state
+assert "`r(loaded)'" == "0" & "`r(same)'" == "1"
+display "Q5106-2 PASS: outside a kernel dash notebook, on is refused, r(198)"
+
+// Q5106-3: an unknown option is Stata's own refusal; an argument's code is
+// recorded as syntax gives it.
+capture dash notebook, bogus
+assert _rc == 198
+capture dash notebook extra
+local q3rc = _rc
+assert inlist(`q3rc', 198, 101)
+nb_magic_state
+assert "`r(loaded)'" == "0" & "`r(same)'" == "1"
+display "Q5106-3 PASS: dash notebook, bogus is r(198); dash notebook extra is r(`q3rc')"
+
+// Q5106-8: a kernel whose IPython is below 8 (P4-25): refused, nothing
+// loaded, sys.path as before.
+nb_magic_state mark
+nb_fake_kernel on
+python: __import__("sys").modules["IPython"].version_info = (7, 34, 0)
+python: __import__("sys").modules["IPython"].__version__ = "7.34.0"
+local q58log "`nbwork'/q5106_8.log"
+log using "`q58log'", text replace name(q5106_8)
+capture noisily dash notebook
+local q58rc = _rc
+log close q5106_8
+nb_magic_state
+local q58m "`r(loaded)'"
+local q58s "`r(same)'"
+nb_fake_kernel off
+assert `q58rc' == 198
+cert_log_has "`q58log'", needle("dash notebook needs IPython 8 or later; this kernel has 7.34.0.")
+assert r(count) == 1
+cert_log_has "`q58log'", needle("no Jupyter kernel")
+assert r(found) == 0
+assert "`q58m'" == "0" & "`q58s'" == "1"
+display "Q5106-8 PASS: under IPython 7 dash notebook is refused, r(198), loading nothing"
+
+// Q5106-10: in the fake kernel, with IPython 9 and a stand-in
+// dash_magic.py first on the ado-path, dash notebook loads it by path and
+// prints the ready line; dash notebook, on reuses the module (one
+// execution), registers again and turns the switch on.  The stand-in
+// records its calls in CALLS.
+local q10d "`nbwork'/magic"
+capture mkdir "`q10d'"
+python: __import__("sfi").Macro.setLocal("q10f", __import__("os").path.join(__import__("sfi").Macro.getLocal("q10d"), "dash_magic.py"))
+python: open(__import__("sfi").Macro.getLocal("q10f"), "w").write("CALLS = []\nEXECS = [1]\ndef load_ipython_extension(ip):\n    CALLS.append('load')\ndef unload_ipython_extension(ip):\n    CALLS.append('unload')\ndef set_switch(on, *, announce=True):\n    CALLS.append('switch-' + str(on) + '-' + str(announce))\n    print('dash: stand-in switch on')\n")
+adopath ++ "`q10d'"
+nb_magic_state mark
+nb_fake_kernel on
+python: __import__("sys").modules["IPython"].version_info = (9, 7, 0)
+python: __import__("sys").modules["IPython"].__version__ = "9.7.0"
+local q510log "`nbwork'/q5106_10.log"
+log using "`q510log'", text replace name(q5106_10)
+capture noisily dash notebook
+local q510a = _rc
+capture noisily dash notebook, on
+local q510b = _rc
+log close q5106_10
+python: __import__("sfi").Macro.setLocal("q510c", "|".join(__import__("sys").modules["dash_magic"].CALLS) + "|" + str(len(__import__("sys").modules["dash_magic"].EXECS)))
+python: __import__("sfi").Macro.setLocal("q510f", "1" if __import__("os").path.realpath(__import__("sys").modules["dash_magic"].__file__) == __import__("os").path.realpath(__import__("sfi").Macro.getLocal("q10f")) else "0")
+python: __import__("sfi").Macro.setLocal("q510p", "1" if __import__("sys").path[-1] == __import__("os").path.dirname(__import__("os").path.abspath(__import__("sfi").Macro.getLocal("q10f"))) and __import__("sys").path.count(__import__("sys").path[-1]) == 1 else "0")
+python: [__import__("sys").modules.pop("dash_magic", None)].clear()
+python: __import__("sys").path[:] = [p for p in __import__("sys").path if p != __import__("os").path.dirname(__import__("os").path.abspath(__import__("sfi").Macro.getLocal("q10f")))]
+nb_fake_kernel off
+adopath - "`q10d'"
+nb_magic_state
+assert "`r(loaded)'" == "0" & "`r(same)'" == "1"
+assert `q510a' == 0 & `q510b' == 0
+assert "`q510c'" == "load|load|switch-True-True|1"
+assert "`q510f'" == "1" & "`q510p'" == "1"
+cert_log_has "`q510log'", needle("dash: %dash and %%dash are ready; %dash on draws every %%stata cell's twoway graphs with dash.")
+assert r(count) == 1
+cert_log_has "`q510log'", needle("dash: stand-in switch on")
+assert r(count) == 1
+capture erase "`q10f'"
+capture rmdir "`q10d'"
+display "Q5106-10 PASS: in a kernel dash notebook loads dash_magic.py by path and prints the ready line; on reuses it and turns the switch on"
 
 // ----------------------------------------------------------------
 // Done

@@ -1027,6 +1027,7 @@ Twoway graphs in Jupyter notebooks, drawn by dash, following a suggestion by Phi
 - A notebook cell shows its last unnamed dash graph, then every dash build page, after the cell's text; each carries a line for viewers that cannot show it, $dash_nbdisplay set to text shows that line only, and only a page you named prints its saved-to line (WP-51, NB-4)
 - %%dash, %dash and %dash on|off|status: draw one cell, one line, or every later %%stata cell's twoway graphs with dash, and show them in the notebook; %%stata -nodash runs one cell through Stata's twoway; %%stata's flags work unchanged (WP-51, NB-5).
 - Notebook notices and notes: a notice the first time dash is used in a kernel, and below the graphs a note naming each line, as the notebook numbers it, whose graph export, combine, save or display was skipped, that runs a do-file, or that defines a program dash draws, with the way back to Stata's twoway (WP-51, NB-6).
+- dash notebook loads the %dash and %%dash magics in a notebook cell; dash notebook, on also turns the switch on (WP-51, NB-7)
 
 ### Fixed in WP-50
 

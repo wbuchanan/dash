@@ -377,6 +377,12 @@ COVERAGE = {
                         # e2e: TOK-02, a real dash serve refuses without its
                         # key and serves with it (WP-29 P0.12a).
                         "test_serve_launch.cscript:TOK-02"),
+        # WP-51 NB-7: dash notebook refused outside a kernel (Q5106-1) and
+        # under IPython below 8 (Q5106-8); in a fake kernel it loads a
+        # stand-in dash_magic.py by path (Q5106-10).
+        "_dash_notebook": ("test_notebook.cscript:Q5106-1",
+                           "test_notebook.cscript:Q5106-8",
+                           "test_notebook.cscript:Q5106-10"),
         # WP-30 S03 (P1.35): Stata 19 floor declared and enforced (P1.35 under M2)
         # ENV-25: below the floor (comparator stubbed) the refusal names the
         # floor and the running release, r(9) (direct); ENV-28: every dash

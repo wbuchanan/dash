@@ -194,6 +194,12 @@ program define dash, rclass
         _dash_py_tidy
         exit
     }
+    // WP-51 NB-7: dash notebook [, on] loads the notebook magics.
+    if "`_subcmd'" == "notebook" {
+        _dash_notebook `macval(_args)'
+        _dash_py_tidy
+        exit
+    }
 
     // ----------------------------------------------------------------
     // Plot definition  (pass full args including plot-type word)
@@ -17282,4 +17288,94 @@ program define _dash_serve
     }
     _dash_tmp_close, dir(`"`_dash_run'"')
     if "`_srv_brk'" == "1" error 1
+end
+
+
+// ================================================================
+// _dash_notebook [, ON]  -- dash notebook: load the notebook magics
+// (WP-51 NB-7)
+// ================================================================
+// dash_magic.py ships in Stata's ado folder, which is not on Python's
+// sys.path, so a notebook could not load %dash and %%dash without writing
+// Python (M7).  In a Jupyter kernel (_dash_nb_kernel; under pystata
+// Stata's python: is the kernel's interpreter, trial M1) this loads the
+// file findfile names, by path, as sys.modules["dash_magic"], appends its
+// folder to the end of sys.path when absent (so %load_ext dash_magic and
+// %reload_ext dash_magic work afterwards; appended, so it shadows nothing
+// installed), and registers the magics with load_ipython_extension.
+// With on, set_switch(True) also turns the switch on and prints N1.
+//
+// The order (section 51-06 D-51-06.a, D-51-06.i; P4-17, P4-25):
+//   outside a kernel        refused, r(198), nothing changed
+//   IPython below 8         refused, r(198), before any sys.path or
+//                           sys.modules change
+//   no dash_magic.py        refused, r(601)
+//   loaded from this path   reused: the switch and the transformer are
+//                           kept; load_ipython_extension runs again
+//   loaded from elsewhere   the old module's unload_ipython_extension
+//                           first, then a fresh load
+// The module is registered in sys.modules before it executes (a dataclass
+// looks up sys.modules[cls.__module__] while the module runs) and popped
+// when its execution fails, so no half-built module stays.  Every python:
+// line is one statement and an assignment: a python: block fails to load
+// from the ado-path, and a one-line expression echoes its value.  The
+// names it binds are dropped at the end.
+program define _dash_notebook
+    version 19
+    syntax [, ON]
+    _dash_require_python
+    _dash_xm_load
+    python: import sys, os, importlib.util
+    python: from sfi import Macro as _dash_M
+    python: _dash_M.setLocal("_nb_k", "1" if sys.modules["_dash_render_export"]._dash_nb_kernel() else "0")
+    if "`_nb_k'" != "1" {
+        display as error "dash notebook: no Jupyter kernel is running this Stata; run it in a notebook cell after stata_setup.config()."
+        exit 198
+    }
+    // WP-51 NB-7: IPython version
+    python: _dash_M.setLocal("_nb_iv", str(getattr(sys.modules["IPython"], "__version__", "")))
+    python: _dash_M.setLocal("_nb_i8", "1" if tuple(getattr(sys.modules["IPython"], "version_info", (0,)))[:1] >= (8,) else "0")
+    // WP-51 NB-7: end of IPython version
+    if "`_nb_i8'" != "1" {
+        mata: _dash_say("err", "dash notebook needs IPython 8 or later; this kernel has ", st_local("_nb_iv"), ".")
+        exit 198
+    }
+    capture findfile dash_magic.py
+    if _rc {
+        display as error "dash notebook: dash_magic.py was not found on the ado-path; reinstall dash."
+        exit 601
+    }
+    // Absolute (findfile gives a relative path for a hit through the
+    // adopath's "."), then normalised in Python ("~" and "./").
+    mata: st_local("_nb_p", _dash_abs_path(st_global("r(fn)"), c("pwd"), c("os")))
+    // WP-51 NB-7: load dash_magic
+    python: _dash_nbp = os.path.abspath(os.path.expanduser(_dash_M.getLocal("_nb_p")))
+    python: _dash_nbd = os.path.dirname(_dash_nbp)
+    python: _dash_nbx = None if _dash_nbd in sys.path else sys.path.append(_dash_nbd)
+    python: _dash_nbi = sys.modules["IPython"].get_ipython()
+    python: _dash_nbo = sys.modules.get("dash_magic")
+    python: _dash_nbr = _dash_nbo is not None and os.path.realpath(getattr(_dash_nbo, "__file__", "") or "") == os.path.realpath(_dash_nbp)
+    python: _dash_nbx = None if (_dash_nbo is None or _dash_nbr) else _dash_nbo.unload_ipython_extension(_dash_nbi)
+    python: _dash_nbs = None if _dash_nbr else importlib.util.spec_from_file_location("dash_magic", _dash_nbp)
+    python: _dash_nbm = _dash_nbo if _dash_nbr else importlib.util.module_from_spec(_dash_nbs)
+    python: sys.modules["dash_magic"] = _dash_nbm
+    capture noisily python: _dash_nbx = _dash_nbr or _dash_nbs.loader.exec_module(_dash_nbm)
+    if _rc {
+        local _nb_rc = _rc
+        // WP-51 NB-7: on a failed load
+        python: _dash_nbx = sys.modules.pop("dash_magic", None)
+        python: [globals().pop(_n, None) for _n in ("_dash_nbp", "_dash_nbd", "_dash_nbx", "_dash_nbi", "_dash_nbo", "_dash_nbr", "_dash_nbs", "_dash_nbm")].clear()
+        // WP-51 NB-7: end of failed load
+        exit `_nb_rc'
+    }
+    python: _dash_nbx = _dash_nbm.load_ipython_extension(_dash_nbi)
+    // WP-51 NB-7: end of load
+    python: [globals().pop(_n, None) for _n in ("_dash_nbp", "_dash_nbd", "_dash_nbx", "_dash_nbi", "_dash_nbo", "_dash_nbr", "_dash_nbs", "_dash_nbm")].clear()
+    if "`on'" != "" {
+        python: _dash_nbx = sys.modules["dash_magic"].set_switch(True)
+        python: [globals().pop("_dash_nbx", None)].clear()
+    }
+    else {
+        display as text "dash: %dash and %%dash are ready; %dash on draws every %%stata cell's twoway graphs with dash."
+    }
 end
