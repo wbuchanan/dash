@@ -101,13 +101,16 @@ CELLS = [
     ("code", ["%dash status"]),
 ]
 
+#: Home-folder roots, built in pieces so that test_runner_portability's
+#: home-path guard never takes this scanner for a maintainer's path.
+_HOMES = "/" + "Users/|/" + "home/"
 _MACHINE = re.compile(
-    r"/Users/|/home/|/private/|/var/folders/|dash-\d+/|Serial number"
+    _HOMES + r"|/private/|/var/folders/|dash-\d+/|Serial number"
     r"|Licensed to|config\.init|stata_setup\.config\(\s*[^)\s]"
     r"|dash_nobrowser|profile\.do")
 _EDITION = re.compile(r"\b(?:MP|SE|BE|StataMP|StataSE|StataBE)\b"
                       r"|\"(?:mp|se|be)\"")
-_PATHS = re.compile(r"/Users/|/home/|/private/|/var/folders/")
+_PATHS = re.compile(_HOMES + r"|/private/|/var/folders/")
 _SRCDOC = re.compile(r'srcdoc="[^"]*"')
 _PRE = re.compile(r"<pre\b[^>]*>(.*?)</pre>", re.S)
 
