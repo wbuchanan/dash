@@ -5498,6 +5498,51 @@ Summarised from .ultraplan/sections/index.md (WP-50, M3, Q29) and the sections 5
 - **Left open:** none.
 - **Gate (13nov2026):** `make test-all` on 8105131: pytest 46,334 passed (555 s), cert 81 of 81 (8 sessions, 234 s), 802 s in all, green first time. `make cert-release` on 8105131: 3 of 3 (the WP-29/30/31 truth scripts, 547 s). `make test-all` is about 13 minutes, over the five-minute rule, which binds `make test` (285 s). Second gate after the closeout work (WP-50 WE, 14nov2026): `make test-all` on 2312959: pytest 46,347 passed (574 s), cert PASS (8 sessions, 234 s), 820 s in all; it followed a run on 1f9204c that failed 3 (two unnamed functions' tests and test_wp33_truth Q3309-1 under load), fixed in 2312959. `make cert-release` on 2312959: 3 of 3 (550 s).
 
+## WP-51 · twoway in Jupyter notebooks — DONE
+
+**GAPS4 closed:** none (a feature; no audit item)
+
+As a Stata user who works in Jupyter notebooks through pystata, I want the twoway commands I already type drawn by dash inside the notebook, so that I get dash's interactive graphs without changing how I write Stata, and without a browser window opening on the machine that runs the kernel.  The idea came from a suggestion by Phil Schumm.
+
+### Business requirements
+
+Summarised from .ultraplan/sections/index.md, which holds them in full:
+- the rulings M1-M16, PD-51.1..14, P4-1..P4-26 and P5-1..P5-5;
+- the trial-run amendments A-1..A-3;
+- the rulings Q-1..Q-8;
+- the sections 51-01..51-08.
+
+- **Trial run (51-01).**  The design was checked under pystata on this machine before any code was written (`.ultraplan/research/trial-run.md`, M1-M17).  The maintainer checked the frames in JupyterLab 4, Notebook 7, Firefox and Safari.
+- **Rewrite and skips (51-03; M2-M5, P4-1..P4-3, P4-9, Q-3).**
+  - In a dash cell, the lower-case twoway words Stata accepts, measured against Stata, are rewritten to `dash`; so are `name()`, `nodraw` and `saving()`.
+  - `graph export`, `combine`, `save` and `display` are skipped through `_dash_skip`, each with a note naming the lines that ran and the way back to Stata.
+  - Do-files and `stata.run` are left alone.
+- **Inline display (51-04; M9-M12, M15, PD-51.6..8, A-1, A-3).**
+  - In any IPython kernel, a cell shows its last unnamed dash graph, then every `dash build` page, after its text.
+  - Each sits in a sealed frame at the graph's own size, with a covered trust line and a `text/plain` line.
+  - `$dash_nbdisplay` offers a text-only mode and the browser.
+  - No browser opens, `dash serve` refuses in a kernel, and the notebook's own Python names are left alone.
+  - The toolbar is always shown in a notebook frame, and it is re-rendered after a hidden load.
+- **Magics and messages (51-05; M1, M10, M13, P4-10, P4-25).**
+  - `%dash` and `%%dash` draw one line or one cell; `%dash on|off|status` sets the session switch; `%%stata -nodash` opts a cell out.
+  - The notices and notes appear in the order the index gives, and the line numbers follow the notebook's.
+- **Loading (51-06; M7, M16, PD-51.14).**
+  - `dash notebook [, on]` loads the magics.
+  - `dash_setup, notebook | notebook(on) | nonotebook` writes or removes a guarded IPython startup file.
+  - `dash_setup` run in a kernel installs into the kernel's own Python, and its guidance there names no step a kernel refuses.
+- **Tests (51-02, 51-07; M8).**
+  - `make test-notebook` runs on `.venv-notebook` (on Stata's own Python), and `make test-all` runs it too.
+  - End-to-end notebooks run real kernels with pystata and Stata, and their exported frames are checked in headless Chrome.
+  - CI runs the parts that need no Stata.
+- **Documentation (51-08; P4-7, P4-8, Q-1, Q-2, Q-6).**
+  - dash.sthlp has a Jupyter notebooks section, and dash_setup.sthlp gains the notebook options.
+  - README.md has an "In a Jupyter notebook" section, and the guide has an executed example notebook page.
+  - Front-ends: nbconvert is tested; Quarto and VS Code are named as expected to work (not checked).
+
+- **Entries.** 0 WP-51 entries; 0 closed, 0 documented, 0 partly closed; BUGS.md holds 39 open entries.
+- **Left open:** the maintainer's front-end check G3 (an executed end-to-end notebook in JupyterLab 4 and Notebook 7), and with it WE.7 (removing the trial folder).
+- **Gate (19nov2026):** `make test-all` on 11ba578a with the closeout's edits: pytest 46,742 passed and 1 failed in 652 s.  The failure was the home-path guard reading 51-08's own scanner patterns; they are now built in pieces and the rerun is green.  The notebook tier passed 148 tests (42 s), and cert passed 83 of 83 (8 sessions, 251 s), for 945 s in all.  `make cert-release`: 3 of 3 (the WP-29/30/31 truth scripts, 562 s).  Batch 51.2's gate, 2,408 s on 9fd4e3cd, ran its tests 4-5x slower than WP-50's; at this closeout the same suite took 945 s, so that slowdown did not recur.
+
 ## Traceability matrix
 
 Every finding in `GAPS.md`, and the package that closes it.

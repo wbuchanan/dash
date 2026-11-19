@@ -197,7 +197,9 @@ local _cert_release test_wp29_truth.cscript test_wp30_truth.cscript test_wp31_tr
 // reads to balance its parts when the shard table stars it (no
 // line: S00 1; a block not listed counts 1 s).
 // Seconds: each block's start/end lines in the WP-49 gate's three cert
-// sessions (12nov2026, on c3bb39e; WP-50 50-01's profile), summed
+// sessions (12nov2026, on c3bb39e; WP-50 50-01's profile), summed;
+// test_wp51_truth.cscript's from the WP-51 closeout gate's eight sessions
+// (19nov2026, on 11ba578a with the closeout's edits)
 // secs test_wp33_truth.cscript S00 1 S09 48 S10 13 S11 1 S12 1 S13 1
 // secs test_wp34_truth.cscript S00 1 S01 1 S02 1 S03 2 S04 2 S05 2 S06 1 S07 2 S08 1 S09 26
 // secs test_wp35_truth.cscript S00 1 S01 32 S02 3 S03 6 S04 2 S05 2 S06 1 S07 1 S08 7 S09 5
@@ -213,7 +215,7 @@ local _cert_release test_wp29_truth.cscript test_wp30_truth.cscript test_wp31_tr
 // secs test_wp46_truth.cscript S00 1 S01 3 S02 3
 // secs test_wp47_truth.cscript S00 1 S01 1 S02 16 S03 1 S04 4 S05 4 S06 7
 // secs test_wp49_truth.cscript S00 1 S01 2 S02 14
-// secs test_wp51_truth.cscript S00 1
+// secs test_wp51_truth.cscript S00 1 S03 14 S04 1
 // ---- block seconds: end ----
 local _cert_sh : environment DASH_CERT_SHARD
 mata: st_local("_cert_ok", strofreal(st_local("_cert_sh") == "" | ustrregexm(st_local("_cert_sh"), "^[1-8]/[1-8]$")))

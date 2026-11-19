@@ -14,7 +14,7 @@
 *! Usage: dash_setup [, venv(path) | notebook | notebook(on) | nonotebook]
 *!
 *! Author:  (see dash.sthlp)
-*! Version: 0.1.0  13nov2026
+*! Version: 0.1.0  19nov2026
 
 program define dash_setup, rclass
     // WP-30 P1.35: the Stata floor first, before `version', so an older
