@@ -772,9 +772,19 @@ def stdlib_entry(path, entry):
     except Exception:
         return None
 
-def managed_message(exe, windows, environ):
+def managed_message(exe, windows, environ, kernel=False):
     """(text, cmd) for an externally managed Python.  It never names the
-    flag that overrides the protection."""
+    flag that overrides the protection.  In a notebook *kernel* (WP-51
+    NB-9), whose Python the notebook fixes and where venv() is refused,
+    it names another kernel and no command."""
+    if kernel:
+        return ("  This notebook's Python is externally managed (PEP 668):\n"
+                "    %s\n"
+                "  It refuses pip installs, so dash_setup ran none, and dash_setup does not\n"
+                "  override that protection.\n"
+                "  A notebook's Python is chosen by its kernel, and dash_setup installs\n"
+                "  into that Python, so start this notebook on a kernel whose Python is\n"
+                "  a virtual environment, and run dash_setup again in it.\n") % exe, ""
     default = default_venv_path(windows, environ)
     if any(c in default for c in '`$"'):
         cmd = "dash_setup, venv(<a directory of your choice>)"
@@ -791,8 +801,9 @@ def managed_message(exe, windows, environ):
     return text, cmd
 
 
-def nopip_message(exe, ensurepip, managed, windows):
-    """(text, cmd) for a Python without pip."""
+def nopip_message(exe, ensurepip, managed, windows, kernel=False):
+    """(text, cmd) for a Python without pip.  In a notebook *kernel* (WP-51
+    NB-9) the fallback names another kernel, never venv()."""
     text = ("  This Python has no pip: %s\n"
             "  dash_setup did not try to install anything with it.\n") % exe
     if ensurepip and not managed:
@@ -801,15 +812,19 @@ def nopip_message(exe, ensurepip, managed, windows):
     else:
         cmd = ""
         text += ("  Install pip with your system's package manager (on Debian and Ubuntu: "
-                 "python3-pip and python3-venv), or use dash_setup, venv(path).\n")
+                 "python3-pip and python3-venv), or %s.\n"
+                 % ("start this notebook on a kernel whose Python is a virtual environment"
+                    if kernel else "use dash_setup, venv(path)"))
     return text, cmd
 
 
-def below_floor_message(exe, pymin, kind):
+def below_floor_message(exe, pymin, kind, kernel=False):
     """(text, "") for a managed (kind "managed") or pip-less Python below
     dash's floor *pymin*.  WP-30 P1.33: both other messages suggested
     dash_setup, venv(), which refuses a Python below the floor too -- an
-    advice loop.  This one names the floor and suggests no command."""
+    advice loop.  This one names the floor and suggests no command.  In a
+    notebook *kernel* (WP-51 NB-9) it names another kernel, not linking
+    Stata, which a kernel's Python does not allow."""
     what = ("is externally managed (PEP 668)" if kind == "managed"
             else "has no pip")
     text = ("  This Python %s and is below dash's minimum, Python %s:\n"
@@ -818,6 +833,12 @@ def below_floor_message(exe, pymin, kind):
             "  so dash_setup suggests none. Install Python %s or later, link Stata\n"
             "  to it (help python), restart Stata and run dash_setup again.\n"
             ) % (what, pymin, exe, pymin)
+    if kernel:
+        text = ("  This notebook's Python %s and is below dash's minimum, Python %s:\n"
+                "    %s\n"
+                "  A notebook's Python is chosen by its kernel, so start this notebook\n"
+                "  on a kernel with Python %s or later and run dash_setup again in it.\n"
+                ) % (what, pymin, exe, pymin)
     return text, ""
 
 
@@ -1162,13 +1183,15 @@ def stata_guide():
         exe = exe or raw
         windows = os.name == "nt"
         pymin = sfi.Macro.getLocal("pymin")
+        kernel = in_kernel()
         if sfi.Macro.getLocal("pyok") == "0" and version_tuple(pymin):
-            text, cmd = below_floor_message(exe, pymin, kind)
+            text, cmd = below_floor_message(exe, pymin, kind, kernel)
         elif kind == "managed":
-            text, cmd = managed_message(exe, windows, os.environ)
+            text, cmd = managed_message(exe, windows, os.environ, kernel)
         else:
             text, cmd = nopip_message(exe, sfi.Macro.getLocal("ensurepip") == "1",
-                                      sfi.Macro.getLocal("managed") == "1", windows)
+                                      sfi.Macro.getLocal("managed") == "1", windows,
+                                      kernel)
         print(text.rstrip("\n"))
     except Exception as exc:
         _internal(exc)

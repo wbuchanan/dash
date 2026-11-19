@@ -826,6 +826,36 @@ class TestStataEntryPoints:
         assert fake_sfi["local"]["guide_cmd"] == 'dash_setup, venv("~/.dash/venv")'
         assert "externally managed (PEP 668)" in out
 
+    def test_in_a_kernel_the_guidance_names_no_step_a_kernel_refuses(self, lib, fake_sfi,
+                                                                    capsys, monkeypatch):
+        """WP-51 NB-9 (maintainer, 19nov2026): in a notebook kernel dash_setup
+        refuses venv() and the kernel's Python is fixed by the notebook, so
+        the guidance for a managed, pip-less or too-old Python names neither
+        venv(), help python nor restarting Stata (an advice loop); it says
+        to start the notebook on another kernel.  ensurepip still works in
+        a kernel, so that one command is kept."""
+        monkeypatch.setattr(lib, "in_kernel", lambda modules=None: True)
+        rows = (  # kind, ensurepip, managed, pyok, pymin, guide_cmd
+            ("managed", "1", "1", "1", "3.11", ""),
+            ("nopip", "0", "0", "1", "3.11", ""),
+            ("nopip", "1", "1", "1", "3.11", ""),
+            ("nopip", "1", "0", "1", "3.11",
+             "%s -m ensurepip --upgrade" % lib.shell_line([sys.executable], False)),
+            ("managed", "1", "1", "0", "3.11", ""),
+            ("nopip", "1", "0", "0", "3.11", ""),
+        )
+        for kind, ens, man, pyok, pymin, want in rows:
+            fake_sfi["local"].update(kind=kind, ensurepip=ens, managed=man,
+                                     pyok=pyok, pymin=pymin)
+            lib.stata_guide()
+            out = capsys.readouterr().out
+            row = (kind, ens, man, pyok)
+            assert fake_sfi["local"]["guide_cmd"] == want, row
+            for banned in ("venv(", "help python", "restart Stata", "python set exec"):
+                assert banned not in out, (row, banned)
+            if want == "":
+                assert "kernel" in out, row
+
     def test_stata_venv_check_and_stata_venv_with_a_recorded_run(self, lib, fake_sfi, tmp_path,
                                                                  monkeypatch, capsys):
         seen = []
