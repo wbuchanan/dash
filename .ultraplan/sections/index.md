@@ -352,3 +352,11 @@ Source: `../research/trial-run.md` (commits `c659cfcb` and the rulings commit). 
 | Q-5 | Two finds folded into later sections, with no BUGS.md entry.<br>- (a) A `layout(bs)` page has no layout root to measure, so its notebook frame falls back to 600 px high.  51-07's end-to-end notebook gains a `layout(bs)` frame and checks its height against the page's own; a mismatch is fixed there, in `_dash_nb_measure`.<br>- (b) `scripts/gate_timing.py` does not rank the notebook leg of the test-all run; 51-08 adds it. | 51-07, 51-08 |
 
 **A-3 rechecked (maintainer, 19nov2026).**  In JupyterLab 4.4.7, on 51-04's `recheck.ipynb`, both frames show the full toolbar row without hovering.  51-04's G1 hand-back is complete.
+
+## Batch 51.3 rulings (maintainer, 19nov2026)
+
+| Id | Ruling | Applied in |
+|---|---|---|
+| Q-6 | P4-24 is amended.  Stata echoes each command a cell runs, so a dash cell's echo shows the rewritten lines (`. dash scatter ...`, `. _dash_skip <n> ...`).  That echo stays as it is, and the help explains it.  dash itself still prints no rewritten cell and has no `-show` flag. | 51-08 (landed as built) |
+| Q-7 | Q-51-08.2: NOTEBOOK-BUILD.md records the base commit the guide page was built from (0097c4a5), as built. | 51-08 |
+| Q-8 | G3's front-end check (an executed end-to-end notebook in JupyterLab 4 and Notebook 7) is asked of the maintainer later.  WE runs now, and WE.7 (removing the trial folder) waits for G3. | WE |
