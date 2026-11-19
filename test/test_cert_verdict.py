@@ -311,7 +311,8 @@ class TestTheTiers:
         # old -> new: 78 -> 79: test_wp46_truth.cscript (WP-46 W0)
         # old -> new: 79 -> 80: test_wp47_truth.cscript (WP-47 W0)
         # old -> new: 80 -> 81: test_wp49_truth.cscript (WP-49 W0)
-        assert len(default) == 81  # 84 registered, less the three
+        # old -> new: 81 -> 82: test_wp51_truth.cscript (WP-51 W0)
+        assert len(default) == 82  # 85 registered, less the three
         assert set(default) | set(V.release_scripts(text)) == set(
             V.registered_scripts(text))
 

@@ -320,7 +320,8 @@ class TestTheChecksReachEveryScript:
         # 81 -> 82: test_wp46_truth.cscript (WP-46 W0).
         # 82 -> 83: test_wp47_truth.cscript (WP-47 W0).
         # 83 -> 84: test_wp49_truth.cscript (WP-49 W0).
-        assert len(_CSCRIPTS) == 84, (
+        # 84 -> 85: test_wp51_truth.cscript (WP-51 W0).
+        assert len(_CSCRIPTS) == 85, (
             f"{len(_CSCRIPTS)} .cscript files found in {_HERE}"
         )
 
@@ -1251,14 +1252,26 @@ _W_MARK = "* ==== append new blocks above this line ===="
 # D44: BY-24a).
 _W_GAPS4_ID = r"(?:(?:plot|basic|stat|plat|syn|sil):)?[A-Z]{2,3}-\d{1,2}[a-z]?"
 _W_HEAD = re.compile(r"^(scaffold|tool|%s): \S" % _W_GAPS4_ID)
+#: WP-51's block heads (index PD-51.2): its items are NB-<n> and TL-<n>,
+#: with no GAPS4 row, so a WP-51 head is scaffold, tool or a WP51_ITEMS id.
+_W51_HEAD = re.compile(r"^(scaffold|tool|(?:NB|TL)-\d{1,2}): \S")
+#: WP-51's items and the section that owns each (index PD-51.1).
+WP51_ITEMS = {"NB-1": "03", "NB-2": "03", "NB-3": "04", "NB-4": "04",
+              "NB-5": "05", "NB-6": "05", "NB-7": "06", "NB-8": "06",
+              "NB-9": "06", "NB-10": "08", "TL-1": "02", "TL-2": "07"}
 
 
-def _wp_blocks(src, wp, head=_W_HEAD, row="GAPS4 row"):
+def _wp_blocks(src, wp, head=None, row=None):
     """(blocks, bad) of WP-<wp>'s truth script: one marker; each block
     `* ==== S<MM> <head> ====` .. `* ==== end S<MM> ====` above it, gated by
     WP<wp>_ONLY and w<wp>_run, printing its start line first and its end
     line last, in non-decreasing section order.  blocks are (S<MM>, first
-    line, last line, header text)."""
+    line, last line, header text).  head and row default to WP-51's
+    item heads for wp "51" and to GAPS4 rows for every other WP."""
+    if head is None:
+        head = _W51_HEAD if wp == "51" else _W_HEAD
+    if row is None:
+        row = "WP-51 item" if wp == "51" else "GAPS4 row"
     lines = src.split("\n")
     bad = []
     marks = [n for n, ln in enumerate(lines, 1) if ln.rstrip() == _W_MARK]
@@ -1368,7 +1381,7 @@ class TestTheWp31TruthScript:
 _WP_TEMPLATE = os.path.join(_HERE, "templates", "wp_truth_template.cscript")
 _WP_TRUTHS = sorted(
     p for p in glob.glob(os.path.join(_HERE, "test_wp*_truth.cscript"))
-    if re.search(r"test_wp(3[3-9]|4[0-9])_truth\.cscript$", p))
+    if re.search(r"test_wp(3[3-9]|4[0-9]|5[0-9])_truth\.cscript$", p))
 # The seconds statement and its /// continuation lines: the one statement
 # of a WP script's frame a later commit may rewrite (measured block costs).
 _SECS = re.compile(r"^local w\d\d_secs[^\n]*(?:\n    [^\n]*)*\n", re.M)
@@ -1427,6 +1440,14 @@ class TestTheWpTruthScripts:
         blocks, _bad = _wp_blocks(_read(path), wp)
         bad = []
         for sec, first, _last, head in blocks:
+            if wp == "51":
+                # WP-51's items have no GAPS4 row (index PD-51.2).
+                m = re.match(r"^((?:NB|TL)-\d{1,2}): ", head)
+                if m and WP51_ITEMS.get(m.group(1)) != sec[1:]:
+                    bad.append("%s (line %d) names %s, an item of section %s"
+                               % (sec, first, m.group(1),
+                                  WP51_ITEMS.get(m.group(1))))
+                continue
             m = re.match(r"^(%s): " % _W_GAPS4_ID, head)
             if not m:
                 continue
@@ -1482,6 +1503,19 @@ class TestTheWpTruthScripts:
                 (good.replace(_W_MARK + "\n", ""), "47", "appears 0 times"),
                 (good, "48", "not gated")):
             assert any(says in b for b in _wp_blocks(text, wp)[1]), (says,)
+
+        # WP-51 (index PD-51.2): heads are NB-<n>/TL-<n> items, not GAPS4
+        # rows; a GAPS4-shaped NB head still passes another WP's reader
+        # (the section check refuses it there).
+        def block51(sec, head):
+            return block(sec, head).replace("WP47_ONLY", "WP51_ONLY").replace(
+                "w47_run", "w51_run")
+        good51 = ('cscript "x"\n' + block51("S00", "scaffold: smoke")
+                  + block51("S03", "NB-1: rewriter") + _W_MARK + "\n")
+        assert _wp_blocks(good51, "51")[1] == []
+        assert any("names no WP-51 item" in b for b in _wp_blocks(
+            good51.replace("NB-1: rewriter", "AX-4: ticks"), "51")[1])
+        assert _wp_blocks(good.replace("AX-4: ticks", "NB-1: x"), "47")[1] == []
 
     def test_the_seconds_table_may_change(self):
         # Flipped (WP-50 50-02): the seconds moved from the script head to
