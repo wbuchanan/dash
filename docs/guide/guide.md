@@ -213,6 +213,13 @@ The served dashboard opens only through a link that holds a key made for each la
 - The tabs of `tabs()` work from the keyboard.
 - Every scheme `dash` ships meets the WCAG AA contrast ratio of 4.5:1 for its text; colours you give in options are not checked.
 
+## Jupyter notebooks
+
+In a Jupyter notebook that runs Stata through Stata's own Python link, `dash` draws each cell's `twoway` graphs in the notebook, each in a frame below the cell's text. The example notebook shows one graph and one `dash build` page, each in its frame; it was run under pystata and saved as a page. The Jupyter notebooks section of `help dash` says how to load `dash`'s notebook magics and what changes in a cell `dash` draws.
+
+- [The example notebook, run and saved as a page](docs/guide/examples/jupyter-notebook.html)
+- [Download the notebook](docs/guide/examples/jupyter-notebook.ipynb)
+
 ## Where to read more
 
 - `help dash` in Stata: the full syntax, every option, and the differences from `twoway`.

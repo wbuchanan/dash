@@ -1060,9 +1060,12 @@ class TestTheParsersFoundSomething:
         # Marker-label text layout goes: both options drawn (WP-47 47-05).
         # old -> new: 470 -> 469, plot:PT-5 the Differences sub-point graph
         # is read only before twoway goes: it was false (WP-48 48-01).
-        assert len(defs) == 469, (  # 352 -> 361: P1.14a Named styles
-            f"{len(defs)} definition entries cut out of dash.sthlp, 469 "
-            f"measured 08nov2026")
+        # old -> new: 469 -> 474, NB-10 the Jupyter notebooks section's
+        # five {phang2} notebook lines (%stata dash notebook, with and
+        # without on, and dash_setup's three notebook options).
+        assert len(defs) == 474, (  # 352 -> 361: P1.14a Named styles
+            f"{len(defs)} definition entries cut out of dash.sthlp, 474 "
+            f"measured 19nov2026")
         # Flipped (WP-35 DT-15): the entry of plotbgcolor() and pbgc() left
         # the help, as dash refuses both as twoway refuses them (P4-7).
         assert not any("pbgc" in _option_tokens(t) for t in defs), (
@@ -1704,4 +1707,7 @@ class TestInternalLinksResolve:
         # and the Plot types sentence link Differences from twoway, and the
         # Unsupported intro links dash's own options and Resource limits
         # (WP-48 48-04, HR-1, HR-6, HR-7).
-        assert len(refs) == 210 and len(set(refs)) == 61
+        # old -> new: 210 -> 212 links, 61 -> 62 targets: NB-10 the Jump
+        # To entry and the Description sentence link the new Jupyter
+        # notebooks section (marker notebooks).
+        assert len(refs) == 212 and len(set(refs)) == 62

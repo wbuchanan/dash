@@ -203,7 +203,11 @@ def test_make_guide_builds_the_examples_outside_every_gate():
     rules = {m.group(1): (m.group(2), m.group(3)) for m in re.finditer(
         r"^([A-Za-z][\w-]*):([^\n=]*)\n((?:\t[^\n]*\n)*)", mk, re.M)}
     assert re.search(r"^\.PHONY:.*\bguide\b", mk, re.M)
-    assert rules["guide"][1] == "\t$(PYTHON) scripts/guide_examples.py\n"
+    # Flipped (WP-51 NB-10, P4-20): old -> new: NB-10 make guide runs the
+    # notebook page after its do-file examples (P4-20); was
+    # "\t$(PYTHON) scripts/guide_examples.py\n" alone.
+    assert rules["guide"][1] == ("\t$(PYTHON) scripts/guide_examples.py\n"
+                                 "\t$(MAKE) guide-notebook\n")
     assert "make guide" in rules["help"][1]
     for gate in ("check", "test", "test-dev", "test-all", "cert", "gate", "release"):
         assert not re.search(r"\bguide\b", rules[gate][0]), gate

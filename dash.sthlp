@@ -22,6 +22,7 @@
 {viewerjumpto "Graphs from several frames" "dash##frames"}{...}
 {viewerjumpto "Image panels"      "dash##image"}{...}
 {viewerjumpto "Server Mode"       "dash##server_mode"}{...}
+{viewerjumpto "Jupyter notebooks" "dash##notebooks"}{...}
 {viewerjumpto "Temporary files"   "dash##tempfiles"}{...}
 {viewerjumpto "Resource limits"   "dash##limits"}{...}
 {viewerjumpto "Examples"          "dash##examples"}{...}
@@ -202,6 +203,10 @@ the file it wrote in {cmd:r(filename)}; see {help dash##export:Exporting} and
 {help dash##results:Stored results}.
 {help dash##graphintegration:Stata graph integration} says what each of them
 does after {cmd:dash}.
+
+{pstd}
+In a Jupyter notebook, {cmd:dash} draws {cmd:twoway}'s graphs in the cell; see
+{help dash##notebooks:Jupyter notebooks}.
 
 {pstd}
 Plot types, plot and graph options and {it:if}/{it:in} qualifiers are
@@ -3641,6 +3646,411 @@ is yours to manage.  A browser receives only the observations the dashboard
 draws or filters, as a saved page holds them, numbered as the saved page
 numbers them, so no row number shows where an excluded observation was; the
 {cmd:.py} file and its data still hold every observation.
+
+
+{marker notebooks}{...}
+{title:Jupyter notebooks}
+
+{pstd}
+{ul:What it is.}  In a Jupyter notebook whose kernel runs Stata through
+Stata's own Python link -- {cmd:stata_setup.config()} and the {cmd:%%stata}
+magic of Stata's PyStata -- {cmd:dash} can draw the cell's {cmd:twoway}
+graphs in the notebook, in place of Stata's picture.  The front-ends are
+JupyterLab 4 and Notebook 7, both tested; VS Code is expected to work (not
+checked).  For a notebook exported to HTML: nbconvert tested; Quarto
+expected to work (not checked).  dash was tested with local kernels; remote
+kernels are expected to work.  It needs IPython 8 or later: under an older
+IPython, {cmd:dash notebook} stops with r(198), and {cmd:%load_ext dash_magic}
+raises an error, each saying
+
+{p 8 8 2}
+dash notebook needs IPython 8 or later; this kernel has 7.34.0.
+
+{pstd}
+{ul:Loading.}  There are three ways to load the notebook magics
+{cmd:%dash} and {cmd:%%dash}, each after {cmd:stata_setup.config()} has
+started Stata in the kernel.  In a cell, with the switch off or on:
+
+{phang2}{cmd:%stata dash notebook}{p_end}
+{phang2}{cmd:%stata dash notebook, on}{p_end}
+
+{pstd}
+The first prints
+
+{p 8 8 2}
+dash: %dash and %%dash are ready; %dash on draws every %%stata cell's twoway graphs with dash.
+
+{pstd}
+and the second turns the switch on and prints the notice N1 (below).
+Outside a notebook kernel, {cmd:dash notebook} stops with r(198), saying
+
+{p 8 8 2}
+dash notebook: no Jupyter kernel is running this Stata; run it in a notebook cell after stata_setup.config().
+
+{pstd}
+{cmd:dash notebook} adds the folder that holds {cmd:dash_magic.py} (Stata's
+ado folder for {cmd:dash}) to the end of Python's path, {cmd:sys.path}, when
+it is not there yet, so dash's {cmd:.py} files can be imported by name; at
+the end, it shadows nothing installed.  Run again, it reuses the magics it
+loaded, and the switch stays as it was ({cmd:, on} turns it on).
+Afterwards {cmd:%load_ext dash_magic} and {cmd:%reload_ext dash_magic}
+work in that kernel too.  Once, for every new kernel:
+
+{phang2}{cmd:dash_setup, notebook}{p_end}
+{phang2}{cmd:dash_setup, notebook(on)}{p_end}
+{phang2}{cmd:dash_setup, nonotebook}{p_end}
+
+{pstd}
+The first two write the IPython startup file {cmd:60-dash-notebook.py}, in
+{cmd:profile_default/startup} under the folder {cmd:IPYTHONDIR} names, else
+under {cmd:~/.ipython}; other IPython profiles are not covered.  Each new
+kernel then loads the magics, with the switch on for {cmd:notebook(on)};
+there the notice N1 prints at the first {cmd:%%stata} cell.
+{cmd:nonotebook} removes the file.  The file runs in every IPython that
+uses that folder, terminals included.  It does nothing in a Python older
+than 3.11 or where no IPython shell runs.  Under an IPython older than 8 it
+prints
+
+{p 8 8 2}
+dash: dash notebook needs IPython 8 or later; this kernel has 7.34.0.
+
+{pstd}
+and when the {cmd:dash_magic.py} it names is gone, or loading fails, it
+prints one of
+
+{p 8 8 2}
+dash: 60-dash-notebook.py names {it:file}, which is gone; reinstall dash and run dash_setup, notebook again, or delete {it:startup file}.
+
+{p 8 8 2}
+dash: {it:startup file} could not load dash's notebook magics ({it:error}); delete that file, or run dash_setup, nonotebook, to stop it.
+
+{pstd}
+See {help dash_setup##notebook:dash_setup's notebook options}.
+
+{pstd}
+{ul:The magics.}
+
+{p2colset 9 30 32 2}{...}
+{p2col:{cmd:%dash on}}every later {cmd:%%stata} cell and {cmd:%stata} line
+draws its {cmd:twoway} graphs with {cmd:dash}, until {cmd:%dash off} or the
+kernel restarts{p_end}
+{p2col:{cmd:%dash off}}{cmd:%%stata} cells are drawn by Stata again{p_end}
+{p2col:{cmd:%dash status}}what the switch does and how graphs are shown;
+{cmd:%dash} alone is the same{p_end}
+{p2col:{cmd:%%dash} [{it:options}]}this one cell, with {cmd:%%stata}'s own
+options, drawn by {cmd:dash} whatever the switch says{p_end}
+{p2col:{cmd:%dash} {it:command}}this one line, drawn by {cmd:dash}{p_end}
+{p2col:{cmd:%%stata -nodash}}this one cell drawn by Stata while the switch
+is on; {cmd:%stata -nodash} {it:command} for one line{p_end}
+{p2colreset}{...}
+
+{pstd}
+{cmd:%dash off} prints
+
+{p 8 8 2}
+dash: off; %%stata cells are drawn by Stata again.
+
+{pstd}
+{cmd:%dash status} prints N1 while the switch is on, and while it is off
+
+{p 8 8 2}
+dash: the switch is off; %%dash cells and %dash lines are drawn by dash.
+
+{pstd}
+and it always ends with one line saying how graphs are shown, naming the
+global {cmd:dash_nbdisplay} (see {it:Display modes} below):
+
+{p 8 8 2}
+dash: graphs are shown in the notebook (global dash_nbdisplay: embed).
+
+{p 8 8 2}
+dash: graphs are shown as a line of text (global dash_nbdisplay: text).
+
+{p 8 8 2}
+dash: graphs are shown in a browser window (global dash_nbdisplay: browser).
+
+{pstd}
+After {cmd:%dash}, the words {cmd:on}, {cmd:off} and {cmd:status} are the
+switch, so a Stata command spelled so is run with {cmd:%stata}.  After
+{cmd:%dash}, and on a {cmd:%%dash} line, {cmd:$}{it:name} and
+{c -(}{it:expression}{c )-} reach Stata as typed, with no Python
+substitution; while the switch is on, a {cmd:%stata} line and the options
+of a {cmd:%%stata} line are expanded as IPython expands them for
+{cmd:%stata}.  Without pystata's magics, {cmd:%%dash} and {cmd:%dash} print
+
+{p 8 8 2}
+dash: run stata_setup.config() first; %%dash runs its cell through pystata's %%stata.
+
+{pstd}
+{ul:What is rewritten.}  In a cell {cmd:dash} draws, each command below is
+rewritten before Stata runs the cell, at the start of a statement, after
+{cmd:capture}, {cmd:quietly} and {cmd:noisily} (in the abbreviations Stata
+accepts), {cmd:frame} {it:name}{cmd::} and {cmd:version} {it:#}{cmd::}, and
+after {cmd:else} and a one-line {cmd:if}'s condition:
+
+{p2colset 9 52 54 2}{...}
+{p2col:typed}run as{p_end}
+{p2line}
+{p2col:{cmd:twoway}, {cmd:two}, {cmd:tw}}{cmd:dash}{p_end}
+{p2col:{cmd:graph} or {cmd:gr}, then {cmd:twoway}, {cmd:twowa}, {cmd:twow}, {cmd:two}, {cmd:tw}}{cmd:dash}{p_end}
+{p2col:{cmd:scatter}, {cmd:sc}, {cmd:line}, {cmd:tsline}, {cmd:tsrline}}the same, with {cmd:dash} in front{p_end}
+{p2col:{cmd:graph} or {cmd:gr}, then {cmd:export}, {cmd:expor}}skipped{p_end}
+{p2col:{cmd:graph} or {cmd:gr}, then {cmd:combine}}skipped{p_end}
+{p2col:{cmd:graph} or {cmd:gr}, then {cmd:save}}skipped{p_end}
+{p2col:{cmd:graph} or {cmd:gr}, then {cmd:display}, {cmd:displa}, {cmd:displ}, {cmd:disp}, {cmd:dis}, {cmd:di}}skipped{p_end}
+{p2colreset}{...}
+
+{pstd}
+Stata's echo of each command in the cell's output shows it as rewritten:
+{cmd:twoway} is echoed as {cmd:dash}, and a skipped command after
+{cmd:_dash_skip} and its line number.  Each is rewritten only with an
+argument: a twoway word alone, or followed
+by one of dash's own subcommand words ({cmd:clear}, {cmd:build},
+{cmd:serve}, {cmd:kpi}, {cmd:image}, {cmd:notebook}), is left as typed, for
+Stata to answer.  Commands inside loops, if-blocks and program bodies of
+the cell are rewritten.  A program defined in a {cmd:dash} cell draws its
+twoway graphs with {cmd:dash} wherever it later runs, and its definition
+prints one note, with a second sentence when its body had skipped commands
+(which get no note of their own):
+
+{p 8 8 2}
+dash: program myplot, defined on line 2, draws its twoway graphs with dash wherever it runs.  Its graph export, combine, save and display are skipped.
+
+{pstd}
+Programs and ado-files defined outside a {cmd:dash} cell draw with Stata.
+{cmd:name()}, {cmd:nodraw} and {cmd:saving()} go to {cmd:dash} with the
+rest of the command: {cmd:name()} registers the graph for
+{cmd:dash build}, which draws it, and {cmd:dash} prints its one-line note.
+The cell keeps its lines, so Stata's line numbers still match.  Only twoway
+commands go to {cmd:dash}, so a cell may show {cmd:dash}'s graphs beside
+Stata's own pictures -- {cmd:graph bar}, {cmd:graph box}, {cmd:histogram}
+and the other Stata graph commands -- and nothing is printed about it.
+
+{pstd}
+{ul:What is not rewritten.}  A do-file the cell runs ({cmd:do}, {cmd:run},
+{cmd:include}): only the cell's own text is rewritten, and a note says so,
+for one do-file or several:
+
+{p 8 8 2}
+dash: line 4 runs a do-file; only this cell's text is rewritten, so the do-file's graphs are drawn by Stata, and its graph export, combine, save and display run.
+
+{p 8 8 2}
+dash: lines 4 and 6 run do-files; only this cell's text is rewritten, so their graphs are drawn by Stata, and their graph export, combine, save and display run.
+
+{pstd}
+{cmd:stata.run()} called from Python is not rewritten, and neither are
+Mata, Python and Java blocks, data typed with {cmd:input}, strings and
+comments.
+
+{pstd}
+{ul:Skipped commands and the way back.}  Where {cmd:dash} draws,
+{cmd:graph export}, {cmd:graph combine}, {cmd:graph save} and
+{cmd:graph display} cannot use the graph, so they are skipped, and one
+note per kind prints below the graphs.  In a cell the switch gave to
+{cmd:dash}:
+
+{p 8 8 2}
+dash: graph export on line 4 was skipped: it cannot export a graph dash draws.  Save a dash graph with the save button on its toolbar.  To have Stata's twoway draw this cell's graphs, so that graph export writes a file, run the cell as %%stata -nodash, or turn dash off with %dash off.
+
+{p 8 8 2}
+dash: graph combine on line 4 was skipped: it cannot combine graphs dash draws.  To put several dash graphs on one page, give each a name() and run dash build.  To have Stata's twoway draw this cell's graphs, so that graph combine draws them, run the cell as %%stata -nodash, or turn dash off with %dash off.
+
+{p 8 8 2}
+dash: graph save on line 4 was skipped: a graph dash draws is not in Stata's graph memory.  dash saves a page with saving(file.html).  To have Stata's twoway draw this cell's graphs, so that graph save writes a .gph file, run the cell as %%stata -nodash, or turn dash off with %dash off.
+
+{p 8 8 2}
+dash: graph display on line 4 was skipped: a graph dash draws is not in Stata's graph memory; a named dash graph is drawn by dash build.  To have Stata's twoway draw this cell's graphs, so that graph display shows them, run the cell as %%stata -nodash, or turn dash off with %dash off.
+
+{pstd}
+Each note ends with the way back, which depends on how the cell or line
+came to {cmd:dash}: in a switched {cmd:%%stata} cell, as above; in a
+switched {cmd:%stata} line, "run the line as %stata -nodash, or turn dash
+off with %dash off"; in a {cmd:%%dash} cell, "run the cell as %%stata";
+after {cmd:%dash}, "run the line with %stata".  Lines are counted as the
+notebook numbers them: the {cmd:%%stata} or {cmd:%%dash} line is line 1,
+and blank lines above it count too; several lines read "lines 3 and 7" or
+"lines 3, 7 and 9".  A {cmd:%dash} line or a switched {cmd:%stata} line
+says "this line":
+
+{p 8 8 2}
+dash: graph export on this line was skipped: it cannot export a graph dash draws.  Save a dash graph with the save button on its toolbar.  To have Stata's twoway draw this cell's graphs, so that graph export writes a file, run the line with %stata.
+
+{pstd}
+There is no automatic fallback: a command {cmd:dash} refuses stops the cell,
+as any error does.  When a cell stops with an error, the notes name only the
+skipped lines that ran, and one
+more follows when the cell had a rewritten command or a program {cmd:dash}
+draws:
+
+{p 8 8 2}
+dash: this cell stopped with an error.  If dash refused a command it was given in place of twoway, run the cell as %%stata -nodash, or turn dash off with %dash off to have Stata's twoway draw it.
+
+{pstd}
+{ul:The notices.}  N1 prints on {cmd:%dash on}, on {cmd:%dash status} while
+the switch is on, and at the first {cmd:%%stata} cell or {cmd:%stata} line of a kernel
+whose switch the startup file turned on:
+
+{p 8 8 2}
+dash: from here on, twoway graphs in %%stata cells are drawn by dash.
+graph export, combine, save and display cannot use a graph dash
+draws, so in these cells they are skipped, with a note below the
+graphs.  Each graph carries the data it plots into the notebook.
+Run a cell as %%stata -nodash to have Stata draw it; %dash off
+turns dash off.  A notebook you did not run yourself shows its
+graphs once you trust it.
+
+{pstd}
+N2 prints the first time {cmd:%%dash} or {cmd:%dash} {it:command} runs in a
+kernel, unless N1 has been shown:
+
+{p 8 8 2}
+dash: twoway graphs in %%dash cells and %dash lines are drawn by dash.
+graph export, combine, save and display cannot use a graph dash
+draws, so there they are skipped, with a note below the graphs.
+Each graph carries the data it plots into the notebook.  Use
+%%stata or %stata to have Stata draw them.  A notebook you did
+not run yourself shows its graphs once you trust it.
+
+{pstd}
+The skip notes print in every cell that has a skip.
+
+{pstd}
+{ul:When graphs show.}  As pystata shows Stata's graphs, {cmd:dash}'s show
+after the cell finishes, below its text: the cell's last unnamed graph,
+then every {cmd:dash build} page, in order, then the notes.  A graph with
+{cmd:name()} shows when {cmd:dash build} draws it.  {cmd:quietly} and
+{cmd:%%stata -qui} hide text, not graphs; {cmd:nodraw}, {cmd:%%stata -nogr}
+and {cmd:set graphics off} show nothing; a graph with {cmd:saving()} still
+shows.  When a cell stops with an error, in a {cmd:%%dash} or switched cell
+the graphs drawn so far show, then Stata's error, then the notes; in a plain
+{cmd:%%stata} cell the graphs show below the error.  A {cmd:-nogr} cell that
+{cmd:dash} draws and that fails leaves later cells' graphs showing.  This display holds
+without the magics too: a {cmd:dash} command typed in any {cmd:%%stata} cell
+of a notebook kernel shows its graph in the cell.
+
+{pstd}
+{ul:The frame, its line and trust.}  Each graph is the page {cmd:dash}
+saved, shown whole in a sealed frame (an {cmd:<iframe>} that may run
+scripts, download files and open pop-ups, and nothing else), titled from the
+graph's title.  The frame is the graph's own size, or the column's width
+for a page that stretches; one wider than the column scrolls sideways.  The
+graph keeps its own scheme in a dark theme, and its toolbar is always shown
+in notebook frames; its save button downloads a PNG.  Beneath each frame is
+a line that shows alone when the notebook strips the frame, as Jupyter does
+for a notebook you did not run yourself:
+
+{p 8 8 2}
+dash graph "Mileage and weight".  Trust this notebook to see it: in Notebook 7, File > Trust Notebook; in JupyterLab, Trust Notebook in the command palette.
+
+{p 8 8 2}
+dash graph, saved to cars.html.  Trust this notebook to see it: in Notebook 7, File > Trust Notebook; in JupyterLab, Trust Notebook in the command palette.
+
+{pstd}
+(the second for a page {cmd:saving()} or {cmd:dash build} named).  A
+notebook you did not run yourself shows its graphs once you trust it.
+Exports that drop HTML, and GitHub's preview of a notebook, show this text
+line instead:
+
+{p 8 8 2}
+dash graph "Mileage and weight".  Open the notebook in Jupyter to see it.
+
+{p 8 8 2}
+dash graph, saved to cars.html.  Open the notebook in Jupyter, or the saved page in a browser, to see it.
+
+{pstd}
+VS Code's Restricted Mode shows no HTML output until the folder is trusted.
+
+{pstd}
+{ul:Display modes.}  The global {cmd:dash_nbdisplay} says how a notebook
+shows {cmd:dash}'s graphs.  Empty, the default, it shows the frame.
+{cmd:global dash_nbdisplay text} shows one line of text and no page:
+
+{p 8 8 2}
+dash graph "Mileage and weight" (not kept: give saving() to keep the page).
+
+{p 8 8 2}
+dash graph, saved to cars.html.
+
+{pstd}
+{cmd:global dash_nbdisplay browser} opens a browser window, as outside a
+notebook, on the machine that runs the kernel.  Any other value is refused
+at the start of the command, before anything is drawn or saved, r(198):
+
+{p 8 8 2}
+dash: global dash_nbdisplay must be empty, text or browser, not "pages".
+
+{pstd}
+The global {cmd:dash_nobrowser} keeps the browser shut and has no effect on
+the frame or the text line.
+
+{pstd}
+{ul:What dash prints in a notebook.}  In the frame and text modes,
+{cmd:dash: dashboard saved to} {it:path} prints only for a page that
+{cmd:saving()} or {cmd:dash build} named, and no temporary-preview line
+prints; with {cmd:dash_nbdisplay} set to {cmd:browser}, those lines print
+as outside a notebook.  The note that {cmd:graph export} writes the graph
+in Stata's Graph window is not printed in a notebook, which has no Graph
+window.
+
+{pstd}
+{ul:Python names.}  {cmd:dash}'s Python lines run in a dictionary Stata
+keeps for {cmd:dash}'s ado-file, {cmd:__stata_dash_ado__}
+({cmd:__stata_dash_setup_ado__} for {cmd:dash_setup}), so the notebook's
+own names are left alone: after a {cmd:dash} command, a variable of yours
+named {cmd:os}, {cmd:sys} or {cmd:_dash_M} keeps its value, and the
+notebook gains only that dictionary's name.
+
+{pstd}
+{ul:Size and data.}  Each graph puts its whole page into the notebook
+file, about 1.1 times the page's own size: 1.7 MB for a scatter of 74
+points, more for a graph of more data.  Each graph carries the data it
+plots into the notebook, so clear outputs before sharing a notebook whose
+data must not travel.  There is no size limit.
+
+{pstd}
+{ul:JupyterLab 4.0 to 4.4.}  JupyterLab 4.0 to 4.4 may reload a frame that
+scrolls out of view, which loses its zoom; JupyterLab 4.5 and later keep
+it.  On 4.0 to 4.4, set Settings > Notebook > Windowing mode to
+contentVisibility.
+
+{pstd}
+{ul:dash serve.}  {cmd:dash serve} does not run in a notebook: it would
+open a browser on the machine running the kernel and hold the cell.  It
+stops at once with r(198), saying
+
+{p 8 8 2}
+dash serve: it does not run in a Jupyter notebook; it would open a browser on the machine running the kernel and hold the cell.  Use dash build; the notebook shows its page.
+
+{pstd}
+{ul:dash_setup in a notebook.}  Run from a notebook cell, {cmd:dash_setup}
+installs into the notebook's own Python, the kernel's, and names it:
+
+{p 8 8 2}
+dash_setup: installing into this notebook's Python, {it:python}.
+
+{pstd}
+It changes no Stata or Jupyter setting.  {cmd:venv()} is refused there,
+r(198):
+
+{p 8 8 2}
+dash_setup: venv() makes a Python Stata links to; in a notebook, dash_setup installs into this notebook's Python instead.
+
+{pstd}
+For a Python that refuses {cmd:pip} installs, has no {cmd:pip}, or is
+below dash's minimum, its advice is to start the notebook on another
+kernel.
+
+{pstd}
+{ul:Limits.}  No flag prints the rewritten cell.  In a cell that is not a
+{cmd:%%} cell, a line that starts with {cmd:%stata} is given to {cmd:dash}
+while the switch is on, even inside a Python triple-quoted string.  The
+words {cmd:on}, {cmd:off} and {cmd:status} after {cmd:%dash} are the
+switch.  {cmd:graph export} and the other skipped commands are not turned
+into {cmd:dash}'s own.
+
+{pstd}
+{ul:Where it was tested.}  The notebook support was tested on macOS with
+Stata, end to end, and on Linux for the parts that need no Stata.
 
 
 {marker tempfiles}{...}

@@ -100,3 +100,20 @@ def test_report_ranks_every_file_from_the_suite_report(tmp_path):
     assert "every test file, all phases: 30 s of worker time" in text
     assert text.index("test/test_b.py") < text.index("test/test_a.py")
     assert "pytest_timing.json: missing" in gt.report(str(tmp_path / "x"))
+
+
+def test_the_notebook_leg_is_ranked(tmp_path):
+    """WP-51 Q-5(b): make test-all's notebook leg (notebook.log and
+    notebook.rc, beside pytest's) is reported and its slowest tests ranked,
+    as the pytest leg's are."""
+    (tmp_path / "notebook.log").write_text(_PYTEST)
+    (tmp_path / "notebook.rc").write_text("rc=0 wall=95\n")
+    text = gt.report(str(tmp_path), 5)
+    assert "notebook: rc=0 wall=95" in text
+    at = text.index("notebook tier: 4 test phases of 1 s or more, 19 s of "
+                    "worker time")
+    assert text.index("test/test_a.py", at) < text.index("test/test_b.py", at)
+    assert text.index("test/test_a.py::TestX::test_one", at) > at
+    missing = gt.report(str(tmp_path / "x"))
+    assert "notebook: no .rc file" in missing
+    assert "notebook.log: missing" in missing

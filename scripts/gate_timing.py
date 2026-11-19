@@ -7,7 +7,10 @@ line per script; pytest also writes test/suite_timing.py's per-test report
 to ``pytest_timing.json`` (DASH_SUITE_TIMING), which holds the phases under
 a second that the duration lines leave out.  This reads all three and writes ``timing.txt`` beside them:
 pytest's total, the test files and tests that took the most worker time,
-and each certification session's scripts by wall time.  The maintainer
+and each certification session's scripts by wall time.  The notebook leg
+(make test-notebook, WP-51) writes ``notebook.log`` and ``notebook.rc``
+beside pytest's, with the same duration lines; its slowest tests are
+ranked too.  The maintainer
 asked for it on 22oct2026: the whole suite took about 33 minutes against
 the five-minute target.
 
@@ -100,7 +103,7 @@ def _top(d, n):
 def report(folder, n=25):
     """The timing report's text for the gate logs in *folder*."""
     lines = ["Gate timing for %s" % os.path.basename(folder.rstrip("/"))]
-    for half in ("pytest", "cert"):
+    for half in ("pytest", "notebook", "cert"):
         rc = _read(os.path.join(folder, half + ".rc"))
         lines.append("%s: %s" % (half, rc.strip() if rc else "no .rc file"))
     text = _read(os.path.join(folder, "pytest.log"))
@@ -114,6 +117,18 @@ def report(folder, n=25):
         lines.append("Slowest test files (worker seconds, phases of 1 s or more):")
         lines += ["  %8.1f  %s" % (s, f) for f, s in _top(by_file(durs), n)]
         lines.append("Slowest tests:")
+        lines += ["  %8.1f  %s" % (s, t) for t, s in _top(by_test(durs), n)]
+    text = _read(os.path.join(folder, "notebook.log"))
+    lines.append("")
+    if text is None:
+        lines.append("notebook.log: missing")
+    else:
+        durs = pytest_durations(text)
+        lines.append("notebook tier: %d test phases of 1 s or more, %.0f s of "
+                     "worker time" % (len(durs), sum(d[0] for d in durs)))
+        lines.append("Slowest notebook test files (seconds):")
+        lines += ["  %8.1f  %s" % (s, f) for f, s in _top(by_file(durs), n)]
+        lines.append("Slowest notebook tests:")
         lines += ["  %8.1f  %s" % (s, t) for t, s in _top(by_test(durs), n)]
     stext = _read(os.path.join(folder, "pytest_timing.json"))
     suite = suite_files(stext) if stext is not None else None

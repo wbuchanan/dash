@@ -61,6 +61,31 @@ sysuse auto, clear
 dash (scatter mpg weight) (lfit mpg weight), title("MPG vs Weight") saving(fit.html)
 ```
 
+## In a Jupyter notebook
+
+In a Jupyter notebook that runs Stata through Stata's own Python link
+(`stata_setup.config()` and the `%%stata` magic), dash can draw each cell's
+twoway graphs in the notebook, each in a frame below the cell's text.
+`%stata dash notebook, on` loads dash's notebook magics and turns the switch
+on, so that every later `%%stata` cell's twoway graphs are drawn by dash;
+`%%stata -nodash` runs one cell through Stata's twoway, and `%dash off` turns
+the switch off. In those cells `graph export`, `graph combine`, `graph save`
+and `graph display` are skipped, with a note below the graphs.
+`dash_setup, notebook` loads the magics in every new kernel. See the Jupyter
+notebooks section of `help dash`, and the
+[user's guide](https://wbuchanan.github.io/dash/guide/) for a notebook run and
+saved as a page.
+
+```stata
+%stata dash notebook, on
+```
+
+```stata
+%%stata
+sysuse auto, clear
+twoway scatter mpg weight || lfit mpg weight
+```
+
 ## Gallery
 
 <!-- dash-gallery:start -->

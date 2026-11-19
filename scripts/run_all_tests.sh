@@ -40,7 +40,7 @@ fi
 durs="--durations=0 --durations-min=1"
 pytest_cmd="DASH_SUITE_TIMING=<log folder>/pytest_timing.json DASH_STRICT=1 DASH_BASELINE=dev DASH_TEST_TIER=batch FULL_SUITE_RERUN=1 $PYTHON -m pytest test/ -q -p no:cacheprovider -n $pw $durs"
 cert_cmd="DASH_CERT_SESSIONS=$cs sh scripts/run_cert_suite.sh"
-nb_cmd="make test-notebook PYTHON=$PYTHON"
+nb_cmd="make test-notebook PYTHON=$PYTHON PYTEST_ARGS=\"$durs\""
 if [ "${DRY_RUN:-}" = 1 ]; then
     echo "pytest: $pytest_cmd"
     echo "notebook: $nb_cmd"
@@ -59,7 +59,8 @@ DASH_SUITE_TIMING="$out/pytest_timing.json" DASH_STRICT=1 DASH_BASELINE=dev DASH
 echo "rc=$? wall=$(( $(date +%s) - t0 ))" > "$out/pytest.rc"
 # WP-51 (PD-51.9): the notebook tier, alone, in one process.
 t0=$(date +%s)
-make -C "$REPO" test-notebook PYTHON="$PYTHON" > "$out/notebook.log" 2>&1
+# Its slow test phases are listed too, for gate_timing.py (WP-51 Q-5).
+make -C "$REPO" test-notebook PYTHON="$PYTHON" PYTEST_ARGS="$durs" > "$out/notebook.log" 2>&1
 echo "rc=$? wall=$(( $(date +%s) - t0 ))" > "$out/notebook.rc"
 t0=$(date +%s)
 DASH_CERT_SESSIONS="$cs" PYTHON="$PYTHON" sh scripts/run_cert_suite.sh > "$out/cert.log" 2>&1

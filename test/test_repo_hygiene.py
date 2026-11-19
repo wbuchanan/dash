@@ -114,6 +114,8 @@ def test_the_pages_site_holds_the_package_and_the_gallery(tmp_path):
     (work / "docs" / "guide" / "examples" / "demo.do").write_text("* Demo: x\n")
     (work / "docs" / "guide" / "examples" / "demo.html").write_text("<p>d</p>")
     (work / "docs" / "guide" / "examples" / "BUILD.md").write_text("# rows\n")
+    # WP-51 NB-10: the guide's example notebook is published beside them.
+    (work / "docs" / "guide" / "examples" / "demo.ipynb").write_text("{}\n")
     (work / "scripts").mkdir()
     os.symlink(os.path.join(_REPO, "scripts", "pages_index.py"),
                work / "scripts" / "pages_index.py")
@@ -135,7 +137,10 @@ def test_the_pages_site_holds_the_package_and_the_gallery(tmp_path):
     site = work / "_site"
     assert sorted(os.listdir(site)) == sorted(shipped + ["gallery", "guide", "index.html"])
     assert sorted(os.listdir(site / "guide")) == ["examples", "index.html"]
-    assert sorted(os.listdir(site / "guide" / "examples")) == ["demo.do", "demo.html"]
+    # Flipped (WP-51 NB-10): the site's guide/examples/ holds the example
+    # notebook too; old -> new: ["demo.do", "demo.html"].
+    assert sorted(os.listdir(site / "guide" / "examples")) == [
+        "demo.do", "demo.html", "demo.ipynb"]
     assert 'src="examples/demo.html"' in (site / "guide" / "index.html").read_text()
     for name in shipped:
         assert not (site / name).is_symlink(), name

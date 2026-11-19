@@ -57,6 +57,14 @@ def test_site_url_rewrites_paths_for_the_site(url, want):
     assert pi.site_url(url) == want
 
 
+def test_site_url_puts_the_guide_examples_under_guide():
+    """WP-51 NB-10: docs/guide/examples/ is guide/examples/ on the site,
+    from the root and from two folders down."""
+    assert pi.site_url("docs/guide/examples/a.html") == "guide/examples/a.html"
+    assert pi.site_url("docs/guide/examples/a.html", up=2) == \
+        "../../guide/examples/a.html"
+
+
 @pytest.mark.parametrize("url, want", [
     ("docs/gallery/svg/a.svg", "../gallery/svg/a.svg"),
     ("https://wbuchanan.github.io/dash/gallery/", "../gallery/"),
@@ -65,6 +73,8 @@ def test_site_url_rewrites_paths_for_the_site(url, want):
     ("CHANGELOG.md", _BLOB + "CHANGELOG.md"),
     ("#filters", "#filters"),
     ("https://example.org/", "https://example.org/"),
+    # WP-51 NB-10: the guide's examples beside the guide's page.
+    ("docs/guide/examples/a.ipynb", "examples/a.ipynb"),
 ])
 def test_site_url_climbs_out_of_a_page_one_folder_down(url, want):
     assert pi.site_url(url, up=1) == want

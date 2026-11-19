@@ -3,6 +3,7 @@
 {viewerjumpto "Syntax"      "dash_setup##syntax"}{...}
 {viewerjumpto "Description" "dash_setup##description"}{...}
 {viewerjumpto "Options" "dash_setup##options"}{...}
+{viewerjumpto "In a notebook" "dash_setup##kernel"}{...}
 {viewerjumpto "Dependencies" "dash_setup##dependencies"}{...}
 {viewerjumpto "Externally managed Pythons" "dash_setup##pep668"}{...}
 {viewerjumpto "Troubleshooting" "dash_setup##troubleshooting"}{...}
@@ -18,10 +19,11 @@
 {title:Syntax}
 
 {p 8 17 2}
-{cmd:dash_setup} [{cmd:,} {opt venv(path)}]
+{cmd:dash_setup} [{cmd:,} {opt venv(path)} | {opt notebook} | {opt notebook(on)} | {opt nonotebook}]
 
 {pstd}
-An option other than {opt venv()} is r(198), and an argument is r(101).
+An option other than {opt venv()} is r(198), and an argument is r(101),
+unless it is one of the notebook options (see {help dash_setup##notebook:below}).
 {cmd:venv()} with nothing in it is the same as no option.
 
 
@@ -150,6 +152,73 @@ below 3.11, or a reused environment whose Python is.  Missing directories
 above {it:path} inside your home directory are created, readable by you
 alone.  If a step fails, {cmd:dash_setup} names it and leaves the
 environment in place; you may delete it.
+
+{marker notebook}{...}
+{phang}
+{opt notebook}, {opt notebook(on)} and {opt nonotebook} set {cmd:dash}'s
+notebook preference, one at a time and never with {opt venv()} (r(198)).
+They write or remove one file and do nothing else: they check no
+dependency and install nothing.  {opt notebook} writes the IPython startup file
+{cmd:60-dash-notebook.py} in {cmd:profile_default/startup} under the folder
+{cmd:IPYTHONDIR} names, else under {cmd:~/.ipython}, with the absolute
+paths of {cmd:dash_magic.py} and of the file itself written into it, so
+that every new notebook kernel loads {cmd:dash}'s notebook magics,
+{cmd:%dash} and {cmd:%%dash}; {opt notebook(on)} writes it with the switch
+on, so that every {cmd:%%stata} cell's twoway graphs are drawn by
+{cmd:dash}; and
+{opt nonotebook} removes it.  They print one line each:
+
+{p 8 8 2}
+dash_setup: every new notebook kernel loads %dash and %%dash ({it:file}).
+
+{p 8 8 2}
+dash_setup: every new notebook kernel loads %dash and %%dash with the switch on ({it:file}).
+
+{p 8 8 2}
+dash_setup: removed {it:file}; new notebook kernels no longer load dash.
+
+{p 8 8 2}
+dash_setup: no dash notebook preference to remove.
+
+{pmore}
+A file of that name that {cmd:dash_setup} did not write (its first line is
+not {cmd:dash_setup}'s own) is left as it is, r(602):
+
+{p 8 8 2}
+dash_setup: {it:file} was not written by dash_setup; it is left as it is.
+
+{pmore}
+The file runs in every IPython that uses that folder, terminals included.
+It does nothing in a Python older than 3.11 or where no IPython shell runs,
+and prints one line under an IPython older than 8, when the
+{cmd:dash_magic.py} it names is gone, or when loading fails; see
+{help dash##notebooks:Jupyter notebooks}.
+
+{phang2}{cmd:dash_setup, notebook}{p_end}
+{phang2}{cmd:dash_setup, notebook(on)}{p_end}
+{phang2}{cmd:dash_setup, nonotebook}{p_end}
+
+{marker kernel}{...}
+{pstd}
+{ul:In a notebook.}  Run from a notebook cell, {cmd:dash_setup} checks and
+installs into the notebook's own Python, the kernel's, whatever
+{cmd:c(python_exec)} says, and names it in place of the line naming the
+Python Stata found:
+
+{p 8 8 2}
+dash_setup: installing into this notebook's Python, {it:python}.
+
+{pstd}
+{opt venv()} is refused there, r(198):
+
+{p 8 8 2}
+dash_setup: venv() makes a Python Stata links to; in a notebook, dash_setup installs into this notebook's Python instead.
+
+{pstd}
+For a Python that is externally managed, has no {cmd:pip} or is below the
+minimum, its advice is to start the notebook on another kernel and run
+{cmd:dash_setup} again there.  It changes no Stata or Jupyter setting.  See
+{help dash##notebooks:Jupyter notebooks}.
 
 
 {marker dependencies}

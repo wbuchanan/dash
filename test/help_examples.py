@@ -748,7 +748,11 @@ def check_shown(item, kind, groups):
     ``described``: an example runs the command the sentence describes (its
     text begins with this one).  ``recipe``: a line of a recipe the help
     shows as a block, run as shown by a case of test_help_claims_8.cscript
-    (its text is in that script).  ``placeholder`` and ``fragment`` are not
+    (its text is in that script).  ``notebook`` (WP-51 NB-10): a line
+    typed in a Jupyter notebook -- ``dash notebook`` runs only in a kernel,
+    and dash_setup's notebook options write the IPython startup file -- shown
+    in dash.sthlp's Jupyter notebooks section or dash_setup.sthlp's notebook
+    option.  ``placeholder`` and ``fragment`` are not
     commands a test can run -- a path to fill in, a subcommand with an
     option -- and are only accounted for.
     """
@@ -783,9 +787,43 @@ def check_shown(item, kind, groups):
             ran = False
         if not ran:
             problems.append("no %s case runs the recipe line" % RECIPE_SCRIPT)
+    elif kind == "notebook":
+        if not NOTEBOOK_LINE.match(item.text):
+            problems.append("pinned as notebook, but it is no notebook line")
+        elif not _in_notebook_part(item):
+            problems.append("a notebook line outside the help's notebook "
+                            "passages")
     elif kind not in ("placeholder", "fragment", "install"):
         problems.append("no check for the kind %r" % kind)
     return problems
+
+
+#: The notebook lines the help shows (WP-51 NB-10): dash notebook, typed
+#: after %stata or in prose, and dash_setup's three notebook options.
+NOTEBOOK_LINE = re.compile(
+    r"^(?:%stata )?dash notebook(?:, on)?$"
+    r"|^dash_setup, (?:notebook|notebook\(on\)|nonotebook)$")
+
+#: Where each help file shows notebook lines: (start marker, end marker).
+_NOTEBOOK_PARTS = {"dash.sthlp": ("{marker notebooks}", "{marker tempfiles}"),
+                   "dash_setup.sthlp": ("{marker notebook}",
+                                        "{marker kernel}")}
+
+
+def _in_notebook_part(item):
+    """Is the shown *item* inside its help file's notebook passage?"""
+    part = _NOTEBOOK_PARTS.get(item.file)
+    if part is None:
+        return False
+    path = os.path.join(os.path.dirname(os.path.dirname(
+        os.path.abspath(__file__))), item.file)
+    with open(path, encoding="utf-8") as fh:
+        text = fh.read()
+    if part[0] not in text or part[1] not in text:
+        return False
+    first = text[:text.index(part[0])].count("\n") + 1
+    last = text[:text.index(part[1])].count("\n") + 1
+    return first <= item.line < last
 
 
 def stata_check_shown():

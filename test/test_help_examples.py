@@ -544,7 +544,9 @@ class TestTheShownCommands:
         forms = [(s.file, s.form) for s in shown]
         # 1 -> 3: WP-31 I2, the Installation section's net install and
         # dash_setup lines.
-        assert forms.count(("dash.sthlp", "line")) == 3
+        # old -> new: 3 -> 8: NB-10 the Jupyter notebooks section's
+        # %stata dash notebook lines and dash_setup's three options.
+        assert forms.count(("dash.sthlp", "line")) == 8
         # WP-29 P0.8: two date-unit illustrations joined the six.
         # 8 -> 9: WP-30 batch 4 added one inline example.
         # 9 -> 10: WP-30 P1.26b's Notes paragraph shows dash build, server.
@@ -559,9 +561,12 @@ class TestTheShownCommands:
         # sentence's dash scatter y x in 1/100.
         # old -> new: 14 -> 17: WP-48 ECO-16, the dash lines of the three
         # recipes in Commands that draw through twoway.
-        assert forms.count(("dash.sthlp", "inline")) == 17
+        # old -> new: 17 -> 20: NB-10 dash notebook named in three
+        # sentences of the Jupyter notebooks section.
+        assert forms.count(("dash.sthlp", "inline")) == 20
         # 7 -> 8: WP-32 I3, the hash-checked pip line naming the lock.
-        assert forms.count(("dash_setup.sthlp", "line")) == 8
+        # old -> new: 8 -> 11: NB-10 the three notebook options.
+        assert forms.count(("dash_setup.sthlp", "line")) == 11
         # dash_setup.sthlp once also named `python set exec` inline, in the
         # prose; WP-23 rewrote that paragraph, and the command is shown
         # once, as a command line.
@@ -577,7 +582,8 @@ class TestTheShownCommands:
         # 19 -> 20: WP-32 I3, the hash-checked pip line.
         # old -> new: 20 -> 21: WP-40 plat:PT-7, What dash exports.
         # old -> new: 21 -> 24: WP-48 ECO-16, the three recipes' dash lines.
-        assert len({s.text for s in shown}) == 24
+        # old -> new: 24 -> 30: NB-10 the six notebook lines.
+        assert len({s.text for s in shown}) == 30
 
     def test_the_two_line_pip_commands_are_joined(self, shown):
         # WP-29 P0.19: the recipes became one-line shell commands that name
@@ -642,6 +648,17 @@ class TestCheckShown:
         (p,) = hx.check_shown(self._item("dash nosuch recipe"), "recipe", [])
         assert "test_help_claims_8.cscript case runs" in p
 
+    def test_a_notebook_line_in_the_notebook_passages(self):
+        """WP-51 NB-10: a notebook pin holds a notebook line the help shows
+        in its notebook passages, and nothing else."""
+        for s in hx.shown_all(_REPO):
+            if hx.NOTEBOOK_LINE.match(s.text):
+                assert hx.check_shown(s, "notebook", []) == [], s
+        (p,) = hx.check_shown(self._item("dash clear"), "notebook", [])
+        assert "no notebook line" in p
+        (p,) = hx.check_shown(self._item("dash notebook"), "notebook", [])
+        assert "outside the help's notebook passages" in p
+
     @pytest.mark.parametrize("kind", ["placeholder", "fragment"])
     def test_accounted_for_only(self, kind):
         assert hx.check_shown(self._item("anything"), kind, []) == []
@@ -663,8 +680,9 @@ _HANDLERS = {
     "check": {"titled", "bygroups", "pyapp"},
     # "install": WP-31 I2, the Installation section's two lines.
     # "recipe": WP-48 ECO-16, the recipe lines test_help_claims_8 runs.
+    # "notebook": WP-51 NB-10, the lines typed in a notebook.
     "shown": {"outside", "python", "placeholder", "fragment", "described",
-              "install", "recipe"},
+              "install", "recipe", "notebook"},
 }
 
 
@@ -701,15 +719,17 @@ class TestThePinnedLists:
         # old -> new: 28 -> 29: WP-40 plat:PT-7, What dash exports'
         # dash scatter y x in 1/100 fragment pin.
         # old -> new: 29 -> 32: WP-48 ECO-16, the three recipe pins.
-        assert len(lines) == len(pins) == 32
+        # old -> new: 32 -> 38: NB-10 the six notebook pins.
+        assert len(lines) == len(pins) == 38
         kinds = [k for k, _v, _t in pins]
         # expect 4 -> 3: WP-31 A5, as above.  shown 17 -> 16: WP-31 B4b.
         # shown 16 -> 17: WP-31 H2k, as above.  17 -> 19: WP-31 I2.
         # 19 -> 20: WP-32 I3, the hash-checked pip line.
         # old -> new: shown 20 -> 21: WP-40 plat:PT-7, as above.
         # old -> new: shown 21 -> 24: WP-48 ECO-16, as above.
+        # old -> new: shown 24 -> 30: NB-10, as above.
         assert (kinds.count("special"), kinds.count("expect"),
-                kinds.count("check"), kinds.count("shown")) == (1, 3, 4, 24)
+                kinds.count("check"), kinds.count("shown")) == (1, 3, 4, 30)
 
     def test_every_pin_names_what_the_help_holds(self, pins, groups, shown):
         texts = [c.text for c in _commands(groups)]

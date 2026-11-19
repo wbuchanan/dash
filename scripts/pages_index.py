@@ -20,7 +20,8 @@ example_html).  Anything else is refused with the file and line it is on
 (test/test_pages_index.py, test/test_guide_examples.py) before it reaches a
 deploy, instead of being published as literal text.
 
-Paths are rewritten for the site (site_url): docs/gallery/ is gallery/, an
+Paths are rewritten for the site (site_url): docs/gallery/ is gallery/,
+docs/guide/examples/ is guide/examples/ (examples/ on the guide itself), an
 address on the Pages site is made relative, and any other relative link --
 a file the site does not hold -- goes to that file on GitHub's main branch.
 
@@ -87,6 +88,11 @@ def site_url(url, up=0):
     climb = "../" * up
     if url.startswith("docs/gallery/"):
         return climb + "gallery/" + url[len("docs/gallery/"):]
+    if url.startswith("docs/guide/examples/"):
+        # The guide's examples sit beside the guide (guide/examples/), one
+        # folder below the site's root, as the guide's page itself is.
+        rest = url[len("docs/guide/examples/"):]
+        return ("examples/" if up == 1 else climb + "guide/examples/") + rest
     if url.startswith(PAGES_URL):
         return (climb + url[len(PAGES_URL):]) or "./"
     if url.startswith(_SCHEMES) or url.startswith("#"):

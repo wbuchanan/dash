@@ -73,8 +73,11 @@ class TestTheWiring:
         heads = [ln.split(":", 1)[0] for ln in lines]
         assert heads == ["pytest", "notebook", "cert"]
         assert lines[1].startswith("notebook: make test-notebook PYTHON=")
+        # Flipped (WP-51 Q-5): the leg lists its slow test phases too.
+        # old -> new: "notebook: make test-notebook PYTHON=/x/python3.14"
         assert _dry(PYTHON="/x/python3.14").stdout.splitlines()[1] \
-            == "notebook: make test-notebook PYTHON=/x/python3.14"
+            == ('notebook: make test-notebook PYTHON=/x/python3.14 '
+                'PYTEST_ARGS="--durations=0 --durations-min=1"')
         with open(SCRIPT, encoding="utf-8") as fh:
             sh = fh.read()
         leg = 'make -C "$REPO" test-notebook PYTHON="$PYTHON"'
@@ -94,6 +97,17 @@ class TestTheTiming:
         assert r.returncode == 0, r.stdout + r.stderr
         assert "--durations=0" in r.stdout
         assert "--durations-min=1" in r.stdout
+
+    def test_the_notebook_leg_reports_its_slowest_tests(self):
+        """WP-51 Q-5(b): the notebook leg lists its slow test phases too,
+        for scripts/gate_timing.py to rank."""
+        line = _dry().stdout.splitlines()[1]
+        assert line.startswith("notebook: make test-notebook PYTHON=")
+        assert 'PYTEST_ARGS="--durations=0 --durations-min=1"' in line
+        with open(SCRIPT, encoding="utf-8") as fh:
+            sh = fh.read()
+        assert ('make -C "$REPO" test-notebook PYTHON="$PYTHON" '
+                'PYTEST_ARGS="$durs"') in sh
 
     def test_pytest_writes_every_tests_time(self):
         """Phases under a second hold most of the suite's time (02nov2026:

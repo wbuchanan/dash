@@ -164,7 +164,7 @@ void _hx_pin_add(string scalar kind, string scalar value, string scalar text)
     if (kind == "special") ok = (value == "serve")
     if (kind == "expect")  ok = ustrregexm(value, "^[1-9][0-9]*$")
     if (kind == "check")   ok = (value == "titled" | value == "bygroups" | value == "pyapp")
-    if (kind == "shown")   ok = (value == "outside" | value == "python" | value == "placeholder" | value == "fragment" | value == "described" | value == "install" | value == "recipe")
+    if (kind == "shown")   ok = (value == "outside" | value == "python" | value == "placeholder" | value == "fragment" | value == "described" | value == "install" | value == "recipe" | value == "notebook")
     if (!ok) {
         printf("{err}HX: no handler for the pin %s %s\n", _hx_safe(kind), _hx_safe(value))
         exit(198)
@@ -610,6 +610,17 @@ _hx_pin shown fragment `"dash scatter y x in 1/100"'
 _hx_pin shown recipe `"dash (histogram mpg) (function normalden(x, mpg_mean, mpg_sd), range(mpg))"'
 _hx_pin shown recipe `"dash (rcap ll ul at1) (connected b at1)"'
 _hx_pin shown recipe `"dash line s _t, sort connect(J)"'
+//   notebook  (WP-51 NB-10) a line typed in a Jupyter notebook: dash
+//             notebook runs in a notebook kernel only, and dash_setup's
+//             notebook options write the user's IPython startup file; the
+//             notebook tests (make test-notebook) and test_notebook.cscript
+//             run them in a kernel and in a temporary IPYTHONDIR
+_hx_pin shown notebook `"dash notebook"'
+_hx_pin shown notebook `"%stata dash notebook"'
+_hx_pin shown notebook `"%stata dash notebook, on"'
+_hx_pin shown notebook `"dash_setup, notebook"'
+_hx_pin shown notebook `"dash_setup, notebook(on)"'
+_hx_pin shown notebook `"dash_setup, nonotebook"'
 
 mata: _hx_pins_check()
 if `hx_badpins' > 0 exit 9
