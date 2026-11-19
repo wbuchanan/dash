@@ -822,6 +822,144 @@ def below_floor_message(exe, pymin, kind):
 
 
 # ---------------------------------------------------------------------------
+# The notebook preference (WP-51 NB-8): one IPython startup file dash owns,
+# which loads dash's notebook magics in every new IPython.  Every IPython
+# sharing the folder runs it (terminal IPython and other environments'
+# kernels too), so its guards are its only protection: Python 3.11 or
+# later, a shell from get_ipython(), IPython 8 or later, the file it names
+# still there, and one except around the rest, printing one dash: line.
+# It leaves no name in the namespace IPython runs it in.
+# ---------------------------------------------------------------------------
+
+STARTUP_NAME = "60-dash-notebook.py"
+STARTUP_MARKER = "# written by dash_setup; dash_setup, nonotebook removes it"
+
+#: The startup file (section 51-06 D-51-06.d); {path}, {me} and {on} are
+#: the repr() of dash_magic.py's absolute path, of the file's own and of
+#: the switch, never text pasted into code.
+_STARTUP_TEXT = (
+    STARTUP_MARKER + "\n"
+    "def _dash_notebook_startup():\n"
+    "    import importlib.util, os, sys\n"
+    "    path = {path}\n"
+    "    me = {me}\n"
+    "    on = {on}\n"
+    "    if sys.version_info < (3, 11):\n"
+    "        return\n"
+    "    try:\n"
+    "        import IPython\n"
+    "        ip = IPython.get_ipython()\n"
+    "    except Exception:\n"
+    "        return\n"
+    "    if ip is None:\n"
+    "        return\n"
+    "    try:\n"
+    "        if tuple(IPython.version_info)[:1] < (8,):\n"
+    "            print(\"dash: dash notebook needs IPython 8 or later; this kernel has \""
+    " + str(IPython.__version__) + \".\")\n"
+    "            return\n"
+    "        if not os.path.isfile(path):\n"
+    "            print(\"dash: 60-dash-notebook.py names \" + path + \", which is gone; "
+    "reinstall dash and run dash_setup, notebook again, or delete \" + me + \".\")\n"
+    "            return\n"
+    "        folder = os.path.dirname(path)\n"
+    "        if folder not in sys.path:\n"
+    "            sys.path.append(folder)\n"
+    "        mod = sys.modules.get(\"dash_magic\")\n"
+    "        if mod is None or os.path.realpath(getattr(mod, \"__file__\", \"\") or \"\")"
+    " != os.path.realpath(path):\n"
+    "            spec = importlib.util.spec_from_file_location(\"dash_magic\", path)\n"
+    "            mod = importlib.util.module_from_spec(spec)\n"
+    "            sys.modules[\"dash_magic\"] = mod\n"
+    "            try:\n"
+    "                spec.loader.exec_module(mod)\n"
+    "            except BaseException:\n"
+    "                sys.modules.pop(\"dash_magic\", None)\n"
+    "                raise\n"
+    "        mod.load_ipython_extension(ip)\n"
+    "        if on:\n"
+    "            mod.set_switch(True, announce=False)\n"
+    "    except Exception as e:\n"
+    "        print(\"dash: \" + me + \" could not load dash's notebook magics (\""
+    " + type(e).__name__ + \"); delete that file, or run dash_setup, nonotebook, "
+    "to stop it.\")\n"
+    "try:\n"
+    "    _dash_notebook_startup()\n"
+    "finally:\n"
+    "    del _dash_notebook_startup\n"
+)
+
+
+def startup_dir(environ):
+    """The folder IPython runs startup files from: profile_default/startup
+    under $IPYTHONDIR, else ~/.ipython, absolute."""
+    base = environ.get("IPYTHONDIR") or "~/.ipython"
+    return os.path.join(os.path.abspath(os.path.expanduser(base)),
+                        "profile_default", "startup")
+
+
+def startup_text(magic_path, on, startup_path):
+    """The startup file loading *magic_path*, with the switch on when *on*;
+    *startup_path* is the file's own path, named in its messages."""
+    return _STARTUP_TEXT.format(path=repr(magic_path), me=repr(startup_path),
+                                on=repr(bool(on)))
+
+
+def owned(path):
+    """"none" (nothing there, not even a link), "dash" (a regular file,
+    not a link, whose first line is STARTUP_MARKER) or "foreign"."""
+    try:
+        st = os.lstat(path)
+    except FileNotFoundError:
+        return "none"
+    if not stat.S_ISREG(st.st_mode):
+        return "foreign"
+    try:
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            first = fh.readline()
+    except OSError:
+        return "foreign"
+    return "dash" if first.rstrip("\r\n") == STARTUP_MARKER else "foreign"
+
+
+def write_startup(folder, magic_path, on):
+    """Write the startup file in *folder*: "written", or "foreign" when a
+    file dash did not write (or a link) is there, left as it is.  Written
+    to a temporary name in the folder and moved over the old one, so a
+    reader never sees half a file.  An OSError is raised."""
+    path = os.path.join(folder, STARTUP_NAME)
+    if owned(path) == "foreign":
+        return "foreign"
+    os.makedirs(folder, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix="." + STARTUP_NAME + ".", suffix=".tmp", dir=folder)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(startup_text(magic_path, on, path))
+        if owned(path) == "foreign":
+            os.remove(tmp)
+            return "foreign"
+        os.replace(tmp, path)
+    except BaseException:
+        if os.path.lexists(tmp):
+            os.remove(tmp)
+        raise
+    return "written"
+
+
+def remove_startup(folder):
+    """Remove the startup file in *folder*: "removed", "absent", or
+    "foreign" when the file there is not dash's (left as it is)."""
+    path = os.path.join(folder, STARTUP_NAME)
+    state = owned(path)
+    if state == "none":
+        return "absent"
+    if state == "foreign":
+        return "foreign"
+    os.remove(path)
+    return "removed"
+
+
+# ---------------------------------------------------------------------------
 # Stata entry points: inputs from the calling program's locals, results back
 # as its locals, environment text printed as plain text.  None raises.
 # ---------------------------------------------------------------------------
@@ -1136,3 +1274,49 @@ def stata_venv():
         res["venv_step"] = "internal"
     for k, v in res.items():
         sfi.Macro.setLocal(k, v)
+
+
+def stata_notebook():
+    """dash_setup, notebook | notebook(on) | nonotebook (WP-51 NB-8): write
+    or remove the startup file, and nothing else: no dependency check and
+    no install.  Reads the locals nb_magic (findfile's dash_magic.py, made
+    absolute against nb_pwd, c(pwd)) and nb_mode (load, on or remove);
+    prints one line and sets nb_rc: "0", "602" (a file dash did not write
+    is there) or "603" (it could not be written)."""
+    import sfi
+    rc = "603"
+    try:
+        mode = sfi.Macro.getLocal("nb_mode")
+        folder = startup_dir(os.environ)
+        path = os.path.join(folder, STARTUP_NAME)
+        try:
+            if mode == "remove":
+                got = remove_startup(folder)
+            else:
+                magic = os.path.abspath(os.path.join(
+                    sfi.Macro.getLocal("nb_pwd"),
+                    os.path.expanduser(sfi.Macro.getLocal("nb_magic"))))
+                got = write_startup(folder, magic, mode == "on")
+        except OSError as exc:
+            print("dash_setup: could not write %s: %s." % (path, exc.strerror or exc))
+        else:
+            rc = "0"
+            if got == "foreign":
+                print("dash_setup: %s was not written by dash_setup; it is left as it is."
+                      % path)
+                rc = "602"
+            elif got == "removed":
+                print("dash_setup: removed %s; new notebook kernels no longer load dash."
+                      % path)
+            elif got == "absent":
+                print("dash_setup: no dash notebook preference to remove.")
+            elif mode == "on":
+                print("dash_setup: every new notebook kernel loads %%dash and %%%%dash "
+                      "with the switch on (%s)." % path)
+            else:
+                print("dash_setup: every new notebook kernel loads %%dash and %%%%dash (%s)."
+                      % path)
+    except Exception as exc:
+        _internal(exc)
+        rc = "603"
+    sfi.Macro.setLocal("nb_rc", rc)

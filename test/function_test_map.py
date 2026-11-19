@@ -1955,6 +1955,13 @@ SETUP_FUNCTIONS = {
     "pip_lock_argv": "test/test_requirements_lock.py::TestDashSetupRequiresHashes::test_stata_pip_installs_from_the_lock",
     "lock_install": "test/test_requirements_lock.py::TestDashSetupRequiresHashes::test_without_a_lock_nothing_is_installed",
     "window_requirement": "test/test_requirements_lock.py::TestTheWindowRequirement::test_numpy_and_pandas_are_installed_below_their_ceiling",
+    # WP-51 NB-8: dash_setup's notebook preference, the startup file.
+    "startup_dir": "test/test_notebook_setup.py::TestStartupFile::test_dir",
+    "startup_text": "test/test_notebook_setup.py::TestStartupFile::test_text_exact",
+    "owned": "test/test_notebook_setup.py::TestStartupFile::test_foreign_file_left",
+    "write_startup": "test/test_notebook_setup.py::TestStartupFile::test_write_then_remove",
+    "remove_startup": "test/test_notebook_setup.py::TestStartupFile::test_write_then_remove",
+    "stata_notebook": "test/test_notebook_setup.py::TestStartupFile::test_stata_notebook_lines",
 }
 
 

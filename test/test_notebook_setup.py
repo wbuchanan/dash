@@ -6,10 +6,16 @@
   holding the fakes: a fake ``sfi.Macro``, a fake ``IPython`` whose
   ``get_ipython()`` returns a recording shell, and a fake ``dash_magic.py``
   written to a temp folder (section 51-06, "TDD test stubs").
+* NB-8: ``dash_setup, notebook | notebook(on) | nonotebook`` writes or
+  removes the IPython startup file dash owns (dash_setup_lib.py
+  ``startup_dir`` .. ``stata_notebook``).  Every test puts ``IPYTHONDIR``
+  (or ``HOME``) under ``tmp_path`` and asserts the folder is there before
+  anything writes: the real ``~/.ipython`` is never touched.
 
 Fakes only, installed with ``monkeypatch``; no IPython and no Stata are
 needed, so this runs in every tier (PD-51.9).
 """
+import ast
 import importlib
 import importlib.util
 import os
@@ -242,3 +248,326 @@ class TestDashNotebookLoad:
             for code in lines:
                 exec(code, ns)
             assert ns["_dash_M"].loc == {"_nb_i8": i8, "_nb_iv": iv}, version
+
+
+# ---------------------------------------------------------------------------
+# NB-8: dash_setup, notebook | notebook(on) | nonotebook
+# ---------------------------------------------------------------------------
+_LIB = os.path.join(_ROOT, "dash_setup_lib.py")
+
+
+def _load_lib():
+    spec = importlib.util.spec_from_file_location("dash_setup_lib_nb", _LIB)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+@pytest.fixture(scope="module")
+def lib():
+    return _load_lib()
+
+
+@pytest.fixture
+def ipydir(monkeypatch, tmp_path):
+    """IPYTHONDIR under tmp_path, asserted there before anything writes."""
+    d = str(tmp_path / "ipython")
+    monkeypatch.setenv("IPYTHONDIR", d)
+    assert os.environ["IPYTHONDIR"].startswith(str(tmp_path))
+    return d
+
+
+def _startup(lib, tmp_path):
+    folder = lib.startup_dir(os.environ)
+    assert folder.startswith(str(tmp_path)), folder
+    return folder, os.path.join(folder, lib.STARTUP_NAME)
+
+
+class _FakeSfi:
+    def __init__(self, monkeypatch, loc=None, exec_="", pwd=""):
+        self.loc = dict(loc or {})
+        store = self
+
+        class Macro:
+            @staticmethod
+            def getLocal(k):
+                return store.loc.get(k, "")
+
+            @staticmethod
+            def setLocal(k, v):
+                assert isinstance(v, str), (k, v)
+                store.loc[k] = v
+
+        class SFIToolkit:
+            @staticmethod
+            def macroExpand(s):
+                return {"\x60c(python_exec)'": exec_, "\x60c(pwd)'": pwd}[s]
+
+        mod = types.ModuleType("sfi")
+        mod.Macro = Macro
+        mod.SFIToolkit = SFIToolkit
+        monkeypatch.setitem(sys.modules, "sfi", mod)
+
+
+#: D-51-06.d, the startup file, with its three values as {path}, {me}, {on}.
+_STARTUP = '''\
+# written by dash_setup; dash_setup, nonotebook removes it
+def _dash_notebook_startup():
+    import importlib.util, os, sys
+    path = {path}
+    me = {me}
+    on = {on}
+    if sys.version_info < (3, 11):
+        return
+    try:
+        import IPython
+        ip = IPython.get_ipython()
+    except Exception:
+        return
+    if ip is None:
+        return
+    try:
+        if tuple(IPython.version_info)[:1] < (8,):
+            print("dash: dash notebook needs IPython 8 or later; this kernel has " + str(IPython.__version__) + ".")
+            return
+        if not os.path.isfile(path):
+            print("dash: 60-dash-notebook.py names " + path + ", which is gone; reinstall dash and run dash_setup, notebook again, or delete " + me + ".")
+            return
+        folder = os.path.dirname(path)
+        if folder not in sys.path:
+            sys.path.append(folder)
+        mod = sys.modules.get("dash_magic")
+        if mod is None or os.path.realpath(getattr(mod, "__file__", "") or "") != os.path.realpath(path):
+            spec = importlib.util.spec_from_file_location("dash_magic", path)
+            mod = importlib.util.module_from_spec(spec)
+            sys.modules["dash_magic"] = mod
+            try:
+                spec.loader.exec_module(mod)
+            except BaseException:
+                sys.modules.pop("dash_magic", None)
+                raise
+        mod.load_ipython_extension(ip)
+        if on:
+            mod.set_switch(True, announce=False)
+    except Exception as e:
+        print("dash: " + me + " could not load dash's notebook magics (" + type(e).__name__ + "); delete that file, or run dash_setup, nonotebook, to stop it.")
+try:
+    _dash_notebook_startup()
+finally:
+    del _dash_notebook_startup
+'''
+
+
+def _exec_startup(path):
+    """Run a startup file as IPython does, in a fresh namespace; the
+    namespace afterwards."""
+    with open(path, encoding="utf-8") as fh:
+        code = compile(fh.read(), path, "exec")
+    ns = {"__name__": "__main__"}
+    exec(code, ns)
+    return ns
+
+
+class TestStartupFile:
+    def test_dir(self, lib, monkeypatch, tmp_path):
+        monkeypatch.setenv("IPYTHONDIR", str(tmp_path / "ipy"))
+        assert lib.startup_dir(os.environ) == os.path.join(
+            str(tmp_path / "ipy"), "profile_default", "startup")
+        monkeypatch.chdir(tmp_path)
+        monkeypatch.setenv("IPYTHONDIR", "rel")
+        got = lib.startup_dir(os.environ)
+        assert got == os.path.join(os.getcwd(), "rel", "profile_default", "startup")
+        assert os.path.isabs(got) and got.startswith(os.getcwd())
+        monkeypatch.delenv("IPYTHONDIR")
+        monkeypatch.setenv("HOME", str(tmp_path))
+        got = lib.startup_dir(os.environ)
+        assert got == os.path.join(str(tmp_path), ".ipython", "profile_default", "startup")
+        assert lib.startup_dir({"IPYTHONDIR": ""}) == got
+
+    def test_text_exact(self, lib, tmp_path):
+        magic = os.path.join(str(tmp_path), "it's", "a\\b", "dash_magic.py")
+        me = os.path.join(str(tmp_path), "s\"u", "60-dash-notebook.py")
+        for on in (False, True):
+            text = lib.startup_text(magic, on, me)
+            assert text == _STARTUP.format(path=repr(magic), me=repr(me), on=repr(on))
+            assert text.split("\n", 1)[0] == lib.STARTUP_MARKER
+            fn = ast.parse(text).body[0]
+            vals = {a.targets[0].id: a.value.value for a in fn.body[1:4]}
+            assert vals == {"path": magic, "me": me, "on": on}
+            assert os.path.isabs(vals["path"]) and os.path.isabs(vals["me"])
+
+    def test_write_then_remove(self, lib, ipydir, tmp_path):
+        folder, path = _startup(lib, tmp_path)
+        magic = os.path.join(str(tmp_path), "dash_magic.py")
+        assert lib.owned(path) == "none"
+        assert lib.write_startup(folder, magic, False) == "written"
+        assert lib.owned(path) == "dash"
+        with open(path, encoding="utf-8") as fh:
+            assert fh.read() == lib.startup_text(magic, False, path)
+        assert lib.remove_startup(folder) == "removed"
+        assert not os.path.lexists(path)
+        assert lib.remove_startup(folder) == "absent"
+
+    def test_rewrite_keeps_one_file(self, lib, ipydir, tmp_path):
+        folder, path = _startup(lib, tmp_path)
+        magic = os.path.join(str(tmp_path), "dash_magic.py")
+        assert lib.write_startup(folder, magic, False) == "written"
+        assert lib.write_startup(folder, magic, True) == "written"
+        assert os.listdir(folder) == [lib.STARTUP_NAME]
+        with open(path, encoding="utf-8") as fh:
+            assert fh.read() == lib.startup_text(magic, True, path)
+
+    def test_foreign_file_left(self, lib, ipydir, tmp_path):
+        folder, path = _startup(lib, tmp_path)
+        magic = os.path.join(str(tmp_path), "dash_magic.py")
+        os.makedirs(folder)
+        with open(path, "wb") as fh:
+            fh.write(b"print('mine')\n")
+        assert lib.owned(path) == "foreign"
+        assert lib.write_startup(folder, magic, True) == "foreign"
+        assert lib.remove_startup(folder) == "foreign"
+        with open(path, "rb") as fh:
+            assert fh.read() == b"print('mine')\n"
+        # A link is foreign, even to a file dash wrote.
+        os.remove(path)
+        real = str(tmp_path / "real.py")
+        with open(real, "w", encoding="utf-8") as fh:
+            fh.write(lib.startup_text(magic, False, real))
+        os.symlink(real, path)
+        assert lib.owned(path) == "foreign"
+        assert lib.write_startup(folder, magic, True) == "foreign"
+        assert lib.remove_startup(folder) == "foreign"
+        assert os.path.islink(path) and os.readlink(path) == real
+        with open(real, encoding="utf-8") as fh:
+            assert fh.read() == lib.startup_text(magic, False, real)
+
+    def test_runs_in_a_fake_kernel(self, lib, ipydir, rec, monkeypatch, tmp_path):
+        shell = _Shell()
+        _fake_ipython(monkeypatch, shell)
+        magic = _magic(str(tmp_path / "pkg"))
+        folder, path = _startup(lib, tmp_path)
+        for on, switches in ((False, []), (True, [(magic, True, False)])):
+            sys.modules.pop("dash_magic", None)
+            rec.loads[:] = []
+            lib.write_startup(folder, magic, on)
+            ns = _exec_startup(path)
+            assert set(ns) == {"__name__", "__builtins__"}, sorted(ns)
+            assert os.path.realpath(sys.modules["dash_magic"].__file__) == os.path.realpath(magic)
+            assert rec.loads == [(magic, shell)] and rec.switches == switches
+            assert sys.path.count(os.path.dirname(magic)) == 1
+
+    def test_guards(self, lib, ipydir, rec, monkeypatch, tmp_path, capsys):
+        magic = _magic(str(tmp_path / "pkg"))
+        folder, path = _startup(lib, tmp_path)
+        lib.write_startup(folder, magic, True)
+        rows = ("python 3.9", "no shell", "no IPython")
+        for why in rows:
+            with monkeypatch.context() as m:
+                if why == "python 3.9":
+                    _fake_ipython(m, _Shell())
+                    m.setattr(sys, "version_info", (3, 9, 0, "final", 0))
+                    ns = _exec_startup(path)
+                elif why == "no shell":
+                    _fake_ipython(m, None)
+                    ns = _exec_startup(path)
+                else:
+                    m.setitem(sys.modules, "IPython", None)
+                    ns = _exec_startup(path)
+            assert set(ns) == {"__name__", "__builtins__"}, why
+            assert capsys.readouterr().out == "", why
+            assert rec.execs == [] and rec.loads == [] and rec.switches == [], why
+            assert "dash_magic" not in sys.modules, why
+
+    def test_old_ipython_line(self, lib, ipydir, rec, monkeypatch, tmp_path, capsys):
+        _fake_ipython(monkeypatch, _Shell(), (7, 34, 0), "7.34.0")
+        magic = _magic(str(tmp_path / "pkg"))
+        folder, path = _startup(lib, tmp_path)
+        lib.write_startup(folder, magic, False)
+        _exec_startup(path)
+        assert capsys.readouterr().out == (
+            "dash: dash notebook needs IPython 8 or later; this kernel has 7.34.0.\n")
+        assert rec.execs == [] and "dash_magic" not in sys.modules
+
+    def test_gone_path_line(self, lib, ipydir, rec, monkeypatch, tmp_path, capsys):
+        _fake_ipython(monkeypatch, _Shell())
+        magic = _magic(str(tmp_path / "pkg"))
+        folder, path = _startup(lib, tmp_path)
+        lib.write_startup(folder, magic, False)
+        os.remove(magic)
+        _exec_startup(path)
+        assert capsys.readouterr().out == (
+            "dash: 60-dash-notebook.py names " + magic + ", which is gone; "
+            "reinstall dash and run dash_setup, notebook again, or delete "
+            + path + ".\n")
+        assert rec.execs == [] and "dash_magic" not in sys.modules
+
+    def test_a_raising_module_prints_one_line(self, lib, ipydir, rec, monkeypatch,
+                                              tmp_path, capsys):
+        _fake_ipython(monkeypatch, _Shell())
+        magic = _magic(str(tmp_path / "pkg"), 'raise RuntimeError("broken")\n')
+        folder, path = _startup(lib, tmp_path)
+        lib.write_startup(folder, magic, True)
+        ns = _exec_startup(path)
+        cap = capsys.readouterr()
+        assert cap.out == (
+            "dash: " + path + " could not load dash's notebook magics "
+            "(RuntimeError); delete that file, or run dash_setup, nonotebook, "
+            "to stop it.\n")
+        assert "Traceback" not in cap.err and "Traceback" not in cap.out
+        assert "dash_magic" not in sys.modules
+        assert set(ns) == {"__name__", "__builtins__"}
+
+    def test_stata_notebook_lines(self, lib, ipydir, monkeypatch, tmp_path, capsys):
+        folder, path = _startup(lib, tmp_path)
+        magic = os.path.join(str(tmp_path), "dash_magic.py")
+        rows = [
+            ("load", "dash_setup: every new notebook kernel loads %dash and %%dash ("
+             + path + ").", "0"),
+            ("on", "dash_setup: every new notebook kernel loads %dash and %%dash "
+             "with the switch on (" + path + ").", "0"),
+            ("remove", "dash_setup: removed " + path
+             + "; new notebook kernels no longer load dash.", "0"),
+            ("remove", "dash_setup: no dash notebook preference to remove.", "0"),
+        ]
+        for mode, line, rc in rows:
+            sfi = _FakeSfi(monkeypatch, {"nb_magic": magic, "nb_pwd": str(tmp_path),
+                                         "nb_mode": mode})
+            lib.stata_notebook()
+            assert capsys.readouterr().out == line + "\n", mode
+            assert sfi.loc["nb_rc"] == rc, mode
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write("mine\n")
+        for mode in ("load", "on", "remove"):
+            sfi = _FakeSfi(monkeypatch, {"nb_magic": magic, "nb_pwd": str(tmp_path),
+                                         "nb_mode": mode})
+            lib.stata_notebook()
+            assert capsys.readouterr().out == (
+                "dash_setup: " + path + " was not written by dash_setup; it is left as "
+                "it is.\n"), mode
+            assert sfi.loc["nb_rc"] == "602", mode
+        os.remove(path)
+        # An OSError: the profile folder is a file.
+        blocker = str(tmp_path / "blocker")
+        with open(blocker, "w", encoding="utf-8") as fh:
+            fh.write("")
+        monkeypatch.setenv("IPYTHONDIR", blocker)
+        bad = os.path.join(lib.startup_dir(os.environ), lib.STARTUP_NAME)
+        assert bad.startswith(str(tmp_path))
+        sfi = _FakeSfi(monkeypatch, {"nb_magic": magic, "nb_pwd": str(tmp_path),
+                                     "nb_mode": "load"})
+        lib.stata_notebook()
+        out = capsys.readouterr().out
+        assert out.startswith("dash_setup: could not write " + bad + ": ") and out.endswith(".\n")
+        assert out.count("\n") == 1
+        assert sfi.loc["nb_rc"] == "603"
+
+    def test_a_relative_path_is_made_absolute(self, lib, ipydir, monkeypatch, tmp_path,
+                                              capsys):
+        folder, path = _startup(lib, tmp_path)
+        _FakeSfi(monkeypatch, {"nb_magic": "dash_magic.py", "nb_pwd": str(tmp_path),
+                               "nb_mode": "on"})
+        lib.stata_notebook()
+        capsys.readouterr()
+        with open(path, encoding="utf-8") as fh:
+            assert fh.read() == lib.startup_text(
+                os.path.join(str(tmp_path), "dash_magic.py"), True, path)

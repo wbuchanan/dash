@@ -11,7 +11,7 @@
 *!   (No Stata package: dash writes its data from Python and has not used
 *!   jsonio since 24sep2026, so it neither checks nor installs it.)
 *!
-*! Usage: dash_setup [, venv(path)]
+*! Usage: dash_setup [, venv(path) | notebook | notebook(on) | nonotebook]
 *!
 *! Author:  (see dash.sthlp)
 *! Version: 0.1.0  13nov2026
@@ -25,7 +25,85 @@ program define dash_setup, rclass
     // no `syntax' line at all -- so `dash_setup, garbage(1)' ran the whole
     // setup and ignored the option in silence.  It now takes venv(path)
     // (WP-29 P0.19), so another option is r(198) and an argument r(101).
+    //
+    // WP-51 NB-8: notebook, notebook(on) and nonotebook are read off first,
+    // since syntax cannot take one name both as a flag and with an
+    // argument.  Each option is one token (bind keeps venv("a/notebook(on)")
+    // whole, so a path is never read as an option), compared whole and case
+    // by case, and every other token is kept by value.  Only when a notebook
+    // option was given does syntax read the kept tokens; otherwise `0' is
+    // syntax's as typed.  A token this reading cannot take leaves `0' as it
+    // is, for syntax to refuse.
+    local _ds_nb ""
+    local _ds_nn 0
+    local _ds_keep ""
+    capture {
+        _parse comma _ds_lhs _ds_rest : 0
+        local _ds_rest : subinstr local _ds_rest "," ""
+        while `"`macval(_ds_rest)'"' != "" {
+            gettoken _ds_t _ds_rest : _ds_rest, bind quotes
+            if `"`macval(_ds_t)'"' == "notebook" {
+                local _ds_nb "load"
+                local ++_ds_nn
+            }
+            else if `"`macval(_ds_t)'"' == "notebook(on)" {
+                local _ds_nb "on"
+                local ++_ds_nn
+            }
+            else if `"`macval(_ds_t)'"' == "nonotebook" {
+                local _ds_nb "remove"
+                local ++_ds_nn
+            }
+            else if `"`macval(_ds_t)'"' != "" {
+                local _ds_keep `"`macval(_ds_keep)' `macval(_ds_t)'"'
+            }
+        }
+    }
+    if _rc {
+        local _ds_nb ""
+        local _ds_nn 0
+    }
+    if `_ds_nn' > 1 {
+        display as error "dash_setup: give one of notebook, notebook(on) and nonotebook."
+        exit 198
+    }
+    if `_ds_nn' == 1 {
+        local 0 `"`macval(_ds_lhs)' , `macval(_ds_keep)'"'
+    }
     syntax [, VENV(string)]
+
+    // WP-51 NB-8: the notebook preference does the preference only: it
+    // writes or removes dash's IPython startup file (dash_setup_lib.py
+    // stata_notebook) and exits, with no dependency check and no pip.
+    if "`_ds_nb'" != "" {
+        if `"`venv'"' != "" {
+            display as error "dash_setup: give one of notebook, notebook(on) and nonotebook."
+            exit 198
+        }
+        _dash_setup_lib
+        if r(ok) != 1 {
+            local fail_items `" dash's own files (dash_setup_lib.py)"'
+            local warn_items ""
+            local installed_now ""
+            _dash_setup_summary , failures(1) warnings(0) ///
+                items(`"`fail_items'"') warnitems(`"`warn_items'"') ///
+                installed(`"`installed_now'"')
+        }
+        local nb_magic ""
+        if "`_ds_nb'" != "remove" {
+            capture findfile dash_magic.py
+            if _rc {
+                display as error "dash_setup: dash_magic.py was not found on the ado-path; reinstall dash."
+                exit 601
+            }
+            local nb_magic `"`r(fn)'"'
+        }
+        local nb_pwd `"`c(pwd)'"'
+        local nb_mode "`_ds_nb'"
+        local nb_rc 603
+        python: import sys; sys.modules["_dash_setup_lib"].stata_notebook()
+        exit `nb_rc'
+    }
 
     // Everything that went wrong, counted rather than merely displayed.
     // The summary below branches on these; it used to say "All dependencies

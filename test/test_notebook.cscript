@@ -20,6 +20,7 @@
 *! names, trial M4, A-1), Q5104-11 (a bad $dash_nbdisplay, P4-11),
 *! Q5104-12 (dash serve in a kernel, P4-5)
 *! Q5106-1 .. Q5106-3, Q5106-8, Q5106-10 (dash notebook, WP-51 NB-7)
+*! Q5106-4 .. Q5106-7 (dash_setup's notebook preference, WP-51 NB-8)
 *!
 *! Usage:  do test/test_notebook.cscript
 *! Version: 1.0  19nov2026
@@ -371,6 +372,150 @@ assert r(count) == 1
 capture erase "`q10f'"
 capture rmdir "`q10d'"
 display "Q5106-10 PASS: in a kernel dash notebook loads dash_magic.py by path and prints the ready line; on reuses it and turns the switch on"
+
+// ================================================================
+// Q5106-4 .. Q5106-7 -- dash_setup's notebook preference (WP-51 NB-8)
+// ================================================================
+// IPYTHONDIR points under c(tmpdir) for these cases, asserted there before
+// dash_setup writes anything, so the real ~/.ipython is never touched.
+// The notebook options write or remove the startup file only: no
+// dependency check and no pip.  Q5106-7, today's refusals, runs first.
+local q4ipy "`nbwork'/ipython"
+assert strpos(`"`q4ipy'"', `"`c(tmpdir)'"') == 1
+python: _q4_old = __import__("os").environ.get("IPYTHONDIR")
+python: __import__("os").environ["IPYTHONDIR"] = __import__("sfi").Macro.getLocal("q4ipy")
+python: __import__("sfi").Macro.setLocal("q4f", __import__("os").path.join(__import__("os").path.abspath(__import__("os").environ["IPYTHONDIR"]), "profile_default", "startup", "60-dash-notebook.py"))
+assert strpos(`"`q4f'"', `"`c(tmpdir)'"') == 1
+python: __import__("sfi").Macro.setLocal("q4ok", "1" if __import__("os").path.realpath(__import__("sfi").Macro.getLocal("q4f")).startswith(__import__("os").path.realpath(__import__("sfi").Macro.getLocal("q4ipy"))) and __import__("os").path.realpath(__import__("sfi").Macro.getLocal("q4ipy")).startswith(__import__("os").path.realpath(__import__("sfi").Macro.getLocal("nbwork"))) else "0")
+assert "`q4ok'" == "1"
+capture findfile dash_magic.py
+assert _rc == 0
+mata: st_local("q4m", pathresolve(pwd(), st_global("r(fn)")))
+
+// The startup file as the cases read it: r(exists), r(marker) (its
+// first line), r(path) (1 when it names the absolute path of magic) and
+// r(on) (True or False, as written).
+capture program drop nb_startup_check
+program define nb_startup_check, rclass
+    version 19
+    args f magic
+    python: import os as _q_os, sfi as _q_sfi
+    python: _q_f = _q_sfi.Macro.getLocal("f")
+    python: _q_t = open(_q_f, encoding="utf-8").read().split("\n") if _q_os.path.isfile(_q_f) else []
+    python: _q_sfi.Macro.setLocal("_sc_e", "1" if _q_t else "0")
+    python: _q_sfi.Macro.setLocal("_sc_m", "1" if _q_t[:1] == ["# written by dash_setup; dash_setup, nonotebook removes it"] else "0")
+    python: _q_sfi.Macro.setLocal("_sc_p", "1" if "    path = " + repr(_q_os.path.abspath(_q_sfi.Macro.getLocal("magic"))) in _q_t else "0")
+    python: _q_sfi.Macro.setLocal("_sc_o", "True" if "    on = True" in _q_t else ("False" if "    on = False" in _q_t else ""))
+    return local exists "`_sc_e'"
+    return local marker "`_sc_m'"
+    return local path "`_sc_p'"
+    return local on "`_sc_o'"
+end
+
+// Q5106-7: today's refusals are kept, and a venv() path holding
+// notebook(on) or a double quote reaches the venv() path check, not the
+// notebook branch.  Each path is refused before any process starts.
+local q7d "`nbwork'/notebook(on)/v"
+python: __import__("os").makedirs(__import__("sfi").Macro.getLocal("q7d"), exist_ok=True)
+python: open(__import__("os").path.join(__import__("sfi").Macro.getLocal("q7d"), "x"), "w").close()
+local q7log "`nbwork'/q5106_7.log"
+log using "`q7log'", text replace name(q5106_7)
+capture noisily dash_setup, garbage(1)
+local q7a = _rc
+capture noisily dash_setup extra
+local q7b = _rc
+capture noisily dash_setup, venv("`q7d'")
+local q7c = _rc
+mata: st_local("q7cmd", "dash_setup, venv(" + char(96) + char(34) + st_local("nbwork") + "/q7" + char(34) + "x" + char(34) + char(39) + ")")
+capture noisily `q7cmd'
+local q7e = _rc
+log close q5106_7
+assert `q7a' == 198 & `q7b' == 101 & `q7c' == 198 & `q7e' == 198
+python: __import__("sfi").Macro.setLocal("q7n", __import__("os").path.join(__import__("os").path.realpath(__import__("os").path.dirname(__import__("sfi").Macro.getLocal("q7d"))), "v"))
+cert_log_has "`q7log'", needle("venv() ............ refused: `q7n': is not empty and is not a virtual environment")
+assert r(count) == 1
+cert_log_has "`q7log'", needle("holds a character dash_setup will not put in a command")
+assert r(count) == 1
+cert_log_has "`q7log'", needle("dash_setup: give one of")
+assert r(found) == 0
+capture confirm file "`q4f'"
+assert _rc != 0
+python: __import__("shutil").rmtree(__import__("os").path.dirname(__import__("sfi").Macro.getLocal("q7d")), True)
+display "Q5106-7 PASS: dash_setup, garbage(1) is r(198), an argument r(101), and venv() paths holding notebook(on) or a quote reach the path check, r(198)"
+
+// Q5106-4: notebook writes the file dash owns, naming dash_magic.py's
+// absolute path; notebook(on) rewrites it with the switch on; nonotebook
+// removes it, and a second nonotebook says there is nothing to remove.
+local q4log "`nbwork'/q5106_4.log"
+log using "`q4log'", text replace name(q5106_4)
+capture noisily dash_setup, notebook
+local q4a = _rc
+nb_startup_check "`q4f'" "`q4m'"
+local q4a1 "`r(exists)'`r(marker)'`r(path)'`r(on)'"
+capture noisily dash_setup, notebook(on)
+local q4b = _rc
+nb_startup_check "`q4f'" "`q4m'"
+local q4b1 "`r(exists)'`r(marker)'`r(path)'`r(on)'"
+capture noisily dash_setup, nonotebook
+local q4c = _rc
+capture confirm file "`q4f'"
+local q4c1 = _rc
+capture noisily dash_setup, nonotebook
+local q4d = _rc
+log close q5106_4
+assert `q4a' == 0 & `q4b' == 0 & `q4c' == 0 & `q4d' == 0
+assert "`q4a1'" == "111False" & "`q4b1'" == "111True"
+assert `q4c1' != 0
+cert_log_has "`q4log'", needle("dash_setup: every new notebook kernel loads %dash and %%dash (`q4f').")
+assert r(count) == 1
+cert_log_has "`q4log'", needle("dash_setup: every new notebook kernel loads %dash and %%dash with the switch on (`q4f').")
+assert r(count) == 1
+cert_log_has "`q4log'", needle("dash_setup: removed `q4f'; new notebook kernels no longer load dash.")
+assert r(count) == 1
+cert_log_has "`q4log'", needle("dash_setup: no dash notebook preference to remove.")
+assert r(count) == 1
+cert_log_has "`q4log'", needle("checking dependencies")
+assert r(found) == 0
+display "Q5106-4 PASS: dash_setup, notebook and notebook(on) write dash's startup file; nonotebook removes it"
+
+// Q5106-5: a file dash did not write is left byte for byte, r(602).
+python: __import__("os").makedirs(__import__("os").path.dirname(__import__("sfi").Macro.getLocal("q4f")), exist_ok=True)
+python: open(__import__("sfi").Macro.getLocal("q4f"), "wb").write(b"print('mine')\n")
+local q5log "`nbwork'/q5106_5.log"
+log using "`q5log'", text replace name(q5106_5)
+capture noisily dash_setup, notebook
+local q5a = _rc
+capture noisily dash_setup, nonotebook
+local q5b = _rc
+log close q5106_5
+python: __import__("sfi").Macro.setLocal("q5same", "1" if open(__import__("sfi").Macro.getLocal("q4f"), "rb").read() == b"print('mine')\n" else "0")
+assert `q5a' == 602 & `q5b' == 602 & "`q5same'" == "1"
+cert_log_has "`q5log'", needle("dash_setup: `q4f' was not written by dash_setup; it is left as it is.")
+assert r(count) == 2
+erase "`q4f'"
+display "Q5106-5 PASS: a startup file dash did not write is left as it is, r(602)"
+
+// Q5106-6: two notebook options, a notebook option with venv(), and an
+// argument to notebook other than on are refused, writing nothing.
+local q6log "`nbwork'/q5106_6.log"
+log using "`q6log'", text replace name(q5106_6)
+capture noisily dash_setup, notebook nonotebook
+local q6a = _rc
+capture noisily dash_setup, notebook venv(x)
+local q6b = _rc
+capture noisily dash_setup, notebook(off)
+local q6c = _rc
+capture noisily dash_setup, notebook(on) notebook
+local q6d = _rc
+log close q5106_6
+assert `q6a' == 198 & `q6b' == 198 & `q6c' == 198 & `q6d' == 198
+cert_log_has "`q6log'", needle("dash_setup: give one of notebook, notebook(on) and nonotebook.")
+assert r(count) == 3
+capture confirm file "`q4f'"
+assert _rc != 0
+display "Q5106-6 PASS: two notebook options, one with venv(), and notebook(off) are refused, r(198)"
+python: [__import__("os").environ.pop("IPYTHONDIR", None) if _q4_old is None else __import__("os").environ.__setitem__("IPYTHONDIR", _q4_old)].clear()
+python: del _q4_old
 
 // ----------------------------------------------------------------
 // Done
