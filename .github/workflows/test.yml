@@ -15,7 +15,9 @@
 # at 21%, on pace for more than its hour.  So each job runs two workers,
 # and the suite runs as four jobs side by side, job k collecting only
 # shard k's test files (DASH_SHARD, test/ci_shards.py).  A newer push to
-# the same branch cancels the run it supersedes.
+# the same branch cancels the run it supersedes.  Shard 1 then installs
+# IPython, pinned as "ipython==9.7.*", and runs the notebook tier's IPython
+# tests (WP-51), so that the four make test-dev runs stay IPython-free.
 name: test
 
 on:
@@ -52,6 +54,18 @@ jobs:
           python -m pip install "bokeh==3.8.*" "pandas==2.3.*" "numpy==2.3.*" "scipy==1.16.*" pytest pytest-xdist
       - name: make test-dev
         run: make test-dev PYTHON=python DEV_STRICT=0 DEV_BASELINE=py311 PYTEST_ARGS="-n 2"
+      # WP-51: the notebook tier's IPython tests (marker notebook), once,
+      # on shard 1, after make test-dev so that the other tests run
+      # without IPython; the notebook_e2e tests need Stata and run only
+      # under make test-notebook on the certified machine.  IPython is
+      # pinned to 9.7, the release the tests were written against (P4-22).
+      - name: notebook tier (IPython, no Stata)
+        if: matrix.shard == 1
+        env:
+          DASH_SHARD: ""
+        run: |
+          python -m pip install "ipython==9.7.*"
+          DASH_NOTEBOOK=1 python -m pytest test/ -m "notebook and not notebook_e2e" -q -p no:cacheprovider -n 2
 
   lint:
     runs-on: ubuntu-latest

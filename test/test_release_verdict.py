@@ -252,8 +252,10 @@ class TestTheGateIsWiredUp:
         assert re.search(r"^gate:\n\t.*scripts/run_release_gate\.sh", mk, re.M)
         # The batch tier and the release tier run between check and the
         # gate: everything a whole-suite run leaves out is run before release.
-        assert re.search(r"^release: check test-batch test-release gate$", mk,
-                         re.M)
+        # Flipped: WP-51 TL-1 (P4-21) -- the notebook tier, which no
+        # whole-suite run collects, runs there too.
+        assert re.search(r"^release: check test-batch test-release "
+                         r"test-notebook gate$", mk, re.M)
 
     def test_the_runner_uses_the_console_binary_in_batch(self):
         with open(os.path.join(ROOT, "scripts", "run_release_gate.sh"),

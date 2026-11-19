@@ -193,6 +193,17 @@ def pytest_configure(config):
         "release or -m names batch (make test-all, make test-batch); a "
         "file, a node id, -k or --lf runs it.",
     )
+    config.addinivalue_line(
+        "markers",
+        "notebook: needs IPython, not Stata (WP-51).  Collected only under "
+        "DASH_NOTEBOOK=1: make test-notebook, and CI's notebook step.",
+    )
+    config.addinivalue_line(
+        "markers",
+        "notebook_e2e: runs a kernel on .venv-notebook through "
+        "test/notebook_kernel.py, most with pystata, Stata and Chrome "
+        "(WP-51).  Collected only under DASH_NOTEBOOK=1: make test-notebook.",
+    )
     if not config.pluginmanager.hasplugin("xdist"):
         # xdist registers this itself; without xdist the marks on the parity
         # corpus must still be known, or every run warns.
@@ -365,6 +376,65 @@ def _batch_file(path):
         return False
 
 
+#: DASH_NOTEBOOK=1 (make test-notebook, CI's notebook step): collect the
+#: notebook tier's files (WP-51 PD-51.9).  Without it no run collects them.
+NOTEBOOK_ENV = "DASH_NOTEBOOK"
+
+#: A test file's own module-level notebook or notebook_e2e mark, alone or
+#: in a list (D-51-02.a).  A notebook file carries no batch or release mark.
+_NOTEBOOK_MARK = re.compile(
+    r"(?m)^pytestmark = (pytest\.mark\.notebook(?:_e2e)?"
+    r"|\[[^\]\n]*\bpytest\.mark\.notebook(?:_e2e)?\b[^\]\n]*\])$")
+
+#: A mark expression that runs the notebook tier begins with a notebook
+#: mark: make test-notebook's "notebook or notebook_e2e", CI's "notebook
+#: and not notebook_e2e".
+_NOTEBOOK_RUN = re.compile(r"\s*\(?\s*notebook")
+
+
+@functools.lru_cache(maxsize=None)
+def _notebook_file(path):
+    """True when the test file at *path* marks its whole module notebook or
+    notebook_e2e."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return bool(_NOTEBOOK_MARK.search(fh.read()))
+    except OSError:
+        return False
+
+
+def _notebook_ignored(collection_path, config):
+    """The notebook tier's collection rule (D-51-02.b).  True: leave the
+    file uncollected -- a notebook file without DASH_NOTEBOOK=1, in any
+    run; any other file in a notebook run (DASH_NOTEBOOK=1 and a mark
+    expression that begins with a notebook mark), so that make
+    test-notebook imports none of the other files.  False: a notebook file
+    this run collects.  None: this rule does not decide."""
+    notebook = _notebook_file(str(collection_path))
+    if os.environ.get(NOTEBOOK_ENV) != "1":
+        return True if notebook else None
+    if _NOTEBOOK_RUN.match(config.getoption("markexpr", "") or ""):
+        return not notebook
+    return False if notebook else None
+
+
+def _deselect_notebook_files(config, items):
+    """Without DASH_NOTEBOOK=1, drop the tests of a notebook file pytest
+    collected anyway -- one named on the command line, about which pytest
+    never asks ``pytest_ignore_collect`` -- and report them as deselected,
+    so that the run ends "no tests ran".  Returns them."""
+    if os.environ.get(NOTEBOOK_ENV) == "1":
+        return []
+
+    def notebook(item):
+        return _notebook_file(str(getattr(item, "path", "")))
+    dropped = [i for i in items if notebook(i)]
+    if dropped:
+        items[:] = [i for i in items if not notebook(i)]
+        config.hook.pytest_deselected(items=dropped)
+    return dropped
+
+
 #: DASH_SHARD=k/N (the CI workflow): a run of the whole suite collects only
 #: shard k's test files (ci_shards.py).
 SHARD_ENV = "DASH_SHARD"
@@ -379,14 +449,18 @@ def _shard_candidates(config):
     """The test files a run of the whole suite collects, as
     "test/test_x.py": the batch tier's only when the run keeps it, which
     --collect-only alone does not decide (it lists the shard a run
-    collects)."""
+    collects).  The notebook tier's files only under DASH_NOTEBOOK=1, so
+    that they never weigh in CI's shard balance (WP-51 D-51-02.b)."""
     folder = os.path.join(str(config.rootpath), "test")
     batch = _runs_tier("batch", config.args, config.rootpath,
                        markexpr=config.getoption("markexpr", ""),
                        tier=os.environ.get(TIER_ENV, ""))
+    notebook = os.environ.get(NOTEBOOK_ENV) == "1"
     return sorted("test/" + n for n in os.listdir(folder)
                   if n.startswith("test_") and n.endswith(".py")
-                  and (batch or not _batch_file(os.path.join(folder, n))))
+                  and (batch or not _batch_file(os.path.join(folder, n)))
+                  and (notebook
+                       or not _notebook_file(os.path.join(folder, n))))
 
 
 def _shard_for(config):
@@ -432,10 +506,14 @@ def pytest_ignore_collect(collection_path, config):
     tier out (WP-50 50-04): make test spent 21 s collecting the 21,937
     tests it then deselected.  ``_deselect_tier`` still drops any batch
     test marked below module level.  A CI shard (DASH_SHARD) leaves the
-    other shards' files uncollected.  None: pytest decides as usual."""
+    other shards' files uncollected.  The notebook tier's files are
+    collected only under DASH_NOTEBOOK=1, and a notebook run collects only
+    them (``_notebook_ignored``, WP-51).  None: pytest decides as usual."""
     name = collection_path.name
     if not (name.startswith("test_") and name.endswith(".py")):
         return None
+    if _notebook_ignored(collection_path, config):
+        return True
     shard = getattr(config, "_dash_shard", None)
     if (shard and os.path.dirname(str(collection_path))
             == os.path.join(str(config.rootpath), "test")
@@ -524,10 +602,13 @@ def pytest_collection_modifyitems(config, items):
     mark was there to read and nothing was grouped (test_xdist_groups.py).
 
     First, a run of the whole suite drops the release tier and the batch
-    tier (``_deselect_tier``).
+    tier (``_deselect_tier``), and a run without DASH_NOTEBOOK=1 the tests
+    of a notebook file named on its command line
+    (``_deselect_notebook_files``).
     """
     _deselect_release_tier(config, items)
     _deselect_tier(config, items, "batch")
+    _deselect_notebook_files(config, items)
     for item in items:
         # A module that builds one fixture per parameter combination and
         # checks it many ways names each item's group itself, as

@@ -63,6 +63,27 @@ class TestTheWiring:
         assert " &\n" not in sh and "wait " not in sh
         assert sh.index("-m pytest test/") < sh.index("run_cert_suite.sh >")
 
+    def test_the_notebook_tier_runs_between_the_halves(self):
+        """WP-51 TL-1 (PD-51.9): make test-notebook runs after the pytest
+        leg and before the certification scripts, alone, and the run fails
+        when it fails."""
+        r = _dry()
+        assert r.returncode == 0, r.stdout + r.stderr
+        lines = r.stdout.splitlines()
+        heads = [ln.split(":", 1)[0] for ln in lines]
+        assert heads == ["pytest", "notebook", "cert"]
+        assert lines[1].startswith("notebook: make test-notebook PYTHON=")
+        assert _dry(PYTHON="/x/python3.14").stdout.splitlines()[1] \
+            == "notebook: make test-notebook PYTHON=/x/python3.14"
+        with open(SCRIPT, encoding="utf-8") as fh:
+            sh = fh.read()
+        leg = 'make -C "$REPO" test-notebook PYTHON="$PYTHON"'
+        assert sh.index('"$PYTHON" -m pytest test/') < sh.index(leg) \
+            < sh.index("run_cert_suite.sh >")
+        assert '> "$out/notebook.log" 2>&1' in sh
+        assert sh.rstrip("\n").splitlines()[-1] == \
+            '[ "$prc" = 0 ] && [ "$nrc" = 0 ] && [ "$crc" = 0 ]'
+
 
 class TestTheTiming:
     """The gate records where its time goes (the maintainer, 22oct2026:

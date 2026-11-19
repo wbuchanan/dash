@@ -281,3 +281,131 @@ class TestTheBatchTierIsNotCollected:
         release = [ln for ln in mk.splitlines()
                    if ln.startswith("release:") and "=" not in ln]
         assert release and "test-batch" in release[0].split()
+
+
+class _NbItem:
+    """A stand-in collected test: its file and its name."""
+
+    def __init__(self, path, name):
+        self.path, self.name = C.Path(path), name
+
+
+class TestTheNotebookTier:
+    """WP-51 TL-1 (PD-51.9, D-51-02.a/b): a file marked notebook or
+    notebook_e2e at module level is collected only under DASH_NOTEBOOK=1
+    (make test-notebook, CI's notebook step), and a run whose mark
+    expression begins with a notebook mark collects only such files."""
+
+    @pytest.mark.parametrize("line,expect", [
+        ("pytestmark = pytest.mark.notebook", True),
+        ("pytestmark = pytest.mark.notebook_e2e", True),
+        ("pytestmark = [pytest.mark.notebook, pytest.mark.serve]", True),
+        ("pytestmark = pytest.mark.notebooks", False),
+        ("    pytestmark = pytest.mark.notebook", False),
+        ("pytestmark = pytest.mark.batch", False),
+    ])
+    def test_a_module_mark_makes_a_notebook_file(self, tmp_path, line,
+                                                 expect):
+        f = tmp_path / "test_x.py"
+        f.write_text('"""Doc."""\nimport pytest\n\n%s\n' % line)
+        assert C._notebook_file(str(f)) is expect
+
+    @staticmethod
+    def _nb_file(tmp_path):
+        f = tmp_path / "test_nb.py"
+        f.write_text('"""Doc."""\nimport pytest\n\n'
+                     "pytestmark = pytest.mark.notebook\n")
+        return str(f)
+
+    @pytest.mark.parametrize("named,opts", [
+        (False, {}),
+        (True, {}),
+        (False, {"keyword": "x"}),
+        (False, {"lf": True}),
+        (False, {"markexpr": "notebook"}),
+    ])
+    def test_without_the_variable_a_notebook_file_is_never_collected(
+            self, tmp_path, monkeypatch, named, opts):
+        monkeypatch.delenv(C.NOTEBOOK_ENV, raising=False)
+        monkeypatch.delenv(C.TIER_ENV, raising=False)
+        nb = self._nb_file(tmp_path)
+        cfg = _cfg([nb] if named else [], **opts)
+        other = os.path.join(_HERE, "test_test_tiers.py")
+        assert C.pytest_ignore_collect(collection_path=C.Path(nb),
+                                       config=cfg) is True
+        assert C.pytest_ignore_collect(collection_path=C.Path(other),
+                                       config=cfg) is None
+
+    def test_the_variable_collects_it(self, tmp_path, monkeypatch):
+        monkeypatch.setenv(C.NOTEBOOK_ENV, "1")
+        monkeypatch.delenv(C.TIER_ENV, raising=False)
+        nb = self._nb_file(tmp_path)
+        other = os.path.join(_HERE, "test_test_tiers.py")
+        for path in (nb, other):
+            assert C.pytest_ignore_collect(collection_path=C.Path(path),
+                                           config=_cfg(markexpr="")) is None
+
+    @pytest.mark.parametrize("markexpr", ["notebook or notebook_e2e",
+                                          "notebook and not notebook_e2e"])
+    def test_a_notebook_run_collects_only_notebook_files(
+            self, tmp_path, monkeypatch, markexpr):
+        monkeypatch.setenv(C.NOTEBOOK_ENV, "1")
+        monkeypatch.delenv(C.TIER_ENV, raising=False)
+        nb = self._nb_file(tmp_path)
+        other = os.path.join(_HERE, "test_test_tiers.py")
+        cfg = _cfg(markexpr=markexpr)
+        assert C.pytest_ignore_collect(collection_path=C.Path(nb),
+                                       config=cfg) is None
+        assert C.pytest_ignore_collect(collection_path=C.Path(other),
+                                       config=cfg) is True
+
+    def test_a_named_notebook_file_runs_nothing_without_the_variable(
+            self, tmp_path, monkeypatch):
+        """pytest never asks pytest_ignore_collect about a path named on
+        the command line, so a notebook file named there is collected; its
+        tests are then deselected, and the run ends "no tests ran"."""
+        monkeypatch.delenv(C.NOTEBOOK_ENV, raising=False)
+        nb = self._nb_file(tmp_path)
+        other = os.path.join(_HERE, "test_test_tiers.py")
+        items = [_NbItem(nb, "a"), _NbItem(other, "b")]
+        reported = []
+        C._deselect_notebook_files(_config([nb], reported), items)
+        assert [i.name for i in items] == ["b"]
+        assert [i.name for i in reported] == ["a"]
+        monkeypatch.setenv(C.NOTEBOOK_ENV, "1")
+        items = [_NbItem(nb, "a"), _NbItem(other, "b")]
+        reported = []
+        C._deselect_notebook_files(_config([nb], reported), items)
+        assert [i.name for i in items] == ["a", "b"] and reported == []
+
+    def test_the_shards_leave_notebook_files_out(self, monkeypatch):
+        monkeypatch.delenv(C.TIER_ENV, raising=False)
+        monkeypatch.delenv(C.NOTEBOOK_ENV, raising=False)
+        monkeypatch.setattr(C, "_notebook_file",
+                            lambda p: os.path.basename(p)
+                            == "test_ci_shards.py")
+        assert "test/test_ci_shards.py" not in C._shard_candidates(_cfg())
+        assert "test/test_test_tiers.py" in C._shard_candidates(_cfg())
+        monkeypatch.setenv(C.NOTEBOOK_ENV, "1")
+        assert "test/test_ci_shards.py" in C._shard_candidates(_cfg())
+
+    def test_no_notebook_file_is_in_another_tier(self):
+        """D-51-02.a: a notebook file carries no batch or release mark."""
+        release = re.compile(r"(?m)^pytestmark = .*\bpytest\.mark\.release\b")
+        notebook = []
+        for n in sorted(os.listdir(_HERE)):
+            p = os.path.join(_HERE, n)
+            if not (n.startswith("test_") and n.endswith(".py")) \
+                    or not C._notebook_file(p):
+                continue
+            notebook.append(n)
+            with open(p, encoding="utf-8") as fh:
+                assert not release.search(fh.read()), n
+            assert not C._batch_file(p), n
+        assert {"test_notebook_ipython_api.py",
+                "test_notebook_kernel_live.py"} <= set(notebook)
+
+    def test_the_marks_are_registered(self, request):
+        lines = request.config.getini("markers")
+        assert [ln for ln in lines if ln.startswith("notebook:")]
+        assert [ln for ln in lines if ln.startswith("notebook_e2e:")]

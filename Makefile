@@ -19,7 +19,7 @@ ifeq ($(origin STATA),command line)
 $(error STATA was renamed STATA_BIN (WP-30); run make $(MAKECMDGOALS) STATA_BIN=$(STATA))
 endif
 
-.PHONY: help check test test-dev test-batch test-release test-all test-floor cert cert-release cert-all gate release hooks truth truth-check lint corpus gallery guide
+.PHONY: help check test test-dev test-batch test-release test-notebook test-all test-floor cert cert-release cert-all gate release hooks truth truth-check lint corpus gallery guide
 
 help:
 	@echo "make check     make test, make test-dev and make cert, in that order"
@@ -27,13 +27,14 @@ help:
 	@echo "make test-dev  pytest under the development interpreter ($(PYTHON)), strict"
 	@echo "make test-release  the release tier, the tests marked release, which make test and make test-dev leave out"
 	@echo "make test-batch  the batch tier (test_mode_parity.py and the files test/test_test_tiers.py lists), which make test and make test-dev leave out"
+	@echo "make test-notebook  the notebook tier (tests marked notebook or notebook_e2e) under .venv-notebook's Python, one process; refuses a missing environment or one built on another Python (NB_PY=<path> names it from a worktree)"
 	@echo "make test-all  the batch-end suite: pytest with the batch tier, then the certification scripts, never more than 8 workers at once (PYTEST_WORKERS, default 8; DASH_CERT_SESSIONS, default 8)"
 	@echo "make test-floor  one floor-matrix leg, run by hand (not part of make gate): FLOOR_VENV=<dir> FLOOR_BASELINE=<name>"
 	@echo "make cert      the certification suite, through the console binary, as DASH_CERT_SESSIONS (default 3, 1 to 8) sessions side by side; DASH_CERT_REMEASURE=1 asks twoway again (release)"
 	@echo "make cert-release  the certification suite's release tier alone: the closed work packages' truth scripts (test_wp29/30/31_truth), which make cert and make test-all leave out"
 	@echo "make cert-all  every certification script, both tiers (a work package's closeout)"
 	@echo "make gate      net install, then every example and scheme from the install, then the certification scripts (GATE_CERT_TIER, default all; make release runs the release tier, its make check having run the default)"
-	@echo "make release   make check, then make test-release, then make gate"
+	@echo "make release   make check, then make test-batch, make test-release and make test-notebook, then make gate"
 	@echo "make hooks     have 'git push' run 'make check' first"
 	@echo "make lint      ruff over dash_render.py, dash_setup_lib.py, test/ and scripts/ with ruff.toml (RUFF=<command> names ruff; it is not a runtime dependency)"
 	@echo "make truth     regenerate every truth fixture: each scripts/extract_*.do through one Stata slot, one at a time, then the Python generators (hours; never part of make test)"
@@ -79,6 +80,20 @@ test-batch:
 	@echo "pytest's batch tier under the development interpreter: $(PYTHON)"
 	@DASH_STRICT=1 DASH_BASELINE=dev DASH_TEST_TIER=batch $(PYTHON) -m pytest test/ -m batch $(PYTEST_ARGS)
 
+# WP-51 (PD-51.9): the notebook tier -- the tests marked notebook (IPython,
+# no Stata) and notebook_e2e (a kernel on .venv-notebook, most with
+# pystata, Stata and Chrome) -- under the project's .venv-notebook, built
+# on Stata's Python.  scripts/notebook_python.sh refuses a missing
+# environment or one built on another Python.  One process: the
+# end-to-end tests hold one Stata slot.  A worktree has no .venv-notebook:
+# pass NB_PY=<main checkout>/.venv-notebook/bin/python.  make test-all
+# runs it after its pytest leg.
+NB_PY := $(CURDIR)/.venv-notebook/bin/python
+test-notebook:
+	@py="$$(sh scripts/notebook_python.sh '$(NB_PY)')" || exit 2; \
+	echo "pytest's notebook tier under $$py"; \
+	DASH_NOTEBOOK=1 DASH_STRICT=1 DASH_BASELINE=stata "$$py" -m pytest test/ -m "notebook or notebook_e2e" -n 0 $(PYTEST_ARGS)
+
 # The batch-end suite in one command: pytest under the development
 # interpreter with the batch tier, then the certification scripts, never
 # on more than eight workers at once (scripts/run_all_tests.sh refuses
@@ -117,7 +132,8 @@ gate:
 	@STATA_BIN='$(STATA_BIN)' PYTHON='$(PYTHON)' DASH_CERT_SESSIONS='$(DASH_CERT_SESSIONS)' DASH_CERT_TIER='$(GATE_CERT_TIER)' sh scripts/run_release_gate.sh
 
 release: GATE_CERT_TIER = release
-release: check test-batch test-release gate
+# WP-51 (P4-21): the notebook tier runs in the release tier too.
+release: check test-batch test-release test-notebook gate
 
 hooks:
 	git config core.hooksPath scripts/git-hooks
