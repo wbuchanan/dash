@@ -515,6 +515,369 @@ class TestLoad:
         assert shell.find_line_magic("dash") is None
         assert shell.find_cell_magic("dash") is None
         assert _marked(shell) == []
+        assert _callbacks(shell) == []
+
+    def test_loading_twice_registers_one_callback(self, shell, nb):
+        dm.load_ipython_extension(shell)
+        dm.load_ipython_extension(shell)
+        cbs = _callbacks(shell)
+        assert len(cbs) == 1 and cbs[0] is shell._dash_magic_after
+        assert shell._dash_magic_pending == []
+        dm.unload_ipython_extension(shell)
+        assert _callbacks(shell) == []
+        assert not hasattr(shell, "_dash_magic_pending")
+        assert not hasattr(shell, "_dash_magic_after")
+
+
+# ---- NB-6: notices and the notes below the graphs ----------------------
+N2 = ("dash: twoway graphs in %%dash cells and %dash lines are drawn by dash.\n"
+      "      graph export, combine, save and display cannot use a graph dash\n"
+      "      draws, so there they are skipped, with a note below the graphs.\n"
+      "      Each graph carries the data it plots into the notebook.  Use\n"
+      "      %%stata or %stata to have Stata draw them.  A notebook you did\n"
+      "      not run yourself shows its graphs once you trust it.")
+WAY = {"switch-cell": "run the cell as %%stata -nodash, or turn dash off "
+                      "with %dash off",
+       "switch-line": "run the line as %stata -nodash, or turn dash off "
+                      "with %dash off",
+       "cell": "run the cell as %%stata",
+       "line": "run the line with %stata"}
+SKIP_EXPORT = ("dash: graph export on {lines} was skipped: it cannot export a "
+               "graph dash draws.  Save a dash graph with the save button on "
+               "its toolbar.  To have Stata's twoway draw this cell's graphs, "
+               "so that graph export writes a file, {way}.")
+SKIP_COMBINE = ("dash: graph combine on {lines} was skipped: it cannot combine "
+                "graphs dash draws.  To put several dash graphs on one page, "
+                "give each a name() and run dash build.  To have Stata's "
+                "twoway draw this cell's graphs, so that graph combine draws "
+                "them, {way}.")
+SKIP_SAVE = ("dash: graph save on {lines} was skipped: a graph dash draws is "
+             "not in Stata's graph memory.  dash saves a page with "
+             "saving(file.html).  To have Stata's twoway draw this cell's "
+             "graphs, so that graph save writes a .gph file, {way}.")
+SKIP_DISPLAY = ("dash: graph display on {lines} was skipped: a graph dash "
+                "draws is not in Stata's graph memory; a named dash graph is "
+                "drawn by dash build.  To have Stata's twoway draw this "
+                "cell's graphs, so that graph display shows them, {way}.")
+DOFILE = ("dash: {lines} runs a do-file; only this cell's text is rewritten, "
+          "so the do-file's graphs are drawn by Stata, and its graph export, "
+          "combine, save and display run.")
+DOFILES = ("dash: {lines} run do-files; only this cell's text is rewritten, "
+           "so their graphs are drawn by Stata, and their graph export, "
+           "combine, save and display run.")
+PROGRAM = ("dash: program {name}, defined on line {line}, draws its twoway "
+           "graphs with dash wherever it runs.")
+PROGRAM_SKIPS = "  Its graph export, combine, save and display are skipped."
+FAILED = ("dash: this cell stopped with an error.  If dash refused a command "
+          "it was given in place of twoway, {way} to have Stata's twoway "
+          "draw it.")
+
+_EXPORT_CELL = "%%dash\nscatter mpg weight\ngraph export x.png\n"
+
+
+def _ev(line, kind, detail="x"):
+    return dm.Event(line, kind, detail)
+
+
+def _callbacks(shell):
+    return [cb for cb in shell.events.callbacks["post_execute"]
+            if getattr(cb, "_dash_magic_after", False)]
+
+
+@_GROUP
+class TestSkipMessages:
+
+    def test_each_kind_once(self, nb):
+        events = []
+        for kind in ("skipped-display", "skipped-save", "skipped-combine",
+                     "skipped-export"):
+            events += [_ev(5, kind), _ev(2, kind)]
+        events.append(_ev(4, "do-file"))
+        way = "run the cell as %%stata"
+        assert dm.skip_messages(events, "cell", False) == [
+            "dash: graph export on lines 2 and 5 was skipped: it cannot "
+            "export a graph dash draws.  Save a dash graph with the save "
+            "button on its toolbar.  To have Stata's twoway draw this cell's "
+            "graphs, so that graph export writes a file, " + way + ".",
+            "dash: graph combine on lines 2 and 5 was skipped: it cannot "
+            "combine graphs dash draws.  To put several dash graphs on one "
+            "page, give each a name() and run dash build.  To have Stata's "
+            "twoway draw this cell's graphs, so that graph combine draws "
+            "them, " + way + ".",
+            "dash: graph save on lines 2 and 5 was skipped: a graph dash "
+            "draws is not in Stata's graph memory.  dash saves a page with "
+            "saving(file.html).  To have Stata's twoway draw this cell's "
+            "graphs, so that graph save writes a .gph file, " + way + ".",
+            "dash: graph display on lines 2 and 5 was skipped: a graph dash "
+            "draws is not in Stata's graph memory; a named dash graph is "
+            "drawn by dash build.  To have Stata's twoway draw this cell's "
+            "graphs, so that graph display shows them, " + way + ".",
+            "dash: line 4 runs a do-file; only this cell's text is "
+            "rewritten, so the do-file's graphs are drawn by Stata, and its "
+            "graph export, combine, save and display run."]
+
+    @pytest.mark.parametrize("mode,lines", [
+        ("cell", "line 3"), ("switch-cell", "line 3"),
+        ("line", "this line"), ("switch-line", "this line")])
+    def test_each_way(self, nb, mode, lines):
+        got = dm.skip_messages([_ev(3, "skipped-export")], mode, False)
+        assert got == [SKIP_EXPORT.format(lines=lines, way=WAY[mode])]
+        if lines == "this line":
+            assert "graph export on this line was skipped" in got[0]
+
+    def test_lines_phrase(self, nb):
+        assert dm._lines_phrase([3]) == "line 3"
+        assert dm._lines_phrase([7, 3]) == "lines 3 and 7"
+        assert dm._lines_phrase([9, 3, 7, 3]) == "lines 3, 7 and 9"
+
+    def test_do_file_forms(self, nb):
+        assert dm.skip_messages([_ev(4, "do-file")], "cell", False) == [
+            "dash: line 4 runs a do-file; only this cell's text is "
+            "rewritten, so the do-file's graphs are drawn by Stata, and its "
+            "graph export, combine, save and display run."]
+        assert dm.skip_messages([_ev(4, "do-file"), _ev(6, "do-file")],
+                                "cell", False) == [
+            "dash: lines 4 and 6 run do-files; only this cell's text is "
+            "rewritten, so their graphs are drawn by Stata, and their graph "
+            "export, combine, save and display run."]
+        assert dm.skip_messages([_ev(1, "do-file")], "line", False) == [
+            DOFILE.format(lines="this line")]
+        assert dm.skip_messages([_ev(4, "do-file"), _ev(4, "do-file")],
+                                "switch-cell", False) == [
+            DOFILE.format(lines="line 4")]
+
+    def test_program_lines(self, nb):
+        assert dm.skip_messages([_ev(2, "program", "myg")], "cell",
+                                False) == [
+            "dash: program myg, defined on line 2, draws its twoway graphs "
+            "with dash wherever it runs."]
+        assert dm.skip_messages([_ev(2, "program", "myg skips")], "cell",
+                                False) == [
+            "dash: program myg, defined on line 2, draws its twoway graphs "
+            "with dash wherever it runs.  Its graph export, combine, save "
+            "and display are skipped."]
+        assert dm.skip_messages([_ev(0, "skipped-export")], "cell",
+                                False) == []
+
+    def test_order_and_failure(self, nb):
+        events = [_ev(9, "program", "pg"), _ev(8, "do-file"),
+                  _ev(7, "skipped-display"), _ev(6, "skipped-save"),
+                  _ev(5, "skipped-combine"), _ev(4, "skipped-export"),
+                  _ev(2, "rewritten", "twoway")]
+        way = WAY["cell"]
+        assert dm.skip_messages(events, "cell", False) == [
+            SKIP_EXPORT.format(lines="line 4", way=way),
+            SKIP_COMBINE.format(lines="line 5", way=way),
+            SKIP_SAVE.format(lines="line 6", way=way),
+            SKIP_DISPLAY.format(lines="line 7", way=way),
+            DOFILE.format(lines="line 8"),
+            PROGRAM.format(name="pg", line=9)]
+        failed = dm.skip_messages(events, "cell", True)
+        assert failed[-1] == FAILED.format(way=way)
+        assert not any(m.startswith("dash: program") for m in failed)
+        assert dm.skip_messages([_ev(2, "program", "pg")], "switch-cell",
+                                True) == [
+            FAILED.format(way=WAY["switch-cell"])]
+        assert dm.skip_messages([_ev(3, "skipped-export"),
+                                 _ev(4, "do-file")], "cell", True) == [
+            SKIP_EXPORT.format(lines="line 3", way=way),
+            DOFILE.format(lines="line 4")]
+        assert dm.skip_messages([], "cell", True) == []
+
+    def test_unknown_mode(self, nb):
+        with pytest.raises(ValueError):
+            dm.skip_messages([], "plain", False)
+
+
+@_GROUP
+class TestRanEvents:
+
+    def test_rows(self, nb):
+        events = (_ev(2, "rewritten"), _ev(3, "skipped-export"),
+                  _ev(4, "do-file"), _ev(5, "skipped-combine"),
+                  _ev(6, "program", "pg"))
+        assert dm._ran_events(events, {3}) == (
+            _ev(2, "rewritten"), _ev(3, "skipped-export"),
+            _ev(6, "program", "pg"))
+        assert dm._ran_events(events, set()) == (
+            _ev(2, "rewritten"), _ev(6, "program", "pg"))
+        assert dm._ran_events(events, {3, 5}) == (
+            _ev(2, "rewritten"), _ev(3, "skipped-export"),
+            _ev(5, "skipped-combine"), _ev(6, "program", "pg"))
+        for value, expected in (("", set()), (" 3", {3}),
+                                (" 3 5 x 5", {3, 5})):
+            nb.glob["dash__nbskip"] = value
+            assert dm._read_skips() == expected
+
+    def test_an_unreadable_global_is_no_record(self, nb, monkeypatch):
+        monkeypatch.setitem(sys.modules, "sfi", None)
+        assert dm._read_skips() == set()
+
+
+@_GROUP
+class TestAfterCell:
+
+    def test_prints_and_clears(self, nb, capsys):
+        holder = types.SimpleNamespace(_dash_magic_pending=["a", "b"])
+        after = dm._after_cell_for(holder)
+        assert after._dash_magic_after is True
+        after()
+        assert capsys.readouterr().out == "a\nb\n"
+        assert holder._dash_magic_pending == []
+        after()
+        assert capsys.readouterr().out == ""
+        dm._after_cell_for(types.SimpleNamespace())()
+        assert capsys.readouterr().out == ""
+
+
+@_GROUP
+class TestMessagesInCells:
+
+    def test_success_order(self, shell, nb, capsys):
+        dm.SESSION.n1_shown = True
+        out = _cell(shell, capsys, _EXPORT_CELL)
+        msg = SKIP_EXPORT.format(lines="line 3", way="run the cell as %%stata")
+        assert out == "STATA-TEXT\nFLUSH\n" + msg + "\n"
+
+    def test_the_skip_global_is_cleared_before_the_run(self, shell, nb,
+                                                       capsys):
+        nb.glob["dash__nbskip"] = " 9"
+        _cell(shell, capsys, _EXPORT_CELL)
+        assert [c[3] for c in nb.calls] == [""]
+
+    def test_failure_order(self, shell, nb, capsys):
+        nb.fail, nb.ran_skips = True, " 3"
+        out = _cell(shell, capsys, _EXPORT_CELL)
+        way = WAY["cell"]
+        msg = SKIP_EXPORT.format(lines="line 3", way=way)
+        failed = FAILED.format(way=way)
+        assert out.index("FLUSH") < out.index(_ERROR) < out.index(msg) \
+            < out.index(failed)
+        assert out.endswith(msg + "\n" + failed + "\n")
+        assert shell._dash_magic_pending == []
+
+    def test_failure_names_only_recorded_lines(self, shell, nb, capsys):
+        cell = ("%%dash\nscatter mpg weight\ngraph export x.png\nnosuch\n"
+                "graph combine a b\n")
+        way = WAY["cell"]
+        nb.fail, nb.ran_skips = True, " 3"
+        out = _cell(shell, capsys, cell)
+        tail = out[out.index(_ERROR):]
+        assert SKIP_EXPORT.format(lines="line 3", way=way) in tail
+        assert "graph combine on" not in out
+        assert tail.endswith(FAILED.format(way=way) + "\n")
+        nb.ran_skips = ""
+        out = _cell(shell, capsys, cell)
+        assert "was skipped" not in out
+        assert out.endswith(FAILED.format(way=way) + "\n")
+
+    def test_without_a_pending_list_the_notes_print_at_once(
+            self, shell, nb, capsys):
+        del shell._dash_magic_pending
+        try:
+            nb.fail, nb.ran_skips = True, " 3"
+            out = _cell(shell, capsys, _EXPORT_CELL)
+        finally:
+            shell._dash_magic_pending = []
+        msg = SKIP_EXPORT.format(lines="line 3", way=WAY["cell"])
+        assert out.index("FLUSH") < out.index(msg) < out.index(_ERROR)
+
+    @pytest.mark.parametrize("on,text,lines,mode", [
+        (False, _EXPORT_CELL, "line 3", "cell"),
+        (False, "%dash graph export x.png\n", "this line", "line"),
+        (True, "%%stata\nscatter mpg weight\ngraph export x.png\n", "line 3",
+         "switch-cell"),
+        (True, "%stata graph export x.png\n", "this line", "switch-line"),
+    ])
+    def test_each_mode_names_its_way_back(self, shell, nb, capsys, on, text,
+                                          lines, mode):
+        dm.set_switch(on, announce=False)
+        out = _cell(shell, capsys, text)
+        assert out.endswith(SKIP_EXPORT.format(lines=lines, way=WAY[mode])
+                            + "\n")
+
+    @pytest.mark.parametrize("flag", ["-qui", "-nogr"])
+    def test_quiet_and_nogr_still_print(self, shell, nb, capsys, flag):
+        out = _cell(shell, capsys, "%%dash " + flag
+                    + "\nscatter mpg weight\ngraph export x.png\n")
+        assert [c[0] for c in nb.calls] == [flag]
+        assert out.endswith(SKIP_EXPORT.format(lines="line 3",
+                                               way=WAY["cell"]) + "\n")
+
+    def test_a_do_file_line_is_noted(self, shell, nb, capsys):
+        out = _cell(shell, capsys, "%%dash\ndo x.do\n")
+        assert out.endswith(DOFILE.format(lines="line 2") + "\n")
+
+    def test_a_program_is_noted_once(self, shell, nb, capsys):
+        cell = ("%%dash\nprogram define myg\n  twoway scatter mpg weight\n"
+                "  graph export x.png\nend\nmyg\n")
+        out = _cell(shell, capsys, cell)
+        assert "_dash_skip 0 graph export x.png" in nb.calls[0][1]
+        assert out.endswith(PROGRAM.format(name="myg", line=2)
+                            + PROGRAM_SKIPS + "\n")
+        assert out.count("dash: program myg") == 1
+        assert "graph export on line" not in out
+
+    def test_a_failed_program_cell_gets_the_failure_line(self, shell, nb,
+                                                         capsys):
+        nb.fail = True
+        cell = ("%%dash\nprogram define myg\n  twoway scatter mpg weight\n"
+                "  graph export x.png\nend\nmyg\n")
+        out = _cell(shell, capsys, cell)
+        tail = out[out.index(_ERROR):]
+        assert tail.endswith(FAILED.format(way="run the cell as %%stata")
+                             + "\n")
+        assert "dash: program" not in out
+
+
+def _on(shell, capsys):
+    return _cell(shell, capsys, "%dash on\n")
+
+
+def _silent_on(shell, capsys):
+    dm.set_switch(True, announce=False)
+    return ""
+
+
+_NOTICE_ROWS = {
+    # id: (steps, N1 count, N2 count)
+    "dash-twice": (["%%dash\nscatter mpg weight\n"] * 2, 0, 1),
+    "dash-line": (["%dash scatter mpg weight\n"], 0, 1),
+    "on-then-dash": ([_on, "%%dash\nscatter mpg weight\n"], 1, 0),
+    "silent-stata-twice": ([_silent_on] + ["%%stata\nscatter mpg weight\n"]
+                           * 2, 1, 0),
+    "silent-dash-then-stata": ([_silent_on, "%%dash\nscatter mpg weight\n",
+                                "%%stata\nscatter mpg weight\n"], 1, 1),
+    "status-twice": ([_silent_on, "%dash status\n", "%dash status\n"], 2, 0),
+}
+
+
+@_GROUP
+class TestNotices:
+
+    @pytest.mark.parametrize("row", sorted(_NOTICE_ROWS))
+    def test_first_use_rows(self, shell, nb, capsys, row):
+        steps, n1, n2 = _NOTICE_ROWS[row]
+        out = ""
+        for step in steps:
+            out += step(shell, capsys) if callable(step) else _cell(
+                shell, capsys, step)
+        assert (out.count(N1), out.count(N2)) == (n1, n2)
+        if row == "silent-dash-then-stata":
+            assert out.index(N2) < out.index(N1)
+
+    def test_the_notice_comes_before_the_cell_output(self, shell, nb,
+                                                     capsys):
+        out = _cell(shell, capsys, "%%dash\nscatter mpg weight\n")
+        assert out.index(N2) < out.index("STATA-TEXT")
+        assert out.startswith(N2 + "\n")
+
+    def test_the_notice_function(self, nb):
+        assert dm._first_use_notice("cell") == N2
+        assert dm._first_use_notice("line") is None
+        assert dm._first_use_notice("switch-cell") == N1
+        assert dm._first_use_notice("switch-line") is None
+        assert (dm.SESSION.n1_shown, dm.SESSION.n2_shown) == (True, True)
 
 
 # Keep this class last: it checks the whole module's runs.

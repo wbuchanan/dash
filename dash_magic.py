@@ -621,7 +621,8 @@ def rewrite_line(text):
     return RewriteResult(got.text + end, got.events)
 
 
-# ---- the IPython part (NB-5): the magics, the switch, the transformer ----
+# ---- the IPython part (NB-5, NB-6): the magics, the switch, the
+# transformer, and the notices and notes they print ----
 # IPython, sfi and pystata are imported or looked up inside the functions
 # that use them (index PD-51.4): the module itself loads the standard
 # library alone.
@@ -630,9 +631,10 @@ def rewrite_line(text):
 @dataclass
 class DashSession:
     """The kernel's dash state (index A-51-05.1): the switch, and whether
-    the notice N1 has been shown."""
+    the notices N1 and N2 have been shown."""
     switch: bool = False
     n1_shown: bool = False
+    n2_shown: bool = False
 
 
 SESSION = DashSession()
@@ -667,6 +669,52 @@ WAY = {"switch-cell": "run the cell as %%stata -nodash, or turn dash off "
                       "with %dash off",
        "cell": "run the cell as %%stata",
        "line": "run the line with %stata"}
+# NB-6: the first use of %%dash or %dash, and the notes below the graphs.
+N2 = ("dash: twoway graphs in %%dash cells and %dash lines are drawn by dash.\n"
+      "      graph export, combine, save and display cannot use a graph dash\n"
+      "      draws, so there they are skipped, with a note below the graphs.\n"
+      "      Each graph carries the data it plots into the notebook.  Use\n"
+      "      %%stata or %stata to have Stata draw them.  A notebook you did\n"
+      "      not run yourself shows its graphs once you trust it.")
+SKIP = {
+    "skipped-export": (
+        "dash: graph export on {lines} was skipped: it cannot export a graph "
+        "dash draws.  Save a dash graph with the save button on its "
+        "toolbar.  To have Stata's twoway draw this cell's graphs, so that "
+        "graph export writes a file, {way}."),
+    "skipped-combine": (
+        "dash: graph combine on {lines} was skipped: it cannot combine "
+        "graphs dash draws.  To put several dash graphs on one page, give "
+        "each a name() and run dash build.  To have Stata's twoway draw this "
+        "cell's graphs, so that graph combine draws them, {way}."),
+    "skipped-save": (
+        "dash: graph save on {lines} was skipped: a graph dash draws is not "
+        "in Stata's graph memory.  dash saves a page with saving(file.html).  "
+        "To have Stata's twoway draw this cell's graphs, so that graph save "
+        "writes a .gph file, {way}."),
+    "skipped-display": (
+        "dash: graph display on {lines} was skipped: a graph dash draws is "
+        "not in Stata's graph memory; a named dash graph is drawn by dash "
+        "build.  To have Stata's twoway draw this cell's graphs, so that "
+        "graph display shows them, {way}."),
+    "do-file": (
+        "dash: {lines} runs a do-file; only this cell's text is rewritten, so "
+        "the do-file's graphs are drawn by Stata, and its graph export, "
+        "combine, save and display run."),
+}
+DOFILES = ("dash: {lines} run do-files; only this cell's text is rewritten, "
+           "so their graphs are drawn by Stata, and their graph export, "
+           "combine, save and display run.")
+PROGRAM = ("dash: program {name}, defined on line {line}, draws its twoway "
+           "graphs with dash wherever it runs.")
+PROGRAM_SKIPS = "  Its graph export, combine, save and display are skipped."
+FAILED = ("dash: this cell stopped with an error.  If dash refused a command "
+          "it was given in place of twoway, {way} to have Stata's twoway "
+          "draw it.")
+#: The skip notes' order (index "Skip messages").
+_SKIP_ORDER = ("skipped-export", "skipped-combine", "skipped-save",
+               "skipped-display")
+_LINE_MODES = ("line", "switch-line")
 
 #: The first token --switch of the magic's line (D-51-05.b).
 _SWITCH = re.compile(r"[ \t]*--switch(?:[ \t]+|$)")
@@ -871,7 +919,14 @@ def _run(shell, mode, flags, text, local_ns):
     numbered from line 2, the %%-line being line 1 (P4-1).  The queued
     pages are shown after the run, also when it fails; a failed cell
     gets back the grshow pystata's -nogr left changed (D-51-05.n).  A
-    flush that fails after a good run raises its error last."""
+    flush that fails after a good run raises its error last.
+
+    The first-use notice prints before the run (D-51-05.h).  The notes
+    print after the pages; after a failure they wait in the shell's
+    ``_dash_magic_pending`` for the post_execute callback, so that they
+    come after Stata's error, and name only the skipped lines that ran,
+    read from $dash__nbskip, which is cleared before the run (P4-2,
+    P4-10)."""
     cell = flags is not None
     fn = shell.find_cell_magic("stata") if cell else \
         shell.find_line_magic("stata")
@@ -879,6 +934,9 @@ def _run(shell, mode, flags, text, local_ns):
         print(NO_PYSTATA)
         return None
     result = rewrite_cell(text, first_line=2) if cell else rewrite_line(text)
+    notice = _first_use_notice(mode)
+    if notice is not None:
+        print(notice)
     args = (flags, result.text) if cell else (result.text,)
     kwargs = {"local_ns": local_ns} \
         if getattr(fn, "needs_local_scope", False) else {}
@@ -888,6 +946,7 @@ def _run(shell, mode, flags, text, local_ns):
         and "grshow" in stconfig else None
     failed = False
     err = None
+    _set_global("dash__nbskip", "")
     try:
         out = fn(*args, **kwargs)
     except BaseException:
@@ -901,16 +960,126 @@ def _run(shell, mode, flags, text, local_ns):
             except Exception:
                 pass
         err = _flush_pages()
+        events = _ran_events(result.events, _read_skips()) if failed \
+            else result.events
+        msgs = skip_messages(events, mode, failed)
+        pending = getattr(shell, "_dash_magic_pending", None)
+        if failed and isinstance(pending, list):
+            pending.extend(msgs)
+        else:
+            for m in msgs:
+                print(m)
     if err is not None:
         raise err
     return out
 
 
+def _lines_phrase(lines):
+    """``line 3``, ``lines 3 and 7``, ``lines 3, 7 and 9``: *lines*
+    sorted, each once."""
+    ns = sorted(set(lines))
+    if len(ns) == 1:
+        return "line %d" % ns[0]
+    return "lines %s and %d" % (", ".join(str(n) for n in ns[:-1]), ns[-1])
+
+
+def skip_messages(events, mode, failed):
+    """The notes below a cell's graphs (NB-6; index "Skip messages"), in
+    order: one per skipped kind, then the do-file note, then (after a good
+    run) one line per program whose body dash draws, then (after a
+    failure, when the cell had a rewrite) the failed-cell line.  Line
+    numbers are the notebook's; a line mode says ``this line``.  Pure."""
+    if mode not in WAY:
+        raise ValueError("unknown mode %r: not one of %s"
+                         % (mode, ", ".join(WAY)))
+    way = WAY[mode]
+    one = mode in _LINE_MODES
+    out = []
+    for kind in _SKIP_ORDER:
+        lines = [e.line for e in events if e.kind == kind and e.line > 0]
+        if lines:
+            out.append(SKIP[kind].format(
+                lines="this line" if one else _lines_phrase(lines), way=way))
+    dos = [e.line for e in events if e.kind == "do-file"]
+    if dos:
+        text = SKIP["do-file"] if one or len(set(dos)) == 1 else DOFILES
+        out.append(text.format(
+            lines="this line" if one else _lines_phrase(dos)))
+    if not failed:
+        for e in events:
+            if e.kind != "program":
+                continue
+            skips = e.detail.endswith(" skips")
+            name = e.detail[:-len(" skips")] if skips else e.detail
+            out.append(PROGRAM.format(name=name, line=e.line)
+                       + (PROGRAM_SKIPS if skips else ""))
+    elif any(e.kind in ("rewritten", "program") for e in events):
+        out.append(FAILED.format(way=way))
+    return out
+
+
+def _read_skips():
+    """The notebook lines whose skip ran, from $dash__nbskip (P4-2):
+    tokens that are not digits are ignored; no record is the empty set."""
+    return {int(t) for t in _global("dash__nbskip").split() if t.isdecimal()}
+
+
+def _ran_events(events, recorded):
+    """The events of a failed run that a note may name (D-51-05.g): every
+    rewrite and program, and each skip whose line is in *recorded*; no
+    do-file, since nothing records that one ran."""
+    return tuple(e for e in events
+                 if e.kind in ("rewritten", "program")
+                 or (e.kind.startswith("skipped-") and e.line in recorded))
+
+
+def _first_use_notice(mode):
+    """The notice a first use prints, or None (D-51-05.h): N1 at the first
+    switched cell or line while N1 has not been shown; N2 at the first
+    %%dash or %dash while neither has.  Marks the one it returns shown."""
+    if mode in ("switch-cell", "switch-line"):
+        if SESSION.n1_shown:
+            return None
+        SESSION.n1_shown = True
+        return N1
+    if SESSION.n1_shown or SESSION.n2_shown:
+        return None
+    SESSION.n2_shown = True
+    return N2
+
+
+def _after_cell_for(shell):
+    """The post_execute callback that prints, and clears, the notes a
+    failed cell left in ``shell._dash_magic_pending``, after IPython has
+    shown the error (P4-10).  It reads the shell's attribute, never a
+    module global."""
+    def _after_cell():
+        pending = getattr(shell, "_dash_magic_pending", None)
+        if not pending:
+            return
+        msgs = list(pending)
+        del pending[:]
+        for m in msgs:
+            print(m)
+    _after_cell._dash_magic_after = True
+    return _after_cell
+
+
+def _unhook(ip):
+    """Unregister every post_execute callback dash_magic registered on
+    *ip* (marked ``_dash_magic_after``)."""
+    callbacks = getattr(getattr(ip, "events", None), "callbacks", {})
+    for cb in list(callbacks.get("post_execute", ())):
+        if getattr(cb, "_dash_magic_after", False):
+            ip.events.unregister("post_execute", cb)
+
+
 def load_ipython_extension(ip):
     """``%load_ext dash_magic`` (and 51-06's ``dash notebook``): register
-    the ``dash`` magic and the switch's transformer on *ip*, once however
-    often it is called (D-51-05.j).  IPython below 8 is refused before
-    anything is registered (P4-25)."""
+    the ``dash`` magic, the switch's transformer and the post_execute
+    callback that prints a failed cell's notes on *ip*, once however often
+    it is called (D-51-05.j).  IPython below 8 is refused before anything
+    is registered (P4-25)."""
     import IPython
     if IPython.version_info[0] < 8:
         raise ImportError(IPY_OLD.format(version=IPython.__version__))
@@ -919,12 +1088,22 @@ def load_ipython_extension(ip):
     cleanup[:] = [t for t in cleanup
                   if not getattr(t, "_dash_magic_cleanup", False)]
     cleanup.append(_dash_cleanup)
+    _unhook(ip)
+    if not isinstance(getattr(ip, "_dash_magic_pending", None), list):
+        ip._dash_magic_pending = []
+    after = _after_cell_for(ip)
+    ip.events.register("post_execute", after)
+    ip._dash_magic_after = after
 
 
 def unload_ipython_extension(ip):
-    """``%unload_ext dash_magic``: remove the transformer and the ``dash``
-    magic dash_magic registered, and turn the switch off; a second call
-    does nothing."""
+    """``%unload_ext dash_magic``: remove the transformer, the ``dash``
+    magic and the post_execute callback dash_magic registered, and turn
+    the switch off; a second call does nothing."""
+    _unhook(ip)
+    for name in ("_dash_magic_after", "_dash_magic_pending"):
+        if name in vars(ip):
+            delattr(ip, name)
     cleanup = ip.input_transformers_cleanup
     cleanup[:] = [t for t in cleanup
                   if not getattr(t, "_dash_magic_cleanup", False)]

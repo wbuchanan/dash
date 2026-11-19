@@ -1997,4 +1997,13 @@ DASH_MAGIC_FUNCTIONS = {
     "load_ipython_extension": _MI + "TestLoad::test_loading_twice_adds_one_transformer",
     "set_switch": _MI + "TestSetSwitch::test_announce_and_silent",
     "unload_ipython_extension": _MI + "TestLoad::test_unload_removes_everything",
+    # WP-51 NB-6: the notices and the notes below the graphs.
+    "_after_cell_for": _MI + "TestAfterCell::test_prints_and_clears",
+    "_after_cell_for.<locals>._after_cell": _MI + "TestAfterCell::test_prints_and_clears",
+    "_first_use_notice": _MI + "TestNotices::test_the_notice_function",
+    "_lines_phrase": _MI + "TestSkipMessages::test_lines_phrase",
+    "_ran_events": _MI + "TestRanEvents::test_rows",
+    "_read_skips": _MI + "TestRanEvents::test_rows",
+    "_unhook": _MI + "TestLoad::test_loading_twice_registers_one_callback",
+    "skip_messages": _MI + "TestSkipMessages::test_order_and_failure",
 }
