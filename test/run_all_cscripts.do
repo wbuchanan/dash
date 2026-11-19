@@ -96,17 +96,17 @@ if `"`macval(_dash_pyx)'"' != "" {
 // release tier keeps its seconds); test_wp49_truth.cscript, which that run
 // did not time, from the WP-49 gate's three sessions (12nov2026, on
 // c3bb39e; WP-50 50-01's profile), 17.2 s; test_wp51_truth.cscript added
-// at 1.0 s
+// at 1.0 s; test_notebook.cscript added at 1.0 s
 local _cert_shards ///
     test_abbreviations.cscript          119.8 0  2 2 4 5 5 5 5 ///
-    test_ado_loads.cscript                0.2 0  1 1 1 2 1 2 8 ///
+    test_ado_loads.cscript                0.2 0  1 3 3 2 2 6 6 ///
     test_adversarial.cscript             21.6 0  1 1 3 3 1 1 4 ///
     test_alias_semantics.cscript         20.9 0  1 3 4 4 4 3 2 ///
     test_bug_regressions.cscript         22.5 1  1 2 1 3 5 7 8 ///
     test_by_suboptions.cscript           72.0 0  1 1 1 4 6 3 5 ///
     test_caller_version.cscript           1.3 0  1 2 1 1 3 7 1 ///
     test_ci_band_options.cscript          8.7 0  2 2 1 1 5 4 1 ///
-    test_clear_registry.cscript           0.4 0  1 1 2 5 4 4 5 ///
+    test_clear_registry.cscript           0.4 0  2 1 1 4 5 2 1 ///
     test_conformance.cscript             19.4 0  1 3 3 3 4 3 7 ///
     test_custom_scheme.cscript           16.5 0  1 1 3 5 5 2 4 ///
     test_e2e_filters.cscript             10.3 0  2 3 2 3 4 5 5 ///
@@ -131,10 +131,11 @@ local _cert_shards ///
     test_help_claims_8.cscript           10.2 0  2 1 4 3 3 3 7 ///
     test_help_examples.cscript           27.6 0  1 3 2 5 5 4 7 ///
     test_json_escaping.cscript           29.6 0  1 2 2 5 1 1 2 ///
-    test_mata_autoload.cscript            0.5 0  1 2 3 3 1 6 8 ///
+    test_mata_autoload.cscript            0.5 0  1 1 1 5 6 3 8 ///
     test_mata_library_guard.cscript      29.4 0  2 3 4 3 6 3 1 ///
     test_nodraw_honoured.cscript          1.2 0  1 3 3 5 2 4 5 ///
-    test_option_report_paren.cscript      0.4 0  2 2 3 1 5 1 1 ///
+    test_notebook.cscript                 1.0 0  1 1 2 1 5 7 5 ///
+    test_option_report_paren.cscript      0.4 0  2 2 2 3 6 3 4 ///
     test_option_surface.cscript          28.5 0  1 1 3 2 4 6 6 ///
     test_option_validation.cscript      139.7 0  2 3 3 3 3 3 3 ///
     test_parser.cscript                  86.6 0  1 3 4 1 3 5 7 ///
@@ -152,21 +153,21 @@ local _cert_shards ///
     test_serve_options.cscript            3.1 0  2 1 2 1 1 1 6 ///
     test_server_build.cscript             4.6 0  2 2 3 4 5 3 7 ///
     test_setup_honesty.cscript           32.3 0  1 3 1 4 2 2 4 ///
-    test_setup_injection.cscript          0.0 0  2 3 1 5 2 2 8 ///
-    test_setup_python_gate.cscript        0.0 0  2 3 1 5 2 2 8 ///
-    test_setup_version_gate.cscript       0.5 0  1 2 1 5 6 3 8 ///
+    test_setup_injection.cscript          0.0 0  1 2 3 4 1 2 5 ///
+    test_setup_python_gate.cscript        0.0 0  1 2 3 4 1 2 5 ///
+    test_setup_version_gate.cscript       0.5 0  2 2 2 5 2 4 5 ///
     test_statistical_options.cscript     19.8 0  2 1 2 4 5 6 5 ///
     test_string_values.cscript           34.3 0  1 1 2 3 4 1 5 ///
     test_suboption_reporting.cscript     31.1 0  2 1 3 1 5 7 8 ///
-    test_textbox_multiline.cscript        0.5 0  2 3 4 3 2 6 2 ///
-    test_theme_escaping.cscript           0.8 0  2 3 4 2 3 5 2 ///
-    test_tokenizer.cscript                0.2 0  2 3 2 4 6 3 4 ///
+    test_textbox_multiline.cscript        0.5 0  1 3 4 1 4 1 2 ///
+    test_theme_escaping.cscript           0.8 0  1 2 3 3 1 6 8 ///
+    test_tokenizer.cscript                0.2 0  1 3 4 5 4 7 8 ///
     test_twoway_option_parity.cscript   125.8 0  1 3 4 4 4 4 4 ///
-    test_utf8_validation.cscript          0.2 0  1 1 4 2 4 5 6 ///
+    test_utf8_validation.cscript          0.2 0  2 1 1 2 2 5 1 ///
     test_varlist_expansion.cscript       17.2 0  1 2 4 5 2 1 2 ///
     test_wp29_truth.cscript             138.4 1  1 2 1 3 5 7 8 ///
-    test_wp30_truth.cscript             628.1 0  * * * * *4 * *6 ///
-    test_wp31_truth.cscript             520.1 0  * *1 *1 *2 *2 *1 *3 ///
+    test_wp30_truth.cscript             628.1 0  * * *2 * *3 *6 *3 ///
+    test_wp31_truth.cscript             520.1 0  * *1 * *2 *1 * * ///
     test_wp33_truth.cscript              76.3 0  2 2 2 5 2 4 6 ///
     test_wp34_truth.cscript              55.2 0  2 2 2 2 5 4 3 ///
     test_wp35_truth.cscript              70.7 0  1 3 4 3 1 2 4 ///
@@ -182,7 +183,7 @@ local _cert_shards ///
     test_wp46_truth.cscript               8.2 0  2 2 4 5 1 7 2 ///
     test_wp47_truth.cscript              42.1 0  2 1 3 1 3 5 2 ///
     test_wp49_truth.cscript              17.2 0  1 3 2 2 1 5 1 ///
-    test_wp51_truth.cscript               1.0 0  1 1 2 1 5 7 5
+    test_wp51_truth.cscript               1.0 0  2 3 4 2 3 5 2
 // The release tier: the closed work packages' truth scripts,
 // which a default run (make cert, make test-all) leaves out and
 // DASH_CERT_TIER=release or all runs (make cert-release, make
@@ -3963,6 +3964,52 @@ else if `rc' == 0 {
 }
 else {
     display as error "[ FAIL] test_wp51_truth.cscript  (rc=`rc')"
+    local n_fail = `n_fail' + 1
+}
+}
+
+
+// 87. test_notebook.cscript (WP-51 NB-3: dash in a Jupyter notebook
+// kernel -- the decider the two call sites ask first, a bad
+// $dash_nbdisplay and dash serve refused in a kernel, and the notebook's
+// own Python names left as they were; a fake kernel stands in for
+// pystata under the console binary).
+// ----------------------------------------------------------------
+local _cert_go : list posof "test_notebook.cscript" in _cert_run
+if `_cert_go' {
+display as text "[ RUN ] test_notebook.cscript"
+cd "`testdir'"
+local _cert_c0 = clock(c(current_date) + " " + c(current_time), "DMYhms")
+capture noisily {
+    do "test_notebook.cscript"
+}
+local rc = _rc
+// Timing (timer 100, started by the script after its clear all; the
+// wall clock survives a script that clears all again).
+capture timer off 100
+quietly timer list 100
+local _cert_t = r(t100)
+local _cert_w = (clock(c(current_date) + " " + c(current_time), "DMYhms") - `_cert_c0') / 1000
+display as text "[ TIME] test_notebook.cscript timer=" %9.3f `_cert_t' "s wall=" %6.0f `_cert_w' "s"
+local _cert_prof : environment DASH_CERT_PROFILE
+if "`_cert_prof'" != "" {
+    capture profiler off
+    display as text "[PROFILE] test_notebook.cscript"
+    capture noisily profiler report
+}
+capture file close _all
+capture log close _all
+cd "`dashdir'"
+if `rc' == 222 {
+    display as text "[ SKIP] test_notebook.cscript  (dependency unavailable)"
+    local n_skip = `n_skip' + 1
+}
+else if `rc' == 0 {
+    display as text "[ PASS] test_notebook.cscript"
+    local n_pass = `n_pass' + 1
+}
+else {
+    display as error "[ FAIL] test_notebook.cscript  (rc=`rc')"
     local n_fail = `n_fail' + 1
 }
 }

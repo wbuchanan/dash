@@ -669,6 +669,58 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w51_run' {
 }
 * ==== end S03 ====
 
+* ==== S04 NB-3: outside a kernel nothing changes ====
+local only : env WP51_ONLY
+if inlist("`only'", "", "S04") & `: list posof "S04" in w51_run' {
+    display as text "S04 start " c(current_date) " " c(current_time)
+
+    // ------------------------------------------------------------
+    // Q5104-9 (BR-51-04.1): the console binary is no kernel, so the
+    // one-line form (a preview and a saving() page) and dash build print
+    // the lines they printed before WP-51 and return r(filename), and
+    // nothing is queued for a notebook.
+    // ------------------------------------------------------------
+    sysuse auto, clear
+    capture dash clear
+    global dash_nobrowser 1
+    local s04_log "`w51_work'/s04_q9.log"
+    log using "`s04_log'", text replace name(s04q9)
+    dash scatter mpg weight
+    local s04_f1 `"`r(filename)'"'
+    dash scatter mpg weight, saving("`w51_work'/s04_q9a.html", replace)
+    local s04_f2 `"`r(filename)'"'
+    dash scatter mpg weight, name(s04g)
+    dash build, saving("`w51_work'/s04_q9b.html") replace nobrowser
+    local s04_f3 `"`r(filename)'"'
+    log close s04q9
+    local s04_ok1 = (`"`s04_f1'"' != "")
+    // r(filename) is absolute and tidied, so its end is read.
+    local s04_ok2 = (substr(`"`s04_f2'"', -12, .) == "s04_q9a.html")
+    local s04_ok3 = (substr(`"`s04_f3'"', -12, .) == "s04_q9b.html")
+    _w51_expect Q5104-9 "(`s04_ok1')" "the preview returned no r(filename)"
+    _w51_expect Q5104-9 "(`s04_ok2')" "r(filename) of the saving() page"
+    _w51_expect Q5104-9 "(`s04_ok3')" "r(filename) of the build"
+    cert_log_has "`s04_log'", needle("dash: dashboard saved to ")
+    local s04_n = r(count)
+    _w51_expect Q5104-9 "(`s04_n' == 3)" "saved-to lines: `s04_n', not 3"
+    cert_log_has "`s04_log'", needle("dash: this page is a temporary preview that later previews may remove; use saving() to keep it.")
+    local s04_n = r(count)
+    _w51_expect Q5104-9 "(`s04_n' == 1)" "temporary-preview lines: `s04_n', not 1"
+    cert_log_has "`s04_log'", needle("dash: dashboard saved to `w51_work'/s04_q9a.html")
+    local s04_n = r(count)
+    _w51_expect Q5104-9 "(`s04_n' == 1)" "the saving() page's line is missing"
+    python: __import__("sfi").Macro.setLocal("s04_q", "1" if getattr(__import__("sys").modules.get("_dash_render_export"), "_DASH_NB_STATE", None) == {"last": None, "queue": []} else "0")
+    _w51_expect Q5104-9 "(`s04_q' == 1)" "the notebook queue is not there and empty"
+    _w51_done Q5104-9 "outside a kernel the one-line form and dash build print and return as before, and queue nothing"
+
+    capture erase "`w51_work'/s04_q9a.html"
+    capture erase "`w51_work'/s04_q9b.html"
+    capture erase "`s04_log'"
+    capture dash clear
+    display as text "S04 end " c(current_date) " " c(current_time)
+}
+* ==== end S04 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

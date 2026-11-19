@@ -1,0 +1,269 @@
+*! test_notebook.cscript  v1.0
+*! Certification script: dash in a Jupyter notebook kernel (WP-51 NB-3).
+*!
+*! Under pystata Stata's python: is the kernel's own interpreter, c(mode)
+*! is empty and c(graphics) is on (trial-run.md M1, M3), so dash opened the
+*! kernel machine's browser and showed nothing in the notebook (M17).  In a
+*! kernel dash now asks _dash_notebook_wanted first, at both call sites,
+*! and queues the saved page for the cell's output; nodraw, pystata's
+*! -nogr and set graphics off show nothing and open nothing;
+*! $dash_nbdisplay browser falls through to today's deciders.
+*!
+*! THE FAKE KERNEL.  _dash_nb_kernel() reads only
+*! sys.modules["IPython"].get_ipython().kernel, so the console binary is
+*! made to look like a kernel by one python block that puts a module with
+*! that function in sys.modules (section 51-04, "Stata truth"), and undone
+*! after each case.  The fake shell has no events, so no post_execute
+*! callback is registered.
+*!
+*! Tests: Q5104-1 .. Q5104-8 (the decider), Q5104-10 (the notebook's
+*! names, trial M4, A-1), Q5104-11 (a bad $dash_nbdisplay, P4-11),
+*! Q5104-12 (dash serve in a kernel, P4-5)
+*!
+*! Usage:  do test/test_notebook.cscript
+*! Version: 1.0  19nov2026
+
+cscript "dash in a notebook kernel" adodir ".."
+// Certification timing: run_all_cscripts.do reads timer 100 when this
+// script ends; with DASH_CERT_PROFILE set it also prints the profile.
+timer clear 100
+timer on 100
+local _cert_prof : environment DASH_CERT_PROFILE
+if "`_cert_prof'" != "" {
+    capture profiler clear
+    profiler on
+}
+
+// ----------------------------------------------------------------
+// Setup
+// ----------------------------------------------------------------
+do "cert_helpers.do"
+qui sysuse auto, clear
+// The decider and the check are private to dash.ado: loaded from this
+// tree so they can be called directly.
+run "../dash_parse.mata"
+run "../dash.ado"
+global dash_nobrowser 1
+capture macro drop dash_nbdisplay
+capture macro drop dash__display
+capture dash clear
+
+tempfile nbbase
+local nbwork "`nbbase'_nb"
+capture mkdir "`nbwork'"
+if _rc {
+    display as error "test_notebook: cannot create the work directory `nbwork' (rc `=_rc')"
+    exit 9
+}
+
+// The display seam ($dash__display) is set only behind stub openers:
+// open and xdg-open, first on PATH, record what reaches them in
+// opened.log, which must stay absent (nothing here opens a window).
+python: import os as _nb_os, sfi as _nb_sfi
+python: _nb_bin = _nb_os.path.join(_nb_sfi.Macro.getLocal("nbwork"), "bin")
+python: _nb_os.makedirs(_nb_bin, exist_ok=True)
+python: _nb_log = _nb_os.path.join(_nb_bin, "opened.log")
+python: [open(_nb_os.path.join(_nb_bin, _n), "w").write("#!/bin/sh\necho opened >> '" + _nb_log + "'\n") for _n in ("open", "xdg-open")].clear()
+python: [_nb_os.chmod(_nb_os.path.join(_nb_bin, _n), 0o700) for _n in ("open", "xdg-open")].clear()
+python: _nb_path0 = _nb_os.environ.get("PATH", "")
+python: _nb_os.environ["PATH"] = _nb_bin + _nb_os.pathsep + _nb_path0
+
+// The count of dash's run folders (run-*) under c(tmpdir), which a
+// refusal must leave as it found it.
+capture program drop nb_runs
+program define nb_runs, rclass
+    version 19
+    local _nr_tmp `"`c(tmpdir)'"'
+    python: import os as _nb_os, sfi as _nb_sfi
+    python: _nb_sfi.Macro.setLocal("_nr_root", _nb_os.path.join(_nb_sfi.Macro.getLocal("_nr_tmp"), "dash-%d" % _nb_os.getuid()))
+    mata: st_local("_nr_n", strofreal(direxists(st_local("_nr_root")) ? rows(dir(st_local("_nr_root"), "dirs", "run-*")) : 0))
+    return scalar n = `_nr_n'
+end
+
+// The fake kernel on and off.
+capture program drop nb_fake_kernel
+program define nb_fake_kernel
+    version 19
+    args how
+    if "`how'" == "on" {
+        python: import sys as _nb_sys, types as _nb_types
+        python: _nb_old = _nb_sys.modules.get("IPython")
+        python: _nb_mod = _nb_types.ModuleType("IPython")
+        python: _nb_mod.get_ipython = lambda: _nb_types.SimpleNamespace(kernel=object())
+        python: _nb_sys.modules["IPython"] = _nb_mod
+    }
+    else {
+        python: import sys as _nb_sys
+        python: [_nb_sys.modules.pop("IPython", None) if globals().get("_nb_old") is None else _nb_sys.modules.__setitem__("IPython", _nb_old)].clear()
+        python: _nb_x = _nb_sys.modules.get("_dash_render_export")
+        python: [_nb_x._DASH_NB_STATE.update(last=None, queue=[]) for _ in [0] if _nb_x is not None].clear()
+    }
+end
+
+// ================================================================
+// Q5104-1 .. Q5104-8 -- the decider, called directly
+// ================================================================
+// Q5104-1: no kernel -- today's deciders, whatever else is given.
+_dash_notebook_wanted, kernel(0) grshow(1) spec("") nbdisplay("")
+assert r(browser) == 1 & r(show) == 0 & r(quiet) == 0 & "`r(mode)'" == ""
+_dash_notebook_wanted, kernel(0) grshow(0) spec(`""nodraw":"nodraw""') nbdisplay("text")
+assert r(browser) == 1 & r(show) == 0 & r(quiet) == 0 & "`r(mode)'" == ""
+display "Q5104-1 PASS: outside a kernel the decider falls through to the browser deciders"
+
+// The console binary runs in batch, where _dash_display_on says no; the
+// seam says on for the cases that need a display.
+global dash__display on
+
+// Q5104-2: a kernel, the default value -- the page is embedded.
+_dash_notebook_wanted, kernel(1) grshow(1) spec("") nbdisplay("")
+assert r(show) == 1 & r(quiet) == 0 & r(browser) == 0 & "`r(mode)'" == "embed"
+display "Q5104-2 PASS: in a kernel a graph is shown inline, embedded"
+
+// Q5104-3: text.
+_dash_notebook_wanted, kernel(1) grshow(1) spec("") nbdisplay("text")
+assert r(show) == 1 & r(quiet) == 0 & r(browser) == 0 & "`r(mode)'" == "text"
+display "Q5104-3 PASS: global dash_nbdisplay text shows the line"
+
+// Q5104-4: browser.
+_dash_notebook_wanted, kernel(1) grshow(1) spec("") nbdisplay("browser")
+assert r(browser) == 1 & r(show) == 0 & r(quiet) == 0 & "`r(mode)'" == ""
+display "Q5104-4 PASS: global dash_nbdisplay browser falls through"
+
+// Q5104-5: pystata's -nogr.
+_dash_notebook_wanted, kernel(1) grshow(0) spec("") nbdisplay("")
+assert r(quiet) == 1 & r(show) == 0 & r(browser) == 0 & "`r(mode)'" == ""
+display "Q5104-5 PASS: -nogr shows nothing and opens nothing"
+
+// Q5104-6: nodraw, a flag serialised as the word; unset is "".
+_dash_notebook_wanted, kernel(1) grshow(1) spec(`"{"nodraw":"nodraw"}"') nbdisplay("")
+assert r(quiet) == 1 & r(show) == 0 & r(browser) == 0
+_dash_notebook_wanted, kernel(1) grshow(1) spec(`"{"nodraw":""}"') nbdisplay("")
+assert r(show) == 1 & r(quiet) == 0 & "`r(mode)'" == "embed"
+display "Q5104-6 PASS: nodraw shows nothing; an unset nodraw does not suppress"
+
+// Q5104-7: set graphics off, and the seam over it.
+set graphics off
+macro drop dash__display
+_dash_notebook_wanted, kernel(1) grshow(1) spec("") nbdisplay("")
+assert r(quiet) == 1 & r(show) == 0
+global dash__display on
+_dash_notebook_wanted, kernel(1) grshow(1) spec("") nbdisplay("")
+assert r(show) == 1 & r(quiet) == 0
+global dash__display off
+_dash_notebook_wanted, kernel(1) grshow(1) spec("") nbdisplay("")
+assert r(quiet) == 1 & r(show) == 0
+set graphics on
+global dash__display on
+display "Q5104-7 PASS: set graphics off shows nothing; the display seam decides first"
+
+// Q5104-8: a bad value -- refused in a kernel, not read outside one.
+local q8log "`nbwork'/q8.log"
+log using "`q8log'", text replace name(q8)
+capture noisily _dash_notebook_wanted, kernel(1) grshow(1) spec("") nbdisplay("Text")
+local q8rc = _rc
+log close q8
+assert `q8rc' == 198
+cert_log_has "`q8log'", needle(`"dash: global dash_nbdisplay must be empty, text or browser, not "Text"."')
+assert r(count) == 1
+_dash_notebook_wanted, kernel(0) grshow(1) spec("") nbdisplay("Text")
+assert r(browser) == 1
+display "Q5104-8 PASS: the decider refuses a bad value in a kernel only"
+macro drop dash__display
+
+// ================================================================
+// Q5104-10 -- the notebook's names (trial M4, A-1)
+// ================================================================
+// A do-file's python: runs in __main__, the namespace a notebook's cell
+// shares; dash.ado's own python: lines run in __stata_dash_ado__, a dict
+// Stata keeps there for the ado-file.  So after dash's two routes the
+// user's os, sys and _dash_M keep their values, and no _dash_* name is
+// added to __main__.
+python: _nb_before = sorted(k for k in globals() if k.startswith("_dash_"))
+python: os = "u-os"
+python: sys = "u-sys"
+python: _dash_M = "u-M"
+dash scatter mpg weight, saving("`nbwork'/q10a.html", replace)
+dash scatter mpg weight, name(q10)
+dash build, saving("`nbwork'/q10b.html") replace nobrowser
+python: __import__("sfi").Macro.setLocal("q10_names", "1" if (os, sys, _dash_M) == ("u-os", "u-sys", "u-M") else "0")
+python: __import__("sfi").Macro.setLocal("q10_new", " ".join(sorted(set(k for k in globals() if k.startswith("_dash_")) - set(_nb_before) - {"_dash_M"})))
+python: import os, sys
+python: del _dash_M, _nb_before
+assert "`q10_names'" == "1"
+assert "`q10_new'" == ""
+capture dash clear
+display "Q5104-10 PASS: dash leaves the notebook's own os, sys and _dash_M as they were, and adds no _dash_ name"
+
+// ================================================================
+// Q5104-11 -- a bad $dash_nbdisplay is refused first (P4-11)
+// ================================================================
+dash scatter mpg weight, name(q11g)
+nb_runs
+local q11r0 = r(n)
+nb_fake_kernel on
+global dash_nbdisplay "Text"
+local q11log "`nbwork'/q11.log"
+log using "`q11log'", text replace name(q11)
+capture noisily dash scatter mpg weight
+local q11a = _rc
+capture noisily dash build, saving("`nbwork'/q11.html") replace
+local q11b = _rc
+log close q11
+nb_fake_kernel off
+assert `q11a' == 198 & `q11b' == 198
+cert_log_has "`q11log'", needle(`"dash: global dash_nbdisplay must be empty, text or browser, not "Text"."')
+assert r(count) == 2
+cert_log_has "`q11log'", needle("dashboard saved to")
+assert r(found) == 0
+capture confirm file "`nbwork'/q11.html"
+assert _rc != 0
+nb_runs
+assert r(n) == `q11r0'
+// Outside a kernel the value is never read.
+dash scatter mpg weight, saving("`nbwork'/q11c.html", replace)
+dash build, saving("`nbwork'/q11.html") replace nobrowser
+macro drop dash_nbdisplay
+capture dash clear
+display "Q5104-11 PASS: in a kernel a bad dash_nbdisplay stops both routes before any run folder; outside one it is not read"
+
+// ================================================================
+// Q5104-12 -- dash serve in a kernel (P4-5)
+// ================================================================
+dash scatter mpg weight, name(q12g)
+nb_runs
+local q12r0 = r(n)
+nb_fake_kernel on
+local q12log "`nbwork'/q12.log"
+log using "`q12log'", text replace name(q12)
+capture noisily dash serve, port(5321) timeout(1) nobrowser
+local q12rc = _rc
+log close q12
+nb_fake_kernel off
+assert `q12rc' == 198
+cert_log_has "`q12log'", needle("dash serve: it does not run in a Jupyter notebook; it would open a browser on the machine running the kernel and hold the cell.  Use dash build; the notebook shows its page.")
+assert r(count) == 1
+nb_runs
+assert r(n) == `q12r0'
+capture dash clear
+display "Q5104-12 PASS: dash serve stops in a kernel before anything starts"
+
+// ----------------------------------------------------------------
+// Done
+// ----------------------------------------------------------------
+capture dash clear
+capture macro drop dash__display
+capture macro drop dash_nbdisplay
+// Nothing reached the stub openers; PATH as it was.
+python: _nb_os.environ["PATH"] = _nb_path0
+capture confirm file "`nbwork'/bin/opened.log"
+assert _rc != 0
+foreach f in open xdg-open {
+    capture erase "`nbwork'/bin/`f'"
+}
+capture rmdir "`nbwork'/bin"
+local q_files : dir "`nbwork'" files "*"
+foreach f of local q_files {
+    capture erase "`nbwork'/`f'"
+}
+capture rmdir "`nbwork'"
+display as text "test_notebook: ALL CHECKS PASSED"

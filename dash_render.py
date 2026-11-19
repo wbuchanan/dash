@@ -3960,6 +3960,289 @@ def _dash_chosen_path(path):
         _DASH_FALLBACK_FMT % re.escape(_dash_root_name()), grand))
 
 
+# ---------------------------------------------------------------------------
+# A page shown inside a Jupyter kernel (WP-51 NB-3, NB-4)
+# ---------------------------------------------------------------------------
+# Under pystata Stata's python: is the kernel's own interpreter (trial M1),
+# so dash.ado asks _dash_nb_kernel() whether a kernel runs Stata and, when
+# its decider (_dash_notebook_wanted) says so, queues the saved page here
+# with _dash_nb_queue; _dash_nb_flush shows the queue once the cell is done,
+# from a post_execute callback (_dash_nb_hook) or from the magics.  A
+# display() made while Stata runs lands above the cell's text (trial M2),
+# hence the queue.  The queue and the last render's frame facts live in
+# this module as dash.ado loads it (sys.modules["_dash_render_export"]):
+# each render runs the file in a new __main__ (_dash_run_renderer), so
+# state kept in the render's own globals is lost.  Nothing here is copied
+# into the served app.
+
+#: The last render's frame facts ("last", from _dash_nb_measure) and the
+#: pages waiting for the end of the cell ("queue").
+_DASH_NB_STATE = {"last": None, "queue": []}
+
+#: The frame's fixed parts, px: the page body's default 8 px margin on
+#: both sides, a build's title or subtitle row, a KPI row, a filter bar.
+_DASH_NB_CHROME_PX = 16
+_DASH_NB_HEADER_PX = 40
+_DASH_NB_KPI_PX = 140
+_DASH_NB_FILTER_PX = 90
+
+
+def _dash_nb_kernel():
+    """True when an IPython kernel runs this Python, so Stata runs inside
+    a notebook (TR-51-04.1): ``IPython`` is in ``sys.modules`` and its
+    shell has a ``kernel``.  It never imports IPython, so a console or
+    batch Stata pays nothing and an IPython terminal is not a kernel; any
+    exception from ``get_ipython`` counts as no kernel."""
+    import sys
+    m = sys.modules.get("IPython")
+    if m is None:
+        return False
+    try:
+        ip = m.get_ipython()
+    except Exception:
+        return False
+    return ip is not None and getattr(ip, "kernel", None) is not None
+
+
+def _dash_nb_grshow():
+    """pystata's graph switch, ``stconfig["grshow"]``: False under
+    ``%%stata -nogr`` (TR-51-04.2); True when pystata is not loaded or
+    keeps no such key."""
+    import sys
+    cfg = getattr(sys.modules.get("pystata.config"), "stconfig", None)
+    if isinstance(cfg, dict) and "grshow" in cfg:
+        return bool(cfg["grshow"])
+    return True
+
+
+def _dash_nb_autohide():
+    """Whether the page's one toolbar hides until the pointer is over it
+    (D67): yes, unless a kernel runs Stata and ``$dash_nbdisplay`` is not
+    ``browser`` (WP-51 A-3; JupyterLab showed a notebook frame's tools as
+    a faint overflow button alone, so there they are always shown).  The
+    global is read through ``sfi`` only when Stata has loaded it; without
+    it the mode is the default, embed."""
+    import sys
+    if not _dash_nb_kernel():
+        return True
+    mode = ""
+    sfi = sys.modules.get("sfi")
+    if sfi is not None:
+        try:
+            mode = str(sfi.Macro.getGlobal("dash_nbdisplay") or "")
+        except Exception:
+            mode = ""
+    return mode == "browser"
+
+
+def _dash_nb_toolbars(roots):
+    """Give the shown toolbar of every grid under *roots* (layout models)
+    the ``autohide`` :func:`_dash_nb_autohide` answers; returns how many
+    changed.  Run on a saved page's models before they are serialised, so
+    the served app, which never runs in a kernel, is unchanged."""
+    from bokeh.models import GridPlot
+    hide = _dash_nb_autohide()
+    n = 0
+    for root in roots:
+        for m, _inside in _dash_layout_walk(root):
+            tb = getattr(m, "toolbar", None)
+            if isinstance(m, GridPlot) and tb is not None and \
+                    m.toolbar_location is not None and tb.autohide != hide:
+                tb.autohide = hide
+                n += 1
+    return n
+
+
+def _dash_nb_frame_html(page, width, height, title, line, *, per_width=0.0):
+    """The ``text/html`` value a notebook shows *page* in (TR-51-04.3,
+    PD-51.8): a sealed ``<iframe srcdoc>`` -- scripts, downloads and
+    pop-ups only, never ``allow-same-origin`` -- laid over a covered
+    *line*, which shows alone where a front-end strips the iframe (an
+    untrusted notebook).  The box is *width* x *height* px for a fixed
+    page; for a stretching page it is the column's width, and its height
+    keeps *per_width* of that width plus *height* px (percentage padding
+    is measured against the width).  *page* is escaped whole and never
+    parsed or re-spliced, so its CSP hashes still match; *title* (empty:
+    ``dash graph``) and *line* are escaped.  Pure: nothing is printed."""
+    if isinstance(width, int) and not isinstance(width, bool):
+        box = "width:%dpx;height:%dpx" % (width, int(height))
+    elif per_width <= 0:
+        box = "width:100%%;height:%dpx" % int(height)
+    else:
+        box = ("width:100%%;height:0;padding-bottom:calc(%.4f%% + %dpx)"
+               % (per_width * 100, int(height)))
+    return ('<div class="dash-nb" style="overflow-x:auto;max-width:100%">'
+            '<div style="position:relative;' + box + '">'
+            '<span style="position:absolute;top:0;left:0;padding:4px 0;'
+            'color:#565656;font:13px/1.4 sans-serif">'
+            + html.escape(str(line), quote=True)
+            + '</span><iframe title="'
+            + html.escape(str(title or "dash graph"), quote=True)
+            + '" sandbox="allow-scripts allow-downloads allow-popups" '
+            'style="position:absolute;top:0;left:0;width:100%;height:100%;'
+            'border:0;background:#fff" srcdoc="'
+            + html.escape(str(page), quote=True) + '"></iframe></div></div>')
+
+
+def _dash_nb_title(spec):
+    """The frame's title (D-51-04.c): the build's title, else the one
+    graph's, as plain characters, whitespace folded, at most 200
+    characters; "" when there is none."""
+    spec = spec or {}
+    graphs = spec.get("graphs", []) or []
+    raw = (spec.get("build_options", {}) or {}).get("title") or ""
+    if not raw and len(graphs) == 1:
+        raw = ((graphs[0] or {}).get("graph_options", {}) or {}).get(
+            "title") or ""
+    if not raw:
+        return ""
+    text = _dash_graph_text_plain(_parse_textbox_opt(str(raw))[0])
+    return " ".join(str(text).split())[:200]
+
+
+def _dash_nb_measure(renderer, output_path):
+    """The frame facts of the page *renderer* just drew to *output_path*
+    (D-51-04.b, D-51-04.c): ``{"path", "width", "height", "per_width",
+    "title"}``.  A page of one fixed figure (an xsize()/ysize() box) with
+    no KPI, filter or build title is shown at its own size; any other page
+    stretches to the column at its graphs' ratio (a by() graph at its
+    graph's ratio), with fixed rows for the title, subtitle, KPIs and a
+    top filter bar; a page with no figure at all is 600 px high."""
+    from bokeh.models import Plot
+    spec = getattr(renderer, "master_spec", None) or {}
+    graphs = spec.get("graphs", []) or []
+    build = spec.get("build_options", {}) or {}
+    kpis = spec.get("kpis", []) or []
+    filters = build.get("filters") or []
+    root = getattr(renderer, "_last_layout_root", None)
+    models = [m for m, _i in _dash_layout_walk(root)]
+    sized = [m for m in models if getattr(m, "_dash_nominal_px", None)]
+    titled = bool(build.get("title"))
+    out = {"path": os.path.realpath(output_path), "width": None,
+           "height": 600, "per_width": 0.0, "title": _dash_nb_title(spec)}
+    if len(sized) == 1 and sized[0].sizing_mode == "fixed" and \
+            not kpis and not filters and not titled:
+        w, h = sized[0]._dash_nominal_px
+        out.update(width=int(w) + _DASH_NB_CHROME_PX,
+                   height=int(h) + _DASH_NB_CHROME_PX)
+        return out
+    try:
+        rows, cols = (int(v) for v in
+                      str(build.get("layout") or "1 1").split()[:2])
+        if rows < 1 or cols < 1:
+            raise ValueError
+    except ValueError:
+        rows, cols = 1, 1
+    band = (_DASH_NB_CHROME_PX + _DASH_NB_HEADER_PX * titled
+            + _DASH_NB_HEADER_PX * bool(build.get("subtitle"))
+            + _DASH_NB_KPI_PX * bool(kpis)
+            + _DASH_NB_FILTER_PX * bool(
+                filters and str(build.get("filterposition") or "")
+                not in ("left", "right")))
+    ratios = [float(m._dash_nominal_px[1]) / float(m._dash_nominal_px[0])
+              for m in sized if m._dash_nominal_px[0]]
+    if ratios:
+        out.update(height=band, per_width=rows * max(ratios) / cols)
+        return out
+    by = [g for g in graphs if str(((g or {}).get("graph_options", {})
+                                    or {}).get("by") or "").strip()]
+    gs = next((m._dash_gsize for m in models if isinstance(m, Plot)
+               and getattr(m, "_dash_gsize", None)), None)
+    if by and gs is not None:
+        gx, gy = gs
+        box = _dash_graph_box_in(by[0].get("graph_options", {}) or {},
+                                 gx, gy) or (gx, gy)
+        out.update(height=band, per_width=float(box[1]) / float(box[0]))
+    return out
+
+
+def _dash_nb_queue(path, kind, mode):
+    """Queue the page at *path* for the end of the cell (TR-51-04.5):
+    *kind* ``"graph"`` (the one-line form) or ``"build"``, *mode*
+    ``"embed"`` or ``"text"``.  The page is read now, because a later
+    preview may prune it; an unreadable page is queued as text.  Its size
+    and title come from the last render when that drew *path*.  ``saved``
+    is *path* exactly as dash.ado holds it for a build or a page saving()
+    named, else "".  Returns the characters read (0 in text mode); prints
+    nothing, and registers the end-of-cell callback (:func:`_dash_nb_hook`)."""
+    if kind not in ("graph", "build") or mode not in ("embed", "text"):
+        raise ValueError("dash: a notebook page is a graph or a build, "
+                         "shown embedded or as text")
+    last = _DASH_NB_STATE.get("last") or {}
+    if last.get("path") != os.path.realpath(path):
+        last = {}
+    entry = {"kind": kind, "mode": mode,
+             "title": last.get("title", ""),
+             "width": last.get("width"),
+             "height": last.get("height", 600),
+             "per_width": last.get("per_width", 0.0),
+             "saved": path if (kind == "build"
+                               or not _dash_chosen_path(path)) else "",
+             "page": None}
+    if mode == "embed":
+        try:
+            with open(path, encoding="utf-8") as fh:
+                entry["page"] = fh.read()
+        except OSError:
+            entry["mode"] = "text"
+    _DASH_NB_STATE["queue"].append(entry)
+    _dash_nb_hook()
+    return len(entry["page"] or "")
+
+
+def _dash_nb_flush():
+    """Show the queued pages in the cell's output and empty the queue
+    (TR-51-04.6); returns how many were shown.  The queue is taken before
+    the first display, so a display that raises never shows a page twice;
+    an empty queue returns 0 without importing anything.  Each page goes
+    out as a display bundle (counted by no output rate limit), never
+    printed."""
+    q, _DASH_NB_STATE["queue"] = _DASH_NB_STATE["queue"], []
+    if not q:
+        return 0
+    from IPython.display import display
+    n = 0
+    for e in q:
+        if e["mode"] != "embed":
+            continue
+        display({"text/html": _dash_nb_frame_html(
+                    e["page"], e["width"], e["height"], e["title"],
+                    "dash graph", per_width=e["per_width"]),
+                 "text/plain": "dash graph"}, raw=True)
+        n += 1
+    return n
+
+
+def _dash_nb_hook():
+    """Register the end-of-cell flush on the kernel's shell once
+    (TR-51-04.7; ``_dash_nb_hooked`` marks the shell).  The callback names
+    no module global: it finds ``_dash_nb_flush`` in
+    ``sys.modules["_dash_render_export"]`` when it fires, because dash.ado
+    replaces that module when the file changes and a process-wide hook
+    must not keep the old one (f8f6c54)."""
+    import sys
+    m = sys.modules.get("IPython")
+    if m is None:
+        return None
+    try:
+        ip = m.get_ipython()
+    except Exception:
+        return None
+    if ip is None or getattr(ip, "events", None) is None or \
+            getattr(ip, "_dash_nb_hooked", False):
+        return None
+
+    def _cb():
+        import sys
+        fn = getattr(sys.modules.get("_dash_render_export"), "_dash_nb_flush",
+                     None)
+        if fn is not None:
+            fn()
+    ip.events.register("post_execute", _cb)
+    ip._dash_nb_hooked = True
+    return None
+
+
 def _dash_prune_previews(prev, trigger, now=None):
     """Prune the one-line previews in *prev*; return how many went (P0.14).
 
@@ -4295,7 +4578,18 @@ _DASH_ADO_ENTRY_POINTS = (_dash_write_stata_data, _dash_run_open,
                           _dash_run_close, _dash_preview_path,
                           _dash_tmp_write_text, _dash_tmp_clear,
                           _dash_fpts_dir,
-                          _dash_run_renderer, _dash_dep_versions)
+                          _dash_run_renderer, _dash_dep_versions,
+                          # WP-51 NB-3: the one-line form asks whether a
+                          # kernel runs Stata, and pystata's -nogr.
+                          _dash_nb_kernel, _dash_nb_grshow)
+
+#: WP-51 NB-3: the notebook functions called by name through
+#: ``sys.modules["_dash_render_export"]`` -- the page queued by dash.ado's
+#: two call sites (after the render dropped ``_dash_xm``), and the
+#: end-of-cell flush the post_execute callback (_dash_nb_hook) and the
+#: notebook magics (dash_magic.py) call.  Named here so the dead-code
+#: audit's call graph counts them as run.
+_DASH_NB_ENTRY_POINTS = (_dash_nb_queue, _dash_nb_flush)
 
 
 #: The blanks a layout() may carry: the six ASCII ones.  str.strip(),
@@ -59195,6 +59489,41 @@ _DASH_TOOLBAR_OVERLAY_CSS = (
     ".bk-Toolbar { position: absolute !important; top: 0; right: 0; "
     "z-index: 20; background: rgba(255, 255, 255, 0.85); }")
 
+#: WP-51 A-3: every saved page's one script of dash's own.  A page that
+#: loads while its frame is hidden (display:none, as JupyterLab holds an
+#: output it has not shown yet) lays its toolbar out at zero width and
+#: keeps the overflow button alone, 15 px, once shown; a resize event,
+#: resize_layout() and invalidate_layout() leave it so, and re-rendering
+#: the Toolbar view brings the whole row back (measured in Chrome,
+#: 19nov2026).  So the first time a page that loaded at zero width has a
+#: width, each Toolbar view -- found through Bokeh.index's root views'
+#: child_views and toolbar_view -- is rendered again, after the frame's
+#: own layout has run.  A page loaded visible does nothing.  No user text
+#: reaches it; the page's policy names it by hash.
+_DASH_TOOLBAR_RERENDER_SCRIPT = (
+    "<script>(function () {\n"
+    "  var root = document.documentElement;\n"
+    "  if (root.clientWidth > 0 || typeof ResizeObserver !== \"function\") return;\n"
+    "  var ro = new ResizeObserver(function () {\n"
+    "    if (root.clientWidth === 0) return;\n"
+    "    ro.disconnect();\n"
+    "    requestAnimationFrame(function () {\n"
+    "      var seen = new Set(), out = [];\n"
+    "      var walk = function (v) {\n"
+    "        if (!v || seen.has(v)) return;\n"
+    "        seen.add(v);\n"
+    "        if (v.model && v.model.type === \"Toolbar\") out.push(v);\n"
+    "        if (v.toolbar_view) walk(v.toolbar_view);\n"
+    "        var kids = v.child_views;\n"
+    "        if (kids) for (var k of kids) walk(k);\n"
+    "      };\n"
+    "      if (window.Bokeh && Bokeh.index) for (var v of Bokeh.index) walk(v);\n"
+    "      for (var t of out) { t.render(); t.r_after_render(); }\n"
+    "    });\n"
+    "  });\n"
+    "  ro.observe(root);\n"
+    "})();</script>")
+
 
 def _dash_one_toolbar(grid):
     """One toolbar per page, outside the graph's box (D67): every grid
@@ -78808,6 +79137,8 @@ class DashRenderer:
         # file_html() with INLINE selects only the resource bundles needed by
         # this specific model tree (~1.5 MB vs ~3.5 MB from render_js()).
         # Must be called BEFORE components() to avoid document-ownership errors.
+        # WP-51 A-3: a kernel's page shows its toolbars always.
+        _dash_nb_toolbars(all_models)
         _dummy_col = column(*all_models, sizing_mode="stretch_width")
         _dummy_html = file_html(_dummy_col, INLINE, title=title_text or "dash")
         _extracted_head = self._head_of_file_html(_dummy_html)
@@ -78851,7 +79182,8 @@ class DashRenderer:
         # The page's policy names Bokeh's scripts by hash, taken here,
         # before any HTML of dash's own is spliced in (WP-30 P1.29).
         hashes = (_dash_script_hashes(_extracted_head)
-                  + _dash_script_hashes(script_tag))
+                  + _dash_script_hashes(script_tag)
+                  + _dash_script_hashes(_DASH_TOOLBAR_RERENDER_SCRIPT))
 
         # No graph may vanish from a dashboard without an error.
         self._assert_every_graph_was_placed(_placed_figs)
@@ -78982,6 +79314,7 @@ class DashRenderer:
             "</head>\n"
             "<body>\n"
             f"{script_tag}\n"
+            f"{_DASH_TOOLBAR_RERENDER_SCRIPT}\n"
             '<div class="db-container">\n'
             f"{page_body_html}"
             "</div>\n"
@@ -80850,6 +81183,8 @@ class DashRenderer:
         # again on its way into the embedded JSON, which is correct and
         # would otherwise read as a double escape.
         self._last_layout_root = layout_root
+        # WP-51 A-3: a kernel's page shows its toolbar always.
+        _dash_nb_toolbars([layout_root])
         # The whole dashboard as one PNG or SVG (WP-31 H2x).
         _dash_add_composites([layout_root])
         # The stacked view of every by() grid (WP-30 P1.15c), as a
@@ -80876,8 +81211,14 @@ class DashRenderer:
             # WP-34 AX-3: every model is built; the page is not serialised.
             return ""
         html_str = file_html(layout_root, INLINE, title=title_text or "dash")
-        # Every script on this page is Bokeh's, hashed here, before the
-        # head below is spliced in (WP-30 P1.29).
+        # WP-51 A-3: dash's one script, the toolbar's re-render after a
+        # hidden load, before Bokeh's template closes the body.
+        _end = html_str.rfind("</body>")
+        html_str = (html_str[:_end] + _DASH_TOOLBAR_RERENDER_SCRIPT + "\n"
+                    + html_str[_end:]) if _end >= 0 else (
+                        html_str + _DASH_TOOLBAR_RERENDER_SCRIPT)
+        # Every script on this page is Bokeh's or that one, hashed here,
+        # before the head below is spliced in (WP-30 P1.29).
         hashes = _dash_script_hashes(html_str)
 
         # A complete element here: this path splices into an existing <head>
@@ -87928,6 +88269,19 @@ def _dash_main_body(master_spec_path, data_json_path, output_path, mode,
     else:
         with open(output_path, "w", encoding="utf-8") as f:
             f.write(html_content)
+    # WP-51 NB-3: in a kernel, the frame facts of this page, kept in the
+    # module dash.ado loaded (this render runs in a new __main__, whose
+    # globals are gone afterwards, D-51-04.a).  A failure records None: a
+    # frame of unmeasured size uses the defaults and never fails the render.
+    import sys
+    _nb_mod = sys.modules.get("_dash_render_export")
+    if _nb_mod is not None and getattr(_nb_mod, "_dash_nb_kernel", None) \
+            and _nb_mod._dash_nb_kernel():
+        try:
+            _nb_mod._DASH_NB_STATE["last"] = _dash_nb_measure(renderer,
+                                                              output_path)
+        except Exception:
+            _nb_mod._DASH_NB_STATE["last"] = None
     return None
 
 

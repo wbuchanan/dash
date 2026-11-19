@@ -1023,6 +1023,7 @@ Twoway graphs in Jupyter notebooks, drawn by dash, following a suggestion by Phi
 
 - dash_magic.py, new: finds the twoway commands of a notebook cell (twoway, tw, two, graph twoway and every short form Stata accepts; scatter, sc, line, tsline and tsrline with an argument), also inside loops, if-blocks and program bodies, and turns them into dash commands; comments, strings, Mata, Python and input blocks, and the cell's line count, are kept (WP-51, NB-1).
 - _dash_skip, new: in a cell dash draws, graph export, graph combine, graph save and graph display are run as _dash_skip, which prints nothing and changes nothing but a note of the line it was on, since none of them can use a graph dash draws (WP-51, NB-2).
+- In a Jupyter notebook, a dash graph or dash build page is shown in the cell, in a sealed frame at the graph's own size, and no browser window opens; $dash_nbdisplay set to browser opens the window as before; dash serve stops with a note there; the page's toolbar is always shown in a notebook, and a saved page that loads while hidden shows its whole toolbar once shown (WP-51, NB-3)
 
 ### Fixed in WP-50
 

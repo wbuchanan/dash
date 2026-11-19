@@ -1,0 +1,248 @@
+"""WP-51 NB-3 (A-3) and NB-4: a dash page in a sealed notebook frame, in
+headless Chrome.
+
+JupyterLab 4.4 showed a trusted frame's toolbar as a faint overflow
+button alone (trial-run.md M5, A-3).  Measured in Chrome: a page that
+loads while its frame is ``display:none`` and is shown later keeps a
+15 px toolbar; re-rendering the Toolbar view restores the full row.  So
+every page dash saves re-renders its Toolbar views the first time it has
+a width after loading at none, and a page rendered in a kernel shows its
+toolbar without hovering (``autohide`` off).
+
+Chrome runs every sealed ``srcdoc`` frame out of process (trial M5, A-2):
+the probe auto-attaches to each frame with ``waitForDebuggerOnStart``,
+enables Runtime and Log there, and evaluates in the frame's session.
+Pages come from files on disk; no server runs.  Without Chrome these
+tests skip, as test_default_axes_chrome.py's do.
+"""
+import html
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import types
+import warnings
+
+import pytest
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(_HERE, ".."))
+sys.path.insert(0, _HERE)
+
+import dash_render as dr  # noqa: E402
+import range_probe  # noqa: E402
+import responsive_probe  # noqa: E402
+
+if responsive_probe.find_chrome() is None:
+    pytest.skip("headless Chrome is not installed (set DASH_CHROME)",
+                allow_module_level=True)
+
+pytestmark = pytest.mark.release
+
+_TMP = tempfile.mkdtemp(prefix="dash_nb_chrome_")
+_SEQ = iter(range(1, 10 ** 6))
+
+_AUTO = {"autoAttach": True, "waitForDebuggerOnStart": True,
+         "flatten": True}
+
+#: The sealed frame's sandbox (index M11).
+_SANDBOX = "allow-scripts allow-downloads allow-popups"
+
+#: Each Toolbar view's drawn width, found as the page's own script finds
+#: them (test-only use of BokehJS view internals).
+_TOOLBAR_JS = r"""
+(() => {
+  const out = [], seen = new Set();
+  const walk = (v) => {
+    if (!v || seen.has(v)) return;
+    seen.add(v);
+    if (v.model && v.model.type === "Toolbar")
+      out.push(Math.round(v.el.getBoundingClientRect().width));
+    if (v.toolbar_view) walk(v.toolbar_view);
+    const kids = v.child_views;
+    if (kids) for (const k of kids) walk(k);
+  };
+  for (const v of Bokeh.index) walk(v);
+  return JSON.stringify(out);
+})()
+"""
+
+_FRAME_READY_JS = ("document.readyState === 'complete' && !!window.Bokeh "
+                   "&& Bokeh.documents.length > 0 && "
+                   "Bokeh.index.roots.length > 0 && "
+                   "JSON.parse(%s).length > 0" % _TOOLBAR_JS.strip())
+
+
+class FrameProbe(range_probe.RangeProbe):
+    """A top page holding sealed frames, each reached through the session
+    Chrome attaches it on (A-2)."""
+
+    def __init__(self, path, timeout=60):
+        super().__init__(path, timeout=timeout)
+        self.sessions = []
+
+    def __enter__(self):
+        port = range_probe._free_port()
+        self._profile = tempfile.mkdtemp(prefix="dash_nb_probe_")
+        self._proc = subprocess.Popen(
+            responsive_probe.chrome_argv(self.chrome) + [
+                "--headless=new", "--no-first-run",
+                "--no-default-browser-check", *self.CHROME_GPU_FLAGS,
+                "--user-data-dir=" + self._profile,
+                "--remote-debugging-port=%d" % port,
+                "--window-size=1200,900", "about:blank"],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            import asyncio
+            url = self._page_ws(port)
+            self._loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(self._loop)
+            self._ws = self._run(self._connect(url))
+            self._send("Runtime.enable")
+            self._send("Page.enable")
+            self._send("Target.setAutoAttach", _AUTO)
+            self._send("Page.navigate", {"url": "file://" + self.path})
+            self._wait_for("document.readyState === 'complete'")
+        except BaseException:
+            self.__exit__(None, None, None)
+            raise
+        return self
+
+    async def _call(self, method, params, session=None):
+        self._seq += 1
+        mid = self._seq
+        msg = {"id": mid, "method": method, "params": params or {}}
+        if session:
+            msg["sessionId"] = session
+        await self._ws.write_message(json.dumps(msg))
+        while True:
+            raw = await self._ws.read_message()
+            if raw is None:
+                raise RuntimeError("Chrome closed the DevTools connection")
+            m = json.loads(raw)
+            if m.get("method") == "Target.attachedToTarget":
+                sid = m["params"]["sessionId"]
+                self.sessions.append(sid)
+                for meth, p in (("Runtime.enable", {}), ("Log.enable", {}),
+                                ("Target.setAutoAttach", _AUTO),
+                                ("Runtime.runIfWaitingForDebugger", {})):
+                    self._seq += 1
+                    await self._ws.write_message(json.dumps(
+                        {"id": self._seq, "method": meth, "params": p,
+                         "sessionId": sid}))
+            elif m.get("method") == "Runtime.exceptionThrown":
+                d = m.get("params", {}).get("exceptionDetails", {})
+                self._errors.append(
+                    (d.get("exception") or {}).get("description")
+                    or d.get("text") or "exception")
+            if m.get("id") == mid:
+                return m
+
+    def eval_in(self, session, expression):
+        msg = self._run(self._call("Runtime.evaluate", {
+            "expression": expression, "returnByValue": True}, session))
+        res = msg.get("result", {})
+        if "exceptionDetails" in res:
+            d = res["exceptionDetails"]
+            raise RuntimeError((d.get("exception") or {}).get("description")
+                               or d.get("text") or "evaluation failed")
+        return res.get("result", {}).get("value")
+
+    def wait_frames(self, n=1):
+        """The sessions of the first *n* frames, once each has drawn."""
+        end = time.time() + self.timeout
+        while time.time() < end:
+            self._eval("0")       # reads the attach events
+            if len(self.sessions) >= n and all(
+                    self.eval_in(s, _FRAME_READY_JS)
+                    for s in self.sessions[:n]):
+                return self.sessions[:n]
+            time.sleep(0.2)
+        raise RuntimeError("the frames did not draw")
+
+
+def _render(spec):
+    import test_default_axes as tda
+    _tag, sp, dp = tda._write(spec)
+    out = os.path.join(_TMP, "page_%d.html" % next(_SEQ))
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        page = dr.DashRenderer(sp, dp).render()
+    with open(out, "w", encoding="utf-8") as fh:
+        fh.write(page)
+    return out, page
+
+
+def _top(body):
+    out = os.path.join(_TMP, "top_%d.html" % next(_SEQ))
+    with open(out, "w", encoding="utf-8") as fh:
+        # The charset first: a file page without one is read as
+        # windows-1252, and BokehJS's one non-ASCII character in the
+        # srcdoc would then miss its CSP hash.
+        fh.write("<!doctype html><html><head><meta charset=\"utf-8\">"
+                 "</head><body style=\"margin:0\">" + body
+                 + "</body></html>")
+    return out
+
+
+def _sealed(page, style):
+    return ('<iframe id="f" sandbox="%s" style="%s" srcdoc="%s"></iframe>'
+            % (_SANDBOX, style, html.escape(page, quote=True)))
+
+
+class TestTheToolbarAfterAHiddenLoad:
+    """A-3 (a): a page shown after loading at zero width gets its whole
+    toolbar back."""
+
+    def test_full_width_once_shown(self):
+        import test_default_axes as tda
+        _out, page = _render(tda._spec(tda._SC))
+        box = "width:700px;height:520px;border:0"
+        widths = {}
+        for how in ("visible", "hidden"):
+            style = box + (";display:none" if how == "hidden" else "")
+            with FrameProbe(_top(_sealed(page, style)), timeout=120) as p:
+                (s,) = p.wait_frames(1)
+                if how == "hidden":
+                    assert json.loads(p.eval_in(s, _TOOLBAR_JS)) == [0]
+                    p._eval("document.getElementById('f').style.display "
+                            "= 'block', 1")
+                    time.sleep(1.5)
+                widths[how] = json.loads(p.eval_in(s, _TOOLBAR_JS))
+                assert p.js_errors() == []
+        assert widths["visible"][0] > 100, widths
+        # At the base the hidden load kept 15 px, the overflow button alone.
+        assert widths["hidden"] == widths["visible"], widths
+
+
+class TestTheKernelToolbar:
+    """A-3 (b): a page rendered in a kernel shows its toolbar always."""
+
+    def test_autohide_in_the_page(self, monkeypatch):
+        import test_default_axes as tda
+        got = {}
+        for how in ("console", "kernel"):
+            if how == "kernel":
+                mod = types.ModuleType("IPython")
+                mod.get_ipython = lambda: types.SimpleNamespace(
+                    kernel=object())
+                monkeypatch.setitem(sys.modules, "IPython", mod)
+            else:
+                monkeypatch.delitem(sys.modules, "IPython", raising=False)
+            monkeypatch.delitem(sys.modules, "sfi", raising=False)
+            out, _page = _render(tda._spec(tda._SC))
+            with range_probe.RangeProbe(out, timeout=120) as p:
+                got[how] = p._eval(
+                    "JSON.stringify([...Bokeh.documents[0].all_models]"
+                    ".filter(m => m.type === 'GridPlot')"
+                    ".map(m => m.toolbar.autohide))")
+                assert p.js_errors() == []
+        assert json.loads(got["console"]) == [True]
+        assert json.loads(got["kernel"]) == [False]
+
+
+def teardown_module(_module):
+    shutil.rmtree(_TMP, True)

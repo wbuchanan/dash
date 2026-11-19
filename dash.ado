@@ -177,6 +177,8 @@ program define dash, rclass
         exit
     }
     if "`_subcmd'" == "build" {
+        // WP-51 NB-3 (P4-11): a bad $dash_nbdisplay, before any run folder.
+        _dash_nbdisplay_check
         _dash_build `macval(_args)'
         _dash_py_tidy
         _dash_result
@@ -201,6 +203,8 @@ program define dash, rclass
     // twoway__function_gen evaluates under it (_dash_fn_points; WP-29
     // P0.6).  Read here, where _caller() is the user's.
     global dash__uv = string(_caller())
+    // WP-51 NB-3 (P4-11): a bad $dash_nbdisplay, before any run folder.
+    _dash_nbdisplay_check
     _dash_plot `macval(0)'
     _dash_py_tidy
     _dash_result
@@ -12383,6 +12387,92 @@ program define _dash_dashboard_browser, rclass
 end
 
 // ================================================================
+// _dash_notebook_wanted, kernel() grshow() spec() [nbdisplay()]  -- is a
+// page shown in a notebook cell instead of a browser window? (WP-51 NB-3)
+//
+// Under pystata Stata's python: is the kernel's own interpreter and
+// c(mode) is not batch (trial M1, M3), so the browser deciders said yes
+// and a browser opened on the machine running the kernel, a hub's
+// included, while the notebook showed nothing (M17).  Both call sites ask
+// this first, before their browser decider.  A pure function of its
+// arguments: kernel() is _dash_nb_kernel()'s answer, grshow() pystata's
+// graph switch (0 under %%stata -nogr), spec() the graph's spec (or the
+// registry's nodraw, for a build) and nbdisplay() the value of
+// $dash_nbdisplay, compared by value in Mata.
+//   kernel 0                      r(browser) 1: today's deciders decide
+//   a value not "", text, browser r(198), in a kernel only
+//   browser                       r(browser) 1
+//   -nogr, nodraw, or no display  r(quiet) 1: nothing shown, no window
+//   (_dash_display_on: set graphics off; its seam $dash__display)
+//   otherwise                     r(show) 1, r(mode) embed or text
+// Exactly one of r(show), r(quiet), r(browser) is 1; r(mode) is "" unless
+// r(show).  It never reads saving() or $dash_nobrowser, which concern the
+// browser only (PD-51.7).
+// ================================================================
+program define _dash_notebook_wanted, rclass
+    version 19
+    syntax , KERNEL(integer) GRSHOW(integer) SPEC(string asis) [NBDISPlay(string)]
+    local _nw_show 0
+    local _nw_quiet 0
+    local _nw_browser 0
+    local _nw_mode ""
+    if `kernel' == 0 {
+        local _nw_browser 1
+    }
+    else {
+        mata: st_local("_nw_ok", strofreal(anyof(("", "text", "browser"), st_local("nbdisplay"))))
+        if "`_nw_ok'" != "1" {
+            mata: _dash_say("err", "dash: global dash_nbdisplay must be empty, text or browser, not " + char(34), st_local("nbdisplay"), char(34) + ".")
+            exit 198
+        }
+        mata: st_local("_nw_br", strofreal(st_local("nbdisplay") == "browser"))
+        if `_nw_br' {
+            local _nw_browser 1
+        }
+        else {
+            mata: st_local("_nw_seam", st_global("dash__display"))
+            _dash_display_on "" "`c(mode)'" "`c(graphics)'" `"`macval(_nw_seam)'"'
+            local _nw_on = r(on)
+            if `grshow' == 0 | strpos(`"`spec'"', `""nodraw":"nodraw""') > 0 | `_nw_on' == 0 {
+                local _nw_quiet 1
+            }
+            else {
+                local _nw_show 1
+                mata: st_local("_nw_mode", st_local("nbdisplay") == "text" ? "text" : "embed")
+            }
+        }
+    }
+    return scalar show = `_nw_show'
+    return scalar quiet = `_nw_quiet'
+    return scalar browser = `_nw_browser'
+    return local mode "`_nw_mode'"
+end
+
+// ================================================================
+// _dash_nbdisplay_check  -- a bad $dash_nbdisplay stops the command first
+// (WP-51 NB-3, P4-11)
+//
+// The dispatcher runs it before the plot route and before dash build, so
+// a bad value is refused before any run folder, render or printed line.
+// The value is read by value in Mata; a good one (empty, text or browser)
+// exits at once and runs no Python.  A bad one is refused only when a
+// kernel runs Stata: nothing reads the global anywhere else.  Its python:
+// line binds no name.
+// ================================================================
+program define _dash_nbdisplay_check
+    version 19
+    mata: st_local("_nb_d", st_global("dash_nbdisplay"))
+    mata: st_local("_nb_ok", strofreal(anyof(("", "text", "browser"), st_local("_nb_d"))))
+    if `_nb_ok' exit
+    _dash_require_python
+    _dash_xm_load
+    python: __import__("sfi").Macro.setLocal("_nb_k", "1" if __import__("sys").modules["_dash_render_export"]._dash_nb_kernel() else "0")
+    if "`_nb_k'" != "1" exit
+    mata: _dash_say("err", "dash: global dash_nbdisplay must be empty, text or browser, not " + char(34), st_local("_nb_d"), char(34) + ".")
+    exit 198
+end
+
+// ================================================================
 // _dash_open_page , path(string) [os(string) dryrun]  -- open a saved page
 // in the system's browser: the one opener the one-line form and `dash
 // build' share, once their decider has said a window is wanted.
@@ -14342,6 +14432,22 @@ program define _dash_render_immediate
     _dash_find_render
     local render_py `"`r(fn)'"'
 
+    // ---- In a notebook kernel (WP-51 NB-3) ----
+    // Asked before the browser decision (PD-51.7): r(show) queues the
+    // saved page for the cell's output, r(quiet) shows nothing (nodraw,
+    // -nogr, set graphics off), and neither opens a browser; r(browser)
+    // leaves today's decision as it was.  _nb_in: a kernel's own lines
+    // (embed and text modes, NB-4).
+    python: _dash_xm = sys.modules["_dash_render_export"]
+    python: _dash_M.setLocal("_nb_k", "1" if _dash_xm._dash_nb_kernel() else "0")
+    python: _dash_M.setLocal("_nb_g", "1" if _dash_xm._dash_nb_grshow() else "0")
+    mata: st_local("_nb_d", st_global("dash_nbdisplay"))
+    _dash_notebook_wanted, kernel(`_nb_k') grshow(`_nb_g') spec(`"`json_spec'"') nbdisplay(`"`macval(_nb_d)'"')
+    local _nb_show = r(show)
+    local _nb_mode "`r(mode)'"
+    local _nb_br = r(browser)
+    local _nb_in = (`_nb_k' == 1 & `_nb_br' == 0)
+
     // ---- Name the preview page (WP-29 P0.14) ----
     // The browser decision first: whether a browser will be asked to open
     // the page is part of its name (b or q), which the pruning reads.  One
@@ -14353,6 +14459,7 @@ program define _dash_render_immediate
     if "`_dash_preview'" == "1" {
         _dash_browser_wanted, spec(`"`json_spec'"')
         local open_browser = r(open)
+        if `_nb_br' == 0 local open_browser 0
         _dash_tmp_preview, opened(`open_browser') noted(`_dash_noted')
         local saving_path `"`r(path)'"'
         local _dash_priv "private"
@@ -14363,6 +14470,16 @@ program define _dash_render_immediate
     _dash_do_render, spec("`spec_json_path'") data("`data_json_path'") ///
         output("`saving_path'") renderpy("`render_py'") `_dash_priv'
     _dash_tmp_close, dir(`"`_dash_run'"')
+
+    // ---- WP-51 NB-3: the page for the cell's output ----
+    // Read now, before a later preview can prune it; shown once the cell
+    // is done.  _dash_do_render dropped _dash_xm, so the module is found
+    // again.
+    if `_nb_show' {
+        python: import sys
+        python: from sfi import Macro as _dash_M
+        python: _dash_M.setLocal("_nb_n", str(sys.modules["_dash_render_export"]._dash_nb_queue(_dash_M.getLocal("saving_path"), "graph", _dash_M.getLocal("_nb_mode"))))
+    }
 
     // ---- Open in browser if no explicit saving() ----
     // The same suppression as `dash build'.  This path sets open_browser
@@ -16822,17 +16939,38 @@ program define _dash_build
     }
     else {
         mata: _dash_say("txt", "dash: dashboard saved to ", st_local("saving"), "")
-        // nobrowser, or the global the certification runner sets once.
-        // There was no way to suppress this at all: a suite that builds
-        // twenty dashboards opened twenty browser tabs, and so did any
-        // do-file run in batch.
-        // A registered graph's nodraw keeps the window shut too, as the
-        // help has always said it does -- the rule `dash serve' uses.
-        _dash_dashboard_browser, `nobrowser'
-        if r(open) {
-            // The one opener, shared with the one-line form (see
-            // _dash_open_page).
-            _dash_open_page, path(`"`saving'"')
+        // WP-51 NB-3: in a notebook kernel the page goes to the cell's
+        // output, and no browser opens (PD-51.7); a registered graph's
+        // nodraw, -nogr or set graphics off show nothing.  The build's own
+        // nobrowser concerns the browser only.
+        _dash_require_python
+        _dash_registry_nodraw
+        local _nb_sp ""
+        if r(nodraw) local _nb_sp `""nodraw":"nodraw""'
+        python: import sys
+        python: from sfi import Macro as _dash_M
+        python: _dash_M.setLocal("_nb_k", "1" if sys.modules["_dash_render_export"]._dash_nb_kernel() else "0")
+        python: _dash_M.setLocal("_nb_g", "1" if sys.modules["_dash_render_export"]._dash_nb_grshow() else "0")
+        mata: st_local("_nb_d", st_global("dash_nbdisplay"))
+        _dash_notebook_wanted, kernel(`_nb_k') grshow(`_nb_g') spec(`"`_nb_sp'"') nbdisplay(`"`macval(_nb_d)'"')
+        local _nb_br = r(browser)
+        if r(show) {
+            local _nb_mode "`r(mode)'"
+            python: _dash_M.setLocal("_nb_n", str(sys.modules["_dash_render_export"]._dash_nb_queue(_dash_M.getLocal("saving"), "build", _dash_M.getLocal("_nb_mode"))))
+        }
+        if `_nb_br' {
+            // nobrowser, or the global the certification runner sets
+            // once.  There was no way to suppress this at all: a suite
+            // that builds twenty dashboards opened twenty browser tabs,
+            // and so did any do-file run in batch.  A registered graph's
+            // nodraw keeps the window shut too, as the help has always
+            // said it does -- the rule `dash serve' uses.
+            _dash_dashboard_browser, `nobrowser'
+            if r(open) {
+                // The one opener, shared with the one-line form (see
+                // _dash_open_page).
+                _dash_open_page, path(`"`saving'"')
+            }
         }
     }
     // WP-30 P1.28a: the last statement -- the path written, absolute, for
@@ -16982,6 +17120,17 @@ end
 // ================================================================
 program define _dash_serve
     version 19
+
+    // WP-51 NB-3 (P4-5): in a notebook kernel the server would open a
+    // browser on the machine running the kernel and hold the cell, so it
+    // is refused before anything starts.  The line binds no name.
+    _dash_require_python
+    _dash_xm_load
+    python: __import__("sfi").Macro.setLocal("_nb_k", "1" if __import__("sys").modules["_dash_render_export"]._dash_nb_kernel() else "0")
+    if "`_nb_k'" == "1" {
+        display as error "dash serve: it does not run in a Jupyter notebook; it would open a browser on the machine running the kernel and hold the cell.  Use dash build; the notebook shows its page."
+        exit 198
+    }
 
     // Rule 16: text reaching the spec must be well-formed UTF-8 BEFORE it
     // leaves Stata.  The gate was applied at exactly one entry point --

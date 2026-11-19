@@ -263,6 +263,11 @@ COVERAGE = {
         "_dash_dashboard_browser": ("test_serve_browser.cscript:SB-01",
                                     "test_serve_browser.cscript:SB-03",
                                     "test_serve_browser.cscript:SB-05"),
+        # WP-51 NB-3: the notebook decider, asked first in a kernel, and the
+        # check of $dash_nbdisplay that runs before both routes.
+        "_dash_notebook_wanted": ("test_notebook.cscript:Q5104-1",
+                                  "test_notebook.cscript:Q5104-6"),
+        "_dash_nbdisplay_check": ("test_notebook.cscript:Q5104-11",),
         # Each platform's command, ordinary and hostile paths, by dryrun;
         # stub openers receive the path whole; dash build reaches it.
         "_dash_open_page": ("test_serve_browser.cscript:SB-14",
@@ -362,6 +367,8 @@ COVERAGE = {
         # SPU-01: a real launch against a held port turns the launcher's
         # RuntimeError into r(198) (WP-28 F1).
         "_dash_serve": ("test_help_claims_4.cscript:HC4-19",
+                        # WP-51 NB-3: refused in a notebook kernel.
+                        "test_notebook.cscript:Q5104-12",
                         # WP-31 K2: the start line in the log.
                         "test_wp31_truth.cscript:U60-3",
                         "test_serve_browser.cscript:SB-02",

@@ -638,7 +638,11 @@ class TestDashAdoUsesTheWriter:
             # 11 -> 13: WP-33 33-06 dash image's file and link() checks.
             "_dash_image_check", "_dash_image_link_ok",
             # 13 -> 14: WP-36 plat:PT-4 the session's points folder.
-            "_dash_fpts_dir"}
+            "_dash_fpts_dir",
+            # 14 -> 16: WP-51 NB-3 the one-line form asks whether a
+            # notebook kernel runs Stata, and pystata's -nogr.
+            # Flipped (WP-51 NB-3): the two notebook questions join.
+            "_dash_nb_kernel", "_dash_nb_grshow"}
 
     def test_names_and_path_reach_python_by_value(self):
         """The path and the variable names are read by Macro.getLocal(),

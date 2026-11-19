@@ -1,0 +1,480 @@
+"""WP-51 NB-3 and NB-4: a dash page shown inside a Jupyter kernel.
+
+dash_render.py's ``_dash_nb_*`` helpers decide whether a kernel runs
+Stata, size and title the sealed frame a page is shown in, queue the page
+while Stata runs and show it once the cell is done
+(.ultraplan/sections/section-51-04-inline-display.md, TR-51-04.1..8).
+Fakes only: a ``types.ModuleType("IPython")`` with ``get_ipython``, a
+recording ``IPython.display``, a fake shell and a fake ``pystata.config``,
+each installed with ``monkeypatch.setitem(sys.modules, ...)``.  No
+IPython is needed, so this runs in every tier (PD-51.9).
+"""
+import html
+import json
+import os
+import re
+import sys
+import types
+import warnings
+
+import pytest
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(_HERE, ".."))
+sys.path.insert(0, _HERE)
+
+import dash_render as dr  # noqa: E402
+
+
+# ---------------------------------------------------------------------------
+# Fakes
+# ---------------------------------------------------------------------------
+class _Events:
+    def __init__(self):
+        self.registered = []
+
+    def register(self, name, fn):
+        self.registered.append((name, fn))
+
+
+def _shell(kernel=True, events=True):
+    sh = types.SimpleNamespace()
+    if kernel:
+        sh.kernel = object()
+    if events:
+        sh.events = _Events()
+    return sh
+
+
+def _no_ipython(monkeypatch):
+    for k in [k for k in sys.modules if k == "IPython" or
+              k.startswith("IPython.")]:
+        monkeypatch.delitem(sys.modules, k)
+
+
+def _ipython(monkeypatch, shell=None, raises=False, no_getter=False):
+    """A fake IPython whose ``get_ipython`` returns *shell* (or raises)."""
+    _no_ipython(monkeypatch)
+    mod = types.ModuleType("IPython")
+    if not no_getter:
+        def get_ipython():
+            if raises:
+                raise RuntimeError("no shell")
+            return shell
+        mod.get_ipython = get_ipython
+    shown = []
+    disp = types.ModuleType("IPython.display")
+
+    def display(obj, raw=False):
+        shown.append((obj, raw))
+    disp.display = display
+    mod.display = disp
+    monkeypatch.setitem(sys.modules, "IPython", mod)
+    monkeypatch.setitem(sys.modules, "IPython.display", disp)
+    return shown
+
+
+@pytest.fixture
+def state(monkeypatch):
+    """A fresh queue and frame record for each test."""
+    st = {"last": None, "queue": []}
+    monkeypatch.setattr(dr, "_DASH_NB_STATE", st)
+    return st
+
+
+# ---------------------------------------------------------------------------
+# TR-51-04.1, TR-51-04.2
+# ---------------------------------------------------------------------------
+class TestKernel:
+    def test_detection(self, monkeypatch):
+        rows = [
+            ("no IPython", None, False),
+            ("get_ipython() is None", {"shell": None}, False),
+            ("a shell without kernel", {"shell": _shell(kernel=False)}, False),
+            ("a shell with kernel", {"shell": _shell()}, True),
+            ("get_ipython raises", {"shell": _shell(), "raises": True}, False),
+            ("no get_ipython", {"no_getter": True}, False),
+        ]
+        for why, kw, want in rows:
+            if kw is None:
+                _no_ipython(monkeypatch)
+            else:
+                _ipython(monkeypatch, **kw)
+            assert dr._dash_nb_kernel() is want, why
+
+    def test_never_imports_ipython(self, monkeypatch):
+        _no_ipython(monkeypatch)
+        assert dr._dash_nb_kernel() is False
+        assert "IPython" not in sys.modules
+
+
+class TestGrshow:
+    def test_rows(self, monkeypatch):
+        monkeypatch.delitem(sys.modules, "pystata.config", raising=False)
+        assert dr._dash_nb_grshow() is True
+        cfg = types.ModuleType("pystata.config")
+        monkeypatch.setitem(sys.modules, "pystata.config", cfg)
+        for stconfig, want in (({}, True), ({"grshow": True}, True),
+                               ({"grshow": False}, False), (None, True)):
+            cfg.stconfig = stconfig
+            assert dr._dash_nb_grshow() is want, stconfig
+
+
+# ---------------------------------------------------------------------------
+# TR-51-04.3
+# ---------------------------------------------------------------------------
+_FRAME = ('<div class="dash-nb" style="overflow-x:auto;max-width:100%">'
+          '<div style="position:relative;{box}"><span style="position:'
+          'absolute;top:0;left:0;padding:4px 0;color:#565656;font:13px/1.4 '
+          'sans-serif">{line}</span><iframe title="{title}" sandbox="allow-'
+          'scripts allow-downloads allow-popups" style="position:absolute;'
+          'top:0;left:0;width:100%;height:100%;border:0;background:#fff" '
+          'srcdoc="{page}"></iframe></div></div>')
+
+
+class TestFrame:
+    def test_exact_markup(self):
+        rows = [
+            ((592, 400, 0.0), "width:592px;height:400px"),
+            ((None, 16, 0.0), "width:100%;height:16px"),
+            ((None, 16, 0.75),
+             "width:100%;height:0;padding-bottom:calc(75.0000% + 16px)"),
+        ]
+        for (w, h, pw), box in rows:
+            got = dr._dash_nb_frame_html("<p>x</p>", w, h, "T", "L",
+                                         per_width=pw)
+            assert got == _FRAME.format(box=box, line="L", title="T",
+                                        page="&lt;p&gt;x&lt;/p&gt;"), box
+            assert "\n" not in got
+
+    def test_escaping(self):
+        page = ('<!doctype html><p title="a">\'&amp;</p>'
+                '<iframe></iframe></html>')
+        got = dr._dash_nb_frame_html(page, None, 600, "t", "l")
+        m = re.search(r'srcdoc="([^"]*)"', got)
+        assert html.unescape(m.group(1)) == page
+        assert got.count("<iframe") == 1 and got.count("</iframe>") == 1
+
+    def test_sandbox(self):
+        got = dr._dash_nb_frame_html("p", None, 600, "t", "l")
+        assert re.findall(r'sandbox="([^"]*)"', got) == [
+            "allow-scripts allow-downloads allow-popups"]
+        assert "allow-same-origin" not in got
+
+    def test_title(self):
+        got = dr._dash_nb_frame_html("p", None, 600, 'a "b" <c>', "l<&")
+        assert 'title="a &quot;b&quot; &lt;c&gt;"' in got
+        assert ">l&lt;&amp;</span>" in got
+        assert 'title="dash graph"' in dr._dash_nb_frame_html(
+            "p", None, 600, "", "l")
+
+
+# ---------------------------------------------------------------------------
+# TR-51-04.4: size and title
+# ---------------------------------------------------------------------------
+def _fig(nominal=None, mode="stretch_width", gsize=None):
+    from bokeh.plotting import figure
+    f = figure(sizing_mode=mode, width=300, height=200)
+    if nominal is not None:
+        f._dash_nominal_px = nominal
+    if gsize is not None:
+        f._dash_gsize = gsize
+    return f
+
+
+def _renderer(root, graphs=None, build=None, kpis=None):
+    spec = {"graphs": graphs if graphs is not None else [{}],
+            "build_options": build or {}}
+    if kpis:
+        spec["kpis"] = kpis
+    return types.SimpleNamespace(_last_layout_root=root, master_spec=spec)
+
+
+class TestMeasure:
+    def test_rows(self, tmp_path):
+        from bokeh.layouts import column, gridplot
+        from bokeh.models import Div, TabPanel, Tabs
+        out = str(tmp_path / "p.html")
+        g1 = [{"graph_options": {"title": '"One  graph"'}}]
+        rows = [
+            ("one fixed figure",
+             _renderer(_fig((576, 384), "fixed"), g1),
+             (576 + 16, 384 + 16, 0.0, "One graph")),
+            ("one stretching figure",
+             _renderer(_fig((528, 384)), g1),
+             (None, 16, 384 / 528, "One graph")),
+            ("a 2x2 titled build",
+             _renderer(gridplot([[_fig((528, 384)), _fig((528, 396))],
+                                 [_fig((528, 384)), _fig((528, 384))]]),
+                       [{}, {}, {}, {}],
+                       {"layout": "2 2", "title": '"B"'}),
+             (None, 16 + 40, 2 * (396 / 528) / 2, "B")),
+            ("a gridplot in a row",
+             _renderer(gridplot([[_fig((528, 384)), _fig((528, 384))]]),
+                       [{}, {}], {"layout": "1 2"}),
+             (None, 16, 384 / 528 / 2, "")),
+            ("tabs",
+             _renderer(Tabs(tabs=[TabPanel(child=_fig((528, 264)),
+                                           title="a")]), [{}, {}]),
+             (None, 16, 0.5, "")),
+            ("KPI only",
+             _renderer(column(Div(text="k")), [], kpis=[{"name": "k"}]),
+             (None, 600, 0.0, "")),
+            ("titled build, subtitle, a KPI and a top filter",
+             _renderer(column(Div(text="k"), _fig((528, 384))), [{}],
+                       {"title": "T", "subtitle": "S",
+                        "filters": [{"varname": "x"}],
+                        "filterposition": "top"},
+                       kpis=[{"name": "k"}]),
+             (None, 16 + 40 + 40 + 140 + 90, 384 / 528, "T")),
+            ("a left filter adds no band",
+             _renderer(_fig((528, 384)), [{}, {}],
+                       {"filters": [{"varname": "x"}],
+                        "filterposition": "left"}),
+             (None, 16, 384 / 528, "")),
+            ("an untitled graph",
+             _renderer(_fig((528, 384)), [{"graph_options": {}}]),
+             (None, 16, 384 / 528, "")),
+            ("a by() graph",
+             _renderer(gridplot([[_fig(gsize=(5.5, 4.0)),
+                                  _fig(gsize=(5.5, 4.0))]]),
+                       [{"graph_options": {"by": "foreign"}}]),
+             (None, 16, 4.0 / 5.5, "")),
+            ("a by() graph with xsize() and ysize()",
+             _renderer(gridplot([[_fig(gsize=(5.5, 4.0))]]),
+                       [{"graph_options": {"by": "foreign", "xsize": "6",
+                                           "ysize": "3"}}]),
+             (None, 16, 0.5, "")),
+            ("a long title with a newline is folded and cut",
+             _renderer(_fig((528, 384)),
+                       [{"graph_options": {"title": '"' + "a\nb " * 100 +
+                                           '"'}}]),
+             (None, 16, 384 / 528, ("a b " * 100).strip()[:200])),
+        ]
+        for why, ren, (w, h, pw, title) in rows:
+            got = dr._dash_nb_measure(ren, out)
+            assert got["path"] == os.path.realpath(out), why
+            assert (got["width"], got["height"], got["title"]) == \
+                (w, h, title), why
+            assert got["per_width"] == pytest.approx(pw), why
+
+    def test_main_body_records_in_the_export_module(self, monkeypatch,
+                                                    tmp_path):
+        import test_default_axes as tda
+        _tag, sp, dp = tda._write(tda._spec(tda._SC))
+        for kernel in (True, False):
+            fake = types.ModuleType("_dash_render_export")
+            fake._DASH_NB_STATE = {"last": None, "queue": []}
+            fake._dash_nb_kernel = (lambda k=kernel: k)
+            monkeypatch.setitem(sys.modules, "_dash_render_export", fake)
+            out = str(tmp_path / ("p%d.html" % kernel))
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                dr._dash_main_body(sp, dp, out, "standalone", None, False,
+                                   False)
+            last = fake._DASH_NB_STATE["last"]
+            if kernel:
+                assert last["path"] == os.path.realpath(out)
+                assert last["width"] is None and last["per_width"] > 0
+            else:
+                assert last is None
+
+
+# ---------------------------------------------------------------------------
+# TR-51-04.5: the queue
+# ---------------------------------------------------------------------------
+def _page_file(tmp_path, name="p.html", text="<html>page é</html>"):
+    p = tmp_path / name
+    p.write_text(text, encoding="utf-8")
+    return str(p), text
+
+
+class TestQueue:
+    def test_reads_bytes_now(self, state, monkeypatch, tmp_path):
+        _no_ipython(monkeypatch)
+        path, text = _page_file(tmp_path)
+        n = dr._dash_nb_queue(path, "graph", "embed")
+        os.unlink(path)
+        assert n == len(text)
+        (entry,) = state["queue"]
+        assert entry["page"] == text and entry["mode"] == "embed"
+
+    def test_bad_kind_or_mode(self, state, tmp_path):
+        path, _ = _page_file(tmp_path)
+        for kind, mode in (("graphs", "embed"), ("graph", "browser"),
+                           ("", "")):
+            with pytest.raises(ValueError):
+                dr._dash_nb_queue(path, kind, mode)
+        assert state["queue"] == []
+
+    def test_unreadable_page_turns_to_text(self, state, monkeypatch,
+                                           tmp_path):
+        _no_ipython(monkeypatch)
+        assert dr._dash_nb_queue(str(tmp_path / "gone.html"), "graph",
+                                 "embed") == 0
+        (entry,) = state["queue"]
+        assert entry["mode"] == "text" and entry["page"] is None
+
+    def test_calls_the_hook(self, state, monkeypatch, tmp_path):
+        calls = []
+        monkeypatch.setattr(dr, "_dash_nb_hook", lambda: calls.append(1))
+        path, _ = _page_file(tmp_path)
+        assert dr._dash_nb_queue(path, "build", "text") == 0
+        assert calls == [1]
+        assert state["queue"][0]["page"] is None
+
+    def test_saved_is_the_path_as_given(self, state, monkeypatch, tmp_path):
+        _no_ipython(monkeypatch)
+        monkeypatch.chdir(tmp_path)
+        _page_file(tmp_path, "q.html")
+        prev = tmp_path / dr._dash_root_name() / "previews"
+        prev.mkdir(parents=True)
+        pp, _ = _page_file(prev, "q1.html")
+        rows = [("q.html", "graph", "q.html"),
+                (pp, "graph", ""),
+                (pp, "build", pp),
+                ("q.html", "build", "q.html")]
+        for path, kind, saved in rows:
+            state["queue"] = []
+            dr._dash_nb_queue(path, kind, "text")
+            assert state["queue"][0]["saved"] == saved, (path, kind)
+
+    def test_uses_the_measured_frame(self, state, monkeypatch, tmp_path):
+        _no_ipython(monkeypatch)
+        path, _ = _page_file(tmp_path)
+        state["last"] = {"path": os.path.realpath(path), "width": 592,
+                         "height": 400, "per_width": 0.0, "title": "T"}
+        dr._dash_nb_queue(path, "graph", "embed")
+        other, _ = _page_file(tmp_path, "o.html")
+        dr._dash_nb_queue(other, "build", "embed")
+        a, b = state["queue"][-2:]
+        assert (a["width"], a["height"], a["title"]) == (592, 400, "T")
+        assert (b["width"], b["height"], b["per_width"], b["title"]) == \
+            (None, 600, 0.0, "")
+
+
+# ---------------------------------------------------------------------------
+# TR-51-04.6, TR-51-04.7
+# ---------------------------------------------------------------------------
+class TestFlush:
+    def test_order_and_empties(self, state, monkeypatch, tmp_path):
+        shown = _ipython(monkeypatch, _shell(events=False))
+        pages = []
+        for i, kind in enumerate(("graph", "build", "build")):
+            path, text = _page_file(tmp_path, "p%d.html" % i,
+                                    "<p>page %d</p>" % i)
+            pages.append(text)
+            dr._dash_nb_queue(path, kind, "embed")
+        assert dr._dash_nb_flush() == 3
+        assert state["queue"] == []
+        assert [raw for _b, raw in shown] == [True] * 3
+        for (bundle, _raw), text in zip(shown, pages):
+            assert set(bundle) == {"text/html", "text/plain"}
+            assert html.escape(text, quote=True) in bundle["text/html"]
+        assert dr._dash_nb_flush() == 0
+
+    def test_empty_is_a_no_op(self, state, monkeypatch):
+        _no_ipython(monkeypatch)
+        assert dr._dash_nb_flush() == 0
+        assert "IPython" not in sys.modules
+
+
+class TestHook:
+    def test_registered_once(self, monkeypatch):
+        sh = _shell()
+        _ipython(monkeypatch, sh)
+        dr._dash_nb_hook()
+        dr._dash_nb_hook()
+        assert [n for n, _fn in sh.events.registered] == ["post_execute"]
+        assert sh._dash_nb_hooked is True
+
+    def test_resolves_the_live_module(self, monkeypatch):
+        sh = _shell()
+        _ipython(monkeypatch, sh)
+        dr._dash_nb_hook()
+        (_n, cb), = sh.events.registered
+        calls = []
+        fake = types.ModuleType("_dash_render_export")
+        fake._dash_nb_flush = lambda: calls.append("fake")
+        monkeypatch.setitem(sys.modules, "_dash_render_export", fake)
+        cb()
+        assert calls == ["fake"]
+        monkeypatch.delitem(sys.modules, "_dash_render_export")
+        cb()                      # no module: nothing, no error
+        assert calls == ["fake"]
+
+    def test_no_shell(self, monkeypatch):
+        _no_ipython(monkeypatch)
+        assert dr._dash_nb_hook() is None
+        _ipython(monkeypatch, None)
+        assert dr._dash_nb_hook() is None
+        sh = _shell(events=False)
+        _ipython(monkeypatch, sh)
+        dr._dash_nb_hook()
+        assert not hasattr(sh, "_dash_nb_hooked")
+
+
+# ---------------------------------------------------------------------------
+# A-3 (b): the toolbar of a page rendered in a kernel is always shown
+# ---------------------------------------------------------------------------
+def _sfi(monkeypatch, value):
+    sfi = types.ModuleType("sfi")
+    sfi.Macro = types.SimpleNamespace(
+        getGlobal=lambda name: value if name == "dash_nbdisplay" else "")
+    monkeypatch.setitem(sys.modules, "sfi", sfi)
+
+
+def _grid_toolbars(renderer):
+    from bokeh.models import GridPlot
+    return [m.toolbar.autohide
+            for m, inside in dr._dash_layout_walk(renderer._last_layout_root)
+            if isinstance(m, GridPlot) and not inside]
+
+
+class TestKernelToolbar:
+    def test_autohide_off_in_a_kernel(self, monkeypatch):
+        import test_default_axes as tda
+        rows = [("no kernel", None, None, [True]),
+                ("a kernel, embed", _shell(), "", [False]),
+                ("a kernel, text", _shell(), "text", [False]),
+                ("a kernel, browser", _shell(), "browser", [True])]
+        for why, sh, mode, want in rows:
+            if sh is None:
+                _no_ipython(monkeypatch)
+                monkeypatch.delitem(sys.modules, "sfi", raising=False)
+            else:
+                _ipython(monkeypatch, sh)
+                _sfi(monkeypatch, mode)
+            r = tda._saved(tda._spec(tda._SC))
+            assert _grid_toolbars(r) == want, why
+
+    def test_the_rows(self, monkeypatch):
+        rows = [(None, None, True), (_shell(), None, False),
+                (_shell(), "", False), (_shell(), "browser", True),
+                (_shell(kernel=False), "", True)]
+        for sh, mode, want in rows:
+            if sh is None:
+                _no_ipython(monkeypatch)
+            else:
+                _ipython(monkeypatch, sh)
+            if mode is None:
+                monkeypatch.delitem(sys.modules, "sfi", raising=False)
+            else:
+                _sfi(monkeypatch, mode)
+            assert dr._dash_nb_autohide() is want, (sh, mode)
+
+
+class TestRerenderScript:
+    def test_every_saved_page_carries_it_by_hash(self):
+        import test_default_axes as tda
+        _tag, sp, dp = tda._write(tda._spec(tda._SC))
+        bs = tda._spec(tda._SC)
+        bs["build_options"]["layout"] = "bs"
+        _tag2, sp2, dp2 = tda._write(bs)
+        for s, d in ((sp, dp), (sp2, dp2)):
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                page = dr.DashRenderer(s, d).render()
+            assert page.count(dr._DASH_TOOLBAR_RERENDER_SCRIPT) == 1
+            (h,) = dr._dash_script_hashes(dr._DASH_TOOLBAR_RERENDER_SCRIPT)
+            assert "'sha256-%s'" % h in page.split("</head>", 1)[0]

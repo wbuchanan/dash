@@ -321,7 +321,8 @@ class TestTheChecksReachEveryScript:
         # 82 -> 83: test_wp47_truth.cscript (WP-47 W0).
         # 83 -> 84: test_wp49_truth.cscript (WP-49 W0).
         # 84 -> 85: test_wp51_truth.cscript (WP-51 W0).
-        assert len(_CSCRIPTS) == 85, (
+        # 85 -> 86: test_notebook.cscript (WP-51 NB-3).
+        assert len(_CSCRIPTS) == 86, (
             f"{len(_CSCRIPTS)} .cscript files found in {_HERE}"
         )
 
