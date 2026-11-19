@@ -1029,6 +1029,7 @@ Twoway graphs in Jupyter notebooks, drawn by dash, following a suggestion by Phi
 - Notebook notices and notes: a notice the first time dash is used in a kernel, and below the graphs a note naming each line, as the notebook numbers it, whose graph export, combine, save or display was skipped, that runs a do-file, or that defines a program dash draws, with the way back to Stata's twoway (WP-51, NB-6).
 - dash notebook loads the %dash and %%dash magics in a notebook cell; dash notebook, on also turns the switch on (WP-51, NB-7)
 - dash_setup, notebook and notebook(on) load the magics in every new notebook kernel, with the switch off or on; dash_setup, nonotebook removes that (WP-51, NB-8)
+- dash_setup run in a notebook installs dash's packages into the notebook's own Python and names it (WP-51, NB-9)
 
 ### Fixed in WP-50
 

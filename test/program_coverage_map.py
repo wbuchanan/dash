@@ -475,7 +475,13 @@ COVERAGE = {
                        "test_program_coverage.cscript:PC-19",
                        "test_program_coverage.cscript:PC-23",
                        "test_setup_honesty.cscript:HON-14",
-                       "test_program_coverage.cscript:PEP-08"),
+                       "test_program_coverage.cscript:PEP-08",
+                       # WP-51 NB-8, NB-9: the notebook preference, the
+                       # notebook's names (P4-26, A-1) and the kernel's
+                       # Python with venv() refused.
+                       "test_notebook.cscript:Q5106-4",
+                       "test_notebook.cscript:Q5106-9",
+                       "test_notebook.cscript:Q5106-11"),
         "_dash_pymin": ("test_setup_python_gate.cscript",
                         "test_program_coverage.cscript:PC-16"),
         "_dash_pyver_ok": ("test_setup_python_gate.cscript",

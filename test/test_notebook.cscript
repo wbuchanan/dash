@@ -21,6 +21,8 @@
 *! Q5104-12 (dash serve in a kernel, P4-5)
 *! Q5106-1 .. Q5106-3, Q5106-8, Q5106-10 (dash notebook, WP-51 NB-7)
 *! Q5106-4 .. Q5106-7 (dash_setup's notebook preference, WP-51 NB-8)
+*! Q5106-9, Q5106-11 (dash_setup in a kernel and the notebook's names,
+*! WP-51 NB-9)
 *!
 *! Usage:  do test/test_notebook.cscript
 *! Version: 1.0  19nov2026
@@ -514,8 +516,69 @@ assert r(count) == 3
 capture confirm file "`q4f'"
 assert _rc != 0
 display "Q5106-6 PASS: two notebook options, one with venv(), and notebook(off) are refused, r(198)"
+
+// ================================================================
+// Q5106-9, Q5106-11 -- dash_setup in a kernel (WP-51 NB-9)
+// ================================================================
+// Q5106-9 (P4-26, trial M4, A-1): a do-file's python: runs in __main__,
+// the namespace a notebook's cell shares; dash_setup.ado's own python:
+// lines run in __stata_dash_setup_ado__, a dict Stata keeps there for the
+// ado-file (measured 19nov2026).  So the user's own os and _im keep their
+// values through a dash_setup that ends well, one refused before Python
+// runs and one refused after the lib has loaded, and __main__ gains no
+// name but that dict.
+python: _q9_before = set(globals())
+python: os = "mine"
+python: _im = 5
+local q9d "`nbwork'/q9/x"
+python: __import__("os").makedirs(__import__("sfi").Macro.getLocal("q9d"), exist_ok=True)
+python: open(__import__("os").path.join(__import__("sfi").Macro.getLocal("q9d"), "f"), "w").close()
+capture dash_setup, nonotebook
+local q9a = _rc
+python: __import__("sfi").Macro.setLocal("q9a1", "1" if (os, _im) == ("mine", 5) and "_dsl_iu" not in globals() else "0")
+capture dash_setup, notebook nonotebook
+local q9b = _rc
+python: __import__("sfi").Macro.setLocal("q9b1", "1" if (os, _im) == ("mine", 5) else "0")
+capture dash_setup, venv("`q9d'")
+local q9c = _rc
+python: __import__("sfi").Macro.setLocal("q9c1", "1" if (os, _im) == ("mine", 5) and not any(k.startswith(("_dsl_", "_dash_")) for k in set(globals()) - _q9_before) else "0")
+python: __import__("sfi").Macro.setLocal("q9new", " ".join(sorted(set(globals()) - _q9_before - {"_q9_before", "os", "_im"})))
+python: import os
+python: del _im, _q9_before
+python: __import__("shutil").rmtree(__import__("os").path.dirname(__import__("sfi").Macro.getLocal("q9d")), True)
+assert `q9a' == 0 & `q9b' == 198 & `q9c' == 198
+assert "`q9a1'" == "1" & "`q9b1'" == "1" & "`q9c1'" == "1"
+assert inlist("`q9new'", "", "__stata_dash_setup_ado__")
+display "Q5106-9 PASS: dash_setup leaves the notebook's own os and _im as they were, and adds no name but its own dict"
+
+// Q5106-11: in the fake kernel, dash_setup names the notebook's Python
+// and refuses venv() before the path is checked (D-51-06.g), r(198); no
+// process starts.
+local q11d "`nbwork'/q11/x"
+python: __import__("os").makedirs(__import__("sfi").Macro.getLocal("q11d"), exist_ok=True)
+python: open(__import__("os").path.join(__import__("sfi").Macro.getLocal("q11d"), "f"), "w").close()
+python: __import__("sfi").Macro.setLocal("q11x", __import__("sys").executable)
+nb_fake_kernel on
+local q11log "`nbwork'/q5106_11.log"
+log using "`q11log'", text replace name(q5106_11)
+capture noisily dash_setup, venv("`q11d'")
+local q11rc = _rc
+log close q5106_11
+nb_fake_kernel off
+python: __import__("shutil").rmtree(__import__("os").path.dirname(__import__("sfi").Macro.getLocal("q11d")), True)
+assert `q11rc' == 198
+cert_log_has "`q11log'", needle("dash_setup: installing into this notebook's Python, `q11x'.")
+assert r(count) == 1
+cert_log_has "`q11log'", needle("dash_setup: venv() makes a Python Stata links to; in a notebook, dash_setup installs into this notebook's Python instead.")
+assert r(count) == 1
+cert_log_has "`q11log'", needle("venv() ............")
+assert r(found) == 0
+cert_log_has "`q11log'", needle("python set exec")
+assert r(found) == 0
+display "Q5106-11 PASS: in a kernel dash_setup names the notebook's Python and refuses venv(), r(198)"
 python: [__import__("os").environ.pop("IPYTHONDIR", None) if _q4_old is None else __import__("os").environ.__setitem__("IPYTHONDIR", _q4_old)].clear()
 python: del _q4_old
+python: __import__("shutil").rmtree(__import__("sfi").Macro.getLocal("q4ipy"), True)
 
 // ----------------------------------------------------------------
 // Done

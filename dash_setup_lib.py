@@ -964,17 +964,52 @@ def remove_startup(folder):
 # as its locals, environment text printed as plain text.  None raises.
 # ---------------------------------------------------------------------------
 
+def in_kernel(modules=None):
+    """True when an IPython kernel runs this Python, so Stata runs inside a
+    notebook (WP-51 NB-9): dash_render.py's _dash_nb_kernel rule, written
+    again because this module must run with bokeh missing.  *modules* is
+    sys.modules unless given.  It never imports IPython; any exception from
+    get_ipython counts as no kernel."""
+    m = (sys.modules if modules is None else modules).get("IPython")
+    if m is None:
+        return False
+    try:
+        ip = m.get_ipython()
+    except Exception:
+        return False
+    return ip is not None and getattr(ip, "kernel", None) is not None
+
+
 def _linked():
     """(resolved interpreter or None, c(python_exec) as Stata holds it).
     With no Python set, the one Stata found and is running: sys.executable
-    (WP-36 plat:PT-1)."""
+    (WP-36 plat:PT-1).  In a notebook kernel, the kernel's own Python,
+    sys.executable, whatever c(python_exec) says (WP-51 NB-9): Stata's
+    python: is the kernel's interpreter there."""
     import sfi
     import sys
     raw = sfi.SFIToolkit.macroExpand("\x60c(python_exec)'")
+    if in_kernel():
+        return (sys.executable or None), raw
     pwd = sfi.SFIToolkit.macroExpand("\x60c(pwd)'")
     if not raw:
         return (sys.executable or None), raw
     return resolve_exe(raw, pwd), raw
+
+
+def stata_kernel():
+    """Sets the local ds_kernel ("1" in a notebook kernel, else "0"); in a
+    kernel prints the one line naming the Python dash_setup installs into
+    (WP-51 NB-9, PD-51.14).  Nothing persistent is changed."""
+    import sfi
+    k = "0"
+    try:
+        if in_kernel():
+            k = "1"
+            print("dash_setup: installing into this notebook's Python, %s." % sys.executable)
+    except Exception as exc:
+        _internal(exc)
+    sfi.Macro.setLocal("ds_kernel", k)
 
 
 def _internal(exc):

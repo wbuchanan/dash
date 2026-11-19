@@ -1962,6 +1962,9 @@ SETUP_FUNCTIONS = {
     "write_startup": "test/test_notebook_setup.py::TestStartupFile::test_write_then_remove",
     "remove_startup": "test/test_notebook_setup.py::TestStartupFile::test_write_then_remove",
     "stata_notebook": "test/test_notebook_setup.py::TestStartupFile::test_stata_notebook_lines",
+    # WP-51 NB-9: dash_setup in a kernel installs into the kernel's Python.
+    "in_kernel": "test/test_notebook_setup.py::TestKernelInstall::test_in_kernel_agrees_with_the_renderer",
+    "stata_kernel": "test/test_notebook_setup.py::TestKernelInstall::test_stata_kernel_line",
 }
 
 

@@ -195,13 +195,32 @@ program define dash_setup, rclass
                 installed(`"`installed_now'"')
         exit 198
     }
+    // WP-51 NB-9 (PD-51.14): in a notebook kernel Stata's python: is the
+    // kernel's own interpreter (trial M1, M12), so dash_setup installs into
+    // it, sys.executable, and names it on one line, in place of the line
+    // naming the Python Stata found.  venv() makes a Python for Stata to
+    // link to, which a notebook's kernel fixes, so it is refused there
+    // before its path is checked.  Nothing persistent is changed.  Outside
+    // a kernel nothing is printed.  The lib is loaded quietly here: a
+    // missing one is reported by the steps below, as before.
+    // WP-51 NB-9: the kernel's Python
+    local ds_kernel 0
+    capture quietly _dash_setup_lib
+    if _rc == 0 & r(ok) == 1 {
+        python: import sys; sys.modules["_dash_setup_lib"].stata_kernel()
+    }
+    if "`ds_kernel'" == "1" & `"`venv'"' != "" {
+        display as error "dash_setup: venv() makes a Python Stata links to; in a notebook, dash_setup installs into this notebook's Python instead."
+        exit 198
+    }
+    // WP-51 NB-9: end of the kernel's Python
     _dash_pyver_ok "`pyver'" "`c_pymin'"
     local pyok = r(ok)
     if `pyok' == 1 {
         display as text "  Python ............. {res}OK{txt} (version `pyver')"
         // With no Python set, the one Stata found (WP-36 plat:PT-1).
         mata: st_local("pyfound", c("python_exec") == "" ? "1" : "0")
-        if "`pyfound'" == "1" {
+        if "`pyfound'" == "1" & "`ds_kernel'" != "1" {
             mata: display("    the Python Stata found: " + st_local("pyexe"), 1)
         }
     }

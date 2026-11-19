@@ -571,3 +571,88 @@ class TestStartupFile:
         with open(path, encoding="utf-8") as fh:
             assert fh.read() == lib.startup_text(
                 os.path.join(str(tmp_path), "dash_magic.py"), True, path)
+
+
+# ---------------------------------------------------------------------------
+# NB-9: dash_setup in a kernel installs into the kernel's Python
+# ---------------------------------------------------------------------------
+_SETUP_ADO = os.path.join(_ROOT, "dash_setup.ado")
+_KERNEL = ("// WP-51 NB-9: the kernel's Python",
+           "// WP-51 NB-9: end of the kernel's Python")
+
+
+def _ipython_rows(monkeypatch):
+    """(why, install, want): each installs a fake IPython state."""
+    def none(m):
+        m.delitem(sys.modules, "IPython", raising=False)
+
+    def mod(shell=None, raises=False, getter=True):
+        def install(m):
+            ip = types.ModuleType("IPython")
+            if getter:
+                def get_ipython():
+                    if raises:
+                        raise RuntimeError("no shell")
+                    return shell
+                ip.get_ipython = get_ipython
+            m.setitem(sys.modules, "IPython", ip)
+        return install
+
+    return [
+        ("no IPython", none, False),
+        ("IPython is None", lambda m: m.setitem(sys.modules, "IPython", None), False),
+        ("get_ipython() is None", mod(None), False),
+        ("a shell without kernel", mod(types.SimpleNamespace()), False),
+        ("a shell with kernel", mod(_Shell()), True),
+        ("get_ipython raises", mod(_Shell(), raises=True), False),
+        ("no get_ipython", mod(getter=False), False),
+    ]
+
+
+class TestKernelInstall:
+    def test_in_kernel_agrees_with_the_renderer(self, lib, monkeypatch):
+        sys.path.insert(0, _ROOT)
+        try:
+            import dash_render as dr
+        finally:
+            sys.path.remove(_ROOT)
+        for why, install, want in _ipython_rows(monkeypatch):
+            with monkeypatch.context() as m:
+                install(m)
+                assert dr._dash_nb_kernel() is want, why
+                assert lib.in_kernel() is want, why
+                assert lib.in_kernel(dict(sys.modules)) is want, why
+        assert lib.in_kernel({}) is False
+
+    def test_linked_is_the_kernel_python(self, lib, monkeypatch, tmp_path):
+        _FakeSfi(monkeypatch, exec_="/opt/x/bin/python3", pwd=str(tmp_path))
+        monkeypatch.delitem(sys.modules, "IPython", raising=False)
+        assert lib._linked() == ("/opt/x/bin/python3", "/opt/x/bin/python3")
+        _fake_ipython(monkeypatch, _Shell())
+        assert lib._linked() == (sys.executable, "/opt/x/bin/python3")
+        _FakeSfi(monkeypatch, exec_="", pwd=str(tmp_path))
+        assert lib._linked() == (sys.executable, "")
+
+    def test_stata_kernel_line(self, lib, monkeypatch, capsys):
+        sfi = _FakeSfi(monkeypatch)
+        monkeypatch.delitem(sys.modules, "IPython", raising=False)
+        lib.stata_kernel()
+        assert capsys.readouterr().out == "" and sfi.loc["ds_kernel"] == "0"
+        _fake_ipython(monkeypatch, _Shell())
+        lib.stata_kernel()
+        assert capsys.readouterr().out == (
+            "dash_setup: installing into this notebook's Python, "
+            + sys.executable + ".\n")
+        assert sfi.loc["ds_kernel"] == "1"
+
+    def test_no_persistent_call(self, lib):
+        import inspect
+        body = _program_lines(_SETUP_ADO, "dash_setup")
+        branch = _between(body, *_KERNEL)
+        assert any("stata_kernel()" in ln for ln in branch), branch
+        assert any("venv() makes a Python Stata links to" in ln for ln in branch), branch
+        texts = ["\n".join(branch)] + [inspect.getsource(f) for f in
+                                       (lib.in_kernel, lib.stata_kernel, lib._linked)]
+        for text in texts:
+            for bad in ("set exec", "perm=True", "graph set", "permanently"):
+                assert bad not in text, (bad, text[:200])
