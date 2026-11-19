@@ -2015,5 +2015,8 @@ DASH_MAGIC_FUNCTIONS = {
     "_ran_events": _MI + "TestRanEvents::test_rows",
     "_read_skips": _MI + "TestRanEvents::test_rows",
     "_unhook": _MI + "TestLoad::test_loading_twice_registers_one_callback",
+    "_lines_above": _MI + "TestCellForm::test_blank_lines_above_the_magic_count_as_the_notebook_counts",
+    "_before_cell_for": _MI + "TestCellForm::test_blank_lines_above_the_magic_count_as_the_notebook_counts",
+    "_before_cell_for.<locals>._before_cell": _MI + "TestCellForm::test_blank_lines_above_the_magic_count_as_the_notebook_counts",
     "skip_messages": _MI + "TestSkipMessages::test_order_and_failure",
 }

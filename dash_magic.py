@@ -916,7 +916,9 @@ def _dash(shell, line, cell, local_ns):
 def _run(shell, mode, flags, text, local_ns):
     """Rewrite *text* and run it through pystata's own magic, found now
     (D-51-05.i); *flags* None means a line form.  A cell's body is
-    numbered from line 2, the %%-line being line 1 (P4-1).  The queued
+    numbered from line 2, the %%-line being line 1 (P4-1), plus the blank
+    lines IPython dropped above the %%-line, which the notebook numbers
+    (``shell._dash_magic_above``, set by the pre_run_cell callback).  The queued
     pages are shown after the run, also when it fails; a failed cell
     gets back the grshow pystata's -nogr left changed (D-51-05.n).  A
     flush that fails after a good run raises its error last.
@@ -933,7 +935,9 @@ def _run(shell, mode, flags, text, local_ns):
     if fn is None:
         print(NO_PYSTATA)
         return None
-    result = rewrite_cell(text, first_line=2) if cell else rewrite_line(text)
+    above = getattr(shell, "_dash_magic_above", 0) if cell else 0
+    result = rewrite_cell(text, first_line=2 + (above if isinstance(
+        above, int) else 0)) if cell else rewrite_line(text)
     notice = _first_use_notice(mode)
     if notice is not None:
         print(notice)
@@ -1065,13 +1069,38 @@ def _after_cell_for(shell):
     return _after_cell
 
 
+def _lines_above(raw):
+    """The blank lines above a cell's first line when that line is a %%
+    magic line, else 0.  IPython drops them (its leading_empty_lines
+    cleanup) before the magic runs, but the notebook numbers them (P4-1);
+    a line counts as blank as IPython counts it: empty or whitespace."""
+    for i, line in enumerate((raw or "").splitlines()):
+        if line and not line.isspace():
+            return i if line.startswith("%%") else 0
+    return 0
+
+
+def _before_cell_for(shell):
+    """The pre_run_cell callback that records, on *shell*, the blank lines
+    above the cell's %% line (``_dash_magic_above``), read from the raw
+    cell IPython hands it, before any transformer has run.  It reads no
+    module global."""
+    def _before_cell(info=None):
+        shell._dash_magic_above = _lines_above(getattr(info, "raw_cell", ""))
+    _before_cell._dash_magic_before = True
+    return _before_cell
+
+
 def _unhook(ip):
-    """Unregister every post_execute callback dash_magic registered on
-    *ip* (marked ``_dash_magic_after``)."""
+    """Unregister every post_execute and pre_run_cell callback dash_magic
+    registered on *ip* (marked ``_dash_magic_after`` and
+    ``_dash_magic_before``)."""
     callbacks = getattr(getattr(ip, "events", None), "callbacks", {})
-    for cb in list(callbacks.get("post_execute", ())):
-        if getattr(cb, "_dash_magic_after", False):
-            ip.events.unregister("post_execute", cb)
+    for event, mark in (("post_execute", "_dash_magic_after"),
+                        ("pre_run_cell", "_dash_magic_before")):
+        for cb in list(callbacks.get(event, ())):
+            if getattr(cb, mark, False):
+                ip.events.unregister(event, cb)
 
 
 def load_ipython_extension(ip):
@@ -1094,6 +1123,7 @@ def load_ipython_extension(ip):
     after = _after_cell_for(ip)
     ip.events.register("post_execute", after)
     ip._dash_magic_after = after
+    ip.events.register("pre_run_cell", _before_cell_for(ip))
 
 
 def unload_ipython_extension(ip):
@@ -1101,7 +1131,8 @@ def unload_ipython_extension(ip):
     magic and the post_execute callback dash_magic registered, and turn
     the switch off; a second call does nothing."""
     _unhook(ip)
-    for name in ("_dash_magic_after", "_dash_magic_pending"):
+    for name in ("_dash_magic_after", "_dash_magic_pending",
+                 "_dash_magic_above"):
         if name in vars(ip):
             delattr(ip, name)
     cleanup = ip.input_transformers_cleanup

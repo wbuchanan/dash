@@ -219,6 +219,27 @@ class TestCellForm:
         assert [c[1] for c in nb.calls] == [
             "dash scatter mpg weight\n_dash_skip 3 graph export x.png\n"]
 
+    def test_blank_lines_above_the_magic_count_as_the_notebook_counts(
+            self, shell, nb, capsys):
+        """P4-1 (maintainer, 19nov2026): IPython drops blank lines above a
+        %% line before the magic runs, but the notebook numbers them, so
+        the notes count them too, in a %%dash cell and in a switched
+        %%stata cell."""
+        body = "scatter mpg weight\ngraph export x.png\n"
+        rows = (("%%dash\n", False, 3), ("\n%%dash\n", False, 4),
+                ("\n \n\t\n%%dash\n", False, 6), ("\n\n%%stata\n", True, 5))
+        for head, switch, n in rows:
+            dm.set_switch(switch, announce=False)
+            nb.calls.clear()
+            out = _cell(shell, capsys, head + body)
+            assert [c[1] for c in nb.calls] == [
+                "dash scatter mpg weight\n_dash_skip %d graph export x.png\n"
+                % n], head
+            assert "graph export on line %d was skipped" % n in out, head
+        dm.set_switch(False, announce=False)
+        assert dm._lines_above("\n\nx = 1\n%%dash\n") == 0
+        assert dm._lines_above("") == 0
+
     def test_a_failed_nogr_cell_restores_grshow(self, shell, nb, capsys):
         nb.fail = True
         out = _cell(shell, capsys, "%%dash -nogr\nscatter mpg weight\n")
