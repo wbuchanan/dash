@@ -342,3 +342,10 @@ Source: `../research/trial-run.md` (commits `c659cfcb` and the rulings commit). 
 **Checkpoint closed (51-01-10, 19nov2026).**  Every check has the maintainer's answer, in `../research/trial-run.md`'s Maintainer checks.  The covered line, its trust wording, the sizes, sideways scrolling, scrolling back, the dark theme, the PNG save, and Firefox and Safari behave as the index expects.  The one finding is A-3.  Batch 51.1 may start.
 
 **Manifest Owns addition (A-3).**  51-04 also owns `_dash_one_toolbar`'s autohide and the toolbar re-render script in the saved page, with the CSP hash and digest pins that script moves.
+
+## Batch 51.1 rulings (maintainer, 19nov2026)
+
+| Id | Ruling | Applied in |
+|---|---|---|
+| Q-3 | Stata users type commands in lower case.  The rewrite and the skips touch lower-case words only (M2 stands), and capitalised spellings are not handled.  51-03 measured that, on this Mac's case-insensitive file system, Stata also runs `Graph twoway`, `graph Twoway` and `Graph export`; that measurement stays a fixture row and needs no other action (it answers D-51-03.b).  The help says nothing about letter case, so 51-08 drops its "lower case only" phrase (TR-51-08 item 4). | 51-03 (landed as built), 51-08 |
+| Q-4 | Plot types are lower case only: dash keeps refusing `Scatter` and other capitalised plot types (r(198)), as it does today.  In a dash cell, `twoway Scatter ...` stops with that refusal and M10's way-back note.  This is not documented. | 51-08 (no help text) |
