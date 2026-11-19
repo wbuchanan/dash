@@ -57,7 +57,8 @@ sys.path.insert(0, _HERE)
 
 import fncov_reach  # noqa: E402
 import fncov_report as fr  # noqa: E402
-from function_test_map import DEAD, FUNCTIONS, SETUP_FUNCTIONS, TEST_ONLY  # noqa: E402
+from function_test_map import (DASH_MAGIC_FUNCTIONS, DEAD, FUNCTIONS,  # noqa: E402
+                               SETUP_FUNCTIONS, TEST_ONLY)
 
 _RENDER = os.path.join(_ROOT, "dash_render.py")
 _NODE = re.compile(r"^test/(test_\w+\.py)::(\w+)(?:::(\w+))?$")
@@ -266,6 +267,41 @@ def test_every_dash_setup_lib_function_names_its_test():
         sorted(names - set(SETUP_FUNCTIONS)), sorted(set(SETUP_FUNCTIONS) - names))
     bad = []
     for key, node in sorted(SETUP_FUNCTIONS.items()):
+        m = _NODE.match(node)
+        if not m or not m.group(3):
+            bad.append("%s: %r is not test/test_x.py::Class::test" % (key, node))
+            continue
+        if (m.group(2), m.group(3)) not in _defs_of("test/" + m.group(1)):
+            bad.append("%s: %s does not exist" % (key, node))
+    assert not bad, "\n".join(bad)
+
+
+def test_every_dash_magic_function_names_its_test():
+    """dash_magic.py (WP-51) is held as dash_setup_lib.py is: every function
+    and method it defines, by qualified name (<locals> included), is a key
+    of DASH_MAGIC_FUNCTIONS, and each names a test that exists."""
+    path = os.path.join(_ROOT, "dash_magic.py")
+    with open(path, encoding="utf-8") as fh:
+        tree = ast.parse(fh.read())
+    names = set()
+
+    def walk(node, prefix):
+        for n in ast.iter_child_nodes(node):
+            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                names.add(prefix + n.name)
+                walk(n, prefix + n.name + ".<locals>.")
+            elif isinstance(n, ast.ClassDef):
+                walk(n, prefix + n.name + ".")
+            else:
+                walk(n, prefix)
+    walk(tree, "")
+    assert len(names) >= 10, sorted(names)
+    assert "rewrite_cell" in names
+    assert names == set(DASH_MAGIC_FUNCTIONS), (
+        sorted(names - set(DASH_MAGIC_FUNCTIONS)),
+        sorted(set(DASH_MAGIC_FUNCTIONS) - names))
+    bad = []
+    for key, node in sorted(DASH_MAGIC_FUNCTIONS.items()):
         m = _NODE.match(node)
         if not m or not m.group(3):
             bad.append("%s: %r is not test/test_x.py::Class::test" % (key, node))

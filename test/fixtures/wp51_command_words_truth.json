@@ -1,0 +1,2928 @@
+{
+ "_meta": {
+  "born_date": "04 Nov 2026",
+  "dash_commit": "b48f28259c65480d41eab09efa1696558e89a6a1",
+  "extracted": "19 Nov 2026 07:30:02",
+  "source": "scripts/extract_wp51_truth.do",
+  "stata_version": "19.5"
+ },
+ "bare.line": {
+  "cmd": "line",
+  "effect": null,
+  "group": "bare",
+  "lines": [
+   "graph specification required"
+  ],
+  "rc": 198,
+  "word": "line"
+ },
+ "bare.sc": {
+  "cmd": "sc",
+  "effect": null,
+  "group": "bare",
+  "lines": [
+   "graph specification required"
+  ],
+  "rc": 198,
+  "word": "sc"
+ },
+ "bare.scatter": {
+  "cmd": "scatter",
+  "effect": null,
+  "group": "bare",
+  "lines": [
+   "graph specification required"
+  ],
+  "rc": 198,
+  "word": "scatter"
+ },
+ "bare.tsline": {
+  "cmd": "tsline",
+  "effect": null,
+  "group": "bare",
+  "lines": [
+   "graph specification required"
+  ],
+  "rc": 198,
+  "word": "tsline"
+ },
+ "bare.twoway": {
+  "cmd": "twoway",
+  "effect": null,
+  "group": "bare",
+  "lines": [],
+  "rc": 0,
+  "word": "twoway"
+ },
+ "by.by": {
+  "cmd": "by foreign: twoway scatter mpg weight",
+  "effect": null,
+  "group": "by",
+  "lines": [
+   "twoway may not be combined with by"
+  ],
+  "rc": 190,
+  "word": "by"
+ },
+ "by.bysort": {
+  "cmd": "bysort foreign: scatter mpg weight",
+  "effect": null,
+  "group": "by",
+  "lines": [
+   "scatter may not be combined with by"
+  ],
+  "rc": 190,
+  "word": "bysort"
+ },
+ "capture.c": {
+  "cmd": "c noisily display \"zz51c\"\nc error 7",
+  "effect": false,
+  "group": "capture",
+  "lines": [],
+  "rc": 199,
+  "word": "c"
+ },
+ "capture.c_colon": {
+  "cmd": "c: noisily display \"zz51c\"\nc: error 7",
+  "effect": false,
+  "group": "capture",
+  "lines": [],
+  "rc": 199,
+  "word": "c:"
+ },
+ "capture.ca": {
+  "cmd": "ca noisily display \"zz51c\"\nca error 7",
+  "effect": false,
+  "group": "capture",
+  "lines": [],
+  "rc": 111,
+  "word": "ca"
+ },
+ "capture.ca_colon": {
+  "cmd": "ca: noisily display \"zz51c\"\nca: error 7",
+  "effect": false,
+  "group": "capture",
+  "lines": [],
+  "rc": 101,
+  "word": "ca:"
+ },
+ "capture.cap": {
+  "cmd": "cap noisily display \"zz51c\"\ncap error 7",
+  "effect": true,
+  "group": "capture",
+  "lines": [
+   "zz51c"
+  ],
+  "rc": 0,
+  "word": "cap"
+ },
+ "capture.cap_colon": {
+  "cmd": "cap: noisily display \"zz51c\"\ncap: error 7",
+  "effect": true,
+  "group": "capture",
+  "lines": [
+   "zz51c"
+  ],
+  "rc": 0,
+  "word": "cap:"
+ },
+ "capture.capt": {
+  "cmd": "capt noisily display \"zz51c\"\ncapt error 7",
+  "effect": true,
+  "group": "capture",
+  "lines": [
+   "zz51c"
+  ],
+  "rc": 0,
+  "word": "capt"
+ },
+ "capture.capt_colon": {
+  "cmd": "capt: noisily display \"zz51c\"\ncapt: error 7",
+  "effect": true,
+  "group": "capture",
+  "lines": [
+   "zz51c"
+  ],
+  "rc": 0,
+  "word": "capt:"
+ },
+ "capture.captu": {
+  "cmd": "captu noisily display \"zz51c\"\ncaptu error 7",
+  "effect": true,
+  "group": "capture",
+  "lines": [
+   "zz51c"
+  ],
+  "rc": 0,
+  "word": "captu"
+ },
+ "capture.captu_colon": {
+  "cmd": "captu: noisily display \"zz51c\"\ncaptu: error 7",
+  "effect": true,
+  "group": "capture",
+  "lines": [
+   "zz51c"
+  ],
+  "rc": 0,
+  "word": "captu:"
+ },
+ "capture.captur": {
+  "cmd": "captur noisily display \"zz51c\"\ncaptur error 7",
+  "effect": true,
+  "group": "capture",
+  "lines": [
+   "zz51c"
+  ],
+  "rc": 0,
+  "word": "captur"
+ },
+ "capture.captur_colon": {
+  "cmd": "captur: noisily display \"zz51c\"\ncaptur: error 7",
+  "effect": true,
+  "group": "capture",
+  "lines": [
+   "zz51c"
+  ],
+  "rc": 0,
+  "word": "captur:"
+ },
+ "capture.capture": {
+  "cmd": "capture noisily display \"zz51c\"\ncapture error 7",
+  "effect": true,
+  "group": "capture",
+  "lines": [
+   "zz51c"
+  ],
+  "rc": 0,
+  "word": "capture"
+ },
+ "capture.capture_colon": {
+  "cmd": "capture: noisily display \"zz51c\"\ncapture: error 7",
+  "effect": true,
+  "group": "capture",
+  "lines": [
+   "zz51c"
+  ],
+  "rc": 0,
+  "word": "capture:"
+ },
+ "case.Capture": {
+  "cmd": "Capture noisily display \"zz51c\"\nCapture error 7",
+  "effect": false,
+  "group": "case",
+  "lines": [],
+  "rc": 199,
+  "word": "Capture"
+ },
+ "case.Graph_export": {
+  "cmd": "Graph export \"<work>/c.png\", replace",
+  "effect": true,
+  "group": "case",
+  "lines": [
+   "(file <work>/c.png not found)",
+   "file <work>/c.png written in PNG format"
+  ],
+  "rc": 0,
+  "word": "Graph_export"
+ },
+ "case.Graph_twoway": {
+  "cmd": "Graph twoway scatter mpg weight",
+  "effect": true,
+  "group": "case",
+  "lines": [],
+  "rc": 0,
+  "word": "Graph_twoway"
+ },
+ "case.Line": {
+  "cmd": "Line mpg weight",
+  "effect": false,
+  "group": "case",
+  "lines": [
+   "command Line not defined by Line.ado"
+  ],
+  "rc": 199,
+  "word": "Line"
+ },
+ "case.Quietly": {
+  "cmd": "Quietly display \"zz51q\"",
+  "effect": true,
+  "group": "case",
+  "lines": [
+   "command Quietly is unrecognized"
+  ],
+  "rc": 199,
+  "word": "Quietly"
+ },
+ "case.SC": {
+  "cmd": "SC mpg weight",
+  "effect": false,
+  "group": "case",
+  "lines": [
+   "command SC not defined by SC.ado"
+  ],
+  "rc": 199,
+  "word": "SC"
+ },
+ "case.Scatter": {
+  "cmd": "Scatter mpg weight",
+  "effect": false,
+  "group": "case",
+  "lines": [
+   "command Scatter not defined by Scatter.ado"
+  ],
+  "rc": 199,
+  "word": "Scatter"
+ },
+ "case.TWOWAY": {
+  "cmd": "TWOWAY scatter mpg weight",
+  "effect": false,
+  "group": "case",
+  "lines": [
+   "command TWOWAY not defined by TWOWAY.ado"
+  ],
+  "rc": 199,
+  "word": "TWOWAY"
+ },
+ "case.Tsline": {
+  "cmd": "Tsline mpg",
+  "effect": false,
+  "group": "case",
+  "lines": [
+   "command Tsline not defined by Tsline.ado"
+  ],
+  "rc": 199,
+  "word": "Tsline"
+ },
+ "case.Tw": {
+  "cmd": "Tw scatter mpg weight",
+  "effect": false,
+  "group": "case",
+  "lines": [
+   "command Tw not defined by Tw.ado"
+  ],
+  "rc": 199,
+  "word": "Tw"
+ },
+ "case.Twoway": {
+  "cmd": "Twoway scatter mpg weight",
+  "effect": false,
+  "group": "case",
+  "lines": [
+   "command Twoway not defined by Twoway.ado"
+  ],
+  "rc": 199,
+  "word": "Twoway"
+ },
+ "case.graph_Twoway": {
+  "cmd": "graph Twoway scatter mpg weight",
+  "effect": true,
+  "group": "case",
+  "lines": [],
+  "rc": 0,
+  "word": "graph_Twoway"
+ },
+ "combine.g_c": {
+  "cmd": "g c g1 g2",
+  "effect": false,
+  "group": "combine",
+  "lines": [
+   "=exp required"
+  ],
+  "rc": 100,
+  "word": "g c"
+ },
+ "combine.g_co": {
+  "cmd": "g co g1 g2",
+  "effect": false,
+  "group": "combine",
+  "lines": [
+   "=exp required"
+  ],
+  "rc": 100,
+  "word": "g co"
+ },
+ "combine.g_com": {
+  "cmd": "g com g1 g2",
+  "effect": false,
+  "group": "combine",
+  "lines": [
+   "=exp required"
+  ],
+  "rc": 100,
+  "word": "g com"
+ },
+ "combine.g_comb": {
+  "cmd": "g comb g1 g2",
+  "effect": false,
+  "group": "combine",
+  "lines": [
+   "=exp required"
+  ],
+  "rc": 100,
+  "word": "g comb"
+ },
+ "combine.g_combi": {
+  "cmd": "g combi g1 g2",
+  "effect": false,
+  "group": "combine",
+  "lines": [
+   "=exp required"
+  ],
+  "rc": 100,
+  "word": "g combi"
+ },
+ "combine.g_combin": {
+  "cmd": "g combin g1 g2",
+  "effect": false,
+  "group": "combine",
+  "lines": [
+   "=exp required"
+  ],
+  "rc": 100,
+  "word": "g combin"
+ },
+ "combine.g_combine": {
+  "cmd": "g combine g1 g2",
+  "effect": false,
+  "group": "combine",
+  "lines": [
+   "=exp required"
+  ],
+  "rc": 100,
+  "word": "g combine"
+ },
+ "combine.gr_c": {
+  "cmd": "gr c g1 g2",
+  "effect": false,
+  "group": "combine",
+  "lines": [
+   "cgraph_g.new g1 g2: class member function not found"
+  ],
+  "rc": 4023,
+  "word": "gr c"
+ },
+ "combine.gr_co": {
+  "cmd": "gr co g1 g2",
+  "effect": false,
+  "group": "combine",
+  "lines": [
+   "cograph_g.new g1 g2: class member function not found"
+  ],
+  "rc": 4023,
+  "word": "gr co"
+ },
+ "combine.gr_com": {
+  "cmd": "gr com g1 g2",
+  "effect": false,
+  "group": "combine",
+  "lines": [
+   "comgraph_g.new g1 g2: class member function not found"
+  ],
+  "rc": 4023,
+  "word": "gr com"
+ },
+ "combine.gr_comb": {
+  "cmd": "gr comb g1 g2",
+  "effect": false,
+  "group": "combine",
+  "lines": [
+   "combgraph_g.new g1 g2: class member function not found"
+  ],
+  "rc": 4023,
+  "word": "gr comb"
+ },
+ "combine.gr_combi": {
+  "cmd": "gr combi g1 g2",
+  "effect": false,
+  "group": "combine",
+  "lines": [
+   "combigraph_g.new g1 g2: class member function not found"
+  ],
+  "rc": 4023,
+  "word": "gr combi"
+ },
+ "combine.gr_combin": {
+  "cmd": "gr combin g1 g2",
+  "effect": false,
+  "group": "combine",
+  "lines": [
+   "combingraph_g.new g1 g2: class member function not found"
+  ],
+  "rc": 4023,
+  "word": "gr combin"
+ },
+ "combine.gr_combine": {
+  "cmd": "gr combine g1 g2",
+  "effect": true,
+  "group": "combine",
+  "lines": [],
+  "rc": 0,
+  "word": "gr combine"
+ },
+ "combine.gra_c": {
+  "cmd": "gra c g1 g2",
+  "effect": false,
+  "group": "combine",
+  "lines": [
+   "command gra is unrecognized"
+  ],
+  "rc": 199,
+  "word": "gra c"
+ },
+ "combine.gra_co": {
+  "cmd": "gra co g1 g2",
+  "effect": false,
+  "group": "combine",
+  "lines": [
+   "command gra is unrecognized"
+  ],
+  "rc": 199,
+  "word": "gra co"
+ },
+ "combine.gra_com": {
+  "cmd": "gra com g1 g2",
+  "effect": false,
+  "group": "combine",
+  "lines": [
+   "command gra is unrecognized"
+  ],
+  "rc": 199,
+  "word": "gra com"
+ },
+ "combine.gra_comb": {
+  "cmd": "gra comb g1 g2",
+  "effect": false,
+  "group": "combine",
+  "lines": [
+   "command gra is unrecognized"
+  ],
+  "rc": 199,
+  "word": "gra comb"
+ },
+ "combine.gra_combi": {
+  "cmd": "gra combi g1 g2",
+  "effect": false,
+  "group": "combine",
+  "lines": [
+   "command gra is unrecognized"
+  ],
+  "rc": 199,
+  "word": "gra combi"
+ },
+ "combine.gra_combin": {
+  "cmd": "gra combin g1 g2",
+  "effect": false,
+  "group": "combine",
+  "lines": [
+   "command gra is unrecognized"
+  ],
+  "rc": 199,
+  "word": "gra combin"
+ },
+ "combine.gra_combine": {
+  "cmd": "gra combine g1 g2",
+  "effect": false,
+  "group": "combine",
+  "lines": [
+   "command gra is unrecognized"
+  ],
+  "rc": 199,
+  "word": "gra combine"
+ },
+ "combine.grap_c": {
+  "cmd": "grap c g1 g2",
+  "effect": false,
+  "group": "combine",
+  "lines": [
+   "command grap is unrecognized"
+  ],
+  "rc": 199,
+  "word": "grap c"
+ },
+ "combine.grap_co": {
+  "cmd": "grap co g1 g2",
+  "effect": false,
+  "group": "combine",
+  "lines": [
+   "command grap is unrecognized"
+  ],
+  "rc": 199,
+  "word": "grap co"
+ },
+ "combine.grap_com": {
+  "cmd": "grap com g1 g2",
+  "effect": false,
+  "group": "combine",
+  "lines": [
+   "command grap is unrecognized"
+  ],
+  "rc": 199,
+  "word": "grap com"
+ },
+ "combine.grap_comb": {
+  "cmd": "grap comb g1 g2",
+  "effect": false,
+  "group": "combine",
+  "lines": [
+   "command grap is unrecognized"
+  ],
+  "rc": 199,
+  "word": "grap comb"
+ },
+ "combine.grap_combi": {
+  "cmd": "grap combi g1 g2",
+  "effect": false,
+  "group": "combine",
+  "lines": [
+   "command grap is unrecognized"
+  ],
+  "rc": 199,
+  "word": "grap combi"
+ },
+ "combine.grap_combin": {
+  "cmd": "grap combin g1 g2",
+  "effect": false,
+  "group": "combine",
+  "lines": [
+   "command grap is unrecognized"
+  ],
+  "rc": 199,
+  "word": "grap combin"
+ },
+ "combine.grap_combine": {
+  "cmd": "grap combine g1 g2",
+  "effect": false,
+  "group": "combine",
+  "lines": [
+   "command grap is unrecognized"
+  ],
+  "rc": 199,
+  "word": "grap combine"
+ },
+ "combine.graph_c": {
+  "cmd": "graph c g1 g2",
+  "effect": false,
+  "group": "combine",
+  "lines": [
+   "cgraph_g.new g1 g2: class member function not found"
+  ],
+  "rc": 4023,
+  "word": "graph c"
+ },
+ "combine.graph_co": {
+  "cmd": "graph co g1 g2",
+  "effect": false,
+  "group": "combine",
+  "lines": [
+   "cograph_g.new g1 g2: class member function not found"
+  ],
+  "rc": 4023,
+  "word": "graph co"
+ },
+ "combine.graph_com": {
+  "cmd": "graph com g1 g2",
+  "effect": false,
+  "group": "combine",
+  "lines": [
+   "comgraph_g.new g1 g2: class member function not found"
+  ],
+  "rc": 4023,
+  "word": "graph com"
+ },
+ "combine.graph_comb": {
+  "cmd": "graph comb g1 g2",
+  "effect": false,
+  "group": "combine",
+  "lines": [
+   "combgraph_g.new g1 g2: class member function not found"
+  ],
+  "rc": 4023,
+  "word": "graph comb"
+ },
+ "combine.graph_combi": {
+  "cmd": "graph combi g1 g2",
+  "effect": false,
+  "group": "combine",
+  "lines": [
+   "combigraph_g.new g1 g2: class member function not found"
+  ],
+  "rc": 4023,
+  "word": "graph combi"
+ },
+ "combine.graph_combin": {
+  "cmd": "graph combin g1 g2",
+  "effect": false,
+  "group": "combine",
+  "lines": [
+   "combingraph_g.new g1 g2: class member function not found"
+  ],
+  "rc": 4023,
+  "word": "graph combin"
+ },
+ "combine.graph_combine": {
+  "cmd": "graph combine g1 g2",
+  "effect": true,
+  "group": "combine",
+  "lines": [],
+  "rc": 0,
+  "word": "graph combine"
+ },
+ "display.g_d": {
+  "cmd": "g d g1",
+  "effect": false,
+  "group": "display",
+  "lines": [
+   "=exp required"
+  ],
+  "rc": 100,
+  "word": "g d"
+ },
+ "display.g_di": {
+  "cmd": "g di g1",
+  "effect": false,
+  "group": "display",
+  "lines": [
+   "=exp required"
+  ],
+  "rc": 100,
+  "word": "g di"
+ },
+ "display.g_dis": {
+  "cmd": "g dis g1",
+  "effect": false,
+  "group": "display",
+  "lines": [
+   "=exp required"
+  ],
+  "rc": 100,
+  "word": "g dis"
+ },
+ "display.g_disp": {
+  "cmd": "g disp g1",
+  "effect": false,
+  "group": "display",
+  "lines": [
+   "=exp required"
+  ],
+  "rc": 100,
+  "word": "g disp"
+ },
+ "display.g_displ": {
+  "cmd": "g displ g1",
+  "effect": false,
+  "group": "display",
+  "lines": [
+   "=exp required"
+  ],
+  "rc": 100,
+  "word": "g displ"
+ },
+ "display.g_displa": {
+  "cmd": "g displa g1",
+  "effect": false,
+  "group": "display",
+  "lines": [
+   "=exp required"
+  ],
+  "rc": 100,
+  "word": "g displa"
+ },
+ "display.g_display": {
+  "cmd": "g display g1",
+  "effect": false,
+  "group": "display",
+  "lines": [
+   "=exp required"
+  ],
+  "rc": 100,
+  "word": "g display"
+ },
+ "display.gr_d": {
+  "cmd": "gr d g1",
+  "effect": false,
+  "group": "display",
+  "lines": [
+   "g1 stored in memory",
+   "-------------------",
+   "        name:  g1",
+   "      format:  live",
+   "     created:  <when>",
+   "      scheme:  stcolor",
+   "        size:  4.5 x 7.5",
+   "    dta file:  <tmp>//<tempfile> dated <when>",
+   "     command:  twoway scatter mpg weight, name(g1)"
+  ],
+  "rc": 0,
+  "word": "gr d"
+ },
+ "display.gr_di": {
+  "cmd": "gr di g1",
+  "effect": true,
+  "group": "display",
+  "lines": [],
+  "rc": 0,
+  "word": "gr di"
+ },
+ "display.gr_dis": {
+  "cmd": "gr dis g1",
+  "effect": true,
+  "group": "display",
+  "lines": [],
+  "rc": 0,
+  "word": "gr dis"
+ },
+ "display.gr_disp": {
+  "cmd": "gr disp g1",
+  "effect": true,
+  "group": "display",
+  "lines": [],
+  "rc": 0,
+  "word": "gr disp"
+ },
+ "display.gr_displ": {
+  "cmd": "gr displ g1",
+  "effect": true,
+  "group": "display",
+  "lines": [],
+  "rc": 0,
+  "word": "gr displ"
+ },
+ "display.gr_displa": {
+  "cmd": "gr displa g1",
+  "effect": true,
+  "group": "display",
+  "lines": [],
+  "rc": 0,
+  "word": "gr displa"
+ },
+ "display.gr_display": {
+  "cmd": "gr display g1",
+  "effect": true,
+  "group": "display",
+  "lines": [],
+  "rc": 0,
+  "word": "gr display"
+ },
+ "display.gra_d": {
+  "cmd": "gra d g1",
+  "effect": false,
+  "group": "display",
+  "lines": [
+   "command gra is unrecognized"
+  ],
+  "rc": 199,
+  "word": "gra d"
+ },
+ "display.gra_di": {
+  "cmd": "gra di g1",
+  "effect": false,
+  "group": "display",
+  "lines": [
+   "command gra is unrecognized"
+  ],
+  "rc": 199,
+  "word": "gra di"
+ },
+ "display.gra_dis": {
+  "cmd": "gra dis g1",
+  "effect": false,
+  "group": "display",
+  "lines": [
+   "command gra is unrecognized"
+  ],
+  "rc": 199,
+  "word": "gra dis"
+ },
+ "display.gra_disp": {
+  "cmd": "gra disp g1",
+  "effect": false,
+  "group": "display",
+  "lines": [
+   "command gra is unrecognized"
+  ],
+  "rc": 199,
+  "word": "gra disp"
+ },
+ "display.gra_displ": {
+  "cmd": "gra displ g1",
+  "effect": false,
+  "group": "display",
+  "lines": [
+   "command gra is unrecognized"
+  ],
+  "rc": 199,
+  "word": "gra displ"
+ },
+ "display.gra_displa": {
+  "cmd": "gra displa g1",
+  "effect": false,
+  "group": "display",
+  "lines": [
+   "command gra is unrecognized"
+  ],
+  "rc": 199,
+  "word": "gra displa"
+ },
+ "display.gra_display": {
+  "cmd": "gra display g1",
+  "effect": false,
+  "group": "display",
+  "lines": [
+   "command gra is unrecognized"
+  ],
+  "rc": 199,
+  "word": "gra display"
+ },
+ "display.grap_d": {
+  "cmd": "grap d g1",
+  "effect": false,
+  "group": "display",
+  "lines": [
+   "command grap is unrecognized"
+  ],
+  "rc": 199,
+  "word": "grap d"
+ },
+ "display.grap_di": {
+  "cmd": "grap di g1",
+  "effect": false,
+  "group": "display",
+  "lines": [
+   "command grap is unrecognized"
+  ],
+  "rc": 199,
+  "word": "grap di"
+ },
+ "display.grap_dis": {
+  "cmd": "grap dis g1",
+  "effect": false,
+  "group": "display",
+  "lines": [
+   "command grap is unrecognized"
+  ],
+  "rc": 199,
+  "word": "grap dis"
+ },
+ "display.grap_disp": {
+  "cmd": "grap disp g1",
+  "effect": false,
+  "group": "display",
+  "lines": [
+   "command grap is unrecognized"
+  ],
+  "rc": 199,
+  "word": "grap disp"
+ },
+ "display.grap_displ": {
+  "cmd": "grap displ g1",
+  "effect": false,
+  "group": "display",
+  "lines": [
+   "command grap is unrecognized"
+  ],
+  "rc": 199,
+  "word": "grap displ"
+ },
+ "display.grap_displa": {
+  "cmd": "grap displa g1",
+  "effect": false,
+  "group": "display",
+  "lines": [
+   "command grap is unrecognized"
+  ],
+  "rc": 199,
+  "word": "grap displa"
+ },
+ "display.grap_display": {
+  "cmd": "grap display g1",
+  "effect": false,
+  "group": "display",
+  "lines": [
+   "command grap is unrecognized"
+  ],
+  "rc": 199,
+  "word": "grap display"
+ },
+ "display.graph_d": {
+  "cmd": "graph d g1",
+  "effect": false,
+  "group": "display",
+  "lines": [
+   "g1 stored in memory",
+   "-------------------",
+   "        name:  g1",
+   "      format:  live",
+   "     created:  <when>",
+   "      scheme:  stcolor",
+   "        size:  4.5 x 7.5",
+   "    dta file:  <tmp>//<tempfile> dated <when>",
+   "     command:  twoway scatter mpg weight, name(g1)"
+  ],
+  "rc": 0,
+  "word": "graph d"
+ },
+ "display.graph_di": {
+  "cmd": "graph di g1",
+  "effect": true,
+  "group": "display",
+  "lines": [],
+  "rc": 0,
+  "word": "graph di"
+ },
+ "display.graph_dis": {
+  "cmd": "graph dis g1",
+  "effect": true,
+  "group": "display",
+  "lines": [],
+  "rc": 0,
+  "word": "graph dis"
+ },
+ "display.graph_disp": {
+  "cmd": "graph disp g1",
+  "effect": true,
+  "group": "display",
+  "lines": [],
+  "rc": 0,
+  "word": "graph disp"
+ },
+ "display.graph_displ": {
+  "cmd": "graph displ g1",
+  "effect": true,
+  "group": "display",
+  "lines": [],
+  "rc": 0,
+  "word": "graph displ"
+ },
+ "display.graph_displa": {
+  "cmd": "graph displa g1",
+  "effect": true,
+  "group": "display",
+  "lines": [],
+  "rc": 0,
+  "word": "graph displa"
+ },
+ "display.graph_display": {
+  "cmd": "graph display g1",
+  "effect": true,
+  "group": "display",
+  "lines": [],
+  "rc": 0,
+  "word": "graph display"
+ },
+ "do.do": {
+  "cmd": "do \"<work>/zz51.do\"",
+  "effect": true,
+  "group": "do",
+  "lines": [
+   "end of do-file"
+  ],
+  "rc": 0,
+  "word": "do"
+ },
+ "do.i": {
+  "cmd": "i \"<work>/zz51.do\"",
+  "effect": false,
+  "group": "do",
+  "lines": [
+   "command i is unrecognized"
+  ],
+  "rc": 199,
+  "word": "i"
+ },
+ "do.in": {
+  "cmd": "in \"<work>/zz51.do\"",
+  "effect": false,
+  "group": "do",
+  "lines": [
+   "command in is unrecognized"
+  ],
+  "rc": 199,
+  "word": "in"
+ },
+ "do.inc": {
+  "cmd": "inc \"<work>/zz51.do\"",
+  "effect": false,
+  "group": "do",
+  "lines": [
+   "command inc is unrecognized"
+  ],
+  "rc": 199,
+  "word": "inc"
+ },
+ "do.incl": {
+  "cmd": "incl \"<work>/zz51.do\"",
+  "effect": false,
+  "group": "do",
+  "lines": [
+   "command incl is unrecognized"
+  ],
+  "rc": 199,
+  "word": "incl"
+ },
+ "do.inclu": {
+  "cmd": "inclu \"<work>/zz51.do\"",
+  "effect": false,
+  "group": "do",
+  "lines": [
+   "command inclu is unrecognized"
+  ],
+  "rc": 199,
+  "word": "inclu"
+ },
+ "do.includ": {
+  "cmd": "includ \"<work>/zz51.do\"",
+  "effect": false,
+  "group": "do",
+  "lines": [
+   "command includ is unrecognized"
+  ],
+  "rc": 199,
+  "word": "includ"
+ },
+ "do.include": {
+  "cmd": "include \"<work>/zz51.do\"",
+  "effect": true,
+  "group": "do",
+  "lines": [],
+  "rc": 0,
+  "word": "include"
+ },
+ "do.r": {
+  "cmd": "r \"<work>/zz51.do\"",
+  "effect": false,
+  "group": "do",
+  "lines": [
+   "command r is unrecognized"
+  ],
+  "rc": 199,
+  "word": "r"
+ },
+ "do.ru": {
+  "cmd": "ru \"<work>/zz51.do\"",
+  "effect": true,
+  "group": "do",
+  "lines": [],
+  "rc": 0,
+  "word": "ru"
+ },
+ "do.run": {
+  "cmd": "run \"<work>/zz51.do\"",
+  "effect": true,
+  "group": "do",
+  "lines": [],
+  "rc": 0,
+  "word": "run"
+ },
+ "export.g_e": {
+  "cmd": "g e \"<work>/p61.png\", replace",
+  "effect": false,
+  "group": "export",
+  "lines": [
+   "\"<work>/p61.png invalid varname"
+  ],
+  "rc": 198,
+  "word": "g e"
+ },
+ "export.g_ex": {
+  "cmd": "g ex \"<work>/p62.png\", replace",
+  "effect": false,
+  "group": "export",
+  "lines": [
+   "\"<work>/p62.png invalid varname"
+  ],
+  "rc": 198,
+  "word": "g ex"
+ },
+ "export.g_exp": {
+  "cmd": "g exp \"<work>/p63.png\", replace",
+  "effect": false,
+  "group": "export",
+  "lines": [
+   "\"<work>/p63.png invalid varname"
+  ],
+  "rc": 198,
+  "word": "g exp"
+ },
+ "export.g_expo": {
+  "cmd": "g expo \"<work>/p64.png\", replace",
+  "effect": false,
+  "group": "export",
+  "lines": [
+   "\"<work>/p64.png invalid varname"
+  ],
+  "rc": 198,
+  "word": "g expo"
+ },
+ "export.g_expor": {
+  "cmd": "g expor \"<work>/p65.png\", replace",
+  "effect": false,
+  "group": "export",
+  "lines": [
+   "\"<work>/p65.png invalid varname"
+  ],
+  "rc": 198,
+  "word": "g expor"
+ },
+ "export.g_export": {
+  "cmd": "g export \"<work>/p66.png\", replace",
+  "effect": false,
+  "group": "export",
+  "lines": [
+   "\"<work>/p66.png invalid varname"
+  ],
+  "rc": 198,
+  "word": "g export"
+ },
+ "export.gr_e": {
+  "cmd": "gr e \"<work>/p67.png\", replace",
+  "effect": false,
+  "group": "export",
+  "lines": [
+   "egraph_g.new \"<work>/p67.png\", replace: class member function not found"
+  ],
+  "rc": 4023,
+  "word": "gr e"
+ },
+ "export.gr_ex": {
+  "cmd": "gr ex \"<work>/p68.png\", replace",
+  "effect": false,
+  "group": "export",
+  "lines": [
+   "exgraph_g.new \"<work>/p68.png\", replace: class member function not found"
+  ],
+  "rc": 4023,
+  "word": "gr ex"
+ },
+ "export.gr_exp": {
+  "cmd": "gr exp \"<work>/p69.png\", replace",
+  "effect": false,
+  "group": "export",
+  "lines": [
+   "expgraph_g.new \"<work>/p69.png\", replace: class member function not found"
+  ],
+  "rc": 4023,
+  "word": "gr exp"
+ },
+ "export.gr_expo": {
+  "cmd": "gr expo \"<work>/p70.png\", replace",
+  "effect": false,
+  "group": "export",
+  "lines": [
+   "expograph_g.new \"<work>/p70.png\", replace: class member function not found"
+  ],
+  "rc": 4023,
+  "word": "gr expo"
+ },
+ "export.gr_expor": {
+  "cmd": "gr expor \"<work>/p71.png\", replace",
+  "effect": true,
+  "group": "export",
+  "lines": [
+   "(file <work>/p71.png not found)",
+   "file <work>/p71.png written in PNG format"
+  ],
+  "rc": 0,
+  "word": "gr expor"
+ },
+ "export.gr_export": {
+  "cmd": "gr export \"<work>/p72.png\", replace",
+  "effect": true,
+  "group": "export",
+  "lines": [
+   "(file <work>/p72.png not found)",
+   "file <work>/p72.png written in PNG format"
+  ],
+  "rc": 0,
+  "word": "gr export"
+ },
+ "export.gra_e": {
+  "cmd": "gra e \"<work>/p73.png\", replace",
+  "effect": false,
+  "group": "export",
+  "lines": [
+   "command gra is unrecognized"
+  ],
+  "rc": 199,
+  "word": "gra e"
+ },
+ "export.gra_ex": {
+  "cmd": "gra ex \"<work>/p74.png\", replace",
+  "effect": false,
+  "group": "export",
+  "lines": [
+   "command gra is unrecognized"
+  ],
+  "rc": 199,
+  "word": "gra ex"
+ },
+ "export.gra_exp": {
+  "cmd": "gra exp \"<work>/p75.png\", replace",
+  "effect": false,
+  "group": "export",
+  "lines": [
+   "command gra is unrecognized"
+  ],
+  "rc": 199,
+  "word": "gra exp"
+ },
+ "export.gra_expo": {
+  "cmd": "gra expo \"<work>/p76.png\", replace",
+  "effect": false,
+  "group": "export",
+  "lines": [
+   "command gra is unrecognized"
+  ],
+  "rc": 199,
+  "word": "gra expo"
+ },
+ "export.gra_expor": {
+  "cmd": "gra expor \"<work>/p77.png\", replace",
+  "effect": false,
+  "group": "export",
+  "lines": [
+   "command gra is unrecognized"
+  ],
+  "rc": 199,
+  "word": "gra expor"
+ },
+ "export.gra_export": {
+  "cmd": "gra export \"<work>/p78.png\", replace",
+  "effect": false,
+  "group": "export",
+  "lines": [
+   "command gra is unrecognized"
+  ],
+  "rc": 199,
+  "word": "gra export"
+ },
+ "export.grap_e": {
+  "cmd": "grap e \"<work>/p79.png\", replace",
+  "effect": false,
+  "group": "export",
+  "lines": [
+   "command grap is unrecognized"
+  ],
+  "rc": 199,
+  "word": "grap e"
+ },
+ "export.grap_ex": {
+  "cmd": "grap ex \"<work>/p80.png\", replace",
+  "effect": false,
+  "group": "export",
+  "lines": [
+   "command grap is unrecognized"
+  ],
+  "rc": 199,
+  "word": "grap ex"
+ },
+ "export.grap_exp": {
+  "cmd": "grap exp \"<work>/p81.png\", replace",
+  "effect": false,
+  "group": "export",
+  "lines": [
+   "command grap is unrecognized"
+  ],
+  "rc": 199,
+  "word": "grap exp"
+ },
+ "export.grap_expo": {
+  "cmd": "grap expo \"<work>/p82.png\", replace",
+  "effect": false,
+  "group": "export",
+  "lines": [
+   "command grap is unrecognized"
+  ],
+  "rc": 199,
+  "word": "grap expo"
+ },
+ "export.grap_expor": {
+  "cmd": "grap expor \"<work>/p83.png\", replace",
+  "effect": false,
+  "group": "export",
+  "lines": [
+   "command grap is unrecognized"
+  ],
+  "rc": 199,
+  "word": "grap expor"
+ },
+ "export.grap_export": {
+  "cmd": "grap export \"<work>/p84.png\", replace",
+  "effect": false,
+  "group": "export",
+  "lines": [
+   "command grap is unrecognized"
+  ],
+  "rc": 199,
+  "word": "grap export"
+ },
+ "export.graph_e": {
+  "cmd": "graph e \"<work>/p85.png\", replace",
+  "effect": false,
+  "group": "export",
+  "lines": [
+   "egraph_g.new \"<work>/p85.png\", replace: class member function not found"
+  ],
+  "rc": 4023,
+  "word": "graph e"
+ },
+ "export.graph_ex": {
+  "cmd": "graph ex \"<work>/p86.png\", replace",
+  "effect": false,
+  "group": "export",
+  "lines": [
+   "exgraph_g.new \"<work>/p86.png\", replace: class member function not found"
+  ],
+  "rc": 4023,
+  "word": "graph ex"
+ },
+ "export.graph_exp": {
+  "cmd": "graph exp \"<work>/p87.png\", replace",
+  "effect": false,
+  "group": "export",
+  "lines": [
+   "expgraph_g.new \"<work>/p87.png\", replace: class member function not found"
+  ],
+  "rc": 4023,
+  "word": "graph exp"
+ },
+ "export.graph_expo": {
+  "cmd": "graph expo \"<work>/p88.png\", replace",
+  "effect": false,
+  "group": "export",
+  "lines": [
+   "expograph_g.new \"<work>/p88.png\", replace: class member function not found"
+  ],
+  "rc": 4023,
+  "word": "graph expo"
+ },
+ "export.graph_expor": {
+  "cmd": "graph expor \"<work>/p89.png\", replace",
+  "effect": true,
+  "group": "export",
+  "lines": [
+   "(file <work>/p89.png not found)",
+   "file <work>/p89.png written in PNG format"
+  ],
+  "rc": 0,
+  "word": "graph expor"
+ },
+ "export.graph_export": {
+  "cmd": "graph export \"<work>/p90.png\", replace",
+  "effect": true,
+  "group": "export",
+  "lines": [
+   "(file <work>/p90.png not found)",
+   "file <work>/p90.png written in PNG format"
+  ],
+  "rc": 0,
+  "word": "graph export"
+ },
+ "frame.fr": {
+  "cmd": "fr default: display \"zz51f\"",
+  "effect": false,
+  "group": "frame",
+  "lines": [
+   "command fr is unrecognized"
+  ],
+  "rc": 199,
+  "word": "fr"
+ },
+ "frame.fra": {
+  "cmd": "fra default: display \"zz51f\"",
+  "effect": false,
+  "group": "frame",
+  "lines": [
+   "command fra is unrecognized"
+  ],
+  "rc": 199,
+  "word": "fra"
+ },
+ "frame.fram": {
+  "cmd": "fram default: display \"zz51f\"",
+  "effect": false,
+  "group": "frame",
+  "lines": [
+   "command fram is unrecognized"
+  ],
+  "rc": 199,
+  "word": "fram"
+ },
+ "frame.frame": {
+  "cmd": "frame default: display \"zz51f\"",
+  "effect": true,
+  "group": "frame",
+  "lines": [
+   "zz51f"
+  ],
+  "rc": 0,
+  "word": "frame"
+ },
+ "frame.frame_space": {
+  "cmd": "frame default : display \"zz51f\"",
+  "effect": true,
+  "group": "frame",
+  "lines": [
+   "zz51f"
+  ],
+  "rc": 0,
+  "word": "frame_space"
+ },
+ "frame.frames": {
+  "cmd": "frames default: display \"zz51f\"",
+  "effect": true,
+  "group": "frame",
+  "lines": [
+   "zz51f"
+  ],
+  "rc": 0,
+  "word": "frames"
+ },
+ "graph_twoway.g_t": {
+  "cmd": "g t scatter mpg weight",
+  "effect": false,
+  "group": "graph_twoway",
+  "lines": [
+   "variable mpg already defined"
+  ],
+  "rc": 110,
+  "word": "g t"
+ },
+ "graph_twoway.g_tw": {
+  "cmd": "g tw scatter mpg weight",
+  "effect": false,
+  "group": "graph_twoway",
+  "lines": [
+   "variable mpg already defined"
+  ],
+  "rc": 110,
+  "word": "g tw"
+ },
+ "graph_twoway.g_two": {
+  "cmd": "g two scatter mpg weight",
+  "effect": false,
+  "group": "graph_twoway",
+  "lines": [
+   "variable mpg already defined"
+  ],
+  "rc": 110,
+  "word": "g two"
+ },
+ "graph_twoway.g_twow": {
+  "cmd": "g twow scatter mpg weight",
+  "effect": false,
+  "group": "graph_twoway",
+  "lines": [
+   "variable mpg already defined"
+  ],
+  "rc": 110,
+  "word": "g twow"
+ },
+ "graph_twoway.g_twowa": {
+  "cmd": "g twowa scatter mpg weight",
+  "effect": false,
+  "group": "graph_twoway",
+  "lines": [
+   "variable mpg already defined"
+  ],
+  "rc": 110,
+  "word": "g twowa"
+ },
+ "graph_twoway.g_twoway": {
+  "cmd": "g twoway scatter mpg weight",
+  "effect": false,
+  "group": "graph_twoway",
+  "lines": [
+   "variable mpg already defined"
+  ],
+  "rc": 110,
+  "word": "g twoway"
+ },
+ "graph_twoway.gr_t": {
+  "cmd": "gr t scatter mpg weight",
+  "effect": false,
+  "group": "graph_twoway",
+  "lines": [
+   "tgraph_g.new scatter mpg weight: class member function not found"
+  ],
+  "rc": 4023,
+  "word": "gr t"
+ },
+ "graph_twoway.gr_tw": {
+  "cmd": "gr tw scatter mpg weight",
+  "effect": true,
+  "group": "graph_twoway",
+  "lines": [],
+  "rc": 0,
+  "word": "gr tw"
+ },
+ "graph_twoway.gr_two": {
+  "cmd": "gr two scatter mpg weight",
+  "effect": true,
+  "group": "graph_twoway",
+  "lines": [],
+  "rc": 0,
+  "word": "gr two"
+ },
+ "graph_twoway.gr_twow": {
+  "cmd": "gr twow scatter mpg weight",
+  "effect": true,
+  "group": "graph_twoway",
+  "lines": [],
+  "rc": 0,
+  "word": "gr twow"
+ },
+ "graph_twoway.gr_twowa": {
+  "cmd": "gr twowa scatter mpg weight",
+  "effect": true,
+  "group": "graph_twoway",
+  "lines": [],
+  "rc": 0,
+  "word": "gr twowa"
+ },
+ "graph_twoway.gr_twoway": {
+  "cmd": "gr twoway scatter mpg weight",
+  "effect": true,
+  "group": "graph_twoway",
+  "lines": [],
+  "rc": 0,
+  "word": "gr twoway"
+ },
+ "graph_twoway.gra_t": {
+  "cmd": "gra t scatter mpg weight",
+  "effect": false,
+  "group": "graph_twoway",
+  "lines": [
+   "command gra is unrecognized"
+  ],
+  "rc": 199,
+  "word": "gra t"
+ },
+ "graph_twoway.gra_tw": {
+  "cmd": "gra tw scatter mpg weight",
+  "effect": false,
+  "group": "graph_twoway",
+  "lines": [
+   "command gra is unrecognized"
+  ],
+  "rc": 199,
+  "word": "gra tw"
+ },
+ "graph_twoway.gra_two": {
+  "cmd": "gra two scatter mpg weight",
+  "effect": false,
+  "group": "graph_twoway",
+  "lines": [
+   "command gra is unrecognized"
+  ],
+  "rc": 199,
+  "word": "gra two"
+ },
+ "graph_twoway.gra_twow": {
+  "cmd": "gra twow scatter mpg weight",
+  "effect": false,
+  "group": "graph_twoway",
+  "lines": [
+   "command gra is unrecognized"
+  ],
+  "rc": 199,
+  "word": "gra twow"
+ },
+ "graph_twoway.gra_twowa": {
+  "cmd": "gra twowa scatter mpg weight",
+  "effect": false,
+  "group": "graph_twoway",
+  "lines": [
+   "command gra is unrecognized"
+  ],
+  "rc": 199,
+  "word": "gra twowa"
+ },
+ "graph_twoway.gra_twoway": {
+  "cmd": "gra twoway scatter mpg weight",
+  "effect": false,
+  "group": "graph_twoway",
+  "lines": [
+   "command gra is unrecognized"
+  ],
+  "rc": 199,
+  "word": "gra twoway"
+ },
+ "graph_twoway.grap_t": {
+  "cmd": "grap t scatter mpg weight",
+  "effect": false,
+  "group": "graph_twoway",
+  "lines": [
+   "command grap is unrecognized"
+  ],
+  "rc": 199,
+  "word": "grap t"
+ },
+ "graph_twoway.grap_tw": {
+  "cmd": "grap tw scatter mpg weight",
+  "effect": false,
+  "group": "graph_twoway",
+  "lines": [
+   "command grap is unrecognized"
+  ],
+  "rc": 199,
+  "word": "grap tw"
+ },
+ "graph_twoway.grap_two": {
+  "cmd": "grap two scatter mpg weight",
+  "effect": false,
+  "group": "graph_twoway",
+  "lines": [
+   "command grap is unrecognized"
+  ],
+  "rc": 199,
+  "word": "grap two"
+ },
+ "graph_twoway.grap_twow": {
+  "cmd": "grap twow scatter mpg weight",
+  "effect": false,
+  "group": "graph_twoway",
+  "lines": [
+   "command grap is unrecognized"
+  ],
+  "rc": 199,
+  "word": "grap twow"
+ },
+ "graph_twoway.grap_twowa": {
+  "cmd": "grap twowa scatter mpg weight",
+  "effect": false,
+  "group": "graph_twoway",
+  "lines": [
+   "command grap is unrecognized"
+  ],
+  "rc": 199,
+  "word": "grap twowa"
+ },
+ "graph_twoway.grap_twoway": {
+  "cmd": "grap twoway scatter mpg weight",
+  "effect": false,
+  "group": "graph_twoway",
+  "lines": [
+   "command grap is unrecognized"
+  ],
+  "rc": 199,
+  "word": "grap twoway"
+ },
+ "graph_twoway.graph_t": {
+  "cmd": "graph t scatter mpg weight",
+  "effect": false,
+  "group": "graph_twoway",
+  "lines": [
+   "tgraph_g.new scatter mpg weight: class member function not found"
+  ],
+  "rc": 4023,
+  "word": "graph t"
+ },
+ "graph_twoway.graph_tw": {
+  "cmd": "graph tw scatter mpg weight",
+  "effect": true,
+  "group": "graph_twoway",
+  "lines": [],
+  "rc": 0,
+  "word": "graph tw"
+ },
+ "graph_twoway.graph_two": {
+  "cmd": "graph two scatter mpg weight",
+  "effect": true,
+  "group": "graph_twoway",
+  "lines": [],
+  "rc": 0,
+  "word": "graph two"
+ },
+ "graph_twoway.graph_twow": {
+  "cmd": "graph twow scatter mpg weight",
+  "effect": true,
+  "group": "graph_twoway",
+  "lines": [],
+  "rc": 0,
+  "word": "graph twow"
+ },
+ "graph_twoway.graph_twowa": {
+  "cmd": "graph twowa scatter mpg weight",
+  "effect": true,
+  "group": "graph_twoway",
+  "lines": [],
+  "rc": 0,
+  "word": "graph twowa"
+ },
+ "graph_twoway.graph_twoway": {
+  "cmd": "graph twoway scatter mpg weight",
+  "effect": true,
+  "group": "graph_twoway",
+  "lines": [],
+  "rc": 0,
+  "word": "graph twoway"
+ },
+ "noisily.n": {
+  "cmd": "quietly n display \"zz51n\"",
+  "effect": true,
+  "group": "noisily",
+  "lines": [
+   "zz51n"
+  ],
+  "rc": 0,
+  "word": "n"
+ },
+ "noisily.n_colon": {
+  "cmd": "quietly n: display \"zz51n\"",
+  "effect": true,
+  "group": "noisily",
+  "lines": [
+   "zz51n"
+  ],
+  "rc": 0,
+  "word": "n:"
+ },
+ "noisily.no": {
+  "cmd": "quietly no display \"zz51n\"",
+  "effect": true,
+  "group": "noisily",
+  "lines": [
+   "zz51n"
+  ],
+  "rc": 0,
+  "word": "no"
+ },
+ "noisily.no_colon": {
+  "cmd": "quietly no: display \"zz51n\"",
+  "effect": true,
+  "group": "noisily",
+  "lines": [
+   "zz51n"
+  ],
+  "rc": 0,
+  "word": "no:"
+ },
+ "noisily.noi": {
+  "cmd": "quietly noi display \"zz51n\"",
+  "effect": true,
+  "group": "noisily",
+  "lines": [
+   "zz51n"
+  ],
+  "rc": 0,
+  "word": "noi"
+ },
+ "noisily.noi_colon": {
+  "cmd": "quietly noi: display \"zz51n\"",
+  "effect": true,
+  "group": "noisily",
+  "lines": [
+   "zz51n"
+  ],
+  "rc": 0,
+  "word": "noi:"
+ },
+ "noisily.nois": {
+  "cmd": "quietly nois display \"zz51n\"",
+  "effect": true,
+  "group": "noisily",
+  "lines": [
+   "zz51n"
+  ],
+  "rc": 0,
+  "word": "nois"
+ },
+ "noisily.nois_colon": {
+  "cmd": "quietly nois: display \"zz51n\"",
+  "effect": true,
+  "group": "noisily",
+  "lines": [
+   "zz51n"
+  ],
+  "rc": 0,
+  "word": "nois:"
+ },
+ "noisily.noisi": {
+  "cmd": "quietly noisi display \"zz51n\"",
+  "effect": true,
+  "group": "noisily",
+  "lines": [
+   "zz51n"
+  ],
+  "rc": 0,
+  "word": "noisi"
+ },
+ "noisily.noisi_colon": {
+  "cmd": "quietly noisi: display \"zz51n\"",
+  "effect": true,
+  "group": "noisily",
+  "lines": [
+   "zz51n"
+  ],
+  "rc": 0,
+  "word": "noisi:"
+ },
+ "noisily.noisil": {
+  "cmd": "quietly noisil display \"zz51n\"",
+  "effect": true,
+  "group": "noisily",
+  "lines": [
+   "zz51n"
+  ],
+  "rc": 0,
+  "word": "noisil"
+ },
+ "noisily.noisil_colon": {
+  "cmd": "quietly noisil: display \"zz51n\"",
+  "effect": true,
+  "group": "noisily",
+  "lines": [
+   "zz51n"
+  ],
+  "rc": 0,
+  "word": "noisil:"
+ },
+ "noisily.noisily": {
+  "cmd": "quietly noisily display \"zz51n\"",
+  "effect": true,
+  "group": "noisily",
+  "lines": [
+   "zz51n"
+  ],
+  "rc": 0,
+  "word": "noisily"
+ },
+ "noisily.noisily_colon": {
+  "cmd": "quietly noisily: display \"zz51n\"",
+  "effect": true,
+  "group": "noisily",
+  "lines": [
+   "zz51n"
+  ],
+  "rc": 0,
+  "word": "noisily:"
+ },
+ "program.p": {
+  "cmd": "p zz51pg\n    display \"zz51pg\"\nend\nzz51pg",
+  "effect": false,
+  "group": "program",
+  "lines": [
+   "command zz51pg is unrecognized"
+  ],
+  "rc": 199,
+  "word": "p"
+ },
+ "program.pr": {
+  "cmd": "pr zz51pg\n    display \"zz51pg\"\nend\nzz51pg",
+  "effect": true,
+  "group": "program",
+  "lines": [
+   "zz51pg"
+  ],
+  "rc": 0,
+  "word": "pr"
+ },
+ "program.pro": {
+  "cmd": "pro zz51pg\n    display \"zz51pg\"\nend\nzz51pg",
+  "effect": true,
+  "group": "program",
+  "lines": [
+   "zz51pg"
+  ],
+  "rc": 0,
+  "word": "pro"
+ },
+ "program.prog": {
+  "cmd": "prog zz51pg\n    display \"zz51pg\"\nend\nzz51pg",
+  "effect": true,
+  "group": "program",
+  "lines": [
+   "zz51pg"
+  ],
+  "rc": 0,
+  "word": "prog"
+ },
+ "program.progr": {
+  "cmd": "progr zz51pg\n    display \"zz51pg\"\nend\nzz51pg",
+  "effect": true,
+  "group": "program",
+  "lines": [
+   "zz51pg"
+  ],
+  "rc": 0,
+  "word": "progr"
+ },
+ "program.progra": {
+  "cmd": "progra zz51pg\n    display \"zz51pg\"\nend\nzz51pg",
+  "effect": true,
+  "group": "program",
+  "lines": [
+   "zz51pg"
+  ],
+  "rc": 0,
+  "word": "progra"
+ },
+ "program.program": {
+  "cmd": "program zz51pg\n    display \"zz51pg\"\nend\nzz51pg",
+  "effect": true,
+  "group": "program",
+  "lines": [
+   "zz51pg"
+  ],
+  "rc": 0,
+  "word": "program"
+ },
+ "program_define.d": {
+  "cmd": "program d zz51pg\n    display \"zz51pg\"\nend\nzz51pg",
+  "effect": false,
+  "group": "program_define",
+  "lines": [
+   "command zz51pg is unrecognized"
+  ],
+  "rc": 101,
+  "word": "d"
+ },
+ "program_define.de": {
+  "cmd": "program de zz51pg\n    display \"zz51pg\"\nend\nzz51pg",
+  "effect": true,
+  "group": "program_define",
+  "lines": [
+   "zz51pg"
+  ],
+  "rc": 0,
+  "word": "de"
+ },
+ "program_define.def": {
+  "cmd": "program def zz51pg\n    display \"zz51pg\"\nend\nzz51pg",
+  "effect": true,
+  "group": "program_define",
+  "lines": [
+   "zz51pg"
+  ],
+  "rc": 0,
+  "word": "def"
+ },
+ "program_define.defi": {
+  "cmd": "program defi zz51pg\n    display \"zz51pg\"\nend\nzz51pg",
+  "effect": true,
+  "group": "program_define",
+  "lines": [
+   "zz51pg"
+  ],
+  "rc": 0,
+  "word": "defi"
+ },
+ "program_define.defin": {
+  "cmd": "program defin zz51pg\n    display \"zz51pg\"\nend\nzz51pg",
+  "effect": true,
+  "group": "program_define",
+  "lines": [
+   "zz51pg"
+  ],
+  "rc": 0,
+  "word": "defin"
+ },
+ "program_define.define": {
+  "cmd": "program define zz51pg\n    display \"zz51pg\"\nend\nzz51pg",
+  "effect": true,
+  "group": "program_define",
+  "lines": [
+   "zz51pg"
+  ],
+  "rc": 0,
+  "word": "define"
+ },
+ "quietly.q": {
+  "cmd": "q display \"zz51q\"",
+  "effect": true,
+  "group": "quietly",
+  "lines": [
+   "invalid syntax"
+  ],
+  "rc": 198,
+  "word": "q"
+ },
+ "quietly.q_colon": {
+  "cmd": "q: display \"zz51q\"",
+  "effect": true,
+  "group": "quietly",
+  "lines": [
+   "invalid syntax"
+  ],
+  "rc": 198,
+  "word": "q:"
+ },
+ "quietly.qu": {
+  "cmd": "qu display \"zz51q\"",
+  "effect": true,
+  "group": "quietly",
+  "lines": [
+   "invalid syntax"
+  ],
+  "rc": 198,
+  "word": "qu"
+ },
+ "quietly.qu_colon": {
+  "cmd": "qu: display \"zz51q\"",
+  "effect": true,
+  "group": "quietly",
+  "lines": [
+   "invalid syntax"
+  ],
+  "rc": 198,
+  "word": "qu:"
+ },
+ "quietly.qui": {
+  "cmd": "qui display \"zz51q\"",
+  "effect": true,
+  "group": "quietly",
+  "lines": [],
+  "rc": 0,
+  "word": "qui"
+ },
+ "quietly.qui_colon": {
+  "cmd": "qui: display \"zz51q\"",
+  "effect": true,
+  "group": "quietly",
+  "lines": [],
+  "rc": 0,
+  "word": "qui:"
+ },
+ "quietly.quie": {
+  "cmd": "quie display \"zz51q\"",
+  "effect": true,
+  "group": "quietly",
+  "lines": [],
+  "rc": 0,
+  "word": "quie"
+ },
+ "quietly.quie_colon": {
+  "cmd": "quie: display \"zz51q\"",
+  "effect": true,
+  "group": "quietly",
+  "lines": [],
+  "rc": 0,
+  "word": "quie:"
+ },
+ "quietly.quiet": {
+  "cmd": "quiet display \"zz51q\"",
+  "effect": true,
+  "group": "quietly",
+  "lines": [],
+  "rc": 0,
+  "word": "quiet"
+ },
+ "quietly.quiet_colon": {
+  "cmd": "quiet: display \"zz51q\"",
+  "effect": true,
+  "group": "quietly",
+  "lines": [],
+  "rc": 0,
+  "word": "quiet:"
+ },
+ "quietly.quietl": {
+  "cmd": "quietl display \"zz51q\"",
+  "effect": true,
+  "group": "quietly",
+  "lines": [],
+  "rc": 0,
+  "word": "quietl"
+ },
+ "quietly.quietl_colon": {
+  "cmd": "quietl: display \"zz51q\"",
+  "effect": true,
+  "group": "quietly",
+  "lines": [],
+  "rc": 0,
+  "word": "quietl:"
+ },
+ "quietly.quietly": {
+  "cmd": "quietly display \"zz51q\"",
+  "effect": true,
+  "group": "quietly",
+  "lines": [],
+  "rc": 0,
+  "word": "quietly"
+ },
+ "quietly.quietly_colon": {
+  "cmd": "quietly: display \"zz51q\"",
+  "effect": true,
+  "group": "quietly",
+  "lines": [],
+  "rc": 0,
+  "word": "quietly:"
+ },
+ "save.g_s": {
+  "cmd": "g s g1 \"<work>/p126.gph\", replace",
+  "effect": false,
+  "group": "save",
+  "lines": [
+   "\"<work>/p126.gph invalid varname"
+  ],
+  "rc": 198,
+  "word": "g s"
+ },
+ "save.g_sa": {
+  "cmd": "g sa g1 \"<work>/p127.gph\", replace",
+  "effect": false,
+  "group": "save",
+  "lines": [
+   "\"<work>/p127.gph invalid varname"
+  ],
+  "rc": 198,
+  "word": "g sa"
+ },
+ "save.g_sav": {
+  "cmd": "g sav g1 \"<work>/p128.gph\", replace",
+  "effect": false,
+  "group": "save",
+  "lines": [
+   "\"<work>/p128.gph invalid varname"
+  ],
+  "rc": 198,
+  "word": "g sav"
+ },
+ "save.g_save": {
+  "cmd": "g save g1 \"<work>/p129.gph\", replace",
+  "effect": false,
+  "group": "save",
+  "lines": [
+   "\"<work>/p129.gph invalid varname"
+  ],
+  "rc": 198,
+  "word": "g save"
+ },
+ "save.gr_s": {
+  "cmd": "gr s g1 \"<work>/p130.gph\", replace",
+  "effect": false,
+  "group": "save",
+  "lines": [
+   "sgraph_g.new g1 \"<work>/p130.gph\", replace: class member function not found"
+  ],
+  "rc": 4023,
+  "word": "gr s"
+ },
+ "save.gr_sa": {
+  "cmd": "gr sa g1 \"<work>/p131.gph\", replace",
+  "effect": false,
+  "group": "save",
+  "lines": [
+   "sagraph_g.new g1 \"<work>/p131.gph\", replace: class member function not found"
+  ],
+  "rc": 4023,
+  "word": "gr sa"
+ },
+ "save.gr_sav": {
+  "cmd": "gr sav g1 \"<work>/p132.gph\", replace",
+  "effect": false,
+  "group": "save",
+  "lines": [
+   "savgraph_g.new g1 \"<work>/p132.gph\", replace: class member function not found"
+  ],
+  "rc": 4023,
+  "word": "gr sav"
+ },
+ "save.gr_save": {
+  "cmd": "gr save g1 \"<work>/p133.gph\", replace",
+  "effect": true,
+  "group": "save",
+  "lines": [
+   "(file <work>/p133.gph not found)",
+   "file <work>/p133.gph saved"
+  ],
+  "rc": 0,
+  "word": "gr save"
+ },
+ "save.gra_s": {
+  "cmd": "gra s g1 \"<work>/p134.gph\", replace",
+  "effect": false,
+  "group": "save",
+  "lines": [
+   "command gra is unrecognized"
+  ],
+  "rc": 199,
+  "word": "gra s"
+ },
+ "save.gra_sa": {
+  "cmd": "gra sa g1 \"<work>/p135.gph\", replace",
+  "effect": false,
+  "group": "save",
+  "lines": [
+   "command gra is unrecognized"
+  ],
+  "rc": 199,
+  "word": "gra sa"
+ },
+ "save.gra_sav": {
+  "cmd": "gra sav g1 \"<work>/p136.gph\", replace",
+  "effect": false,
+  "group": "save",
+  "lines": [
+   "command gra is unrecognized"
+  ],
+  "rc": 199,
+  "word": "gra sav"
+ },
+ "save.gra_save": {
+  "cmd": "gra save g1 \"<work>/p137.gph\", replace",
+  "effect": false,
+  "group": "save",
+  "lines": [
+   "command gra is unrecognized"
+  ],
+  "rc": 199,
+  "word": "gra save"
+ },
+ "save.grap_s": {
+  "cmd": "grap s g1 \"<work>/p138.gph\", replace",
+  "effect": false,
+  "group": "save",
+  "lines": [
+   "command grap is unrecognized"
+  ],
+  "rc": 199,
+  "word": "grap s"
+ },
+ "save.grap_sa": {
+  "cmd": "grap sa g1 \"<work>/p139.gph\", replace",
+  "effect": false,
+  "group": "save",
+  "lines": [
+   "command grap is unrecognized"
+  ],
+  "rc": 199,
+  "word": "grap sa"
+ },
+ "save.grap_sav": {
+  "cmd": "grap sav g1 \"<work>/p140.gph\", replace",
+  "effect": false,
+  "group": "save",
+  "lines": [
+   "command grap is unrecognized"
+  ],
+  "rc": 199,
+  "word": "grap sav"
+ },
+ "save.grap_save": {
+  "cmd": "grap save g1 \"<work>/p141.gph\", replace",
+  "effect": false,
+  "group": "save",
+  "lines": [
+   "command grap is unrecognized"
+  ],
+  "rc": 199,
+  "word": "grap save"
+ },
+ "save.graph_s": {
+  "cmd": "graph s g1 \"<work>/p142.gph\", replace",
+  "effect": false,
+  "group": "save",
+  "lines": [
+   "sgraph_g.new g1 \"<work>/p142.gph\", replace: class member function not found"
+  ],
+  "rc": 4023,
+  "word": "graph s"
+ },
+ "save.graph_sa": {
+  "cmd": "graph sa g1 \"<work>/p143.gph\", replace",
+  "effect": false,
+  "group": "save",
+  "lines": [
+   "sagraph_g.new g1 \"<work>/p143.gph\", replace: class member function not found"
+  ],
+  "rc": 4023,
+  "word": "graph sa"
+ },
+ "save.graph_sav": {
+  "cmd": "graph sav g1 \"<work>/p144.gph\", replace",
+  "effect": false,
+  "group": "save",
+  "lines": [
+   "savgraph_g.new g1 \"<work>/p144.gph\", replace: class member function not found"
+  ],
+  "rc": 4023,
+  "word": "graph sav"
+ },
+ "save.graph_save": {
+  "cmd": "graph save g1 \"<work>/p145.gph\", replace",
+  "effect": true,
+  "group": "save",
+  "lines": [
+   "(file <work>/p145.gph not found)",
+   "file <work>/p145.gph saved"
+  ],
+  "rc": 0,
+  "word": "graph save"
+ },
+ "shortcut.l": {
+  "cmd": "l mpg weight",
+  "effect": false,
+  "group": "shortcut",
+  "lines": [
+   "     +--------------+",
+   "     | mpg   weight |",
+   "     |--------------|",
+   "  1. |  22    2,930 |",
+   "  2. |  17    3,350 |",
+   "  3. |  22    2,640 |",
+   "  4. |  20    3,250 |",
+   "  5. |  15    4,080 |",
+   "     |--------------|",
+   "  6. |  18    3,670 |",
+   "  7. |  26    2,230 |",
+   "  8. |  20    3,280 |",
+   "  9. |  16    3,880 |",
+   " 10. |  19    3,400 |",
+   "     |--------------|",
+   " 11. |  14    4,330 |",
+   " 12. |  14    3,900 |",
+   " 13. |  21    4,290 |",
+   " 14. |  29    2,110 |",
+   " 15. |  16    3,690 |",
+   "     |--------------|",
+   " 16. |  22    3,180 |",
+   " 17. |  22    3,220 |",
+   " 18. |  24    2,750 |",
+   " 19. |  19    3,430 |",
+   " 20. |  30    2,120 |",
+   "     |--------------|",
+   " 21. |  18    3,600 |",
+   " 22. |  16    3,600 |",
+   " 23. |  17    3,740 |",
+   " 24. |  28    1,800 |",
+   " 25. |  21    2,650 |",
+   "     |--------------|",
+   " 26. |  12    4,840 |",
+   " 27. |  12    4,720 |",
+   " 28. |  14    3,830 |",
+   " 29. |  22    2,580 |",
+   " 30. |  14    4,060 |",
+   "     |--------------|",
+   " 31. |  15    3,720 |",
+   " 32. |  18    3,370 |",
+   " 33. |  14    4,130 |",
+   " 34. |  20    2,830 |",
+   " 35. |  21    4,060 |",
+   "     |--------------|",
+   " 36. |  19    3,310 |",
+   " 37. |  19    3,300 |",
+   " 38. |  18    3,690 |",
+   " 39. |  19    3,370 |",
+   " 40. |  24    2,730 |",
+   "     |--------------|",
+   " 41. |  16    4,030 |",
+   " 42. |  28    3,260 |",
+   " 43. |  34    1,800 |",
+   " 44. |  25    2,200 |",
+   " 45. |  26    2,520 |",
+   "     |--------------|",
+   " 46. |  18    3,330 |",
+   " 47. |  18    3,700 |",
+   " 48. |  18    3,470 |",
+   " 49. |  19    3,210 |",
+   " 50. |  19    3,200 |",
+   "     |--------------|",
+   " 51. |  19    3,420 |",
+   " 52. |  24    2,690 |",
+   " 53. |  17    2,830 |",
+   " 54. |  23    2,070 |",
+   " 55. |  25    2,650 |",
+   "     |--------------|",
+   " 56. |  23    2,370 |",
+   " 57. |  35    2,020 |",
+   " 58. |  24    2,280 |",
+   " 59. |  21    2,750 |",
+   " 60. |  21    2,130 |",
+   "     |--------------|",
+   " 61. |  25    2,240 |",
+   " 62. |  28    1,760 |",
+   " 63. |  30    1,980 |",
+   " 64. |  14    3,420 |",
+   " 65. |  26    1,830 |",
+   "     |--------------|",
+   " 66. |  35    2,050 |",
+   " 67. |  18    2,410 |",
+   " 68. |  31    2,200 |",
+   " 69. |  18    2,670 |",
+   " 70. |  23    2,160 |",
+   "     |--------------|",
+   " 71. |  41    2,040 |",
+   " 72. |  25    1,930 |",
+   " 73. |  25    1,990 |",
+   " 74. |  17    3,170 |",
+   "     +--------------+"
+  ],
+  "rc": 0,
+  "word": "l"
+ },
+ "shortcut.li": {
+  "cmd": "li mpg weight",
+  "effect": false,
+  "group": "shortcut",
+  "lines": [
+   "     +--------------+",
+   "     | mpg   weight |",
+   "     |--------------|",
+   "  1. |  22    2,930 |",
+   "  2. |  17    3,350 |",
+   "  3. |  22    2,640 |",
+   "  4. |  20    3,250 |",
+   "  5. |  15    4,080 |",
+   "     |--------------|",
+   "  6. |  18    3,670 |",
+   "  7. |  26    2,230 |",
+   "  8. |  20    3,280 |",
+   "  9. |  16    3,880 |",
+   " 10. |  19    3,400 |",
+   "     |--------------|",
+   " 11. |  14    4,330 |",
+   " 12. |  14    3,900 |",
+   " 13. |  21    4,290 |",
+   " 14. |  29    2,110 |",
+   " 15. |  16    3,690 |",
+   "     |--------------|",
+   " 16. |  22    3,180 |",
+   " 17. |  22    3,220 |",
+   " 18. |  24    2,750 |",
+   " 19. |  19    3,430 |",
+   " 20. |  30    2,120 |",
+   "     |--------------|",
+   " 21. |  18    3,600 |",
+   " 22. |  16    3,600 |",
+   " 23. |  17    3,740 |",
+   " 24. |  28    1,800 |",
+   " 25. |  21    2,650 |",
+   "     |--------------|",
+   " 26. |  12    4,840 |",
+   " 27. |  12    4,720 |",
+   " 28. |  14    3,830 |",
+   " 29. |  22    2,580 |",
+   " 30. |  14    4,060 |",
+   "     |--------------|",
+   " 31. |  15    3,720 |",
+   " 32. |  18    3,370 |",
+   " 33. |  14    4,130 |",
+   " 34. |  20    2,830 |",
+   " 35. |  21    4,060 |",
+   "     |--------------|",
+   " 36. |  19    3,310 |",
+   " 37. |  19    3,300 |",
+   " 38. |  18    3,690 |",
+   " 39. |  19    3,370 |",
+   " 40. |  24    2,730 |",
+   "     |--------------|",
+   " 41. |  16    4,030 |",
+   " 42. |  28    3,260 |",
+   " 43. |  34    1,800 |",
+   " 44. |  25    2,200 |",
+   " 45. |  26    2,520 |",
+   "     |--------------|",
+   " 46. |  18    3,330 |",
+   " 47. |  18    3,700 |",
+   " 48. |  18    3,470 |",
+   " 49. |  19    3,210 |",
+   " 50. |  19    3,200 |",
+   "     |--------------|",
+   " 51. |  19    3,420 |",
+   " 52. |  24    2,690 |",
+   " 53. |  17    2,830 |",
+   " 54. |  23    2,070 |",
+   " 55. |  25    2,650 |",
+   "     |--------------|",
+   " 56. |  23    2,370 |",
+   " 57. |  35    2,020 |",
+   " 58. |  24    2,280 |",
+   " 59. |  21    2,750 |",
+   " 60. |  21    2,130 |",
+   "     |--------------|",
+   " 61. |  25    2,240 |",
+   " 62. |  28    1,760 |",
+   " 63. |  30    1,980 |",
+   " 64. |  14    3,420 |",
+   " 65. |  26    1,830 |",
+   "     |--------------|",
+   " 66. |  35    2,050 |",
+   " 67. |  18    2,410 |",
+   " 68. |  31    2,200 |",
+   " 69. |  18    2,670 |",
+   " 70. |  23    2,160 |",
+   "     |--------------|",
+   " 71. |  41    2,040 |",
+   " 72. |  25    1,930 |",
+   " 73. |  25    1,990 |",
+   " 74. |  17    3,170 |",
+   "     +--------------+"
+  ],
+  "rc": 0,
+  "word": "li"
+ },
+ "shortcut.lin": {
+  "cmd": "lin mpg weight",
+  "effect": false,
+  "group": "shortcut",
+  "lines": [
+   "command lin is unrecognized"
+  ],
+  "rc": 199,
+  "word": "lin"
+ },
+ "shortcut.line": {
+  "cmd": "line mpg weight",
+  "effect": true,
+  "group": "shortcut",
+  "lines": [],
+  "rc": 0,
+  "word": "line"
+ },
+ "shortcut.s": {
+  "cmd": "s mpg weight",
+  "effect": false,
+  "group": "shortcut",
+  "lines": [
+   "command s is unrecognized"
+  ],
+  "rc": 199,
+  "word": "s"
+ },
+ "shortcut.sc": {
+  "cmd": "sc mpg weight",
+  "effect": true,
+  "group": "shortcut",
+  "lines": [],
+  "rc": 0,
+  "word": "sc"
+ },
+ "shortcut.sca": {
+  "cmd": "sca mpg weight",
+  "effect": false,
+  "group": "shortcut",
+  "lines": [
+   "varlist not allowed"
+  ],
+  "rc": 101,
+  "word": "sca"
+ },
+ "shortcut.scat": {
+  "cmd": "scat mpg weight",
+  "effect": false,
+  "group": "shortcut",
+  "lines": [
+   "command scat is unrecognized"
+  ],
+  "rc": 199,
+  "word": "scat"
+ },
+ "shortcut.scatt": {
+  "cmd": "scatt mpg weight",
+  "effect": false,
+  "group": "shortcut",
+  "lines": [
+   "command scatt is unrecognized"
+  ],
+  "rc": 199,
+  "word": "scatt"
+ },
+ "shortcut.scatte": {
+  "cmd": "scatte mpg weight",
+  "effect": false,
+  "group": "shortcut",
+  "lines": [
+   "command scatte is unrecognized"
+  ],
+  "rc": 199,
+  "word": "scatte"
+ },
+ "shortcut.scatter": {
+  "cmd": "scatter mpg weight",
+  "effect": true,
+  "group": "shortcut",
+  "lines": [],
+  "rc": 0,
+  "word": "scatter"
+ },
+ "shortcut_ts.t": {
+  "cmd": "t mpg",
+  "effect": false,
+  "group": "shortcut_ts",
+  "lines": [
+   "command t is unrecognized"
+  ],
+  "rc": 199,
+  "word": "t"
+ },
+ "shortcut_ts.ts": {
+  "cmd": "ts mpg",
+  "effect": false,
+  "group": "shortcut_ts",
+  "lines": [
+   "command ts is unrecognized"
+  ],
+  "rc": 199,
+  "word": "ts"
+ },
+ "shortcut_ts.tsl": {
+  "cmd": "tsl mpg",
+  "effect": false,
+  "group": "shortcut_ts",
+  "lines": [
+   "command tsl is unrecognized"
+  ],
+  "rc": 199,
+  "word": "tsl"
+ },
+ "shortcut_ts.tsli": {
+  "cmd": "tsli mpg",
+  "effect": false,
+  "group": "shortcut_ts",
+  "lines": [
+   "command tsli is unrecognized"
+  ],
+  "rc": 199,
+  "word": "tsli"
+ },
+ "shortcut_ts.tslin": {
+  "cmd": "tslin mpg",
+  "effect": false,
+  "group": "shortcut_ts",
+  "lines": [
+   "command tslin is unrecognized"
+  ],
+  "rc": 199,
+  "word": "tslin"
+ },
+ "shortcut_ts.tsline": {
+  "cmd": "tsline mpg",
+  "effect": true,
+  "group": "shortcut_ts",
+  "lines": [],
+  "rc": 0,
+  "word": "tsline"
+ },
+ "shortcut_tsr.t": {
+  "cmd": "t mpg price",
+  "effect": false,
+  "group": "shortcut_tsr",
+  "lines": [
+   "command t is unrecognized"
+  ],
+  "rc": 199,
+  "word": "t"
+ },
+ "shortcut_tsr.ts": {
+  "cmd": "ts mpg price",
+  "effect": false,
+  "group": "shortcut_tsr",
+  "lines": [
+   "command ts is unrecognized"
+  ],
+  "rc": 199,
+  "word": "ts"
+ },
+ "shortcut_tsr.tsr": {
+  "cmd": "tsr mpg price",
+  "effect": false,
+  "group": "shortcut_tsr",
+  "lines": [
+   "command tsr is unrecognized"
+  ],
+  "rc": 199,
+  "word": "tsr"
+ },
+ "shortcut_tsr.tsrl": {
+  "cmd": "tsrl mpg price",
+  "effect": false,
+  "group": "shortcut_tsr",
+  "lines": [
+   "command tsrl is unrecognized"
+  ],
+  "rc": 199,
+  "word": "tsrl"
+ },
+ "shortcut_tsr.tsrli": {
+  "cmd": "tsrli mpg price",
+  "effect": false,
+  "group": "shortcut_tsr",
+  "lines": [
+   "command tsrli is unrecognized"
+  ],
+  "rc": 199,
+  "word": "tsrli"
+ },
+ "shortcut_tsr.tsrlin": {
+  "cmd": "tsrlin mpg price",
+  "effect": false,
+  "group": "shortcut_tsr",
+  "lines": [
+   "command tsrlin is unrecognized"
+  ],
+  "rc": 199,
+  "word": "tsrlin"
+ },
+ "shortcut_tsr.tsrline": {
+  "cmd": "tsrline mpg price",
+  "effect": true,
+  "group": "shortcut_tsr",
+  "lines": [],
+  "rc": 0,
+  "word": "tsrline"
+ },
+ "twoway.t": {
+  "cmd": "t scatter mpg weight",
+  "effect": false,
+  "group": "twoway",
+  "lines": [
+   "command t is unrecognized"
+  ],
+  "rc": 199,
+  "word": "t"
+ },
+ "twoway.tw": {
+  "cmd": "tw scatter mpg weight",
+  "effect": true,
+  "group": "twoway",
+  "lines": [],
+  "rc": 0,
+  "word": "tw"
+ },
+ "twoway.two": {
+  "cmd": "two scatter mpg weight",
+  "effect": true,
+  "group": "twoway",
+  "lines": [],
+  "rc": 0,
+  "word": "two"
+ },
+ "twoway.twow": {
+  "cmd": "twow scatter mpg weight",
+  "effect": false,
+  "group": "twoway",
+  "lines": [
+   "command twow is unrecognized"
+  ],
+  "rc": 199,
+  "word": "twow"
+ },
+ "twoway.twowa": {
+  "cmd": "twowa scatter mpg weight",
+  "effect": false,
+  "group": "twoway",
+  "lines": [
+   "command twowa is unrecognized"
+  ],
+  "rc": 199,
+  "word": "twowa"
+ },
+ "twoway.twoway": {
+  "cmd": "twoway scatter mpg weight",
+  "effect": true,
+  "group": "twoway",
+  "lines": [],
+  "rc": 0,
+  "word": "twoway"
+ },
+ "version.v": {
+  "cmd": "v 19: display \"zz51v\"",
+  "effect": false,
+  "group": "version",
+  "lines": [
+   "command v is unrecognized"
+  ],
+  "rc": 199,
+  "word": "v"
+ },
+ "version.ve": {
+  "cmd": "ve 19: display \"zz51v\"",
+  "effect": false,
+  "group": "version",
+  "lines": [
+   "command ve is unrecognized"
+  ],
+  "rc": 199,
+  "word": "ve"
+ },
+ "version.ver": {
+  "cmd": "ver 19: display \"zz51v\"",
+  "effect": false,
+  "group": "version",
+  "lines": [
+   "command ver is unrecognized"
+  ],
+  "rc": 199,
+  "word": "ver"
+ },
+ "version.vers": {
+  "cmd": "vers 19: display \"zz51v\"",
+  "effect": true,
+  "group": "version",
+  "lines": [
+   "zz51v"
+  ],
+  "rc": 0,
+  "word": "vers"
+ },
+ "version.versi": {
+  "cmd": "versi 19: display \"zz51v\"",
+  "effect": true,
+  "group": "version",
+  "lines": [
+   "zz51v"
+  ],
+  "rc": 0,
+  "word": "versi"
+ },
+ "version.versio": {
+  "cmd": "versio 19: display \"zz51v\"",
+  "effect": true,
+  "group": "version",
+  "lines": [
+   "zz51v"
+  ],
+  "rc": 0,
+  "word": "versio"
+ },
+ "version.version": {
+  "cmd": "version 19: display \"zz51v\"",
+  "effect": true,
+  "group": "version",
+  "lines": [
+   "zz51v"
+  ],
+  "rc": 0,
+  "word": "version"
+ },
+ "version.version_19_5": {
+  "cmd": "version 19.5: display \"zz51v\"",
+  "effect": true,
+  "group": "version",
+  "lines": [
+   "zz51v"
+  ],
+  "rc": 0,
+  "word": "version_19_5"
+ },
+ "which.off": {
+  "cmd": "which off",
+  "effect": null,
+  "group": "which",
+  "lines": [
+   "command off not found as either built-in or ado-file"
+  ],
+  "rc": 111,
+  "word": "off"
+ },
+ "which.on": {
+  "cmd": "which on",
+  "effect": null,
+  "group": "which",
+  "lines": [
+   "built-in command:  oneway"
+  ],
+  "rc": 0,
+  "word": "on"
+ },
+ "which.status": {
+  "cmd": "which status",
+  "effect": null,
+  "group": "which",
+  "lines": [
+   "command status not found as either built-in or ado-file"
+  ],
+  "rc": 111,
+  "word": "status"
+ }
+}

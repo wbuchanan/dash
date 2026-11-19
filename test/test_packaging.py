@@ -50,7 +50,8 @@ PKG_FILE = os.path.join(REPO_ROOT, "dash.pkg")
 #: Sources that are shipped and therefore may reference other shipped files.
 #: dash_setup_lib.py runs dash_setup's pip and venv steps (WP-29 P0.19).
 SHIPPED_SOURCES = ("dash.ado", "dash_setup.ado", "dash_render.py",
-                   "dash_setup_lib.py")
+                   "dash_setup_lib.py",
+                   "dash_magic.py")  # WP-51 NB-1
 
 #: Directories that hold development-only material, never installed content.
 EXCLUDED_DIRS = frozenset({
@@ -312,7 +313,8 @@ def _referenced_repo_files() -> set[str]:
 #: pip without (WP-29 P0.19), is required the same way.
 _PACKAGE_FILES = ("dash.ado", "dash_setup.ado", "dash.sthlp",
                   "dash_setup.sthlp", "dash_parse.mata", "dash_render.py",
-                  "dash_setup_lib.py")
+                  "dash_setup_lib.py",
+                  "dash_magic.py")  # WP-51 NB-1
 
 
 def _findfile_targets() -> set[str]:

@@ -1,0 +1,592 @@
+"""dash_magic.py -- twoway in Jupyter notebooks, drawn by dash (WP-51).
+
+The cell rewriter (NB-1, NB-2).  It reads the Stata text of a notebook cell
+and, at the start of each statement, turns every twoway command into a dash
+command, and graph export, combine, save and display into _dash_skip:
+
+* ``twoway``/``tw``/``two``, and ``graph``/``gr`` + every twoway spelling
+  Stata accepts, become ``dash``; ``scatter``, ``sc``, ``line``, ``tsline``
+  and ``tsrline`` gain ``dash`` in front -- each only with an argument, and
+  never before one of dash's own subcommand words;
+* ``graph export``/``combine``/``save``/``display`` become
+  ``_dash_skip <n> <the command as typed>``, ``<n>`` being the notebook line
+  number (0 inside a program body), which _dash_skip.ado appends to the
+  global dash__nbskip;
+* comments, strings, Mata, Python, Java and input blocks, and every other
+  byte (``\\r\\n`` and ``\\r`` line ends included), are kept, and so is the
+  cell's line count; commands inside loops, if-blocks and program bodies
+  are rewritten.
+
+The word sets are Stata's, measured by scripts/extract_wp51_truth.do into
+test/fixtures/wp51_command_words_truth.json and copied here by hand: this
+module reads no file (index PD-51.3).  Only the standard library is imported
+at module level (index PD-51.4), so the rewriter runs, and is tested,
+without IPython.
+
+Interface (index "Interfaces"): Statement, Event, RewriteResult,
+EVENT_KINDS, split_statements(text), strip_prefixes(masked, pos),
+rewrite_cell(text, *, first_line=1), rewrite_line(text).
+"""
+import re
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Statement:
+    """One statement of a cell: its first code line (1-based), its offsets
+    in the cell (end exclusive, the terminator left out), its text, and its
+    text with comments and string contents blanked (same length)."""
+    line: int
+    start: int
+    end: int
+    text: str
+    masked: str
+
+
+@dataclass(frozen=True)
+class Event:
+    """What the rewriter did on a line: kind is one of EVENT_KINDS; detail
+    is the span as typed, the do-file word, or a program's name (followed
+    by " skips" when its body had a skip)."""
+    line: int
+    kind: str
+    detail: str
+
+
+@dataclass(frozen=True)
+class RewriteResult:
+    text: str
+    events: tuple
+
+
+EVENT_KINDS = ("rewritten", "skipped-export", "skipped-combine",
+               "skipped-save", "skipped-display", "do-file", "program")
+
+# measured: test/fixtures/wp51_command_words_truth.json
+_TWOWAY_WORDS = frozenset({"tw", "two", "twoway"})
+# measured: test/fixtures/wp51_command_words_truth.json
+_GRAPH_WORDS = frozenset({"gr", "graph"})
+# measured: test/fixtures/wp51_command_words_truth.json
+_GRAPH_TWOWAY_WORDS = frozenset({"tw", "two", "twow", "twowa", "twoway"})
+# measured: test/fixtures/wp51_command_words_truth.json
+_SHORTCUT_WORDS = frozenset({"sc", "scatter", "line", "tsline", "tsrline"})
+# measured: test/fixtures/wp51_command_words_truth.json
+_CAPTURE_WORDS = frozenset({"cap", "capt", "captu", "captur", "capture"})
+# measured: test/fixtures/wp51_command_words_truth.json
+_QUIETLY_WORDS = frozenset({"qui", "quie", "quiet", "quietl", "quietly"})
+# measured: test/fixtures/wp51_command_words_truth.json
+_NOISILY_WORDS = frozenset({"n", "no", "noi", "nois", "noisi", "noisil",
+                            "noisily"})
+# measured: test/fixtures/wp51_command_words_truth.json
+_FRAME_WORDS = frozenset({"frame", "frames"})
+# measured: test/fixtures/wp51_command_words_truth.json
+_VERSION_WORDS = frozenset({"vers", "versi", "versio", "version"})
+# measured: test/fixtures/wp51_command_words_truth.json
+_DO_WORDS = frozenset({"do", "ru", "run", "include"})
+# measured: test/fixtures/wp51_command_words_truth.json
+_PROGRAM_WORDS = frozenset({"pr", "pro", "prog", "progr", "progra",
+                            "program"})
+# measured: test/fixtures/wp51_command_words_truth.json
+_DEFINE_WORDS = frozenset({"de", "def", "defi", "defin", "define"})
+
+#: Every prefix of twoway and of graph, for the guard that never writes
+#: `dash twoway' (compared with the next word lower-cased).
+_ALL_TWOWAY_PREFIXES = frozenset({"t", "tw", "two", "twow", "twowa",
+                                  "twoway"})
+_ALL_GRAPH_PREFIXES = frozenset({"g", "gr", "gra", "grap", "graph"})
+#: dash's own subcommand words (dash.ado's routing): a twoway word before
+#: one of them is left to Stata's refusal, never made a dash subcommand.
+_DASH_SUBCOMMANDS = frozenset({"clear", "build", "serve", "kpi", "image",
+                               "notebook"})
+_PREFIX_WORDS = _CAPTURE_WORDS | _QUIETLY_WORDS | _NOISILY_WORDS
+
+_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+_BLANKS = re.compile(r"[ \t\r\n]*")
+_NUMBER = re.compile(r"\d+(?:\.\d+)?")
+_OPERAND_NUMBER = re.compile(r"\d+\.?\d*|\.\d+|\.[a-z]?")
+_OPERATOR = re.compile(r"==|!=|~=|>=|<=|[><&|!~+\-*/^]")
+_DELIMIT = re.compile(
+    r"[ \t]*#d(?:e|el|eli|elim|elimi|elimit)?(?:[ \t]*(;)|[ \t]+(cr))"
+    r"[ \t\r]*")
+_END = re.compile(r"[ \t]*end[ \t]*;?[ \t]*(?://.*|/\*.*)?\r?")
+_BOUNDARY = " \t\r\n(,|"
+
+
+def _delimit_mode(line):
+    """The mode a #delimit line sets, ";" or "cr", or None when *line* is
+    not one: a prefix of #delimit at least #d long, then ; or blanks and
+    cr, and nothing else but blanks (a trailing \\r is a blank)."""
+    m = _DELIMIT.fullmatch(line)
+    if not m:
+        return None
+    return ";" if m.group(1) else "cr"
+
+
+def _is_end(line):
+    """True when *line* closes a Mata, Python, Java or input block: `end',
+    optionally `;', optionally a comment (a trailing \\r is a blank)."""
+    return _END.fullmatch(line) is not None
+
+
+def _word(masked, pos):
+    """The name at *pos* and its end, or ("", pos) when none starts there."""
+    m = _NAME.match(masked, pos)
+    if not m:
+        return "", pos
+    return m.group(0), m.end()
+
+
+def _skip(masked, pos):
+    return _BLANKS.match(masked, pos).end()
+
+
+def _block_kind(masked, pos):
+    """"mata", "python" or "java" when the command at *pos* is that word
+    with nothing but an optional colon after it, "input" for a prefix of
+    input at least inp long (with anything after it), else None: a block
+    whose lines Stata reads as they are, up to its end line."""
+    w, e = _word(masked, pos)
+    if w in ("mata", "python", "java"):
+        rest = masked[e:].strip(" \t\r\n")
+        return w if rest in ("", ":") else None
+    if len(w) >= 3 and "input".startswith(w):
+        return "input"
+    return None
+
+
+def _if_command(masked, pos):
+    """The command position of a one-line `if exp command', *pos* just
+    after `if', or None (an `if exp {' block header, or `if exp' alone).
+
+    The operand rule (D-51-03.d): at depth 0 the expression is operands
+    (a name, a name followed by (...) or [...], a number, a string, a
+    macro, a (...) group) joined by operators; the command is the first
+    name that directly follows an operand with no operator between."""
+    n = len(masked)
+    p = _skip(masked, pos)
+    want_operand = True
+    while p < n:
+        c = masked[p]
+        if want_operand:
+            q = _operand_end(masked, p)
+            if q is None:
+                m = _OPERATOR.match(masked, p)
+                if m and m.group(0) in ("!", "~", "-", "+"):
+                    p = _skip(masked, m.end())
+                    continue
+                return None
+            p = _skip(masked, q)
+            want_operand = False
+            continue
+        m = _OPERATOR.match(masked, p)
+        if m:
+            p = _skip(masked, m.end())
+            want_operand = True
+            continue
+        if _NAME.match(masked, p) and not c.isdigit():
+            return p
+        return None
+    return None
+
+
+def _operand_end(masked, p):
+    """The end of the operand starting at *p*, or None when none does."""
+    n = len(masked)
+    c = masked[p]
+    m = _NAME.match(masked, p)
+    if m:
+        q = m.end()
+        if q < n and masked[q] in "([":
+            return _close(masked, q)
+        return q
+    if c.isdigit() or c == ".":
+        m = _OPERAND_NUMBER.match(masked, p)
+        return m.end() if m else None
+    if c == '"':
+        q = masked.find('"', p + 1)
+        return n if q < 0 else q + 1
+    if c == "`":
+        if masked.startswith('`"', p):
+            q = masked.find("\"'", p + 2)
+            return n if q < 0 else q + 2
+        depth, q = 0, p
+        while q < n:
+            if masked[q] == "`":
+                depth += 1
+            elif masked[q] == "'":
+                depth -= 1
+                if depth == 0:
+                    return q + 1
+            q += 1
+        return n
+    if c == "$":
+        if masked.startswith("${", p):
+            q = masked.find("}", p + 2)
+            return n if q < 0 else q + 1
+        m = _NAME.match(masked, p + 1)
+        return m.end() if m else None
+    if c == "(":
+        return _close(masked, p)
+    return None
+
+
+def _close(masked, p):
+    """The end of the bracketed group opening at *p* ( or [, nested."""
+    pairs = {"(": ")", "[": "]"}
+    stack = []
+    q = p
+    while q < len(masked):
+        c = masked[q]
+        if c in pairs:
+            stack.append(pairs[c])
+        elif stack and c == stack[-1]:
+            stack.pop()
+            if not stack:
+                return q + 1
+        q += 1
+    return len(masked)
+
+
+def strip_prefixes(masked, pos):
+    """The command position of the statement *masked* from *pos*: past the
+    blanks, then repeatedly past capture/quietly/noisily (and a colon),
+    frame <name>:, version <number>:, `}' before else, else, and the
+    expression of a one-line if (D-51-03.d)."""
+    p = _skip(masked, pos)
+    while True:
+        w, e = _word(masked, p)
+        if w in _PREFIX_WORDS:
+            q = _skip(masked, e)
+            if masked.startswith(":", q):
+                q = _skip(masked, q + 1)
+            p = q
+            continue
+        if w in _FRAME_WORDS:
+            q = _skip(masked, e)
+            name, e2 = _word(masked, q)
+            r = _skip(masked, e2)
+            if name and masked.startswith(":", r):
+                p = _skip(masked, r + 1)
+                continue
+            return p
+        if w in _VERSION_WORDS:
+            q = _skip(masked, e)
+            m = _NUMBER.match(masked, q)
+            if m:
+                r = _skip(masked, m.end())
+                if masked.startswith(":", r):
+                    p = _skip(masked, r + 1)
+                    continue
+            return p
+        if not w and masked.startswith("}", p):
+            q = _skip(masked, p + 1)
+            if _word(masked, q)[0] == "else":
+                p = q
+                continue
+            return p
+        if w == "else":
+            p = _skip(masked, e)
+            continue
+        if w == "if":
+            c = _if_command(masked, e)
+            if c is None:
+                return p
+            p = c
+            continue
+        return p
+
+
+def _program_name(masked, pos):
+    """The name a program definition at command position *pos* defines:
+    `program <define word> <name>' or `program <name>', the name not dir,
+    drop, list or _all; else None (D-51-03.j)."""
+    w, e = _word(masked, pos)
+    if w not in _PROGRAM_WORDS:
+        return None
+    n2, e2 = _word(masked, _skip(masked, e))
+    if n2 in _DEFINE_WORDS:
+        n3, _ = _word(masked, _skip(masked, e2))
+        return n3 or None
+    if not n2 or n2 in ("dir", "drop", "list", "_all"):
+        return None
+    return n2
+
+
+def _bounded(masked, end):
+    return end >= len(masked) or masked[end] in _BOUNDARY
+
+
+def _match(masked, pos):
+    """The edit for the statement *masked* whose command is at *pos*:
+    (start, end, new_text, kind), offsets relative to the statement and
+    start == end for an insertion; None when nothing applies (D-51-03.c).
+    A skip's new_text holds the literal `{n}', which rewrite_cell fills."""
+    w1, e1 = _word(masked, pos)
+    if not w1 or not _bounded(masked, e1):
+        return None
+    end = None
+    if w1 in _TWOWAY_WORDS:
+        end = e1
+    elif w1 in _GRAPH_WORDS:
+        w2, e2 = _word(masked, _skip(masked, e1))
+        if w2 and e1 < len(masked) and masked[e1] in " \t\r\n" \
+                and _bounded(masked, e2):
+            if w2 in _GRAPH_TWOWAY_WORDS:
+                end = e2
+    if end is not None:
+        nxt = _skip(masked, end)
+        if nxt >= len(masked):
+            return None
+        after, _ = _word(masked, nxt)
+        if after in _DASH_SUBCOMMANDS:
+            return None
+        low = after.lower()
+        if low in _ALL_TWOWAY_PREFIXES or low in _ALL_GRAPH_PREFIXES:
+            return None
+        new = "dash" if masked[end] in " \t\r\n" else "dash "
+        return pos, end, new, "rewritten"
+    if w1 in _SHORTCUT_WORDS:
+        if masked[e1:].strip(" \t\r\n"):
+            return pos, pos, "dash ", "rewritten"
+        return None
+    if w1 in _DO_WORDS:
+        if masked[e1:].strip(" \t\r\n"):
+            return pos, pos, "", "do-file"
+        return None
+    return None
+
+
+def _line_of(text, offset):
+    """The 1-based physical line of *offset* in *text* (\\r\\n, \\r and \\n
+    each end one line)."""
+    return 1 + len(re.findall(r"\r\n|\r|\n", text[:offset]))
+
+
+def split_statements(text):
+    """The statements of the cell *text*, in order (D-51-03.e).
+
+    One scan, with the delimiter (cr or ;), the block-comment depth, the
+    string state and the verbatim block: \\r\\n, \\r and \\n each end a
+    physical line; /* */ nests and spans lines; // and /// start a comment
+    only at a line start or after a blank, /// joining the next line; * as
+    a statement's first character is a comment to its end; #delimit lines
+    switch the mode and are not statements; the lines of a mata, python,
+    java or input block are skipped up to its end line.  A statement whose
+    masked text is blank is not returned."""
+    n = len(text)
+    mask = list(text)
+    out = []
+    mode = "cr"
+    depth = 0         # /* */ nesting
+    st = 0            # the current statement's start
+    i = 0
+    at_line = True    # i is at a physical line's start
+    join = False      # this line ends in ///: its line end is not an end
+    joined = False    # the line at i was joined to the one before
+    verbatim = False  # skipping a mata, python, java or input block
+    star = False      # inside a * comment
+    instr = None      # None, '"', or the depth of compound quotes (int)
+
+    def blank(a, b):
+        return not "".join(mask[a:b]).strip(" \t\r\n")
+
+    def finish(a, b):
+        nonlocal verbatim
+        if blank(a, b):
+            return
+        masked = "".join(mask[a:b])
+        first = a + len(masked) - len(masked.lstrip(" \t\r\n"))
+        out.append(Statement(_line_of(text, first), a, b, text[a:b], masked))
+        if _block_kind(masked, strip_prefixes(masked, 0)):
+            verbatim = True
+
+    def after_line(p):
+        """The start of the line after the line end at *p*."""
+        return p + 2 if text.startswith("\r\n", p) else p + 1
+
+    while i < n:
+        if at_line:
+            at_line = False
+            j = i
+            while j < n and text[j] not in "\r\n":
+                j += 1
+            line = text[i:j]
+            if verbatim:
+                if _is_end(line):
+                    verbatim = False
+                i = after_line(j) if j < n else n
+                st = i
+                at_line = True
+                continue
+            if depth == 0 and not joined and instr is None and not star \
+                    and blank(st, i):
+                d = _delimit_mode(line)
+                if d is not None:
+                    mode = d
+                    i = after_line(j) if j < n else n
+                    st = i
+                    at_line = True
+                    continue
+        c = text[i]
+        if c in "\r\n":
+            nxt = after_line(i)
+            if mode == "cr" and depth == 0 and not join:
+                star = False
+                instr = None
+                finish(st, i)
+                st = nxt
+            joined = join
+            join = False
+            i = nxt
+            at_line = True
+            continue
+        if star:
+            if mode == "cr" and text.startswith("///", i) and (
+                    i == 0 or text[i - 1] in " \t"):
+                join = True
+            if mode == ";" and c == ";":
+                star = False
+                finish(st, i)
+                st = i + 1
+            else:
+                mask[i] = " "
+            i += 1
+            continue
+        if depth > 0:
+            if text.startswith("*/", i) or text.startswith("/*", i):
+                depth += -1 if text[i] == "*" else 1
+                mask[i] = mask[i + 1] = " "
+                i += 2
+                continue
+            mask[i] = " "
+            i += 1
+            continue
+        if instr == '"':
+            if c == '"':
+                instr = None
+            else:
+                mask[i] = " "
+            i += 1
+            continue
+        if instr is not None:
+            if text.startswith('`"', i):
+                instr += 1
+                mask[i] = mask[i + 1] = " "
+                i += 2
+                continue
+            if text.startswith('"\'', i):
+                instr -= 1
+                if instr == 0:
+                    instr = None
+                else:
+                    mask[i] = mask[i + 1] = " "
+                i += 2
+                continue
+            mask[i] = " "
+            i += 1
+            continue
+        if text.startswith("/*", i):
+            depth = 1
+            mask[i] = mask[i + 1] = " "
+            i += 2
+            continue
+        if text.startswith("//", i) and (
+                i == 0 or text[i - 1] in " \t\r\n"):
+            join = text.startswith("///", i)
+            while i < n and text[i] not in "\r\n":
+                mask[i] = " "
+                i += 1
+            continue
+        if c == "*" and blank(st, i):
+            star = True
+            mask[i] = " "
+            i += 1
+            continue
+        if c == '"':
+            instr = '"'
+            i += 1
+            continue
+        if text.startswith('`"', i):
+            instr = 1
+            i += 2
+            continue
+        if mode == ";" and c == ";":
+            finish(st, i)
+            st = i + 1
+        i += 1
+    finish(st, n)
+    return out
+
+
+def rewrite_cell(text, *, first_line=1):
+    """The cell *text* with its twoway commands rewritten to dash and its
+    graph export/combine/save/display commands to _dash_skip, and the
+    events, ordered by offset (D-51-03.c/f/j/k/l).  Event lines and skip
+    numbers count the cell's physical lines from *first_line*."""
+    if first_line < 1:
+        raise ValueError("first_line must be 1 or more")
+    edits = []
+    events = []
+    body = None
+    for s in split_statements(text):
+        pos = strip_prefixes(s.masked, 0)
+        word, _ = _word(s.masked, pos)
+        if body is not None and word == "end":
+            if body["changed"]:
+                detail = body["name"] + (" skips" if body["skips"] else "")
+                events.append((body["at"],
+                               Event(body["line"], "program", detail)))
+            body = None
+            continue
+        if body is None:
+            name = _program_name(s.masked, pos)
+            if name is not None:
+                body = {"name": name, "at": s.start + pos, "changed": False,
+                        "skips": False,
+                        "line": _line_of(text, s.start + pos)
+                        + first_line - 1}
+                continue
+        hit = _match(s.masked, pos)
+        if hit is None:
+            continue
+        a, b, new, kind = hit
+        line = _line_of(text, s.start + a) + first_line - 1
+        if a == b:
+            _w, e = _word(s.masked, a)
+            if kind.startswith("skipped-"):
+                _w, e = _word(s.masked, _skip(s.masked, e))
+            detail = s.text[a:e]
+        else:
+            detail = s.text[a:b]
+        if kind.startswith("skipped-"):
+            new = new.replace("{n}", "0" if body is not None else str(line))
+        if body is not None:
+            if kind == "do-file":
+                continue
+            body["changed"] = True
+            body["skips"] = body["skips"] or kind.startswith("skipped-")
+        else:
+            events.append((s.start + a, Event(line, kind, detail)))
+        if new or a != b:
+            edits.append((s.start + a, s.start + b, new))
+    out = text
+    for a, b, new in sorted(edits, reverse=True):
+        out = out[:a] + new + out[b:]
+    events.sort(key=lambda t: t[0])
+    return RewriteResult(out, tuple(e for _at, e in events))
+
+
+def rewrite_line(text):
+    """rewrite_cell of one statement (the %dash line form): one trailing
+    line end (\\r\\n, \\n or \\r) is stripped and put back; any other line
+    end raises ValueError (D-51-03.g)."""
+    end = ""
+    for le in ("\r\n", "\n", "\r"):
+        if text.endswith(le):
+            end = le
+            text = text[:-len(le)]
+            break
+    if "\n" in text or "\r" in text:
+        raise ValueError("rewrite_line takes one line")
+    got = rewrite_cell(text)
+    return RewriteResult(got.text + end, got.events)

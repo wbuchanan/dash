@@ -1021,6 +1021,8 @@ and now matches Stata.
 
 Twoway graphs in Jupyter notebooks, drawn by dash, following a suggestion by Phil Schumm.
 
+- dash_magic.py, new: finds the twoway commands of a notebook cell (twoway, tw, two, graph twoway and every short form Stata accepts; scatter, sc, line, tsline and tsrline with an argument), also inside loops, if-blocks and program bodies, and turns them into dash commands; comments, strings, Mata, Python and input blocks, and the cell's line count, are kept (WP-51, NB-1).
+
 ### Fixed in WP-50
 
 - A page of many graphs loads in seconds: each graph asked for the whole page to be laid out again, so a page of 60 graphs took 16 s to appear and one of 124 never did; the page is now laid out once however many graphs ask (60 graphs 2.3 s, 100 graphs 5.8 s, in headless Chrome); a page of 16 by() graphs takes 8.7 s, where it took 50 s; the corpus gallery's page of 124 scatter examples loads in 32 s (WP-50)

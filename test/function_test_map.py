@@ -1944,3 +1944,29 @@ SETUP_FUNCTIONS = {
     "lock_install": "test/test_requirements_lock.py::TestDashSetupRequiresHashes::test_without_a_lock_nothing_is_installed",
     "window_requirement": "test/test_requirements_lock.py::TestTheWindowRequirement::test_numpy_and_pandas_are_installed_below_their_ceiling",
 }
+
+
+#: dash_magic.py (WP-51): every function and method, by qualified name, mapped to its test
+#: (test_function_test_map.py test_every_dash_magic_function_names_its_test).
+_M = "test/test_dash_magic_rewrite.py::"
+DASH_MAGIC_FUNCTIONS = {
+    "_block_kind": _M + "TestHelpers::test_block_kind",
+    "_bounded": _M + "TestHelpers::test_scanning_helpers",
+    "_close": _M + "TestHelpers::test_scanning_helpers",
+    "_delimit_mode": _M + "TestHelpers::test_delimit_mode",
+    "_if_command": _M + "TestHelpers::test_if_command",
+    "_is_end": _M + "TestHelpers::test_is_end",
+    "_line_of": _M + "TestHelpers::test_scanning_helpers",
+    "_match": _M + "TestHelpers::test_match",
+    "_operand_end": _M + "TestHelpers::test_scanning_helpers",
+    "_program_name": _M + "TestHelpers::test_program_name",
+    "_skip": _M + "TestHelpers::test_scanning_helpers",
+    "_word": _M + "TestHelpers::test_word",
+    "rewrite_cell": _M + "TestRows::test_family",
+    "rewrite_line": _M + "TestRewriteLine::test_one_statement_and_no_newline",
+    "split_statements": _M + "TestSplitStatements::test_lines_offsets_and_masks",
+    "split_statements.<locals>.after_line": _M + "TestSplitStatements::test_lines_offsets_and_masks",
+    "split_statements.<locals>.blank": _M + "TestSplitStatements::test_lines_offsets_and_masks",
+    "split_statements.<locals>.finish": _M + "TestSplitStatements::test_lines_offsets_and_masks",
+    "strip_prefixes": _M + "TestStripPrefixes::test_command_position",
+}

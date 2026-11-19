@@ -275,6 +275,219 @@ if inlist("`only'", "", "S00") & `: list posof "S00" in w51_run' {
 }
 * ==== end S00 ====
 
+// ----------------------------------------------------------------
+// S03 helpers (WP-51 NB-1, NB-2; section 51-03).
+// _w51_s03_rows(tsv, work): each row of test/fixtures/dash_magic_rewrite.tsv
+// with a parity value is written to <work>/o<k>.do (as typed) and
+// <work>/r<k>.do (its rewrite), and the globals W51S03_N, W51S03_ID_<k>,
+// W51S03_DATA_<k>, W51S03_PAR_<k>, W51S03_RW_<k> (1 when the row has a
+// rewritten or program event) and W51S03_SKIPS_<k> (its skipped-* event
+// lines, joined by a blank) are set.
+// _w51_s03_spellings(json_path, work, groups): per probe of the fixture
+// test/fixtures/wp51_command_words_truth.json in the named groups that
+// Stata accepted (rc 0 and its effect, P4-3), the globals W51S03_SN,
+// W51S03_SKEY_<k>, W51S03_SDATA_<k> and W51S03_SCMD_<k>: a drawing probe's
+// command rewritten by D-51-03.c (dash + what follows the twoway words,
+// or dash + the command), a skip probe's after `_dash_skip 9'.
+// _w51_s03_clean(work): removes every file in work, then work.
+// The rows are run by include from the block itself, as pystata runs a
+// cell: a program a row defines through an include inside a helper
+// program cannot be defined again by the next include (measured
+// 19nov2026: r(110), and program drop does not see it).
+// ----------------------------------------------------------------
+python:
+def _w51_s03_rows(tsv, work):
+    import os
+    from sfi import Macro
+    esc = {"n": "\n", "r": "\r", "t": "\t", "\\": "\\"}
+
+    def dec(s):
+        out, i = [], 0
+        while i < len(s):
+            if s[i] == "\\":
+                out.append(esc[s[i + 1]])
+                i += 2
+            else:
+                out.append(s[i])
+                i += 1
+        return "".join(out)
+
+    with open(tsv, encoding="utf-8", newline="") as fh:
+        rows = [r for r in fh.read().split("\n")[1:] if r]
+    k = 0
+    for raw in rows:
+        rid, _fam, data, par, inp, exp, ev = raw.split("\t")
+        if par == "-":
+            continue
+        k += 1
+        inp = dec(inp)
+        exp = inp if exp == "=" else dec(exp)
+        for name, text in (("o", inp), ("r", exp)):
+            if not text.endswith(("\n", "\r")):
+                text += "\n"
+            with open(os.path.join(work, "%s%d.do" % (name, k)), "w",
+                      encoding="utf-8", newline="") as fh:
+                fh.write(text)
+        evs = [] if ev == "-" else [e.split(":", 2) for e in ev.split(";")]
+        Macro.setGlobal("W51S03_ID_%d" % k, rid)
+        Macro.setGlobal("W51S03_DATA_%d" % k, data)
+        Macro.setGlobal("W51S03_PAR_%d" % k, par)
+        Macro.setGlobal("W51S03_RW_%d" % k, str(int(any(
+            e[1] in ("rewritten", "program") for e in evs))))
+        Macro.setGlobal("W51S03_SKIPS_%d" % k, " ".join(
+            e[0] for e in evs if e[1].startswith("skipped-")))
+    Macro.setGlobal("W51S03_N", str(k))
+
+
+def _w51_s03_spellings(json_path, work, groups):
+    import json
+    from sfi import Macro
+    with open(json_path, encoding="utf-8") as fh:
+        truth = json.load(fh)
+    k = 0
+    for key, v in sorted(truth.items()):
+        if key == "_meta" or v["group"] not in groups.split():
+            continue
+        if not (v["rc"] == 0 and v["effect"] is True):
+            continue
+        cmd = v["cmd"].replace("<work>", work)
+        if v["group"] in ("twoway", "graph_twoway"):
+            run = "dash" + cmd[len(v["word"]):]
+        elif v["group"].startswith("shortcut"):
+            run = "dash " + cmd
+        else:
+            run = "_dash_skip 9 " + cmd
+        k += 1
+        Macro.setGlobal("W51S03_SKEY_%d" % k, key)
+        Macro.setGlobal("W51S03_SDATA_%d" % k,
+                        "ts" if v["group"] in ("shortcut_ts", "shortcut_tsr")
+                        else "auto")
+        Macro.setGlobal("W51S03_SCMD_%d" % k, run)
+    Macro.setGlobal("W51S03_SN", str(k))
+
+
+def _w51_s03_clean(work):
+    import os
+    if os.path.isdir(work):
+        for f in os.listdir(work):
+            p = os.path.join(work, f)
+            if os.path.isfile(p):
+                os.remove(p)
+        os.rmdir(work)
+end
+
+// _w51_s03_data auto|ts|none: the data a row or probe runs on: sysuse
+// auto; auto with t = _n tsset; or no data.
+capture program drop _w51_s03_data
+program define _w51_s03_data
+    version 19
+    args kind
+    if "`kind'" == "none" {
+        clear
+        exit
+    }
+    quietly sysuse auto, clear
+    if "`kind'" == "ts" {
+        quietly gen t = _n
+        quietly tsset t
+    }
+end
+
+* ==== S03 NB-1: rewritten cells run in Stata and in dash ====
+local only : env WP51_ONLY
+if inlist("`only'", "", "S03") & `: list posof "S03" in w51_run' {
+    display as text "S03 start " c(current_date) " " c(current_time)
+    global dash_nobrowser 1
+    local s03_graphics "`c(graphics)'"
+    set graphics off
+    local s03_home "`c(pwd)'"
+    local s03_tsv "`s03_home'/fixtures/dash_magic_rewrite.tsv"
+    local s03_json "`s03_home'/fixtures/wp51_command_words_truth.json"
+    local s03w "`w51_work'/s03"
+    capture mkdir "`s03w'"
+    quietly cd "`s03w'"
+
+    // ------------------------------------------------------------
+    // Q5103-1: every TSV row with a parity value, as typed (o<k>.do)
+    // and rewritten (r<k>.do), each run by include on its data with no
+    // graph in memory and no dash graph named: both return the row's
+    // rc (or, for "!", the same nonzero rc); a rewritten row that runs
+    // leaves no Stata graph for pystata to show (graph dir's r(list) is
+    // a blank when memory is empty, so its words are counted); and the
+    // rewrite's dash__nbskip holds exactly the row's skip lines (P4-2).
+    // ------------------------------------------------------------
+    python: _w51_s03_rows(__import__("sfi").Macro.getLocal("s03_tsv"), __import__("sfi").Macro.getLocal("s03w"))
+    local s03_n = $W51S03_N
+    forvalues s03_k = 1/`s03_n' {
+        local s03_id "${W51S03_ID_`s03_k'}"
+        local s03_par "${W51S03_PAR_`s03_k'}"
+        _w51_s03_data ${W51S03_DATA_`s03_k'}
+        capture graph drop _all
+        quietly dash clear
+        capture noisily include "`s03w'/o`s03_k'.do"
+        local s03_rco = _rc
+        _w51_s03_data ${W51S03_DATA_`s03_k'}
+        capture graph drop _all
+        quietly dash clear
+        global dash__nbskip
+        capture noisily include "`s03w'/r`s03_k'.do"
+        local s03_rcr = _rc
+        quietly graph dir, memory
+        local s03_gl "`r(list)'"
+        local s03_ng : word count `s03_gl'
+        local s03_got "${dash__nbskip}"
+        local s03_want "${W51S03_SKIPS_`s03_k'}"
+        if "`s03_par'" == "!" {
+            _w51_expect Q5103-1 "(`s03_rco' != 0 & `s03_rcr' == `s03_rco')" "`s03_id': rc `s03_rco' as typed and `s03_rcr' rewritten, want the same nonzero rc"
+        }
+        else {
+            _w51_expect Q5103-1 "(`s03_rco' == `s03_par' & `s03_rcr' == `s03_par')" "`s03_id': rc `s03_rco' as typed and `s03_rcr' rewritten, want `s03_par'"
+        }
+        if ${W51S03_RW_`s03_k'} & `s03_rcr' == 0 {
+            _w51_expect Q5103-1 "(`s03_ng' == 0)" "`s03_id': the rewrite left the Stata graphs `s03_gl'"
+        }
+        if `s03_rcr' == 0 {
+            local s03_same : list s03_want === s03_got
+            _w51_expect Q5103-1 "(`s03_same')" "`s03_id': dash__nbskip holds [`s03_got'], want [`s03_want']"
+        }
+    }
+    _w51_done Q5103-1 "`s03_n' rows run as typed and rewritten"
+
+    // ------------------------------------------------------------
+    // Q5103-2: every spelling Stata draws as twoway, scatter, line,
+    // tsline or tsrline (the fixture's accepted probes), rewritten as
+    // dash_magic.py rewrites it, runs in dash and leaves no Stata graph.
+    // ------------------------------------------------------------
+    python: _w51_s03_spellings(__import__("sfi").Macro.getLocal("s03_json"), __import__("sfi").Macro.getLocal("s03w"), "twoway graph_twoway shortcut shortcut_ts shortcut_tsr")
+    local s03_n = $W51S03_SN
+    forvalues s03_k = 1/`s03_n' {
+        _w51_s03_data ${W51S03_SDATA_`s03_k'}
+        capture graph drop _all
+        quietly dash clear
+        capture noisily ${W51S03_SCMD_`s03_k'}
+        local s03_rc = _rc
+        quietly graph dir, memory
+        local s03_gl "`r(list)'"
+        local s03_ng : word count `s03_gl'
+        _w51_expect Q5103-2 "(`s03_rc' == 0)" "${W51S03_SKEY_`s03_k'}: ${W51S03_SCMD_`s03_k'} gave rc `s03_rc'"
+        _w51_expect Q5103-2 "(`s03_ng' == 0)" "${W51S03_SKEY_`s03_k'}: left the Stata graphs `s03_gl'"
+    }
+    // Measured: 3 twoway, 10 graph twoway, sc, scatter, line, tsline,
+    // tsrline.
+    _w51_expect Q5103-2 "(`s03_n' == 18)" "`s03_n' accepted drawing spellings, want 18"
+    _w51_done Q5103-2 "`s03_n' accepted spellings drawn by dash"
+
+    capture graph drop _all
+    quietly dash clear
+    global dash__nbskip
+    macro drop W51S03_*
+    quietly cd "`s03_home'"
+    python: _w51_s03_clean(__import__("sfi").Macro.getLocal("s03w"))
+    set graphics `s03_graphics'
+    display as text "S03 end " c(current_date) " " c(current_time)
+}
+* ==== end S03 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

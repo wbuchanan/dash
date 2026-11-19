@@ -1,0 +1,76 @@
+id	family	data	parity	input	expected	events
+words-1	words	auto	0	twoway scatter mpg weight	dash scatter mpg weight	1:rewritten:twoway
+words-2	words	auto	0	tw scatter mpg weight || lfit mpg weight	dash scatter mpg weight || lfit mpg weight	1:rewritten:tw
+words-3	words	auto	0	graph twoway scatter mpg weight	dash scatter mpg weight	1:rewritten:graph twoway
+words-4	words	auto	0	gr  tw line mpg weight	dash line mpg weight	1:rewritten:gr  tw
+words-5	words	auto	0	twoway(scatter mpg weight)	dash (scatter mpg weight)	1:rewritten:twoway
+words-6	words	auto	0	two (scatter mpg weight) (lfit mpg weight)	dash (scatter mpg weight) (lfit mpg weight)	1:rewritten:two
+refused-1	refused	auto	199	twow scatter mpg weight	=	-
+refused-2	refused	auto	199	gra twoway scatter mpg weight	=	-
+refused-3	refused	auto	-	TWOWAY scatter mpg weight	=	-
+refused-4	refused	auto	-	Scatter mpg weight	=	-
+refused-5	refused	auto	!	twoway twoway scatter mpg weight	=	-
+refused-6	refused	auto	-	scatter	=	-
+refused-7	refused	auto	0	twoway	=	-
+refused-8	refused	auto	!	tw clear	=	-
+refused-9	refused	auto	!	twoway Twoway scatter mpg weight	=	-
+refused-10	refused	auto	!	graph twoway build	=	-
+shortcut-1	shortcut	auto	0	scatter mpg weight	dash scatter mpg weight	1:rewritten:scatter
+shortcut-2	shortcut	auto	0	sc mpg weight, msymbol(oh)	dash sc mpg weight, msymbol(oh)	1:rewritten:sc
+shortcut-3	shortcut	auto	0	line mpg weight, sort	dash line mpg weight, sort	1:rewritten:line
+shortcut-4	shortcut	ts	0	tsline mpg	dash tsline mpg	1:rewritten:tsline
+shortcut-5	shortcut	ts	0	tsrline mpg price	dash tsrline mpg price	1:rewritten:tsrline
+options-1	options	auto	0	twoway scatter mpg weight, name(g1)	dash scatter mpg weight, name(g1)	1:rewritten:twoway
+options-2	options	auto	0	scatter mpg weight, nodraw	dash scatter mpg weight, nodraw	1:rewritten:scatter
+options-3	options	auto	0	tw scatter mpg weight, sav(fig1, replace)	dash scatter mpg weight, sav(fig1, replace)	1:rewritten:tw
+prefix-1	prefix	auto	0	quietly twoway scatter mpg weight	quietly dash scatter mpg weight	1:rewritten:twoway
+prefix-2	prefix	auto	0	qui: tw scatter mpg weight	qui: dash scatter mpg weight	1:rewritten:tw
+prefix-3	prefix	auto	0	capture noisily scatter mpg weight	capture noisily dash scatter mpg weight	1:rewritten:scatter
+prefix-4	prefix	auto	0	cap noi: line mpg weight	cap noi: dash line mpg weight	1:rewritten:line
+prefix-5	prefix	auto	0	frame default: twoway scatter mpg weight	frame default: dash scatter mpg weight	1:rewritten:twoway
+prefix-6	prefix	auto	0	version 19: scatter mpg weight	version 19: dash scatter mpg weight	1:rewritten:scatter
+prefix-7	prefix	auto	0	quietly {\n    twoway scatter mpg weight\n}	quietly {\n    dash scatter mpg weight\n}	2:rewritten:twoway
+prefix-8	prefix	auto	190	bysort foreign: twoway scatter mpg weight	=	-
+continuation-1	continuation	auto	0	twoway scatter mpg weight ///\n    || line mpg weight	dash scatter mpg weight ///\n    || line mpg weight	1:rewritten:twoway
+continuation-2	continuation	auto	0	scatter mpg weight ///\n    , title(x) || ///\nline mpg weight	dash scatter mpg weight ///\n    , title(x) || ///\nline mpg weight	1:rewritten:scatter
+comment-1	comment	auto	0	* twoway scatter mpg weight	=	-
+comment-2	comment	auto	0	// twoway scatter mpg weight	=	-
+comment-3	comment	auto	0	scatter mpg weight // twoway is drawn	dash scatter mpg weight // twoway is drawn	1:rewritten:scatter
+comment-4	comment	auto	0	/* twoway scatter\nmpg weight */ display 1	=	-
+comment-5	comment	auto	0	/* note */ twoway scatter mpg weight	/* note */ dash scatter mpg weight	1:rewritten:twoway
+comment-6	comment	auto	0	/* a /* b */ twoway scatter mpg weight */\nscatter mpg weight	/* a /* b */ twoway scatter mpg weight */\ndash scatter mpg weight	2:rewritten:scatter
+comment-7	comment	auto	0	* note ///\nnosuchcmd51	=	-
+comment-8	comment	auto	0	* note ///\ntwoway scatter mpg weight	=	-
+string-1	string	auto	0	display "twoway scatter mpg weight"	=	-
+string-2	string	auto	0	twoway scatter mpg weight, title("a // b /// c")	dash scatter mpg weight, title("a // b /// c")	1:rewritten:twoway
+string-3	string	auto	0	twoway scatter mpg weight, title(`"say "tw" here"')	dash scatter mpg weight, title(`"say "tw" here"')	1:rewritten:twoway
+string-4	string	auto	0	local c "scatter mpg weight"	=	-
+delimit-1	delimit	auto	0	#delimit ;\ntwoway scatter mpg weight\n    , title(x);\n#delimit cr	#delimit ;\ndash scatter mpg weight\n    , title(x);\n#delimit cr	2:rewritten:twoway
+delimit-2	delimit	auto	0	#delimit ;\nsysuse auto, clear; scatter mpg weight;\n#delimit cr\ntw scatter mpg weight	#delimit ;\nsysuse auto, clear; dash scatter mpg weight;\n#delimit cr\ndash scatter mpg weight	2:rewritten:scatter;4:rewritten:tw
+delimit-3	delimit	auto	0	#d ;\n* note\ntwoway scatter mpg weight;\nline mpg weight;\n#d cr	#d ;\n* note\ntwoway scatter mpg weight;\ndash line mpg weight;\n#d cr	4:rewritten:line
+delimit-4	delimit	auto	0	#delimit ;\n* note\nnosuchcmd51;\n#delimit cr	=	-
+verbatim-1	verbatim	auto	0	mata:\nline = 3\nend\nscatter mpg weight	mata:\nline = 3\nend\ndash scatter mpg weight	4:rewritten:scatter
+verbatim-2	verbatim	auto	0	python:\nscatter = 1\nline = [scatter]\nend	=	-
+verbatim-3	verbatim	auto	0	mata: twoway = 1	=	-
+verbatim-4	verbatim	none	0	input str10 s x\n"twoway" 1\nscatter 2\nend	=	-
+verbatim-5	verbatim	auto	0	python: scatter = 2	=	-
+blocks-1	blocks	auto	0	foreach v of varlist mpg price {\n    scatter `v' weight\n}	foreach v of varlist mpg price {\n    dash scatter `v' weight\n}	2:rewritten:scatter
+blocks-2	blocks	auto	0	forvalues i = 1/2 {\n    if `i' == 1 {\n        twoway scatter mpg weight\n    }\n    else {\n        line mpg weight\n    }\n}	forvalues i = 1/2 {\n    if `i' == 1 {\n        dash scatter mpg weight\n    }\n    else {\n        dash line mpg weight\n    }\n}	3:rewritten:twoway;6:rewritten:line
+blocks-3	blocks	auto	0	capture program drop zz51p\nprogram zz51p\n    tw scatter mpg weight\nend\nzz51p	capture program drop zz51p\nprogram zz51p\n    dash scatter mpg weight\nend\nzz51p	2:program:zz51p
+blocks-4	blocks	auto	0	while 0 {\n    scatter mpg weight\n}	while 0 {\n    dash scatter mpg weight\n}	2:rewritten:scatter
+blocks-6	blocks	auto	0	capture program drop zz51r\nprogram define zz51r, rclass\n    twoway scatter mpg weight\nend\nzz51r	capture program drop zz51r\nprogram define zz51r, rclass\n    dash scatter mpg weight\nend\nzz51r	2:program:zz51r
+blocks-7	blocks	auto	0	capture program drop zz51s\nprogram zz51s\n    display 1\nend\nzz51s	=	-
+ifelse-1	ifelse	auto	0	if 1 twoway scatter mpg weight	if 1 dash scatter mpg weight	1:rewritten:twoway
+ifelse-2	ifelse	auto	0	if c(N) > 0 scatter mpg weight	if c(N) > 0 dash scatter mpg weight	1:rewritten:scatter
+ifelse-3	ifelse	auto	0	if 0 display 1\nelse line mpg weight	if 0 display 1\nelse dash line mpg weight	2:rewritten:line
+ifelse-4	ifelse	auto	0	if 0 {\n}\nelse scatter mpg weight	if 0 {\n}\nelse dash scatter mpg weight	3:rewritten:scatter
+ifelse-5	ifelse	auto	0	if "a" == "a" sc mpg weight	if "a" == "a" dash sc mpg weight	1:rewritten:sc
+ifelse-6	ifelse	auto	0	local line 1\nif `line' == 1 line mpg weight	local line 1\nif `line' == 1 dash line mpg weight	2:rewritten:line
+ifelse-7	ifelse	auto	0	if 1 {\n    tw scatter mpg weight\n}	if 1 {\n    dash scatter mpg weight\n}	2:rewritten:tw
+dofile-1	dofile	auto	-	do "zz51.do"	=	1:do-file:do
+dofile-2	dofile	auto	-	quietly run zz51	=	1:do-file:run
+dofile-3	dofile	auto	-	include zz51.do	=	1:do-file:include
+mixed-1	mixed	none	0	sysuse auto, clear\ntwoway scatter mpg weight || lfit mpg weight, title("Mileage")\nsummarize mpg	sysuse auto, clear\ndash scatter mpg weight || lfit mpg weight, title("Mileage")\nsummarize mpg	2:rewritten:twoway
+crlf-1	crlf	auto	0	mata:\r\nline = 3\r\nend\r\nscatter mpg weight	mata:\r\nline = 3\r\nend\r\ndash scatter mpg weight	4:rewritten:scatter
+crlf-2	crlf	auto	0	#delimit ;\r\ntwoway scatter mpg weight;\r\n#delimit cr\r\nline mpg weight	#delimit ;\r\ndash scatter mpg weight;\r\n#delimit cr\r\ndash line mpg weight	2:rewritten:twoway;4:rewritten:line
+crlf-3	crlf	auto	-	tw scatter mpg weight\rline mpg weight\r\n	dash scatter mpg weight\rdash line mpg weight\r\n	1:rewritten:tw;2:rewritten:line

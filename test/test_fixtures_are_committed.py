@@ -363,6 +363,7 @@ GENERATORS = {
     "corpus_guard_truth.json": "scripts/extract_corpus_guard_truth.do",
     "corpus_ledger.json": "scripts/corpus/ledger.py",
     "corpus_verdict_rules.json": "scripts/corpus/calibrate.py",
+    "dash_magic_rewrite.tsv": HAND_WRITTEN,
     "dash_only_words_truth.json": "scripts/extract_dash_only_truth.do",
     "data_locale_truth.json": "scripts/extract_data_locale_truth.do",
     "date_axes_truth.json": "scripts/extract_date_axes_truth.do",
@@ -490,6 +491,7 @@ GENERATORS = {
     "varlabel_mlabel_truth.json": "scripts/extract_varlabel_mlabel_truth.do",
     "weight_operator_truth.json": "scripts/extract_weight_operator_truth.do",
     "weighted_markers_truth.json": "scripts/extract_weighted_markers_truth.do",
+    "wp51_command_words_truth.json": "scripts/extract_wp51_truth.do",
     "zero_obs_truth.json": "scripts/extract_zero_obs_truth.do",
 }
 
