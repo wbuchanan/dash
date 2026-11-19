@@ -246,3 +246,80 @@ class TestTheKernelToolbar:
 
 def teardown_module(_module):
     shutil.rmtree(_TMP, True)
+
+
+# ---------------------------------------------------------------------------
+# NB-4 (AC-51-04.3): the frame is the page's own size at any column width
+# ---------------------------------------------------------------------------
+_WIDTHS = (600, 900, 1200)
+
+
+def _metrics(p, w, h=900):
+    """Viewport *w* x *h*.  A page alone is read at a viewport lower than
+    the page, so its scrollHeight is its own height, not the window's."""
+    params = {"width": w, "height": h, "deviceScaleFactor": 1,
+              "mobile": False}
+    p._send("Emulation.setDeviceMetricsOverride", params)
+    time.sleep(1.0)
+
+
+def _measured_page(spec):
+    """The saved page and its frame facts, as _dash_main_body records
+    them in a kernel."""
+    import test_default_axes as tda
+    _tag, sp, dp = tda._write(spec)
+    out = os.path.join(_TMP, "page_%d.html" % next(_SEQ))
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        r = dr.DashRenderer(sp, dp)
+        page = r.render()
+    with open(out, "w", encoding="utf-8") as fh:
+        fh.write(page)
+    return out, page, dr._dash_nb_measure(r, out)
+
+
+class TestTheFrameFitsThePage:
+    def _check(self, spec):
+        out, page, m = _measured_page(spec)
+        alone = {}
+        with range_probe.RangeProbe(out, timeout=120) as p:
+            for w in _WIDTHS:
+                _metrics(p, w if m["width"] is None else m["width"], 50)
+                alone[w] = p._eval("document.documentElement.scrollHeight")
+        top = _top(dr._dash_nb_frame_html(page, m["width"], m["height"],
+                                          m["title"], "covered line",
+                                          per_width=m["per_width"]))
+        got = {}
+        with FrameProbe(top, timeout=120) as p:
+            (s,) = p.wait_frames(1)
+            for w in _WIDTHS:
+                _metrics(p, w)
+                box = p._eval(
+                    "(() => { const f = document.querySelector('iframe'),"
+                    " r = f.getBoundingClientRect(),"
+                    " c = document.querySelector('.dash-nb span')"
+                    ".getBoundingClientRect(),"
+                    " e = document.elementFromPoint(c.x + c.width / 2,"
+                    " c.y + c.height / 2);"
+                    " return [r.height, e === f]; })()")
+                inner = p.eval_in(s, "[document.documentElement.scrollWidth,"
+                                  " document.documentElement.clientWidth]")
+                got[w] = (box[0], box[1], inner)
+            assert p.js_errors() == []
+        for w in _WIDTHS:
+            height, covered, (sw, cw) = got[w]
+            assert abs(height - alone[w]) <= 4, (w, height, alone[w], m)
+            assert covered, w
+            assert sw <= cw, (w, sw, cw)
+
+    def test_a_fixed_page(self):
+        import test_default_axes as tda
+        self._check(tda._spec(tda._SC, {"xsize": "6", "ysize": "4"}))
+
+    def test_a_stretching_page(self):
+        import test_default_axes as tda
+        self._check(tda._spec(tda._SC))
+
+    def test_a_by_page(self):
+        import test_default_axes as tda
+        self._check(tda._spec(tda._SC, {"by": "foreign"}))

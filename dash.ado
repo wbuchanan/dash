@@ -260,7 +260,14 @@ program define _dash_result, rclass
         mata: st_local("_gn", _dash_graph_names(st_global("r(list)"), 5))
     }
     if `: length local _gn' {
-        mata: _dash_note("dash: graph export writes the graph in Stata's Graph window, not this dashboard; graphs in memory: ", st_local("_gn"), "")
+        // WP-51 NB-4 (P4-12): a notebook kernel has no Graph window, so
+        // the note is printed outside one only.  The line binds no name
+        // and touches no r().
+        _dash_require_python
+        python: __import__("sfi").Macro.setLocal("_nb_k", "1" if getattr(__import__("sys").modules.get("_dash_render_export"), "_dash_nb_kernel", lambda: False)() else "0")
+        if "`_nb_k'" != "1" {
+            mata: _dash_note("dash: graph export writes the graph in Stata's Graph window, not this dashboard; graphs in memory: ", st_local("_gn"), "")
+        }
     }
     return local filename `"`macval(_rf)'"'
 end
@@ -14501,10 +14508,15 @@ program define _dash_render_immediate
     }
     else {
         // Shown as written: braces are legal in a file name (P20-07).
-        mata: _dash_say("txt", "dash: dashboard saved to ", st_local("saving_path"), "")
+        // WP-51 NB-4 (P4-6): in a notebook kernel (embed and text modes)
+        // only a page saving() named prints its line; a preview prints
+        // neither, the cell shows it.
+        if !(`_nb_in' & "`_dash_preview'" == "1") {
+            mata: _dash_say("txt", "dash: dashboard saved to ", st_local("saving_path"), "")
+        }
         // A preview not opened (batch, graphics off, nodraw, the global) is
         // pruned by later previews; say so (WP-30 P1.27).
-        if "`_dash_preview'" == "1" {
+        if "`_dash_preview'" == "1" & !`_nb_in' {
             display as text "dash: this page is a temporary preview that later previews may remove; use saving() to keep it."
         }
     }

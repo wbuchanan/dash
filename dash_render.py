@@ -3979,9 +3979,12 @@ def _dash_chosen_path(path):
 #: pages waiting for the end of the cell ("queue").
 _DASH_NB_STATE = {"last": None, "queue": []}
 
-#: The frame's fixed parts, px: the page body's default 8 px margin on
-#: both sides, a build's title or subtitle row, a KPI row, a filter bar.
-_DASH_NB_CHROME_PX = 16
+#: The frame's fixed parts, px: what the page adds round its graphs (0:
+#: measured in headless Chrome at 600, 900 and 1200 px, a dash page has no
+#: body margin, and a fixed page, a stretching one and a by() one are the
+#: frame's height within 1 px, 51-04-10), a build's title or subtitle
+#: row, a KPI row, a filter bar (the last three as planned, not measured).
+_DASH_NB_CHROME_PX = 0
 _DASH_NB_HEADER_PX = 40
 _DASH_NB_KPI_PX = 140
 _DASH_NB_FILTER_PX = 90
@@ -4156,6 +4159,28 @@ def _dash_nb_measure(renderer, output_path):
     return out
 
 
+def _dash_nb_lines(title, saved):
+    """The three lines a notebook page carries (TR-51-04.8, D-51-04.d):
+    ``covered``, under the frame, shown alone where the frame is stripped
+    (an untrusted notebook); ``plain``, the ``text/plain`` value exports
+    and GitHub show; ``text``, the one line of ``$dash_nbdisplay`` text.
+    *saved* is the path saving() or dash build named, as dash.ado holds
+    it, or "".  Pure."""
+    base = 'dash graph "%s"' % title if title else "dash graph"
+    if saved:
+        base += ", saved to " + saved
+    return {
+        "covered": base + ".  Trust this notebook to see it: in Notebook 7, "
+                   "File > Trust Notebook; in JupyterLab, Trust Notebook in "
+                   "the command palette.",
+        "plain": base + (".  Open the notebook in Jupyter, or the saved page "
+                         "in a browser, to see it." if saved else
+                         ".  Open the notebook in Jupyter to see it."),
+        "text": base + ("." if saved else
+                        " (not kept: give saving() to keep the page)."),
+    }
+
+
 def _dash_nb_queue(path, kind, mode):
     """Queue the page at *path* for the end of the cell (TR-51-04.5):
     *kind* ``"graph"`` (the one-line form) or ``"build"``, *mode*
@@ -4163,8 +4188,10 @@ def _dash_nb_queue(path, kind, mode):
     preview may prune it; an unreadable page is queued as text.  Its size
     and title come from the last render when that drew *path*.  ``saved``
     is *path* exactly as dash.ado holds it for a build or a page saving()
-    named, else "".  Returns the characters read (0 in text mode); prints
-    nothing, and registers the end-of-cell callback (:func:`_dash_nb_hook`)."""
+    named, else "".  A cell shows its last graph only (NB-4): a graph
+    replaces any graph queued before it, and builds are kept in order.
+    Returns the characters read (0 in text mode); prints nothing, and
+    registers the end-of-cell callback (:func:`_dash_nb_hook`)."""
     if kind not in ("graph", "build") or mode not in ("embed", "text"):
         raise ValueError("dash: a notebook page is a graph or a build, "
                          "shown embedded or as text")
@@ -4185,6 +4212,9 @@ def _dash_nb_queue(path, kind, mode):
                 entry["page"] = fh.read()
         except OSError:
             entry["mode"] = "text"
+    if kind == "graph":
+        _DASH_NB_STATE["queue"] = [e for e in _DASH_NB_STATE["queue"]
+                                   if e["kind"] != "graph"]
     _DASH_NB_STATE["queue"].append(entry)
     _dash_nb_hook()
     return len(entry["page"] or "")
@@ -4192,25 +4222,33 @@ def _dash_nb_queue(path, kind, mode):
 
 def _dash_nb_flush():
     """Show the queued pages in the cell's output and empty the queue
-    (TR-51-04.6); returns how many were shown.  The queue is taken before
+    (TR-51-04.6, NB-4); returns how many were shown: the cell's last
+    graph, then every build page in order (M9).  The queue is taken before
     the first display, so a display that raises never shows a page twice;
-    an empty queue returns 0 without importing anything.  Each page goes
+    an empty queue returns 0 without importing anything.  An embedded
+    page carries its covered line and its ``text/plain`` line; text mode
+    shows the one line, as text and as an escaped ``<div>``.  Each goes
     out as a display bundle (counted by no output rate limit), never
     printed."""
     q, _DASH_NB_STATE["queue"] = _DASH_NB_STATE["queue"], []
     if not q:
         return 0
     from IPython.display import display
-    n = 0
+    q = ([e for e in q if e["kind"] == "graph"]
+         + [e for e in q if e["kind"] != "graph"])
     for e in q:
-        if e["mode"] != "embed":
-            continue
-        display({"text/html": _dash_nb_frame_html(
-                    e["page"], e["width"], e["height"], e["title"],
-                    "dash graph", per_width=e["per_width"]),
-                 "text/plain": "dash graph"}, raw=True)
-        n += 1
-    return n
+        lines = _dash_nb_lines(e["title"], e["saved"])
+        if e["mode"] == "embed":
+            bundle = {"text/html": _dash_nb_frame_html(
+                          e["page"], e["width"], e["height"], e["title"],
+                          lines["covered"], per_width=e["per_width"]),
+                      "text/plain": lines["plain"]}
+        else:
+            bundle = {"text/plain": lines["text"],
+                      "text/html": '<div class="dash-nb-text">'
+                      + html.escape(lines["text"], quote=True) + "</div>"}
+        display(bundle, raw=True)
+    return len(q)
 
 
 def _dash_nb_hook():

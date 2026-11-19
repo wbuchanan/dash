@@ -195,28 +195,31 @@ class TestMeasure:
         from bokeh.layouts import column, gridplot
         from bokeh.models import Div, TabPanel, Tabs
         out = str(tmp_path / "p.html")
+        # The constants as fitted in headless Chrome (51-04-10).
+        C, H, K, F = (dr._DASH_NB_CHROME_PX, dr._DASH_NB_HEADER_PX,
+                      dr._DASH_NB_KPI_PX, dr._DASH_NB_FILTER_PX)
         g1 = [{"graph_options": {"title": '"One  graph"'}}]
         rows = [
             ("one fixed figure",
              _renderer(_fig((576, 384), "fixed"), g1),
-             (576 + 16, 384 + 16, 0.0, "One graph")),
+             (576 + C, 384 + C, 0.0, "One graph")),
             ("one stretching figure",
              _renderer(_fig((528, 384)), g1),
-             (None, 16, 384 / 528, "One graph")),
+             (None, C, 384 / 528, "One graph")),
             ("a 2x2 titled build",
              _renderer(gridplot([[_fig((528, 384)), _fig((528, 396))],
                                  [_fig((528, 384)), _fig((528, 384))]]),
                        [{}, {}, {}, {}],
                        {"layout": "2 2", "title": '"B"'}),
-             (None, 16 + 40, 2 * (396 / 528) / 2, "B")),
+             (None, C + H, 2 * (396 / 528) / 2, "B")),
             ("a gridplot in a row",
              _renderer(gridplot([[_fig((528, 384)), _fig((528, 384))]]),
                        [{}, {}], {"layout": "1 2"}),
-             (None, 16, 384 / 528 / 2, "")),
+             (None, C, 384 / 528 / 2, "")),
             ("tabs",
              _renderer(Tabs(tabs=[TabPanel(child=_fig((528, 264)),
                                            title="a")]), [{}, {}]),
-             (None, 16, 0.5, "")),
+             (None, C, 0.5, "")),
             ("KPI only",
              _renderer(column(Div(text="k")), [], kpis=[{"name": "k"}]),
              (None, 600, 0.0, "")),
@@ -226,30 +229,30 @@ class TestMeasure:
                         "filters": [{"varname": "x"}],
                         "filterposition": "top"},
                        kpis=[{"name": "k"}]),
-             (None, 16 + 40 + 40 + 140 + 90, 384 / 528, "T")),
+             (None, C + H + H + K + F, 384 / 528, "T")),
             ("a left filter adds no band",
              _renderer(_fig((528, 384)), [{}, {}],
                        {"filters": [{"varname": "x"}],
                         "filterposition": "left"}),
-             (None, 16, 384 / 528, "")),
+             (None, C, 384 / 528, "")),
             ("an untitled graph",
              _renderer(_fig((528, 384)), [{"graph_options": {}}]),
-             (None, 16, 384 / 528, "")),
+             (None, C, 384 / 528, "")),
             ("a by() graph",
              _renderer(gridplot([[_fig(gsize=(5.5, 4.0)),
                                   _fig(gsize=(5.5, 4.0))]]),
                        [{"graph_options": {"by": "foreign"}}]),
-             (None, 16, 4.0 / 5.5, "")),
+             (None, C, 4.0 / 5.5, "")),
             ("a by() graph with xsize() and ysize()",
              _renderer(gridplot([[_fig(gsize=(5.5, 4.0))]]),
                        [{"graph_options": {"by": "foreign", "xsize": "6",
                                            "ysize": "3"}}]),
-             (None, 16, 0.5, "")),
+             (None, C, 0.5, "")),
             ("a long title with a newline is folded and cut",
              _renderer(_fig((528, 384)),
                        [{"graph_options": {"title": '"' + "a\nb " * 100 +
                                            '"'}}]),
-             (None, 16, 384 / 528, ("a b " * 100).strip()[:200])),
+             (None, C, 384 / 528, ("a b " * 100).strip()[:200])),
         ]
         for why, ren, (w, h, pw, title) in rows:
             got = dr._dash_nb_measure(ren, out)
@@ -478,3 +481,93 @@ class TestRerenderScript:
             assert page.count(dr._DASH_TOOLBAR_RERENDER_SCRIPT) == 1
             (h,) = dr._dash_script_hashes(dr._DASH_TOOLBAR_RERENDER_SCRIPT)
             assert "'sha256-%s'" % h in page.split("</head>", 1)[0]
+
+
+# ---------------------------------------------------------------------------
+# NB-4: the end-of-cell rule, the lines, text mode (TR-51-04.5, .6, .8)
+# ---------------------------------------------------------------------------
+_TRUST = ("  Trust this notebook to see it: in Notebook 7, File > Trust "
+          "Notebook; in JupyterLab, Trust Notebook in the command palette.")
+
+
+class TestRule:
+    def test_last_graph_then_builds(self, state, monkeypatch, tmp_path):
+        shown = _ipython(monkeypatch, _shell(events=False))
+        for name, kind in (("A", "graph"), ("B", "build"), ("C", "graph"),
+                           ("D", "build")):
+            path, _ = _page_file(tmp_path, name + ".html", "<p>%s</p>" % name)
+            dr._dash_nb_queue(path, kind, "embed")
+        assert [e["kind"] for e in state["queue"]] == ["build", "graph",
+                                                       "build"]
+        assert dr._dash_nb_flush() == 3
+        got = [re.search(r"&lt;p&gt;(\w)&lt;/p&gt;", b["text/html"]).group(1)
+               for b, _raw in shown]
+        assert got == ["C", "B", "D"]
+        assert state["queue"] == []
+
+    def test_lines(self):
+        rows = [
+            ("a titled preview", "T", "", 'dash graph "T"', False),
+            ("an untitled preview", "", "", "dash graph", False),
+            ("a relative saving() page", "", "q.html",
+             "dash graph, saved to q.html", True),
+            ("a build", "B", "/x/b.html", 'dash graph "B", saved to /x/b.html',
+             True),
+        ]
+        for why, title, saved, base, named in rows:
+            got = dr._dash_nb_lines(title, saved)
+            assert got["covered"] == base + "." + _TRUST, why
+            assert got["plain"] == base + (
+                ".  Open the notebook in Jupyter, or the saved page in a "
+                "browser, to see it." if named else
+                ".  Open the notebook in Jupyter to see it."), why
+            assert got["text"] == base + (
+                "." if named else
+                " (not kept: give saving() to keep the page)."), why
+
+    def test_embed_bundle_carries_the_lines(self, state, monkeypatch,
+                                            tmp_path):
+        shown = _ipython(monkeypatch, _shell(events=False))
+        monkeypatch.chdir(tmp_path)
+        _page_file(tmp_path, "q.html")
+        state["last"] = {"path": os.path.realpath("q.html"), "width": None,
+                         "height": 16, "per_width": 0.5, "title": "T"}
+        dr._dash_nb_queue("q.html", "graph", "embed")
+        dr._dash_nb_flush()
+        ((bundle, raw),) = shown
+        lines = dr._dash_nb_lines("T", "q.html")
+        assert raw is True and bundle["text/plain"] == lines["plain"]
+        assert ">" + html.escape(lines["covered"], quote=True) + "</span>" \
+            in bundle["text/html"]
+        assert 'title="T"' in bundle["text/html"]
+
+    def test_text_mode(self, state, monkeypatch, tmp_path):
+        shown = _ipython(monkeypatch, _shell(events=False))
+        gone = str(tmp_path / "never.html")
+        state["last"] = {"path": os.path.realpath(gone), "width": None,
+                         "height": 600, "per_width": 0.0,
+                         "title": '<b>&"'}
+        assert dr._dash_nb_queue(gone, "graph", "text") == 0
+        assert state["queue"][0]["page"] is None
+        assert dr._dash_nb_flush() == 1
+        text = dr._dash_nb_lines('<b>&"', gone)["text"]
+        assert shown == [({"text/plain": text,
+                           "text/html": '<div class="dash-nb-text">'
+                           + html.escape(text, quote=True) + "</div>"},
+                          True)]
+        assert '<b>&"' in text and "&lt;b&gt;&amp;&quot;" in \
+            shown[0][0]["text/html"]
+
+    def test_raising_display_never_repeats(self, state, monkeypatch,
+                                           tmp_path):
+        _ipython(monkeypatch, _shell(events=False))
+
+        def boom(obj, raw=False):
+            raise RuntimeError("display failed")
+        monkeypatch.setattr(sys.modules["IPython.display"], "display", boom)
+        path, _ = _page_file(tmp_path)
+        dr._dash_nb_queue(path, "graph", "embed")
+        with pytest.raises(RuntimeError):
+            dr._dash_nb_flush()
+        assert state["queue"] == []
+        assert dr._dash_nb_flush() == 0

@@ -740,6 +740,7 @@ FUNCTIONS = {
  '_dash_app_frame': 'test/test_private_files.py::TestTheLaunchFromTheOpenFile::test_the_child_is_handed_the_verified_bytes_not_the_path',
  '_dash_child_stdin': 'test/test_private_files.py::TestTheLaunchFromTheOpenFile::test_the_child_is_handed_the_verified_bytes_not_the_path',
  '_dash_chosen_path': 'test/test_private_files.py::TestTheNote::test_a_file_in_a_folder_dash_chose_is_never_noted_by_the_renderer',
+ '_dash_nb_lines': 'test/test_notebook_display.py::TestRule::test_lines',
  '_dash_nb_kernel': 'test/test_notebook_display.py::TestKernel::test_detection',
  '_dash_nb_grshow': 'test/test_notebook_display.py::TestGrshow::test_rows',
  '_dash_nb_autohide': 'test/test_notebook_display.py::TestKernelToolbar::test_the_rows',

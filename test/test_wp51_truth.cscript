@@ -721,6 +721,119 @@ if inlist("`only'", "", "S04") & `: list posof "S04" in w51_run' {
 }
 * ==== end S04 ====
 
+* ==== S04 NB-4: a kernel prints only a named page's lines ====
+local only : env WP51_ONLY
+if inlist("`only'", "", "S04") & `: list posof "S04" in w51_run' {
+    display as text "S04 start " c(current_date) " " c(current_time)
+
+    // A fake kernel: _dash_nb_kernel() reads only
+    // sys.modules["IPython"].get_ipython().kernel (section 51-04, "Stata
+    // truth"); its shell has no events, so no callback is registered.
+    // The display seam is set behind stub openers first on PATH, whose
+    // log must stay absent, and $dash_nobrowser stays set.
+    sysuse auto, clear
+    capture dash clear
+    global dash_nobrowser 1
+    python: import os as _s04_os, sys as _s04_sys, types as _s04_types, sfi as _s04_sfi
+    python: _s04_bin = _s04_os.path.join(_s04_sfi.Macro.getLocal("w51_work"), "s04bin")
+    python: _s04_os.makedirs(_s04_bin, exist_ok=True)
+    python: _s04_log = _s04_os.path.join(_s04_bin, "opened.log")
+    python: [open(_s04_os.path.join(_s04_bin, _n), "w").write("#!/bin/sh\necho opened >> '" + _s04_log + "'\n") for _n in ("open", "xdg-open")].clear()
+    python: [_s04_os.chmod(_s04_os.path.join(_s04_bin, _n), 0o700) for _n in ("open", "xdg-open")].clear()
+    python: _s04_path0 = _s04_os.environ.get("PATH", "")
+    python: _s04_os.environ["PATH"] = _s04_bin + _s04_os.pathsep + _s04_path0
+    python: _s04_old = _s04_sys.modules.get("IPython")
+    python: _s04_mod = _s04_types.ModuleType("IPython")
+    python: _s04_mod.get_ipython = lambda: _s04_types.SimpleNamespace(kernel=object())
+    global dash__display on
+
+    // ------------------------------------------------------------
+    // Q5104-13 (P4-6): in a kernel a preview prints neither its saved-to
+    // line nor the temporary-preview line; a page saving() named and a
+    // build print their saved-to line; the cell's queue holds the last
+    // graph and the build.  With $dash_nbdisplay browser the preview's
+    // two lines print as before.
+    // ------------------------------------------------------------
+    python: _s04_sys.modules["IPython"] = _s04_mod
+    local s04_log "`w51_work'/s04_q13.log"
+    log using "`s04_log'", text replace name(s04q13)
+    dash scatter mpg weight
+    dash scatter mpg weight, saving("`w51_work'/s04_q13a.html", replace)
+    dash scatter mpg weight, name(s04q13)
+    dash build, saving("`w51_work'/s04_q13b.html") replace
+    log close s04q13
+    python: _s04_sfi.Macro.setLocal("s04_kinds", " ".join(e["kind"] for e in _s04_sys.modules["_dash_render_export"]._DASH_NB_STATE["queue"]))
+    python: _s04_sys.modules["_dash_render_export"]._DASH_NB_STATE.update(last=None, queue=[])
+    cert_log_has "`s04_log'", needle("dash: dashboard saved to ")
+    local s04_n = r(count)
+    _w51_expect Q5104-13 "(`s04_n' == 2)" "saved-to lines in a kernel: `s04_n', not 2"
+    cert_log_has "`s04_log'", needle("temporary preview")
+    local s04_n = r(count)
+    _w51_expect Q5104-13 "(`s04_n' == 0)" "a temporary-preview line in a kernel"
+    cert_log_has "`s04_log'", needle("dash: dashboard saved to `w51_work'/s04_q13a.html")
+    local s04_n = r(count)
+    _w51_expect Q5104-13 "(`s04_n' == 1)" "the saving() page's line is missing"
+    cert_log_has "`s04_log'", needle("dash: dashboard saved to `w51_work'/s04_q13b.html")
+    local s04_n = r(count)
+    _w51_expect Q5104-13 "(`s04_n' == 1)" "the build's line is missing"
+    local s04_ok = ("`s04_kinds'" == "graph build")
+    _w51_expect Q5104-13 "(`s04_ok')" "the queue holds `s04_kinds', not graph build"
+    global dash_nbdisplay browser
+    log using "`s04_log'", text replace name(s04q13)
+    dash scatter mpg weight
+    log close s04q13
+    macro drop dash_nbdisplay
+    cert_log_has "`s04_log'", needle("dash: dashboard saved to ")
+    local s04_n = r(count)
+    _w51_expect Q5104-13 "(`s04_n' == 1)" "browser mode: saved-to lines `s04_n', not 1"
+    cert_log_has "`s04_log'", needle("dash: this page is a temporary preview that later previews may remove; use saving() to keep it.")
+    local s04_n = r(count)
+    _w51_expect Q5104-13 "(`s04_n' == 1)" "browser mode: temporary-preview lines `s04_n', not 1"
+    python: [_s04_sys.modules.pop("IPython", None) if _s04_old is None else _s04_sys.modules.__setitem__("IPython", _s04_old)].clear()
+    _w51_done Q5104-13 "in a kernel only a page saving() or dash build named prints its saved-to line"
+
+    // ------------------------------------------------------------
+    // Q5104-14 (P4-12): with a Stata graph in memory, the note that graph
+    // export writes the Graph window's graph is not printed in a kernel,
+    // and is printed outside one, as before.
+    // ------------------------------------------------------------
+    capture dash clear
+    twoway scatter mpg weight, name(s04q14, replace)
+    python: _s04_sys.modules["IPython"] = _s04_mod
+    log using "`s04_log'", text replace name(s04q14)
+    dash scatter mpg weight
+    log close s04q14
+    python: [_s04_sys.modules.pop("IPython", None) if _s04_old is None else _s04_sys.modules.__setitem__("IPython", _s04_old)].clear()
+    python: _s04_sys.modules["_dash_render_export"]._DASH_NB_STATE.update(last=None, queue=[])
+    cert_log_has "`s04_log'", needle("Stata's Graph window")
+    local s04_n = r(count)
+    _w51_expect Q5104-14 "(`s04_n' == 0)" "the Graph-window note printed in a kernel"
+    log using "`s04_log'", text replace name(s04q14)
+    dash scatter mpg weight
+    log close s04q14
+    cert_log_has "`s04_log'", needle("dash: graph export writes the graph in Stata's Graph window, not this dashboard; graphs in memory: s04q14")
+    local s04_n = r(count)
+    _w51_expect Q5104-14 "(`s04_n' == 1)" "the Graph-window note is missing outside a kernel"
+    graph drop _all
+    // Undo: the seam, PATH, the stubs (nothing reached them).
+    macro drop dash__display
+    python: _s04_os.environ["PATH"] = _s04_path0
+    capture confirm file "`w51_work'/s04bin/opened.log"
+    local s04_rc = _rc
+    _w51_expect Q5104-14 "(`s04_rc' != 0)" "a stub opener was run"
+    _w51_done Q5104-14 "in a kernel the Graph-window note is not printed; outside one it is"
+    foreach f in open xdg-open {
+        capture erase "`w51_work'/s04bin/`f'"
+    }
+    capture rmdir "`w51_work'/s04bin"
+    capture erase "`w51_work'/s04_q13a.html"
+    capture erase "`w51_work'/s04_q13b.html"
+    capture erase "`s04_log'"
+    capture dash clear
+    display as text "S04 end " c(current_date) " " c(current_time)
+}
+* ==== end S04 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

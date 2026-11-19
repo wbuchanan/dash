@@ -403,7 +403,9 @@ COVERAGE = {
         "_dash_mlabel_list": ("test_varlist_expansion.cscript:PS-05", "test_varlist_expansion.cscript:PS-06", "test_wp31_truth.cscript:U06-02"),
         "_dash_value_list": ("test_varlist_expansion.cscript:PS-08", "test_varlist_expansion.cscript:PS-12"),
         # WP-30 S22 (P1.28a): r(filename) and the stale-graph note (P1.28 part a, M8)
-        "_dash_result": ("test_export.cscript:GE-09", "test_export.cscript:GE-01"),
+        "_dash_result": ("test_export.cscript:GE-09", "test_export.cscript:GE-01",
+                         # WP-51 NB-4: no Graph-window note in a kernel.
+                         "test_wp51_truth.cscript:Q5104-14"),
         # WP-31 G3d: the working columns counted against c(maxvar) first.
         "_dash_maxvar_room": ("test_qualifier_in_stata.cscript:U55-7",),
         # WP-35 DT-19: in place, in a temporary frame, or refused.
