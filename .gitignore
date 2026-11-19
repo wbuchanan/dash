@@ -15,3 +15,5 @@ scripts/__pycache__/*
 serve_dashboard_app.py
 # Stata and test-run logs (WP-31 I6; was only in .git/info/exclude)
 *.log
+# Python virtual environments (.venv-notebook: the notebook magics, WP-51)
+.venv*/
