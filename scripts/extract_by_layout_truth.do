@@ -4,7 +4,8 @@
 *! (BY-5), by(, total) with no variables (BY-6), style(combine)'s regions,
 *! labels and titles beside the panels, aspectratio() and a smaller graph
 *! margin under by() (BY-18), equal plot regions across a row (VF-6) and
-*! xoverhangs under by() and on the end labels (GW-5) -- for
+*! xoverhangs under by() and on the end labels (GW-5), and the shared y
+*! title's place and its gap to the y labels (S3 batch 4, D86) -- for
 *! test/fixtures/by_layout_truth.json.
 *!
 *! Output: test/fixtures/by_layout_truth.json
@@ -142,6 +143,14 @@ bl Y20 stcolor `"`one', xlabel(2000 "a very long label" 3000 "b" 5000 "c") xover
 bl Y20b stcolor `"`one', xlabel(2000 "a very long label" 3000 "b" 5000 "c")"'
 // BY-5: a shrink word inside a sub-option's text
 bl Y21 stcolor `"`one', aspectratio(1) by(foreign, note("a shrink b"))"'
+// S3 batch 4 (D86): the shared y title's place and its gap to the y
+// labels, over two panel rows, another size multiplier, no title, larger
+// and wider labels
+bl Y22 stcolor `"`one', by(rep78)"'
+bl Y23 stcolor `"`one', by(foreign, cols(1))"'
+bl Y24 stcolor `"`one', by(foreign, noytitles)"'
+bl Y25 stcolor `"`one', ylabel(, labsize(large)) by(foreign)"'
+bl Y26 stcolor `"`one', ylabel(10 "ten" 20 "twenty" 30 "thirty" 40 "forty") by(foreign)"'
 file close blrec
 
 python:

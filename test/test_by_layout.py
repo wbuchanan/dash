@@ -524,7 +524,16 @@ def test_beside_strips_as_twoway(mode):
         bad.append("frames %s unequal" % widths)
     for q, reg, sp in zip(got, regions, strips):
         fw, bw = q["frame"][2] - q["frame"][0], q["bar"][2] - q["bar"][0]
-        if abs(fw - reg["w"] * s) > 2:
+        # Flipped (D86, S3 batch 4): 2 -> 5 px.  The y title column now
+        # takes twoway's place and gap to the y labels
+        # (test_y_title_and_its_gap_as_twoway), 5.6 px more at 1400 px,
+        # which the two frames share: dash's outer y axis reaches 4.1 px
+        # further from its labels to the frame than twoway's (the labels
+        # now end where twoway's do, 126.9 against 127.0) and its right
+        # side holds 2.7 px more, so each frame is 3.9 px narrower than
+        # twoway's (557.0 against 560.9, measured 20nov2026; 560.0
+        # before), 4.9 under BokehJS 3.8, whose title box is 2 px taller.
+        if abs(fw - reg["w"] * s) > 5:
             bad.append("frame %.1f wide, twoway's %.1f" % (fw, reg["w"] * s))
         if abs(q["bar"][0] - q["frame"][2]) > 1 or abs(bw - sp["w"] * s) > 1:
             bad.append("bar %s against frame end %.1f, twoway's %.1f wide"
@@ -662,6 +671,195 @@ class TestEqualPanels:
         assert all(f["axes"] for f in panels)
         assert not [f for f in figs if f["name"].startswith("dash_by_yaxis")
                     and f["el"][2] - f["el"][0] > 0]
+
+
+# ---------------------------------------------------------------------------
+# D86 (S3 batch 4): the shared y title takes twoway's place and its gap to
+# the y labels.  Measured (by_layout_truth.json, stcolor 5400 x 3240):
+# twoway draws the title's baseline 0.699 of its size into a box as wide
+# as its size, against the graph margin (Y11d 192.11 at 112.56 from the
+# margin's 113.4; Y16 margin(zero) 78.71), and its y labels' left edge a
+# by_indiv margin (113.4, none under compact: Y04b) and a room of a third
+# of the labels' size plus 0.662 units at by()'s size multiplier past the
+# box (Y11d, Y22 by(rep78), Y25 labsize(large)); over two panel rows too
+# (Y01, Y22, Y23).
+# ---------------------------------------------------------------------------
+#: Headless Chrome: the y title's and the first column's top y label's
+#: dark ink (each channel under 60) on every canvas, and the same texts
+#: of twoway's SVG (``TW``: the fixture's records) laid out by the same
+#: Chrome's own font metrics on the graph region's box, in page px.
+_YTITLE_JS = r"""
+<script>
+function rect(el){const r=el.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom];}
+function canvases() {
+  const cs = [];
+  const walk = (root) => { for (const el of root.querySelectorAll('*')) {
+    if (el.shadowRoot) walk(el.shadowRoot);
+    if (el.tagName === 'CANVAS') cs.push(el); } };
+  walk(document);
+  return cs;
+}
+function ink(reg) {
+  const out = {n: 0, x0: 1e9, x1: -1e9};
+  for (const c of canvases()) {
+    const r = c.getBoundingClientRect();
+    if (!(r.width > 0)) continue;
+    const sc = c.width / r.width;
+    const x0 = Math.max(0, Math.floor((reg[0] - r.left) * sc));
+    const x1 = Math.min(c.width, Math.ceil((reg[2] - r.left) * sc));
+    const y0 = Math.max(0, Math.floor((reg[1] - r.top) * sc));
+    const y1 = Math.min(c.height, Math.ceil((reg[3] - r.top) * sc));
+    if (x1 <= x0 || y1 <= y0) continue;
+    let d = null;
+    try { d = c.getContext('2d').getImageData(x0, y0, x1 - x0, y1 - y0).data; }
+    catch (e) { continue; }
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      const i = ((y - y0) * (x1 - x0) + (x - x0)) * 4;
+      if (d[i + 3] > 200 && d[i] < 60 && d[i + 1] < 60 && d[i + 2] < 60) {
+        const px = r.left + x / sc;
+        out.n++; out.x0 = Math.min(out.x0, px); out.x1 = Math.max(out.x1, px + 1 / sc);
+      }
+    }
+  }
+  return out;
+}
+addEventListener('load', () => setTimeout(() => {
+  let g = null;
+  const visit = (v) => {
+    if (!v || g) return;
+    if (v.model && v.el && (v.model.tags || []).includes('dash_graph_region')) { g = rect(v.el); return; }
+    for (const c of (v.child_views || [])) visit(c);
+  };
+  for (const v of Object.values(Bokeh.index)) visit(v);
+  const s = (g[2] - g[0]) / TW.w;
+  const ctx = document.createElement('canvas').getContext('2d');
+  const m = (t) => { ctx.font = (t.size * s) + 'px Helvetica'; ctx.textAlign = t.rot ? 'center' : 'right';
+                     return ctx.measureText(t.t); };
+  const t = TW.title, l = TW.label;
+  const mt = m(t), ml = m(l);
+  const tx = g[0] + t.x * s, ty = g[1] + t.y * s, lx = g[0] + l.x * s, ly = g[1] + l.y * s;
+  const tw = {title: [tx - mt.actualBoundingBoxAscent, tx + mt.actualBoundingBoxDescent],
+              label: lx - ml.actualBoundingBoxLeft};
+  const mid = (tw.title[1] + tw.label) / 2, half = mt.width / 2, fs = l.size * s;
+  const got = {title: ink([g[0], ty - half - 6, mid, ty + half + 6]),
+               label: ink([mid, ly - 1.6 * fs, lx + 3 * s * TW.w / 1400, ly + 0.6 * fs])};
+  parent.postMessage('DASHPROBE' + JSON.stringify({W: innerWidth, g, tw, got}), '*');
+}, 3000));
+</script>
+"""
+
+class TestTheYTitleRoom:
+    """_dash_by_ytitle_room's lengths, in nominal px at the width scale."""
+
+    def _cells(self, axis=True, left=True):
+        from bokeh.models import LinearAxis, Plot, Title
+        yt = Plot(name="dash_by_ytitle")
+        yt.add_layout(Title(text="Mileage (mpg)", text_font_size="10pt"),
+                      "left")
+        kids = [(yt, 0, 1, 1, 1)]
+        if axis:
+            ax = Plot(name="dash_by_yaxis_0")
+            ax.add_layout(LinearAxis(major_label_text_font_size="8.5pt"),
+                          "left")
+            kids.append((ax, 0, 2, 1, 1))
+        if left:
+            kids.append((Plot(name="dash_by_l2title"), 0, 0, 1, 1))
+        kids.append((Plot(name="dash_by_xtitle"), 1, 2, 1, 2))
+        return yt, kids
+
+    def test_the_lengths(self):
+        T = dr.OptionTranslator
+        s = 10 * T.PX_PER_PT
+        reach = (dr._DASH_BOKEH_ASCENT_EM - dr._DASH_TW_BASELINE_EM) * s
+        own = s + reach - (1 + dr._DASH_TITLE_LINE_EXCESS) * s
+        a, b = dr._DASH_BY_YLABEL_ROOM
+        for axis, room, pad in (
+                (True, own + 13 + a * 8.5 * T.PX_PER_PT
+                 + b * T.PT_PER_RS * T.PX_PER_PT * 0.85, 3),
+                (False, own, 0)):
+            yt, kids = self._cells(axis=axis)
+            assert dr._dash_by_ytitle_room(kids, 13, 0.85) is yt
+            whole = int(room)
+            assert yt.min_border_right == whole and yt._dash_by_mb
+            assert yt.styles["margin-left"] == \
+                "calc(-%.4gpx * var(--dash-by-k, 1))" % reach
+            assert yt.styles["margin-right"] == \
+                "calc(%.4gpx * var(--dash-by-k, 1) - %gpx)" % (
+                    room - whole, pad)
+            assert yt.styles["min-width"] == "max-content"
+            # The cell left of the title stacks above it; the x title's,
+            # under the panels, does not.
+            z = {str(c[0].name): (c[0].styles or {}).get("z-index")
+                 for c in kids}
+            assert z["dash_by_l2title"] == "1" and z["dash_by_xtitle"] is None
+        # Measured: twoway's baseline 0.699 of the size in, BokehJS's 0.92.
+        assert abs(reach / s - 0.2207) < 0.001
+
+    def test_no_title_cell(self):
+        from bokeh.models import Plot
+        assert dr._dash_by_ytitle_room([(Plot(), 0, 0)], 13, 0.85) is None
+
+
+#: dash's spelling of each probe (the test data hold mpg, weight, foreign
+#: and rep78, as auto does).
+_YTITLE_CASES = {
+    "Y11d": {"by": "foreign"},
+    "Y01": {"by": "foreign, total"},
+    "Y22": {"by": "rep78"},
+    "Y23": {"by": "foreign, cols(1)"},
+    "Y25": {"by": "foreign", "ylabel": ", labsize(large)"},
+}
+
+
+@pytest.mark.release
+@pytest.mark.parametrize("mode", _MODES)
+@pytest.mark.parametrize("pid", sorted(_YTITLE_CASES))
+def test_y_title_and_its_gap_as_twoway(mode, pid):
+    """BUGS.md "Under by(), dash's shared y title sits about 0.027 of the
+    graph's width left of twoway's" (D86).  At 1400 and 760 px the y
+    title's ink starts and ends within 1.5 px of twoway's, and the first
+    column's top y label's ink starts within 1.5 px of twoway's, so the
+    gap between them is twoway's (before: at 1400 px, Y11d's title 35.4 ..
+    62.4 against twoway's 28.5 .. 56.3, its labels from 96.4 against
+    101.6)."""
+    import json as _json
+    import test_by_axes_keys_browser as kb
+    p = _probe(pid)
+    (title,) = [t for t in p["texts"] if t.get("rot")]
+    labs = [t for t in p["texts"] if t.get("anchor") == "end"]
+    x0 = min(t["x"] for t in labs)
+    label = min((t for t in labs if abs(t["x"] - x0) < 0.5),
+                key=lambda t: t["y"])
+    tw = {"w": p["canvas"]["w"], "title": title, "label": label}
+    js = _YTITLE_JS.replace("TW.", "DASH_TW.").replace(
+        "<script>", "<script>\nconst DASH_TW = %s;" % _json.dumps(tw), 1)
+    spec = tk._spec([tk._graph("g1", tk._ONE, _YTITLE_CASES[pid],
+                               title=False)], scheme="stcolor")
+    got = kb._measure(mode, spec, js, (1400, 760))
+    # BokehJS 3.8 draws a one-line text box 2 px taller than 3.9 at every
+    # width (_DASH_TITLE_LINE_EXCESS's note: 23 against 21 px), above the
+    # baseline, so its title and the labels after it sit 2 px further
+    # right (measured 20nov2026: 31.0 and 104.9 against 29.0 and 102.9 at
+    # 1400 px; 18.5 and 58.5 against 16.5 and 56.5 at 760).
+    import bokeh
+    old = tuple(int(v) for v in bokeh.__version__.split(".")[:2]) < (3, 9)
+    extra = 2.0 if old else 0.0
+    bad = []
+    for w in (1400, 760):
+        r = got[w]
+        t, lab = r["got"]["title"], r["got"]["label"]
+        if not (t["n"] and lab["n"]):
+            bad.append("%d px: no ink %s" % (w, r["got"]))
+            continue
+        want = (r["tw"]["title"][0], r["tw"]["title"][1], r["tw"]["label"])
+        have = (t["x0"] - extra, t["x1"] - extra, lab["x0"] - extra)
+        if max(abs(a - b) for a, b in zip(want, have)) > 1.5:
+            bad.append("%d px: title %.1f .. %.1f, labels from %.1f; "
+                       "twoway's %.1f .. %.1f, %.1f"
+                       % ((w,) + have + want))
+    assert not bad, bad
+
+
 # GW-5: xoverhangs.  Measured (by_layout_truth.json): Y18 (by(foreign)
 # xoverhangs) exports Y19's rects (twoway ignores overhangs under by());
 # sizing_truth.json overhang_x0/x1 a long first label moving the left edge

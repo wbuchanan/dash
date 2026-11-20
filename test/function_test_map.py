@@ -709,6 +709,7 @@ FUNCTIONS = {
  '_dash_by_ruler_column': 'test/test_figure_geometry.py::TestGraphRegion::test_the_ruler_column',
  '_dash_by_panel_borders': 'test/test_figure_geometry.py::TestGraphRegion::test_the_panel_borders_and_row_gaps',
  '_dash_by_beside_borders': 'test/test_by_layout.py::TestBeside::test_room_beside',
+ '_dash_by_ytitle_room': 'test/test_by_layout.py::TestTheYTitleRoom::test_the_lengths',
  '_dash_by_row_gaps': 'test/test_figure_geometry.py::TestGraphRegion::test_the_panel_borders_and_row_gaps',
  '_dash_width_scale_entries': 'test/test_figure_geometry.py::TestOnePicture::test_entries',
  '_dash_axis_pad_less': 'test/test_figure_geometry.py::TestAxisPadLess::test_the_entries',

@@ -62573,6 +62573,9 @@ def _dash_layout_cell(name, figures, facet_map, kpi_divs, gopts_of,
             for _ch in list(grid.children):
                 if id(_ch[0]) not in _own:
                     _dash_apply_scale(_ch[0], _bys, keep=_own)
+        # D86 (S3 batch 4): the shared y title at twoway's place and gap,
+        # from the cells' final sizes.
+        _dash_by_ytitle_room(grid.children, _lb, m)
         # WP-45 VF-4: xsize()/ysize() hold the array to the box's width
         # (its height follows through _dash_by_fit_hook's ratio).
         _box = _dash_graph_box_in(go, *(getattr(figs[0], "_dash_gsize",
@@ -71932,6 +71935,113 @@ def _dash_by_panel_borders(children, left_px):
         elif nm == "dash_by_ytitle" and yrows:
             c[0].min_border_right = int(left_px)
             c[0]._dash_by_mb = True
+
+
+#: twoway's text baseline below the top of its text box, over the text's
+#: size: by()'s shared y title, reading upward, has its baseline 0.699 of
+#: its size in from the graph margin, its box as wide as its size
+#: (by_layout_truth.json Y11d: 192.11 for 112.56 from the margin's 113.4;
+#: Y16, margin(zero): 78.71; Y24, noytitles: the labels 112.56 further
+#: left).
+_DASH_TW_BASELINE_EM = 78.71 / 112.56
+
+#: BokehJS's text box ascent over the text's size: the font's ascent
+#: (Chrome's fontBoundingBoxAscent for Helvetica, 92 at 100 px, measured
+#: 20nov2026), the rest of its 1 + ``_DASH_TITLE_LINE_EXCESS`` below the
+#: baseline (23).
+_DASH_BOKEH_ASCENT_EM = 0.92
+
+#: twoway's room between a by() panel's left margin and the left edge of
+#: its y labels: a third of the labels' size plus 0.662 units at by()'s
+#: size multiplier (by_layout_truth.json, stcolor 5400 x 3240: Y11d 50.1,
+#: Y22 by(rep78) 47.5, Y25 labsize(large) 62.8 for label sizes 95.68,
+#: 89.94 and 133.82 at multipliers 0.85, 0.8 and 0.85; Y04b compact the
+#: same without the margin).
+_DASH_BY_YLABEL_ROOM = (1.0 / 3.0, 0.662)
+
+#: BokehJS's padding outside an axis's tick labels, in page px, at every
+#: width (AxisView._oriented_labels_extent's 3).
+_DASH_BOKEH_AXIS_PAD_PX = 3.0
+
+
+def _dash_by_ytitle_room(children, left_px, m):
+    """by()'s shared y title where twoway draws it, and its gap to the y
+    labels (D86, S3 batch 4).  The ``dash_by_ytitle`` cell among
+    *children* reaches left by the title's BokehJS ascent less twoway's
+    baseline depth (``_DASH_BOKEH_ASCENT_EM``, ``_DASH_TW_BASELINE_EM``),
+    so its baseline lies where twoway's does, and its right border ends
+    its column where twoway's title box ends; with the rows' outer y axis
+    cells, the border also holds the panels' margin *left_px* and twoway's
+    room before the labels (``_DASH_BY_YLABEL_ROOM``: the axis cells'
+    label size and by()'s multiplier *m*), less BokehJS's own padding
+    there (``_DASH_BOKEH_AXIS_PAD_PX``).  Lengths are nominal px at the
+    width scale (``--dash-by-k``): the whole px in ``min_border_right``,
+    the rest in CSS.  Measured in headless Chrome at 1400 px (Y11d):
+    the title's ink 35.4 .. 62.4 and the labels' from 96.4 before,
+    twoway's 28.5 .. 56.3 and 101.6.  Cells left of the title (l2title,
+    a left legend, a title at 9 o'clock) stack above it, so its reach
+    covers none of them.  Run once the grid's cells take their final
+    sizes (by()'s multiplier and scale()).  Returns the title cell, or
+    None."""
+    from bokeh.models import Title
+    T = OptionTranslator
+    kids = [tuple(c) for c in (children or [])]
+    at = next((c for c in kids if str(getattr(c[0], "name", "") or "")
+               == "dash_by_ytitle"), None)
+    if at is None:
+        return None
+    cell = at[0]
+    title = next((t for t in (getattr(cell, "left", None) or ())
+                  if isinstance(t, Title)), None)
+    pt = T.css_to_pt(title.text_font_size) if title is not None else None
+    if not pt or not title.text:
+        return None
+    s = float(pt) * T.PX_PER_PT
+    reach = (_DASH_BOKEH_ASCENT_EM - _DASH_TW_BASELINE_EM) * s
+    room = s + reach - (1.0 + _DASH_TITLE_LINE_EXCESS) * s
+    pad = 0.0
+    axes = [c[0] for c in kids if str(getattr(c[0], "name", "") or "")
+            .startswith("dash_by_yaxis_")]
+    lab = None
+    for cax in axes:
+        ax = next(iter(getattr(cax, "left", None) or ()), None)
+        lab = T.css_to_pt(getattr(ax, "major_label_text_font_size", None))
+        if lab:
+            break
+    if lab:
+        a, b = _DASH_BY_YLABEL_ROOM
+        try:
+            mm = float(m)
+        except (TypeError, ValueError):
+            mm = 1.0
+        room += float(left_px) + a * float(lab) * T.PX_PER_PT \
+            + b * T.PT_PER_RS * T.PX_PER_PT * mm
+        pad = _DASH_BOKEH_AXIS_PAD_PX
+    room = max(0.0, room)
+    whole = int(math.floor(room))
+    cell.min_border_right = whole
+    cell._dash_by_mb = True
+    cell.styles = {**dict(cell.styles or {}),
+                   "margin-left": "calc(-%.4gpx * var(--dash-by-k, 1))"
+                   % reach,
+                   "margin-right": "calc(%.4gpx * var(--dash-by-k, 1) - %gpx)"
+                   % (room - whole, pad),
+                   # Its canvas keeps its width; the margins move it.
+                   "min-width": "max-content"}
+    r0, c0 = int(at[1]), int(at[2])
+    r1 = r0 + (int(at[3]) if len(at) >= 5 else 1)
+    for c in kids:
+        if c is at or len(c) < 3 or not str(getattr(c[0], "name", "")
+                                             or "").startswith("dash_by_"):
+            continue
+        span = int(c[4]) if len(c) >= 5 else 1
+        rows = int(c[3]) if len(c) >= 5 else 1
+        if span > 0 and int(c[2]) + span <= c0 and int(c[1]) < r1 \
+                and int(c[1]) + rows > r0 and hasattr(c[0], "styles"):
+            st = dict(c[0].styles or {})
+            st.setdefault("z-index", "1")
+            c[0].styles = st
+    return cell
 
 
 def _dash_by_beside_borders(children):
@@ -84903,6 +85013,9 @@ class ServerAppBuilder:
                       "_DASH_ADDED_TEXT_VSHIFT",
                       "_DASH_TEXTBOX_DEFAULTS", "_DASH_EDGE_TITLES",
                       "_DASH_TITLE_LINE_EXCESS", "_DASH_TITLE_ROOM_KEYS",
+                      # D86 (S3 batch 4): by()'s y title place and gap.
+                      "_DASH_TW_BASELINE_EM", "_DASH_BOKEH_ASCENT_EM",
+                      "_DASH_BY_YLABEL_ROOM", "_DASH_BOKEH_AXIS_PAD_PX",
                       "_DASH_AXIS_ROOM_RS",
                       "_DASH_SCALE_SUBOPTS",
                       "_DASH_TEXT_BOX_JS",
@@ -85734,6 +85847,7 @@ class ServerAppBuilder:
                          "_dash_by_label_inside",
                          "_dash_by_side", "_dash_by_side_grid",
                          "_dash_by_ruler_column", "_dash_by_panel_borders",
+                         "_dash_by_ytitle_room",
                          "_dash_by_beside_borders", "_dash_by_row_gaps",
                          "_dash_by_stack_hook", "_dash_by_stack_hooks",
                          "_dash_walked", "_dash_refs",

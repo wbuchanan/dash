@@ -1154,6 +1154,11 @@ and now matches Stata.
   their plot regions, as twoway draws it at the array's side, in the saved
   page and the served app; it was drawn on the foot row, under the x
   title.
+- Fixed (D80 batch 4, D86): under `by()`, the shared y title is drawn where
+  twoway draws it, against the graph margin, and the y labels start
+  twoway's distance right of it, in the saved page and the served app;
+  the title sat about 6 px right of twoway's at 1400 px and the labels
+  12 px nearer it. Each panel is about 3 px narrower.
 - Fixed (D80 batch 7): a boxed legend title's frame stops short of the
   keys by twoway's gap (0.3 units), above them or below, however wide the
   graph is drawn, the legend as tall as before; drawn wide, the frame
