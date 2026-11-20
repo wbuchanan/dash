@@ -72,8 +72,12 @@ class TestOwners:
             # outline is owned by no open item.
             assert verdict.explain(extra, ex, rows, states)[0]["gaps4"] \
                 is None, t
-            assert verdict.explain(width, ex, rows, states)[0]["gaps4"] == \
-                "VF-4 (residual)", t
+            # Flipped (D84, D80 batch 5): dash's sizes measure within 0.15%
+            # of twoway's and the judge reads twoway's clipped outlines and
+            # minor labels as drawn, so the VF-4 (residual) rows are
+            # deleted and a line-width difference is owned by no item.
+            assert verdict.explain(width, ex, rows, states)[0]["gaps4"] \
+                is None, t
 
     def test_clipped_marker_labels_belong_to_ms15(self):
         # D50: twoway draws a marker label past the plot region.  Flipped

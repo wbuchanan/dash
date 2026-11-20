@@ -683,6 +683,63 @@ class TestOutlines:
         assert verdict.summary([{"check": "outline_extra"}]) == "bar outline"
 
 
+class TestClippedStrokes:
+    # D84: twoway strokes an area's, a range area's or a CI band's outline
+    # 19.44 units wide and clips it to the area's own path, so 9.72 shows,
+    # inside the edge (measured 20nov2026 in the guard's run of
+    # scripts/extract_corpus_guard_truth.do: help-twoway_area-17337f6e,
+    # help-twoway_rarea-2d21b873, help-added_text_options-60798f5e).  The
+    # judge reads such a stroke at its visible width.
+    _AREA = ('<defs>\n\t<path id="path_a" d="M1000.00 2000.00 L2000.00 1500.00 '
+             'L3000.00 1800.00 L3000.00 2700.00 L1000.00 2700.00 Z"/>\n</defs>\n'
+             '<defs>\n\t<clipPath id="clipPath_a">\n\t\t<use xlink:href="#path_a"/>\n'
+             '\t</clipPath>\n</defs>\n'
+             '<use xlink:href="#path_a" style="stroke:none;fill:#489DFF"/>\n'
+             '<use xlink:href="#path_a" style="fill:none;stroke:#1A85FF;stroke-width:19.44"%s/>\n')
+
+    def test_a_stroke_clipped_to_its_own_path_shows_half(self, tmp_path):
+        g = verdict.twoway_geometry(_smoke_plus(
+            tmp_path, self._AREA % ' clip-path="url(#clipPath_a)"'))
+        assert g["line_widths"] == [round(9.72 / 5400, 5)]
+        assert g["outlined"] is True
+
+    def test_an_unclipped_stroke_shows_whole(self, tmp_path):
+        g = verdict.twoway_geometry(_smoke_plus(tmp_path, self._AREA % ""))
+        assert g["line_widths"] == [round(19.44 / 5400, 5)]
+
+
+def _minor_y_labels(values=(12, 14, 16, 18, 22, 24, 26, 28, 32, 34, 36, 38)):
+    """ymlabel(##5) on the smoke SVG's y axis as twoway draws it (measured
+    20nov2026, help-axis_label_options-045ec53a in the guard's run): minor
+    ticks 22.61 units long, labels 67.50 units at x 477.73, nearer the
+    region than the major labels (112.56 at x 455.29)."""
+    out = []
+    for v in values:
+        y = 2309.68 - 38.576 * (v - 10)
+        out.append('<line x1="522.79" y1="%.2f" x2="500.18" y2="%.2f" style="stroke:#000000;'
+                   'stroke-width:6.48"/>\n' % (y, y))
+        out.append('<text x="477.73" y="%.2f" style="font-family:\'Helvetica\';font-size:'
+                   '67.50px;fill:#000000" text-anchor="end">%d</text>\n' % (y + 23.66, v))
+    return "".join(out)
+
+
+class TestMinorLabels:
+    # D84: twoway's minor labels (ymlabel(##5)) stand nearer the plot region
+    # than its major labels, so the axis reader took the twelve minor labels
+    # as the y axis's labels and their size as the text size.  The judge
+    # reads minor labels apart from major ones.
+
+    def test_minor_labels_are_read_apart(self, tmp_path):
+        g = verdict.twoway_geometry(_smoke_plus(tmp_path, _minor_y_labels()))
+        assert g["y_labels"] == ["10", "20", "30", "40"]
+        assert g["y_ticks"] == [10.0, 20.0, 30.0, 40.0] and g["y_tick_n"] == 4
+        assert g["text_size"] == round(112.56 / 5400, 5)
+        assert g["y_minor_labels"] == ["12", "14", "16", "18", "22", "24", "26", "28",
+                                       "32", "34", "36", "38"]
+        assert g["x_minor_labels"] == []
+        assert verdict.twoway_geometry(_SMOKE)["y_minor_labels"] == []
+
+
 class TestMarkerLabels:
     # D50 (MS-15): twoway lets a marker label run past the plot region; dash
     # clips it at the region's edge.

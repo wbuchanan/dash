@@ -364,6 +364,53 @@ def _stroked_width(e):
         e["stroke_opacity"] != 0 and e["stroke_width"] else 0.0
 
 
+_CLIP_PATH = re.compile(r'<clipPath\b[^>]*\bid="([^"]+)"[^>]*>(.*?)</clipPath>', re.S)
+_USE = re.compile(r"<use\b([^>]*)>")
+_ATTRS = re.compile(r'([\w:-]+)="([^"]*)"')
+
+
+def _href(a):
+    return a.get("xlink:href", a.get("href", "")).lstrip("#")
+
+
+def _self_clipped(svg_path):
+    """D84: twoway strokes an area's, a range area's or a CI band's outline
+    twice its width and clips it to the area's own path, so half of it
+    shows, inside the edge.  The (points, stroke, stroke width) of each
+    <use> so drawn, as svg_layer.svg_elements reads them."""
+    txt = _read(svg_path)
+    defs = {}
+    for blk in svg_layer._DEFS.findall(txt):
+        for pid, d in svg_layer._DEF_PATH.findall(blk):
+            defs[pid] = d
+    clips = {cid: {_href(dict(_ATTRS.findall(u))) for u in _USE.findall(body)}
+             for cid, body in _CLIP_PATH.findall(txt)}
+    out = set()
+    for attrs in _USE.findall(txt):
+        a = dict(_ATTRS.findall(attrs))
+        m = re.fullmatch(r"\s*url\(#([^)]+)\)\s*", a.get("clip-path", ""))
+        ref = _href(a)
+        if not m or ref not in defs or ref not in clips.get(m.group(1), ()):
+            continue
+        st = svg_layer._style(a)
+        pts = tuple((round(x, 2), round(y, 2))
+                    for x, y in svg_layer._points("path", {"d": defs[ref]}))
+        out.add((pts, svg_layer._colour(st.get("stroke")),
+                 svg_layer._float(st.get("stroke-width"))))
+    return out
+
+
+def _visible_strokes(svg_path, els):
+    """els with each self-clipped stroke read at the width that shows (D84)."""
+    half = _self_clipped(svg_path)
+    if not half:
+        return els
+    return [dict(e, stroke_width=e["stroke_width"] / 2.0)
+            if e["kind"] == "path" and e["stroke_width"] and
+            (tuple(e["points"]), e["stroke"], e["stroke_width"]) in half else e
+            for e in els]
+
+
 def _label_value(s):
     """svg_truth.label_value, also reading a %e label (1.0e-04)."""
     v = svg_truth.label_value(s)
@@ -374,13 +421,58 @@ def _label_value(s):
     return v
 
 
+def _minor_row(doc, axis, r):
+    """D84: the numeric texts of the row or column the axis reader picked
+    when they are minor labels -- smaller than the numbers of another row
+    or column farther out on the same side, beside the plot region
+    (ymlabel(##5) stands its labels at the shorter minor ticks, nearer the
+    region than the major labels); else []."""
+    best, pr = r.get("label_offaxis_px"), r.get("plotregion")
+    if best is None or pr is None:
+        return []
+    off, key = ("y", "x") if axis == "x" else ("x", "y")
+    lo, hi = (pr["left"], pr["right"]) if axis == "x" else (pr["top"], pr["bottom"])
+    inner, outer = (pr["top"], pr["bottom"]) if axis == "x" else (pr["left"], pr["right"])
+    after = best > outer  # below the region (x) or right of it (y)
+    rows = collections.defaultdict(list)
+    for t in doc["texts"]:
+        if t[off] is None or t[key] is None or not t.get("size") or \
+                _label_value(t["text"]) is None or \
+                not lo - 2 * t["size"] <= t[key] <= hi + 2 * t["size"]:
+            continue
+        c = round(t[off], 1)
+        if (c > outer) if after else (c < inner):
+            rows[c].append(t)
+    mine = rows.get(best) or []
+    if len(mine) < 2:
+        return []
+    big = max(t["size"] for t in mine)
+    for c, row in rows.items():
+        if len(row) >= 2 and ((c > best) if after else (c < best)) and \
+                min(t["size"] for t in row) > 1.05 * big:
+            return mine
+    return []
+
+
 def _axis(path, doc, axis):
-    """Ticks, labels and fit of the first panel's axis, in data order."""
+    """Ticks, labels and fit of the first panel's axis, in data order; its
+    minor labels apart (D84)."""
     r = svg_truth.svg_axis_reading(path, axis, doc=doc)
+    minor = []
+    for _ in range(3):
+        m = _minor_row(doc, axis, r)
+        if not m:
+            break
+        minor += m
+        gone = {id(t) for t in m}
+        doc = dict(doc, texts=[t for t in doc["texts"] if id(t) not in gone])
+        r = svg_truth.svg_axis_reading(path, axis, doc=doc)
+    minor.sort(key=lambda t: _label_value(t["text"]))
     pr = r.get("plotregion")
     if pr is None:
         return {"ticks": [], "labels": [], "fit": None, "label_objs": [], "near": None,
-                "side": None, "scale": None, "pos": [], "n": 0}
+                "side": None, "scale": None, "pos": [], "n": 0, "minor": [],
+                "minor_objs": []}
     lo, hi = (pr["left"], pr["right"]) if axis == "x" else (pr["top"], pr["bottom"])
     if len(r["labels"]) == len(r["tick_px"]) and \
             sum(o is not None for o in r["label_objs"]) < len(r["tick_px"]):
@@ -431,7 +523,8 @@ def _axis(path, doc, axis):
     return {"ticks": ticks, "labels": texts, "fit": fit, "scale": scale, "pos": pos,
             "n": len(texts),
             "label_objs": [o for o in objs if o is not None],
-            "near": r["label_offaxis_px"], "side": r["tick_side"]}
+            "near": r["label_offaxis_px"], "side": r["tick_side"],
+            "minor": [_blank(t["text"]) for t in minor], "minor_objs": minor}
 
 
 def _squarish(g):
@@ -517,23 +610,26 @@ def twoway_geometry(svg_path):
            "y_span": None, "x_scale": None, "y_scale": None, "x_tick_pos": [],
            "y_tick_pos": [], "text_size": None,
            "insets": None, "marker_sizes": [], "line_widths": [], "labels_outside": None,
-           "line_widths_lines": [], "outlined": None}
+           "line_widths_lines": [], "outlined": None, "x_minor_labels": [],
+           "y_minor_labels": []}
     if pr is None:
         return out
     # D56: the y axis is read first and its labels are no candidates for the
     # x axis's (a 0 label just below the region's bottom edge).
     y = _axis(svg_path, doc, "y")
-    ylabs = {id(o) for o in y["label_objs"]}
+    ylabs = {id(o) for o in y["label_objs"] + y["minor_objs"]}
     x = _axis(svg_path, dict(doc, texts=[t for t in doc["texts"] if id(t) not in ylabs]), "x")
     out.update(x_ticks=x["ticks"], y_ticks=y["ticks"], x_labels=x["labels"],
                y_labels=y["labels"], x_scale=x["scale"], y_scale=y["scale"],
-               x_tick_pos=x["pos"], y_tick_pos=y["pos"], x_tick_n=x["n"], y_tick_n=y["n"])
+               x_tick_pos=x["pos"], y_tick_pos=y["pos"], x_tick_n=x["n"], y_tick_n=y["n"],
+               x_minor_labels=x["minor"], y_minor_labels=y["minor"])
     for k, a in (("x_span", x), ("y_span", y)):
         if a["fit"]:
             out[k] = a["fit"]["high"] - a["fit"]["low"]
     w, h = pr["right"] - pr["left"], pr["bottom"] - pr["top"]
     out["frame_aspect"] = w / h if h else None
-    used = {id(o) for o in x["label_objs"] + y["label_objs"]}
+    used = {id(o) for o in x["label_objs"] + y["label_objs"] + x["minor_objs"]
+            + y["minor_objs"]}
     texts = [t for t in doc["texts"] if id(t) not in used and t["text"].strip()
              and t["x"] is not None and t["y"] is not None]
     # Regions outside the plot region: legend boxes, by() strips, other
@@ -616,7 +712,7 @@ def twoway_geometry(svg_path):
     out["titles"] = list(dict.fromkeys(
         t["text"].strip() for t in sorted(titles, key=lambda t: (t["y"], t["x"]))))
     # Markers inside the plot region: small groups svg_layer names a shape.
-    els = svg_layer.svg_elements(svg_path)
+    els = _visible_strokes(svg_path, svg_layer.svg_elements(svg_path))
     small = 0.05 * min(w, h)
     inside = [e for e in els if _inside(pr, *e["center"]) and not _region_box(e, [pr])]
     # D56: a circle is a marker at any size (weighted markers grow past the

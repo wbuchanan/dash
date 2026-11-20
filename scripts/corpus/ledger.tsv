@@ -2,6 +2,3 @@
 # when is a Python regex searched in the twoway command, or *; the first live row whose check, plottype and when match explains a difference (WP-33 33-05, D-33-05.e)
 MS-15 (documented)	marker_labels	*	\bby\(	under by() a marker label stops at its panel's edge; twoway's runs on over the next panel (47-06)
 syn:SD-22 (documented)	rc	contour	\blevels?\(	twoway contour with levels() ignores options it does not know; dash refuses them (D54, 35-06)
-VF-4 (residual)	text_size	*	*	text is drawn at a fixed 2.88 pt relative size, 0.889x twoway's under stcolor (45-04)
-VF-4 (residual)	marker_size	*	*	marker sizes are relative sizes, 0.889x twoway's under stcolor (45-04)
-VF-4 (residual)	line_width	*	*	line widths are relative sizes, 0.889x twoway's under stcolor (45-04)
