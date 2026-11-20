@@ -1166,6 +1166,10 @@ and now matches Stata.
   key texts as the page does: each text's frame in its fill and line, and
   its text where `margin()` and `alignment()` put it; before, the PNG drew
   no frame and drew a text with `margin()` at its box's edge.
+- Documented (D85, D87): Differences from twoway gains item 29, a `by()`
+  panel label's `orientation()` is named, not drawn, and item 30, a boxed
+  title's box is centred in its `bmargin()` room. Resource limits is now
+  item 31.
 
 ### New in WP-51
 

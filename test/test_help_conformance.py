@@ -1715,4 +1715,7 @@ class TestInternalLinksResolve:
         # by_legend_pos0, title_angle_box, moved_ticks, contour_outline),
         # each linked from its paragraph, and items 24 and 27 link Marker
         # label options and Axis options.
-        assert len(refs) == 219 and len(set(refs)) == 67
+        # old -> new: 219 -> 221 links, 67 -> 69 targets: D85 and D87 the
+        # Differences items 29 and 30 (markers by_label_orientation,
+        # boxed_bmargin), each linked from its paragraph.
+        assert len(refs) == 221 and len(set(refs)) == 69

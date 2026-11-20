@@ -1910,7 +1910,25 @@ there, is an invalid point.  The literal is read as data and never run.
     two pictures differ in.  {cmd:dash} draws that line as {cmd:twoway}
     draws it without a plot option.
 
-{phang2}29.  {ul:Resource limits.}  {cmd:twoway} draws any amount of data
+{marker by_label_orientation}{...}
+{phang2}29.  {ul:A by() panel label's orientation() is named, not drawn.}
+    {cmd:twoway} turns a panel label under
+    {cmd:subtitle(, orientation(vertical))} and makes its box as tall as
+    the plot region.  {cmd:dash} draws the label level and names
+    {cmd:orientation()} in the note: the plot region's height is known
+    only once the browser has laid the page out.
+
+{marker boxed_bmargin}{...}
+{phang2}30.  {ul:A boxed title's box is centred in its bmargin() room.}
+    {cmd:title("T", box bmargin(t=20 b=10))} reserves the room
+    {cmd:twoway} reserves, but {cmd:dash} centres the box in it, where
+    {cmd:twoway} draws the box its far side from the graph's edge, so the
+    box sits up to half the two sides' difference from {cmd:twoway}'s; a
+    centred title's left and right sides are not drawn.  The browser
+    library splits a title's room evenly and lays no row smaller than
+    nothing.
+
+{phang2}31.  {ul:Resource limits.}  {cmd:twoway} draws any amount of data
     and any number of plots, panels, lines and texts; {cmd:dash} also takes
     data of any size; it refuses, trims or rebins only beyond the limits in
     {help dash##limits:Resource limits} -- its count limits and its fixed
@@ -7048,7 +7066,8 @@ text inside its box (the box stays at its clock, as in {cmd:twoway}),
 {cmd:alignment()} sets its vertical place and, with {cmd:box},
 {cmd:bmargin()} adds the two sides across the box's panel to its room
 (without {cmd:box} it draws nothing, as in {cmd:twoway}; the box is
-centred in that room).  Inside the plot region ({cmd:ring(0)} or
+centred in that room: see {help dash##boxed_bmargin:item 30} under
+Differences from twoway).  Inside the plot region ({cmd:ring(0)} or
 {cmd:position(0)}), {cmd:placement()} is the compass point of the plot
 region the box is drawn at, in place of the clock's, read in every
 spelling {cmd:twoway} reads ({cmd:nor}, {cmd:NE}, {cmd:top}, a clock
@@ -7095,7 +7114,8 @@ places and fills it (see Faceting with {cmd:by()}), and draws
 {cmd:span}, {cmd:alignment()}, {cmd:linegap()}, {cmd:bmargin()} and
 {cmd:placement()} on the label row as {cmd:twoway} does; {cmd:width()}
 and {cmd:height()} change nothing there, as in {cmd:twoway}, and
-{cmd:orientation()} is named.
+{cmd:orientation()} is named (see {help dash##by_label_orientation:item 29}
+under Differences from twoway).
 
 
 {marker colorvar}

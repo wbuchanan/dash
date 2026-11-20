@@ -50,8 +50,9 @@ _ITEMS = (
 class TestTheItems:
 
     def _differences(self, text):
+        # old -> new: 29 -> 31: D85 and D87 added items 29 and 30.
         return text[text.index("{title:Differences from twoway}"):
-                    text.index("{phang2}29.  {ul:Resource limits.}")]
+                    text.index("{phang2}31.  {ul:Resource limits.}")]
 
     @pytest.mark.parametrize("marker,num,head", _ITEMS,
                              ids=[i[0] for i in _ITEMS])
@@ -69,8 +70,9 @@ class TestTheItems:
                     text.index("{title:Subcommands}")]
         nums = [int(n) for n in re.findall(r"^\{phang2\}(\d+)\.  ", diff,
                                            re.M)]
-        assert nums == list(range(1, 30)), nums
-        assert "{phang2}29.  {ul:Resource limits.}" in diff
+        # old -> new: 1..29 -> 1..31 (D85, D87).
+        assert nums == list(range(1, 32)), nums
+        assert "{phang2}31.  {ul:Resource limits.}" in diff
 
     def test_the_title_paragraph_no_longer_points_at_bugs(self):
         assert "(an open entry in BUGS.md)" not in _help()

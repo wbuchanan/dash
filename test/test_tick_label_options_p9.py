@@ -750,7 +750,10 @@ class TestDocumentedDifferences:
                     # last).
                     # old -> new: 24 -> 29 (D81 added items 24-28, the
                     # documented differences, before Resource limits).
-                    text.index("{phang2}29.  {ul:Resource limits.}")]
+                    # old -> new: 29 -> 31 (D85 and D87 added items 29
+                    # and 30, the panel label's orientation() and the
+                    # boxed title's bmargin() room).
+                    text.index("{phang2}31.  {ul:Resource limits.}")]
         for marker, num, head in self._ITEMS:
             item = "{marker %s}{...}\n{phang2}%s.  {ul:%s}" % (
                 marker, num, head)
