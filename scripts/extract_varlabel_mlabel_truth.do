@@ -5,7 +5,8 @@
 *! plot labelled by one of its own variables.  WP-47 47-02 adds
 *! yvarlabel()/xvarlabel() on every plot type and graph-wide (MS-2, MS-3),
 *! x/yvarformat() on marker labels (MS-5), mlabel() patterns (basic:PT-3)
-*! and the titles and keys of emptied layers (DG-7).  twoway only: the
+*! and the titles and keys of emptied layers (DG-7); S3 batch 2 the
+*! titles and keys of ci fits under nofit (group nofit).  twoway only: the
 *! output is the same before and after dash changes.
 *!
 *! Each case records its rc, its note and error lines, its SVG's sha256
@@ -218,6 +219,15 @@ _vl_run empty__lfit_first : (lfit mpg weight if foreign==1 & price<0) (scatter m
 _vl_run empty__lfit_vl : lfit mpg weight if price<0, yvarlabel("Q") legend(on)
 _vl_run empty__lfit_aw : lfit mpg weight [aw=price] if price<0, legend(on)
 _vl_run empty__lfitci_nofit : lfitci mpg weight if price<0, nofit legend(on)
+_vl_run empty__qfitci_nofit : qfitci mpg weight if price<0, nofit legend(on)
+* S3 batch 2: a ci fit under nofit draws its band alone; its title and key
+foreach t in lfitci qfitci lpolyci fpfitci {
+    _vl_run nofit__`t' : `t' mpg weight, nofit legend(on)
+}
+_vl_run nofit__lfitci_level : lfitci mpg weight, nofit level(90) legend(on)
+_vl_run nofit__lfitci_vl : lfitci mpg weight, nofit yvarlabel("Q") legend(on)
+_vl_run nofit__lfitci_two : (lfitci mpg weight, nofit) (qfitci mpg weight, nofit), legend(on)
+_vl_run nofit__lfitci_scatter : (lfitci mpg weight, nofit) (scatter mpg weight), legend(on)
 _vl_run empty__lowess : lowess mpg weight if price<0, legend(on)
 _vl_run empty__hist_freq : histogram mpg if price<0, frequency
 _vl_run empty__hist_h : histogram mpg if price<0, horizontal

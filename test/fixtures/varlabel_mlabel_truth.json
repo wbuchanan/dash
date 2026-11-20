@@ -1,8 +1,8 @@
 {
  "_meta": {
   "born_date": "04 Nov 2026",
-  "dash_commit": "b6ae36c13090d8bee3a65332b05f67743c56686a",
-  "extracted": "10 Nov 2026 04:58:25",
+  "dash_commit": "f229c4f34b021875de7aea1eec5fcb85cd13e19a",
+  "extracted": "20 Nov 2026 13:32:55",
   "source": "scripts/extract_varlabel_mlabel_truth.do",
   "stata_version": "19.5"
  },
@@ -1913,6 +1913,41 @@
    "ytitle": null,
    "ytitle_lines": []
   },
+  "qfitci_nofit": {
+   "error": "",
+   "label_position": "12",
+   "legend_drawn": true,
+   "legend_labels": [
+    "95% CI"
+   ],
+   "notes": [
+    "(note:  regress could not fit model)"
+   ],
+   "rc": 0,
+   "svg_sha": "4abcbac30d770b7113751e835dbcfbdee8baa6398bfec97268d6b902bdde61c5",
+   "texts": [
+    {
+     "fill": "#000000",
+     "text": "95% CI"
+    },
+    {
+     "fill": "#000000",
+     "text": "Weight (lbs.)"
+    },
+    {
+     "fill": "#000000",
+     "text": "95% CI"
+    }
+   ],
+   "xtitle": "Weight (lbs.)",
+   "xtitle_lines": [
+    "Weight (lbs.)"
+   ],
+   "ytitle": "95% CI",
+   "ytitle_lines": [
+    "95% CI"
+   ]
+  },
   "scatter": {
    "error": "",
    "label_position": "3",
@@ -3450,6 +3485,571 @@
    ]
   }
  },
+ "nofit": {
+  "fpfitci": {
+   "error": "",
+   "label_position": "12",
+   "legend_drawn": true,
+   "legend_labels": [
+    "95% CI"
+   ],
+   "notes": [],
+   "rc": 0,
+   "svg_sha": "b0e7955dc993b23e625d848b432d80ebcfb028bbfa86fd19bf28876f76ed1586",
+   "texts": [
+    {
+     "fill": "#000000",
+     "text": "10"
+    },
+    {
+     "fill": "#000000",
+     "text": "15"
+    },
+    {
+     "fill": "#000000",
+     "text": "20"
+    },
+    {
+     "fill": "#000000",
+     "text": "25"
+    },
+    {
+     "fill": "#000000",
+     "text": "30"
+    },
+    {
+     "fill": "#000000",
+     "text": "35"
+    },
+    {
+     "fill": "#000000",
+     "text": "95% CI"
+    },
+    {
+     "fill": "#000000",
+     "text": "2,000"
+    },
+    {
+     "fill": "#000000",
+     "text": "3,000"
+    },
+    {
+     "fill": "#000000",
+     "text": "4,000"
+    },
+    {
+     "fill": "#000000",
+     "text": "5,000"
+    },
+    {
+     "fill": "#000000",
+     "text": "Weight (lbs.)"
+    },
+    {
+     "fill": "#000000",
+     "text": "95% CI"
+    }
+   ],
+   "xtitle": "Weight (lbs.)",
+   "xtitle_lines": [
+    "Weight (lbs.)"
+   ],
+   "ytitle": "95% CI",
+   "ytitle_lines": [
+    "95% CI"
+   ]
+  },
+  "lfitci": {
+   "error": "",
+   "label_position": "12",
+   "legend_drawn": true,
+   "legend_labels": [
+    "95% CI"
+   ],
+   "notes": [],
+   "rc": 0,
+   "svg_sha": "1103c42fcbc1c8315bce9674bf548f4f23b6985a4ccfc294aec0883ac921cb78",
+   "texts": [
+    {
+     "fill": "#000000",
+     "text": "10"
+    },
+    {
+     "fill": "#000000",
+     "text": "15"
+    },
+    {
+     "fill": "#000000",
+     "text": "20"
+    },
+    {
+     "fill": "#000000",
+     "text": "25"
+    },
+    {
+     "fill": "#000000",
+     "text": "30"
+    },
+    {
+     "fill": "#000000",
+     "text": "95% CI"
+    },
+    {
+     "fill": "#000000",
+     "text": "2000"
+    },
+    {
+     "fill": "#000000",
+     "text": "3000"
+    },
+    {
+     "fill": "#000000",
+     "text": "4000"
+    },
+    {
+     "fill": "#000000",
+     "text": "5000"
+    },
+    {
+     "fill": "#000000",
+     "text": "Weight (lbs.)"
+    },
+    {
+     "fill": "#000000",
+     "text": "95% CI"
+    }
+   ],
+   "xtitle": "Weight (lbs.)",
+   "xtitle_lines": [
+    "Weight (lbs.)"
+   ],
+   "ytitle": "95% CI",
+   "ytitle_lines": [
+    "95% CI"
+   ]
+  },
+  "lfitci_level": {
+   "error": "",
+   "label_position": "12",
+   "legend_drawn": true,
+   "legend_labels": [
+    "90% CI"
+   ],
+   "notes": [],
+   "rc": 0,
+   "svg_sha": "f47ee37b05531b94af51d0d75f0d2220aadb1e53a8dc77e10cafa3163a5795d6",
+   "texts": [
+    {
+     "fill": "#000000",
+     "text": "10"
+    },
+    {
+     "fill": "#000000",
+     "text": "15"
+    },
+    {
+     "fill": "#000000",
+     "text": "20"
+    },
+    {
+     "fill": "#000000",
+     "text": "25"
+    },
+    {
+     "fill": "#000000",
+     "text": "30"
+    },
+    {
+     "fill": "#000000",
+     "text": "90% CI"
+    },
+    {
+     "fill": "#000000",
+     "text": "2000"
+    },
+    {
+     "fill": "#000000",
+     "text": "3000"
+    },
+    {
+     "fill": "#000000",
+     "text": "4000"
+    },
+    {
+     "fill": "#000000",
+     "text": "5000"
+    },
+    {
+     "fill": "#000000",
+     "text": "Weight (lbs.)"
+    },
+    {
+     "fill": "#000000",
+     "text": "90% CI"
+    }
+   ],
+   "xtitle": "Weight (lbs.)",
+   "xtitle_lines": [
+    "Weight (lbs.)"
+   ],
+   "ytitle": "90% CI",
+   "ytitle_lines": [
+    "90% CI"
+   ]
+  },
+  "lfitci_scatter": {
+   "error": "",
+   "label_position": "12",
+   "legend_drawn": true,
+   "legend_labels": [
+    "95% CI",
+    "Mileage (mpg)"
+   ],
+   "notes": [],
+   "rc": 0,
+   "svg_sha": "68734319c6b1d3c2fc02a802fe8ca7098e7758661ce48856c93492ff7042ddd9",
+   "texts": [
+    {
+     "fill": "#000000",
+     "text": "10"
+    },
+    {
+     "fill": "#000000",
+     "text": "20"
+    },
+    {
+     "fill": "#000000",
+     "text": "30"
+    },
+    {
+     "fill": "#000000",
+     "text": "40"
+    },
+    {
+     "fill": "#000000",
+     "text": "2000"
+    },
+    {
+     "fill": "#000000",
+     "text": "3000"
+    },
+    {
+     "fill": "#000000",
+     "text": "4000"
+    },
+    {
+     "fill": "#000000",
+     "text": "5000"
+    },
+    {
+     "fill": "#000000",
+     "text": "Weight (lbs.)"
+    },
+    {
+     "fill": "#000000",
+     "text": "95% CI"
+    },
+    {
+     "fill": "#000000",
+     "text": "Mileage (mpg)"
+    }
+   ],
+   "xtitle": "Weight (lbs.)",
+   "xtitle_lines": [
+    "Weight (lbs.)"
+   ],
+   "ytitle": null,
+   "ytitle_lines": []
+  },
+  "lfitci_two": {
+   "error": "",
+   "label_position": "12",
+   "legend_drawn": true,
+   "legend_labels": [
+    "95% CI"
+   ],
+   "notes": [],
+   "rc": 0,
+   "svg_sha": "c4f5e6d7fe185f6ca0e17e3134253d56070556c48d3c08c1d36169612388a6a0",
+   "texts": [
+    {
+     "fill": "#000000",
+     "text": "10"
+    },
+    {
+     "fill": "#000000",
+     "text": "15"
+    },
+    {
+     "fill": "#000000",
+     "text": "20"
+    },
+    {
+     "fill": "#000000",
+     "text": "25"
+    },
+    {
+     "fill": "#000000",
+     "text": "30"
+    },
+    {
+     "fill": "#000000",
+     "text": "35"
+    },
+    {
+     "fill": "#000000",
+     "text": "95% CI"
+    },
+    {
+     "fill": "#000000",
+     "text": "2000"
+    },
+    {
+     "fill": "#000000",
+     "text": "3000"
+    },
+    {
+     "fill": "#000000",
+     "text": "4000"
+    },
+    {
+     "fill": "#000000",
+     "text": "5000"
+    },
+    {
+     "fill": "#000000",
+     "text": "Weight (lbs.)"
+    },
+    {
+     "fill": "#000000",
+     "text": "95% CI"
+    }
+   ],
+   "xtitle": "Weight (lbs.)",
+   "xtitle_lines": [
+    "Weight (lbs.)"
+   ],
+   "ytitle": "95% CI",
+   "ytitle_lines": [
+    "95% CI"
+   ]
+  },
+  "lfitci_vl": {
+   "error": "",
+   "label_position": "12",
+   "legend_drawn": true,
+   "legend_labels": [
+    "Q/95% CI"
+   ],
+   "notes": [],
+   "rc": 0,
+   "svg_sha": "10e0a2131f9b22822d567550424eb91a92c955dbd032976c14877b298d1a0d7a",
+   "texts": [
+    {
+     "fill": "#000000",
+     "text": "10"
+    },
+    {
+     "fill": "#000000",
+     "text": "15"
+    },
+    {
+     "fill": "#000000",
+     "text": "20"
+    },
+    {
+     "fill": "#000000",
+     "text": "25"
+    },
+    {
+     "fill": "#000000",
+     "text": "30"
+    },
+    {
+     "fill": "#000000",
+     "text": "Q/95% CI"
+    },
+    {
+     "fill": "#000000",
+     "text": "2000"
+    },
+    {
+     "fill": "#000000",
+     "text": "3000"
+    },
+    {
+     "fill": "#000000",
+     "text": "4000"
+    },
+    {
+     "fill": "#000000",
+     "text": "5000"
+    },
+    {
+     "fill": "#000000",
+     "text": "Weight (lbs.)"
+    },
+    {
+     "fill": "#000000",
+     "text": "Q/95% CI"
+    }
+   ],
+   "xtitle": "Weight (lbs.)",
+   "xtitle_lines": [
+    "Weight (lbs.)"
+   ],
+   "ytitle": "Q/95% CI",
+   "ytitle_lines": [
+    "Q/95% CI"
+   ]
+  },
+  "lpolyci": {
+   "error": "",
+   "label_position": "12",
+   "legend_drawn": true,
+   "legend_labels": [
+    "95% CI"
+   ],
+   "notes": [],
+   "rc": 0,
+   "svg_sha": "a11d624e4ce38f6aa7fb0fd38234499ba5c03396020fe8f91e1cc1ff8e10b024",
+   "texts": [
+    {
+     "fill": "#000000",
+     "text": "10"
+    },
+    {
+     "fill": "#000000",
+     "text": "15"
+    },
+    {
+     "fill": "#000000",
+     "text": "20"
+    },
+    {
+     "fill": "#000000",
+     "text": "25"
+    },
+    {
+     "fill": "#000000",
+     "text": "30"
+    },
+    {
+     "fill": "#000000",
+     "text": "35"
+    },
+    {
+     "fill": "#000000",
+     "text": "95% CI"
+    },
+    {
+     "fill": "#000000",
+     "text": "2000"
+    },
+    {
+     "fill": "#000000",
+     "text": "3000"
+    },
+    {
+     "fill": "#000000",
+     "text": "4000"
+    },
+    {
+     "fill": "#000000",
+     "text": "5000"
+    },
+    {
+     "fill": "#000000",
+     "text": "lpoly smoothing grid"
+    },
+    {
+     "fill": "#000000",
+     "text": "95% CI"
+    }
+   ],
+   "xtitle": "lpoly smoothing grid",
+   "xtitle_lines": [
+    "lpoly smoothing grid"
+   ],
+   "ytitle": "95% CI",
+   "ytitle_lines": [
+    "95% CI"
+   ]
+  },
+  "qfitci": {
+   "error": "",
+   "label_position": "12",
+   "legend_drawn": true,
+   "legend_labels": [
+    "95% CI"
+   ],
+   "notes": [],
+   "rc": 0,
+   "svg_sha": "3f28d0ff7f0eeef1f89aee414cde0282c47c8cb10d4fd97a0abe39dc97f83fda",
+   "texts": [
+    {
+     "fill": "#000000",
+     "text": "10"
+    },
+    {
+     "fill": "#000000",
+     "text": "15"
+    },
+    {
+     "fill": "#000000",
+     "text": "20"
+    },
+    {
+     "fill": "#000000",
+     "text": "25"
+    },
+    {
+     "fill": "#000000",
+     "text": "30"
+    },
+    {
+     "fill": "#000000",
+     "text": "35"
+    },
+    {
+     "fill": "#000000",
+     "text": "95% CI"
+    },
+    {
+     "fill": "#000000",
+     "text": "2000"
+    },
+    {
+     "fill": "#000000",
+     "text": "3000"
+    },
+    {
+     "fill": "#000000",
+     "text": "4000"
+    },
+    {
+     "fill": "#000000",
+     "text": "5000"
+    },
+    {
+     "fill": "#000000",
+     "text": "Weight (lbs.)"
+    },
+    {
+     "fill": "#000000",
+     "text": "95% CI"
+    }
+   ],
+   "xtitle": "Weight (lbs.)",
+   "xtitle_lines": [
+    "Weight (lbs.)"
+   ],
+   "ytitle": "95% CI",
+   "ytitle_lines": [
+    "95% CI"
+   ]
+  }
+ },
  "prefix": {
   "both": {
    "error": "",
@@ -4101,7 +4701,7 @@
    ],
    "notes": [],
    "rc": 0,
-   "svg_sha": "0e0a56d3d8f3a590d28e144633f76ca6f30ae5c9f763c39d8805fd1c6f23fd47",
+   "svg_sha": "93e4696f3f81416f697f03f0703db2281b8863d5e20174009c3789e473fd0857",
    "texts": [
     {
      "fill": "#000000",

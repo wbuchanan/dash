@@ -1055,6 +1055,10 @@ and now matches Stata.
 - Fixed (D80 batch 1): `recast()` of several words is read as twoway reads it:
   `recast(line bar area)` draws `area`, `recast(bar line)` is noted as
   `linebar`, and the notes are printed once per y.
+- Fixed (D80 batch 2): a confidence-interval fit under `nofit` (`lfitci`,
+  `qfitci`, `lpolyci`, `fpfitci`) titles its y axis by its band, "95% CI"
+  (the level's, and with `yvarlabel()` its text before it), with rows or
+  without, as twoway does; dash drew no y title.
 
 ### New in WP-51
 

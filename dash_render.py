@@ -71682,7 +71682,8 @@ def _dash_mark_empty_layers(plots, df, masks=None, graph=None):
 def _dash_layer_series(plot, var_labels=None, default_level=None,
                        graph_vl=None):
     """``[(y_label, x_label), ...]``: one pair per series twoway draws for
-    *plot* -- two for a ci fit, its band first -- in twoway's own text
+    *plot* -- two for a ci fit, its band first, and its band alone under
+    nofit -- in twoway's own text
     (WP-30 P1.16; test/fixtures/series_label_truth.json, measured by
     scripts/extract_series_label_truth.do).
 
@@ -71854,6 +71855,12 @@ def _dash_layer_series(plot, var_labels=None, default_level=None,
             line = _yvl[0]
             if band is not None and _yvl[0] and _yvl[0] != band:
                 band = _yvl[0] + "/" + band
+        if band is not None and str(opts.get("nofit", "") or "").strip():
+            # S3 batch 2: under nofit twoway draws the band alone, one
+            # series, so the axis is titled by it, with rows or without
+            # (varlabel_mlabel_truth.json nofit.*, empty.lfitci_nofit:
+            # "95% CI", "Q/95% CI" under yvarlabel("Q")).
+            return [(band, x)]
         if band is not None:
             return [(band, x), (line, x)]
         return [(line, x)]

@@ -140,11 +140,12 @@ class TestTheFixture:
             "scripts/extract_varlabel_mlabel_truth.do"
 
     def test_keys(self):
-        # WP-47 47-02: varformat, mlabel_pattern and empty added.
+        # WP-47 47-02: varformat, mlabel_pattern and empty added; S3
+        # batch 2 nofit (test_empty_layer_titles.py::TestNofitTitles).
         assert sorted(T) == ["_meta", "align", "bardefault", "c14", "empty",
                              "malign", "mlabel_pattern", "mlabstyle",
-                             "mlalign", "msangle", "mwidth", "prefix",
-                             "varformat", "varlabel"]
+                             "mlalign", "msangle", "mwidth", "nofit",
+                             "prefix", "varformat", "varlabel"]
         v = T["varlabel"]
         assert (v["both"]["ytitle"], v["both"]["xtitle"]) == ("Miles",
                                                              "Pounds")

@@ -4912,7 +4912,8 @@ options -- see below.
 grid ({cmd:fpfitci} takes it and draws as without it, as {cmd:twoway}
 does); with {cmd:range()} it is refused, {cmd:may not combine atobs with range()},
 r(198).  {opt nofit} draws the band of {cmd:lfitci}, {cmd:qfitci},
-{cmd:fpfitci} and {cmd:lpolyci} alone, keyed alone.  {opt fitplot(plottype)}
+{cmd:fpfitci} and {cmd:lpolyci} alone, keyed alone, and titles the y axis
+by it ({cmd:95% CI}), as {cmd:twoway} does.  {opt fitplot(plottype)}
 draws their line as one of {cmd:scatter}, {cmd:line}, {cmd:connected},
 {cmd:area}, {cmd:bar}, {cmd:spike}, {cmd:dropline} or {cmd:dot}, and
 {opt ciplot(plottype)} their band as a range type ({cmd:rarea}, {cmd:rbar},

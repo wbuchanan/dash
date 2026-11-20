@@ -22,6 +22,13 @@ Emptiness is judged on the build rows (qualifiers applied, no filter
 widget), the same in both modes (D-47-02.f): test_mode_parity's MOVE_CORPUS
 case "a move that empties lfit keeps its title" holds that a filter move
 changes no title.
+
+S3 batch 2 (BUGS.md "A nofit ci fit draws no y title; twoway titles it by
+its band"): a ci fit under nofit draws its band alone, one series, so
+twoway titles y and keys the layer by the band, "95% CI" (the level's,
+"Q/95% CI" under yvarlabel("Q")), with rows or without (fixture
+``nofit.*``, ``empty.lfitci_nofit``, ``empty.qfitci_nofit``); dash drew no
+y title, its title rule comparing the band's text with the hidden line's.
 """
 import os
 import sys
@@ -66,6 +73,7 @@ CASES = {
     "lfit_vl": ([_p("lfit", yvarlabel='"Q"')], _G, _ON, DFQ),
     "lfit_aw": ([_p("lfit", weight="aweight", wexp="price")], _G, _ON, DFQ),
     "lfitci_nofit": ([_p("lfitci", nofit="nofit")], _G, _ON, DFQ),
+    "qfitci_nofit": ([_p("qfitci", nofit="nofit")], _G, _ON, DFQ),
     "lfit_beside": ([_p("scatter", q=False), _p("lfit")], None, _ON, DFQ),
     "lfit_first": ([_p("lfit"), _p("scatter", q=False)], None, _ON, DFQ),
     "lowess": ([_p("lowess")], _G, _ON, DFQ),
@@ -111,12 +119,9 @@ class TestEmptiedLayers:
     @pytest.mark.parametrize("case", sorted(CASES))
     def test_case(self, mode, case, tmp_path):
         got, want = _drawn(mode, tmp_path, case), _want(case)
-        if case == "lfitci_nofit":
-            # twoway titles a nofit ci fit's y "95% CI", with rows or
-            # without; dash draws none either way -- BUGS.md "A nofit ci
-            # fit draws no y title; twoway titles it by its band" (S3).
-            # Its x title and its one key are DG-7's.
-            got, want = got[1:], want[1:]
+        # Flipped (S3 batch 2): lfitci_nofit's y title was left out of the
+        # comparison while dash drew none; twoway titles it "95% CI"
+        # (empty.lfitci_nofit, empty.qfitci_nofit), and so does dash now.
         assert got == want
 
     def test_the_series(self):
@@ -169,3 +174,65 @@ class TestEmptiedLayers:
         assert dr._dash_empty_layers(None, None) == frozenset()
         assert dr._dash_empty_layers([_p("lfit")], "not a frame") \
             == frozenset()
+
+
+#: S3 batch 2: twelve rows, enough for every ci fit.
+DF12 = pd.DataFrame({
+    "mpg": [22.0, 17.0, 22.0, 20.0, 15.0, 18.0, 26.0, 20.0, 16.0, 19.0,
+            14.0, 24.0],
+    "weight": [2930.0, 3350.0, 2640.0, 3250.0, 4080.0, 3670.0, 2230.0,
+               3280.0, 3880.0, 3400.0, 4330.0, 2750.0],
+    "price": [4099.0, 4749.0, 3799.0, 4816.0, 7827.0, 5788.0, 4453.0,
+              5189.0, 10372.0, 4082.0, 11385.0, 3984.0],
+})
+
+
+def _nf(ptype, **opts):
+    return _p(ptype, q=False, nofit="nofit", **opts)
+
+
+#: fixture nofit.<case> -> its plots, drawn with legend(on).
+NOFIT = {
+    "lfitci": [_nf("lfitci")],
+    "qfitci": [_nf("qfitci")],
+    "lpolyci": [_nf("lpolyci")],
+    "fpfitci": [_nf("fpfitci")],
+    "lfitci_level": [_nf("lfitci", level="90")],
+    "lfitci_vl": [_nf("lfitci", yvarlabel='"Q"')],
+    "lfitci_two": [_nf("lfitci"), _nf("qfitci")],
+    "lfitci_scatter": [_nf("lfitci"), _p("scatter", q=False)],
+}
+
+
+class TestNofitTitles:
+    """A ci fit under nofit is its band alone: titled and keyed by it."""
+
+    def test_the_fixture(self):
+        assert sorted(T["nofit"]) == sorted(NOFIT)
+        for case, rec in T["nofit"].items():
+            assert rec["rc"] == 0 and rec["notes"] == [], case
+
+    @pytest.mark.parametrize("mode", MODES)
+    @pytest.mark.parametrize("case", sorted(NOFIT))
+    def test_case(self, mode, case, tmp_path):
+        rec = T["nofit"][case]
+        f, _ = figs(mode, tmp_path, NOFIT[case], df=DF12, go=_ON)
+        keys = [it.label.get("value") if isinstance(it.label, dict)
+                else getattr(it.label, "value", it.label)
+                for lg in f[0].legend if lg.visible for it in lg.items]
+        assert axis_titles(f[0]) + (keys,) == (
+            "\n".join(rec["ytitle_lines"]), "\n".join(rec["xtitle_lines"]),
+            rec["legend_labels"])
+
+    def test_the_series(self):
+        # The band's series alone, with rows or without.
+        assert dr._dash_layer_series(_nf("lfitci"), VL) == [
+            ("95% CI", "Weight (lbs.)")]
+        assert dr._dash_layer_series(
+            dict(_nf("qfitci"), _dash_empty=True), VL) == [
+            ("95% CI", "Weight (lbs.)")]
+        assert dr._dash_layer_series(_nf("lfitci", yvarlabel='"Q"'),
+                                     VL) == [("Q/95% CI", "Weight (lbs.)")]
+        # Without nofit, the band and the line.
+        assert dr._dash_layer_series(_p("lfitci", q=False), VL) == [
+            ("95% CI", "Weight (lbs.)"), ("Fitted values", "Weight (lbs.)")]
