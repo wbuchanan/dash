@@ -4618,7 +4618,8 @@ row under the graph's {cmd:title()}, which every panel keeps.  A graph's
 {cmd:subtitle()} replaces the label, leads it with {cmd:prefix}, follows
 it with {cmd:suffix}, and {cmd:subtitle("")} removes it.  A value label
 holding several quoted parts is drawn one line per part, as in
-{cmd:twoway}.
+{cmd:twoway}, and every label box of a row of panels is then as tall as
+the row's label of most lines, the shorter labels centred in theirs.
 As in {cmd:twoway}, the label is drawn in the scheme's filled box across
 the top of the panel's plot region (s2color bluish gray, stcolor light gray,
 s1color khaki outlined in black), the Total panel's too; {cmd:subtitle()}'s

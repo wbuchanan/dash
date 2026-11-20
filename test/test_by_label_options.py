@@ -571,6 +571,120 @@ class TestPanelValues:
         assert abs((box.height - one.height) - want) <= 1.0
 
 
+# ---------------------------------------------------------------------------
+# D80 batch 4: one label height a row of panels
+# ---------------------------------------------------------------------------
+
+def _row_heights_want(pid, mode):
+    """{label text: the box height dash should draw} for probe *pid*:
+    twoway's box height against L00's one-line 138.38, a line a font
+    (105.13 units), mapped to dash's L00 box and font."""
+    one = _box(_draw(mode, "L00").panels[0])
+    h0 = _probe("L00")["boxes"][0]["h"]
+    out = {}
+    for b in _probe(pid)["boxes"]:
+        out["\n".join(b["label"])] = one.height + (b["h"] - h0) / b["size"] \
+            * _font_px(one)
+    return out
+
+
+@pytest.mark.parametrize("mode", _MODES)
+class TestLabelRowHeight:
+
+    @pytest.mark.parametrize("pid", ("Q01", "Q02", "Q03", "Q04"))
+    def test_one_height_a_row(self, mode, pid):
+        """Every label box of a row of panels is as tall as the row's
+        tallest label, its text centred in it, as twoway draws it
+        (by_label_truth.json, stcolor): Q01 above the plot region and Q04
+        below it, both boxes two lines tall (243.51 and 243.34 of 3240)
+        beside Domestic's two lines; Q02's Total, alone in the second row,
+        and Q03's Foreign under cols(1) keep one line (138.21)."""
+        want = _row_heights_want(pid, mode)
+        r = _draw(mode, pid)
+        assert len(r.panels) == len(want)
+        for fig in r.panels:
+            text = str(panel_label_title(fig).text)
+            box = _box(fig)
+            assert abs(box.height - want[text]) <= 1.0, (pid, text,
+                                                         box.height, want)
+            assert box.label_standoff == \
+                int(-(box.height + _font_px(box)) // 2 - 2), (pid, text)
+
+
+class TestLabelRowsHelper:
+
+    def test_label_rows_unit(self):
+        """_dash_by_label_rows: each row's label ColorBars take the row's
+        tallest height, the text kept centred (an alignment() shift kept);
+        another row, a vertical strip and a panel without a box are left
+        alone; idempotent."""
+        from bokeh.models import ColorBar, LinearColorMapper
+        from bokeh.plotting import figure
+
+        def panel(h, side="above", shift=0, orient="horizontal"):
+            f = figure()
+            kw = {"height": h} if orient == "horizontal" else {"width": h}
+            cb = ColorBar(name="dash_by_label_box", orientation=orient,
+                          color_mapper=LinearColorMapper(palette=["#f0f0f0"]),
+                          major_label_text_font_size="12px",
+                          label_standoff=int(-(h + 12.0) // 2 - 2) + shift,
+                          **kw)
+            f.add_layout(cb, side)
+            return f, cb
+
+        (a, ca), (b, cb), (c, cc) = panel(29), panel(16, shift=-2), \
+            panel(16)
+        (d, cd), (e, ce) = panel(16, "below"), panel(29, "below")
+        (s, cs) = panel(5, "left", orient="vertical")
+        bare = figure()
+        figs = [a, b, c, d, e, s, bare]
+        cells = [(0, 0), (0, 1), (1, 0), (2, 0), (2, 1), (3, 0), (3, 1)]
+        for _ in range(2):
+            dr._dash_by_label_rows(figs, cells)
+            assert (ca.height, cb.height, cc.height) == (29, 29, 16)
+            assert cb.label_standoff == int(-(29 + 12.0) // 2 - 2) - 2
+            assert ca.label_standoff == int(-(29 + 12.0) // 2 - 2)
+            assert cc.label_standoff == int(-(16 + 12.0) // 2 - 2)
+            assert (cd.height, ce.height) == (29, 29)
+            assert cs.width == 5
+        dr._dash_by_label_rows([], [])
+        dr._dash_by_label_rows(None, None)
+
+
+@pytest.mark.skipif(responsive_probe.find_chrome() is None,
+                    reason="headless Chrome is not installed (set "
+                           "DASH_CHROME); the browser check is skipped")
+class TestLabelRowHeightInChrome:
+
+    @pytest.mark.parametrize("mode", [
+        "saved", pytest.param("served", marks=pytest.mark.release)])
+    def test_plot_regions_line_up(self, mode):
+        """Q01 drawn: both label boxes are one height, the two-line one's,
+        over plot regions that start at one height, and Foreign's one line
+        sits at the middle of the taller box as it sits in a box of its
+        own (L00), as twoway centres it (Q01's Foreign baseline 36.84
+        units below its box's middle, as L00's; both regions at y 395.72
+        of 3240).  Before the fix Foreign's box was 34 px tall beside
+        Domestic's 62 at 1400 px (BokehJS lined the frames up already)."""
+        panels = _in_chrome(mode, "Q01")
+        assert len(panels) == 2, panels
+        (a, b) = panels
+        assert abs(a["frame"][1] - b["frame"][1]) <= 0.5, panels
+        ha = a["fill"][3] - a["fill"][1]
+        hb = b["fill"][3] - b["fill"][1]
+        assert abs(ha - hb) <= 1.0, panels
+        t = _probe("Q01")["boxes"][1]
+        t0 = _probe("L00")["boxes"][1]
+        assert abs((t["text_y"] - t["y"] - t["h"] / 2)
+                   - (t0["text_y"] - t0["y"] - t0["h"] / 2)) < 0.2
+        base = _in_chrome(mode, "L00")[1]
+
+        def off(o):
+            return (o["dark"][1] + o["dark"][3]) / 2 \
+                - (o["fill"][1] + o["fill"][3]) / 2
+        assert abs(off(b) - off(base)) <= 1.0, (panels, base)
+
+
 class TestQuotedLines:
 
     def test_quoted_lines_unit(self):

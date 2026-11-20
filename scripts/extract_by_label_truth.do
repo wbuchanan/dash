@@ -4,7 +4,8 @@
 *! sub-option twoway draws on it (justification(), nobexpand, lwidth(),
 *! lpattern(), span, alignment() with height(), linegap(), bmargin(),
 *! placement(), orientation(), width(), height()) and the label text of a
-*! date by() variable and of a value label holding quoted parts, for
+*! date by() variable and of a value label holding quoted parts (and,
+*! D80 batch 4, the label row's height over every panel: Q02-Q04), for
 *! test/fixtures/by_label_truth.json.
 *!
 *! WHY THIS EXISTS
@@ -141,6 +142,12 @@ bl L21 bl "subtitle(, bmargin(medium) span) by(foreign)"
 bl D01 bl "by(d)"
 bl D02 bl "by(d, subtitleformat(var))"
 bl Q01 bl_q "by(foreign)"
+* D80 batch 4: the label row's shared height -- across a second row
+* (the Total panel, and one panel a row under cols(1)), and below the
+* plot region.
+bl Q02 bl_q "by(foreign, total)"
+bl Q03 bl_q "by(foreign, cols(1))"
+bl Q04 bl_q "subtitle(, position(6)) by(foreign)"
 file close blrec
 
 python:

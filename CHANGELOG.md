@@ -1119,6 +1119,10 @@ and now matches Stata.
   red, the rule's second and third, then red; dash repeated the last
   colour over every level past the list. A list whose first colour is one
   word, `colorlist(red blue)`, still repeats its last colour.
+- Fixed (D80 batch 4): under `by()`, every panel label box of a row of
+  panels is as tall as the row's label of most lines, as twoway draws it;
+  a one-line label beside a two-line one was drawn in a box a line
+  shorter. Its text stays centred in the taller box.
 
 ### New in WP-51
 

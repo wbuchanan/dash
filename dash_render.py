@@ -61377,6 +61377,8 @@ def _dash_layout_cell(name, figures, facet_map, kpi_divs, gopts_of,
             _dash_by_scale_panel(f, m)
             if not own_ar and f._dash_array_ar:
                 f.aspect_ratio = float(f._dash_array_ar) * nr / nc
+        # D80 batch 4: one label box height a row, as twoway's.
+        _dash_by_label_rows(figs, cells)
         # WP-45 VF-4 (DECISIONS A-1): no panel carries a height bound;
         # the array keeps the graph's shape through _dash_by_fit_hook.
         grid = gridplot([figs], sizing_mode="stretch_width")
@@ -69675,6 +69677,50 @@ def _dash_by_label_box(fig, scheme, mult=1.0):
                    ref="panel" if "span" in lo else "",
                    mode="span" if "span" in lo else "")
     return box
+
+
+def _dash_by_label_rows(figs, cells):
+    """Give every by() panel label box of one grid row the row's tallest
+    height (D80 batch 4): twoway draws each label box of a row as tall as
+    the row's label of most lines, the text centred in it, above the plot
+    region or below it, while another row keeps its own
+    (by_label_truth.json Q01, Q04: both boxes 243.51 and 243.34 of 3240
+    beside a two-line label; Q02's Total row and Q03's cols(1) rows
+    138.21, one line).  *figs* are the panels, *cells* their (row,
+    column) on the drawn grid.  Each horizontal ``dash_by_label_box``
+    ColorBar shorter than its row's tallest takes that height, its tick
+    label's standoff moved by half the difference so the text stays
+    centred (an alignment() shift kept).  A strip beside the plot region
+    (BY-18) and a panel without a box are left alone.  Idempotent; never
+    raises."""
+    from bokeh.models import ColorBar
+    rows = {}
+    for fig, rc in zip(figs or (), cells or ()):
+        try:
+            r = int(rc[0])
+        except (TypeError, ValueError, IndexError):
+            continue
+        for side in ("above", "below"):
+            for m in list(getattr(fig, side, None) or ()):
+                if isinstance(m, ColorBar) and \
+                        m.name == "dash_by_label_box" and \
+                        m.orientation == "horizontal" and \
+                        isinstance(m.height, int):
+                    rows.setdefault(r, []).append(m)
+    for boxes in rows.values():
+        top = max(b.height for b in boxes)
+        for b in boxes:
+            if b.height >= top:
+                continue
+            try:
+                font = float(str(b.major_label_text_font_size)
+                             .replace("px", ""))
+            except (TypeError, ValueError):
+                font = 13.0
+            b.label_standoff = int(
+                b.label_standoff + int(-(top + font) // 2 - 2)
+                - int(-(b.height + font) // 2 - 2))
+            b.height = top
 
 
 #: The stacked view of a by() grid (WP-30 P1.15c, D3 a, register
@@ -84060,7 +84106,7 @@ class ServerAppBuilder:
                          "_dash_walked", "_dash_refs",
                          # The arrowheads' document_ready hooks (WP-31 C1).
                          "_dash_arrow_head_hooks",
-                         "_dash_by_label_box",
+                         "_dash_by_label_box", "_dash_by_label_rows",
                          # The columns a layer's options name.
                          "_dash_mlabel_names", "_dash_option_columns",
                          "_dash_mlabvpos_name",
