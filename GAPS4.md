@@ -431,7 +431,7 @@ One line per row, rewritten in place by the item's closing commit; test/test_tra
 - **BY-12 Tracked:** Closed in WP-41, BUGS.md "by(, l1title() b1title() t1title() ...) are named and ignored; in twoway l1title/b1title replace the shared axis titles", commit 5918789.
 - **BY-13 Tracked:** Closed in WP-41, BUGS.md "by(, legloc() clegloc() plegend() plegloc()) are named and ignored", commit 9300f24.
 - **BY-14 Tracked:** Closed in WP-41, BUGS.md "coloruseplegend under by(): plegend(on) draws nothing, and clegend(on) draws a discrete Legend with '(missing)' where twoway draws a colour-bar key", commit a75f477.
-- **BY-10 Tracked:** Partly closed in WP-41 (section 41-06, commit 2e58498): justification(), nobexpand, lwidth(), lpattern(), span, alignment(), linegap(), bmargin() and placement() are drawn on the panel label row; open: orientation() is named, not drawn (BUGS.md "A by() panel label's orientation() is named, not drawn").
+- **BY-10 Tracked:** Documented in WP-41, BUGS.md "A by() panel label's orientation() is named, not drawn", commit 52d6ae40.
 - **BY-16 Tracked:** Closed in WP-41, BUGS.md "by() panel labels: a date variable is written as dates (twoway writes 14610); a value label holding double quotes stays one line", commit 653b1bb.
 - **BY-18 Tracked:** Closed in WP-41, BUGS.md "Documented by() layout differences: style(combine) on by()'s grid; clock 3/9 labels and titles below instead of beside; aspectratio() shapes each panel figure, not its plot region; a smaller graph margin insets nothing", commit b17deeb.
 - **VF-6 Tracked:** Closed in WP-41, BUGS.md "by() panels in the first column have narrower plot regions (y labels inside their canvas), so pixels per unit differ across a row", commit 6527063.
@@ -468,7 +468,7 @@ One line per row, rewritten in place by the item's closing commit; test/test_tra
 - **LT-7 Tracked:** Documented in WP-43, BUGS.md "bexpand on legend() and on title/subtitle/note/caption is taken silently where twoway widens the box", commit 7079df0.
 - **LT-8 Tracked:** Closed in WP-43, BUGS.md "A title box under stcolor is filled #d9e6eb (the added-text fill), not textbox white with a 6.48 line", commit edc071a.
 - **LT-9 Tracked:** Closed in WP-43, BUGS.md "A fractional ring() (7.5, 4.5) or ring(100) is dropped silently", commit d7aaa44.
-- **LT-10 Tracked:** Partly closed in WP-43 (section 43-03, commit 9f6dfe9): every marginstyle form on title-family boxes, text() and legend(region(margin())), four sides kept; legend(bmargin()) per side and the title family's bmargin() (D80 batch 3, BUGS.md "legend(bmargin()) and a title's bmargin() keep only the largest side; twoway reserves each side"); open: a boxed title's place in its bmargin() room (BUGS.md "A boxed title's bmargin() is reserved but the box is centred in it; twoway puts the box its far side from the edge").
+- **LT-10 Tracked:** Documented in WP-43, BUGS.md "A boxed title's bmargin() is reserved but the box is centred in it; twoway puts the box its far side from the edge", commit 52d6ae40.
 - **LT-11 Tracked:** Closed in WP-43, BUGS.md "text(..., alignment()) is noted and not drawn, though the help, CHANGELOG and WP-32 say it is drawn", commit 884ebaa.
 - **LT-13 Tracked:** Closed in WP-43, BUGS.md "legend(t1title() ... b2title()) is accepted and named where twoway refuses r(198)", commit 900153e.
 - **LT-14 Tracked:** Closed in WP-43, BUGS.md "title(..., ring(x)) is accepted silently where twoway prints notes and refuses r(198)", commit 12a9e8e.
