@@ -1032,6 +1032,9 @@ and now matches Stata.
   before, `scatter`, `dot`, the fits and some other types said nothing.
 - Fixed (D80 batch 1): `dlalign()` with a word that is not an alignment is
   named in twoway's words on every plot type, not on `dot` alone.
+- Fixed (D80 batch 1): `mangle()` and `barbsize()` with a name twoway does
+  not know are named in twoway's words (class anglestyle, class
+  symbolsize) on every plot type; the arrow types used dash's own words.
 
 ### New in WP-51
 

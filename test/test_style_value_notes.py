@@ -46,7 +46,7 @@ with open(os.path.join(_HERE, "fixtures", "style_value_note_truth.json"),
     T = json.load(_fh)
 
 #: The probes dash notes as twoway does (GlyphMapper._VALUE_NOTE_OPTS).
-_OPTIONS = ('lalign(bogus)', 'dlalign(bogus)')
+_OPTIONS = ('lalign(bogus)', 'dlalign(bogus)', 'mangle(abc)', 'barbsize(abc)')
 
 #: One type of each family dash draws: marker, line, bar, dot, range,
 #: range marker, contour, paired, immediate, fit, fit with a band,
@@ -190,4 +190,13 @@ class TestTheEntries:
         assert _lines(warns) == T["extras"][key]["notes"]
 
 
+    @pytest.mark.parametrize("ptype", ("pcarrow", "pcbarrow", "pcarrowi"))
+    def test_pcarrow_mangle_barbsize(self, ptype):
+        # BUGS.md "pcarrow mangle(abc) and barbsize(abc) print no note".
+        key = {"pcarrow": "pcarrow_entry", "pcbarrow": "pcbarrow_both",
+               "pcarrowi": "pcarrowi_both"}[ptype]
+        warns = _saved([plot_for(ptype, {"mangle": "abc",
+                                         "barbsize": "abc"})])
+        assert _lines(warns) == sorted(T["extras"][key]["notes"])
+        assert not [w for w in warns if "is not a recognised" in w], warns
 

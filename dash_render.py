@@ -28602,7 +28602,8 @@ class GlyphMapper:
         size ladder (``*#`` multiplies the head size *head_px*); 0, the
         scheme's ``symbolsize parrowbarb zero``, when absent.  twoway takes
         any number (measured: ``barbsize(-1)`` and ``barbsize(20000)`` rc 0)
-        and notes an unknown name, drawing the default."""
+        and notes an unknown name, drawing the default (the note, twoway's
+        symbolsize sentence on every type, is _value_notes's, D80 batch 1)."""
         v = str(options.get("barbsize", "") or "").strip()
         if not v:
             return 0.0
@@ -28610,15 +28611,15 @@ class GlyphMapper:
             return float(self.tr.translate_msize(
                 v, float(head_px), getattr(self.scheme, "size_ref_in", 4.0)))
         except ValueError:
-            _dash_style_note("barbsize", v, "size")
             return 0.0
 
     def _arrow_angle(self, options: dict) -> float:
         """The head's half-angle in radians (WP-31 C1): ``mangle()``, an
         anglestyle name or degrees (twoway takes any number: ``mangle(400)``
         rc 0, measured), else ``anglestyle stdarrow``, 28.64 degrees.  An
-        unknown name is noted and drawn at the default, as twoway notes it
-        ("named style abc not found in class anglestyle")."""
+        unknown name is drawn at the default and noted as twoway notes it
+        ("named style abc not found in class anglestyle"), on every type,
+        by _value_notes (D80 batch 1)."""
         v = str(options.get("mangle", "") or "").strip()
         deg = _DASH_ARROW_ANGLE_DEG
         if v:
@@ -28631,9 +28632,7 @@ class GlyphMapper:
                     got = None
                 if got is not None and not math.isfinite(got):
                     got = None
-            if got is None:
-                _dash_style_note("mangle", v, "angle")
-            else:
+            if got is not None:
                 deg = got
         return math.radians(deg)
 
@@ -28648,7 +28647,8 @@ class GlyphMapper:
     #: prints the note for one word.  alwidth() adds a second line
     #: (_VALUE_NOTE_SCHEME).  In the order the notes are printed.
     _VALUE_NOTE_OPTS: tuple = (
-        ("lalign", "alignstroke", 2), ("dlalign", "alignstroke", 1),)
+        ("lalign", "alignstroke", 2), ("dlalign", "alignstroke", 1),
+        ("mangle", "anglestyle", 1), ("barbsize", "symbolsize", 1),)
     #: The options whose note twoway follows with "<class> not found in
     #: scheme, default attributes used" (alwidth(bogus), measured).
     _VALUE_NOTE_SCHEME: frozenset = frozenset({"alwidth"})

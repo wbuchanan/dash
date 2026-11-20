@@ -359,13 +359,16 @@ The marker labels' gap is measured from the head's size.
 
 {phang2}{opt mangle(anglestyle)} sets the head's half-angle, an
 anglestyle name or a number of degrees ({cmd:stdarrow}, 28.64 degrees, by
-default); a name that is not an anglestyle is reported and the default
-drawn, as {cmd:twoway} notes it.
+default); a name that is not an anglestyle is named in {cmd:twoway}'s
+words, {cmd:named style} ... {cmd:not found in class anglestyle}, on
+every plot type, and the default drawn.
 
 {phang2}{opt barbsize(size)} sets the barb depth: zero, the default, draws
 the two open strokes; any other size draws a closed head filled in
 {cmd:mfcolor()} or {cmd:mcolor()} (the series colour by default), its back
-point {it:size}*cos({cmd:mangle}) behind the tip.
+point {it:size}*cos({cmd:mangle}) behind the tip.  A name that is not a
+size is named in {cmd:twoway}'s words ({cmd:class symbolsize}) on every
+plot type, and the default head drawn.
 
 {phang2}{opt headlabel} puts the marker labels at the second point, the
 head, instead of the first.
