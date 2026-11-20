@@ -6359,11 +6359,11 @@
   - Suggested fix: Measure the pc and rp families' word rule as batch 1 measured scatter, line, connected and bar's, then print twoway's name.
   - Resolution: Not fixed because it was noticed outside the entries D80 batch 1 held and the pc and rp rules are not yet measured. Graded S3 (WP-51): note wording.
 
-- [ ] Title: On scatteri without marker labels, mlabalignment(bogus) prints no note; twoway prints its class note
+- [x] Title: On scatteri without marker labels, mlabalignment(bogus) prints no note; twoway prints its class note
   - File Names and Line Numbers: dash.ado _dash_fold_drawn (the scatteri, pci and pcarrowi branch that writes the label layout for the renderer)
   - Description: Noticed 20nov2026 by D80 batch 1: twoway's scatteri without marker labels prints "(note:  named style bogus not found in class vertical_text, default attributes used)" for mlabalignment(bogus), rc 0, as it does on every type; dash, which since batch 1 writes the layout on scatteri, pci and pcarrowi for the renderer, prints nothing on scatteri.
   - Suggested fix: Print the class line for an unknown layout word on scatteri, pci and pcarrowi as _dash_fold_drawn prints it on the other types; measure pci and pcarrowi first.
-  - Resolution: Not fixed because it was noticed after batch 1's entry closed. Graded S3 (WP-51): a missing note.
+  - Resolution: Fixed 20nov2026 (D80 batch 7). Measured (scripts/extract_note_repeat_truth.do): on scatteri, pci and pcarrowi, labels in the list or none, twoway prints one class line for a layout word its class does not know (bogus, t, BOTTOM in vertical_text; bogus, l, Right in horizontal), rc 0, and none for top or right; given both, the horizontal line comes first, on scatter too. _dash_fold_drawn notes the word on the three types at parse time, labels or none, and does not write it for the renderer (which noted it only where labels were drawn), and prints the mlabjustification() line before the mlabalignment() one on every type. Pinned by test/test_wp49_truth.cscript S3B7-1, test/test_note_repeat.py::TestLayout; fixture test/fixtures/note_repeat_truth.json layout.
 
 - [x] Title: Save as SVG draws a styled legend title plain; the page and the PNG draw its first line's size and colour and its box
   - File Names and Line Numbers: dash_render.py _dash_legend_title_png_hook, _DASH_LEGEND_TITLE_PNG_JS (declines a context that is not a 2-D canvas)

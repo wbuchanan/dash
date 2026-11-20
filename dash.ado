@@ -2671,7 +2671,11 @@ program define _dash_fold_drawn, sclass
     // twoway assumes mlabel(): the layout is written for the renderer to
     // draw on them, as twoway draws it (noted_option_truth.json
     // mlabalignment(top)+immlabel, mlabjustification(right)+immlabel).
-    if inlist("`ptype'", "scatteri", "pci", "pcarrowi") local _fd_ml 1
+    // A word the layout's class does not know is noted here on them,
+    // labels in the list or none, and not written (D80
+    // batch 7; note_repeat_truth.json layout: bogus, t and BOTTOM in
+    // vertical_text, bogus, l and Right in horizontal).
+    local _fd_imm = inlist("`ptype'", "scatteri", "pci", "pcarrowi")
     // The label layout without labels (D80 batch 1): twoway draws the
     // same picture with it on every type but contour, where any plot
     // option strokes an outline differently (noted_option_truth.json
@@ -2679,10 +2683,12 @@ program define _dash_fold_drawn, sclass
     // class does not know, labels or none (measured 20nov2026: bogus, t,
     // BOTTOM in vertical_text; bogus, l, Right in horizontal, once).  So
     // it is taken in silence, the note printed in twoway's words for a
-    // word outside the class (_mlabel_layout's words).
-    if !`_fd_ml' & "`ptype'" == "contour" local _fd_put "`_fd_put' mlabalignment mlabjustification"
-    else if !`_fd_ml' {
-        foreach _fd_a in mlabalignment mlabjustification {
+    // word outside the class (_mlabel_layout's words), the horizontal
+    // line before the vertical_text one (note_repeat_truth.json layout
+    // <type>|bare|both).
+    if !`_fd_ml' & !`_fd_imm' & "`ptype'" == "contour" local _fd_put "`_fd_put' mlabalignment mlabjustification"
+    else if !`_fd_ml' | `_fd_imm' {
+        foreach _fd_a in mlabjustification mlabalignment {
             if "`_fd_on_`_fd_a''" != "1" continue
             if "`_fd_a'" == "mlabalignment" {
                 local _fd_cls vertical_text
@@ -2695,7 +2701,7 @@ program define _dash_fold_drawn, sclass
             mata: st_local("_fd_x", strtrim(st_local("_fd_v_`_fd_a'")))
             mata: st_local("_fd_hit", strofreal(anyof(tokens(st_local("_fd_ok")), st_local("_fd_x"))))
             if !`_fd_hit' mata: _dash_note("named style ", st_local("_fd_x"), " not found in class `_fd_cls', default attributes used")
-            local _fd_on_`_fd_a' ""
+            if !`_fd_hit' | !`_fd_imm' local _fd_on_`_fd_a' ""
         }
     }
     if "`ptype'" != "contour" local _fd_put "`_fd_put' zvarlabel"

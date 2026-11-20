@@ -585,6 +585,53 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w49_run' {
     _w49_done S3B1-4 "`q4_n' commands twoway draws the same with print nothing; the label layout's class line as twoway's"
 
     // ------------------------------------------------------------
+    // S3B7-1 (D80 batch 7, BUGS.md "On scatteri without marker labels,
+    // mlabalignment(bogus) prints no note; twoway prints its class
+    // note"): on scatteri, pci and pcarrowi, labels in the list or none,
+    // and on scatter, a layout word its class does not know prints the
+    // class line once, the horizontal line before the vertical_text one,
+    // as twoway prints them (note_repeat_truth.json layout), and dash
+    // names nothing.
+    // ------------------------------------------------------------
+    // A note longer than the line is wrapped without "> ": the lines
+    // are read whole at the longest line size, put back after the case.
+    local q7_ls = c(linesize)
+    set linesize 255
+    local q7_n 0
+    foreach q7 in ///
+        `"scatteri 20 2000 25 3000,"' `"scatteri 20 2000 "A" 25 3000 "B","' ///
+        `"pci 20 2000 30 4000,"' `"pci 20 2000 30 4000 "A","' ///
+        `"pcarrowi 20 2000 30 4000,"' `"pcarrowi 20 2000 30 4000 "A","' ///
+        `"scatter mpg weight,"' {
+        local ++q7_n
+        foreach q7p in twoway dash {
+            capture erase "`q1log'"
+            quietly log using "`q1log'", text replace name(_q49)
+            if "`q7p'" == "twoway" capture noisily twoway `q7' mlabalignment(BOTTOM) mlabjustification(l) name(q49tw, replace) nodraw
+            else capture noisily dash `q7' mlabalignment(BOTTOM) mlabjustification(l) saving("`w49_work'/q4902_1.html", replace)
+            local q7rc = _rc
+            quietly log close _q49
+            capture graph drop q49tw
+            capture dash clear
+            local q7nv "(note:  named style BOTTOM not found in class vertical_text, default attributes used)"
+            local q7nh "(note:  named style l not found in class horizontal, default attributes used)"
+            cert_log_has "`q1log'", needle("`q7nv'")
+            local q7v = r(count)
+            cert_log_has "`q1log'", needle("`q7nh'")
+            local q7h = r(count)
+            // The horizontal line's row before the vertical_text line's.
+            mata: _q7l = strtrim(cat(st_local("q1log")))
+            mata: st_local("q7o", strofreal(anyof(_q7l, st_local("q7nh")) & anyof(_q7l, st_local("q7nv")) && min(selectindex(_q7l :== st_local("q7nh"))) < min(selectindex(_q7l :== st_local("q7nv")))))
+            mata: mata drop _q7l
+            cert_log_has "`q1log'", needle("ignoring unsupported")
+            _w49_expect S3B7-1 "(`q7rc' == 0 & `q7v' == 1 & `q7h' == 1 & `q7o' & !r(found))" `"`q7p' `q7': r(`q7rc'), vertical_text `q7v', horizontal `q7h', horizontal first `q7o', named `r(found)'"'
+        }
+    }
+    set linesize `q7_ls'
+    _w49_done S3B7-1 "`q7_n' commands print each layout class line once, horizontal first, as twoway"
+
+
+    // ------------------------------------------------------------
     // Q4902-8 (WP-49 basic:PT-12 follow-up): an option of the silent
     // table is taken in silence only at a value twoway takes in silence.
     // Each command runs beside twoway: where twoway prints a note (a

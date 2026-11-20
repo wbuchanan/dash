@@ -1213,6 +1213,11 @@ and now matches Stata.
   `symysize()` still win. The 26 shipped scheme files carry the seven
   zyx2 directives. Before, `style(zyx2)` was named in a note and the
   default grid drawn.
+- Fixed (D80 batch 7): on `scatteri`, `pci` and `pcarrowi`, a word
+  `mlabalignment()` or `mlabjustification()` does not know prints twoway's
+  note once, labels in the list or none; `scatteri` without labels printed
+  nothing. On every type the `mlabjustification()` note comes before the
+  `mlabalignment()` one, as twoway prints them.
 
 ### New in WP-51
 

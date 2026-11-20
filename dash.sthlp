@@ -6461,7 +6461,11 @@ background's colour and at {cmd:twoway}'s smallest size unless
 labelled, weighted and {cmd:colorvar()} markers have none but on the
 {cmd:pc} types.  {cmd:mlabalignment(top}|{cmd:middle}|{cmd:bottom}|{cmd:baseline)}
 and {cmd:mlabjustification(left}|{cmd:center}|{cmd:right)} place the label's
-text against its anchor as {cmd:twoway} places it.  {cmd:alalign()} and
+text against its anchor as {cmd:twoway} places it; a word outside their
+classes, such as {cmd:mlabalignment(bogus)}, prints {cmd:twoway}'s note,
+labels or none, on {cmd:scatteri}, {cmd:pci} and {cmd:pcarrowi} too, the
+{cmd:mlabjustification()} note before the {cmd:mlabalignment()} one, as
+{cmd:twoway} prints them.  {cmd:alalign()} and
 {cmd:blalign()} align an area's or bar's outline as {cmd:lalign()} does,
 {cmd:blalign()} over {cmd:alalign()} over {cmd:lalign()}, as {cmd:twoway}
 reads them.  On a {cmd:bar}, {cmd:bartype(spanning)} draws each bar from

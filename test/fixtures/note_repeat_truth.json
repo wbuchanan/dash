@@ -1,0 +1,3461 @@
+{
+ "_meta": {
+  "born_date": "04 Nov 2026",
+  "dash_commit": "2b22581e706e745fc1594fa5b90dce13582b07dc",
+  "extracted": "20 Nov 2026 17:07:48",
+  "keys": "layout: <type>|<bare or lab>|<option>; recast: base-<type> (the pictures) and <source>-<words>; msize: <type>|<value>; repeat: <option>|<place> (one, two_y, two_plots, by2 = by(foreign), by5 = by(rep78), by2_two_plots, second_only, by2_total = by(foreign, total))",
+  "notes": "every (note: line twoway prints, in order, as printed; equal_to: the base probe whose SVG equals the probe's, <desc> and ids aside",
+  "scheme": "stcolor",
+  "source": "scripts/extract_note_repeat_truth.do",
+  "stata_version": "19.5"
+ },
+ "layout": {
+  "pcarrowi|bare|both": {
+   "cmd": "pcarrowi 20 2000 30 4000, mlabalignment(bogus) mlabjustification(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class horizontal, default attributes used)",
+    "(note:  named style bogus not found in class vertical_text, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pcarrowi|bare|mlabalignment(BOTTOM)": {
+   "cmd": "pcarrowi 20 2000 30 4000, mlabalignment(BOTTOM)",
+   "message": "",
+   "notes": [
+    "(note:  named style BOTTOM not found in class vertical_text, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pcarrowi|bare|mlabalignment(bogus)": {
+   "cmd": "pcarrowi 20 2000 30 4000, mlabalignment(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class vertical_text, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pcarrowi|bare|mlabalignment(t)": {
+   "cmd": "pcarrowi 20 2000 30 4000, mlabalignment(t)",
+   "message": "",
+   "notes": [
+    "(note:  named style t not found in class vertical_text, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pcarrowi|bare|mlabalignment(top)": {
+   "cmd": "pcarrowi 20 2000 30 4000, mlabalignment(top)",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "pcarrowi|bare|mlabjustification(Right)": {
+   "cmd": "pcarrowi 20 2000 30 4000, mlabjustification(Right)",
+   "message": "",
+   "notes": [
+    "(note:  named style Right not found in class horizontal, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pcarrowi|bare|mlabjustification(bogus)": {
+   "cmd": "pcarrowi 20 2000 30 4000, mlabjustification(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class horizontal, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pcarrowi|bare|mlabjustification(l)": {
+   "cmd": "pcarrowi 20 2000 30 4000, mlabjustification(l)",
+   "message": "",
+   "notes": [
+    "(note:  named style l not found in class horizontal, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pcarrowi|bare|mlabjustification(right)": {
+   "cmd": "pcarrowi 20 2000 30 4000, mlabjustification(right)",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "pcarrowi|lab|mlabalignment(BOTTOM)": {
+   "cmd": "pcarrowi 20 2000 30 4000 \"A\", mlabalignment(BOTTOM)",
+   "message": "",
+   "notes": [
+    "(note:  named style BOTTOM not found in class vertical_text, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pcarrowi|lab|mlabalignment(bogus)": {
+   "cmd": "pcarrowi 20 2000 30 4000 \"A\", mlabalignment(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class vertical_text, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pcarrowi|lab|mlabalignment(t)": {
+   "cmd": "pcarrowi 20 2000 30 4000 \"A\", mlabalignment(t)",
+   "message": "",
+   "notes": [
+    "(note:  named style t not found in class vertical_text, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pcarrowi|lab|mlabalignment(top)": {
+   "cmd": "pcarrowi 20 2000 30 4000 \"A\", mlabalignment(top)",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "pcarrowi|lab|mlabjustification(Right)": {
+   "cmd": "pcarrowi 20 2000 30 4000 \"A\", mlabjustification(Right)",
+   "message": "",
+   "notes": [
+    "(note:  named style Right not found in class horizontal, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pcarrowi|lab|mlabjustification(bogus)": {
+   "cmd": "pcarrowi 20 2000 30 4000 \"A\", mlabjustification(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class horizontal, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pcarrowi|lab|mlabjustification(l)": {
+   "cmd": "pcarrowi 20 2000 30 4000 \"A\", mlabjustification(l)",
+   "message": "",
+   "notes": [
+    "(note:  named style l not found in class horizontal, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pcarrowi|lab|mlabjustification(right)": {
+   "cmd": "pcarrowi 20 2000 30 4000 \"A\", mlabjustification(right)",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "pci|bare|both": {
+   "cmd": "pci 20 2000 30 4000, mlabalignment(bogus) mlabjustification(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class horizontal, default attributes used)",
+    "(note:  named style bogus not found in class vertical_text, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pci|bare|mlabalignment(BOTTOM)": {
+   "cmd": "pci 20 2000 30 4000, mlabalignment(BOTTOM)",
+   "message": "",
+   "notes": [
+    "(note:  named style BOTTOM not found in class vertical_text, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pci|bare|mlabalignment(bogus)": {
+   "cmd": "pci 20 2000 30 4000, mlabalignment(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class vertical_text, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pci|bare|mlabalignment(t)": {
+   "cmd": "pci 20 2000 30 4000, mlabalignment(t)",
+   "message": "",
+   "notes": [
+    "(note:  named style t not found in class vertical_text, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pci|bare|mlabalignment(top)": {
+   "cmd": "pci 20 2000 30 4000, mlabalignment(top)",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "pci|bare|mlabjustification(Right)": {
+   "cmd": "pci 20 2000 30 4000, mlabjustification(Right)",
+   "message": "",
+   "notes": [
+    "(note:  named style Right not found in class horizontal, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pci|bare|mlabjustification(bogus)": {
+   "cmd": "pci 20 2000 30 4000, mlabjustification(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class horizontal, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pci|bare|mlabjustification(l)": {
+   "cmd": "pci 20 2000 30 4000, mlabjustification(l)",
+   "message": "",
+   "notes": [
+    "(note:  named style l not found in class horizontal, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pci|bare|mlabjustification(right)": {
+   "cmd": "pci 20 2000 30 4000, mlabjustification(right)",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "pci|lab|mlabalignment(BOTTOM)": {
+   "cmd": "pci 20 2000 30 4000 \"A\", mlabalignment(BOTTOM)",
+   "message": "",
+   "notes": [
+    "(note:  named style BOTTOM not found in class vertical_text, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pci|lab|mlabalignment(bogus)": {
+   "cmd": "pci 20 2000 30 4000 \"A\", mlabalignment(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class vertical_text, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pci|lab|mlabalignment(t)": {
+   "cmd": "pci 20 2000 30 4000 \"A\", mlabalignment(t)",
+   "message": "",
+   "notes": [
+    "(note:  named style t not found in class vertical_text, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pci|lab|mlabalignment(top)": {
+   "cmd": "pci 20 2000 30 4000 \"A\", mlabalignment(top)",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "pci|lab|mlabjustification(Right)": {
+   "cmd": "pci 20 2000 30 4000 \"A\", mlabjustification(Right)",
+   "message": "",
+   "notes": [
+    "(note:  named style Right not found in class horizontal, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pci|lab|mlabjustification(bogus)": {
+   "cmd": "pci 20 2000 30 4000 \"A\", mlabjustification(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class horizontal, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pci|lab|mlabjustification(l)": {
+   "cmd": "pci 20 2000 30 4000 \"A\", mlabjustification(l)",
+   "message": "",
+   "notes": [
+    "(note:  named style l not found in class horizontal, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pci|lab|mlabjustification(right)": {
+   "cmd": "pci 20 2000 30 4000 \"A\", mlabjustification(right)",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "scatteri|bare|both": {
+   "cmd": "scatteri 20 2000 25 3000, mlabalignment(bogus) mlabjustification(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class horizontal, default attributes used)",
+    "(note:  named style bogus not found in class vertical_text, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "scatteri|bare|mlabalignment(BOTTOM)": {
+   "cmd": "scatteri 20 2000 25 3000, mlabalignment(BOTTOM)",
+   "message": "",
+   "notes": [
+    "(note:  named style BOTTOM not found in class vertical_text, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "scatteri|bare|mlabalignment(bogus)": {
+   "cmd": "scatteri 20 2000 25 3000, mlabalignment(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class vertical_text, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "scatteri|bare|mlabalignment(t)": {
+   "cmd": "scatteri 20 2000 25 3000, mlabalignment(t)",
+   "message": "",
+   "notes": [
+    "(note:  named style t not found in class vertical_text, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "scatteri|bare|mlabalignment(top)": {
+   "cmd": "scatteri 20 2000 25 3000, mlabalignment(top)",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "scatteri|bare|mlabjustification(Right)": {
+   "cmd": "scatteri 20 2000 25 3000, mlabjustification(Right)",
+   "message": "",
+   "notes": [
+    "(note:  named style Right not found in class horizontal, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "scatteri|bare|mlabjustification(bogus)": {
+   "cmd": "scatteri 20 2000 25 3000, mlabjustification(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class horizontal, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "scatteri|bare|mlabjustification(l)": {
+   "cmd": "scatteri 20 2000 25 3000, mlabjustification(l)",
+   "message": "",
+   "notes": [
+    "(note:  named style l not found in class horizontal, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "scatteri|bare|mlabjustification(right)": {
+   "cmd": "scatteri 20 2000 25 3000, mlabjustification(right)",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "scatteri|lab|mlabalignment(BOTTOM)": {
+   "cmd": "scatteri 20 2000 \"A\" 25 3000 \"B\", mlabalignment(BOTTOM)",
+   "message": "",
+   "notes": [
+    "(note:  named style BOTTOM not found in class vertical_text, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "scatteri|lab|mlabalignment(bogus)": {
+   "cmd": "scatteri 20 2000 \"A\" 25 3000 \"B\", mlabalignment(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class vertical_text, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "scatteri|lab|mlabalignment(t)": {
+   "cmd": "scatteri 20 2000 \"A\" 25 3000 \"B\", mlabalignment(t)",
+   "message": "",
+   "notes": [
+    "(note:  named style t not found in class vertical_text, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "scatteri|lab|mlabalignment(top)": {
+   "cmd": "scatteri 20 2000 \"A\" 25 3000 \"B\", mlabalignment(top)",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "scatteri|lab|mlabjustification(Right)": {
+   "cmd": "scatteri 20 2000 \"A\" 25 3000 \"B\", mlabjustification(Right)",
+   "message": "",
+   "notes": [
+    "(note:  named style Right not found in class horizontal, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "scatteri|lab|mlabjustification(bogus)": {
+   "cmd": "scatteri 20 2000 \"A\" 25 3000 \"B\", mlabjustification(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class horizontal, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "scatteri|lab|mlabjustification(l)": {
+   "cmd": "scatteri 20 2000 \"A\" 25 3000 \"B\", mlabjustification(l)",
+   "message": "",
+   "notes": [
+    "(note:  named style l not found in class horizontal, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "scatteri|lab|mlabjustification(right)": {
+   "cmd": "scatteri 20 2000 \"A\" 25 3000 \"B\", mlabjustification(right)",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "scatter|bare|both": {
+   "cmd": "scatter mpg weight, mlabalignment(bogus) mlabjustification(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class horizontal, default attributes used)",
+    "(note:  named style bogus not found in class vertical_text, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "scatter|lab|both": {
+   "cmd": "scatter mpg weight, mlabel(make) mlabalignment(bogus) mlabjustification(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class horizontal, default attributes used)",
+    "(note:  named style bogus not found in class vertical_text, default attributes used)"
+   ],
+   "rc": 0
+  }
+ },
+ "msize": {
+  "connected|1e400": {
+   "cmd": "connected mpg weight, msize(1e400)",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "connected|HUGE": {
+   "cmd": "connected mpg weight, msize(HUGE)",
+   "message": "",
+   "notes": [
+    "(note:  named style HUGE not found in class symbolsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "connected|inf": {
+   "cmd": "connected mpg weight, msize(inf)",
+   "message": "",
+   "notes": [
+    "(note:  named style inf not found in class symbolsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "dot|1e400": {
+   "cmd": "dot mpg weight, msize(1e400)",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "dot|HUGE": {
+   "cmd": "dot mpg weight, msize(HUGE)",
+   "message": "",
+   "notes": [
+    "(note:  named style HUGE not found in class symbolsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "dot|inf": {
+   "cmd": "dot mpg weight, msize(inf)",
+   "message": "",
+   "notes": [
+    "(note:  named style inf not found in class symbolsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "line|HUGE": {
+   "cmd": "line mpg weight, msize(HUGE)",
+   "message": "",
+   "notes": [
+    "(note:  named style HUGE not found in class symbolsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "line|inf": {
+   "cmd": "line mpg weight, msize(inf)",
+   "message": "",
+   "notes": [
+    "(note:  named style inf not found in class symbolsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pcarrow|1e400": {
+   "cmd": "pcarrow mpg weight trunk turn, msize(1e400)",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "pcarrow|HUGE": {
+   "cmd": "pcarrow mpg weight trunk turn, msize(HUGE)",
+   "message": "",
+   "notes": [
+    "(note:  named style HUGE not found in class symbolsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pcarrow|inf": {
+   "cmd": "pcarrow mpg weight trunk turn, msize(inf)",
+   "message": "",
+   "notes": [
+    "(note:  named style inf not found in class symbolsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pcscatter|1e400": {
+   "cmd": "pcscatter mpg weight trunk turn, msize(1e400)",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "pcscatter|HUGE": {
+   "cmd": "pcscatter mpg weight trunk turn, msize(HUGE)",
+   "message": "",
+   "notes": [
+    "(note:  named style HUGE not found in class symbolsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pcscatter|inf": {
+   "cmd": "pcscatter mpg weight trunk turn, msize(inf)",
+   "message": "",
+   "notes": [
+    "(note:  named style inf not found in class symbolsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pic|*1e400": {
+   "circle_r": 5.2,
+   "circles": 6,
+   "cmd": "scatter mpg weight in 1/3, msize(*1e400)",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "pic|.": {
+   "circle_r": 21.74,
+   "circles": 6,
+   "cmd": "scatter mpg weight in 1/3, msize(.)",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "pic|0": {
+   "circle_r": 5.2,
+   "circles": 6,
+   "cmd": "scatter mpg weight in 1/3, msize(0)",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "pic|1e400": {
+   "circle_r": 5.2,
+   "circles": 6,
+   "cmd": "scatter mpg weight in 1/3, msize(1e400)",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "pic|HUGE": {
+   "circle_r": 29.67,
+   "circles": 6,
+   "cmd": "scatter mpg weight in 1/3, msize(HUGE)",
+   "message": "",
+   "notes": [
+    "(note:  named style HUGE not found in class symbolsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pic|default": {
+   "circle_r": 21.74,
+   "circles": 6,
+   "cmd": "scatter mpg weight in 1/3,",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "pic|medium": {
+   "circle_r": 29.67,
+   "circles": 6,
+   "cmd": "scatter mpg weight in 1/3, msize(medium)",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "rcapsym|1e400": {
+   "cmd": "rcapsym yl yh weight, msize(1e400)",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "rcapsym|HUGE": {
+   "cmd": "rcapsym yl yh weight, msize(HUGE)",
+   "message": "",
+   "notes": [
+    "(note:  named style HUGE not found in class symbolsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "rcapsym|inf": {
+   "cmd": "rcapsym yl yh weight, msize(inf)",
+   "message": "",
+   "notes": [
+    "(note:  named style inf not found in class symbolsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "scatteri|HUGE": {
+   "cmd": "scatteri 20 2000, msize(HUGE)",
+   "message": "",
+   "notes": [
+    "(note:  named style HUGE not found in class symbolsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "scatteri|inf": {
+   "cmd": "scatteri 20 2000, msize(inf)",
+   "message": "",
+   "notes": [
+    "(note:  named style inf not found in class symbolsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "scatter|*abc": {
+   "cmd": "scatter mpg weight, msize(*abc)",
+   "message": "",
+   "notes": [
+    "(note:  named style * abc not found in class symbolsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "scatter|-inf": {
+   "cmd": "scatter mpg weight, msize(-inf)",
+   "message": "",
+   "notes": [
+    "(note:  named style -inf not found in class symbolsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "scatter|1e400": {
+   "cmd": "scatter mpg weight, msize(1e400)",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "scatter|4PT": {
+   "cmd": "scatter mpg weight, msize(4PT)",
+   "message": "",
+   "notes": [
+    "(note:  named style 4PT not found in class symbolsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "scatter|HUGE": {
+   "cmd": "scatter mpg weight, msize(HUGE)",
+   "message": "",
+   "notes": [
+    "(note:  named style HUGE not found in class symbolsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "scatter|Large": {
+   "cmd": "scatter mpg weight, msize(Large)",
+   "message": "",
+   "notes": [
+    "(note:  named style Large not found in class symbolsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "scatter|abc": {
+   "cmd": "scatter mpg weight, msize(abc)",
+   "message": "",
+   "notes": [
+    "(note:  named style abc not found in class symbolsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "scatter|bogus": {
+   "cmd": "scatter mpg weight, msize(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class symbolsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "scatter|bogus-other": {
+   "cmd": "scatter mpg weight, msize(bogus other)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class symbolsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "scatter|inf": {
+   "cmd": "scatter mpg weight, msize(inf)",
+   "message": "",
+   "notes": [
+    "(note:  named style inf not found in class symbolsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "scatter|nan": {
+   "cmd": "scatter mpg weight, msize(nan)",
+   "message": "",
+   "notes": [
+    "(note:  named style nan not found in class symbolsize, default attributes used)"
+   ],
+   "rc": 0
+  }
+ },
+ "recast": {
+  "base-bar": {
+   "cmd": "bar yl weight,",
+   "equal_to": "",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-line": {
+   "cmd": "line yl weight,",
+   "equal_to": "",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-pcarrow": {
+   "cmd": "pcarrow mpg weight trunk turn,",
+   "equal_to": "base-pcspike-as-pcarrow",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-pcarrow-as-pcspike": {
+   "cmd": "pcarrow mpg weight trunk turn, recast(pcspike)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-pcarrowi": {
+   "cmd": "pcarrowi 20 2000 30 4000,",
+   "equal_to": "base-pci-arrow",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-pcbarrow": {
+   "cmd": "pcbarrow mpg weight trunk turn,",
+   "equal_to": "base-pcspike-as-pcbarrow",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-pccapsym": {
+   "cmd": "pccapsym mpg weight trunk turn,",
+   "equal_to": "base-pcspike-as-pccapsym",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-pci": {
+   "cmd": "pci 20 2000 30 4000,",
+   "equal_to": "",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-pci-arrow": {
+   "cmd": "pci 20 2000 30 4000, recast(pcarrow)",
+   "equal_to": "base-pcarrowi",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-pci-scatter": {
+   "cmd": "pci 20 2000 30 4000, recast(pcscatter)",
+   "equal_to": "",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-pcscatter": {
+   "cmd": "pcscatter mpg weight trunk turn,",
+   "equal_to": "base-pcspike-as-pcscatter",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-pcspike": {
+   "cmd": "pcspike mpg weight trunk turn,",
+   "equal_to": "base-pcarrow-as-pcspike",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-pcspike-as-pcarrow": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcarrow)",
+   "equal_to": "base-pcarrow",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-pcspike-as-pcbarrow": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcbarrow)",
+   "equal_to": "base-pcbarrow",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-pcspike-as-pccapsym": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pccapsym)",
+   "equal_to": "base-pccapsym",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-pcspike-as-pcscatter": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcscatter)",
+   "equal_to": "base-pcscatter",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-rbar": {
+   "cmd": "rbar yl yh weight,",
+   "equal_to": "base-rline-as-rbar",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-rline": {
+   "cmd": "rline yl yh weight,",
+   "equal_to": "",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-rline-as-bar": {
+   "cmd": "rline yl yh weight, recast(bar)",
+   "equal_to": "",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-rline-as-line": {
+   "cmd": "rline yl yh weight, recast(line)",
+   "equal_to": "",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-rline-as-rarea": {
+   "cmd": "rline yl yh weight, recast(rarea)",
+   "equal_to": "",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-rline-as-rbar": {
+   "cmd": "rline yl yh weight, recast(rbar)",
+   "equal_to": "base-rbar",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-rline-as-rcap": {
+   "cmd": "rline yl yh weight, recast(rcap)",
+   "equal_to": "",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-rline-as-rconnected": {
+   "cmd": "rline yl yh weight, recast(rconnected)",
+   "equal_to": "",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-rline-as-rscatter": {
+   "cmd": "rline yl yh weight, recast(rscatter)",
+   "equal_to": "",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-rpcap": {
+   "cmd": "rpcap yl yh mpg weight,",
+   "equal_to": "base-rpspike-as-rpcap",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-rpcap-as-rpspike": {
+   "cmd": "rpcap yl yh mpg weight, recast(rpspike)",
+   "equal_to": "base-rpspike",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-rpspike": {
+   "cmd": "rpspike yl yh mpg weight,",
+   "equal_to": "base-rpcap-as-rpspike",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-rpspike-as-rpcap": {
+   "cmd": "rpspike yl yh mpg weight, recast(rpcap)",
+   "equal_to": "base-rpcap",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-rspike": {
+   "cmd": "rspike yl yh weight,",
+   "equal_to": "",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "pc-PCARROW-pcspike": {
+   "cmd": "pcspike mpg weight trunk turn, recast(PCARROW pcspike)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style PCARROW not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-bogus-other": {
+   "cmd": "pcspike mpg weight trunk turn, recast(bogus other)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus other not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-bogus-pcarrow": {
+   "cmd": "pcspike mpg weight trunk turn, recast(bogus pcarrow)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pca-pcspike": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pca pcspike)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pca not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcar-pcsp": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcar pcsp)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pcarrowpcspike not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcarr-pcspike": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcarr pcspike)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pcarrowpcspike not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcarrow-bogus": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcarrow bogus)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcarrow-bogus-other": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcarrow bogus other)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus other not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcarrow-pcarrow": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcarrow pcarrow)",
+   "equal_to": "",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "pc-pcarrow-pcarrow-pcspike": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcarrow pcarrow pcspike)",
+   "equal_to": "",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "pc-pcarrow-pcbarrow": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcarrow pcbarrow)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pcarrowpcbarrow not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcarrow-pcbarrow-pcline-pcspike-pccapsym-pcscatter": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcarrow pcbarrow pcline pcspike pccapsym pcscatter)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pcarrowpcbarrowpclinepcspikepccapsympcscatter not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcarrow-pccapsym": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcarrow pccapsym)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pcarrowpccapsym not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcarrow-pcline": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcarrow pcline)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pcarrowpcline not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcarrow-pcscatter": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcarrow pcscatter)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pcarrowpcscatter not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcarrow-pcspike": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcarrow pcspike)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pcarrowpcspike not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcarrow-pcspike-bogus": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcarrow pcspike bogus)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcarrow-pcspike-pcscatter": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcarrow pcspike pcscatter)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pcarrowpcspikepcscatter not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcarrow-pcspike-pcspike": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcarrow pcspike pcspike)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "pc-pcba-pcspike": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcba pcspike)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pcba not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcbar-pcspike": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcbar pcspike)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pcbarrowpcspike not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcbarrow-pcarrow": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcbarrow pcarrow)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pcarrowpcbarrow not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcbarrow-pcbarrow": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcbarrow pcbarrow)",
+   "equal_to": "",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "pc-pcbarrow-pccapsym": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcbarrow pccapsym)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pcbarrowpccapsym not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcbarrow-pcline": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcbarrow pcline)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pcbarrowpcline not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcbarrow-pcscatter": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcbarrow pcscatter)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pcbarrowpcscatter not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcbarrow-pcspike": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcbarrow pcspike)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pcbarrowpcspike not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcca-pcsc": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcca pcsc)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pcca not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcca-pcspike": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcca pcspike)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pcca not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pccap-pcspike": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pccap pcspike)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pccap not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pccaps-pcspike": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pccaps pcspike)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pcspikepccapsym not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pccapsym-pcarrow": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pccapsym pcarrow)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pcarrowpccapsym not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pccapsym-pcbarrow": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pccapsym pcbarrow)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pcbarrowpccapsym not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pccapsym-pcscatter": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pccapsym pcscatter)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pccapsympcscatter not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pccapsym-pcspike": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pccapsym pcspike)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pcspikepccapsym not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcl-pcspike": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcl pcspike)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pclinepcspike not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcli-pcspike": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcli pcspike)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pclinepcspike not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcline-pcbarrow": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcline pcbarrow)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pcbarrowpcline not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcline-pcspike": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcline pcspike)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pclinepcspike not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcs-pcarrow": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcs pcarrow)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pcs not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcsc-pcca": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcsc pcca)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pcca not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcsca-pcarrow": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcsca pcarrow)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pcarrowpcscatter not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcscatter-pcarrow": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcscatter pcarrow)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pcarrowpcscatter not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcscatter-pcarrow-pcspike": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcscatter pcarrow pcspike)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pcarrowpcspikepcscatter not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcscatter-pcbarrow": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcscatter pcbarrow)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pcbarrowpcscatter not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcscatter-pccapsym": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcscatter pccapsym)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pccapsympcscatter not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcscatter-pcspike": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcscatter pcspike)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pcspikepcscatter not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcsp-pcar": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcsp pcar)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pcarrowpcspike not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcspik-pcarrow": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcspik pcarrow)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pcarrowpcspike not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcspike-pcarrow": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcspike pcarrow)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pcarrowpcspike not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcspike-pcarrow-pcarrow": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcspike pcarrow pcarrow)",
+   "equal_to": "",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "pc-pcspike-pcbarrow": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcspike pcbarrow)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pcbarrowpcspike not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcspike-pccapsym": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcspike pccapsym)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pcspikepccapsym not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcspike-pcscatter": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcspike pcscatter)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pcspikepcscatter not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pc-pcspike-pcspike": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcspike pcspike)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "pcarrow-pcarrow-pcspike": {
+   "cmd": "pcarrow mpg weight trunk turn, recast(pcarrow pcspike)",
+   "equal_to": "base-pcspike",
+   "message": "",
+   "notes": [
+    "(note:  named style pcarrowpcspike not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pcarrowi-pcarrow-pcspike": {
+   "cmd": "pcarrowi 20 2000 30 4000, recast(pcarrow pcspike)",
+   "equal_to": "base-pci",
+   "message": "",
+   "notes": [
+    "(note:  named style pcarrowpcspike not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pci-pcarrow-pcspike": {
+   "cmd": "pci 20 2000 30 4000, recast(pcarrow pcspike)",
+   "equal_to": "base-pci",
+   "message": "",
+   "notes": [
+    "(note:  named style pcarrowpcspike not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pci-pcspike-pcscatter": {
+   "cmd": "pci 20 2000 30 4000, recast(pcspike pcscatter)",
+   "equal_to": "base-pci",
+   "message": "",
+   "notes": [
+    "(note:  named style pcspikepcscatter not found in class yxyxtype, default attributes used)",
+    "(note:  yxyxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "rl-line-bar": {
+   "cmd": "rline yl yh weight, recast(line bar)",
+   "equal_to": "base-rspike",
+   "message": "",
+   "notes": [
+    "(note:  named style line bar not found in class y2xtype, default attributes used)",
+    "(note:  y2xtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "rl-rarea-rcap": {
+   "cmd": "rline yl yh weight, recast(rarea rcap)",
+   "equal_to": "base-rspike",
+   "message": "",
+   "notes": [
+    "(note:  named style rarea rcap not found in class y2xtype, default attributes used)",
+    "(note:  y2xtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "rl-rbar-rcap": {
+   "cmd": "rline yl yh weight, recast(rbar rcap)",
+   "equal_to": "base-rspike",
+   "message": "",
+   "notes": [
+    "(note:  named style rbar rcap not found in class y2xtype, default attributes used)",
+    "(note:  y2xtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "rl-rbar-rline": {
+   "cmd": "rline yl yh weight, recast(rbar rline)",
+   "equal_to": "",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "rl-rbar-rline-rcap": {
+   "cmd": "rline yl yh weight, recast(rbar rline rcap)",
+   "equal_to": "base-rspike",
+   "message": "",
+   "notes": [
+    "(note:  named style rbar rcap not found in class y2xtype, default attributes used)",
+    "(note:  y2xtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "rl-rc-rcap": {
+   "cmd": "rline yl yh weight, recast(rc rcap)",
+   "equal_to": "base-rspike",
+   "message": "",
+   "notes": [
+    "(note:  named style rc rcap not found in class y2xtype, default attributes used)",
+    "(note:  y2xtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "rl-rcap-rbar": {
+   "cmd": "rline yl yh weight, recast(rcap rbar)",
+   "equal_to": "base-rspike",
+   "message": "",
+   "notes": [
+    "(note:  named style rcap rbar not found in class y2xtype, default attributes used)",
+    "(note:  y2xtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "rl-rcap-rline": {
+   "cmd": "rline yl yh weight, recast(rcap rline)",
+   "equal_to": "base-rline-as-rcap",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "rl-rcapsym-rcap": {
+   "cmd": "rline yl yh weight, recast(rcapsym rcap)",
+   "equal_to": "base-rspike",
+   "message": "",
+   "notes": [
+    "(note:  named style rcapsym rcap not found in class y2xtype, default attributes used)",
+    "(note:  y2xtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "rl-rco-rcap": {
+   "cmd": "rline yl yh weight, recast(rco rcap)",
+   "equal_to": "base-rline-as-rcap",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "rl-rconnected-rcap": {
+   "cmd": "rline yl yh weight, recast(rconnected rcap)",
+   "equal_to": "base-rline-as-rcap",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "rl-rconnected-rline": {
+   "cmd": "rline yl yh weight, recast(rconnected rline)",
+   "equal_to": "base-rspike",
+   "message": "",
+   "notes": [
+    "(note:  named style rlinerconnected not found in class y2xtype, default attributes used)",
+    "(note:  y2xtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "rl-rl-rcap": {
+   "cmd": "rline yl yh weight, recast(rl rcap)",
+   "equal_to": "base-rspike",
+   "message": "",
+   "notes": [
+    "(note:  named style rl rcap not found in class y2xtype, default attributes used)",
+    "(note:  y2xtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "rl-rli-rcap": {
+   "cmd": "rline yl yh weight, recast(rli rcap)",
+   "equal_to": "base-rline-as-rcap",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "rl-rlin-rcap": {
+   "cmd": "rline yl yh weight, recast(rlin rcap)",
+   "equal_to": "base-rline-as-rcap",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "rl-rline-bar": {
+   "cmd": "rline yl yh weight, recast(rline bar)",
+   "equal_to": "",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "rl-rline-bogus": {
+   "cmd": "rline yl yh weight, recast(rline bogus)",
+   "equal_to": "base-rspike",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class y2xtype, default attributes used)",
+    "(note:  y2xtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "rl-rline-line": {
+   "cmd": "rline yl yh weight, recast(rline line)",
+   "equal_to": "base-rline-as-line",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "rl-rline-rbar": {
+   "cmd": "rline yl yh weight, recast(rline rbar)",
+   "equal_to": "",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "rl-rline-rcap": {
+   "cmd": "rline yl yh weight, recast(rline rcap)",
+   "equal_to": "base-rline-as-rcap",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "rl-rline-rcap-rbar": {
+   "cmd": "rline yl yh weight, recast(rline rcap rbar)",
+   "equal_to": "base-rspike",
+   "message": "",
+   "notes": [
+    "(note:  named style rcap rbar not found in class y2xtype, default attributes used)",
+    "(note:  y2xtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "rl-rline-rconnected": {
+   "cmd": "rline yl yh weight, recast(rline rconnected)",
+   "equal_to": "base-rspike",
+   "message": "",
+   "notes": [
+    "(note:  named style rlinerconnected not found in class y2xtype, default attributes used)",
+    "(note:  y2xtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "rl-rline-rline": {
+   "cmd": "rline yl yh weight, recast(rline rline)",
+   "equal_to": "base-rline",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "rl-rline-rline-rbar": {
+   "cmd": "rline yl yh weight, recast(rline rline rbar)",
+   "equal_to": "base-rspike",
+   "message": "",
+   "notes": [
+    "(note:  named style rline rbar not found in class y2xtype, default attributes used)",
+    "(note:  y2xtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "rl-rline-rline-rline": {
+   "cmd": "rline yl yh weight, recast(rline rline rline)",
+   "equal_to": "base-rspike",
+   "message": "",
+   "notes": [
+    "(note:  named style rline rline not found in class y2xtype, default attributes used)",
+    "(note:  y2xtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "rl-rline-rscatter": {
+   "cmd": "rline yl yh weight, recast(rline rscatter)",
+   "equal_to": "base-rspike",
+   "message": "",
+   "notes": [
+    "(note:  named style rscatterrline not found in class y2xtype, default attributes used)",
+    "(note:  y2xtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "rl-rline-sc": {
+   "cmd": "rline yl yh weight, recast(rline sc)",
+   "equal_to": "base-rspike",
+   "message": "",
+   "notes": [
+    "(note:  named style sc not found in class y2xtype, default attributes used)",
+    "(note:  y2xtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "rl-rline-scatter": {
+   "cmd": "rline yl yh weight, recast(rline scatter)",
+   "equal_to": "",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "rl-rs-rcap": {
+   "cmd": "rline yl yh weight, recast(rs rcap)",
+   "equal_to": "base-rspike",
+   "message": "",
+   "notes": [
+    "(note:  named style rs rcap not found in class y2xtype, default attributes used)",
+    "(note:  y2xtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "rl-rsc-rcap": {
+   "cmd": "rline yl yh weight, recast(rsc rcap)",
+   "equal_to": "base-rline-as-rcap",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "rl-rscatter-rcap": {
+   "cmd": "rline yl yh weight, recast(rscatter rcap)",
+   "equal_to": "base-rline-as-rcap",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "rl-rscatter-rconnected": {
+   "cmd": "rline yl yh weight, recast(rscatter rconnected)",
+   "equal_to": "base-rspike",
+   "message": "",
+   "notes": [
+    "(note:  named style rscatterrconnected not found in class y2xtype, default attributes used)",
+    "(note:  y2xtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "rl-rspike-rcap": {
+   "cmd": "rline yl yh weight, recast(rspike rcap)",
+   "equal_to": "base-rspike",
+   "message": "",
+   "notes": [
+    "(note:  named style rspike rcap not found in class y2xtype, default attributes used)",
+    "(note:  y2xtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "rp-bogus-other": {
+   "cmd": "rpcap yl yh mpg weight, recast(bogus other)",
+   "equal_to": "base-rpspike",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus other not found in class y3xtype, default attributes used)",
+    "(note:  y3xtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "rp-bogus-rpcap": {
+   "cmd": "rpcap yl yh mpg weight, recast(bogus rpcap)",
+   "equal_to": "base-rpspike",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class y3xtype, default attributes used)",
+    "(note:  y3xtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "rp-rpca-rpspi": {
+   "cmd": "rpcap yl yh mpg weight, recast(rpca rpspi)",
+   "equal_to": "base-rpspike",
+   "message": "",
+   "notes": [
+    "(note:  named style rpca rpspi not found in class y3xtype, default attributes used)",
+    "(note:  y3xtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "rp-rpcap-bogus": {
+   "cmd": "rpcap yl yh mpg weight, recast(rpcap bogus)",
+   "equal_to": "base-rpspike",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class y3xtype, default attributes used)",
+    "(note:  y3xtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "rp-rpcap-bogus-other": {
+   "cmd": "rpcap yl yh mpg weight, recast(rpcap bogus other)",
+   "equal_to": "base-rpspike",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus other not found in class y3xtype, default attributes used)",
+    "(note:  y3xtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "rp-rpcap-rpcap": {
+   "cmd": "rpcap yl yh mpg weight, recast(rpcap rpcap)",
+   "equal_to": "base-rpcap",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "rp-rpcap-rpcap-rpcap": {
+   "cmd": "rpcap yl yh mpg weight, recast(rpcap rpcap rpcap)",
+   "equal_to": "base-rpspike",
+   "message": "",
+   "notes": [
+    "(note:  named style rpcap rpcap not found in class y3xtype, default attributes used)",
+    "(note:  y3xtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "rp-rpcap-rpcap-rpspike": {
+   "cmd": "rpcap yl yh mpg weight, recast(rpcap rpcap rpspike)",
+   "equal_to": "base-rpcap",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "rp-rpcap-rpspike": {
+   "cmd": "rpcap yl yh mpg weight, recast(rpcap rpspike)",
+   "equal_to": "base-rpspike",
+   "message": "",
+   "notes": [
+    "(note:  named style rpspikerpcap not found in class y3xtype, default attributes used)",
+    "(note:  y3xtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "rp-rpcap-rpspike-bogus": {
+   "cmd": "rpcap yl yh mpg weight, recast(rpcap rpspike bogus)",
+   "equal_to": "base-rpspike",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class y3xtype, default attributes used)",
+    "(note:  y3xtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "rp-rpcap-rpspike-rpspike": {
+   "cmd": "rpcap yl yh mpg weight, recast(rpcap rpspike rpspike)",
+   "equal_to": "base-rpspike",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "rp-rpspi-rpca": {
+   "cmd": "rpcap yl yh mpg weight, recast(rpspi rpca)",
+   "equal_to": "base-rpspike",
+   "message": "",
+   "notes": [
+    "(note:  named style rpspi rpca not found in class y3xtype, default attributes used)",
+    "(note:  y3xtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "rp-rpspike-rpcap": {
+   "cmd": "rpcap yl yh mpg weight, recast(rpspike rpcap)",
+   "equal_to": "base-rpspike",
+   "message": "",
+   "notes": [
+    "(note:  named style rpspikerpcap not found in class y3xtype, default attributes used)",
+    "(note:  y3xtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "rp-rpspike-rpspike": {
+   "cmd": "rpcap yl yh mpg weight, recast(rpspike rpspike)",
+   "equal_to": "base-rpspike",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "rp-rpspike-rpspike-rpcap": {
+   "cmd": "rpcap yl yh mpg weight, recast(rpspike rpspike rpcap)",
+   "equal_to": "base-rpspike",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "rps-rpcap-rpspike": {
+   "cmd": "rpspike yl yh mpg weight, recast(rpcap rpspike)",
+   "equal_to": "base-rpspike",
+   "message": "",
+   "notes": [
+    "(note:  named style rpspikerpcap not found in class y3xtype, default attributes used)",
+    "(note:  y3xtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  }
+ },
+ "repeat": {
+  "by_legend_ring|by2": {
+   "cmd": "scatter mpg weight, by(foreign, legend(ring(x)))",
+   "message": "",
+   "notes": [
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by_legend_ring|by5": {
+   "cmd": "scatter mpg weight, by(rep78, legend(ring(x)))",
+   "message": "",
+   "notes": [
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by_note_size|by2": {
+   "cmd": "scatter mpg weight, by(foreign, note(N, size(bogus)))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by_title_pos|by2": {
+   "cmd": "scatter mpg weight, by(foreign, title(T, position(13)))",
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "connect(bogus)|by2": {
+   "cmd": "scatter mpg weight, by(foreign)   connect(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class connectstyle, default attributes used)",
+    "(note:  named style bogus not found in class connectstyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "connect(bogus)|by2_two_plots": {
+   "cmd": "(scatter mpg weight,   connect(bogus)) (scatter trunk weight,   connect(bogus)), by(foreign)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class connectstyle, default attributes used)",
+    "(note:  named style bogus not found in class connectstyle, default attributes used)",
+    "(note:  named style bogus not found in class connectstyle, default attributes used)",
+    "(note:  named style bogus not found in class connectstyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "connect(bogus)|by5": {
+   "cmd": "scatter mpg weight, by(rep78)   connect(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class connectstyle, default attributes used)",
+    "(note:  named style bogus not found in class connectstyle, default attributes used)",
+    "(note:  named style bogus not found in class connectstyle, default attributes used)",
+    "(note:  named style bogus not found in class connectstyle, default attributes used)",
+    "(note:  named style bogus not found in class connectstyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "connect(bogus)|one": {
+   "cmd": "scatter mpg weight,   connect(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class connectstyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "connect(bogus)|two_plots": {
+   "cmd": "(scatter mpg weight,   connect(bogus)) (scatter trunk weight,   connect(bogus)),",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class connectstyle, default attributes used)",
+    "(note:  named style bogus not found in class connectstyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "connect(bogus)|two_y": {
+   "cmd": "scatter mpg trunk weight,   connect(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class connectstyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "dlalign(bogus)|by2": {
+   "cmd": "scatter mpg weight, by(foreign)   dlalign(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "dlalign(bogus)|by2_two_plots": {
+   "cmd": "(scatter mpg weight,   dlalign(bogus)) (scatter trunk weight,   dlalign(bogus)), by(foreign)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "dlalign(bogus)|by5": {
+   "cmd": "scatter mpg weight, by(rep78)   dlalign(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "dlalign(bogus)|one": {
+   "cmd": "scatter mpg weight,   dlalign(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class alignstroke, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "dlalign(bogus)|two_plots": {
+   "cmd": "(scatter mpg weight,   dlalign(bogus)) (scatter trunk weight,   dlalign(bogus)),",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "dlalign(bogus)|two_y": {
+   "cmd": "scatter mpg trunk weight,   dlalign(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class alignstroke, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "graphregion(color(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) graphregion(color(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "graphregion(color(bogus))|by5": {
+   "cmd": "scatter mpg weight, by(rep78) graphregion(color(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "graphregion(color(bogus))|one": {
+   "cmd": "scatter mpg weight, graphregion(color(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "graphregion(color(bogus))|two_plots": {
+   "cmd": "(scatter mpg weight) (scatter trunk weight), graphregion(color(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lalign(bogus)|by2": {
+   "cmd": "scatter mpg weight, by(foreign)   lalign(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lalign(bogus)|by2_second_only": {
+   "cmd": "(scatter mpg weight) (scatter trunk weight, lalign(bogus)), by(foreign)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lalign(bogus)|by2_total": {
+   "cmd": "scatter mpg weight, by(foreign, total) lalign(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lalign(bogus)|by2_two_plots": {
+   "cmd": "(scatter mpg weight,   lalign(bogus)) (scatter trunk weight,   lalign(bogus)), by(foreign)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lalign(bogus)|by5": {
+   "cmd": "scatter mpg weight, by(rep78)   lalign(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lalign(bogus)|one": {
+   "cmd": "scatter mpg weight,   lalign(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lalign(bogus)|second_only": {
+   "cmd": "(scatter mpg weight) (scatter trunk weight, lalign(bogus)),",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lalign(bogus)|two_plots": {
+   "cmd": "(scatter mpg weight,   lalign(bogus)) (scatter trunk weight,   lalign(bogus)),",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lalign(bogus)|two_y": {
+   "cmd": "scatter mpg trunk weight,   lalign(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lcolor(bogus)|by2": {
+   "cmd": "line mpg weight, by(foreign) sort  lcolor(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lcolor(bogus)|by2_two_plots": {
+   "cmd": "(line mpg weight, sort  lcolor(bogus)) (line trunk weight, sort  lcolor(bogus)), by(foreign)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lcolor(bogus)|by5": {
+   "cmd": "line mpg weight, by(rep78) sort  lcolor(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lcolor(bogus)|one": {
+   "cmd": "line mpg weight, sort  lcolor(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lcolor(bogus)|two_plots": {
+   "cmd": "(line mpg weight, sort  lcolor(bogus)) (line trunk weight, sort  lcolor(bogus)),",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lcolor(bogus)|two_y": {
+   "cmd": "line mpg trunk weight, sort  lcolor(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "legend(color(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) legend(color(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "legend(color(bogus))|by5": {
+   "cmd": "scatter mpg weight, by(rep78) legend(color(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "legend(color(bogus))|one": {
+   "cmd": "scatter mpg weight, legend(color(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "legend(color(bogus))|two_plots": {
+   "cmd": "(scatter mpg weight) (scatter trunk weight), legend(color(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "legend(ring(x))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) legend(ring(x))",
+   "message": "",
+   "notes": [
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "legend(ring(x))|by5": {
+   "cmd": "scatter mpg weight, by(rep78) legend(ring(x))",
+   "message": "",
+   "notes": [
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "legend(ring(x))|one": {
+   "cmd": "scatter mpg weight, legend(ring(x))",
+   "message": "",
+   "notes": [
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "legend(ring(x))|two_plots": {
+   "cmd": "(scatter mpg weight) (scatter trunk weight), legend(ring(x))",
+   "message": "",
+   "notes": [
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lpattern(bogus)|by2": {
+   "cmd": "line mpg weight, by(foreign) sort  lpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lpattern(bogus)|by2_two_plots": {
+   "cmd": "(line mpg weight, sort  lpattern(bogus)) (line trunk weight, sort  lpattern(bogus)), by(foreign)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lpattern(bogus)|by5": {
+   "cmd": "line mpg weight, by(rep78) sort  lpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lpattern(bogus)|one": {
+   "cmd": "line mpg weight, sort  lpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lpattern(bogus)|two_plots": {
+   "cmd": "(line mpg weight, sort  lpattern(bogus)) (line trunk weight, sort  lpattern(bogus)),",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lpattern(bogus)|two_y": {
+   "cmd": "line mpg trunk weight, sort  lpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lstyle(bogus)|by2": {
+   "cmd": "scatter mpg weight, by(foreign)   lstyle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linestyle, default attributes used)",
+    "(note:  named style bogus not found in class linestyle, default attributes used)",
+    "(note:  named style bogus not found in class linestyle, default attributes used)",
+    "(note:  named style bogus not found in class linestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lstyle(bogus)|by2_two_plots": {
+   "cmd": "(scatter mpg weight,   lstyle(bogus)) (scatter trunk weight,   lstyle(bogus)), by(foreign)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linestyle, default attributes used)",
+    "(note:  named style bogus not found in class linestyle, default attributes used)",
+    "(note:  named style bogus not found in class linestyle, default attributes used)",
+    "(note:  named style bogus not found in class linestyle, default attributes used)",
+    "(note:  named style bogus not found in class linestyle, default attributes used)",
+    "(note:  named style bogus not found in class linestyle, default attributes used)",
+    "(note:  named style bogus not found in class linestyle, default attributes used)",
+    "(note:  named style bogus not found in class linestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lstyle(bogus)|by5": {
+   "cmd": "scatter mpg weight, by(rep78)   lstyle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linestyle, default attributes used)",
+    "(note:  named style bogus not found in class linestyle, default attributes used)",
+    "(note:  named style bogus not found in class linestyle, default attributes used)",
+    "(note:  named style bogus not found in class linestyle, default attributes used)",
+    "(note:  named style bogus not found in class linestyle, default attributes used)",
+    "(note:  named style bogus not found in class linestyle, default attributes used)",
+    "(note:  named style bogus not found in class linestyle, default attributes used)",
+    "(note:  named style bogus not found in class linestyle, default attributes used)",
+    "(note:  named style bogus not found in class linestyle, default attributes used)",
+    "(note:  named style bogus not found in class linestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lstyle(bogus)|one": {
+   "cmd": "scatter mpg weight,   lstyle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linestyle, default attributes used)",
+    "(note:  named style bogus not found in class linestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lstyle(bogus)|two_plots": {
+   "cmd": "(scatter mpg weight,   lstyle(bogus)) (scatter trunk weight,   lstyle(bogus)),",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linestyle, default attributes used)",
+    "(note:  named style bogus not found in class linestyle, default attributes used)",
+    "(note:  named style bogus not found in class linestyle, default attributes used)",
+    "(note:  named style bogus not found in class linestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lstyle(bogus)|two_y": {
+   "cmd": "scatter mpg trunk weight,   lstyle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linestyle, default attributes used)",
+    "(note:  named style bogus not found in class linestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lwidth(bogus)|by2": {
+   "cmd": "line mpg weight, by(foreign) sort  lwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lwidth(bogus)|by2_two_plots": {
+   "cmd": "(line mpg weight, sort  lwidth(bogus)) (line trunk weight, sort  lwidth(bogus)), by(foreign)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lwidth(bogus)|by5": {
+   "cmd": "line mpg weight, by(rep78) sort  lwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lwidth(bogus)|one": {
+   "cmd": "line mpg weight, sort  lwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lwidth(bogus)|two_plots": {
+   "cmd": "(line mpg weight, sort  lwidth(bogus)) (line trunk weight, sort  lwidth(bogus)),",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lwidth(bogus)|two_y": {
+   "cmd": "line mpg trunk weight, sort  lwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mcolor(bogus)|by2": {
+   "cmd": "scatter mpg weight, by(foreign)   mcolor(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mcolor(bogus)|by2_two_plots": {
+   "cmd": "(scatter mpg weight,   mcolor(bogus)) (scatter trunk weight,   mcolor(bogus)), by(foreign)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mcolor(bogus)|by5": {
+   "cmd": "scatter mpg weight, by(rep78)   mcolor(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mcolor(bogus)|one": {
+   "cmd": "scatter mpg weight,   mcolor(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mcolor(bogus)|two_plots": {
+   "cmd": "(scatter mpg weight,   mcolor(bogus)) (scatter trunk weight,   mcolor(bogus)),",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mcolor(bogus)|two_y": {
+   "cmd": "scatter mpg trunk weight,   mcolor(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mcolor_lcolor|two_plots": {
+   "cmd": "(scatter mpg weight, mcolor(bogus)) (line mpg weight, sort lcolor(bogus)),",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabalignment(bogus)|by2": {
+   "cmd": "scatter mpg weight, by(foreign)   mlabalignment(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class vertical_text, default attributes used)",
+    "(note:  named style bogus not found in class vertical_text, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabalignment(bogus)|by2_two_plots": {
+   "cmd": "(scatter mpg weight,   mlabalignment(bogus)) (scatter trunk weight,   mlabalignment(bogus)), by(foreign)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class vertical_text, default attributes used)",
+    "(note:  named style bogus not found in class vertical_text, default attributes used)",
+    "(note:  named style bogus not found in class vertical_text, default attributes used)",
+    "(note:  named style bogus not found in class vertical_text, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabalignment(bogus)|by5": {
+   "cmd": "scatter mpg weight, by(rep78)   mlabalignment(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class vertical_text, default attributes used)",
+    "(note:  named style bogus not found in class vertical_text, default attributes used)",
+    "(note:  named style bogus not found in class vertical_text, default attributes used)",
+    "(note:  named style bogus not found in class vertical_text, default attributes used)",
+    "(note:  named style bogus not found in class vertical_text, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabalignment(bogus)|one": {
+   "cmd": "scatter mpg weight,   mlabalignment(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class vertical_text, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabalignment(bogus)|two_plots": {
+   "cmd": "(scatter mpg weight,   mlabalignment(bogus)) (scatter trunk weight,   mlabalignment(bogus)),",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class vertical_text, default attributes used)",
+    "(note:  named style bogus not found in class vertical_text, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabalignment(bogus)|two_y": {
+   "cmd": "scatter mpg trunk weight,   mlabalignment(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class vertical_text, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabcolor(bogus)|by2": {
+   "cmd": "scatter mpg weight, by(foreign)  mlabel(rep78) mlabcolor(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabcolor(bogus)|by2_two_plots": {
+   "cmd": "(scatter mpg weight,  mlabel(rep78) mlabcolor(bogus)) (scatter trunk weight,  mlabel(rep78) mlabcolor(bogus)), by(foreign)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabcolor(bogus)|by5": {
+   "cmd": "scatter mpg weight, by(rep78)  mlabel(rep78) mlabcolor(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabcolor(bogus)|one": {
+   "cmd": "scatter mpg weight,  mlabel(rep78) mlabcolor(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabcolor(bogus)|two_plots": {
+   "cmd": "(scatter mpg weight,  mlabel(rep78) mlabcolor(bogus)) (scatter trunk weight,  mlabel(rep78) mlabcolor(bogus)),",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabcolor(bogus)|two_y": {
+   "cmd": "scatter mpg trunk weight,  mlabel(rep78) mlabcolor(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabposition(13)|by2": {
+   "cmd": "scatter mpg weight, by(foreign)  mlabel(rep78) mlabposition(13)",
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabposition(13)|by2_two_plots": {
+   "cmd": "(scatter mpg weight,  mlabel(rep78) mlabposition(13)) (scatter trunk weight,  mlabel(rep78) mlabposition(13)), by(foreign)",
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabposition(13)|by5": {
+   "cmd": "scatter mpg weight, by(rep78)  mlabel(rep78) mlabposition(13)",
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabposition(13)|one": {
+   "cmd": "scatter mpg weight,  mlabel(rep78) mlabposition(13)",
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabposition(13)|two_plots": {
+   "cmd": "(scatter mpg weight,  mlabel(rep78) mlabposition(13)) (scatter trunk weight,  mlabel(rep78) mlabposition(13)),",
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabposition(13)|two_y": {
+   "cmd": "scatter mpg trunk weight,  mlabel(rep78) mlabposition(13)",
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabsize(bogus)|by2": {
+   "cmd": "scatter mpg weight, by(foreign)  mlabel(rep78) mlabsize(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)",
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabsize(bogus)|by2_two_plots": {
+   "cmd": "(scatter mpg weight,  mlabel(rep78) mlabsize(bogus)) (scatter trunk weight,  mlabel(rep78) mlabsize(bogus)), by(foreign)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)",
+    "(note:  named style bogus not found in class gsize, default attributes used)",
+    "(note:  named style bogus not found in class gsize, default attributes used)",
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabsize(bogus)|by5": {
+   "cmd": "scatter mpg weight, by(rep78)  mlabel(rep78) mlabsize(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)",
+    "(note:  named style bogus not found in class gsize, default attributes used)",
+    "(note:  named style bogus not found in class gsize, default attributes used)",
+    "(note:  named style bogus not found in class gsize, default attributes used)",
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabsize(bogus)|one": {
+   "cmd": "scatter mpg weight,  mlabel(rep78) mlabsize(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabsize(bogus)|two_plots": {
+   "cmd": "(scatter mpg weight,  mlabel(rep78) mlabsize(bogus)) (scatter trunk weight,  mlabel(rep78) mlabsize(bogus)),",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)",
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabsize(bogus)|two_y": {
+   "cmd": "scatter mpg trunk weight,  mlabel(rep78) mlabsize(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlalign(bogus)|by2": {
+   "cmd": "scatter mpg weight, by(foreign)   mlalign(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlalign(bogus)|by2_two_plots": {
+   "cmd": "(scatter mpg weight,   mlalign(bogus)) (scatter trunk weight,   mlalign(bogus)), by(foreign)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlalign(bogus)|by5": {
+   "cmd": "scatter mpg weight, by(rep78)   mlalign(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlalign(bogus)|one": {
+   "cmd": "scatter mpg weight,   mlalign(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class alignstroke, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlalign(bogus)|two_plots": {
+   "cmd": "(scatter mpg weight,   mlalign(bogus)) (scatter trunk weight,   mlalign(bogus)),",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlalign(bogus)|two_y": {
+   "cmd": "scatter mpg trunk weight,   mlalign(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class alignstroke, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msize(bogus)|by2": {
+   "cmd": "scatter mpg weight, by(foreign)   msize(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class symbolsize, default attributes used)",
+    "(note:  named style bogus not found in class symbolsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msize(bogus)|by2_two_plots": {
+   "cmd": "(scatter mpg weight,   msize(bogus)) (scatter trunk weight,   msize(bogus)), by(foreign)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class symbolsize, default attributes used)",
+    "(note:  named style bogus not found in class symbolsize, default attributes used)",
+    "(note:  named style bogus not found in class symbolsize, default attributes used)",
+    "(note:  named style bogus not found in class symbolsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msize(bogus)|by5": {
+   "cmd": "scatter mpg weight, by(rep78)   msize(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class symbolsize, default attributes used)",
+    "(note:  named style bogus not found in class symbolsize, default attributes used)",
+    "(note:  named style bogus not found in class symbolsize, default attributes used)",
+    "(note:  named style bogus not found in class symbolsize, default attributes used)",
+    "(note:  named style bogus not found in class symbolsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msize(bogus)|one": {
+   "cmd": "scatter mpg weight,   msize(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class symbolsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msize(bogus)|two_plots": {
+   "cmd": "(scatter mpg weight,   msize(bogus)) (scatter trunk weight,   msize(bogus)),",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class symbolsize, default attributes used)",
+    "(note:  named style bogus not found in class symbolsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msize(bogus)|two_y": {
+   "cmd": "scatter mpg trunk weight,   msize(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class symbolsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mstyle(bogus)|by2": {
+   "cmd": "scatter mpg weight, by(foreign)   mstyle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class markerstyle, default attributes used)",
+    "(note:  named style bogus not found in class markerstyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mstyle(bogus)|by2_two_plots": {
+   "cmd": "(scatter mpg weight,   mstyle(bogus)) (scatter trunk weight,   mstyle(bogus)), by(foreign)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class markerstyle, default attributes used)",
+    "(note:  named style bogus not found in class markerstyle, default attributes used)",
+    "(note:  named style bogus not found in class markerstyle, default attributes used)",
+    "(note:  named style bogus not found in class markerstyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mstyle(bogus)|by5": {
+   "cmd": "scatter mpg weight, by(rep78)   mstyle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class markerstyle, default attributes used)",
+    "(note:  named style bogus not found in class markerstyle, default attributes used)",
+    "(note:  named style bogus not found in class markerstyle, default attributes used)",
+    "(note:  named style bogus not found in class markerstyle, default attributes used)",
+    "(note:  named style bogus not found in class markerstyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mstyle(bogus)|one": {
+   "cmd": "scatter mpg weight,   mstyle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class markerstyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mstyle(bogus)|two_plots": {
+   "cmd": "(scatter mpg weight,   mstyle(bogus)) (scatter trunk weight,   mstyle(bogus)),",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class markerstyle, default attributes used)",
+    "(note:  named style bogus not found in class markerstyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mstyle(bogus)|two_y": {
+   "cmd": "scatter mpg trunk weight,   mstyle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class markerstyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msymbol(bogus)|by2": {
+   "cmd": "scatter mpg weight, by(foreign)   msymbol(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class symbol, default attributes used)",
+    "(note:  named style bogus not found in class symbol, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msymbol(bogus)|by2_two_plots": {
+   "cmd": "(scatter mpg weight,   msymbol(bogus)) (scatter trunk weight,   msymbol(bogus)), by(foreign)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class symbol, default attributes used)",
+    "(note:  named style bogus not found in class symbol, default attributes used)",
+    "(note:  named style bogus not found in class symbol, default attributes used)",
+    "(note:  named style bogus not found in class symbol, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msymbol(bogus)|by5": {
+   "cmd": "scatter mpg weight, by(rep78)   msymbol(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class symbol, default attributes used)",
+    "(note:  named style bogus not found in class symbol, default attributes used)",
+    "(note:  named style bogus not found in class symbol, default attributes used)",
+    "(note:  named style bogus not found in class symbol, default attributes used)",
+    "(note:  named style bogus not found in class symbol, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msymbol(bogus)|one": {
+   "cmd": "scatter mpg weight,   msymbol(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class symbol, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msymbol(bogus)|two_plots": {
+   "cmd": "(scatter mpg weight,   msymbol(bogus)) (scatter trunk weight,   msymbol(bogus)),",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class symbol, default attributes used)",
+    "(note:  named style bogus not found in class symbol, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msymbol(bogus)|two_y": {
+   "cmd": "scatter mpg trunk weight,   msymbol(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class symbol, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "note(N,size(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) note(N, size(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)",
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "note(N,size(bogus))|by5": {
+   "cmd": "scatter mpg weight, by(rep78) note(N, size(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)",
+    "(note:  named style bogus not found in class gsize, default attributes used)",
+    "(note:  named style bogus not found in class gsize, default attributes used)",
+    "(note:  named style bogus not found in class gsize, default attributes used)",
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "note(N,size(bogus))|one": {
+   "cmd": "scatter mpg weight, note(N, size(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "note(N,size(bogus))|two_plots": {
+   "cmd": "(scatter mpg weight) (scatter trunk weight), note(N, size(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "plotregion(color(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) plotregion(color(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "plotregion(color(bogus))|by5": {
+   "cmd": "scatter mpg weight, by(rep78) plotregion(color(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "plotregion(color(bogus))|one": {
+   "cmd": "scatter mpg weight, plotregion(color(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "plotregion(color(bogus))|two_plots": {
+   "cmd": "(scatter mpg weight) (scatter trunk weight), plotregion(color(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "recast(bogus)|by2": {
+   "cmd": "scatter mpg weight, by(foreign)   recast(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "recast(bogus)|by2_two_plots": {
+   "cmd": "(scatter mpg weight,   recast(bogus)) (scatter trunk weight,   recast(bogus)), by(foreign)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "recast(bogus)|by5": {
+   "cmd": "scatter mpg weight, by(rep78)   recast(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "recast(bogus)|one": {
+   "cmd": "scatter mpg weight,   recast(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "recast(bogus)|two_plots": {
+   "cmd": "(scatter mpg weight,   recast(bogus)) (scatter trunk weight,   recast(bogus)),",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "recast(bogus)|two_y": {
+   "cmd": "scatter mpg trunk weight,   recast(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,position(13))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) title(T, position(13))",
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,position(13))|by5": {
+   "cmd": "scatter mpg weight, by(rep78) title(T, position(13))",
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,position(13))|one": {
+   "cmd": "scatter mpg weight, title(T, position(13))",
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,position(13))|two_plots": {
+   "cmd": "(scatter mpg weight) (scatter trunk weight), title(T, position(13))",
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "xlabel(,labcolor(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) xlabel(, labcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "xlabel(,labcolor(bogus))|by5": {
+   "cmd": "scatter mpg weight, by(rep78) xlabel(, labcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "xlabel(,labcolor(bogus))|one": {
+   "cmd": "scatter mpg weight, xlabel(, labcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "xlabel(,labcolor(bogus))|two_plots": {
+   "cmd": "(scatter mpg weight) (scatter trunk weight), xlabel(, labcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "xtitle(X,color(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) xtitle(X, color(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "xtitle(X,color(bogus))|by5": {
+   "cmd": "scatter mpg weight, by(rep78) xtitle(X, color(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "xtitle(X,color(bogus))|one": {
+   "cmd": "scatter mpg weight, xtitle(X, color(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "xtitle(X,color(bogus))|two_plots": {
+   "cmd": "(scatter mpg weight) (scatter trunk weight), xtitle(X, color(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  }
+ }
+}
