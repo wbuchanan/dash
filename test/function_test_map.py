@@ -446,6 +446,8 @@ FUNCTIONS = {
  '_dash_legend_title_block': 'test/test_legend_title_style.py::TestSubtitleStyle::test_two_styles',
  '_dash_legend_title_block.<locals>.em': 'test/test_legend_title_style.py::TestTitleSubopts::test_box',
  '_dash_legend_title_block.<locals>.col': 'test/test_legend_title_style.py::TestTitleSubopts::test_box_options',
+ '_dash_legend_title_gap': 'test/test_legend_title_style.py::TestTitleGapRules::test_the_rules',
+ '_dash_legend_title_gap.<locals>.em': 'test/test_legend_title_style.py::TestTitleGapRules::test_the_rules',
  '_dash_legend_title_png_hook': 'test/test_legend_title_style.py::TestTitlePngHook::test_the_hook',
  'SchemeParser._legend_text_style': 'test/test_legend_title_style.py::TestSchemeStyles::test_each_scheme',
  '_dash_apply_legend.<locals>._px_units': 'test/test_legend_geometry.py::TestDefaultGeometry::test_scheme_sizes',

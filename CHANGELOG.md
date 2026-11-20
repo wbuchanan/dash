@@ -1154,6 +1154,10 @@ and now matches Stata.
   their plot regions, as twoway draws it at the array's side, in the saved
   page and the served app; it was drawn on the foot row, under the x
   title.
+- Fixed (D80 batch 7): a boxed legend title's frame stops short of the
+  keys by twoway's gap (0.3 units), above them or below, however wide the
+  graph is drawn, the legend as tall as before; drawn wide, the frame
+  reached about 2 px into the keys at 1400 px.
 
 ### New in WP-51
 

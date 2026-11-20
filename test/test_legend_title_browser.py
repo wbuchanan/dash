@@ -9,7 +9,8 @@ lays that out, so headless Chrome draws both modes' pages and the title's
 box, its first line's size and its frame are read against the legend's
 keys.  Measured truth: test/fixtures/legend_title_truth.json (sub_under,
 title_pos_5, title_box; control, title_box_margin, title_box_mzero and
-title_margin for the legend's and the plot's heights, S3 batch 3).
+title_margin for the legend's and the plot's heights, S3 batch 3;
+title_box_pos6 and the frames' gap to the keys, S3 batch 7).
 Without Chrome these tests skip.
 """
 import json
@@ -52,7 +53,14 @@ addEventListener('load', () => setTimeout(() => {
         const g = rv.grid_el.getBoundingClientRect();
         const cs = getComputedStyle(rv.title_el);
         const e = rv.el.getBoundingClientRect();
+        const rg = document.createRange();
+        rg.selectNodeContents(rv.title_el);
+        const cv = document.createElement('canvas').getContext('2d');
+        cv.font = cs.font;
+        const asc = cv.measureText(rv.title_el.textContent)
+          .fontBoundingBoxAscent;
         out.push({title: [t.left, t.top, t.right, t.bottom],
+                  base: rg.getBoundingClientRect().top + asc,
                   grid: [g.left, g.top, g.right, g.bottom],
                   legend: [e.left, e.top, e.right, e.bottom],
                   frame_h: v.frame.bbox.height,
@@ -164,6 +172,79 @@ class TestTitleSpace:
         # 152.25 px taller, the plot 153 shorter, twoway's 150.64; it was
         # 152 while the legend was 131.00 px tall, as at 97c7f283).
         assert abs(plot - want) <= 3.0, (plot, want)
+
+
+def _tw_gap(key):
+    """twoway's gap, SVG px, between a boxed title's frame and the key
+    rows in legend_title_truth.json row *key*: from the frame's bottom to
+    the rows' top when the title is above them, from the rows' bottom to
+    the frame's top when it is below.  A key row is its text, one text
+    size high with the baseline 0.85 of it from the top
+    (legend_box_truth.json box)."""
+    rec = TRUTH[key]
+    (fr,) = [r for r in rec["rects"] if r["fill"] == "#d9e6eb"]
+    keys = [t for t in rec["texts"] if t["anchor"] is None]
+    top = min(t["y"] - 0.85 * t["size"] for t in keys)
+    bottom = max(t["y"] + 0.15 * t["size"] for t in keys)
+    if fr["y"] > bottom:
+        return fr["y"] - bottom
+    return top - (fr["y"] + fr["h"])
+
+
+#: The gap legends (S3 batch 7): each control, then its boxed titles.
+_GAP_LEGENDS = ('title("T")', 'title("T", box)',
+                'title("T", box margin(large))',
+                'title("T", box margin(zero))', 'title("T", position(6))',
+                'title("T", box position(6))')
+
+
+@pytest.mark.parametrize("mode", ("saved", "served"))
+class TestTitleGap:
+    """S3 batch 7 (D80): a boxed title's frame stops short of the keys by
+    twoway's gap, above them or below, at any drawn size, the legend's
+    height and the title's text kept: twoway's frame ends 8.71 SVG px
+    above the key rows (legend_title_truth.json title_box,
+    title_box_margin, title_box_mzero) and starts 8.51 below them
+    (title_box_pos6), where dash's frame reached into the keys once the
+    graph was drawn wide (Bokeh's 5 px title standoff does not scale);
+    the frame gives way only where it would come closer than that."""
+
+    def test_frame_stops_short_of_the_keys(self, mode):
+        rows = {"title_box": 1, "title_box_margin": 2, "title_box_mzero": 3,
+                "title_box_pos6": 5}
+        for key in rows:
+            assert _tw_gap(key) > 8, key
+        spec = bk._spec([bk._graph("g%d" % i, bk._TWO, {"legend": lg},
+                                   title=False)
+                         for i, lg in enumerate(_GAP_LEGENDS)],
+                        scheme="s2color")
+        got = kb._measure(mode, spec, _TITLE_JS, (1400, 2800))
+        for w in (1400, 2800):
+            out = got[w]["out"]
+            assert len(out) == len(_GAP_LEGENDS)
+            for key, i in rows.items():
+                lg = out[i]
+                want = _tw_gap(key) * lg["font"] / TRUTH[key]["T"]["size"]
+                gap = (lg["title"][1] - lg["grid"][3] if key.endswith("pos6")
+                       else lg["grid"][1] - lg["title"][3])
+                if w == 2800:
+                    # Drawn wide (a 33 px title) the frame's own margin
+                    # would reach past the gap: it ends at twoway's.
+                    assert abs(gap - want) <= 0.5, (w, key, gap, want)
+                else:
+                    # At a 16.5 px title Bokeh's standoff leaves more
+                    # room than twoway's gap: the frame keeps its margin.
+                    assert gap >= want - 0.5, (w, key, gap, want)
+            # Chrome draws the frame's line in whole px (1 px for the
+            # 0.68 px of a 16.5 px title), so the legend may grow by that
+            # rounding at each edge: within 1 px.
+            h = lambda r: r["legend"][3] - r["legend"][1]  # noqa: E731
+            for c, b in ((0, 1), (4, 5)):
+                ctl, box = out[c], out[b]
+                assert abs(h(box) - h(ctl)) <= 1.0, (w, ctl, box)
+                assert abs((box["base"] - box["legend"][1])
+                           - (ctl["base"] - ctl["legend"][1])) <= 1.0, (
+                    w, ctl, box)
 
 
 #: Each titled legend's title as the toolbar's PNG paints it (S3 batch 3,

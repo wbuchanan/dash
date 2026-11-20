@@ -46047,6 +46047,56 @@ _DASH_LEGEND_TITLE_CLOCK = {
 
 _DASH_HEX_RE = re.compile(r"#[0-9a-fA-F]{6}")
 
+#: twoway's gap between a boxed legend title's frame and the key rows, in
+#: Stata units (S3 batch 7): the frame ends 8.71 SVG px (0.302 units)
+#: above the rows' top (legend_title_truth.json title_box,
+#: title_box_margin, title_box_mzero) and starts 8.51 (0.295) below their
+#: bottom (title_box_pos6), whatever its margin().
+_DASH_LEGEND_TITLE_GAP_RS = 0.3
+
+
+def _dash_legend_title_gap(legend, pad, dflt, lw, base_px, side):
+    """The CSS rules that keep a boxed legend title's frame twoway's gap
+    (``_DASH_LEGEND_TITLE_GAP_RS``) short of the key rows on *side* of the
+    title -- ``"bottom"`` when the title is above the keys, ``"top"``
+    below them -- with the legend's height where
+    ``_dash_legend_title_block`` puts it (S3 batch 7).
+
+    Bokeh lays the title and the keys a fixed ``title_standoff`` (5 page
+    px) apart, while the frame's reach past the title's space (its default
+    margin *dflt* and its line *lw*) grows with the drawn text, so a graph
+    drawn wide put the frame into the keys.  Where the frame would come
+    closer than the gap, its own margin on that side gives way and the
+    space goes back outside the frame; where that margin runs out, the
+    frame and its text move away from the keys by the rest.  Otherwise the
+    title's margins are ``_dash_legend_title_block``'s.  *pad* and *dflt*
+    are ``[left, right, bottom, top]`` px at the reference, *lw* the
+    line's px and *base_px* the title text's px: every length is in em of
+    it, so scale() and the width scale carry it, and the standoff is in
+    page px.  Only numbers reach the CSS.  Returns a list of rules (the
+    near side's padding and both margins), ``[]`` for no text size."""
+    if not base_px or base_px <= 0:
+        return []
+    T = OptionTranslator
+    gap = _DASH_LEGEND_TITLE_GAP_RS * T.PT_PER_RS * T.PX_PER_PT
+    try:
+        stand = max(0, int(getattr(legend, "title_standoff", 5) or 0))
+    except (TypeError, ValueError):
+        stand = 5
+    i = 2 if side == "bottom" else 3
+    near, far = ("bottom", "top") if side == "bottom" else ("top", "bottom")
+    p, d, other = float(pad[i]), float(dflt[i]), float(dflt[5 - i])
+
+    def em(px):
+        return "%.4gem" % (max(-500.0, min(500.0, float(px))) / base_px)
+    return [
+        "padding-%s:max(0px,min(%s,calc(%s + %dpx)))" % (
+            near, em(max(0.0, p)), em(p - d - gap - lw), stand),
+        "margin-%s:max(calc(%s - %dpx),%s)" % (
+            near, em(gap), stand, em(-(d + lw))),
+        "margin-%s:calc(%s - max(0px,calc(%s - %dpx)))" % (
+            far, em(-(other + lw)), em(lw + d + gap - p), stand)]
+
 
 def _dash_legend_title_block(legend, head, tail, colour, scheme, *,
                              seen=None, key="", ref=None):
@@ -46165,9 +46215,15 @@ def _dash_legend_title_block(legend, head, tail, colour, scheme, *,
         # legend_title_truth.json control, title_box, title_box_margin,
         # title_box_mzero, title_margin): the frame and the default
         # margin sit in the title's own space, and margin() moves the
-        # legend by its difference from the default.
-        rules += ["margin-top:-%s" % em(dflt[3] + lw),
-                  "margin-bottom:-%s" % em(dflt[2] + lw)]
+        # legend by its difference from the default.  A frame also stops
+        # twoway's gap short of the keys (S3 batch 7).
+        if boxed:
+            rules += _dash_legend_title_gap(
+                legend, pad, dflt, lw, base_px,
+                "bottom" if loc == "above" else "top")
+        else:
+            rules += ["margin-top:-%s" % em(dflt[3] + lw),
+                      "margin-bottom:-%s" % em(dflt[2] + lw)]
     css = ".bk-title{%s;}" % ";".join(rules)
     if head is not None and tail is not None:
         t_pt = T.css_to_pt(head[2]) or 0.0
@@ -83683,6 +83739,7 @@ class ServerAppBuilder:
                       "_DASH_SPAN_JS", "_DASH_SPAN_KEYS",
                       "_DASH_LEGEND_TITLE_DRAWN", "_DASH_LEGEND_TITLE_SILENT",
                       "_DASH_LEGEND_TITLE_CLOCK", "_DASH_HEX_RE",
+                      "_DASH_LEGEND_TITLE_GAP_RS",
                       "_DASH_BY_HOLE_PLACE", "_DASH_BY_FIT_JS",
                       # WP-41 VF-6: what a moved y axis keeps.
                       "_DASH_BY_YAXIS_SKIP",
@@ -84234,6 +84291,7 @@ class ServerAppBuilder:
                          "_dash_legend_grid_columns",
                          "_dash_margin_px",
                          "_dash_legend_title_block",
+                         "_dash_legend_title_gap",
                          # WP-45 ST-17 follow-up: a grid's column gap.
                          "_dash_legend_colgap",
                          "_dash_legend_hole_sheet", "_dash_legend_holes",

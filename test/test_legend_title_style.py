@@ -318,10 +318,18 @@ class TestTitleSubopts:
         pad = [num(v) for v in _rule(css, ".bk-title", "padding").split()]
         line = num(_rule(css, ".bk-title", "border").split()[0])
         assert line > 0 and pad[0] > 0
-        assert abs(num(_rule(css, ".bk-title", "margin-top"))
-                   + pad[0] + line) < 0.002, css
-        assert abs(num(_rule(css, ".bk-title", "margin-bottom"))
-                   + pad[2] + line) < 0.002, css
+        # Flipped (S3 batch 7): with a frame the margins are the gap
+        # rules of _dash_legend_title_gap (TestTitleGap below), which hold
+        # the line and default padding's -(pad + line) em as their fixed
+        # part: margin-top less what a frame moves, margin-bottom at
+        # least it.
+        top = re.fullmatch(r"calc\((-[0-9.]+)em - max\(0px,calc\(.*\)\)\)",
+                           _rule(css, ".bk-title", "margin-top"))
+        bottom = re.fullmatch(r"max\(calc\([0-9.]+em - 5px\),(-[0-9.]+)em\)",
+                              _rule(css, ".bk-title", "margin-bottom"))
+        assert top and bottom, css
+        assert abs(float(top.group(1)) + pad[0] + line) < 0.002, css
+        assert abs(float(bottom.group(1)) + pad[2] + line) < 0.002, css
         css = _css(_legend(mode, 'title("T", margin(large))')[0])
         assert _rule(css, ".bk-title", "border") is None
         assert num(_rule(css, ".bk-title", "padding").split()[0]) > 5 * pad[0]
@@ -368,7 +376,62 @@ class TestTitleSubopts:
         css = _css(lg)
         for bad in ("}b{", "</style>", "bogus", ";x", "q}"):
             assert bad not in css
-        assert re.fullmatch(r"[A-Za-z0-9#.:;{}() \-]*", css), css
+        # Flipped (S3 batch 7): "," and "+" too, for the gap rules'
+        # max(), min() and calc() (numbers only).
+        assert re.fullmatch(r"[A-Za-z0-9#.:;{}(), +\-]*", css), css
+
+
+def _css_px(value, font):
+    """A gap rule's length in page px at a *font* px title: its em, px,
+    calc(), max() and min() evaluated (numbers only)."""
+    assert re.fullmatch(r"[0-9a-z.(), +\-]*", value), value
+    expr = re.sub(r"(-?[0-9.]+)em", r"(\1*%r)" % font, value)
+    expr = re.sub(r"(-?[0-9.]+)px", r"(\1)", expr).replace("calc(", "(")
+    return eval(expr, {"__builtins__": {}}, {"max": max, "min": min})
+
+
+class TestTitleGapRules:
+    """S3 batch 7 (D80): ``_dash_legend_title_gap`` keeps a boxed title's
+    frame twoway's 0.3 units (legend_title_truth.json title_box: 8.71 SVG
+    px; title_box_pos6: 8.51) short of the keys past Bokeh's fixed 5 px
+    title standoff, the title's space unchanged.  Evaluated at a small
+    and a wide drawn title, to 0.01 px (the CSS carries 4 digits);
+    Chrome's frames:
+    test_legend_title_browser.py::TestTitleGap."""
+
+    class _Legend:
+        title_standoff = 5
+
+    def test_the_rules(self):
+        T = dr.OptionTranslator
+        gap = 0.3 * T.PT_PER_RS * T.PX_PER_PT
+        assert abs(gap - 8.71 / 28.8 * T.PT_PER_RS * T.PX_PER_PT) < 0.01
+        base, lw = 18.67, 0.768
+        for side, near, far in (("bottom", "bottom", "top"),
+                                ("top", "top", "bottom")):
+            for pad in ([2, 2, 2, 2], [30, 30, 30, 30], [0, 0, 0, 0]):
+                rules = dr._dash_legend_title_gap(
+                    self._Legend(), pad, [2, 2, 2, 2], lw, base, side)
+                got = dict(r.split(":", 1) for r in rules)
+                assert sorted(got) == sorted(["padding-" + near,
+                                              "margin-" + near,
+                                              "margin-" + far]), rules
+                for font in (16.5, 49.5):
+                    em = font / base
+                    p = _css_px(got["padding-" + near], font)
+                    m = _css_px(got["margin-" + near], font)
+                    f = _css_px(got["margin-" + far], font)
+                    # The frame ends the gap short of the keys, or more.
+                    assert 5 + m >= gap * em - 0.01, (side, pad, font)
+                    assert 0 <= p <= pad[0] * em + 0.01
+                    # The title's space: padding, line and margins.
+                    space = p + m + f + 2 * lw * em + pad[0] * em
+                    assert abs(space - (2 * pad[0] - 4) * em) < 0.01, (
+                        side, pad, font)
+                    if font > 40:
+                        assert abs(5 + m - gap * em) < 0.01
+        assert dr._dash_legend_title_gap(self._Legend(), [2] * 4, [2] * 4,
+                                         lw, 0, "bottom") == []
 
 
 class TestTitlePngHook:
