@@ -371,6 +371,75 @@ class TestTitleSubopts:
         assert re.fullmatch(r"[A-Za-z0-9#.:;{}() \-]*", css), css
 
 
+class TestTitlePngHook:
+    """S3 batch 3 (D83): the toolbar's PNG paints a styled legend title as
+    the page draws it -- a document_ready ``CustomJS`` named
+    ``dash_legend_title_png`` (``_DASH_LEGEND_TITLE_PNG_JS``) wraps
+    BokehJS's canvas paint of a Legend's title.  It is added only when a
+    title's stylesheet paints what the canvas would miss, in both modes
+    and both saved layouts.  The pixels:
+    test_legend_title_browser.py::TestTitlePng."""
+
+    @pytest.mark.parametrize("mode", MODES)
+    def test_the_hook(self, mode):
+        for opt, n in (('title("T", box)', 1), ('title("T") subtitle("S")', 1),
+                       ('title("T", margin(large))', 1), ('title("T")', 0),
+                       ('subtitle("S")', 0)):
+            fig, _ = G._build(mode, G.TWO, opt)
+            hooks = dr._dash_legend_title_png_hook([fig])
+            assert len(hooks) == n, opt
+            for h in hooks:
+                assert h.name == "dash_legend_title_png"
+                assert h.code == dr._DASH_LEGEND_TITLE_PNG_JS
+                assert not h.args
+        assert dr._dash_legend_title_png_hook([]) == []
+
+    @pytest.mark.parametrize("where", ("auto", "bs", "served"))
+    def test_wired_in_every_page(self, where):
+        import test_by_axes_keys as bk
+        from bokeh.io import curdoc
+        for opt, n in (('title("T", box)', 1), ('title("T")', 0)):
+            spec = bk._spec([bk._graph("g1", bk._TWO, {"legend": opt},
+                                       title=False)], scheme="s2color")
+            if where == "served":
+                _roots, _notes, doc = bk._build("served", spec)
+                hooks = doc.callbacks._js_event_callbacks.get(
+                    "document_ready", [])
+                got = sum(getattr(h, "name", "") == "dash_legend_title_png"
+                          for h in hooks)
+            else:
+                spec["build_options"]["layout"] = where
+                tag = next(bk._SEQ)
+                a = os.path.join(bk._TMP, "lt_%d.json" % tag)
+                b = os.path.join(bk._TMP, "ltd_%d.json" % tag)
+                with open(a, "w") as fh:
+                    json.dump(spec, fh)
+                with open(b, "w") as fh:
+                    json.dump(bk.tg._data(), fh)
+                try:
+                    page = dr.DashRenderer(a, b).render()
+                finally:
+                    curdoc().clear()
+                got = page.count('"dash_legend_title_png"')
+            assert got == n, (where, opt, got)
+
+    def test_the_paint_exists_in_the_bundle(self):
+        import bokeh
+        path = os.path.join(os.path.dirname(bokeh.__file__), "server",
+                            "static", "js", "bokeh.min.js")
+        with open(path, encoding="utf-8") as fh:
+            js = fh.read()
+        # The script finds LegendView through Bokeh.Models.Legend's
+        # default_view and wraps the method its export paint calls.
+        for name in ("_draw_title(", "title_el", "is_forcing_paint",
+                     "default_view", "title_location"):
+            assert name in js, name
+        rows = [r for r in dr._DASH_BOKEH_INTERNALS
+                if r[1].startswith("_dash_legend_title_png_hook")]
+        assert len(rows) == 1 and rows[0][2].endswith(
+            "TestTitlePngHook::test_the_paint_exists_in_the_bundle")
+
+
 class TestByLegend:
 
     @pytest.mark.parametrize("mode", MODES)

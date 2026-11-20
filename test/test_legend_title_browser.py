@@ -157,3 +157,118 @@ class TestTitleSpace:
         want = (_box_height(TRUTH[key], True)
                 - _box_height(TRUTH["control"], True)) * px
         assert abs(plot - want) <= 2.0, (plot, want)
+
+
+#: Each titled legend's title as the toolbar's PNG paints it (S3 batch 3,
+#: D83): the plot's ``export("png")`` -- what the save button writes --
+#: read over the title's box on the page.  Ink is a pixel darker than the
+#: box fill and the legend's white (channel sum under 500); each run of
+#: inked rows is one line's glyphs.  Only the box's inside is read for ink,
+#: so the frame's line is not counted.
+_PNG_JS = r"""
+<script>
+addEventListener('load', () => setTimeout(() => {
+  const out = [];
+  const visit = (v) => {
+    if (!v) return;
+    if (v.frame && v.renderer_views) {
+      for (const [m, rv] of v.renderer_views) {
+        if (m.type !== 'Legend' || !m.visible || !m.title || !rv.title_el)
+          continue;
+        const ce = v.canvas.el.getBoundingClientRect();
+        const t = rv.title_el.getBoundingClientRect();
+        const cs = getComputedStyle(rv.title_el);
+        const fl = getComputedStyle(rv.title_el, '::first-line');
+        const png = v.export('png').canvas;
+        const pr = png.width / v.bbox.width;
+        const g = png.getContext('2d');
+        const bw = Math.ceil(parseFloat(cs.borderTopWidth) * pr);
+        const x0 = Math.floor((t.left - ce.left) * pr);
+        const y0 = Math.floor((t.top - ce.top) * pr);
+        const w = Math.ceil(t.width * pr), h = Math.ceil(t.height * pr);
+        const d = g.getImageData(x0, y0, w, h).data;
+        const px = (x, y) => Array.from(d.slice(4 * (y * w + x),
+                                                4 * (y * w + x) + 3));
+        let fill = 0;
+        const runs = [];
+        let run = null;
+        for (let y = 0; y < h; y++) {
+          let dark = null;
+          for (let x = 0; x < w; x++) {
+            const [r, gg, b] = px(x, y);
+            if (Math.abs(r - 217) <= 3 && Math.abs(gg - 230) <= 3
+                && Math.abs(b - 235) <= 3) fill++;
+            const inside = x > bw + 1 && x < w - bw - 2 && y > bw + 1
+              && y < h - bw - 2;
+            if (inside && r + gg + b < 500
+                && (dark == null || r + gg + b < dark[0] + dark[1] + dark[2]))
+              dark = [r, gg, b];
+          }
+          if (dark != null) {
+            if (run == null) { run = {top: y, h: 0, rgb: dark}; runs.push(run); }
+            run.h = y - run.top + 1;
+            const s = dark[0] + dark[1] + dark[2];
+            if (s < run.rgb[0] + run.rgb[1] + run.rgb[2]) run.rgb = dark;
+          } else {
+            run = null;
+          }
+        }
+        out.push({font: parseFloat(cs.fontSize),
+                  first: parseFloat(fl.fontSize), first_color: fl.color,
+                  color: cs.color, border: parseFloat(cs.borderTopWidth),
+                  fill: cs.backgroundColor,
+                  fill_share: fill / (w * h),
+                  edge: px(Math.floor(w / 2), Math.floor(bw / 2)),
+                  runs: runs.map((r) => ({h: r.h / pr, rgb: r.rgb}))});
+      }
+    }
+    for (const c of (v.child_views || [])) visit(c);
+  };
+  const roots = (typeof Bokeh.index[Symbol.iterator] === 'function')
+    ? [...Bokeh.index] : Object.values(Bokeh.index);
+  roots.forEach(visit);
+  parent.postMessage('DASHPROBE' + JSON.stringify({W: innerWidth, out}),
+                     '*');
+}, 3000));
+</script>
+"""
+
+
+def _pngs(mode, legend):
+    spec = bk._spec([bk._graph("g1", bk._TWO, {"legend": legend},
+                               title=False)], scheme="s2color")
+    return kb._measure(mode, spec, _PNG_JS)[1400]["out"]
+
+
+@pytest.mark.parametrize("mode", ("saved", "served"))
+class TestTitlePng:
+    """The toolbar's PNG paints the legend's title as the page draws it
+    (S3 batch 3, D83): twoway's exported graph is the graph its window
+    draws, so the title's own line keeps its size and colour above a
+    subtitle (sub_under: T at 139.96 SVG px over S at 110.02) and a boxed
+    title its fill and frame (title_box: #d9e6eb, a black line)."""
+
+    def test_title_over_subtitle(self, mode):
+        """Line 1 in the title's size and colour, line 2 in the
+        subtitle's: the glyphs' heights in the page's font ratio."""
+        rec = TRUTH["sub_under"]
+        assert rec["T"]["size"] > rec["S"]["size"]
+        (lg,) = _pngs(mode, 'title("T", color(red)) subtitle("T")')
+        assert lg["first"] > lg["font"] and lg["first_color"] != lg["color"]
+        assert len(lg["runs"]) == 2, lg
+        one, two = lg["runs"]
+        assert abs(one["h"] / two["h"] - lg["first"] / lg["font"]) < 0.08, lg
+        r, g, b = one["rgb"]
+        assert r > 180 and g < 90 and b < 90, lg
+        r, g, b = two["rgb"]
+        assert not (r > 180 and g < 90 and b < 90), lg
+
+    def test_box(self, mode):
+        """The box's fill under the text and its line along the top."""
+        rec = TRUTH["title_box"]
+        assert [r for r in rec["rects"] if r["fill"] == "#d9e6eb"]
+        (lg,) = _pngs(mode, 'title("T", box)')
+        assert lg["fill"] == "rgb(217, 230, 235)" and lg["border"] > 0
+        assert lg["fill_share"] > 0.5, lg
+        assert sum(lg["edge"]) < 150, lg
+        assert len(lg["runs"]) == 1, lg

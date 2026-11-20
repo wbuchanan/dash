@@ -1089,6 +1089,11 @@ and now matches Stata.
   the legend by its difference from the default margin with or without box
   (`margin(large)` alike with box and without, `margin(zero)` with box
   shorter), as twoway's does; without box it was not drawn.
+- Fixed (D80 batch 3): the toolbar's PNG paints a legend's title as the
+  page draws it: a title above a subtitle in its own size and colour, and a
+  boxed title with its fill, line and margin, as twoway's exported graph is
+  the graph its window draws; before, both lines were in the subtitle's style
+  and the box was left out. Save as SVG still draws the title without them.
 
 ### New in WP-51
 

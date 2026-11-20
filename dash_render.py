@@ -412,6 +412,14 @@ _DASH_BOKEH_INTERNALS = (
      "_dash_slider_names_hook (runs _DASH_SLIDER_NAMES_JS; browser test)",
      "test/test_accessibility.py::TestTheBundle"
      "::test_the_slider_handle_class_exists_in_the_bundle"),
+    # S3 batch 3 (D83): the legend title's PNG paint wraps BokehJS's
+    # canvas paint of a Legend's title and reads its DOM title element.
+    ("BokehJS Bokeh.Models.Legend default_view: LegendView._draw_title("
+     "ctx, canvas_bbox) and title_el",
+     "_dash_legend_title_png_hook (runs _DASH_LEGEND_TITLE_PNG_JS; "
+     "browser test)",
+     "test/test_legend_title_style.py::TestTitlePngHook"
+     "::test_the_paint_exists_in_the_bundle"),
 )
 
 
@@ -73329,6 +73337,127 @@ def _dash_slider_names_hook(models):
                      code=_DASH_SLIDER_NAMES_JS)]
 
 
+#: S3 batch 3 (D83): the toolbar's PNG of a legend's title as the page
+#: draws it.  BokehJS draws a Legend in the page's DOM and, for an
+#: export (``view.export("png")``, which the save button writes), paints
+#: it on the canvas from its model: ``LegendView._draw_title`` paints the
+#: title's whole text in the title_text style at its box's corner, so the
+#: Legend's own stylesheet (``_dash_legend_title_block``: the first line's
+#: size and colour, the box's border, fill and padding, ruling D69) is
+#: not in the image.  This document_ready script wraps that one paint
+#: method, once per page: for a Legend carrying the ``dash_legend_title``
+#: stylesheet, on a 2-D canvas (a PNG), it paints what the browser laid
+#: out -- the title's box from its computed background and border, and
+#: each line of its one text node where a DOM Range finds it, in that
+#: line's computed font and colour (``::first-line`` for the first) --
+#: and otherwise, or on any error, Bokeh's own paint runs.  It reads
+#: computed styles and geometry only: no user text is written anywhere
+#: but the canvas, no overlay or layout callback is added, and the page's
+#: own drawing is untouched.
+_DASH_LEGEND_TITLE_PNG_JS = r"""
+const L = (typeof Bokeh !== "undefined" && Bokeh.Models) ? Bokeh.Models.Legend : null;
+const V = L != null && L.prototype ? L.prototype.default_view : null;
+const P = V != null ? V.prototype : null;
+if (P != null && typeof P._draw_title === "function" && P.dash_title_png !== true) {
+  const own = P._draw_title;
+  const styled = (m) => (m.stylesheets || []).some((s) => s != null
+    && typeof s === "object" && (s.tags || []).indexOf("dash_legend_title") >= 0);
+  const opaque = (c) => !!c && c !== "transparent" && !/^rgba\(.*,\s*0\)$/.test(c);
+  const font = (s) => [s.fontStyle, s.fontWeight, s.fontSize, s.fontFamily].join(" ");
+  const scratch = document.createElement("canvas").getContext("2d");
+  const paint = (view, ctx, cb) => {
+    const el = view.title_el, m = view.model;
+    if (el == null || !el.isConnected || !styled(m)
+        || !(ctx instanceof CanvasRenderingContext2D)
+        || (m.title_location !== "above" && m.title_location !== "below")) return false;
+    const node = el.firstChild, text = el.textContent;
+    if (!text || node == null || node.nodeType !== 3 || el.childNodes.length !== 1) return false;
+    const cs = getComputedStyle(el), fl = getComputedStyle(el, "::first-line");
+    const bw = parseFloat(cs.borderTopWidth) || 0;
+    const line = bw > 0 && cs.borderTopStyle !== "none" && cs.borderTopStyle !== "hidden";
+    const pad = ["Top", "Right", "Bottom", "Left"].some((k) => parseFloat(cs["padding" + k]) > 0);
+    if (!opaque(cs.backgroundColor) && !line && !pad
+        && font(fl) === font(cs) && fl.color === cs.color) return false;
+    const r = el.getBoundingClientRect();
+    const x = r.left - cb.x, y = r.top - cb.y;
+    ctx.save();
+    if (opaque(cs.backgroundColor)) {
+      ctx.beginPath();
+      ctx.rect(x, y, r.width, r.height);
+      ctx.fillStyle = cs.backgroundColor;
+      ctx.fill();
+    }
+    if (line) {
+      ctx.beginPath();
+      ctx.rect(x + bw / 2, y + bw / 2, r.width - bw, r.height - bw);
+      ctx.lineWidth = bw;
+      ctx.strokeStyle = cs.borderTopColor;
+      ctx.setLineDash(cs.borderTopStyle === "dashed" ? [3 * bw, 3 * bw]
+                      : cs.borderTopStyle === "dotted" ? [bw, bw] : []);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    const range = document.createRange();
+    let at = 0;
+    text.split("\n").forEach((part, i) => {
+      const start = at;
+      at += part.length + 1;
+      if (!part) return;
+      const s = i === 0 ? fl : cs;
+      range.setStart(node, start);
+      range.setEnd(node, start + part.length);
+      const lr = range.getBoundingClientRect();
+      scratch.font = font(s);
+      const tm = scratch.measureText(part);
+      const a = tm.fontBoundingBoxAscent, d = tm.fontBoundingBoxDescent;
+      ctx.font = font(s);
+      ctx.fillStyle = s.color;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillText(part, lr.left - cb.x, lr.top - cb.y + (lr.height - a - d) / 2 + a);
+    });
+    ctx.restore();
+    return true;
+  };
+  P._draw_title = function (ctx, canvas_bbox) {
+    let done = false;
+    try {
+      done = paint(this, ctx, canvas_bbox);
+    } catch (e) {
+      done = false;
+    }
+    if (!done) {
+      own.call(this, ctx, canvas_bbox);
+    }
+  };
+  P.dash_title_png = true;
+}
+"""
+
+
+def _dash_legend_title_png_hook(models):
+    """The legend title's PNG paint (S3 batch 3, D83) for the document's
+    ``document_ready`` hooks: one ``CustomJS`` named
+    ``dash_legend_title_png`` running the fixed
+    ``_DASH_LEGEND_TITLE_PNG_JS`` when a Legend under *models* carries a
+    ``dash_legend_title`` stylesheet that the canvas paint would miss (a
+    box's border or padding, or a first line of its own style); ``[]``
+    otherwise, so a page whose legend titles are plain is as before.
+    Both modes call it on the finished layout."""
+    from bokeh.models import CustomJS, Legend
+    for root in models or ():
+        refs = root.references() if hasattr(root, "references") else ()
+        for m in refs:
+            if isinstance(m, Legend) and any(
+                    "dash_legend_title" in (getattr(ss, "tags", None) or [])
+                    and re.search(r"border:|padding:|::first-line",
+                                  str(getattr(ss, "css", "") or ""))
+                    for ss in (m.stylesheets or ())):
+                return [CustomJS(name="dash_legend_title_png",
+                                 code=_DASH_LEGEND_TITLE_PNG_JS)]
+    return []
+
+
 def _dash_table_spec(graph_opts, limits=None):
     """A graph's ``table`` option (WP-31 H2t), or None when it has none.
 
@@ -79869,6 +79998,8 @@ class DashRenderer:
         # WP-31 K6: the tab strips' keyboard and slider names scripts.
         _hooks += (_dash_tabs_keys_hook(_walk)
                    + _dash_slider_names_hook(_walk))
+        # S3 batch 3 (D83): the legend title's PNG paint.
+        _hooks += _dash_legend_title_png_hook(_walk)
         if _hooks:
             from bokeh.document import Document as _HookDoc
             # file_html() left the models in _dummy_col's document.
@@ -81916,6 +82047,8 @@ class DashRenderer:
         # WP-31 K6: the tab strips' keyboard and slider names scripts.
         _hooks += (_dash_tabs_keys_hook(_walk)
                    + _dash_slider_names_hook(_walk))
+        # S3 batch 3 (D83): the legend title's PNG paint.
+        _hooks += _dash_legend_title_png_hook(_walk)
         if _hooks:
             from bokeh.document import Document as _HookDoc
             _hook_doc = _HookDoc()
@@ -82876,6 +83009,7 @@ class ServerAppBuilder:
                       # WP-31 K6: the name cap and the tabs' keyboard script.
                       "_DASH_ARIA_MAX", "_DASH_TABS_KEYS_JS",
                       "_DASH_SLIDER_NAMES_JS",
+                      "_DASH_LEGEND_TITLE_PNG_JS",
                       # _stata_date_kind's own pattern, for an axis format().
                       "_MS_PER_DAY", "_DATE_FMT_RE",
                       # _dash_anglestyle_degrees' table of Stata's
@@ -83803,6 +83937,7 @@ class ServerAppBuilder:
                          "_dash_aria", "_dash_figure_name",
                          "_dash_name_figure", "_dash_tabs_keys_hook",
                          "_dash_slider_names_hook",
+                         "_dash_legend_title_png_hook",
                          # WP-31 H3: the served bundle without MathJax.
                          "_dash_drop_mathjax",
                          # WP-31 H4: the bundle note.
@@ -88247,6 +88382,8 @@ class ServerAppBuilder:
             "    # WP-31 K6: the tab strips' keyboard and slider names scripts.",
             "    _hooks += (_dash_tabs_keys_hook(_walk)",
             "               + _dash_slider_names_hook(_walk))",
+            "    # S3 batch 3 (D83): the legend title's PNG paint.",
+            "    _hooks += _dash_legend_title_png_hook(_walk)",
             "    if _hooks:",
             "        doc.js_on_event('document_ready', *_hooks)",
             "    doc.title = title_text or 'dash'",
