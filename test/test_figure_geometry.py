@@ -529,6 +529,14 @@ class TestGraphRegion:
         u = dr.OptionTranslator.PT_PER_RS * dr.OptionTranslator.PX_PER_PT
         assert foot.styles["margin-top"] == \
             "calc(-%.4gpx * var(--dash-by-k, 1))" % (9 - 0.7 * u)
+        # S3 batch 4: by()'s ring(0) row under the panels keeps half the
+        # row spacing, the x title 0.7 units under it.
+        r0, xt = Plot(name="dash_by_ring0"), Plot(name="dash_by_xtitle")
+        dr._dash_by_row_gaps([(p1, 0, 0), (r0, 1, 0), (xt, 2, 0)], 9)
+        assert r0.styles["margin-top"] == \
+            "calc(-4.5px * var(--dash-by-k, 1))"
+        assert xt.styles["margin-top"] == \
+            "calc(-%.4gpx * var(--dash-by-k, 1))" % (9 - 0.7 * u)
 
 
 

@@ -66556,7 +66556,10 @@ def _dash_text_annotations(fig, graph_opts, seen=None, key="", scheme=None,
     of the head side (``above``, clocks 10, 11, 12, 1 and 2) or the foot
     side (``below``, every other clock) at its clock's horizontal, as
     twoway draws by()'s ring(0) boxes on the array's edge; without it
-    such a box is drawn inside the plot region.
+    such a box is drawn inside the plot region.  At clocks 4-8 such a box
+    is in neither: it is the ``"inner"`` side (the chrome's ring(0) row,
+    between the panels and the x title, S3 batch 4), drawn below that
+    row's frame.
     """
     from bokeh.models import Label, Node
     # twoway's rings (scheme-s2color.scheme:1947-1950), for a caller with
@@ -66598,7 +66601,15 @@ def _dash_text_annotations(fig, graph_opts, seen=None, key="", scheme=None,
             side = "above" if place["clock"] in (10, 11, 12, 1, 2) \
                 else "below"
             align = place["sx"]
-        if sides is not None and side not in sides:
+        slot = side
+        if ring0 and place["mode"] == "inside" and \
+                place["clock"] in (4, 5, 6, 7, 8):
+            # S3 batch 4: at clocks 4-8 twoway draws by()'s ring(0) box
+            # over the array's foot, above the shared x title
+            # (by_text_truth.json bp68: NNN at y 2967.6 of 3240, the x
+            # title at 3092.8): the ring(0) row's, not the foot's.
+            slot = "inner"
+        if sides is not None and slot not in sides:
             continue
         if has_default:
             text, opts = _dash_textbox_or_default(raw, ann_key,
@@ -67413,8 +67424,10 @@ def _dash_by_beside_cell(scheme, name, title, side):
 
 def _dash_by_chrome(graph_opts, by_vars, var_labels, scheme=None, seen=None,
                     key=""):
-    """``{"head": cell or None, "foot": cell or None}``: a by() graph's
-    overall text, drawn once over its panels (WP-30 P1.15a, D-28a).
+    """``{"head": cell or None, "foot": cell or None, "ring0": cell or
+    None}``: a by() graph's overall text, drawn once over its panels
+    (WP-30 P1.15a, D-28a); "ring0" is the row of its ring(0) boxes at
+    clocks 4-8, between the panels and the x title (S3 batch 4).
 
     by()'s own title(), subtitle(), note() and caption()
     (:func:`_dash_by_text_options`) in the scheme's title, subtitle, note
@@ -67519,8 +67532,14 @@ def _dash_by_chrome(graph_opts, by_vars, var_labels, scheme=None, seen=None,
                            sides=("above",), ring0=True)
     _dash_text_annotations(foot, boxes, seen, key, scheme, defaults=defaults,
                            sides=("below",), ring0=True)
+    # S3 batch 4: a ring(0) box at clocks 4-8 on a row of its own between
+    # the panels and the x title (_dash_by_frame_grid), as twoway draws it
+    # over the array's foot, above the x title (by_text_truth.json bp68).
+    inner = _dash_by_text_cell(scheme, "dash_by_ring0")
+    _dash_text_annotations(inner, boxes, seen, key, scheme,
+                           defaults=defaults, sides=("inner",), ring0=True)
     from bokeh.models import Title as _Title
-    for _m in list(foot.below):
+    for _m in list(foot.below) + list(inner.below):
         # WP-41 41-05: the note and caption under the panels sit on the
         # x title's row, as twoway's (G_by_stcolor: the note's baseline
         # 30.2 px under the x title's at 1400 x 840); Bokeh's 10 px
@@ -67564,7 +67583,7 @@ def _dash_by_chrome(graph_opts, by_vars, var_labels, scheme=None, seen=None,
     # 2251.3 of 5400; the note at the panels' left plus its margin, 245.4;
     # caption(, pos(5)) ending at their right less it, 4257.4).
     from bokeh.models import Title
-    for cell in (head, foot):
+    for cell in (head, foot, inner):
         _dash_span_keep(cell, ref="grid")
         cb = next((c for c in cell.js_property_callbacks.get(
             "change:" + _DASH_SPAN_KEYS[0], [])
@@ -67609,7 +67628,7 @@ def _dash_by_chrome(graph_opts, by_vars, var_labels, scheme=None, seen=None,
             cb.args = dict(cb.args, items=items)
     out = {("rtext" if sd == "right" else "ltext"): c
            for sd, c in beside.items()}
-    for part, cell in (("head", head), ("foot", foot)):
+    for part, cell in (("head", head), ("foot", foot), ("ring0", inner)):
         # A cell that holds no text is None.
         texts = bool(str(getattr(cell.title, "text", "") or "")) or any(
             type(m).__name__ in ("Title", "Label")
@@ -67631,9 +67650,11 @@ def _dash_by_frame_grid(grid, chrome, ncols):
     no sideways scroll.  Children of 3 or 5 places are kept.  S48 calls
     this after placing the panels.
     """
-    if not chrome or not (chrome.get("head") or chrome.get("foot")):
+    if not chrome or not (chrome.get("head") or chrome.get("foot")
+                          or chrome.get("ring0")):
         return grid
     head, foot = chrome.get("head"), chrome.get("foot")
+    inner = chrome.get("ring0")
     ncols = max(1, int(ncols or 1))
     off = 1 if head is not None else 0
     kids, last = [], -1
@@ -67643,6 +67664,23 @@ def _dash_by_frame_grid(grid, chrome, ncols):
         span = int(child[3]) if len(child) >= 5 else 1
         last = max(last, row + span - 1)
         kids.append((child[0], row + off) + child[2:])
+    if inner is not None:
+        # S3 batch 4: by()'s ring(0) row right under the panels, over the
+        # x title and whatever lies below them.
+        at = 1 + max([int(c[1]) + (int(c[3]) if len(c) >= 5 else 1) - 1
+                      for c in kids if not str(getattr(
+                          c[0], "name", "") or "").startswith("dash_by_")]
+                     or [last + off])
+        moved = []
+        for c in kids:
+            span = int(c[3]) if len(c) >= 5 else 1
+            if int(c[1]) >= at:
+                c = (c[0], int(c[1]) + 1) + c[2:]
+            elif int(c[1]) + span > at and len(c) >= 5:
+                c = c[:3] + (span + 1,) + c[4:]
+            moved.append(c)
+        kids = moved + [(inner, at, 0, 1, ncols)]
+        last += 1
     out = []
     if head is not None:
         out.append((head, 0, 0, 1, ncols))
@@ -67654,7 +67692,8 @@ def _dash_by_frame_grid(grid, chrome, ncols):
 
 
 def _dash_by_chrome_figures(figures, facet_map):
-    """``{"<name>__by__head": cell, "<name>__by__foot": cell}`` for every
+    """``{"<name>__by__head": cell, "<name>__by__foot": cell}`` (and
+    ``"<name>__by__ring0"``, S3 batch 4) for every
     by() graph of *facet_map* whose first panel in *figures* carries
     chrome cells (``fig._dash_by_chrome``; WP-30 P1.15a, D-28b), so the
     canvas-text pass reaches them; ``key.split("__by__")[0]`` is the graph.
@@ -67667,7 +67706,7 @@ def _dash_by_chrome_figures(figures, facet_map):
             else None
         if not chrome:
             continue
-        for part in ("head", "foot"):
+        for part in ("head", "foot", "ring0"):
             if chrome.get(part) is not None:
                 out[f"{name}__by__{part}"] = chrome[part]
     return out
@@ -70914,7 +70953,7 @@ def _dash_by_side(figs, graph_opts, scheme, seen=None, key=""):
         if chrome.get(k) is not None:
             side["cells"].append((k, chrome[k], ""))
     _dash_by_apply_regions(
-        figs, [chrome.get("head"), chrome.get("foot")]
+        figs, [chrome.get("head"), chrome.get("foot"), chrome.get("ring0")]
         + [c for _k, c, _w in side["cells"]], go, scheme, seen, key)
     figs[0]._dash_by_side = side
     return side
@@ -71014,10 +71053,18 @@ def _dash_by_row_gaps(children, rows_px):
     pull = {"dash_by_xtitle": rows_px / 2.0,
             "dash_by_foot": rows_px - 0.7 * unit}
     names = {str(getattr(c[0], "name", "") or "") for c in children or ()}
+    if "dash_by_ring0" in names:
+        # S3 batch 4: by()'s ring(0) row takes the panels' bottom margin
+        # alone, the x title 0.7 units under it, as the note's under the
+        # x title.
+        pull = {"dash_by_ring0": rows_px / 2.0,
+                "dash_by_xtitle": rows_px - 0.7 * unit,
+                "dash_by_foot": rows_px - 0.7 * unit}
     for c in children or ():
         nm = str(getattr(c[0], "name", "") or "")
         px = pull.get(nm)
-        if nm == "dash_by_foot" and "dash_by_xtitle" not in names:
+        if nm == "dash_by_foot" and not names & {"dash_by_xtitle",
+                                                 "dash_by_ring0"}:
             px = rows_px / 2.0
         if px is None or px <= 0:
             continue

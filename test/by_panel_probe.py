@@ -23,7 +23,9 @@ SIDE_NAMES = ("dash_by_ytitle", "dash_by_xtitle", "dash_by_legend",
               # WP-41 BY-12: by()'s edge-title columns.
               "dash_by_l2title", "dash_by_r1title", "dash_by_r2title",
               # WP-41 BY-18: by()'s texts beside the panels.
-              "dash_by_rtext", "dash_by_ltext")
+              "dash_by_rtext", "dash_by_ltext",
+              # S3 batch 4: by()'s ring(0) row over the x title.
+              "dash_by_ring0")
 
 
 def panel_label_title(fig):

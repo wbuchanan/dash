@@ -157,9 +157,15 @@ def _draw(mode, spec):
     panels, head, foot = [], None, None
     gridded = [r for r in roots if _has_panel_grid(r)]
     beside = []
+    ring0 = None
     if gridded:
         p, head, foot = by_grid(gridded[0])
         panels = [f for _, _, f in p]
+        # S3 batch 4: by()'s ring(0) row between the panels and the x
+        # title (BUGS.md "by()'s note(, ring(0)) is drawn below the x
+        # title; ...").
+        ring0 = next((m for m in gridded[0].references()
+                      if getattr(m, "name", None) == "dash_by_ring0"), None)
         # WP-41 BY-18: by()'s texts beside the panels, (text, side).
         for m in gridded[0].references():
             if getattr(m, "name", None) in ("dash_by_rtext",
@@ -170,7 +176,7 @@ def _draw(mode, spec):
                                        "dash_by_rtext" else "left"))
     return types.SimpleNamespace(panels=panels, head=head, foot=foot,
                                  notes=notes, roots=roots, extra=extra,
-                                 beside=beside)
+                                 beside=beside, ring0=ring0)
 
 
 def _has_panel_grid(root):
@@ -309,7 +315,9 @@ class TestOverallTextMatchesTwoway:
             p = _truth()["probes"][pid]
             o = p["overall"]
             r = _draw(mode, _probe_spec(p))
-            got = sum((chrome_texts(c) for c in (r.head, r.foot)
+            # Flipped (S3 batch 4): the ring(0) row's texts are overall
+            # texts too (bp68's NNN).
+            got = sum((chrome_texts(c) for c in (r.head, r.foot, r.ring0)
                        if c is not None), [])
             # WP-41 BY-18: a text beside the panels is an overall text.
             got += [x for x, _s in r.beside]
@@ -439,25 +447,52 @@ class TestRing0Chrome:
     by", bp69's caption(, position(1)) at the top right, bp70's subtitle
     at the top centre, bp71's note(, position(3)) at the right
     (by_text_truth.json).  dash draws each on the head row (clocks 10-2)
-    or the foot row (the rest), at the clock's horizontal (D-41-02.a)."""
+    or the foot row (the rest), at the clock's horizontal (D-41-02.a).
+    S3 batch 4: at clocks 4-8 on a row of its own between the panels and
+    the x title, as twoway draws them above the x title (BUGS.md "by()'s
+    note(, ring(0)) is drawn below the x title; ...")."""
 
+    # Flipped (S3 batch 4): bp68's note is on the ring(0) row, not the
+    # foot, as twoway draws it above the x title (by_text_truth.json
+    # bp68: NNN at y 2967.6 of 3240, the x title at 3092.8).
     @pytest.mark.parametrize("pid,text,cell", [
-        ("bp68", "NNN", "foot"), ("bp69", "CCC", "head"),
+        ("bp68", "NNN", "ring0"), ("bp69", "CCC", "head"),
         ("bp70", "SSS", "head"), ("bp71", "NNN", "foot")])
     def test_drawn_on_the_edge_row(self, mode, pid, text, cell):
         p = _truth()["probes"][pid]
         (t,) = [t for t in p["svg"] if t["text"] == text]
         r = _draw(mode, _probe_spec(p))
-        got = [a for x, a in _cell_rows(getattr(r, cell)) if x == text]
-        assert got == [_ANCHOR_ALIGN[t["anchor"]]], (
-            cell, _cell_rows(r.head), _cell_rows(r.foot))
+        if cell == "beside":
+            # Right of the panels, its end at the array's edge.
+            assert t["anchor"] == "end" and r.beside == [(text, "right")], \
+                (r.beside, _cell_rows(r.foot))
+            assert text not in [x for c in (r.head, r.foot)
+                                for x, _a in _cell_rows(c)]
+        else:
+            got = [a for x, a in _cell_rows(getattr(r, cell)) if x == text]
+            assert got == [_ANCHOR_ALIGN[t["anchor"]]], (
+                cell, _cell_rows(r.head), _cell_rows(r.foot),
+                _cell_rows(r.ring0))
         assert not [n for n in r.notes if "not implemented" in n], r.notes
+
+    def test_ring0_row_between_the_panels_and_the_x_title(self, mode):
+        """bp68: the ring(0) row is the grid's row right under the panels
+        and right over the x title's; the foot, its note gone, is not
+        drawn."""
+        r = _draw(mode, _probe_spec(_truth()["probes"]["bp68"]))
+        kids = _grid_kids(r)
+        yt, xt = kids["dash_by_ytitle"], kids["dash_by_xtitle"]
+        assert kids.get("dash_by_ring0", (None,))[0] == yt[0] + yt[2] \
+            == xt[0] - 1, kids
+        assert "dash_by_foot" not in kids, kids
 
     def test_ring0_note_replaces_graphs_by(self, mode):
         p = _truth()["probes"]["bp68"]
         assert not [t for t in p["svg"] if t["text"].startswith("Graphs by")]
         r = _draw(mode, _probe_spec(p))
-        texts = [x for c in (r.head, r.foot) for x, _a in _cell_rows(c)]
+        # Flipped (S3 batch 4): the ring(0) row's texts too, NNN's row.
+        texts = [x for c in (r.head, r.foot, r.ring0)
+                 for x, _a in _cell_rows(c)]
         assert "NNN" in texts and not [
             x for x in texts if x.startswith("Graphs by")], texts
 
@@ -902,8 +937,13 @@ class TestTheChromeCells:
                    'caption("C")'}, ["foreign"], lab, dr.SchemeParser("stcolor"))
         assert chrome_texts(c["head"]) == ["X", "S"]
         assert chrome_texts(c["foot"]) == ["N", "C"]
+        # Flipped (S3 batch 4): the ring(0) row is a cell of the record.
         assert dr._dash_by_chrome({"by": 'foreign, note("")'}, ["foreign"],
-                                  lab) == {"head": None, "foot": None}
+                                  lab) == {"head": None, "foot": None,
+                                           "ring0": None}
+        r0 = dr._dash_by_chrome({"by": 'foreign, note("N", ring(0))'},
+                                ["foreign"], lab, dr.SchemeParser("stcolor"))
+        assert r0["foot"] is None and chrome_texts(r0["ring0"]) == ["N"]
         e = dr._dash_by_chrome({"by": "foreign"}, ["foreign"], lab,
                                dr.SchemeParser("economist"))
         assert e["foot"] is None
@@ -929,6 +969,18 @@ class TestTheChromeCells:
             kids + [(f, 1, 0, 1, 2)]
         assert dr._dash_by_frame_grid(grid([]), {"head": h, "foot": None},
                                       2).children == [(h, 0, 0, 1, 2)]
+        # S3 batch 4: the ring(0) row right under the panels, over the x
+        # title, which moves a row down; a column over the panel rows
+        # keeps its span.
+        from bokeh.models import Plot
+        xt, yt, r0 = Plot(name="dash_by_xtitle"), \
+            Plot(name="dash_by_ytitle"), Plot(name="dash_by_ring0")
+        kids = [(a, 0, 1), (b, 1, 1, 1, 1), (yt, 0, 0, 2, 1),
+                (xt, 2, 1, 1, 1)]
+        assert dr._dash_by_frame_grid(
+            grid(kids), {"head": h, "foot": f, "ring0": r0}, 2).children == \
+            [(h, 0, 0, 1, 2), (a, 1, 1), (b, 2, 1, 1, 1), (yt, 1, 0, 2, 1),
+             (xt, 4, 1, 1, 1), (r0, 3, 0, 1, 2), (f, 5, 0, 1, 2)]
 
     @pytest.mark.parametrize("mode", _MODES)
     def test_the_pass_sees_the_cells(self, mode):
@@ -940,6 +992,11 @@ class TestTheChromeCells:
         assert dr._dash_by_chrome_figures(
             {"g1__by__0": p, "g2": figure()},
             {"g1": [("g1__by__0", "D")]}) == {"g1__by__head": "H"}
+        # S3 batch 4: the ring(0) row too.
+        p._dash_by_chrome = {"head": None, "foot": None, "ring0": "R"}
+        assert dr._dash_by_chrome_figures(
+            {"g1__by__0": p}, {"g1": [("g1__by__0", "D")]}) == \
+            {"g1__by__ring0": "R"}
         r = _draw(mode, _spec({"by": r'foreign, title("\(t\)")'}))
         assert r.head.title.text != r"\(t\)"
         assert getattr(r.head.title, dr._DASH_GRAPH_TEXT_DONE, False)

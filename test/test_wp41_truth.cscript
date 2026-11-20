@@ -465,9 +465,12 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w41_run' {
     display as text "S02 start " c(current_date) " " c(current_time)
 
     // ------------------------------------------------------------
-    // Q4102-1: by(foreign, note("NNN", ring(0))) draws NNN in the foot
-    // cell in place of "Graphs by", as twoway draws it (by_text_truth.json
-    // bp68); the build names nothing as not implemented.
+    // Q4102-1: by(foreign, note("NNN", ring(0))) draws NNN in place of
+    // "Graphs by", as twoway draws it (by_text_truth.json bp68); the
+    // build names nothing as not implemented.  Flipped (S3 batch 4): on
+    // the ring(0) row between the panels and the x title, not the foot,
+    // as twoway draws it above the x title (bp68: NNN at y 2967.6 of
+    // 3240, the x title at 3092.8).
     // ------------------------------------------------------------
     dash clear
     sysuse auto, clear
@@ -484,11 +487,11 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w41_run' {
     global W41_S02_PAGE "`w41_work'/q4102_1.html"
     capture noisily python: _w41_s02_read()
     _w41_expect Q4102-1 "(_rc == 0)" "the page could not be read (rc `=_rc')"
-    capture noisily python: _w41_s02_has("dash_by_foot", "NNN")
-    _w41_expect Q4102-1 "(${W41_S02_ANS} == 1)" "the foot cell holds no Title NNN"
+    capture noisily python: _w41_s02_has("dash_by_ring0", "NNN")
+    _w41_expect Q4102-1 "(${W41_S02_ANS} == 1)" "the ring(0) row holds no Title NNN"
     capture noisily python: _w41_s02_none("Graphs by")
     _w41_expect Q4102-1 "(${W41_S02_ANS} == 1)" "a by() cell still holds the Graphs by note"
-    _w41_done Q4102-1 "by()'s ring(0) note is drawn in the foot cell in place of Graphs by"
+    _w41_done Q4102-1 "by()'s ring(0) note is drawn on the ring(0) row in place of Graphs by"
     macro drop W41_S02_PAGE W41_S02_ANS
     capture erase "`w41_work'/q4102_1.log"
     capture erase "`w41_work'/q4102_1.html"

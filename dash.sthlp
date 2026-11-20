@@ -4634,9 +4634,11 @@ note, as said below.
 their axes as in {cmd:twoway} (a title centred over them, a note at
 their left, a caption at 5 o'clock ending at their right, each its text
 box's margin in; with
-{cmd:span} on the whole graph; at {cmd:ring(0)} on the array's top or
-bottom row at their clock, the note in place of "Graphs by"), and under
-them the note
+{cmd:span} on the whole graph; at {cmd:ring(0)} at their clock on the
+array's top row (10 to 2 o'clock), on a row between the panels and the
+x title (4 to 8 o'clock, above the x title as in {cmd:twoway}) or under
+the x title (3, 9 and 0 o'clock), the note in place of "Graphs by"), and
+under them the note
 "Graphs by" names the variables as {cmd:twoway} does: their labels,
 "A and B" for two, and for three or more the first by its name
 ("Graphs by foreign, Repair record 1978, and Headroom (in.)").

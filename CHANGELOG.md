@@ -1144,6 +1144,11 @@ and now matches Stata.
   whole graph less its limit. Still open: the bottom of such a graph under
   `scale()` is a pixel or two off a straight line, as its sizes are drawn in
   whole pixels.
+- Fixed (D80 batch 4): `by()`'s `note()`, `caption()` or `subtitle()` at
+  `ring(0)` and 4 to 8 o'clock (the note's default 7 among them) is drawn
+  on a row of its own between the panels and the x title, above the x
+  title as twoway draws it, in the saved page and the served app; it was
+  drawn under the x title.
 
 ### New in WP-51
 

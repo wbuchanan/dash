@@ -160,15 +160,32 @@ class TestRing0InChrome:
     twoway draws the ring(0) note at 0.916 of the height, above the x
     title (which moves down to 0.954), where dash's foot row puts it
     below the x title, 0.076 lower (measured 31oct2026, a difference the
-    BY-1 hand-back reports)."""
+    BY-1 hand-back reports).
 
-    @pytest.mark.parametrize("pid,text,dy", [("bp68", "NNN", 0.09),
+    S3 batch 4: dash draws bp68's note on a row of its own between the
+    panels and the x title, so its *dy* is D-41-02.a's 0.05 again, and
+    the note is above the x title, as twoway's (BUGS.md "by()'s note(,
+    ring(0)) is drawn below the x title; ...")."""
+
+    # Flipped (S3 batch 4): bp68's dy 0.09 -> 0.05; the ring(0) row puts
+    # NNN above the x title, as twoway draws it.
+    @pytest.mark.parametrize("pid,text,dy", [("bp68", "NNN", 0.05),
                                              ("bp69", "CCC", 0.05)])
     def test_positions(self, mode, pid, text, dy):
         wx, wy, gx, gy, n = _chrome_boxes(mode, pid, text)
         assert n == 1, "dash draws %d texts %s" % (n, text)
         assert abs(gx - wx) <= 0.02 and abs(gy - wy) <= dy, \
             (gx, gy, wx, wy)
+
+    def test_bp68_note_above_the_x_title(self, mode):
+        """twoway draws bp68's NNN at 0.916 of the height, above the x
+        title at 0.955 (by_text_truth.json bp68); dash's NNN is above its
+        x title too, and the x title within 0.05 of twoway's."""
+        _wx, wy, _gx, gy, n = _chrome_boxes(mode, "bp68", "NNN")
+        _tx, ty, _hx, hy, tn = _chrome_boxes(mode, "bp68", "Weight (lbs.)")
+        assert n == 1 and tn == 1, (n, tn)
+        assert wy < ty and gy < hy, ("NNN", gy, "x title", hy)
+        assert abs(hy - ty) <= 0.05, (hy, ty)
 
 
 @pytest.mark.parametrize("mode", ("saved", "served"))
