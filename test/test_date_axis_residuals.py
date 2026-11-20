@@ -753,13 +753,19 @@ _PLAIN_DIGESTS = {
         # 14c2370e... and 3ede5064... -> 9bb3caec....  With the old
         # _DASH_WIDTH_SCALE_JS spliced in the old four are given:
         # width-scale JS text only; the same under both Pythons.
-        "ec94faad5ef41908dde2d044f63db1b90a39c607c461ec26d6826a84f35f8187",
+        # S3 batch 2's axis fixes merged onto it (the finish code's
+        # dash_axis_period_ends and dash_axis_minmax_labels): ec94faad... ->
+        # 5d081168... (saved) and 3f3469c9... -> 1b0f061a... (served);
+        # yaxis2 14c2370e... -> 18a2a74f... and 9bb3caec... -> 405c274a...; finish and
+        # width-scale JS text only, each branch alone having moved only its
+        # own; the same under both Pythons.
+        "5d081168917503796707173a5eb22bc8698ce7a02d145c4b4177609b0d80e9fc",
     ("saved", "yaxis2"):
-        "14c2370e83bdf589ed200d979a232474de55c16bbcf7900182d27a4457db2836",
+        "18a2a74faa59cecdd3aa94d67a803e526613e02081c7be037939e2f1593ef195",
     ("served", "plain"):
-        "3f3469c914e2645af4534ce93861f5be2ff93544b7b44b1ef1abb780fb0eaee9",
+        "1b0f061adbabcb32dca8e5be660ade4935498178142c9164b37c3c23c224e1c8",
     ("served", "yaxis2"):
-        "9bb3caece801d889170e7bbe893e1a4f2d5f411066a17bc2379b8bc267bc8d0a",
+        "405c274a51bedf153a24efa9c56be3db848cd8102c47284d924929e0c5742057",
 }
 
 

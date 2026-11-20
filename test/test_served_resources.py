@@ -764,7 +764,11 @@ _SAVED_DIGEST = (
     # kind takes a boxed title's four-sided padding (width-scale JS text
     # only: the old _DASH_WIDTH_SCALE_JS spliced in gives 1812d1f), the
     # same under both Pythons.
-    "d8a750494227bbfa64133b92f47a629085628aa68be50d090d60d783c1290308")
+    # old -> new: d8a7504 -> 3145bd5: S3 batch 2's axis fixes merged onto
+    # it (bugs-b2-a: the finish code's dash_axis_period_ends and
+    # dash_axis_minmax_labels; each branch alone moved only its own JS
+    # text), the same under both Pythons.
+    "3145bd58ea10ed8efc6d2c26690a09ed192c780cfaf319ff682507f1f87005be")
 
 
 # ===========================================================================
