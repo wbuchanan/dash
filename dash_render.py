@@ -49674,10 +49674,7 @@ def _dash_apply_axis_spec(axis_obj, grid_obj, spec, values=None,
                     _axs = [axis_obj]
                 kind = ("log" if _axs and all(isinstance(a, LogAxis)
                                               for a in _axs) else "linear")
-                e_lo, e_hi = _DASH_EMPTY_SCALE[kind]
-                ends = {e_lo: "1.e+300"}
-                if kind != "log":
-                    ends[e_hi] = "-1.e+300"
+                ends = _dash_empty_minmax_ends(kind)
                 axis_obj.ticker = FixedTicker(ticks=sorted(ends))
                 overrides = dict(overrides or {})
                 overrides.update(ends)
@@ -50895,7 +50892,7 @@ function dash_axis_place(a, lo, hi, cur) {
 }
 const DASH_EMPTY_SCALE = @@DASH_EMPTY_SCALE@@;
 function dash_axis_compute(plan, models) {
-    const tickers = {}, ranges = {}, tick_range = {}, fills = [], boxes = [];
+    const tickers = {}, ranges = {}, tick_range = {}, fills = [], boxes = [], mm = [];
     for (const grp of plan) {
         const panels = grp.panels;
         const share = (panels.length > 1) ? (grp.share || []) : [];
@@ -50934,6 +50931,7 @@ function dash_axis_compute(plan, models) {
                 } else if (lo === null && !s.shared && a.mode === "count" && !a.hold) {
                     // WP-32: nothing drawn, no tick (_dash_empty_ticks).
                     s.ticks = [];
+                    if (a.mm) s.mmEmpty = true;
                 }
                 row.push(s);
             }
@@ -51020,12 +51018,15 @@ function dash_axis_compute(plan, models) {
         }
         for (const row of st) for (const s of row) {
             if (s.a.mode === "count" && s.a.ticker >= 0) {
-                tickers[s.a.ticker] = s.ticks;
+                // D80 batch 2: an emptied minmax axis is ticked at its
+                // empty labels, after its hull (_dash_minmax_empty_labels).
+                tickers[s.a.ticker] = s.mmEmpty ? s.a.mm.ends.map((p) => p[0]) : s.ticks;
                 tick_range[s.a.ticker] = s.a.range;
             }
+            if (s.a.mm && !s.shared && !s.a.hold) mm.push([s.a, !!s.mmEmpty]);
         }
     }
-    return {tickers: tickers, ranges: ranges, tick_range: tick_range, fills: fills, boxes: boxes};
+    return {tickers: tickers, ranges: ranges, tick_range: tick_range, fills: fills, boxes: boxes, mm: mm};
 }
 // WP-31 D1: twoway's ##N minor positions -- the twins of _dash_minor_rule
 // and _dash_minor_between -- and the step that writes them (the plan's
@@ -51175,9 +51176,26 @@ function dash_axis_same(a, b) {
     for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
     return true;
 }
+// D80 batch 2: a minmax axis a move leaves no row is labelled as twoway
+// labels its empty scale (the plan's mm ends: 1.e+300 at the bottom,
+// -1.e+300 at the top) over its own labels (mm base), which come back
+// with the rows (_dash_minmax_empty_labels).  Written only on a change.
+function dash_axis_minmax_labels(a, models, empty) {
+    const ax = models[a.mm.ax];
+    if (!ax) return;
+    const want = new Map(a.mm.base || []);
+    if (empty) for (const p of a.mm.ends) want.set(p[0], p[1]);
+    const cur = ax.major_label_overrides;
+    const have = cur instanceof Map ? Array.from(cur.entries())
+        : Object.entries(cur || {}).map(([k, v]) => [Number(k), v]);
+    if (have.length === want.size
+            && have.every((kv) => want.get(Number(kv[0])) === kv[1])) return;
+    ax.major_label_overrides = want;
+}
 function dash_axis_finish(plan, models) {
     const tg = dash_axis_compute(plan, models);
     const touched = new Set();
+    for (const m of tg.mm) dash_axis_minmax_labels(m[0], models, m[1]);
     for (const ti of Object.keys(tg.tickers)) {
         const tk = models[ti], t = tg.tickers[ti];
         if (!tk || dash_axis_same(Array.from(tk.ticks || []), t)) continue;
@@ -55726,6 +55744,25 @@ def _dash_axis_plan(figures, facet_map, zoom=True):
                 # any other axis).
                 if isinstance(e.get("tkind"), str):
                     ent["tkind"] = e["tkind"]
+                # D80 batch 2: a minmax axis's labels on an empty scale,
+                # [position, label] pairs, and the axis that writes them
+                # (dash_axis_minmax_labels; absent on any other axis).
+                if mode == "count" and base is not None \
+                        and _DASH_MINMAX_TAG in (getattr(base, "tags", None)
+                                                 or ()):
+                    _mb = getattr(ax, "_dash_mm_base", None)
+                    if _mb is None:
+                        _mb = _dash_minmax_base(ax)
+                    if _mb is not False:
+                        mi_ = index.get(id(ax))
+                        if mi_ is None:
+                            mi_ = index[id(ax)] = len(models)
+                            models.append(ax)
+                        ent["mm"] = {"ax": mi_, "ends": [
+                            [float(k), str(v)] for k, v in
+                            sorted(_dash_empty_minmax_ends(kind).items())],
+                            "base": [[float(k), str(v)]
+                                     for k, v in sorted(_mb.items())]}
                 # WP-31 D7: a noextend axis the page bounds after each
                 # finish (dash_axis_bounds).
                 if getattr(ax, "_dash_noextend", False):
@@ -56860,6 +56897,62 @@ def _dash_clear_off_fill(fig):
         ax.axis_label_text_color = _DASH_CLEAR_TEXT
 
 
+def _dash_empty_minmax_ends(kind):
+    """``{position: label}``: twoway's minmax labels on an empty scale,
+    "1.e+300" at the bottom and "-1.e+300" at the top (its empty scale runs
+    from 1e300 to -1e300 in %9.0g; axis_scale_truth.json dg13_s07), the
+    bottom one alone on a log axis (dg13_log_empty), at the ends of dash's
+    empty scale :data:`_DASH_EMPTY_SCALE` for *kind* (``"log"``, else
+    linear; WP-44 DG-13)."""
+    lo, hi = _DASH_EMPTY_SCALE["log" if kind == "log" else "linear"]
+    return {lo: "1.e+300"} if kind == "log" else {lo: "1.e+300",
+                                                  hi: "-1.e+300"}
+
+
+def _dash_minmax_empty_labels(entries):
+    """Label each counted minmax axis of *entries* a move left with no row
+    as twoway labels its empty scale, and give one whose rows came back its
+    own labels again (D80 batch 2; twoway drawn over the rows kept is
+    axis_scale_truth.json dg13_s07, dg13_log_empty).  An emptied axis's
+    ticker (``dash_minmax``) takes :func:`_dash_empty_minmax_ends`'s
+    positions and its axis those labels over its own, the labels it had
+    when first finished (``_dash_mm_base``, :func:`_dash_minmax_base`).
+    Run after the hull, which the empty labels do not widen.  A shared
+    by() letter (``skip``), a held entry and an axis whose labels are not
+    all text at numbers are left alone.  The twin is
+    ``dash_axis_minmax_labels``."""
+    for e in entries:
+        base, ax = e.get("base"), e.get("ax")
+        if base is None or ax is None or e.get("skip") or e.get("hold") \
+                or _DASH_MINMAX_TAG not in (getattr(base, "tags", None)
+                                            or ()):
+            continue
+        if getattr(ax, "_dash_mm_base", None) is None:
+            ax._dash_mm_base = _dash_minmax_base(ax)
+        if ax._dash_mm_base is False:
+            continue
+        want = dict(ax._dash_mm_base)
+        if e.get("tick_lo") is None:
+            ends = _dash_empty_minmax_ends(e.get("kind"))
+            base.ticks = sorted(ends)
+            want.update(ends)
+        if dict(ax.major_label_overrides or {}) != want:
+            ax.major_label_overrides = want
+
+
+def _dash_minmax_base(ax):
+    """*ax*'s label overrides as ``{float: str}``, or False when one is not
+    text at a number (left alone by :func:`_dash_minmax_empty_labels`)."""
+    out = {}
+    for k, v in dict(getattr(ax, "major_label_overrides", None)
+                     or {}).items():
+        if isinstance(k, bool) or not isinstance(k, (int, float)) \
+                or not isinstance(v, str):
+            return False
+        out[float(k)] = v
+    return out
+
+
 def _dash_finish_count_ticks(fig, refinish=False, skip=()):
     """Put twoway's ``#N`` ticks on every axis that asked for them, then
     give every axis its extent.
@@ -56933,6 +57026,8 @@ def _dash_finish_count_ticks(fig, refinish=False, skip=()):
     # WP-31 D1: xmtick(#N)/xmlabel(#N) positions widen the scale.
     _dash_place_minor_counts(entries)
     _dash_hull_ranges(fig, entries)
+    # D80 batch 2: an emptied minmax axis's labels, after its hull.
+    _dash_minmax_empty_labels(counted)
     # Each default base at twoway's clamp, from the scale just made
     # (WP-30 P1.17b); a by() graph's shared letters again after the share.
     _dash_finish_auto_bases(fig)
@@ -83454,6 +83549,9 @@ class ServerAppBuilder:
                          "_dash_range_reversed", "_dash_hull_ranges",
                          # WP-32: an axis whose layers draw nothing.
                          "_dash_empty_range", "_dash_empty_ticks",
+                         # D80 batch 2: an emptied minmax axis's labels.
+                         "_dash_empty_minmax_ends",
+                         "_dash_minmax_empty_labels", "_dash_minmax_base",
                          "_dash_limit_ranges_to_primary",
                          # ... on log and date axes, and on one scale over
                          # a by() graph's panels.

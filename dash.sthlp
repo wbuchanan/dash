@@ -6205,7 +6205,9 @@ a later copy's {cmd:log}, {cmd:nolog} or {cmd:no} form clears them, and
 counts ({cmd:yscale(log) yscale(nolog)} draws a linear axis), and a
 {cmd:no} form given twice is one.  {cmd:ylabel(minmax)} on a graph with no
 observation writes {cmd:twoway}'s two labels, 1.e+300 at the bottom and
--1.e+300 at the top (1.e+300 alone on a log axis), and a scale whose span
+-1.e+300 at the top (1.e+300 alone on a log axis), as it does after a
+filter move that leaves no observation, its own labels coming back with
+the observations, and a scale whose span
 is past the largest double ({cmd:y} at 8e307 and -8e307, in one plot or
 two) is refused when the page is built, {cmd:r(199)}, as {cmd:twoway}'s
 graph fails on it.  {cmd:style(}{it:axisstyle}{cmd:)} reads Stata's axis style

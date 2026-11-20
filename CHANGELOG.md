@@ -1078,6 +1078,11 @@ and now matches Stata.
 - Fixed (D80 batch 2): with the first layer on `yaxis(2)` and a later one on
   axis 1, the gridlines follow axis 1, drawn on the right, as twoway draws
   them, where they followed axis 2's ticks on the left; `xaxis(2)` alike.
+- Fixed (D80 batch 2): `ylabel(minmax)` writes twoway's empty labels,
+  1.e+300 at the bottom and -1.e+300 at the top (1.e+300 alone on a log
+  axis), after a filter move that leaves no observation, in the saved page
+  and the served app, and its own labels again when observations return;
+  before, the axis had no label.
 
 ### New in WP-51
 

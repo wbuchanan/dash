@@ -274,6 +274,13 @@ def stand_in(m, models, objs):
                 "major_label_overrides": {
                     str(k): v for k, v in
                     dict(m.major_label_overrides or {}).items()}}
+    # D80 batch 2: an axis's labels, which the re-finish writes on an
+    # emptied minmax axis (dash_axis_minmax_labels).
+    if type(m).__name__ in ("LinearAxis", "LogAxis", "DatetimeAxis"):
+        return {"__type__": type(m).__name__, "__axis__": True,
+                "major_label_overrides": {
+                    str(k): v for k, v in
+                    dict(m.major_label_overrides or {}).items()}}
     props = m.properties()
     return {"__type__": type(m).__name__,
             **{p: encode(getattr(m, p), models, objs)
@@ -389,6 +396,12 @@ for (const [id, o] of Object.entries(REG)) {
   else if (o.__type__ === "CategoricalColorMapper")
     out[id] = {mapper: {factors: Array.from(o.factors || []),
                         palette: Array.from(o.palette || [])}};
+  else if (o.__axis__) {
+    const ov = o.major_label_overrides instanceof Map
+      ? Array.from(o.major_label_overrides.entries())
+      : Object.entries(o.major_label_overrides || {}).map(([k, v]) => [Number(k), v]);
+    out[id] = {axislabels: ov};
+  }
   else if (o.__glyph__)
     out[id] = {colors: {fill_color: o.fill_color, line_color: o.line_color}};
   else {
@@ -553,6 +566,15 @@ class JsSession:
                     if len(b) == 2 and all(isinstance(v, (int, float))
                                            for v in b):
                         m.bounds = (float(b[0]), float(b[1]))
+                elif "axislabels" in state:
+                    # D80 batch 2: an axis's labels (number positions).
+                    new = {float(k): v for k, v in state["axislabels"]
+                           if isinstance(k, (int, float))}
+                    old = {float(k): v for k, v in dict(
+                        m.major_label_overrides or {}).items()
+                        if isinstance(k, (int, float))}
+                    if old != new:
+                        m.major_label_overrides = new
                 elif "mapper" in state:
                     m.factors = list(state["mapper"]["factors"])
                     m.palette = list(state["mapper"]["palette"])

@@ -476,6 +476,114 @@ class TestEmptyMinmax:
               dict(tda._axis(f, "y").major_label_overrides).items()}
         assert ov == {lo: "1.e+300"}
 
+    @pytest.mark.parametrize("log", (False, True))
+    def test_after_a_move(self, mode, log):
+        """BUGS.md "ylabel(minmax) writes no label after a filter move
+        leaves no row" (D80 batch 2): twoway drawn over the rows a move
+        keeps -- none -- is dg13_s07 (dg13_log_empty under yscale(log)),
+        so a move that empties the graph writes the build's empty labels,
+        ticks and scale, and a move back the axis's own minmax."""
+        go = {"xlabel": "#5", "ylabel": "minmax"}
+        if log:
+            go["yscale"] = "log"
+        want = _empty_figs(mode, go)
+        want_ticks = tda._ticks(want, "y")
+        want_ov = {float(k): v for k, v in
+                   dict(tda._axis(want, "y").major_label_overrides).items()}
+        want_rng = (want.y_range.start, want.y_range.end)
+        assert want_ov == ({1.0: "1.e+300"} if log else
+                           {0.0: "1.e+300", 1.0: "-1.e+300"})
+        spec = tda._spec(tda._SC, go, filt="price, type(slider)")
+        obj = tda._saved(spec) if mode == "saved" else tda._served(spec)
+        mv = tda._move_saved if mode == "saved" else tda._move_served
+        built = tda._ticks(mv(obj, "Slider", 0.0)[0], "y")
+        f = mv(obj, "Slider", 1e9)[0]
+        ov = {float(k): v for k, v in
+              dict(tda._axis(f, "y").major_label_overrides).items()}
+        assert (tda._ticks(f, "y"), ov, (f.y_range.start, f.y_range.end)) \
+            == (want_ticks, want_ov, want_rng)
+        f = mv(obj, "Slider", 0.0)[0]
+        assert tda._ticks(f, "y") == built == [12.0, 41.0]
+        assert dict(tda._axis(f, "y").major_label_overrides) == {}
+
+
+class TestTheEmptyMinmaxHelpers:
+    """D80 batch 2's helpers on their own."""
+
+    def test_empty_minmax_ends(self):
+        lo, hi = dr._DASH_EMPTY_SCALE["linear"]
+        assert dr._dash_empty_minmax_ends(None) == {lo: "1.e+300",
+                                                    hi: "-1.e+300"}
+        assert dr._dash_empty_minmax_ends("log") == {
+            dr._DASH_EMPTY_SCALE["log"][0]: "1.e+300"}
+
+    def test_minmax_base(self):
+        from bokeh.models import LinearAxis
+        ax = LinearAxis(major_label_overrides={0: "Domestic"})
+        assert dr._dash_minmax_base(ax) == {0.0: "Domestic"}
+        ax.major_label_overrides = {"a": "x"}
+        assert dr._dash_minmax_base(ax) is False
+
+    def test_minmax_empty_labels(self):
+        """An emptied minmax axis takes the empty labels over its own
+        (value labels at 0 and 1 here) and gives them back with rows."""
+        from bokeh.models import FixedTicker, LinearAxis
+        own = {0.0: "Domestic", 1.0: "Foreign"}
+        t = FixedTicker(ticks=[0.0, 1.0], tags=[dr._DASH_COUNT_TAG + "1",
+                                                dr._DASH_MINMAX_TAG])
+        ax = LinearAxis(ticker=t, major_label_overrides=dict(own))
+        e = {"base": t, "ax": ax, "kind": None, "tick_lo": 0.0}
+        dr._dash_minmax_empty_labels([e])
+        assert dict(ax.major_label_overrides) == own
+        e["tick_lo"] = None
+        t.ticks = []
+        dr._dash_minmax_empty_labels([e])
+        assert list(t.ticks) == [0.0, 1.0]
+        assert dict(ax.major_label_overrides) == {0.0: "1.e+300",
+                                                  1.0: "-1.e+300"}
+        e["tick_lo"] = 0.0
+        dr._dash_minmax_empty_labels([e])
+        assert dict(ax.major_label_overrides) == own
+        plain = FixedTicker(ticks=[2.0])
+        ax2 = LinearAxis(ticker=plain)
+        dr._dash_minmax_empty_labels([{"base": plain, "ax": ax2,
+                                       "tick_lo": None}])
+        assert list(plain.ticks) == [2.0] and not ax2.major_label_overrides
+
+    def test_minmax_labels_js(self):
+        """The page's dash_axis_minmax_labels: the ends over the axis's
+        own labels when empty, its own labels back with rows, and no write
+        when they are already so."""
+        import js_runner
+        got = js_runner.run_js(
+            dr._DASH_AXIS_FINISH_JS + r"""
+const ax = {major_label_overrides: new Map([[0, "Domestic"]]), n: 0};
+const m = new Proxy(ax, {set(o, k, v) { if (k === "major_label_overrides") o.n++; o[k] = v; return true; }});
+const a = {mm: {ax: 0, ends: [[0, "1.e+300"], [1, "-1.e+300"]], base: [[0, "Domestic"]]}};
+const out = [];
+dash_axis_minmax_labels(a, [m], false); out.push([Array.from(ax.major_label_overrides.entries()), ax.n]);
+dash_axis_minmax_labels(a, [m], true); out.push([Array.from(ax.major_label_overrides.entries()), ax.n]);
+dash_axis_minmax_labels(a, [m], true); out.push([Array.from(ax.major_label_overrides.entries()), ax.n]);
+dash_axis_minmax_labels(a, [m], false); out.push([Array.from(ax.major_label_overrides.entries()), ax.n]);
+console.log(JSON.stringify(out));
+""")
+        assert got == [[[[0, "Domestic"]], 0],
+                       [[[0, "1.e+300"], [1, "-1.e+300"]], 1],
+                       [[[0, "1.e+300"], [1, "-1.e+300"]], 1],
+                       [[[0, "Domestic"]], 2]]
+
+    def test_the_move_sentence(self):
+        """The help says a move that leaves no observation writes the same
+        labels (dg13_s07 is twoway over the rows kept)."""
+        with open(os.path.join(_HERE, "..", "dash.sthlp"),
+                  encoding="utf-8") as fh:
+            h = " ".join(fh.read().split())
+        assert ("-1.e+300 at the top (1.e+300 alone on a log axis), as it "
+                "does after a filter move that leaves no observation, its own "
+                "labels coming back with the observations") in h
+        assert [t for t, _y in _G["dg13_s07"]["y_pos"]] == ["1.e+300",
+                                                             "-1.e+300"]
+
 
 def test_natscale_guard():
     """_dash_natscale_ticks over a span past the largest double returns
