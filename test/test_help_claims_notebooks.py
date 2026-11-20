@@ -438,16 +438,19 @@ class TestFrameClaims:
                      "global dash_nbdisplay text shows one line of text",
                      "global dash_nbdisplay browser opens a browser window"):
             assert frag in sec, frag
-        # The toolbar is always shown in a notebook frame (A-3): autohide
-        # is off in a kernel unless the global says browser.
-        mod = types.ModuleType("IPython")
-        mod.get_ipython = lambda: types.SimpleNamespace(kernel=object())
-        monkeypatch.setitem(sys.modules, "IPython", mod)
-        monkeypatch.delitem(sys.modules, "sfi", raising=False)
-        assert dr._dash_nb_autohide() is False
-        monkeypatch.delitem(sys.modules, "IPython")
-        assert dr._dash_nb_autohide() is True
-        assert "its toolbar is always shown in notebook frames" in sec
+        # Flipped: the help said the toolbar "is always shown in notebook
+        # frames" (A-3 (b)), with autohide off in a kernel; shown always it
+        # covered the title in the page's top-right corner (G3 recheck,
+        # 20nov2026; index Q-12).  The page's one toolbar hides until the
+        # pointer is over it everywhere: _dash_one_toolbar is the only
+        # place dash sets autohide.  test_notebook_display and
+        # test_notebook_frame_chrome render a kernel's page and read it.
+        src = _read("dash_render.py")
+        one = _between(src, "def _dash_one_toolbar(", "\ndef ")
+        assert "tb.autohide = True" in one
+        assert len(re.findall(r"\.autohide\s*=", src)) == 1
+        assert "its toolbar shows when the pointer is over the frame, " \
+            "as in a browser" in sec
 
 
 class TestBehaviourClaims:
@@ -513,6 +516,14 @@ class TestBehaviourClaims:
              "_dash_notebook_wanted, kernel(`_nb_k')" in ado),
             ("one wider than the column scrolls sideways",
              "overflow-x:auto" in dr._dash_nb_frame_html("", 1, 1, "", "")),
+            # Q-13 (20nov2026): -nodash leaves a program defined in a dash
+            # cell drawing with dash (P4-9); its body was rewritten when it
+            # was defined.  test_notebook_e2e's
+            # test_the_program_draws_with_dash_wherever_it_runs runs it.
+            ("a program defined in a dash cell still draws with dash here, "
+             "so define it in a -nodash cell to have Stata draw it",
+             dm.rewrite_cell("program p\nscatter y x\nend").text
+             == "program p\ndash scatter y x\nend"),
         )
         bad = [frag for frag, ok in rows if frag not in sec or not ok]
         assert not bad, bad

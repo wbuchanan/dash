@@ -743,8 +743,6 @@ FUNCTIONS = {
  '_dash_nb_lines': 'test/test_notebook_display.py::TestRule::test_lines',
  '_dash_nb_kernel': 'test/test_notebook_display.py::TestKernel::test_detection',
  '_dash_nb_grshow': 'test/test_notebook_display.py::TestGrshow::test_rows',
- '_dash_nb_autohide': 'test/test_notebook_display.py::TestKernelToolbar::test_the_rows',
- '_dash_nb_toolbars': 'test/test_notebook_display.py::TestKernelToolbar::test_autohide_off_in_a_kernel',
  '_dash_nb_frame_html': 'test/test_notebook_display.py::TestFrame::test_exact_markup',
  '_dash_nb_title': 'test/test_notebook_display.py::TestMeasure::test_rows',
  '_dash_nb_measure': 'test/test_notebook_display.py::TestMeasure::test_rows',

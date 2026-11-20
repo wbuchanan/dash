@@ -4028,44 +4028,6 @@ def _dash_nb_grshow():
     return True
 
 
-def _dash_nb_autohide():
-    """Whether the page's one toolbar hides until the pointer is over it
-    (D67): yes, unless a kernel runs Stata and ``$dash_nbdisplay`` is not
-    ``browser`` (WP-51 A-3; JupyterLab showed a notebook frame's tools as
-    a faint overflow button alone, so there they are always shown).  The
-    global is read through ``sfi`` only when Stata has loaded it; without
-    it the mode is the default, embed."""
-    import sys
-    if not _dash_nb_kernel():
-        return True
-    mode = ""
-    sfi = sys.modules.get("sfi")
-    if sfi is not None:
-        try:
-            mode = str(sfi.Macro.getGlobal("dash_nbdisplay") or "")
-        except Exception:
-            mode = ""
-    return mode == "browser"
-
-
-def _dash_nb_toolbars(roots):
-    """Give the shown toolbar of every grid under *roots* (layout models)
-    the ``autohide`` :func:`_dash_nb_autohide` answers; returns how many
-    changed.  Run on a saved page's models before they are serialised, so
-    the served app, which never runs in a kernel, is unchanged."""
-    from bokeh.models import GridPlot
-    hide = _dash_nb_autohide()
-    n = 0
-    for root in roots:
-        for m, _inside in _dash_layout_walk(root):
-            tb = getattr(m, "toolbar", None)
-            if isinstance(m, GridPlot) and tb is not None and \
-                    m.toolbar_location is not None and tb.autohide != hide:
-                tb.autohide = hide
-                n += 1
-    return n
-
-
 def _dash_nb_frame_html(page, width, height, title, line, *, per_width=0.0):
     """The ``text/html`` value a notebook shows *page* in (TR-51-04.3,
     PD-51.8): a sealed ``<iframe srcdoc>`` -- scripts, downloads and
@@ -79268,8 +79230,6 @@ class DashRenderer:
         # file_html() with INLINE selects only the resource bundles needed by
         # this specific model tree (~1.5 MB vs ~3.5 MB from render_js()).
         # Must be called BEFORE components() to avoid document-ownership errors.
-        # WP-51 A-3: a kernel's page shows its toolbars always.
-        _dash_nb_toolbars(all_models)
         _dummy_col = column(*all_models, sizing_mode="stretch_width")
         _dummy_html = file_html(_dummy_col, INLINE, title=title_text or "dash")
         _extracted_head = self._head_of_file_html(_dummy_html)
@@ -81326,8 +81286,6 @@ class DashRenderer:
         # would otherwise read as a double escape.
         self._last_layout_root = layout_root
         self._last_bs_rows = None
-        # WP-51 A-3: a kernel's page shows its toolbar always.
-        _dash_nb_toolbars([layout_root])
         # The whole dashboard as one PNG or SVG (WP-31 H2x).
         _dash_add_composites([layout_root])
         # The stacked view of every by() grid (WP-30 P1.15c), as a

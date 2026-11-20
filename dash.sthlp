@@ -3741,7 +3741,9 @@ kernel restarts{p_end}
 options, drawn by {cmd:dash} whatever the switch says{p_end}
 {p2col:{cmd:%dash} {it:command}}this one line, drawn by {cmd:dash}{p_end}
 {p2col:{cmd:%%stata -nodash}}this one cell drawn by Stata while the switch
-is on; {cmd:%stata -nodash} {it:command} for one line{p_end}
+is on; {cmd:%stata -nodash} {it:command} for one line; a program defined in
+a {cmd:dash} cell still draws with {cmd:dash} here, so define it in a
+{cmd:-nodash} cell to have Stata draw it{p_end}
 {p2colreset}{...}
 
 {pstd}
@@ -3934,8 +3936,9 @@ saved, shown whole in a sealed frame (an {cmd:<iframe>} that may run
 scripts, download files and open pop-ups, and nothing else), titled from the
 graph's title.  The frame is the graph's own size, or the column's width
 for a page that stretches; one wider than the column scrolls sideways.  The
-graph keeps its own scheme in a dark theme, and its toolbar is always shown
-in notebook frames; its save button downloads a PNG.  Beneath each frame is
+graph keeps its own scheme in a dark theme, and its toolbar shows when the
+pointer is over the frame, as in a browser; its save button downloads a
+PNG.  Beneath each frame is
 a line that shows alone when the notebook strips the frame, as Jupyter does
 for a notebook you did not run yourself:
 

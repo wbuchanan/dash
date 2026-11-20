@@ -9,8 +9,10 @@ is shown it keeps a 15 px toolbar, the overflow button alone, whether the
 page loaded hidden or was hidden after it parsed; re-rendering the
 Toolbar view restores the full row.  So every page dash saves renders a
 Toolbar view again whenever its box changes while the page has a width
-and its row shows no tool, and a page rendered in a kernel shows its
-toolbar without hovering (``autohide`` off).
+and its row shows no tool.  A page rendered in a kernel hides its toolbar
+until the pointer is over it, as a browser page does (D67): shown always
+(A-3 (b)), it covered the title in the page's top-right corner (G3
+recheck, 20nov2026; index Q-12).
 
 Chrome runs every sealed ``srcdoc`` frame out of process (trial M5, A-2):
 the probe auto-attaches to each frame with ``waitForDebuggerOnStart``,
@@ -277,10 +279,37 @@ class TestTheToolbarDrawnWhileHidden:
         assert back == whole, (whole, back)
 
 
+#: Each drawn Toolbar view's [autohide, computed visibility], found as the
+#: page's script finds them (Bokeh.index's root views' children(),
+#: toolbar_view and child_views); only views whose element is in the page.
+_SHOWN_TOOLBARS_JS = r"""
+(function () {
+  var out = [], done = new Set();
+  var walk = function (v) {
+    if (!v || done.has(v)) return;
+    done.add(v);
+    if (v.model && v.model.type === "Toolbar" && v.el && v.el.isConnected)
+      out.push([v.model.autohide, getComputedStyle(v.el).visibility]);
+    if (typeof v.children === "function") for (var c of v.children()) walk(c);
+    if (v.toolbar_view) walk(v.toolbar_view);
+    if (v.child_views) for (var k of v.child_views) walk(k);
+  };
+  if (window.Bokeh && Bokeh.index) for (var v of Bokeh.index) walk(v);
+  return JSON.stringify(out);
+})()
+"""
+
+
 class TestTheKernelToolbar:
-    """A-3 (b): a page rendered in a kernel shows its toolbar always."""
+    """Q-12 (20nov2026): a page rendered in a kernel hides its toolbar
+    until the pointer is over it, as a browser page does (D67)."""
 
     def test_autohide_in_the_page(self, monkeypatch):
+        # Flipped: the kernel's page had autohide off (A-3 (b)) and wanted
+        # [False]; shown always, the toolbar covered the title in the
+        # page's top-right corner ("Named two", G3 recheck, 20nov2026).
+        # Both page paths: the plain layout and layout(bs).  At the base
+        # the kernel's plain page read [[False, "visible"]].
         import test_default_axes as tda
         got = {}
         for how in ("console", "kernel"):
@@ -292,15 +321,24 @@ class TestTheKernelToolbar:
             else:
                 monkeypatch.delitem(sys.modules, "IPython", raising=False)
             monkeypatch.delitem(sys.modules, "sfi", raising=False)
-            out, _page = _render(tda._spec(tda._SC))
-            with range_probe.RangeProbe(out, timeout=120) as p:
-                got[how] = p._eval(
-                    "JSON.stringify([...Bokeh.documents[0].all_models]"
-                    ".filter(m => m.type === 'GridPlot')"
-                    ".map(m => m.toolbar.autohide))")
-                assert p.js_errors() == []
-        assert json.loads(got["console"]) == [True]
-        assert json.loads(got["kernel"]) == [False]
+            for layout in ("plain", "bs"):
+                spec = tda._spec(tda._SC)
+                if layout == "bs":
+                    spec["build_options"]["layout"] = "bs"
+                out, _page = _render(spec)
+                with range_probe.RangeProbe(out, timeout=120) as p:
+                    p._wait_for("JSON.parse(%s).length > 0"
+                                % _SHOWN_TOOLBARS_JS.strip())
+                    time.sleep(1.0)
+                    got[how, layout] = json.loads(
+                        p._eval(_SHOWN_TOOLBARS_JS))
+                    assert p.js_errors() == []
+        # As in a browser: the plain layout's one toolbar, laid over the
+        # page, hides; layout(bs) keeps each graph's toolbar beside it,
+        # shown, covering nothing.
+        assert got["kernel", "plain"] == [[True, "hidden"]], got
+        for layout in ("plain", "bs"):
+            assert got["kernel", layout] == got["console", layout], got
 
 
 def teardown_module(_module):

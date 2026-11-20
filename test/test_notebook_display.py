@@ -489,27 +489,22 @@ def _grid_toolbars(renderer):
 
 
 class TestKernelToolbar:
-    def test_autohide_off_in_a_kernel(self, monkeypatch):
+    def test_autohide_on_in_a_kernel(self, monkeypatch):
+        # Flipped: was test_autohide_off_in_a_kernel, which wanted [False]
+        # for a kernel's embed and text pages (A-3 (b)).  The always-shown
+        # toolbar covered the title in a page's top-right corner in a
+        # notebook frame (G3 recheck, 20nov2026), so a kernel's page hides
+        # it until the pointer is over it, as a browser page does (D67;
+        # index Q-12).  test_the_rows' rows, which read the removed
+        # _dash_nb_autohide, are folded in here.
         import test_default_axes as tda
-        rows = [("no kernel", None, None, [True]),
-                ("a kernel, embed", _shell(), "", [False]),
-                ("a kernel, text", _shell(), "text", [False]),
-                ("a kernel, browser", _shell(), "browser", [True])]
-        for why, sh, mode, want in rows:
-            if sh is None:
-                _no_ipython(monkeypatch)
-                monkeypatch.delitem(sys.modules, "sfi", raising=False)
-            else:
-                _ipython(monkeypatch, sh)
-                _sfi(monkeypatch, mode)
-            r = tda._saved(tda._spec(tda._SC))
-            assert _grid_toolbars(r) == want, why
-
-    def test_the_rows(self, monkeypatch):
-        rows = [(None, None, True), (_shell(), None, False),
-                (_shell(), "", False), (_shell(), "browser", True),
-                (_shell(kernel=False), "", True)]
-        for sh, mode, want in rows:
+        rows = [("no kernel", None, None),
+                ("a kernel, no global", _shell(), None),
+                ("a kernel, embed", _shell(), ""),
+                ("a kernel, text", _shell(), "text"),
+                ("a kernel, browser", _shell(), "browser"),
+                ("a shell with no kernel", _shell(kernel=False), "")]
+        for why, sh, mode in rows:
             if sh is None:
                 _no_ipython(monkeypatch)
             else:
@@ -518,7 +513,8 @@ class TestKernelToolbar:
                 monkeypatch.delitem(sys.modules, "sfi", raising=False)
             else:
                 _sfi(monkeypatch, mode)
-            assert dr._dash_nb_autohide() is want, (sh, mode)
+            r = tda._saved(tda._spec(tda._SC))
+            assert _grid_toolbars(r) == [True], why
 
 
 class TestRerenderScript:

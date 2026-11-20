@@ -15,10 +15,11 @@ and Notebook 7.4 to headless Chrome.  In each front-end:
 * notebook_e2e.ipynb itself runs live on the project's kernel (Run All,
   one Stata slot held): each cell shows the frames test_notebook_e2e.py's
   run showed, in order, once, also in the file the front-end saves;
-* every frame, scrolled on screen, shows its toolbar's row without
-  hovering (A-3; Bokeh kept a row cut down to the overflow button when it
-  drew the toolbar while the front-end hid the frame, G3), and logs no
-  error;
+* every frame, scrolled on screen, lays its toolbar's row out whole (A-3;
+  Bokeh kept a row cut down to the overflow button when it drew the
+  toolbar while the front-end hid the frame, G3), keeps the one toolbar
+  laid over a page hidden until the pointer is over it, as a browser does
+  (Q-12; shown always, it covered a title), and logs no error;
 * in the JupyterLab Dark theme each frame stays white.
 
 Chrome runs each sealed frame out of process (A-2); every frame is
@@ -163,8 +164,9 @@ _ON_SCREEN_JS = r"""
   return JSON.stringify([f.title, r.left, r.top, r.width, r.height,
                          getComputedStyle(f).backgroundColor]); })(%d, %d)
 """
-#: In a frame: each Toolbar view's location, its items and how many of
-#: them its row shows (the rest are in its overflow menu).
+#: In a frame: each Toolbar view's location, its items, how many of them
+#: its row shows (the rest are in its overflow menu) and its computed
+#: visibility (no pointer is over the frame).
 _TOOLBARS_JS = r"""
 (() => { const out = [], seen = new Set();
   const walk = (v) => { if (!v || seen.has(v)) return; seen.add(v);
@@ -174,7 +176,8 @@ _TOOLBARS_JS = r"""
     const kids = v.child_views; if (kids) for (const k of kids) walk(k); };
   if (window.Bokeh && Bokeh.index) for (const v of Bokeh.index) walk(v);
   return JSON.stringify(out.map(t => [t.model.location, t._items.length,
-    t._items.filter(e => t.shadow_el.contains(e)).length])); })()
+    t._items.filter(e => t.shadow_el.contains(e)).length,
+    getComputedStyle(t.el).visibility])); })()
 """
 _THEME_JS = r"""
 ((t) => { jupyterapp.commands.execute('apputils:change-theme', {theme: t});
@@ -307,7 +310,7 @@ def _frames_on_screen(p, model, front, view):
             end = time.time() + 3.0
             while s and time.time() < end:
                 bars = json.loads(p.js(_TOOLBARS_JS, session=s))
-                if bars and all(shown > 0 for _l, _n, shown in bars):
+                if bars and all(b[2] > 0 for b in bars):
                     break
                 time.sleep(0.1)
             out.append({"tag": tag, "title": where[0], "rect": where[1:5],
@@ -520,13 +523,16 @@ class TestTheFrontEnds:
         for f in frames:
             assert f["session"], f["title"]
             assert f["toolbars"], f["title"]
-            for loc, items, shown in f["toolbars"]:
+            for loc, items, shown, vis in f["toolbars"]:
                 # Not the overflow button alone (A-3, G3).
                 assert shown > 0, (f["title"], loc, items, shown)
                 if loc == "above":
                     # dash's one toolbar over a grid: its whole row, which
-                    # Bokeh shows as every tool but the last (D67, A-3).
+                    # Bokeh shows as every tool but the last (D67, A-3),
+                    # hidden until the pointer is over the frame, so it
+                    # covers no title (Q-12; "Named two", G3 recheck).
                     assert shown >= items - 1, (f["title"], items, shown)
+                    assert vis == "hidden", (f["title"], loc, vis)
 
     def test_no_frame_logs_an_error(self, checked, front):
         assert checked["fronts"][front]["live"]["errors"] == []
