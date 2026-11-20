@@ -1,0 +1,617 @@
+{
+ "_meta": {
+  "born_date": "04 Nov 2026",
+  "dash_commit": "0e4f8b538f4e5541ad939aef58896011940ea8ce",
+  "extracted": "20 Nov 2026 17:03:50",
+  "method": "twoway scatter mpg weight, by(..., note(\"NNN\", ring(0) position(k))) for k = 0..12 on sysuse auto; texts from the SVG through scripts/svg_truth.py",
+  "probes": 14,
+  "scheme": "stcolor",
+  "script": "scripts/extract_by_ring0_truth.do",
+  "source": "scripts/extract_by_ring0_truth.do",
+  "stata_version": "19.5"
+ },
+ "probes": {
+  "c0": {
+   "canvas": 5400.0,
+   "canvas_h": 3240.0,
+   "if": "",
+   "options": "by(foreign, note(\"NNN\", ring(0) position(0)))",
+   "rc": 0,
+   "svg": [
+    {
+     "anchor": "middle",
+     "size": 105.13,
+     "text": "Domestic",
+     "x": 1651.56,
+     "y": 258.24
+    },
+    {
+     "anchor": "middle",
+     "size": 105.13,
+     "text": "Foreign",
+     "x": 4074.98,
+     "y": 258.24
+    },
+    {
+     "anchor": "middle",
+     "size": 112.56,
+     "text": "Mileage (mpg)",
+     "x": 192.11,
+     "y": 1563.81
+    },
+    {
+     "anchor": "middle",
+     "size": 112.56,
+     "text": "Weight (lbs.)",
+     "x": 2756.19,
+     "y": 3092.75
+    },
+    {
+     "anchor": "middle",
+     "size": 89.94,
+     "text": "NNN",
+     "x": 2756.19,
+     "y": 1581.63
+    }
+   ]
+  },
+  "c1": {
+   "canvas": 5400.0,
+   "canvas_h": 3240.0,
+   "if": "",
+   "options": "by(foreign, note(\"NNN\", ring(0) position(1)))",
+   "rc": 0,
+   "svg": [
+    {
+     "anchor": "middle",
+     "size": 105.13,
+     "text": "Domestic",
+     "x": 1651.56,
+     "y": 258.24
+    },
+    {
+     "anchor": "middle",
+     "size": 105.13,
+     "text": "Foreign",
+     "x": 4074.98,
+     "y": 258.24
+    },
+    {
+     "anchor": "middle",
+     "size": 112.56,
+     "text": "Mileage (mpg)",
+     "x": 192.11,
+     "y": 1563.81
+    },
+    {
+     "anchor": "middle",
+     "size": 112.56,
+     "text": "Weight (lbs.)",
+     "x": 2756.19,
+     "y": 3092.75
+    },
+    {
+     "anchor": "end",
+     "size": 89.94,
+     "text": "NNN",
+     "x": 5267.19,
+     "y": 195.68
+    }
+   ]
+  },
+  "c10": {
+   "canvas": 5400.0,
+   "canvas_h": 3240.0,
+   "if": "",
+   "options": "by(foreign, note(\"NNN\", ring(0) position(10)))",
+   "rc": 0,
+   "svg": [
+    {
+     "anchor": "middle",
+     "size": 105.13,
+     "text": "Domestic",
+     "x": 1651.56,
+     "y": 258.24
+    },
+    {
+     "anchor": "middle",
+     "size": 105.13,
+     "text": "Foreign",
+     "x": 4074.98,
+     "y": 258.24
+    },
+    {
+     "anchor": "middle",
+     "size": 112.56,
+     "text": "Mileage (mpg)",
+     "x": 192.11,
+     "y": 1563.81
+    },
+    {
+     "anchor": "middle",
+     "size": 112.56,
+     "text": "Weight (lbs.)",
+     "x": 2756.19,
+     "y": 3092.75
+    },
+    {
+     "anchor": null,
+     "size": 89.94,
+     "text": "NNN",
+     "x": 245.36,
+     "y": 195.68
+    }
+   ]
+  },
+  "c11": {
+   "canvas": 5400.0,
+   "canvas_h": 3240.0,
+   "if": "",
+   "options": "by(foreign, note(\"NNN\", ring(0) position(11)))",
+   "rc": 0,
+   "svg": [
+    {
+     "anchor": "middle",
+     "size": 105.13,
+     "text": "Domestic",
+     "x": 1651.56,
+     "y": 258.24
+    },
+    {
+     "anchor": "middle",
+     "size": 105.13,
+     "text": "Foreign",
+     "x": 4074.98,
+     "y": 258.24
+    },
+    {
+     "anchor": "middle",
+     "size": 112.56,
+     "text": "Mileage (mpg)",
+     "x": 192.11,
+     "y": 1563.81
+    },
+    {
+     "anchor": "middle",
+     "size": 112.56,
+     "text": "Weight (lbs.)",
+     "x": 2756.19,
+     "y": 3092.75
+    },
+    {
+     "anchor": null,
+     "size": 89.94,
+     "text": "NNN",
+     "x": 245.36,
+     "y": 195.68
+    }
+   ]
+  },
+  "c12": {
+   "canvas": 5400.0,
+   "canvas_h": 3240.0,
+   "if": "",
+   "options": "by(foreign, note(\"NNN\", ring(0) position(12)))",
+   "rc": 0,
+   "svg": [
+    {
+     "anchor": "middle",
+     "size": 105.13,
+     "text": "Domestic",
+     "x": 1651.56,
+     "y": 258.24
+    },
+    {
+     "anchor": "middle",
+     "size": 105.13,
+     "text": "Foreign",
+     "x": 4074.98,
+     "y": 258.24
+    },
+    {
+     "anchor": "middle",
+     "size": 112.56,
+     "text": "Mileage (mpg)",
+     "x": 192.11,
+     "y": 1563.81
+    },
+    {
+     "anchor": "middle",
+     "size": 112.56,
+     "text": "Weight (lbs.)",
+     "x": 2756.19,
+     "y": 3092.75
+    },
+    {
+     "anchor": "middle",
+     "size": 89.94,
+     "text": "NNN",
+     "x": 2756.19,
+     "y": 195.68
+    }
+   ]
+  },
+  "c2": {
+   "canvas": 5400.0,
+   "canvas_h": 3240.0,
+   "if": "",
+   "options": "by(foreign, note(\"NNN\", ring(0) position(2)))",
+   "rc": 0,
+   "svg": [
+    {
+     "anchor": "middle",
+     "size": 105.13,
+     "text": "Domestic",
+     "x": 1651.56,
+     "y": 258.24
+    },
+    {
+     "anchor": "middle",
+     "size": 105.13,
+     "text": "Foreign",
+     "x": 4074.98,
+     "y": 258.24
+    },
+    {
+     "anchor": "middle",
+     "size": 112.56,
+     "text": "Mileage (mpg)",
+     "x": 192.11,
+     "y": 1563.81
+    },
+    {
+     "anchor": "middle",
+     "size": 112.56,
+     "text": "Weight (lbs.)",
+     "x": 2756.19,
+     "y": 3092.75
+    },
+    {
+     "anchor": "end",
+     "size": 89.94,
+     "text": "NNN",
+     "x": 5267.19,
+     "y": 195.68
+    }
+   ]
+  },
+  "c3": {
+   "canvas": 5400.0,
+   "canvas_h": 3240.0,
+   "if": "",
+   "options": "by(foreign, note(\"NNN\", ring(0) position(3)))",
+   "rc": 0,
+   "svg": [
+    {
+     "anchor": "middle",
+     "size": 105.13,
+     "text": "Domestic",
+     "x": 1651.56,
+     "y": 258.24
+    },
+    {
+     "anchor": "middle",
+     "size": 105.13,
+     "text": "Foreign",
+     "x": 4074.98,
+     "y": 258.24
+    },
+    {
+     "anchor": "middle",
+     "size": 112.56,
+     "text": "Mileage (mpg)",
+     "x": 192.11,
+     "y": 1563.81
+    },
+    {
+     "anchor": "middle",
+     "size": 112.56,
+     "text": "Weight (lbs.)",
+     "x": 2756.19,
+     "y": 3092.75
+    },
+    {
+     "anchor": "end",
+     "size": 89.94,
+     "text": "NNN",
+     "x": 5267.19,
+     "y": 1581.63
+    }
+   ]
+  },
+  "c3_rows": {
+   "canvas": 5400.0,
+   "canvas_h": 3240.0,
+   "if": "",
+   "options": "by(rep78, note(\"NNN\", ring(0) position(3)))",
+   "rc": 0,
+   "svg": [
+    {
+     "anchor": "middle",
+     "size": 112.56,
+     "text": "Mileage (mpg)",
+     "x": 192.11,
+     "y": 1563.81
+    },
+    {
+     "anchor": "middle",
+     "size": 112.56,
+     "text": "Weight (lbs.)",
+     "x": 2756.19,
+     "y": 3092.75
+    },
+    {
+     "anchor": "end",
+     "size": 89.94,
+     "text": "NNN",
+     "x": 5267.19,
+     "y": 1581.63
+    }
+   ]
+  },
+  "c4": {
+   "canvas": 5400.0,
+   "canvas_h": 3240.0,
+   "if": "",
+   "options": "by(foreign, note(\"NNN\", ring(0) position(4)))",
+   "rc": 0,
+   "svg": [
+    {
+     "anchor": "middle",
+     "size": 105.13,
+     "text": "Domestic",
+     "x": 1651.56,
+     "y": 258.24
+    },
+    {
+     "anchor": "middle",
+     "size": 105.13,
+     "text": "Foreign",
+     "x": 4074.98,
+     "y": 258.24
+    },
+    {
+     "anchor": "middle",
+     "size": 112.56,
+     "text": "Mileage (mpg)",
+     "x": 192.11,
+     "y": 1563.81
+    },
+    {
+     "anchor": "middle",
+     "size": 112.56,
+     "text": "Weight (lbs.)",
+     "x": 2756.19,
+     "y": 3092.75
+    },
+    {
+     "anchor": "end",
+     "size": 89.94,
+     "text": "NNN",
+     "x": 5267.19,
+     "y": 2967.57
+    }
+   ]
+  },
+  "c5": {
+   "canvas": 5400.0,
+   "canvas_h": 3240.0,
+   "if": "",
+   "options": "by(foreign, note(\"NNN\", ring(0) position(5)))",
+   "rc": 0,
+   "svg": [
+    {
+     "anchor": "middle",
+     "size": 105.13,
+     "text": "Domestic",
+     "x": 1651.56,
+     "y": 258.24
+    },
+    {
+     "anchor": "middle",
+     "size": 105.13,
+     "text": "Foreign",
+     "x": 4074.98,
+     "y": 258.24
+    },
+    {
+     "anchor": "middle",
+     "size": 112.56,
+     "text": "Mileage (mpg)",
+     "x": 192.11,
+     "y": 1563.81
+    },
+    {
+     "anchor": "middle",
+     "size": 112.56,
+     "text": "Weight (lbs.)",
+     "x": 2756.19,
+     "y": 3092.75
+    },
+    {
+     "anchor": "end",
+     "size": 89.94,
+     "text": "NNN",
+     "x": 5267.19,
+     "y": 2967.57
+    }
+   ]
+  },
+  "c6": {
+   "canvas": 5400.0,
+   "canvas_h": 3240.0,
+   "if": "",
+   "options": "by(foreign, note(\"NNN\", ring(0) position(6)))",
+   "rc": 0,
+   "svg": [
+    {
+     "anchor": "middle",
+     "size": 105.13,
+     "text": "Domestic",
+     "x": 1651.56,
+     "y": 258.24
+    },
+    {
+     "anchor": "middle",
+     "size": 105.13,
+     "text": "Foreign",
+     "x": 4074.98,
+     "y": 258.24
+    },
+    {
+     "anchor": "middle",
+     "size": 112.56,
+     "text": "Mileage (mpg)",
+     "x": 192.11,
+     "y": 1563.81
+    },
+    {
+     "anchor": "middle",
+     "size": 112.56,
+     "text": "Weight (lbs.)",
+     "x": 2756.19,
+     "y": 3092.75
+    },
+    {
+     "anchor": "middle",
+     "size": 89.94,
+     "text": "NNN",
+     "x": 2756.19,
+     "y": 2967.57
+    }
+   ]
+  },
+  "c7": {
+   "canvas": 5400.0,
+   "canvas_h": 3240.0,
+   "if": "",
+   "options": "by(foreign, note(\"NNN\", ring(0) position(7)))",
+   "rc": 0,
+   "svg": [
+    {
+     "anchor": "middle",
+     "size": 105.13,
+     "text": "Domestic",
+     "x": 1651.56,
+     "y": 258.24
+    },
+    {
+     "anchor": "middle",
+     "size": 105.13,
+     "text": "Foreign",
+     "x": 4074.98,
+     "y": 258.24
+    },
+    {
+     "anchor": "middle",
+     "size": 112.56,
+     "text": "Mileage (mpg)",
+     "x": 192.11,
+     "y": 1563.81
+    },
+    {
+     "anchor": "middle",
+     "size": 112.56,
+     "text": "Weight (lbs.)",
+     "x": 2756.19,
+     "y": 3092.75
+    },
+    {
+     "anchor": null,
+     "size": 89.94,
+     "text": "NNN",
+     "x": 245.36,
+     "y": 2967.57
+    }
+   ]
+  },
+  "c8": {
+   "canvas": 5400.0,
+   "canvas_h": 3240.0,
+   "if": "",
+   "options": "by(foreign, note(\"NNN\", ring(0) position(8)))",
+   "rc": 0,
+   "svg": [
+    {
+     "anchor": "middle",
+     "size": 105.13,
+     "text": "Domestic",
+     "x": 1651.56,
+     "y": 258.24
+    },
+    {
+     "anchor": "middle",
+     "size": 105.13,
+     "text": "Foreign",
+     "x": 4074.98,
+     "y": 258.24
+    },
+    {
+     "anchor": "middle",
+     "size": 112.56,
+     "text": "Mileage (mpg)",
+     "x": 192.11,
+     "y": 1563.81
+    },
+    {
+     "anchor": "middle",
+     "size": 112.56,
+     "text": "Weight (lbs.)",
+     "x": 2756.19,
+     "y": 3092.75
+    },
+    {
+     "anchor": null,
+     "size": 89.94,
+     "text": "NNN",
+     "x": 245.36,
+     "y": 2967.57
+    }
+   ]
+  },
+  "c9": {
+   "canvas": 5400.0,
+   "canvas_h": 3240.0,
+   "if": "",
+   "options": "by(foreign, note(\"NNN\", ring(0) position(9)))",
+   "rc": 0,
+   "svg": [
+    {
+     "anchor": "middle",
+     "size": 105.13,
+     "text": "Domestic",
+     "x": 1651.56,
+     "y": 258.24
+    },
+    {
+     "anchor": "middle",
+     "size": 105.13,
+     "text": "Foreign",
+     "x": 4074.98,
+     "y": 258.24
+    },
+    {
+     "anchor": "middle",
+     "size": 112.56,
+     "text": "Mileage (mpg)",
+     "x": 192.11,
+     "y": 1563.81
+    },
+    {
+     "anchor": "middle",
+     "size": 112.56,
+     "text": "Weight (lbs.)",
+     "x": 2756.19,
+     "y": 3092.75
+    },
+    {
+     "anchor": null,
+     "size": 89.94,
+     "text": "NNN",
+     "x": 245.36,
+     "y": 1581.63
+    }
+   ]
+  }
+ }
+}

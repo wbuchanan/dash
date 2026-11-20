@@ -1149,6 +1149,11 @@ and now matches Stata.
   on a row of its own between the panels and the x title, above the x
   title as twoway draws it, in the saved page and the served app; it was
   drawn under the x title.
+- Fixed (D80 batch 4): `by()`'s `note()`, `caption()` or `subtitle()` at
+  `ring(0)` and 3 or 9 o'clock is drawn beside the panels, at the middle of
+  their plot regions, as twoway draws it at the array's side, in the saved
+  page and the served app; it was drawn on the foot row, under the x
+  title.
 
 ### New in WP-51
 

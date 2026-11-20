@@ -124,6 +124,20 @@ def _write(spec):
     return tag, sp, dp
 
 
+_RING0_FIXTURE = os.path.join(_HERE, "fixtures", "by_ring0_truth.json")
+_RING0 = None
+
+
+def _ring0_truth():
+    """test/fixtures/by_ring0_truth.json (scripts/extract_by_ring0_truth.do):
+    by()'s ring(0) note at each clock (S3 batch 4)."""
+    global _RING0
+    if _RING0 is None:
+        with open(_RING0_FIXTURE, encoding="utf-8") as fh:
+            _RING0 = json.load(fh)
+    return _RING0
+
+
 @memo_build()
 def _draw(mode, spec):
     """Namespace(panels=[fig], head, foot, notes, root) as *mode* draws
@@ -449,15 +463,20 @@ class TestRing0Chrome:
     (by_text_truth.json).  dash draws each on the head row (clocks 10-2)
     or the foot row (the rest), at the clock's horizontal (D-41-02.a).
     S3 batch 4: at clocks 4-8 on a row of its own between the panels and
-    the x title, as twoway draws them above the x title (BUGS.md "by()'s
-    note(, ring(0)) is drawn below the x title; ...")."""
+    the x title, and at 3 and 9 beside the panels, as twoway draws them
+    above the x title and at the array's side (BUGS.md "by()'s note(,
+    ring(0)) is drawn below the x title; ..." and "by()'s note(, ring(0)
+    position(3)) is drawn at the foot row's right; ...")."""
 
     # Flipped (S3 batch 4): bp68's note is on the ring(0) row, not the
     # foot, as twoway draws it above the x title (by_text_truth.json
-    # bp68: NNN at y 2967.6 of 3240, the x title at 3092.8).
+    # bp68: NNN at y 2967.6 of 3240, the x title at 3092.8); bp71's
+    # position(3) note is beside the panels, not the foot's right, as
+    # twoway draws it at the array's right middle (bp71: x 5267.2 end,
+    # y 1581.6).
     @pytest.mark.parametrize("pid,text,cell", [
         ("bp68", "NNN", "ring0"), ("bp69", "CCC", "head"),
-        ("bp70", "SSS", "head"), ("bp71", "NNN", "foot")])
+        ("bp70", "SSS", "head"), ("bp71", "NNN", "beside")])
     def test_drawn_on_the_edge_row(self, mode, pid, text, cell):
         p = _truth()["probes"][pid]
         (t,) = [t for t in p["svg"] if t["text"] == text]
@@ -474,6 +493,35 @@ class TestRing0Chrome:
                 cell, _cell_rows(r.head), _cell_rows(r.foot),
                 _cell_rows(r.ring0))
         assert not [n for n in r.notes if "not implemented" in n], r.notes
+
+    def test_every_clock(self, mode):
+        """by_ring0_truth.json c1-c12 and c3_rows: twoway draws by()'s
+        note("NNN", ring(0) position(k)) at the array's edge, at the
+        clock's compass point (its top, middle or bottom third; its
+        anchor); dash draws it on the head row at the top, on the ring(0)
+        row at the bottom and beside the panels at the middle, at
+        twoway's alignment.  c0, twoway's centre of the array, is left
+        out: dash draws it under the x title."""
+        bad = []
+        for pid, p in sorted(_ring0_truth()["probes"].items()):
+            if pid == "c0":
+                continue
+            (t,) = [t for t in p["svg"] if t["text"] == "NNN"]
+            h = float(p["canvas_h"])
+            where = "head" if t["y"] < h / 3 else (
+                "ring0" if t["y"] > 2 * h / 3 else "beside")
+            r = _draw(mode, _probe_spec(p))
+            if where == "beside":
+                got = r.beside
+                want = [("NNN", "right" if t["anchor"] == "end" else "left")]
+            else:
+                got = [a for x, a in _cell_rows(getattr(r, where))
+                       if x == "NNN"]
+                want = [_ANCHOR_ALIGN[t["anchor"]]]
+            if got != want:
+                bad.append("%s: %s dash %r, twoway %r" % (pid, where, got,
+                                                         want))
+        assert not bad, bad
 
     def test_ring0_row_between_the_panels_and_the_x_title(self, mode):
         """bp68: the ring(0) row is the grid's row right under the panels

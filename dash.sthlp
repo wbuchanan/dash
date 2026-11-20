@@ -4636,9 +4636,12 @@ their left, a caption at 5 o'clock ending at their right, each its text
 box's margin in; with
 {cmd:span} on the whole graph; at {cmd:ring(0)} at their clock on the
 array's top row (10 to 2 o'clock), on a row between the panels and the
-x title (4 to 8 o'clock, above the x title as in {cmd:twoway}) or under
-the x title (3, 9 and 0 o'clock), the note in place of "Graphs by"), and
-under them the note
+x title (4 to 8 o'clock, above the x title as in {cmd:twoway}), beside
+the panels at their middle (3 and 9 o'clock, as in {cmd:twoway}, which
+draws the text over the array's edge where dash gives it a column of
+its own) or under the x title (0 o'clock, which {cmd:twoway} draws at
+the array's centre), the note in place of "Graphs by"), and under them
+the note
 "Graphs by" names the variables as {cmd:twoway} does: their labels,
 "A and B" for two, and for three or more the first by its name
 ("Graphs by foreign, Repair record 1978, and Headroom (in.)").

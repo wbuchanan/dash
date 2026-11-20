@@ -188,6 +188,85 @@ class TestRing0InChrome:
         assert abs(hy - ty) <= 0.05, (hy, ty)
 
 
+#: The text box of each by() text beside the panels (``dash_by_rtext``,
+#: ``dash_by_ltext``; WP-41 BY-18): its one axis's box across, its frame's
+#: middle down (the axis writes the text at its frame's middle, baseline
+#: middle), and the graph region's box.
+_BESIDE_JS = r"""
+<script>
+function rect(el){const r=el.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom];}
+function gbox(v){for(let q=v;q!=null;q=q.parent){if(q.model&&q.el&&(q.model.tags||[]).includes('dash_graph_region'))return q.el;}return v.el;}
+function state() {
+  let grid = null; const cells = [];
+  const visit = (v, box) => {
+    if (!v) return;
+    if (v.model && v.model.type === 'GridBox') box = v;
+    if (v.frame && v.model && !v.model.name && box && !grid)
+      grid = rect(gbox(box));
+    const nm = (v.model && v.model.name) || '';
+    if (v.frame && (nm === 'dash_by_rtext' || nm === 'dash_by_ltext')) {
+      const cr = v.canvas_view.el.getBoundingClientRect(), f = v.frame.bbox;
+      for (const [m, rv] of v.renderer_views) {
+        if (!(m.type || '').endsWith('Axis') || !rv.bbox) continue;
+        const b = rv.bbox;
+        if (!(b.width > 0)) continue;
+        cells.push({cell: nm, x0: cr.left + b.x0, x1: cr.left + b.x1,
+                    ymid: cr.top + (f.y0 + f.y1) / 2});
+      }
+    }
+    for (const c of (v.child_views || [])) visit(c, box);
+  };
+  for (const v of Object.values(Bokeh.index)) visit(v, null);
+  return {grid, cells};
+}
+addEventListener('load', () => setTimeout(() => {
+  parent.postMessage('DASHPROBE' + JSON.stringify(
+    {W: innerWidth, wide: state()}), '*');
+}, 3000));
+</script>
+"""
+
+
+@pytest.mark.parametrize("mode", ("saved", "served"))
+class TestRing0BesideInChrome:
+    """S3 batch 4: twoway draws bp71's note("NNN", ring(0) position(3))
+    at the array's right middle, x 5267.2 of 5400 at its end, y 1581.6 of
+    3240 (by_text_truth.json bp71), with two panel rows too, between them
+    (by_ring0_truth.json c3_rows), and at 9 o'clock at its left middle,
+    x 245.4 at its start (c9); dash draws it beside the panels, its
+    anchored end x within *dx* of the graph's width and its middle within
+    0.05 of the height of twoway's (the SVG's baseline less half the cap
+    height, 0.358 of the size) (BUGS.md "by()'s note(, ring(0)
+    position(3)) is drawn at the foot row's right; ...").  c9's *dx* is
+    0.03: dash's left column lies left of the y title, where twoway's
+    array starts right of it (measured 20nov2026: NNN's start at 0.021 of
+    the width, twoway's 0.045)."""
+
+    @pytest.mark.parametrize("pid,dx", [("bp71", 0.02), ("c3_rows", 0.02),
+                                        ("c9", 0.03)])
+    def test_at_the_arrays_side_middle(self, mode, pid, dx):
+        import test_by_axes_keys_browser as kb
+        p = (bt._truth() if pid.startswith("bp")
+             else bt._ring0_truth())["probes"][pid]
+        (t,) = [t for t in p["svg"] if t["text"] == "NNN"]
+        w = float(p["canvas"])
+        wx, wy = t["x"] / w, (t["y"] - 0.358 * t["size"]) / (w * 0.6)
+        spec = bt._probe_spec(p)
+        spec["build_options"]["scheme"] = \
+            spec["build_options"]["scheme"] or "stcolor"
+        st = kb._measure(mode, spec, _BESIDE_JS)[1400]["wide"]
+        g = st["grid"]
+        right = t["anchor"] == "end"
+        cells = [c for c in st["cells"] if c["cell"] ==
+                 ("dash_by_rtext" if right else "dash_by_ltext")]
+        assert len(cells) == 1, ("dash draws no text beside the panels",
+                                 st["cells"])
+        c = cells[0]
+        gx = (c["x1" if right else "x0"] - g[0]) / (g[2] - g[0])
+        gy = (c["ymid"] - g[1]) / (g[3] - g[1])
+        assert abs(gx - wx) <= dx and abs(gy - wy) <= 0.05, \
+            (gx, gy, wx, wy)
+
 @pytest.mark.parametrize("mode", ("saved", "served"))
 class TestEdgeTitlesInChrome:
     """WP-41 BY-12: by()'s edge titles are drawn where twoway draws them

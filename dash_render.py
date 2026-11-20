@@ -67488,7 +67488,8 @@ def _dash_by_chrome(graph_opts, by_vars, var_labels, scheme=None, seen=None,
     # WP-41 BY-18: by()'s subtitle(), note() and caption() at 2-4 or 8-10
     # o'clock beside the panels too (by_text_truth.json bp66, bp67: the
     # note X at x 5236.5 and 163.5 of 5400, centred on the plot regions),
-    # one text a side, the title first.
+    # one text a side, the title first; at ring(0), at 3 and 9 o'clock
+    # (S3 batch 4).
     for k in ("subtitle", "note", "caption"):
         raw = boxes.get(k)
         if not raw:
@@ -67502,6 +67503,12 @@ def _dash_by_chrome(graph_opts, by_vars, var_labels, scheme=None, seen=None,
             scheme.text_ring[k] if scheme is not None else 1, "center", k,
             note=False)
         _clock = _pl.get("clock") if _pl.get("mode") == "side" else None
+        if _pl.get("mode") == "inside" and _pl.get("clock") in (3, 9):
+            # S3 batch 4: at ring(0) and 3 or 9 o'clock twoway draws the
+            # text at the array's side, at its middle (by_text_truth.json
+            # bp71: NNN ending at x 5267.2 of 5400, y 1581.6 of 3240, the
+            # plot regions' middle), not on the foot row.
+            _clock = _pl.get("clock")
         if _clock not in (2, 3, 4, 8, 9, 10):
             continue
         sd = "right" if _clock <= 4 else "left"
