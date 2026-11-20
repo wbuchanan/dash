@@ -1259,7 +1259,9 @@ _W51_HEAD = re.compile(r"^(scaffold|tool|(?:NB|TL)-\d{1,2}): \S")
 #: WP-51's items and the section that owns each (index PD-51.1).
 WP51_ITEMS = {"NB-1": "03", "NB-2": "03", "NB-3": "04", "NB-4": "04",
               "NB-5": "05", "NB-6": "05", "NB-7": "06", "NB-8": "06",
-              "NB-9": "06", "NB-10": "08", "TL-1": "02", "TL-2": "07"}
+              "NB-9": "06", "NB-10": "08", "TL-1": "02", "TL-2": "07",
+              # TL-3: G3's live front-end check (index Q-10), no block.
+              "TL-3": "07"}
 
 
 def _wp_blocks(src, wp, head=None, row=None):

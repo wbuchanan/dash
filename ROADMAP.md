@@ -5509,7 +5509,7 @@ As a Stata user who works in Jupyter notebooks through pystata, I want the twowa
 Summarised from .ultraplan/sections/index.md, which holds them in full:
 - the rulings M1-M16, PD-51.1..14, P4-1..P4-26 and P5-1..P5-5;
 - the trial-run amendments A-1..A-3;
-- the rulings Q-1..Q-8;
+- the rulings Q-1..Q-11;
 - the sections 51-01..51-08.
 
 - **Trial run (51-01).**  The design was checked under pystata on this machine before any code was written (`.ultraplan/research/trial-run.md`, M1-M17).  The maintainer checked the frames in JupyterLab 4, Notebook 7, Firefox and Safari.
@@ -5534,13 +5534,17 @@ Summarised from .ultraplan/sections/index.md, which holds them in full:
   - `make test-notebook` runs on `.venv-notebook` (on Stata's own Python), and `make test-all` runs it too.
   - End-to-end notebooks run real kernels with pystata and Stata, and their exported frames are checked in headless Chrome.
   - CI runs the parts that need no Stata.
+- **Front-end check (TL-3; Q-9..Q-11, 20nov2026).**
+  - `test/test_notebook_frontends.py` opens the e2e notebook in JupyterLab and Notebook 7 on a Jupyter server bound to 127.0.0.1, token-protected and rooted in a temp folder, driven by headless Chrome. It checks each cell's frames, untrusted and trusted, after a save and after a live Run All, each frame's toolbar, and the dark theme.
+  - The notebooks dash's tooling writes merge consecutive stream outputs, as Jupyter's own saves do. Both front-ends saved a file holding unmerged streams with each frame twice.
+  - A notebook frame's toolbar is drawn again whenever the front-end has hidden it before Bokeh drew it (NB-3). A stretching frame's covered line is no longer clipped when the notebook is untrusted (NB-4).
 - **Documentation (51-08; P4-7, P4-8, Q-1, Q-2, Q-6).**
   - dash.sthlp has a Jupyter notebooks section, and dash_setup.sthlp gains the notebook options.
   - README.md has an "In a Jupyter notebook" section, and the guide has an executed example notebook page.
   - Front-ends: nbconvert is tested; Quarto and VS Code are named as expected to work (not checked).
 
 - **Entries.** 0 WP-51 entries; 0 closed, 0 documented, 0 partly closed; BUGS.md holds 39 open entries.
-- **Left open:** the maintainer's front-end check G3 (an executed end-to-end notebook in JupyterLab 4 and Notebook 7), and with it WE.7 (removing the trial folder).
+- **Left open:** G3's close. Its check by hand (20nov2026) found frames shown twice and missing toolbars, which TL-3 fixed and now checks automatically. WE.7 (removing the trial folder) waits for G3.
 - **Gate (19nov2026):** `make test-all` on 11ba578a with the closeout's edits: pytest 46,742 passed and 1 failed in 652 s.  The failure was the home-path guard reading 51-08's own scanner patterns; they are now built in pieces and the rerun is green.  The notebook tier passed 148 tests (42 s), and cert passed 83 of 83 (8 sessions, 251 s), for 945 s in all.  `make cert-release`: 3 of 3 (the WP-29/30/31 truth scripts, 562 s).  Batch 51.2's gate, 2,408 s on 9fd4e3cd, ran its tests 4-5x slower than WP-50's; at this closeout the same suite took 945 s, so that slowdown did not recur.
 
 ## Traceability matrix
