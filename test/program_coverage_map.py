@@ -886,6 +886,8 @@ COVERAGE = {
         "_dash_silent_sub": ("test_twoway_option_parity.cscript:Q4902-3",),
         "_dash_silent_value_ok": ("test_wp49_truth.cscript:Q4902-8",),
         "_dash_tw_silent_sub_tab": ("test_twoway_option_parity.cscript:Q4902-3",),
+        "_dash_tw_silent_after_tab": ("test_wp49_truth.cscript:S3B1-4",),
+        "_dash_silent_after": ("test_wp49_truth.cscript:S3B1-4",),
         "_dash_tw_value_msg": ("test_option_validation.cscript:Q3505-1",),
         "_dash_tw_value_tab": ("test_option_validation.cscript:Q3505-1",),
         "_dash_valued_names": ("test_option_validation.cscript:U51-0",),

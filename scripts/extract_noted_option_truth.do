@@ -12,7 +12,9 @@
 *! picture, null where twoway refuses it or two exports of the plain graph
 *! already differ in what they draw); dash's rc, first error line and note on each type.
 *! Then twoway's and dash's answer to each graph-level probe after the plot
-*! groups' comma, and to bare replace in each position.
+*! groups' comma, and to bare replace in each position; and (after_comma)
+*! the catch-all words twoway takes after that comma, each against its
+*! base command without it (D80 batch 1).
 *!
 *! Output: test/fixtures/noted_option_truth.json
 *!
@@ -142,6 +144,10 @@ local probes `"`probes' titling notitling onepanel"'
 * only when both values draw twoway's picture unchanged (D-49-02.a).
 local probes `"`probes' clalign(center) bargap(-20) zvarformat(%4.0f) bmsize(small) bmcolor(blue)"'
 local probes `"`probes' bmlalign(inside) bmlpattern(dot) bmlwidth(vthin)"'
+* D80 batch 1 (BUGS.md "mlabalignment() and mlabjustification() without
+* marker labels, zvarlabel() off contour, ..."): zvarlabel()'s second
+* value, so it joins the silent table where both draw the same picture.
+local probes `"`probes' zvarlabel(Weight)"'
 local k 0
 foreach one of local probes {
     local ++k
@@ -220,8 +226,12 @@ local ctx_mlabel_types scatter line connected rline rconnected rcapsym rscatter 
 local ctx_mlabel_probes mlabalignment(top) mlabalignment(bottom) mlabjustification(right) mlabjustification(left) "bmsymbol(O) bmcolor(red)"
 local ctx_multiy_types scatter line connected area bar spike dropline dot tsline
 local ctx_multiy_probes omitanymiss omitallmiss omitdupmiss omitnothing numkeys(1) numkeys(3)
-global ZN_CTX "mlabel multiy"
-foreach c in mlabel multiy {
+* D80 batch 1: immlabel -- the immediate types with labels in the list,
+* where twoway assumes mlabel(), for the label layout.
+local ctx_immlabel_types scatteri pci pcarrowi
+local ctx_immlabel_probes mlabalignment(top) mlabjustification(right)
+global ZN_CTX "mlabel multiy immlabel"
+foreach c in mlabel multiy immlabel {
     if "`c'" == "multiy" {
         preserve
         gen y1 = mpg
@@ -244,12 +254,16 @@ foreach c in mlabel multiy {
             else if inlist("`t'", "pcscatter", "pccapsym") local a "`t' mpg weight trunk turn in 1/10, mlabel(make)"
             else local a "`t' mpg weight in 1/10, mlabel(make)"
         }
+        else if "`c'" == "immlabel" {
+            if "`t'" == "scatteri" local a `"scatteri 20 2000 "A" 25 3000 "B","'
+            else local a `"`t' 20 2000 30 4000 "A","'
+        }
         else {
             if "`t'" == "tsline" local a "tsline y1 y2,"
             else if inlist("`t'", "line", "connected") local a "`t' y1 y2 weight, sort"
             else local a "`t' y1 y2 weight,"
         }
-        local cb_`c'_`j' "`a'"
+        local cb_`c'_`j' `"`a'"'
         foreach v in x y {
             capture graph drop _all
             set seed 12345
@@ -335,6 +349,9 @@ foreach spec in ///
     `"yscale|noreverse|scatter mpg weight,|scatter mpg weight, yscale(noreverse)"' ///
     `"yscale|ring|scatter mpg weight,|scatter mpg weight, yscale(ring(3))"' ///
     `"yscale|ring|scatter mpg weight,|scatter mpg weight, yscale(ring(1))"' ///
+    `"xscale|noreverse|scatter mpg weight,|scatter mpg weight, xscale(noreverse)"' ///
+    `"xscale|ring|scatter mpg weight,|scatter mpg weight, xscale(ring(3))"' ///
+    `"xscale|ring|scatter mpg weight,|scatter mpg weight, xscale(ring(1))"' ///
     `"ylabel|labelkeepleadingzero|scatter u weight, ylabel(.1(.1).5)|scatter u weight, ylabel(.1(.1).5, labelkeepleadingzero)"' ///
     `"by|spacers|scatter mpg weight, by(foreign)|scatter mpg weight, by(foreign, spacers(ring(2)))"' ///
     `"subtitle|width|scatter mpg weight, by(foreign)|scatter mpg weight, by(foreign) subtitle(, width(20))"' {
@@ -373,6 +390,62 @@ foreach spec in ///
 }
 global ZN_S "`s'"
 
+* D80 batch 1 (the after_comma keys): the catch-all words twoway takes
+* after the plot groups' comma (_dash_tw_takes_tab's after-comma column),
+* each against its base command without it -- twoway's rc, its notes,
+* whether its SVG differs from the base's (two base exports), and dash's
+* notes and the names in its graph-level note.  Spec "<key>|<base>"; the
+* command is "<base>, <word>" with <word> the key up to any "+": the
+* scatter base for every word, a ci fit for below, two y with missing
+* and duplicate rows (the multiy data above) for the omit rules.
+preserve
+gen y1 = mpg
+gen y2 = price / 1000
+replace y1 = . in 3/5
+replace y2 = . in 4
+replace y1 = . in 10
+replace y2 = . in 10
+expand 2 in 1/3
+sort weight, stable
+local a 0
+foreach w in titling notitling logging nologging refscheme norefscheme rescaling norescaling copyscheme below omitanymiss omitallmiss omitdupmiss omitnothing {
+    local acs `"`acs' "`w'|(scatter mpg weight)""'
+}
+foreach w in omitanymiss omitallmiss omitdupmiss omitnothing {
+    local acs `"`acs' "`w'+multiy|(line y1 y2 weight, sort)""'
+}
+local acs `"`acs' "below+cifit|(lfitci mpg weight)""'
+foreach spec of local acs {
+    local ++a
+    gettoken ak ab : spec, parse("|")
+    local ab = substr(`"`ab'"', 2, .)
+    gettoken aw : ak, parse("+")
+    global ZN_AK_`a' "`ak'"
+    global ZN_AB_`a' `"`ab'"'
+    global ZN_AC_`a' `"`ab', `aw'"'
+    foreach v in ab ac {
+        capture graph drop _all
+        set seed 12345
+        capture twoway `ab', name(zo, replace)
+        if !_rc capture graph export "${ZN_WORK}/`v'`a'.svg", name(zo) replace as(svg)
+    }
+    capture graph drop _all
+    quietly log using "${ZN_WORK}/ta`a'.log", replace text name(zn)
+    set seed 12345
+    capture noisily twoway `ab', `aw' name(zo, replace)
+    global ZN_ATR_`a' = _rc
+    quietly log close zn
+    if !${ZN_ATR_`a'} capture graph export "${ZN_WORK}/oa`a'.svg", name(zo) replace as(svg)
+    capture graph drop _all
+    quietly log using "${ZN_WORK}/da`a'.log", replace text name(zn)
+    capture noisily dash `ab', `aw'
+    global ZN_ADR_`a' = _rc
+    quietly log close zn
+    capture dash clear
+}
+global ZN_A "`a'"
+restore
+
 * WP-49 LT-25 (section 49-02, the lt25 keys): the named-style probes --
 * each command's notes as twoway prints them (every line, in order, a
 * note twoway prints twice held twice) and as dash prints them.
@@ -400,7 +473,27 @@ foreach spec in ///
     `"st11_connect_di|scatter mpg weight, connect(di)"' ///
     `"st11_text_nor|scatter mpg weight, text(30 3000 "x", placement(nor))"' ///
     `"st11_text_hor|scatter mpg weight, text(30 3000 "x", orientation(hor))"' ///
-    `"st11_title_hor|scatter mpg weight, title("T", orientation(hor))"' {
+    `"st11_title_hor|scatter mpg weight, title("T", orientation(hor))"' ///
+    `"L_ring_x|(scatter mpg weight) (scatter trunk weight), legend(ring(x))"' ///
+    `"L_ring_x1|scatter mpg weight, legend(ring(x))"' ///
+    `"L_ring_x_pos|(scatter mpg weight) (scatter trunk weight), legend(ring(x) position(13))"' ///
+    `"RC_lb_1y|scatter mpg weight, recast(line bar)"' ///
+    `"RC_lb_2y|scatter mpg yl weight, recast(line bar)"' ///
+    `"RC_lb_3y|scatter mpg yl yh weight, recast(line bar)"' ///
+    `"RC_bl_2y|scatter mpg yl weight, recast(bar line)"' ///
+    `"RC_lba_1y|scatter mpg weight, recast(line bar area)"' ///
+    `"RC_lba_2y|scatter mpg yl weight, recast(line bar area)"' ///
+    `"RC_lba_3y|scatter mpg yl yh weight, recast(line bar area)"' ///
+    `"RC_lcb_2y|scatter mpg yl weight, recast(line connected bar)"' ///
+    `"RC_lbas_2y|scatter mpg yl weight, recast(line bar area spike)"' ///
+    `"RC_lli|scatter mpg weight, recast(line li)"' ///
+    `"RC_lll|scatter mpg weight, recast(line line line)"' ///
+    `"RC_ssl|scatter mpg weight, recast(scatter scatter line)"' ///
+    `"RC_aa|scatter mpg weight, recast(area area)"' ///
+    `"RC_ts_lb|tsline mpg yl, recast(line bar)"' ///
+    `"RC_lfit_bl|lfit mpg weight, recast(bar line)"' ///
+    `"RC_fn_bl|function y = x, range(0 1) recast(bar line)"' ///
+    `"RC_rl_lb|rline yl yh weight, recast(line bar)"' {
     local ++l
     gettoken lk rest : spec, parse("|")
     gettoken bar lc : rest, parse("|")
@@ -639,6 +732,36 @@ for s in range(1, int(G("ZN_S")) + 1):
             os.remove(f)
         except OSError:
             pass
+# D80 batch 1: the after-comma probes, keyed "<word>[+<context>]".
+after = {}
+after_files = []
+for a in range(1, int(G("ZN_A")) + 1):
+    tl = os.path.join(work, "ta%d.log" % a)
+    dl = os.path.join(work, "da%d.log" % a)
+    tt, dt = read(tl), read(dl)
+    trc, drc = int(G("ZN_ATR_%d" % a)), int(G("ZN_ADR_%d" % a))
+    b, c, o = (svg_lines(os.path.join(work, "%s%d.svg" % (v, a)))
+               for v in ("ab", "ac", "oa"))
+    if trc or b is None or c is None or o is None or unordered(b) != unordered(c):
+        dr_ = None
+    elif o == b or unordered(o) == unordered(b):
+        dr_ = False
+    else:
+        dr_ = True
+    k = G("ZN_AK_%d" % a)
+    after[k] = {
+        "word": k.split("+", 1)[0], "base": G("ZN_AB_%d" % a),
+        "cmd": G("ZN_AC_%d" % a),
+        "twoway_rc": trc, "twoway_message": first_error(tt) if trc else "",
+        "twoway_notes": notes(tt), "twoway_draws": dr_,
+        "dash_rc": drc, "dash_message": first_error(dt) if drc else "",
+        "dash_notes": notes(dt), "dash_note": note(dt)}
+    after_files += [os.path.join(work, "%s%d.svg" % (v, a)) for v in ("ab", "ac", "oa")]
+    for f in (tl, dl):
+        try:
+            os.remove(f)
+        except OSError:
+            pass
 # WP-49 LT-25: the named-style probes.
 lt25 = {}
 for q in range(1, int(G("ZN_L")) + 1):
@@ -666,17 +789,17 @@ out = {"_meta": {"stata_version": G("ZN_VERSION"), "born_date": G("ZN_BORN"),
                  "dash_commit": commit, "extracted": G("ZN_WHEN"),
                  "source": "scripts/extract_noted_option_truth.do"},
        "types": types, "probes": probes, "graph_level": graph,
-       "sub_probes": sub, "lt25": lt25}
+       "sub_probes": sub, "lt25": lt25, "after_comma": after}
 with open(G("ZN_OUT"), "w", encoding="utf-8") as fh:
     json.dump(out, fh, indent=1, sort_keys=True)
     fh.write("\n")
 # ZN_KEEP=1 in the environment keeps the SVGs in c(tmpdir)dash_noted_probe
 # for reading what twoway draws.
-for f in ["git_head.txt"] + ([] if os.environ.get("ZN_KEEP") else ctx_files + sub_files + ["%s%d.svg" % (c, i) for c in "bc" for i in range(1, len(types) + 1)] + ["o%d_%d.svg" % (k, j) for k in range(1, int(G("ZN_K")) + 1) for j in range(1, len(types) + 1)] + ["%s%d.svg" % (c, i) for c in ("bl", "cl", "ol_") for i in range(1, len(ltypes) + 1)]):
+for f in ["git_head.txt"] + ([] if os.environ.get("ZN_KEEP") else ctx_files + sub_files + after_files + ["%s%d.svg" % (c, i) for c in "bc" for i in range(1, len(types) + 1)] + ["o%d_%d.svg" % (k, j) for k in range(1, int(G("ZN_K")) + 1) for j in range(1, len(types) + 1)] + ["%s%d.svg" % (c, i) for c in ("bl", "cl", "ol_") for i in range(1, len(ltypes) + 1)]):
     try:
         os.remove(os.path.join(work, f))
     except OSError:
         pass
 print("wrote", G("ZN_OUT"), len(probes), "probes,", len(graph), "graph-level,",
-      len(sub), "sub-option,", len(lt25), "lt25")
+      len(sub), "sub-option,", len(lt25), "lt25,", len(after), "after-comma")
 end

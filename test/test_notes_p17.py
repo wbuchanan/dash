@@ -84,6 +84,10 @@ _ROW_SPECS = {
     ("title", "angle"): ({"title": "T, angle(45)"}, "title"),
     ("title", "astextbox"): ({"title": "T, astextbox"}, "title"),
     ("xscale", "nolog"): ({"xscale": "nolog"}, "xscale"),
+    # D80 batch 1 (sub_probes xscale(noreverse), xscale(ring(3)),
+    # xscale(ring(1))).
+    ("xscale", "noreverse"): ({"xscale": "noreverse"}, "xscale"),
+    ("xscale", "ring"): ({"xscale": "ring(3)"}, "xscale"),
     ("ylabel", "labelkeepleadingzero"): (
         {"ylabel": "10(10)30, labelkeepleadingzero"}, "ylabel"),
     ("yscale", "noreverse"): ({"yscale": "noreverse"}, "yscale"),
@@ -147,12 +151,84 @@ class TestSubOptionSilence:
         assert dr._dash_silent_subopt("xscale", "nolog")
 
     def test_a_word_with_no_row_is_still_named(self):
-        """xscale(noreverse) was not measured: it keeps its report; a
-        nested option has no rows."""
-        assert not dr._dash_silent_subopt("xscale", "noreverse")
+        """xscale(fextend) has no row: it keeps its report; a nested
+        option has no rows."""
+        # Flipped: xscale(noreverse) was the unmeasured word; D80 batch 1
+        # measured it (sub_probes xscale(noreverse): twoway's picture, no
+        # note) and gave it a row, so a word with no row stands in.
+        assert dr._dash_silent_subopt("xscale", "noreverse")
+        assert not dr._dash_silent_subopt("xscale", "fextend")
         assert not dr._dash_silent_subopt("legend(region)", "angle(45)")
-        with pytest.warns(UserWarning, match=r"xscale\(\) sub-option.*noreverse"):
-            dr._dash_report_suboptions("xscale", ["nolog", "noreverse"])
+        with pytest.warns(UserWarning, match=r"xscale\(\) sub-option.*fextend"):
+            dr._dash_report_suboptions("xscale", ["nolog", "fextend"])
+
+
+def _gen():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("_gen_takes", _GEN)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _mata_after_rows():
+    with open(os.path.join(_ROOT, "dash_parse.mata"), encoding="utf-8") as fh:
+        text = fh.read()
+    block = text.split("// BEGIN tw_silent_after", 1)[1].split(
+        "// END tw_silent_after", 1)[0]
+    return re.findall(r'\\ "([^"]*)"', block)
+
+
+class TestTheAfterCommaTable:
+    """D80 batch 1: the catch-all words twoway takes after the plot groups'
+    comma and draws the same picture with, printing nothing
+    (noted_option_truth.json after_comma), are _dash_tw_silent_after_tab()'s
+    rows; dash.ado's graph-level note leaves them out (_dash_silent_after,
+    test_wp49_truth.cscript:S3B1-4)."""
+
+    def test_each_row_was_measured_silent_on_every_base(self):
+        rows = _mata_after_rows()
+        assert rows
+        for w in rows:
+            probes = [p for p in _NOTED["after_comma"].values() if p["word"] == w]
+            assert probes, w
+            for p in probes:
+                assert (p["twoway_rc"], p["twoway_draws"], p["twoway_notes"]) \
+                    == (0, False, []), p["cmd"]
+
+    def test_a_word_drawn_on_some_base_has_no_row(self):
+        """omitanymiss after the comma draws two y with missing rows as
+        twoway's omit rule does (after_comma omitanymiss+multiy), so dash,
+        which draws the default there, still names it."""
+        assert _NOTED["after_comma"]["omitanymiss+multiy"]["twoway_draws"] is True
+        assert "omitanymiss" not in _mata_after_rows()
+
+    def test_silent_after_rows(self):
+        g = _gen()
+        nx = {"after_comma": {
+            "a": {"word": "a", "twoway_rc": 0, "twoway_draws": False, "twoway_notes": []},
+            "b": {"word": "b", "twoway_rc": 0, "twoway_draws": False, "twoway_notes": []},
+            "b+x": {"word": "b", "twoway_rc": 0, "twoway_draws": True, "twoway_notes": []},
+            "c": {"word": "c", "twoway_rc": 0, "twoway_draws": False,
+                  "twoway_notes": ["(note: x)"]},
+            "d": {"word": "d", "twoway_rc": 198, "twoway_draws": None, "twoway_notes": []}}}
+        assert g.silent_after_rows(nx) == ["a"]
+        assert g.ablock(nx) == [g.ABEGIN, '    t = t \\ "a"', g.AEND]
+        assert g.silent_after_rows({}) == []
+
+    def test_zvarlabel_is_judged_as_a_catch_all_option(self):
+        """zvarlabel() off contour: every type both probes draw twoway's
+        picture on, with no note (probes zvarlabel(Z), zvarlabel(Weight)),
+        and never contour, where dash draws it as the key's title."""
+        g = _gen()
+        assert "zvarlabel" in g.catchall_names()
+        row = dict(g.silent_rows(_NOTED, g.catchall_names()))["zvarlabel"].split()
+        assert "contour" not in row
+        want = [t for t in _NOTED["types"]
+                if all(_NOTED["probes"][k][t]["twoway_draws"] is False
+                       and not _NOTED["probes"][k][t]["twoway_notes"]
+                       for k in ("zvarlabel(Z)", "zvarlabel(Weight)"))]
+        assert row == want
 
 
 # LT-25: a named-style note is twoway's sentence -- "named style <v> not

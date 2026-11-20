@@ -541,7 +541,7 @@ program define _dash_require_mata
         _dash_rep_und_scan _dash_rep_und_cross _dash_log_split _dash_logit_typed _dash_barwidth_typed ///
         _dash_hz_order ///
         _dash_foreign_scan _dash_kernel_clash _dash_kernel_flag _dash_zyx_abbrev _dash_rep_optname _dash_lpolyci_opts ///
-        _dash_unknown_scan _dash_rep_prefix _dash_opt_typed _dash_pending_note _dash_silent_drop _dash_silent_sub _dash_valued_names ///
+        _dash_unknown_scan _dash_rep_prefix _dash_opt_typed _dash_pending_note _dash_silent_drop _dash_silent_sub _dash_silent_after _dash_valued_names ///
         _dash_axis_pieces _dash_axis_fmts _dash_imm_echo ///
         _dash_axreq_clear _dash_axreq_add _dash_axreq_check ///
         _dash_axisn_clear _dash_axisn_json _dash_axisn_tf_in _dash_axisn_tf_out ///
@@ -2656,16 +2656,47 @@ program define _dash_fold_drawn, sclass
         exit
     }
     // Where twoway draws the same picture with a word it stays in the
-    // catch-all, named, for basic:PT-12 (section 49-02) to silence
-    // (measured, noted_option_truth.json): the back-marker options without
-    // a back symbol (twoway's default back symbol is none), the label
-    // layout without labels, zvarlabel() off contour, bartype() off bar,
+    // catch-all, named unless _dash_silent_drop's table
+    // (_dash_tw_silent_tab) takes it in silence (measured,
+    // noted_option_truth.json):
+    // the back-marker options without a back symbol (twoway's default back
+    // symbol is none), zvarlabel() off contour, bartype() off bar,
     // numkeys() on contourline, omitanymiss on a plot of one y but
     // kdensity's, and below off the four ci fits.
     local _fd_put ""
     if "`_fd_on_bmsymbol'" != "1" local _fd_put "`_fd_put' bmcolor bmsize bmlcolor bmlwidth bmlalign bmlpattern"
     mata: st_local("_fd_ml", strofreal(strtrim(st_global("s(mlabel)")) != ""))
-    if !`_fd_ml' local _fd_put "`_fd_put' mlabalignment mlabjustification"
+    // scatteri, pci and pcarrowi take their labels in the list, where
+    // twoway assumes mlabel(): the layout is written for the renderer to
+    // draw on them, as twoway draws it (noted_option_truth.json
+    // mlabalignment(top)+immlabel, mlabjustification(right)+immlabel).
+    if inlist("`ptype'", "scatteri", "pci", "pcarrowi") local _fd_ml 1
+    // The label layout without labels (D80 batch 1): twoway draws the
+    // same picture with it on every type but contour, where any plot
+    // option strokes an outline differently (noted_option_truth.json
+    // mlabalignment(top), mlabjustification(right)), and notes a word its
+    // class does not know, labels or none (measured 20nov2026: bogus, t,
+    // BOTTOM in vertical_text; bogus, l, Right in horizontal, once).  So
+    // it is taken in silence, the note printed in twoway's words for a
+    // word outside the class (_mlabel_layout's words).
+    if !`_fd_ml' & "`ptype'" == "contour" local _fd_put "`_fd_put' mlabalignment mlabjustification"
+    else if !`_fd_ml' {
+        foreach _fd_a in mlabalignment mlabjustification {
+            if "`_fd_on_`_fd_a''" != "1" continue
+            if "`_fd_a'" == "mlabalignment" {
+                local _fd_cls vertical_text
+                local _fd_ok "middle top bottom baseline"
+            }
+            else {
+                local _fd_cls horizontal
+                local _fd_ok "left right center"
+            }
+            mata: st_local("_fd_x", strtrim(st_local("_fd_v_`_fd_a'")))
+            mata: st_local("_fd_hit", strofreal(anyof(tokens(st_local("_fd_ok")), st_local("_fd_x"))))
+            if !`_fd_hit' mata: _dash_note("named style ", st_local("_fd_x"), " not found in class `_fd_cls', default attributes used")
+            local _fd_on_`_fd_a' ""
+        }
+    }
     if "`ptype'" != "contour" local _fd_put "`_fd_put' zvarlabel"
     if "`ptype'" != "bar" local _fd_put "`_fd_put' bartype"
     if "`ptype'" == "contourline" local _fd_put "`_fd_put' numkeys"
@@ -10595,7 +10626,10 @@ program define _dash_plot
         // an unsupported graph-level option was dropped in complete
         // silence, which is the one thing the reporter exists to prevent,
         // while the identical option in comma mode was named correctly.
-        mata: st_local("_dash_gopt_ignored", _dash_pending_note(st_global("s(_pending)")) + " " + st_global("s(_unknown)"))
+        // A catch-all word twoway takes after this comma and draws
+        // nothing different with is taken in silence (D80 batch 1,
+        // _dash_silent_after; noted_option_truth.json after_comma).
+        mata: st_local("_dash_gopt_ignored", _dash_pending_note(_dash_silent_after(st_global("s(_pending)"))) + " " + _dash_silent_after(st_global("s(_unknown)")))
     }
 
     local _dash_ignored_acc : copy local _dash_gopt_ignored

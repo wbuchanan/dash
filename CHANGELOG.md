@@ -1044,9 +1044,15 @@ and now matches Stata.
   `acolor()` and `lstyle()` twice, `alwidth()` with twoway's second line, and
   `alwidth()` and `alpattern()` no longer named as `lwidth()` and
   `lpattern()`.
+- Fixed (D80 batch 1): `mlabalignment()` and `mlabjustification()` on a plot without marker
+  labels, `zvarlabel()` off `contour`, `xscale(noreverse)`, `xscale(ring())`
+  and the graph-wide words given after the plot groups' comma (`titling`,
+  `nologging`, `below`, the omit rules but `omitanymiss`, and the others) are
+  taken in silence where twoway draws the same picture; a label-layout word
+  twoway does not know prints twoway's note.
 - Fixed (D80 batch 1): `legend(ring(x))` prints twoway's two notes twice, as twoway does,
   before `position()`'s note when both are given.
-- Fixed: `recast()` of several words is read as twoway reads it:
+- Fixed (D80 batch 1): `recast()` of several words is read as twoway reads it:
   `recast(line bar area)` draws `area`, `recast(bar line)` is noted as
   `linebar`, and the notes are printed once per y.
 

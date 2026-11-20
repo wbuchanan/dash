@@ -3409,12 +3409,17 @@ capture dash clear
 // twoway's picture differs and dash names them, so the cases are carried
 // there (titling, silent on every type, by copyscheme).  U51-5's words
 // after the plot groups' comma are noted still.
+// Flipped (D80 batch 1): titling and below after the plot groups' comma
+// are taken in silence now, as twoway draws the same picture with them
+// there and prints nothing (noted_option_truth.json after_comma); U51-5
+// keeps titling beside omitanymiss, which dash still names there, so the
+// note must name omitanymiss alone.
 local _u51n 0
 foreach _u51p in "contour mpg weight price, copyscheme|copyscheme)" ///
     "contour mpg weight price, bmcolor(red) below|bmcolor() below)" ///
     "contour mpg weight price, logging bmlwidth(thin)|logging bmlwidth())" ///
     "contour mpg weight price, clalign(outside)|clalign())" ///
-    "(scatter mpg weight), titling below|titling below)" ///
+    "(scatter mpg weight), titling omitanymiss|omitanymiss)" ///
     "contour mpg weight price, logging|logging)" ///
     "contourline mpg weight price, omitallmiss|omitallmiss)" ///
     "contour mpg weight price, nologging|nologging)" {

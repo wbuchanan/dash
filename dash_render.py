@@ -64005,6 +64005,8 @@ _DASH_TW_SILENT_SUB = (
     ("title", "angle", "scatter"),
     ("title", "astextbox", "scatter"),
     ("xscale", "nolog", "scatter"),
+    ("xscale", "noreverse", "scatter"),
+    ("xscale", "ring", "scatter"),
     ("ylabel", "labelkeepleadingzero", "scatter"),
     ("yscale", "noreverse", "scatter"),
     ("yscale", "ring", "scatter"),

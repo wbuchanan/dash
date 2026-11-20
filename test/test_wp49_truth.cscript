@@ -498,6 +498,93 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w49_run' {
     _w49_done Q4902-2 "an option twoway draws differently with is still named"
 
     // ------------------------------------------------------------
+    // S3B1-4 (D80 batch 1, BUGS.md "mlabalignment() and
+    // mlabjustification() without marker labels, zvarlabel() off contour,
+    // xscale()'s noreverse and ring(), and the catch-all words after the
+    // plot groups' comma are named where twoway draws the same picture"):
+    // each command beside twoway, which prints no note -- dash names
+    // nothing, in its note or a sub-option report (noted_option_truth.json
+    // probes mlabalignment(top), mlabjustification(right), zvarlabel(Z),
+    // zvarlabel(Weight); sub_probes xscale(...); after_comma).  A word the
+    // label layout's class does not know prints twoway's one class line,
+    // labels or none; on contour the layout is still named.
+    // ------------------------------------------------------------
+    local q4_n 0
+    foreach q4 in ///
+        `"scatter mpg weight, mlabalignment(top)"' ///
+        `"line mpg weight, mlabjustification(right)"' ///
+        `"scatter mpg weight, mlabalignment(baseline) mlabjustification(center)"' ///
+        `"scatter mpg weight, zvarlabel(Weight)"' ///
+        `"bar mpg weight, zvarlabel(Z)"' ///
+        `"scatter mpg weight, xscale(noreverse)"' ///
+        `"scatter mpg weight, xscale(ring(3))"' ///
+        `"(scatter mpg weight), titling"' ///
+        `"(scatter mpg weight), nologging"' ///
+        `"(scatter mpg weight), omitnothing"' ///
+        `"(lfitci mpg weight), below"' {
+        local ++q4_n
+        capture log close _q49
+        capture erase "`q1log'"
+        quietly log using "`q1log'", text replace name(_q49)
+        capture noisily twoway `q4' name(q49tw, replace) nodraw
+        local q4trc = _rc
+        quietly log close _q49
+        capture graph drop q49tw
+        cert_log_has "`q1log'", needle("(note:")
+        _w49_expect S3B1-4 "(`q4trc' == 0 & !r(found))" `"twoway `q4': r(`q4trc'), a note `r(found)'"'
+        capture erase "`q1log'"
+        quietly log using "`q1log'", text replace name(_q49)
+        capture noisily dash `q4' saving("`w49_work'/q4902_1.html", replace)
+        local q4rc = _rc
+        quietly log close _q49
+        capture dash clear
+        cert_log_has "`q1log'", needle("(note:")
+        _w49_expect S3B1-4 "(`q4rc' == 0 & !r(found))" `"dash `q4': r(`q4rc'), a note where twoway is silent"'
+    }
+    foreach q4 in ///
+        `"scatter mpg weight, mlabalignment(bogus)|bogus not found in class vertical_text"' ///
+        `"scatter mpg weight, mlabjustification(Right)|Right not found in class horizontal"' {
+        gettoken q4c q4n : q4, parse("|")
+        local q4n = substr(`"`q4n'"', 2, .)
+        foreach q4p in twoway dash {
+            capture erase "`q1log'"
+            quietly log using "`q1log'", text replace name(_q49)
+            if "`q4p'" == "twoway" capture noisily twoway `q4c' name(q49tw, replace) nodraw
+            else capture noisily dash `q4c' saving("`w49_work'/q4902_1.html", replace)
+            local q4rc = _rc
+            quietly log close _q49
+            capture graph drop q49tw
+            capture dash clear
+            cert_log_has "`q1log'", needle("`q4n'")
+            local q4k = r(count)
+            cert_log_has "`q1log'", needle("ignoring unsupported")
+            _w49_expect S3B1-4 "(`q4rc' == 0 & `q4k' == 1 & !r(found))" `"`q4p' `q4c': r(`q4rc'), `q4k' class line(s), named `r(found)'"'
+        }
+    }
+    capture erase "`q1log'"
+    quietly log using "`q1log'", text replace name(_q49)
+    capture noisily dash contour gz gy gx, mlabalignment(top) saving("`w49_work'/q4902_1.html", replace)
+    local q4rc = _rc
+    quietly log close _q49
+    capture dash clear
+    cert_log_has "`q1log'", needle("ignoring unsupported option(s): mlabalignment()")
+    _w49_expect S3B1-4 "(`q4rc' == 0 & r(found))" `"dash contour, mlabalignment(top): r(`q4rc'), not named"'
+    // scatteri's labels are given in the list, where twoway assumes
+    // mlabel() and draws the layout (noted_option_truth.json
+    // mlabalignment(top)+immlabel): dash writes it for the renderer and
+    // names nothing.
+    capture erase "`q1log'"
+    quietly log using "`q1log'", text replace name(_q49)
+    capture noisily dash scatteri 20 2000 "A" 25 3000 "B", mlabalignment(top) name(s3b1imm)
+    local q4rc = _rc
+    quietly log close _q49
+    mata: st_local("q4w", strofreal(strpos(st_global("dash_json_s3b1imm"), `""mlabalignment": "top""') > 0 | strpos(st_global("dash_json_s3b1imm"), `""mlabalignment":"top""') > 0))
+    capture dash clear
+    cert_log_has "`q1log'", needle("ignoring unsupported")
+    _w49_expect S3B1-4 "(`q4rc' == 0 & `q4w' & !r(found))" `"dash scatteri "A", mlabalignment(top): r(`q4rc'), written `q4w', named `r(found)'"'
+    _w49_done S3B1-4 "`q4_n' commands twoway draws the same with print nothing; the label layout's class line as twoway's"
+
+    // ------------------------------------------------------------
     // Q4902-8 (WP-49 basic:PT-12 follow-up): an option of the silent
     // table is taken in silence only at a value twoway takes in silence.
     // Each command runs beside twoway: where twoway prints a note (a

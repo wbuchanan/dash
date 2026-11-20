@@ -1,10 +1,267 @@
 {
  "_meta": {
   "born_date": "04 Nov 2026",
-  "dash_commit": "37a9ee8621a32e8c31256853c172e91f179a94e1",
-  "extracted": "12 Nov 2026 19:18:39",
+  "dash_commit": "a9af8cb6b8940739128e73168ca801e82f7fe245",
+  "extracted": "20 Nov 2026 12:42:28",
   "source": "scripts/extract_noted_option_truth.do",
   "stata_version": "19.5"
+ },
+ "after_comma": {
+  "below": {
+   "base": "(scatter mpg weight)",
+   "cmd": "(scatter mpg weight), below",
+   "dash_message": "",
+   "dash_note": [],
+   "dash_notes": [],
+   "dash_rc": 0,
+   "twoway_draws": false,
+   "twoway_message": "",
+   "twoway_notes": [],
+   "twoway_rc": 0,
+   "word": "below"
+  },
+  "below+cifit": {
+   "base": "(lfitci mpg weight)",
+   "cmd": "(lfitci mpg weight), below",
+   "dash_message": "",
+   "dash_note": [],
+   "dash_notes": [],
+   "dash_rc": 0,
+   "twoway_draws": false,
+   "twoway_message": "",
+   "twoway_notes": [],
+   "twoway_rc": 0,
+   "word": "below"
+  },
+  "copyscheme": {
+   "base": "(scatter mpg weight)",
+   "cmd": "(scatter mpg weight), copyscheme",
+   "dash_message": "",
+   "dash_note": [],
+   "dash_notes": [],
+   "dash_rc": 0,
+   "twoway_draws": false,
+   "twoway_message": "",
+   "twoway_notes": [],
+   "twoway_rc": 0,
+   "word": "copyscheme"
+  },
+  "logging": {
+   "base": "(scatter mpg weight)",
+   "cmd": "(scatter mpg weight), logging",
+   "dash_message": "",
+   "dash_note": [],
+   "dash_notes": [],
+   "dash_rc": 0,
+   "twoway_draws": false,
+   "twoway_message": "",
+   "twoway_notes": [],
+   "twoway_rc": 0,
+   "word": "logging"
+  },
+  "nologging": {
+   "base": "(scatter mpg weight)",
+   "cmd": "(scatter mpg weight), nologging",
+   "dash_message": "",
+   "dash_note": [],
+   "dash_notes": [],
+   "dash_rc": 0,
+   "twoway_draws": false,
+   "twoway_message": "",
+   "twoway_notes": [],
+   "twoway_rc": 0,
+   "word": "nologging"
+  },
+  "norefscheme": {
+   "base": "(scatter mpg weight)",
+   "cmd": "(scatter mpg weight), norefscheme",
+   "dash_message": "",
+   "dash_note": [],
+   "dash_notes": [],
+   "dash_rc": 0,
+   "twoway_draws": false,
+   "twoway_message": "",
+   "twoway_notes": [],
+   "twoway_rc": 0,
+   "word": "norefscheme"
+  },
+  "norescaling": {
+   "base": "(scatter mpg weight)",
+   "cmd": "(scatter mpg weight), norescaling",
+   "dash_message": "",
+   "dash_note": [],
+   "dash_notes": [],
+   "dash_rc": 0,
+   "twoway_draws": false,
+   "twoway_message": "",
+   "twoway_notes": [],
+   "twoway_rc": 0,
+   "word": "norescaling"
+  },
+  "notitling": {
+   "base": "(scatter mpg weight)",
+   "cmd": "(scatter mpg weight), notitling",
+   "dash_message": "",
+   "dash_note": [],
+   "dash_notes": [],
+   "dash_rc": 0,
+   "twoway_draws": false,
+   "twoway_message": "",
+   "twoway_notes": [],
+   "twoway_rc": 0,
+   "word": "notitling"
+  },
+  "omitallmiss": {
+   "base": "(scatter mpg weight)",
+   "cmd": "(scatter mpg weight), omitallmiss",
+   "dash_message": "",
+   "dash_note": [],
+   "dash_notes": [],
+   "dash_rc": 0,
+   "twoway_draws": false,
+   "twoway_message": "",
+   "twoway_notes": [],
+   "twoway_rc": 0,
+   "word": "omitallmiss"
+  },
+  "omitallmiss+multiy": {
+   "base": "(line y1 y2 weight, sort)",
+   "cmd": "(line y1 y2 weight, sort), omitallmiss",
+   "dash_message": "",
+   "dash_note": [],
+   "dash_notes": [],
+   "dash_rc": 0,
+   "twoway_draws": false,
+   "twoway_message": "",
+   "twoway_notes": [],
+   "twoway_rc": 0,
+   "word": "omitallmiss"
+  },
+  "omitanymiss": {
+   "base": "(scatter mpg weight)",
+   "cmd": "(scatter mpg weight), omitanymiss",
+   "dash_message": "",
+   "dash_note": [
+    "omitanymiss"
+   ],
+   "dash_notes": [
+    "(note: dash: ignoring unsupported option(s): omitanymiss)"
+   ],
+   "dash_rc": 0,
+   "twoway_draws": false,
+   "twoway_message": "",
+   "twoway_notes": [],
+   "twoway_rc": 0,
+   "word": "omitanymiss"
+  },
+  "omitanymiss+multiy": {
+   "base": "(line y1 y2 weight, sort)",
+   "cmd": "(line y1 y2 weight, sort), omitanymiss",
+   "dash_message": "",
+   "dash_note": [
+    "omitanymiss"
+   ],
+   "dash_notes": [
+    "(note: dash: ignoring unsupported option(s): omitanymiss)"
+   ],
+   "dash_rc": 0,
+   "twoway_draws": true,
+   "twoway_message": "",
+   "twoway_notes": [],
+   "twoway_rc": 0,
+   "word": "omitanymiss"
+  },
+  "omitdupmiss": {
+   "base": "(scatter mpg weight)",
+   "cmd": "(scatter mpg weight), omitdupmiss",
+   "dash_message": "",
+   "dash_note": [],
+   "dash_notes": [],
+   "dash_rc": 0,
+   "twoway_draws": false,
+   "twoway_message": "",
+   "twoway_notes": [],
+   "twoway_rc": 0,
+   "word": "omitdupmiss"
+  },
+  "omitdupmiss+multiy": {
+   "base": "(line y1 y2 weight, sort)",
+   "cmd": "(line y1 y2 weight, sort), omitdupmiss",
+   "dash_message": "",
+   "dash_note": [],
+   "dash_notes": [],
+   "dash_rc": 0,
+   "twoway_draws": false,
+   "twoway_message": "",
+   "twoway_notes": [],
+   "twoway_rc": 0,
+   "word": "omitdupmiss"
+  },
+  "omitnothing": {
+   "base": "(scatter mpg weight)",
+   "cmd": "(scatter mpg weight), omitnothing",
+   "dash_message": "",
+   "dash_note": [],
+   "dash_notes": [],
+   "dash_rc": 0,
+   "twoway_draws": false,
+   "twoway_message": "",
+   "twoway_notes": [],
+   "twoway_rc": 0,
+   "word": "omitnothing"
+  },
+  "omitnothing+multiy": {
+   "base": "(line y1 y2 weight, sort)",
+   "cmd": "(line y1 y2 weight, sort), omitnothing",
+   "dash_message": "",
+   "dash_note": [],
+   "dash_notes": [],
+   "dash_rc": 0,
+   "twoway_draws": false,
+   "twoway_message": "",
+   "twoway_notes": [],
+   "twoway_rc": 0,
+   "word": "omitnothing"
+  },
+  "refscheme": {
+   "base": "(scatter mpg weight)",
+   "cmd": "(scatter mpg weight), refscheme",
+   "dash_message": "",
+   "dash_note": [],
+   "dash_notes": [],
+   "dash_rc": 0,
+   "twoway_draws": false,
+   "twoway_message": "",
+   "twoway_notes": [],
+   "twoway_rc": 0,
+   "word": "refscheme"
+  },
+  "rescaling": {
+   "base": "(scatter mpg weight)",
+   "cmd": "(scatter mpg weight), rescaling",
+   "dash_message": "",
+   "dash_note": [],
+   "dash_notes": [],
+   "dash_rc": 0,
+   "twoway_draws": false,
+   "twoway_message": "",
+   "twoway_notes": [],
+   "twoway_rc": 0,
+   "word": "rescaling"
+  },
+  "titling": {
+   "base": "(scatter mpg weight)",
+   "cmd": "(scatter mpg weight), titling",
+   "dash_message": "",
+   "dash_note": [],
+   "dash_notes": [],
+   "dash_rc": 0,
+   "twoway_draws": false,
+   "twoway_message": "",
+   "twoway_notes": [],
+   "twoway_rc": 0,
+   "word": "titling"
+  }
  },
  "graph_level": [
   {
@@ -108,7 +365,10 @@
   "C_pbog": {
    "cmd": "contour gz gy gx, clegend(position(13))",
    "dash_message": "",
-   "dash_notes": [],
+   "dash_notes": [
+    "(note: named style 13 not found in class clockdir, default attributes used)",
+    "(note: named style 13 not found in class clockdir, default attributes used)"
+   ],
    "dash_rc": 0,
    "twoway_message": "",
    "twoway_notes": [
@@ -121,6 +381,7 @@
    "cmd": "scatter mpg weight, legend(pos(4.5))",
    "dash_message": "",
    "dash_notes": [
+    "(note: named style 4.5 not found in class clockdir, default attributes used)",
     "(note: named style 4.5 not found in class clockdir, default attributes used)"
    ],
    "dash_rc": 0,
@@ -131,10 +392,332 @@
    ],
    "twoway_rc": 0
   },
+  "L_ring_x": {
+   "cmd": "(scatter mpg weight) (scatter trunk weight), legend(ring(x))",
+   "dash_message": "",
+   "dash_notes": [
+    "(note: named style x not found in class gridringstyle, default attributes used)",
+    "(note: gridringstyle not found in scheme, default attributes used)",
+    "(note: named style x not found in class gridringstyle, default attributes used)",
+    "(note: gridringstyle not found in scheme, default attributes used)"
+   ],
+   "dash_rc": 0,
+   "twoway_message": "",
+   "twoway_notes": [
+    "(note: named style x not found in class gridringstyle, default attributes used)",
+    "(note: gridringstyle not found in scheme, default attributes used)",
+    "(note: named style x not found in class gridringstyle, default attributes used)",
+    "(note: gridringstyle not found in scheme, default attributes used)"
+   ],
+   "twoway_rc": 0
+  },
+  "L_ring_x1": {
+   "cmd": "scatter mpg weight, legend(ring(x))",
+   "dash_message": "",
+   "dash_notes": [
+    "(note: named style x not found in class gridringstyle, default attributes used)",
+    "(note: gridringstyle not found in scheme, default attributes used)",
+    "(note: named style x not found in class gridringstyle, default attributes used)",
+    "(note: gridringstyle not found in scheme, default attributes used)"
+   ],
+   "dash_rc": 0,
+   "twoway_message": "",
+   "twoway_notes": [
+    "(note: named style x not found in class gridringstyle, default attributes used)",
+    "(note: gridringstyle not found in scheme, default attributes used)",
+    "(note: named style x not found in class gridringstyle, default attributes used)",
+    "(note: gridringstyle not found in scheme, default attributes used)"
+   ],
+   "twoway_rc": 0
+  },
+  "L_ring_x_pos": {
+   "cmd": "(scatter mpg weight) (scatter trunk weight), legend(ring(x) position(13))",
+   "dash_message": "",
+   "dash_notes": [
+    "(note: named style x not found in class gridringstyle, default attributes used)",
+    "(note: gridringstyle not found in scheme, default attributes used)",
+    "(note: named style 13 not found in class clockdir, default attributes used)",
+    "(note: named style x not found in class gridringstyle, default attributes used)",
+    "(note: gridringstyle not found in scheme, default attributes used)",
+    "(note: named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "dash_rc": 0,
+   "twoway_message": "",
+   "twoway_notes": [
+    "(note: named style x not found in class gridringstyle, default attributes used)",
+    "(note: gridringstyle not found in scheme, default attributes used)",
+    "(note: named style 13 not found in class clockdir, default attributes used)",
+    "(note: named style x not found in class gridringstyle, default attributes used)",
+    "(note: gridringstyle not found in scheme, default attributes used)",
+    "(note: named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "twoway_rc": 0
+  },
+  "RC_aa": {
+   "cmd": "scatter mpg weight, recast(area area)",
+   "dash_message": "",
+   "dash_notes": [
+    "(note: named style area area not found in class yxtype, default attributes used)",
+    "(note: yxtype not found in scheme, default attributes used)"
+   ],
+   "dash_rc": 0,
+   "twoway_message": "",
+   "twoway_notes": [
+    "(note: named style area area not found in class yxtype, default attributes used)",
+    "(note: yxtype not found in scheme, default attributes used)"
+   ],
+   "twoway_rc": 0
+  },
+  "RC_bl_2y": {
+   "cmd": "scatter mpg yl weight, recast(bar line)",
+   "dash_message": "",
+   "dash_notes": [
+    "(note: named style linebar not found in class yxtype, default attributes used)",
+    "(note: yxtype not found in scheme, default attributes used)",
+    "(note: named style linebar not found in class yxtype, default attributes used)",
+    "(note: yxtype not found in scheme, default attributes used)"
+   ],
+   "dash_rc": 0,
+   "twoway_message": "",
+   "twoway_notes": [
+    "(note: named style linebar not found in class yxtype, default attributes used)",
+    "(note: yxtype not found in scheme, default attributes used)",
+    "(note: named style linebar not found in class yxtype, default attributes used)",
+    "(note: yxtype not found in scheme, default attributes used)"
+   ],
+   "twoway_rc": 0
+  },
+  "RC_fn_bl": {
+   "cmd": "function y = x, range(0 1) recast(bar line)",
+   "dash_message": "",
+   "dash_notes": [
+    "(note: named style linebar not found in class functiontype, default attributes used)",
+    "(note: functiontype not found in scheme, default attributes used)"
+   ],
+   "dash_rc": 0,
+   "twoway_message": "",
+   "twoway_notes": [
+    "(note: named style linebar not found in class functiontype, default attributes used)",
+    "(note: functiontype not found in scheme, default attributes used)"
+   ],
+   "twoway_rc": 0
+  },
+  "RC_lb_1y": {
+   "cmd": "scatter mpg weight, recast(line bar)",
+   "dash_message": "",
+   "dash_notes": [
+    "(note: named style linebar not found in class yxtype, default attributes used)",
+    "(note: yxtype not found in scheme, default attributes used)"
+   ],
+   "dash_rc": 0,
+   "twoway_message": "",
+   "twoway_notes": [
+    "(note: named style linebar not found in class yxtype, default attributes used)",
+    "(note: yxtype not found in scheme, default attributes used)"
+   ],
+   "twoway_rc": 0
+  },
+  "RC_lb_2y": {
+   "cmd": "scatter mpg yl weight, recast(line bar)",
+   "dash_message": "",
+   "dash_notes": [
+    "(note: named style linebar not found in class yxtype, default attributes used)",
+    "(note: yxtype not found in scheme, default attributes used)",
+    "(note: named style linebar not found in class yxtype, default attributes used)",
+    "(note: yxtype not found in scheme, default attributes used)"
+   ],
+   "dash_rc": 0,
+   "twoway_message": "",
+   "twoway_notes": [
+    "(note: named style linebar not found in class yxtype, default attributes used)",
+    "(note: yxtype not found in scheme, default attributes used)",
+    "(note: named style linebar not found in class yxtype, default attributes used)",
+    "(note: yxtype not found in scheme, default attributes used)"
+   ],
+   "twoway_rc": 0
+  },
+  "RC_lb_3y": {
+   "cmd": "scatter mpg yl yh weight, recast(line bar)",
+   "dash_message": "",
+   "dash_notes": [
+    "(note: named style linebar not found in class yxtype, default attributes used)",
+    "(note: yxtype not found in scheme, default attributes used)",
+    "(note: named style linebar not found in class yxtype, default attributes used)",
+    "(note: yxtype not found in scheme, default attributes used)",
+    "(note: named style linebar not found in class yxtype, default attributes used)",
+    "(note: yxtype not found in scheme, default attributes used)"
+   ],
+   "dash_rc": 0,
+   "twoway_message": "",
+   "twoway_notes": [
+    "(note: named style linebar not found in class yxtype, default attributes used)",
+    "(note: yxtype not found in scheme, default attributes used)",
+    "(note: named style linebar not found in class yxtype, default attributes used)",
+    "(note: yxtype not found in scheme, default attributes used)",
+    "(note: named style linebar not found in class yxtype, default attributes used)",
+    "(note: yxtype not found in scheme, default attributes used)"
+   ],
+   "twoway_rc": 0
+  },
+  "RC_lba_1y": {
+   "cmd": "scatter mpg weight, recast(line bar area)",
+   "dash_message": "",
+   "dash_notes": [],
+   "dash_rc": 0,
+   "twoway_message": "",
+   "twoway_notes": [],
+   "twoway_rc": 0
+  },
+  "RC_lba_2y": {
+   "cmd": "scatter mpg yl weight, recast(line bar area)",
+   "dash_message": "",
+   "dash_notes": [],
+   "dash_rc": 0,
+   "twoway_message": "",
+   "twoway_notes": [],
+   "twoway_rc": 0
+  },
+  "RC_lba_3y": {
+   "cmd": "scatter mpg yl yh weight, recast(line bar area)",
+   "dash_message": "",
+   "dash_notes": [],
+   "dash_rc": 0,
+   "twoway_message": "",
+   "twoway_notes": [],
+   "twoway_rc": 0
+  },
+  "RC_lbas_2y": {
+   "cmd": "scatter mpg yl weight, recast(line bar area spike)",
+   "dash_message": "",
+   "dash_notes": [
+    "(note: named style area spike not found in class yxtype, default attributes used)",
+    "(note: yxtype not found in scheme, default attributes used)",
+    "(note: named style area spike not found in class yxtype, default attributes used)",
+    "(note: yxtype not found in scheme, default attributes used)"
+   ],
+   "dash_rc": 0,
+   "twoway_message": "",
+   "twoway_notes": [
+    "(note: named style area spike not found in class yxtype, default attributes used)",
+    "(note: yxtype not found in scheme, default attributes used)",
+    "(note: named style area spike not found in class yxtype, default attributes used)",
+    "(note: yxtype not found in scheme, default attributes used)"
+   ],
+   "twoway_rc": 0
+  },
+  "RC_lcb_2y": {
+   "cmd": "scatter mpg yl weight, recast(line connected bar)",
+   "dash_message": "",
+   "dash_notes": [
+    "(note: named style lineconnectedbar not found in class yxtype, default attributes used)",
+    "(note: yxtype not found in scheme, default attributes used)",
+    "(note: named style lineconnectedbar not found in class yxtype, default attributes used)",
+    "(note: yxtype not found in scheme, default attributes used)"
+   ],
+   "dash_rc": 0,
+   "twoway_message": "",
+   "twoway_notes": [
+    "(note: named style lineconnectedbar not found in class yxtype, default attributes used)",
+    "(note: yxtype not found in scheme, default attributes used)",
+    "(note: named style lineconnectedbar not found in class yxtype, default attributes used)",
+    "(note: yxtype not found in scheme, default attributes used)"
+   ],
+   "twoway_rc": 0
+  },
+  "RC_lfit_bl": {
+   "cmd": "lfit mpg weight, recast(bar line)",
+   "dash_message": "",
+   "dash_notes": [
+    "(note: named style linebar not found in class yxtype, default attributes used)",
+    "(note: yxtype not found in scheme, default attributes used)"
+   ],
+   "dash_rc": 0,
+   "twoway_message": "",
+   "twoway_notes": [
+    "(note: named style linebar not found in class yxtype, default attributes used)",
+    "(note: yxtype not found in scheme, default attributes used)"
+   ],
+   "twoway_rc": 0
+  },
+  "RC_lli": {
+   "cmd": "scatter mpg weight, recast(line li)",
+   "dash_message": "",
+   "dash_notes": [
+    "(note: named style li not found in class yxtype, default attributes used)",
+    "(note: yxtype not found in scheme, default attributes used)"
+   ],
+   "dash_rc": 0,
+   "twoway_message": "",
+   "twoway_notes": [
+    "(note: named style li not found in class yxtype, default attributes used)",
+    "(note: yxtype not found in scheme, default attributes used)"
+   ],
+   "twoway_rc": 0
+  },
+  "RC_lll": {
+   "cmd": "scatter mpg weight, recast(line line line)",
+   "dash_message": "",
+   "dash_notes": [
+    "(note: named style line line not found in class yxtype, default attributes used)",
+    "(note: yxtype not found in scheme, default attributes used)"
+   ],
+   "dash_rc": 0,
+   "twoway_message": "",
+   "twoway_notes": [
+    "(note: named style line line not found in class yxtype, default attributes used)",
+    "(note: yxtype not found in scheme, default attributes used)"
+   ],
+   "twoway_rc": 0
+  },
+  "RC_rl_lb": {
+   "cmd": "rline yl yh weight, recast(line bar)",
+   "dash_message": "",
+   "dash_notes": [
+    "(note: named style line bar not found in class y2xtype, default attributes used)",
+    "(note: y2xtype not found in scheme, default attributes used)"
+   ],
+   "dash_rc": 0,
+   "twoway_message": "",
+   "twoway_notes": [
+    "(note: named style line bar not found in class y2xtype, default attributes used)",
+    "(note: y2xtype not found in scheme, default attributes used)"
+   ],
+   "twoway_rc": 0
+  },
+  "RC_ssl": {
+   "cmd": "scatter mpg weight, recast(scatter scatter line)",
+   "dash_message": "",
+   "dash_notes": [],
+   "dash_rc": 0,
+   "twoway_message": "",
+   "twoway_notes": [],
+   "twoway_rc": 0
+  },
+  "RC_ts_lb": {
+   "cmd": "tsline mpg yl, recast(line bar)",
+   "dash_message": "",
+   "dash_notes": [
+    "(note: named style linebar not found in class yxtype, default attributes used)",
+    "(note: yxtype not found in scheme, default attributes used)",
+    "(note: named style linebar not found in class yxtype, default attributes used)",
+    "(note: yxtype not found in scheme, default attributes used)"
+   ],
+   "dash_rc": 0,
+   "twoway_message": "",
+   "twoway_notes": [
+    "(note: named style linebar not found in class yxtype, default attributes used)",
+    "(note: yxtype not found in scheme, default attributes used)",
+    "(note: named style linebar not found in class yxtype, default attributes used)",
+    "(note: yxtype not found in scheme, default attributes used)"
+   ],
+   "twoway_rc": 0
+  },
   "R_e1pos": {
    "cmd": "scatter mpg weight, t1title(\"T\", position(13))",
    "dash_message": "",
-   "dash_notes": [],
+   "dash_notes": [
+    "(note: named style 13 not found in class clockdir, default attributes used)"
+   ],
    "dash_rc": 0,
    "twoway_message": "",
    "twoway_notes": [
@@ -146,7 +729,7 @@
    "cmd": "scatter mpg weight, legend(color(bogus))",
    "dash_message": "",
    "dash_notes": [
-    "(note: dash: named style bogus not found in class color, default attributes used)"
+    "(note: named style bogus not found in class color, default attributes used)"
    ],
    "dash_rc": 0,
    "twoway_message": "",
@@ -159,7 +742,7 @@
    "cmd": "scatter mpg weight, legend(size(bogus))",
    "dash_message": "",
    "dash_notes": [
-    "(note: dash: legend(size(bogus)) is not a recognised size; using medium.)"
+    "(note: named style bogus not found in class gsize, default attributes used)"
    ],
    "dash_rc": 0,
    "twoway_message": "",
@@ -172,7 +755,7 @@
    "cmd": "scatter mpg weight, title(\"T\", color(bogus))",
    "dash_message": "",
    "dash_notes": [
-    "(note: dash: named style bogus not found in class color, default attributes used)"
+    "(note: named style bogus not found in class color, default attributes used)"
    ],
    "dash_rc": 0,
    "twoway_message": "",
@@ -185,7 +768,7 @@
    "cmd": "scatter mpg weight, title(\"T\", justification(bogus))",
    "dash_message": "",
    "dash_notes": [
-    "(note: dash: named style bogus not found in class horizontal, default attributes used)"
+    "(note: named style bogus not found in class horizontal, default attributes used)"
    ],
    "dash_rc": 0,
    "twoway_message": "",
@@ -198,6 +781,7 @@
    "cmd": "scatter mpg weight, title(\"T\", position(13))",
    "dash_message": "",
    "dash_notes": [
+    "(note: named style 13 not found in class clockdir, default attributes used)",
     "(note: named style 13 not found in class clockdir, default attributes used)"
    ],
    "dash_rc": 0,
@@ -212,7 +796,7 @@
    "cmd": "scatter mpg weight, title(\"T\", size(bogus))",
    "dash_message": "",
    "dash_notes": [
-    "(note: dash: title(size(bogus)) is not a recognised size; using medium.)"
+    "(note: named style bogus not found in class gsize, default attributes used)"
    ],
    "dash_rc": 0,
    "twoway_message": "",
@@ -226,7 +810,7 @@
    "dash_message": "",
    "dash_notes": [
     "(note: named style abc not found in class numstyle, default attributes used)",
-    "(note: named style abc not found in class numstyle, default attributes used)"
+    "(note: named style 1 not found in class numstyle, default attributes used)"
    ],
    "dash_rc": 0,
    "twoway_message": "",
@@ -240,7 +824,8 @@
    "cmd": "scatter mpg weight, by(foreign, scale(abc))",
    "dash_message": "",
    "dash_notes": [
-    "(note: dash: by() sub-option(s) not implemented and ignored: scale(abc))"
+    "(note: named style abc not found in class numstyle, default attributes used)",
+    "(note: named style 1 not found in class numstyle, default attributes used)"
    ],
    "dash_rc": 0,
    "twoway_message": "",
@@ -254,7 +839,7 @@
    "cmd": "scatter mpg weight, by(foreign, style(foo))",
    "dash_message": "",
    "dash_notes": [
-    "(note: dash: by() sub-option(s) not implemented and ignored: style(foo))"
+    "(note: named style foo not found in class bygraphstyle, default attributes used)"
    ],
    "dash_rc": 0,
    "twoway_message": "",
@@ -267,7 +852,7 @@
    "cmd": "scatter mpg weight, mlabel(make) mlabgap(abc)",
    "dash_message": "",
    "dash_notes": [
-    "(note: dash: mlabgap(abc) is not a recognised size; using medium.)"
+    "(note: named style abc not found in class gsize, default attributes used)"
    ],
    "dash_rc": 0,
    "twoway_message": "",
@@ -280,7 +865,8 @@
    "cmd": "scatter mpg weight, scale(abc)",
    "dash_message": "",
    "dash_notes": [
-    "(note: named style abc not found in class numstyle, default attributes used)"
+    "(note: named style abc not found in class numstyle, default attributes used)",
+    "(note: named style 1 not found in class numstyle, default attributes used)"
    ],
    "dash_rc": 0,
    "twoway_message": "",
@@ -348,7 +934,7 @@
    "cmd": "scatter mpg weight, title(\"T\", justification(l))",
    "dash_message": "",
    "dash_notes": [
-    "(note: dash: named style l not found in class horizontal, default attributes used)"
+    "(note: named style l not found in class horizontal, default attributes used)"
    ],
    "dash_rc": 0,
    "twoway_message": "",
@@ -361,7 +947,8 @@
    "cmd": "scatter mpg weight, xsize(abc)",
    "dash_message": "",
    "dash_notes": [
-    "(note: dash: graph option xsize(abc) is not a number; using None instead.)"
+    "(note: named style abc not found in class graphsize, default attributes used)",
+    "(note: named style 5 not found in class graphsize, default attributes used)"
    ],
    "dash_rc": 0,
    "twoway_message": "",
@@ -375,7 +962,8 @@
    "cmd": "scatter mpg weight, ysize(abc)",
    "dash_message": "",
    "dash_notes": [
-    "(note: dash: graph option ysize(abc) is not a number; using None instead.)"
+    "(note: named style abc not found in class graphsize, default attributes used)",
+    "(note: named style 5 not found in class graphsize, default attributes used)"
    ],
    "dash_rc": 0,
    "twoway_message": "",
@@ -21897,9 +22485,7 @@
   "mlabalignment(top)": {
    "area": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -21908,9 +22494,7 @@
    },
    "bar": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -21919,9 +22503,7 @@
    },
    "connected": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -21941,9 +22523,7 @@
    },
    "contourline": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -21952,9 +22532,7 @@
    },
    "dot": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -21963,9 +22541,7 @@
    },
    "dropline": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -21974,9 +22550,7 @@
    },
    "fpfit": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -21985,9 +22559,7 @@
    },
    "fpfitci": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -21996,9 +22568,7 @@
    },
    "function": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22007,9 +22577,7 @@
    },
    "histogram": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22018,9 +22586,7 @@
    },
    "kdensity": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22029,9 +22595,7 @@
    },
    "lfit": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22040,9 +22604,7 @@
    },
    "lfitci": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22051,9 +22613,7 @@
    },
    "line": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22062,9 +22622,7 @@
    },
    "lowess": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22073,9 +22631,7 @@
    },
    "lpoly": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22084,9 +22640,7 @@
    },
    "lpolyci": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22095,9 +22649,7 @@
    },
    "mband": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22106,9 +22658,7 @@
    },
    "mspline": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22117,9 +22667,7 @@
    },
    "pcarrow": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22128,9 +22676,7 @@
    },
    "pcarrowi": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22139,9 +22685,7 @@
    },
    "pcbarrow": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22150,9 +22694,7 @@
    },
    "pccapsym": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22161,9 +22703,7 @@
    },
    "pci": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22172,9 +22712,7 @@
    },
    "pcscatter": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22183,9 +22721,7 @@
    },
    "pcspike": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22194,9 +22730,7 @@
    },
    "qfit": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22205,9 +22739,7 @@
    },
    "qfitci": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22216,9 +22748,7 @@
    },
    "rarea": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22227,9 +22757,7 @@
    },
    "rbar": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22238,9 +22766,7 @@
    },
    "rcap": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22249,9 +22775,7 @@
    },
    "rcapsym": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22260,9 +22784,7 @@
    },
    "rconnected": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22271,9 +22793,7 @@
    },
    "rline": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22282,9 +22802,7 @@
    },
    "rpcap": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22293,9 +22811,7 @@
    },
    "rpspike": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22304,9 +22820,7 @@
    },
    "rscatter": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22315,9 +22829,7 @@
    },
    "rspike": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22326,9 +22838,7 @@
    },
    "scatter": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22337,9 +22847,7 @@
    },
    "scatteri": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22348,9 +22856,7 @@
    },
    "spike": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22359,9 +22865,7 @@
    },
    "tsline": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22370,11 +22874,38 @@
    },
    "tsrline": {
     "dash_message": "",
-    "dash_note": [
-     "mlabalignment()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   }
+  },
+  "mlabalignment(top)+immlabel": {
+   "pcarrowi": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": true,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "pci": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "scatteri": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": true,
     "twoway_message": "",
     "twoway_notes": [],
     "twoway_rc": 0
@@ -22639,9 +23170,7 @@
   "mlabjustification(right)": {
    "area": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22650,9 +23179,7 @@
    },
    "bar": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22661,9 +23188,7 @@
    },
    "connected": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22683,9 +23208,7 @@
    },
    "contourline": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22694,9 +23217,7 @@
    },
    "dot": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22705,9 +23226,7 @@
    },
    "dropline": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22716,9 +23235,7 @@
    },
    "fpfit": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22727,9 +23244,7 @@
    },
    "fpfitci": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22738,9 +23253,7 @@
    },
    "function": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22749,9 +23262,7 @@
    },
    "histogram": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22760,9 +23271,7 @@
    },
    "kdensity": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22771,9 +23280,7 @@
    },
    "lfit": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22782,9 +23289,7 @@
    },
    "lfitci": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22793,9 +23298,7 @@
    },
    "line": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22804,9 +23307,7 @@
    },
    "lowess": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22815,9 +23316,7 @@
    },
    "lpoly": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22826,9 +23325,7 @@
    },
    "lpolyci": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22837,9 +23334,7 @@
    },
    "mband": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22848,9 +23343,7 @@
    },
    "mspline": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22859,9 +23352,7 @@
    },
    "pcarrow": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22870,9 +23361,7 @@
    },
    "pcarrowi": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22881,9 +23370,7 @@
    },
    "pcbarrow": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22892,9 +23379,7 @@
    },
    "pccapsym": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22903,9 +23388,7 @@
    },
    "pci": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22914,9 +23397,7 @@
    },
    "pcscatter": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22925,9 +23406,7 @@
    },
    "pcspike": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22936,9 +23415,7 @@
    },
    "qfit": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22947,9 +23424,7 @@
    },
    "qfitci": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22958,9 +23433,7 @@
    },
    "rarea": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22969,9 +23442,7 @@
    },
    "rbar": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22980,9 +23451,7 @@
    },
    "rcap": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -22991,9 +23460,7 @@
    },
    "rcapsym": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -23002,9 +23469,7 @@
    },
    "rconnected": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -23013,9 +23478,7 @@
    },
    "rline": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -23024,9 +23487,7 @@
    },
    "rpcap": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -23035,9 +23496,7 @@
    },
    "rpspike": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -23046,9 +23505,7 @@
    },
    "rscatter": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -23057,9 +23514,7 @@
    },
    "rspike": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -23068,9 +23523,7 @@
    },
    "scatter": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -23079,9 +23532,7 @@
    },
    "scatteri": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -23090,9 +23541,7 @@
    },
    "spike": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -23101,9 +23550,7 @@
    },
    "tsline": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -23112,11 +23559,38 @@
    },
    "tsrline": {
     "dash_message": "",
-    "dash_note": [
-     "mlabjustification()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   }
+  },
+  "mlabjustification(right)+immlabel": {
+   "pcarrowi": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": true,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "pci": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "scatteri": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": true,
     "twoway_message": "",
     "twoway_notes": [],
     "twoway_rc": 0
@@ -36163,12 +36637,10 @@
     "twoway_rc": 0
    }
   },
-  "zvarlabel(Z)": {
+  "zvarlabel(Weight)": {
    "area": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36177,9 +36649,7 @@
    },
    "bar": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36188,9 +36658,7 @@
    },
    "connected": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36208,9 +36676,7 @@
    },
    "contourline": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36219,9 +36685,7 @@
    },
    "dot": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36230,9 +36694,7 @@
    },
    "dropline": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36241,9 +36703,7 @@
    },
    "fpfit": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36252,9 +36712,7 @@
    },
    "fpfitci": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36263,9 +36721,7 @@
    },
    "function": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36274,9 +36730,7 @@
    },
    "histogram": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36285,9 +36739,7 @@
    },
    "kdensity": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36296,9 +36748,7 @@
    },
    "lfit": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36307,9 +36757,7 @@
    },
    "lfitci": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36318,9 +36766,7 @@
    },
    "line": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36329,9 +36775,7 @@
    },
    "lowess": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36340,9 +36784,7 @@
    },
    "lpoly": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36351,9 +36793,7 @@
    },
    "lpolyci": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36362,9 +36802,7 @@
    },
    "mband": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36373,9 +36811,7 @@
    },
    "mspline": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36384,9 +36820,7 @@
    },
    "pcarrow": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36395,9 +36829,7 @@
    },
    "pcarrowi": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36406,9 +36838,7 @@
    },
    "pcbarrow": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36417,9 +36847,7 @@
    },
    "pccapsym": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36428,9 +36856,7 @@
    },
    "pci": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36439,9 +36865,7 @@
    },
    "pcscatter": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36450,9 +36874,7 @@
    },
    "pcspike": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36461,9 +36883,7 @@
    },
    "qfit": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36472,9 +36892,7 @@
    },
    "qfitci": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36483,9 +36901,7 @@
    },
    "rarea": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36494,9 +36910,7 @@
    },
    "rbar": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36505,9 +36919,7 @@
    },
    "rcap": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36516,9 +36928,7 @@
    },
    "rcapsym": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36527,9 +36937,7 @@
    },
    "rconnected": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36538,9 +36946,7 @@
    },
    "rline": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36549,9 +36955,7 @@
    },
    "rpcap": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36560,9 +36964,7 @@
    },
    "rpspike": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36571,9 +36973,7 @@
    },
    "rscatter": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36582,9 +36982,7 @@
    },
    "rspike": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36593,9 +36991,7 @@
    },
    "scatter": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36604,9 +37000,7 @@
    },
    "scatteri": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36615,9 +37009,7 @@
    },
    "spike": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36626,9 +37018,7 @@
    },
    "tsline": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36637,9 +37027,405 @@
    },
    "tsrline": {
     "dash_message": "",
-    "dash_note": [
-     "zvarlabel()"
-    ],
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   }
+  },
+  "zvarlabel(Z)": {
+   "area": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "bar": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "connected": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "contour": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": true,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "contourline": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "dot": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "dropline": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "fpfit": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "fpfitci": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "function": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "histogram": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "kdensity": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "lfit": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "lfitci": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "line": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "lowess": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "lpoly": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "lpolyci": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "mband": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "mspline": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "pcarrow": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "pcarrowi": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "pcbarrow": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "pccapsym": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "pci": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "pcscatter": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "pcspike": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "qfit": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "qfitci": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "rarea": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "rbar": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "rcap": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "rcapsym": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "rconnected": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "rline": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "rpcap": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "rpspike": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "rscatter": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "rspike": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "scatter": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "scatteri": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "spike": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "tsline": {
+    "dash_message": "",
+    "dash_note": [],
+    "dash_rc": 0,
+    "twoway_draws": false,
+    "twoway_message": "",
+    "twoway_notes": [],
+    "twoway_rc": 0
+   },
+   "tsrline": {
+    "dash_message": "",
+    "dash_note": [],
     "dash_rc": 0,
     "twoway_draws": false,
     "twoway_message": "",
@@ -36826,6 +37612,45 @@
    "dash_rc": 0,
    "option": "xscale",
    "suboption": "nolog",
+   "twoway_draws": false,
+   "twoway_message": "",
+   "twoway_notes": [],
+   "twoway_rc": 0
+  },
+  "xscale(noreverse)": {
+   "base": "scatter mpg weight,",
+   "cmd": "scatter mpg weight, xscale(noreverse)",
+   "dash_message": "",
+   "dash_notes": [],
+   "dash_rc": 0,
+   "option": "xscale",
+   "suboption": "noreverse",
+   "twoway_draws": false,
+   "twoway_message": "",
+   "twoway_notes": [],
+   "twoway_rc": 0
+  },
+  "xscale(ring(1))": {
+   "base": "scatter mpg weight,",
+   "cmd": "scatter mpg weight, xscale(ring(1))",
+   "dash_message": "",
+   "dash_notes": [],
+   "dash_rc": 0,
+   "option": "xscale",
+   "suboption": "ring",
+   "twoway_draws": false,
+   "twoway_message": "",
+   "twoway_notes": [],
+   "twoway_rc": 0
+  },
+  "xscale(ring(3))": {
+   "base": "scatter mpg weight,",
+   "cmd": "scatter mpg weight, xscale(ring(3))",
+   "dash_message": "",
+   "dash_notes": [],
+   "dash_rc": 0,
+   "option": "xscale",
+   "suboption": "ring",
    "twoway_draws": false,
    "twoway_message": "",
    "twoway_notes": [],

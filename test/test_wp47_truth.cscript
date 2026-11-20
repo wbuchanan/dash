@@ -1041,7 +1041,10 @@ if inlist("`only'", "", "S05") & `: list posof "S05" in w47_run' {
     // Q4705-3: mlabalignment() and mlabjustification() with marker labels
     // (twoway draws the label box moved: noted_option_truth.json
     // mlabalignment(top)+mlabel) are written and not named; without
-    // labels twoway draws nothing different and dash still names them.
+    // labels twoway draws nothing different and prints nothing.
+    // Flipped (D80 batch 1): without labels dash named them; it takes
+    // them in silence now, as twoway does (noted_option_truth.json
+    // mlabalignment(top); test_wp49_truth.cscript S3B1-4).
     // ------------------------------------------------------------
     _q4704_run t1 "scatter mpg weight in 1/10, mlabel(make) mlabalignment(top) mlabjustification(right)"
     cert_log_has "${q4704_dir}/q4704_t1.log", needle("unsupported option")
@@ -1052,13 +1055,16 @@ if inlist("`only'", "", "S05") & `: list posof "S05" in w47_run' {
     }
     _q4704_run t2 "scatter mpg weight in 1/10, mlabalignment(top)"
     cert_log_has "${q4704_dir}/q4704_t2.log", needle("unsupported option(s): mlabalignment()")
-    _w47_expect Q4705-3 "(${q4704_rc_t2} == 0 & r(found) == 1)" "mlabalignment(top) without labels: rc ${q4704_rc_t2}, not named"
-    _w47_done Q4705-3 "mlabalignment() and mlabjustification() drawn with marker labels, named without"
+    _w47_expect Q4705-3 "(${q4704_rc_t2} == 0 & r(found) == 0)" "mlabalignment(top) without labels: rc ${q4704_rc_t2}, or named"
+    _w47_done Q4705-3 "mlabalignment() and mlabjustification() drawn with marker labels, taken in silence without"
 
     // ------------------------------------------------------------
     // Q4705-4: contour's zvarlabel() titles its key (twoway: ZV01, the
     // title Z where gz was); dash writes it and names it on contour no
-    // longer; on scatter twoway draws nothing different, and it is named.
+    // longer; on scatter twoway draws nothing different and prints
+    // nothing.  Flipped (D80 batch 1): dash named it on scatter; it is
+    // taken in silence now (the tw_silent table's zvarlabel row,
+    // noted_option_truth.json zvarlabel(Z), zvarlabel(Weight)).
     // ------------------------------------------------------------
     _q4704_run u1 "contour mpg weight length, zvarlabel(Z)"
     cert_log_has "${q4704_dir}/q4704_u1.log", needle("unsupported option")
@@ -1069,8 +1075,8 @@ if inlist("`only'", "", "S05") & `: list posof "S05" in w47_run' {
     }
     _q4704_run u2 "scatter mpg weight in 1/10, zvarlabel(Z)"
     cert_log_has "${q4704_dir}/q4704_u2.log", needle("unsupported option(s): zvarlabel()")
-    _w47_expect Q4705-4 "(${q4704_rc_u2} == 0 & r(found) == 1)" "scatter zvarlabel(Z): rc ${q4704_rc_u2}, not named"
-    _w47_done Q4705-4 "contour's zvarlabel() drawn as its key title; named off contour"
+    _w47_expect Q4705-4 "(${q4704_rc_u2} == 0 & r(found) == 0)" "scatter zvarlabel(Z): rc ${q4704_rc_u2}, or named"
+    _w47_done Q4705-4 "contour's zvarlabel() drawn as its key title; taken in silence off contour"
 
     python:
 from sfi import Macro as _q4705_M

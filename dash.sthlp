@@ -1154,8 +1154,8 @@ there, is an invalid point.  The literal is read as data and never run.
     drawn and not named (see {help dash##colorvar:colorvar()} for the three
     graph options and {cmd:kernel()}); of the graph-wide ones, the
     graph-wide settings the Unsupported list names ({cmd:titling},
-    {cmd:copyscheme}, {cmd:logging} and the others there) are named in the
-    note
+    {cmd:copyscheme}, {cmd:logging} and the others there) are taken in
+    silence or named as that list says
     (see {help dash##unsupported:Unsupported Stata twoway options}).
     An option written in upper case -- {cmd:ATOBS}, {cmd:MCOLOR(red)},
     {cmd:Title(x)}, and {cmd:dash}'s own {cmd:HOVER()} -- is no option,
@@ -8355,9 +8355,15 @@ in either direction.
     {cmd:mlabalignment()} and {cmd:mlabjustification()} on a plot without
     marker labels, where {cmd:twoway} draws nothing different with them.
     {cmd:dash} draws each plot as it draws it without them.  It takes
-    {opt back}, {opt onepanel}, {opt heatlabel} on {cmd:contourline} and
-    {opt zvarformat()} on {cmd:contourline} in silence, as {cmd:twoway}
-    takes them, and names the others.
+    {opt back}, {opt onepanel}, {opt heatlabel} on {cmd:contourline},
+    {opt zvarformat()} on {cmd:contourline}, {cmd:zvarlabel()} off
+    {cmd:contour}, and {cmd:mlabalignment()} and
+    {cmd:mlabjustification()} without marker labels off {cmd:contour} in
+    silence (the labels {cmd:scatteri}, {cmd:pci} and {cmd:pcarrowi} are
+    given in their list are marker labels), as {cmd:twoway} takes them --
+    a word the label layout's class
+    does not know, such as {cmd:mlabalignment(bogus)}, printing
+    {cmd:twoway}'s note -- and names the others.
 
 {phang2}{ul:Graph-wide settings.}
     {opt below}, {opt copyscheme}, {opt logging},
@@ -8366,7 +8372,12 @@ in either direction.
     {cmd:twoway}'s graph object with nothing for {cmd:dash} to draw; it
     takes them in silence where {cmd:twoway} draws nothing different with
     them -- on every type but {cmd:contour}, and {cmd:below} off the
-    {cmd:ci} fits as well -- and names them on those; {cmd:notitling} with a title, subtitle, note or caption is
+    {cmd:ci} fits as well -- and names them on those.  Given after the
+    plot groups' comma they, and {opt omitallmiss}, {opt omitdupmiss}
+    and {opt omitnothing}, are taken in silence too, as {cmd:twoway}
+    draws nothing different with them there; {opt omitanymiss} there is
+    named, as {cmd:twoway} applies it to a plot of several y.
+    {cmd:notitling} with a title, subtitle, note or caption is
     refused as {cmd:twoway} refuses it.  {cmd:maxaxes()} is checked as {cmd:twoway} checks it -- a
     value that is no integer, or an axis numbered above it, is refused --
     and is otherwise taken in silence.
@@ -8414,7 +8425,8 @@ in either direction.
     {cmd:legend(orientation(vertical))}, {cmd:legend(nodrawview)},
     {cmd:legend(styleonly)}, {cmd:title("T", angle(45))},
     {cmd:title("T", astextbox)}, {cmd:text(30 3000 "x", angle(45))},
-    {cmd:xscale(nolog)}, {cmd:yscale(noreverse)}, {cmd:yscale(ring(3))},
+    {cmd:xscale(nolog)}, {cmd:xscale(noreverse)}, {cmd:xscale(ring(3))},
+    {cmd:yscale(noreverse)}, {cmd:yscale(ring(3))},
     {cmd:ylabel(.1(.1).5, labelkeepleadingzero)},
     {cmd:by(foreign, spacers(ring(2)))} and {cmd:subtitle(, width(20))}
     under {cmd:by()}): each {cmd:twoway} draws the same picture with and
