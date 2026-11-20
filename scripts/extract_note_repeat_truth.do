@@ -219,8 +219,11 @@ _zr_probe repeat lalign(bogus)|by2_second_only 0 (scatter mpg weight) (scatter t
 * A Total panel, and two plots with one colour two options name.
 _zr_probe repeat lalign(bogus)|by2_total 0 scatter mpg weight, by(foreign, total) lalign(bogus)
 _zr_probe repeat mcolor_lcolor|two_plots 0 (scatter mpg weight, mcolor(bogus)) (line mpg weight, sort lcolor(bogus)),
+* An area style on two area plots.
+_zr_probe repeat astyle(bogus)|one 0 area mpg weight, sort astyle(bogus)
+_zr_probe repeat astyle(bogus)|two_plots 0 (area mpg weight, sort astyle(bogus)) (area trunk weight, sort astyle(bogus)),
 * The graph options.
-foreach o in "legend(ring(x))" "title(T, position(13))" "xlabel(, labcolor(bogus))" "plotregion(color(bogus))" "graphregion(color(bogus))" "xtitle(X, color(bogus))" "legend(color(bogus))" "note(N, size(bogus))" {
+foreach o in "legend(ring(x))" "title(T, position(13))" "xlabel(, labcolor(bogus))" "plotregion(color(bogus))" "graphregion(color(bogus))" "xtitle(X, color(bogus))" "legend(color(bogus))" "note(N, size(bogus))" "plotregion(margin(bogus))" {
     local id : subinstr local o " " "", all
     _zr_probe repeat `id'|one 0 scatter mpg weight, `o'
     _zr_probe repeat `id'|two_plots 0 (scatter mpg weight) (scatter trunk weight), `o'

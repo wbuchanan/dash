@@ -39,6 +39,8 @@ The audit of every name the worker reaches (``_WORKER_AUDIT``; verdicts):
   only after the build |
 | ``_DASH_NOTED`` (via notes) | GIL-atomic ``in``/``add``; at worst a note
   twice |
+| ``_DASH_NOTE_PLACE`` (D80 batch 7, via notes) | a ``threading.local``:
+  each thread its own place, never shared |
 | ``_fmt_cache`` | GIL-atomic get/set of equal transforms |
 | ``_DASH_STATE.memo`` | every get and put under ``memo_lock`` (S46) |
 | ``warnings`` | ``_DashWarnings``: dash's catch_warnings blocks serialised |
@@ -79,6 +81,8 @@ _LFIT = {"type": "lfit", "yvar": "mpg", "xvar": "weight", "options": {}}
 _WORKER_AUDIT = {
     "_DASH_CTX", "_DASH_MAPPER", "_DASH_SCHEME", "_DASH_STATE",
     "_DASH_NOTED", "_fmt_cache", "warnings",
+    # D80 batch 7: the notes' place, a threading.local (each thread its own).
+    "_DASH_NOTE_PLACE",
     "_slot", "_df_ref", "_agg_srcs", "_fgvals", "_owner_rows",
     "_kpi_defs", "_kpi_divs", "_kpi_qual_rows", "_date_vars",
     # WP-31 H2l: _shared_pos became _shared_pos_of, one position map per

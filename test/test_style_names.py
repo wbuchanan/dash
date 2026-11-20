@@ -192,7 +192,12 @@ class TestTheNote:
                          mode)
         want = ("dash: named style bogus not found in class areastyle, "
                 "default attributes used")
-        assert [n for n in notes if "named style" in n] == [want]
+        # Flipped (D80 batch 7): twoway prints a plot's note once a plot
+        # (note_repeat_truth.json repeat astyle(bogus)|two_plots: two
+        # lines), so the second layer's copy is printed too, numbered for
+        # the note channel.
+        assert sorted(n for n in notes if "named style" in n) == [
+            "dash twoway#2: " + want[len("dash: "):], want]
 
     def test_known_not_drawn_is_named(self, mode):
         rs, notes = _draw(plot_for("scatter", {"pstyle": "fpall"}),

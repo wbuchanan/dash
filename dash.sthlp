@@ -1208,7 +1208,8 @@ there, is an invalid point.  The literal is read as data and never run.
     nothing -- is printed as {cmd:twoway} prints its notes: one line,
     {cmd:(note: dash:} ...{cmd:)}, in text colour, shown under
     {cmd:quietly} and {cmd:set output error} and hidden by {cmd:capture}.
-    A note is printed once per command however often it arises, never
+    A note in {cmd:dash}'s own words is printed once per command however
+    often it arises; every note never
     names a file or a line of {cmd:dash}'s own code, and is neither hidden
     nor made an error by a Python {cmd:warnings} filter or by
     {cmd:PYTHONWARNINGS}; other packages' Python warnings still follow
@@ -1224,7 +1225,14 @@ there, is an invalid point.  The literal is read as data and never run.
     {cmd:twoway} prints it: twice for a {cmd:title()} or {cmd:legend()}
     position that is not a clock position, and for a word in
     {cmd:scale()}, {cmd:xsize()} or {cmd:ysize()} the second line naming
-    the default {cmd:twoway} draws instead (1, or 5 inches).
+    the default {cmd:twoway} draws instead (1, or 5 inches).  The
+    named-style notes for a plot's {cmd:lalign()}, {cmd:mlalign()},
+    {cmd:dlalign()}, {cmd:lstyle()}, {cmd:mstyle()}, {cmd:astyle()} and
+    {cmd:msize()}, and for a graph's {cmd:note()} size, axis label colour,
+    axis title colour, {cmd:legend()} colour and
+    {cmd:plotregion(margin())}, are printed once each {cmd:by()}
+    panel and, a plot's, once each plot, as {cmd:twoway} repeats them; a
+    plot of several y variables is one plot.
 
 {phang2}
     The note names option {it:names}, never the values supplied, each as

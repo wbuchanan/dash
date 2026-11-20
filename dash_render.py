@@ -31117,23 +31117,86 @@ def _dash_note_scope(sfi=None):
 #: ``_DASH_NOTED = set()`` written out beside these helpers.
 _DASH_NOTED: set = set()
 
+#: D80 batch 7: where the notes raised next are raised -- the by() panel
+#: (``panel``) and the twoway plot (``plot``, the plot group a layer of
+#: several y belongs to) -- set by the render loops through
+#: :func:`_dash_note_place` and read by :func:`_dash_warn_once`.  Each
+#: thread its own (the served app builds a session's figures on one
+#: thread), so no place is shared across sessions.  The generated app gets
+#: its own, written out beside ``_DASH_NOTED``.
+_DASH_NOTE_PLACE = __import__("threading").local()
+
+
+def _dash_note_place(**where):
+    """Set the place (``panel=``, ``plot=``) the notes raised next belong to;
+    ``None`` clears it (D80 batch 7, :data:`_DASH_NOTE_PLACE`)."""
+    for k, v in where.items():
+        setattr(_DASH_NOTE_PLACE, k, v)
+
 
 def _dash_reset_notes():
     """Forget the notes of the previous render.
 
     Called at the top of ``DashRenderer.render()`` and of the served app's
     ``make_document``.  ``clear()``, not a rebinding, so the copy of this
-    function in the generated app works on that module's own set.
+    function in the generated app works on that module's own set.  The
+    place is cleared too (D80 batch 7).
     """
     _DASH_NOTED.clear()
+    _DASH_NOTE_PLACE.panel = None
+    _DASH_NOTE_PLACE.plot = None
 
 
 def _dash_warn_once(key, message, stacklevel=4):
-    """``warnings.warn(message)`` unless *key* was already raised this render."""
-    if key in _DASH_NOTED:
+    """``warnings.warn(message)`` unless *key* was already raised this render.
+
+    D80 batch 7: a note in twoway's own words (``named style <x> not found
+    in class <c>, default attributes used`` and ``<c> not found in scheme,
+    ...``) is raised once a by() panel and once a twoway plot, as twoway
+    prints it (note_repeat_truth.json repeat: by(foreign) prints each note
+    twice its count, by(rep78) five times, two plots twice, two y of one
+    plot once).  Its key is held with the place :func:`_dash_note_place`
+    set; raised outside a plot, it is not raised again where a plot of the
+    same panel raised it, nor a plot's where the panel raised it outside
+    one, and likewise a panel's where the graph raised it outside its
+    panels (plotregion(margin(bogus)) under by()).  Each copy of one sentence after the first is written ``dash
+    twoway#<n>: ``, so the note channel, which prints equal texts once,
+    prints every copy.  Any other note is raised once a render."""
+    import re
+    m = re.match(r"dash(?: twoway#[0-9]+)?: ((?:named style .* not found "
+                 r"in class \S+|[a-z]+ not found in scheme), default "
+                 r"attributes used)$", str(message))
+    if m is None:
+        if key in _DASH_NOTED:
+            return
+        _DASH_NOTED.add(key)
+        warnings.warn(message, UserWarning, stacklevel=stacklevel)
         return
-    _DASH_NOTED.add(key)
-    warnings.warn(message, UserWarning, stacklevel=stacklevel)
+    panel = getattr(_DASH_NOTE_PLACE, "panel", None)
+    plot = getattr(_DASH_NOTE_PLACE, "plot", None)
+    if ("@", key, panel, plot) in _DASH_NOTED \
+            or ("@", key, panel, None) in _DASH_NOTED \
+            or (plot is None and ("@", key, panel, "*") in _DASH_NOTED):
+        return
+    # A key the graph raised outside its panels is not raised again in a
+    # panel, nor one a panel raised outside them (as before batch 7).
+    if panel is not None and (("@", key, None, None) in _DASH_NOTED
+                              or ("@", key, None, "*") in _DASH_NOTED):
+        return
+    if panel is None and plot is None and ("@", key, "*", "*") in _DASH_NOTED:
+        return
+    _DASH_NOTED.add(("@", key, panel, plot))
+    if plot is not None:
+        _DASH_NOTED.add(("@", key, panel, "*"))
+    if panel is not None:
+        _DASH_NOTED.add(("@", key, "*", "*"))
+    text = m.group(1)
+    n = 1
+    while ("#", text, n) in _DASH_NOTED:
+        n += 1
+    _DASH_NOTED.add(("#", text, n))
+    warnings.warn(("dash: " if n == 1 else "dash twoway#%d: " % n) + text,
+                  UserWarning, stacklevel=stacklevel)
 
 
 # WP-47 (basic:PT-6, basic:PT-5): the smallest size a marker that paints
@@ -80808,7 +80871,12 @@ class DashRenderer:
                                          name="dash_empty_graph"))
             # ... and no axis: twoway draws none (WP-35 plot:PT-4).
             _dash_hide_empty_axes(fig)
+        # D80 batch 7: a twoway plot's notes are its own, once a plot; the
+        # later y of a plot of several (dash.ado's seg_y) are that plot.
+        _note_seg = 0
         for pi, plot in enumerate(plots):
+            _note_seg += 0 if plot.get("seg_y") else 1
+            _dash_note_place(plot=_note_seg)
             ptype = plot.get("type", "scatter")
             pxvar = plot.get("xvar", xvar)
             popts = plot.get("options", {})
@@ -81167,6 +81235,7 @@ class DashRenderer:
             # in the layer: its legend item draws the fill and the stroke.
             _layer_renderers.extend(
                 _dash_stroke_outlines(fig, _layer_renderers))
+        _dash_note_place(plot=None)
 
         # z options apply to this graph's colour key only (GAPS2 X2); reset
         # before the next figure builds so a titled key does not leak its
@@ -82309,6 +82378,8 @@ class DashRenderer:
                     shared_src_render = self.sources.get(name)
                     masks_render      = self._facet_masks.get(name, [])
                     for panel_idx_r, (fkey, label) in enumerate(self._facet_map[name]):
+                        # D80 batch 7: twoway prints each note once a panel.
+                        _dash_note_place(panel=panel_idx_r)
                         if shared_src_render is not None and name in link_names:
                             src = shared_src_render
                             if panel_idx_r < len(masks_render):
@@ -82369,6 +82440,7 @@ class DashRenderer:
                             raise RuntimeError(
                                 f"dash_render: failed to build facet figure '{fkey}': {exc}"
                             ) from exc
+                    _dash_note_place(panel=None)
                     # twoway draws a by() graph's panels on one scale per axis,
                     # over all their data, unless rescaled; one range object is
                     # shared, then the panels are ticked on it
@@ -85881,7 +85953,9 @@ class ServerAppBuilder:
                 "# The style notes already raised this document, keyed",
                 "# (option, value, what); _dash_reset_notes clears it at the",
                 "# top of make_document, as DashRenderer.render() does.",
-                "_DASH_NOTED = set()", "",
+                "_DASH_NOTED = set()",
+                "# D80 batch 7: the place the notes raised next belong to.",
+                "_DASH_NOTE_PLACE = __import__('threading').local()", "",
                 # WP-47 basic:PT-6: the marker size floor and the words.
                 "_DASH_MIN_MARKER_PX = %r" % (_DASH_MIN_MARKER_PX,),
                 "_DASH_STROKE_ALIGNS = %r" % (_DASH_STROKE_ALIGNS,),
@@ -85908,6 +85982,7 @@ class ServerAppBuilder:
                     # once-per-render set's helpers, and the graph-level
                     # colour and proportion readers the figure block calls.
                     _dash_style_note, _dash_warn_once, _dash_reset_notes,
+                    _dash_note_place,
                     # WP-47 basic:PT-6: the outline alignment's rule.
                     _dash_stroke_grow, _dash_stroke_align,
                     # WP-47 PIC-2: the marker shapes' defs.
@@ -88210,6 +88285,9 @@ class ServerAppBuilder:
             "        body, called once per panel, is the only way the panels",
             "        can be the graph.",
             '        """',
+            "        # D80 batch 7: twoway prints each note once a by() panel.",
+            "        _dash_note_place(panel=(gname.split('__by__', 1)[1]",
+            "                                if '__by__' in gname else None))",
             "        go = g.get('graph_options', {})",
             "        # WP-44 AX-14/AX-8: the axis options' style names.",
             "        go = _dash_axis_styles_expand(go, _dash_cur_scheme())",
@@ -88391,7 +88469,12 @@ class ServerAppBuilder:
             "                                         name='dash_empty_graph'))",
             "            # ... and no axis, as twoway draws none (WP-35 plot:PT-4).",
             '            _dash_hide_empty_axes(fig)',
+            "        # D80 batch 7: a twoway plot's notes are its own (seg_y:",
+            "        # the later y of a plot of several), as saved.",
+            "        _note_seg = 0",
             '        for pi, plot in enumerate(plots):',
+            "            _note_seg += 0 if plot.get('seg_y') else 1",
+            "            _dash_note_place(plot=_note_seg)",
             "            # Lower-cased, exactly as _dash_draw_layer and the saved",
             "            # renderer read it.  `hist' was re-spelled `histogram'",
             "            # here and there until WP-26 (TR-26.5): dash.ado writes",
@@ -88562,6 +88645,7 @@ class ServerAppBuilder:
             "                                   layer_rows=len(g_df),",
             "                                   all_missing=_dash_layer_all_missing(plot, g_df))",
             "",
+            "        _dash_note_place(plot=None)",
             "        # z options apply to this graph's colour key only",
             "        # (GAPS2 X2); reset before the next figure builds.",
             "        _dash_cur_mapper().z_options = {}",
@@ -88854,6 +88938,7 @@ class ServerAppBuilder:
             "                _entries.append((_fname, _label))",
             "                _facet_group_vals[_fname] = (by_vars, _key)",
             "            _facet_map[gname] = _entries",
+            "            _dash_note_place(panel=None)",
             "            # twoway draws a by() graph's panels on one scale per",
             "            # axis unless rescaled, as the saved figure's are.",
             "            _dash_share_by_scales([figures[_f] for _f, _ in _entries",

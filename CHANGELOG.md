@@ -1232,6 +1232,14 @@ and now matches Stata.
   words by its first), where dash said "is not a recognised size";
   `msize(1e400)` draws `msize(0)`'s smallest ring in silence, as twoway
   draws it.
+- Partly fixed (D80 batch 7): a named-style note the renderer prints -- a
+  plot's `lalign()`, `mlalign()`, `dlalign()`, `lstyle()`, `mstyle()`,
+  `astyle()` or `msize()`, a graph's `note()` size, text colours or `plotregion(margin())`
+  -- is printed once each `by()` panel and once each plot, as twoway prints
+  it (a plot of several y is one plot); dash printed it once a graph. The notes dash.ado prints as it
+  reads the command (`connect()`, `recast()`, the label layout,
+  `legend(ring())`, a title's `position()`) are still printed once under
+  `by()`.
 
 ### New in WP-51
 

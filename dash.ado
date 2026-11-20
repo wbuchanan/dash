@@ -8580,7 +8580,13 @@ program define _dash_process_segment, rclass
             // A scatter y given a connect() element is connected (P1.8a).
             local _yt "`ptype'"
             if `"`_cn_types'"' != "" local _yt : word `_yi' of `_cn_types'
-            local seg_json `"`seg_json'{"type":"`_yt'"`_rcf',`vfields',"options":`_opts_json',"if_expr":"`_jif'","in_expr":"`_jin'"`_jsvf'}"'
+            // The later y of a plot of several are that one twoway plot,
+            // whose notes twoway prints once (D80 batch 7,
+            // note_repeat_truth.json repeat two_y): seg_y marks them for
+            // the renderer's note place (_dash_note_place).
+            local _jsy ""
+            if `_yi' > 1 local _jsy `","seg_y":`_yi'"'
+            local seg_json `"`seg_json'{"type":"`_yt'"`_rcf',`vfields',"options":`_opts_json',"if_expr":"`_jif'","in_expr":"`_jin'"`_jsvf'`_jsy'}"'
         }
     }
     else {

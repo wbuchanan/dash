@@ -10995,8 +10995,11 @@ if inlist("`only'", "", "S47") & `: list posof "S47" in w30_run' {
     local drc = r(rc)
     _s36_count "`s47log'" "named style bogus not found in class margin, default attributes used"
     local nn = r(n)
-    _w30_expect RM-25 "(`drc' == 0 & `nn' == 1)" "rc `drc', notes `nn'"
-    _w30_done RM-25 "plotregion(margin(bogus)) prints twoway's note once"
+    // Flipped (D80 batch 7): under by(foreign) twoway prints the note
+    // once a panel, twice (note_repeat_truth.json repeat
+    // plotregion(margin(bogus))|by2), and dash now does; it was once.
+    _w30_expect RM-25 "(`drc' == 0 & `nn' == 2)" "rc `drc', notes `nn'"
+    _w30_done RM-25 "by(foreign) plotregion(margin(bogus)) prints twoway's note once a panel"
     // RM-24: after a served move and a saved (node) move, the margins
     // and the inner box follow the kept rows as twoway's if graph draws them.
     global S21_WORK "`w30_work'/s47m"

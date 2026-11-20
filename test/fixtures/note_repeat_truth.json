@@ -1,8 +1,8 @@
 {
  "_meta": {
   "born_date": "04 Nov 2026",
-  "dash_commit": "2b22581e706e745fc1594fa5b90dce13582b07dc",
-  "extracted": "20 Nov 2026 17:07:48",
+  "dash_commit": "af8414baeb6667732295723d0f754c4141bf9d36",
+  "extracted": "20 Nov 2026 17:33:18",
   "keys": "layout: <type>|<bare or lab>|<option>; recast: base-<type> (the pictures) and <source>-<words>; msize: <type>|<value>; repeat: <option>|<place> (one, two_y, two_plots, by2 = by(foreign), by5 = by(rep78), by2_two_plots, second_only, by2_total = by(foreign, total))",
   "notes": "every (note: line twoway prints, in order, as printed; equal_to: the base probe whose SVG equals the probe's, <desc> and ids aside",
   "scheme": "stcolor",
@@ -1922,6 +1922,23 @@
   }
  },
  "repeat": {
+  "astyle(bogus)|one": {
+   "cmd": "area mpg weight, sort astyle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class areastyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "astyle(bogus)|two_plots": {
+   "cmd": "(area mpg weight, sort astyle(bogus)) (area trunk weight, sort astyle(bogus)),",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class areastyle, default attributes used)",
+    "(note:  named style bogus not found in class areastyle, default attributes used)"
+   ],
+   "rc": 0
+  },
   "by_legend_ring|by2": {
    "cmd": "scatter mpg weight, by(foreign, legend(ring(x)))",
    "message": "",
@@ -3260,6 +3277,43 @@
    "notes": [
     "(note:  named style bogus not found in class color, default attributes used)",
     "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "plotregion(margin(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) plotregion(margin(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class margin, default attributes used)",
+    "(note:  named style bogus not found in class margin, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "plotregion(margin(bogus))|by5": {
+   "cmd": "scatter mpg weight, by(rep78) plotregion(margin(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class margin, default attributes used)",
+    "(note:  named style bogus not found in class margin, default attributes used)",
+    "(note:  named style bogus not found in class margin, default attributes used)",
+    "(note:  named style bogus not found in class margin, default attributes used)",
+    "(note:  named style bogus not found in class margin, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "plotregion(margin(bogus))|one": {
+   "cmd": "scatter mpg weight, plotregion(margin(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class margin, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "plotregion(margin(bogus))|two_plots": {
+   "cmd": "(scatter mpg weight) (scatter trunk weight), plotregion(margin(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class margin, default attributes used)"
    ],
    "rc": 0
   },

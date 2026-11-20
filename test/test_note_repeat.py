@@ -249,3 +249,135 @@ class TestMsize:
         assert _marker(fig) == _marker(fig0)
         assert not [n for n in notes if "msize" in n or "symbolsize" in n], \
             notes
+
+
+# ===========================================================================
+# repeat: a note once a by() panel and once a twoway plot
+# ===========================================================================
+
+def _saved_go(plots, go=None):
+    """The saved page's warnings for *plots* under graph options *go*."""
+    import warnings
+    import test_mode_parity as tp
+    from conftest import render_models
+    _, sp, dp = tov._write(tp._spec(plots, None, go))
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        r = dr.DashRenderer(sp, dp)
+        render_models(r)
+    return sorted(str(w.message) for w in caught)
+
+
+#: The places the fixture measures that the test data draws: one plot,
+#: two y of one plot (dash.ado marks the second y ``seg_y``), two plots,
+#: the second of two, under by(foreign), its Total panel added.
+def _plots(place, opts):
+    o = dict(opts)
+    second = dict(o)
+    return {
+        "one": [plot_for("scatter", o)],
+        "two_y": [plot_for("scatter", o),
+                  plot_for("scatter", second, yvar="price", seg_y=2)],
+        "two_plots": [plot_for("scatter", o),
+                      plot_for("scatter", second, yvar="price")],
+        "second_only": [plot_for("scatter", {}),
+                        plot_for("scatter", second, yvar="price")],
+    }[place.replace("by2_", "").replace("by2", "one")
+      .replace("total", "one")]
+
+
+def _go(place):
+    if place == "by2_total":
+        return {"by": "foreign, total"}
+    return {"by": "foreign"} if place.startswith("by2") else None
+
+
+#: The plot options whose note dash prints as many times as twoway on one
+#: plot (D80 batch 1; the msize() marker reader, batch 7).
+_PLOT_FAMILIES = ("lalign(bogus)", "dlalign(bogus)", "mlalign(bogus)",
+                  "lstyle(bogus)", "mstyle(bogus)", "msize(bogus)")
+_PLOT_PLACES = ("one", "two_y", "two_plots", "by2", "by2_two_plots")
+
+
+def _repeat_cases():
+    out = []
+    for probe in _PLOT_FAMILIES:
+        for place in _PLOT_PLACES:
+            out.append(pytest.param(probe, place, id="%s-%s" % (probe, place)))
+    for place in ("second_only", "by2_second_only", "by2_total"):
+        out.append(pytest.param("lalign(bogus)", place,
+                                id="lalign(bogus)-%s" % place))
+    return out
+
+
+class TestRepeat:
+
+    def test_the_rule(self):
+        """Every note twoway prints for one graph it prints once a by()
+        panel, and a plot's note once a plot, not once a y."""
+        R = T["repeat"]
+        for k, row in R.items():
+            probe, place = k.split("|")
+            one = R.get("%s|one" % probe)
+            if one is None or place in ("one", "second_only"):
+                continue
+            n1 = len(one["notes"])
+            panels = {"by2": 2, "by5": 5, "by2_two_plots": 2,
+                      "by2_second_only": 2, "by2_total": 3}.get(place, 1)
+            plots = 2 if place in ("two_plots", "by2_two_plots") \
+                and probe.split("(")[0] not in (
+                    "legend", "title", "xlabel", "plotregion",
+                    "graphregion", "xtitle", "note") else 1
+            if place == "two_y" and probe in ("recast(bogus)",):
+                plots = 2  # recast() notes once a y (D80 batch 1)
+            assert len(row["notes"]) == n1 * panels * plots, k
+
+    @pytest.mark.parametrize("probe, place", _repeat_cases())
+    def test_twoways_count(self, probe, place):
+        name, value = probe[:-1].split("(", 1)
+        warns = _saved_go(_plots(place, {name: value}), _go(place))
+        assert tsv._lines(warns) == sorted(
+            T["repeat"]["%s|%s" % (probe, place)]["notes"]), warns
+
+    @pytest.mark.parametrize("probe, go", (
+        ("note(N,size(bogus))", {"note": "N, size(bogus)"}),
+        ("xlabel(,labcolor(bogus))", {"xlabel": ", labcolor(bogus)"}),
+        ("xtitle(X,color(bogus))", {"xtitle": "X, color(bogus)"}),
+        ("legend(color(bogus))", {"legend": "color(bogus)"}),
+        ("plotregion(margin(bogus))", {"plotregion": "margin(bogus)"})))
+    @pytest.mark.parametrize("place", ("one", "two_plots", "by2"))
+    def test_a_graph_options_note(self, probe, go, place):
+        """A graph option's note is printed once a by() panel and once
+        whatever the plots, as twoway prints it."""
+        g = dict(go)
+        if place == "by2":
+            g["by"] = "foreign"
+        warns = _saved_go(_plots(place, {}), g)
+        assert tsv._lines(warns) == sorted(
+            T["repeat"]["%s|%s" % (probe, place)]["notes"]), warns
+
+    @pytest.mark.parametrize("place", ("two_y", "two_plots", "by2",
+                                       "by2_two_plots"))
+    def test_served_as_saved(self, place):
+        _, _, std_w, srv_w = tov._both(
+            _plots(place, {"lalign": "bogus"}), _go(place))
+        assert tsv._lines(std_w) == tsv._lines(srv_w) == sorted(
+            T["repeat"]["lalign(bogus)|%s" % place]["notes"])
+
+    def test_each_copy_is_its_own_text(self):
+        """The note channel prints equal texts once (_dash_note_scope): the
+        copies of one sentence are numbered, so each is printed."""
+        warns = _saved_go(_plots("by2_two_plots", {"lalign": "bogus"}),
+                          _go("by2_two_plots"))
+        mine = [w for w in warns if "class alignstroke" in w]
+        assert len(mine) == len(set(mine)) == 8, mine
+
+    @pytest.mark.parametrize("place", ("one", "two_plots"))
+    def test_an_area_style(self, place):
+        o = {"astyle": "bogus"}
+        plots = [plot_for("area", o)] + (
+            [plot_for("area", dict(o), yvar="price")]
+            if place == "two_plots" else [])
+        warns = _saved_go(plots)
+        assert tsv._lines(warns) == sorted(
+            T["repeat"]["astyle(bogus)|%s" % place]["notes"]), warns

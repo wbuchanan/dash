@@ -494,5 +494,12 @@ class TestTheNotes:
                          scheme="s2color")
         _figs, msgs = tb._draw(mode, spec)
         notes = [m for m in msgs if "class margin" in m]
-        assert notes == ["dash: named style bogus not found in class margin, "
-                         "default attributes used"], msgs
+        # Flipped (D80 batch 7): twoway prints the note once a by() panel,
+        # twice under by(foreign) (note_repeat_truth.json repeat
+        # plotregion(margin(bogus))|by2), the second copy numbered for the
+        # note channel; it was once a graph.
+        assert sorted(notes) == [
+            "dash twoway#2: named style bogus not found in class margin, "
+            "default attributes used",
+            "dash: named style bogus not found in class margin, "
+            "default attributes used"], msgs
