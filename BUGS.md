@@ -6460,3 +6460,33 @@
   - Description: Measured 20nov2026 by D80 batch 7 (test/fixtures/note_repeat_truth.json recast equal_to): rline yl yh weight, recast(rbar rline), recast(rline rbar) and recast(rline bar), and pcspike mpg weight trunk turn, recast(pcarrow pcarrow), recast(pcarrow pcarrow pcspike) and recast(pcspike pcarrow pcarrow) are silent in twoway, as in dash, but their SVG equals none of the single-name pictures (rline recast(rbar), recast(bar); pcspike recast(pcarrow)), where recast(rline rcap) equals recast(rcap) and recast(rpcap rpcap) equals rpcap's own. dash draws the kept name's own picture.
   - Suggested fix: Diff each SVG against its single-name picture to find what the taken flag changes, then draw it.
   - Resolution: Not fixed because the difference was not yet read from the SVGs. Graded S3 (WP-51): a picture unlike twoway's for a value of several words.
+
+- [ ] Title: A marker key larger than its text beside a line or area key makes that key's row the marker's height; twoway's is symysize()
+  - File Names and Line Numbers: dash_render.py _dash_legend_key_boxes, _dash_key_painter
+  - Description: Measured 20nov2026 by D80 batch 7 (legend_keyrow_truth.json m_cols1_msz5): beside a marker key drawn at msize(*5), twoway draws a line key's row 172.8 units tall, symysize()'s height; dash makes the line key's row, and an area key's drawn box, the large marker's canvas height. It predates batch 7.
+  - Suggested fix: Size a line or area key's row from symysize() whatever the marker keys beside it, as twoway does.
+  - Resolution: Not fixed because it was noticed as batch 7's symysize() entry closed. Graded S3 (WP-51): a legend row taller than twoway's.
+
+- [ ] Title: Under by(), each panel's plot region is about 3 px narrower than twoway's at 1400 px
+  - File Names and Line Numbers: dash_render.py the by() outer y axis (_dash_by_side, the panels' borders)
+  - Description: Measured 20nov2026 by D80 batch 4 (headless Chrome, stcolor, by_layout_truth.json Y11): with the shared y title at twoway's place and gap, each panel's plot region is 557.0 px wide where twoway's is 560.9 (556.0 under Bokeh 3.8): dash's outer y axis spans 4.1 px more from its labels to the frame, and its right side holds 2.7 px more. dash's panels also start about 2.5 px left of twoway's (frame 140.95 against 143.45).
+  - Suggested fix: Take the outer y axis's span from the labels to the frame, and the right side's room, to twoway's.
+  - Resolution: Not fixed because it was noticed as batch 4's y title entry closed. Graded S3 (WP-51): a few px of each panel's width.
+
+- [ ] Title: At a page wider than its reference an axis's room is about 5 px more than twoway's at the drawn width
+  - File Names and Line Numbers: dash_render.py _dash_width_scale_entries, _DASH_WIDTH_SCALE_JS
+  - Description: Measured 20nov2026 by D80 batch 5 (headless Chrome, s2color): at a 1200 px window the plain y axis's room is 88 px where twoway's at that drawn width is about 83; at 528 px the room matches since batch 5. The excess predates batch 5.
+  - Suggested fix: Split the axis room's parts at two page widths and scale the part that grows too fast.
+  - Resolution: Not fixed because batch 5 measured the room under scale() at one page width. Graded S3 (WP-51): about 5 px of the axis room on a wide page.
+
+- [ ] Title: An axis title drawn as a side-panel Label sits about 6 px nearer the plot than a plain axis title
+  - File Names and Line Numbers: dash_render.py _dash_axis_title_label, _dash_axis_title_slot
+  - Description: Measured 20nov2026 by D80 batch 5 (headless Chrome): an axis title drawn as a side-panel Label, for box, margin(), width() or height(), has no standoff and none of BokehJS's axis padding, so it sits about 6 px nearer the plot than the same title drawn plain, where twoway keeps both at one distance.
+  - Suggested fix: Give the Label the plain title's standoff and padding.
+  - Resolution: Not fixed because it was noticed as batch 5's axis title entry closed. Graded S3 (WP-51): about 6 px of an axis title's place.
+
+- [ ] Title: An economist note without a title starts the plot about 7 px low, and its box has no padding
+  - File Names and Line Numbers: dash_render.py _dash_text_annotations (the in-band branch), _dash_band_note_room
+  - Description: Measured 20nov2026 by D80 batch 5 (headless Chrome, 384 px): under economist, note() with no title gives the note's row Bokeh's default 10 px standoff, so the frame starts 28 px down where twoway's room is the box alone, about 20.6 px; and the note box is 18 px tall against twoway's 20.6, having no padding (economist_truth.json).
+  - Suggested fix: Give the in-band note row no standoff when no title holds the band, and the box twoway's padding.
+  - Resolution: Not fixed because batch 5's entry was the title and note together. Graded S3 (WP-51): a few px of the economist band.
