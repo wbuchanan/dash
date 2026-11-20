@@ -4039,8 +4039,8 @@ end
 //   * lfitci, qfitci, lpolyci and fpfitci refuse them: "recastas() option
 //     not allowed" or "type() option not allowed", r(198);
 //   * dot ignores them in silence;
-//   * the value is one name for every y; one distinct word repeated is
-//     that word, any other multi-word value an unknown name;
+//   * the value is one name for every y; a value of several words is
+//     read by its class's flag names (below; D80 batches 1 and 7);
 //   * the name is read by the source's class (Stata's style/
 //     *type-*.style): yxtype, y2xtype (the yx eight and the range types),
 //     yxyxtype (the pc types) and functiontype (the yx eight and
@@ -4104,7 +4104,7 @@ program define _dash_recast_opt, sclass
         _dash_recast_named `_rc_word'
         exit
     }
-    // One value for every y: one distinct word, else an unknown name.
+    // One value for every y: the word (several words are read below).
     mata: st_local("_rc_v", length(uniqrows(tokens(st_local("_rc_r"))')) == 1 ? tokens(st_local("_rc_r"))[1] : st_local("_rc_r"))
     local _yx      "scatter line connected area bar spike dropline dot"
     local _rng     "rarea rbar rspike rcap rline rconnected rcapsym rscatter tsrline"
@@ -4136,27 +4136,50 @@ program define _dash_recast_opt, sclass
     else if "`_rc_class'" == "y2xtype" local _sp "`_sp_rng' scatter:7 line:4 connected:9 bar:3 area:4 spike:5 dropline:8 dot:3"
     else if "`_rc_class'" == "functiontype" local _sp "`_sp_yx' function:8"
     else local _sp "`_sp_yx'"
-    // A value of several words on a yx or function source is read as
-    // twoway's view reads it (D80 batch 1; recast_truth.json RM-, measured
-    // 20nov2026): scatter, line, connected and bar, at the minimums above,
-    // each take their first copy, and every other word and every second
-    // copy is kept as typed.  The kept words, one blank between them, are
-    // the name, read in full: recast(line bar area) draws area in silence,
-    // recast(line li) is the unknown name li.  With none kept, the words
-    // taken are the name run together in the order scatter, line,
-    // connected, bar (recast(bar line) is the unknown name linebar), or
-    // the one taken (recast(line line bar) draws line).
+    // A value of several words is read as twoway's view reads it, on
+    // every source (D80 batch 1 for yx and function, recast_truth.json
+    // RM-; D80 batch 7 for the range, pc and rp sources,
+    // note_repeat_truth.json recast, measured 20nov2026).  The class's
+    // flag names, at their minimums, each take their first copy, and
+    // every other word and every second copy is kept as typed.  The kept
+    // words, one blank between them, are the name, read in full:
+    // recast(line bar area) draws area in silence, recast(line li) is the
+    // unknown name li, rline recast(rline bar) draws bar.  With none kept,
+    // the words taken are the name run together in the flags' order
+    // (recast(bar line) is the unknown name linebar, pcspike
+    // recast(pcspike pcarrow) pcarrowpcspike, rpcap recast(rpcap rpspike)
+    // rpspikerpcap), or the one taken (recast(line line bar) draws line).
+    // The flags, in that order: yx and function scatter, line, connected,
+    // bar; range rscatter, rline, rconnected; pc pcarrow, pcbarrow,
+    // pcline, pcspike, pccapsym, pcscatter; rp rpspike, rpcap.
     local _rc_multi 0
     local _rc_mname ""
     mata: st_local("_rc_nw", strofreal(cols(tokens(st_local("_rc_r")))))
-    if inlist("`_rc_class'", "yxtype", "functiontype") & `_rc_nw' > 1 {
+    if `_rc_nw' > 1 {
         local _rc_multi 1
+        if "`_rc_class'" == "y2xtype" {
+            local _rc_flags "rscatter:3 rline:3 rconnected:3"
+            local _rc_full "rarea rbar rspike rcap rline rconnected rcapsym rscatter `_yx'"
+        }
+        else if "`_rc_class'" == "yxyxtype" {
+            local _rc_flags "pcarrow:4 pcbarrow:5 pcline:3 pcspike:4 pccapsym:6 pcscatter:4"
+            local _rc_full "pcspike pccapsym pcarrow pcbarrow pcscatter"
+        }
+        else if "`_rc_class'" == "y3xtype" {
+            local _rc_flags "rpspike:7 rpcap:5"
+            local _rc_full "rpcap rpspike"
+        }
+        else {
+            local _rc_flags "scatter:2 line:2 connected:2 bar:1"
+            local _rc_full "`_yx'"
+            if "`_rc_class'" == "functiontype" local _rc_full "`_rc_full' function"
+        }
         local _rc_set ""
         mata: _rc_w = tokens(st_local("_rc_r"))
         mata: _rc_k = J(1, 0, "")
         forvalues _ri = 1/`_rc_nw' {
             local _rc_fl ""
-            foreach _e in scatter:2 line:2 connected:2 bar:1 {
+            foreach _e of local _rc_flags {
                 gettoken _n _m : _e, parse(":")
                 local _m = substr("`_m'", 2, .)
                 mata: st_local("_hit", strofreal(strlen(_rc_w[`_ri']) >= `_m' & _rc_w[`_ri'] == substr("`_n'", 1, strlen(_rc_w[`_ri']))))
@@ -4168,8 +4191,6 @@ program define _dash_recast_opt, sclass
         mata: st_local("_rc_nk", strofreal(cols(_rc_k)))
         if `_rc_nk' {
             mata: st_local("_rc_v", invtokens(_rc_k))
-            local _rc_full "`_yx'"
-            if "`_rc_class'" == "functiontype" local _rc_full "`_rc_full' function"
             foreach _n of local _rc_full {
                 mata: st_local("_hit", strofreal(st_local("_rc_v") == "`_n'"))
                 if `_hit' local _rc_mname "`_n'"
@@ -4177,26 +4198,13 @@ program define _dash_recast_opt, sclass
         }
         else {
             local _rc_v ""
-            foreach _n in scatter line connected bar {
+            foreach _e of local _rc_flags {
+                gettoken _n _m : _e, parse(":")
                 if `: list _n in _rc_set' local _rc_v "`_rc_v'`_n'"
             }
             if `: word count `_rc_set'' == 1 local _rc_mname "`_rc_v'"
         }
         capture mata: mata drop _rc_w _rc_k
-    }
-    // y2xtype reads a repeated yx name whole, one unknown name (rline
-    // recast(line line): the two notes and rspike); a repeated range name
-    // is that name (recast(rline rline)); recast_truth.json RH11-06..08.
-    mata: st_local("_rc_rep", strofreal(st_local("_rc_v") != st_local("_rc_r")))
-    if `_rc_rep' & "`_rc_class'" == "y2xtype" {
-        local _rc_rng 0
-        foreach _e of local _sp_rng {
-            gettoken _n _m : _e, parse(":")
-            local _m = substr("`_m'", 2, .)
-            mata: st_local("_hit", strofreal(strlen(st_local("_rc_v")) >= `_m' & st_local("_rc_v") == substr("`_n'", 1, strlen(st_local("_rc_v")))))
-            if `_hit' local _rc_rng 1
-        }
-        if !`_rc_rng' mata: st_local("_rc_v", st_local("_rc_r"))
     }
     local _rc_name "`_rc_mname'"
     mata: st_local("_rb", strofreal(st_local("_rc_v") == "rbarm"))

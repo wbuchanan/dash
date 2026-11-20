@@ -630,6 +630,77 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w49_run' {
     set linesize `q7_ls'
     _w49_done S3B7-1 "`q7_n' commands print each layout class line once, horizontal first, as twoway"
 
+    // ------------------------------------------------------------
+    // S3B7-2 (D80 batch 7, BUGS.md "recast() of two or more pc or rp
+    // names: twoway runs the names together in its note; dash names them
+    // apart"): a value of several words on the pc, rp and range sources
+    // is read by the class's flag names (note_repeat_truth.json recast):
+    // the name twoway notes, its two class lines once each, or silence,
+    // beside twoway; and the type dash draws.  Each row is the source,
+    // the value, the name noted (- for none), the class and the type.
+    // ------------------------------------------------------------
+    local q7_ls = c(linesize)
+    set linesize 255
+    local q72_n 0
+    sysuse auto, clear
+    quietly gen yl = mpg - 1
+    quietly gen yh = mpg + 1
+    foreach q72 in ///
+        "pcspike mpg weight trunk turn|pcarrow pcspike|pcarrowpcspike|yxyxtype|pcspike" ///
+        "pcspike mpg weight trunk turn|pcspike pccapsym|pcspikepccapsym|yxyxtype|pcspike" ///
+        "pcspike mpg weight trunk turn|pcline pcbarrow|pcbarrowpcline|yxyxtype|pcspike" ///
+        "pcspike mpg weight trunk turn|pcarrow pcspike pcscatter|pcarrowpcspikepcscatter|yxyxtype|pcspike" ///
+        "pcspike mpg weight trunk turn|pcsc pcca|pcca|yxyxtype|pcspike" ///
+        "pcspike mpg weight trunk turn|pcarrow bogus|bogus|yxyxtype|pcspike" ///
+        "pcspike mpg weight trunk turn|pcarrow pcarrow|-|yxyxtype|pcarrow" ///
+        "pci 20 2000 30 4000|pcarrow pcspike|pcarrowpcspike|yxyxtype|pci" ///
+        "rpcap yl yh mpg weight|rpcap rpspike|rpspikerpcap|y3xtype|rpspike" ///
+        "rpcap yl yh mpg weight|rpca rpspi|rpca rpspi|y3xtype|rpspike" ///
+        "rpcap yl yh mpg weight|rpcap rpcap rpcap|rpcap rpcap|y3xtype|rpspike" ///
+        "rpcap yl yh mpg weight|rpcap rpcap rpspike|-|y3xtype|rpcap" ///
+        "rline yl yh weight|rbar rline|-|y2xtype|rbar" ///
+        "rline yl yh weight|rline bar|-|y2xtype|bar" ///
+        "rline yl yh weight|rli rcap|-|y2xtype|rcap" ///
+        "rline yl yh weight|rline rscatter|rscatterrline|y2xtype|rspike" ///
+        "rline yl yh weight|rline rconnected|rlinerconnected|y2xtype|rspike" ///
+        "rline yl yh weight|rl rcap|rl rcap|y2xtype|rspike" ///
+        "rline yl yh weight|rline rline rline|rline rline|y2xtype|rspike" {
+        local ++q72_n
+        tokenize `"`q72'"', parse("|")
+        local q72s "`1'"
+        local q72v "`3'"
+        local q72w "`5'"
+        local q72c "`7'"
+        local q72t "`9'"
+        foreach q7p in twoway dash {
+            capture erase "`q1log'"
+            quietly log using "`q1log'", text replace name(_q49)
+            if "`q7p'" == "twoway" capture noisily twoway `q72s', recast(`q72v') name(q49tw, replace) nodraw
+            else capture noisily dash `q72s', recast(`q72v') name(s3b7r)
+            local q7rc = _rc
+            quietly log close _q49
+            capture graph drop q49tw
+            if "`q72w'" == "-" {
+                cert_log_has "`q1log'", needle("(note:")
+                local q7ok = !r(found)
+            }
+            else {
+                cert_log_has "`q1log'", needle("(note:  named style `q72w' not found in class `q72c', default attributes used)")
+                local q7k1 = r(count)
+                cert_log_has "`q1log'", needle("(note:  `q72c' not found in scheme, default attributes used)")
+                local q7ok = (`q7k1' == 1 & r(count) == 1)
+            }
+            local q7t 1
+            if "`q7p'" == "dash" {
+                mata: st_local("q7t", strofreal(strpos(st_global("dash_json_s3b7r"), `""plots":[{"type":"`q72t'""') > 0))
+            }
+            capture dash clear
+            _w49_expect S3B7-2 "(`q7rc' == 0 & `q7ok' & `q7t')" `"`q7p' `q72s', recast(`q72v'): r(`q7rc'), notes `q7ok', drawn as `q72t' `q7t'"'
+        }
+    }
+    drop yl yh
+    set linesize `q7_ls'
+    _w49_done S3B7-2 "`q72_n' values of several words noted, or not, by the class's flag names, as twoway"
 
     // ------------------------------------------------------------
     // Q4902-8 (WP-49 basic:PT-12 follow-up): an option of the silent

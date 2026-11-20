@@ -1218,6 +1218,14 @@ and now matches Stata.
   note once, labels in the list or none; `scatteri` without labels printed
   nothing. On every type the `mlabjustification()` note comes before the
   `mlabalignment()` one, as twoway prints them.
+- Fixed (D80 batch 7): `recast()` of several words on a range, `pc`,
+  `rpcap` or `rpspike` layer is read as twoway reads it: `rscatter`, `rline`
+  and `rconnected`, the six `pc` names, and `rpspike` and `rpcap` take their
+  first copy and, with nothing else typed, are run together in twoway's
+  order (`recast(pcspike pcarrow)` is noted as `pcarrowpcspike`,
+  `recast(rpcap rpspike)` as `rpspikerpcap`); the other words are the name
+  (`rline`'s `recast(rline bar)` draws `bar` with no note). dash noted the
+  words apart.
 
 ### New in WP-51
 

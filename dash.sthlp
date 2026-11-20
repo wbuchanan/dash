@@ -5028,15 +5028,23 @@ class prints {cmd:twoway}'s two notes and falls back -- a yx type to
 layer, as {cmd:twoway} prints them.  A range source or
 {cmd:histogram} takes the yx names in full only, as {cmd:twoway}'s
 y2xtype does: {cmd:rline} {it:y1 y2 x}{cmd:, recast(sc)} prints the two
-notes and draws {cmd:rspike}.  A value of several words on a yx layer or
-{cmd:function} is read as {cmd:twoway} reads it: {cmd:scatter},
-{cmd:line}, {cmd:connected} and {cmd:bar} each take their first copy,
-and the other words, and any second copy, are kept as typed; the words
-kept are the name, read in full, else the words taken, run together in
-the order {cmd:scatter line connected bar}.  So {cmd:recast(line bar area)}
-draws {cmd:area} and {cmd:recast(line line bar)} {cmd:line}, with no
-note, while {cmd:recast(bar line)} is the unknown name {cmd:linebar} and
-{cmd:recast(line li)} the unknown name {cmd:li}.  On {cmd:dot},
+notes and draws {cmd:rspike}.  A value of several words is read as
+{cmd:twoway} reads it: the source's flag names -- {cmd:scatter},
+{cmd:line}, {cmd:connected} and {cmd:bar} on a yx layer or
+{cmd:function}; {cmd:rscatter}, {cmd:rline} and {cmd:rconnected} on a
+range layer; {cmd:pcarrow}, {cmd:pcbarrow}, {cmd:pcline}, {cmd:pcspike},
+{cmd:pccapsym} and {cmd:pcscatter} on a {cmd:pc} layer; {cmd:rpspike} and
+{cmd:rpcap} on {cmd:rpcap} and {cmd:rpspike} -- each take their first
+copy, and the other words, and any second copy, are kept as typed; the
+words kept are the name, read in full, else the words taken, run
+together in that order.  So {cmd:recast(line bar area)} draws {cmd:area}
+and {cmd:recast(line line bar)} {cmd:line}, with no note, while
+{cmd:recast(bar line)} is the unknown name {cmd:linebar} and
+{cmd:recast(line li)} the unknown name {cmd:li}; on {cmd:pcspike},
+{cmd:recast(pcspike pcarrow)} is the unknown name {cmd:pcarrowpcspike},
+on {cmd:rpcap} {cmd:recast(rpcap rpspike)} the unknown name
+{cmd:rpspikerpcap}, and on {cmd:rline} {cmd:recast(rline bar)} draws
+{cmd:bar}.  On {cmd:dot},
 {cmd:recast()} is taken in silence: {cmd:twoway} reads it
 there and draws the dot graph unchanged, and so does {cmd:dash}.  On {cmd:lfitci}, {cmd:qfitci}, {cmd:lpolyci} and
 {cmd:fpfitci} {cmd:recast()} and {cmd:recastas()}, and {cmd:type()}
