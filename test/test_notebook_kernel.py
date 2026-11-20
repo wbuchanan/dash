@@ -304,3 +304,248 @@ class TestTheShell:
         assert len(calls) == 3
         assert calls[1][1] == {"HistoryManager": {"enabled": False}}
         assert os.environ["IPYTHONDIR"] == "/elsewhere/ipython"
+
+
+def _stream(text, name="stdout"):
+    return {"output_type": "stream", "name": name, "text": text}
+
+
+class TestTheStreams:
+    """Q-11: JupyterLab 4.4.7 and Notebook 7.4.5 doubled a cell's frames
+    when they saved a file whose cell had two or more consecutive stdout
+    outputs before them (G3, 20nov2026); every executed copy dash's
+    tooling keeps merges them, as Jupyter's own saves do."""
+
+    def test_consecutive_streams_of_one_name_merge(self):
+        frame = {"output_type": "display_data", "data": {}, "metadata": {}}
+        nb = {"cells": [
+            {"cell_type": "code", "outputs": [
+                _stream("a\n"), _stream(["b\n", "c"]), _stream("e", "stderr"),
+                _stream("f", "stderr"), frame, _stream("g"), _stream("h")]},
+            {"cell_type": "markdown"},
+            {"cell_type": "code", "outputs": []}]}
+        assert NK.merge_streams(nb) is nb
+        assert nb["cells"][0]["outputs"] == [
+            _stream("a\nb\nc"), _stream("ef", "stderr"), frame,
+            _stream("gh")]
+        assert nb["cells"][1] == {"cell_type": "markdown"}
+        assert nb["cells"][2]["outputs"] == []
+
+    def test_a_stream_of_another_name_or_after_a_frame_starts_anew(self):
+        frame = {"output_type": "display_data", "data": {}, "metadata": {}}
+        outs = [_stream("a"), _stream("b", "stderr"), _stream("c"), frame,
+                _stream("d")]
+        nb = {"cells": [{"cell_type": "code", "outputs": list(outs)}]}
+        assert NK.merge_streams(nb)["cells"][0]["outputs"] == outs
+
+    def test_an_executed_copy_is_written_merged(self, tmp_path,
+                                                monkeypatch):
+        written = []
+        _fake(monkeypatch, "nbformat",
+              write=lambda nb, path: written.append((nb, path)))
+        nb = {"cells": [{"cell_type": "code",
+                         "outputs": [_stream("a"), _stream("b")]}]}
+        path = str(tmp_path / "x.ipynb")
+        assert NK.write_executed(nb, path) == path
+        (got, where), = written
+        assert where == path
+        assert got["cells"][0]["outputs"] == [_stream("ab")]
+        # The caller's notebook is left as it was.
+        assert nb["cells"][0]["outputs"] == [_stream("a"), _stream("b")]
+
+
+class TestTheServerCommand:
+    """TL-3, index Q-9: the front-end check's Jupyter server."""
+
+    def test_the_argv(self):
+        argv = NK.jupyter_server_argv("/v/bin/python", 8123, "tok", "/r/root")
+        assert argv[:3] == ["/v/bin/python", "-m", "jupyterlab"]
+        for flag in ("--no-browser", "--ServerApp.ip=127.0.0.1",
+                     "--ServerApp.port=8123", "--IdentityProvider.token=tok",
+                     "--ServerApp.root_dir=/r/root",
+                     "--ServerApp.allow_remote_access=False",
+                     "--ServerApp.port_retries=0",
+                     "--ServerApp.terminals_enabled=False",
+                     "--LabApp.expose_app_in_browser=True",
+                     "--JupyterNotebookApp.expose_app_in_browser=True",
+                     "--KernelSpecManager.ensure_native_kernel=False",
+                     "--KernelSpecManager.allowed_kernelspecs=['dash-nb']"):
+            assert argv.count(flag) == 1, flag
+        ext = [a for a in argv if a.startswith(
+            "--ServerApp.jpserver_extensions=")]
+        assert ext == ["--ServerApp.jpserver_extensions={'jupyterlab': True, "
+                       "'notebook': True}"]
+        assert not [a for a in argv if "0.0.0.0" in a or "allow_origin" in a]
+
+    def test_the_base_of_a_venv(self, tmp_path):
+        venv = tmp_path / "venv"
+        (venv / "bin").mkdir(parents=True)
+        (venv / "pyvenv.cfg").write_text(
+            "include-system-site-packages = true\nhome = /opt/base/bin\n")
+        assert NK.venv_base(str(venv / "bin" / "python")) == "/opt/base"
+        plain = tmp_path / "plain"
+        (plain / "bin").mkdir(parents=True)
+        assert NK.venv_base(str(plain / "bin" / "python")) == str(plain)
+
+    def test_the_environment_is_isolated(self, tmp_path):
+        venv = tmp_path / "venv"
+        (venv / "bin").mkdir(parents=True)
+        (venv / "pyvenv.cfg").write_text("home = /opt/base/bin\n")
+        environ = {"PATH": "/usr/bin", "HOME": "/h",
+                   "JUPYTER_CONFIG_PATH": "/mine", "JUPYTER_TOKEN": "t",
+                   "JUPYTER_PREFER_ENV_PATH": "1", "PYTHONPATH": "/p",
+                   "JUPYTER_PLATFORM_DIRS": "1", "IPYTHONDIR": "/mine/ip"}
+        env = NK.jupyter_server_env(str(tmp_path),
+                                    str(venv / "bin" / "python"), environ)
+        for k in ("JUPYTER_CONFIG_PATH", "JUPYTER_TOKEN", "PYTHONPATH",
+                  "JUPYTER_PREFER_ENV_PATH", "JUPYTER_PLATFORM_DIRS"):
+            assert k not in env, k
+        for k, v in NK.jupyter_env(str(tmp_path)).items():
+            assert env[k] == v and v.startswith(str(tmp_path)), k
+        assert env["JUPYTERLAB_DIR"] == "/opt/base/share/jupyter/lab"
+        assert env["JUPYTER_PATH"] == "/opt/base/share/jupyter"
+        assert env["PATH"] == "/usr/bin" and env["HOME"] == "/h"
+        assert environ["IPYTHONDIR"] == "/mine/ip"
+
+    def test_a_free_port_is_local_and_free(self):
+        import socket
+        port = NK._free_port()
+        assert 0 < port < 65536
+        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        try:
+            s.bind(("127.0.0.1", port))
+        finally:
+            s.close()
+
+    def test_a_call_carries_the_token_and_no_proxy(self, monkeypatch):
+        import urllib.request
+        seen = {}
+
+        class Answer:
+            def __init__(self, body):
+                self.body = body
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+
+            def read(self):
+                return self.body
+
+        class Opener:
+            def __init__(self, handlers):
+                seen["handlers"] = handlers
+
+            def open(self, req, timeout):
+                seen["req"], seen["timeout"] = req, timeout
+                return Answer(seen.get("body", b'{"a": 1}'))
+
+        monkeypatch.setattr(urllib.request, "build_opener",
+                            lambda *h: Opener(h))
+        got = NK.server_call("http://127.0.0.1:9/", "tok", "api/status")
+        assert got == {"a": 1}
+        (proxy,) = seen["handlers"]
+        assert isinstance(proxy, urllib.request.ProxyHandler)
+        assert proxy.proxies == {}
+        req = seen["req"]
+        assert req.full_url == "http://127.0.0.1:9/api/status"
+        assert req.get_method() == "GET" and req.data is None
+        assert req.get_header("Authorization") == "token tok"
+        seen["body"] = b""
+        assert NK.server_call("http://127.0.0.1:9/", "tok", "api/shutdown",
+                              "POST") is None
+        assert seen["req"].get_method() == "POST"
+
+
+class TestTheServer:
+    """``jupyter_server`` with the process and its answers faked: no
+    server starts here (test_notebook_frontends.py starts the real one)."""
+
+    def _run(self, tmp_path, monkeypatch, notebooks, answers):
+        import subprocess
+        calls = {"popen": [], "server": []}
+
+        class Proc:
+            returncode = None
+
+            def __init__(self, argv, **kw):
+                calls["popen"].append((argv, kw))
+                self.alive = True
+
+            def poll(self):
+                return None if self.alive else 0
+
+            def wait(self, timeout=None):
+                self.alive = False
+                return 0
+
+            def kill(self):
+                self.alive = False
+
+        def server_call(base, token, path, method="GET", timeout=5):
+            calls["server"].append((base, token, path, method))
+            a = answers.pop(0) if answers else None
+            if isinstance(a, Exception):
+                raise a
+            return a
+
+        monkeypatch.setattr(subprocess, "Popen", Proc)
+        monkeypatch.setattr(NK, "server_call", server_call)
+        monkeypatch.setattr(NK.time, "sleep", lambda s: None)
+        with NK.jupyter_server(str(tmp_path), notebooks,
+                               python="/v/bin/python") as (base, token, root):
+            calls["inside"] = (base, token, root, sorted(os.listdir(root)))
+        return calls
+
+    def test_it_serves_only_the_notebooks_and_cleans_up(self, tmp_path,
+                                                        monkeypatch):
+        src = tmp_path / "src"
+        src.mkdir()
+        (src / "a.ipynb").write_text("{}")
+        calls = self._run(tmp_path, monkeypatch,
+                          [str(src / "a.ipynb")],
+                          [OSError("not yet"), {"started": "x"}])
+        base, token, root, names = calls["inside"]
+        assert names == ["a.ipynb"]
+        assert os.path.dirname(root) == str(tmp_path)
+        assert not os.path.exists(root)
+        assert base.startswith("http://127.0.0.1:") and base.endswith("/")
+        assert len(token) == 48 and int(token, 16) >= 0
+        (argv, kw), = calls["popen"]
+        assert argv == NK.jupyter_server_argv(
+            "/v/bin/python", int(base.split(":")[2].rstrip("/")), token,
+            root)
+        assert kw["cwd"] == root
+        assert kw["env"]["JUPYTER_DATA_DIR"] == str(tmp_path / "data")
+        spec = _spec(str(tmp_path / "data" / "kernels"))
+        assert spec["argv"][0] == "/v/bin/python"
+        assert [c[2:] for c in calls["server"]] == [
+            ("api/status", "GET"), ("api/status", "GET"),
+            ("api/shutdown", "POST")]
+        assert {c[1] for c in calls["server"]} == {token}
+
+    def test_a_dict_is_written_and_a_dead_server_is_refused(self, tmp_path,
+                                                            monkeypatch):
+        calls = self._run(tmp_path, monkeypatch, {"b.ipynb": "{}"},
+                          [{"started": "x"}])
+        assert calls["inside"][3] == ["b.ipynb"]
+        import subprocess
+
+        class Dead:
+            returncode = 1
+
+            def __init__(self, argv, **kw):
+                pass
+
+            def poll(self):
+                return 1
+
+        monkeypatch.setattr(subprocess, "Popen", Dead)
+        with pytest.raises(RuntimeError, match="stopped"):
+            with NK.jupyter_server(str(tmp_path), {"c.ipynb": "{}"},
+                                   python="/v/bin/python"):
+                pass
+        assert sorted(n for n in os.listdir(tmp_path)
+                      if n.startswith("root-")) == []

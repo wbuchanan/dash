@@ -19,7 +19,9 @@ the tests replace before running: ``@@REPO@@`` (the checkout under test),
 ``@@WORK@@`` (the run's folder) and ``@@STATA_UTILITIES@@`` (pystata's
 folder).  The first cell starts pystata with the one Stata library the
 installation holds.  Each cell's metadata names its tag (``dash_e2e``),
-which the tests find it by.
+which the tests find it by; a cell that stops with an error on purpose
+is also tagged ``raises-exception`` (``RAISES``), so a front-end's Run All
+goes on past it.
 
 Run with no argument it writes the four files (the form ``make truth``
 runs); ``--check`` compares them with the files on disk and exits 1,
@@ -232,6 +234,12 @@ NOTEBOOKS = {
 }
 
 
+#: The cells that stop with an error on purpose: tagged ``raises-exception``,
+#: so JupyterLab's and Notebook 7's Run All go on past them as nbclient
+#: does (the front-end check runs notebook_e2e.ipynb live, WP-51 TL-3).
+RAISES = ("error", "plain-error", "nogr-error")
+
+
 def _source(lines):
     """Jupyter's form: one string per line, each but the last ending in a
     newline."""
@@ -243,9 +251,12 @@ def notebook(name, cells):
     stem = name[:-len(".ipynb")]
     out = []
     for k, (_kind, tag, lines) in enumerate(cells, 1):
+        meta = {"dash_e2e": tag}
+        if tag in RAISES:
+            meta["tags"] = ["raises-exception"]
         out.append({"cell_type": "code", "execution_count": None,
                     "id": "%s-%02d" % (stem, k),
-                    "metadata": {"dash_e2e": tag}, "outputs": [],
+                    "metadata": meta, "outputs": [],
                     "source": _source(lines)})
     return {"cells": out,
             "metadata": {

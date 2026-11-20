@@ -18,6 +18,16 @@ kernelspec (here it points at another Python):
   ``open`` and ``xdg-open`` stubs that record the page dash asked to open
   in ``<tmp>/opened.log`` and open nothing (``opened_pages``).
 * So nothing is written under ``~/Library/Jupyter`` or ``~/.ipython``.
+* ``jupyter_server`` runs JupyterLab and Notebook 7 for the front-end
+  check (WP-51 TL-3), only as index Q-9 allows: bound to 127.0.0.1 with a
+  random token, rooted in a fresh folder holding only the given
+  notebooks, with ``jupyter_env``'s folders and the ``dash-nb`` kernelspec
+  in its data folder, shut down and its folder deleted on exit.
+* ``merge_streams`` merges a cell's consecutive stream outputs of one
+  name, as Jupyter's own saves do, and ``write_executed`` writes an
+  executed notebook so (index Q-11): JupyterLab 4.4.7 shows a cell's
+  frames twice when it loads a file whose cell has two or more
+  consecutive ``stdout`` outputs before them.
 
 ``nb`` is an nbformat notebook; its first Stata cell sets ``global
 dash_nobrowser 1`` (dash reads the global, not the environment).  A test
@@ -160,6 +170,212 @@ def opened_pages(tmp):
             return fh.read().splitlines()
     except FileNotFoundError:
         return []
+
+
+def merge_streams(nb):
+    """Merge each cell's consecutive stream outputs of one name into the
+    first of them, in place, as JupyterLab and Notebook 7 hold a cell's
+    output while it runs and so save it (WP-51 Q-11); returns *nb*.  A
+    stream after any other output, or of another name, starts a new one.
+    *nb* is an nbformat notebook or a plain dict; a stream's ``text`` may
+    be a string or a list of strings, and the merged one is a string."""
+    def _join(v):
+        return "".join(v) if isinstance(v, list) else str(v)
+
+    for cell in nb["cells"]:
+        outs = cell.get("outputs")
+        if not outs:
+            continue
+        merged = []
+        for o in outs:
+            last = merged[-1] if merged else None
+            if o.get("output_type") == "stream" and last is not None and \
+                    last.get("output_type") == "stream" and \
+                    last.get("name") == o.get("name"):
+                last["text"] = _join(last["text"]) + _join(o["text"])
+            else:
+                merged.append(o)
+        cell["outputs"] = merged
+    return nb
+
+
+def write_executed(nb, path):
+    """Write the executed notebook *nb* to *path* with its streams merged
+    (``merge_streams``, on a copy), as every executed copy dash's tooling
+    keeps is written; returns *path*."""
+    import copy
+
+    import nbformat
+    nbformat.write(merge_streams(copy.deepcopy(nb)), path)
+    return path
+
+
+#: The command-line settings of the front-end check's server (index Q-9);
+#: the address, the port, the token and the root are added per run.  The
+#: notebook extension serves Notebook 7's pages beside JupyterLab's; no
+#: terminal is served; dash-nb is the only kernel.
+_SERVER_FLAGS = (
+    "--no-browser",
+    "--ServerApp.allow_remote_access=False",
+    "--ServerApp.port_retries=0",
+    "--ServerApp.terminals_enabled=False",
+    "--ServerApp.jpserver_extensions={'jupyterlab': True, "
+    "'notebook': True}",
+    "--LabApp.expose_app_in_browser=True",
+    "--JupyterNotebookApp.expose_app_in_browser=True",
+    "--KernelSpecManager.ensure_native_kernel=False",
+    "--KernelSpecManager.allowed_kernelspecs=['%s']" % KERNEL_NAME,
+)
+#: Variables a user's environment may hold that would point the server
+#: at their own Jupyter settings or modules; the server runs without them.
+_SERVER_UNSET = ("JUPYTER_CONFIG_PATH", "JUPYTER_PREFER_ENV_PATH",
+                 "JUPYTER_TOKEN", "JUPYTER_PLATFORM_DIRS", "PYTHONPATH")
+
+
+def venv_base(python):
+    """The installation the venv *python* was built on: its pyvenv.cfg's
+    ``home`` folder's parent (``/opt/anaconda3`` for ``.venv-notebook``);
+    for a Python that is no venv, the folder above its ``bin``."""
+    bindir = os.path.dirname(os.path.abspath(python))
+    try:
+        with open(os.path.join(os.path.dirname(bindir), "pyvenv.cfg"),
+                  encoding="utf-8") as fh:
+            for line in fh:
+                key, _sep, value = line.partition("=")
+                if key.strip() == "home" and value.strip():
+                    return os.path.dirname(value.strip())
+    except OSError:
+        pass
+    return os.path.dirname(bindir)
+
+
+def jupyter_server_argv(python, port, token, root):
+    """The server's command (index Q-9): *python* runs JupyterLab's own
+    module -- what ``python -m jupyter lab`` names, without the
+    ``jupyter`` launcher's search of ``PATH`` for a ``jupyter-lab`` script
+    of another Python -- bound to 127.0.0.1 at *port*, *token* required,
+    rooted at *root*, remote access refused, the front-ends' application
+    objects exposed to the page (``window.jupyterapp``)."""
+    return [python, "-m", "jupyterlab",
+            "--ServerApp.ip=127.0.0.1", "--ServerApp.port=%d" % int(port),
+            "--IdentityProvider.token=%s" % token,
+            "--ServerApp.root_dir=%s" % root, *_SERVER_FLAGS]
+
+
+def jupyter_server_env(tmp, python, environ=None):
+    """The server's environment: *environ* (default ``os.environ``)
+    without ``_SERVER_UNSET``, with ``jupyter_env(tmp)``'s folders, and
+    JupyterLab's application and the shared Jupyter files read from the
+    installation *python*'s venv was built on (a venv holds neither)."""
+    base = venv_base(python)
+    env = {k: v for k, v in (os.environ if environ is None
+                             else environ).items()
+           if k not in _SERVER_UNSET}
+    env.update(jupyter_env(tmp))
+    env["JUPYTERLAB_DIR"] = os.path.join(base, "share", "jupyter", "lab")
+    env["JUPYTER_PATH"] = os.path.join(base, "share", "jupyter")
+    return env
+
+
+def _free_port():
+    import socket
+    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+    finally:
+        s.close()
+
+
+def server_call(base, token, path, method="GET", timeout=5):
+    """One request to the server at *base* (never through a proxy), its
+    token in the header; returns the parsed JSON answer, or None when the
+    answer has no body."""
+    import urllib.request
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    req = urllib.request.Request(
+        base + path, method=method, data=b"" if method != "GET" else None,
+        headers={"Authorization": "token " + token})
+    with opener.open(req, timeout=timeout) as r:
+        body = r.read()
+    return json.loads(body) if body.strip() else None
+
+
+@contextlib.contextmanager
+def jupyter_server(tmp, notebooks, *, python=None, timeout=90):
+    """A JupyterLab and Notebook 7 server for the front-end check (WP-51
+    TL-3, index Q-9), yielding ``(base_url, token, root)``.
+
+    *notebooks* is a list of paths, each copied in, or a dict
+    ``{name: text}``, each written.  The root is a fresh folder under
+    *tmp* holding only them; the server reads its settings from
+    ``jupyter_env(tmp)``'s folders, whose data folder carries the
+    ``dash-nb`` kernelspec (``write_kernelspec``), so a notebook naming it
+    runs on the project's kernel.  It listens on 127.0.0.1 alone, at a
+    free port, with a random token; its log is ``<tmp>/server.log``.  On
+    exit its kernels and the server are shut down (killed if the server
+    does not stop) and the root is deleted."""
+    import secrets
+    import shutil
+    import subprocess
+    import tempfile
+    tmp = _tmp(tmp)
+    python = python or kernel_python()
+    kernels = write_kernelspec(tmp, python=python)
+    shutil.copytree(os.path.join(kernels, KERNEL_NAME),
+                    os.path.join(jupyter_env(tmp)["JUPYTER_DATA_DIR"],
+                                 "kernels", KERNEL_NAME),
+                    dirs_exist_ok=True)
+    root = tempfile.mkdtemp(prefix="root-", dir=tmp)
+    proc = log = None
+    base = token = ""
+    try:
+        if isinstance(notebooks, dict):
+            for name, body in notebooks.items():
+                with open(os.path.join(root, os.path.basename(name)), "w",
+                          encoding="utf-8") as fh:
+                    fh.write(body)
+        else:
+            for path in notebooks:
+                shutil.copy(path, os.path.join(root, os.path.basename(path)))
+        port = _free_port()
+        token = secrets.token_hex(24)
+        base = "http://127.0.0.1:%d/" % port
+        log = open(os.path.join(tmp, "server.log"), "ab")
+        proc = subprocess.Popen(
+            jupyter_server_argv(python, port, token, root),
+            env=jupyter_server_env(tmp, python), cwd=root,
+            stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
+        end = time.monotonic() + timeout
+        while True:
+            if proc.poll() is not None:
+                raise RuntimeError("the Jupyter server stopped (rc %s); see "
+                                   "%s" % (proc.returncode, log.name))
+            try:
+                server_call(base, token, "api/status")
+                break
+            except OSError:
+                if time.monotonic() > end:
+                    raise RuntimeError("the Jupyter server did not answer "
+                                       "in %d s; see %s" % (timeout,
+                                                            log.name))
+                time.sleep(0.25)
+        yield base, token, root
+    finally:
+        if proc is not None:
+            if proc.poll() is None:
+                try:
+                    server_call(base, token, "api/shutdown", "POST")
+                except OSError:
+                    pass
+                try:
+                    proc.wait(30)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait(10)
+        if log is not None:
+            log.close()
+        shutil.rmtree(root, True)
 
 
 @contextlib.contextmanager

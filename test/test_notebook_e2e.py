@@ -18,7 +18,8 @@ runs first executes them and keeps them on the pytest config, and the
 other reuses them.  Every message is built here from index.md's "Exact
 user-visible text", once.  Lines count as the notebook numbers them: the
 ``%%stata`` line is line 1.  Set DASH_NB_E2E_KEEP=<folder> to keep a copy
-of each executed notebook there.
+of each executed notebook there, its consecutive streams merged as
+Jupyter saves them (``notebook_kernel.write_executed``, WP-51 Q-11).
 
 Only the standard library, pytest and notebook_kernel are imported at
 module level; nbformat is imported where it is used.
@@ -254,7 +255,7 @@ def executed_runs(request, tmp_path_factory):
                     os.path.join(work, _STARTUP))
             if keep:
                 os.makedirs(keep, exist_ok=True)
-                nbformat.write(out, os.path.join(keep, stem + ".ipynb"))
+                NK.write_executed(out, os.path.join(keep, stem + ".ipynb"))
     config._dash_nb_e2e_runs = runs
     return runs
 

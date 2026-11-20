@@ -87,11 +87,19 @@ class _NotebookProbe(range_probe.RangeProbe):
     sealed frame reached through the session Chrome attaches it on (A-2),
     or through its default execution context when it runs in process."""
 
+    #: Chrome's host rules: no host resolves, so the lab template's CDN
+    #: scripts are not fetched and the export is read from disk alone.
+    HOST_RULES = "MAP * ~NOTFOUND"
+
     def __init__(self, path, timeout=120):
         super().__init__(path, timeout=timeout)
         self.attached = {}        # session id -> target id
         self.contexts = {}        # frame id -> default context id (top)
         self.events = []          # (session id or None, kind, text)
+
+    def url(self):
+        """The page the probe opens: the file at ``self.path``."""
+        return "file://" + self.path
 
     def __enter__(self):
         port = range_probe._free_port()
@@ -100,9 +108,7 @@ class _NotebookProbe(range_probe.RangeProbe):
             responsive_probe.chrome_argv(self.chrome) + [
                 "--headless=new", "--no-first-run",
                 "--no-default-browser-check", *self.CHROME_GPU_FLAGS,
-                # The lab template's CDN scripts: no host resolves, so the
-                # export is read from disk alone.
-                "--host-resolver-rules=MAP * ~NOTFOUND",
+                "--host-resolver-rules=" + self.HOST_RULES,
                 "--user-data-dir=" + self._profile,
                 "--remote-debugging-port=%d" % port,
                 "--window-size=1200,900", "about:blank"],
@@ -117,7 +123,7 @@ class _NotebookProbe(range_probe.RangeProbe):
                                    ("Page.enable", None),
                                    ("Target.setAutoAttach", _AUTO)):
                 self._send(method, params)
-            self._send("Page.navigate", {"url": "file://" + self.path})
+            self._send("Page.navigate", {"url": self.url()})
             self._wait_for("document.readyState === 'complete'")
         except BaseException:
             self.__exit__(None, None, None)
