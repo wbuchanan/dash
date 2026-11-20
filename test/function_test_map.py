@@ -1002,6 +1002,7 @@ FUNCTIONS = {
  '_dash_axis_title_look': 'test/test_axis_titles_p9.py::TestOrientation::test_each_word',
  '_dash_tb_orient': 'test/test_axis_titles_p9.py::TestOrientation::test_the_word_table',
  '_dash_axis_title_label': 'test/test_axis_titles_p9.py::TestBox::test_left_box',
+ '_dash_axis_title_slot': 'test/test_axis_titles_p9.py::TestMarginSlot::test_the_slot_is_twoways_move',
  '_dash_axis_title_screen_pad': 'test/test_axis_titles_p9.py::TestPlacement::test_margin',
  '_dash_axis_title_label_pad': 'test/test_axis_titles_p9.py::TestPlacement::test_margin',
  '_dash_is_axis_title_option': 'test/test_axis_titles_p9.py::TestBox::test_right_box',

@@ -240,6 +240,79 @@ class TestPlacement:
         assert lab.border_line_color is None
 
 
+#: S3 batch 5 (BUGS.md "An axis title's margin() widens its slot but
+#: leaves the plot where it is"): (fixture key, the plain row it moves
+#: from, the options, plots, the title's text).  twoway: margin(l+5) and
+#: margin(r+5) move the plot region 144 units, margin(t+5) moves the title
+#: 72 down the axis and not the plot, 144 at placement(n); a vertical x
+#: title's margin(t+5) lifts the plot 144; a right-hand title's
+#: margin(l+5) narrows it 144.
+_SLOT = [
+    ("ax13_margin_l5", "ax13_plain", {"ytitle": '"Y", margin(l+5)'}, None,
+     "Y"),
+    ("ax13_margin_r5", "ax13_plain", {"ytitle": '"Y", margin(r+5)'}, None,
+     "Y"),
+    ("ax13_margin_t5", "ax13_plain", {"ytitle": '"Y", margin(t+5)'}, None,
+     "Y"),
+    ("ax13_margin_t5_n", "ax13_place_n",
+     {"ytitle": '"Y", margin(t+5) placement(n)'}, None, "Y"),
+    ("ax13_xor_margin_t5", "ax13_xor_vertical",
+     {"xtitle": '"X", orientation(vertical) margin(t+5)'}, None, "X"),
+    ("ax13_y2_margin_l5", "pic12_y2", {"ytitle2": '"P", margin(l+5)'}, _Y2,
+     "P"),
+]
+
+
+def _plot_move(key, base, side):
+    """How far twoway's plot region moved on *side*, in px."""
+    edge = {"left": "left", "right": "right", "below": "bottom"}[side]
+    return abs(_T[key]["plotregion"][edge] - _T[base]["plotregion"][edge]) \
+        * _PX
+
+
+class TestMarginSlot:
+    """BokehJS sizes a side-panel Label's slot from its turned text plus
+    its padding as given (TextAnnotationView._get_size: width + left +
+    right), but draws the padding in the Label's own turned frame, so a
+    turned title's margin() on the screen sides across its axis drew a
+    wider box and left the slot, and the plot, where they were.  The
+    slot's padding is the drawn room across the axis, and a margin along
+    the axis moves the text (an offset)."""
+
+    @pytest.mark.parametrize("mode", _MODES)
+    @pytest.mark.parametrize("key,base,go,plots,s", _SLOT)
+    def test_the_slot_is_twoways_move(self, mode, key, base, go, plots, s):
+        f, w = _figs(mode, go, plots)
+        assert not _notes(w), w
+        (lab,) = _boxes(f)
+        side = _side_of(f, lab)
+        p = lab.padding
+        slot = (p["left"] + p["right"] if side in ("left", "right")
+                else p["top"] + p["bottom"])
+        assert slot == pytest.approx(_plot_move(key, base, side), abs=1)
+        # The drawn box across the axis is the slot.
+        scr = dr._dash_axis_title_screen_pad(p, lab.angle)
+        drawn = (scr["left"] + scr["right"] if side in ("left", "right")
+                 else scr["top"] + scr["bottom"])
+        assert drawn == slot
+
+    @pytest.mark.parametrize("mode", _MODES)
+    @pytest.mark.parametrize("key,base,go,plots,s", _SLOT)
+    def test_the_text_moves_along_as_twoways(self, mode, key, base, go,
+                                             plots, s):
+        f, _w = _figs(mode, go, plots)
+        (lab,) = _boxes(f)
+        # pic12_y2's right-hand title is the variable's label.
+        a, b = _text(key, s), _text(base, "Price" if s == "P" else s)
+        if _side_of(f, lab) in ("left", "right"):
+            # SVG y grows down; a Label's y_offset up.
+            assert lab.y_offset == pytest.approx(-(a["y"] - b["y"]) * _PX,
+                                                 abs=1)
+        else:
+            assert lab.x_offset == pytest.approx((a["x"] - b["x"]) * _PX,
+                                                 abs=1)
+
+
 class TestBox:
     @pytest.mark.parametrize("mode", _MODES)
     def test_left_box(self, mode):
@@ -426,6 +499,25 @@ class TestBoxInChrome:
         assert k > 1.2, got
         assert (b[2] - b[0]) - (b0[2] - b0[0]) == pytest.approx(
             144 * _PX * k, abs=1)
+
+    def test_the_plot_moves_by_the_margin_in_chrome(self, tmp_path):
+        # S3 batch 5: twoway moves the plot region 144 units for
+        # margin(l+5) and margin(r+5) and not for margin(t+5)
+        # (ax13_margin_l5, _r5, _t5); the frame stayed at margin(l+0)'s
+        # left edge for all three (82 px at this width) and moved 43 px for
+        # margin(t+5).
+        got0 = self._measure(tmp_path, {"ytitle": '"Y", margin(l+0)'})
+        k = float(got0["fonts"][0].rstrip("pt")) / dr.OptionTranslator \
+            .css_to_pt(_boxes(_figs("saved", {"ytitle": '"Y", margin(l+0)'})
+                              [0])[0].text_font_size)
+        for sub, key in (("l+5", "ax13_margin_l5"), ("r+5", "ax13_margin_r5"),
+                         ("t+5", "ax13_margin_t5")):
+            got = self._measure(tmp_path, {"ytitle": f'"Y", margin({sub})'})
+            want = _plot_move(key, "ax13_plain", "left") * k
+            assert got["frame"][0] - got0["frame"][0] == pytest.approx(
+                want, abs=1.5), (sub, got, got0)
+            (b,) = got["labels"]
+            assert b[2] <= got["frame"][0] + 0.5, (sub, got)
 
 
 def _right_y_axes(f):

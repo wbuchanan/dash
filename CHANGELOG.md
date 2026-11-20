@@ -1240,6 +1240,13 @@ and now matches Stata.
   reads the command (`connect()`, `recast()`, the label layout,
   `legend(ring())`, a title's `position()`) are still printed once under
   `by()`.
+- Fixed (D80 batch 5): an axis title's `margin()` moves the plot region by its
+  sides across the axis and the title by its sides along it, as twoway draws
+  it: `ytitle("Y", margin(l+5))` or `margin(r+5)` moves the plot 144 units,
+  `margin(t+5)` moves the title down the axis and leaves the plot; the same
+  for a turned x title and a right-hand y title. dash widened the title's
+  box and left the plot where it was, and moved the plot for a margin along
+  the axis.
 
 ### New in WP-51
 

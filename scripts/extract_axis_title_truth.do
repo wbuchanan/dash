@@ -115,6 +115,16 @@ foreach a in top bottom {
 _at_run ax13_margin_large auto `"`S', ytitle("Y", margin(large)) `N'"'
 _at_run ax13_margin_l5 auto `"`S', ytitle("Y", margin(l+5)) `N'"'
 _at_run ax13_bmargin_large auto `"`S', ytitle("Y", bmargin(large)) `N'"'
+* S3 batch 5 (BUGS.md "An axis title's margin() widens its slot but
+* leaves the plot where it is"): each side of a title's margin(), a turned
+* x title's, a right-hand title's and a boxed one's.
+_at_run ax13_margin_r5 auto `"`S', ytitle("Y", margin(r+5)) `N'"'
+_at_run ax13_margin_t5 auto `"`S', ytitle("Y", margin(t+5)) `N'"'
+_at_run ax13_margin_t5_n auto `"`S', ytitle("Y", margin(t+5) placement(n)) `N'"'
+_at_run ax13_box_margin_l5 auto `"`S', ytitle("Y", box margin(l+5)) `N'"'
+_at_run ax13_xmargin_t5 auto `"`S', xtitle("X", margin(t+5)) `N'"'
+_at_run ax13_xor_margin_t5 auto `"`S', xtitle("X", orientation(vertical) margin(t+5)) `N'"'
+_at_run ax13_y2_margin_l5 auto `"`Y2', ytitle("P", axis(2) margin(l+5)) `N'"'
 _at_run ax13_two_lines auto `"`S', ytitle(`"A"' `"B"') `N'"'
 _at_run ax13_linegap_5 auto `"`S', ytitle(`"A"' `"B"', linegap(5)) `N'"'
 _at_run ax13_box auto `"`S', ytitle("Y", box) `N'"'

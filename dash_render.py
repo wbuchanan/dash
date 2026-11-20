@@ -66128,11 +66128,59 @@ def _dash_axis_title_label(fig, ax, side, opts, scheme, option, angle,
         if cur_b is None:
             cur_b = fig.min_border or 0
         setattr(fig, attr, int(round(cur_b + grow * float(scale or 1.0))))
+        if not fixed and not ("box" in o and "nobox" not in o):
+            _dash_axis_title_slot(m, angle, dim, along)
     cur = list(getattr(fig, side))
     at = next(i for i, a in enumerate(cur) if a is ax)
     setattr(fig, side, cur[:at + 1] + [m] + cur[at + 1:])
     ax.axis_label = None
     return m
+
+
+def _dash_axis_title_slot(label, angle, dim, along):
+    """Give an unboxed, turned axis-title *label* the slot its margin()
+    draws (S3 batch 5).  BokehJS sizes a side-panel Label's slot from its
+    turned text plus its padding as given -- left and right widen it,
+    top and bottom heighten it (TextAnnotationView._get_size) -- but draws
+    the padding in the Label's own turned frame, so at a quarter turn the
+    margin across the axis drew a wider box in an unchanged slot and the
+    plot did not move (measured in Chrome: ytitle("Y", margin(l+5)) kept
+    the frame at 82 px; margin(t+5) moved it 43 px), where twoway moves
+    the plot region by the margin across the axis and the title by the
+    margin along it (axis_title_truth.json ax13_margin_l5, _r5: the plot
+    144 units; _t5: the title 72 down, 144 at placement(n), the plot
+    still; ax13_xor_margin_t5 and ax13_y2_margin_l5 likewise).  No box
+    shows the padding, so the sides along the axis now carry the room
+    across it (at the far side from an end the title is placed at, else
+    half each), which BokehJS adds to the slot, and the margin along the
+    axis is the Label's offset.  *dim* is the title's axis letter,
+    *along* :data:`_DASH_AXTITLE_PLACE`'s word or None."""
+    if abs(math.sin(float(angle or 0.0))) < 0.5:
+        return
+    scr = _dash_axis_title_screen_pad(label.padding, angle)
+    if dim == "y":
+        across, (lo, hi) = ("left", "right"), ("bottom", "top")
+    else:
+        across, (lo, hi) = ("top", "bottom"), ("left", "right")
+    room = int(scr[across[0]]) + int(scr[across[1]])
+    m_lo, m_hi = float(scr[lo]), float(scr[hi])
+    if along == "end":
+        fill = {lo: room, hi: 0}
+        move = -m_hi
+    elif along == "start":
+        fill = {lo: 0, hi: room}
+        move = m_lo
+    else:
+        fill = {lo: room // 2, hi: room - room // 2}
+        move = (m_lo - m_hi) / 2.0
+    new = {s: int(scr[s]) for s in across}
+    new.update(fill)
+    label.padding = _dash_axis_title_label_pad(new, angle)
+    # Up for a y title (screen y grows down), right for an x title.
+    if dim == "y":
+        label.y_offset = float(label.y_offset or 0.0) + move
+    else:
+        label.x_offset = float(label.x_offset or 0.0) + move
 
 
 def _dash_axis_title_look(fig, graph_opts, scheme=None, seen=None, key=""):
@@ -85585,6 +85633,7 @@ class ServerAppBuilder:
                          "_dash_figure_title", "_dash_style_axis_titles",
                          "_dash_axis_title_look", "_dash_tb_orient",
                          "_dash_axis_title_label",
+                         "_dash_axis_title_slot",
                          "_dash_axis_title_screen_pad",
                          "_dash_axis_title_label_pad",
                          "_dash_is_axis_title_option",
