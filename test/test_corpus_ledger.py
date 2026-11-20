@@ -86,7 +86,9 @@ class TestOwners:
         ex = {"plottype": "scatter", "cmd": "scatter y x, mlabel(country)"}
         assert verdict.explain(d, ex, rows, st)[0]["gaps4"] is None
         ex = {"plottype": "scatter", "cmd": "scatter y x, mlabel(country) by(g)"}
-        assert verdict.explain(d, ex, rows, st)[0]["gaps4"] == "MS-15 (residual)"
+        # Flipped (D81, d4b587fe): MS-15's residual is Documented (dash.sthlp
+        # Differences item 24), so its ledger row is the documented form.
+        assert verdict.explain(d, ex, rows, st)[0]["gaps4"] == "MS-15 (documented)"
 
 
 class TestReading:

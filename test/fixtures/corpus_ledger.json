@@ -1,8 +1,8 @@
 {
   "_meta": {
     "born_date": "22 Oct 2026",
-    "dash_commit": "04a43bd0af52a2de856e07187434c9737c70e078",
-    "extracted": "12 Nov 2026",
+    "dash_commit": "037120522dda9f65d21174826ce9d407ee90e48e",
+    "extracted": "20 Nov 2026",
     "source": "scripts/corpus/ledger.py",
     "stata_version": "19.5",
     "tsv": "scripts/corpus/ledger.tsv"
@@ -10,8 +10,8 @@
   "rows": [
     {
       "check": "marker_labels",
-      "form": "residual",
-      "gaps4_id": "MS-15 (residual)",
+      "form": "documented",
+      "gaps4_id": "MS-15 (documented)",
       "id": "MS-15",
       "note": "under by() a marker label stops at its panel's edge; twoway's runs on over the next panel (47-06)",
       "plottype": "*",
