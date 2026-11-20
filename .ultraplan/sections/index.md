@@ -382,3 +382,15 @@ Source: `../research/trial-run.md` (commits `c659cfcb` and the rulings commit). 
   - The server runs `.venv-notebook/bin/python -m jupyterlab`, with `JUPYTERLAB_DIR` and `JUPYTER_PATH` set to Stata's Python's `share/jupyter`.
   - The three error cells are tagged `raises-exception`, so a front-end's Run All goes on past them.
 - **Noticed, not filed:** on every dash page since D67 the hover tool sits under the overflow menu, so the toolbar row shows 15 of 16 tools.
+
+## G3 toolbar recheck rulings (maintainer, 20nov2026)
+
+**The recheck by hand, on the TL-3 copies (db49c657):**
+- Every frame showed its toolbar in JupyterLab and Notebook 7.
+- Cell 6's "Named two" title looked grey.  The page draws it black (`#000000`); the always-shown overlay toolbar's half-white box covered it, since that title sits in the page's top-right corner.
+- Cell 13 (`%%stata -nodash`, running `e2ep`) showed a dash graph.  This is P4-9 as planned: `e2ep` was defined in a dash cell, so its body was rewritten, and its definition's note says it "draws its twoway graphs with dash wherever it runs".
+
+| Id | Ruling | Applied in |
+|---|---|---|
+| Q-12 | Notebook frames show the toolbar on hover, as browser pages do (D67).  This reverses A-3's change 2 (autohide off in a kernel); change 1, the redraw after a hidden draw, stays.  `_dash_nb_autohide` and `_dash_nb_toolbars` are removed.  layout(bs) pages keep each graph's toolbar beside it, shown, as in a browser. | NB-3 |
+| Q-13 | Kept as planned (P4-9): a program defined in a dash cell draws with dash wherever it runs, a `-nodash` cell included.  The help's `%%stata -nodash` row says so and how to have Stata draw it. | NB-5 help |

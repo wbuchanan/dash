@@ -5509,7 +5509,7 @@ As a Stata user who works in Jupyter notebooks through pystata, I want the twowa
 Summarised from .ultraplan/sections/index.md, which holds them in full:
 - the rulings M1-M16, PD-51.1..14, P4-1..P4-26 and P5-1..P5-5;
 - the trial-run amendments A-1..A-3;
-- the rulings Q-1..Q-11;
+- the rulings Q-1..Q-13;
 - the sections 51-01..51-08.
 
 - **Trial run (51-01).**  The design was checked under pystata on this machine before any code was written (`.ultraplan/research/trial-run.md`, M1-M17).  The maintainer checked the frames in JupyterLab 4, Notebook 7, Firefox and Safari.
@@ -5522,7 +5522,7 @@ Summarised from .ultraplan/sections/index.md, which holds them in full:
   - Each sits in a sealed frame at the graph's own size, with a covered trust line and a `text/plain` line.
   - `$dash_nbdisplay` offers a text-only mode and the browser.
   - No browser opens, `dash serve` refuses in a kernel, and the notebook's own Python names are left alone.
-  - The toolbar is always shown in a notebook frame, and it is re-rendered after a hidden load.
+  - The toolbar shows when the pointer is over the frame, as in a browser (Q-12, which reverses A-3's always-shown toolbar), and it is re-rendered after a hidden load.
 - **Magics and messages (51-05; M1, M10, M13, P4-10, P4-25).**
   - `%dash` and `%%dash` draw one line or one cell; `%dash on|off|status` sets the session switch; `%%stata -nodash` opts a cell out.
   - The notices and notes appear in the order the index gives, and the line numbers follow the notebook's.
@@ -5538,6 +5538,7 @@ Summarised from .ultraplan/sections/index.md, which holds them in full:
   - `test/test_notebook_frontends.py` opens the e2e notebook in JupyterLab and Notebook 7 on a Jupyter server bound to 127.0.0.1, token-protected and rooted in a temp folder, driven by headless Chrome. It checks each cell's frames, untrusted and trusted, after a save and after a live Run All, each frame's toolbar, and the dark theme.
   - The notebooks dash's tooling writes merge consecutive stream outputs, as Jupyter's own saves do. Both front-ends saved a file holding unmerged streams with each frame twice.
   - A notebook frame's toolbar is drawn again whenever the front-end has hidden it before Bokeh drew it (NB-3). A stretching frame's covered line is no longer clipped when the notebook is untrusted (NB-4).
+  - At the maintainer's recheck the always-shown toolbar covered a title in the page's top-right corner, so notebook frames show it on hover (Q-12). A program defined in a dash cell keeps drawing with dash in a `-nodash` cell, as planned, and the help says so (Q-13).
 - **Documentation (51-08; P4-7, P4-8, Q-1, Q-2, Q-6).**
   - dash.sthlp has a Jupyter notebooks section, and dash_setup.sthlp gains the notebook options.
   - README.md has an "In a Jupyter notebook" section, and the guide has an executed example notebook page.
