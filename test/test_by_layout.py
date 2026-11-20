@@ -339,6 +339,45 @@ class TestBeside:
             assert list(box.ticker.ticks) == [0.5]
             assert box.major_label_text_align == "center"
 
+    def test_room_beside(self, mode):
+        """D80 batch 4 (_dash_by_beside_borders): at 3 o'clock each label
+        is moved back by half twoway's estimate of its width, and every
+        panel's right border is its by() margin, the strip and one reach
+        X more, its host reaching X past its column (short of the next
+        panel's plot region), a panel stacked over the one to its right
+        and the outer y axis over both; a plain by() is left as it was."""
+        grid, _r, _n = _built(mode, {"by": "foreign",
+                                     "subtitle": ", position(3)"})
+        plain, _r, _n = _built(mode, {"by": "foreign"})
+        (base,) = {p.min_border_right for p in tk._panels(plain)}
+        assert dr._dash_by_beside_borders(plain.children) == 0
+        assert not any("z-index" in dict(p.styles or {})
+                       for p in tk._panels(plain))
+        kids = {id(c[0]): c for c in grid.children}
+        reach, zs = set(), []
+        for p in tk._panels(grid):
+            _side, box = _strip(p)
+            font = float(str(box.major_label_text_font_size).rstrip("px"))
+            est = dr._dash_tw_text_em(box.major_label_overrides[0.5]) * font
+            assert box.label_standoff == -int(round((box.width + est) / 2.0))
+            x = p.min_border_right - base - box.width
+            reach.add(x)
+            st = dict(p.styles)
+            assert st["margin-right"] == \
+                "calc(-%dpx * var(--dash-by-k, 1))" % x, st
+            assert "calc(-" in st["margin-right"] and st["max-width"] == \
+                "none" and "calc(100% +" in st["width"], st
+            zs.append((int(kids[id(p)][2]), int(st["z-index"])))
+            # Short of the next panel's plot region.
+            assert 0 < x < p.min_border_left, (x, p.min_border_left)
+        assert len(reach) == 1
+        # Left to right, each panel under the one before it.
+        assert [z for _c, z in sorted(zs)] == sorted(
+            (z for _c, z in zs), reverse=True)
+        (ax,) = [c[0] for c in grid.children if str(getattr(
+            c[0], "name", "")).startswith("dash_by_yaxis_")]
+        assert int(ax.styles["z-index"]) > max(z for _c, z in zs)
+
     def test_title_beside(self, mode):
         for pos, name, where in (("3", "dash_by_rtext", "right"),
                                  ("9", "dash_by_ltext", "left")):
@@ -370,6 +409,131 @@ class TestBeside:
         # against Y11d); the two panels keep most of the width.
         W = panels[0]["grid"][2] - panels[0]["grid"][0]
         assert sum(p["el"][2] - p["el"][0] for p in panels) > 0.8 * W
+
+
+#: Headless Chrome: each panel's frame, its beside label strip's bar (the
+#: ColorBar's own frame) and the black ink of its label (every canvas's
+#: pixels darker than 60 in each channel, in the band of rows round the
+#: frame's middle, within 160 px of the bar), in page px; the graph
+#: region's box.  A marker's colour is not that dark.
+_BESIDE_JS = r"""
+<script>
+function rect(el){const r=el.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom];}
+function gbox(v){for(let q=v;q!=null;q=q.parent){if(q.model&&q.el&&(q.model.tags||[]).includes('dash_graph_region'))return q.el;}return v.el;}
+function canvases() {
+  const cs = [];
+  const walk = (root) => { for (const el of root.querySelectorAll('*')) {
+    if (el.shadowRoot) walk(el.shadowRoot);
+    if (el.tagName === 'CANVAS') cs.push(el); } };
+  walk(document);
+  return cs;
+}
+function ink(reg) {
+  const out = {n: 0, x0: 1e9, x1: -1e9};
+  for (const c of canvases()) {
+    const r = c.getBoundingClientRect();
+    if (!(r.width > 0)) continue;
+    const sc = c.width / r.width;
+    const x0 = Math.max(0, Math.floor((reg[0] - r.left) * sc));
+    const x1 = Math.min(c.width, Math.ceil((reg[2] - r.left) * sc));
+    const y0 = Math.max(0, Math.floor((reg[1] - r.top) * sc));
+    const y1 = Math.min(c.height, Math.ceil((reg[3] - r.top) * sc));
+    if (x1 <= x0 || y1 <= y0) continue;
+    let d = null;
+    try { d = c.getContext('2d').getImageData(x0, y0, x1 - x0, y1 - y0).data; }
+    catch (e) { continue; }
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      const i = ((y - y0) * (x1 - x0) + (x - x0)) * 4;
+      if (d[i + 3] > 200 && d[i] < 60 && d[i + 1] < 60 && d[i + 2] < 60) {
+        const px = r.left + x / sc;
+        out.n++; out.x0 = Math.min(out.x0, px); out.x1 = Math.max(out.x1, px + 1 / sc);
+      }
+    }
+  }
+  return out;
+}
+function state() {
+  const panels = [];
+  let graph = null;
+  const visit = (v) => {
+    if (!v) return;
+    if (v.frame && v.renderer_views && v.canvas_view && v.model && !v.model.name) {
+      const cr = v.canvas_view.el.getBoundingClientRect();
+      const f = v.frame.bbox;
+      const frame = [cr.left + f.x0, cr.top + f.y0, cr.left + f.x1, cr.top + f.y1];
+      graph = graph || rect(gbox(v));
+      for (const [m, rv] of v.renderer_views) {
+        if (m.type === 'ColorBar' && m.name === 'dash_by_label_box' && rv._frame_view) {
+          const b = rv._frame_view.bbox;
+          const bar = [cr.left + b.x0, cr.top + b.y0, cr.left + b.x1, cr.top + b.y1];
+          const mx = (bar[0] + bar[2]) / 2, my = (frame[1] + frame[3]) / 2;
+          panels.push({frame, bar, ink: ink([mx - 160, my - 15, mx + 160, my + 15])});
+        }
+      }
+    }
+    for (const c of (v.child_views || [])) visit(c);
+  };
+  for (const v of Object.values(Bokeh.index)) visit(v);
+  return {panels, graph};
+}
+addEventListener('load', () => setTimeout(() => {
+  parent.postMessage('DASHPROBE' + JSON.stringify(
+    {W: innerWidth, wide: state()}), '*');
+}, 3000));
+</script>
+"""
+
+
+@pytest.mark.release
+@pytest.mark.parametrize("mode", _MODES)
+def test_beside_strips_as_twoway(mode):
+    """BUGS.md "by(, subtitle(, position(3))) panel labels sit right of
+    their strips and the two plot regions are narrower and unequal"
+    (D80 batch 4).  twoway's scatter mpg weight, subtitle(, position(3))
+    by(foreign) (by_layout_truth.json Y11, its SVG at 5400 x 3240) draws
+    both plot regions 2163.54 units wide, 33.08 narrower than without the
+    strips (Y11d: 2196.62), each strip 33.07 wide against its region's
+    right edge, and each label centred on its strip (Domestic at x
+    2733.41, the strip 2716.88 .. 2749.95), past it on both sides.  At
+    1400 px dash's frames are that width within 2 px and within 1 px of
+    each other, each bar against its frame and that wide within 1 px, and
+    each label's ink centred on its bar within 2 px (a label cut at a
+    canvas edge is not)."""
+    import test_by_axes_keys_browser as kb
+    p = _probe("Y11")
+    regions = [r for r in p["rects"][3:] if r["fill"] == "#ffffff"
+               and r["stroke"] is None]
+    strips = [r for r in p["rects"] if r["fill"] == "#f0f0f0"]
+    labels = {t["t"]: t["x"] for t in p["texts"]
+              if t["t"] in ("Domestic", "Foreign")}
+    assert len(regions) == 2 and len(strips) == 2 and len(labels) == 2
+    for reg, st, x in zip(regions, strips,
+                          (labels["Domestic"], labels["Foreign"])):
+        assert abs(st["x"] - (reg["x"] + reg["w"])) < 0.5
+        assert abs(st["x"] + st["w"] / 2.0 - x) < 0.5
+    spec = tk._spec([tk._graph("g1", tk._ONE, {
+        "by": "foreign", "subtitle": ", position(3)"}, title=False)],
+        scheme="stcolor")
+    st = kb._measure(mode, spec, _BESIDE_JS)[1400]["wide"]
+    s = (st["graph"][2] - st["graph"][0]) / p["canvas"]["w"]
+    got = sorted(st["panels"], key=lambda q: q["frame"][0])
+    assert len(got) == 2, st
+    bad = []
+    widths = [q["frame"][2] - q["frame"][0] for q in got]
+    if max(widths) - min(widths) > 1:
+        bad.append("frames %s unequal" % widths)
+    for q, reg, sp in zip(got, regions, strips):
+        fw, bw = q["frame"][2] - q["frame"][0], q["bar"][2] - q["bar"][0]
+        if abs(fw - reg["w"] * s) > 2:
+            bad.append("frame %.1f wide, twoway's %.1f" % (fw, reg["w"] * s))
+        if abs(q["bar"][0] - q["frame"][2]) > 1 or abs(bw - sp["w"] * s) > 1:
+            bad.append("bar %s against frame end %.1f, twoway's %.1f wide"
+                       % (q["bar"], q["frame"][2], sp["w"] * s))
+        mid = (q["bar"][0] + q["bar"][2]) / 2.0
+        ink = q["ink"]
+        if not ink["n"] or abs((ink["x0"] + ink["x1"]) / 2.0 - mid) > 2:
+            bad.append("label ink %s, bar centre %.1f" % (ink, mid))
+    assert not bad, bad
 
 
 @pytest.mark.parametrize("mode", _MODES)

@@ -61435,6 +61435,9 @@ def _dash_layout_cell(name, figures, facet_map, kpi_divs, gopts_of,
         # P1.15c); the overall text then spans every column.
         cn = _dash_by_side_grid(grid, side, nr, nc) if side else nc
         _dash_by_panel_borders(grid.children, _lb)
+        if not _comb:
+            # D80 batch 4: labels at 2-4 o'clock beside their strips.
+            _dash_by_beside_borders(grid.children)
         # A row's outer y axis (VF-6) is a copy of a panel's axis made
         # before the panels took by()'s size: it takes it now, once.
         for _ch in list(grid.children):
@@ -69598,6 +69601,15 @@ def _dash_by_label_box(fig, scheme, mult=1.0):
             box.major_label_text_alpha = title.text_alpha
         if dash is not None:
             box.bar_line_dash = dash
+        if where == "right":
+            # D80 batch 4: BokehJS starts a right strip's label at its
+            # standoff, whatever its align, so the label is moved back by
+            # half its width (twoway's own estimate, _dash_tw_text_em) to
+            # stand centred on the strip, as twoway's Y11 labels do;
+            # _dash_by_beside_borders makes room for it.
+            est = _dash_tw_text_em(title.text) * font
+            box.label_standoff = -int(round((w + est) / 2.0))
+            box._dash_beside_est = est
         setattr(box, _DASH_GRAPH_TEXT_DONE, True)
         lst = list(getattr(fig, where))
         idx = next(i for i, m in enumerate(lst) if m is title)
@@ -70637,6 +70649,63 @@ def _dash_by_panel_borders(children, left_px):
         elif nm == "dash_by_ytitle" and yrows:
             c[0].min_border_right = int(left_px)
             c[0]._dash_by_mb = True
+
+
+def _dash_by_beside_borders(children):
+    """Room for by()'s panel labels at 2-4 o'clock as twoway draws them
+    (D80 batch 4; by_layout_truth.json Y11 against Y11d): each strip
+    comes out of its plot region alone, every region one width less the
+    strip's, and each label, centred on its strip, runs past it over the
+    region and into the gap beyond, uncut.  Each such panel's right
+    border is its by() margin, the strip and X px more, X the room the
+    widest label needs past them (its standoff, ``_dash_beside_est`` set
+    by ``_dash_by_label_box`` and BokehJS's 3 px label padding), at most
+    a pixel less than the panels' left border, so a canvas never covers
+    the next panel's plot region; a negative right margin of X px at the
+    width scale (``--dash-by-k``) lets the canvas reach that far into the
+    next column or the graph's margin, so the regions keep their places.
+    A panel stacks above the panel to its right (z-index), and each outer
+    y axis cell above every panel, so a label past its canvas's column is
+    drawn and the y labels stay on top.  Returns X (0: no such strip)."""
+    from bokeh.models import ColorBar
+    kids = [tuple(c) for c in (children or [])]
+    boxed = []
+    for c in kids:
+        if str(getattr(c[0], "name", "") or "").startswith("dash_by_"):
+            continue
+        for m in list(getattr(c[0], "right", None) or ()):
+            if isinstance(m, ColorBar) and m.name == "dash_by_label_box" \
+                    and getattr(m, "_dash_beside_est", None) is not None:
+                boxed.append((c, m))
+                break
+    if not boxed:
+        return 0
+    need, room = 0.0, None
+    for c, m in boxed:
+        r0 = int(getattr(c[0], "min_border_right", 0) or 0)
+        # BokehJS's room for the strip's label: its standoff, its width
+        # and 3 px, less the strip and the by() margin already there.
+        need = max(need, float(m.label_standoff) + float(m._dash_beside_est)
+                   + 3.0 - r0)
+        lb = int(getattr(c[0], "min_border_left", 0) or 0) - 1
+        room = lb if room is None else min(room, lb)
+    x = max(0, min(int(math.ceil(need)), room))
+    top = max(int(c[2]) for c in kids) + 2
+    for c, m in boxed:
+        c[0].min_border_right = int(getattr(c[0], "min_border_right", 0)
+                                    or 0) + int(m.width) + x
+        st = {**dict(c[0].styles or {}), "z-index": str(top - int(c[2]))}
+        if x > 0:
+            # The host is no wider than its column (Bokeh's max-width
+            # rule), so the reach is a width as well as a margin.
+            st["margin-right"] = "calc(-%dpx * var(--dash-by-k, 1))" % x
+            st["width"] = "calc(100%% + %dpx * var(--dash-by-k, 1))" % x
+            st["max-width"] = "none"
+        c[0].styles = st
+    for c in kids:
+        if str(getattr(c[0], "name", "") or "").startswith("dash_by_yaxis_"):
+            c[0].styles = {**dict(c[0].styles or {}), "z-index": str(top + 1)}
+    return x
 
 
 def _dash_by_row_gaps(children, rows_px):
@@ -84101,7 +84170,7 @@ class ServerAppBuilder:
                          "_dash_by_label_inside",
                          "_dash_by_side", "_dash_by_side_grid",
                          "_dash_by_ruler_column", "_dash_by_panel_borders",
-                         "_dash_by_row_gaps",
+                         "_dash_by_beside_borders", "_dash_by_row_gaps",
                          "_dash_by_stack_hook", "_dash_by_stack_hooks",
                          "_dash_walked", "_dash_refs",
                          # The arrowheads' document_ready hooks (WP-31 C1).

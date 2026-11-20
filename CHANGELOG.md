@@ -1123,6 +1123,13 @@ and now matches Stata.
   panels is as tall as the row's label of most lines, as twoway draws it;
   a one-line label beside a two-line one was drawn in a box a line
   shorter. Its text stays centred in the taller box.
+- Fixed (D80 batch 4): under `by()`, a panel label at 2, 3 or 4 o'clock
+  (`subtitle(, position(3))`) stands centred on its strip, running past it
+  over the plot region and into the gap, uncut, and every plot region is as
+  wide as twoway's (the strip's width narrower than without it), in the
+  saved page and the served app; the labels stood right of their strips and
+  the regions were narrower and unequal (478 and 500 px against twoway's
+  561 at 1400 px).
 
 ### New in WP-51
 
