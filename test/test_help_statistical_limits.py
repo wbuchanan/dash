@@ -98,10 +98,15 @@ class TestLpolyciZeroDf:
         assert "round-off, often missing" not in _flat(_help())
 
     def test_the_differences_entry(self):
+        # Flipped (S3 batch 6, D80): the entry adds the line's point twoway
+        # leaves out under omitanymiss where it draws no band
+        # (noted_drawn_truth.json LP00-LP07).
         assert (
             "{ul:lpolyci where the pilot has no residual degrees of "
             "freedom.} {cmd:dash} draws zero width where {cmd:twoway} may "
-            "draw a very wide band; see {help dash##smoother_options:"
+            "draw a very wide band or none, and where it draws none "
+            "{cmd:twoway} leaves the line's point out under "
+            "{cmd:omitanymiss}; see {help dash##smoother_options:"
             "Statistical layer options}.") in _differences()
 
 

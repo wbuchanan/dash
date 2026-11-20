@@ -1731,7 +1731,9 @@ there, is an invalid point.  The literal is read as data and never run.
 
 {phang2}11.  {ul:lpolyci where the pilot has no residual degrees of freedom.}
     {cmd:dash} draws zero width where {cmd:twoway} may draw a very wide
-    band; see {help dash##smoother_options:Statistical layer options}.
+    band or none, and where it draws none {cmd:twoway} leaves the line's
+    point out under {cmd:omitanymiss}; see
+    {help dash##smoother_options:Statistical layer options}.
 
 {phang2}12.  {ul:Numeric limits of the estimators.}  {cmd:lpoly}'s default
     bandwidth at degree 2 and 3 (in its last digits) and at degree 6 and
@@ -5522,7 +5524,10 @@ degrees of freedom, {cmd:dash} draws the band with zero width.
 and sometimes a finite band that can be very wide and rescale the y axis
 ({cmd:lpolyci mpg weight, degree(3)} draws -50.75 to 74.75 at a weight of
 4,714, where the smooth is about 12, and no band at the three grid points
-before it and at the second after it).  The band is drawn where its standard error is defined and joins
+before it and at the second after it).  Under {cmd:omitanymiss}
+{cmd:twoway} leaves its line's point out wherever it draws no band, so at
+such a grid point {cmd:dash} draws the line's point and {cmd:twoway} may
+not.  The band is drawn where its standard error is defined and joins
 across the points where it is not, as {cmd:twoway lpolyci} draws it.  The
 saved page keeps the band computed when it was built; the served app
 refits it after every filter move.  The
@@ -6462,8 +6467,9 @@ less one wide; {cmd:dropto(y)} draws {cmd:bar}, {cmd:area}, {cmd:spike},
 {cmd:dropto(x)} upright.  {cmd:numkeys(#)} gives the legend # keys for
 the plot, numbered on as {cmd:twoway} numbers them.  {cmd:omitanymiss}
 leaves out each observation any of a plot's y variables is missing on,
-and draws {cmd:kdensity}'s curve at its grid's first {cmd:_N} points, as
-{cmd:twoway} draws them.  {cmd:noback} titles {cmd:mspline} and
+draws {cmd:kdensity}'s curve at its grid's first {cmd:_N} points, and
+draws {cmd:lpolyci}'s line at its band's points only, as {cmd:twoway}
+draws them.  {cmd:noback} titles {cmd:mspline} and
 {cmd:mband} with the y variable's label, and {cmd:below} draws a ci
 fit's line under its band.  {opt mlabstyle(labelstyle)} styles the marker
 labels as the scheme's labelstyle does: {cmd:mlabstyle(p2)} draws them in
@@ -8389,8 +8395,8 @@ in either direction.
     missing values a plot omits; {cmd:dash} omits as its plot types say.
     Two of them in one command, in one plot or in two,
     are refused, r(198), as {cmd:twoway} refuses them.  {cmd:dash} draws
-    {cmd:omitanymiss} on a plot of several y variables and on
-    {cmd:kdensity}; where {cmd:twoway} draws nothing different with
+    {cmd:omitanymiss} on a plot of several y variables, on
+    {cmd:kdensity} and on {cmd:lpolyci}; where {cmd:twoway} draws nothing different with
     them -- {cmd:omitallmiss}, {cmd:omitdupmiss} and {cmd:omitnothing}
     on every type but {cmd:contour} and {cmd:contourline}, and
     {cmd:omitanymiss} off the types it changes -- {cmd:dash} takes them in

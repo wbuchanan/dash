@@ -24317,6 +24317,12 @@ class GlyphMapper:
         n_grid, _n_all, _n_user = self._lpoly_grid_plan(options, "lpolyci",
                                                         len(x))
         degree = self._lpoly_degree_note(degree, x, "lpolyci", yvar, xvar)
+        # omitanymiss (S3 batch 6, D80): twoway's serset leaves out the grid
+        # points any of the smooth and the band's bounds is missing at, so
+        # the line is drawn at the band's points only, the band unchanged
+        # (noted_drawn_truth.json LP00/LP01, LP04-LP07).
+        _omit_any = str(options.get("omit", "") or "").strip() == \
+            "omitanymiss"
         # The saved page's refit (WP-31 F1e, D-22.a): S19's lpoly config
         # with lpolyci's pilot width, var() and level; both renderers are
         # tagged, the line with role "line" and the band with role "band",
@@ -24335,6 +24341,8 @@ class GlyphMapper:
                 n_dataset=int(_n_all),
                 n_user=(float(_n_user) if _n_user is not None else None),
                 keepmissing=bool(_dash_join_spec(options)[1] == "n"))
+            if _omit_any:
+                _cfg["omitanymiss"] = True
         _rows = self._agg_member_ids(source, view)
 
         def _draw(lx, ly, bx, by, blo, bhi):
@@ -24401,6 +24409,8 @@ class GlyphMapper:
             hi = y_fit + z * se
         banded = valid & np.isfinite(se) & np.isfinite(lo) & np.isfinite(hi)
         _any_valid = bool(valid.any())
+        if _omit_any:
+            valid = banded
         if _dash_join_spec(options)[1] == "n":
             # cmissing(n): the missing points are kept, so the line and the
             # band break there (WP-31 C6; E02).
@@ -40272,8 +40282,9 @@ for (let ai = 0; ai < agg_configs.length; ai++) {
                         const l = yg[i] - z * se[i], u = yg[i] + z * se[i];
                         const valid = isFinite(yg[i]);
                         const banded = valid && isFinite(se[i]) && isFinite(l) && isFinite(u);
-                        // cmissing(n) keeps every grid point, so both break.
-                        if (ac.keepmissing || valid) { R.lx.push(xg[i]); R.ly.push(yg[i]); }
+                        // cmissing(n) keeps every grid point, so both break;
+                        // omitanymiss draws the line at the band's points.
+                        if (ac.keepmissing || (ac.omitanymiss ? banded : valid)) { R.lx.push(xg[i]); R.ly.push(yg[i]); }
                         if (ac.keepmissing || banded) {
                             R.bx.push(xg[i]); R.by.push(yg[i]); R.bl.push(l); R.bu.push(u);
                         }

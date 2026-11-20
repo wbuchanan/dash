@@ -17,6 +17,7 @@ import json
 import os
 import sys
 
+import pandas as pd
 import pytest
 from bokeh.models import GlyphRenderer, HoverTool, LabelSet, Legend
 
@@ -568,6 +569,57 @@ class TestRouted:
         # dash.ado writes the data's _N as omit_n.
         assert len(b.data_source.data["x"]) == 300
         assert len(a.data_source.data["x"]) == 74
+
+    @pytest.mark.parametrize("keys,opts", [
+        (("LP00", "LP01"), {}),
+        (("LP04", "LP05"), {"bwidth": "150"}),
+        (("LP06", "LP07"), {"degree": "1", "bwidth": "200"})])
+    def test_lpolyci_omitanymiss(self, mode, keys, opts, monkeypatch):
+        """omitanymiss on lpolyci (S3 batch 6, D80): twoway's fit line
+        leaves out the grid points its band is missing at, the band and
+        every other element unchanged (LP00/LP01 46 -> 45 points, LP04/LP05
+        and LP06/LP07 50 -> 47).  dash draws the line at its band's points:
+        every point it leaves out twoway leaves out, and each one twoway
+        leaves out and dash keeps is a point whose pilot has no residual
+        degrees of freedom, where dash's band pinches and twoway's is
+        missing by its round-off (help item 11, D4)."""
+        def tw_line(k):
+            [e] = [e for e in DRAWN[k]["elements"]
+                   if e["kind"] == "path" and e["stroke"] == "#1a85ff"]
+            return [tuple(p) for p in e["points"]]
+
+        # sysuse auto's mpg and weight, as the probes drew them.
+        monkeypatch.setattr(tp, "_DF", pd.read_csv(
+            os.path.join(_FX, "data", "auto.csv")).astype(float))
+
+        def drawn(o):
+            d, notes = _draw(plot_for("lpolyci", o), mode)
+            [ln] = [r for r in _renderers(d)
+                    if type(r.glyph).__name__ == "Line"
+                    and "x_lp" in r.data_source.data
+                    and "y_lower" not in r.data_source.data]
+            [band] = [r for r in _renderers(d)
+                      if "y_lower" in r.data_source.data
+                      and type(r.glyph).__name__ in ("VArea", "Band")]
+            bd = band.data_source.data
+            return (list(ln.data_source.data["x_lp"]), list(bd["x_lp"]),
+                    {x for x, lo, hi in zip(bd["x_lp"], bd["y_lower"],
+                                            bd["y_upper"]) if lo == hi},
+                    notes)
+
+        plain, omit = keys
+        lx, bx, _, _ = drawn(opts)
+        ox, obx, pinched, notes = drawn(dict(opts, omit="omitanymiss"))
+        tp_, to_ = tw_line(plain), tw_line(omit)
+        assert len(lx) == len(tp_)
+        tw_left = {i for i, p in enumerate(tp_) if p not in set(to_)}
+        assert len(tw_left) == len(tp_) - len(to_)
+        assert obx == bx
+        assert ox == [x for x in lx if x in set(bx)]
+        dash_left = {i for i, x in enumerate(lx) if x not in set(ox)}
+        assert dash_left <= tw_left
+        assert {lx[i] for i in tw_left - dash_left} <= pinched
+        assert not [m for m in notes if "omitanymiss" in m]
 
     def test_dot_back_marker_over_the_rows(self, mode):
         """twoway draws dot's rows, then the back markers, then the markers."""

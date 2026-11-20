@@ -20,6 +20,12 @@
 *!   DASH_REPO=<repo> <repo>/scripts/stata_slot.sh <scratch> <repo>/scripts/extract_noted_drawn_truth.do
 *!
 *! The git commit is read from a file `shell' wrote, never with shell=True.
+*!
+*! S3 batch 6 (D80) adds LP04-LP07, lpolyci's line under omitanymiss on two
+*! more grids (bwidth(150); degree(1) bwidth(200)), and DB02/DB03, area's
+*! fill and outline under nodropbase with the base apart from the data
+*! (yscale(range(0))).  ZD_ONLY=S3B6 runs those alone; the other probes'
+*! records are then kept from the committed fixture.
 
 clear all
 set more off
@@ -183,6 +189,16 @@ foreach one of local AB {
     local P `"`P' "AB_`w'_plain|`ctx'""'
 }
 
+* S3 batch 6 (D80): see the header.
+local zd_only : environment ZD_ONLY
+global ZD_ONLY `"`zd_only'"'
+local P6 ""
+local P6 `"`P6' "LP04|lpolyci mpg weight, bwidth(150)" "LP05|lpolyci mpg weight, bwidth(150) omitanymiss""'
+local P6 `"`P6' "LP06|lpolyci mpg weight, degree(1) bwidth(200)" "LP07|lpolyci mpg weight, degree(1) bwidth(200) omitanymiss""'
+local P6 `"`P6' "DB02|area mpg weight in 1/10, yscale(range(0))" "DB03|area mpg weight in 1/10, nodropbase yscale(range(0))""'
+if `"`zd_only'"' == "S3B6" local P `"`P6'"'
+else local P `"`P' `P6'"'
+
 local k 0
 foreach one of local P {
     local ++k
@@ -322,6 +338,12 @@ for k in range(1, int(G("ZD_N")) + 1):
         rec["elements"] = elements(svg)
         rec["texts"] = texts(svg)
     probes[key] = rec
+if G("ZD_ONLY"):
+    # One group re-run: the other probes' records stay as committed.
+    with open(G("ZD_OUT"), encoding="utf-8") as fh:
+        _old = json.load(fh)["probes"]
+    _old.update(probes)
+    probes = _old
 try:
     with open(os.path.join(work, "git_head.txt")) as fh:
         commit = fh.read().strip()

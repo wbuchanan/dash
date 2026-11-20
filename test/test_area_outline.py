@@ -589,3 +589,64 @@ class TestTheHelp:
         assert ("an area's outline width ({cmd:linewidth pbar} and "
                 "{cmd:linewidth parea}; an area is outlined by default, as "
                 "{cmd:twoway} outlines it)") in text
+
+
+_ND = json.load(open(os.path.join(_HERE, "fixtures", "noted_drawn_truth.json"),
+                     encoding="utf-8"))["probes"]
+_AUTO10 = pd.read_csv(os.path.join(_HERE, "fixtures", "data", "auto.csv")
+                      ).astype(float).iloc[:10].reset_index(drop=True)
+
+
+def _svg_outline(key):
+    """twoway's stroked outline of probe *key*, its doubled first point
+    (the path's moveto and first lineto) made one."""
+    [e] = [e for e in _ND[key]["elements"]
+           if e["kind"] == "path" and e["stroke"] == "#1a85ff"]
+    pts = [tuple(p) for p in e["points"]]
+    return pts[1:] if pts[0] == pts[1] else pts
+
+
+def _affine(src, dst):
+    """The axis map from data units *src* to SVG units *dst*, fitted on
+    the two farthest-apart points."""
+    i, j = int(np.argmin(src)), int(np.argmax(src))
+    a = (dst[j] - dst[i]) / (src[j] - src[i])
+    return lambda v: a * (np.asarray(v, dtype=float) - src[i]) + dst[i]
+
+
+@pytest.mark.parametrize("mode", _MODES)
+class TestNodropbaseOnAuto:
+    """S3 batch 6 (D80): `twoway area mpg weight in 1/10, nodropbase'
+    strokes and fills the tops in the data's order closed on the chord
+    back to the first, with no drop to the base (noted_drawn_truth.json
+    DB01: 14 points to 12; DB03 under yscale(range(0)): the fill ends at
+    the tops, 1,246.89 px, where DB02's reaches the base at 2,695.44)."""
+
+    def test_the_outline_is_twoways(self, mode):
+        fig = _fig(mode, [{"type": "area", "yvar": "mpg", "xvar": "weight",
+                           "options": {"nodropbase": "nodropbase"}}],
+                   df=_AUTO10)
+        (ring_r,) = _rings(fig)
+        x, y = _xy(ring_r)
+        tw = _svg_outline("DB01")
+        assert len(tw) == len(x) == 11
+        mx = _affine(x[:10], [p[0] for p in tw[:10]])
+        my = _affine(y[:10], [p[1] for p in tw[:10]])
+        assert np.allclose(mx(x), [p[0] for p in tw], atol=0.6)
+        assert np.allclose(my(y), [p[1] for p in tw], atol=0.6)
+
+    def test_the_fill_ends_at_the_tops(self, mode):
+        fills = lambda k: [e for e in _ND[k]["elements"]
+                           if e["kind"] == "path" and e["fill"] == "#489dff"]
+        (d2,), (d3,) = fills("DB02"), fills("DB03")
+        assert d2["y1"] == pytest.approx(2695.44)
+        assert d3["y1"] == pytest.approx(max(p[1] for p in
+                                             _svg_outline("DB03")))
+        fig = _fig(mode, [{"type": "area", "yvar": "mpg", "xvar": "weight",
+                           "options": {"nodropbase": "nodropbase"}}],
+                   df=_AUTO10)
+        (fill,) = _fills(fig)
+        assert type(fill.glyph).__name__ == "Patch"
+        d = fill.data_source.data
+        assert list(d["weight"]) == list(_AUTO10["weight"])
+        assert list(d["mpg"]) == list(_AUTO10["mpg"])

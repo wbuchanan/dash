@@ -2662,7 +2662,8 @@ program define _dash_fold_drawn, sclass
     // the back-marker options without a back symbol (twoway's default back
     // symbol is none), zvarlabel() off contour, bartype() off bar,
     // numkeys() on contourline, omitanymiss on a plot of one y but
-    // kdensity's, and below off the four ci fits.
+    // kdensity's and lpolyci's (S3 batch 6: its line at the band's points,
+    // noted_drawn_truth.json LP00-LP07), and below off the four ci fits.
     local _fd_put ""
     if "`_fd_on_bmsymbol'" != "1" local _fd_put "`_fd_put' bmcolor bmsize bmlcolor bmlwidth bmlalign bmlpattern"
     mata: st_local("_fd_ml", strofreal(strtrim(st_global("s(mlabel)")) != ""))
@@ -2700,7 +2701,7 @@ program define _dash_fold_drawn, sclass
     if "`ptype'" != "contour" local _fd_put "`_fd_put' zvarlabel"
     if "`ptype'" != "bar" local _fd_put "`_fd_put' bartype"
     if "`ptype'" == "contourline" local _fd_put "`_fd_put' numkeys"
-    if `ny' < 2 & "`ptype'" != "kdensity" local _fd_put "`_fd_put' omitanymiss"
+    if `ny' < 2 & !inlist("`ptype'", "kdensity", "lpolyci") local _fd_put "`_fd_put' omitanymiss"
     local _fd_ci lfitci qfitci lpolyci fpfitci
     if !`: list ptype in _fd_ci' local _fd_put "`_fd_put' below"
     mata: _fd_keep = J(1, 0, "")

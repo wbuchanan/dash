@@ -1133,12 +1133,13 @@ end
     // ------------------------------------------------------------
     // Q4705-6: numkeys(3) is written for the first y alone (NK11); on
     // several y omitanymiss writes the plot's qualifier (OM01); noback on
-    // mspline and below on lfitci are written; none is named.
+    // mspline and below on lfitci are written; omitanymiss on lpolyci is
+    // written (S3 batch 6, LP00-LP07); none is named.
     // ------------------------------------------------------------
     gen y1 = mpg
     gen y2 = price / 1000
     quietly replace y1 = . in 3/5
-    foreach q6 in "scatter mpg weight in 1/10, numkeys(3)|numkeys" "line y1 y2 weight, sort omitanymiss|__dashq" "mspline mpg weight, noback|noback" "lfitci mpg weight, below|below" "kdensity mpg, omitanymiss|omit_n" {
+    foreach q6 in "scatter mpg weight in 1/10, numkeys(3)|numkeys" "line y1 y2 weight, sort omitanymiss|__dashq" "mspline mpg weight, noback|noback" "lfitci mpg weight, below|below" "kdensity mpg, omitanymiss|omit_n" "lpolyci mpg weight, omitanymiss|omitanymiss" {
         gettoken qa qb : q6, parse("|")
         local qb = substr(`"`qb'"', 2, .)
         local ++q6n

@@ -1793,6 +1793,8 @@ _LPCI_BRANCH = [
      {"bwidth": "60", "pwidth": "60"}, None),
     ("bwidth(60) cmissing(n)", _FRAME, {"bwidth": "60", "pwidth": "60",
                                         "cmissing": "n"}, None),
+    ("bwidth(150) pwidth(40) omitanymiss", _FRAME,
+     {"bwidth": "150", "pwidth": "40", "omit": "omitanymiss"}, None),
     ("stairstep", _FRAME, {"connect": "stairstep"}, None),
     ("one row", _FRAME.iloc[:1], {}, None),
     ("x of 0 and 1 only: the line at 0, no band", _FRAME.assign(
@@ -1818,6 +1820,16 @@ class TestLpolyciBranch:
                          {})
         assert got["line"]["y_lp"] == [0.0] * 30
         assert got["band"]["x_lp"] == []
+
+    def test_omitanymiss_draws_the_line_at_the_band(self):
+        """S3 batch 6 (D80): under omitanymiss the refit's line is drawn at
+        the band's points only, as map_lpolyci draws it
+        (noted_drawn_truth.json LP04/LP05)."""
+        got = _lpci_case(_FRAME, {"bwidth": "150", "pwidth": "40",
+                                  "omit": "omitanymiss"})
+        plain = _lpci_case(_FRAME, {"bwidth": "150", "pwidth": "40"})
+        assert got["line"]["x_lp"] == got["band"]["x_lp"]
+        assert len(plain["band"]["x_lp"]) < len(plain["line"]["x_lp"])
 
     def test_the_cache_serves_both_roles(self):
         line_r, _b = _lpci_map(_FRAME, {"bwidth": "150", "pwidth": "40"})

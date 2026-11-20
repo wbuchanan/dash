@@ -1181,6 +1181,13 @@ and now matches Stata.
   inside the fill under the default alignment (centred under
   `lalign(center)`, outside under `lalign(outside)`), in both modes and after
   a filter move.
+- Fixed (D80 batch 6): `omitanymiss` on `lpolyci` draws the line at the
+  band's points only, as twoway draws it, in the saved page (after a filter
+  move too) and the served app, and is no longer named in the note. Where
+  the pilot fit has no residual degrees of freedom dash's band pinches and
+  twoway's may be missing (help item 11), so there twoway may leave out a
+  point of the line dash draws. `area`'s `nodropbase` was already drawn as
+  twoway draws it, closed on the chord with no drop to the base.
 
 ### New in WP-51
 
