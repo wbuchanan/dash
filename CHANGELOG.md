@@ -1101,6 +1101,10 @@ and now matches Stata.
   with a note and a number set all four sides to the largest. A title's,
   note's or caption's `bmargin()` draws nothing without `box`, as in twoway;
   with `box` it adds both sides across the box's side to its room.
+- Fixed (D80 batch 3): a legend's key texts are one text size a line, so a
+  row of keys is as tall as its text, as twoway draws it, in the saved page
+  and the served app; each row was about 1.13 text sizes tall (the font's
+  own line height), so the keys sat about 7% further apart than twoway's.
 
 ### New in WP-51
 

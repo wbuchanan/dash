@@ -314,6 +314,32 @@ class TestKeyText:
                  if str(m.name or "").endswith("_key")]
         assert cells and all("::before" in _sheet(c) for c in cells)
 
+    def test_key_row_one_em(self, mode):
+        """S3 batch 3 (D80): every series legend sets each key text's line
+        box to one em (its dash_legend_keyrow sheet), so a key row is its
+        text's lines one text size each, as twoway's (cols1, cols1_large,
+        two_line); linegap()'s line-height, in the key-text sheet after
+        it, still wins; by()'s legend cell copies it."""
+        def tags(lg):
+            return [(getattr(ss, "tags", None) or [""])[0]
+                    for ss in lg.stylesheets]
+        for opt in ("", "box", "linegap(5)"):
+            _f, lg, _ = G._fig_legend(mode, G.THREE, opt)
+            assert _sheet(lg, "dash_legend_keyrow") == \
+                ".bk-grid .bk-item .bk-label{line-height:1;}"
+            t = tags(lg)
+            assert t.count("dash_legend_keyrow") == 1, t
+            if opt:
+                assert t.index("dash_legend_keyrow") < \
+                    t.index("dash_legend_keytext"), t
+        figs = G.tp._figures_in(mode, G.tp._spec(
+            G.THREE, {"scheme": "s2color"}, {"by": "foreign"}))[0]
+        from bokeh.models import Legend
+        cells = [m for f in figs for m in f.select({"type": Legend})
+                 if str(m.name or "").endswith("_key")]
+        assert cells and all("line-height:1" in _sheet(
+            c, "dash_legend_keyrow") for c in cells)
+
 
 # ---------------------------------------------------------------------------
 # LT-6: the legend's layout and region style sub-options

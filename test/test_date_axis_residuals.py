@@ -759,13 +759,19 @@ _PLAIN_DIGESTS = {
         # yaxis2 14c2370e... -> 18a2a74f... and 9bb3caec... -> 405c274a...; finish and
         # width-scale JS text only, each branch alone having moved only its
         # own; the same under both Pythons.
-        "5d081168917503796707173a5eb22bc8698ce7a02d145c4b4177609b0d80e9fc",
+        # S3 batch 3 (D80): the (hidden) series legend's dash_legend_keyrow
+        # sheet, each key text's line box one em: 5d081168... ->
+        # 1be63fc4... (saved) and 1b0f061a... -> 968ef827... (served);
+        # yaxis2 18a2a74f... -> f782ac55... and 405c274a... -> 061d814f...;
+        # the page JSON differs by that stylesheet alone; the same under
+        # both Pythons.
+        "1be63fc4d195b2f7f458eead6e276090bb899ef33cb3c0812af6c6ad96187e59",
     ("saved", "yaxis2"):
-        "18a2a74faa59cecdd3aa94d67a803e526613e02081c7be037939e2f1593ef195",
+        "f782ac55abfae66d62f243d94ba21999bb3faaf3c294b861dbdc323014399318",
     ("served", "plain"):
-        "1b0f061adbabcb32dca8e5be660ade4935498178142c9164b37c3c23c224e1c8",
+        "968ef827fd89677f8dd71c0d949346743344420d05af5ea61ce0967bb0ef5379",
     ("served", "yaxis2"):
-        "405c274a51bedf153a24efa9c56be3db848cd8102c47284d924929e0c5742057",
+        "061d814fe52ed662d48f3c144479dba6fa194e9d22d9fb334a1a4d8db7c09ab3",
 }
 
 

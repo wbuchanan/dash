@@ -3,7 +3,8 @@
 *! texts' textbox options (LT-3), the layout and region style sub-options
 *! (LT-6), bexpand on the legend and the title boxes (LT-7) and every
 *! marginstyle form on text boxes and the legend, bmargin() per side
-*! (LT-10).  twoway only: the output is the same before and after dash
+*! (LT-10), and (S3 batch 3) the key row's height and box round short
+*! key texts.  twoway only: the output is the same before and after dash
 *! changes.
 *!
 *! Output: test/fixtures/legend_box_truth.json
@@ -119,6 +120,13 @@ _lb_run linegap5 s2color `"`B', legend(label(1 "Mileage" "(mpg)") linegap(5)) `N
 _lb_run tstyle s2color `"`B', legend(tstyle(heading)) `N'"'
 _lb_run holes_box s2color `"`B', legend(holes(1) cols(1) box) `N'"'
 _lb_run box_msmall_scale s2color `"`B', legend(box margin(small)) scale(1.5) `N'"'
+
+* S3 batch 3 (D80): a key row's height against its text and key sizes,
+* and box round key texts of a letter or two.
+_lb_run cols1_large s2color `"`B', legend(cols(1) size(large)) `N'"'
+_lb_run cols1_symy6 s2color `"`B', legend(cols(1) symysize(6)) `N'"'
+_lb_run box_short s2color `"`B', legend(label(1 "A") label(2 "Bb") box) `N'"'
+_lb_run short s2color `"`B', legend(label(1 "A") label(2 "Bb")) `N'"'
 
 * LT-6: layout and region style sub-options.
 _lb_run style_column s2color `"`B', legend(style(column)) `N'"'

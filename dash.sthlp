@@ -5952,7 +5952,9 @@ marker at the layer's own size, whatever the weights, as in
 {cmd:twoway}.  The keys of {cmd:rcap}, {cmd:rcapsym},
 {cmd:pccapsym}, {cmd:dropline}, {cmd:pcarrow}, {cmd:pcbarrow} and
 {cmd:rarea} are {cmd:twoway}'s shapes, an end marker centred on its
-end.  {cmd:symxsize()}, {cmd:symysize()},
+end.  A key text's lines are one text size each, as in {cmd:twoway}, so
+a row of keys is as tall as its text unless {cmd:symysize()} makes the
+key box taller.  {cmd:symxsize()}, {cmd:symysize()},
 {cmd:keygap()} and {cmd:rowgap()} change them, {cmd:forcesize} draws the
 same box, and an unknown size is
 {cmd:twoway}'s {cmd:medium}, with a note.  The keys fill a grid of

@@ -768,7 +768,11 @@ _SAVED_DIGEST = (
     # it (bugs-b2-a: the finish code's dash_axis_period_ends and
     # dash_axis_minmax_labels; each branch alone moved only its own JS
     # text), the same under both Pythons.
-    "3145bd58ea10ed8efc6d2c26690a09ed192c780cfaf319ff682507f1f87005be")
+    # old -> new: 3145bd5 -> fff452f: S3 batch 3 (D80), the series
+    # legend's dash_legend_keyrow sheet (each key text's line box one em;
+    # the page JSON differs by that stylesheet alone: stripped, it gives
+    # 3145bd5), the same under both Pythons.
+    "fff452f30f12884fba83a726323ea8320b52cd82f619aae1ebf6b14e4c9cfbe7")
 
 
 # ===========================================================================

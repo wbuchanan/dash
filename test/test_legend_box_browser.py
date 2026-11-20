@@ -15,6 +15,7 @@ without box; margin(large) pads 8 units (2.304 text sizes) a side;
 alignment(top) raises the text 0.151 of its size and leaves the frame.
 Without Chrome these tests skip.
 """
+import json
 import os
 import sys
 
@@ -23,6 +24,10 @@ import pytest
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
+
+with open(os.path.join(_HERE, "fixtures", "legend_box_truth.json"),
+          encoding="utf-8") as _fh:
+    _TRUTH = json.load(_fh)
 
 import responsive_probe  # noqa: E402
 import test_by_axes_keys as bk  # noqa: E402
@@ -37,7 +42,8 @@ pytestmark = pytest.mark.release
 
 #: Each series legend's items: the item, its label, the text's line box,
 #: the frame (the label's ::before, null without one), the baseline and
-#: the font size (page px), per legend in page order.
+#: the font size (page px), and its grid's row gap, per legend in page
+#: order.
 _KEYS_JS = r"""
 <script>
 addEventListener('load', () => setTimeout(() => {
@@ -58,12 +64,15 @@ addEventListener('load', () => setTimeout(() => {
           const cv = document.createElement('canvas').getContext('2d');
           cv.font = cs.font;
           const mt = cv.measureText(lab.textContent);
-          const a = mt.fontBoundingBoxAscent, d = mt.fontBoundingBoxDescent;
-          const lh = cs.lineHeight === 'normal' ? a + d
-                                                : parseFloat(cs.lineHeight);
+          const a = mt.fontBoundingBoxAscent;
+          // Flipped (S3 batch 3, D80): the range's rect is the text's
+          // content area, the font's ascent and descent, whatever its
+          // line box, so the baseline is its top plus the ascent; the old
+          // reader added half the leading of the line box, right only
+          // while the key texts' line-height was normal.
           return {item: R(e.getBoundingClientRect()), text: R(tr),
                   fs: parseFloat(cs.fontSize),
-                  base: tr.top + (lh - a - d) / 2 + a,
+                  base: tr.top + a,
                   frame: bs.content === 'none' ? null :
                     [lr.left, lr.top + parseFloat(bs.top), lr.right,
                      lr.bottom - parseFloat(bs.bottom)],
@@ -73,6 +82,7 @@ addEventListener('load', () => setTimeout(() => {
         const f = v.frame.bbox;
         const c = v.el.getBoundingClientRect();
         out.push({name: m.name || '', items, canvas: [c.left, c.top],
+                  rowgap: parseFloat(getComputedStyle(rv.grid_el).rowGap),
                   host: [h.left, h.top, h.right, h.bottom],
                   frame: [f.x0, f.y0, f.x1, f.y1]});
       }
@@ -159,6 +169,60 @@ class TestKeyTextInChrome:
 
 #: twoway's SVG units of a text size (legend_box_truth.json: 99.99).
 _SIZE = 99.99
+
+
+def _key_texts(key):
+    """twoway's key texts in fixture row *key*, top to bottom (the x
+    axis title, anchored middle, left out)."""
+    return sorted((t for t in _TRUTH[key]["texts"]
+                   if t["anchor"] == "start"), key=lambda t: t["y"])
+
+
+def _legend_h(key):
+    """The height of twoway's legend box in fixture row *key*: its white
+    fill below the plot region."""
+    row = _TRUTH[key]
+    (box,) = [r for r in row["rects"] if r["style"] == "fill:#FFFFFF"
+              and r["y"] > row["plot"]["bottom"]]
+    return box["h"]
+
+
+@pytest.mark.parametrize("mode", ("saved", "served"))
+class TestKeyRowInChrome:
+
+    def test_row_is_its_text(self, mode):
+        """S3 batch 3 (D80): a key row is its text's lines, one text size
+        each, and the rows are the legend's row gap apart, as twoway
+        draws them (legend_box_truth.json cols1 and cols1_large: the key
+        texts one size and legend_row_gap's 1.3888 units apart; two_line:
+        the legend one size taller than ctl's for the second line)."""
+        gap = 1.3888 * 28.8
+        for key in ("cols1", "cols1_large"):
+            t = _key_texts(key)
+            assert len(t) == 3
+            for a, b in zip(t, t[1:]):
+                assert abs((b["y"] - a["y"] - gap) / a["size"] - 1) < 0.002
+        assert abs(_legend_h("two_line") - _legend_h("ctl") - _SIZE) < 0.1
+        plain, large, two = _legends(mode, "cols(1)", "cols(1) size(large)",
+                                     'label(1 "Mileage" "(mpg)")')
+        assert large["items"][0]["fs"] > plain["items"][0]["fs"] * 1.3
+        for rec in (plain, large):
+            its = rec["items"]
+            assert len(its) == 3
+            for it in its:
+                assert abs((it["item"][3] - it["item"][1]) - it["fs"]) \
+                    <= 0.5, (rec["name"], it)
+            for a, b in zip(its, its[1:]):
+                assert abs(b["item"][1] - a["item"][3] - rec["rowgap"]) \
+                    <= 0.5, (rec["name"], a, b)
+        # Two columns: "Mileage" "(mpg)" and Price, then Turn circle.
+        its = two["items"]
+        assert abs((its[0]["item"][3] - its[0]["item"][1])
+                   - 2 * its[0]["fs"]) <= 0.5, its[0]
+        assert abs((its[2]["item"][3] - its[2]["item"][1])
+                   - its[2]["fs"]) <= 0.5, its[2]
+        assert abs(its[2]["item"][1] - its[0]["item"][3] - two["rowgap"]) \
+            <= 0.5, its
 
 
 @pytest.mark.parametrize("mode", ("saved", "served"))

@@ -46003,6 +46003,13 @@ def _dash_legend_holes(legend):
     return True
 
 
+#: A series legend's key-row sheet (S3 batch 3, D80; tagged
+#: ``dash_legend_keyrow``): each key text's line box one em, so a key row
+#: is its text's lines one text size each, as twoway draws it.  Fixed CSS,
+#: no user text.
+_DASH_LEGEND_KEYROW_CSS = ".bk-grid .bk-item .bk-label{line-height:1;}"
+
+
 def _dash_apply_legend(fig, plot_renderers, legend_opt, var_labels=None,
                        default_level=None, chrome=None, seen=None, key="",
                        pcycle=None):
@@ -46310,12 +46317,23 @@ def _dash_apply_legend(fig, plot_renderers, legend_opt, var_labels=None,
                 _geom[_gname] = _px_units(3.8194)
         else:
             _geom[_gname] = _px_units(_units)
+    from bokeh.models import InlineStyleSheet
     for lg in plot_legends:
         _w, _h = _geom["symxsize"], _geom["symysize"]
         lg.glyph_width = max(1, _w)
         lg.glyph_height = max(1, _h)
         lg.label_standoff = _geom["keygap"]
         lg.spacing = _geom["rowgap"]
+        # S3 batch 3 (D80): a key row is its text's lines, one text size
+        # each, the rows the row gap apart (legend_box_truth.json cols1,
+        # cols1_large, two_line), so each key text's line box is one em,
+        # not the font's normal leading (1.13 to 1.19 of it in Chrome).
+        # First of the Legend's sheets, so linegap()'s line-height
+        # (dash_legend_keytext, the same selector) wins.
+        lg.stylesheets = [InlineStyleSheet(
+            css=_DASH_LEGEND_KEYROW_CSS, tags=["dash_legend_keyrow"])] + [
+            ss for ss in lg.stylesheets
+            if "dash_legend_keyrow" not in (getattr(ss, "tags", None) or [])]
         try:
             lg.padding = int(chrome.get("legend_margin", 5))
             lg.margin = int(chrome.get("legend_boxmargin", 5))
