@@ -771,13 +771,20 @@ _PLAIN_DIGESTS = {
         # a40f42b4... (served); yaxis2 f782ac55... -> 1d6d1529... and
         # 061d814f... -> ed7bea06...; the page JSON differs by those two
         # numbers alone; the same under both Pythons.
-        "961a1a919683f48e62a9af4819b8f804036aa398312c8df29c025d29ff6b4e2f",
+        # S3 batch 5 (D80): an axis title's standoff takes BokehJS's own 3 px
+        # pads out of the width scale (each titled axis's axis_label_standoff
+        # entry gains its labels' pad and a fifth field, less) and the width-
+        # scale JS subtracts it; with the entries and JS text as before the
+        # old digest is given; the same under both Pythons: 961a1a91... ->
+        # 02d7119a... (saved) and a40f42b4... -> e3edbb82... (served); yaxis2
+        # 1d6d1529... -> f7db6b5f... and ed7bea06... -> 59887780....
+        "02d7119a542f8e1a627d1f1084385474a4f3194824db98bcc653dd7a1d3f9667",
     ("saved", "yaxis2"):
-        "1d6d152976bf19470e47e1a7635634acd945751b5729d4725a5c2475f5250d0a",
+        "f7db6b5f87b0e6b7c42ee4924ff5ba7e80a2efaf56242e76965fcc1f5a5a06eb",
     ("served", "plain"):
-        "a40f42b4403160b3321bc401004e28f448dbf3b78767169f137401f4e1761113",
+        "e3edbb82a74560149fe3f0b1b72ff37281eb657bb15e8f6b226ae3d438d122e9",
     ("served", "yaxis2"):
-        "ed7bea06e9970fa62ece0dcdc5751cbd17c007b38227b9b5553c0d4b21b434d5",
+        "598877809af8cc74474630ea7f1e20bbf18fc7d4673045e121b7bb4652bcefd2",
 }
 
 

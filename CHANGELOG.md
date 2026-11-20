@@ -1252,6 +1252,11 @@ and now matches Stata.
   `graphregion(margin())`, as twoway's is, in the saved page and the served
   app; these had been left out, so the margin was up to 10% of itself
   narrower. A legend beside the plot region is still left out.
+- Fixed (D80 batch 5): an axis's room beside the plot grows with `scale()`
+  and the page's width as twoway's does, with nothing kept at every size:
+  Bokeh's own 3 px after the tick labels now grows with the picture and its
+  3 px after the axis title is gone, so at `scale(0.5)` the room is about 5
+  px narrower than before and at a typical page width within 1 px of it.
 
 ### New in WP-51
 

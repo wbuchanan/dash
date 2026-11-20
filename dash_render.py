@@ -31811,6 +31811,9 @@ def _dash_width_scale_entries(models):
                               Span, ColorBar, GlyphRenderer, Arrow, Plot,
                               GridPlot, LayoutDOM, BoxAnnotation)
     out, seen, order = [], set(), []
+    # Each side-panel model's figure scale() (S3 batch 5: an axis title's
+    # standoff takes out BokehJS's own padding at the picture's scale).
+    scale_of = {}
 
     def walk(m):
         if m is None or id(m) in seen:
@@ -31822,8 +31825,10 @@ def _dash_width_scale_entries(models):
                 walk(ch[0])
         elif isinstance(m, Plot):
             walk(m.title)
+            sc = getattr(m, "_dash_scale", None)
             for side in ("above", "below", "left", "right", "center"):
                 for x in getattr(m, side, None) or ():
+                    scale_of.setdefault(id(x), sc)
                     walk(x)
             for r in m.renderers:
                 walk(r)
@@ -31909,8 +31914,55 @@ def _dash_width_scale_entries(models):
                             not isinstance(v, (int, float)) or \
                             not math.isfinite(float(v)):
                         continue
+                    if p == "axis_label_standoff" and isinstance(m, Axis):
+                        add, less = _dash_axis_pad_less(m, scale_of.get(id(m)))
+                        if less:
+                            out.append([m, p, float(v) + add, kind, less])
+                            continue
                     out.append([m, p, float(v), kind])
     return out
+
+
+#: BokehJS's own padding after an axis's tick labels and after its title,
+#: in px at every size (AxisView._oriented_labels_extent and
+#: _axis_label_extent, bokeh.js 3.8 and 3.9).
+_DASH_BOKEH_AXIS_PAD = 3.0
+
+
+def _dash_axis_pad_less(axis, scale=None):
+    """``(add, less)`` for *axis*'s title standoff in the width scale (S3
+    batch 5): the drawn standoff is ``(standoff + add) x k - less``, so
+    BokehJS's fixed 3 px after the tick labels grows with the picture and
+    the 3 px after the title goes, as twoway's axis room is the scheme's
+    sizes times the picture's scale and nothing more (measured,
+    scale_frame_truth.json A and B: 290 units a side at scale(1) beyond
+    the graph margin, times scale(); dash's room in Chrome at 528 px kept
+    6 px at every scale(), 23, 34, 42, 61 and 78 px at scale(0.5, 0.75, 1,
+    1.5, 2) where twoway's is 19.3, 29.0, 38.7, 58.0 and 77.3).
+    ``add`` is the labels' padding at the figure's *scale* (scale()'s
+    factor, None for 1).  ``(0.0, 0.0)`` for an axis that draws no
+    title, whose standoff draws nothing."""
+    T = OptionTranslator
+    if not getattr(axis, "visible", True):
+        return 0.0, 0.0
+    text = getattr(axis, "axis_label", None)
+    fs = axis.axis_label_text_font_size
+    if text is None or str(text) == "" or not (T.css_to_pt(
+            fs.get("value") if isinstance(fs, dict) else fs) or 0) > 0:
+        return 0.0, 0.0
+    ls = axis.major_label_text_font_size
+    labels = (T.css_to_pt(ls.get("value") if isinstance(ls, dict) else ls)
+              or 0) > 0
+    pad = _DASH_BOKEH_AXIS_PAD
+    try:
+        sc = float(scale) if scale is not None else 1.0
+    except (TypeError, ValueError):
+        sc = 1.0
+    if not (math.isfinite(sc) and sc > 0):
+        sc = 1.0
+    if labels:
+        return pad * sc, 2.0 * pad
+    return 0.0, pad
 
 
 def _dash_width_scale(anchor, models, nominal_w, ref_in=4.0, grid=None):
@@ -32161,8 +32213,9 @@ const put = (m, p, v) => {
   if (a == null) { a = {}; sets.set(m, a); }
   a[p] = v;
 };
-for (const [m, p, b, kind] of entries) {
-  const v = b * k;
+for (const [m, p, b, kind, less] of entries) {
+  // S3 batch 5: an axis title's standoff less BokehJS's own padding.
+  const v = b * k - (less || 0);
   if (kind === "pair") {
     // A by() grid's spacing pair, or a legend's four-sided padding.
     const n = b.map((x) => Math.round(x * k));
@@ -86154,6 +86207,7 @@ class ServerAppBuilder:
                     _dash_apply_figure_size,
                     # D66: the graph drawn as one picture.
                     _dash_width_scale_entries, _dash_width_scale,
+                    _dash_axis_pad_less,
                     _dash_dashes_on_canvas,
                     _fit_grid,
                     # WP-31 C10a: range(. #) on the fits, and the t of a

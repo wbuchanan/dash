@@ -319,6 +319,46 @@ class TestFxFy:
             assert wcb.args["nominal"] == pytest.approx(inner)
 
 
+class TestAxisPadLess:
+    """S3 batch 5 (BUGS.md "An axis's room under scale() keeps about 5 px
+    that twoway's does not"): BokehJS adds 3 px after an axis's tick labels
+    and 3 px after its title at every size, where twoway's axis room is
+    its sizes times the picture's scale (scale_frame_truth.json: 290 units
+    beyond the graph margin at scale(1), times scale()); the width scale
+    draws a titled axis's standoff (standoff + add) x k - less."""
+
+    def test_the_entries(self):
+        from bokeh.plotting import figure
+        f = figure()
+        ax = f.yaxis[0]
+        ax.axis_label = "Y"
+        ax.axis_label_text_font_size = "10pt"
+        ax.major_label_text_font_size = "10pt"
+        ax.axis_label_standoff = 1
+        assert dr._dash_axis_pad_less(ax) == (3.0, 6.0)
+        assert dr._dash_axis_pad_less(ax, 1.5) == (4.5, 6.0)
+        got = [e for e in dr._dash_width_scale_entries([f])
+               if e[0] is ax and e[1] == "axis_label_standoff"]
+        assert got == [[ax, "axis_label_standoff", 4.0, "int", 6.0]]
+        f._dash_scale = 2.0
+        got = [e for e in dr._dash_width_scale_entries([f])
+               if e[0] is ax and e[1] == "axis_label_standoff"]
+        assert got == [[ax, "axis_label_standoff", 7.0, "int", 6.0]]
+        # No tick labels: only the title's 3 px goes.
+        ax.major_label_text_font_size = "0px"
+        assert dr._dash_axis_pad_less(ax) == (0.0, 3.0)
+        # No title, or a hidden axis: the standoff draws nothing.
+        ax.axis_label = None
+        assert dr._dash_axis_pad_less(ax) == (0.0, 0.0)
+        ax.axis_label = "Y"
+        ax.visible = False
+        assert dr._dash_axis_pad_less(ax) == (0.0, 0.0)
+        # An untitled axis keeps its four-field entry.
+        x = [e for e in dr._dash_width_scale_entries([f])
+             if e[0] is f.xaxis[0] and e[1] == "axis_label_standoff"]
+        assert [len(e) for e in x] == [4]
+
+
 class TestOnePicture:
     """DECISIONS D66 (the maintainer's ruling of 01nov2026): the graph is
     one picture -- every size scales with the drawn width against the

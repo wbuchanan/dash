@@ -37,22 +37,20 @@ the comparison against SCALE_FRAME_KNOWN.
 # WP-45 VF-4 residual (08nov2026): each title-family box takes twoway's
 # room, its size plus its style's margin (_dash_title_standoffs), so
 # A:top and B:top's slopes agree and their rows are gone.
-# S3 batch 5 (20nov2026): the plot column takes twoway's share for
-# command B's legend at scale(2) (_dash_column_share, legend_box_truth.json
-# sb_2), so B:left's slope agrees (twoway 31.50, dash 28.79) and its row is
-# gone; dash's left inset is now twoway's kinked one, so the fit's
-# intercept shows the axis room's 5 px that A:left's row shows (GW-6's
-# residual, BUGS.md "An axis's room under scale() keeps about 5 px that
-# twoway's does not").  B:bottom:linear is not the legend: the bottom
-# stack's tick lengths, standoffs and the legend's margin, padding and key
-# height are whole px (Bokeh Int), rounded from the scaled values (2.5 to
-# 2, 3.75 to 4, 7.5 to 8), where twoway's are not rounded.
+# S3 batch 5, merged (20nov2026): two fixes meet here.  The plot column
+# takes twoway's share for command B's legend at scale(2)
+# (_dash_column_share, legend_box_truth.json sb_2), so B:left's slope
+# agrees and dash's left inset is twoway's kinked one; and BokehJS's own
+# 3 px after an axis's tick labels and after its title
+# (AxisView._oriented_labels_extent, _axis_label_extent) are taken out of
+# the title's standoff by the width scale (BUGS.md "An axis's room under
+# scale() keeps about 5 px that twoway's does not"), so the A:bottom,
+# A:left and B:bottom intercept rows are gone.  B:bottom:linear is not the
+# legend: the bottom stack's tick lengths, standoffs and the legend's
+# margin, padding and key height are whole px (Bokeh Int), rounded from
+# the scaled values (2.5 to 2, 3.75 to 4, 7.5 to 8), where twoway's are not.
 SCALE_FRAME_KNOWN = {
-    "A:bottom:intercept": "GW-6 (residual)",  # twoway 13.44 / dash 19.72 px (08nov2026)
-    "A:left:intercept": "GW-6 (residual)",  # twoway 13.44 / dash 18.72 px (08nov2026)
-    "B:bottom:intercept": "GW-6 (residual)",  # twoway 13.44 / dash 20.90 px (20nov2026)
     "B:bottom:linear": "LT-6 (residual)",  # twoway residual 0.04 / dash 1.86 px (20nov2026)
-    "B:left:intercept": "GW-6 (residual)",  # twoway 19.23 / dash 24.89 px (20nov2026)
 }
 
 SCALE_FRAME_DELIBERATE = {}
