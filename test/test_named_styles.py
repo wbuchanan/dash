@@ -308,9 +308,15 @@ class TestOtherNames:
         # Flipped (WP-30 P1.14b): "silent" was wrong because twoway notes
         # an unknown name even on a role the layer does not draw
         # (`scatter, lstyle(bogus)', plan E9.4): once, in its words.
+        # Flipped (D80 batch 1): "once" was wrong; twoway prints it twice
+        # (measured 20nov2026, style_value_note_truth.json
+        # "lstyle(bogus)|scatter"), the channel keying the second copy
+        # "dash twoway#2:".
         _, notes = _draw(plot_for("scatter", {"lstyle": "bogus"}),
                          "stcolor", mode)
-        assert [n for n in notes if "bogus" in n] == [_NOTE], notes
+        got = [n for n in notes if "bogus" in n]
+        assert sorted(got) == sorted(
+            [_NOTE, _NOTE.replace("dash:", "dash twoway#2:", 1)]), notes
 
 
 class TestAfterAFilterMove:
