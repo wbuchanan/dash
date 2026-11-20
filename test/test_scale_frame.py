@@ -8,10 +8,16 @@ lone figure is drawn on a 528 px wide page (s2color's 1.375 ratio gives
 384 px, the fixture's 5.5 x 4 inches at 96 px to the inch), and each side's
 inset -- the figure view's frame bbox against its own bbox -- is fitted
 against the factor by least squares.  Per command and side (D-33-11.e):
-dash's residuals within 1.5 px; the slope within 15 % of twoway's or 2 px
-per unit, whichever is larger; the intercept within 3 px.  Each failing
-check is listed in test/scale_frame_known.py under the item that fixes
-it.  Both modes: the served app's document is written with file_html.
+dash's residuals within 1.5 px of twoway's, factor by factor (S3 batch 5:
+twoway's own left inset of command B is not linear, its legend widening
+the plot column at scale(2); elsewhere twoway's residuals are under 0.05
+px, so this is dash's within 1.5 px); the slope within 15 % of twoway's or
+2 px per unit, whichever is larger; the intercept within 3 px.  Each
+failing check is listed in test/scale_frame_known.py under the item that
+fixes it.  Both modes: the served app's document is written with
+file_html.  The data carry auto's labels for mpg and weight, as twoway's
+do (S3 batch 5: command B's key text is twoway's "Mileage (mpg)", whose
+width the plot column's share reads).
 """
 import json
 import os
@@ -101,6 +107,11 @@ class _ScaleProbe(range_probe.RangeProbe):
                        + ")")
 
 
+#: auto's variable labels for the variables drawn (twoway's titles and
+#: key texts, scale_frame_truth.json).
+_LABELS = {"mpg": "Mileage (mpg)", "weight": "Weight (lbs.)"}
+
+
 def _spec(plots, go):
     g = {"name": "g1"}
     g.update(go)
@@ -121,7 +132,8 @@ def _page(mode, command, k, wd):
     with open(sp, "w") as fh:
         json.dump(_spec(plots, go), fh)
     with open(dp, "w") as fh:
-        json.dump(make_data_json(auto_df.__wrapped__()), fh)
+        json.dump(make_data_json(auto_df.__wrapped__(),
+                                 variable_labels=_LABELS), fh)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         if mode == "saved":
@@ -185,11 +197,19 @@ def _compare(command, twoway, dash):
     ks = [float(k) for k in _KS]
     out = {}
     for s in _SIDES:
-        ts, ti, _ = _fit(ks, [twoway[k][s] for k in _KS])
-        ds, di, dres = _fit(ks, [dash[k][s] for k in _KS])
+        tys = [twoway[k][s] for k in _KS]
+        dys = [dash[k][s] for k in _KS]
+        ts, ti, _ = _fit(ks, tys)
+        ds, di, _ = _fit(ks, dys)
+        # Flipped (S3 batch 5): dash's residuals against twoway's, factor
+        # by factor, where they were dash's alone -- twoway's B:left is not
+        # linear (legend_box_truth.json sb_2), and dash now draws it so.
+        dres = max(abs((dy - di - ds * k) - (ty - ti - ts * k))
+                   for k, ty, dy in zip(ks, tys, dys))
         key = "%s:%s:" % (command, s)
         out[key + "linear"] = (None if dres <= 1.5 else
-                               "dash's largest residual %.2f px" % dres)
+                               "dash's residuals %.2f px off twoway's"
+                               % dres)
         out[key + "slope"] = (None if abs(ds - ts) <= max(0.15 * abs(ts), 2)
                               else "twoway %.2f / dash %.2f px per unit"
                               % (ts, ds))
@@ -208,6 +228,12 @@ class TestTheComparison:
         got = _compare("A", tw, off)
         assert [k for k, v in got.items() if v] == [
             "A:%s:intercept" % s for s in _SIDES]
+        # A side twoway draws with a kink: dash agrees when it draws the
+        # kink, not when it draws a line.
+        kink = {k: dict(v, left=v["left"] - (12 if k == "2" else 0))
+                for k, v in tw.items()}
+        assert _compare("A", kink, kink)["A:left:linear"] is None
+        assert _compare("A", kink, tw)["A:left:linear"] is not None
 
 
 class TestDashAgainstTwoway:

@@ -263,6 +263,12 @@ class TestScaleFrameTruth:
                 res["%s:%s:linear" % (c, side)] = (
                     None if r["max_residual"] < 1 else
                     "twoway's largest residual %s" % r["max_residual"])
+        # Flipped (S3 batch 5): B:left's kink -- the plot column's share
+        # for the legend at scale(2), 37.07 SVG units off the line -- is
+        # drawn by dash (_dash_column_share, test/test_legend_column.py),
+        # so it is no longer a known difference; it is still twoway's.
+        assert res.pop("B:left:linear") is not None
+        assert d["rules"]["B"]["left"]["max_residual"] > 30
         assert known_problems(res, sfk.SCALE_FRAME_TWOWAY_KNOWN,
                               "scale_frame_twoway") == []
 

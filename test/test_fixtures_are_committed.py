@@ -401,6 +401,7 @@ GENERATORS = {
     "kpi_truth.json": "scripts/extract_kpi_truth.do",
     "kpi_weights_truth.json": "scripts/extract_kpi_weights_truth.do",
     "legend_box_truth.json": "scripts/extract_legend_box_truth.do",
+    "legend_column_truth.json": "scripts/extract_legend_column_truth.do",
     "legend_geometry_truth.json": "scripts/extract_legend_geometry_truth.do",
     "legend_keys_truth.json": "scripts/extract_legend_keys_truth.do",
     "legend_place_truth.json": "scripts/extract_legend_place_truth.do",

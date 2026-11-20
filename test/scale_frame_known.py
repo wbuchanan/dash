@@ -11,9 +11,10 @@ dash's measured numbers (Chrome, 528 px wide, 21oct2026) and the ruling
 (D43, the maintainer's of 21oct2026).
 
 ``SCALE_FRAME_TWOWAY_KNOWN`` lists where twoway's own inset is not linear
-in the factor (D43: under scale(2) command B's legend is wider than the
-plot, and twoway widens the plot column leftward); its owner is the item
-whose fix must match it.  test/test_sizing.py::TestScaleFrameTruth checks
+in the factor and dash does not yet draw it so, under the item whose fix
+must match it (D43: under scale(2) command B's legend is wider than the
+plot, and twoway widens the plot column leftward; dash draws that since S3
+batch 5, so the table is empty).  test/test_sizing.py::TestScaleFrameTruth checks
 both tables' rows are live; test/test_scale_frame.py (release tier) checks
 the comparison against SCALE_FRAME_KNOWN.
 """
@@ -36,16 +37,28 @@ the comparison against SCALE_FRAME_KNOWN.
 # WP-45 VF-4 residual (08nov2026): each title-family box takes twoway's
 # room, its size plus its style's margin (_dash_title_standoffs), so
 # A:top and B:top's slopes agree and their rows are gone.
+# S3 batch 5 (20nov2026): the plot column takes twoway's share for
+# command B's legend at scale(2) (_dash_column_share, legend_box_truth.json
+# sb_2), so B:left's slope agrees (twoway 31.50, dash 28.79) and its row is
+# gone; dash's left inset is now twoway's kinked one, so the fit's
+# intercept shows the axis room's 5 px that A:left's row shows (GW-6's
+# residual, BUGS.md "An axis's room under scale() keeps about 5 px that
+# twoway's does not").  B:bottom:linear is not the legend: the bottom
+# stack's tick lengths, standoffs and the legend's margin, padding and key
+# height are whole px (Bokeh Int), rounded from the scaled values (2.5 to
+# 2, 3.75 to 4, 7.5 to 8), where twoway's are not rounded.
 SCALE_FRAME_KNOWN = {
     "A:bottom:intercept": "GW-6 (residual)",  # twoway 13.44 / dash 19.72 px (08nov2026)
     "A:left:intercept": "GW-6 (residual)",  # twoway 13.44 / dash 18.72 px (08nov2026)
-    "B:bottom:intercept": "GW-6 (residual)",  # twoway 13.44 / dash 21.16 px (08nov2026)
-    "B:bottom:linear": "LT-6 (residual)",  # D43: twoway residual 0.01 / dash 2.86 px
-    "B:left:slope": "LT-6 (residual)",  # D43: twoway 31.50 (legend widens) / dash 36.41
+    "B:bottom:intercept": "GW-6 (residual)",  # twoway 13.44 / dash 20.90 px (20nov2026)
+    "B:bottom:linear": "LT-6 (residual)",  # twoway residual 0.04 / dash 1.86 px (20nov2026)
+    "B:left:intercept": "GW-6 (residual)",  # twoway 19.23 / dash 24.89 px (20nov2026)
 }
 
 SCALE_FRAME_DELIBERATE = {}
 
-SCALE_FRAME_TWOWAY_KNOWN = {
-    "B:left:linear": "LT-6 (residual)",  # D43: twoway's residual 37 SVG units at k=2
-}
+# S3 batch 5: twoway's B:left is not linear (its legend widens the plot
+# column at scale(2)), and dash draws it so (test/test_legend_column.py
+# checks the share against every measured row); test/test_sizing.py
+# checks the kink is there.
+SCALE_FRAME_TWOWAY_KNOWN = {}

@@ -1136,6 +1136,14 @@ and now matches Stata.
   page and the served app; the band was the box's height deeper, so the
   plot region was that much shorter, and the box sat one graph margin
   below twoway's place.
+- Partly fixed (D80 batch 5): a legend above or below the plot that needs a
+  wider plot region than the graph leaves (long key texts, or `scale(2)`)
+  widens the plot region over the y axes' room as twoway does, every column
+  taking the same share of its width, and is drawn the plot region less its
+  margin, centred on it; dash kept the axes' room and drew the legend the
+  whole graph less its limit. Still open: the bottom of such a graph under
+  `scale()` is a pixel or two off a straight line, as its sizes are drawn in
+  whole pixels.
 
 ### New in WP-51
 

@@ -45595,6 +45595,195 @@ def _dash_tw_text_em(text):
         * _DASH_TW_CHAR_STEP
 
 
+def _dash_legend_tracks(lg, fs, scale=1.0):
+    """twoway's estimate of legend *lg*'s columns (WP-43 LT-21):
+    ``(tracks, spacing, padding, border)`` in px, each track its column's
+    key and key gap plus its widest text by ``_dash_tw_text_em`` at the
+    key text's size *fs* px (a stacked column the wider of the two).  A
+    key column's width (``_dash_key_cols``) is recorded before scale()
+    and drawn times it (*scale*), as its CSS is in % and em (S3 batch 5).
+    """
+    items = list(lg.items or ())
+    gw = lg.glyph_width
+    keyc = list(getattr(lg, "_dash_key_cols", None) or ())
+    keyc += [None] * (len(items) - len(keyc))
+    rec = getattr(lg, "_dash_key_boxes", None)
+    words = set(rec[1]) if rec else set()
+    stacked = "stacked" in words and "nostacked" not in words
+    gap = float(lg.label_standoff or 0.0)
+    sp = float(lg.spacing or 0.0)
+    cols = _dash_legend_grid_columns(lg, len(items))
+    track = {}
+    for it, c, k in zip(items, cols, keyc):
+        lab = it.label
+        text = lab.get("value") if isinstance(lab, dict) else \
+            getattr(lab, "value", lab)
+        tw = _dash_tw_text_em(text if isinstance(text, str) else "") * fs
+        k = float(k) * float(scale or 1.0) if k is not None else float(gw)
+        w = max(k, tw) if stacked else k + gap + tw
+        track[c] = max(track.get(c, 0.0), w)
+    nc = max(track) + 1 if track else 0
+    tr = [track.get(c, 0.0) for c in range(nc)]
+    pad = lg.padding if lg.border_line_color is not None else 0
+    pw = (float(pad[0] + pad[1]) if isinstance(pad, (tuple, list))
+          and len(pad) == 4 else 2.0 * float(pad or 0))
+    bw = (2.0 * float(lg.border_line_width or 0.0)
+          if lg.border_line_color is not None else 0.0)
+    return tr, sp, pw, bw
+
+
+def _dash_column_share(left, right, need, room):
+    """twoway's share of each column's natural width when a legend above
+    or below the plot, not spanned, needs a plot column *need* wide (its
+    estimated width plus ``_DASH_LEGEND_FIT_RS`` times scale() a side)
+    beside side columns *left* and *right* wide, in a graph whose width
+    less its region's margin is *room* (S3 batch 5): every column is
+    drawn ``room / (left + right + need)`` of its natural width when that
+    is under 1, else 1 (measured: legend_box_truth.json sb_1_75 .. sb_3,
+    sb_wide, sb_vwide, legend_column_truth.json y2_2, noyt_2, yh_2,
+    above_2; the plot region's edges and the legend's box within 0.5 SVG
+    units)."""
+    tot = float(left) + float(right) + float(need)
+    if room <= 0 or tot <= float(room) + 1e-9:
+        return 1.0
+    return float(room) / tot
+
+
+#: BokehJS's extents in Chrome, in a text's px size (S3 batch 5, headless
+#: Chrome, Bokeh 3.8 and 3.9, 10 to 20 pt): an axis title's
+#: 1.2 x + 2 px, tick labels drawn across the axis 0.72 x + 3 px.
+_DASH_AXIS_TITLE_EXTENT = (1.2, 2.0)
+_DASH_AXIS_LABEL_EXTENT = (0.72, 3.0)
+
+
+def _dash_side_room(fig, side):
+    """The px *fig*'s *side* (``"left"`` or ``"right"``) panels are
+    estimated to take beside the frame (S3 batch 5): each visible axis its
+    ticks, its labels' standoff and extent (across the axis
+    ``_DASH_AXIS_LABEL_EXTENT``, along it twoway's estimate of the widest
+    label) and its title's standoff and extent
+    (``_DASH_AXIS_TITLE_EXTENT``), each title its lines and standoff, as
+    first drawn (``_dash_side_shrink`` keeps the standoff it narrowed).
+    None when the side holds anything else (a legend, a colour key)."""
+    from bokeh.models import Axis, Title
+    T = OptionTranslator
+    tot = 0.0
+    for m in list(getattr(fig, side, None) or ()):
+        if isinstance(m, Axis):
+            if not m.visible:
+                continue
+            tick = float(m.major_tick_out or 0) \
+                if m.major_tick_line_color is not None else 0.0
+            fl = (T.css_to_pt(m.major_label_text_font_size) or 0.0) \
+                * T.PX_PER_PT
+            ticks = getattr(m.ticker, "ticks", None) or []
+            lab = 0.0
+            if fl > 0 and ticks and m.major_label_text_color is not None:
+                o = m.major_label_orientation
+                across = (o in ("vertical", "parallel")
+                          or (isinstance(o, (int, float))
+                              and abs(abs(float(o)) - math.pi / 2) < 0.01))
+                if across:
+                    a, b = _DASH_AXIS_LABEL_EXTENT
+                    lab = a * fl + b
+                else:
+                    ov = m.major_label_overrides or {}
+                    texts = [str(ov.get(t, ov.get(str(t), "%g" % t)))
+                             for t in ticks]
+                    lab = max(_dash_tw_text_em(t) for t in texts) * fl
+                lab += float(m.major_label_standoff or 0)
+            ttl = 0.0
+            text = str(m.axis_label or "")
+            if text.strip():
+                ft = (T.css_to_pt(m.axis_label_text_font_size) or 0.0) \
+                    * T.PX_PER_PT
+                a, b = _DASH_AXIS_TITLE_EXTENT
+                std = getattr(m, "_dash_std0", m.axis_label_standoff)
+                ttl = float(std or 0) + (text.count("\n") + 1) * a * ft + b
+            tot += tick + lab + ttl
+        elif isinstance(m, Title):
+            text = str(m.text or "")
+            if not text.strip():
+                continue
+            ft = (T.css_to_pt(m.text_font_size) or 0.0) * T.PX_PER_PT
+            a, b = _DASH_AXIS_TITLE_EXTENT
+            std = m.standoff if isinstance(m.standoff, (int, float)) else 0
+            tot += (text.count("\n") + 1) * a * ft + b + float(std)
+        else:
+            return None
+    return tot
+
+
+def _dash_side_shrink(fig, side, px):
+    """Narrow *fig*'s *side* panels by *px* as twoway narrows a side
+    column for a wide legend (S3 batch 5): the outer titled axis's title
+    standoff less *px* (it may go below zero), so the title stays where
+    it was drawn and the labels and the frame move out, at most to the
+    title's own extent.  The first standoff is kept (``_dash_std0``), so
+    a second call narrows from it.  Returns the px taken."""
+    from bokeh.models import Axis
+    T = OptionTranslator
+    axes = [m for m in list(getattr(fig, side, None) or ())
+            if isinstance(m, Axis) and m.visible
+            and str(m.axis_label or "").strip()]
+    if not axes:
+        return 0
+    ax = axes[-1]
+    std0 = getattr(ax, "_dash_std0", None)
+    if std0 is None:
+        std0 = int(ax.axis_label_standoff or 0)
+        ax._dash_std0 = std0
+    ft = (T.css_to_pt(ax.axis_label_text_font_size) or 0.0) * T.PX_PER_PT
+    a, b = _DASH_AXIS_TITLE_EXTENT
+    lo = -int(math.floor(a * ft + b))
+    new = max(lo, min(std0, int(round(std0 - max(0.0, float(px))))))
+    ax.axis_label_standoff = new
+    return std0 - new
+
+
+def _dash_column_fit(fig, legs, graph_opts=None):
+    """twoway's plot column for the legends above or below *fig*'s plot
+    that are not spanned (S3 batch 5): ``(share, need, margin)`` in px of
+    the figure's models -- ``_dash_column_share`` of the widest legend's
+    need (twoway's estimate, ``_dash_legend_tracks``, plus
+    ``_DASH_LEGEND_FIT_RS`` times scale() a side) beside the side panels
+    (``_dash_side_room``) -- after narrowing each side by its part
+    (``_dash_side_shrink``); None when no such legend is drawn or a side
+    cannot be estimated.  Run once the figure's box is known."""
+    T = OptionTranslator
+    nom = getattr(fig, "_dash_nominal_px", None)
+    if not nom:
+        return None
+    unit = T.size_ref_of(fig) / 4.0
+    scale = _dash_scale_factor(graph_opts or {}) or 1.0
+    W, H = float(nom[0]), float(nom[1])
+    rs = min(W, H) / 100.0 / unit
+    bm = _DASH_LEGEND_FIT_RS * scale * rs
+    need = 0.0
+    for lg in legs:
+        fs = (T.css_to_pt(lg.label_text_font_size) or 0.0) * T.PX_PER_PT
+        if (getattr(lg, "_dash_spans", False) or not lg.items or fs <= 0
+                or not isinstance(lg.glyph_width, int)
+                or getattr(lg, "_dash_hole_tracks", None)
+                or not lg.visible):
+            continue
+        tr, sp, pw, bw = _dash_legend_tracks(lg, fs, scale)
+        if tr:
+            need = max(need, sum(tr) + (len(tr) - 1) * sp + pw + bw
+                       + 2.0 * bm)
+    if need <= 0:
+        return None
+    left, right = _dash_side_room(fig, "left"), _dash_side_room(fig, "right")
+    if left is None or right is None:
+        return None
+    sides = _dash_span_sides(fig)
+    room = W / unit - (float(sides[0]) + float(sides[1])) * rs
+    f = _dash_column_share(left, right, need, room)
+    for side, nat in (("left", left), ("right", right)):
+        _dash_side_shrink(fig, side, nat * (1.0 - f))
+    return f, need, bm
+
+
 def _dash_legend_fit(fig, graph_opts=None):
     """A legend above or below the plot kept inside the graph as twoway
     keeps it (WP-43, ruling D69): twoway lays a legend's columns out by
@@ -45612,7 +45801,17 @@ def _dash_legend_fit(fig, graph_opts=None):
     width; only numbers reach the CSS.  A legend inside the plot, beside
     it, with holes, a width() or under by() is left as it is.  Run after
     the figure's box is known (``_dash_apply_figure_size``).  Returns the
-    CSS ('' for none)."""
+    CSS ('' for none).
+
+    S3 batch 5: a legend that is not spanned is in the plot's column,
+    which needs the legend's estimate plus ``_DASH_LEGEND_FIT_RS`` a
+    side; when that and the side columns are more than the graph less its
+    region's margin, twoway draws every column the share
+    ``_dash_column_share`` of its natural width and the legend the plot
+    column less its margins (legend_box_truth.json sb_*,
+    legend_column_truth.json).  The sides' panels are estimated
+    (``_dash_side_room``) and narrowed (``_dash_side_shrink``); a side
+    that holds anything but axes and titles leaves the graph's limit."""
     from bokeh.models import InlineStyleSheet, Legend
     T = OptionTranslator
     nom = getattr(fig, "_dash_nominal_px", None)
@@ -45621,6 +45820,8 @@ def _dash_legend_fit(fig, graph_opts=None):
             if isinstance(lg, Legend)
             and str(lg.name or "") != "dash_colorvar_legend"]
     out = ""
+    # S3 batch 5: the plot column's share, from the widest legend in it.
+    share_of = _dash_column_fit(fig, legs, graph_opts) if nom else None
     for lg in legs:
         css = ""
         items = list(lg.items or ())
@@ -45641,33 +45842,16 @@ def _dash_legend_fit(fig, graph_opts=None):
             avail = (W - (float(sides[0]) + float(sides[1])
                           + 2.0 * _DASH_LEGEND_FIT_RS * scale)
                      * min(W, H) / 100.0) / unit
-            keyc = list(getattr(lg, "_dash_key_cols", None) or ())
-            keyc += [None] * (len(items) - len(keyc))
-            rec = getattr(lg, "_dash_key_boxes", None)
-            words = set(rec[1]) if rec else set()
-            stacked = "stacked" in words and "nostacked" not in words
-            gap = float(lg.label_standoff or 0.0)
-            sp = float(lg.spacing or 0.0)
-            cols = _dash_legend_grid_columns(lg, len(items))
-            track = {}
-            for it, c, k in zip(items, cols, keyc):
-                lab = it.label
-                text = lab.get("value") if isinstance(lab, dict) else \
-                    getattr(lab, "value", lab)
-                tw = _dash_tw_text_em(text if isinstance(text, str)
-                                      else "") * fs
-                k = float(k) if k is not None else float(gw)
-                w = max(k, tw) if stacked else k + gap + tw
-                track[c] = max(track.get(c, 0.0), w)
-            nc = max(track) + 1 if track else 0
-            tr = [track.get(c, 0.0) for c in range(nc)]
-            pad = lg.padding if lg.border_line_color is not None else 0
-            pw = (float(pad[0] + pad[1]) if isinstance(pad, (tuple, list))
-                  and len(pad) == 4 else 2.0 * float(pad or 0))
-            bw = (2.0 * float(lg.border_line_width or 0.0)
-                  if lg.border_line_color is not None else 0.0)
+            if share_of is not None and not getattr(lg, "_dash_spans",
+                                                    False):
+                # The plot column less the legend's margins.
+                f, need, bm = share_of
+                avail = f * need - 2.0 * bm if f < 1.0 else float("inf")
+            tr, sp, pw, bw = _dash_legend_tracks(lg, fs, scale)
+            nc = len(tr)
             inner = sum(tr) + (nc - 1) * sp
-            if nc and avail > 0 and pw + bw + inner > avail + 0.5:
+            if (nc and avail > 0 and math.isfinite(avail)
+                    and pw + bw + inner > avail + 0.5):
                 s = max(0.0, avail - pw - bw) / inner if inner > 0 else 0.0
                 share = [max(0.0, s * t + (s - 1.0) * sp) for t in tr[:-1]]
                 share.append(s * tr[-1])
@@ -46658,6 +46842,9 @@ def _dash_apply_legend(fig, plot_renderers, legend_opt, var_labels=None,
             _dash_span(fig, legend, "legend", _side, legend.location)
         else:
             _dash_span(fig, legend)
+        # S3 batch 5: a spanned legend is not in the plot's column
+        # (_dash_legend_fit).
+        legend._dash_spans = bool(_span and _side is not None)
 
     # 8. Stata's rule governs the SERIES key; `off' is a bare word, so
     #    legend(pos(6) off) hides it and label(1 "Turned off") does not.
@@ -83374,6 +83561,9 @@ class ServerAppBuilder:
                       # WP-43: twoway's text-width estimate, the legend's fit.
                       "_DASH_TW_CHAR_STEPS", "_DASH_TW_CHAR_STEP",
                       "_DASH_LEGEND_FIT_RS",
+                      # S3 batch 5: BokehJS's axis extents, the plot
+                      # column's share.
+                      "_DASH_AXIS_TITLE_EXTENT", "_DASH_AXIS_LABEL_EXTENT",
                       # WP-43 PIC-11: twoway's key shapes.
                       "_DASH_KEY_SHAPES", "_DASH_KEY_PROPS",
                       "_DASH_HIST_YTITLES",
@@ -83983,6 +84173,10 @@ class ServerAppBuilder:
                          "_dash_legend_key_order",
                          "_dash_legend_key_boxes",
                          "_dash_tw_text_em", "_dash_legend_fit",
+                         # S3 batch 5: the plot column's share.
+                         "_dash_legend_tracks", "_dash_column_share",
+                         "_dash_side_room", "_dash_side_shrink",
+                         "_dash_column_fit",
                          "_dash_legend_grid_columns",
                          "_dash_margin_px",
                          "_dash_legend_title_block",

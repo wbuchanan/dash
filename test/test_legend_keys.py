@@ -933,14 +933,23 @@ class TestLegendFit:
 
     @pytest.mark.parametrize("mode", MODES)
     def test_s2color_box_is_centred_at_the_limit(self, mode):
-        """The documented difference (BUGS.md "A legend under the plot
-        kept inside the graph is centred on the plot region, where
-        twoway's ends at its limit", ruling D70): under s2color dash draws
-        a too-wide legend the graph less the limit on both sides, centred
-        (no move in the sheet), whatever its texts' length; twoway's box
-        is against the limit on one side and grows a little with the texts
-        (scratch probes: 20 a's 3522.2, 40 a's 3595.4 of 3960 units)."""
+        """BUGS.md "A legend under the plot kept inside the graph is
+        centred on the plot region, where twoway's ends at its limit"
+        (ruling D70).  Flipped (S3 batch 5): it was the documented
+        difference -- dash drew a too-wide s2color legend the graph less
+        the limit on both sides, whatever its texts' length.  twoway's
+        legend is in the plot's column, which takes its share of the
+        graph (_dash_column_share, test/test_legend_column.py): measured,
+        legend_column_truth.json aa20 and aa40, the box 3522.17 and
+        3595.43 of 3960 SVG units, against the limit on the right and
+        centred on the plot region, which grows leftward with the texts.
+        dash's box is twoway's within 5 px of a 528-px graph."""
+        import json
         import re
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                               "fixtures", "legend_column_truth.json"),
+                  encoding="utf-8") as fh:
+            truth = json.load(fh)
         plots = [_sc(), _sc("headroom"), _sc("rep78")]
         widths = []
         for n in (20, 40):
@@ -953,7 +962,12 @@ class TestLegendFit:
             assert m, css
             assert "translate" not in css and "margin-left" not in css
             widths.append(float(m.group(1)))
-        assert widths[0] == widths[1], widths
+            rs = truth["aa%d" % n]["rects"]
+            box = [a for a, b in zip(rs, rs[1:])
+                   if a["style"] == "fill:#FFFFFF"
+                   and "stroke:#000000" in b["style"]][0]
+            assert abs(widths[-1] - box["w"] / 7.5) < 5, (n, widths, box)
+        assert widths[1] > widths[0] + 5, widths
 
     @pytest.mark.parametrize("mode", MODES)
     @pytest.mark.parametrize("plots, opt, scheme", [
