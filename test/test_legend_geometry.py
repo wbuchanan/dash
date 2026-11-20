@@ -424,6 +424,18 @@ class TestBoxAndText:
         _fig, lg, _ = _fig_legend(mode, TWO, "textwidth(20)")
         assert lg.label_width == _px(20)
 
+    def test_no_least_label_width(self, mode):
+        """S3 batch 3 (D80): without textwidth() a key text is its own
+        width, Bokeh's least label width (20 px) set to 0, so box frames a
+        text of a letter or two at its width and its key is no wider
+        (legend_box_truth.json box_short, short); textwidth() still sets
+        its least width, an unreadable one leaving none."""
+        for opt in ("", "box", 'label(1 "A") label(2 "Bb") box'):
+            _fig, lg, _ = _fig_legend(mode, TWO, opt)
+            assert lg.label_width == 0, opt
+        _fig, lg, _ = _fig_legend(mode, TWO, "textwidth(bogus)")
+        assert lg.label_width == 0
+
     def test_a_bad_region_value_is_noted(self, mode):
         _fig, lg, caught = _fig_legend(mode, TWO,
                                        "region(lwidth(bogus) fcolor(red))")

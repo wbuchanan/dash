@@ -765,13 +765,19 @@ _PLAIN_DIGESTS = {
         # yaxis2 18a2a74f... -> f782ac55... and 405c274a... -> 061d814f...;
         # the page JSON differs by that stylesheet alone; the same under
         # both Pythons.
-        "1be63fc4d195b2f7f458eead6e276090bb899ef33cb3c0812af6c6ad96187e59",
+        # S3 batch 3 (D80): the series legend's label_width 0 (no least
+        # key-text width) and the width scale's entry for it (base 0 where
+        # it was 20): 1be63fc4... -> 961a1a91... (saved) and 968ef827... ->
+        # a40f42b4... (served); yaxis2 f782ac55... -> 1d6d1529... and
+        # 061d814f... -> ed7bea06...; the page JSON differs by those two
+        # numbers alone; the same under both Pythons.
+        "961a1a919683f48e62a9af4819b8f804036aa398312c8df29c025d29ff6b4e2f",
     ("saved", "yaxis2"):
-        "f782ac55abfae66d62f243d94ba21999bb3faaf3c294b861dbdc323014399318",
+        "1d6d152976bf19470e47e1a7635634acd945751b5729d4725a5c2475f5250d0a",
     ("served", "plain"):
-        "968ef827fd89677f8dd71c0d949346743344420d05af5ea61ce0967bb0ef5379",
+        "a40f42b4403160b3321bc401004e28f448dbf3b78767169f137401f4e1761113",
     ("served", "yaxis2"):
-        "061d814fe52ed662d48f3c144479dba6fa194e9d22d9fb334a1a4d8db7c09ab3",
+        "ed7bea06e9970fa62ece0dcdc5751cbd17c007b38227b9b5553c0d4b21b434d5",
 }
 
 

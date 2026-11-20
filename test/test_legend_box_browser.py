@@ -166,6 +166,37 @@ class TestKeyTextInChrome:
             assert f is not None and abs(f[0] - t[0]) <= 1
             assert abs((f[3] - f[1]) - it["fs"]) <= 1
 
+    def test_short_texts(self, mode):
+        """S3 batch 3 (D80): box frames a key text of a letter or two at
+        its own width, and its key is no wider than its text, with box or
+        without, as twoway draws them (legend_box_truth.json box_short:
+        "A" and "Bb" framed from their text 68.19 and 123.87 units wide,
+        under the 150 of Bokeh's least label width, 20 px at the
+        reference; short: the same legend box without box)."""
+        row = _TRUTH["box_short"]
+        frames = sorted((r for r in row["rects"]
+                         if r["style"] == "fill:#D9E6EB"),
+                        key=lambda r: (r["y"], r["x"]))
+        texts = sorted(_key_texts("box_short"), key=lambda t: (t["y"], t["x"]))
+        assert [t["text"] for t in texts[:2]] == ["A", "Bb"]
+        for f, t in zip(frames[:2], texts[:2]):
+            assert abs(f["x"] - t["x"]) < 0.01 and f["w"] < 150, (f, t)
+        wide = [r["w"] for k in ("box_short", "short")
+                for r in _TRUTH[k]["rects"] if r["style"] == "fill:#FFFFFF"
+                and r["y"] > _TRUTH[k]["plot"]["bottom"]]
+        assert len(wide) == 2 and wide[0] == wide[1]
+        boxed, plain = _legends(mode, 'label(1 "A") label(2 "Bb") box',
+                                'label(1 "A") label(2 "Bb")')
+        for it in boxed["items"]:
+            f, t = it["frame"], it["text"]
+            assert abs(f[0] - t[0]) <= 1 and abs(f[2] - t[2]) <= 1, it
+        for rec in (boxed, plain):
+            # "Bb" is its column's one key: the column ends at its text.
+            it = rec["items"][1]
+            assert abs(it["item"][2] - it["text"][2]) <= 1, it
+        assert abs((boxed["host"][2] - boxed["host"][0])
+                   - (plain["host"][2] - plain["host"][0])) <= 1
+
 
 #: twoway's SVG units of a text size (legend_box_truth.json: 99.99).
 _SIZE = 99.99

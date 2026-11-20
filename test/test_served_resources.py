@@ -772,7 +772,11 @@ _SAVED_DIGEST = (
     # legend's dash_legend_keyrow sheet (each key text's line box one em;
     # the page JSON differs by that stylesheet alone: stripped, it gives
     # 3145bd5), the same under both Pythons.
-    "fff452f30f12884fba83a726323ea8320b52cd82f619aae1ebf6b14e4c9cfbe7")
+    # old -> new: fff452f -> a99bd41: S3 batch 3 (D80), the series
+    # legend's label_width 0 (no least key-text width) and the width
+    # scale's entry for it (base 0 where it was 20); the page JSON differs
+    # by those two numbers alone; the same under both Pythons.
+    "a99bd41a6dabf0bef3829e34b1e66936ae12fd81cbda4383ea2c1437046d317e")
 
 
 # ===========================================================================

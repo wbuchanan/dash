@@ -1105,6 +1105,10 @@ and now matches Stata.
   row of keys is as tall as its text, as twoway draws it, in the saved page
   and the served app; each row was about 1.13 text sizes tall (the font's
   own line height), so the keys sat about 7% further apart than twoway's.
+- Fixed (D80 batch 3): `legend(box)` frames a key text of a letter or two at
+  the text's own width, and its key is no wider than its text, with `box`
+  or without, as twoway draws them; dash gave every key text a least width
+  of 20 px at the reference size. `textwidth()` still sets a least width.
 
 ### New in WP-51
 

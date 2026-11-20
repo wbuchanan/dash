@@ -6002,7 +6002,8 @@ order, as in {cmd:twoway}), and a legend inside the plot is placed as
 without it, as is a {cmd:by()} graph's under the scheme's
 {cmd:legend_span}; {cmd:by(}...{cmd:, legend(span))} places {cmd:by()}'s
 legend on the whole {cmd:by()} graph the same way.  The key texts take
-{cmd:twoway}'s textbox options: {cmd:box} frames each, {cmd:bcolor()},
+{cmd:twoway}'s textbox options: {cmd:box} frames each at its own width,
+a text of a letter or two too, {cmd:bcolor()},
 {cmd:fcolor()}, {cmd:lcolor()}, {cmd:lwidth()} and {cmd:lpattern()}
 colour and line the frames (a dashed or dotted {cmd:lpattern()} draws no
 line, and without {cmd:box} they draw nothing), {cmd:margin()} pads each

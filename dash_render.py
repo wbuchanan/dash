@@ -46334,6 +46334,12 @@ def _dash_apply_legend(fig, plot_renderers, legend_opt, var_labels=None,
             css=_DASH_LEGEND_KEYROW_CSS, tags=["dash_legend_keyrow"])] + [
             ss for ss in lg.stylesheets
             if "dash_legend_keyrow" not in (getattr(ss, "tags", None) or [])]
+        # S3 batch 3 (D80): a key text is its own width, as twoway's, so
+        # box frames a text of a letter or two at its width and its key
+        # is no wider (legend_box_truth.json box_short, short); Bokeh lays
+        # a label at least 20 px wide.  textwidth() (_dash_legend_box,
+        # later) still gives it a least width.
+        lg.label_width = 0
         try:
             lg.padding = int(chrome.get("legend_margin", 5))
             lg.margin = int(chrome.get("legend_boxmargin", 5))
