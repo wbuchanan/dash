@@ -104,6 +104,14 @@ _am_run ms12.control_stcolor stcolor auto `"`S', `N'"'
 _am_run ms12.x2_stcolor stcolor auto `"`S', xaxis(2) `N'"'
 _am_run ms12.y2_y3 s2color auto `"twoway (scatter mpg weight, yaxis(2)) (scatter price weight, yaxis(3)), `N'"'
 _am_run ms12.swap s2color auto `"twoway (scatter price weight, yaxis(2)) (scatter mpg weight), `N'"'
+* Axis 1 drawn second (BUGS.md "With the first layer on yaxis(2) and a
+* later one on axis 1, the y gridlines follow axis 2's ticks"): its
+* gridlines under stcolor, on x, with its own nogrid and with axis 2's
+* grid asked.
+_am_run ms12.swap_stcolor stcolor auto `"twoway (scatter price weight, yaxis(2)) (scatter mpg weight), `N'"'
+_am_run ms12.swap_x_stcolor stcolor auto `"twoway (scatter mpg price, xaxis(2)) (scatter mpg weight), `N'"'
+_am_run ms12.swap_nogrid s2color auto `"twoway (scatter price weight, yaxis(2)) (scatter mpg weight), ylabel(, nogrid) `N'"'
+_am_run ms12.swap_grid2 s2color auto `"twoway (scatter price weight, yaxis(2)) (scatter mpg weight), ylabel(, grid axis(2)) `N'"'
 
 * DG-9: words in a label or tick list.
 _am_run dg9.T11 s2color auto `"twoway scatter mpg rep78, xlabel(1/5 .a, valuelabel) `N'"'

@@ -5364,6 +5364,13 @@ def _dash_lone_second_axes(spec):
     loaders call this, before the spec is drawn or embedded.  Returns a new dict and never modifies the
     caller's; a spec of the wrong shape is returned as it came.
 
+    D80 batch 2: when axis 1 is drawn later (``(scatter price weight,
+    yaxis(2)) (scatter mpg weight)``), the copy gains ``"_dash_axis1_as":
+    {"y": d}``, d the number axis 1 is drawn as, read by
+    :func:`_dash_finish_secondary_axes`, and the ``"_dash_lone_from"``
+    below for the axis drawn first: twoway's gridlines follow axis 1
+    wherever it is drawn (axis_misc_truth.json ms12.swap*).
+
     WP-44 MS-12: when no layer of a side is on its axis 1, the copy's
     ``graph_options`` gains ``"_dash_lone_from": {"y": k}`` (``"x"``; both
     when both move), k the number of the axis drawn first -- an int, never
@@ -5392,6 +5399,7 @@ def _dash_lone_second_axes(spec):
         # left as it came.
         remap = {}
         lone = {}
+        axis1 = {}
         for side in ("y", "x"):
             used, tied = [], False
             for p in plots:
@@ -5421,6 +5429,13 @@ def _dash_lone_second_axes(spec):
             mapping = {t: d + 1 for d, t in enumerate(order)}
             if all(t == d for t, d in mapping.items()):
                 continue
+            if mapping.get(1, 1) != 1:
+                # D80 batch 2 (axis_misc_truth.json ms12.swap*): axis 1
+                # drawn later keeps axis 1's look, its gridlines
+                # (_dash_axis1_grid), and the axis drawn first its own
+                # number's, none (_dash_lone_axis_look).
+                axis1[side] = int(mapping[1])
+                lone[side] = int(order[0])
             remap[side] = mapping
         if not remap:
             graphs.append(g)
@@ -5458,6 +5473,8 @@ def _dash_lone_second_axes(spec):
                 go["axisn"] = {k: v for k, v in axisn.items() if v}
             if lone:
                 go["_dash_lone_from"] = dict(lone)
+            if axis1:
+                go["_dash_axis1_as"] = dict(axis1)
             g["graph_options"] = go
         graphs.append(g)
         changed = True
@@ -55823,6 +55840,31 @@ def _dash_axis_plan(figures, facet_map, zoom=True):
     return plan_json, models
 
 
+def _dash_axis1_grid(fig, ax, dim, kw, name):
+    """A Grid on *fig*'s second range *name*, following axis *ax*, drawn
+    in the look the figure's scheme gives axis 1's gridlines (D80 batch
+    2): twoway draws axis 1 in its ``*_default`` style wherever it is
+    drawn, so with the first layer on yaxis(2) and a later one on axis 1
+    the gridlines are at the right-hand axis's ticks
+    (axis_misc_truth.json ms12.swap, ms12.swap_stcolor; ms12.swap_x_stcolor
+    above).  *dim* 1 is y, 0 x; *kw* the range keyword.  Added to the
+    figure's centre and returned."""
+    from bokeh.models import Grid
+    sch = getattr(fig, "_dash_scheme", None) or SchemeParser.fallback()
+    draw, draw_minor = ((sch.draw_major_vgrid, sch.draw_minor_vgrid)
+                        if dim == 1 else
+                        (sch.draw_major_hgrid, sch.draw_minor_hgrid))
+    g = Grid(dimension=dim, axis=ax, **{kw: name})
+    g.grid_line_color = sch.grid_color if draw else None
+    g.grid_line_width = sch.grid_line_width
+    g.minor_grid_line_color = sch.minor_grid_color if draw_minor else None
+    g.minor_grid_line_width = sch.minor_grid_line_width
+    g.grid_line_dash = list(sch.major_grid_dash)
+    g.minor_grid_line_dash = list(sch.minor_grid_dash)
+    fig.add_layout(g, "center")
+    return g
+
+
 def _dash_finish_secondary_axes(fig, graph_opts, seen=None, key="",
                                 grid_color=None, plots=None,
                                 value_labels=None, value_label_names=None,
@@ -56005,13 +56047,24 @@ def _dash_finish_secondary_axes(fig, graph_opts, seen=None, key="",
         elif "reverse" in names:
             rng.start, rng.end = rng.end, rng.start
 
+        # D80 batch 2: the axis drawn from axis 1 keeps axis 1's gridlines,
+        # which the options written for it (this axis's now) restyle or
+        # take off (axis_misc_truth.json ms12.swap, ms12.swap_nogrid).
+        _a1 = (graph_opts.get("_dash_axis1_as")
+               if isinstance(graph_opts, dict) else None)
+        _a1 = _a1.get(n) if isinstance(_a1, dict) else None
+        own_grid = None
+        if ax is not None and isinstance(_a1, int) \
+                and not isinstance(_a1, bool) and _a1 == num:
+            own_grid = _dash_axis1_grid(fig, ax, dim, kw, name)
+
         if spec is not None:
             # WP-31 D6b: alternate and altgap() are drawn on axes 2-9 as
             # on axis 1 (the twin below, after the labels are formatted).
             _dash_report_suboptions(_on("label"),
                                     spec.get("unsupported", []), seen, key)
-            grids = []
-            if spec.get("grid"):
+            grids = [own_grid] if own_grid is not None else []
+            if spec.get("grid") and own_grid is None:
                 g = Grid(dimension=dim, axis=ax, grid_line_color=None,
                          **{kw: name})
                 fig.add_layout(g, "center")
@@ -83357,6 +83410,8 @@ class ServerAppBuilder:
                          "_dash_add_secondary_axes",
                          "_dash_secondary_values",
                          "_dash_finish_secondary_axes",
+                         # D80 batch 2: axis 1 drawn second keeps its grid.
+                         "_dash_axis1_grid",
                          "_dash_keep_primary_ranges",
                          "_dash_assign_axis_ranges",
                          # twoway's #N ticks (BUGS.md, S3).

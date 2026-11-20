@@ -1075,6 +1075,9 @@ and now matches Stata.
   as twoway's does (`bar y x` with y missing past observation 20 of 100 runs
   to 100.5, not 100), in the saved page and the served app, after a filter
   move too.
+- Fixed (D80 batch 2): with the first layer on `yaxis(2)` and a later one on
+  axis 1, the gridlines follow axis 1, drawn on the right, as twoway draws
+  them, where they followed axis 2's ticks on the left; `xaxis(2)` alike.
 
 ### New in WP-51
 

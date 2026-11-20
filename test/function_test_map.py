@@ -615,6 +615,7 @@ FUNCTIONS = {
  'GlyphMapper._bar_half': 'test/test_axis_rows_p9.py::TestTheBarSpan::test_bar_half',
  '_dash_bar_half_ends': 'test/test_axis_rows_p9.py::TestTheBarSpan::test_bar_half_ends',
  '_dash_rows_hull_bar_ends': 'test/test_axis_rows_p9.py::TestTheBarSpan::test_rows_hull_bar_ends',
+ '_dash_axis1_grid': 'test/test_axis_misc_p9.py::TestAxisOneDrawnSecond::test_axis1_grid',
  '_dash_stata_num': 'test/test_stata_ticks.py::TestTheRangeRule::test_a_bad_table_is_none',
  '_dash_stata_unit_of': 'test/test_stata_ticks.py::TestTheRequests::test_counts_units_and_markers',
  '_dash_stata_tick_table': 'test/test_stata_ticks.py::TestTheRangeRule::test_a_bad_table_is_none',

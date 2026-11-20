@@ -221,6 +221,150 @@ class TestLoneAxisLook:
         assert _colours(fig.ygrid) == ["#eaf2f3"]
 
 
+def _near(a, b):
+    return abs(a - b) < 0.05
+
+
+def _twoway_grid_sides(row, letter):
+    """The sides whose axis twoway's gridlines follow on *letter*: every
+    tick of the side's axis (a black stub off the plot region's edge) has
+    a gridline (a non-black line) at its position."""
+    pr = row["plotregion"]
+    if letter == "y":
+        lines, at = row["hlines"], "y1"
+        stubs = {"left": lambda ln: _near(ln["x1"], pr["left"])
+                 and ln["x2"] < ln["x1"],
+                 "right": lambda ln: _near(ln["x1"], pr["right"])
+                 and ln["x2"] > ln["x1"]}
+    else:
+        lines, at = row["vlines"], "x1"
+        stubs = {"below": lambda ln: _near(ln["y1"], pr["bottom"])
+                 and ln["y2"] > ln["y1"],
+                 "above": lambda ln: _near(ln["y1"], pr["top"])
+                 and ln["y2"] < ln["y1"]}
+    grid = [ln[at] for ln in lines if ln.get("stroke") not in (None,
+                                                                "#000000")]
+    out = []
+    for side, is_stub in stubs.items():
+        ticks = [ln[at] for ln in lines
+                 if ln.get("stroke") == "#000000" and is_stub(ln)]
+        if ticks and all(any(_near(t, g) for g in grid) for t in ticks):
+            out.append(side)
+    return out
+
+
+def _dash_grid_sides(fig, letter):
+    """The sides whose axis dash's drawn gridlines follow on *letter*: a
+    grid with a colour, on the range of the axis drawn on that side and
+    bound to that axis."""
+    from bokeh.models import LinearAxis, LogAxis
+    kw = letter + "_range_name"
+    out = []
+    for g in (fig.ygrid if letter == "y" else fig.xgrid):
+        if g.grid_line_color is None:
+            continue
+        for side in (("left", "right") if letter == "y"
+                     else ("below", "above")):
+            for a in getattr(fig, side):
+                if isinstance(a, (LinearAxis, LogAxis)) \
+                        and getattr(a, kw) == getattr(g, kw) \
+                        and g.axis in (None, a) and side not in out:
+                    out.append(side)
+    return sorted(out)
+
+
+#: Axis 1 drawn second (BUGS.md "With the first layer on yaxis(2) and a
+#: later one on axis 1, the y gridlines follow axis 2's ticks", D80 batch
+#: 2): each fixture key's dash layers and graph options.
+_ON2 = {"type": "scatter", "yvar": "y", "xvar": "x", "options": {"yaxis": "2"}}
+_ON1 = {"type": "scatter", "yvar": "x", "xvar": "x", "options": {}}
+_X2 = {"type": "scatter", "yvar": "y", "xvar": "y", "options": {"xaxis": "2"}}
+_X1 = {"type": "scatter", "yvar": "y", "xvar": "x", "options": {}}
+_SWAPS = {
+    "ms12.swap": ([_ON2, _ON1], {}),
+    "ms12.swap_stcolor": ([_ON2, _ON1], {"scheme": "stcolor"}),
+    "ms12.swap_x_stcolor": ([_X2, _X1], {"scheme": "stcolor"}),
+    "ms12.swap_nogrid": ([_ON2, _ON1], {"ylabel": ", nogrid"}),
+    # ylabel(, grid axis(2)): dash's internal ylabel2.
+    "ms12.swap_grid2": ([_ON2, _ON1], {"ylabel2": ", grid"}),
+}
+
+
+class TestAxisOneDrawnSecond:
+    """twoway draws axis 1 in its default look wherever it is drawn: with
+    the first layer on yaxis(2) and a later one on axis 1, axis 2 is drawn
+    on the left with no gridlines and axis 1 on the right with them
+    (ms12.swap, ms12.swap_stcolor; xaxis(2) alike, ms12.swap_x_stcolor);
+    axis 1's ylabel(, nogrid) takes them off (ms12.swap_nogrid) and
+    ylabel(, grid axis(2)) adds axis 2's (ms12.swap_grid2)."""
+
+    def test_the_fixture(self):
+        t = _truth()
+        assert _twoway_grid_sides(t["ms12.swap"], "y") == ["right"]
+        assert _twoway_grid_sides(t["ms12.swap_stcolor"], "y") == ["right"]
+        assert _twoway_grid_sides(t["ms12.swap_stcolor"], "x") == ["below"]
+        assert _twoway_grid_sides(t["ms12.swap_x_stcolor"], "x") \
+            == ["above"]
+        assert _twoway_grid_sides(t["ms12.swap_x_stcolor"], "y") == ["left"]
+        assert _twoway_grid_sides(t["ms12.swap_nogrid"], "y") == []
+        assert _twoway_grid_sides(t["ms12.swap_grid2"], "y") \
+            == ["left", "right"]
+        assert _twoway_grid_sides(t["ms12.control"], "y") == ["left"]
+
+    @pytest.mark.parametrize("mode", _MODES)
+    @pytest.mark.parametrize("key", sorted(_SWAPS))
+    def test_the_grid_follows_axis_one(self, mode, key):
+        row = _truth()[key]
+        plots, go = _SWAPS[key]
+        go = dict(go, scheme=row["scheme"])
+        fig = _figure(mode, plots, go)
+        for letter in ("y", "x"):
+            assert _dash_grid_sides(fig, letter) \
+                == _twoway_grid_sides(row, letter), (key, mode, letter)
+
+    def test_the_marker(self):
+        """The spec of a graph whose axis 1 is drawn second marks it, and
+        the axis drawn first as a lone one's look."""
+        spec, _ = _spec([_ON2, _ON1])
+        go = _dr._dash_lone_second_axes(spec)["graphs"][0]["graph_options"]
+        assert go["_dash_axis1_as"] == {"y": 2}
+        assert go["_dash_lone_from"] == {"y": 2}
+        spec, _ = _spec([_ON1, _ON2])
+        go = _dr._dash_lone_second_axes(spec)["graphs"][0]["graph_options"]
+        assert "_dash_axis1_as" not in go and "_dash_lone_from" not in go
+
+    def test_axis1_grid(self):
+        """_dash_axis1_grid: a grid on the second range, bound to its axis,
+        in the scheme's axis-1 look (stcolor's dashed #f0f0f0)."""
+        from bokeh.models import LinearAxis, Range1d
+        from bokeh.plotting import figure
+        fig = figure()
+        fig.extra_y_ranges = {"y2": Range1d(0, 1)}
+        ax = LinearAxis(y_range_name="y2")
+        fig.add_layout(ax, "right")
+        fig._dash_scheme = _dr.SchemeParser("stcolor")
+        g = _dr._dash_axis1_grid(fig, ax, 1, "y_range_name", "y2")
+        assert g in fig.center and g.axis is ax and g.y_range_name == "y2"
+        assert (g.grid_line_color, list(g.grid_line_dash)) \
+            == ("#f0f0f0", [8, 4])
+
+    def test_the_help_sentence(self):
+        """The axis-order paragraph says where the gridlines go, as
+        ms12.swap and ms12.swap_grid2 measure them."""
+        import re
+        with open(os.path.join(_ROOT, "dash.sthlp"), encoding="utf-8") as fh:
+            text = re.sub(r"\s+", " ", fh.read())
+        assert ("{cmd:(scatter price weight, yaxis(2)) (scatter mpg weight)} "
+                "axis 2 on the left and axis 1 on the right, its gridlines at "
+                "axis 1's ticks, as {cmd:twoway} draws axis 1's gridlines "
+                "wherever axis 1 is drawn and none on axis 2 unless asked "
+                "({cmd:ylabel(, grid axis(2))})") in text
+        t = _truth()
+        assert _twoway_grid_sides(t["ms12.swap"], "y") == ["right"]
+        assert _twoway_grid_sides(t["ms12.swap_grid2"], "y") \
+            == ["left", "right"]
+
+
 class TestLabelWords:
     """DG-9: twoway reads each run of a label or tick list between its
     labels with numlist (_gs_parse_and_log_tickset.ado NumTextList), so a
