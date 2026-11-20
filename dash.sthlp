@@ -5859,10 +5859,14 @@ medium with {cmd:twoway}'s note, the others kept; set alone, as in
 {cmd:l=1e400}, it makes the side zero; and a unit after the sign makes
 the side's sum points, so {cmd:l+3pt} over the medium margin is 6.5
 points, as {cmd:twoway} draws them.  A side is held within
-45% of the plot region.  {it:Difference from twoway:} the margin is a
-share of the graph's whole width or height, fixed when the page is
-built, so a wide margin is a little narrower on the page than in
-{cmd:twoway}, whose plot region is narrower than its graph.
+45% of the plot region.  The margin is taken over the plot region's
+side as the graph's options and layers make it -- the scheme's graph
+margin and {cmd:graphregion(margin())}, the axes, a second axis, and a
+legend above or below the plot region -- fixed when the page is built.
+{it:Difference from twoway:} a legend beside the plot region is as wide
+as its texts, which the options do not hold, and is left out, so the
+margin's share of the width is there a little narrower than in
+{cmd:twoway}.
 
 {pstd}
 {ul:Inner box.}  The {cmd:plotregion()} inner-box options draw one box at

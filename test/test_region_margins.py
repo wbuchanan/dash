@@ -70,6 +70,25 @@ _PROBES = {
     "I6": ("s2color", {_P: "ifcolor(red) margin(zero)"}, _SC),
     "I7": ("s2color", {_P: "ifc(red) ilc(blue)"}, _SC),
 }
+#: S3 batch 5: the layers' second axes and legend (margin_truth.json).
+_L2 = [tb._plot("scatter", "mpg", "weight"),
+       tb._plot("scatter", "turn", "weight")]
+_L3 = _L2 + [tb._plot("scatter", "trunk", "weight")]
+_L5 = _L3 + [tb._plot("scatter", "headroom", "weight"),
+             tb._plot("scatter", "gear_ratio", "weight")]
+_LAYERS = {
+    "LG1": ("s2color", {_P: "margin(t+10)"}, _L2),
+    "LG2": ("s2color", {_P: "margin(t+10)"}, _L3),
+    "LG4": ("s2color", {_P: "margin(t+10)"}, _L5),
+    "LG1C1": ("s2color", {"legend": "cols(1)", _P: "margin(t+10)"}, _L2),
+    "LGP12": ("s2color", {"legend": "position(12)", _P: "margin(t+10)"},
+              _L2),
+    "LGOFF": ("s2color", {"legend": "off", _P: "margin(t+10)"}, _L2),
+    "LGIN": ("s2color", {"legend": "ring(0)", _P: "margin(t+10)"}, _L2),
+    "Y2OFF": ("s2color", {"legend": "off", _P: "margin(l+10)"}, tb.DUAL_Y),
+    "X2OFF": ("s2color", {"legend": "off", _P: "margin(t+10)"}, tb.DUAL_X),
+}
+_PROBES.update(_LAYERS)
 for _n in getattr(dr.SchemeParser, "_MARGINSTYLES", {}):
     _PROBES["NM_" + _n.replace("-", "_")] = ("s2color",
                                              {_P: "margin(%s)" % _n}, _SC)
@@ -279,23 +298,23 @@ class TestThePlotMargin:
         within 0.002 and 2% (Flipped, WP-45 ST-21 residual: the lone
         graph's margin was over the graph's side, a frame fraction a
         little narrower than twoway's, L10 0.089 of the frame against
-        0.101; now over the plot region's estimated side).  Y2's second
-        axis is not in the plot region's estimate."""
+        0.101; now over the plot region's estimated side).  Flipped (S3
+        batch 5): the estimate reads the plots too, so Y2's second axis
+        and legend are in it (TestTheLayersRoom)."""
         rows, bad = _truth()["probes"], []
         for pid, row in sorted(rows.items()):
             if pid in _RESIDUAL or pid not in _PROBES or row["rc"] != 0:
                 continue
-            scheme, go, _plots = _PROBES[pid]
+            scheme, go, plots = _PROBES[pid]
             sch = dr.SchemeParser(scheme)
             panels = len(row.get("panels") or [1])
-            m = dr._dash_plot_margin(sch, go, panels=panels)
+            m = dr._dash_plot_margin(sch, go, panels=panels, plots=plots)
             w = float(go.get("xsize") or sch.graphsize_x)
             h = float(go.get("ysize") or sch.graphsize_y)
             short = min(w, h)
             for letter, ext in (("x", w), ("y", h)):
                 if panels == 1:
-                    if pid == "Y2" or "frame_frac" not in (
-                            row.get(letter) or {}):
+                    if "frame_frac" not in (row.get(letter) or {}):
                         continue
                     want = row[letter]["frame_frac"]
                     for got, tw in zip(m[letter], (want["lo"], want["hi"])):
@@ -311,6 +330,32 @@ class TestThePlotMargin:
                         or abs(got[1] - want["hi"]) > 5e-4:
                     bad.append("%s %s dash %r twoway %r" % (pid, letter, got,
                                                             want))
+        assert not bad, "\n".join(bad)
+
+
+class TestTheLayersRoom:
+    @pytest.mark.parametrize("mode", _MODES)
+    def test_probe(self, mode):
+        """S3 batch 5 (BUGS.md "A lone graph's plot-region margin leaves
+        out a second axis's and a legend's room"): the page's margin, a
+        fraction of its frame, is twoway's frame_frac within 0.002 and 2%
+        (TestThePlotMargin's bound: one axis's room is a constant) where
+        the plot region is narrowed by a second axis, a legend above or
+        below it, or graphregion(margin()) (margin_truth.json: Y2's
+        second y axis takes 290 units at the right and its legend 255.6 at
+        the bottom, 139.96 more a row; G1's l+10 288 units).  Before, the
+        estimate read the graph options alone: Y2 0.0268 and 0.1488 of the
+        frame's height where twoway's are 0.0297 and 0.1647."""
+        rows, bad = _truth()["probes"], []
+        for pid in ["Y2", "G1"] + sorted(_LAYERS):
+            f = tda._figs(mode, _spec(pid))[0]
+            for letter in ("x", "y"):
+                want = rows[pid][letter]["frame_frac"]
+                got = f._dash_margin[letter]
+                for g, tw in zip(got, (want["lo"], want["hi"])):
+                    if abs(g - tw) > 2e-3 + 0.02 * abs(tw):
+                        bad.append("%s %s dash %r twoway %r"
+                                   % (pid, letter, got, want))
         assert not bad, "\n".join(bad)
 
 

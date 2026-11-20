@@ -139,6 +139,21 @@ _mt_rec REV    s2color auto `"`T' xscale(reverse) `P'(margin(l+10))"'
 _mt_rec LOG    s2color auto `"`T' yscale(log) `P'(margin(b+10))"'
 _mt_rec TD     s2color td   `"twoway scatter mpg d, `P'(margin(r+10))"'
 _mt_rec Y2     s2color auto `"twoway (scatter mpg weight) (scatter price weight, yaxis(2)), `P'(margin(t+10))"'
+* S3 batch 5 (BUGS.md "A lone graph's plot-region margin leaves out a
+* second axis's and a legend's room"): a legend's rows, its position and
+* ring, legend(off), a second axis alone, and graphregion(margin()).
+local L2 "twoway (scatter mpg weight) (scatter turn weight)"
+_mt_rec LG1    s2color auto `"`L2', `P'(margin(t+10))"'
+_mt_rec LG2    s2color auto `"twoway (scatter mpg weight) (scatter turn weight) (scatter trunk weight), `P'(margin(t+10))"'
+_mt_rec LG4    s2color auto `"twoway (scatter mpg weight) (scatter turn weight) (scatter trunk weight) (scatter headroom weight) (scatter gear_ratio weight), `P'(margin(t+10))"'
+_mt_rec LG1C1  s2color auto `"`L2', legend(cols(1)) `P'(margin(t+10))"'
+_mt_rec LGP3   s2color auto `"`L2', legend(position(3)) `P'(margin(l+10))"'
+_mt_rec LGP12  s2color auto `"`L2', legend(position(12)) `P'(margin(t+10))"'
+_mt_rec LGOFF  s2color auto `"`L2', legend(off) `P'(margin(t+10))"'
+_mt_rec LGIN   s2color auto `"`L2', legend(ring(0)) `P'(margin(t+10))"'
+_mt_rec Y2OFF  s2color auto `"twoway (scatter mpg weight) (scatter price weight, yaxis(2)), legend(off) `P'(margin(l+10))"'
+_mt_rec X2OFF  s2color auto `"twoway (scatter mpg weight) (scatter mpg length, xaxis(2)), legend(off) `P'(margin(t+10))"'
+_mt_rec ST_LG1 stcolor auto `"`L2', `P'(margin(t+10))"'
 _mt_rec BY_DEF  s2color auto `"`T' by(foreign)"'
 _mt_rec BY_L10  s2color auto `"`T' by(foreign) `P'(margin(l+10))"'
 _mt_rec BY_ZERO s2color auto `"`T' by(foreign) `P'(margin(zero))"'

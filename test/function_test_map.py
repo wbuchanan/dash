@@ -1393,6 +1393,7 @@ FUNCTIONS = {
  '_dash_has': 'test/test_default_axes.py::TestTheMissFreeReaders::test__dash_has',
  '_dash_prop': 'test/test_default_axes.py::TestTheMissFreeReaders::test__dash_prop',
  '_dash_plot_margin': 'test/test_default_axes.py::TestTheHelpers::test_the_plot_margin',
+ '_dash_plot_room_rs': 'test/test_region_margins.py::TestTheLayersRoom::test_probe',
  '_dash_graph_margin': 'test/test_region_remainder.py::TestGraphMargin::test_adds_not_assigns',
  'SchemeParser.plotregion_shade': 'test/test_region_remainder.py::TestShade::test_stub_read',
  'SchemeParser.graph_margin_sides': 'test/test_region_remainder.py::TestShade::test_graph_margin_stub_read',

@@ -48211,8 +48211,99 @@ def _dash_margin_sides(text, start, scheme=None, short_in=4.0):
 #: graph :func:`_dash_plot_margin` takes its margin over.
 _DASH_AXIS_ROOM_RS = 11.0
 
+#: twoway's room for a legend above or below the plot region less its
+#: rows and the gaps between them, in relative units of the graph's
+#: smaller side (S3 batch 5; margin_truth.json LG1, LG2, LG4, LG1C1,
+#: LGP12 under s2color: 255.6 units of 2880 for one row, 139.96 more a
+#: row, the scheme's legend_key_ysize and legend_row_gap).
+_DASH_LEGEND_ROOM_RS = 5.40
 
-def _dash_plot_margin(scheme, graph_opts, panels=1, mult=None):
+
+def _dash_plot_room_rs(scheme, graph_opts, plots, short_in=4.0):
+    """What a lone graph's layers and graphregion(margin()) take from its
+    plot region, beyond :func:`_dash_plot_margin`'s scheme graph margin
+    and one axis's room on the left and at the bottom: ``(x, y, dgm)``,
+    the room across x and y in relative units of the graph's smaller side
+    and graphregion(margin())'s change to the graph margin's sides
+    ``[left, right, bottom, top]`` in the same units (S3 batch 5).
+
+    Measured (margin_truth.json, s2color): a second y axis takes
+    :data:`_DASH_AXIS_ROOM_RS` at the right and a second x axis at the top
+    (Y2OFF, X2OFF: 290 units); a legend outside the plot region above or
+    below it :data:`_DASH_LEGEND_ROOM_RS` plus its rows' keys
+    (``legend_key_ysize``) and the gaps between them (``legend_row_gap``),
+    its rows ``rows()``, else its keys -- one a layer -- over ``cols()``
+    or the scheme's columns (LG1, LG2, LG4, LG1C1, LGP12); none for
+    legend(off), ring(0) or position(0), or with one layer and no ``on``
+    (LGOFF, LGIN); graphregion(margin(l+10)) narrows it 10 (G1).  A legend
+    beside the plot region is as wide as its texts, which the options do
+    not hold, and is left out.  Read from the options and the plots
+    alone; silent (the drawing names what it does not take).  *short_in*
+    is the graph's smaller side in inches, for a margin in points."""
+    go = graph_opts or {}
+    sch = scheme if scheme is not None else SchemeParser.fallback()
+    dgm = [0.0, 0.0, 0.0, 0.0]
+    raw = str(go.get("graphregion") or "")
+    if "m" in raw.lower():
+        try:
+            start = [float(v) for v in sch.graph_margin_sides]
+            sides = list(start)
+            table = _dash_region_table()
+            for tok in _dash_by_tokens(_dash_by_tokens_commas(raw)[0]):
+                if "(" not in tok or _dash_subopt_canon(
+                        tok.split("(", 1)[0].strip(), table) != "margin":
+                    continue
+                arg = _dash_unquoted(_dash_subopt_arg(tok))
+                sides, _noted = _dash_margin_sides(arg, sides, sch,
+                                                   short_in)
+            dgm = [b - a for a, b in zip(start, sides)]
+        except Exception:  # noqa: BLE001 -- no change read
+            dgm = [0.0, 0.0, 0.0, 0.0]
+    xs, ys = set(), set()
+    for p in plots or ():
+        o = (p or {}).get("options") or {}
+        for key, out in (("yaxis", ys), ("xaxis", xs)):
+            for t in str(o.get(key) or "").split():
+                try:
+                    n = int(float(t))
+                except (TypeError, ValueError, OverflowError):
+                    continue
+                if 2 <= n <= 9:
+                    out.add(n)
+    x = _DASH_AXIS_ROOM_RS * len(ys)
+    y = _DASH_AXIS_ROOM_RS * len(xs)
+    keys = len(plots or ())
+    words, calls = _dash_legend_parts(go.get("legend"))
+    nums = {}
+    for name in ("position", "rows", "cols"):
+        v = _dash_legend_arg(calls, (name,))
+        try:
+            nums[name] = float(str(v).strip()) if v is not None else None
+        except (TypeError, ValueError, OverflowError):
+            nums[name] = None
+        if nums[name] is not None and not math.isfinite(nums[name]):
+            nums[name] = None
+    shown = "off" not in words and (keys >= 2 or "on" in words)
+    pos = nums["position"]
+    if pos is None:
+        pos = getattr(sch, "legend_position", None) or 6
+    ring_v = _dash_legend_arg(calls, ("ring",))
+    ring = (_dash_legend_ring(ring_v) if ring_v is not None else None)
+    if ring is None:
+        ring = getattr(sch, "legend_ring", 3)
+    if shown and ring > 0 and int(pos) in (5, 6, 7, 11, 12, 1):
+        nrows = nums["rows"]
+        if nrows is None or nrows < 1:
+            ncols = nums["cols"] or getattr(sch, "legend_cols", None) or 2
+            nrows = math.ceil(max(1, keys) / max(1.0, ncols))
+        nrows = int(min(nrows, 100))
+        ky = float(getattr(sch, "legend_key_ysize", 3.4722) or 3.4722)
+        gap = float(getattr(sch, "legend_row_gap", 1.3888) or 1.3888)
+        y += _DASH_LEGEND_ROOM_RS + nrows * ky + (nrows - 1) * gap
+    return x, y, dgm
+
+
+def _dash_plot_margin(scheme, graph_opts, panels=1, mult=None, plots=None):
     """twoway's plot-region margin as fractions of the frame, per side:
     ``{"x": (left, right), "y": (bottom, top)}`` (WP-30 P1.3a, D1 b;
     per side since P1.20b, D-47a).
@@ -48310,9 +48401,12 @@ def _dash_plot_margin(scheme, graph_opts, panels=1, mult=None):
             gm = _dash_graph_margin_pct(go, scheme)
         except Exception:  # noqa: BLE001 -- no graph margin known
             gm = [0.0, 0.0, 0.0, 0.0]
+        rx, ry, dgm = _dash_plot_room_rs(scheme, go, plots, short)
         room = _DASH_AXIS_ROOM_RS / 100.0 * short
-        share["x"] = 1.0 - (gm[0] + gm[1]) / 100.0 - room / w
-        share["y"] = 1.0 - (gm[2] + gm[3]) / 100.0 * w / h - room / h
+        share["x"] = (1.0 - (gm[0] + gm[1]) / 100.0 - room / w
+                      - (rx + dgm[0] + dgm[1]) / 100.0 * short / w)
+        share["y"] = (1.0 - (gm[2] + gm[3]) / 100.0 * w / h - room / h
+                      - (ry + dgm[2] + dgm[3]) / 100.0 * short / h)
         share = {k: max(0.2, min(1.0, v)) for k, v in share.items()}
     out = {}
     for letter, extent, pair in (("x", w, sides[0:2]), ("y", h, sides[2:4])):
@@ -80812,7 +80906,8 @@ class DashRenderer:
         fig._dash_stata_ticks = _t
         # WP-30 P1.3a: twoway's plot-region margin and the scheme's tick
         # counts, for the finisher (Python attributes, never serialised).
-        fig._dash_margin = _dash_plot_margin(self.scheme, graph_opts)
+        fig._dash_margin = _dash_plot_margin(self.scheme, graph_opts,
+                                             plots=plots)
         fig._dash_margin_args = (self.scheme, graph_opts)
         fig._dash_numticks = _dash_by_numticks(self.scheme, graph_opts)
         fig._dash_by_graph = bool(str((graph_opts or {}).get("by", "") or "").strip())
@@ -85374,7 +85469,7 @@ class ServerAppBuilder:
                          "_dash_clear_off_fill", "_dash_finish_count_ticks",
                          # WP-30 P1.3a: default axes and the re-finish.
                          "_dash_default_ticker", "_dash_plot_margin",
-                         "_dash_graph_margin",
+                         "_dash_graph_margin", "_dash_plot_room_rs",
                          "_dash_by_numticks",
                          "_dash_axis_plan", "_dash_layer_extent",
                          "_dash_has", "_dash_prop",
@@ -88432,7 +88527,7 @@ class ServerAppBuilder:
             "        # WP-34 AX-3: the page's Stata table, stamped before the layers so the colour keys read it (A-16).",
             "        fig._dash_stata_ticks = getattr(_dash_cur_mapper(), '_dash_stata_ticks', None)",
             "        # WP-30 P1.3a: twoway's margin and the scheme's tick counts.",
-            "        fig._dash_margin = _dash_plot_margin(_dash_cur_scheme(), go)",
+            "        fig._dash_margin = _dash_plot_margin(_dash_cur_scheme(), go, plots=plots)",
             "        fig._dash_margin_args = (_dash_cur_scheme(), go)",
             "        fig._dash_numticks = _dash_by_numticks(_dash_cur_scheme(), go)",
             "        fig._dash_by_graph = bool(str((go or {}).get('by', '') or '').strip())",

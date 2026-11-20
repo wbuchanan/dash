@@ -5598,6 +5598,40 @@ def _s21_figs(doc):
                   key=_s21_key)
 
 
+def _s21_plots():
+    """S21_CMD's layers as _dash_plot_margin reads them: one a
+    parenthesised group before the graph's options (the whole command
+    when it does not start with one), with its yaxis() and xaxis() (S3
+    batch 5)."""
+    import re
+    cmd = (_s21_M.getGlobal("S21_CMD") or "").strip()
+    groups, depth, cur = [], 0, ""
+    for ch in (cmd if cmd.startswith("(") else ""):
+        if ch == "," and depth == 0:
+            break
+        if ch == "(":
+            depth += 1
+            if depth == 1:
+                cur = ""
+                continue
+        elif ch == ")":
+            depth -= 1
+            if depth == 0:
+                groups.append(cur)
+                continue
+        if depth >= 1:
+            cur += ch
+    out = []
+    for grp in groups or [cmd]:
+        o = {}
+        for k in ("yaxis", "xaxis"):
+            hit = re.search(r"\b%s\(([^)]*)\)" % k, grp)
+            if hit:
+                o[k] = hit.group(1)
+        out.append({"options": o})
+    return out
+
+
 def _s21_axes(fig):
     """{axis: (ticks, inner hull)} with the page's margin."""
     import dash_render as dr
@@ -5612,7 +5646,10 @@ def _s21_axes(fig):
     if _s21_M.getGlobal("S21_PLOTREGION"):
         go["plotregion"] = _s21_M.getGlobal("S21_PLOTREGION")
     g = int(_s21_M.getGlobal("S21_G") or "1")
-    m = dr._dash_plot_margin(sch, go, panels=g)
+    # S3 batch 5: a lone graph's estimate reads its layers' second axes
+    # and legend too (BUGS.md "A lone graph's plot-region margin leaves
+    # out a second axis's and a legend's room").
+    m = dr._dash_plot_margin(sch, go, panels=g, plots=_s21_plots())
     out = {}
     for side, letter in (("left", "y"), ("right", "y"), ("below", "x"), ("above", "x")):
         for ax in getattr(fig, side):
@@ -5787,6 +5824,8 @@ program define _s21_case
     if "`scheme'" == "" global S21_SCHEME "`c(scheme)'"
     global S21_MOVE "`move'"
     global S21_MODES "`modes'"
+    // S3 batch 5: the layers, for the plot region's estimate (_s21_plots).
+    global S21_CMD `"`cmd'"'
     global S21_XSIZE ""
     global S21_YSIZE ""
     global S21_G "1"

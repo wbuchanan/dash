@@ -1247,6 +1247,11 @@ and now matches Stata.
   for a turned x title and a right-hand y title. dash widened the title's
   box and left the plot where it was, and moved the plot for a margin along
   the axis.
+- Fixed in part (D80 batch 5): a lone graph's plot-region margin is taken
+  over the plot region less a second axis, a legend above or below it and
+  `graphregion(margin())`, as twoway's is, in the saved page and the served
+  app; these had been left out, so the margin was up to 10% of itself
+  narrower. A legend beside the plot region is still left out.
 
 ### New in WP-51
 
