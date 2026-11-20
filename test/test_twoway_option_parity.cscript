@@ -5690,7 +5690,10 @@ else display as text "Q4902-3 PASS: text() names no word twoway draws the same w
 // aside: test_option_validation.cscript Q4902-6), every distinct line
 // twoway printed counted in dash's log, and no other "not found in class"
 // line printed.  Q4902-5 (ST-11): where twoway prints no note, neither
-// does dash.
+// does dash.  A line twoway prints is counted whether it says "not found
+// in class" or, as a class note's second line does, "not found in
+// scheme" (D80 batch 1: lt25 L_ring_*, RC_*, on data with yl, yh and a
+// tsset t, as the extract asks them).
 python:
 import json as _q4902_json
 from sfi import Macro as _q4902_M
@@ -5713,6 +5716,10 @@ sysuse auto, clear
 quietly gen gx = mod(_n - 1, 9) + 1 if _n <= 72
 quietly gen gy = floor((_n - 1) / 9) + 1 if _n <= 72
 quietly gen gz = gx * gy + gy
+quietly gen yl = mpg - 1
+quietly gen yh = mpg + 1
+quietly gen t = _n
+quietly tsset t
 local q45_ls = c(linesize)
 set linesize 255
 local q4bad 0
@@ -5722,7 +5729,7 @@ forvalues i = 1/`q45_n' {
     capture erase "`c(tmpdir)'q4902_4.html"
     _ztp_run `"dash `macval(q45_cmd`i')' saving("`c(tmpdir)'q4902_4.html", replace)"' "`logfile'"
     local rc = r(rc)
-    cert_log_has "`logfile'", needle("not found in class")
+    cert_log_has "`logfile'", needle("not found in ")
     local q45_all = r(count)
     if `q45_tot`i'' == 0 {
         if `rc' | `q45_all' {
@@ -5738,7 +5745,7 @@ forvalues i = 1/`q45_n' {
         if r(count) != `q45_c`i'_`j'' local q45_bad 1
     }
     if `q45_bad' {
-        display as error `"Q4902-4 FAIL `q45_key`i'': r(`rc'), `q45_all' "not found in class" line(s), twoway prints `q45_tot`i'' (`macval(q45_l`i'_1)')"'
+        display as error `"Q4902-4 FAIL `q45_key`i'': r(`rc'), `q45_all' "not found in" line(s), twoway prints `q45_tot`i'' (`macval(q45_l`i'_1)')"'
         local q4bad 1
     }
 }
@@ -5756,6 +5763,63 @@ if `q5bad' {
     local faillist "`faillist' Q4902-5"
 }
 else display as text "Q4902-5 PASS: no named-style note where twoway prints none"
+
+// S3B1-1 (D80 batch 1, BUGS.md "legend(ring(x)) prints twoway's two
+// gridringstyle notes once; twoway prints them twice"): legend(ring(x))
+// prints twoway's two gridringstyle lines twice, the pair before
+// position()'s clockdir note each time: dash's "not found in" note lines,
+// in order, against noted_option_truth.json's lt25 twoway_notes (L_ring_*).
+python:
+import json as _s3b1_json
+from sfi import Macro as _s3b1_M
+_s3b1_fx = _s3b1_json.load(open("fixtures/noted_option_truth.json", encoding="utf-8"))["lt25"]
+_s3b1_k = [k for k in sorted(_s3b1_fx) if k.startswith("L_ring_")]
+_s3b1_M.setLocal("s3b1_n", str(len(_s3b1_k)))
+for _i, _k in enumerate(_s3b1_k, 1):
+    _s3b1_M.setLocal("s3b1_key%d" % _i, _k)
+    _s3b1_M.setLocal("s3b1_cmd%d" % _i, _s3b1_fx[_k]["cmd"])
+
+
+def _s3b1_same(log, key):
+    """1 when the log's "not found in" note lines are lt25 <key>'s
+    twoway_notes, in order (continuations joined, the blanks after
+    "(note:" made one, as the extract reads them)."""
+    try:
+        text = open(log, encoding="utf-8", errors="replace").read()
+    except OSError:
+        return "0"
+    got = []
+    for ln in text.replace("\n> ", "").splitlines():
+        t = ln.strip()
+        if t.startswith("(note:") and " not found in " in t:
+            got.append("(note: " + t[len("(note:"):].strip())
+    return "1" if got == _s3b1_fx[key]["twoway_notes"] else "0"
+end
+preserve
+sysuse auto, clear
+quietly gen yl = mpg - 1
+quietly gen yh = mpg + 1
+quietly gen t = _n
+quietly tsset t
+local s3b1_ls = c(linesize)
+set linesize 255
+local s3b1_bad1 ""
+forvalues i = 1/`s3b1_n' {
+    _ztp_run `"dash `macval(s3b1_cmd`i')' name(zqtp)"' "`logfile'"
+    local rc = r(rc)
+    python: _s3b1_M.setLocal("s3b1_ok", _s3b1_same(_s3b1_M.getLocal("logfile"), _s3b1_M.getLocal("s3b1_key`i'")))
+    if `rc' | !`s3b1_ok' local s3b1_bad1 "`s3b1_bad1' `s3b1_key`i''"
+}
+set linesize `s3b1_ls'
+capture dash clear
+quietly tsset, clear
+restore
+if "`s3b1_bad1'" != "" {
+    local nfail = `nfail' + 1
+    local faillist "`faillist' S3B1-1"
+    display as error "S3B1-1 FAIL: the notes are not twoway's lines, in order:`s3b1_bad1'"
+}
+else display as text "S3B1-1 PASS: legend(ring(x)) prints twoway's two lines twice, before position()'s note"
 
 // ----------------------------------------------------------------
 // Summary

@@ -12643,7 +12643,7 @@ real scalar _dash_subreq_check(string scalar kind)
     string scalar    msg, f, arg, lastpos, lastring, lastorder, m, fam
     real rowvector   cid
     real colvector   o
-    real scalar      rc, at, i, j, k, c, q, hasp, hass, edge
+    real scalar      rc, at, i, j, k, c, q, hasp, hass, edge, badpos, badring
 
     if (rows(_dash_subreq) == 0 | cols(_dash_subreq) != 4) {
         _dash_subreq_clear()
@@ -12721,23 +12721,28 @@ real scalar _dash_subreq_check(string scalar kind)
         }
         // position() and ring() are noted only where twoway's clockdir and
         // gridringstyle do not read them (WP-45 ST-3, ST-4: top, b, in, o
-        // are read; style_words_truth.json).
-        // WP-49 LT-25: twice, as twoway prints it (noted_option_truth.json
-        // lt25 L_posfr).
-        if (lastpos != "" & _dash_style_word("clockdir", lastpos) == "") {
-            _dash_note("named style ", lastpos,
-                       " not found in class clockdir, default attributes used")
-            _dash_note("named style ", lastpos,
-                       " not found in class clockdir, default attributes used")
-        }
-        // A lowercase abbreviation of inside or outside is drawn with no
-        // note (WP-43 LT-9; title_box_truth.json leg_ring_w_<w>).
-        if (lastring != "" & _dash_style_word("gridringstyle", lastring) == ""
-            & _dash_ring_ok(lastring) != 1) {
-            _dash_note("named style ", lastring,
-                       " not found in class gridringstyle, default attributes used")
-            _dash_note("", "gridringstyle",
-                       " not found in scheme, default attributes used")
+        // are read; style_words_truth.json).  A lowercase abbreviation of
+        // inside or outside is drawn with no note (WP-43 LT-9;
+        // title_box_truth.json leg_ring_w_<w>).
+        // Twice, as twoway prints them: position()'s note (WP-49 LT-25,
+        // noted_option_truth.json lt25 L_posfr) and ring()'s two lines
+        // (D80 batch 1: lt25 L_ring_x, L_ring_x1; title_box_truth.json
+        // leg_ring_x), ring()'s pair before position()'s note each time
+        // (lt25 L_ring_x_pos).
+        badpos  = (lastpos != "" & _dash_style_word("clockdir", lastpos) == "")
+        badring = (lastring != "" & _dash_style_word("gridringstyle", lastring) == ""
+                   & _dash_ring_ok(lastring) != 1)
+        for (k = 1; k <= 2; k++) {
+            if (badring) {
+                _dash_note("named style ", lastring,
+                           " not found in class gridringstyle, default attributes used")
+                _dash_note("", "gridringstyle",
+                           " not found in scheme, default attributes used")
+            }
+            if (badpos) {
+                _dash_note("named style ", lastpos,
+                           " not found in class clockdir, default attributes used")
+            }
         }
         if (hasp) {
             w = _dash_rep_toks(lastorder, 0)

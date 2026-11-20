@@ -1044,6 +1044,8 @@ and now matches Stata.
   `acolor()` and `lstyle()` twice, `alwidth()` with twoway's second line, and
   `alwidth()` and `alpattern()` no longer named as `lwidth()` and
   `lpattern()`.
+- Fixed (D80 batch 1): `legend(ring(x))` prints twoway's two notes twice, as twoway does,
+  before `position()`'s note when both are given.
 
 ### New in WP-51
 
