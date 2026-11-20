@@ -15,6 +15,7 @@ Without Chrome these tests skip.
 """
 import json
 import os
+import re
 import sys
 
 import pytest
@@ -369,3 +370,113 @@ class TestTitlePng:
         assert lg["fill_share"] > 0.5, lg
         assert sum(lg["edge"]) < 150, lg
         assert len(lg["runs"]) == 1, lg
+
+
+#: Each titled legend's title as Save as SVG writes it (S3 batch 7, D80):
+#: the plot's ``export("svg")`` -- the layer the Save as SVG action turns
+#: into its file -- read back as SVG: each <text> of a title line (its
+#: size in px, its fill) and every element filled or stroked within the
+#: title's box, beside the title's computed style on the page.
+_SVG_JS = r"""
+<script>
+addEventListener('load', () => setTimeout(() => {
+  const out = [];
+  const px = (v) => v == null ? null : (/pt$/.test(v) ? parseFloat(v) * 4 / 3
+                                        : parseFloat(v));
+  const visit = (v) => {
+    if (!v) return;
+    if (v.frame && v.renderer_views) {
+      for (const [m, rv] of v.renderer_views) {
+        if (m.type !== 'Legend' || !m.visible || !m.title || !rv.title_el)
+          continue;
+        const ce = v.canvas.el.getBoundingClientRect();
+        const t = rv.title_el.getBoundingClientRect();
+        const box = [t.left - ce.left, t.top - ce.top, t.right - ce.left,
+                     t.bottom - ce.top];
+        const cs = getComputedStyle(rv.title_el);
+        const fl = getComputedStyle(rv.title_el, '::first-line');
+        const svg = v.export('svg').ctx.get_serialized_svg(true);
+        const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+        const lines = rv.title_el.textContent.split('\n');
+        const texts = [...doc.querySelectorAll('text')]
+          .filter((e) => lines.indexOf(e.textContent) >= 0
+                  && e.getAttribute('fill') !== 'none'
+                  && +e.getAttribute('x') >= box[0] - 2
+                  && +e.getAttribute('x') <= box[2] + 2
+                  && +e.getAttribute('y') >= box[1] - 2
+                  && +e.getAttribute('y') <= box[3] + 2)
+          .map((e) => ({text: e.textContent, y: +e.getAttribute('y'),
+                        size: px(e.getAttribute('font-size')),
+                        fill: e.getAttribute('fill')}))
+          .sort((a, b) => a.y - b.y);
+        const paints = [...doc.querySelectorAll('path, rect')]
+          .map((e) => ({fill: e.getAttribute('fill'),
+                        stroke: e.getAttribute('stroke'),
+                        d: e.getAttribute('d') || ''}))
+          .filter((e) => {
+            const n = e.d.match(/-?[0-9.]+/g) || [];
+            return n.length >= 2 && Math.abs(+n[0] - box[0]) < 3
+              && Math.abs(+n[1] - box[1]) < 3;
+          });
+        out.push({font: parseFloat(cs.fontSize),
+                  first: parseFloat(fl.fontSize), first_color: fl.color,
+                  color: cs.color, border: parseFloat(cs.borderTopWidth),
+                  fill: cs.backgroundColor, texts, paints});
+      }
+    }
+    for (const c of (v.child_views || [])) visit(c);
+  };
+  const roots = (typeof Bokeh.index[Symbol.iterator] === 'function')
+    ? [...Bokeh.index] : Object.values(Bokeh.index);
+  roots.forEach(visit);
+  parent.postMessage('DASHPROBE' + JSON.stringify({W: innerWidth, out}),
+                     '*');
+}, 3000));
+</script>
+"""
+
+
+def _svgs(mode, *legends):
+    spec = bk._spec([bk._graph("g%d" % i, bk._TWO, {"legend": lg},
+                               title=False) for i, lg in enumerate(legends)],
+                    scheme="s2color")
+    return kb._measure(mode, spec, _SVG_JS)[1400]["out"]
+
+
+def _rgb(c):
+    """(r, g, b) of an SVG paint: #rrggbb or rgb(r, g, b)."""
+    c = str(c or "").strip().lower()
+    if re.fullmatch(r"#[0-9a-f]{6}", c):
+        return tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
+    m = re.fullmatch(r"rgba?\(([0-9]+),\s*([0-9]+),\s*([0-9]+).*\)", c)
+    return tuple(int(v) for v in m.groups()) if m else None
+
+
+@pytest.mark.parametrize("mode", ("saved", "served"))
+class TestTitleSvg:
+    """Save as SVG writes the legend's title as the page draws it (S3 batch
+    7, D80), as the toolbar's PNG paints it: twoway's exported graph is the
+    graph its window draws, the title's own line in its size and colour
+    above a subtitle (sub_under: T at 139.96 SVG px over S at 110.01) and a
+    boxed title in its fill and frame (title_box: #d9e6eb, a black line)."""
+
+    def test_title_over_subtitle_and_box(self, mode):
+        rec = TRUTH["sub_under"]
+        assert rec["T"]["size"] > rec["S"]["size"]
+        assert [r for r in TRUTH["title_box"]["rects"]
+                if r["fill"] == "#d9e6eb"]
+        two, box = _svgs(mode, 'title("T", color(red)) subtitle("T")',
+                         'title("T", box)')
+        assert two["first"] > two["font"]
+        assert len(two["texts"]) == 2, two
+        one, sub = two["texts"]
+        assert abs(one["size"] - two["first"]) < 0.05, two
+        assert abs(sub["size"] - two["font"]) < 0.05, two
+        assert _rgb(one["fill"]) == (255, 0, 0), two
+        assert _rgb(sub["fill"]) == _rgb(two["color"]), two
+        assert len(box["texts"]) == 1, box
+        assert abs(box["texts"][0]["size"] - box["font"]) < 0.05, box
+        fills = {_rgb(p["fill"]) for p in box["paints"]}
+        strokes = {_rgb(p["stroke"]) for p in box["paints"]}
+        assert (217, 230, 235) in fills, box
+        assert (0, 0, 0) in strokes, box

@@ -1093,7 +1093,7 @@ and now matches Stata.
   page draws it: a title above a subtitle in its own size and colour, and a
   boxed title with its fill, line and margin, as twoway's exported graph is
   the graph its window draws; before, both lines were in the subtitle's style
-  and the box was left out. Save as SVG still draws the title without them.
+  and the box was left out.
 - Fixed (D80 batch 3): `legend(bmargin())` reserves each side it names, in
   every marginstyle form, as twoway does: the plot region gives way across
   the legend's side and the box keeps its place (`bmargin(t=20)` below the
@@ -1158,6 +1158,10 @@ and now matches Stata.
   keys by twoway's gap (0.3 units), above them or below, however wide the
   graph is drawn, the legend as tall as before; drawn wide, the frame
   reached about 2 px into the keys at 1400 px.
+- Fixed (D80 batch 7): Save as SVG writes a legend's title as the page
+  draws it, as the toolbar's PNG does: a title above a subtitle in its own
+  size and colour, and a boxed title with its fill, line and margin; before,
+  both lines were in the subtitle's style and the box was left out.
 
 ### New in WP-51
 

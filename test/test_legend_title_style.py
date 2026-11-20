@@ -494,8 +494,9 @@ class TestTitlePngHook:
             js = fh.read()
         # The script finds LegendView through Bokeh.Models.Legend's
         # default_view and wraps the method its export paint calls.
+        # S3 batch 7: and tells Save as SVG's context by its method.
         for name in ("_draw_title(", "title_el", "is_forcing_paint",
-                     "default_view", "title_location"):
+                     "default_view", "title_location", "get_serialized_svg"):
             assert name in js, name
         rows = [r for r in dr._DASH_BOKEH_INTERNALS
                 if r[1].startswith("_dash_legend_title_png_hook")]

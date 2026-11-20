@@ -413,9 +413,12 @@ _DASH_BOKEH_INTERNALS = (
      "test/test_accessibility.py::TestTheBundle"
      "::test_the_slider_handle_class_exists_in_the_bundle"),
     # S3 batch 3 (D83): the legend title's PNG paint wraps BokehJS's
-    # canvas paint of a Legend's title and reads its DOM title element.
+    # canvas paint of a Legend's title and reads its DOM title element;
+    # S3 batch 7: it tells the SVG export's context by its
+    # get_serialized_svg.
     ("BokehJS Bokeh.Models.Legend default_view: LegendView._draw_title("
-     "ctx, canvas_bbox) and title_el",
+     "ctx, canvas_bbox) and title_el; SVGRenderingContext2D."
+     "get_serialized_svg",
      "_dash_legend_title_png_hook (runs _DASH_LEGEND_TITLE_PNG_JS; "
      "browser test)",
      "test/test_legend_title_style.py::TestTitlePngHook"
@@ -74041,22 +74044,25 @@ def _dash_slider_names_hook(models):
 
 
 #: S3 batch 3 (D83): the toolbar's PNG of a legend's title as the page
-#: draws it.  BokehJS draws a Legend in the page's DOM and, for an
-#: export (``view.export("png")``, which the save button writes), paints
-#: it on the canvas from its model: ``LegendView._draw_title`` paints the
-#: title's whole text in the title_text style at its box's corner, so the
-#: Legend's own stylesheet (``_dash_legend_title_block``: the first line's
-#: size and colour, the box's border, fill and padding, ruling D69) is
-#: not in the image.  This document_ready script wraps that one paint
-#: method, once per page: for a Legend carrying the ``dash_legend_title``
-#: stylesheet, on a 2-D canvas (a PNG), it paints what the browser laid
-#: out -- the title's box from its computed background and border, and
-#: each line of its one text node where a DOM Range finds it, in that
-#: line's computed font and colour (``::first-line`` for the first) --
-#: and otherwise, or on any error, Bokeh's own paint runs.  It reads
-#: computed styles and geometry only: no user text is written anywhere
-#: but the canvas, no overlay or layout callback is added, and the page's
-#: own drawing is untouched.
+#: draws it; S3 batch 7: Save as SVG's too.  BokehJS draws a Legend in
+#: the page's DOM and, for an export (``view.export("png")``, which the
+#: save button writes, and ``view.export("svg")``, which the Save as SVG
+#: action writes), paints it on the export's context from its model:
+#: ``LegendView._draw_title`` paints the title's whole text in the
+#: title_text style at its box's corner, so the Legend's own stylesheet
+#: (``_dash_legend_title_block``: the first line's size and colour, the
+#: box's border, fill and padding, ruling D69) is not in the file.  This
+#: document_ready script wraps that one paint method, once per page: for
+#: a Legend carrying the ``dash_legend_title`` stylesheet, on a 2-D
+#: canvas (a PNG) or BokehJS's SVG context (an SVG, told by its
+#: ``get_serialized_svg``), it paints what the browser laid out -- the
+#: title's box from its computed background and border, and each line of
+#: its one text node where a DOM Range finds it, in that line's computed
+#: font and colour (``::first-line`` for the first) -- and otherwise, or
+#: on any error, Bokeh's own paint runs.  It reads computed styles and
+#: geometry only: no user text is written anywhere but the export, no
+#: overlay or layout callback is added, and the page's own drawing is
+#: untouched.
 _DASH_LEGEND_TITLE_PNG_JS = r"""
 const L = (typeof Bokeh !== "undefined" && Bokeh.Models) ? Bokeh.Models.Legend : null;
 const V = L != null && L.prototype ? L.prototype.default_view : null;
@@ -74068,10 +74074,11 @@ if (P != null && typeof P._draw_title === "function" && P.dash_title_png !== tru
   const opaque = (c) => !!c && c !== "transparent" && !/^rgba\(.*,\s*0\)$/.test(c);
   const font = (s) => [s.fontStyle, s.fontWeight, s.fontSize, s.fontFamily].join(" ");
   const scratch = document.createElement("canvas").getContext("2d");
+  const two_d = (ctx) => ctx instanceof CanvasRenderingContext2D
+    || (ctx != null && typeof ctx.get_serialized_svg === "function");
   const paint = (view, ctx, cb) => {
     const el = view.title_el, m = view.model;
-    if (el == null || !el.isConnected || !styled(m)
-        || !(ctx instanceof CanvasRenderingContext2D)
+    if (el == null || !el.isConnected || !styled(m) || !two_d(ctx)
         || (m.title_location !== "above" && m.title_location !== "below")) return false;
     const node = el.firstChild, text = el.textContent;
     if (!text || node == null || node.nodeType !== 3 || el.childNodes.length !== 1) return false;
@@ -74139,11 +74146,12 @@ if (P != null && typeof P._draw_title === "function" && P.dash_title_png !== tru
 
 
 def _dash_legend_title_png_hook(models):
-    """The legend title's PNG paint (S3 batch 3, D83) for the document's
+    """The legend title's export paint (S3 batch 3, D83: the toolbar's
+    PNG; S3 batch 7: Save as SVG too) for the document's
     ``document_ready`` hooks: one ``CustomJS`` named
     ``dash_legend_title_png`` running the fixed
     ``_DASH_LEGEND_TITLE_PNG_JS`` when a Legend under *models* carries a
-    ``dash_legend_title`` stylesheet that the canvas paint would miss (a
+    ``dash_legend_title`` stylesheet that the export's paint would miss (a
     box's border or padding, or a first line of its own style); ``[]``
     otherwise, so a page whose legend titles are plain is as before.
     Both modes call it on the finished layout."""
