@@ -26701,14 +26701,9 @@ class GlyphMapper:
         if mo:
             self._apply_marker_opts(dr, mo, traits=traits)
         # dlalign() (WP-47 basic:PT-5): the dots' outline lies as twoway
-        # aligns it (stroke_align_truth.json D01-D04); another word is noted
-        # in twoway's words (U03) and drawn as the scheme's default.
-        _dla = str(opts.get("dlalign", "") or "").strip()
-        if _dla and _dla not in _DASH_STROKE_ALIGNS:
-            _dash_warn_once(
-                ("dlalign", _dash_display(_dla)),
-                f"dash: named style {_dash_display(_dla)} not found in class "
-                "alignstroke, default attributes used")
+        # aligns it (stroke_align_truth.json D01-D04); another word is drawn
+        # as the scheme's default and noted in twoway's words (U03) on every
+        # type by _value_notes (D80 batch 1).
         self._align_marker_size(dr, _dash_stroke_align(
             opts, "dlalign", self.scheme, "dotmark"))
         # WP-47 PIC-16: the floor is on the dot as drawn, its fill plus its
@@ -28653,7 +28648,7 @@ class GlyphMapper:
     #: prints the note for one word.  alwidth() adds a second line
     #: (_VALUE_NOTE_SCHEME).  In the order the notes are printed.
     _VALUE_NOTE_OPTS: tuple = (
-        ("lalign", "alignstroke", 2),)
+        ("lalign", "alignstroke", 2), ("dlalign", "alignstroke", 1),)
     #: The options whose note twoway follows with "<class> not found in
     #: scheme, default attributes used" (alwidth(bogus), measured).
     _VALUE_NOTE_SCHEME: frozenset = frozenset({"alwidth"})

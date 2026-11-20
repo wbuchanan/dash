@@ -5240,7 +5240,8 @@ no legend (see {ul:When a legend appears} under the legend options).
 {synopt:{opt dlwidth(linewidthstyle)}}{cmd:dot}: the dots' outline
     width, as {cmd:mlwidth()}{p_end}
 {synopt:{opt dlalign(linealignmentstyle)}}{cmd:dot}: where the dots'
-    outline lies, as {cmd:mlalign()}{p_end}
+    outline lies, as {cmd:mlalign()}; another word is named in
+    {cmd:twoway}'s words on every plot type{p_end}
 {synopt:{opt area(#)}}{cmd:kdensity}: every density multiplied by {it:#};
     positive ({cmd:option area() expects a positive number}, r(198)){p_end}
 {synopt:{opt boundary}}{cmd:kdensity}: the curve evaluated one bandwidth

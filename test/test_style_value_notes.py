@@ -46,7 +46,7 @@ with open(os.path.join(_HERE, "fixtures", "style_value_note_truth.json"),
     T = json.load(_fh)
 
 #: The probes dash notes as twoway does (GlyphMapper._VALUE_NOTE_OPTS).
-_OPTIONS = ('lalign(bogus)',)
+_OPTIONS = ('lalign(bogus)', 'dlalign(bogus)')
 
 #: One type of each family dash draws: marker, line, bar, dot, range,
 #: range marker, contour, paired, immediate, fit, fit with a band,
@@ -182,6 +182,12 @@ class TestTheEntries:
         assert _lines(warns) == sorted(
             T["extras"]["lalign_two_words"]["notes"])
 
+    @pytest.mark.parametrize("ptype", ("scatter", "bar"))
+    def test_dlalign_off_dot(self, ptype):
+        # BUGS.md "dlalign(bogus) on a type that is not dot prints no note".
+        key = "dlalign_bar5" if ptype == "bar" else "dlalign_two_y"
+        warns = _saved([plot_for(ptype, {"dlalign": "bogus"})])
+        assert _lines(warns) == T["extras"][key]["notes"]
 
 
 

@@ -1030,6 +1030,8 @@ and now matches Stata.
 - Fixed (D80 batch 1): `lalign()` with a word that is not an alignment is
   named twice in twoway's words on every plot type, as twoway names it;
   before, `scatter`, `dot`, the fits and some other types said nothing.
+- Fixed (D80 batch 1): `dlalign()` with a word that is not an alignment is
+  named in twoway's words on every plot type, not on `dot` alone.
 
 ### New in WP-51
 
