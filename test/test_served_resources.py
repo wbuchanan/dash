@@ -776,7 +776,11 @@ _SAVED_DIGEST = (
     # legend's label_width 0 (no least key-text width) and the width
     # scale's entry for it (base 0 where it was 20); the page JSON differs
     # by those two numbers alone; the same under both Pythons.
-    "a99bd41a6dabf0bef3829e34b1e66936ae12fd81cbda4383ea2c1437046d317e")
+    # old -> new: a99bd41 -> b0841b0: S3 batch 6 (D80), the filter code's
+    # dash_rarea_stairs_kept and dash_rarea_bound_kept's outline columns
+    # (filter JS text only: the base's _FILTER_JS spliced in gives
+    # a99bd41), the same under both Pythons.
+    "b0841b06986d6d4bcbdf0b108337b1be8f5663f26f090d166bfb26e5fe57052b")
 
 
 # ===========================================================================

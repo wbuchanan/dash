@@ -1275,6 +1275,8 @@ FUNCTIONS = {
  'GlyphMapper._contour_gen_fill': 'test/test_contour_gen.py::TestTheRenderer::test_levels_out_of_order_go_to_their_bands',
  'GlyphMapper.map_contour.<locals>._cg_xy': 'test/test_contour_gen.py::TestTheRenderer::test_horizontal_swaps',
  '_dash_rarea_one_bound': 'test/test_data_join_edges.py::TestRareaOneBound::test_helper',
+ '_dash_rarea_stairs': 'test/test_rarea_gap.py::TestTheHelper::test_the_stairs_twin',
+ '_dash_rarea_chain_at': 'test/test_rarea_gap.py::TestTheHelper::test_the_stairs_twin',
  '_stata_dates_to_datetime.<locals>._period_ms': 'test/test_data_join_edges.py::TestFractionalDates::test_tm_half',
  '_dash_bcal_td': 'test/test_date_format_edges.py::TestBusinessCalendars::test_tb_text',
  '_dash_fmt_writes_number': 'test/test_date_format_edges.py::TestBusinessCalendars::test_tb_is_a_numeric_axis_format',

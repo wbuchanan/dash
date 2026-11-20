@@ -89,10 +89,18 @@ class TestRareaOutline:
             assert list(r.glyph.line_dash) == []
             assert r.data_source is rs[0].data_source
         # Flipped (WP-47 basic:PT-4): the bounds' y is the inset expression
-        # over the same columns.
+        # over the same columns.  Flipped (D80 batch 6): an unsorted
+        # layer's (this one: no sort) are its outline columns, each bound
+        # over its own points (rarea_gap_truth.json G08, G21), holding
+        # mpg's and price's values where no bound is missing.
         from conftest import stroke_field
-        assert {stroke_field(rs[1], "y"), stroke_field(rs[2], "y")} == \
-            {"mpg", "price"}
+        oc = dr._DASH_RAREA_OUTLINE_COLS
+        assert [stroke_field(rs[1], "y"), stroke_field(rs[2], "y")] == \
+            [oc[1], oc[3]]
+        d = rs[0].data_source.data
+        g = rs[0].glyph
+        for k, f in ((1, g.y1), (2, g.y2)):
+            assert list(d[oc[2 * k - 1]]) == pytest.approx(list(d[f]))
 
     def test_alcolor_wins(self, mode):
         rs = _rarea(mode, {"alcolor": "red", "alwidth": "thick"})

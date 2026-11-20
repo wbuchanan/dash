@@ -526,9 +526,11 @@ polygon spans the observations from the first to the last with the
 first bound: one outside them is left out, and where the second bound
 is missing at either end the area closes straight from the first
 bound's end point, as {cmd:twoway} closes it, before and after a filter
-move.  {it:Difference from twoway:} under {cmd:connect(stairstep)} or
-{cmd:connect(stepstair)} an observation missing one bound is left out
-of both, where {cmd:twoway} steps the other bound through it.  A
+move.  Under {cmd:connect(stairstep)} or {cmd:connect(stepstair)} each
+bound steps through its own observations, as {cmd:twoway} steps them:
+the first through every one that has it, the second through those of
+the span that have it.  On data not sorted by {it:x} each bound's
+outline runs through its own observations only.  A
 fractional period value
 ({cmd:%tm} 745.5) is drawn at its fraction toward the next period and
 shown as the period that holds it, as {cmd:twoway} draws and shows it.  {cmd:rarea} is outlined in the
@@ -594,7 +596,8 @@ observation that has {it:x} and no {it:y}, {cmd:lpoly} and
 {cmd:ci} types with its line.  {cmd:area} ignores {cmd:connect()}, as
 {cmd:twoway} does; {cmd:rarea} draws both bounds by it ({cmd:J} steps
 each bound, and the step toward an observation missing a bound is drawn
-when a present one follows it, as in {cmd:twoway}).  After a filter
+when a present one follows it, or, for the second bound, when it lies in
+the first bound's span, as in {cmd:twoway}).  After a filter
 move both modes split the fill, and break a {cmd:lowess} line, where the
 rows the filter keeps are missing, and draw {cmd:rarea}'s steps between
 the rows it keeps.

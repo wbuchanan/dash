@@ -2,7 +2,9 @@
 * both bounds inside the series and at its ends, under the default
 * cmissing(y) and cmissing(n), sorted and unsorted, horizontal, on a
 * subset (a filter move's rows: G11, G22, G23) and with stairs (WP-47
-* PIC-17), written to
+* PIC-17; D80 batch 6 S01-S14: stairstep and stepstair with a bound
+* missing in the middle and at the ends, unsorted, horizontal and on a
+* subset), written to
 * test/fixtures/rarea_gap_truth.json for test/test_rarea_gap.py and the
 * PIC-17 block of test/test_wp47_truth.cscript.
 *
@@ -136,6 +138,22 @@ _rg_probe N03 "" "4" "4" "twoway rarea lo hi x, sort cmissing(n)"
 _rg_probe N04 "" "1" "8" "twoway rarea lo hi x, sort cmissing(n)"
 _rg_probe N05 "" "6" "3" "twoway rarea lo hi x, sort cmissing(n)"
 _rg_probe N10 "" "" "4" "twoway rarea lo hi x, sort cmissing(n) horizontal"
+* D80 batch 6: the stairs with one bound missing, in the middle and at
+* the ends, stepstair, unsorted, horizontal and on a subset (S01-S14).
+_rg_probe S01 "" "4" "" "twoway rarea lo hi x, sort connect(stairstep)"
+_rg_probe S02 "" "" "4" "twoway rarea lo hi x, sort connect(stepstair)"
+_rg_probe S03 "" "" "4 5" "twoway rarea lo hi x, sort connect(stepstair)"
+_rg_probe S04 "" "" "1 8" "twoway rarea lo hi x, sort connect(stairstep)"
+_rg_probe S05 "" "1" "8" "twoway rarea lo hi x, sort connect(stairstep)"
+_rg_probe S06 "" "8" "1" "twoway rarea lo hi x, sort connect(stepstair)"
+_rg_probe S07 "" "4" "4" "twoway rarea lo hi x, sort connect(stairstep)"
+_rg_probe S08 "" "6" "3" "twoway rarea lo hi x, sort connect(stairstep)"
+_rg_probe S09 "s" "" "4" "twoway rarea lo hi x, connect(stairstep)"
+_rg_probe S10 "" "" "4" "twoway rarea lo hi x if x != 5, sort connect(stairstep)"
+_rg_probe S11 "" "" "2" "twoway rarea lo hi x if x != 1, sort connect(stepstair)"
+_rg_probe S12 "" "" "7 8" "twoway rarea lo hi x, sort connect(stairstep)"
+_rg_probe S13 "" "1 2" "" "twoway rarea lo hi x, sort connect(stepstair)"
+_rg_probe S14 "" "" "4" "twoway rarea lo hi x, sort connect(stairstep) horizontal"
 file close `rh'
 
 python:

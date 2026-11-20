@@ -1170,6 +1170,12 @@ and now matches Stata.
   panel label's `orientation()` is named, not drawn, and item 30, a boxed
   title's box is centred in its `bmargin()` room. Resource limits is now
   item 31.
+- Fixed (D80 batch 6): `rarea` under `connect(stairstep)` or
+  `connect(stepstair)` steps each bound through its own observations, as
+  twoway does, where an observation missing one bound was left out of both;
+  on data not sorted by x the outline runs through each bound's own
+  observations, with no spike at an observation missing one bound. Both
+  modes, and after a filter move.
 
 ### New in WP-51
 

@@ -18,8 +18,15 @@ there (StataNow 19.5, 11nov2026):
   lo8 to hi6) -- dash left those end rows out, so it filled less;
 * under cmissing(n) twoway breaks the area at every row missing either
   bound (N01-N05), as dash already did;
-* connect(stairstep) with one bound missing (G12, G19) steps each bound
-  through its own rows: a residual, filed in BUGS.md, not drawn here.
+* connect(stairstep) and connect(stepstair) with one bound missing (G12,
+  G19, S01-S14; D80 batch 6) step each bound through its own rows, y1
+  over every row, y2 over y1's span, a stairstep corner towards a row
+  past y2's last drawn too (S04, S12); dash draws them as one VArea over
+  both chains grouped by the row whose x they stand at
+  (_dash_rarea_stairs; after a move _FILTER_JS's dash_rarea_stairs_kept).
+* an unsorted layer's outline is drawn over each bound's own points
+  (_DASH_RAREA_OUTLINE_COLS), so a filled vertex outside its neighbours'
+  x strokes no spike (G08, G21, S09).
 
 dash draws the fill as one VArea, whose vertex at each row needs both
 bounds: a row missing one takes the point twoway's edge passes at its x,
@@ -58,10 +65,12 @@ with open(os.path.join(_HERE, "fixtures", "rarea_gap_truth.json"),
     _T = json.load(_fh)
 
 _MODES = ("saved", "served")
-#: The stairs residual (BUGS.md "rarea under connect(stairstep) ...").
-_STAIRS = ("G12", "G19")
+#: The stairs probes (D80 batch 6): compared stroke by stroke
+#: (TestTheStrokes), their outline chains' ends being twoway's own.
+_STAIRS = tuple(sorted(k for k, v in _T.items()
+                       if k != "_meta" and "connect(st" in v["cmd"]))
 #: The probes drawn on a subset of the rows (twoway's if, dash's move).
-_SUBSET = {"G11": 2.0, "G22": 5.0, "G23": 1.0}
+_SUBSET = {"G11": 2.0, "G22": 5.0, "G23": 1.0, "S10": 5.0, "S11": 1.0}
 #: Grid points within rounding of an edge may fall either side: twoway's
 #: SVG coordinates are read back to data units by a fitted axis (1e-6).
 _TOL = 12
@@ -263,9 +272,88 @@ def _probe_frame(pid):
     return rec, df
 
 
-_FILL_IDS = sorted(k for k in _T if k != "_meta" and k not in _STAIRS)
+# Flipped (D80 batch 6): the stairs probes are drawn, and an unsorted
+# probe's outline is each bound's own chain, so both are compared.
+_FILL_IDS = sorted(k for k in _T if k != "_meta")
 _EDGE_IDS = [k for k in _FILL_IDS
-             if not _T[k]["shuffle"] and "horizontal" not in _T[k]["cmd"]]
+             if k not in _STAIRS and "horizontal" not in _T[k]["cmd"]]
+
+
+def _segs(chains):
+    """The segments of polylines *chains* (lists of (x, y))."""
+    out = []
+    for c in chains:
+        out += [(c[i], c[i + 1]) for i in range(len(c) - 1)
+                if c[i] != c[i + 1]]
+    return out
+
+
+def _samples(segs, k=24):
+    pts = []
+    for (a, b) in segs:
+        for t in np.linspace(0.0, 1.0, k):
+            pts.append((a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])))
+    return np.asarray(pts, dtype=float).reshape(-1, 2)
+
+
+def _off(pts, segs, tol=0.01):
+    """The points of *pts* farther than *tol* from every segment."""
+    if not len(pts):
+        return []
+    if not segs:
+        return [tuple(p) for p in pts]
+    a = np.asarray([s[0] for s in segs], dtype=float)
+    b = np.asarray([s[1] for s in segs], dtype=float)
+    d = b - a
+    L = np.maximum((d ** 2).sum(1), 1e-18)
+    bad = []
+    for p in pts:
+        t = np.clip(((p - a) * d).sum(1) / L, 0.0, 1.0)
+        q = a + t[:, None] * d
+        if np.sqrt(((q - p) ** 2).sum(1)).min() > tol:
+            bad.append((round(float(p[0]), 3), round(float(p[1]), 3)))
+    return bad
+
+
+def _twoway_segs(rec):
+    """twoway's polygon edges, upright, split into the bounds' edges and
+    the closing edges (one end each side of 15: lo < 15 < hi)."""
+    bound, closing = [], []
+    for ring in _rings(rec):
+        for (p, q) in _segs([list(ring) + [ring[0]]]):
+            ((closing if (p[1] < 15) != (q[1] < 15) else bound)
+             .append((p, q)))
+    return bound, closing
+
+
+def _dash_stroke_segs(fig, rec, tags=("dash_rarea_outline",)):
+    """The segments dash strokes the layer's outline with (the renderers
+    tagged *tags*, over the columns they read, not inset), upright."""
+    turn = "horizontal" in rec["cmd"]
+    out = []
+    for g in fig.renderers:
+        if not set(tags) & set(g.tags or []):
+            continue
+        d = g.data_source.data
+        if type(g.glyph).__name__ == "Segment":
+            cols = [dr._dash_float_values(d[stroke_field(g, k)])
+                    for k in ("x0", "y0", "x1", "y1")]
+            for x0, y0, x1, y1 in zip(*cols):
+                if np.isfinite([x0, y0, x1, y1]).all():
+                    out.append(((x0, y0), (x1, y1)))
+            continue
+        xs = dr._dash_float_values(d[stroke_field(g, "x")])
+        ys = dr._dash_float_values(d[stroke_field(g, "y")])
+        run = []
+        for a, b in list(zip(xs, ys)) + [(np.nan, np.nan)]:
+            if np.isfinite(a) and np.isfinite(b):
+                run.append((float(a), float(b)))
+            else:
+                out += _segs([run])
+                run = []
+    if turn:
+        out = [((p[1], p[0]), (q[1], q[0])) for p, q in out]
+    return out
 
 
 # ===========================================================================
@@ -331,6 +419,23 @@ class TestTheOutline:
         assert _dash_edges(fig) == _twoway_edges(rec), (pid, rec["cmd"])
 
 
+class TestTheStrokes:
+    """D80 batch 6: dash's outline strokes lie on twoway's polygon (no
+    spike, no stair off it) and cover its edges along the bounds, on every
+    probe, the stairs (G12, G19, S01-S14) and the unsorted (G08, G21, S09)
+    included."""
+
+    @pytest.mark.parametrize("mode", _MODES)
+    @pytest.mark.parametrize("pid", _FILL_IDS)
+    def test_the_strokes_are_twoway_s(self, pid, mode):
+        rec, df = _probe_frame(pid)
+        [fig] = _figs(mode, rec, df)[:1]
+        bound, closing = _twoway_segs(rec)
+        mine = _dash_stroke_segs(fig, rec)
+        assert not _off(_samples(mine), bound + closing), (pid, mode)
+        assert not _off(_samples(bound), mine), (pid, mode)
+
+
 # ===========================================================================
 # After a filter move
 # ===========================================================================
@@ -343,6 +448,16 @@ def _move_spec(pid):
         " if x != %g" % drop, ""))], {}, {})],
         build_options={"filter": "foreign, type(dropdown)"})
     return rec, spec, df
+
+
+def _same_strokes(fig, rec, pid):
+    if pid in _STAIRS:
+        bound, closing = _twoway_segs(rec)
+        mine = _dash_stroke_segs(fig, rec)
+        assert not _off(_samples(mine), bound + closing), pid
+        assert not _off(_samples(bound), mine), pid
+    else:
+        assert _dash_edges(fig) == _twoway_edges(rec), pid
 
 
 class TestAfterAMove:
@@ -358,7 +473,7 @@ class TestAfterAMove:
         [fig] = _saved_figs(_saved_move(spec, df, ("Select", "Foreign")))[:1]
         off = int((_dash_cover(fig) != _twoway_cover(rec)).sum())
         assert off <= _TOL, (pid, off)
-        assert _dash_edges(fig) == _twoway_edges(rec), pid
+        _same_strokes(fig, rec, pid)
 
     @pytest.mark.parametrize("pid", sorted(_SUBSET))
     def test_served_app(self, pid):
@@ -367,7 +482,7 @@ class TestAfterAMove:
         [fig] = _served_figs(doc)[:1]
         off = int((_dash_cover(fig) != _twoway_cover(rec)).sum())
         assert off <= _TOL, (pid, off)
-        assert _dash_edges(fig) == _twoway_edges(rec), pid
+        _same_strokes(fig, rec, pid)
 
 
 # ===========================================================================
@@ -432,3 +547,65 @@ process.stdout.write(JSON.stringify([out[%s], f(out.x), f(out.a), f(out.b)]));
         assert got[1] == pytest.approx(list(out["x"]))
         assert got[2] == pytest.approx(list(out["a"]))
         assert got[3] == pytest.approx(list(out["b"]))
+
+    @requires_node
+    def test_the_outline_columns_twin(self):
+        """D80 batch 6: with spec.oc, dash_rarea_bound_kept writes each
+        bound's outline over its own chain, as _dash_rarea_one_bound does."""
+        x = [1.0, 3, 2, 5, 4, 7, 6, 8]
+        a = [_NAN, 3, 2, 5, _NAN, 7, 6, 8]
+        b = [24.0, _NAN, 20, 24, 20, _NAN, 20, _NAN]
+        ids = list(range(8))
+        oc = list(dr._DASH_RAREA_OUTLINE_COLS)
+        cols = {"x": np.array(x), "a": np.array(a), "b": np.array(b)}
+        out, _ = dr._dash_rarea_one_bound(cols, np.array(ids), "x", "a",
+                                          "b")
+        keep = [i for i in ids if np.isfinite(a[i]) or np.isfinite(b[i])]
+        rec = {"kind": "rarea", "x": "x", "y1": "a", "y2": "b", "oc": oc,
+               "raw": [[i, None if not np.isfinite(a[i]) else a[i],
+                        None if not np.isfinite(b[i]) else b[i]]
+                       for i in ids]}
+        rid = dr._ROW_ID_COLUMN
+        data = {"x": [x[i] for i in keep], "a": [0.0] * len(keep),
+                "b": [0.0] * len(keep), rid: keep}
+        data.update({c: [0.0] * len(keep) for c in oc})
+        got = run_js(fit_helpers_js() + """
+const f = (c) => c.map(v => (typeof v === 'number' && isNaN(v)) ? null : v);
+const out = dash_rarea_bound_kept(%s, %s, %s);
+process.stdout.write(JSON.stringify(%s.map(c => f(out[c]))));
+""" % (json.dumps(data), json.dumps(rec), json.dumps(rid), json.dumps(oc)))
+        for c, g in zip(oc, got):
+            assert g == pytest.approx(list(out[c])), c
+        # The second bound's outline: y1's first point (x 3) standing in,
+        # then hi's own points, x 7's filled upper bound repeating hi at
+        # x 4 (no spike), and y1's last point (x 8) standing in.
+        assert list(out[oc[2]]) == [3.0, 2.0, 5.0, 4.0, 4.0, 6.0, 8.0]
+
+    @requires_node
+    @pytest.mark.parametrize("pid", _STAIRS)
+    def test_the_stairs_twin(self, pid):
+        """D80 batch 6: _FILTER_JS's dash_rarea_stairs over a probe's
+        rows equals _dash_rarea_stairs."""
+        rec, df = _probe_frame(pid)
+        if not rec["shuffle"] and "sort" in rec["cmd"]:
+            df = df.sort_values("x", kind="stable")
+        st = "stepstair" if "stepstair" in rec["cmd"] else "stairstep"
+        cols = [df[c].tolist() for c in ("x", "lo", "hi")]
+        want, owner = dr._dash_rarea_stairs(*cols, st)
+        got = run_js(fit_helpers_js() + (
+                "const f = (c) => c.map(v => (typeof v === 'number' && "
+                "isNaN(v)) ? null : v);\n"
+                "const N = (c) => c.map(v => v === null ? NaN : v);\n"
+                "const r = dash_rarea_stairs(N(%s), N(%s), N(%s), %s);\n"
+                "process.stdout.write(JSON.stringify([f(r.x), f(r.y1), "
+                "f(r.y2), r.owner].concat(r.o.map(f))));\n") % (
+                    json.dumps([None if v != v else v for v in cols[0]]),
+                    json.dumps([None if v != v else v for v in cols[1]]),
+                    json.dumps([None if v != v else v for v in cols[2]]),
+                    json.dumps(st)))
+        keys = ["x", "y1", "y2"]
+        for k, g in zip(keys, got[:3]):
+            assert g == pytest.approx(list(want[k])), (pid, k)
+        assert got[3] == [int(v) for v in owner], pid
+        for c, g in zip(dr._DASH_RAREA_OUTLINE_COLS, got[4:]):
+            assert g == pytest.approx(list(want[c])), (pid, c)

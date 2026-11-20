@@ -2348,11 +2348,19 @@ def _dash_layer_in_axis_units(fig, renderers, annotations, plot, date_vars,
         own[letter] = (kinds, one)
     derived = {"x": (_DASH_JITTER_X, _DASH_MLABEL_X),
                "y": (_DASH_JITTER_Y, _DASH_MLABEL_Y)}
+    # D80 batch 6: an unsorted rarea's outline columns hold its x's and
+    # its bounds' values, each read as its variable is.
+    _oc = _DASH_RAREA_OUTLINE_COLS
+    _ocv = ({_oc[0]: plot.get("xvar"), _oc[1]: plot.get("yvar1"),
+             _oc[2]: plot.get("xvar"), _oc[3]: plot.get("yvar2")}
+            if ptype == "rarea" else {})
 
     def _kind_of(field, letter):
         kinds, one = own[letter]
         if field in kinds:
             return kinds[field]
+        if field in _ocv:
+            return kinds.get(_ocv[field])
         if one and any(field.startswith(p) for p in derived[letter]):
             return one
         return None
@@ -6432,6 +6440,10 @@ _ROW_ID_COLUMN = _DASH_RP + "_row__"
 # overwritten.  Section 14's hover text column follows the same rule,
 # named __dash_hover_{var}.  test_internal_column_names.py guards it.
 _DASH_PC_ROW_COLUMN = _DASH_RP + "_pc_row__"
+#: D80 batch 6: an unsorted rarea's outline columns (each bound's x and y
+#: over its own rows; _dash_rarea_one_bound, _dash_rarea_stairs).
+_DASH_RAREA_OUTLINE_COLS = tuple(_DASH_RP + "_rarea_" + _k
+                                 for _k in ("ox1", "oy1", "ox2", "oy2"))
 _DASH_MLABEL_PREFIX = _DASH_RP + "_mlabel_"
 #: The per-label style column of a marker label whose markup sets a whole
 #: label bold or italic (WP-30 P1.11b); never equal to a __dash_mlabel_ name
@@ -25979,8 +25991,19 @@ class GlyphMapper:
         # and twoway's split at each gap (area_cmissing_truth.json R01,
         # R02, R03); connect(none) draws the band as direct (R04).
         _style, _cmiss = _dash_join_spec(options)
-        _expand = _cmiss == "n" or _style in ("stairstep", "stepstair")
-        if _expand:
+        # D80 batch 6: under the default cmissing(y) the stairs step each
+        # bound through its own rows (rarea_gap_truth.json G12, G19,
+        # S01-S14; _dash_rarea_stairs), so only cmissing(n) expands both
+        # bounds over the rows that have both.
+        _stairs = _cmiss != "n" and _style in ("stairstep", "stepstair")
+        _expand = _cmiss == "n"
+        # An unsorted layer's outline is drawn over each bound's own
+        # points (_DASH_RAREA_OUTLINE_COLS): a filled bound's vertex may
+        # stand outside its neighbours' x, a spike twoway does not draw
+        # (G08, G21).  Sorted by x, the filled vertex is on the edge.
+        _own_ol = (not _expand and order is None
+                   and (options or {}).get("sort") != "sort")
+        if _expand or _stairs:
             _n_rows = len(source.data[xvar])
             _sel = self._view_mask(view, _n_rows)
             _rows = np.arange(_n_rows)
@@ -26002,9 +26025,44 @@ class GlyphMapper:
             for v in (xvar, y1var, y2var)
         }
         _bound_rec = None
-        if not _expand:
+        _st_rec = None
+        if _stairs:
+            # Turned, twoway steps in screen space: its stairstep is the
+            # upright layer's stepstair and back (S14).
+            if _dash_is_horizontal_opts(options):
+                _style = {"stairstep": "stepstair",
+                          "stepstair": "stairstep"}[_style]
+            _st, _owner = _dash_rarea_stairs(_cols[xvar], _cols[y1var],
+                                             _cols[y2var], _style)
+            _jo = np.asarray(_ord, dtype=np.int64)
+            _rid0 = (list(source.data[_ROW_ID_COLUMN])
+                     if _ROW_ID_COLUMN in source.data else None)
+            if _rid0 is not None:
+                # The saved page merges the kept rows again after a move
+                # (_FILTER_JS's dash_rarea_stairs_kept): every row in
+                # join order with its own values.
+                _fv = lambda v: float(v) if np.isfinite(v) else None
+                _st_rec = {
+                    "kind": "rarea_stairs", "x": str(xvar),
+                    "y1": str(y1var), "y2": str(y2var),
+                    "style": str(_style),
+                    "oc": list(_DASH_RAREA_OUTLINE_COLS) if _own_ol
+                    else None,
+                    "rows": [[int(_rid0[int(_jo[i])]), _fv(_cols[xvar][i]),
+                              _fv(_cols[y1var][i]), _fv(_cols[y2var][i])]
+                             for i in range(len(_jo))]}
+            _cols = {xvar: _st["x"], y1var: _st["y1"], y2var: _st["y2"]}
+            if _own_ol:
+                _cols.update({c: _st[c] for c in _DASH_RAREA_OUTLINE_COLS})
+            _owned = _owner >= 0
+            _ord = np.where(_owned, _jo[np.where(_owned, _owner, 0)]
+                            if len(_jo) else 0, -1)
+        elif not _expand:
             _cols, _ord = _dash_rarea_one_bound(_cols, _ord, xvar, y1var,
                                                 y2var)
+            if not _own_ol:
+                for _c in _DASH_RAREA_OUTLINE_COLS:
+                    _cols.pop(_c, None)
             # WP-47 PIC-17: the drawn rows that miss a bound, with their
             # own values, so the saved page recomputes the filled bound
             # from the rows a move keeps (_FILTER_JS's
@@ -26017,13 +26075,36 @@ class GlyphMapper:
                 _bound_rec = {
                     "kind": "rarea", "x": str(xvar), "y1": str(y1var),
                     "y2": str(y2var),
+                    "oc": list(_DASH_RAREA_OUTLINE_COLS) if _own_ol
+                    else None,
                     "raw": [[int(_rids[int(_ord[i])]),
                              float(_r1[i]) if np.isfinite(_r1[i]) else None,
                              float(_r2[i]) if np.isfinite(_r2[i]) else None]
                             for i in _gaps]}
         # The caller's other columns -- the variables hover() names --
         # ride along in the same order: each point is an observation.
-        source = ColumnDataSource(self._carry_cols(source, _cols, _ord))
+        if _stairs:
+            # A vertex no row owns (a corner, a filled bound) carries no
+            # row's values, as _dash_fill_rebuild writes them.
+            _own_v = np.asarray(_ord) >= 0
+            _sel = np.where(_own_v, _ord, 0).astype(np.int64)
+            _cd = self._carry_cols(source, dict(_cols), _sel)
+            _has_rid = _ROW_ID_COLUMN in _cd
+            for _k in list(_cd):
+                if _k in _cols:
+                    continue
+                _v = _cd[_k]
+                if not _has_rid and isinstance(_v, np.ndarray) \
+                        and _v.dtype.kind == "f":
+                    _cd[_k] = np.where(_own_v, _v, np.nan)
+                else:
+                    _cd[_k] = [_a if _o else None
+                               for _a, _o in zip(list(_v), _own_v)]
+            source = ColumnDataSource(_cd)
+            if _st_rec is not None:
+                source._dash_join = _st_rec
+        else:
+            source = ColumnDataSource(self._carry_cols(source, _cols, _ord))
         if _bound_rec is not None:
             source._dash_join = _bound_rec
         view = None
@@ -26110,8 +26191,11 @@ class GlyphMapper:
                 _lo[_dst] = options[_src]
         _outlines = []
         _fd = source.data
-        for _yb in (y1var, y2var):
+        for _bi, _yb in enumerate((y1var, y2var)):
             _osrc = source
+            _lx, _ly = xvar, _yb
+            if _own_ol:
+                _lx, _ly = _DASH_RAREA_OUTLINE_COLS[2 * _bi:2 * _bi + 2]
             if _expand and _cmiss == "n":
                 # cmissing(n) (WP-37 DG-5): twoway strokes each polygon
                 # on its own (area_cmissing_truth.json R02, R03), so each
@@ -26132,7 +26216,7 @@ class GlyphMapper:
                     _osrc._dash_join = dict(_dash_fill_join(
                         xvar, (_yb,), _yb, _style, _cmiss, _cols[xvar],
                         _ok, _gap_rid), brk=True)
-            _o = fig.line(x=xvar, y=_yb, source=_osrc,
+            _o = fig.line(x=_lx, y=_ly, source=_osrc,
                           line_color=_b["line"],
                           line_alpha=(1.0 if _b.get("line_alpha") is None
                                       else _b["line_alpha"]),
@@ -26140,6 +26224,9 @@ class GlyphMapper:
                               color_idx % 15],
                           line_dash=list(_b.get("line_dash") or []))
             _o.tags = ["dash_rarea_outline"]
+            # The column of this bound's values (_dash_stroke_polygon
+            # tells the bounds' axis by it once the layer is turned).
+            _o._dash_rarea_bound_field = _ly
             self._apply_line_opts(_o, _lo, role="aline")
             _outlines.append(_o)
         return [r] + _outlines
@@ -36972,6 +37059,7 @@ function dash_rarea_bound_kept(nd, spec, rowId) {
         y2.push(r ? num(r[2]) : num(nd[spec.y2][i]));
     }
     const keep = new Array(n).fill(false);
+    const oc = {};
     const h1 = [];
     for (let i = 0; i < n; i++) if (isFinite(x[i]) && isFinite(y1[i])) h1.push(i);
     if (h1.length) {
@@ -36995,12 +37083,134 @@ function dash_rarea_bound_kept(nd, spec, rowId) {
                 yb[i] = (q[1] === p[1]) ? p[2] : p[2] + (x[i] - p[1]) * (q[2] - p[2]) / (q[1] - p[1]);
             }
         }
+        // D80 batch 6 (spec.oc): each bound's outline over its own chain,
+        // the chain's point before a row it has none at.
+        if (spec.oc) {
+            for (let b = 0; b < 2; b++) {
+                const ch = b ? c2 : c1, ox = new Array(n).fill(NaN), oy = new Array(n).fill(NaN);
+                const at = new Map();
+                for (const p of ch) if (!at.has(p[0])) at.set(p[0], p);
+                let last = null;
+                for (let i = 0; i < n; i++) {
+                    if (!keep[i]) continue;
+                    if (at.has(i)) last = at.get(i);
+                    if (last) { ox[i] = last[1]; oy[i] = last[2]; }
+                }
+                oc[spec.oc[2 * b]] = ox; oc[spec.oc[2 * b + 1]] = oy;
+            }
+        }
     }
     const out = {};
     for (const c of Object.keys(nd)) {
         dash_own_col(out, c);
-        const src = c === spec.y1 ? y1 : (c === spec.y2 ? y2 : nd[c]);
+        const src = c === spec.y1 ? y1 : (c === spec.y2 ? y2
+            : (Object.prototype.hasOwnProperty.call(oc, c) ? oc[c] : nd[c]));
         for (let i = 0; i < n; i++) if (keep[i]) out[c].push(src[i]);
+    }
+    return out;
+}
+
+// rarea's stairs under cmissing(y) after a move (D80 batch 6), the twin of
+// _dash_rarea_stairs over the kept rows: spec.rows holds every row in join
+// order as [id, x, y1, y2] (null for missing); the kept ones are merged
+// again into one VArea's vertices, each bound stepped through its own rows
+// (dash_fill_vertices), y2 over the span of rows with x and y1.  od is the
+// copy as built; each column of it is rebuilt: x, spec.y1, spec.y2 and
+// spec.oc (each bound's outline over its own chain) from the merge, every
+// other column from the row whose own vertex it is (by row id), else null.
+// Hoisted.
+function dash_rarea_chain_at(ch, g, xg) {
+    let j = 0;
+    while (j < ch.length && ch[j][0] < g) j++;
+    const p = ch[j - 1], q = ch[j];
+    return (q[1] === p[1]) ? p[2] : p[2] + (xg - p[1]) * (q[2] - p[2]) / (q[1] - p[1]);
+}
+function dash_rarea_stairs(x, y1, y2, style) {
+    const n = Math.min(x.length, y1.length, y2.length);
+    const xf = [], ok1 = [], ok2 = [];
+    for (let i = 0; i < n; i++) {
+        xf.push(isFinite(x[i])); ok1.push(xf[i] && isFinite(y1[i])); ok2.push(xf[i] && isFinite(y2[i]));
+    }
+    const res = {x: [], y1: [], y2: [], o: [[], [], [], []], owner: []};
+    let s = -1, e = -1;
+    for (let i = 0; i < n; i++) if (ok1[i]) { if (s < 0) s = i; e = i; }
+    if (s < 0) return res;
+    const va = dash_fill_vertices(xf, ok1, style, "y");
+    const A = va.xi.map((a, k) => [a, x[a], y1[va.yi[k]], a === va.yi[k] ? a : -1]);
+    const vb = dash_fill_vertices(xf.slice(s, e + 1), ok2.slice(s, e + 1), style, "y");
+    let B = vb.xi.map((a, k) => [a + s, x[a + s], y2[vb.yi[k] + s], a === vb.yi[k] ? a + s : -1]);
+    if (style === "stairstep") {
+        let t = -1;
+        for (let i = s; i <= e; i++) if (ok2[i]) t = i;
+        if (t >= 0 && t < e && xf[t + 1]) B.push([t + 1, x[t + 1], y2[t], -1]);
+    }
+    const pre = !B.length || B[0][0] !== s || A[0][0] < s;
+    if (pre) B = [[s, x[s], y1[s], -1]].concat(B);
+    const AL = A[A.length - 1];
+    if (B[B.length - 1][0] !== AL[0]) B.push([AL[0], AL[1], AL[2], -1]);
+    const ag = new Map(), bg = new Map();
+    A.forEach((v, k) => { if (!ag.has(v[0])) ag.set(v[0], []); ag.get(v[0]).push(k); });
+    B.forEach((v, k) => { if (!bg.has(v[0])) bg.set(v[0], []); bg.get(v[0]).push(k); });
+    const b0 = B[0][0];
+    const groups = Array.from(new Set([...ag.keys(), ...bg.keys()])).sort((p, q) => p - q);
+    let la = null, lb = null;
+    for (const g of groups) {
+        const ka = ag.get(g) || [], kb = bg.get(g) || [];
+        let av = ka.length ? ka.map(k => A[k][2]) : [dash_rarea_chain_at(A, g, x[g])];
+        let bv = kb.length ? kb.map(k => B[k][2])
+            : (g < b0 ? av.slice() : [dash_rarea_chain_at(B, g, x[g])]);
+        const m = Math.max(av.length, bv.length);
+        const front = g === s && pre && av.length < m;
+        const shift = front ? m - av.length : 0;
+        if (av.length < m) {
+            const fill = new Array(m - av.length).fill(front ? av[0] : av[av.length - 1]);
+            av = front ? fill.concat(av) : av.concat(fill);
+        }
+        if (bv.length < m) bv = bv.concat(new Array(m - bv.length).fill(bv[bv.length - 1]));
+        let own = -1;
+        for (let j = 0; j < ka.length; j++) if (A[ka[j]][3] === g) { own = j + shift; break; }
+        if (own < 0) for (let j = 0; j < kb.length; j++) if (B[kb[j]][3] === g) { own = j; break; }
+        for (let k = 0; k < m; k++) {
+            res.x.push(x[g]); res.y1.push(av[k]); res.y2.push(bv[k]);
+            res.owner.push(k === own ? g : -1);
+            const pa = ka.length ? [x[g], av[k]] : la;
+            const pb = kb.length ? [x[g], bv[k]] : (g < b0 ? [B[0][1], B[0][2]] : lb);
+            res.o[0].push(pa[0]); res.o[1].push(pa[1]); res.o[2].push(pb[0]); res.o[3].push(pb[1]);
+        }
+        if (ka.length) la = [x[g], av[av.length - 1]];
+        if (kb.length) lb = [x[g], bv[bv.length - 1]];
+    }
+    return res;
+}
+function dash_rarea_stairs_kept(od, spec, rowId, keep) {
+    const num = (v) => (v === null || v === undefined) ? NaN : Number(v);
+    const vid = od[rowId] || [];
+    const at = new Map();
+    for (let i = 0; i < vid.length; i++) {
+        if (vid[i] !== null && vid[i] !== undefined && !at.has(vid[i])) at.set(vid[i], i);
+    }
+    const ids = [], xs = [], a = [], b = [];
+    for (const r of (spec.rows || [])) {
+        if (!keep.has(r[0])) continue;
+        ids.push(r[0]); xs.push(num(r[1])); a.push(num(r[2])); b.push(num(r[3]));
+    }
+    const st = spec.style === "stepstair" ? "stepstair" : "stairstep";
+    const res = dash_rarea_stairs(xs, a, b, st);
+    const oc = spec.oc || [];
+    const out = {};
+    for (const c of Object.keys(od)) {
+        dash_own_col(out, c);
+        const o = out[c], src = od[c];
+        const k = oc.indexOf(c);
+        for (let v = 0; v < res.x.length; v++) {
+            const w = res.owner[v];
+            if (c === spec.x) o.push(res.x[v]);
+            else if (c === spec.y1) o.push(res.y1[v]);
+            else if (c === spec.y2) o.push(res.y2[v]);
+            else if (k >= 0) o.push(res.o[k][v]);
+            else if (c === rowId) o.push(w >= 0 ? ids[w] : null);
+            else o.push(w >= 0 && at.has(ids[w]) ? src[at.get(ids[w])] : null);
+        }
     }
     return out;
 }
@@ -37191,6 +37401,9 @@ if (_primary_ids) {
         } else if (_jn && _jn.kind === "rarea") {
             // rarea's rows missing one bound (WP-47 PIC-17).
             _dsrcs[_di].data = dash_rarea_bound_kept(_nd, _jn, ROW_ID);
+        } else if (_jn && _jn.kind === "rarea_stairs") {
+            // rarea's stairs, each bound through its own rows (D80 batch 6).
+            _dsrcs[_di].data = dash_rarea_stairs_kept(_od, _jn, ROW_ID, _dkeep_ids);
         } else if (_jn && (_jn.x in _nd) && (_jn.y in _nd)) {
             _dsrcs[_di].data = dash_join_rebuild(_nd, _jn, ROW_ID);
         } else {
@@ -54846,6 +55059,11 @@ def _dash_stroke_polygon(fig, r, renderers=()):
             oy, oty = done["ys"] if done else _dash_stroke_spec(og.y)
             # The bounds differ in y upright, in x once turned.
             othx = oy[0] == ys[0] and ox[0] != xs[0]
+            # D80 batch 6: an unsorted rarea's outlines read columns of
+            # their own; the other bound's column names its axis.
+            ob = getattr(o, "_dash_rarea_bound_field", None)
+            if ob:
+                othx = ox[0] == ob
             oth, toth = (ox, otx) if othx else (oy, oty)
             osrc = o.data_source
             break
@@ -76213,6 +76431,11 @@ def _dash_rarea_one_bound(cols, order, xvar, y1var, y2var):
     the span, and rows missing x or both bounds, are left out.  *cols*
     hold the columns in join order and *order* the row indices; returns
     both, filtered.  _FILTER_JS's dash_rarea_bound_kept is the twin.
+
+    D80 batch 6: the result also holds _DASH_RAREA_OUTLINE_COLS, each
+    bound's outline over its own points -- y1's rows, y2's rows and the
+    stand-ins -- where a row whose bound was filled repeats the bound's
+    point before it, so an unsorted outline draws no spike (G08, G21).
     """
     x = np.asarray(cols[xvar], dtype=float)
     out = {k: np.asarray(v, dtype=float).copy() for k, v in cols.items()}
@@ -76221,6 +76444,7 @@ def _dash_rarea_one_bound(cols, order, xvar, y1var, y2var):
     fin = np.isfinite(x)
     keep = np.zeros(len(x), dtype=bool)
     h1 = np.flatnonzero(fin & np.isfinite(y1))
+    oc = [np.full(len(x), np.nan) for _ in range(4)]
     if len(h1):
         a, b = int(h1[0]), int(h1[-1])
         keep[a:b + 1] = (fin & (np.isfinite(y1) | np.isfinite(y2)))[a:b + 1]
@@ -76243,8 +76467,148 @@ def _dash_rarea_one_bound(cols, order, xvar, y1var, y2var):
                 xa, ya, xc, yc = cx[j - 1], cy[j - 1], cx[j], cy[j]
                 yb[i] = ya if xc == xa else (
                     ya + (x[i] - xa) * (yc - ya) / (xc - xa))
+        # Each bound's outline: its chain's point at a row the chain has,
+        # else the chain's point before it.
+        for (ox, oy), cp, cx, cy in (((oc[0], oc[1]), list(h1),
+                                      [x[i] for i in h1],
+                                      [y1[i] for i in h1]),
+                                     ((oc[2], oc[3]), pos, px, py)):
+            at = {}
+            for k, i in enumerate(cp):
+                at.setdefault(int(i), k)
+            last = None
+            for i in np.flatnonzero(keep):
+                k = at.get(int(i))
+                if k is not None:
+                    last = (cx[k], cy[k])
+                if last is not None:
+                    ox[i], oy[i] = last
+    out.update(zip(_DASH_RAREA_OUTLINE_COLS, oc))
     return ({k: v[keep] for k, v in out.items()},
             np.asarray(order)[keep])
+
+
+def _dash_rarea_chain_at(chain, g, xg):
+    """The y of *chain* -- ``(group, x, y, ...)`` vertices in group order --
+    at a group *g* it has no vertex in: on the straight line from its last
+    vertex before *g* to its first after, at x *xg* (the first's y when
+    their x are equal).  D80 batch 6, :func:`_dash_rarea_stairs`."""
+    j = int(np.searchsorted([v[0] for v in chain], g))
+    xa, ya = chain[j - 1][1], chain[j - 1][2]
+    xc, yc = chain[j][1], chain[j][2]
+    return ya if xc == xa else ya + (xg - xa) * (yc - ya) / (xc - xa)
+
+
+def _dash_rarea_stairs(x, y1, y2, style):
+    """rarea's polygon under connect(stairstep) or connect(stepstair) and
+    the default cmissing(y), as one VArea's vertices (D80 batch 6).
+
+    Measured on twoway (test/fixtures/rarea_gap_truth.json G12, G19,
+    S01-S14): each bound is stepped through its own rows, as
+    :func:`_dash_fill_vertices` steps a band -- the first bound *y1* over
+    every row in join order (a stepstair corner may stand at the x of the
+    row before its first, S13), the second *y2* over the span from the
+    first to the last row with x and y1, where a stairstep corner towards
+    a row past y2's last is drawn too (S04, S12); a y2 point outside the
+    span is left out.  The polygon runs forward along y1's chain and back
+    along y2's and closes from y2's first point to y1's first own point
+    and from y1's last point to y2's last.  A VArea needs both bounds at
+    each vertex, so the vertices are grouped by the row whose x they
+    stand at (join order); a group missing one bound's vertex takes the
+    point that bound's chain passes there (the straight line between its
+    neighbours), before y2's chain starts y1's own (the polygon traces
+    back along y1), and the shorter group repeats its last vertex (its
+    first, where y2's chain holds y1's first point there).
+
+    *x*, *y1*, *y2* are the rows in join order.  Returns ``(cols, owner)``:
+    ``cols`` maps "x", "y1", "y2" and the four _DASH_RAREA_OUTLINE_COLS
+    (each bound's outline over its own chain, repeating the chain's point
+    before a vertex it has none at) to float arrays; ``owner`` is, per
+    vertex, the row (position in the join order) whose own vertex it is,
+    or -1.  _FILTER_JS's dash_rarea_stairs_kept is the twin.
+    """
+    x = np.asarray(x, dtype=float)
+    y1 = np.asarray(y1, dtype=float)
+    y2 = np.asarray(y2, dtype=float)
+    n = min(len(x), len(y1), len(y2))
+    x, y1, y2 = x[:n], y1[:n], y2[:n]
+    xf = np.isfinite(x)
+    ok1 = xf & np.isfinite(y1)
+    ok2 = xf & np.isfinite(y2)
+    h1 = np.flatnonzero(ok1)
+    keys = ("x", "y1", "y2") + _DASH_RAREA_OUTLINE_COLS
+    if not len(h1):
+        return ({k: np.zeros(0) for k in keys}, np.zeros(0, dtype=np.int64))
+    s, e = int(h1[0]), int(h1[-1])
+    xi, yi, _c = _dash_fill_vertices(x, ok1, style, "y")
+    A = [(int(a), x[a], y1[b], int(a) if a == b else -1)
+         for a, b in zip(xi, yi)]
+    bx, by, _c = _dash_fill_vertices(x[s:e + 1], ok2[s:e + 1], style, "y")
+    B = [(int(a) + s, x[a + s], y2[b + s], int(a) + s if a == b else -1)
+         for a, b in zip(bx, by)]
+    h2 = np.flatnonzero(ok2[s:e + 1]) + s
+    if style == "stairstep" and len(h2):
+        t = int(h2[-1])
+        if t < e and xf[t + 1]:
+            B.append((t + 1, x[t + 1], y2[t], -1))
+    pre = (not B) or B[0][0] != s or A[0][0] < s
+    if pre:
+        B = [(s, x[s], y1[s], -1)] + B
+    if B[-1][0] != A[-1][0]:
+        B.append((A[-1][0], A[-1][1], A[-1][2], -1))
+    ag, bg = {}, {}
+    for k, v in enumerate(A):
+        ag.setdefault(v[0], []).append(k)
+    for k, v in enumerate(B):
+        bg.setdefault(v[0], []).append(k)
+    b0 = B[0][0]
+    cols = {k: [] for k in keys}
+    owner = []
+    la = lb = None
+    for g in sorted(set(ag) | set(bg)):
+        ka, kb = ag.get(g, []), bg.get(g, [])
+        av = ([A[k][2] for k in ka] if ka
+              else [_dash_rarea_chain_at(A, g, x[g])])
+        if kb:
+            bv = [B[k][2] for k in kb]
+        elif g < b0:
+            bv = list(av)
+        else:
+            bv = [_dash_rarea_chain_at(B, g, x[g])]
+        m = max(len(av), len(bv))
+        front = g == s and pre and len(av) < m
+        shift = m - len(av) if front else 0
+        if len(av) < m:
+            av = ([av[0]] * shift + av) if front else (
+                av + [av[-1]] * (m - len(av)))
+        if len(bv) < m:
+            bv = bv + [bv[-1]] * (m - len(bv))
+        own = -1
+        for j, k in enumerate(ka):
+            if A[k][3] == g:
+                own = j + shift
+                break
+        if own < 0:
+            for j, k in enumerate(kb):
+                if B[k][3] == g:
+                    own = j
+                    break
+        for k in range(m):
+            cols["x"].append(x[g])
+            cols["y1"].append(av[k])
+            cols["y2"].append(bv[k])
+            owner.append(g if k == own else -1)
+            pa = (x[g], av[k]) if ka else la
+            pb = ((x[g], bv[k]) if kb
+                  else (B[0][1], B[0][2]) if g < b0 else lb)
+            for c, v in zip(_DASH_RAREA_OUTLINE_COLS, pa + pb):
+                cols[c].append(v)
+        if ka:
+            la = (x[g], av[-1])
+        if kb:
+            lb = (x[g], bv[-1])
+    return ({k: np.asarray(v, dtype=float) for k, v in cols.items()},
+            np.asarray(owner, dtype=np.int64))
 
 
 def _dash_fn_panel_spec(g, idx):
@@ -83734,6 +84098,8 @@ class ServerAppBuilder:
                       # columns and the jitter columns, and the suffix the
                       # literal-label columns share.
                       "_DASH_PC_ROW_COLUMN", "_DASH_MLABEL_PREFIX",
+                      # D80 batch 6: an unsorted rarea's outline columns.
+                      "_DASH_RAREA_OUTLINE_COLS",
                       "_DASH_MLABEL_VALUES", "_DASH_MLABEL_X",
                       "_DASH_MLABEL_Y", "_DASH_JITTER_X", "_DASH_JITTER_Y",
                       "_DASH_CVAR_PREFIX",
@@ -84779,6 +85145,8 @@ class ServerAppBuilder:
                          "_dash_by_key_of", "_dash_fit_panel_spec",
                          "_dash_contour_panel_spec",
                          "_dash_rarea_one_bound",
+                         # D80 batch 6: rarea's stairs under cmissing(y).
+                         "_dash_rarea_stairs", "_dash_rarea_chain_at",
                          # extended missing values .a-.z (WP-31 G1).
                          "_dash_attach_missing_codes", "_dash_code_text",
                          "_dash_add_code_text", "_dash_label_key",
