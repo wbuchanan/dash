@@ -18439,9 +18439,12 @@ class GlyphMapper:
                                            scheme_p=_scheme_p,
                                            sv=_dash_colorrule_sv(self.scheme))
 
-        # colorlist(): one colour a level, in order, the last repeated
-        # over levels it does not reach (D03); each read as a colour.
+        # colorlist(): one colour a level, in order, each read as a
+        # colour; a list shorter than the levels is extended as twoway
+        # extends it (_dash_colorlist_extend: the rule's colours up to
+        # _c_count, then the last colour; D03, S3 batch 5).
         _c_list = []
+        _c_words = []
         # A quoted colour is one colour (WP-42 CV-17).
         for _tok in _dash_by_tokens(str(options.get("colorlist", "")
                                         or "").strip(), top_quotes=True):
@@ -18449,6 +18452,8 @@ class GlyphMapper:
                                               "colorlist")
             if _c:
                 _c_list.append(_c)
+                _c_words.append(_dash_unquoted(_tok))
+        _c_count = _dash_colorlist_count(_c_words)
         _fill_only = bool(options.get("colorfillonly"))
         _keys_range = bool(options.get("colorkeysrange"))
         _keys_rev = bool(options.get("colorkeysreverse"))
@@ -18683,17 +18688,20 @@ class GlyphMapper:
             # The scheme's p1-p15 cycle, which this drew before, is twoway's
             # only under colorrule(phue).
             _n_lev = len(non_missing_factors)
+            _own_levels = (not is_numeric) or (
+                force_discrete and cuts is None and nlevels is None) or (
+                force_discrete and (cuts is not None
+                                    or nlevels is not None))
             if _c_list:
-                pal_list = (_c_list + [_c_list[-1]] * _n_lev)[:max(_n_lev, 1)]
+                pal_list = _dash_colorlist_extend(
+                    _c_list, _c_count, list(_rule_palette(
+                        max(_n_lev, 1) + (1 if _own_levels else 0)))[
+                            :max(_n_lev, 1)])
             elif palette_key:
                 pal_name = self._PALETTE_MAP.get(palette_key, "Category10_10")
                 pal_list = list(getattr(_bk_palettes, pal_name,
                                         _bk_palettes.Category10_10))
             else:
-                _own_levels = (not is_numeric) or (
-                    force_discrete and cuts is None and nlevels is None) or (
-                    force_discrete and (cuts is not None
-                                        or nlevels is not None))
                 pal_list = _rule_palette(_n_lev + (1 if _own_levels else 0))
             while len(pal_list) < len(non_missing_factors):
                 pal_list += pal_list
@@ -18778,7 +18786,9 @@ class GlyphMapper:
                 _pals = {}
                 for _k in range(1, len(non_missing_factors) + 1):
                     if _c_list:
-                        _pk = (_c_list + [_c_list[-1]] * _k)[:_k]
+                        _pk = _dash_colorlist_extend(
+                            _c_list, _c_count,
+                            list(_rule_palette(_k + 1))[:_k])
                     elif palette_key:
                         _pk = list(pal_list)[:_k]
                     else:
@@ -18824,7 +18834,9 @@ class GlyphMapper:
                 _pals = {}
                 for _k in range(1, len(non_missing_factors) + 4):
                     if _c_list:
-                        _pk = (_c_list + [_c_list[-1]] * _k)[:_k]
+                        _pk = _dash_colorlist_extend(
+                            _c_list, _c_count, list(_rule_palette(
+                                _k + (1 if _own else 0)))[:_k])
                     elif palette_key:
                         _pk = (list(pal_list) * (_k + 1))[:_k]
                     else:
@@ -19033,7 +19045,8 @@ class GlyphMapper:
                         "LinearColorMapper", "LogColorMapper"):
                     def _cof(n):
                         if _c_list:
-                            return (_c_list + [_c_list[-1]] * n)[:n]
+                            return _dash_colorlist_extend(
+                                _c_list, _c_count, _rule_palette(n))
                         if palette_key:
                             return [palette[int(round(
                                 k * (len(palette) - 1) / max(n - 1, 1)))]
@@ -34087,11 +34100,49 @@ def _dash_contour_bar_follow(bar, levels, ticks, overrides, colours=None):
                                "ys": [[] for _ in range(n)]}
 
 
+def _dash_colorlist_count(words):
+    """The length twoway's zyx2style.class ``reset`` takes of a
+    colorlist() or ccolors() of the colour texts *words* (each unquoted,
+    as typed): ``list sizeof`` of the list after ``local`` read it.  The
+    parse class hands reset every colour quoted, ``"255 0 0" "blue"``, and
+    ``local`` strips the first and last quote, so the first colour's words
+    count one each and every later colour one: ``w + n - 1`` for a first
+    colour of *w* words and *n* colours (measured, colorlist_truth.json
+    counts: 4 for ``"255 0 0" blue``, 2 for ``red "0 0 255"``)."""
+    words = list(words or [])
+    if not words:
+        return 0
+    return max(len(str(words[0]).split()), 1) + len(words) - 1
+
+
+def _dash_colorlist_extend(colours, count, rule):
+    """The level colours twoway draws from a colour list shorter than the
+    levels (zyx2style.class ``reset``; S3 batch 5), one colour for each
+    level drawn: *rule* holds the colour rule's colour of each level,
+    lowest first.  Levels 1 to n take the n listed *colours*; a level past them
+    keeps the rule's colour up to *count* (:func:`_dash_colorlist_count`)
+    and takes the last listed colour beyond it (colorlist_truth.json Q*:
+    ``"255 0 0" "0 0 255"`` over five levels draws red, blue, the rule's
+    third and fourth, then blue; ``red blue`` red then blue four times)."""
+    colours = list(colours or [])
+    out = []
+    for i, r in enumerate(rule):
+        if i < len(colours):
+            out.append(colours[i])
+        elif colours and i >= count:
+            out.append(colours[-1])
+        else:
+            out.append(r)
+    return out
+
+
 def _dash_contour_colours(options, n_levels, scheme, parse=None):
     """The ``#rrggbb`` of each of the *n_levels* bands, lowest first
     (zyx2style.class reset and its rules; WP-31 B4b).
 
-    ``ccolors()``: one colour a level, the last repeated.  Else
+    ``ccolors()``: one colour a level, a shorter list extended as twoway
+    extends it (:func:`_dash_colorlist_extend`: the rule's colours up to
+    the count reset takes of the list, then the last colour).  Else
     ``crule()`` (the scheme's ``zyx2rule contour`` when not given) from
     ``scolor()`` to ``ecolor()`` (the scheme's ``contour_begin`` and
     ``contour_end``) by S17's :func:`_dash_colorrule_palette`, which
@@ -34114,11 +34165,7 @@ def _dash_contour_colours(options, n_levels, scheme, parse=None):
         return c
 
     raw = str(opts.get("ccolors", "") or "").strip()
-    if raw:
-        cols = [(_col(_dash_unquoted(t)) or "#000000")
-                for t in _dash_by_tokens(raw, top_quotes=True)]
-        if cols:
-            return [cols[min(i, len(cols) - 1)] for i in range(k)]
+    words = [_dash_unquoted(t) for t in _dash_by_tokens(raw, top_quotes=True)]
     d_rule, d_start, d_end = _dash_colorrule_default(scheme)
     rule = str(opts.get("crule", "") or "").strip() or d_rule
     if rule not in _DASH_COLORRULES:
@@ -34127,10 +34174,15 @@ def _dash_contour_colours(options, n_levels, scheme, parse=None):
         if str(opts.get("scolor", "") or "").strip() else d_start
     end = (_col(str(opts["ecolor"]).strip()) or "#000000") \
         if str(opts.get("ecolor", "") or "").strip() else d_end
-    return _dash_colorrule_palette(
+    pal = _dash_colorrule_palette(
         rule, start, end, k,
         scheme_p=list(getattr(scheme, "p_colors", None) or []),
         sv=_dash_colorrule_sv(scheme))
+    if words:
+        return _dash_colorlist_extend(
+            [(_col(w) or "#000000") for w in words],
+            _dash_colorlist_count(words), pal)
+    return pal
 
 
 #: WP-32: twoway's .001 contour boundary against a medium line in its SVG
@@ -84526,6 +84578,8 @@ class ServerAppBuilder:
                     # WP-32: what a layer evaluates, on its scale.
                     _dash_tag_eval_extent, _dash_eval_values,
                     _dash_contour_colours, _dash_contour_line_style,
+                    # S3 batch 5: a colour list extended as twoway does.
+                    _dash_colorlist_count, _dash_colorlist_extend,
                     _dash_contour_fill_levels, _dash_is_horizontal_opts,
                     # WP-32: contour's boundary lines.
                     _dash_contour_parts,

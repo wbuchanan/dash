@@ -7234,7 +7234,14 @@ darkness); {it:k} levels of {cmd:colordiscrete} take the first {it:k}
 of {it:k}+1 steps, {it:k} bins {it:k} steps.  {cmd:colorlist()} wins, then
 the rule; a quoted colour in it is one colour, as in {cmd:twoway}:
 {cmd:colorlist("68 1 84" "253 231 37")} lists two, and {opt ccolors()}
-reads its list the same way.  A rule's name abbreviates as
+reads its list the same way.  A list shorter than the levels is extended
+as {cmd:twoway} extends it: {cmd:twoway} counts the list as its first
+colour's words plus one for each later colour, a level past the list keeps
+the rule's colour up to that count and takes the list's last colour beyond
+it, so {cmd:colorlist(red blue)} draws red and then blue at every later
+level, and {cmd:colorlist("255 0 0" "0 0 255")} over five levels draws red,
+blue, the rule's third and fourth colours, then blue; {opt ccolors()} is
+extended the same way.  A rule's name abbreviates as
 {cmd:twoway}'s does: {cmd:colorrule(lin)} is {cmd:colorrule(linear)},
 {cmd:colorrule(int)} {cmd:colorrule(intensity)} and {cmd:colorrule(revlin)}
 {cmd:colorrule(revlinear)}, in {cmd:crule()} too; a name {cmd:twoway} has

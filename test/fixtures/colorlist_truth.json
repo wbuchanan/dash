@@ -1,11 +1,57 @@
 {
  "_meta": {
-  "born_date": "14 Oct 2026",
-  "dash_commit": "9f4ab080e2ce811c49cefc78879826a03c6188c0",
-  "extracted": " 3 Nov 2026 13:03:45",
+  "born_date": "04 Nov 2026",
+  "dash_commit": "2b22581e706e745fc1594fa5b90dce13582b07dc",
+  "extracted": "20 Nov 2026 16:54:25",
   "source": "scripts/extract_colorlist_truth.do",
   "stata_version": "19.5"
  },
+ "counts": [
+  {
+   "list": "red",
+   "sizeof": 1
+  },
+  {
+   "list": "\"255 0 0\"",
+   "sizeof": 3
+  },
+  {
+   "list": "\"hsv 240 1 1\"",
+   "sizeof": 4
+  },
+  {
+   "list": "\"#ff0000\"",
+   "sizeof": 1
+  },
+  {
+   "list": "\"255 0 0\" \"0 0 255\"",
+   "sizeof": 4
+  },
+  {
+   "list": "\"255 0 0\" blue",
+   "sizeof": 4
+  },
+  {
+   "list": "red \"0 0 255\"",
+   "sizeof": 2
+  },
+  {
+   "list": "\"255 0 0\" green blue",
+   "sizeof": 5
+  },
+  {
+   "list": "red \"0 128 0\" blue",
+   "sizeof": 3
+  },
+  {
+   "list": "\"255 0 0\" green blue orange",
+   "sizeof": 6
+  },
+  {
+   "list": "red green blue orange",
+   "sizeof": 4
+  }
+ ],
  "probes": {
   "C3": {
    "command": " twoway contour depth northing easting, levels(3) ccolors(\"255 0 0\" \"0 255 0\" \"0 0 255\")",
@@ -78,6 +124,716 @@
     "#ff0000": 3,
     "#ffcc00": 12,
     "#ffffff": 1
+   }
+  },
+  "Q5_1h": {
+   "command": "  twoway scatter mpg weight, colorvar(rep78) colordiscrete colorlist(\"#ff0000\")",
+   "fills": {
+    "#808080": 5,
+    "#eaf2f3": 2,
+    "#ff0000": 74,
+    "#ffffff": 1
+   },
+   "key_levels": {
+    "1": "#ff0000",
+    "2": "#ff0000",
+    "3": "#ff0000",
+    "4": "#ff0000",
+    "5": "#ff0000"
+   },
+   "lines": [],
+   "rc": 0,
+   "style_fills": {
+    "#000000": 16,
+    "#808080": 5,
+    "#eaf2f3": 2,
+    "#ff0000": 74,
+    "#ffffff": 1
+   }
+  },
+  "Q5_1q": {
+   "command": "  twoway scatter mpg weight, colorvar(rep78) colordiscrete colorlist(\"255 0 0\")",
+   "fills": {
+    "#00cbff": 9,
+    "#00ff65": 31,
+    "#808080": 5,
+    "#eaf2f3": 2,
+    "#ff0000": 34,
+    "#ffffff": 1
+   },
+   "key_levels": {
+    "1": "#ff0000",
+    "2": "#00cbff",
+    "3": "#00ff65",
+    "4": "#ff0000",
+    "5": "#ff0000"
+   },
+   "lines": [],
+   "rc": 0,
+   "style_fills": {
+    "#000000": 16,
+    "#00cbff": 9,
+    "#00ff65": 31,
+    "#808080": 5,
+    "#eaf2f3": 2,
+    "#ff0000": 34,
+    "#ffffff": 1
+   }
+  },
+  "Q5_1u": {
+   "command": "  twoway scatter mpg weight, colorvar(rep78) colordiscrete colorlist(red)",
+   "fills": {
+    "#808080": 5,
+    "#eaf2f3": 2,
+    "#ff0000": 74,
+    "#ffffff": 1
+   },
+   "key_levels": {
+    "1": "#ff0000",
+    "2": "#ff0000",
+    "3": "#ff0000",
+    "4": "#ff0000",
+    "5": "#ff0000"
+   },
+   "lines": [],
+   "rc": 0,
+   "style_fills": {
+    "#000000": 16,
+    "#808080": 5,
+    "#eaf2f3": 2,
+    "#ff0000": 74,
+    "#ffffff": 1
+   }
+  },
+  "Q5_1v": {
+   "command": "  twoway scatter mpg weight, colorvar(rep78) colordiscrete colorlist(\"hsv 240 1 1\")",
+   "fills": {
+    "#0000ff": 15,
+    "#00cbff": 9,
+    "#00ff65": 31,
+    "#65ff00": 19,
+    "#808080": 5,
+    "#eaf2f3": 2,
+    "#ffffff": 1
+   },
+   "key_levels": {
+    "1": "#0000ff",
+    "2": "#00cbff",
+    "3": "#00ff65",
+    "4": "#65ff00",
+    "5": "#0000ff"
+   },
+   "lines": [],
+   "rc": 0,
+   "style_fills": {
+    "#000000": 16,
+    "#0000ff": 15,
+    "#00cbff": 9,
+    "#00ff65": 31,
+    "#65ff00": 19,
+    "#808080": 5,
+    "#eaf2f3": 2,
+    "#ffffff": 1
+   }
+  },
+  "Q5_2q": {
+   "command": "  twoway scatter mpg weight, colorvar(rep78) colordiscrete colorlist(\"255 0 0\" \"0 0 255\")",
+   "fills": {
+    "#0000ff": 21,
+    "#00ff65": 31,
+    "#65ff00": 19,
+    "#808080": 5,
+    "#eaf2f3": 2,
+    "#ff0000": 3,
+    "#ffffff": 1
+   },
+   "key_levels": {
+    "1": "#ff0000",
+    "2": "#0000ff",
+    "3": "#00ff65",
+    "4": "#65ff00",
+    "5": "#0000ff"
+   },
+   "lines": [],
+   "rc": 0,
+   "style_fills": {
+    "#000000": 16,
+    "#0000ff": 21,
+    "#00ff65": 31,
+    "#65ff00": 19,
+    "#808080": 5,
+    "#eaf2f3": 2,
+    "#ff0000": 3,
+    "#ffffff": 1
+   }
+  },
+  "Q5_2qu": {
+   "command": " twoway scatter mpg weight, colorvar(rep78) colordiscrete colorlist(\"255 0 0\" blue)",
+   "fills": {
+    "#0000ff": 21,
+    "#00ff65": 31,
+    "#65ff00": 19,
+    "#808080": 5,
+    "#eaf2f3": 2,
+    "#ff0000": 3,
+    "#ffffff": 1
+   },
+   "key_levels": {
+    "1": "#ff0000",
+    "2": "#0000ff",
+    "3": "#00ff65",
+    "4": "#65ff00",
+    "5": "#0000ff"
+   },
+   "lines": [],
+   "rc": 0,
+   "style_fills": {
+    "#000000": 16,
+    "#0000ff": 21,
+    "#00ff65": 31,
+    "#65ff00": 19,
+    "#808080": 5,
+    "#eaf2f3": 2,
+    "#ff0000": 3,
+    "#ffffff": 1
+   }
+  },
+  "Q5_2u": {
+   "command": "  twoway scatter mpg weight, colorvar(rep78) colordiscrete colorlist(red \"0 0 255\")",
+   "fills": {
+    "#0000ff": 71,
+    "#808080": 5,
+    "#eaf2f3": 2,
+    "#ff0000": 3,
+    "#ffffff": 1
+   },
+   "key_levels": {
+    "1": "#ff0000",
+    "2": "#0000ff",
+    "3": "#0000ff",
+    "4": "#0000ff",
+    "5": "#0000ff"
+   },
+   "lines": [],
+   "rc": 0,
+   "style_fills": {
+    "#000000": 16,
+    "#0000ff": 71,
+    "#808080": 5,
+    "#eaf2f3": 2,
+    "#ff0000": 3,
+    "#ffffff": 1
+   }
+  },
+  "Q5_2v": {
+   "command": "  twoway scatter mpg weight, colorvar(rep78) colordiscrete colorlist(\"hsv 240 1 1\" red)",
+   "fills": {
+    "#0000ff": 3,
+    "#00ff65": 31,
+    "#65ff00": 19,
+    "#808080": 5,
+    "#eaf2f3": 2,
+    "#ff0000": 9,
+    "#ffcc00": 12,
+    "#ffffff": 1
+   },
+   "key_levels": {
+    "1": "#0000ff",
+    "2": "#ff0000",
+    "3": "#00ff65",
+    "4": "#65ff00",
+    "5": "#ffcc00"
+   },
+   "lines": [],
+   "rc": 0,
+   "style_fills": {
+    "#000000": 16,
+    "#0000ff": 3,
+    "#00ff65": 31,
+    "#65ff00": 19,
+    "#808080": 5,
+    "#eaf2f3": 2,
+    "#ff0000": 9,
+    "#ffcc00": 12,
+    "#ffffff": 1
+   }
+  },
+  "Q5_3q": {
+   "command": "  twoway scatter mpg weight, colorvar(rep78) colordiscrete colorlist(\"255 0 0\" green blue)",
+   "fills": {
+    "#0000ff": 31,
+    "#008000": 9,
+    "#65ff00": 19,
+    "#808080": 5,
+    "#eaf2f3": 2,
+    "#ff0000": 3,
+    "#ffcc00": 12,
+    "#ffffff": 1
+   },
+   "key_levels": {
+    "1": "#ff0000",
+    "2": "#008000",
+    "3": "#0000ff",
+    "4": "#65ff00",
+    "5": "#ffcc00"
+   },
+   "lines": [],
+   "rc": 0,
+   "style_fills": {
+    "#000000": 16,
+    "#0000ff": 31,
+    "#008000": 9,
+    "#65ff00": 19,
+    "#808080": 5,
+    "#eaf2f3": 2,
+    "#ff0000": 3,
+    "#ffcc00": 12,
+    "#ffffff": 1
+   }
+  },
+  "Q5_3u": {
+   "command": "  twoway scatter mpg weight, colorvar(rep78) colordiscrete colorlist(red \"0 128 0\" blue)",
+   "fills": {
+    "#0000ff": 62,
+    "#008000": 9,
+    "#808080": 5,
+    "#eaf2f3": 2,
+    "#ff0000": 3,
+    "#ffffff": 1
+   },
+   "key_levels": {
+    "1": "#ff0000",
+    "2": "#008000",
+    "3": "#0000ff",
+    "4": "#0000ff",
+    "5": "#0000ff"
+   },
+   "lines": [],
+   "rc": 0,
+   "style_fills": {
+    "#000000": 16,
+    "#0000ff": 62,
+    "#008000": 9,
+    "#808080": 5,
+    "#eaf2f3": 2,
+    "#ff0000": 3,
+    "#ffffff": 1
+   }
+  },
+  "Q5_4q": {
+   "command": "  twoway scatter mpg weight, colorvar(rep78) colordiscrete colorlist(\"255 0 0\" green blue orange)",
+   "fills": {
+    "#0000ff": 31,
+    "#008000": 9,
+    "#808080": 5,
+    "#eaf2f3": 2,
+    "#ff0000": 3,
+    "#ff7f00": 19,
+    "#ffcc00": 12,
+    "#ffffff": 1
+   },
+   "key_levels": {
+    "1": "#ff0000",
+    "2": "#008000",
+    "3": "#0000ff",
+    "4": "#ff7f00",
+    "5": "#ffcc00"
+   },
+   "lines": [],
+   "rc": 0,
+   "style_fills": {
+    "#000000": 16,
+    "#0000ff": 31,
+    "#008000": 9,
+    "#808080": 5,
+    "#eaf2f3": 2,
+    "#ff0000": 3,
+    "#ff7f00": 19,
+    "#ffcc00": 12,
+    "#ffffff": 1
+   }
+  },
+  "Q5_4u": {
+   "command": "  twoway scatter mpg weight, colorvar(rep78) colordiscrete colorlist(red green blue orange)",
+   "fills": {
+    "#0000ff": 31,
+    "#008000": 9,
+    "#808080": 5,
+    "#eaf2f3": 2,
+    "#ff0000": 3,
+    "#ff7f00": 31,
+    "#ffffff": 1
+   },
+   "key_levels": {
+    "1": "#ff0000",
+    "2": "#008000",
+    "3": "#0000ff",
+    "4": "#ff7f00",
+    "5": "#ff7f00"
+   },
+   "lines": [],
+   "rc": 0,
+   "style_fills": {
+    "#000000": 16,
+    "#0000ff": 31,
+    "#008000": 9,
+    "#808080": 5,
+    "#eaf2f3": 2,
+    "#ff0000": 3,
+    "#ff7f00": 31,
+    "#ffffff": 1
+   }
+  },
+  "Q7_1q": {
+   "command": "  twoway scatter mpg weight, colorvar(g7) colordiscrete colorlist(\"255 0 0\")",
+   "fills": {
+    "#0091ff": 12,
+    "#00ffda": 12,
+    "#eaf2f3": 2,
+    "#ff0000": 57,
+    "#ffffff": 1
+   },
+   "lines": [],
+   "rc": 0,
+   "style_fills": {
+    "#000000": 16,
+    "#0091ff": 12,
+    "#00ffda": 12,
+    "#eaf2f3": 2,
+    "#ff0000": 57,
+    "#ffffff": 1
+   }
+  },
+  "Q7_2q": {
+   "command": "  twoway scatter mpg weight, colorvar(g7) colordiscrete colorlist(\"255 0 0\" \"0 0 255\")",
+   "fills": {
+    "#0000ff": 45,
+    "#00ff48": 12,
+    "#00ffda": 12,
+    "#eaf2f3": 2,
+    "#ff0000": 12,
+    "#ffffff": 1
+   },
+   "lines": [],
+   "rc": 0,
+   "style_fills": {
+    "#000000": 16,
+    "#0000ff": 45,
+    "#00ff48": 12,
+    "#00ffda": 12,
+    "#eaf2f3": 2,
+    "#ff0000": 12,
+    "#ffffff": 1
+   }
+  },
+  "Q7_2u": {
+   "command": "  twoway scatter mpg weight, colorvar(g7) colordiscrete colorlist(red blue)",
+   "fills": {
+    "#0000ff": 69,
+    "#eaf2f3": 2,
+    "#ff0000": 12,
+    "#ffffff": 1
+   },
+   "lines": [],
+   "rc": 0,
+   "style_fills": {
+    "#000000": 16,
+    "#0000ff": 69,
+    "#eaf2f3": 2,
+    "#ff0000": 12,
+    "#ffffff": 1
+   }
+  },
+  "Q7_3q": {
+   "command": "  twoway scatter mpg weight, colorvar(g7) colordiscrete colorlist(\"255 0 0\" green blue)",
+   "fills": {
+    "#0000ff": 34,
+    "#008000": 12,
+    "#00ff48": 12,
+    "#48ff00": 11,
+    "#eaf2f3": 2,
+    "#ff0000": 12,
+    "#ffffff": 1
+   },
+   "lines": [],
+   "rc": 0,
+   "style_fills": {
+    "#000000": 16,
+    "#0000ff": 34,
+    "#008000": 12,
+    "#00ff48": 12,
+    "#48ff00": 11,
+    "#eaf2f3": 2,
+    "#ff0000": 12,
+    "#ffffff": 1
+   }
+  },
+  "Q7_4q": {
+   "command": "  twoway scatter mpg weight, colorvar(g7) colordiscrete colorlist(\"255 0 0\" green blue orange)",
+   "fills": {
+    "#0000ff": 12,
+    "#008000": 12,
+    "#48ff00": 11,
+    "#daff00": 11,
+    "#eaf2f3": 2,
+    "#ff0000": 12,
+    "#ff7f00": 23,
+    "#ffffff": 1
+   },
+   "lines": [],
+   "rc": 0,
+   "style_fills": {
+    "#000000": 16,
+    "#0000ff": 12,
+    "#008000": 12,
+    "#48ff00": 11,
+    "#daff00": 11,
+    "#eaf2f3": 2,
+    "#ff0000": 12,
+    "#ff7f00": 23,
+    "#ffffff": 1
+   }
+  },
+  "QC_0": {
+   "command": "   twoway scatter mpg weight, colorvar(price) colorlevels(5)",
+   "fills": {
+    "#0000ff": 50,
+    "#00ff00": 6,
+    "#00ffff": 13,
+    "#eaf2f3": 2,
+    "#ff0000": 5,
+    "#ffff00": 5,
+    "#ffffff": 1
+   },
+   "lines": [],
+   "rc": 0,
+   "style_fills": {
+    "#000000": 15,
+    "#0000ff": 50,
+    "#00ff00": 6,
+    "#00ffff": 13,
+    "#eaf2f3": 2,
+    "#ff0000": 5,
+    "#ffff00": 5,
+    "#ffffff": 1
+   }
+  },
+  "QC_2q": {
+   "command": "  twoway scatter mpg weight, colorvar(price) colorlevels(5) colorlist(\"255 0 0\" \"0 0 255\")",
+   "fills": {
+    "#0000ff": 18,
+    "#00ff00": 6,
+    "#eaf2f3": 2,
+    "#ff0000": 50,
+    "#ffff00": 5,
+    "#ffffff": 1
+   },
+   "lines": [],
+   "rc": 0,
+   "style_fills": {
+    "#000000": 15,
+    "#0000ff": 18,
+    "#00ff00": 6,
+    "#eaf2f3": 2,
+    "#ff0000": 50,
+    "#ffff00": 5,
+    "#ffffff": 1
+   }
+  },
+  "QC_2u": {
+   "command": "  twoway scatter mpg weight, colorvar(price) colorlevels(5) colorlist(red blue)",
+   "fills": {
+    "#0000ff": 29,
+    "#eaf2f3": 2,
+    "#ff0000": 50,
+    "#ffffff": 1
+   },
+   "lines": [],
+   "rc": 0,
+   "style_fills": {
+    "#000000": 15,
+    "#0000ff": 29,
+    "#eaf2f3": 2,
+    "#ff0000": 50,
+    "#ffffff": 1
+   }
+  },
+  "QK_0": {
+   "command": "  twoway contour depth northing easting, levels(5)",
+   "fills": {
+    "#eaf2f3": 2,
+    "#ffffff": 1
+   },
+   "lines": [],
+   "rc": 0,
+   "style_fills": {
+    "#000000": 16,
+    "#0000ff": 159,
+    "#00ff00": 2353,
+    "#00ffff": 554,
+    "#eaf2f3": 2,
+    "#ff0000": 3253,
+    "#ffff00": 6124,
+    "#ffffff": 1
+   }
+  },
+  "QK_2q": {
+   "command": " twoway contour depth northing easting, levels(5) ccolors(\"255 0 0\" \"0 0 255\")",
+   "fills": {
+    "#eaf2f3": 2,
+    "#ffffff": 1
+   },
+   "lines": [],
+   "rc": 0,
+   "style_fills": {
+    "#000000": 16,
+    "#0000ff": 3807,
+    "#00ff00": 2353,
+    "#eaf2f3": 2,
+    "#ff0000": 159,
+    "#ffff00": 6124,
+    "#ffffff": 1
+   }
+  },
+  "QK_2u": {
+   "command": " twoway contour depth northing easting, levels(5) ccolors(red blue)",
+   "fills": {
+    "#eaf2f3": 2,
+    "#ffffff": 1
+   },
+   "lines": [],
+   "rc": 0,
+   "style_fills": {
+    "#000000": 16,
+    "#0000ff": 12284,
+    "#eaf2f3": 2,
+    "#ff0000": 159,
+    "#ffffff": 1
+   }
+  },
+  "QS5_2q": {
+   "command": " twoway scatter mpg weight, colorvar(rep78) colordiscrete colorlist(\"255 0 0\" \"0 0 255\")",
+   "fills": {
+    "#0000ff": 21,
+    "#00ff65": 31,
+    "#65ff00": 19,
+    "#808080": 5,
+    "#ff0000": 3,
+    "#ffffff": 3
+   },
+   "key_levels": {
+    "1": "#ff0000",
+    "2": "#0000ff",
+    "3": "#00ff65",
+    "4": "#65ff00",
+    "5": "#0000ff"
+   },
+   "lines": [],
+   "rc": 0,
+   "style_fills": {
+    "#000000": 16,
+    "#0000ff": 21,
+    "#00ff65": 31,
+    "#65ff00": 19,
+    "#808080": 5,
+    "#ff0000": 3,
+    "#ffffff": 3
+   }
+  },
+  "QS5_2u": {
+   "command": " twoway scatter mpg weight, colorvar(rep78) colordiscrete colorlist(red blue)",
+   "fills": {
+    "#0000ff": 71,
+    "#808080": 5,
+    "#ff0000": 3,
+    "#ffffff": 3
+   },
+   "key_levels": {
+    "1": "#ff0000",
+    "2": "#0000ff",
+    "3": "#0000ff",
+    "4": "#0000ff",
+    "5": "#0000ff"
+   },
+   "lines": [],
+   "rc": 0,
+   "style_fills": {
+    "#000000": 16,
+    "#0000ff": 71,
+    "#808080": 5,
+    "#ff0000": 3,
+    "#ffffff": 3
+   }
+  },
+  "QS5_3q": {
+   "command": " twoway scatter mpg weight, colorvar(rep78) colordiscrete colorlist(\"255 0 0\" green blue)",
+   "fills": {
+    "#0000ff": 31,
+    "#008000": 9,
+    "#65ff00": 19,
+    "#808080": 5,
+    "#ff0000": 3,
+    "#ffcc00": 12,
+    "#ffffff": 3
+   },
+   "key_levels": {
+    "1": "#ff0000",
+    "2": "#008000",
+    "3": "#0000ff",
+    "4": "#65ff00",
+    "5": "#ffcc00"
+   },
+   "lines": [],
+   "rc": 0,
+   "style_fills": {
+    "#000000": 16,
+    "#0000ff": 31,
+    "#008000": 9,
+    "#65ff00": 19,
+    "#808080": 5,
+    "#ff0000": 3,
+    "#ffcc00": 12,
+    "#ffffff": 3
+   }
+  },
+  "QS7_1q": {
+   "command": " twoway scatter mpg weight, colorvar(g7) colordiscrete colorlist(\"255 0 0\")",
+   "fills": {
+    "#0091ff": 12,
+    "#00ffda": 12,
+    "#ff0000": 57,
+    "#ffffff": 3
+   },
+   "lines": [],
+   "rc": 0,
+   "style_fills": {
+    "#000000": 16,
+    "#0091ff": 12,
+    "#00ffda": 12,
+    "#ff0000": 57,
+    "#ffffff": 3
+   }
+  },
+  "QS7_3q": {
+   "command": " twoway scatter mpg weight, colorvar(g7) colordiscrete colorlist(\"255 0 0\" green blue)",
+   "fills": {
+    "#0000ff": 34,
+    "#008000": 12,
+    "#00ff48": 12,
+    "#48ff00": 11,
+    "#ff0000": 12,
+    "#ffffff": 3
+   },
+   "lines": [],
+   "rc": 0,
+   "style_fills": {
+    "#000000": 16,
+    "#0000ff": 34,
+    "#008000": 12,
+    "#00ff48": 12,
+    "#48ff00": 11,
+    "#ff0000": 12,
+    "#ffffff": 3
    }
   }
  }

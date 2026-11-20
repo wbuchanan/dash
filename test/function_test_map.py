@@ -1072,6 +1072,8 @@ FUNCTIONS = {
  '_dash_contour_bar_follow': 'test/test_contour_key_moves.py::TestServed::test_the_bar_follows_the_move',
  '_dash_contour_colours': 'test/test_contour_layers.py::TestColours::test_each_rule',
  '_dash_contour_colours.<locals>._col': 'test/test_contour_layers.py::TestColours::test_each_rule',
+ '_dash_colorlist_count': 'test/test_colorlist_quoted.py::test_the_count_is_the_first_colours_words_and_one_a_colour_after',
+ '_dash_colorlist_extend': 'test/test_colorlist_quoted.py::test_contour_ccolors_extend_as_colorlist',
  '_dash_contour_line_style': 'test/test_contour_layers.py::TestLines::test_each_probe',
  '_dash_contour_fill_levels': 'test/test_contour_layers.py::TestContourDraws::test_renderer_levels_and_colours',
  '_dash_is_horizontal_opts': 'test/test_contour_layers.py::TestHorizontal::test_swapped',

@@ -1109,6 +1109,16 @@ and now matches Stata.
   the text's own width, and its key is no wider than its text, with `box`
   or without, as twoway draws them; dash gave every key text a least width
   of 20 px at the reference size. `textwidth()` still sets a least width.
+- Fixed (D80 batch 5): a `colorlist()` or contour's `ccolors()` shorter than
+  the levels is extended as twoway extends it, in the saved page and the
+  served app: twoway counts the list as its first colour's words plus one
+  for each later colour, and a level past the list keeps the colour rule's
+  colour up to that count and takes the last listed colour beyond it. So
+  `colorlist("255 0 0" "0 0 255")` over five levels draws red, blue, the
+  rule's third and fourth colours, then blue, and `colorlist("255 0 0")`
+  red, the rule's second and third, then red; dash repeated the last
+  colour over every level past the list. A list whose first colour is one
+  word, `colorlist(red blue)`, still repeats its last colour.
 
 ### New in WP-51
 

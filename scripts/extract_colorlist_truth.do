@@ -21,6 +21,22 @@
 *!   C3   sysuse sandstone: contour depth northing easting, levels(3)
 *!        ccolors("255 0 0" "0 255 0" "0 0 255")
 *!
+*! S3 batch 5 (BUGS.md "A colorlist() shorter than the levels that starts
+*! with a quoted colour repeats its last colour; ..."): how twoway extends a
+*! list shorter than the levels.  zyx2style.class reset fills the levels
+*! past `list sizeof' of its ccolorsopt with the last colour, and the
+*! parse class hands it every colour wrapped in quotes, so a first colour
+*! of w words counts w.  Each Q* probe's discrete key is read level by
+*! level (key_levels: the key text -> the fill of the swatch nearest it).
+*!   Q5*  sysuse auto, scatter mpg weight, colorvar(rep78) colordiscrete
+*!        (5 levels), s2color: one to four colours, the first quoted or not
+*!   Q7*  the same over g7 = 1 + mod(_n - 1, 7) (7 levels), s2color
+*!   QS*  stcolor, 5 and 7 levels
+*!   QC*  colorvar(price) colorlevels(5) (continuous, 5 bins): series fills
+*!   QK*  sysuse sandstone, contour ... levels(5) ccolors(): style_fills
+*!   counts  the `list sizeof' zyx2style.reset takes of each list, built
+*!        as twoway_yxview_parse.class builds it (each colour quoted)
+*!
 *! The git commit is read from a file `shell' wrote, never with shell=True.
 
 clear all
@@ -91,6 +107,68 @@ _zp_run LM twoway scatter mpg weight, colorvar(rep78) colordiscrete colorlist("2
 sysuse sandstone, clear
 _zp_run C3 twoway contour depth northing easting, levels(3) ccolors("255 0 0" "0 255 0" "0 0 255") `nm'
 
+* S3 batch 5: a list shorter than the levels.
+sysuse auto, clear
+generate byte g7 = 1 + mod(_n - 1, 7)
+local d5 "twoway scatter mpg weight, colorvar(rep78) colordiscrete"
+local d7 "twoway scatter mpg weight, colorvar(g7) colordiscrete"
+local c5 "twoway scatter mpg weight, colorvar(price) colorlevels(5)"
+_zp_run Q5_1q  `d5' colorlist("255 0 0") `nm'
+_zp_run Q5_1u  `d5' colorlist(red) `nm'
+_zp_run Q5_1v  `d5' colorlist("hsv 240 1 1") `nm'
+_zp_run Q5_1h  `d5' colorlist("#ff0000") `nm'
+_zp_run Q5_2q  `d5' colorlist("255 0 0" "0 0 255") `nm'
+_zp_run Q5_2qu `d5' colorlist("255 0 0" blue) `nm'
+_zp_run Q5_2u  `d5' colorlist(red "0 0 255") `nm'
+_zp_run Q5_2v  `d5' colorlist("hsv 240 1 1" red) `nm'
+_zp_run Q5_3q  `d5' colorlist("255 0 0" green blue) `nm'
+_zp_run Q5_3u  `d5' colorlist(red "0 128 0" blue) `nm'
+_zp_run Q5_4q  `d5' colorlist("255 0 0" green blue orange) `nm'
+_zp_run Q5_4u  `d5' colorlist(red green blue orange) `nm'
+_zp_run Q7_1q  `d7' colorlist("255 0 0") `nm'
+_zp_run Q7_2q  `d7' colorlist("255 0 0" "0 0 255") `nm'
+_zp_run Q7_2u  `d7' colorlist(red blue) `nm'
+_zp_run Q7_3q  `d7' colorlist("255 0 0" green blue) `nm'
+_zp_run Q7_4q  `d7' colorlist("255 0 0" green blue orange) `nm'
+_zp_run QC_2q  `c5' colorlist("255 0 0" "0 0 255") `nm'
+_zp_run QC_2u  `c5' colorlist(red blue) `nm'
+_zp_run QC_0   `c5' `nm'
+set scheme stcolor
+_zp_run QS5_2q `d5' colorlist("255 0 0" "0 0 255") `nm'
+_zp_run QS5_3q `d5' colorlist("255 0 0" green blue) `nm'
+_zp_run QS5_2u `d5' colorlist(red blue) `nm'
+_zp_run QS7_1q `d7' colorlist("255 0 0") `nm'
+_zp_run QS7_3q `d7' colorlist("255 0 0" green blue) `nm'
+set scheme s2color
+sysuse sandstone, clear
+local k5 "twoway contour depth northing easting, levels(5)"
+_zp_run QK_2q `k5' ccolors("255 0 0" "0 0 255") `nm'
+_zp_run QK_2u `k5' ccolors(red blue) `nm'
+_zp_run QK_0  `k5' `nm'
+
+* The count zyx2style.class reset takes: `local ccol_list `.ccolorsopt''
+* then `list sizeof', of the list twoway_yxview_parse.class builds.
+global ZP_COUNTS ""
+local i 0
+foreach L in `"red"' `""255 0 0""' `""hsv 240 1 1""' `""#ff0000""' ///
+    `""255 0 0" "0 0 255""' `""255 0 0" blue"' `"red "0 0 255""' ///
+    `""255 0 0" green blue"' `"red "0 128 0" blue"' ///
+    `""255 0 0" green blue orange"' `"red green blue orange"' {
+    local clist ""
+    local rest `"`L'"'
+    gettoken color rest : rest
+    while `"`color'"' != `""' {
+        local clist `"`clist' "`color'""'
+        gettoken color rest : rest
+    }
+    local ccol_list `clist'
+    local csize : list sizeof ccol_list
+    local ++i
+    global ZP_CL_`i' `"`L'"'
+    global ZP_CN_`i' "`csize'"
+}
+global ZP_NCOUNTS "`i'"
+
 python:
 import json, os, re, sys
 from sfi import Macro
@@ -118,6 +196,35 @@ def log_lines(key):
     return lines
 
 
+_ATTR = re.compile(r'([\w:-]+)="([^"]*)"')
+_TEXT = re.compile(r'<text x="([\d.]+)" y="([\d.]+)"[^>]*>([^<]*)</text>')
+_XT = "Weight (lbs.)</text>"
+
+
+def key_levels(txt):
+    """The discrete key drawn after the x title, level by level: each
+    level's text (a whole number) -> the fill of the swatch circle whose
+    centre is nearest the text's baseline."""
+    if _XT not in txt:
+        return None
+    tail = txt.split(_XT, 1)[1]
+    sw = []
+    for m in re.finditer(r"<circle\b([^>]*)/?>", tail):
+        a = dict(_ATTR.findall(m.group(1)))
+        fill = None
+        for part in a.get("style", "").split(";"):
+            if part.strip().startswith("fill:"):
+                fill = part.split(":", 1)[1].strip().lower()
+        fill = fill or a.get("fill", "").lower()
+        if fill and fill != "none" and a.get("cy"):
+            sw.append((float(a["cy"]), fill))
+    out = {}
+    for _x, y, s in _TEXT.findall(tail):
+        if s.strip().isdigit() and sw:
+            out[s.strip()] = min(sw, key=lambda p: abs(p[0] - float(y)))[1]
+    return out
+
+
 out = {"probes": {}}
 for key in G("ZP_KEYS").split():
     rec = {"rc": int(G("ZP_RC_" + key)), "lines": log_lines(key),
@@ -126,12 +233,17 @@ for key in G("ZP_KEYS").split():
     if os.path.exists(svg):
         rec["fills"] = {k: v["n"] for k, v in svg_fills(svg).items()}
         with open(svg, encoding="utf-8", errors="replace") as fh:
-            sf = {}
-            for m in re.findall(r"fill:(#[0-9A-Fa-f]{6})", fh.read()):
-                sf[m.lower()] = sf.get(m.lower(), 0) + 1
+            txt = fh.read()
+        sf = {}
+        for m in re.findall(r"fill:(#[0-9A-Fa-f]{6})", txt):
+            sf[m.lower()] = sf.get(m.lower(), 0) + 1
         rec["style_fills"] = sf
+        if key.startswith(("Q5", "QS5")):
+            rec["key_levels"] = key_levels(txt)
         os.remove(svg)
     out["probes"][key] = rec
+out["counts"] = [{"list": G("ZP_CL_%d" % i), "sizeof": int(G("ZP_CN_%d" % i))}
+                 for i in range(1, int(G("ZP_NCOUNTS") or 0) + 1)]
 try:
     with open(os.path.join(work, "git_head.txt")) as fh:
         commit = fh.read().strip()
