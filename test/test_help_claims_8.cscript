@@ -484,7 +484,11 @@ local p_opts `"zvarlabel(red) acolor(red) alcolor(red) alpattern(dash) alwidth(t
 // BUGS.md "dash names options twoway takes and draws nothing of, where
 // twoway is silent"): taken in silence, in p_honoured; afcolor(), which
 // twoway takes and dash names, is the named one.
-local p_names "zvarlabel"
+// Flipped (S3 batch 1, b9b8b214): zvarlabel() off contour is taken in
+// silence, as twoway draws its picture with it and prints nothing
+// (noted_option_truth.json probes zvarlabel(Weight)); no option of the
+// list is named on scatter now, so the plot level prints no note.
+local p_names ""
 // Flipped (WP-30 P1.24): mlabvposition named in the note was wrong,
 // because dash draws it per row as twoway does; it is given and not named.
 // Flipped (WP-30 P1.24, part 2): mlabtextstyle likewise, drawn in the
@@ -502,7 +506,7 @@ local note `"`r(line)'"'
 // The note is "(note:  dash: ...)" since WP-30 P1.26a: its closing
 // parenthesis is not part of the last name.
 mata: st_local("note", substr(st_local("note"), 1, 8) == "(note:  " ? substr(st_local("note"), 1, strlen(st_local("note")) - 1) : st_local("note"))
-_hc_expect "HC8-02" "(`r(n)' == 1)" "plot level: `r(n)' notes"
+_hc_expect "HC8-02" "(`r(n)' == 0)" "plot level: `r(n)' notes"
 local nmiss 0
 foreach nm of local p_names {
     if !strpos(`" `macval(note)' "', " `nm'() ") {
@@ -531,7 +535,10 @@ local g_opts `"b1title(b) b2title(b) fxsize(50) fysize(50) l1title(l) l2title(l)
 // checked and taken in silence (test_option_validation.cscript Q3506-3).
 // Flipped (WP-42 AX-12): zmtick() -> titling; zmtick() is drawn on the
 // colour key and taken in silence (test_colorvar_key.py TestZTickFamily).
-local g_names "titling"
+// Flipped (S3 batch 1, b9b8b214): titling after the comma is taken in
+// silence, as twoway draws its picture with it there and prints nothing
+// (noted_option_truth.json after_comma); none of the 22 is named now.
+local g_names ""
 _hc_run "" `"dash (scatter mpg weight), `g_opts' name(hc02g, replace)"'
 local rc = r(rc)
 local lf "`r(logfile)'"
@@ -676,7 +683,10 @@ _hc_done "HC8-06" "an abbreviation works; a misspelling is refused as twoway ref
 _hc_run "" "dash dot mpg weight, zvarlabel(HC8SECRETVALUE) dlpattern(HC8OTHERVALUE) name(hc07, replace)"
 local lf "`r(logfile)'"
 _hc_expect "HC8-07" "(`r(rc)' == 0)" "rc `r(rc)'"
-_hc_log "HC8-07" "`lf'" "(note:  dash: ignoring unsupported option(s): zvarlabel() dlpattern())" 1 1
+// Flipped (S3 batch 1, b9b8b214): zvarlabel() off contour is taken in
+// silence (noted_option_truth.json probes zvarlabel(Weight)), so the note
+// names dlpattern() alone; neither value is printed.
+_hc_log "HC8-07" "`lf'" "(note:  dash: ignoring unsupported option(s): dlpattern())" 1 1
 _hc_log "HC8-07" "`lf'" "HC8SECRETVALUE" 0
 _hc_log "HC8-07" "`lf'" "HC8OTHERVALUE" 0
 _hc_done "HC8-07" "the note carries the names and neither value"
