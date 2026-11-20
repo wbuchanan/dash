@@ -537,8 +537,9 @@ shown as the period that holds it, as {cmd:twoway} draws and shows it.  {cmd:rar
 scheme's area line style -- its plot colour at the medium line width,
 under {cmd:s2color} navy as wide as {cmd:line}'s -- along its two bounds,
 which {cmd:alcolor()}, {cmd:alwidth()}, {cmd:alpattern()}, {cmd:lcolor()}
-and {cmd:color()} restyle; the short edges {cmd:twoway} also strokes
-where the area closes at its first and last {it:x} are not drawn.  An
+and {cmd:color()} restyle, and along the short edges where each polygon
+closes at its first and last {it:x}, as {cmd:twoway} strokes them, inside
+the fill by default, before and after a filter move.  An
 {cmd:area} is outlined whole, as {cmd:twoway} strokes its polygon: along
 its top, its base and the two short edges at its first and last points
 (under {cmd:nodropbase}, along the chord that closes it), in the scheme's

@@ -52411,6 +52411,125 @@ for (const s of srcs) {
   if (s.change) s.change.emit();
 }
 """
+
+#: S3 batch 6 (D80): the body of the ``CustomJSExpr`` that draws one
+#: coordinate (``which``: x0, y0, x1 or y1) of rarea's closing edges
+#: (``_dash_rarea_closing``).  twoway strokes rarea's polygon closed
+#: (marker_fidelity_truth.json E01, E02): besides the two bounds, the edge
+#: from the second bound's first point to the first bound's first and from
+#: the first bound's last point to the second's last, one pair per polygon.
+#: ``this`` is the first bound's outline source (``xs1``/``ys1`` its specs,
+#: ``tx1``/``ty1`` their transforms), ``osrc`` the second's (``xs2``...).
+#: The k-th run of finite vertices of one pairs with the k-th of the
+#: other; a run of one vertex closes nothing, and an edge of no length
+#: (the second bound's line already holds the first's end point, a
+#: stand-in) is not drawn.  An edge is written at its run's first or last
+#: vertex of ``this``, NaN elsewhere.  Under inside and outside
+#: (``g``, 47-03's rule; its sign the alignment, its size half the drawn
+#: width) each edge is moved ``g`` px along its outward normal (by the
+#: polygon's signed area in screen px) and its ends ``g`` px along it, so
+#: with square caps it covers the band twoway's clipped stroke covers,
+#: corners included; kept exact on a resize, a range move and a filter
+#: move (``_dash_stroke_refresh``).  Pure Python twin of the unmoved
+#: edges: :func:`_rarea_closing_edges`.
+_DASH_CLOSING_EDGE_JS = r"""
+const src = this;
+const G = (() => {
+  if (!gl) return g;
+  let v = null;
+  try { v = gl.line_width; } catch (e) { v = null; }
+  const w = Number(v !== null && typeof v === "object" ? v.value : v);
+  return Number.isFinite(w) && w >= 0 ? Math.sign(g) * w / 2 : g;
+})();
+const n0 = src.get_length ? src.get_length() : null;
+const n = n0 == null ? 1 : n0;
+const col = (s, t, from) => {
+  const d = (from || src).data;
+  const m = from && from.get_length ? (from.get_length() ?? 1) : n;
+  let a;
+  if (s && s[0]) {
+    const c = d[s[0]];
+    a = c ? Array.from(c, (v) => (v === null || v === undefined) ? NaN : Number(v))
+          : new Array(m).fill(NaN);
+    if (t != null && t.v_compute) a = Array.from(t.v_compute(a), Number);
+  } else a = new Array(m).fill(s && s[1] != null ? Number(s[1]) : NaN);
+  return a;
+};
+const axis = (isx) => {
+  let S = NaN;
+  try { S = Number(isx ? fig.inner_width : fig.inner_height); } catch (e) { S = NaN; }
+  const nm = isx ? xname : yname;
+  let r = null;
+  if (!nm || nm === "default") r = isx ? fig.x_range : fig.y_range;
+  else {
+    const ex = isx ? fig.extra_x_ranges : fig.extra_y_ranges;
+    r = ex instanceof Map ? ex.get(nm) : (ex || {})[nm];
+  }
+  r = r || {start: NaN, end: NaN};
+  const lg = isx ? xlog : ylog, a = Number(r.start), b = Number(r.end);
+  const ok = Number.isFinite(S) && S > 0 && Number.isFinite(a) && Number.isFinite(b) && a !== b
+    && (!lg || (a > 0 && b > 0));
+  const la = lg && ok ? Math.log(a) : 0, lb = lg && ok ? Math.log(b) : 0;
+  return {
+    ok: ok,
+    fwd: (v) => !Number.isFinite(v) || (lg && !(v > 0)) ? NaN
+      : lg ? (Math.log(v) - la) * S / (lb - la) : (v - a) * S / (b - a),
+    inv: (s) => lg ? Math.exp(la + s * (lb - la) / S) : a + s * (b - a) / S,
+  };
+};
+const X1 = col(xs1, tx1), Y1 = col(ys1, ty1);
+const O = osrc || src;
+const X2 = col(xs2, tx2, O), Y2 = col(ys2, ty2, O);
+const out = new Float64Array(n).fill(NaN);
+const runs = (X, Y) => {
+  const r = [];
+  for (let i = 0; i < X.length; ) {
+    if (!(Number.isFinite(X[i]) && Number.isFinite(Y[i]))) { i++; continue; }
+    let j = i;
+    while (j + 1 < X.length && Number.isFinite(X[j + 1]) && Number.isFinite(Y[j + 1])) j++;
+    r.push([i, j]);
+    i = j + 1;
+  }
+  return r;
+};
+const R1 = runs(X1, Y1), R2 = runs(X2, Y2);
+const k = ["x0", "y0", "x1", "y1"].indexOf(which);
+const AX = axis(true), AY = axis(false);
+const live = AX.ok && AY.ok && G !== 0;
+const S = (x, y) => [AX.fwd(x), AY.fwd(y)];
+for (let r = 0; r < Math.min(R1.length, R2.length); r++) {
+  const a1 = R1[r][0], b1 = R1[r][1], a2 = R2[r][0], b2 = R2[r][1];
+  if (b1 <= a1 || b1 >= n) continue;
+  let sgn = 0;
+  if (live) {
+    const P = [];
+    for (let i = a1; i <= b1; i++) P.push(S(X1[i], Y1[i]));
+    for (let i = b2; i >= a2; i--) P.push(S(X2[i], Y2[i]));
+    let A = 0;
+    for (let q = 0; q < P.length; q++) {
+      const p = P[q], u = P[(q + 1) % P.length];
+      if (Number.isFinite(p[0] + p[1] + u[0] + u[1])) A += p[0] * u[1] - u[0] * p[1];
+    }
+    sgn = Math.sign(A);
+  }
+  const edges = [[a1, X2[a2], Y2[a2], X1[a1], Y1[a1]], [b1, X1[b1], Y1[b1], X2[b2], Y2[b2]]];
+  for (const [at, ax, ay, bx, by] of edges) {
+    if (ax === bx && ay === by) continue;
+    let E = [ax, ay, bx, by];
+    if (live && sgn !== 0) {
+      const p = S(ax, ay), q = S(bx, by);
+      const dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy);
+      if (Number.isFinite(L) && L > 1e-9) {
+        const nx = sgn * dy / L, ny = -sgn * dx / L, ux = dx / L, uy = dy / L;
+        E = [AX.inv(p[0] + G * nx - G * ux), AY.inv(p[1] + G * ny - G * uy),
+             AX.inv(q[0] + G * nx + G * ux), AY.inv(q[1] + G * ny + G * uy)];
+      }
+    }
+    out[at] = E[k];
+  }
+}
+return out;
+"""
 for _tok, _val in (("@@DASH_MAX_TICKS@@", _MAX_AXIS_TICKS),
                    ("@@DASH_SIDE@@", _DASH_NATSCALE_SIDE),
                    ("@@DASH_UNCOVERED@@", _DASH_NATSCALE_UNCOVERED),
@@ -55103,6 +55222,112 @@ _DASH_STROKE_RECT_SPECS = {
 }
 
 
+def _rarea_closing_edges(x1, y1, x2, y2):
+    """rarea's closing edges, unmoved, as :data:`_DASH_CLOSING_EDGE_JS`
+    draws them over the first bound's outline (*x1*, *y1*) and the
+    second's (*x2*, *y2*) (S3 batch 6): ``(x0, y0, x1, y1)`` float arrays
+    as long as *x1*, the edge from the second bound's first point to the
+    first's at each paired run's first vertex and from the first's last
+    point to the second's last at its last, NaN elsewhere, a run of one
+    vertex and an edge of no length left out.  Pure."""
+    a = [_dash_float_values(v) for v in (x1, y1, x2, y2)]
+    n = len(a[0])
+    out = [np.full(n, np.nan) for _ in range(4)]
+
+    def runs(X, Y):
+        ok = np.isfinite(X) & np.isfinite(Y)
+        r, i = [], 0
+        while i < len(X):
+            if not ok[i]:
+                i += 1
+                continue
+            j = i
+            while j + 1 < len(X) and ok[j + 1]:
+                j += 1
+            r.append((i, j))
+            i = j + 1
+        return r
+    for (a1, b1), (a2, b2) in zip(runs(a[0], a[1]), runs(a[2], a[3])):
+        if b1 <= a1:
+            continue
+        for at, e in ((a1, (a[2][a2], a[3][a2], a[0][a1], a[1][a1])),
+                      (b1, (a[0][b1], a[1][b1], a[2][b2], a[3][b2]))):
+            if e[0] == e[2] and e[1] == e[3]:
+                continue
+            for c, v in zip(out, e):
+                c[at] = v
+    return tuple(out)
+
+
+def _dash_rarea_closing(fig, r1, r2, renderers=()):
+    """Draw rarea's closing edges (S3 batch 6, marker_fidelity_truth.json
+    E01, E02): a ``Segment`` renderer over the first bound's outline
+    source *r1*, its four coordinates ``_DASH_CLOSING_EDGE_JS`` expressions
+    over *r1*'s and *r2*'s specs (the inset ones' own columns), styled as
+    *r2* with square caps, tagged ``dash_rarea_closing``, drawn right
+    after *r2* and in its legend item, moved by 47-03's rule under the
+    layer's alignment and kept on a resize, a range move and a filter
+    move (``_dash_stroke_refresh``).  Run once the layer is turned.
+    Returns the renderer, or None when one is drawn already."""
+    from bokeh.core.properties import expr
+    from bokeh.models import CustomJSExpr, Segment
+    if getattr(r1, "_dash_closing", None) is not None:
+        return None
+    g1, g2 = r1.glyph, r2.glyph
+
+    def specs(r):
+        done = getattr(r, "_dash_stroke_ring", None)
+        if done:
+            return done["xs"], done["ys"]
+        return _dash_stroke_spec(r.glyph.x), _dash_stroke_spec(r.glyph.y)
+    (xs1, tx1), (ys1, ty1) = specs(r1)
+    (xs2, tx2), (ys2, ty2) = specs(r2)
+    lw = _dash_spec_value(getattr(g2, "line_width", None))
+    align = getattr(r2, "_dash_stroke_align", None)
+    grow = (_dash_stroke_grow(align, lw) if align is not None
+            and isinstance(lw, (int, float)) else 0.0)
+    xname, xlog = _dash_stroke_axis(fig, r1, "x")
+    yname, ylog = _dash_stroke_axis(fig, r1, "y")
+    exprs, coords = [], {}
+    for which in ("x0", "y0", "x1", "y1"):
+        e = CustomJSExpr(args={
+            "fig": fig, "xname": xname, "yname": yname, "g": float(grow),
+            "gl": None, "which": which, "xlog": bool(xlog),
+            "ylog": bool(ylog), "xs1": xs1, "ys1": ys1, "tx1": tx1,
+            "ty1": ty1, "osrc": r2.data_source, "xs2": xs2, "ys2": ys2,
+            "tx2": tx2, "ty2": ty2}, code=_DASH_CLOSING_EDGE_JS)
+        exprs.append(e)
+        coords[which] = expr(e)
+    line = {p: getattr(g2, p) for p in type(g2).properties()
+            if p.startswith("line_") and p in Segment.properties()}
+    line["line_cap"] = "square"
+    seg = Segment(**coords, **line)
+    for e in exprs:
+        e.args = dict(e.args, gl=seg)
+    out = fig.add_glyph(r1.data_source, seg)
+    out.x_range_name = r1.x_range_name
+    out.y_range_name = r1.y_range_name
+    out.level = r2.level
+    out.visible = r2.visible
+    out.tags = list(out.tags or []) + ["dash_rarea_closing"]
+    r1._dash_closing = out
+    rs = list(fig.renderers)
+    rs.remove(out)
+    rs.insert(rs.index(r2) + 1, out)
+    fig.renderers = rs
+    for leg in list(getattr(fig, "legend", None) or ()):
+        for it in list(getattr(leg, "items", None) or ()):
+            rl = list(it.renderers or ())
+            if r2 in rl and out not in rl:
+                rl.insert(rl.index(r2) + 1, out)
+                it.renderers = rl
+    _dash_stroke_refresh(fig, r1.data_source, (seg,))
+    if r2.data_source is not r1.data_source:
+        r2.data_source.js_on_change(
+            "data", _dash_stroke_refresh(fig, r1.data_source))
+    return out
+
+
 def _dash_stroke_outlines(fig, renderers):
     """Draw each bar, histogram bin and rbar outline of *renderers* where
     twoway's alignment puts it (WP-47 basic:PT-4, D-47-03.c, D-47-03.d).
@@ -55132,6 +55357,14 @@ def _dash_stroke_outlines(fig, renderers):
         if type(getattr(r, "glyph", None)).__name__ in ("Line", "Patch") \
                 and getattr(r, "_dash_stroke_align", None) is not None:
             _dash_stroke_polygon(fig, r, rends)
+    # S3 batch 6: rarea's closing edges, each layer's two bound lines in
+    # the order map_rarea drew them.
+    _ra = [r for r in rends
+           if "dash_rarea_outline" in (getattr(r, "tags", None) or ())]
+    for _i in range(0, len(_ra) - 1, 2):
+        _c = _dash_rarea_closing(fig, _ra[_i], _ra[_i + 1], rends)
+        if _c is not None:
+            added.append(_c)
     for r in rends:
         align = getattr(r, "_dash_stroke_align", None)
         g = getattr(r, "glyph", None)
@@ -74740,6 +74973,8 @@ def _dash_build_hover(fig, xvar, y1var, y2var, hover_extra,
               is not None
               and "dash_ci_outline" not in (getattr(r, "tags", None) or [])
               and "dash_area_outline" not in (getattr(r, "tags", None) or [])
+              # S3 batch 6: nor rarea's closing edges; its fill does.
+              and "dash_rarea_closing" not in (getattr(r, "tags", None) or [])
               and not getattr(r, "_dash_key_glyph", False)
               and "dash_join_none" not in (getattr(r, "tags", None) or [])
               # WP-31 B5b: dot's rows answer for nothing; the marker does.
@@ -84464,6 +84699,8 @@ class ServerAppBuilder:
                       # WP-47 basic:PT-4: the aligned outlines' edges.
                       "_DASH_STROKE_EXPR_JS", "_DASH_STROKE_REFRESH_JS",
                       "_DASH_STROKE_RING_JS",
+                      # S3 batch 6: rarea's closing edges.
+                      "_DASH_CLOSING_EDGE_JS",
                       "_DASH_STROKE_RECT_SPECS",
                       # WP-47 MS-3: the types that keep their own labels.
                       "_DASH_VARLABEL_OWN_TYPES"):
@@ -84601,6 +84838,7 @@ class ServerAppBuilder:
                          "_dash_stroke_rehook",
                          "_dash_stroke_spec", "_dash_stroke_polygon",
                          "_dash_stroke_outlines",
+                         "_dash_rarea_closing", "_rarea_closing_edges",
                          # A layer that drew nothing has to say so in BOTH
                          # modes, in the same words.
                          "_dash_layer_drew_anything",

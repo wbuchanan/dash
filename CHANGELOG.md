@@ -1176,6 +1176,11 @@ and now matches Stata.
   on data not sorted by x the outline runs through each bound's own
   observations, with no spike at an observation missing one bound. Both
   modes, and after a filter move.
+- Fixed (D80 batch 6, the rarea part of its entry): `rarea` strokes the short
+  edges where each polygon closes at its first and last x, as twoway does,
+  inside the fill under the default alignment (centred under
+  `lalign(center)`, outside under `lalign(outside)`), in both modes and after
+  a filter move.
 
 ### New in WP-51
 

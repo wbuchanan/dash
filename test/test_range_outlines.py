@@ -69,8 +69,15 @@ class TestRareaOutline:
         ("ol.rarea_stcolor", {}, "stcolor")])
     def test_two_outlines(self, mode, key, options, scheme):
         rs = _rarea(mode, options, scheme)
+        # Flipped (S3 batch 6): the closing edges twoway strokes at the
+        # first and last x (marker_fidelity_truth.json E01) are a Segment
+        # after the two bounds, styled as they are.
         assert [type(r.glyph).__name__ for r in rs] == ["VArea", "Line",
-                                                        "Line"]
+                                                        "Line", "Segment"]
+        assert "dash_rarea_closing" in rs[3].tags
+        for p in ("line_color", "line_width", "line_alpha"):
+            assert getattr(rs[3].glyph, p) == getattr(rs[2].glyph, p)
+        rs = rs[:3]
         colour, width = _stroke(key, "use")
         # As wide as the scheme's medium line, as twoway's visible half is
         # (ol.line_medium).  Under stcolor twoway's units follow its
@@ -104,7 +111,9 @@ class TestRareaOutline:
 
     def test_alcolor_wins(self, mode):
         rs = _rarea(mode, {"alcolor": "red", "alwidth": "thick"})
-        assert len(rs) == 3
+        # Flipped (S3 batch 6): the closing edges' Segment is the fourth,
+        # restyled with the bounds.
+        assert len(rs) == 4
         for r in rs[1:]:
             assert r.glyph.line_color == "#ff0000"
             assert r.glyph.line_width > _rarea(mode)[1].glyph.line_width

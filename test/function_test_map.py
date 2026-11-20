@@ -1277,6 +1277,10 @@ FUNCTIONS = {
  '_dash_rarea_one_bound': 'test/test_data_join_edges.py::TestRareaOneBound::test_helper',
  '_dash_rarea_stairs': 'test/test_rarea_gap.py::TestTheHelper::test_the_stairs_twin',
  '_dash_rarea_chain_at': 'test/test_rarea_gap.py::TestTheHelper::test_the_stairs_twin',
+ '_rarea_closing_edges': 'test/test_rarea_gap.py::TestTheClosingEdges::test_the_javascript_moves_them',
+ '_dash_rarea_closing': 'test/test_rarea_gap.py::TestTheClosingEdges::test_twoway_s_closing_edges_are_drawn',
+ '_dash_rarea_closing.<locals>.specs': 'test/test_rarea_gap.py::TestTheClosingEdges::test_twoway_s_closing_edges_are_drawn',
+ '_rarea_closing_edges.<locals>.runs': 'test/test_rarea_gap.py::TestTheClosingEdges::test_the_javascript_moves_them',
  '_stata_dates_to_datetime.<locals>._period_ms': 'test/test_data_join_edges.py::TestFractionalDates::test_tm_half',
  '_dash_bcal_td': 'test/test_date_format_edges.py::TestBusinessCalendars::test_tb_text',
  '_dash_fmt_writes_number': 'test/test_date_format_edges.py::TestBusinessCalendars::test_tb_is_a_numeric_axis_format',
@@ -1891,6 +1895,10 @@ DEAD = {}
 #: runs) -- and pointed their tests at the production functions.  Each kept
 #: one has its test in FUNCTIONS too.
 TEST_ONLY = {
+    "_rarea_closing_edges": (
+        "S3 batch 6 keeps it under WP-26's seam rule: the pure Python twin of "
+        "_DASH_CLOSING_EDGE_JS's unmoved edges, which the page computes in "
+        "the browser; test_rarea_gap.py's closing-edge tests read it."),
     "_dash_finish_text_value": (
         "WP-30 P1.11b keeps it under WP-26's seam rule: S09's (new, changed) form of "
         "_dash_finish_text_runs, which _dash_finish_graph_text now calls; "

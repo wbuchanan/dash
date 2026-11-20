@@ -436,6 +436,127 @@ class TestTheStrokes:
         assert not _off(_samples(bound), mine), (pid, mode)
 
 
+def _closing(fig):
+    """The layer's closing-edge Segment (tag dash_rarea_closing) and its
+    two outline Lines."""
+    segs = [g for g in fig.renderers
+            if "dash_rarea_closing" in (g.tags or [])]
+    lines = [g for g in fig.renderers
+             if "dash_rarea_outline" in (g.tags or [])]
+    return segs, lines
+
+
+def _raw_closing(fig, rec):
+    """The closing edges dash draws, unmoved (_rarea_closing_edges over
+    the two outlines' columns), upright."""
+    _segs_, (l1, l2) = _closing(fig)
+    cols = []
+    for g in (l1, l2):
+        d = g.data_source.data
+        cols += [d[stroke_field(g, "x")], d[stroke_field(g, "y")]]
+    x0, y0, x1, y1 = dr._rarea_closing_edges(*cols)
+    out = [((a, b), (c, e)) for a, b, c, e in zip(x0, y0, x1, y1)
+           if np.isfinite([a, b, c, e]).all()]
+    if "horizontal" in rec["cmd"]:
+        out = [((p[1], p[0]), (q[1], q[0])) for p, q in out]
+    return out
+
+
+class TestTheClosingEdges:
+    """S3 batch 6 (BUGS.md "rarea's short closing edges are not drawn
+    ..."): twoway strokes rarea's polygon closed (marker_fidelity_truth.json
+    E01: one closed path, E02 under cmissing(n): two), so the edges from
+    the second bound's first point to the first's and from the first's
+    last to the second's last are drawn, one pair per polygon, by a
+    Segment over the first bound's outline (_DASH_CLOSING_EDGE_JS)."""
+
+    def test_the_fixture_closes_each_polygon(self):
+        with open(os.path.join(_HERE, "fixtures",
+                               "marker_fidelity_truth.json"),
+                  encoding="utf-8") as fh:
+            mf = json.load(fh)
+        for key, n in (("E01", 1), ("E02", 2)):
+            outs = mf[key]["outline"]
+            assert len(outs) == n, key
+            for o in outs:
+                pts = o["points"]
+                # The path ends where it starts: the stroke closes it.
+                assert pts[0] == pts[-1], key
+
+    @pytest.mark.parametrize("mode", _MODES)
+    @pytest.mark.parametrize("pid", _FILL_IDS)
+    def test_twoway_s_closing_edges_are_drawn(self, pid, mode):
+        rec, df = _probe_frame(pid)
+        [fig] = _figs(mode, rec, df)[:1]
+        segs, lines = _closing(fig)
+        assert len(segs) == 1 and len(lines) == 2, pid
+        [sg] = segs
+        assert sg.data_source is lines[0].data_source
+        assert sg.glyph.line_cap == "square"
+        for k in ("x0", "y0", "x1", "y1"):
+            e = getattr(sg.glyph, k).expr
+            assert e.code == dr._DASH_CLOSING_EDGE_JS
+            assert e.args["which"] == k
+            assert e.args["osrc"] is lines[1].data_source
+        bound, closing = _twoway_segs(rec)
+        mine = _dash_stroke_segs(fig, rec) + _raw_closing(fig, rec)
+        assert not _off(_samples(mine), bound + closing), (pid, mode)
+        assert not _off(_samples(bound + closing), mine), (pid, mode)
+        # One pair per polygon, an edge of no length (a stand-in the
+        # second bound's line draws) left out.
+        assert len(_raw_closing(fig, rec)) <= 2 * len(_rings(rec)), pid
+
+    def test_no_hover_answers_for_them(self):
+        rec, df = _probe_frame("G00")
+        [fig] = _figs("saved", rec, df)[:1]
+        [sg], _l = _closing(fig)
+        from bokeh.models import HoverTool
+        for t in fig.tools:
+            if isinstance(t, HoverTool) and isinstance(t.renderers, list):
+                assert sg not in t.renderers
+
+    @requires_node
+    @pytest.mark.parametrize("align, grow", [("center", 0.0),
+                                             ("inside", -1.5),
+                                             ("outside", 1.5)])
+    def test_the_javascript_moves_them(self, align, grow):
+        """_DASH_CLOSING_EDGE_JS over two bounds on a 100 x 100 px frame
+        of x 0..10, y 0..10: unmoved under center (the twin's edges);
+        under inside each edge moves |g| px into the polygon and its ends
+        |g| px in along it; outside the other way."""
+        x = [2.0, 4.0, 6.0]
+        lo = [2.0, 3.0, 2.0]
+        hi = [8.0, 7.0, 8.0]
+        want = dr._rarea_closing_edges(x, lo, x, hi)
+        got = run_js("""
+const mk = (d) => ({data: d, get_length: () => d.x.length});
+const src = mk({x: %s, lo: %s}), osrc = mk({x: %s, hi: %s});
+const fig = {inner_width: 100, inner_height: 100,
+             x_range: {start: 0, end: 10}, y_range: {start: 0, end: 10}};
+const f = new Function("fig", "xname", "yname", "g", "gl", "which",
+    "xlog", "ylog", "xs1", "ys1", "tx1", "ty1", "osrc", "xs2", "ys2",
+    "tx2", "ty2", %s);
+const out = ["x0", "y0", "x1", "y1"].map(w => Array.from(f.call(src,
+    fig, "default", "default", %s, null, w, false, false, ["x", null],
+    ["lo", null], null, null, osrc, ["x", null], ["hi", null], null,
+    null)).map(v => Number.isFinite(v) ? v : null));
+process.stdout.write(JSON.stringify(out));
+""" % (json.dumps(x), json.dumps(lo), json.dumps(x), json.dumps(hi),
+       json.dumps(dr._DASH_CLOSING_EDGE_JS), json.dumps(grow)))
+        d = grow / 10.0          # px -> data units (10 px a unit)
+        # The start edge (x 2, from hi 8 down to lo 2) and the end edge
+        # (x 6, from lo 2 up to hi 8): outward is -x at the start, +x at
+        # the end; along the edge each end moves away from the other.
+        exp = [[2 + (-d), None, 6 + d],
+               [8 + d, None, 2 - d],
+               [2 + (-d), None, 6 + d],
+               [2 - d, None, 8 + d]]
+        if align == "center":
+            exp = [[None if v != v else v for v in c] for c in want]
+        for g, e in zip(got, exp):
+            assert g == pytest.approx(e), (align, got)
+
+
 # ===========================================================================
 # After a filter move
 # ===========================================================================
