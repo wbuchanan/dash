@@ -5350,7 +5350,7 @@
   - File Names and Line Numbers: dash_render.py _dash_legend_layout, _DASH_LEGENDSTYLES; scripts/extract_scheme_truth.py; test/test_legend_box.py::TestLayout::test_style
   - Description: Residual of GAPS4 LT-6 (WP-43, section 43-03). twoway's legend(style(zyx2)) reads legendstyle-zyx2.style: the scheme's zyx2rows (0) and zyx2cols (1), zyx2rowgap (zero under s2color, tiny under stcolor, stmono1 and stmono2), zyx2colgap (large), zyx2legend_key_gap (tiny) and zyx2legend_key_xsize/ysize (vhuge, medium); measured under s2color (legend_box_truth.json style_zyx2): one column, the key texts one text size apart (no row gap), 10 units left of cols(1)'s and the box 846.57 units wide against 866.50. dash's scheme files carry no zyx2 key, so dash names style(zyx2) in its note and draws the default grid.
   - Suggested fix: generator rows for the zyx2 keys in scripts/extract_scheme_truth.py (run twice, the 26 dash-*.scheme files and scheme_truth.json regenerated), SchemeParser and chrome keys read with s2color's defaults, and _DASH_LEGENDSTYLES' zyx2 row reading them.
-  - Resolution: Not fixed because the scheme's zyx2 keys are not in dash's scheme files and adding them through the generator did not fit batch 43.4. Graded S3 (WP-43): one legend style, named in a note, drawn as the default grid.
+  - Resolution: Not fixed because the scheme's zyx2 keys are not in dash's scheme files and adding them through the generator did not fit batch 43.4. Measured 20nov2026 by D80 batch 3 (scripts/extract_legend_box_truth.do; test/fixtures/legend_box_truth.json style_zyx2, style_zyx2_st, style_zyx2_c2, style_zyx2_kg): under s2color one column at a key pitch of 99.99 (one text size, no row gap), the box 846.57 x 386.36 against cols(1)'s 866.50 x 466.30; under stcolor cols(1)'s rows (pitch 157.4) in a box 22.45 units narrower, moved right, the plot 22.6 units wider; cols(2) wins over it (two columns, pitch 100); and keygap(5) rowgap(3) override its gaps (pitch 186.4). Left: the generator rows, the 26 scheme files and the _DASH_LEGENDSTYLES row. Graded S3 (WP-43): one legend style, named in a note, drawn as the default grid.
 
 
 - [x] Title: bexpand on legend() and on title/subtitle/note/caption is taken silently where twoway widens the box
@@ -5403,7 +5403,7 @@
   - File Names and Line Numbers: test/scale_frame_known.py (B:bottom:linear, B:left:slope, SCALE_FRAME_TWOWAY_KNOWN B:left:linear, all "LT-6 (residual)"); dash_render.py _dash_apply_scale, _dash_apply_legend
   - Description: Residual of GAPS4 LT-6 (WP-43), measured 21oct2026 by WP-33 section 33-11 (D43; Chrome, 528 px): for command B (scatter and lfit with title, subtitle, ytitle, xtitle and note) twoway's legend under scale(2) is wider than the plot, and twoway widens the plot column leftward, so its left inset is not linear in scale()'s factor (a 37 SVG-unit residual at 2; slope 31.50 against dash's 36.41 px a unit) and its bottom inset is (residual 0.01 against dash's 2.93 px). Batch 43.4's LT-6 drew style(), width(), height(), the offsets, showindex and region styles, none of which is this, so the rows were relabelled LT-6 (residual) and stay.
   - Suggested fix: when the legend below the plot is wider than the plot region, widen the plot column to the legend's width as twoway does, under every scale().
-  - Resolution: Not fixed because it is not one of LT-6's sub-options and needs its own layout rule; filed 04nov2026 from batch 43.4. Graded S3 (WP-43): only a legend wider than its plot, at large scale() factors.
+  - Resolution: Not fixed because it is not one of LT-6's sub-options and needs its own layout rule; filed 04nov2026 from batch 43.4. Measured 20nov2026 by D80 batch 3 (legend_box_truth.json sb_*, command B under s2color, SVG units): the plot's left edge is 390.8 at scale(1), 535.7 at 1.5, 585.1 at 1.75, 589.2 at 2, 594.9 at 2.5 and 702.5 at 3 (its right edge 3859.0 to 2.5, 3755.4 at 3); the legend box is 2002.7 wide at 1, 2874.0 at 1.5, then narrower (645.6-3798.6 at 1.75, 658.2-3790.0 at 2, 681.2-3772.6 at 2.5) and exactly the plot region at 3; at scale(1) with long key texts (sb_wide) the plot is the legend's width plus 1.2 units a side, growing leftward over the y axis's column (sb_vwide: left edge 267.9) with the y title kept at 190.7. The rule is not linear: the legend is capped at the width available, the plot column grows leftward to the legend plus its bmargins, and at large factors both sides pull in. Graded S3 (WP-43): only a legend wider than its plot, at large scale() factors.
 
 
 - [x] Title: text(..., alignment()) is noted and not drawn, though the help, CHANGELOG and WP-32 say it is drawn
@@ -6358,3 +6358,33 @@
   - Description: Noticed 20nov2026 by D80 batch 1: twoway's scatteri without marker labels prints "(note:  named style bogus not found in class vertical_text, default attributes used)" for mlabalignment(bogus), rc 0, as it does on every type; dash, which since batch 1 writes the layout on scatteri, pci and pcarrowi for the renderer, prints nothing on scatteri.
   - Suggested fix: Print the class line for an unknown layout word on scatteri, pci and pcarrowi as _dash_fold_drawn prints it on the other types; measure pci and pcarrowi first.
   - Resolution: Not fixed because it was noticed after batch 1's entry closed. Graded S3 (WP-51): a missing note.
+
+- [ ] Title: Save as SVG draws a styled legend title plain; the page and the PNG draw its first line's size and colour and its box
+  - File Names and Line Numbers: dash_render.py _dash_legend_title_png_hook, _DASH_LEGEND_TITLE_PNG_JS (declines a context that is not a 2-D canvas)
+  - Description: Measured 20nov2026 by D80 batch 3 (headless Chrome, s2color, 1400 px): since batch 3 the toolbar's PNG paints legend(title("T", color(red)) subtitle("T")) and legend(title("T", box)) as the page draws them, but the SVG save holds no #d9e6eb fill and draws the first line at the subtitle's 29.15pt in black.
+  - Suggested fix: Paint the title's computed box and each line's computed font and colour on the SVG context too, as the PNG hook does on the canvas.
+  - Resolution: Not fixed because the PNG hook was scoped to the canvas export (D83). Graded S3 (WP-51): only the SVG save of a styled legend title differs from the page.
+
+- [ ] Title: The toolbar's PNG of legend(box) drops the key texts' frames, margins and moves
+  - File Names and Line Numbers: dash_render.py _dash_legend_key_text (LT-3's stylesheet), _DASH_LEGEND_TITLE_PNG_JS
+  - Description: Noticed 20nov2026 by D80 batch 3: legend(box)'s key-text frames, margins and moves are drawn by the legend's stylesheet, which BokehJS's canvas export does not read (LT-3's Resolution names it), so the toolbar's PNG draws the key texts unframed and unmoved; the page draws them as twoway does.
+  - Suggested fix: Extend batch 3's PNG hook to the key texts: paint each label's computed frame and its moved position on the canvas.
+  - Resolution: Not fixed because batch 3's D83 time box covered the legend's own title. Graded S3 (WP-51): only the toolbar's PNG of legend(box) differs from the page.
+
+- [ ] Title: A boxed legend title's frame overlaps the top of the key grid by about 2 px; twoway leaves a gap
+  - File Names and Line Numbers: dash_render.py _dash_legend_title_block (the negative top and bottom margins on .bk-title)
+  - Description: Measured 20nov2026 by D80 batch 3 (headless Chrome, s2color, 1400 px): legend(title("T", box)) keeps the legend's height and the title's text where twoway keeps them, but its frame overlaps the top of the key grid by about 2.3 px, where twoway's frame stops short of the keys (legend_title_truth.json title_box).
+  - Suggested fix: Take the overlap off the bottom margin so the frame ends above the grid at twoway's gap, keeping the legend's height.
+  - Resolution: Not fixed because it was noticed as batch 3's entry closed. Graded S3 (WP-51): about 2 px of a boxed legend title's frame.
+
+- [ ] Title: A legend key row grows to symysize() where twoway's marker key row stays the text's height
+  - File Names and Line Numbers: dash_render.py _dash_apply_legend (glyph_height from symysize())
+  - Description: Measured 20nov2026 by D80 batch 3 (legend_box_truth.json cols1_symy6 against cols1): twoway's legend(cols(1) symysize(6)) on three scatters spaces the key texts exactly as legend(cols(1)) does, 139.97 units apart; dash's key row grows to the key box's glyph_height when symysize() is larger than the text.
+  - Suggested fix: Keep a marker key's row at the text's height under symysize(), drawing the key box over it; measure a line and an area key too.
+  - Resolution: Not fixed because it was noticed as batch 3's key-row entry closed. Graded S3 (WP-51): a legend taller than twoway's under a large symysize().
+
+- [ ] Title: legend(linegap()) adds its gap to every key line, a one-line text's included; twoway adds it only between lines
+  - File Names and Line Numbers: dash_render.py _dash_legend_key_text (the dash_legend_keytext line-height of 1 + gap/size)
+  - Description: Noticed 20nov2026 by D80 batch 3 from the code and legend_box_truth.json linegap5 against two_line: twoway adds linegap() between a key text's lines only, so a one-line key keeps its height; dash's line-height puts the gap on every line. Not yet measured in Chrome.
+  - Suggested fix: Measure a one-line and a two-line key under linegap(5) in Chrome and twoway, then put the gap between lines only.
+  - Resolution: Not fixed because it was read from the code, not measured in Chrome. Graded S3 (WP-51): a one-line key row taller by the gap.
