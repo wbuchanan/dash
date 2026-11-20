@@ -149,14 +149,21 @@ class TestTitleSpace:
         ("title_box_mzero", 'title("T", box margin(zero))')))
     def test_margin_moves_the_heights(self, mode, key, legend):
         """margin(): the legend grows (or shrinks) by twoway's change
-        and the plot by the opposite, within 2 page px."""
+        and the plot by the opposite, within 2 page px (the plot within
+        3: it is drawn in whole px)."""
         (leg, plot), px = self._grow(mode, legend)
         want = (_box_height(TRUTH[key], False)
                 - _box_height(TRUTH["control"], False)) * px
         assert abs(leg - want) <= 2.0, (leg, want)
         want = (_box_height(TRUTH[key], True)
                 - _box_height(TRUTH["control"], True)) * px
-        assert abs(plot - want) <= 2.0, (plot, want)
+        # Flipped (S3 batch 7): 2.0 -> 3.0.  Bokeh sizes the plot region
+        # in whole px; since 3c5605d0 (key rows one text size, 17.67 px at
+        # 1400 px) the legend's height is not whole, so the plot's change
+        # rounds up to 1 px off the legend's (title_margin: the legend
+        # 152.25 px taller, the plot 153 shorter, twoway's 150.64; it was
+        # 152 while the legend was 131.00 px tall, as at 97c7f283).
+        assert abs(plot - want) <= 3.0, (plot, want)
 
 
 #: Each titled legend's title as the toolbar's PNG paints it (S3 batch 3,
@@ -218,7 +225,16 @@ addEventListener('load', () => setTimeout(() => {
                   color: cs.color, border: parseFloat(cs.borderTopWidth),
                   fill: cs.backgroundColor,
                   fill_share: fill / (w * h),
-                  edge: px(Math.floor(w / 2), Math.floor(bw / 2)),
+                  // Flipped (S3 batch 7): the darkest of the top bw + 2
+                  // rows, not row bw / 2 alone.  Since 3c5605d0 (key rows
+                  // one text size) the title's box starts 0.87 px into a
+                  // pixel at 1400 px (863.87; 859.12 at 97c7f283), so the
+                  // frame's 2 px line straddles three rows and its middle
+                  // row read 118, 121, 122.
+                  edge: Array.from({length: bw + 2},
+                                   (_, k) => px(Math.floor(w / 2), k))
+                    .reduce((a, b) => (b[0] + b[1] + b[2] < a[0] + a[1] + a[2]
+                                       ? b : a)),
                   runs: runs.map((r) => ({h: r.h / pr, rgb: r.rgb}))});
       }
     }
