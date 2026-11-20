@@ -1565,3 +1565,60 @@ class TestLabelCcl:
         import inspect
         src = inspect.getsource(dr._dash_write_stata_data)
         assert src.count("_dash_label_ccl(") >= 2
+
+
+# ---------------------------------------------------------------------------
+# S3 batch 6 (D80): {col #:text}
+# ---------------------------------------------------------------------------
+#
+# test/fixtures/marker_fidelity_truth.json X01-X15 (scripts/
+# extract_marker_fidelity_truth.do, MF_ONLY=S3B6): twoway repeats a
+# {col #:text}'s text, whole, until the next column to write is # or past
+# it -- none when it already is -- with # up to 255, as {col #}; a count
+# past it or none is drawn as typed.
+
+_COL_TYPED = {
+    "X01": "{stSymbol:a} {col 5:x}", "X02": "{col 5:x}",
+    "X03": "a{col 5:x}b", "X04": "abcdefghij{col 5:x}",
+    "X05": "a{col 10:xy}b", "X06": "a{col 5:xyz}b", "X07": "a{col:x}b",
+    "X08": "a{col 300:x}b", "X09": "a{col 5:{bf:x}y}b",
+    "X10": "a {col 20:x} b", "X11": "a{col 5}x", "X12": "a{dup 2:x}b",
+    "X13": "a{col 255:x}b", "X14": "a{col 256:x}b", "X15": "a{col 4:xy}b",
+}
+
+with open(os.path.join(_HERE, "fixtures", "marker_fidelity_truth.json"),
+          encoding="utf-8") as _fh:
+    _MF = json.load(_fh)
+
+
+def _tw_title(key):
+    """The title twoway drew: its last <text>, the blanks between its
+    tspans dropped and a no-break space read as a blank."""
+    rec = _MF[key]
+    assert rec["rc"] == 0 and rec["lines"] == []
+    return re.sub(r"[\n\t]", "", rec["texts"][-1]).replace("\xa0", " ")
+
+
+class TestColWithText:
+
+    @pytest.mark.parametrize("key", sorted(_COL_TYPED))
+    def test_drawn_as_twoway_draws_it(self, key):
+        assert dr._dash_graph_text(_COL_TYPED[key])[0] == _tw_title(key)
+
+    def test_the_text_keeps_its_style(self):
+        runs = dr._dash_graph_text_runs("a{col 5:{bf:x}y}b")
+        assert [(t, st) for t, st, _lv, _ft in runs] == [
+            ("a", "normal"), ("x", "bold"), ("y", "normal"),
+            ("x", "bold"), ("yb", "normal")]
+
+    def test_heads(self):
+        h = dr._dash_gt_head
+        assert h("col 5", ":") == ("colfill", 5)
+        assert h("col 255", ":") == ("colfill", 255)
+        assert h("col 256", ":") == ("frame",)
+        assert h("col", ":") == ("frame",)
+
+    def test_no_text_draws_nothing(self):
+        # dash's own, not measured: with no text the repeat would never
+        # reach the column, so nothing is added.
+        assert dr._dash_graph_text("a{col 5:}b")[0] == "ab"

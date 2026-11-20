@@ -1193,6 +1193,9 @@ and now matches Stata.
   scheme (`color p1 navy` alone, with no `#include`) is refused as twoway
   refuses it: its four "not found in scheme" notes, then "option seriesid()
   not allowed", r(198). dash drew the graph and said nothing.
+- Fixed (D80 batch 6): `{col #:text}` in a graph's text repeats the text,
+  whole, until the next column is # or past it, as twoway draws it
+  (`title("{stSymbol:a} {col 5:x}")` is "α xx"); dash drew it as typed.
 
 ### New in WP-51
 

@@ -58913,7 +58913,9 @@ def _dash_gt_smcl_head(h, term):
       the same with ``"r"`` (the odd blank on the left), ``{right:``
       ``("center", None, "right")`` (the text ends at column 254;
       ``{right #:`` is drawn as typed); ``{col #}`` ``("col", #)``, blanks
-      to column # (never back).
+      to column # (never back); ``{col #:`` ``("colfill", #)``, the text
+      repeated whole until the next column is # or past it, none when it
+      already is (S3 batch 6, D80: marker_fidelity_truth.json X01-X15).
     * ``{cmd:`` ``{hi:`` and a link's ``{browse u:`` ``{help x:``
       ``{stata c:`` ``("pass",)``: the text in the enclosing style;
       ``{cmd}`` ``{hi}`` ``("drop",)``: nothing.
@@ -58966,9 +58968,9 @@ def _dash_gt_smcl_head(h, term):
             return typed
         return ("dup", count)
     if kind == "col":
-        if term != "}" or count is None:
+        if count is None:
             return typed
-        return ("col", count)
+        return ("col", count) if term == "}" else ("colfill", count)
     if term != ":":
         return typed
     return ("center", count, {"center": "c", "rcenter": "r"}.get(kind, kind))
@@ -59004,7 +59006,8 @@ def _dash_graph_text_runs(line, flags=None, wrap=True):
     next tag opens, closes or is set (measured 08oct2026: ``a{c 0}b{bf:c}d``
     draws ``a``, bold ``c``, ``d``).  The SMCL directives of
     ``_DASH_GT_SMCL`` are expanded as twoway draws them (WP-31 E9,
-    ``_dash_gt_smcl_head``): ``{dup #:t}`` repeats t's runs, ``{center:t}``
+    ``_dash_gt_smcl_head``): ``{dup #:t}`` repeats t's runs, ``{col #:t}``
+    repeats them up to column #, ``{center:t}``
     and ``{rcenter:t}`` pad t to the middle of what is left of the
     254-column line, ``{right:t}`` to its end, ``{col #}`` to column #, a link's
     quoted argument may hold ``:``.  The expansions of one line add at most
@@ -59122,11 +59125,14 @@ def _dash_graph_text_runs(line, flags=None, wrap=True):
                 extra = None
                 if kind == "dup" and p in closed:
                     extra = ("dup", len(out), tot, act[1])
+                elif kind == "colfill" and p in closed:
+                    # How many copies are known once the text's length is.
+                    extra = ("colfill", len(out), tot, act[1])
                 elif kind == "center" and p in closed:
                     extra = ("center", len(out), tot, act[1], act[2])
                     out.append((state, ""))
                 if p in closed and kind in ("open", "pass", "dup",
-                                            "center"):
+                                            "colfill", "center"):
                     frames.append((state, False, extra))
                     cut = False
                 elif p in closed:
@@ -59155,6 +59161,14 @@ def _dash_graph_text_runs(line, flags=None, wrap=True):
                 lit = "}"
             else:
                 cut = False
+            if extra is not None and extra[0] == "colfill":
+                # {col #:t}: t whole, until the next column, past what is
+                # already written, is # or beyond (none when it is).
+                _, i0, t0, want = extra
+                size = tot - t0
+                need = want - 1 - _dash_gt_column(t0)
+                times = -(-need // size) if size and need > 0 else 0
+                extra = ("dup", i0, t0, times)
             if extra is not None and extra[0] == "dup":
                 _, i0, t0, times = extra
                 seg = out[i0:]

@@ -6911,9 +6911,11 @@ is left of the line and {cmd:{c -(}center }{it:#}{cmd::}{it:text}{cmd:{c )-}}
 in {it:#} columns, {cmd:{c -(}rcenter:} likewise with an odd blank on
 the left, {cmd:{c -(}right:}{it:text}{cmd:{c )-}} ends the text at column
 254 and {cmd:{c -(}col }{it:#}{cmd:{c )-}} moves to column {it:#} (never
-back; {cmd:{c -(}col }{it:#}{cmd::}{it:text}{cmd:{c )-}}, which
-{cmd:twoway} draws as a repeat of its text (measured:
-{cmd:{c -(}col 5:x{c )-}} is xxx), is drawn as typed); the links {cmd:{c -(}browse{c )-}},
+back); {cmd:{c -(}col }{it:#}{cmd::}{it:text}{cmd:{c )-}} repeats the
+text, whole and with its markup read, until the next column is {it:#} or
+past it, and draws nothing when it already is
+({cmd:a{c -(}col 5:x{c )-}b} is axxxb, {cmd:a{c -(}col 4:xy{c )-}b} axyb,
+{cmd:abcdefghij{c -(}col 5:x{c )-}} abcdefghij); the links {cmd:{c -(}browse{c )-}},
 {cmd:{c -(}help{c )-}} and {cmd:{c -(}stata{c )-}} are their text after
 the colon, or their argument when they have none; and
 {cmd:{c -(}ccl }{it:name}{cmd:{c )-}} is {cmd:c(}{it:name}{cmd:)} -- in
@@ -8154,8 +8156,6 @@ line that cannot be read that way is named once, with its line number,
 and skipped.
 
 {pstd}
-{ul:A name that resolves to nothing.}  On a graph -- the one-line form, a
-{pstd}
 {ul:A file {cmd:twoway} refuses.}  On a graph, a scheme file of yours that
 holds none of {cmd:graphstyle graph}, a two-word {cmd:graphstyle} line,
 {cmd:plotregionstyle twoway} and a two-word {cmd:plotregionstyle} line, and
@@ -8172,6 +8172,8 @@ any file given to {cmd:dash build}'s and {cmd:dash serve}'s
 your own with {cmd:#include s2color}, or another shipped scheme, and write
 your changes below it.
 
+{pstd}
+{ul:A name that resolves to nothing.}  On a graph -- the one-line form, a
 registered graph, a layer's own {cmd:scheme()} -- a {cmd:scheme()} that
 is neither a shipped scheme, a {cmd:theme()} name nor a scheme Stata
 finds is drawn in {cmd:s2color} with {cmd:twoway}'s note,
