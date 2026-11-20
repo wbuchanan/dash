@@ -46133,7 +46133,8 @@ def _dash_legend_key_text(legend, calls, words, scheme, colour, *,
     ``dash_legend_keytext`` (Bokeh 3.8 and 3.9 draw each key text as a
     ``.bk-label`` DOM element).  margin() pads each text (every
     marginstyle form, ``_dash_margin_sides``), alignment() moves it by
-    twoway's measured share of its size, linegap() spreads its lines;
+    twoway's measured share of its size, linegap() spreads its lines
+    (between them only: a one-line text keeps its height);
     box frames it behind the text (``.bk-label::before``: the text's
     extent, one text size per line high, the line inside), in the
     scheme's text box fill and line or bcolor() (both), fcolor()/bfcolor()
@@ -46185,9 +46186,17 @@ def _dash_legend_key_text(legend, calls, words, scheme, colour, *,
                 em(max(0.0, sides[i]) * T.PT_PER_RS) for i in (3, 1, 2, 0)))
     if "linegap" in o:
         try:
-            gap = T.resolve_size(o["linegap"][0], "gap", 0.0, ref)
-            label.append("line-height:%.4g" % (1.0 + max(
-                0.0, min(500.0, gap)) / base_pt))
+            gap = max(0.0, min(500.0, T.resolve_size(
+                o["linegap"][0], "gap", 0.0, ref)))
+            label.append("line-height:%.4g" % (1.0 + gap / base_pt))
+            # S3 batch 7 (D80): twoway adds the gap between a text's
+            # lines only (legend_keyrow_truth.json lg5_cols1 pitch as
+            # s_cols1's; lg5_two_cols1 the lines 5 units further apart):
+            # the label takes back each line box's half-leading at its
+            # first line's top and last line's bottom, so a one-line text
+            # keeps its height and its place.
+            if gap > 0:
+                label.append("margin-block:%s" % em(-gap / 2))
         except (ValueError, TypeError):
             _dash_style_note("legend(%s)" % o["linegap"][1],
                              o["linegap"][0], "size")

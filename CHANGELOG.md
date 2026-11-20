@@ -1202,6 +1202,10 @@ and now matches Stata.
   `symysize()` high. Before, `symysize(6)` made every row of a scatter
   legend 6 units high, and a large marker made every marker's row as tall
   as itself.
+- Fixed (D80 batch 7): `legend(linegap())` adds its gap between a key text's
+  lines only, as twoway does, so a one-line key keeps its height and its
+  place; before, every key row was taller by the gap (`linegap(5)` made a
+  one-line row 5 units taller).
 
 ### New in WP-51
 

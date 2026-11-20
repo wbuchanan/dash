@@ -28,6 +28,9 @@ sys.path.insert(0, _HERE)
 with open(os.path.join(_HERE, "fixtures", "legend_box_truth.json"),
           encoding="utf-8") as _fh:
     _TRUTH = json.load(_fh)
+with open(os.path.join(_HERE, "fixtures", "legend_keyrow_truth.json"),
+          encoding="utf-8") as _fh:
+    _ROWS = json.load(_fh)
 
 import responsive_probe  # noqa: E402
 import test_by_axes_keys as bk  # noqa: E402
@@ -291,6 +294,42 @@ class TestKeyRowInChrome:
             for a, b in zip(its, its[1:]):
                 assert abs(b["item"][1] - a["item"][3] - rec["rowgap"]) \
                     <= 0.5, (rows, a, b)
+
+
+    def test_linegap(self, mode):
+        """S3 batch 7 (D80): linegap(5) adds 5 units between a key text's
+        lines and nothing to a one-line text: a one-line key row stays
+        its text's height and its text where it was, a two-line row is
+        two text sizes and the gap (legend_keyrow_truth.json lg5_cols1
+        against s_cols1: pitch 139.97 alike; lg5_two_cols1 against
+        two_cols1: the lines 244.04 apart, 144.05 more)."""
+        t = [y for _t, y in sorted(
+            (t["text"], t["y"]) for t in _ROWS["lg5_cols1"]["texts"]
+            if t["anchor"] == "start")]
+        b = [y for _t, y in sorted(
+            (t["text"], t["y"]) for t in _ROWS["s_cols1"]["texts"]
+            if t["anchor"] == "start")]
+        assert t == b
+        two = {t["text"]: t["y"] for t in _ROWS["lg5_two_cols1"]["texts"]}
+        assert abs(two["(mpg)"] - two["Mileage"] - _SIZE - 5 * 28.8) < 0.1
+        two_lab = 'label(1 "Mileage" "(mpg)")'
+        plain, gap, two0, two5 = _legends(
+            mode, "cols(1)", "cols(1) linegap(5)", "cols(1) " + two_lab,
+            "cols(1) linegap(5) " + two_lab)
+        g = 5 * 28.8 / _SIZE
+        for rec, ref in ((gap, plain), (two5, two0)):
+            for i, (it, it0) in enumerate(zip(rec["items"], ref["items"])):
+                fs = it["fs"]
+                h = it["item"][3] - it["item"][1]
+                lines = 2 if rec is two5 and i == 0 else 1
+                want = lines * fs + (lines - 1) * g * fs
+                assert abs(h - want) <= 0.6, (rec["name"], i, h, want)
+                if lines == 1:
+                    assert abs((it["base"] - it["item"][1])
+                               - (it0["base"] - it0["item"][1])) <= 0.5
+            for a, b in zip(rec["items"], rec["items"][1:]):
+                assert abs(b["item"][1] - a["item"][3] - rec["rowgap"]) \
+                    <= 0.5
 
 
 @pytest.mark.parametrize("mode", ("saved", "served"))

@@ -6046,8 +6046,9 @@ a text of a letter or two too, {cmd:bcolor()},
 {cmd:fcolor()}, {cmd:lcolor()}, {cmd:lwidth()} and {cmd:lpattern()}
 colour and line the frames (a dashed or dotted {cmd:lpattern()} draws no
 line, and without {cmd:box} they draw nothing), {cmd:margin()} pads each
-text, {cmd:alignment()} moves it in its frame, {cmd:linegap()} spreads
-its lines and {cmd:tstyle()} sizes and colours it ({cmd:size()} and
+text, {cmd:alignment()} moves it in its frame, {cmd:linegap()} adds its
+gap between its lines (a one-line text keeps its height) and
+{cmd:tstyle()} sizes and colours it ({cmd:size()} and
 {cmd:color()} winning), as in {cmd:twoway}; {cmd:justification()} is
 taken, as {cmd:twoway}'s key text box is its text's width.  The frames
 are the legend's stylesheet, which the toolbar's picture leaves out.

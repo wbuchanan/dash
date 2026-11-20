@@ -308,6 +308,18 @@ class TestKeyText:
         assert float(_em(_sheet(lg), "line-height")) == pytest.approx(
             want, rel=0.001)
 
+    def test_linegap_between_lines_only(self, mode):
+        """S3 batch 7 (D80): linegap(5) adds its gap between a key text's
+        lines only, so the label takes back half of it at each end (a
+        negative margin-block), and a one-line text keeps its height
+        (legend_keyrow_truth.json lg5_cols1 == s_cols1; lg5_two_cols1)."""
+        T = dr.OptionTranslator
+        _f, lg, _ = G._fig_legend(mode, G.THREE, "linegap(5)")
+        half = 5 * T.PT_PER_RS / _font_pt(lg) / 2
+        assert _em(_sheet(lg), "margin-block") == "%.4gem" % -half
+        _f, lg, _ = G._fig_legend(mode, G.THREE, "margin(large)")
+        assert _em(_sheet(lg), "margin-block") is None
+
     def test_by_cell(self, mode):
         """by()'s legend cell carries the key-text sheet."""
         figs = G.tp._figures_in(mode, G.tp._spec(
