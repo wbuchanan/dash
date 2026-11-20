@@ -783,7 +783,12 @@ _SAVED_DIGEST = (
     # old -> new: b0841b0 -> f873313: S3 batch 6's lpolyci refit line
     # (bugs-area: a99bd41 -> e62a5ce alone) merged onto the rarea filter
     # code; refit and filter JS text only, the same under both Pythons.
-    "f8733139c796543136d12458f6c1acbd48cfa4a04ddb83454d256f66162e76b1")
+    # old -> new: f873313 -> 08a539b: S3 batch 5's axis room (bugs-axisroom:
+    # the plot-region margin's second axis and legend room, and the width
+    # scale's less field for BokehJS's axis padding; a99bd41 -> 5ab4405
+    # alone) merged onto batch 6's filter and refit code; the same under
+    # both Pythons.
+    "08a539b09beed343cc73f78012e23867ace7b3730541f388ab280efb885ce325")
 
 
 # ===========================================================================

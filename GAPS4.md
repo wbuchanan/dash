@@ -514,7 +514,7 @@ One line per row, rewritten in place by the item's closing commit; test/test_tra
 - **ST-17 Tracked:** Closed in WP-45, BUGS.md "Scheme directives read but not drawn: clockdir p/p#, title textboxstyle, legend_col_gap, title clocks 2-4/8-10; a scheme name must not be a path; files over 1 MB or linked out are skipped", commit 220746f.
 - **ST-10 Tracked:** Closed in WP-45, BUGS.md "A shipped-name scheme placed before BASE (adopath ++) is ignored; dash always uses its own translation", commit 07f40c5.
 - **ST-16 Tracked:** Closed in WP-45, BUGS.md "An unknown scheme() is refused r(198) where twoway notes and draws s2color", commit 2ea6867.
-- **GW-6 Tracked:** Partly closed in WP-45 (section 45-04, commit 981648e): the scheme's graph margin is drawn round every graph, a by() array and a graph at its xsize()/ysize() box included, in the graph region's fill, the graph region's outline is stroked as twoway strokes it, and no figure keeps a border of Bokeh's own (min_border 0); open: an axis's room under scale() (BUGS.md "An axis's room under scale() keeps about 5 px that twoway's does not").
+- **GW-6 Tracked:** Closed in WP-45, BUGS.md "An axis's room under scale() keeps about 5 px that twoway's does not", commit 614ca346.
 - **ST-21 Tracked:** Closed in WP-45, BUGS.md "plotregion(lalign()) is named and the plot-region margin is taken as a share of the frame where twoway's is a share of the graph", commit 1cc2c71.
 - **VF-4 Tracked:** Closed in WP-45, BUGS.md "Five corpus guard examples draw text, marker or line sizes unlike twoway's", commit 4ae98866.
 - **GW-1 Tracked:** Closed in WP-45, BUGS.md "xsize()/ysize() with units (10cm, 3in, 200pt) are ignored with a note that leaks 'None'", commit f89a739.
