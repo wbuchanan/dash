@@ -1046,6 +1046,9 @@ and now matches Stata.
   `lpattern()`.
 - Fixed (D80 batch 1): `legend(ring(x))` prints twoway's two notes twice, as twoway does,
   before `position()`'s note when both are given.
+- Fixed: `recast()` of several words is read as twoway reads it:
+  `recast(line bar area)` draws `area`, `recast(bar line)` is noted as
+  `linebar`, and the notes are printed once per y.
 
 ### New in WP-51
 

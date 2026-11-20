@@ -50,8 +50,8 @@
     "pcspike"
    ]
   },
-  "dash_commit": "56626e3704b20a866362e21bff69504a2b74c991",
-  "extracted": " 9 Nov 2026",
+  "dash_commit": "a6539ec1adc38d643dbad3d0d92327cefd87316f",
+  "extracted": "20 Nov 2026",
   "scheme": "stcolor",
   "source": "scripts/extract_recast_truth.do",
   "stata_version": "19.5"
@@ -70,11 +70,50 @@
    "lines": [],
    "rc": 0
   },
+  "B-2scarea": {
+   "cmd": "twoway scatter y y2 x, recast(area)",
+   "counts": {
+    "circle": 0,
+    "line": 282,
+    "path": 2,
+    "polygon": 0,
+    "rect": 11
+   },
+   "equal_to": "",
+   "lines": [],
+   "rc": 0
+  },
   "B-2scatter": {
    "cmd": "twoway scatter y y2 x",
    "counts": {
     "circle": 36,
     "line": 291,
+    "path": 0,
+    "polygon": 0,
+    "rect": 7
+   },
+   "equal_to": "",
+   "lines": [],
+   "rc": 0
+  },
+  "B-3scarea": {
+   "cmd": "twoway scatter y y2 y3 x, recast(area)",
+   "counts": {
+    "circle": 0,
+    "line": 327,
+    "path": 3,
+    "polygon": 0,
+    "rect": 13
+   },
+   "equal_to": "",
+   "lines": [],
+   "rc": 0
+  },
+  "B-3scatter": {
+   "cmd": "twoway scatter y y2 y3 x",
+   "counts": {
+    "circle": 54,
+    "line": 339,
     "path": 0,
     "polygon": 0,
     "rect": 7
@@ -219,6 +258,19 @@
     "circle": 0,
     "line": 308,
     "path": 0,
+    "polygon": 0,
+    "rect": 5
+   },
+   "equal_to": "",
+   "lines": [],
+   "rc": 0
+  },
+  "B-scarea": {
+   "cmd": "twoway scatter y x, recast(area)",
+   "counts": {
+    "circle": 0,
+    "line": 402,
+    "path": 1,
     "polygon": 0,
     "rect": 5
    },
@@ -2248,6 +2300,391 @@
    },
    "equal_to": "",
    "lines": [],
+   "rc": 0
+  },
+  "RM-aa-1": {
+   "cmd": "twoway scatter y x, recast(area area)",
+   "counts": {
+    "circle": 16,
+    "line": 402,
+    "path": 0,
+    "polygon": 0,
+    "rect": 5
+   },
+   "equal_to": "B-scatter",
+   "lines": [
+    "(note:  named style area area not found in class yxtype, default attributes",
+    "(note:  yxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "RM-bl-1": {
+   "cmd": "twoway scatter y x, recast(bar line)",
+   "counts": {
+    "circle": 16,
+    "line": 402,
+    "path": 0,
+    "polygon": 0,
+    "rect": 5
+   },
+   "equal_to": "B-scatter",
+   "lines": [
+    "(note:  named style linebar not found in class yxtype, default attributes",
+    "(note:  yxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "RM-bll-1": {
+   "cmd": "twoway scatter y x, recast(bar line line)",
+   "counts": {
+    "circle": 0,
+    "line": 402,
+    "path": 1,
+    "polygon": 0,
+    "rect": 5
+   },
+   "equal_to": "B-line",
+   "lines": [],
+   "rc": 0
+  },
+  "RM-bog-2": {
+   "cmd": "twoway scatter y y2 x, recast(bogus)",
+   "counts": {
+    "circle": 36,
+    "line": 291,
+    "path": 0,
+    "polygon": 0,
+    "rect": 7
+   },
+   "equal_to": "B-2scatter",
+   "lines": [
+    "(note:  named style bogus not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "RM-fn-bl": {
+   "cmd": "twoway function y=x, range(1 5) recast(bar line)",
+   "counts": {
+    "circle": 0,
+    "line": 402,
+    "path": 1,
+    "polygon": 0,
+    "rect": 5
+   },
+   "equal_to": "B-function",
+   "lines": [
+    "(note:  named style linebar not found in class functiontype, default",
+    "(note:  functiontype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "RM-fn-lf": {
+   "cmd": "twoway function y=x, range(1 5) recast(line function)",
+   "counts": {
+    "circle": 0,
+    "line": 402,
+    "path": 1,
+    "polygon": 0,
+    "rect": 5
+   },
+   "equal_to": "B-function",
+   "lines": [],
+   "rc": 0
+  },
+  "RM-la-1": {
+   "cmd": "twoway scatter y x, recast(line area)",
+   "counts": {
+    "circle": 0,
+    "line": 402,
+    "path": 1,
+    "polygon": 0,
+    "rect": 5
+   },
+   "equal_to": "B-scarea",
+   "lines": [],
+   "rc": 0
+  },
+  "RM-lb-1": {
+   "cmd": "twoway scatter y x, recast(line bar)",
+   "counts": {
+    "circle": 16,
+    "line": 402,
+    "path": 0,
+    "polygon": 0,
+    "rect": 5
+   },
+   "equal_to": "B-scatter",
+   "lines": [
+    "(note:  named style linebar not found in class yxtype, default attributes",
+    "(note:  yxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "RM-lb-2": {
+   "cmd": "twoway scatter y y2 x, recast(line bar)",
+   "counts": {
+    "circle": 36,
+    "line": 291,
+    "path": 0,
+    "polygon": 0,
+    "rect": 7
+   },
+   "equal_to": "B-2scatter",
+   "lines": [
+    "(note:  named style linebar not found in class yxtype, default attributes",
+    "(note:  yxtype not found in scheme, default attributes used)",
+    "(note:  named style linebar not found in class yxtype, default attributes",
+    "(note:  yxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "RM-lb-3": {
+   "cmd": "twoway scatter y y2 y3 x, recast(line bar)",
+   "counts": {
+    "circle": 54,
+    "line": 339,
+    "path": 0,
+    "polygon": 0,
+    "rect": 7
+   },
+   "equal_to": "B-3scatter",
+   "lines": [
+    "(note:  named style linebar not found in class yxtype, default attributes",
+    "(note:  yxtype not found in scheme, default attributes used)",
+    "(note:  named style linebar not found in class yxtype, default attributes",
+    "(note:  yxtype not found in scheme, default attributes used)",
+    "(note:  named style linebar not found in class yxtype, default attributes",
+    "(note:  yxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "RM-lba-1": {
+   "cmd": "twoway scatter y x, recast(line bar area)",
+   "counts": {
+    "circle": 0,
+    "line": 402,
+    "path": 1,
+    "polygon": 0,
+    "rect": 5
+   },
+   "equal_to": "B-scarea",
+   "lines": [],
+   "rc": 0
+  },
+  "RM-lba-2": {
+   "cmd": "twoway scatter y y2 x, recast(line bar area)",
+   "counts": {
+    "circle": 0,
+    "line": 282,
+    "path": 2,
+    "polygon": 0,
+    "rect": 11
+   },
+   "equal_to": "B-2scarea",
+   "lines": [],
+   "rc": 0
+  },
+  "RM-lba-3": {
+   "cmd": "twoway scatter y y2 y3 x, recast(line bar area)",
+   "counts": {
+    "circle": 0,
+    "line": 327,
+    "path": 3,
+    "polygon": 0,
+    "rect": 13
+   },
+   "equal_to": "B-3scarea",
+   "lines": [],
+   "rc": 0
+  },
+  "RM-lbas-1": {
+   "cmd": "twoway scatter y x, recast(line bar area spike)",
+   "counts": {
+    "circle": 16,
+    "line": 402,
+    "path": 0,
+    "polygon": 0,
+    "rect": 5
+   },
+   "equal_to": "B-scatter",
+   "lines": [
+    "(note:  named style area spike not found in class yxtype, default attributes",
+    "(note:  yxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "RM-lbog-1": {
+   "cmd": "twoway scatter y x, recast(line bogus)",
+   "counts": {
+    "circle": 16,
+    "line": 402,
+    "path": 0,
+    "polygon": 0,
+    "rect": 5
+   },
+   "equal_to": "B-scatter",
+   "lines": [
+    "(note:  named style bogus not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "RM-lbs-1": {
+   "cmd": "twoway scatter y x, recast(line bar scatter)",
+   "counts": {
+    "circle": 16,
+    "line": 402,
+    "path": 0,
+    "polygon": 0,
+    "rect": 5
+   },
+   "equal_to": "B-scatter",
+   "lines": [
+    "(note:  named style scatterlinebar not found in class yxtype, default",
+    "(note:  yxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "RM-lcb-2": {
+   "cmd": "twoway scatter y y2 x, recast(line connected bar)",
+   "counts": {
+    "circle": 36,
+    "line": 291,
+    "path": 0,
+    "polygon": 0,
+    "rect": 7
+   },
+   "equal_to": "B-2scatter",
+   "lines": [
+    "(note:  named style lineconnectedbar not found in class yxtype, default",
+    "(note:  yxtype not found in scheme, default attributes used)",
+    "(note:  named style lineconnectedbar not found in class yxtype, default",
+    "(note:  yxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "RM-lil-1": {
+   "cmd": "twoway scatter y x, recast(li line)",
+   "counts": {
+    "circle": 0,
+    "line": 402,
+    "path": 1,
+    "polygon": 0,
+    "rect": 5
+   },
+   "equal_to": "B-line",
+   "lines": [],
+   "rc": 0
+  },
+  "RM-llb-1": {
+   "cmd": "twoway scatter y x, recast(line line bar)",
+   "counts": {
+    "circle": 0,
+    "line": 402,
+    "path": 1,
+    "polygon": 0,
+    "rect": 5
+   },
+   "equal_to": "B-line",
+   "lines": [],
+   "rc": 0
+  },
+  "RM-lli-1": {
+   "cmd": "twoway scatter y x, recast(line li)",
+   "counts": {
+    "circle": 16,
+    "line": 402,
+    "path": 0,
+    "polygon": 0,
+    "rect": 5
+   },
+   "equal_to": "B-scatter",
+   "lines": [
+    "(note:  named style li not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "RM-lll-1": {
+   "cmd": "twoway scatter y x, recast(line line line)",
+   "counts": {
+    "circle": 16,
+    "line": 402,
+    "path": 0,
+    "polygon": 0,
+    "rect": 5
+   },
+   "equal_to": "B-scatter",
+   "lines": [
+    "(note:  named style line line not found in class yxtype, default attributes",
+    "(note:  yxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "RM-ln-bl": {
+   "cmd": "twoway line y x, recast(bar line)",
+   "counts": {
+    "circle": 16,
+    "line": 402,
+    "path": 0,
+    "polygon": 0,
+    "rect": 5
+   },
+   "equal_to": "B-scatter",
+   "lines": [
+    "(note:  named style linebar not found in class yxtype, default attributes",
+    "(note:  yxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "RM-scsc-1": {
+   "cmd": "twoway scatter y x, recast(sc sc)",
+   "counts": {
+    "circle": 16,
+    "line": 402,
+    "path": 0,
+    "polygon": 0,
+    "rect": 5
+   },
+   "equal_to": "B-scatter",
+   "lines": [
+    "(note:  named style sc not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "RM-ssl-1": {
+   "cmd": "twoway scatter y x, recast(scatter scatter line)",
+   "counts": {
+    "circle": 16,
+    "line": 402,
+    "path": 0,
+    "polygon": 0,
+    "rect": 5
+   },
+   "equal_to": "B-scatter",
+   "lines": [],
+   "rc": 0
+  },
+  "RM-ts-lb": {
+   "cmd": "twoway tsline y y2, recast(line bar)",
+   "counts": {
+    "circle": 36,
+    "line": 291,
+    "path": 0,
+    "polygon": 0,
+    "rect": 7
+   },
+   "equal_to": "",
+   "lines": [
+    "(note:  named style linebar not found in class yxtype, default attributes",
+    "(note:  yxtype not found in scheme, default attributes used)",
+    "(note:  named style linebar not found in class yxtype, default attributes",
+    "(note:  yxtype not found in scheme, default attributes used)"
+   ],
    "rc": 0
   },
   "SP-LINE": {

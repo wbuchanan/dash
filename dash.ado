@@ -4098,6 +4098,54 @@ program define _dash_recast_opt, sclass
     else if "`_rc_class'" == "y2xtype" local _sp "`_sp_rng' scatter:7 line:4 connected:9 bar:3 area:4 spike:5 dropline:8 dot:3"
     else if "`_rc_class'" == "functiontype" local _sp "`_sp_yx' function:8"
     else local _sp "`_sp_yx'"
+    // A value of several words on a yx or function source is read as
+    // twoway's view reads it (D80 batch 1; recast_truth.json RM-, measured
+    // 20nov2026): scatter, line, connected and bar, at the minimums above,
+    // each take their first copy, and every other word and every second
+    // copy is kept as typed.  The kept words, one blank between them, are
+    // the name, read in full: recast(line bar area) draws area in silence,
+    // recast(line li) is the unknown name li.  With none kept, the words
+    // taken are the name run together in the order scatter, line,
+    // connected, bar (recast(bar line) is the unknown name linebar), or
+    // the one taken (recast(line line bar) draws line).
+    local _rc_multi 0
+    local _rc_mname ""
+    mata: st_local("_rc_nw", strofreal(cols(tokens(st_local("_rc_r")))))
+    if inlist("`_rc_class'", "yxtype", "functiontype") & `_rc_nw' > 1 {
+        local _rc_multi 1
+        local _rc_set ""
+        mata: _rc_w = tokens(st_local("_rc_r"))
+        mata: _rc_k = J(1, 0, "")
+        forvalues _ri = 1/`_rc_nw' {
+            local _rc_fl ""
+            foreach _e in scatter:2 line:2 connected:2 bar:1 {
+                gettoken _n _m : _e, parse(":")
+                local _m = substr("`_m'", 2, .)
+                mata: st_local("_hit", strofreal(strlen(_rc_w[`_ri']) >= `_m' & _rc_w[`_ri'] == substr("`_n'", 1, strlen(_rc_w[`_ri']))))
+                if `_hit' local _rc_fl "`_n'"
+            }
+            if "`_rc_fl'" != "" & !`: list _rc_fl in _rc_set' local _rc_set "`_rc_set' `_rc_fl'"
+            else mata: _rc_k = _rc_k, _rc_w[`_ri']
+        }
+        mata: st_local("_rc_nk", strofreal(cols(_rc_k)))
+        if `_rc_nk' {
+            mata: st_local("_rc_v", invtokens(_rc_k))
+            local _rc_full "`_yx'"
+            if "`_rc_class'" == "functiontype" local _rc_full "`_rc_full' function"
+            foreach _n of local _rc_full {
+                mata: st_local("_hit", strofreal(st_local("_rc_v") == "`_n'"))
+                if `_hit' local _rc_mname "`_n'"
+            }
+        }
+        else {
+            local _rc_v ""
+            foreach _n in scatter line connected bar {
+                if `: list _n in _rc_set' local _rc_v "`_rc_v'`_n'"
+            }
+            if `: word count `_rc_set'' == 1 local _rc_mname "`_rc_v'"
+        }
+        capture mata: mata drop _rc_w _rc_k
+    }
     // y2xtype reads a repeated yx name whole, one unknown name (rline
     // recast(line line): the two notes and rspike); a repeated range name
     // is that name (recast(rline rline)); recast_truth.json RH11-06..08.
@@ -4112,11 +4160,11 @@ program define _dash_recast_opt, sclass
         }
         if !`_rc_rng' mata: st_local("_rc_v", st_local("_rc_r"))
     }
-    local _rc_name ""
+    local _rc_name "`_rc_mname'"
     mata: st_local("_rb", strofreal(st_local("_rc_v") == "rbarm"))
     if `_rb' & "`_rc_class'" == "y2xtype" local _rc_name rbar
     foreach _e of local _sp {
-        if "`_rc_name'" != "" continue, break
+        if "`_rc_name'" != "" | `_rc_multi' continue, break
         gettoken _n _m : _e, parse(":")
         local _m = substr("`_m'", 2, .)
         mata: st_local("_hit", strofreal(strlen(st_local("_rc_v")) >= `_m' & st_local("_rc_v") == substr("`_n'", 1, strlen(st_local("_rc_v")))))
@@ -7854,10 +7902,16 @@ program define _dash_process_segment, rclass
         local _rc_cls "`s(_recast_class)'"
         _dash_hz_check "`ptype'" "`_rc_target'" "`_rc_kind'" `_hz_s' `_hz_t'
         // An unknown recast name's two class notes, once the flags are
-        // taken (_dash_recast_opt).
+        // taken (_dash_recast_opt): on a yx source once per y, as twoway
+        // prints them (D80 batch 1; recast_truth.json RM-lb-2, RM-lb-3,
+        // RM-bog-2, RM-ts-lb, SP-ls).
         if "`_rc_cls'" != "" {
-            mata: _dash_note("named style ", st_strscalar("`_rc_un'"), " not found in class `_rc_cls', default attributes used")
-            mata: _dash_note("`_rc_cls' not found in scheme, default attributes used", "", "")
+            local _rc_nn 1
+            if "`_rc_cls'" == "yxtype" & `"`yvarlist'"' != "" local _rc_nn : word count `yvarlist'
+            forvalues _rci = 1/`_rc_nn' {
+                mata: _dash_note("named style ", st_strscalar("`_rc_un'"), " not found in class `_rc_cls', default attributes used")
+                mata: _dash_note("`_rc_cls' not found in scheme, default attributes used", "", "")
+            }
         }
         // A bar named by an abbreviation of bar is drawn in the plain p#
         // style, as twoway draws it (its type suffix is empty: D-46-01.d;

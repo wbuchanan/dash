@@ -12,6 +12,8 @@
 *                 stroke-width of each outlined rect in a plot colour
 *                 (not the white frames), distinct, in SVG units.
 *                 RH11-06..08: a repeated name on a range source.
+*                 RM-: a value of several words on a yx or function
+*                 source (D80 batch 1).
 *                 The RB-, RH5- and RH8- rows (WP-46 46-02) also yrange
 *                 and xrange (.Graph's plot-region scale, curmin and
 *                 curmax), ylabels and xlabels (svg_truth's axis
@@ -78,6 +80,7 @@ program _rc_data
         quietly replace y = `: word `i' of `ys'' in `i'
     }
     generate double y2 = y + 3
+    generate double y3 = y + 5
     generate double t  = 9 - _n
     quietly tsset t
 end
@@ -130,6 +133,10 @@ _rc_probe B-2line     "twoway line y y2 x"
 _rc_probe B-2scatter  "twoway scatter y y2 x"
 _rc_probe B-dot       "twoway dot y x"
 _rc_probe B-function  "twoway function y=x, range(1 5)"
+_rc_probe B-3scatter  "twoway scatter y y2 y3 x"
+_rc_probe B-scarea    "twoway scatter y x, recast(area)"
+_rc_probe B-2scarea   "twoway scatter y y2 x, recast(area)"
+_rc_probe B-3scarea   "twoway scatter y y2 y3 x, recast(area)"
 * Within a class: the target's drawing.
 _rc_probe W-sc-line     "twoway scatter y x, recast(line)"
 _rc_probe W-li-scatter  "twoway line y x, recast(scatter)"
@@ -232,6 +239,38 @@ quietly set obs 3
 generate y = _n
 _rc_probe RH5-06 "twoway histogram y, recast(area)"
 _rc_probe RH5-07 "twoway histogram y, recast(dropline)"
+* D80 batch 1 (BUGS.md "recast() with two different yx names on a two-y
+* layer ..."): a value of several words on a yx or function source.
+* scatter, line, connected and bar (twoway's sc, li, co, b) each take
+* their first copy; every other word, and a second copy, is kept as
+* typed, the kept words one name read in full, else the words taken run
+* together in the order scatter line connected bar.
+_rc_data
+_rc_probe RM-lb-1   "twoway scatter y x, recast(line bar)"
+_rc_probe RM-lb-2   "twoway scatter y y2 x, recast(line bar)"
+_rc_probe RM-lb-3   "twoway scatter y y2 y3 x, recast(line bar)"
+_rc_probe RM-bl-1   "twoway scatter y x, recast(bar line)"
+_rc_probe RM-lba-1  "twoway scatter y x, recast(line bar area)"
+_rc_probe RM-lba-2  "twoway scatter y y2 x, recast(line bar area)"
+_rc_probe RM-lba-3  "twoway scatter y y2 y3 x, recast(line bar area)"
+_rc_probe RM-la-1   "twoway scatter y x, recast(line area)"
+_rc_probe RM-llb-1  "twoway scatter y x, recast(line line bar)"
+_rc_probe RM-bll-1  "twoway scatter y x, recast(bar line line)"
+_rc_probe RM-ssl-1  "twoway scatter y x, recast(scatter scatter line)"
+_rc_probe RM-lll-1  "twoway scatter y x, recast(line line line)"
+_rc_probe RM-lli-1  "twoway scatter y x, recast(line li)"
+_rc_probe RM-lil-1  "twoway scatter y x, recast(li line)"
+_rc_probe RM-scsc-1 "twoway scatter y x, recast(sc sc)"
+_rc_probe RM-lbs-1  "twoway scatter y x, recast(line bar scatter)"
+_rc_probe RM-lcb-2  "twoway scatter y y2 x, recast(line connected bar)"
+_rc_probe RM-lbas-1 "twoway scatter y x, recast(line bar area spike)"
+_rc_probe RM-aa-1   "twoway scatter y x, recast(area area)"
+_rc_probe RM-lbog-1 "twoway scatter y x, recast(line bogus)"
+_rc_probe RM-ln-bl  "twoway line y x, recast(bar line)"
+_rc_probe RM-bog-2  "twoway scatter y y2 x, recast(bogus)"
+_rc_probe RM-ts-lb  "twoway tsline y y2, recast(line bar)"
+_rc_probe RM-fn-bl  "twoway function y=x, range(1 5) recast(bar line)"
+_rc_probe RM-fn-lf  "twoway function y=x, range(1 5) recast(line function)"
 file close `rh'
 file close `ah'
 
@@ -244,10 +283,16 @@ base = Macro.getLocal("sysbase")
 sys.path.insert(0, os.path.join(repo, "scripts"))
 import svg_truth
 
+_IDS = re.compile(r"\b(path|clipPath|pattern|linearGradient|mask)_[A-Za-z]{8}\b")
+
 def _body(path):
+    # The ids graph export draws at random per export (path_XXXXXXXX,
+    # clipPath_XXXXXXXX: an area's outline) made one, so two exports of
+    # one area picture are equal (D80 batch 1; as extract_noted_option_
+    # truth.do reads them).
     with open(path, encoding="utf-8") as fh:
         text = fh.read()
-    return re.sub(r"<desc>.*?</desc>", "", text, flags=re.S)
+    return _IDS.sub("ID", re.sub(r"<desc>.*?</desc>", "", text, flags=re.S))
 
 def _counts(path):
     b = _body(path)

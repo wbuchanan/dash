@@ -4429,6 +4429,31 @@ if "`bad'" != "" local nfail = `nfail' + 1
 if "`bad'" != "" display as error "RC-08 FAIL:`bad'"
 else display as text "RC-08 PASS: recast() is one value for every y"
 
+// S3B1-3 (D80 batch 1): recast() of several words on a yx source draws
+// what twoway draws (recast_truth.json RM-: equal_to): the one name kept
+// (line bar area, area; RM-lba-1, RM-lba-2), the one taken (line line
+// bar, line; RM-llb-1, RM-bll-1; scatter scatter line, scatter; RM-ssl-1),
+// else scatter (line bar; RM-lb-1, RM-lb-2).
+local bad ""
+foreach c in "turn|line bar area|area" "|line bar area|area" "|line line bar|line" ///
+        "|bar line line|line" "|scatter scatter line|scatter" "turn|line bar|scatter" {
+    gettoken y2 c : c, parse("|")
+    if "`y2'" == "|" local y2 ""
+    else gettoken bar c : c, parse("|")
+    gettoken w c : c, parse("|")
+    gettoken bar tg : c, parse("|")
+    _ztp_run `"dash scatter mpg `y2' weight, recast(`w') name(zqtp)"' "`logfile'"
+    local rc = r(rc)
+    _zrc_spec `"{`q'type`q':`q'`tg'`q'"'
+    if `rc' | !r(found) local bad "`bad' `w'/`y2'"
+    _ztp_logged "`logfile'" "not found in class"
+    if r(found) & "`tg'" != "scatter" local bad "`bad' `w'/`y2'/noted"
+}
+if "`bad'" != "" local faillist "`faillist' S3B1-3"
+if "`bad'" != "" local nfail = `nfail' + 1
+if "`bad'" != "" display as error "S3B1-3 FAIL:`bad'"
+else display as text "S3B1-3 PASS: recast() of several words draws the type twoway draws"
+
 // RC-09: tsline recast joins in time order.
 quietly tsset t
 _ztp_run `"dash tsline mpg, recast(connected) name(zqtp)"' "`logfile'"
@@ -5767,13 +5792,17 @@ else display as text "Q4902-5 PASS: no named-style note where twoway prints none
 // S3B1-1 (D80 batch 1, BUGS.md "legend(ring(x)) prints twoway's two
 // gridringstyle notes once; twoway prints them twice"): legend(ring(x))
 // prints twoway's two gridringstyle lines twice, the pair before
-// position()'s clockdir note each time: dash's "not found in" note lines,
-// in order, against noted_option_truth.json's lt25 twoway_notes (L_ring_*).
+// position()'s clockdir note each time.  S3B1-2 (BUGS.md "recast() with
+// two different yx names on a two-y layer ..."): recast() of several
+// words prints twoway's spelling (the words taken run together, or the
+// words kept), once per y, and nothing where twoway draws a named type.
+// Each is dash's "not found in" note lines, in order, against
+// noted_option_truth.json's lt25 twoway_notes (L_ring_*, RC_*).
 python:
 import json as _s3b1_json
 from sfi import Macro as _s3b1_M
 _s3b1_fx = _s3b1_json.load(open("fixtures/noted_option_truth.json", encoding="utf-8"))["lt25"]
-_s3b1_k = [k for k in sorted(_s3b1_fx) if k.startswith("L_ring_")]
+_s3b1_k = [k for k in sorted(_s3b1_fx) if k.startswith(("L_ring_", "RC_"))]
 _s3b1_M.setLocal("s3b1_n", str(len(_s3b1_k)))
 for _i, _k in enumerate(_s3b1_k, 1):
     _s3b1_M.setLocal("s3b1_key%d" % _i, _k)
@@ -5804,11 +5833,15 @@ quietly tsset t
 local s3b1_ls = c(linesize)
 set linesize 255
 local s3b1_bad1 ""
+local s3b1_bad2 ""
 forvalues i = 1/`s3b1_n' {
     _ztp_run `"dash `macval(s3b1_cmd`i')' name(zqtp)"' "`logfile'"
     local rc = r(rc)
     python: _s3b1_M.setLocal("s3b1_ok", _s3b1_same(_s3b1_M.getLocal("logfile"), _s3b1_M.getLocal("s3b1_key`i'")))
-    if `rc' | !`s3b1_ok' local s3b1_bad1 "`s3b1_bad1' `s3b1_key`i''"
+    if `rc' | !`s3b1_ok' {
+        if substr("`s3b1_key`i''", 1, 2) == "L_" local s3b1_bad1 "`s3b1_bad1' `s3b1_key`i''"
+        else local s3b1_bad2 "`s3b1_bad2' `s3b1_key`i''"
+    }
 }
 set linesize `s3b1_ls'
 capture dash clear
@@ -5820,6 +5853,12 @@ if "`s3b1_bad1'" != "" {
     display as error "S3B1-1 FAIL: the notes are not twoway's lines, in order:`s3b1_bad1'"
 }
 else display as text "S3B1-1 PASS: legend(ring(x)) prints twoway's two lines twice, before position()'s note"
+if "`s3b1_bad2'" != "" {
+    local nfail = `nfail' + 1
+    local faillist "`faillist' S3B1-2"
+    display as error "S3B1-2 FAIL: the notes are not twoway's lines, in order:`s3b1_bad2'"
+}
+else display as text "S3B1-2 PASS: recast() of several words prints twoway's spelling, once per y"
 
 // ----------------------------------------------------------------
 // Summary

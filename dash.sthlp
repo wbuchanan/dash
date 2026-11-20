@@ -4989,10 +4989,19 @@ segments as the type named.  The
 spellings are {cmd:twoway}'s, case and all; a name outside the source's
 class prints {cmd:twoway}'s two notes and falls back -- a yx type to
 {cmd:scatter}, a range type to {cmd:rspike}, a {cmd:pc} type to
-{cmd:pcspike}, {cmd:function} to its own line.  A range source or
+{cmd:pcspike}, {cmd:function} to its own line -- once for each y variable of a yx
+layer, as {cmd:twoway} prints them.  A range source or
 {cmd:histogram} takes the yx names in full only, as {cmd:twoway}'s
 y2xtype does: {cmd:rline} {it:y1 y2 x}{cmd:, recast(sc)} prints the two
-notes and draws {cmd:rspike}.  On {cmd:dot},
+notes and draws {cmd:rspike}.  A value of several words on a yx layer or
+{cmd:function} is read as {cmd:twoway} reads it: {cmd:scatter},
+{cmd:line}, {cmd:connected} and {cmd:bar} each take their first copy,
+and the other words, and any second copy, are kept as typed; the words
+kept are the name, read in full, else the words taken, run together in
+the order {cmd:scatter line connected bar}.  So {cmd:recast(line bar area)}
+draws {cmd:area} and {cmd:recast(line line bar)} {cmd:line}, with no
+note, while {cmd:recast(bar line)} is the unknown name {cmd:linebar} and
+{cmd:recast(line li)} the unknown name {cmd:li}.  On {cmd:dot},
 {cmd:recast()} is taken in silence: {cmd:twoway} reads it
 there and draws the dot graph unchanged, and so does {cmd:dash}.  On {cmd:lfitci}, {cmd:qfitci}, {cmd:lpolyci} and
 {cmd:fpfitci} {cmd:recast()} and {cmd:recastas()}, and {cmd:type()}
