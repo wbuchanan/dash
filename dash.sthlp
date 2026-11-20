@@ -8288,7 +8288,13 @@ in either direction.
     and the other types where {cmd:twoway} draws nothing different with
     them, {cmd:contour} and {cmd:contourline} among them, {cmd:dash} takes
     them in silence; {cmd:alpattern()} on {cmd:contour}, which
-    {cmd:twoway} draws, it names.
+    {cmd:twoway} draws, it names.  A value {cmd:twoway} cannot read is
+    named in {cmd:twoway}'s words on every plot type, as many times as
+    {cmd:twoway} names it: {cmd:acolor()} twice, {cmd:alwidth()} with
+    {cmd:linewidth not found in scheme}; so is one of {cmd:alstyle()},
+    {cmd:blstyle()}, {cmd:lstyle()} (twice), {cmd:mlstyle()},
+    {cmd:bmlinestyle()}, {cmd:mstyle()} and, where no marker draws it,
+    {cmd:msize()}.
 
 {phang2}{ul:Area, bar and line edge styles.}
     {opt clalign(linealignmentstyle)}, a connecting line's alignment.

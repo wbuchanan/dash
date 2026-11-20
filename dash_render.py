@@ -16978,7 +16978,10 @@ class GlyphMapper:
                     str(val), st.get("line_width"),
                     getattr(self.scheme, "size_ref_in", 4.0))
             except (ValueError, TypeError):
-                _dash_style_note(key, val, "line width")
+                # D80 batch 1: alwidth()'s is twoway's note, on every type
+                # (_value_notes).
+                if key != "alwidth":
+                    _dash_style_note(key, val, "line width")
                 continue
         for key in ("lpattern", "alpattern"):
             val = ol.get(key)
@@ -16987,7 +16990,8 @@ class GlyphMapper:
             try:
                 st["line_dash"] = list(self.tr.translate_lpattern(str(val)))
             except ValueError:
-                _dash_style_note(key, val, "line pattern")
+                if key != "alpattern":
+                    _dash_style_note(key, val, "line pattern")
         if "fintensity" in oa:
             # twoway's reading and rule, unbounded above (WP-30 P1.2b).
             f = self._fintensity_value(oa["fintensity"])
@@ -17468,13 +17472,19 @@ class GlyphMapper:
                     options["lwidth"], getattr(glyph, "line_width", None),
                     getattr(self.scheme, "size_ref_in", 4.0))
             except (ValueError, TypeError):
-                _dash_style_note(_lw_name, options["lwidth"], "line width")
+                # D80 batch 1: a width alwidth() handed over (dash.ado folds
+                # it onto lwidth()) is noted as alwidth(), in twoway's
+                # words, by _value_notes.
+                if not self._folded_from(options, "alwidth", "lwidth"):
+                    _dash_style_note(_lw_name, options["lwidth"],
+                                     "line width")
         if "lpattern" in options:
             try:
                 glyph.line_dash = self.tr.translate_lpattern(options["lpattern"])
             except ValueError:
-                _dash_style_note(_lp_name, options["lpattern"],
-                                 "line pattern")
+                if not self._folded_from(options, "alpattern", "lpattern"):
+                    _dash_style_note(_lp_name, options["lpattern"],
+                                     "line pattern")
         # lalpha: standalone line opacity, 0-100%
         if "lalpha" in options:
             try:
@@ -17682,7 +17692,11 @@ class GlyphMapper:
             try:
                 self.tr.translate_lwidth(options["lwidth"])
             except ValueError:
-                _dash_style_note("lwidth", options["lwidth"], "line width")
+                # D80 batch 1: alwidth()'s, folded onto lwidth(), is noted
+                # as alwidth() by _value_notes.
+                if not self._folded_from(options, "alwidth", "lwidth"):
+                    _dash_style_note("lwidth", options["lwidth"],
+                                     "line width")
         # mlcolor()/mlwidth() are the marker's OWN border options, and the
         # only ones.
         if "mlcolor" in options:
@@ -28648,10 +28662,25 @@ class GlyphMapper:
     #: (_VALUE_NOTE_SCHEME).  In the order the notes are printed.
     _VALUE_NOTE_OPTS: tuple = (
         ("lalign", "alignstroke", 2), ("dlalign", "alignstroke", 1),
-        ("mangle", "anglestyle", 1), ("barbsize", "symbolsize", 1),)
+        ("mangle", "anglestyle", 1), ("barbsize", "symbolsize", 1),
+        ("acolor", "color", 2), ("alcolor", "color", 1),
+        ("alwidth", "linewidth", 1), ("alpattern", "linepattern", 1),
+        ("alstyle", "linestyle", 1), ("blstyle", "linestyle", 1),
+        ("lstyle", "linestyle", 2), ("mstyle", "markerstyle", 1),
+        ("mlstyle", "linestyle", 1), ("msize", "symbolsize", 1),
+        ("bmlinestyle", "linestyle", 1))
     #: The options whose note twoway follows with "<class> not found in
     #: scheme, default attributes used" (alwidth(bogus), measured).
     _VALUE_NOTE_SCHEME: frozenset = frozenset({"alwidth"})
+
+    @staticmethod
+    def _folded_from(options: dict, src: str, dst: str) -> bool:
+        """True when *options*' *dst* is the value of *src* that dash.ado
+        folded onto it (alwidth() onto lwidth(), alpattern() onto
+        lpattern() on the fill, line and paired types, WP-32): the two are
+        the same text."""
+        a = str((options or {}).get(src, "") or "").strip()
+        return bool(a) and a == str((options or {}).get(dst, "") or "").strip()
 
     def _value_readable(self, cls: str, word: str) -> bool:
         """Whether dash's own reader of class *cls* takes *word* (a name):
@@ -30666,8 +30695,11 @@ def _dash_emit_note(text, sfi=None):
     # without dash's mark, as twoway prints it; a second copy of one
     # twoway prints twice travels as "dash twoway#<k>: " so it is not
     # merged with the first.
-    if re.match(r"(?:dash|dash twoway#[0-9]+): named style .* not found in "
-                r"class \S+, default attributes used$", t):
+    # D80 batch 1: so is the class line twoway prints after alwidth()'s,
+    # "linewidth not found in scheme, default attributes used".
+    if re.match(r"(?:dash|dash twoway#[0-9]+): (?:named style .* not found "
+                r"in class \S+|[a-z]+ not found in scheme), default "
+                r"attributes used$", t):
         t = t.split(": ", 1)[1]
     if len(t) > 4000:
         t = t[:3997] + "..."
@@ -30950,7 +30982,9 @@ def _dash_style_note(option, value, what, using="the scheme's default",
                 (WP-49 LT-25, noted_option_truth.json lt25).
         times:  how many times twoway prints that sentence (title
                 position(13)'s clockdir note twice); the once-per-render
-                key holds the copy's index, so each copy prints. 
+                key holds the copy's index, so each copy prints.  An
+                unknown colour's copies after the first too (acolor(bogus)
+                twice, D80 batch 1).
         first_key: the first copy's once-per-render key in place of its
                 own, where another reader notes the same sentence under
                 that key (a named line style's, SchemeParser._style_note),
@@ -30988,6 +31022,11 @@ def _dash_style_note(option, value, what, using="the scheme's default",
             f"dash: named style {named} not found in class color, "
             "default attributes used",
         )
+        for k in range(1, max(1, int(times))):
+            _dash_warn_once(
+                ("colour-unknown", named, option, k),
+                "dash twoway#%d: named style %s not found in class color, "
+                "default attributes used" % (k + 1, named))
         return
     shown = _dash_display(value)
     # The value goes inside the innermost option, however deep:

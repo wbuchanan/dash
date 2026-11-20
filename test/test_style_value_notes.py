@@ -46,7 +46,7 @@ with open(os.path.join(_HERE, "fixtures", "style_value_note_truth.json"),
     T = json.load(_fh)
 
 #: The probes dash notes as twoway does (GlyphMapper._VALUE_NOTE_OPTS).
-_OPTIONS = ('lalign(bogus)', 'dlalign(bogus)', 'mangle(abc)', 'barbsize(abc)')
+_OPTIONS = tuple(T["options"])
 
 #: One type of each family dash draws: marker, line, bar, dot, range,
 #: range marker, contour, paired, immediate, fit, fit with a band,
@@ -189,6 +189,19 @@ class TestTheEntries:
         warns = _saved([plot_for(ptype, {"dlalign": "bogus"})])
         assert _lines(warns) == T["extras"][key]["notes"]
 
+    @pytest.mark.parametrize("ptype", ("bar", "dropline", "pccapsym",
+                                       "rcapsym", "rconnected", "rpcap",
+                                       "rpspike"))
+    @pytest.mark.parametrize("name, plain", (("alwidth", "lwidth"),
+                                             ("alpattern", "lpattern")))
+    def test_a_folded_value(self, ptype, name, plain):
+        # dash.ado draws alwidth() and alpattern() as lwidth() and
+        # lpattern() on the fill, line and paired types (WP-32): the value
+        # is noted as twoway notes alwidth()'s, not as lwidth()'s.
+        warns = _saved([plot_for(ptype, {name: "bogus", plain: "bogus"})])
+        assert _lines(warns) == sorted(
+            T["probes"]["%s(bogus)|%s" % (name, ptype)]["notes"]), warns
+        assert not [w for w in warns if "is not a recognised" in w], warns
 
     @pytest.mark.parametrize("ptype", ("pcarrow", "pcbarrow", "pcarrowi"))
     def test_pcarrow_mangle_barbsize(self, ptype):
@@ -200,3 +213,25 @@ class TestTheEntries:
         assert _lines(warns) == sorted(T["extras"][key]["notes"])
         assert not [w for w in warns if "is not a recognised" in w], warns
 
+
+class TestTheChannel:
+
+    def test_the_scheme_line_has_no_mark(self):
+        class _Toolkit:
+            lines: list = []
+
+            @classmethod
+            def errprintln(cls, s):
+                cls.lines.append(s)
+
+        class _Sfi:
+            SFIToolkit = _Toolkit
+
+        got = dr._dash_emit_note(
+            "dash: linewidth not found in scheme, default attributes used",
+            sfi=_Sfi)
+        assert got == T["probes"]["alwidth(bogus)|scatter"]["notes"][1]
+        # A scheme key of two words keeps dash's mark, as before.
+        assert dr._dash_emit_note(
+            "dash: yesno draw_major_grid not found in scheme, default "
+            "attributes used", sfi=_Sfi).startswith("(note:  dash: ")

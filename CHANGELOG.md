@@ -1035,6 +1035,15 @@ and now matches Stata.
 - Fixed (D80 batch 1): `mangle()` and `barbsize()` with a name twoway does
   not know are named in twoway's words (class anglestyle, class
   symbolsize) on every plot type; the arrow types used dash's own words.
+- Fixed (D80 batch 1): an unreadable value of `acolor()`, `alcolor()`,
+  `alwidth()`, `alpattern()`, `alstyle()`, `blstyle()`, `lstyle()`,
+  `mstyle()`, `mlstyle()`, `msize()` or `bmlinestyle()` is named in twoway's
+  words, as many times as twoway names it, on the plot types where dash took
+  it in silence (`acolor()` everywhere but the fill and line types, the style
+  options on `contour` and `contourline`, `msize()` where no marker draws it);
+  `acolor()` and `lstyle()` twice, `alwidth()` with twoway's second line, and
+  `alwidth()` and `alpattern()` no longer named as `lwidth()` and
+  `lpattern()`.
 
 ### New in WP-51
 
