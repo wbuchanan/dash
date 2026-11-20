@@ -6430,3 +6430,21 @@
   - Description: Measured 20nov2026 by D80 batch 6 (rarea_gap_truth.json S13): twoway's polygon has a zero-area spike to the previous row's x, whose stroke the default inside alignment clips away; dash strokes it as part of the first bound's line, a small sliver.
   - Suggested fix: Leave the zero-area spike out of the first bound's outline, or clip it as twoway does under inside.
   - Resolution: Not fixed because it was noticed as batch 6's stairs entry closed. Graded S3 (WP-51): a sliver of outline at one corner.
+
+- [ ] Title: An unknown colour on mcolor(), lcolor(), plotregion(color()) or graphregion(color()) is noted once; twoway prints its color note twice
+  - File Names and Line Numbers: dash_render.py _dash_style_note (the colour branch's times), _dash_graph_color
+  - Description: Measured 20nov2026 by D80 batch 7 (test/fixtures/note_repeat_truth.json repeat <option>|one): twoway scatter mpg weight, mcolor(bogus) prints "(note:  named style bogus not found in class color, default attributes used)" twice, rc 0, as do line mpg weight, sort lcolor(bogus), scatter mpg weight, plotregion(color(bogus)) and graphregion(color(bogus)); mlabcolor(), xlabel(, labcolor()), xtitle(, color()) and legend(color()) print it once. dash prints each once (once a by() panel and plot since batch 7).
+  - Suggested fix: Give the colour note of the four options twoway's count (times=2), measuring the other colour options first.
+  - Resolution: Not fixed because it was found while measuring batch 7's note counts, outside its entries. Graded S3 (WP-51): a note printed fewer times than twoway prints it.
+
+- [ ] Title: lpattern(), lwidth(), msymbol(), mlabsize() and mlabposition() with a value twoway cannot read print dash's own words; twoway prints its class note
+  - File Names and Line Numbers: dash_render.py _dash_style_note (the "is not a recognised" notes for line pattern, line width, marker symbol, size and clock position)
+  - Description: Measured 20nov2026 by D80 batch 7 (test/fixtures/note_repeat_truth.json repeat <option>|one): twoway line mpg weight, sort lpattern(bogus) prints "named style bogus not found in class linepattern" twice; lwidth(bogus) prints "named style bogus not found in class linewidth" and "linewidth not found in scheme" twice each; scatter msymbol(bogus) "class symbol" once; mlabsize(bogus) "class gsize" once; mlabposition(13) "named style 13 not found in class clockdir" once; all rc 0. dash prints "dash: <option>(<value>) is not a recognised ..." once.
+  - Suggested fix: Print twoway's sentence and count on each, as batch 7 did for msize().
+  - Resolution: Not fixed because it was found while measuring batch 7's note counts, outside its entries. Graded S3 (WP-51): a note in dash's words where twoway names the class.
+
+- [ ] Title: recast() with a flag name taken and another name kept draws that name's own picture; twoway draws another
+  - File Names and Line Numbers: dash.ado _dash_recast_opt (the multi-word read); the renderer's recast target
+  - Description: Measured 20nov2026 by D80 batch 7 (test/fixtures/note_repeat_truth.json recast equal_to): rline yl yh weight, recast(rbar rline), recast(rline rbar) and recast(rline bar), and pcspike mpg weight trunk turn, recast(pcarrow pcarrow), recast(pcarrow pcarrow pcspike) and recast(pcspike pcarrow pcarrow) are silent in twoway, as in dash, but their SVG equals none of the single-name pictures (rline recast(rbar), recast(bar); pcspike recast(pcarrow)), where recast(rline rcap) equals recast(rcap) and recast(rpcap rpcap) equals rpcap's own. dash draws the kept name's own picture.
+  - Suggested fix: Diff each SVG against its single-name picture to find what the taken flag changes, then draw it.
+  - Resolution: Not fixed because the difference was not yet read from the SVGs. Graded S3 (WP-51): a picture unlike twoway's for a value of several words.
