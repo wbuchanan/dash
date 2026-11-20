@@ -59591,39 +59591,64 @@ _DASH_TOOLBAR_OVERLAY_CSS = (
     ".bk-Toolbar { position: absolute !important; top: 0; right: 0; "
     "z-index: 20; background: rgba(255, 255, 255, 0.85); }")
 
-#: WP-51 A-3: every saved page's one script of dash's own.  A page that
-#: loads while its frame is hidden (display:none, as JupyterLab holds an
-#: output it has not shown yet) lays its toolbar out at zero width and
-#: keeps the overflow button alone, 15 px, once shown; a resize event,
-#: resize_layout() and invalidate_layout() leave it so, and re-rendering
-#: the Toolbar view brings the whole row back (measured in Chrome,
-#: 19nov2026).  So the first time a page that loaded at zero width has a
-#: width, each Toolbar view -- found through Bokeh.index's root views'
-#: child_views and toolbar_view -- is rendered again, after the frame's
-#: own layout has run.  A page loaded visible does nothing.  No user text
-#: reaches it; the page's policy names it by hash.
+#: WP-51 A-3, G3: every saved page's one script of dash's own.  Bokeh
+#: draws a toolbar whose frame is hidden (display:none: JupyterLab 4.4 and
+#: Notebook 7.4 hide a cell's outputs while the cell is out of view) at no
+#: width, every tool in the overflow menu, and once the frame is shown it
+#: measures the row against the toolbar's own box, which on dash's overlay
+#: is as wide as the overflow button alone (15 px): the row stays cut
+#: down, and a resize event, resize_layout() and invalidate_layout() leave
+#: it so; rendering the Toolbar view again brings the whole row back
+#: (measured in Chrome, 19-20nov2026).  The front-ends hide a frame at
+#: load and later, before or after its page has parsed, so the page
+#: watches each Toolbar view's box -- the views found through Bokeh.index's
+#: root views (children(), child_views, toolbar_view), looked for every
+#: 250 ms until there is one (at most 30 s) and again when the page's size
+#: changes -- and renders a view again, after the frame's own layout has
+#: run, whenever its box changes while the page has a width and its row
+#: shows no tool.  A toolbar that shows a tool is left alone, so a page
+#: shown whole does nothing.  No user text reaches it; the page's policy
+#: names it by hash.
 _DASH_TOOLBAR_RERENDER_SCRIPT = (
     "<script>(function () {\n"
-    "  var root = document.documentElement;\n"
-    "  if (root.clientWidth > 0 || typeof ResizeObserver !== \"function\") return;\n"
-    "  var ro = new ResizeObserver(function () {\n"
-    "    if (root.clientWidth === 0) return;\n"
-    "    ro.disconnect();\n"
+    "  if (typeof ResizeObserver !== \"function\") return;\n"
+    "  var root = document.documentElement, seen = new WeakSet(), tries = 0;\n"
+    "  var bare = function (t) {\n"
+    "    var items = t._items || [];\n"
+    "    for (var i = 0; i < items.length; i++)\n"
+    "      if (t.shadow_el.contains(items[i])) return false;\n"
+    "    return items.length > 0;\n"
+    "  };\n"
+    "  var ro = new ResizeObserver(function (entries) {\n"
     "    requestAnimationFrame(function () {\n"
-    "      var seen = new Set(), out = [];\n"
-    "      var walk = function (v) {\n"
-    "        if (!v || seen.has(v)) return;\n"
-    "        seen.add(v);\n"
-    "        if (v.model && v.model.type === \"Toolbar\") out.push(v);\n"
-    "        if (v.toolbar_view) walk(v.toolbar_view);\n"
-    "        var kids = v.child_views;\n"
-    "        if (kids) for (var k of kids) walk(k);\n"
-    "      };\n"
-    "      if (window.Bokeh && Bokeh.index) for (var v of Bokeh.index) walk(v);\n"
-    "      for (var t of out) { t.render(); t.r_after_render(); }\n"
+    "      if (root.clientWidth === 0) return;\n"
+    "      for (var e of entries) {\n"
+    "        var t = e.target.__dash_toolbar;\n"
+    "        if (t && e.target.isConnected && bare(t)) { t.render(); t.r_after_render(); }\n"
+    "      }\n"
     "    });\n"
     "  });\n"
-    "  ro.observe(root);\n"
+    "  var find = function () {\n"
+    "    var n = 0, done = new Set();\n"
+    "    var walk = function (v) {\n"
+    "      if (!v || done.has(v)) return;\n"
+    "      done.add(v);\n"
+    "      if (v.model && v.model.type === \"Toolbar\" && v.el) {\n"
+    "        n += 1;\n"
+    "        if (!seen.has(v)) { seen.add(v); v.el.__dash_toolbar = v; ro.observe(v.el); }\n"
+    "      }\n"
+    "      if (typeof v.children === \"function\") for (var c of v.children()) walk(c);\n"
+    "      if (v.toolbar_view) walk(v.toolbar_view);\n"
+    "      var kids = v.child_views;\n"
+    "      if (kids) for (var k of kids) walk(k);\n"
+    "    };\n"
+    "    if (window.Bokeh && Bokeh.index) for (var v of Bokeh.index) walk(v);\n"
+    "    return n;\n"
+    "  };\n"
+    "  var poll = setInterval(function () {\n"
+    "    if (find() > 0 || ++tries >= 120) clearInterval(poll);\n"
+    "  }, 250);\n"
+    "  new ResizeObserver(function () { find(); }).observe(root);\n"
     "})();</script>")
 
 

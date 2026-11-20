@@ -2,11 +2,14 @@
 headless Chrome.
 
 JupyterLab 4.4 showed a trusted frame's toolbar as a faint overflow
-button alone (trial-run.md M5, A-3).  Measured in Chrome: a page that
-loads while its frame is ``display:none`` and is shown later keeps a
-15 px toolbar; re-rendering the Toolbar view restores the full row.  So
-every page dash saves re-renders its Toolbar views the first time it has
-a width after loading at none, and a page rendered in a kernel shows its
+button alone (trial-run.md M5, A-3), and at G3 (20nov2026) a frame with no
+toolbar in JupyterLab and Notebook 7.  Measured in Chrome: Bokeh draws a
+toolbar whose frame is ``display:none`` at no width, and once the frame
+is shown it keeps a 15 px toolbar, the overflow button alone, whether the
+page loaded hidden or was hidden after it parsed; re-rendering the
+Toolbar view restores the full row.  So every page dash saves renders a
+Toolbar view again whenever its box changes while the page has a width
+and its row shows no tool, and a page rendered in a kernel shows its
 toolbar without hovering (``autohide`` off).
 
 Chrome runs every sealed ``srcdoc`` frame out of process (trial M5, A-2):
@@ -216,6 +219,62 @@ class TestTheToolbarAfterAHiddenLoad:
         assert widths["visible"][0] > 100, widths
         # At the base the hidden load kept 15 px, the overflow button alone.
         assert widths["hidden"] == widths["visible"], widths
+
+
+#: Each Toolbar view drawn again where it is, as Bokeh draws it (test-only
+#: use of BokehJS view internals); returns how many.
+_REDRAW_JS = r"""
+(() => {
+  const out = [], seen = new Set();
+  const walk = (v) => {
+    if (!v || seen.has(v)) return;
+    seen.add(v);
+    if (v.model && v.model.type === "Toolbar") out.push(v);
+    if (v.toolbar_view) walk(v.toolbar_view);
+    const kids = v.child_views;
+    if (kids) for (const k of kids) walk(k);
+  };
+  for (const v of Bokeh.index) walk(v);
+  for (const t of out) { t.render(); t.r_after_render(); }
+  return out.length;
+})()
+"""
+
+
+class TestTheToolbarDrawnWhileHidden:
+    """NB-3 (TL-3, G3): JupyterLab 4.4 and Notebook 7.4 hide a cell's
+    frames (``display:none``) while the cell is out of view, and a frame
+    may be hidden after its page has parsed and before Bokeh draws it.
+    Bokeh then lays the toolbar out at no width, every tool in the
+    overflow menu, and once the frame is shown it measures the row
+    against the toolbar's own box -- on dash's overlay as wide as the
+    overflow button alone, 15 px -- so the row stayed cut down: the
+    maintainer's "no toolbar" (JupyterLab, cell [5]'s first frame) and
+    Notebook 7's missing toolbar.  A-3's re-render ran only for a page
+    that parsed at no width.  Here the page parses visible, its frame is
+    hidden, Bokeh draws the toolbar again there, and the frame is shown:
+    the whole toolbar comes back."""
+
+    def test_full_width_once_shown(self):
+        import test_default_axes as tda
+        _out, page = _render(tda._spec(tda._SC))
+        box = "width:700px;height:520px;border:0"
+        style = "document.getElementById('f').setAttribute('style', %s), 1"
+        with FrameProbe(_top(_sealed(page, box)), timeout=120) as p:
+            (s,) = p.wait_frames(1)
+            time.sleep(0.5)
+            whole = json.loads(p.eval_in(s, _TOOLBAR_JS))
+            p._eval(style % json.dumps(box + ";display:none"))
+            time.sleep(0.5)
+            assert p.eval_in(s, _REDRAW_JS) == 1
+            hidden = json.loads(p.eval_in(s, _TOOLBAR_JS))
+            p._eval(style % json.dumps(box))
+            time.sleep(1.5)
+            back = json.loads(p.eval_in(s, _TOOLBAR_JS))
+            assert p.js_errors() == []
+        assert whole[0] > 100 and hidden == [0], (whole, hidden)
+        # At the base the shown toolbar kept the overflow button alone.
+        assert back == whole, (whole, back)
 
 
 class TestTheKernelToolbar:
