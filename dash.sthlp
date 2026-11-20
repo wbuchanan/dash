@@ -7446,7 +7446,8 @@ each panel's plot region, as in {cmd:twoway}.{p_end}
 width of the graph -- titles, axis titles, tick labels and tick lengths,
 legend keys and labels, added text, reference lines -- by {it:#}, as in
 {helpb twoway}, and with them the gaps around titles, labels, keys and
-added text; only the graph region's margins stay as they are.  dash's
+added text and a boxed title's margin, so the box grows whole; only the
+graph region's margins stay as they are.  dash's
 differences are listed under
 {help dash##differences:Differences from twoway}.  {cmd:scale(0)} draws
 every size at 0 and a negative {it:#} is refused, r(198), in

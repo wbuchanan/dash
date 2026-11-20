@@ -747,13 +747,19 @@ _PLAIN_DIGESTS = {
         # f4af7b2e... and 58a868b2... -> 3ede5064....  With every model's
         # code masked the digests equal 055bb0f9's in all four: callback
         # JS text only; the same under both Pythons.
-        "d8f680c56d9406876851febd2e44d8616bba245e947f59bf7aff933d3b603478",
+        # S3 batch 2: the width scale's sides kind takes a boxed title's
+        # four-sided padding: d8f680c5... -> ec94faad... (saved) and
+        # a3281b51... -> 3f3469c9... (served); yaxis2 f4af7b2e... ->
+        # 14c2370e... and 3ede5064... -> 9bb3caec....  With the old
+        # _DASH_WIDTH_SCALE_JS spliced in the old four are given:
+        # width-scale JS text only; the same under both Pythons.
+        "ec94faad5ef41908dde2d044f63db1b90a39c607c461ec26d6826a84f35f8187",
     ("saved", "yaxis2"):
-        "f4af7b2ed9cdbb9b008820a0ea6876937414482e987d6a69f1a7393a468e119c",
+        "14c2370e83bdf589ed200d979a232474de55c16bbcf7900182d27a4457db2836",
     ("served", "plain"):
-        "a3281b512bb13b8b89eb7c280ca631becfea4afaeb0cf4f8fb182b1251598ebc",
+        "3f3469c914e2645af4534ce93861f5be2ff93544b7b44b1ef1abb780fb0eaee9",
     ("served", "yaxis2"):
-        "3ede5064fba7148d49327d6a91ab3a665d2ec45f5ff412e0a4c68196a90b4a22",
+        "9bb3caece801d889170e7bbe893e1a4f2d5f411066a17bc2379b8bc267bc8d0a",
 }
 
 

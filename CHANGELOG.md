@@ -1059,6 +1059,11 @@ and now matches Stata.
   `qfitci`, `lpolyci`, `fpfitci`) titles its y axis by its band, "95% CI"
   (the level's, and with `yvarlabel()` its text before it), with rows or
   without, as twoway does; dash drew no y title.
+- Fixed (D80 batch 2): `scale()` grows a boxed title's box whole, its margin
+  (the text box style's, or `margin()`) included, as twoway does, and so does
+  the page's own drawing at its width; the margin stayed at its unscaled
+  size, so the box was about a pixel a side too small under `scale(1.5)` and
+  more on a wide page.
 
 ### New in WP-51
 

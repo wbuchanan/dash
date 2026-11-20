@@ -370,6 +370,44 @@ console.log(JSON.stringify({first: first, second: writes - first,
         assert got["k"] == pytest.approx(1400 / 720 * 1.125)
         assert got["font"] == "21.88pt"
 
+    @requires_node
+    def test_a_four_sided_padding_scales_each_side(self):
+        # S3 batch 2: a boxed title's {left, right, top, bottom} padding
+        # is a "sides" entry, each side times the width's factor, rounded,
+        # and written once (title_box_truth.json t_box_scale: twoway's
+        # box grows whole).
+        from bokeh.models import Title
+        from bokeh.plotting import figure
+        f = figure()
+        f.title = Title(text="T", padding={"left": 77, "right": 2,
+                                           "top": 2, "bottom": 2})
+        cb = dr._dash_width_scale(f, [f], 720.0, 4.5)
+        ents = [[i, p, b, k] for i, (m, p, b, k) in
+                enumerate(cb.args["entries"])]
+        [i] = [i for i, p, b, k in ents if p == "padding" and k == "sides"]
+        src = """
+const ms = %s.map(() => ({}));
+let writes = 0;
+const entries = %s.map(([i, p, b, k]) => [new Proxy(ms[i], {set(t, q, v) {
+  writes += 1; t[q] = v; return true; }}), p, b, k]);
+const anchor = {outer_width: 1400};
+const state = {k: null};
+const run = () => (function (anchor, entries, plots, nominal, unit, by,
+                             state, follows) { %s })(
+  anchor, entries, [], 720, 1.125, false, state, []);
+run(); const pad = Object.assign({}, ms[%d].padding);
+state.k = null; const before = writes; run();
+console.log(JSON.stringify({pad: pad, again: writes - before}));
+""" % (json.dumps(ents), json.dumps(ents), cb.code, i)
+        got = run_js(src)
+        k = 1400 / 720 * 1.125
+        assert got["pad"] == {"left": round(77 * k), "right": round(2 * k),
+                              "top": round(2 * k), "bottom": round(2 * k)}
+        # The same padding is not written again; the model keeps its own.
+        assert got["again"] == 0, got
+        assert f.title.padding == {"left": 77, "right": 2, "top": 2,
+                                   "bottom": 2}
+
     @pytest.mark.parametrize("mode", _MODES)
     def test_one_toolbar(self, mode):
         from bokeh.models import GridPlot

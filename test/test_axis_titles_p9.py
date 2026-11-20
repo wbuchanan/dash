@@ -358,6 +358,7 @@ _BOX_JS = """(() => {
           }
         out.labels.push([Math.min(...xs), Math.min(...ys), Math.max(...xs),
                          Math.max(...ys)]);
+        (out.fonts = out.fonts || []).push(String(m.text_font_size));
       }
     }
     for (const c of (v.child_views || [])) visit(c);
@@ -413,8 +414,18 @@ class TestBoxInChrome:
         assert b[0] == pytest.approx(0, abs=1)
         got0 = self._measure(tmp_path, {"ytitle": '"Y", margin(l+0)'})
         (b0,) = got0["labels"]
+        # Flipped (S3 batch 2): the 144-unit margin is drawn at the page's
+        # width scale, as the title's text is (D66: the graph is one
+        # picture; BUGS.md "scale() leaves a title box's padding
+        # unscaled"): 144 units times the factor the font was drawn at,
+        # where the margin had stayed at its 4-inch size (19.2 px) while
+        # the text grew.
+        (m,) = _boxes(_figs("saved", {"ytitle": '"Y", margin(l+5)'})[0])
+        k = float(got["fonts"][0].rstrip("pt")) / \
+            dr.OptionTranslator.css_to_pt(m.text_font_size)
+        assert k > 1.2, got
         assert (b[2] - b[0]) - (b0[2] - b0[0]) == pytest.approx(
-            144 * _PX, abs=1)
+            144 * _PX * k, abs=1)
 
 
 def _right_y_axes(f):

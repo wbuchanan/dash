@@ -170,6 +170,10 @@ foreach k in 2 3 4 8 9 10 {
     _tb_run t_pos`k' s2color `"`B', title("T", position(`k') box) `N'"'
 }
 _tb_run t_or_scale s2color `"`B', title("T", orientation(vertical) box) scale(1.5) `N'"'
+* S3 batch 2: scale() on a level box, and on a box with margin().
+_tb_run t_box_scale s2color `"`B', title("T", box) scale(1.5) `N'"'
+_tb_run t_marg s2color `"`B', title("T", box margin(l=20)) `N'"'
+_tb_run t_marg_scale s2color `"`B', title("T", box margin(l=20)) scale(1.5) `N'"'
 
 * LT-19: the edge titles.
 _tb_run e_t1_box s2color `"`B', t1title("E", box) `N'"'

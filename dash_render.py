@@ -31274,6 +31274,16 @@ def _dash_apply_scale(fig, factor, keep=None):
                 # WP-43 LT-10: a four-sided legend padding.
                 setattr(m, p, tuple(max(0, int(round(x * factor)))
                                     for x in v))
+            elif isinstance(v, dict) and v and set(v) <= {
+                    "left", "right", "top", "bottom"} and all(
+                    isinstance(x, (int, float)) and not isinstance(x, bool)
+                    for x in v.values()):
+                # S3 batch 2: a box's {left, right, top, bottom} padding
+                # (a boxed title's, margin()'s), each side, as twoway
+                # scales the whole box (title_box_truth.json t_box_scale,
+                # t_marg_scale, t_or_scale: 1.5 times).
+                setattr(m, p, {k: max(0, int(round(x * factor)))
+                               for k, x in v.items()})
 
     cols = []
     for m in fig.references():
@@ -31369,8 +31379,11 @@ def _dash_width_scale_entries(models):
     under *models* draw (``_DASH_WIDTH_SCALE_PROPS``), each once, as its
     number (a font in pt), in a fixed order (a grid's children, then each
     plot's title, side panels, centre and renderers), so two builds of
-    one graph write the same page.  A field spec (a per-row size) is left
-    out, and so are the px counts of a key a span places."""
+    one graph write the same page.  A four-sided padding is a list of
+    numbers (kind ``pair``) or a ``{side: number}`` dict (kind ``sides``,
+    a boxed title's; S3 batch 2), but not on a box ``_DASH_TEXT_BOX_JS``
+    fits.  A field spec (a per-row size) is left out, and so are the px
+    counts of a key a span places."""
     from bokeh.models import (Axis, Grid, Title, Label, LabelSet, Legend,
                               Span, ColorBar, GlyphRenderer, Arrow, Plot,
                               GridPlot, LayoutDOM, BoxAnnotation)
@@ -31446,6 +31459,23 @@ def _dash_width_scale_entries(models):
                                           for x in v):
                         # WP-43 LT-10: a four-sided legend padding.
                         out.append([m, p, [float(x) for x in v], "pair"])
+                        continue
+                    if kind == "int" and isinstance(v, dict) and v \
+                            and set(v) <= {"left", "right", "top",
+                                           "bottom"}:
+                        # S3 batch 2: a box's {left, right, top, bottom}
+                        # padding (a boxed title's, margin()'s), each side
+                        # (title_box_truth.json t_box_scale: twoway's box
+                        # grows whole); a box _DASH_TEXT_BOX_JS fits keeps
+                        # the fit's.
+                        if not getattr(m, "_dash_box_fit", False) and all(
+                                isinstance(x, (int, float))
+                                and not isinstance(x, bool)
+                                and math.isfinite(float(x))
+                                for x in v.values()):
+                            out.append([m, p, {s: float(v[s])
+                                               for s in sorted(v)},
+                                        "sides"])
                         continue
                     if kind == "css":
                         v = OptionTranslator.css_to_pt(
@@ -31716,6 +31746,15 @@ for (const [m, p, b, kind] of entries) {
     const cur = m[p];
     if (!Array.isArray(cur) || cur.length !== n.length
         || n.some((x, i) => cur[i] !== x)) {
+      put(m, p, n);
+    }
+  } else if (kind === "sides") {
+    // A box's {left, right, top, bottom} padding, each side.
+    const n = {};
+    for (const s of Object.keys(b)) { n[s] = Math.round(b[s] * k); }
+    const cur = m[p];
+    if (cur == null || typeof cur !== "object"
+        || Object.keys(n).some((s) => cur[s] !== n[s])) {
       put(m, p, n);
     }
   } else if (kind === "css") {
@@ -65554,6 +65593,9 @@ def _dash_text_box_fit(fig, label, w_px=None, h_px=None, valign=None,
                     "pad": [round(float(v) / f, 6) for v in pad],
                     "edge": round(float(edge_px or 0.0) / f, 6),
                     "valign": valign or "middle"}]
+    # The fit writes this Label's padding from its font, so the width
+    # scale leaves its four sides alone (S3 batch 2).
+    label._dash_box_fit = True
     key0 = "change:" + _DASH_SPAN_KEYS[0]
     cb = next((c for c in fig.js_property_callbacks.get(key0, [])
                if getattr(c, "code", None) == _DASH_TEXT_BOX_JS), None)

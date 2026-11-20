@@ -760,7 +760,11 @@ _SAVED_DIGEST = (
     # whole canvas layer, unshifted (BokehJS's half-pixel clear left the
     # paint before in the top row: a cut copy of a one-graph page's
     # title; callback JS text only), the same under both Pythons.
-    "1812d1f9209746a4e6416b8b5e43fa2fbb04f8dd0813ac0327dd47e9577ac403")
+    # old -> new: 1812d1f -> d8a7504: S3 batch 2, the width scale's sides
+    # kind takes a boxed title's four-sided padding (width-scale JS text
+    # only: the old _DASH_WIDTH_SCALE_JS spliced in gives 1812d1f), the
+    # same under both Pythons.
+    "d8a750494227bbfa64133b92f47a629085628aa68be50d090d60d783c1290308")
 
 
 # ===========================================================================

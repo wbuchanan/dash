@@ -1007,3 +1007,128 @@ class TestEdgeTitleInChrome:
         assert y[3] > y[2] and r[3] > r[2]
         assert y[1] + y[3] / 2 == pytest.approx(fr[1] + fr[3] / 2, abs=2)
         assert y[1] <= r[1] and r[1] + r[3] <= y[1] + y[3]
+
+
+# ============================================================
+# S3 batch 2: scale() and the width scale (D66) scale a box's padding
+# ============================================================
+#: Boxed titles whose padding is a {left, right, top, bottom} dict: the
+#: level box, the turned box (a Label) and the box with margin(l=20).
+_SCALE_GO = {
+    "box": '"T", box',
+    "vertical": '"T", orientation(vertical) box',
+    "margin": '"T", box margin(l=20)',
+}
+
+
+def _width_entries(fig):
+    """The entries of *fig*'s one width-scale callback (D66)."""
+    cbs = [cb for cb in fig.js_property_callbacks.get("change:outer_width",
+                                                      [])
+           if cb.code == dr._DASH_WIDTH_SCALE_JS]
+    assert len(cbs) == 1, cbs
+    return cbs[0].args["entries"]
+
+
+class TestScaledBoxPadding:
+    """twoway's scale() draws the whole box 1.5 times, its padding (the
+    text box style's margin, margin() too) included: t_box_scale against
+    t_box, t_marg_scale against t_marg, t_or_scale against t_or_vertical.
+    The width scale draws the same picture at the drawn width."""
+
+    def test_measured(self):
+        for a, b in (("t_box", "t_box_scale"), ("t_marg", "t_marg_scale"),
+                     ("t_or_vertical", "t_or_scale")):
+            assert TRUTH[b]["rc"] == 0 and TRUTH[b]["lines"] == [], b
+            x, y = _tbox(a), _tbox(b)
+            assert (y["w"] / x["w"], y["h"] / x["h"]) == pytest.approx(
+                (1.5, 1.5), abs=0.01), (a, b)
+
+    @pytest.mark.parametrize("mode", MODES)
+    @pytest.mark.parametrize("case", sorted(_SCALE_GO))
+    def test_scale_pads_the_box(self, mode, case):
+        f0, _c = _fig(mode, {"title": _SCALE_GO[case]})
+        f, _c = _fig(mode, {"title": _SCALE_GO[case], "scale": "1.5"})
+        m0, m = _model(f0, "title"), _model(f, "title")
+        assert isinstance(m0.padding, dict) and isinstance(m.padding, dict)
+        assert _pad(m) == [int(round(1.5 * v)) for v in _pad(m0)], (
+            m0.padding, m.padding)
+
+    @pytest.mark.parametrize("mode", MODES)
+    @pytest.mark.parametrize("case", sorted(_SCALE_GO))
+    def test_the_width_scale_pads_the_box(self, mode, case):
+        f, _c = _fig(mode, {"title": _SCALE_GO[case]})
+        m = _model(f, "title")
+        got = [e for e in _width_entries(f)
+               if e[0] is m and e[1] == "padding"]
+        assert got == [[m, "padding",
+                        {k: float(v) for k, v in m.padding.items()},
+                        "sides"]], got
+
+
+#: In Chrome: each boxed title's padding and font size as the page holds
+#: them once the width scale has run.
+_PAD_JS = r"""
+<script>
+const V = [];
+addEventListener('securitypolicyviolation', e => V.push(e.violatedDirective));
+window.addEventListener('load', () => setTimeout(() => {
+  const boxes = [];
+  for (const d of Bokeh.documents) {
+    for (const m of d.all_models) {
+      if ((m.type === 'Title' || m.type === 'Label')
+          && String(m.text) === 'Tgxyz') {
+        boxes.push({type: m.type, padding: m.padding,
+                    font: m.text_font_size});
+      }
+    }
+  }
+  parent.postMessage('DASHPROBE' + JSON.stringify(
+    {V, boxes, W: innerWidth}), '*');
+}, 3000));
+</script>
+"""
+
+
+def _chrome_pad(mode, go):
+    import responsive_probe
+    if responsive_probe.find_chrome() is None:
+        pytest.skip("headless Chrome is not installed (set DASH_CHROME)")
+    spec = tp._spec([tp._sc()], {"scheme": "s2color"}, go)
+    if mode == "saved":
+        page = tp._standalone_page(spec)[2]
+    else:
+        from bokeh.embed import file_html
+        from bokeh.resources import INLINE
+        page = file_html(tp._served(spec)[0], INLINE, "served")
+    mp = pytest.MonkeyPatch()
+    mp.setattr(responsive_probe, "PROBE_JS", _PAD_JS)
+    try:
+        got = responsive_probe.measure_many(page, (1000,))[1000]
+    finally:
+        mp.undo()
+    assert got["V"] == []
+    assert len(got["boxes"]) == 1, got
+    return got["boxes"][0]
+
+
+@pytest.mark.release
+@pytest.mark.parametrize("mode", MODES)
+class TestScaledBoxPaddingInChrome:
+
+    @pytest.mark.parametrize("case", sorted(_SCALE_GO))
+    def test_the_padding_follows_the_text(self, mode, case):
+        """At 1000 px the width scale multiplies the box's font and each
+        side of its padding by one factor, as twoway's picture grows
+        whole."""
+        go = {"title": _SCALE_GO[case].replace('"T"', '"Tgxyz"')}
+        f, _c = _fig(mode, go)
+        m = _model(f, "title")
+        got = _chrome_pad(mode, go)
+        assert got["type"] == type(m).__name__
+        k = float(got["font"].rstrip("pt")) / dr.OptionTranslator.css_to_pt(
+            m.text_font_size)
+        assert k > 1.2, got
+        for side, v in m.padding.items():
+            assert got["padding"][side] == pytest.approx(v * k, abs=0.51), (
+                side, got)
