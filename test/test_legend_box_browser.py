@@ -209,3 +209,41 @@ class TestMarginsInChrome:
         dw = (four["host"][2] - four["host"][0]) - (base["host"][2]
                                                     - base["host"][0])
         assert abs(dw - 18.6 * u) <= 3, (dw, 18.6 * u)
+
+
+#: The baselines' legend() texts (S3 batch 3; legend_box_truth.json).
+_BM_BASE = {"ctl": "", "p3": "pos(3)", "p2": "pos(2) cols(1)",
+            "p5": "pos(5) cols(1)", "p7": "pos(7) cols(1)",
+            "p9": "pos(9) cols(1)", "p12": "pos(12)",
+            "p1": "pos(1) cols(1)", "r0": "ring(0)",
+            "r0_p5": "ring(0) pos(5) cols(1)",
+            "r0_p11": "ring(0) pos(11) cols(1)", "pos0": "pos(0) cols(1)"}
+
+
+@pytest.mark.parametrize("mode", ("saved", "served"))
+class TestBmarginInChrome:
+
+    def test_sides(self, mode):
+        """legend(bmargin()): the plot region gives way and the box moves
+        as twoway's do, each side reserved (legend_box_truth.json
+        bm_t20 .. pos0_bm), within 2.5 px at 1400 px."""
+        import test_legend_box as lb
+        opts = []
+        for _r, base, opt in lb._BM_ROWS:
+            opts += [_BM_BASE[base], opt]
+        got = _legends(mode, *opts)
+        assert len(got) == 2 * len(lb._BM_ROWS)
+        for i, (row, base, _o) in enumerate(lb._BM_ROWS):
+            b0, b1 = got[2 * i], got[2 * i + 1]
+            u = 28.8 * b1["items"][0]["fs"] / _SIZE
+            tw_plot, tw_move = lb._bm_twoway(row, base)
+            f0, f1 = b0["frame"], b1["frame"]
+            plot = (f1[0] - f0[0], f1[2] - f0[2], f1[3] - f0[3],
+                    f1[1] - f0[1])
+            move = tuple((b1["host"][j] - b1["canvas"][j])
+                         - (b0["host"][j] - b0["canvas"][j])
+                         for j in (0, 1))
+            assert all(abs(a - b * u) <= 2.5 for a, b in zip(
+                plot, tw_plot)), (row, plot, [v * u for v in tw_plot])
+            assert all(abs(a - b * u) <= 2.5 for a, b in zip(
+                move, tw_move)), (row, move, [v * u for v in tw_move])

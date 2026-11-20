@@ -627,3 +627,276 @@ class TestMargins:
         assert not [w for w in caught if "margin" in str(w)], caught
         (lab,) = tat._labels(fig)
         assert lab.padding["left"] >= int(round(10 * _PXU))
+
+
+# ---------------------------------------------------------------------------
+# S3 batch 3: bmargin() per side (BUGS.md "legend(bmargin()) and a title's
+# bmargin() keep only the largest side; twoway reserves each side")
+# ---------------------------------------------------------------------------
+
+#: (row, its baseline row, legend() text): every side and placement
+#: measured (legend_box_truth.json).
+_BM_ROWS = [
+    ("bm_t20", "ctl", "bmargin(t=20)"),
+    ("bm_b20", "ctl", "bmargin(b=20)"),
+    ("bm_l20", "ctl", "bmargin(l=20)"),
+    ("bm_4", "ctl", "bmargin(1 20 5 10)"),
+    ("p3_bm_t20", "p3", "pos(3) bmargin(t=20)"),
+    ("p3_bm_r20", "p3", "pos(3) bmargin(r=20)"),
+    ("p3_bm_l20", "p3", "pos(3) bmargin(l=20)"),
+    ("p2_bm_l20", "p2", "pos(2) cols(1) bmargin(l=20)"),
+    ("p5_bm_r20", "p5", "pos(5) cols(1) bmargin(r=20)"),
+    ("p5_bm_t20", "p5", "pos(5) cols(1) bmargin(t=20)"),
+    ("p7_bm_l20", "p7", "pos(7) cols(1) bmargin(l=20)"),
+    ("p9_bm_r20", "p9", "pos(9) cols(1) bmargin(r=20)"),
+    ("p12_bm_b20", "p12", "pos(12) bmargin(b=20)"),
+    ("p1_bm_t20", "p1", "pos(1) cols(1) bmargin(t=20)"),
+    ("r0_bm", "r0", "ring(0) bmargin(l=20 t=10)"),
+    ("r0_p5_bm", "r0_p5", "ring(0) pos(5) cols(1) bmargin(r=20 b=10)"),
+    ("r0_p11_bm", "r0_p11", "ring(0) pos(11) cols(1) bmargin(l=20 t=10)"),
+    ("pos0_bm", "pos0", "pos(0) cols(1) bmargin(l=20 b=10)"),
+]
+
+
+def _bm_twoway(row, base):
+    """twoway's change from *base* to *row*, in Stata units: the plot
+    region's sides (left, right, bottom, top; SVG y down) and the legend
+    box's move (dx, dy; dy down)."""
+    pa, pb = TRUTH[base]["plot"], TRUTH[row]["plot"]
+    sides = tuple((pb[s] - pa[s]) / _U
+                  for s in ("left", "right", "bottom", "top"))
+    ba, bb = _region_box(base), _region_box(row)
+    return sides, ((bb[0] - ba[0]) / _U, (bb[1] - ba[1]) / _U)
+
+
+class TestBmarginFixture:
+
+    def test_measured(self):
+        """twoway's bmargin() sets each side it names over the legend's
+        box margin (s2color's small, 1.2 units a side) and reserves each:
+        across its panel the plot region gives way by the sides' change
+        (bmargin(t=20) below the plot: 18.8 units, the box unmoved;
+        b=20: the box 18.8 up), and the box moves by the change of the
+        sides it faces -- half the difference when centred
+        (bmargin(l=20): 9.4 units right), the whole of a side it is
+        anchored to (pos(5) bmargin(r=20): 18.8 left); inside the plot
+        region (ring(0), pos(0)) only the box moves.  scale(1.5) makes
+        the reservation 1.5 times (bm_t20_sc)."""
+        want = {
+            "bm_t20": ((0, 0, -18.8, 0), (0, 0)),
+            "bm_b20": ((0, 0, -18.8, 0), (0, -18.8)),
+            "bm_l20": ((0, 0, 0, 0), (9.4, 0)),
+            "bm_4": ((0, 0, -12.6, 0), (-9.5, -3.8)),
+            "p3_bm_t20": ((0, 0, 0, 0), (0, 9.4)),
+            "p3_bm_r20": ((0, -18.8, 0, 0), (-18.8, 0)),
+            "p3_bm_l20": ((0, -18.8, 0, 0), (0, 0)),
+            "p2_bm_l20": ((0, -18.8, 0, 0), (0, 0)),
+            "p5_bm_r20": ((0, 0, 0, 0), (-18.8, 0)),
+            "p5_bm_t20": ((0, 0, -18.8, 0), (0, 0)),
+            "p7_bm_l20": ((0, 0, 0, 0), (18.8, 0)),
+            "p9_bm_r20": ((18.8, 0, 0, 0), (0, 0)),
+            "p12_bm_b20": ((0, 0, 0, 18.8), (0, 0)),
+            "p1_bm_t20": ((0, 0, 0, 18.8), (0, 18.8)),
+            "r0_bm": ((0, 0, 0, 0), (9.4, 0)),
+            "r0_p5_bm": ((0, 0, 0, 0), (-18.8, -8.8)),
+            "r0_p11_bm": ((0, 0, 0, 0), (18.8, 8.8)),
+            "pos0_bm": ((0, 0, 0, 0), (9.4, -4.4)),
+        }
+        for row, base, _opt in _BM_ROWS:
+            sides, move = _bm_twoway(row, base)
+            ws, wm = want[row]
+            assert all(abs(a - b) < 0.02 for a, b in zip(sides, ws)), (
+                row, sides)
+            assert all(abs(a - b) < 0.02 for a, b in zip(move, wm)), (
+                row, move)
+            assert TRUTH[row]["lines"] == [], row
+        # scale(1.5): the gap between the x axis title and the box grows
+        # by 1.5 times bm_t20's 18.8 units over 1.5 times ctl's gap.
+        def gap(k):
+            xt = [t for t in TRUTH[k]["texts"] if t["text"] == "Weight (lbs.)"]
+            return _region_box(k)[1] - xt[0]["y"]
+        assert abs(gap("bm_t20_sc") - 1.5 * gap("ctl")
+                   - 1.5 * 18.8 * _U) < 1.0
+
+
+def _bm_translate(lg):
+    """The layout sheet's translate, in 4-inch px (0, 0 for none)."""
+    import re
+    got = _layout_decl(lg, "translate")
+    if got is None:
+        return 0.0, 0.0
+    vals = [float(v) for v in re.findall(r"calc\((-?[0-9.e+-]+)px", got)]
+    assert len(vals) == 2, got
+    return tuple(vals)
+
+
+def _bm_bokeh(fig, lg, lg0):
+    """Where BokehJS 3.8 and 3.9 put *lg* against *lg0* (the same legend
+    without bmargin()): its panel is the box plus two margins across it,
+    so the plot region gives way by twice the margin's change; a box
+    anchored to an edge (a location's left, right, top or bottom) sits
+    the margin from it, a centred one in the middle; then the layout
+    sheet's translate.  Returns the plot region's sides (left, right,
+    bottom, top; y down) and the box's move (dx, dy), in px."""
+    side = next((s for s in ("below", "above", "left", "right")
+                 if lg in list(getattr(fig, s))), "center")
+    loc = str(lg.location)
+    loc = {"top": "top_center", "bottom": "bottom_center",
+           "left": "center_left", "right": "center_right",
+           "center": "center_center"}.get(loc, loc)
+    vy, hx = loc.split("_")
+    dm = lg.margin - lg0.margin
+    tx, ty = _bm_translate(lg)
+    tx0, ty0 = _bm_translate(lg0)
+    plot = {"below": (0, 0, -2 * dm, 0), "above": (0, 0, 0, 2 * dm),
+            "left": (2 * dm, 0, 0, 0), "right": (0, -2 * dm, 0, 0),
+            "center": (0, 0, 0, 0)}[side]
+    face = {"left": dm, "right": -dm, "top": dm, "bottom": -dm,
+            "center": 0}
+    dx = face[hx] if side not in ("left", "right") else (
+        dm if side == "left" else -dm)
+    dy = face[vy] if side not in ("above", "below") else (
+        dm if side == "above" else -dm)
+    # BokehJS's own offset, measured in headless Chrome (3.8 and 3.9): a
+    # box above or below the plot sits lower by the margin's change
+    # times 1 - its y anchor, one on the left further left by the change
+    # times its x anchor.
+    if side in ("above", "below"):
+        dy += dm * {"top": 1.0, "center": 0.5}.get(vy, 0.0)
+    elif side == "left":
+        dx -= dm * {"center": 0.5, "right": 1.0}.get(hx, 0.0)
+    return plot, (dx + tx - tx0, dy + ty - ty0)
+
+
+@pytest.mark.parametrize("mode", MODES)
+class TestBmargin:
+
+    @pytest.mark.parametrize("row,base,opt", _BM_ROWS,
+                             ids=[r[0] for r in _BM_ROWS])
+    def test_sides(self, mode, row, base, opt):
+        """legend(bmargin()): no note, and the panel BokehJS lays out
+        and the box it places reserve each side as twoway does, within
+        1 px at dash's 4-inch reference."""
+        base_opt = {"ctl": "", "p3": "pos(3)", "p2": "pos(2) cols(1)",
+                    "p5": "pos(5) cols(1)", "p7": "pos(7) cols(1)",
+                    "p9": "pos(9) cols(1)", "p12": "pos(12)",
+                    "p1": "pos(1) cols(1)", "r0": "ring(0)",
+                    "r0_p5": "ring(0) pos(5) cols(1)",
+                    "r0_p11": "ring(0) pos(11) cols(1)",
+                    "pos0": "pos(0) cols(1)"}[base]
+        fig, lg, caught = G._fig_legend(mode, G.THREE, opt)
+        _f0, lg0, _ = G._fig_legend(mode, G.THREE, base_opt)
+        assert not [w for w in caught if "bmargin" in w or "margin" in w], \
+            caught
+        plot, move = _bm_bokeh(fig, lg, lg0)
+        tw_plot, tw_move = _bm_twoway(row, base)
+        assert all(abs(a - b * _PXU) <= 1.0 for a, b in zip(plot, tw_plot)), \
+            (plot, [v * _PXU for v in tw_plot])
+        assert all(abs(a - b * _PXU) <= 1.0 for a, b in zip(move, tw_move)), \
+            (move, [v * _PXU for v in tw_move])
+
+    def test_scale(self, mode):
+        """scale(1.5) multiplies the margin and the box's move."""
+        _f, lg, _ = G._fig_legend(mode, G.THREE, "bmargin(b=20)")
+        _f, lg2, _ = G._fig_legend(mode, G.THREE, "bmargin(b=20)",
+                                   go={"scale": "1.5"})
+        assert abs(lg2.margin - 1.5 * lg.margin) <= 1
+        (x1, y1), (x2, y2) = _bm_translate(lg), _bm_translate(lg2)
+        assert y1 < 0 and abs(y2 - 1.5 * y1) <= 0.5 and x1 == x2 == 0
+
+    def test_offset_adds(self, mode):
+        """xoffset() and yoffset() add to bmargin()'s move."""
+        T = dr.OptionTranslator
+        u = 5 * T.PT_PER_RS * T.PX_PER_PT
+        _f, lg, _ = G._fig_legend(mode, G.THREE, "bmargin(l=20)")
+        _f, lg2, _ = G._fig_legend(mode, G.THREE,
+                                   "bmargin(l=20) xoffset(5) yoffset(5)")
+        (x1, y1), (x2, y2) = _bm_translate(lg), _bm_translate(lg2)
+        assert abs(x2 - x1 - u) < 0.01 and abs(y2 - y1 + u) < 0.01
+
+
+#: (row, baseline row, graph option, value): the title family's
+#: bmargin() without box (legend_box_truth.json): twoway draws each as
+#: without it.
+_TBM_PLAIN = [
+    ("t_bm_t20", "t_plain", "title", '"T", bmargin(t=20)'),
+    ("t_bm_b20", "t_plain", "title", '"T", bmargin(b=20)'),
+    ("t_bm_5", "t_plain", "title", '"T", bmargin(5 5 5 5)'),
+    ("t_bm_large", "t_plain", "title", '"T", bmargin(large)'),
+    ("t_bm_l40", "t_plain", "title", '"T", bmargin(l=40)'),
+    ("c_bm_t20", "c_plain", "caption", '"C", bmargin(t=20)'),
+    ("c_bm_b20", "c_plain", "caption", '"C", bmargin(b=20)'),
+    ("n_bm_t20", "n_plain", "note", '"N", bmargin(t=20)'),
+    ("l1_bm_r20", "l1_plain", "l1title", '"L", bmargin(r=20)'),
+]
+
+#: (row, baseline row, graph option, value, the two sides across its
+#: panel in units): with box twoway reserves both.
+_TBM_BOX = [
+    ("t_box_bm_tb", "t_box", "title", '"T", box bmargin(t=20 b=10)', 30),
+    ("t_box_bm_t20", "t_box", "title", '"T", box bmargin(t=20)', 20),
+    ("c_box_bm_tb", "c_box", "caption", '"C", box bmargin(t=10 b=20)', 30),
+    ("l1_box_bm", "l1_box", "l1title", '"L", box bmargin(l=10 r=20)', 30),
+]
+
+
+class TestTitleBmarginFixture:
+
+    def test_measured(self):
+        """Without box, twoway's bmargin() on title(), caption(), note()
+        and l1title() draws the graph as without it; with box the plot
+        region gives way by both sides across the box's panel (30 units
+        for t=20 b=10) and the box sits its far side from the edge."""
+        for row, base, _o, _v in _TBM_PLAIN:
+            a, b = dict(TRUTH[row]), dict(TRUTH[base])
+            a.pop("command"), b.pop("command")
+            assert a == b, row
+        for row, base, _o, _v, n in _TBM_BOX:
+            pa, pb = TRUTH[base]["plot"], TRUTH[row]["plot"]
+            moved = sum(abs(pb[s] - pa[s]) for s in pa) / _U
+            assert abs(moved - n) < 0.02, (row, moved)
+
+
+def _title_model(fig, option, text):
+    from bokeh.models import Title
+    ms = [fig.title] + [m for s in ("above", "below", "left", "right")
+                        for m in getattr(fig, s)]
+    return [m for m in ms if isinstance(m, Title)
+            and str(m.text) == text][0]
+
+
+@pytest.mark.parametrize("mode", MODES)
+class TestTitleBmargin:
+
+    @pytest.mark.parametrize("row,base,option,value", _TBM_PLAIN,
+                             ids=[r[0] for r in _TBM_PLAIN])
+    def test_without_box(self, mode, row, base, option, value):
+        """Without box: no note, and the box's room is the plain one's."""
+        text = value[1]
+        fig, caught = G._build(mode, [G._sc()], go={option: value})
+        fig0, _ = G._build(mode, [G._sc()], go={option: '"%s"' % text})
+        assert not [w for w in caught if "margin" in w], caught
+        m, m0 = _title_model(fig, option, text), _title_model(
+            fig0, option, text)
+        assert (m.standoff, m.padding) == (m0.standoff, m0.padding)
+
+    @pytest.mark.parametrize("row,base,option,value,n", _TBM_BOX,
+                             ids=[r[0] for r in _TBM_BOX])
+    def test_box_reserves_both_sides(self, mode, row, base, option, value,
+                                     n):
+        """With box: the box's room grows by both sides across its panel
+        (the standoff), within 1 px and the part of Bokeh's line box
+        over the size that the plain box's standoff, clamped at 0, could
+        not take back (_DASH_TITLE_LINE_EXCESS)."""
+        text = value[1]
+        fig, caught = G._build(mode, [G._sc()], go={option: value})
+        fig0, _ = G._build(mode, [G._sc()],
+                           go={option: '"%s", box' % text})
+        assert not [w for w in caught if "margin" in w], caught
+        m, m0 = _title_model(fig, option, text), _title_model(
+            fig0, option, text)
+        fs = dr.OptionTranslator.css_to_pt(m.text_font_size) * 4.0 / 3.0
+        tol = 1.0 + dr._DASH_TITLE_LINE_EXCESS * fs
+        assert abs((m.standoff - m0.standoff) - n * _PXU) <= tol, (
+            m.standoff, m0.standoff, n * _PXU)
+        assert m.standoff >= m0.standoff + n * _PXU - tol

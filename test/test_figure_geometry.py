@@ -735,12 +735,22 @@ class TestTitleRoom:
             assert sum(got[t][0] for t in texts) == pytest.approx(
                 top / 7.5, abs=1.5), got
 
+    # Flipped (S3 batch 3): twoway draws title("T", bmargin(5 5 5 5))
+    # as title("T") (legend_box_truth.json t_bm_5 against t_plain: the
+    # same SVG); bmargin() is drawn only with box, where both sides
+    # across the box's panel add to its room (t_box_bm_tb).
     def test_a_given_bmargin_is_kept(self):
-        _, figs = _figs("saved", {"title": '"T", bmargin(5 5 5 5)'},
-                        scheme="s2color")
-        t = [m for m in [figs[0].title] + list(figs[0].above)
-             if type(m).__name__ == "Title" and str(m.text) == "T"][0]
-        assert t.standoff == round(5 * 2.88 * 4 / 3)
+        def title(go):
+            _, figs = _figs("saved", go, scheme="s2color")
+            return [m for m in [figs[0].title] + list(figs[0].above)
+                    if type(m).__name__ == "Title"
+                    and str(m.text) == "T"][0]
+        plain = title({"title": '"T"'})
+        assert title({"title": '"T", bmargin(5 5 5 5)'}).standoff == \
+            plain.standoff
+        box = title({"title": '"T", box'})
+        assert title({"title": '"T", box bmargin(5 5 5 5)'}).standoff >= \
+            box.standoff + 2 * round(5 * 2.88 * 4 / 3) - 3
 
 
 class TestPlotMargin:

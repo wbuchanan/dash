@@ -5965,7 +5965,9 @@ keys fill it row by row, or column by column with {cmd:colfirst}.
 key is ignored; in a one-column or one-row legend a hole is a row's or a
 column's gap, as {cmd:twoway} draws it.
 {cmd:region(lcolor() fcolor() lwidth() lpattern() margin() style() lstyle() lalign())} draws the box ({cmd:region(margin())} in any marginstyle form, its four sides kept); {cmd:nobox} and {cmd:box} act on the key texts, as in {cmd:twoway} ({cmd:region()} draws the box); {cmd:bmargin()} is the
-space around it, {cmd:bplacement()} its place along its side, or,
+space around it, in any marginstyle form, each side it names reserved as
+{cmd:twoway} reserves it ({cmd:bmargin(t=20)} below the plot moves the
+plot region up, the box where it was), {cmd:bplacement()} its place along its side, or,
 inside the plot region ({cmd:ring(0)} or {cmd:position(0)}), the plot
 region's compass point it names; every spelling {cmd:twoway} reads for a
 compass direction ({cmd:nor}, {cmd:NE}, {cmd:top}, a clock number) is
@@ -7029,8 +7031,10 @@ marginstyle form ({cmd:margin(l=20)}, {cmd:margin(1 2 3 4)},
 {cmd:margin(l+5)}, each side over the box's default), {cmd:linegap()}
 adds to the line step (the font size), {cmd:justification()} aligns the
 text inside its box (the box stays at its clock, as in {cmd:twoway}),
-{cmd:alignment()} sets its vertical place and {cmd:bmargin()} the gap
-to the plot.  Inside the plot region ({cmd:ring(0)} or
+{cmd:alignment()} sets its vertical place and, with {cmd:box},
+{cmd:bmargin()} adds the two sides across the box's panel to its room
+(without {cmd:box} it draws nothing, as in {cmd:twoway}; the box is
+centred in that room).  Inside the plot region ({cmd:ring(0)} or
 {cmd:position(0)}), {cmd:placement()} is the compass point of the plot
 region the box is drawn at, in place of the clock's, read in every
 spelling {cmd:twoway} reads ({cmd:nor}, {cmd:NE}, {cmd:top}, a clock

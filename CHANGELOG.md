@@ -1094,6 +1094,13 @@ and now matches Stata.
   boxed title with its fill, line and margin, as twoway's exported graph is
   the graph its window draws; before, both lines were in the subtitle's style
   and the box was left out. Save as SVG still draws the title without them.
+- Fixed (D80 batch 3): `legend(bmargin())` reserves each side it names, in
+  every marginstyle form, as twoway does: the plot region gives way across
+  the legend's side and the box keeps its place (`bmargin(t=20)` below the
+  plot) or moves by the sides it faces; before, `bmargin(t=20)` was refused
+  with a note and a number set all four sides to the largest. A title's,
+  note's or caption's `bmargin()` draws nothing without `box`, as in twoway;
+  with `box` it adds both sides across the box's side to its room.
 
 ### New in WP-51
 

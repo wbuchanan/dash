@@ -31482,6 +31482,9 @@ def _dash_apply_scale(fig, factor, keep=None):
             whole(m, "glyph_width", "glyph_height", "padding", "margin",
                   "label_width", "label_height")
             num(m, "border_line_width")
+            # bmargin()'s move grows with its margin (S3 batch 3:
+            # legend_box_truth.json bm_t20_sc, 1.5 times at scale(1.5)).
+            _dash_legend_bm_scale(m, factor)
         elif isinstance(m, ColorBar):
             css(m, "major_label_text_font_size", "title_text_font_size")
             num(m, "bar_line_width", "major_tick_line_width",
@@ -44848,30 +44851,83 @@ def _dash_margin_px(text, start, scheme=None, ref=None):
             for v in sides], None
 
 
-def _dash_legend_margin_px(arg):
-    """A marginstyle (a name or up to four numbers) as whole pixels, the
-    largest side (Bokeh's ``padding`` and ``margin`` are one Int), or
-    None for a value twoway would note (WP-31 D4)."""
-    a = str(arg or "").strip().lower()
-    if not a or len(a) > 64:
-        return None
-    sides = SchemeParser._MARGINSTYLES.get(a)
-    if sides is not None:
-        vals = []
-        for v in sides:
-            if isinstance(v, tuple):
-                vals.append(float(v[1]))
-            elif isinstance(v, str):
-                vals.append(float(SchemeParser._MARGIN_LADDER.get(v, 0.0))
-                            * OptionTranslator.PT_PER_RS)
-            else:
-                vals.append(float(v) * OptionTranslator.PT_PER_RS)
+def _dash_legend_bmargin(fig, legend, arg, scheme=None):
+    """legend(bmargin()) on the series *legend*, placed by step 4 (S3
+    batch 3, D-43-03.e): every marginstyle form over the scheme's
+    ``margin legend_boxmargin``, each side reserved as twoway reserves it
+    (legend_box_truth.json bm_t20 .. pos0_bm: the plot region gives way
+    by the sides across the legend's panel, and the box moves by the
+    change of the sides it faces, half the difference when centred).
+    BokehJS 3.8 and 3.9 give a side panel the box plus two ``margin``
+    across it and put the box ``margin`` from an edge its location is
+    anchored to, else centred; so across a side panel ``margin`` is the
+    mean of the two sides (0 inside the plot region), and the rest, in
+    4-inch px (dy down), is kept as ``legend._dash_bm_move``, which
+    :func:`_dash_legend_layout` adds to the layout sheet's translate and
+    :func:`_dash_apply_scale` multiplies.  Returns False for a value
+    twoway would note."""
+    T = OptionTranslator
+    text = str(arg or "").strip()
+    if not text or len(text) > 64:
+        return False
+    u = T.PT_PER_RS * T.PX_PER_PT
+    start = None
+    if scheme is not None:
+        raw = str((getattr(scheme, "_props", None) or {}).get(
+            "margin legend_boxmargin", "") or "").strip().strip(
+            '"').lower()[:64]
+        got = scheme.margin_sides(raw or "small")
+        if got:
+            start = [float(v[1]) / T.PT_PER_RS if isinstance(v, tuple)
+                     else float(v) for v in got]
+    if start is None:
+        m0 = legend.margin if isinstance(legend.margin, (int, float)) \
+            and not isinstance(legend.margin, bool) else 0
+        start = [float(m0) / u] * 4
+    sides, _noted = _dash_margin_px(text, start, scheme)
+    if sides is None:
+        return False
+    l_, r_, b_, t_ = sides
+    panel = next((sd for sd in ("below", "above", "left", "right")
+                  if fig is not None
+                  and legend in list(getattr(fig, sd, None) or ())), None)
+    if panel in ("below", "above"):
+        m = int(round((t_ + b_) / 2.0))
+    elif panel in ("left", "right"):
+        m = int(round((l_ + r_) / 2.0))
     else:
-        nums = [OptionTranslator.stata_number(t) for t in a.split()]
-        if not nums or len(nums) > 4 or any(n is None for n in nums):
-            return None
-        vals = [n * OptionTranslator.PT_PER_RS for n in nums]
-    return max(0, min(500, int(round(max(vals) * OptionTranslator.PX_PER_PT))))
+        m = 0
+    loc = legend.location
+    if isinstance(loc, str):
+        loc = {"top": "top_center", "bottom": "bottom_center",
+               "left": "center_left", "right": "center_right",
+               "center": "center_center"}.get(loc, loc)
+        vy, _sep, hx = loc.partition("_")
+    else:
+        vy = hx = ""
+    dx = {"left": l_ - m, "right": m - r_,
+          "center": (l_ - r_) / 2.0}.get(hx, l_)
+    dy = {"top": t_ - m, "bottom": m - b_,
+          "center": (t_ - b_) / 2.0}.get(vy, -b_)
+    # Measured in headless Chrome (Bokeh 3.8 and 3.9 alike, both modes):
+    # a side panel's box sits lower than the rule above by the margin's
+    # change times 1 - its y anchor above or below the plot (top 1,
+    # centre 0.5, bottom 0), and left of it by the change times its x
+    # anchor beside the plot on the left (left 0, centre 0.5); beside it
+    # on the right as the rule says.  The move takes it back.
+    m0 = getattr(legend, "_dash_bm_m0", None)
+    if m0 is None:
+        m0 = legend.margin if isinstance(legend.margin, (int, float)) \
+            and not isinstance(legend.margin, bool) else 0
+        legend._dash_bm_m0 = m0
+    dm = m - m0
+    if panel in ("below", "above"):
+        dy -= dm * {"top": 1.0, "center": 0.5}.get(vy, 0.0)
+    elif panel == "left":
+        dx += dm * {"center": 0.5, "right": 1.0}.get(hx, 0.0)
+    legend.margin = max(0, min(5000, m))
+    legend._dash_bm_move = (dx, dy)
+    return True
 
 
 def _dash_legend_box(legend, calls, words, *, chrome=None, fig=None,
@@ -45029,11 +45085,8 @@ def _dash_legend_box(legend, calls, words, *, chrome=None, fig=None,
                 else:
                     _dash_report_suboptions("legend(region)", [tok])
         elif name == "bmargin":
-            px = _dash_legend_margin_px(arg)
-            if px is None:
+            if not _dash_legend_bmargin(fig, legend, arg, scheme):
                 _note(typed, arg, "margin")
-            else:
-                legend.margin = px
         elif name == "color":
             c = _colour(arg, "legend(%s)" % typed)
             if c and c != "none":
@@ -45183,9 +45236,13 @@ def _dash_legend_layout(fig, legend, calls, words, *, seen=None, key=""):
     if "height" in size:
         rules += ["min-height:" + k(max(0.0, size["height"]) + ph),
                   "align-content:center"]
-    if "xoffset" in size or "yoffset" in size:
-        rules.append("translate:%s %s" % (k(size.get("xoffset", 0.0)),
-                                          k(-size.get("yoffset", 0.0))))
+    # bmargin()'s move (S3 batch 3, _dash_legend_bmargin) adds to the
+    # offsets.
+    mv = getattr(legend, "_dash_bm_move", None) or (0.0, 0.0)
+    if "xoffset" in size or "yoffset" in size or any(mv):
+        rules.append("translate:%s %s" % (
+            k(size.get("xoffset", 0.0) + mv[0]),
+            k(-size.get("yoffset", 0.0) + mv[1])))
     css = ":host{%s;}" % ";".join(rules) if rules else ""
     legend.stylesheets = [ss for ss in legend.stylesheets
                           if "dash_legend_layout" not in (
@@ -45193,6 +45250,37 @@ def _dash_legend_layout(fig, legend, calls, words, *, seen=None, key=""):
         [InlineStyleSheet(css=css, tags=["dash_legend_layout"])]
         if css else [])
     return css
+
+
+def _dash_legend_bm_scale(legend, factor):
+    """scale()'s *factor* on bmargin()'s move of the series *legend*
+    (``legend._dash_bm_move``, S3 batch 3): the move times *factor*, and
+    the layout sheet's translate (:func:`_dash_legend_layout`) moved by
+    the difference.  Only numbers reach the CSS; nothing without a
+    move."""
+    mv = getattr(legend, "_dash_bm_move", None)
+    if not mv or not any(mv) or factor is None or factor == 1.0:
+        return
+    try:
+        f = float(factor)
+    except (TypeError, ValueError):
+        return
+    if not math.isfinite(f):
+        return
+    legend._dash_bm_move = (mv[0] * f, mv[1] * f)
+    pat = re.compile(r"translate:calc\((-?[0-9.eE+-]+)px \* var\(--dash-k, "
+                     r"1\)\) calc\((-?[0-9.eE+-]+)px \* var\(--dash-k, 1\)\)")
+    for ss in legend.stylesheets:
+        if "dash_legend_layout" not in (getattr(ss, "tags", None) or []):
+            continue
+        hit = pat.search(str(getattr(ss, "css", "") or ""))
+        if hit is None:
+            continue
+        x = float(hit.group(1)) + mv[0] * (f - 1.0)
+        y = float(hit.group(2)) + mv[1] * (f - 1.0)
+        ss.css = ss.css[:hit.start()] + (
+            "translate:calc(%.4gpx * var(--dash-k, 1)) "
+            "calc(%.4gpx * var(--dash-k, 1))" % (x, y)) + ss.css[hit.end():]
 
 
 def _dash_legend_colgap(legend, px):
@@ -65443,11 +65531,14 @@ def _dash_title_standoffs(fig):
                 if key:
                     cands.append((m, key[0]))
     for m, key in cands:
+        # A boxed bmargin()'s sides (S3 batch 3, _dash_textbox_style) add
+        # to the room; any other standoff already set stays.
+        extra = getattr(m, "_dash_bm_extra", None)
         if not isinstance(m, Title) or not m.visible \
                 or not str(m.text or "").strip() \
                 or str(m.name or "").startswith("dash_by") \
-                or "standoff" in m.properties_with_values(
-                    include_defaults=False):
+                or (extra is None and "standoff" in m.properties_with_values(
+                    include_defaults=False)):
             continue
         rel = _dash_textbox_margin_rel(sch, key)
         pt = T.css_to_pt(m.text_font_size)
@@ -65459,7 +65550,7 @@ def _dash_title_standoffs(fig):
                 - float(pad.get("top", 0) or 0)
                 - float(pad.get("bottom", 0) or 0)
                 - _DASH_TITLE_LINE_EXCESS * pt * T.PX_PER_PT)
-        m.standoff = max(0, int(round(want)))
+        m.standoff = max(0, int(round(want + float(extra or 0))))
 
 
 def _dash_textbox_style(model, opts, fig, scheme, option, *, base_size=None,
@@ -65626,9 +65717,27 @@ def _dash_textbox_style(model, opts, fig, scheme, option, *, base_size=None,
         model.padding = _dash_added_text_edge(
             model.padding, round(float(model.border_line_width or 0) / 2))
     if o.get("bmargin") and not is_label:
+        # bmargin() is the box's outer margin, drawn only with box (S3
+        # batch 3, legend_box_truth.json: without box t_bm_t20, t_bm_l40,
+        # c_bm_t20 and l1_bm_r20 draw as without it); with box twoway
+        # reserves both sides across the box's panel -- t and b above or
+        # below the plot, l and r beside it (t_box_bm_tb: 30 units for
+        # t=20 b=10, l1_box_bm) -- as the Title's standoff, which
+        # _dash_title_standoffs adds to the box's room.  Bokeh centres the
+        # box in its standoff (BUGS.md "A boxed title's bmargin() is
+        # centred across its panel ...").
         p = sides_px("bmargin")
-        if p is not None:
-            model.standoff = max(p[2], p[3])
+        if p is not None and "box" in o and "nobox" not in o:
+            try:
+                clk = int(float(str(o.get("position") or "").strip()))
+            except (TypeError, ValueError, OverflowError):
+                clk = None
+            beside = (str(option)[:1] in ("l", "r") and str(option)[1:2]
+                      in ("1", "2")) or clk in (2, 3, 4, 8, 9, 10)
+            across = p[0] + p[1] if beside else p[2] + p[3]
+            base = model.standoff if isinstance(model.standoff, int) else 0
+            model.standoff = max(0, int(base + across))
+            model._dash_bm_extra = across
     if o.get("linegap"):
         try:
             gap = T.resolve_size(str(o["linegap"]), "line", 0.0, ref)
@@ -83572,7 +83681,7 @@ class ServerAppBuilder:
                          "_dash_scheme_chrome", "_dash_legend_text_box",
                          "_dash_legend_parts", "_dash_legend_arg",
                          "_dash_compass_dir",
-                         "_dash_legend_margin_px", "_dash_legend_box",
+                         "_dash_legend_bmargin", "_dash_legend_box",
                          "_dash_legend_key_text", "_dash_legend_layout",
                          "_dash_legend_key_order",
                          "_dash_legend_key_boxes",
@@ -84320,6 +84429,8 @@ class ServerAppBuilder:
                     _dash_graph_color, _dash_ref_in, _dash_scheme_at_ref,
                     _dash_figure_aspect, _dash_scale_factor,
                     _dash_scale_columns, _dash_apply_scale, _dash_frame_aspect,
+                    # S3 batch 3: bmargin()'s move under scale().
+                    _dash_legend_bm_scale,
                     # WP-45 VF-4 residual: twoway's title room.
                     _dash_title_standoffs,
                     _dash_outline_border,

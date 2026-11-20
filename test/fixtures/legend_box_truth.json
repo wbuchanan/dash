@@ -1,9 +1,9 @@
 {
  "_meta": {
   "base": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight)",
-  "born_date": "14 Oct 2026",
-  "dash_commit": "678d7c9f52f0368e4792614c1e2f8da07181ac4f",
-  "extracted": " 4 Nov 2026 12:18:52",
+  "born_date": "04 Nov 2026",
+  "dash_commit": "b0b1a200611208bd1f8dc86356d304895e32043d",
+  "extracted": "20 Nov 2026 15:27:50",
   "source": "scripts/extract_legend_box_truth.do",
   "stata_version": "19.5",
   "units": "SVG user units of graph export, as(svg)"
@@ -757,6 +757,327 @@
    3240.0
   ]
  },
+ "bm_4": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), legend(bmargin(1 20 5 10))",
+  "lines": [],
+  "plot": {
+   "bottom": 1730.82,
+   "left": 290.81,
+   "right": 3859.02,
+   "top": 100.86
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 1629.96,
+    "style": "fill:#FFFFFF",
+    "w": 3568.21,
+    "x": 290.81,
+    "y": 100.86
+   },
+   {
+    "h": 1624.2,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3562.45,
+    "x": 293.69,
+    "y": 103.74
+   },
+   {
+    "h": 326.46,
+    "style": "fill:#FFFFFF",
+    "w": 1344.67,
+    "x": 1128.97,
+    "y": 2308.75
+   },
+   {
+    "h": 320.7,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 1338.91,
+    "x": 1131.85,
+    "y": 2311.63
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2074.92,
+    "y": 1970.79
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 1276.23,
+    "y": 2437.09
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 2196.32,
+    "y": 2437.09
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 1276.23,
+    "y": 2577.06
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "bm_b20": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), legend(bmargin(b=20))",
+  "lines": [],
+  "plot": {
+   "bottom": 1552.25,
+   "left": 290.81,
+   "right": 3859.02,
+   "top": 100.86
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 1451.39,
+    "style": "fill:#FFFFFF",
+    "w": 3568.21,
+    "x": 290.81,
+    "y": 100.86
+   },
+   {
+    "h": 1445.63,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3562.45,
+    "x": 293.69,
+    "y": 103.74
+   },
+   {
+    "h": 326.34,
+    "style": "fill:#FFFFFF",
+    "w": 1344.67,
+    "x": 1402.58,
+    "y": 1876.85
+   },
+   {
+    "h": 320.58,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 1338.91,
+    "x": 1405.46,
+    "y": 1879.73
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2074.92,
+    "y": 1792.22
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 1549.72,
+    "y": 2005.07
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 2469.93,
+    "y": 2005.07
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 1549.72,
+    "y": 2145.03
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "bm_l20": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), legend(bmargin(l=20))",
+  "lines": [],
+  "plot": {
+   "bottom": 2093.67,
+   "left": 290.81,
+   "right": 3859.02,
+   "top": 100.86
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 1992.81,
+    "style": "fill:#FFFFFF",
+    "w": 3568.21,
+    "x": 290.81,
+    "y": 100.86
+   },
+   {
+    "h": 1987.05,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3562.45,
+    "x": 293.69,
+    "y": 103.74
+   },
+   {
+    "h": 326.34,
+    "style": "fill:#FFFFFF",
+    "w": 1344.67,
+    "x": 1673.35,
+    "y": 2418.27
+   },
+   {
+    "h": 320.58,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 1338.91,
+    "x": 1676.23,
+    "y": 2421.15
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2074.92,
+    "y": 2333.64
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 1820.49,
+    "y": 2546.49
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 2740.69,
+    "y": 2546.49
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 1820.49,
+    "y": 2686.46
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
  "bm_t20": {
   "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), legend(bmargin(t=20))",
   "lines": [],
@@ -855,6 +1176,113 @@
     "text": "Turn circle (ft.)",
     "x": 1549.72,
     "y": 2686.46
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "bm_t20_sc": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), legend(bmargin(t=20)) scale(1.5)",
+  "lines": [],
+  "plot": {
+   "bottom": 958.72,
+   "left": 385.73,
+   "right": 3859.02,
+   "top": 100.86
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 857.86,
+    "style": "fill:#FFFFFF",
+    "w": 3473.29,
+    "x": 385.73,
+    "y": 100.86
+   },
+   {
+    "h": 849.22,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:8.64",
+    "w": 3464.65,
+    "x": 390.05,
+    "y": 105.18
+   },
+   {
+    "h": 469.65,
+    "style": "fill:#FFFFFF",
+    "w": 1887.06,
+    "x": 1178.84,
+    "y": 2257.77
+   },
+   {
+    "h": 461.01,
+    "style": "fill:none;stroke:#000000;stroke-width:8.64",
+    "w": 1878.42,
+    "x": 1183.16,
+    "y": 2262.09
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 149.99,
+    "style": "font-family:'Helvetica';font-size:149.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2122.44,
+    "y": 1318.71
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 149.99,
+    "style": "font-family:'Helvetica';font-size:149.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 1369.67,
+    "y": 2450.13
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 149.99,
+    "style": "font-family:'Helvetica';font-size:149.99px;fill:#000000",
+    "text": "Price",
+    "x": 2649.98,
+    "y": 2450.13
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 149.99,
+    "style": "font-family:'Helvetica';font-size:149.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 1369.67,
+    "y": 2640.1
    }
   ],
   "viewbox": [
@@ -2503,6 +2931,122 @@
    3240.0
   ]
  },
+ "c_bm_b20": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), caption(\"C\", bmargin(b=20))",
+  "lines": [],
+  "plot": {
+   "bottom": 1959.1499999999999,
+   "left": 290.81,
+   "right": 3859.02,
+   "top": 100.86
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 1858.29,
+    "style": "fill:#FFFFFF",
+    "w": 3568.21,
+    "x": 290.81,
+    "y": 100.86
+   },
+   {
+    "h": 1852.53,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3562.45,
+    "x": 293.69,
+    "y": 103.74
+   },
+   {
+    "h": 326.46,
+    "style": "fill:#FFFFFF",
+    "w": 1344.67,
+    "x": 1402.58,
+    "y": 2283.63
+   },
+   {
+    "h": 320.7,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 1338.91,
+    "x": 1405.46,
+    "y": 2286.51
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2074.92,
+    "y": 2199.12
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 1549.72,
+    "y": 2411.97
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 2469.93,
+    "y": 2411.97
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 1549.72,
+    "y": 2551.93
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "C",
+    "x": 308.01,
+    "y": 2731.88
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
  "c_bm_t20": {
   "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), caption(\"C\", bmargin(t=20))",
   "lines": [],
@@ -2610,6 +3154,396 @@
     "text": "C",
     "x": 308.01,
     "y": 2731.88
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "c_box": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), caption(\"C\", box)",
+  "lines": [],
+  "plot": {
+   "bottom": 1959.1499999999999,
+   "left": 290.81,
+   "right": 3859.02,
+   "top": 100.86
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 1858.29,
+    "style": "fill:#FFFFFF",
+    "w": 3568.21,
+    "x": 290.81,
+    "y": 100.86
+   },
+   {
+    "h": 1852.53,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3562.45,
+    "x": 293.69,
+    "y": 103.74
+   },
+   {
+    "h": 326.46,
+    "style": "fill:#FFFFFF",
+    "w": 1344.67,
+    "x": 1402.58,
+    "y": 2283.63
+   },
+   {
+    "h": 320.7,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 1338.91,
+    "x": 1405.46,
+    "y": 2286.51
+   },
+   {
+    "h": 134.52,
+    "style": "fill:#D9E6EB",
+    "w": 109.02,
+    "x": 290.81,
+    "y": 2644.62
+   },
+   {
+    "h": 128.76,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 103.26,
+    "x": 293.69,
+    "y": 2647.5
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2074.92,
+    "y": 2199.12
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 1549.72,
+    "y": 2411.97
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 2469.93,
+    "y": 2411.97
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 1549.72,
+    "y": 2551.93
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "C",
+    "x": 308.01,
+    "y": 2731.88
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "c_box_bm_t20": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), caption(\"C\", box bmargin(t=20))",
+  "lines": [],
+  "plot": {
+   "bottom": 1383.07,
+   "left": 290.81,
+   "right": 3859.02,
+   "top": 100.86
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 1282.21,
+    "style": "fill:#FFFFFF",
+    "w": 3568.21,
+    "x": 290.81,
+    "y": 100.86
+   },
+   {
+    "h": 1276.45,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3562.45,
+    "x": 293.69,
+    "y": 103.74
+   },
+   {
+    "h": 326.46,
+    "style": "fill:#FFFFFF",
+    "w": 1344.67,
+    "x": 1402.58,
+    "y": 1707.68
+   },
+   {
+    "h": 320.7,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 1338.91,
+    "x": 1405.46,
+    "y": 1710.56
+   },
+   {
+    "h": 134.52,
+    "style": "fill:#D9E6EB",
+    "w": 109.02,
+    "x": 290.81,
+    "y": 2644.62
+   },
+   {
+    "h": 128.76,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 103.26,
+    "x": 293.69,
+    "y": 2647.5
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2074.92,
+    "y": 1623.04
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 1549.72,
+    "y": 1835.89
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 2469.93,
+    "y": 1835.89
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 1549.72,
+    "y": 1975.86
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "C",
+    "x": 308.01,
+    "y": 2731.88
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "c_box_bm_tb": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), caption(\"C\", box bmargin(t=10 b=20))",
+  "lines": [],
+  "plot": {
+   "bottom": 1095.1,
+   "left": 290.81,
+   "right": 3859.02,
+   "top": 100.86
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 994.24,
+    "style": "fill:#FFFFFF",
+    "w": 3568.21,
+    "x": 290.81,
+    "y": 100.86
+   },
+   {
+    "h": 988.48,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3562.45,
+    "x": 293.69,
+    "y": 103.74
+   },
+   {
+    "h": 326.34,
+    "style": "fill:#FFFFFF",
+    "w": 1344.67,
+    "x": 1402.58,
+    "y": 1419.7
+   },
+   {
+    "h": 320.58,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 1338.91,
+    "x": 1405.46,
+    "y": 1422.58
+   },
+   {
+    "h": 134.52,
+    "style": "fill:#D9E6EB",
+    "w": 109.02,
+    "x": 290.81,
+    "y": 2068.67
+   },
+   {
+    "h": 128.76,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 103.26,
+    "x": 293.69,
+    "y": 2071.55
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2074.92,
+    "y": 1335.07
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 1549.72,
+    "y": 1547.92
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 2469.93,
+    "y": 1547.92
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 1549.72,
+    "y": 1687.89
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "C",
+    "x": 308.01,
+    "y": 2155.8
    }
   ],
   "viewbox": [
@@ -2840,6 +3774,113 @@
    0.0,
    3960.0,
    2880.0
+  ]
+ },
+ "cols1_st": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), legend(cols(1))",
+  "lines": [],
+  "plot": {
+   "bottom": 2766.6600000000003,
+   "left": 601.59,
+   "right": 4249.63,
+   "top": 113.4
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 3240.0,
+    "style": "fill:#FFFFFF;stroke:none",
+    "w": 5400.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 3240.0,
+    "style": "fill:#FFFFFF",
+    "w": 5400.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 3233.52,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:6.48",
+    "w": 5393.52,
+    "x": 3.24,
+    "y": 3.24
+   },
+   {
+    "h": 2653.26,
+    "style": "fill:#FFFFFF",
+    "w": 3648.04,
+    "x": 601.59,
+    "y": 113.4
+   },
+   {
+    "h": 2646.78,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:6.48",
+    "w": 3641.56,
+    "x": 604.83,
+    "y": 116.64
+   },
+   {
+    "h": 524.64,
+    "style": "fill:#FFFFFF",
+    "w": 959.18,
+    "x": 4288.61,
+    "y": 1177.71
+   },
+   {
+    "h": 518.16,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:6.48",
+    "w": 952.7,
+    "x": 4291.85,
+    "y": 1180.95
+   }
+  ],
+  "scheme": "stcolor",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 112.56,
+    "style": "font-family:'Helvetica';font-size:112.56px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2425.61,
+    "y": 3070.31
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 112.56,
+    "style": "font-family:'Helvetica';font-size:112.56px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 4438.46,
+    "y": 1321.94
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 112.56,
+    "style": "font-family:'Helvetica';font-size:112.56px;fill:#000000",
+    "text": "Price",
+    "x": 4438.46,
+    "y": 1479.38
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 112.56,
+    "style": "font-family:'Helvetica';font-size:112.56px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 4438.46,
+    "y": 1636.99
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   5400.0,
+   3240.0
   ]
  },
  "ctl": {
@@ -3526,6 +4567,498 @@
    2880.0
   ]
  },
+ "l1_bm_r20": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), l1title(\"L\", bmargin(r=20))",
+  "lines": [],
+  "plot": {
+   "bottom": 2093.67,
+   "left": 435.35,
+   "right": 3859.02,
+   "top": 100.86
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 1992.81,
+    "style": "fill:#FFFFFF",
+    "w": 3423.67,
+    "x": 435.35,
+    "y": 100.86
+   },
+   {
+    "h": 1987.05,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3417.91,
+    "x": 438.23,
+    "y": 103.74
+   },
+   {
+    "h": 326.34,
+    "style": "fill:#FFFFFF",
+    "w": 1344.67,
+    "x": 1474.85,
+    "y": 2418.27
+   },
+   {
+    "h": 320.58,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 1338.91,
+    "x": 1477.73,
+    "y": 2421.15
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2147.19,
+    "y": 2333.64
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 1622.12,
+    "y": 2546.49
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 2542.2,
+    "y": 2546.49
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 1622.12,
+    "y": 2686.46
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 110.01,
+    "style": "font-family:'Helvetica';font-size:110.01px;fill:#000000",
+    "text": "L",
+    "x": 195.01,
+    "y": 1097.2
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "l1_box": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), l1title(\"L\", box)",
+  "lines": [],
+  "plot": {
+   "bottom": 2093.67,
+   "left": 435.35,
+   "right": 3859.02,
+   "top": 100.86
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 1992.81,
+    "style": "fill:#FFFFFF",
+    "w": 3423.67,
+    "x": 435.35,
+    "y": 100.86
+   },
+   {
+    "h": 1987.05,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3417.91,
+    "x": 438.23,
+    "y": 103.74
+   },
+   {
+    "h": 326.34,
+    "style": "fill:#FFFFFF",
+    "w": 1344.67,
+    "x": 1474.85,
+    "y": 2418.27
+   },
+   {
+    "h": 320.58,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 1338.91,
+    "x": 1477.73,
+    "y": 2421.15
+   },
+   {
+    "h": 96.9,
+    "style": "fill:#D9E6EB",
+    "w": 144.54,
+    "x": 100.86,
+    "y": 1048.81
+   },
+   {
+    "h": 91.14,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 138.78,
+    "x": 103.74,
+    "y": 1051.69
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2147.19,
+    "y": 2333.64
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 1622.12,
+    "y": 2546.49
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 2542.2,
+    "y": 2546.49
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 1622.12,
+    "y": 2686.46
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 110.01,
+    "style": "font-family:'Helvetica';font-size:110.01px;fill:#000000",
+    "text": "L",
+    "x": 195.01,
+    "y": 1097.2
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "l1_box_bm": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), l1title(\"L\", box bmargin(l=10 r=20))",
+  "lines": [],
+  "plot": {
+   "bottom": 2093.67,
+   "left": 1299.25,
+   "right": 3859.02,
+   "top": 100.86
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 1992.81,
+    "style": "fill:#FFFFFF",
+    "w": 2559.77,
+    "x": 1299.25,
+    "y": 100.86
+   },
+   {
+    "h": 1987.05,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 2554.01,
+    "x": 1302.13,
+    "y": 103.74
+   },
+   {
+    "h": 326.34,
+    "style": "fill:#FFFFFF",
+    "w": 1344.67,
+    "x": 1906.86,
+    "y": 2418.27
+   },
+   {
+    "h": 320.58,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 1338.91,
+    "x": 1909.74,
+    "y": 2421.15
+   },
+   {
+    "h": 960.95,
+    "style": "fill:#D9E6EB",
+    "w": 144.54,
+    "x": 388.82,
+    "y": 616.79
+   },
+   {
+    "h": 955.19,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 138.78,
+    "x": 391.7,
+    "y": 619.67
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2579.2,
+    "y": 2333.64
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 2054.0,
+    "y": 2546.49
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 2974.21,
+    "y": 2546.49
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 2054.0,
+    "y": 2686.46
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 110.01,
+    "style": "font-family:'Helvetica';font-size:110.01px;fill:#000000",
+    "text": "L",
+    "x": 482.97,
+    "y": 1097.2
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "l1_plain": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), l1title(\"L\")",
+  "lines": [],
+  "plot": {
+   "bottom": 2093.67,
+   "left": 435.35,
+   "right": 3859.02,
+   "top": 100.86
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 1992.81,
+    "style": "fill:#FFFFFF",
+    "w": 3423.67,
+    "x": 435.35,
+    "y": 100.86
+   },
+   {
+    "h": 1987.05,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3417.91,
+    "x": 438.23,
+    "y": 103.74
+   },
+   {
+    "h": 326.34,
+    "style": "fill:#FFFFFF",
+    "w": 1344.67,
+    "x": 1474.85,
+    "y": 2418.27
+   },
+   {
+    "h": 320.58,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 1338.91,
+    "x": 1477.73,
+    "y": 2421.15
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2147.19,
+    "y": 2333.64
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 1622.12,
+    "y": 2546.49
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 2542.2,
+    "y": 2546.49
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 1622.12,
+    "y": 2686.46
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 110.01,
+    "style": "font-family:'Helvetica';font-size:110.01px;fill:#000000",
+    "text": "L",
+    "x": 195.01,
+    "y": 1097.2
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
  "linegap5": {
   "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), legend(label(1 \"Mileage\" \"(mpg)\") linegap(5))",
   "lines": [],
@@ -3879,6 +5412,122 @@
    2880.0
   ]
  },
+ "n_bm_t20": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), note(\"N\", bmargin(t=20))",
+  "lines": [],
+  "plot": {
+   "bottom": 1979.1999999999998,
+   "left": 290.81,
+   "right": 3859.02,
+   "top": 100.86
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 1878.34,
+    "style": "fill:#FFFFFF",
+    "w": 3568.21,
+    "x": 290.81,
+    "y": 100.86
+   },
+   {
+    "h": 1872.58,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3562.45,
+    "x": 293.69,
+    "y": 103.74
+   },
+   {
+    "h": 326.46,
+    "style": "fill:#FFFFFF",
+    "w": 1344.67,
+    "x": 1402.58,
+    "y": 2303.68
+   },
+   {
+    "h": 320.7,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 1338.91,
+    "x": 1405.46,
+    "y": 2306.56
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2074.92,
+    "y": 2219.04
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 1549.72,
+    "y": 2431.89
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 2469.93,
+    "y": 2431.89
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 1549.72,
+    "y": 2571.98
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 79.94,
+    "style": "font-family:'Helvetica';font-size:79.94px;fill:#000000",
+    "text": "N",
+    "x": 308.01,
+    "y": 2737.89
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
  "n_box": {
   "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), note(\"N\", box)",
   "lines": [],
@@ -3952,6 +5601,122 @@
     "w": 86.68,
     "x": 293.69,
     "y": 2667.55
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2074.92,
+    "y": 2219.04
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 1549.72,
+    "y": 2431.89
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 2469.93,
+    "y": 2431.89
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 1549.72,
+    "y": 2571.98
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 79.94,
+    "style": "font-family:'Helvetica';font-size:79.94px;fill:#000000",
+    "text": "N",
+    "x": 308.01,
+    "y": 2737.89
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "n_plain": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), note(\"N\")",
+  "lines": [],
+  "plot": {
+   "bottom": 1979.1999999999998,
+   "left": 290.81,
+   "right": 3859.02,
+   "top": 100.86
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 1878.34,
+    "style": "fill:#FFFFFF",
+    "w": 3568.21,
+    "x": 290.81,
+    "y": 100.86
+   },
+   {
+    "h": 1872.58,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3562.45,
+    "x": 293.69,
+    "y": 103.74
+   },
+   {
+    "h": 326.46,
+    "style": "fill:#FFFFFF",
+    "w": 1344.67,
+    "x": 1402.58,
+    "y": 2303.68
+   },
+   {
+    "h": 320.7,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 1338.91,
+    "x": 1405.46,
+    "y": 2306.56
    }
   ],
   "scheme": "s2color",
@@ -4221,6 +5986,434 @@
    0.0,
    5400.0,
    3240.0
+  ]
+ },
+ "p1": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), legend(pos(1) cols(1))",
+  "lines": [],
+  "plot": {
+   "bottom": 2489.18,
+   "left": 290.81,
+   "right": 3859.02,
+   "top": 636.34
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 1852.84,
+    "style": "fill:#FFFFFF",
+    "w": 3568.21,
+    "x": 290.81,
+    "y": 636.34
+   },
+   {
+    "h": 1847.08,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3562.45,
+    "x": 293.69,
+    "y": 639.22
+   },
+   {
+    "h": 466.3,
+    "style": "fill:#FFFFFF",
+    "w": 866.5,
+    "x": 2958.0,
+    "y": 135.39
+   },
+   {
+    "h": 460.54,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 860.74,
+    "x": 2960.88,
+    "y": 138.27
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2074.92,
+    "y": 2729.16
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 3105.14,
+    "y": 263.6
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 3105.14,
+    "y": 403.57
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 3105.14,
+    "y": 543.53
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "p12": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), legend(pos(12))",
+  "lines": [],
+  "plot": {
+   "bottom": 2489.19,
+   "left": 290.81,
+   "right": 3859.02,
+   "top": 496.38
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 1992.81,
+    "style": "fill:#FFFFFF",
+    "w": 3568.21,
+    "x": 290.81,
+    "y": 496.38
+   },
+   {
+    "h": 1987.05,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3562.45,
+    "x": 293.69,
+    "y": 499.26
+   },
+   {
+    "h": 326.34,
+    "style": "fill:#FFFFFF",
+    "w": 1344.67,
+    "x": 1402.58,
+    "y": 135.39
+   },
+   {
+    "h": 320.58,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 1338.91,
+    "x": 1405.46,
+    "y": 138.27
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2074.92,
+    "y": 2729.16
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 1549.72,
+    "y": 263.6
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 2469.93,
+    "y": 263.6
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 1549.72,
+    "y": 403.57
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "p12_bm_b20": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), legend(pos(12) bmargin(b=20))",
+  "lines": [],
+  "plot": {
+   "bottom": 2489.19,
+   "left": 290.81,
+   "right": 3859.02,
+   "top": 1037.8
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 1451.39,
+    "style": "fill:#FFFFFF",
+    "w": 3568.21,
+    "x": 290.81,
+    "y": 1037.8
+   },
+   {
+    "h": 1445.63,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3562.45,
+    "x": 293.69,
+    "y": 1040.68
+   },
+   {
+    "h": 326.34,
+    "style": "fill:#FFFFFF",
+    "w": 1344.67,
+    "x": 1402.58,
+    "y": 135.39
+   },
+   {
+    "h": 320.58,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 1338.91,
+    "x": 1405.46,
+    "y": 138.27
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2074.92,
+    "y": 2729.16
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 1549.72,
+    "y": 263.6
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 2469.93,
+    "y": 263.6
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 1549.72,
+    "y": 403.57
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "p1_bm_t20": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), legend(pos(1) cols(1) bmargin(t=20))",
+  "lines": [],
+  "plot": {
+   "bottom": 2489.19,
+   "left": 290.81,
+   "right": 3859.02,
+   "top": 1177.77
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 1311.42,
+    "style": "fill:#FFFFFF",
+    "w": 3568.21,
+    "x": 290.81,
+    "y": 1177.77
+   },
+   {
+    "h": 1305.66,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3562.45,
+    "x": 293.69,
+    "y": 1180.65
+   },
+   {
+    "h": 466.43,
+    "style": "fill:#FFFFFF",
+    "w": 866.5,
+    "x": 2958.0,
+    "y": 676.81
+   },
+   {
+    "h": 460.67,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 860.74,
+    "x": 2960.88,
+    "y": 679.69
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2074.92,
+    "y": 2729.16
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 3105.14,
+    "y": 805.03
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 3105.14,
+    "y": 944.99
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 3105.14,
+    "y": 1085.08
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
   ]
  },
  "p2": {
@@ -4651,6 +6844,220 @@
    2880.0
   ]
  },
+ "p3_bm_r20": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), legend(pos(3) bmargin(r=20))",
+  "lines": [],
+  "plot": {
+   "bottom": 2489.19,
+   "left": 290.81,
+   "right": 1903.8899999999999,
+   "top": 100.86
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 2388.33,
+    "style": "fill:#FFFFFF",
+    "w": 1613.08,
+    "x": 290.81,
+    "y": 100.86
+   },
+   {
+    "h": 2382.57,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 1607.32,
+    "x": 293.69,
+    "y": 103.74
+   },
+   {
+    "h": 326.34,
+    "style": "fill:#FFFFFF",
+    "w": 1344.67,
+    "x": 1938.42,
+    "y": 1131.85
+   },
+   {
+    "h": 320.58,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 1338.91,
+    "x": 1941.3,
+    "y": 1134.73
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 1097.29,
+    "y": 2729.16
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 2085.56,
+    "y": 1260.07
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 3005.76,
+    "y": 1260.07
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 2085.56,
+    "y": 1400.03
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "p3_bm_t20": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), legend(pos(3) bmargin(t=20))",
+  "lines": [],
+  "plot": {
+   "bottom": 2489.19,
+   "left": 290.81,
+   "right": 2445.2999999999997,
+   "top": 100.86
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 2388.33,
+    "style": "fill:#FFFFFF",
+    "w": 2154.49,
+    "x": 290.81,
+    "y": 100.86
+   },
+   {
+    "h": 2382.57,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 2148.73,
+    "x": 293.69,
+    "y": 103.74
+   },
+   {
+    "h": 326.46,
+    "style": "fill:#FFFFFF",
+    "w": 1344.67,
+    "x": 2479.83,
+    "y": 1402.5
+   },
+   {
+    "h": 320.7,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 1338.91,
+    "x": 2482.71,
+    "y": 1405.38
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 1368.06,
+    "y": 2729.16
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 2626.97,
+    "y": 1530.72
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 3547.17,
+    "y": 1530.72
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 2626.97,
+    "y": 1670.81
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
  "p5": {
   "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), legend(pos(5) cols(1))",
   "lines": [],
@@ -4748,6 +7155,113 @@
     "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
     "text": "Turn circle (ft.)",
     "x": 3105.14,
+    "y": 2686.46
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "p5_bm_r20": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), legend(pos(5) cols(1) bmargin(r=20))",
+  "lines": [],
+  "plot": {
+   "bottom": 1953.6999999999998,
+   "left": 290.81,
+   "right": 3859.02,
+   "top": 100.86
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 1852.84,
+    "style": "fill:#FFFFFF",
+    "w": 3568.21,
+    "x": 290.81,
+    "y": 100.86
+   },
+   {
+    "h": 1847.08,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3562.45,
+    "x": 293.69,
+    "y": 103.74
+   },
+   {
+    "h": 466.3,
+    "style": "fill:#FFFFFF",
+    "w": 866.5,
+    "x": 2416.59,
+    "y": 2278.31
+   },
+   {
+    "h": 460.54,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 860.74,
+    "x": 2419.47,
+    "y": 2281.19
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2074.92,
+    "y": 2193.67
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 2563.73,
+    "y": 2406.52
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 2563.73,
+    "y": 2546.49
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 2563.73,
     "y": 2686.46
    }
   ],
@@ -4856,6 +7370,648 @@
     "text": "Turn circle (ft.)",
     "x": 3105.14,
     "y": 2686.46
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "p7": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), legend(pos(7) cols(1))",
+  "lines": [],
+  "plot": {
+   "bottom": 1953.6999999999998,
+   "left": 290.81,
+   "right": 3859.02,
+   "top": 100.86
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 1852.84,
+    "style": "fill:#FFFFFF",
+    "w": 3568.21,
+    "x": 290.81,
+    "y": 100.86
+   },
+   {
+    "h": 1847.08,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3562.45,
+    "x": 293.69,
+    "y": 103.74
+   },
+   {
+    "h": 466.3,
+    "style": "fill:#FFFFFF",
+    "w": 866.62,
+    "x": 325.34,
+    "y": 2278.31
+   },
+   {
+    "h": 460.54,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 860.86,
+    "x": 328.22,
+    "y": 2281.19
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2074.92,
+    "y": 2193.67
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 472.48,
+    "y": 2406.52
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 472.48,
+    "y": 2546.49
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 472.48,
+    "y": 2686.46
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "p7_bm_l20": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), legend(pos(7) cols(1) bmargin(l=20))",
+  "lines": [],
+  "plot": {
+   "bottom": 1953.6999999999998,
+   "left": 290.81,
+   "right": 3859.02,
+   "top": 100.86
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 1852.84,
+    "style": "fill:#FFFFFF",
+    "w": 3568.21,
+    "x": 290.81,
+    "y": 100.86
+   },
+   {
+    "h": 1847.08,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3562.45,
+    "x": 293.69,
+    "y": 103.74
+   },
+   {
+    "h": 466.3,
+    "style": "fill:#FFFFFF",
+    "w": 866.62,
+    "x": 866.75,
+    "y": 2278.31
+   },
+   {
+    "h": 460.54,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 860.86,
+    "x": 869.62,
+    "y": 2281.19
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2074.92,
+    "y": 2193.67
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 1014.01,
+    "y": 2406.52
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 1014.01,
+    "y": 2546.49
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 1014.01,
+    "y": 2686.46
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "p9": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), legend(pos(9) cols(1))",
+  "lines": [],
+  "plot": {
+   "bottom": 2489.19,
+   "left": 1226.49,
+   "right": 3859.0200000000004,
+   "top": 100.86
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 2388.33,
+    "style": "fill:#FFFFFF",
+    "w": 2632.53,
+    "x": 1226.49,
+    "y": 100.86
+   },
+   {
+    "h": 2382.57,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 2626.77,
+    "x": 1229.37,
+    "y": 103.74
+   },
+   {
+    "h": 466.43,
+    "style": "fill:#FFFFFF",
+    "w": 866.5,
+    "x": 135.38,
+    "y": 1061.81
+   },
+   {
+    "h": 460.67,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 860.74,
+    "x": 138.26,
+    "y": 1064.69
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2542.82,
+    "y": 2729.16
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 282.52,
+    "y": 1190.02
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 282.52,
+    "y": 1329.99
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 282.52,
+    "y": 1470.08
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "p9_bm_r20": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), legend(pos(9) cols(1) bmargin(r=20))",
+  "lines": [],
+  "plot": {
+   "bottom": 2489.19,
+   "left": 1767.89,
+   "right": 3859.0200000000004,
+   "top": 100.86
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 2388.33,
+    "style": "fill:#FFFFFF",
+    "w": 2091.13,
+    "x": 1767.89,
+    "y": 100.86
+   },
+   {
+    "h": 2382.57,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 2085.37,
+    "x": 1770.77,
+    "y": 103.74
+   },
+   {
+    "h": 466.43,
+    "style": "fill:#FFFFFF",
+    "w": 866.5,
+    "x": 135.38,
+    "y": 1061.81
+   },
+   {
+    "h": 460.67,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 860.74,
+    "x": 138.26,
+    "y": 1064.69
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2813.46,
+    "y": 2729.16
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 282.52,
+    "y": 1190.02
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 282.52,
+    "y": 1329.99
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 282.52,
+    "y": 1470.08
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "pos0": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), legend(pos(0) cols(1))",
+  "lines": [],
+  "plot": {
+   "bottom": 2489.19,
+   "left": 290.81,
+   "right": 3859.02,
+   "top": 100.86
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 2388.33,
+    "style": "fill:#FFFFFF",
+    "w": 3568.21,
+    "x": 290.81,
+    "y": 100.86
+   },
+   {
+    "h": 2382.57,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3562.45,
+    "x": 293.69,
+    "y": 103.74
+   },
+   {
+    "h": 466.43,
+    "style": "fill:#FFFFFF",
+    "w": 866.5,
+    "x": 1641.67,
+    "y": 1061.81
+   },
+   {
+    "h": 460.67,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 860.74,
+    "x": 1644.55,
+    "y": 1064.69
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2074.92,
+    "y": 2729.16
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 1788.81,
+    "y": 1190.02
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 1788.81,
+    "y": 1329.99
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 1788.81,
+    "y": 1470.08
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "pos0_bm": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), legend(pos(0) cols(1) bmargin(l=20 b=10))",
+  "lines": [],
+  "plot": {
+   "bottom": 2489.19,
+   "left": 290.81,
+   "right": 3859.02,
+   "top": 100.86
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 2388.33,
+    "style": "fill:#FFFFFF",
+    "w": 3568.21,
+    "x": 290.81,
+    "y": 100.86
+   },
+   {
+    "h": 2382.57,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3562.45,
+    "x": 293.69,
+    "y": 103.74
+   },
+   {
+    "h": 466.43,
+    "style": "fill:#FFFFFF",
+    "w": 866.62,
+    "x": 1912.31,
+    "y": 935.08
+   },
+   {
+    "h": 460.67,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 860.86,
+    "x": 1915.19,
+    "y": 937.96
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2074.92,
+    "y": 2729.16
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 2059.57,
+    "y": 1063.3
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 2059.57,
+    "y": 1203.27
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 2059.57,
+    "y": 1343.35
    }
   ],
   "viewbox": [
@@ -5070,6 +8226,434 @@
     "text": "Turn circle (ft.)",
     "x": 1820.49,
     "y": 2396.5
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "r0_p11": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), legend(ring(0) pos(11) cols(1))",
+  "lines": [],
+  "plot": {
+   "bottom": 2489.19,
+   "left": 290.81,
+   "right": 3859.02,
+   "top": 100.86
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 2388.33,
+    "style": "fill:#FFFFFF",
+    "w": 3568.21,
+    "x": 290.81,
+    "y": 100.86
+   },
+   {
+    "h": 2382.57,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3562.45,
+    "x": 293.69,
+    "y": 103.74
+   },
+   {
+    "h": 466.3,
+    "style": "fill:#FFFFFF",
+    "w": 866.62,
+    "x": 325.34,
+    "y": 135.39
+   },
+   {
+    "h": 460.54,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 860.86,
+    "x": 328.22,
+    "y": 138.27
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2074.92,
+    "y": 2729.16
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 472.48,
+    "y": 263.6
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 472.48,
+    "y": 403.57
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 472.48,
+    "y": 543.53
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "r0_p11_bm": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), legend(ring(0) pos(11) cols(1) bmargin(l=20 t=10))",
+  "lines": [],
+  "plot": {
+   "bottom": 2489.19,
+   "left": 290.81,
+   "right": 3859.02,
+   "top": 100.86
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 2388.33,
+    "style": "fill:#FFFFFF",
+    "w": 3568.21,
+    "x": 290.81,
+    "y": 100.86
+   },
+   {
+    "h": 2382.57,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3562.45,
+    "x": 293.69,
+    "y": 103.74
+   },
+   {
+    "h": 466.3,
+    "style": "fill:#FFFFFF",
+    "w": 866.62,
+    "x": 866.75,
+    "y": 388.83
+   },
+   {
+    "h": 460.54,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 860.86,
+    "x": 869.62,
+    "y": 391.71
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2074.92,
+    "y": 2729.16
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 1014.01,
+    "y": 517.05
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 1014.01,
+    "y": 657.02
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 1014.01,
+    "y": 796.98
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "r0_p5": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), legend(ring(0) pos(5) cols(1))",
+  "lines": [],
+  "plot": {
+   "bottom": 2489.19,
+   "left": 290.81,
+   "right": 3859.02,
+   "top": 100.86
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 2388.33,
+    "style": "fill:#FFFFFF",
+    "w": 3568.21,
+    "x": 290.81,
+    "y": 100.86
+   },
+   {
+    "h": 2382.57,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3562.45,
+    "x": 293.69,
+    "y": 103.74
+   },
+   {
+    "h": 466.43,
+    "style": "fill:#FFFFFF",
+    "w": 866.5,
+    "x": 2958.0,
+    "y": 1988.23
+   },
+   {
+    "h": 460.67,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 860.74,
+    "x": 2960.88,
+    "y": 1991.11
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2074.92,
+    "y": 2729.16
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 3105.14,
+    "y": 2116.44
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 3105.14,
+    "y": 2256.53
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 3105.14,
+    "y": 2396.5
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "r0_p5_bm": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), legend(ring(0) pos(5) cols(1) bmargin(r=20 b=10))",
+  "lines": [],
+  "plot": {
+   "bottom": 2489.19,
+   "left": 290.81,
+   "right": 3859.02,
+   "top": 100.86
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 2388.33,
+    "style": "fill:#FFFFFF",
+    "w": 3568.21,
+    "x": 290.81,
+    "y": 100.86
+   },
+   {
+    "h": 2382.57,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3562.45,
+    "x": 293.69,
+    "y": 103.74
+   },
+   {
+    "h": 466.43,
+    "style": "fill:#FFFFFF",
+    "w": 866.5,
+    "x": 2416.59,
+    "y": 1734.78
+   },
+   {
+    "h": 460.67,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 860.74,
+    "x": 2419.47,
+    "y": 1737.66
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2074.92,
+    "y": 2729.16
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 2563.73,
+    "y": 1863.0
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 2563.73,
+    "y": 2003.09
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 2563.73,
+    "y": 2143.05
    }
   ],
   "viewbox": [
@@ -5814,6 +9398,1448 @@
    2880.0
   ]
  },
+ "s_bm_t20": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), subtitle(\"S\", bmargin(t=20))",
+  "lines": [],
+  "plot": {
+   "bottom": 2093.66,
+   "left": 290.81,
+   "right": 3859.02,
+   "top": 245.4
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 1848.26,
+    "style": "fill:#FFFFFF",
+    "w": 3568.21,
+    "x": 290.81,
+    "y": 245.4
+   },
+   {
+    "h": 1842.5,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3562.45,
+    "x": 293.69,
+    "y": 248.28
+   },
+   {
+    "h": 326.34,
+    "style": "fill:#FFFFFF",
+    "w": 1344.67,
+    "x": 1402.58,
+    "y": 2418.27
+   },
+   {
+    "h": 320.58,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 1338.91,
+    "x": 1405.46,
+    "y": 2421.15
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2074.92,
+    "y": 2333.64
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 1549.72,
+    "y": 2546.49
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 2469.93,
+    "y": 2546.49
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 1549.72,
+    "y": 2686.46
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 110.01,
+    "style": "font-family:'Helvetica';font-size:110.01px;fill:#000000",
+    "text": "S",
+    "x": 2074.92,
+    "y": 195.01
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "sb_1": {
+  "command": "twoway (scatter mpg weight) (lfit mpg weight), title(\"T\") subtitle(\"S\") ytitle(\"Y\") xtitle(\"X\") note(\"N\") scale(1)",
+  "lines": [],
+  "plot": {
+   "bottom": 2119.16,
+   "left": 390.8,
+   "right": 3859.02,
+   "top": 419.9
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 1699.26,
+    "style": "fill:#FFFFFF",
+    "w": 3468.22,
+    "x": 390.8,
+    "y": 419.9
+   },
+   {
+    "h": 1693.5,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3462.46,
+    "x": 393.68,
+    "y": 422.78
+   },
+   {
+    "h": 186.5,
+    "style": "fill:#FFFFFF",
+    "w": 2002.65,
+    "x": 1123.65,
+    "y": 2443.64
+   },
+   {
+    "h": 180.74,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 1996.89,
+    "x": 1126.53,
+    "y": 2446.52
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Y",
+    "x": 190.71,
+    "y": 1269.59
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "X",
+    "x": 2124.91,
+    "y": 2359.13
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 1270.79,
+    "y": 2571.98
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Fitted values",
+    "x": 2497.15,
+    "y": 2571.98
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 79.94,
+    "style": "font-family:'Helvetica';font-size:79.94px;fill:#000000",
+    "text": "N",
+    "x": 408.0,
+    "y": 2737.89
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 110.01,
+    "style": "font-family:'Helvetica';font-size:110.01px;fill:#000000",
+    "text": "S",
+    "x": 2124.91,
+    "y": 369.63
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 139.96,
+    "style": "font-family:'Helvetica';font-size:139.96px;fill:#1E2D53",
+    "text": "T",
+    "x": 2124.91,
+    "y": 215.98
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "sb_1_5": {
+  "command": "twoway (scatter mpg weight) (lfit mpg weight), title(\"T\") subtitle(\"S\") ytitle(\"Y\") xtitle(\"X\") note(\"N\") scale(1.5)",
+  "lines": [],
+  "plot": {
+   "bottom": 1789.11,
+   "left": 535.71,
+   "right": 3859.02,
+   "top": 579.54
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 1209.57,
+    "style": "fill:#FFFFFF",
+    "w": 3323.31,
+    "x": 535.71,
+    "y": 579.54
+   },
+   {
+    "h": 1200.93,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:8.64",
+    "w": 3314.67,
+    "x": 540.03,
+    "y": 583.86
+   },
+   {
+    "h": 279.56,
+    "style": "fill:#FFFFFF",
+    "w": 2873.97,
+    "x": 760.44,
+    "y": 2275.96
+   },
+   {
+    "h": 270.92,
+    "style": "fill:none;stroke:#000000;stroke-width:8.64",
+    "w": 2865.33,
+    "x": 764.76,
+    "y": 2280.28
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 149.99,
+    "style": "font-family:'Helvetica';font-size:149.99px;fill:#000000",
+    "text": "Y",
+    "x": 235.73,
+    "y": 1184.32
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 149.99,
+    "style": "font-family:'Helvetica';font-size:149.99px;fill:#000000",
+    "text": "X",
+    "x": 2197.43,
+    "y": 2149.1
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 149.99,
+    "style": "font-family:'Helvetica';font-size:149.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 951.27,
+    "y": 2468.33
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 149.99,
+    "style": "font-family:'Helvetica';font-size:149.99px;fill:#000000",
+    "text": "Fitted values",
+    "x": 2690.82,
+    "y": 2468.33
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 119.91,
+    "style": "font-family:'Helvetica';font-size:119.91px;fill:#000000",
+    "text": "N",
+    "x": 561.7,
+    "y": 2717.24
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 164.96,
+    "style": "font-family:'Helvetica';font-size:164.96px;fill:#000000",
+    "text": "S",
+    "x": 2197.43,
+    "y": 504.0
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 210.0,
+    "style": "font-family:'Helvetica';font-size:210.00px;fill:#1E2D53",
+    "text": "T",
+    "x": 2197.43,
+    "y": 273.67
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "sb_1_75": {
+  "command": "twoway (scatter mpg weight) (lfit mpg weight), title(\"T\") subtitle(\"S\") ytitle(\"Y\") xtitle(\"X\") note(\"N\") scale(1.75)",
+  "lines": [],
+  "plot": {
+   "bottom": 1624.15,
+   "left": 585.09,
+   "right": 3859.02,
+   "top": 659.24
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 964.91,
+    "style": "fill:#FFFFFF",
+    "w": 3273.93,
+    "x": 585.09,
+    "y": 659.24
+   },
+   {
+    "h": 954.83,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:10.08",
+    "w": 3263.85,
+    "x": 590.13,
+    "y": 664.28
+   },
+   {
+    "h": 326.22,
+    "style": "fill:#FFFFFF",
+    "w": 3153.03,
+    "x": 645.6,
+    "y": 2192.05
+   },
+   {
+    "h": 316.14,
+    "style": "fill:none;stroke:#000000;stroke-width:10.08",
+    "w": 3142.95,
+    "x": 650.64,
+    "y": 2197.09
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 174.98,
+    "style": "font-family:'Helvetica';font-size:174.98px;fill:#000000",
+    "text": "Y",
+    "x": 258.18,
+    "y": 1141.63
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 174.98,
+    "style": "font-family:'Helvetica';font-size:174.98px;fill:#000000",
+    "text": "X",
+    "x": 2222.05,
+    "y": 2044.08
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 174.98,
+    "style": "font-family:'Helvetica';font-size:174.98px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 851.4,
+    "y": 2416.44
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 174.98,
+    "style": "font-family:'Helvetica';font-size:174.98px;fill:#000000",
+    "text": "Fitted values",
+    "x": 2748.61,
+    "y": 2416.44
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 139.96,
+    "style": "font-family:'Helvetica';font-size:139.96px;fill:#000000",
+    "text": "N",
+    "x": 615.29,
+    "y": 2706.89
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 192.43,
+    "style": "font-family:'Helvetica';font-size:192.43px;fill:#000000",
+    "text": "S",
+    "x": 2222.05,
+    "y": 571.25
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 245.03,
+    "style": "font-family:'Helvetica';font-size:245.03px;fill:#1E2D53",
+    "text": "T",
+    "x": 2222.05,
+    "y": 302.52
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "sb_2": {
+  "command": "twoway (scatter mpg weight) (lfit mpg weight), title(\"T\") subtitle(\"S\") ytitle(\"Y\") xtitle(\"X\") note(\"N\") scale(2)",
+  "lines": [],
+  "plot": {
+   "bottom": 1459.06,
+   "left": 589.17,
+   "right": 3859.02,
+   "top": 739.06
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 720.0,
+    "style": "fill:#FFFFFF",
+    "w": 3269.85,
+    "x": 589.17,
+    "y": 739.06
+   },
+   {
+    "h": 708.48,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:11.52",
+    "w": 3258.33,
+    "x": 594.93,
+    "y": 744.82
+   },
+   {
+    "h": 372.87,
+    "style": "fill:#FFFFFF",
+    "w": 3131.74,
+    "x": 658.23,
+    "y": 2108.15
+   },
+   {
+    "h": 361.35,
+    "style": "fill:none;stroke:#000000;stroke-width:11.52",
+    "w": 3120.22,
+    "x": 663.99,
+    "y": 2113.91
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 199.98,
+    "style": "font-family:'Helvetica';font-size:199.98px;fill:#000000",
+    "text": "Y",
+    "x": 280.75,
+    "y": 1099.06
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 199.98,
+    "style": "font-family:'Helvetica';font-size:199.98px;fill:#000000",
+    "text": "X",
+    "x": 2224.16,
+    "y": 1939.06
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 199.98,
+    "style": "font-family:'Helvetica';font-size:199.98px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 867.24,
+    "y": 2364.67
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 199.98,
+    "style": "font-family:'Helvetica';font-size:199.98px;fill:#000000",
+    "text": "Fitted values",
+    "x": 2733.02,
+    "y": 2364.67
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 160.01,
+    "style": "font-family:'Helvetica';font-size:160.01px;fill:#000000",
+    "text": "N",
+    "x": 623.7,
+    "y": 2696.55
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 220.03,
+    "style": "font-family:'Helvetica';font-size:220.03px;fill:#000000",
+    "text": "S",
+    "x": 2224.16,
+    "y": 638.46
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 280.05,
+    "style": "font-family:'Helvetica';font-size:280.05px;fill:#1E2D53",
+    "text": "T",
+    "x": 2224.16,
+    "y": 331.24
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "sb_2_5": {
+  "command": "twoway (scatter mpg weight) (lfit mpg weight), title(\"T\") subtitle(\"S\") ytitle(\"Y\") xtitle(\"X\") note(\"N\") scale(2.5)",
+  "lines": [],
+  "plot": {
+   "bottom": 1129.13,
+   "left": 594.87,
+   "right": 3859.02,
+   "top": 898.58
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 230.55,
+    "style": "fill:#FFFFFF",
+    "w": 3264.15,
+    "x": 594.87,
+    "y": 898.58
+   },
+   {
+    "h": 216.15,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:14.40",
+    "w": 3249.75,
+    "x": 602.07,
+    "y": 905.78
+   },
+   {
+    "h": 466.06,
+    "style": "fill:#FFFFFF",
+    "w": 3091.4,
+    "x": 681.24,
+    "y": 1940.46
+   },
+   {
+    "h": 451.66,
+    "style": "fill:none;stroke:#000000;stroke-width:14.40",
+    "w": 3077.0,
+    "x": 688.44,
+    "y": 1947.66
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 249.98,
+    "style": "font-family:'Helvetica';font-size:249.98px;fill:#000000",
+    "text": "Y",
+    "x": 325.77,
+    "y": 1013.79
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 249.98,
+    "style": "font-family:'Helvetica';font-size:249.98px;fill:#000000",
+    "text": "X",
+    "x": 2227.01,
+    "y": 1729.03
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 249.98,
+    "style": "font-family:'Helvetica';font-size:249.98px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 900.41,
+    "y": 2261.01
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 249.98,
+    "style": "font-family:'Helvetica';font-size:249.98px;fill:#000000",
+    "text": "Fitted values",
+    "x": 2707.65,
+    "y": 2261.01
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 199.98,
+    "style": "font-family:'Helvetica';font-size:199.98px;fill:#000000",
+    "text": "N",
+    "x": 638.05,
+    "y": 2675.89
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 274.97,
+    "style": "font-family:'Helvetica';font-size:274.97px;fill:#000000",
+    "text": "S",
+    "x": 2227.01,
+    "y": 772.83
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 349.97,
+    "style": "font-family:'Helvetica';font-size:349.97px;fill:#1E2D53",
+    "text": "T",
+    "x": 2227.01,
+    "y": 388.97
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "sb_3": {
+  "command": "twoway (scatter mpg weight) (lfit mpg weight), title(\"T\") subtitle(\"S\") ytitle(\"Y\") xtitle(\"X\") note(\"N\") scale(3)",
+  "lines": [],
+  "plot": {
+   "bottom": 2362.21,
+   "left": 702.53,
+   "right": 3755.4399999999996,
+   "top": 1870.66
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 491.55,
+    "style": "fill:#FFFFFF",
+    "w": 3052.91,
+    "x": 702.53,
+    "y": 1870.66
+   },
+   {
+    "h": 474.27,
+    "style": "fill:none;stroke:#000000;stroke-width:17.28",
+    "w": 3035.63,
+    "x": 711.17,
+    "y": 1879.3
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 299.97,
+    "style": "font-family:'Helvetica';font-size:299.97px;fill:#000000",
+    "text": "Y",
+    "x": 370.67,
+    "y": 973.7
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 299.97,
+    "style": "font-family:'Helvetica';font-size:299.97px;fill:#000000",
+    "text": "X",
+    "x": 2228.99,
+    "y": 1616.88
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 299.97,
+    "style": "font-family:'Helvetica';font-size:299.97px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 934.68,
+    "y": 2221.46
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 299.97,
+    "style": "font-family:'Helvetica';font-size:299.97px;fill:#000000",
+    "text": "Fitted values",
+    "x": 2686.74,
+    "y": 2221.46
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 239.95,
+    "style": "font-family:'Helvetica';font-size:239.95px;fill:#000000",
+    "text": "N",
+    "x": 650.68,
+    "y": 2655.36
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 330.04,
+    "style": "font-family:'Helvetica';font-size:330.04px;fill:#000000",
+    "text": "S",
+    "x": 2228.99,
+    "y": 822.77
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 420.01,
+    "style": "font-family:'Helvetica';font-size:420.01px;fill:#1E2D53",
+    "text": "T",
+    "x": 2228.99,
+    "y": 400.38
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "sb_vwide": {
+  "command": "twoway (scatter mpg weight) (lfit mpg weight), title(\"T\") subtitle(\"S\") ytitle(\"Y\") xtitle(\"X\") note(\"N\") legend(label(1 \"Mileage mpg mileage mpg mileage mpg mileage mpg mileage\") label(2 \"Fitted values fitted values fitted fitted values fitted values\"))",
+  "lines": [],
+  "plot": {
+   "bottom": 2119.16,
+   "left": 267.92,
+   "right": 3859.02,
+   "top": 419.9
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 1699.26,
+    "style": "fill:#FFFFFF",
+    "w": 3591.1,
+    "x": 267.92,
+    "y": 419.9
+   },
+   {
+    "h": 1693.5,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3585.34,
+    "x": 270.8,
+    "y": 422.78
+   },
+   {
+    "h": 186.5,
+    "style": "fill:#FFFFFF",
+    "w": 3522.05,
+    "x": 302.45,
+    "y": 2443.64
+   },
+   {
+    "h": 180.74,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 3516.29,
+    "x": 305.32,
+    "y": 2446.52
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Y",
+    "x": 190.71,
+    "y": 1269.59
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "X",
+    "x": 2063.53,
+    "y": 2359.13
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage mpg mileage mpg mileage mpg mileage mpg mileage",
+    "x": 404.42,
+    "y": 2571.98
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Fitted values fitted values fitted fitted values fitted values",
+    "x": 2317.34,
+    "y": 2571.98
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 79.94,
+    "style": "font-family:'Helvetica';font-size:79.94px;fill:#000000",
+    "text": "N",
+    "x": 285.24,
+    "y": 2737.89
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 110.01,
+    "style": "font-family:'Helvetica';font-size:110.01px;fill:#000000",
+    "text": "S",
+    "x": 2063.53,
+    "y": 369.63
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 139.96,
+    "style": "font-family:'Helvetica';font-size:139.96px;fill:#1E2D53",
+    "text": "T",
+    "x": 2063.53,
+    "y": 215.98
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "sb_wide": {
+  "command": "twoway (scatter mpg weight) (lfit mpg weight), title(\"T\") subtitle(\"S\") ytitle(\"Y\") xtitle(\"X\") note(\"N\") legend(label(1 \"Mileage mpg mileage mpg mileage mpg\") label(2 \"Fitted values fitted values fitted\"))",
+  "lines": [],
+  "plot": {
+   "bottom": 2119.16,
+   "left": 350.96,
+   "right": 3859.03,
+   "top": 419.9
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 1699.26,
+    "style": "fill:#FFFFFF",
+    "w": 3508.07,
+    "x": 350.96,
+    "y": 419.9
+   },
+   {
+    "h": 1693.5,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3502.31,
+    "x": 353.83,
+    "y": 422.78
+   },
+   {
+    "h": 186.5,
+    "style": "fill:#FFFFFF",
+    "w": 3439.01,
+    "x": 385.48,
+    "y": 2443.64
+   },
+   {
+    "h": 180.74,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 3433.25,
+    "x": 388.36,
+    "y": 2446.52
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Y",
+    "x": 190.71,
+    "y": 1269.59
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "X",
+    "x": 2104.99,
+    "y": 2359.13
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage mpg mileage mpg mileage mpg",
+    "x": 517.89,
+    "y": 2571.98
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Fitted values fitted values fitted",
+    "x": 2560.88,
+    "y": 2571.98
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 79.94,
+    "style": "font-family:'Helvetica';font-size:79.94px;fill:#000000",
+    "text": "N",
+    "x": 368.28,
+    "y": 2737.89
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 110.01,
+    "style": "font-family:'Helvetica';font-size:110.01px;fill:#000000",
+    "text": "S",
+    "x": 2104.99,
+    "y": 369.63
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 139.96,
+    "style": "font-family:'Helvetica';font-size:139.96px;fill:#1E2D53",
+    "text": "T",
+    "x": 2104.99,
+    "y": 215.98
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "sb_wide_p5": {
+  "command": "twoway (scatter mpg weight) (lfit mpg weight), title(\"T\") subtitle(\"S\") ytitle(\"Y\") xtitle(\"X\") note(\"N\") legend(label(1 \"Mileage mpg mileage mpg mileage mpg\") label(2 \"Fitted values fitted values fitted\")) legend(pos(5))",
+  "lines": [],
+  "plot": {
+   "bottom": 2119.16,
+   "left": 350.96,
+   "right": 3859.03,
+   "top": 419.9
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 1699.26,
+    "style": "fill:#FFFFFF",
+    "w": 3508.07,
+    "x": 350.96,
+    "y": 419.9
+   },
+   {
+    "h": 1693.5,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3502.31,
+    "x": 353.83,
+    "y": 422.78
+   },
+   {
+    "h": 186.5,
+    "style": "fill:#FFFFFF",
+    "w": 3439.01,
+    "x": 385.48,
+    "y": 2443.64
+   },
+   {
+    "h": 180.74,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 3433.25,
+    "x": 388.36,
+    "y": 2446.52
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Y",
+    "x": 190.71,
+    "y": 1269.59
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "X",
+    "x": 2104.99,
+    "y": 2359.13
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage mpg mileage mpg mileage mpg",
+    "x": 517.89,
+    "y": 2571.98
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Fitted values fitted values fitted",
+    "x": 2560.88,
+    "y": 2571.98
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 79.94,
+    "style": "font-family:'Helvetica';font-size:79.94px;fill:#000000",
+    "text": "N",
+    "x": 368.28,
+    "y": 2737.89
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 110.01,
+    "style": "font-family:'Helvetica';font-size:110.01px;fill:#000000",
+    "text": "S",
+    "x": 2104.99,
+    "y": 369.63
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 139.96,
+    "style": "font-family:'Helvetica';font-size:139.96px;fill:#1E2D53",
+    "text": "T",
+    "x": 2104.99,
+    "y": 215.98
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "sb_wide_ys": {
+  "command": "twoway (scatter mpg weight) (lfit mpg weight), title(\"T\") subtitle(\"S\") ytitle(\"Y\") xtitle(\"X\") note(\"N\") legend(label(1 \"Mileage mpg mileage mpg mileage mpg\") label(2 \"Fitted values fitted values fitted\")) ylabel(, labsize(huge))",
+  "lines": [],
+  "plot": {
+   "bottom": 2119.16,
+   "left": 429.66,
+   "right": 3859.02,
+   "top": 419.9
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 1699.26,
+    "style": "fill:#FFFFFF",
+    "w": 3429.36,
+    "x": 429.66,
+    "y": 419.9
+   },
+   {
+    "h": 1693.5,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3423.6,
+    "x": 432.54,
+    "y": 422.78
+   },
+   {
+    "h": 186.5,
+    "style": "fill:#FFFFFF",
+    "w": 3360.31,
+    "x": 464.19,
+    "y": 2443.64
+   },
+   {
+    "h": 180.74,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 3354.55,
+    "x": 467.07,
+    "y": 2446.52
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Y",
+    "x": 190.71,
+    "y": 1269.59
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "X",
+    "x": 2144.34,
+    "y": 2359.13
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage mpg mileage mpg mileage mpg",
+    "x": 594.5,
+    "y": 2571.98
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Fitted values fitted values fitted",
+    "x": 2589.59,
+    "y": 2571.98
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 79.94,
+    "style": "font-family:'Helvetica';font-size:79.94px;fill:#000000",
+    "text": "N",
+    "x": 446.99,
+    "y": 2737.89
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 110.01,
+    "style": "font-family:'Helvetica';font-size:110.01px;fill:#000000",
+    "text": "S",
+    "x": 2144.34,
+    "y": 369.63
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 139.96,
+    "style": "font-family:'Helvetica';font-size:139.96px;fill:#1E2D53",
+    "text": "T",
+    "x": 2144.34,
+    "y": 215.98
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
  "showindex": {
   "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), legend(showindex)",
   "lines": [],
@@ -5919,6 +10945,113 @@
    0.0,
    3960.0,
    2880.0
+  ]
+ },
+ "st_bm_l20": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), legend(bmargin(l=20))",
+  "lines": [],
+  "plot": {
+   "bottom": 2766.6600000000003,
+   "left": 601.59,
+   "right": 3640.61,
+   "top": 113.4
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 3240.0,
+    "style": "fill:#FFFFFF;stroke:none",
+    "w": 5400.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 3240.0,
+    "style": "fill:#FFFFFF",
+    "w": 5400.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 3233.52,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:6.48",
+    "w": 5393.52,
+    "x": 3.24,
+    "y": 3.24
+   },
+   {
+    "h": 2653.26,
+    "style": "fill:#FFFFFF",
+    "w": 3039.02,
+    "x": 601.59,
+    "y": 113.4
+   },
+   {
+    "h": 2646.78,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:6.48",
+    "w": 3032.54,
+    "x": 604.83,
+    "y": 116.64
+   },
+   {
+    "h": 524.64,
+    "style": "fill:#FFFFFF",
+    "w": 959.18,
+    "x": 4288.61,
+    "y": 1177.71
+   },
+   {
+    "h": 518.16,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:6.48",
+    "w": 952.7,
+    "x": 4291.85,
+    "y": 1180.95
+   }
+  ],
+  "scheme": "stcolor",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 112.56,
+    "style": "font-family:'Helvetica';font-size:112.56px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2121.02,
+    "y": 3070.31
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 112.56,
+    "style": "font-family:'Helvetica';font-size:112.56px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 4438.46,
+    "y": 1321.94
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 112.56,
+    "style": "font-family:'Helvetica';font-size:112.56px;fill:#000000",
+    "text": "Price",
+    "x": 4438.46,
+    "y": 1479.38
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 112.56,
+    "style": "font-family:'Helvetica';font-size:112.56px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 4438.46,
+    "y": 1636.99
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   5400.0,
+   3240.0
   ]
  },
  "style_bogus": {
@@ -6245,6 +11378,327 @@
    2880.0
   ]
  },
+ "style_zyx2_c2": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), legend(style(zyx2) cols(2))",
+  "lines": [],
+  "plot": {
+   "bottom": 2133.64,
+   "left": 290.81,
+   "right": 3859.02,
+   "top": 100.86
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 2032.78,
+    "style": "fill:#FFFFFF",
+    "w": 3568.21,
+    "x": 290.81,
+    "y": 100.86
+   },
+   {
+    "h": 2027.02,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3562.45,
+    "x": 293.69,
+    "y": 103.74
+   },
+   {
+    "h": 286.37,
+    "style": "fill:#FFFFFF",
+    "w": 1304.7,
+    "x": 1422.63,
+    "y": 2458.25
+   },
+   {
+    "h": 280.61,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 1298.94,
+    "x": 1425.51,
+    "y": 2461.13
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2074.92,
+    "y": 2373.61
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 1549.72,
+    "y": 2586.46
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 2450.0,
+    "y": 2586.46
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 1549.72,
+    "y": 2686.46
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "style_zyx2_kg": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), legend(style(zyx2) keygap(5) rowgap(3))",
+  "lines": [],
+  "plot": {
+   "bottom": 1860.8899999999999,
+   "left": 290.81,
+   "right": 3859.02,
+   "top": 100.86
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 1760.03,
+    "style": "fill:#FFFFFF",
+    "w": 3568.21,
+    "x": 290.81,
+    "y": 100.86
+   },
+   {
+    "h": 1754.27,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3562.45,
+    "x": 293.69,
+    "y": 103.74
+   },
+   {
+    "h": 559.12,
+    "style": "fill:#FFFFFF",
+    "w": 950.65,
+    "x": 1599.59,
+    "y": 2185.49
+   },
+   {
+    "h": 553.36,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 944.89,
+    "x": 1602.47,
+    "y": 2188.37
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2074.92,
+    "y": 2100.86
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 1830.88,
+    "y": 2313.71
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 1830.88,
+    "y": 2500.08
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 1830.88,
+    "y": 2686.46
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "style_zyx2_st": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), legend(style(zyx2))",
+  "lines": [],
+  "plot": {
+   "bottom": 2766.6600000000003,
+   "left": 601.59,
+   "right": 4272.24,
+   "top": 113.4
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 3240.0,
+    "style": "fill:#FFFFFF;stroke:none",
+    "w": 5400.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 3240.0,
+    "style": "fill:#FFFFFF",
+    "w": 5400.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 3233.52,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:6.48",
+    "w": 5393.52,
+    "x": 3.24,
+    "y": 3.24
+   },
+   {
+    "h": 2653.26,
+    "style": "fill:#FFFFFF",
+    "w": 3670.65,
+    "x": 601.59,
+    "y": 113.4
+   },
+   {
+    "h": 2646.78,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:6.48",
+    "w": 3664.17,
+    "x": 604.83,
+    "y": 116.64
+   },
+   {
+    "h": 524.64,
+    "style": "fill:#FFFFFF",
+    "w": 936.73,
+    "x": 4311.06,
+    "y": 1177.71
+   },
+   {
+    "h": 518.16,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:6.48",
+    "w": 930.25,
+    "x": 4314.3,
+    "y": 1180.95
+   }
+  ],
+  "scheme": "stcolor",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 112.56,
+    "style": "font-family:'Helvetica';font-size:112.56px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2436.92,
+    "y": 3070.31
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 112.56,
+    "style": "font-family:'Helvetica';font-size:112.56px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 4438.46,
+    "y": 1321.94
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 112.56,
+    "style": "font-family:'Helvetica';font-size:112.56px;fill:#000000",
+    "text": "Price",
+    "x": 4438.46,
+    "y": 1479.38
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 112.56,
+    "style": "font-family:'Helvetica';font-size:112.56px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 4438.46,
+    "y": 1636.99
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   5400.0,
+   3240.0
+  ]
+ },
  "t_bexpand": {
   "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), title(\"T\", box bexpand)",
   "lines": [],
@@ -6375,8 +11829,472 @@
    2880.0
   ]
  },
+ "t_bm_5": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), title(\"T\", bmargin(5 5 5 5))",
+  "lines": [],
+  "plot": {
+   "bottom": 2093.67,
+   "left": 290.81,
+   "right": 3859.02,
+   "top": 275.35
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 1818.32,
+    "style": "fill:#FFFFFF",
+    "w": 3568.21,
+    "x": 290.81,
+    "y": 275.35
+   },
+   {
+    "h": 1812.56,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3562.45,
+    "x": 293.69,
+    "y": 278.23
+   },
+   {
+    "h": 326.34,
+    "style": "fill:#FFFFFF",
+    "w": 1344.67,
+    "x": 1402.58,
+    "y": 2418.27
+   },
+   {
+    "h": 320.58,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 1338.91,
+    "x": 1405.46,
+    "y": 2421.15
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2074.92,
+    "y": 2333.64
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 1549.72,
+    "y": 2546.49
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 2469.93,
+    "y": 2546.49
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 1549.72,
+    "y": 2686.46
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 139.96,
+    "style": "font-family:'Helvetica';font-size:139.96px;fill:#1E2D53",
+    "text": "T",
+    "x": 2074.92,
+    "y": 215.98
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "t_bm_b20": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), title(\"T\", bmargin(b=20))",
+  "lines": [],
+  "plot": {
+   "bottom": 2093.67,
+   "left": 290.81,
+   "right": 3859.02,
+   "top": 275.35
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 1818.32,
+    "style": "fill:#FFFFFF",
+    "w": 3568.21,
+    "x": 290.81,
+    "y": 275.35
+   },
+   {
+    "h": 1812.56,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3562.45,
+    "x": 293.69,
+    "y": 278.23
+   },
+   {
+    "h": 326.34,
+    "style": "fill:#FFFFFF",
+    "w": 1344.67,
+    "x": 1402.58,
+    "y": 2418.27
+   },
+   {
+    "h": 320.58,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 1338.91,
+    "x": 1405.46,
+    "y": 2421.15
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2074.92,
+    "y": 2333.64
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 1549.72,
+    "y": 2546.49
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 2469.93,
+    "y": 2546.49
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 1549.72,
+    "y": 2686.46
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 139.96,
+    "style": "font-family:'Helvetica';font-size:139.96px;fill:#1E2D53",
+    "text": "T",
+    "x": 2074.92,
+    "y": 215.98
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
  "t_bm_l40": {
   "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), title(\"T\", bmargin(l=40))",
+  "lines": [],
+  "plot": {
+   "bottom": 2093.67,
+   "left": 290.81,
+   "right": 3859.02,
+   "top": 275.35
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 1818.32,
+    "style": "fill:#FFFFFF",
+    "w": 3568.21,
+    "x": 290.81,
+    "y": 275.35
+   },
+   {
+    "h": 1812.56,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3562.45,
+    "x": 293.69,
+    "y": 278.23
+   },
+   {
+    "h": 326.34,
+    "style": "fill:#FFFFFF",
+    "w": 1344.67,
+    "x": 1402.58,
+    "y": 2418.27
+   },
+   {
+    "h": 320.58,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 1338.91,
+    "x": 1405.46,
+    "y": 2421.15
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2074.92,
+    "y": 2333.64
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 1549.72,
+    "y": 2546.49
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 2469.93,
+    "y": 2546.49
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 1549.72,
+    "y": 2686.46
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 139.96,
+    "style": "font-family:'Helvetica';font-size:139.96px;fill:#1E2D53",
+    "text": "T",
+    "x": 2074.92,
+    "y": 215.98
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "t_bm_large": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), title(\"T\", bmargin(large))",
+  "lines": [],
+  "plot": {
+   "bottom": 2093.67,
+   "left": 290.81,
+   "right": 3859.02,
+   "top": 275.35
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 1818.32,
+    "style": "fill:#FFFFFF",
+    "w": 3568.21,
+    "x": 290.81,
+    "y": 275.35
+   },
+   {
+    "h": 1812.56,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3562.45,
+    "x": 293.69,
+    "y": 278.23
+   },
+   {
+    "h": 326.34,
+    "style": "fill:#FFFFFF",
+    "w": 1344.67,
+    "x": 1402.58,
+    "y": 2418.27
+   },
+   {
+    "h": 320.58,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 1338.91,
+    "x": 1405.46,
+    "y": 2421.15
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2074.92,
+    "y": 2333.64
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 1549.72,
+    "y": 2546.49
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 2469.93,
+    "y": 2546.49
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 1549.72,
+    "y": 2686.46
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 139.96,
+    "style": "font-family:'Helvetica';font-size:139.96px;fill:#1E2D53",
+    "text": "T",
+    "x": 2074.92,
+    "y": 215.98
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "t_bm_t20": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), title(\"T\", bmargin(t=20))",
   "lines": [],
   "plot": {
    "bottom": 2093.67,
@@ -6612,6 +12530,526 @@
     "text": "T",
     "x": 2074.92,
     "y": 215.98
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "t_box_bm_b20": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), title(\"T\", box bmargin(b=20))",
+  "lines": [],
+  "plot": {
+   "bottom": 2093.67,
+   "left": 290.81,
+   "right": 3859.02,
+   "top": 851.3
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 1242.37,
+    "style": "fill:#FFFFFF",
+    "w": 3568.21,
+    "x": 290.81,
+    "y": 851.3
+   },
+   {
+    "h": 1236.61,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3562.45,
+    "x": 293.69,
+    "y": 854.18
+   },
+   {
+    "h": 326.34,
+    "style": "fill:#FFFFFF",
+    "w": 1344.67,
+    "x": 1402.58,
+    "y": 2418.27
+   },
+   {
+    "h": 320.58,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 1338.91,
+    "x": 1405.46,
+    "y": 2421.15
+   },
+   {
+    "h": 174.49,
+    "style": "fill:#D9E6EB",
+    "w": 127.21,
+    "x": 2011.31,
+    "y": 100.86
+   },
+   {
+    "h": 168.73,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 121.46,
+    "x": 2014.19,
+    "y": 103.74
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2074.92,
+    "y": 2333.64
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 1549.72,
+    "y": 2546.49
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 2469.93,
+    "y": 2546.49
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 1549.72,
+    "y": 2686.46
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 139.96,
+    "style": "font-family:'Helvetica';font-size:139.96px;fill:#1E2D53",
+    "text": "T",
+    "x": 2074.92,
+    "y": 215.98
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "t_box_bm_l40": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), title(\"T\", box bmargin(l=40))",
+  "lines": [],
+  "plot": {
+   "bottom": 2093.67,
+   "left": 290.81,
+   "right": 3859.02,
+   "top": 275.35
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 1818.32,
+    "style": "fill:#FFFFFF",
+    "w": 3568.21,
+    "x": 290.81,
+    "y": 275.35
+   },
+   {
+    "h": 1812.56,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3562.45,
+    "x": 293.69,
+    "y": 278.23
+   },
+   {
+    "h": 326.34,
+    "style": "fill:#FFFFFF",
+    "w": 1344.67,
+    "x": 1402.58,
+    "y": 2418.27
+   },
+   {
+    "h": 320.58,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 1338.91,
+    "x": 1405.46,
+    "y": 2421.15
+   },
+   {
+    "h": 174.49,
+    "style": "fill:#D9E6EB",
+    "w": 127.09,
+    "x": 2587.36,
+    "y": 100.86
+   },
+   {
+    "h": 168.73,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 121.33,
+    "x": 2590.24,
+    "y": 103.74
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2074.92,
+    "y": 2333.64
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 1549.72,
+    "y": 2546.49
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 2469.93,
+    "y": 2546.49
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 1549.72,
+    "y": 2686.46
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 139.96,
+    "style": "font-family:'Helvetica';font-size:139.96px;fill:#1E2D53",
+    "text": "T",
+    "x": 2650.97,
+    "y": 215.98
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "t_box_bm_t20": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), title(\"T\", box bmargin(t=20))",
+  "lines": [],
+  "plot": {
+   "bottom": 2093.67,
+   "left": 290.81,
+   "right": 3859.02,
+   "top": 851.3
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 1242.37,
+    "style": "fill:#FFFFFF",
+    "w": 3568.21,
+    "x": 290.81,
+    "y": 851.3
+   },
+   {
+    "h": 1236.61,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3562.45,
+    "x": 293.69,
+    "y": 854.18
+   },
+   {
+    "h": 326.34,
+    "style": "fill:#FFFFFF",
+    "w": 1344.67,
+    "x": 1402.58,
+    "y": 2418.27
+   },
+   {
+    "h": 320.58,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 1338.91,
+    "x": 1405.46,
+    "y": 2421.15
+   },
+   {
+    "h": 174.49,
+    "style": "fill:#D9E6EB",
+    "w": 127.21,
+    "x": 2011.31,
+    "y": 676.81
+   },
+   {
+    "h": 168.73,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 121.46,
+    "x": 2014.19,
+    "y": 679.69
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2074.92,
+    "y": 2333.64
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 1549.72,
+    "y": 2546.49
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 2469.93,
+    "y": 2546.49
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 1549.72,
+    "y": 2686.46
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 139.96,
+    "style": "font-family:'Helvetica';font-size:139.96px;fill:#1E2D53",
+    "text": "T",
+    "x": 2074.92,
+    "y": 792.05
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "t_box_bm_tb": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), title(\"T\", box bmargin(t=20 b=10))",
+  "lines": [],
+  "plot": {
+   "bottom": 2093.67,
+   "left": 290.81,
+   "right": 3859.02,
+   "top": 1139.4
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 954.27,
+    "style": "fill:#FFFFFF",
+    "w": 3568.21,
+    "x": 290.81,
+    "y": 1139.4
+   },
+   {
+    "h": 948.51,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3562.45,
+    "x": 293.69,
+    "y": 1142.28
+   },
+   {
+    "h": 326.34,
+    "style": "fill:#FFFFFF",
+    "w": 1344.67,
+    "x": 1402.58,
+    "y": 2418.27
+   },
+   {
+    "h": 320.58,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 1338.91,
+    "x": 1405.46,
+    "y": 2421.15
+   },
+   {
+    "h": 174.49,
+    "style": "fill:#D9E6EB",
+    "w": 127.21,
+    "x": 2011.31,
+    "y": 676.81
+   },
+   {
+    "h": 168.73,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 121.46,
+    "x": 2014.19,
+    "y": 679.69
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2074.92,
+    "y": 2333.64
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 1549.72,
+    "y": 2546.49
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 2469.93,
+    "y": 2546.49
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 1549.72,
+    "y": 2686.46
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 139.96,
+    "style": "font-family:'Helvetica';font-size:139.96px;fill:#1E2D53",
+    "text": "T",
+    "x": 2074.92,
+    "y": 792.05
    }
   ],
   "viewbox": [
@@ -7117,6 +13555,122 @@
     "style": "font-family:'Helvetica';font-size:139.96px;fill:#1E2D53",
     "text": "T",
     "x": 2074.92,
+    "y": 215.98
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "tj_bm_l40": {
+  "command": "twoway (scatter mpg weight) (scatter price weight) (scatter turn weight), title(\"T\", bmargin(l=40) justification(left))",
+  "lines": [],
+  "plot": {
+   "bottom": 2093.67,
+   "left": 290.81,
+   "right": 3859.02,
+   "top": 275.35
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 1818.32,
+    "style": "fill:#FFFFFF",
+    "w": 3568.21,
+    "x": 290.81,
+    "y": 275.35
+   },
+   {
+    "h": 1812.56,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3562.45,
+    "x": 293.69,
+    "y": 278.23
+   },
+   {
+    "h": 326.34,
+    "style": "fill:#FFFFFF",
+    "w": 1344.67,
+    "x": 1402.58,
+    "y": 2418.27
+   },
+   {
+    "h": 320.58,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 1338.91,
+    "x": 1405.46,
+    "y": 2421.15
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Weight (lbs.)",
+    "x": 2074.92,
+    "y": 2333.64
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Mileage (mpg)",
+    "x": 1549.72,
+    "y": 2546.49
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Price",
+    "x": 2469.93,
+    "y": 2546.49
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "style": "font-family:'Helvetica';font-size:99.99px;fill:#000000",
+    "text": "Turn circle (ft.)",
+    "x": 1549.72,
+    "y": 2686.46
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 139.96,
+    "style": "font-family:'Helvetica';font-size:139.96px;fill:#1E2D53",
+    "text": "T",
+    "x": 2028.63,
     "y": 215.98
    }
   ],
