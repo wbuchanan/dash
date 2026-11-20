@@ -1130,6 +1130,12 @@ and now matches Stata.
   saved page and the served app; the labels stood right of their strips and
   the regions were narrower and unequal (478 and 500 px against twoway's
   561 at 1400 px).
+- Fixed (D80 batch 5): under `scheme(economist)`, `title("T") note("The
+  note")` draws the note's box beside the title in the title's band, which
+  is no deeper than the title's alone, as twoway draws them, in the saved
+  page and the served app; the band was the box's height deeper, so the
+  plot region was that much shorter, and the box sat one graph margin
+  below twoway's place.
 
 ### New in WP-51
 

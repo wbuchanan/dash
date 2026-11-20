@@ -89,9 +89,8 @@ class TestTheNoteIsPainted:
     def test_model(self, mode):
         """A Label of the above panel (not the centre, which BokehJS clips
         to the frame), anchored top right on the frame's right edge and
-        the canvas's top less the graph margin (3.5 relative units, 13 px
-        at dash's 4-inch reference), in twoway's text and fill, its
-        offsets tagged as a margin gap."""
+        the canvas's top, in twoway's text and fill, tagged as the band's
+        note."""
         from bokeh.models import Node
         f = _fig(mode)
         [(side, lab)] = _note(f)
@@ -104,11 +103,15 @@ class TestTheNoteIsPainted:
         assert lab.background_fill_color == \
             _TRUTH["note"]["N_note"]["note_box_fill"]
         assert lab.text_color == _TRUTH["note"]["N_note"]["note_text"]["fill"]
-        gm = dr.SchemeParser("economist").graph_margin_sides[3]
-        # The 4-inch px of the model: 3.84 a relative unit.
-        assert lab.y_offset == -round(gm * 3.84)
+        # Flipped: S3 batch 5 measured the canvas's top at the graph
+        # margin's inner edge (headless Chrome, both modes: the graph
+        # region's CSS padding-top is the margin, 13.44 px at 384), where
+        # twoway puts the box's top (economist_truth.json N_note_pr
+        # note_box y 55.49 = N_none_pr's plot region top), so the old
+        # offset of one graph margin (-13 px) drew the box a margin low.
+        assert lab.y_offset == 0
         assert lab.x_offset == 0
-        assert "dash_margin_offset" in lab.tags
+        assert "dash_band_note" in lab.tags
 
     @pytest.mark.release
     @pytest.mark.parametrize("mode", MODES)
@@ -221,6 +224,184 @@ def _chrome(mode):
         assert len(got[w]["plots"]) == 1, got[w]
         out[w] = dict(got[w]["plots"][0], errors=got[w]["E"])
     return out
+
+
+# ---------------------------------------------------------------------------
+# S3 batch 5: the band holds the title and the note side by side
+# ---------------------------------------------------------------------------
+
+def _line_box(m):
+    """A text model's lines as BokehJS's text box sizes them, in the
+    model's 4-inch px: the font's line box (its size times 1 +
+    _DASH_TITLE_LINE_EXCESS) a line, the line height's excess between
+    lines."""
+    pt = dr.OptionTranslator.css_to_pt(m.text_font_size)
+    n = str(m.text or "").count("\n") + 1
+    lh = float(m.text_line_height or 1.2)
+    return (pt * 4.0 / 3.0 * (1.0 + dr._DASH_TITLE_LINE_EXCESS)
+            * (n + (lh - 1.0) * (n - 1)))
+
+
+def _pad_tb(m):
+    """(top, bottom) of a text model's padding."""
+    p = m.padding
+    if isinstance(p, dict):
+        return float(p.get("top") or 0), float(p.get("bottom") or 0)
+    if isinstance(p, (tuple, list)):
+        return ((float(p[1]), float(p[1])) if len(p) == 2
+                else (float(p[2]), float(p[3])))
+    return float(p or 0), float(p or 0)
+
+
+def _band(fig):
+    """(depth, title_top): the above panel's rows as BokehJS sizes them
+    -- a Title its lines plus its padding and standoff, a Label its lines
+    plus its padding, the figure's own title outermost -- summed, and the
+    title's text top from the canvas's top (its row's top plus its
+    padding's top and half its standoff, TitleView._get_position)."""
+    from bokeh.models import Label, Title
+    rows = [m for m in fig.above if isinstance(m, (Title, Label))
+            and str(m.text or "").strip()]
+    if fig.title is not None and str(fig.title.text or "").strip():
+        rows.append(fig.title)
+    depth, top = 0.0, None
+    for m in reversed(rows):
+        t, b = _pad_tb(m)
+        so = float(m.standoff) if isinstance(m, Title) else 0.0
+        if m is fig.title:
+            top = depth + t + so / 2.0
+        depth += _line_box(m) + t + b + so
+    return depth, top
+
+
+#: In Chrome: each figure's frame top, its title's text box and its note
+#: Label's (the drawn box less its padding) [left, top, width, height] in
+#: canvas px.
+_BAND_JS = r"""
+<script>
+const E = [];
+addEventListener('error', e => E.push(String(e.message)));
+window.addEventListener('load', () => setTimeout(() => {
+  const out = {plots: []};
+  const seen = new Set();
+  // The text's box: the drawn rect less its padding.
+  const rect = (rv) => { const r = rv && rv._rect; if (!r) return null;
+    const p = r.padding || {left: 0, right: 0, top: 0, bottom: 0};
+    return [r.sx - r.anchor.x * r.width + p.left,
+      r.sy - r.anchor.y * r.height + p.top,
+      r.width - p.left - p.right, r.height - p.top - p.bottom]; };
+  const visit = (v) => {
+    if (v == null || seen.has(v)) return;
+    seen.add(v);
+    if (v.frame && v.model && v.model.above !== undefined) {
+      const rvs = v.computed_renderer_views || [];
+      const of = (m) => rvs.find(r => r.model === m) || null;
+      const lab = [...v.model.above].find(
+        m => (m.tags || []).includes("note"));
+      out.plots.push({frame_top: v.frame.bbox.top,
+        title: v._title ? rect(of(v._title)) : null,
+        note: lab ? rect(of(lab)) : null});
+    }
+    for (const c of (v.child_views || [])) visit(c);
+  };
+  for (const v of Object.values(Bokeh.index)) visit(v);
+  parent.postMessage('DASHPROBE' + JSON.stringify(
+    Object.assign(out, {E, W: innerWidth})), '*');
+}, 3000));
+</script>
+"""
+
+
+def _chrome_band(mode, go):
+    """{width: the one figure's frame top, title and note boxes, with the
+    page's errors}, for graph options *go*."""
+    import responsive_probe
+    if responsive_probe.find_chrome() is None:
+        pytest.skip("headless Chrome is not installed (set DASH_CHROME)")
+    spec = _spec(go)
+    if mode == "saved":
+        page = tp._standalone_page(spec)[2]
+    else:
+        from bokeh.embed import file_html
+        from bokeh.resources import INLINE
+        page = file_html(tp._served(spec)[0], INLINE, "served")
+    mp = pytest.MonkeyPatch()
+    mp.setattr(responsive_probe, "PROBE_JS", _BAND_JS)
+    try:
+        got = responsive_probe.measure_many(page, _WIDTHS)
+    finally:
+        mp.undo()
+    out = {}
+    for w in _WIDTHS:
+        assert len(got[w]["plots"]) == 1, got[w]
+        out[w] = dict(got[w]["plots"][0], errors=got[w]["E"])
+    return out
+
+
+class TestTheBandHoldsBoth:
+    """twoway's band holds the title and the note side by side
+    (economist_truth.json: the plot region starts 220.23 of 1584 down
+    under title("T") note("The note") and under title("T") alone, and the
+    note's box starts at the graph margin, 55.49, where the plot region
+    starts with neither); BokehJS gives the note's Label a row of its own,
+    which the title's row now gives back."""
+
+    def test_twoways_band(self):
+        """The fixture: the note's box starts where the plot region does
+        with neither text, and with the title its plot region starts where
+        the title's alone does."""
+        n, t, none = (_TRUTH["note"][k] for k in
+                      ("N_note_pr", "N_title_pr", "N_none_pr"))
+        assert n["note_box"][1] == pytest.approx(none["plotregion"][1],
+                                                 abs=0.1)
+        assert n["plotregion"][1] == pytest.approx(t["plotregion"][1],
+                                                   abs=0.05)
+        assert n["title_text"] == t["title_text"]
+
+    def test_pad_sides(self):
+        """A padding read as BokehJS reads it: a number every side, a
+        pair x and y, four left, right, top and bottom, or a dict."""
+        from bokeh.models import Title
+        want = {"left": 1.0, "right": 2.0, "top": 3.0, "bottom": 4.0}
+        assert dr._dash_pad_sides(Title(padding=5)) == dict.fromkeys(
+            want, 5.0)
+        assert dr._dash_pad_sides(Title(padding=(1, 3))) == {
+            "left": 1.0, "right": 1.0, "top": 3.0, "bottom": 3.0}
+        assert dr._dash_pad_sides(Title(padding=(1, 2, 3, 4))) == want
+        assert dr._dash_pad_sides(Title(padding={
+            "left": 1, "right": 2, "top": 3, "bottom": 4})) == want
+        assert dr._dash_pad_sides(Title(padding={"top": 3})) == {
+            "left": 0.0, "right": 0.0, "top": 3.0, "bottom": 0.0}
+
+    @pytest.mark.parametrize("mode", MODES)
+    def test_model(self, mode):
+        """The band's rows, as BokehJS sizes them, sum to the title
+        alone's within a px of the 4-inch reference, and the title's text
+        starts where it does alone."""
+        both = _band(_fig(mode))
+        alone = _band(_fig(mode, {"title": '"T"'}))
+        assert both[0] == pytest.approx(alone[0], abs=1.0), (both, alone)
+        assert both[1] == pytest.approx(alone[1], abs=0.5), (both, alone)
+
+    @pytest.mark.release
+    @pytest.mark.parametrize("mode", MODES)
+    def test_pixels(self, mode):
+        """In Chrome at 384, 600 and 1000 px: the frame starts where it
+        does with the title alone (within 2 px), the title's text box is
+        where it is alone (within 1 px), and the note's box starts at the
+        canvas's top -- the graph margin's inner edge -- and ends above
+        the frame."""
+        both = _chrome_band(mode, _GO)
+        alone = _chrome_band(mode, {"title": '"T"'})
+        for w in _WIDTHS:
+            b, a = both[w], alone[w]
+            assert b["errors"] == [] and a["errors"] == [], (w, b, a)
+            assert b["frame_top"] == pytest.approx(a["frame_top"], abs=2), \
+                (w, b, a)
+            assert b["title"] == pytest.approx(a["title"], abs=1), (w, b, a)
+            _x0, y0, _bw, bh = b["note"]
+            assert y0 == pytest.approx(0, abs=1), (w, b)
+            assert y0 + bh <= b["frame_top"] + 1, (w, b)
 
 
 # ---------------------------------------------------------------------------

@@ -31483,7 +31483,13 @@ def _dash_apply_scale(fig, factor, keep=None):
         elif isinstance(m, (Title, Label, LabelSet)):
             css(m, "text_font_size")
             num(m, "border_line_width", "x_offset", "y_offset")
-            whole(m, "padding", "standoff", "offset")
+            whole(m, "padding", "offset")
+            # A Title's standoff keeps its sign: the row an in-band note
+            # gives back is a negative one (S3 batch 5,
+            # _dash_band_note_room); every other standoff is 0 or more.
+            so = getattr(m, "standoff", None)
+            if isinstance(so, (int, float)) and not isinstance(so, bool):
+                m.standoff = int(round(so * factor))
         elif isinstance(m, Legend):
             # The key gap (label_standoff) and the row or column gap
             # (spacing, which a hole's track gap is too) stay: twoway's
@@ -65632,6 +65638,107 @@ def _dash_title_standoffs(fig):
                 - float(pad.get("bottom", 0) or 0)
                 - _DASH_TITLE_LINE_EXCESS * pt * T.PX_PER_PT)
         m.standoff = max(0, int(round(want + float(extra or 0))))
+    _dash_band_note_room(fig)
+
+
+def _dash_pad_sides(m):
+    """*m*'s padding as ``{left, right, top, bottom}`` numbers, read as
+    BokehJS reads it (``resolve.padding``: a number every side, a pair x
+    and y, four in that order, or a dict)."""
+    p = getattr(m, "padding", 0)
+    names = ("left", "right", "top", "bottom")
+    if isinstance(p, dict):
+        if "x" in p or "y" in p:
+            x, y = float(p.get("x") or 0), float(p.get("y") or 0)
+            return {"left": x, "right": x, "top": y, "bottom": y}
+        return {k: float(p.get(k) or 0) for k in names}
+    if isinstance(p, (tuple, list)):
+        v = [float(x or 0) for x in p]
+        if len(v) == 2:
+            return {"left": v[0], "right": v[0], "top": v[1], "bottom": v[1]}
+        v = (v + [0.0] * 4)[:4]
+        return dict(zip(names, v))
+    return dict.fromkeys(names, float(p or 0))
+
+
+def _dash_band_note_room(fig):
+    """Give back the row of an in-band note (S3 batch 5).
+
+    twoway's band holds economist's title and its note side by side: the
+    plot region starts 220.23 of 1584 down under title("T") note("The
+    note") and under title("T") alone (economist_truth.json N_note_pr,
+    N_title_pr).  BokehJS gives the note's Label (tag ``dash_band_note``,
+    :func:`_dash_text_annotations`' in-band branch) a row of the above
+    panel of its own (SideLayout; the centre is clipped to the frame,
+    D69), which made the band the box's height deeper.  The row just
+    outside the note's -- the next one out with a size: a subtitle
+    between, else the figure's title -- now gives that row back: its
+    padding's top grows by the note's row and its standoff falls by twice
+    that, so its row is that much shorter and its text stays where it was
+    (BokehJS starts a Title's text its padding's top and half its
+    standoff into its row, whatever its vertical_align).  The note's row
+    is its lines at the font's line box (:data:`_DASH_TITLE_LINE_EXCESS`)
+    plus its padding, in the model's 4-inch px.  A boxed row (a fill or a
+    frame, whose padding is drawn) or one whose box a script fits keeps
+    the deeper band, and so does a by() graph, whose panels take a label
+    strip between the note's row and the title's after this runs on the
+    saved page (twoway's by() band is not measured).  Run once, after
+    :func:`_dash_title_standoffs` set the rows' standoffs and before
+    scale()."""
+    from bokeh.models import Label, Legend, Title
+    T = OptionTranslator
+    if fig is None or getattr(fig, "_dash_by_graph", False):
+        return
+    above = list(getattr(fig, "above", None) or ())
+    for i, lab in enumerate(above):
+        tags = [str(t) for t in (getattr(lab, "tags", None) or ())]
+        if not isinstance(lab, Label) or "dash_band_note" not in tags \
+                or getattr(lab, "_dash_band_room", False):
+            continue
+        pt = T.css_to_pt(lab.text_font_size)
+        text = str(lab.text or "")
+        if pt is None or not text.strip() or not lab.visible:
+            continue
+        outer = None
+        rest = above[i + 1:]
+        if (getattr(fig, "title_location", None) or "above") == "above":
+            rest = rest + [getattr(fig, "title", None)]
+        for m in rest:
+            if m is None or not getattr(m, "visible", True) \
+                    or (isinstance(m, Legend) and not m.items) \
+                    or (isinstance(m, (Title, Label))
+                        and not str(m.text or "").strip()):
+                continue
+            outer = m
+            break
+        if not isinstance(outer, Title) \
+                or getattr(outer, "_dash_box_fit", False) \
+                or outer.background_fill_color is not None \
+                or (outer.border_line_color is not None
+                    and float(outer.border_line_alpha or 0) > 0):
+            continue
+        n = text.count("\n") + 1
+        lh = float(lab.text_line_height or 1.2)
+        lp = _dash_pad_sides(lab)
+        row = int(round(pt * T.PX_PER_PT * (1.0 + _DASH_TITLE_LINE_EXCESS)
+                        * (n + (lh - 1.0) * (n - 1))
+                        + lp["top"] + lp["bottom"]))
+        pad = {k: int(round(v)) for k, v in _dash_pad_sides(outer).items()}
+        so = outer.standoff if isinstance(outer.standoff, (int, float)) \
+            else 10
+        opt = T.css_to_pt(outer.text_font_size) or 0.0
+        on = str(outer.text or "").count("\n") + 1
+        olh = float(outer.text_line_height or 1.2)
+        # No more than the outer row holds: a note taller than it makes
+        # the band the note's, never a row of less than nothing.
+        own = (opt * T.PX_PER_PT * (1.0 + _DASH_TITLE_LINE_EXCESS)
+               * (on + (olh - 1.0) * (on - 1))
+               + pad["top"] + pad["bottom"] + float(so))
+        give = max(0, min(row, int(math.floor(own))))
+        pad["top"] += give
+        outer.padding = pad
+        outer.standoff = int(round(float(so) - 2 * give))
+        lab._dash_band_room = True
 
 
 def _dash_textbox_style(model, opts, fig, scheme, option, *, base_size=None,
@@ -66337,22 +66444,21 @@ def _dash_text_annotations(fig, graph_opts, seen=None, key="", scheme=None,
             # Label on the Title's Nodes there was never painted.  Its
             # Nodes put the box where twoway's is (test/fixtures/
             # economist_truth.json N_note_pr): the top at the graph
-            # margin below the canvas's top, the right (left at clock 11)
-            # edge at the plot region's, which is the frame's.  The
-            # offset is a graph-margin gap (tag dash_margin_offset), in
-            # the 4-inch px every other size of the model is in (3.84 px
-            # a relative unit; D66 scales it with the drawn width).
-            _gm_t = float(scheme.graph_margin_sides[3]) \
-                if scheme is not None else 0.0
-            _px = OptionTranslator.PT_PER_RS * OptionTranslator.PX_PER_PT
+            # margin, which is the canvas's top (S3 batch 5: the graph
+            # region's CSS padding is the margin, measured in headless
+            # Chrome; an offset of one margin drew the box a margin
+            # low), the right (left at clock 11) edge at the plot
+            # region's, which is the frame's.  Its row is given back by
+            # the row outside it (tag dash_band_note,
+            # :func:`_dash_band_note_room`), as twoway's band holds the
+            # title and the note side by side.
             band = Label(x=Node(target="frame", symbol=align),
                          y=Node(target="canvas", symbol="top"),
-                         y_offset=-round(_gm_t * _px),
                          anchor="top_" + align, text=text,
                          background_fill_color=fill,
                          tags=["dash_textbox", ann_key,
                                _dash_ring_tag(place["ring"]),
-                               "dash_margin_offset"])
+                               "dash_band_note"])
             _dash_textbox_style(band, opts, fig, scheme, ann_key,
                                 base_size=size_default,
                                 base_color=color_default)
@@ -84622,8 +84728,10 @@ class ServerAppBuilder:
                     _dash_scale_columns, _dash_apply_scale, _dash_frame_aspect,
                     # S3 batch 3: bmargin()'s move under scale().
                     _dash_legend_bm_scale,
-                    # WP-45 VF-4 residual: twoway's title room.
-                    _dash_title_standoffs,
+                    # WP-45 VF-4 residual: twoway's title room; S3
+                    # batch 5: the row an in-band note gives back.
+                    _dash_title_standoffs, _dash_band_note_room,
+                    _dash_pad_sides,
                     _dash_outline_border,
                     _dash_frame_borders, _dash_frame_sizes,
                     _dash_apply_frame_aspect, _dash_overhangs, _dash_fxy_size,
