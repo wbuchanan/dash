@@ -8,7 +8,9 @@ stylesheet (``.bk-title`` and ``.bk-title::first-line``).  Only the browser
 lays that out, so headless Chrome draws both modes' pages and the title's
 box, its first line's size and its frame are read against the legend's
 keys.  Measured truth: test/fixtures/legend_title_truth.json (sub_under,
-title_pos_5, title_box).  Without Chrome these tests skip.
+title_pos_5, title_box; control, title_box_margin, title_box_mzero and
+title_margin for the legend's and the plot's heights, S3 batch 3).
+Without Chrome these tests skip.
 """
 import json
 import os
@@ -49,8 +51,11 @@ addEventListener('load', () => setTimeout(() => {
         const t = rv.title_el.getBoundingClientRect();
         const g = rv.grid_el.getBoundingClientRect();
         const cs = getComputedStyle(rv.title_el);
+        const e = rv.el.getBoundingClientRect();
         out.push({title: [t.left, t.top, t.right, t.bottom],
                   grid: [g.left, g.top, g.right, g.bottom],
+                  legend: [e.left, e.top, e.right, e.bottom],
+                  frame_h: v.frame.bbox.height,
                   font: parseFloat(cs.fontSize),
                   first: parseFloat(getComputedStyle(rv.title_el,
                                                      '::first-line').fontSize),
@@ -102,3 +107,53 @@ class TestTitleInChrome:
         (lg,) = _legends(mode, 'title("T", box)')
         assert lg["border"] > 0
         assert lg["fill"] == "rgb(217, 230, 235)", lg
+
+
+def _box_height(rec, tall):
+    """twoway's legend box (*tall* False) or plot region (True) height,
+    SVG px, from a legend_title_truth.json record."""
+    return [r["h"] for r in rec["rects"] if r["fill"] == "#ffffff"
+            and (r["h"] > 1000) == tall][0]
+
+
+@pytest.mark.parametrize("mode", ("saved", "served"))
+class TestTitleSpace:
+    """The title's frame sits in the title's own space, which follows
+    margin() with or without the frame (S3 batch 3): twoway's legend is
+    360.99 SVG px tall with title("T") and with title("T", box), 787.2
+    with margin(large) with or without box, and 326.34 with box
+    margin(zero); the plot region gives or takes the same height."""
+
+    def _grow(self, mode, legend):
+        """(legend growth, plot growth) in page px against title("T"),
+        and twoway's, scaled to the page by the title's size."""
+        (ctl,) = _legends(mode, 'title("T")')
+        (lg,) = _legends(mode, legend)
+        h = lambda r: r["legend"][3] - r["legend"][1]  # noqa: E731
+        px = ctl["font"] / TRUTH["control"]["T"]["size"]
+        return ((h(lg) - h(ctl), lg["frame_h"] - ctl["frame_h"]), px)
+
+    def test_box_keeps_the_heights(self, mode):
+        """title(, box): the legend and the plot as without box."""
+        (leg, plot), _px = self._grow(mode, 'title("T", box)')
+        for k in ("title_box",):
+            assert _box_height(TRUTH[k], False) == _box_height(
+                TRUTH["control"], False)
+            assert _box_height(TRUTH[k], True) == _box_height(
+                TRUTH["control"], True)
+        assert abs(leg) <= 0.5 and abs(plot) <= 0.5, (leg, plot)
+
+    @pytest.mark.parametrize("key,legend", (
+        ("title_box_margin", 'title("T", box margin(large))'),
+        ("title_margin", 'title("T", margin(large))'),
+        ("title_box_mzero", 'title("T", box margin(zero))')))
+    def test_margin_moves_the_heights(self, mode, key, legend):
+        """margin(): the legend grows (or shrinks) by twoway's change
+        and the plot by the opposite, within 2 page px."""
+        (leg, plot), px = self._grow(mode, legend)
+        want = (_box_height(TRUTH[key], False)
+                - _box_height(TRUTH["control"], False)) * px
+        assert abs(leg - want) <= 2.0, (leg, want)
+        want = (_box_height(TRUTH[key], True)
+                - _box_height(TRUTH["control"], True)) * px
+        assert abs(plot - want) <= 2.0, (plot, want)

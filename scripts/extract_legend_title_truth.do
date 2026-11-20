@@ -82,6 +82,10 @@ foreach k in 0 3 5 6 9 12 {
 }
 _lt_run title_box `"`two' legend(title("T", box))"'
 _lt_run title_box_margin `"`two' legend(title("T", box margin(large)))"'
+* (S3 batch 3) the box with no margin, and margin() without a box: does
+* the title's space follow margin() with or without the frame?
+_lt_run title_box_mzero `"`two' legend(title("T", box margin(zero)))"'
+_lt_run title_margin `"`two' legend(title("T", margin(large)))"'
 _lt_run title_just `"`two' legend(title("T", justification(right)))"'
 _lt_run title_tstyle `"`two' legend(title("T", tstyle(body)))"'
 _lt_run sub_style `"`two' legend(subtitle("S", size(large) color(red)))"'
@@ -175,7 +179,8 @@ def record(key):
 keys = (["style_" + s for s in ("stcolor", "s2color", "s1mono", "economist",
                                 "meta")]
         + ["control"] + ["title_pos_%s" % k for k in (0, 3, 5, 6, 9, 12)]
-        + ["title_box", "title_box_margin", "title_just", "title_tstyle",
+        + ["title_box", "title_box_margin", "title_box_mzero",
+           "title_margin", "title_just", "title_tstyle",
            "sub_style", "sub_under", "block_box", "scale_block",
            "title_multi"])
 subs = ("orientation", "width", "height", "angle", "alignment", "linegap",

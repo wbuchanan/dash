@@ -45768,7 +45768,9 @@ def _dash_legend_title_block(legend, head, tail, colour, scheme, *,
                "right": ("auto", "0")}[side]
     rules = ["width:fit-content", "margin-left:%s" % margins[0],
              "margin-right:%s" % margins[1], "text-align:%s" % align]
-    if "box" in o and "nobox" not in o and base_px > 0:
+    boxed = "box" in o and "nobox" not in o and base_px > 0
+    lw = 0.0
+    if boxed:
         def col(*names):
             for n in names:
                 if o.get(n):
@@ -45801,26 +45803,33 @@ def _dash_legend_title_block(legend, head, tail, colour, scheme, *,
             except (ValueError, TypeError):
                 _dash_style_note("legend(title(lpattern))", o["lpattern"],
                                  "line pattern")
-        pad = None
-        if o.get("margin"):
-            sides = SchemeParser.margin_sides(
-                scheme if scheme is not None else SchemeParser, o["margin"])
-            if sides is None:
-                _dash_style_note("legend(title(margin))", o["margin"],
-                                 "margin")
-            else:
-                pad = [float(v[1]) * T.PX_PER_PT if isinstance(v, tuple)
-                       else float(v) * T.PT_PER_RS * T.PX_PER_PT
-                       for v in sides]
-        if pad is None and scheme is not None:
-            pad = _dash_textbox_margin_px(scheme, o.get("tstyle"),
-                                          "leg_title")
-        pad = pad or [0, 0, 0, 0]
+    pad = None
+    if o.get("margin") and base_px > 0:
+        sides = SchemeParser.margin_sides(
+            scheme if scheme is not None else SchemeParser, o["margin"])
+        if sides is None:
+            _dash_style_note("legend(title(margin))", o["margin"], "margin")
+        else:
+            pad = [float(v[1]) * T.PX_PER_PT if isinstance(v, tuple)
+                   else float(v) * T.PT_PER_RS * T.PX_PER_PT for v in sides]
+    dflt = (_dash_textbox_margin_px(scheme, o.get("tstyle"), "leg_title")
+            if scheme is not None else None) or [0, 0, 0, 0]
+    if boxed:
+        pad = pad if pad is not None else dflt
         rules += ["border:%s %s %s" % (em(lw), dash, line),
-                  "background-color:%s" % fill,
-                  # [left, right, bottom, top] -> CSS top right bottom left
-                  "padding:%s %s %s %s" % (em(pad[3]), em(pad[1]),
-                                           em(pad[2]), em(pad[0]))]
+                  "background-color:%s" % fill]
+    if pad is not None:
+        # [left, right, bottom, top] -> CSS top right bottom left
+        rules.append("padding:%s %s %s %s" % (em(pad[3]), em(pad[1]),
+                                              em(pad[2]), em(pad[0])))
+        # twoway's title takes its text box's height, the default margin
+        # included, with or without the frame (S3 batch 3:
+        # legend_title_truth.json control, title_box, title_box_margin,
+        # title_box_mzero, title_margin): the frame and the default
+        # margin sit in the title's own space, and margin() moves the
+        # legend by its difference from the default.
+        rules += ["margin-top:-%s" % em(dflt[3] + lw),
+                  "margin-bottom:-%s" % em(dflt[2] + lw)]
     css = ".bk-title{%s;}" % ";".join(rules)
     if head is not None and tail is not None:
         t_pt = T.css_to_pt(head[2]) or 0.0

@@ -59,7 +59,8 @@ class TestTheFixture:
             assert meta.get(k), k
         assert meta["source"] == "scripts/extract_legend_title_truth.do"
         keys = (["style_" + s for s in STYLE_SCHEMES]
-                + ["control", "title_box", "title_box_margin", "title_just",
+                + ["control", "title_box", "title_box_margin",
+                   "title_box_mzero", "title_margin", "title_just",
                    "title_tstyle", "sub_style", "sub_under", "block_box",
                    "scale_block", "title_multi"]
                 + ["title_pos_%d" % k for k in (0, 3, 5, 6, 9, 12)])
@@ -300,6 +301,35 @@ class TestTitleSubopts:
         assert not _named(msgs, "title"), msgs
         lg, _ = _legend(mode, 'title("T", box nobox)')
         assert _rule(_css(lg), ".bk-title", "border") is None
+
+    @pytest.mark.parametrize("mode", MODES)
+    def test_title_space(self, mode):
+        """S3 batch 3: twoway's legend is as tall with title("T", box) as
+        with title("T"), and margin(large) grows it alike with or without
+        box (title_box, title_box_margin, title_margin): the box's line
+        and default padding sit in the title's own space (negative top
+        and bottom margins of the two), margin() pads without box too,
+        and a plain title has neither.  Chrome's heights:
+        test_legend_title_browser.py::TestTitleSpace."""
+        for k in ("title_box", "title_margin"):
+            assert TRUTH[k]["rc"] == 0, k
+        num = lambda v: float(v[:-2])  # noqa: E731
+        css = _css(_legend(mode, 'title("T", box)')[0])
+        pad = [num(v) for v in _rule(css, ".bk-title", "padding").split()]
+        line = num(_rule(css, ".bk-title", "border").split()[0])
+        assert line > 0 and pad[0] > 0
+        assert abs(num(_rule(css, ".bk-title", "margin-top"))
+                   + pad[0] + line) < 0.002, css
+        assert abs(num(_rule(css, ".bk-title", "margin-bottom"))
+                   + pad[2] + line) < 0.002, css
+        css = _css(_legend(mode, 'title("T", margin(large))')[0])
+        assert _rule(css, ".bk-title", "border") is None
+        assert num(_rule(css, ".bk-title", "padding").split()[0]) > 5 * pad[0]
+        assert abs(num(_rule(css, ".bk-title", "margin-top")) + pad[0]) \
+            < 0.002, css
+        css = _css(_legend(mode, 'title("T")')[0])
+        for prop in ("padding", "margin-top", "margin-bottom"):
+            assert _rule(css, ".bk-title", prop) is None, css
 
     @pytest.mark.parametrize("sub", sorted(
         k[6:] for k, v in TRUTH.items()

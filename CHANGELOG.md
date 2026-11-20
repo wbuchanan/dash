@@ -1083,6 +1083,12 @@ and now matches Stata.
   axis), after a filter move that leaves no observation, in the saved page
   and the served app, and its own labels again when observations return;
   before, the axis had no label.
+- Fixed (D80 batch 3): `legend(title("T", box))` leaves the legend and the
+  plot as tall as without box, as twoway does; the frame made the legend
+  about 15 px taller at 1400 px. `margin()` on the legend's title now grows
+  the legend by its difference from the default margin with or without box
+  (`margin(large)` alike with box and without, `margin(zero)` with box
+  shorter), as twoway's does; without box it was not drawn.
 
 ### New in WP-51
 
