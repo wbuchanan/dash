@@ -780,7 +780,10 @@ _SAVED_DIGEST = (
     # dash_rarea_stairs_kept and dash_rarea_bound_kept's outline columns
     # (filter JS text only: the base's _FILTER_JS spliced in gives
     # a99bd41), the same under both Pythons.
-    "b0841b06986d6d4bcbdf0b108337b1be8f5663f26f090d166bfb26e5fe57052b")
+    # old -> new: b0841b0 -> f873313: S3 batch 6's lpolyci refit line
+    # (bugs-area: a99bd41 -> e62a5ce alone) merged onto the rarea filter
+    # code; refit and filter JS text only, the same under both Pythons.
+    "f8733139c796543136d12458f6c1acbd48cfa4a04ddb83454d256f66162e76b1")
 
 
 # ===========================================================================
