@@ -13772,6 +13772,29 @@ class SchemeParser:
         self.legend_col_first: bool = self._yesno(
             "yesno legend_col_first", False)
         self.legend_span: bool = self._yesno("yesno legend_span", False)
+        # S3 batch 7 (D80): legend(style(zyx2))'s grid, gaps and key size
+        # (legendstyle-zyx2.style reads them in place of the legend_*
+        # keys above): `numstyle zyx2rows' 0 and `zyx2cols' 1, `gsize
+        # zyx2rowgap' zero (tiny under stcolor, stmono1 and stmono2),
+        # `zyx2colgap' large, `zyx2legend_key_gap' tiny and
+        # `zyx2legend_key_xsize' vhuge by `zyx2legend_key_ysize' medium.
+        # Absent or unreadable is s2color's value, silently.
+        self.zyx2rows: int = self._bounded_int(
+            "numstyle zyx2rows", 0, 0, self._LEGEND_GRID_MAX,
+            "legend row count") or 0
+        self.zyx2cols: int = self._bounded_int(
+            "numstyle zyx2cols", 1, 0, self._LEGEND_GRID_MAX,
+            "legend column count") or 0
+        self.zyx2rowgap: float = self._gsize_units("gsize zyx2rowgap",
+                                                   "zero")
+        self.zyx2colgap: float = self._gsize_units("gsize zyx2colgap",
+                                                   "large")
+        self.zyx2legend_key_gap: float = self._gsize_units(
+            "gsize zyx2legend_key_gap", "tiny")
+        self.zyx2legend_key_xsize: float = self._gsize_units(
+            "gsize zyx2legend_key_xsize", "vhuge")
+        self.zyx2legend_key_ysize: float = self._gsize_units(
+            "gsize zyx2legend_key_ysize", "medium")
         # `numstyle max_wted_symsize' (WP-31 C9): the most a weighted
         # marker is multiplied by.  yxview.class reads it as
         # cond(max, max, 10): absent, zero or unreadable is 10, the value
@@ -45109,6 +45132,18 @@ def _dash_scheme_chrome(scheme):
         "legend_col_first": getattr(scheme, "legend_col_first", False),
         # WP-32: `yesno legend_span', legend(span)'s default.
         "legend_span": bool(getattr(scheme, "legend_span", False)),
+        # S3 batch 7 (D80): legend(style(zyx2))'s keys
+        # (_dash_legendstyle_chrome), s2color's when the scheme has none
+        # (_DASH_ZYX2_DEFAULTS).
+        "zyx2rows": getattr(scheme, "zyx2rows", 0),
+        "zyx2cols": getattr(scheme, "zyx2cols", 1),
+        "zyx2rowgap": getattr(scheme, "zyx2rowgap", 0.0),
+        "zyx2colgap": getattr(scheme, "zyx2colgap", 4.8611),
+        "zyx2legend_key_gap": getattr(scheme, "zyx2legend_key_gap", 1.3888),
+        "zyx2legend_key_xsize": getattr(scheme, "zyx2legend_key_xsize",
+                                        9.7222),
+        "zyx2legend_key_ysize": getattr(scheme, "zyx2legend_key_ysize",
+                                        3.8194),
     }
 
 
@@ -45441,15 +45476,57 @@ def _dash_legend_box(legend, calls, words, *, chrome=None, fig=None,
 
 #: legend(style()) -> the grid twoway's legendstyle file sets
 #: (base/style/legendstyle-*.style): column is one column, default the
-#: scheme's; zyx2 reads the scheme's zyx2 keys, which dash's scheme files
-#: do not carry, so it is named (WP-43 LT-6).
-_DASH_LEGENDSTYLES = {"default": {}, "column": {"cols": 1}}
+#: scheme's (WP-43 LT-6); zyx2 reads the scheme's zyx2 keys in place of
+#: the legend_* keys, ``keys`` (S3 batch 7, D80: legendstyle-zyx2.style;
+#: _dash_legendstyle_chrome).
+_DASH_LEGENDSTYLES = {
+    "default": {}, "column": {"cols": 1},
+    "zyx2": {"keys": {"legend_rows": "zyx2rows", "legend_cols": "zyx2cols",
+                      "legend_row_gap": "zyx2rowgap",
+                      "legend_col_gap": "zyx2colgap",
+                      "legend_key_gap": "zyx2legend_key_gap",
+                      "legend_key_xsize": "zyx2legend_key_xsize",
+                      "legend_key_ysize": "zyx2legend_key_ysize"}}}
+
+#: The zyx2 keys at s2color's values (scheme-s2color.scheme: zyx2rows 0,
+#: zyx2cols 1, zyx2rowgap zero, zyx2colgap large, zyx2legend_key_gap tiny,
+#: zyx2legend_key_xsize vhuge, zyx2legend_key_ysize medium; relative
+#: units), for a chrome dict or scheme without them.
+_DASH_ZYX2_DEFAULTS = {"zyx2rows": 0, "zyx2cols": 1, "zyx2rowgap": 0.0,
+                       "zyx2colgap": 4.8611, "zyx2legend_key_gap": 1.3888,
+                       "zyx2legend_key_xsize": 9.7222,
+                       "zyx2legend_key_ysize": 3.8194}
+
+
+def _dash_legendstyle_chrome(chrome, calls):
+    """The legend's *chrome* (``_dash_scheme_chrome``) as legend()'s last
+    style() (*calls*, ``_dash_legend_parts``) reads it (S3 batch 7, D80):
+    a legendstyle whose ``_DASH_LEGENDSTYLES`` row names ``keys`` reads
+    each of the grid, gap and key-size keys from the scheme key it names
+    -- style(zyx2) the scheme's zyx2 keys, s2color's where the dict has
+    none (``_DASH_ZYX2_DEFAULTS``) -- so every step of
+    :func:`_dash_apply_legend` draws them; rows(), cols() and the size
+    options still win there.  Any other style(), or none, returns
+    *chrome* itself (legend_box_truth.json style_zyx2, style_zyx2_st,
+    style_zyx2_c2, style_zyx2_kg; legend_keyrow_truth.json l_zyx2)."""
+    st = None
+    for name, arg, _typed in calls or ():
+        if name == "style":
+            st = str(arg or "").strip()
+    keys = (_DASH_LEGENDSTYLES.get(st) or {}).get("keys") if st else None
+    if not keys:
+        return chrome
+    out = dict(chrome or {})
+    for dest, src in keys.items():
+        out[dest] = out.get(src, _DASH_ZYX2_DEFAULTS.get(src))
+    return out
 
 
 def _dash_legend_layout(fig, legend, calls, words, *, seen=None, key=""):
     """legend()'s layout sub-options on the series *legend* (WP-43 LT-6,
     ruling D69), after its grid (step 6) and box: style() (a legendstyle
-    file's grid; an unknown name noted in twoway's words), showindex
+    file's grid, zyx2's keys read already by _dash_legendstyle_chrome; an
+    unknown name noted in twoway's words), showindex
     ("n:" before each key text), and width(), height(), xoffset() and
     yoffset() through the Legend's own stylesheet tagged
     ``dash_legend_layout`` on its root (``:host``): a least size of the
@@ -45466,14 +45543,13 @@ def _dash_legend_layout(fig, legend, calls, words, *, seen=None, key=""):
             st = (str(arg or "").strip(), typed)
     if st is not None:
         if st[0] in _DASH_LEGENDSTYLES:
+            # zyx2's keys were read by _dash_apply_legend's steps
+            # (_dash_legendstyle_chrome).
             g = _DASH_LEGENDSTYLES[st[0]]
             n = len(legend.items)
             if g.get("cols") and not ({"cols", "rows"} & given) and n:
                 legend.ncols = g["cols"]
                 legend.nrows = 1 + (n - 1) // g["cols"]
-        elif st[0] == "zyx2":
-            _dash_report_suboptions("legend", ["%s(%s)" % st[::-1]],
-                                    seen, key)
         else:
             _dash_warn_once(
                 ("legendstyle", st[0]),
@@ -46628,6 +46704,9 @@ def _dash_apply_legend(fig, plot_renderers, legend_opt, var_labels=None,
 
     # The sub-options, read as sub-options: never out of a quoted label.
     _words, _calls = _dash_legend_parts(legend_opt)
+    # S3 batch 7 (D80): style(zyx2) reads the scheme's zyx2 grid, gaps and
+    # key size in place of the legend_* keys, in every step below.
+    chrome = _dash_legendstyle_chrome(chrome, _calls)
 
     # 1-2. The keys, rebuilt IN PLACE on the mapper's own legend, by
     #    Stata's plot number (a ci layer is two keys, band then line, and a
@@ -84420,6 +84499,7 @@ class ServerAppBuilder:
                       "_DASH_COMPASS_CLOCK",
                       "_DASH_LEGEND_REGION_NAMES", "_DASH_KEY_STYLE_OPTS",
                       "_DASH_LEGEND_KEY_ALIGN", "_DASH_LEGENDSTYLES",
+                      "_DASH_ZYX2_DEFAULTS",
                       "_DASH_KEY_VIEW_TYPE",
                       # WP-43 LT-21: the key painter.
                       "_DASH_KEY_PAINT_JS", "_DASH_KEY_PAINT_MARKERS",
@@ -85040,6 +85120,7 @@ class ServerAppBuilder:
                          "_dash_compass_dir",
                          "_dash_legend_bmargin", "_dash_legend_box",
                          "_dash_legend_key_text", "_dash_legend_layout",
+                         "_dash_legendstyle_chrome",
                          "_dash_legend_key_order",
                          "_dash_legend_key_boxes",
                          "_dash_tw_text_em", "_dash_legend_fit",

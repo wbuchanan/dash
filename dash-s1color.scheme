@@ -847,6 +847,27 @@ color textbox_line  #000000
 linewidth textbox_line  thin
 
 * ---------------------------------------------------------------------------
+* Added 20nov2026 by scripts/extract_scheme_truth.py (WP-16): directives
+* Stata consumes that the translation above did not carry.  Values are
+* resolved from the same Stata #include chain and style files as the
+* rest of this file (chain: s2color -> s1color); colours are
+* pre-resolved #rrggbb.  Re-running the script re-checks every directive
+* in this file and appends only what is missing.
+* ---------------------------------------------------------------------------
+
+* legend(style(zyx2))'s grid, gaps and key size (S3 batch 7):
+* legendstyle-zyx2.style reads these in place of legend_rows,
+* legend_cols, legend_row_gap, legend_col_gap, legend_key_gap and
+* legend_key_xsize/ysize.
+numstyle zyx2rows              0
+numstyle zyx2cols              1
+gsize zyx2rowgap            zero
+gsize zyx2colgap            large
+gsize zyx2legend_key_gap    tiny
+gsize zyx2legend_key_xsize  vhuge
+gsize zyx2legend_key_ysize  medium
+
+* ---------------------------------------------------------------------------
 * BEGIN provenance (WP-17)
 * Where every directive above comes from, written by
 * scripts/extract_scheme_truth.py from the fixture's per-scheme `provenance'
@@ -983,6 +1004,13 @@ linewidth textbox_line  thin
 * provenance: linewidth minor_grid -- transcribed from scheme-s2color.scheme:1204 `linewidth minor_grid thin'
 * provenance: linewidth axisline -- transcribed from scheme-s2color.scheme:1205 `linewidth axisline thin'
 * provenance: numstyle legend_rows -- transcribed from scheme-s2color.scheme:38 `numstyle legend_rows 0'
+* provenance: numstyle zyx2rows -- transcribed from scheme-s2color.scheme:40 `numstyle zyx2rows 0'
+* provenance: numstyle zyx2cols -- transcribed from scheme-s2color.scheme:41 `numstyle zyx2cols 1'
+* provenance: gsize zyx2rowgap -- transcribed from scheme-s2color.scheme:182 `gsize zyx2rowgap zero'
+* provenance: gsize zyx2colgap -- transcribed from scheme-s2color.scheme:183 `gsize zyx2colgap large'
+* provenance: gsize zyx2legend_key_gap -- transcribed from scheme-s2color.scheme:179 `gsize zyx2legend_key_gap tiny'
+* provenance: gsize zyx2legend_key_xsize -- transcribed from scheme-s2color.scheme:180 `gsize zyx2legend_key_xsize vhuge'
+* provenance: gsize zyx2legend_key_ysize -- transcribed from scheme-s2color.scheme:181 `gsize zyx2legend_key_ysize medium'
 * provenance: color xyline -- transcribed from scheme-s1color.scheme:69 `color xyline cranberry'
 * provenance: linepattern xyline -- transcribed from scheme-s2color.scheme:570 `linepattern xyline solid'
 * provenance: linewidth xyline -- transcribed from scheme-s2color.scheme:1214 `linewidth xyline medium'

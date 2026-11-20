@@ -6052,8 +6052,10 @@ gap between its lines (a one-line text keeps its height) and
 {cmd:color()} winning), as in {cmd:twoway}; {cmd:justification()} is
 taken, as {cmd:twoway}'s key text box is its text's width.  The frames
 are the legend's stylesheet, which the toolbar's picture leaves out.
-{cmd:style(column)} lays the keys in one column ({cmd:style(zyx2)} is
-named in the note), {cmd:width()} and {cmd:height()} give the box its
+{cmd:style(column)} lays the keys in one column and {cmd:style(zyx2)} in
+the scheme's {cmd:zyx2} grid, gaps and key size (under {cmd:s2color} one
+column, the keys one text size apart; {cmd:rows()}, {cmd:cols()} and
+the size options win), {cmd:width()} and {cmd:height()} give the box its
 least size with the keys centred, {cmd:xoffset()} and {cmd:yoffset()}
 move it right and up, and {cmd:showindex} numbers the key texts, as in
 {cmd:twoway}.

@@ -2,11 +2,11 @@
   "_meta": {
     "generated_by": "scripts/extract_scheme_truth.py",
     "do_not_hand_edit": "This file is GENERATED ground truth extracted from Stata's own scheme and style files. Regenerate it by re-running scripts/extract_scheme_truth.py; do not hand-edit.",
-    "generated_utc": "2026-11-04T13:33:03Z",
+    "generated_utc": "2026-11-20T22:11:11Z",
     "stata_version": "StataNow 19.5 (MP), born 12 Aug 2026",
     "born_date": "12 Aug 2026",
-    "dash_commit": "13aabc028800659da857d6abaccb308695fc2ca0",
-    "extracted": "4 Nov 2026",
+    "dash_commit": "696fc431fab1009b2f6fd302477ec79d77e6b3a6",
+    "extracted": "20 Nov 2026",
     "source": "scripts/extract_scheme_truth.py",
     "scheme_dir": "/Applications/StataNow/ado/base/s",
     "style_dir": "/Applications/StataNow/ado/base/style",
@@ -11393,6 +11393,13 @@
     "legend_col_first": "no",
     "legend_span": "no",
     "legend_ring": 3,
+    "zyx2rows": 0,
+    "zyx2cols": 1,
+    "zyx2rowgap": "tiny",
+    "zyx2colgap": "large",
+    "zyx2legend_key_gap": "tiny",
+    "zyx2legend_key_xsize": "vhuge",
+    "zyx2legend_key_ysize": "medium",
     "legend_margin": "small",
     "margin_twoway_rs": 2.2,
     "by_legend_position": 3,
@@ -12382,6 +12389,13 @@
       "legend_col_first": "yesno legend_col_first",
       "legend_span": "yesno legend_span",
       "legend_ring": "gridringstyle legend_ring",
+      "zyx2rows": "numstyle zyx2rows",
+      "zyx2cols": "numstyle zyx2cols",
+      "zyx2rowgap": "gsize zyx2rowgap",
+      "zyx2colgap": "gsize zyx2colgap",
+      "zyx2legend_key_gap": "gsize zyx2legend_key_gap",
+      "zyx2legend_key_xsize": "gsize zyx2legend_key_xsize",
+      "zyx2legend_key_ysize": "gsize zyx2legend_key_ysize",
       "legend_margin": "margin legend",
       "by_legend_position": "clockdir by_legend_position",
       "zyx2legend_position": "clockdir zyx2legend_position",
@@ -15053,6 +15067,55 @@
         "value": "3",
         "file": "scheme-s2color.scheme",
         "line": 1951
+      },
+      "zyx2rows": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2rows",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 40
+      },
+      "zyx2cols": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2cols",
+        "value": "1",
+        "file": "scheme-s2color.scheme",
+        "line": 41
+      },
+      "zyx2rowgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2rowgap",
+        "value": "tiny",
+        "file": "scheme-stcolor.scheme",
+        "line": 117
+      },
+      "zyx2colgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2colgap",
+        "value": "large",
+        "file": "scheme-s2color.scheme",
+        "line": 183
+      },
+      "zyx2legend_key_gap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_gap",
+        "value": "tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 179
+      },
+      "zyx2legend_key_xsize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_xsize",
+        "value": "vhuge",
+        "file": "scheme-s2color.scheme",
+        "line": 180
+      },
+      "zyx2legend_key_ysize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_ysize",
+        "value": "medium",
+        "file": "scheme-s2color.scheme",
+        "line": 181
       },
       "legend_margin": {
         "kind": "transcribed",
@@ -17849,6 +17912,13 @@
     "legend_col_first": "no",
     "legend_span": "no",
     "legend_ring": 3,
+    "zyx2rows": 0,
+    "zyx2cols": 1,
+    "zyx2rowgap": "tiny",
+    "zyx2colgap": "large",
+    "zyx2legend_key_gap": "tiny",
+    "zyx2legend_key_xsize": "vhuge",
+    "zyx2legend_key_ysize": "medium",
     "legend_margin": "small",
     "margin_twoway_rs": 2.2,
     "by_legend_position": 6,
@@ -18838,6 +18908,13 @@
       "legend_col_first": "yesno legend_col_first",
       "legend_span": "yesno legend_span",
       "legend_ring": "gridringstyle legend_ring",
+      "zyx2rows": "numstyle zyx2rows",
+      "zyx2cols": "numstyle zyx2cols",
+      "zyx2rowgap": "gsize zyx2rowgap",
+      "zyx2colgap": "gsize zyx2colgap",
+      "zyx2legend_key_gap": "gsize zyx2legend_key_gap",
+      "zyx2legend_key_xsize": "gsize zyx2legend_key_xsize",
+      "zyx2legend_key_ysize": "gsize zyx2legend_key_ysize",
       "legend_margin": "margin legend",
       "by_legend_position": "clockdir by_legend_position",
       "zyx2legend_position": "clockdir zyx2legend_position",
@@ -21509,6 +21586,55 @@
         "value": "3",
         "file": "scheme-s2color.scheme",
         "line": 1951
+      },
+      "zyx2rows": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2rows",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 40
+      },
+      "zyx2cols": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2cols",
+        "value": "1",
+        "file": "scheme-s2color.scheme",
+        "line": 41
+      },
+      "zyx2rowgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2rowgap",
+        "value": "tiny",
+        "file": "scheme-stcolor.scheme",
+        "line": 117
+      },
+      "zyx2colgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2colgap",
+        "value": "large",
+        "file": "scheme-s2color.scheme",
+        "line": 183
+      },
+      "zyx2legend_key_gap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_gap",
+        "value": "tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 179
+      },
+      "zyx2legend_key_xsize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_xsize",
+        "value": "vhuge",
+        "file": "scheme-s2color.scheme",
+        "line": 180
+      },
+      "zyx2legend_key_ysize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_ysize",
+        "value": "medium",
+        "file": "scheme-s2color.scheme",
+        "line": 181
       },
       "legend_margin": {
         "kind": "transcribed",
@@ -24305,6 +24431,13 @@
     "legend_col_first": "no",
     "legend_span": "no",
     "legend_ring": 3,
+    "zyx2rows": 0,
+    "zyx2cols": 1,
+    "zyx2rowgap": "tiny",
+    "zyx2colgap": "large",
+    "zyx2legend_key_gap": "tiny",
+    "zyx2legend_key_xsize": "vhuge",
+    "zyx2legend_key_ysize": "medium",
     "legend_margin": "small",
     "margin_twoway_rs": 2.2,
     "by_legend_position": 3,
@@ -25294,6 +25427,13 @@
       "legend_col_first": "yesno legend_col_first",
       "legend_span": "yesno legend_span",
       "legend_ring": "gridringstyle legend_ring",
+      "zyx2rows": "numstyle zyx2rows",
+      "zyx2cols": "numstyle zyx2cols",
+      "zyx2rowgap": "gsize zyx2rowgap",
+      "zyx2colgap": "gsize zyx2colgap",
+      "zyx2legend_key_gap": "gsize zyx2legend_key_gap",
+      "zyx2legend_key_xsize": "gsize zyx2legend_key_xsize",
+      "zyx2legend_key_ysize": "gsize zyx2legend_key_ysize",
       "legend_margin": "margin legend",
       "by_legend_position": "clockdir by_legend_position",
       "zyx2legend_position": "clockdir zyx2legend_position",
@@ -27965,6 +28105,55 @@
         "value": "3",
         "file": "scheme-s2color.scheme",
         "line": 1951
+      },
+      "zyx2rows": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2rows",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 40
+      },
+      "zyx2cols": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2cols",
+        "value": "1",
+        "file": "scheme-s2color.scheme",
+        "line": 41
+      },
+      "zyx2rowgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2rowgap",
+        "value": "tiny",
+        "file": "scheme-stcolor.scheme",
+        "line": 117
+      },
+      "zyx2colgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2colgap",
+        "value": "large",
+        "file": "scheme-s2color.scheme",
+        "line": 183
+      },
+      "zyx2legend_key_gap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_gap",
+        "value": "tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 179
+      },
+      "zyx2legend_key_xsize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_xsize",
+        "value": "vhuge",
+        "file": "scheme-s2color.scheme",
+        "line": 180
+      },
+      "zyx2legend_key_ysize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_ysize",
+        "value": "medium",
+        "file": "scheme-s2color.scheme",
+        "line": 181
       },
       "legend_margin": {
         "kind": "transcribed",
@@ -30839,6 +31028,13 @@
     "legend_col_first": "no",
     "legend_span": "no",
     "legend_ring": 3,
+    "zyx2rows": 0,
+    "zyx2cols": 1,
+    "zyx2rowgap": "tiny",
+    "zyx2colgap": "large",
+    "zyx2legend_key_gap": "tiny",
+    "zyx2legend_key_xsize": "vhuge",
+    "zyx2legend_key_ysize": "medium",
     "legend_margin": "small",
     "margin_twoway_rs": 2.2,
     "by_legend_position": 3,
@@ -31842,6 +32038,13 @@
       "legend_col_first": "yesno legend_col_first",
       "legend_span": "yesno legend_span",
       "legend_ring": "gridringstyle legend_ring",
+      "zyx2rows": "numstyle zyx2rows",
+      "zyx2cols": "numstyle zyx2cols",
+      "zyx2rowgap": "gsize zyx2rowgap",
+      "zyx2colgap": "gsize zyx2colgap",
+      "zyx2legend_key_gap": "gsize zyx2legend_key_gap",
+      "zyx2legend_key_xsize": "gsize zyx2legend_key_xsize",
+      "zyx2legend_key_ysize": "gsize zyx2legend_key_ysize",
       "legend_margin": "margin legend",
       "by_legend_position": "clockdir by_legend_position",
       "zyx2legend_position": "clockdir zyx2legend_position",
@@ -34497,6 +34700,55 @@
         "value": "3",
         "file": "scheme-s2color.scheme",
         "line": 1951
+      },
+      "zyx2rows": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2rows",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 40
+      },
+      "zyx2cols": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2cols",
+        "value": "1",
+        "file": "scheme-s2color.scheme",
+        "line": 41
+      },
+      "zyx2rowgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2rowgap",
+        "value": "tiny",
+        "file": "scheme-stmono1.scheme",
+        "line": 56
+      },
+      "zyx2colgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2colgap",
+        "value": "large",
+        "file": "scheme-s2color.scheme",
+        "line": 183
+      },
+      "zyx2legend_key_gap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_gap",
+        "value": "tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 179
+      },
+      "zyx2legend_key_xsize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_xsize",
+        "value": "vhuge",
+        "file": "scheme-s2color.scheme",
+        "line": 180
+      },
+      "zyx2legend_key_ysize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_ysize",
+        "value": "medium",
+        "file": "scheme-s2color.scheme",
+        "line": 181
       },
       "legend_margin": {
         "kind": "transcribed",
@@ -37471,6 +37723,13 @@
     "legend_col_first": "no",
     "legend_span": "no",
     "legend_ring": 3,
+    "zyx2rows": 0,
+    "zyx2cols": 1,
+    "zyx2rowgap": "tiny",
+    "zyx2colgap": "large",
+    "zyx2legend_key_gap": "tiny",
+    "zyx2legend_key_xsize": "vhuge",
+    "zyx2legend_key_ysize": "medium",
     "legend_margin": "small",
     "margin_twoway_rs": 2.2,
     "by_legend_position": 3,
@@ -38490,6 +38749,13 @@
       "legend_col_first": "yesno legend_col_first",
       "legend_span": "yesno legend_span",
       "legend_ring": "gridringstyle legend_ring",
+      "zyx2rows": "numstyle zyx2rows",
+      "zyx2cols": "numstyle zyx2cols",
+      "zyx2rowgap": "gsize zyx2rowgap",
+      "zyx2colgap": "gsize zyx2colgap",
+      "zyx2legend_key_gap": "gsize zyx2legend_key_gap",
+      "zyx2legend_key_xsize": "gsize zyx2legend_key_xsize",
+      "zyx2legend_key_ysize": "gsize zyx2legend_key_ysize",
       "legend_margin": "margin legend",
       "by_legend_position": "clockdir by_legend_position",
       "zyx2legend_position": "clockdir zyx2legend_position",
@@ -41161,6 +41427,55 @@
         "value": "3",
         "file": "scheme-s2color.scheme",
         "line": 1951
+      },
+      "zyx2rows": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2rows",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 40
+      },
+      "zyx2cols": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2cols",
+        "value": "1",
+        "file": "scheme-s2color.scheme",
+        "line": 41
+      },
+      "zyx2rowgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2rowgap",
+        "value": "tiny",
+        "file": "scheme-stmono2.scheme",
+        "line": 57
+      },
+      "zyx2colgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2colgap",
+        "value": "large",
+        "file": "scheme-s2color.scheme",
+        "line": 183
+      },
+      "zyx2legend_key_gap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_gap",
+        "value": "tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 179
+      },
+      "zyx2legend_key_xsize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_xsize",
+        "value": "vhuge",
+        "file": "scheme-s2color.scheme",
+        "line": 180
+      },
+      "zyx2legend_key_ysize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_ysize",
+        "value": "medium",
+        "file": "scheme-s2color.scheme",
+        "line": 181
       },
       "legend_margin": {
         "kind": "transcribed",
@@ -44244,6 +44559,13 @@
     "legend_col_first": "no",
     "legend_span": "no",
     "legend_ring": 3,
+    "zyx2rows": 0,
+    "zyx2cols": 1,
+    "zyx2rowgap": "zero",
+    "zyx2colgap": "large",
+    "zyx2legend_key_gap": "tiny",
+    "zyx2legend_key_xsize": "vhuge",
+    "zyx2legend_key_ysize": "medium",
     "legend_margin": "small",
     "margin_twoway_rs": 2.2,
     "by_legend_position": 6,
@@ -45260,6 +45582,13 @@
       "legend_col_first": "yesno legend_col_first",
       "legend_span": "yesno legend_span",
       "legend_ring": "gridringstyle legend_ring",
+      "zyx2rows": "numstyle zyx2rows",
+      "zyx2cols": "numstyle zyx2cols",
+      "zyx2rowgap": "gsize zyx2rowgap",
+      "zyx2colgap": "gsize zyx2colgap",
+      "zyx2legend_key_gap": "gsize zyx2legend_key_gap",
+      "zyx2legend_key_xsize": "gsize zyx2legend_key_xsize",
+      "zyx2legend_key_ysize": "gsize zyx2legend_key_ysize",
       "legend_margin": "margin legend",
       "by_legend_position": "clockdir by_legend_position",
       "zyx2legend_position": "clockdir zyx2legend_position",
@@ -47931,6 +48260,55 @@
         "value": "3",
         "file": "scheme-s2color.scheme",
         "line": 1951
+      },
+      "zyx2rows": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2rows",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 40
+      },
+      "zyx2cols": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2cols",
+        "value": "1",
+        "file": "scheme-s2color.scheme",
+        "line": 41
+      },
+      "zyx2rowgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2rowgap",
+        "value": "zero",
+        "file": "scheme-s2color.scheme",
+        "line": 182
+      },
+      "zyx2colgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2colgap",
+        "value": "large",
+        "file": "scheme-s2color.scheme",
+        "line": 183
+      },
+      "zyx2legend_key_gap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_gap",
+        "value": "tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 179
+      },
+      "zyx2legend_key_xsize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_xsize",
+        "value": "vhuge",
+        "file": "scheme-s2color.scheme",
+        "line": 180
+      },
+      "zyx2legend_key_ysize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_ysize",
+        "value": "medium",
+        "file": "scheme-s2color.scheme",
+        "line": 181
       },
       "legend_margin": {
         "kind": "transcribed",
@@ -50935,6 +51313,13 @@
     "legend_col_first": "no",
     "legend_span": "no",
     "legend_ring": 3,
+    "zyx2rows": 0,
+    "zyx2cols": 1,
+    "zyx2rowgap": "zero",
+    "zyx2colgap": "large",
+    "zyx2legend_key_gap": "tiny",
+    "zyx2legend_key_xsize": "vhuge",
+    "zyx2legend_key_ysize": "medium",
     "legend_margin": "small",
     "margin_twoway_rs": 2.2,
     "by_legend_position": 6,
@@ -51921,6 +52306,13 @@
       "legend_col_first": "yesno legend_col_first",
       "legend_span": "yesno legend_span",
       "legend_ring": "gridringstyle legend_ring",
+      "zyx2rows": "numstyle zyx2rows",
+      "zyx2cols": "numstyle zyx2cols",
+      "zyx2rowgap": "gsize zyx2rowgap",
+      "zyx2colgap": "gsize zyx2colgap",
+      "zyx2legend_key_gap": "gsize zyx2legend_key_gap",
+      "zyx2legend_key_xsize": "gsize zyx2legend_key_xsize",
+      "zyx2legend_key_ysize": "gsize zyx2legend_key_ysize",
       "legend_margin": "margin legend",
       "by_legend_position": "clockdir by_legend_position",
       "zyx2legend_position": "clockdir zyx2legend_position",
@@ -54592,6 +54984,55 @@
         "value": "3",
         "file": "scheme-s2color.scheme",
         "line": 1951
+      },
+      "zyx2rows": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2rows",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 40
+      },
+      "zyx2cols": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2cols",
+        "value": "1",
+        "file": "scheme-s2color.scheme",
+        "line": 41
+      },
+      "zyx2rowgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2rowgap",
+        "value": "zero",
+        "file": "scheme-s2color.scheme",
+        "line": 182
+      },
+      "zyx2colgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2colgap",
+        "value": "large",
+        "file": "scheme-s2color.scheme",
+        "line": 183
+      },
+      "zyx2legend_key_gap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_gap",
+        "value": "tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 179
+      },
+      "zyx2legend_key_xsize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_xsize",
+        "value": "vhuge",
+        "file": "scheme-s2color.scheme",
+        "line": 180
+      },
+      "zyx2legend_key_ysize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_ysize",
+        "value": "medium",
+        "file": "scheme-s2color.scheme",
+        "line": 181
       },
       "legend_margin": {
         "kind": "transcribed",
@@ -57464,6 +57905,13 @@
     "legend_col_first": "no",
     "legend_span": "no",
     "legend_ring": 3,
+    "zyx2rows": 0,
+    "zyx2cols": 1,
+    "zyx2rowgap": "zero",
+    "zyx2colgap": "large",
+    "zyx2legend_key_gap": "tiny",
+    "zyx2legend_key_xsize": "vhuge",
+    "zyx2legend_key_ysize": "medium",
     "legend_margin": "small",
     "margin_twoway_rs": 2.2,
     "by_legend_position": 6,
@@ -58480,6 +58928,13 @@
       "legend_col_first": "yesno legend_col_first",
       "legend_span": "yesno legend_span",
       "legend_ring": "gridringstyle legend_ring",
+      "zyx2rows": "numstyle zyx2rows",
+      "zyx2cols": "numstyle zyx2cols",
+      "zyx2rowgap": "gsize zyx2rowgap",
+      "zyx2colgap": "gsize zyx2colgap",
+      "zyx2legend_key_gap": "gsize zyx2legend_key_gap",
+      "zyx2legend_key_xsize": "gsize zyx2legend_key_xsize",
+      "zyx2legend_key_ysize": "gsize zyx2legend_key_ysize",
       "legend_margin": "margin legend",
       "by_legend_position": "clockdir by_legend_position",
       "zyx2legend_position": "clockdir zyx2legend_position",
@@ -61151,6 +61606,55 @@
         "value": "3",
         "file": "scheme-s2color.scheme",
         "line": 1951
+      },
+      "zyx2rows": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2rows",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 40
+      },
+      "zyx2cols": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2cols",
+        "value": "1",
+        "file": "scheme-s2color.scheme",
+        "line": 41
+      },
+      "zyx2rowgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2rowgap",
+        "value": "zero",
+        "file": "scheme-s2color.scheme",
+        "line": 182
+      },
+      "zyx2colgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2colgap",
+        "value": "large",
+        "file": "scheme-s2color.scheme",
+        "line": 183
+      },
+      "zyx2legend_key_gap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_gap",
+        "value": "tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 179
+      },
+      "zyx2legend_key_xsize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_xsize",
+        "value": "vhuge",
+        "file": "scheme-s2color.scheme",
+        "line": 180
+      },
+      "zyx2legend_key_ysize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_ysize",
+        "value": "medium",
+        "file": "scheme-s2color.scheme",
+        "line": 181
       },
       "legend_margin": {
         "kind": "transcribed",
@@ -64156,6 +64660,13 @@
     "legend_col_first": "no",
     "legend_span": "no",
     "legend_ring": 3,
+    "zyx2rows": 0,
+    "zyx2cols": 1,
+    "zyx2rowgap": "zero",
+    "zyx2colgap": "large",
+    "zyx2legend_key_gap": "tiny",
+    "zyx2legend_key_xsize": "vhuge",
+    "zyx2legend_key_ysize": "medium",
     "legend_margin": "small",
     "margin_twoway_rs": 2.2,
     "by_legend_position": 6,
@@ -65142,6 +65653,13 @@
       "legend_col_first": "yesno legend_col_first",
       "legend_span": "yesno legend_span",
       "legend_ring": "gridringstyle legend_ring",
+      "zyx2rows": "numstyle zyx2rows",
+      "zyx2cols": "numstyle zyx2cols",
+      "zyx2rowgap": "gsize zyx2rowgap",
+      "zyx2colgap": "gsize zyx2colgap",
+      "zyx2legend_key_gap": "gsize zyx2legend_key_gap",
+      "zyx2legend_key_xsize": "gsize zyx2legend_key_xsize",
+      "zyx2legend_key_ysize": "gsize zyx2legend_key_ysize",
       "legend_margin": "margin legend",
       "by_legend_position": "clockdir by_legend_position",
       "zyx2legend_position": "clockdir zyx2legend_position",
@@ -67813,6 +68331,55 @@
         "value": "3",
         "file": "scheme-s2color.scheme",
         "line": 1951
+      },
+      "zyx2rows": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2rows",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 40
+      },
+      "zyx2cols": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2cols",
+        "value": "1",
+        "file": "scheme-s2color.scheme",
+        "line": 41
+      },
+      "zyx2rowgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2rowgap",
+        "value": "zero",
+        "file": "scheme-s2color.scheme",
+        "line": 182
+      },
+      "zyx2colgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2colgap",
+        "value": "large",
+        "file": "scheme-s2color.scheme",
+        "line": 183
+      },
+      "zyx2legend_key_gap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_gap",
+        "value": "tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 179
+      },
+      "zyx2legend_key_xsize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_xsize",
+        "value": "vhuge",
+        "file": "scheme-s2color.scheme",
+        "line": 180
+      },
+      "zyx2legend_key_ysize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_ysize",
+        "value": "medium",
+        "file": "scheme-s2color.scheme",
+        "line": 181
       },
       "legend_margin": {
         "kind": "transcribed",
@@ -70608,6 +71175,13 @@
     "legend_col_first": "no",
     "legend_span": "no",
     "legend_ring": 3,
+    "zyx2rows": 0,
+    "zyx2cols": 1,
+    "zyx2rowgap": "zero",
+    "zyx2colgap": "large",
+    "zyx2legend_key_gap": "tiny",
+    "zyx2legend_key_xsize": "vhuge",
+    "zyx2legend_key_ysize": "medium",
     "legend_margin": "small",
     "margin_twoway_rs": 2.2,
     "by_legend_position": 6,
@@ -71594,6 +72168,13 @@
       "legend_col_first": "yesno legend_col_first",
       "legend_span": "yesno legend_span",
       "legend_ring": "gridringstyle legend_ring",
+      "zyx2rows": "numstyle zyx2rows",
+      "zyx2cols": "numstyle zyx2cols",
+      "zyx2rowgap": "gsize zyx2rowgap",
+      "zyx2colgap": "gsize zyx2colgap",
+      "zyx2legend_key_gap": "gsize zyx2legend_key_gap",
+      "zyx2legend_key_xsize": "gsize zyx2legend_key_xsize",
+      "zyx2legend_key_ysize": "gsize zyx2legend_key_ysize",
       "legend_margin": "margin legend",
       "by_legend_position": "clockdir by_legend_position",
       "zyx2legend_position": "clockdir zyx2legend_position",
@@ -74265,6 +74846,55 @@
         "value": "3",
         "file": "scheme-s2color.scheme",
         "line": 1951
+      },
+      "zyx2rows": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2rows",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 40
+      },
+      "zyx2cols": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2cols",
+        "value": "1",
+        "file": "scheme-s2color.scheme",
+        "line": 41
+      },
+      "zyx2rowgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2rowgap",
+        "value": "zero",
+        "file": "scheme-s2color.scheme",
+        "line": 182
+      },
+      "zyx2colgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2colgap",
+        "value": "large",
+        "file": "scheme-s2color.scheme",
+        "line": 183
+      },
+      "zyx2legend_key_gap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_gap",
+        "value": "tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 179
+      },
+      "zyx2legend_key_xsize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_xsize",
+        "value": "vhuge",
+        "file": "scheme-s2color.scheme",
+        "line": 180
+      },
+      "zyx2legend_key_ysize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_ysize",
+        "value": "medium",
+        "file": "scheme-s2color.scheme",
+        "line": 181
       },
       "legend_margin": {
         "kind": "transcribed",
@@ -77141,6 +77771,13 @@
     "legend_col_first": "no",
     "legend_span": "no",
     "legend_ring": 3,
+    "zyx2rows": 0,
+    "zyx2cols": 1,
+    "zyx2rowgap": "zero",
+    "zyx2colgap": "large",
+    "zyx2legend_key_gap": "tiny",
+    "zyx2legend_key_xsize": "vhuge",
+    "zyx2legend_key_ysize": "medium",
     "legend_margin": "small",
     "margin_twoway_rs": 2.2,
     "by_legend_position": 6,
@@ -78141,6 +78778,13 @@
       "legend_col_first": "yesno legend_col_first",
       "legend_span": "yesno legend_span",
       "legend_ring": "gridringstyle legend_ring",
+      "zyx2rows": "numstyle zyx2rows",
+      "zyx2cols": "numstyle zyx2cols",
+      "zyx2rowgap": "gsize zyx2rowgap",
+      "zyx2colgap": "gsize zyx2colgap",
+      "zyx2legend_key_gap": "gsize zyx2legend_key_gap",
+      "zyx2legend_key_xsize": "gsize zyx2legend_key_xsize",
+      "zyx2legend_key_ysize": "gsize zyx2legend_key_ysize",
       "legend_margin": "margin legend",
       "by_legend_position": "clockdir by_legend_position",
       "zyx2legend_position": "clockdir zyx2legend_position",
@@ -80796,6 +81440,55 @@
         "value": "3",
         "file": "scheme-s2color.scheme",
         "line": 1951
+      },
+      "zyx2rows": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2rows",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 40
+      },
+      "zyx2cols": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2cols",
+        "value": "1",
+        "file": "scheme-s2color.scheme",
+        "line": 41
+      },
+      "zyx2rowgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2rowgap",
+        "value": "zero",
+        "file": "scheme-s2color.scheme",
+        "line": 182
+      },
+      "zyx2colgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2colgap",
+        "value": "large",
+        "file": "scheme-s2color.scheme",
+        "line": 183
+      },
+      "zyx2legend_key_gap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_gap",
+        "value": "tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 179
+      },
+      "zyx2legend_key_xsize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_xsize",
+        "value": "vhuge",
+        "file": "scheme-s2color.scheme",
+        "line": 180
+      },
+      "zyx2legend_key_ysize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_ysize",
+        "value": "medium",
+        "file": "scheme-s2color.scheme",
+        "line": 181
       },
       "legend_margin": {
         "kind": "transcribed",
@@ -83693,6 +84386,13 @@
     "legend_col_first": "no",
     "legend_span": "no",
     "legend_ring": 3,
+    "zyx2rows": 0,
+    "zyx2cols": 1,
+    "zyx2rowgap": "zero",
+    "zyx2colgap": "large",
+    "zyx2legend_key_gap": "tiny",
+    "zyx2legend_key_xsize": "vhuge",
+    "zyx2legend_key_ysize": "medium",
     "legend_margin": "small",
     "margin_twoway_rs": 2.2,
     "by_legend_position": 6,
@@ -84679,6 +85379,13 @@
       "legend_col_first": "yesno legend_col_first",
       "legend_span": "yesno legend_span",
       "legend_ring": "gridringstyle legend_ring",
+      "zyx2rows": "numstyle zyx2rows",
+      "zyx2cols": "numstyle zyx2cols",
+      "zyx2rowgap": "gsize zyx2rowgap",
+      "zyx2colgap": "gsize zyx2colgap",
+      "zyx2legend_key_gap": "gsize zyx2legend_key_gap",
+      "zyx2legend_key_xsize": "gsize zyx2legend_key_xsize",
+      "zyx2legend_key_ysize": "gsize zyx2legend_key_ysize",
       "legend_margin": "margin legend",
       "by_legend_position": "clockdir by_legend_position",
       "zyx2legend_position": "clockdir zyx2legend_position",
@@ -87350,6 +88057,55 @@
         "value": "3",
         "file": "scheme-s2color.scheme",
         "line": 1951
+      },
+      "zyx2rows": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2rows",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 40
+      },
+      "zyx2cols": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2cols",
+        "value": "1",
+        "file": "scheme-s2color.scheme",
+        "line": 41
+      },
+      "zyx2rowgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2rowgap",
+        "value": "zero",
+        "file": "scheme-s2color.scheme",
+        "line": 182
+      },
+      "zyx2colgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2colgap",
+        "value": "large",
+        "file": "scheme-s2color.scheme",
+        "line": 183
+      },
+      "zyx2legend_key_gap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_gap",
+        "value": "tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 179
+      },
+      "zyx2legend_key_xsize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_xsize",
+        "value": "vhuge",
+        "file": "scheme-s2color.scheme",
+        "line": 180
+      },
+      "zyx2legend_key_ysize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_ysize",
+        "value": "medium",
+        "file": "scheme-s2color.scheme",
+        "line": 181
       },
       "legend_margin": {
         "kind": "transcribed",
@@ -90156,6 +90912,13 @@
     "legend_col_first": "no",
     "legend_span": "yes",
     "legend_ring": 3,
+    "zyx2rows": 0,
+    "zyx2cols": 1,
+    "zyx2rowgap": "zero",
+    "zyx2colgap": "large",
+    "zyx2legend_key_gap": "tiny",
+    "zyx2legend_key_xsize": "vhuge",
+    "zyx2legend_key_ysize": "medium",
     "legend_margin": "small",
     "margin_twoway_rs": 0.6,
     "by_legend_position": 12,
@@ -91155,6 +91918,13 @@
       "legend_col_first": "yesno legend_col_first",
       "legend_span": "yesno legend_span",
       "legend_ring": "gridringstyle legend_ring",
+      "zyx2rows": "numstyle zyx2rows",
+      "zyx2cols": "numstyle zyx2cols",
+      "zyx2rowgap": "gsize zyx2rowgap",
+      "zyx2colgap": "gsize zyx2colgap",
+      "zyx2legend_key_gap": "gsize zyx2legend_key_gap",
+      "zyx2legend_key_xsize": "gsize zyx2legend_key_xsize",
+      "zyx2legend_key_ysize": "gsize zyx2legend_key_ysize",
       "legend_margin": "margin legend",
       "by_legend_position": "clockdir by_legend_position",
       "zyx2legend_position": "clockdir zyx2legend_position",
@@ -93857,6 +94627,55 @@
         "value": "3",
         "file": "scheme-economist.scheme",
         "line": 323
+      },
+      "zyx2rows": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2rows",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 40
+      },
+      "zyx2cols": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2cols",
+        "value": "1",
+        "file": "scheme-s2color.scheme",
+        "line": 41
+      },
+      "zyx2rowgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2rowgap",
+        "value": "zero",
+        "file": "scheme-s2color.scheme",
+        "line": 182
+      },
+      "zyx2colgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2colgap",
+        "value": "large",
+        "file": "scheme-s2color.scheme",
+        "line": 183
+      },
+      "zyx2legend_key_gap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_gap",
+        "value": "tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 179
+      },
+      "zyx2legend_key_xsize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_xsize",
+        "value": "vhuge",
+        "file": "scheme-s2color.scheme",
+        "line": 180
+      },
+      "zyx2legend_key_ysize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_ysize",
+        "value": "medium",
+        "file": "scheme-s2color.scheme",
+        "line": 181
       },
       "legend_margin": {
         "kind": "transcribed",
@@ -96858,6 +97677,13 @@
     "legend_col_first": "no",
     "legend_span": "no",
     "legend_ring": 3,
+    "zyx2rows": 0,
+    "zyx2cols": 1,
+    "zyx2rowgap": "zero",
+    "zyx2colgap": "large",
+    "zyx2legend_key_gap": "tiny",
+    "zyx2legend_key_xsize": "vhuge",
+    "zyx2legend_key_ysize": "medium",
     "legend_margin": "small",
     "margin_twoway_rs": 2.2,
     "by_legend_position": 6,
@@ -97874,6 +98700,13 @@
       "legend_col_first": "yesno legend_col_first",
       "legend_span": "yesno legend_span",
       "legend_ring": "gridringstyle legend_ring",
+      "zyx2rows": "numstyle zyx2rows",
+      "zyx2cols": "numstyle zyx2cols",
+      "zyx2rowgap": "gsize zyx2rowgap",
+      "zyx2colgap": "gsize zyx2colgap",
+      "zyx2legend_key_gap": "gsize zyx2legend_key_gap",
+      "zyx2legend_key_xsize": "gsize zyx2legend_key_xsize",
+      "zyx2legend_key_ysize": "gsize zyx2legend_key_ysize",
       "legend_margin": "margin legend",
       "by_legend_position": "clockdir by_legend_position",
       "zyx2legend_position": "clockdir zyx2legend_position",
@@ -100545,6 +101378,55 @@
         "value": "3",
         "file": "scheme-s2color.scheme",
         "line": 1951
+      },
+      "zyx2rows": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2rows",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 40
+      },
+      "zyx2cols": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2cols",
+        "value": "1",
+        "file": "scheme-s2color.scheme",
+        "line": 41
+      },
+      "zyx2rowgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2rowgap",
+        "value": "zero",
+        "file": "scheme-s2color.scheme",
+        "line": 182
+      },
+      "zyx2colgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2colgap",
+        "value": "large",
+        "file": "scheme-s2color.scheme",
+        "line": 183
+      },
+      "zyx2legend_key_gap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_gap",
+        "value": "tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 179
+      },
+      "zyx2legend_key_xsize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_xsize",
+        "value": "vhuge",
+        "file": "scheme-s2color.scheme",
+        "line": 180
+      },
+      "zyx2legend_key_ysize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_ysize",
+        "value": "medium",
+        "file": "scheme-s2color.scheme",
+        "line": 181
       },
       "legend_margin": {
         "kind": "transcribed",
@@ -103628,6 +104510,13 @@
     "legend_col_first": "no",
     "legend_span": "no",
     "legend_ring": 3,
+    "zyx2rows": 0,
+    "zyx2cols": 1,
+    "zyx2rowgap": "zero",
+    "zyx2colgap": "large",
+    "zyx2legend_key_gap": "tiny",
+    "zyx2legend_key_xsize": "vhuge",
+    "zyx2legend_key_ysize": "medium",
     "legend_margin": "small",
     "margin_twoway_rs": 2.2,
     "by_legend_position": 6,
@@ -104644,6 +105533,13 @@
       "legend_col_first": "yesno legend_col_first",
       "legend_span": "yesno legend_span",
       "legend_ring": "gridringstyle legend_ring",
+      "zyx2rows": "numstyle zyx2rows",
+      "zyx2cols": "numstyle zyx2cols",
+      "zyx2rowgap": "gsize zyx2rowgap",
+      "zyx2colgap": "gsize zyx2colgap",
+      "zyx2legend_key_gap": "gsize zyx2legend_key_gap",
+      "zyx2legend_key_xsize": "gsize zyx2legend_key_xsize",
+      "zyx2legend_key_ysize": "gsize zyx2legend_key_ysize",
       "legend_margin": "margin legend",
       "by_legend_position": "clockdir by_legend_position",
       "zyx2legend_position": "clockdir zyx2legend_position",
@@ -107315,6 +108211,55 @@
         "value": "3",
         "file": "scheme-s2color.scheme",
         "line": 1951
+      },
+      "zyx2rows": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2rows",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 40
+      },
+      "zyx2cols": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2cols",
+        "value": "1",
+        "file": "scheme-s2color.scheme",
+        "line": 41
+      },
+      "zyx2rowgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2rowgap",
+        "value": "zero",
+        "file": "scheme-s2color.scheme",
+        "line": 182
+      },
+      "zyx2colgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2colgap",
+        "value": "large",
+        "file": "scheme-s2color.scheme",
+        "line": 183
+      },
+      "zyx2legend_key_gap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_gap",
+        "value": "tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 179
+      },
+      "zyx2legend_key_xsize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_xsize",
+        "value": "vhuge",
+        "file": "scheme-s2color.scheme",
+        "line": 180
+      },
+      "zyx2legend_key_ysize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_ysize",
+        "value": "medium",
+        "file": "scheme-s2color.scheme",
+        "line": 181
       },
       "legend_margin": {
         "kind": "transcribed",
@@ -110399,6 +111344,13 @@
     "legend_col_first": "no",
     "legend_span": "no",
     "legend_ring": 3,
+    "zyx2rows": 0,
+    "zyx2cols": 1,
+    "zyx2rowgap": "zero",
+    "zyx2colgap": "large",
+    "zyx2legend_key_gap": "tiny",
+    "zyx2legend_key_xsize": "vhuge",
+    "zyx2legend_key_ysize": "medium",
     "legend_margin": "small",
     "margin_twoway_rs": 2.2,
     "by_legend_position": 6,
@@ -111408,6 +112360,13 @@
       "legend_col_first": "yesno legend_col_first",
       "legend_span": "yesno legend_span",
       "legend_ring": "gridringstyle legend_ring",
+      "zyx2rows": "numstyle zyx2rows",
+      "zyx2cols": "numstyle zyx2cols",
+      "zyx2rowgap": "gsize zyx2rowgap",
+      "zyx2colgap": "gsize zyx2colgap",
+      "zyx2legend_key_gap": "gsize zyx2legend_key_gap",
+      "zyx2legend_key_xsize": "gsize zyx2legend_key_xsize",
+      "zyx2legend_key_ysize": "gsize zyx2legend_key_ysize",
       "legend_margin": "margin legend",
       "by_legend_position": "clockdir by_legend_position",
       "zyx2legend_position": "clockdir zyx2legend_position",
@@ -114063,6 +115022,55 @@
         "value": "3",
         "file": "scheme-s2color.scheme",
         "line": 1951
+      },
+      "zyx2rows": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2rows",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 40
+      },
+      "zyx2cols": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2cols",
+        "value": "1",
+        "file": "scheme-s2color.scheme",
+        "line": 41
+      },
+      "zyx2rowgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2rowgap",
+        "value": "zero",
+        "file": "scheme-s2color.scheme",
+        "line": 182
+      },
+      "zyx2colgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2colgap",
+        "value": "large",
+        "file": "scheme-s2color.scheme",
+        "line": 183
+      },
+      "zyx2legend_key_gap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_gap",
+        "value": "tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 179
+      },
+      "zyx2legend_key_xsize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_xsize",
+        "value": "vhuge",
+        "file": "scheme-s2color.scheme",
+        "line": 180
+      },
+      "zyx2legend_key_ysize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_ysize",
+        "value": "medium",
+        "file": "scheme-s2color.scheme",
+        "line": 181
       },
       "legend_margin": {
         "kind": "transcribed",
@@ -117023,6 +118031,13 @@
     "legend_col_first": "no",
     "legend_span": "no",
     "legend_ring": 3,
+    "zyx2rows": 0,
+    "zyx2cols": 1,
+    "zyx2rowgap": "zero",
+    "zyx2colgap": "large",
+    "zyx2legend_key_gap": "tiny",
+    "zyx2legend_key_xsize": "vhuge",
+    "zyx2legend_key_ysize": "medium",
     "legend_margin": "small",
     "margin_twoway_rs": 2.2,
     "by_legend_position": 6,
@@ -118053,6 +119068,13 @@
       "legend_col_first": "yesno legend_col_first",
       "legend_span": "yesno legend_span",
       "legend_ring": "gridringstyle legend_ring",
+      "zyx2rows": "numstyle zyx2rows",
+      "zyx2cols": "numstyle zyx2cols",
+      "zyx2rowgap": "gsize zyx2rowgap",
+      "zyx2colgap": "gsize zyx2colgap",
+      "zyx2legend_key_gap": "gsize zyx2legend_key_gap",
+      "zyx2legend_key_xsize": "gsize zyx2legend_key_xsize",
+      "zyx2legend_key_ysize": "gsize zyx2legend_key_ysize",
       "legend_margin": "margin legend",
       "by_legend_position": "clockdir by_legend_position",
       "zyx2legend_position": "clockdir zyx2legend_position",
@@ -120708,6 +121730,55 @@
         "value": "3",
         "file": "scheme-s2color.scheme",
         "line": 1951
+      },
+      "zyx2rows": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2rows",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 40
+      },
+      "zyx2cols": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2cols",
+        "value": "1",
+        "file": "scheme-s2color.scheme",
+        "line": 41
+      },
+      "zyx2rowgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2rowgap",
+        "value": "zero",
+        "file": "scheme-s2color.scheme",
+        "line": 182
+      },
+      "zyx2colgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2colgap",
+        "value": "large",
+        "file": "scheme-s2color.scheme",
+        "line": 183
+      },
+      "zyx2legend_key_gap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_gap",
+        "value": "tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 179
+      },
+      "zyx2legend_key_xsize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_xsize",
+        "value": "vhuge",
+        "file": "scheme-s2color.scheme",
+        "line": 180
+      },
+      "zyx2legend_key_ysize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_ysize",
+        "value": "medium",
+        "file": "scheme-s2color.scheme",
+        "line": 181
       },
       "legend_margin": {
         "kind": "transcribed",
@@ -123811,6 +124882,13 @@
     "legend_col_first": "no",
     "legend_span": "no",
     "legend_ring": 3,
+    "zyx2rows": 0,
+    "zyx2cols": 1,
+    "zyx2rowgap": "zero",
+    "zyx2colgap": "large",
+    "zyx2legend_key_gap": "tiny",
+    "zyx2legend_key_xsize": "vhuge",
+    "zyx2legend_key_ysize": "medium",
     "legend_margin": "small",
     "margin_twoway_rs": 2.2,
     "by_legend_position": 6,
@@ -124797,6 +125875,13 @@
       "legend_col_first": "yesno legend_col_first",
       "legend_span": "yesno legend_span",
       "legend_ring": "gridringstyle legend_ring",
+      "zyx2rows": "numstyle zyx2rows",
+      "zyx2cols": "numstyle zyx2cols",
+      "zyx2rowgap": "gsize zyx2rowgap",
+      "zyx2colgap": "gsize zyx2colgap",
+      "zyx2legend_key_gap": "gsize zyx2legend_key_gap",
+      "zyx2legend_key_xsize": "gsize zyx2legend_key_xsize",
+      "zyx2legend_key_ysize": "gsize zyx2legend_key_ysize",
       "legend_margin": "margin legend",
       "by_legend_position": "clockdir by_legend_position",
       "zyx2legend_position": "clockdir zyx2legend_position",
@@ -127468,6 +128553,55 @@
         "value": "3",
         "file": "scheme-s2color.scheme",
         "line": 1951
+      },
+      "zyx2rows": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2rows",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 40
+      },
+      "zyx2cols": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2cols",
+        "value": "1",
+        "file": "scheme-s2color.scheme",
+        "line": 41
+      },
+      "zyx2rowgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2rowgap",
+        "value": "zero",
+        "file": "scheme-s2color.scheme",
+        "line": 182
+      },
+      "zyx2colgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2colgap",
+        "value": "large",
+        "file": "scheme-s2color.scheme",
+        "line": 183
+      },
+      "zyx2legend_key_gap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_gap",
+        "value": "tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 179
+      },
+      "zyx2legend_key_xsize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_xsize",
+        "value": "vhuge",
+        "file": "scheme-s2color.scheme",
+        "line": 180
+      },
+      "zyx2legend_key_ysize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_ysize",
+        "value": "medium",
+        "file": "scheme-s2color.scheme",
+        "line": 181
       },
       "legend_margin": {
         "kind": "transcribed",
@@ -130263,6 +131397,13 @@
     "legend_col_first": "no",
     "legend_span": "no",
     "legend_ring": 3,
+    "zyx2rows": 0,
+    "zyx2cols": 1,
+    "zyx2rowgap": "zero",
+    "zyx2colgap": "large",
+    "zyx2legend_key_gap": "tiny",
+    "zyx2legend_key_xsize": "vhuge",
+    "zyx2legend_key_ysize": "medium",
     "legend_margin": "small",
     "margin_twoway_rs": 2.2,
     "by_legend_position": 6,
@@ -131252,6 +132393,13 @@
       "legend_col_first": "yesno legend_col_first",
       "legend_span": "yesno legend_span",
       "legend_ring": "gridringstyle legend_ring",
+      "zyx2rows": "numstyle zyx2rows",
+      "zyx2cols": "numstyle zyx2cols",
+      "zyx2rowgap": "gsize zyx2rowgap",
+      "zyx2colgap": "gsize zyx2colgap",
+      "zyx2legend_key_gap": "gsize zyx2legend_key_gap",
+      "zyx2legend_key_xsize": "gsize zyx2legend_key_xsize",
+      "zyx2legend_key_ysize": "gsize zyx2legend_key_ysize",
       "legend_margin": "margin legend",
       "by_legend_position": "clockdir by_legend_position",
       "zyx2legend_position": "clockdir zyx2legend_position",
@@ -133923,6 +135071,55 @@
         "value": "3",
         "file": "scheme-s2color.scheme",
         "line": 1951
+      },
+      "zyx2rows": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2rows",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 40
+      },
+      "zyx2cols": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2cols",
+        "value": "1",
+        "file": "scheme-s2color.scheme",
+        "line": 41
+      },
+      "zyx2rowgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2rowgap",
+        "value": "zero",
+        "file": "scheme-s2color.scheme",
+        "line": 182
+      },
+      "zyx2colgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2colgap",
+        "value": "large",
+        "file": "scheme-s2color.scheme",
+        "line": 183
+      },
+      "zyx2legend_key_gap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_gap",
+        "value": "tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 179
+      },
+      "zyx2legend_key_xsize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_xsize",
+        "value": "vhuge",
+        "file": "scheme-s2color.scheme",
+        "line": 180
+      },
+      "zyx2legend_key_ysize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_ysize",
+        "value": "medium",
+        "file": "scheme-s2color.scheme",
+        "line": 181
       },
       "legend_margin": {
         "kind": "transcribed",
@@ -136720,6 +137917,13 @@
     "legend_col_first": "no",
     "legend_span": "no",
     "legend_ring": 3,
+    "zyx2rows": 0,
+    "zyx2cols": 1,
+    "zyx2rowgap": "tiny",
+    "zyx2colgap": "large",
+    "zyx2legend_key_gap": "tiny",
+    "zyx2legend_key_xsize": "vhuge",
+    "zyx2legend_key_ysize": "medium",
     "legend_margin": "small",
     "margin_twoway_rs": 2.2,
     "by_legend_position": 6,
@@ -137709,6 +138913,13 @@
       "legend_col_first": "yesno legend_col_first",
       "legend_span": "yesno legend_span",
       "legend_ring": "gridringstyle legend_ring",
+      "zyx2rows": "numstyle zyx2rows",
+      "zyx2cols": "numstyle zyx2cols",
+      "zyx2rowgap": "gsize zyx2rowgap",
+      "zyx2colgap": "gsize zyx2colgap",
+      "zyx2legend_key_gap": "gsize zyx2legend_key_gap",
+      "zyx2legend_key_xsize": "gsize zyx2legend_key_xsize",
+      "zyx2legend_key_ysize": "gsize zyx2legend_key_ysize",
       "legend_margin": "margin legend",
       "by_legend_position": "clockdir by_legend_position",
       "zyx2legend_position": "clockdir zyx2legend_position",
@@ -140380,6 +141591,55 @@
         "value": "3",
         "file": "scheme-s2color.scheme",
         "line": 1951
+      },
+      "zyx2rows": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2rows",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 40
+      },
+      "zyx2cols": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2cols",
+        "value": "1",
+        "file": "scheme-s2color.scheme",
+        "line": 41
+      },
+      "zyx2rowgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2rowgap",
+        "value": "tiny",
+        "file": "scheme-stcolor.scheme",
+        "line": 117
+      },
+      "zyx2colgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2colgap",
+        "value": "large",
+        "file": "scheme-s2color.scheme",
+        "line": 183
+      },
+      "zyx2legend_key_gap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_gap",
+        "value": "tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 179
+      },
+      "zyx2legend_key_xsize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_xsize",
+        "value": "vhuge",
+        "file": "scheme-s2color.scheme",
+        "line": 180
+      },
+      "zyx2legend_key_ysize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_ysize",
+        "value": "medium",
+        "file": "scheme-s2color.scheme",
+        "line": 181
       },
       "legend_margin": {
         "kind": "transcribed",
@@ -143175,6 +144435,13 @@
     "legend_col_first": "no",
     "legend_span": "no",
     "legend_ring": 3,
+    "zyx2rows": 0,
+    "zyx2cols": 1,
+    "zyx2rowgap": "zero",
+    "zyx2colgap": "large",
+    "zyx2legend_key_gap": "tiny",
+    "zyx2legend_key_xsize": "vhuge",
+    "zyx2legend_key_ysize": "medium",
     "legend_margin": "1",
     "margin_twoway_rs": 2.2,
     "by_legend_position": 6,
@@ -144161,6 +145428,13 @@
       "legend_col_first": "yesno legend_col_first",
       "legend_span": "yesno legend_span",
       "legend_ring": "gridringstyle legend_ring",
+      "zyx2rows": "numstyle zyx2rows",
+      "zyx2cols": "numstyle zyx2cols",
+      "zyx2rowgap": "gsize zyx2rowgap",
+      "zyx2colgap": "gsize zyx2colgap",
+      "zyx2legend_key_gap": "gsize zyx2legend_key_gap",
+      "zyx2legend_key_xsize": "gsize zyx2legend_key_xsize",
+      "zyx2legend_key_ysize": "gsize zyx2legend_key_ysize",
       "legend_margin": "margin legend",
       "by_legend_position": "clockdir by_legend_position",
       "zyx2legend_position": "clockdir zyx2legend_position",
@@ -146833,6 +148107,55 @@
         "value": "3",
         "file": "scheme-s2color.scheme",
         "line": 1951
+      },
+      "zyx2rows": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2rows",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 40
+      },
+      "zyx2cols": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2cols",
+        "value": "1",
+        "file": "scheme-s2color.scheme",
+        "line": 41
+      },
+      "zyx2rowgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2rowgap",
+        "value": "zero",
+        "file": "scheme-s2color.scheme",
+        "line": 182
+      },
+      "zyx2colgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2colgap",
+        "value": "large",
+        "file": "scheme-s2color.scheme",
+        "line": 183
+      },
+      "zyx2legend_key_gap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_gap",
+        "value": "tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 179
+      },
+      "zyx2legend_key_xsize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_xsize",
+        "value": "vhuge",
+        "file": "scheme-s2color.scheme",
+        "line": 180
+      },
+      "zyx2legend_key_ysize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_ysize",
+        "value": "medium",
+        "file": "scheme-s2color.scheme",
+        "line": 181
       },
       "legend_margin": {
         "kind": "transcribed",
@@ -149637,6 +150960,13 @@
     "legend_col_first": "no",
     "legend_span": "no",
     "legend_ring": 3,
+    "zyx2rows": 0,
+    "zyx2cols": 1,
+    "zyx2rowgap": "tiny",
+    "zyx2colgap": "large",
+    "zyx2legend_key_gap": "tiny",
+    "zyx2legend_key_xsize": "vhuge",
+    "zyx2legend_key_ysize": "medium",
     "legend_margin": "small",
     "margin_twoway_rs": 2.2,
     "by_legend_position": 3,
@@ -150626,6 +151956,13 @@
       "legend_col_first": "yesno legend_col_first",
       "legend_span": "yesno legend_span",
       "legend_ring": "gridringstyle legend_ring",
+      "zyx2rows": "numstyle zyx2rows",
+      "zyx2cols": "numstyle zyx2cols",
+      "zyx2rowgap": "gsize zyx2rowgap",
+      "zyx2colgap": "gsize zyx2colgap",
+      "zyx2legend_key_gap": "gsize zyx2legend_key_gap",
+      "zyx2legend_key_xsize": "gsize zyx2legend_key_xsize",
+      "zyx2legend_key_ysize": "gsize zyx2legend_key_ysize",
       "legend_margin": "margin legend",
       "by_legend_position": "clockdir by_legend_position",
       "zyx2legend_position": "clockdir zyx2legend_position",
@@ -153297,6 +154634,55 @@
         "value": "3",
         "file": "scheme-s2color.scheme",
         "line": 1951
+      },
+      "zyx2rows": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2rows",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 40
+      },
+      "zyx2cols": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2cols",
+        "value": "1",
+        "file": "scheme-s2color.scheme",
+        "line": 41
+      },
+      "zyx2rowgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2rowgap",
+        "value": "tiny",
+        "file": "scheme-stcolor.scheme",
+        "line": 117
+      },
+      "zyx2colgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2colgap",
+        "value": "large",
+        "file": "scheme-s2color.scheme",
+        "line": 183
+      },
+      "zyx2legend_key_gap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_gap",
+        "value": "tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 179
+      },
+      "zyx2legend_key_xsize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_xsize",
+        "value": "vhuge",
+        "file": "scheme-s2color.scheme",
+        "line": 180
+      },
+      "zyx2legend_key_ysize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_ysize",
+        "value": "medium",
+        "file": "scheme-s2color.scheme",
+        "line": 181
       },
       "legend_margin": {
         "kind": "transcribed",
@@ -156094,6 +157480,13 @@
     "legend_col_first": "no",
     "legend_span": "no",
     "legend_ring": 3,
+    "zyx2rows": 0,
+    "zyx2cols": 1,
+    "zyx2rowgap": "tiny",
+    "zyx2colgap": "large",
+    "zyx2legend_key_gap": "tiny",
+    "zyx2legend_key_xsize": "vhuge",
+    "zyx2legend_key_ysize": "medium",
     "legend_margin": "small",
     "margin_twoway_rs": 2.2,
     "by_legend_position": 6,
@@ -157083,6 +158476,13 @@
       "legend_col_first": "yesno legend_col_first",
       "legend_span": "yesno legend_span",
       "legend_ring": "gridringstyle legend_ring",
+      "zyx2rows": "numstyle zyx2rows",
+      "zyx2cols": "numstyle zyx2cols",
+      "zyx2rowgap": "gsize zyx2rowgap",
+      "zyx2colgap": "gsize zyx2colgap",
+      "zyx2legend_key_gap": "gsize zyx2legend_key_gap",
+      "zyx2legend_key_xsize": "gsize zyx2legend_key_xsize",
+      "zyx2legend_key_ysize": "gsize zyx2legend_key_ysize",
       "legend_margin": "margin legend",
       "by_legend_position": "clockdir by_legend_position",
       "zyx2legend_position": "clockdir zyx2legend_position",
@@ -159754,6 +161154,55 @@
         "value": "3",
         "file": "scheme-s2color.scheme",
         "line": 1951
+      },
+      "zyx2rows": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2rows",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 40
+      },
+      "zyx2cols": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2cols",
+        "value": "1",
+        "file": "scheme-s2color.scheme",
+        "line": 41
+      },
+      "zyx2rowgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2rowgap",
+        "value": "tiny",
+        "file": "scheme-stcolor.scheme",
+        "line": 117
+      },
+      "zyx2colgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2colgap",
+        "value": "large",
+        "file": "scheme-s2color.scheme",
+        "line": 183
+      },
+      "zyx2legend_key_gap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_gap",
+        "value": "tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 179
+      },
+      "zyx2legend_key_xsize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_xsize",
+        "value": "vhuge",
+        "file": "scheme-s2color.scheme",
+        "line": 180
+      },
+      "zyx2legend_key_ysize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_ysize",
+        "value": "medium",
+        "file": "scheme-s2color.scheme",
+        "line": 181
       },
       "legend_margin": {
         "kind": "transcribed",
@@ -162550,6 +163999,13 @@
     "legend_col_first": "no",
     "legend_span": "no",
     "legend_ring": 3,
+    "zyx2rows": 0,
+    "zyx2cols": 1,
+    "zyx2rowgap": "tiny",
+    "zyx2colgap": "large",
+    "zyx2legend_key_gap": "tiny",
+    "zyx2legend_key_xsize": "vhuge",
+    "zyx2legend_key_ysize": "medium",
     "legend_margin": "small",
     "margin_twoway_rs": 2.2,
     "by_legend_position": 3,
@@ -163539,6 +164995,13 @@
       "legend_col_first": "yesno legend_col_first",
       "legend_span": "yesno legend_span",
       "legend_ring": "gridringstyle legend_ring",
+      "zyx2rows": "numstyle zyx2rows",
+      "zyx2cols": "numstyle zyx2cols",
+      "zyx2rowgap": "gsize zyx2rowgap",
+      "zyx2colgap": "gsize zyx2colgap",
+      "zyx2legend_key_gap": "gsize zyx2legend_key_gap",
+      "zyx2legend_key_xsize": "gsize zyx2legend_key_xsize",
+      "zyx2legend_key_ysize": "gsize zyx2legend_key_ysize",
       "legend_margin": "margin legend",
       "by_legend_position": "clockdir by_legend_position",
       "zyx2legend_position": "clockdir zyx2legend_position",
@@ -166210,6 +167673,55 @@
         "value": "3",
         "file": "scheme-s2color.scheme",
         "line": 1951
+      },
+      "zyx2rows": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2rows",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 40
+      },
+      "zyx2cols": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2cols",
+        "value": "1",
+        "file": "scheme-s2color.scheme",
+        "line": 41
+      },
+      "zyx2rowgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2rowgap",
+        "value": "tiny",
+        "file": "scheme-stcolor.scheme",
+        "line": 117
+      },
+      "zyx2colgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2colgap",
+        "value": "large",
+        "file": "scheme-s2color.scheme",
+        "line": 183
+      },
+      "zyx2legend_key_gap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_gap",
+        "value": "tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 179
+      },
+      "zyx2legend_key_xsize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_xsize",
+        "value": "vhuge",
+        "file": "scheme-s2color.scheme",
+        "line": 180
+      },
+      "zyx2legend_key_ysize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_ysize",
+        "value": "medium",
+        "file": "scheme-s2color.scheme",
+        "line": 181
       },
       "legend_margin": {
         "kind": "transcribed",
@@ -169007,6 +170519,13 @@
     "legend_col_first": "no",
     "legend_span": "no",
     "legend_ring": 3,
+    "zyx2rows": 0,
+    "zyx2cols": 1,
+    "zyx2rowgap": "tiny",
+    "zyx2colgap": "large",
+    "zyx2legend_key_gap": "tiny",
+    "zyx2legend_key_xsize": "vhuge",
+    "zyx2legend_key_ysize": "medium",
     "legend_margin": "small",
     "margin_twoway_rs": 2.2,
     "by_legend_position": 3,
@@ -169996,6 +171515,13 @@
       "legend_col_first": "yesno legend_col_first",
       "legend_span": "yesno legend_span",
       "legend_ring": "gridringstyle legend_ring",
+      "zyx2rows": "numstyle zyx2rows",
+      "zyx2cols": "numstyle zyx2cols",
+      "zyx2rowgap": "gsize zyx2rowgap",
+      "zyx2colgap": "gsize zyx2colgap",
+      "zyx2legend_key_gap": "gsize zyx2legend_key_gap",
+      "zyx2legend_key_xsize": "gsize zyx2legend_key_xsize",
+      "zyx2legend_key_ysize": "gsize zyx2legend_key_ysize",
       "legend_margin": "margin legend",
       "by_legend_position": "clockdir by_legend_position",
       "zyx2legend_position": "clockdir zyx2legend_position",
@@ -172667,6 +174193,55 @@
         "value": "3",
         "file": "scheme-s2color.scheme",
         "line": 1951
+      },
+      "zyx2rows": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2rows",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 40
+      },
+      "zyx2cols": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2cols",
+        "value": "1",
+        "file": "scheme-s2color.scheme",
+        "line": 41
+      },
+      "zyx2rowgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2rowgap",
+        "value": "tiny",
+        "file": "scheme-stcolor.scheme",
+        "line": 117
+      },
+      "zyx2colgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2colgap",
+        "value": "large",
+        "file": "scheme-s2color.scheme",
+        "line": 183
+      },
+      "zyx2legend_key_gap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_gap",
+        "value": "tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 179
+      },
+      "zyx2legend_key_xsize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_xsize",
+        "value": "vhuge",
+        "file": "scheme-s2color.scheme",
+        "line": 180
+      },
+      "zyx2legend_key_ysize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_ysize",
+        "value": "medium",
+        "file": "scheme-s2color.scheme",
+        "line": 181
       },
       "legend_margin": {
         "kind": "transcribed",
@@ -175465,6 +177040,13 @@
     "legend_col_first": "no",
     "legend_span": "no",
     "legend_ring": 3,
+    "zyx2rows": 0,
+    "zyx2cols": 1,
+    "zyx2rowgap": "tiny",
+    "zyx2colgap": "large",
+    "zyx2legend_key_gap": "tiny",
+    "zyx2legend_key_xsize": "vhuge",
+    "zyx2legend_key_ysize": "medium",
     "legend_margin": "small",
     "margin_twoway_rs": 2.2,
     "by_legend_position": 6,
@@ -176454,6 +178036,13 @@
       "legend_col_first": "yesno legend_col_first",
       "legend_span": "yesno legend_span",
       "legend_ring": "gridringstyle legend_ring",
+      "zyx2rows": "numstyle zyx2rows",
+      "zyx2cols": "numstyle zyx2cols",
+      "zyx2rowgap": "gsize zyx2rowgap",
+      "zyx2colgap": "gsize zyx2colgap",
+      "zyx2legend_key_gap": "gsize zyx2legend_key_gap",
+      "zyx2legend_key_xsize": "gsize zyx2legend_key_xsize",
+      "zyx2legend_key_ysize": "gsize zyx2legend_key_ysize",
       "legend_margin": "margin legend",
       "by_legend_position": "clockdir by_legend_position",
       "zyx2legend_position": "clockdir zyx2legend_position",
@@ -179125,6 +180714,55 @@
         "value": "3",
         "file": "scheme-s2color.scheme",
         "line": 1951
+      },
+      "zyx2rows": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2rows",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 40
+      },
+      "zyx2cols": {
+        "kind": "transcribed",
+        "directive": "numstyle zyx2cols",
+        "value": "1",
+        "file": "scheme-s2color.scheme",
+        "line": 41
+      },
+      "zyx2rowgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2rowgap",
+        "value": "tiny",
+        "file": "scheme-stcolor.scheme",
+        "line": 117
+      },
+      "zyx2colgap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2colgap",
+        "value": "large",
+        "file": "scheme-s2color.scheme",
+        "line": 183
+      },
+      "zyx2legend_key_gap": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_gap",
+        "value": "tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 179
+      },
+      "zyx2legend_key_xsize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_xsize",
+        "value": "vhuge",
+        "file": "scheme-s2color.scheme",
+        "line": 180
+      },
+      "zyx2legend_key_ysize": {
+        "kind": "transcribed",
+        "directive": "gsize zyx2legend_key_ysize",
+        "value": "medium",
+        "file": "scheme-s2color.scheme",
+        "line": 181
       },
       "legend_margin": {
         "kind": "transcribed",

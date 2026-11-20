@@ -354,6 +354,35 @@ class TestLayoutInChrome:
         assert (tall["frame"][3] - tall["frame"][1]) < \
             (b2["frame"][3] - b2["frame"][1]) - 50
 
+    def test_style_zyx2(self, mode):
+        """S3 batch 7 (D80): style(zyx2) under s2color is one column of
+        rows one text size high with no row gap, its box the key gap's
+        0.6945 units (tiny against vsmall) narrower than cols(1)'s; a line
+        key is vhuge (9.7222 units) by medium (3.8194), its row medium
+        high (legend_box_truth.json style_zyx2 against cols1;
+        legend_keyrow_truth.json l_zyx2)."""
+        sc, ln = bk._p("scatter"), bk._p("line", y="headroom")
+        col, zyx = _legends(mode, "cols(1)", "style(zyx2)")
+        (lines,) = _legends(mode, "style(zyx2)", plots=[ln, ln, ln])
+        its = zyx["items"]
+        assert len(its) == 3 and abs(zyx["rowgap"]) <= 0.01
+        for a, b in zip(its, its[1:]):
+            assert abs(b["item"][1] - a["item"][3]) <= 0.5, (a, b)
+        for it in its:
+            assert abs((it["item"][3] - it["item"][1]) - it["fs"]) <= 0.5
+        u = its[0]["fs"] / 3.4722
+        w0 = col["host"][2] - col["host"][0]
+        w1 = zyx["host"][2] - zyx["host"][0]
+        assert abs((w0 - w1) - (2.0833 - 1.3888) * u) <= 1, (w0, w1)
+        # Each record's own text size (the pages are not one width), and
+        # the key's whole px at the 4-inch reference (3.84 px a unit; the
+        # key text 3.4722 units) times the page's factor.
+        for it in lines["items"]:
+            g, k = it["glyph"], it["fs"] / (3.4722 * 3.84)
+            assert abs((g[2] - g[0]) - round(9.7222 * 3.84) * k) <= 0.5, it
+            assert abs((it["item"][3] - it["item"][1])
+                       - round(3.8194 * 3.84) * k) <= 0.5, it
+
     def test_offset(self, mode):
         """xoffset(5) yoffset(5): the box 5 units right and 5 up of where
         it is without them, the plot region unmoved (xoff5, yoff5)."""

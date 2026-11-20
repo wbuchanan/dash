@@ -1206,6 +1206,13 @@ and now matches Stata.
   lines only, as twoway does, so a one-line key keeps its height and its
   place; before, every key row was taller by the gap (`linegap(5)` made a
   one-line row 5 units taller).
+- Fixed (D80 batch 7): `legend(style(zyx2))` lays the keys out at the
+  scheme's zyx2 grid, gaps and key size, as twoway does: under s2color one
+  column with no row gap, a key gap of tiny, and a line or area key vhuge
+  by medium; `rows()`, `cols()`, `keygap()`, `rowgap()`, `symxsize()` and
+  `symysize()` still win. The 26 shipped scheme files carry the seven
+  zyx2 directives. Before, `style(zyx2)` was named in a note and the
+  default grid drawn.
 
 ### New in WP-51
 

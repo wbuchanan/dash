@@ -32,6 +32,9 @@ with open(os.path.join(_HERE, "fixtures", "legend_box_truth.json"),
 with open(os.path.join(_HERE, "fixtures", "legend_keyrow_truth.json"),
           encoding="utf-8") as _fh:
     ROWS = json.load(_fh)
+with open(os.path.join(_HERE, "fixtures", "scheme_truth.json"),
+          encoding="utf-8") as _fh:
+    SCHEMES = json.load(_fh)
 
 #: The key texts of the fixture's three scatters.
 KEYS = ("Mileage (mpg)", "Price", "Turn circle (ft.)")
@@ -626,6 +629,135 @@ class TestLayout:
                  if str(m.name or "").endswith("_key")]
         assert cells and all("translate" in _sheet(c, "dash_legend_layout")
                              for c in cells)
+
+
+# ---------------------------------------------------------------------------
+# S3 batch 7 (D80): legend(style(zyx2)), the scheme's zyx2 grid, gaps and
+# key size (legendstyle-zyx2.style)
+# ---------------------------------------------------------------------------
+
+#: The seven scheme keys legendstyle-zyx2.style reads in place of the
+#: legend_* keys, and the gsize ones among them.
+_ZYX2_KEYS = ("zyx2rows", "zyx2cols", "zyx2rowgap", "zyx2colgap",
+              "zyx2legend_key_gap", "zyx2legend_key_xsize",
+              "zyx2legend_key_ysize")
+_ZYX2_GSIZE = _ZYX2_KEYS[2:]
+
+
+def _gsize_units(v):
+    lad = dr.OptionTranslator._GSIZE_RS
+    return float(lad[v]) if v in lad else float(v)
+
+
+class TestZyx2Fixture:
+
+    def test_measured(self):
+        """style(zyx2) is one column at the scheme's zyx2 gaps and key
+        size: under s2color its key texts one text size apart (zyx2rowgap
+        zero) and the box 19.93 units (the key gap's tiny against vsmall)
+        narrower than cols(1)'s; under stcolor (zyx2rowgap tiny) cols(1)'s
+        rows; cols(2), keygap() and rowgap() win; a line key is vhuge
+        (9.7222 units) wide and medium (3.8194) high, its row 110.02
+        units apart (legend_box_truth.json style_zyx2*,
+        legend_keyrow_truth.json l_zyx2, a_zyx2, l_zyx2_st)."""
+        def pitch(rows, key):
+            ys = sorted(t["y"] for t in rows[key]["texts"]
+                        if t["anchor"] == "start")
+            return [round(b - a, 2) for a, b in zip(ys, ys[1:])]
+        assert pitch(TRUTH, "style_zyx2") == [99.99, 100.0]
+        w = _region_box("cols1")[2] - _region_box("cols1")[0]
+        z = _region_box("style_zyx2")[2] - _region_box("style_zyx2")[0]
+        assert abs((w - z) - (2.0833 - 1.3888) * 28.8) < 0.1
+        assert pitch(TRUTH, "style_zyx2_st") == pitch(TRUTH, "cols1_st")
+        assert pitch(TRUTH, "style_zyx2_kg") == [186.37, 186.38]
+        assert pitch(TRUTH, "style_zyx2_c2") == [0.0, 100.0]
+        assert pitch(ROWS, "l_zyx2") == [110.02, 110.01]
+        assert pitch(ROWS, "l_zyx2_st") == [168.75, 168.75]
+        key = [r for r in ROWS["a_zyx2"]["rects"] if abs(r["h"] - 110) < 0.2]
+        assert len(key) == 3
+        assert all(abs(r["w"] - 9.7222 * 28.8) < 0.1 for r in key)
+        assert all(abs(r["h"] - 3.8194 * 28.8) < 0.2 for r in key)
+        lb, zb = _row_box("l_cols1"), _row_box("l_zyx2")
+        assert abs((lb["w"] - zb["w"])
+                   - (13 - 9.7222 + 2.0833 - 1.3888) * 28.8) < 0.1
+
+    def test_scheme_truth(self):
+        """scheme_truth.json carries the zyx2 keys of every scheme, as
+        Stata's files set them: s2color's, and zyx2rowgap tiny under
+        stcolor, stmono1 and stmono2."""
+        names = [k for k in SCHEMES if k != "_meta"]
+        assert len(names) == 26
+        assert tuple(SCHEMES["s2color"][k] for k in _ZYX2_KEYS) == (
+            0, 1, "zero", "large", "tiny", "vhuge", "medium")
+        for n in names:
+            assert SCHEMES[n]["zyx2rowgap"] in ("zero", "tiny"), n
+        for n in ("stcolor", "stmono1", "stmono2"):
+            assert SCHEMES[n]["zyx2rowgap"] == "tiny", n
+
+
+class TestZyx2Scheme:
+
+    @pytest.mark.parametrize("name", sorted(k for k in SCHEMES
+                                            if k != "_meta"))
+    def test_parsed(self, name):
+        """Every shipped scheme file carries the zyx2 keys, and
+        SchemeParser and the legend's chrome read them as the fixture
+        says."""
+        sp = dr.SchemeParser.resolve_or_fallback(name, "test")
+        e = SCHEMES[name]
+        assert (sp.zyx2rows, sp.zyx2cols) == (e["zyx2rows"], e["zyx2cols"])
+        for k in _ZYX2_GSIZE:
+            assert sp._props.get("gsize " + k) == e[k], (name, k)
+            assert getattr(sp, k) == pytest.approx(_gsize_units(e[k])), k
+        chrome = dr._dash_scheme_chrome(sp)
+        assert all(chrome[k] == getattr(sp, k) for k in _ZYX2_KEYS)
+
+    def test_fallback(self):
+        """A scheme without them, and the last-resort fallback, read
+        s2color's."""
+        sp = dr.SchemeParser.fallback()
+        assert tuple(getattr(sp, k) for k in _ZYX2_KEYS) == pytest.approx(
+            (0, 1, 0.0, 4.8611, 1.3888, 9.7222, 3.8194))
+
+
+@pytest.mark.parametrize("mode", MODES)
+class TestZyx2:
+    """style(zyx2) lays the keys out as legendstyle-zyx2.style does:
+    the scheme's zyx2rows and zyx2cols, zyx2rowgap, zyx2colgap,
+    zyx2legend_key_gap and zyx2legend_key_xsize/ysize in place of the
+    legend_* keys, rows(), cols() and the size options winning."""
+
+    def test_markers(self, mode):
+        _f, lg, caught = G._fig_legend(mode, G.THREE, "style(zyx2)")
+        assert not [w for w in caught if "zyx2" in w or "legend(" in w], \
+            caught
+        assert (lg.ncols, lg.nrows) == (1, 3)
+        assert lg.spacing == 0
+        assert lg.label_standoff == G._px(1.3888) == 5
+
+    def test_lines(self, mode):
+        lines = [G._ln(), G._ln("price"), G._ln("rep")]
+        _f, lg, _ = G._fig_legend(mode, lines, "style(zyx2)")
+        assert (lg.glyph_width, lg.glyph_height) == (
+            G._px(9.7222), G._px(3.8194)) == (37, 15)
+        _f, lg, _ = G._fig_legend(mode, lines, "style(zyx2) symxsize(5)")
+        assert lg.glyph_width == G._px(5)
+
+    def test_options_win(self, mode):
+        _f, lg, _ = G._fig_legend(mode, G.THREE, "style(zyx2) cols(2)")
+        assert (lg.ncols, lg.nrows) == (2, 2)
+        _f, lg, _ = G._fig_legend(mode, G.THREE,
+                                  "style(zyx2) keygap(5) rowgap(3)")
+        assert (lg.label_standoff, lg.spacing) == (G._px(5), G._px(3))
+        _f, lg, _ = G._fig_legend(mode, G.THREE, "style(zyx2) style(default)")
+        assert (lg.ncols, lg.spacing, lg.label_standoff) == (
+            2, G._px(1.3888), G._px(2.0833))
+
+    def test_stcolor(self, mode):
+        _f, lg, _ = G._fig_legend(mode, G.THREE, "style(zyx2)",
+                                  scheme="stcolor")
+        assert (lg.ncols, lg.spacing, lg.label_standoff) == (
+            1, G._px(1.3888), G._px(1.3888))
 
 
 # ---------------------------------------------------------------------------

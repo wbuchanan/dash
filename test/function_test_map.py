@@ -440,6 +440,7 @@ FUNCTIONS = {
  '_dash_key_proxy': 'test/test_legend_keys.py::TestKeyShapes::test_one_proxy_per_renderer',
  '_dash_key_props': 'test/test_legend_keys.py::TestKeyShapes::test_rarea_rect',
  '_dash_legend_layout': 'test/test_legend_box.py::TestLayout::test_width_height',
+ '_dash_legendstyle_chrome': 'test/test_legend_box.py::TestZyx2::test_markers',
  '_dash_legend_layout.<locals>.px': 'test/test_legend_box.py::TestLayout::test_offset',
  '_dash_legend_layout.<locals>.k': 'test/test_legend_box.py::TestLayout::test_width_height',
  '_dash_margin_px': 'test/test_legend_box.py::TestMargins::test_textbox_forms',

@@ -2123,6 +2123,17 @@ def extract(stata_base: str, scheme: str) -> dict:
         "legend_ring": scalar("legend_ring", "gridringstyle", ["legend_ring"],
                               lambda t: _as_number(t.strip()),
                               class_default=False, required=False),
+        # S3 batch 7 (D80): legend(style(zyx2))'s grid, gaps and key size
+        # -- legendstyle-zyx2.style reads them in place of legend_rows,
+        # legend_cols, legend_row_gap, legend_col_gap, legend_key_gap and
+        # legend_key_xsize/ysize.
+        **{k: scalar(k, "numstyle", [k], lambda t: _as_number(t.strip()),
+                     class_default=False, required=False)
+           for k in ("zyx2rows", "zyx2cols")},
+        **{k: scalar(k, "gsize", [k], lambda t: t.strip().strip('"'),
+                     class_default=False, required=False)
+           for k in ("zyx2rowgap", "zyx2colgap", "zyx2legend_key_gap",
+                     "zyx2legend_key_xsize", "zyx2legend_key_ysize")},
         # scheme-meta.scheme writes `margin legend "1 0 0 0' with no
         # closing quote; its first token, quote off, is the value kept.
         "legend_margin": scalar("legend_margin", "margin", ["legend"],
@@ -2548,6 +2559,18 @@ def expected_directives(e: dict) -> "list[tuple[list[str], list[tuple], bool]]":
     ])
     group(["Legend rows; 0 means not fixed, so the column count above decides."], [
         scalar("numstyle", "legend_rows", "legend_rows"),
+    ])
+    group(["legend(style(zyx2))'s grid, gaps and key size (S3 batch 7):",
+           "legendstyle-zyx2.style reads these in place of legend_rows,",
+           "legend_cols, legend_row_gap, legend_col_gap, legend_key_gap and",
+           "legend_key_xsize/ysize."], [
+        scalar("numstyle", "zyx2rows", "zyx2rows"),
+        scalar("numstyle", "zyx2cols", "zyx2cols"),
+        scalar("gsize", "zyx2rowgap", "zyx2rowgap"),
+        scalar("gsize", "zyx2colgap", "zyx2colgap"),
+        scalar("gsize", "zyx2legend_key_gap", "zyx2legend_key_gap"),
+        scalar("gsize", "zyx2legend_key_xsize", "zyx2legend_key_xsize"),
+        scalar("gsize", "zyx2legend_key_ysize", "zyx2legend_key_ysize"),
     ])
 
     # --- style-file indirections, carried as their EFFECTIVE values -------- #
