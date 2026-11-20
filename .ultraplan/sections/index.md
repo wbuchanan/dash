@@ -360,3 +360,16 @@ Source: `../research/trial-run.md` (commits `c659cfcb` and the rulings commit). 
 | Q-6 | P4-24 is amended.  Stata echoes each command a cell runs, so a dash cell's echo shows the rewritten lines (`. dash scatter ...`, `. _dash_skip <n> ...`).  That echo stays as it is, and the help explains it.  dash itself still prints no rewritten cell and has no `-show` flag. | 51-08 (landed as built) |
 | Q-7 | Q-51-08.2: NOTEBOOK-BUILD.md records the base commit the guide page was built from (0097c4a5), as built. | 51-08 |
 | Q-8 | G3's front-end check (an executed end-to-end notebook in JupyterLab 4 and Notebook 7) is asked of the maintainer later.  WE runs now, and WE.7 (removing the trial folder) waits for G3. | WE |
+
+## G3 rulings (maintainer, 20nov2026)
+
+**G3 by hand, on `51-07-executed/notebook_e2e.ipynb` in JupyterLab 4.4.7 and Notebook 7.4.5:**
+- Untrusted, the covered line showed where each frame goes.
+- Trusted, every frame drawn by a dash cell showed twice.  The file the session saved held second copies, while JupyterLab's checkpoint (the file as the test run wrote it) held one frame per cell.  The doubled cells are exactly those with two or more consecutive `stdout` stream outputs before their frames and nothing after.
+- In JupyterLab, cell `[5]`'s first frame had no toolbar and its copy had one.  In Notebook 7 the toolbar did not show.
+
+| Id | Ruling | Applied in |
+|---|---|---|
+| Q-9 | The "no local web servers" rule gets one exception: a Jupyter server for automated front-end checks, only bound to 127.0.0.1, with a random token, rooted in a fresh temp folder holding only the test notebooks, with isolated Jupyter/IPython settings folders, driven only by headless Chrome (never the browser pane), and shut down, its folder deleted, after each run. | TL-3 |
+| Q-10 | G3 is automated now, as tool item TL-3: `test/test_notebook_frontends.py` (marker `notebook_e2e`, run by `make test-notebook`).  It opens the e2e notebook in JupyterLab and in Notebook 7, runs it live on a pystata kernel, and checks each cell's frames (count and order), the toolbar's full row in every frame, the untrusted covered line, the trusted frames and the dark theme, saving screenshots.  The maintainer's manual checks are kept for major releases. | TL-3; WP51_ITEMS gains TL-3 |
+| Q-11 | If a live run shows each frame once, every notebook dash's tooling writes (the kept e2e copies, the maintainer copies, the test fixtures' executed copies) merges consecutive stream outputs of the same name, as Jupyter's own saves do; one test pins it. | TL-3 |
