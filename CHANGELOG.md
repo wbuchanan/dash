@@ -1226,6 +1226,12 @@ and now matches Stata.
   `recast(rpcap rpspike)` as `rpspikerpcap`); the other words are the name
   (`rline`'s `recast(rline bar)` draws `bar` with no note). dash noted the
   words apart.
+- Fixed (D80 batch 7): `msize()` with a word twoway does not know is named
+  in twoway's words, class symbolsize, on the marker types too
+  (`msize(HUGE)`, `msize(inf)`, `msize(*abc)` named `* abc`, a value of two
+  words by its first), where dash said "is not a recognised size";
+  `msize(1e400)` draws `msize(0)`'s smallest ring in silence, as twoway
+  draws it.
 
 ### New in WP-51
 

@@ -177,3 +177,75 @@ class TestRecast:
                     "rp": "base-rpspike", "rps": "base-rpspike",
                     "rl": "base-rspike"}[src]
             assert T["recast"][key]["equal_to"] == want, key
+
+
+# ===========================================================================
+# msize: the marker readers in twoway's words
+# ===========================================================================
+
+def _shown(raw):
+    """The value twoway names (msize fixture): ``*abc`` as ``* abc``, a value
+    of two words by its first."""
+    s = raw.strip()
+    if s.startswith("*"):
+        return "* " + s[1:].strip()
+    return s.split()[0]
+
+
+_MSIZE_ROWS = [k for k in T["msize"] if not k.startswith("pic|")
+               and k.split("|")[0] != "line"]
+
+
+def _msize_plot(ptype, raw):
+    return plot_for(ptype, {"msize": raw})
+
+
+class TestMsize:
+
+    def test_the_fixture_names_the_value(self):
+        for k in _MSIZE_ROWS:
+            raw = k.split("|", 1)[1].replace("-", " ") \
+                if k.endswith("bogus-other") else k.split("|", 1)[1]
+            row = T["msize"][k]
+            if raw == "1e400":
+                assert row["notes"] == [], k
+            else:
+                assert _named(row) == [(_shown(raw), "symbolsize")], k
+
+    def test_1e400_draws_msize_0(self):
+        p = {k.split("|")[1]: r for k, r in T["msize"].items()
+             if k.startswith("pic|")}
+        assert p["1e400"]["circle_r"] == p["0"]["circle_r"] \
+            == p["*1e400"]["circle_r"] < p["default"]["circle_r"]
+        assert p["HUGE"]["circle_r"] == p["medium"]["circle_r"]
+        assert all(r["notes"] == [] for k, r in p.items() if k != "HUGE")
+
+    @pytest.mark.parametrize("key", _MSIZE_ROWS)
+    def test_twoways_note(self, key):
+        ptype, raw = key.split("|", 1)
+        if raw == "bogus-other":
+            raw = "bogus other"
+        warns = tsv._saved([_msize_plot(ptype, raw)])
+        assert tsv._lines(warns) == sorted(T["msize"][key]["notes"]), warns
+        assert not [w for w in warns if "is not a recognised" in w], warns
+
+    @pytest.mark.parametrize("raw", ("HUGE", "*abc", "inf"))
+    def test_served_as_saved(self, raw):
+        _, _, std_w, srv_w = tov._both([plot_for("scatter", {"msize": raw})])
+        assert tsv._lines(std_w) == tsv._lines(srv_w) == sorted(
+            T["msize"]["scatter|%s" % raw]["notes"])
+
+    @pytest.mark.parametrize("mode", ("saved", "served"))
+    @pytest.mark.parametrize("raw", ("1e400", "*1e400"))
+    def test_a_number_past_the_largest_double(self, mode, raw, tmp_path):
+        fig0, _ = _figure_notes(mode, tmp_path,
+                                [{"type": "scatter", "yvar": "mpg",
+                                  "xvar": "weight",
+                                  "options": {"msize": "0"}}])
+        fig, notes = _figure_notes(mode, tmp_path,
+                                   [{"type": "scatter", "yvar": "mpg",
+                                     "xvar": "weight",
+                                     "options": {"msize": raw}}])
+        assert _marker(fig) == _marker(fig0)
+        assert not [n for n in notes if "msize" in n or "symbolsize" in n], \
+            notes

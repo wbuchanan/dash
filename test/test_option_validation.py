@@ -785,6 +785,16 @@ class TestAnUnknownStyleNameIsNamedOnceInBothModes:
                     "default attributes used" % opts[option])
             assert std_w == srv_w and std_w.count(want) == 1, std_w
             return
+        if option == "msize":
+            # Flipped (D80 batch 7): a marker size twoway's class
+            # symbolsize does not know is twoway's note, which names the
+            # value, not the option (note_repeat_truth.json msize
+            # scatter|abc, scatter|Large).
+            want = ("dash: named style %s not found in class symbolsize, "
+                    "default attributes used" % opts[option])
+            assert std_w == srv_w and std_w.count(want) == 1, std_w
+            assert not _naming(std_w, option), std_w
+            return
         line = _the_one(std_w, srv_w, option)
         # Flipped (18oct2026): an unknown colour is noted in twoway's
         # words, naming the colour; every other style in dash's.
@@ -871,7 +881,11 @@ class TestAGoodValueIsSilent:
 class TestABadValueNoLongerAbortsTheRender:
     def test_scatteri_msize(self):
         r, doc, std_w, srv_w = _both([plot_for("scatteri", {"msize": "abc"})])
-        _the_one(std_w, srv_w, "msize")
+        # Flipped (D80 batch 7): twoway's symbolsize note, naming the value
+        # (note_repeat_truth.json msize scatter|abc; scatteri|HUGE).
+        assert std_w == srv_w and std_w.count(
+            "dash: named style abc not found in class symbolsize, default "
+            "attributes used") == 1, std_w
         fig = list(r.figures.values())[0]
         assert fig.renderers and float(fig.renderers[0].glyph.size) == float(
             r.mapper.scheme.default_marker_size(0))
@@ -1212,6 +1226,19 @@ class TestABadStyleValueNeverAborts:
             assert std_w == srv_w and std_w.count(
                 "dash: named style %s not found in class gsize, default "
                 "attributes used" % opts[option]) == 1, std_w
+        elif option == "msize" and opts[option] == "1e400":
+            # Flipped (D80 batch 7): twoway draws msize(1e400) as msize(0),
+            # in silence (note_repeat_truth.json msize scatter|1e400,
+            # pic|1e400 = pic|0).
+            assert std_w == srv_w and not [
+                w for w in std_w if "msize" in w or "symbolsize" in w], std_w
+        elif option == "msize":
+            # Flipped (D80 batch 7): twoway names inf and nan in its
+            # symbolsize note (note_repeat_truth.json msize scatter|inf,
+            # scatter|nan).
+            assert std_w == srv_w and std_w.count(
+                "dash: named style %s not found in class symbolsize, "
+                "default attributes used" % opts[option]) == 1, std_w
         else:
             line = _the_one(std_w, srv_w, option)
             assert line.startswith(f"dash: {option}({opts[option]}) is not a recognised")

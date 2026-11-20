@@ -17808,19 +17808,25 @@ class GlyphMapper:
                     glyph.size = max(0.0, self.tr.translate_msize(
                         options["msize"], float(_cur), _ref))
                 except ValueError:
-                    _fb = getattr(self.scheme, "marker_fallback_kw", "medium")
-                    # twoway draws the scheme's default size ("default
-                    # attributes used"): its bare symbolsize.
-                    _dash_style_note("msize", options["msize"], "size")
-                    glyph.size = (OptionTranslator._SYMBOLSIZE_RS[_fb]
-                                  * OptionTranslator.PT_PER_RS
-                                  * OptionTranslator.PX_PER_PT)
+                    if self._msize_overflows(options["msize"]):
+                        # D80 batch 7: msize(0)'s ring, in silence.
+                        glyph.size = 0.0
+                    else:
+                        _fb = getattr(self.scheme, "marker_fallback_kw",
+                                      "medium")
+                        # twoway draws the scheme's default size ("default
+                        # attributes used"): its bare symbolsize.
+                        self._msize_note("msize", options["msize"])
+                        glyph.size = (OptionTranslator._SYMBOLSIZE_RS[_fb]
+                                      * OptionTranslator.PT_PER_RS
+                                      * OptionTranslator.PX_PER_PT)
             else:
                 try:
                     glyph.size = max(0.0, self.tr.translate_msize(
                         options["msize"], None, _ref))
                 except ValueError:
-                    _dash_style_note("msize", options["msize"], "size")
+                    if not self._msize_overflows(options["msize"]):
+                        self._msize_note("msize", options["msize"])
         # mfcolor sets the fill color independently of the line/outline color.
         # Supports color%alpha notation; applied after mcolor so it wins.
         if "mfcolor" in options:
@@ -20575,6 +20581,8 @@ class GlyphMapper:
                     options["msize"], base_px,
                     getattr(self.scheme, "size_ref_in", 4.0)) / 2.0
             except ValueError:
+                if self._msize_overflows(options["msize"]):
+                    return 0.0
                 _fb = getattr(self.scheme, "marker_fallback_kw", "medium")
                 return (OptionTranslator._SYMBOLSIZE_RS[_fb]
                         * OptionTranslator.PT_PER_RS
@@ -28850,9 +28858,11 @@ class GlyphMapper:
                 options["msize"], float(d),
                 getattr(self.scheme, "size_ref_in", 4.0)))
         except ValueError:
+            if self._msize_overflows(options["msize"]):
+                return 0.0
             # _mlabel_radius_px reads the same value; the note is made once
             # here, as _apply_marker_opts makes it for a marker.
-            _dash_style_note("msize", options["msize"], "size")
+            self._msize_note("msize", options["msize"])
             _fb = getattr(self.scheme, "marker_fallback_kw", "medium")
             return (OptionTranslator._SYMBOLSIZE_RS[_fb]
                     * OptionTranslator.PT_PER_RS * OptionTranslator.PX_PER_PT)
@@ -28962,6 +28972,40 @@ class GlyphMapper:
         ("lstyle", "linestyle", 2), ("mstyle", "markerstyle", 1),
         ("mlstyle", "linestyle", 1), ("msize", "symbolsize", 1),
         ("bmlinestyle", "linestyle", 1))
+    #: D80 batch 7: a marker size that is a number past the largest
+    #: double, or ``*`` and one (``1e400``, ``*1e400``), which twoway draws
+    #: as msize(0)'s smallest ring, in silence (note_repeat_truth.json
+    #: msize pic|1e400, pic|*1e400, scatter|1e400).
+    _MSIZE_OVERFLOW = re.compile(r"\*?\s*(?:\d+\.?\d*|\.\d+)[eE]\+?\d+")
+
+    @staticmethod
+    def _msize_overflows(raw) -> bool:
+        """Whether *raw* is a marker size twoway draws as msize(0) in
+        silence: a number past the largest double (``_MSIZE_OVERFLOW``)."""
+        s = str(raw or "").strip()
+        if not GlyphMapper._MSIZE_OVERFLOW.fullmatch(s):
+            return False
+        try:
+            return math.isinf(float(s.lstrip("*").strip()))
+        except ValueError:
+            return False
+
+    @staticmethod
+    def _msize_note(option, raw) -> None:
+        """twoway's note for a marker size its class symbolsize does not
+        know, from the marker readers (D80 batch 7): "named style <value>
+        not found in class symbolsize, default attributes used", once,
+        naming the value as twoway names it -- ``*abc`` as ``* abc``, a
+        value of several words by its first (note_repeat_truth.json msize:
+        HUGE, inf, nan, -inf, Large, 4PT, *abc, bogus other).  The key
+        ``("symbolsize-read", option, value)`` tells _value_notes the value
+        was read."""
+        s = str(raw or "").strip()
+        shown = ("* " + s[1:].strip()) if s.startswith("*") \
+            else (s.split() or [s])[0]
+        _dash_style_note(option, shown, "symbolsize", cls="symbolsize")
+        _DASH_NOTED.add(("symbolsize-read", option, s))
+
     #: The options whose note twoway follows with "<class> not found in
     #: scheme, default attributes used" (alwidth(bogus), measured).
     _VALUE_NOTE_SCHEME: frozenset = frozenset({"alwidth"})
@@ -29013,7 +29057,7 @@ class GlyphMapper:
         first copy has the key the readers' own note has (the colour
         note's, a named style's), so a word a reader noted is not noted
         again.  msize() is left to the marker readers where they named it
-        in dash's words (_dash_style_note's "size" note).  Called once per
+        (_msize_note, D80 batch 7).  Called once per
         layer by both render loops, after the layer's mapper; once per
         render, as every note (a by() panel draws the layer again)."""
         if not options:
@@ -29028,8 +29072,8 @@ class GlyphMapper:
                     continue
                 _dash_style_note(opt, raw, "colour", "black", times=times)
                 continue
-            if opt == "msize" and ("dash", "msize", str(options.get(opt)),
-                                   "size") in _DASH_NOTED:
+            if opt == "msize" and ("symbolsize-read", "msize", raw) \
+                    in _DASH_NOTED:
                 continue
             for word in raw.split():
                 if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", word) or \

@@ -585,14 +585,21 @@ class TestUnknownNamesDrawMedium:
     @pytest.mark.parametrize("mode", _MODES)
     def test_markers(self, mode, tmp_path):
         # An unknown name, a wrong-case name and a wrong-case unit.
+        # Flipped (D80 batch 7): the note is twoway's symbolsize sentence,
+        # naming the value (note_repeat_truth.json msize scatter|abc,
+        # scatter|Large, scatter|4PT); the size drawn is unchanged.
         for raw in ("abc", "Large", "4PT"):
             fig, notes = _figure_notes(mode, tmp_path, [_sc(msize=raw)])
             assert _marker(fig) == pytest.approx(5.8667, abs=1e-3), raw
-            _assert_one_medium_note(notes, "msize(%s)" % raw)
+            assert notes.count(
+                "dash: named style %s not found in class symbolsize, "
+                "default attributes used" % raw) == 1, notes
+            assert not _size_notes(notes, "msize("), notes
         fig, notes = _figure_notes(mode, tmp_path, [_sc(msize="abc")],
                                    "stcolor")
         assert _marker(fig) == pytest.approx(5.8667, abs=1e-3)
-        _assert_one_medium_note(notes, "msize(abc)")
+        assert notes.count("dash: named style abc not found in class "
+                           "symbolsize, default attributes used") == 1, notes
 
     @pytest.mark.parametrize("mode", _MODES)
     def test_text_and_gaps(self, mode, tmp_path):

@@ -1724,7 +1724,10 @@ if inlist("`only'", "", "S08") & `: list posof "S08" in w30_run' {
     dash scatter mpg weight, msize(HUGE) name(s08g)
     _s08_build su16a "`w30_work'"
     log close su1k
-    cert_log_has "`w30_work'/su16b.log", needle("msize(HUGE) is not a recognised size; using the scheme")
+    // Flipped (D80 batch 7): dash prints twoway's symbolsize note, which
+    // names the value (note_repeat_truth.json msize scatter|HUGE), where
+    // it printed "msize(HUGE) is not a recognised size".
+    cert_log_has "`w30_work'/su16b.log", needle("named style HUGE not found in class symbolsize")
     local s08_n2 = r(count)
     local s08_h "${S08_MSZ}|${S08_SMSZ}"
     log using "`w30_work'/su16c.log", text replace name(su1k)

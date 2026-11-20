@@ -18,8 +18,8 @@ used", every other option its class note once; two words, each word's.
   GlyphMapper._VALUE_NOTE_OPTS holding that rule.
 * TestEveryType: a render of each option on one type of each family
   prints twoway's notes, word for word and as many times, and no note in
-  dash's words for the value (msize() on the marker types keeps the marker
-  readers' own note, so it is asked where no marker draws it).
+  dash's words for the value (msize() too, on the marker types since D80
+  batch 7).
 * TestBothModes: the served page prints the saved page's notes.
 * TestTheEntries: the entries' own commands.
 * TestTheChannel: _dash_emit_note prints the class line without dash's mark.
@@ -54,9 +54,6 @@ _OPTIONS = tuple(T["options"])
 _FAMILY = ("scatter", "line", "bar", "dot", "rcap", "rscatter", "contour",
            "pcarrow", "pcscatter", "pci", "pcarrowi", "scatteri", "lfit",
            "lfitci", "histogram", "function")
-#: msize() is drawn, and named in dash's words, on the marker types; these
-#: draw no marker (the before-fix dash run printed nothing for msize(bogus)).
-_NO_MARKER = ("line", "bar", "contour", "pci", "histogram", "function")
 _NOTE = re.compile(r"(?:dash|dash twoway#[0-9]+): ((?:named style .* not "
                    r"found in class \S+|[a-z]+ not found in scheme), default "
                    r"attributes used)$")
@@ -93,7 +90,11 @@ def _cases():
     out = []
     for probe in _OPTIONS:
         name, _ = _opt(probe)
-        for t in (_NO_MARKER if name == "msize" else _FAMILY):
+        # Flipped (D80 batch 7): msize() was asked only where no marker
+        # draws it, the marker readers naming it in dash's words; they
+        # print twoway's symbolsize note now (note_repeat_truth.json msize),
+        # so every family is asked.
+        for t in _FAMILY:
             out.append(pytest.param(probe, t, id="%s-%s" % (name, t)))
     return out
 
