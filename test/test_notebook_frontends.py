@@ -124,6 +124,22 @@ _ALL_CELLS_JS = r"""
     [...c.node.querySelectorAll('.dash-nb span')].map(s => s.textContent)]
   ])))()
 """
+#: Cell *i*'s covered lines, each scrolled to the window's middle: is it
+#: what a reader sees at its own middle (not clipped, not covered)?
+_COVERED_SHOWN_JS = r"""
+(async (i) => { const nb = __panel().content;
+  await nb.scrollToItem(i, 'start');
+  await new Promise(r => setTimeout(r, 150));
+  const out = [];
+  for (const s of nb.widgets[i].node.querySelectorAll('.dash-nb span')) {
+    s.scrollIntoView({block: 'center'});
+    await new Promise(r => setTimeout(r, 50));
+    const r = s.getBoundingClientRect();
+    const e = document.elementFromPoint(r.left + Math.min(r.width, 40) / 2,
+                                        r.top + r.height / 2);
+    out.push(!!e && (e === s || s.contains(e))); }
+  return JSON.stringify(out); })(%d)
+"""
 #: Cell *i*'s first covered line, scrolled to the window's middle.
 _COVERED_ON_SCREEN_JS = r"""
 (async (i) => { const nb = __panel().content;
@@ -327,14 +343,18 @@ def _the_executed_copy(base, token, front, name, model):
             p.js(_ALL_CELLS_JS)) if tag in dict(model) and dict(model)[tag]}
         got["iframes_untrusted"] = p.js(
             "document.querySelectorAll('iframe').length")
+        got["covered_shown"] = {
+            tag: json.loads(p.js(_COVERED_SHOWN_JS % i, wait=True))
+            for i, (tag, titles) in enumerate(model) if titles}
         if _SHOTS:
             for i, (tag, titles) in enumerate(model):
                 if titles:
                     p.js(_COVERED_ON_SCREEN_JS % i, wait=True)
                     p.shot("%s-untrusted-%02d-%s" % (front, i, tag))
-            p.js("__panel().content.scrollToItem(0, 'start').then(() => 1)",
-                 wait=True)
-            time.sleep(0.5)
+        # Trusted from the top, as a reader who has just opened it.
+        p.js("__panel().content.scrollToItem(0, 'start').then(() => 1)",
+             wait=True)
+        time.sleep(0.5)
         p.js(_TRUST_JS)
         p.until(_ACCEPT_JS, 30)
         p.until("document.querySelectorAll('iframe[srcdoc]').length > 0",
@@ -464,6 +484,14 @@ class TestTheFrontEnds:
             for line, title in zip(lines, titles):
                 assert _covered_line(line, title, checked["work"]), (
                     tag, line)
+
+    def test_untrusted_each_covered_line_shows(self, checked, front):
+        # The front-ends' sanitizer drops a padding-bottom given with
+        # calc(), so a stretching frame's box kept no height and clipped
+        # its line (G3 automated, 20nov2026).
+        shown = checked["fronts"][front]["executed"]["covered_shown"]
+        assert shown == {tag: [True] * len(titles)
+                         for tag, titles in _expected(checked).items()}
 
     def test_trusted_each_cell_shows_its_frames_once(self, checked, front):
         got = checked["fronts"][front]["executed"]

@@ -4073,17 +4073,21 @@ def _dash_nb_frame_html(page, width, height, title, line, *, per_width=0.0):
     *line*, which shows alone where a front-end strips the iframe (an
     untrusted notebook).  The box is *width* x *height* px for a fixed
     page; for a stretching page it is the column's width, and its height
-    keeps *per_width* of that width plus *height* px (percentage padding
-    is measured against the width).  *page* is escaped whole and never
-    parsed or re-spliced, so its CSP hashes still match; *title* (empty:
-    ``dash graph``) and *line* are escaped.  Pure: nothing is printed."""
+    keeps *per_width* of that width plus *height* px: *height* px of
+    content and a percentage padding below it (measured against the
+    width), content-box sized.  No calc(): JupyterLab's and Notebook 7's
+    sanitizer drops a padding given with one from an untrusted output, so
+    the box kept no height and clipped its line (G3, 20nov2026).  *page*
+    is escaped whole and never parsed or re-spliced, so its CSP hashes
+    still match; *title* (empty: ``dash graph``) and *line* are escaped.
+    Pure: nothing is printed."""
     if isinstance(width, int) and not isinstance(width, bool):
         box = "width:%dpx;height:%dpx" % (width, int(height))
     elif per_width <= 0:
         box = "width:100%%;height:%dpx" % int(height)
     else:
-        box = ("width:100%%;height:0;padding-bottom:calc(%.4f%% + %dpx)"
-               % (per_width * 100, int(height)))
+        box = ("width:100%%;height:%dpx;padding-bottom:%.4f%%;"
+               "box-sizing:content-box" % (int(height), per_width * 100))
     return ('<div class="dash-nb" style="overflow-x:auto;max-width:100%">'
             '<div style="position:relative;' + box + '">'
             '<span style="position:absolute;top:0;left:0;padding:4px 0;'

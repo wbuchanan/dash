@@ -137,8 +137,12 @@ class TestFrame:
         rows = [
             ((592, 400, 0.0), "width:592px;height:400px"),
             ((None, 16, 0.0), "width:100%;height:16px"),
+            # Flipped: was "width:100%;height:0;padding-bottom:calc(75.0000%
+            # + 16px)"; the front-ends' sanitizer drops a calc() padding
+            # from an untrusted output, which clipped the covered line.
             ((None, 16, 0.75),
-             "width:100%;height:0;padding-bottom:calc(75.0000% + 16px)"),
+             "width:100%;height:16px;padding-bottom:75.0000%;"
+             "box-sizing:content-box"),
         ]
         for (w, h, pw), box in rows:
             got = dr._dash_nb_frame_html("<p>x</p>", w, h, "T", "L",
