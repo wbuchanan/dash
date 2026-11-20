@@ -10,6 +10,7 @@ them, so a release test is run directly the usual way.
 """
 import os
 import re
+import subprocess
 import sys
 from types import SimpleNamespace
 
@@ -309,6 +310,19 @@ class TestTheNotebookTier:
         f = tmp_path / "test_x.py"
         f.write_text('"""Doc."""\nimport pytest\n\n%s\n' % line)
         assert C._notebook_file(str(f)) is expect
+
+    def test_the_tier_keeps_its_own_failure_record(self):
+        # F-5 (20nov2026): a notebook test that failed once in 13 runs
+        # left no name behind: PYTEST_ARGS' default turns pytest's cache
+        # off for every make run.  The tier turns it back on, in its own
+        # folder, so PYTEST_ARGS=--lf reruns its last failures.  The
+        # command as make expands it (-n: printed, not run).
+        r = subprocess.run(["make", "-n", "test-notebook"], cwd=_ROOT,
+                           capture_output=True, text=True, timeout=60)
+        assert r.returncode == 0, r.stderr
+        (cmd,) = [ln for ln in r.stdout.splitlines() if " -m pytest " in ln]
+        assert "-o cache_dir=.pytest_cache_notebook" in cmd, cmd
+        assert "no:cacheprovider" not in cmd, cmd
 
     @staticmethod
     def _nb_file(tmp_path):

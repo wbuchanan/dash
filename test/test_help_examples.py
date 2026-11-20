@@ -563,7 +563,9 @@ class TestTheShownCommands:
         # recipes in Commands that draw through twoway.
         # old -> new: 17 -> 20: NB-10 dash notebook named in three
         # sentences of the Jupyter notebooks section.
-        assert forms.count(("dash.sthlp", "inline")) == 20
+        # old -> new: 20 -> 21: F-1 (20nov2026) dash notebook named in the
+        # sentence giving its r(601) message.
+        assert forms.count(("dash.sthlp", "inline")) == 21
         # 7 -> 8: WP-32 I3, the hash-checked pip line naming the lock.
         # old -> new: 8 -> 11: NB-10 the three notebook options.
         assert forms.count(("dash_setup.sthlp", "line")) == 11

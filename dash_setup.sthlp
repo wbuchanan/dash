@@ -181,6 +181,13 @@ dash_setup: removed {it:file}; new notebook kernels no longer load dash.
 dash_setup: no dash notebook preference to remove.
 
 {pmore}
+If {cmd:dash_magic.py} is not on the ado-path, {opt notebook} and
+{opt notebook(on)} stop with r(601):
+
+{p 8 8 2}
+dash_setup: dash_magic.py was not found on the ado-path; reinstall dash.
+
+{pmore}
 A file of that name that {cmd:dash_setup} did not write (its first line is
 not {cmd:dash_setup}'s own) is left as it is, r(602):
 

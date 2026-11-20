@@ -47,8 +47,17 @@ if responsive_probe.find_chrome() is None:
 
 pytestmark = pytest.mark.release
 
-_TMP = tempfile.mkdtemp(prefix="dash_nb_chrome_")
+#: The module's scratch folder, made by the first page written (F-2): a
+#: run that imports this file and runs none of its tests never reaches
+#: teardown_module.
+_TMP = []
 _SEQ = iter(range(1, 10 ** 6))
+
+
+def _tmp():
+    if not _TMP:
+        _TMP.append(tempfile.mkdtemp(prefix="dash_nb_chrome_"))
+    return _TMP[0]
 
 _AUTO = {"autoAttach": True, "waitForDebuggerOnStart": True,
          "flatten": True}
@@ -75,10 +84,30 @@ _TOOLBAR_JS = r"""
 })()
 """
 
+#: Each drawn Toolbar view's [autohide, computed visibility], found as the
+#: page's script finds them (Bokeh.index's root views' children(),
+#: toolbar_view and child_views); only views whose element is in the page.
+_SHOWN_TOOLBARS_JS = r"""
+(function () {
+  var out = [], done = new Set();
+  var walk = function (v) {
+    if (!v || done.has(v)) return;
+    done.add(v);
+    if (v.model && v.model.type === "Toolbar" && v.el && v.el.isConnected)
+      out.push([v.model.autohide, getComputedStyle(v.el).visibility]);
+    if (typeof v.children === "function") for (var c of v.children()) walk(c);
+    if (v.toolbar_view) walk(v.toolbar_view);
+    if (v.child_views) for (var k of v.child_views) walk(k);
+  };
+  if (window.Bokeh && Bokeh.index) for (var v of Bokeh.index) walk(v);
+  return JSON.stringify(out);
+})()
+"""
+
 _FRAME_READY_JS = ("document.readyState === 'complete' && !!window.Bokeh "
                    "&& Bokeh.documents.length > 0 && "
                    "Bokeh.index.roots.length > 0 && "
-                   "JSON.parse(%s).length > 0" % _TOOLBAR_JS.strip())
+                   "JSON.parse(%s).length > 0" % _SHOWN_TOOLBARS_JS.strip())
 
 
 class FrameProbe(range_probe.RangeProbe):
@@ -172,7 +201,7 @@ class FrameProbe(range_probe.RangeProbe):
 def _render(spec):
     import test_default_axes as tda
     _tag, sp, dp = tda._write(spec)
-    out = os.path.join(_TMP, "page_%d.html" % next(_SEQ))
+    out = os.path.join(_tmp(), "page_%d.html" % next(_SEQ))
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         page = dr.DashRenderer(sp, dp).render()
@@ -182,7 +211,7 @@ def _render(spec):
 
 
 def _top(body):
-    out = os.path.join(_TMP, "top_%d.html" % next(_SEQ))
+    out = os.path.join(_tmp(), "top_%d.html" % next(_SEQ))
     with open(out, "w", encoding="utf-8") as fh:
         # The charset first: a file page without one is read as
         # windows-1252, and BokehJS's one non-ASCII character in the
@@ -279,27 +308,6 @@ class TestTheToolbarDrawnWhileHidden:
         assert back == whole, (whole, back)
 
 
-#: Each drawn Toolbar view's [autohide, computed visibility], found as the
-#: page's script finds them (Bokeh.index's root views' children(),
-#: toolbar_view and child_views); only views whose element is in the page.
-_SHOWN_TOOLBARS_JS = r"""
-(function () {
-  var out = [], done = new Set();
-  var walk = function (v) {
-    if (!v || done.has(v)) return;
-    done.add(v);
-    if (v.model && v.model.type === "Toolbar" && v.el && v.el.isConnected)
-      out.push([v.model.autohide, getComputedStyle(v.el).visibility]);
-    if (typeof v.children === "function") for (var c of v.children()) walk(c);
-    if (v.toolbar_view) walk(v.toolbar_view);
-    if (v.child_views) for (var k of v.child_views) walk(k);
-  };
-  if (window.Bokeh && Bokeh.index) for (var v of Bokeh.index) walk(v);
-  return JSON.stringify(out);
-})()
-"""
-
-
 class TestTheKernelToolbar:
     """Q-12 (20nov2026): a page rendered in a kernel hides its toolbar
     until the pointer is over it, as a browser page does (D67)."""
@@ -342,7 +350,24 @@ class TestTheKernelToolbar:
 
 
 def teardown_module(_module):
-    shutil.rmtree(_TMP, True)
+    for d in _TMP:
+        shutil.rmtree(d, True)
+
+
+class TestTheModule:
+    def test_importing_it_makes_no_folder(self, tmp_path):
+        """F-2 (20nov2026): a run that collects this file but runs none of
+        its tests (another tier's) never reaches teardown_module, so a
+        folder made at import was left behind, empty.  The folder is made
+        by the first page written."""
+        env = dict(os.environ, TMPDIR=str(tmp_path) + os.sep)
+        code = ("import sys; sys.path.insert(0, %r); "
+                "import test_notebook_frame_chrome" % _HERE)
+        r = subprocess.run([sys.executable, "-c", code], env=env,
+                           cwd=str(tmp_path), capture_output=True,
+                           text=True, timeout=120)
+        assert r.returncode == 0, r.stderr[-2000:]
+        assert sorted(os.listdir(tmp_path)) == [], os.listdir(tmp_path)
 
 
 # ---------------------------------------------------------------------------
@@ -365,7 +390,7 @@ def _measured_page(spec):
     them in a kernel."""
     import test_default_axes as tda
     _tag, sp, dp = tda._write(spec)
-    out = os.path.join(_TMP, "page_%d.html" % next(_SEQ))
+    out = os.path.join(_tmp(), "page_%d.html" % next(_SEQ))
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         r = dr.DashRenderer(sp, dp)
@@ -378,14 +403,18 @@ def _measured_page(spec):
 class TestTheFrameFitsThePage:
     def _check(self, spec):
         out, page, m = _measured_page(spec)
+        least = m["min_width"]
         alone = {}
         with range_probe.RangeProbe(out, timeout=120) as p:
             for w in _WIDTHS:
-                _metrics(p, w if m["width"] is None else m["width"], 50)
+                # F-3: a bs frame is never narrower than its least width.
+                _metrics(p, max(w, least) if m["width"] is None
+                         else m["width"], 50)
                 alone[w] = p._eval("document.documentElement.scrollHeight")
         top = _top(dr._dash_nb_frame_html(page, m["width"], m["height"],
                                           m["title"], "covered line",
-                                          per_width=m["per_width"]))
+                                          per_width=m["per_width"],
+                                          min_width=least))
         got = {}
         with FrameProbe(top, timeout=120) as p:
             (s,) = p.wait_frames(1)
@@ -397,17 +426,31 @@ class TestTheFrameFitsThePage:
                     " c = document.querySelector('.dash-nb span')"
                     ".getBoundingClientRect(),"
                     " e = document.elementFromPoint(c.x + c.width / 2,"
-                    " c.y + c.height / 2);"
-                    " return [r.height, e === f]; })()")
+                    " c.y + c.height / 2),"
+                    " d = document.querySelector('.dash-nb');"
+                    " return [r.height, e === f, r.width,"
+                    " d.scrollWidth > d.clientWidth]; })()")
                 inner = p.eval_in(s, "[document.documentElement.scrollWidth,"
                                   " document.documentElement.clientWidth]")
-                got[w] = (box[0], box[1], inner)
+                got[w] = (box[0], box[1], inner, box[2], box[3])
             assert p.js_errors() == []
         for w in _WIDTHS:
-            height, covered, (sw, cw) = got[w]
+            height, covered, (sw, cw), fw, sideways = got[w]
             assert abs(height - alone[w]) <= 4, (w, height, alone[w], m)
             assert covered, w
             assert sw <= cw, (w, sw, cw)
+            if least:
+                assert fw >= least and sideways is (w < least), \
+                    (w, fw, sideways)
+
+    def test_a_bs_page(self):
+        # F-3 (20nov2026): below the lg breakpoint (992 px) a bs page was
+        # taller than its frame and the page scrolled inside it; its frame
+        # now keeps 992 px and the column scrolls sideways.
+        import test_default_axes as tda
+        spec = tda._spec(tda._SC)
+        spec["build_options"]["layout"] = "bs"
+        self._check(spec)
 
     def test_a_fixed_page(self):
         import test_default_axes as tda

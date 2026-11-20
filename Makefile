@@ -88,12 +88,14 @@ test-batch:
 # environment or one built on another Python.  One process: the
 # end-to-end tests hold one Stata slot.  A worktree has no .venv-notebook:
 # pass NB_PY=<main checkout>/.venv-notebook/bin/python.  make test-all
-# runs it after its pytest leg.
+# runs it after its pytest leg.  Unlike the other targets it keeps pytest's
+# cache on, in a folder of its own, so the names of its last failures
+# survive the run (F-5, 20nov2026): rerun them with PYTEST_ARGS=--lf.
 NB_PY := $(CURDIR)/.venv-notebook/bin/python
 test-notebook:
 	@py="$$(sh scripts/notebook_python.sh '$(NB_PY)')" || exit 2; \
 	echo "pytest's notebook tier under $$py"; \
-	DASH_NOTEBOOK=1 DASH_STRICT=1 DASH_BASELINE=stata "$$py" -m pytest test/ -m "notebook or notebook_e2e" -n 0 $(PYTEST_ARGS)
+	DASH_NOTEBOOK=1 DASH_STRICT=1 DASH_BASELINE=stata "$$py" -m pytest test/ -m "notebook or notebook_e2e" -n 0 -o cache_dir=.pytest_cache_notebook $(subst -p no:cacheprovider,,$(PYTEST_ARGS))
 
 # The batch-end suite in one command: pytest under the development
 # interpreter with the batch tier, then the certification scripts, never

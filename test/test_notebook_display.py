@@ -151,6 +151,42 @@ class TestFrame:
                                         page="&lt;p&gt;x&lt;/p&gt;"), box
             assert "\n" not in got
 
+    def test_a_bs_frame_is_never_narrower_than_lg(self):
+        """F-3 (20nov2026): a layout(bs) page is sized at Bootstrap's lg
+        breakpoint, so its box sits in a block at least *min_width* px
+        wide, which a narrower column scrolls sideways; the padding is a
+        share of that block's width.  A fixed page ignores min_width."""
+        box = ("width:100%;height:11px;padding-bottom:30.0000%;"
+               "box-sizing:content-box")
+        got = dr._dash_nb_frame_html("<p>x</p>", None, 11, "T", "L",
+                                     per_width=0.3, min_width=992)
+        want = _FRAME.format(box=box, line="L", title="T",
+                             page="&lt;p&gt;x&lt;/p&gt;").replace(
+            'max-width:100%">', 'max-width:100%"><div style="min-width:'
+            '992px">', 1) + "</div>"
+        assert got == want
+        fixed = dr._dash_nb_frame_html("<p>x</p>", 592, 400, "T", "L",
+                                       min_width=992)
+        assert "min-width" not in fixed
+
+    def test_a_negative_band_without_calc(self):
+        """Regression (F-3, 20nov2026): a bs page's band is negative when
+        its rows are shorter than their share of the width (-17 px for one
+        span-12 graph); height:-17px is invalid CSS, so the frame was 17
+        px taller than its page.  Without calc(), which the sanitizer
+        drops: the box's block is narrowed by c = 17 / 0.75 px, so 75% of
+        it is 0.75 W - 17, and the box's negative margin widens it back."""
+        got = dr._dash_nb_frame_html("<p>x</p>", None, -17, "T", "L",
+                                     per_width=0.75)
+        box = ("height:0;padding-bottom:75.0000%;margin-right:-22.67px;"
+               "box-sizing:content-box")
+        want = _FRAME.format(box=box, line="L", title="T",
+                             page="&lt;p&gt;x&lt;/p&gt;").replace(
+            'max-width:100%">', 'max-width:100%"><div style="padding-'
+            'right:22.67px">', 1) + "</div>"
+        assert got == want
+        assert "calc(" not in got and "height:-" not in got
+
     def test_escaping(self):
         page = ('<!doctype html><p title="a">\'&amp;</p>'
                 '<iframe></iframe></html>')
@@ -264,6 +300,8 @@ class TestMeasure:
             assert (got["width"], got["height"], got["title"]) == \
                 (w, h, title), why
             assert got["per_width"] == pytest.approx(pw), why
+            # F-3: only a layout(bs) page sets a least frame width.
+            assert got["min_width"] == 0, why
 
     def test_a_bs_page(self, tmp_path):
         """WP-51 Q-5(a): a layout(bs) page has no layout root; its frame
@@ -314,6 +352,8 @@ class TestMeasure:
             assert got["width"] is None, why
             assert got["per_width"] == pytest.approx(pw), why
             assert got["height"] == round(band), why
+            # F-3: the frame is never narrower than the lg breakpoint.
+            assert got["min_width"] == dr._DASH_BS_LG_FROM_PX == 992, why
 
     def test_main_body_records_in_the_export_module(self, monkeypatch,
                                                     tmp_path):
@@ -408,6 +448,14 @@ class TestQueue:
         assert (a["width"], a["height"], a["title"]) == (592, 400, "T")
         assert (b["width"], b["height"], b["per_width"], b["title"]) == \
             (None, 600, 0.0, "")
+        # F-3: a measured bs page's least width rides on its entry.
+        assert b["min_width"] == 0
+        bs, _ = _page_file(tmp_path, "bs.html")
+        state["last"] = {"path": os.path.realpath(bs), "width": None,
+                         "height": 11, "per_width": 0.3, "title": "B",
+                         "min_width": 992}
+        dr._dash_nb_queue(bs, "build", "embed")
+        assert state["queue"][-1]["min_width"] == 992
 
 
 # ---------------------------------------------------------------------------
@@ -590,6 +638,22 @@ class TestRule:
         assert ">" + html.escape(lines["covered"], quote=True) + "</span>" \
             in bundle["text/html"]
         assert 'title="T"' in bundle["text/html"]
+        assert "min-width" not in bundle["text/html"]
+
+    def test_a_bs_bundle_keeps_its_least_width(self, state, monkeypatch,
+                                               tmp_path):
+        # F-3 (20nov2026): the flush hands the entry's min_width on.
+        shown = _ipython(monkeypatch, _shell(events=False))
+        monkeypatch.chdir(tmp_path)
+        _page_file(tmp_path, "b.html")
+        state["last"] = {"path": os.path.realpath("b.html"), "width": None,
+                         "height": 11, "per_width": 0.3, "title": "B",
+                         "min_width": 992}
+        dr._dash_nb_queue("b.html", "build", "embed")
+        dr._dash_nb_flush()
+        ((bundle, _raw),) = shown
+        assert '<div style="min-width:992px"><div style="position:' \
+            'relative;' in bundle["text/html"]
 
     def test_text_mode(self, state, monkeypatch, tmp_path):
         shown = _ipython(monkeypatch, _shell(events=False))

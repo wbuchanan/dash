@@ -516,6 +516,14 @@ class TestBehaviourClaims:
              "_dash_notebook_wanted, kernel(`_nb_k')" in ado),
             ("one wider than the column scrolls sideways",
              "overflow-x:auto" in dr._dash_nb_frame_html("", 1, 1, "", "")),
+            # F-3 (20nov2026): _dash_nb_measure gives a bs page its least
+            # width (test_notebook_display, test_notebook_frame_chrome).
+            ("A layout(bs) page's frame is at least 992 pixels wide, the "
+             "width its columns are laid out for, so a narrower column "
+             "scrolls sideways",
+             dr._DASH_BS_LG_FROM_PX == 992 and '<div style="min-width:992px">'
+             in dr._dash_nb_frame_html("", None, 1, "", "", per_width=0.5,
+                                       min_width=dr._DASH_BS_LG_FROM_PX)),
             # Q-13 (20nov2026): -nodash leaves a program defined in a dash
             # cell drawing with dash (P4-9); its body was rewritten when it
             # was defined.  test_notebook_e2e's
@@ -527,6 +535,26 @@ class TestBehaviourClaims:
         )
         bad = [frag for frag, ok in rows if frag not in sec or not ok]
         assert not bad, bad
+
+    def test_the_missing_magics_file_is_documented(self):
+        """F-1 (20nov2026): dash notebook and dash_setup's notebook options
+        stop with r(601) when dash_magic.py is not on the ado-path; each
+        help file gives the message."""
+        rows = (("dash.ado", "dash.sthlp", "dash notebook",
+                 "If dash_magic.py is not on the ado-path, dash notebook "
+                 "stops with r(601):"),
+                ("dash_setup.ado", "dash_setup.sthlp", "dash_setup",
+                 "If dash_magic.py is not on the ado-path, notebook and "
+                 "notebook(on) stop with r(601):"))
+        for ado, sthlp, who, lead in rows:
+            msg = ("%s: dash_magic.py was not found on the ado-path; "
+                   "reinstall dash." % who)
+            src = _read(ado)
+            at = src.index('display as error "%s"' % msg)
+            assert "exit 601" in src[at:at + 200], ado
+            # {opt x} (no colon) is dash_setup.sthlp's form for options.
+            text = _text(re.sub(r"\{opt ([^{}]*)\}", r"\1", _read(sthlp)))
+            assert lead + " " + msg in text, sthlp
 
     def test_the_size_is_the_measured_one(self):
         """Size and data: about 1.1 times the page, 1.7 MB for a scatter of

@@ -4028,7 +4028,8 @@ def _dash_nb_grshow():
     return True
 
 
-def _dash_nb_frame_html(page, width, height, title, line, *, per_width=0.0):
+def _dash_nb_frame_html(page, width, height, title, line, *, per_width=0.0,
+                        min_width=0):
     """The ``text/html`` value a notebook shows *page* in (TR-51-04.3,
     PD-51.8): a sealed ``<iframe srcdoc>`` -- scripts, downloads and
     pop-ups only, never ``allow-same-origin`` -- laid over a covered
@@ -4039,19 +4040,38 @@ def _dash_nb_frame_html(page, width, height, title, line, *, per_width=0.0):
     content and a percentage padding below it (measured against the
     width), content-box sized.  No calc(): JupyterLab's and Notebook 7's
     sanitizer drops a padding given with one from an untrusted output, so
-    the box kept no height and clipped its line (G3, 20nov2026).  *page*
-    is escaped whole and never parsed or re-spliced, so its CSP hashes
-    still match; *title* (empty: ``dash graph``) and *line* are escaped.
-    Pure: nothing is printed."""
+    the box kept no height and clipped its line (G3, 20nov2026).  A
+    stretching box with *min_width* (a layout(bs) page, sized at
+    Bootstrap's lg breakpoint) sits in a block at least that wide, which a
+    narrower column scrolls sideways, and its padding is a share of that
+    block's width (F-3, 20nov2026).  *page* is escaped whole and never
+    parsed or re-spliced, so its CSP hashes still match; *title* (empty:
+    ``dash graph``) and *line* are escaped.  Pure: nothing is printed."""
+    least = narrow = ""
     if isinstance(width, int) and not isinstance(width, bool):
         box = "width:%dpx;height:%dpx" % (width, int(height))
     elif per_width <= 0:
         box = "width:100%%;height:%dpx" % int(height)
     else:
-        box = ("width:100%%;height:%dpx;padding-bottom:%.4f%%;"
-               "box-sizing:content-box" % (int(height), per_width * 100))
+        band = int(height)
+        if band >= 0:
+            box = ("width:100%%;height:%dpx;padding-bottom:%.4f%%;"
+                   "box-sizing:content-box" % (band, per_width * 100))
+        else:
+            # A negative band (a bs page whose rows are shorter than
+            # their share of the width): height:-n px is invalid CSS.  The
+            # box's block is narrowed by c = n / per_width px, so the
+            # padding, a share of that block, is per_width * W - n; the
+            # box's negative margin widens it back to W.
+            c = -band / per_width
+            narrow = '<div style="padding-right:%.2fpx">' % c
+            box = ("height:0;padding-bottom:%.4f%%;margin-right:-%.2fpx;"
+                   "box-sizing:content-box" % (per_width * 100, c))
+        if min_width > 0:
+            least = '<div style="min-width:%dpx">' % int(min_width)
     return ('<div class="dash-nb" style="overflow-x:auto;max-width:100%">'
-            '<div style="position:relative;' + box + '">'
+            + least + narrow + '<div style="position:relative;' + box
+            + '">'
             '<span style="position:absolute;top:0;left:0;padding:4px 0;'
             'color:#565656;font:13px/1.4 sans-serif">'
             + html.escape(str(line), quote=True)
@@ -4060,7 +4080,8 @@ def _dash_nb_frame_html(page, width, height, title, line, *, per_width=0.0):
             + '" sandbox="allow-scripts allow-downloads allow-popups" '
             'style="position:absolute;top:0;left:0;width:100%;height:100%;'
             'border:0;background:#fff" srcdoc="'
-            + html.escape(str(page), quote=True) + '"></iframe></div></div>')
+            + html.escape(str(page), quote=True) + '"></iframe></div></div>'
+            + "</div>" * (bool(least) + bool(narrow)))
 
 
 def _dash_nb_title(spec):
@@ -4082,7 +4103,7 @@ def _dash_nb_title(spec):
 def _dash_nb_measure(renderer, output_path):
     """The frame facts of the page *renderer* just drew to *output_path*
     (D-51-04.b, D-51-04.c): ``{"path", "width", "height", "per_width",
-    "title"}``.  A page of one fixed figure (an xsize()/ysize() box) with
+    "min_width", "title"}``.  A page of one fixed figure (an xsize()/ysize() box) with
     no KPI, filter or build title is shown at its own size; any other page
     stretches to the column at its graphs' ratio (a by() graph at its
     graph's ratio), with fixed rows for the title, subtitle, KPIs and a
@@ -4100,13 +4121,16 @@ def _dash_nb_measure(renderer, output_path):
     sized = [m for m in models if getattr(m, "_dash_nominal_px", None)]
     titled = bool(build.get("title"))
     out = {"path": os.path.realpath(output_path), "width": None,
-           "height": 600, "per_width": 0.0, "title": _dash_nb_title(spec)}
+           "height": 600, "per_width": 0.0, "min_width": 0,
+           "title": _dash_nb_title(spec)}
     bs_rows = getattr(renderer, "_last_bs_rows", None)
     if root is None and bs_rows:
         per, band = _dash_nb_bs_size(bs_rows)
         band += (_DASH_NB_BS_TITLE_PX * titled
                  + _DASH_NB_BS_SUBTITLE_PX * bool(build.get("subtitle")))
-        out.update(height=int(round(band)), per_width=per)
+        # F-3: sized at the lg breakpoint, so never laid out narrower.
+        out.update(height=int(round(band)), per_width=per,
+                   min_width=_DASH_BS_LG_FROM_PX)
         return out
     if len(sized) == 1 and sized[0].sizing_mode == "fixed" and \
             not kpis and not filters and not titled:
@@ -4233,6 +4257,7 @@ def _dash_nb_queue(path, kind, mode):
              "width": last.get("width"),
              "height": last.get("height", 600),
              "per_width": last.get("per_width", 0.0),
+             "min_width": last.get("min_width", 0),
              "saved": path if (kind == "build"
                                or not _dash_chosen_path(path)) else "",
              "page": None}
@@ -4271,7 +4296,8 @@ def _dash_nb_flush():
         if e["mode"] == "embed":
             bundle = {"text/html": _dash_nb_frame_html(
                           e["page"], e["width"], e["height"], e["title"],
-                          lines["covered"], per_width=e["per_width"]),
+                          lines["covered"], per_width=e["per_width"],
+                          min_width=e.get("min_width", 0)),
                       "text/plain": lines["plain"]}
         else:
             bundle = {"text/plain": lines["text"],

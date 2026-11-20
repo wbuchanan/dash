@@ -3688,6 +3688,13 @@ Outside a notebook kernel, {cmd:dash notebook} stops with r(198), saying
 dash notebook: no Jupyter kernel is running this Stata; run it in a notebook cell after stata_setup.config().
 
 {pstd}
+If {cmd:dash_magic.py} is not on the ado-path, {cmd:dash notebook} stops with
+r(601):
+
+{p 8 8 2}
+dash notebook: dash_magic.py was not found on the ado-path; reinstall dash.
+
+{pstd}
 {cmd:dash notebook} adds the folder that holds {cmd:dash_magic.py} (Stata's
 ado folder for {cmd:dash}) to the end of Python's path, {cmd:sys.path}, when
 it is not there yet, so dash's {cmd:.py} files can be imported by name; at
@@ -3935,7 +3942,9 @@ of a notebook kernel shows its graph in the cell.
 saved, shown whole in a sealed frame (an {cmd:<iframe>} that may run
 scripts, download files and open pop-ups, and nothing else), titled from the
 graph's title.  The frame is the graph's own size, or the column's width
-for a page that stretches; one wider than the column scrolls sideways.  The
+for a page that stretches; one wider than the column scrolls sideways.  A
+{cmd:layout(bs)} page's frame is at least 992 pixels wide, the width its
+columns are laid out for, so a narrower column scrolls sideways.  The
 graph keeps its own scheme in a dark theme, and its toolbar shows when the
 pointer is over the frame, as in a browser; its save button downloads a
 PNG.  Beneath each frame is
