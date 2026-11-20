@@ -1017,6 +1017,17 @@ and now matches Stata.
   3.12, as on 3.13. (WP-30, P1.33)
 - Stata 19 or later; tested on StataNow 19.5 (MP), macOS arm64, and measured on MP only. Every dash and dash_setup program declared version 16.0, which implied Stata 16 support that was never tested; all 91 now declare version 19. (WP-30, P1.35)
 
+### From the open BUGS.md entries (D80-D83)
+
+- Documented (D81): dash.sthlp's Differences from twoway gains items 24-28,
+  each linked from the section it concerns: a marker label under `by()` stops
+  at its panel's edge; `by()`'s `legend(position(0))` is drawn below the
+  panels; a boxed title's `angle()` is drawn level; ticks after a filter move
+  follow a model (three of 264 measured axes differ from Stata's); a plot
+  option does not change `contour`'s lines. Resource limits is now item 29.
+- Documented (D82): with a second error in the same command, the stray quote
+  is still reported first, as the help already said.
+
 ### New in WP-51
 
 Twoway graphs in Jupyter notebooks, drawn by dash, following a suggestion by Phil Schumm.

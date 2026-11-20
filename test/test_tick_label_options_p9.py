@@ -748,7 +748,9 @@ class TestDocumentedDifferences:
                     # old -> new: 23 -> 24 (WP-47 PIC-16 added item 23,
                     # line patterns, before Resource limits, which stays
                     # last).
-                    text.index("{phang2}24.  {ul:Resource limits.}")]
+                    # old -> new: 24 -> 29 (D81 added items 24-28, the
+                    # documented differences, before Resource limits).
+                    text.index("{phang2}29.  {ul:Resource limits.}")]
         for marker, num, head in self._ITEMS:
             item = "{marker %s}{...}\n{phang2}%s.  {ul:%s}" % (
                 marker, num, head)

@@ -1710,4 +1710,9 @@ class TestInternalLinksResolve:
         # old -> new: 210 -> 212 links, 61 -> 62 targets: NB-10 the Jump
         # To entry and the Description sentence link the new Jupyter
         # notebooks section (marker notebooks).
-        assert len(refs) == 212 and len(set(refs)) == 62
+        # old -> new: 212 -> 219 links, 62 -> 67 targets: D81 the five
+        # Differences items 24-28 (new markers by_mlabel_edge,
+        # by_legend_pos0, title_angle_box, moved_ticks, contour_outline),
+        # each linked from its paragraph, and items 24 and 27 link Marker
+        # label options and Axis options.
+        assert len(refs) == 219 and len(set(refs)) == 67

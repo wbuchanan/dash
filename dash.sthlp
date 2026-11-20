@@ -683,6 +683,9 @@ rows' z range.  The saved page
 cuts the polygons with dash's own routine, so their vertices differ from
 {cmd:twoway}'s while the level sets agree, and a node exactly on a cut may
 join rings differently from the served app's.
+Given any plot option, {cmd:twoway} strokes one blue line of a
+{cmd:contour} plot differently and {cmd:dash} does not (see
+{help dash##contour_outline:item 28} under Differences from twoway).
 {opt outlines} draws the plot as without it and outlines each box of
 the colour key in black at a medium line, where each box is otherwise
 edged in its own colour; {opt alpattern()} dashes the boundaries'
@@ -1856,7 +1859,51 @@ there, is an invalid point.  The literal is read as data and never run.
     than {cmd:twoway}'s (the line pattern sentence under Validation
     above).
 
-{phang2}24.  {ul:Resource limits.}  {cmd:twoway} draws any amount of data
+{marker by_mlabel_edge}{...}
+{phang2}24.  {ul:A marker label under by() stops at its panel's edge.}
+    {cmd:twoway} runs a long marker label on over the next panel of a
+    {cmd:by()} graph.  {cmd:dash} draws each panel on a canvas of its own,
+    so a label longer than the gap between two panels is cut at its
+    panel's edge; see {help dash##marker_labels:Marker label options}.
+
+{marker by_legend_pos0}{...}
+{phang2}25.  {ul:by()'s legend(position(0)) is drawn below the panels.}
+    {cmd:twoway} draws {cmd:by(foreign, legend(position(0)))}, without
+    {cmd:at()}, over the centre of the panel array and gives the panels
+    the room the legend would take below them.  {cmd:dash} draws that
+    legend in its own row below the panels, as without {cmd:position(0)}:
+    a legend over the panels would have to be drawn across every panel's
+    canvas.
+
+{marker title_angle_box}{...}
+{phang2}26.  {ul:A boxed title's angle() is drawn level.}
+    {cmd:twoway} turns the text of {cmd:title("T", angle(45) box)} inside
+    the level box it draws without {cmd:angle()}.  {cmd:dash} draws the
+    title and its box level: the browser library turns a text's box with
+    the text, and a title has no angle.  Without {cmd:box}, {cmd:angle()}
+    changes nothing in either.
+
+{marker moved_ticks}{...}
+{phang2}27.  {ul:Ticks after a filter move follow a model.}
+    A page has no Stata to ask once a filter moves, so {cmd:dash} ticks an
+    axis's new range by a model fitted to Stata's {cmd:_natscale}, which
+    is compiled into Stata.  Of 264 axes measured on {cmd:auto}, the model
+    ticks 261 as Stata does; {cmd:price} labelled {cmd:#4} is
+    0(5000)15000 where Stata gives 5000(5000)15000, and {cmd:trunk}
+    labelled {cmd:#2} and {cmd:#3} is 0(10)20 where Stata gives 0 and 20.
+    A move back to all the data restores Stata's ticks; see
+    {help dash##axis_options:Axis options}.
+
+{marker contour_outline}{...}
+{phang2}28.  {ul:A plot option does not change contour's lines.}
+    Given any plot option -- {cmd:logging}, {cmd:copyscheme},
+    {cmd:bmcolor()} and the others -- {cmd:twoway} strokes one blue line of
+    a {cmd:contour} plot 3 units wide and centred, where without a plot
+    option it strokes it 6 units wide and clipped; it is the only line its
+    two pictures differ in.  {cmd:dash} draws that line as {cmd:twoway}
+    draws it without a plot option.
+
+{phang2}29.  {ul:Resource limits.}  {cmd:twoway} draws any amount of data
     and any number of plots, panels, lines and texts; {cmd:dash} also takes
     data of any size; it refuses, trims or rebins only beyond the limits in
     {help dash##limits:Resource limits} -- its count limits and its fixed
@@ -4491,7 +4538,9 @@ the key is drawn, and where the legend is drawn at the panels' size, as
 scheme puts it (s2color below, stcolor right, economist above); a
 {cmd:position()} that is not a clock position ({cmd:abc}, {cmd:13},
 {cmd:03}) prints {cmd:twoway}'s note and places the legend above the
-panels.
+panels.  {cmd:by(, legend(position(0)))} without {cmd:at()} is drawn
+below the panels (see {help dash##by_legend_pos0:item 25} under
+Differences from twoway).
 {cmd:legloc()}, {cmd:clegloc()} and {cmd:plegloc()} place their key as
 the same words inside {cmd:legend()}, {cmd:clegend()} and {cmd:plegend()}
 do, after them (a sub-option given in both is read from {cmd:legend()},
@@ -4683,7 +4732,8 @@ the places {cmd:twoway} draws them (measured against {cmd:twoway}'s own
 pictures); see {it:Where labels are drawn} below.  A label runs past the
 plot region, over the axes and their labels, to the edge of the graph, as
 {cmd:twoway} draws it; under {cmd:by()} it stops at its panel's edge,
-where {cmd:twoway}'s runs on over the next panel.  When a pan, a zoom or
+where {cmd:twoway}'s runs on over the next panel.  (See
+{help dash##by_mlabel_edge:item 24} under Differences from twoway.)  When a pan, a zoom or
 a range move takes a point out of the plot region, its label goes with
 it, so no label of a point you cannot see is left over the axes.  These
 options apply to the per-plot specification (not to {cmd:dash build}
@@ -6009,7 +6059,7 @@ for ({cmd:xtick(1500(1)5000)}: 3,501).  Each value is the one
 {cmd:ylabel(-.3(.1).3)}, labels its middle tick 0.
 
 {pstd}
-A default axis, or one labelled {cmd:#}{it:N}, is ticked where Stata's own {cmd:_natscale} and {cmd:_tsnatscale} tick it, asked of Stata over the range each layer draws when {cmd:dash} builds the page; after a filter move the saved page and the served app place {cmd:twoway}'s rule with a fitted model that agrees with Stata on 58-98% of ranges (measured), and a move back to all the data restores Stata's ticks. {cmd:xtick(#}{it:N}{cmd:)} and {cmd:xlabel(minmax)} follow a move the same way. As in {cmd:twoway}, the rows a layer draws include what it evaluates where it draws no point: a {cmd:lowess}, {cmd:qfit}, {cmd:fpfit}, {cmd:lpoly} or {cmd:lpolyci} whose smooth is missing (one or two observations, or a bandwidth that leaves the grid missing) still spans its observations' x on the x axis, and a {cmd:histogram} of no observations runs its y axis from -1 to 1; the other axis is left empty.  A layer with {cmd:range()}, {cmd:recast()} or a date variable spans only the points it draws. Each variable of a layer is read over the layer's own rows, as {cmd:twoway} reads it, whether or not the layer's other variables are there: {cmd:scatter y x} with {cmd:y} missing past observation 20 of 100 labels x 0(20)100, as {cmd:twoway} does, and the {cmd:y} of an observation whose {cmd:x} is missing counts for the y axis -- for every type that draws its own variables, the range and paired-coordinate types too, and for the x of {cmd:lowess}, {cmd:fpfit} and {cmd:fpfitci}; {cmd:lfit}, {cmd:qfit}, {cmd:lpoly} and the {cmd:ci} fits span the observations they fit, and {cmd:mband} and {cmd:mspline} their own curve, as in {cmd:twoway}.
+A default axis, or one labelled {cmd:#}{it:N}, is ticked where Stata's own {cmd:_natscale} and {cmd:_tsnatscale} tick it, asked of Stata over the range each layer draws when {cmd:dash} builds the page; after a filter move the saved page and the served app place {cmd:twoway}'s rule with a fitted model that agrees with Stata on 58-98% of ranges (measured; see {help dash##moved_ticks:item 27} under Differences from twoway), and a move back to all the data restores Stata's ticks. {cmd:xtick(#}{it:N}{cmd:)} and {cmd:xlabel(minmax)} follow a move the same way. As in {cmd:twoway}, the rows a layer draws include what it evaluates where it draws no point: a {cmd:lowess}, {cmd:qfit}, {cmd:fpfit}, {cmd:lpoly} or {cmd:lpolyci} whose smooth is missing (one or two observations, or a bandwidth that leaves the grid missing) still spans its observations' x on the x axis, and a {cmd:histogram} of no observations runs its y axis from -1 to 1; the other axis is left empty.  A layer with {cmd:range()}, {cmd:recast()} or a date variable spans only the points it draws. Each variable of a layer is read over the layer's own rows, as {cmd:twoway} reads it, whether or not the layer's other variables are there: {cmd:scatter y x} with {cmd:y} missing past observation 20 of 100 labels x 0(20)100, as {cmd:twoway} does, and the {cmd:y} of an observation whose {cmd:x} is missing counts for the y axis -- for every type that draws its own variables, the range and paired-coordinate types too, and for the x of {cmd:lowess}, {cmd:fpfit} and {cmd:fpfitci}; {cmd:lfit}, {cmd:qfit}, {cmd:lpoly} and the {cmd:ci} fits span the observations they fit, and {cmd:mband} and {cmd:mspline} their own curve, as in {cmd:twoway}.
 Every count axis is asked so at build -- a {cmd:by()} panel at its own count, {cmd:xmtick(#}{it:N}{cmd:)} and {cmd:xmlabel(#}{it:N}{cmd:)}, a {cmd:histogram}, {cmd:kdensity} or {cmd:function} axis, a fit's grid and band, an immediate layer's and every colour key; {cmd:dash serve} draws the figures once more inside Stata to ask for them, so the served app opens with the same ticks and colour keys.  At most 256 ranges are asked a build; a page rendered outside Stata, and any range past that bound, use the model. A {cmd:histogram}'s bin axis is ticked over its first and last bin midpoints, as {cmd:twoway} ticks it, and spans the bars' edges: {cmd:histogram mpg} labels 15 20 25 30 35 40. {it:Difference from twoway:} the plot-region margin is a fraction of the frame fixed when the page is built, where {cmd:twoway}'s is an absolute size, so a page resized well beyond its built width places the data up to about 1.3% of the plot width from where {cmd:twoway} would at each end (measured below). On an axis with no rule, {cmd:range()} widens the axis but not its ticks, as in {cmd:twoway}: {cmd:yscale(range(0))} on {cmd:mpg} labels 10 20 30 40 over an axis from 0; with {cmd:#}{it:N}, or in a {cmd:by()} graph, the ticks are placed over the data and the range together.
 
 {pstd}
@@ -6994,7 +7044,8 @@ no frame line, as in {cmd:twoway}; {cmd:lalign(outside)} and
 {cmd:style()} is {cmd:tstyle()}.  {cmd:angle()} changes nothing without
 {cmd:box}, as in {cmd:twoway}; with {cmd:box} {cmd:twoway} turns the
 text inside its level box, which {cmd:dash} cannot draw, and the text
-stays level (an open entry in BUGS.md).  On a {cmd:by()} graph a panel's label row takes {cmd:position()},
+stays level (see {help dash##title_angle_box:item 26} under Differences
+from twoway).  On a {cmd:by()} graph a panel's label row takes {cmd:position()},
 {cmd:ring()}, the box colours and {cmd:box}/{cmd:nobox}, as {cmd:twoway}
 places and fills it (see Faceting with {cmd:by()}), and draws
 {cmd:justification()}, {cmd:nobexpand}, {cmd:lwidth()}, {cmd:lpattern()},
