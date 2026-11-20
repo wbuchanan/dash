@@ -27,6 +27,17 @@
 *!        c(tmpdir), on the ado-path for this session only, erased after):
 *!        scatter mpg weight, yline(20): the refline's stroke, lines;
 *!   X01  title("{stSymbol:a} {col 5:x}"): the title's text.
+*! S3 batch 6 (D80) adds, selected alone with MF_ONLY=S3B6:
+*!   K02-K13  scheme files with no #include of a Stata scheme (a comment
+*!        alone; graphsize x and y; graphstyle graph and plotregionstyle
+*!        twoway; an #include of K01's file; plotregionstyle twoway alone;
+*!        the class default graphstyle default; seriesstyle p1; graphstyle
+*!        graph alone), two with one (#include s2color, an #include
+*!        nothing resolves), and K01's file on line and on two plots: rc
+*!        and lines printed;
+*!   X02-X15  {col #:text} at, before and past its column, with a longer
+*!        text, a styled one, no count, counts 255, 256 and 300, and
+*!        {col #} and {dup #:} beside it: the title's text.
 *! The zero- and missing-weight dot (DG-12) is weighted_markers_truth.json
 *! W06_zero/W06_mis: no probe here.
 *! The trailing python: block writes test/fixtures/marker_fidelity_truth.json,
@@ -172,6 +183,58 @@ capture rmdir "`sdir'"
 
 sysuse auto, clear
 _mf_probe X01 twoway scatter mpg weight, title("{stSymbol:a} {col 5:x}")
+}
+
+* ---- S3 batch 6 (D80): scheme files twoway refuses; {col #:text} ----
+if inlist(`"`mf_only'"', "", "S3B6") {
+local sdir "`c(tmpdir)'dash_s3b6_scheme"
+capture mkdir "`sdir'"
+tempname sch
+local K ""
+local K `"`K' "q6k01|color p1 navy" "q6k02|* a comment alone" "q6k03|graphsize x 5.5;graphsize y 4;color p1 navy""'
+local K `"`K' "q6k04|graphstyle graph default;plotregionstyle twoway twoway;color p1 navy" "q6k05|#include q6k01""'
+local K `"`K' "q6k06|#include s2color;color p1 navy" "q6k07|#include q6nosuch;color p1 navy""'
+local K `"`K' "q6k08|plotregionstyle twoway twoway;color p1 navy" "q6k09|graphstyle default;color p1 navy""'
+local K `"`K' "q6k10|seriesstyle p1 p1;color p1 navy" "q6k11|graphstyle graph default;color p1 navy""'
+foreach one of local K {
+    gettoken nm body : one, parse("|")
+    local body = substr(`"`body'"', 2, .)
+    file open `sch' using "`sdir'/scheme-`nm'.scheme", write text replace
+    while `"`body'"' != "" {
+        gettoken ln body : body, parse(";")
+        if `"`ln'"' != ";" file write `sch' `"`ln'"' _n
+    }
+    file close `sch'
+}
+adopath ++ "`sdir'"
+sysuse auto, clear
+foreach i in 02 03 04 05 06 07 08 09 10 11 {
+    _mf_probe K`i' twoway scatter mpg weight, scheme(q6k`i')
+}
+_mf_probe K12 twoway line mpg weight, scheme(q6k01)
+_mf_probe K13 twoway scatter mpg weight || line mpg weight, scheme(q6k01)
+adopath - "`sdir'"
+foreach one of local K {
+    gettoken nm body : one, parse("|")
+    capture erase "`sdir'/scheme-`nm'.scheme"
+}
+capture rmdir "`sdir'"
+
+sysuse auto, clear
+_mf_probe X02 twoway scatter mpg weight, title("{col 5:x}")
+_mf_probe X03 twoway scatter mpg weight, title("a{col 5:x}b")
+_mf_probe X04 twoway scatter mpg weight, title("abcdefghij{col 5:x}")
+_mf_probe X05 twoway scatter mpg weight, title("a{col 10:xy}b")
+_mf_probe X06 twoway scatter mpg weight, title("a{col 5:xyz}b")
+_mf_probe X07 twoway scatter mpg weight, title("a{col:x}b")
+_mf_probe X08 twoway scatter mpg weight, title("a{col 300:x}b")
+_mf_probe X09 twoway scatter mpg weight, title("a{col 5:{bf:x}y}b")
+_mf_probe X10 twoway scatter mpg weight, title("a {col 20:x} b")
+_mf_probe X11 twoway scatter mpg weight, title("a{col 5}x")
+_mf_probe X12 twoway scatter mpg weight, title("a{dup 2:x}b")
+_mf_probe X13 twoway scatter mpg weight, title("a{col 255:x}b")
+_mf_probe X14 twoway scatter mpg weight, title("a{col 256:x}b")
+_mf_probe X15 twoway scatter mpg weight, title("a{col 4:xy}b")
 }
 
 file close ${MF_REG}
@@ -330,6 +393,13 @@ if mf_only in ("", "PT15"):
                                          if e["kind"] == "circle"})}
     out["X01"] = {"rc": rcs["X01"], "texts": texts("X01"),
                   "lines": lines_printed("X01")}
+
+if mf_only in ("", "S3B6"):
+    for k in ["K%02d" % i for i in range(2, 14)]:
+        out[k] = {"rc": rcs[k], "lines": lines_printed(k)}
+    for k in ["X%02d" % i for i in range(2, 16)]:
+        out[k] = {"rc": rcs[k], "texts": texts(k),
+                  "lines": lines_printed(k)}
 
 with open(dest, "w", encoding="utf-8") as fh:
     json.dump(out, fh, indent=1, sort_keys=True)

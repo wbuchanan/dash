@@ -142,6 +142,13 @@ real scalar _hc_theme(string scalar src, string scalar dst, string scalar bg)
     }
     _unlink(dst)
     fh = fopen(dst, "w")
+    // Flipped (S3 batch 6, D80): the copy includes s1rcolor first, so it
+    // is a scheme twoway draws; a file with none of graphstyle graph,
+    // graphstyle, plotregionstyle twoway and plotregionstyle and no
+    // #include of a Stata scheme is refused as twoway refuses it
+    // (marker_fidelity_truth.json K01-K13).  The translation's lines that
+    // follow override it with the same values.
+    fput(fh, "#include s1rcolor")
     for (i = 1; i <= rows(L); i++) fput(fh, L[i])
     fclose(fh)
     return(n)

@@ -865,3 +865,62 @@ class TestTheHelp:
                 "browser library takes whole pixels), so {cmd:dot} and "
                 "{cmd:tight_dot} are coarser than {cmd:twoway}'s"
                 ) in flat[i:j]
+
+
+# ---------------------------------------------------------------------------
+# S3 batch 6 (D80): a scheme file twoway refuses
+# ---------------------------------------------------------------------------
+
+#: twoway's lines for a scheme with none of the four style keys
+#: (marker_fidelity_truth.json K01, MF_ONLY=S3B6 K02-K13).
+_K_NOTES = [
+    "(note:  graphstyle graph not found in scheme, default attributes used)",
+    "(note:  graphstyle not found in scheme, default attributes used)",
+    "(note:  plotregionstyle twoway not found in scheme, default attributes "
+    "used)",
+    "(note:  plotregionstyle not found in scheme, default attributes used)",
+    "option seriesid() not allowed"]
+
+
+class TestSchemeRefusal:
+    """K01 "color p1 navy", K02 a comment, K03 graphsize x and y, K05 an
+    #include of K01's file, K10 seriesstyle p1, and K01's file on line
+    (K12) and two plots (K13): twoway prints the same four notes, once,
+    and stops, r(198); K06 #include s2color and K07 an #include nothing
+    resolves draw.  dash.ado refuses the first kind in those words
+    (_dash_scheme_lacks; test_custom_scheme.cscript SP-09 runs both)."""
+
+    @pytest.mark.parametrize("key", ["K01", "K02", "K03", "K05", "K10",
+                                     "K12", "K13"])
+    def test_twoway_refuses(self, key):
+        assert TRUTH[key]["rc"] == 198
+        assert TRUTH[key]["lines"] == _K_NOTES
+
+    def test_twoway_draws_an_include(self):
+        assert (TRUTH["K06"]["rc"], TRUTH["K06"]["lines"]) == (0, [])
+        assert TRUTH["K07"]["rc"] == 0
+        assert TRUTH["K07"]["lines"] == [
+            "(note: scheme q6nosuch not found, using s2color)"]
+
+    def test_a_partial_file_is_refused_after_other_notes(self):
+        """K04, K08, K09, K11: a file with some of the four keys; twoway
+        refuses it after other notes, which dash does not repeat."""
+        for key in ("K04", "K08", "K09", "K11"):
+            assert TRUTH[key]["rc"] == 198
+            assert TRUTH[key]["lines"][-1] == _K_NOTES[-1]
+            assert TRUTH[key]["lines"][:-1] != _K_NOTES[:-1]
+
+    def test_dash_prints_twoways_lines(self):
+        with open(os.path.join(os.path.dirname(__file__), "..", "dash.ado"),
+                  encoding="utf-8") as fh:
+            ado = fh.read()
+        m = re.search(r'foreach _sfk in (.*?) \{\n\s*mata: _dash_note\("'
+                      r"`_sfk' (not found in scheme, default attributes "
+                      r'used)", "", ""\)\n\s*\}\n\s*display as error '
+                      r'"(option seriesid\(\) not allowed)"\n\s*exit 198',
+                      ado)
+        assert m, "dash.ado's scheme refusal is not where it was"
+        keys = re.findall(r'"([^"]+)"|(\S+)', m.group(1))
+        keys = [a or b for a, b in keys]
+        assert ["(note:  %s %s)" % (k, m.group(2)) for k in keys] + [
+            m.group(3)] == _K_NOTES

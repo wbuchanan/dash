@@ -978,6 +978,8 @@ COVERAGE = {
                                "test_option_validation.cscript:U33-09"),
         # WP-30 S34 (P1.25b): Stata's scheme lookup along the ado-path (P1.25 part b, M7)
         "_dash_scheme_dirs_json": ("test_wp30_truth.cscript:SP-18", "test_custom_scheme.cscript:SP-04"),
+        # S3 batch 6 (D80): a scheme file twoway refuses
+        "_dash_scheme_lacks": ("test_custom_scheme.cscript:SP-09",),
         # WP-30 S38 (P1.20a): plotregion()/graphregion() styling (P1.20 part a)
         "_dash_rep_region": ("test_twoway_option_parity.cscript:RS-12",),
         "_dash_rep_region_word": ("test_twoway_option_parity.cscript:RS-10",),

@@ -44,6 +44,11 @@
 *!       a backtick, dollar sign, double quote or control character is
 *!       skipped.
 *!
+*!   _dash_scheme_lacks(path, shipped, depth)
+*!       1 when a scheme file and its #include chain hold none of the four
+*!       style keys twoway's graph reads first and include no scheme Stata
+*!       ships, so twoway refuses it (S3 batch 6, D80); else 0.
+*!
 *!   _dash_text_args(nlead, ntail, optnum)
 *!       A program's `0' read by value: its first nlead and last ntail
 *!       arguments (dash's own words) into _dash_a1, _dash_a2, ..., their
@@ -1050,6 +1055,84 @@ string scalar _dash_scheme_dirs_json()
         n++
     }
     return("[" + out + "]")
+}
+
+// _dash_scheme_lacks(path, shipped, depth) -- whether twoway refuses the
+// scheme file at path (S3 batch 6, D80; test/fixtures/
+// marker_fidelity_truth.json K01-K13).
+//
+// twoway's graph looks up graphstyle graph, then the class default
+// graphstyle (a two-word line), then plotregionstyle twoway and the class
+// default plotregionstyle; a scheme with none of the four -- "color p1
+// navy" alone, a comment alone, graphsize x and y, seriesstyle p1, or an
+// #include of such a file -- prints the four "not found in scheme" notes
+// and stops, "option seriesid() not allowed", r(198), on every plot type
+// and once for several plots.  The file is read as the renderer reads it:
+// a line's words split on blanks, a quoted word one word, a line starting
+// * or // a comment.  An #include of a scheme Stata ships (shipped, the
+// names _dash_shipped_schemes lists), of a name findfile does not find (or
+// a path), which Stata reads as s2color, or nested 32 files deep, is a
+// whole scheme: 0.  A file that cannot be opened or holds more than
+// 1,048,576 bytes, which the renderer does not read, is 0.  A scheme that
+// holds one of the keys but not the rest twoway also refuses, after other
+// notes (K04, K08, K09, K11); dash draws it.  Returns 1 or 0.
+real scalar _dash_scheme_lacks(string scalar path, string scalar shipped,
+                               real scalar depth)
+{
+    real scalar      fh, size, n
+    string scalar    line, nm, base, ff
+    string rowvector t
+
+    if (depth >= 32) return(0)
+    fh = _fopen(path, "r")
+    if (fh < 0) return(0)
+    fseek(fh, 0, 1)
+    size = ftell(fh)
+    if (size > 1048576) {
+        fclose(fh)
+        return(0)
+    }
+    fseek(fh, 0, -1)
+    n = 0
+    while ((line = fget(fh)) != J(0, 0, "")) {
+        if (++n > 100000) break
+        line = strtrim(subinstr(line, char(9), " "))
+        if (line == "" | substr(line, 1, 1) == "*" | substr(line, 1, 2) == "//") continue
+        t = tokens(line)
+        if (cols(t) < 2) continue
+        if (t[1] == "#include") {
+            nm = strtrim(substr(line, 9, .))
+            base = strlower(nm)
+            if (substr(base, -7, .) == ".scheme") base = substr(base, 1, strlen(base) - 7)
+            if (anyof(tokens(shipped), base)) {
+                fclose(fh)
+                return(0)
+            }
+            ff = ""
+            if (!strpos(nm, "/") & !strpos(nm, char(92)) & !strpos(nm, ":") &
+                !strpos(nm, "..") & !strpos(nm, char(34)) & !strpos(nm, char(96)) &
+                !strpos(nm, char(36)) & !ustrregexm(nm, "[\s\p{Cc}]")) {
+                ff = findfile("scheme-" + nm + ".scheme")
+                if (ff == "") ff = findfile(nm + ".scheme")
+            }
+            if (ff == "") {
+                fclose(fh)
+                return(0)
+            }
+            if (!_dash_scheme_lacks(ff, shipped, depth + 1)) {
+                fclose(fh)
+                return(0)
+            }
+            continue
+        }
+        if ((t[1] == "graphstyle" & (cols(t) == 2 | t[2] == "graph")) |
+            (t[1] == "plotregionstyle" & (cols(t) == 2 | t[2] == "twoway"))) {
+            fclose(fh)
+            return(0)
+        }
+    }
+    fclose(fh)
+    return(1)
 }
 
 // _dash_text_args(nlead, ntail, optnum) -- a program's arguments read by

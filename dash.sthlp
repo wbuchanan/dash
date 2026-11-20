@@ -8155,6 +8155,23 @@ and skipped.
 
 {pstd}
 {ul:A name that resolves to nothing.}  On a graph -- the one-line form, a
+{pstd}
+{ul:A file {cmd:twoway} refuses.}  On a graph, a scheme file of yours that
+holds none of {cmd:graphstyle graph}, a two-word {cmd:graphstyle} line,
+{cmd:plotregionstyle twoway} and a two-word {cmd:plotregionstyle} line, and
+includes no scheme Stata ships -- {cmd:color p1 navy} alone, with no
+{cmd:#include}, or a file that includes only such a file -- is refused as
+{cmd:twoway} refuses it: its four notes,
+{cmd:(note:  graphstyle graph not found in scheme, default attributes used)}
+and the same for {cmd:graphstyle}, {cmd:plotregionstyle twoway} and
+{cmd:plotregionstyle}, then {cmd:option seriesid() not allowed}, r(198).
+A file that holds some of those four lines but not every one {cmd:twoway}
+needs, which {cmd:twoway} refuses after other notes, is drawn, and so is
+any file given to {cmd:dash build}'s and {cmd:dash serve}'s
+{cmd:scheme()}, which have no {cmd:twoway} counterpart.  Start a scheme of
+your own with {cmd:#include s2color}, or another shipped scheme, and write
+your changes below it.
+
 registered graph, a layer's own {cmd:scheme()} -- a {cmd:scheme()} that
 is neither a shipped scheme, a {cmd:theme()} name nor a scheme Stata
 finds is drawn in {cmd:s2color} with {cmd:twoway}'s note,

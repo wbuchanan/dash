@@ -84,6 +84,15 @@
 *!   SP-07  scheme-sp07.scheme of 1,048,577 bytes: rc 0, one note "larger
 *!          than 1,048,576 bytes", s2color drawn
 *!   SP-08  scheme(dash-s2color) with no working-directory file: rc 0, the note (ST-16)
+*!   SP-09  S3 batch 6 (D80): a scheme file with none of graphstyle graph,
+*!          graphstyle, plotregionstyle twoway and plotregionstyle and no
+*!          #include of a Stata scheme ("color p1 navy" alone, a comment
+*!          alone, seriesstyle p1, an #include of such a file, a dash-
+*!          name) is refused on a graph as twoway refuses it: its four
+*!          "not found in scheme" notes once, "option seriesid() not
+*!          allowed", r(198), on scatter, line and two plots; twoway is
+*!          run on each file too; #include s2color and an #include
+*!          nothing resolves draw, rc 0; dash build's scheme() draws it
 *!   CQ-01  scheme(myquoted) (s1rcolor with `color background "255 0 0"')
 *!          rc 0, no note, q1.html carries #ff0000 (WP-28 GAPS2 D1)
 *!   CQ-02  the same with `color background "255 0 0 %50"' (myquoted50)
@@ -157,6 +166,13 @@ real scalar _cs_write_theme(string scalar src, string scalar dst)
     }
     _unlink(dst)
     fh = fopen(dst, "w")
+    // Flipped (S3 batch 6, D80): the copy includes s1rcolor first, so it
+    // is a scheme twoway draws; a file with none of graphstyle graph,
+    // graphstyle, plotregionstyle twoway and plotregionstyle and no
+    // #include of a Stata scheme is refused as twoway refuses it
+    // (marker_fidelity_truth.json K01-K13).  The translation's lines that
+    // follow override it with the same values.
+    fput(fh, "#include s1rcolor")
     for (i = 1; i <= rows(L); i++) fput(fh, L[i])
     fclose(fh)
     return(n)
@@ -188,6 +204,13 @@ real scalar _cs_write_quoted(string scalar src, string scalar dst,
     }
     _unlink(dst)
     fh = fopen(dst, "w")
+    // Flipped (S3 batch 6, D80): the copy includes s1rcolor first, so it
+    // is a scheme twoway draws; a file with none of graphstyle graph,
+    // graphstyle, plotregionstyle twoway and plotregionstyle and no
+    // #include of a Stata scheme is refused as twoway refuses it
+    // (marker_fidelity_truth.json K01-K13).  The translation's lines that
+    // follow override it with the same values.
+    fput(fh, "#include s1rcolor")
     for (i = 1; i <= rows(L); i++) fput(fh, L[i])
     if (extra != "") fput(fh, extra)
     fclose(fh)
@@ -873,13 +896,68 @@ _cs_expect SP-08 "(`rc' == 0)" "rc `rc' (expected 0)"
 _cs_log SP-08 "`lg'" "(note: scheme dash-s2color not found, using s2color)" 1
 _cs_done SP-08 "scheme(dash-s2color) with no working-directory file is not found, s2color drawn with twoway's note: dash- names stay working-directory only"
 
+// SP-09 (S3 batch 6, D80): scheme files twoway refuses
+// (marker_fidelity_truth.json K01-K13).
+local sp9n `""graphstyle graph not found in scheme, default attributes used" "graphstyle not found in scheme, default attributes used" "plotregionstyle twoway not found in scheme, default attributes used" "plotregionstyle not found in scheme, default attributes used""'
+foreach one in "scheme-sp9a.scheme|color p1 navy" "scheme-sp9b.scheme|* a comment alone" ///
+    "scheme-sp9c.scheme|seriesstyle p1 p1;color p1 navy" "scheme-sp9d.scheme|#include sp9a" ///
+    "dash-sp9e.scheme|color p1 navy" "scheme-sp9f.scheme|#include s2color;color p1 navy" ///
+    "scheme-sp9g.scheme|#include sp9nosuch;color p1 navy" {
+    gettoken f body : one, parse("|")
+    local body = substr(`"`body'"', 2, .)
+    file open `spfh' using "`cs_dir'/`f'", write text replace
+    while `"`body'"' != "" {
+        gettoken ln body : body, parse(";")
+        if `"`ln'"' != ";" file write `spfh' `"`ln'"' _n
+    }
+    file close `spfh'
+}
+foreach c in "sp9a|scatter mpg weight" "sp9b|scatter mpg weight" "sp9c|scatter mpg weight" ///
+    "sp9d|scatter mpg weight" "dash-sp9e|scatter mpg weight" "sp9a|line mpg weight" ///
+    "sp9a|(scatter mpg weight) (line mpg weight)" {
+    gettoken nm cmd : c, parse("|")
+    local cmd = substr(`"`cmd'"', 2, .)
+    local tcmd = subinstr(subinstr(`"`cmd'"', ") (", " || ", .), "(", "", .)
+    local tcmd = subinstr(`"`tcmd'"', ")", "", .)
+    _cs_run "" `"twoway `tcmd', scheme(`nm')"'
+    local trc = r(rc)
+    local tlg "`c(tmpdir)'dash_cs_sp9t.log"
+    copy "`r(logfile)'" "`tlg'", replace
+    capture erase "a.html"
+    _cs_run "" `"dash `cmd', scheme(`nm') saving(a.html, replace)"'
+    local rc = r(rc)
+    local lg `"`r(logfile)'"'
+    _cs_expect SP-09 "(`trc' == 198 & `rc' == 198)" "`nm' `cmd': twoway rc `trc', dash rc `rc' (expected 198)"
+    foreach nd of local sp9n {
+        _cs_log SP-09 "`tlg'" "(note:  `nd')" 1
+        _cs_log SP-09 "`lg'" "(note:  `nd')" 1
+    }
+    _cs_log SP-09 "`tlg'" "option seriesid() not allowed" 1
+    _cs_log SP-09 "`lg'" "option seriesid() not allowed" 1
+    _cs_notes SP-09 "`lg'" 4
+    capture erase "`tlg'"
+}
+_cs_run "" `"dash scatter mpg weight, scheme(sp9f) saving(a.html, replace)"'
+local rc = r(rc)
+_cs_expect SP-09 "(`rc' == 0)" "#include s2color: rc `rc' (expected 0)"
+_cs_notes SP-09 "`r(logfile)'" 0
+_cs_run "" `"dash scatter mpg weight, scheme(sp9g) saving(a.html, replace)"'
+local rc = r(rc)
+local lg `"`r(logfile)'"'
+_cs_expect SP-09 "(`rc' == 0)" "an #include nothing resolves: rc `rc' (expected 0)"
+_cs_log SP-09 "`lg'" "(note: scheme sp9nosuch not found, using s2color)" 1
+_cs_run `"dash scatter mpg weight, name(g)"' `"dash build, saving(b.html) scheme(sp9a) replace"'
+local rc = r(rc)
+_cs_expect SP-09 "(`rc' == 0)" "dash build, scheme(sp9a): rc `rc' (expected 0)"
+_cs_done SP-09 "a scheme file twoway refuses is refused on a graph in twoway's words and rc; one it draws is drawn"
+
 // ----------------------------------------------------------------
 // Restore the session, leave the working directory as it was found
 // ----------------------------------------------------------------
 capture set scheme `cs_scheme0'
 capture dash clear
 cd "`cs_home'"
-foreach f in a.html b.html c.html c15.py cs15inc.scheme mytheme.scheme scheme-zzdashtest.scheme q1.html q2.html q3.html myquoted.scheme myquoted50.scheme myp1.scheme w33s.scheme w33m.scheme sub/scheme-x.scheme "scheme-my theme.scheme" scheme-sp03.scheme personal/scheme-_SP04_.scheme plus/s/scheme-sp05.scheme add6/scheme-sp06.scheme out/x.scheme scheme-sp07.scheme {
+foreach f in a.html b.html c.html c15.py cs15inc.scheme mytheme.scheme scheme-zzdashtest.scheme q1.html q2.html q3.html myquoted.scheme myquoted50.scheme myp1.scheme w33s.scheme w33m.scheme sub/scheme-x.scheme "scheme-my theme.scheme" scheme-sp03.scheme personal/scheme-_SP04_.scheme plus/s/scheme-sp05.scheme add6/scheme-sp06.scheme out/x.scheme scheme-sp07.scheme scheme-sp9a.scheme scheme-sp9b.scheme scheme-sp9c.scheme scheme-sp9d.scheme dash-sp9e.scheme scheme-sp9f.scheme scheme-sp9g.scheme {
     capture erase "`cs_dir'/`f'"
 }
 foreach d in sub personal plus/s plus add6 out {

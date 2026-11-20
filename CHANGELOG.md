@@ -1188,6 +1188,11 @@ and now matches Stata.
   twoway's may be missing (help item 11), so there twoway may leave out a
   point of the line dash draws. `area`'s `nodropbase` was already drawn as
   twoway draws it, closed on the chord with no drop to the base.
+- Fixed (D80 batch 6): on a graph, a scheme file of yours that holds none of
+  the four style lines twoway's graph reads first and includes no shipped
+  scheme (`color p1 navy` alone, with no `#include`) is refused as twoway
+  refuses it: its four "not found in scheme" notes, then "option seriesid()
+  not allowed", r(198). dash drew the graph and said nothing.
 
 ### New in WP-51
 

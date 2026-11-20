@@ -514,7 +514,7 @@ program define _dash_require_mata
         _dash_rightmost_keep ///
         _dash_extract_hover_vars ///
         _dash_filter_refusal _dash_filter_setvars _dash_has_name_opt ///
-        _dash_seg_by _dash_is_digits _dash_item_globals _dash_json_get_str _dash_json_str_args _dash_scheme_dirs_json ///
+        _dash_seg_by _dash_is_digits _dash_item_globals _dash_json_get_str _dash_json_str_args _dash_scheme_dirs_json _dash_scheme_lacks ///
         _dash_kpi_pctile _dash_json_escape _dash_dp_format _dash_path_badchar _dash_cmd_metachar ///
         _dash_layout_cells _dash_layout_refusal _dash_link_refusal _dash_tabs_refusal _dash_tabs_unwrap ///
         _dash_legend_first_refusal _dash_bare_string_refusal _dash_stray_quote_refusal ///
@@ -5506,6 +5506,27 @@ program define _dash_validate_value, rclass
                     }
                 }
                 if !_rc local hit = 1
+                // S3 batch 6 (D80): on a graph, a file of yours that holds
+                // none of the four style keys twoway's graph reads first and
+                // includes no scheme Stata ships is refused as twoway
+                // refuses it -- its four notes, then "option seriesid() not
+                // allowed", r(198) (marker_fidelity_truth.json K01-K13;
+                // _dash_scheme_lacks).  dash build's and dash serve's
+                // scheme() have no twoway counterpart and draw it.
+                if `hit' & "`p1'" != "strict" {
+                    if substr(scalar(`L'), 1, 5) == "dash-" {
+                        mata: st_local("_sfp", pathjoin(c("pwd"), st_local("tv") + (substr(strlower(st_local("tv")), -7, .) == ".scheme" ? "" : ".scheme")))
+                    }
+                    else mata: st_local("_sfp", st_global("r(fn)"))
+                    mata: st_local("_sfl", strofreal(_dash_scheme_lacks(st_local("_sfp"), st_local("_dash_schemes"), 0)))
+                    if `_sfl' {
+                        foreach _sfk in "graphstyle graph" graphstyle "plotregionstyle twoway" plotregionstyle {
+                            mata: _dash_note("`_sfk' not found in scheme, default attributes used", "", "")
+                        }
+                        display as error "option seriesid() not allowed"
+                        exit 198
+                    }
+                }
             }
         }
         // WP-45 ST-16: on a graph (the rule table's scheme=scheme, p1

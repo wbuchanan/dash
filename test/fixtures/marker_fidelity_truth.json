@@ -1178,6 +1178,247 @@
   ],
   "rc": 0
  },
+ "K02": {
+  "lines": [
+   "(note:  graphstyle graph not found in scheme, default attributes used)",
+   "(note:  graphstyle not found in scheme, default attributes used)",
+   "(note:  plotregionstyle twoway not found in scheme, default attributes used)",
+   "(note:  plotregionstyle not found in scheme, default attributes used)",
+   "option seriesid() not allowed"
+  ],
+  "rc": 198
+ },
+ "K03": {
+  "lines": [
+   "(note:  graphstyle graph not found in scheme, default attributes used)",
+   "(note:  graphstyle not found in scheme, default attributes used)",
+   "(note:  plotregionstyle twoway not found in scheme, default attributes used)",
+   "(note:  plotregionstyle not found in scheme, default attributes used)",
+   "option seriesid() not allowed"
+  ],
+  "rc": 198
+ },
+ "K04": {
+  "lines": [
+   "(note:  areastyle graph not found in scheme, default attributes used)",
+   "(note:  areastyle not found in scheme, default attributes used)",
+   "(note:  areastyle inner_graph not found in scheme, default attributes used)",
+   "(note:  areastyle not found in scheme, default attributes used)",
+   "(note:  clockdir title_position not found in scheme, default attributes used)",
+   "(note:  clockdir not found in scheme, default attributes used)",
+   "(note:  yesno title_span not found in scheme, default attributes used)",
+   "(note:  yesno not found in scheme, default attributes used)",
+   "(note:  clockdir subtitle_position not found in scheme, default attributes used)",
+   "(note:  clockdir not found in scheme, default attributes used)",
+   "(note:  yesno subtitle_span not found in scheme, default attributes used)",
+   "(note:  yesno not found in scheme, default attributes used)",
+   "(note:  clockdir caption_position not found in scheme, default attributes used)",
+   "(note:  clockdir not found in scheme, default attributes used)",
+   "(note:  yesno caption_span not found in scheme, default attributes used)",
+   "(note:  yesno not found in scheme, default attributes used)",
+   "(note:  clockdir note_position not found in scheme, default attributes used)",
+   "(note:  clockdir not found in scheme, default attributes used)",
+   "(note:  yesno note_span not found in scheme, default attributes used)",
+   "(note:  yesno not found in scheme, default attributes used)",
+   "(note:  clockdir legend_position not found in scheme, default attributes used)",
+   "(note:  clockdir not found in scheme, default attributes used)",
+   "(note:  yesno legend_span not found in scheme, default attributes used)",
+   "(note:  yesno not found in scheme, default attributes used)",
+   "(note:  clockdir zyx2legend_position not found in scheme, default attributes used)",
+   "(note:  clockdir not found in scheme, default attributes used)",
+   "(note:  yesno zyx2legend_span not found in scheme, default attributes used)",
+   "(note:  yesno not found in scheme, default attributes used)",
+   "(note:  yesno alt_xaxes not found in scheme, default attributes used)",
+   "(note:  yesno not found in scheme, default attributes used)",
+   "(note:  yesno alt_yaxes not found in scheme, default attributes used)",
+   "(note:  yesno not found in scheme, default attributes used)",
+   "(note:  yesno x2axis_ontop not found in scheme, default attributes used)",
+   "(note:  yesno not found in scheme, default attributes used)",
+   "(note:  yesno y2axis_onright not found in scheme, default attributes used)",
+   "(note:  yesno not found in scheme, default attributes used)",
+   "(note:  compass2dir graph_aspect not found in scheme, default attributes used)",
+   "(note:  compass2dir not found in scheme, default attributes used)",
+   "(note:  yesno adj_xmargins not found in scheme, default attributes used)",
+   "(note:  yesno not found in scheme, default attributes used)",
+   "(note:  yesno adj_ymargins not found in scheme, default attributes used)",
+   "(note:  yesno not found in scheme, default attributes used)",
+   "(note:  plotregionstyle graph not found in scheme, default attributes used)",
+   "(note:  plotregionstyle not found in scheme, default attributes used)",
+   "(note:  areastyle twoway_plotregion not found in scheme, default attributes used)",
+   "(note:  areastyle not found in scheme, default attributes used)",
+   "(note:  areastyle twoway_iplotregion not found in scheme, default attributes used)",
+   "(note:  areastyle not found in scheme, default attributes used)",
+   "option seriesid() not allowed"
+  ],
+  "rc": 198
+ },
+ "K05": {
+  "lines": [
+   "(note:  graphstyle graph not found in scheme, default attributes used)",
+   "(note:  graphstyle not found in scheme, default attributes used)",
+   "(note:  plotregionstyle twoway not found in scheme, default attributes used)",
+   "(note:  plotregionstyle not found in scheme, default attributes used)",
+   "option seriesid() not allowed"
+  ],
+  "rc": 198
+ },
+ "K06": {
+  "lines": [],
+  "rc": 0
+ },
+ "K07": {
+  "lines": [
+   "(note: scheme q6nosuch not found, using s2color)"
+  ],
+  "rc": 0
+ },
+ "K08": {
+  "lines": [
+   "(note:  graphstyle graph not found in scheme, default attributes used)",
+   "(note:  graphstyle not found in scheme, default attributes used)",
+   "(note:  areastyle twoway_plotregion not found in scheme, default attributes used)",
+   "(note:  areastyle not found in scheme, default attributes used)",
+   "(note:  areastyle twoway_iplotregion not found in scheme, default attributes used)",
+   "(note:  areastyle not found in scheme, default attributes used)",
+   "option seriesid() not allowed"
+  ],
+  "rc": 198
+ },
+ "K09": {
+  "lines": [
+   "(note:  graphstyle graph not found in scheme, default attributes used)",
+   "(note:  areastyle graph not found in scheme, default attributes used)",
+   "(note:  areastyle not found in scheme, default attributes used)",
+   "(note:  areastyle inner_graph not found in scheme, default attributes used)",
+   "(note:  areastyle not found in scheme, default attributes used)",
+   "(note:  clockdir title_position not found in scheme, default attributes used)",
+   "(note:  clockdir not found in scheme, default attributes used)",
+   "(note:  yesno title_span not found in scheme, default attributes used)",
+   "(note:  yesno not found in scheme, default attributes used)",
+   "(note:  clockdir subtitle_position not found in scheme, default attributes used)",
+   "(note:  clockdir not found in scheme, default attributes used)",
+   "(note:  yesno subtitle_span not found in scheme, default attributes used)",
+   "(note:  yesno not found in scheme, default attributes used)",
+   "(note:  clockdir caption_position not found in scheme, default attributes used)",
+   "(note:  clockdir not found in scheme, default attributes used)",
+   "(note:  yesno caption_span not found in scheme, default attributes used)",
+   "(note:  yesno not found in scheme, default attributes used)",
+   "(note:  clockdir note_position not found in scheme, default attributes used)",
+   "(note:  clockdir not found in scheme, default attributes used)",
+   "(note:  yesno note_span not found in scheme, default attributes used)",
+   "(note:  yesno not found in scheme, default attributes used)",
+   "(note:  clockdir legend_position not found in scheme, default attributes used)",
+   "(note:  clockdir not found in scheme, default attributes used)",
+   "(note:  yesno legend_span not found in scheme, default attributes used)",
+   "(note:  yesno not found in scheme, default attributes used)",
+   "(note:  clockdir zyx2legend_position not found in scheme, default attributes used)",
+   "(note:  clockdir not found in scheme, default attributes used)",
+   "(note:  yesno zyx2legend_span not found in scheme, default attributes used)",
+   "(note:  yesno not found in scheme, default attributes used)",
+   "(note:  yesno alt_xaxes not found in scheme, default attributes used)",
+   "(note:  yesno not found in scheme, default attributes used)",
+   "(note:  yesno alt_yaxes not found in scheme, default attributes used)",
+   "(note:  yesno not found in scheme, default attributes used)",
+   "(note:  yesno x2axis_ontop not found in scheme, default attributes used)",
+   "(note:  yesno not found in scheme, default attributes used)",
+   "(note:  yesno y2axis_onright not found in scheme, default attributes used)",
+   "(note:  yesno not found in scheme, default attributes used)",
+   "(note:  compass2dir graph_aspect not found in scheme, default attributes used)",
+   "(note:  compass2dir not found in scheme, default attributes used)",
+   "(note:  yesno adj_xmargins not found in scheme, default attributes used)",
+   "(note:  yesno not found in scheme, default attributes used)",
+   "(note:  yesno adj_ymargins not found in scheme, default attributes used)",
+   "(note:  yesno not found in scheme, default attributes used)",
+   "(note:  plotregionstyle graph not found in scheme, default attributes used)",
+   "(note:  plotregionstyle not found in scheme, default attributes used)",
+   "(note:  plotregionstyle twoway not found in scheme, default attributes used)",
+   "(note:  plotregionstyle not found in scheme, default attributes used)",
+   "option seriesid() not allowed"
+  ],
+  "rc": 198
+ },
+ "K10": {
+  "lines": [
+   "(note:  graphstyle graph not found in scheme, default attributes used)",
+   "(note:  graphstyle not found in scheme, default attributes used)",
+   "(note:  plotregionstyle twoway not found in scheme, default attributes used)",
+   "(note:  plotregionstyle not found in scheme, default attributes used)",
+   "option seriesid() not allowed"
+  ],
+  "rc": 198
+ },
+ "K11": {
+  "lines": [
+   "(note:  areastyle graph not found in scheme, default attributes used)",
+   "(note:  areastyle not found in scheme, default attributes used)",
+   "(note:  areastyle inner_graph not found in scheme, default attributes used)",
+   "(note:  areastyle not found in scheme, default attributes used)",
+   "(note:  clockdir title_position not found in scheme, default attributes used)",
+   "(note:  clockdir not found in scheme, default attributes used)",
+   "(note:  yesno title_span not found in scheme, default attributes used)",
+   "(note:  yesno not found in scheme, default attributes used)",
+   "(note:  clockdir subtitle_position not found in scheme, default attributes used)",
+   "(note:  clockdir not found in scheme, default attributes used)",
+   "(note:  yesno subtitle_span not found in scheme, default attributes used)",
+   "(note:  yesno not found in scheme, default attributes used)",
+   "(note:  clockdir caption_position not found in scheme, default attributes used)",
+   "(note:  clockdir not found in scheme, default attributes used)",
+   "(note:  yesno caption_span not found in scheme, default attributes used)",
+   "(note:  yesno not found in scheme, default attributes used)",
+   "(note:  clockdir note_position not found in scheme, default attributes used)",
+   "(note:  clockdir not found in scheme, default attributes used)",
+   "(note:  yesno note_span not found in scheme, default attributes used)",
+   "(note:  yesno not found in scheme, default attributes used)",
+   "(note:  clockdir legend_position not found in scheme, default attributes used)",
+   "(note:  clockdir not found in scheme, default attributes used)",
+   "(note:  yesno legend_span not found in scheme, default attributes used)",
+   "(note:  yesno not found in scheme, default attributes used)",
+   "(note:  clockdir zyx2legend_position not found in scheme, default attributes used)",
+   "(note:  clockdir not found in scheme, default attributes used)",
+   "(note:  yesno zyx2legend_span not found in scheme, default attributes used)",
+   "(note:  yesno not found in scheme, default attributes used)",
+   "(note:  yesno alt_xaxes not found in scheme, default attributes used)",
+   "(note:  yesno not found in scheme, default attributes used)",
+   "(note:  yesno alt_yaxes not found in scheme, default attributes used)",
+   "(note:  yesno not found in scheme, default attributes used)",
+   "(note:  yesno x2axis_ontop not found in scheme, default attributes used)",
+   "(note:  yesno not found in scheme, default attributes used)",
+   "(note:  yesno y2axis_onright not found in scheme, default attributes used)",
+   "(note:  yesno not found in scheme, default attributes used)",
+   "(note:  compass2dir graph_aspect not found in scheme, default attributes used)",
+   "(note:  compass2dir not found in scheme, default attributes used)",
+   "(note:  yesno adj_xmargins not found in scheme, default attributes used)",
+   "(note:  yesno not found in scheme, default attributes used)",
+   "(note:  yesno adj_ymargins not found in scheme, default attributes used)",
+   "(note:  yesno not found in scheme, default attributes used)",
+   "(note:  plotregionstyle graph not found in scheme, default attributes used)",
+   "(note:  plotregionstyle not found in scheme, default attributes used)",
+   "(note:  plotregionstyle twoway not found in scheme, default attributes used)",
+   "(note:  plotregionstyle not found in scheme, default attributes used)",
+   "option seriesid() not allowed"
+  ],
+  "rc": 198
+ },
+ "K12": {
+  "lines": [
+   "(note:  graphstyle graph not found in scheme, default attributes used)",
+   "(note:  graphstyle not found in scheme, default attributes used)",
+   "(note:  plotregionstyle twoway not found in scheme, default attributes used)",
+   "(note:  plotregionstyle not found in scheme, default attributes used)",
+   "option seriesid() not allowed"
+  ],
+  "rc": 198
+ },
+ "K13": {
+  "lines": [
+   "(note:  graphstyle graph not found in scheme, default attributes used)",
+   "(note:  graphstyle not found in scheme, default attributes used)",
+   "(note:  plotregionstyle twoway not found in scheme, default attributes used)",
+   "(note:  plotregionstyle not found in scheme, default attributes used)",
+   "option seriesid() not allowed"
+  ],
+  "rc": 198
+ },
  "L01": {
   "rc": 0,
   "texts": [
@@ -1232,10 +1473,248 @@
    "\u03b1\n\t\t\u00a0xx"
   ]
  },
+ "X02": {
+  "lines": [],
+  "rc": 0,
+  "texts": [
+   "10",
+   "20",
+   "30",
+   "40",
+   "Mileage (mpg)",
+   "2,000",
+   "3,000",
+   "4,000",
+   "5,000",
+   "Weight (lbs.)",
+   "xxxx"
+  ]
+ },
+ "X03": {
+  "lines": [],
+  "rc": 0,
+  "texts": [
+   "10",
+   "20",
+   "30",
+   "40",
+   "Mileage (mpg)",
+   "2,000",
+   "3,000",
+   "4,000",
+   "5,000",
+   "Weight (lbs.)",
+   "axxxb"
+  ]
+ },
+ "X04": {
+  "lines": [],
+  "rc": 0,
+  "texts": [
+   "10",
+   "20",
+   "30",
+   "40",
+   "Mileage (mpg)",
+   "2,000",
+   "3,000",
+   "4,000",
+   "5,000",
+   "Weight (lbs.)",
+   "abcdefghij"
+  ]
+ },
+ "X05": {
+  "lines": [],
+  "rc": 0,
+  "texts": [
+   "10",
+   "20",
+   "30",
+   "40",
+   "Mileage (mpg)",
+   "2,000",
+   "3,000",
+   "4,000",
+   "5,000",
+   "Weight (lbs.)",
+   "axyxyxyxyb"
+  ]
+ },
+ "X06": {
+  "lines": [],
+  "rc": 0,
+  "texts": [
+   "10",
+   "20",
+   "30",
+   "40",
+   "Mileage (mpg)",
+   "2,000",
+   "3,000",
+   "4,000",
+   "5,000",
+   "Weight (lbs.)",
+   "axyzb"
+  ]
+ },
+ "X07": {
+  "lines": [],
+  "rc": 0,
+  "texts": [
+   "10",
+   "20",
+   "30",
+   "40",
+   "Mileage (mpg)",
+   "2,000",
+   "3,000",
+   "4,000",
+   "5,000",
+   "Weight (lbs.)",
+   "a{col:x}b"
+  ]
+ },
+ "X08": {
+  "lines": [],
+  "rc": 0,
+  "texts": [
+   "10",
+   "20",
+   "30",
+   "40",
+   "Mileage (mpg)",
+   "2,000",
+   "3,000",
+   "4,000",
+   "5,000",
+   "Weight (lbs.)",
+   "a{col 300:x}b"
+  ]
+ },
+ "X09": {
+  "lines": [],
+  "rc": 0,
+  "texts": [
+   "10",
+   "20",
+   "30",
+   "40",
+   "Mileage (mpg)",
+   "2,000",
+   "3,000",
+   "4,000",
+   "5,000",
+   "Weight (lbs.)",
+   "a\n\t\tx\n\t\ty\n\t\tx\n\t\tyb"
+  ]
+ },
+ "X10": {
+  "lines": [],
+  "rc": 0,
+  "texts": [
+   "10",
+   "20",
+   "30",
+   "40",
+   "Mileage (mpg)",
+   "2,000",
+   "3,000",
+   "4,000",
+   "5,000",
+   "Weight (lbs.)",
+   "a xxxxxxxxxxxxxxxxx b"
+  ]
+ },
+ "X11": {
+  "lines": [],
+  "rc": 0,
+  "texts": [
+   "10",
+   "20",
+   "30",
+   "40",
+   "Mileage (mpg)",
+   "2,000",
+   "3,000",
+   "4,000",
+   "5,000",
+   "Weight (lbs.)",
+   "a\u00a0\u00a0\u00a0x"
+  ]
+ },
+ "X12": {
+  "lines": [],
+  "rc": 0,
+  "texts": [
+   "10",
+   "20",
+   "30",
+   "40",
+   "Mileage (mpg)",
+   "2,000",
+   "3,000",
+   "4,000",
+   "5,000",
+   "Weight (lbs.)",
+   "axxb"
+  ]
+ },
+ "X13": {
+  "lines": [],
+  "rc": 0,
+  "texts": [
+   "10",
+   "20",
+   "30",
+   "40",
+   "Mileage (mpg)",
+   "2,000",
+   "3,000",
+   "4,000",
+   "5,000",
+   "Weight (lbs.)",
+   "> b"
+  ]
+ },
+ "X14": {
+  "lines": [],
+  "rc": 0,
+  "texts": [
+   "10",
+   "20",
+   "30",
+   "40",
+   "Mileage (mpg)",
+   "2,000",
+   "3,000",
+   "4,000",
+   "5,000",
+   "Weight (lbs.)",
+   "a{col 256:x}b"
+  ]
+ },
+ "X15": {
+  "lines": [],
+  "rc": 0,
+  "texts": [
+   "10",
+   "20",
+   "30",
+   "40",
+   "Mileage (mpg)",
+   "2,000",
+   "3,000",
+   "4,000",
+   "5,000",
+   "Weight (lbs.)",
+   "axyb"
+  ]
+ },
  "_meta": {
   "born_date": "04 Nov 2026",
-  "dash_commit": "e9ffb43cfba38e19d436eb069854a11c2aa92eca",
-  "extracted": "10 Nov 2026 04:48:36",
+  "dash_commit": "2b22581e706e745fc1594fa5b90dce13582b07dc",
+  "extracted": "20 Nov 2026 16:50:30",
   "source": "scripts/extract_marker_fidelity_truth.do",
   "stata_version": "19.5"
  }
