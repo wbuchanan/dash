@@ -405,6 +405,7 @@ GENERATORS = {
     "legend_column_truth.json": "scripts/extract_legend_column_truth.do",
     "legend_geometry_truth.json": "scripts/extract_legend_geometry_truth.do",
     "legend_keys_truth.json": "scripts/extract_legend_keys_truth.do",
+    "legend_keyrow_truth.json": "scripts/extract_legend_keyrow_truth.do",
     "legend_place_truth.json": "scripts/extract_legend_place_truth.do",
     "legend_remainder_truth.json": "scripts/extract_legend_remainder_truth.do",
     "legend_title_truth.json": "scripts/extract_legend_title_truth.do",

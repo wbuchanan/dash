@@ -45759,12 +45759,29 @@ def _dash_legend_key_boxes(legend, words, infos=None, symx=None,
             if f[0] == "other" and G - b > 0.5:
                 glyph.append("clip-path:inset(0 %.4g%%)" % min(
                     50.0, 100.0 * (G - b) / 2 / G))
+            # S3 batch 7 (D80): a marker's row is its text's height, or
+            # its marker's size when that is larger, never its canvas's
+            # (symysize(), a line key's, a larger marker's;
+            # legend_keyrow_truth.json m_cols1_symy6, s_cols1_msz5): a
+            # canvas taller than that adds nothing to its row (a negative
+            # margin larger than any canvas; still centred on the text),
+            # and a marker larger than the text gives its text a least
+            # height of its size, in em of the key text, so scale() and
+            # the width scale carry it.
+            lab = []
+            if (f[0] == "marker" and not stacked
+                    and gh - max(fs, f[1]) > 0.25):
+                glyph.append("margin-block:-5000px")
+                if f[1] - fs > 0.25:
+                    lab.append("min-height:%.4gem" % min(500.0, f[1] / fs))
             sel = ".bk-grid .bk-item:nth-child(%d) " % (i + 1)
             if glyph:
                 rules.append(sel + ".bk-glyph{%s;}" % ";".join(glyph))
             if d > 0.5 and not stacked:
-                rules.append(sel + ".bk-label{margin-%s:%.4gem;}" % (
+                lab.append("margin-%s:%.4gem" % (
                     "right" if first else "left", -min(500.0, d / fs)))
+            if lab:
+                rules.append(sel + ".bk-label{%s;}" % ";".join(lab))
         if G != gw:
             legend.glyph_width = int(G)
         for f in infos:
@@ -74130,8 +74147,10 @@ def _dash_key_painter(fig, legend, ptypes=None):
     colorvar layer) keeps it, its glyph swapped and its colours kept, so no
     layer has two.  A legend whose keys are all painted markers is as wide
     as its widest marker (legend_keys_truth.json mk_*, mk_symx: twoway's
-    marker key is its marker's width, whatever symxsize() says), and every
-    key box at least as tall as it; a weighted layer's key is its own
+    marker key is its marker's width, whatever symxsize() says) and as
+    tall as its tallest marker, not symysize() (S3 batch 7:
+    legend_keyrow_truth.json s_cols1_symy6), and any other legend's key
+    box at least as tall as its markers; a weighted layer's key is its own
     size (``_dash_wsize_base``: twoway draws it whatever the weights).
     WP-43 PIC-11: an item whose layer's
     plot type (*ptypes*, ``{id(renderer): type}``) is one of
@@ -74234,9 +74253,13 @@ def _dash_key_painter(fig, legend, ptypes=None):
             info[id(it)] = ("marker", max(z for z, _w in item_sizes),
                             max(w for _z, w in item_sizes))
     if painted and marker_only:
+        # S3 batch 7 (D80): a legend of markers is as tall as its tallest
+        # marker, not symysize() (legend_keyrow_truth.json s_cols1_symy6,
+        # s_cols1_symy20: twoway's marker key row is its text's height);
+        # _dash_legend_key_boxes trims a smaller marker's canvas.
         w = max(1, int(round(max(widths))))
         legend.glyph_width = w
-        legend.glyph_height = max(int(legend.glyph_height or 1), w)
+        legend.glyph_height = w
     elif widths:
         legend.glyph_height = max(int(legend.glyph_height or 1),
                                   int(math.ceil(max(widths))))

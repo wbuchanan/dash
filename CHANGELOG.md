@@ -1196,6 +1196,12 @@ and now matches Stata.
 - Fixed (D80 batch 6): `{col #:text}` in a graph's text repeats the text,
   whole, until the next column is # or past it, as twoway draws it
   (`title("{stSymbol:a} {col 5:x}")` is "α xx"); dash drew it as typed.
+- Fixed (D80 batch 7): `legend(symysize())` no longer makes a marker key's
+  row taller: the row is its text's height, or its marker's when the marker
+  is larger, as twoway draws it; a line or area key's row is still
+  `symysize()` high. Before, `symysize(6)` made every row of a scatter
+  legend 6 units high, and a large marker made every marker's row as tall
+  as itself.
 
 ### New in WP-51
 

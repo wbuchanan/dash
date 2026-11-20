@@ -29,6 +29,10 @@ with open(os.path.join(_HERE, "fixtures", "legend_box_truth.json"),
           encoding="utf-8") as _fh:
     TRUTH = json.load(_fh)
 
+with open(os.path.join(_HERE, "fixtures", "legend_keyrow_truth.json"),
+          encoding="utf-8") as _fh:
+    ROWS = json.load(_fh)
+
 #: The key texts of the fixture's three scatters.
 KEYS = ("Mileage (mpg)", "Price", "Turn circle (ft.)")
 
@@ -339,6 +343,131 @@ class TestKeyText:
                  if str(m.name or "").endswith("_key")]
         assert cells and all("line-height:1" in _sheet(
             c, "dash_legend_keyrow") for c in cells)
+
+
+# ---------------------------------------------------------------------------
+# S3 batch 7 (D80): a key row's height under symysize()
+# ---------------------------------------------------------------------------
+
+def _row_texts(key):
+    """twoway's key texts in legend_keyrow_truth.json row *key*, top to
+    bottom, as (text, y)."""
+    return sorted(((t["text"], t["y"]) for t in ROWS[key]["texts"]
+                   if t["anchor"] == "start"), key=lambda t: t[1])
+
+
+def _row_box(key):
+    """The legend's white fill below the plot region in row *key*."""
+    row = ROWS[key]
+    (box,) = [r for r in row["rects"] if r["style"] == "fill:#FFFFFF"
+              and r["y"] > row["plot"]["bottom"]]
+    return box
+
+
+def _key_rule(lg, n, part, prop):
+    """Item *n*'s (1-based) *prop* in the key-box sheet's *part* rule
+    (glyph or label), None for none."""
+    import re
+    m = re.search(r"nth-child\(%d\) \.bk-%s\{([^}]*)\}" % (n, part),
+                  _sheet(lg, "dash_legend_keybox"))
+    for decl in (m.group(1).split(";") if m else ()):
+        if decl.startswith(prop + ":"):
+            return decl.split(":", 1)[1]
+    return None
+
+
+def _trimmed(lg):
+    """The items (1-based) whose canvas adds nothing to their row."""
+    return [n for n in range(1, len(lg.items) + 1)
+            if _key_rule(lg, n, "glyph", "margin-block") == "-5000px"]
+
+
+#: One relative unit in fixture SVG units; s2color's text and row gap.
+_U, _TEXT, _GAP = 28.8, 99.99, 1.3888 * 28.8
+
+
+class TestKeyRowSymysizeFixture:
+
+    def test_measured(self):
+        """twoway's marker key row is its text's height whatever
+        symysize() says (6 and 20: the legend as cols(1)'s), and a marker
+        larger than the text its marker's size (msize(*5): 5 times the
+        outline's centre line, 44.06); a line or area key row is
+        symysize() high (6 units); in a legend of both each row is its
+        own key's (legend_keyrow_truth.json)."""
+        base = _row_texts("s_cols1")
+        for k in ("s_cols1_symy6", "s_cols1_symy20"):
+            assert _row_texts(k) == base, k
+            assert _row_box(k) == _row_box("s_cols1"), k
+        for k in ("l_cols1_symy6", "a_cols1_symy6"):
+            ys = [y for _t, y in _row_texts(k)]
+            for a, b in zip(ys, ys[1:]):
+                assert abs((b - a) - (6 * _U + _GAP)) < 0.2, k
+        ys = [y for _t, y in _row_texts("m_cols1_symy6")]
+        for a, b in zip(ys, ys[1:]):
+            assert abs((b - a) - (_TEXT / 2 + _GAP + 3 * _U)) < 0.2
+        ys = [y for _t, y in _row_texts("s_cols1_msz5")]
+        assert abs((ys[1] - ys[0]) - (5 * 44.06 / 2 + _GAP + _TEXT / 2)) \
+            < 0.5
+        assert abs((ys[2] - ys[1]) - (_TEXT + _GAP)) < 0.05
+        ys = [y for _t, y in _row_texts("m_cols1_msz5")]
+        assert abs((ys[1] - ys[0]) - (5 * 44.06 / 2 + _GAP + 3 * _U)) < 0.5
+        assert abs((ys[2] - ys[1]) - (3 * _U + _GAP + _TEXT / 2)) < 0.2
+
+
+@pytest.mark.parametrize("mode", MODES)
+class TestKeyRowSymysize:
+    """S3 batch 7 (D80): symysize() does not grow a marker key's row: a
+    legend of markers is as tall as its tallest marker, and in a legend
+    whose canvas is taller (a line or area key's symysize(), a larger
+    marker) each marker's canvas is trimmed to its marker
+    (``margin-block`` in the key-box sheet), so its row is its text's or
+    its marker's height (legend_keyrow_truth.json)."""
+
+    def test_markers(self, mode):
+        _f, lg, _ = G._fig_legend(mode, G.THREE, "cols(1) symysize(6)")
+        assert lg.glyph_height == lg.glyph_width == 7
+        assert "margin-block" not in _sheet(lg, "dash_legend_keybox")
+
+    def test_lines(self, mode):
+        _f, lg, _ = G._fig_legend(mode, [G._ln(), G._ln("price"),
+                                         G._ln("rep")], "cols(1) symysize(6)")
+        assert lg.glyph_height == G._px(6) == 23
+        assert "margin-block" not in _sheet(lg, "dash_legend_keybox")
+
+    def test_mixed(self, mode):
+        """A line key's symysize(6) canvas: the markers' rows are their
+        texts'; at the default symysize() nothing is trimmed."""
+        plots = [G._sc(), G._ln("price"), G._sc("rep")]
+        _f, lg, _ = G._fig_legend(mode, plots, "cols(1) symysize(6)")
+        assert lg.glyph_height == 23
+        assert _trimmed(lg) == [1, 3]
+        assert _key_rule(lg, 1, "label", "min-height") is None
+        _f, lg, _ = G._fig_legend(mode, plots, "cols(1)")
+        assert _trimmed(lg) == []
+
+    def test_large_marker(self, mode):
+        """msize(*5): its row is its marker's size (a least height of its
+        size in em of the key text), the other markers' their texts'."""
+        fig, lg, _ = G._fig_legend(mode, [G._sc(msize="*5"), G._sc("price"),
+                                          G._sc("rep")], "cols(1)")
+        g = G.drawn_renderers(fig)[0].glyph
+        assert lg.glyph_height == int(round(g.size + g.line_width)) > 13
+        assert _trimmed(lg) == [1, 2, 3]
+        fs = _font_pt(lg) * dr.OptionTranslator.PX_PER_PT
+        assert float(_key_rule(lg, 1, "label", "min-height")[:-2]) == \
+            pytest.approx(g.size / fs, abs=0.001)
+        assert _key_rule(lg, 2, "label", "min-height") is None
+
+    def test_by_cell(self, mode):
+        """by()'s legend cell carries the trims."""
+        figs = G.tp._figures_in(mode, G.tp._spec(
+            [G._sc(), G._ln("price"), G._sc("rep")], {"scheme": "s2color"},
+            {"by": "foreign", "legend": "cols(1) symysize(6)"}))[0]
+        from bokeh.models import Legend
+        cells = [m for f in figs for m in f.select({"type": Legend})
+                 if str(m.name or "").endswith("_key")]
+        assert cells and all(_trimmed(c) == [1, 3] for c in cells)
 
 
 # ---------------------------------------------------------------------------

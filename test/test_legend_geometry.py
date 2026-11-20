@@ -217,12 +217,17 @@ class TestDefaultGeometry:
         box, drew it at the plot's size; the maintainer ruled the key size
         twoway's always.  Flipped (WP-43 LT-21): twoway draws a
         marker-only key as wide as its marker; the marker is painted at
-        its size (_dash_key_painter)."""
+        its size (_dash_key_painter).  Flipped (S3 batch 7, D80): and as
+        tall as it, not symysize(): twoway's marker key row is its text's
+        height whatever symysize() says (legend_keyrow_truth.json
+        s_cols1_symy6, s_cols1_symy20), so the canvas is the marker's
+        (the row its 13.33 px text's either way)."""
         rec = TRUTH["default_geometry"]
         _fig, lg, _ = _fig_legend(mode, TWO)
         mark = max(m["r"] for m in rec["key_marks"])
         assert (lg.glyph_width, lg.glyph_height) == (
-            _px(2 * mark / _SVG_PER_UNIT), _px(rec["key_ysize"])) == (7, 13)
+            _px(2 * mark / _SVG_PER_UNIT), _px(2 * mark / _SVG_PER_UNIT)) \
+            == (7, 7)
 
     def test_a_large_marker_does_not_grow_the_key(self, mode):
         """msize(huge) leaves the key box at twoway's size (D-31.a).
@@ -238,9 +243,11 @@ class TestDefaultGeometry:
 
     def test_forcesize_forces_the_key_box(self, mode):
         # Flipped (WP-43 LT-21): twoway draws a marker-only key as wide as
-        # its marker (test_a_marker_key_takes_twoways_key_size).
+        # its marker (test_a_marker_key_takes_twoways_key_size).  Flipped
+        # (S3 batch 7, D80): and as tall as it, symysize() not read on a
+        # marker key (legend_keyrow_truth.json s_cols1_symy6).
         _fig, lg, _ = _fig_legend(mode, TWO, "forcesize symysize(2)")
-        assert (lg.glyph_width, lg.glyph_height) == (7, 8)
+        assert (lg.glyph_width, lg.glyph_height) == (7, 7)
 
 
 @pytest.mark.parametrize("mode", MODES)

@@ -71,6 +71,8 @@ addEventListener('load', () => setTimeout(() => {
           // reader added half the leading of the line box, right only
           // while the key texts' line-height was normal.
           return {item: R(e.getBoundingClientRect()), text: R(tr),
+                  glyph: R(e.querySelector('.bk-glyph')
+                           .getBoundingClientRect()),
                   fs: parseFloat(cs.fontSize),
                   base: tr.top + a,
                   frame: bs.content === 'none' ? null :
@@ -102,13 +104,13 @@ _THREE = [bk._p("scatter"), bk._p("scatter", y="headroom"),
           bk._p("scatter", y="rep78")]
 
 
-def _legends(mode, *legends, by=None):
+def _legends(mode, *legends, by=None, plots=None):
     graphs = []
     for i, lg in enumerate(legends):
         go = {"legend": lg}
         if by:
             go["by"] = by
-        graphs.append(bk._graph("g%d" % i, _THREE, go, title=False))
+        graphs.append(bk._graph("g%d" % i, plots or _THREE, go, title=False))
     spec = bk._spec(graphs, scheme="s2color")
     return kb._measure(mode, spec, _KEYS_JS)[1400]["out"]
 
@@ -254,6 +256,41 @@ class TestKeyRowInChrome:
                    - its[2]["fs"]) <= 0.5, its[2]
         assert abs(its[2]["item"][1] - its[0]["item"][3] - two["rowgap"]) \
             <= 0.5, its
+
+
+    def test_symysize(self, mode):
+        """S3 batch 7 (D80): under symysize(6) a marker key's row stays its
+        text's height and a line key's row is symysize() high, each row
+        its own key's in a legend of both; a marker five times its size
+        makes its own row its size, 2.2 text sizes, and no other marker's
+        (legend_keyrow_truth.json s_cols1_symy6, l_cols1_symy6,
+        m_cols1_symy6, s_cols1_msz5, m_cols1_msz5; beside it a line key's
+        row is the large marker's canvas, not checked here).  Each key is
+        centred on its row."""
+        sc, ln = bk._p("scatter"), bk._p("line", y="headroom")
+        big = bk._p("scatter", msize="*5")
+        line = 6 / 3.4722
+        mark = 5 * 44.06 / _SIZE
+        for plots, opt, rows in (
+                ([sc, sc, sc], "cols(1) symysize(6)", (1, 1, 1)),
+                ([ln, ln, ln], "cols(1) symysize(6)", (line,) * 3),
+                ([sc, ln, sc], "cols(1) symysize(6)", (1, line, 1)),
+                ([big, sc, sc], "cols(1)", (mark, 1, 1)),
+                ([big, ln, sc], "cols(1) symysize(6)", (mark, None, 1))):
+            (rec,) = _legends(mode, opt, plots=plots)
+            its = rec["items"]
+            assert len(its) == 3
+            for want, it in zip(rows, its):
+                if want is None:
+                    continue
+                h = it["item"][3] - it["item"][1]
+                assert abs(h - want * it["fs"]) <= 0.6, (rows, h, it)
+                mid = (it["item"][1] + it["item"][3]) / 2
+                g = it["glyph"]
+                assert abs((g[1] + g[3]) / 2 - mid) <= 0.5, (rows, it)
+            for a, b in zip(its, its[1:]):
+                assert abs(b["item"][1] - a["item"][3] - rec["rowgap"]) \
+                    <= 0.5, (rows, a, b)
 
 
 @pytest.mark.parametrize("mode", ("saved", "served"))
