@@ -21653,6 +21653,15 @@ class GlyphMapper:
             r._dash_tick_fields = {"x": (xvar,)}
         elif _bar_off and xvar in df and self._BAR_LO in df:
             self._stamp_bar_offset(r, xvar)
+        if _span is None:
+            # D80 batch 2: the scale runs half a bar and |baroffset()| bars
+            # each side of every row's x, a row whose y is missing included
+            # (axis_rows_truth.json ax19_bar, hb_bar_*), read over the
+            # layer's rows hull (_dash_stamp_layer_rows).
+            _half = self._bar_half(xvar, bar_width, fig=fig,
+                                   options=options, offset=_bar_off or 0.0)
+            if _half is not None:
+                r._dash_bar_half = {"x": _half}
         # The named style first, then the user's colours (D-32e), each read
         # per role: the fill from the area's options, the outline from its.
         self._style_restyle(r, options, ("area", "aline"))
@@ -21892,6 +21901,30 @@ class GlyphMapper:
         histogram's (WP-34 AX-4)."""
         r._dash_tick_fields = {"x": (xvar,)}
         r._dash_span_fields = {"x": (self._BAR_LO, self._BAR_HI)}
+
+    def _bar_half(self, xvar, width, fig=None, options=None, offset=0.0):
+        """``(d, kind)``: how far a bar's scale runs each side of its x --
+        half a bar and |baroffset()| bars (yxview.class minmax_range) -- in
+        axis units with *kind* None (a day 86,400,000 ms on a %td axis),
+        or in periods of a period axis *kind* (%tw-%ty), whose ends
+        :func:`_dash_bar_half_ends` places as :meth:`_bar_offset_span`
+        does (D80 batch 2).  None for a width or offset that is no
+        number."""
+        try:
+            w, off = float(width), abs(float(offset))
+        except (TypeError, ValueError):
+            return None
+        if not math.isfinite(w) or w < 0:
+            w = 1.0
+        if not math.isfinite(off):
+            off = 0.0
+        d = w / 2.0 + off * w
+        kind = self._unit_kind(fig, xvar, "x", options)
+        if kind == "td":
+            return (d * 86_400_000.0, None)
+        if kind in ("tw", "tm", "tq", "th", "ty"):
+            return (d, kind)
+        return (d, None)
 
     def map_spike(
         self,
@@ -50521,6 +50554,33 @@ function dash_axis_extent(a, models, base, every) {
     }
     return lo === null ? null : [lo, hi];
 }
+// D80 batch 2: period p of a period kind (%tw-%ty) as epoch ms, its start
+// (_dash_units_to_axis's twin); NaN for any other kind.
+function dash_axis_period_start(p, kind) {
+    const d = new Date(0);
+    if (kind === "ty") { d.setUTCFullYear(p, 0, 1); return d.getTime(); }
+    if (kind === "tw") {
+        const y = Math.floor(p / 52);
+        d.setUTCFullYear(1960 + y, 0, 1 + 7 * (p - 52 * y));
+        return d.getTime();
+    }
+    const per = kind === "tm" ? 1 : kind === "tq" ? 3 : kind === "th" ? 6 : NaN;
+    const mo = p * per, y = Math.floor(mo / 12);
+    d.setUTCFullYear(1960 + y, mo - 12 * y, 1);
+    return d.getTime();
+}
+// A bar on a period axis drawn at epoch ms c: its period's ends d periods
+// each side, a fraction placed linearly within its period, as
+// _dash_bar_half_ends places them.
+function dash_axis_period_ends(c, kind, d) {
+    const u = dash_date_units(c, kind);
+    if (!isFinite(u)) return [];
+    const at = (v) => {
+        const f = Math.floor(v), a = dash_axis_period_start(f, kind);
+        return v === f ? a : a + (v - f) * (dash_axis_period_start(f + 1, kind) - a);
+    };
+    return [at(u - d), at(u + d)];
+}
 function dash_axis_hull(a, ticks, lo, hi, models, bases) {
     const log = a.kind === "log";
     const ok = (v) => typeof v === "number" && isFinite(v) && (!log || v > 0);
@@ -50570,7 +50630,7 @@ function dash_axis_hull(a, ticks, lo, hi, models, bases) {
             const c = cc !== null ? (i < cc.length ? dash_axis_num(B.cunits ? dash_date_units(cc[i], B.cunits) : cc[i]) : null) : B.cv;
             const w = wc !== null ? (i < wc.length ? dash_axis_num(wc[i]) : null) : B.wv;
             if (c === null || w === null || c === undefined || w === undefined) continue;
-            for (const v of [c - w / 2.0, c + w / 2.0]) {
+            for (const v of (B.pk ? dash_axis_period_ends(c, B.pk, B.pd) : [c - w / 2.0, c + w / 2.0])) {
                 if (!ok(v)) continue;
                 if (blo === null || v < blo) blo = v;
                 if (bhi === null || v > bhi) bhi = v;
@@ -54152,8 +54212,13 @@ def _dash_transpose_layer(fig, renderers, annotations, ptype=""):
         rh = getattr(r, "_dash_rows_hull", None)
         if isinstance(rh, dict):
             rh["x"], rh["y"] = rh.get("y", []), rh.get("x", [])
+            # D80 batch 2: a bar's half bar turns with its rows.
+            if isinstance(rh.get("half"), dict):
+                rh["half"] = {("y" if k == "x" else "x"): v
+                              for k, v in rh["half"].items()}
         # WP-34 AX-4: a histogram's tick input and span columns too.
-        for _att in ("_dash_tick_fields", "_dash_span_fields"):
+        for _att in ("_dash_tick_fields", "_dash_span_fields",
+                     "_dash_bar_half"):
             tf = getattr(r, _att, None)
             if tf:
                 setattr(r, _att, {("y" if k == "x" else "x"): v
@@ -54728,6 +54793,12 @@ def _dash_layer_extent(renderers, range_attr, name, kind=None, role="data"):
                 a, b = float(col.min()), float(col.max())
                 lo = a if lo is None else min(lo, a)
                 hi = b if hi is None else max(hi, b)
+        # D80 batch 2: a bar's half bar each side of every row of its rows
+        # hull, a row whose y is missing included (the hull only).
+        if role == "hull" and getattr(r, range_attr, "default") == name:
+            for v in _dash_rows_hull_bar_ends(r, range_attr[0], kind):
+                lo = v if lo is None else min(lo, v)
+                hi = v if hi is None else max(hi, v)
         # WP-31 B5b: dot's rows are drawn from the scale, not part of it.
         if "dash_dots" in (getattr(r, "tags", None) or ()):
             continue
@@ -54924,8 +54995,10 @@ def _dash_stamp_layer_rows(renderers, plot, source, view=None, static=False,
     page does not embed *source* for them.  The first renderer that is no
     dot row (``dash_dots``, drawn from the scale) is stamped, and only when
     a row holds a variable of the layer and misses another
-    (:func:`_dash_rows_partial`; *checked*: the caller found one).  Returns
-    the stamped renderer or None.  Python attributes only."""
+    (:func:`_dash_rows_partial`; *checked*: the caller found one).  A bar
+    layer's ``_dash_bar_half`` (:meth:`GlyphMapper._bar_half`) is carried
+    as ``"half"``, read by :func:`_dash_rows_hull_bar_ends` (D80 batch 2).
+    Returns the stamped renderer or None.  Python attributes only."""
     want = _dash_layer_rows_vars(plot)
     data = getattr(source, "data", None)
     if data is None:
@@ -54948,7 +55021,60 @@ def _dash_stamp_layer_rows(renderers, plot, source, view=None, static=False,
     own[0]._dash_rows_hull = {"source": source, "view": view,
                               "x": want["x"], "y": want["y"],
                               "peers": list(rs), "static": bool(static)}
+    half = next((dict(p._dash_bar_half) for p in rs if isinstance(
+        getattr(p, "_dash_bar_half", None), dict)), None)
+    if half:
+        own[0]._dash_rows_hull["half"] = half
     return own[0]
+
+
+def _dash_bar_half_ends(values, half):
+    """``(low, high)`` arrays: the ends half a bar and |baroffset()| bars
+    each side of each of *values* (axis units) span, as twoway's bar scale
+    runs (yxview.class minmax_range: ``x -+ bar_size/2 +
+    |offset*bar_size|``; D80 batch 2).  *half* is
+    :meth:`GlyphMapper._bar_half`'s ``(d, kind)``: *d* axis units with
+    *kind* None, or periods of a period *kind*, each value read as its
+    period and its ends placed as :meth:`GlyphMapper._bar_offset_span`
+    places them.  NaN where a value is missing."""
+    v = np.asarray(_dash_float_values(values, coerce=True), dtype=float)
+    d, pk = half
+    with np.errstate(all="ignore"):
+        if pk in ("tw", "tm", "tq", "th", "ty"):
+            u = np.asarray(_dash_date_units(v, pk), dtype=float)
+            ulo, uhi = _dash_date_units(
+                np.array([_STATA_MS_MIN, _STATA_MS_MAX], dtype=float)
+                + _STATA_EPOCH_UNIX_MS, pk)
+            return (np.asarray(_dash_units_to_axis(
+                        np.clip(u - d, ulo, uhi), pk), dtype=float),
+                    np.asarray(_dash_units_to_axis(
+                        np.clip(u + d, ulo, uhi), pk), dtype=float))
+        return v - float(d), v + float(d)
+
+
+def _dash_rows_hull_bar_ends(r, letter, kind=None):
+    """``[low, high]``: what renderer *r*'s bar layer spans on axis
+    *letter* over its rows hull -- every row's x plus or minus half a bar
+    and |baroffset()| bars, a row whose y is missing included, as twoway
+    spans it (D80 batch 2; axis_rows_truth.json ax19_bar, hb_bar_*) --
+    or ``[]`` when *r* carries no bar's half there; positive ends only on
+    ``"log"``."""
+    rh = getattr(r, "_dash_rows_hull", None)
+    half = ((rh.get("half") or {}).get(letter)
+            if isinstance(rh, dict) else None)
+    if not half:
+        return []
+    vals = _dash_rows_hull_values(r, letter)
+    if not vals.size:
+        return []
+    # Every row's ends, as the page's bars read them: on a log axis a
+    # row's low end at or below 0 is left out alone.
+    lo, hi = _dash_bar_half_ends(vals, half)
+    ends = np.concatenate([lo, hi])
+    ends = ends[np.isfinite(ends)]
+    if kind == "log":
+        ends = ends[ends > 0]
+    return [float(ends.min()), float(ends.max())] if ends.size else []
 
 
 def _dash_rows_partial(plot, data):
@@ -55343,6 +55469,8 @@ def _dash_axis_plan(figures, facet_map, zoom=True):
                                                       float(_hv.max())],
                                            "bfields": [], "bconsts": [],
                                            "units": [], "hfields": []})
+                        # D80 batch 2: a bar's half bar, the hull only.
+                        explicit += _dash_rows_hull_bar_ends(r, letter, kind)
                     elif isinstance(_rh, dict) and _rh.get(letter) \
                             and getattr(r, range_attr, "default") == name \
                             and _rh.get("source") is not None:
@@ -55372,6 +55500,23 @@ def _dash_axis_plan(figures, facet_map, zoom=True):
                                            "consts": [], "bfields": [],
                                            "bconsts": [], "units": _hu,
                                            "hfields": []})
+                        # D80 batch 2: a bar's half bar each side of every
+                        # row the rows' view keeps (dash_axis_hull's bars).
+                        _half = (_rh.get("half") or {}).get(letter)
+                        for _hb in (_hfl if _half else ()):
+                            _bb = {"src": hi_, "filt": _hfi, "fk": _hk,
+                                   "cf": _hb}
+                            if _half[1] is None:
+                                _bb["wv"] = 2.0 * float(_half[0])
+                                if _dash_rows_hull_units(_rh, _hb):
+                                    _bb["cunits"] = _dash_rows_hull_units(
+                                        _rh, _hb)
+                            else:
+                                # A period axis: each row's period, its
+                                # ends placed by dash_axis_period_ends.
+                                _bb.update(wv=0.0, pk=str(_half[1]),
+                                           pd=float(_half[0]))
+                            bars.append(_bb)
                     # WP-31 B5b: dot's rows are drawn from the scale;
                     # WP-31 B5c: the page rebuilds them over it.
                     if "dash_dots" in (getattr(r, "tags", None) or ()):
@@ -83230,6 +83375,8 @@ class ServerAppBuilder:
                          "_dash_rows_source", "_dash_rows_hull_units",
                          "_dash_rows_partial",
                          "_dash_rows_hull_values",
+                         # D80 batch 2: a bar's half bar over its rows.
+                         "_dash_bar_half_ends", "_dash_rows_hull_bar_ends",
                          # WP-31 D10: an emptied by() panel is hidden.
                          "_dash_panel_source_rows", "_dash_panel_visibility",
                          # WP-30 P1.17b: twoway's default base.

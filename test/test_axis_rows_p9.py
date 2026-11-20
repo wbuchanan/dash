@@ -254,6 +254,91 @@ class TestOffsetBars:
                 (key, L, got[L][1], want)
 
 
+#: The probes whose scale twoway's half bar sets, and the probe of the same
+#: plot region whose scale is its outer labels', on each drawn letter.
+_HB = ("ax19_bar", "ax19_bar_h", "hb_bar_if", "hb_bar_off", "hb_bar_t",
+       "hb_bar_tif")
+_HB_REF = {"x": ("ax19_scatter", "x", (0.0, 100.0)),
+           "y": ("ax19_spike_h", "y", (0.0, 100.0))}
+
+
+def _twoway_scale(key, letter):
+    """twoway's scale on *letter* of probe *key*: its range at the plot
+    region's edges less what the region adds each side, read off the
+    reference probe of the same region (ax19_scatter's x is 0 to 100,
+    ax19_spike_h's y the same) as shares of the range."""
+    ref, rl, (ilo, ihi) = _HB_REF[letter]
+    a0, b0 = _G[ref][rl + "_range"]
+    lo_share, hi_share = (ilo - a0) / (b0 - a0), (b0 - ihi) / (b0 - a0)
+    a1, b1 = _G[key][letter + "_range"]
+    w = b1 - a1
+    return a1 + lo_share * w, b1 - hi_share * w
+
+
+def _dash_scale(fig, letter, fmt):
+    return _units(dr._dash_range_hull(getattr(fig, letter + "_range")), fmt)
+
+
+class TestTheBarHalfBar:
+    """BUGS.md "A bar row whose y is missing joins the x scale without its
+    half bar" (D80 batch 2): twoway's bar scale runs over every row's x
+    plus or minus half a bar and |baroffset()| bars (yxview.class
+    minmax_range), a row whose y is missing included -- bar y x with y
+    missing past row 20 of 100 runs 0 to 100.5 (ax19_bar); over x <= 60,
+    0 to 60.5 (hb_bar_if); under baroffset(2), -1.5 to 102.5
+    (hb_bar_off); on a %tq axis over 1990q1-2000q1, 119.5 to 160.5
+    (hb_bar_tif)."""
+
+    def test_the_fixture(self):
+        """The scales measured, as the rule gives them."""
+        for key, letter, want in (("ax19_bar", "x", (0.0, 100.5)),
+                                  ("ax19_bar_h", "y", (0.0, 100.5)),
+                                  ("hb_bar_if", "x", (0.0, 60.5)),
+                                  ("hb_bar_off", "x", (-1.5, 102.5)),
+                                  ("hb_bar_t", "x", (119.5, 220.0)),
+                                  ("hb_bar_tif", "x", (119.5, 160.5))):
+            got = _twoway_scale(key, letter)
+            assert all(abs(a - b) < 0.01 for a, b in zip(got, want)), \
+                (key, got, want)
+
+    @pytest.mark.parametrize("mode", MODES)
+    @pytest.mark.parametrize("key", _HB)
+    def test_the_scale(self, tmp_path, mode, key):
+        """dash's scale on the bars' axis is twoway's, to 0.1% of it."""
+        g = _G[key]
+        df, dates = _frame(g["data"])
+        plots, df = _plots(g["command"], df)
+        _r, figs = _build(mode, tmp_path, plots, df, _fmts(df, dates))
+        letter = "y" if "horizontal" in g["command"] else "x"
+        fmt = dates.get("t") if _date_letter(plots, dates) else None
+        got = _dash_scale(figs[0], letter, fmt)
+        want = _twoway_scale(key, letter)
+        span = want[1] - want[0]
+        assert all(abs(a - b) <= 0.001 * span for a, b in zip(got, want)), \
+            (key, mode, got, want)
+
+    @pytest.mark.parametrize("mode", MODES)
+    @pytest.mark.parametrize("xvar,moves", [
+        ("x", (((1.0, 60.0), "hb_bar_if"), ((1.0, 100.0), "ax19_bar"))),
+        ("t", (((1.0, 41.0), "hb_bar_tif"), ((1.0, 100.0), "hb_bar_t")))])
+    def test_after_a_move(self, tmp_path, mode, xvar, moves):
+        """A filter move keeping rows 1-60 spans twoway's hb_bar_if scale,
+        0 to 60.5, and a move back ax19_bar's 0 to 100.5; on the %tq axis
+        rows 1-41 span hb_bar_tif's 119.5 to 160.5, and all rows
+        hb_bar_t's."""
+        df, dates = _frame("_ar_m")
+        plots = [{"type": "bar", "yvar": "y", "xvar": xvar, "options": {}}]
+        obj, figs = _build(mode, tmp_path, plots, df, _fmts(df, dates),
+                           filters=[_filter("range", "yy")])
+        mv = tda._move_saved if mode == "saved" else tda._move_served
+        for value, key in moves:
+            figs = mv(obj, "RangeSlider", value)
+            got = _dash_scale(figs[0], "x", dates.get(xvar))
+            want = _twoway_scale(key, "x")
+            assert all(abs(a - b) <= 0.001 * (want[1] - want[0])
+                       for a, b in zip(got, want)), (mode, value, got, want)
+
+
 class TestAfterAMove:
     @pytest.mark.parametrize("mode", MODES)
     def test_the_kept_rows_of_each_variable(self, tmp_path, mode):
@@ -383,6 +468,62 @@ class TestTheBarSpan:
         assert r._dash_tick_fields == {"x": ("t",)}
         assert r._dash_span_fields == {"x": (gm._BAR_LO, gm._BAR_HI)}
 
+    def test_bar_half(self):
+        """Half a bar and |baroffset()| bars, in axis units (a %td day in
+        ms) or in periods of a period axis; None for no number."""
+        gm = self._gm()
+        assert gm._bar_half("x", 1.0) == (0.5, None)
+        assert gm._bar_half("x", 0.5, offset=-2) == (1.25, None)
+        assert gm._bar_half("x", "wide") is None
+        gm.date_vars = {"d": "td", "q": "tq"}
+        assert gm._bar_half("d", 1.0) == (43_200_000.0, None)
+        assert gm._bar_half("q", 1.0, offset=3) == (3.5, "tq")
+
+    def test_bar_half_ends(self):
+        """Each value -+ d; on a period axis each value's period -+ d
+        periods placed at their dates (1990q1 -+ half a quarter)."""
+        lo, hi = dr._dash_bar_half_ends([1.0, float("nan")], (0.5, None))
+        assert lo[0] == 0.5 and hi[0] == 1.5 and np.isnan(lo[1])
+        q = dr._dash_units_to_axis(np.array([120.0]), "tq")
+        lo, hi = dr._dash_bar_half_ends(q, (0.5, "tq"))
+        assert lo[0] == dr._dash_units_to_axis(np.array([119.5]), "tq")[0]
+        assert hi[0] == dr._dash_units_to_axis(np.array([120.5]), "tq")[0]
+
+    def test_rows_hull_bar_ends(self):
+        """The ends over the rows hull's rows, a row whose y is missing
+        included; none without a half; positive ones on a log axis."""
+        from bokeh.models import ColumnDataSource
+        from bokeh.plotting import figure
+        nan = float("nan")
+        src = ColumnDataSource({"x": [1.0, 2.0, 9.0], "y": [5.0, nan, nan]})
+        r = figure().vbar(x="x", top="y", width=1.0, source=ColumnDataSource(
+            {"x": [1.0], "y": [5.0]}))
+        r._dash_bar_half = {"x": (0.5, None)}
+        dr._dash_stamp_layer_rows([r], TestTheHelpers._PLOT, src)
+        assert r._dash_rows_hull["half"] == {"x": (0.5, None)}
+        assert dr._dash_rows_hull_bar_ends(r, "x") == [0.5, 9.5]
+        assert dr._dash_rows_hull_bar_ends(r, "y") == []
+        r._dash_rows_hull["half"] = {"x": (1.5, None)}
+        assert dr._dash_rows_hull_bar_ends(r, "x", "log") == [0.5, 10.5]
+
+    def test_period_ends_js(self):
+        """The page's dash_axis_period_ends places a period bar's ends as
+        _dash_bar_half_ends does, on every period kind."""
+        import js_runner
+        cases = [(k, v) for k, vs in (
+            ("tw", (0.0, 51.0, -1.0, 3000.0)), ("tm", (0.0, 11.0, -13.0)),
+            ("tq", (120.0, -7.0)), ("th", (1.0, 99.0)),
+            ("ty", (1960.0, 1500.0))) for v in vs]
+        ms = [float(dr._dash_units_to_axis(np.array([v]), k)[0])
+              for k, v in cases]
+        got = js_runner.run_js(
+            dr._DASH_AXIS_FINISH_JS + "\nconsole.log(JSON.stringify("
+            + json.dumps([[k, m] for (k, _v), m in zip(cases, ms)])
+            + ".map(([k, m]) => dash_axis_period_ends(m, k, 2.5))));")
+        for (k, _v), m, (a, b) in zip(cases, ms, got):
+            lo, hi = dr._dash_bar_half_ends(np.array([m]), (2.5, k))
+            assert (a, b) == (float(lo[0]), float(hi[0])), (k, m)
+
 
 class TestTheHelp:
     @staticmethod
@@ -410,3 +551,13 @@ class TestTheHelp:
         g = _G["ax20_n_three"]
         assert g["x"] == [0, 2, 4, 6, 8]
         assert -2.9 < g["x_range"][0] < -2.5 and 11.5 < g["x_range"][1] < 11.9
+
+    def test_the_bar_half_sentence(self):
+        """The axis paragraph gives a bar's half bar over every row, with
+        ax19_bar's measured end (100.5)."""
+        assert ("A {cmd:bar}'s axis spans half a bar, and "
+                "|{cmd:baroffset()}| bars, each side of every observation's "
+                "x, one whose y is missing included, as {cmd:twoway}'s does: "
+                "{cmd:bar y x} with {cmd:y} missing past observation 20 of "
+                "100 runs to 100.5" in self._text())
+        assert abs(_twoway_scale("ax19_bar", "x")[1] - 100.5) < 0.01

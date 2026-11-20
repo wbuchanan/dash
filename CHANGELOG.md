@@ -1070,6 +1070,11 @@ and now matches Stata.
   `dlstyle(foreground_center)` a dot's, as twoway draws them; a style whose
   alignment is a scheme entry reads the scheme's; `lalign()`, `mlalign()` and
   `dlalign()` still win. dash drew them inside.
+- Fixed (D80 batch 2): a `bar` axis spans half a bar, and `baroffset()`'s
+  bars, each side of every observation's x, one whose y is missing included,
+  as twoway's does (`bar y x` with y missing past observation 20 of 100 runs
+  to 100.5, not 100), in the saved page and the served app, after a filter
+  move too.
 
 ### New in WP-51
 

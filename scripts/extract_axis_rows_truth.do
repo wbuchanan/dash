@@ -164,6 +164,14 @@ foreach t in scatter line bar {
 _ar_run ax19_if _ar_m "twoway scatter y x if x <= 50,"
 _ar_run ax19_multi _ar_m "twoway scatter y yb x,"
 _ar_run ax19_two _ar_m "twoway (scatter y x) (line yb x),"
+* A bar's scale runs half a bar each side of every row's x, a row whose y
+* is missing included (BUGS.md "A bar row whose y is missing joins the x
+* scale without its half bar"): over the rows an if keeps, moved by
+* baroffset(), and on a %tq axis.
+_ar_run hb_bar_if _ar_m "twoway bar y x if x <= 60,"
+_ar_run hb_bar_off _ar_m "twoway bar y x, baroffset(2)"
+_ar_run hb_bar_t _ar_m "twoway bar y t,"
+_ar_run hb_bar_tif _ar_m "twoway bar y t if x <= 41,"
 
 * AX-20: a baroffset() bar is ticked over its data and its range widened
 * half a bar and |baroffset()| bars each way (yxview.class minmax_range).
