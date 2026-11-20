@@ -185,7 +185,11 @@ local bad = 0
 // Flipped (WP-49 basic:PT-12): bmlcolor() and bmcolor() on scatter are
 // taken in silence, as twoway draws the same picture with it and prints nothing (noted_option_truth.json probes); dot's dlpattern() and scatter's
 // zvarlabel(), which dash names, are the controls.
-foreach cmd in "dot mpg weight, dlpattern(dash)" "scatter mpg weight, zvarlabel(red)" {
+// Flipped (S3 batch 3): zvarlabel() off contour is taken in silence since
+// b9b8b214 (S3 batch 1), as twoway draws the same picture and prints
+// nothing (noted_option_truth.json zvarlabel(Weight) and zvarlabel(Z),
+// scatter: rc 0, no note); dot's dlpattern() is the control alone.
+foreach cmd in "dot mpg weight, dlpattern(dash)" {
     _zh7_run `"dash `cmd' name(zq7)"' "`logfile'"
     if r(rc) != 0 | r(note) != 1 {
         display as error "HC7-00 FAIL `cmd': rc `r(rc)', the ignoring note seen `r(note)' (want 1)"
