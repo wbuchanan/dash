@@ -5545,7 +5545,7 @@ Summarised from .ultraplan/sections/index.md, which holds them in full:
   - Front-ends: nbconvert is tested; Quarto and VS Code are named as expected to work (not checked).
 
 - **Entries.** 0 WP-51 entries; 0 closed, 0 documented, 0 partly closed; BUGS.md holds 39 open entries.
-- **Left open:** G3's close. Its check by hand (20nov2026) found frames shown twice and missing toolbars, which TL-3 fixed and now checks automatically. WE.7 (removing the trial folder) waits for G3.
+- **Left open:** none.  G3 closed 20nov2026 on the automated front-end check (TL-3; notebook tier 169 passed, none skipped), at the maintainer's word.  Its checks by hand found frames shown twice, missing toolbars and a covered title, all fixed (TL-3, NB-3, NB-4, Q-12).  VS Code is not checked (Q-2).  WE.7 removed the trial folder.
 - **Gate (19nov2026):** `make test-all` on 11ba578a with the closeout's edits: pytest 46,742 passed and 1 failed in 652 s.  The failure was the home-path guard reading 51-08's own scanner patterns; they are now built in pieces and the rerun is green.  The notebook tier passed 148 tests (42 s), and cert passed 83 of 83 (8 sessions, 251 s), for 945 s in all.  `make cert-release`: 3 of 3 (the WP-29/30/31 truth scripts, 562 s).  Batch 51.2's gate, 2,408 s on 9fd4e3cd, ran its tests 4-5x slower than WP-50's; at this closeout the same suite took 945 s, so that slowdown did not recur.
 
 ## Traceability matrix

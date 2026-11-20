@@ -394,3 +394,9 @@ Source: `../research/trial-run.md` (commits `c659cfcb` and the rulings commit). 
 |---|---|---|
 | Q-12 | Notebook frames show the toolbar on hover, as browser pages do (D67).  This reverses A-3's change 2 (autohide off in a kernel); change 1, the redraw after a hidden draw, stays.  `_dash_nb_autohide` and `_dash_nb_toolbars` are removed.  layout(bs) pages keep each graph's toolbar beside it, shown, as in a browser. | NB-3 |
 | Q-13 | Kept as planned (P4-9): a program defined in a dash cell draws with dash wherever it runs, a `-nodash` cell included.  The help's `%%stata -nodash` row says so and how to have Stata draw it. | NB-5 help |
+
+**G3 closed (maintainer, 20nov2026).**  The maintainer said: "If it passes the automated check please close G3 and continue advancing the work."
+- **The check:** the notebook tier on the Q-12 code (`a48663de`), run strict, with 169 passed and none skipped.  It includes `test_notebook_frontends.py`, which runs the e2e notebook in JupyterLab 4.4.7 and Notebook 7.4.5.
+- **Covered:** the frames, the covered lines, each toolbar's whole row hidden until hover, and the dark theme.
+- **By hand:** the trial notebook (19nov2026), the e2e notebook (G3 by hand) and the toolbar recheck.  VS Code is not checked (Q-2).
+- **WE.7 done:** the trial folder was moved to the Trash, not deleted; its record is `research/trial-run.md`.
