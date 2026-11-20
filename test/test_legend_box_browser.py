@@ -342,3 +342,117 @@ class TestBmarginInChrome:
                 plot, tw_plot)), (row, plot, [v * u for v in tw_plot])
             assert all(abs(a - b * u) <= 2.5 for a, b in zip(
                 move, tw_move)), (row, move, [v * u for v in tw_move])
+
+
+#: Each series legend's key texts as the toolbar's PNG paints them (S3
+#: batch 7, D80): the plot's ``export("png")`` -- what the save button
+#: writes -- read over each key text's frame on the page (the label's
+#: ::before): the share of the frame's inside in the box fill (#d9e6eb),
+#: the darkest pixel of its top-left corner (the frame's line), and the
+#: ink of its text (channel sum under 200) inside the frame, beside where
+#: the page draws the text's ink (its Range, baseline and the font's
+#: actual bounds).
+_KEYS_PNG_JS = r"""
+<script>
+addEventListener('load', () => setTimeout(() => {
+  const out = [];
+  const visit = (v) => {
+    if (!v) return;
+    if (v.frame && v.renderer_views) {
+      for (const [m, rv] of v.renderer_views) {
+        if (m.type !== 'Legend' || !m.visible || !rv.grid_el) continue;
+        const ce = v.canvas.el.getBoundingClientRect();
+        const png = v.export('png').canvas;
+        const pr = png.width / v.bbox.width;
+        const d = png.getContext('2d').getImageData(0, 0, png.width,
+                                                    png.height).data;
+        const px = (x, y) => {
+          const i = 4 * (Math.round(y) * png.width + Math.round(x));
+          return [d[i], d[i + 1], d[i + 2]];
+        };
+        const labs = [...rv.grid_el.querySelectorAll('.bk-label')].map(lab => {
+          const lr = lab.getBoundingClientRect();
+          const rg = document.createRange(); rg.selectNodeContents(lab);
+          const tr = rg.getBoundingClientRect();
+          const cs = getComputedStyle(lab);
+          const bs = getComputedStyle(lab, '::before');
+          const cv = document.createElement('canvas').getContext('2d');
+          cv.font = cs.font;
+          const mt = cv.measureText(lab.textContent);
+          const base = tr.top + mt.fontBoundingBoxAscent;
+          const ink_want = [tr.left - mt.actualBoundingBoxLeft,
+                            base - mt.actualBoundingBoxAscent];
+          const f = [lr.left + parseFloat(bs.left) - ce.left,
+                     lr.top + parseFloat(bs.top) - ce.top,
+                     lr.right - parseFloat(bs.right) - ce.left,
+                     lr.bottom - parseFloat(bs.bottom) - ce.top];
+          const ow = parseFloat(bs.outlineWidth) || 0;
+          let n = 0, k = 0, ink = null;
+          for (let y = Math.ceil((f[1] + ow + 1) * pr);
+               y < (f[3] - ow - 1) * pr; y++) {
+            for (let x = Math.ceil((f[0] + ow + 1) * pr);
+                 x < (f[2] - ow - 1) * pr; x++) {
+              const [r, g, b] = px(x, y);
+              n++;
+              if (Math.abs(r - 217) <= 3 && Math.abs(g - 230) <= 3
+                  && Math.abs(b - 235) <= 3) k++;
+              if (r + g + b < 200) {
+                if (ink == null) ink = [x, y];
+                ink[0] = Math.min(ink[0], x); ink[1] = Math.min(ink[1], y);
+              }
+            }
+          }
+          let corner = [255, 255, 255];
+          for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) {
+            const c = px(f[0] * pr + x, f[1] * pr + y);
+            if (c[0] + c[1] + c[2] < corner[0] + corner[1] + corner[2])
+              corner = c;
+          }
+          return {fs: parseFloat(cs.fontSize), share: k / Math.max(1, n),
+                  corner,
+                  ink: ink && [ink[0] / pr + ce.left, ink[1] / pr + ce.top],
+                  want: ink_want};
+        });
+        out.push({name: m.name || '', labs});
+      }
+    }
+    for (const c of (v.child_views || [])) visit(c);
+  };
+  const roots = (typeof Bokeh.index[Symbol.iterator] === 'function')
+    ? [...Bokeh.index] : Object.values(Bokeh.index);
+  roots.forEach(visit);
+  parent.postMessage('DASHPROBE' + JSON.stringify({W: innerWidth, out}),
+                     '*');
+}, 3000));
+</script>
+"""
+
+
+@pytest.mark.parametrize("mode", ("saved", "served"))
+class TestKeyTextPng:
+    """The toolbar's PNG paints the key texts as the page draws them (S3
+    batch 7, D80): twoway's exported graph is the graph its window draws,
+    so legend(box) keeps each key text's frame, in the scheme's text box
+    fill and line (legend_box_truth.json box: #D9E6EB frames one text size
+    high), margin(large) its 2.304 text sizes of room round the text, and
+    alignment(top) the text moved up in its frame."""
+
+    def test_frames_margins_and_moves(self, mode):
+        assert [r for r in _TRUTH["box"]["rects"]
+                if r["style"] == "fill:#D9E6EB"]
+        graphs = [bk._graph("g%d" % i, _THREE, {"legend": lg}, title=False)
+                  for i, lg in enumerate(("box", "box margin(large)",
+                                          "box alignment(top)"))]
+        got = kb._measure(mode, bk._spec(graphs, scheme="s2color"),
+                          _KEYS_PNG_JS)[1400]["out"]
+        assert len(got) == 3
+        for rec in got:
+            assert len(rec["labs"]) == 3, rec
+            for lab in rec["labs"]:
+                assert lab["share"] > 0.4, (rec["name"], lab)
+                assert sum(lab["corner"]) < 200, (rec["name"], lab)
+        # margin(large): the text where the page draws it, inside its room.
+        for lab in got[1]["labs"]:
+            assert lab["ink"] is not None, lab
+            assert abs(lab["ink"][0] - lab["want"][0]) <= 1.5, lab
+            assert abs(lab["ink"][1] - lab["want"][1]) <= 1.5, lab

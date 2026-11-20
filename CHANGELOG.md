@@ -1162,6 +1162,10 @@ and now matches Stata.
   draws it, as the toolbar's PNG does: a title above a subtitle in its own
   size and colour, and a boxed title with its fill, line and margin; before,
   both lines were in the subtitle's style and the box was left out.
+- Fixed (D80 batch 7): the toolbar's PNG and Save as SVG draw `legend(box)`'s
+  key texts as the page does: each text's frame in its fill and line, and
+  its text where `margin()` and `alignment()` put it; before, the PNG drew
+  no frame and drew a text with `margin()` at its box's edge.
 
 ### New in WP-51
 

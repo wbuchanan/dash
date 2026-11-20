@@ -415,9 +415,11 @@ _DASH_BOKEH_INTERNALS = (
     # S3 batch 3 (D83): the legend title's PNG paint wraps BokehJS's
     # canvas paint of a Legend's title and reads its DOM title element;
     # S3 batch 7: it tells the SVG export's context by its
-    # get_serialized_svg.
+    # get_serialized_svg, and wraps the key items' paint, reading each
+    # entry's label element.
     ("BokehJS Bokeh.Models.Legend default_view: LegendView._draw_title("
-     "ctx, canvas_bbox) and title_el; SVGRenderingContext2D."
+     "ctx, canvas_bbox) and title_el; LegendView._draw_legend_items(ctx, "
+     "canvas_bbox), entries and label_el; SVGRenderingContext2D."
      "get_serialized_svg",
      "_dash_legend_title_png_hook (runs _DASH_LEGEND_TITLE_PNG_JS; "
      "browser test)",
@@ -74062,26 +74064,63 @@ def _dash_slider_names_hook(models):
 #: on any error, Bokeh's own paint runs.  It reads computed styles and
 #: geometry only: no user text is written anywhere but the export, no
 #: overlay or layout callback is added, and the page's own drawing is
-#: untouched.
+#: untouched.  S3 batch 7: it wraps ``LegendView._draw_legend_items`` too,
+#: whose paint draws each key text at its label box's left edge and
+#: middle in the label_text style, so the key texts' stylesheet
+#: (``_dash_legend_key_text``: the frame behind each text, its margin and
+#: move; LT-3) was not in the file either.  For a Legend carrying the
+#: ``dash_legend_keytext`` stylesheet whose labels are each one text node,
+#: on either context, it paints each label's frame from its ``::before``'s
+#: computed box, background and outline and each line of its text where a
+#: Range finds it in the label's computed font and colour, then runs
+#: Bokeh's own pass for the glyphs and the inactive cover with its label
+#: texts left out (``fillText`` and ``strokeText`` stilled for that call
+#: only); otherwise, or on an error, Bokeh's pass runs whole.
 _DASH_LEGEND_TITLE_PNG_JS = r"""
 const L = (typeof Bokeh !== "undefined" && Bokeh.Models) ? Bokeh.Models.Legend : null;
 const V = L != null && L.prototype ? L.prototype.default_view : null;
 const P = V != null ? V.prototype : null;
 if (P != null && typeof P._draw_title === "function" && P.dash_title_png !== true) {
   const own = P._draw_title;
-  const styled = (m) => (m.stylesheets || []).some((s) => s != null
-    && typeof s === "object" && (s.tags || []).indexOf("dash_legend_title") >= 0);
+  const own_items = P._draw_legend_items;
+  const tagged = (m, tag) => (m.stylesheets || []).some((s) => s != null
+    && typeof s === "object" && (s.tags || []).indexOf(tag) >= 0);
+  const styled = (m) => tagged(m, "dash_legend_title");
   const opaque = (c) => !!c && c !== "transparent" && !/^rgba\(.*,\s*0\)$/.test(c);
   const font = (s) => [s.fontStyle, s.fontWeight, s.fontSize, s.fontFamily].join(" ");
   const scratch = document.createElement("canvas").getContext("2d");
   const two_d = (ctx) => ctx instanceof CanvasRenderingContext2D
     || (ctx != null && typeof ctx.get_serialized_svg === "function");
+  // Each line of an element's one text node, where a DOM Range finds it,
+  // in the computed style style_of(i) gives line i.
+  const lines = (ctx, el, cb, style_of) => {
+    const node = el.firstChild, text = el.textContent;
+    const range = document.createRange();
+    let at = 0;
+    text.split("\n").forEach((part, i) => {
+      const start = at;
+      at += part.length + 1;
+      if (!part) return;
+      const s = style_of(i);
+      range.setStart(node, start);
+      range.setEnd(node, start + part.length);
+      const lr = range.getBoundingClientRect();
+      scratch.font = font(s);
+      const tm = scratch.measureText(part);
+      const a = tm.fontBoundingBoxAscent, d = tm.fontBoundingBoxDescent;
+      ctx.font = font(s);
+      ctx.fillStyle = s.color;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillText(part, lr.left - cb.x, lr.top - cb.y + (lr.height - a - d) / 2 + a);
+    });
+  };
+  const one_text = (el) => el != null && el.isConnected && !!el.textContent
+    && el.childNodes.length === 1 && el.firstChild.nodeType === 3;
   const paint = (view, ctx, cb) => {
     const el = view.title_el, m = view.model;
-    if (el == null || !el.isConnected || !styled(m) || !two_d(ctx)
+    if (!one_text(el) || !styled(m) || !two_d(ctx)
         || (m.title_location !== "above" && m.title_location !== "below")) return false;
-    const node = el.firstChild, text = el.textContent;
-    if (!text || node == null || node.nodeType !== 3 || el.childNodes.length !== 1) return false;
     const cs = getComputedStyle(el), fl = getComputedStyle(el, "::first-line");
     const bw = parseFloat(cs.borderTopWidth) || 0;
     const line = bw > 0 && cs.borderTopStyle !== "none" && cs.borderTopStyle !== "hidden";
@@ -74107,28 +74146,76 @@ if (P != null && typeof P._draw_title === "function" && P.dash_title_png !== tru
       ctx.stroke();
       ctx.setLineDash([]);
     }
-    const range = document.createRange();
-    let at = 0;
-    text.split("\n").forEach((part, i) => {
-      const start = at;
-      at += part.length + 1;
-      if (!part) return;
-      const s = i === 0 ? fl : cs;
-      range.setStart(node, start);
-      range.setEnd(node, start + part.length);
-      const lr = range.getBoundingClientRect();
-      scratch.font = font(s);
-      const tm = scratch.measureText(part);
-      const a = tm.fontBoundingBoxAscent, d = tm.fontBoundingBoxDescent;
-      ctx.font = font(s);
-      ctx.fillStyle = s.color;
-      ctx.textAlign = "left";
-      ctx.textBaseline = "alphabetic";
-      ctx.fillText(part, lr.left - cb.x, lr.top - cb.y + (lr.height - a - d) / 2 + a);
-    });
+    lines(ctx, el, cb, (i) => i === 0 ? fl : cs);
     ctx.restore();
     return true;
   };
+  // S3 batch 7: a key text's frame (its label's ::before: the computed
+  // box, background and outline) and its text where the page lays it out.
+  const paint_key = (ctx, lab, cb) => {
+    const lr = lab.getBoundingClientRect();
+    const cs = getComputedStyle(lab), bs = getComputedStyle(lab, "::before");
+    if (bs.content !== "none" && bs.content !== "normal") {
+      const x0 = lr.left + parseFloat(bs.left) - cb.x;
+      const y0 = lr.top + parseFloat(bs.top) - cb.y;
+      const x1 = lr.right - parseFloat(bs.right) - cb.x;
+      const y1 = lr.bottom - parseFloat(bs.bottom) - cb.y;
+      if ([x0, y0, x1, y1].every(isFinite) && x1 > x0 && y1 > y0) {
+        if (opaque(bs.backgroundColor)) {
+          ctx.beginPath();
+          ctx.rect(x0, y0, x1 - x0, y1 - y0);
+          ctx.fillStyle = bs.backgroundColor;
+          ctx.fill();
+        }
+        const ow = parseFloat(bs.outlineWidth) || 0;
+        if (ow > 0 && bs.outlineStyle === "solid" && opaque(bs.outlineColor)) {
+          const k = -((parseFloat(bs.outlineOffset) || 0) + ow / 2);
+          ctx.beginPath();
+          ctx.rect(x0 + k, y0 + k, x1 - x0 - 2 * k, y1 - y0 - 2 * k);
+          ctx.lineWidth = ow;
+          ctx.strokeStyle = bs.outlineColor;
+          ctx.setLineDash([]);
+          ctx.stroke();
+        }
+      }
+    }
+    lines(ctx, lab, cb, () => cs);
+  };
+  if (typeof own_items === "function") {
+    P._draw_legend_items = function (ctx, canvas_bbox) {
+      const labs = (this.entries || []).map((e) => e.label_el);
+      let done = false;
+      if (tagged(this.model, "dash_legend_keytext") && two_d(ctx)
+          && labs.length > 0 && labs.every(one_text)) {
+        ctx.save();
+        try {
+          labs.forEach((lab) => paint_key(ctx, lab, canvas_bbox));
+          done = true;
+        } catch (e) {
+          done = false;
+        } finally {
+          ctx.restore();
+        }
+      }
+      if (!done) {
+        own_items.call(this, ctx, canvas_bbox);
+        return;
+      }
+      // Bokeh's own pass still draws the glyphs and the inactive cover;
+      // its label texts, already painted, are left out.
+      const had = ["fillText", "strokeText"].map((k) =>
+        [k, Object.prototype.hasOwnProperty.call(ctx, k), ctx[k]]);
+      ctx.fillText = () => {};
+      ctx.strokeText = () => {};
+      try {
+        own_items.call(this, ctx, canvas_bbox);
+      } finally {
+        had.forEach(([k, own_prop, f]) => {
+          if (own_prop) { ctx[k] = f; } else { delete ctx[k]; }
+        });
+      }
+    };
+  }
   P._draw_title = function (ctx, canvas_bbox) {
     let done = false;
     try {
@@ -74146,24 +74233,27 @@ if (P != null && typeof P._draw_title === "function" && P.dash_title_png !== tru
 
 
 def _dash_legend_title_png_hook(models):
-    """The legend title's export paint (S3 batch 3, D83: the toolbar's
-    PNG; S3 batch 7: Save as SVG too) for the document's
-    ``document_ready`` hooks: one ``CustomJS`` named
-    ``dash_legend_title_png`` running the fixed
+    """The legend's export paint (S3 batch 3, D83: the toolbar's PNG of
+    its title; S3 batch 7: Save as SVG too, and the key texts' frames and
+    margins) for the document's ``document_ready`` hooks: one
+    ``CustomJS`` named ``dash_legend_title_png`` running the fixed
     ``_DASH_LEGEND_TITLE_PNG_JS`` when a Legend under *models* carries a
-    ``dash_legend_title`` stylesheet that the export's paint would miss (a
-    box's border or padding, or a first line of its own style); ``[]``
-    otherwise, so a page whose legend titles are plain is as before.
-    Both modes call it on the finished layout."""
+    stylesheet that the export's paint would miss -- a
+    ``dash_legend_title`` one with a box's border or padding, or a first
+    line of its own style, or a ``dash_legend_keytext`` one with a key
+    text's frame (``::before``) or margin (padding); ``[]`` otherwise, so
+    a page whose legends are plain is as before.  Both modes call it on
+    the finished layout."""
     from bokeh.models import CustomJS, Legend
+    need = (("dash_legend_title", r"border:|padding:|::first-line"),
+            ("dash_legend_keytext", r"::before|padding:"))
     for root in models or ():
         refs = root.references() if hasattr(root, "references") else ()
         for m in refs:
             if isinstance(m, Legend) and any(
-                    "dash_legend_title" in (getattr(ss, "tags", None) or [])
-                    and re.search(r"border:|padding:|::first-line",
-                                  str(getattr(ss, "css", "") or ""))
-                    for ss in (m.stylesheets or ())):
+                    tag in (getattr(ss, "tags", None) or [])
+                    and re.search(pat, str(getattr(ss, "css", "") or ""))
+                    for ss in (m.stylesheets or ()) for tag, pat in need):
                 return [CustomJS(name="dash_legend_title_png",
                                  code=_DASH_LEGEND_TITLE_PNG_JS)]
     return []

@@ -445,9 +445,12 @@ class TestTitlePngHook:
 
     @pytest.mark.parametrize("mode", MODES)
     def test_the_hook(self, mode):
+        # S3 batch 7: a key text's frame or margin too; its move alone
+        # Bokeh's own paint carries (the label box moves with it).
         for opt, n in (('title("T", box)', 1), ('title("T") subtitle("S")', 1),
                        ('title("T", margin(large))', 1), ('title("T")', 0),
-                       ('subtitle("S")', 0)):
+                       ('subtitle("S")', 0), ("box", 1), ("margin(large)", 1),
+                       ("alignment(top)", 0), ("", 0)):
             fig, _ = G._build(mode, G.TWO, opt)
             hooks = dr._dash_legend_title_png_hook([fig])
             assert len(hooks) == n, opt
@@ -494,9 +497,11 @@ class TestTitlePngHook:
             js = fh.read()
         # The script finds LegendView through Bokeh.Models.Legend's
         # default_view and wraps the method its export paint calls.
-        # S3 batch 7: and tells Save as SVG's context by its method.
+        # S3 batch 7: and tells Save as SVG's context by its method, and
+        # wraps the key items' paint, reading each entry's label element.
         for name in ("_draw_title(", "title_el", "is_forcing_paint",
-                     "default_view", "title_location", "get_serialized_svg"):
+                     "default_view", "title_location", "get_serialized_svg",
+                     "_draw_legend_items(", "label_el", "entries"):
             assert name in js, name
         rows = [r for r in dr._DASH_BOKEH_INTERNALS
                 if r[1].startswith("_dash_legend_title_png_hook")]
