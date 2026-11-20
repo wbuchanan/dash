@@ -1027,6 +1027,9 @@ and now matches Stata.
   option does not change `contour`'s lines. Resource limits is now item 29.
 - Documented (D82): with a second error in the same command, the stray quote
   is still reported first, as the help already said.
+- Fixed (D80 batch 1): `lalign()` with a word that is not an alignment is
+  named twice in twoway's words on every plot type, as twoway names it;
+  before, `scatter`, `dot`, the fits and some other types said nothing.
 
 ### New in WP-51
 

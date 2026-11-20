@@ -17488,9 +17488,9 @@ class GlyphMapper:
         # (varlabel_mlabel_truth.json align.*: one picture), and a bar's,
         # an area's or a band's outline where the word puts it
         # (_dash_stroke_outlines, stroke_align_truth.json A01-A21), so the
-        # three are silent; another word is noted in twoway's words (class
-        # alignstroke) and drawn as without it.
-        _lal = str(options.get("lalign", "") or "").strip()
+        # three are silent; another word is drawn as without it, and noted
+        # twice in twoway's words on every type by _value_notes (D80
+        # batch 1, style_value_note_truth.json).
         # WP-47 basic:PT-4: a bar's, bin's or rbar's outline is drawn where
         # twoway's alignment puts it (_dash_stroke_outlines, once the layer
         # is turned); lines are drawn the same with any word (D-47-03.e).
@@ -17500,11 +17500,6 @@ class GlyphMapper:
                     getattr(renderer, "tags", None) or ())):
             renderer._dash_stroke_align = _dash_stroke_align(
                 options, "lalign", self.scheme, "p")
-        if _lal and _lal not in ("center", "inside", "outside"):
-            _dash_warn_once(
-                ("lalign", _dash_display(_lal)),
-                f"dash: named style {_dash_display(_lal)} not found in class "
-                "alignstroke, default attributes used")
 
     def _apply_marker_opts(
         self,
@@ -28647,6 +28642,92 @@ class GlyphMapper:
                 deg = got
         return math.radians(deg)
 
+    #: D80 batch 1 (BUGS.md "lalign(bogus) on scatter prints no note ...",
+    #: "dlalign(bogus) on a type that is not dot prints no note ...",
+    #: "pcarrow mangle(abc) and barbsize(abc) print no note ..." and the
+    #: bogus-value part of "mlabalignment() and mlabjustification() without
+    #: marker labels, ..."): the options whose unreadable value twoway notes
+    #: on every one of the forty-four plot types, the same on each, as it
+    #: parses the plot (test/fixtures/style_value_note_truth.json, measured
+    #: 20nov2026): the option, twoway's class, and how many times twoway
+    #: prints the note for one word.  alwidth() adds a second line
+    #: (_VALUE_NOTE_SCHEME).  In the order the notes are printed.
+    _VALUE_NOTE_OPTS: tuple = (
+        ("lalign", "alignstroke", 2),)
+    #: The options whose note twoway follows with "<class> not found in
+    #: scheme, default attributes used" (alwidth(bogus), measured).
+    _VALUE_NOTE_SCHEME: frozenset = frozenset({"alwidth"})
+
+    def _value_readable(self, cls: str, word: str) -> bool:
+        """Whether dash's own reader of class *cls* takes *word* (a name):
+        an alignment word, an anglestyle, a marker size, a line width, a
+        line pattern, or a line or marker style name Stata has
+        (``SchemeParser._style_kind`` not ``unknown``)."""
+        if cls == "alignstroke":
+            return word in _DASH_STROKE_ALIGNS
+        if cls == "anglestyle":
+            return _dash_anglestyle_degrees(word) is not None
+        if cls in ("linestyle", "markerstyle"):
+            kind = getattr(self.scheme, "_style_kind", None)
+            return kind is None or kind(cls, word) != "unknown"
+        ref = getattr(self.scheme, "size_ref_in", 4.0)
+        try:
+            if cls == "symbolsize":
+                self.tr.translate_msize(word, 1.0, ref)
+            elif cls == "linewidth":
+                self.tr.translate_lwidth(word, 1.0, ref)
+            elif cls == "linepattern":
+                self.tr.translate_lpattern(word)
+        except (ValueError, TypeError, OverflowError):
+            return False
+        return True
+
+    def _value_notes(self, options: dict) -> None:
+        """twoway's notes for the values of ``_VALUE_NOTE_OPTS`` it cannot
+        read, after a layer is drawn, on every plot type, in both modes
+        (D80 batch 1; style_value_note_truth.json).
+
+        Each word of a value that is a name (letters, digits and _, not
+        starting with a digit: a number or a formula dash cannot read was
+        not measured) and that dash's reader of the class does not take is
+        noted as twoway notes it, "named style <word> not found in class
+        <class>, default attributes used", as many times as twoway prints
+        it; a colour is judged whole, as the colour readers judge it.  The
+        first copy has the key the readers' own note has (the colour
+        note's, a named style's), so a word a reader noted is not noted
+        again.  msize() is left to the marker readers where they named it
+        in dash's words (_dash_style_note's "size" note).  Called once per
+        layer by both render loops, after the layer's mapper; once per
+        render, as every note (a by() panel draws the layer again)."""
+        if not options:
+            return
+        for opt, cls, times in self._VALUE_NOTE_OPTS:
+            raw = str(options.get(opt, "") or "").strip()
+            if not raw:
+                continue
+            if cls == "color":
+                if OptionTranslator._means_no_color(raw) or \
+                        OptionTranslator.stata_colour(raw)[0] != "unknown":
+                    continue
+                _dash_style_note(opt, raw, "colour", "black", times=times)
+                continue
+            if opt == "msize" and ("dash", "msize", str(options.get(opt)),
+                                   "size") in _DASH_NOTED:
+                continue
+            for word in raw.split():
+                if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", word) or \
+                        self._value_readable(cls, word):
+                    continue
+                first = (("named-style", cls, _dash_display(word))
+                         if cls in ("linestyle", "markerstyle") else None)
+                _dash_style_note(opt, word, cls, cls=cls, times=times,
+                                 first_key=first)
+                if opt in self._VALUE_NOTE_SCHEME:
+                    _dash_warn_once(
+                        ("scheme-class", cls, opt, word),
+                        f"dash: {cls} not found in scheme, default "
+                        "attributes used")
+
     @staticmethod
     def _jitter_points(cols, xcol, ycol, options, layer):
         """jitter() on a mapper's stacked marker points (WP-31 C8a): when
@@ -30839,7 +30920,7 @@ _DASH_EMPTY_BIN_JS = (
 
 
 def _dash_style_note(option, value, what, using="the scheme's default",
-                     prefix="dash", cls=None, times=1):
+                     prefix="dash", cls=None, times=1, first_key=None):
     """Report a style name dash does not recognise, before the default is used.
 
     twoway never rejects a bad style name: ``mcolor(notacolour)`` draws with
@@ -30874,13 +30955,18 @@ def _dash_style_note(option, value, what, using="the scheme's default",
                 (WP-49 LT-25, noted_option_truth.json lt25).
         times:  how many times twoway prints that sentence (title
                 position(13)'s clockdir note twice); the once-per-render
-                key holds the copy's index, so each copy prints.
+                key holds the copy's index, so each copy prints. 
+        first_key: the first copy's once-per-render key in place of its
+                own, where another reader notes the same sentence under
+                that key (a named line style's, SchemeParser._style_note),
+                so the value is noted once (D80 batch 1).
     """
     if cls is not None:
         shown = _dash_display(value)
         for k in range(max(1, int(times))):
             _dash_warn_once(
-                ("named-style", cls, option, str(value), k),
+                first_key if k == 0 and first_key is not None
+                else ("named-style", cls, option, str(value), k),
                 ("dash: " if k == 0 else "dash twoway#%d: " % (k + 1))
                 + f"named style {shown} not found in class {cls}, default "
                 "attributes used",
@@ -78845,6 +78931,9 @@ class DashRenderer:
                     next(iter(source_for_plot.data), ""), []))
             except (AttributeError, TypeError, StopIteration):
                 _rows_here = 0
+            # D80 batch 1: twoway's notes for a style value it cannot read,
+            # on every type (GlyphMapper._value_notes, as the served page).
+            self.mapper._value_notes(popts)
             _dash_note_empty_layer(
                 graph_opts.get("name", "") or graph_spec.get("name", ""),
                 pi + 1, ptype, _rows_here, _layer_renderers,
@@ -86220,6 +86309,9 @@ class ServerAppBuilder:
             "            # M6 (WP-30 P1.26b): the figure's rows, and the rows the",
             "            # layer's own if/in keeps of them; none kept is silent.",
             "            # A by() panel's note names the graph, as the saved one.",
+            "            # D80 batch 1: twoway's notes for a style value it cannot",
+            "            # read, on every type (GlyphMapper._value_notes).",
+            "            _dash_cur_mapper()._value_notes(opts)",
             "            _dash_note_empty_layer(gname.split('__by__')[0], pi + 1,",
             "                                   ptype, len(_g_df_graph),",
             "                                   list(fig.renderers[_r_before:]),",

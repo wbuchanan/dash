@@ -175,6 +175,9 @@ FUNCTIONS = {
  'GlyphMapper._arrow_head_fill': 'test/test_arrowheads.py::TestHeadColours::test_fill',
  'GlyphMapper._arrow_barb': 'test/test_arrowheads.py::TestBarbsize::test_filled_when_positive',
  'GlyphMapper._arrow_angle': 'test/test_arrowheads.py::TestMangle::test_names_and_any_number',
+    # D80 batch 1: twoway's notes for a style value it cannot read
+ 'GlyphMapper._value_notes': 'test/test_style_value_notes.py::TestTheEntries::test_lalign_on_scatter_twice',
+ 'GlyphMapper._value_readable': 'test/test_style_value_notes.py::TestEveryType::test_a_readable_value_is_silent',
  'GlyphMapper._add_custom_heads': 'test/test_arrowheads.py::TestBarbsize::test_open_by_default',
  'SchemeParser.default_arrow_size': 'test/test_arrowheads.py::TestDefaultArrowSize::test_reads_symbolsize_parrow',
  '_dash_arrow_head_hooks': 'test/test_arrowheads.py::TestTheHeadJs::test_triggers',
