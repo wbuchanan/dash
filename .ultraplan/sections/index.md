@@ -400,3 +400,21 @@ Source: `../research/trial-run.md` (commits `c659cfcb` and the rulings commit). 
 - **Covered:** the frames, the covered lines, each toolbar's whole row hidden until hover, and the dark theme.
 - **By hand:** the trial notebook (19nov2026), the e2e notebook (G3 by hand) and the toolbar recheck.  VS Code is not checked (Q-2).
 - **WE.7 done:** the trial folder was moved to the Trash, not deleted; its record is `research/trial-run.md`.
+
+## WP-51 follow-ups F-1..F-6 (maintainer, 20nov2026)
+
+The maintainer chose the WP-51 follow-ups as the next work.  They are six things noticed during WP-51 and never filed.
+
+| Id | User story | Ruling | Requirement | Test |
+|---|---|---|---|---|
+| F-1 | As a user whose dash install lacks dash_magic.py, I want the help to give the message I see, so that I know to reinstall. | none needed | dash.sthlp (after the r(198) sentence) and dash_setup.sthlp (notebook options) each give the r(601) message, word for word, with a lead sentence. | test_help_claims_notebooks `test_the_missing_magics_file_is_documented` (help text, ado message and `exit 601`) |
+| F-2 | As the maintainer, I want a run that imports test_notebook_frame_chrome and runs none of its tests to leave no temp folder. | none needed | The module's folder is made by the first page written (`_tmp()`), not at import; teardown_module removes it. | `TestTheModule::test_importing_it_makes_no_folder` (subprocess import under a fresh TMPDIR) |
+| F-3 | As a notebook user with a column narrower than 992 px, I want a layout(bs) page whole in its frame, not cut short. | "At least 992 px wide": the frame is never narrower than Bootstrap's lg breakpoint; a narrower column scrolls sideways. | `_dash_nb_measure` gives a bs page `min_width` = `_DASH_BS_LG_FROM_PX`; the queue entry carries it; `_dash_nb_frame_html` puts the box in a `min-width` block, against whose width the padding is measured.  Help and CHANGELOG (NB-4) say so. | test_notebook_display `test_a_bs_frame_is_never_narrower_than_lg`, the measure, queue and flush rows; test_notebook_frame_chrome `TestTheFrameFitsThePage::test_a_bs_page` (600, 900, 1200 px: height within 4 px of the page at max(W, 992), sideways scroll below 992) |
+| F-3r | Regression found by F-3's Chrome test.  NB-4 (`db49c657`) wrote `height:<band>px`, and a bs band can be negative (-17 px for one span-12 graph): the browser drops the invalid height, so the frame was 17 px taller than its page. | none needed (a bug) | A negative band narrows the box's block by c = -band / per_width px (padding-right), so the padding is per_width * W + band, and the box's margin-right of -c widens it back.  No calc() and no negative height. | `test_a_negative_band_without_calc`; the Chrome fit test above |
+| F-4 | The toolbar row shows 15 of 16 tools (hover under the menu) on every page since D67. | "Leave as is" | none | none |
+| F-5 | As the maintainer, I want a notebook-tier failure's name kept after the run. | "Keep its own record" | `test-notebook` runs pytest with its cache on, in `.pytest_cache_notebook` (`-o cache_dir=`, with `-p no:cacheprovider` taken out of PYTEST_ARGS for this target only); rerun with `PYTEST_ARGS=--lf`.  Correction: the question said a later full run rewrote the record.  In fact PYTEST_ARGS' default turns pytest's cache off for every make target, so no record was kept at all; the ruling's aim, a kept name, stands. | test_test_tiers `test_the_tier_keeps_its_own_failure_record` (the command `make -n` prints) |
+| F-6 | CI's notebook step (IPython, no Stata) has never run on GitHub. | "Wait for your merge" | Nothing is pushed by the agent; the step runs at the maintainer's merge and push of main. | checked at that push |
+
+**Also changed:**
+- test_notebook_frame_chrome's frame-ready check uses the walk that finds a bs page's toolbars too (`_SHOWN_TOOLBARS_JS`, with `children()`).
+- test_help_examples' inline count goes from 20 to 21, for the r(601) sentence's `dash notebook`.

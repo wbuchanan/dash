@@ -5545,6 +5545,13 @@ Summarised from .ultraplan/sections/index.md, which holds them in full:
   - Front-ends: nbconvert is tested; Quarto and VS Code are named as expected to work (not checked).
 
 - **Entries.** 0 WP-51 entries; 0 closed, 0 documented, 0 partly closed; BUGS.md holds 39 open entries.
+- **Follow-ups F-1..F-6 (20nov2026):**
+  - F-1: the help gives the r(601) message for a missing dash_magic.py.
+  - F-2: one Chrome test file no longer leaves a temp folder at import.
+  - F-3: a layout(bs) frame is at least 992 pixels wide, scrolling sideways in a narrower column; a negative band no longer leaves the frame 17 px too tall, a regression from NB-4's box.
+  - F-4: the 15-tool row is left as it is.
+  - F-5: the notebook tier keeps pytest's cache on, in a folder of its own, so its last failures can be rerun with `--lf`; every other make target keeps it off.
+  - F-6: CI's notebook step waits for the maintainer's push of main.
 - **Left open:** none.  G3 closed 20nov2026 on the automated front-end check (TL-3; notebook tier 169 passed, none skipped), at the maintainer's word.  Its checks by hand found frames shown twice, missing toolbars and a covered title, all fixed (TL-3, NB-3, NB-4, Q-12).  VS Code is not checked (Q-2).  WE.7 removed the trial folder.
 - **Gate (19nov2026):** `make test-all` on 11ba578a with the closeout's edits: pytest 46,742 passed and 1 failed in 652 s.  The failure was the home-path guard reading 51-08's own scanner patterns; they are now built in pieces and the rerun is green.  The notebook tier passed 148 tests (42 s), and cert passed 83 of 83 (8 sessions, 251 s), for 945 s in all.  `make cert-release`: 3 of 3 (the WP-29/30/31 truth scripts, 562 s).  Batch 51.2's gate, 2,408 s on 9fd4e3cd, ran its tests 4-5x slower than WP-50's; at this closeout the same suite took 945 s, so that slowdown did not recur.
 
