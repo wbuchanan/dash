@@ -814,3 +814,168 @@ class TestAfterASavedMove:
         for x, gl in zip(xs, got):
             assert gl == pytest.approx(
                 x - width / 2 - a["g"] * 10000 / 400)
+
+
+# ---------------------------------------------------------------------------
+# S3 batch 2: a style option's linestyle sets the alignment (D-47-03.b)
+# ---------------------------------------------------------------------------
+def _resolve_row(row, num="1"):
+    """twoway's alignment for a linestyle file's align row under s2color
+    (the fixture's ``schemes.s2``): a literal word, or the scheme's
+    ``alignstroke <key>`` along scheme.class's steps, else inside."""
+    kind, val = row
+    if kind == "literal":
+        return val
+    key = val.replace("#", num)
+    s2 = T["schemes"]["s2"]
+    for st in dr.SchemeParser._style_steps(key):
+        if st in s2:
+            return s2[st]
+    return "inside"
+
+
+def _typed(name):
+    """A linestyle file's name as a user types it (p# is plot 1's)."""
+    return name.replace("#", "1")
+
+
+class TestStyleAlign:
+    """twoway reads a linestyle's align row for lstyle(), mlstyle() and
+    dlstyle() (stroke_align_truth.json S01-S14, U04-U06, linestyle_align):
+    lstyle(foreground_center), whose file sets ``align center``, centres a
+    bar's, a bin's, an rbar's and an area's outline; mlstyle() and
+    dlstyle() centre a marker's and a dot's; lstyle(matrix_plotregion) and
+    lstyle(mat_label_box) read ``alignstroke`` center through the scheme;
+    lstyle(foreground) is inside; lalign(), mlalign() and dlalign() win in
+    either order; nothing is printed."""
+
+    def test_the_fixture(self):
+        for k in ("st", "s2"):
+            for n in (1, 4, 5, 13, 14):
+                m = T["S%02d_%s" % (n, k)]
+                assert m["outline"] == m["fill"], (n, k)
+            for n in (2, 3, 10):
+                m = T["S%02d_%s" % (n, k)]
+                w = m["stroke_width"]
+                assert m["outline"]["x"] - m["fill"]["x"] == \
+                    pytest.approx(w / 2, abs=0.02), (n, k)
+            assert T["S06_" + k]["ring_r"] == T["S06_" + k]["fill_r"]
+            assert T["S07_" + k] == T["M01_" + k]
+            assert T["S12_" + k] == T["M03_" + k]
+            assert T["S08_" + k] == T["D02_" + k]
+            assert T["S09_" + k] == T["D01_" + k]
+            assert T["S11_" + k] == T["A14_" + k]
+        for u in (4, 5, 6):
+            assert T["U%02d" % u] == {"rc": 0, "lines": []}
+        assert T["linestyle_align"]["foreground_center"] == [
+            "literal", "center"]
+
+    @pytest.mark.parametrize("scheme", ["s2color", "stcolor"])
+    def test_every_linestyle_file(self, scheme):
+        sp = dr.SchemeParser(scheme)
+        rows = T["linestyle_align"]
+        assert len(rows) >= 70
+        bad = [(n, sp.style_align(_typed(n)), _resolve_row(r))
+               for n, r in sorted(rows.items())
+               if sp.style_align(_typed(n)) != _resolve_row(r)]
+        assert not bad, bad
+        assert dr.SchemeParser._ALIGNSTROKE_S2 == {
+            k: v for k, v in T["schemes"]["s2"].items() if v != "inside"}
+
+    def test_style_align(self):
+        sp = dr.SchemeParser("s2color")
+        assert sp.style_align("foreground_center") == "center"
+        assert sp.style_align('"foreground_center"') == "center"
+        assert sp.style_align("matrix_plotregion") == "center"
+        assert sp.style_align("foreground") == "inside"
+        assert sp.style_align("p3bar") == "inside"
+        for bad in ("bogus", "", None, "p#", "foreground center", "x" * 80):
+            assert sp.style_align(bad) is None, bad
+        # A scheme's own alignstroke entry, along scheme.class's steps.
+        sp._props = dict(sp._props, **{"alignstroke foreground": "outside",
+                                       "alignstroke p": "center"})
+        assert sp.style_align("foreground") == "outside"
+        assert sp.style_align("solid") == "outside"
+        assert sp.style_align("p2bar") == "center"
+        assert sp.style_align("foreground_center") == "center"
+
+    def test_a_style_file_on_the_walk(self, tmp_path):
+        # A linestyle file on the ado-path is read for its align row, as
+        # Stata's own are: the literal row linestyle-foreground_center.style
+        # holds (S01), a scheme key (S13's), none (the scheme's default).
+        d = tmp_path / "ado"
+        d.mkdir()
+        (d / "linestyle-zsalign.style").write_text(
+            "set width thin\nset align center\n", encoding="utf-8")
+        (d / "linestyle-zskey.style").write_text(
+            "set align scheme mat_label_box\n", encoding="utf-8")
+        (d / "linestyle-zsnone.style").write_text(
+            "set width thin\n", encoding="utf-8")
+        sp = dr.SchemeParser("s2color", ado_dirs=(str(d),))
+        assert sp.style_align("zsalign") == "center"
+        assert sp.style_align("zskey") == "center"
+        assert sp.style_align("zsnone") is None
+        assert dr._dash_stroke_align({"lstyle": "zsalign"}, "lalign",
+                                     sp) == "center"
+        assert dr._dash_stroke_align({"lstyle": "zsnone"}, "lalign",
+                                     sp) == "inside"
+
+    def test_the_rule(self):
+        sp = dr.SchemeParser("s2color")
+        a = dr._dash_stroke_align
+        assert a({"lstyle": "foreground_center"}, "lalign", sp) == "center"
+        assert a({"lstyle": "foreground_center", "lalign": "inside"},
+                 "lalign", sp) == "inside"
+        assert a({"lstyle": "foreground_center", "lalign": "bogus"},
+                 "lalign", sp) == "center"
+        assert a({"mlstyle": "foreground_center"}, "mlalign", sp) == "center"
+        assert a({"dlstyle": "foreground_center"}, "dlalign", sp,
+                 "dotmark") == "center"
+        assert a({"mlstyle": "foreground_center"}, "lalign", sp) == "inside"
+        assert a({"lstyle": "bogus"}, "lalign", sp) == "inside"
+        assert a({"lstyle": "foreground_center"}, "lalign") == "inside"
+
+    @pytest.mark.parametrize("mode", MODES)
+    @pytest.mark.parametrize("ptype", ["bar", "histogram", "rbar"])
+    @pytest.mark.parametrize("o, centred", [
+        ({"lstyle": "foreground_center"}, True),
+        ({"lstyle": "matrix_plotregion"}, True),
+        ({"lstyle": "foreground_center", "lalign": "inside"}, False),
+        ({"lstyle": "foreground"}, False)])
+    def test_rects(self, mode, ptype, o, centred, tmp_path):
+        fs, notes = figs(mode, tmp_path, [plot_for(
+            ptype, dict(o, lwidth="vthick"))])
+        assert bool(_outlines(fs)) is not centred, o
+        assert not [m for m in notes if "align" in m or "style" in m], notes
+
+    @pytest.mark.parametrize("mode", MODES)
+    def test_area(self, mode, tmp_path):
+        fs, _n = figs(mode, tmp_path, [plot_for("area", {
+            "lstyle": "foreground_center", "lwidth": "vthick"})])
+        rs = [r for f in fs for r in f.renderers
+              if "dash_area_outline" in (r.tags or [])]
+        assert rs and all(r._dash_stroke_align == "center" for r in rs)
+
+    @pytest.mark.parametrize("mode", MODES)
+    @pytest.mark.parametrize("o, align", [
+        ({"mlstyle": "foreground_center"}, "center"),
+        ({"mlstyle": "foreground_center", "mlalign": "inside"}, "inside"),
+        ({"mlstyle": "foreground_center", "mlalign": "outside"},
+         "outside")])
+    def test_markers(self, mode, o, align, tmp_path):
+        (r,) = _scatters(figs(mode, tmp_path, [sc(
+            mlwidth="vthick", mlcolor="black", **o)])[0])
+        (b,) = _scatters(figs(mode, tmp_path, [sc(
+            mlwidth="vthick", mlcolor="black", mlalign=align)])[0])
+        assert r.glyph.size == pytest.approx(b.glyph.size), o
+
+    @pytest.mark.parametrize("mode", MODES)
+    @pytest.mark.parametrize("o, align", [
+        ({"dlstyle": "foreground_center"}, "center"),
+        ({"dlstyle": "foreground_center", "dlalign": "inside"}, "inside")])
+    def test_dots(self, mode, o, align, tmp_path):
+        dots = _scatters(figs(mode, tmp_path, [_dot(**o)])[0], dots=True)
+        base = _scatters(figs(mode, tmp_path, [_dot(
+            dlstyle="foreground_center", dlalign=align)])[0], dots=True)
+        assert dots and len(dots) == len(base)
+        assert [d.glyph.size for d in dots] == [b.glyph.size for b in base]

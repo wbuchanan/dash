@@ -998,6 +998,7 @@ FUNCTIONS = {
  'GlyphMapper._mlabel_layout': 'test/test_noted_options_drawn.py::TestLabelLayout::test_alignment',
  '_dash_dot_extends': 'test/test_marker_fidelity.py::TestDotRows::test_extend_words',
  'SchemeParser.alignstroke': 'test/test_stroke_align.py::TestTheRule::test_scheme_default',
+ 'SchemeParser.style_align': 'test/test_stroke_align.py::TestStyleAlign::test_style_align',
  'GlyphMapper._align_marker_size': 'test/test_stroke_align.py::TestMarkers::test_outer_diameter',
  '_dash_stroke_axis': 'test/test_stroke_align.py::TestTheHelpers::test_stroke_axis',
  '_dash_stroke_refresh': 'test/test_stroke_align.py::TestTheHelpers::test_stroke_refresh',

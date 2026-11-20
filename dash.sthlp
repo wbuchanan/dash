@@ -6444,6 +6444,12 @@ the three, and so does {cmd:dash}, silently; another word is named in
 {cmd:twoway}'s words, {cmd:named style}
 ... {cmd:not found in class alignstroke}, twice and on every plot type, as
 {cmd:twoway} names it, and the line drawn without it.
+Without {cmd:lalign()}, {cmd:mlalign()} or {cmd:dlalign()}, the
+alignment of the line style {cmd:lstyle()}, {cmd:mlstyle()} or
+{cmd:dlstyle()} names is drawn, as {cmd:twoway} draws it:
+{cmd:lstyle(foreground_center)} centres a bar's outline, and
+{cmd:mlstyle(foreground_center)} a marker's; the scheme's default
+otherwise.
 As in {cmd:twoway}, {cmd:lalign} may be shortened to as little as
 {cmd:la}, so {cmd:lal} is {cmd:lalign}.
 

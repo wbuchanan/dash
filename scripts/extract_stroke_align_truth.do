@@ -3,7 +3,9 @@
 *! lays the outline of a bar, histogram bin, rbar, area, rarea, marker and
 *! dot under lalign(), mlalign() and dlalign() (inside, center, outside and
 *! the scheme's default), the line caps of rcap, and what twoway prints for
-*! an alignment word it does not know.
+*! an alignment word it does not know.  S3 batch 2 (S01-S14): lstyle(),
+*! mlstyle() and dlstyle() naming a linestyle with an align row, and the
+*! align row of every linestyle file (linestyle_align).
 *!
 *! Each probe is exported as SVG and read back: for a rectangle the fill
 *! rect and the outline rect (x, y, w, h, stroke width); for a marker or a
@@ -120,14 +122,41 @@ foreach sch of local schemes {
     * its outline stroked round it (the minimal dot).
     _zs_probe M05_`k' `sch' twoway scatter mpg weight in 1/5, msize(0) mlwidth(vthick)
     _zs_probe M06_`k' `sch' twoway scatter mpg weight in 1/5, msize(0.001) mlwidth(vthick)
+    * S3 batch 2: a style option naming a linestyle with an align row
+    * (linestyle-foreground_center.style), and the explicit word beside it
+    * in either order; S10 a linestyle without one.
+    local L "lstyle(foreground_center)"
+    _zs_probe S01_`k' `sch' twoway bar mpg weight in 1/5, lwidth(vthick) barwidth(100) `L'
+    _zs_probe S02_`k' `sch' twoway bar mpg weight in 1/5, lwidth(vthick) barwidth(100) `L' lalign(inside)
+    _zs_probe S03_`k' `sch' twoway bar mpg weight in 1/5, lwidth(vthick) barwidth(100) lalign(inside) `L'
+    _zs_probe S04_`k' `sch' histogram mpg, lwidth(vthick) `L'
+    _zs_probe S05_`k' `sch' twoway rbar yl yh weight in 1/5, lwidth(vthick) barwidth(100) `L'
+    _zs_probe S06_`k' `sch' twoway scatter mpg weight in 1/5, mlwidth(vthick) mlstyle(foreground_center)
+    _zs_probe S07_`k' `sch' twoway scatter mpg weight in 1/5, mlwidth(vthick) mlstyle(foreground_center) mlalign(inside)
+    _zs_probe S08_`k' `sch' twoway dot mpg weight in 1/5, dlstyle(foreground_center)
+    _zs_probe S09_`k' `sch' twoway dot mpg weight in 1/5, dlstyle(foreground_center) dlalign(inside)
+    _zs_probe S10_`k' `sch' twoway bar mpg weight in 1/5, lwidth(vthick) barwidth(100) lstyle(foreground)
+    _zs_probe S11_`k' `sch' twoway area mpg weight in 1/5, lwidth(vthick) `L'
+    _zs_probe S12_`k' `sch' twoway scatter mpg weight in 1/5, mlwidth(vthick) mlstyle(foreground_center) mlalign(outside)
+    * S13-S14: a linestyle whose align row is a scheme key (alignstroke
+    * matrix_plotregion and mat_label_box are center in s2color).
+    _zs_probe S13_`k' `sch' twoway bar mpg weight in 1/5, lwidth(vthick) barwidth(100) lstyle(matrix_plotregion)
+    _zs_probe S14_`k' `sch' twoway bar mpg weight in 1/5, lwidth(vthick) barwidth(100) lstyle(mat_label_box)
     sysuse uslifeexp, clear
     _zs_probe A21_`k' `sch' twoway area le_wm year, lwidth(vthick)
 }
 
-* The unknown words: rc and every line twoway prints.
+* S3 batch 2: the directory of Stata's linestyle files, for their align
+* rows (read in the python block below from the names style_files_truth.json
+* lists).
+quietly findfile linestyle-foreground_center.style
+global ZS_LSFILE "`r(fn)'"
+
+* The unknown words: rc and every line twoway prints; U04-U06 (S3 batch
+* 2) the style options naming a linestyle with an align row.
 sysuse auto, clear
 local u 0
-foreach c in "scatter mpg weight, lalign(bogus)" "scatter mpg weight, mlalign(bogus)" "dot mpg weight in 1/5, dlalign(bogus)" {
+foreach c in "scatter mpg weight, lalign(bogus)" "scatter mpg weight, mlalign(bogus)" "dot mpg weight in 1/5, dlalign(bogus)" "bar mpg weight in 1/5, lstyle(foreground_center)" "scatter mpg weight in 1/5, mlstyle(foreground_center)" "dot mpg weight in 1/5, dlstyle(foreground_center)" {
     local ++u
     capture log close _zsu
     quietly log using "${ZS_WORK}/U0`u'.txt", text replace name(_zsu)
@@ -287,7 +316,39 @@ for k in ("st", "s2"):
     for n in (5, 6):
         d["M%02d_%s" % (n, k)] = _circle_probe(_read("M%02d_%s" % (n, k)))
     d["C01_" + k] = {"linecaps": _caps(_read("C01_" + k))}
-for u in (1, 2, 3):
+    for n in range(1, 15):
+        key = "S%02d_%s" % (n, k)
+        txt = _read(key)
+        if n in (6, 7, 8, 9, 12):
+            d[key] = _circle_probe(txt)
+        elif n == 11:
+            d[key] = _path_probe(txt)
+        else:
+            d[key] = _rect_probe(txt)
+# S3 batch 2: every linestyle file's align row, (kind, value): "scheme"
+# for set align scheme <key> (the scheme's alignstroke <key>), "literal"
+# for set align <word>; files with no align row are left out.
+import os
+_lsdir = os.path.dirname(Macro.getGlobal("ZS_LSFILE"))
+with open(os.path.join(Macro.getGlobal("ZS_REPO"), "test", "fixtures",
+                       "style_files_truth.json"), encoding="utf-8") as fh:
+    _lsnames = json.load(fh)["all.files"]["linestyle"]
+_align = {}
+for nm in _lsnames:
+    p = os.path.join(_lsdir, "linestyle-" + nm + ".style")
+    if not os.path.isfile(p):
+        continue
+    with open(p, encoding="utf-8", errors="replace") as fh:
+        for line in fh:
+            t = line.split()
+            if len(t) >= 3 and t[0] == "set" and t[1] == "align":
+                _align[nm] = (["scheme", t[3]] if t[2] == "scheme"
+                              and len(t) >= 4 else ["literal", t[2]])
+d["linestyle_align"] = _align
+d["_meta"]["linestyle_align"] = (
+    "S3 batch 2: the align row of each linestyle file style_files_truth.json "
+    "lists, read from findfile's directory; a file without one is left out")
+for u in range(1, 7):
     with open(W + "/U%02d.rc" % u) as fh:
         rc = int(fh.read().strip())
     with open(W + "/U%02d.txt" % u, encoding="utf-8") as fh:

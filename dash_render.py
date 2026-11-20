@@ -12593,6 +12593,103 @@ class SchemeParser:
                 return v
         return "inside"
 
+    #: s2color's alignstroke entries other than inside (S3 batch 2;
+    #: stroke_align_truth.json ``schemes``, which stcolor includes): what
+    #: a linestyle's ``set align scheme <key>`` reads where the scheme
+    #: declares no such entry.
+    _ALIGNSTROKE_S2: "dict[str, str]" = {
+        "center": "center", "map": "center", "mat_label_box": "center",
+        "matrix_plotregion": "center", "outside": "outside"}
+
+    #: The align rows of StataNow 19.5's linestyle files that name another
+    #: key than the file's own (S3 batch 2; stroke_align_truth.json
+    #: ``linestyle_align``, scripts/extract_stroke_align_truth.do), as
+    #: ``(kind, value)``: ``literal`` a word, ``scheme`` an alignstroke key
+    #: (``#`` the plot's number).  A linestyle not listed reads
+    #: ``alignstroke <its own name>``, which is what each such file
+    #: resolves to under s2color (test_stroke_align.py::TestStyleAlign).
+    #: Read where the file itself cannot be (no ado-path, no rows embedded
+    #: at registration).
+    _STYLE_LINE_ALIGN: "dict[str, tuple[str, str]]" = {
+        "ci2": ("scheme", "ci"), "ci2_area": ("scheme", "ci_area"),
+        "dot": ("scheme", "foreground"), "dotchart": ("scheme", "dot"),
+        "dotchart_area": ("scheme", "dot_area"),
+        "editor": ("literal", "inside"),
+        "foreground_center": ("literal", "center"),
+        "fpall_area": ("scheme", "fpall"), "fpci": ("scheme", "fp"),
+        "fpcumul": ("scheme", "fpall"), "fpes": ("scheme", "fp"),
+        "fpesinside": ("scheme", "fp"), "fpgraph": ("literal", "inside"),
+        "fpgrp_area": ("scheme", "fpgrp"),
+        "grid_foreground": ("scheme", "foreground"),
+        "medforeground": ("scheme", "foreground"),
+        "none": ("literal", "inside"), "p#line": ("scheme", "p#lineplot"),
+        "plotregbg": ("scheme", "background"),
+        "solid": ("scheme", "foreground"),
+        "symbol": ("scheme", "foreground"),
+        "wide_background": ("scheme", "background"),
+        "yxline": ("scheme", "xyline"),
+    }
+
+    def style_align(self, name: Any) -> "str | None":
+        """The stroke alignment the linestyle *name* sets (S3 batch 2;
+        D-47-03.b), or None when it sets none dash can read: its file's
+        ``set align`` row (rows embedded at registration, then the file on
+        the walk, as ``_style_file_rows`` reads them), else
+        ``_STYLE_LINE_ALIGN``'s row, else ``alignstroke <name>`` for a
+        Stata linestyle name.  A literal row is its word; a scheme row is
+        the scheme's ``alignstroke <key>`` along scheme.class's steps
+        (``_style_steps``), else s2color's (``_ALIGNSTROKE_S2``), else
+        inside.  Measured (stroke_align_truth.json S01-S14):
+        ``lstyle(foreground_center)``, whose file sets ``align center``,
+        centres a bar's outline; ``lstyle(matrix_plotregion)`` reads
+        ``alignstroke matrix_plotregion``, center in s2color.  *name* is
+        only matched against fixed sets and one anchored regex; one
+        enclosing pair of double quotes is unwrapped first."""
+        s = str(name if name is not None else "").strip(" \t")
+        if len(s) >= 4 and s.startswith('`"') and s.endswith('"\''):
+            s = s[2:-2]
+        elif len(s) >= 2 and s[0] == '"' and s[-1] == '"':
+            s = s[1:-1]
+        if not s or len(s) > 64 or "#" in s:
+            return None
+        m = self._STYLE_P_RE.fullmatch(s)
+        file, num = (("p#" + m.group(2), m.group(1)) if m is not None
+                     else (s, ""))
+        known = self._style_known("linestyle")
+        rows = (self._style_file_rows("linestyle", file)
+                if (m is None or file in known) else None)
+        row = None
+        if rows is not None:
+            for attr, kind, val in rows:
+                if attr == "align":
+                    row = (kind, str(val or "").strip())
+            if row is None:
+                return None
+        elif file in self._STYLE_LINE_ALIGN:
+            row = self._STYLE_LINE_ALIGN[file]
+        elif file in known:
+            row = ("scheme", file)
+        else:
+            return None
+        kind, val = row
+        if kind == "literal":
+            return val if val in ("inside", "center", "outside") else None
+        key = val.replace("#", num)
+        if not key or not re.fullmatch(r"[A-Za-z0-9_]{1,64}", key):
+            return None
+        steps = self._style_steps(key)
+        props = getattr(self, "_props", None) or {}
+        for st in steps:
+            k = "alignstroke " + st
+            v = str(props.get(k, "") or props.get("@stata " + k, "")
+                    or "").strip()
+            if v in ("inside", "center", "outside"):
+                return v
+        for st in steps:
+            if st in self._ALIGNSTROKE_S2:
+                return self._ALIGNSTROKE_S2[st]
+        return "inside"
+
     def _choice(self, key: str, allowed: "tuple[str, ...]", default: str,
                 what: str) -> str:
         """The scheme's value of *key* when it is one of *allowed*; else
@@ -30846,13 +30943,27 @@ def _dash_stroke_grow(align, w) -> float:
 def _dash_stroke_align(options, key, scheme=None, role="p") -> str:
     """The stroke alignment a layer's *key* (``lalign``, ``mlalign`` or
     ``dlalign``) asks for: its word when it is inside, center or outside;
-    else (absent, or a word twoway notes and ignores) the scheme's
-    ``alignstroke`` entry for *role* (``SchemeParser.alignstroke``), and
-    inside when the scheme has none, as s2color's every entry reads
-    (stroke_align_truth.json ``schemes``)."""
+    else (absent, or a word twoway notes and ignores) the align of the
+    linestyle its style option (``lstyle``, ``mlstyle``, ``dlstyle``)
+    names, when it sets one (``SchemeParser.style_align``, S3 batch 2);
+    else the scheme's ``alignstroke`` entry for *role*
+    (``SchemeParser.alignstroke``), and inside when the scheme has none,
+    as s2color's every entry reads (stroke_align_truth.json
+    ``schemes``)."""
     raw = str((options or {}).get(key, "") or "").strip()
     if raw in _DASH_STROKE_ALIGNS:
         return raw
+    # S3 batch 2 (D-47-03.b): below the word, the style option's linestyle
+    # when it sets an align (stroke_align_truth.json S01-S14:
+    # lstyle(foreground_center) centres a bar's outline, mlstyle() a
+    # marker's, dlstyle() a dot's; lalign() wins in either order).
+    sopt = {"lalign": "lstyle", "mlalign": "mlstyle",
+            "dlalign": "dlstyle"}.get(key)
+    sty = str((options or {}).get(sopt, "") or "").strip() if sopt else ""
+    if sty and scheme is not None and hasattr(scheme, "style_align"):
+        v = scheme.style_align(sty)
+        if v in _DASH_STROKE_ALIGNS:
+            return v
     if scheme is not None and hasattr(scheme, "alignstroke"):
         v = scheme.alignstroke(role)
         if v in _DASH_STROKE_ALIGNS:

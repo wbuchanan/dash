@@ -651,6 +651,306 @@
   "ring_r": 0.34,
   "stroke_width": 45.36
  },
+ "S01_s2": {
+  "fill": {
+   "h": 904.64,
+   "w": 1237.62,
+   "x": 454.16,
+   "y": 1521.18
+  },
+  "outline": {
+   "h": 904.64,
+   "w": 1237.62,
+   "x": 454.16,
+   "y": 1521.18
+  },
+  "stroke_width": 40.32
+ },
+ "S01_st": {
+  "fill": {
+   "h": 1004.23,
+   "w": 1711.63,
+   "x": 594.0,
+   "y": 1691.04
+  },
+  "outline": {
+   "h": 1004.23,
+   "w": 1711.63,
+   "x": 594.0,
+   "y": 1691.04
+  },
+  "stroke_width": 45.36
+ },
+ "S02_s2": {
+  "fill": {
+   "h": 904.64,
+   "w": 1237.62,
+   "x": 454.16,
+   "y": 1521.18
+  },
+  "outline": {
+   "h": 864.32,
+   "w": 1197.31,
+   "x": 474.32,
+   "y": 1541.34
+  },
+  "stroke_width": 40.32
+ },
+ "S02_st": {
+  "fill": {
+   "h": 1004.23,
+   "w": 1711.63,
+   "x": 594.0,
+   "y": 1691.04
+  },
+  "outline": {
+   "h": 958.87,
+   "w": 1666.27,
+   "x": 616.68,
+   "y": 1713.72
+  },
+  "stroke_width": 45.36
+ },
+ "S03_s2": {
+  "fill": {
+   "h": 904.64,
+   "w": 1237.62,
+   "x": 454.16,
+   "y": 1521.18
+  },
+  "outline": {
+   "h": 864.32,
+   "w": 1197.31,
+   "x": 474.32,
+   "y": 1541.34
+  },
+  "stroke_width": 40.32
+ },
+ "S03_st": {
+  "fill": {
+   "h": 1004.23,
+   "w": 1711.63,
+   "x": 594.0,
+   "y": 1691.04
+  },
+  "outline": {
+   "h": 958.87,
+   "w": 1666.27,
+   "x": 616.68,
+   "y": 1713.72
+  },
+  "stroke_width": 45.36
+ },
+ "S04_s2": {
+  "fill": {
+   "h": 866.77,
+   "w": 390.68,
+   "x": 669.74,
+   "y": 1622.41
+  },
+  "outline": {
+   "h": 866.77,
+   "w": 390.68,
+   "x": 669.74,
+   "y": 1622.41
+  },
+  "stroke_width": 40.32
+ },
+ "S04_st": {
+  "fill": {
+   "h": 962.55,
+   "w": 536.29,
+   "x": 924.24,
+   "y": 1804.11
+  },
+  "outline": {
+   "h": 962.55,
+   "w": 536.29,
+   "x": 924.24,
+   "y": 1804.11
+  },
+  "stroke_width": 45.36
+ },
+ "S05_s2": {
+  "fill": {
+   "h": 678.42,
+   "w": 1237.62,
+   "x": 454.16,
+   "y": 1181.97
+  },
+  "outline": {
+   "h": 678.42,
+   "w": 1237.62,
+   "x": 454.16,
+   "y": 1181.97
+  },
+  "stroke_width": 40.32
+ },
+ "S05_st": {
+  "fill": {
+   "h": 753.3,
+   "w": 1711.63,
+   "x": 594.0,
+   "y": 1314.39
+  },
+  "outline": {
+   "h": 753.3,
+   "w": 1711.63,
+   "x": 594.0,
+   "y": 1314.39
+  },
+  "stroke_width": 45.36
+ },
+ "S06_s2": {
+  "fill_r": 42.19,
+  "ring_r": 42.19,
+  "stroke_width": 40.32
+ },
+ "S06_st": {
+  "fill_r": 39.55,
+  "ring_r": 39.55,
+  "stroke_width": 45.36
+ },
+ "S07_s2": {
+  "fill_r": 42.19,
+  "ring_r": 22.03,
+  "stroke_width": 40.32
+ },
+ "S07_st": {
+  "fill_r": 39.55,
+  "ring_r": 16.87,
+  "stroke_width": 45.36
+ },
+ "S08_s2": {
+  "fill_r": 4.36,
+  "ring_r": 4.36,
+  "stroke_width": 5.76
+ },
+ "S08_st": {
+  "fill_r": 4.93,
+  "ring_r": 4.93,
+  "stroke_width": 6.48
+ },
+ "S09_s2": {
+  "fill_r": 4.36,
+  "ring_r": 1.49,
+  "stroke_width": 5.76
+ },
+ "S09_st": {
+  "fill_r": 4.93,
+  "ring_r": 1.69,
+  "stroke_width": 6.48
+ },
+ "S10_s2": {
+  "fill": {
+   "h": 904.64,
+   "w": 1237.62,
+   "x": 454.16,
+   "y": 1521.18
+  },
+  "outline": {
+   "h": 864.32,
+   "w": 1197.31,
+   "x": 474.32,
+   "y": 1541.34
+  },
+  "stroke_width": 40.32
+ },
+ "S10_st": {
+  "fill": {
+   "h": 1004.23,
+   "w": 1711.63,
+   "x": 594.0,
+   "y": 1691.04
+  },
+  "outline": {
+   "h": 958.87,
+   "w": 1666.27,
+   "x": 616.68,
+   "y": 1713.72
+  },
+  "stroke_width": 45.36
+ },
+ "S11_s2": {
+  "clip": "none",
+  "d": "M621.10 1521.18 L621.10 1521.18 L1289.47 164.22 L1289.47 1521.18 L1790.66 1973.63 L3461.54 2199.72 L3461.54 2425.95 L621.10 2425.95 L621.10 1521.18 Z",
+  "stroke_width": 40.32
+ },
+ "S11_st": {
+  "clip": "none",
+  "d": "M825.02 1691.21 L825.02 1691.21 L1749.26 1691.21 L1749.26 184.78 L2442.49 2193.24 L4753.18 2444.34 L4753.18 2695.44 L825.02 2695.44 L825.02 1691.21 Z",
+  "stroke_width": 45.36
+ },
+ "S12_s2": {
+  "fill_r": 42.19,
+  "ring_r": 62.35,
+  "stroke_width": 40.32
+ },
+ "S12_st": {
+  "fill_r": 39.55,
+  "ring_r": 62.23,
+  "stroke_width": 45.36
+ },
+ "S13_s2": {
+  "fill": {
+   "h": 904.64,
+   "w": 1237.62,
+   "x": 454.16,
+   "y": 1521.18
+  },
+  "outline": {
+   "h": 904.64,
+   "w": 1237.62,
+   "x": 454.16,
+   "y": 1521.18
+  },
+  "stroke_width": 40.32
+ },
+ "S13_st": {
+  "fill": {
+   "h": 1004.23,
+   "w": 1711.63,
+   "x": 594.0,
+   "y": 1691.04
+  },
+  "outline": {
+   "h": 1004.23,
+   "w": 1711.63,
+   "x": 594.0,
+   "y": 1691.04
+  },
+  "stroke_width": 45.36
+ },
+ "S14_s2": {
+  "fill": {
+   "h": 904.64,
+   "w": 1237.62,
+   "x": 454.16,
+   "y": 1521.18
+  },
+  "outline": {
+   "h": 904.64,
+   "w": 1237.62,
+   "x": 454.16,
+   "y": 1521.18
+  },
+  "stroke_width": 40.32
+ },
+ "S14_st": {
+  "fill": {
+   "h": 1004.23,
+   "w": 1711.63,
+   "x": 594.0,
+   "y": 1691.04
+  },
+  "outline": {
+   "h": 1004.23,
+   "w": 1711.63,
+   "x": 594.0,
+   "y": 1691.04
+  },
+  "stroke_width": 45.36
+ },
  "U01": {
   "lines": [
    "(note:  named style bogus not found in class alignstroke, default attributes used)",
@@ -670,6 +970,18 @@
   ],
   "rc": 0
  },
+ "U04": {
+  "lines": [],
+  "rc": 0
+ },
+ "U05": {
+  "lines": [],
+  "rc": 0
+ },
+ "U06": {
+  "lines": [],
+  "rc": 0
+ },
  "_meta": {
   "aligns": [
    "inside",
@@ -678,11 +990,318 @@
    "default"
   ],
   "born_date": "04 Nov 2026",
-  "dash_commit": "8d5aaf74bdd2299a4b8b77555af9aa8760d297a7",
-  "extracted": "10 Nov 2026 08:06:51",
+  "dash_commit": "64adad1c72d7b1a9e73245d130decdef6d414d27",
+  "extracted": "20 Nov 2026 14:09:32",
+  "linestyle_align": "S3 batch 2: the align row of each linestyle file style_files_truth.json lists, read from findfile's directory; a file without one is left out",
   "source": "scripts/extract_stroke_align_truth.do",
   "stata_version": "19.5",
   "svg_px_per_pt": "SVG units: 5400 per 7.5in graph, 10 per pt"
+ },
+ "linestyle_align": {
+  "axisline": [
+   "scheme",
+   "axisline"
+  ],
+  "background": [
+   "scheme",
+   "background"
+  ],
+  "ci": [
+   "scheme",
+   "ci"
+  ],
+  "ci2": [
+   "scheme",
+   "ci"
+  ],
+  "ci2_area": [
+   "scheme",
+   "ci_area"
+  ],
+  "ci_area": [
+   "scheme",
+   "ci_area"
+  ],
+  "clegend": [
+   "scheme",
+   "clegend"
+  ],
+  "cvcvline": [
+   "scheme",
+   "cvcvline"
+  ],
+  "cvlsline": [
+   "scheme",
+   "cvlsline"
+  ],
+  "cvseline": [
+   "scheme",
+   "cvseline"
+  ],
+  "dendrogram": [
+   "scheme",
+   "dendrogram"
+  ],
+  "dot": [
+   "scheme",
+   "foreground"
+  ],
+  "dotchart": [
+   "scheme",
+   "dot"
+  ],
+  "dotchart_area": [
+   "scheme",
+   "dot_area"
+  ],
+  "dotmark": [
+   "scheme",
+   "dotmark"
+  ],
+  "dots": [
+   "scheme",
+   "dots"
+  ],
+  "editor": [
+   "literal",
+   "inside"
+  ],
+  "foreground": [
+   "scheme",
+   "foreground"
+  ],
+  "foreground_center": [
+   "literal",
+   "center"
+  ],
+  "fpall": [
+   "scheme",
+   "fpall"
+  ],
+  "fpall_area": [
+   "scheme",
+   "fpall"
+  ],
+  "fpci": [
+   "scheme",
+   "fp"
+  ],
+  "fpcumul": [
+   "scheme",
+   "fpall"
+  ],
+  "fpes": [
+   "scheme",
+   "fp"
+  ],
+  "fpesinside": [
+   "scheme",
+   "fp"
+  ],
+  "fpesrefline": [
+   "scheme",
+   "fpesrefline"
+  ],
+  "fpgraph": [
+   "literal",
+   "inside"
+  ],
+  "fpgrp": [
+   "scheme",
+   "fpgrp"
+  ],
+  "fpgrp_area": [
+   "scheme",
+   "fpgrp"
+  ],
+  "fphrule": [
+   "scheme",
+   "fphrule"
+  ],
+  "fpnullrefline": [
+   "scheme",
+   "fpnullrefline"
+  ],
+  "fpspacer": [
+   "scheme",
+   "fpspacer"
+  ],
+  "grid": [
+   "scheme",
+   "grid"
+  ],
+  "grid_foreground": [
+   "scheme",
+   "foreground"
+  ],
+  "histogram": [
+   "scheme",
+   "histogram"
+  ],
+  "hrule": [
+   "scheme",
+   "hrule"
+  ],
+  "legend": [
+   "scheme",
+   "legend"
+  ],
+  "major_grid": [
+   "scheme",
+   "major_grid"
+  ],
+  "mat_label_box": [
+   "scheme",
+   "mat_label_box"
+  ],
+  "matrix_plotregion": [
+   "scheme",
+   "matrix_plotregion"
+  ],
+  "matrixmark": [
+   "scheme",
+   "matrixmark"
+  ],
+  "medforeground": [
+   "scheme",
+   "foreground"
+  ],
+  "minor_grid": [
+   "scheme",
+   "minor_grid"
+  ],
+  "minortick": [
+   "scheme",
+   "minortick"
+  ],
+  "none": [
+   "literal",
+   "inside"
+  ],
+  "p#": [
+   "scheme",
+   "p#"
+  ],
+  "p#area": [
+   "scheme",
+   "p#area"
+  ],
+  "p#arrow": [
+   "scheme",
+   "p#arrow"
+  ],
+  "p#arrowline": [
+   "scheme",
+   "p#arrowline"
+  ],
+  "p#bar": [
+   "scheme",
+   "p#bar"
+  ],
+  "p#box": [
+   "scheme",
+   "p#box"
+  ],
+  "p#boxmark": [
+   "scheme",
+   "p#boxmark"
+  ],
+  "p#dotmark": [
+   "scheme",
+   "p#dotmark"
+  ],
+  "p#line": [
+   "scheme",
+   "p#lineplot"
+  ],
+  "p#mark": [
+   "scheme",
+   "p#mark"
+  ],
+  "p#other": [
+   "scheme",
+   "p#other"
+  ],
+  "p#solid": [
+   "scheme",
+   "p#solid"
+  ],
+  "pie": [
+   "scheme",
+   "pie"
+  ],
+  "plotregbg": [
+   "scheme",
+   "background"
+  ],
+  "plotregion": [
+   "scheme",
+   "plotregion"
+  ],
+  "refline": [
+   "scheme",
+   "refline"
+  ],
+  "refmarker": [
+   "scheme",
+   "refmarker"
+  ],
+  "reverse_big": [
+   "scheme",
+   "reverse_big"
+  ],
+  "solid": [
+   "scheme",
+   "foreground"
+  ],
+  "sunflower": [
+   "scheme",
+   "sunflower"
+  ],
+  "sunflowerdb": [
+   "scheme",
+   "sunflower"
+  ],
+  "sunflowerdf": [
+   "scheme",
+   "sunflower"
+  ],
+  "sunflowerlb": [
+   "scheme",
+   "sunflower"
+  ],
+  "sunflowerlf": [
+   "scheme",
+   "sunflower"
+  ],
+  "symbol": [
+   "scheme",
+   "foreground"
+  ],
+  "text_option": [
+   "scheme",
+   "text_option"
+  ],
+  "tick": [
+   "scheme",
+   "tick"
+  ],
+  "wide_background": [
+   "scheme",
+   "background"
+  ],
+  "xyline": [
+   "scheme",
+   "xyline"
+  ],
+  "yxline": [
+   "scheme",
+   "xyline"
+  ],
+  "zyx2": [
+   "scheme",
+   "zyx2"
+  ]
  },
  "schemes": {
   "s2": {

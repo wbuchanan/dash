@@ -1064,6 +1064,12 @@ and now matches Stata.
   the page's own drawing at its width; the margin stayed at its unscaled
   size, so the box was about a pixel a side too small under `scale(1.5)` and
   more on a wide page.
+- Fixed (D80 batch 2): the alignment a line style sets is drawn:
+  `lstyle(foreground_center)` centres the outline of a bar, histogram bin,
+  `rbar` or area, `mlstyle(foreground_center)` a marker's and
+  `dlstyle(foreground_center)` a dot's, as twoway draws them; a style whose
+  alignment is a scheme entry reads the scheme's; `lalign()`, `mlalign()` and
+  `dlalign()` still win. dash drew them inside.
 
 ### New in WP-51
 
