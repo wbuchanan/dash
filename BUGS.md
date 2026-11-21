@@ -6646,3 +6646,159 @@
   - Description: Measured 21nov2026 by D80 batch 8 end to end: twoway draws each, rc 0, lwidth(1e400) and mlabsize(1e400) in silence and mlabposition(1e400) after its clockdir class note; dash.ado refuses each with r(198). mlabangle(1e400) is likely refused by dash's -360 to 360 rule, not run through dash.
   - Suggested fix: Take an out-of-range number on these options as twoway does: silent for the size and width, the clockdir note for the position.
   - Resolution: Fixed 21nov2026 (D80 batch 14). Measured (scripts/extract_big_values_truth.do, 1e400, -1e400, 1e308, -1e308 against the default, 0 and 1e300 on each option): twoway reads 1e400, -1e400 and -1e308 as missing and draws lwidth(), mlabsize(), mlabgap(), mlwidth(), clwidth(), alwidth(), fintensity(), mlabangle() and msize() (on scatter and rcapsym) of one as the option at 0, rc 0, in silence (its SVG equal to the option at 0), and mlabposition() of one after its clockdir note, once, at 12; 1e308 it refuses "invalid syntax", r(198), on msize(), mlabgap() and the line widths and draws as 0 on mlabsize() and fintensity(); msangle() of 1e400, -1e400 or -1e308 is "symbolangle must be between -360.000 and 360.000", jitter(1e400) "unrecognized command", r(199), jitter(-1e400) "invalid syntax"; the graph's text sizes, label gaps, tick lengths and line widths are drawn as 0 in silence, xscale(lwidth(1e308)) and an axis label's angle(1e308) are refused ("invalid syntax", "option angle() incorrectly specified") and angle(1e400), angle(-1e400) and angle(-1e308) textangle's -360 to 360 bound. dash.ado's style kind (_dash_validate_value) takes such a number as a number: it prints twoway's rc and line from _dash_tw_value_tab (classes huge, nhuge, inf and ninf, generated from the fixture by scripts/gen_value_refusal_table.py) and otherwise registers it as 0, mlabposition() as typed (the renderer notes it and draws at 12); the scale's lwidth() is looked up as line's; _dash_angle_out refuses angle() of one in twoway's words; OptionTranslator.resolve_size reads one as 0 (OptionTranslator.stata_overflow), so the graph's sizes, gaps and widths draw as twoway draws them without dash's note. Pinned by test/test_big_values.py::TestTheTable::test_twoways_answer_for_each_value, test/test_big_values.py::TestTheRenderer::test_drawn_as_twoway_draws_it, test/test_big_values.py::TestTheRenderer::test_a_marker_label_position_is_noted_and_drawn_at_12, test/test_big_values.py::TestTheRenderer::test_the_translators_read_it_as_0, test/test_option_validation.cscript S3B14-bv-1..20; fixture test/fixtures/big_values_truth.json (every group).
+
+- [ ] Title: A lone graph's graphregion(lcolor()) outline is missing from the toolbar's PNG
+  - File Names and Line Numbers: dash_render.py the graph region box's CSS outline (dash_graph_region), the lone figure's SaveTool export
+  - Description: Measured 21nov2026 by D80 batch 15 (headless Chrome, 1400 px, s2color, saved and served; the page's screenshot against the SaveTool PNG): a lone graph's graphregion(lcolor(black)) outline is a CSS outline on the graph region's box, which BokehJS's export does not draw, so the page shows 19522 dark px and the PNG 9866; the 9656 missing lie in the margin bands (top and bottom 2658 each, left and right 1894 each). A by() graph's PNG draws it (batch 15).
+  - Suggested fix: Draw the graph region's outline in the lone figure's PNG export, as batch 15's dash_by_png does for a by() grid.
+  - Resolution: Not fixed because it was noticed as D80 batch 15's by() PNG entry closed. Graded S3 (WP-51): an outline the page shows is missing from its PNG.
+
+- [ ] Title: A second y axis's title sits 8 to 16 px nearer the plot than twoway's
+  - File Names and Line Numbers: dash_render.py the right y axis's title standoff (_dash_axis_title_label)
+  - Description: Measured 21nov2026 by D80 batch 15 (test/fixtures/legend_column_truth.json y2_1, y2_2 and legend(off) rows; headless Chrome, 528 px): the Y2 title's ink ends at 500 px against twoway's baseline at 507.9 px at scale(1) (8 px, 1.5% of the width), at 489 against 501.2 under scale(2) legend(off) and at 509 against 520.9 for y2_2 (12 px, 2.3%), and 16 px (2.0%) at 800 px. It does not depend on the legend.
+  - Suggested fix: Measure twoway's right title standoff at scale(1) and scale(2) and draw the title at it.
+  - Resolution: Not fixed because it was noticed as D80 batch 15's second y axis title entry closed. Graded S3 (WP-51): about 12 px of a second y axis title's place under scale(2).
+
+- [ ] Title: Under stcolor a second y axis's room is wider than twoway's
+  - File Names and Line Numbers: dash_render.py the right axis's room (_dash_side_room, _dash_panel_room) under stcolor's horizontal y labels
+  - Description: Measured 21nov2026 by D80 batch 15 (legend_column_truth.json sty2_1, sty2_2: the Y2 command under stcolor with legend(pos(6) rows(1)); headless Chrome, 720 px): at scale(1) dash's right inset is 75.8 px (frame right edge 629.1) against twoway's 54.7 (plot right edge 4877.21 of 5400 units), 21 px or 2.9% of the width; at scale(2) dash's frame is 109.1-574.1 px against twoway's 115.0-605.0.
+  - Suggested fix: Measure the right axis's label and title room under stcolor's horizontal labels and size the side from it.
+  - Resolution: Not fixed because it was noticed as D80 batch 15's second y axis title entry closed. Graded S3 (WP-51): about 21 px of plot width beside a second y axis under stcolor.
+
+- [ ] Title: With two titled y axes on the left under scale(2), the legend's last key text is cut at the canvas edge
+  - File Names and Line Numbers: dash_render.py the legend under a wide plot column (_dash_legend_fit)
+  - Description: Noticed 21nov2026 by D80 batch 15, not measured in twoway (legend_column_truth.json y2l_2, headless Chrome, 528 px): the key text "Fitted values" is cut at 514.6 px, the canvas's edge; the agent estimated from font metrics that twoway's text runs past the graph's edge.
+  - Suggested fix: Measure twoway's legend box and text for y2l_2, then draw what twoway draws.
+  - Resolution: Not fixed because it was noticed as D80 batch 15's second y axis title entry closed. Graded S3 (WP-51): part of a key text may be cut where twoway's is not.
+
+- [ ] Title: legend(position()) with a value twoway cannot read draws the legend at 6 o'clock or elsewhere; twoway draws it at 12
+  - File Names and Line Numbers: dash_render.py the legend's clock position (_dash_legend_place)
+  - Description: Measured 21nov2026 by D80 batch 14 (test/fixtures/big_values_truth.json legend_position; scripts/extract_big_values_truth.do): twoway draws legend(position(V)) for V 1e400, -1e400, 1e308, -1e308 and 13 at 12 o'clock after its clockdir note twice; dash prints the same two notes but draws 1e400 and -1e400 at the default 6 and 13, 1e308 and -1e308 at neither 6 nor 12.
+  - Suggested fix: Draw a legend whose position() twoway cannot read at 12 o'clock.
+  - Resolution: Not fixed because it was noticed as D80 batch 14's out-of-range number entry closed. Graded S3 (WP-51): a legend drawn on another side than twoway's.
+
+- [ ] Title: A graph option's size or width of 1e308 is drawn; twoway refuses it r(198)
+  - File Names and Line Numbers: dash.ado _dash_validate_value (the graph options' sizes and widths)
+  - Description: Measured 21nov2026 by D80 batch 14 (big_values_truth.json, each group's key 1e308): twoway refuses title() and xtitle() size(), a title box's lwidth(), xlabel() labsize() and tlwidth(), ylabel() glwidth(), plotregion() lwidth(), yline() lwidth() and text() size() of 1e308 with "invalid syntax", r(198); dash draws each as 0, rc 0. xlabel(, tlength(1e308)) twoway draws, its picture equal to neither tlength(0) nor tlength(1e300); dash draws 0.
+  - Suggested fix: Refuse these options' 1e308 in twoway's words; measure tlength(1e308)'s picture and draw it.
+  - Resolution: Not fixed because it was noticed as D80 batch 14's out-of-range number entry closed. Graded S3 (WP-51): a command twoway refuses is drawn.
+
+- [ ] Title: jitter(-1e308) is refused in dash's words; twoway draws it
+  - File Names and Line Numbers: dash.ado (jitter()'s value check)
+  - Description: Measured 21nov2026 by D80 batch 14 (big_values_truth.json jitter): twoway draws scatter mpg weight, jitter(-1e308), rc 0, its picture equal to neither the default nor jitter(0); dash refuses it with its own sentence. jitterseed()'s out-of-range values were not measured.
+  - Suggested fix: Measure jitter(-1e308)'s picture and draw it as twoway does.
+  - Resolution: Not fixed because it was noticed as D80 batch 14's out-of-range number entry closed. Graded S3 (WP-51): a command twoway draws is refused.
+
+- [ ] Title: pcarrow msize(1e400) draws the head at msize(0); twoway draws another head
+  - File Names and Line Numbers: dash_render.py _arrow_head_px (an out-of-range msize())
+  - Description: Measured 21nov2026 by D80 batch 14 (big_values_truth.json pcarrow msize rows): twoway's pcarrow with msize(1e400), msize(-1e400) or msize(-1e308) draws a picture equal to neither msize(0) nor the default; dash draws msize(0), as D60 applies on every type.
+  - Suggested fix: Measure the head twoway draws for these values and draw it.
+  - Resolution: Not fixed because it was noticed as D80 batch 14's out-of-range number entry closed. Graded S3 (WP-51): an arrowhead of another size than twoway's.
+
+- [ ] Title: msize(1e300) draws the default marker after a note; twoway draws msize(0) in silence
+  - File Names and Line Numbers: dash_render.py resolve_size (a marker size above the symbolsize range)
+  - Description: Measured 21nov2026 by D80 batch 14 (big_values_truth.json msize key 1e300, equal_to 0): twoway draws scatter mpg weight, msize(1e300) as msize(0), rc 0, no note; dash draws the default marker size and prints its symbolsize note.
+  - Suggested fix: Draw a marker size twoway reads as 0 at 0, without the note.
+  - Resolution: Not fixed because it was noticed as D80 batch 14's out-of-range number entry closed. Graded S3 (WP-51): a marker drawn where twoway draws none, and a note twoway does not print.
+
+- [ ] Title: An axis label angle() out of range prints twoway's textangle line and then dash's own; twoway prints one
+  - File Names and Line Numbers: dash.ado (the axis-bound angle check), dash_parse.mata _dash_axbound_list
+  - Description: Measured 21nov2026 by D80 batch 14 (big_values_truth.json axis angle rows): xlabel(, angle(1e400)) prints "textangle must be between -360.000 and 360.000", r(198); dash prints that line and then "dash: xlabel(): angle() must be ...". The second line predates batch 14.
+  - Suggested fix: Print only twoway's line.
+  - Resolution: Not fixed because it was noticed as D80 batch 14's out-of-range number entry closed. Graded S3 (WP-51): a refusal's message has a line twoway does not print.
+
+- [ ] Title: With a colour key below the plot the plot region is narrower and taller than twoway's
+  - File Names and Line Numbers: dash_render.py _dash_key_wrap (a key below: the Column's frame alignment), _DASH_KEY_BELOW_SHARE
+  - Description: Measured 21nov2026 by D80 batch 15 (test/fixtures/colorvar_window_truth.json s2_b, st_b; scripts/extract_colorvar_window_truth.do, rc 0, no notes; headless Chrome): for scatter mpg weight, colorvar(price) clegend(position(6)) dash's plot region is 0.7181 of the graph's width under s2color (twoway 0.8758) and 0.7514 under stcolor (0.8822), the figure's frame taking the cell's far border (113 px at 720 px); its height is 0.6722 at 720 px and 0.735 at 1200 (stcolor 0.6076, 0.6937) against twoway's 0.4146 and 0.4094: twoway's continuous key below runs 0.5973 to 0.918 of the height, and dash's key height comes from the discrete G01 share and does not scale with the drawn size.
+  - Suggested fix: Free the frame's alignment in the Column as batch 15 did beside the key, and size the key below from twoway's share of the height.
+  - Resolution: Not fixed because it was noticed as D80 batch 15's colour key window entry closed. Graded S3 (WP-51): a plot region about a fifth narrower and half again taller than twoway's.
+
+- [ ] Title: With a colour key at the left the plot region is wider than twoway's
+  - File Names and Line Numbers: dash_render.py _dash_key_wrap (a key at 9 o'clock)
+  - Description: Measured 21nov2026 by D80 batch 15 (colorvar_window_truth.json s2_l, st_l; headless Chrome, 720 px): for clegend(position(9)) dash's plot region is 0.6708 of the width against twoway's 0.6395 (s2color) and 0.7208 against 0.6809 (stcolor), 3 to 4% of the width, about 22 to 29 px.
+  - Suggested fix: Measure the key's and its gap's width at the left and size the cell from them.
+  - Resolution: Not fixed because it was noticed as D80 batch 15's colour key window entry closed. Graded S3 (WP-51): about 25 px of plot width beside a key at the left.
+
+- [ ] Title: On lfitci, qfitci, fpfitci and lpolyci a connecting-line option's note prints once; twoway prints it twice
+  - File Names and Line Numbers: dash_render.py GlyphMapper._cl_unread_notes
+  - Description: Measured 21nov2026 by D80 batch 14 (test/fixtures/cl_note_truth.json types *|lfitci, places lfitci one 2, by2 4; scripts/extract_cl_note_truth.do): twoway prints the class note of clwidth(), clpattern(), clcolor() and clstyle() with a value it cannot read twice on the ci fits, once for the fit's line and once for its band; dash prints it once.
+  - Suggested fix: Note the cl options twice on the ci fits.
+  - Resolution: Not fixed because it was noticed as D80 batch 14's connecting-line note entry closed. Graded S3 (WP-51): a note printed fewer times than twoway prints it.
+
+- [ ] Title: scatter with clcolor(bogus) and no connect() prints no note; twoway prints its color note
+  - File Names and Line Numbers: dash_render.py the connecting-line reader (scatter without connect())
+  - Description: Measured 21nov2026 by D80 batch 14 (cl_note_truth.json types clcolor(bogus)|scatter): twoway prints the color class note once, rc 0; dash prints nothing, since without connect() its line reader never runs.
+  - Suggested fix: Note scatter's cl options without connect() as twoway does.
+  - Resolution: Not fixed because it was noticed as D80 batch 14's connecting-line note entry closed. Graded S3 (WP-51): a note twoway prints is not printed.
+
+- [ ] Title: note_class_truth.json's and style_value_note_truth.json's fit rows ran scatteri's command
+  - File Names and Line Numbers: scripts/extract_note_class_truth.do, the extract script of style_value_note_truth.json (no branch for the fits)
+  - Description: Found 21nov2026 by D80 batch 14: the 11 fit types' rows of test/fixtures/note_class_truth.json and style_value_note_truth.json ran scatteri's command (types["clwidth(bogus)|lfit"].cmd is "scatteri 20 2000, clwidth(bogus)"), so every fit row there is unmeasured, including the once for clwidth() and clpattern() on lfitci that test_note_class pins.
+  - Suggested fix: Give both extract scripts a branch for the fits, re-extract, and flip the tests the new rows contradict.
+  - Resolution: Not fixed because it was noticed as D80 batch 14's connecting-line note entry closed. Graded S3 (WP-51): fit rows of two fixtures are not twoway's measurements.
+
+- [ ] Title: legend(title(, bcolor(bogus))) prints no note; twoway prints its color note twice a legend
+  - File Names and Line Numbers: dash_render.py the legend title's text box
+  - Description: Measured 21nov2026 by D80 batch 14 (test/fixtures/note_count_truth.json textbox legend(title(L,bcolor(bogus)))|one and |by2; scripts/extract_note_count_truth.do): twoway prints the color class note twice on one graph and four times under by(foreign), rc 0; dash prints none.
+  - Suggested fix: Note the legend title's box colours through _dash_textbox_colour_notes.
+  - Resolution: Not fixed because it was noticed as D80 batch 14's text box colour entry closed. Graded S3 (WP-51): a note twoway prints is not printed.
+
+- [ ] Title: A title with height() and no alignment() is centred in its box; twoway puts its text at the box's foot
+  - File Names and Line Numbers: dash_render.py _dash_text_box_fit (a level title's box)
+  - Description: Measured 21nov2026 by D80 batch 15 (test/fixtures/title_box_truth.json t_height; scripts/extract_title_box_truth.do, rc 0, no notes): for title("T", height(20) box) twoway's box runs 100.86 to 711.34 units and the baseline is at 652.08, the text at the box's foot; dash's fit centres it, about 230 units (8% of the graph's height) higher.
+  - Suggested fix: Put a level title's text at its box's foot when alignment() is not given, as twoway does.
+  - Resolution: Not fixed because it was noticed as D80 batch 15's axis title alignment entry closed. Graded S3 (WP-51): a title's text drawn about 8% of the graph's height from twoway's place in its box.
+
+- [ ] Title: Under economist the title, subtitle and caption are placed on the plot region; twoway spans them over the graph region
+  - File Names and Line Numbers: dash_render.py _dash_title_standoffs, dash-economist.scheme (title_span, subtitle_span, caption_span)
+  - Description: Measured 21nov2026 by D80 batch 15 (test/fixtures/economist_truth.json band B_yalt, B_pos, B_pc, B_keyoff, B_nospan; rc 0, no notes): economist's yesno title_span, subtitle_span and caption_span keys make twoway place those texts on the whole graph region, as span does (the note not); with the keys no (B_keyoff) or nospan they sit on the plot region. dash reads none of the keys and its economist scheme does not carry them: under yscale(alt) the left texts start 40.5 px right of twoway's at 384 px, a right-placed text ends 40.7 px short (10.6% of the width) and a centred one is 20.6 px off.
+  - Suggested fix: Read the scheme's *_span keys and span those texts as span() does.
+  - Resolution: Not fixed because it was noticed as D80 batch 15's economist title band entry closed. Graded S3 (WP-51): up to 41 px of the economist texts' place.
+
+- [ ] Title: A filled arrowhead's outline is drawn half outside the head; twoway strokes it inside
+  - File Names and Line Numbers: dash_render.py the filled arrowhead's Patches (map_pcarrow, map_pcbarrow)
+  - Description: Measured 21nov2026 by D80 batch 15 (test/fixtures/arrowhead_scheme_truth.json pcarrow-p1|economist outline_w_rs against class_line_w; scripts/extract_arrowhead_scheme_truth.do): twoway strokes a filled head's polygon at twice the line width clipped to its inside (38.02 units on a 1584-unit canvas, 2.4003 relative units, for a class width of 1.2), so nothing lies outside the head; dash's Patches stroke of 1.2 units is centred on the edge, so 0.6 units (about 2.3 px at 3.84 px a unit) falls outside every edge, well over 10% of the head's 2.33-unit width. It shows at economist's widths and applies to every barbsize() head.
+  - Suggested fix: Inset the filled head's outline by half its width (in page JS), or stroke it inside as twoway does.
+  - Resolution: Not fixed because it was noticed as D80 batch 15's economist arrowhead entry closed. Graded S3 (WP-51): a filled arrowhead drawn bolder than twoway's.
+
+- [ ] Title: contourline's clwidths(*2) under colorlines or ccolors() draws half twoway's width
+  - File Names and Line Numbers: dash_render.py _dash_contour_line_style (a relative width)
+  - Description: Measured 21nov2026 by D80 batch 14 (test/fixtures/cl_note_truth.json lines colorlines|clwidths(*2-thin)|contourline and ccolors|clwidths(*2-thin)|contourline): twoway draws *2 at 34.56 SVG units, four times medium's 8.64; dash draws 17.28.
+  - Suggested fix: Measure what *# multiplies on contourline's lines and draw it.
+  - Resolution: Not fixed because it was noticed as D80 batch 14's contourline width entry closed. Graded S3 (WP-51): a contour line half twoway's width.
+
+- [x] Title: Under stcolor a colour key graph's plot region is up to 3 px off twoway's
+  - File Names and Line Numbers: dash_render.py _dash_key_wrap, _DASH_WIDTH_SCALE_JS
+  - Description: Measured 21nov2026 by D80 batch 15 (colorvar_window_truth.json st_r0, st_r; headless Chrome, 720 px): under clegend(ring(0) position(3)) the plot region's height share is 0.8125 against twoway's 0.8189 (about 2.8 px), and beside the key at 3 o'clock it is 354 px tall on a fresh page against 352 after a 1200 px window (the width scale is not rewritten for a change under 0.5%).
+  - Suggested fix: None.
+  - Resolution: Will not be fixed 21nov2026 (D89): a difference of place within 2% of the graph's width or height, or of size within 10% of the object's own, or of 2 px or less, cannot be seen beside twoway's graph, so it is noted and left. Here the share is 0.6% of the height off. Bounded by test/test_colorvar_key_browser.py::test_one_plot_region_at_every_window.
+
+- [x] Title: An axis title's height() moves the plot 51 px at 1200 px; twoway's moves it 57
+  - File Names and Line Numbers: dash_render.py _dash_axis_title_label, _DASH_TEXT_BOX_JS
+  - Description: Measured 21nov2026 by D80 batch 15 (axis_title_truth.json ax13_*): height(10) moves the plot region 51 px at 1200 px against twoway's 57, and 35 against 38 at 800 px: dash's plain title line is 1.2 times its size where twoway's plain box is 1.0.
+  - Suggested fix: None.
+  - Resolution: Will not be fixed 21nov2026 (D89): a difference of place within 2% of the graph's width or height, or of size within 10% of the object's own, or of 2 px or less, cannot be seen beside twoway's graph, so it is noted and left. Here the move is 0.5% of the graph's width short for a y title and 0.7% of its height for an x title. Bounded by test/test_axis_titles_p9.py::TestFixedBoxInChrome::test_the_plot_moves_as_twoways.
+
+- [x] Title: alignment(middle) and alignment(baseline) do not move a title's text the 0.15 and 0.30 of its size twoway moves it
+  - File Names and Line Numbers: dash_render.py _dash_text_box_fit
+  - Description: Measured 21nov2026 by D80 batch 15 (axis_title_truth.json and title_box_truth.json alignment rows): without height() twoway moves the text 0.15 of its size down for middle and 0.30 for baseline; dash draws neither shift, at most 9 px at 1200 px.
+  - Suggested fix: None.
+  - Resolution: Will not be fixed 21nov2026 (D89): a difference of place within 2% of the graph's width or height, or of size within 10% of the object's own, or of 2 px or less, cannot be seen beside twoway's graph, so it is noted and left. Here the shift is about 1% of the graph. Bounded by test/test_axis_titles_p9.py::TestFixedBoxInChrome::test_alignment_places_the_text_as_twoways.
+
+- [x] Title: Under economist with a title and subtitle the frame starts 1 to 2 px high
+  - File Names and Line Numbers: dash_render.py _dash_title_rows (whole-px rows)
+  - Description: Measured 21nov2026 by D80 batch 15 (economist_truth.json band, N_title_sub_pr; headless Chrome): the frame starts at 68, 107 and 181 px at 384, 600 and 1000 px against twoway's 69.96, 109.3 and 182.2, from the rows' whole px.
+  - Suggested fix: None.
+  - Resolution: Will not be fixed 21nov2026 (D89): a difference of place within 2% of the graph's width or height, or of size within 10% of the object's own, or of 2 px or less, cannot be seen beside twoway's graph, so it is noted and left. Here the frame is at most 2.3 px high. Bounded by test/test_economist_scheme.py.
+
+- [x] Title: The toolbar's PNG places a lone colour key's cell and a by() legend's text 1 px off the page's
+  - File Names and Line Numbers: dash_render.py the SaveTool export
+  - Description: Measured 21nov2026 by D80 batch 15 (headless Chrome, 1400 px, the page's screenshot against the PNG): a lone colour-key graph's key cell and a by() graph's legend text, which Bokeh paints itself, sit 1 px off in the PNG.
+  - Suggested fix: None.
+  - Resolution: Will not be fixed 21nov2026 (D89): a difference of place within 2% of the graph's width or height, or of size within 10% of the object's own, or of 2 px or less, cannot be seen beside twoway's graph, so it is noted and left. Here the offset is 1 px. Bounded by test/test_by_axes_keys_browser.py::test_the_png_holds_the_pages_ink.
+
+- [ ] Title: cmissing(bogus bogus) refused on two y prints 8 notes before its message; twoway prints each y's 10
+  - File Names and Line Numbers: dash.ado _dash_connect_opt (cmissing()'s refusal)
+  - Description: Measured 21nov2026 by D80 batch 16 (test/fixtures/note_repeat_truth.json order one|parse_cmissing): twoway scatter mpg trunk weight, cmissing(bogus bogus) connect(bogus bogus) recast(bogus) prints, for each y in turn, the yxtype pair, connectstyle and the yesno pair (10 lines), then "not allowed", r(101); dash refuses at the first y's cmissing() after 8 lines (y1's five, y2's yxtype pair and connectstyle, no yesno pair for y2). Under nodraw twoway returns rc 0 (it refuses when it draws).
+  - Suggested fix: Read every y's notes before refusing cmissing(), as twoway does.
+  - Resolution: Not fixed because it was noticed as D80 batch 16's note order entry was partly fixed. Graded S3 (WP-51): a refused command prints two notes fewer than twoway.
