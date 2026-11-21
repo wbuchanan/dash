@@ -32293,19 +32293,17 @@ def _dash_width_scale(anchor, models, nominal_w, ref_in=4.0, grid=None):
             if isinstance(_m, Plot) and getattr(_m, "_dash_by_mb", False):
                 # D80 batch 9: a panel's border at twoway's unrounded
                 # margin (_dash_by_mb_frac, the part its whole px lose).
+                # The stacking ruler's pixel comes out of every column
+                # alike (a last column alone giving it up drew its plot
+                # region a pixel wider than its row's: the merger's
+                # report on D80 batch 9).
                 _fr = getattr(_m, "_dash_by_mb_frac", None) or {}
                 for _p in ("min_border_left", "min_border_right"):
                     _v = getattr(_m, _p, None)
                     if isinstance(_v, int) and not isinstance(_v, bool):
-                        _fv = _fr.get(_p, 0.0)
-                        # (frac, less): the part the whole px lose and the
-                        # page px a neighbour takes (the stacking ruler's).
-                        _fv, _ls = _fv if isinstance(_fv, tuple) \
-                            else (_fv, 0.0)
-                        _e = [_m, _p, float(_v) + float(_fv), "int"]
-                        if _ls:
-                            _e.append(float(_ls))
-                        entries.append(_e)
+                        entries.append([_m, _p,
+                                        float(_v) + float(_fr.get(_p, 0.0)),
+                                        "int"])
         # D80 batch 9: a by() cell's px count drawn from an exact length,
         # less page px (_dash_ws_exact: the outer y axis's standoff).
         for _e in entries:
@@ -63143,17 +63141,6 @@ def _dash_layout_cell(name, figures, facet_map, kpi_divs, gopts_of,
             if getattr(ruler, "name", None) == "dash_by_ruler":
                 grid.children = _dash_by_ruler_column(grid.children, ruler)
                 cn += 1
-                # D80 batch 9: the ruler's pixel comes out of the right
-                # border of the panels before it, so their plot regions
-                # end where twoway's do.
-                _rc = [int(c[2]) for c in grid.children if c[0] is ruler]
-                for _ch in grid.children:
-                    _fr = getattr(_ch[0], "_dash_by_mb_frac", None)
-                    if _rc and isinstance(_fr, dict) and int(_ch[2]) + (
-                            int(_ch[4]) if len(_ch) >= 5 else 1) == _rc[0]:
-                        _fr["min_border_right"] = (
-                            float(_fr.get("min_border_right", 0.0)),
-                            float(ruler.min_width or 1))
         # by()'s overall text above and below the panels (WP-30 P1.15a).
         _dash_by_frame_grid(grid, getattr(figs[0], "_dash_by_chrome", None),
                             cn)
@@ -63189,8 +63176,18 @@ def _dash_layout_cell(name, figures, facet_map, kpi_divs, gopts_of,
                     _dash_apply_scale(_ch[0], _bys, keep=_own)
         # D80 batch 9: the first column's strips at 8-10 o'clock left of
         # the outer y axis, as twoway draws them.
-        _hosted = bool(not _comb and _dash_by_left_strips(
-            grid.children, (side or {}).get("hook"), _half, m))
+        _hosts = [] if _comb else _dash_by_left_strips(
+            grid.children, (side or {}).get("hook"), _half, m)
+        _hosted = bool(_hosts)
+        if _hosted:
+            # The save button's picture paints the grid's cells in their
+            # order, not the page's stacking: an outer y axis cell that
+            # draws a strip goes after every other, so its clear canvas
+            # is painted over the y title's opaque one it reaches across,
+            # as the page stacks it.
+            _ids = {id(c) for c in _hosts}
+            grid.children = [c for c in grid.children if id(c[0]) not in _ids] \
+                + [c for c in grid.children if id(c[0]) in _ids]
         # D86 (S3 batch 4): the shared y title at twoway's place and gap,
         # from the cells' final sizes.
         # Hosted, the strip follows twoway's unrounded margin past the

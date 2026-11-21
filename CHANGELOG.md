@@ -1355,9 +1355,8 @@ and now matches Stata.
   where twoway's does: the shared y axis's labels end twoway's tick and
   tickgap before the plot region (they were about 4 px further at a
   1400 px page), the panels' margins are twoway's 3.5 units each side
-  rather than 13 and 14 whole px, and the stacked view's one-pixel ruler
-  no longer narrows the panels; each plot region was about 3 px narrower
-  than twoway's.
+  rather than 13 and 14 whole px, every panel of a row one width; each
+  plot region was about 3 px narrower than twoway's.
 - Fixed (D80 batch 9): `by()` panel labels at 8, 9 and 10 o'clock are
   centred on their strips, every plot region keeps twoway's width, and the
   first column's strip is drawn left of the shared y axis's labels, as

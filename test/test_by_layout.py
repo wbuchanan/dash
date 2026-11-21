@@ -622,10 +622,9 @@ def test_beside_strips_as_twoway(mode):
         # before), 4.9 under BokehJS 3.8, whose title box is 2 px taller.
         # Flipped (D80 batch 9): 5 -> 2 px.  The outer y axis now spans
         # twoway's tick and tickgap from its labels to the frame and the
-        # panels' borders are twoway's unrounded margin, the stacking
-        # ruler's pixel out of the last one (test_panels_start_and_end_
-        # as_twoway): both frames 560 and 561 px, twoway's 560.9
-        # (measured 21nov2026).
+        # panels' borders are twoway's unrounded margin
+        # (test_panels_start_and_end_as_twoway): both frames 560 px,
+        # twoway's 560.9 (measured 21nov2026).
         if abs(fw - reg["w"] * s) > 2:
             bad.append("frame %.1f wide, twoway's %.1f" % (fw, reg["w"] * s))
         if abs(q["bar"][0] - q["frame"][2]) > 1 or abs(bw - sp["w"] * s) > 1:
@@ -769,7 +768,10 @@ def test_panels_start_and_end_as_twoway(mode, pid):
     540.67, 2160.51 and 3780.34.  At 1400 and 760 px every panel's frame
     starts and ends within 1.5 px of twoway's region, the y labels' own
     place (test_y_title_and_its_gap_as_twoway) and BokehJS's whole-px
-    frames included (before: at 1400 px
+    frames included, and the frames of a row are one width, as twoway's
+    are (569.49 and 569.45 units' worth; the merger's report of D80 batch
+    9: Y11d drew 569 and 570 px, the last column's right border giving
+    up the stacking ruler's pixel) (before: at 1400 px
     Y11d's frames 147.45 .. 713.45 and 772.53 .. 1338.53, twoway's
     143.46 .. 712.95 and 771.75 .. 1341.2)."""
     _skip_before_bokeh_39()
@@ -783,6 +785,10 @@ def test_panels_start_and_end_as_twoway(mode, pid):
         if len(frames) != len(regs):
             bad.append("%d px: %d frames" % (w, len(frames)))
             continue
+        for row in _rows_of([{"frame": f} for f in frames]):
+            ws = [q["frame"][2] - q["frame"][0] for q in row]
+            if max(ws) - min(ws) > 0.01:
+                bad.append("%d px: a row's frames %s wide" % (w, ws))
         for f, r in zip(frames, regs):
             want = (st["graph"][0] + r["x"] * s,
                     st["graph"][0] + (r["x"] + r["w"]) * s)
@@ -866,6 +872,119 @@ def test_left_strips_as_twoway(mode):
             != ["", ""]:
         bad.append("375 px: scroll width %s, strips %s" % (
             narrow["sw"], [q["host"] for q in narrow["strips"]]))
+    assert not bad, bad
+
+
+#: Headless Chrome (D80 batch 9): the by() grid's save button's picture --
+#: its toolbar's SaveTool, whose view writes its parent's export('png')
+#: canvas through to_blob() -- against the page's canvases: the dark
+#: pixels (on a 1 px grid of page px) of each visible label strip's label
+#: band, of the y title's column and of the first row's y labels, in
+#: each; and each strip's fill 40 px below its top in each.
+_PNG_JS = r"""
+<script>
+function canv(root, out) { for (const el of root.querySelectorAll('*')) {
+    if (el.shadowRoot) canv(el.shadowRoot, out);
+    if (el.tagName === 'CANVAS') out.push(el); } return out; }
+function dark(d, i) { return d[i + 3] > 200 && d[i] < 60 && d[i + 1] < 60 && d[i + 2] < 60; }
+function onPage(reg) {
+  const hit = new Set();
+  for (const c of canv(document, [])) {
+    const r = c.getBoundingClientRect(); if (!(r.width > 0)) continue;
+    const sc = c.width / r.width;
+    const x0 = Math.max(0, Math.floor((reg[0] - r.left) * sc)), x1 = Math.min(c.width, Math.ceil((reg[2] - r.left) * sc));
+    const y0 = Math.max(0, Math.floor((reg[1] - r.top) * sc)), y1 = Math.min(c.height, Math.ceil((reg[3] - r.top) * sc));
+    if (x1 <= x0 || y1 <= y0) continue;
+    const d = c.getContext('2d').getImageData(x0, y0, x1 - x0, y1 - y0).data;
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++)
+      if (dark(d, ((y - y0) * (x1 - x0) + (x - x0)) * 4))
+        hit.add(Math.floor(r.left + x / sc) + ',' + Math.floor(r.top + y / sc));
+  }
+  return hit.size;
+}
+function inPng(ctx, W, H, g, reg) {
+  const sx = W / (g[2] - g[0]), sy = H / (g[3] - g[1]);
+  const x0 = Math.max(0, Math.floor((reg[0] - g[0]) * sx)), x1 = Math.min(W, Math.ceil((reg[2] - g[0]) * sx));
+  const y0 = Math.max(0, Math.floor((reg[1] - g[1]) * sy)), y1 = Math.min(H, Math.ceil((reg[3] - g[1]) * sy));
+  const hit = new Set();
+  if (x1 <= x0 || y1 <= y0) return 0;
+  const d = ctx.getImageData(x0, y0, x1 - x0, y1 - y0).data;
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++)
+    if (dark(d, ((y - y0) * (x1 - x0) + (x - x0)) * 4))
+      hit.add(Math.floor(g[0] + x / sx) + ',' + Math.floor(g[1] + y / sy));
+  return hit.size;
+}
+function pagePx(x, y) { for (const c of canv(document, []).reverse()) { const r = c.getBoundingClientRect();
+    if (x < r.left || x >= r.right || y < r.top || y >= r.bottom) continue; const sc = c.width / r.width;
+    const d = c.getContext('2d').getImageData(Math.floor((x - r.left) * sc), Math.floor((y - r.top) * sc), 1, 1).data;
+    if (d[3] > 0) return Array.from(d).slice(0, 3); } return null; }
+addEventListener('load', () => setTimeout(() => { let out;
+  try {
+    let gv = null, ytitle = null, yaxis = null; const strips = [];
+    const visit = (v) => { if (!v) return;
+      if (v.model && v.model.type === 'GridPlot' && gv == null) gv = v;
+      if (v.frame && v.renderer_views && v.canvas_view && v.model) {
+        const cr = v.canvas_view.el.getBoundingClientRect(); const f = v.frame.bbox;
+        const box = [cr.left, cr.top, cr.right, cr.bottom];
+        if (v.model.name === 'dash_by_ytitle') ytitle = box;
+        if (v.model.name === 'dash_by_yaxis_0') yaxis = box;
+        for (const [m, rv] of v.renderer_views)
+          if (m.type === 'ColorBar' && m.name === 'dash_by_label_box' && m.visible && rv._frame_view && cr.width > 0) {
+            const b = rv._frame_view.bbox;
+            strips.push({x: cr.left + (b.x0 + b.x1) / 2, top: cr.top + f.y0, mid: cr.top + (f.y0 + f.y1) / 2}); }
+      }
+      for (const c of (v.child_views || [])) visit(c); };
+    for (const v of Object.values(Bokeh.index)) visit(v);
+    const r0 = gv.el.getBoundingClientRect(), g = [r0.left, r0.top, r0.right, r0.bottom];
+    const sm = (gv.model.toolbar.tools || []).find(t => t.type === 'SaveTool');
+    const sv = Bokeh.index.find_one(sm);
+    const c = sv.parent.export('png').canvas, ctx = c.getContext('2d');
+    const regs = {ytitle: [ytitle[0], ytitle[1], ytitle[2] - 25, ytitle[3]],
+                  ylabels: [yaxis[2] - 60, yaxis[1], yaxis[2] - 14, yaxis[3]]};
+    const fills = [];
+    strips.sort((a, b) => a.x - b.x).forEach((s, i) => {
+      regs['label' + (i + 1)] = [s.x - 70, s.mid - 15, s.x + 70, s.mid + 15];
+      const sx = c.width / (g[2] - g[0]), sy = c.height / (g[3] - g[1]);
+      fills.push([pagePx(s.x, s.top + 40), Array.from(ctx.getImageData(
+        Math.floor((s.x - g[0]) * sx), Math.floor((s.top + 40 - g[1]) * sy), 1, 1).data).slice(0, 3)]); });
+    const dk = {};
+    for (const [k, r] of Object.entries(regs)) dk[k] = [onPage(r), inPng(ctx, c.width, c.height, g, r)];
+    out = {parent: sv.parent.model.type, dark: dk, fills};
+  } catch (e) { out = {err: String(e)}; }
+  parent.postMessage('DASHPROBE' + JSON.stringify({W: innerWidth, out}), '*');
+}, 3000));
+</script>
+"""
+
+
+@pytest.mark.release
+def test_left_strips_in_the_png():
+    """D80 batch 9 (the merger's check of BUGS.md "by() panel labels at
+    8-10 o'clock ..."): the saved page's save button writes the grid's
+    picture with what the page draws -- each strip in its fill, each
+    label, the y title and the y labels (their dark pixels within 10% of
+    the page's) -- though the outer y axis cell that draws the first
+    strip has a clear canvas reaching over the y title's opaque one
+    (before: the first label's half over the y title's cell was missing
+    from the picture, 482 dark pixels where the page has 777)."""
+    import test_by_axes_keys_browser as kb
+    _skip_before_bokeh_39()
+    spec = tk._spec([tk._graph("g1", tk._ONE, {
+        "by": "foreign", "subtitle": ", position(9)"}, title=False)],
+        scheme="stcolor")
+    out = kb._measure("saved", spec, _PNG_JS, (1400,))[1400]["out"]
+    assert "err" not in out, out
+    assert out["parent"] == "GridPlot"
+    bad = []
+    for k, (page, png) in sorted(out["dark"].items()):
+        if not page or abs(png - page) > 0.1 * page:
+            bad.append("%s: %d dark px in the picture, the page's %d"
+                       % (k, png, page))
+    assert len(out["fills"]) == 2
+    for page, png in out["fills"]:
+        if page != [240, 240, 240] or png != page:
+            bad.append("strip fill %s in the picture, the page's %s"
+                       % (png, page))
     assert not bad, bad
 
 
@@ -1189,9 +1308,9 @@ class TestTheOuterAxisSpan:
     @pytest.mark.parametrize("mode", _MODES)
     def test_the_width_scale_reads_them(self, mode):
         """The grid's width scale draws each panel's border from twoway's
-        margin (stcolor 3.5 units, 13.44 px), the stacking ruler's pixel
-        out of the last column's right one, and the outer axis's standoff
-        from its exact length less its frame pixel."""
+        margin (stcolor 3.5 units, 13.44 px), every one alike, and the
+        outer axis's standoff from its exact length less its frame
+        pixel."""
         from bokeh.models import CustomJS
         grid, _r, _n = _built(mode, {"by": "foreign"})
         cbs = [c for cbl in grid.js_property_callbacks.values() for c in cbl
@@ -1204,12 +1323,17 @@ class TestTheOuterAxisSpan:
         u = dr.OptionTranslator.PT_PER_RS * dr.OptionTranslator.PX_PER_PT
         panels = tk._panels(grid)
         got = {(id(e[0]), e[1]): e[2:] for e in entries}
-        for i, p in enumerate(panels):
+        for p in panels:
             assert got[(id(p), "min_border_left")][:2] == [
                 pytest.approx(3.5 * u), "int"]
             right = got[(id(p), "min_border_right")]
             assert right[:2] == [pytest.approx(3.5 * u), "int"]
-            assert right[2:] == ([1.0] if i == len(panels) - 1 else [])
+            # Flipped (the merger's report on D80 batch 9): the last
+            # column's right border no longer gives up the stacking
+            # ruler's pixel, which drew its plot region 1 px wider than
+            # its row's (test_by_row_frames_browser.py 3col_ar1: 433.23,
+            # 433.23 and 434.23 px at 1400 px); every border alike.
+            assert right[2:] == []
         (cell,) = [c[0] for c in grid.children if str(getattr(
             c[0], "name", "")).startswith("dash_by_yaxis_")]
         ax = cell.left[0]
