@@ -902,6 +902,85 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w49_run' {
     _w49_done S3B15-arrow-1 "`q15_n' arrow heads drawn at twoway's size and back size, filled where twoway's are, under pstyle(), mstyle() and recast()"
 
     // ------------------------------------------------------------
+    // S3B14-cl-1 (D80 batch 14, BUGS.md "clwidth() and clpattern() with
+    // a value twoway cannot read are dropped in silence off the
+    // connecting-line types; twoway prints its class note"): off the
+    // types that draw the connecting line twoway reads clcolor(),
+    // clstyle(), clwidth() and clpattern() for their class, and notes a
+    // value it cannot read as it notes it where it draws the line -- once
+    // a plot and once a by() panel, each y its element, clwidth(-1) and
+    // clwidth(20000) silent -- and contour and contourline each word of
+    // clwidth() and clpattern() three times (cl_note_truth.json).  Each
+    // command's note lines are twoway's lines as often, saved and served
+    // (registered, then built as a server app), and none is named.
+    // twoway draws its graph, graphics off, as the fixture's commands
+    // were drawn: under nodraw it prints two of contour's three copies
+    // (measured 21nov2026), and dash draws the graph.
+    // ------------------------------------------------------------
+    local q14_ls = c(linesize)
+    local q14_gr = c(graphics)
+    set linesize 255
+    set graphics off
+    local q14_n 0
+    sysuse auto, clear
+    gen yl = mpg - 1
+    gen yh = mpg + 1
+    gen gx = mod(_n - 1, 9) + 1 if _n <= 72
+    gen gy = floor((_n - 1) / 9) + 1 if _n <= 72
+    gen gz = gx * gy + gy
+    foreach q14 in ///
+        `"area mpg weight, sort clwidth(bogus)"' ///
+        `"bar mpg weight, clcolor(bogus) clpattern(*abc)"' ///
+        `"rcap yl yh weight, clstyle(bogus) clwidth(-1)"' ///
+        `"pcarrow mpg weight trunk turn, clwidth(20000) clcolor(red%50) clpattern(dash bogus)"' ///
+        `"area mpg weight, sort by(foreign) lwidth(bogus) clwidth(bogus)"' ///
+        `"bar mpg weight, by(rep78) clpattern(bogus)"' ///
+        `"(bar mpg weight, clcolor(bogus)) (area trunk weight, sort clstyle(bogus)),"' ///
+        `"area mpg trunk weight, sort clwidth(thin bogus)"' ///
+        `"area mpg weight, sort connect(bogus) clwidth(bogus)"' ///
+        `"scatter mpg weight, sort recast(area) clwidth(bogus other)"' ///
+        `"contour gz gy gx, clpattern(dash bogus) clwidth(*abc) clcolor(bogus)"' ///
+        `"contourline gz gy gx, by(foreign) clwidth(bogus)"' ///
+        `"histogram mpg, clcolor(bogus%50) clwidth(thick)"' {
+        local ++q14_n
+        foreach q14p in twoway dash serve {
+            capture erase "`q1log'"
+            quietly log using "`q1log'", text replace name(_q49)
+            if "`q14p'" == "twoway" capture noisily twoway `q14' name(q49tw, replace)
+            else if "`q14p'" == "dash" capture noisily dash `q14' saving("`w49_work'/q4902_1.html", replace)
+            else {
+                capture noisily dash `q14' name(s3b14)
+                if !_rc capture noisily dash build, saving("`w49_work'/q4902_8.py", replace) server
+            }
+            local q14rc = _rc
+            quietly log close _q49
+            capture graph drop q49tw
+            capture dash clear
+            // A log with no line is 0 x 0, which select() refuses: one
+            // blank line is joined to it.
+            mata: _q14l = strtrim(cat(st_local("q1log")) \ "")
+            mata: _q14l = select(_q14l, substr(_q14l, 1, 6) :== "(note:")
+            if "`q14p'" == "twoway" {
+                mata: _q14tw = _q14l
+                mata: st_local("q14k", strofreal(rows(_q14tw)))
+                continue
+            }
+            mata: st_local("q14n", strofreal(rows(_q14l)))
+            local q14ok 0
+            // A command twoway draws in silence is silent (pcarrow's).
+            if `q14n' == `q14k' & `q14n' == 0 local q14ok 1
+            if `q14n' == `q14k' & `q14n' > 0 mata: st_local("q14ok", strofreal(sort(_q14l, 1) == sort(_q14tw, 1)))
+            cert_log_has "`q1log'", needle("ignoring unsupported")
+            _w49_expect S3B14-cl-1 "(`q14rc' == 0 & `q14ok' & !r(found))" `"`q14p' `q14': r(`q14rc'), `q14n' note lines (twoway `q14k'), the same lines `q14ok', named `r(found)'"'
+        }
+    }
+    capture mata: mata drop _q14l _q14tw
+    drop yl yh gx gy gz
+    set linesize `q14_ls'
+    set graphics `q14_gr'
+    _w49_done S3B14-cl-1 "`q14_n' commands note the connecting-line options off the line types as twoway"
+
+    // ------------------------------------------------------------
     // Q4902-8 (WP-49 basic:PT-12 follow-up): an option of the silent
     // table is taken in silence only at a value twoway takes in silence.
     // Each command runs beside twoway: where twoway prints a note (a

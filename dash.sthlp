@@ -1263,15 +1263,18 @@ there, is an invalid point.  The literal is read as data and never run.
     each print their own.  A plot's {cmd:lpattern()}, {cmd:lwidth()},
     {cmd:msymbol()}, {cmd:mlabsize()}, {cmd:mlabposition()},
     {cmd:mlwidth()}, {cmd:msangle()}, {cmd:mlabangle()}, {cmd:mlabgap()}
-    and {cmd:fintensity()}, and {cmd:clwidth()} and {cmd:clpattern()}
-    where {cmd:dash} keeps them, given a value {cmd:twoway} cannot read,
-    print {cmd:twoway}'s class sentence on every plot type, as many times:
-    twice for {cmd:lpattern()} and {cmd:lwidth()}, once for the others,
-    each line width's copy followed by
+    and {cmd:fintensity()}, and {cmd:clcolor()}, {cmd:clstyle()},
+    {cmd:clwidth()} and {cmd:clpattern()}, given a value {cmd:twoway}
+    cannot read, print {cmd:twoway}'s class sentence on every plot type,
+    as many times: twice for {cmd:lpattern()} and {cmd:lwidth()}, once for
+    the others, each line width's copy followed by
     {cmd:(note:  linewidth not found in scheme, default attributes used)}.
     The value is read by its first word, a leading {cmd:*} named apart
     ({cmd:lwidth(*abc)} is {cmd:* abc}), and a number {cmd:twoway} reads
-    in silence is silent.
+    in silence is silent.  On {cmd:contour} and {cmd:contourline},
+    {cmd:clwidth()} and {cmd:clpattern()} are {cmd:clwidths()} and
+    {cmd:clpatterns()}, and each word {cmd:twoway} cannot read is noted
+    three times.
 
 {phang2}
     The note names option {it:names}, never the values supplied, each as
@@ -8676,9 +8679,10 @@ line of {cmd:lfitci}, {cmd:qfitci}, {cmd:lpolyci} and {cmd:fpfitci}, in
 place of {cmd:lcolor()}, {cmd:lpattern()} and {cmd:lwidth()} -- and of
 {cmd:color()} -- whatever the order they are typed in, never touching the
 markers.  On every other plot type {cmd:twoway} draws nothing different for
-them, and neither does {cmd:dash}.  {cmd:clwidth()} takes 0 to 10000 and is
-refused outside that range where the line is drawn, as {cmd:twoway} refuses
-it.  {cmd:mlabangle()} and {cmd:mlabformat()} are honoured too; see
+them, and neither does {cmd:dash}; a value {cmd:twoway} cannot read is
+noted there as where the line is drawn.  {cmd:clwidth()} takes 0 to 10000
+and is refused outside that range where the line is drawn, as
+{cmd:twoway} refuses it.  {cmd:mlabangle()} and {cmd:mlabformat()} are honoured too; see
 {help dash##marker_labels:Marker Label Options}.
 
 {pstd}

@@ -341,6 +341,7 @@ GENERATORS = {
     "catchall_options_truth.json": "scripts/extract_catchall_options_truth.do",
     "chrome_truth.json": "scripts/extract_chrome_truth.do",
     "ci_band_style_truth.json": "scripts/extract_ci_band_style_truth.do",
+    "cl_note_truth.json": "scripts/extract_cl_note_truth.do",
     "ci_plot_index_truth.json": "scripts/extract_ci_plot_index_truth.do",
     "color_truth.json": "scripts/extract_color_truth.py",
     "colorvar_options_truth.json": "scripts/extract_colorvar_options_truth.do",

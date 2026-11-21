@@ -2814,10 +2814,25 @@ end
 // So the three are kept for the renderer on the types that draw the line,
 // where it lets them style it in place of lcolor(), lpattern() and
 // lwidth(), and dropped everywhere else: twoway draws nothing for them
-// there, dash draws nothing either, and the note does not name them,
-// because nothing dash draws differs from what twoway draws.  A plot type
-// added to dash later is not on the list, and the three are dropped there
-// until it is measured.
+// there, dash draws nothing either, and the "ignoring" note does not name
+// them, because nothing dash draws differs from what twoway draws.  A plot
+// type added to dash later is not on the list, and the three are dropped
+// there until it is measured.
+//
+// D80 batch 14 (BUGS.md "clwidth() and clpattern() with a value twoway
+// cannot read are dropped in silence off the connecting-line types";
+// test/fixtures/cl_note_truth.json): twoway still reads the four there
+// for their class, and a value it cannot read prints the note it prints
+// where it draws the line -- once a plot and once a by() panel, each y
+// its stylelist element -- while clwidth(-1) and clwidth(20000), never
+// drawn, are silent.  So off the list each value moves to a key of its
+// own, <option>_unread, written a y its element, which nothing drawn
+// reads and the renderer notes as twoway does
+// (GlyphMapper._cl_unread_notes); moved before the value rules, so a
+// width out of bounds is not refused.  On contour and contourline
+// clwidth() and clpattern() never reach here: they are clwidths() and
+// clpatterns() there (_dash_contour_split), noted by the same renderer
+// method.
 //
 // Called first thing by _dash_fold_bw, so before _dash_validate_opts:
 // clwidth()'s rule fires exactly where twoway evaluates the width.
@@ -2831,11 +2846,12 @@ program define _dash_fold_cl, sclass
     // reads, and the renderer draws no line for them.
     local cl_types "line connected lfit qfit fpfit lpoly lowess mspline mband kdensity function tsline lfitci qfitci lpolyci fpfitci scatter"
     if `: list ptype in cl_types' exit
-    sreturn local clcolor   ""
-    sreturn local clpattern ""
-    sreturn local clwidth   ""
     // clstyle() styles the connecting line only (WP-30 P1.14a, D-32c).
-    sreturn local clstyle   ""
+    // Moved by value: the user's text is never expanded.
+    foreach _fc_o in clcolor clpattern clwidth clstyle {
+        mata: st_global("s(" + st_local("_fc_o") + "_unread)", st_global("s(" + st_local("_fc_o") + ")"))
+        sreturn local `_fc_o' ""
+    }
 end
 
 // ================================================================
@@ -6705,6 +6721,7 @@ program define _dash_plot_opts_to_json, rclass
     // (_dash_stylelist_pick, WP-30 P1.1a), every other key its value.
     if "`series'" == "" local series 1
     mata: st_local("_sl_keys", _dash_stylelist_keys())
+    local _cl_unread clcolor_unread clpattern_unread clwidth_unread clstyle_unread
 
     local parts ""
     local nparts = 0
@@ -6719,7 +6736,9 @@ program define _dash_plot_opts_to_json, rclass
     local _dash_p_drops "`_dash_p_drops' lcolor lwidth lpattern lalpha lstyle"
     // line, lstyle(p4) p(p3): p3.
     local _dash_p_drops "`_dash_p_drops' clcolor clwidth clpattern clstyle"
-    // the connecting line's options are lstyle's kin.
+    // the connecting line's options are lstyle's kin, off the line types
+    // too (_dash_fold_cl, D80 batch 14).
+    local _dash_p_drops "`_dash_p_drops' clcolor_unread clwidth_unread clpattern_unread clstyle_unread"
     local _dash_p_drops "`_dash_p_drops' acolor alcolor alwidth alpattern astyle alstyle"
     // area, fcolor(red) p(p3): p3's fill.
     local _dash_p_drops "`_dash_p_drops' bstyle blstyle bfcolor blcolor fcolor fintensity falpha"
@@ -6740,7 +6759,8 @@ program define _dash_plot_opts_to_json, rclass
     // them in s() for a weighted segment on a type that honours weights,
     // and an unweighted segment writes neither key, so its "options" text
     // is byte-identical to what it was.  clcolor, clpattern and clwidth
-    // (WP-22) are non-empty only on the types _dash_fold_cl keeps them for.
+    // (WP-22) are non-empty only on the types _dash_fold_cl keeps them for,
+    // and their _unread keys (D80 batch 14) only off them.
     // Only the keys whose s() is set are walked, in the list's order: an
     // unset one gives an empty value on every branch below and writes
     // nothing (11nov2026: walking all of them was about 5 ms a record).
@@ -6760,6 +6780,7 @@ program define _dash_plot_opts_to_json, rclass
                    blabel horizontal vertical sort range range_var range_panels typesfx recast_hi colorlist jitterseed ///
                    discrete stdp stdf stdr mean noweight adjust logit ///
                    clcolor clpattern clwidth mlabangle mlabformat ///
+                   clcolor_unread clpattern_unread clwidth_unread clstyle_unread ///
                    mlabvposition mlabtextstyle ///
                    mangle barbsize headlabel ///
                    xvarformat yvarformat yvarlabel xvarlabel ///
@@ -6785,7 +6806,9 @@ program define _dash_plot_opts_to_json, rclass
         // numkeys() keys the first y of several alone (WP-47 basic:PT-11;
         // noted_drawn_truth.json NK11).
         if "`key'" == "numkeys" & 0`series' > 1 continue
-        if `: list key in _sl_keys' {
+        // The connecting-line options off the line types (_dash_fold_cl,
+        // D80 batch 14): each y its element, as twoway notes them.
+        if `: list key in _sl_keys' | `: list key in _cl_unread' {
             mata: st_local("val", _dash_stylelist_pick(st_global("s(" + st_local("key") + ")"), `series'))
         }
         // yvarlabel() (WP-31 D8): this record's strings, as typed, from its

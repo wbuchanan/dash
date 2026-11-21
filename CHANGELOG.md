@@ -1475,6 +1475,15 @@ and now matches Stata.
   centres it, an x title's `alignment(top)` puts it at the box's top, and a
   y title's `alignment(bottom)` and `alignment(baseline)` keep it at the
   turned box's top.
+- Fixed (D80 batch 14): `clcolor()`, `clstyle()`, `clwidth()` and
+  `clpattern()` with a value twoway cannot read print twoway's class note
+  on the plot types that draw no connecting line (area, bar, rcap, pcarrow,
+  histogram and the like) as they do where the line is drawn: once a plot
+  and once a `by()` panel, each y its own element, a width's with
+  "linewidth not found in scheme" after it; on contour and contourline,
+  where they are `clwidths()` and `clpatterns()`, each word twoway cannot
+  read three times. dash dropped them there in silence. `clwidth(-1)` and
+  `clwidth(20000)` stay silent there, as in twoway.
 
 ### New in WP-51
 

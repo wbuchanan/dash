@@ -181,6 +181,7 @@ FUNCTIONS = {
  'GlyphMapper._value_notes': 'test/test_style_value_notes.py::TestTheEntries::test_lalign_on_scatter_twice',
  'GlyphMapper._value_readable': 'test/test_style_value_notes.py::TestEveryType::test_a_readable_value_is_silent',
  'GlyphMapper._folded_from': 'test/test_style_value_notes.py::TestTheEntries::test_a_folded_value',
+ 'GlyphMapper._cl_unread_notes': 'test/test_cl_notes.py::TestEveryDroppedType::test_twoways_count',
  'GlyphMapper._msize_overflows': 'test/test_note_repeat.py::TestMsize::test_a_number_past_the_largest_double',
  'GlyphMapper._msize_note': 'test/test_note_repeat.py::TestMsize::test_twoways_note',
  'GlyphMapper._add_custom_heads': 'test/test_arrowheads.py::TestBarbsize::test_open_by_default',

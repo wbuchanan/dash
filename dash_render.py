@@ -29326,6 +29326,84 @@ class GlyphMapper:
                         ("scheme-class", cls, opt, shown, k),
                         f"dash: {cls} not found in scheme, default "
                         "attributes used")
+        self._cl_unread_notes(options)
+
+    #: D80 batch 14 (BUGS.md "clwidth() and clpattern() with a value
+    #: twoway cannot read are dropped in silence off the connecting-line
+    #: types; twoway prints its class note"): the connecting-line options
+    #: dash.ado hands over off the types whose connecting line twoway does
+    #: not draw (_dash_fold_cl), for their notes alone: the key, the
+    #: option and twoway's class, in the order twoway prints them
+    #: (test/fixtures/cl_note_truth.json order: clcolor()'s before
+    #: clwidth()'s before clpattern()'s, as typed or not).
+    _CL_UNREAD_OPTS: tuple = (
+        ("clstyle_unread", "clstyle", "linestyle"),
+        ("clcolor_unread", "clcolor", "color"),
+        ("clwidth_unread", "clwidth", "linewidth"),
+        ("clpattern_unread", "clpattern", "linepattern"))
+    #: contour's and contourline's own line options, which clpattern()
+    #: and clwidth() abbreviate there (dash.ado _dash_contour_split): read
+    #: word by word, pattern first (cl_note_truth.json order
+    #: contour|clwidth+clpattern), each word three times whatever its
+    #: levels() or lines (contour|levels(10)|clwidth, levels(2)).
+    _CL_CONTOUR_OPTS: tuple = (
+        ("clpatterns", "linepattern"), ("clwidths", "linewidth"))
+
+    def _cl_unread_notes(self, options: dict) -> None:
+        """twoway's notes for the connecting-line options on a type that
+        does not draw the line (D80 batch 14; cl_note_truth.json): read
+        there for their class alone, a value twoway cannot read prints the
+        note it prints where it draws the line, once (each y its stylelist
+        element, as dash.ado writes ``<option>_unread``): a colour judged
+        whole, any other by its first word, a leading ``*`` named
+        ``* <rest>``, a number silent (clwidth(-1) and clwidth(20000) too:
+        never drawn, never bounded), a width's note followed by the
+        scheme's line.  contour's and contourline's clwidths() and
+        clpatterns(), which clwidth() and clpattern() abbreviate there,
+        print each word twoway cannot read, as typed, three times
+        (a stylelist's ``.`` and ``..`` are no words).  Nothing drawn
+        reads the ``_unread`` keys.  Called by _value_notes, so once a
+        layer in both modes, once a plot and once a by() panel
+        (_dash_warn_once)."""
+        for key, opt, cls in self._CL_UNREAD_OPTS:
+            raw = str(options.get(key, "") or "").strip()
+            if not raw:
+                continue
+            if cls == "color":
+                if OptionTranslator._means_no_color(raw) or \
+                        OptionTranslator.stata_colour(raw)[0] != "unknown":
+                    continue
+                _dash_style_note(opt, OptionTranslator._colour_commas(
+                    OptionTranslator._colour_unquote(raw)), "colour",
+                    "black")
+                continue
+            word = (raw.split() or [raw])[0]
+            if self._value_readable(cls, word, opt):
+                continue
+            shown = ("* " + raw[1:].strip()) if raw.startswith("*") else word
+            _dash_style_note(opt, shown, cls, cls=cls)
+            if cls == "linewidth":
+                _dash_warn_once(("scheme-class", cls, opt, shown, 0),
+                                f"dash: {cls} not found in scheme, default "
+                                "attributes used")
+        lines = [(opt, cls, [_dash_unquoted(w) for w in _dash_by_tokens(
+                     str(options.get(opt, "") or "").strip())])
+                 for opt, cls in self._CL_CONTOUR_OPTS]
+        for k in range(3 if any(w for _, _, w in lines) else 0):
+            for opt, cls, words in lines:
+                for j, word in enumerate(words):
+                    if word in (".", "..", "...") or \
+                            self._value_readable(cls, word, opt):
+                        continue
+                    _dash_warn_once(
+                        ("cl-lines", opt, j, word, k),
+                        f"dash: named style {_dash_display(word)} not found "
+                        f"in class {cls}, default attributes used")
+                    if cls == "linewidth":
+                        _dash_warn_once(
+                            ("cl-lines-scheme", opt, j, word, k),
+                            f"dash: {cls} not found in scheme, default "
+                            "attributes used")
 
     @staticmethod
     def _jitter_points(cols, xcol, ycol, options, layer):
