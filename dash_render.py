@@ -48543,11 +48543,220 @@ _DASH_AXIS_ROOM_RS = 11.0
 #: rows and the gaps between them, in relative units of the graph's
 #: smaller side (S3 batch 5; margin_truth.json LG1, LG2, LG4, LG1C1,
 #: LGP12 under s2color: 255.6 units of 2880 for one row, 139.96 more a
-#: row, the scheme's legend_key_ysize and legend_row_gap).
+#: row, the scheme's legend_key_ysize and legend_row_gap).  S3 batch 10:
+#: a legend beside the plot region takes the same less its columns (its
+#: margin, 1.2 a side, and its box margin, 1.5 a side; LGP3, LGP3C1,
+#: ST_LGL10).
 _DASH_LEGEND_ROOM_RS = 5.40
 
+#: The part of :data:`_DASH_AXIS_ROOM_RS` an axis's title takes: an axis
+#: twoway draws untitled is this much narrower, in relative units of the
+#: graph's smaller side (S3 batch 10; margin_truth.json DEF against LGOFF
+#: 3.472 under s2color, ST_L10 against ST_LGOFF 3.474 under stcolor).
+_DASH_AXIS_TITLE_ROOM_RS = 3.47
 
-def _dash_plot_room_rs(scheme, graph_opts, plots, short_in=4.0):
+#: The plot types whose legend key is their marker, as wide as the
+#: marker's size (S3 batch 10; _dash_key_painter's painted markers;
+#: margin_truth.json LGP3: s2color's medium marker 44 of 2880 units' 100,
+#: 1.53, stcolor's small 1.04).  Any other key is symxsize() wide
+#: (LGP3LINE: a line key 13 under s2color).
+_DASH_MARKER_KEY_TYPES = frozenset({"scatter", "scatteri", "dot"})
+
+
+def _dash_legend_room_rs(scheme, graph_opts, plots, var_labels=None,
+                         level=None, short_in=4.0):
+    """``(x, y)``: the room a lone graph's legend takes from its plot
+    region across x and y, in relative units of the graph's smaller side,
+    read from the spec's options and plots and the page's variable labels
+    *var_labels* (the data's ``variableLabels``, ruled 21nov2026) alone
+    (S3 batch 10; above and below, S3 batch 5).
+
+    The keys are twoway's numbered plots (``_dash_legend_keys``' rule): a
+    ci layer its band's and its line's (one under nofit), a numkeys()
+    layer its # keys, contour none, any other layer one, each its text
+    ``_dash_legend_key`` (``_dash_layer_series`` for a ci layer's two);
+    then each label(#)'s text, the last order()'s texts, selection and
+    ``-`` rows, and lastlabel().  Shown as twoway shows it: two keys or
+    more, or ``on``, and not ``off``; outside the plot region (ring()
+    above 0, else the scheme's).  At position 5, 6, 7, 11, 12 or 1 it
+    takes :data:`_DASH_LEGEND_ROOM_RS` plus its rows' keys
+    (``legend_key_ysize``) and the gaps between them across y; at 2, 3,
+    4, 8, 9 or 10, beside the plot region, :data:`_DASH_LEGEND_ROOM_RS`
+    plus its columns across x: each column its widest key (a marker key,
+    :data:`_DASH_MARKER_KEY_TYPES`, its marker's size, msize() or the
+    scheme's p#; any other symxsize()), the key gap (keygap()) and its
+    widest text by twoway's estimate (:func:`_dash_tw_text_em`, at the
+    key text's size, size() or the scheme's key_label; under stacked
+    the wider of key and text), cols() columns (else rows()' share of the
+    entries, else the scheme's legend_cols), filled row by row (column by
+    column under colfirst), an empty one no width, and a column gap
+    (colgap()) between each two (measured, margin_truth.json: LGP3,
+    LGP3C1, LGP3R2, LGP9, LGP9C1, LGP4, LGP3K1 (one key, two columns),
+    LGP3K5, LGP3K5C1, LGP3LONG, LGP3SHORT, LGP3ORD, LGP3LINE, LGP3SZ,
+    ST_LGL10, ST_LGP9, ST_LGC2, ST_LGLONG, ST_LGK5 within 0.006; LGCI1's
+    lfitci keys a legend below).  Not read: keys twoway merges (plots in
+    one pstyle), holes(), a legend's title and style(), and a layer that
+    draws nothing.  *level* is the dashboard's level(), for a ci band's
+    key; *short_in* the graph's smaller side in inches, for a size in
+    absolute units.  Silent: the legend's drawing names what it does not
+    take."""
+    go = graph_opts or {}
+    sch = scheme if scheme is not None else SchemeParser.fallback()
+    T = OptionTranslator
+    vl = var_labels if isinstance(var_labels, dict) else {}
+    lvl = _DEFAULT_LEVEL if level is None else level
+    plots = list(plots or ())
+    words, calls = _dash_legend_parts(go.get("legend"))
+    nums = {}
+    for name in ("position", "rows", "cols"):
+        v = _dash_legend_arg(calls, (name,))
+        try:
+            nums[name] = float(str(v).strip()) if v is not None else None
+        except (TypeError, ValueError, OverflowError):
+            nums[name] = None
+        if nums[name] is not None and not math.isfinite(nums[name]):
+            nums[name] = None
+    pos = nums["position"]
+    if pos is None:
+        pos = getattr(sch, "legend_position", None) or 6
+    ring_v = _dash_legend_arg(calls, ("ring",))
+    ring = (_dash_legend_ring(ring_v) if ring_v is not None else None)
+    if ring is None:
+        ring = getattr(sch, "legend_ring", 3)
+    pos = int(pos)
+    side = pos in (2, 3, 4, 8, 9, 10)
+    if "off" in words or ring <= 0 or not (
+            side or pos in (5, 6, 7, 11, 12, 1)):
+        return 0.0, 0.0
+
+    def rs_of(text, kind, default_rs):
+        """A legend option's size in relative units; medium when it is
+        no size, as the legend draws it."""
+        if text is None:
+            return float(default_rs)
+        try:
+            return T.resolve_size(str(text), kind,
+                                  float(default_rs) * T.PT_PER_RS,
+                                  short_in) / T.PT_PER_RS
+        except (ValueError, TypeError):
+            return T.size_medium_pt(kind) / T.PT_PER_RS
+
+    # The keys, by twoway's plot number: (number, lines, key width).
+    try:
+        gvl = _dash_graph_varlabels(plots)
+    except Exception:  # noqa: BLE001 -- no shared labels read
+        gvl = None
+    try:
+        sidx = _dash_plot_style_indices(plots, _dash_pcycle(go))
+    except Exception:  # noqa: BLE001 -- the plots' own order
+        sidx = list(range(len(plots)))
+    symx = rs_of(_dash_legend_arg(calls, ("symxsize",)), "gap",
+                 getattr(sch, "legend_key_xsize", 13.0))
+    sizes = list(getattr(sch, "p_marker_sizes", None) or ()) or [5.8667]
+    keys, n = [], 1
+    for i, p in enumerate(plots):
+        ptype = (str(p.get("type", "") or "").strip().lower()
+                 if isinstance(p, dict) else "")
+        if ptype in _DASH_CI_TYPES:
+            ser = _dash_layer_series(p, vl, lvl, gvl)
+            cnt = _dash_ci_plot_count(p)
+            for j, s in enumerate(ser[:cnt]):
+                keys.append((n + j, [s[0]], symx))
+            n += cnt
+            continue
+        k = _dash_numkeys(p)
+        if ptype in _DASH_CONTOUR_TYPES:
+            n += k
+            continue
+        kw = symx
+        if ptype in _DASH_MARKER_KEY_TYPES:
+            o = p.get("options") if isinstance(p.get("options"), dict) \
+                else {}
+            j = sidx[i] if i < len(sidx) else i
+            base = (float(sizes[min(max(0, int(j)), len(sizes) - 1)])
+                    / (T.PT_PER_RS * T.PX_PER_PT))
+            kw = rs_of(o.get("msize") or None, "marker", base)
+        text = _dash_legend_key(p, vl, gvl)
+        for j in range(k):
+            keys.append((n + j, [text], kw))
+        n += k
+    if not ("on" in words or len(keys) >= 2):
+        return 0.0, 0.0
+    texts = {num: lines for num, lines, _kw in keys}
+    for name, arg, *_ in calls:
+        if name != "label":
+            continue
+        lm = _DASH_LEGEND_LABEL_RE.fullmatch(arg)
+        if lm and int(lm.group(1)) in texts:
+            texts[int(lm.group(1))] = (_textbox_lines(lm.group(2))
+                                       if lm.group(2) is not None else [""])
+    order = None
+    for name, arg, *_ in calls:
+        if name == "order":
+            order = arg
+    entries = _dash_parse_legend_order(order)
+    for num, lines in entries:
+        if num != "-" and num in texts and lines:
+            texts[num] = list(lines)
+    width = {num: kw for num, _lines, kw in keys}
+    if entries:
+        seq = [(list(lines), 0.0) if num == "-" else (texts[num], width[num])
+               for num, lines in entries
+               if (num == "-" and lines) or num in texts]
+    else:
+        seq = [(texts[num], kw) for num, _lines, kw in keys]
+    for name, arg, *_ in calls:
+        if name != "lastlabel":
+            continue
+        lm = _DASH_LEGEND_LABEL_RE.fullmatch(arg)
+        if lm and lm.group(2) is not None \
+                and 0 <= int(lm.group(1)) - 1 < len(seq):
+            at = int(lm.group(1)) - 1
+            seq[at] = (_textbox_lines(lm.group(2)), seq[at][1])
+    if not seq:
+        return 0.0, 0.0
+    ncols = nums["cols"]
+    if not side:
+        nrows = nums["rows"]
+        if nrows is None or nrows < 1:
+            ncols = ncols or getattr(sch, "legend_cols", None) or 2
+            nrows = math.ceil(len(seq) / max(1.0, ncols))
+        nrows = int(min(nrows, 100))
+        ky = float(getattr(sch, "legend_key_ysize", 3.4722) or 3.4722)
+        gap = float(getattr(sch, "legend_row_gap", 1.3888) or 1.3888)
+        return 0.0, _DASH_LEGEND_ROOM_RS + nrows * ky + (nrows - 1) * gap
+    if ncols is None or ncols < 1:
+        if nums["rows"] is not None and nums["rows"] >= 1:
+            ncols = math.ceil(len(seq) / nums["rows"])
+        else:
+            ncols = getattr(sch, "legend_cols", None) or 2
+    ncols = int(max(1, min(ncols, 100)))
+    nrows = max(1, math.ceil(len(seq) / ncols))
+    colfirst = (("colfirst" in words or bool(getattr(
+        sch, "legend_col_first", False))) and "nocolfirst" not in words)
+    stacked = "stacked" in words and "nostacked" not in words
+    try:
+        ts = (T.css_to_pt(sch.key_label_font_size) or 10.0) / T.PT_PER_RS
+    except Exception:  # noqa: BLE001 -- s2color's medsmall
+        ts = 3.4722
+    ts = rs_of(_dash_legend_arg(calls, ("size",)), "text", ts)
+    kgap = rs_of(_dash_legend_arg(calls, ("keygap",)), "gap",
+                 getattr(sch, "legend_key_gap", 2.0833))
+    cgap = rs_of(_dash_legend_arg(calls, ("colgap",)), "gap",
+                 getattr(sch, "legend_col_gap", 4.8611))
+    track = {}
+    for at, (lines, kw) in enumerate(seq):
+        c = at // nrows if colfirst else at % ncols
+        tw = max([_dash_tw_text_em(t) for t in lines] or [0.0]) * ts
+        kc, tc = track.get(c, (0.0, 0.0))
+        track[c] = (max(kc, float(kw)), max(tc, tw))
+    cols = sum(max(kc, tc) if stacked else kc + kgap + tc
+               for kc, tc in track.values())
+    return (_DASH_LEGEND_ROOM_RS + cols + (ncols - 1) * cgap), 0.0
+
+
+def _dash_plot_room_rs(scheme, graph_opts, plots, short_in=4.0,
+                       var_labels=None, level=None):
     """What a lone graph's layers and graphregion(margin()) take from its
     plot region, beyond :func:`_dash_plot_margin`'s scheme graph margin
     and one axis's room on the left and at the bottom: ``(x, y, dgm)``,
@@ -48563,11 +48772,17 @@ def _dash_plot_room_rs(scheme, graph_opts, plots, short_in=4.0):
     its rows ``rows()``, else its keys -- one a layer -- over ``cols()``
     or the scheme's columns (LG1, LG2, LG4, LG1C1, LGP12); none for
     legend(off), ring(0) or position(0), or with one layer and no ``on``
-    (LGOFF, LGIN); graphregion(margin(l+10)) narrows it 10 (G1).  A legend
-    beside the plot region is as wide as its texts, which the options do
-    not hold, and is left out.  Read from the options and the plots
-    alone; silent (the drawing names what it does not take).  *short_in*
-    is the graph's smaller side in inches, for a margin in points."""
+    (LGOFF, LGIN); graphregion(margin(l+10)) narrows it 10 (G1).  S3 batch
+    10: the legend's room is :func:`_dash_legend_room_rs`'s, which reads
+    the page's variable labels *var_labels* as well, the keys' texts, so
+    a legend beside the plot region is in it, as wide as its columns; and
+    an axis twoway leaves untitled takes :data:`_DASH_AXIS_TITLE_ROOM_RS`
+    less (its default title, :func:`_dash_axis_default_titles`, empty, or
+    a typed ""; YT0, YT1, LGOFF).
+    Read from the options, the plots and the labels alone; silent (the
+    drawing names what it does not take).  *short_in* is the graph's
+    smaller side in inches, for a margin in points; *level* the
+    dashboard's level()."""
     go = graph_opts or {}
     sch = scheme if scheme is not None else SchemeParser.fallback()
     dgm = [0.0, 0.0, 0.0, 0.0]
@@ -48598,40 +48813,45 @@ def _dash_plot_room_rs(scheme, graph_opts, plots, short_in=4.0):
                     continue
                 if 2 <= n <= 9:
                     out.add(n)
-    x = _DASH_AXIS_ROOM_RS * len(ys)
-    y = _DASH_AXIS_ROOM_RS * len(xs)
-    keys = len(plots or ())
-    words, calls = _dash_legend_parts(go.get("legend"))
-    nums = {}
-    for name in ("position", "rows", "cols"):
-        v = _dash_legend_arg(calls, (name,))
+    lx, ly = _dash_legend_room_rs(sch, go, plots, var_labels, level,
+                                  short_in)
+    x = _DASH_AXIS_ROOM_RS * len(ys) + lx
+    y = _DASH_AXIS_ROOM_RS * len(xs) + ly
+
+    def titled(raw, default):
+        # A typed text titles the axis (a typed "" none); sub-options
+        # alone keep the default, suffix and prefix join it.
+        s = str(raw or "")
+        if not _textbox_has_text(s):
+            return bool(str(default or "").strip())
+        cut = _textbox_split_point(s)
+        head, tail = (s[:cut], s[cut + 1:]) if cut >= 0 else (s, "")
+        if any(str(t).strip() for t in _textbox_lines(head)):
+            return True
+        return bool(str(default or "").strip()) and bool(
+            re.search(r"\b(?:suffix|prefix)\b", tail))
+
+    # S3 batch 10: an axis twoway draws no title for (the layers' first
+    # and last series differ, or a typed "") is the title's room the
+    # narrower (margin_truth.json: DEF's titled y axis against LGOFF's
+    # untitled, 99.99 of 2880 units' 100 under s2color; ST_L10 against
+    # ST_LGOFF 112.56 of 3240's under stcolor; ytitle("") untitles one,
+    # YT0, ytitle("Y") titles one, YT1).  Read only with the plots.
+    if plots:
         try:
-            nums[name] = float(str(v).strip()) if v is not None else None
-        except (TypeError, ValueError, OverflowError):
-            nums[name] = None
-        if nums[name] is not None and not math.isfinite(nums[name]):
-            nums[name] = None
-    shown = "off" not in words and (keys >= 2 or "on" in words)
-    pos = nums["position"]
-    if pos is None:
-        pos = getattr(sch, "legend_position", None) or 6
-    ring_v = _dash_legend_arg(calls, ("ring",))
-    ring = (_dash_legend_ring(ring_v) if ring_v is not None else None)
-    if ring is None:
-        ring = getattr(sch, "legend_ring", 3)
-    if shown and ring > 0 and int(pos) in (5, 6, 7, 11, 12, 1):
-        nrows = nums["rows"]
-        if nrows is None or nrows < 1:
-            ncols = nums["cols"] or getattr(sch, "legend_cols", None) or 2
-            nrows = math.ceil(max(1, keys) / max(1.0, ncols))
-        nrows = int(min(nrows, 100))
-        ky = float(getattr(sch, "legend_key_ysize", 3.4722) or 3.4722)
-        gap = float(getattr(sch, "legend_row_gap", 1.3888) or 1.3888)
-        y += _DASH_LEGEND_ROOM_RS + nrows * ky + (nrows - 1) * gap
+            xd, yd = _dash_axis_default_titles(plots, var_labels or {},
+                                               default_level=level)
+        except Exception:  # noqa: BLE001 -- the room as titled
+            xd = yd = "x"
+        if not titled(go.get("ytitle"), yd):
+            x -= _DASH_AXIS_TITLE_ROOM_RS
+        if not titled(go.get("xtitle"), xd):
+            y -= _DASH_AXIS_TITLE_ROOM_RS
     return x, y, dgm
 
 
-def _dash_plot_margin(scheme, graph_opts, panels=1, mult=None, plots=None):
+def _dash_plot_margin(scheme, graph_opts, panels=1, mult=None, plots=None,
+                      var_labels=None, level=None):
     """twoway's plot-region margin as fractions of the frame, per side:
     ``{"x": (left, right), "y": (bottom, top)}`` (WP-30 P1.3a, D1 b;
     per side since P1.20b, D-47a).
@@ -48664,7 +48884,11 @@ def _dash_plot_margin(scheme, graph_opts, panels=1, mult=None, plots=None):
     :data:`_DASH_AXIS_ROOM_RS` of the smaller side on the left and at the
     bottom.  Read from the options alone, so a reader of a page gets the
     margin the page was built with; fixed at build (D74).  A by() panel
-    (*panels* above 1 or *mult*) keeps the share of the graph."""
+    (*panels* above 1 or *mult*) keeps the share of the graph.  S3 batch
+    5 and 10: and less what the layers *plots* and their legend take
+    (:func:`_dash_plot_room_rs`), the legend's keys' texts from the
+    page's variable labels *var_labels* and level() *level*, which a
+    reader passes as the page was built with them."""
     go = graph_opts or {}
     sizes = []
     for raw in (go.get("xsize"), go.get("ysize"),
@@ -48729,7 +48953,8 @@ def _dash_plot_margin(scheme, graph_opts, panels=1, mult=None, plots=None):
             gm = _dash_graph_margin_pct(go, scheme)
         except Exception:  # noqa: BLE001 -- no graph margin known
             gm = [0.0, 0.0, 0.0, 0.0]
-        rx, ry, dgm = _dash_plot_room_rs(scheme, go, plots, short)
+        rx, ry, dgm = _dash_plot_room_rs(scheme, go, plots, short,
+                                         var_labels, level)
         room = _DASH_AXIS_ROOM_RS / 100.0 * short
         share["x"] = (1.0 - (gm[0] + gm[1]) / 100.0 - room / w
                       - (rx + dgm[0] + dgm[1]) / 100.0 * short / w)
@@ -81829,9 +82054,16 @@ class DashRenderer:
         fig._dash_stata_ticks = _t
         # WP-30 P1.3a: twoway's plot-region margin and the scheme's tick
         # counts, for the finisher (Python attributes, never serialised).
+        # S3 batch 10: the legend's keys' texts from the page's variable
+        # labels, carried with the options (ruled 21nov2026).
+        _mlabels = getattr(self, "variable_labels", {})
+        _mlevel = getattr(self, "default_level", _DEFAULT_LEVEL)
         fig._dash_margin = _dash_plot_margin(self.scheme, graph_opts,
-                                             plots=plots)
-        fig._dash_margin_args = (self.scheme, graph_opts)
+                                             plots=plots,
+                                             var_labels=_mlabels,
+                                             level=_mlevel)
+        fig._dash_margin_args = (self.scheme, graph_opts, plots, _mlabels,
+                                 _mlevel)
         fig._dash_numticks = _dash_by_numticks(self.scheme, graph_opts)
         fig._dash_by_graph = bool(str((graph_opts or {}).get("by", "") or "").strip())
         # The axes' date kinds, for the axis options below: a number given
@@ -85785,6 +86017,8 @@ class ServerAppBuilder:
                       "_DASH_TW_BASELINE_EM", "_DASH_BOKEH_ASCENT_EM",
                       "_DASH_BY_YLABEL_ROOM", "_DASH_BOKEH_AXIS_PAD_PX",
                       "_DASH_AXIS_ROOM_RS",
+                      # S3 batch 10: a marker key's width.
+                      "_DASH_MARKER_KEY_TYPES",
                       "_DASH_SCALE_SUBOPTS",
                       "_DASH_TEXT_BOX_JS",
                       "_DASH_TBSTYLE_ROWS", "_DASH_LEGEND_SUBOPT_TABLE",
@@ -86405,6 +86639,8 @@ class ServerAppBuilder:
                          # WP-30 P1.3a: default axes and the re-finish.
                          "_dash_default_ticker", "_dash_plot_margin",
                          "_dash_graph_margin", "_dash_plot_room_rs",
+                         # S3 batch 10: the legend's room, beside too.
+                         "_dash_legend_room_rs",
                          "_dash_by_numticks",
                          "_dash_axis_plan", "_dash_layer_extent",
                          "_dash_has", "_dash_prop",
@@ -89473,8 +89709,11 @@ class ServerAppBuilder:
             "        # WP-34 AX-3: the page's Stata table, stamped before the layers so the colour keys read it (A-16).",
             "        fig._dash_stata_ticks = getattr(_dash_cur_mapper(), '_dash_stata_ticks', None)",
             "        # WP-30 P1.3a: twoway's margin and the scheme's tick counts.",
-            "        fig._dash_margin = _dash_plot_margin(_dash_cur_scheme(), go, plots=plots)",
-            "        fig._dash_margin_args = (_dash_cur_scheme(), go)",
+            "        # S3 batch 10: the legend's keys' texts from the page's variable labels.",
+            "        _mlevel = _dash_cur_mapper().default_level",
+            "        fig._dash_margin = _dash_plot_margin(_dash_cur_scheme(), go, plots=plots,",
+            "                                             var_labels=var_labels, level=_mlevel)",
+            "        fig._dash_margin_args = (_dash_cur_scheme(), go, plots, var_labels, _mlevel)",
             "        fig._dash_numticks = _dash_by_numticks(_dash_cur_scheme(), go)",
             "        fig._dash_by_graph = bool(str((go or {}).get('by', '') or '').strip())",
             "        _dash_mark_date_axes(fig, _x_date, _y_date, _x2_date, _y2_date)",

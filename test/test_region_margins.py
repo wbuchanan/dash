@@ -88,6 +88,48 @@ _LAYERS = {
     "Y2OFF": ("s2color", {"legend": "off", _P: "margin(l+10)"}, tb.DUAL_Y),
     "X2OFF": ("s2color", {"legend": "off", _P: "margin(t+10)"}, tb.DUAL_X),
 }
+#: S3 batch 10: a legend beside the plot region, as wide as its columns
+#: of keys and texts (margin_truth.json; the texts auto's labels, _meta
+#: labels), and a ci layer's two keys below it.
+_LONG = 'label(1 "A much longer text for the first key")'
+_LINE = [tb._plot("line", "mpg", "weight", sort="sort"),
+         tb._plot("scatter", "turn", "weight")]
+_L10 = {_P: "margin(l+10)"}
+_SIDE = {
+    "LGP3": ("s2color", dict(_L10, legend="position(3)"), _L2),
+    "LGP3C1": ("s2color", dict(_L10, legend="position(3) cols(1)"), _L2),
+    "LGP3R2": ("s2color", dict(_L10, legend="position(3) rows(2)"), _L2),
+    "LGP9": ("s2color", dict(_L10, legend="position(9)"), _L2),
+    "LGP9C1": ("s2color", dict(_L10, legend="position(9) cols(1)"), _L2),
+    "LGP4": ("s2color", dict(_L10, legend="position(4)"), _L2),
+    "LGP3K1": ("s2color", dict(_L10, legend="on position(3)"), _SC),
+    "LGP3K5": ("s2color", dict(_L10, legend="position(3)"), _L5),
+    "LGP3K5C1": ("s2color", dict(_L10, legend="position(3) cols(1)"), _L5),
+    "LGP3LONG": ("s2color", dict(_L10, legend="position(3) cols(1) " + _LONG),
+                 _L2),
+    "LGP3SHORT": ("s2color", dict(
+        _L10, legend='position(3) label(1 "a") label(2 "b")'), _L2),
+    "LGP3ORD": ("s2color", dict(
+        _L10, legend='position(3) order(2 "Second" 1)'), _L2),
+    "LGP3LINE": ("s2color", dict(_L10, legend="position(3) cols(1)"), _LINE),
+    "LGP3SZ": ("s2color", dict(_L10, legend="position(3) size(small)"), _L2),
+    "LGCI1": ("s2color", {_P: "margin(t+10)"},
+              [tb._plot("lfitci", "mpg", "weight")]),
+    "ST_LG1": ("stcolor", {_P: "margin(t+10)"}, _L2),
+    "ST_LGOFF": ("stcolor", dict(_L10, legend="off"), _L2),
+    "ST_LGL10": ("stcolor", dict(_L10), _L2),
+    "ST_LGP9": ("stcolor", dict(_L10, legend="position(9)"), _L2),
+    "ST_LGC2": ("stcolor", dict(_L10, legend="cols(2)"), _L2),
+    "ST_LGLONG": ("stcolor", dict(_L10, legend=_LONG), _L2),
+    "ST_LGK5": ("stcolor", dict(_L10), _L5),
+}
+_LAYERS.update(_SIDE)
+#: S3 batch 10: an axis title typed away (the y axis untitled, as LGOFF's)
+#: or typed on (titled, as DEF's).
+_LAYERS.update({
+    "YT0": ("s2color", dict(_L10, ytitle='""'), _SC),
+    "YT1": ("s2color", dict(_L10, ytitle='"Y"', legend="off"), _L2),
+})
 _PROBES.update(_LAYERS)
 for _n in getattr(dr.SchemeParser, "_MARGINSTYLES", {}):
     _PROBES["NM_" + _n.replace("-", "_")] = ("s2color",
@@ -107,6 +149,12 @@ def _truth():
 def _spec(pid, filt=""):
     scheme, go, plots = _PROBES[pid]
     return tda._spec(plots, dict(go), scheme=scheme, filt=filt)
+
+
+def _labels():
+    """auto's variable labels as twoway drew them (margin_truth.json
+    _meta labels; S3 batch 10), over the test frame's own."""
+    return dict(tb._LABELS, **_truth()["_meta"]["labels"])
 
 
 def _box(f):
@@ -300,15 +348,20 @@ class TestThePlotMargin:
         little narrower than twoway's, L10 0.089 of the frame against
         0.101; now over the plot region's estimated side).  Flipped (S3
         batch 5): the estimate reads the plots too, so Y2's second axis
-        and legend are in it (TestTheLayersRoom)."""
+        and legend are in it (TestTheLayersRoom).  Flipped (S3 batch 10):
+        and the page's variable labels, the keys' texts, so a legend
+        beside the plot region is in it (LGP3, ST_LG1 and the side
+        probes)."""
         rows, bad = _truth()["probes"], []
+        labels = _labels()
         for pid, row in sorted(rows.items()):
             if pid in _RESIDUAL or pid not in _PROBES or row["rc"] != 0:
                 continue
             scheme, go, plots = _PROBES[pid]
             sch = dr.SchemeParser(scheme)
             panels = len(row.get("panels") or [1])
-            m = dr._dash_plot_margin(sch, go, panels=panels, plots=plots)
+            m = dr._dash_plot_margin(sch, go, panels=panels, plots=plots,
+                                     var_labels=labels)
             w = float(go.get("xsize") or sch.graphsize_x)
             h = float(go.get("ysize") or sch.graphsize_y)
             short = min(w, h)
@@ -335,7 +388,7 @@ class TestThePlotMargin:
 
 class TestTheLayersRoom:
     @pytest.mark.parametrize("mode", _MODES)
-    def test_probe(self, mode):
+    def test_probe(self, mode, monkeypatch):
         """S3 batch 5 (BUGS.md "A lone graph's plot-region margin leaves
         out a second axis's and a legend's room"): the page's margin, a
         fraction of its frame, is twoway's frame_frac within 0.002 and 2%
@@ -345,7 +398,22 @@ class TestTheLayersRoom:
         second y axis takes 290 units at the right and its legend 255.6 at
         the bottom, 139.96 more a row; G1's l+10 288 units).  Before, the
         estimate read the graph options alone: Y2 0.0268 and 0.1488 of the
-        frame's height where twoway's are 0.0297 and 0.1647."""
+        frame's height where twoway's are 0.0297 and 0.1647.  S3 batch 10:
+        and a legend beside it (_SIDE; the page's data carries auto's
+        labels and _L5's variables): before, LGP3 0.1021 of the frame's
+        width where twoway's is 0.2023, ST_LGL10 0.0821 where it is
+        0.1030."""
+        monkeypatch.setattr(tb, "_LABELS", _labels())
+        frame = tda._frame
+
+        def with_l5(which="auto"):
+            # The test frame has no trunk, headroom or gear_ratio; their
+            # values do not reach the margin, their labels do.
+            df = frame(which)
+            return df.assign(**{v: df["mpg"] for v in
+                                ("trunk", "headroom", "gear_ratio")
+                                if v not in df})
+        monkeypatch.setattr(tda, "_frame", with_l5)
         rows, bad = _truth()["probes"], []
         for pid in ["Y2", "G1"] + sorted(_LAYERS):
             f = tda._figs(mode, _spec(pid))[0]
@@ -356,6 +424,41 @@ class TestTheLayersRoom:
                     if abs(g - tw) > 2e-3 + 0.02 * abs(tw):
                         bad.append("%s %s dash %r twoway %r"
                                    % (pid, letter, got, want))
+        assert not bad, "\n".join(bad)
+
+
+class TestTheLegendRoom:
+    def test_probe(self):
+        """S3 batch 10: _dash_legend_room_rs is the room twoway's legend
+        takes from the plot region, in relative units of the graph's
+        smaller side, within 0.05 (margin_truth.json, each probe's plot
+        region against the same layers' under legend(off), LGOFF and
+        ST_LGOFF): beside the plot region 5.40 plus each column's widest
+        key, the key gap and its widest text by twoway's estimate, and a
+        column gap between the cols() columns, empty ones too (LGP3 63.60:
+        1831.6 of 2880 units' 100; LGP3K1's one key in two columns 36.51;
+        LGP3LINE's line key 13 wide; ST_LGL10's stcolor column 32.00);
+        below it 5.40 and a row a key, a ci layer two keys (LGCI1 8.87).
+        dash is within 0.006 of every probe."""
+        rows, bad, labels = _truth()["probes"], [], _labels()
+        for pid, (scheme, go, plots) in sorted(_SIDE.items()):
+            row = rows[pid]
+            ref = rows["ST_LGOFF" if scheme == "stcolor" else "LGOFF"]
+            rs = min(row["canvas"]) / 100.0
+            pr, rp = row["x"]["plotregion"], ref["x"]["plotregion"]
+            if "position(9)" in go.get("legend", ""):
+                want_x = (pr[0] - rp[0]) / rs
+            else:
+                want_x = (rp[2] - pr[2]) / rs
+            want_y = (rp[3] - pr[3]) / rs
+            sch = dr.SchemeParser(scheme)
+            got = dr._dash_legend_room_rs(sch, go, plots, var_labels=labels,
+                                          short_in=min(sch.graphsize_x,
+                                                       sch.graphsize_y))
+            for g, w, letter in zip(got, (want_x, want_y), "xy"):
+                if abs(g - w) > 0.05:
+                    bad.append("%s %s dash %.3f twoway %.3f"
+                               % (pid, letter, g, w))
         assert not bad, "\n".join(bad)
 
 

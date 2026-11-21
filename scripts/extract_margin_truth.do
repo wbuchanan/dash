@@ -17,7 +17,8 @@
 *! min(canvas W, H).  An I* probe records the inner rect, the rect its
 *! SVG draws that DEF's does not, in pixels and in data units through the
 *! axis reading.  _meta carries the 28 margin-*.style files' four sides
-*! and the margin ladder of s2color, stcolor and economist, read as text.
+*! and the margin ladder of s2color, stcolor and economist, read as text,
+*! and auto's variable labels the probes' legend keys show (labels).
 *! The python block reads files and locals only and calls no Stata; a
 *! backtick in it is spelled \x60.
 
@@ -154,6 +155,34 @@ _mt_rec LGIN   s2color auto `"`L2', legend(ring(0)) `P'(margin(t+10))"'
 _mt_rec Y2OFF  s2color auto `"twoway (scatter mpg weight) (scatter price weight, yaxis(2)), legend(off) `P'(margin(l+10))"'
 _mt_rec X2OFF  s2color auto `"twoway (scatter mpg weight) (scatter mpg length, xaxis(2)), legend(off) `P'(margin(t+10))"'
 _mt_rec ST_LG1 stcolor auto `"`L2', `P'(margin(t+10))"'
+* S3 batch 10 (the same entry): a legend beside the plot region -- one
+* and several keys, long and short texts, cols() and rows(), label() and
+* order(), a line key, size(), position(3), (4) and (9), stcolor's
+* default at 3 o'clock -- and a ci layer's two keys below the plot.
+local L5 "twoway (scatter mpg weight) (scatter turn weight) (scatter trunk weight) (scatter headroom weight) (scatter gear_ratio weight)"
+_mt_rec LGP3C1    s2color auto `"`L2', legend(position(3) cols(1)) `P'(margin(l+10))"'
+_mt_rec LGP3R2    s2color auto `"`L2', legend(position(3) rows(2)) `P'(margin(l+10))"'
+_mt_rec LGP9      s2color auto `"`L2', legend(position(9)) `P'(margin(l+10))"'
+_mt_rec LGP9C1    s2color auto `"`L2', legend(position(9) cols(1)) `P'(margin(l+10))"'
+_mt_rec LGP4      s2color auto `"`L2', legend(position(4)) `P'(margin(l+10))"'
+_mt_rec LGP3K1    s2color auto `"twoway scatter mpg weight, legend(on position(3)) `P'(margin(l+10))"'
+_mt_rec LGP3K5    s2color auto `"`L5', legend(position(3)) `P'(margin(l+10))"'
+_mt_rec LGP3K5C1  s2color auto `"`L5', legend(position(3) cols(1)) `P'(margin(l+10))"'
+_mt_rec LGP3LONG  s2color auto `"`L2', legend(position(3) cols(1) label(1 "A much longer text for the first key")) `P'(margin(l+10))"'
+_mt_rec LGP3SHORT s2color auto `"`L2', legend(position(3) label(1 "a") label(2 "b")) `P'(margin(l+10))"'
+_mt_rec LGP3ORD   s2color auto `"`L2', legend(position(3) order(2 "Second" 1)) `P'(margin(l+10))"'
+_mt_rec LGP3LINE  s2color auto `"twoway (line mpg weight, sort) (scatter turn weight), legend(position(3) cols(1)) `P'(margin(l+10))"'
+_mt_rec LGP3SZ    s2color auto `"`L2', legend(position(3) size(small)) `P'(margin(l+10))"'
+_mt_rec LGCI1     s2color auto `"twoway lfitci mpg weight, `P'(margin(t+10))"'
+_mt_rec ST_LGOFF  stcolor auto `"`L2', legend(off) `P'(margin(l+10))"'
+_mt_rec ST_LGL10  stcolor auto `"`L2', `P'(margin(l+10))"'
+_mt_rec ST_LGP9   stcolor auto `"`L2', legend(position(9)) `P'(margin(l+10))"'
+_mt_rec ST_LGC2   stcolor auto `"`L2', legend(cols(2)) `P'(margin(l+10))"'
+_mt_rec ST_LGLONG stcolor auto `"`L2', legend(label(1 "A much longer text for the first key")) `P'(margin(l+10))"'
+_mt_rec ST_LGK5   stcolor auto `"`L5', `P'(margin(l+10))"'
+* An axis title typed away or typed on.
+_mt_rec YT0       s2color auto `"`T' ytitle("") `P'(margin(l+10))"'
+_mt_rec YT1       s2color auto `"`L2', ytitle("Y") legend(off) `P'(margin(l+10))"'
 _mt_rec BY_DEF  s2color auto `"`T' by(foreign)"'
 _mt_rec BY_L10  s2color auto `"`T' by(foreign) `P'(margin(l+10))"'
 _mt_rec BY_ZERO s2color auto `"`T' by(foreign) `P'(margin(zero))"'
@@ -174,6 +203,14 @@ _mt_rec I7     s2color auto `"`T' `P'(ifc(red) ilc(blue))"'
 _mt_rec G1     s2color auto `"`T' graphregion(margin(l+10))"'
 _mt_rec G2     s2color auto `"`T' graphregion(ifcolor(red))"'
 file close mtrec
+
+* S3 batch 10: the variable labels the probes' legend keys show, read
+* into locals for the python block (_meta labels).
+sysuse auto, clear
+local mt_labvars "mpg weight turn trunk headroom gear_ratio price length"
+foreach v of local mt_labvars {
+    local mt_lab_`v' : variable label `v'
+}
 
 python:
 import json, os, re, sys
@@ -411,7 +448,10 @@ doc = {"_meta": {"stata_version": Macro.getLocal("stata_version"),
                            "curmax) distance / min(canvas W, H); lo is the "
                            "left or bottom side, hi the right or top"),
                  "source": "scripts/extract_margin_truth.do",
-                 "marginstyles": styles, "ladders": ladders},
+                 "marginstyles": styles, "ladders": ladders,
+                 # S3 batch 10: auto's variable labels, the keys' texts.
+                 "labels": {v: Macro.getLocal("mt_lab_" + v) for v in
+                            Macro.getLocal("mt_labvars").split()}},
        "probes": probes}
 with open(Macro.getGlobal("MT_OUT"), "w") as fh:
     json.dump(doc, fh, indent=1, sort_keys=True)

@@ -5602,7 +5602,7 @@ def _s21_plots():
     """S21_CMD's layers as _dash_plot_margin reads them: one a
     parenthesised group before the graph's options (the whole command
     when it does not start with one), with its yaxis() and xaxis() (S3
-    batch 5)."""
+    batch 5), its type and its variables (S3 batch 10)."""
     import re
     cmd = (_s21_M.getGlobal("S21_CMD") or "").strip()
     groups, depth, cur = [], 0, ""
@@ -5628,8 +5628,30 @@ def _s21_plots():
             hit = re.search(r"\b%s\(([^)]*)\)" % k, grp)
             if hit:
                 o[k] = hit.group(1)
-        out.append({"options": o})
+        # S3 batch 10: its type and variables, for the legend's keys and
+        # the axes' titles (a plot type and its y and x variables before
+        # the layer's comma, as every S21 command writes them).
+        words = grp.split(",", 1)[0].split()
+        p = {"options": o}
+        if words:
+            p["type"] = words[0]
+        if len(words) >= 3 and words[0] not in ("scatteri", "pci",
+                                                 "pcarrowi"):
+            p["yvar"], p["xvar"] = words[1], words[-1]
+        out.append(p)
     return out
+
+
+def _s21_labels():
+    """The data's variable labels as the page holds them (the data's
+    variableLabels, an unlabelled variable its name): the legend's keys'
+    texts and the axes' titles (S3 batch 10)."""
+    import dash_render as dr
+    from sfi import Data
+    labels = {}
+    for i in range(Data.getVarCount()):
+        labels[Data.getVarName(i)] = Data.getVarLabel(i)
+    return dr._dash_clean_var_labels(labels)
 
 
 def _s21_axes(fig):
@@ -5649,7 +5671,10 @@ def _s21_axes(fig):
     # S3 batch 5: a lone graph's estimate reads its layers' second axes
     # and legend too (BUGS.md "A lone graph's plot-region margin leaves
     # out a second axis's and a legend's room").
-    m = dr._dash_plot_margin(sch, go, panels=g, plots=_s21_plots())
+    # S3 batch 10: and a legend beside it, its keys' texts the page's
+    # variable labels.
+    m = dr._dash_plot_margin(sch, go, panels=g, plots=_s21_plots(),
+                             var_labels=_s21_labels())
     out = {}
     for side, letter in (("left", "y"), ("right", "y"), ("below", "x"), ("above", "x")):
         for ax in getattr(fig, side):

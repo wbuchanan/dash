@@ -1364,6 +1364,13 @@ and now matches Stata.
   twoway draws them; the labels sat left of their strips, the plot
   regions were narrower and unequal, and the first strip was between the
   y axis and its plot region.
+- Fixed (D80 batch 10): a lone graph's plot-region margin now takes a legend
+  beside the plot region (`legend(position(3))`, `position(9)`, stcolor's
+  default legend) out of the plot region, as wide as twoway makes it from
+  its keys and its key texts (the page's variable labels, `label()`,
+  `order()`), and an axis twoway leaves untitled the narrower, in the saved
+  page and the served app. At `legend(position(3))` the margin was half
+  twoway's share of the plot region's width; it is now within 2% of it.
 
 ### New in WP-51
 

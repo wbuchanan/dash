@@ -5884,13 +5884,16 @@ medium with {cmd:twoway}'s note, the others kept; set alone, as in
 the side's sum points, so {cmd:l+3pt} over the medium margin is 6.5
 points, as {cmd:twoway} draws them.  A side is held within
 45% of the plot region.  The margin is taken over the plot region's
-side as the graph's options and layers make it -- the scheme's graph
-margin and {cmd:graphregion(margin())}, the axes, a second axis, and a
-legend above or below the plot region -- fixed when the page is built.
-{it:Difference from twoway:} a legend beside the plot region is as wide
-as its texts, which the options do not hold, and is left out, so the
-margin's share of the width is there a little narrower than in
-{cmd:twoway}.
+side as the graph's options, layers and variable labels make it -- the
+scheme's graph margin and {cmd:graphregion(margin())}, the axes (one
+{cmd:twoway} leaves untitled the narrower), a second axis, and a legend
+outside the plot region: above or below it its rows of keys, beside it
+its columns, each as wide as its widest key and its widest key text by
+{cmd:twoway}'s own estimate of a text's width -- fixed when the page is
+built.  {it:Difference from twoway:} a legend's title, {cmd:holes()} and
+{cmd:style()}, and keys {cmd:twoway} merges into one, are left out of
+that estimate, so beside them the margin's share is a little off
+{cmd:twoway}'s.
 
 {pstd}
 {ul:Inner box.}  The {cmd:plotregion()} inner-box options draw one box at
