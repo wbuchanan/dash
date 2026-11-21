@@ -1450,6 +1450,13 @@ and now matches Stata.
   draws it, under every shipped scheme: `stcolor`'s small where the arrow's
   own is medium, `economist`'s large. dash drew the arrow's own size, and
   `msize()` now multiplies the style's size.
+- Fixed (D80 batch 15): under `economist` a `pcarrow`, `pcbarrow` or
+  `pcarrowi` head in the plain p# style (`pstyle(p#)`, `mstyle(p#)`, or a
+  `recast()` name reached through its flags) is closed, filled in the
+  series colour and barbed `huge` deep, as twoway draws it; dash drew two
+  open strokes. `barbsize(*#)` multiplies the style's barb depth, so
+  `barbsize(*2)` on the arrow's own head stays open, as in twoway; dash
+  drew it closed at twice the head's size.
 
 ### New in WP-51
 

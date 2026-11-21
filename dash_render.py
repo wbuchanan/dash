@@ -14178,6 +14178,31 @@ class SchemeParser:
             return self.default_marker_size(index)
         return self._markersize_px(kw)
 
+    def default_back_size(self, index: int = 0) -> float:
+        """The pixel back size of markerstyle p# for the plot at *index*
+        (D80 batch 15): the barb depth of an arrowhead drawn in the plain
+        p# style.  ``symbolsize p#back``, else ``symbolsize pback`` --
+        the scheme's own keys, then Stata's (``@stata``) --, else the
+        shipped scheme's measured ``pback`` (``_DASH_P_BACKSIZE``), else
+        zero.  twoway reads p#back, then pback (arrowhead_scheme_truth.json
+        chain-p2: ``symbolsize p2back large`` barbs p2 alone); every
+        shipped scheme's pback is zero but economist's huge (schemes)."""
+        props = getattr(self, "_props", None) or {}
+        try:
+            n = int(index) % 15 + 1
+        except (TypeError, ValueError, OverflowError):
+            n = 1
+        kw = ""
+        for k in (f"symbolsize p{n}back", "symbolsize pback"):
+            kw = str(props.get(k, "") or props.get("@stata " + k, "")
+                     or "").strip()
+            if kw:
+                break
+        if not kw:
+            kw = _DASH_P_BACKSIZE.get(str(getattr(self, "name", "") or ""),
+                                      "zero")
+        return self._markersize_px(kw)
+
     def dots_style(self) -> "dict[str, Any]":
         """The look of twoway dot's rows of dots (WP-31 B5b):
         markerstyle dots (style/markerstyle-dots.style) -- ``symbol
@@ -14393,6 +14418,9 @@ class SchemeParser:
                     "line_width": self.plot_line_width(i, "mark"),
                     "symbol": sym,
                     "size": self.default_marker_size(i),
+                    # D80 batch 15: markerstyle p#'s back size, the barb
+                    # of an arrowhead drawn in this style.
+                    "back_size": self.default_back_size(i),
                     "hollow": bool(hollow), "factor": factor}
         return None
 
@@ -29011,21 +29039,42 @@ class GlyphMapper:
                 break
         return series_color
 
-    def _arrow_barb(self, options: dict, head_px: float) -> float:
+    def _arrow_back_px(self, options: dict, color_idx: int = 0) -> float:
+        """The head's barb depth in pixels when ``barbsize()`` is not given
+        (D80 batch 15): the back size of the marker style the head is drawn
+        in.  A named marker style -- ``pstyle()`` or ``mstyle()`` -- gives
+        its own (markerstyle p#'s ``SchemeParser.default_back_size``; a
+        style with none, p#arrow's, zero); a recast() reached through its
+        flags (``typesfx generic``) markerstyle p#'s; pcarrow's own
+        p#arrow ``symbolsize parrowbarb``, zero in every shipped scheme
+        (arrowhead_scheme_truth.json: economist's p# heads are barbed
+        ``huge``, 4.8611, and filled; pcarrow|economist is open)."""
+        plan = self._style_plan(options)
+        win = plan["win"].get("marker") if plan else None
+        if win is not None:
+            return float(win[2].get("back_size") or 0.0)
+        if str(options.get("typesfx", "") or "") == "generic":
+            return float(self.scheme.default_back_size(color_idx))
+        return 0.0
+
+    def _arrow_barb(self, options: dict, back_px: float) -> float:
         """The barb depth in pixels (WP-31 C1): ``barbsize()`` on the marker
-        size ladder (``*#`` multiplies the head size *head_px*); 0, the
-        scheme's ``symbolsize parrowbarb zero``, when absent.  twoway takes
-        any number (measured: ``barbsize(-1)`` and ``barbsize(20000)`` rc 0)
-        and notes an unknown name, drawing the default (the note, twoway's
-        symbolsize sentence on every type, is _value_notes's, D80 batch 1)."""
+        size ladder, else the style's back size *back_px*
+        (``_arrow_back_px``); ``*#`` multiplies *back_px* (D80 batch 15,
+        measured: ``barbsize(*.5)`` over economist's p1 is 2.43055, half
+        its huge, and ``barbsize(*2)`` on pcarrow's own head is open).
+        twoway takes any number (measured: ``barbsize(-1)`` and
+        ``barbsize(20000)`` rc 0) and notes an unknown name, drawing the
+        default (the note, twoway's symbolsize sentence on every type, is
+        _value_notes's, D80 batch 1)."""
         v = str(options.get("barbsize", "") or "").strip()
         if not v:
-            return 0.0
+            return float(back_px)
         try:
             return float(self.tr.translate_msize(
-                v, float(head_px), getattr(self.scheme, "size_ref_in", 4.0)))
+                v, float(back_px), getattr(self.scheme, "size_ref_in", 4.0)))
         except ValueError:
-            return 0.0
+            return float(back_px)
 
     def _arrow_angle(self, options: dict) -> float:
         """The head's half-angle in radians (WP-31 C1): ``mangle()``, an
@@ -29437,7 +29486,8 @@ class GlyphMapper:
         # however many rows (WP-22: one model per row was quadratic).
         self._add_custom_heads(
             fig, pc_source, y1var, x1var, y2var, x2var, ends=1,
-            barb_px=self._arrow_barb(options, _hpx),
+            barb_px=self._arrow_barb(
+                options, self._arrow_back_px(options, color_idx)),
             angle=self._arrow_angle(options),
             # The head is markerstyle p#arrow: lcolor() and lwidth() are
             # the shaft's alone (measured 13oct2026: under lcolor(red)
@@ -29542,7 +29592,8 @@ class GlyphMapper:
 
         self._add_custom_heads(
             fig, pc_source, y1var, x1var, y2var, x2var, ends=2,
-            barb_px=self._arrow_barb(options, _hpx),
+            barb_px=self._arrow_barb(
+                options, self._arrow_back_px(options, color_idx)),
             angle=self._arrow_angle(options),
             # The head is markerstyle p#arrow: lcolor() and lwidth() are
             # the shaft's alone (measured 13oct2026: under lcolor(red)
@@ -42840,6 +42891,24 @@ _DASH_BY_INDIV_MARGIN = {
     "stgcolor_alt": "allsides-ms", "stgcolor_meta": "allsides-ms",
     "stgcolor_mv": "allsides-ms", "stmono1": "allsides-ms", "stmono2":
     "allsides-ms", "stsj": "small", "sttrans": "small"
+}
+
+#: Each shipped scheme's ``symbolsize pback``, the back size markerstyle
+#: p# reads (D80 batch 15), as twoway's ``.__SCHEME`` holds it through the
+#: #include chain (scripts/extract_arrowhead_scheme_truth.do,
+#: arrowhead_scheme_truth.json ``schemes``).  No dash scheme file carries
+#: the key, so ``SchemeParser.default_back_size`` reads the scheme's own
+#: keys first and this table only when they are missing.
+_DASH_P_BACKSIZE = {
+    "economist": "huge", "meta": "zero", "s1color": "zero",
+    "s1manual": "zero", "s1mono": "zero", "s1rcolor": "zero",
+    "s2color": "zero", "s2color8": "zero", "s2gcolor": "zero",
+    "s2gmanual": "zero", "s2manual": "zero", "s2mono": "zero",
+    "sj": "zero", "stcolor": "zero", "stcolor_alt": "zero",
+    "stcolor_meta": "zero", "stcolor_mv": "zero", "stcoloralias": "zero",
+    "stgcolor": "zero", "stgcolor_alt": "zero", "stgcolor_meta": "zero",
+    "stgcolor_mv": "zero", "stmono1": "zero", "stmono2": "zero",
+    "stsj": "zero", "sttrans": "zero"
 }
 
 

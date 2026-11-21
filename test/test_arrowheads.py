@@ -387,7 +387,14 @@ class TestBarbsize:
     def test_an_unknown_name_is_noted_and_open(self, recwarn):
         assert TRUTH["refusals"]["barb_abc"]["rc"] == 0
         gm = dr.GlyphMapper()
-        assert gm._arrow_barb({"barbsize": "abc"}, 6.0) == 0.0
+        # Flipped (D80 batch 15): the second argument is the style's back
+        # size, the default an unknown name draws (arrowhead_scheme_truth
+        # .json: barbsize(*2) on pcarrow's own head is open, *.5 over
+        # economist's p1 half its huge), no longer the head's size:
+        # pcarrow's own is zero, open; a style's is drawn.
+        assert gm._arrow_barb({"barbsize": "abc"},
+                              gm._arrow_back_px({}, 0)) == 0.0
+        assert gm._arrow_barb({"barbsize": "abc"}, 6.0) == 6.0
 
 
 class TestMangle:

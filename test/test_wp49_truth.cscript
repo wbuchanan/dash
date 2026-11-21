@@ -839,6 +839,69 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w49_run' {
     _w49_done S3B8-2 "`q81_n' values reaching a name through the class's flags drawn p#'s, their bar options refused, as twoway"
 
     // ------------------------------------------------------------
+    // S3B15-arrow-1 (D80 batch 15, BUGS.md "pcarrow with pstyle(p1) draws
+    // its head at the arrow style's size; twoway draws p1's" and "Under
+    // economist, a pcarrow in the plain p# style has an open head;
+    // twoway's is filled and barbed"): each command drawn by twoway, its
+    // first plot's marker size and back size read from its class values
+    // (relative units), and by dash, its head read from the saved page
+    // (test_arrowhead_schemes.cert_head): the head's length is twoway's
+    // size, its barb twoway's back size, and it is a filled polygon
+    // (Patches) where twoway's back size is not zero, two open strokes
+    // (MultiLine) where it is (arrowhead_scheme_truth.json).  Each row is
+    // the scheme and the command.
+    // ------------------------------------------------------------
+    local q15_sch "`c(scheme)'"
+    local q15_n 0
+    preserve
+    quietly {
+        clear
+        set obs 2
+        generate y1 = real(word("1 2", _n))
+        generate x1 = real(word("1 4", _n))
+        generate y2 = real(word("3 4", _n))
+        generate x2 = real(word("2 3", _n))
+    }
+    foreach q15 in ///
+        "economist|pcarrow y1 x1 y2 x2, pstyle(p1)" ///
+        "economist|pcarrow y1 x1 y2 x2, mstyle(p2)" ///
+        "economist|pcbarrow y1 x1 y2 x2, pstyle(p3)" ///
+        "economist|pcspike y1 x1 y2 x2, recast(pcarrow pcarrow)" ///
+        "economist|pcspike y1 x1 y2 x2, recast(pcarrow) pstyle(p2)" ///
+        "economist|pcarrow y1 x1 y2 x2, pstyle(p1) barbsize(*.5)" ///
+        "economist|pcarrowi 1 1 3 2 2 4 4 3, pstyle(p1)" ///
+        "economist|pcarrow y1 x1 y2 x2," ///
+        "stcolor|pcarrow y1 x1 y2 x2, pstyle(p1)" ///
+        "stcolor|pcarrow y1 x1 y2 x2, pstyle(p1) msize(*2)" ///
+        "stcolor|pcarrow y1 x1 y2 x2, barbsize(*2)" ///
+        "stcolor|pcarrow y1 x1 y2 x2," {
+        local ++q15_n
+        gettoken q15s q15c : q15, parse("|")
+        local q15c = substr(`"`q15c'"', 2, .)
+        set scheme `q15s'
+        capture graph drop q49tw
+        quietly twoway `q15c' name(q49tw, replace)
+        local q15ts "`.q49tw.plotregion1.plot1.style.marker.size.val'"
+        local q15tb "`.q49tw.plotregion1.plot1.style.marker.backsize.val'"
+        capture graph drop q49tw
+        capture dash clear
+        quietly dash `q15c' name(s3b15a)
+        _dash_serve_spec, specpath("`w49_work'/s3b15.json") datapath("`w49_work'/s3b15d.json")
+        python: import sys as _q15s, os as _q15o; _q15s.path[:0] = [_q15o.path.abspath(".."), _q15o.path.abspath(".")]; import test_arrowhead_schemes as _q15t; _q15t.cert_head(r"`w49_work'/s3b15.json", r"`w49_work'/s3b15d.json")
+        capture dash clear
+        local q15g = cond(`q15tb' != 0, "Patches", "MultiLine")
+        _w49_expect S3B15-arrow-1 "(abs(${q15_size} - `q15ts') <= .01 * `q15ts')" `"`q15s' `q15c': head ${q15_size}, twoway's size `q15ts'"'
+        _w49_expect S3B15-arrow-1 "(abs(${q15_barb} - `q15tb') <= .01 * max(`q15tb', 1))" `"`q15s' `q15c': barb ${q15_barb}, twoway's back size `q15tb'"'
+        _w49_expect S3B15-arrow-1 `"("${q15_glyph}" == "`q15g'")"' `"`q15s' `q15c': ${q15_glyph}, twoway's `q15g'"'
+    }
+    set scheme `q15_sch'
+    restore
+    capture erase "`w49_work'/s3b15.json"
+    capture erase "`w49_work'/s3b15d.json"
+    macro drop q15_size q15_barb q15_glyph
+    _w49_done S3B15-arrow-1 "`q15_n' arrow heads drawn at twoway's size and back size, filled where twoway's are, under pstyle(), mstyle() and recast()"
+
+    // ------------------------------------------------------------
     // Q4902-8 (WP-49 basic:PT-12 follow-up): an option of the silent
     // table is taken in silence only at a value twoway takes in silence.
     // Each command runs beside twoway: where twoway prints a note (a

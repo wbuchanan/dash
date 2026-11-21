@@ -174,6 +174,8 @@ FUNCTIONS = {
  'GlyphMapper._arrow_head_line': 'test/test_arrowheads.py::TestHeadColours::test_stroke',
  'GlyphMapper._arrow_head_fill': 'test/test_arrowheads.py::TestHeadColours::test_fill',
  'GlyphMapper._arrow_barb': 'test/test_arrowheads.py::TestBarbsize::test_filled_when_positive',
+    # D80 batch 15: a head's barb from its marker style's back size
+ 'GlyphMapper._arrow_back_px': 'test/test_arrowhead_schemes.py::TestTheStyleBarb::test_the_barb_and_fill_are_the_styles',
  'GlyphMapper._arrow_angle': 'test/test_arrowheads.py::TestMangle::test_names_and_any_number',
     # D80 batch 1: twoway's notes for a style value it cannot read
  'GlyphMapper._value_notes': 'test/test_style_value_notes.py::TestTheEntries::test_lalign_on_scatter_twice',
@@ -183,6 +185,7 @@ FUNCTIONS = {
  'GlyphMapper._msize_note': 'test/test_note_repeat.py::TestMsize::test_twoways_note',
  'GlyphMapper._add_custom_heads': 'test/test_arrowheads.py::TestBarbsize::test_open_by_default',
  'SchemeParser.default_arrow_size': 'test/test_arrowheads.py::TestDefaultArrowSize::test_reads_symbolsize_parrow',
+ 'SchemeParser.default_back_size': 'test/test_arrowhead_schemes.py::TestTheBackSize::test_each_shipped_schemes_back_size',
  '_dash_arrow_head_hooks': 'test/test_arrowheads.py::TestTheHeadJs::test_triggers',
  '_dash_aria': 'test/test_accessibility.py::TestFigureNames::test_aria_merges_and_keeps_other_attributes',
  '_dash_figure_name': 'test/test_accessibility.py::TestFigureNames::test_name_from_plots_without_a_title',

@@ -357,8 +357,11 @@ scheme's arrow line width: {cmd:lcolor()} and {cmd:lwidth()} style the
 shaft alone, as in {cmd:twoway}); {cmd:pcbarrow} draws one at each end.
 Under {cmd:pstyle(p}{it:#}{cmd:)} or {cmd:mstyle(p}{it:#}{cmd:)} the head
 is that style's marker, as {cmd:twoway} draws it: {cmd:symbolsize p}{it:#}
-long ({cmd:stcolor}'s {cmd:small}, {cmd:economist}'s {cmd:large});
-{cmd:msize()} multiplies the style's size.
+long ({cmd:stcolor}'s {cmd:small}, {cmd:economist}'s {cmd:large}) and
+barbed {cmd:symbolsize p}{it:#}{cmd:back} deep, which is zero, the two
+open strokes, in every shipped scheme but {cmd:economist}, whose
+{cmd:huge} draws a closed, filled head; {cmd:msize()} multiplies the
+style's size.
 The marker labels' gap is measured from the head's size.
 
 {phang2}{opt mangle(anglestyle)} sets the head's half-angle, an
@@ -367,10 +370,13 @@ default); a name that is not an anglestyle is named in {cmd:twoway}'s
 words, {cmd:named style} ... {cmd:not found in class anglestyle}, on
 every plot type, and the default drawn.
 
-{phang2}{opt barbsize(size)} sets the barb depth: zero, the default, draws
-the two open strokes; any other size draws a closed head filled in
+{phang2}{opt barbsize(size)} sets the barb depth: zero, the default of
+{cmd:pcarrow}'s own style, draws the two open strokes; any other size draws
+a closed head filled in
 {cmd:mfcolor()} or {cmd:mcolor()} (the series colour by default), its back
-point {it:size}*cos({cmd:mangle}) behind the tip.  A name that is not a
+point {it:size}*cos({cmd:mangle}) behind the tip.  {cmd:barbsize(*}{it:#}{cmd:)}
+multiplies the style's barb depth, so on {cmd:pcarrow}'s own style it is
+zero.  A name that is not a
 size is named in {cmd:twoway}'s words ({cmd:class symbolsize}) on every
 plot type, and the default head drawn.
 
@@ -5121,7 +5127,7 @@ refuse a bar width and {cmd:base()}, "option barwidth() not allowed",
 r(198); {cmd:pcspike} {it:y1 x1 y2 x2}{cmd:, recast(pcarrow pcarrow)}
 and {cmd:recast(pcar)} draw the heads of {cmd:pstyle(p1)} (under
 {cmd:stcolor} smaller than {cmd:pcarrow}'s own, under {cmd:economist}
-larger).  The name typed in full alone draws its own
+larger and filled).  The name typed in full alone draws its own
 style.  On {cmd:dot},
 {cmd:recast()} is taken in silence: {cmd:twoway} reads it
 there and draws the dot graph unchanged, and so does {cmd:dash}.  On {cmd:lfitci}, {cmd:qfitci}, {cmd:lpolyci} and

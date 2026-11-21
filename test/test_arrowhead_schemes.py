@@ -189,6 +189,94 @@ class TestTheStyleSize:
         assert _near(px, P["pcarrow-p1|stcolor"]["class_size"])
 
 
+class TestTheStyleBarb:
+    """BUGS.md "Under economist, a pcarrow in the plain p# style has an
+    open head; twoway's is filled and barbed"."""
+
+    def test_the_barb_and_fill_are_the_styles(self):
+        """Every probe: filled where twoway's head has a back size, at
+        its depth, in the style's fill and outline at its width;
+        barbsize() takes the style's back size as its default."""
+        bad = []
+        for k, r in sorted(P.items()):
+            got = _head(k)
+            want_f = r["filled_heads"] > 0
+            if got["filled"] != want_f:
+                bad.append((k, "filled", got["filled"], want_f))
+            if not _near(got["barb"], r["class_backsize"]):
+                bad.append((k, "barb", round(got["barb"], 4),
+                            r["class_backsize"]))
+            if not _near(got["line_w"], r["class_line_w"]):
+                bad.append((k, "line_w", round(got["line_w"], 4),
+                            r["class_line_w"]))
+            if got["line"] not in r["outline"]:
+                bad.append((k, "outline", got["line"], r["outline"]))
+            if want_f and got["fill"] not in r["fill"]:
+                bad.append((k, "fill", got["fill"], r["fill"]))
+        assert not bad, "\n".join(map(str, bad[:40])) + f"\n({len(bad)})"
+
+    @pytest.mark.parametrize("mode", ("saved", "served"))
+    def test_the_page_draws_economists_filled_head(self, mode):
+        """economist's pcarrow pstyle(p1) in the page: a filled head
+        barbed ``huge`` (4.8611) deep."""
+        px, barb, glyph = _page_heads(mode, "economist", {"pstyle": "p1"})
+        assert glyph == "Patches"
+        assert _near(barb / RS, P["pcarrow-p1|economist"]["class_backsize"])
+
+
+class TestTheBackSize:
+    def test_each_shipped_schemes_back_size(self):
+        """``symbolsize pback`` as .__SCHEME holds it, for each shipped
+        scheme: the table dash reads when its copy has no such key."""
+        bad = []
+        for s in sorted(dr.SchemeParser._BUILTIN_NAMES):
+            want = FX["schemes"][s]["symbolsize pback"]
+            if dr._DASH_P_BACKSIZE.get(s) != want:
+                bad.append((s, dr._DASH_P_BACKSIZE.get(s), want))
+            sp = _scheme(s)
+            for i in range(3):
+                if not _near(sp.default_back_size(i),
+                             sp._markersize_px(want)):
+                    bad.append((s, i, sp.default_back_size(i)))
+        assert not bad, bad
+
+    def test_the_schemes_own_p_back_key_wins(self):
+        """``symbolsize p2back large`` on a scheme of the user's own sets
+        p2's barb alone, as twoway reads it (chain-p1..p3)."""
+        sp = _scheme("zarrowbk")
+        assert sp.default_back_size(0) == 0.0
+        assert _near(sp.default_back_size(1) / RS,
+                     P["chain-p2|zarrowbk"]["class_backsize"])
+        assert sp.default_back_size(2) == 0.0
+        # Stata's own key, read along the ado-path, before the table.
+        eco = dr.SchemeParser("economist")
+        eco._props = dict(eco._props, **{"@stata symbolsize pback": "small"})
+        assert eco.default_back_size(0) == pytest.approx(
+            eco._markersize_px("small"))
+
+
+def cert_head(specpath, datapath):
+    """For test_wp49_truth.cscript's S3B15-arrow-1: the head of a
+    registered graph's one arrow layer in its saved page, into Stata's
+    globals q15_size and q15_barb (relative units) and q15_glyph (the head
+    glyph's type)."""
+    from bokeh.models import CustomJS
+    from sfi import Macro
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        r = dr.DashRenderer(specpath, datapath)
+        r.render()
+    cbs = {m.id: m for f in r.figures.values() for m in f.references()
+           if isinstance(m, CustomJS) and m.name == "dash_arrow_head"}
+    [cb] = cbs.values()
+    a = cb.args
+    hpx = float(np.nanmedian(np.asarray(a["src"].data[a["hpx"]],
+                                        dtype=float)))
+    Macro.setGlobal("q15_size", "%.6f" % (hpx / RS))
+    Macro.setGlobal("q15_barb", "%.6f" % (float(a["barb"]) / RS))
+    Macro.setGlobal("q15_glyph", type(a["hr"].glyph).__name__)
+
+
 def _page_heads(mode, scheme, opts):
     """(head px, barb px, head glyph type) of a pcarrow layer drawn in
     *mode* under *scheme*."""
