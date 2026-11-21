@@ -1351,6 +1351,13 @@ and now matches Stata.
   its panels draw an x axis, in the saved page and the served app; every
   panel had kept one proportion, so under `by(foreign, cols(1))` the top
   plot region was 38 px taller than the bottom one at 1400 px.
+- Fixed (D80 batch 9): under `by()` each panel's plot region starts and ends
+  where twoway's does: the shared y axis's labels end twoway's tick and
+  tickgap before the plot region (they were about 4 px further at a
+  1400 px page), the panels' margins are twoway's 3.5 units each side
+  rather than 13 and 14 whole px, and the stacked view's one-pixel ruler
+  no longer narrows the panels; each plot region was about 3 px narrower
+  than twoway's.
 
 ### New in WP-51
 

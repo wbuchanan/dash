@@ -32220,10 +32220,28 @@ def _dash_width_scale(anchor, models, nominal_w, ref_in=4.0, grid=None):
         # WP-41 41-05: by()'s panel margins, the panels' own borders.
         for _m in _dash_refs(grid):
             if isinstance(_m, Plot) and getattr(_m, "_dash_by_mb", False):
+                # D80 batch 9: a panel's border at twoway's unrounded
+                # margin (_dash_by_mb_frac, the part its whole px lose).
+                _fr = getattr(_m, "_dash_by_mb_frac", None) or {}
                 for _p in ("min_border_left", "min_border_right"):
                     _v = getattr(_m, _p, None)
                     if isinstance(_v, int) and not isinstance(_v, bool):
-                        entries.append([_m, _p, float(_v), "int"])
+                        _fv = _fr.get(_p, 0.0)
+                        # (frac, less): the part the whole px lose and the
+                        # page px a neighbour takes (the stacking ruler's).
+                        _fv, _ls = _fv if isinstance(_fv, tuple) \
+                            else (_fv, 0.0)
+                        _e = [_m, _p, float(_v) + float(_fv), "int"]
+                        if _ls:
+                            _e.append(float(_ls))
+                        entries.append(_e)
+        # D80 batch 9: a by() cell's px count drawn from an exact length,
+        # less page px (_dash_ws_exact: the outer y axis's standoff).
+        for _e in entries:
+            _ex = getattr(_e[0], "_dash_ws_exact", None)
+            if isinstance(_ex, dict) and _e[1] in _ex and _e[3] == "int":
+                _e[2] = float(_ex[_e[1]][0])
+                _e[4:] = [float(_ex[_e[1]][1])]
     plots = []
     for root in models:
         plots += [m for m in _dash_refs(root) if isinstance(m, Plot)
@@ -42778,7 +42796,7 @@ def _dash_by_scale_arg(arg):
     return v if math.isfinite(v) and v > 0 else None
 
 
-def _dash_by_spacing(fig0, opts):
+def _dash_by_spacing(fig0, opts, exact=False):
     """``(row_px, col_px)`` between by() panels (WP-30 P1.15b, TR-48.11):
     each panel's adjacent margins in Stata units (1% of min(W, H)), as
     bygraph_g.class places every view inside ``indiv_margin`` -- the
@@ -42787,7 +42805,9 @@ def _dash_by_spacing(fig0, opts):
     ``style(compact)``, ``imargin()`` applied over it through section
     47's ``_dash_margin_sides`` (a text twoway cannot read is zero, as it
     draws it; a side below 0 is 0).  Not scaled by ``iscale()``
-    (by_grid_truth.json).  Integers out; never raises."""
+    (by_grid_truth.json).  Integers out, or with *exact* the same px
+    unrounded (D80 batch 9: the panels' borders at twoway's margin, as
+    ``_dash_width_scale`` draws them); never raises."""
     opts = opts or {}
     start = getattr(fig0, "_dash_by_indiv", None) or (1.2, 1.2, 1.2, 1.2)
     try:
@@ -42811,7 +42831,8 @@ def _dash_by_spacing(fig0, opts):
                 v = float(v[1]) / OptionTranslator.PT_PER_RS
             v = float(v)
             vals.append(v if math.isfinite(v) and v > 0 else 0.0)
-        out.append(int(round(min(1e4, vals[0] + vals[1]) * unit)))
+        px = min(1e4, vals[0] + vals[1]) * unit
+        out.append(px if exact else int(round(px)))
     return tuple(out)
 
 
@@ -62774,16 +62795,23 @@ def _dash_layout_cell(name, figures, facet_map, kpi_divs, gopts_of,
         grid.spacing = (_rows_px, _cols_px if _comb else 0)
         _lb, _rb = (0, 0) if _comb else (_cols_px // 2,
                                          _cols_px - _cols_px // 2)
+        # D80 batch 9: twoway's margin each side, unrounded, which the
+        # width scale draws (stcolor's 3.5 units, 13.44 px: 13 and 14
+        # drew a panel 1.6 px narrower at 1400 px).
+        _half = 0.0 if _comb else \
+            _dash_by_spacing(figs[0], opts, exact=True)[1] / 2.0
         for _f in figs:
             if _comb:
                 break
             _f.min_border_left = _lb
             _f.min_border_right = _rb
             _f._dash_by_mb = True
+            _f._dash_by_mb_frac = {"min_border_left": _half - _lb,
+                                   "min_border_right": _half - _rb}
         # The axis titles, legend and colour key beside the panels (WP-30
         # P1.15c); the overall text then spans every column.
         cn = _dash_by_side_grid(grid, side, nr, nc) if side else nc
-        _dash_by_panel_borders(grid.children, _lb)
+        _dash_by_panel_borders(grid.children, _half if not _comb else _lb)
         if not _comb:
             # D80 batch 4: labels at 2-4 o'clock beside their strips.
             _dash_by_beside_borders(grid.children)
@@ -62800,6 +62828,17 @@ def _dash_layout_cell(name, figures, facet_map, kpi_divs, gopts_of,
             if getattr(ruler, "name", None) == "dash_by_ruler":
                 grid.children = _dash_by_ruler_column(grid.children, ruler)
                 cn += 1
+                # D80 batch 9: the ruler's pixel comes out of the right
+                # border of the panels before it, so their plot regions
+                # end where twoway's do.
+                _rc = [int(c[2]) for c in grid.children if c[0] is ruler]
+                for _ch in grid.children:
+                    _fr = getattr(_ch[0], "_dash_by_mb_frac", None)
+                    if _rc and isinstance(_fr, dict) and int(_ch[2]) + (
+                            int(_ch[4]) if len(_ch) >= 5 else 1) == _rc[0]:
+                        _fr["min_border_right"] = (
+                            float(_fr.get("min_border_right", 0.0)),
+                            float(ruler.min_width or 1))
         # by()'s overall text above and below the panels (WP-30 P1.15a).
         _dash_by_frame_grid(grid, getattr(figs[0], "_dash_by_chrome", None),
                             cn)
@@ -62836,6 +62875,9 @@ def _dash_layout_cell(name, figures, facet_map, kpi_divs, gopts_of,
         # D86 (S3 batch 4): the shared y title at twoway's place and gap,
         # from the cells' final sizes.
         _dash_by_ytitle_room(grid.children, _lb, m)
+        # D80 batch 9: the outer y axis's labels twoway's room from the
+        # plot regions.
+        _dash_by_yaxis_span(grid.children)
         # WP-45 VF-4: xsize()/ysize() hold the array to the box's width
         # (its height follows through _dash_by_fit_hook's ratio).
         _box = _dash_graph_box_in(go, *(getattr(figs[0], "_dash_gsize",
@@ -69371,6 +69413,80 @@ _DASH_BY_YAXIS_SKIP = frozenset({
     "tags", "syncable"})
 
 
+#: BokehJS's default tick-label standoff, in px at size 1, which dash
+#: keeps for twoway's tickgap (``_DASH_TICKGAP_PT``; labgap() moves it).
+_DASH_BOKEH_LABEL_STANDOFF = 5.0
+
+#: The outer y axis cell's frame, in page px at every width: its axis is
+#: drawn on the frame's left edge, a pixel before its panel's plot region.
+_DASH_BY_YAXIS_FRAME_PX = 1.0
+
+
+def _dash_by_tw_span(axis):
+    """``(span, font_pt)``: twoway's room from *axis*'s tick labels to its
+    plot region, the tick out and the tickgap in px as the axis is drawn
+    now (D80 batch 9), and its tick labels' size then, or None.  The
+    scheme's unrounded tick length (tiny's 5.33 px, which Bokeh's whole
+    pixels draw as 5) and tickgap (half_tiny, 2 pt) when the axis keeps
+    them (``_dash_scheme_look``); a tlength() or labgap() of its own
+    moves them by what it moved the axis's whole px."""
+    T = OptionTranslator
+    try:
+        f1 = T.css_to_pt(axis.major_label_text_font_size)
+    except Exception:  # noqa: BLE001
+        f1 = None
+    if not f1:
+        return None
+    look = getattr(axis, "_dash_scheme_look", None) or {}
+    t_out = float(getattr(axis, "major_tick_out", 0) or 0)
+    t_in = float(getattr(axis, "major_tick_in", 0) or 0)
+    tick = t_out
+    L = look.get("tick_length")
+    if isinstance(L, (int, float)) and t_in == 0 and t_out > 0 and \
+            int(round(float(L))) == int(t_out):
+        tick = float(L)
+    gap = float(look.get("tickgap") or (8.0 / 3.0)) + float(
+        getattr(axis, "major_label_standoff", 0) or 0) \
+        - _DASH_BOKEH_LABEL_STANDOFF
+    return (max(0.0, tick + gap), float(f1))
+
+
+def _dash_by_yaxis_span(children):
+    """Each outer y axis cell's tick labels twoway's room from its panels'
+    plot region (D80 batch 9; by_layout_truth.json Y11d: the labels end
+    57.37 of 5400 units, 14.87 px at 1400 px, before the region, the
+    tick 38.30 and the gap 19.07): the cell's axis keeps its tick and
+    takes the rest of the span recorded at its copy
+    (``_dash_by_tw_span``), times the size its labels have taken since
+    (by()'s multiplier, scale()), as its label standoff, less the cell's
+    frame pixel; the width scale draws it from that exact length
+    (``_dash_ws_exact``).  Run once the cells take their final sizes.
+    Returns the axes set."""
+    T = OptionTranslator
+    out = []
+    for c in children or ():
+        if not str(getattr(c[0], "name", "") or "").startswith(
+                "dash_by_yaxis_"):
+            continue
+        for ax in getattr(c[0], "left", None) or ():
+            rec = getattr(ax, "_dash_by_span1", None)
+            if not rec:
+                continue
+            try:
+                f = T.css_to_pt(ax.major_label_text_font_size)
+            except Exception:  # noqa: BLE001
+                f = None
+            if not f or not rec[1]:
+                continue
+            st = max(0.0, float(rec[0]) * float(f) / float(rec[1])
+                     - float(ax.major_tick_out or 0))
+            ax.major_label_standoff = int(round(st))
+            ax._dash_ws_exact = {"major_label_standoff":
+                                 (st, _DASH_BY_YAXIS_FRAME_PX)}
+            out.append(ax)
+    return out
+
+
 def _dash_by_yaxis_cell(scheme, name, panel, axis):
     """The outer y axis of one by() panel row (WP-41 VF-6): a bare
     ``Plot`` named *name* on *panel*'s own y range and scale, one pixel
@@ -69402,6 +69518,7 @@ def _dash_by_yaxis_cell(scheme, name, panel, axis):
     # them, so the copy is finished as it stands (a second translation is
     # not idempotent).
     setattr(new, _DASH_GRAPH_TEXT_DONE, True)
+    new._dash_by_span1 = _dash_by_tw_span(axis)
     cell.add_layout(new, "left")
     # One invisible renderer, as _dash_by_text_cell's: a Plot with none
     # logs W-1000 (MISSING_RENDERERS) at build.
@@ -72408,10 +72525,12 @@ def _dash_by_panel_borders(children, left_px):
         c[0], "name", "") or "").startswith("dash_by_yaxis_")}
     for c in kids:
         nm = str(getattr(c[0], "name", "") or "")
-        if nm.startswith("dash_by_yaxis_") and int(left_px) > 0:
+        if nm.startswith("dash_by_yaxis_") and float(left_px) > 0:
+            # D80 batch 9: *left_px* may be twoway's unrounded margin.
             c[0].styles = {**dict(c[0].styles or {}),
-                           "margin-right": "calc(-%dpx * var(--dash-by-k, 1))"
-                           % int(left_px),
+                           "margin-right":
+                           "calc(-%.4gpx * var(--dash-by-k, 1))"
+                           % float(left_px),
                            "min-width": "max-content"}
         elif nm == "dash_by_ytitle" and yrows:
             c[0].min_border_right = int(left_px)
@@ -85501,6 +85620,8 @@ class ServerAppBuilder:
                       "_DASH_BY_HOLE_PLACE", "_DASH_BY_FIT_JS",
                       # WP-41 VF-6: what a moved y axis keeps.
                       "_DASH_BY_YAXIS_SKIP",
+                      # D80 batch 9: the outer y axis's span.
+                      "_DASH_BOKEH_LABEL_STANDOFF", "_DASH_BY_YAXIS_FRAME_PX",
                       # WP-41 BY-18: combine's regions.
                       "_DASH_BY_COMBINE_INSET_RS",
                       "_DASH_BY_COMBINE_PANEL_MARGIN_RS",
@@ -86009,6 +86130,7 @@ class ServerAppBuilder:
                          "_dash_by_text_cell",
                          "_dash_by_beside_cell",
                          "_dash_by_yaxis_cell",
+                         "_dash_by_tw_span", "_dash_by_yaxis_span",
                          "_dash_by_chrome",
                          "_dash_by_frame_grid", "_dash_by_chrome_figures",
                          # The Stata display-format writer (WP-28 S04).

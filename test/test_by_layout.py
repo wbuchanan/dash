@@ -533,7 +533,13 @@ def test_beside_strips_as_twoway(mode):
         # side holds 2.7 px more, so each frame is 3.9 px narrower than
         # twoway's (557.0 against 560.9, measured 20nov2026; 560.0
         # before), 4.9 under BokehJS 3.8, whose title box is 2 px taller.
-        if abs(fw - reg["w"] * s) > 5:
+        # Flipped (D80 batch 9): 5 -> 2 px.  The outer y axis now spans
+        # twoway's tick and tickgap from its labels to the frame and the
+        # panels' borders are twoway's unrounded margin, the stacking
+        # ruler's pixel out of the last one (test_panels_start_and_end_
+        # as_twoway): both frames 560 and 561 px, twoway's 560.9
+        # (measured 21nov2026).
+        if abs(fw - reg["w"] * s) > 2:
             bad.append("frame %.1f wide, twoway's %.1f" % (fw, reg["w"] * s))
         if abs(q["bar"][0] - q["frame"][2]) > 1 or abs(bw - sp["w"] * s) > 1:
             bad.append("bar %s against frame end %.1f, twoway's %.1f wide"
@@ -542,6 +548,152 @@ def test_beside_strips_as_twoway(mode):
         ink = q["ink"]
         if not ink["n"] or abs((ink["x0"] + ink["x1"]) / 2.0 - mid) > 2:
             bad.append("label ink %s, bar centre %.1f" % (ink, mid))
+    assert not bad, bad
+
+
+#: Headless Chrome (D80 batch 9): every plot view's name, canvas and
+#: frame, and every visible panel label strip (its host's name, its bar
+#: and the black ink round its middle, in every canvas but the y title
+#: cell's), in page px; the graph region's box and the page's scroll
+#: width.
+_STRIPS_JS = r"""
+<script>
+function rect(el){const r=el.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom];}
+function gbox(v){for(let q=v;q!=null;q=q.parent){if(q.model&&q.el&&(q.model.tags||[]).includes('dash_graph_region'))return q.el;}return v.el;}
+function canv(root, out) { for (const el of root.querySelectorAll('*')) {
+    if (el.shadowRoot) canv(el.shadowRoot, out);
+    if (el.tagName === 'CANVAS') out.push(el); } return out; }
+function ink(reg, skip) {
+  const out = {n: 0, x0: 1e9, x1: -1e9};
+  for (const c of canv(document, [])) {
+    if (skip.has(c)) continue;
+    const r = c.getBoundingClientRect();
+    if (!(r.width > 0)) continue;
+    const sc = c.width / r.width;
+    const x0 = Math.max(0, Math.floor((reg[0] - r.left) * sc));
+    const x1 = Math.min(c.width, Math.ceil((reg[2] - r.left) * sc));
+    const y0 = Math.max(0, Math.floor((reg[1] - r.top) * sc));
+    const y1 = Math.min(c.height, Math.ceil((reg[3] - r.top) * sc));
+    if (x1 <= x0 || y1 <= y0) continue;
+    let d = null;
+    try { d = c.getContext('2d').getImageData(x0, y0, x1 - x0, y1 - y0).data; }
+    catch (e) { continue; }
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      const i = ((y - y0) * (x1 - x0) + (x - x0)) * 4;
+      if (d[i + 3] > 200 && d[i] < 60 && d[i + 1] < 60 && d[i + 2] < 60) {
+        const px = r.left + x / sc;
+        out.n++; out.x0 = Math.min(out.x0, px); out.x1 = Math.max(out.x1, px + 1 / sc);
+      }
+    }
+  }
+  return out;
+}
+function state() {
+  const views = [], strips = [], skip = new Set();
+  let graph = null;
+  const visit = (v) => {
+    if (!v) return;
+    if (v.frame && v.renderer_views && v.canvas_view && v.model) {
+      const cr = v.canvas_view.el.getBoundingClientRect();
+      const f = v.frame.bbox;
+      const frame = [cr.left + f.x0, cr.top + f.y0, cr.left + f.x1, cr.top + f.y1];
+      const name = v.model.name || '';
+      if (!name) graph = graph || rect(gbox(v));
+      if (cr.width > 0) views.push({name, frame});
+      if (name === 'dash_by_ytitle') canv(v.canvas_view.el.shadowRoot || v.canvas_view.el, []).forEach(c => skip.add(c));
+      for (const [m, rv] of v.renderer_views) {
+        if (m.type === 'ColorBar' && m.name === 'dash_by_label_box' && m.visible && rv._frame_view && cr.width > 0) {
+          const b = rv._frame_view.bbox;
+          strips.push({host: name, frame, bar: [cr.left + b.x0, cr.top + b.y0, cr.left + b.x1, cr.top + b.y1]});
+        }
+      }
+    }
+    for (const c of (v.child_views || [])) visit(c);
+  };
+  for (const v of Object.values(Bokeh.index)) visit(v);
+  for (const s of strips) {
+    const mx = (s.bar[0] + s.bar[2]) / 2, my = (s.frame[1] + s.frame[3]) / 2;
+    s.ink = ink([mx - 160, my - 15, mx + 160, my + 15], skip);
+  }
+  return {views, strips, graph, sw: document.documentElement.scrollWidth};
+}
+addEventListener('load', () => setTimeout(() => {
+  parent.postMessage('DASHPROBE' + JSON.stringify({W: innerWidth, st: state()}), '*');
+}, 3000));
+</script>
+"""
+
+
+def _skip_before_bokeh_39():
+    """D88: BokehJS 3.8 draws by()'s y title box 2 px taller, so its y
+    labels and the plot regions after them sit 2 px further right
+    (test_y_title_and_its_gap_as_twoway); a version difference is not
+    fixed, and the placement is checked under 3.9."""
+    import bokeh
+    if tuple(int(v) for v in bokeh.__version__.split(".")[:2]) < (3, 9):
+        pytest.skip("D88: BokehJS 3.8's y title box is 2 px taller")
+
+
+def _strips_measured(mode, go, widths=(1400,)):
+    """``{width: state}`` of ``_STRIPS_JS`` for one stcolor by() graph."""
+    import test_by_axes_keys_browser as kb
+    spec = tk._spec([tk._graph("g1", tk._ONE, go, title=False)],
+                    scheme="stcolor")
+    return {w: r["st"] for w, r in kb._measure(mode, spec, _STRIPS_JS,
+                                               widths).items()}
+
+
+def _tw_regions(pid):
+    """twoway's plot regions of probe *pid* in reading order (row by
+    row, left to right), as SVG rects."""
+    regs = [r for r in _probe(pid)["rects"][3:] if r["fill"] == "#ffffff"
+            and r["stroke"] is None]
+    return sorted(regs, key=lambda r: (round(r["y"]), r["x"]))
+
+
+def _dash_frames(st):
+    """The panels' frames in reading order."""
+    fr = [q["frame"] for q in st["views"] if not q["name"]]
+    return sorted(fr, key=lambda f: (round(f[1]), f[0]))
+
+
+#: dash's spelling of the probes whose panels test_panels_start_and_end
+#: places.
+_PLACED = {"Y11d": {"by": "foreign"}, "Y22": {"by": "rep78"}}
+
+
+@pytest.mark.release
+@pytest.mark.parametrize("mode", _MODES)
+@pytest.mark.parametrize("pid", sorted(_PLACED))
+def test_panels_start_and_end_as_twoway(mode, pid):
+    """BUGS.md "Under by(), each panel's plot region is about 3 px
+    narrower than twoway's at 1400 px" (D80 batch 9).  twoway's
+    scatter mpg weight, by(foreign) (by_layout_truth.json Y11d, stcolor
+    5400 x 3240) draws its plot regions from x 553.33 and 2976.75, each
+    2196.6 units wide, and by(rep78) (Y22) its two rows of 1393 from
+    540.67, 2160.51 and 3780.34.  At 1400 and 760 px every panel's frame
+    starts and ends within 1.5 px of twoway's region, the y labels' own
+    place (test_y_title_and_its_gap_as_twoway) and BokehJS's whole-px
+    frames included (before: at 1400 px
+    Y11d's frames 147.45 .. 713.45 and 772.53 .. 1338.53, twoway's
+    143.46 .. 712.95 and 771.75 .. 1341.2)."""
+    _skip_before_bokeh_39()
+    got = _strips_measured(mode, _PLACED[pid], (1400, 760))
+    regs = _tw_regions(pid)
+    bad = []
+    for w in (1400, 760):
+        st = got[w]
+        s = (st["graph"][2] - st["graph"][0]) / _probe(pid)["canvas"]["w"]
+        frames = _dash_frames(st)
+        if len(frames) != len(regs):
+            bad.append("%d px: %d frames" % (w, len(frames)))
+            continue
+        for f, r in zip(frames, regs):
+            want = (st["graph"][0] + r["x"] * s,
+                    st["graph"][0] + (r["x"] + r["w"]) * s)
+            if max(abs(f[0] - want[0]), abs(f[2] - want[1])) > 1.5:
+                bad.append("%d px: frame %.2f .. %.2f, twoway's %.2f .. %.2f"
+                           % (w, f[0], f[2], want[0], want[1]))
     assert not bad, bad
 
 
@@ -798,6 +950,92 @@ class TestTheYTitleRoom:
     def test_no_title_cell(self):
         from bokeh.models import Plot
         assert dr._dash_by_ytitle_room([(Plot(), 0, 0)], 13, 0.85) is None
+
+
+class TestTheOuterAxisSpan:
+    """D80 batch 9: the outer y axis's span from its labels to the plot
+    region (twoway's tick and tickgap) and the panels' unrounded
+    borders, in nominal px at the width scale."""
+
+    def _axis(self, **kw):
+        from bokeh.models import LinearAxis
+        kw = {"major_label_text_font_size": "10pt", "major_tick_out": 5,
+              "major_tick_in": 0, "major_label_standoff": 5, **kw}
+        ax = LinearAxis(**kw)
+        ax._dash_scheme_look = {"tick_length": 5.333, "tickgap": 2.667}
+        return ax
+
+    def test_the_span(self):
+        # The scheme's unrounded tick and tickgap; a labgap() moves it
+        # by its own px; a tlength() of its own is its whole px.
+        assert dr._dash_by_tw_span(self._axis()) == (5.333 + 2.667, 10.0)
+        ax = self._axis()
+        ax.major_label_standoff = 8
+        assert dr._dash_by_tw_span(ax)[0] == pytest.approx(11.0)
+        ax = self._axis()
+        ax.major_tick_out = 9
+        assert dr._dash_by_tw_span(ax)[0] == pytest.approx(9 + 2.667)
+        ax = self._axis(major_label_text_font_size="0pt")
+        assert dr._dash_by_tw_span(ax) is None
+
+    def test_the_standoff(self):
+        from bokeh.models import Plot
+        ax = self._axis()
+        ax._dash_by_span1 = dr._dash_by_tw_span(ax)
+        # by()'s 0.85 since: the font and the whole-px tick.
+        ax.major_label_text_font_size = "8.5pt"
+        ax.major_tick_out = 4
+        cell = Plot(name="dash_by_yaxis_0")
+        cell.add_layout(ax, "left")
+        other = Plot(name="dash_by_ytitle")
+        assert dr._dash_by_yaxis_span([(cell, 0, 1), (other, 0, 0)]) == [ax]
+        st = 8.0 * 0.85 - 4
+        assert ax._dash_ws_exact == {"major_label_standoff": (
+            pytest.approx(st), dr._DASH_BY_YAXIS_FRAME_PX)}
+        assert ax.major_label_standoff == int(round(st))
+        # A cell axis with no record is left alone.
+        bare = Plot(name="dash_by_yaxis_1")
+        bare.add_layout(self._axis(), "left")
+        assert dr._dash_by_yaxis_span([(bare, 1, 1)]) == []
+
+    def test_exact_spacing(self):
+        fig = type("F", (), {"_dash_by_indiv": (3.5, 3.5, 1.2, 1.2)})()
+        u = dr.OptionTranslator.PT_PER_RS * dr.OptionTranslator.PX_PER_PT
+        assert dr._dash_by_spacing(fig, {}) == (int(round(2.4 * u)),
+                                                int(round(7 * u)))
+        assert dr._dash_by_spacing(fig, {}, exact=True) == (
+            pytest.approx(2.4 * u), pytest.approx(7 * u))
+
+    @pytest.mark.parametrize("mode", _MODES)
+    def test_the_width_scale_reads_them(self, mode):
+        """The grid's width scale draws each panel's border from twoway's
+        margin (stcolor 3.5 units, 13.44 px), the stacking ruler's pixel
+        out of the last column's right one, and the outer axis's standoff
+        from its exact length less its frame pixel."""
+        from bokeh.models import CustomJS
+        grid, _r, _n = _built(mode, {"by": "foreign"})
+        cbs = [c for cbl in grid.js_property_callbacks.values() for c in cbl
+               if isinstance(c, CustomJS)
+               and c.code == dr._DASH_WIDTH_SCALE_JS] or [
+            c for m in grid.references() for cbl in getattr(
+                m, "js_property_callbacks", {}).values() for c in cbl
+            if isinstance(c, CustomJS) and c.code == dr._DASH_WIDTH_SCALE_JS]
+        entries = cbs[0].args["entries"]
+        u = dr.OptionTranslator.PT_PER_RS * dr.OptionTranslator.PX_PER_PT
+        panels = tk._panels(grid)
+        got = {(id(e[0]), e[1]): e[2:] for e in entries}
+        for i, p in enumerate(panels):
+            assert got[(id(p), "min_border_left")][:2] == [
+                pytest.approx(3.5 * u), "int"]
+            right = got[(id(p), "min_border_right")]
+            assert right[:2] == [pytest.approx(3.5 * u), "int"]
+            assert right[2:] == ([1.0] if i == len(panels) - 1 else [])
+        (cell,) = [c[0] for c in grid.children if str(getattr(
+            c[0], "name", "")).startswith("dash_by_yaxis_")]
+        ax = cell.left[0]
+        st = got[(id(ax), "major_label_standoff")]
+        assert st == [pytest.approx(ax._dash_ws_exact[
+            "major_label_standoff"][0]), "int", 1.0]
 
 
 #: dash's spelling of each probe (the test data hold mpg, weight, foreign
