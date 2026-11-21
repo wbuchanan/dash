@@ -6808,3 +6808,10 @@
   - Description: Found 21nov2026 by the image pair contourline-clwidths (scripts/corpus/pairs.py): dash contourline mpg weight length, ccolors(red blue) (or colorlines) labels both level keys "Invalid field" where twoway writes 30 and 20; plain contourline was right. The level legend's follow (WP-42 LT-22) wrote a bare string onto a built LegendItem, which Bokeh serialises as a field of the line's source.
   - Suggested fix: Write the label as a value.
   - Resolution: Fixed 21nov2026 (suite fix). The follow writes {"value": text}; the six contourline pages of the probe hold no field label. Pinned by test/test_contour_key_moves.py::TestTheLevelLabelsAreText::test_each_label_is_a_value.
+
+- [ ] Title: pcarrow mstyle(ci) draws open heads where twoway draws none
+  - File Names and Line Numbers: dash_render.py _arrow_back_px, SchemeParser._style_resolve (a named markerstyle's backsize), the _STYLE_TABLE rows
+  - Description: Found 21nov2026 by the suite fix agent fix-draw: twoway's class backsize for named markerstyles other than p# is not 0 (stcolor ci and ci2 1.52778, histogram 3.125, p1box and p1dot 1.04166, none 2.4306; economist ci 2.4306, none 4.8611), and under stcolor twoway pcarrow ..., mstyle(ci) draws each head as a degenerate filled path; dash's transcribed style rows carry no backsize. Image pair 21nov2026 (scripts/corpus/pairs.py; docs/bugs/pairs/pcarrow-mstyle-ci.png, 720 x 432 px): twoway draws no head ink; dash draws an open head at each of the five arrows' start, 8 px across; can be seen.
+  - Suggested fix: Transcribe the named markerstyles' backsize and draw the head twoway draws (none visible here).
+  - Resolution: Not fixed because it was found as a suite fix closed. Graded S3 (WP-51): a small head drawn where twoway draws none, under a style rarely given to pcarrow.
+
