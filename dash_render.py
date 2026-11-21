@@ -52619,7 +52619,10 @@ for (let i = 0; i < n; ) {
     while (j + 1 < n && ok[j + 1]) j++;
     if (ox.length) { ox.push(NaN); oy.push(NaN); }
     for (let k = i; k <= j; k++) { ox.push(num(X[k])); oy.push(num(T[k])); }
-    if (B) for (let k = j; k >= i; k--) { ox.push(num(X[k])); oy.push(num(B[k])); }
+    // D80 batch 12: the base from the run's last x to its first.
+    // One row: its base once, the drop and back.
+    if (B && j > i) { ox.push(num(X[j]), num(X[i])); oy.push(num(B[j]), num(B[i])); }
+    else if (B) { ox.push(num(X[i])); oy.push(num(B[i])); }
     ox.push(num(X[i])); oy.push(num(T[i]));
     i = j + 1;
 }
@@ -77188,9 +77191,12 @@ def _dash_fill_rebuild(data, xcol, ycols, pin, xi, yi, col):
 def _dash_area_ring(xs, y1s, y2s, breaks=None, drop=True):
     """An area's whole outline as one ring of vertices (WP-34 PIC-1,
     DECISIONS A-6): twoway strokes the polygon it fills, so each run of
-    drawn rows is the run's tops (*y2s*) in order, then with *drop* its
-    bases (*y1s*) in reverse, then its first top again; without *drop*
-    (nodropbase) the tops and then the first top, the closing chord.  A
+    drawn rows is the run's tops (*y2s*) in order, then with *drop* the
+    base (*y1s*) at its last row's x and at its first's (D80 batch 12:
+    twoway draws the base from the last x to the first, rows sorted or
+    not, outline_path_truth.json A00-A07), then its first top again;
+    without *drop* (nodropbase) the tops and then the first top, the
+    closing chord.  A
     run is a maximal sequence of rows whose x and top (and with *drop* its
     base) are finite and that *breaks* does not mark (map_area's zero-height
     gap vertices); runs are separated by one (nan, nan) vertex.  Returns two
@@ -77219,8 +77225,9 @@ def _dash_area_ring(xs, y1s, y2s, breaks=None, drop=True):
         ox.extend(x[i:j + 1])
         oy.extend(t[i:j + 1])
         if drop:
-            ox.extend(x[i:j + 1][::-1])
-            oy.extend(b[i:j + 1][::-1])
+            # One row: its base once, the drop and back.
+            ox.extend((x[j], x[i]) if j > i else (x[i],))
+            oy.extend((b[j], b[i]) if j > i else (b[i],))
         ox.append(x[i])
         oy.append(t[i])
         i = j + 1

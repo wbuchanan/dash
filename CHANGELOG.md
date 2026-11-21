@@ -1302,6 +1302,10 @@ and now matches Stata.
   alone, up to 3 pixels off. Still open: under a legend wider than the
   plot, a second y axis's title is drawn inside the graph region, about 20
   pixels left of twoway's place in its margin.
+- Fixed (D80 batch 12): an `area`'s outline strokes its base from the last
+  observation's x to the first's, as twoway does, so on data not sorted by
+  x it no longer runs the whole width of the base; in both modes, each
+  `cmissing(n)` polygon and `by()` panel alike.
 
 ### New in WP-51
 

@@ -433,6 +433,7 @@ GENERATORS = {
     "refusal_line_truth.json": "scripts/extract_refusal_line_truth.do",
     "noted_drawn_truth.json": "scripts/extract_noted_drawn_truth.do",
     "numlist_truth.json": "scripts/extract_numlist_truth.do",
+    "outline_path_truth.json": "scripts/extract_outline_path_truth.do",
     "parsed_values_truth.json": "scripts/extract_parsed_values_truth.do",
     "parser_twoway_truth.json": "scripts/extract_twoway_oracle_truth.do",
     "pcycle_fraction_truth.json": "scripts/extract_pcycle_fraction_truth.do",

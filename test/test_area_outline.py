@@ -183,9 +183,18 @@ def _same(a, b):
 class TestTheRing:
     def test_the_helper(self):
         ring = dr._dash_area_ring
+        # Flipped (D80 batch 12): the base is drawn from the run's last x
+        # to its first, as twoway strokes it (outline_path_truth.json
+        # A00-A07), not through every row's base (was [1, 2, 3, 3, 2, 1,
+        # 1] and [5, 6, 7, 0, 0, 0, 5]; [..., 3, 4, 4, 3, 3] below).
         x, y = ring([1, 2, 3], [0, 0, 0], [5, 6, 7])
-        assert _same(x, [1, 2, 3, 3, 2, 1, 1])
-        assert _same(y, [5, 6, 7, 0, 0, 0, 5])
+        assert _same(x, [1, 2, 3, 3, 1, 1])
+        assert _same(y, [5, 6, 7, 0, 0, 5])
+        # Rows not sorted by x: the base at the last row's x, then the
+        # first's.
+        x, y = ring([2, 3, 1], [0, 0, 0], [5, 6, 7])
+        assert _same(x, [2, 3, 1, 1, 2, 2])
+        assert _same(y, [5, 6, 7, 0, 0, 5])
         # A NaN row splits the run.
         x, y = ring([1, 2, 3, 4], [0, 0, 0, 0], [5, _NAN, 7, 8])
         assert _same(x, [1, 1, 1, _NAN, 3, 4, 4, 3, 3])
@@ -220,8 +229,15 @@ class TestTheRing:
             (dict(rid="", pins=[], y1=""), {},
              dr._dash_area_ring(xs, None, t, None, drop=False)),
         ]
+        # D80 batch 12: rows not sorted by x, the base from the last x to
+        # the first (outline_path_truth.json A00).
+        us = [4.0, 1.0, 6.0, 2.0, 5.0, 2.0, 4.0]
+        cases.append((dict(rid="", pins=[], xs=us), {},
+                      dr._dash_area_ring(us, b, t, None)))
         for kw, extra, (wx, wy) in cases:
-            src = ColumnDataSource(dict({"x": xs, "b": b, "t": t}, **extra))
+            kw = dict(kw)
+            src = ColumnDataSource(dict({"x": kw.pop("xs", xs), "b": b,
+                                         "t": t}, **extra))
             ring = ColumnDataSource({"x": [], "t": []})
             args = dict(src=src, ring=ring, x="x", y1="b", y2="t")
             args.update(kw)
@@ -650,3 +666,84 @@ class TestNodropbaseOnAuto:
         d = fill.data_source.data
         assert list(d["weight"]) == list(_AUTO10["weight"])
         assert list(d["mpg"]) == list(_AUTO10["mpg"])
+
+
+_OP = json.load(open(os.path.join(_HERE, "fixtures", "outline_path_truth.json"),
+                     encoding="utf-8"))
+_AUTO60 = pd.read_csv(os.path.join(_HERE, "fixtures", "data", "auto.csv")
+                      ).astype(float).iloc[44:60].reset_index(drop=True)
+# sysuse auto's rows 45-52 are Domestic, 53-60 Foreign (A07's by(foreign)).
+_AUTO60["foreign"] = (np.arange(len(_AUTO60)) >= 8).astype(float)
+_AUTO10_GAP = _AUTO10.copy()
+_AUTO10_GAP.loc[4, "mpg"] = np.nan
+
+
+def _one(pts):
+    """*pts* with each run of a repeated point made one."""
+    out = []
+    for p in pts:
+        p = (float(p[0]), float(p[1]))
+        if not out or p != out[-1]:
+            out.append(p)
+    return out
+
+
+def _op_outlines(key):
+    """twoway's stroked outline subpaths of probe *key*, in SVG units
+    (outline_path_truth.json, scripts/extract_outline_path_truth.do),
+    each repeated point made one."""
+    return [_one(s["pts"]) for u in _OP[key]["uses"]
+            if u["stroke"] == "#1a85ff" for s in u["subpaths"]]
+
+
+def _matches(run, tw):
+    """True when dash's ring *run* (data units) draws twoway's subpath *tw*
+    (SVG units): as many points, each within 0.6 units once the axes are
+    mapped on the run's own points."""
+    if len(run) != len(tw):
+        return False
+    mx = _affine([p[0] for p in run], [p[0] for p in tw])
+    my = _affine([p[1] for p in run], [p[1] for p in tw])
+    return (np.allclose(mx([p[0] for p in run]), [p[0] for p in tw],
+                        atol=0.6)
+            and np.allclose(my([p[1] for p in run]), [p[1] for p in tw],
+                            atol=0.6))
+
+
+@pytest.mark.parametrize("mode", _MODES)
+class TestTheBaseOnUnsortedRows:
+    """D80 batch 12: twoway strokes an area's base from the last row's x to
+    the first's, not through every row's base (outline_path_truth.json
+    A00-A07: `twoway area mpg weight in 1/10' strokes 14 points, the
+    first doubled, its tops in the data's order then the base at the last
+    row's x and at the first's; sorted, base(10), horizontal, a missing
+    row under cmissing(y) and each polygon under cmissing(n), each by()
+    panel the same).  dash visited every row's base in reverse."""
+
+    @pytest.mark.parametrize("key,opts,df", [
+        ("A00", {}, "ten"), ("A01", {"sort": "sort"}, "ten"),
+        ("A03", {"base": "10"}, "ten"),
+        ("A04", {"horizontal": "horizontal"}, "ten"),
+        ("A05", {}, "gap"), ("A06", {"cmissing": "n"}, "gap")])
+    def test_the_ring_is_twoways(self, mode, key, opts, df):
+        fig = _fig(mode, [{"type": "area", "yvar": "mpg", "xvar": "weight",
+                           "options": opts}],
+                   df={"ten": _AUTO10, "gap": _AUTO10_GAP}[df])
+        (ring_r,) = _rings(fig)
+        runs = [_one(r) for r in _runs(*_xy(ring_r))]
+        tw = _op_outlines(key)
+        assert len(runs) == len(tw), (key, runs)
+        for run, sub in zip(runs, tw):
+            assert _matches(run, sub), (key, run, sub)
+
+    def test_each_by_panel_is_twoways(self, mode):
+        root, _ = _build(mode, _spec(
+            [{"type": "area", "yvar": "mpg", "xvar": "weight",
+              "options": {}}], {"scheme": "stcolor"}, {"by": "foreign"}),
+            _AUTO60)
+        runs = [_one(r) for f in _figs(root) for g in _rings(f)
+                for r in _runs(*_xy(g))]
+        tw = _op_outlines("A07")
+        assert len(runs) == len(tw) == 2, runs
+        for run in runs:
+            assert any(_matches(run, sub) for sub in tw), (run, tw)
