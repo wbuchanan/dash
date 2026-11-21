@@ -1506,6 +1506,11 @@ and now matches Stata.
   titles, the axis titles and `text()`, once each `by()` panel; an edge
   title or a `by()` panel label no longer names such a word as not
   implemented.
+- Fixed (D80 batch 14): `by()`'s own `title()`, `subtitle()`, `note()`,
+  `caption()` and edge titles print twoway's notes for a `position()` that
+  is not a clock position (twice; an edge title's once) and for an
+  `orientation()` twoway does not read (once), after every panel's notes;
+  dash printed none.
 
 ### New in WP-51
 

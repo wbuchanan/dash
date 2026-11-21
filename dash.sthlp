@@ -1253,7 +1253,11 @@ there, is an invalid point.  The literal is read as data and never run.
     note for {cmd:by()}'s own {cmd:legend()} -- a {cmd:position()} that
     is not a clock position, a {cmd:ring()} {cmd:twoway} does not read
     -- is printed once, after every panel's, when the graph is drawn (a
-    named graph's by {cmd:dash build}).  An
+    named graph's by {cmd:dash build}); then those for {cmd:by()}'s own
+    {cmd:title()}, {cmd:subtitle()}, {cmd:note()}, {cmd:caption()} and
+    edge titles, as {cmd:twoway} prints them: a {cmd:position()} that is
+    not a clock position twice (an edge title's once) and an
+    {cmd:orientation()} once, however many panels.  An
     {cmd:orientation()} word neither tb_orientstyle nor anglestyle reads,
     such as {cmd:bogus}, prints both classes' sentences, the
     tb_orientstyle one first; one anglestyle reads ({cmd:h}, {cmd:v},

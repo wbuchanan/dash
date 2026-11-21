@@ -1054,6 +1054,9 @@ COVERAGE = {
         # WP-41 BY-7: by()'s key position() twoway notes as clockdir
         "_dash_legend_pos_text": ("test_twoway_option_parity.cscript:Q4102-3",
                                   "test_wp49_truth.cscript:S3B8-1"),
+        # D80 batch 14: by()'s own titles' position() and orientation() notes
+        # (S3B14-title-1 calls it by name, cited as the script alone.)
+        "_dash_by_title_notes": ("test_wp49_truth.cscript",),
         # WP-41 K10: coloruseplegend with by()'s plegend(at(#)) is r(4019)
         "_dash_by_plegend_at": ("test_wp41_truth.cscript:Q4104-4", "test_wp41_truth.cscript:Q4104-5"),
         # WP-30 S49 (P1.9a): horizontal drawn (P1.9 part a, M5)

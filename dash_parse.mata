@@ -120,8 +120,8 @@
 *!   _dash_panel_note(kind, before, value, after)
 *!       A parse-time note twoway prints once each by() panel (kind
 *!       "panel": printed now and kept) or once after the panels (kind
-*!       "by": kept once, not printed), for the graph's JSON (D80
-*!       batch 8).
+*!       "by": kept once, not printed; "byall": kept each time), for the
+*!       graph's JSON (D80 batches 8 and 14).
 *!
 *!   _dash_orient_note(kind, w)
 *!       twoway's notes for an orientation() word w tb_orientstyle does
@@ -310,6 +310,13 @@
 *!       that is not a clock position 0-12 as typed; "" when none (WP-41
 *!       BY-7: twoway's clockdir note).  With which "ring", the first
 *!       ring() text twoway's gridringstyle does not read (D80 batch 8).
+*!
+*!   _dash_by_title_notes(scname)
+*!       Keeps, for the renderer to print after the panels, twoway's notes
+*!       for the position() and orientation() of by()'s own title(),
+*!       subtitle(), note(), caption() and edge titles in the tail held
+*!       by the string scalar scname, in twoway's order and count (D80
+*!       batch 14).
 *!
 *!   _dash_by_plegend_at(scname)
 *!       1 when the first plegend() of the by() text held by the string
@@ -2392,7 +2399,10 @@ void _dash_note(string scalar before, string scalar value,
 // "repeat_notes", and the renderer prints them again on each later panel
 // (dash_render.py _dash_by_notes).  Kind "by" keeps a text once, however
 // often by()'s text is read, and prints nothing: the renderer prints
-// "by_notes" after the panels.  _dash_panel_notes_json returns the kept
+// "by_notes" after the panels.  Kind "byall" keeps the text each time
+// with the "by" notes, for a sentence twoway prints twice there, read
+// once a command (D80 batch 14, _dash_by_title_notes).
+// _dash_panel_notes_json returns the kept
 // texts of one kind as JSON strings (_dash_json_escape), comma-separated,
 // and clears them; "clear" clears both kinds.  Cleared at the start of
 // every graph command, so no typed text is kept.
@@ -2404,11 +2414,11 @@ void _dash_panel_note(string scalar kind, string scalar before,
     string scalar t
 
     t = before + value + after
-    if (kind == "by") {
+    if (kind == "by" | kind == "byall") {
         if (cols(_dash_pn_by) == 0 | rows(_dash_pn_by) != 1) {
             _dash_pn_by = J(1, 0, "")
         }
-        if (!anyof(_dash_pn_by, t)) _dash_pn_by = _dash_pn_by, t
+        if (kind == "byall" | !anyof(_dash_pn_by, t)) _dash_pn_by = _dash_pn_by, t
         return
     }
     _dash_note(before, value, after)
@@ -9370,6 +9380,79 @@ string scalar _dash_legend_pos_text(string scalar scname, | string scalar which)
         }
     }
     return("")
+}
+
+// _dash_by_title_notes(scname) -- by()'s own titles' notes (D80 batch
+// 14; note_title_truth.json bytitle).  In the tail held by the string
+// scalar scname, every title(), subtitle(), note(), caption() and edge
+// title copy (matched by _dash_by_grammar() as _dash_by_scan matches
+// them) is read, with the title's sub-option table, for its last
+// position() and orientation(), a later copy's winning.  twoway prints
+// their notes once, after every panel's and by()'s legend()'s, in two
+// rounds over note(), caption(), subtitle() and title(): first each one's
+// position() clockdir does not read, then each one's again, followed by
+// its orientation()'s (_dash_orient_note); an edge title's position()
+// and orientation() once, after them (not measured beside the others).
+// The texts are kept, kind "byall", for the graph's by_notes; nothing is
+// printed.  A copy whose sub-options the table refuses gives none.  The
+// text is read, never executed, in one pass.
+void _dash_by_title_notes(string scalar scname)
+{
+    string matrix    g
+    string rowvector toks, sub, names, fams, pos, ori
+    string scalar    typed, row, body, rest, msg
+    real scalar      j, k, i, f, p, at, r
+
+    fams = ("note", "caption", "subtitle", "title", "t1title", "t2title",
+            "b1title", "b2title", "l1title", "l2title", "r1title", "r2title")
+    pos = J(1, cols(fams), "")
+    ori = J(1, cols(fams), "")
+    g = _dash_by_grammar()
+    toks = _dash_rep_toks(st_strscalar(scname), 0)
+    for (j = 1; j <= cols(toks); j++) {
+        p = strpos(toks[j], "(")
+        if (p < 2) continue
+        typed = substr(toks[j], 1, p - 1)
+        row = ""
+        for (k = 1; k <= rows(g); k++) {
+            if (g[k, 3] != "1") continue
+            if (strlen(typed) < strlen(g[k, 2])) continue
+            if (substr(typed, 1, strlen(g[k, 2])) != g[k, 2]) continue
+            if (substr(g[k, 1], 1, strlen(typed)) != typed) continue
+            row = g[k, 1]
+            break
+        }
+        f = 0
+        for (k = 1; k <= cols(fams); k++) {
+            if (fams[k] == row) f = k
+        }
+        if (!f) continue
+        rest = ""
+        if (!_dash_rep_split(_dash_rep_value(toks[j]), body, rest)) continue
+        sub = _dash_rep_toks(rest, 1)
+        if (cols(sub) == 0) continue
+        if (_dash_so_resolve(sub, J(1, cols(sub), 1), "title", names, msg, at)) continue
+        for (i = 1; i <= cols(sub); i++) {
+            if (names[i] == "position") pos[f] = strtrim(_dash_rep_value(sub[i]))
+            if (names[i] == "orientation") ori[f] = strtrim(_dash_rep_value(sub[i]))
+        }
+    }
+    for (r = 1; r <= 2; r++) {
+        for (f = 1; f <= 4; f++) {
+            if (pos[f] != "" & _dash_style_word("clockdir", pos[f]) == "") {
+                _dash_panel_note("byall", "named style ", pos[f],
+                                 " not found in class clockdir, default attributes used")
+            }
+            if (r == 2) _dash_orient_note("byall", ori[f])
+        }
+    }
+    for (f = 5; f <= cols(fams); f++) {
+        if (pos[f] != "" & _dash_style_word("clockdir", pos[f]) == "") {
+            _dash_panel_note("byall", "named style ", pos[f],
+                             " not found in class clockdir, default attributes used")
+        }
+        _dash_orient_note("byall", ori[f])
+    }
 }
 
 // _dash_by_plegend_at(scname) -- 1 when the first plegend() copy of the

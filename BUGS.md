@@ -6545,11 +6545,11 @@
   - Suggested fix: Print the parse-time and render-time notes in twoway's order: plot by plot, each plot's options in the order twoway reads them.
   - Resolution: Not fixed because batch 8's entry was the counts. Graded S3 (WP-51): the notes' order, not their words or count.
 
-- [ ] Title: by(, title(T, position(13))) prints no note; twoway prints its clockdir note twice
+- [x] Title: by(, title(T, position(13))) prints no note; twoway prints its clockdir note twice
   - File Names and Line Numbers: dash.ado _dash_by_check (by()'s title()), dash_parse.mata
   - Description: Measured 21nov2026 by D80 batch 8 (note_repeat_truth.json repeat by_title_pos|by2): twoway scatter mpg weight, by(foreign, title(T, position(13))) prints the clockdir note for 13 twice, rc 0; dash prints nothing.
   - Suggested fix: Note by()'s own title(, position()) in twoway's words and count, as batch 8 does by()'s legend() notes.
-  - Resolution: Not fixed because it was noticed as D80 batch 8's by() note entry closed. Graded S3 (WP-51): a note twoway prints is not printed.
+  - Resolution: Fixed 21nov2026 (D80 batch 14). Measured 21nov2026 (scripts/extract_note_title_truth.do bytitle): by()'s own title(), subtitle(), note() and caption() print the clockdir line twice for a position() clockdir does not read (13, bogus; none for top) and orientation()'s tb_orientstyle line, with anglestyle's after it when that class does not read the word either, once, the same under by(foreign), by(rep78), by(foreign, total) and one panel; after every panel's notes and by()'s legend()'s; in two rounds over note(), caption(), subtitle() and title(), first each one's position, then each one's position again followed by its orientation (by(foreign, title(T, position(13)) note(N, position(14))) prints 14 13 14 13); an edge title's (l1title()) position() and orientation() once. dash printed none. dash.ado's _dash_by_check now reads them once a command (dash_parse.mata _dash_by_title_notes) and keeps them, after by()'s legend() notes, for the graph's by_notes, which the renderer prints after the panels, saved and served; an edge title's land after the four, unmeasured beside them. Pinned by test/test_note_title.py::TestTheFixture::test_bys_own_title, test/test_note_title.py::TestTheFixture::test_bys_own_rounds, test/test_note_title.py::TestTheFixture::test_bys_own_come_last, test/test_note_title.py::TestBysOwnTitles::test_their_notes_in_order, test/test_wp49_truth.cscript S3B14-title-1; fixture test/fixtures/note_title_truth.json bytitle.
 
 - [x] Title: title(, orientation(bogus)) prints only its tb_orientstyle note; twoway also notes the value in class anglestyle
   - File Names and Line Numbers: dash_parse.mata (the title's orientation() note)

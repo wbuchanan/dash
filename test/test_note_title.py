@@ -216,3 +216,18 @@ class TestNotNamedTwice:
                           {"l1title": "S, orientation(vertical)"})
         assert [w for w in warns if "not implemented" in w
                 and "orientation(vertical)" in w], warns
+
+
+class TestBysOwnTitles:
+    """by()'s own titles' notes, which dash.ado keeps as by_notes: printed
+    after the panels, a sentence twice when twoway prints it twice."""
+
+    def test_their_notes_in_order(self):
+        row = T["bytitle"]["by2|all_pos_orient"]["notes"]
+        texts = [s[len("(note:  "):-1] for s in row]
+        saved, served = _modes([plot_for("scatter", {})], {"by": "foreign"},
+                               {"by_notes": texts})
+        for mode, warns in (("saved", saved), ("served", served)):
+            got = [w.split(": ", 1)[1] for w in warns
+                   if "not found in class" in w]
+            assert got == texts, (mode, warns)

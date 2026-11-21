@@ -528,7 +528,7 @@ program define _dash_require_mata
         _dash_frames_keep_of _dash_frames_take _dash_frames_lset _dash_frames_cols_json ///
         _dash_filter_exclude_add _dash_link_split _dash_blank_words ///
         _dash_immediate _dash_say _dash_note _dash_panel_note _dash_panel_notes_json _dash_orient_note _dash_colorrule_check _dash_mlabff_refusal _dash_mlabff_strip _dash_pcycle_bad _dash_opt_tokens _dash_spec_has_plots _dash_spec_types_in _dash_split_segs ///
-        _dash_by_scan _dash_by_shrinks _dash_by_clamp _dash_legend_pos_text _dash_by_plegend_at ///
+        _dash_by_scan _dash_by_shrinks _dash_by_clamp _dash_legend_pos_text _dash_by_title_notes _dash_by_plegend_at ///
         _dash_text_args _dash_kernel_full ///
         _dash_unbound_cands _dash_fn_panel_count _dash_range_panel _dash_bcal_json _dash_fn_points_json _dash_fn_spec_tail _dash_fn_stray_close _dash_rep_scan ///
         _dash_fpts_path _dash_fpts_put _dash_fpts_drop _dash_fpts_clear ///
@@ -7027,6 +7027,15 @@ program define _dash_by_check
         mata: _dash_panel_note("by", "named style ", _dash_legend_pos_text(st_local("V"), "ring"), " not found in class gridringstyle, default attributes used")
         mata: _dash_panel_note("by", "gridringstyle not found in scheme, default attributes used", "", "")
     }
+    // D80 batch 14: by()'s own title(), subtitle(), note(), caption() and
+    // edge titles -- a position() twice, an orientation() once, in
+    // twoway's two rounds -- kept once a command, as by()'s text is read
+    // once per plot and once after the comma, and printed by the renderer
+    // after the legend()'s (note_title_truth.json bytitle).
+    if `"${dash__bygt_noted}"' == "" {
+        mata: _dash_by_title_notes(st_local("V"))
+        global dash__bygt_noted 1
+    }
     // Last, since _dash_limit is rclass: rows() and cols() above the
     // by_groups limit are drawn at it, with one note (TR-48.3, BR-48.7).
     // The global's name is built with char(36), never typed here, where
@@ -10688,6 +10697,8 @@ program define _dash_plot
     // WP-49 LT-25: no earlier command's by(, iscale()) notes
     // (_dash_by_check prints them once a command).
     global dash__byg_noted ""
+    // D80 batch 14: nor its by() title notes (_dash_by_check).
+    global dash__bygt_noted ""
     // D80 batch 8: no earlier command's kept notes (_dash_panel_note).
     mata: st_local("_pn_clear", _dash_panel_notes_json("clear"))
     // S3 batch 14 (D80): no earlier command's plots for the scheme check
