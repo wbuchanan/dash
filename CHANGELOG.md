@@ -1466,6 +1466,15 @@ and now matches Stata.
   twoway's share of the graph's height (0.829 under s2color, 0.819 under
   stcolor) within 0.6% at 720 px, at 1200 px and after resizing, in the
   saved page and the served app.
+- Fixed (D80 batch 15): an axis title drawn as a box, or with `margin()`,
+  `width()` or `height()`, and a title, subtitle, note or caption that is
+  turned, fixed or beside the plot, given `alignment()` draws, in the saved
+  page and the served app, as twoway draws it; each failed to build
+  ("dash_render: failed to build figure 'g1': list index out of range").
+  With `height()` the text goes where twoway's does: `alignment(middle)`
+  centres it, an x title's `alignment(top)` puts it at the box's top, and a
+  y title's `alignment(bottom)` and `alignment(baseline)` keep it at the
+  turned box's top.
 
 ### New in WP-51
 

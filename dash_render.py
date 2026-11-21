@@ -67171,16 +67171,18 @@ def _dash_axis_title_label(fig, ax, side, opts, scheme, option, angle,
         word = str(o.get("alignment", "") or "").strip()
         valign = {"top": "top", "bottom": "bottom", "baseline": "bottom"}.get(
             word, "middle")
-        if word == "":
-            # S3 batch 15: twoway keeps the text at the top of a y title's
-            # box as the title is turned (the left, on the right-hand title
-            # too) and at the bottom of an x title's, height() growing the
-            # box from there (axis_title_truth.json ax13_box_h10,
-            # ax13_y2box_h10, ax13_xbox_h10).
-            if dim == "y" and abs(angle - math.pi / 2) < 1e-9:
-                valign = "top"
-            elif dim == "x" and abs(angle) < 1e-9:
-                valign = "bottom"
+        # S3 batch 15: twoway keeps the text at the top of a y title's box
+        # as the title is turned (the left, on the right-hand title too),
+        # alignment(bottom) and (baseline) as well, and at the bottom of an
+        # x title's, height() growing the box from there
+        # (axis_title_truth.json ax13_box_h10, ax13_y2box_h10,
+        # ax13_xbox_h10, ax13_box_h10_al_bottom, _baseline); top and
+        # middle are as named (ax13_xbox_h10_al_top, _middle).
+        if dim == "y" and abs(angle - math.pi / 2) < 1e-9 and word in (
+                "", "bottom", "baseline"):
+            valign = "top"
+        elif dim == "x" and abs(angle) < 1e-9 and word == "":
+            valign = "bottom"
         if o.get("justification") not in ("left", "center", "right"):
             # S3 batch 15: justification()'s default centres the text
             # along the box, at the plain title's centre (ax13_box_w20,
@@ -68097,10 +68099,16 @@ def _dash_textbox_style(model, opts, fig, scheme, option, *, base_size=None,
     if v is not None:
         if is_label:
             a = str(model.anchor)
-            h = "center" if a == "center" else a.split("_", 1)[1]
-            v = "center" if v == "middle" else v
-            model.anchor = "center" if (v, h) == ("center", "center") \
-                else f"{v}_{h}"
+            parts = a.split("_", 1)
+            # S3 batch 15: a side-panel Label is styled before it is
+            # placed, its anchor still "auto" (_dash_axis_title_label,
+            # _dash_textbox_label), and its placer and the box fit read
+            # alignment(); splitting "auto" failed the build.
+            if a == "center" or len(parts) == 2:
+                h = "center" if a == "center" else parts[1]
+                v = "center" if v == "middle" else v
+                model.anchor = "center" if (v, h) == ("center", "center") \
+                    else f"{v}_{h}"
         else:
             model.vertical_align = v
     if "nobox" in o:

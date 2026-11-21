@@ -175,6 +175,19 @@ _tb_run t_box_scale s2color `"`B', title("T", box) scale(1.5) `N'"'
 _tb_run t_marg s2color `"`B', title("T", box margin(l=20)) `N'"'
 _tb_run t_marg_scale s2color `"`B', title("T", box margin(l=20)) scale(1.5) `N'"'
 
+* S3 batch 15 (BUGS.md "An axis title drawn as a box, with margin(),
+* width() or height(), and alignment() failed to build"): alignment() on
+* a title drawn beside the plot, turned or fixed.
+_tb_run t_pos3_box s2color `"`B', title("T", position(3) box) `N'"'
+foreach a in top middle bottom baseline {
+    _tb_run t_height_al_`a' s2color `"`B', title("T", height(20) box alignment(`a')) `N'"'
+}
+foreach a in top bottom {
+    _tb_run t_width_al_`a' s2color `"`B', title("T", width(50) box alignment(`a')) `N'"'
+    _tb_run t_or_vertical_al_`a' s2color `"`B', title("T", orientation(vertical) box alignment(`a')) `N'"'
+    _tb_run t_pos3_box_al_`a' s2color `"`B', title("T", position(3) box alignment(`a')) `N'"'
+}
+
 * LT-19: the edge titles.
 _tb_run e_t1_box s2color `"`B', t1title("E", box) `N'"'
 _tb_run e_t1_plain s2color `"`B', t1title("E") `N'"'

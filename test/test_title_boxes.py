@@ -758,6 +758,67 @@ window.addEventListener('load', () => setTimeout(() => {
 """
 
 
+class TestAlignmentOnALabel:
+    """S3 batch 15 (BUGS.md "An axis title drawn as a box, or with
+    margin(), width() or height(), failed to build with alignment()"): a
+    title drawn as a side-panel Label -- turned, fixed or beside the plot
+    -- with alignment() failed to build too (_dash_textbox_style read the
+    Label's anchor, "auto" until it is placed, as ``<v>_<h>``).  twoway
+    draws each (title_box_truth.json; rc 0, no notes): without height()
+    top and bottom move nothing; with height(20) top puts the text at the
+    box's top, bottom and baseline at its bottom (the default) and middle
+    in between."""
+
+    def test_the_fixture(self):
+        def t(case):
+            return [x for x in TRUTH[case]["texts"] if x["text"] == "T"][0]
+        for a in ("top", "bottom"):
+            for case, base in (("t_width_al_%s" % a, "t_width"),
+                               ("t_or_vertical_al_%s" % a, "t_or_vertical"),
+                               ("t_pos3_box_al_%s" % a, "t_pos3_box")):
+                assert TRUTH[case]["rc"] == 0, case
+                assert TRUTH[case]["lines"] == [], case
+                assert t(case) == t(base), case
+        for a in ("top", "middle", "bottom", "baseline"):
+            assert TRUTH["t_height_al_%s" % a]["lines"] == []
+            assert _tbox("t_height_al_%s" % a) == _tbox("t_height")
+        b = _tbox("t_height")
+        assert t("t_height_al_bottom") == t("t_height")
+        # top: as far below the box's top as in a box of no height().
+        assert t("t_height_al_top")["y"] - b["y"] == pytest.approx(
+            t("t_box")["y"] - _tbox("t_box")["y"], abs=0.1)
+        assert t("t_height")["y"] > t("t_height_al_middle")["y"] > \
+            t("t_height_al_top")["y"]
+
+    @pytest.mark.parametrize("mode", MODES)
+    @pytest.mark.parametrize("key,sub,valign", [
+        ("title", "width(50) box alignment(top)", "top"),
+        ("title", "width(50) box alignment(bottom)", "bottom"),
+        ("title", "height(20) box alignment(top)", "top"),
+        ("title", "height(20) box alignment(middle)", "middle"),
+        ("title", "height(20) box alignment(bottom)", "bottom"),
+        ("title", "height(20) box alignment(baseline)", "bottom"),
+        ("title", "orientation(vertical) box alignment(top)", None),
+        ("title", "position(3) box alignment(bottom)", None),
+        ("subtitle", "position(3) alignment(bottom)", None),
+        ("note", "height(10) alignment(baseline)", "bottom"),
+        ("caption", "width(50) box alignment(middle)", "middle"),
+    ])
+    def test_it_is_drawn(self, mode, key, sub, valign):
+        f, caught = _fig(mode, {key: '"T", %s' % sub})
+        [(side, _i, m)] = _box(f, key)
+        assert type(m).__name__ == "Label" and m.anchor != "auto"
+        items = [it for cs in f.js_property_callbacks.values() for c in cs
+                 if getattr(c, "code", None) == dr._DASH_TEXT_BOX_JS
+                 for it in c.args["items"] if it[0] is m]
+        if valign is None:
+            assert items == []
+        else:
+            assert items[0][1]["valign"] == valign
+        if key == "title":
+            assert not [w for w in caught if "title()" in w], caught
+
+
 def _chrome(mode, go):
     import responsive_probe
     if responsive_probe.find_chrome() is None:

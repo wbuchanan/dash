@@ -179,6 +179,20 @@ _at_run ax13_y2box_h10 auto `"`Y2', ytitle("P", axis(2) box height(10)) `N'"'
 _at_run ax13_y2box_wh auto `"`Y2', ytitle("P", axis(2) box width(20) height(10)) `N'"'
 _at_run ax13_y2box_long auto `"`Y2', ytitle("A longer title", axis(2) box) `N'"'
 _at_run ax13_y2box_w5_long auto `"`Y2', ytitle("A longer title", axis(2) box width(5)) `N'"'
+* S3 batch 15 (BUGS.md "An axis title drawn as a box, with margin(),
+* width() or height(), and alignment() failed to build"): alignment() on
+* each Label-route axis title, with and without height().
+foreach a in top middle bottom baseline {
+    _at_run ax13_box_al_`a' auto `"`S', ytitle("Y", box alignment(`a')) `N'"'
+    _at_run ax13_xbox_al_`a' auto `"`S', xtitle("X", box alignment(`a')) `N'"'
+    _at_run ax13_box_h10_al_`a' auto `"`S', ytitle("Y", box height(10) alignment(`a')) `N'"'
+    _at_run ax13_xbox_h10_al_`a' auto `"`S', xtitle("X", box height(10) alignment(`a')) `N'"'
+}
+_at_run ax13_m0 auto `"`S', ytitle("Y", margin(l+0)) `N'"'
+foreach a in top bottom {
+    _at_run ax13_m0_al_`a' auto `"`S', ytitle("Y", margin(l+0) alignment(`a')) `N'"'
+    _at_run ax13_y2box_al_`a' auto `"`Y2', ytitle("P", axis(2) box alignment(`a')) `N'"'
+}
 * PIC-12: which way a right-hand y title reads.
 _at_run pic12_y2 auto `"`Y2', `N'"'
 _at_run pic12_econ auto `"`S', scheme(economist) `N'"'

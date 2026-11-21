@@ -682,6 +682,96 @@ class TestFixedBox:
         assert items[0][1]["valign"] == valign
 
 
+_AL = ("top", "middle", "bottom", "baseline")
+
+#: S3 batch 15 (BUGS.md "An axis title drawn as a box, or with margin(),
+#: width() or height(), failed to build with alignment()"): (fixture key,
+#: the options, plots, the fit's valign or None).  twoway draws every one
+#: (axis_title_truth.json; rc 0, no notes): the box and the plot region
+#: stay where they are; middle moves the text 0.15 of its size down its
+#: turned frame and baseline 0.30 (D89, not drawn); with height(10) a y
+#: title's text keeps its box's turned top for top, bottom and baseline
+#: and is centred for middle, and an x title's goes to the box's top,
+#: centre or bottom as named, baseline at the bottom.
+_ALIGN = (
+    [("ax13_box_al_%s" % a, {"ytitle": '"Y", box alignment(%s)' % a},
+      None, None) for a in _AL]
+    + [("ax13_xbox_al_%s" % a, {"xtitle": '"X", box alignment(%s)' % a},
+        None, None) for a in _AL]
+    + [("ax13_box_h10_al_%s" % a,
+        {"ytitle": '"Y", box height(10) alignment(%s)' % a}, None,
+        {"top": "top", "middle": "middle", "bottom": "top",
+         "baseline": "top"}[a]) for a in _AL]
+    + [("ax13_xbox_h10_al_%s" % a,
+        {"xtitle": '"X", box height(10) alignment(%s)' % a}, None,
+        {"top": "top", "middle": "middle", "bottom": "bottom",
+         "baseline": "bottom"}[a]) for a in _AL]
+    + [("ax13_m0_al_%s" % a, {"ytitle": '"Y", margin(l+0) alignment(%s)'
+                              % a}, None, None) for a in ("top", "bottom")]
+    + [("ax13_y2box_al_%s" % a, {"ytitle2": '"P", box alignment(%s)' % a},
+        _Y2, None) for a in ("top", "bottom")])
+
+
+def _own_down(key, s, base, bs):
+    """How far *key*'s text *s* sits below *base*'s *bs* in its turned
+    frame (+x for a y title, which reads upward; +y for an x title), in
+    units."""
+    a, b = _text(key, s), _text(base, bs)
+    return (a["x"] - b["x"]) if a["rotate"] else (a["y"] - b["y"])
+
+
+class TestAlignmentOnALabel:
+    """_dash_textbox_style read a Label's anchor as ``<v>_<h>`` to move it
+    by alignment(), and an axis title's side-panel Label had none yet
+    ("auto"), so every one with alignment() failed to build ("dash_render:
+    failed to build figure 'g1': list index out of range")."""
+
+    def test_the_fixture(self):
+        for key, go, plots, _v in _ALIGN:
+            row = _T[key]
+            assert row["rc"] == 0 and row["log"] == [], key
+            word = key.rsplit("_", 1)[1]
+            s = "X" if "xbox" in key else ("P" if "y2" in key else "Y")
+            if "_m0_" in key:
+                assert _text(key, s) == _text("ax13_m0", s), key
+                continue
+            base = {"Y": "ax13_box", "X": "ax13_xbox",
+                    "P": "ax13_y2pbox"}[s]
+            if "h10" in key:
+                base = base.replace("box", "box_h10") if s == "Y" else \
+                    "ax13_xbox_h10"
+            assert _box_rect(key) == _box_rect(base), key
+            assert row["plotregion"] == _T[base]["plotregion"], key
+            down = _own_down(key, s, base, s)
+            if "h10" not in key:
+                want = {"top": 0, "bottom": 0, "middle": 15, "baseline": 30}
+            elif s == "Y":
+                # The default is the box's turned top (TestFixedBox):
+                # middle centres the text, 94 units down, and 15 more.
+                want = {"top": 0, "bottom": 0, "middle": 109,
+                        "baseline": 30}
+            else:
+                # The default is the box's bottom: top 188 units up.
+                want = {"top": -188, "bottom": 0, "middle": -79,
+                        "baseline": 30}
+            assert down == pytest.approx(want[word], abs=0.5), (key, down)
+
+    @pytest.mark.parametrize("mode", _MODES)
+    @pytest.mark.parametrize("key,go,plots,valign", _ALIGN)
+    def test_it_is_drawn(self, mode, key, go, plots, valign):
+        f, w = _figs(mode, go, plots)
+        assert not _notes(w), w
+        (lab,) = _boxes(f)
+        assert lab.anchor != "auto"
+        items = [it for cs in f.js_property_callbacks.values() for c in cs
+                 if getattr(c, "code", None) == dr._DASH_TEXT_BOX_JS
+                 for it in c.args["items"] if it[0] is lab]
+        if valign is None:
+            assert items == []
+        else:
+            assert items[0][1]["valign"] == valign
+
+
 class TestTstyle:
     @pytest.mark.parametrize("mode", _MODES)
     def test_heading(self, mode):
@@ -1084,6 +1174,35 @@ class TestFixedBoxInChrome:
         else:
             assert (x, y) == pytest.approx(self._title(got0, s),
                                            abs=1.5), (got, got0)
+
+    @pytest.mark.parametrize("go,go0,s", [
+        ({"ytitle": '"Y", box height(10) alignment(bottom)'},
+         {"ytitle": '"Y", box height(10)'}, "Y"),
+        ({"ytitle": '"Y", box height(10) alignment(baseline)'},
+         {"ytitle": '"Y", box height(10)'}, "Y"),
+        ({"xtitle": '"X", box height(10) alignment(top)'},
+         {"xtitle": '"X", box'}, "X"),
+        ({"ytitle": '"Y", box alignment(middle)'}, {"ytitle": '"Y", box'},
+         "Y"),
+    ])
+    def test_alignment_places_the_text_as_twoways(self, tmp_path, go, go0,
+                                                  s):
+        # S3 batch 15 (TestAlignmentOnALabel): a y title's text keeps its
+        # box's turned top for alignment(bottom) and (baseline), as with
+        # none; an x title's alignment(top) puts it at the box's top, as
+        # far from it as in a box with no height().  twoway's middle and
+        # baseline also move the text 0.15 and 0.30 of its size down (at
+        # most 9 px at 1200 px, 1% of the graph: D89), which dash leaves.
+        got = self._got(tmp_path, go, None)
+        got0 = self._got(tmp_path, go0, None)
+        (b,), (b0,) = got["labels"], got0["labels"]
+        x, y = self._title(got, s)
+        x0, y0 = self._title(got0, s)
+        if s == "X":
+            assert y - b[1] == pytest.approx(y0 - b0[1], abs=1.5), (got,
+                                                                    got0)
+        else:
+            assert (x, y) == pytest.approx((x0, y0), abs=1.5), (got, got0)
 
 
 def _right_y_axes(f):
