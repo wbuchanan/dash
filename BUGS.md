@@ -6369,7 +6369,7 @@
   - File Names and Line Numbers: dash.ado _dash_recast_opt (the unknown-name note); scripts/extract_recast_truth.do
   - Description: Noticed 20nov2026 by D80 batch 1 while measuring recast() of several words (scripts/extract_recast_truth.do RM- rows): twoway runs pc names together, recast(pcarrow pcspike) and recast(pcspike pcarrow) both noting pcarrowpcspike and three words pcarrowpcspikepcscatter, and rp names too, recast(rpcap rpspike) noting rpspikerpcap; dash keeps the blank between them. On rline, recast(rbar rline) and recast(rline bar) are silent in twoway; dash's output was not checked.
   - Suggested fix: Measure the pc and rp families' word rule as batch 1 measured scatter, line, connected and bar's, then print twoway's name.
-  - Resolution: Fixed 20nov2026 (D80 batch 7). Measured (scripts/extract_note_repeat_truth.do recast, 20nov2026): a value of several words is read on the range, pc and rp sources as on yx (D80 batch 1): the class's flag names take their first copy at their minimums -- rscatter, rline, rconnected (rsc, rli, rco; rs, rl not); pcarrow, pcbarrow, pcline, pcspike, pccapsym, pcscatter (pcar, pcbar, pcl, pcsp, pccaps, pcsc; pca, pcba, pccap, pcs not); rpspike, rpcap in full -- every other word and second copy is kept as typed, the kept words are the name read in full, else the words taken run together in that order (pcarrowpcspike, pcbarrowpcline, pcspikepccapsym, rpspikerpcap, rscatterrline, rlinerconnected), each unknown name drawing the class's fallback. On rline, recast(rbar rline) and recast(rline bar) are silent (rbar, bar), recast(rline rline rline) the unknown name rline rline. _dash_recast_opt reads every class by its flag table; the y2xtype repeat rule is that table's. Not matched: with a flag taken and another name kept, twoway's picture differs from that name's own (rline recast(rline rbar), pcspike recast(pcarrow pcarrow) equal no base picture); dash draws the name's own. Pinned by test/test_wp49_truth.cscript S3B7-2, test/test_note_repeat.py::TestRecast; fixture test/fixtures/note_repeat_truth.json recast.
+  - Resolution: Fixed 20nov2026 (D80 batch 7). Measured (scripts/extract_note_repeat_truth.do recast, 20nov2026): a value of several words is read on the range, pc and rp sources as on yx (D80 batch 1): the class's flag names take their first copy at their minimums -- rscatter, rline, rconnected (rsc, rli, rco; rs, rl not); pcarrow, pcbarrow, pcline, pcspike, pccapsym, pcscatter (pcar, pcbar, pcl, pcsp, pccaps, pcsc; pca, pcba, pccap, pcs not); rpspike, rpcap in full -- every other word and second copy is kept as typed, the kept words are the name read in full, else the words taken run together in that order (pcarrowpcspike, pcbarrowpcline, pcspikepccapsym, rpspikerpcap, rscatterrline, rlinerconnected), each unknown name drawing the class's fallback. On rline, recast(rbar rline) and recast(rline bar) are silent (rbar, bar), recast(rline rline rline) the unknown name rline rline. _dash_recast_opt reads every class by its flag table; the y2xtype repeat rule is that table's. Not matched: with a flag taken and another name kept, twoway's picture differs from that name's own (rline recast(rline rbar), pcspike recast(pcarrow pcarrow) equal no base picture); dash draws the name's own (matched since D80 batch 8: BUGS.md "recast() with a flag name taken and another name kept draws that name's own picture; twoway draws another"). Pinned by test/test_wp49_truth.cscript S3B7-2, test/test_note_repeat.py::TestRecast; fixture test/fixtures/note_repeat_truth.json recast.
 
 - [x] Title: On scatteri without marker labels, mlabalignment(bogus) prints no note; twoway prints its class note
   - File Names and Line Numbers: dash.ado _dash_fold_drawn (the scatteri, pci and pcarrowi branch that writes the label layout for the renderer)
@@ -6473,11 +6473,11 @@
   - Suggested fix: Take the outer y axis's span from the labels to the frame, and the right side's room, to twoway's.
   - Resolution: Fixed 21nov2026 (D80 batch 9). Measured first: twoway's `scatter mpg weight, by(foreign)` (by_layout_truth.json Y11d, stcolor 5400 x 3240) ends its y labels 57.37 units before each plot region, its tick 38.30 (the scheme's tick, 4 pt, at by()'s 0.85) and its tickgap 19.07 (2 pt), and gives each panel 3.5 units (13.44 px) of margin a side; tick_style_truth.json ax14_glstyle_refline the same without by() (45.06 and 22.44). dash's outer y axis cell drew Bokeh's label standoff (5 px at size 1, rounded to 4 at by()'s 0.85) and the whole-px tick, 4.1 px more than twoway's at 1400 px; the panels' borders were 13 and 14 px, and the stacking ruler's pixel came out of the panels. The new _dash_by_tw_span records, as each row's outer axis is copied, twoway's span (the scheme's unrounded tick and tickgap, moved as a tlength() or labgap() moved the axis); _dash_by_yaxis_span, once the cells take their final sizes, gives the cell's axis that span less its tick as its standoff, which the width scale draws from the exact length less the cell's frame pixel (_dash_ws_exact); each panel's border is twoway's unrounded margin (_dash_by_spacing(exact=True), _dash_by_mb_frac), every one alike (a last column's right border giving up the stacking ruler's pixel drew that column a pixel wider than its row, test/test_by_row_frames_browser.py; the ruler's pixel comes out of every column). In headless Chrome at 1400 px (Bokeh 3.9, both modes) Y11d's frames are 143.5 .. 712.5 and 771.05 .. 1340.05, both 569 px (twoway's 143.46 .. 712.95 and 771.75 .. 1341.2, 569.49 and 569.45; before 147.45 .. 713.45 and 772.53 .. 1338.53), at 760 px 78.58 .. 386.58 and 418.81 .. 726.81 (twoway's 77.88 .. 387.03 and 418.95 .. 728.08), and at 3 o'clock (Y11) both 560 px wide (twoway's 560.9; 557.0 before). BokehJS 3.8 draws them 2 px further right, its y title box being 2 px taller (D88). Pinned by test/test_by_layout.py::test_panels_start_and_end_as_twoway, test/test_by_layout.py::TestTheOuterAxisSpan, test/test_by_layout.py::test_beside_strips_as_twoway; fixture test/fixtures/by_layout_truth.json Y11d, Y11, Y22.
 
-- [ ] Title: At a page wider than its reference an axis's room is about 5 px more than twoway's at the drawn width
+- [x] Title: At a page wider than its reference an axis's room is about 5 px more than twoway's at the drawn width
   - File Names and Line Numbers: dash_render.py _dash_width_scale_entries, _DASH_WIDTH_SCALE_JS
   - Description: Measured 20nov2026 by D80 batch 5 (headless Chrome, s2color): at a 1200 px window the plain y axis's room is 88 px where twoway's at that drawn width is about 83; at 528 px the room matches since batch 5. The excess predates batch 5.
   - Suggested fix: Split the axis room's parts at two page widths and scale the part that grows too fast.
-  - Resolution: Not fixed because batch 5 measured the room under scale() at one page width. Graded S3 (WP-51): about 5 px of the axis room on a wide page.
+  - Resolution: Retracted 21nov2026 (D80 batch 10): measured, the plain axes' room already grows with the drawn width as twoway's does (scripts/extract_width_room_truth.do, test/fixtures/width_room_truth.json A, Y2, X2 at 528, 900 and 1200 px; rc 0, nothing printed): command A's y axis room is 39, 66 and 88 px in headless Chrome against twoway's 38.65, 65.87 and 87.82, its left inset 52.44, 88.89 and 118.53 against 52.11, 88.82 and 118.42, in both modes. The entry's 83 px was twoway's room at the figure's width (38.67 x 1138 / 528), not the graph's. The measurement found a second axis's title 5 px off its labels where the scheme's axis_title_gap is 1, fixed in the same batch (_dash_add_secondary_axes). Pinned by test/test_width_room.py::TestDashAgainstTwoway::test_the_insets, test/test_axis_scale_look.py::TestTitleGap::test_a_second_axis; fixture test/fixtures/width_room_truth.json.
 
 - [x] Title: An axis title drawn as a side-panel Label sits about 6 px nearer the plot than a plain axis title
   - File Names and Line Numbers: dash_render.py _dash_axis_title_label, _dash_axis_title_slot
@@ -6490,3 +6490,135 @@
   - Description: Measured 20nov2026 by D80 batch 5 (headless Chrome, 384 px): under economist, note() with no title gives the note's row Bokeh's default 10 px standoff, so the frame starts 28 px down where twoway's room is the box alone, about 20.6 px; and the note box is 18 px tall against twoway's 20.6, having no padding (economist_truth.json).
   - Suggested fix: Give the in-band note row no standoff when no title holds the band, and the box twoway's padding.
   - Resolution: Fixed 21nov2026 (D80 batch 10). Measured (scripts/extract_economist_truth.do): twoway draws the note's box as its lines plus 0.6 units a side (84.99 of 1584 for one line of 65.99, 151.02 for two, ending 9.5 right of the text) and, with no title, the box alone is its row: the plot region starts at its foot (140.48 = 55.49 + 84.99), and with subtitle("S") 84.99 below the subtitle's alone (264.33 against 179.34); with title() the band stays the title's (title("T") subtitle("S") note() and without the note both 344.07), and caption("C") alone leaves the top to the plot (55.49). _dash_note_box_room gives the note's Title row, and the in-band Label, twoway's margin as padding (2 px a side, 1 above and below at 384 px, the line box's excess taken off) and the Title no standoff, in the saved page and the served app; in headless Chrome under Bokeh 3.9 the box is 20, 33 and 54 px tall at 384, 600 and 1000 px (twoway's 20.6, 32.2 and 53.7) with the frame at its foot, where it was 18 px with the frame 28 px down (under Bokeh 3.8 the row is 2 px deeper, as every title-family box is, D88); by() graphs are not measured and keep their band. Pinned by test/test_economist_scheme.py::TestTheBandWithoutATitle::test_model, test/test_economist_scheme.py::TestTheBandWithoutATitle::test_pixels, test/test_economist_scheme.py::TestTheBandWithoutATitle::test_note_box_room; fixture test/fixtures/economist_truth.json note N_note_only_pr, N_note2_pr, N_sub_note_pr, N_sub_pr, N_caption_pr, N_title_sub_note_pr, N_title_sub_pr.
+
+- [ ] Title: Under economist, a left-aligned title, subtitle or caption starts at the plot region's left edge; twoway starts it 2.2 units in
+  - File Names and Line Numbers: dash_render.py _dash_text_annotations (the economist band)
+  - Description: Measured 21nov2026 by D80 batch 10 (test/fixtures/economist_truth.json N_title_pr, N_sub_pr, N_caption_pr; rc 0, no notes): twoway starts the title's, subtitle's and caption's text at x 90.29 of the 1584-unit graph, 34.85 units (2.2 relative units) in from the plot region's left edge at 55.44; dash draws each at the frame's left edge, about 8.45 px left of twoway's at 384 px (headless Chrome, Bokeh 3.9).
+  - Suggested fix: Inset the economist band's left-aligned texts by twoway's 2.2 units, scaled with the page.
+  - Resolution: Not fixed because it was noticed as D80 batch 10's economist note entry closed. Graded S3 (WP-51): a few px of the economist texts' place.
+
+- [ ] Title: Under economist, the subtitle sits low in its row; twoway's has no margin above it
+  - File Names and Line Numbers: dash_render.py _dash_text_annotations (the economist band)
+  - Description: Measured 21nov2026 by D80 batch 10 (economist_truth.json N_sub_pr subtitle_text y 97.81): twoway's subtitle box has no margin above and 4.0 units below, so its text sits at the top of its row; dash centres it, its baseline 20.0 px down at 384 px against twoway's 10.3. The row's height matches (frame 29 px against 30.0).
+  - Suggested fix: Give the economist subtitle's row twoway's margins, none above and 4.0 units below.
+  - Resolution: Not fixed because it was noticed as D80 batch 10's economist note entry closed. Graded S3 (WP-51): about 10 px of the subtitle's place in its row.
+
+- [ ] Title: Under economist, a centred title's or caption's baseline sits low in its box, more so on a wider page
+  - File Names and Line Numbers: dash_render.py the title-family boxes (_dash_title_standoffs)
+  - Description: Measured 21nov2026 by D80 batch 10 (economist_truth.json N_caption_pr caption_text y 1479.43, N_title_pr title_text y 156.84; headless Chrome, Bokeh 3.9): BokehJS's line box puts a baseline 0.92 of the text size below its top where twoway's is 0.699, so caption("C") alone sits 0.9, 2.7 and 4.2 px low at 384, 600 and 1000 px and title("T") alone 27.7 px down against twoway's 24.6 at 384. Measured under economist only.
+  - Suggested fix: Measure the title-family baselines under s2color and stcolor too, then offset each text by the line box's difference.
+  - Resolution: Not fixed because it was noticed as D80 batch 10's economist note entry closed. Graded S3 (WP-51): a few px of a title's or caption's baseline.
+
+- [ ] Title: On the corpus guard's examples dash's plot regions are wider than twoway's, and four examples' insets differ by 6 to 8 px
+  - File Names and Line Numbers: dash_render.py (the axis room, title band and legend of each example); test/fixtures/corpus_guard_truth.json
+  - Description: Measured 21nov2026 by D80 batch 13 with the fixed corpus export (headless Chrome, stcolor, 720 x 432; Bokeh 3.8 and 3.9 alike): dot-11245001 and rarea-2d21b873 draw the bottom inset 7.9 px deeper than twoway's (0.1644 against 0.1461 of the height), area-17337f6e 5.9 px shallower (0.2315 against 0.2452), qfitci-60798f5e the left inset 7.7 px narrower (0.0653 against 0.076), and every lone figure the right inset about 1.9 px wider; the frame aspect is wider than twoway's on bar (1.8043 against 1.7344), lpoly (1.114 against 1.0678), tsline (1.3077 against 1.2717) and added_text_options-0a48288d (2.2527 against 2.2).
+  - Suggested fix: Take each example's sides apart (axis room, title band, legend) against twoway's, one example at a time, the 7 to 8 px insets first.
+  - Resolution: Not fixed because batch 13 was the export, which now reads these truly. Graded S3 (WP-51): a few px of the plot region on the guard's examples.
+
+- [ ] Title: A colorvar figure's plot region is shorter at a 1200 px window than at 720 px, the figure the same size
+  - File Names and Line Numbers: dash_render.py the colour key's GridPlot (its stacking rule below 768 px)
+  - Description: Measured 21nov2026 by D80 batch 13 (headless Chrome, `scatter mpg weight, colorvar(price)`, default scheme, a test_default_axes page): with the figure 537 x 487 px at both windows, the plot region is 461 x 430 at 720 px and 461 x 385 at 1200; the likely cause is the GridPlot's stacking rule below 768 px. Not compared with twoway.
+  - Suggested fix: Find why the window changes the plot region of a figure of one size, then measure twoway's at that size.
+  - Resolution: Not fixed because it was noticed while fixing the corpus export. Graded S3 (WP-51): a colorvar graph's plot region height depends on the window.
+
+- [ ] Title: In a legend of area keys only, each area key is drawn 80% of its row's height; twoway's fills symysize()
+  - File Names and Line Numbers: dash_render.py _dash_legend_key_boxes (the area key's box)
+  - Description: Measured 21nov2026 by D80 batch 11 (legend_keyrow_truth.json a_cols1_symy6, a_cols1; headless Chrome, 1400 px, saved): BokehJS draws an area key as a box inset 10% of its canvas at the top and bottom, so three area plots under legend(cols(1) symysize(6)) draw it 14 px in a 15 px canvas, 1.584 text sizes against twoway's 1.728, and under legend(cols(1)) 0.905 against 1.0; beside a large marker key (batch 11) the area box is drawn full height.
+  - Suggested fix: Draw an area key's box at its row's full symysize() height, as batch 11 does beside a large marker key.
+  - Resolution: Not fixed because it was noticed as D80 batch 11's key row entry closed. Graded S3 (WP-51): an area key 10% short at each edge.
+
+- [ ] Title: Under scale(), a legend key row is 2 px taller than its scaled height; twoway's row is linear through 0
+  - File Names and Line Numbers: dash_render.py _dash_apply_legend (the key row), _dash_apply_scale
+  - Description: Measured 21nov2026 by D80 batch 11 (headless Chrome, 528 px, command B of test/test_scale_frame.py): BokehJS's key rows are 8.67, 12, 15.33, 22 and 28.67 px at scale(0.5, 0.75, 1, 1.5, 2), 13.33 px a unit plus 2 px, where twoway's row is linear through 0, so B:bottom:intercept is 16.31 px against twoway's 13.44, 0.13 px inside the comparison's 3 px bound.
+  - Suggested fix: Size the key row from the scaled text alone, without BokehJS's 2 px, under every scale().
+  - Resolution: Not fixed because it was noticed as D80 batch 11's bottom inset entry closed. Graded S3 (WP-51): 2 px of a legend's height under scale().
+
+- [ ] Title: rarea under connect(stepstair) strokes its first steps along the closing edge 1 px outside it; twoway's zero-width pieces do not show
+  - File Names and Line Numbers: dash_render.py _dash_rarea_stairs, _dash_rarea_closing
+  - Description: Measured 21nov2026 by D80 batch 12 (rarea_gap_truth.json S02; headless Chrome, Bokeh 3.9): twoway's first bound's first step (1,1)-(1,2) and the second bound's (1,20)-(1,24) lie on the left closing edge, pieces of no width its inside-clipped stroke does not show; dash draws `rarea lo hi x, sort connect(stepstair)` with the first bound's first step 1.08 px outside the left edge (x 232.91, 2.16 px wide, y 550.97 to 527.63) and the second's likewise, beside the closing-edge Segment at x 235.07. stairstep at the last x is likely the same, not measured.
+  - Suggested fix: Leave a step lying on the closing edge out of the bound's outline under inside, as batch 12 does for the spike.
+  - Resolution: Not fixed because it was noticed as D80 batch 12's stairs spike entry closed. Graded S3 (WP-51): a 1 px sliver beside rarea's closing edge.
+
+- [ ] Title: Within a graph dash prints its notes in another order than twoway
+  - File Names and Line Numbers: dash.ado and dash_parse.mata (the parse-time notes), dash_render.py _dash_style_note
+  - Description: Measured 21nov2026 by D80 batch 8 (test/fixtures/note_repeat_truth.json order): on one graph twoway prints the alignstroke note twice then the connectstyle note where dash prints connectstyle first (connect_lalign); each y's notes in turn (the yxtype pair, alignstroke twice, vertical_text, connectstyle, then y2's pair and connectstyle) where dash prints both pairs, both connectstyle lines, vertical_text, then alignstroke (two_y); gsize between the two title clockdir lines where dash prints it after them and alignstroke last (all); subtitle and title interleaved where dash prints both titles' notes, then both subtitles' (titles); and vertical_text before connectstyle. The counts are twoway's.
+  - Suggested fix: Print the parse-time and render-time notes in twoway's order: plot by plot, each plot's options in the order twoway reads them.
+  - Resolution: Not fixed because batch 8's entry was the counts. Graded S3 (WP-51): the notes' order, not their words or count.
+
+- [ ] Title: by(, title(T, position(13))) prints no note; twoway prints its clockdir note twice
+  - File Names and Line Numbers: dash.ado _dash_by_check (by()'s title()), dash_parse.mata
+  - Description: Measured 21nov2026 by D80 batch 8 (note_repeat_truth.json repeat by_title_pos|by2): twoway scatter mpg weight, by(foreign, title(T, position(13))) prints the clockdir note for 13 twice, rc 0; dash prints nothing.
+  - Suggested fix: Note by()'s own title(, position()) in twoway's words and count, as batch 8 does by()'s legend() notes.
+  - Resolution: Not fixed because it was noticed as D80 batch 8's by() note entry closed. Graded S3 (WP-51): a note twoway prints is not printed.
+
+- [ ] Title: title(, orientation(bogus)) prints only its tb_orientstyle note; twoway also notes the value in class anglestyle
+  - File Names and Line Numbers: dash_parse.mata (the title's orientation() note)
+  - Description: Measured 21nov2026 by D80 batch 8 (note_repeat_truth.json order one|titles): twoway prints the anglestyle class note for bogus beside the tb_orientstyle one; dash prints only the tb_orientstyle note.
+  - Suggested fix: Print twoway's anglestyle note too, in its place.
+  - Resolution: Not fixed because it was noticed as D80 batch 8's by() note entry closed. Graded S3 (WP-51): one note twoway prints is not printed.
+
+- [ ] Title: legend(order(1 x)) under by() prints dash's order() note; twoway prints none
+  - File Names and Line Numbers: dash_parse.mata (legend(order()) under by())
+  - Description: Measured 21nov2026 by D80 batch 8 in a probe outside the committed fixtures (`scatter mpg weight, by(foreign) legend(position(13)) title(T, orientation(bogus)) legend(order(1 x))`): twoway prints no "x not an integer, option order() ignored" note; dash prints it once.
+  - Suggested fix: Measure legend(order()) with a word under by() and without in a committed fixture, then print what twoway prints.
+  - Resolution: Not fixed because it was noticed as D80 batch 8's by() note entry closed. Graded S3 (WP-51): a note twoway does not print.
+
+- [ ] Title: pcarrow with pstyle(p1) draws its head at the arrow style's size; twoway draws p1's
+  - File Names and Line Numbers: dash_render.py _arrow_head_px
+  - Description: Measured 21nov2026 by D80 batch 8 (test/fixtures/recast_flag_truth.json base-pcarrow-p1): under pstyle(p1) twoway's head barbs are 33.75 units against 49.5 for pcarrow's own; dash keeps the arrow style's size, as _arrow_head_px reads only msize().
+  - Suggested fix: Size the head from the named pstyle's marker size when pstyle() names a plain p#, as batch 8 does for a name reached through its flags.
+  - Resolution: Not fixed because it was noticed as D80 batch 8's recast entry closed. Graded S3 (WP-51): an arrowhead larger than twoway's.
+
+- [ ] Title: Under economist, a pcarrow in the plain p# style has an open head; twoway's is filled and barbed
+  - File Names and Line Numbers: dash_render.py _arrow_head_px and the arrowhead glyph
+  - Description: Measured 21nov2026 by D80 batch 8 in a probe outside the committed fixtures: under economist twoway draws pcspike ..., recast(pcarrow pcarrow) and pcarrow ..., pstyle(p1) with filled, barbed heads (74 four-point paths); dash draws open heads.
+  - Suggested fix: Measure each scheme's p# arrowhead in a committed fixture, then draw its fill.
+  - Resolution: Not fixed because it was noticed as D80 batch 8's recast entry closed. Graded S3 (WP-51): an arrowhead's fill.
+
+- [ ] Title: An axis title with width() or height() moves the plot about 154 px at 1200 px; twoway's moves it about 57
+  - File Names and Line Numbers: dash_render.py _DASH_TEXT_BOX_JS (a turned title's slot), _dash_axis_title_label
+  - Description: Measured 21nov2026 by D80 batch 10 (axis_title_truth.json ax13_box_wh against ax13_plain; headless Chrome, 1200 px): ytitle("Y", box width(20) height(10)) moves twoway's plot region 188 units, about 57 px; dash's frame starts 242 px in against the plain title's 88, and an unboxed width(20) moves it 154 px too: the turned box's slot takes its size along the axis, padded by _DASH_TEXT_BOX_JS at layout time.
+  - Suggested fix: Size a turned title's slot across its axis from height(), not width(), in _DASH_TEXT_BOX_JS.
+  - Resolution: Not fixed because it was noticed as D80 batch 10's boxed title entries closed. Graded S3 (WP-51): about 100 px of plot width under an axis title's width() or height().
+
+- [ ] Title: A plain left y title sits about 4 px nearer the frame than twoway's at 1200 px
+  - File Names and Line Numbers: dash_render.py _dash_axis_labels (the y title's standoff)
+  - Description: Measured 21nov2026 by D80 batch 10 (axis_title_truth.json ax13_plain; headless Chrome, 1200 px, Bokeh 3.8 and 3.9): the title's baseline is 56.2 px from the frame where twoway's is 60.6; a boxed title, drawn where the plain one is since batch 10, shares the offset.
+  - Suggested fix: Split the y axis's room into its parts at 1200 px against twoway's and give the title its distance.
+  - Resolution: Not fixed because it was noticed as D80 batch 10's boxed title entries closed. Graded S3 (WP-51): about 4 px of the y title's place.
+
+- [ ] Title: On a plain graph the y tick labels end about 6 px further from their ticks than twoway's
+  - File Names and Line Numbers: dash_render.py _dash_axis_labels (major_label_standoff)
+  - Description: Measured 21nov2026 by D80 batch 9 (headless Chrome, stcolor, 1400 px, `scatter mpg weight`; tick_style_truth.json ax14_glstyle_refline: labels end at 455.29, the tick 477.73 to 522.79 of 5400 units): dash's y label ink ends at 110.5 px, its tick 123.5 to 133.5, the frame at 133.4; twoway's labels end at 118.04 px and its tick runs 123.86 to 135.54, so dash's gap from tick to labels is about 13 px against twoway's 6.9, BokehJS's 5 px label standoff standing for twoway's 2 pt tickgap, and the tick 1 px short (whole px).
+  - Suggested fix: Take the label standoff from twoway's tickgap and keep the axis's room (batch 5's width rows) as it is.
+  - Resolution: Not fixed because it was noticed as D80 batch 9's by() panel width entry closed. Graded S3 (WP-51): about 6 px between the y ticks and their labels.
+
+- [ ] Title: A one-line by() panel label sits about 5 px low in its box above the plot region, and 3 px high below it
+  - File Names and Line Numbers: dash_render.py _dash_by_label_box
+  - Description: Measured 21nov2026 by D80 batch 9 (headless Chrome, 1400 px, Bokeh 3.8 and 3.9; test/fixtures/by_label_truth.json L00): twoway's baseline is 36.84 units (9.56 px) below its box's middle; dash's is 14.5 px below it above the plot region and 6.5 px below it under subtitle(, position(6)) by(foreign). Multi-line labels are placed from it (batch 9), so each row is consistent with itself.
+  - Suggested fix: Place a one-line label's baseline at twoway's offset from its box's middle, above and below, and the multi-line labels with it.
+  - Resolution: Not fixed because it was noticed as D80 batch 9's multi-line label entry closed. Graded S3 (WP-51): a few px of a by() label's place in its box.
+
+- [ ] Title: by(foreign, total)'s plot regions are about 3 px taller than twoway's at 1400 x 840
+  - File Names and Line Numbers: dash_render.py _DASH_BY_FIT_JS
+  - Description: Measured 21nov2026 by D80 batch 9 (by_label_truth.json Q02; headless Chrome, Bokeh 3.9): dash's two rows' plot regions are 248 and 249 px high where twoway's are 245.0; they were the rows' mean before batch 9, which made them one height.
+  - Suggested fix: Split the rows' height into plot region, label row and axis against twoway's at 1400 x 840.
+  - Resolution: Not fixed because it was noticed as D80 batch 9's row height entry closed. Graded S3 (WP-51): about 3 px of a by() plot region's height.
+
+- [ ] Title: A stylelist naming one unknown colour for each of two y prints its note once a plot; twoway prints it once each y
+  - File Names and Line Numbers: dash_render.py GlyphMapper._value_notes, _dash_note_place
+  - Description: Measured 21nov2026 by D80 batch 8 (test/fixtures/note_class_truth.json values mcolor|two_y|bogus-bogus, lwidth|two_y|bogus-bogus): twoway scatter mpg trunk weight, mcolor(bogus bogus) prints the color class note 4 times, rc 0, where dash prints it twice; line mpg trunk weight, sort lwidth(bogus bogus) prints twoway's linewidth lines 8 times. A stylelist of one element over two y counts once in both.
+  - Suggested fix: Count a stylelist's notes once each element twoway reads, keyed by the y it styles.
+  - Resolution: Not fixed because it was noticed as D80 batch 8's colour note entry closed. Graded S3 (WP-51): a note printed fewer times than twoway prints it.
+
+- [ ] Title: A text box's colour outside box(), or one colour named by two text boxes, is not noted as twoway notes it
+  - File Names and Line Numbers: dash_render.py _dash_textbox_style (the box colours), parse_color_alpha
+  - Description: Measured in twoway 21nov2026 by D80 batch 8 (note_class_truth.json graph rows): title(T, bcolor(bogus)) without box prints the color class note twice and title(T, fcolor(bogus)) once, rc 0; color(bogus) on both title() and subtitle(), or on both xtitle() and ytitle(), prints it twice. dash reads a text box's colours only under box, and its text-box readers share one note key for color(), so it likely prints fewer; dash's counts were not measured.
+  - Suggested fix: Measure dash's counts for these rows, then note a box colour without box and each text box's colour on its own key.
+  - Resolution: Not fixed because it was noticed as D80 batch 8's colour note entry closed. Graded S3 (WP-51): colour notes twoway prints that dash may not.
+
+- [ ] Title: Under s2color the toolbar's PNG of a by() graph cuts ink reaching into the graph margin
+  - File Names and Line Numbers: dash_render.py the by() grid's export (the GridPlot's padding)
+  - Description: Measured 21nov2026 by D80 batch 9 (headless Chrome, 1400 px, the saved page, the grid's SaveTool export('png') against the on-screen canvases): the PNG clips at the grid's padding edge, 35.6 px in, where the page clips only at its outer border, so under subtitle(, position(9)) by(foreign) the first label's left 17 px are lost (ink from 19 px on screen, 36 px in the PNG), and a plain by(foreign) loses its y title's leftmost 2 px (1949 dark pixels against 1943). Under stcolor the picture is complete. It predates batch 9.
+  - Suggested fix: Export the grid with its padding, or draw the PNG's clip at the outer border as the page does.
+  - Resolution: Not fixed because it was noticed as D80 batch 9's 8-10 o'clock label entry closed. Graded S3 (WP-51): a few px of ink missing from a by() graph's PNG under s2color.
