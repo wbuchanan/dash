@@ -101,7 +101,8 @@
 *!                 r(198), although dash.sthlp:157-160 promises a warning for
 *!                 the first two.
 *!   O2-04  FAIL   r(198).
-*!   O2-05  FAIL   r(198) on bmcolor(red) (zvarlabel(red) since WP-49).
+*!   O2-05  FAIL   r(198) on bmcolor(red) (zvarlabel(red) since WP-49,
+*!                 dlpattern(dash) on dot since the 21nov2026 suite fix).
 *!   O2-06  FAIL   r(198) on the two-segment command.
 *!   O2-07  PASS   vacuously, as O2-02.
 *!
@@ -743,9 +744,16 @@ if `dsp_ar_n' > 0 {
     // are taken in silence, as twoway draws the same picture with them and
     // prints nothing (noted_option_truth.json probes); zvarlabel() and
     // omitanymiss, which dash names on scatter, take their place.
-    local combo `"mcolor(red)`macval(ar_optlist)' zvarlabel(red) omitanymiss"'
-    local ar_keylist `"`ar_keylist' zvarlabel omitanymiss"'
-    _dsp_probe "combo" "scatter mpg weight" `"`macval(combo)'"'
+    // Flipped (S3 batch 1, b9b8b214): zvarlabel() off contour is taken in
+    // silence, as twoway draws the same picture with it and prints
+    // nothing (noted_option_truth.json probes zvarlabel(Weight)|scatter);
+    // the plot is a dot plot, whose dlpattern() twoway draws and dash
+    // names (noted_option_truth.json probes dlpattern(dash)
+    // dlwidth(thick)|dot; note_value_truth.json catchall
+    // dot|dlpattern+omitanymiss: rc 0, no note).
+    local combo `"mcolor(red)`macval(ar_optlist)' dlpattern(dash) omitanymiss"'
+    local ar_keylist `"`ar_keylist' dlpattern omitanymiss"'
+    _dsp_probe "combo" "dot mpg weight" `"`macval(combo)'"'
     local prc    = r(rc)
     local pnotes = r(nnotes)
     local pnote  `"`r(note)'"'
@@ -796,7 +804,12 @@ if `dsp_ar_n' > 0 {
 display as text ""
 // Flipped (WP-49 basic:PT-12): bmcolor() on scatter is taken in silence
 // (noted_option_truth.json); zvarlabel(), which dash names, carries O2-05.
-_dsp_probe "unknown" "scatter mpg weight" "zvarlabel(red)"
+// Flipped (S3 batch 1, b9b8b214): zvarlabel() off contour is taken in
+// silence (noted_option_truth.json probes zvarlabel(Weight)|scatter);
+// dlpattern() on dot, which twoway draws and dash names, carries O2-05
+// (noted_option_truth.json probes dlpattern(dash) dlwidth(thick)|dot;
+// note_value_truth.json catchall dot|dlpattern: rc 0, no note).
+_dsp_probe "unknown" "dot mpg weight" "dlpattern(dash)"
 local prc    = r(rc)
 local pnotes = r(nnotes)
 local pnote  `"`r(note)'"'
@@ -812,9 +825,9 @@ else if `pnotes' != 1 {
     local bad = 1
 }
 else {
-    _dsp_names `"`macval(pnote)'"' "zvarlabel"
+    _dsp_names `"`macval(pnote)'"' "dlpattern"
     if r(found) == 0 {
-        display as error `"O2-05 FAIL: the note does not name zvarlabel(): `macval(pnote)'"'
+        display as error `"O2-05 FAIL: the note does not name dlpattern(): `macval(pnote)'"'
         local bad = 1
     }
 }
@@ -835,7 +848,10 @@ else display as text "O2-05 PASS: an option dash does not draw is accepted and r
 display as text ""
 // Flipped (WP-49 basic:PT-12): zvarlabel() and omitanymiss, which dash
 // names on scatter and line, in place of bmcolor() and bmlcolor().
-_dsp_probe "twoseg" "scatter mpg weight, zvarlabel(red) || line mpg weight" ///
+// Flipped (S3 batch 1, b9b8b214): zvarlabel() off contour is taken in
+// silence (noted_option_truth.json probes zvarlabel(Weight)|scatter); the
+// first segment is a dot plot with dlpattern(), which dash names.
+_dsp_probe "twoseg" "dot mpg weight, dlpattern(dash) || line mpg weight" ///
     "omitanymiss"
 local prc    = r(rc)
 local pnotes = r(nnotes)
@@ -853,7 +869,7 @@ else if `pnotes' != 1 {
     local bad = 1
 }
 else {
-    foreach key in zvarlabel omitanymiss {
+    foreach key in dlpattern omitanymiss {
         _dsp_names `"`macval(pnote)'"' "`key'"
         if r(found) == 0 {
             display as error `"O2-06 FAIL: the note omits segment option `key': `macval(pnote)'"'
