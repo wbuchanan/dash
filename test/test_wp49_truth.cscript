@@ -768,6 +768,77 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w49_run' {
     _w49_done S3B8-1 "`q8_n' by() commands print each parse-time note once a panel and by()'s own once, last, as twoway"
 
     // ------------------------------------------------------------
+    // S3B8-2 (D80 batch 8, BUGS.md "recast() with a flag name taken and
+    // another name kept draws that name's own picture; twoway draws
+    // another"): a bar, rbar, pcarrow or pcbarrow reached through the
+    // class's flags -- a flag taken beside it, or a flag's abbreviation --
+    // is written typesfx generic, the plain p# style twoway draws it in
+    // (recast_flag_truth.json); its full name alone is not.  Such a bar
+    // refuses barwidth() and base() as twoway does, naming the first
+    // typed (ref-*).  Each row is the source, the value, the options (-
+    // for none), 1 when generic is written, and the refusal's message (-
+    // for none).
+    // ------------------------------------------------------------
+    local q8_ls = c(linesize)
+    set linesize 255
+    local q81_n 0
+    sysuse auto, clear
+    quietly gen yl = mpg - 1
+    quietly gen yh = mpg + 1
+    foreach q81 in ///
+        "rline yl yh weight|rbar rline|-|1|-" ///
+        "rline yl yh weight|rline bar|-|1|-" ///
+        "rbar yl yh weight|rline rbar|-|1|-" ///
+        "scatter mpg weight|b|-|1|-" ///
+        "scatter mpg weight|line bar bar|-|1|-" ///
+        "pcspike mpg weight trunk turn|pcarrow pcarrow|-|1|-" ///
+        "pcspike mpg weight trunk turn|pcar|-|1|-" ///
+        "pcspike mpg weight trunk turn|pcbar|-|1|-" ///
+        "pci 20 2000 30 4000|pcarrow pcarrow|-|1|-" ///
+        "rline yl yh weight|rline rcap|-|0|-" ///
+        "rline yl yh weight|rbar|-|0|-" ///
+        "pcspike mpg weight trunk turn|pcarrow|-|0|-" ///
+        "scatter mpg weight|bar|barwidth(20)|0|-" ///
+        "rline yl yh weight|rbar rline|barwidth(20)|0|option barwidth() not allowed" ///
+        "rline yl yh weight|rbar rline|barw(20)|0|option barw() not allowed" ///
+        "rline yl yh weight|rline bar|base(10)|0|option base() not allowed" ///
+        "scatter mpg weight|b|base(10) barwidth(20)|0|option base() not allowed" ///
+        "scatter mpg weight|b|barwidth(20) base(10)|0|option barwidth() not allowed" {
+        local ++q81_n
+        tokenize `"`q81'"', parse("|")
+        local q81s "`1'"
+        local q81v "`3'"
+        local q81o "`5'"
+        if "`q81o'" == "-" local q81o ""
+        local q81g "`7'"
+        local q81m "`9'"
+        local q81want = cond("`q81m'" == "-", 0, 198)
+        foreach q8p in twoway dash {
+            capture erase "`q1log'"
+            quietly log using "`q1log'", text replace name(_q49)
+            if "`q8p'" == "twoway" capture noisily twoway `q81s', recast(`q81v') `q81o' name(q49tw, replace) nodraw
+            else capture noisily dash `q81s', recast(`q81v') `q81o' name(s3b8r)
+            local q8rc = _rc
+            quietly log close _q49
+            capture graph drop q49tw
+            local q8ok 1
+            if "`q81m'" != "-" {
+                cert_log_has "`q1log'", needle("`q81m'")
+                local q8ok = r(found)
+            }
+            if "`q8p'" == "dash" & `q8rc' == 0 {
+                mata: st_local("q8g", strofreal(strpos(st_global("dash_json_s3b8r"), `""typesfx":"generic""') > 0))
+                local q8ok = `q8ok' & (`q8g' == `q81g')
+            }
+            capture dash clear
+            _w49_expect S3B8-2 "(`q8rc' == `q81want' & `q8ok')" `"`q8p' `q81s', recast(`q81v') `q81o': r(`q8rc'), want r(`q81want'), message and generic `q8ok'"'
+        }
+    }
+    drop yl yh
+    set linesize `q8_ls'
+    _w49_done S3B8-2 "`q81_n' values reaching a name through the class's flags drawn p#'s, their bar options refused, as twoway"
+
+    // ------------------------------------------------------------
     // Q4902-8 (WP-49 basic:PT-12 follow-up): an option of the silent
     // table is taken in silence only at a value twoway takes in silence.
     // Each command runs beside twoway: where twoway prints a note (a

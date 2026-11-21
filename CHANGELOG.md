@@ -1321,6 +1321,15 @@ and now matches Stata.
   `by(, legend(position(13)))` its clockdir line once (it was printed once
   each time by()'s text was read); both now come after every panel's
   notes, when the graph is drawn.
+- Fixed (D80 batch 8): a `recast()` name reached through a flag -- a flag
+  taken beside it, as in `rline y1 y2 x, recast(rbar rline)` or
+  `pcspike ..., recast(pcarrow pcarrow)`, or a flag's abbreviation alone,
+  as in `recast(b)` or `recast(pcar)` -- is drawn in the plain plot style,
+  as twoway draws it, in the saved page and the served app: a bar has the
+  outline of `pstyle(p1)` (1.5 times a bar's under stcolor), its axis is not
+  widened by half a bar, and `barwidth()` and `base()` are refused, r(198);
+  a `pcarrow` or `pcbarrow` head is the plain style's size (about two thirds
+  of the arrow's own under stcolor). dash drew the name's own style.
 
 ### New in WP-51
 

@@ -4052,7 +4052,9 @@ end
 // Returns s(_recast_typed) (the value as typed, trimmed; WP-46 RH-9),
 // s(_recast_type) (the type drawn: the target for a base, range,
 // pc or time-series source, the typed type for a derived one),
-// s(_recast_target) (the canonical target, empty when there is none) and
+// s(_recast_target) (the canonical target, empty when there is none),
+// s(_recast_generic) (1 when the name is reached through the class's
+// flags, drawn in the plain p# style; D80 batch 8) and
 // s(_recast_kind): base, range2yx (a range source drawn as a yx type: its
 // first bound), ts, derived, literal (pci and pcarrowi drawn as the pc
 // type named, WP-31 C7), dotrecast (dot, drawn unchanged, WP-46 RH-9)
@@ -4070,6 +4072,7 @@ program define _dash_recast_opt, sclass
     sreturn local _recast_typed ""
     sreturn local _recast_unknown ""
     sreturn local _recast_class ""
+    sreturn local _recast_generic ""
     sreturn local typesfx ""
     sreturn local recast_hi ""
     mata: st_local("_rc_bad", ustrregexm(" " + st_global("s(_unknown)"), "[ ,](rec|reca|recas)\(") ? ustrregexs(1) : "")
@@ -4221,6 +4224,23 @@ program define _dash_recast_opt, sclass
     if "`_rc_name'" == "pcline" {
         local _rc_v pcline
         local _rc_name ""
+    }
+    // A name reached through the class's flags -- a flag taken beside the
+    // name kept (rline recast(rbar rline), pcspike recast(pcarrow
+    // pcarrow)) or a flag's abbreviation alone (recast(b), recast(pcar))
+    // -- is drawn in the plain p# style, as the flag's own plot, where the
+    // name's full spelling alone draws its own style (D80 batch 8;
+    // test/fixtures/recast_flag_truth.json): s(_recast_generic) 1.
+    local _rc_fnames "scatter line connected bar"
+    if "`_rc_class'" == "y2xtype" local _rc_fnames "rscatter rline rconnected"
+    else if "`_rc_class'" == "yxyxtype" local _rc_fnames "pcarrow pcbarrow pcline pcspike pccapsym pcscatter"
+    else if "`_rc_class'" == "y3xtype" local _rc_fnames "rpspike rpcap"
+    if "`_rc_name'" != "" & `_rc_multi' {
+        if "`_rc_set'" != "" & `_rc_nk' sreturn local _recast_generic 1
+    }
+    else if "`_rc_name'" != "" & `: list _rc_name in _rc_fnames' {
+        mata: st_local("_rc_ab", strofreal(st_local("_rc_v") != st_local("_rc_name")))
+        if `_rc_ab' sreturn local _recast_generic 1
     }
     if "`_rc_name'" == "" {
         // The two class notes are the caller's to print, after the
@@ -8026,6 +8046,7 @@ program define _dash_process_segment, rclass
         local _rc_kind   "`s(_recast_kind)'"
         local _rc_target "`s(_recast_target)'"
         local _rc_ts     "`s(_recast_ts)'"
+        local _rc_gen    "`s(_recast_generic)'"
         if inlist("`_rc_kind'", "base", "range2yx", "ts") local ptype "`s(_recast_type)'"
         if "`_rc_kind'" == "range2yx" local yvar "`yvar1'"
         // horizontal and vertical refused where twoway refuses them,
@@ -8050,13 +8071,35 @@ program define _dash_process_segment, rclass
                 mata: _dash_panel_note("panel", "`_rc_cls' not found in scheme, default attributes used", "", "")
             }
         }
-        // A bar named by an abbreviation of bar is drawn in the plain p#
-        // style, as twoway draws it (its type suffix is empty: D-46-01.d;
-        // recast_truth.json RH9-10, RH9-12).  No other yx name has an
-        // abbreviation that is not a refusal's or a fallback's.
-        if inlist("`_rc_kind'", "base", "ts", "") & "`ptype'" == "bar" {
-            mata: st_local("_rc_gen", strofreal(st_strscalar("`_hz_t'") != "" & st_strscalar("`_hz_t'") != "bar" & length(tokens(st_strscalar("`_hz_t'"))) == 1))
-            if `_rc_gen' _dash_recast_s typesfx generic
+        // A name reached through recast()'s flags (_dash_recast_opt's
+        // s(_recast_generic)) is drawn in the plain p# style, as twoway
+        // draws it: a bar named by an abbreviation of bar (its type suffix
+        // is empty: D-46-01.d; recast_truth.json RH9-10, RH9-12), and a
+        // bar, rbar, pcarrow or pcbarrow beside a flag taken or by a flag's
+        // abbreviation (D80 batch 8; recast_flag_truth.json): typesfx
+        // generic, on the types whose own style is not p#'s.  Such a bar
+        // takes no barwidth() or base(), as the flag's own plot takes none:
+        // "option barwidth() not allowed", r(198), naming the first typed
+        // (recast_flag_truth.json ref-*).
+        local _rc_drawn "`ptype'"
+        if "`_rc_kind'" == "literal" local _rc_drawn "`_rc_target'"
+        if "`_rc_gen'" == "1" & inlist("`_rc_kind'", "base", "ts", "", "range2yx", "literal") & inlist("`_rc_drawn'", "bar", "rbar", "pcarrow", "pcbarrow") {
+            _dash_recast_s typesfx generic
+            if inlist("`ptype'", "bar", "rbar") {
+                mata: _rg_t = _dash_opt_tokens(st_local("opts_raw"))
+                mata: st_local("_rg_n", strofreal(cols(_rg_t)))
+                local _rg_bad ""
+                forvalues _rgi = 1/`_rg_n' {
+                    mata: st_local("_rg_nm", _dash_rep_optname(_rg_t[`_rgi']))
+                    mata: st_local("_rg_p", strofreal(strpos(_rg_t[`_rgi'], "(") > 0))
+                    if "`_rg_bad'" == "" & `_rg_p' & inlist("`_rg_nm'", "base", "barw", "barwi", "barwid", "barwidt", "barwidth") local _rg_bad "`_rg_nm'"
+                }
+                capture mata: mata drop _rg_t
+                if "`_rg_bad'" != "" {
+                    mata: _dash_say("err", "option ", st_local("_rg_bad"), "() not allowed")
+                    exit 198
+                }
+            }
         }
         // A range source drawn as a yx type is drawn through its first
         // bound; its second stays on the axis, in its title and key, as

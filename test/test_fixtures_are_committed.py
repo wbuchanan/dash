@@ -444,6 +444,7 @@ GENERATORS = {
     "rangept_truth.json": "scripts/extract_rangept_truth.do",
     "rarea_gap_truth.json": "scripts/extract_rarea_gap_truth.do",
     "rbar_dot_truth.json": "scripts/extract_rbar_dot_truth.do",
+    "recast_flag_truth.json": "scripts/extract_recast_flag_truth.do",
     "recast_truth.json": "scripts/extract_recast_truth.do",
     "refline_extent_truth.json": "scripts/extract_refline_extent_truth.do",
     "refline_frame_truth.json": "scripts/extract_refline_frame_truth.do",

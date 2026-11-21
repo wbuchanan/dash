@@ -5064,7 +5064,16 @@ and {cmd:recast(line line bar)} {cmd:line}, with no note, while
 {cmd:recast(pcspike pcarrow)} is the unknown name {cmd:pcarrowpcspike},
 on {cmd:rpcap} {cmd:recast(rpcap rpspike)} the unknown name
 {cmd:rpspikerpcap}, and on {cmd:rline} {cmd:recast(rline bar)} draws
-{cmd:bar}.  On {cmd:dot},
+{cmd:bar}.  A name reached through a flag -- a flag taken beside it, or
+a flag's abbreviation alone -- is drawn in the plain plot style, as
+{cmd:twoway} draws it: {cmd:rline} {it:y1 y2 x}{cmd:, recast(rbar rline)}
+and {cmd:recast(rline bar)}, and {cmd:recast(b)}, draw their bars with
+the outline of {cmd:pstyle(p1)}, the axis not widened by half a bar, and
+refuse a bar width and {cmd:base()}, "option barwidth() not allowed",
+r(198); {cmd:pcspike} {it:y1 x1 y2 x2}{cmd:, recast(pcarrow pcarrow)}
+and {cmd:recast(pcar)} draw the heads of {cmd:pstyle(p1)}, smaller than
+{cmd:pcarrow}'s own.  The name typed in full alone draws its own
+style.  On {cmd:dot},
 {cmd:recast()} is taken in silence: {cmd:twoway} reads it
 there and draws the dot graph unchanged, and so does {cmd:dash}.  On {cmd:lfitci}, {cmd:qfitci}, {cmd:lpolyci} and
 {cmd:fpfitci} {cmd:recast()} and {cmd:recastas()}, and {cmd:type()}

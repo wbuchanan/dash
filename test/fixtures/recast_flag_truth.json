@@ -1,0 +1,510 @@
+{
+ "_meta": {
+  "born_date": "04 Nov 2026",
+  "dash_commit": "a4e1749170ec36067c48f71e5e9b3a7c642be47a",
+  "extracted": "21 Nov 2026 06:47:37",
+  "keys": "probes: base-<picture> (a name's own picture, and under pstyle(p#)), rl-/rb-/sc-/pc-/pca-/pci-/m2-<source>-<words> (a name reached through the class's flags), ref-/ok- (the bar options under a flag)",
+  "notes": "every (note: line twoway prints, in order; equal_to: the base probe whose SVG equals the probe's, <desc> and ids aside; outline_w and lo (bar), barb and heads (pc) in SVG units of a 5400 by 3240 graph",
+  "scheme": "stcolor",
+  "source": "scripts/extract_recast_flag_truth.do",
+  "stata_version": "19.5"
+ },
+ "probes": {
+  "base-bar": {
+   "cmd": "bar mpg weight,",
+   "equal_to": "",
+   "lo": 1759.56,
+   "message": "",
+   "notes": [],
+   "outline_w": 6.48,
+   "rc": 0
+  },
+  "base-bar-p1": {
+   "cmd": "bar mpg weight, pstyle(p1)",
+   "equal_to": "",
+   "lo": 1759.56,
+   "message": "",
+   "notes": [],
+   "outline_w": 9.72,
+   "rc": 0
+  },
+  "base-m2-pcarrow-p2": {
+   "barb": 33.75,
+   "cmd": "(scatter mpg weight) (pcarrow mpg weight trunk turn, pstyle(p2)),",
+   "equal_to": "",
+   "heads": 150,
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-m2-rbar-p2": {
+   "cmd": "(scatter mpg weight) (rbar yl yh weight, pstyle(p2)),",
+   "equal_to": "",
+   "lo": 1759.45,
+   "message": "",
+   "notes": [],
+   "outline_w": 9.72,
+   "rc": 0
+  },
+  "base-pcarrow": {
+   "barb": 49.5,
+   "cmd": "pcarrow mpg weight trunk turn,",
+   "equal_to": "",
+   "heads": 148,
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-pcarrow-p1": {
+   "barb": 33.75,
+   "cmd": "pcarrow mpg weight trunk turn, pstyle(p1)",
+   "equal_to": "",
+   "heads": 148,
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-pcarrowi": {
+   "barb": 49.45,
+   "cmd": "pcarrowi 20 2000 30 4000,",
+   "equal_to": "",
+   "heads": 2,
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-pcarrowi-p1": {
+   "barb": 33.75,
+   "cmd": "pcarrowi 20 2000 30 4000, pstyle(p1)",
+   "equal_to": "",
+   "heads": 2,
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-pcbarrow": {
+   "barb": 49.5,
+   "cmd": "pcbarrow mpg weight trunk turn,",
+   "equal_to": "",
+   "heads": 296,
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-pcbarrow-p1": {
+   "barb": 33.75,
+   "cmd": "pcbarrow mpg weight trunk turn, pstyle(p1)",
+   "equal_to": "",
+   "heads": 296,
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-pcspike": {
+   "barb": null,
+   "cmd": "pcspike mpg weight trunk turn,",
+   "equal_to": "",
+   "heads": 0,
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-rbar": {
+   "cmd": "rbar yl yh weight,",
+   "equal_to": "",
+   "lo": 1759.56,
+   "message": "",
+   "notes": [],
+   "outline_w": 6.48,
+   "rc": 0
+  },
+  "base-rbar-h-p1": {
+   "cmd": "rbar yl yh weight, horizontal pstyle(p1)",
+   "equal_to": "",
+   "lo": 1759.33,
+   "message": "",
+   "notes": [],
+   "outline_w": 9.72,
+   "rc": 0
+  },
+  "base-rbar-p1": {
+   "cmd": "rbar yl yh weight, pstyle(p1)",
+   "equal_to": "",
+   "lo": 1759.56,
+   "message": "",
+   "notes": [],
+   "outline_w": 9.72,
+   "rc": 0
+  },
+  "base-rl-bar": {
+   "cmd": "rline yl yh weight, recast(bar)",
+   "equal_to": "",
+   "lo": 1759.56,
+   "message": "",
+   "notes": [],
+   "outline_w": 6.48,
+   "rc": 0
+  },
+  "base-rl-bar-p1": {
+   "cmd": "rline yl yh weight, recast(bar) pstyle(p1)",
+   "equal_to": "",
+   "lo": 1759.56,
+   "message": "",
+   "notes": [],
+   "outline_w": 9.72,
+   "rc": 0
+  },
+  "base-rl-line": {
+   "cmd": "rline yl yh weight, recast(line)",
+   "equal_to": "",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-rl-rarea": {
+   "cmd": "rline yl yh weight, recast(rarea)",
+   "equal_to": "",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-rl-rcap": {
+   "cmd": "rline yl yh weight, recast(rcap)",
+   "equal_to": "",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-rl-rspike": {
+   "cmd": "rline yl yh weight, recast(rspike)",
+   "equal_to": "",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "base-rl-scatter": {
+   "cmd": "rline yl yh weight, recast(scatter)",
+   "equal_to": "",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "m2-pcarrow-pcarrow": {
+   "barb": 33.75,
+   "cmd": "(scatter mpg weight) (pcspike mpg weight trunk turn, recast(pcarrow pcarrow)),",
+   "equal_to": "base-m2-pcarrow-p2",
+   "heads": 150,
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "m2-rbar-rline": {
+   "cmd": "(scatter mpg weight) (rline yl yh weight, recast(rbar rline)),",
+   "equal_to": "",
+   "lo": 1759.96,
+   "message": "",
+   "notes": [],
+   "outline_w": 9.72,
+   "rc": 0
+  },
+  "ok-pc-pcarrow-pcarrow-barbsize": {
+   "cmd": "pcspike mpg weight trunk turn, recast(pcarrow pcarrow) barbsize(2)",
+   "equal_to": "",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "ok-rl-rbar-barwidth": {
+   "cmd": "rline yl yh weight, recast(rbar) barwidth(20)",
+   "equal_to": "",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "ok-sc-bar-barwidth": {
+   "cmd": "scatter mpg weight, recast(bar) barwidth(20)",
+   "equal_to": "",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "pc-pcar": {
+   "barb": 33.75,
+   "cmd": "pcspike mpg weight trunk turn, recast(pcar)",
+   "equal_to": "base-pcarrow-p1",
+   "heads": 148,
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "pc-pcarr": {
+   "barb": 33.75,
+   "cmd": "pcspike mpg weight trunk turn, recast(pcarr)",
+   "equal_to": "base-pcarrow-p1",
+   "heads": 148,
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "pc-pcarrow-pcarrow": {
+   "barb": 33.75,
+   "cmd": "pcspike mpg weight trunk turn, recast(pcarrow pcarrow)",
+   "equal_to": "base-pcarrow-p1",
+   "heads": 148,
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "pc-pcarrow-pcarrow-pcspike": {
+   "barb": 33.75,
+   "cmd": "pcspike mpg weight trunk turn, recast(pcarrow pcarrow pcspike)",
+   "equal_to": "base-pcarrow-p1",
+   "heads": 148,
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "pc-pcbar": {
+   "barb": 33.75,
+   "cmd": "pcspike mpg weight trunk turn, recast(pcbar)",
+   "equal_to": "base-pcbarrow-p1",
+   "heads": 296,
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "pc-pcbarr": {
+   "barb": 33.75,
+   "cmd": "pcspike mpg weight trunk turn, recast(pcbarr)",
+   "equal_to": "base-pcbarrow-p1",
+   "heads": 296,
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "pc-pcbarrow-pcbarrow": {
+   "barb": 33.75,
+   "cmd": "pcspike mpg weight trunk turn, recast(pcbarrow pcbarrow)",
+   "equal_to": "base-pcbarrow-p1",
+   "heads": 296,
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "pc-pcspike-pcarrow-pcarrow": {
+   "barb": 33.75,
+   "cmd": "pcspike mpg weight trunk turn, recast(pcspike pcarrow pcarrow)",
+   "equal_to": "base-pcarrow-p1",
+   "heads": 148,
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "pc-pcspike-pcspike": {
+   "barb": null,
+   "cmd": "pcspike mpg weight trunk turn, recast(pcspike pcspike)",
+   "equal_to": "base-pcspike",
+   "heads": 0,
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "pca-pcarrow-pcarrow": {
+   "barb": 33.75,
+   "cmd": "pcarrow mpg weight trunk turn, recast(pcarrow pcarrow)",
+   "equal_to": "base-pcarrow-p1",
+   "heads": 148,
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "pci-pcarrow-pcarrow": {
+   "barb": 33.75,
+   "cmd": "pci 20 2000 30 4000, recast(pcarrow pcarrow)",
+   "equal_to": "base-pcarrowi-p1",
+   "heads": 2,
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "rb-rline-rbar": {
+   "cmd": "rbar yl yh weight, recast(rline rbar)",
+   "equal_to": "",
+   "lo": 1759.95,
+   "message": "",
+   "notes": [],
+   "outline_w": 9.72,
+   "rc": 0
+  },
+  "ref-rl-rbar-rline-barw": {
+   "cmd": "rline yl yh weight, recast(rbar rline) barw(20)",
+   "equal_to": "",
+   "message": "option barw() not allowed",
+   "notes": [],
+   "rc": 198
+  },
+  "ref-rl-rbar-rline-barwidth": {
+   "cmd": "rline yl yh weight, recast(rbar rline) barwidth(20)",
+   "equal_to": "",
+   "message": "option barwidth() not allowed",
+   "notes": [],
+   "rc": 198
+  },
+  "ref-rl-rline-bar-barwidth": {
+   "cmd": "rline yl yh weight, recast(rline bar) barwidth(20)",
+   "equal_to": "",
+   "message": "option barwidth() not allowed",
+   "notes": [],
+   "rc": 198
+  },
+  "ref-rl-rline-bar-base": {
+   "cmd": "rline yl yh weight, recast(rline bar) base(10)",
+   "equal_to": "",
+   "message": "option base() not allowed",
+   "notes": [],
+   "rc": 198
+  },
+  "ref-sc-b-barwidth": {
+   "cmd": "scatter mpg weight, recast(b) barwidth(20)",
+   "equal_to": "",
+   "message": "option barwidth() not allowed",
+   "notes": [],
+   "rc": 198
+  },
+  "ref-sc-b-barwidth-base": {
+   "cmd": "scatter mpg weight, recast(b) barwidth(20) base(10)",
+   "equal_to": "",
+   "message": "option barwidth() not allowed",
+   "notes": [],
+   "rc": 198
+  },
+  "ref-sc-b-base": {
+   "cmd": "scatter mpg weight, recast(b) base(10)",
+   "equal_to": "",
+   "message": "option base() not allowed",
+   "notes": [],
+   "rc": 198
+  },
+  "ref-sc-b-base-barwidth": {
+   "cmd": "scatter mpg weight, recast(b) base(10) barwidth(20)",
+   "equal_to": "",
+   "message": "option base() not allowed",
+   "notes": [],
+   "rc": 198
+  },
+  "ref-sc-line-bar-bar-base": {
+   "cmd": "scatter mpg weight, recast(line bar bar) base(10)",
+   "equal_to": "",
+   "message": "option base() not allowed",
+   "notes": [],
+   "rc": 198
+  },
+  "rl-rbar-rline": {
+   "cmd": "rline yl yh weight, recast(rbar rline)",
+   "equal_to": "",
+   "lo": 1759.95,
+   "message": "",
+   "notes": [],
+   "outline_w": 9.72,
+   "rc": 0
+  },
+  "rl-rbar-rline-h": {
+   "cmd": "rline yl yh weight, recast(rbar rline) horizontal",
+   "equal_to": "",
+   "lo": 1759.79,
+   "message": "",
+   "notes": [],
+   "outline_w": 9.72,
+   "rc": 0
+  },
+  "rl-rconnected-rbar": {
+   "cmd": "rline yl yh weight, recast(rconnected rbar)",
+   "equal_to": "",
+   "lo": 1759.95,
+   "message": "",
+   "notes": [],
+   "outline_w": 9.72,
+   "rc": 0
+  },
+  "rl-rline-bar": {
+   "cmd": "rline yl yh weight, recast(rline bar)",
+   "equal_to": "",
+   "lo": 1759.95,
+   "message": "",
+   "notes": [],
+   "outline_w": 9.72,
+   "rc": 0
+  },
+  "rl-rline-line": {
+   "cmd": "rline yl yh weight, recast(rline line)",
+   "equal_to": "base-rl-line",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "rl-rline-rarea": {
+   "cmd": "rline yl yh weight, recast(rline rarea)",
+   "equal_to": "base-rl-rarea",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "rl-rline-rbar": {
+   "cmd": "rline yl yh weight, recast(rline rbar)",
+   "equal_to": "",
+   "lo": 1759.95,
+   "message": "",
+   "notes": [],
+   "outline_w": 9.72,
+   "rc": 0
+  },
+  "rl-rline-rcap": {
+   "cmd": "rline yl yh weight, recast(rline rcap)",
+   "equal_to": "base-rl-rcap",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "rl-rline-rspike": {
+   "cmd": "rline yl yh weight, recast(rline rspike)",
+   "equal_to": "base-rl-rspike",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "rl-rline-scatter": {
+   "cmd": "rline yl yh weight, recast(rline scatter)",
+   "equal_to": "base-rl-scatter",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "rl-rscatter-bar": {
+   "cmd": "rline yl yh weight, recast(rscatter bar)",
+   "equal_to": "",
+   "lo": 1759.95,
+   "message": "",
+   "notes": [],
+   "outline_w": 9.72,
+   "rc": 0
+  },
+  "sc-b": {
+   "cmd": "scatter mpg weight, recast(b)",
+   "equal_to": "",
+   "lo": 1759.95,
+   "message": "",
+   "notes": [],
+   "outline_w": 9.72,
+   "rc": 0
+  },
+  "sc-line-bar-bar": {
+   "cmd": "scatter mpg weight, recast(line bar bar)",
+   "equal_to": "",
+   "lo": 1759.95,
+   "message": "",
+   "notes": [],
+   "outline_w": 9.72,
+   "rc": 0
+  }
+ }
+}

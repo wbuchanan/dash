@@ -21739,7 +21739,13 @@ class GlyphMapper:
             r._dash_tick_fields = {"x": (xvar,)}
         elif _bar_off and xvar in df and self._BAR_LO in df:
             self._stamp_bar_offset(r, xvar)
-        if _span is None:
+        if _bar_generic is not None:
+            # A bar reached through recast()'s flags is drawn as the flag's
+            # plot: its scale is not widened by half a bar (D80 batch 8;
+            # recast_flag_truth.json sc-b, rl-rline-bar lo 1759.95 where
+            # base-bar's is 1759.56).
+            r._dash_bar_nohalf = True
+        elif _span is None:
             # D80 batch 2: the scale runs half a bar and |baroffset()| bars
             # each side of every row's x, a row whose y is missing included
             # (axis_rows_truth.json ax19_bar, hb_bar_*), read over the
@@ -26356,6 +26362,23 @@ class GlyphMapper:
         if _rb_ext:
             source.data.update(_rb_ext)
         _fill_base, _f = self._rbar_fill_base(options, color_idx)
+        # recast()'s flags (rline recast(rbar rline)): the plain p# style,
+        # areastyle p#, as map_bar draws recast(b) (D80 batch 8;
+        # recast_flag_truth.json rl-rbar-rline outlined 9.72 where
+        # base-rbar is 6.48 under stcolor, its colours the same).
+        _rb_generic = None
+        if str(options.get("typesfx", "") or "") == "generic":
+            _gbs = list(getattr(self.scheme, "p_other_band_styles",
+                                None) or ())
+            if _gbs:
+                _rb_generic = _gbs[color_idx % len(_gbs)]
+        if _rb_generic is not None:
+            _fill_base = self._style_value(
+                options, "area", "fill", _rb_generic.get("fill")
+                or self.scheme.default_color(color_idx, "bar"))
+            if _rb_generic.get("intensity") is not None:
+                _f = self._style_value(options, "area", "intensity",
+                                       _rb_generic["intensity"])
         _rbar_kwargs: dict = dict(x=x_field, bottom=y1var, top=y2var, source=source,
                                    width=width_spec,
                                    fill_color=self._blend_intensity(
@@ -26374,11 +26397,17 @@ class GlyphMapper:
         _rbar_kwargs["line_alpha"] = (1.0 if _rb_b.get("line_alpha") is None
                                       else _rb_b["line_alpha"])
         _rbar_lw = self.scheme.plot_line_width(color_idx, "bar")
+        if _rb_generic is not None \
+                and _rb_generic.get("line_width") is not None:
+            _rbar_lw = _rb_generic["line_width"]
         if _rbar_lw is not None:
             _rbar_kwargs["line_width"] = _rbar_lw
         if view is not None:
             _rbar_kwargs["view"] = view
         r = fig.vbar(**_rbar_kwargs)
+        if _rb_generic is not None:
+            # Its scale not widened by half a bar, as on map_bar's.
+            r._dash_bar_nohalf = True
         if _rb_off and self._BAR_LO in source.data:
             self._stamp_bar_offset(r, xvar)
         self._rbar_finish(r, options, _fill_base, _f)
@@ -28866,8 +28895,15 @@ class GlyphMapper:
         default, an unknown name is noted and drawn medium), else the
         scheme's ``symbolsize parrow`` (``default_arrow_size``).  twoway's
         ``_gr_arrowhead`` strokes the head ``msz`` long (measured: the
-        strokes are 1.5272 rs at ``medium``, 1.52778 rs)."""
-        d = self.scheme.default_arrow_size(color_idx)
+        strokes are 1.5272 rs at ``medium``, 1.52778 rs).  A pcarrow or
+        pcbarrow recast() reached through its flags (``typesfx generic``)
+        is drawn in the plain p# style, its head ``symbolsize p#``
+        (``default_marker_size``; D80 batch 8, recast_flag_truth.json
+        pc-pcarrow-pcarrow barbs 33.75 where base-pcarrow's are 49.5)."""
+        if str(options.get("typesfx", "") or "") == "generic":
+            d = self.scheme.default_marker_size(color_idx)
+        else:
+            d = self.scheme.default_arrow_size(color_idx)
         if not str(options.get("msize", "") or "").strip():
             return float(d)
         try:
@@ -57048,7 +57084,10 @@ def _dash_axis_plan(figures, facet_map, zoom=True):
                             fi = index[id(filt)] = len(models)
                             models.append(filt)
                     gname = type(g).__name__
-                    if gname == ("VBar" if letter == "x" else "HBar"):
+                    # A bar recast() reached through its flags: no half
+                    # bar on its scale (D80 batch 8, _dash_axis_hull).
+                    if gname == ("VBar" if letter == "x" else "HBar") \
+                            and not getattr(r, "_dash_bar_nohalf", False):
                         bar = {"src": si, "filt": fi, "fk": fk_}
                         for key, prop in (("c", "x" if letter == "x"
                                            else "y"),
@@ -58113,7 +58152,10 @@ def _dash_axis_hull(fig, e):
         g = getattr(r, "glyph", None)
         src = getattr(r, "data_source", None)
         if type(g).__name__ != glyph_name or src is None \
-                or _dash_is_swatch(r):
+                or _dash_is_swatch(r) \
+                or getattr(r, "_dash_bar_nohalf", False):
+            # A bar recast() reached through its flags spans its centres
+            # alone (D80 batch 8): its layer fields carry them.
             continue
         if getattr(r, range_attr, "default") != name:
             continue
