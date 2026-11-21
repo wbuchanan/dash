@@ -29232,8 +29232,24 @@ class GlyphMapper:
         value of several words by its first (note_repeat_truth.json msize:
         HUGE, inf, nan, -inf, Large, 4PT, *abc, bogus other).  The key
         ``("symbolsize-read", option, value)`` tells _value_notes the value
-        was read."""
+        was read.
+
+        A size twoway reads that is past dash's 1,000-unit bound
+        (``OptionTranslator.resolve_size``'s "size out of range":
+        msize(1500), msize(1001), msize(-1500)) twoway draws, rc 0, with
+        no note (note_value_truth.json msize); dash draws the default
+        with its own note, as Resource limits says (sil:SD-11), not
+        twoway's sentence for a value it cannot read."""
         s = str(raw or "").strip()
+        try:
+            OptionTranslator.translate_msize(s)
+            past = False
+        except (ValueError, TypeError, OverflowError) as e:
+            past = str(e) == "size out of range"
+        if past:
+            _dash_style_note(option, s, "size")
+            _DASH_NOTED.add(("symbolsize-read", option, s))
+            return
         shown = ("* " + s[1:].strip()) if s.startswith("*") \
             else (s.split() or [s])[0]
         _dash_style_note(option, shown, "symbolsize", cls="symbolsize")

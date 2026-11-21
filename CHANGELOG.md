@@ -1534,6 +1534,10 @@ and now matches Stata.
 - Fixed (suite fix, 21nov2026): a plot style option's element given in
   quotes, such as `msymbol("bogus other")`, is named whole in twoway's
   class sentence, as twoway names it; dash named its first word.
+- Fixed (suite fix, 21nov2026): a marker size past dash's 1,000-unit
+  bound, such as `msize(1500)`, which twoway draws in silence, is drawn at
+  the scheme's default with dash's own note again, as Resource limits
+  says, not twoway's sentence for a size it cannot read.
 
 ### New in WP-51
 

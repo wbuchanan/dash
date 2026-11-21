@@ -250,6 +250,32 @@ class TestMsize:
         assert not [n for n in notes if "msize" in n or "symbolsize" in n], \
             notes
 
+    @pytest.mark.parametrize("mode", ("saved", "served"))
+    @pytest.mark.parametrize("raw", ("1500", "1001", "-1500"))
+    def test_a_number_past_the_bound_is_dashs_own_note(self, mode, raw,
+                                                       tmp_path):
+        """twoway draws msize(1500), msize(1001) and msize(-1500), rc 0,
+        with no note (note_value_truth.json msize); dash draws the
+        scheme's default with its own note, the Resource limits bound
+        (sil:SD-11, Q4002-7), never twoway's symbolsize sentence, which
+        says twoway cannot read the value.  S3 batch 7 (0383b722) printed
+        that sentence for these too."""
+        with open(os.path.join(_HERE, "fixtures", "note_value_truth.json"),
+                  encoding="utf-8") as fh:
+            row = json.load(fh)["msize"]["scatter|%s" % raw]
+        assert row["rc"] == 0 and row["notes"] == [], row
+        fig0, _ = _figure_notes(mode, tmp_path,
+                                [{"type": "scatter", "yvar": "mpg",
+                                  "xvar": "weight", "options": {}}])
+        fig, notes = _figure_notes(mode, tmp_path,
+                                   [{"type": "scatter", "yvar": "mpg",
+                                     "xvar": "weight",
+                                     "options": {"msize": raw}}])
+        assert _marker(fig) == _marker(fig0)
+        assert not [n for n in notes if "symbolsize" in n], notes
+        assert notes.count("dash: msize(%s) is not a recognised size; "
+                           "using the scheme's default." % raw) == 1, notes
+
 
 # ===========================================================================
 # repeat: a note once a by() panel and once a twoway plot
