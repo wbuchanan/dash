@@ -1442,6 +1442,9 @@ and now matches Stata.
   the right ends that far in, as twoway places them: 2.2% of the graph's
   smaller side under economist, 0.6% under s2color. dash drew each at the
   plot region's edge, about 8 px from twoway's at 384 px under economist.
+- Fixed (D80 batch 15): economist's subtitle starts at the top of its row,
+  its margin all below it, as twoway draws it; dash centred it in its row,
+  6.5 px lower at 384 px.
 
 ### New in WP-51
 

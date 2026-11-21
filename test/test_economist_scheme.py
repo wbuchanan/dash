@@ -696,7 +696,8 @@ def _chrome_room(mode, go):
 
 # ---------------------------------------------------------------------------
 # S3 batch 15: a left- or right-placed title, subtitle or caption starts its
-# text box's margin in from its end
+# text box's margin in from its end, and the subtitle's row has its margin
+# below it, none above
 # ---------------------------------------------------------------------------
 
 _BANDS = _TRUTH["band"]
@@ -856,6 +857,124 @@ class TestTheBandsInset:
                     x = p["texts"][k]["x"]
                     assert x - p["frame"][0] == pytest.approx(
                         inset, abs=1.0), (case, w, k, inset, p)
+
+
+class TestTheSubtitleRow:
+    """twoway's subtitle box under economist has no margin above and 4.0
+    units below (economist_truth.json N_sub_pr: the row is the size plus
+    4.0 units from the graph margin to the plot region, the baseline 0.699
+    of the size below the row's top; under the title, N_title_sub_pr,
+    B_wide, B_tall); dash split the room above and below its text, so its
+    baseline was 20.0 px down at 384 px against twoway's 10.3."""
+
+    def test_twoways_row(self):
+        """The fixture: the subtitle's row is its size plus 4.0 units
+        below, its text at the row's top."""
+        N = _TRUTH["note"]
+        sub, none = N["N_sub_pr"], N["N_none_pr"]
+        u, t = _unit(sub), sub["subtitle_text"]
+        top = none["plotregion"][1]
+        assert sub["plotregion"][1] - top == pytest.approx(
+            t["size"] + 4.0 * u, abs=0.05)
+        assert t["y"] - top == pytest.approx(
+            dr._DASH_TW_BASELINE_EM * t["size"], abs=0.1)
+        for c in (N["N_title_sub_pr"], _BANDS["B_wide"], _BANDS["B_tall"]):
+            u, tt, st = _unit(c), c["title_text"], c["subtitle_text"]
+            # The title's row: its size and 2.2 units a side.
+            row = c["plotregion"][1] if c is N["N_title_sub_pr"] else None
+            t_foot = (tt["y"] - dr._DASH_TW_BASELINE_EM * tt["size"]
+                      + tt["size"] + 2.2 * u)
+            assert st["y"] - t_foot == pytest.approx(
+                dr._DASH_TW_BASELINE_EM * st["size"], abs=0.15), c
+            if row is not None:
+                assert row - t_foot == pytest.approx(
+                    st["size"] + 4.0 * u, abs=0.1)
+
+    def test_title_rows(self):
+        """_dash_title_rows: margins of 0 above and 4.0 units below give a
+        standoff of 0 and the room as the padding's bottom; more above than
+        below the rest as the padding's top; equal margins, and no room,
+        leave the standoff alone."""
+        from bokeh.models import Title
+        ex = dr._DASH_TITLE_LINE_EXCESS * 11.0 * 4.0 / 3.0
+        want = 4.0 * _U - ex
+        m = Title(text="S", standoff=13)
+        dr._dash_title_rows(m, [2.2, 2.2, 4.0, 0.0], 11.0, want)
+        assert (m.standoff, m.padding) == (0, {
+            "left": 0, "right": 0, "top": 0, "bottom": round(want)})
+        # All above: the text starts the whole room down (the top margin
+        # less half the excess is more than the room, so the room).
+        up = Title(text="S", standoff=13)
+        dr._dash_title_rows(up, [2.2, 2.2, 0.0, 4.0], 11.0, want)
+        assert (up.standoff, up.padding) == (0, {
+            "left": 0, "right": 0, "top": round(want), "bottom": 0})
+        more = Title(text="S", standoff=13)
+        dr._dash_title_rows(more, [2.2, 2.2, 1.0, 3.0], 11.0, want)
+        top = 3.0 * _U - ex / 2.0
+        assert more.standoff == round(2 * (want - top))
+        assert more.padding == {"left": 0, "right": 0, "bottom": 0,
+                                "top": round(want) - more.standoff}
+        for rel, w in (([2.2, 2.2, 2.2, 2.2], 13.4), ([0, 0, 4.0, 0], 0.0)):
+            same = Title(text="S", standoff=13)
+            dr._dash_title_rows(same, rel, 11.0, w)
+            assert (same.standoff, same.padding) == (13, 0), rel
+
+    @pytest.mark.parametrize("mode", MODES)
+    def test_model(self, mode):
+        """The subtitle's text starts at its row's top (its padding's top
+        and half its standoff: none) and its row, as BokehJS sizes it, is
+        twoway's at the 4-inch reference within 1 px; alone and under the
+        title."""
+        for go in ({"subtitle": '"S"'}, {"title": '"T"', "subtitle": '"S"'}):
+            m = _texts(_sfig(mode, go))["subtitle"]
+            t, b = _pad_tb(m)
+            assert t + m.standoff / 2.0 == pytest.approx(0, abs=0.5), \
+                (go, m.padding, m.standoff)
+            size = dr.OptionTranslator.css_to_pt(m.text_font_size) \
+                * dr.OptionTranslator.PX_PER_PT
+            assert _line_box(m) + t + b + m.standoff == pytest.approx(
+                size + 4.0 * _U, abs=1.0), (go, m.padding, m.standoff)
+
+    @pytest.mark.release
+    @pytest.mark.parametrize("mode", MODES)
+    def test_pixels(self, mode):
+        """In Chrome at 384, 600 and 1000 px: alone, the subtitle's text
+        box starts at the canvas's top and the frame starts twoway's row
+        below it (within 1.5 px); under the title, its text box starts
+        where the title's row ends (twoway's, within 1.5 px), and the frame
+        where twoway's does within 2.5 px.  Its
+        baseline stays BokehJS's line box's ascent below that top (0.92
+        of the size where twoway's is 0.699, D89)."""
+        import bokeh
+        N = _TRUTH["note"]
+        top0 = N["N_none_pr"]["plotregion"][1]
+        # BokehJS 3.8 lays every Title row 2 px deeper than 3.9, above its
+        # text (D88, as TestTheBandWithoutATitle.test_pixels; measured
+        # 21nov2026: the subtitle's text 2 px down alone, 4 under the
+        # title, the frame as much lower).  The values are twoway's under
+        # 3.9.
+        old = tuple(int(v) for v in bokeh.__version__.split(".")[:2]) \
+            < (3, 9)
+        extra = 2.0 if old else 0.0
+        alone = _chrome_texts(mode, {"subtitle": '"S"'})
+        under = _chrome_texts(mode, {"title": '"T"', "subtitle": '"S"'})
+        for w in _WIDTHS:
+            a, b = alone[w], under[w]
+            assert a["errors"] == [] and b["errors"] == [], (w, a, b)
+            assert a["texts"]["subtitle"]["y"] - extra == pytest.approx(
+                0, abs=1), (w, a)
+            assert a["frame"][1] - extra == pytest.approx(
+                _tw_px(N["N_sub_pr"]["plotregion"][1] - top0, w),
+                abs=1.5), (w, a)
+            ts = N["N_title_sub_pr"]
+            foot = _tw_px(N["N_title_pr"]["plotregion"][1] - top0, w)
+            assert b["texts"]["subtitle"]["y"] - 2 * extra == \
+                pytest.approx(foot, abs=1.5), (w, foot, b)
+            # The two rows' whole px leave the frame 1.2 to 2.3 px high
+            # (68, 107 and 181 against twoway's 69.96, 109.3 and 182.2;
+            # measured 21nov2026, as before this batch): D89.
+            assert b["frame"][1] - 2 * extra == pytest.approx(
+                _tw_px(ts["plotregion"][1] - top0, w), abs=2.5), (w, b)
 
 
 #: In Chrome: each figure's frame [left, top, width, height], its canvas

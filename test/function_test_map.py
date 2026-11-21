@@ -1350,6 +1350,7 @@ FUNCTIONS = {
  '_dash_band_note_room': 'test/test_economist_scheme.py::TestTheBandHoldsBoth::test_model',
  '_dash_pad_sides': 'test/test_economist_scheme.py::TestTheBandHoldsBoth::test_pad_sides',
  '_dash_note_box_room': 'test/test_economist_scheme.py::TestTheBandWithoutATitle::test_note_box_room',
+ '_dash_title_rows': 'test/test_economist_scheme.py::TestTheSubtitleRow::test_title_rows',
  '_dash_title_inset': 'test/test_economist_scheme.py::TestTheBandsInset::test_title_inset',
  '_dash_textbox_margin_rel': 'test/test_textbox_placement.py::TestSpan::test_the_text_box_margin_is_read_relative',
  '_dash_textbox_style': 'test/test_textbox_placement.py::TestBox::test_box_props',

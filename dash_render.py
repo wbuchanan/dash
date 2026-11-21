@@ -67705,8 +67705,45 @@ def _dash_title_standoffs(fig):
         m.standoff = max(0, int(round(want + float(extra or 0))))
         if own or extra is not None or getattr(fig, "_dash_by_graph", False):
             continue
+        _dash_title_rows(m, rel, pt, want)
         _dash_title_inset(fig, m, rel)
     _dash_band_note_room(fig)
+
+
+def _dash_title_rows(m, rel, pt, want):
+    """Put a title-family Title's text where its text box's top and bottom
+    margins put it in its row (S3 batch 15).
+
+    twoway's box is the text's size plus its margin above and its margin
+    below, the text between them (economist_truth.json N_sub_pr:
+    economist's subheading box has none above and 4.0 units below, so the
+    subtitle's text starts at its row's top, its baseline 42.32 of 1584
+    down; N_title_sub_pr, B_wide, B_tall under the title).  BokehJS starts
+    a Title's text its padding's top and half its standoff into its row,
+    so the standoff *want* (the margins less the line box's excess,
+    :func:`_dash_title_standoffs`) alone centres it.  Where the margins
+    differ the text starts the top margin less half the excess down (0 at
+    least, as :func:`_dash_note_box_room` splits it): a standoff of twice
+    that and the rest as the padding's bottom, or, with more room above
+    than below, the rest as the padding's top; the row stays *want* plus
+    the line box.  A box whose margins are equal keeps the standoff alone.
+    Before: economist's subtitle sat 6.5 px down its row at 384 px, its
+    baseline 20.0 px down against twoway's 10.3."""
+    T = OptionTranslator
+    if abs(float(rel[3]) - float(rel[2])) < 1e-9 or not want > 0:
+        return
+    ex = _DASH_TITLE_LINE_EXCESS * pt * T.PX_PER_PT
+    top = min(max(0.0, float(rel[3]) * T.PT_PER_RS * T.PX_PER_PT - ex / 2.0),
+              want)
+    room = int(round(want))
+    if 2.0 * top <= want:
+        so = min(room, int(round(2.0 * top)))
+        ptop, pbot = 0, room - so
+    else:
+        so = min(room, int(round(2.0 * (want - top))))
+        ptop, pbot = room - so, 0
+    m.standoff = so
+    m.padding = {"left": 0, "right": 0, "top": ptop, "bottom": pbot}
 
 
 def _dash_title_inset(fig, m, rel):
@@ -87877,8 +87914,8 @@ class ServerAppBuilder:
                     # batch 5: the row an in-band note gives back.
                     _dash_title_standoffs, _dash_band_note_room,
                     _dash_pad_sides,
-                    # S3 batch 15: the text's inset in its box's margins.
-                    _dash_title_inset,
+                    # S3 batch 15: the text's place in its box's margins.
+                    _dash_title_rows, _dash_title_inset,
                     _dash_outline_border,
                     _dash_frame_borders, _dash_frame_sizes,
                     _dash_apply_frame_aspect, _dash_overhangs, _dash_fxy_size,
