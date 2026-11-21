@@ -49,9 +49,11 @@ the comparison against SCALE_FRAME_KNOWN.
 # legend: the bottom stack's tick lengths, standoffs and the legend's
 # margin, padding and key height are whole px (Bokeh Int), rounded from
 # the scaled values (2.5 to 2, 3.75 to 4, 7.5 to 8), where twoway's are not.
-SCALE_FRAME_KNOWN = {
-    "B:bottom:linear": "LT-6 (residual)",  # twoway residual 0.04 / dash 1.86 px (20nov2026)
-}
+# S3 batch 11 (21nov2026): each side's whole-px sizes carry their
+# roundings' remainders outward (_dash_stack_px), so the stack's total is
+# its scaled total to the pixel and B:bottom is linear.
+# 1 -> 0 rows: B:bottom:linear (twoway residual 0.04 / dash 1.86 px) gone.
+SCALE_FRAME_KNOWN = {}
 
 SCALE_FRAME_DELIBERATE = {}
 

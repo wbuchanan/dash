@@ -31642,6 +31642,132 @@ def _dash_scale_columns(sources, factor):
         src._dash_scaled = factor
 
 
+def _dash_stack_px(fig, factor, keep=None):
+    """The whole-px sizes across each side of *fig*'s frame under scale()'s
+    *factor* (S3 batch 11), as ``{(id(model), prop): value}`` for
+    :func:`_dash_apply_scale` to write.  Bokeh draws a tick length, a
+    standoff, a padding and a margin in whole px, so each rounded alone
+    drew a side up to 2 px off its scaled total (command B's bottom at
+    scale(0.75) and scale(1.5): 4 + 4 px of tick and label standoff for
+    3.75 + 3.75, a legend margin and padding of 4 for 3.75, each twice),
+    where twoway's side is linear in the factor (scale_frame_truth.json).
+    Here each side's sizes, from the frame outward as BokehJS stacks its
+    panels -- an axis's tick (the longer of its major and minor ticks),
+    label standoff and title standoff; a legend's margin (drawn twice) and
+    its padding across the side; a title's padding across it and its
+    standoff; the figure's own title last -- are each their scaled value
+    rounded down or up, whichever brings the drawn total so far nearer the
+    scaled total so far, so a side is its scaled total to half a px (a px
+    when its last size is drawn twice); a padding equal on the side's two
+    edges stays equal.  A side's first size is rounded as before.  A size that draws nothing across the
+    side (a hidden panel's, an axis title's standoff with no title) is left
+    out, and so are the models whose ids *keep* holds."""
+    from bokeh.models import Axis, Legend, Title
+    T = OptionTranslator
+    out = {}
+
+    def shown(m, prop):
+        fs = getattr(m, prop, None)
+        return (T.css_to_pt(fs.get("value") if isinstance(fs, dict) else fs)
+                or 0) > 0
+
+    def num(v):
+        return (isinstance(v, (int, float)) and not isinstance(v, bool)
+                and math.isfinite(float(v)))
+
+    for side in ("above", "below", "left", "right"):
+        across = "tb" if side in ("above", "below") else "lr"
+        models = list(getattr(fig, side, None) or ())
+        own = getattr(fig, "title", None)
+        if isinstance(own, Title) and own not in models and getattr(
+                fig, "title_location", None) == side:
+            models.append(own)
+        state = {"exact": 0.0, "drawn": 0}
+
+        def take(x, mult=1, neg=False, least=0):
+            """The whole px for a size of *x* px drawn *mult* times, its
+            part of the drawn total at least *least* px."""
+            want = (state["exact"] + mult * x - state["drawn"]) / mult
+            v = min(math.ceil(x), max(math.floor(x), int(round(want))))
+            if not neg:
+                v = max(0, v)
+            state["exact"] += mult * x
+            state["drawn"] += max(mult * v, least)
+            return v
+
+        for m in models:
+            if (keep and id(m) in keep) or not getattr(m, "visible", True):
+                continue
+            if isinstance(m, Axis):
+                if getattr(m, "fixed_location", None) is not None:
+                    continue
+                mj, mn = m.major_tick_out, m.minor_tick_out
+                if num(mj) and num(mn):
+                    # BokehJS's tick extent is the longer tick's; the
+                    # other is rounded alone.
+                    big, small = (("major_tick_out", "minor_tick_out")
+                                  if mj >= mn else
+                                  ("minor_tick_out", "major_tick_out"))
+                    plain = max(0, int(round(getattr(m, small) * factor)))
+                    out[(id(m), big)] = take(getattr(m, big) * factor,
+                                             least=plain)
+                if shown(m, "major_label_text_font_size") and num(
+                        m.major_label_standoff):
+                    out[(id(m), "major_label_standoff")] = take(
+                        m.major_label_standoff * factor)
+                if str(m.axis_label or "") != "" and shown(
+                        m, "axis_label_text_font_size") and num(
+                        m.axis_label_standoff):
+                    out[(id(m), "axis_label_standoff")] = take(
+                        m.axis_label_standoff * factor)
+            elif isinstance(m, Legend):
+                if not [it for it in m.items if list(it.renderers or ())]:
+                    continue
+                if num(m.margin):
+                    out[(id(m), "margin")] = take(m.margin * factor, 2)
+                pad = m.padding
+                if num(pad):
+                    out[(id(m), "padding")] = take(pad * factor, 2)
+                elif isinstance(pad, (tuple, list)) and len(pad) == 4 \
+                        and all(num(x) for x in pad):
+                    # (left, right, top, bottom), Bokeh 3.8 and 3.9.
+                    i, j = (2, 3) if across == "tb" else (0, 1)
+                    new = [max(0, int(round(x * factor))) for x in pad]
+                    if pad[i] == pad[j]:
+                        # Equal sides stay equal: the keys stay centred.
+                        new[i] = new[j] = take(pad[i] * factor, 2)
+                    else:
+                        new[i], new[j] = (take(pad[i] * factor),
+                                          take(pad[j] * factor))
+                    out[(id(m), "padding")] = tuple(new)
+            elif isinstance(m, Title):
+                if str(m.text or "") == "":
+                    continue
+                pad = m.padding
+                if num(pad):
+                    out[(id(m), "padding")] = take(pad * factor, 2)
+                elif isinstance(pad, dict) and pad and set(pad) <= {
+                        "left", "right", "top", "bottom"} and all(
+                        num(x) for x in pad.values()):
+                    new = {k: max(0, int(round(x * factor)))
+                           for k, x in pad.items()}
+                    t, b = pad.get("top", 0), pad.get("bottom", 0)
+                    if t == b and ("top" in pad or "bottom" in pad):
+                        # Equal sides stay equal: the text stays centred
+                        # in its box.
+                        v = take(t * factor, 2)
+                        new.update(top=v, bottom=v)
+                    elif t != b:
+                        for k in ("top", "bottom"):
+                            if k in pad:
+                                new[k] = take(pad[k] * factor)
+                    out[(id(m), "padding")] = new
+                if num(m.standoff):
+                    out[(id(m), "standoff")] = take(
+                        m.standoff * factor, neg=m.standoff < 0)
+    return out
+
+
 def _dash_apply_scale(fig, factor, keep=None):
     """twoway's scale(#) (WP-31 D5): every drawn size of *fig* -- text,
     markers, line widths, tick lengths, standoffs, paddings and the legend's
@@ -31663,6 +31789,8 @@ def _dash_apply_scale(fig, factor, keep=None):
     fig._dash_scale = factor
     from bokeh.models import (Axis, Grid, Title, Label, LabelSet, Legend,
                               Span, ColorBar, GlyphRenderer, Arrow)
+    # S3 batch 11: each side's whole px carry their roundings outward.
+    stack = _dash_stack_px(fig, factor, keep)
 
     def css(m, *props):
         for p in props:
@@ -31680,7 +31808,9 @@ def _dash_apply_scale(fig, factor, keep=None):
     def whole(m, *props):
         for p in props:
             v = getattr(m, p, None)
-            if isinstance(v, (int, float)) and not isinstance(v, bool):
+            if (id(m), p) in stack:
+                setattr(m, p, stack[(id(m), p)])
+            elif isinstance(v, (int, float)) and not isinstance(v, bool):
                 setattr(m, p, max(0, int(round(v * factor))))
             elif isinstance(v, (tuple, list)) and v and all(
                     isinstance(x, (int, float)) and not isinstance(x, bool)
@@ -31720,7 +31850,9 @@ def _dash_apply_scale(fig, factor, keep=None):
             # gives back is a negative one (S3 batch 5,
             # _dash_band_note_room); every other standoff is 0 or more.
             so = getattr(m, "standoff", None)
-            if isinstance(so, (int, float)) and not isinstance(so, bool):
+            if (id(m), "standoff") in stack:
+                m.standoff = stack[(id(m), "standoff")]
+            elif isinstance(so, (int, float)) and not isinstance(so, bool):
                 m.standoff = int(round(so * factor))
         elif isinstance(m, Legend):
             # The key gap (label_standoff) and the row or column gap
@@ -86410,6 +86542,8 @@ class ServerAppBuilder:
                     _dash_scale_columns, _dash_apply_scale, _dash_frame_aspect,
                     # S3 batch 3: bmargin()'s move under scale().
                     _dash_legend_bm_scale,
+                    # S3 batch 11: each side's whole px under scale().
+                    _dash_stack_px,
                     # WP-45 VF-4 residual: twoway's title room; S3
                     # batch 5: the row an in-band note gives back.
                     _dash_title_standoffs, _dash_band_note_room,

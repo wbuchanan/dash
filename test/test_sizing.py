@@ -25,6 +25,7 @@ Every expectation is twoway's measured value or the rule it implies.
 """
 import itertools
 import json
+import math
 import os
 import re
 import sys
@@ -198,6 +199,60 @@ class TestScale:
         for raw, want in (("1.5", 1.5), ("0", 0.0), ("", None), ("1", None),
                           ("x", None), ("-1", None), ("inf", None)):
             assert dr._dash_scale_factor({"scale": raw}) == want, raw
+
+
+class TestScaleStack:
+    """S3 batch 11 (BUGS.md "Under scale(2), twoway widens the plot column
+    leftward for a legend wider than the plot; dash's plot region keeps
+    its linear inset"): twoway's side of the plot is linear in scale()'s
+    factor (scale_frame_truth.json B, the bottom 88.01 px a unit, its
+    largest residual 0.01 px); Bokeh draws the sizes across it in whole
+    px, each of which was rounded alone, so command B's bottom (an axis,
+    a legend and a note) was 3 px under its scaled total at scale(0.5)
+    and 1.5 over at scale(0.75).  Each is now rounded down or up so the
+    side is its scaled total to half a px."""
+
+    def _side(self, k):
+        from bokeh.models import Legend, LegendItem, Title
+        from bokeh.plotting import figure
+        f = figure(x_axis_label="X")
+        r = f.scatter([1, 2], [2, 3])
+        ax = f.xaxis[0]
+        ax.major_tick_out, ax.minor_tick_out = 5, 4
+        ax.major_label_standoff, ax.axis_label_standoff = 5, 1
+        lg = Legend(items=[LegendItem(label="a", renderers=[r])],
+                    margin=5, padding=5)
+        f.add_layout(lg, "below")
+        note = Title(text="N", standoff=3, padding=0)
+        f.add_layout(note, "below")
+        dr._dash_apply_scale(f, k)
+        return ax, lg, note
+
+    @pytest.mark.parametrize("k", (0.5, 0.75, 1.5, 2.0))
+    def test_a_side_is_its_scaled_total(self, k):
+        ax, lg, note = self._side(k)
+        got = (ax.major_tick_out + ax.major_label_standoff
+               + ax.axis_label_standoff + 2 * lg.margin + 2 * lg.padding
+               + note.standoff)
+        assert abs(got - k * 34) <= 0.5, (k, got)
+        for v, base in ((ax.major_tick_out, 5), (ax.minor_tick_out, 4),
+                        (ax.major_label_standoff, 5),
+                        (ax.axis_label_standoff, 1), (lg.margin, 5),
+                        (lg.padding, 5), (note.standoff, 3)):
+            assert math.floor(base * k) <= v <= math.ceil(base * k), (k, v)
+
+    def test_the_first_size_and_a_hidden_one(self):
+        """A side's first size is rounded alone, as before; an axis
+        title's standoff with no title takes no part."""
+        from bokeh.plotting import figure
+        f = figure()
+        ax = f.xaxis[0]
+        ax.major_tick_out, ax.major_label_standoff = 5, 5
+        ax.axis_label_standoff = 1
+        got = dr._dash_stack_px(f, 1.5)
+        assert got[(id(ax), "major_tick_out")] == 8
+        assert got[(id(ax), "major_label_standoff")] == 7
+        assert (id(ax), "axis_label_standoff") not in got
 
 
 class TestScaleHoldsAcrossAMove:

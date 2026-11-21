@@ -1294,6 +1294,14 @@ and now matches Stata.
   right margin about 14 px narrow. A graph at its `xsize()`/`ysize()` size
   is matched to twoway's size too; it was exported at its own size and
   fitted into twoway's box.
+- Fixed in part (D80 batch 11): under `scale()`, the tick lengths, gaps,
+  paddings and legend margin on each side of the plot, which are drawn in
+  whole pixels, are rounded together, so each side is its scaled size to
+  the nearest pixel and the room below a graph with a legend under it grows
+  in a straight line with `scale()`, as twoway's does; each was rounded
+  alone, up to 3 pixels off. Still open: under a legend wider than the
+  plot, a second y axis's title is drawn inside the graph region, about 20
+  pixels left of twoway's place in its margin.
 
 ### New in WP-51
 
