@@ -56682,7 +56682,7 @@ def _dash_rarea_closing(fig, r1, r2, renderers=()):
     from bokeh.models import CustomJSExpr, Segment
     if getattr(r1, "_dash_closing", None) is not None:
         return None
-    g1, g2 = r1.glyph, r2.glyph
+    g2 = r2.glyph
 
     def specs(r):
         done = getattr(r, "_dash_stroke_ring", None)
@@ -62482,7 +62482,7 @@ _DASH_TOOLBAR_OVERLAY_CSS = (
 _DASH_TOOLBAR_RERENDER_SCRIPT = (
     "<script>(function () {\n"
     "  if (typeof ResizeObserver !== \"function\") return;\n"
-    "  var root = document.documentElement, seen = new WeakSet(), tries = 0;\n"
+    "  var root = document.documentElement, seen = new WeakSet(), views = new WeakMap(), tries = 0;\n"
     "  var bare = function (t) {\n"
     "    var items = t._items || [];\n"
     "    for (var i = 0; i < items.length; i++)\n"
@@ -62493,7 +62493,7 @@ _DASH_TOOLBAR_RERENDER_SCRIPT = (
     "    requestAnimationFrame(function () {\n"
     "      if (root.clientWidth === 0) return;\n"
     "      for (var e of entries) {\n"
-    "        var t = e.target.__dash_toolbar;\n"
+    "        var t = views.get(e.target);\n"
     "        if (t && e.target.isConnected && bare(t)) { t.render(); t.r_after_render(); }\n"
     "      }\n"
     "    });\n"
@@ -62505,7 +62505,7 @@ _DASH_TOOLBAR_RERENDER_SCRIPT = (
     "      done.add(v);\n"
     "      if (v.model && v.model.type === \"Toolbar\" && v.el) {\n"
     "        n += 1;\n"
-    "        if (!seen.has(v)) { seen.add(v); v.el.__dash_toolbar = v; ro.observe(v.el); }\n"
+    "        if (!seen.has(v)) { seen.add(v); views.set(v.el, v); ro.observe(v.el); }\n"
     "      }\n"
     "      if (typeof v.children === \"function\") for (var c of v.children()) walk(c);\n"
     "      if (v.toolbar_view) walk(v.toolbar_view);\n"

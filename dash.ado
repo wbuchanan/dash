@@ -2677,7 +2677,8 @@ program define _dash_fold_drawn, sclass
     // labels in the list or none, and not written (D80
     // batch 7; note_repeat_truth.json layout: bogus, t and BOTTOM in
     // vertical_text, bogus, l and Right in horizontal).
-    local _fd_imm = inlist("`ptype'", "scatteri", "pci", "pcarrowi")
+    local _fd_immt scatteri pci pcarrowi
+    local _fd_imm : list ptype in _fd_immt
     // The label layout without labels (D80 batch 1): twoway draws the
     // same picture with it on every type but contour, where any plot
     // option strokes an outline differently (noted_option_truth.json
@@ -2714,7 +2715,8 @@ program define _dash_fold_drawn, sclass
     if "`ptype'" != "contour" local _fd_put "`_fd_put' zvarlabel"
     if "`ptype'" != "bar" local _fd_put "`_fd_put' bartype"
     if "`ptype'" == "contourline" local _fd_put "`_fd_put' numkeys"
-    if `ny' < 2 & !inlist("`ptype'", "kdensity", "lpolyci") local _fd_put "`_fd_put' omitanymiss"
+    local _fd_oam kdensity lpolyci
+    if `ny' < 2 & !`: list ptype in _fd_oam' local _fd_put "`_fd_put' omitanymiss"
     local _fd_ci lfitci qfitci lpolyci fpfitci
     if !`: list ptype in _fd_ci' local _fd_put "`_fd_put' below"
     mata: _fd_keep = J(1, 0, "")
@@ -8210,7 +8212,8 @@ program define _dash_process_segment, rclass
         if "`_rc_kind'" == "literal" local _rc_drawn "`_rc_target'"
         if "`_rc_gen'" == "1" & inlist("`_rc_kind'", "base", "ts", "", "range2yx", "literal") & inlist("`_rc_drawn'", "bar", "rbar", "pcarrow", "pcbarrow") {
             _dash_recast_s typesfx generic
-            if inlist("`ptype'", "bar", "rbar") {
+            local _rg_bars bar rbar
+            if `: list ptype in _rg_bars' {
                 mata: _rg_t = _dash_opt_tokens(st_local("opts_raw"))
                 mata: st_local("_rg_n", strofreal(cols(_rg_t)))
                 local _rg_bad ""
