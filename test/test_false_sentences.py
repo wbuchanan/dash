@@ -279,11 +279,16 @@ def _named_section(resolution, names):
 def _residual_titles():
     """{GAPS4 id: residual title} for every Partly Tracked line of a closed
     WP (GAPS4_CLOSED_WPS) or of WP-48."""
+    return _residual_titles_in(_root("GAPS4.md"))
+
+
+def _residual_titles_in(text):
+    """_residual_titles over a GAPS4.md text."""
     out = {}
     wps = set(T.GAPS4_CLOSED_WPS) | {"WP-48"}
     for m in re.finditer(
             r"^- \*\*(\S+) Tracked:\*\* Partly closed in (WP-\d+) .*"
-            r"\(BUGS\.md \"([^\"]+)\"\)\.\s*$", _root("GAPS4.md"), re.M):
+            r"\(BUGS\.md \"([^\"]+)\"\)\.\s*$", text, re.M):
         if m.group(2) in wps and m.group(1) not in T.GAPS4_OPEN:
             out[m.group(1)] = m.group(3)
     return out
@@ -332,7 +337,12 @@ class TestHR07:
         # one by design: it is tracked as an open entry, never dropped.
         by_title = {e["title"]: e for e in _entries()}
         residuals = _residual_titles()
-        assert residuals, "no Partly Tracked line was read"
+        # Flipped: GAPS4 had a Partly row until LT-6 closed (D80 batch
+        # 15, commit c072751f, 21nov2026); none is left, so the reader
+        # is checked on a line of the form instead.
+        assert _residual_titles_in(
+            "- **LT-6 Tracked:** Partly closed in WP-43 (section 43-03, "
+            "commit 627dc81): x; open: y (BUGS.md \"T\").") == {"LT-6": "T"}
         for gid, title in sorted(residuals.items()):
             e = by_title.get(title)
             if e is None:
