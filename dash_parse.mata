@@ -44,10 +44,11 @@
 *!       a backtick, dollar sign, double quote or control character is
 *!       skipped.
 *!
-*!   _dash_scheme_lacks(path, shipped, depth)
-*!       1 when a scheme file and its #include chain hold none of the four
-*!       style keys twoway's graph reads first and include no scheme Stata
-*!       ships, so twoway refuses it (S3 batch 6, D80); else 0.
+*!   _dash_scheme_say(path, shipped)
+*!       1 when twoway refuses a scheme file and its #include chain, after
+*!       printing the notes it prints first (S3 batches 6 and 8, D80); else
+*!       0.  _dash_scheme_refusal finds them, with _dash_sch_read,
+*!       _dash_sch_safe, _dash_sch_named, _dash_sch_get and _dash_sch_sub.
 *!
 *!   _dash_text_args(nlead, ntail, optnum)
 *!       A program's `0' read by value: its first nlead and last ntail
@@ -1057,40 +1058,101 @@ string scalar _dash_scheme_dirs_json()
     return("[" + out + "]")
 }
 
-// _dash_scheme_lacks(path, shipped, depth) -- whether twoway refuses the
-// scheme file at path (S3 batch 6, D80; test/fixtures/
-// marker_fidelity_truth.json K01-K13).
+// _dash_scheme_refusal(path, shipped, notes) -- whether twoway refuses the
+// scheme file at path, and the notes it prints first (S3 batches 6 and 8,
+// D80; test/fixtures/marker_fidelity_truth.json K01-K52).
 //
-// twoway's graph looks up graphstyle graph, then the class default
-// graphstyle (a two-word line), then plotregionstyle twoway and the class
-// default plotregionstyle; a scheme with none of the four -- "color p1
-// navy" alone, a comment alone, graphsize x and y, seriesstyle p1, or an
-// #include of such a file -- prints the four "not found in scheme" notes
-// and stops, "option seriesid() not allowed", r(198), on every plot type
-// and once for several plots.  The file is read as the renderer reads it:
-// a line's words split on blanks, a quoted word one word, a line starting
-// * or // a comment.  An #include of a scheme Stata ships (shipped, the
-// names _dash_shipped_schemes lists), of a name findfile does not find (or
-// a path), which Stata reads as s2color, or nested 32 files deep, is a
-// whole scheme: 0.  A file that cannot be opened or holds more than
-// 1,048,576 bytes, which the renderer does not read, is 0.  A scheme that
-// holds one of the keys but not the rest twoway also refuses, after other
-// notes (K04, K08, K09, K11); dash draws it.  Returns 1 or 0.
-real scalar _dash_scheme_lacks(string scalar path, string scalar shipped,
-                               real scalar depth)
+// twoway looks a key up as "class id", then the class default (a
+// two-word line "class value"); a key with no line prints "(note:  class
+// id not found in scheme, default attributes used)", a value no style has
+// "named style value not found in class class", and a class default with
+// no line "class not found in scheme".  Its graph reads graphstyle graph;
+// the style default reads, in order, the 22 keys of _dash_sch_sub, the
+// last plotregionstyle graph, and numstyle pcycle (quietly; numstyle p
+// too); then plotregionstyle twoway, whose style twoway reads areastyle
+// twoway_plotregion and twoway_iplotregion.  A style's keys are read
+// once a graph (K22, K47).  The graph stops, "option seriesid() not
+// allowed", r(198), when graphstyle graph resolves to no style, or to
+// default with pcycle missing, 0 or less, or no number (K01-K32, K38-K47);
+// with pcycle a number above 0 it goes on and refuses later in other
+// words (K19, K21), which dash does not know, so dash draws it.  The file
+// is read as the renderer reads it (a line's words split on blanks, * and
+// // comments); an #include of a shipped scheme or of a name nothing
+// resolves (read as s2color) sets every key, so only a pcycle line after
+// it can refuse (K14-K18: 0 or less silently, no number with two notes,
+// 1.5 drawn).  A file that cannot be opened, over 1,048,576 bytes, or 32
+// includes deep is not refused.  Returns 1 when twoway refuses, with
+// notes its notes' texts in order.
+real scalar _dash_scheme_refusal(string scalar path, string scalar shipped,
+                                 string colvector notes)
+{
+    transmorphic A, seen
+    real scalar  cp, pc
+    string scalar g, p, v
+
+    notes = J(0, 1, "")
+    A = asarray_create()
+    cp = 0
+    if (_dash_sch_read(path, tokens(shipped), 0, A, cp) < 0) return(0)
+    v = asarray_contains(A, "numstyle pcycle") ? asarray(A, "numstyle pcycle") :
+        (asarray_contains(A, "numstyle p") ? asarray(A, "numstyle p") : "")
+    // pc: 1 a number above 0 (or a named numstyle), 0 none, 0 or less;
+    // 2 no number, which twoway notes as two named styles (K14, K15)
+    pc = strtoreal(v) < . ? (strtoreal(v) > 0) :
+         (v == "" ? 0 : (_dash_sch_named("numstyle", v) ? 1 : 2))
+    if (cp) {
+        if (v == "" | pc == 1) return(0)
+        if (pc == 2) notes = ("named style " + v + " not found in class numstyle, default attributes used") \
+                             "named style 1 not found in class numstyle, default attributes used"
+        return(1)
+    }
+    seen = asarray_create()
+    g = _dash_sch_get(A, "graphstyle", "graph", notes)
+    if (g != "") {
+        if (g != "default") return(0)
+        _dash_sch_sub(A, "graphstyle", g, notes, seen)
+        if (pc == 1) return(0)
+        if (pc == 2) notes = notes \ ("named style " + v + " not found in class numstyle, default attributes used") \
+                             "named style 1 not found in class numstyle, default attributes used"
+    }
+    p = _dash_sch_get(A, "plotregionstyle", "twoway", notes)
+    if (p != "") _dash_sch_sub(A, "plotregionstyle", p, notes, seen)
+    return(1)
+}
+
+// _dash_scheme_say(path, shipped) -- _dash_scheme_refusal's notes
+// printed as twoway prints them (_dash_note); 1 when twoway refuses.
+real scalar _dash_scheme_say(string scalar path, string scalar shipped)
+{
+    string colvector notes
+    real scalar      i, r
+
+    r = _dash_scheme_refusal(path, shipped, notes)
+    if (r) for (i = 1; i <= rows(notes); i++) _dash_note(notes[i], "", "")
+    return(r)
+}
+
+// _dash_sch_read(path, shipped, depth, A, cp) -- a scheme file's lines
+// into A, "class id" and the class default "class" to the value, a later
+// line over an earlier one; an #include is read in place, and one of a
+// shipped scheme or of a name findfile does not find (or a path) clears A
+// and sets cp, as the whole scheme it stands for.  -1 when the file
+// cannot be read (missing, over 1,048,576 bytes, 32 deep), else 0.
+real scalar _dash_sch_read(string scalar path, string rowvector shipped,
+                           real scalar depth, transmorphic A, real scalar cp)
 {
     real scalar      fh, size, n
     string scalar    line, nm, base, ff
     string rowvector t
 
-    if (depth >= 32) return(0)
+    if (depth >= 32) return(-1)
     fh = _fopen(path, "r")
-    if (fh < 0) return(0)
+    if (fh < 0) return(-1)
     fseek(fh, 0, 1)
     size = ftell(fh)
     if (size > 1048576) {
         fclose(fh)
-        return(0)
+        return(-1)
     }
     fseek(fh, 0, -1)
     n = 0
@@ -1104,35 +1166,114 @@ real scalar _dash_scheme_lacks(string scalar path, string scalar shipped,
             nm = strtrim(substr(line, 9, .))
             base = strlower(nm)
             if (substr(base, -7, .) == ".scheme") base = substr(base, 1, strlen(base) - 7)
-            if (anyof(tokens(shipped), base)) {
-                fclose(fh)
-                return(0)
-            }
             ff = ""
-            if (!strpos(nm, "/") & !strpos(nm, char(92)) & !strpos(nm, ":") &
-                !strpos(nm, "..") & !strpos(nm, char(34)) & !strpos(nm, char(96)) &
-                !strpos(nm, char(36)) & !ustrregexm(nm, "[\s\p{Cc}]")) {
+            if (!anyof(shipped, base) & _dash_sch_safe(nm, 1)) {
                 ff = findfile("scheme-" + nm + ".scheme")
                 if (ff == "") ff = findfile(nm + ".scheme")
             }
             if (ff == "") {
-                fclose(fh)
-                return(0)
+                A = asarray_create()
+                cp = 1
+                continue
             }
-            if (!_dash_scheme_lacks(ff, shipped, depth + 1)) {
+            if (_dash_sch_read(ff, shipped, depth + 1, A, cp) < 0) {
                 fclose(fh)
-                return(0)
+                return(-1)
             }
             continue
         }
-        if ((t[1] == "graphstyle" & (cols(t) == 2 | t[2] == "graph")) |
-            (t[1] == "plotregionstyle" & (cols(t) == 2 | t[2] == "twoway"))) {
-            fclose(fh)
-            return(0)
-        }
+        if (substr(t[1], 1, 1) == "#") continue
+        if (cols(t) == 2) asarray(A, t[1], t[2])
+        else asarray(A, t[1] + " " + t[2], t[3])
     }
     fclose(fh)
-    return(1)
+    return(0)
+}
+
+// _dash_sch_safe(name, dot) -- a name findfile may be asked for: no
+// slash, backslash, colon, .., quote, backtick, dollar, blank or control
+// character; with dot 0 only letters, digits and underscores (a style
+// name).
+real scalar _dash_sch_safe(string scalar nm, real scalar dot)
+{
+    if (!dot) return(ustrregexm(nm, "^[A-Za-z0-9_]+$"))
+    return(!strpos(nm, "/") & !strpos(nm, char(92)) & !strpos(nm, ":") &
+           !strpos(nm, "..") & !strpos(nm, char(34)) & !strpos(nm, char(96)) &
+           !strpos(nm, char(36)) & !ustrregexm(nm, "[\s\p{Cc}]"))
+}
+
+// _dash_sch_named(class, value) -- whether a style of the class has the
+// value as Stata finds it: class-value.style along the ado-path, or a
+// number for clockdir and numstyle (K27).
+real scalar _dash_sch_named(string scalar cls, string scalar v)
+{
+    if ((cls == "clockdir" | cls == "numstyle") & strtoreal(v) < .) return(1)
+    if (!_dash_sch_safe(v, 0)) return(0)
+    return(findfile(cls + "-" + v + ".style") != "")
+}
+
+// _dash_sch_get(A, class, id, notes) -- twoway's lookup of "class id"
+// (id "" the class default alone), its notes appended; the value it
+// resolves to, or "".
+string scalar _dash_sch_get(transmorphic A, string scalar cls,
+                            string scalar id, string colvector notes)
+{
+    string scalar v
+
+    if (id != "") {
+        if (asarray_contains(A, cls + " " + id)) {
+            v = asarray(A, cls + " " + id)
+            if (_dash_sch_named(cls, v)) return(v)
+            notes = notes \ ("named style " + v + " not found in class " + cls + ", default attributes used")
+        }
+        else notes = notes \ (cls + " " + id + " not found in scheme, default attributes used")
+    }
+    if (asarray_contains(A, cls)) {
+        v = asarray(A, cls)
+        if (_dash_sch_named(cls, v)) return(v)
+        return("")
+    }
+    notes = notes \ (cls + " not found in scheme, default attributes used")
+    return("")
+}
+
+// _dash_sch_sub(A, class, value, notes, seen) -- the keys a style reads,
+// once a graph (seen): graphstyle default's 22 (K04, K09, K11),
+// plotregionstyle twoway's two (K08, K26), areastyle none's linestyle
+// class default (K29) and areastyle plotregion's three (K38).  clockdir,
+// yesno and compass2dir read none; another style's keys are not known.
+void _dash_sch_sub(transmorphic A, string scalar cls, string scalar v,
+                   string colvector notes, transmorphic seen)
+{
+    string matrix K
+    string scalar w
+    real scalar   i
+
+    if (asarray_contains(seen, cls + "-" + v)) return
+    asarray(seen, cls + "-" + v, 1)
+    if (cls == "graphstyle" & v == "default") {
+        K = ("areastyle", "graph") \ ("areastyle", "inner_graph")
+        for (i = 1; i <= 6; i++) {
+            w = ("title", "subtitle", "caption", "note", "legend", "zyx2legend")[i]
+            K = K \ ("clockdir", w + "_position") \ ("yesno", w + "_span")
+        }
+        K = K \ ("yesno", "alt_xaxes") \ ("yesno", "alt_yaxes") \
+            ("yesno", "x2axis_ontop") \ ("yesno", "y2axis_onright") \
+            ("compass2dir", "graph_aspect") \ ("yesno", "adj_xmargins") \
+            ("yesno", "adj_ymargins") \ ("plotregionstyle", "graph")
+    }
+    else if (cls == "plotregionstyle" & v == "twoway") {
+        K = ("areastyle", "twoway_plotregion") \ ("areastyle", "twoway_iplotregion")
+    }
+    else if (cls == "areastyle" & v == "none") K = ("linestyle", "")
+    else if (cls == "areastyle" & v == "plotregion") {
+        K = ("linestyle", "") \ ("linestyle", "plotregion") \ ("shadestyle", "plotregion")
+    }
+    else return
+    for (i = 1; i <= rows(K); i++) {
+        w = _dash_sch_get(A, K[i, 1], K[i, 2], notes)
+        if (w != "") _dash_sch_sub(A, K[i, 1], w, notes, seen)
+    }
 }
 
 // _dash_text_args(nlead, ntail, optnum) -- a program's arguments read by

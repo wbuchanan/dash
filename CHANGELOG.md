@@ -1272,6 +1272,15 @@ and now matches Stata.
   first axis's does, in the saved page and the served app; it kept Bokeh's
   5 px, so its room was 4 px more than twoway's on a 528 px page and 10 px
   more on a 1200 px one.
+- Fixed in part (D80 batch 8): a scheme file of yours that holds some of
+  the keys twoway needs is refused as twoway refuses it, in its notes and
+  "option seriesid() not allowed", r(198): `graphstyle graph default` alone
+  prints the 46 notes of the keys that style reads, a `graphstyle` or
+  `plotregionstyle` value no style has its "named style" note, and a
+  `numstyle pcycle` of 0 or less or no number over `#include s2color` is
+  refused. The same holds under `set scheme`, in `dash build`'s and `dash
+  serve`'s `scheme()` (and their `c(scheme)`), and for a file shadowing a
+  shipped scheme's name earlier on the ado-path; dash drew all of these.
 
 ### New in WP-51
 

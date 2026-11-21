@@ -92,7 +92,18 @@
 *!          "not found in scheme" notes once, "option seriesid() not
 *!          allowed", r(198), on scatter, line and two plots; twoway is
 *!          run on each file too; #include s2color and an #include
-*!          nothing resolves draw, rc 0; dash build's scheme() draws it
+*!          nothing resolves draw, rc 0; dash build's scheme() refuses it
+*!          (flipped in S3 batch 8)
+*!   SP-10  S3 batch 8 (D80): scheme files holding some of twoway's keys
+*!          (graphstyle graph default, the class defaults, plotregionstyle
+*!          twoway and graph, numstyle pcycle 0, -2 and abc, clockdir,
+*!          yesno, compass2dir and areastyle lines, an #include of such a
+*!          file, a value no style has): twoway and dash are run on each
+*!          and dash prints twoway's lines and rc word for word; pcycle 1.5
+*!          over s2color is drawn by both; set scheme naming such a file, a
+*!          file shadowing s1mono first on the ado-path (s1manual that
+*!          includes s2color drawn), dash build's scheme() and c(scheme)
+*!          under dash build are refused in those words, r(198)
 *!   CQ-01  scheme(myquoted) (s1rcolor with `color background "255 0 0"')
 *!          rc 0, no note, q1.html carries #ff0000 (WP-28 GAPS2 D1)
 *!   CQ-02  the same with `color background "255 0 0 %50"' (myquoted50)
@@ -948,8 +959,154 @@ _cs_expect SP-09 "(`rc' == 0)" "an #include nothing resolves: rc `rc' (expected 
 _cs_log SP-09 "`lg'" "(note: scheme sp9nosuch not found, using s2color)" 1
 _cs_run `"dash scatter mpg weight, name(g)"' `"dash build, saving(b.html) scheme(sp9a) replace"'
 local rc = r(rc)
-_cs_expect SP-09 "(`rc' == 0)" "dash build, scheme(sp9a): rc `rc' (expected 0)"
+// Flipped (S3 batch 8, D80): dash build's scheme() refuses a file twoway
+// refuses on a graph, in the graph's words (BUGS.md "A scheme file
+// holding some of the keys twoway needs"; SP-10).
+_cs_expect SP-09 "(`rc' == 198)" "dash build, scheme(sp9a): rc `rc' (expected 198)"
 _cs_done SP-09 "a scheme file twoway refuses is refused on a graph in twoway's words and rc; one it draws is drawn"
+
+// SP-10 (S3 batch 8, D80): scheme files holding some of twoway's keys
+// (marker_fidelity_truth.json K04-K52): twoway and dash are run on each
+// file, the log at linesize 255, and dash's printed lines and rc must be
+// twoway's, word for word; a file twoway draws, dash draws.
+capture program drop _cs10_run
+program define _cs10_run, rclass
+    version 19
+    args lg cmd
+    capture log close _cs10
+    capture erase "`lg'"
+    local ls = c(linesize)
+    set linesize 255
+    log using "`lg'", name(_cs10) text replace
+    capture noisily `cmd'
+    local rc = _rc
+    log close _cs10
+    set linesize `ls'
+    return scalar rc = `rc'
+end
+capture mata: mata drop _cs10_lines()
+capture mata: mata drop _cs10_same()
+mata:
+string colvector _cs10_lines(string scalar fn)
+{
+    real scalar      fh
+    string scalar    t
+    string colvector out
+    out = J(0, 1, "")
+    fh = fopen(fn, "r")
+    while ((t = fget(fh)) != J(0, 0, "")) {
+        t = strtrim(t)
+        if (t == "" | substr(t, 1, 1) == "." | substr(t, 1, 1) == ">" |
+            substr(t, 1, 3) == "---" | substr(t, 1, 5) == "name:" |
+            substr(t, 1, 4) == "log:" | substr(t, 1, 9) == "log type:" |
+            substr(t, 1, 10) == "opened on:" | substr(t, 1, 10) == "closed on:") continue
+        out = out \ t
+    }
+    fclose(fh)
+    return(out)
+}
+void _cs10_same(string scalar a, string scalar b)
+{
+    string colvector x, y
+    real scalar      i
+    x = _cs10_lines(a)
+    y = _cs10_lines(b)
+    st_local("_cs10_n", strofreal(rows(x)))
+    st_local("_cs10_d", "")
+    if (rows(x) != rows(y)) {
+        st_local("_cs10_d", "twoway printed " + strofreal(rows(x)) + " lines, dash " + strofreal(rows(y)))
+        return
+    }
+    for (i = 1; i <= rows(x); i++) {
+        if (x[i] != y[i]) {
+            st_local("_cs10_d", "line " + strofreal(i) + ": twoway " + x[i] + " | dash " + y[i])
+            return
+        }
+    }
+}
+end
+local G "graphstyle graph default"
+local sp10 `""a|`G';plotregionstyle twoway twoway;color p1 navy" "b|plotregionstyle twoway twoway;color p1 navy""'
+local sp10 `"`sp10' "c|graphstyle default;color p1 navy" "d|`G';color p1 navy" "e|`G';numstyle pcycle 0""'
+local sp10 `"`sp10' "f|graphstyle graph foo;graphstyle default" "g|plotregionstyle twoway" "h|`G';clockdir title_position 12""'
+local sp10 `"`sp10' "i|`G';areastyle graph none" "j|`G';plotregionstyle twoway" "k|#include s2color;numstyle pcycle abc""'
+local sp10 `"`sp10' "l|#include s2color;numstyle pcycle -2" "m|plotregionstyle twoway twoway;areastyle twoway_plotregion plotregion""'
+local sp10 `"`sp10' "n|`G';yesno title_span foo" "o|`G';yesno title_span no;compass2dir graph_aspect center;clockdir 12""'
+local sp10 `"`sp10' "p|#include s2color;numstyle pcycle 1.5" "q|#include sp10d" "r|`G';color p1 navy" "s|color p1 navy""'
+local sp10 `"`sp10' "t|`G';plotregionstyle graph twoway;plotregionstyle twoway twoway" "u|`G';plotregionstyle twoway foo""'
+capture mkdir "`cs_dir'/sh10"
+foreach one of local sp10 {
+    gettoken f body : one, parse("|")
+    local body = substr(`"`body'"', 2, .)
+    file open `spfh' using "`cs_dir'/scheme-sp10`f'.scheme", write text replace
+    while `"`body'"' != "" {
+        gettoken ln body : body, parse(";")
+        if `"`ln'"' != ";" file write `spfh' `"`ln'"' _n
+    }
+    file close `spfh'
+}
+file open `spfh' using "`cs_dir'/sh10/scheme-s1mono.scheme", write text replace
+file write `spfh' "color p1 navy" _n
+file close `spfh'
+file open `spfh' using "`cs_dir'/sh10/scheme-s1manual.scheme", write text replace
+file write `spfh' "#include s2color" _n
+file close `spfh'
+local tl "`c(tmpdir)'dash_cs_sp10t.log"
+local dl "`c(tmpdir)'dash_cs_sp10d.log"
+foreach f in a b c d e f g h i j k l m n o p q t u {
+    _cs10_run "`tl'" `"twoway scatter mpg weight, scheme(sp10`f')"'
+    local trc = r(rc)
+    _cs10_run "`dl'" `"dash scatter mpg weight, scheme(sp10`f') saving(a.html, replace)"'
+    local rc = r(rc)
+    _cs_expect SP-10 "(`trc' == `rc')" "sp10`f': twoway rc `trc', dash rc `rc'"
+    if `trc' {
+        mata: _cs10_same(st_local("tl"), st_local("dl"))
+        _cs_expect SP-10 `"(`"`_cs10_d'"' == "")"' "sp10`f': `_cs10_d'"
+    }
+}
+// set scheme naming such a file, a name no graph has used (K48, K51)
+// (a name scheme() has used is read by twoway from what it kept: K35)
+set scheme sp10r
+_cs10_run "`tl'" `"twoway scatter mpg weight"'
+local trc = r(rc)
+_cs10_run "`dl'" `"dash scatter mpg weight, saving(a.html, replace)"'
+local rc = r(rc)
+mata: _cs10_same(st_local("tl"), st_local("dl"))
+_cs_expect SP-10 "(`trc' == 198 & `rc' == 198)" "set scheme: twoway rc `trc', dash rc `rc' (expected 198)"
+_cs_expect SP-10 `"(`"`_cs10_d'"' == "")"' "set scheme: `_cs10_d'"
+set scheme s2color
+// a file of yours shadowing a shipped name, first on the ado-path (K36)
+adopath ++ "`cs_dir'/sh10"
+_cs10_run "`tl'" `"twoway scatter mpg weight, scheme(s1mono)"'
+local trc = r(rc)
+_cs10_run "`dl'" `"dash scatter mpg weight, scheme(s1mono) saving(a.html, replace)"'
+local rc = r(rc)
+mata: _cs10_same(st_local("tl"), st_local("dl"))
+_cs_expect SP-10 "(`trc' == 198 & `rc' == 198)" "shadowed s1mono: twoway rc `trc', dash rc `rc' (expected 198)"
+_cs_expect SP-10 `"(`"`_cs10_d'"' == "")"' "shadowed s1mono: `_cs10_d'"
+_cs10_run "`dl'" `"dash scatter mpg weight, scheme(s1manual) saving(a.html, replace)"'
+local rc = r(rc)
+_cs_expect SP-10 "(`rc' == 0)" "shadowed s1manual including s2color: dash rc `rc' (expected 0)"
+adopath - "`cs_dir'/sh10"
+// dash build's scheme(), and c(scheme) under a build with neither
+// scheme() nor theme(): refused in the graph's words
+_cs10_run "`tl'" `"twoway scatter mpg weight, scheme(sp10d)"'
+_cs_run `"dash scatter mpg weight, name(g)"' `"dash build, saving(b.html) scheme(sp10d) replace"'
+local rc = r(rc)
+_cs_expect SP-10 "(`rc' == 198)" "dash build, scheme(sp10d): rc `rc' (expected 198)"
+_cs10_run "`dl'" `"dash build, saving(b.html) scheme(sp10d) replace"'
+mata: _cs10_same(st_local("tl"), st_local("dl"))
+_cs_expect SP-10 `"(`"`_cs10_d'"' == "")"' "dash build, scheme(sp10d): `_cs10_d'"
+set scheme sp10s
+_cs10_run "`dl'" `"dash build, saving(b.html) replace"'
+local rc = r(rc)
+set scheme s2color
+_cs_expect SP-10 "(`rc' == 198)" "dash build under set scheme sp10s: rc `rc' (expected 198)"
+_cs_log SP-10 "`dl'" "(note:  graphstyle graph not found in scheme, default attributes used)" 1
+_cs_log SP-10 "`dl'" "option seriesid() not allowed" 1
+capture erase "`tl'"
+capture erase "`dl'"
+_cs_done SP-10 "a scheme file holding some of twoway's keys is refused in twoway's lines and rc; one twoway draws is drawn"
 
 // ----------------------------------------------------------------
 // Restore the session, leave the working directory as it was found
@@ -957,10 +1114,10 @@ _cs_done SP-09 "a scheme file twoway refuses is refused on a graph in twoway's w
 capture set scheme `cs_scheme0'
 capture dash clear
 cd "`cs_home'"
-foreach f in a.html b.html c.html c15.py cs15inc.scheme mytheme.scheme scheme-zzdashtest.scheme q1.html q2.html q3.html myquoted.scheme myquoted50.scheme myp1.scheme w33s.scheme w33m.scheme sub/scheme-x.scheme "scheme-my theme.scheme" scheme-sp03.scheme personal/scheme-_SP04_.scheme plus/s/scheme-sp05.scheme add6/scheme-sp06.scheme out/x.scheme scheme-sp07.scheme scheme-sp9a.scheme scheme-sp9b.scheme scheme-sp9c.scheme scheme-sp9d.scheme dash-sp9e.scheme scheme-sp9f.scheme scheme-sp9g.scheme {
+foreach f in a.html b.html c.html c15.py cs15inc.scheme mytheme.scheme scheme-zzdashtest.scheme q1.html q2.html q3.html myquoted.scheme myquoted50.scheme myp1.scheme w33s.scheme w33m.scheme sub/scheme-x.scheme "scheme-my theme.scheme" scheme-sp03.scheme personal/scheme-_SP04_.scheme plus/s/scheme-sp05.scheme add6/scheme-sp06.scheme out/x.scheme scheme-sp07.scheme scheme-sp9a.scheme scheme-sp9b.scheme scheme-sp9c.scheme scheme-sp9d.scheme dash-sp9e.scheme scheme-sp9f.scheme scheme-sp9g.scheme scheme-sp10a.scheme scheme-sp10b.scheme scheme-sp10c.scheme scheme-sp10d.scheme scheme-sp10e.scheme scheme-sp10f.scheme scheme-sp10g.scheme scheme-sp10h.scheme scheme-sp10i.scheme scheme-sp10j.scheme scheme-sp10k.scheme scheme-sp10l.scheme scheme-sp10m.scheme scheme-sp10n.scheme scheme-sp10o.scheme scheme-sp10p.scheme scheme-sp10q.scheme scheme-sp10r.scheme scheme-sp10s.scheme scheme-sp10t.scheme scheme-sp10u.scheme sh10/scheme-s1mono.scheme sh10/scheme-s1manual.scheme {
     capture erase "`cs_dir'/`f'"
 }
-foreach d in sub personal plus/s plus add6 out {
+foreach d in sub personal plus/s plus add6 out sh10 {
     capture rmdir "`cs_dir'/`d'"
 }
 capture rmdir "`cs_dir'"

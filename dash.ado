@@ -514,7 +514,7 @@ program define _dash_require_mata
         _dash_rightmost_keep ///
         _dash_extract_hover_vars ///
         _dash_filter_refusal _dash_filter_setvars _dash_has_name_opt ///
-        _dash_seg_by _dash_is_digits _dash_item_globals _dash_json_get_str _dash_json_str_args _dash_scheme_dirs_json _dash_scheme_lacks ///
+        _dash_seg_by _dash_is_digits _dash_item_globals _dash_json_get_str _dash_json_str_args _dash_scheme_dirs_json _dash_scheme_say ///
         _dash_kpi_pctile _dash_json_escape _dash_dp_format _dash_path_badchar _dash_cmd_metachar ///
         _dash_layout_cells _dash_layout_refusal _dash_link_refusal _dash_tabs_refusal _dash_tabs_unwrap ///
         _dash_legend_first_refusal _dash_bare_string_refusal _dash_stray_quote_refusal ///
@@ -4539,6 +4539,67 @@ program define _dash_scheme_dirs
     c_local _dash_sdirs `"`macval(j)'"'
 end
 
+// ----------------------------------------------------------------
+// _dash_scheme_check PATH -- S3 batches 6 and 8 (D80): a scheme file of
+// yours that twoway refuses is refused in its words.  twoway prints the
+// notes of the keys it looks up and does not find, then "option
+// seriesid() not allowed", r(198), when the file and its #include chain
+// resolve graphstyle graph to no style, or to default with numstyle
+// pcycle missing, 0 or less or no number (dash_parse.mata
+// _dash_scheme_refusal; test/fixtures/marker_fidelity_truth.json
+// K01-K52).  A file twoway goes on with is drawn.
+// ----------------------------------------------------------------
+program define _dash_scheme_check
+    version 19
+    args path
+    _dash_shipped_schemes
+    mata: st_local("_sfl", strofreal(_dash_scheme_say(st_local("path"), st_local("_dash_schemes"))))
+    if `_sfl' {
+        display as error "option seriesid() not allowed"
+        exit 198
+    }
+end
+
+// ----------------------------------------------------------------
+// _dash_scheme_shadow NAME -- S3 batch 8 (D80): a shipped scheme's name
+// that a file of yours shadows, found first along the ado-path as twoway
+// finds it (findfile scheme-NAME.scheme outside c(sysdir_base)), is that
+// file to twoway: refused when twoway refuses it (K36), drawn when it
+// draws (K37).
+// ----------------------------------------------------------------
+program define _dash_scheme_shadow
+    version 19
+    args nm
+    _dash_shipped_schemes
+    if !`: list nm in _dash_schemes' exit
+    capture findfile `"scheme-`nm'.scheme"'
+    if _rc exit
+    local fn `"`r(fn)'"'
+    if strpos(`"`fn'"', c(sysdir_base)) == 1 exit
+    _dash_scheme_check `"`fn'"'
+end
+
+// ----------------------------------------------------------------
+// _dash_session_scheme_check -- S3 batch 8 (D80): with no scheme() a
+// graph is drawn in c(scheme), which set scheme may have named a file
+// twoway refuses (K35a: set scheme is rc 0; K48, K51, K52: the graph
+// after it prints the notes it prints under scheme() and r(198)).
+// ----------------------------------------------------------------
+program define _dash_session_scheme_check
+    version 19
+    local s = c(scheme)
+    _dash_shipped_schemes
+    local l = strlower(`"`s'"')
+    if `: list l in _dash_schemes' {
+        _dash_scheme_shadow `"`l'"'
+        exit
+    }
+    capture findfile `"scheme-`s'.scheme"'
+    if _rc capture findfile `"`s'.scheme"'
+    if _rc exit
+    _dash_scheme_check `"`r(fn)'"'
+end
+
 // BEGIN option-validation table (WP-15)
 // ================================================================
 // Option-value validation.
@@ -5520,28 +5581,24 @@ program define _dash_validate_value, rclass
                     }
                 }
                 if !_rc local hit = 1
-                // S3 batch 6 (D80): on a graph, a file of yours that holds
-                // none of the four style keys twoway's graph reads first and
-                // includes no scheme Stata ships is refused as twoway
-                // refuses it -- its four notes, then "option seriesid() not
-                // allowed", r(198) (marker_fidelity_truth.json K01-K13;
-                // _dash_scheme_lacks).  dash build's and dash serve's
-                // scheme() have no twoway counterpart and draw it.
-                if `hit' & "`p1'" != "strict" {
+                // S3 batches 6 and 8 (D80): a found file of yours that
+                // twoway refuses is refused in its notes, "option
+                // seriesid() not allowed", r(198) (_dash_scheme_check;
+                // marker_fidelity_truth.json K01-K52), on a graph and in
+                // dash build's and dash serve's scheme() alike.
+                if `hit' {
                     if substr(scalar(`L'), 1, 5) == "dash-" {
                         mata: st_local("_sfp", pathjoin(c("pwd"), st_local("tv") + (substr(strlower(st_local("tv")), -7, .) == ".scheme" ? "" : ".scheme")))
                     }
                     else mata: st_local("_sfp", st_global("r(fn)"))
-                    mata: st_local("_sfl", strofreal(_dash_scheme_lacks(st_local("_sfp"), st_local("_dash_schemes"), 0)))
-                    if `_sfl' {
-                        foreach _sfk in "graphstyle graph" graphstyle "plotregionstyle twoway" plotregionstyle {
-                            mata: _dash_note("`_sfk' not found in scheme, default attributes used", "", "")
-                        }
-                        display as error "option seriesid() not allowed"
-                        exit 198
-                    }
+                    _dash_scheme_check `"`macval(_sfp)'"'
                 }
             }
+        }
+        // S3 batch 8 (D80): a shipped name a file of yours shadows, found
+        // first along the ado-path, is that file to twoway (K36, K37).
+        else if `hit' {
+            _dash_scheme_shadow `"`=scalar(`B')'"'
         }
         // WP-45 ST-16: on a graph (the rule table's scheme=scheme, p1
         // empty) a name Stata does not find draws s2color with twoway's
@@ -11286,6 +11343,8 @@ program define _dash_plot
         _dash_validate_value "dash" "`_vopt'" "`_vspec'" `"`macval(_vval)'"' ""
         local g_`_vopt' : copy local _dash_vnorm
     }
+    // S3 batch 8 (D80): with no scheme() the graph is drawn in c(scheme).
+    if !`: length local g_scheme' _dash_session_scheme_check
     // WP-30 P1.18a: the bounds twoway checks when it draws, on the merged
     // options, in its order (y1, x1, y2, x2; the scale's lwidth() before
     // a label's or tick's angle()): an angle() outside -360..360 and a
@@ -15809,6 +15868,9 @@ program define _dash_prepare_spec, rclass
     if `_slen' > 0 {
         _dash_validate_value "`cmdname'" "scheme" "scheme,strict" `"`macval(scheme)'"' ""
     }
+    // S3 batch 8 (D80): with neither scheme() nor theme() the page is
+    // drawn in c(scheme), refused as a graph in it is.
+    else if !`_tlen' _dash_session_scheme_check
 
     // ---- validate link() names ----
     // Read by value, word by word as the renderer reads them, in Mata

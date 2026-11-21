@@ -152,6 +152,10 @@ COVERAGE = {
         # e2e: legend(top) and the rest refused, labels accepted.
         "_dash_check_legend": ("test_help_claims_7.cscript:HC7-01",),
         "_dash_shipped_schemes": ("test_custom_scheme.cscript:CS-12",),
+        # S3 batch 8 (D80): a scheme file twoway refuses, on every route
+        "_dash_scheme_check": ("test_custom_scheme.cscript:SP-09", "test_custom_scheme.cscript:SP-10"),
+        "_dash_scheme_shadow": ("test_custom_scheme.cscript:SP-10",),
+        "_dash_session_scheme_check": ("test_custom_scheme.cscript:SP-10",),
         # e2e: the table's bounds and normalisations, through the commands.
         "_dash_option_rules": ("test_option_validation.cscript:OV-104",
                                "test_option_validation.cscript:OV-128"),
@@ -978,8 +982,15 @@ COVERAGE = {
                                "test_option_validation.cscript:U33-09"),
         # WP-30 S34 (P1.25b): Stata's scheme lookup along the ado-path (P1.25 part b, M7)
         "_dash_scheme_dirs_json": ("test_wp30_truth.cscript:SP-18", "test_custom_scheme.cscript:SP-04"),
-        # S3 batch 6 (D80): a scheme file twoway refuses
-        "_dash_scheme_lacks": ("test_custom_scheme.cscript:SP-09",),
+        # S3 batches 6 and 8 (D80): a scheme file twoway refuses
+        # (_dash_scheme_lacks, batch 6, gave way to _dash_scheme_refusal)
+        "_dash_scheme_refusal": ("test_custom_scheme.cscript:SP-09", "test_custom_scheme.cscript:SP-10"),
+        "_dash_scheme_say": ("test_custom_scheme.cscript:SP-10",),
+        "_dash_sch_read": ("test_custom_scheme.cscript:SP-10",),
+        "_dash_sch_safe": ("test_custom_scheme.cscript:SP-10",),
+        "_dash_sch_named": ("test_custom_scheme.cscript:SP-10",),
+        "_dash_sch_get": ("test_custom_scheme.cscript:SP-10",),
+        "_dash_sch_sub": ("test_custom_scheme.cscript:SP-10",),
         # WP-30 S38 (P1.20a): plotregion()/graphregion() styling (P1.20 part a)
         "_dash_rep_region": ("test_twoway_option_parity.cscript:RS-12",),
         "_dash_rep_region_word": ("test_twoway_option_parity.cscript:RS-10",),

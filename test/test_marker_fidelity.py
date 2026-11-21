@@ -911,16 +911,121 @@ class TestSchemeRefusal:
             assert TRUTH[key]["lines"][:-1] != _K_NOTES[:-1]
 
     def test_dash_prints_twoways_lines(self):
-        with open(os.path.join(os.path.dirname(__file__), "..", "dash.ado"),
-                  encoding="utf-8") as fh:
+        # Flipped (S3 batch 8, D80): the four notes are no longer a list in
+        # dash.ado.  dash_parse.mata's _dash_sch_get writes the note of each
+        # key twoway looks up and does not find, and dash.ado's
+        # _dash_scheme_check the closing line; test_custom_scheme.cscript
+        # SP-09 and SP-10 run twoway and dash on each file.
+        here = os.path.dirname(__file__)
+        with open(os.path.join(here, "..", "dash.ado"), encoding="utf-8") as fh:
             ado = fh.read()
-        m = re.search(r'foreach _sfk in (.*?) \{\n\s*mata: _dash_note\("'
-                      r"`_sfk' (not found in scheme, default attributes "
-                      r'used)", "", ""\)\n\s*\}\n\s*display as error '
-                      r'"(option seriesid\(\) not allowed)"\n\s*exit 198',
-                      ado)
+        with open(os.path.join(here, "..", "dash_parse.mata"),
+                  encoding="utf-8") as fh:
+            mata = fh.read()
+        m = re.search(r"program define _dash_scheme_check\n(.*?)\nend\n", ado,
+                      re.S)
         assert m, "dash.ado's scheme refusal is not where it was"
-        keys = re.findall(r'"([^"]+)"|(\S+)', m.group(1))
-        keys = [a or b for a, b in keys]
-        assert ["(note:  %s %s)" % (k, m.group(2)) for k in keys] + [
-            m.group(3)] == _K_NOTES
+        assert ('display as error "%s"' % _K_NOTES[-1]) in m.group(1)
+        assert "exit 198" in m.group(1)
+        assert '" not found in scheme, default attributes used"' in mata
+        for k in ("graphstyle", "plotregionstyle"):
+            assert '_dash_sch_get(A, "%s"' % k in mata
+
+
+# ---------------------------------------------------------------------------
+# S3 batch 8 (D80): scheme files holding some of twoway's keys
+# ---------------------------------------------------------------------------
+
+#: The keys twoway's graph style default reads, in order, each noted with
+#: its class default when no line holds it (K11; dash_parse.mata
+#: _dash_sch_sub).
+_DEFAULT_KEYS = (
+    ["areastyle graph", "areastyle inner_graph"]
+    + [k for w in ("title", "subtitle", "caption", "note", "legend",
+                   "zyx2legend")
+       for k in ("clockdir %s_position" % w, "yesno %s_span" % w)]
+    + ["yesno alt_xaxes", "yesno alt_yaxes", "yesno x2axis_ontop",
+       "yesno y2axis_onright", "compass2dir graph_aspect",
+       "yesno adj_xmargins", "yesno adj_ymargins", "plotregionstyle graph"])
+
+
+def _miss(key):
+    return "(note:  %s not found in scheme, default attributes used)" % key
+
+
+class TestSchemeKeys:
+    """K14-K52 (MF_ONLY=S3B8): what twoway looks up in a scheme file
+    holding some of its keys, which dash_parse.mata's
+    _dash_scheme_refusal follows (test_custom_scheme.cscript SP-10 runs
+    twoway and dash on such files and compares every line)."""
+
+    def test_default_reads_its_keys_then_twoway(self):
+        want = [n for k in _DEFAULT_KEYS for n in (_miss(k),
+                                                   _miss(k.split()[0]))]
+        want += [_miss("plotregionstyle twoway"), _miss("plotregionstyle"),
+                 _K_NOTES[-1]]
+        assert (TRUTH["K11"]["rc"], TRUTH["K11"]["lines"]) == (198, want)
+        with open(os.path.join(os.path.dirname(__file__), "..",
+                               "dash_parse.mata"), encoding="utf-8") as fh:
+            mata = fh.read()
+        for k in _DEFAULT_KEYS:
+            c, i = k.split()
+            if c == "clockdir" or (c == "yesno" and i.endswith("_span")):
+                continue
+            assert '("%s", "%s")' % (c, i) in mata, k
+
+    @pytest.mark.parametrize("key,rc,lines", [
+        ("K14", 198, ["(note:  named style . not found in class numstyle, "
+                      "default attributes used)"]),
+        ("K15", 198, ["(note:  named style abc not found in class numstyle, "
+                      "default attributes used)"]),
+        ("K16", 198, []), ("K18", 198, []), ("K17", 0, None)])
+    def test_pcycle_over_s2color(self, key, rc, lines):
+        """numstyle pcycle after #include s2color: no number is two notes,
+        0 or less none, then the refusal; 1.5 is drawn."""
+        assert TRUTH[key]["rc"] == rc
+        if lines is not None:
+            if lines:
+                lines = lines + ["(note:  named style 1 not found in class "
+                                 "numstyle, default attributes used)"]
+            assert TRUTH[key]["lines"] == lines + [_K_NOTES[-1]]
+
+    def test_a_pcycle_beside_default_goes_on(self):
+        """K19 (pcycle 15) and K21 (numstyle p 15): twoway reads past the
+        plot region and refuses in other words, which dash does not print:
+        dash draws these (BUGS.md, the entry's Graded S3 clause)."""
+        assert TRUTH["K19"]["lines"] == TRUTH["K21"]["lines"]
+        assert TRUTH["K19"]["lines"][:46] == TRUTH["K11"]["lines"][:46]
+        assert TRUTH["K19"]["rc"] == 198
+        assert TRUTH["K19"]["lines"][-1] == "option plotregion1 not allowed"
+        assert len(TRUTH["K19"]["lines"]) == 60
+
+    def test_a_style_is_read_once_a_graph(self):
+        """plotregionstyle graph and twoway both twoway (K22), or twoway as
+        the class default (K47): its two areastyle keys are noted once."""
+        for key, n in (("K22", 47), ("K47", 49)):
+            ln = TRUTH[key]["lines"]
+            assert len(ln) == n
+            assert ln.count(_miss("areastyle twoway_plotregion")) == 1
+
+    @pytest.mark.parametrize("key,same", [
+        ("K48", "K04"), ("K49", "K08"), ("K51", "K11"), ("K52", "K01"),
+        ("K36", "K01"), ("K31", "K11"), ("K44", "K11"), ("K50", "K20")])
+    def test_other_routes_print_the_graphs_lines(self, key, same):
+        """set scheme naming a file no graph has used (K48a-K52a rc 0,
+        nothing printed), a file shadowing s1mono first on the ado-path
+        (K36), an #include of such a file (K31) and both graphstyle lines
+        (K44): the lines of the same keys under scheme()."""
+        assert (TRUTH[key]["rc"], TRUTH[key]["lines"]) == (
+            TRUTH[same]["rc"], TRUTH[same]["lines"])
+        if key in ("K48", "K49", "K51", "K52"):
+            assert (TRUTH[key + "a"]["rc"], TRUTH[key + "a"]["lines"]) == (0, [])
+
+    def test_a_name_scheme_used_is_kept_under_set_scheme(self):
+        """K35: set scheme naming a file scheme() has used this session
+        prints the plot region's notes only; dash, which keeps nothing
+        across graphs, prints the graph's (BUGS.md, the Graded S3 clause)."""
+        assert TRUTH["K35"]["lines"] == [
+            _miss("plotregionstyle twoway"), _miss("plotregionstyle"),
+            _K_NOTES[-1]]
+        assert TRUTH["K37"] == {"rc": 0, "lines": []}

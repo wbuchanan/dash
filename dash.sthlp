@@ -8188,21 +8188,30 @@ line that cannot be read that way is named once, with its line number,
 and skipped.
 
 {pstd}
-{ul:A file {cmd:twoway} refuses.}  On a graph, a scheme file of yours that
-holds none of {cmd:graphstyle graph}, a two-word {cmd:graphstyle} line,
-{cmd:plotregionstyle twoway} and a two-word {cmd:plotregionstyle} line, and
-includes no scheme Stata ships -- {cmd:color p1 navy} alone, with no
-{cmd:#include}, or a file that includes only such a file -- is refused as
-{cmd:twoway} refuses it: its four notes,
-{cmd:(note:  graphstyle graph not found in scheme, default attributes used)}
-and the same for {cmd:graphstyle}, {cmd:plotregionstyle twoway} and
-{cmd:plotregionstyle}, then {cmd:option seriesid() not allowed}, r(198).
-A file that holds some of those four lines but not every one {cmd:twoway}
-needs, which {cmd:twoway} refuses after other notes, is drawn, and so is
-any file given to {cmd:dash build}'s and {cmd:dash serve}'s
-{cmd:scheme()}, which have no {cmd:twoway} counterpart.  Start a scheme of
-your own with {cmd:#include s2color}, or another shipped scheme, and write
-your changes below it.
+{ul:A file {cmd:twoway} refuses.}  A scheme file of yours that
+{cmd:twoway} cannot draw a graph in is refused as {cmd:twoway} refuses it:
+on a graph, named in {cmd:scheme()} or, with none, by {cmd:set scheme}; and
+in {cmd:dash build}'s and {cmd:dash serve}'s {cmd:scheme()}, or their
+{cmd:c(scheme)} when they have neither {cmd:scheme()} nor {cmd:theme()}.
+{cmd:twoway} looks a key up as written, {cmd:graphstyle graph}, then its
+class default, a two-word line such as {cmd:graphstyle default}, and notes
+each it does not find,
+{cmd:(note:  graphstyle graph not found in scheme, default attributes used)},
+and each value no style has,
+{cmd:(note:  named style foo not found in class graphstyle, default attributes used)}.
+It stops, {cmd:option seriesid() not allowed}, r(198), when
+{cmd:graphstyle graph} resolves to no style, or to {cmd:default} with no
+{cmd:numstyle pcycle} line or one of 0 or less or no number.  dash prints
+the notes of the keys {cmd:twoway} reads first: for {cmd:color p1 navy}
+alone the four of {cmd:graphstyle graph}, {cmd:graphstyle},
+{cmd:plotregionstyle twoway} and {cmd:plotregionstyle}; for
+{cmd:graphstyle graph default} alone the 46 of the keys that style reads
+and of {cmd:plotregionstyle twoway}.  Over {cmd:#include s2color} a
+{cmd:numstyle pcycle} line of 0 or less is refused, and one of no number
+after two notes.  A file of yours named as a shipped scheme, found before
+Stata's own along the ado-path, is that file to {cmd:twoway} and to dash.
+Start a scheme of your own with {cmd:#include s2color}, or another shipped
+scheme, and write your changes below it.
 
 {pstd}
 {ul:A name that resolves to nothing.}  On a graph -- the one-line form, a

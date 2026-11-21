@@ -38,6 +38,19 @@
 *!   X02-X15  {col #:text} at, before and past its column, with a longer
 *!        text, a styled one, no count, counts 255, 256 and 300, and
 *!        {col #} and {dup #:} beside it: the title's text.
+*! S3 batch 8 (D80) adds, selected alone with MF_ONLY=S3B8:
+*!   K14-K47  scheme files holding some of twoway's keys: numstyle pcycle
+*!        over #include s2color (., abc, -2, 1.5, 0) and beside graphstyle
+*!        graph default (15, 0, numstyle p 15, two lines); graphstyle and
+*!        plotregionstyle lines with a value no style has (foo), the class
+*!        default lines, plotregionstyle graph twoway, both twoway lines;
+*!        clockdir, compass2dir, yesno and areastyle lines beside
+*!        graphstyle graph default; an #include of such a file; K33/K34/K39
+*!        on line and two plots; K35a/K35 set scheme naming such a file and
+*!        a graph after it (K48-K52 the same for other files, K50 that
+*!        file named in scheme() too); K36 a file shadowing s1mono first on the
+*!        ado-path, K37 one shadowing s1manual that includes s2color: rc
+*!        and lines printed.
 *! The zero- and missing-weight dot (DG-12) is weighted_markers_truth.json
 *! W06_zero/W06_mis: no probe here.
 *! The trailing python: block writes test/fixtures/marker_fidelity_truth.json,
@@ -237,6 +250,85 @@ _mf_probe X14 twoway scatter mpg weight, title("a{col 256:x}b")
 _mf_probe X15 twoway scatter mpg weight, title("a{col 4:xy}b")
 }
 
+* ---- S3 batch 8 (D80): scheme files holding some of twoway's keys ----
+if inlist(`"`mf_only'"', "", "S3B8") {
+local sdir "`c(tmpdir)'dash_s3b8_scheme"
+capture mkdir "`sdir'"
+capture mkdir "`sdir'/shadow"
+tempname sch
+local G "graphstyle graph default"
+local K ""
+local K `"`K' "q8k14|#include s2color;numstyle pcycle ." "q8k15|#include s2color;numstyle pcycle abc""'
+local K `"`K' "q8k16|#include s2color;numstyle pcycle -2" "q8k17|#include s2color;numstyle pcycle 1.5""'
+local K `"`K' "q8k18|#include s2color;numstyle pcycle 0" "q8k19|`G';numstyle pcycle 15""'
+local K `"`K' "q8k20|`G';numstyle pcycle 0" "q8k21|`G';numstyle p 15""'
+local K `"`K' "q8k22|`G';plotregionstyle graph twoway;plotregionstyle twoway twoway""'
+local K `"`K' "q8k23|graphstyle graph foo;graphstyle default" "q8k24|graphstyle graph foo""'
+local K `"`K' "q8k25|plotregionstyle twoway foo" "q8k26|plotregionstyle twoway""'
+local K `"`K' "q8k27|`G';clockdir title_position 12" "q8k28|`G';clockdir 12""'
+local K `"`K' "q8k29|`G';areastyle graph none" "q8k30|`G';plotregionstyle graph twoway""'
+local K `"`K' "q8k31|#include q8k31b" "q8k31b|`G'" "q8k32|`G';numstyle pcycle 15;numstyle pcycle 0""'
+local K `"`K' "q8k38|plotregionstyle twoway twoway;areastyle twoway_plotregion plotregion""'
+local K `"`K' "q8k40|`G';clockdir title_position foo" "q8k41|`G';compass2dir graph_aspect foo""'
+local K `"`K' "q8k42|`G';yesno title_span foo" "q8k43|`G';numstyle pcycle 15;numstyle pcycle 15 15""'
+local K `"`K' "q8k44|graphstyle default;graphstyle graph default" "q8k45|`G';plotregionstyle twoway foo""'
+local K `"`K' "q8k46|`G';plotregionstyle graph foo" "q8k47|`G';plotregionstyle twoway""'
+local K `"`K' "q8k48|`G';plotregionstyle twoway twoway" "q8k49|plotregionstyle twoway twoway""'
+local K `"`K' "q8k51|`G'" "q8k52|color p1 navy""'
+foreach one of local K {
+    gettoken nm body : one, parse("|")
+    local body = substr(`"`body'"', 2, .)
+    file open `sch' using "`sdir'/scheme-`nm'.scheme", write text replace
+    while `"`body'"' != "" {
+        gettoken ln body : body, parse(";")
+        if `"`ln'"' != ";" file write `sch' `"`ln'"' _n
+    }
+    file close `sch'
+}
+* A file of yours shadowing a shipped name, first on the ado-path (K36),
+* and one that includes s2color (K37).
+file open `sch' using "`sdir'/shadow/scheme-s1mono.scheme", write text replace
+file write `sch' "color p1 navy" _n
+file close `sch'
+file open `sch' using "`sdir'/shadow/scheme-s1manual.scheme", write text replace
+file write `sch' "#include s2color" _n
+file close `sch'
+adopath ++ "`sdir'"
+sysuse auto, clear
+foreach i in 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 38 40 41 42 43 44 45 46 47 {
+    _mf_probe K`i' twoway scatter mpg weight, scheme(q8k`i')
+}
+_mf_probe K33 twoway line mpg weight, scheme(q8k18)
+_mf_probe K34 twoway scatter mpg weight || line mpg weight, scheme(q8k18)
+_mf_probe K39 twoway line mpg weight, scheme(q8k20)
+* set scheme naming such a file: set is rc 0; the graph is refused.
+_mf_probe K35a set scheme q8k20
+_mf_probe K35 twoway scatter mpg weight
+_mf_probe K50 twoway scatter mpg weight, scheme(q8k20)
+_mf_probe K48a set scheme q8k48
+_mf_probe K48 twoway scatter mpg weight
+_mf_probe K49a set scheme q8k49
+_mf_probe K49 twoway scatter mpg weight
+_mf_probe K51a set scheme q8k51
+_mf_probe K51 twoway scatter mpg weight
+_mf_probe K52a set scheme q8k52
+_mf_probe K52 twoway scatter mpg weight
+set scheme s2color
+adopath ++ "`sdir'/shadow"
+_mf_probe K36 twoway scatter mpg weight, scheme(s1mono)
+_mf_probe K37 twoway scatter mpg weight, scheme(s1manual)
+adopath - "`sdir'/shadow"
+adopath - "`sdir'"
+foreach one of local K {
+    gettoken nm body : one, parse("|")
+    capture erase "`sdir'/scheme-`nm'.scheme"
+}
+capture erase "`sdir'/shadow/scheme-s1mono.scheme"
+capture erase "`sdir'/shadow/scheme-s1manual.scheme"
+capture rmdir "`sdir'/shadow"
+capture rmdir "`sdir'"
+}
+
 file close ${MF_REG}
 
 python:
@@ -400,6 +492,12 @@ if mf_only in ("", "S3B6"):
     for k in ["X%02d" % i for i in range(2, 16)]:
         out[k] = {"rc": rcs[k], "texts": texts(k),
                   "lines": lines_printed(k)}
+
+if mf_only in ("", "S3B8"):
+    for k in ["K%02d" % i for i in range(14, 53)] + [
+            "K35a", "K48a", "K49a", "K51a", "K52a"]:
+        if k in rcs:
+            out[k] = {"rc": rcs[k], "lines": lines_printed(k)}
 
 with open(dest, "w", encoding="utf-8") as fh:
     json.dump(out, fh, indent=1, sort_keys=True)
