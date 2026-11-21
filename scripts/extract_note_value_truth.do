@@ -11,7 +11,12 @@
 *!   catchall  the options the option-report tests name in the note
 *!             (zvarformat() and heatlabel on contour, dlpattern() on dot,
 *!             omitanymiss on dot and after the plot groups' comma), with
-*!             a several-word value and a quoted value holding a paren.
+*!             a several-word value and a quoted value holding a paren;
+*!   labels    mlabposition() and mlabgap() given a quoted element with a
+*!             blank or a line break in it, and markup, on scatter
+*!             mlabel(make), beside mlabposition(12) and no position: the
+*!             notes, and the exported SVG's sha256 (one digest, one
+*!             picture).
 *!
 *! For each probe: the command, twoway's rc, its first error line when it
 *! refuses, and every "(note:" line it prints, in order, as printed (a
@@ -81,6 +86,29 @@ program define _zv_probe
 end
 global ZV_N 0
 
+* _zv_svg <section> <id> <command>: _zv_probe, then the graph's SVG.
+capture program drop _zv_svg
+program define _zv_svg
+    gettoken sec 0 : 0
+    gettoken id 0 : 0
+    local cmd `"`0'"'
+    local n = ${ZV_N} + 1
+    global ZV_N `n'
+    global ZV_S_`n' "`sec'"
+    global ZV_K_`n' "`id'"
+    global ZV_C_`n' `"`cmd'"'
+    capture graph drop _all
+    quietly log using "${ZV_WORK}/p`n'.log", replace text name(zv)
+    capture noisily twoway `cmd' name(zo, replace)
+    global ZV_RC_`n' = _rc
+    quietly log close zv
+    if ${ZV_RC_`n'} == 0 {
+        quietly graph export "${ZV_WORK}/s`n'.svg", name(zo) replace
+        global ZV_SVG_`n' 1
+    }
+    capture graph drop _all
+end
+
 sysuse auto, clear
 
 * ---- quoted: one element, quoted or bare, on one y.
@@ -102,7 +130,19 @@ _zv_probe catchall dot|dlpattern dot mpg weight, dlpattern(dash)
 _zv_probe catchall dot|dlpattern+omitanymiss dot mpg weight, dlpattern(dash) omitanymiss
 _zv_probe catchall paren|omitanymiss (scatter mpg weight) (lfit mpg weight), omitanymiss
 
+* ---- labels: the label options' quoted elements, beside 12 and none.
+local nl = "3" + char(10) + "9"
+_zv_svg labels none scatter mpg weight, mlabel(make)
+_zv_svg labels mlabposition|12 scatter mpg weight, mlabel(make) mlabposition(12)
+_zv_svg labels mlabposition|3 scatter mpg weight, mlabel(make) mlabposition(3)
+_zv_svg labels mlabposition|bare-3-9 scatter mpg weight, mlabel(make) mlabposition(3 9)
+_zv_svg labels mlabposition|quoted-3-9 scatter mpg weight, mlabel(make) mlabposition("3 9")
+_zv_svg labels mlabposition|quoted-3-newline-9 scatter mpg weight, mlabel(make) mlabposition("`nl'")
+_zv_svg labels markup|quoted scatter mpg weight, mlabel(make) mlabposition("<img src=x onerror=alert(1)>") mlabgap("<img src=x onerror=alert(1)>")
+_zv_svg labels markup|bare scatter mpg weight, mlabel(make) mlabposition(<img src=x onerror=alert(1)>) mlabgap(<img src=x onerror=alert(1)>)
+
 python:
+import hashlib
 import json
 import os
 from sfi import Macro
@@ -132,7 +172,7 @@ def first_error(lines):
 
 
 work = G("ZV_WORK")
-out = {"quoted": {}, "msize": {}, "catchall": {}}
+out = {"quoted": {}, "msize": {}, "catchall": {}, "labels": {}}
 for q in range(1, int(G("ZV_N")) + 1):
     path = os.path.join(work, "p%d.log" % q)
     lines = lines_of(path)
@@ -140,6 +180,11 @@ for q in range(1, int(G("ZV_N")) + 1):
     row = {"cmd": G("ZV_C_%d" % q).strip(), "rc": rc,
            "message": first_error(lines) if rc else "",
            "notes": [s for s in lines if s.startswith("(note:")]}
+    svg = os.path.join(work, "s%d.svg" % q)
+    if G("ZV_SVG_%d" % q) == "1":
+        with open(svg, "rb") as fh:
+            row["svg_sha"] = hashlib.sha256(fh.read()).hexdigest()
+        os.remove(svg)
     out[G("ZV_S_%d" % q)][G("ZV_K_%d" % q)] = row
     try:
         os.remove(path)
@@ -156,7 +201,9 @@ out["_meta"] = {"stata_version": G("ZV_VERSION"), "born_date": G("ZV_BORN"),
                 "source": "scripts/extract_note_value_truth.do",
                 "scheme": "stcolor",
                 "keys": "quoted: <option>|quoted or bare; msize: "
-                        "<type>|<value>; catchall: <type>|<options>",
+                        "<type>|<value>; catchall: <type>|<options>; "
+                        "labels: <option>|<value> (none: no position)",
+                "svg_sha": "labels rows: sha256 of graph export SVG",
                 "notes": "every (note: line twoway prints, in order, "
                          "as printed"}
 with open(G("ZV_OUT"), "w", encoding="utf-8") as fh:

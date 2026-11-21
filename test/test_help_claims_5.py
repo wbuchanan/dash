@@ -1598,14 +1598,17 @@ class TestAdversarialLabelPlacement:
         two numbers: none is one of the thirteen names twoway takes, so each
         is named and drawn at 12, as twoway draws what it does not know."""
         a, b, saved, served = _labelled(mlabposition=raw)
-        # Flipped (D80 batch 8): twoway's clockdir sentence, naming the
-        # value's first word, once; two words read by the first, which is
-        # a position, in silence, as twoway reads mlabposition(12 3)
-        # (note_class_truth.json values mlabposition|12-3, 13-14).
-        first = raw.split()[0]
+        # Flipped (D80 batch 8): twoway's clockdir sentence, once.
+        # Flipped (suite fix, 21nov2026): a value with a blank or a line
+        # break reaching the renderer is a quoted element (dash.ado hands
+        # a bare mlabposition(3 9)'s one y "3", drawn at 3 in silence as
+        # twoway draws it), which twoway names whole, once, and draws at
+        # 12 (note_value_truth.json labels mlabposition|quoted-3-9 and
+        # quoted-3-newline-9: one note, the SVG of mlabposition|12;
+        # bare-3-9: silent, the SVG of mlabposition|3).
         for notes in (saved, served):
             hits = [m for m in notes if "class clockdir" in m]
-            assert len(hits) == (0 if first == "3" else 1), notes
+            assert len(hits) == 1, notes
             assert not [m for m in notes if "mlabposition(" in m], notes
         for ls in (a, b):
             assert (ls.text_align, ls.text_baseline) == _ANCHOR[12]
@@ -1641,14 +1644,24 @@ class TestAdversarialLabelPlacement:
         # Flipped (D80 batch 8): twoway's clockdir sentence, naming the
         # value's first word (note_class_truth.json values
         # mlabposition|13-14 names 13).
-        assert [m for m in notes if "named style <img not found in class "
-                "clockdir" in m], notes
+        # Flipped (suite fix, 21nov2026): the value reaching the renderer
+        # whole is a quoted element, which dash.ado hands as typed and
+        # dash names whole as text in each class's sentence (measured end
+        # to end 21nov2026: dash scatter mpg weight, mlabel(make)
+        # mlabposition("<img ...>") mlabgap("<img ...>"), rc 0, both
+        # notes naming the markup whole; twoway refuses that quoted form,
+        # r(198), note_value_truth.json labels markup|quoted -- reported,
+        # not this test's).  A bare one reaches it as its first element,
+        # "<img" (labels markup|bare).
+        assert [m for m in notes if "named style %s not found in class "
+                "clockdir" % bad in m], notes
         # Flipped (WP-49 LT-25): mlabgap()'s note is twoway's gsize note,
         # which names the value, not the option.
         # Flipped (D80 batch 8): by its first word, on every type
         # (note_class_truth.json values mlabgap|bogus-other names bogus).
-        assert [m for m in notes if "named style <img not found in class "
-                "gsize" in m], notes
+        # Flipped (suite fix, 21nov2026): whole, as above.
+        assert [m for m in notes if "named style %s not found in class "
+                "gsize" % bad in m], notes
         assert "onerror=alert" not in page
 
     # ---- exhaustion: a megabyte value is judged at once ---------------------

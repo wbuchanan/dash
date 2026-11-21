@@ -1491,9 +1491,13 @@ class TestAdversarialPlotOptions:
         )
         # Flipped (D80 batch 8): twoway's symbol note, naming the value's
         # first word (note_class_truth.json values msymbol|bogus-other).
+        # Flipped (suite fix, 21nov2026): a value with a blank reaching the
+        # renderer is a quoted element (dash.ado hands a bare list's one y
+        # its first word), which twoway names whole (note_value_truth.json
+        # quoted msymbol|quoted names "bogus other").
         with pytest.warns(UserWarning, match=re.escape(
-                "named style '; not found in class symbol, default "
-                "attributes used")):
+                "named style '; import os' not found in class symbol, "
+                "default attributes used")):
             html = _render_to_html(spec, data)
         # The document leaves the marker out at Bokeh's default, a circle.
         assert _values(_only_layer(html, "Scatter"), "marker",

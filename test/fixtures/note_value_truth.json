@@ -1,13 +1,14 @@
 {
  "_meta": {
   "born_date": "04 Nov 2026",
-  "dash_commit": "1cbefe07c53c6d8afca23760b66797c60d33fac5",
-  "extracted": "21 Nov 2026 17:37:49",
-  "keys": "quoted: <option>|quoted or bare; msize: <type>|<value>; catchall: <type>|<options>",
+  "dash_commit": "9371f36b926a994b2086514376f3e6a9bc1a6b21",
+  "extracted": "21 Nov 2026 17:54:03",
+  "keys": "quoted: <option>|quoted or bare; msize: <type>|<value>; catchall: <type>|<options>; labels: <option>|<value> (none: no position)",
   "notes": "every (note: line twoway prints, in order, as printed",
   "scheme": "stcolor",
   "source": "scripts/extract_note_value_truth.do",
-  "stata_version": "19.5"
+  "stata_version": "19.5",
+  "svg_sha": "labels rows: sha256 of graph export SVG"
  },
  "catchall": {
   "contour|zvarformat|paren+heatlabel": {
@@ -45,6 +46,72 @@
    "message": "",
    "notes": [],
    "rc": 0
+  }
+ },
+ "labels": {
+  "markup|bare": {
+   "cmd": "scatter mpg weight, mlabel(make) mlabposition(<img src=x onerror=alert(1)>) mlabgap(<img src=x onerror=alert(1)>)",
+   "message": "",
+   "notes": [
+    "(note:  named style < img not found in class clockdir, default attributes used)",
+    "(note:  named style < img not found in class gsize, default attributes used)"
+   ],
+   "rc": 0,
+   "svg_sha": "e850ee1d804ebd68d491481328309e0dfaf6c96e7e8f9cdfa72f7c27f90aa90c"
+  },
+  "markup|quoted": {
+   "cmd": "scatter mpg weight, mlabel(make) mlabposition(\"<img src=x onerror=alert(1)>\") mlabgap(\"<img src=x onerror=alert(1)>\")",
+   "message": "option(s)  img src = x onerror = alert(1) > not allowed",
+   "notes": [
+    "(note:  named style < not found in class clockdir, default attributes used)"
+   ],
+   "rc": 198
+  },
+  "mlabposition|12": {
+   "cmd": "scatter mpg weight, mlabel(make) mlabposition(12)",
+   "message": "",
+   "notes": [],
+   "rc": 0,
+   "svg_sha": "0280afbb1daa51dad1e448d18298e63d963e447e9bb8093d87e4b7d6211a80e0"
+  },
+  "mlabposition|3": {
+   "cmd": "scatter mpg weight, mlabel(make) mlabposition(3)",
+   "message": "",
+   "notes": [],
+   "rc": 0,
+   "svg_sha": "e14104b5d8e05abb9ae1029f4ba1018d7562219d434329bdd8b94072d3a88e65"
+  },
+  "mlabposition|bare-3-9": {
+   "cmd": "scatter mpg weight, mlabel(make) mlabposition(3 9)",
+   "message": "",
+   "notes": [],
+   "rc": 0,
+   "svg_sha": "e14104b5d8e05abb9ae1029f4ba1018d7562219d434329bdd8b94072d3a88e65"
+  },
+  "mlabposition|quoted-3-9": {
+   "cmd": "scatter mpg weight, mlabel(make) mlabposition(\"3 9\")",
+   "message": "",
+   "notes": [
+    "(note:  named style 3 9 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0,
+   "svg_sha": "0280afbb1daa51dad1e448d18298e63d963e447e9bb8093d87e4b7d6211a80e0"
+  },
+  "mlabposition|quoted-3-newline-9": {
+   "cmd": "scatter mpg weight, mlabel(make) mlabposition(\"3\n9\")",
+   "message": "",
+   "notes": [
+    "(note:  named style 3"
+   ],
+   "rc": 0,
+   "svg_sha": "0280afbb1daa51dad1e448d18298e63d963e447e9bb8093d87e4b7d6211a80e0"
+  },
+  "none": {
+   "cmd": "scatter mpg weight, mlabel(make)",
+   "message": "",
+   "notes": [],
+   "rc": 0,
+   "svg_sha": "e14104b5d8e05abb9ae1029f4ba1018d7562219d434329bdd8b94072d3a88e65"
   }
  },
  "msize": {
