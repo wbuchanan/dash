@@ -1346,6 +1346,11 @@ and now matches Stata.
   label's line sits, in the saved page and the served app; the lines had
   been about 1.14 text sizes apart and half a line high, the first over the
   box's top edge.
+- Fixed (D80 batch 9): every plot region of a by() graph is one height, as
+  twoway draws it, whatever the line count of a row's labels and whether
+  its panels draw an x axis, in the saved page and the served app; every
+  panel had kept one proportion, so under `by(foreign, cols(1))` the top
+  plot region was 38 px taller than the bottom one at 1400 px.
 
 ### New in WP-51
 

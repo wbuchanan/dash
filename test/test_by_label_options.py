@@ -864,6 +864,51 @@ class TestLabelLinesInChrome:
                 (pid, got["frame"], one["frame"], want)
 
 
+def _one_height_params():
+    out = []
+    for mode in _MODES:
+        for pid in ("Q03", "Q02", "Y23"):
+            marks = () if (mode, pid) == ("saved", "Q03") else \
+                (pytest.mark.release,)
+            out.append(pytest.param(mode, pid, marks=marks,
+                                    id="%s-%s" % (mode, pid)))
+    return out
+
+
+@pytest.mark.skipif(responsive_probe.find_chrome() is None,
+                    reason="headless Chrome is not installed (set "
+                           "DASH_CHROME); the browser check is skipped")
+class TestPlotRegionsOneHeightInChrome:
+
+    @pytest.mark.parametrize("mode,pid", _one_height_params())
+    def test_every_plot_region_one_height(self, mode, pid):
+        """Every by() plot region is one height, whatever its row's label
+        lines or x axis, as twoway draws them (S3 batch 9): Q03's
+        by(foreign, cols(1)) under Domestic's two lines (both 1031.23 of
+        3240, by_label_truth.json), Q02's by(foreign, total) (945.17) and
+        by_layout_truth.json Y23, by(foreign, cols(1)) under one-line
+        labels (1083.71 and 1083.88).  Before the fix, at 1400 px, every
+        panel had one proportion, so a row's label box and x axis came out
+        of its plot region: Q03's were 258 and 263 px (273 and 263 once
+        the label row was its box), Q02's 235 and 263, Y23's 301 and
+        263."""
+        if pid == "Y23":
+            with open(os.path.join(_HERE, "fixtures", "by_layout_truth.json"),
+                      encoding="utf-8") as fh:
+                y = json.load(fh)["probes"]["Y23"]
+            assert y["command"].endswith("by(foreign, cols(1))")
+            hs = [r["h"] for r in y["rects"] if r["fill"] == "#ffffff"
+                  and r["stroke"] is None and r["w"] < 5400]
+            got = _label_lines(mode, None, "by(foreign, cols(1))", "bl")
+        else:
+            hs = [b["plotregion"]["height"] for b in _probe(pid)["boxes"]]
+            got = _label_lines(mode, pid)
+        assert len(hs) == len(got) >= 2 and max(hs) - min(hs) < 0.5, \
+            (hs, got)
+        fh = [o["frame"][3] - o["frame"][1] for o in got]
+        assert max(fh) - min(fh) <= 1.0, (pid, fh)
+
+
 class TestQuotedLines:
 
     def test_quoted_lines_unit(self):

@@ -1409,6 +1409,17 @@ def test_the_graph_keeps_its_size(mode):
     assert (a["nr"], a["ncols"]) == (2, 3)
     assert {id(p) for p in a["panels"]} == {id(p) for p in panels}
     assert a["base"] == [p.aspect_ratio for p in a["panels"]]
+    # S3 batch 9: each panel's row on the drawn grid, so every row keeps
+    # its own chrome round one plot-region height; rows the hook cannot
+    # read are one row (None).
+    assert a["rows"] == [0, 0, 0, 1, 1]
+    from bokeh.plotting import figure
+    two = [figure(), figure()]
+    for rows in ([0], ["x", 1], None):
+        cb = dr._dash_by_fit_hook(two, 1.5, 2, 1, rows=rows)
+        assert cb.args["rows"] is None, rows
+    assert dr._dash_by_fit_hook(two, 1.5, 2, 1, rows=(0, 1)).args[
+        "rows"] == [0, 1]
     # Flipped (WP-41 BY-18): no callback under aspectratio() was wrong
     # because twoway shapes each panel's plot region (by_layout_truth.json
     # Y14): the callback holds the frames at the ratio (frame_ar).

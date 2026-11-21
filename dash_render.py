@@ -62754,6 +62754,7 @@ def _dash_layout_cell(name, figures, facet_map, kpi_divs, gopts_of,
                 _ratio = _dash_inner_ratio(_ratio, _gm)
                 _cnom *= 1.0 - (_gm[0] + _gm[1]) / 100.0
             _fit_cb = _dash_by_fit_hook(figs, _ratio, nr, nc, cnom=_cnom,
+                                        rows=[rc[0] for rc in cells],
                                         **_fxy)
         elif own_ar:
             # WP-41 BY-18: aspectratio(#) shapes each panel's plot region,
@@ -69537,14 +69538,22 @@ def _dash_by_compass_location(clock, side):
 #: height to whole px, and the browser splits the columns' width in
 #: 1/64 px, so a height on a whole px floored to two values in one row
 #: (at 1400 px, by(rep78)'s 419.547 and 419.562 px columns: 336.98 and
-#: 337.00 px, frames 265 and 266 px tall).
+#: 337.00 px, frames 265 and 266 px tall).  Every plot region is one
+#: height (S3 batch 9, D80): twoway draws a row whose label has more lines,
+#: or whose panels have no x axis, taller or shorter by them
+#: (by_label_truth.json Q02, Q03; by_layout_truth.json Y23), so each row
+#: *rows* names is given the plot regions' one height plus its own
+#: chrome, its panels' laid-out height less their frame's (measured in
+#: headless Chrome at 1400 px: one proportion for every panel drew Q03's
+#: plot regions 273 and 263 px, Y23's 301 and 263).
 _DASH_BY_FIT_JS = _dash_batched_js("""
 const vs = [];
-for (const p of panels) {
+const ix = [];
+panels.forEach((p, i) => {
   let v = null;
   try { v = Bokeh.index.find_one(p); } catch (e) { v = null; }
-  if (v != null && v.el != null) { vs.push([p, v]); }
-}
+  if (v != null && v.el != null) { vs.push([p, v]); ix.push(i); }
+});
 if (vs.length === 0) { return; }
 let a = vs[0][1].parent;
 while (a != null && !(a.model != null && a.model.type === "GridBox")) {
@@ -69586,21 +69595,51 @@ const basis = (fx_px != null && fx_px > 0 && cnom > 0)
   ? g.width / fx_px * cnom : g.width;
 const scale = (cnom > 0) ? basis / cnom : 1;
 const want = fy_px != null ? fy_px * scale : basis / ratio;
-const ph2 = Math.max(40, ph + (want - g.height) / Math.max(1, nr));
-// Kept while every panel is half a pixel past one whole px and the fit
-// wants less than 0.75 px more or less (the 0.002 in proportion it kept).
-const held = mid(ph);
-if (Math.abs(ph2 - ph) < 0.75
-    && rects.every((q) => Math.abs(q.height - held) < 0.25)) { return; }
-const ar = pw / mid(ph2);
-for (const [p, v] of vs) {
-  if (p.aspect_ratio !== ar) { p.aspect_ratio = ar; }
+// Each drawn row's laid-out height and frame height (its panels lined
+// up), and the plot regions' one height: the rows' mean frame plus each
+// row's share of what the fit wants more or less.
+const row_of = (k) => (rows != null && rows[ix[k]] != null) ? rows[ix[k]] : 0;
+const rh = new Map();
+vs.forEach(([p, v], k) => {
+  const r = row_of(k);
+  const fh = (v.frame != null && v.frame.bbox != null)
+    ? v.frame.bbox.height : 0;
+  const was = rh.get(r);
+  rh.set(r, was == null ? [rects[k].height, fh]
+    : [Math.max(was[0], rects[k].height), Math.max(was[1], fh)]);
+});
+// A row not laid out yet (no frame) takes its share only, as every row
+// did before.
+const dh = (want - g.height) / Math.max(1, nr);
+let fsum = 0, framed = true;
+for (const hf of rh.values()) {
+  fsum += hf[1];
+  framed = framed && hf[1] > 0;
 }
+const fone = fsum / Math.max(1, rh.size) + dh;
+const to = new Map();
+let still = true;
+for (const [r, hf] of rh) {
+  const h2 = Math.max(40, hf[0] + (framed ? fone - hf[1] : dh));
+  to.set(r, h2);
+  if (Math.abs(h2 - hf[0]) >= 0.75) { still = false; }
+}
+// Kept while every panel is half a pixel past one whole px and the fit
+// wants less than 0.75 px more or less a row (the 0.002 in proportion it
+// kept).
+if (still && vs.every(([p, v], k) =>
+    Math.abs(rects[k].height - mid(rh.get(row_of(k))[0])) < 0.25)) {
+  return;
+}
+vs.forEach(([p, v], k) => {
+  const ar = pw / mid(to.get(row_of(k)));
+  if (p.aspect_ratio !== ar) { p.aspect_ratio = ar; }
+});
 """)
 
 
 def _dash_by_fit_hook(figs, ratio, nr, nc, frame_ar=None, fx_px=None,
-                      fy_px=None, cnom=None):
+                      fy_px=None, cnom=None, rows=None):
     """Keep a by() graph's size as twoway does (:data:`_DASH_BY_FIT_JS`):
     one ``CustomJS`` on the first panel's laid-out size holding every
     panel, the graph's width/height *ratio*, the *nr* panel rows and *nc*
@@ -69614,10 +69653,18 @@ def _dash_by_fit_hook(figs, ratio, nr, nc, frame_ar=None, fx_px=None,
     graph's height is the width the graph region holds over *ratio*;
     with *fy_px* (fysize()) the array is that tall.  Both are nominal px
     of the *cnom* px wide graph region (WP-45 VF-4: scaled to the drawn
-    width, D66)."""
+    width, D66).  *rows* (S3 batch 9) is each panel's row on the drawn
+    grid: every row keeps its own chrome round one plot-region height
+    (None: one row)."""
     from bokeh.models import CustomJS
     if not figs or not ratio or ratio <= 0:
         return None
+    try:
+        rws = [int(r) for r in rows] if rows is not None else None
+    except (TypeError, ValueError):
+        rws = None
+    if rws is not None and len(rws) != len(figs):
+        rws = None
     try:
         far = float(frame_ar) if frame_ar is not None else None
     except (TypeError, ValueError):
@@ -69628,7 +69675,8 @@ def _dash_by_fit_hook(figs, ratio, nr, nc, frame_ar=None, fx_px=None,
                         "nr": max(1, int(nr)), "ncols": max(1, int(nc)),
                         "base": [float(f.aspect_ratio or 0.0) for f in figs],
                         "frame_ar": far, "fx_px": fx_px, "fy_px": fy_px,
-                        "cnom": float(cnom) if cnom else None},
+                        "cnom": float(cnom) if cnom else None,
+                        "rows": rws},
                   code=_DASH_BY_FIT_JS)
     for k in _DASH_SPAN_KEYS:
         figs[0].js_on_change(k, cb)
