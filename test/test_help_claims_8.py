@@ -1102,9 +1102,12 @@ class TestTheShippedFiles:
         # Flipped (WP-43 LT-1): 310..390 -> 320..400: the four legend text
         # boxes, textboxstyle leg_title .. leg_caption (333 to 393, rounded
         # outward to ten).
-        assert 320 <= n <= 400, (name, n)
+        # Flipped (D80 batch 7, 2925c9f6): 320..400 -> 340..410: the zyx2
+        # legend grid's keys, regenerated into every file (343 to 403,
+        # rounded outward to ten).
+        assert 340 <= n <= 410, (name, n)
         help_text = _read(_HELP)
-        assert re.search(r"320\s+to\s+400\s+directives", help_text)
+        assert re.search(r"340\s+to\s+410\s+directives", help_text)
 
     def test_the_s2mono_family_is_what_includes_s2mono(self):
         for name in _S2MONO_FAMILY:
