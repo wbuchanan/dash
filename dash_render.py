@@ -66576,14 +66576,36 @@ def _dash_axis_title_room(fig, ax, label, side, angle, fit=False):
     (``x``/``y`` in screen px, which nothing scales).  A second axis whose
     standoff was never set takes the scheme's axis_title_gap, the gap
     twoway draws on every axis (ax13_box_ax2: 1 pt from the labels).
-    *fit* is whether the page fits a box width()/height() (its padding
-    the page sets)."""
+
+    A turned title's box is drawn with its padding turned but its slot
+    sized from the padding as given (BokehJS TextAnnotationView._get_size),
+    so the box's size across its axis less the slot's is added to the
+    axis's standoff: twoway's box margin() across the axis widens the box
+    toward the plot and moves the plot by the margin, and a margin along
+    it moves neither (ax13_box_margin_l5, _r5, _t5, _b5,
+    ax13_y2box_margin_l5, _r5).  A Label drawn from its inner edge (right
+    and above) is moved toward the plot by the same.  Not for a box
+    width()/height() fits in the page (*fit*), whose padding the page
+    sets."""
+    dim = "y" if side in ("left", "right") else "x"
     if "axis_label_standoff" not in ax.properties_with_values(
             include_defaults=False):
         gap = getattr(getattr(fig, "_dash_scheme", None)
                       or SchemeParser.fallback(), "axis_title_gap_px", None)
         if isinstance(gap, (int, float)) and math.isfinite(gap):
             ax.axis_label_standoff = int(round(gap))
+    if not fit and isinstance(label.padding, dict):
+        p = label.padding
+        scr = _dash_axis_title_screen_pad(p, angle)
+        across = ("left", "right") if dim == "y" else ("top", "bottom")
+        e = int(sum(int(scr[s]) for s in across)
+                - sum(int(p.get(s, 0) or 0) for s in across))
+        if e:
+            ax.axis_label_standoff = int(ax.axis_label_standoff or 0) + e
+            if side == "right":
+                label.x_offset = float(label.x_offset or 0.0) - e
+            elif side == "above":
+                label.y_offset = float(label.y_offset or 0.0) - e
     text, size = _DASH_AXTITLE_BLANK
     ax.axis_label = text
     ax.axis_label_text_font_size = size

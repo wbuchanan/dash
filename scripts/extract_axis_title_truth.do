@@ -125,6 +125,19 @@ _at_run ax13_box_margin_l5 auto `"`S', ytitle("Y", box margin(l+5)) `N'"'
 _at_run ax13_xmargin_t5 auto `"`S', xtitle("X", margin(t+5)) `N'"'
 _at_run ax13_xor_margin_t5 auto `"`S', xtitle("X", orientation(vertical) margin(t+5)) `N'"'
 _at_run ax13_y2_margin_l5 auto `"`Y2', ytitle("P", axis(2) margin(l+5)) `N'"'
+* D80 batch 10 (BUGS.md "A boxed axis title's margin() across its axis
+* widens the box over the axis; twoway moves the plot"): a boxed title's
+* margin() on each side, on the y title, the x title and the right-hand
+* title (ax13_box_margin_l5 above is the y title's left).
+foreach s in r t b {
+    _at_run ax13_box_margin_`s'5 auto `"`S', ytitle("Y", box margin(`s'+5)) `N'"'
+}
+foreach s in l r t b {
+    _at_run ax13_xbox_margin_`s'5 auto `"`S', xtitle("X", box margin(`s'+5)) `N'"'
+}
+foreach s in l r {
+    _at_run ax13_y2box_margin_`s'5 auto `"`Y2', ytitle("P", axis(2) box margin(`s'+5)) `N'"'
+}
 _at_run ax13_two_lines auto `"`S', ytitle(`"A"' `"B"') `N'"'
 _at_run ax13_linegap_5 auto `"`S', ytitle(`"A"' `"B"', linegap(5)) `N'"'
 _at_run ax13_box auto `"`S', ytitle("Y", box) `N'"'

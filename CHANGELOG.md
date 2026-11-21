@@ -1335,6 +1335,11 @@ and now matches Stata.
   the axis's labels kept, and leaves the plot where the plain title leaves
   it, as twoway draws it; it had sat about 3 px nearer the plot and moved
   the plot 6 px, and a boxed right-hand title had sat against its labels.
+- Fixed (D80 batch 10): a boxed axis title's `margin()` across its axis
+  widens the box toward the plot and moves the plot by the margin, and a
+  margin along the axis moves no plot, as in twoway; the box of a y title
+  or a right-hand title had grown over the axis's labels, and a margin
+  along the axis had moved the plot.
 
 ### New in WP-51
 

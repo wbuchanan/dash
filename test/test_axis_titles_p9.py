@@ -387,6 +387,84 @@ class TestTitleRoom:
         assert _axis_before(f, lab).axis_label is None
 
 
+#: D80 batch 10 (BUGS.md "A boxed axis title's margin() across its axis
+#: widens the box over the axis; twoway moves the plot"): (fixture key,
+#: its unmargined row, the options, the unmargined options, plots).
+#: twoway widens a box toward the plot by a margin across its axis and
+#: moves the plot region by it; a margin along the axis grows the box both
+#: ways and moves no plot (axis_title_truth.json; rc 0, no notes).
+_BOX_MARGIN = [
+    ("ax13_box_margin_%s5" % s, "ax13_box",
+     {"ytitle": '"Y", box margin(%s+5)' % s}, {"ytitle": '"Y", box'}, None)
+    for s in "lrtb"
+] + [
+    ("ax13_xbox_margin_%s5" % s, "ax13_xbox",
+     {"xtitle": '"X", box margin(%s+5)' % s}, {"xtitle": '"X", box'}, None)
+    for s in "lrtb"
+] + [
+    ("ax13_y2box_margin_%s5" % s, "ax13_box_ax2",
+     {"ytitle2": '"P", box margin(%s+5)' % s}, {"ytitle2": '"P", box'},
+     _Y2)
+    for s in "lr"
+]
+
+
+def _box_rect(key):
+    plain = {r["fill"] for r in _T["ax13_plain"]["rects"]}
+    return [r for r in _T[key]["rects"]
+            if r["fill"] not in plain | {"none", None}][0]
+
+
+class TestBoxMarginRoom:
+    """BokehJS sizes a turned Label's slot from its padding as given but
+    draws the padding turned, so a boxed y title's margin(l+5) drew the
+    box 144 units wider in an unchanged slot, over its axis's labels, and
+    margin(t+5) widened the slot.  The axis's standoff now takes the box's
+    size across the axis less the slot's, and a Label drawn from its
+    inner edge (right, above) moves toward the plot by the same."""
+
+    def test_the_fixture(self):
+        for key, base, _go, _bgo, _p in _BOX_MARGIN:
+            assert _T[key]["rc"] == 0 and _T[key]["log"] == [], key
+            b, b0 = _box_rect(key), _box_rect(base)
+            y = key.startswith(("ax13_box", "ax13_y2box"))
+            across = (b["w"] - b0["w"]) if y else (b["h"] - b0["h"])
+            along = (b["h"] - b0["h"]) if y else (b["w"] - b0["w"])
+            side = ("right" if "y2box" in key else
+                    "left" if y else "below")
+            move = _plot_move(key, base, side) / _PX
+            # The box grows by the margin, 144 units; the plot moves by
+            # the part across the axis only.
+            assert across + along == pytest.approx(144, abs=0.2), key
+            assert move == pytest.approx(across, abs=0.2), key
+
+    @pytest.mark.parametrize("mode", _MODES)
+    @pytest.mark.parametrize("key,base,go,bgo,plots", _BOX_MARGIN)
+    def test_the_room_is_twoways_move(self, mode, key, base, go, bgo,
+                                      plots):
+        f, w = _figs(mode, go, plots)
+        assert not _notes(w), w
+        f0, _w = _figs(mode, bgo, plots)
+        (lab,), (lab0,) = _boxes(f), _boxes(f0)
+        side = _side_of(f, lab)
+        ax, ax0 = _axis_before(f, lab), _axis_before(f0, lab0)
+        p, p0 = lab.padding, lab0.padding
+        sides = (("left", "right") if side in ("left", "right")
+                 else ("top", "bottom"))
+        slot = sum(p[s] for s in sides) - sum(p0[s] for s in sides)
+        grow = ax.axis_label_standoff - ax0.axis_label_standoff
+        assert grow + slot == pytest.approx(
+            _plot_move(key, base, side), abs=1)
+        # The drawn box across the axis is its slot and the growth.
+        scr = dr._dash_axis_title_screen_pad(p, lab.angle)
+        scr0 = dr._dash_axis_title_screen_pad(p0, lab0.angle)
+        assert sum(scr[s] for s in sides) - sum(scr0[s] for s in sides) \
+            == grow + slot
+        if side == "right":
+            assert lab.x_offset == pytest.approx(
+                float(lab0.x_offset or 0) - grow)
+
+
 class TestBox:
     @pytest.mark.parametrize("mode", _MODES)
     def test_left_box(self, mode):
@@ -698,6 +776,38 @@ class TestBoxInChrome:
         assert gap == pytest.approx(left["frame"][0] - lft[2] - bl[2],
                                     abs=1)
         assert gap > 1.5
+
+    @pytest.mark.parametrize("key,base,go,bgo,plots", [
+        x for x in _BOX_MARGIN if x[0] in (
+            "ax13_box_margin_l5", "ax13_box_margin_r5",
+            "ax13_box_margin_t5", "ax13_xbox_margin_t5",
+            "ax13_y2box_margin_l5")])
+    def test_a_boxed_margin_moves_the_plot_as_twoways(self, tmp_path, key,
+                                                      base, go, bgo, plots):
+        # D80 batch 10: twoway moves the plot region by a boxed title's
+        # margin() across its axis, 144 units, and not by one along it;
+        # the frame stayed where it was for box margin(l+5) and the box
+        # drew 43 px over the axis's labels, and box margin(t+5) moved it
+        # 43 px.
+        got = self._measure(tmp_path, go, plots, js=_ROOM_JS)
+        got0 = self._measure(tmp_path, bgo, plots, js=_ROOM_JS)
+        side = "right" if plots else ("below" if "xbox" in key else "left")
+        k = float(got0["fonts"][0].rstrip("pt")) / \
+            dr.OptionTranslator.css_to_pt(
+                _boxes(_figs("saved", bgo, plots)[0])[0].text_font_size)
+        at = {"left": 0, "right": 2, "below": 3}[side]
+        move = abs(got["frame"][at] - got0["frame"][at])
+        assert move == pytest.approx(_plot_move(key, base, side) * k,
+                                     abs=1.5), (got, got0)
+        # Clear of the axis's labels.
+        (b,) = got["labels"]
+        (ax,) = [a for a in got["axes"] if a[0] == side]
+        if side == "left":
+            assert b[2] <= got["frame"][0] - ax[2] + 0.5
+        elif side == "right":
+            assert b[0] >= got["frame"][2] + ax[2] - 0.5
+        else:
+            assert b[1] >= got["frame"][3] + ax[2] - 0.5
 
 
 def _right_y_axes(f):

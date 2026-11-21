@@ -1,8 +1,8 @@
 {
  "_meta": {
   "born_date": "04 Nov 2026",
-  "dash_commit": "2b22581e706e745fc1594fa5b90dce13582b07dc",
-  "extracted": "20 Nov 2026 16:45:24",
+  "dash_commit": "a4e1749170ec36067c48f71e5e9b3a7c642be47a",
+  "extracted": "21 Nov 2026 06:44:54",
   "scheme": "s2color",
   "source": "scripts/extract_axis_title_truth.do",
   "stata_version": "19.5"
@@ -1144,6 +1144,165 @@
    }
   ]
  },
+ "ax13_box_margin_b5": {
+  "canvas": {
+   "h": 2880.0,
+   "w": 3960.0,
+   "x": 0.0,
+   "y": 0.0
+  },
+  "command": "twoway scatter mpg weight, ytitle(\"Y\", box margin(b+5)) name(u44k, replace)",
+  "log": [],
+  "plotregion": {
+   "bottom": 2489.19,
+   "fill": "#ffffff",
+   "left": 390.8,
+   "right": 3859.02,
+   "source": "first solid-fill <rect> inside the graph region (Stata writes canvas, graphregion, plotregion, then legend / by-panel regions, in that order)",
+   "top": 100.86
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "fill": "#eaf2f3",
+    "h": 2880.0,
+    "stroke": "none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "fill": "#eaf2f3",
+    "h": 2880.0,
+    "stroke": null,
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "fill": "none",
+    "h": 2874.24,
+    "stroke": "#eaf2f3",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "fill": "#ffffff",
+    "h": 2388.33,
+    "stroke": null,
+    "w": 3468.22,
+    "x": 390.8,
+    "y": 100.86
+   },
+   {
+    "fill": "none",
+    "h": 2382.57,
+    "stroke": "#ffffff",
+    "w": 3462.46,
+    "x": 393.68,
+    "y": 103.74
+   },
+   {
+    "fill": "#d9e6eb",
+    "h": 212.24,
+    "stroke": null,
+    "w": 99.99,
+    "x": 120.78,
+    "y": 1188.9
+   },
+   {
+    "fill": "none",
+    "h": 206.48,
+    "stroke": "#000000",
+    "w": 94.23,
+    "x": 123.66,
+    "y": 1191.78
+   }
+  ],
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "10",
+    "x": 300.72,
+    "y": 2425.82
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "20",
+    "x": 300.72,
+    "y": 1696.29
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "30",
+    "x": 300.72,
+    "y": 966.64
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "40",
+    "x": 300.72,
+    "y": 237.11
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "Y",
+    "x": 190.71,
+    "y": 1223.06
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "2,000",
+    "x": 701.66,
+    "y": 2619.14
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "3,000",
+    "x": 1733.0,
+    "y": 2619.14
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "4,000",
+    "x": 2764.33,
+    "y": 2619.14
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "5,000",
+    "x": 3795.66,
+    "y": 2619.14
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "Weight (lbs.)",
+    "x": 2124.91,
+    "y": 2729.16
+   }
+  ]
+ },
  "ax13_box_margin_l5": {
   "canvas": {
    "h": 2880.0,
@@ -1299,6 +1458,324 @@
     "size": 99.99,
     "text": "Weight (lbs.)",
     "x": 2196.93,
+    "y": 2729.16
+   }
+  ]
+ },
+ "ax13_box_margin_r5": {
+  "canvas": {
+   "h": 2880.0,
+   "w": 3960.0,
+   "x": 0.0,
+   "y": 0.0
+  },
+  "command": "twoway scatter mpg weight, ytitle(\"Y\", box margin(r+5)) name(u44k, replace)",
+  "log": [],
+  "plotregion": {
+   "bottom": 2489.19,
+   "fill": "#ffffff",
+   "left": 534.72,
+   "right": 3859.0200000000004,
+   "source": "first solid-fill <rect> inside the graph region (Stata writes canvas, graphregion, plotregion, then legend / by-panel regions, in that order)",
+   "top": 100.86
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "fill": "#eaf2f3",
+    "h": 2880.0,
+    "stroke": "none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "fill": "#eaf2f3",
+    "h": 2880.0,
+    "stroke": null,
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "fill": "none",
+    "h": 2874.24,
+    "stroke": "#eaf2f3",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "fill": "#ffffff",
+    "h": 2388.33,
+    "stroke": null,
+    "w": 3324.3,
+    "x": 534.72,
+    "y": 100.86
+   },
+   {
+    "fill": "none",
+    "h": 2382.57,
+    "stroke": "#ffffff",
+    "w": 3318.54,
+    "x": 537.6,
+    "y": 103.74
+   },
+   {
+    "fill": "#d9e6eb",
+    "h": 68.19,
+    "stroke": null,
+    "w": 244.04,
+    "x": 120.78,
+    "y": 1260.93
+   },
+   {
+    "fill": "none",
+    "h": 62.43,
+    "stroke": "#000000",
+    "w": 238.28,
+    "x": 123.66,
+    "y": 1263.81
+   }
+  ],
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "10",
+    "x": 444.77,
+    "y": 2425.82
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "20",
+    "x": 444.77,
+    "y": 1696.29
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "30",
+    "x": 444.77,
+    "y": 966.64
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "40",
+    "x": 444.77,
+    "y": 237.11
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "Y",
+    "x": 190.71,
+    "y": 1294.96
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "2,000",
+    "x": 834.94,
+    "y": 2619.14
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "3,000",
+    "x": 1821.85,
+    "y": 2619.14
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "4,000",
+    "x": 2808.75,
+    "y": 2619.14
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "5,000",
+    "x": 3795.66,
+    "y": 2619.14
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "Weight (lbs.)",
+    "x": 2196.93,
+    "y": 2729.16
+   }
+  ]
+ },
+ "ax13_box_margin_t5": {
+  "canvas": {
+   "h": 2880.0,
+   "w": 3960.0,
+   "x": 0.0,
+   "y": 0.0
+  },
+  "command": "twoway scatter mpg weight, ytitle(\"Y\", box margin(t+5)) name(u44k, replace)",
+  "log": [],
+  "plotregion": {
+   "bottom": 2489.19,
+   "fill": "#ffffff",
+   "left": 390.8,
+   "right": 3859.02,
+   "source": "first solid-fill <rect> inside the graph region (Stata writes canvas, graphregion, plotregion, then legend / by-panel regions, in that order)",
+   "top": 100.86
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "fill": "#eaf2f3",
+    "h": 2880.0,
+    "stroke": "none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "fill": "#eaf2f3",
+    "h": 2880.0,
+    "stroke": null,
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "fill": "none",
+    "h": 2874.24,
+    "stroke": "#eaf2f3",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "fill": "#ffffff",
+    "h": 2388.33,
+    "stroke": null,
+    "w": 3468.22,
+    "x": 390.8,
+    "y": 100.86
+   },
+   {
+    "fill": "none",
+    "h": 2382.57,
+    "stroke": "#ffffff",
+    "w": 3462.46,
+    "x": 393.68,
+    "y": 103.74
+   },
+   {
+    "fill": "#d9e6eb",
+    "h": 212.24,
+    "stroke": null,
+    "w": 99.99,
+    "x": 120.78,
+    "y": 1188.9
+   },
+   {
+    "fill": "none",
+    "h": 206.48,
+    "stroke": "#000000",
+    "w": 94.23,
+    "x": 123.66,
+    "y": 1191.78
+   }
+  ],
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "10",
+    "x": 300.72,
+    "y": 2425.82
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "20",
+    "x": 300.72,
+    "y": 1696.29
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "30",
+    "x": 300.72,
+    "y": 966.64
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "40",
+    "x": 300.72,
+    "y": 237.11
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "Y",
+    "x": 190.71,
+    "y": 1366.99
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "2,000",
+    "x": 701.66,
+    "y": 2619.14
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "3,000",
+    "x": 1733.0,
+    "y": 2619.14
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "4,000",
+    "x": 2764.33,
+    "y": 2619.14
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "5,000",
+    "x": 3795.66,
+    "y": 2619.14
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "Weight (lbs.)",
+    "x": 2124.91,
     "y": 2729.16
    }
   ]
@@ -4786,6 +5263,642 @@
    }
   ]
  },
+ "ax13_xbox_margin_b5": {
+  "canvas": {
+   "h": 2880.0,
+   "w": 3960.0,
+   "x": 0.0,
+   "y": 0.0
+  },
+  "command": "twoway scatter mpg weight, xtitle(\"X\", box margin(b+5)) name(u44k, replace)",
+  "log": [],
+  "plotregion": {
+   "bottom": 2345.26,
+   "fill": "#ffffff",
+   "left": 390.8,
+   "right": 3859.02,
+   "source": "first solid-fill <rect> inside the graph region (Stata writes canvas, graphregion, plotregion, then legend / by-panel regions, in that order)",
+   "top": 100.86
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "fill": "#eaf2f3",
+    "h": 2880.0,
+    "stroke": "none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "fill": "#eaf2f3",
+    "h": 2880.0,
+    "stroke": null,
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "fill": "none",
+    "h": 2874.24,
+    "stroke": "#eaf2f3",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "fill": "#ffffff",
+    "h": 2244.4,
+    "stroke": null,
+    "w": 3468.22,
+    "x": 390.8,
+    "y": 100.86
+   },
+   {
+    "fill": "none",
+    "h": 2238.64,
+    "stroke": "#ffffff",
+    "w": 3462.46,
+    "x": 393.68,
+    "y": 103.74
+   },
+   {
+    "fill": "#d9e6eb",
+    "h": 244.04,
+    "stroke": null,
+    "w": 68.31,
+    "x": 2090.76,
+    "y": 2515.17
+   },
+   {
+    "fill": "none",
+    "h": 238.28,
+    "stroke": "#000000",
+    "w": 62.55,
+    "x": 2093.64,
+    "y": 2518.05
+   }
+  ],
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "10",
+    "x": 300.72,
+    "y": 2281.9
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "20",
+    "x": 300.72,
+    "y": 1598.78
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "30",
+    "x": 300.72,
+    "y": 915.65
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "40",
+    "x": 300.72,
+    "y": 232.53
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "Mileage (mpg)",
+    "x": 190.71,
+    "y": 1223.06
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "2,000",
+    "x": 701.66,
+    "y": 2475.09
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "3,000",
+    "x": 1733.0,
+    "y": 2475.09
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "4,000",
+    "x": 2764.33,
+    "y": 2475.09
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "5,000",
+    "x": 3795.66,
+    "y": 2475.09
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "X",
+    "x": 2124.91,
+    "y": 2585.11
+   }
+  ]
+ },
+ "ax13_xbox_margin_l5": {
+  "canvas": {
+   "h": 2880.0,
+   "w": 3960.0,
+   "x": 0.0,
+   "y": 0.0
+  },
+  "command": "twoway scatter mpg weight, xtitle(\"X\", box margin(l+5)) name(u44k, replace)",
+  "log": [],
+  "plotregion": {
+   "bottom": 2489.19,
+   "fill": "#ffffff",
+   "left": 390.8,
+   "right": 3859.02,
+   "source": "first solid-fill <rect> inside the graph region (Stata writes canvas, graphregion, plotregion, then legend / by-panel regions, in that order)",
+   "top": 100.86
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "fill": "#eaf2f3",
+    "h": 2880.0,
+    "stroke": "none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "fill": "#eaf2f3",
+    "h": 2880.0,
+    "stroke": null,
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "fill": "none",
+    "h": 2874.24,
+    "stroke": "#eaf2f3",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "fill": "#ffffff",
+    "h": 2388.33,
+    "stroke": null,
+    "w": 3468.22,
+    "x": 390.8,
+    "y": 100.86
+   },
+   {
+    "fill": "none",
+    "h": 2382.57,
+    "stroke": "#ffffff",
+    "w": 3462.46,
+    "x": 393.68,
+    "y": 103.74
+   },
+   {
+    "fill": "#d9e6eb",
+    "h": 99.99,
+    "stroke": null,
+    "w": 212.23,
+    "x": 2018.86,
+    "y": 2659.22
+   },
+   {
+    "fill": "none",
+    "h": 94.23,
+    "stroke": "#000000",
+    "w": 206.47,
+    "x": 2021.74,
+    "y": 2662.1
+   }
+  ],
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "10",
+    "x": 300.72,
+    "y": 2425.82
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "20",
+    "x": 300.72,
+    "y": 1696.29
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "30",
+    "x": 300.72,
+    "y": 966.64
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "40",
+    "x": 300.72,
+    "y": 237.11
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "Mileage (mpg)",
+    "x": 190.71,
+    "y": 1294.96
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "2,000",
+    "x": 701.66,
+    "y": 2619.14
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "3,000",
+    "x": 1733.0,
+    "y": 2619.14
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "4,000",
+    "x": 2764.33,
+    "y": 2619.14
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "5,000",
+    "x": 3795.66,
+    "y": 2619.14
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "X",
+    "x": 2196.93,
+    "y": 2729.16
+   }
+  ]
+ },
+ "ax13_xbox_margin_r5": {
+  "canvas": {
+   "h": 2880.0,
+   "w": 3960.0,
+   "x": 0.0,
+   "y": 0.0
+  },
+  "command": "twoway scatter mpg weight, xtitle(\"X\", box margin(r+5)) name(u44k, replace)",
+  "log": [],
+  "plotregion": {
+   "bottom": 2489.19,
+   "fill": "#ffffff",
+   "left": 390.8,
+   "right": 3859.02,
+   "source": "first solid-fill <rect> inside the graph region (Stata writes canvas, graphregion, plotregion, then legend / by-panel regions, in that order)",
+   "top": 100.86
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "fill": "#eaf2f3",
+    "h": 2880.0,
+    "stroke": "none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "fill": "#eaf2f3",
+    "h": 2880.0,
+    "stroke": null,
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "fill": "none",
+    "h": 2874.24,
+    "stroke": "#eaf2f3",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "fill": "#ffffff",
+    "h": 2388.33,
+    "stroke": null,
+    "w": 3468.22,
+    "x": 390.8,
+    "y": 100.86
+   },
+   {
+    "fill": "none",
+    "h": 2382.57,
+    "stroke": "#ffffff",
+    "w": 3462.46,
+    "x": 393.68,
+    "y": 103.74
+   },
+   {
+    "fill": "#d9e6eb",
+    "h": 99.99,
+    "stroke": null,
+    "w": 212.23,
+    "x": 2018.86,
+    "y": 2659.22
+   },
+   {
+    "fill": "none",
+    "h": 94.23,
+    "stroke": "#000000",
+    "w": 206.47,
+    "x": 2021.74,
+    "y": 2662.1
+   }
+  ],
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "10",
+    "x": 300.72,
+    "y": 2425.82
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "20",
+    "x": 300.72,
+    "y": 1696.29
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "30",
+    "x": 300.72,
+    "y": 966.64
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "40",
+    "x": 300.72,
+    "y": 237.11
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "Mileage (mpg)",
+    "x": 190.71,
+    "y": 1294.96
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "2,000",
+    "x": 701.66,
+    "y": 2619.14
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "3,000",
+    "x": 1733.0,
+    "y": 2619.14
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "4,000",
+    "x": 2764.33,
+    "y": 2619.14
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "5,000",
+    "x": 3795.66,
+    "y": 2619.14
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "X",
+    "x": 2052.89,
+    "y": 2729.16
+   }
+  ]
+ },
+ "ax13_xbox_margin_t5": {
+  "canvas": {
+   "h": 2880.0,
+   "w": 3960.0,
+   "x": 0.0,
+   "y": 0.0
+  },
+  "command": "twoway scatter mpg weight, xtitle(\"X\", box margin(t+5)) name(u44k, replace)",
+  "log": [],
+  "plotregion": {
+   "bottom": 2345.26,
+   "fill": "#ffffff",
+   "left": 390.8,
+   "right": 3859.02,
+   "source": "first solid-fill <rect> inside the graph region (Stata writes canvas, graphregion, plotregion, then legend / by-panel regions, in that order)",
+   "top": 100.86
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "fill": "#eaf2f3",
+    "h": 2880.0,
+    "stroke": "none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "fill": "#eaf2f3",
+    "h": 2880.0,
+    "stroke": null,
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "fill": "none",
+    "h": 2874.24,
+    "stroke": "#eaf2f3",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "fill": "#ffffff",
+    "h": 2244.4,
+    "stroke": null,
+    "w": 3468.22,
+    "x": 390.8,
+    "y": 100.86
+   },
+   {
+    "fill": "none",
+    "h": 2238.64,
+    "stroke": "#ffffff",
+    "w": 3462.46,
+    "x": 393.68,
+    "y": 103.74
+   },
+   {
+    "fill": "#d9e6eb",
+    "h": 244.04,
+    "stroke": null,
+    "w": 68.31,
+    "x": 2090.76,
+    "y": 2515.17
+   },
+   {
+    "fill": "none",
+    "h": 238.28,
+    "stroke": "#000000",
+    "w": 62.55,
+    "x": 2093.64,
+    "y": 2518.05
+   }
+  ],
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "10",
+    "x": 300.72,
+    "y": 2281.9
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "20",
+    "x": 300.72,
+    "y": 1598.78
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "30",
+    "x": 300.72,
+    "y": 915.65
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "40",
+    "x": 300.72,
+    "y": 232.53
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "Mileage (mpg)",
+    "x": 190.71,
+    "y": 1223.06
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "2,000",
+    "x": 701.66,
+    "y": 2475.09
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "3,000",
+    "x": 1733.0,
+    "y": 2475.09
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "4,000",
+    "x": 2764.33,
+    "y": 2475.09
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "5,000",
+    "x": 3795.66,
+    "y": 2475.09
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "X",
+    "x": 2124.91,
+    "y": 2729.16
+   }
+  ]
+ },
  "ax13_xjust_left": {
   "canvas": {
    "h": 2880.0,
@@ -6045,6 +7158,468 @@
     "size": 99.99,
     "text": "P",
     "x": 3809.04,
+    "y": 1167.25
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "10",
+    "x": 300.72,
+    "y": 2170.27
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "20",
+    "x": 300.72,
+    "y": 1523.16
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "30",
+    "x": 300.72,
+    "y": 876.05
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "40",
+    "x": 300.72,
+    "y": 228.82
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "Mileage (mpg)",
+    "x": 190.71,
+    "y": 1167.25
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "2,000",
+    "x": 669.49,
+    "y": 2363.59
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "3,000",
+    "x": 1566.92,
+    "y": 2363.59
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "4,000",
+    "x": 2464.36,
+    "y": 2363.59
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "5,000",
+    "x": 3361.79,
+    "y": 2363.59
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "Weight (lbs.)",
+    "x": 1907.98,
+    "y": 2473.6
+   },
+   {
+    "anchor": null,
+    "rotate": null,
+    "size": 99.99,
+    "text": "Mileage (mpg)",
+    "x": 1394.91,
+    "y": 2686.46
+   },
+   {
+    "anchor": null,
+    "rotate": null,
+    "size": 99.99,
+    "text": "Price",
+    "x": 2290.86,
+    "y": 2686.46
+   }
+  ]
+ },
+ "ax13_y2box_margin_l5": {
+  "canvas": {
+   "h": 2880.0,
+   "w": 3960.0,
+   "x": 0.0,
+   "y": 0.0
+  },
+  "command": "twoway (scatter mpg weight) (scatter price weight, yaxis(2)), ytitle(\"P\", axis(2) box margin(l+5)) name(u44k, replace)",
+  "log": [],
+  "plotregion": {
+   "bottom": 2233.63,
+   "fill": "#ffffff",
+   "left": 390.8,
+   "right": 3425.15,
+   "source": "first solid-fill <rect> inside the graph region (Stata writes canvas, graphregion, plotregion, then legend / by-panel regions, in that order)",
+   "top": 100.86
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "fill": "#eaf2f3",
+    "h": 2880.0,
+    "stroke": "none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "fill": "#eaf2f3",
+    "h": 2880.0,
+    "stroke": null,
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "fill": "none",
+    "h": 2874.24,
+    "stroke": "#eaf2f3",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "fill": "#ffffff",
+    "h": 2132.77,
+    "stroke": null,
+    "w": 3034.35,
+    "x": 390.8,
+    "y": 100.86
+   },
+   {
+    "fill": "none",
+    "h": 2127.01,
+    "stroke": "#ffffff",
+    "w": 3028.59,
+    "x": 393.68,
+    "y": 103.74
+   },
+   {
+    "fill": "#d9e6eb",
+    "h": 68.31,
+    "stroke": null,
+    "w": 244.03,
+    "x": 3595.06,
+    "y": 1133.09
+   },
+   {
+    "fill": "none",
+    "h": 62.55,
+    "stroke": "#000000",
+    "w": 238.28,
+    "x": 3597.94,
+    "y": 1135.97
+   },
+   {
+    "fill": "#ffffff",
+    "h": 186.37,
+    "stroke": null,
+    "w": 1320.54,
+    "x": 1247.65,
+    "y": 2558.24
+   },
+   {
+    "fill": "none",
+    "h": 180.61,
+    "stroke": "#000000",
+    "w": 1314.78,
+    "x": 1250.53,
+    "y": 2561.12
+   }
+  ],
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "0",
+    "x": 3554.98,
+    "y": 2170.27
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "5,000",
+    "x": 3554.98,
+    "y": 1539.75
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "10,000",
+    "x": 3554.98,
+    "y": 909.1
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "15,000",
+    "x": 3554.98,
+    "y": 278.45
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "P",
+    "x": 3809.04,
+    "y": 1167.25
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "10",
+    "x": 300.72,
+    "y": 2170.27
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "20",
+    "x": 300.72,
+    "y": 1523.16
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "30",
+    "x": 300.72,
+    "y": 876.05
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "40",
+    "x": 300.72,
+    "y": 228.82
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "Mileage (mpg)",
+    "x": 190.71,
+    "y": 1167.25
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "2,000",
+    "x": 669.49,
+    "y": 2363.59
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "3,000",
+    "x": 1566.92,
+    "y": 2363.59
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "4,000",
+    "x": 2464.36,
+    "y": 2363.59
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "5,000",
+    "x": 3361.79,
+    "y": 2363.59
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "Weight (lbs.)",
+    "x": 1907.98,
+    "y": 2473.6
+   },
+   {
+    "anchor": null,
+    "rotate": null,
+    "size": 99.99,
+    "text": "Mileage (mpg)",
+    "x": 1394.91,
+    "y": 2686.46
+   },
+   {
+    "anchor": null,
+    "rotate": null,
+    "size": 99.99,
+    "text": "Price",
+    "x": 2290.86,
+    "y": 2686.46
+   }
+  ]
+ },
+ "ax13_y2box_margin_r5": {
+  "canvas": {
+   "h": 2880.0,
+   "w": 3960.0,
+   "x": 0.0,
+   "y": 0.0
+  },
+  "command": "twoway (scatter mpg weight) (scatter price weight, yaxis(2)), ytitle(\"P\", axis(2) box margin(r+5)) name(u44k, replace)",
+  "log": [],
+  "plotregion": {
+   "bottom": 2233.63,
+   "fill": "#ffffff",
+   "left": 390.8,
+   "right": 3425.15,
+   "source": "first solid-fill <rect> inside the graph region (Stata writes canvas, graphregion, plotregion, then legend / by-panel regions, in that order)",
+   "top": 100.86
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "fill": "#eaf2f3",
+    "h": 2880.0,
+    "stroke": "none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "fill": "#eaf2f3",
+    "h": 2880.0,
+    "stroke": null,
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "fill": "none",
+    "h": 2874.24,
+    "stroke": "#eaf2f3",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "fill": "#ffffff",
+    "h": 2132.77,
+    "stroke": null,
+    "w": 3034.35,
+    "x": 390.8,
+    "y": 100.86
+   },
+   {
+    "fill": "none",
+    "h": 2127.01,
+    "stroke": "#ffffff",
+    "w": 3028.59,
+    "x": 393.68,
+    "y": 103.74
+   },
+   {
+    "fill": "#d9e6eb",
+    "h": 68.31,
+    "stroke": null,
+    "w": 244.03,
+    "x": 3595.06,
+    "y": 1133.09
+   },
+   {
+    "fill": "none",
+    "h": 62.55,
+    "stroke": "#000000",
+    "w": 238.28,
+    "x": 3597.94,
+    "y": 1135.97
+   },
+   {
+    "fill": "#ffffff",
+    "h": 186.37,
+    "stroke": null,
+    "w": 1320.54,
+    "x": 1247.65,
+    "y": 2558.24
+   },
+   {
+    "fill": "none",
+    "h": 180.61,
+    "stroke": "#000000",
+    "w": 1314.78,
+    "x": 1250.53,
+    "y": 2561.12
+   }
+  ],
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "0",
+    "x": 3554.98,
+    "y": 2170.27
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "5,000",
+    "x": 3554.98,
+    "y": 1539.75
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "10,000",
+    "x": 3554.98,
+    "y": 909.1
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "15,000",
+    "x": 3554.98,
+    "y": 278.45
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "P",
+    "x": 3664.99,
     "y": 1167.25
    },
    {
