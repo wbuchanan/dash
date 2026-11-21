@@ -1388,6 +1388,15 @@ and now matches Stata.
   each), reading the value by its first word; dash printed its own words
   ("lwidth(bogus) is not a recognised line width") once, and nothing on a
   type that does not draw the option.
+- Fixed (D80 batch 15): the toolbar's PNG of a `by()` graph holds every
+  ink the page shows, in the saved page and the served app. It cut the y
+  title, a panel label at 8 to 10 o'clock and anything else reaching into
+  the graph's margin at the margin's inner edge (the label at
+  `subtitle(, position(9))` lost its left 17 px at 1400 px under
+  s2color), and the lower part of the x title and the "Graphs by" note
+  (at 1400 px under s2color a quarter of the x title's dark pixels and
+  three fifths of the note's), under every scheme. The picture now
+  matches the page's pixels.
 
 ### New in WP-51
 

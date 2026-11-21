@@ -788,3 +788,83 @@ class TestTheHelpDocumentsTheToolbar:
             cells = [c.strip()
                      for c in re.split(r"\{col \d+\}", row[0])[2:]]
             assert cells == ["Yes", "Yes"], row
+
+
+class TestTheByPng:
+    """S3 batch 15 (BUGS.md "Under s2color the toolbar's PNG of a by()
+    graph cuts ink reaching into the graph margin"): the save button's PNG
+    of a by() graph holds every ink the page shows -- a document_ready
+    ``CustomJS`` named ``dash_by_png`` (``_DASH_BY_PNG_JS``) wraps
+    BokehJS's layout export for the by() grids it is given.  It is added
+    only to a page holding a by() grid, in both modes and both saved
+    layouts.  The pixels: test_by_axes_keys_browser.py::
+    test_the_png_holds_the_pages_ink."""
+
+    @pytest.mark.parametrize("mode", ("saved", "served"))
+    def test_the_hook(self, mode):
+        import test_by_axes_keys as bk
+        one = bk._graph("g1", bk._ONE, {"by": "foreign"})
+        for graphs, n in (([one], 1), ([bk._graph("g1", bk._ONE, {})], 0),
+                          ([one, bk._graph("g2", bk._ONE, {"by": "rep78"})],
+                           2)):
+            roots, _n, _o = bk._build(mode, bk._spec(graphs))
+            hooks = dr._dash_by_png_hook(roots)
+            assert len(hooks) == (1 if n else 0), n
+            for h in hooks:
+                assert h.name == "dash_by_png"
+                assert h.code == dr._DASH_BY_PNG_JS
+                grids = h.args["grids"]
+                assert len(grids) == n
+                for g in grids:
+                    assert isinstance(g, GridPlot) and any(
+                        getattr(c[0], "_dash_by_side", None) is not None
+                        for c in g.children)
+        assert dr._dash_by_png_hook([]) == []
+
+    @pytest.mark.parametrize("where", ("auto", "bs", "served"))
+    def test_wired_in_every_page(self, where):
+        import test_by_axes_keys as bk
+        from bokeh.io import curdoc
+        for go, n in (({"by": "foreign"}, 1), ({}, 0)):
+            spec = bk._spec([bk._graph("g1", bk._ONE, go)])
+            if where == "served":
+                _roots, _notes, doc = bk._build("served", spec)
+                got = sum(getattr(h, "name", "") == "dash_by_png"
+                          for h in doc.callbacks._js_event_callbacks.get(
+                              "document_ready", []))
+            else:
+                spec["build_options"]["layout"] = where
+                tag = next(bk._SEQ)
+                a = os.path.join(bk._TMP, "bp_%d.json" % tag)
+                b = os.path.join(bk._TMP, "bpd_%d.json" % tag)
+                with open(a, "w") as fh:
+                    json.dump(spec, fh)
+                with open(b, "w") as fh:
+                    json.dump(bk.tg._data(), fh)
+                try:
+                    with warnings.catch_warnings():
+                        warnings.simplefilter("ignore")
+                        page = dr.DashRenderer(a, b).render()
+                finally:
+                    curdoc().clear()
+                got = page.count('"dash_by_png"')
+            assert got == n, (where, go, got)
+
+    def test_the_export_exists_in_the_bundle(self):
+        import bokeh
+        path = os.path.join(os.path.dirname(bokeh.__file__), "server",
+                            "static", "js", "bokeh.min.js")
+        with open(path, encoding="utf-8") as fh:
+            js = fh.read()
+        # The script finds the layout export through Bokeh.Models.
+        # GridPlot's default_view, the clear layer one prototype up, walks
+        # child_views and exports a plot at its canvas_view's bbox.
+        for name in ("default_view", "child_views", "canvas_view",
+                     "get bbox(){return this._bbox}", "pixel_ratio",
+                     "relative(){", "getComputedStyle(this.el)."
+                     "backgroundColor"):
+            assert name in js, name
+        rows = [r for r in dr._DASH_BOKEH_INTERNALS
+                if r[1].startswith("_dash_by_png_hook")]
+        assert len(rows) == 1 and rows[0][2].endswith(
+            "TestTheByPng::test_the_export_exists_in_the_bundle")

@@ -214,3 +214,139 @@ class TestInChrome:
         saves = [t for t in grids[0].toolbar.tools
                  if isinstance(t, SaveTool)]
         assert len(saves) == 1 and saves[0].filename
+
+
+#: S3 batch 15 (BUGS.md "Under s2color the toolbar's PNG of a by() graph
+#: cuts ink reaching into the graph margin"): each by() cell's ink on the
+#: page against each save button's PNG.  For every ``dash_by_*`` cell (the
+#: ruler and the legend, whose text is DOM, aside) the rect of its canvas,
+#: clipped to the by() grid's box (the page clips there, overflow hidden);
+#: in it, the dark pixels (on a 1 px grid of page px) of every canvas on
+#: the page, and of each GridPlot save source's export('png') -- the
+#: SaveTool's parent, the PNG its button writes -- as a count and the box
+#: they span.
+_PNG_INK_JS = r"""
+<script>
+function canv(root, out) { for (const el of root.querySelectorAll('*')) {
+    if (el.shadowRoot) canv(el.shadowRoot, out);
+    if (el.tagName === 'CANVAS') out.push(el); } return out; }
+function dark(d, i) { return d[i + 3] > 200 && d[i] < 60 && d[i + 1] < 60 && d[i + 2] < 60; }
+function ink(hit) { let n = 0, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const k of hit) { const [x, y] = k.split(',').map(Number); n++;
+    x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  return {n, box: n ? [x0, y0, x1, y1] : null}; }
+function onPage(reg) {
+  const hit = new Set();
+  for (const c of canv(document, [])) {
+    const r = c.getBoundingClientRect(); if (!(r.width > 0)) continue;
+    const sc = c.width / r.width;
+    const x0 = Math.max(0, Math.floor((reg[0] - r.left) * sc)), x1 = Math.min(c.width, Math.ceil((reg[2] - r.left) * sc));
+    const y0 = Math.max(0, Math.floor((reg[1] - r.top) * sc)), y1 = Math.min(c.height, Math.ceil((reg[3] - r.top) * sc));
+    if (x1 <= x0 || y1 <= y0) continue;
+    const d = c.getContext('2d').getImageData(x0, y0, x1 - x0, y1 - y0).data;
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      const px = Math.floor(r.left + x / sc), py = Math.floor(r.top + y / sc);
+      if (px >= reg[0] && px < reg[2] && py >= reg[1] && py < reg[3]
+          && dark(d, ((y - y0) * (x1 - x0) + (x - x0)) * 4)) hit.add(px + ',' + py); }
+  }
+  return ink(hit);
+}
+function inPng(c, g, reg) {
+  const ctx = c.getContext('2d'), W = c.width, H = c.height;
+  const sx = W / (g[2] - g[0]), sy = H / (g[3] - g[1]);
+  const x0 = Math.max(0, Math.floor((reg[0] - g[0]) * sx)), x1 = Math.min(W, Math.ceil((reg[2] - g[0]) * sx));
+  const y0 = Math.max(0, Math.floor((reg[1] - g[1]) * sy)), y1 = Math.min(H, Math.ceil((reg[3] - g[1]) * sy));
+  const hit = new Set();
+  if (x1 > x0 && y1 > y0) {
+    const d = ctx.getImageData(x0, y0, x1 - x0, y1 - y0).data;
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      const px = Math.floor(g[0] + x / sx), py = Math.floor(g[1] + y / sy);
+      if (px >= reg[0] && px < reg[2] && py >= reg[1] && py < reg[3]
+          && dark(d, ((y - y0) * (x1 - x0) + (x - x0)) * 4)) hit.add(px + ',' + py); }
+  }
+  return ink(hit);
+}
+addEventListener('load', () => setTimeout(() => { let out;
+  try {
+    const doc = Bokeh.documents[0];
+    const ms = [...(doc._all_models ? doc._all_models.values() : doc.all_models)];
+    const named = (m) => /^dash_by_/.test(m.name || '');
+    const grid = ms.find((m) => m.type === 'GridPlot' && m.children.some((c) => named(c[0])));
+    const b = Bokeh.index.find_one(grid).el.getBoundingClientRect();
+    const cells = {};
+    for (const c of grid.children) {
+      const m = c[0];
+      if (!named(m) || m.name === 'dash_by_ruler' || m.name === 'dash_by_legend') continue;
+      const v = Bokeh.index.find_one(m);
+      if (v == null || v.canvas_view == null) continue;
+      const r = v.canvas_view.el.getBoundingClientRect();
+      if (!(r.width > 0 && r.height > 0)) continue;
+      cells[m.name] = [Math.max(r.left, b.left), Math.max(r.top, b.top),
+                       Math.min(r.right, b.right), Math.min(r.bottom, b.bottom)];
+    }
+    const page = {};
+    for (const [k, reg] of Object.entries(cells)) page[k] = onPage(reg);
+    const pngs = [], seen = new Set();
+    for (const sm of ms.filter((m) => m.type === 'SaveTool')) {
+      const sv = Bokeh.index.find_one(sm);
+      if (sv == null || sv.parent == null || sv.parent.model.type !== 'GridPlot'
+          || seen.has(sv.parent)) continue;
+      seen.add(sv.parent);
+      const g0 = sv.parent.el.getBoundingClientRect(), g = [g0.left, g0.top, g0.right, g0.bottom];
+      const c = sv.parent.export('png').canvas;
+      const got = {};
+      for (const [k, reg] of Object.entries(cells)) got[k] = inPng(c, g, reg);
+      pngs.push(got);
+    }
+    out = {page, pngs};
+  } catch (e) { out = {err: String(e)}; }
+  parent.postMessage('DASHPROBE' + JSON.stringify({W: innerWidth, out}), '*');
+}, 3000));
+</script>
+"""
+
+#: The by() graphs whose PNG is checked: s2color and stcolor, the first
+#: strip at 9 o'clock (its label left of the y axis, in the margin), and
+#: a legend below the panels.
+_PNG_CASES = {
+    "s2color": (bk._ONE, {"by": "foreign"}, "s2color"),
+    "s2color_pos9": (bk._ONE, {"by": "foreign",
+                               "subtitle": ", position(9)"}, "s2color"),
+    "stcolor": (bk._ONE, {"by": "foreign"}, "stcolor"),
+    "s2color_legend": (bk._TWO, {"by": "foreign"}, "s2color"),
+}
+
+
+@pytest.mark.parametrize("mode", ("saved", "served"))
+@pytest.mark.parametrize("case", sorted(_PNG_CASES))
+def test_the_png_holds_the_pages_ink(mode, case):
+    """The toolbar's PNG holds every by() cell's ink the page shows, at
+    1400 and 760 px: in each cell's canvas rect its dark pixels within
+    10% of the page's and spanning the page's box, each side within 1 px
+    (before: the PNG clipped each cell at its layout box and the cells at
+    the grid's padding edge, 35.6 px in at 1400 px under s2color, where
+    the page clips only at the grid's outer border -- the x title and
+    the note lost their lower part, the y title its leftmost 2 px and the
+    9 o'clock label its left 17 px)."""
+    plots, go, scheme = _PNG_CASES[case]
+    spec = bk._spec([bk._graph("g1", plots, go, title=False)],
+                    scheme=scheme)
+    bad = []
+    for width, got in sorted(_measure(mode, spec, _PNG_INK_JS,
+                                      (1400, 760)).items()):
+        out = got["out"]
+        assert "err" not in out, out
+        assert out["pngs"] and "dash_by_xtitle" in out["page"], out
+        for i, png in enumerate(out["pngs"]):
+            for k, page in sorted(out["page"].items()):
+                got_k = png[k]
+                if abs(got_k["n"] - page["n"]) > 0.1 * page["n"]:
+                    bad.append("%d px, PNG %d, %s: %d dark px, the page's %d"
+                               % (width, i, k, got_k["n"], page["n"]))
+                if page["box"] and (got_k["box"] is None or max(
+                        abs(a - b) for a, b in zip(got_k["box"],
+                                                   page["box"])) > 1):
+                    bad.append("%d px, PNG %d, %s: ink spans %s, the "
+                               "page's %s" % (width, i, k, got_k["box"],
+                                              page["box"]))
+    assert not bad, bad

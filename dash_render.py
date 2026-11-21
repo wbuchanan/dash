@@ -425,6 +425,15 @@ _DASH_BOKEH_INTERNALS = (
      "browser test)",
      "test/test_legend_title_style.py::TestTitlePngHook"
      "::test_the_paint_exists_in_the_bundle"),
+    # S3 batch 15: a by() grid's PNG wraps BokehJS's layout export and
+    # draws each plot's own export at its canvas's box.
+    ("BokehJS Bokeh.Models.GridPlot default_view: LayoutDOMView.export("
+     "type, hidpi), the clear layer of the export one prototype up, "
+     "child_views, bbox and el; PlotView canvas_view.bbox; CanvasLayer "
+     "ctx and pixel_ratio",
+     "_dash_by_png_hook (runs _DASH_BY_PNG_JS; browser test)",
+     "test/test_toolbar.py::TestTheByPng"
+     "::test_the_export_exists_in_the_bundle"),
 )
 
 
@@ -76363,6 +76372,153 @@ def _dash_legend_title_png_hook(models):
     return []
 
 
+#: S3 batch 15: the toolbar's PNG of a by() graph holds every ink the page
+#: shows.  BokehJS's export (``LayoutDOMView.export``, which the save
+#: button, Save dashboard and the print layout reach through the grids
+#: that hold a by() grid) draws each child's own export on a layer of the
+#: parent's box, so it clipped by()'s cells twice where the page does not:
+#: a cell reaching out of the grid's content box (the y title, a strip at
+#: 8-10 o'clock) at the grid's padding edge, 35.6 px in at 1400 px under
+#: s2color, where the page clips only at the graph region's outer border
+#: (overflow hidden); and a cell whose canvas is taller than its box (the
+#: x title and the note, pulled up by a negative margin) at its box, where
+#: the page shows its whole canvas.  This document_ready script wraps that
+#: one export method, once per page; for a by() grid named in *grids* (a
+#: PNG: Save as SVG keeps Bokeh's), it draws the grid's fill, then each
+#: layout under it -- its fill, clipped where its overflow clips -- and
+#: each plot's own export at its canvas's size, where the page lays the
+#: canvas out, in Bokeh's order; a box the page does not show is left out.
+#: Otherwise, or on any error, Bokeh's own export runs.  It reads geometry
+#: and computed styles only: the page's own drawing is untouched.
+_DASH_BY_PNG_JS = r"""
+const G = (typeof Bokeh !== "undefined" && Bokeh.Models) ? Bokeh.Models.GridPlot : null;
+const V = G != null && G.prototype ? G.prototype.default_view : null;
+const own_of = (p) => {
+  while (p != null && !Object.prototype.hasOwnProperty.call(p, "export")) {
+    p = Object.getPrototypeOf(p);
+  }
+  return p;
+};
+const P = own_of(V != null ? V.prototype : null);
+const B = P != null ? own_of(Object.getPrototypeOf(P)) : null;
+if (P != null && B != null && typeof P.export === "function"
+    && typeof B.export === "function" && P.dash_by_png_ids == null) {
+  const own = P.export;
+  const blank = B.export;
+  const ids = new Set();
+  const opaque = (c) => !!c && c !== "transparent" && !/^rgba\(.*,\s*0\)$/.test(c);
+  const shown = (v) => {
+    if (v == null || v.el == null || !v.el.isConnected) return null;
+    const r = v.el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 ? r : null;
+  };
+  // A plot's export at its canvas's size: BokehJS sizes the layer from
+  // the view's box, which a canvas taller or wider than the box overhangs.
+  const whole = (v, type, hidpi) => {
+    const b = v.bbox, cb = v.canvas_view != null ? v.canvas_view.bbox : null;
+    if (b == null || cb == null || typeof cb.relative !== "function"
+        || (cb.width <= b.width && cb.height <= b.height)) {
+      return v.export(type, hidpi);
+    }
+    Object.defineProperty(v, "bbox", {configurable: true, value: cb});
+    try {
+      return v.export(type, hidpi);
+    } finally {
+      delete v.bbox;
+    }
+  };
+  const flat = (root, type, hidpi) => {
+    const o = root.el.getBoundingClientRect();
+    const layer = blank.call(root, type, hidpi);
+    const ctx = layer.ctx, pr = layer.pixel_ratio || 1;
+    const at = (r) => [Math.round((r.left - o.left) * pr), Math.round((r.top - o.top) * pr),
+                       Math.round(r.width * pr), Math.round(r.height * pr)];
+    const fill = (el, r) => {
+      const bg = getComputedStyle(el).backgroundColor;
+      if (!opaque(bg)) return;
+      const [x, y, w, h] = at(r);
+      ctx.fillStyle = bg;
+      ctx.fillRect(x, y, w, h);
+    };
+    const walk = (v) => {
+      for (const c of v.child_views || []) {
+        const r = shown(c);
+        if (r == null) continue;
+        if (c.export === P.export && c.child_views != null) {
+          const cs = getComputedStyle(c.el);
+          ctx.save();
+          if (cs.overflowX !== "visible" || cs.overflowY !== "visible") {
+            const [x, y, w, h] = at(r);
+            ctx.beginPath();
+            ctx.rect(x, y, w, h);
+            ctx.clip();
+          }
+          fill(c.el, r);
+          walk(c);
+          ctx.restore();
+        } else {
+          const img = whole(c, type, hidpi);
+          const cr = (c.canvas_view != null && c.canvas_view.el != null
+                      ? c.canvas_view.el : c.el).getBoundingClientRect();
+          if (img != null && img.canvas.width > 0 && img.canvas.height > 0) {
+            ctx.drawImage(img.canvas, Math.round((cr.left - o.left) * pr),
+                          Math.round((cr.top - o.top) * pr));
+          }
+        }
+      }
+    };
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    fill(root.el, o);
+    walk(root);
+    ctx.restore();
+    return layer;
+  };
+  P.export = function (type = "auto", hidpi = true) {
+    if ((type === "auto" || type === "png") && this.model != null
+        && ids.has(this.model.id) && shown(this) != null) {
+      try {
+        return flat(this, type, hidpi);
+      } catch (e) {
+        // Bokeh's own export below.
+      }
+    }
+    return own.call(this, type, hidpi);
+  };
+  P.dash_by_png_ids = ids;
+}
+if (P != null && P.dash_by_png_ids != null) {
+  for (const g of grids || []) {
+    if (g != null) P.dash_by_png_ids.add(g.id);
+  }
+}
+"""
+
+
+def _dash_by_png_hook(models):
+    """The by() grid's PNG export (S3 batch 15) for the document's
+    ``document_ready`` hooks: one ``CustomJS`` named ``dash_by_png``
+    running the fixed ``_DASH_BY_PNG_JS`` over every by() grid under
+    *models* (a ``GridPlot`` holding a panel that carries its side record,
+    ``_dash_by_side``), its ``grids`` argument; ``[]`` when there is none,
+    so a page without a by() graph is as before.  Every mode calls it on
+    the finished layout."""
+    from bokeh.models import CustomJS, GridPlot
+    grids, seen = [], set()
+    for root in models or ():
+        refs = root.references() if hasattr(root, "references") else ()
+        for m in refs:
+            if isinstance(m, GridPlot) and m.id not in seen and any(
+                    c and getattr(c[0], "_dash_by_side", None) is not None
+                    for c in (m.children or ())):
+                seen.add(m.id)
+                grids.append(m)
+    if not grids:
+        return []
+    return [CustomJS(name="dash_by_png", args={"grids": grids},
+                     code=_DASH_BY_PNG_JS)]
+
+
 def _dash_table_spec(graph_opts, limits=None):
     """A graph's ``table`` option (WP-31 H2t), or None when it has none.
 
@@ -83082,6 +83238,8 @@ class DashRenderer:
                    + _dash_slider_names_hook(_walk))
         # S3 batch 3 (D83): the legend title's PNG paint.
         _hooks += _dash_legend_title_png_hook(_walk)
+        # S3 batch 15: a by() graph's PNG with every ink the page shows.
+        _hooks += _dash_by_png_hook(_walk)
         if _hooks:
             from bokeh.document import Document as _HookDoc
             # file_html() left the models in _dummy_col's document.
@@ -85139,6 +85297,8 @@ class DashRenderer:
                    + _dash_slider_names_hook(_walk))
         # S3 batch 3 (D83): the legend title's PNG paint.
         _hooks += _dash_legend_title_png_hook(_walk)
+        # S3 batch 15: a by() graph's PNG with every ink the page shows.
+        _hooks += _dash_by_png_hook(_walk)
         if _hooks:
             from bokeh.document import Document as _HookDoc
             _hook_doc = _HookDoc()
@@ -86105,7 +86265,7 @@ class ServerAppBuilder:
                       # WP-31 K6: the name cap and the tabs' keyboard script.
                       "_DASH_ARIA_MAX", "_DASH_TABS_KEYS_JS",
                       "_DASH_SLIDER_NAMES_JS",
-                      "_DASH_LEGEND_TITLE_PNG_JS",
+                      "_DASH_LEGEND_TITLE_PNG_JS", "_DASH_BY_PNG_JS",
                       # _stata_date_kind's own pattern, for an axis format().
                       "_MS_PER_DAY", "_DATE_FMT_RE",
                       # _dash_anglestyle_degrees' table of Stata's
@@ -87060,6 +87220,8 @@ class ServerAppBuilder:
                          "_dash_name_figure", "_dash_tabs_keys_hook",
                          "_dash_slider_names_hook",
                          "_dash_legend_title_png_hook",
+                         # S3 batch 15: a by() graph's PNG export.
+                         "_dash_by_png_hook",
                          # WP-31 H3: the served bundle without MathJax.
                          "_dash_drop_mathjax",
                          # WP-31 H4: the bundle note.
@@ -91541,6 +91703,8 @@ class ServerAppBuilder:
             "               + _dash_slider_names_hook(_walk))",
             "    # S3 batch 3 (D83): the legend title's PNG paint.",
             "    _hooks += _dash_legend_title_png_hook(_walk)",
+            "    # S3 batch 15: a by() graph's PNG with every ink the page shows.",
+            "    _hooks += _dash_by_png_hook(_walk)",
             "    if _hooks:",
             "        doc.js_on_event('document_ready', *_hooks)",
             "    doc.title = title_text or 'dash'",

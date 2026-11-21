@@ -937,7 +937,11 @@ class TestTheStackHook:
             # every page now also runs the print hook (dash_print), last
             # in the one document_ready list; a page with no by() grid
             # runs that one only.
-            assert [h.name for h in hooks] == ["dash_by_stack", "dash_print"]
+            # Flipped (S3 batch 15): a by() grid's page also runs the
+            # PNG export's hook (dash_by_png, _dash_by_png_hook), after
+            # the print hook; a page with no by() grid does not.
+            assert [h.name for h in hooks] == ["dash_by_stack", "dash_print",
+                                               "dash_by_png"]
             _r, _n, doc = _build(mode, plain)
             assert [h.name for h in doc.callbacks._js_event_callbacks.get(
                 "document_ready", [])] == ["dash_print"]
