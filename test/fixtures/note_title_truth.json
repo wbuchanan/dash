@@ -1,0 +1,1102 @@
+{
+ "_meta": {
+  "born_date": "04 Nov 2026",
+  "dash_commit": "7079ff64a1f3f2c57267b6318379a1de1e784010",
+  "extracted": "21 Nov 2026 11:36:54",
+  "keys": "<section>: <place>|<case>; place one (one plot), two (two plots), by1 = by(foreign) if foreign, by2 = by(foreign), by5 = by(rep78), by2_total = by(foreign, total), by2_two and by5_two = two plots under by(); bytitle: by()'s own titles; orient: orientation() of the titles, axis titles and text(); order: legend(order()) with a word or a number past the keys (by_* in by()'s own legend())",
+  "notes": "notes: every (note: line twoway prints, in order, as printed; lines: every line it prints; message: the first error line when rc is not 0",
+  "scheme": "stcolor",
+  "source": "scripts/extract_note_title_truth.do",
+  "stata_version": "19.5"
+ },
+ "bytitle": {
+  "by1|title_pos": {
+   "cmd": "scatter mpg weight if foreign, by(foreign, title(T, position(13)))",
+   "lines": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by2_total|title_pos": {
+   "cmd": "scatter mpg weight, by(foreign, total title(T, position(13)))",
+   "lines": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by2|all_orient": {
+   "cmd": "scatter mpg weight, by(foreign, title(T, orientation(o1)) subtitle(S, orientation(o2)) note(N, orientation(o3)) caption(C, orientation(o4)))",
+   "lines": [
+    "(note:  named style o3 not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style o3 not found in class anglestyle, default attributes used)",
+    "(note:  named style o4 not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style o4 not found in class anglestyle, default attributes used)",
+    "(note:  named style o2 not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style o2 not found in class anglestyle, default attributes used)",
+    "(note:  named style o1 not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style o1 not found in class anglestyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style o3 not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style o3 not found in class anglestyle, default attributes used)",
+    "(note:  named style o4 not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style o4 not found in class anglestyle, default attributes used)",
+    "(note:  named style o2 not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style o2 not found in class anglestyle, default attributes used)",
+    "(note:  named style o1 not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style o1 not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by2|all_pos": {
+   "cmd": "scatter mpg weight, by(foreign, title(T, position(13)) subtitle(S, position(14)) note(N, position(15)) caption(C, position(16)))",
+   "lines": [
+    "(note:  named style 15 not found in class clockdir, default attributes used)",
+    "(note:  named style 16 not found in class clockdir, default attributes used)",
+    "(note:  named style 14 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 15 not found in class clockdir, default attributes used)",
+    "(note:  named style 16 not found in class clockdir, default attributes used)",
+    "(note:  named style 14 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style 15 not found in class clockdir, default attributes used)",
+    "(note:  named style 16 not found in class clockdir, default attributes used)",
+    "(note:  named style 14 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 15 not found in class clockdir, default attributes used)",
+    "(note:  named style 16 not found in class clockdir, default attributes used)",
+    "(note:  named style 14 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by2|all_pos_orient": {
+   "cmd": "scatter mpg weight, by(foreign, title(T, position(13) orientation(o1)) subtitle(S, position(14) orientation(o2)))",
+   "lines": [
+    "(note:  named style 14 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 14 not found in class clockdir, default attributes used)",
+    "(note:  named style o2 not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style o2 not found in class anglestyle, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style o1 not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style o1 not found in class anglestyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style 14 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 14 not found in class clockdir, default attributes used)",
+    "(note:  named style o2 not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style o2 not found in class anglestyle, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style o1 not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style o1 not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by2|caption_orient": {
+   "cmd": "scatter mpg weight, by(foreign, caption(C, orientation(bogus)))",
+   "lines": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by2|caption_pos": {
+   "cmd": "scatter mpg weight, by(foreign, caption(C, position(13)))",
+   "lines": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by2|l1title_orient": {
+   "cmd": "scatter mpg weight, by(foreign, l1title(L, orientation(bogus)))",
+   "lines": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by2|l1title_pos": {
+   "cmd": "scatter mpg weight, by(foreign, l1title(L, position(13)))",
+   "lines": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by2|note_bare_pos": {
+   "cmd": "scatter mpg weight, by(foreign, note(, position(13)))",
+   "lines": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by2|note_orient": {
+   "cmd": "scatter mpg weight, by(foreign, note(N, orientation(bogus)))",
+   "lines": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by2|note_pos": {
+   "cmd": "scatter mpg weight, by(foreign, note(N, position(13)))",
+   "lines": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by2|orient_pos": {
+   "cmd": "scatter mpg weight, by(foreign, title(T, orientation(bogus) position(13)))",
+   "lines": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by2|subtitle_orient": {
+   "cmd": "scatter mpg weight, by(foreign, subtitle(S, orientation(bogus)))",
+   "lines": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by2|subtitle_pos": {
+   "cmd": "scatter mpg weight, by(foreign, subtitle(S, position(13)))",
+   "lines": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by2|title_note_pos": {
+   "cmd": "scatter mpg weight, by(foreign, title(T, position(13)) note(N, position(14)))",
+   "lines": [
+    "(note:  named style 14 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 14 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style 14 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 14 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by2|title_orient": {
+   "cmd": "scatter mpg weight, by(foreign, title(T, orientation(bogus)))",
+   "lines": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by2|title_orient_h": {
+   "cmd": "scatter mpg weight, by(foreign, title(T, orientation(h)))",
+   "lines": [
+    "(note:  named style h not found in class tb_orientstyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style h not found in class tb_orientstyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by2|title_pos": {
+   "cmd": "scatter mpg weight, by(foreign, title(T, position(13)))",
+   "lines": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by2|title_pos_graph_title": {
+   "cmd": "scatter mpg weight, by(foreign, title(T, position(13))) title(U, position(14))",
+   "lines": [
+    "(note:  named style 14 not found in class clockdir, default attributes used)",
+    "(note:  named style 14 not found in class clockdir, default attributes used)",
+    "(note:  named style 14 not found in class clockdir, default attributes used)",
+    "(note:  named style 14 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style 14 not found in class clockdir, default attributes used)",
+    "(note:  named style 14 not found in class clockdir, default attributes used)",
+    "(note:  named style 14 not found in class clockdir, default attributes used)",
+    "(note:  named style 14 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by2|title_pos_lalign": {
+   "cmd": "scatter mpg weight, by(foreign, title(T, position(13))) lalign(bogus)",
+   "lines": [
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by2|title_pos_legend_pos": {
+   "cmd": "scatter mpg weight, by(foreign, title(T, position(13)) legend(position(14)))",
+   "lines": [
+    "(note:  named style 14 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style 14 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by2|title_pos_orient": {
+   "cmd": "scatter mpg weight, by(foreign, title(T, position(13) orientation(bogus)))",
+   "lines": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by2|title_pos_top": {
+   "cmd": "scatter mpg weight, by(foreign, title(T, position(top)))",
+   "lines": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "by2|title_pos_word": {
+   "cmd": "scatter mpg weight, by(foreign, title(T, position(bogus)))",
+   "lines": [
+    "(note:  named style bogus not found in class clockdir, default attributes used)",
+    "(note:  named style bogus not found in class clockdir, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class clockdir, default attributes used)",
+    "(note:  named style bogus not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by5|title_pos": {
+   "cmd": "scatter mpg weight, by(rep78, title(T, position(13)))",
+   "lines": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  }
+ },
+ "order": {
+  "by1|word": {
+   "cmd": "scatter mpg weight if foreign, by(foreign) legend(order(1 x))",
+   "lines": [
+    "x not an integer, option order() ignored"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "by2_total|word": {
+   "cmd": "scatter mpg weight, by(foreign, total) legend(order(1 x))",
+   "lines": [
+    "x not an integer, option order() ignored",
+    "x not an integer, option order() ignored",
+    "x not an integer, option order() ignored"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "by2_two|by_range": {
+   "cmd": "(scatter mpg weight) (scatter trunk weight), by(foreign, legend(order(1 5)))",
+   "lines": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "by2_two|by_word": {
+   "cmd": "(scatter mpg weight) (scatter trunk weight), by(foreign, legend(order(1 x)))",
+   "lines": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "by2_two|by_word_graph_on": {
+   "cmd": "(scatter mpg weight) (scatter trunk weight), by(foreign) legend(on order(1 x))",
+   "lines": [
+    "x not an integer, option order() ignored",
+    "x not an integer, option order() ignored"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "by2_two|by_word_on": {
+   "cmd": "(scatter mpg weight) (scatter trunk weight), by(foreign, legend(on order(1 x)))",
+   "lines": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "by2_two|range": {
+   "cmd": "(scatter mpg weight) (scatter trunk weight), by(foreign) legend(order(1 5))",
+   "lines": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "by2_two|word": {
+   "cmd": "(scatter mpg weight) (scatter trunk weight), by(foreign) legend(order(1 x))",
+   "lines": [
+    "x not an integer, option order() ignored",
+    "x not an integer, option order() ignored"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "by2|by_range": {
+   "cmd": "scatter mpg weight, by(foreign, legend(order(1 5)))",
+   "lines": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "by2|by_word": {
+   "cmd": "scatter mpg weight, by(foreign, legend(order(1 x)))",
+   "lines": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "by2|probe": {
+   "cmd": "scatter mpg weight, by(foreign) legend(position(13)) title(T, orientation(bogus)) legend(order(1 x))",
+   "lines": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "x not an integer, option order() ignored",
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "x not an integer, option order() ignored",
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by2|range": {
+   "cmd": "scatter mpg weight, by(foreign) legend(order(1 5))",
+   "lines": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "by2|word": {
+   "cmd": "scatter mpg weight, by(foreign) legend(order(1 x))",
+   "lines": [
+    "x not an integer, option order() ignored",
+    "x not an integer, option order() ignored"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "by5_two|word": {
+   "cmd": "(scatter mpg weight) (scatter trunk weight), by(rep78) legend(order(1 x))",
+   "lines": [
+    "x not an integer, option order() ignored",
+    "x not an integer, option order() ignored",
+    "x not an integer, option order() ignored",
+    "x not an integer, option order() ignored",
+    "x not an integer, option order() ignored"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "one|range": {
+   "cmd": "scatter mpg weight, legend(order(1 5))",
+   "lines": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "one|word": {
+   "cmd": "scatter mpg weight, legend(order(1 x))",
+   "lines": [
+    "x not an integer, option order() ignored"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "quietly|named": {
+   "cmd": "quietly twoway  scatter mpg weight, title(T, orientation(bogus))",
+   "lines": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "quietly|word": {
+   "cmd": "quietly twoway  scatter mpg weight, legend(order(1 x))",
+   "lines": [
+    "x not an integer, option order() ignored"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "two|off_word": {
+   "cmd": "(scatter mpg weight) (scatter trunk weight), legend(off order(1 x))",
+   "lines": [
+    "x not an integer, option order() ignored"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "two|range": {
+   "cmd": "(scatter mpg weight) (scatter trunk weight), legend(order(1 5))",
+   "lines": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "two|word": {
+   "cmd": "(scatter mpg weight) (scatter trunk weight), legend(order(1 x))",
+   "lines": [
+    "x not an integer, option order() ignored"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "two|word_first": {
+   "cmd": "(scatter mpg weight) (scatter trunk weight), legend(order(x 1))",
+   "lines": [
+    "x not an integer, option order() ignored"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "orient": {
+  "by2|l1title_bogus": {
+   "cmd": "scatter mpg weight, by(foreign) l1title(L, orientation(bogus))",
+   "lines": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)",
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)",
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by2|subtitle_bogus": {
+   "cmd": "scatter mpg weight, by(foreign) subtitle(S, orientation(bogus))",
+   "lines": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)",
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)",
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by2|text_bogus": {
+   "cmd": "scatter mpg weight, by(foreign) text(30 3000 \"Q\", orientation(bogus))",
+   "lines": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)",
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)",
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by2|title_bogus": {
+   "cmd": "scatter mpg weight, by(foreign) title(T, orientation(bogus))",
+   "lines": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)",
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)",
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by2|title_h": {
+   "cmd": "scatter mpg weight, by(foreign) title(T, orientation(h))",
+   "lines": [
+    "(note:  named style h not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style h not found in class tb_orientstyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style h not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style h not found in class tb_orientstyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by2|xtitle_bogus": {
+   "cmd": "scatter mpg weight, by(foreign) xtitle(A, orientation(bogus))",
+   "lines": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)",
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)",
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by2|ytitle_bogus": {
+   "cmd": "scatter mpg weight, by(foreign) ytitle(A, orientation(bogus))",
+   "lines": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)",
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)",
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by5|title_bogus": {
+   "cmd": "scatter mpg weight, by(rep78) title(T, orientation(bogus))",
+   "lines": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)",
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)",
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)",
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)",
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)",
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)",
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)",
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)",
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "one|all_orient": {
+   "cmd": "scatter mpg weight, title(T, orientation(o1)) subtitle(S, orientation(o2)) note(N, orientation(o3)) caption(C, orientation(o4))",
+   "lines": [
+    "(note:  named style o3 not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style o3 not found in class anglestyle, default attributes used)",
+    "(note:  named style o4 not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style o4 not found in class anglestyle, default attributes used)",
+    "(note:  named style o2 not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style o2 not found in class anglestyle, default attributes used)",
+    "(note:  named style o1 not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style o1 not found in class anglestyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style o3 not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style o3 not found in class anglestyle, default attributes used)",
+    "(note:  named style o4 not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style o4 not found in class anglestyle, default attributes used)",
+    "(note:  named style o2 not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style o2 not found in class anglestyle, default attributes used)",
+    "(note:  named style o1 not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style o1 not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "one|all_pos": {
+   "cmd": "scatter mpg weight, title(T, position(13)) subtitle(S, position(14)) note(N, position(15)) caption(C, position(16))",
+   "lines": [
+    "(note:  named style 15 not found in class clockdir, default attributes used)",
+    "(note:  named style 16 not found in class clockdir, default attributes used)",
+    "(note:  named style 14 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 15 not found in class clockdir, default attributes used)",
+    "(note:  named style 16 not found in class clockdir, default attributes used)",
+    "(note:  named style 14 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style 15 not found in class clockdir, default attributes used)",
+    "(note:  named style 16 not found in class clockdir, default attributes used)",
+    "(note:  named style 14 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 15 not found in class clockdir, default attributes used)",
+    "(note:  named style 16 not found in class clockdir, default attributes used)",
+    "(note:  named style 14 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "one|caption_bogus": {
+   "cmd": "scatter mpg weight, caption(S, orientation(bogus))",
+   "lines": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "one|l1title_bogus": {
+   "cmd": "scatter mpg weight, l1title(S, orientation(bogus))",
+   "lines": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "one|note_bogus": {
+   "cmd": "scatter mpg weight, note(S, orientation(bogus))",
+   "lines": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "one|subtitle_bogus": {
+   "cmd": "scatter mpg weight, subtitle(S, orientation(bogus))",
+   "lines": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "one|t1title_bogus": {
+   "cmd": "scatter mpg weight, t1title(S, orientation(bogus))",
+   "lines": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "one|text_45": {
+   "cmd": "scatter mpg weight, text(30 3000 \"Q\", orientation(45))",
+   "lines": [
+    "(note:  named style 45 not found in class tb_orientstyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style 45 not found in class tb_orientstyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "one|text_bogus": {
+   "cmd": "scatter mpg weight, text(30 3000 \"Q\", orientation(bogus))",
+   "lines": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "one|text_h": {
+   "cmd": "scatter mpg weight, text(30 3000 \"Q\", orientation(h))",
+   "lines": [
+    "(note:  named style h not found in class tb_orientstyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style h not found in class tb_orientstyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "one|title_-30": {
+   "cmd": "scatter mpg weight, title(T, orientation(-30))",
+   "lines": [
+    "(note:  named style -30 not found in class tb_orientstyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style -30 not found in class tb_orientstyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "one|title_30": {
+   "cmd": "scatter mpg weight, title(T, orientation(30))",
+   "lines": [
+    "(note:  named style 30 not found in class tb_orientstyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style 30 not found in class tb_orientstyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "one|title_400": {
+   "cmd": "scatter mpg weight, title(T, orientation(400))",
+   "lines": [
+    "(note:  named style 400 not found in class tb_orientstyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style 400 not found in class tb_orientstyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "one|title_45": {
+   "cmd": "scatter mpg weight, title(T, orientation(45))",
+   "lines": [
+    "(note:  named style 45 not found in class tb_orientstyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style 45 not found in class tb_orientstyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "one|title_bogus": {
+   "cmd": "scatter mpg weight, title(T, orientation(bogus))",
+   "lines": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "one|title_h": {
+   "cmd": "scatter mpg weight, title(T, orientation(h))",
+   "lines": [
+    "(note:  named style h not found in class tb_orientstyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style h not found in class tb_orientstyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "one|title_pos_orient": {
+   "cmd": "scatter mpg weight, title(T, position(13) orientation(bogus))",
+   "lines": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "one|title_subtitle": {
+   "cmd": "scatter mpg weight, title(T, orientation(bogus)) subtitle(S, orientation(other))",
+   "lines": [
+    "(note:  named style other not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style other not found in class anglestyle, default attributes used)",
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style other not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style other not found in class anglestyle, default attributes used)",
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "one|xtitle_45": {
+   "cmd": "scatter mpg weight, xtitle(A, orientation(45))",
+   "lines": [
+    "(note:  named style 45 not found in class tb_orientstyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style 45 not found in class tb_orientstyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "one|xtitle_bogus": {
+   "cmd": "scatter mpg weight, xtitle(A, orientation(bogus))",
+   "lines": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "one|xtitle_h": {
+   "cmd": "scatter mpg weight, xtitle(A, orientation(h))",
+   "lines": [
+    "(note:  named style h not found in class tb_orientstyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style h not found in class tb_orientstyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "one|ytitle_45": {
+   "cmd": "scatter mpg weight, ytitle(A, orientation(45))",
+   "lines": [
+    "(note:  named style 45 not found in class tb_orientstyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style 45 not found in class tb_orientstyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "one|ytitle_bogus": {
+   "cmd": "scatter mpg weight, ytitle(A, orientation(bogus))",
+   "lines": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "one|ytitle_h": {
+   "cmd": "scatter mpg weight, ytitle(A, orientation(h))",
+   "lines": [
+    "(note:  named style h not found in class tb_orientstyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style h not found in class tb_orientstyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "one|ytitle_two_y": {
+   "cmd": "scatter mpg trunk weight, ytitle(A, orientation(bogus))",
+   "lines": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  }
+ }
+}

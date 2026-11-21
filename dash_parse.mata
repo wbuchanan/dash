@@ -123,6 +123,12 @@
 *!       "by": kept once, not printed), for the graph's JSON (D80
 *!       batch 8).
 *!
+*!   _dash_orient_note(kind, w)
+*!       twoway's notes for an orientation() word w tb_orientstyle does
+*!       not read: its tb_orientstyle line and, when anglestyle does not
+*!       read w either, its anglestyle line, through _dash_panel_note
+*!       (kind) (D80 batch 14).
+*!
 *!   _dash_panel_notes_json(kind)
 *!       The notes _dash_panel_note kept of kind "panel" or "by", as
 *!       comma-separated JSON strings, the record cleared; "clear" clears
@@ -534,9 +540,6 @@
 *!       twoway's compass direction for placement(p), "" for a name twoway
 *!       notes.
 *!
-*!   _dash_at_orient(o)
-*!       twoway's orientation for orientation(o), "" for a name it notes.
-*!
 *!   _dash_style_word(cls, w)
 *!       The canonical name style class cls (compass2dir, tb_orientstyle,
 *!       clockdir, gridringstyle, anglestyle, connectstyle) reads the word
@@ -548,7 +551,9 @@
 *!
 *!   _dash_at_canon()
 *!       One copy's drawn sub-options from the caller's syntax locals, in
-*!       full names, JSON-escaped.
+*!       full names, JSON-escaped.  _dash_at_orient(o) (twoway's
+*!       orientation for orientation(o), "" for a name it notes) is its
+*!       internal helper.
 *!
 *!   _dash_at_copy(k)
 *!       Copy k of the last parse into the caller's locals _at_o, _at_s
@@ -2434,6 +2439,29 @@ string scalar _dash_panel_notes_json(string scalar kind)
         out = out + (i > 1 ? "," : "") + char(34) + _dash_json_escape(v[i]) + char(34)
     }
     return(out)
+}
+
+// ============================================================
+// _dash_orient_note(kind, w)
+//
+// twoway's notes for an orientation() word w that tb_orientstyle does not
+// read (D80 batch 14; note_title_truth.json orient): its tb_orientstyle
+// line, and when anglestyle does not read w either -- one of its names
+// or abbreviations (h, v, rh, rv and longer) or a number, 45, 30, 400 and
+// -30 measured -- its anglestyle line after it, each through
+// _dash_panel_note(kind, ...).  The same on title(), subtitle(), note(),
+// caption(), an edge title and text(); nothing for an empty word or one
+// tb_orientstyle reads.  dash_render.py's axis titles print the same two.
+// ============================================================
+void _dash_orient_note(string scalar kind, string scalar w)
+{
+    if (strtrim(w) == "" | _dash_style_word("tb_orientstyle", w) != "") return
+    _dash_panel_note(kind, "named style ", w,
+                     " not found in class tb_orientstyle, default attributes used")
+    if (_dash_style_word("anglestyle", w) != "") return
+    if (ustrregexm(strtrim(w), "^[-+]?([0-9]+[.]?[0-9]*|[.][0-9]+)([eE][-+]?[0-9]+)?$")) return
+    _dash_panel_note(kind, "named style ", w,
+                     " not found in class anglestyle, default attributes used")
 }
 
 // ============================================================
@@ -13667,6 +13695,8 @@ real scalar _dash_subreq_check(string scalar kind)
                 // .json lt25 R_tpos, R_e1pos).
                 // Kept for a by() graph's later panels (D80 batch 8,
                 // _dash_panel_note): twoway prints them once a panel.
+                // D80 batch 14: orientation()'s anglestyle line too, on an
+                // edge title as well (note_title_truth.json orient).
                 for (i = 1; i <= cols(toks); i++) {
                     arg = strtrim(_dash_rep_value(toks[i]))
                     if (arg == "") continue
@@ -13677,11 +13707,7 @@ real scalar _dash_subreq_check(string scalar kind)
                         if (!edge) _dash_panel_note("panel", "named style ", arg,
                                    " not found in class clockdir, default attributes used")
                     }
-                    if (!edge & names[i] == "orientation" &
-                        _dash_style_word("tb_orientstyle", arg) == "") {
-                        _dash_panel_note("panel", "named style ", arg,
-                                   " not found in class tb_orientstyle, default attributes used")
-                    }
+                    if (names[i] == "orientation") _dash_orient_note("panel", arg)
                 }
             }
         }

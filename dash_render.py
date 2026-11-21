@@ -67077,6 +67077,17 @@ def _dash_textbox(raw, option, seen=None, key="", placed=True, extra=()):
             elif placed and nm in _DASH_TEXTBOX_BOX_HONOURED and option in (
                     "title", "subtitle", "note", "caption"):
                 continue
+            elif nm == "orientation" and not _dash_style_word(
+                    "tb_orientstyle",
+                    t[t.find("(") + 1:t.rfind(")")] if "(" in t else "") \
+                    and (option in ("title", "subtitle", "note", "caption")
+                         or re.fullmatch(r"[tblr][12]title", str(option))):
+                # D80 batch 14: a word tb_orientstyle does not read is
+                # twoway's to note, in its own words (dash.ado prints
+                # them), and is drawn as the default, as dash draws it --
+                # on an edge title and a by() panel label too
+                # (note_title_truth.json orient).
+                continue
             elif nm in _DASH_TEXTBOX_BOX_HONOURED and nm not in (
                     "span", "nospan", "orientation", "width", "height",
                     "angle") and re.fullmatch(
@@ -67594,6 +67605,20 @@ def _dash_axis_title_look(fig, graph_opts, scheme=None, seen=None, key=""):
                         "dash: named style %s not found in class "
                         "tb_orientstyle, default attributes used"
                         % _dash_display(str(word)))
+                    # D80 batch 14: and in anglestyle after it when that
+                    # class does not read the word either -- one of its
+                    # names or abbreviations, or a number (dash_parse.mata
+                    # _dash_orient_note; note_title_truth.json orient
+                    # one|xtitle_*, one|ytitle_*).
+                    if not _dash_style_word("anglestyle", str(word)) and \
+                            not re.fullmatch(
+                                r"[-+]?([0-9]+\.?[0-9]*|\.[0-9]+)"
+                                r"([eE][-+]?[0-9]+)?", str(word).strip()):
+                        _dash_warn_once(
+                            ("tb_orientstyle", str(word), "anglestyle"),
+                            "dash: named style %s not found in class "
+                            "anglestyle, default attributes used"
+                            % _dash_display(str(word)))
                     angle = 0.0
                 ax.axis_label_orientation = float(angle)
             along = _DASH_AXTITLE_PLACE[dim].get(

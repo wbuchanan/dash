@@ -1500,6 +1500,12 @@ and now matches Stata.
   only under `box` and every text box's `color()` under one key, so
   `title(T, bcolor(bogus))` printed nothing and `title()` and
   `subtitle()` naming one colour printed one note.
+- Fixed (D80 batch 14): an `orientation()` word neither tb_orientstyle nor
+  anglestyle reads, such as `title(T, orientation(bogus))`, prints twoway's
+  anglestyle line after its tb_orientstyle line, on the titles, the edge
+  titles, the axis titles and `text()`, once each `by()` panel; an edge
+  title or a `by()` panel label no longer names such a word as not
+  implemented.
 
 ### New in WP-51
 

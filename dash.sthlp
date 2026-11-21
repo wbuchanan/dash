@@ -1253,7 +1253,11 @@ there, is an invalid point.  The literal is read as data and never run.
     note for {cmd:by()}'s own {cmd:legend()} -- a {cmd:position()} that
     is not a clock position, a {cmd:ring()} {cmd:twoway} does not read
     -- is printed once, after every panel's, when the graph is drawn (a
-    named graph's by {cmd:dash build}).
+    named graph's by {cmd:dash build}).  An
+    {cmd:orientation()} word neither tb_orientstyle nor anglestyle reads,
+    such as {cmd:bogus}, prints both classes' sentences, the
+    tb_orientstyle one first; one anglestyle reads ({cmd:h}, {cmd:v},
+    {cmd:45}) prints the tb_orientstyle one alone.
     An unknown colour's note is
     printed as many times as {cmd:twoway} prints it for the option that
     gave it, on every plot type: five times for {cmd:color()}, twice for
@@ -7160,7 +7164,9 @@ of {help dash##textbox_options:Textbox options} are drawn as on
 {cmd:title()} -- {cmd:box}, {cmd:justification()}, {cmd:margin()},
 {cmd:tstyle()}, {cmd:placement()} and the rest -- except
 {cmd:orientation()}, {cmd:width()}, {cmd:height()} and {cmd:angle()},
-which are named in the note.  On a {cmd:by()} graph
+which are named in the note (an {cmd:orientation()} word tb_orientstyle
+does not read is noted in {cmd:twoway}'s words instead, as on
+{cmd:title()}).  On a {cmd:by()} graph
 each panel carries them, as {cmd:twoway} draws them.
 
 {marker textbox_options}{...}
@@ -7257,7 +7263,8 @@ places and fills it (see Faceting with {cmd:by()}), and draws
 {cmd:placement()} on the label row as {cmd:twoway} does; {cmd:width()}
 and {cmd:height()} change nothing there, as in {cmd:twoway}, and
 {cmd:orientation()} is named (see {help dash##by_label_orientation:item 29}
-under Differences from twoway).
+under Differences from twoway; a word tb_orientstyle does not read is
+noted in {cmd:twoway}'s words instead).
 
 
 {marker colorvar}

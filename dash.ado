@@ -527,7 +527,7 @@ program define _dash_require_mata
         _dash_frame_set _dash_frame_set_all _dash_frames_reset _dash_frames_keep_add ///
         _dash_frames_keep_of _dash_frames_take _dash_frames_lset _dash_frames_cols_json ///
         _dash_filter_exclude_add _dash_link_split _dash_blank_words ///
-        _dash_immediate _dash_say _dash_note _dash_panel_note _dash_panel_notes_json _dash_colorrule_check _dash_mlabff_refusal _dash_mlabff_strip _dash_pcycle_bad _dash_opt_tokens _dash_spec_has_plots _dash_spec_types_in _dash_split_segs ///
+        _dash_immediate _dash_say _dash_note _dash_panel_note _dash_panel_notes_json _dash_orient_note _dash_colorrule_check _dash_mlabff_refusal _dash_mlabff_strip _dash_pcycle_bad _dash_opt_tokens _dash_spec_has_plots _dash_spec_types_in _dash_split_segs ///
         _dash_by_scan _dash_by_shrinks _dash_by_clamp _dash_legend_pos_text _dash_by_plegend_at ///
         _dash_text_args _dash_kernel_full ///
         _dash_unbound_cands _dash_fn_panel_count _dash_range_panel _dash_bcal_json _dash_fn_points_json _dash_fn_spec_tail _dash_fn_stray_close _dash_rep_scan ///
@@ -535,7 +535,7 @@ program define _dash_require_mata
         _dash_fit_points_json _dash_fit_opt_bad _dash_recast_canon ///
         _dash_fit_panel_key _dash_fit_panel_add ///
         _dash_rep_keyof _dash_rep_reduce _dash_rep_merge_locals _dash_scale_untransformable ///
-        _dash_at_parse _dash_at_copy _dash_at_dates _dash_at_place _dash_at_orient _dash_style_word _dash_at_canon _dash_edge_span _dash_at_records _dash_json_first_num ///
+        _dash_at_parse _dash_at_copy _dash_at_dates _dash_at_place _dash_style_word _dash_at_canon _dash_edge_span _dash_at_records _dash_json_first_num ///
         _dash_stylelist_keys _dash_sset_keys _dash_stylelist_norm _dash_stylelist_pick _dash_stylelist_bad _dash_stylelist_blank _dash_stylelist_blank_words _dash_stylelist_paren _dash_stylelist_eqlead _dash_subopt_colour_comma _dash_colour_comma _dash_stylelist_probe _dash_stylelist_locals _dash_varlabel_tail ///
         _dash_connect_canon ///
         _dash_rep_und_scan _dash_rep_und_cross _dash_log_split _dash_logit_typed _dash_barwidth_typed ///
@@ -12512,11 +12512,11 @@ program define _dash_at_opts
             mata: _dash_note("named style ", st_local("placement"), " not found in class compass2dir, default attributes used")
         }
     }
+    // D80 batch 14: with anglestyle's line when it does not read the
+    // word either, once a by() panel (note_title_truth.json orient
+    // one|text_*, by2|text_bogus).
     if `: length local orientation' {
-        mata: st_local("_or", _dash_at_orient(st_local("orientation")))
-        if "`_or'" == "" {
-            mata: _dash_note("named style ", st_local("orientation"), " not found in class tb_orientstyle, default attributes used")
-        }
+        mata: _dash_orient_note("panel", st_local("orientation"))
     }
     local _nt ""
     // width() .. blalign() are drawn (WP-43 LT-20); bexpand and bmargin()
