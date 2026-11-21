@@ -907,8 +907,8 @@ FROZEN = {  # frozen at 9523a448 (WP-50 50-03-01); rebased onto f11d6c86, one co
                                 'TestEachEndOfARangeIsLabelledOnItsOwn::test_the_other_range_types_draw_alike_in_both_modes': 5,
                                 'TestServingBlocksUntilInterrupted::test_the_launch_waits_and_ctrl_c_stops_it': 1,
                                 'TestTheByGroupsGlobalOfTheHelpsExample::test_two_hundred_and_fifty': 1,
-                                'TestTheClockHelpers::test_the_gap_reader': 8,
-                                'TestTheClockHelpers::test_the_gap_reader_refuses_what_is_not_a_gap': 10,
+                                'TestTheClockHelpers::test_the_gap_reader': 9,  # old -> new: 8 -> 9, 1e400 is read as 0 (c8b66b5b, big_values_truth.json mlabgap)
+                                'TestTheClockHelpers::test_the_gap_reader_refuses_what_is_not_a_gap': 9,  # old -> new: 10 -> 9, 1e400 moved to test_the_gap_reader
                                 'TestTheClockHelpers::test_the_table_covers_the_thirteen_positions': 1,
                                 'TestTheClockPositionPlacesTheLabelAsTwowayDoes::test_a_position_twoway_does_not_recognise_is_drawn_at_twelve': 6,
                                 'TestTheClockPositionPlacesTheLabelAsTwowayDoes::test_an_immediate_label_takes_its_own_clock_position': 1,

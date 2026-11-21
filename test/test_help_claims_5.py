@@ -486,14 +486,19 @@ class TestTheClockHelpers:
         ("10", 10 * 3.84), (" 3 ", 3 * 3.84), ("-4", -4 * 3.84),
         ("0", 0.0), (".5", 0.5 * 3.84), ("1e2", 100 * 3.84),
         ("small", 2.777 * 3.84), ("*2", 2 * 2 * (4 / 3)),
+        # Flipped (S3 batch 14, c8b66b5b; big_values_truth.json mlabgap
+        # 1e400: rc 0, no note, its SVG equal to mlabgap(0)): a number
+        # past Stata's double range is read as 0, as twoway draws it.
+        ("1e400", 0.0),
     ])
     def test_the_gap_reader(self, raw, want):
         assert dr.GlyphMapper._mlabel_gap_px(raw) == pytest.approx(want)
 
     @pytest.mark.parametrize("raw", [
         # WP-30 P1.12a (Evidence E5): *2 is now read (above); HUGE is
-        # refused, as Stata's size names are lower case.
-        "abc", "", "inf", "-inf", "nan", "1e400", "HUGE", "\u0665", "5px",
+        # refused, as Stata's size names are lower case.  1e400 is read as
+        # 0 (Flipped, above).
+        "abc", "", "inf", "-inf", "nan", "HUGE", "\u0665", "5px",
         "1" * 400,
     ])
     def test_the_gap_reader_refuses_what_is_not_a_gap(self, raw):
