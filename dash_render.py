@@ -15209,6 +15209,13 @@ class SchemeParser:
                     "line_width": ln["line_width"],
                     "symbol": sym,
                     "size": self._markersize_px(vals.get("size") or ""),
+                    # Every markerstyle has a back size, as twoway's
+                    # .style.marker.backsize (D80 batch 15's key, p#'s
+                    # bundle carries it): the transcribed rows hold no
+                    # backsize attr, so a head drawn in a named style
+                    # other than p# is barbed 0, as p#arrow's is measured
+                    # (arrowhead_scheme_truth.json opt-pstyle_p1arrow).
+                    "back_size": 0.0,
                     "hollow": bool(hollow), "factor": factor}
         return {r: vals.get(a) or self._style_none(r)
                 for r, a in (("marker", "marker"), ("line", "line"),
@@ -15264,7 +15271,8 @@ class SchemeParser:
                     "line_dash": []}
         return {"fill": None, "fill_alpha": 0.0, "line": None,
                 "line_alpha": 0.0, "line_width": 0.0, "symbol": "circle",
-                "size": 0.0, "hollow": False, "factor": 1.0}
+                "size": 0.0, "back_size": 0.0, "hollow": False,
+                "factor": 1.0}
 
     def _style_shape(self, cls: str, resolved: dict) -> dict:
         """*resolved* (``_style_resolve``'s form) as style_bundle's *cls*
