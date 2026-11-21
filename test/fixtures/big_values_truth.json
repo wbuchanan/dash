@@ -1,0 +1,3218 @@
+{
+ "_meta": {
+  "born_date": "04 Nov 2026",
+  "dash_commit": "7079ff64a1f3f2c57267b6318379a1de1e784010",
+  "extracted": "21 Nov 2026 11:39:01",
+  "keys": "<group>: <value> (default = the command without the option); a group is a plot option on scatter (or the type its name gives) or a graph option, <option>_<sub-option>",
+  "notes": "every (note: line twoway prints, in order, as printed; equal_to: the other values of the group whose SVG equals the probe's, <desc> and ids aside",
+  "scheme": "stcolor",
+  "source": "scripts/extract_big_values_truth.do",
+  "stata_version": "19.5"
+ },
+ "alwidth": {
+  "-1e308": {
+   "cmd": "lfitci mpg weight, alwidth(-1e308)",
+   "equal_to": [
+    "-1e400",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "-1e400": {
+   "cmd": "lfitci mpg weight, alwidth(-1e400)",
+   "equal_to": [
+    "-1e308",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "0": {
+   "cmd": "lfitci mpg weight, alwidth(0)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "10000": {
+   "cmd": "lfitci mpg weight, alwidth(10000)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e300": {
+   "cmd": "lfitci mpg weight, alwidth(1e300)",
+   "equal_to": [],
+   "message": "gm_linewidth must be between 0.000 and  1.0e+04",
+   "notes": [],
+   "rc": 198
+  },
+  "1e308": {
+   "cmd": "lfitci mpg weight, alwidth(1e308)",
+   "equal_to": [],
+   "message": "invalid syntax",
+   "notes": [],
+   "rc": 198
+  },
+  "1e400": {
+   "cmd": "lfitci mpg weight, alwidth(1e400)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "lfitci mpg weight,",
+   "equal_to": [
+    "medium"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "medium": {
+   "cmd": "lfitci mpg weight, alwidth(medium)",
+   "equal_to": [
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "clwidth": {
+  "-1e308": {
+   "cmd": "connected mpg weight in 1/5, sort clwidth(-1e308)",
+   "equal_to": [
+    "-1e400",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "-1e400": {
+   "cmd": "connected mpg weight in 1/5, sort clwidth(-1e400)",
+   "equal_to": [
+    "-1e308",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "0": {
+   "cmd": "connected mpg weight in 1/5, sort clwidth(0)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "10000": {
+   "cmd": "connected mpg weight in 1/5, sort clwidth(10000)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e300": {
+   "cmd": "connected mpg weight in 1/5, sort clwidth(1e300)",
+   "equal_to": [],
+   "message": "gm_linewidth must be between 0.000 and  1.0e+04",
+   "notes": [],
+   "rc": 198
+  },
+  "1e308": {
+   "cmd": "connected mpg weight in 1/5, sort clwidth(1e308)",
+   "equal_to": [],
+   "message": "invalid syntax",
+   "notes": [],
+   "rc": 198
+  },
+  "1e400": {
+   "cmd": "connected mpg weight in 1/5, sort clwidth(1e400)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "connected mpg weight in 1/5, sort",
+   "equal_to": [
+    "medium"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "medium": {
+   "cmd": "connected mpg weight in 1/5, sort clwidth(medium)",
+   "equal_to": [
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "fintensity": {
+  "-1e308": {
+   "cmd": "bar mpg weight in 1/5, fintensity(-1e308)",
+   "equal_to": [
+    "-1e400",
+    "0",
+    "1e308",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "-1e400": {
+   "cmd": "bar mpg weight in 1/5, fintensity(-1e400)",
+   "equal_to": [
+    "-1e308",
+    "0",
+    "1e308",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "0": {
+   "cmd": "bar mpg weight in 1/5, fintensity(0)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "1e308",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "100": {
+   "cmd": "bar mpg weight in 1/5, fintensity(100)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e300": {
+   "cmd": "bar mpg weight in 1/5, fintensity(1e300)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e308": {
+   "cmd": "bar mpg weight in 1/5, fintensity(1e308)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e400": {
+   "cmd": "bar mpg weight in 1/5, fintensity(1e400)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0",
+    "1e308"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "400": {
+   "cmd": "bar mpg weight in 1/5, fintensity(400)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "bar mpg weight in 1/5,",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "jitter": {
+  "-1e308": {
+   "cmd": "scatter mpg weight in 1/5, jitterseed(1) jitter(-1e308)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "-1e400": {
+   "cmd": "scatter mpg weight in 1/5, jitterseed(1) jitter(-1e400)",
+   "equal_to": [],
+   "message": "invalid syntax",
+   "notes": [],
+   "rc": 198
+  },
+  "0": {
+   "cmd": "scatter mpg weight in 1/5, jitterseed(1) jitter(0)",
+   "equal_to": [
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e300": {
+   "cmd": "scatter mpg weight in 1/5, jitterseed(1) jitter(1e300)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e308": {
+   "cmd": "scatter mpg weight in 1/5, jitterseed(1) jitter(1e308)",
+   "equal_to": [],
+   "message": ".z_ invalid name",
+   "notes": [],
+   "rc": 198
+  },
+  "1e400": {
+   "cmd": "scatter mpg weight in 1/5, jitterseed(1) jitter(1e400)",
+   "equal_to": [],
+   "message": "unrecognized command",
+   "notes": [],
+   "rc": 199
+  },
+  "5": {
+   "cmd": "scatter mpg weight in 1/5, jitterseed(1) jitter(5)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "scatter mpg weight in 1/5, jitterseed(1)",
+   "equal_to": [
+    "0"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "legend_position": {
+  "-1e308": {
+   "cmd": "scatter mpg trunk weight in 1/5, legend(position(-1e308))",
+   "equal_to": [
+    "-1e400",
+    "12",
+    "13",
+    "1e300",
+    "1e308",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style -1e308 not found in class clockdir, default attributes used)",
+    "(note:  named style -1e308 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "-1e400": {
+   "cmd": "scatter mpg trunk weight in 1/5, legend(position(-1e400))",
+   "equal_to": [
+    "-1e308",
+    "12",
+    "13",
+    "1e300",
+    "1e308",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style -1e400 not found in class clockdir, default attributes used)",
+    "(note:  named style -1e400 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "0": {
+   "cmd": "scatter mpg trunk weight in 1/5, legend(position(0))",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "12": {
+   "cmd": "scatter mpg trunk weight in 1/5, legend(position(12))",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "13",
+    "1e300",
+    "1e308",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "13": {
+   "cmd": "scatter mpg trunk weight in 1/5, legend(position(13))",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "12",
+    "1e300",
+    "1e308",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "1e300": {
+   "cmd": "scatter mpg trunk weight in 1/5, legend(position(1e300))",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "12",
+    "13",
+    "1e308",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style 1e300 not found in class clockdir, default attributes used)",
+    "(note:  named style 1e300 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "1e308": {
+   "cmd": "scatter mpg trunk weight in 1/5, legend(position(1e308))",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "12",
+    "13",
+    "1e300",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style 1e308 not found in class clockdir, default attributes used)",
+    "(note:  named style 1e308 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "1e400": {
+   "cmd": "scatter mpg trunk weight in 1/5, legend(position(1e400))",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "12",
+    "13",
+    "1e300",
+    "1e308"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style 1e400 not found in class clockdir, default attributes used)",
+    "(note:  named style 1e400 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "6": {
+   "cmd": "scatter mpg trunk weight in 1/5, legend(position(6))",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "scatter mpg trunk weight in 1/5,",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "legend_size": {
+  "-1e308": {
+   "cmd": "scatter mpg trunk weight in 1/5, legend(size(-1e308))",
+   "equal_to": [
+    "-1e400",
+    "0",
+    "1e308",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "-1e400": {
+   "cmd": "scatter mpg trunk weight in 1/5, legend(size(-1e400))",
+   "equal_to": [
+    "-1e308",
+    "0",
+    "1e308",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "0": {
+   "cmd": "scatter mpg trunk weight in 1/5, legend(size(0))",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "1e308",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "100": {
+   "cmd": "scatter mpg trunk weight in 1/5, legend(size(100))",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e300": {
+   "cmd": "scatter mpg trunk weight in 1/5, legend(size(1e300))",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e308": {
+   "cmd": "scatter mpg trunk weight in 1/5, legend(size(1e308))",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e400": {
+   "cmd": "scatter mpg trunk weight in 1/5, legend(size(1e400))",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0",
+    "1e308"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "scatter mpg trunk weight in 1/5,",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "line_mlabangle": {
+  "-1e308": {
+   "cmd": "line mpg weight in 1/5, sort mlabangle(-1e308)",
+   "equal_to": [
+    "-1e400",
+    "0",
+    "1e300",
+    "1e308",
+    "1e400",
+    "90",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "-1e400": {
+   "cmd": "line mpg weight in 1/5, sort mlabangle(-1e400)",
+   "equal_to": [
+    "-1e308",
+    "0",
+    "1e300",
+    "1e308",
+    "1e400",
+    "90",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "0": {
+   "cmd": "line mpg weight in 1/5, sort mlabangle(0)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "1e300",
+    "1e308",
+    "1e400",
+    "90",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e300": {
+   "cmd": "line mpg weight in 1/5, sort mlabangle(1e300)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0",
+    "1e308",
+    "1e400",
+    "90",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e308": {
+   "cmd": "line mpg weight in 1/5, sort mlabangle(1e308)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0",
+    "1e300",
+    "1e400",
+    "90",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e400": {
+   "cmd": "line mpg weight in 1/5, sort mlabangle(1e400)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0",
+    "1e300",
+    "1e308",
+    "90",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "90": {
+   "cmd": "line mpg weight in 1/5, sort mlabangle(90)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0",
+    "1e300",
+    "1e308",
+    "1e400",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "line mpg weight in 1/5, sort",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0",
+    "1e300",
+    "1e308",
+    "1e400",
+    "90"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "line_mlwidth": {
+  "-1e308": {
+   "cmd": "line mpg weight in 1/5, sort mlwidth(-1e308)",
+   "equal_to": [
+    "-1e400",
+    "0",
+    "10000",
+    "1e300",
+    "1e308",
+    "1e400",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "-1e400": {
+   "cmd": "line mpg weight in 1/5, sort mlwidth(-1e400)",
+   "equal_to": [
+    "-1e308",
+    "0",
+    "10000",
+    "1e300",
+    "1e308",
+    "1e400",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "0": {
+   "cmd": "line mpg weight in 1/5, sort mlwidth(0)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "10000",
+    "1e300",
+    "1e308",
+    "1e400",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "10000": {
+   "cmd": "line mpg weight in 1/5, sort mlwidth(10000)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0",
+    "1e300",
+    "1e308",
+    "1e400",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e300": {
+   "cmd": "line mpg weight in 1/5, sort mlwidth(1e300)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0",
+    "10000",
+    "1e308",
+    "1e400",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e308": {
+   "cmd": "line mpg weight in 1/5, sort mlwidth(1e308)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0",
+    "10000",
+    "1e300",
+    "1e400",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e400": {
+   "cmd": "line mpg weight in 1/5, sort mlwidth(1e400)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0",
+    "10000",
+    "1e300",
+    "1e308",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "line mpg weight in 1/5, sort",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0",
+    "10000",
+    "1e300",
+    "1e308",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "line_msangle": {
+  "-1e308": {
+   "cmd": "line mpg weight in 1/5, sort msangle(-1e308)",
+   "equal_to": [
+    "-1e400",
+    "0",
+    "1e300",
+    "1e308",
+    "1e400",
+    "45",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "-1e400": {
+   "cmd": "line mpg weight in 1/5, sort msangle(-1e400)",
+   "equal_to": [
+    "-1e308",
+    "0",
+    "1e300",
+    "1e308",
+    "1e400",
+    "45",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "0": {
+   "cmd": "line mpg weight in 1/5, sort msangle(0)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "1e300",
+    "1e308",
+    "1e400",
+    "45",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e300": {
+   "cmd": "line mpg weight in 1/5, sort msangle(1e300)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0",
+    "1e308",
+    "1e400",
+    "45",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e308": {
+   "cmd": "line mpg weight in 1/5, sort msangle(1e308)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0",
+    "1e300",
+    "1e400",
+    "45",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e400": {
+   "cmd": "line mpg weight in 1/5, sort msangle(1e400)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0",
+    "1e300",
+    "1e308",
+    "45",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "45": {
+   "cmd": "line mpg weight in 1/5, sort msangle(45)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0",
+    "1e300",
+    "1e308",
+    "1e400",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "line mpg weight in 1/5, sort",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0",
+    "1e300",
+    "1e308",
+    "1e400",
+    "45"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "lwidth": {
+  "-1e308": {
+   "cmd": "line mpg weight in 1/5, sort lwidth(-1e308)",
+   "equal_to": [
+    "-1e400",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "-1e400": {
+   "cmd": "line mpg weight in 1/5, sort lwidth(-1e400)",
+   "equal_to": [
+    "-1e308",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "0": {
+   "cmd": "line mpg weight in 1/5, sort lwidth(0)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "10000": {
+   "cmd": "line mpg weight in 1/5, sort lwidth(10000)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e300": {
+   "cmd": "line mpg weight in 1/5, sort lwidth(1e300)",
+   "equal_to": [],
+   "message": "gm_linewidth must be between 0.000 and  1.0e+04",
+   "notes": [],
+   "rc": 198
+  },
+  "1e308": {
+   "cmd": "line mpg weight in 1/5, sort lwidth(1e308)",
+   "equal_to": [],
+   "message": "invalid syntax",
+   "notes": [],
+   "rc": 198
+  },
+  "1e400": {
+   "cmd": "line mpg weight in 1/5, sort lwidth(1e400)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "line mpg weight in 1/5, sort",
+   "equal_to": [
+    "medium"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "medium": {
+   "cmd": "line mpg weight in 1/5, sort lwidth(medium)",
+   "equal_to": [
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "lwidth_scatter": {
+  "-1e308": {
+   "cmd": "scatter mpg weight in 1/5, lwidth(-1e308)",
+   "equal_to": [
+    "-1e400",
+    "0",
+    "10000",
+    "1e300",
+    "1e308",
+    "1e400",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "-1e400": {
+   "cmd": "scatter mpg weight in 1/5, lwidth(-1e400)",
+   "equal_to": [
+    "-1e308",
+    "0",
+    "10000",
+    "1e300",
+    "1e308",
+    "1e400",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "0": {
+   "cmd": "scatter mpg weight in 1/5, lwidth(0)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "10000",
+    "1e300",
+    "1e308",
+    "1e400",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "10000": {
+   "cmd": "scatter mpg weight in 1/5, lwidth(10000)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0",
+    "1e300",
+    "1e308",
+    "1e400",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e300": {
+   "cmd": "scatter mpg weight in 1/5, lwidth(1e300)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0",
+    "10000",
+    "1e308",
+    "1e400",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e308": {
+   "cmd": "scatter mpg weight in 1/5, lwidth(1e308)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0",
+    "10000",
+    "1e300",
+    "1e400",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e400": {
+   "cmd": "scatter mpg weight in 1/5, lwidth(1e400)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0",
+    "10000",
+    "1e300",
+    "1e308",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "scatter mpg weight in 1/5,",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0",
+    "10000",
+    "1e300",
+    "1e308",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "mlabangle": {
+  "-1e308": {
+   "cmd": "scatter mpg weight in 1/5, mlabel(rep78) mlabangle(-1e308)",
+   "equal_to": [
+    "-1e400",
+    "0",
+    "1e400",
+    "360",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "-1e400": {
+   "cmd": "scatter mpg weight in 1/5, mlabel(rep78) mlabangle(-1e400)",
+   "equal_to": [
+    "-1e308",
+    "0",
+    "1e400",
+    "360",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "0": {
+   "cmd": "scatter mpg weight in 1/5, mlabel(rep78) mlabangle(0)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "1e400",
+    "360",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e300": {
+   "cmd": "scatter mpg weight in 1/5, mlabel(rep78) mlabangle(1e300)",
+   "equal_to": [],
+   "message": "textangle must be between -360.000 and 360.000",
+   "notes": [],
+   "rc": 198
+  },
+  "1e308": {
+   "cmd": "scatter mpg weight in 1/5, mlabel(rep78) mlabangle(1e308)",
+   "equal_to": [],
+   "message": "variable z_ not found",
+   "notes": [],
+   "rc": 111
+  },
+  "1e400": {
+   "cmd": "scatter mpg weight in 1/5, mlabel(rep78) mlabangle(1e400)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0",
+    "360",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "360": {
+   "cmd": "scatter mpg weight in 1/5, mlabel(rep78) mlabangle(360)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0",
+    "1e400",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "90": {
+   "cmd": "scatter mpg weight in 1/5, mlabel(rep78) mlabangle(90)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "scatter mpg weight in 1/5, mlabel(rep78)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0",
+    "1e400",
+    "360"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "mlabgap": {
+  "-1e308": {
+   "cmd": "scatter mpg weight in 1/5, mlabel(rep78) mlabgap(-1e308)",
+   "equal_to": [
+    "-1e400",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "-1e400": {
+   "cmd": "scatter mpg weight in 1/5, mlabel(rep78) mlabgap(-1e400)",
+   "equal_to": [
+    "-1e308",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "0": {
+   "cmd": "scatter mpg weight in 1/5, mlabel(rep78) mlabgap(0)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "100": {
+   "cmd": "scatter mpg weight in 1/5, mlabel(rep78) mlabgap(100)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e300": {
+   "cmd": "scatter mpg weight in 1/5, mlabel(rep78) mlabgap(1e300)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e308": {
+   "cmd": "scatter mpg weight in 1/5, mlabel(rep78) mlabgap(1e308)",
+   "equal_to": [],
+   "message": "invalid syntax",
+   "notes": [],
+   "rc": 198
+  },
+  "1e400": {
+   "cmd": "scatter mpg weight in 1/5, mlabel(rep78) mlabgap(1e400)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "scatter mpg weight in 1/5, mlabel(rep78)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "medium": {
+   "cmd": "scatter mpg weight in 1/5, mlabel(rep78) mlabgap(medium)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "mlabposition": {
+  "-1e308": {
+   "cmd": "scatter mpg weight in 1/5, mlabel(rep78) mlabposition(-1e308)",
+   "equal_to": [
+    "-1e400",
+    "12",
+    "13",
+    "1e300",
+    "1e308",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style -1e308 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "-1e400": {
+   "cmd": "scatter mpg weight in 1/5, mlabel(rep78) mlabposition(-1e400)",
+   "equal_to": [
+    "-1e308",
+    "12",
+    "13",
+    "1e300",
+    "1e308",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style -1e400 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "0": {
+   "cmd": "scatter mpg weight in 1/5, mlabel(rep78) mlabposition(0)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "12": {
+   "cmd": "scatter mpg weight in 1/5, mlabel(rep78) mlabposition(12)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "13",
+    "1e300",
+    "1e308",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "13": {
+   "cmd": "scatter mpg weight in 1/5, mlabel(rep78) mlabposition(13)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "12",
+    "1e300",
+    "1e308",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "1e300": {
+   "cmd": "scatter mpg weight in 1/5, mlabel(rep78) mlabposition(1e300)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "12",
+    "13",
+    "1e308",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style 1e300 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "1e308": {
+   "cmd": "scatter mpg weight in 1/5, mlabel(rep78) mlabposition(1e308)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "12",
+    "13",
+    "1e300",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style 1e308 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "1e400": {
+   "cmd": "scatter mpg weight in 1/5, mlabel(rep78) mlabposition(1e400)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "12",
+    "13",
+    "1e300",
+    "1e308"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style 1e400 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "3": {
+   "cmd": "scatter mpg weight in 1/5, mlabel(rep78) mlabposition(3)",
+   "equal_to": [
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "scatter mpg weight in 1/5, mlabel(rep78)",
+   "equal_to": [
+    "3"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "mlabsize": {
+  "-1e308": {
+   "cmd": "scatter mpg weight in 1/5, mlabel(rep78) mlabsize(-1e308)",
+   "equal_to": [
+    "-1e400",
+    "0",
+    "1e308",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "-1e400": {
+   "cmd": "scatter mpg weight in 1/5, mlabel(rep78) mlabsize(-1e400)",
+   "equal_to": [
+    "-1e308",
+    "0",
+    "1e308",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "0": {
+   "cmd": "scatter mpg weight in 1/5, mlabel(rep78) mlabsize(0)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "1e308",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "100": {
+   "cmd": "scatter mpg weight in 1/5, mlabel(rep78) mlabsize(100)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e300": {
+   "cmd": "scatter mpg weight in 1/5, mlabel(rep78) mlabsize(1e300)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e308": {
+   "cmd": "scatter mpg weight in 1/5, mlabel(rep78) mlabsize(1e308)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e400": {
+   "cmd": "scatter mpg weight in 1/5, mlabel(rep78) mlabsize(1e400)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0",
+    "1e308"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "scatter mpg weight in 1/5, mlabel(rep78)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "medium": {
+   "cmd": "scatter mpg weight in 1/5, mlabel(rep78) mlabsize(medium)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "mlwidth": {
+  "-1e308": {
+   "cmd": "scatter mpg weight in 1/5, mlwidth(-1e308)",
+   "equal_to": [
+    "-1e400",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "-1e400": {
+   "cmd": "scatter mpg weight in 1/5, mlwidth(-1e400)",
+   "equal_to": [
+    "-1e308",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "0": {
+   "cmd": "scatter mpg weight in 1/5, mlwidth(0)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "10000": {
+   "cmd": "scatter mpg weight in 1/5, mlwidth(10000)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e300": {
+   "cmd": "scatter mpg weight in 1/5, mlwidth(1e300)",
+   "equal_to": [],
+   "message": "gm_linewidth must be between 0.000 and  1.0e+04",
+   "notes": [],
+   "rc": 198
+  },
+  "1e308": {
+   "cmd": "scatter mpg weight in 1/5, mlwidth(1e308)",
+   "equal_to": [],
+   "message": "invalid syntax",
+   "notes": [],
+   "rc": 198
+  },
+  "1e400": {
+   "cmd": "scatter mpg weight in 1/5, mlwidth(1e400)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "scatter mpg weight in 1/5,",
+   "equal_to": [
+    "medium"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "medium": {
+   "cmd": "scatter mpg weight in 1/5, mlwidth(medium)",
+   "equal_to": [
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "msangle": {
+  "-1e308": {
+   "cmd": "scatter mpg weight in 1/5, msymbol(T) msangle(-1e308)",
+   "equal_to": [],
+   "message": "symbolangle must be between -360.000 and 360.000",
+   "notes": [],
+   "rc": 198
+  },
+  "-1e400": {
+   "cmd": "scatter mpg weight in 1/5, msymbol(T) msangle(-1e400)",
+   "equal_to": [],
+   "message": "symbolangle must be between -360.000 and 360.000",
+   "notes": [],
+   "rc": 198
+  },
+  "0": {
+   "cmd": "scatter mpg weight in 1/5, msymbol(T) msangle(0)",
+   "equal_to": [
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e300": {
+   "cmd": "scatter mpg weight in 1/5, msymbol(T) msangle(1e300)",
+   "equal_to": [],
+   "message": "symbolangle must be between -360.000 and 360.000",
+   "notes": [],
+   "rc": 198
+  },
+  "1e308": {
+   "cmd": "scatter mpg weight in 1/5, msymbol(T) msangle(1e308)",
+   "equal_to": [],
+   "message": ".z_ invalid name",
+   "notes": [],
+   "rc": 198
+  },
+  "1e400": {
+   "cmd": "scatter mpg weight in 1/5, msymbol(T) msangle(1e400)",
+   "equal_to": [],
+   "message": "symbolangle must be between -360.000 and 360.000",
+   "notes": [],
+   "rc": 198
+  },
+  "360": {
+   "cmd": "scatter mpg weight in 1/5, msymbol(T) msangle(360)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "45": {
+   "cmd": "scatter mpg weight in 1/5, msymbol(T) msangle(45)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "scatter mpg weight in 1/5, msymbol(T)",
+   "equal_to": [
+    "0"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "msize": {
+  "-1e308": {
+   "cmd": "scatter mpg weight in 1/5, msize(-1e308)",
+   "equal_to": [
+    "-1e400",
+    "0",
+    "1e300",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "-1e400": {
+   "cmd": "scatter mpg weight in 1/5, msize(-1e400)",
+   "equal_to": [
+    "-1e308",
+    "0",
+    "1e300",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "0": {
+   "cmd": "scatter mpg weight in 1/5, msize(0)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "1e300",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "100": {
+   "cmd": "scatter mpg weight in 1/5, msize(100)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e300": {
+   "cmd": "scatter mpg weight in 1/5, msize(1e300)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e308": {
+   "cmd": "scatter mpg weight in 1/5, msize(1e308)",
+   "equal_to": [],
+   "message": "invalid syntax",
+   "notes": [],
+   "rc": 198
+  },
+  "1e400": {
+   "cmd": "scatter mpg weight in 1/5, msize(1e400)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0",
+    "1e300"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "scatter mpg weight in 1/5,",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "medium": {
+   "cmd": "scatter mpg weight in 1/5, msize(medium)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "pcarrow_mlabangle": {
+  "-1e308": {
+   "cmd": "pcarrow mpg weight trunk turn in 1/5, mlabel(rep78) mlabangle(-1e308)",
+   "equal_to": [
+    "-1e400",
+    "0",
+    "1e400",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "-1e400": {
+   "cmd": "pcarrow mpg weight trunk turn in 1/5, mlabel(rep78) mlabangle(-1e400)",
+   "equal_to": [
+    "-1e308",
+    "0",
+    "1e400",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "0": {
+   "cmd": "pcarrow mpg weight trunk turn in 1/5, mlabel(rep78) mlabangle(0)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "1e400",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e300": {
+   "cmd": "pcarrow mpg weight trunk turn in 1/5, mlabel(rep78) mlabangle(1e300)",
+   "equal_to": [
+    "1e308"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e308": {
+   "cmd": "pcarrow mpg weight trunk turn in 1/5, mlabel(rep78) mlabangle(1e308)",
+   "equal_to": [
+    "1e300"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e400": {
+   "cmd": "pcarrow mpg weight trunk turn in 1/5, mlabel(rep78) mlabangle(1e400)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "90": {
+   "cmd": "pcarrow mpg weight trunk turn in 1/5, mlabel(rep78) mlabangle(90)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "pcarrow mpg weight trunk turn in 1/5, mlabel(rep78)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "pcarrow_msize": {
+  "-1e308": {
+   "cmd": "pcarrow mpg weight trunk turn in 1/5, msize(-1e308)",
+   "equal_to": [
+    "-1e400",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "-1e400": {
+   "cmd": "pcarrow mpg weight trunk turn in 1/5, msize(-1e400)",
+   "equal_to": [
+    "-1e308",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "0": {
+   "cmd": "pcarrow mpg weight trunk turn in 1/5, msize(0)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "100": {
+   "cmd": "pcarrow mpg weight trunk turn in 1/5, msize(100)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e300": {
+   "cmd": "pcarrow mpg weight trunk turn in 1/5, msize(1e300)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e308": {
+   "cmd": "pcarrow mpg weight trunk turn in 1/5, msize(1e308)",
+   "equal_to": [],
+   "message": "invalid syntax",
+   "notes": [],
+   "rc": 198
+  },
+  "1e400": {
+   "cmd": "pcarrow mpg weight trunk turn in 1/5, msize(1e400)",
+   "equal_to": [
+    "-1e308",
+    "-1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "pcarrow mpg weight trunk turn in 1/5,",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "plotregion_lwidth": {
+  "-1e308": {
+   "cmd": "scatter mpg weight in 1/5, plotregion(lwidth(-1e308))",
+   "equal_to": [
+    "-1e400",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "-1e400": {
+   "cmd": "scatter mpg weight in 1/5, plotregion(lwidth(-1e400))",
+   "equal_to": [
+    "-1e308",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "0": {
+   "cmd": "scatter mpg weight in 1/5, plotregion(lwidth(0))",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "10000": {
+   "cmd": "scatter mpg weight in 1/5, plotregion(lwidth(10000))",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e300": {
+   "cmd": "scatter mpg weight in 1/5, plotregion(lwidth(1e300))",
+   "equal_to": [],
+   "message": "gm_linewidth must be between 0.000 and  1.0e+04",
+   "notes": [],
+   "rc": 198
+  },
+  "1e308": {
+   "cmd": "scatter mpg weight in 1/5, plotregion(lwidth(1e308))",
+   "equal_to": [],
+   "message": "invalid syntax",
+   "notes": [],
+   "rc": 198
+  },
+  "1e400": {
+   "cmd": "scatter mpg weight in 1/5, plotregion(lwidth(1e400))",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "scatter mpg weight in 1/5,",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "rcapsym_msize": {
+  "-1e308": {
+   "cmd": "rcapsym yl yh weight in 1/5, msize(-1e308)",
+   "equal_to": [
+    "-1e400",
+    "0",
+    "1e300",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "-1e400": {
+   "cmd": "rcapsym yl yh weight in 1/5, msize(-1e400)",
+   "equal_to": [
+    "-1e308",
+    "0",
+    "1e300",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "0": {
+   "cmd": "rcapsym yl yh weight in 1/5, msize(0)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "1e300",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "100": {
+   "cmd": "rcapsym yl yh weight in 1/5, msize(100)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e300": {
+   "cmd": "rcapsym yl yh weight in 1/5, msize(1e300)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e308": {
+   "cmd": "rcapsym yl yh weight in 1/5, msize(1e308)",
+   "equal_to": [],
+   "message": "invalid syntax",
+   "notes": [],
+   "rc": 198
+  },
+  "1e400": {
+   "cmd": "rcapsym yl yh weight in 1/5, msize(1e400)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0",
+    "1e300"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "rcapsym yl yh weight in 1/5,",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "text_size": {
+  "-1e308": {
+   "cmd": "scatter mpg weight in 1/5, text(20 3000 \"A\", size(-1e308))",
+   "equal_to": [
+    "-1e400",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "-1e400": {
+   "cmd": "scatter mpg weight in 1/5, text(20 3000 \"A\", size(-1e400))",
+   "equal_to": [
+    "-1e308",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "0": {
+   "cmd": "scatter mpg weight in 1/5, text(20 3000 \"A\", size(0))",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "100": {
+   "cmd": "scatter mpg weight in 1/5, text(20 3000 \"A\", size(100))",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e300": {
+   "cmd": "scatter mpg weight in 1/5, text(20 3000 \"A\", size(1e300))",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e308": {
+   "cmd": "scatter mpg weight in 1/5, text(20 3000 \"A\", size(1e308))",
+   "equal_to": [],
+   "message": "invalid syntax",
+   "notes": [],
+   "rc": 198
+  },
+  "1e400": {
+   "cmd": "scatter mpg weight in 1/5, text(20 3000 \"A\", size(1e400))",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "scatter mpg weight in 1/5, text(20 3000 \"A\")",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "title_box_lwidth": {
+  "-1e308": {
+   "cmd": "scatter mpg weight in 1/5, title(T, box lwidth(-1e308))",
+   "equal_to": [
+    "-1e400",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "-1e400": {
+   "cmd": "scatter mpg weight in 1/5, title(T, box lwidth(-1e400))",
+   "equal_to": [
+    "-1e308",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "0": {
+   "cmd": "scatter mpg weight in 1/5, title(T, box lwidth(0))",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "10000": {
+   "cmd": "scatter mpg weight in 1/5, title(T, box lwidth(10000))",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e300": {
+   "cmd": "scatter mpg weight in 1/5, title(T, box lwidth(1e300))",
+   "equal_to": [],
+   "message": "gm_linewidth must be between 0.000 and  1.0e+04",
+   "notes": [],
+   "rc": 198
+  },
+  "1e308": {
+   "cmd": "scatter mpg weight in 1/5, title(T, box lwidth(1e308))",
+   "equal_to": [],
+   "message": "invalid syntax",
+   "notes": [],
+   "rc": 198
+  },
+  "1e400": {
+   "cmd": "scatter mpg weight in 1/5, title(T, box lwidth(1e400))",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "scatter mpg weight in 1/5, title(T, box)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "title_position": {
+  "-1e308": {
+   "cmd": "scatter mpg weight in 1/5, title(T, position(-1e308))",
+   "equal_to": [
+    "-1e400",
+    "12",
+    "13",
+    "1e300",
+    "1e308",
+    "1e400",
+    "default"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style -1e308 not found in class clockdir, default attributes used)",
+    "(note:  named style -1e308 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "-1e400": {
+   "cmd": "scatter mpg weight in 1/5, title(T, position(-1e400))",
+   "equal_to": [
+    "-1e308",
+    "12",
+    "13",
+    "1e300",
+    "1e308",
+    "1e400",
+    "default"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style -1e400 not found in class clockdir, default attributes used)",
+    "(note:  named style -1e400 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "0": {
+   "cmd": "scatter mpg weight in 1/5, title(T, position(0))",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "12": {
+   "cmd": "scatter mpg weight in 1/5, title(T, position(12))",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "13",
+    "1e300",
+    "1e308",
+    "1e400",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "13": {
+   "cmd": "scatter mpg weight in 1/5, title(T, position(13))",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "12",
+    "1e300",
+    "1e308",
+    "1e400",
+    "default"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "1e300": {
+   "cmd": "scatter mpg weight in 1/5, title(T, position(1e300))",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "12",
+    "13",
+    "1e308",
+    "1e400",
+    "default"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style 1e300 not found in class clockdir, default attributes used)",
+    "(note:  named style 1e300 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "1e308": {
+   "cmd": "scatter mpg weight in 1/5, title(T, position(1e308))",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "12",
+    "13",
+    "1e300",
+    "1e400",
+    "default"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style 1e308 not found in class clockdir, default attributes used)",
+    "(note:  named style 1e308 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "1e400": {
+   "cmd": "scatter mpg weight in 1/5, title(T, position(1e400))",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "12",
+    "13",
+    "1e300",
+    "1e308",
+    "default"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style 1e400 not found in class clockdir, default attributes used)",
+    "(note:  named style 1e400 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "3": {
+   "cmd": "scatter mpg weight in 1/5, title(T, position(3))",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "scatter mpg weight in 1/5, title(T)",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "12",
+    "13",
+    "1e300",
+    "1e308",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "title_size": {
+  "-1e308": {
+   "cmd": "scatter mpg weight in 1/5, title(T, size(-1e308))",
+   "equal_to": [
+    "-1e400",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "-1e400": {
+   "cmd": "scatter mpg weight in 1/5, title(T, size(-1e400))",
+   "equal_to": [
+    "-1e308",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "0": {
+   "cmd": "scatter mpg weight in 1/5, title(T, size(0))",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "100": {
+   "cmd": "scatter mpg weight in 1/5, title(T, size(100))",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e300": {
+   "cmd": "scatter mpg weight in 1/5, title(T, size(1e300))",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e308": {
+   "cmd": "scatter mpg weight in 1/5, title(T, size(1e308))",
+   "equal_to": [],
+   "message": "invalid syntax",
+   "notes": [],
+   "rc": 198
+  },
+  "1e400": {
+   "cmd": "scatter mpg weight in 1/5, title(T, size(1e400))",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "scatter mpg weight in 1/5, title(T)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "xlabel_angle": {
+  "-1e308": {
+   "cmd": "scatter mpg weight in 1/5, xlabel(, angle(-1e308))",
+   "equal_to": [],
+   "message": "textangle must be between -360.000 and 360.000",
+   "notes": [],
+   "rc": 198
+  },
+  "-1e400": {
+   "cmd": "scatter mpg weight in 1/5, xlabel(, angle(-1e400))",
+   "equal_to": [],
+   "message": "textangle must be between -360.000 and 360.000",
+   "notes": [],
+   "rc": 198
+  },
+  "0": {
+   "cmd": "scatter mpg weight in 1/5, xlabel(, angle(0))",
+   "equal_to": [
+    "360",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e300": {
+   "cmd": "scatter mpg weight in 1/5, xlabel(, angle(1e300))",
+   "equal_to": [],
+   "message": "textangle must be between -360.000 and 360.000",
+   "notes": [],
+   "rc": 198
+  },
+  "1e308": {
+   "cmd": "scatter mpg weight in 1/5, xlabel(, angle(1e308))",
+   "equal_to": [],
+   "message": "option angle() incorrectly specified",
+   "notes": [],
+   "rc": 198
+  },
+  "1e400": {
+   "cmd": "scatter mpg weight in 1/5, xlabel(, angle(1e400))",
+   "equal_to": [],
+   "message": "textangle must be between -360.000 and 360.000",
+   "notes": [],
+   "rc": 198
+  },
+  "360": {
+   "cmd": "scatter mpg weight in 1/5, xlabel(, angle(360))",
+   "equal_to": [
+    "0",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "90": {
+   "cmd": "scatter mpg weight in 1/5, xlabel(, angle(90))",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "scatter mpg weight in 1/5,",
+   "equal_to": [
+    "0",
+    "360"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "xlabel_labgap": {
+  "-1e308": {
+   "cmd": "scatter mpg weight in 1/5, xlabel(, labgap(-1e308))",
+   "equal_to": [
+    "-1e400",
+    "0",
+    "1e308",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "-1e400": {
+   "cmd": "scatter mpg weight in 1/5, xlabel(, labgap(-1e400))",
+   "equal_to": [
+    "-1e308",
+    "0",
+    "1e308",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "0": {
+   "cmd": "scatter mpg weight in 1/5, xlabel(, labgap(0))",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "1e308",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "100": {
+   "cmd": "scatter mpg weight in 1/5, xlabel(, labgap(100))",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e300": {
+   "cmd": "scatter mpg weight in 1/5, xlabel(, labgap(1e300))",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e308": {
+   "cmd": "scatter mpg weight in 1/5, xlabel(, labgap(1e308))",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e400": {
+   "cmd": "scatter mpg weight in 1/5, xlabel(, labgap(1e400))",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0",
+    "1e308"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "scatter mpg weight in 1/5,",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "xlabel_labsize": {
+  "-1e308": {
+   "cmd": "scatter mpg weight in 1/5, xlabel(, labsize(-1e308))",
+   "equal_to": [
+    "-1e400",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "-1e400": {
+   "cmd": "scatter mpg weight in 1/5, xlabel(, labsize(-1e400))",
+   "equal_to": [
+    "-1e308",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "0": {
+   "cmd": "scatter mpg weight in 1/5, xlabel(, labsize(0))",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "100": {
+   "cmd": "scatter mpg weight in 1/5, xlabel(, labsize(100))",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e300": {
+   "cmd": "scatter mpg weight in 1/5, xlabel(, labsize(1e300))",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e308": {
+   "cmd": "scatter mpg weight in 1/5, xlabel(, labsize(1e308))",
+   "equal_to": [],
+   "message": "invalid syntax",
+   "notes": [],
+   "rc": 198
+  },
+  "1e400": {
+   "cmd": "scatter mpg weight in 1/5, xlabel(, labsize(1e400))",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "scatter mpg weight in 1/5,",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "xlabel_tlength": {
+  "-1e308": {
+   "cmd": "scatter mpg weight in 1/5, xlabel(, tlength(-1e308))",
+   "equal_to": [
+    "-1e400",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "-1e400": {
+   "cmd": "scatter mpg weight in 1/5, xlabel(, tlength(-1e400))",
+   "equal_to": [
+    "-1e308",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "0": {
+   "cmd": "scatter mpg weight in 1/5, xlabel(, tlength(0))",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "100": {
+   "cmd": "scatter mpg weight in 1/5, xlabel(, tlength(100))",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e300": {
+   "cmd": "scatter mpg weight in 1/5, xlabel(, tlength(1e300))",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e308": {
+   "cmd": "scatter mpg weight in 1/5, xlabel(, tlength(1e308))",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e400": {
+   "cmd": "scatter mpg weight in 1/5, xlabel(, tlength(1e400))",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "scatter mpg weight in 1/5,",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "xlabel_tlwidth": {
+  "-1e308": {
+   "cmd": "scatter mpg weight in 1/5, xlabel(, tlwidth(-1e308))",
+   "equal_to": [
+    "-1e400",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "-1e400": {
+   "cmd": "scatter mpg weight in 1/5, xlabel(, tlwidth(-1e400))",
+   "equal_to": [
+    "-1e308",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "0": {
+   "cmd": "scatter mpg weight in 1/5, xlabel(, tlwidth(0))",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "10000": {
+   "cmd": "scatter mpg weight in 1/5, xlabel(, tlwidth(10000))",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e300": {
+   "cmd": "scatter mpg weight in 1/5, xlabel(, tlwidth(1e300))",
+   "equal_to": [],
+   "message": "gm_linewidth must be between 0.000 and  1.0e+04",
+   "notes": [],
+   "rc": 198
+  },
+  "1e308": {
+   "cmd": "scatter mpg weight in 1/5, xlabel(, tlwidth(1e308))",
+   "equal_to": [],
+   "message": "invalid syntax",
+   "notes": [],
+   "rc": 198
+  },
+  "1e400": {
+   "cmd": "scatter mpg weight in 1/5, xlabel(, tlwidth(1e400))",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "scatter mpg weight in 1/5,",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "xscale_lwidth": {
+  "-1e308": {
+   "cmd": "scatter mpg weight in 1/5, xscale(lwidth(-1e308))",
+   "equal_to": [
+    "-1e400",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "-1e400": {
+   "cmd": "scatter mpg weight in 1/5, xscale(lwidth(-1e400))",
+   "equal_to": [
+    "-1e308",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "0": {
+   "cmd": "scatter mpg weight in 1/5, xscale(lwidth(0))",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "10000": {
+   "cmd": "scatter mpg weight in 1/5, xscale(lwidth(10000))",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e300": {
+   "cmd": "scatter mpg weight in 1/5, xscale(lwidth(1e300))",
+   "equal_to": [],
+   "message": "gm_linewidth must be between 0.000 and  1.0e+04",
+   "notes": [],
+   "rc": 198
+  },
+  "1e308": {
+   "cmd": "scatter mpg weight in 1/5, xscale(lwidth(1e308))",
+   "equal_to": [],
+   "message": "invalid syntax",
+   "notes": [],
+   "rc": 198
+  },
+  "1e400": {
+   "cmd": "scatter mpg weight in 1/5, xscale(lwidth(1e400))",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "scatter mpg weight in 1/5,",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "xtitle_size": {
+  "-1e308": {
+   "cmd": "scatter mpg weight in 1/5, xtitle(X, size(-1e308))",
+   "equal_to": [
+    "-1e400",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "-1e400": {
+   "cmd": "scatter mpg weight in 1/5, xtitle(X, size(-1e400))",
+   "equal_to": [
+    "-1e308",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "0": {
+   "cmd": "scatter mpg weight in 1/5, xtitle(X, size(0))",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "100": {
+   "cmd": "scatter mpg weight in 1/5, xtitle(X, size(100))",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e300": {
+   "cmd": "scatter mpg weight in 1/5, xtitle(X, size(1e300))",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e308": {
+   "cmd": "scatter mpg weight in 1/5, xtitle(X, size(1e308))",
+   "equal_to": [],
+   "message": "invalid syntax",
+   "notes": [],
+   "rc": 198
+  },
+  "1e400": {
+   "cmd": "scatter mpg weight in 1/5, xtitle(X, size(1e400))",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "scatter mpg weight in 1/5, xtitle(X)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "ylabel_angle": {
+  "-1e308": {
+   "cmd": "scatter mpg weight in 1/5, ylabel(, angle(-1e308))",
+   "equal_to": [],
+   "message": "textangle must be between -360.000 and 360.000",
+   "notes": [],
+   "rc": 198
+  },
+  "-1e400": {
+   "cmd": "scatter mpg weight in 1/5, ylabel(, angle(-1e400))",
+   "equal_to": [],
+   "message": "textangle must be between -360.000 and 360.000",
+   "notes": [],
+   "rc": 198
+  },
+  "0": {
+   "cmd": "scatter mpg weight in 1/5, ylabel(, angle(0))",
+   "equal_to": [
+    "360",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e300": {
+   "cmd": "scatter mpg weight in 1/5, ylabel(, angle(1e300))",
+   "equal_to": [],
+   "message": "textangle must be between -360.000 and 360.000",
+   "notes": [],
+   "rc": 198
+  },
+  "1e308": {
+   "cmd": "scatter mpg weight in 1/5, ylabel(, angle(1e308))",
+   "equal_to": [],
+   "message": "option angle() incorrectly specified",
+   "notes": [],
+   "rc": 198
+  },
+  "1e400": {
+   "cmd": "scatter mpg weight in 1/5, ylabel(, angle(1e400))",
+   "equal_to": [],
+   "message": "textangle must be between -360.000 and 360.000",
+   "notes": [],
+   "rc": 198
+  },
+  "360": {
+   "cmd": "scatter mpg weight in 1/5, ylabel(, angle(360))",
+   "equal_to": [
+    "0",
+    "default"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "90": {
+   "cmd": "scatter mpg weight in 1/5, ylabel(, angle(90))",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "scatter mpg weight in 1/5,",
+   "equal_to": [
+    "0",
+    "360"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "ylabel_glwidth": {
+  "-1e308": {
+   "cmd": "scatter mpg weight in 1/5, ylabel(, glwidth(-1e308))",
+   "equal_to": [
+    "-1e400",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "-1e400": {
+   "cmd": "scatter mpg weight in 1/5, ylabel(, glwidth(-1e400))",
+   "equal_to": [
+    "-1e308",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "0": {
+   "cmd": "scatter mpg weight in 1/5, ylabel(, glwidth(0))",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "10000": {
+   "cmd": "scatter mpg weight in 1/5, ylabel(, glwidth(10000))",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e300": {
+   "cmd": "scatter mpg weight in 1/5, ylabel(, glwidth(1e300))",
+   "equal_to": [],
+   "message": "gm_linewidth must be between 0.000 and  1.0e+04",
+   "notes": [],
+   "rc": 198
+  },
+  "1e308": {
+   "cmd": "scatter mpg weight in 1/5, ylabel(, glwidth(1e308))",
+   "equal_to": [],
+   "message": "invalid syntax",
+   "notes": [],
+   "rc": 198
+  },
+  "1e400": {
+   "cmd": "scatter mpg weight in 1/5, ylabel(, glwidth(1e400))",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "scatter mpg weight in 1/5,",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "yline_lwidth": {
+  "-1e308": {
+   "cmd": "scatter mpg weight in 1/5, yline(20, lwidth(-1e308))",
+   "equal_to": [
+    "-1e400",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "-1e400": {
+   "cmd": "scatter mpg weight in 1/5, yline(20, lwidth(-1e400))",
+   "equal_to": [
+    "-1e308",
+    "0",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "0": {
+   "cmd": "scatter mpg weight in 1/5, yline(20, lwidth(0))",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "1e400"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "10000": {
+   "cmd": "scatter mpg weight in 1/5, yline(20, lwidth(10000))",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e300": {
+   "cmd": "scatter mpg weight in 1/5, yline(20, lwidth(1e300))",
+   "equal_to": [],
+   "message": "gm_linewidth must be between 0.000 and  1.0e+04",
+   "notes": [],
+   "rc": 198
+  },
+  "1e308": {
+   "cmd": "scatter mpg weight in 1/5, yline(20, lwidth(1e308))",
+   "equal_to": [],
+   "message": "invalid syntax",
+   "notes": [],
+   "rc": 198
+  },
+  "1e400": {
+   "cmd": "scatter mpg weight in 1/5, yline(20, lwidth(1e400))",
+   "equal_to": [
+    "-1e308",
+    "-1e400",
+    "0"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "scatter mpg weight in 1/5, yline(20)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ }
+}

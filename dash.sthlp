@@ -1532,7 +1532,12 @@ there, is an invalid point.  The literal is read as data and never run.
     {cmd:twoway} draws it), and {cmd:msize()}, {cmd:mlabsize()} and {cmd:mlabgap()} also a
     number with a unit ({cmd:4pt}, {cmd:.1in}) or a {cmd:*}{it:#}
     multiplier, and {cmd:msize(1e400)}, a number past the machine's range,
-    is read as {cmd:msize(0)}, as {cmd:twoway} draws it; {cmd:lwidth()},
+    is read as {cmd:msize(0)}, as {cmd:twoway} draws it: so is any number
+    past Stata's double range ({cmd:1e400}, {cmd:-1e400}, {cmd:-1e308}) on
+    a size, a gap, a line width, {cmd:fintensity()} or {cmd:mlabangle()},
+    the graph's text sizes, label gaps, tick lengths and line widths
+    included, in silence, and {cmd:mlabposition()} of one is noted and
+    drawn at 12; {cmd:lwidth()},
     {cmd:mlwidth()} and {cmd:clwidth()} 0 to
     10000 Stata units, as a number, {it:#}{cmd:rs}, a non-negative
     {it:#}{cmd:pt}, {it:#}{cmd:in} or {it:#}{cmd:cm}, or {cmd:*}{it:#},
@@ -1552,7 +1557,11 @@ there, is an invalid point.  The literal is read as data and never run.
     {cmd:msangle()} -360 to 360 where it draws markers; {cmd:xsize()} and {cmd:ysize()} 1 to
     100; a word that only looks like a number, such as
     {cmd:msize(1e308)}, is refused as {cmd:twoway} refuses it
-    ({cmd:invalid syntax}).  A word
+    ({cmd:invalid syntax}, on {cmd:mlabgap()} and the line widths too),
+    and so are {cmd:msangle(1e400)} and an axis label's
+    {cmd:angle(1e400)} ({cmd:twoway}'s bound of -360 to 360),
+    {cmd:angle(1e308)} ({cmd:option angle() incorrectly specified}) and
+    {cmd:jitter(1e400)} ({cmd:unrecognized command}, r(199)).  A word
     from a list: {cmd:kernel()} in lower case, as {cmd:twoway} reads it
     ({cmd:kernel(GAUSSIAN)} is {cmd:invalid kernel function}), and
     {cmd:theme()} without regard to case.  A scheme name:

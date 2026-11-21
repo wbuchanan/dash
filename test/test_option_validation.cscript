@@ -199,6 +199,14 @@
 *!   OV-131 kdensity n(1E3)           rc 0, registry carries "n":"1000"
 *!   OV-132 msize(1e400)              rc 0, read as msize(0) as twoway draws
 *!                                    it (WP-35 basic:PT-13, D60)
+*!   S3B14-bv-1..12 a number past the double range twoway draws (D80
+*!                                    batch 14, big_values_truth.json): rc 0,
+*!                                    a size, width, gap, intensity or label
+*!                                    angle registered as 0, mlabposition()
+*!                                    as typed
+*!   S3B14-bv-13..20 one twoway refuses: its rc and words (msangle(),
+*!                                    jitter(), 1e308 on a line width and
+*!                                    mlabgap(), an axis label's angle())
 *!   OV-133 jitter(<tab>5<tab>)       rc 0, registry carries "jitter":"5"
 *!                                    (A8: tabs are trimmed; twoway rc 0)
 *!   OV-134 by("foreign")             rc 111, twoway's line, and the message
@@ -1260,6 +1268,61 @@ _ov_case OV-131 `"dash kdensity mpg, n(1E3) name(ov131)"' 0 "" `""n":"1000""'
 // Flipped (WP-35 basic:PT-13): r(198) was wrong; twoway draws it as msize(0), D60
 // (value_codes_truth.json msize_1e400_vs0).
 _ov_case OV-132 `"dash scatter mpg weight, msize(1e400) name(ov132)"' 0 "" `""msize":"0""'
+
+// D80 batch 14 -- a number past Stata's double range, as twoway reads it
+// (test/fixtures/big_values_truth.json): 1e400, -1e400 and -1e308 drawn as
+// 0 in silence, mlabposition() noted and drawn at 12 by the renderer,
+// 1e308 and msangle(), jitter() and an axis angle() refused in twoway's
+// words.
+// _s3b14_case id name cmdtext [needle]: _ov_case for a graph name the id
+// does not spell (an S3B14 id holds hyphens).
+capture program drop _s3b14_case
+program define _s3b14_case
+    version 16.0
+    args id nm cmdtext needle
+    _ov_probe "`id'" `"`macval(cmdtext)'"' 0 ""
+    local bad = r(bad)
+    if `"`macval(needle)'"' != "" & `bad' == 0 {
+        _ov_has "`nm'" `"`macval(needle)'"'
+        if r(found) != 1 {
+            display as error `"`id' FAIL: the registered spec does not carry `macval(needle)'"'
+            local bad = 1
+        }
+    }
+    if `bad' {
+        global ov_nfail    = ${ov_nfail} + 1
+        global ov_faillist "${ov_faillist} `id'"
+    }
+    else display as text `"`id' PASS: rc 0 -- `macval(cmdtext)'"'
+end
+_s3b14_case S3B14-bv-1 bv1 `"dash scatter mpg weight, mlabel(make) mlabsize(1e400) name(bv1)"' `""mlabsize":"0""'
+_s3b14_case S3B14-bv-2 bv2 `"dash line mpg weight, lwidth(1e400) name(bv2)"' `""lwidth":"0""'
+_s3b14_case S3B14-bv-3 bv3 `"dash scatter mpg weight, mlabel(make) mlabposition(1e400) name(bv3)"' `""mlabposition":"1e400""'
+_s3b14_case S3B14-bv-4 bv4 `"dash scatter mpg weight, mlabel(make) mlabgap(-1e400) name(bv4)"' `""mlabgap":"0""'
+_s3b14_case S3B14-bv-5 bv5 `"dash scatter mpg weight, mlwidth(-1e308) name(bv5)"' `""mlwidth":"0""'
+_s3b14_case S3B14-bv-6 bv6 `"dash bar mpg weight, fintensity(1e308) name(bv6)"' `""fintensity":"0""'
+_s3b14_case S3B14-bv-7 bv7 `"dash scatter mpg weight, mlabel(make) mlabangle(-1e400) name(bv7)"' `""mlabangle":"0""'
+_s3b14_case S3B14-bv-8 bv8 `"dash scatter mpg weight, msize(-1e308) name(bv8)"' `""msize":"0""'
+_s3b14_case S3B14-bv-9 bv9 `"dash scatter mpg weight, lwidth(1e308) name(bv9)"'
+_s3b14_case S3B14-bv-10 bv10 `"dash lfitci mpg weight, alwidth(1e400) name(bv10)"' `""alwidth":"0""'
+_s3b14_case S3B14-bv-11 bv11 `"dash connected mpg weight, clwidth(-1e400) name(bv11)"' `""clwidth":"0""'
+_s3b14_case S3B14-bv-12 bv12 `"dash scatter mpg weight, xscale(lwidth(1e400)) name(bv12)"'
+_u46_rc S3B14-bv-13 198 `"dash scatter mpg weight, msangle(1e400) name(bv13)"'
+_ov_said S3B14-bv-13 "symbolangle must be between -360.000 and 360.000"
+_u46_rc S3B14-bv-14 199 `"dash scatter mpg weight, jitter(1e400) name(bv14)"'
+_ov_said S3B14-bv-14 "unrecognized command"
+_u46_rc S3B14-bv-15 198 `"dash scatter mpg weight, jitter(-1e400) name(bv15)"'
+_ov_said S3B14-bv-15 "invalid syntax"
+_u46_rc S3B14-bv-16 198 `"dash line mpg weight, lwidth(1e308) name(bv16)"'
+_ov_said S3B14-bv-16 "invalid syntax"
+_u46_rc S3B14-bv-17 198 `"dash scatter mpg weight, mlabel(make) mlabgap(1e308) name(bv17)"'
+_ov_said S3B14-bv-17 "invalid syntax"
+_u46_rc S3B14-bv-18 198 `"dash scatter mpg weight, xscale(lwidth(1e308)) name(bv18)"'
+_ov_said S3B14-bv-18 "invalid syntax"
+_u46_rc S3B14-bv-19 198 `"dash scatter mpg weight, xlabel(, angle(1e400)) name(bv19)"'
+_ov_said S3B14-bv-19 "textangle must be between -360.000 and 360.000"
+_u46_rc S3B14-bv-20 198 `"dash scatter mpg weight, xlabel(, angle(1e308)) name(bv20)"'
+_ov_said S3B14-bv-20 "option angle() incorrectly specified"
 
 // A8 -- tabs around a number are trimmed (twoway rc 0 for this one).
 local _ov_tab = char(9)

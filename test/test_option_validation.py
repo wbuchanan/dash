@@ -1334,6 +1334,12 @@ class TestABadStyleValueNeverAborts:
     @pytest.mark.parametrize("fn", ["translate_msize", "translate_lwidth"])
     @pytest.mark.parametrize("bad", ["1e400", "inf", "-inf", "nan"])
     def test_the_translators_refuse_a_non_finite_number(self, fn, bad):
+        if bad == "1e400":
+            # Flipped (D80 batch 14): twoway draws a size or width past
+            # Stata's double range as 0 (big_values_truth.json);
+            # OptionTranslator.stata_overflow.
+            assert getattr(dr.OptionTranslator, fn)(bad) == 0.0
+            return
         with pytest.raises(ValueError):
             getattr(dr.OptionTranslator, fn)(bad)
 

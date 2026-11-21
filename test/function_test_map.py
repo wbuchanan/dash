@@ -1252,6 +1252,7 @@ FUNCTIONS = {
  'OptionTranslator.size_multiplier': 'test/test_size_units.py::TestStataNumberAndMultiplier::test_size_multiplier_reads_star_number_only',
  'OptionTranslator.size_ref_of': 'test/test_size_units.py::TestTheReferenceStamp::test_size_ref_of_reads_the_stamp',
  'OptionTranslator.stata_number': 'test/test_size_units.py::TestStataNumberAndMultiplier::test_stata_number_reads_statas_spellings',
+ 'OptionTranslator.stata_overflow': 'test/test_big_values.py::TestTheRenderer::test_the_translators_read_it_as_0',
  # WP-30 S09 (P1.11a): TeX delimiters inert on every canvas sink (P1.11 part a)
  '_dash_finish_graph_text': 'test/test_canvas_tex.py::TestTheDocumentPass::test_each_sink_is_finished',
  '_dash_plain_font': 'test/test_colour_font_edges.py::TestPlainFace::test_models',

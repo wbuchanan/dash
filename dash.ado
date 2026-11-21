@@ -4676,8 +4676,9 @@ end
 // (mlabposition and fintensity have none: twoway accepts 13, 2.5, 150 and
 // -5 with a note or silently, and the renderer notes 13 and draws 150 and
 // -5 as twoway draws them), and a
-// token that looks numeric but overflows real() (1e400) is refused, not
-// passed as a name; istyle: a name, or an integer in [p1,p2] (no token
+// number past Stata's double range (1e400, -1e308) is a number, not a
+// name: refused in twoway's words where twoway refuses it, else drawn as 0
+// (a clock position as typed; D80 batch 14); istyle: a name, or an integer in [p1,p2] (no token
 // uses it today); enum: one of the |-separated words, case-insensitive,
 // normalised to lower case; numlist: a Stata numlist of between p1 and p2
 // numbers (p2 empty = no ceiling), normalised to the expanded,
@@ -4992,6 +4993,10 @@ program define _dash_validate_value, rclass
     // A line width (and scale()) out of twoway's range: its gm_linewidth
     // line, after the chain.
     local lwout 0
+    // D80 batch 14: a number past the double range twoway draws (_sovd),
+    // and the plot type its refusal is looked up under (_tvp).
+    local _sovd 0
+    local _tvp : copy local ptype
     if "`kind'" == "num" {
         if "`p3'" == "x"                     local bad "a number strictly between `p1' and `p2'"
         else if "`p1'" != "" & "`p2'" != ""  local bad "a number between `p1' and `p2'"
@@ -5152,19 +5157,33 @@ program define _dash_validate_value, rclass
         // A name is a style name and passes untouched: the renderer falls
         // back on the scheme, with a note, if it turns out to be unknown.
         // Only a NUMBER is held to the bounds, which are twoway's own.
-        // A token made of digits and exponent letters whose real() is
-        // missing (1e400, 1e308) is an overflow, not a name: refused, as
-        // twoway's "invalid syntax", so the renderer never sees inf.
-        // A number beyond the machine's double range in msize() is drawn by
-        // twoway as msize(0) (WP-35 basic:PT-13, D60; value_codes_truth.json
-        // msize_1e400_vs0): read as 0.
-        local _sinf 0
+        // A number past Stata's double range (D80 batch 14, test/fixtures/
+        // big_values_truth.json; 1e400, -1e400, 1e308, -1e308) is a
+        // number, not a name.  twoway reads 1e400, -1e400 and -1e308 as
+        // missing and draws a size, a width, a gap, fintensity() or
+        // mlabangle() of it as 0 in silence (msize(1e400) as msize(0),
+        // D60), and mlabposition() after its clockdir note at 12, which
+        // the renderer does for the value as typed; where it refuses one
+        // (1e308 on most of them, msangle(), jitter()) the refusal below
+        // prints its words from _dash_tw_value_tab.  _sovd: drawn when
+        // that table holds no refusal; jitter() and jitterseed() keep
+        // dash's sentence there (jitter(-1e308) draws, unmeasured).
+        // real() reads -1e308 as a number below -c(maxdouble); twoway
+        // reads it as -1e400 (big_values_truth.json, every group).
+        local _sov 0
         if !`isnum' & regexm(scalar(`T'), "^[-+]?([0-9]+\.?[0-9]*|\.[0-9]+)[eEdD]([-+]?[0-9]+)$") {
-            if real(regexs(1)) > 0 {
-                if log10(real(regexs(1))) + real(regexs(2)) > 308.2547 local _sinf 1
-            }
+            if real(regexs(1)) > 0 local _sov 1
         }
-        if `_sinf' & "`opt'" == "msize" local norm "0"
+        else if `isnum' {
+            if `R' < -c(maxdouble) local _sov 1
+        }
+        if `_sov' {
+            local bad "a name or a number"
+            if !inlist("`opt'", "jitter", "jitterseed") local _sovd 1
+            // The scale's lwidth() is refused as a plot's line width
+            // (big_values_truth.json xscale_lwidth 1e308).
+            if "`ptype'" == "" & "`p3'" == "u" local _tvp "line"
+        }
         else if "`p3'" == "u" & "`p1'" != "" & "`p2'" != "" {
             // A line width (WP-30 P1.12b, M5).  twoway (measured
             // 03oct2026) refuses a negative number, *# or #pt/#in/#cm/#rs
@@ -5756,17 +5775,21 @@ program define _dash_validate_value, rclass
         // keeps dash's sentence, as lpoly's and lpolyci's do (their own
         // refusals are above: text that is no number keeps dash's
         // sentence there).
+        // A negative one is nhuge or ninf (D80 batch 14): twoway answers
+        // -1e308 and -1e400 apart from 1e308 and 1e400.
         local _tvc ""
         if scalar(`T') == "." local _tvc "missing"
         else if "`kind'" == "enum" | !`isnum' {
             local _tvc "nan"
-            if "`kind'" != "enum" & regexm(scalar(`T'), "^[-+]?([0-9]+\.?[0-9]*|\.[0-9]+)[eEdD]([-+]?[0-9]+)$") {
-                if real(regexs(1)) > 0 {
+            if "`kind'" != "enum" & regexm(scalar(`T'), "^([-+]?)([0-9]+\.?[0-9]*|\.[0-9]+)[eEdD]([-+]?[0-9]+)$") {
+                if real(regexs(2)) > 0 {
                     local _tvc "huge"
-                    if log10(real(regexs(1))) + real(regexs(2)) > 308.2547 local _tvc "inf"
+                    if log10(real(regexs(2))) + real(regexs(3)) > 308.2547 local _tvc "inf"
+                    if regexs(1) == "-" local _tvc "n`_tvc'"
                 }
             }
         }
+        else if "`kind'" == "style" & `R' < -c(maxdouble) local _tvc "nhuge"
         else if inlist("`kind'", "int", "istyle") & `R' != int(`R') local _tvc "nonint"
         else if "`kind'" == "pos" {
             local _tvc "above"
@@ -5782,14 +5805,23 @@ program define _dash_validate_value, rclass
         // integer syntax refuses it, "option n() not allowed" (value_truth
         // lpoly_n_3; WP-49 plot:PT-7); their other values keep dash's.
         if "`ptype'" != "" & `: list ptype in _lpf' & !("`opt'" == "n" & "`_tvc'" == "nonint") local _tvc ""
-        mata: st_local("_twv", st_local("_tvc") == "" ? "" : _dash_tw_value_msg(st_local("opt"), st_local("ptype"), st_local("_tvc"), st_strscalar(st_local("T"))))
+        mata: st_local("_twv", st_local("_tvc") == "" ? "" : _dash_tw_value_msg(st_local("opt"), st_local("_tvp"), st_local("_tvc"), st_strscalar(st_local("T"))))
         mata: st_local("_twrc", substr(st_local("_twv"), 1, strpos(st_local("_twv"), "|") - 1))
         if "`_twrc'" != "" {
             mata: _dash_say("err", "", substr(st_local("_twv"), strpos(st_local("_twv"), "|") + 1, .), "")
             exit `_twrc'
         }
-        mata: _dash_say("err", "`prefix': `opt'() must be `bad' (got: ", st_local("value"), ")`extra'")
-        exit 198
+        // A number past the double range that twoway draws (_sovd above):
+        // as 0, a clock position as typed.  lpoly's and lpolyci's, whose
+        // class is cleared above, keep dash's sentence (unmeasured there).
+        if `_sovd' & "`_tvc'" != "" {
+            local bad ""
+            if "`opt'" != "mlabposition" local norm "0"
+        }
+        else {
+            mata: _dash_say("err", "`prefix': `opt'() must be `bad' (got: ", st_local("value"), ")`extra'")
+            exit 198
+        }
     }
     c_local _dash_vnorm `"`macval(norm)'"'
 end
@@ -11462,6 +11494,12 @@ program define _dash_plot
         local _axv : copy local _axb_v`_j'
         if "`_axb_k`_j''" == "l" {
             _dash_validate_value "dash: `_axb_o`_j''()" "lwidth" "style,0,10000,u" `"`macval(_axv)'"' ""
+        }
+        else if "`_axb_k`_j''" == "i" {
+            // angle(1e308), past c(maxdouble): twoway's one line (D80
+            // batch 14, big_values_truth.json xlabel_angle 1e308).
+            display as error "option angle() incorrectly specified"
+            exit 198
         }
         else {
             mata: _dash_say("err", "textangle must be between -360.000 and 360.000", "", "")

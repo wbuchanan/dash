@@ -1413,6 +1413,21 @@ and now matches Stata.
   the plot at 528 px.  With two titled y axes on the left, each gives up
   its own part, so the inner title and the outer axis's labels are drawn
   where twoway draws them, where they were 20 px off.
+- Fixed (D80 batch 14): a number past Stata's double range (`1e400`,
+  `-1e400`, `-1e308`) on `lwidth()`, `mlabsize()`, `mlabgap()`,
+  `mlwidth()`, `clwidth()`, `alwidth()`, `fintensity()`, `mlabangle()` and
+  `msize(-1e308)` is drawn as 0 in silence, as twoway draws it, and
+  `mlabposition()` of one is noted in twoway's clockdir sentence and drawn
+  at 12; dash refused each, r(198).  The graph's text sizes, label gaps,
+  tick lengths and line widths (`title(, size(1e400))`,
+  `xlabel(, labgap(1e400))`, `yline(, lwidth(1e400))` and the like) are
+  drawn as 0 in silence where dash drew the default with a note, and
+  `xscale(lwidth(1e400))` is drawn where dash refused it.  Where twoway
+  refuses one dash prints twoway's words: `1e308` on a line width and
+  `mlabgap()` "invalid syntax", `msangle(1e400)` and an axis label's
+  `angle(1e400)` their -360 to 360 bound, `angle(1e308)` "option angle()
+  incorrectly specified", `jitter(1e400)` "unrecognized command", r(199),
+  and `jitter(-1e400)` "invalid syntax".
 
 ### New in WP-51
 

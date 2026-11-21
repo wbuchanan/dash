@@ -790,7 +790,7 @@
 *!       each scale's last lwidth() and each label or tick family's last
 *!       angle() outside -360..360, axis by axis y1, x1, y2, x2, the scale
 *!       first (WP-30 P1.18a).  _dash_angle_out(s) (1 when s is a number
-*!       outside -360..360) is its internal helper.
+*!       outside -360..360, 2 for 1e308) is its internal helper.
 *!
 *!   _dash_axreq_check(ys, xs)
 *!       Refuses, r(198) with twoway's message and in twoway's order, the
@@ -11013,6 +11013,7 @@ string matrix _dash_tw_value_tab()
     t = J(0, 5, "")
     t = t \ ("alwidth", "area|bar|dropline|fpfitci|histogram|lfitci|lpolyci|pcarrow|pcbarrow|pccapsym|pci|pcscatter|pcspike|qfitci|rarea|rbar|rcap|rcapsym|rconnected|rline|rspike|spike|tsrline", "above", "198", "gm_linewidth must be between 0.000 and 1.0e+04")
     t = t \ ("alwidth", "area|bar|dropline|fpfitci|histogram|lfitci|lpolyci|pcarrow|pcbarrow|pccapsym|pci|pcscatter|pcspike|qfitci|rarea|rbar|rcap|rcapsym|rconnected|rline|rspike|spike|tsrline", "below", "198", "gm_linewidth must be between 0.000 and 1.0e+04")
+    t = t \ ("alwidth", "area|bar|dropline|fpfitci|histogram|lfitci|lpolyci|pcarrow|pcbarrow|pccapsym|pci|pcscatter|pcspike|qfitci|rarea|rbar|rcap|rcapsym|rconnected|rline|rspike|spike|tsrline", "huge", "198", "invalid syntax")
     t = t \ ("aspectratio", "*", "nan", "198", "option aspectratio() incorrectly specified")
     t = t \ ("bands", "*", "above", "198", "bands must be between 1 and 200")
     t = t \ ("bands", "*", "below", "198", "bands must be between 1 and 200")
@@ -11030,22 +11031,31 @@ string matrix _dash_tw_value_tab()
     t = t \ ("bwidth", "kdensity", "nan", "198", "option bwidth() not allowed")
     t = t \ ("bwidth", "lowess", "nan", "198", "option bwidth() not allowed")
     t = t \ ("clwidth", "area|bar|connected|contour|contourline|dot|dropline|fpfit|fpfitci|function|histogram|kdensity|lfit|lfitci|line|lowess|lpoly|lpolyci|mband|mspline|pcarrow|pcarrowi|pcbarrow|pccapsym|pci|pcscatter|pcspike|qfit|qfitci|rarea|rbar|rcap|rcapsym|rconnected|rline|rpcap|rpspike|rscatter|rspike|scatteri|spike|tsline|tsrline", "below", "198", "gm_linewidth must be between 0.000 and 1.0e+04")
+    t = t \ ("clwidth", "area|bar|connected|contour|contourline|dot|dropline|fpfit|fpfitci|function|histogram|kdensity|lfit|lfitci|line|lowess|lpoly|lpolyci|mband|mspline|pcarrow|pcarrowi|pcbarrow|pccapsym|pci|pcscatter|pcspike|qfit|qfitci|rarea|rbar|rcap|rcapsym|rconnected|rline|rpcap|rpspike|rscatter|rspike|scatteri|spike|tsline|tsrline", "huge", "198", "invalid syntax")
     t = t \ ("colorlevels", "*", "nan", "198", "option colorlevels() incorrectly specified")
     t = t \ ("colorlevels", "*", "nonint", "198", "option colorlevels() incorrectly specified")
     t = t \ ("degree", "*", "below", "198", "degree() must be a nonnegative number")
     t = t \ ("degree", "*", "nan", "198", "option degree() not allowed")
     t = t \ ("degree", "*", "nonint", "198", "option degree() not allowed")
     t = t \ ("jitter", "*", "huge", "198", ".z_ invalid name")
+    t = t \ ("jitter", "*", "inf", "199", "unrecognized command")
+    t = t \ ("jitter", "*", "ninf", "198", "invalid syntax")
     t = t \ ("kernel", "*", "nan", "198", "invalid kernel function")
     t = t \ ("level", "fpfitci|lfitci|qfitci", "nan", "198", "option level() not allowed")
     t = t \ ("lwidth", "area|bar|connected|contour|dropline|fpfit|fpfitci|function|histogram|kdensity|lfit|lfitci|line|lowess|lpoly|lpolyci|mband|mspline|pcarrow|pcarrowi|pcbarrow|pccapsym|pci|pcscatter|pcspike|qfit|qfitci|rarea|rbar|rcap|rcapsym|rconnected|rline|rpcap|rpspike|rspike|spike|tsline|tsrline", "below", "198", "gm_linewidth must be between 0.000 and 1.0e+04")
+    t = t \ ("lwidth", "area|bar|connected|contour|dropline|fpfit|fpfitci|function|histogram|kdensity|lfit|lfitci|line|lowess|lpoly|lpolyci|mband|mspline|pcarrow|pcarrowi|pcbarrow|pccapsym|pci|pcscatter|pcspike|qfit|qfitci|rarea|rbar|rcap|rcapsym|rconnected|rline|rpcap|rpspike|rspike|spike|tsline|tsrline", "huge", "198", "invalid syntax")
     t = t \ ("mlabangle", "bar|connected|dot|dropline|pccapsym|pcscatter|rcapsym|rconnected|rscatter|scatter|scatteri", "above", "198", "textangle must be between -360.000 and 360.000")
     t = t \ ("mlabangle", "bar|connected|dot|dropline|pccapsym|pcscatter|rcapsym|rconnected|rscatter|scatter|scatteri", "huge", "111", "variable z_ not found")
     t = t \ ("mlabel", "*", "dots", "101", "factor-variable and time-series operators not allowed")
+    t = t \ ("mlabgap", "*", "huge", "198", "invalid syntax")
     t = t \ ("mlwidth", "connected|contour|dot|dropline|pcarrow|pcarrowi|pcbarrow|pccapsym|pcscatter|rcapsym|rconnected|rpcap|rpspike|rscatter|scatter|scatteri", "below", "198", "gm_linewidth must be between 0.000 and 1.0e+04")
+    t = t \ ("mlwidth", "connected|contour|dot|dropline|pcarrow|pcarrowi|pcbarrow|pccapsym|pcscatter|rcapsym|rconnected|rpcap|rpspike|rscatter|scatter|scatteri", "huge", "198", "invalid syntax")
     t = t \ ("msangle", "connected|dot|dropline|pcarrow|pcarrowi|pcbarrow|pccapsym|pcscatter|rcapsym|rconnected|rpcap|rpspike|rscatter|scatter|scatteri", "above", "198", "symbolangle must be between -360.000 and 360.000")
     t = t \ ("msangle", "contour", "above", "198", "gm_linewidth must be between 0.000 and 1.0e+04")
     t = t \ ("msangle", "connected|contour|dot|dropline|pcarrow|pcarrowi|pcbarrow|pccapsym|pcscatter|rcapsym|rconnected|rpcap|rpspike|rscatter|scatter|scatteri", "huge", "198", ".z_ invalid name")
+    t = t \ ("msangle", "connected|contour|dot|dropline|pcarrow|pcarrowi|pcbarrow|pccapsym|pcscatter|rcapsym|rconnected|rpcap|rpspike|rscatter|scatter|scatteri", "inf", "198", "symbolangle must be between -360.000 and 360.000")
+    t = t \ ("msangle", "connected|contour|dot|dropline|pcarrow|pcarrowi|pcbarrow|pccapsym|pcscatter|rcapsym|rconnected|rpcap|rpspike|rscatter|scatter|scatteri", "nhuge", "198", "symbolangle must be between -360.000 and 360.000")
+    t = t \ ("msangle", "connected|contour|dot|dropline|pcarrow|pcarrowi|pcbarrow|pccapsym|pcscatter|rcapsym|rconnected|rpcap|rpspike|rscatter|scatter|scatteri", "ninf", "198", "symbolangle must be between -360.000 and 360.000")
     t = t \ ("msize", "*", "huge", "198", "invalid syntax")
     t = t \ ("n", "mspline", "above", "198", "n must be between 1 and 300")
     t = t \ ("n", "kdensity", "below", "198", "option n() requires a positive integer")
@@ -16114,20 +16124,33 @@ string rowvector _dash_filter_excludes(string scalar group) {
 // lies outside -360..360, else 0 (WP-30 P1.18a).  twoway refuses such an
 // angle() on every axis label and tick family when it draws, r(198),
 // "textangle must be between -360.000 and 360.000"; a name, or a number
-// within the bounds, is no refusal.  No regex.
+// within the bounds, is no refusal.  A number past Stata's double range
+// (D80 batch 14, test/fixtures/big_values_truth.json xlabel_angle and
+// ylabel_angle): 1e400, -1e400 and -1e308 are 1, textangle's bound; 1e308,
+// past c(maxdouble) and not the machine's range, is 2, twoway's "option
+// angle() incorrectly specified".  No regex.
 real scalar _dash_angle_out(string scalar s)
 {
-    real scalar a
+    string scalar t
+    real scalar   a, p, m
 
-    if (!_dash_so_isnum(strtrim(s), 0)) return(0)
-    a = strtoreal(strtrim(s))
-    if (a >= .) return(0)
+    t = strtrim(s)
+    if (!_dash_so_isnum(t, 0)) return(0)
+    a = strtoreal(t)
+    if (a >= .) {
+        p = strpos(strlower(t), "e")
+        if (!p) return(0)
+        m = strtoreal(substr(t, 1, p - 1))
+        if (m >= . | m <= 0) return(0)
+        return(log10(m) + strtoreal(substr(t, p + 1, .)) > 308.2547 ? 1 : 2)
+    }
     return(a < -360 | a > 360)
 }
 
 // _dash_axbound_list() -- the merged axis options twoway bounds when it
 // draws (WP-30 P1.18a), listed in the calling program's locals: _axb_n
-// and, per finding j, _axb_k<j> ("l" a scale's lwidth(), "a" an angle()),
+// and, per finding j, _axb_k<j> ("l" a scale's lwidth(), "a" an angle(),
+// "i" an angle() of 1e308, _dash_angle_out 2),
 // _axb_o<j> the option's name and _axb_v<j> the argument as typed.  The
 // order is twoway's, measured in StataNow 19.5: axis by axis y1, x1, y2,
 // x2, and on one axis the scale first, then the label, tick, mlabel and
@@ -16143,7 +16166,7 @@ void _dash_axbound_list()
     string matrix    fam, plan
     string rowvector words, names
     string scalar    d, v, body, dcw, badw, msg, val, opt, last, sd, fw
-    real scalar      i, j, k, r, nax, n, axpos, at, sc
+    real scalar      i, j, k, r, nax, n, axpos, at, sc, out
 
     fam  = _dash_axfam()
     plan = ("y", "scale", "scale" \ "y", "label", "label" \
@@ -16177,8 +16200,10 @@ void _dash_axbound_list()
                 strpos(words[j], "(")) last = _dash_rep_value(words[j])
         }
         if (last == "" & !sc) continue
+        out = 0
         if (!sc) {
-            if (!_dash_angle_out(last)) continue
+            out = _dash_angle_out(last)
+            if (!out) continue
         }
         else {
             // A scale with no lwidth() lists nothing.
@@ -16190,7 +16215,7 @@ void _dash_axbound_list()
             }
         }
         k++
-        st_local("_axb_k" + strofreal(k), (sc ? "l" : "a"))
+        st_local("_axb_k" + strofreal(k), (sc ? "l" : (out == 2 ? "i" : "a")))
         st_local("_axb_o" + strofreal(k), opt)
         st_local("_axb_v" + strofreal(k), last)
     }

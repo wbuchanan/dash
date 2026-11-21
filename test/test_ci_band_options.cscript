@@ -389,9 +389,11 @@ if r(t91) > 30 {
     display as error "CB-06 FAIL: a long value took `r(t91)' seconds"
     local bad = 1
 }
-// A number too large for a double is refused, not passed as a name.
+// A number too large for a double is a number, not a name.
+// Flipped (D80 batch 14): r(198) was wrong; twoway draws alwidth(1e400) as
+// alwidth(0), rc 0 (test/fixtures/big_values_truth.json alwidth 1e400).
 _zcb_run `"dash (lfitci mpg weight, alwidth(1e400)), name(zqcb)"' "`logfile'"
-if r(rc) != 198 {
+if r(rc) != 0 {
     display as error "CB-06 FAIL: alwidth(1e400) rc `r(rc)'"
     local bad = 1
 }

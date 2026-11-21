@@ -9459,6 +9459,29 @@ class OptionTranslator:
             return None
         return f if math.isfinite(f) else None
 
+    #: Stata's largest double, c(maxdouble).
+    _STATA_MAXDOUBLE: float = 8.98846567431158e307
+
+    @staticmethod
+    def stata_overflow(text: Any) -> bool:
+        """True when *text* is Stata's spelling of a number past its double
+        range, c(maxdouble), either sign (1e400, -1e400, 1e308, -1e308):
+        twoway reads one as missing and draws a size, a gap or a line width
+        of it as 0, in silence (D80 batch 14, test/fixtures/
+        big_values_truth.json).  Never raises."""
+        if not isinstance(text, str):
+            return False
+        t = text.strip()
+        if not t or len(t) > OptionTranslator._SIZE_TEXT_MAX:
+            return False
+        if not OptionTranslator._STATA_NUMBER_RE.fullmatch(t):
+            return False
+        try:
+            f = float(t.replace("d", "e").replace("D", "e"))
+        except ValueError:
+            return False
+        return abs(f) > OptionTranslator._STATA_MAXDOUBLE
+
     @staticmethod
     def size_multiplier(text: Any) -> "float | None":
         """Read Stata's ``*#`` multiplier (``*2``, ``* .5``), or None."""
@@ -9481,7 +9504,9 @@ class OptionTranslator:
         graph's reference length *ref_in* (``rs`` is relative); (4) a name of
         the kind's relative ladder (symbolsize for markers, gsize for text
         and gaps); (5) a name of its points ladder.  Names and units are
-        case-sensitive (twoway notes ``HUGE`` and ``4PT``).  Anything else,
+        case-sensitive (twoway notes ``HUGE`` and ``4PT``).  A number past
+        Stata's double range is 0, as twoway draws it (``stata_overflow``).
+        Anything else,
         a value over 64 characters, a non-finite result or a magnitude
         above 1,000 units (10,000 for the line kind) raises ValueError.  It never floors: the label
         radius keeps its sign (E5), so callers floor.
@@ -9501,6 +9526,9 @@ class OptionTranslator:
         if not (math.isfinite(ref) and ref > 0):
             ref = 4.0
         pt = None
+        # A number past Stata's double range is drawn as 0 (stata_overflow).
+        if T.stata_overflow(v):
+            return 0.0
         m = T.size_multiplier(v)
         if m is not None:
             pt = m * float(default_pt)
