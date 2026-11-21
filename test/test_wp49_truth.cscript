@@ -703,6 +703,71 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w49_run' {
     _w49_done S3B7-2 "`q72_n' values of several words noted, or not, by the class's flag names, as twoway"
 
     // ------------------------------------------------------------
+    // S3B8-1 (D80 batch 8, BUGS.md "Under by() and with several plots,
+    // dash prints a note once per graph; twoway prints it once per panel
+    // and once per plot"): under by() the notes dash.ado prints as it
+    // parses -- connect(), recast(), mlabalignment() without labels,
+    // legend(ring()) and position(), title(, position()) -- are printed
+    // once each panel (one panel, two, five, a Total panel), and by()'s
+    // own legend() keys' once, last, as twoway prints them
+    // (note_repeat_truth.json repeat, order).  Each command's note lines
+    // are twoway's lines as often; with by()'s own keys the last lines
+    // are twoway's last.  Saved, and served: registered, then built as
+    // a server app.
+    // ------------------------------------------------------------
+    local q8_ls = c(linesize)
+    set linesize 255
+    local q8_n 0
+    sysuse auto, clear
+    foreach q8 in ///
+        `"0|scatter mpg weight, by(foreign) connect(bogus) lalign(bogus)"' ///
+        `"0|scatter mpg weight if foreign, by(foreign) connect(bogus) mlabalignment(bogus)"' ///
+        `"0|scatter mpg weight, by(rep78) mlabalignment(bogus) legend(ring(x))"' ///
+        `"0|scatter mpg weight, by(foreign, total) recast(bogus) title(T, position(13)) legend(position(13))"' ///
+        `"0|(scatter mpg weight, connect(bogus)) (scatter trunk weight, recast(bogus)), by(foreign)"' ///
+        `"0|scatter mpg trunk weight, by(foreign) recast(bogus) connect(bogus bogus)"' ///
+        `"2|scatter mpg weight, by(foreign, legend(ring(x))) lalign(bogus)"' ///
+        `"3|scatter mpg weight, by(foreign, total legend(ring(x) position(13))) connect(bogus)"' {
+        local ++q8_n
+        gettoken q8t q8 : q8, parse("|")
+        gettoken q8b q8 : q8, parse("|")
+        foreach q8p in twoway dash serve {
+            capture erase "`q1log'"
+            quietly log using "`q1log'", text replace name(_q49)
+            if "`q8p'" == "twoway" capture noisily twoway `q8' name(q49tw, replace) nodraw
+            else if "`q8p'" == "dash" capture noisily dash `q8' saving("`w49_work'/q4902_1.html", replace)
+            else {
+                capture noisily dash `q8' name(s3b8)
+                if !_rc capture noisily dash build, saving("`w49_work'/q4902_8.py", replace) server
+            }
+            local q8rc = _rc
+            quietly log close _q49
+            capture graph drop q49tw
+            capture dash clear
+            mata: _q8l = strtrim(cat(st_local("q1log")))
+            mata: _q8l = select(_q8l, substr(_q8l, 1, 6) :== "(note:")
+            if "`q8p'" == "twoway" {
+                mata: _q8tw = _q8l
+                mata: st_local("q8k", strofreal(rows(_q8tw)))
+                continue
+            }
+            mata: st_local("q8n", strofreal(rows(_q8l)))
+            local q8ok 0
+            if `q8n' == `q8k' & `q8n' > 0 mata: st_local("q8ok", strofreal(sort(_q8l, 1) == sort(_q8tw, 1)))
+            // Mata's || reads both sides: the tail is compared only when
+            // there is one to compare.
+            local q8last 1
+            if `q8t' > 0 & `q8n' >= `q8t' & `q8k' >= `q8t' mata: st_local("q8last", strofreal(_q8l[|rows(_q8l) - `q8t' + 1 \ rows(_q8l)|] == _q8tw[|rows(_q8tw) - `q8t' + 1 \ rows(_q8tw)|]))
+            else if `q8t' > 0 local q8last 0
+            cert_log_has "`q1log'", needle("ignoring unsupported")
+            _w49_expect S3B8-1 "(`q8rc' == 0 & `q8ok' & `q8last' & !r(found))" `"`q8p' `q8': r(`q8rc'), `q8n' note lines (twoway `q8k'), the same lines `q8ok', by()'s last `q8last', named `r(found)'"'
+        }
+    }
+    capture mata: mata drop _q8l _q8tw
+    set linesize `q8_ls'
+    _w49_done S3B8-1 "`q8_n' by() commands print each parse-time note once a panel and by()'s own once, last, as twoway"
+
+    // ------------------------------------------------------------
     // Q4902-8 (WP-49 basic:PT-12 follow-up): an option of the silent
     // table is taken in silence only at a value twoway takes in silence.
     // Each command runs beside twoway: where twoway prints a note (a

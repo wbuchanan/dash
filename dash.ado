@@ -527,7 +527,7 @@ program define _dash_require_mata
         _dash_frame_set _dash_frame_set_all _dash_frames_reset _dash_frames_keep_add ///
         _dash_frames_keep_of _dash_frames_take _dash_frames_lset _dash_frames_cols_json ///
         _dash_filter_exclude_add _dash_link_split _dash_blank_words ///
-        _dash_immediate _dash_say _dash_note _dash_colorrule_check _dash_mlabff_refusal _dash_mlabff_strip _dash_pcycle_bad _dash_opt_tokens _dash_spec_has_plots _dash_spec_types_in _dash_split_segs ///
+        _dash_immediate _dash_say _dash_note _dash_panel_note _dash_panel_notes_json _dash_colorrule_check _dash_mlabff_refusal _dash_mlabff_strip _dash_pcycle_bad _dash_opt_tokens _dash_spec_has_plots _dash_spec_types_in _dash_split_segs ///
         _dash_by_scan _dash_by_shrinks _dash_by_clamp _dash_legend_pos_text _dash_by_plegend_at ///
         _dash_text_args _dash_kernel_full ///
         _dash_unbound_cands _dash_fn_panel_count _dash_range_panel _dash_bcal_json _dash_fn_points_json _dash_fn_spec_tail _dash_fn_stray_close _dash_rep_scan ///
@@ -2700,7 +2700,8 @@ program define _dash_fold_drawn, sclass
             }
             mata: st_local("_fd_x", strtrim(st_local("_fd_v_`_fd_a'")))
             mata: st_local("_fd_hit", strofreal(anyof(tokens(st_local("_fd_ok")), st_local("_fd_x"))))
-            if !`_fd_hit' mata: _dash_note("named style ", st_local("_fd_x"), " not found in class `_fd_cls', default attributes used")
+            // Kept for a by() graph's later panels (D80 batch 8).
+            if !`_fd_hit' mata: _dash_panel_note("panel", "named style ", st_local("_fd_x"), " not found in class `_fd_cls', default attributes used")
             if !`_fd_hit' | !`_fd_imm' local _fd_on_`_fd_a' ""
         }
     }
@@ -4338,7 +4339,8 @@ program define _dash_connect_opt, sclass
             mata: st_local("e", _dash_stylelist_pick(st_global("s(connect)"), `i'))
             mata: st_local("v", _dash_connect_canon("connect", st_local("e")))
             if "`v'" == "?" {
-                mata: _dash_note("named style ", st_local("e"), " not found in class connectstyle, default attributes used")
+                // Kept for a by() graph's later panels (D80 batch 8).
+                mata: _dash_panel_note("panel", "named style ", st_local("e"), " not found in class connectstyle, default attributes used")
                 local v direct
             }
             if "`v'" == "" {
@@ -6911,10 +6913,20 @@ program define _dash_by_check
     }
     // WP-41 BY-7: a position() of by()'s legend(), clegend() or plegend()
     // (or a *loc() copy) that is not a clock position gets twoway's
-    // clockdir note, once; the key is drawn above the panels.
+    // clockdir note, once; the key is drawn above the panels.  D80 batch
+    // 8: and a ring() gridringstyle does not read, twoway's two lines
+    // after it, once (note_repeat_truth.json repeat by_legend_ring,
+    // by_legend_ring_pos).  Kept, once however often by()'s text is read,
+    // and printed by the renderer after the panels, where twoway prints
+    // them (order by2|by_ring).
     mata: st_local("_byg_lpos_bad", strofreal(_dash_legend_pos_text(st_local("V")) != ""))
     if `_byg_lpos_bad' {
-        mata: _dash_note("named style ", _dash_legend_pos_text(st_local("V")), " not found in class clockdir, default attributes used")
+        mata: _dash_panel_note("by", "named style ", _dash_legend_pos_text(st_local("V")), " not found in class clockdir, default attributes used")
+    }
+    mata: st_local("_byg_lring_bad", strofreal(_dash_legend_pos_text(st_local("V"), "ring") != ""))
+    if `_byg_lring_bad' {
+        mata: _dash_panel_note("by", "named style ", _dash_legend_pos_text(st_local("V"), "ring"), " not found in class gridringstyle, default attributes used")
+        mata: _dash_panel_note("by", "gridringstyle not found in scheme, default attributes used", "", "")
     }
     // Last, since _dash_limit is rclass: rows() and cols() above the
     // by_groups limit are drawn at it, with one note (TR-48.3, BR-48.7).
@@ -8032,9 +8044,10 @@ program define _dash_process_segment, rclass
         if "`_rc_cls'" != "" {
             local _rc_nn 1
             if "`_rc_cls'" == "yxtype" & `"`yvarlist'"' != "" local _rc_nn : word count `yvarlist'
+            // Kept for a by() graph's later panels (D80 batch 8).
             forvalues _rci = 1/`_rc_nn' {
-                mata: _dash_note("named style ", st_strscalar("`_rc_un'"), " not found in class `_rc_cls', default attributes used")
-                mata: _dash_note("`_rc_cls' not found in scheme, default attributes used", "", "")
+                mata: _dash_panel_note("panel", "named style ", st_strscalar("`_rc_un'"), " not found in class `_rc_cls', default attributes used")
+                mata: _dash_panel_note("panel", "`_rc_cls' not found in scheme, default attributes used", "", "")
             }
         }
         // A bar named by an abbreviation of bar is drawn in the plain p#
@@ -10543,6 +10556,8 @@ program define _dash_plot
     // WP-49 LT-25: no earlier command's by(, iscale()) notes
     // (_dash_by_check prints them once a command).
     global dash__byg_noted ""
+    // D80 batch 8: no earlier command's kept notes (_dash_panel_note).
+    mata: st_local("_pn_clear", _dash_panel_notes_json("clear"))
 
     // ---- UTF-8 safety check ----
     // The command is read by value, here and at every command's gate: put
@@ -11825,7 +11840,18 @@ program define _dash_plot
     _dash_json_str `"`macval(if_expr)'"' _jif_top
     _dash_json_str `"`macval(in_expr)'"' _jin_top
 
-    local graph_json `"{"plots":[`plots_json'],"graph_options":`gopts_json',"if_expr":"`_jif_top'","in_expr":"`_jin_top'"}"'
+    // D80 batch 8: under by() the notes printed as the command was read
+    // for the first panel, printed again by the renderer on each later
+    // panel, and by()'s own, printed once after the panels
+    // (_dash_panel_note; dash_render.py _dash_by_notes).
+    mata: st_local("_pn_rep", _dash_panel_notes_json("panel"))
+    mata: st_local("_pn_by", _dash_panel_notes_json("by"))
+    local _pn_json ""
+    if `: length local g_by' {
+        if `: length local _pn_rep' local _pn_json `","repeat_notes":[`_pn_rep']"'
+        if `: length local _pn_by' local _pn_json `"`_pn_json',"by_notes":[`_pn_by']"'
+    }
+    local graph_json `"{"plots":[`plots_json'],"graph_options":`gopts_json',"if_expr":"`_jif_top'","in_expr":"`_jin_top'"`_pn_json'}"'
 
     // ---- Route: named or immediate ----
     // name()'s own text, ", replace" and all: _dash_register_graph splits

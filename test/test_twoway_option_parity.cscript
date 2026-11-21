@@ -5629,9 +5629,12 @@ set linesize `at_ls'
 global zta_log
 
 // Q4102-3 (WP-41 BY-7): a position() inside by()'s legend() that is not a
-// clock position -- pos(abc), pos(13) -- prints twoway's clockdir note
-// at registration, the line twoway prints (test/fixtures/by_text_truth.json
-// bp77, bp78 note); a clock position prints none.
+// clock position -- pos(abc), pos(13) -- prints twoway's clockdir note,
+// the line twoway prints (test/fixtures/by_text_truth.json bp77, bp78
+// note); a clock position prints none.  Flipped (D80 batch 8): the note
+// is printed once, after the panels' notes, where twoway prints by()'s
+// own notes (note_repeat_truth.json order by2|by_ring_pos), so by the
+// render, not at registration: the graph is drawn, not registered.
 python:
 import json as _q41023_json
 from sfi import Macro as _q41023_M
@@ -5643,8 +5646,15 @@ preserve
 sysuse auto, clear
 local q3bad 0
 foreach q3p in abc 13 6 {
-    _ztp_run `"dash (scatter mpg weight) (lfit mpg weight), by(foreign, legend(pos(`q3p'))) name(q3)"' "`logfile'"
+    _ztp_run `"dash (scatter mpg weight) (lfit mpg weight), by(foreign, legend(pos(`q3p'))) saving("`htmlfile'", replace)"' "`logfile'"
     local rc = r(rc)
+    // Once, as twoway prints it (note_repeat_truth.json repeat
+    // by_legend_pos|by2); a note line holds the text once.
+    cert_log_has "`logfile'", needle("not found in class clockdir")
+    if "`q3p'" != "6" & r(count) != 1 {
+        display as error "Q4102-3 FAIL pos(`q3p'): `r(count)' clockdir notes, twoway prints 1"
+        local q3bad 1
+    }
     _ztp_logged "`logfile'" "not found in class clockdir"
     local said = r(found)
     if "`q3p'" == "6" {

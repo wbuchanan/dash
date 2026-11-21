@@ -1311,6 +1311,16 @@ and now matches Stata.
   previous observation's x, which has no area and twoway's default inside
   outline does not show; under `lalign(center)` and `lalign(outside)` it is
   stroked, as twoway strokes it. Both modes, and after a filter move.
+- Fixed (D80 batch 8): under `by()` the notes dash prints as it reads the
+  command -- a plot's `connect()` and `recast()`, the label layout without
+  labels, a `legend()`'s `ring()` or `position()` and a title's
+  `position()` or `orientation()` -- are printed once each panel, the Total
+  panel too, as twoway prints them; dash printed them once a graph. Each
+  panel prints the same lines in turn. `by(, legend(ring(x)))` prints
+  twoway's two gridringstyle lines, once, where dash printed nothing, and
+  `by(, legend(position(13)))` its clockdir line once (it was printed once
+  each time by()'s text was read); both now come after every panel's
+  notes, when the graph is drawn.
 
 ### New in WP-51
 

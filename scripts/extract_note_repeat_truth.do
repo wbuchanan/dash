@@ -1,4 +1,4 @@
-*! extract_note_repeat_truth.do -- D80 batch 7: twoway's notes for four
+*! extract_note_repeat_truth.do -- D80 batches 7 and 8: twoway's notes for four
 *! BUGS.md entries, their words, their count and the rc:
 *!   layout  "On scatteri without marker labels, mlabalignment(bogus)
 *!           prints no note; twoway prints its class note": the label
@@ -15,7 +15,10 @@
 *!   repeat  "Under by() and with several plots, dash prints a note once
 *!           per graph; twoway prints it once per panel and once per
 *!           plot": each note family on one plot, two y, two plots, two
-*!           and five by() panels, and two plots under by().
+*!           and five by() panels, and two plots under by(); one
+*!           panel and a Total panel (D80 batch 8);
+*!   order   the same entry (D80 batch 8): the notes of several families
+*!           together, in the order twoway prints them.
 *!
 *! For each probe: the command, twoway's rc, its first error line when it
 *! refuses, and every "(note:" line it prints, in order, as printed (a
@@ -236,6 +239,47 @@ _zr_probe repeat by_legend_ring|by5 0 scatter mpg weight, by(rep78, legend(ring(
 _zr_probe repeat by_title_pos|by2 0 scatter mpg weight, by(foreign, title(T, position(13)))
 _zr_probe repeat by_note_size|by2 0 scatter mpg weight, by(foreign, note(N, size(bogus)))
 
+* ---- D80 batch 8: the notes dash.ado prints as it parses, on one
+* panel (the if keeps one by() group) and with a Total panel; the
+* legend's position() beside its ring(); by()'s own legend() keys.
+foreach o in connect(bogus) recast(bogus) mlabalignment(bogus) {
+    _zr_probe repeat `o'|by1 0 scatter mpg weight if foreign, by(foreign) `o'
+    _zr_probe repeat `o'|by2_total 0 scatter mpg weight, by(foreign, total) `o'
+}
+foreach o in "legend(ring(x))" "title(T, position(13))" "legend(position(13))" {
+    local id : subinstr local o " " "", all
+    if "`o'" == "legend(position(13))" {
+        _zr_probe repeat `id'|one 0 scatter mpg weight, `o'
+        _zr_probe repeat `id'|two_plots 0 (scatter mpg weight) (scatter trunk weight), `o'
+        _zr_probe repeat `id'|by2 0 scatter mpg weight, by(foreign) `o'
+        _zr_probe repeat `id'|by5 0 scatter mpg weight, by(rep78) `o'
+    }
+    _zr_probe repeat `id'|by1 0 scatter mpg weight if foreign, by(foreign) `o'
+    _zr_probe repeat `id'|by2_total 0 scatter mpg weight, by(foreign, total) `o'
+}
+_zr_probe repeat by_legend_ring|by2_total 0 scatter mpg weight, by(foreign, total legend(ring(x)))
+_zr_probe repeat by_legend_pos|by2 0 scatter mpg weight, by(foreign, legend(position(13)))
+_zr_probe repeat by_legend_ring_pos|by2 0 scatter mpg weight, by(foreign, legend(ring(x) position(13)))
+
+* ---- order: the notes of several families together, in the order
+* twoway prints them (D80 batch 8): each by() panel's in turn, by()'s
+* own last; and on one graph, for the order within a panel.
+_zr_probe order one|connect_lalign 0 scatter mpg weight, connect(bogus) lalign(bogus)
+_zr_probe order one|all 0 scatter mpg weight, legend(ring(x)) title(T, position(13)) connect(bogus) mlabalignment(bogus) recast(bogus) lalign(bogus) note(N, size(bogus))
+_zr_probe order one|two_y 0 scatter mpg trunk weight, recast(bogus) lalign(bogus) connect(bogus bogus) mlabalignment(bogus)
+_zr_probe order one|titles 0 scatter mpg weight, legend(position(13) ring(x)) title(T, orientation(bogus) position(13)) subtitle(S, position(14)) lalign(bogus)
+_zr_probe order by2|connect_lalign 0 scatter mpg weight, by(foreign) connect(bogus) lalign(bogus)
+_zr_probe order by2|all 0 scatter mpg weight, by(foreign) legend(ring(x)) title(T, position(13)) connect(bogus) mlabalignment(bogus) recast(bogus) lalign(bogus) note(N, size(bogus))
+_zr_probe order by2|two_y 0 scatter mpg trunk weight, by(foreign) recast(bogus) connect(bogus bogus)
+_zr_probe order by2|two_plots 0 (scatter mpg weight, connect(bogus)) (scatter trunk weight, recast(bogus) lalign(bogus)), by(foreign) title(T, position(13))
+_zr_probe order by5|mlab_ring 0 scatter mpg weight, by(rep78) mlabalignment(bogus) legend(ring(x))
+_zr_probe order by2_total|parse 0 scatter mpg weight, by(foreign, total) connect(bogus) title(T, position(13)) legend(ring(x)) recast(bogus) mlabalignment(bogus)
+_zr_probe order by2|by_ring 0 scatter mpg weight, by(foreign, legend(ring(x))) connect(bogus) lalign(bogus)
+_zr_probe order by2_total|by_ring 0 scatter mpg weight, by(foreign, total legend(ring(x))) lalign(bogus)
+_zr_probe order by2|by_ring_pos 0 scatter mpg weight, by(foreign, legend(ring(x) position(13))) title(T, position(13))
+* A refusal while the first panel is drawn: its notes, then the error.
+_zr_probe order by2|refused 0 scatter mpg weight, by(foreign) connect(bogus) title(T, ring(x))
+
 capture graph drop _all
 
 python:
@@ -283,7 +327,7 @@ def body(path):
 
 
 work = G("ZR_WORK")
-out = {"layout": {}, "recast": {}, "msize": {}, "repeat": {}}
+out = {"layout": {}, "recast": {}, "msize": {}, "repeat": {}, "order": {}}
 bodies = {}
 for q in range(1, int(G("ZR_N")) + 1):
     path = os.path.join(work, "p%d.log" % q)
@@ -340,7 +384,9 @@ out["_meta"] = {"stata_version": G("ZR_VERSION"), "born_date": G("ZR_BORN"),
                         "msize: <type>|<value>; repeat: <option>|<place> "
                         "(one, two_y, two_plots, by2 = by(foreign), "
                         "by5 = by(rep78), by2_two_plots, second_only, "
-                        "by2_total = by(foreign, total))",
+                        "by2_total = by(foreign, total), by1 = by(foreign) "
+                        "if foreign); order: <place>|<families> (the notes "
+                        "of several families in twoway's order)",
                 "notes": "every (note: line twoway prints, in order, "
                          "as printed; equal_to: the base probe whose SVG "
                          "equals the probe's, <desc> and ids aside"}

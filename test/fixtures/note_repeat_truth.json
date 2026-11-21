@@ -1,9 +1,9 @@
 {
  "_meta": {
   "born_date": "04 Nov 2026",
-  "dash_commit": "af8414baeb6667732295723d0f754c4141bf9d36",
-  "extracted": "20 Nov 2026 17:33:18",
-  "keys": "layout: <type>|<bare or lab>|<option>; recast: base-<type> (the pictures) and <source>-<words>; msize: <type>|<value>; repeat: <option>|<place> (one, two_y, two_plots, by2 = by(foreign), by5 = by(rep78), by2_two_plots, second_only, by2_total = by(foreign, total))",
+  "dash_commit": "a4e1749170ec36067c48f71e5e9b3a7c642be47a",
+  "extracted": "21 Nov 2026 06:43:31",
+  "keys": "layout: <type>|<bare or lab>|<option>; recast: base-<type> (the pictures) and <source>-<words>; msize: <type>|<value>; repeat: <option>|<place> (one, two_y, two_plots, by2 = by(foreign), by5 = by(rep78), by2_two_plots, second_only, by2_total = by(foreign, total), by1 = by(foreign) if foreign); order: <place>|<families> (the notes of several families in twoway's order)",
   "notes": "every (note: line twoway prints, in order, as printed; equal_to: the base probe whose SVG equals the probe's, <desc> and ids aside",
   "scheme": "stcolor",
   "source": "scripts/extract_note_repeat_truth.do",
@@ -700,6 +700,284 @@
    "message": "",
    "notes": [
     "(note:  named style nan not found in class symbolsize, default attributes used)"
+   ],
+   "rc": 0
+  }
+ },
+ "order": {
+  "by2_total|by_ring": {
+   "cmd": "scatter mpg weight, by(foreign, total legend(ring(x))) lalign(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by2_total|parse": {
+   "cmd": "scatter mpg weight, by(foreign, total) connect(bogus) title(T, position(13)) legend(ring(x)) recast(bogus) mlabalignment(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class vertical_text, default attributes used)",
+    "(note:  named style bogus not found in class connectstyle, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style bogus not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class vertical_text, default attributes used)",
+    "(note:  named style bogus not found in class connectstyle, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style bogus not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class vertical_text, default attributes used)",
+    "(note:  named style bogus not found in class connectstyle, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by2|all": {
+   "cmd": "scatter mpg weight, by(foreign) legend(ring(x)) title(T, position(13)) connect(bogus) mlabalignment(bogus) recast(bogus) lalign(bogus) note(N, size(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class vertical_text, default attributes used)",
+    "(note:  named style bogus not found in class connectstyle, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style bogus not found in class gsize, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style bogus not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class vertical_text, default attributes used)",
+    "(note:  named style bogus not found in class connectstyle, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style bogus not found in class gsize, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by2|by_ring": {
+   "cmd": "scatter mpg weight, by(foreign, legend(ring(x))) connect(bogus) lalign(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class connectstyle, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class connectstyle, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by2|by_ring_pos": {
+   "cmd": "scatter mpg weight, by(foreign, legend(ring(x) position(13))) title(T, position(13))",
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by2|connect_lalign": {
+   "cmd": "scatter mpg weight, by(foreign) connect(bogus) lalign(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class connectstyle, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class connectstyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by2|refused": {
+   "cmd": "scatter mpg weight, by(foreign) connect(bogus) title(T, ring(x))",
+   "message": "option ring() incorrectly specified",
+   "notes": [
+    "(note:  named style bogus not found in class connectstyle, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)"
+   ],
+   "rc": 198
+  },
+  "by2|two_plots": {
+   "cmd": "(scatter mpg weight, connect(bogus)) (scatter trunk weight, recast(bogus) lalign(bogus)), by(foreign) title(T, position(13))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class connectstyle, default attributes used)",
+    "(note:  named style bogus not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style bogus not found in class connectstyle, default attributes used)",
+    "(note:  named style bogus not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by2|two_y": {
+   "cmd": "scatter mpg trunk weight, by(foreign) recast(bogus) connect(bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class connectstyle, default attributes used)",
+    "(note:  named style bogus not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class connectstyle, default attributes used)",
+    "(note:  named style bogus not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class connectstyle, default attributes used)",
+    "(note:  named style bogus not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class connectstyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by5|mlab_ring": {
+   "cmd": "scatter mpg weight, by(rep78) mlabalignment(bogus) legend(ring(x))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class vertical_text, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class vertical_text, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class vertical_text, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class vertical_text, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class vertical_text, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "one|all": {
+   "cmd": "scatter mpg weight, legend(ring(x)) title(T, position(13)) connect(bogus) mlabalignment(bogus) recast(bogus) lalign(bogus) note(N, size(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class vertical_text, default attributes used)",
+    "(note:  named style bogus not found in class connectstyle, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style bogus not found in class gsize, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "one|connect_lalign": {
+   "cmd": "scatter mpg weight, connect(bogus) lalign(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class connectstyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "one|titles": {
+   "cmd": "scatter mpg weight, legend(position(13) ring(x)) title(T, orientation(bogus) position(13)) subtitle(S, position(14)) lalign(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 14 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 14 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style bogus not found in class tb_orientstyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "one|two_y": {
+   "cmd": "scatter mpg trunk weight, recast(bogus) lalign(bogus) connect(bogus bogus) mlabalignment(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class vertical_text, default attributes used)",
+    "(note:  named style bogus not found in class connectstyle, default attributes used)",
+    "(note:  named style bogus not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class connectstyle, default attributes used)"
    ],
    "rc": 0
   }
@@ -1939,8 +2217,35 @@
    ],
    "rc": 0
   },
+  "by_legend_pos|by2": {
+   "cmd": "scatter mpg weight, by(foreign, legend(position(13)))",
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by_legend_ring_pos|by2": {
+   "cmd": "scatter mpg weight, by(foreign, legend(ring(x) position(13)))",
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
   "by_legend_ring|by2": {
    "cmd": "scatter mpg weight, by(foreign, legend(ring(x)))",
+   "message": "",
+   "notes": [
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "by_legend_ring|by2_total": {
+   "cmd": "scatter mpg weight, by(foreign, total legend(ring(x)))",
    "message": "",
    "notes": [
     "(note:  named style x not found in class gridringstyle, default attributes used)",
@@ -1974,10 +2279,28 @@
    ],
    "rc": 0
   },
+  "connect(bogus)|by1": {
+   "cmd": "scatter mpg weight if foreign, by(foreign) connect(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class connectstyle, default attributes used)"
+   ],
+   "rc": 0
+  },
   "connect(bogus)|by2": {
    "cmd": "scatter mpg weight, by(foreign)   connect(bogus)",
    "message": "",
    "notes": [
+    "(note:  named style bogus not found in class connectstyle, default attributes used)",
+    "(note:  named style bogus not found in class connectstyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "connect(bogus)|by2_total": {
+   "cmd": "scatter mpg weight, by(foreign, total) connect(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class connectstyle, default attributes used)",
     "(note:  named style bogus not found in class connectstyle, default attributes used)",
     "(note:  named style bogus not found in class connectstyle, default attributes used)"
    ],
@@ -2348,10 +2671,108 @@
    ],
    "rc": 0
   },
+  "legend(position(13))|by1": {
+   "cmd": "scatter mpg weight if foreign, by(foreign) legend(position(13))",
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "legend(position(13))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) legend(position(13))",
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "legend(position(13))|by2_total": {
+   "cmd": "scatter mpg weight, by(foreign, total) legend(position(13))",
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "legend(position(13))|by5": {
+   "cmd": "scatter mpg weight, by(rep78) legend(position(13))",
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "legend(position(13))|one": {
+   "cmd": "scatter mpg weight, legend(position(13))",
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "legend(position(13))|two_plots": {
+   "cmd": "(scatter mpg weight) (scatter trunk weight), legend(position(13))",
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "legend(ring(x))|by1": {
+   "cmd": "scatter mpg weight if foreign, by(foreign) legend(ring(x))",
+   "message": "",
+   "notes": [
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
   "legend(ring(x))|by2": {
    "cmd": "scatter mpg weight, by(foreign) legend(ring(x))",
    "message": "",
    "notes": [
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "legend(ring(x))|by2_total": {
+   "cmd": "scatter mpg weight, by(foreign, total) legend(ring(x))",
+   "message": "",
+   "notes": [
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
+    "(note:  named style x not found in class gridringstyle, default attributes used)",
+    "(note:  gridringstyle not found in scheme, default attributes used)",
     "(note:  named style x not found in class gridringstyle, default attributes used)",
     "(note:  gridringstyle not found in scheme, default attributes used)",
     "(note:  named style x not found in class gridringstyle, default attributes used)",
@@ -2741,10 +3162,28 @@
    ],
    "rc": 0
   },
+  "mlabalignment(bogus)|by1": {
+   "cmd": "scatter mpg weight if foreign, by(foreign) mlabalignment(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class vertical_text, default attributes used)"
+   ],
+   "rc": 0
+  },
   "mlabalignment(bogus)|by2": {
    "cmd": "scatter mpg weight, by(foreign)   mlabalignment(bogus)",
    "message": "",
    "notes": [
+    "(note:  named style bogus not found in class vertical_text, default attributes used)",
+    "(note:  named style bogus not found in class vertical_text, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabalignment(bogus)|by2_total": {
+   "cmd": "scatter mpg weight, by(foreign, total) mlabalignment(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class vertical_text, default attributes used)",
     "(note:  named style bogus not found in class vertical_text, default attributes used)",
     "(note:  named style bogus not found in class vertical_text, default attributes used)"
    ],
@@ -3317,10 +3756,32 @@
    ],
    "rc": 0
   },
+  "recast(bogus)|by1": {
+   "cmd": "scatter mpg weight if foreign, by(foreign) recast(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
   "recast(bogus)|by2": {
    "cmd": "scatter mpg weight, by(foreign)   recast(bogus)",
    "message": "",
    "notes": [
+    "(note:  named style bogus not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "recast(bogus)|by2_total": {
+   "cmd": "scatter mpg weight, by(foreign, total) recast(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class yxtype, default attributes used)",
+    "(note:  yxtype not found in scheme, default attributes used)",
     "(note:  named style bogus not found in class yxtype, default attributes used)",
     "(note:  yxtype not found in scheme, default attributes used)",
     "(note:  named style bogus not found in class yxtype, default attributes used)",
@@ -3391,10 +3852,32 @@
    ],
    "rc": 0
   },
+  "title(T,position(13))|by1": {
+   "cmd": "scatter mpg weight if foreign, by(foreign) title(T, position(13))",
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
   "title(T,position(13))|by2": {
    "cmd": "scatter mpg weight, by(foreign) title(T, position(13))",
    "message": "",
    "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,position(13))|by2_total": {
+   "cmd": "scatter mpg weight, by(foreign, total) title(T, position(13))",
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
     "(note:  named style 13 not found in class clockdir, default attributes used)",
     "(note:  named style 13 not found in class clockdir, default attributes used)",
     "(note:  named style 13 not found in class clockdir, default attributes used)",

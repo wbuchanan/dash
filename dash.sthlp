@@ -1232,7 +1232,17 @@ there, is an invalid point.  The literal is read as data and never run.
     axis title colour, {cmd:legend()} colour and
     {cmd:plotregion(margin())}, are printed once each {cmd:by()}
     panel and, a plot's, once each plot, as {cmd:twoway} repeats them; a
-    plot of several y variables is one plot.
+    plot of several y variables is one plot.  So are the notes for a
+    plot's {cmd:connect()} and {cmd:recast()}, for {cmd:mlabalignment()}
+    and {cmd:mlabjustification()} without marker labels, and for a
+    {cmd:legend()}'s {cmd:ring()} or {cmd:position()} and a title's
+    {cmd:position()} or {cmd:orientation()}: {cmd:dash} prints them as it
+    reads the command, for the first panel, and again as it draws each
+    later panel, the Total panel too, before that panel's own notes.  A
+    note for {cmd:by()}'s own {cmd:legend()} -- a {cmd:position()} that
+    is not a clock position, a {cmd:ring()} {cmd:twoway} does not read
+    -- is printed once, after every panel's, when the graph is drawn (a
+    named graph's by {cmd:dash build}).
 
 {phang2}
     The note names option {it:names}, never the values supplied, each as

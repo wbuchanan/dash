@@ -916,6 +916,9 @@ COVERAGE = {
         "_dash_cmd_metachar": ("test_serve_browser.cscript:SB-21",),
         # WP-30 S06 (P1.26a): One note channel (P1.26 part a)
         "_dash_note": ("test_render_log_clean.cscript:NC-06", "test_render_log_clean.cscript:NC-05"),
+        # D80 batch 8: the parse-time notes a by() graph prints once a panel.
+        "_dash_panel_note": ("test_wp49_truth.cscript:S3B8-1",),
+        "_dash_panel_notes_json": ("test_wp49_truth.cscript:S3B8-1",),
         # WP-31 C8b: colorrule() read as twoway reads it.
         "_dash_colorrule_check": ("test_wp31_truth.cscript:U17-04",),
         "_dash_colorrule_full": ("test_abbreviations.cscript:CRA-01",),
@@ -1039,7 +1042,8 @@ COVERAGE = {
         "_dash_by_scan": ("test_by_suboptions.cscript:BYG-07", "test_by_suboptions.cscript:BYG-13"),
         "_dash_by_shrinks": ("test_option_validation.cscript:Q4105-1",),
         # WP-41 BY-7: by()'s key position() twoway notes as clockdir
-        "_dash_legend_pos_text": ("test_twoway_option_parity.cscript:Q4102-3",),
+        "_dash_legend_pos_text": ("test_twoway_option_parity.cscript:Q4102-3",
+                                  "test_wp49_truth.cscript:S3B8-1"),
         # WP-41 K10: coloruseplegend with by()'s plegend(at(#)) is r(4019)
         "_dash_by_plegend_at": ("test_wp41_truth.cscript:Q4104-4", "test_wp41_truth.cscript:Q4104-5"),
         # WP-30 S49 (P1.9a): horizontal drawn (P1.9 part a, M5)

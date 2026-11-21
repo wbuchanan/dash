@@ -114,6 +114,17 @@
 *!       Print before + value + after as one note, (note:  ...), in text
 *!       colour on Stata's error channel, as twoway prints its notes.
 *!
+*!   _dash_panel_note(kind, before, value, after)
+*!       A parse-time note twoway prints once each by() panel (kind
+*!       "panel": printed now and kept) or once after the panels (kind
+*!       "by": kept once, not printed), for the graph's JSON (D80
+*!       batch 8).
+*!
+*!   _dash_panel_notes_json(kind)
+*!       The notes _dash_panel_note kept of kind "panel" or "by", as
+*!       comma-separated JSON strings, the record cleared; "clear" clears
+*!       both and returns "".
+*!
 *!   _dash_opt_tokens(s)
 *!       The top-level options of an option text, as typed: split at
 *!       blanks outside parentheses, "quotes" and compound quotes (WP-31
@@ -284,11 +295,12 @@
 *!       copy of rows() or cols() above limit to limit (the by_groups
 *!       limit), and names the options changed in the local _byg_clamped.
 *!
-*!   _dash_legend_pos_text(scname)
+*!   _dash_legend_pos_text(scname [, which])
 *!       The first position() text of by()'s legend(), clegend(), plegend()
 *!       or *loc() copies, in the tail held by the string scalar scname,
 *!       that is not a clock position 0-12 as typed; "" when none (WP-41
-*!       BY-7: twoway's clockdir note).
+*!       BY-7: twoway's clockdir note).  With which "ring", the first
+*!       ring() text twoway's gridringstyle does not read (D80 batch 8).
 *!
 *!   _dash_by_plegend_at(scname)
 *!       1 when the first plegend() of the by() text held by the string
@@ -1985,6 +1997,69 @@ void _dash_note(string scalar before, string scalar value,
     if (substr(t, 1, 12) == "dash: note: ") t = "dash: " + substr(t, 13, .)
     if (ustrlen(t) > 4000) t = usubstr(t, 1, 3997) + "..."
     errprintf("{txt}(note:  %s)\n", _dash_smcl_text(t))
+}
+
+// ============================================================
+// _dash_panel_note(kind, before, value, after)
+// _dash_panel_notes_json(kind)
+//
+// The notes dash reads while it parses a graph that twoway prints once
+// each by() panel, or once after them (D80 batch 8; note_repeat_truth.json
+// repeat, order): twoway prints every note of a graph once a panel, a
+// Total panel included (once in all when the if keeps one by() group),
+// and by()'s own sub-options' once, after the panels.  dash parses before the panels are
+// known, so kind "panel" prints the note now, for the first panel, and
+// keeps its text; dash.ado writes the kept texts to a by() graph's
+// "repeat_notes", and the renderer prints them again on each later panel
+// (dash_render.py _dash_by_notes).  Kind "by" keeps a text once, however
+// often by()'s text is read, and prints nothing: the renderer prints
+// "by_notes" after the panels.  _dash_panel_notes_json returns the kept
+// texts of one kind as JSON strings (_dash_json_escape), comma-separated,
+// and clears them; "clear" clears both kinds.  Cleared at the start of
+// every graph command, so no typed text is kept.
+// ============================================================
+void _dash_panel_note(string scalar kind, string scalar before,
+                      string scalar value, string scalar after)
+{
+    external string rowvector _dash_pn_panel, _dash_pn_by
+    string scalar t
+
+    t = before + value + after
+    if (kind == "by") {
+        if (cols(_dash_pn_by) == 0 | rows(_dash_pn_by) != 1) {
+            _dash_pn_by = J(1, 0, "")
+        }
+        if (!anyof(_dash_pn_by, t)) _dash_pn_by = _dash_pn_by, t
+        return
+    }
+    _dash_note(before, value, after)
+    if (cols(_dash_pn_panel) == 0 | rows(_dash_pn_panel) != 1) {
+        _dash_pn_panel = J(1, 0, "")
+    }
+    _dash_pn_panel = _dash_pn_panel, t
+}
+
+string scalar _dash_panel_notes_json(string scalar kind)
+{
+    external string rowvector _dash_pn_panel, _dash_pn_by
+    string rowvector v
+    string scalar    out
+    real scalar      i
+
+    if (kind == "clear") {
+        _dash_pn_panel = J(1, 0, "")
+        _dash_pn_by    = J(1, 0, "")
+        return("")
+    }
+    v = (kind == "by" ? _dash_pn_by : _dash_pn_panel)
+    if (kind == "by") _dash_pn_by = J(1, 0, "")
+    else              _dash_pn_panel = J(1, 0, "")
+    if (rows(v) != 1) return("")
+    out = ""
+    for (i = 1; i <= cols(v); i++) {
+        out = out + (i > 1 ? "," : "") + char(34) + _dash_json_escape(v[i]) + char(34)
+    }
+    return(out)
 }
 
 // ============================================================
@@ -8841,13 +8916,19 @@ void _dash_by_clamp(string scalar scname, real scalar limit)
 // not found in class clockdir" in twoway (by_text_truth.json
 // bp77-bp79) -- is returned, ""
 // when there is none.  The text is read, never executed, in one pass.
-string scalar _dash_legend_pos_text(string scalar scname)
+// With which "ring" the copies' last ring() is read instead, and the
+// first text twoway's gridringstyle does not read -- the graph legend()'s
+// rule (_dash_subreq_check), "named style x not found in class
+// gridringstyle" and its scheme line once in twoway (D80 batch 8;
+// note_repeat_truth.json repeat by_legend_ring) -- is returned.
+string scalar _dash_legend_pos_text(string scalar scname, | string scalar which)
 {
     string matrix    g
     string rowvector toks, sub
     string scalar    typed, row, nm, last
-    real scalar      j, k, i, p, q
+    real scalar      j, k, i, p, q, ring
 
+    ring = (args() > 1 & which == "ring")
     g = _dash_by_grammar()
     toks = _dash_rep_toks(st_strscalar(scname), 0)
     for (j = 1; j <= cols(toks); j++) {
@@ -8871,11 +8952,18 @@ string scalar _dash_legend_pos_text(string scalar scname)
             q = strpos(sub[i], "(")
             if (q < 2) continue
             nm = substr(sub[i], 1, q - 1)
-            if (strlen(nm) >= 3 & nm == substr("position", 1, strlen(nm))) {
+            if (ring & nm == "ring") {
+                last = strtrim(_dash_rep_value(sub[i]))
+            }
+            if (!ring & strlen(nm) >= 3 & nm == substr("position", 1, strlen(nm))) {
                 last = strtrim(_dash_rep_value(sub[i]))
             }
         }
-        if (last != "" & _dash_style_word("clockdir", last) == "") {
+        if (ring & last != "" & _dash_style_word("gridringstyle", last) == "" &
+            _dash_ring_ok(last) != 1) {
+            return(last)
+        }
+        if (!ring & last != "" & _dash_style_word("clockdir", last) == "") {
             return(last)
         }
     }
@@ -13012,15 +13100,17 @@ real scalar _dash_subreq_check(string scalar kind)
         badpos  = (lastpos != "" & _dash_style_word("clockdir", lastpos) == "")
         badring = (lastring != "" & _dash_style_word("gridringstyle", lastring) == ""
                    & _dash_ring_ok(lastring) != 1)
+        // Kept for a by() graph's later panels (D80 batch 8,
+        // _dash_panel_note): twoway prints them once a panel.
         for (k = 1; k <= 2; k++) {
             if (badring) {
-                _dash_note("named style ", lastring,
+                _dash_panel_note("panel", "named style ", lastring,
                            " not found in class gridringstyle, default attributes used")
-                _dash_note("", "gridringstyle",
+                _dash_panel_note("panel", "", "gridringstyle",
                            " not found in scheme, default attributes used")
             }
             if (badpos) {
-                _dash_note("named style ", lastpos,
+                _dash_panel_note("panel", "named style ", lastpos,
                            " not found in class clockdir, default attributes used")
             }
         }
@@ -13191,19 +13281,21 @@ real scalar _dash_subreq_check(string scalar kind)
                 // WP-49 LT-25: position()'s note twice, as twoway prints it
                 // for title(); once on an edge title (noted_option_truth
                 // .json lt25 R_tpos, R_e1pos).
+                // Kept for a by() graph's later panels (D80 batch 8,
+                // _dash_panel_note): twoway prints them once a panel.
                 for (i = 1; i <= cols(toks); i++) {
                     arg = strtrim(_dash_rep_value(toks[i]))
                     if (arg == "") continue
                     if (names[i] == "position" &
                         _dash_style_word("clockdir", arg) == "") {
-                        _dash_note("named style ", arg,
+                        _dash_panel_note("panel", "named style ", arg,
                                    " not found in class clockdir, default attributes used")
-                        if (!edge) _dash_note("named style ", arg,
+                        if (!edge) _dash_panel_note("panel", "named style ", arg,
                                    " not found in class clockdir, default attributes used")
                     }
                     if (!edge & names[i] == "orientation" &
                         _dash_style_word("tb_orientstyle", arg) == "") {
-                        _dash_note("named style ", arg,
+                        _dash_panel_note("panel", "named style ", arg,
                                    " not found in class tb_orientstyle, default attributes used")
                     }
                 }

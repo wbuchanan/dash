@@ -381,3 +381,182 @@ class TestRepeat:
         warns = _saved_go(plots)
         assert tsv._lines(warns) == sorted(
             T["repeat"]["astyle(bogus)|%s" % place]["notes"]), warns
+
+
+# ===========================================================================
+# parse: the notes dash.ado prints as it parses, once a by() panel (batch 8)
+# ===========================================================================
+
+#: The notes dash.ado and dash_parse.mata print as they read the command
+#: (D80 batch 8): connect(), recast(), the label layout without labels, a
+#: legend()'s ring() and position() and a title's position().  dash.ado
+#: prints them for the first panel and writes their texts to the graph's
+#: ``repeat_notes``; the renderer prints them again on each later panel.
+_PARSE_FAMILIES = ("connect(bogus)", "recast(bogus)", "mlabalignment(bogus)",
+                   "legend(ring(x))", "title(T,position(13))",
+                   "legend(position(13))")
+_PLOT_PARSE = ("connect(bogus)", "recast(bogus)", "mlabalignment(bogus)")
+
+
+def _texts(notes):
+    """A probe's ``(note:  ...)`` lines as the note texts dash.ado writes."""
+    return [n[len("(note:  "):-1] for n in notes]
+
+
+def _in_order(warns):
+    """The class notes among *warns*, as twoway prints them, in order."""
+    out = []
+    for w in warns:
+        m = tsv._NOTE.match(w)
+        if m:
+            out.append("(note:  %s)" % m.group(1))
+    return out
+
+
+def _modes(plots, go, extra):
+    """(saved, served): each mode's warnings in the order raised, for one
+    graph with graph-level keys *extra* (``repeat_notes``, ``by_notes``)
+    as dash.ado writes them.  The served app's are its document's."""
+    import warnings
+    from bokeh.document import Document
+    import test_mode_parity as tp
+    from conftest import load_app, render_models
+    spec = tp._spec(graphs=[("g1", plots, go, extra)])
+    _, sp, dp = tov._write(spec)
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        render_models(dr.DashRenderer(sp, dp))
+    saved = [str(w.message) for w in caught]
+    tag, sp, dp = tov._write(spec)
+    ap = os.path.join(tov._TMP, "app_nrep_%s.py" % tag)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        dr.ServerAppBuilder(sp, dp).build(ap)
+        mod = load_app(ap, "_nrep_%s" % tag, draw=False)
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        mod.make_document(Document())
+    return saved, [str(w.message) for w in caught]
+
+
+def _parse_cases():
+    out = []
+    for probe in _PARSE_FAMILIES:
+        places = ("by2", "by2_total") + (
+            ("by2_two_plots",) if probe in _PLOT_PARSE else ())
+        for place in places:
+            out.append(pytest.param(probe, place, id="%s-%s" % (probe, place)))
+    return out
+
+
+class TestParse:
+
+    def test_the_fixture(self):
+        """twoway prints the parse-time notes once each panel -- one
+        panel, two, five and a Total panel -- and by()'s own legend() keys'
+        once (note_repeat_truth.json repeat; the rule over every row is
+        TestRepeat.test_the_rule)."""
+        R = T["repeat"]
+        for probe in _PARSE_FAMILIES:
+            n1 = len(R["%s|one" % probe]["notes"])
+            assert n1, probe
+            for place, k in (("by1", 1), ("by2", 2), ("by5", 5),
+                             ("by2_total", 3)):
+                assert R["%s|%s" % (probe, place)]["notes"] == \
+                    R["%s|one" % probe]["notes"] * k, (probe, place)
+        assert _named(R["by_legend_ring|by2"]) == [("x", "gridringstyle")]
+        assert R["by_legend_ring|by2_total"]["notes"] == \
+            R["by_legend_ring|by5"]["notes"] == R["by_legend_ring|by2"]["notes"]
+        assert _named(R["by_legend_pos|by2"]) == [("13", "clockdir")]
+        assert R["by_legend_ring_pos|by2"]["notes"] == (
+            R["by_legend_pos|by2"]["notes"] + R["by_legend_ring|by2"]["notes"])
+
+    @pytest.mark.parametrize("key, panels, tail", (
+        ("by2|connect_lalign", 2, 0), ("by2|all", 2, 0), ("by2|two_y", 2, 0),
+        ("by2|two_plots", 2, 0), ("by5|mlab_ring", 5, 0),
+        ("by2_total|parse", 3, 0), ("by2|by_ring", 2, 2),
+        ("by2_total|by_ring", 3, 2), ("by2|by_ring_pos", 2, 3)))
+    def test_the_order(self, key, panels, tail):
+        """twoway prints each panel's notes in turn, the same lines in the
+        same order, and by()'s own last (note_repeat_truth.json order)."""
+        row = T["order"][key]
+        assert row["rc"] == 0, row
+        body = row["notes"][:len(row["notes"]) - tail]
+        n = len(body) // panels
+        assert n and len(body) == n * panels, row
+        assert body == body[:n] * panels, row
+        if tail:
+            assert all("gridringstyle" in s or "clockdir" in s
+                       for s in row["notes"][-tail:]), row
+        one = {"by2|connect_lalign": "one|connect_lalign",
+               "by2|all": "one|all"}.get(key)
+        if one:
+            assert body[:n] == T["order"][one]["notes"], row
+
+    def test_a_refusal_in_the_first_panel(self):
+        """A refusal while the first panel is drawn comes after that
+        panel's notes; no later panel's are printed."""
+        row = T["order"]["by2|refused"]
+        assert row["rc"] == 198, row
+        assert _named(row) == [("bogus", "connectstyle"),
+                               ("x", "gridringstyle")], row
+
+    @pytest.mark.parametrize("probe, place", _parse_cases())
+    def test_twoways_count(self, probe, place):
+        """dash.ado prints the first panel's notes (twoway's one-graph
+        notes) and the renderer the later panels', in both modes."""
+        first = T["repeat"]["%s|%s" % (
+            probe, "two_plots" if place == "by2_two_plots" else "one")]
+        plots = [plot_for("scatter", {})] + (
+            [plot_for("scatter", {}, yvar="price")]
+            if place == "by2_two_plots" else [])
+        go = {"by": "foreign, total" if place == "by2_total" else "foreign"}
+        saved, served = _modes(plots, go,
+                               {"repeat_notes": _texts(first["notes"])})
+        want = sorted(T["repeat"]["%s|%s" % (probe, place)]["notes"])
+        for mode, warns in (("saved", saved), ("served", served)):
+            assert sorted(first["notes"] + _in_order(warns)) == want, \
+                (mode, warns)
+
+    def test_each_panel_in_turn(self):
+        """A later panel's copies come before that panel's own notes, so
+        each panel prints the first panel's lines in the first panel's
+        order, as twoway repeats its panels."""
+        first = T["repeat"]["connect(bogus)|one"]["notes"]
+        saved, served = _modes([plot_for("scatter", {"lalign": "bogus"})],
+                               {"by": "foreign"},
+                               {"repeat_notes": _texts(first)})
+        for mode, warns in (("saved", saved), ("served", served)):
+            seq = first + _in_order(warns)
+            assert len(seq) == 6 and seq[:3] == seq[3:], (mode, seq)
+            assert sorted(seq) == sorted(
+                T["order"]["by2|connect_lalign"]["notes"]), (mode, seq)
+
+    @pytest.mark.parametrize("key, go, by_key", (
+        ("by2_total|by_ring", "foreign, total", "by_legend_ring|by2"),
+        ("by2|by_ring_pos", "foreign", "by_legend_ring_pos|by2")))
+    def test_bys_own_notes_once_and_last(self, key, go, by_key):
+        """by()'s own legend() keys' notes (``by_notes``) are printed once,
+        after every panel's, as twoway prints them."""
+        row = T["order"][key]
+        mine = T["repeat"][by_key]["notes"]
+        rest = row["notes"][:-len(mine)]
+        title = "title" in row["cmd"].split("),", 1)[-1]
+        first = T["repeat"]["title(T,position(13))|one"]["notes"] \
+            if title else []
+        saved, served = _modes(
+            [plot_for("scatter", {} if title else {"lalign": "bogus"})],
+            {"by": go}, {"repeat_notes": _texts(first),
+                         "by_notes": _texts(mine)})
+        for mode, warns in (("saved", saved), ("served", served)):
+            seq = first + _in_order(warns)
+            assert seq[-len(mine):] == mine, (mode, seq)
+            assert sorted(seq[:-len(mine)]) == sorted(rest), (mode, seq)
+
+    def test_one_graph_prints_no_copy(self):
+        """Without by() the renderer prints none of them again: dash.ado
+        printed the graph's."""
+        first = T["repeat"]["legend(ring(x))|one"]["notes"]
+        saved, served = _modes([plot_for("scatter", {})], None,
+                               {"repeat_notes": _texts(first)})
+        assert _in_order(saved) == _in_order(served) == []

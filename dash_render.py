@@ -31216,6 +31216,40 @@ def _dash_warn_once(key, message, stacklevel=4):
                   UserWarning, stacklevel=stacklevel)
 
 
+def _dash_by_notes(g, panel=None, after=False):
+    """Print a by() graph's parse-time notes again where twoway prints them.
+
+    D80 batch 8 (note_repeat_truth.json repeat, order): twoway prints every
+    note of a graph once each by() panel, a Total panel included (once in
+    all when the if keeps one by() group), and by()'s own sub-options'
+    notes once, after the panels.  dash.ado prints the notes it reads while it parses --
+    connect(), recast(), the label layout without labels, a legend()'s
+    ring() and position(), a title's position() and orientation() -- for
+    the first panel and writes their texts, in its order, to the graph's
+    ``repeat_notes``; it writes by()'s own legend() keys' to ``by_notes``
+    and prints none of them.  With *panel* a later panel's index (1, 2,
+    ...; the served app's panel name ends ``__by__<index>``) the
+    ``repeat_notes`` are raised, before that panel's own notes, so each
+    panel prints the first panel's lines in the first panel's order; with
+    *after* the ``by_notes``, once.  Through :func:`_dash_warn_once`, which
+    numbers each copy so the note channel prints it.  Reads no module-level
+    name but that function, so the served app carries a copy."""
+    if not isinstance(g, dict):
+        return
+    if after:
+        notes = g.get("by_notes")
+    else:
+        try:
+            k = int(panel)
+        except (TypeError, ValueError):
+            return
+        notes = g.get("repeat_notes") if k >= 1 else None
+    if not isinstance(notes, list):
+        return
+    for j, text in enumerate(notes):
+        _dash_warn_once(("dash_by_notes", bool(after), j), "dash: %s" % text)
+
+
 # WP-47 (basic:PT-6, basic:PT-5): the smallest size a marker that paints
 # is drawn at, msize(0) included.  twoway draws a marker smaller than its
 # smallest ring at that ring, its outline stroked round it
@@ -82980,6 +83014,9 @@ class DashRenderer:
                             panel_view_r = None
                         if src is None:
                             continue
+                        # D80 batch 8: the notes dash.ado printed for the
+                        # first panel, again before a later panel's own.
+                        _dash_by_notes(g, panel_idx_r)
                         try:
                             # The Total panel draws its own qualifiers' rows
                             # (_dash_total_spec).
@@ -83018,6 +83055,8 @@ class DashRenderer:
                                 f"dash_render: failed to build facet figure '{fkey}': {exc}"
                             ) from exc
                     _dash_note_place(panel=None)
+                    # D80 batch 8: by()'s own sub-options' notes, once, last.
+                    _dash_by_notes(g, after=True)
                     # twoway draws a by() graph's panels on one scale per axis,
                     # over all their data, unless rescaled; one range object is
                     # shared, then the panels are ticked on it
@@ -86567,7 +86606,7 @@ class ServerAppBuilder:
                     # once-per-render set's helpers, and the graph-level
                     # colour and proportion readers the figure block calls.
                     _dash_style_note, _dash_warn_once, _dash_reset_notes,
-                    _dash_note_place,
+                    _dash_note_place, _dash_by_notes,
                     # WP-47 basic:PT-6: the outline alignment's rule.
                     _dash_stroke_grow, _dash_stroke_align,
                     # WP-47 PIC-2: the marker shapes' defs.
@@ -88876,6 +88915,10 @@ class ServerAppBuilder:
             "        # D80 batch 7: twoway prints each note once a by() panel.",
             "        _dash_note_place(panel=(gname.split('__by__', 1)[1]",
             "                                if '__by__' in gname else None))",
+            "        # D80 batch 8: the notes dash.ado printed for the first",
+            "        # panel, again before a later panel's own, as saved.",
+            "        if '__by__' in gname:",
+            "            _dash_by_notes(g, gname.rsplit('__by__', 1)[1])",
             "        go = g.get('graph_options', {})",
             "        # WP-44 AX-14/AX-8: the axis options' style names.",
             "        go = _dash_axis_styles_expand(go, _dash_cur_scheme())",
@@ -89527,6 +89570,8 @@ class ServerAppBuilder:
             "                _facet_group_vals[_fname] = (by_vars, _key)",
             "            _facet_map[gname] = _entries",
             "            _dash_note_place(panel=None)",
+            "            # D80 batch 8: by()'s own sub-options' notes, once, last.",
+            "            _dash_by_notes(g, after=True)",
             "            # twoway draws a by() graph's panels on one scale per",
             "            # axis unless rescaled, as the saved figure's are.",
             "            _dash_share_by_scales([figures[_f] for _f, _ in _entries",
