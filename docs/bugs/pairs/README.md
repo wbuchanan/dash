@@ -1,0 +1,29 @@
+# twoway against dash, measured
+
+| pair | entry | measured | verdict |
+|---|---|---|---|
+| [png-outline](png-outline.png) | A lone graph's graphregion(lcolor()) outline is missing from the toolbar's PNG | graph region outline: dash draws none; the other's is 528 x 384 px | can be seen |
+| [y2-title-1](y2-title-1.png) | A second y axis's title sits 8 to 16 px nearer the plot than twoway's | Y2 title: edges move up to 8 px; the centre 2.1% of the graph, the size 0.0% | can be seen |
+| [y2-title-2](y2-title-2.png) | A second y axis's title sits 8 to 16 px nearer the plot than twoway's (scale(2)) | Y2 title: edges move up to 15 px; the centre 3.9% of the graph, the size 0.0% | can be seen |
+| [y2-room-stcolor](y2-room-stcolor.png) | Under stcolor a second y axis's room is wider than twoway's | plot region: edges move up to 6 px; the centre 0.1% of the graph, the size 4.4% | cannot be seen (D89) |
+| [y2-left-legend-cut](y2-left-legend-cut.png) | With two titled y axes on the left under scale(2), the legend's last key text is cut at the canvas edge | legend key texts: edges move up to 5 px; the centre 0.7% of the graph, the size 4.0% | cannot be seen (D89) |
+| [legend-pos-1e400](legend-pos-1e400.png) | legend(position()) with a value twoway cannot read draws the legend at 6 o'clock or elsewhere; twoway draws it at 12 | legend box: edges move up to 327 px; the centre 84.6% of the graph, the size 17.4% | can be seen |
+| [legend-pos-1e308](legend-pos-1e308.png) | legend(position()) with a value twoway cannot read draws the legend at 6 o'clock or elsewhere; twoway draws it at 12 (1e308) | legend box: edges move up to 327 px; the centre 84.6% of the graph, the size 17.4% | can be seen |
+| [size-1e308](size-1e308.png) | A graph option's size or width of 1e308 is drawn; twoway refuses it r(198) | r(198) against r(0); 1 against 0 lines | refused on one side |
+| [jitter-neg-1e308](jitter-neg-1e308.png) | jitter(-1e308) is refused in dash's words; twoway draws it | r(0) against r(198); 0 against 1 lines | refused on one side |
+| [pcarrow-msize-1e400](pcarrow-msize-1e400.png) | pcarrow msize(1e400) draws the head at msize(0); twoway draws another head | arrowheads: neither draws it | cannot be seen (D89) |
+| [msize-1e300](msize-1e300.png) | msize(1e300) draws the default marker after a note; twoway draws msize(0) in silence | markers: dash's ink is 16.68 times twoway's, its stroke about +3.0 px | can be seen |
+| [angle-1e400](angle-1e400.png) | An axis label angle() out of range prints twoway's textangle line and then dash's own; twoway prints one | r(198) against r(198); 1 against 2 lines | no drawn difference |
+| [key-below-s2color](key-below-s2color.png) | With a colour key below the plot the plot region is narrower and taller than twoway's | plot region: edges move up to 83 px; the centre 10.3% of the graph, the size 48.7% | can be seen |
+| [key-below-stcolor](key-below-stcolor.png) | With a colour key below the plot the plot region is narrower and taller than twoway's (stcolor) | plot region: edges move up to 93 px; the centre 10.2% of the graph, the size 49.1% | can be seen |
+| [key-left-s2color](key-left-s2color.png) | With a colour key at the left the plot region is wider than twoway's | plot region: edges move up to 17 px; the centre 1.7% of the graph, the size 4.7% | cannot be seen (D89) |
+| [key-left-stcolor](key-left-stcolor.png) | With a colour key at the left the plot region is wider than twoway's (stcolor) | plot region: edges move up to 28 px; the centre 2.0% of the graph, the size 5.5% | can be seen |
+| [lfitci-cl-note](lfitci-cl-note.png) | On lfitci, qfitci, fpfitci and lpolyci a connecting-line option's note prints once; twoway prints it twice | r(0) against r(0); 4 against 2 lines | no drawn difference |
+| [scatter-clcolor-note](scatter-clcolor-note.png) | scatter with clcolor(bogus) and no connect() prints no note; twoway prints its color note | r(0) against r(0); 1 against 0 lines | no drawn difference |
+| [legend-title-bcolor-note](legend-title-bcolor-note.png) | legend(title(, bcolor(bogus))) prints no note; twoway prints its color note twice a legend | r(0) against r(0); 2 against 0 lines | no drawn difference |
+| [title-height-box](title-height-box.png) | A title with height() and no alignment() is centred in its box; twoway puts its text at the box's foot | title text: edges move up to 27 px; the centre 7.0% of the graph, the size 9.1%; title box: edges move up to 2 px; the centre 0.3% of the graph, the size 6.7% | can be seen |
+| [economist-span](economist-span.png) | Under economist the title, subtitle and caption are placed on the plot region; twoway spans them over the graph region | title: edges move up to 23 px; the centre 10.9% of the graph, the size 0.0%; caption: edges move up to 23 px; the centre 10.9% of the graph, the size 16.7% | can be seen |
+| [arrowhead-outline](arrowhead-outline.png) | A filled arrowhead's outline is drawn half outside the head; twoway strokes it inside | arrowhead: edges move up to 7 px; the centre 1.4% of the graph, the size 133.3%; arrowhead ink: dash's ink is 5.16 times twoway's, its stroke about +3.8 px | can be seen |
+| [arrowhead-outline-5in](arrowhead-outline-5in.png) | A filled arrowhead's outline is drawn half outside the head; twoway strokes it inside (xsize(5) ysize(5)) | arrowhead: edges move up to 8 px; the centre 1.2% of the graph, the size 30.8%; arrowhead ink: dash's ink is 1.74 times twoway's, its stroke about +2.8 px | can be seen |
+| [contourline-clwidths](contourline-clwidths.png) | contourline's clwidths(*2) under colorlines or ccolors() draws half twoway's width | *2 lines: dash's ink is 0.56 times twoway's, its stroke about -2.5 px | can be seen |
+| [cmissing-notes](cmissing-notes.png) | cmissing(bogus bogus) refused on two y prints 8 notes before its message; twoway prints each y's 10 | r(101) against r(101); 11 against 9 lines | no drawn difference |
