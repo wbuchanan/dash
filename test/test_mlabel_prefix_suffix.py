@@ -124,8 +124,15 @@ class TestAlignment:
     @pytest.mark.parametrize("mode", MODES)
     def test_inside_is_noted_once(self, mode, tmp_path):
         # Measured: inside draws as twoway's default, so it is silent; a
-        # word that is no alignment is named once in twoway's words.
+        # word that is no alignment is named in twoway's words.
+        # Flipped (S3 batch 1, 1993edb2): twice, as twoway prints it for
+        # line mpg weight, lalign(bogus) (varlabel_mlabel_truth.json
+        # align.bogus notes, style_value_note_truth.json probes
+        # lalign(bogus)|line: two copies); the second copy travels as
+        # "dash twoway#2: " so the note channel prints it.
         _, notes = figs(mode, tmp_path, [_plot("line", lalign="bogus")])
         assert [n for n in notes if "alignstroke" in n] == [
             "dash: named style bogus not found in class alignstroke, "
-            "default attributes used"]
+            "default attributes used",
+            "dash twoway#2: named style bogus not found in class "
+            "alignstroke, default attributes used"]
