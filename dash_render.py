@@ -29374,7 +29374,13 @@ class GlyphMapper:
             if opt in ("lwidth", "lpattern") and \
                     self._folded_from(options, "al" + opt[1:], opt):
                 continue
-            word = (raw.split() or [raw])[0]
+            # A stylelist's first word is already its element: dash.ado
+            # hands each y its own (_dash_stylelist_pick), so a blank left
+            # in the value is a quoted element's, which twoway names whole
+            # (note_value_truth.json quoted: msymbol("bogus other") and
+            # lwidth("bogus other") name "bogus other").
+            word = raw if opt in _DASH_STYLELIST_NOTE_OPTS \
+                else (raw.split() or [raw])[0]
             if self._value_readable(cls, word, opt):
                 continue
             shown = ("* " + raw[1:].strip()) if raw.startswith("*") else word

@@ -1298,8 +1298,9 @@ there, is an invalid point.  The literal is read as data and never run.
     as many times: twice for {cmd:lpattern()} and {cmd:lwidth()}, once for
     the others, each line width's copy followed by
     {cmd:(note:  linewidth not found in scheme, default attributes used)}.
-    The value is read by its first word, a leading {cmd:*} named apart
-    ({cmd:lwidth(*abc)} is {cmd:* abc}), and a number {cmd:twoway} reads
+    The value is read by its first word, a quoted element whole
+    ({cmd:msymbol("bogus other")} is {cmd:bogus other}), a leading
+    {cmd:*} named apart ({cmd:lwidth(*abc)} is {cmd:* abc}), and a number {cmd:twoway} reads
     in silence is silent.  On {cmd:contour} and {cmd:contourline},
     {cmd:clwidth()} and {cmd:clpattern()} are {cmd:clwidths()} and
     {cmd:clpatterns()}, and each word {cmd:twoway} cannot read is noted

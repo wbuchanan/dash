@@ -393,10 +393,49 @@ class TestClassValues:
         else:
             value = T["values"][key]["cmd"].split(opt + "(", 1)[1]
             value = value[:value.rindex(")")]
+            # Flipped (suite fix, 21nov2026): the one y is handed its
+            # element, the bare list's first word, as dash.ado hands it
+            # (_dash_stylelist_pick); a value with a blank reaching the
+            # renderer is a quoted element, which twoway names whole
+            # (note_value_truth.json quoted, TestQuotedElement).
+            value = (value.split() or [value])[0]
             plots = [plot_for(ptype, dict(extra, **{opt: value}))]
         warns = _saved(plots)
         assert tsv._lines(warns) == sorted(T["values"][key]["notes"]), warns
         assert not [w for w in warns if "is not a recognised" in w], warns
+
+
+with open(os.path.join(_HERE, "fixtures", "note_value_truth.json"),
+          encoding="utf-8") as _fh:
+    V = json.load(_fh)
+
+
+class TestQuotedElement:
+    """A stylelist element given in quotes keeps its blanks: dash.ado hands
+    a y its element (_dash_stylelist_pick), so a value with a blank in it
+    is one quoted element, which twoway names whole -- msymbol("bogus
+    other") and lwidth("bogus other") name "bogus other", the bare
+    msymbol(bogus other) "bogus", its first element
+    (note_value_truth.json quoted, scripts/extract_note_value_truth.do).
+    S3 batch 8 (33331fe2) named a quoted element by its first word."""
+
+    #: the element dash.ado hands the one y, per row.
+    _ELEM = {"quoted": "bogus other", "bare": "bogus"}
+
+    @pytest.mark.parametrize("key", sorted(V["quoted"]))
+    def test_twoways_name(self, key):
+        opt, form = key.split("|")
+        ptype = "line" if opt == "lwidth" else "scatter"
+        warns = _saved([plot_for(ptype, {opt: self._ELEM[form]})])
+        assert tsv._lines(warns) == sorted(V["quoted"][key]["notes"]), warns
+
+    def test_smcl_is_named_whole_and_inert(self):
+        """NC-06's value: the whole element, its braces shown as text."""
+        warns = _saved([plot_for("scatter",
+                                 {"msymbol": "{stata display 999:x}"})])
+        hits = [w for w in warns if "class symbol" in w]
+        assert len(hits) == 1, warns
+        assert "named style {stata display 999:x} not found" in hits[0], hits
 
 
 def _class_repeat_cases():

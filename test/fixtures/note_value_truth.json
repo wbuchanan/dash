@@ -1,0 +1,110 @@
+{
+ "_meta": {
+  "born_date": "04 Nov 2026",
+  "dash_commit": "1cbefe07c53c6d8afca23760b66797c60d33fac5",
+  "extracted": "21 Nov 2026 17:37:49",
+  "keys": "quoted: <option>|quoted or bare; msize: <type>|<value>; catchall: <type>|<options>",
+  "notes": "every (note: line twoway prints, in order, as printed",
+  "scheme": "stcolor",
+  "source": "scripts/extract_note_value_truth.do",
+  "stata_version": "19.5"
+ },
+ "catchall": {
+  "contour|zvarformat|paren+heatlabel": {
+   "cmd": "contour mpg weight price, zvarformat(\"a (b\") heatlabel",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "contour|zvarformat|words": {
+   "cmd": "contour mpg weight price, zvarformat(\"first label\")",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "dot|dlpattern": {
+   "cmd": "dot mpg weight, dlpattern(dash)",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "dot|dlpattern+omitanymiss": {
+   "cmd": "dot mpg weight, dlpattern(dash) omitanymiss",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "paren|omitanymiss": {
+   "cmd": "(scatter mpg weight) (lfit mpg weight), omitanymiss",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "scatter|zvarlabel|paren": {
+   "cmd": "scatter mpg weight, zvarlabel(\"a (b\")",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "msize": {
+  "scatter|-1500": {
+   "cmd": "scatter mpg weight, msize(-1500)",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "scatter|1001": {
+   "cmd": "scatter mpg weight, msize(1001)",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "scatter|1500": {
+   "cmd": "scatter mpg weight, msize(1500)",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "quoted": {
+  "lwidth|bare": {
+   "cmd": "line mpg weight, sort lwidth(bogus other)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lwidth|quoted": {
+   "cmd": "line mpg weight, sort lwidth(\"bogus other\")",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus other not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus other not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msymbol|bare": {
+   "cmd": "scatter mpg weight, msymbol(bogus other)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class symbol, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msymbol|quoted": {
+   "cmd": "scatter mpg weight, msymbol(\"bogus other\")",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus other not found in class symbol, default attributes used)"
+   ],
+   "rc": 0
+  }
+ }
+}

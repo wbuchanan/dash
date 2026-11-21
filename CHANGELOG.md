@@ -1531,6 +1531,9 @@ and now matches Stata.
 - Fixed (21nov2026): `contourline` with `colorlines` or `ccolors()` labelled
   every key of its level legend "Invalid field"; it labels them with the
   levels again, as twoway does.
+- Fixed (suite fix, 21nov2026): a plot style option's element given in
+  quotes, such as `msymbol("bogus other")`, is named whole in twoway's
+  class sentence, as twoway names it; dash named its first word.
 
 ### New in WP-51
 
