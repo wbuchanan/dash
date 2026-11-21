@@ -965,14 +965,9 @@ class TestSchemeKeys:
         want += [_miss("plotregionstyle twoway"), _miss("plotregionstyle"),
                  _K_NOTES[-1]]
         assert (TRUTH["K11"]["rc"], TRUTH["K11"]["lines"]) == (198, want)
-        with open(os.path.join(os.path.dirname(__file__), "..",
-                               "dash_parse.mata"), encoding="utf-8") as fh:
-            mata = fh.read()
-        for k in _DEFAULT_KEYS:
-            c, i = k.split()
-            if c == "clockdir" or (c == "yesno" and i.endswith("_span")):
-                continue
-            assert '("%s", "%s")' % (c, i) in mata, k
+        # Flipped (S3 batch 14, D80): the keys are a row of
+        # _dash_sch_table, every shipped style's, not literals of their own.
+        assert _s14_table()[("graphstyle", "default")] == list(_DEFAULT_KEYS)
 
     @pytest.mark.parametrize("key,rc,lines", [
         ("K14", 198, ["(note:  named style . not found in class numstyle, "
@@ -992,8 +987,9 @@ class TestSchemeKeys:
 
     def test_a_pcycle_beside_default_goes_on(self):
         """K19 (pcycle 15) and K21 (numstyle p 15): twoway reads past the
-        plot region and refuses in other words, which dash does not print:
-        dash draws these (BUGS.md, the entry's Graded S3 clause)."""
+        plot region and refuses in other words.  Flipped (S3 batch 14,
+        D80): dash now prints them and refuses (_dash_sch_tail;
+        test_custom_scheme.cscript SP-11)."""
         assert TRUTH["K19"]["lines"] == TRUTH["K21"]["lines"]
         assert TRUTH["K19"]["lines"][:46] == TRUTH["K11"]["lines"][:46]
         assert TRUTH["K19"]["rc"] == 198
@@ -1023,9 +1019,107 @@ class TestSchemeKeys:
 
     def test_a_name_scheme_used_is_kept_under_set_scheme(self):
         """K35: set scheme naming a file scheme() has used this session
-        prints the plot region's notes only; dash, which keeps nothing
-        across graphs, prints the graph's (BUGS.md, the Graded S3 clause)."""
+        prints the plot region's notes only.  Flipped (S3 batch 14, D80):
+        dash reads the scheme twoway loaded last, .__SCHEME.scheme_name,
+        and prints the same (S14Z_*; test_custom_scheme.cscript SP-11)."""
         assert TRUTH["K35"]["lines"] == [
             _miss("plotregionstyle twoway"), _miss("plotregionstyle"),
             _K_NOTES[-1]]
         assert TRUTH["K37"] == {"rc": 0, "lines": []}
+
+
+def _s14_keys(lines):
+    """The keys a record's notes look up, in order: "class id" for a
+    key and its class default's note, "class" for a class default alone."""
+    out, i = [], 0
+    while i < len(lines):
+        m = re.match(r"\(note:  (\S+) (\S+) not found in scheme", lines[i])
+        if m:
+            out.append(m.group(1) + " " + m.group(2))
+            i += 2
+            continue
+        m = re.match(r"\(note:  (\S+) not found in scheme", lines[i])
+        assert m, lines[i]
+        out.append(m.group(1))
+        i += 1
+    return out
+
+
+def _s14_table():
+    """dash_parse.mata _dash_sch_table's rows: {(class, style): keys}."""
+    with open(os.path.join(os.path.dirname(__file__), "..",
+                           "dash_parse.mata"), encoding="utf-8") as fh:
+        mata = fh.read()
+    rows = re.findall(r'T = T \\ \("(\w+)", "([\w#]+)", "([^"]*)"\)', mata)
+    return {(c, v): [k for k in ks.split(";") if k] for c, v, ks in rows}
+
+
+class TestStyleKeys:
+    """S3 batch 14 (D80), MF_ONLY=S3B14: the keys each shipped style reads
+    (S14G_*, S14P_*, S14A_*, S14L_*, S14S_*) are dash_parse.mata's table,
+    p# measured at p1 and p2; test_custom_scheme.cscript SP-11 runs twoway
+    and dash on such files and compares every line."""
+
+    #: key prefix, class, the notes before and after the style's own
+    _GROUPS = (("S14G_", "graphstyle", [], ["plotregionstyle twoway"]),
+               ("S14P_", "plotregionstyle", ["graphstyle graph"], []),
+               ("S14A_", "areastyle", ["graphstyle graph"],
+                ["areastyle twoway_iplotregion"]),
+               ("S14L_", "linestyle", ["graphstyle graph", "linestyle"],
+                ["shadestyle plotregion", "areastyle twoway_iplotregion"]),
+               ("S14S_", "shadestyle", ["graphstyle graph", "linestyle",
+                                        "linestyle plotregion"],
+                ["areastyle twoway_iplotregion"]))
+    #: styles a plotregionstyle names direct (=areastyle ...)
+    _DIRECT = {("plotregionstyle", "graphbg"): ["=areastyle background",
+                                                "areastyle inner_plotregion"],
+               ("plotregionstyle", "transparent"): ["=areastyle none",
+                                                    "=areastyle none"]}
+
+    def test_the_table_is_the_measurement(self):
+        table = _s14_table()
+        n = 0
+        for pre, cls, before, after in self._GROUPS:
+            for key in sorted(k for k in TRUTH if k.startswith(pre)):
+                rec = TRUTH[key]
+                assert rec["rc"] == 198
+                assert rec["lines"][-1] == _K_NOTES[-1]
+                got = _s14_keys(rec["lines"][:-1])
+                assert got[:len(before)] == before, key
+                got = got[len(before):len(got) - len(after)]
+                v = key[len(pre):]
+                m = re.match(r"^p([12])([a-z]*)$", v)
+                if m:
+                    v = "p#" + m.group(2)
+                    got = [k.replace("p" + m.group(1), "p#") for k in got]
+                want = table[(cls, v)]
+                if (cls, v) in self._DIRECT:
+                    assert want == self._DIRECT[(cls, v)], key
+                else:
+                    assert got == want, key
+                n += 1
+        assert n == 5 + 21 + 31 + 83 + 32
+
+    def test_past_the_plot_region(self):
+        """S14T_*: a pcycle above 0 beside graphstyle graph default reads
+        each plot's pstyle, the axes and the legend, then "option
+        plotregion1 not allowed", r(198), on every plot type."""
+        for key in (k for k in TRUTH if k.startswith("S14T_")):
+            assert TRUTH[key]["rc"] == 198, key
+            assert TRUTH[key]["lines"][-1] == "option plotregion1 not allowed", key
+        for t, stub in (("scatter", ""), ("line", "line"), ("area", "area"),
+                        ("bar", "bar"), ("pcarrow", "arrow")):
+            assert _miss("pstyle p1" + stub) in TRUTH["S14T_" + t]["lines"]
+
+    def test_the_scheme_twoway_keeps(self):
+        """S14Z_*: set scheme loads nothing (.__SCHEME keeps its name); a
+        graph in c(scheme) loads it, and the next graph prints only the
+        keys it looks up; scheme() always loads afresh."""
+        assert TRUTH["S14Z_04"]["lines"] == ["scheme_name q14z1"]
+        assert TRUTH["S14Z_06"]["lines"] == ["scheme_name q14z2"]
+        assert len(TRUTH["S14Z_05"]["lines"]) == 7
+        assert TRUTH["S14Z_07"]["lines"] == [
+            _miss("graphstyle graph"), _miss("graphstyle"), _K_NOTES[-1]]
+        assert len(TRUTH["S14Z_09"]["lines"]) == 47
+        assert len(TRUTH["S14Z_12"]["lines"]) == 7
+

@@ -104,6 +104,17 @@
 *!          file shadowing s1mono first on the ado-path (s1manual that
 *!          includes s2color drawn), dash build's scheme() and c(scheme)
 *!          under dash build are refused in those words, r(198)
+*!   SP-11  S3 batch 14 (D80): past the plot region (graphstyle graph
+*!          default and numstyle pcycle 15, with legendstyle, plotregionstyle
+*!          legend_key_region, seriesstyle and axisstyle lines; under line
+*!          by(), a ci fit, histogram, two y axes, pstyle(p3), contourline
+*!          and xaxis(1 2)), shipped styles of each class (graphstyle
+*!          bygraph and matrixgraph, plotregionstyle graphbg and
+*!          transparent, areastyle p2pie, linestyle p1line, shadestyle
+*!          fpgraph), bygraphstyle default under by(), and set scheme naming
+*!          the scheme twoway loaded last: twoway and dash are run on each
+*!          and dash prints twoway's lines and rc word for word
+*!          (marker_fidelity_truth.json S14*)
 *!   CQ-01  scheme(myquoted) (s1rcolor with `color background "255 0 0"')
 *!          rc 0, no note, q1.html carries #ff0000 (WP-28 GAPS2 D1)
 *!   CQ-02  the same with `color background "255 0 0 %50"' (myquoted50)
@@ -1066,11 +1077,15 @@ foreach f in a b c d e f g h i j k l m n o p q t u {
 }
 // set scheme naming such a file, a name no graph has used (K48, K51)
 // (a name scheme() has used is read by twoway from what it kept: K35)
+// Flipped (S3 batch 14, D80): dash runs first.  twoway's graph loads
+// sp10r into .__SCHEME, and a graph after it, twoway's or dash's, prints
+// only the keys it looks up (marker_fidelity_truth.json S14Z_05-S14Z_07;
+// SP-11): dash run second printed those 3 lines against twoway's 47.
 set scheme sp10r
-_cs10_run "`tl'" `"twoway scatter mpg weight"'
-local trc = r(rc)
 _cs10_run "`dl'" `"dash scatter mpg weight, saving(a.html, replace)"'
 local rc = r(rc)
+_cs10_run "`tl'" `"twoway scatter mpg weight"'
+local trc = r(rc)
 mata: _cs10_same(st_local("tl"), st_local("dl"))
 _cs_expect SP-10 "(`trc' == 198 & `rc' == 198)" "set scheme: twoway rc `trc', dash rc `rc' (expected 198)"
 _cs_expect SP-10 `"(`"`_cs10_d'"' == "")"' "set scheme: `_cs10_d'"
@@ -1107,6 +1122,75 @@ _cs_log SP-10 "`dl'" "option seriesid() not allowed" 1
 capture erase "`tl'"
 capture erase "`dl'"
 _cs_done SP-10 "a scheme file holding some of twoway's keys is refused in twoway's lines and rc; one twoway draws is drawn"
+
+// SP-11 (S3 batch 14, D80): what twoway reads past the plot region, the
+// keys each shipped style reads, bygraphstyle under by(), and set scheme
+// naming the scheme twoway loaded last (marker_fidelity_truth.json S14*):
+// twoway and dash are run on each, every line compared (_cs10_same).
+local G "graphstyle graph default"
+local P "numstyle pcycle 15"
+local R "plotregionstyle twoway twoway"
+local RA "`R';areastyle twoway_plotregion plotregion"
+local sp11 `""t|`G';`P'" "tl|`G';`P';legendstyle default" "tk|`G';`P';plotregionstyle legend_key_region legend_key_region""'
+local sp11 `"`sp11' "ts|`G';`P';seriesstyle p1 p1" "ta|`G';`P';axisstyle vertical_default vertical_default""'
+local sp11 `"`sp11' "gb|graphstyle graph bygraph" "gm|graphstyle graph matrixgraph;`P'" "pg|plotregionstyle twoway graphbg""'
+local sp11 `"`sp11' "pt|plotregionstyle twoway transparent" "al|`R';areastyle twoway_plotregion p2pie""'
+local sp11 `"`sp11' "ll|`RA';linestyle plotregion p1line" "sh|`RA';shadestyle plotregion fpgraph""'
+local sp11 `"`sp11' "bd|`G';numstyle pcycle 0;bygraphstyle bygraph default" "c|`G';numstyle pcycle 0""'
+foreach one of local sp11 {
+    gettoken f body : one, parse("|")
+    local body = substr(`"`body'"', 2, .)
+    file open `spfh' using "`cs_dir'/scheme-sp11`f'.scheme", write text replace
+    while `"`body'"' != "" {
+        gettoken ln body : body, parse(";")
+        if `"`ln'"' != ";" file write `spfh' `"`ln'"' _n
+    }
+    file close `spfh'
+}
+local tl "`c(tmpdir)'dash_cs_sp11t.log"
+local dl "`c(tmpdir)'dash_cs_sp11d.log"
+local sp11c `""t|scatter mpg weight" "t|line mpg weight, sort by(foreign)" "t|scatter mpg weight || lfitci mpg weight""'
+local sp11c `"`sp11c' "t|histogram mpg || scatter mpg weight" "t|scatter mpg weight || scatter price weight, yaxis(2)""'
+local sp11c `"`sp11c' "t|scatter mpg weight, pstyle(p3)" "t|contourline price mpg weight" "t|area mpg weight, sort xaxis(1 2)""'
+foreach f in tl tk ts ta gb gm pg pt al ll sh {
+    local sp11c `"`sp11c' "`f'|scatter mpg weight""'
+}
+local sp11c `"`sp11c' "bd|scatter mpg weight, by(foreign)""'
+foreach one of local sp11c {
+    gettoken f cmd : one, parse("|")
+    local cmd = substr(`"`cmd'"', 2, .)
+    local cm `"`cmd',"'
+    if strpos(`"`cmd'"', ",") local cm `"`cmd'"'
+    _cs10_run "`tl'" `"twoway `cm' scheme(sp11`f')"'
+    local trc = r(rc)
+    _cs10_run "`dl'" `"dash `cm' scheme(sp11`f') saving(a.html, replace)"'
+    local rc = r(rc)
+    _cs_expect SP-11 "(`trc' == 198 & `rc' == 198)" "sp11`f' `cmd': twoway rc `trc', dash rc `rc' (expected 198)"
+    mata: _cs10_same(st_local("tl"), st_local("dl"))
+    _cs_expect SP-11 `"(`"`_cs10_d'"' == "")"' "sp11`f' `cmd': `_cs10_d'"
+}
+// set scheme naming the scheme twoway loaded last (.__SCHEME.scheme_name):
+// twoway prints only the keys it looks up, before and past the plot region
+foreach f in c t {
+    capture noisily twoway scatter mpg weight, scheme(sp11`f')
+    set scheme sp11`f'
+    _cs10_run "`tl'" `"twoway scatter mpg weight"'
+    local trc = r(rc)
+    _cs10_run "`dl'" `"dash scatter mpg weight, saving(a.html, replace)"'
+    local rc = r(rc)
+    set scheme s2color
+    mata: _cs10_same(st_local("tl"), st_local("dl"))
+    _cs_expect SP-11 "(`trc' == 198 & `rc' == 198)" "set scheme sp11`f' kept: twoway rc `trc', dash rc `rc' (expected 198)"
+    _cs_expect SP-11 `"(`"`_cs10_d'"' == "")"' "set scheme sp11`f' kept: `_cs10_d'"
+    _cs_expect SP-11 "(`_cs10_n' < 20)" "set scheme sp11`f' kept: twoway printed `_cs10_n' lines (expected the lookups alone)"
+}
+foreach one of local sp11 {
+    gettoken f body : one, parse("|")
+    capture erase "`cs_dir'/scheme-sp11`f'.scheme"
+}
+capture erase "`tl'"
+capture erase "`dl'"
+_cs_done SP-11 "past the plot region, a shipped style's keys, by() and a kept scheme: dash prints twoway's lines and rc"
 
 // ----------------------------------------------------------------
 // Restore the session, leave the working directory as it was found

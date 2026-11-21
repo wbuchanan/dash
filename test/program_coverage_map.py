@@ -994,6 +994,11 @@ COVERAGE = {
         "_dash_sch_named": ("test_custom_scheme.cscript:SP-10",),
         "_dash_sch_get": ("test_custom_scheme.cscript:SP-10",),
         "_dash_sch_sub": ("test_custom_scheme.cscript:SP-10",),
+        # S3 batch 14 (D80): past the plot region, and each shipped style's keys
+        "_dash_sch_split": ("test_custom_scheme.cscript:SP-11",),
+        "_dash_sch_table": ("test_custom_scheme.cscript:SP-11",),
+        "_dash_sch_keys": ("test_custom_scheme.cscript:SP-11",),
+        "_dash_sch_tail": ("test_custom_scheme.cscript:SP-11",),
         # WP-30 S38 (P1.20a): plotregion()/graphregion() styling (P1.20 part a)
         "_dash_rep_region": ("test_twoway_option_parity.cscript:RS-12",),
         "_dash_rep_region_word": ("test_twoway_option_parity.cscript:RS-10",),

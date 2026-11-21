@@ -44,11 +44,14 @@
 *!       a backtick, dollar sign, double quote or control character is
 *!       skipped.
 *!
-*!   _dash_scheme_say(path, shipped)
-*!       1 when twoway refuses a scheme file and its #include chain, after
-*!       printing the notes it prints first (S3 batches 6 and 8, D80); else
-*!       0.  _dash_scheme_refusal finds them, with _dash_sch_read,
-*!       _dash_sch_safe, _dash_sch_named, _dash_sch_get and _dash_sch_sub.
+*!   _dash_scheme_say(path, shipped, segs, cached)
+*!       1 (before the plot region) or 2 (past it, from segs, the graph's
+*!       plots) when twoway refuses a scheme file and its #include chain,
+*!       after printing the notes it prints first (S3 batches 6, 8 and 14,
+*!       D80); else 0.  _dash_scheme_refusal finds them, with
+*!       _dash_sch_read, _dash_sch_safe, _dash_sch_named, _dash_sch_get,
+*!       _dash_sch_split, _dash_sch_table, _dash_sch_keys, _dash_sch_sub
+*!       and _dash_sch_tail.
 *!
 *!   _dash_text_args(nlead, ntail, optnum)
 *!       A program's `0' read by value: its first nlead and last ntail
@@ -1070,39 +1073,49 @@ string scalar _dash_scheme_dirs_json()
     return("[" + out + "]")
 }
 
-// _dash_scheme_refusal(path, shipped, notes) -- whether twoway refuses the
-// scheme file at path, and the notes it prints first (S3 batches 6 and 8,
-// D80; test/fixtures/marker_fidelity_truth.json K01-K52).
+// _dash_scheme_refusal(path, shipped, notes, segs, cached) -- whether
+// twoway refuses the scheme file at path, and the notes it prints first
+// (S3 batches 6, 8 and 14, D80; test/fixtures/marker_fidelity_truth.json
+// K01-K52, S14*).
 //
 // twoway looks a key up as "class id", then the class default (a
 // two-word line "class value"); a key with no line prints "(note:  class
 // id not found in scheme, default attributes used)", a value no style has
 // "named style value not found in class class", and a class default with
-// no line "class not found in scheme".  Its graph reads graphstyle graph;
-// the style default reads, in order, the 22 keys of _dash_sch_sub, the
-// last plotregionstyle graph, and numstyle pcycle (quietly; numstyle p
-// too); then plotregionstyle twoway, whose style twoway reads areastyle
-// twoway_plotregion and twoway_iplotregion.  A style's keys are read
-// once a graph (K22, K47).  The graph stops, "option seriesid() not
-// allowed", r(198), when graphstyle graph resolves to no style, or to
-// default with pcycle missing, 0 or less, or no number (K01-K32, K38-K47);
-// with pcycle a number above 0 it goes on and refuses later in other
-// words (K19, K21), which dash does not know, so dash draws it.  The file
-// is read as the renderer reads it (a line's words split on blanks, * and
-// // comments); an #include of a shipped scheme or of a name nothing
-// resolves (read as s2color) sets every key, so only a pcycle line after
-// it can refuse (K14-K18: 0 or less silently, no number with two notes,
-// 1.5 drawn).  A file that cannot be opened, over 1,048,576 bytes, or 32
-// includes deep is not refused.  Returns 1 when twoway refuses, with
-// notes its notes' texts in order.
+// no line "class not found in scheme".  A by() graph first reads
+// bygraphstyle bygraph (S14B_*); a graph reads graphstyle graph, the keys
+// of the style it names (_dash_sch_keys: each shipped graphstyle, S14G_*),
+// then plotregionstyle twoway and its style's keys; a style's keys are
+// read once a graph (K22, K47).  The graph stops, "option seriesid() not
+// allowed", r(198), when graphstyle graph resolves to no style, or to a
+// style with numstyle pcycle (or numstyle p) missing, 0 or less or no
+// number (K01-K47, S14G_*): returns 1.  With a pcycle above 0 it reads on
+// past the plot region (_dash_sch_tail, from segs, the graph's plots as
+// dash.ado's _dash_process_segment describes them) and stops "option
+// plotregion1 not allowed", r(198) (K19, K21, S14T_*, S14GP_*): returns 2;
+// when the graph reads past the plot region a style whose keys were not
+// measured, or segs is empty (dash build, dash serve), dash draws it:
+// returns 0.  With cached (set scheme naming the scheme twoway has loaded
+// last, .__SCHEME.scheme_name) twoway keeps the styles it built and
+// prints only the lookups (K35, S14Z_*).  The file is read as the renderer
+// reads it (a line's words split on blanks, * and // comments); an
+// #include of a shipped scheme or of a name nothing resolves (read as
+// s2color) sets every key, so only a pcycle line after it can refuse
+// (K14-K18: 0 or less silently, no number with two notes, 1.5 drawn).  A
+// file that cannot be opened, over 1,048,576 bytes, or 32 includes deep
+// is not refused.  notes holds the notes' texts in order.
 real scalar _dash_scheme_refusal(string scalar path, string scalar shipped,
-                                 string colvector notes)
+                                 string colvector notes, | string scalar segs,
+                                 real scalar cached)
 {
-    transmorphic A, seen
-    real scalar  cp, pc
-    string scalar g, p, v
+    transmorphic     A, seen
+    real scalar      cp, pc
+    string scalar    g, p, v, b
+    string rowvector S
 
     notes = J(0, 1, "")
+    if (args() < 5) cached = 0
+    if (args() < 4) segs = ""
     A = asarray_create()
     cp = 0
     if (_dash_sch_read(path, tokens(shipped), 0, A, cp) < 0) return(0)
@@ -1119,27 +1132,41 @@ real scalar _dash_scheme_refusal(string scalar path, string scalar shipped,
         return(1)
     }
     seen = asarray_create()
+    if (cached == 1) asarray(seen, "!cached", 1)
+    S = tokens(segs)
+    if (cols(S)) {
+        if (S[1] == "by") {
+            b = _dash_sch_get(A, "bygraphstyle", "bygraph", notes)
+            if (b != "") _dash_sch_sub(A, "bygraphstyle", b, notes, seen)
+        }
+    }
     g = _dash_sch_get(A, "graphstyle", "graph", notes)
     if (g != "") {
-        if (g != "default") return(0)
         _dash_sch_sub(A, "graphstyle", g, notes, seen)
-        if (pc == 1) return(0)
         if (pc == 2) notes = notes \ ("named style " + v + " not found in class numstyle, default attributes used") \
                              "named style 1 not found in class numstyle, default attributes used"
     }
     p = _dash_sch_get(A, "plotregionstyle", "twoway", notes)
     if (p != "") _dash_sch_sub(A, "plotregionstyle", p, notes, seen)
-    return(1)
+    if (g == "" | pc != 1) return(1)
+    if (cols(S) < 2) return(0)
+    if (!_dash_sch_tail(A, S[|2 \ cols(S)|], notes, seen)) return(0)
+    return(2)
 }
 
-// _dash_scheme_say(path, shipped) -- _dash_scheme_refusal's notes
-// printed as twoway prints them (_dash_note); 1 when twoway refuses.
-real scalar _dash_scheme_say(string scalar path, string scalar shipped)
+// _dash_scheme_say(path, shipped, segs, cached) -- _dash_scheme_refusal's
+// notes printed as twoway prints them (_dash_note); 1 or 2 when twoway
+// refuses (its "option seriesid() not allowed" or "option plotregion1 not
+// allowed"), else 0.
+real scalar _dash_scheme_say(string scalar path, string scalar shipped,
+                             | string scalar segs, real scalar cached)
 {
     string colvector notes
     real scalar      i, r
 
-    r = _dash_scheme_refusal(path, shipped, notes)
+    if (args() < 4) cached = 0
+    if (args() < 3) segs = ""
+    r = _dash_scheme_refusal(path, shipped, notes, segs, cached)
     if (r) for (i = 1; i <= rows(notes); i++) _dash_note(notes[i], "", "")
     return(r)
 }
@@ -1215,45 +1242,281 @@ real scalar _dash_sch_safe(string scalar nm, real scalar dot)
 }
 
 // _dash_sch_named(class, value) -- whether a style of the class has the
-// value as Stata finds it: class-value.style along the ado-path, or a
-// number for clockdir and numstyle (K27).
+// value as Stata finds it: class-value.style along the ado-path, p1,
+// p2line, ... the class's p# file (class-p#line.style; S3 batch 14,
+// S14A_p2pie, S14L_p1line, S14T_kts), or a number for clockdir and
+// numstyle (K27).
 real scalar _dash_sch_named(string scalar cls, string scalar v)
 {
     if ((cls == "clockdir" | cls == "numstyle") & strtoreal(v) < .) return(1)
     if (!_dash_sch_safe(v, 0)) return(0)
-    return(findfile(cls + "-" + v + ".style") != "")
+    if (findfile(cls + "-" + v + ".style") != "") return(1)
+    if (ustrregexm(v, "^p[1-9][0-9]*([a-z]*)$")) {
+        return(findfile(cls + "-p#" + ustrregexs(1) + ".style") != "")
+    }
+    return(0)
 }
 
-// _dash_sch_get(A, class, id, notes) -- twoway's lookup of "class id"
-// (id "" the class default alone), its notes appended; the value it
-// resolves to, or "".
+// _dash_sch_get(A, class, id, notes, label) -- twoway's lookup of "class
+// id" (id "" the class default alone), its notes appended, naming the
+// class label (seriesstyle's keys are noted as pstyle's, S14T_kts,
+// S14T_ktp); the value it resolves to, or "".
 string scalar _dash_sch_get(transmorphic A, string scalar cls,
-                            string scalar id, string colvector notes)
+                            string scalar id, string colvector notes,
+                            | string scalar lab)
 {
     string scalar v
 
+    if (args() < 5) lab = cls
+    if (lab == "") lab = cls
     if (id != "") {
         if (asarray_contains(A, cls + " " + id)) {
             v = asarray(A, cls + " " + id)
             if (_dash_sch_named(cls, v)) return(v)
-            notes = notes \ ("named style " + v + " not found in class " + cls + ", default attributes used")
+            notes = notes \ ("named style " + v + " not found in class " + lab + ", default attributes used")
         }
-        else notes = notes \ (cls + " " + id + " not found in scheme, default attributes used")
+        else notes = notes \ (lab + " " + id + " not found in scheme, default attributes used")
     }
     if (asarray_contains(A, cls)) {
         v = asarray(A, cls)
         if (_dash_sch_named(cls, v)) return(v)
         return("")
     }
-    notes = notes \ (cls + " not found in scheme, default attributes used")
+    notes = notes \ (lab + " not found in scheme, default attributes used")
     return("")
 }
 
-// _dash_sch_sub(A, class, value, notes, seen) -- the keys a style reads,
-// once a graph (seen): graphstyle default's 22 (K04, K09, K11),
-// plotregionstyle twoway's two (K08, K26), areastyle none's linestyle
-// class default (K29) and areastyle plotregion's three (K38).  clockdir,
-// yesno and compass2dir read none; another style's keys are not known.
+// _dash_sch_split(s, sep) -- s cut at each sep, a row of the pieces.
+string rowvector _dash_sch_split(string scalar s, string scalar sep)
+{
+    string rowvector r
+    real scalar      k
+
+    r = J(1, 0, "")
+    while ((k = strpos(s, sep)) > 0) {
+        r = r, substr(s, 1, k - 1)
+        s = substr(s, k + 1, .)
+    }
+    if (s != "") r = r, s
+    return(r)
+}
+
+// _dash_sch_table() -- the keys each shipped style reads, as twoway reads
+// them (S3 batch 14, D80; marker_fidelity_truth.json S14G_*, S14B_b2d,
+// S14P_*, S14A_*, S14L_*, S14S_*, S14T_kts, S14T_pci2, S14T_histogram,
+// S14T_kta, S14T_ktl, S14T_ktx): class, style, keys "class id" (id left
+// out for the class default; "=class style" a style it names direct),
+// ";"-joined; p# stands for p1, p2, ... (measured at p1 and p2).
+string matrix _dash_sch_table()
+{
+    string matrix T
+
+    T = J(0, 3, "")
+    T = T \ ("graphstyle", "bygraph", "areastyle bygraph_plotregion;areastyle bygraph_iplotregion;clockdir title_position;yesno title_span;clockdir subtitle_position;yesno subtitle_span;clockdir caption_position;yesno caption_span;clockdir note_position;yesno note_span;clockdir legend_position;yesno legend_span;yesno alt_xaxes;yesno alt_yaxes;yesno x2axis_ontop;yesno y2axis_onright;plotregionstyle bygraph")
+    T = T \ ("graphstyle", "combinegraph", "areastyle combinegraph_plotregion;areastyle combinegraph_iplotregion;clockdir title_position;yesno title_span;clockdir subtitle_position;yesno subtitle_span;clockdir caption_position;yesno caption_span;clockdir note_position;yesno note_span;clockdir legend_position;yesno legend_span;yesno alt_xaxes;yesno alt_yaxes;yesno x2axis_ontop;yesno y2axis_onright;plotregionstyle bygraph")
+    T = T \ ("graphstyle", "graph", "areastyle graph;areastyle inner_graph;clockdir title_position;clockdir subtitle_position;clockdir caption_position;clockdir note_position;clockdir zyx2legend_position;yesno zyx2legend_span;yesno alt_xaxes;yesno alt_yaxes;yesno x2axis_ontop;yesno y2axis_onright;plotregionstyle graph")
+    T = T \ ("graphstyle", "matrixgraph", "areastyle matrixgraph_plotregion;areastyle matrixgraph_iplotregion;clockdir title_position;yesno title_span;clockdir subtitle_position;yesno subtitle_span;clockdir caption_position;yesno caption_span;clockdir note_position;yesno note_span;clockdir legend_position;yesno legend_span;yesno alt_xaxes;yesno alt_yaxes;yesno x2axis_ontop;yesno y2axis_onright;plotregionstyle matrixgraph")
+    T = T \ ("graphstyle", "default", "areastyle graph;areastyle inner_graph;clockdir title_position;yesno title_span;clockdir subtitle_position;yesno subtitle_span;clockdir caption_position;yesno caption_span;clockdir note_position;yesno note_span;clockdir legend_position;yesno legend_span;clockdir zyx2legend_position;yesno zyx2legend_span;yesno alt_xaxes;yesno alt_yaxes;yesno x2axis_ontop;yesno y2axis_onright;compass2dir graph_aspect;yesno adj_xmargins;yesno adj_ymargins;plotregionstyle graph")
+    T = T \ ("bygraphstyle", "default", "yesno by_edgelabel;yesno by_alternate_xaxes;yesno by_alternate_yaxes;yesno by_skip_xalternate;yesno by_skip_yalternate;yesno by_outer_xtitles;yesno by_outer_ytitles;yesno by_outer_xaxes;yesno by_outer_yaxes;yesno by_indiv_xaxes;yesno by_indiv_yaxes;yesno by_indiv_xtitles;yesno by_indiv_ytitles;yesno by_indiv_xlabels;yesno by_indiv_ylabels;yesno by_indiv_xticks;yesno by_indiv_yticks;yesno by_indiv_xrescale;yesno by_indiv_yrescale;yesno by_indiv_as_whole;yesno by_shrink_plotregion;yesno by_shrink_indiv;plotregionstyle bygraph;areastyle bygraph;areastyle inner_bygraph;clockdir title_position;yesno title_span;clockdir subtitle_position;yesno subtitle_span;clockdir caption_position;yesno caption_span;clockdir note_position;yesno note_span;clockdir by_legend_position;yesno legend_span;clockdir zyx2legend_position;yesno zyx2legend_span")
+    T = T \ ("plotregionstyle", "bargraph", "areastyle bar_plotregion;areastyle bar_iplotregion")
+    T = T \ ("plotregionstyle", "boxgraph", "areastyle box_plotregion;areastyle box_iplotregion")
+    T = T \ ("plotregionstyle", "bygraph", "areastyle bygraph_plotregion;areastyle bygraph_iplotregion")
+    T = T \ ("plotregionstyle", "clegend", "areastyle clegend_preg;areastyle clegend_inpreg")
+    T = T \ ("plotregionstyle", "combinegraph", "areastyle combinegraph_plotregion;areastyle combinegraph_iplotregion")
+    T = T \ ("plotregionstyle", "combineregion", "areastyle combine_plotregion;areastyle combine_iplotregion")
+    T = T \ ("plotregionstyle", "default", "areastyle plotregion;areastyle inner_plotregion")
+    T = T \ ("plotregionstyle", "dotgraph", "areastyle dot_plotregion;areastyle dot_iplotregion")
+    T = T \ ("plotregionstyle", "fpgraph", "areastyle fpgraph_plotregion;areastyle fpgraph_iplotregion")
+    T = T \ ("plotregionstyle", "graph", "areastyle plotregion;areastyle inner_plotregion")
+    T = T \ ("plotregionstyle", "graphbg", "=areastyle background;areastyle inner_plotregion")
+    T = T \ ("plotregionstyle", "hbargraph", "areastyle hbar_plotregion;areastyle hbar_iplotregion")
+    T = T \ ("plotregionstyle", "hboxgraph", "areastyle hbox_plotregion;areastyle hbox_iplotregion")
+    T = T \ ("plotregionstyle", "hdotgraph", "areastyle hdot_plotregion;areastyle hdot_iplotregion")
+    T = T \ ("plotregionstyle", "legend_key_region", "areastyle legend_key_region;areastyle legend_inkey_region")
+    T = T \ ("plotregionstyle", "matrix", "areastyle matrix_plotregion;areastyle matrix_iplotregion")
+    T = T \ ("plotregionstyle", "matrix_label", "areastyle matrix_label;areastyle matrix_ilabel")
+    T = T \ ("plotregionstyle", "matrixgraph", "areastyle matrixgraph_plotregion;areastyle matrixgraph_iplotregion")
+    T = T \ ("plotregionstyle", "piegraph", "areastyle piegraph_region;areastyle inner_pieregion")
+    T = T \ ("plotregionstyle", "transparent", "=areastyle none;=areastyle none")
+    T = T \ ("plotregionstyle", "twoway", "areastyle twoway_plotregion;areastyle twoway_iplotregion")
+    T = T \ ("areastyle", "background", "linestyle;linestyle background;shadestyle background")
+    T = T \ ("areastyle", "boxed_bg", "linestyle;linestyle foreground;shadestyle background")
+    T = T \ ("areastyle", "ci", "linestyle;linestyle ci_area;shadestyle ci")
+    T = T \ ("areastyle", "ci2", "linestyle;linestyle ci2_area;shadestyle ci2")
+    T = T \ ("areastyle", "clegend_inner", "linestyle;linestyle clegend_inner;shadestyle clegend_inner")
+    T = T \ ("areastyle", "clegend_outer", "linestyle;linestyle clegend_outer;shadestyle clegend_outer")
+    T = T \ ("areastyle", "clegend_preg", "linestyle;linestyle clegend_preg;shadestyle clegend_preg")
+    T = T \ ("areastyle", "dendrogram", "linestyle;linestyle dendrogram;shadestyle dendrogram")
+    T = T \ ("areastyle", "dotchart", "linestyle;linestyle dotchart_area;shadestyle dotchart")
+    T = T \ ("areastyle", "foreground", "linestyle;linestyle foreground;shadestyle foreground")
+    T = T \ ("areastyle", "fpall", "linestyle;linestyle fpall_area;shadestyle fpall")
+    T = T \ ("areastyle", "fpciarea", "linestyle;linestyle fpci;shadestyle p1")
+    T = T \ ("areastyle", "fpgraph", "linestyle;linestyle fpgraph;shadestyle fpgraph")
+    T = T \ ("areastyle", "fpgrp", "linestyle;linestyle fpgrp_area;shadestyle fpgrp")
+    T = T \ ("areastyle", "fpspacer", "linestyle;linestyle fpspacer;shadestyle fpspacer")
+    T = T \ ("areastyle", "histogram", "linestyle;linestyle histogram;shadestyle histogram")
+    T = T \ ("areastyle", "legend", "linestyle;linestyle legend;shadestyle legend")
+    T = T \ ("areastyle", "matrix_plotregion", "linestyle;linestyle matrix_plotregion;shadestyle matrix_plotregion")
+    T = T \ ("areastyle", "none", "linestyle")
+    T = T \ ("areastyle", "outline", "linestyle;linestyle foreground")
+    T = T \ ("areastyle", "p#", "linestyle;linestyle p#other;shadestyle p#other")
+    T = T \ ("areastyle", "p#area", "linestyle;linestyle p#area;shadestyle p#area")
+    T = T \ ("areastyle", "p#bar", "linestyle;linestyle p#bar;shadestyle p#bar")
+    T = T \ ("areastyle", "p#box", "linestyle;linestyle p#box;shadestyle p#box")
+    T = T \ ("areastyle", "p#pie", "linestyle;linestyle background;shadestyle p#pie")
+    T = T \ ("areastyle", "plotregion", "linestyle;linestyle plotregion;shadestyle plotregion")
+    T = T \ ("linestyle", "axisline", "alignstroke axisline")
+    T = T \ ("linestyle", "background", "alignstroke background")
+    T = T \ ("linestyle", "ci", "alignstroke ci")
+    T = T \ ("linestyle", "ci2", "alignstroke ci")
+    T = T \ ("linestyle", "ci2_area", "alignstroke ci_area")
+    T = T \ ("linestyle", "ci_area", "alignstroke ci_area")
+    T = T \ ("linestyle", "clegend", "alignstroke clegend")
+    T = T \ ("linestyle", "cvcvline", "alignstroke cvcvline")
+    T = T \ ("linestyle", "cvlsline", "alignstroke cvlsline")
+    T = T \ ("linestyle", "cvseline", "alignstroke cvseline")
+    T = T \ ("linestyle", "dendrogram", "alignstroke dendrogram")
+    T = T \ ("linestyle", "dot", "alignstroke foreground")
+    T = T \ ("linestyle", "dotchart", "alignstroke dot")
+    T = T \ ("linestyle", "dotchart_area", "alignstroke dot_area")
+    T = T \ ("linestyle", "dotmark", "alignstroke dotmark")
+    T = T \ ("linestyle", "dots", "alignstroke dots")
+    T = T \ ("linestyle", "editor", "")
+    T = T \ ("linestyle", "foreground", "alignstroke foreground")
+    T = T \ ("linestyle", "foreground_center", "")
+    T = T \ ("linestyle", "fpall", "alignstroke fpall")
+    T = T \ ("linestyle", "fpall_area", "alignstroke fpall")
+    T = T \ ("linestyle", "fpci", "alignstroke fp")
+    T = T \ ("linestyle", "fpcumul", "alignstroke fpall")
+    T = T \ ("linestyle", "fpes", "alignstroke fp")
+    T = T \ ("linestyle", "fpesinside", "alignstroke fp")
+    T = T \ ("linestyle", "fpesrefline", "alignstroke fpesrefline")
+    T = T \ ("linestyle", "fpgraph", "")
+    T = T \ ("linestyle", "fpgrp", "alignstroke fpgrp")
+    T = T \ ("linestyle", "fpgrp_area", "alignstroke fpgrp")
+    T = T \ ("linestyle", "fphrule", "alignstroke fphrule")
+    T = T \ ("linestyle", "fpnullrefline", "alignstroke fpnullrefline")
+    T = T \ ("linestyle", "fpspacer", "alignstroke fpspacer")
+    T = T \ ("linestyle", "grid", "alignstroke grid")
+    T = T \ ("linestyle", "grid_foreground", "alignstroke foreground")
+    T = T \ ("linestyle", "histogram", "alignstroke histogram")
+    T = T \ ("linestyle", "hrule", "alignstroke hrule")
+    T = T \ ("linestyle", "legend", "alignstroke legend")
+    T = T \ ("linestyle", "major_grid", "alignstroke major_grid")
+    T = T \ ("linestyle", "mat_label_box", "alignstroke mat_label_box")
+    T = T \ ("linestyle", "matrix_plotregion", "alignstroke matrix_plotregion")
+    T = T \ ("linestyle", "matrixmark", "alignstroke matrixmark")
+    T = T \ ("linestyle", "medforeground", "alignstroke foreground")
+    T = T \ ("linestyle", "minor_grid", "alignstroke minor_grid")
+    T = T \ ("linestyle", "minortick", "alignstroke minortick")
+    T = T \ ("linestyle", "none", "")
+    T = T \ ("linestyle", "p#", "alignstroke p#")
+    T = T \ ("linestyle", "p#area", "alignstroke p#area")
+    T = T \ ("linestyle", "p#arrow", "alignstroke p#arrow")
+    T = T \ ("linestyle", "p#arrowline", "alignstroke p#arrowline")
+    T = T \ ("linestyle", "p#bar", "alignstroke p#bar")
+    T = T \ ("linestyle", "p#box", "alignstroke p#box")
+    T = T \ ("linestyle", "p#boxmark", "alignstroke p#boxmark")
+    T = T \ ("linestyle", "p#dotmark", "alignstroke p#dotmark")
+    T = T \ ("linestyle", "p#line", "alignstroke p#lineplot")
+    T = T \ ("linestyle", "p#mark", "alignstroke p#mark")
+    T = T \ ("linestyle", "p#other", "alignstroke p#other")
+    T = T \ ("linestyle", "p#solid", "alignstroke p#solid")
+    T = T \ ("linestyle", "pie", "alignstroke pie")
+    T = T \ ("linestyle", "plotregbg", "alignstroke background")
+    T = T \ ("linestyle", "plotregion", "alignstroke plotregion")
+    T = T \ ("linestyle", "refline", "alignstroke refline")
+    T = T \ ("linestyle", "refmarker", "alignstroke refmarker")
+    T = T \ ("linestyle", "reverse_big", "alignstroke reverse_big")
+    T = T \ ("linestyle", "solid", "alignstroke foreground")
+    T = T \ ("linestyle", "symbol", "alignstroke foreground")
+    T = T \ ("linestyle", "text_option", "alignstroke text_option")
+    T = T \ ("linestyle", "tick", "alignstroke tick")
+    T = T \ ("linestyle", "wide_background", "alignstroke background")
+    T = T \ ("linestyle", "xyline", "alignstroke xyline")
+    T = T \ ("linestyle", "yxline", "alignstroke xyline")
+    T = T \ ("linestyle", "zyx2", "alignstroke zyx2")
+    T = T \ ("shadestyle", "background", "fillpattern background")
+    T = T \ ("shadestyle", "ci", "fillpattern foreground")
+    T = T \ ("shadestyle", "ci2", "fillpattern foreground")
+    T = T \ ("shadestyle", "clegend_inner", "fillpattern foreground")
+    T = T \ ("shadestyle", "clegend_outer", "fillpattern foreground")
+    T = T \ ("shadestyle", "contour_begin", "fillpattern foreground")
+    T = T \ ("shadestyle", "contour_end", "fillpattern foreground")
+    T = T \ ("shadestyle", "dendrogram", "fillpattern foreground")
+    T = T \ ("shadestyle", "dotchart", "fillpattern foreground")
+    T = T \ ("shadestyle", "foreground", "fillpattern foreground")
+    T = T \ ("shadestyle", "fpall", "fillpattern foreground")
+    T = T \ ("shadestyle", "fpgraph", "fillpattern background")
+    T = T \ ("shadestyle", "fpgrp", "fillpattern foreground")
+    T = T \ ("shadestyle", "fpspacer", "fillpattern foreground")
+    T = T \ ("shadestyle", "histogram", "fillpattern foreground")
+    T = T \ ("shadestyle", "legend", "")
+    T = T \ ("shadestyle", "matrix_plotregion", "")
+    T = T \ ("shadestyle", "none", "")
+    T = T \ ("shadestyle", "p#", "fillpattern foreground")
+    T = T \ ("shadestyle", "p#area", "fillpattern foreground")
+    T = T \ ("shadestyle", "p#bar", "fillpattern foreground")
+    T = T \ ("shadestyle", "p#box", "fillpattern foreground")
+    T = T \ ("shadestyle", "p#other", "fillpattern foreground")
+    T = T \ ("shadestyle", "p#pie", "fillpattern foreground")
+    T = T \ ("shadestyle", "plotregion", "")
+    T = T \ ("shadestyle", "symbol", "fillpattern foreground")
+    T = T \ ("seriesstyle", "p#", "markerstyle p#;linestyle;linestyle p#connect;areastyle p#;labelstyle p#;markerstyle dots;connectstyle p#;yesno p#cmissings")
+    T = T \ ("seriesstyle", "ci", "markerstyle ci;linestyle;linestyle ci;areastyle ci;labelstyle;markerstyle dots")
+    T = T \ ("seriesstyle", "histogram", "markerstyle histogram;linestyle;linestyle histogram;areastyle histogram;labelstyle;markerstyle dots")
+    T = T \ ("axisstyle", "vertical_default", "ticksetstyle major_vert_default;ticksetstyle minor_vert_default;ticksetstyle major_vert_nolabel;ticksetstyle minor_vert_nolabel;linestyle;linestyle axis;yesno extend_axes_full_low;yesno extend_axes_full_high;yesno extend_axes_full_low;yesno extend_axes_full_high;yesno draw_major_vgrid;yesno draw_minor_vgrid;yesno draw_majornl_vgrid;yesno draw_minornl_vgrid")
+    T = T \ ("legendstyle", "default", "yesno legend_col_first;yesno legend_text_first;yesno legend_stacked;compass2dir legend_key;yesno legend_force_keysz;textboxstyle legend_key;yesno legend_force_draw;yesno legend_force_nodraw;clockdir legend_title_position;clockdir legend_subtitle_position;clockdir legend_caption_position;clockdir legend_note_position;relative_posn zyx2legend_pos;compass2dir legend_fillpos;areastyle legend;areastyle inner_legend")
+    T = T \ ("textboxstyle", "axis_title", "")
+    return(T)
+}
+
+// _dash_sch_keys(class, value, K) -- the keys the style reads, into K
+// (rows: class, id, "=" for a style named direct): 1 when measured, 0
+// when not.  clockdir, yesno, compass2dir, alignstroke, fillpattern,
+// relative_posn and numstyle read none (K27, K40-K42).
+real scalar _dash_sch_keys(string scalar cls, string scalar v, string matrix K)
+{
+    string matrix    T
+    string rowvector w, t
+    string scalar    q, n, e
+    real scalar      i, j
+
+    K = J(0, 3, "")
+    if (anyof(("clockdir", "yesno", "compass2dir", "alignstroke", "fillpattern",
+               "relative_posn", "numstyle"), cls)) return(1)
+    q = v
+    n = ""
+    if (ustrregexm(v, "^p([0-9]+)([a-z]*)$")) {
+        n = ustrregexs(1)
+        q = "p#" + ustrregexs(2)
+    }
+    T = _dash_sch_table()
+    for (i = 1; i <= rows(T); i++) {
+        if (T[i, 1] != cls | T[i, 2] != q) continue
+        w = _dash_sch_split(T[i, 3], ";")
+        for (j = 1; j <= cols(w); j++) {
+            e = n == "" ? w[j] : subinstr(w[j], "#", n)
+            if (substr(e, 1, 1) == "=") {
+                t = tokens(substr(e, 2, .))
+                K = K \ (t[1], t[2], "=")
+            }
+            else {
+                t = tokens(e)
+                K = K \ (t[1], (cols(t) > 1 ? t[2] : ""), "")
+            }
+        }
+        return(1)
+    }
+    return(0)
+}
+
+// _dash_sch_sub(A, class, value, notes, seen) -- the keys a style reads
+// (_dash_sch_keys), each looked up and its style read in turn, once a
+// graph (seen; K22, K47).  Under cached (seen "!cached") twoway keeps the
+// styles it built and reads none (K35, S14Z_*).  A style whose keys were
+// not measured reads none; past the plot region (seen "!strict") it
+// marks the graph as one dash draws (seen "!bail").
 void _dash_sch_sub(transmorphic A, string scalar cls, string scalar v,
                    string colvector notes, transmorphic seen)
 {
@@ -1261,31 +1524,142 @@ void _dash_sch_sub(transmorphic A, string scalar cls, string scalar v,
     string scalar w
     real scalar   i
 
+    if (asarray_contains(seen, "!cached")) return
     if (asarray_contains(seen, cls + "-" + v)) return
     asarray(seen, cls + "-" + v, 1)
-    if (cls == "graphstyle" & v == "default") {
-        K = ("areastyle", "graph") \ ("areastyle", "inner_graph")
-        for (i = 1; i <= 6; i++) {
-            w = ("title", "subtitle", "caption", "note", "legend", "zyx2legend")[i]
-            K = K \ ("clockdir", w + "_position") \ ("yesno", w + "_span")
-        }
-        K = K \ ("yesno", "alt_xaxes") \ ("yesno", "alt_yaxes") \
-            ("yesno", "x2axis_ontop") \ ("yesno", "y2axis_onright") \
-            ("compass2dir", "graph_aspect") \ ("yesno", "adj_xmargins") \
-            ("yesno", "adj_ymargins") \ ("plotregionstyle", "graph")
+    if (!_dash_sch_keys(cls, v, K)) {
+        if (asarray_contains(seen, "!strict")) asarray(seen, "!bail", 1)
+        return
     }
-    else if (cls == "plotregionstyle" & v == "twoway") {
-        K = ("areastyle", "twoway_plotregion") \ ("areastyle", "twoway_iplotregion")
-    }
-    else if (cls == "areastyle" & v == "none") K = ("linestyle", "")
-    else if (cls == "areastyle" & v == "plotregion") {
-        K = ("linestyle", "") \ ("linestyle", "plotregion") \ ("shadestyle", "plotregion")
-    }
-    else return
     for (i = 1; i <= rows(K); i++) {
-        w = _dash_sch_get(A, K[i, 1], K[i, 2], notes)
+        if (K[i, 3] == "=") w = K[i, 2]
+        else w = _dash_sch_get(A, K[i, 1], K[i, 2], notes)
         if (w != "") _dash_sch_sub(A, K[i, 1], w, notes, seen)
     }
+}
+
+// _dash_sch_tail(A, S, notes, seen) -- what twoway reads past the plot
+// region (S3 batch 14, D80; marker_fidelity_truth.json S14T_*), from S,
+// the graph's segments as dash.ado's _dash_process_segment writes them
+// ("type:plots:yaxes:xaxes:pstyle:restyled", the lists comma-joined, "."
+// for no pstyle()): linestyle (the class default) when the plots are not
+// all on one pair of axes; each plot's pstyle p#<stub> (seriesstyle's
+// key: "" for marker types, line, area, bar or arrow), a ci fit's band in
+// the ci style and its line pstyle p<segment>line, histogram's bar then
+// the histogram style, contour's zyx2style p#, and a pstyle() of p# or ci
+// read in turn; each y axis and then each x axis, the last made first,
+// textboxstyle axis_title and axisstyle vertical_ or horizontal_default
+// (axis 1) or _nogrid; legendstyle and plotregionstyle legend_key_region
+// (twice under contourline, then legendstyle zyx2), and under contour
+// clegendstyle and plotregionstyle clegend.  1 when every style read was
+// measured, else 0 (recast(), p(), another pstyle(), a style not
+// measured): dash draws the graph.
+real scalar _dash_sch_tail(transmorphic A, string rowvector S,
+                           string colvector notes, transmorphic seen)
+{
+    string rowvector f, ps, yl, xl, ax, pr
+    string scalar    t, w, stub, e
+    real scalar      i, j, k, s, n, cl, ct
+
+    asarray(seen, "!strict", 1)
+    pr = J(1, 0, "")
+    yl = J(1, 0, "")
+    xl = J(1, 0, "")
+    cl = 0
+    ct = 0
+    for (s = 1; s <= cols(S); s++) {
+        f = _dash_sch_split(S[s], ":")
+        if (cols(f) != 6) return(0)
+        if (f[6] != "0") return(0)
+        if (!anyof(pr, f[3] + "/" + f[4])) pr = pr, f[3] + "/" + f[4]
+        ax = _dash_sch_split(f[3], ",")
+        for (j = 1; j <= cols(ax); j++) if (!anyof(yl, ax[j])) yl = yl, ax[j]
+        ax = _dash_sch_split(f[4], ",")
+        for (j = 1; j <= cols(ax); j++) if (!anyof(xl, ax[j])) xl = xl, ax[j]
+        if (f[1] == "contourline") cl = 1
+        if (f[1] == "contour" | f[1] == "contourline") ct = 1
+    }
+    if (cols(pr) > 1) {
+        w = _dash_sch_get(A, "linestyle", "", notes)
+        if (w != "") _dash_sch_sub(A, "linestyle", w, notes, seen)
+    }
+    k = 0
+    for (s = 1; s <= cols(S); s++) {
+        f = _dash_sch_split(S[s], ":")
+        t = f[1]
+        n = strtoreal(f[2])
+        ps = f[5] == "." ? J(1, 0, "") : _dash_sch_split(f[5], ",")
+        if (anyof(("lfitci", "qfitci", "fpfitci", "lpolyci"), t)) {
+            if (cols(ps)) return(0)
+            _dash_sch_sub(A, "seriesstyle", "ci", notes, seen)
+            w = _dash_sch_get(A, "seriesstyle", "p" + strofreal(s) + "line", notes, "pstyle")
+            if (w != "") _dash_sch_sub(A, "seriesstyle", w, notes, seen)
+            k = k + 2
+        }
+        else if (t == "histogram") {
+            if (cols(ps)) return(0)
+            k++
+            w = _dash_sch_get(A, "seriesstyle", "p" + strofreal(k) + "bar", notes, "pstyle")
+            if (w != "") _dash_sch_sub(A, "seriesstyle", w, notes, seen)
+            _dash_sch_sub(A, "seriesstyle", "histogram", notes, seen)
+        }
+        else if (t == "contour" | t == "contourline") {
+            if (cols(ps)) return(0)
+            k++
+            if (_dash_sch_get(A, "zyx2style", "p" + strofreal(k), notes) != "") return(0)
+        }
+        else {
+            if (anyof(("scatter", "dot", "dropline", "mband", "mspline", "spike",
+                       "connected", "rspike", "rcap", "rcapsym", "rscatter",
+                       "rconnected", "rpcap", "rpspike", "pcspike", "pcscatter",
+                       "pccapsym", "scatteri", "pci"), t)) stub = ""
+            else if (anyof(("fpfit", "lfit", "lowess", "lpoly", "qfit", "line",
+                            "kdensity", "rline", "function", "tsline", "tsrline"), t)) stub = "line"
+            else if (t == "area" | t == "rarea") stub = "area"
+            else if (t == "bar" | t == "rbar") stub = "bar"
+            else if (anyof(("pcarrow", "pcbarrow", "pcarrowi"), t)) stub = "arrow"
+            else return(0)
+            for (j = 1; j <= n; j++) {
+                k++
+                w = _dash_sch_get(A, "seriesstyle", "p" + strofreal(k) + stub, notes, "pstyle")
+                if (w != "") _dash_sch_sub(A, "seriesstyle", w, notes, seen)
+                if (cols(ps)) {
+                    e = ps[j <= cols(ps) ? j : cols(ps)]
+                    if (!ustrregexm(e, "^p[0-9]+$") & e != "ci") return(0)
+                    _dash_sch_sub(A, "seriesstyle", e, notes, seen)
+                }
+            }
+        }
+        if (asarray_contains(seen, "!bail")) return(0)
+    }
+    for (i = cols(yl); i >= 1; i--) {
+        w = _dash_sch_get(A, "textboxstyle", "axis_title", notes)
+        if (w != "") _dash_sch_sub(A, "textboxstyle", w, notes, seen)
+        w = _dash_sch_get(A, "axisstyle", "vertical_" + (yl[i] == "1" ? "default" : "nogrid"), notes)
+        if (w != "") _dash_sch_sub(A, "axisstyle", w, notes, seen)
+    }
+    for (i = cols(xl); i >= 1; i--) {
+        w = _dash_sch_get(A, "textboxstyle", "axis_title", notes)
+        if (w != "") _dash_sch_sub(A, "textboxstyle", w, notes, seen)
+        w = _dash_sch_get(A, "axisstyle", "horizontal_" + (xl[i] == "1" ? "default" : "nogrid"), notes)
+        if (w != "") _dash_sch_sub(A, "axisstyle", w, notes, seen)
+    }
+    for (i = 1; i <= 1 + cl; i++) {
+        w = _dash_sch_get(A, "legendstyle", "", notes)
+        if (w != "") _dash_sch_sub(A, "legendstyle", w, notes, seen)
+        w = _dash_sch_get(A, "plotregionstyle", "legend_key_region", notes)
+        if (w != "") _dash_sch_sub(A, "plotregionstyle", w, notes, seen)
+    }
+    if (cl) {
+        w = _dash_sch_get(A, "legendstyle", "zyx2", notes)
+        if (w != "") _dash_sch_sub(A, "legendstyle", w, notes, seen)
+    }
+    if (ct) {
+        if (_dash_sch_get(A, "clegendstyle", "", notes) != "") return(0)
+        w = _dash_sch_get(A, "plotregionstyle", "clegend", notes)
+        if (w != "") _dash_sch_sub(A, "plotregionstyle", w, notes, seen)
+    }
+    return(!asarray_contains(seen, "!bail"))
 }
 
 // _dash_text_args(nlead, ntail, optnum) -- a program's arguments read by

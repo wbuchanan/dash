@@ -4569,15 +4569,27 @@ end
 // resolve graphstyle graph to no style, or to default with numstyle
 // pcycle missing, 0 or less or no number (dash_parse.mata
 // _dash_scheme_refusal; test/fixtures/marker_fidelity_truth.json
-// K01-K52).  A file twoway goes on with is drawn.
+// K01-K52); with a pcycle above 0 it reads on past the plot region and
+// stops "option plotregion1 not allowed", r(198) (S3 batch 14: S14*).  A
+// file twoway goes on with is drawn.
 // ----------------------------------------------------------------
 program define _dash_scheme_check
     version 19
-    args path
+    args path cached
+    // A segment's own graph options are checked again for the whole graph.
+    if "${dash__sch_defer}" == "1" exit
     _dash_shipped_schemes
-    mata: st_local("_sfl", strofreal(_dash_scheme_say(st_local("path"), st_local("_dash_schemes"))))
-    if `_sfl' {
+    // S3 batch 14 (D80): a graph's plots (dash__sch_segs, written by
+    // _dash_plot before its graph-level checks; "" in dash build and dash
+    // serve) for what twoway reads past the plot region, and whether
+    // twoway keeps the scheme's styles from an earlier graph (cached).
+    mata: st_local("_sfl", strofreal(_dash_scheme_say(st_local("path"), st_local("_dash_schemes"), st_global("dash__sch_segs"), st_local("cached") == "1")))
+    if `_sfl' == 1 {
         display as error "option seriesid() not allowed"
+        exit 198
+    }
+    if `_sfl' == 2 {
+        display as error "option plotregion1 not allowed"
         exit 198
     }
 end
@@ -4591,14 +4603,14 @@ end
 // ----------------------------------------------------------------
 program define _dash_scheme_shadow
     version 19
-    args nm
+    args nm cached
     _dash_shipped_schemes
     if !`: list nm in _dash_schemes' exit
     capture findfile `"scheme-`nm'.scheme"'
     if _rc exit
     local fn `"`r(fn)'"'
     if strpos(`"`fn'"', c(sysdir_base)) == 1 exit
-    _dash_scheme_check `"`fn'"'
+    _dash_scheme_check `"`fn'"' `cached'
 end
 
 // ----------------------------------------------------------------
@@ -4610,16 +4622,24 @@ end
 program define _dash_session_scheme_check
     version 19
     local s = c(scheme)
+    // S3 batch 14 (D80): Stata keeps the scheme a graph loaded last, by
+    // name, in .__SCHEME.scheme_name (set scheme loads none; a graph in
+    // c(scheme) loads it when that name differs; scheme() always loads):
+    // under the scheme it names, twoway keeps the styles it built and
+    // prints only the keys it looks up (marker_fidelity_truth.json K35,
+    // S14Z_*).  Read at the time of each graph; dash keeps nothing.
+    local _sn `.__SCHEME.scheme_name'
+    local cached = (`"`macval(_sn)'"' == `"`macval(s)'"' & `"`macval(s)'"' != "")
     _dash_shipped_schemes
     local l = strlower(`"`s'"')
     if `: list l in _dash_schemes' {
-        _dash_scheme_shadow `"`l'"'
+        _dash_scheme_shadow `"`l'"' `cached'
         exit
     }
     capture findfile `"scheme-`s'.scheme"'
     if _rc capture findfile `"`s'.scheme"'
     if _rc exit
-    _dash_scheme_check `"`r(fn)'"'
+    _dash_scheme_check `"`r(fn)'"' `cached'
 end
 
 // BEGIN option-validation table (WP-15)
@@ -6328,7 +6348,11 @@ program define _dash_validate_opts, sclass
         local spec = substr("`tok'", `eq' + 1, .)
         mata: st_local("v", st_global("s(g_" + st_local("o") + ")"))
         if !`: length local v' continue
+        // S3 batch 14 (D80): a scheme file's refusal waits for the whole
+        // graph, whose by() and plots its notes read (_dash_scheme_check).
+        if "`o'" == "scheme" global dash__sch_defer 1
         _dash_validate_value "dash" "`o'" "`spec'" `"`macval(v)'"' ""
+        global dash__sch_defer ""
         foreach _k of local _keys {
             if !`: length local _snap_`_k'' continue
             mata: st_local("_lost", strofreal(st_global("s(" + st_local("_k") + ")") == ""))
@@ -8714,6 +8738,16 @@ program define _dash_process_segment, rclass
     // How many plot objects seg_json holds, for _dash_plot's running total
     // against the plot limit (WP-19).
     c_local _seg_nplots_out `_nyv'
+    // S3 batch 14 (D80): the segment as the scheme check reads it past the
+    // plot region (dash_parse.mata _dash_sch_tail): its type, plots, y and
+    // x axes, pstyle() (a word other than letters, digits and underscores
+    // kept as "?") and 1 when recast() or p() restyles it.
+    mata: st_local("_seg_sch", st_local("ptype") + ":" + st_local("_nyv") + ":" + ///
+        subinstr(st_local("_seg_yas"), " ", ",") + ":" + subinstr(st_local("_seg_xas"), " ", ",") + ":" + ///
+        (strtrim(st_global("s(pstyle)")) == "" ? "." : ///
+        subinstr(ustrregexra(stritrim(strtrim(st_global("s(pstyle)"))), "[^A-Za-z0-9_ ]", "?"), " ", ",")) + ":" + ///
+        strofreal(st_local("ptype") != st_local("_ptype_typed") | strtrim(st_global("s(p)")) != ""))
+    c_local _seg_sch_out : copy local _seg_sch
     // The plot's own if and in, as -syntax- read them (abbreviations
     // written out), and whether it gave bands(): _dash_plot answers a by()
     // graph's panels from them once every segment, and the graph's by(),
@@ -10601,6 +10635,10 @@ program define _dash_plot
     global dash__byg_noted ""
     // D80 batch 8: no earlier command's kept notes (_dash_panel_note).
     mata: st_local("_pn_clear", _dash_panel_notes_json("clear"))
+    // S3 batch 14 (D80): no earlier command's plots for the scheme check
+    // (_dash_scheme_check; dash_parse.mata _dash_sch_tail).
+    global dash__sch_segs ""
+    global dash__sch_defer ""
 
     // ---- UTF-8 safety check ----
     // The command is read by value, here and at every command's gate: put
@@ -10973,6 +11011,9 @@ program define _dash_plot
         }
 
         local _dash_nplots = `_dash_nplots' + `_seg_nplots_out'
+        // S3 batch 14 (D80): this segment as the scheme check reads it past
+        // the plot region (_dash_process_segment's _seg_sch_out).
+        mata: st_local("_g_sch", st_local("_g_sch") + " " + st_local("_seg_sch_out"))
         // A fit layer's points, under its place in the plots (WP-31 C4).
         mata: st_strscalar(st_local("_ft_acc"), st_strscalar(st_local("_ft_acc")) + ///
             (st_strscalar(st_local("_ft_sc")) == "" ? "" : ///
@@ -11398,11 +11439,19 @@ program define _dash_plot
         local _vspec = substr("`_vrule'", `_veq' + 1, .)
         local _vval : copy local g_`_vopt'
         if !`: length local _vval' continue
+        // S3 batch 14 (D80): the graph's plots, and whether it is a by()
+        // graph, for the scheme check (_dash_scheme_check), this graph's
+        // alone.
+        if "`_vopt'" == "scheme" mata: st_global("dash__sch_segs", (st_local("g_by") != "" ? "by" : "-") + st_local("_g_sch"))
         _dash_validate_value "dash" "`_vopt'" "`_vspec'" `"`macval(_vval)'"' ""
         local g_`_vopt' : copy local _dash_vnorm
     }
     // S3 batch 8 (D80): with no scheme() the graph is drawn in c(scheme).
-    if !`: length local g_scheme' _dash_session_scheme_check
+    if !`: length local g_scheme' {
+        mata: st_global("dash__sch_segs", (st_local("g_by") != "" ? "by" : "-") + st_local("_g_sch"))
+        _dash_session_scheme_check
+    }
+    global dash__sch_segs ""
     // WP-30 P1.18a: the bounds twoway checks when it draws, on the merged
     // options, in its order (y1, x1, y2, x2; the scale's lwidth() before
     // a label's or tick's angle()): an angle() outside -360..360 and a
@@ -15934,6 +15983,8 @@ program define _dash_prepare_spec, rclass
         local theme `"`macval(_dash_vnorm)'"'
     }
     local _slen : length local scheme
+    // S3 batch 14 (D80): a page has no graph's plots for the scheme check.
+    global dash__sch_segs ""
     if `_slen' > 0 {
         _dash_validate_value "`cmdname'" "scheme" "scheme,strict" `"`macval(scheme)'"' ""
     }

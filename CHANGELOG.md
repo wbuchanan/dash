@@ -1397,6 +1397,14 @@ and now matches Stata.
   (at 1400 px under s2color a quarter of the x title's dark pixels and
   three fifths of the note's), under every scheme. The picture now
   matches the page's pixels.
+- A scheme file of graphstyle graph default and a numstyle pcycle above 0,
+  which twoway refuses past the plot region, is refused in twoway's notes
+  and its "option plotregion1 not allowed", r(198), for the graph's plots,
+  axes and legend; a by() graph prints bygraphstyle bygraph's notes first;
+  each shipped graphstyle, plotregionstyle, areastyle, linestyle and
+  shadestyle a file names prints the notes of the keys it reads; and under
+  set scheme naming the scheme twoway loaded last dash prints twoway's
+  shorter notes.
 
 ### New in WP-51
 

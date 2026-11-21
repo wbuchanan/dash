@@ -8249,13 +8249,28 @@ each it does not find,
 and each value no style has,
 {cmd:(note:  named style foo not found in class graphstyle, default attributes used)}.
 It stops, {cmd:option seriesid() not allowed}, r(198), when
-{cmd:graphstyle graph} resolves to no style, or to {cmd:default} with no
+{cmd:graphstyle graph} resolves to no style, or to a style with no
 {cmd:numstyle pcycle} line or one of 0 or less or no number.  dash prints
 the notes of the keys {cmd:twoway} reads first: for {cmd:color p1 navy}
 alone the four of {cmd:graphstyle graph}, {cmd:graphstyle},
 {cmd:plotregionstyle twoway} and {cmd:plotregionstyle}; for
 {cmd:graphstyle graph default} alone the 46 of the keys that style reads
-and of {cmd:plotregionstyle twoway}.  Over {cmd:#include s2color} a
+and of {cmd:plotregionstyle twoway}; under {cmd:by()}
+{cmd:bygraphstyle bygraph}'s first; and the keys each shipped graphstyle,
+plotregionstyle, areastyle, linestyle and shadestyle a line names reads.
+With a {cmd:numstyle pcycle} above 0 {cmd:twoway} reads on past the plot
+region -- each plot's {cmd:pstyle}, each axis's title and style, the
+legend -- and stops {cmd:option plotregion1 not allowed}, r(198); dash
+prints those notes for the graph's plots and refuses it too, and draws a
+graph whose plots are restyled by {cmd:recast()}, {cmd:p()} or a
+{cmd:pstyle()} other than {cmd:p}{it:#} or {cmd:ci}, where {cmd:twoway}
+would read styles dash has not measured, as it does such a file in
+{cmd:dash build}'s and {cmd:dash serve}'s {cmd:scheme()}.  Under
+{cmd:set scheme}, a graph in the scheme {cmd:twoway} loaded last (Stata
+keeps its name in {cmd:.__SCHEME.scheme_name}) prints only the keys it
+looks up, the styles it built being kept; dash reads that name at each
+graph and prints the same, but dash itself loads no scheme, so after a
+{cmd:scheme()} of dash's alone it prints all the notes.  Over {cmd:#include s2color} a
 {cmd:numstyle pcycle} line of 0 or less is refused, and one of no number
 after two notes.  A file of yours named as a shipped scheme, found before
 Stata's own along the ado-path, is that file to {cmd:twoway} and to dash.

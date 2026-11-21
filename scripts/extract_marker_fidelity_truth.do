@@ -51,6 +51,20 @@
 *!        file named in scheme() too); K36 a file shadowing s1mono first on the
 *!        ado-path, K37 one shadowing s1manual that includes s2color: rc
 *!        and lines printed.
+*! S3 batch 14 (D80) adds, selected alone with MF_ONLY=S3B14 (keys S14...):
+*!   S14T_*  a file of graphstyle graph default and numstyle pcycle 15
+*!        under each plot type, two and three plots, alternate axes,
+*!        pstyle(), by(), and with one more key (textboxstyle, axisstyle,
+*!        legendstyle, plotregionstyle legend_key_region, seriesstyle,
+*!        pstyle, color lines): what twoway reads past the plot region;
+*!   S14B_*  files twoway refuses before the plot region, under by();
+*!   S14G_*  graphstyle graph naming each shipped graphstyle, with and
+*!        without a pcycle;
+*!   S14P_*, S14A_*, S14L_*, S14S_*  plotregionstyle twoway, areastyle
+*!        twoway_plotregion, linestyle plotregion and shadestyle plotregion
+*!        naming each shipped style of the class (graph query <class>; p#
+*!        as p1 and p2): the keys each style reads;
+*!   S14Z_*  set scheme naming a file loaded before, and .__SCHEME's name.
 *! The zero- and missing-weight dot (DG-12) is weighted_markers_truth.json
 *! W06_zero/W06_mis: no probe here.
 *! The trailing python: block writes test/fixtures/marker_fidelity_truth.json,
@@ -122,7 +136,9 @@ program define _mf_probe
     log close mf_probe
     capture erase "${MF_PDIR}/`key'.svg"
     if `rc' == 0 {
-        graph export "${MF_PDIR}/`key'.svg", as(svg) replace
+        * S3 batch 14: a probe that draws no graph (a display of
+        * .__SCHEME's name) has nothing to export.
+        capture graph export "${MF_PDIR}/`key'.svg", as(svg) replace
     }
     file write ${MF_REG} `"`key'"' _tab `"`rc'"' _n
 end
@@ -329,6 +345,189 @@ capture rmdir "`sdir'/shadow"
 capture rmdir "`sdir'"
 }
 
+* ---- S3 batch 14 (D80): what twoway reads past the plot region; the
+* ---- keys each shipped style reads; the scheme twoway keeps loaded ----
+if inlist(`"`mf_only'"', "", "S3B14") {
+local sdir "`c(tmpdir)'dash_s3b14_scheme"
+capture mkdir "`sdir'"
+tempname sch
+local G "graphstyle graph default"
+local P "numstyle pcycle 15"
+local R "plotregionstyle twoway twoway"
+local RA "`R';areastyle twoway_plotregion plotregion"
+local K ""
+local K `"`K' "q14t|`G';`P'" "q14tc|`G';`P';color p1 navy" "q14tx|`G';`P';textboxstyle axis_title axis_title""'
+local K `"`K' "q14tx2|`G';`P';textboxstyle axis_title" "q14ta|`G';`P';axisstyle vertical_default vertical_default""'
+local K `"`K' "q14tl|`G';`P';legendstyle default" "q14tk|`G';`P';plotregionstyle legend_key_region legend_key_region""'
+local K `"`K' "q14ts|`G';`P';seriesstyle p1 p1" "q14tp|`G';`P';pstyle p1 p1" "q14tr|`G';`P';`R'""'
+local K `"`K' "q14tb|`G';`P';bygraphstyle bygraph bygraph" "q14tbd|`G';`P';bygraphstyle bygraph default""'
+local K `"`K' "q14b20|`G';numstyle pcycle 0" "q14b08|`R'" "q14b11|`G'" "q14b04|`G';`R'""'
+local K `"`K' "q14b2d|`G';numstyle pcycle 0;bygraphstyle bygraph default""'
+local K `"`K' "q14z1|`G';numstyle pcycle 0" "q14z2|`R'""'
+foreach v in bygraph combinegraph default graph matrixgraph {
+    local K `"`K' "q14g_`v'|graphstyle graph `v'" "q14gp_`v'|graphstyle graph `v';`P'""'
+}
+local PR bargraph bygraph combinegraph default fpgraph graphbg hboxgraph legend_key_region matrix_label piegraph twoway
+local PR `PR' boxgraph clegend combineregion dotgraph graph hbargraph hdotgraph matrix matrixgraph transparent
+foreach v of local PR {
+    local K `"`K' "q14p_`v'|plotregionstyle twoway `v'""'
+}
+local AR background ci2 clegend_preg foreground fpgraph histogram none p1area p2area p1pie p2pie boxed_bg
+local AR `AR' clegend_inner dendrogram fpall fpgrp legend outline p1bar p2bar plotregion ci clegend_outer
+local AR `AR' dotchart fpciarea fpspacer matrix_plotregion p1 p2 p1box p2box
+foreach v of local AR {
+    local K `"`K' "q14a_`v'|`R';areastyle twoway_plotregion `v'""'
+}
+local LN axisline clegend dotchart foreground_center fpesinside fpnullrefline legend minor_grid refline wide_background
+local LN `LN' background cvcvline dotchart_area fpall fpesrefline fpspacer major_grid minortick refmarker xyline
+local LN `LN' ci cvlsline dotmark fpall_area fpgraph grid matrix_plotregion none reverse_big yxline
+local LN `LN' ci2 cvseline dots fpci fpgrp grid_foreground mat_label_box pie solid symbol zyx2
+local LN `LN' ci2_area dendrogram editor fpcumul fpgrp_area histogram matrixmark plotregion text_option
+local LN `LN' ci_area dot foreground fpes fphrule hrule medforeground plotregbg tick
+foreach s in "" area arrow arrowline bar box boxmark dotmark line mark other solid {
+    local LN `LN' p1`s' p2`s'
+}
+foreach v of local LN {
+    local K `"`K' "q14l_`v'|`RA';linestyle plotregion `v'""'
+}
+local SH background clegend_inner contour_end foreground fpgrp legend plotregion ci clegend_outer dendrogram
+local SH `SH' fpall fpspacer matrix_plotregion symbol ci2 contour_begin dotchart fpgraph histogram none
+foreach s in "" area bar box other pie {
+    local SH `SH' p1`s' p2`s'
+}
+foreach v of local SH {
+    local K `"`K' "q14s_`v'|`RA';shadestyle plotregion `v'""'
+}
+foreach one of local K {
+    gettoken nm body : one, parse("|")
+    local body = substr(`"`body'"', 2, .)
+    file open `sch' using "`sdir'/scheme-`nm'.scheme", write text replace
+    while `"`body'"' != "" {
+        gettoken ln body : body, parse(";")
+        if `"`ln'"' != ";" file write `sch' `"`ln'"' _n
+    }
+    file close `sch'
+}
+adopath ++ "`sdir'"
+sysuse auto, clear
+generate t = _n
+tsset t
+* Past the plot region: every plot type (by_types_truth.json's shapes).
+foreach t in bar dot dropline fpfit fpfitci lfit lfitci lowess lpoly lpolyci mband mspline qfit qfitci scatter spike {
+    _mf_probe S14T_`t' twoway `t' mpg weight, scheme(q14t)
+}
+foreach t in area connected line {
+    _mf_probe S14T_`t' twoway `t' mpg weight, sort scheme(q14t)
+}
+_mf_probe S14T_histogram twoway histogram mpg, scheme(q14t)
+_mf_probe S14T_kdensity twoway kdensity mpg, scheme(q14t)
+foreach t in rarea rbar rspike rcap rcapsym rscatter rline rconnected {
+    _mf_probe S14T_`t' twoway `t' mpg price weight, scheme(q14t)
+}
+foreach t in rpcap rpspike {
+    _mf_probe S14T_`t' twoway `t' mpg price foreign weight, scheme(q14t)
+}
+foreach t in pcspike pcarrow pcbarrow pcscatter pccapsym {
+    _mf_probe S14T_`t' twoway `t' mpg weight price foreign, scheme(q14t)
+}
+_mf_probe S14T_scatteri twoway scatteri 20 3000 30 4000, scheme(q14t)
+_mf_probe S14T_pci twoway pci 20 3000 30 4000, scheme(q14t)
+_mf_probe S14T_pcarrowi twoway pcarrowi 20 3000 30 4000 25 2000 22 3500, scheme(q14t)
+_mf_probe S14T_function twoway function y = x^2, scheme(q14t)
+foreach t in contour contourline {
+    _mf_probe S14T_`t' twoway `t' price mpg weight, scheme(q14t)
+}
+_mf_probe S14T_tsline twoway tsline mpg, scheme(q14t)
+_mf_probe S14T_tsrline twoway tsrline mpg price, scheme(q14t)
+* Plots, axes, pstyle() and by().
+_mf_probe S14T_two twoway scatter mpg weight || scatter price weight, scheme(q14t)
+_mf_probe S14T_three twoway scatter mpg weight || line mpg weight || lfit mpg weight, scheme(q14t)
+_mf_probe S14T_sci twoway scatter mpg weight || lfitci mpg weight, scheme(q14t)
+_mf_probe S14T_cis twoway lfitci mpg weight || scatter mpg weight, scheme(q14t)
+_mf_probe S14T_hs twoway histogram mpg || scatter mpg weight, scheme(q14t)
+_mf_probe S14T_y12 twoway scatter mpg weight, yaxis(1 2) scheme(q14t)
+_mf_probe S14T_y21 twoway scatter mpg weight, yaxis(2 1) scheme(q14t)
+_mf_probe S14T_y2 twoway scatter mpg weight, yaxis(2) scheme(q14t)
+_mf_probe S14T_y3 twoway scatter mpg weight, yaxis(3) scheme(q14t)
+_mf_probe S14T_x2 twoway scatter mpg weight, xaxis(2) scheme(q14t)
+_mf_probe S14T_x12 twoway scatter mpg weight, xaxis(1 2) scheme(q14t)
+_mf_probe S14T_ya twoway scatter mpg weight || scatter price weight, yaxis(2) scheme(q14t)
+_mf_probe S14T_yb twoway scatter mpg weight, yaxis(2) || scatter price weight, scheme(q14t)
+_mf_probe S14T_xa twoway scatter mpg weight || scatter mpg price, xaxis(2) scheme(q14t)
+_mf_probe S14T_yy twoway scatter mpg weight, yaxis(2) || scatter price weight, yaxis(2) scheme(q14t)
+_mf_probe S14T_p1 twoway scatter mpg weight, pstyle(p1) scheme(q14t)
+_mf_probe S14T_p3 twoway line mpg weight, pstyle(p3) scheme(q14t)
+_mf_probe S14T_pci2 twoway scatter mpg weight, pstyle(ci) scheme(q14t)
+_mf_probe S14T_horiz twoway bar mpg weight, horizontal scheme(q14t)
+_mf_probe S14T_title twoway scatter mpg weight, title(x) legend(on) scheme(q14t)
+_mf_probe S14T_by twoway scatter mpg weight, by(foreign) scheme(q14t)
+_mf_probe S14T_by2 twoway scatter mpg weight || line mpg weight, by(foreign) scheme(q14t)
+_mf_probe S14T_byt twoway scatter mpg weight, by(foreign, total) scheme(q14t)
+* One more key beside them.
+foreach f in tc tx tx2 ta tl tk ts tp tr tb tbd {
+    _mf_probe S14T_k`f' twoway scatter mpg weight, scheme(q14`f')
+}
+_mf_probe S14T_kbby twoway scatter mpg weight, by(foreign) scheme(q14tb)
+_mf_probe S14T_kbdby twoway scatter mpg weight, by(foreign) scheme(q14tbd)
+* Before the plot region, under by().
+foreach f in b20 b08 b11 b04 b2d {
+    _mf_probe S14B_`f' twoway scatter mpg weight, by(foreign) scheme(q14`f')
+}
+* graphstyle graph naming each shipped graphstyle.
+foreach v in bygraph combinegraph default graph matrixgraph {
+    _mf_probe S14G_`v' twoway scatter mpg weight, scheme(q14g_`v')
+    _mf_probe S14GP_`v' twoway scatter mpg weight, scheme(q14gp_`v')
+}
+* The keys each shipped style reads.
+foreach v of local PR {
+    _mf_probe S14P_`v' twoway scatter mpg weight, scheme(q14p_`v')
+}
+foreach v of local AR {
+    _mf_probe S14A_`v' twoway scatter mpg weight, scheme(q14a_`v')
+}
+foreach v of local LN {
+    _mf_probe S14L_`v' twoway scatter mpg weight, scheme(q14l_`v')
+}
+foreach v of local SH {
+    _mf_probe S14S_`v' twoway scatter mpg weight, scheme(q14s_`v')
+}
+* The scheme twoway keeps loaded: its name, and set scheme naming it.
+capture program drop _s14_sname
+program define _s14_sname
+    display "scheme_name " "`.__SCHEME.scheme_name'"
+end
+_mf_probe S14Z_00 _s14_sname
+_mf_probe S14Z_01 twoway scatter mpg weight, scheme(q14z1)
+_mf_probe S14Z_02 _s14_sname
+_mf_probe S14Z_03 set scheme q14z2
+_mf_probe S14Z_04 _s14_sname
+_mf_probe S14Z_05 twoway scatter mpg weight
+_mf_probe S14Z_06 _s14_sname
+_mf_probe S14Z_07 twoway scatter mpg weight
+_mf_probe S14Z_08 set scheme q14z1
+_mf_probe S14Z_09 twoway scatter mpg weight
+_mf_probe S14Z_10 twoway scatter mpg weight
+_mf_probe S14Z_11 twoway scatter mpg weight, by(foreign)
+_mf_probe S14Z_12 twoway scatter mpg weight, scheme(q14z2)
+_mf_probe S14Z_13 _s14_sname
+_mf_probe S14Z_14 twoway scatter mpg weight
+* The same past the plot region: a file read whole, then kept.
+_mf_probe S14Z_15 set scheme q14t
+_mf_probe S14Z_16 twoway scatter mpg weight
+_mf_probe S14Z_17 twoway scatter mpg weight
+_mf_probe S14Z_18 twoway line mpg weight, by(foreign)
+_mf_probe S14Z_19 set scheme q14tl
+_mf_probe S14Z_20 twoway scatter mpg weight
+_mf_probe S14Z_21 twoway scatter mpg weight
+set scheme s2color
+adopath - "`sdir'"
+foreach one of local K {
+    gettoken nm body : one, parse("|")
+    capture erase "`sdir'/scheme-`nm'.scheme"
+}
+capture rmdir "`sdir'"
+}
+
 file close ${MF_REG}
 
 python:
@@ -497,6 +696,11 @@ if mf_only in ("", "S3B8"):
     for k in ["K%02d" % i for i in range(14, 53)] + [
             "K35a", "K48a", "K49a", "K51a", "K52a"]:
         if k in rcs:
+            out[k] = {"rc": rcs[k], "lines": lines_printed(k)}
+
+if mf_only in ("", "S3B14"):
+    for k in rcs:
+        if k.startswith("S14"):
             out[k] = {"rc": rcs[k], "lines": lines_printed(k)}
 
 with open(dest, "w", encoding="utf-8") as fh:
