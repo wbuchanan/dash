@@ -1262,6 +1262,11 @@ and now matches Stata.
   Bokeh's own 3 px after the tick labels now grows with the picture and its
   3 px after the axis title is gone, so at `scale(0.5)` the room is about 5
   px narrower than before and at a typical page width within 1 px of it.
+- Fixed (D80 batch 11): beside a marker key larger than its text, a line or
+  area key's legend row is `symysize()` high, or its text's height when that
+  is larger, as twoway's, in one column, several columns and one row; it
+  had been as tall as the large marker, and an area key drawn about as
+  tall. A row holding both keys is still the marker's height, as in twoway.
 
 ### New in WP-51
 

@@ -206,6 +206,34 @@ class TestKeyTextInChrome:
 #: twoway's SVG units of a text size (legend_box_truth.json: 99.99).
 _SIZE = 99.99
 
+#: _KEYS_JS with each key's drawn pixels as the page shows them (S3 batch
+#: 11, D80): ``seen`` the top and bottom (page px, null when blank) of the
+#: canvas's drawn rows inside its glyph's clip-path inset (the canvas
+#: keeps what the clip hides).
+_KEYS_INK_JS = _KEYS_JS.replace(
+    "                  fs: parseFloat(cs.fontSize),",
+    "                  seen: seen(e),\n"
+    "                  fs: parseFloat(cs.fontSize),", 1).replace(
+    "  const visit = (v) => {", r"""  const seen = (e) => {
+    const c = e.querySelector('canvas'), g = e.querySelector('.bk-glyph');
+    const x = c.getContext('2d'), W = c.width, H = c.height;
+    if (!W || !H) return null;
+    const d = x.getImageData(0, 0, W, H).data;
+    let y0 = 1e9, y1 = -1;
+    for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < W; xx++)
+      if (d[(yy * W + xx) * 4 + 3] > 60) {
+        if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
+    if (y1 < 0) return null;
+    const r = c.getBoundingClientRect(), k = r.height / H;
+    const gr = g.getBoundingClientRect();
+    const m = /inset\(([-0-9.]+)%/.exec(getComputedStyle(g).clipPath);
+    const t = m ? parseFloat(m[1]) / 100 * gr.height : 0;
+    return [Math.max(r.top + y0 * k, gr.top + t),
+            Math.min(r.top + (y1 + 1) * k, gr.bottom - t)];
+  };
+  const visit = (v) => {""", 1)
+assert "seen: seen(e)" in _KEYS_INK_JS and "const seen" in _KEYS_INK_JS
+
 
 def _key_texts(key):
     """twoway's key texts in fixture row *key*, top to bottom (the x
@@ -268,7 +296,7 @@ class TestKeyRowInChrome:
         makes its own row its size, 2.2 text sizes, and no other marker's
         (legend_keyrow_truth.json s_cols1_symy6, l_cols1_symy6,
         m_cols1_symy6, s_cols1_msz5, m_cols1_msz5; beside it a line key's
-        row is the large marker's canvas, not checked here).  Each key is
+        row is symysize()'s, checked since S3 batch 11).  Each key is
         centred on its row."""
         sc, ln = bk._p("scatter"), bk._p("line", y="headroom")
         big = bk._p("scatter", msize="*5")
@@ -279,7 +307,7 @@ class TestKeyRowInChrome:
                 ([ln, ln, ln], "cols(1) symysize(6)", (line,) * 3),
                 ([sc, ln, sc], "cols(1) symysize(6)", (1, line, 1)),
                 ([big, sc, sc], "cols(1)", (mark, 1, 1)),
-                ([big, ln, sc], "cols(1) symysize(6)", (mark, None, 1))):
+                ([big, ln, sc], "cols(1) symysize(6)", (mark, line, 1))):
             (rec,) = _legends(mode, opt, plots=plots)
             its = rec["items"]
             assert len(its) == 3
@@ -294,6 +322,56 @@ class TestKeyRowInChrome:
             for a, b in zip(its, its[1:]):
                 assert abs(b["item"][1] - a["item"][3] - rec["rowgap"]) \
                     <= 0.5, (rows, a, b)
+
+    def test_line_or_area_beside_a_large_marker(self, mode):
+        """S3 batch 11 (D80): beside a marker five times its size a line
+        or area key's row is symysize() high -- 6 units, the text's at the
+        default, 20 units -- the marker's row its size, in one column; in
+        cols(2) and rows(1) a row is its tallest key's, symysize()'s for a
+        line or area alone in its row; each key is centred on its row and
+        an area is drawn symysize() high, as twoway's (legend_keyrow_truth
+        .json m_cols1_msz5, m_cols1_msz5_def, m_cols1_msz5_symy20,
+        a_cols1_msz5, m_cols2_msz5_b, a_cols2_msz5_b, m_rows1_msz5,
+        a_rows1_msz5)."""
+        sc, big = bk._p("scatter", y="rep78"), bk._p("scatter", msize="*5")
+        ln, ar = bk._p("line", y="headroom"), bk._p("area", y="headroom")
+        line, mark = 6 / 3.4722, 5 * 44.06 / _SIZE
+        cases = (
+            ([big, ln, sc], "cols(1) symysize(6)", (mark, line, 1), None),
+            ([big, ar, sc], "cols(1) symysize(6)", (mark, line, 1), 2),
+            ([big, ln, sc], "cols(1)", (mark, 1, 1), None),
+            ([big, ln, sc], "cols(1) symysize(20)",
+             (mark, 20 / 3.4722, 1), None),
+            ([big, sc, ln], "cols(2) symysize(6)", (mark, mark, line), None),
+            ([big, sc, ar], "cols(2) symysize(6)", (mark, mark, line), 3),
+            ([big, ln, sc], "rows(1) symysize(6)", (mark,) * 3, None),
+            ([big, ar, sc], "rows(1) symysize(6)", (mark,) * 3, 2))
+        spec = bk._spec([bk._graph("g%d" % i, p, {"legend": lg},
+                                   title=False)
+                         for i, (p, lg, _r, _a) in enumerate(cases)],
+                        scheme="s2color")
+        out = kb._measure(mode, spec, _KEYS_INK_JS)[1400]["out"]
+        assert len(out) == len(cases)
+        for (_p, opt, rows, area), rec in zip(cases, out):
+            its = rec["items"]
+            assert len(its) == 3, opt
+            for want, it in zip(rows, its):
+                h = it["item"][3] - it["item"][1]
+                assert abs(h - want * it["fs"]) <= 0.6, (opt, rows, h, it)
+                mid = (it["item"][1] + it["item"][3]) / 2
+                g = it["glyph"]
+                assert abs((g[1] + g[3]) / 2 - mid) <= 0.5, (opt, it)
+            tops = sorted({round(it["item"][1], 1) for it in its})
+            for a, b in zip(tops, tops[1:]):
+                above = max(it["item"][3] for it in its
+                            if round(it["item"][1], 1) == a)
+                assert abs(b - above - rec["rowgap"]) <= 0.5, (opt, its)
+            if area:
+                it = its[area - 1]
+                top, bot = it["seen"]
+                assert abs((bot - top) - line * it["fs"]) <= 1.0, (opt, it)
+                mid = (it["item"][1] + it["item"][3]) / 2
+                assert abs((top + bot) / 2 - mid) <= 0.5, (opt, it)
 
 
     def test_linegap(self, mode):

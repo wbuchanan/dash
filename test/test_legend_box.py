@@ -429,6 +429,56 @@ class TestKeyRowSymysizeFixture:
         assert abs((ys[1] - ys[0]) - (5 * 44.06 / 2 + _GAP + 3 * _U)) < 0.5
         assert abs((ys[2] - ys[1]) - (3 * _U + _GAP + _TEXT / 2)) < 0.2
 
+    def test_measured_beside_a_large_marker(self):
+        """S3 batch 11 (D80): beside a marker five times its size (220.3
+        units) a line or area key's row is symysize() high whatever the
+        marker -- 172.8 under symysize(6), the text's 99.99 at the
+        default, 576 under symysize(20) -- and the marker's row its size;
+        in two columns or one row a row is its tallest key's, the marker's
+        beside a line or area in its row, symysize()'s for a row of a line
+        or area alone; the line is centred on its text (35.03 units above
+        the baseline) and the area is symysize() high, centred there
+        (legend_keyrow_truth.json, D80 batch 11 rows)."""
+        mk = 5 * 44.06 / 2
+        for k in ("m_cols1_msz5", "a_cols1_msz5"):
+            ys = [y for _t, y in _row_texts(k)]
+            assert abs((ys[1] - ys[0]) - (mk + _GAP + 3 * _U)) < 0.5, k
+            assert abs((ys[2] - ys[1]) - (3 * _U + _GAP + _TEXT / 2)) < 0.2
+        for k in ("m_cols1_msz5_def", "a_cols1_msz5_def"):
+            ys = [y for _t, y in _row_texts(k)]
+            assert abs((ys[1] - ys[0]) - (mk + _GAP + _TEXT / 2)) < 0.5, k
+            assert abs((ys[2] - ys[1]) - (_TEXT + _GAP)) < 0.05, k
+        ys = [y for _t, y in _row_texts("m_cols1_msz5_symy20")]
+        assert abs((ys[1] - ys[0]) - (mk + _GAP + 10 * _U)) < 0.5
+        assert abs((ys[2] - ys[1]) - (10 * _U + _GAP + _TEXT / 2)) < 0.2
+        # cols(2): the line beside the marker in its row; alone in its own.
+        ys = sorted({y for _t, y in _row_texts("m_cols2_msz5")})
+        assert abs((ys[1] - ys[0]) - (mk + _GAP + _TEXT / 2)) < 0.5
+        for k in ("m_cols2_msz5_b", "a_cols2_msz5_b"):
+            ys = sorted({y for _t, y in _row_texts(k)})
+            assert abs((ys[1] - ys[0]) - (mk + _GAP + 3 * _U)) < 0.5, k
+        # rows(1): the row is the marker's, symysize()'s without it.
+        for k in ("m_rows1_msz5", "a_rows1_msz5"):
+            assert abs(_row_box(k)["h"] - _row_box("m_rows1")["h"]
+                       - (2 * mk - 6 * _U)) < 0.5, k
+        for k, n in (("m_cols1_msz5", "Price"), ("m_rows1_msz5", "Price"),
+                     ("m_cols2_msz5_b", "Price")):
+            row = ROWS[k]
+            (ln,) = [e for e in row["svg_lines"]
+                     if e["style"].startswith("stroke:#90353B")
+                     or (k == "m_cols2_msz5_b"
+                         and e["style"].startswith("stroke:#55752F"))]
+            (y,) = [t["y"] for t in row["texts"] if t["text"] == n]
+            assert abs(y - ln["y1"] - 35.03) < 0.05, k
+        for k, n in (("a_cols1_msz5", "Price"), ("a_rows1_msz5", "Price"),
+                     ("a_cols2_msz5_b", "Price")):
+            row = ROWS[k]
+            (y,) = [t["y"] for t in row["texts"] if t["text"] == n]
+            (box,) = [r for r in row["rects"] if r["w"] == 374.34
+                      and r["style"].startswith("fill:#")]
+            assert abs(box["h"] - 6 * _U) < 0.1, k
+            assert abs(y - (box["y"] + box["h"] / 2) - 35.03) < 0.05, k
+
 
 @pytest.mark.parametrize("mode", MODES)
 class TestKeyRowSymysize:
@@ -473,6 +523,37 @@ class TestKeyRowSymysize:
         assert float(_key_rule(lg, 1, "label", "min-height")[:-2]) == \
             pytest.approx(g.size / fs, abs=0.001)
         assert _key_rule(lg, 2, "label", "min-height") is None
+
+    def test_line_or_area_beside_a_large_marker(self, mode):
+        """S3 batch 11 (D80): beside a marker five times its size a line
+        or an area key's canvas adds nothing to its row, which is
+        symysize()'s height or its text's when that is larger (a least
+        height of symysize() in em of the key text), and the canvas is
+        clipped to that row, so an area is drawn no taller than it
+        (legend_keyrow_truth.json m_cols1_msz5, a_cols1_msz5,
+        m_cols1_msz5_def, a_cols1_msz5_def)."""
+        area = G.plot_for("area", {}, yvar="price", xvar="weight")
+        for mid in (G._ln("price"), area):
+            plots = [G._sc(msize="*5"), mid, G._sc("rep")]
+            _f, lg, _ = G._fig_legend(mode, plots, "cols(1) symysize(6)")
+            gh, sy = lg.glyph_height, G._px(6)
+            assert gh > sy == 23
+            assert _trimmed(lg) == [1, 2, 3]
+            fs = _font_pt(lg) * dr.OptionTranslator.PX_PER_PT
+            assert float(_key_rule(lg, 2, "label", "min-height")[:-2]) == \
+                pytest.approx(sy / fs, abs=0.001)
+            assert _key_rule(lg, 2, "glyph", "clip-path") == \
+                "inset(%.4g%% 0%%)" % (100.0 * (gh - sy) / 2 / gh)
+            # The default symysize(), 13 px, is under the text: the row
+            # is the text's, the clip to it.
+            _f, lg, _ = G._fig_legend(mode, plots, "cols(1)")
+            gh = lg.glyph_height
+            assert _trimmed(lg) == [1, 2, 3]
+            assert _key_rule(lg, 2, "label", "min-height") is None
+            fs = _font_pt(lg) * dr.OptionTranslator.PX_PER_PT
+            assert G._px(3.4722) < fs
+            assert _key_rule(lg, 2, "glyph", "clip-path") == \
+                "inset(%.4g%% 0%%)" % (100.0 * (gh - fs) / 2 / gh)
 
     def test_by_cell(self, mode):
         """by()'s legend cell carries the trims."""

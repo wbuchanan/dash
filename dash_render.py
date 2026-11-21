@@ -45992,9 +45992,21 @@ def _dash_legend_key_boxes(legend, words, infos=None, symx=None,
                 glyph.append("translate:%.4g%% %.4g%%" % (
                     max(-500.0, min(500.0, 100.0 * tx / G)),
                     max(-500.0, min(500.0, 100.0 * ty / gh)) if gh else 0))
-            if f[0] == "other" and G - b > 0.5:
-                glyph.append("clip-path:inset(0 %.4g%%)" % min(
-                    50.0, 100.0 * (G - b) / 2 / G))
+            # S3 batch 11 (D80): a line or area key's row is symysize()'s
+            # height, or its text's when that is larger, whatever the
+            # markers beside it (legend_keyrow_truth.json m_cols1_msz5,
+            # a_cols1_msz5, m_cols2_msz5_b, m_rows1_msz5): a canvas a
+            # larger marker made taller adds nothing to its row (trimmed
+            # as a marker's is, below) and is clipped to the row, so an
+            # area is drawn no taller than symysize(), as twoway's.
+            tall = (f[0] == "other" and not stacked and gh - row > 0.25)
+            cx = (min(50.0, 100.0 * (G - b) / 2 / G)
+                  if f[0] == "other" and G - b > 0.5 else 0.0)
+            if tall:
+                glyph.append("clip-path:inset(%.4g%% %.4g%%)" % (
+                    min(50.0, 100.0 * (gh - row) / 2 / gh), cx))
+            elif cx:
+                glyph.append("clip-path:inset(0 %.4g%%)" % cx)
             # S3 batch 7 (D80): a marker's row is its text's height, or
             # its marker's size when that is larger, never its canvas's
             # (symysize(), a line key's, a larger marker's;
@@ -46010,6 +46022,10 @@ def _dash_legend_key_boxes(legend, words, infos=None, symx=None,
                 glyph.append("margin-block:-5000px")
                 if f[1] - fs > 0.25:
                     lab.append("min-height:%.4gem" % min(500.0, f[1] / fs))
+            elif tall:
+                glyph.append("margin-block:-5000px")
+                if row - fs > 0.25:
+                    lab.append("min-height:%.4gem" % min(500.0, row / fs))
             sel = ".bk-grid .bk-item:nth-child(%d) " % (i + 1)
             if glyph:
                 rules.append(sel + ".bk-glyph{%s;}" % ";".join(glyph))

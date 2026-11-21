@@ -6014,8 +6014,9 @@ marker at the layer's own size, whatever the weights, as in
 end.  A key text's lines are one text size each, as in {cmd:twoway}, so
 a row of keys is as tall as its text unless {cmd:symysize()} makes a
 line or area key's box taller or its marker is larger than the text;
-{cmd:symysize()} leaves a marker key's row as it is, as in
-{cmd:twoway}.  {cmd:symxsize()}, {cmd:symysize()},
+{cmd:symysize()} leaves a marker key's row as it is, and a larger
+marker in another row leaves a line or area key's row {cmd:symysize()}
+high, as in {cmd:twoway}.  {cmd:symxsize()}, {cmd:symysize()},
 {cmd:keygap()} and {cmd:rowgap()} change them, {cmd:forcesize} draws the
 same box, and an unknown size is
 {cmd:twoway}'s {cmd:medium}, with a note.  The keys fill a grid of

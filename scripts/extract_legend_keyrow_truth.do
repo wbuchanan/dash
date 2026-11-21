@@ -101,6 +101,21 @@ _kr_run m_cols1_symy6 s2color `"`M', legend(cols(1) symysize(6)) `N'"'
 _kr_run s_cols1_msz5 s2color `"twoway (scatter mpg weight, msize(*5)) (scatter price weight) (scatter turn weight), legend(cols(1)) `N'"'
 _kr_run m_cols1_msz5 s2color `"twoway (scatter mpg weight, msize(*5)) (line price weight) (scatter turn weight), legend(cols(1) symysize(6)) `N'"'
 
+* D80 batch 11: a line or area key beside a marker five times its size,
+* in one column, two columns and one row, at the default symysize() and
+* symysize() given (6, below the marker; 20, above it).
+local Z "(scatter mpg weight, msize(*5))"
+_kr_run m_cols1_msz5_def s2color `"twoway `Z' (line price weight) (scatter turn weight), legend(cols(1)) `N'"'
+_kr_run m_cols1_msz5_symy20 s2color `"twoway `Z' (line price weight) (scatter turn weight), legend(cols(1) symysize(20)) `N'"'
+_kr_run a_cols1_msz5 s2color `"twoway `Z' (area price weight) (scatter turn weight), legend(cols(1) symysize(6)) `N'"'
+_kr_run a_cols1_msz5_def s2color `"twoway `Z' (area price weight) (scatter turn weight), legend(cols(1)) `N'"'
+_kr_run m_cols2_msz5 s2color `"twoway `Z' (line price weight) (scatter turn weight), legend(cols(2) symysize(6)) `N'"'
+_kr_run m_cols2_msz5_b s2color `"twoway `Z' (scatter turn weight) (line price weight), legend(cols(2) symysize(6)) `N'"'
+_kr_run a_cols2_msz5_b s2color `"twoway `Z' (scatter turn weight) (area price weight), legend(cols(2) symysize(6)) `N'"'
+_kr_run m_rows1 s2color `"`M', legend(rows(1) symysize(6)) `N'"'
+_kr_run m_rows1_msz5 s2color `"twoway `Z' (line price weight) (scatter turn weight), legend(rows(1) symysize(6)) `N'"'
+_kr_run a_rows1_msz5 s2color `"twoway `Z' (area price weight) (scatter turn weight), legend(rows(1) symysize(6)) `N'"'
+
 * linegap(): one-line and two-line key texts in one column.
 _kr_run lg5_cols1 s2color `"`B', legend(cols(1) linegap(5)) `N'"'
 _kr_run two_cols1 s2color `"`B', legend(cols(1) label(1 "Mileage" "(mpg)")) `N'"'
@@ -127,7 +142,9 @@ _PATH = re.compile(r"<path\b([^>]*)/?>")
 
 
 def attrs(s):
-    return dict(re.findall(r'([a-z-]+)="([^"]*)"', s))
+    # D80 batch 11: names with digits too (a line's x1, y1, x2, y2,
+    # recorded as zeros before).
+    return dict(re.findall(r'([a-z][a-z0-9-]*)="([^"]*)"', s))
 
 
 def svg(f):
