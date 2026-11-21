@@ -1261,7 +1261,11 @@ there, is an invalid point.  The literal is read as data and never run.
     {cmd:orientation()} word neither tb_orientstyle nor anglestyle reads,
     such as {cmd:bogus}, prints both classes' sentences, the
     tb_orientstyle one first; one anglestyle reads ({cmd:h}, {cmd:v},
-    {cmd:45}) prints the tb_orientstyle one alone.
+    {cmd:45}) prints the tb_orientstyle one alone.  A word in
+    {cmd:legend(order())} prints {cmd:twoway}'s own line,
+    {cmd:x not an integer, option order() ignored}, as it is, not as a
+    {cmd:(note:} line, once each {cmd:by()} panel; {cmd:by()}'s own
+    {cmd:legend(order())} prints none, as in {cmd:twoway}.
     An unknown colour's note is
     printed as many times as {cmd:twoway} prints it for the option that
     gave it, on every plot type: five times for {cmd:color()}, twice for
@@ -7584,9 +7588,10 @@ spelling is {cmd:color(red)}.  What {cmd:twoway}
 refuses is refused with its return code and words -- {cmd:legend(OFF)},
 {cmd:legend(po(9))}, {cmd:legend(c(2) cols(1))}, {cmd:legend(c(red))}
 (r(121)), {cmd:legend(label(0 "A"))} -- and where {cmd:twoway} draws the
-default with a note, so does {cmd:dash}, once: a {cmd:position()} outside
-0-12, a non-numeric {cmd:ring()}, an {cmd:order()} holding a word that is
-no integer (the whole {cmd:order()} is ignored).  {cmd:rows()} wins over
+default with a note, so does {cmd:dash}, as often as {cmd:twoway}: a
+{cmd:position()} outside 0-12, a non-numeric {cmd:ring()}, an
+{cmd:order()} holding a word that is no integer (the whole {cmd:order()}
+is ignored, with {cmd:twoway}'s own line, once each {cmd:by()} panel).  {cmd:rows()} wins over
 {cmd:cols()}.
 
 

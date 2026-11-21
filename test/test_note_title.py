@@ -231,3 +231,41 @@ class TestBysOwnTitles:
             got = [w.split(": ", 1)[1] for w in warns
                    if "not found in class" in w]
             assert got == texts, (mode, warns)
+
+
+class TestTheOrderLine:
+    """The order() line: printed plain on the error stream, and again on
+    each later by() panel."""
+
+    @pytest.mark.parametrize("text", (
+        "dash: " + _ORDER, "dash twoway#3: " + _ORDER,
+        "dash: x(1 2) not an integer, option order() ignored"))
+    def test_plain_on_the_error_stream(self, text):
+        calls = []
+
+        class _T:
+            @staticmethod
+            def errprintln(s):
+                calls.append(("err", s))
+
+            @staticmethod
+            def displayln(s):
+                calls.append(("txt", s))
+
+        class _S:
+            SFIToolkit = _T
+
+        line = dr._dash_emit_note(text, sfi=_S)
+        assert line == text.split(": ", 1)[1]
+        assert calls == [("err", "{txt}" + line)]
+
+    @pytest.mark.parametrize("by, panels", (
+        ("foreign", 2), ("foreign, total", 3)))
+    def test_once_a_panel(self, by, panels):
+        """dash.ado prints the first panel's; the renderer each later
+        panel's, saved and served."""
+        saved, served = _modes([plot_for("scatter", {})], {"by": by},
+                               {"repeat_notes": [_ORDER]})
+        for mode, warns in (("saved", saved), ("served", served)):
+            mine = [w for w in warns if w.endswith(_ORDER)]
+            assert len(mine) == len(set(mine)) == panels - 1, (mode, warns)

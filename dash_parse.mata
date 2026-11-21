@@ -119,9 +119,10 @@
 *!
 *!   _dash_panel_note(kind, before, value, after)
 *!       A parse-time note twoway prints once each by() panel (kind
-*!       "panel": printed now and kept) or once after the panels (kind
-*!       "by": kept once, not printed; "byall": kept each time), for the
-*!       graph's JSON (D80 batches 8 and 14).
+*!       "panel": printed now and kept; "plain": the same, printed as a
+*!       line of its own, not "(note:  ...)") or once after the panels
+*!       (kind "by": kept once, not printed; "byall": kept each time),
+*!       for the graph's JSON (D80 batches 8 and 14).
 *!
 *!   _dash_orient_note(kind, w)
 *!       twoway's notes for an orientation() word w tb_orientstyle does
@@ -2401,8 +2402,10 @@ void _dash_note(string scalar before, string scalar value,
 // often by()'s text is read, and prints nothing: the renderer prints
 // "by_notes" after the panels.  Kind "byall" keeps the text each time
 // with the "by" notes, for a sentence twoway prints twice there, read
-// once a command (D80 batch 14, _dash_by_title_notes).
-// _dash_panel_notes_json returns the kept
+// once a command (D80 batch 14, _dash_by_title_notes).  Kind "plain" is
+// "panel" for a line twoway prints as it is, not as "(note:  ...)", on
+// the same error stream (legend(order())'s; note_title_truth.json order:
+// quietly shows it).  _dash_panel_notes_json returns the kept
 // texts of one kind as JSON strings (_dash_json_escape), comma-separated,
 // and clears them; "clear" clears both kinds.  Cleared at the start of
 // every graph command, so no typed text is kept.
@@ -2421,7 +2424,11 @@ void _dash_panel_note(string scalar kind, string scalar before,
         if (kind == "byall" | !anyof(_dash_pn_by, t)) _dash_pn_by = _dash_pn_by, t
         return
     }
-    _dash_note(before, value, after)
+    if (kind == "plain") {
+        errprintf("{txt}%s\n", _dash_smcl_text(ustrlen(t) > 4000 ?
+                  usubstr(t, 1, 3997) + "..." : t))
+    }
+    else _dash_note(before, value, after)
     if (cols(_dash_pn_panel) == 0 | rows(_dash_pn_panel) != 1) {
         _dash_pn_panel = J(1, 0, "")
     }
@@ -13615,7 +13622,11 @@ real scalar _dash_subreq_check(string scalar kind)
                 q = ascii(substr(w[j], 1, 1))
                 if (q == 34 | q == 96 | w[j] == "-") continue
                 if (_dash_so_isnum(w[j], 1)) continue
-                _dash_note("", w[j], " not an integer, option order() ignored")
+                // D80 batch 14 (note_title_truth.json order): twoway's
+                // line as it is, not "(note:  ...)", once a by() panel; a
+                // number past the keys, as by()'s own legend(order()), is
+                // printed nothing.
+                _dash_panel_note("plain", "", w[j], " not an integer, option order() ignored")
                 break
             }
         }

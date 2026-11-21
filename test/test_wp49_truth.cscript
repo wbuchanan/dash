@@ -996,6 +996,146 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w49_run' {
     // title, the axis titles and text(), once a by() panel (orient): the
     // same lines as twoway, as often, and no "not implemented" line names
     // the orientation().
+    // S3B14-title-3 (BUGS.md "legend(order(1 x)) under by() prints dash's
+    // order() note; twoway prints none"): twoway's order() line, plain,
+    // once a by() panel for the graph's legend(), none for by()'s own
+    // legend(order()) or a number past the keys, and shown under quietly
+    // (order).
+    // Each row: the case (t1 .. t3), 1 to build it as a served app too,
+    // how its lines are compared (n the "(note:" lines in order, s sorted,
+    // o the order() lines in order, q the same run quietly), the command.
+    // ------------------------------------------------------------
+    local q14t_ls = c(linesize)
+    set linesize 255
+    sysuse auto, clear
+    local q14tm_t1 "by() commands print by()'s own titles' position() and orientation() notes as twoway"
+    local q14tm_t2 "commands print each orientation() word's tb_orientstyle and anglestyle lines as twoway"
+    local q14tm_t3 "commands print legend(order())'s line as twoway: plain, once a panel, none for by()'s own"
+    foreach q14tt in t1 t2 t3 {
+        local q14tn_`q14tt' 0
+        local q14tbad_`q14tt' 0
+    }
+    foreach q14t in ///
+        `"t1|1|n|scatter mpg weight, by(foreign, title(T, position(13)))"' ///
+        `"t1|0|n|scatter mpg weight, by(rep78, title(T, position(13)))"' ///
+        `"t1|1|n|scatter mpg weight, by(foreign, total subtitle(S, position(13)))"' ///
+        `"t1|0|n|scatter mpg weight, by(foreign, note(N, position(13)) caption(C, orientation(bogus)))"' ///
+        `"t1|1|n|scatter mpg weight, by(foreign, title(T, position(13)) subtitle(S, position(14)) note(N, position(15)) caption(C, position(16)))"' ///
+        `"t1|0|n|scatter mpg weight, by(foreign, title(T, orientation(o1) position(13)) subtitle(S, position(14) orientation(o2)))"' ///
+        `"t1|0|n|scatter mpg weight, by(foreign, l1title(L, position(13)))"' ///
+        `"t1|0|n|scatter mpg weight, by(foreign, title(T, position(13)) legend(position(14)))"' ///
+        `"t1|1|n|scatter mpg weight, by(foreign, title(T, position(13))) lalign(bogus)"' ///
+        `"t1|0|n|scatter mpg weight, by(foreign, title(T, orientation(h)))"' ///
+        `"t2|0|s|scatter mpg weight, title(T, orientation(bogus))"' ///
+        `"t2|0|s|scatter mpg weight, subtitle(S, orientation(bogus)) note(N, orientation(h)) caption(C, orientation(45))"' ///
+        `"t2|0|s|scatter mpg weight, l1title(L, orientation(bogus)) t1title(U, orientation(zz))"' ///
+        `"t2|1|s|scatter mpg weight, xtitle(A, orientation(bogus)) ytitle(B, orientation(v))"' ///
+        `"t2|0|s|scatter mpg weight, text(30 3000 "Q", orientation(bogus))"' ///
+        `"t2|1|s|scatter mpg weight, by(foreign) title(T, orientation(bogus)) subtitle(S, orientation(bogus))"' ///
+        `"t2|1|s|scatter mpg weight, by(foreign) ytitle(A, orientation(bogus)) text(30 3000 "Q", orientation(zz))"' ///
+        `"t2|0|s|scatter mpg weight, by(foreign) l1title(L, orientation(bogus))"' ///
+        `"t3|0|o|scatter mpg weight, legend(order(1 x))"' ///
+        `"t3|0|o|(scatter mpg weight) (scatter trunk weight), legend(order(x 1))"' ///
+        `"t3|0|o|(scatter mpg weight) (scatter trunk weight), legend(order(1 5))"' ///
+        `"t3|1|o|scatter mpg weight, by(foreign) legend(order(1 x))"' ///
+        `"t3|1|o|(scatter mpg weight) (scatter trunk weight), by(rep78) legend(order(1 x))"' ///
+        `"t3|0|o|scatter mpg weight, by(foreign, total) legend(order(1 x))"' ///
+        `"t3|1|o|(scatter mpg weight) (scatter trunk weight), by(foreign, legend(order(1 x)))"' ///
+        `"t3|0|q|scatter mpg weight, legend(order(1 x))"' {
+        gettoken q14tc q14t : q14t, parse("|")
+        gettoken q14tb q14t : q14t, parse("|")
+        gettoken q14ts q14t : q14t, parse("|")
+        gettoken q14tb q14t : q14t, parse("|")
+        gettoken q14th q14t : q14t, parse("|")
+        gettoken q14tb q14t : q14t, parse("|")
+        local ++q14tn_`q14tc'
+        local q14tp_all twoway dash
+        if `q14ts' local q14tp_all twoway dash serve
+        foreach q14tp of local q14tp_all {
+            capture erase "`q1log'"
+            quietly log using "`q1log'", text replace name(_q49)
+            if "`q14tp'" == "twoway" & "`q14th'" == "q" capture noisily quietly twoway `q14t' name(q49tw, replace) nodraw
+            else if "`q14tp'" == "twoway" capture noisily twoway `q14t' name(q49tw, replace) nodraw
+            else if "`q14tp'" == "dash" & "`q14th'" == "q" capture noisily quietly dash `q14t' saving("`w49_work'/q4902_1.html", replace)
+            else if "`q14tp'" == "dash" capture noisily dash `q14t' saving("`w49_work'/q4902_1.html", replace)
+            else {
+                capture noisily dash `q14t' name(s3b14)
+                if !_rc capture noisily dash build, saving("`w49_work'/q4902_8.py", replace) server
+            }
+            local q14trc = _rc
+            quietly log close _q49
+            capture graph drop q49tw
+            capture dash clear
+            // A blank row last, so a log with no lines still selects.
+            mata: _q14tl = strtrim(cat(st_local("q1log"))) \ ""
+            if inlist("`q14th'", "o", "q") mata: _q14tl = select(_q14tl, strpos(_q14tl, "option order() ignored") :> 0 :& substr(_q14tl, 1, 2) :!= ". ")
+            else mata: _q14tl = select(_q14tl, substr(_q14tl, 1, 6) :== "(note:")
+            if "`q14tp'" == "twoway" {
+                mata: _q14ttw = _q14tl
+                mata: st_local("q14tk", strofreal(rows(_q14ttw)))
+                continue
+            }
+            mata: st_local("q14tn", strofreal(rows(_q14tl)))
+            local q14tok 0
+            if `q14tn' == `q14tk' & "`q14th'" == "s" & `q14tn' mata: st_local("q14tok", strofreal(sort(_q14tl, 1) == sort(_q14ttw, 1)))
+            else if `q14tn' == `q14tk' & `q14tn' mata: st_local("q14tok", strofreal(_q14tl == _q14ttw))
+            else if `q14tn' == `q14tk' local q14tok 1
+            cert_log_has "`q1log'", needle("not implemented and ignored: orientation(")
+            local q14tnamed = r(found)
+            _w49_expect S3B14-title-`=substr("`q14tc'", 2, 1)' "(`q14trc' == 0 & `q14tok' & !`q14tnamed')" `"`q14tp' `q14t': r(`q14trc'), `q14tn' lines (twoway `q14tk'), the same lines `q14tok', orientation() named `q14tnamed'"'
+            if ${w49_bad} local q14tbad_`q14tc' 1
+            global w49_bad = 0
+        }
+    }
+    // The units by name.  _dash_orient_note: both classes' lines for a
+    // word neither reads, tb_orientstyle's alone for one anglestyle reads,
+    // none for one tb_orientstyle reads (orient).
+    mata: st_local("q14tx", _dash_panel_notes_json("clear"))
+    foreach q14tw in bogus h 45 vertical {
+        mata: _dash_orient_note("by", "`q14tw'")
+    }
+    mata: _q14te = "named style " :+ ("bogus", "bogus", "h", "45") :+ " not found in class " :+ ("tb_orientstyle", "anglestyle", "tb_orientstyle", "tb_orientstyle") :+ ", default attributes used"
+    mata: st_local("q14tok", strofreal(_dash_panel_notes_json("by") == invtokens(char(34) :+ _q14te :+ char(34), ",")))
+    _w49_expect S3B14-title-2 "(`q14tok')" "_dash_orient_note: the lines are not twoway's for bogus, h, 45 and vertical"
+    if ${w49_bad} local q14tbad_t2 1
+    global w49_bad = 0
+    // _dash_by_title_notes: by()'s own titles' lines in twoway's two
+    // rounds (bytitle by2|all_pos_orient's pattern).
+    tempname q14tB
+    mata: st_strscalar("`q14tB'", "foreign, note(N, position(14)) title(T, position(13) orientation(bogus))")
+    mata: _dash_by_title_notes("`q14tB'")
+    mata: _q14te = "named style " :+ ("14", "13", "14", "13", "bogus", "bogus") :+ " not found in class " :+ ("clockdir", "clockdir", "clockdir", "clockdir", "tb_orientstyle", "anglestyle") :+ ", default attributes used"
+    mata: st_local("q14tok", strofreal(_dash_panel_notes_json("by") == invtokens(char(34) :+ _q14te :+ char(34), ",")))
+    _w49_expect S3B14-title-1 "(`q14tok')" "_dash_by_title_notes: the kept lines are not twoway's two rounds"
+    if ${w49_bad} local q14tbad_t1 1
+    global w49_bad = 0
+    mata: st_local("q14tx", _dash_panel_notes_json("clear"))
+    capture scalar drop `q14tB'
+    capture mata: mata drop _q14tl _q14ttw _q14te
+    set linesize `q14t_ls'
+    global w49_bad = `q14tbad_t1'
+    _w49_done S3B14-title-1 "`q14tn_t1' `q14tm_t1'"
+    global w49_bad = `q14tbad_t2'
+    _w49_done S3B14-title-2 "`q14tn_t2' `q14tm_t2'"
+    global w49_bad = `q14tbad_t3'
+    _w49_done S3B14-title-3 "`q14tn_t3' `q14tm_t3'"
+
+    // ------------------------------------------------------------
+    // S3B14-title-1 (D80 batch 14, BUGS.md "by(, title(T, position(13)))
+    // prints no note; twoway prints its clockdir note twice"): by()'s own
+    // title(), subtitle(), note(), caption() and edge titles note a
+    // position() clockdir does not read twice (an edge title's once) and
+    // an orientation() tb_orientstyle does not read once, after every
+    // panel's notes and by()'s legend()'s, in twoway's two rounds
+    // (note_title_truth.json bytitle): each command's note lines are
+    // twoway's, in twoway's order.
+    // S3B14-title-2 (BUGS.md "title(, orientation(bogus)) prints only its
+    // tb_orientstyle note; twoway also notes the value in class
+    // anglestyle"): an orientation() word neither tb_orientstyle nor
+    // anglestyle reads gets both classes' lines, on the titles, an edge
+    // title, the axis titles and text(), once a by() panel (orient): the
+    // same lines as twoway, as often, and no "not implemented" line names
+    // the orientation().
     // Each row: the case (t1, t2), 1 to build it as a served app too,
     // how its lines are compared (n the "(note:" lines in order, s sorted,
     // o the order() lines in order, q the same run quietly), the command.

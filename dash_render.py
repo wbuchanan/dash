@@ -31410,13 +31410,20 @@ def _dash_emit_note(text, sfi=None):
                 r"in class \S+|[a-z]+ not found in scheme), default "
                 r"attributes used$", t):
         t = t.split(": ", 1)[1]
+    # D80 batch 14: legend(order())'s line is twoway's as it is, not
+    # "(note:  ...)", on the error stream (note_title_truth.json order:
+    # quietly shows it), each copy too.
+    bare = re.match(r"(?:dash|dash twoway#[0-9]+): .+ not an integer, "
+                    r"option order\(\) ignored$", t) is not None
+    if bare:
+        t = t.split(": ", 1)[1]
     if len(t) > 4000:
         t = t[:3997] + "..."
     plain = re.match(
         r"dash: .*: \(note:  (?:regress|fracpoly) could not fit model\)$"
         r"|dash scheme: \(note: scheme \S+ not found, using s2color\)",
         t) is not None
-    line = t if plain else "(note:  " + t + ")"
+    line = t if (plain or bare) else "(note:  " + t + ")"
     mod = sfi
     if mod is None:
         try:
@@ -31589,9 +31596,12 @@ def _dash_warn_once(key, message, stacklevel=4, each_y=False):
     element's note again, as twoway prints it once each y
     (note_count_truth.json stylelist); without it a plot's y share one."""
     import re
+    # D80 batch 14: so is legend(order())'s line, which twoway prints once
+    # a by() panel (note_title_truth.json order).
     m = re.match(r"dash(?: twoway#[0-9]+)?: ((?:named style .* not found "
                  r"in class \S+|[a-z]+ not found in scheme), default "
-                 r"attributes used)$", str(message))
+                 r"attributes used|.+ not an integer, option order\(\) "
+                 r"ignored)$", str(message))
     if m is None:
         if key in _DASH_NOTED:
             return

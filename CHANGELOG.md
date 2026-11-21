@@ -1511,6 +1511,9 @@ and now matches Stata.
   is not a clock position (twice; an edge title's once) and for an
   `orientation()` twoway does not read (once), after every panel's notes;
   dash printed none.
+- Fixed (D80 batch 14): a word in `legend(order())` prints twoway's own
+  line, "x not an integer, option order() ignored", as it is rather than as
+  a "(note:" line, once each `by()` panel; dash printed it once a graph.
 
 ### New in WP-51
 
