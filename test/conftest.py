@@ -1058,11 +1058,19 @@ def without_outlines(rends):
 #: How a turned layer's names read upright (WP-47 basic:PT-4): an
 #: outline expression's edge, glyph kind and spec names, and the
 #: argument pairs that belong to one axis each.
+# Flipped (D80 batch 6, commit 66bd6316's rarea closing edges): a rarea's
+# closing-edge Segment (_dash_rarea_closing, tag dash_rarea_closing) is
+# drawn by one expression a coordinate whose "which" names the Segment
+# spec (x0, y0, x1, y1) and whose bounds' columns are xs1/ys1, xs2/ys2 (and
+# their transforms tx1/ty1, tx2/ty2); the turned layer's carries them
+# swapped, as measured on test_horizontal.py's rarea pair 21nov2026.
 _STROKE_TURN = {"x": "y", "y": "x", "width": "height", "height": "width",
                 "top": "right", "right": "top", "bottom": "left",
-                "left": "bottom", "vbar": "hbar", "hbar": "vbar"}
+                "left": "bottom", "vbar": "hbar", "hbar": "vbar",
+                "x0": "y0", "y0": "x0", "x1": "y1", "y1": "x1"}
 _STROKE_PAIRS = (("xlog", "ylog"), ("wscr", "hscr"), ("xname", "yname"),
-                 ("xs", "ys"), ("tx", "ty"))
+                 ("xs", "ys"), ("tx", "ty"), ("xs1", "ys1"),
+                 ("xs2", "ys2"), ("tx1", "ty1"), ("tx2", "ty2"))
 
 
 def stroke_args_turned(args):
