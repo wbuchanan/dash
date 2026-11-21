@@ -206,13 +206,11 @@ class TestPlaces:
         assert tsv._lines(warns) == sorted(
             T["places"]["%s|%s|%s" % (probe, ptype, place)]["notes"]), warns
 
-    #: One unknown name for each of two y is noted once a plot where
-    #: twoway notes it once each y, on these as on every style option:
-    #: BUGS.md "A stylelist naming one unknown colour for each of two y
-    #: prints its note once a plot; twoway prints it once each y" (open).
+    #: One unknown name for each of two y is noted once each y, as twoway
+    #: notes it (clwidth(bogus bogus): two copies), a stylelist option's
+    #: note keyed by its y (_dash_warn_once each_y, D80 batch 14).
     @pytest.mark.parametrize("key", sorted(
-        k for k in T["places"] if k.endswith("|area|two_y_list")
-        and "(bogus-bogus)" not in k))
+        k for k in T["places"] if k.endswith("|area|two_y_list")))
     def test_each_y_its_element(self, key):
         spec = key.split("|")[0]
         opt, value = spec[:-1].split("(", 1)

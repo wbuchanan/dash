@@ -29437,9 +29437,11 @@ class GlyphMapper:
             shown = ("* " + raw[1:].strip()) if raw.startswith("*") else word
             _dash_style_note(opt, shown, cls, cls=cls)
             if cls == "linewidth":
+                # Each y its own, as the class sentence (_dash_style_note).
                 _dash_warn_once(("scheme-class", cls, opt, shown, 0),
                                 f"dash: {cls} not found in scheme, default "
-                                "attributes used")
+                                "attributes used",
+                                each_y=opt in _DASH_STYLELIST_NOTE_OPTS)
         lines = [(opt, cls, [_dash_unquoted(w) for w in _dash_by_tokens(
                      str(options.get(opt, "") or "").strip())])
                  for opt, cls in self._CL_CONTOUR_OPTS]
