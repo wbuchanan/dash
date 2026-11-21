@@ -1,8 +1,8 @@
 {
   "_meta": {
     "born_date": "04 Nov 2026",
-    "dash_commit": "42fe692c618c823fbc804cc730c4f40d49172275",
-    "extracted": "20 Nov 2026 17:41:40",
+    "dash_commit": "a4e1749170ec36067c48f71e5e9b3a7c642be47a",
+    "extracted": "21 Nov 2026 06:52:28",
     "ledger": "test/fixtures/corpus_ledger.json",
     "rules": "test/fixtures/corpus_verdict_rules.json",
     "source": "scripts/extract_corpus_guard_truth.do",
@@ -42,7 +42,7 @@
         "stripped": []
       },
       "size_matched": true,
-      "ssim": 0.6899,
+      "ssim": 0.6871,
       "summary": "margins",
       "verdict": "Close"
     },
@@ -82,12 +82,13 @@
         "stripped": []
       },
       "size_matched": true,
-      "ssim": 0.7684,
+      "ssim": 0.7658,
       "summary": "margins",
       "verdict": "Close"
     },
     "help-axis_label_options-045ec53a": {
       "checks": [
+        "frame_aspect",
         "margins"
       ],
       "first_dash": null,
@@ -119,8 +120,8 @@
         "stripped": []
       },
       "size_matched": true,
-      "ssim": 0.8188,
-      "summary": "margins",
+      "ssim": 0.8081,
+      "summary": "margins, plot region shape",
       "verdict": "Close"
     },
     "help-axis_label_options-21f6f276": {
@@ -156,7 +157,7 @@
         "stripped": []
       },
       "size_matched": false,
-      "ssim": 0.875,
+      "ssim": 0.8732,
       "summary": "margins",
       "verdict": "Close"
     },
@@ -195,12 +196,13 @@
         "stripped": []
       },
       "size_matched": false,
-      "ssim": 0.6655,
+      "ssim": 0.6666,
       "summary": "margins",
       "verdict": "Close"
     },
     "help-graph_intro-724684a2": {
       "checks": [
+        "frame_aspect",
         "margins"
       ],
       "first_dash": null,
@@ -236,8 +238,8 @@
         ]
       },
       "size_matched": true,
-      "ssim": 0.7762,
-      "summary": "margins",
+      "ssim": 0.7612,
+      "summary": "margins, plot region shape",
       "verdict": "Close"
     },
     "help-graph_text-a2e86192": {
@@ -274,12 +276,13 @@
         "stripped": []
       },
       "size_matched": true,
-      "ssim": 0.8429,
+      "ssim": 0.836,
       "summary": "margins, plot region shape",
       "verdict": "Close"
     },
     "help-graph_twoway-30a8a3a3": {
       "checks": [
+        "frame_aspect",
         "margins"
       ],
       "first_dash": null,
@@ -311,8 +314,8 @@
         "stripped": []
       },
       "size_matched": true,
-      "ssim": 0.7962,
-      "summary": "margins",
+      "ssim": 0.7913,
+      "summary": "margins, plot region shape",
       "verdict": "Close"
     },
     "help-legend_options-50fe8709": {
@@ -393,7 +396,7 @@
         "stripped": []
       },
       "size_matched": true,
-      "ssim": 0.7186,
+      "ssim": 0.7181,
       "summary": "margins",
       "verdict": "Close"
     },
@@ -431,7 +434,7 @@
         "stripped": []
       },
       "size_matched": true,
-      "ssim": 0.5776,
+      "ssim": 0.5727,
       "summary": "margins, plot region shape",
       "verdict": "Close"
     },
@@ -470,7 +473,7 @@
         "stripped": []
       },
       "size_matched": true,
-      "ssim": 0.594,
+      "ssim": 0.5844,
       "summary": "margins",
       "verdict": "Close"
     },
@@ -507,7 +510,7 @@
         "stripped": []
       },
       "size_matched": true,
-      "ssim": 0.3617,
+      "ssim": 0.3568,
       "summary": "margins",
       "verdict": "Close"
     },
@@ -544,7 +547,7 @@
         "stripped": []
       },
       "size_matched": true,
-      "ssim": 0.7502,
+      "ssim": 0.7557,
       "summary": "margins",
       "verdict": "Close"
     },
@@ -620,7 +623,7 @@
         "stripped": []
       },
       "size_matched": true,
-      "ssim": 0.8218,
+      "ssim": 0.8186,
       "summary": "margins",
       "verdict": "Close"
     },
@@ -694,7 +697,7 @@
         "stripped": []
       },
       "size_matched": true,
-      "ssim": 0.8009,
+      "ssim": 0.8045,
       "summary": "margins",
       "verdict": "Close"
     },
@@ -731,7 +734,7 @@
         "stripped": []
       },
       "size_matched": true,
-      "ssim": 0.7635,
+      "ssim": 0.7588,
       "summary": "margins",
       "verdict": "Close"
     },
@@ -768,7 +771,7 @@
         "stripped": []
       },
       "size_matched": true,
-      "ssim": 0.7631,
+      "ssim": 0.7606,
       "summary": "margins",
       "verdict": "Close"
     },
@@ -807,7 +810,7 @@
         "stripped": []
       },
       "size_matched": true,
-      "ssim": 0.6849,
+      "ssim": 0.6871,
       "summary": "margins",
       "verdict": "Close"
     }
