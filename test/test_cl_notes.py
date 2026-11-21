@@ -316,3 +316,88 @@ class TestTheAdo:
         assert four <= set(drops.replace("`_dash_p_drops'", " ").split())
         pick = re.search(r"local _cl_unread ([^\n]*)", body).group(1).split()
         assert set(pick) == {o + "_unread" for o in _OPTS}
+
+
+# ===========================================================================
+# contourline's lines under colorlines or ccolors() (BUGS.md "contourline
+# under colorlines or ccolors() with a clwidths() word it cannot draw fails
+# to build its figure; twoway draws the line at its default width")
+# ===========================================================================
+
+#: The colour of contourline's two lines, lowest cut first, under each
+#: (lines rows, auto, scheme(s2color)).
+_LINE_COLOURS = {"colorlines": ("#0000ff", "#00ff00"),
+                 "ccolors": ("#ff0000", "#0000ff")}
+_LINE_OPTS = {"colorlines": {"colorlines": "colorlines"},
+              "ccolors": {"ccolors": "red blue"}, "plain": {}}
+_CL_RE = re.compile(r"\b(clwidths?|clpatterns?)\(([^)]*)\)")
+
+
+def _line_opts(row, mode):
+    """The plot options dash.ado writes for a lines row: clwidth() and
+    clpattern() are clwidths() and clpatterns() on contour."""
+    opts = dict(_LINE_OPTS[mode])
+    for name, value in _CL_RE.findall(row["cmd"]):
+        opts[name.rstrip("s") + "s"] = value
+    return opts
+
+
+def _line_rows(drawn_only=True):
+    out = []
+    for k in sorted(T["lines"]):
+        mode, _o, ptype = k.split("|")
+        row = T["lines"][k]
+        if ptype != "contourline" or row["rc"]:
+            continue
+        if drawn_only and mode == "plain":
+            continue
+        out.append(pytest.param(k, id=k))
+    return out
+
+
+#: twoway draws clwidths(*2 ...) at 34.56 SVG units, four times medium,
+#: where dash draws twice medium (17.28): not this entry's (reported).
+_LINE_WIDTH_APART = ("colorlines|clwidths(*2-thin)|contourline",
+                     "ccolors|clwidths(*2-thin)|contourline")
+
+
+class TestContourLineWidths:
+
+    @pytest.mark.parametrize("key", [p for p in _line_rows()
+                                     if p.values[0] not in _LINE_WIDTH_APART])
+    def test_each_line_as_twoway_draws_it(self, key):
+        """A word dash cannot draw (bogus, *abc, -1) is the line's default
+        width, medium; 0 and 1e400 draw no width; a number up to 10000 is
+        that width; under ccolors() too (twoway's exported SVG, 720 units
+        an inch: dash's pixels times 7.5)."""
+        mode = key.split("|")[0]
+        row = T["lines"][key]
+        _, widths = dr._dash_contour_line_style(
+            _line_opts(row, mode), list(_LINE_COLOURS[mode]), 2)
+        for colour, w in zip(_LINE_COLOURS[mode], widths):
+            [tw] = [float(s.split()[1]) for s in row["plot_strokes"]
+                    if s.split()[0] == colour]
+            got = dr.OptionTranslator.translate_lwidth(w) * 7.5
+            assert got == pytest.approx(tw, rel=1e-3, abs=0.01), (w, tw)
+
+    def test_a_width_past_the_bound_is_not_drawn_past_it(self):
+        """dash.ado refuses clwidths(20000) where twoway does (lines rows
+        rc 198); a spec that holds it draws the line at its default."""
+        _, widths = dr._dash_contour_line_style(
+            {"colorlines": "colorlines", "clwidths": "vthick 20000"},
+            ["#0000ff", "#00ff00"], 2)
+        assert widths == ["vthick", "medium"]
+
+
+class TestContourLinesBuild:
+
+    @pytest.mark.parametrize("key", _line_rows(drawn_only=False))
+    def test_twoways_notes_both_modes(self, key):
+        """The figure is built, saved and served, with twoway's notes."""
+        mode = key.split("|")[0]
+        row = T["lines"][key]
+        _, _, std_w, srv_w = tov._both(
+            [plot_for("contourline", _line_opts(row, mode))])
+        assert not [w for w in std_w + srv_w if "failed" in w], std_w
+        assert tsv._lines(std_w) == tsv._lines(srv_w) == sorted(
+            row["notes"]), std_w

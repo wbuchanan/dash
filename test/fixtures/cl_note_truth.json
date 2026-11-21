@@ -1,9 +1,9 @@
 {
  "_meta": {
   "born_date": "04 Nov 2026",
-  "dash_commit": "7079ff64a1f3f2c57267b6318379a1de1e784010",
-  "extracted": "21 Nov 2026 11:58:35",
-  "keys": "types: <option>|<type>; values: <option>|<value, blanks as ->|<type>; places: <option>|<type>|<place> (one, two_y, two_plots, by2 = by(foreign), by2_two_plots, by5 = by(rep78)) or <option(list), blanks as ->|<type>|two_y_list; order: <type>|<options joined by +> in the order typed, <type>|by2|<options>, or <type>|recast(<to>)|<option>",
+  "dash_commit": "d4d795a0bf6bc3a3427315414d96e8a30490eb54",
+  "extracted": "21 Nov 2026 12:35:56",
+  "keys": "types: <option>|<type>; values: <option>|<value, blanks as ->|<type>; places: <option>|<type>|<place> (one, two_y, two_plots, by2 = by(foreign), by2_two_plots, by5 = by(rep78)) or <option(list), blanks as ->|<type>|two_y_list; order: <type>|<options joined by +> in the order typed, <type>|by2|<options>, or <type>|recast(<to>)|<option>; lines: <colorlines, plain or ccolors>|<option, blanks as ->|<contour or contourline>, asked with scheme(s2color), with lwstyles and lpstyles (the view's per-line style names, - for none) and plot_strokes (the plot region's SVG lines, '<colour> <width>': count)",
   "notes": "every (note: line twoway prints, in order, as printed",
   "options": [
    "clcolor(bogus)",
@@ -77,6 +77,1270 @@
    "connected",
    "lfitci"
   ]
+ },
+ "lines": {
+  "ccolors|clpattern(bogus)|contourline": {
+   "cmd": "contourline mpg weight length, ccolors(red blue) clpattern(bogus) scheme(s2color)",
+   "lpstyles": [
+    "solid",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "-"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#0000ff 8.64": 270,
+    "#eaf2f3 8.64": 4,
+    "#ff0000 8.64": 434
+   },
+   "rc": 0
+  },
+  "ccolors|clpatterns(bogus-dash)|contourline": {
+   "cmd": "contourline mpg weight length, ccolors(red blue) clpatterns(bogus dash) scheme(s2color)",
+   "lpstyles": [
+    "solid",
+    "dash"
+   ],
+   "lwstyles": [
+    "-",
+    "-"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#0000ff 8.64": 303,
+    "#eaf2f3 8.64": 4,
+    "#ff0000 8.64": 429
+   },
+   "rc": 0
+  },
+  "ccolors|clpatterns(dash-bogus)|contourline": {
+   "cmd": "contourline mpg weight length, ccolors(red blue) clpatterns(dash bogus) scheme(s2color)",
+   "lpstyles": [
+    "dash",
+    "solid"
+   ],
+   "lwstyles": [
+    "-",
+    "-"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#0000ff 8.64": 303,
+    "#eaf2f3 8.64": 4,
+    "#ff0000 8.64": 437
+   },
+   "rc": 0
+  },
+  "ccolors|clwidth(bogus)|contourline": {
+   "cmd": "contourline mpg weight length, ccolors(red blue) clwidth(bogus) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "-"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#0000ff 8.64": 270,
+    "#eaf2f3 8.64": 4,
+    "#ff0000 8.64": 434
+   },
+   "rc": 0
+  },
+  "ccolors|clwidths(*2-thin)|contourline": {
+   "cmd": "contourline mpg weight length, ccolors(red blue) clwidths(*2 thin) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "thin"
+   ],
+   "message": "",
+   "notes": [],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#0000ff 5.76": 303,
+    "#eaf2f3 8.64": 4,
+    "#ff0000 34.56": 429
+   },
+   "rc": 0
+  },
+  "ccolors|clwidths(*abc-thin)|contourline": {
+   "cmd": "contourline mpg weight length, ccolors(red blue) clwidths(*abc thin) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "thin"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style *abc not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style *abc not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style *abc not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#0000ff 5.76": 303,
+    "#eaf2f3 8.64": 4,
+    "#ff0000 8.64": 437
+   },
+   "rc": 0
+  },
+  "ccolors|clwidths(-1-thin)|contourline": {
+   "cmd": "contourline mpg weight length, ccolors(red blue) clwidths(-1 thin) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "thin"
+   ],
+   "message": "",
+   "notes": [],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#0000ff 5.76": 303,
+    "#eaf2f3 8.64": 4,
+    "#ff0000 8.64": 429
+   },
+   "rc": 0
+  },
+  "ccolors|clwidths(1e400-thin)|contourline": {
+   "cmd": "contourline mpg weight length, ccolors(red blue) clwidths(1e400 thin) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "thin"
+   ],
+   "message": "",
+   "notes": [],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#0000ff 5.76": 303,
+    "#eaf2f3 8.64": 4,
+    "#ff0000 0.00": 437
+   },
+   "rc": 0
+  },
+  "ccolors|clwidths(bogus)|contourline": {
+   "cmd": "contourline mpg weight length, ccolors(red blue) clwidths(bogus) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "-"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#0000ff 8.64": 270,
+    "#eaf2f3 8.64": 4,
+    "#ff0000 8.64": 434
+   },
+   "rc": 0
+  },
+  "ccolors|clwidths(bogus-thick)|contour": {
+   "cmd": "contour mpg weight length, ccolors(red blue green) clwidths(bogus thick) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "thick"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "ccolors|clwidths(bogus-thick)|contourline": {
+   "cmd": "contourline mpg weight length, ccolors(red blue) clwidths(bogus thick) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "thick"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#0000ff 23.04": 303,
+    "#eaf2f3 8.64": 4,
+    "#ff0000 8.64": 437
+   },
+   "rc": 0
+  },
+  "ccolors|clwidths(thick-bogus)|contourline": {
+   "cmd": "contourline mpg weight length, ccolors(red blue) clwidths(thick bogus) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "thick",
+    "-"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#0000ff 8.64": 303,
+    "#eaf2f3 8.64": 4,
+    "#ff0000 23.04": 437
+   },
+   "rc": 0
+  },
+  "ccolors|clwidths(vthick-20000)|contour": {
+   "cmd": "contour mpg weight length, ccolors(red blue green) clwidths(vthick 20000) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "vthick",
+    "-"
+   ],
+   "message": "",
+   "notes": [],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "ccolors|clwidths(vthick-20000)|contourline": {
+   "cmd": "contourline mpg weight length, ccolors(red blue) clwidths(vthick 20000) scheme(s2color)",
+   "lpstyles": [],
+   "lwstyles": [],
+   "message": "clinepenwidth must be between -1.000 and  1.0e+04",
+   "notes": [],
+   "plot_strokes": {},
+   "rc": 198
+  },
+  "colorlines|clpattern(bogus)|contourline": {
+   "cmd": "contourline mpg weight length, colorlines clpattern(bogus) scheme(s2color)",
+   "lpstyles": [
+    "solid",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "-"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#0000ff 8.64": 426,
+    "#00ff00 8.64": 270,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "colorlines|clpatterns(bogus-dash)|contourline": {
+   "cmd": "contourline mpg weight length, colorlines clpatterns(bogus dash) scheme(s2color)",
+   "lpstyles": [
+    "solid",
+    "dash"
+   ],
+   "lwstyles": [
+    "-",
+    "-"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#0000ff 8.64": 437,
+    "#00ff00 8.64": 303,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "colorlines|clpatterns(dash-bogus)|contourline": {
+   "cmd": "contourline mpg weight length, colorlines clpatterns(dash bogus) scheme(s2color)",
+   "lpstyles": [
+    "dash",
+    "solid"
+   ],
+   "lwstyles": [
+    "-",
+    "-"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#0000ff 8.64": 434,
+    "#00ff00 8.64": 270,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "colorlines|clwidth(bogus)|contourline": {
+   "cmd": "contourline mpg weight length, colorlines clwidth(bogus) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "-"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#0000ff 8.64": 437,
+    "#00ff00 8.64": 303,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "colorlines|clwidths(*2-thin)|contourline": {
+   "cmd": "contourline mpg weight length, colorlines clwidths(*2 thin) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "thin"
+   ],
+   "message": "",
+   "notes": [],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#0000ff 34.56": 437,
+    "#00ff00 5.76": 303,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "colorlines|clwidths(*abc-thin)|contourline": {
+   "cmd": "contourline mpg weight length, colorlines clwidths(*abc thin) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "thin"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style *abc not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style *abc not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style *abc not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#0000ff 8.64": 429,
+    "#00ff00 5.76": 303,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "colorlines|clwidths(-1-thin)|contourline": {
+   "cmd": "contourline mpg weight length, colorlines clwidths(-1 thin) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "thin"
+   ],
+   "message": "",
+   "notes": [],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#0000ff 8.64": 429,
+    "#00ff00 5.76": 303,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "colorlines|clwidths(-2-thin)|contourline": {
+   "cmd": "contourline mpg weight length, colorlines clwidths(-2 thin) scheme(s2color)",
+   "lpstyles": [],
+   "lwstyles": [],
+   "message": "clinepenwidth must be between -1.000 and  1.0e+04",
+   "notes": [],
+   "plot_strokes": {},
+   "rc": 198
+  },
+  "colorlines|clwidths(0-thin)|contourline": {
+   "cmd": "contourline mpg weight length, colorlines clwidths(0 thin) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "thin"
+   ],
+   "message": "",
+   "notes": [],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#0000ff 0.00": 437,
+    "#00ff00 5.76": 303,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "colorlines|clwidths(10000-thin)|contourline": {
+   "cmd": "contourline mpg weight length, colorlines clwidths(10000 thin) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "thin"
+   ],
+   "message": "",
+   "notes": [],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#0000ff 287991.00": 434,
+    "#00ff00 5.76": 270,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "colorlines|clwidths(10001-thin)|contourline": {
+   "cmd": "contourline mpg weight length, colorlines clwidths(10001 thin) scheme(s2color)",
+   "lpstyles": [],
+   "lwstyles": [],
+   "message": "clinepenwidth must be between -1.000 and  1.0e+04",
+   "notes": [],
+   "plot_strokes": {},
+   "rc": 198
+  },
+  "colorlines|clwidths(1e400-thin)|contourline": {
+   "cmd": "contourline mpg weight length, colorlines clwidths(1e400 thin) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "thin"
+   ],
+   "message": "",
+   "notes": [],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#0000ff 0.00": 429,
+    "#00ff00 5.76": 303,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "colorlines|clwidths(bogus)|contourline": {
+   "cmd": "contourline mpg weight length, colorlines clwidths(bogus) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "-"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#0000ff 8.64": 434,
+    "#00ff00 8.64": 270,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "colorlines|clwidths(bogus-thick)|contour": {
+   "cmd": "contour mpg weight length, colorlines clwidths(bogus thick) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "thick"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "colorlines|clwidths(bogus-thick)|contourline": {
+   "cmd": "contourline mpg weight length, colorlines clwidths(bogus thick) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "thick"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#0000ff 8.64": 437,
+    "#00ff00 23.04": 303,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "colorlines|clwidths(thick-bogus)|contourline": {
+   "cmd": "contourline mpg weight length, colorlines clwidths(thick bogus) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "thick",
+    "-"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#0000ff 23.04": 429,
+    "#00ff00 8.64": 303,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "colorlines|clwidths(vthick-20000)|contour": {
+   "cmd": "contour mpg weight length, colorlines clwidths(vthick 20000) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "vthick",
+    "-"
+   ],
+   "message": "",
+   "notes": [],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "colorlines|clwidths(vthick-20000)|contourline": {
+   "cmd": "contourline mpg weight length, colorlines clwidths(vthick 20000) scheme(s2color)",
+   "lpstyles": [],
+   "lwstyles": [],
+   "message": "clinepenwidth must be between -1.000 and  1.0e+04",
+   "notes": [],
+   "plot_strokes": {},
+   "rc": 198
+  },
+  "colorlines|clwidths(vthick-thin)|contourline": {
+   "cmd": "contourline mpg weight length, colorlines clwidths(vthick thin) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "vthick",
+    "thin"
+   ],
+   "message": "",
+   "notes": [],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#0000ff 40.32": 426,
+    "#00ff00 5.76": 270,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "colorlines|none|contourline": {
+   "cmd": "contourline mpg weight length, colorlines scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "-"
+   ],
+   "message": "",
+   "notes": [],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#0000ff 8.64": 429,
+    "#00ff00 8.64": 303,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "plain|clpattern(bogus)|contour": {
+   "cmd": "contour mpg weight length, clpattern(bogus) scheme(s2color)",
+   "lpstyles": [
+    "solid",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "-"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "plain|clpattern(bogus)|contourline": {
+   "cmd": "contourline mpg weight length, clpattern(bogus) scheme(s2color)",
+   "lpstyles": [
+    "solid",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "-"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "plot_strokes": {
+    "#000000 5.76": 716,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "plain|clpatterns(bogus-dash)|contour": {
+   "cmd": "contour mpg weight length, clpatterns(bogus dash) scheme(s2color)",
+   "lpstyles": [
+    "solid",
+    "dash"
+   ],
+   "lwstyles": [
+    "-",
+    "-"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "plain|clpatterns(bogus-dash)|contourline": {
+   "cmd": "contourline mpg weight length, clpatterns(bogus dash) scheme(s2color)",
+   "lpstyles": [
+    "solid",
+    "dash"
+   ],
+   "lwstyles": [
+    "-",
+    "-"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "plot_strokes": {
+    "#000000 5.76": 744,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "plain|clpatterns(dash-bogus)|contour": {
+   "cmd": "contour mpg weight length, clpatterns(dash bogus) scheme(s2color)",
+   "lpstyles": [
+    "dash",
+    "solid"
+   ],
+   "lwstyles": [
+    "-",
+    "-"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "plain|clpatterns(dash-bogus)|contourline": {
+   "cmd": "contourline mpg weight length, clpatterns(dash bogus) scheme(s2color)",
+   "lpstyles": [
+    "dash",
+    "solid"
+   ],
+   "lwstyles": [
+    "-",
+    "-"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "plot_strokes": {
+    "#000000 5.76": 708,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "plain|clwidth(bogus)|contour": {
+   "cmd": "contour mpg weight length, clwidth(bogus) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "-"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "plain|clwidth(bogus)|contourline": {
+   "cmd": "contourline mpg weight length, clwidth(bogus) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "-"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "plot_strokes": {
+    "#000000 5.76": 708,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "plain|clwidths(*2-thin)|contour": {
+   "cmd": "contour mpg weight length, clwidths(*2 thin) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "thin"
+   ],
+   "message": "",
+   "notes": [],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "plain|clwidths(*2-thin)|contourline": {
+   "cmd": "contourline mpg weight length, clwidths(*2 thin) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "thin"
+   ],
+   "message": "",
+   "notes": [],
+   "plot_strokes": {
+    "#000000 5.76": 708,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "plain|clwidths(*abc-thin)|contour": {
+   "cmd": "contour mpg weight length, clwidths(*abc thin) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "thin"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style *abc not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style *abc not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style *abc not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "plain|clwidths(*abc-thin)|contourline": {
+   "cmd": "contourline mpg weight length, clwidths(*abc thin) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "thin"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style *abc not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style *abc not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style *abc not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "plot_strokes": {
+    "#000000 5.76": 752,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "plain|clwidths(-1-thin)|contour": {
+   "cmd": "contour mpg weight length, clwidths(-1 thin) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "thin"
+   ],
+   "message": "",
+   "notes": [],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "plain|clwidths(-1-thin)|contourline": {
+   "cmd": "contourline mpg weight length, clwidths(-1 thin) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "thin"
+   ],
+   "message": "",
+   "notes": [],
+   "plot_strokes": {
+    "#000000 5.76": 744,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "plain|clwidths(1e400-thin)|contour": {
+   "cmd": "contour mpg weight length, clwidths(1e400 thin) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "thin"
+   ],
+   "message": "",
+   "notes": [],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "plain|clwidths(1e400-thin)|contourline": {
+   "cmd": "contourline mpg weight length, clwidths(1e400 thin) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "thin"
+   ],
+   "message": "",
+   "notes": [],
+   "plot_strokes": {
+    "#000000 5.76": 708,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "plain|clwidths(bogus)|contour": {
+   "cmd": "contour mpg weight length, clwidths(bogus) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "-"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "plain|clwidths(bogus)|contourline": {
+   "cmd": "contourline mpg weight length, clwidths(bogus) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "-"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "plot_strokes": {
+    "#000000 5.76": 716,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "plain|clwidths(bogus-thick)|contour": {
+   "cmd": "contour mpg weight length, clwidths(bogus thick) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "thick"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "plain|clwidths(bogus-thick)|contourline": {
+   "cmd": "contourline mpg weight length, clwidths(bogus thick) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "thick"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "plot_strokes": {
+    "#000000 5.76": 752,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "plain|clwidths(thick-bogus)|contour": {
+   "cmd": "contour mpg weight length, clwidths(thick bogus) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "thick",
+    "-"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "plain|clwidths(thick-bogus)|contourline": {
+   "cmd": "contourline mpg weight length, clwidths(thick bogus) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "thick",
+    "-"
+   ],
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "plot_strokes": {
+    "#000000 5.76": 744,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "plain|clwidths(vthick-20000)|contour": {
+   "cmd": "contour mpg weight length, clwidths(vthick 20000) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "vthick",
+    "-"
+   ],
+   "message": "",
+   "notes": [],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "plain|clwidths(vthick-20000)|contourline": {
+   "cmd": "contourline mpg weight length, clwidths(vthick 20000) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "vthick",
+    "-"
+   ],
+   "message": "",
+   "notes": [],
+   "plot_strokes": {
+    "#000000 5.76": 752,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  }
  },
  "order": {
   "area|by2|lwidth+clwidth": {

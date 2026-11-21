@@ -981,6 +981,79 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w49_run' {
     _w49_done S3B14-cl-1 "`q14_n' commands note the connecting-line options off the line types as twoway"
 
     // ------------------------------------------------------------
+    // S3B14-cl-2 (D80 batch 14, BUGS.md "contourline under colorlines or
+    // ccolors() with a clwidths() word it cannot draw fails to build its
+    // figure; twoway draws the line at its default width"): on
+    // contourline under colorlines or ccolors() a clwidths() word twoway
+    // cannot read is noted three times and drawn at the default, -1 and
+    // 1e400 are silent, and a number outside -1 .. 10000 is refused,
+    // "clinepenwidth must be between -1.000 and  1.0e+04", r(198), where
+    // without either, or on contour, it is never read (cl_note_truth.json
+    // lines).  Each command's rc is twoway's, a refusal in its words,
+    // and a drawn graph's note lines twoway's lines as often, saved and
+    // served; twoway draws its graph, graphics off.
+    // ------------------------------------------------------------
+    local q14_ls = c(linesize)
+    local q14_gr = c(graphics)
+    set linesize 255
+    set graphics off
+    local q142_n 0
+    sysuse auto, clear
+    foreach q14 in ///
+        `"contourline mpg weight length, colorlines clwidth(bogus)"' ///
+        `"contourline mpg weight length, colorlines clwidths(thick bogus)"' ///
+        `"contourline mpg weight length, colorlines clwidths(-1 thin)"' ///
+        `"contourline mpg weight length, colorlines clwidths(*abc thin)"' ///
+        `"contourline mpg weight length, colorlines clwidths(1e400 thin)"' ///
+        `"contourline mpg weight length, colorlines clwidths(10000 thin)"' ///
+        `"contourline mpg weight length, colorlines clwidths(vthick 20000)"' ///
+        `"contourline mpg weight length, colorlines clwidths(-2 thin)"' ///
+        `"contourline mpg weight length, ccolors(red blue) clwidths(10001 thin)"' ///
+        `"contourline mpg weight length, ccolors(red blue) clwidths(bogus thick)"' ///
+        `"contourline mpg weight length, clwidths(vthick 20000)"' ///
+        `"contour mpg weight length, ccolors(red blue green) clwidths(vthick 20000)"' ///
+        `"contourline mpg weight length, colorlines clpatterns(dash bogus)"' {
+        local ++q142_n
+        foreach q14p in twoway dash serve {
+            capture erase "`q1log'"
+            quietly log using "`q1log'", text replace name(_q49)
+            if "`q14p'" == "twoway" capture noisily twoway `q14' name(q49tw, replace)
+            else if "`q14p'" == "dash" capture noisily dash `q14' saving("`w49_work'/q4902_1.html", replace)
+            else {
+                capture noisily dash `q14' name(s3b14)
+                if !_rc capture noisily dash build, saving("`w49_work'/q4902_8.py", replace) server
+            }
+            local q14rc = _rc
+            quietly log close _q49
+            capture graph drop q49tw
+            capture dash clear
+            // A log with no line is 0 x 0, which select() refuses: one
+            // blank line is joined to it.
+            mata: _q14l = strtrim(cat(st_local("q1log")) \ "")
+            mata: _q14l = select(_q14l, substr(_q14l, 1, 6) :== "(note:")
+            cert_log_has "`q1log'", needle("clinepenwidth must be between -1.000 and  1.0e+04")
+            local q14m = r(found)
+            if "`q14p'" == "twoway" {
+                mata: _q14tw = _q14l
+                mata: st_local("q14k", strofreal(rows(_q14tw)))
+                local q14trc `q14rc'
+                local q14tm `q14m'
+                continue
+            }
+            mata: st_local("q14n", strofreal(rows(_q14l)))
+            local q14ok 0
+            if `q14n' == `q14k' & `q14n' == 0 local q14ok 1
+            if `q14n' == `q14k' & `q14n' > 0 mata: st_local("q14ok", strofreal(sort(_q14l, 1) == sort(_q14tw, 1)))
+            cert_log_has "`q1log'", needle("failed to build figure")
+            _w49_expect S3B14-cl-2 "(`q14rc' == `q14trc' & `q14m' == `q14tm' & `q14ok' & !r(found))" `"`q14p' `q14': r(`q14rc') (twoway r(`q14trc')), twoway's refusal `q14m' (`q14tm'), `q14n' note lines (twoway `q14k'), the same lines `q14ok', build failed `r(found)'"'
+        }
+    }
+    capture mata: mata drop _q14l _q14tw
+    set linesize `q14_ls'
+    set graphics `q14_gr'
+    _w49_done S3B14-cl-2 "`q142_n' contourline width commands drawn, noted or refused as twoway"
+
+    // ------------------------------------------------------------
     // S3B14-title-1 (D80 batch 14, BUGS.md "by(, title(T, position(13)))
     // prints no note; twoway prints its clockdir note twice"): by()'s own
     // title(), subtitle(), note(), caption() and edge titles note a

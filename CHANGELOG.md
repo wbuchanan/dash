@@ -1484,6 +1484,12 @@ and now matches Stata.
   where they are `clwidths()` and `clpatterns()`, each word twoway cannot
   read three times. dash dropped them there in silence. `clwidth(-1)` and
   `clwidth(20000)` stay silent there, as in twoway.
+- Fixed (D80 batch 14): `contourline` under `colorlines` or `ccolors()`
+  with a `clwidths()` (or `clwidth()`) word dash could not read -- an
+  unknown name, `*abc`, -1, or a number past 10000 -- stopped with "failed
+  to build figure"; it now draws that line at its default width, as
+  twoway does, and refuses a number outside -1 to 10000 in twoway's words,
+  r(198). `clwidths()` now sets the lines' widths under `ccolors()` too.
 - Fixed (D80 batch 14): a stylelist option's note is printed once each y
   whose element twoway cannot read, as twoway prints it --
   `mcolor(bogus bogus bogus)` on three y six times, `mcolor(bogus ...)` six,

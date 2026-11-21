@@ -3466,6 +3466,23 @@ program define _dash_contour_check, sclass
             exit 198
         }
     }
+    // D80 batch 14 (test/fixtures/cl_note_truth.json lines): on
+    // contourline under colorlines or ccolors() twoway draws each line at
+    // its clwidths() word and refuses a number outside -1 .. 1e4 there,
+    // "clinepenwidth must be between -1.000 and  1.0e+04", r(198)
+    // (clwidths(vthick 20000), (-2 thin), 1e4 + 1); 1e400, which Stata
+    // reads as missing, is drawn at no width, and a number is never
+    // evaluated without colorlines or ccolors() or on contour (rc 0).
+    // The words are read by value, as numbers or not at all.
+    if "`own'" == "contourline" {
+        mata: _zw = strtoreal(tokens(st_global("s(clwidths)")))
+        mata: st_local("_zv", strofreal((st_global("s(colorlines)") != "" | st_global("s(ccolors)") != "") & any(((_zw :< -1) :| (_zw :> 1e4)) :& (_zw :< .))))
+        capture mata: mata drop _zw
+        if `_zv' {
+            display as error "clinepenwidth must be between -1.000 and  1.0e+04"
+            exit 198
+        }
+    }
 end
 
 // ================================================================

@@ -35243,9 +35243,17 @@ def _dash_contour_line_style(options, colours, n_cuts):
 
     twoway draws every line black and thin unless ``colorlines`` or
     ``ccolors()`` is given; then line i takes level i's colour (*colours*,
-    lowest first) at medium width, and under ``colorlines`` the i-th
-    ``clwidths()`` width.  clpatterns() changes no line (measured), and
-    clwidths() none without colorlines.
+    lowest first) at medium width, or the i-th ``clwidths()`` width.
+    clpatterns() changes no line (measured), and clwidths() none without
+    colorlines or ccolors().
+
+    D80 batch 14 (test/fixtures/cl_note_truth.json lines): under either,
+    a word dash cannot draw -- a name twoway does not know (its note is
+    _cl_unread_notes's), ``*abc``, -1 -- is the line's default, medium, as
+    twoway draws it; 0 and 1e400 draw no width, a number up to 10000 that
+    width (dash.ado refuses one past -1 .. 10000 there, as twoway does).
+    Every word went to translate_lwidth, so one it could not read stopped
+    the figure ("failed to build figure"), and ccolors() drew no width.
     """
     opts = options or {}
     n = max(int(n_cuts), 0)
@@ -35254,10 +35262,14 @@ def _dash_contour_line_style(options, colours, n_cuts):
     if not per_level:
         return ["#000000"] * n, ["thin"] * n
     widths = ["medium"] * n
-    if str(opts.get("colorlines", "") or "").strip():
-        given = _dash_by_tokens(str(opts.get("clwidths", "") or "").strip())
-        for i, w in enumerate(given[:n]):
-            widths[i] = _dash_unquoted(w)
+    given = _dash_by_tokens(str(opts.get("clwidths", "") or "").strip())
+    for i, w in enumerate(given[:n]):
+        w = _dash_unquoted(w)
+        try:
+            OptionTranslator.translate_lwidth(w)
+        except (ValueError, TypeError, OverflowError):
+            continue
+        widths[i] = w
     return [colours[min(i, len(colours) - 1)] for i in range(n)], widths
 
 

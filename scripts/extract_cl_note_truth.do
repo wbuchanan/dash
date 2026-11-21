@@ -22,7 +22,11 @@
 *!           by(foreign) and by(rep78); a stylelist over two y;
 *!   order   the four beside other options' notes on one plot, under
 *!           by(foreign) and recast(), and on contour with levels() and
-*!           contourline's own line options.
+*!           contourline's own line options;
+*!   lines   contour's and contourline's clwidths() and clpatterns() with
+*!           words twoway cannot read, under colorlines, ccolors() and
+*!           neither: the notes, the drawn lines' style names and the SVG
+*!           strokes.
 *!
 *! For each probe: the command, twoway's rc, its first error line when it
 *! refuses, and every "(note:" line it prints, in order, as printed (a
@@ -231,11 +235,74 @@ _zc_probe order contourline|colorlines|clpattern contourline gz gy gx, colorline
 _zc_probe order contourline|clwidths(thick)|clwidth contourline gz gy gx, clwidths(thick) clwidth(bogus)
 _zc_probe order contourline|colorlines|clwidth contourline gz gy gx, colorlines clwidth(bogus)
 
+* ---- lines: contour's and contourline's own clwidths() and clpatterns()
+* (which clwidth() and clpattern() abbreviate there) with words twoway
+* cannot read, a mix of good and bad words, numbers out of range, under
+* colorlines and ccolors() and without, on auto as extract_contour_truth.do
+* asks them (z = mpg, y = weight, x = length, scheme(s2color), so its SVG
+* widths read as there: thin 5.76, medium 8.64, vthick 40.32).  A drawn
+* graph's line width and pattern style names (the view's lwstyles and
+* lpstyles) and its plot region's SVG strokes are kept beside the notes.
+capture program drop _zl_probe
+program define _zl_probe
+    gettoken id 0 : 0
+    local cmd `"`0'"'
+    _zc_probe lines `id' `cmd' scheme(s2color)
+    local n ${ZC_N}
+    global ZL_LW_`n' ""
+    global ZL_LP_`n' ""
+    if ${ZC_RC_`n'} exit
+    capture graph drop zl
+    quietly twoway `cmd' scheme(s2color) name(zl)
+    local vv "`.zl.contour_view'"
+    if "`vv'" == "" local vv "`.zl.contourline_view'"
+    if "`vv'" == "" exit
+    local v ".zl.`vv'"
+    local L = 0`.`v'.style.levels.val'
+    local lw ""
+    local lp ""
+    forvalues k = 1/`=`L'-1' {
+        local w "`.`v'.style.lwstyles[`k'].stylename'"
+        local q "`.`v'.style.lpstyles[`k'].stylename'"
+        local lw "`lw' `=cond("`w'" == "", "-", "`w'")'"
+        local lp "`lp' `=cond("`q'" == "", "-", "`q'")'"
+    }
+    global ZL_LW_`n' "`lw'"
+    global ZL_LP_`n' "`lp'"
+    quietly graph export "${ZC_WORK}/l`n'.svg", as(svg) replace
+    capture graph drop zl
+end
+local zl "contourline mpg weight length,"
+local zf "contour mpg weight length,"
+foreach o in "clwidth(bogus)" "clwidths(bogus)" "clwidths(bogus thick)" ///
+    "clwidths(thick bogus)" "clwidths(vthick 20000)" "clwidths(-1 thin)" ///
+    "clwidths(*abc thin)" "clwidths(1e400 thin)" "clwidths(*2 thin)" ///
+    "clpattern(bogus)" "clpatterns(dash bogus)" "clpatterns(bogus dash)" {
+    local id : subinstr local o " " "-", all
+    _zl_probe colorlines|`id'|contourline `zl' colorlines `o'
+    _zl_probe plain|`id'|contourline `zl' `o'
+    _zl_probe ccolors|`id'|contourline `zl' ccolors(red blue) `o'
+    _zl_probe plain|`id'|contour `zf' `o'
+}
+_zl_probe colorlines|none|contourline `zl' colorlines
+* the bounds of a width number where the lines take clwidths()
+foreach o in "clwidths(-2 thin)" "clwidths(10000 thin)" "clwidths(10001 thin)" "clwidths(0 thin)" {
+    local id : subinstr local o " " "-", all
+    _zl_probe colorlines|`id'|contourline `zl' colorlines `o'
+}
+foreach o in "clwidths(vthick 20000)" "clwidths(bogus thick)" {
+    local id : subinstr local o " " "-", all
+    _zl_probe colorlines|`id'|contour `zf' colorlines `o'
+    _zl_probe ccolors|`id'|contour `zf' ccolors(red blue green) `o'
+}
+_zl_probe colorlines|clwidths(vthick-thin)|contourline `zl' colorlines clwidths(vthick thin)
+
 capture graph drop _all
 
 python:
 import json
 import os
+import re
 from sfi import Macro
 
 
@@ -264,8 +331,30 @@ def first_error(lines):
     return ""
 
 
+_STROKE = re.compile(r'<line [^>]*style="stroke:(#[0-9A-Fa-f]{6});'
+                     r'stroke-width:([\d.]+)"')
+
+
+def svg_strokes(path):
+    """``{"<colour> <width>": count}`` of the plot region's lines in a
+    graph's SVG (the text before the x title, as
+    extract_contour_truth.do's zd_svg reads it); {} with no file."""
+    try:
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            txt = fh.read()
+        os.remove(path)
+    except OSError:
+        return {}
+    head = txt.partition("Length (in.)</text>")[0]
+    out = {}
+    for c, w in _STROKE.findall(head):
+        k = "%s %s" % (c.lower(), w)
+        out[k] = out.get(k, 0) + 1
+    return out
+
+
 work = G("ZC_WORK")
-out = {"types": {}, "values": {}, "places": {}, "order": {}}
+out = {"types": {}, "values": {}, "places": {}, "order": {}, "lines": {}}
 for q in range(1, int(G("ZC_N")) + 1):
     path = os.path.join(work, "p%d.log" % q)
     lines = lines_of(path)
@@ -273,6 +362,10 @@ for q in range(1, int(G("ZC_N")) + 1):
     row = {"cmd": G("ZC_C_%d" % q).strip(), "rc": rc,
            "message": first_error(lines) if rc else "",
            "notes": [s for s in lines if s.startswith("(note:")]}
+    if G("ZC_S_%d" % q) == "lines":
+        row["lwstyles"] = (G("ZL_LW_%d" % q) or "").split()
+        row["lpstyles"] = (G("ZL_LP_%d" % q) or "").split()
+        row["plot_strokes"] = svg_strokes(os.path.join(work, "l%d.svg" % q))
     out[G("ZC_S_%d" % q)][G("ZC_K_%d" % q)] = row
     try:
         os.remove(path)
@@ -299,7 +392,13 @@ out["_meta"] = {"stata_version": G("ZC_VERSION"), "born_date": G("ZC_BORN"),
                         "->|<type>|two_y_list; order: <type>|<options "
                         "joined by +> in the order typed, "
                         "<type>|by2|<options>, or "
-                        "<type>|recast(<to>)|<option>",
+                        "<type>|recast(<to>)|<option>; lines: "
+                        "<colorlines, plain or ccolors>|<option, blanks as "
+                        "->|<contour or contourline>, asked with "
+                        "scheme(s2color), with lwstyles and lpstyles (the "
+                        "view's per-line style names, - for none) and "
+                        "plot_strokes (the plot region's SVG lines, "
+                        "'<colour> <width>': count)",
                 "notes": "every (note: line twoway prints, in order, "
                          "as printed"}
 with open(G("ZC_OUT"), "w", encoding="utf-8") as fh:
