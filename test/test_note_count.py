@@ -271,3 +271,67 @@ class TestStylelistEachY:
         dr._dash_reset_notes()
         assert len(caught) == 3, [str(w.message) for w in caught]
         assert getattr(dr._DASH_NOTE_PLACE, "y", None) is None
+
+
+# ===========================================================================
+# Entry 2: a text box's colours, each text box its own, box or no box
+# ===========================================================================
+
+#: legend(title()) is the legend's text box, drawn by the legend's code
+#: and not by these readers; by(rep78) needs rep78, which the test data
+#: does not hold (test_option_validation.cscript S3B14-cn-2 runs both).
+def _tb_cases():
+    out = []
+    for sec in ("textbox", "bytext"):
+        for k in sorted(T[sec]):
+            if k.startswith("legend(") or k.endswith("|by5"):
+                continue
+            out.append(pytest.param(sec, k, id="%s-%s" % (sec, k)))
+    return out
+
+
+class TestTextBoxColours:
+
+    @pytest.mark.parametrize("sec, key", _tb_cases())
+    def test_twoways_count(self, sec, key):
+        plots, go = _tb_row(sec, key)
+        warns = _saved(plots, go)
+        assert tsv._lines(warns) == sorted(T[sec][key]["notes"]), warns
+
+    @pytest.mark.parametrize("sec, key", (
+        ("textbox", "title(T,noboxbcolor(bogus))|one"),
+        ("textbox", "xtitle(X,lcolor(bogus))ytitle(Y,lcolor(bogus))|by2"),
+        ("textbox", "subtitle(S,bcolor(bogus))|by2"),
+        ("bytext", "title(T,color(bogus))+title(U,color(bogus))|by2")))
+    def test_served_as_saved(self, sec, key):
+        plots, go = _tb_row(sec, key)
+        _, _, std_w, srv_w = tov._both(plots, go)
+        assert tsv._lines(std_w) == tsv._lines(srv_w) == sorted(
+            T[sec][key]["notes"])
+
+    def test_the_counts_are_the_fixture(self):
+        """_DASH_TEXTBOX_COLOUR_NOTES holds twoway's count for each text
+        box colour (textbox title(T,<sub>(bogus))|one)."""
+        X = T["textbox"]
+        rows = dict(dr._DASH_TEXTBOX_COLOUR_NOTES)
+        assert set(rows) == {"color", "fcolor", "lcolor", "bcolor"}
+        assert rows["bcolor"] == len(X["subtitle(S,bcolor(bogus))|one"]
+                                     ["notes"])
+        assert rows["fcolor"] == len(X["subtitle(S,fcolor(bogus))|one"]
+                                     ["notes"])
+        assert rows["lcolor"] == len(X["title(T,lcolor(bogus))|one"]
+                                     ["notes"])
+        assert rows["color"] == len(X["xtitle(X,color(bogus))|one"]["notes"])
+
+    def test_each_text_box_its_own_key(self):
+        """_dash_textbox_colour_notes notes each colour on its text box's
+        key, so two text boxes naming one colour print each one's."""
+        dr._dash_reset_notes()
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            for box in ("title", "subtitle"):
+                dr._dash_textbox_colour_notes(
+                    box, {"bcolor": "bogus", "lcolor": "red"})
+            dr._dash_textbox_colour_notes("title", {"bcolor": "bogus"})
+        dr._dash_reset_notes()
+        assert len(caught) == 4, [str(w.message) for w in caught]

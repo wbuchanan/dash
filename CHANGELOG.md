@@ -1492,6 +1492,14 @@ and now matches Stata.
   style a plot reads, `pstyle()` too; `lalign()`, `mlalign()` and `p()`,
   which style the whole plot, stay once a plot.  dash printed a plot's
   notes once whatever its y.
+- Fixed (D80 batch 14): a text box's unknown colour is noted as twoway
+  notes it, with or without `box`: `color()`, `fcolor()` and `lcolor()`
+  once, `bcolor()` twice, each text box its own -- `title()`,
+  `subtitle()`, `note()`, `caption()`, `xtitle()`, `ytitle()` and by()'s
+  own -- once each by() panel for the graph's.  dash noted a box colour
+  only under `box` and every text box's `color()` under one key, so
+  `title(T, bcolor(bogus))` printed nothing and `title()` and
+  `subtitle()` naming one colour printed one note.
 
 ### New in WP-51
 

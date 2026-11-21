@@ -1260,8 +1260,12 @@ there, is an invalid point.  The literal is read as data and never run.
     {cmd:mcolor()}, {cmd:lcolor()}, {cmd:bcolor()},
     {cmd:plotregion(color())}, {cmd:graphregion(color())},
     {cmd:legend(region(color()))} and a text box's {cmd:bcolor()}, and once
-    for the other colour options; two options that name one unknown colour
-    each print their own.  A plot's {cmd:lpattern()}, {cmd:lwidth()},
+    for the other colour options, a text box's {cmd:color()},
+    {cmd:fcolor()} and {cmd:lcolor()} among them, with or without
+    {cmd:box}; two options that name one unknown colour each print their
+    own, and so do two text boxes ({cmd:title()} and {cmd:subtitle()},
+    {cmd:xtitle()} and {cmd:ytitle()}, the graph's {cmd:title()} and
+    {cmd:by()}'s).  A plot's {cmd:lpattern()}, {cmd:lwidth()},
     {cmd:msymbol()}, {cmd:mlabsize()}, {cmd:mlabposition()},
     {cmd:mlwidth()}, {cmd:msangle()}, {cmd:mlabangle()}, {cmd:mlabgap()}
     and {cmd:fintensity()}, and {cmd:clcolor()}, {cmd:clstyle()},

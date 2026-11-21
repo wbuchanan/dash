@@ -470,6 +470,7 @@
 *!   Q4901-5  the kept second lines (unknown, repeated, refused synonym)
 *! Note counts (D80 batch 14, test/fixtures/note_count_truth.json):
 *!   S3B14-cn-1  a stylelist's notes once each y, as twoway prints them
+*!   S3B14-cn-2  a text box's colour notes, box or no box, each its own
 *!
 *! Every refusal is read back out of a captured log with Stata's wrapped
 *! lines re-joined, as test_suboption_reporting.cscript does.
@@ -5124,7 +5125,12 @@ from sfi import Macro as _s3b14_M
 with open("fixtures/note_count_truth.json", encoding="utf-8") as _s3b14_fh:
     _s3b14_fx = _s3b14_json.load(_s3b14_fh)
 _s3b14_rows = {"S3B14-cn-1": [("stylelist", k)
-                              for k in sorted(_s3b14_fx["stylelist"])]}
+                              for k in sorted(_s3b14_fx["stylelist"])],
+               # The legend's title is the legend's text box, not these
+               # readers' (left open).
+               "S3B14-cn-2": [(s, k) for s in ("textbox", "bytext")
+                              for k in sorted(_s3b14_fx[s])
+                              if not k.startswith("legend(")]}
 for _s3b14_c, _s3b14_r in _s3b14_rows.items():
     _s3b14_M.setLocal("s3b14_n_" + _s3b14_c[-1], str(len(_s3b14_r)))
 
@@ -5175,6 +5181,15 @@ program define _s3b14
 end
 forvalues _s3b14i = 1/`s3b14_n_1' {
     _s3b14 S3B14-cn-1 `_s3b14i'
+}
+// S3B14-cn-2 (D80 batch 14, BUGS.md "A text box's colour outside box(),
+// or one colour named by two text boxes, is not noted as twoway notes
+// it"): each textbox and bytext row likewise -- a text box's color(),
+// fcolor() and lcolor() once and bcolor() twice, box or no box, each
+// text box its own, once a by() panel for the graph's and once a graph
+// for by()'s own.
+forvalues _s3b14i = 1/`s3b14_n_2' {
+    _s3b14 S3B14-cn-2 `_s3b14i'
 }
 capture dash clear
 

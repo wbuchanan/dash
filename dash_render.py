@@ -8376,7 +8376,7 @@ def _textbox_size(opts: dict, default: "Any" = None, ref_in: float = 4.0,
 
 
 def _textbox_color(opts: dict, default: "str | None", *, base=None,
-                   colours=None, with_alpha=False):
+                   colours=None, with_alpha=False, option="color"):
     """Resolve a textbox color() sub-option to CSS; *default* (None from
     every caller, which then keeps the scheme's colour) when it is not
     given or is refused.  ``color`` only (WP-28 B3): ``colour`` is not one
@@ -8387,7 +8387,10 @@ def _textbox_color(opts: dict, default: "str | None", *, base=None,
     color(*.5)) on s2color's heading #1e2d53 is #8f96a9).  *colours* are
     the figure's scheme keywords for ``stata_colour`` (``bg``/``fg``,
     ``naturally_white``).  With *with_alpha* the answer is ``(colour,
-    opacity or None)``."""
+    opacity or None)``.  *option* keys the unknown colour's note: a
+    title-family box's own (``title(color)``, ``subtitle(fcolor)`` ...;
+    D80 batch 14, :func:`_dash_textbox_colour_notes`), so each text box
+    prints its own."""
     raw = opts.get("color", "")
     if not raw:
         return (default, None) if with_alpha else default
@@ -8395,9 +8398,38 @@ def _textbox_color(opts: dict, default: "str | None", *, base=None,
     # with the note, as twoway draws title("T", color(bogus)); a malformed
     # one keeps the default in silence.
     hx, alpha = OptionTranslator.parse_color_alpha(
-        str(raw), "color", base=base, **(colours or {}))
+        str(raw), option, base=base, **(colours or {}))
     out = hx if hx is not None else default
     return (out, alpha) if with_alpha else out
+
+
+#: D80 batch 14 (BUGS.md "A text box's colour outside box(), or one colour
+#: named by two text boxes, is not noted as twoway notes it"): a text
+#: box's colour sub-options and how many times twoway prints an unknown
+#: one's note, box, nobox or neither, each text box its own
+#: (test/fixtures/note_count_truth.json textbox: title(T, lcolor(bogus))
+#: 1, subtitle(S, fcolor(bogus)) 1, subtitle(S, bcolor(bogus)) 2,
+#: title(T, nobox bcolor(bogus)) 2, xtitle(X, color(bogus)) 1;
+#: title(T, bcolor(bogus)) subtitle(S, bcolor(bogus)) 4; title(T,
+#: color(bogus)) beside scatter's color(bogus) 6).
+_DASH_TEXTBOX_COLOUR_NOTES = (("color", 1), ("fcolor", 1), ("lcolor", 1),
+                              ("bcolor", 2))
+
+
+def _dash_textbox_colour_notes(option, opts, colours=None):
+    """Note text box *option*'s unknown colours as twoway notes them (D80
+    batch 14, :data:`_DASH_TEXTBOX_COLOUR_NOTES`): each sub-option's note
+    keyed ``<option>(<sub>)``, the key the box's readers use
+    (:func:`_textbox_color` *option*), so a reader drawing the colour
+    later adds none and another text box's is its own.  *colours* are the
+    figure's scheme keywords for ``stata_colour``."""
+    o = opts or {}
+    for sub, times in _DASH_TEXTBOX_COLOUR_NOTES:
+        v = o.get(sub)
+        if v is None or not str(v).strip():
+            continue
+        OptionTranslator.parse_color_alpha(
+            str(v), f"{option}({sub})", times=times, **(colours or {}))
 
 
 def _parse_textbox_opt(raw: str) -> "tuple[str, dict]":
@@ -56157,10 +56189,14 @@ def _dash_add_secondary_axes(fig, plots, graph_opts, frame, seen=None,
                 if num == 2 else f"{n}title(size)")
             if px is not None:
                 ax.axis_label_text_font_size = px
+            # D80 batch 14: on the key the title's box reads it under
+            # (_dash_axis_title_look's option, opt2).
+            _dash_textbox_colour_notes(
+                opt2, opts, getattr(fig, "_dash_scheme_colours", None))
             colour, alpha = _textbox_color(
                 opts, None, base=ax.axis_label_text_color,
                 colours=getattr(fig, "_dash_scheme_colours", None),
-                with_alpha=True)
+                with_alpha=True, option=f"{opt2}(color)")
             if colour is not None:
                 ax.axis_label_text_color = colour
             if alpha is not None:
@@ -67161,11 +67197,15 @@ def _dash_style_axis_titles(fig, graph_opts, seen=None, key=""):
         px = _textbox_size(
             opts, _prim[0].axis_label_text_font_size if _prim else None,
             OptionTranslator.size_ref_of(fig), f"{opt}(size)")
+        # D80 batch 14: the title's colours noted box or not, on its own
+        # key, which _dash_axis_title_label's box reads too.
+        _dash_textbox_colour_notes(
+            opt, opts, getattr(fig, "_dash_scheme_colours", None))
         colour, alpha = _textbox_color(
             opts, None,
             base=_prim[0].axis_label_text_color if _prim else None,
             colours=getattr(fig, "_dash_scheme_colours", None),
-            with_alpha=True)
+            with_alpha=True, option=f"{opt}(color)")
         for ax in _prim:
             if px is not None:
                 ax.axis_label_text_font_size = px
@@ -68197,6 +68237,9 @@ def _dash_textbox_style(model, opts, fig, scheme, option, *, base_size=None,
     o = opts or {}
     ref = T.size_ref_of(fig)
     colours = getattr(fig, "_dash_scheme_colours", None)
+    # D80 batch 14: the box's colours are noted box or not, each on this
+    # box's own key (note_count_truth.json textbox).
+    _dash_textbox_colour_notes(option, o, colours)
     # style() is tstyle() when tstyle() is absent (WP-43 LT-18).
     name = o.get("tstyle") or o.get("style")
     if name:
@@ -68212,7 +68255,8 @@ def _dash_textbox_style(model, opts, fig, scheme, option, *, base_size=None,
             base_size, base_color = st
     px = _textbox_size(o, base_size, ref, f"{option}(size)")
     colour, alpha = _textbox_color(o, None, base=base_color,
-                                   colours=colours, with_alpha=True)
+                                   colours=colours, with_alpha=True,
+                                   option=f"{option}(color)")
     model.text_font_size = px if px is not None else base_size
     model.text_color = colour if colour is not None else base_color
     if alpha is not None:
@@ -68257,17 +68301,15 @@ def _dash_textbox_style(model, opts, fig, scheme, option, *, base_size=None,
             for n in names:
                 if o.get(n):
                     return _textbox_color({"color": o[n]}, None,
-                                          colours=colours)
+                                          colours=colours,
+                                          option=f"{option}({n})")
             return None
+        # bcolor() is the fill's and the line's colour; its two notes
+        # (D80 batch 8, note_class_truth.json graph
+        # title(T,boxbcolor(bogus))|one: 2) are _dash_textbox_colour_notes's
+        # above, on the key col() reads it under (D80 batch 14).
         fill = col("fcolor", "bfcolor", "bcolor")
         line = col("lcolor", "blcolor", "bcolor")
-        if o.get("bcolor"):
-            # D80 batch 8: bcolor() is the fill's and the line's colour,
-            # and twoway prints its note twice, fcolor() given or not
-            # (note_class_truth.json graph title(T,boxbcolor(bogus))|one,
-            # title(T,boxbcolor(bogus)fcolor(red))|one: 2).
-            T.parse_color_alpha(str(o["bcolor"]), "color", times=2,
-                                **(colours or {}))
         # WP-43 LT-8: the box's own text box style's fill and line
         # (textboxstyle-heading.style and kin: `set fillcolor scheme
         # textbox', `set linestyle scheme textbox'); the subtitle's style
@@ -69050,7 +69092,7 @@ def _dash_edge_titles(fig, graph_opts, seen=None, key="", scheme=None):
         colour, alpha = _textbox_color(
             opts, None, base=color_default,
             colours=getattr(fig, "_dash_scheme_colours", None),
-            with_alpha=True)
+            with_alpha=True, option=f"{k}(color)")
         # position() and ring() (WP-31 D2b): twoway's numbered title
         # takes the clock's side, level (no vertical turn), and orders by
         # ring on that side; ring(0) is not the plot region for it
@@ -69527,9 +69569,16 @@ def _dash_by_panel_label(fig, label, graph_opts, scheme=None, seen=None,
             align = _j
     px = _textbox_size(opts, size_default, OptionTranslator.size_ref_of(fig),
                        "subtitle(size)")
+    # D80 batch 14: the label is each panel's subtitle(): its colours
+    # noted once a panel, box or not (note_count_truth.json textbox
+    # subtitle(S,bcolor(bogus))|by2: 4), on the keys the label's box
+    # reads them under (_dash_by_label_box, _dash_by_label_inside).
+    _dash_textbox_colour_notes(
+        "subtitle", opts, getattr(fig, "_dash_scheme_colours", None))
     colour, alpha = _textbox_color(
         opts, None, base=color_default,
-        colours=getattr(fig, "_dash_scheme_colours", None), with_alpha=True)
+        colours=getattr(fig, "_dash_scheme_colours", None), with_alpha=True,
+        option="subtitle(color)")
     title = Title(name="dash_by_label", text=text, align=align,
                   text_font_style="normal",
                   text_font_size=px if px is not None else size_default,
@@ -69582,10 +69631,12 @@ def _dash_by_label_inside(fig, title, scheme, bo, place, mult=1.0):
     if boxed:
         fill = getattr(scheme, "by_label_fill", "#d9e6eb")
         if bo.get("fcolor") or bo.get("bfcolor") or bo.get("bcolor"):
+            _fn = next(n for n in ("fcolor", "bfcolor", "bcolor")
+                       if bo.get(n))
             c = _textbox_color(
-                {"color": bo.get("fcolor") or bo.get("bfcolor")
-                 or bo.get("bcolor")}, None,
-                colours=getattr(fig, "_dash_scheme_colours", None))
+                {"color": bo[_fn]}, None,
+                colours=getattr(fig, "_dash_scheme_colours", None),
+                option="subtitle(%s)" % _fn)
             fill = c or fill
         if expand:
             fig.background_fill_color = fill
@@ -69760,7 +69811,16 @@ def _dash_by_chrome(graph_opts, by_vars, var_labels, scheme=None, seen=None,
     economist's note sits in the head, as its title's band.  A cell that
     holds no text is None.  The texts are raw: S09's canvas-text pass
     (``_dash_by_chrome_figures``) finishes them.
+
+    D80 batch 14: its notes are raised at a place of their own (panel
+    ``"by"``), so by()'s own title prints its colour's note where the
+    graph's title() printed the same one on every panel, as twoway prints
+    both (note_count_truth.json bytext
+    title(T,color(bogus))+title(U,color(bogus))|by2: 3); the place is
+    given back before returning.
     """
+    _place0 = getattr(_DASH_NOTE_PLACE, "panel", None)
+    _dash_note_place(panel="by")
     go = graph_opts or {}
     o = _dash_by_text_options(go.get("by"))
     boxes = {"subtitle": o["subtitle"], "note": o["note"],
@@ -69962,6 +70022,7 @@ def _dash_by_chrome(graph_opts, by_vars, var_labels, scheme=None, seen=None,
             type(m).__name__ in ("Title", "Label")
             for m in list(cell.above) + list(cell.below) + list(cell.center))
         out[part] = cell if texts else None
+    _dash_note_place(panel=_place0)
     return out
 
 
@@ -72322,7 +72383,10 @@ def _dash_by_label_box(fig, scheme, mult=1.0):
     def _col(*names):
         for n in names:
             if bo.get(n):
-                c = _textbox_color({"color": bo[n]}, None, colours=colours)
+                # D80 batch 14: on the label's own key
+                # (_dash_by_panel_label noted it).
+                c = _textbox_color({"color": bo[n]}, None, colours=colours,
+                                   option="subtitle(%s)" % n)
                 if c is not None:
                     return c
         return None
@@ -86807,6 +86871,8 @@ class ServerAppBuilder:
                       "_DASH_LEGEND_SUBOPTS", "_DASH_LEGEND_LABEL_RE",
                       "_DASH_ORDER_WORD_RE", "_DASH_ORDER_BLANK_RE",
                       "_DASH_TEXTBOX_HONOURED", "_DASH_TEXTBOX_BOX_HONOURED",
+                      # D80 batch 14: a text box colour's note count.
+                      "_DASH_TEXTBOX_COLOUR_NOTES",
                       "_DASH_AXTITLE_HONOURED", "_DASH_AXTITLE_BOX_WORDS",
                       "_DASH_AXTITLE_PLACE", "_DASH_AXTITLE_BLANK",
                       "_DASH_RING_WORDS", "_DASH_RING_NUMBER_RE",
@@ -87690,6 +87756,8 @@ class ServerAppBuilder:
                          "_dash_is_swatch",
                          # Sub-options: honoured or named, in one text.
                          "_textbox_size", "_textbox_color",
+                         # D80 batch 14: a text box's colour notes.
+                         "_dash_textbox_colour_notes",
                          "_parse_scale_range",
                          "_dash_report_suboptions",
                          # colorcuts()/colorlevels()/colorvarminmax and the
