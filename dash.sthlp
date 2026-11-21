@@ -1454,11 +1454,14 @@ there, is an invalid point.  The literal is read as data and never run.
     of its width, so the plot region grows over the y axes' room and the
     legend is the plot region less its margin, centred on it.  {cmd:dash}
     estimates the axes' room, so its plot region's edges can be a few
-    pixels from {cmd:twoway}'s.  A second y axis's title stays where it is
-    drawn without the legend, where {cmd:twoway} moves it out with the
-    plot region; when a legend or colour key is beside the plot, the
-    legend under it is drawn at the graph's width limit, centred on the
-    plot region.
+    pixels from {cmd:twoway}'s.  A y axis on the right keeps its labels
+    and title at their distance from the plot region, as {cmd:twoway}'s,
+    so they can reach into the graph region's margin; beside a colour key,
+    or with {cmd:aspectratio()}, {cmd:fxsize()} or {cmd:fysize()}, its
+    title stays where it is drawn without the legend, where {cmd:twoway}
+    moves it out with the plot region.  When a legend or colour key is
+    beside the plot, the legend under it is drawn at the graph's width
+    limit, centred on the plot region.
 
 {phang2}
     {ul:recast() with horizontal on histogram and rbar.}  {cmd:histogram}
@@ -6156,7 +6159,10 @@ A legend above or below the plot that would be wider than the room
 columns are moved together in proportion to {cmd:twoway}'s estimate of
 each key text's width, each text drawn whole from its column's start.
 Unless the legend spans the graph, the plot region is widened over the
-y axes' room for it, as {cmd:twoway} widens it, and the legend is
+y axes' room for it, as {cmd:twoway} widens it: each y axis on the left
+gives up its part between its title and its labels, and a y axis on the
+right keeps its labels and title at their distance from the plot
+region, past the graph region's margin if need be.  The legend is
 centred on the plot region (see {it:A wide legend under the plot} under
 {help dash##differences:Differences from twoway}).
 

@@ -1405,6 +1405,14 @@ and now matches Stata.
   shadestyle a file names prints the notes of the keys it reads; and under
   set scheme naming the scheme twoway loaded last dash prints twoway's
   shorter notes.
+- Fixed (D80 batch 15): under a legend wider than the plot, a y axis on the
+  right keeps its labels and title at their distance from the plot region,
+  as twoway's, past the graph region's margin (the canvas reaches past its
+  padding, clipped at the graph's edge, every size and the frame drawn as
+  before); the second axis's title under `scale(2)` was drawn 20 px nearer
+  the plot at 528 px.  With two titled y axes on the left, each gives up
+  its own part, so the inner title and the outer axis's labels are drawn
+  where twoway draws them, where they were 20 px off.
 
 ### New in WP-51
 

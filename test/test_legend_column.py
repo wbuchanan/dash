@@ -93,6 +93,9 @@ _ROWS = [("sb_%s" % s, "sb_1", float(s.replace("_", ".")), _BOX)
 _ROWS += [("sb_wide", "sb_1", 1.0, _BOX), ("sb_vwide", "sb_1", 1.0, _BOX)]
 _ROWS += [("%s_%d" % (c, k), "%s_1" % c, float(k), _COL)
           for c in ("y2", "noyt", "yh", "above") for k in (1, 2)]
+# S3 batch 15: the y axis on the right, both on the left, the two swapped.
+_ROWS += [("%s_%d" % (c, k), "%s_1" % c, float(k), _COL)
+          for c in ("alt", "y2l", "y2sw") for k in (1, 2)]
 
 
 class TestTwowayRule:
@@ -215,10 +218,313 @@ class TestDrawn:
         plots = [bk._p("scatter"), bk._p("lfit", yaxis="2")]
         fig = _figure(mode, {"scale": "2", "ytitle2": '"Y2"'}, plots)
         assert _axis(fig, "left").axis_label_standoff < -8
-        assert _axis(fig, "right").axis_label_standoff < -8
+        # Flipped (S3 batch 15, legend_column_truth.json y2_2, alt_2,
+        # y2sw_2, sty2_2): twoway keeps the right side's labels and title
+        # at their offsets from the plot region, so the right title's
+        # standoff is no longer narrowed (it was below -8); the canvas
+        # reaches past the graph region instead (TestTheReach).
+        assert _axis(fig, "right").axis_label_standoff >= 0
         w = _fit_width(fig)
         x0, x1 = _legend_rect(_COL["y2_2"])
         # dash's second axis's title standoff is 10 px at scale(2) where
         # the first axis's is 2, so its side is estimated 86 px against
         # twoway's 77 and the share is 0.733 against twoway's 0.745.
         assert w is not None and abs(w - (x1 - x0) / 7.5) < 6, w
+
+
+#: stcolor's graph (7.5 x 4.5 inches) and its graph region margin, 3.5
+#: relative units of 32.4 SVG units (the 4.5-inch side).
+_ST_W, _ST_M = 5400.0, 3.5 * 32.4
+
+
+def _text(row, t, i=0):
+    return [x for x in row["texts"] if x["text"] == t][i]
+
+
+class TestTheSides:
+    """S3 batch 15 (scripts/extract_legend_column_truth.do rows alt_*,
+    y2l_*, y2sw_*, sty2_*, rc 0 and nothing printed for each): under the
+    share each axis column is drawn the share of its natural width, and
+    an axis title keeps its scaled offset from its column's outer-left
+    edge.  A right side's column starts at the plot region, so its labels
+    and title move out with the plot region and pass the graph region's
+    margin (y2_2: the title's baseline 3906.87 of 3960 units, the margin's
+    edge 3859.08); a left title stays where it is drawn without the
+    legend, and with two axes on the left the inner title moves in by the
+    outer column's part."""
+
+    @pytest.mark.parametrize("key, t, w, m", [
+        ("y2_2", "Y2", _W, _M), ("alt_2", "Y", _W, _M),
+        ("y2sw_2", "Y", _W, _M), ("sty2_2", "Y2", _ST_W, _ST_M)])
+    def test_a_right_title_moves_with_the_plot(self, key, t, w, m):
+        r1, r2 = _COL[key[:-1] + "1"], _COL[key]
+        for r in (r1, r2):
+            assert r["rc"] == 0 and r["lines"] == []
+        off = _text(r1, t)["x"] - r1["plot"]["right"]
+        assert abs(_text(r2, t)["x"] - r2["plot"]["right"] - 2 * off) < 0.5
+        # The right column is drawn narrower than its natural width.
+        assert w - m - r2["plot"]["right"] < 2 * (w - m - r1["plot"]["right"])
+
+    def test_each_left_axis_takes_the_share(self):
+        one, r1, r2 = _COL["y2_1"], _COL["y2l_1"], _COL["y2l_2"]
+        n_o = one["plot"]["left"] - _M  # one titled axis's column
+        f = (r2["plot"]["left"] - _M) / (2 * (r1["plot"]["left"] - _M))
+        assert f < 0.75
+        # The outer title stays.
+        assert abs(_text(r2, "Y2")["x"]
+                   - (_M + 2 * (_text(r1, "Y2")["x"] - _M))) < 0.5
+        # The inner title keeps its offset from its column's outer edge.
+        b1, b2 = _M + n_o, _M + f * 2 * n_o
+        assert abs(_text(r2, "Y")["x"]
+                   - (b2 + 2 * (_text(r1, "Y")["x"] - b1))) < 0.5
+
+
+_Y2P = [bk._p("scatter"), bk._p("lfit", yaxis="2")]
+
+
+def _built(mode, go, plots):
+    """``(figure, roots)`` of command B with *go* in *mode*."""
+    from bokeh.models import Plot
+    spec = bk._spec([bk._graph("g1", plots, dict(_BGO, **go),
+                               title=False)], scheme="s2color")
+    roots, _notes, _o = bk._build(mode, spec)
+    figs = [m for r in roots for m in r.references()
+            if isinstance(m, Plot) and m.renderers
+            and not str(m.name or "").startswith("dash_by_")]
+    assert len(figs) == 1
+    return figs[0], roots
+
+
+class TestTheReach:
+    """S3 batch 15: the right side keeps its room and the canvas reaches
+    past the graph region's padding by the part the right column gives up
+    (``fig._dash_reach``), at the width scale's factor, so the frame and
+    the left side are drawn where they were and the right labels and
+    title where twoway draws them (TestTheSides); the region box clips
+    what passes the graph's edge."""
+
+    @pytest.mark.parametrize("mode", MODES)
+    def test_the_right_side_keeps_its_room(self, mode):
+        go = {"scale": "2", "ytitle2": '"Y2"'}
+        fig = _figure(mode, go, _Y2P)
+        nat = _figure(mode, dict(go, legend="off"), _Y2P)
+        assert _axis(fig, "right").axis_label_standoff \
+            == _axis(nat, "right").axis_label_standoff
+        # twoway's right column gives up 147.9 SVG units (19.7 px); dash's
+        # estimate of the side is 86 px against twoway's 77.
+        assert 15 < float(getattr(fig, "_dash_reach", 0.0)) < 30
+
+    @pytest.mark.parametrize("mode", MODES)
+    def test_the_canvas_reaches_past_its_region(self, mode):
+        from bokeh.models import Column
+        fig, roots = _built(mode, {"scale": "2", "ytitle2": '"Y2"'}, _Y2P)
+        reach = float(getattr(fig, "_dash_reach", 0.0))
+        nom, gm = fig._dash_nominal_px, fig._dash_gmargin
+        nw = float(nom[0]) * (1.0 - (gm[0] + gm[1]) / 100.0)
+        unit = dr.OptionTranslator.size_ref_of(fig) / 4.0
+        e = reach * unit / nw
+        assert e > 0.02
+        st = dict(fig.styles or {})
+        m = re.fullmatch(r"-([0-9.]+)%", str(st.get("margin-right", "")))
+        assert m and abs(float(m.group(1)) - 100.0 * e) < 0.01, st
+        assert st.get("max-width") == "none"
+        assert abs(fig._dash_width_cb.args["nominal"] - nw * (1 + e)) < 0.01
+        assert abs(fig.aspect_ratio
+                   - dr._dash_inner_ratio(1.375, gm) * (1 + e)) < 1e-6
+        cells = [c for r in roots for c in r.references()
+                 if isinstance(c, Column)
+                 and "dash_graph_region" in (c.tags or [])]
+        assert len(cells) == 1 and cells[0].styles["overflow"] == "hidden"
+
+    @pytest.mark.parametrize("mode", MODES)
+    def test_a_legend_that_fits_reaches_nothing(self, mode):
+        """y2_1: the legend fits its plot column."""
+        fig = _figure(mode, {"scale": "1", "ytitle2": '"Y2"'}, _Y2P)
+        assert float(getattr(fig, "_dash_reach", 0.0)) == 0.0
+        assert "margin-right" not in dict(fig.styles or {})
+
+    @pytest.mark.parametrize("mode", MODES)
+    def test_two_axes_on_the_left(self, mode):
+        """y2l_2: each titled axis on the left gives up its own column's
+        part at its title's standoff, so the outer axis's labels and the
+        inner axis's title move in by the outer column's part, as
+        twoway's do (TestTheSides); dash took the whole side's part from
+        the outer title."""
+        from bokeh.models import Axis
+        go = {"scale": "2", "ytitle2": '"Y2"', "yscale2": "alt"}
+        fig = _figure(mode, go, _Y2P)
+        nat = _figure(mode, dict(go, legend="off"), _Y2P)
+        ax = [m for m in fig.left if isinstance(m, Axis)]
+        nx = [m for m in nat.left if isinstance(m, Axis)]
+        assert [str(a.axis_label) for a in ax] == ["Y", "Y2"]
+        gives = [n.axis_label_standoff - a.axis_label_standoff
+                 for a, n in zip(ax, nx)]
+        assert min(gives) > 8 and abs(gives[0] - gives[1]) < 4, gives
+
+
+def _chrome():
+    import responsive_probe
+    return responsive_probe.find_chrome()
+
+
+#: The frame and the right side's ink on the plot's primary canvas, in
+#: page CSS px (test-only use of BokehJS view internals): every column of
+#: the strip right of the frame, over the frame's height, that holds a
+#: dark pixel, as runs; and the graph region's box, the canvas's box and
+#: the page's scroll width.
+_RIGHT_INK_JS = r"""
+(() => {
+  const seen = new Set();
+  let hit = null;
+  const walk = (v) => {
+    if (!v || seen.has(v) || hit) return;
+    seen.add(v);
+    if (v.model && (v.model.type === "Plot" || v.model.type === "Figure")
+        && v.frame) { hit = v; return; }
+    for (const k of ["child_views", "renderer_views"]) {
+      const c = v[k];
+      if (!c) continue;
+      const xs = typeof c.values === "function" ? [...c.values()]
+        : (Array.isArray(c) ? c : []);
+      for (const x of xs) walk(x);
+    }
+  };
+  for (const v of Object.values(Bokeh.index)) walk(v);
+  if (!hit) return null;
+  const e = hit.el.getBoundingClientRect(), f = hit.frame.bbox;
+  let g = null;
+  for (let q = hit.parent; q != null; q = q.parent) {
+    if (q.model && q.el && (q.model.tags || []).includes("dash_graph_region")) {
+      g = q.el.getBoundingClientRect(); break;
+    }
+  }
+  const c = hit.canvas_view.primary.canvas, cr = c.getBoundingClientRect();
+  const r = c.width / cr.width;
+  const fr = [e.left + f.left, e.top + f.top, e.left + f.right,
+              e.top + f.bottom];
+  const x0 = Math.ceil(fr[2] + 2), x1 = Math.floor(cr.right);
+  const y0 = Math.ceil(fr[1]), y1 = Math.floor(fr[3]);
+  const img = c.getContext("2d").getImageData(
+    Math.round((x0 - cr.left) * r), Math.round((y0 - cr.top) * r),
+    Math.round((x1 - x0) * r), Math.round((y1 - y0) * r));
+  const runs = [];
+  for (let i = 0; i < img.width; i++) {
+    let dark = false;
+    for (let j = 0; j < img.height && !dark; j++) {
+      const p = 4 * (j * img.width + i), d = img.data;
+      dark = d[p + 3] > 200 && d[p] + d[p + 1] + d[p + 2] < 330;
+    }
+    if (!dark) continue;
+    const x = x0 + i / r;
+    if (runs.length && x - runs[runs.length - 1][1] <= 1.01 / r) {
+      runs[runs.length - 1][1] = x;
+    } else { runs.push([x, x]); }
+  }
+  return JSON.stringify({frame: fr, region: [g.left, g.top, g.right, g.bottom],
+    canvas: [cr.left, cr.right], runs, sw: document.documentElement.scrollWidth});
+})()
+"""
+
+#: auto's variable labels for the variables drawn (twoway's key texts).
+_AUTO_LABELS = {"mpg": "Mileage (mpg)", "weight": "Weight (lbs.)"}
+
+
+def _chrome_page(mode, go, wd, stem):
+    """A saved page, or the served app's document written by file_html, of
+    command B with *go* (the second axis's lfit), on auto's data."""
+    import warnings
+    from conftest import auto_df, load_app, make_data_json
+    g = {"name": "g1"}
+    g.update(_BGO)
+    g.update(go)
+    b = {"layout": "auto", "link": "", "filter": "", "theme": "",
+         "scheme": "s2color", "session_scheme": "", "title": "",
+         "subtitle": "", "registry": "g1", "tabs": "",
+         "filter_position": "top", "csv": "0", "level": "95",
+         "formats": {}, "limits": {}}
+    spec = {"graphs": [{"plots": _Y2P, "graph_options": g, "if_expr": "",
+                        "in_expr": ""}], "kpis": [], "build_options": b}
+    base = os.path.join(wd, "%s_%s" % (mode, stem))
+    sp, dp, out = base + "_s.json", base + "_d.json", base + ".html"
+    with open(sp, "w") as fh:
+        json.dump(spec, fh)
+    with open(dp, "w") as fh:
+        json.dump(make_data_json(auto_df.__wrapped__(),
+                                 variable_labels=_AUTO_LABELS), fh)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        if mode == "saved":
+            html = dr.DashRenderer(sp, dp, out).render()
+        else:
+            from bokeh.document import Document
+            from bokeh.embed import file_html
+            from bokeh.io import curdoc
+            from bokeh.resources import INLINE
+            ap = base + "_app.py"
+            dr.ServerAppBuilder(sp, dp).build(ap)
+            mod = load_app(ap, "_lc_app_%s" % stem, draw=False)
+            curdoc().clear()
+            doc = Document()
+            mod.make_document(doc)
+            html = file_html(doc, resources=INLINE, title="legend column")
+    with open(out, "w", encoding="utf-8") as fh:
+        fh.write(html)
+    return out
+
+
+def _chrome_measure(page, widths):
+    """{width: the _RIGHT_INK_JS reading} of *page* at each width."""
+    import range_probe
+    out = {}
+    with range_probe.RangeProbe(page, timeout=120) as p:
+        for w in widths:
+            p._send("Emulation.setDeviceMetricsOverride",
+                    {"width": w, "height": 900, "deviceScaleFactor": 1,
+                     "mobile": False})
+            p._eval("window.__dashOld = true")
+            p._send("Page.reload", {})
+            p._wait_for("!window.__dashOld && (" + range_probe._READY_JS
+                        + ")")
+            p.wait_settled(6)
+            out[w] = json.loads(p._eval(_RIGHT_INK_JS))
+        assert p.js_errors() == []
+    return out
+
+
+@pytest.mark.release
+@pytest.mark.skipif(_chrome() is None, reason="headless Chrome is not "
+                    "installed (set DASH_CHROME); a skip is not a pass")
+class TestTheTitleInChrome:
+    """S3 batch 15, headless Chrome (saved and served; 528 px, the
+    fixture's 5.5-inch graph at 96 px an inch, and 800): y2_2's second
+    axis title keeps the offset from the plot region that dash draws
+    without the legend (legend(off)), as twoway's keeps its offset
+    (TestTheSides): at 528 px its ink ends 52.6 px right of the frame,
+    where it ended 32.6 px right of it before (twoway's baseline moves
+    the 147.9 SVG units, 19.7 px, with the plot region).  The frame is
+    twoway's plot region within 1.5 px, the page does not scroll
+    sideways, and the title's ink ends inside the graph (the canvas
+    reaches past it, clipped by the graph region's box)."""
+
+    @pytest.mark.parametrize("mode", MODES)
+    def test_the_title_moves_out(self, mode, tmp_path):
+        wd = str(tmp_path)
+        widths = (528, 800)
+        got = _chrome_measure(_chrome_page(
+            mode, {"scale": "2", "ytitle2": '"Y2"'}, wd, "y2"), widths)
+        nat = _chrome_measure(_chrome_page(
+            mode, {"scale": "2", "ytitle2": '"Y2"', "legend": "off"}, wd,
+            "y2off"), widths)
+        p = _COL["y2_2"]["plot"]
+        for w in widths:
+            g, n = got[w], nat[w]
+            u = w / 3960.0  # px per SVG unit
+            assert abs(g["frame"][0] - p["left"] * u) < 1.5, (w, g)
+            assert abs(g["frame"][2] - p["right"] * u) < 1.5, (w, g)
+            assert g["sw"] == w and n["sw"] == w
+            off = g["runs"][-1][1] - g["frame"][2]
+            off0 = n["runs"][-1][1] - n["frame"][2]
+            assert abs(off - off0) < 1.5, (w, off, off0)
+            assert g["runs"][-1][1] < g["region"][2]
+            # The canvas reaches past the region's padding.
+            assert g["canvas"][1] > n["canvas"][1] + 10

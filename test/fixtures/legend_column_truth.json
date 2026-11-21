@@ -2,8 +2,8 @@
  "_meta": {
   "base": "twoway (scatter mpg weight) (lfit mpg weight)",
   "born_date": "04 Nov 2026",
-  "dash_commit": "2b22581e706e745fc1594fa5b90dce13582b07dc",
-  "extracted": "20 Nov 2026 17:02:44",
+  "dash_commit": "7079ff64a1f3f2c57267b6318379a1de1e784010",
+  "extracted": "21 Nov 2026 11:40:39",
   "source": "scripts/extract_legend_column_truth.do",
   "stata_version": "19.5",
   "units": "SVG user units of graph export, as(svg)"
@@ -740,6 +740,388 @@
    2880.0
   ]
  },
+ "alt_1": {
+  "command": "twoway (scatter mpg weight) (lfit mpg weight), title(\"T\") subtitle(\"S\") xtitle(\"X\") note(\"N\") ytitle(\"Y\") yscale(alt) scale(1)",
+  "lines": [],
+  "plot": {
+   "bottom": 2119.16,
+   "left": 100.86,
+   "right": 3569.08,
+   "top": 419.9
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 1699.26,
+    "style": "fill:#FFFFFF",
+    "w": 3468.22,
+    "x": 100.86,
+    "y": 419.9
+   },
+   {
+    "h": 1693.5,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3462.46,
+    "x": 103.74,
+    "y": 422.78
+   },
+   {
+    "h": 186.5,
+    "style": "fill:#FFFFFF",
+    "w": 2002.65,
+    "x": 833.58,
+    "y": 2443.64
+   },
+   {
+    "h": 180.74,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 1996.89,
+    "x": 836.46,
+    "y": 2446.52
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "10",
+    "x": 3699.02,
+    "y": 2055.8
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "20",
+    "x": 3699.02,
+    "y": 1548.53
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "30",
+    "x": 3699.02,
+    "y": 1041.27
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "40",
+    "x": 3699.02,
+    "y": 534.0
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "Y",
+    "x": 3809.04,
+    "y": 1269.59
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "text": "2,000",
+    "x": 411.72,
+    "y": 2249.12
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "text": "3,000",
+    "x": 1443.05,
+    "y": 2249.12
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "text": "4,000",
+    "x": 2474.38,
+    "y": 2249.12
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "text": "5,000",
+    "x": 3505.71,
+    "y": 2249.12
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "text": "X",
+    "x": 1834.97,
+    "y": 2359.13
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "text": "Mileage (mpg)",
+    "x": 980.84,
+    "y": 2571.98
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "text": "Fitted values",
+    "x": 2207.21,
+    "y": 2571.98
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 79.94,
+    "text": "N",
+    "x": 118.06,
+    "y": 2737.89
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 110.01,
+    "text": "S",
+    "x": 1834.97,
+    "y": 369.63
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 139.96,
+    "text": "T",
+    "x": 1834.97,
+    "y": 215.98
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "alt_2": {
+  "command": "twoway (scatter mpg weight) (lfit mpg weight), title(\"T\") subtitle(\"S\") xtitle(\"X\") note(\"N\") ytitle(\"Y\") yscale(alt) scale(2)",
+  "lines": [],
+  "plot": {
+   "bottom": 1459.06,
+   "left": 100.86,
+   "right": 3370.71,
+   "top": 739.06
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 720.0,
+    "style": "fill:#FFFFFF",
+    "w": 3269.85,
+    "x": 100.86,
+    "y": 739.06
+   },
+   {
+    "h": 708.48,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:11.52",
+    "w": 3258.33,
+    "x": 106.62,
+    "y": 744.82
+   },
+   {
+    "h": 372.87,
+    "style": "fill:#FFFFFF",
+    "w": 3131.74,
+    "x": 169.91,
+    "y": 2108.15
+   },
+   {
+    "h": 361.35,
+    "style": "fill:none;stroke:#000000;stroke-width:11.52",
+    "w": 3120.22,
+    "x": 175.67,
+    "y": 2113.91
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 199.98,
+    "text": "10",
+    "x": 3630.66,
+    "y": 1332.33
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 199.98,
+    "text": "20",
+    "x": 3630.66,
+    "y": 1181.85
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 199.98,
+    "text": "30",
+    "x": 3630.66,
+    "y": 1031.36
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 199.98,
+    "text": "40",
+    "x": 3630.66,
+    "y": 880.76
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 199.98,
+    "text": "Y",
+    "x": 3850.69,
+    "y": 1099.06
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 199.98,
+    "text": "2,000",
+    "x": 450.95,
+    "y": 1719.03
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 199.98,
+    "text": "3,000",
+    "x": 1382.04,
+    "y": 1719.03
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 199.98,
+    "text": "4,000",
+    "x": 2313.01,
+    "y": 1719.03
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 199.98,
+    "text": "5,000",
+    "x": 3243.98,
+    "y": 1719.03
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 199.98,
+    "text": "X",
+    "x": 1735.72,
+    "y": 1939.06
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 199.98,
+    "text": "Mileage (mpg)",
+    "x": 378.92,
+    "y": 2364.67
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 199.98,
+    "text": "Fitted values",
+    "x": 2244.7,
+    "y": 2364.67
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 160.01,
+    "text": "N",
+    "x": 135.38,
+    "y": 2696.55
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 220.03,
+    "text": "S",
+    "x": 1735.72,
+    "y": 638.46
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 280.05,
+    "text": "T",
+    "x": 1735.72,
+    "y": 331.24
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
  "noyt_1": {
   "command": "twoway (scatter mpg weight) (lfit mpg weight), title(\"T\") subtitle(\"S\") xtitle(\"X\") note(\"N\") ytitle(\"\") scale(1)",
   "lines": [],
@@ -1104,6 +1486,484 @@
    0.0,
    3960.0,
    2880.0
+  ]
+ },
+ "sty2_1": {
+  "command": "twoway (scatter mpg weight) (lfit mpg weight, yaxis(2)), title(\"T\") subtitle(\"S\") ytitle(\"Y\") ytitle(\"Y2\", axis(2)) xtitle(\"X\") note(\"N\") legend(pos(6) rows(1)) scale(1)",
+  "lines": [],
+  "plot": {
+   "bottom": 2350.35,
+   "left": 522.79,
+   "right": 4877.21,
+   "top": 472.33
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 3240.0,
+    "style": "fill:#FFFFFF;stroke:none",
+    "w": 5400.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 3240.0,
+    "style": "fill:#FFFFFF",
+    "w": 5400.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 3233.52,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:6.48",
+    "w": 5393.52,
+    "x": 3.24,
+    "y": 3.24
+   },
+   {
+    "h": 1878.02,
+    "style": "fill:#FFFFFF",
+    "w": 4354.42,
+    "x": 522.79,
+    "y": 472.33
+   },
+   {
+    "h": 1871.54,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:6.48",
+    "w": 4347.95,
+    "x": 526.03,
+    "y": 475.57
+   },
+   {
+    "h": 209.76,
+    "style": "fill:#FFFFFF",
+    "w": 2075.29,
+    "x": 1662.36,
+    "y": 2749.11
+   },
+   {
+    "h": 203.28,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:6.48",
+    "w": 2068.81,
+    "x": 1665.6,
+    "y": 2752.35
+   }
+  ],
+  "scheme": "stcolor",
+  "texts": [
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 112.56,
+    "text": "10",
+    "x": 4944.71,
+    "y": 2318.41
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 112.56,
+    "text": "15",
+    "x": 4944.71,
+    "y": 1884.55
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 112.56,
+    "text": "20",
+    "x": 4944.71,
+    "y": 1450.86
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 112.56,
+    "text": "25",
+    "x": 4944.71,
+    "y": 1017.01
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 112.56,
+    "text": "30",
+    "x": 4944.71,
+    "y": 583.15
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 112.56,
+    "text": "Y2",
+    "x": 5230.31,
+    "y": 1411.43
+   },
+   {
+    "anchor": "end",
+    "rotate": 0.0,
+    "size": 112.56,
+    "text": "10",
+    "x": 455.29,
+    "y": 2318.41
+   },
+   {
+    "anchor": "end",
+    "rotate": 0.0,
+    "size": 112.56,
+    "text": "20",
+    "x": 455.29,
+    "y": 1758.66
+   },
+   {
+    "anchor": "end",
+    "rotate": 0.0,
+    "size": 112.56,
+    "text": "30",
+    "x": 455.29,
+    "y": 1198.92
+   },
+   {
+    "anchor": "end",
+    "rotate": 0.0,
+    "size": 112.56,
+    "text": "40",
+    "x": 455.29,
+    "y": 639.17
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 112.56,
+    "text": "Y",
+    "x": 214.55,
+    "y": 1411.43
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 112.56,
+    "text": "2000",
+    "x": 906.02,
+    "y": 2496.55
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 112.56,
+    "text": "3000",
+    "x": 2206.07,
+    "y": 2496.55
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 112.56,
+    "text": "4000",
+    "x": 3505.95,
+    "y": 2496.55
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 112.56,
+    "text": "5000",
+    "x": 4806.0,
+    "y": 2496.55
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 112.56,
+    "text": "X",
+    "x": 2700.0,
+    "y": 2654.0
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 112.56,
+    "text": "Mileage (mpg)",
+    "x": 1812.21,
+    "y": 2893.51
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 112.56,
+    "text": "Fitted values",
+    "x": 3029.91,
+    "y": 2893.51
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 89.94,
+    "text": "N",
+    "x": 542.19,
+    "y": 3080.13
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 123.69,
+    "text": "S",
+    "x": 2700.0,
+    "y": 434.5
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 157.44,
+    "text": "T",
+    "x": 2700.0,
+    "y": 243.1
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   5400.0,
+   3240.0
+  ]
+ },
+ "sty2_2": {
+  "command": "twoway (scatter mpg weight) (lfit mpg weight, yaxis(2)), title(\"T\") subtitle(\"S\") ytitle(\"Y\") ytitle(\"Y2\", axis(2)) xtitle(\"X\") note(\"N\") legend(pos(6) rows(1)) scale(2)",
+  "lines": [],
+  "plot": {
+   "bottom": 1573.9299999999998,
+   "left": 862.82,
+   "right": 4537.18,
+   "top": 831.43
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 3240.0,
+    "style": "fill:#FFFFFF;stroke:none",
+    "w": 5400.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 3240.0,
+    "style": "fill:#FFFFFF",
+    "w": 5400.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 3233.52,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:6.48",
+    "w": 5393.52,
+    "x": 3.24,
+    "y": 3.24
+   },
+   {
+    "h": 742.5,
+    "style": "fill:#FFFFFF",
+    "w": 3674.36,
+    "x": 862.82,
+    "y": 831.43
+   },
+   {
+    "h": 729.54,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:12.96",
+    "w": 3661.4,
+    "x": 869.3,
+    "y": 837.91
+   },
+   {
+    "h": 419.34,
+    "style": "fill:#FFFFFF",
+    "w": 3518.77,
+    "x": 940.61,
+    "y": 2371.78
+   },
+   {
+    "h": 406.38,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:12.96",
+    "w": 3505.81,
+    "x": 947.09,
+    "y": 2378.26
+   }
+  ],
+  "scheme": "stcolor",
+  "texts": [
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 224.94,
+    "text": "10",
+    "x": 4672.18,
+    "y": 1510.28
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 224.94,
+    "text": "15",
+    "x": 4672.18,
+    "y": 1395.87
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 224.94,
+    "text": "20",
+    "x": 4672.18,
+    "y": 1281.45
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 224.94,
+    "text": "25",
+    "x": 4672.18,
+    "y": 1167.04
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 224.94,
+    "text": "30",
+    "x": 4672.18,
+    "y": 1052.8
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 224.94,
+    "text": "Y2",
+    "x": 5243.33,
+    "y": 1202.68
+   },
+   {
+    "anchor": "end",
+    "rotate": 0.0,
+    "size": 224.94,
+    "text": "10",
+    "x": 727.82,
+    "y": 1510.28
+   },
+   {
+    "anchor": "end",
+    "rotate": 0.0,
+    "size": 224.94,
+    "text": "20",
+    "x": 727.82,
+    "y": 1362.62
+   },
+   {
+    "anchor": "end",
+    "rotate": 0.0,
+    "size": 224.94,
+    "text": "30",
+    "x": 727.82,
+    "y": 1215.14
+   },
+   {
+    "anchor": "end",
+    "rotate": 0.0,
+    "size": 224.94,
+    "text": "40",
+    "x": 727.82,
+    "y": 1067.48
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 224.94,
+    "text": "Y",
+    "x": 315.83,
+    "y": 1202.68
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 224.94,
+    "text": "2000",
+    "x": 1256.51,
+    "y": 1866.31
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 224.94,
+    "text": "3000",
+    "x": 2302.43,
+    "y": 1866.31
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 224.94,
+    "text": "4000",
+    "x": 3348.51,
+    "y": 1866.31
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 224.94,
+    "text": "5000",
+    "x": 4394.59,
+    "y": 1866.31
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 224.94,
+    "text": "X",
+    "x": 2700.0,
+    "y": 2181.36
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 224.94,
+    "text": "Mileage (mpg)",
+    "x": 1160.33,
+    "y": 2660.14
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 224.94,
+    "text": "Fitted values",
+    "x": 3166.09,
+    "y": 2660.14
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 179.89,
+    "text": "N",
+    "x": 901.63,
+    "y": 3033.74
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 247.56,
+    "text": "S",
+    "x": 2700.0,
+    "y": 755.44
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 315.06,
+    "text": "T",
+    "x": 2700.0,
+    "y": 372.67
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   5400.0,
+   3240.0
   ]
  },
  "y2_1": {
@@ -1494,6 +2354,962 @@
     "size": 199.98,
     "text": "Y",
     "x": 280.75,
+    "y": 1099.06
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 199.98,
+    "text": "2000",
+    "x": 855.24,
+    "y": 1719.03
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 199.98,
+    "text": "3000",
+    "x": 1670.25,
+    "y": 1719.03
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 199.98,
+    "text": "4000",
+    "x": 2485.27,
+    "y": 1719.03
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 199.98,
+    "text": "5000",
+    "x": 3300.17,
+    "y": 1719.03
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 199.98,
+    "text": "X",
+    "x": 1979.88,
+    "y": 1939.06
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 199.98,
+    "text": "Mileage (mpg)",
+    "x": 795.47,
+    "y": 2364.67
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 199.98,
+    "text": "Fitted values",
+    "x": 2424.26,
+    "y": 2364.67
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 160.01,
+    "text": "N",
+    "x": 567.52,
+    "y": 2696.55
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 220.03,
+    "text": "S",
+    "x": 1979.88,
+    "y": 638.46
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 280.05,
+    "text": "T",
+    "x": 1979.88,
+    "y": 331.24
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "y2l_1": {
+  "command": "twoway (scatter mpg weight) (lfit mpg weight, yaxis(2)), title(\"T\") subtitle(\"S\") ytitle(\"Y\") ytitle(\"Y2\", axis(2)) xtitle(\"X\") note(\"N\") yscale(alt axis(2)) scale(1)",
+  "lines": [],
+  "plot": {
+   "bottom": 2119.16,
+   "left": 680.75,
+   "right": 3859.02,
+   "top": 419.9
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 1699.26,
+    "style": "fill:#FFFFFF",
+    "w": 3178.27,
+    "x": 680.75,
+    "y": 419.9
+   },
+   {
+    "h": 1693.5,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3172.51,
+    "x": 683.63,
+    "y": 422.78
+   },
+   {
+    "h": 186.5,
+    "style": "fill:#FFFFFF",
+    "w": 2002.65,
+    "x": 1268.56,
+    "y": 2443.64
+   },
+   {
+    "h": 180.74,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 1996.89,
+    "x": 1271.44,
+    "y": 2446.52
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "10",
+    "x": 300.72,
+    "y": 2055.8
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "15",
+    "x": 300.72,
+    "y": 1662.63
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "20",
+    "x": 300.72,
+    "y": 1269.59
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "25",
+    "x": 300.72,
+    "y": 876.42
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "30",
+    "x": 300.72,
+    "y": 483.26
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "Y2",
+    "x": 190.71,
+    "y": 1269.59
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "10",
+    "x": 590.67,
+    "y": 2055.8
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "20",
+    "x": 590.67,
+    "y": 1548.53
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "30",
+    "x": 590.67,
+    "y": 1041.27
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "40",
+    "x": 590.67,
+    "y": 534.0
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "Y",
+    "x": 480.66,
+    "y": 1269.59
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "text": "2000",
+    "x": 970.2,
+    "y": 2249.12
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "text": "3000",
+    "x": 1912.06,
+    "y": 2249.12
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "text": "4000",
+    "x": 2853.92,
+    "y": 2249.12
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "text": "5000",
+    "x": 3795.66,
+    "y": 2249.12
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "text": "X",
+    "x": 2269.95,
+    "y": 2359.13
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "text": "Mileage (mpg)",
+    "x": 1415.82,
+    "y": 2571.98
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "text": "Fitted values",
+    "x": 2642.19,
+    "y": 2571.98
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 79.94,
+    "text": "N",
+    "x": 698.07,
+    "y": 2737.89
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 110.01,
+    "text": "S",
+    "x": 2269.95,
+    "y": 369.63
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 139.96,
+    "text": "T",
+    "x": 2269.95,
+    "y": 215.98
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "y2l_2": {
+  "command": "twoway (scatter mpg weight) (lfit mpg weight, yaxis(2)), title(\"T\") subtitle(\"S\") ytitle(\"Y\") ytitle(\"Y2\", axis(2)) xtitle(\"X\") note(\"N\") yscale(alt axis(2)) scale(2)",
+  "lines": [],
+  "plot": {
+   "bottom": 1459.06,
+   "left": 965.13,
+   "right": 3859.02,
+   "top": 739.06
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 720.0,
+    "style": "fill:#FFFFFF",
+    "w": 2893.89,
+    "x": 965.13,
+    "y": 739.06
+   },
+   {
+    "h": 708.48,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:11.52",
+    "w": 2882.37,
+    "x": 970.89,
+    "y": 744.82
+   },
+   {
+    "h": 372.87,
+    "style": "fill:#FFFFFF",
+    "w": 2755.67,
+    "x": 1034.3,
+    "y": 2108.15
+   },
+   {
+    "h": 361.35,
+    "style": "fill:none;stroke:#000000;stroke-width:11.52",
+    "w": 2744.15,
+    "x": 1040.06,
+    "y": 2113.91
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 199.98,
+    "text": "10",
+    "x": 352.9,
+    "y": 1332.33
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 199.98,
+    "text": "15",
+    "x": 352.9,
+    "y": 1215.76
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 199.98,
+    "text": "20",
+    "x": 352.9,
+    "y": 1099.06
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 199.98,
+    "text": "25",
+    "x": 352.9,
+    "y": 982.36
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 199.98,
+    "text": "30",
+    "x": 352.9,
+    "y": 865.78
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 199.98,
+    "text": "Y2",
+    "x": 280.75,
+    "y": 1099.06
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 199.98,
+    "text": "10",
+    "x": 785.16,
+    "y": 1332.33
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 199.98,
+    "text": "20",
+    "x": 785.16,
+    "y": 1181.85
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 199.98,
+    "text": "30",
+    "x": 785.16,
+    "y": 1031.36
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 199.98,
+    "text": "40",
+    "x": 785.16,
+    "y": 880.76
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 199.98,
+    "text": "Y",
+    "x": 712.89,
+    "y": 1099.06
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 199.98,
+    "text": "2000",
+    "x": 1287.49,
+    "y": 1719.03
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 199.98,
+    "text": "3000",
+    "x": 2102.39,
+    "y": 1719.03
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 199.98,
+    "text": "4000",
+    "x": 2917.41,
+    "y": 1719.03
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 199.98,
+    "text": "5000",
+    "x": 3732.42,
+    "y": 1719.03
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 199.98,
+    "text": "X",
+    "x": 2412.14,
+    "y": 1939.06
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 199.98,
+    "text": "Mileage (mpg)",
+    "x": 1227.6,
+    "y": 2364.67
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 199.98,
+    "text": "Fitted values",
+    "x": 2856.4,
+    "y": 2364.67
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 160.01,
+    "text": "N",
+    "x": 999.65,
+    "y": 2696.55
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 220.03,
+    "text": "S",
+    "x": 2412.14,
+    "y": 638.46
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 280.05,
+    "text": "T",
+    "x": 2412.14,
+    "y": 331.24
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "y2sw_1": {
+  "command": "twoway (scatter mpg weight) (lfit mpg weight, yaxis(2)), title(\"T\") subtitle(\"S\") ytitle(\"Y\") ytitle(\"Y2\", axis(2)) xtitle(\"X\") note(\"N\") yscale(alt) yscale(alt axis(2)) scale(1)",
+  "lines": [],
+  "plot": {
+   "bottom": 2119.16,
+   "left": 390.8,
+   "right": 3569.07,
+   "top": 419.9
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 1699.26,
+    "style": "fill:#FFFFFF",
+    "w": 3178.27,
+    "x": 390.8,
+    "y": 419.9
+   },
+   {
+    "h": 1693.5,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:5.76",
+    "w": 3172.51,
+    "x": 393.68,
+    "y": 422.78
+   },
+   {
+    "h": 186.5,
+    "style": "fill:#FFFFFF",
+    "w": 2002.65,
+    "x": 978.62,
+    "y": 2443.64
+   },
+   {
+    "h": 180.74,
+    "style": "fill:none;stroke:#000000;stroke-width:5.76",
+    "w": 1996.89,
+    "x": 981.49,
+    "y": 2446.52
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "10",
+    "x": 300.72,
+    "y": 2055.8
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "15",
+    "x": 300.72,
+    "y": 1662.63
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "20",
+    "x": 300.72,
+    "y": 1269.59
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "25",
+    "x": 300.72,
+    "y": 876.42
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "30",
+    "x": 300.72,
+    "y": 483.26
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "Y2",
+    "x": 190.71,
+    "y": 1269.59
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "10",
+    "x": 3699.02,
+    "y": 2055.8
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "20",
+    "x": 3699.02,
+    "y": 1548.53
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "30",
+    "x": 3699.02,
+    "y": 1041.27
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "40",
+    "x": 3699.02,
+    "y": 534.0
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "Y",
+    "x": 3809.04,
+    "y": 1269.59
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "text": "2000",
+    "x": 680.13,
+    "y": 2249.12
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "text": "3000",
+    "x": 1621.99,
+    "y": 2249.12
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "text": "4000",
+    "x": 2563.85,
+    "y": 2249.12
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "text": "5000",
+    "x": 3505.71,
+    "y": 2249.12
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 99.99,
+    "text": "X",
+    "x": 1979.88,
+    "y": 2359.13
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "text": "Mileage (mpg)",
+    "x": 1125.75,
+    "y": 2571.98
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 99.99,
+    "text": "Fitted values",
+    "x": 2352.24,
+    "y": 2571.98
+   },
+   {
+    "anchor": "start",
+    "rotate": 0.0,
+    "size": 79.94,
+    "text": "N",
+    "x": 408.0,
+    "y": 2737.89
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 110.01,
+    "text": "S",
+    "x": 1980.0,
+    "y": 369.63
+   },
+   {
+    "anchor": "middle",
+    "rotate": 0.0,
+    "size": 139.96,
+    "text": "T",
+    "x": 1980.0,
+    "y": 215.98
+   }
+  ],
+  "viewbox": [
+   0.0,
+   0.0,
+   3960.0,
+   2880.0
+  ]
+ },
+ "y2sw_2": {
+  "command": "twoway (scatter mpg weight) (lfit mpg weight, yaxis(2)), title(\"T\") subtitle(\"S\") ytitle(\"Y\") ytitle(\"Y2\", axis(2)) xtitle(\"X\") note(\"N\") yscale(alt) yscale(alt axis(2)) scale(2)",
+  "lines": [],
+  "plot": {
+   "bottom": 1459.06,
+   "left": 532.99,
+   "right": 3426.88,
+   "top": 739.06
+  },
+  "rc": 0,
+  "rects": [
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3;stroke:none",
+    "w": 3960.0,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2880.0,
+    "style": "fill:#EAF2F3",
+    "w": 3959.88,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 2874.24,
+    "style": "fill:none;stroke:#EAF2F3;stroke-width:5.76",
+    "w": 3954.12,
+    "x": 2.88,
+    "y": 2.88
+   },
+   {
+    "h": 720.0,
+    "style": "fill:#FFFFFF",
+    "w": 2893.89,
+    "x": 532.99,
+    "y": 739.06
+   },
+   {
+    "h": 708.48,
+    "style": "fill:none;stroke:#FFFFFF;stroke-width:11.52",
+    "w": 2882.37,
+    "x": 538.75,
+    "y": 744.82
+   },
+   {
+    "h": 372.87,
+    "style": "fill:#FFFFFF",
+    "w": 2755.79,
+    "x": 602.04,
+    "y": 2108.15
+   },
+   {
+    "h": 361.35,
+    "style": "fill:none;stroke:#000000;stroke-width:11.52",
+    "w": 2744.27,
+    "x": 607.8,
+    "y": 2113.91
+   }
+  ],
+  "scheme": "s2color",
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 199.98,
+    "text": "10",
+    "x": 352.9,
+    "y": 1332.33
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 199.98,
+    "text": "15",
+    "x": 352.9,
+    "y": 1215.76
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 199.98,
+    "text": "20",
+    "x": 352.9,
+    "y": 1099.06
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 199.98,
+    "text": "25",
+    "x": 352.9,
+    "y": 982.36
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 199.98,
+    "text": "30",
+    "x": 352.9,
+    "y": 865.78
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 199.98,
+    "text": "Y2",
+    "x": 280.75,
+    "y": 1099.06
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 199.98,
+    "text": "10",
+    "x": 3686.85,
+    "y": 1332.33
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 199.98,
+    "text": "20",
+    "x": 3686.85,
+    "y": 1181.85
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 199.98,
+    "text": "30",
+    "x": 3686.85,
+    "y": 1031.36
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 199.98,
+    "text": "40",
+    "x": 3686.85,
+    "y": 880.76
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 199.98,
+    "text": "Y",
+    "x": 3906.87,
     "y": 1099.06
    },
    {

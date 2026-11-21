@@ -433,6 +433,8 @@ FUNCTIONS = {
  '_dash_side_room': 'test/test_legend_column.py::TestDrawn::test_both_sides',
  '_dash_side_shrink': 'test/test_legend_column.py::TestDrawn::test_scale_2',
  '_dash_column_fit': 'test/test_legend_column.py::TestDrawn::test_a_legend_that_fits',
+ '_dash_panel_room': 'test/test_legend_column.py::TestTheReach::test_two_axes_on_the_left',
+ '_dash_reach_share': 'test/test_legend_column.py::TestTheReach::test_the_canvas_reaches_past_its_region',
  '_dash_tw_text_em': 'test/test_legend_keys.py::TestLegendFit::test_the_width_table',
  '_dash_spec_value': 'test/test_legend_keys.py::TestKeyPainter::test_spec_value',
  '_dash_key_shape': 'test/test_legend_keys.py::TestKeyShapes::test_shape',

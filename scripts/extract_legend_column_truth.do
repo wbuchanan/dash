@@ -93,6 +93,20 @@ foreach k in 1 2 {
     _lc_run yh_`k' s2color `"`SB' ytitle("Y") ylabel(, angle(0)) scale(`k') `N'"'
     _lc_run above_`k' s2color `"`SB' ytitle("Y") legend(pos(12)) scale(`k') `N'"'
 }
+* S3 batch 15 (the entry's residual: a second y axis's title under a
+* legend wider than the plot): the y axis alone on the right
+* (yscale(alt)), both axes on the left (yscale(alt axis(2))), the two
+* swapped, and the second axis under stcolor with the legend below in
+* one row (stcolor's own is beside the plot, and one column below it is
+* narrower than the plot at scale(2); its plot region is gone at 3).
+foreach k in 1 2 {
+    _lc_run alt_`k' s2color `"`SB' ytitle("Y") yscale(alt) scale(`k') `N'"'
+    _lc_run y2l_`k' s2color `"`Y2' yscale(alt axis(2)) scale(`k') `N'"'
+    _lc_run y2sw_`k' s2color `"`Y2' yscale(alt) yscale(alt axis(2)) scale(`k') `N'"'
+}
+foreach k in 1 2 {
+    _lc_run sty2_`k' stcolor `"`Y2' legend(pos(6) rows(1)) scale(`k') `N'"'
+}
 * Three keys of 20 and 40 a's in one row (BUGS.md "A legend under the
 * plot kept inside the graph is centred on the plot region, where
 * twoway's ends at its limit", ruling D70; test_legend_keys.py's pin).

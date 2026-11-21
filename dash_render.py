@@ -46552,74 +46552,88 @@ _DASH_AXIS_LABEL_EXTENT = (0.72, 3.0)
 
 def _dash_side_room(fig, side):
     """The px *fig*'s *side* (``"left"`` or ``"right"``) panels are
-    estimated to take beside the frame (S3 batch 5): each visible axis its
-    ticks, its labels' standoff and extent (across the axis
-    ``_DASH_AXIS_LABEL_EXTENT``, along it twoway's estimate of the widest
-    label) and its title's standoff and extent
-    (``_DASH_AXIS_TITLE_EXTENT``), each title its lines and standoff, as
-    first drawn (``_dash_side_shrink`` keeps the standoff it narrowed).
-    None when the side holds anything else (a legend, a colour key)."""
-    from bokeh.models import Axis, Title
-    T = OptionTranslator
+    estimated to take beside the frame (S3 batch 5): the sum of each
+    panel's ``_dash_panel_room``.  None when the side holds anything else
+    (a legend, a colour key)."""
     tot = 0.0
     for m in list(getattr(fig, side, None) or ()):
-        if isinstance(m, Axis):
-            if not m.visible:
-                continue
-            tick = float(m.major_tick_out or 0) \
-                if m.major_tick_line_color is not None else 0.0
-            fl = (T.css_to_pt(m.major_label_text_font_size) or 0.0) \
-                * T.PX_PER_PT
-            ticks = getattr(m.ticker, "ticks", None) or []
-            lab = 0.0
-            if fl > 0 and ticks and m.major_label_text_color is not None:
-                o = m.major_label_orientation
-                across = (o in ("vertical", "parallel")
-                          or (isinstance(o, (int, float))
-                              and abs(abs(float(o)) - math.pi / 2) < 0.01))
-                if across:
-                    a, b = _DASH_AXIS_LABEL_EXTENT
-                    lab = a * fl + b
-                else:
-                    ov = m.major_label_overrides or {}
-                    texts = [str(ov.get(t, ov.get(str(t), "%g" % t)))
-                             for t in ticks]
-                    lab = max(_dash_tw_text_em(t) for t in texts) * fl
-                lab += float(m.major_label_standoff or 0)
-            ttl = 0.0
-            text = str(m.axis_label or "")
-            if text.strip():
-                ft = (T.css_to_pt(m.axis_label_text_font_size) or 0.0) \
-                    * T.PX_PER_PT
-                a, b = _DASH_AXIS_TITLE_EXTENT
-                std = getattr(m, "_dash_std0", m.axis_label_standoff)
-                ttl = float(std or 0) + (text.count("\n") + 1) * a * ft + b
-            tot += tick + lab + ttl
-        elif isinstance(m, Title):
-            text = str(m.text or "")
-            if not text.strip():
-                continue
-            ft = (T.css_to_pt(m.text_font_size) or 0.0) * T.PX_PER_PT
-            a, b = _DASH_AXIS_TITLE_EXTENT
-            std = m.standoff if isinstance(m.standoff, (int, float)) else 0
-            tot += (text.count("\n") + 1) * a * ft + b + float(std)
-        else:
+        px = _dash_panel_room(m)
+        if px is None:
             return None
+        tot += px
     return tot
 
 
-def _dash_side_shrink(fig, side, px):
+def _dash_panel_room(m):
+    """The px side panel *m* is estimated to take beside the frame (S3
+    batch 5; one panel since S3 batch 15): a visible axis its ticks, its
+    labels' standoff and extent (across the axis
+    ``_DASH_AXIS_LABEL_EXTENT``, along it twoway's estimate of the widest
+    label) and its title's standoff and extent
+    (``_DASH_AXIS_TITLE_EXTENT``), a title its lines and standoff, as
+    first drawn (``_dash_side_shrink`` keeps the standoff it narrowed); 0
+    for a hidden axis or an empty title; None for anything else (a
+    legend, a colour key)."""
+    from bokeh.models import Axis, Title
+    T = OptionTranslator
+    if isinstance(m, Axis):
+        if not m.visible:
+            return 0.0
+        tick = float(m.major_tick_out or 0) \
+            if m.major_tick_line_color is not None else 0.0
+        fl = (T.css_to_pt(m.major_label_text_font_size) or 0.0) \
+            * T.PX_PER_PT
+        ticks = getattr(m.ticker, "ticks", None) or []
+        lab = 0.0
+        if fl > 0 and ticks and m.major_label_text_color is not None:
+            o = m.major_label_orientation
+            across = (o in ("vertical", "parallel")
+                      or (isinstance(o, (int, float))
+                          and abs(abs(float(o)) - math.pi / 2) < 0.01))
+            if across:
+                a, b = _DASH_AXIS_LABEL_EXTENT
+                lab = a * fl + b
+            else:
+                ov = m.major_label_overrides or {}
+                texts = [str(ov.get(t, ov.get(str(t), "%g" % t)))
+                         for t in ticks]
+                lab = max(_dash_tw_text_em(t) for t in texts) * fl
+            lab += float(m.major_label_standoff or 0)
+        ttl = 0.0
+        text = str(m.axis_label or "")
+        if text.strip():
+            ft = (T.css_to_pt(m.axis_label_text_font_size) or 0.0) \
+                * T.PX_PER_PT
+            a, b = _DASH_AXIS_TITLE_EXTENT
+            std = getattr(m, "_dash_std0", m.axis_label_standoff)
+            ttl = float(std or 0) + (text.count("\n") + 1) * a * ft + b
+        return tick + lab + ttl
+    if isinstance(m, Title):
+        text = str(m.text or "")
+        if not text.strip():
+            return 0.0
+        ft = (T.css_to_pt(m.text_font_size) or 0.0) * T.PX_PER_PT
+        a, b = _DASH_AXIS_TITLE_EXTENT
+        std = m.standoff if isinstance(m.standoff, (int, float)) else 0
+        return (text.count("\n") + 1) * a * ft + b + float(std)
+    return None
+
+
+def _dash_side_shrink(fig, side, px, axis=None):
     """Narrow *fig*'s *side* panels by *px* as twoway narrows a side
     column for a wide legend (S3 batch 5): the outer titled axis's title
-    standoff less *px* (it may go below zero), so the title stays where
-    it was drawn and the labels and the frame move out, at most to the
-    title's own extent.  The first standoff is kept (``_dash_std0``), so
-    a second call narrows from it.  Returns the px taken."""
+    standoff (*axis*'s when given, S3 batch 15) less *px* (it may go below
+    zero), so the title stays where it was drawn and the labels and the
+    frame move out, at most to the title's own extent.  The first
+    standoff is kept (``_dash_std0``), so a second call narrows from it,
+    and *px* 0 gives it back.  Returns the px taken."""
     from bokeh.models import Axis
     T = OptionTranslator
     axes = [m for m in list(getattr(fig, side, None) or ())
             if isinstance(m, Axis) and m.visible
             and str(m.axis_label or "").strip()]
+    if axis is not None:
+        axes = [m for m in axes if m is axis]
     if not axes:
         return 0
     ax = axes[-1]
@@ -46641,9 +46655,11 @@ def _dash_column_fit(fig, legs, graph_opts=None):
     the figure's models -- ``_dash_column_share`` of the widest legend's
     need (twoway's estimate, ``_dash_legend_tracks``, plus
     ``_DASH_LEGEND_FIT_RS`` times scale() a side) beside the side panels
-    (``_dash_side_room``) -- after narrowing each side by its part
-    (``_dash_side_shrink``); None when no such legend is drawn or a side
-    cannot be estimated.  Run once the figure's box is known."""
+    (``_dash_side_room``) -- after narrowing the left side by its part
+    (``_dash_side_shrink``, each titled axis its own) and recording the
+    right side's as the canvas's reach (``fig._dash_reach``, S3 batch
+    15); None when no such legend is drawn or a side cannot be estimated.
+    Run once the figure's box is known."""
     T = OptionTranslator
     nom = getattr(fig, "_dash_nominal_px", None)
     if not nom:
@@ -46673,9 +46689,80 @@ def _dash_column_fit(fig, legs, graph_opts=None):
     sides = _dash_span_sides(fig)
     room = W / unit - (float(sides[0]) + float(sides[1])) * rs
     f = _dash_column_share(left, right, need, room)
-    for side, nat in (("left", left), ("right", right)):
-        _dash_side_shrink(fig, side, nat * (1.0 - f))
+    # S3 batch 15 (legend_column_truth.json y2l_2): each titled axis on
+    # the left gives up its own column's part at its title's standoff, as
+    # twoway draws each axis column the share with its title kept at its
+    # offset from the column's outer edge; what the side's other panels
+    # give up comes off the outermost titled axis's.
+    from bokeh.models import Axis
+    titled = [m for m in list(fig.left or ()) if isinstance(m, Axis)
+              and m.visible and str(m.axis_label or "").strip()]
+    rest = left * (1.0 - f)
+    for ax in titled[:-1]:
+        rest -= _dash_side_shrink(fig, "left", (1.0 - f) * float(
+            _dash_panel_room(ax) or 0.0), ax)
+    _dash_side_shrink(fig, "left", max(0.0, rest))
+    # S3 batch 15 (y2_2, alt_2, y2sw_2, sty2_2): twoway keeps the right
+    # side's labels and titles at their offsets from the plot region, past
+    # the graph region's margin, so the right panels keep their room and
+    # the canvas reaches past the region's padding by what the column
+    # gives up (fig._dash_reach, drawn by _dash_reach_share) -- unless a
+    # colour key's cell is beside the figure or aspectratio(), fxsize() or
+    # fysize() sizes it from its drawn width: there the outer right title
+    # stays where it is drawn, as before.
+    go = graph_opts or {}
+    if (getattr(fig, "_dash_key_cell", None) is None
+            and _dash_frame_aspect(go) is None
+            and not str(go.get("fxsize", "") or "").strip()
+            and not str(go.get("fysize", "") or "").strip()):
+        fig._dash_reach = right * (1.0 - f)
+        _dash_side_shrink(fig, "right", 0.0)
+    else:
+        fig._dash_reach = 0.0
+        _dash_side_shrink(fig, "right", right * (1.0 - f))
     return f, need, bm
+
+
+def _dash_reach_share(fig, nominal_w, ref_in=4.0):
+    """The share of *fig*'s nominal canvas width *nominal_w* by which its
+    canvas reaches past its graph region's padding (S3 batch 15): the px
+    its right column gives up to a wide legend's plot column
+    (``fig._dash_reach``, ``_dash_column_fit``) at twoway's unit (*ref_in*
+    / 4), over *nominal_w*.  The figure's own CSS draws it: a stretched
+    figure's right margin is minus that share of its region box's
+    content width (a CSS percentage), a fixed one (xsize(), ysize()) is
+    that many px wider with the same px margin, and neither keeps
+    Bokeh's max-width, so the canvas is wider and its box is not; its
+    caller widens the width scale's nominal width and the figure's
+    aspect ratio by the share, so every size and the frame are drawn as
+    without it, and the region box clips what passes the graph's edge.
+    0.0, with the figure untouched, when it reaches nothing."""
+    try:
+        reach = float(getattr(fig, "_dash_reach", 0.0) or 0.0)
+        nw = float(nominal_w)
+        unit = float(ref_in) / 4.0
+    except (TypeError, ValueError):
+        return 0.0
+    if not (math.isfinite(reach) and math.isfinite(nw) and math.isfinite(
+            unit) and reach > 0 and nw > 0 and unit > 0):
+        return 0.0
+    st = dict(fig.styles or {})
+    if getattr(fig, "sizing_mode", None) == "fixed":
+        px = getattr(fig, "_dash_reach_px", None)
+        if px is None:
+            px = int(round(reach * unit))
+            fig.width = int(fig.width or 0) + px
+            fig._dash_reach_px = px
+        if px <= 0:
+            return 0.0
+        st["margin-right"] = "-%dpx" % px
+        e = px / nw
+    else:
+        e = reach * unit / nw
+        st["margin-right"] = "-%.6g%%" % (100.0 * e)
+    st["max-width"] = "none"
+    fig.styles = st
+    return e
 
 
 def _dash_legend_fit(fig, graph_opts=None):
@@ -63366,6 +63453,13 @@ def _dash_layout_cell(name, figures, facet_map, kpi_divs, gopts_of,
         _cell = _kw
         if _nom and getattr(figures[name], "sizing_mode", None) != "fixed":
             _f = figures[name]
+            # S3 batch 15: the canvas's reach past the graph region's
+            # padding (a wide legend's plot column), as a share of the
+            # canvas's nominal width.
+            _rch = _dash_reach_share(
+                _f, float(_nom[0]) * (1.0 - (_gm[0] + _gm[1]) / 100.0),
+                OptionTranslator.size_ref_of(_f)) \
+                if (_gm and _kw is _f) else 0.0
             if _gm:
                 # WP-45 GW-6: the graph region keeps the graph's shape and
                 # draws the scheme's margin as its CSS padding round the
@@ -63381,7 +63475,7 @@ def _dash_layout_cell(name, figures, facet_map, kpi_divs, gopts_of,
                     if isinstance(_f.aspect_ratio, (int, float)) \
                             and _f.aspect_ratio > 0:
                         _f.aspect_ratio = _dash_inner_ratio(
-                            float(_f.aspect_ratio), _gm)
+                            float(_f.aspect_ratio), _gm) * (1.0 + _rch)
                         # In the box's flex column a figure's fixed
                         # height would be its flex basis, over its ratio.
                         _f.height_policy = "fit"
@@ -63395,7 +63489,8 @@ def _dash_layout_cell(name, figures, facet_map, kpi_divs, gopts_of,
                     _f._dash_region_cell = _cell
                 # D66: the graph drawn as one picture (the figure's width
                 # against what the margin leaves of the graph's inch width).
-                _nw = float(_nom[0]) * (1.0 - (_gm[0] + _gm[1]) / 100.0)
+                _nw = float(_nom[0]) * (1.0 - (_gm[0] + _gm[1]) / 100.0) \
+                    * (1.0 + _rch)
             else:
                 # D66: the graph drawn as one picture (its box's width
                 # against the graph's inch width).
@@ -63423,8 +63518,14 @@ def _dash_layout_cell(name, figures, facet_map, kpi_divs, gopts_of,
             # A box at 96 px an inch: twoway's unit only (the figure's
             # width is what the box's graph margin leaves, WP-45 GW-6).
             _bm = getattr(figures[name], "_dash_box_margin", None) or [0.0] * 4
+            _fnw = float(_nom[0]) - _bm[0] - _bm[1]
+            # S3 batch 15: the canvas's reach, in px of the box.
+            _rch = _dash_reach_share(
+                figures[name], _fnw,
+                OptionTranslator.size_ref_of(figures[name])) \
+                if _kw is figures[name] else 0.0
             _dash_width_scale(figures[name], [figures[name]],
-                              float(_nom[0]) - _bm[0] - _bm[1],
+                              _fnw * (1.0 + _rch),
                               OptionTranslator.size_ref_of(figures[name]))
         if getattr(figures[name], "sizing_mode", None) == "fixed":
             _bm = getattr(figures[name], "_dash_box_margin", None)
@@ -63445,6 +63546,10 @@ def _dash_layout_cell(name, figures, facet_map, kpi_divs, gopts_of,
                             _f, "_dash_gfill_outer", None)
                             or _f.border_fill_color),
                         "flex": "0 0 auto"}
+                    if getattr(_f, "_dash_reach_px", None):
+                        # S3 batch 15: the canvas's reach is clipped at
+                        # the graph's edge.
+                        _rc.styles = dict(_rc.styles, overflow="hidden")
                     _rc.tags = ["dash_graph_region"]
                     _dash_graph_outline(
                         _rc, _f, getattr(_f, "_dash_scheme", None),
@@ -86851,6 +86956,8 @@ class ServerAppBuilder:
                          "_dash_legend_tracks", "_dash_column_share",
                          "_dash_side_room", "_dash_side_shrink",
                          "_dash_column_fit",
+                         # S3 batch 15: one panel's room, the reach.
+                         "_dash_panel_room", "_dash_reach_share",
                          "_dash_legend_grid_columns",
                          "_dash_margin_px",
                          "_dash_legend_title_block",
