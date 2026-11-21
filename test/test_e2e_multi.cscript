@@ -450,7 +450,13 @@ python: _q37M.setLocal("dig", _q37_digest(_q37M.getLocal("q37s"), _q37M.getLocal
 // session (WP-45 GW-10, 3dcd745); with that key taken out the spec is
 // 11ea068's and the data are byte for byte the same (measured 09nov2026,
 // at WP-45's closeout).
-local base_digest "c5a14913d4e7b4e17a1d070d08ad35d9be9d5d619d3332254234b64c0ed2b820"
+// c5a14913... -> 9bce4eac...: the spec's build_options._stata_props
+// no longer carries stcolor's gsize zyx2rowgap, zyx2colgap,
+// zyx2legend_key_gap, zyx2legend_key_xsize and zyx2legend_key_ysize,
+// which S3 batch 7 (2925c9f6) ships in dash-stcolor.scheme; with the
+// tree paths masked the spec differs from a6539ec1's by those five keys
+// alone and the data are byte for byte the same (measured 21nov2026).
+local base_digest "9bce4eac5ba4b64802454fa0101f12e63ebf1e381acec38b8e5f4e000fafc08f"
 display "Q3307-5 digest `dig'"
 assert "`dig'" == "`base_digest'"
 display "Q3307-5 PASS: a build whose graphs share its frame writes the same spec and data"
