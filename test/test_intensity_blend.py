@@ -69,6 +69,11 @@ def _notes(d, option="fintensity"):
     return [m for m in d.warnings if f"{option}(" in m]
 
 
+def _class_notes(d):
+    """twoway's intensity sentence among the warnings (D80 batch 8)."""
+    return [m for m in d.warnings if "not found in class intensity" in m]
+
+
 def _user_scheme(tmp_path, monkeypatch, name, lines):
     monkeypatch.chdir(tmp_path)
     (tmp_path / f"{name}.scheme").write_text(
@@ -137,7 +142,11 @@ class TestTheFintensityParser:
             d = _drawn([plot_for("bar", {"fcolor": "navy",
                                          "fintensity": raw})], "standalone")
             assert _fill(d, "VBar")[0] == "#1a476f", raw
-            assert len(_notes(d)) == 1, (raw, d.warnings)
+            # Flipped (D80 batch 8): twoway's intensity note, once
+            # (note_class_truth.json types fintensity(bogus)|bar), not
+            # dash's "is not a recognised fill intensity".
+            assert len(_class_notes(d)) == 1, (raw, d.warnings)
+            assert not _notes(d), (raw, d.warnings)
 
 
 class TestTheSchemeChains:
@@ -244,8 +253,13 @@ class TestFintensityIsABlend:
             d = _drawn([plot_for("bar", {"fcolor": "navy",
                                          "fintensity": v})], mode)
             assert _fill(d, "VBar")[0] == "#1a476f", v
-            notes = _notes(d)
-            assert len(notes) == 1 and f"fintensity({v})" in notes[0], notes
+            # Flipped (D80 batch 8): twoway's intensity sentence, naming
+            # the value (note_class_truth.json types fintensity(bogus)|bar).
+            notes = _class_notes(d)
+            assert notes == ["dash: named style %s not found in class "
+                             "intensity, default attributes used" % v], \
+                d.warnings
+            assert not _notes(d), d.warnings
 
     def test_naturally_white_0(self, mode):
         for v, want in (("50", "#0d2438"), ("150", "#276ba7"),

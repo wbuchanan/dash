@@ -471,6 +471,20 @@ class TestAStyleOptionGivenEmptyParenthesesIsReported:
                     if f"named style () not found in class {cls}" in w]
             assert len(hits) == 1, sw
             return
+        # Flipped (D80 batch 8): the style options are named in twoway's
+        # class sentence, as often as twoway prints it for a value it
+        # cannot read (note_class_truth.json types <option>|scatter).
+        klass = {"lwidth": ("linewidth", 2), "clwidth": ("linewidth", 1),
+                 "mlwidth": ("linewidth", 1), "msangle": ("anglestyle", 1),
+                 "mlabangle": ("anglestyle", 1), "mlabsize": ("gsize", 1),
+                 "mlabposition": ("clockdir", 1),
+                 "fintensity": ("intensity", 1)}.get(option)
+        if klass:
+            hits = [w for w in sw if "named style () not found in class "
+                    "%s" % klass[0] in w]
+            assert len(hits) == klass[1], sw
+            assert not _naming(sw, option), sw
+            return
         hits = _naming(sw, option)
         assert len(hits) == 1, hits
         assert f"{option}(())" in hits[0], hits[0]

@@ -1250,7 +1250,18 @@ there, is an invalid point.  The literal is read as data and never run.
     {cmd:plotregion(color())}, {cmd:graphregion(color())},
     {cmd:legend(region(color()))} and a text box's {cmd:bcolor()}, and once
     for the other colour options; two options that name one unknown colour
-    each print their own.
+    each print their own.  A plot's {cmd:lpattern()}, {cmd:lwidth()},
+    {cmd:msymbol()}, {cmd:mlabsize()}, {cmd:mlabposition()},
+    {cmd:mlwidth()}, {cmd:msangle()}, {cmd:mlabangle()}, {cmd:mlabgap()}
+    and {cmd:fintensity()}, and {cmd:clwidth()} and {cmd:clpattern()}
+    where {cmd:dash} keeps them, given a value {cmd:twoway} cannot read,
+    print {cmd:twoway}'s class sentence on every plot type, as many times:
+    twice for {cmd:lpattern()} and {cmd:lwidth()}, once for the others,
+    each line width's copy followed by
+    {cmd:(note:  linewidth not found in scheme, default attributes used)}.
+    The value is read by its first word, a leading {cmd:*} named apart
+    ({cmd:lwidth(*abc)} is {cmd:* abc}), and a number {cmd:twoway} reads
+    in silence is silent.
 
 {phang2}
     The note names option {it:names}, never the values supplied, each as
@@ -1462,9 +1473,12 @@ there, is an invalid point.  The literal is read as data and never run.
     one that {cmd:twoway} would have swallowed in silence.  A style name
     that {cmd:dash} does not recognise (a marker symbol, a size, a line
     width, a line pattern, an angle, a clock position or a fill
-    intensity) is reported once per render and the scheme's default drawn
-    (for a fill intensity, full intensity), as {cmd:twoway} does with its
-    own "named style not found" note.  An unknown or wrong-case colour is
+    intensity) is reported and the scheme's default drawn (for a fill
+    intensity, full intensity), as {cmd:twoway} does with its own "named
+    style not found" note; on a plot it is {cmd:twoway}'s own sentence,
+    printed as often as {cmd:twoway} prints it (see "How a note is
+    printed" under Differences from twoway).  An unknown or wrong-case
+    colour is
     drawn black and reported in {cmd:twoway}'s own words, "named
     style {it:name} not found in class color, default attributes used", as
     {cmd:twoway} draws and reports it (see {help dash##colours:Colours}).  A

@@ -305,10 +305,12 @@ foreach v in 13 2.5 03 abc {
     capture erase "`page'"
     _hc5_run `"dash scatter y x, mlabel(lab) mlabposition(`v') saving("`page'")"' "`logfile'"
     assert r(rc) == 0
-    cert_log_has "`logfile'", needle("mlabposition(`v') is not a recognised clock position; using 12 (above).")
+    // Flipped (D80 batch 8): dash prints twoway's clockdir sentence
+    // (test/fixtures/note_class_truth.json types mlabposition(13)|scatter).
+    cert_log_has "`logfile'", needle("named style `v' not found in class clockdir, default attributes used)")
     assert r(found) == 1
 }
-display "HC5-03 PASS: twoway notes 13, 2.5, 03 and abc and draws each at 12 o'clock; dash builds each and names it, using 12"
+display "HC5-03 PASS: twoway notes 13, 2.5, 03 and abc and draws each at 12 o'clock; dash builds each and notes it in twoway's words"
 
 // ================================================================
 // HC5-04 -- twoway's anchor at each clock position

@@ -173,8 +173,13 @@ class TestSymbols:
         (ref,), _ = _drawn(mode, [_sc()])
         assert (g.marker, g.size, g.fill_alpha) == \
             (ref.marker, ref.size, ref.fill_alpha)
-        hits = [m for m in msgs if "marker symbol" in m and name in m]
+        # Flipped (D80 batch 8): dash prints twoway's sentence, once
+        # (note_class_truth.json types msymbol(bogus)|scatter).
+        hits = [m for m in msgs if m.endswith(
+            "named style %s not found in class symbol, default attributes "
+            "used" % name)]
         assert len(hits) == 1, msgs
+        assert not [m for m in msgs if "marker symbol" in m], msgs
 
     @pytest.mark.parametrize("mode", MODES)
     def test_pipe_is_vertical(self, mode):

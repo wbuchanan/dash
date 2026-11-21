@@ -102,7 +102,11 @@ class TestMsangle:
         # rc 0 in twoway: drawn unrotated, with one note.
         fs, notes = figs(mode, tmp_path, [sc(msymbol="T", msangle="bogus")])
         assert _marker_angles(fs) in ([0.0], [])
-        assert len([n for n in notes if "msangle(bogus)" in n]) == 1
+        # Flipped (D80 batch 8): twoway's anglestyle note, once
+        # (note_class_truth.json types msangle(bogus)|scatter).
+        assert len([n for n in notes if "named style bogus not found in "
+                    "class anglestyle" in n]) == 1, notes
+        assert not [n for n in notes if "msangle(bogus)" in n], notes
 
 
 class TestLabelStyle:

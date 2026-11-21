@@ -440,12 +440,22 @@ class TestTheConnectingLineOptions:
         assert g.line_color.lower() != _hex("red")
 
     def test_a_bad_clwidth_and_clpattern_are_named_as_written(self):
-        _, notes = _line_with({"clwidth": "abc", "clpattern": "nopattern"})
+        opts = {"clwidth": "abc", "clpattern": "nopattern"}
+        _, notes = _line_with(opts)
+        # Flipped (D80 batch 8): the line reader names nothing; the layer's
+        # notes (GlyphMapper._value_notes, after the mapper) are twoway's
+        # class sentences, once each, the width's with its scheme line
+        # (note_class_truth.json types clwidth(bogus)|line,
+        # clpattern(bogus)|line).
+        assert notes == [], notes
+        gm = dr.GlyphMapper(scheme=dr.SchemeParser("s2color"))
+        _, notes = _notes(lambda: gm._value_notes(dict(opts)))
         assert sorted(notes) == sorted([
-            "dash: clwidth(abc) is not a recognised line width; using the "
-            "scheme's default.",
-            "dash: clpattern(nopattern) is not a recognised line pattern; "
-            "using the scheme's default."]), notes
+            "dash: named style abc not found in class linewidth, default "
+            "attributes used",
+            "dash: linewidth not found in scheme, default attributes used",
+            "dash: named style nopattern not found in class linepattern, "
+            "default attributes used"]), notes
 
 
 # ===========================================================================
@@ -555,12 +565,19 @@ def test_no_mlabangle_draws_horizontal_labels():
 def test_a_bad_mlabangle_is_named_and_drawn_horizontal(raw):
     """twoway notes an unknown name and draws horizontal; a number outside
     -360..360 dash.ado refuses where twoway does, and a spec that carries
-    one anyway draws horizontal with the same note."""
+    one anyway draws horizontal (in silence since D80 batch 8)."""
     r, doc, std_w, srv_w = _both(
         [plot_for("scatter", {"mlabel": "make", "mlabangle": raw})])
     assert std_w == srv_w
-    assert std_w == [f"dash: mlabangle({raw}) is not a recognised angle; "
-                     f"using horizontal."], std_w
+    # Flipped (D80 batch 8): twoway's anglestyle sentence, once, for a
+    # name (note_class_truth.json types mlabangle(bogus)|scatter); a number
+    # it never names in that class -- 400 it refuses (values
+    # mlabangle|400, r(198)) or, on pcarrow, prints its textangle line
+    # alone (test_wp47_truth.cscript Q4706-6) -- so a spec carrying 400
+    # draws horizontal in silence.
+    assert std_w == ([] if raw == "400" else [
+        f"dash: named style {raw} not found in class anglestyle, default "
+        "attributes used"]), std_w
     for fig in _figures(r, doc):
         assert float(_labelset(fig).angle) == 0.0
 
@@ -806,5 +823,8 @@ class TestAdversarialTwowayOptions:
 
     def test_a_non_finite_clwidth_is_named_not_drawn(self):
         g, notes = _line_with({"clwidth": "1e400"})
-        assert notes and "clwidth(1e400)" in notes[0]
+        # Flipped (D80 batch 8): a width past the largest double is read in
+        # silence, as twoway reads lwidth(1e400) (note_class_truth.json
+        # values lwidth|1e400), and never drawn.
+        assert not [n for n in notes if "1e400" in n], notes
         assert math.isfinite(g.line_width)

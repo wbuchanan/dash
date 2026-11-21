@@ -958,11 +958,19 @@ class TestFillOptions:
         draws full intensity), so it draws navy at full with one note
         (WP-30 P1.2b; twoway's SVG, plan section 16 Evidence E3)."""
         gm = GlyphMapper()
-        with pytest.warns(UserWarning) as rec:
+        import warnings as _w
+        with _w.catch_warnings(record=True) as rec:
+            _w.simplefilter("always")
             r = gm.map_area(fig, std_cds, "y", "x", {"fintensity": "inten75"})
+            gm._value_notes({"fintensity": "inten75"})
         assert r.glyph.fill_color == "#1a476f"
-        assert len([w for w in rec
-                    if "fintensity(inten75)" in str(w.message)]) == 1
+        # Flipped (D80 batch 8): the mapper names nothing; the layer's
+        # note is twoway's intensity sentence, once, from _value_notes
+        # (note_class_truth.json types fintensity(bogus)|area).
+        msgs = [str(w.message) for w in rec]
+        assert not [m for m in msgs if "fintensity(inten75)" in m], msgs
+        assert len([m for m in msgs if "named style inten75 not found in "
+                    "class intensity" in m]) == 1, msgs
 
     def test_map_bar_fcolor(self, fig, std_cds):
         """fcolor() is filled at the bar's intensity: magenta at inten80

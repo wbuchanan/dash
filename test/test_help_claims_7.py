@@ -1276,8 +1276,10 @@ class TestAnUnknownLineStyleIsNamedWithoutALine:
         _, caught = _render(mode, [plot_for("scatter", {opt: val})])
         # Flipped (18oct2026): an unknown colour is noted in twoway's
         # words, which name the colour and not the option.
-        assert any(val in w and (opt in w or "class color" in w)
-                   for w in caught), caught
+        # Flipped (D80 batch 8): so is an unknown width, in class
+        # linewidth (note_class_truth.json types lwidth(bogus)|scatter).
+        assert any(val in w and ("class color" in w or "class linewidth"
+                                 in w) for w in caught), caught
 
 
 class TestColourPalettes:

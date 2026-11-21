@@ -3031,7 +3031,11 @@ if inlist("`only'", "", "S13") & `: list posof "S13" in w30_run' {
     cert_log_has "`w30_work'/ln24.log", needle("lwidth(THICK) is not a recognised line width")
     local n2 = r(count)
     capture erase "`w30_work'/ln24.log"
-    _w30_expect LN-24 "(`n1' >= 1 & `n2' >= 1)" "notes: twoway `n1', dash `n2'"
+    // Flipped (D80 batch 8): dash prints twoway's linewidth sentence, as
+    // many times as twoway (test/fixtures/note_class_truth.json types
+    // lwidth(bogus)|line: twice), never its own words: twoway's two lines
+    // and at least dash's two.
+    _w30_expect LN-24 "(`n1' >= 4 & `n2' == 0)" "notes: twoway and dash `n1', dash's own words `n2'"
     _w30_expect LN-24 "(abs(${S13_TW} - 0.864) < 0.001 & abs(${S13_D} - 1.152) < 0.001 & abs(${S13_S} - 1.152) < 0.001)" "THICK: twoway ${S13_TW} pt, dash ${S13_D} / ${S13_S} px"
     _w30_done LN-24 "lwidth(THICK) is noted and drawn at the default, as in twoway"
 
@@ -3981,7 +3985,9 @@ program define _s16_case
     global S16_NOTE 0
     capture cert_log_has "`tlog'", needle("not found in class intensity")
     local tn = cond(_rc, 0, r(found))
-    capture cert_log_has "`dlog'", needle("fintensity(abc)")
+    // Flipped (D80 batch 8): dash prints twoway's intensity sentence
+    // (test/fixtures/note_class_truth.json types fintensity(bogus)|bar).
+    capture cert_log_has "`dlog'", needle("named style abc not found in class intensity")
     local dn = cond(_rc, 0, r(found))
     global S16_NOTE = `tn' & `dn'
     capture dash clear

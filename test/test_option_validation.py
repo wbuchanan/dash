@@ -732,6 +732,32 @@ def _naming(warnings_, option):
             if f"{option}(" in w or (colour and w == _TW_COLOUR)]
 
 
+#: D80 batch 8: the style options twoway notes in its class sentence,
+#: their class and how many times (test/fixtures/note_class_truth.json
+#: types <option>|scatter); a line width's copies each with "linewidth
+#: not found in scheme".
+_CLASS_NOTE = {"msymbol": ("symbol", 1), "mlabsize": ("gsize", 1),
+               "lwidth": ("linewidth", 2), "mlwidth": ("linewidth", 1),
+               "clwidth": ("linewidth", 1), "lpattern": ("linepattern", 2),
+               "clpattern": ("linepattern", 1),
+               "msangle": ("anglestyle", 1), "mlabangle": ("anglestyle", 1),
+               "fintensity": ("intensity", 1),
+               "mlabposition": ("clockdir", 1), "mlabgap": ("gsize", 1)}
+
+
+def _class_count(warns, value, cls):
+    """How many of *warns* are twoway's class sentence for *value*."""
+    return len([w for w in warns if re.fullmatch(
+        r"dash(?: twoway#[0-9]+)?: named style %s not found in class %s, "
+        r"default attributes used" % (re.escape(value), cls), w)])
+
+
+def _scheme_count(warns):
+    return len([w for w in warns if re.fullmatch(
+        r"dash(?: twoway#[0-9]+)?: linewidth not found in scheme, default "
+        r"attributes used", w)])
+
+
 def _the_one(std_w, srv_w, option):
     """The single warning naming *option*, identical in both modes."""
     assert std_w == srv_w, (option, std_w, srv_w)
@@ -799,6 +825,18 @@ class TestAnUnknownStyleNameIsNamedOnceInBothModes:
             want = ("dash: named style %s not found in class symbolsize, "
                     "default attributes used" % opts[option])
             assert std_w == srv_w and std_w.count(want) == 1, std_w
+            assert not _naming(std_w, option), std_w
+            return
+        if option in _CLASS_NOTE:
+            # Flipped (D80 batch 8): twoway's class sentence, naming the
+            # value, as many times as twoway prints it
+            # (note_class_truth.json types <option>|scatter), never dash's
+            # "is not a recognised".
+            cls, times = _CLASS_NOTE[option]
+            assert std_w == srv_w, (std_w, srv_w)
+            assert _class_count(std_w, opts[option], cls) == times, std_w
+            assert _scheme_count(std_w) == (
+                times if cls == "linewidth" else 0), std_w
             assert not _naming(std_w, option), std_w
             return
         line = _the_one(std_w, srv_w, option)
@@ -899,7 +937,11 @@ class TestABadValueNoLongerAbortsTheRender:
     def test_scatteri_msymbol(self):
         r, doc, std_w, srv_w = _both(
             [plot_for("scatteri", {"msymbol": "nonsense"})])
-        _the_one(std_w, srv_w, "msymbol")
+        # Flipped (D80 batch 8): twoway's symbol note, once
+        # (note_class_truth.json types msymbol(bogus)|scatteri).
+        assert std_w == srv_w
+        assert _class_count(std_w, "nonsense", "symbol") == 1, std_w
+        assert not _naming(std_w, "msymbol"), std_w
         fig = list(r.figures.values())[0]
         assert fig.renderers and fig.renderers[0].glyph.marker == "circle"
 
@@ -1120,10 +1162,18 @@ class TestOneNotePerOptionPerRender:
     ], ids=["lwidth", "color"])
     def test_connected_line_options(self, opts, option):
         _, _, std_w, srv_w = _both([plot_for("connected", opts)])
+        if option == "lwidth":
+            # Flipped (D80 batch 8): twoway's linewidth note twice, each
+            # with its scheme line (note_class_truth.json types
+            # lwidth(bogus)|connected), the marker's and the line's one
+            # option.
+            assert std_w == srv_w
+            assert _class_count(std_w, "abc", "linewidth") == 2, std_w
+            assert _scheme_count(std_w) == 2, std_w
+            return
         line = _the_one(std_w, srv_w, option)
         # Flipped (18oct2026): an unknown colour in twoway's words.
-        assert (line == _TW_COLOUR if option == "color" else
-                line.startswith(f"dash: {option}({opts[option]}) is not a recognised"))
+        assert line == _TW_COLOUR
 
     def test_scatter_mcolor_under_by(self):
         _, _, std_w, srv_w = _both(
@@ -1154,7 +1204,11 @@ class TestOneNotePerOptionPerRender:
         _, _, std_w, srv_w = _both(
             [plot_for("scatter", {"mlabel": "make", "mlabposition": "13"})],
             {"by": "foreign"})
-        _the_one(std_w, srv_w, "mlabposition")
+        # Flipped (D80 batch 8): twoway's clockdir note once a by() panel
+        # (note_repeat_truth.json repeat mlabposition(13)|by2: 2).
+        assert std_w == srv_w
+        assert _class_count(std_w, "13", "clockdir") == 2, std_w
+        assert not _naming(std_w, "mlabposition"), std_w
 
     def test_two_layers_with_the_same_mistake_are_one_note(self):
         _, _, std_w, srv_w = _both([plot_for("scatter", {"mcolor": "notacolour"}),
@@ -1243,11 +1297,21 @@ class TestABadStyleValueNeverAborts:
         # float('1e400') is inf, int(inf) is OverflowError -- which no
         # `except ValueError' caught, in either mode.
         r, doc, std_w, srv_w = _both([plot_for(ptype, opts)])
-        if option == "mlabgap":
+        if opts[option] == "1e400" and option in ("mlabgap", "mlabsize",
+                                                  "lwidth"):
             # Flipped (WP-49 LT-25): twoway's gsize note, naming the value.
-            assert std_w == srv_w and std_w.count(
-                "dash: named style %s not found in class gsize, default "
-                "attributes used" % opts[option]) == 1, std_w
+            # Flipped (D80 batch 8): twoway reads these in silence
+            # (note_class_truth.json values mlabgap|1e400, mlabsize|1e400,
+            # lwidth|1e400; dash.ado refuses the last two first).
+            assert std_w == srv_w and not [
+                w for w in std_w if "1e400" in w], std_w
+        elif option == "lwidth":
+            # Flipped (D80 batch 8): an unreadable width is noted in
+            # twoway's linewidth sentence, never dash's words.
+            assert std_w == srv_w
+            assert _class_count(std_w, opts[option], "linewidth") == 2, \
+                std_w
+            assert not _naming(std_w, option), std_w
         elif option == "msize" and opts[option] == "1e400":
             # Flipped (D80 batch 7): twoway draws msize(1e400) as msize(0),
             # in silence (note_repeat_truth.json msize scatter|1e400,

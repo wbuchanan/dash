@@ -7,7 +7,8 @@
 *!           mlabposition() with a value twoway cannot read print dash's
 *!           own words; twoway prints its class note".
 *!
-*! Sections:
+*! Sections (the neighbours clwidth() .. fintensity() added for the class
+*! entry's fix, 21nov2026):
 *!   types   one option with a value twoway cannot read on each of the
 *!           forty-four plot types (extract_style_value_note_truth.do's
 *!           base commands);
@@ -109,7 +110,8 @@ global ZC_TYPES "`types'"
 local probes mcolor(bogus) lcolor(bogus) fcolor(bogus) mlcolor(bogus) ///
     mfcolor(bogus) bcolor(bogus) color(bogus) mlabcolor(bogus) ///
     lpattern(bogus) lwidth(bogus) msymbol(bogus) mlabsize(bogus) ///
-    mlabposition(13)
+    mlabposition(13) clwidth(bogus) clpattern(bogus) mlwidth(bogus) ///
+    msangle(bogus) mlabangle(bogus) mlabgap(bogus) fintensity(bogus)
 global ZC_PROBES "`probes'"
 foreach p of local probes {
     foreach t of local types {
@@ -169,6 +171,22 @@ foreach v in "bogus dash" "dash bogus" {
 foreach v in "bogus O" "O bogus" {
     local id = subinstr("`v'", " ", "-", .)
     _zc_probe values msymbol|two_y|`id' scatter mpg trunk weight, msymbol(`v')
+}
+foreach v in "*abc" "bogus other" "-1" {
+    local id = subinstr("`v'", " ", "-", .)
+    _zc_probe values mlwidth|`id' scatter mpg weight, mlwidth(`v')
+    _zc_probe values clwidth|`id' connected mpg weight, sort clwidth(`v')
+}
+foreach v in "*abc" "bogus other" "1" {
+    local id = subinstr("`v'", " ", "-", .)
+    _zc_probe values clpattern|`id' connected mpg weight, sort clpattern(`v')
+}
+foreach v in "*abc" "bogus other" "1e400" "400" "-1" {
+    local id = subinstr("`v'", " ", "-", .)
+    _zc_probe values msangle|`id' scatter mpg weight, msangle(`v')
+    _zc_probe values mlabangle|`id' scatter mpg weight, mlabel(rep78) mlabangle(`v')
+    _zc_probe values mlabgap|`id' scatter mpg weight, mlabel(rep78) mlabgap(`v')
+    _zc_probe values fintensity|`id' bar mpg weight, fintensity(`v')
 }
 * The neighbours the class entry does not name, on one type each.
 _zc_probe values clwidth|bogus connected mpg weight, sort clwidth(bogus)

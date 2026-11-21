@@ -164,7 +164,11 @@ class TestDrawn:
     def test_unknown_noted_once(self, mode):
         gs, msgs = _lines(mode, [_line(lpattern="Dash")])
         assert list(gs[0].line_dash) == []
-        assert len([m for m in msgs if "lpattern(Dash)" in m]) == 1
+        # Flipped (D80 batch 8): twoway's linepattern sentence, twice
+        # (note_class_truth.json types lpattern(bogus)|line).
+        assert len([m for m in msgs if "named style Dash not found in class "
+                    "linepattern" in m]) == 2, msgs
+        assert not [m for m in msgs if "lpattern(Dash)" in m], msgs
 
 
 class TestSchemePatterns:

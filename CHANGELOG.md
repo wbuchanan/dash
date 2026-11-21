@@ -1378,6 +1378,16 @@ and now matches Stata.
   and `mlabcolor()`; two options naming one colour each print their own.
   dash printed each once a name, and nothing for a plot colour option on a
   type that does not draw it.
+- Fixed (D80 batch 8): a plot's `lpattern()`, `lwidth()`, `msymbol()`,
+  `mlabsize()`, `mlabposition()`, `mlwidth()`, `msangle()`, `mlabangle()`,
+  `mlabgap()`, `fintensity()`, and `clwidth()` and `clpattern()` where dash
+  keeps them, with a value twoway cannot read print twoway's class sentence
+  ("named style bogus not found in class linewidth, default attributes
+  used") on every plot type, as many times as twoway (lpattern() and
+  lwidth() twice, lwidth()'s with "linewidth not found in scheme" after
+  each), reading the value by its first word; dash printed its own words
+  ("lwidth(bogus) is not a recognised line width") once, and nothing on a
+  type that does not draw the option.
 
 ### New in WP-51
 

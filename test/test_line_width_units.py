@@ -137,6 +137,12 @@ def _width_notes(ws):
     return [m for m in ws if "line width" in m]
 
 
+def _class_notes(ws, value):
+    """twoway's linewidth sentence for *value* among *ws* (D80 batch 8)."""
+    return [m for m in ws if "named style %s not found in class linewidth"
+            % value in m]
+
+
 _SITES = ["line", "clwidth", "mlwidth", "alwidth", "bar", "xline",
           "plotregion"]
 
@@ -271,7 +277,11 @@ class TestNamesAreCaseSensitive:
         for v in ("THICK", "Thick", "MEDIUM"):
             w, ws = _site(mode, "line", v)
             assert w == pytest.approx(1.152), v
-            assert len([m for m in _width_notes(ws) if v in m]) == 1, ws
+            # Flipped (D80 batch 8): twoway's linewidth sentence, twice
+            # (note_class_truth.json types lwidth(bogus)|line), not dash's
+            # "is not a recognised line width".
+            assert len(_class_notes(ws, v)) == 2, ws
+            assert not [m for m in _width_notes(ws) if v in m], ws
 
     def test_a_capitalised_scheme_keyword_is_noted(self, tmp_path,
                                                    monkeypatch):
@@ -325,7 +335,11 @@ class TestTheRendererBound:
         assert w == pytest.approx(38400.0)
         w, ws = _site(mode, "line", "*40000")
         assert w == pytest.approx(1.152)
-        assert len([m for m in ws if "lwidth(*40000)" in m]) == 1, ws
+        # Flipped (D80 batch 8): noted in twoway's linewidth sentence, its
+        # * named apart as twoway names lwidth(*abc) (note_class_truth.json
+        # values lwidth|*abc); twoway's own answer for *40000 is not
+        # measured.
+        assert len(_class_notes(ws, "* 40000")) == 2, ws
 
 
 class TestTheRegionAndReflineDefaults:
@@ -380,7 +394,8 @@ class TestAnUnknownNameKeepsTheSchemeDefault:
         d, _ = _site(mode, "line", None, scheme="economist")
         w, ws = _site(mode, "line", "abc", scheme="economist")
         assert w == pytest.approx(d)
-        assert len([m for m in _width_notes(ws) if "abc" in m]) == 1
+        # Flipped (D80 batch 8): twoway's linewidth sentence, twice.
+        assert len(_class_notes(ws, "abc")) == 2, ws
 
 
 class TestAfterAFilterMove:

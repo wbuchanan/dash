@@ -612,7 +612,9 @@ class TestUnknownNamesDrawMedium:
         fig, notes = _figure_notes(mode, tmp_path,
                                    [_sc(mlabel="make", mlabsize="abc")])
         assert _one_labelset(fig).text_font_size == "11pt"
-        _assert_one_medium_note(notes, "mlabsize(abc)")
+        # Flipped (D80 batch 8): twoway's gsize note, naming the value
+        # (note_class_truth.json types mlabsize(bogus)|scatter).
+        _assert_one_gsize_note(notes, "abc")
         fig, notes = _figure_notes(mode, tmp_path, [_sc(), _sc2(yaxis="2")],
                                    go={"legend": "size(abc)"})
         for lg in _legends(fig):

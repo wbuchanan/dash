@@ -11,6 +11,15 @@ measured in test/fixtures/note_class_truth.json
   its own, once a plot and once a by() panel; color() of a region
   (plotregion, graphregion, legend(region()), by()'s copies) and a text
   box's bcolor() twice.
+* "lpattern(), lwidth(), msymbol(), mlabsize() and mlabposition() with a
+  value twoway cannot read print dash's own words; twoway prints its class
+  note" (TestClass*): each prints its class's sentence on every type --
+  lpattern() twice, lwidth() twice with "linewidth not found in scheme"
+  after each copy, msymbol(), mlabsize() and mlabposition() once -- as do
+  the neighbours mlwidth(), msangle(), mlabangle(), mlabgap() and
+  fintensity() once, and clwidth() and clpattern() once on the types
+  dash.ado keeps them for; the value is read by its first word, a leading
+  * named "* <rest>", and a number is silent where twoway is silent.
 """
 import json
 import os
@@ -91,11 +100,16 @@ class TestTheFixture:
 
     @pytest.mark.parametrize("probe", T["_meta"]["options"])
     def test_one_rule_per_option(self, probe):
-        """twoway prints the same notes for an option on every type."""
-        rows = [T["types"]["%s|%s" % (probe, t)]
-                for t in T["_meta"]["types_list"]]
-        assert {r["rc"] for r in rows} == {0}, probe
-        assert len({tuple(r["notes"]) for r in rows}) == 1, probe
+        """twoway prints the same notes for an option on every type, but
+        clwidth()'s and clpattern()'s three times on contour and
+        contourline."""
+        rows = {t: T["types"]["%s|%s" % (probe, t)]
+                for t in T["_meta"]["types_list"]}
+        assert {r["rc"] for r in rows.values()} == {0}, probe
+        if probe.startswith("cl") and probe != "clcolor(bogus)":
+            for t in ("contour", "contourline"):
+                assert rows.pop(t)["notes"] == rows["scatter"]["notes"] * 3
+        assert len({tuple(r["notes"]) for r in rows.values()}) == 1, probe
 
     def test_the_colour_table_is_the_fixture(self):
         want = "(note:  named style bogus not found in class color, default " \
@@ -269,3 +283,185 @@ class TestGraphColour:
         _, _, std_w, srv_w = tov._both([plot_for("scatter")], go)
         assert tsv._lines(std_w) == tsv._lines(srv_w) == sorted(
             T["graph"]["%s|one" % key]["notes"])
+
+
+# ===========================================================================
+# The style options: twoway's class sentence and count
+# ===========================================================================
+
+#: The style options the fixture measures; clwidth() and clpattern() are
+#: asked only where dash.ado keeps them (_dash_fold_cl's types).
+_CLASS_OPTS = tuple(p.split("(")[0] for p in T["_meta"]["options"]
+                    if "color(" not in p)
+_CL_KEPT = ("scatter", "line", "lfit", "lfitci")
+_SCHEME = "(note:  linewidth not found in scheme, default attributes used)"
+
+
+def _class_line(value, cls):
+    return "(note:  named style %s not found in class %s, default " \
+           "attributes used)" % (value, cls)
+
+
+def _class_cases():
+    out = []
+    for o in _CLASS_OPTS:
+        for t in (_CL_KEPT if o in ("clwidth", "clpattern") else _FAMILY):
+            out.append(pytest.param(o, t, id="%s-%s" % (o, t)))
+    return out
+
+
+def _probe(opt):
+    return "%s(%s)" % (opt, "13" if opt == "mlabposition" else "bogus")
+
+
+class TestClassFixture:
+
+    def test_the_class_table_is_the_fixture(self):
+        rows = {o: (c, n) for o, c, n in dr.GlyphMapper._CLASS_NOTE_OPTS}
+        for opt in _CLASS_OPTS:
+            cls, times = rows[opt]
+            value = "13" if opt == "mlabposition" else "bogus"
+            one = [_class_line(value, cls)] + (
+                [_SCHEME] if cls == "linewidth" else [])
+            assert T["types"]["%s|scatter" % _probe(opt)]["notes"] == \
+                one * times, opt
+
+
+class TestClassEveryType:
+
+    @pytest.mark.parametrize("opt, ptype", _class_cases())
+    def test_twoways_count(self, opt, ptype):
+        value = _opt(_probe(opt))[1]
+        warns = _saved([plot_for(ptype, {opt: value})])
+        assert tsv._lines(warns) == sorted(
+            T["types"]["%s|%s" % (_probe(opt), ptype)]["notes"]), warns
+        assert not [w for w in warns if "is not a recognised" in w], warns
+
+    @pytest.mark.parametrize("opt", ("lwidth", "mlabposition", "msymbol"))
+    def test_served_as_saved(self, opt):
+        value = _opt(_probe(opt))[1]
+        _, _, std_w, srv_w = tov._both([plot_for("scatter", {opt: value})])
+        assert tsv._lines(std_w) == tsv._lines(srv_w) == sorted(
+            T["types"]["%s|scatter" % _probe(opt)]["notes"])
+        assert not [w for w in std_w + srv_w if "is not a recognised" in w]
+
+
+#: Each style option's probe plot (extract_note_class_truth.do's values).
+_VALUE_PLOT = {"lwidth": ("line", {}), "lpattern": ("line", {}),
+               "msymbol": ("scatter", {}), "mlwidth": ("scatter", {}),
+               "msangle": ("scatter", {}), "fintensity": ("bar", {}),
+               "clwidth": ("connected", {}), "clpattern": ("connected", {}),
+               "mlabsize": ("scatter", {"mlabel": "make"}),
+               "mlabposition": ("scatter", {"mlabel": "make"}),
+               "mlabangle": ("scatter", {"mlabel": "make"}),
+               "mlabgap": ("scatter", {"mlabel": "make"})}
+#: dash.ado refuses these, r(198), before the renderer reads them, where
+#: twoway draws them (reported, not this entry's).
+_ADO_REFUSES = ("lwidth|1e400", "mlabsize|1e400", "mlabposition|1e400",
+                "mlabangle|1e400")
+
+
+def _value_cases():
+    out = []
+    for k, row in sorted(T["values"].items()):
+        parts = k.split("|")
+        if parts[0] not in _VALUE_PLOT or row["rc"] or k in _ADO_REFUSES:
+            continue
+        if len(parts) == 3 and parts[2] == "bogus-bogus":
+            continue  # each y's own copies: not drawn by this entry
+        out.append(pytest.param(k, id=k))
+    return out
+
+
+class TestClassValues:
+
+    @pytest.mark.parametrize("key", _value_cases())
+    def test_twoways_count(self, key):
+        """The value is read by its first word -- each y its own element,
+        as dash.ado hands it -- a leading * named "* <rest>", and a
+        number twoway reads in silence is silent."""
+        parts = key.split("|")
+        opt = parts[0]
+        ptype, extra = _VALUE_PLOT[opt]
+        if len(parts) == 3:
+            e1, e2 = parts[2].split("-")
+            plots = [plot_for(ptype, dict(extra, **{opt: e1})),
+                     plot_for(ptype, dict(extra, **{opt: e2}), yvar="price",
+                              seg_y=2)]
+        else:
+            value = T["values"][key]["cmd"].split(opt + "(", 1)[1]
+            value = value[:value.rindex(")")]
+            plots = [plot_for(ptype, dict(extra, **{opt: value}))]
+        warns = _saved(plots)
+        assert tsv._lines(warns) == sorted(T["values"][key]["notes"]), warns
+        assert not [w for w in warns if "is not a recognised" in w], warns
+
+
+def _class_repeat_cases():
+    out = []
+    R = json.load(open(os.path.join(_HERE, "fixtures",
+                                    "note_repeat_truth.json"),
+                       encoding="utf-8"))["repeat"]
+    for k in sorted(R):
+        probe, place = k.split("|")
+        if probe in ("lpattern(bogus)", "lwidth(bogus)", "msymbol(bogus)",
+                     "mlabsize(bogus)", "mlabposition(13)") and place in (
+                         "one", "two_y", "two_plots", "by2",
+                         "by2_two_plots"):
+            out.append(pytest.param(probe, place, R[k]["notes"],
+                                    id="repeat-" + k))
+    return out
+
+
+class TestClassPlaces:
+
+    @pytest.mark.parametrize("probe, place, notes", _class_repeat_cases())
+    def test_note_repeat_truth(self, probe, place, notes):
+        """Once a plot and once a by() panel (note_repeat_truth.json
+        repeat, batch 7's measurement of these five)."""
+        name, value = _opt(probe)
+        ptype = "line" if name in ("lpattern", "lwidth") else "scatter"
+        extra = {"mlabel": "make"} if name.startswith("mlab") else {}
+        o = dict(extra, **{name: value})
+        plots = {"one": [plot_for(ptype, o)],
+                 "two_y": [plot_for(ptype, o),
+                           plot_for(ptype, dict(extra), yvar="price",
+                                    seg_y=2)],
+                 "two_plots": [plot_for(ptype, o),
+                               plot_for(ptype, dict(o), yvar="price")],
+                 }[place.replace("by2_", "").replace("by2", "one")]
+        go = {"by": "foreign"} if place.startswith("by") else None
+        warns = _saved(plots, go)
+        assert tsv._lines(warns) == sorted(notes), warns
+
+    @pytest.mark.parametrize("key", sorted(
+        k for k in T["repeat"] if k.split("(")[0] in _CLASS_OPTS))
+    def test_note_class_truth(self, key):
+        probe, ptype, place = key.split("|")
+        name, value = _opt(probe)
+        warns = _saved(_plots(ptype, {name: value}, place), _go(place))
+        assert tsv._lines(warns) == sorted(T["repeat"][key]["notes"]), warns
+
+    @pytest.mark.parametrize("key, ptype, opts", (
+        ("line|lwidth+lpattern+lcolor", "line",
+         {"lwidth": "bogus", "lpattern": "bogus", "lcolor": "bogus"}),
+        ("scatter|msymbol+mlabsize+mlabposition+mlabcolor", "scatter",
+         {"mlabel": "make", "msymbol": "bogus", "mlabsize": "bogus",
+          "mlabposition": "13", "mlabcolor": "bogus"}),
+        ("scatter|mcolor+msymbol+lwidth", "scatter",
+         {"mcolor": "bogus", "msymbol": "bogus", "lwidth": "bogus"}),
+        ("line|lpattern+lwidth+msymbol", "line",
+         {"lpattern": "bogus", "lwidth": "bogus", "msymbol": "bogus"}),
+    ))
+    def test_several_options_on_one_plot(self, key, ptype, opts):
+        warns = _saved([plot_for(ptype, opts)])
+        assert tsv._lines(warns) == sorted(T["combos"][key]["notes"]), warns
+
+    def test_a_width_alwidth_handed_over_is_alwidths(self):
+        """dash.ado folds alwidth() onto lwidth() on the fill, line and
+        paired types: the note is alwidth()'s, once with its scheme line
+        (style_value_note_truth.json alwidth(bogus)|bar)."""
+        warns = _saved([plot_for("bar", {"alwidth": "bogus",
+                                         "lwidth": "bogus"})])
+        assert tsv._lines(warns) == sorted(
+            tsv.T["probes"]["alwidth(bogus)|bar"]["notes"]), warns

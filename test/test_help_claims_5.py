@@ -424,10 +424,14 @@ class TestTheClockPositionPlacesTheLabelAsTwowayDoes:
             self, raw):
         """HC5-03: twoway notes each and draws the label at 12 o'clock."""
         a, b, saved, served = _labelled(mlabposition=raw)
-        want = [f"dash: mlabposition({raw}) is not a recognised clock "
-                f"position; using 12 (above)."]
-        assert [m for m in saved if "mlabposition" in m] == want, saved
-        assert [m for m in served if "mlabposition" in m] == want, served
+        # Flipped (D80 batch 8): twoway's clockdir sentence, once
+        # (note_class_truth.json values mlabposition|-1, 1.5, abc; types
+        # mlabposition(13)|scatter), not dash's "is not a recognised".
+        want = [f"dash: named style {raw} not found in class clockdir, "
+                "default attributes used"]
+        assert [m for m in saved if "clockdir" in m] == want, saved
+        assert [m for m in served if "clockdir" in m] == want, served
+        assert not [m for m in saved + served if "mlabposition" in m]
         for ls in (a, b):
             assert (ls.text_align, ls.text_baseline) == _ANCHOR[12]
             # WP-30 P1.12a (Evidence E5, twoway measured): 12 o'clock is
@@ -1589,10 +1593,15 @@ class TestAdversarialLabelPlacement:
         two numbers: none is one of the thirteen names twoway takes, so each
         is named and drawn at 12, as twoway draws what it does not know."""
         a, b, saved, served = _labelled(mlabposition=raw)
+        # Flipped (D80 batch 8): twoway's clockdir sentence, naming the
+        # value's first word, once; two words read by the first, which is
+        # a position, in silence, as twoway reads mlabposition(12 3)
+        # (note_class_truth.json values mlabposition|12-3, 13-14).
+        first = raw.split()[0]
         for notes in (saved, served):
-            hits = [m for m in notes if m.startswith("dash: mlabposition(")]
-            assert len(hits) == 1 and hits[0].endswith(
-                "using 12 (above)."), notes
+            hits = [m for m in notes if "class clockdir" in m]
+            assert len(hits) == (0 if first == "3" else 1), notes
+            assert not [m for m in notes if "mlabposition(" in m], notes
         for ls in (a, b):
             assert (ls.text_align, ls.text_baseline) == _ANCHOR[12]
 
@@ -1624,10 +1633,17 @@ class TestAdversarialLabelPlacement:
             warnings.simplefilter("always")
             page = dr.DashRenderer(sp, dp).render()
         notes = [str(x.message) for x in w]
-        assert [m for m in notes if bad in m and "mlabposition" in m], notes
+        # Flipped (D80 batch 8): twoway's clockdir sentence, naming the
+        # value's first word (note_class_truth.json values
+        # mlabposition|13-14 names 13).
+        assert [m for m in notes if "named style <img not found in class "
+                "clockdir" in m], notes
         # Flipped (WP-49 LT-25): mlabgap()'s note is twoway's gsize note,
         # which names the value, not the option.
-        assert [m for m in notes if bad in m and "class gsize" in m], notes
+        # Flipped (D80 batch 8): by its first word, on every type
+        # (note_class_truth.json values mlabgap|bogus-other names bogus).
+        assert [m for m in notes if "named style <img not found in class "
+                "gsize" in m], notes
         assert "onerror=alert" not in page
 
     # ---- exhaustion: a megabyte value is judged at once ---------------------

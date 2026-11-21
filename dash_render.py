@@ -17018,8 +17018,9 @@ class GlyphMapper:
         case) keep their value, above full too; a number is read by
         ``OptionTranslator.stata_number`` and divided by 100, a negative
         one read as 0.  Anything else (``abc``, ``inten55``, ``Full``,
-        ``.a``) draws full intensity with one note, as twoway's "not found
-        in class intensity" does.  Never refused, never raises.
+        ``.a``) draws full intensity, as twoway does; twoway's "not found
+        in class intensity" note is _value_notes's, on every type (D80
+        batch 8).  Never refused, never raises.
         """
         v = str(raw).strip()
         if v in ("", "."):
@@ -17033,8 +17034,8 @@ class GlyphMapper:
                 _dash_leaf_value("intensity", v) or "")
         if n is not None:
             return max(0.0, n / 100.0)
-        _dash_style_note("fintensity", raw, "fill intensity",
-                         using="full intensity")
+        # D80 batch 8: twoway's intensity note, on every type, is
+        # _value_notes's.
         return 1.0
 
     @staticmethod
@@ -17149,9 +17150,7 @@ class GlyphMapper:
                     getattr(self.scheme, "size_ref_in", 4.0))
             except (ValueError, TypeError):
                 # D80 batch 1: alwidth()'s is twoway's note, on every type
-                # (_value_notes).
-                if key != "alwidth":
-                    _dash_style_note(key, val, "line width")
+                # (_value_notes); D80 batch 8: lwidth()'s too.
                 continue
         for key in ("lpattern", "alpattern"):
             val = ol.get(key)
@@ -17160,8 +17159,8 @@ class GlyphMapper:
             try:
                 st["line_dash"] = list(self.tr.translate_lpattern(str(val)))
             except ValueError:
-                if key != "alpattern":
-                    _dash_style_note(key, val, "line pattern")
+                # D80 batch 8: twoway's note, by _value_notes.
+                pass
         if "fintensity" in oa:
             # twoway's reading and rule, unbounded above (WP-30 P1.2b).
             f = self._fintensity_value(oa["fintensity"])
@@ -17644,17 +17643,16 @@ class GlyphMapper:
             except (ValueError, TypeError):
                 # D80 batch 1: a width alwidth() handed over (dash.ado folds
                 # it onto lwidth()) is noted as alwidth(), in twoway's
-                # words, by _value_notes.
-                if not self._folded_from(options, "alwidth", "lwidth"):
-                    _dash_style_note(_lw_name, options["lwidth"],
-                                     "line width")
+                # words, by _value_notes; D80 batch 8: lwidth()'s and
+                # clwidth()'s are too (_CLASS_NOTE_OPTS).
+                pass
         if "lpattern" in options:
             try:
                 glyph.line_dash = self.tr.translate_lpattern(options["lpattern"])
             except ValueError:
-                if not self._folded_from(options, "alpattern", "lpattern"):
-                    _dash_style_note(_lp_name, options["lpattern"],
-                                     "line pattern")
+                # D80 batch 8: lpattern()'s, clpattern()'s and alpattern()'s
+                # are twoway's notes, by _value_notes.
+                pass
         # lalpha: standalone line opacity, 0-100%
         if "lalpha" in options:
             try:
@@ -17794,8 +17792,8 @@ class GlyphMapper:
                 if _ba is not None and hasattr(glyph, "angle"):
                     glyph.angle = _ba
             except ValueError:
-                _dash_style_note("msymbol", options["msymbol"],
-                                 "marker symbol")
+                # D80 batch 8: twoway's symbol note, by _value_notes.
+                pass
             except AttributeError:
                 pass
         elif traits is not None and len(traits) > 2 and hasattr(glyph, "angle"):
@@ -17864,15 +17862,8 @@ class GlyphMapper:
         _lc = str(options.get("lcolor", "") or "").strip()
         if _lc and not OptionTranslator._means_no_color(_lc):
             self.tr.parse_color_alpha(_lc, "lcolor")
-        if str(options.get("lwidth", "") or "").strip():
-            try:
-                self.tr.translate_lwidth(options["lwidth"])
-            except ValueError:
-                # D80 batch 1: alwidth()'s, folded onto lwidth(), is noted
-                # as alwidth() by _value_notes.
-                if not self._folded_from(options, "alwidth", "lwidth"):
-                    _dash_style_note("lwidth", options["lwidth"],
-                                     "line width")
+        # D80 batch 8: lwidth()'s is twoway's linewidth note, noted on
+        # every type by _value_notes.
         # mlcolor()/mlwidth() are the marker's OWN border options, and the
         # only ones.
         if "mlcolor" in options:
@@ -17898,7 +17889,8 @@ class GlyphMapper:
                     options["mlwidth"], getattr(glyph, "line_width", None),
                     getattr(self.scheme, "size_ref_in", 4.0))
             except (ValueError, TypeError):
-                _dash_style_note("mlwidth", options["mlwidth"], "line width")
+                # D80 batch 8: twoway's linewidth note, by _value_notes.
+                pass
             except AttributeError:
                 pass
         # mlpattern(): twoway sets the outline's pattern and draws it solid
@@ -17939,9 +17931,9 @@ class GlyphMapper:
             # truth.json msangle.*) and as mlabangle() already reads it; a
             # name that is none is noted and drawn unrotated, as twoway.
             angle_deg = _dash_anglestyle_degrees(options["msangle"])
-            if angle_deg is None:
-                _dash_style_note("msangle", options["msangle"], "angle")
-            elif hasattr(glyph, "angle"):
+            # D80 batch 8: a name that is none is twoway's anglestyle
+            # note, by _value_notes.
+            if angle_deg is not None and hasattr(glyph, "angle"):
                 # Added to the symbol's own turn (pipe's quarter turn,
                 # WP-31 E1), as twoway turns its vertical bar.
                 _a0 = glyph.angle if isinstance(glyph.angle, (int, float)) \
@@ -20264,10 +20256,9 @@ class GlyphMapper:
         # the label drawn horizontal, as twoway notes it and draws it.
         if str(options.get("mlabangle", "") or "").strip():
             _deg = _dash_anglestyle_degrees(options["mlabangle"])
-            if _deg is None:
-                _dash_style_note("mlabangle", options["mlabangle"], "angle",
-                                 "horizontal")
-            else:
+            # D80 batch 8: a name that is none is twoway's anglestyle
+            # note, by _value_notes, and drawn horizontal.
+            if _deg is not None:
                 kwargs["angle"] = math.radians(_deg)
                 kwargs["angle_units"] = "rad"
 
@@ -20312,8 +20303,7 @@ class GlyphMapper:
                     T.css_to_pt(kwargs.get("text_font_size"))
                     or T.size_medium_pt("text"), _ref))
             except ValueError:
-                _dash_style_note("mlabsize", options["mlabsize"], "size",
-                                 "medium")
+                # D80 batch 8: twoway's gsize note, by _value_notes.
                 kwargs["text_font_size"] = T.css_pt(T.size_medium_pt("text"))
 
         # mlabposition() and mlabgap(): where the label sits around its
@@ -20330,8 +20320,11 @@ class GlyphMapper:
         if _pw in GlyphMapper._MLABEL_CLOCK_NAMES:
             p = int(_pw)
         else:
-            _dash_style_note("mlabposition", pos, "clock position",
-                             "12 (above)")
+            # D80 batch 8: mlabposition()'s is twoway's clockdir note, by
+            # _value_notes; a style's own position is still dash's.
+            if not str(options.get("mlabposition", "") or "").strip():
+                _dash_style_note("mlabposition", pos, "clock position",
+                                 "12 (above)")
             p = 12
         # The anchor sits (marker radius + gap) from its point along the
         # clock's unit vector, as twoway places it (WP-30 P1.12a, Evidence
@@ -20349,9 +20342,8 @@ class GlyphMapper:
             try:
                 gap = self._mlabel_gap_px(options["mlabgap"], _gap_pt, _ref)
             except ValueError:
-                # WP-49 LT-25: twoway's gsize note (lt25 mlabgap_abc).
-                _dash_style_note("mlabgap", options["mlabgap"], "size",
-                                 "medium", cls="gsize")
+                # WP-49 LT-25: twoway's gsize note (lt25 mlabgap_abc),
+                # printed on every type by _value_notes (D80 batch 8).
                 gap = T.size_medium_pt("gap") * T.PX_PER_PT
         _d = float(radius_px) + gap
         if p == 0:
@@ -28955,7 +28947,8 @@ class GlyphMapper:
                     options["mlwidth"], width,
                     getattr(self.scheme, "size_ref_in", 4.0))
             except (ValueError, TypeError):
-                _dash_style_note("mlwidth", options["mlwidth"], "line width")
+                # D80 batch 8: twoway's linewidth note, by _value_notes.
+                pass
         return stroke, float(width)
 
     def _arrow_head_fill(self, options: dict, series_color: str) -> str:
@@ -29041,12 +29034,25 @@ class GlyphMapper:
     #: and how many times: mcolor() and lcolor() twice, color() five
     #: times, the others once.  bcolor() is acolor() by then (dash.ado),
     #: twice as twoway prints it.  Each option's copies are its own
-    #: (combos scatter|mcolor+lcolor: 4).
+    #: (combos scatter|mcolor+lcolor: 4).  Then (BUGS.md "lpattern(),
+    #: lwidth(), msymbol(), mlabsize() and mlabposition() with a value
+    #: twoway cannot read print dash's own words; twoway prints its class
+    #: note") the style options, each in its class: lpattern() and lwidth()
+    #: twice, every other once, the same on every type (types); a line
+    #: width's copy is followed by "linewidth not found in scheme".
+    #: clwidth() and clpattern() are once on the types dash.ado keeps them
+    #: for (_dash_fold_cl; twoway prints them three times on contour).
     _CLASS_NOTE_OPTS: tuple = (
         ("mcolor", "color", 2), ("lcolor", "color", 2),
         ("fcolor", "color", 1), ("mlcolor", "color", 1),
         ("mfcolor", "color", 1), ("color", "color", 5),
-        ("mlabcolor", "color", 1))
+        ("mlabcolor", "color", 1),
+        ("lpattern", "linepattern", 2), ("lwidth", "linewidth", 2),
+        ("msymbol", "symbol", 1), ("mlabsize", "gsize", 1),
+        ("mlabposition", "clockdir", 1), ("clwidth", "linewidth", 1),
+        ("clpattern", "linepattern", 1), ("mlwidth", "linewidth", 1),
+        ("msangle", "anglestyle", 1), ("mlabangle", "anglestyle", 1),
+        ("mlabgap", "gsize", 1), ("fintensity", "intensity", 1))
     #: D80 batch 7: a marker size that is a number past the largest
     #: double, or ``*`` and one (``1e400``, ``*1e400``), which twoway draws
     #: as msize(0)'s smallest ring, in silence (note_repeat_truth.json
@@ -29094,18 +29100,39 @@ class GlyphMapper:
         a = str((options or {}).get(src, "") or "").strip()
         return bool(a) and a == str((options or {}).get(dst, "") or "").strip()
 
-    def _value_readable(self, cls: str, word: str) -> bool:
-        """Whether dash's own reader of class *cls* takes *word* (a name):
-        an alignment word, an anglestyle, a marker size, a line width, a
-        line pattern, or a line or marker style name Stata has
-        (``SchemeParser._style_kind`` not ``unknown``)."""
+    def _value_readable(self, cls: str, word: str, opt: str = "") -> bool:
+        """Whether dash's own reader of class *cls* takes *word*: an
+        alignment word, an anglestyle, a marker size, a line width, a line
+        pattern, or a line or marker style name Stata has
+        (``SchemeParser._style_kind`` not ``unknown``); D80 batch 8 also a
+        marker symbol, a text size (*opt* ``mlabgap`` read as the gap), a
+        clock position and a fill intensity, as the readers read them.  A
+        number in Stata's spelling, past the largest double too, is never
+        noted as a line pattern, a text size, an intensity, an angle or a
+        line width: twoway reads it in silence (note_class_truth.json
+        values lpattern|1, 2, 0, 1.5, -1; mlabgap|-1, 400, 1e400;
+        mlabsize|-1, 1e400; fintensity|-1, 400, 1e400; mlabangle|-1,
+        1e400; lwidth|1e400) or refuses it, as dash.ado does first
+        (mlabangle|400, msangle|400, lwidth|-1), or prints its own line
+        (pcarrow mlabangle(400), test_wp47_truth.cscript Q4706-6)."""
         if cls == "alignstroke":
             return word in _DASH_STROKE_ALIGNS
+        if cls in ("linepattern", "gsize", "intensity", "anglestyle",
+                   "linewidth") and \
+                OptionTranslator._STATA_NUMBER_RE.fullmatch(word):
+            return True
         if cls == "anglestyle":
             return _dash_anglestyle_degrees(word) is not None
         if cls in ("linestyle", "markerstyle"):
             kind = getattr(self.scheme, "_style_kind", None)
             return kind is None or kind(cls, word) != "unknown"
+        if cls == "clockdir":
+            return _dash_style_word("clockdir", word) in \
+                GlyphMapper._MLABEL_CLOCK_NAMES
+        if cls == "intensity":
+            return word in ("", ".") or word in SchemeParser._INTENSITY \
+                or OptionTranslator.stata_number(
+                    _dash_leaf_value("intensity", word) or "") is not None
         ref = getattr(self.scheme, "size_ref_in", 4.0)
         try:
             if cls == "symbolsize":
@@ -29114,6 +29141,12 @@ class GlyphMapper:
                 self.tr.translate_lwidth(word, 1.0, ref)
             elif cls == "linepattern":
                 self.tr.translate_lpattern(word)
+            elif cls == "symbol":
+                self.tr.translate_msymbol(word)
+            elif cls == "gsize" and opt == "mlabgap":
+                self._mlabel_gap_px(word, 2.0, ref)
+            elif cls == "gsize":
+                OptionTranslator.resolve_size(word, "text", 11.0, ref)
         except (ValueError, TypeError, OverflowError):
             return False
         return True
@@ -29179,6 +29212,28 @@ class GlyphMapper:
                 _dash_style_note(opt, OptionTranslator._colour_commas(
                     OptionTranslator._colour_unquote(raw)), "colour",
                     "black", times=times)
+                continue
+            # D80 batch 8: a style value twoway reads by its first word,
+            # a leading * named as "* <rest>" (note_class_truth.json
+            # values: lwidth(bogus other) is "bogus", lpattern(*abc)
+            # "* abc"); a width or pattern alwidth() or alpattern() handed
+            # over is noted as that option (_VALUE_NOTE_OPTS).
+            if opt in ("lwidth", "lpattern") and \
+                    self._folded_from(options, "al" + opt[1:], opt):
+                continue
+            word = (raw.split() or [raw])[0]
+            if self._value_readable(cls, word, opt):
+                continue
+            shown = ("* " + raw[1:].strip()) if raw.startswith("*") else word
+            _dash_style_note(opt, shown, cls, cls=cls, times=times)
+            if cls == "linewidth":
+                # Each copy is followed by the scheme's line (lwidth(bogus):
+                # class, scheme, class, scheme).
+                for k in range(times):
+                    _dash_warn_once(
+                        ("scheme-class", cls, opt, shown, k),
+                        f"dash: {cls} not found in scheme, default "
+                        "attributes used")
 
     @staticmethod
     def _jitter_points(cols, xcol, ycol, options, layer):

@@ -1489,9 +1489,11 @@ class TestAdversarialPlotOptions:
             "scatter", {"yvar": "y", "xvar": "x"},
             options={"msymbol": "'; import os'"},
         )
+        # Flipped (D80 batch 8): twoway's symbol note, naming the value's
+        # first word (note_class_truth.json values msymbol|bogus-other).
         with pytest.warns(UserWarning, match=re.escape(
-                "msymbol('; import os') is not a recognised marker symbol; "
-                "using the scheme's default")):
+                "named style '; not found in class symbol, default "
+                "attributes used")):
             html = _render_to_html(spec, data)
         # The document leaves the marker out at Bokeh's default, a circle.
         assert _values(_only_layer(html, "Scatter"), "marker",

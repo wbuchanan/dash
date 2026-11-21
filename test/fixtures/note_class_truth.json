@@ -1,8 +1,8 @@
 {
  "_meta": {
   "born_date": "04 Nov 2026",
-  "dash_commit": "a4e1749170ec36067c48f71e5e9b3a7c642be47a",
-  "extracted": "21 Nov 2026 06:45:21",
+  "dash_commit": "81acb1951b27e82f3aeb8f6b2b24c813d519c995",
+  "extracted": "21 Nov 2026 07:56:50",
   "keys": "types: <option>|<type>; values: <option>|<value> (blanks as -) or <option>|two_y|<value>; combos: <type>|<options joined by +>; repeat: <option>|<type>|<place> (one, two_y, two_plots, by2 = by(foreign)); graph: <option, blanks removed>|<place> (one, two_plots, by2); by: <by() sub-option, blanks removed>|<by2 = by(foreign, ...) or by5 = by(rep78, ...)>",
   "notes": "every (note: line twoway prints, in order, as printed",
   "options": [
@@ -18,7 +18,14 @@
    "lwidth(bogus)",
    "msymbol(bogus)",
    "mlabsize(bogus)",
-   "mlabposition(13)"
+   "mlabposition(13)",
+   "clwidth(bogus)",
+   "clpattern(bogus)",
+   "mlwidth(bogus)",
+   "msangle(bogus)",
+   "mlabangle(bogus)",
+   "mlabgap(bogus)",
+   "fintensity(bogus)"
   ],
   "scheme": "stcolor",
   "source": "scripts/extract_note_class_truth.do",
@@ -2029,6 +2036,766 @@
    ],
    "rc": 0
   },
+  "clpattern(bogus)|area": {
+   "cmd": "area mpg weight, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|bar": {
+   "cmd": "bar mpg weight, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|connected": {
+   "cmd": "connected mpg weight, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|contour": {
+   "cmd": "contour gz gy gx, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|contourline": {
+   "cmd": "contourline gz gy gx, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|dot": {
+   "cmd": "dot mpg weight, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|dropline": {
+   "cmd": "dropline mpg weight, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|fpfit": {
+   "cmd": "scatteri 20 2000, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|fpfitci": {
+   "cmd": "scatteri 20 2000, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|function": {
+   "cmd": "function y = x, range(0 1) clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|histogram": {
+   "cmd": "histogram mpg, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|kdensity": {
+   "cmd": "kdensity mpg, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|lfit": {
+   "cmd": "scatteri 20 2000, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|lfitci": {
+   "cmd": "scatteri 20 2000, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|line": {
+   "cmd": "line mpg weight, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|lowess": {
+   "cmd": "scatteri 20 2000, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|lpoly": {
+   "cmd": "scatteri 20 2000, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|lpolyci": {
+   "cmd": "scatteri 20 2000, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|mband": {
+   "cmd": "scatteri 20 2000, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|mspline": {
+   "cmd": "scatteri 20 2000, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|pcarrow": {
+   "cmd": "pcarrow mpg weight trunk turn, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|pcarrowi": {
+   "cmd": "pcarrowi 20 2000 30 4000, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|pcbarrow": {
+   "cmd": "pcbarrow mpg weight trunk turn, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|pccapsym": {
+   "cmd": "pccapsym mpg weight trunk turn, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|pci": {
+   "cmd": "pci 20 2000 30 4000, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|pcscatter": {
+   "cmd": "pcscatter mpg weight trunk turn, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|pcspike": {
+   "cmd": "pcspike mpg weight trunk turn, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|qfit": {
+   "cmd": "scatteri 20 2000, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|qfitci": {
+   "cmd": "scatteri 20 2000, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|rarea": {
+   "cmd": "rarea yl yh weight, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|rbar": {
+   "cmd": "rbar yl yh weight, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|rcap": {
+   "cmd": "rcap yl yh weight, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|rcapsym": {
+   "cmd": "rcapsym yl yh weight, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|rconnected": {
+   "cmd": "rconnected yl yh weight, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|rline": {
+   "cmd": "rline yl yh weight, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|rpcap": {
+   "cmd": "rpcap yl yh mpg weight, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|rpspike": {
+   "cmd": "rpspike yl yh mpg weight, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|rscatter": {
+   "cmd": "rscatter yl yh weight, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|rspike": {
+   "cmd": "rspike yl yh weight, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|scatter": {
+   "cmd": "scatter mpg weight, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|scatteri": {
+   "cmd": "scatteri 20 2000, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|spike": {
+   "cmd": "spike mpg weight, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|tsline": {
+   "cmd": "tsline mpg, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern(bogus)|tsrline": {
+   "cmd": "tsrline yl yh, clpattern(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|area": {
+   "cmd": "area mpg weight, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|bar": {
+   "cmd": "bar mpg weight, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|connected": {
+   "cmd": "connected mpg weight, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|contour": {
+   "cmd": "contour gz gy gx, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|contourline": {
+   "cmd": "contourline gz gy gx, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|dot": {
+   "cmd": "dot mpg weight, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|dropline": {
+   "cmd": "dropline mpg weight, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|fpfit": {
+   "cmd": "scatteri 20 2000, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|fpfitci": {
+   "cmd": "scatteri 20 2000, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|function": {
+   "cmd": "function y = x, range(0 1) clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|histogram": {
+   "cmd": "histogram mpg, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|kdensity": {
+   "cmd": "kdensity mpg, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|lfit": {
+   "cmd": "scatteri 20 2000, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|lfitci": {
+   "cmd": "scatteri 20 2000, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|line": {
+   "cmd": "line mpg weight, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|lowess": {
+   "cmd": "scatteri 20 2000, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|lpoly": {
+   "cmd": "scatteri 20 2000, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|lpolyci": {
+   "cmd": "scatteri 20 2000, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|mband": {
+   "cmd": "scatteri 20 2000, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|mspline": {
+   "cmd": "scatteri 20 2000, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|pcarrow": {
+   "cmd": "pcarrow mpg weight trunk turn, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|pcarrowi": {
+   "cmd": "pcarrowi 20 2000 30 4000, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|pcbarrow": {
+   "cmd": "pcbarrow mpg weight trunk turn, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|pccapsym": {
+   "cmd": "pccapsym mpg weight trunk turn, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|pci": {
+   "cmd": "pci 20 2000 30 4000, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|pcscatter": {
+   "cmd": "pcscatter mpg weight trunk turn, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|pcspike": {
+   "cmd": "pcspike mpg weight trunk turn, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|qfit": {
+   "cmd": "scatteri 20 2000, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|qfitci": {
+   "cmd": "scatteri 20 2000, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|rarea": {
+   "cmd": "rarea yl yh weight, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|rbar": {
+   "cmd": "rbar yl yh weight, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|rcap": {
+   "cmd": "rcap yl yh weight, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|rcapsym": {
+   "cmd": "rcapsym yl yh weight, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|rconnected": {
+   "cmd": "rconnected yl yh weight, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|rline": {
+   "cmd": "rline yl yh weight, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|rpcap": {
+   "cmd": "rpcap yl yh mpg weight, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|rpspike": {
+   "cmd": "rpspike yl yh mpg weight, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|rscatter": {
+   "cmd": "rscatter yl yh weight, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|rspike": {
+   "cmd": "rspike yl yh weight, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|scatter": {
+   "cmd": "scatter mpg weight, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|scatteri": {
+   "cmd": "scatteri 20 2000, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|spike": {
+   "cmd": "spike mpg weight, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|tsline": {
+   "cmd": "tsline mpg, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth(bogus)|tsrline": {
+   "cmd": "tsrline yl yh, clwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
   "color(bogus)|area": {
    "cmd": "area mpg weight, color(bogus)",
    "message": "",
@@ -2906,6 +3673,358 @@
    "message": "",
    "notes": [
     "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|area": {
+   "cmd": "area mpg weight, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|bar": {
+   "cmd": "bar mpg weight, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|connected": {
+   "cmd": "connected mpg weight, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|contour": {
+   "cmd": "contour gz gy gx, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|contourline": {
+   "cmd": "contourline gz gy gx, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|dot": {
+   "cmd": "dot mpg weight, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|dropline": {
+   "cmd": "dropline mpg weight, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|fpfit": {
+   "cmd": "scatteri 20 2000, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|fpfitci": {
+   "cmd": "scatteri 20 2000, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|function": {
+   "cmd": "function y = x, range(0 1) fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|histogram": {
+   "cmd": "histogram mpg, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|kdensity": {
+   "cmd": "kdensity mpg, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|lfit": {
+   "cmd": "scatteri 20 2000, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|lfitci": {
+   "cmd": "scatteri 20 2000, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|line": {
+   "cmd": "line mpg weight, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|lowess": {
+   "cmd": "scatteri 20 2000, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|lpoly": {
+   "cmd": "scatteri 20 2000, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|lpolyci": {
+   "cmd": "scatteri 20 2000, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|mband": {
+   "cmd": "scatteri 20 2000, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|mspline": {
+   "cmd": "scatteri 20 2000, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|pcarrow": {
+   "cmd": "pcarrow mpg weight trunk turn, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|pcarrowi": {
+   "cmd": "pcarrowi 20 2000 30 4000, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|pcbarrow": {
+   "cmd": "pcbarrow mpg weight trunk turn, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|pccapsym": {
+   "cmd": "pccapsym mpg weight trunk turn, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|pci": {
+   "cmd": "pci 20 2000 30 4000, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|pcscatter": {
+   "cmd": "pcscatter mpg weight trunk turn, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|pcspike": {
+   "cmd": "pcspike mpg weight trunk turn, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|qfit": {
+   "cmd": "scatteri 20 2000, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|qfitci": {
+   "cmd": "scatteri 20 2000, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|rarea": {
+   "cmd": "rarea yl yh weight, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|rbar": {
+   "cmd": "rbar yl yh weight, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|rcap": {
+   "cmd": "rcap yl yh weight, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|rcapsym": {
+   "cmd": "rcapsym yl yh weight, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|rconnected": {
+   "cmd": "rconnected yl yh weight, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|rline": {
+   "cmd": "rline yl yh weight, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|rpcap": {
+   "cmd": "rpcap yl yh mpg weight, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|rpspike": {
+   "cmd": "rpspike yl yh mpg weight, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|rscatter": {
+   "cmd": "rscatter yl yh weight, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|rspike": {
+   "cmd": "rspike yl yh weight, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|scatter": {
+   "cmd": "scatter mpg weight, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|scatteri": {
+   "cmd": "scatteri 20 2000, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|spike": {
+   "cmd": "spike mpg weight, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|tsline": {
+   "cmd": "tsline mpg, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity(bogus)|tsrline": {
+   "cmd": "tsrline yl yh, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
    ],
    "rc": 0
   },
@@ -4933,6 +6052,358 @@
    ],
    "rc": 0
   },
+  "mlabangle(bogus)|area": {
+   "cmd": "area mpg weight, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|bar": {
+   "cmd": "bar mpg weight, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|connected": {
+   "cmd": "connected mpg weight, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|contour": {
+   "cmd": "contour gz gy gx, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|contourline": {
+   "cmd": "contourline gz gy gx, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|dot": {
+   "cmd": "dot mpg weight, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|dropline": {
+   "cmd": "dropline mpg weight, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|fpfit": {
+   "cmd": "scatteri 20 2000, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|fpfitci": {
+   "cmd": "scatteri 20 2000, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|function": {
+   "cmd": "function y = x, range(0 1) mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|histogram": {
+   "cmd": "histogram mpg, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|kdensity": {
+   "cmd": "kdensity mpg, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|lfit": {
+   "cmd": "scatteri 20 2000, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|lfitci": {
+   "cmd": "scatteri 20 2000, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|line": {
+   "cmd": "line mpg weight, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|lowess": {
+   "cmd": "scatteri 20 2000, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|lpoly": {
+   "cmd": "scatteri 20 2000, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|lpolyci": {
+   "cmd": "scatteri 20 2000, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|mband": {
+   "cmd": "scatteri 20 2000, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|mspline": {
+   "cmd": "scatteri 20 2000, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|pcarrow": {
+   "cmd": "pcarrow mpg weight trunk turn, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|pcarrowi": {
+   "cmd": "pcarrowi 20 2000 30 4000, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|pcbarrow": {
+   "cmd": "pcbarrow mpg weight trunk turn, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|pccapsym": {
+   "cmd": "pccapsym mpg weight trunk turn, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|pci": {
+   "cmd": "pci 20 2000 30 4000, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|pcscatter": {
+   "cmd": "pcscatter mpg weight trunk turn, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|pcspike": {
+   "cmd": "pcspike mpg weight trunk turn, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|qfit": {
+   "cmd": "scatteri 20 2000, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|qfitci": {
+   "cmd": "scatteri 20 2000, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|rarea": {
+   "cmd": "rarea yl yh weight, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|rbar": {
+   "cmd": "rbar yl yh weight, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|rcap": {
+   "cmd": "rcap yl yh weight, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|rcapsym": {
+   "cmd": "rcapsym yl yh weight, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|rconnected": {
+   "cmd": "rconnected yl yh weight, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|rline": {
+   "cmd": "rline yl yh weight, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|rpcap": {
+   "cmd": "rpcap yl yh mpg weight, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|rpspike": {
+   "cmd": "rpspike yl yh mpg weight, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|rscatter": {
+   "cmd": "rscatter yl yh weight, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|rspike": {
+   "cmd": "rspike yl yh weight, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|scatter": {
+   "cmd": "scatter mpg weight, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|scatteri": {
+   "cmd": "scatteri 20 2000, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|spike": {
+   "cmd": "spike mpg weight, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|tsline": {
+   "cmd": "tsline mpg, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle(bogus)|tsrline": {
+   "cmd": "tsrline yl yh, mlabangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
   "mlabcolor(bogus)|area": {
    "cmd": "area mpg weight, mlabcolor(bogus)",
    "message": "",
@@ -5282,6 +6753,358 @@
    "message": "",
    "notes": [
     "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|area": {
+   "cmd": "area mpg weight, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|bar": {
+   "cmd": "bar mpg weight, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|connected": {
+   "cmd": "connected mpg weight, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|contour": {
+   "cmd": "contour gz gy gx, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|contourline": {
+   "cmd": "contourline gz gy gx, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|dot": {
+   "cmd": "dot mpg weight, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|dropline": {
+   "cmd": "dropline mpg weight, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|fpfit": {
+   "cmd": "scatteri 20 2000, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|fpfitci": {
+   "cmd": "scatteri 20 2000, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|function": {
+   "cmd": "function y = x, range(0 1) mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|histogram": {
+   "cmd": "histogram mpg, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|kdensity": {
+   "cmd": "kdensity mpg, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|lfit": {
+   "cmd": "scatteri 20 2000, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|lfitci": {
+   "cmd": "scatteri 20 2000, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|line": {
+   "cmd": "line mpg weight, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|lowess": {
+   "cmd": "scatteri 20 2000, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|lpoly": {
+   "cmd": "scatteri 20 2000, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|lpolyci": {
+   "cmd": "scatteri 20 2000, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|mband": {
+   "cmd": "scatteri 20 2000, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|mspline": {
+   "cmd": "scatteri 20 2000, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|pcarrow": {
+   "cmd": "pcarrow mpg weight trunk turn, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|pcarrowi": {
+   "cmd": "pcarrowi 20 2000 30 4000, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|pcbarrow": {
+   "cmd": "pcbarrow mpg weight trunk turn, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|pccapsym": {
+   "cmd": "pccapsym mpg weight trunk turn, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|pci": {
+   "cmd": "pci 20 2000 30 4000, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|pcscatter": {
+   "cmd": "pcscatter mpg weight trunk turn, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|pcspike": {
+   "cmd": "pcspike mpg weight trunk turn, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|qfit": {
+   "cmd": "scatteri 20 2000, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|qfitci": {
+   "cmd": "scatteri 20 2000, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|rarea": {
+   "cmd": "rarea yl yh weight, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|rbar": {
+   "cmd": "rbar yl yh weight, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|rcap": {
+   "cmd": "rcap yl yh weight, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|rcapsym": {
+   "cmd": "rcapsym yl yh weight, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|rconnected": {
+   "cmd": "rconnected yl yh weight, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|rline": {
+   "cmd": "rline yl yh weight, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|rpcap": {
+   "cmd": "rpcap yl yh mpg weight, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|rpspike": {
+   "cmd": "rpspike yl yh mpg weight, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|rscatter": {
+   "cmd": "rscatter yl yh weight, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|rspike": {
+   "cmd": "rspike yl yh weight, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|scatter": {
+   "cmd": "scatter mpg weight, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|scatteri": {
+   "cmd": "scatteri 20 2000, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|spike": {
+   "cmd": "spike mpg weight, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|tsline": {
+   "cmd": "tsline mpg, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap(bogus)|tsrline": {
+   "cmd": "tsrline yl yh, mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
    ],
    "rc": 0
   },
@@ -6341,6 +8164,754 @@
    ],
    "rc": 0
   },
+  "mlwidth(bogus)|area": {
+   "cmd": "area mpg weight, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|bar": {
+   "cmd": "bar mpg weight, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|connected": {
+   "cmd": "connected mpg weight, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|contour": {
+   "cmd": "contour gz gy gx, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|contourline": {
+   "cmd": "contourline gz gy gx, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|dot": {
+   "cmd": "dot mpg weight, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|dropline": {
+   "cmd": "dropline mpg weight, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|fpfit": {
+   "cmd": "scatteri 20 2000, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|fpfitci": {
+   "cmd": "scatteri 20 2000, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|function": {
+   "cmd": "function y = x, range(0 1) mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|histogram": {
+   "cmd": "histogram mpg, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|kdensity": {
+   "cmd": "kdensity mpg, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|lfit": {
+   "cmd": "scatteri 20 2000, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|lfitci": {
+   "cmd": "scatteri 20 2000, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|line": {
+   "cmd": "line mpg weight, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|lowess": {
+   "cmd": "scatteri 20 2000, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|lpoly": {
+   "cmd": "scatteri 20 2000, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|lpolyci": {
+   "cmd": "scatteri 20 2000, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|mband": {
+   "cmd": "scatteri 20 2000, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|mspline": {
+   "cmd": "scatteri 20 2000, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|pcarrow": {
+   "cmd": "pcarrow mpg weight trunk turn, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|pcarrowi": {
+   "cmd": "pcarrowi 20 2000 30 4000, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|pcbarrow": {
+   "cmd": "pcbarrow mpg weight trunk turn, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|pccapsym": {
+   "cmd": "pccapsym mpg weight trunk turn, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|pci": {
+   "cmd": "pci 20 2000 30 4000, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|pcscatter": {
+   "cmd": "pcscatter mpg weight trunk turn, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|pcspike": {
+   "cmd": "pcspike mpg weight trunk turn, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|qfit": {
+   "cmd": "scatteri 20 2000, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|qfitci": {
+   "cmd": "scatteri 20 2000, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|rarea": {
+   "cmd": "rarea yl yh weight, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|rbar": {
+   "cmd": "rbar yl yh weight, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|rcap": {
+   "cmd": "rcap yl yh weight, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|rcapsym": {
+   "cmd": "rcapsym yl yh weight, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|rconnected": {
+   "cmd": "rconnected yl yh weight, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|rline": {
+   "cmd": "rline yl yh weight, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|rpcap": {
+   "cmd": "rpcap yl yh mpg weight, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|rpspike": {
+   "cmd": "rpspike yl yh mpg weight, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|rscatter": {
+   "cmd": "rscatter yl yh weight, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|rspike": {
+   "cmd": "rspike yl yh weight, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|scatter": {
+   "cmd": "scatter mpg weight, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|scatteri": {
+   "cmd": "scatteri 20 2000, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|spike": {
+   "cmd": "spike mpg weight, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|tsline": {
+   "cmd": "tsline mpg, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth(bogus)|tsrline": {
+   "cmd": "tsrline yl yh, mlwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|area": {
+   "cmd": "area mpg weight, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|bar": {
+   "cmd": "bar mpg weight, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|connected": {
+   "cmd": "connected mpg weight, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|contour": {
+   "cmd": "contour gz gy gx, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|contourline": {
+   "cmd": "contourline gz gy gx, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|dot": {
+   "cmd": "dot mpg weight, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|dropline": {
+   "cmd": "dropline mpg weight, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|fpfit": {
+   "cmd": "scatteri 20 2000, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|fpfitci": {
+   "cmd": "scatteri 20 2000, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|function": {
+   "cmd": "function y = x, range(0 1) msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|histogram": {
+   "cmd": "histogram mpg, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|kdensity": {
+   "cmd": "kdensity mpg, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|lfit": {
+   "cmd": "scatteri 20 2000, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|lfitci": {
+   "cmd": "scatteri 20 2000, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|line": {
+   "cmd": "line mpg weight, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|lowess": {
+   "cmd": "scatteri 20 2000, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|lpoly": {
+   "cmd": "scatteri 20 2000, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|lpolyci": {
+   "cmd": "scatteri 20 2000, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|mband": {
+   "cmd": "scatteri 20 2000, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|mspline": {
+   "cmd": "scatteri 20 2000, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|pcarrow": {
+   "cmd": "pcarrow mpg weight trunk turn, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|pcarrowi": {
+   "cmd": "pcarrowi 20 2000 30 4000, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|pcbarrow": {
+   "cmd": "pcbarrow mpg weight trunk turn, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|pccapsym": {
+   "cmd": "pccapsym mpg weight trunk turn, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|pci": {
+   "cmd": "pci 20 2000 30 4000, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|pcscatter": {
+   "cmd": "pcscatter mpg weight trunk turn, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|pcspike": {
+   "cmd": "pcspike mpg weight trunk turn, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|qfit": {
+   "cmd": "scatteri 20 2000, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|qfitci": {
+   "cmd": "scatteri 20 2000, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|rarea": {
+   "cmd": "rarea yl yh weight, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|rbar": {
+   "cmd": "rbar yl yh weight, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|rcap": {
+   "cmd": "rcap yl yh weight, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|rcapsym": {
+   "cmd": "rcapsym yl yh weight, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|rconnected": {
+   "cmd": "rconnected yl yh weight, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|rline": {
+   "cmd": "rline yl yh weight, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|rpcap": {
+   "cmd": "rpcap yl yh mpg weight, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|rpspike": {
+   "cmd": "rpspike yl yh mpg weight, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|rscatter": {
+   "cmd": "rscatter yl yh weight, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|rspike": {
+   "cmd": "rspike yl yh weight, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|scatter": {
+   "cmd": "scatter mpg weight, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|scatteri": {
+   "cmd": "scatteri 20 2000, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|spike": {
+   "cmd": "spike mpg weight, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|tsline": {
+   "cmd": "tsline mpg, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle(bogus)|tsrline": {
+   "cmd": "tsrline yl yh, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
   "msymbol(bogus)|area": {
    "cmd": "area mpg weight, msymbol(bogus)",
    "message": "",
@@ -6719,6 +9290,20 @@
    ],
    "rc": 0
   },
+  "clpattern|*abc": {
+   "cmd": "connected mpg weight, sort clpattern(*abc)",
+   "message": "",
+   "notes": [
+    "(note:  named style * abc not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern|1": {
+   "cmd": "connected mpg weight, sort clpattern(1)",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
   "clpattern|bogus": {
    "cmd": "connected mpg weight, sort clpattern(bogus)",
    "message": "",
@@ -6726,6 +9311,29 @@
     "(note:  named style bogus not found in class linepattern, default attributes used)"
    ],
    "rc": 0
+  },
+  "clpattern|bogus-other": {
+   "cmd": "connected mpg weight, sort clpattern(bogus other)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth|*abc": {
+   "cmd": "connected mpg weight, sort clwidth(*abc)",
+   "message": "",
+   "notes": [
+    "(note:  named style * abc not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth|-1": {
+   "cmd": "connected mpg weight, sort clwidth(-1)",
+   "message": "gm_linewidth must be between 0.000 and  1.0e+04",
+   "notes": [],
+   "rc": 198
   },
   "clwidth|bogus": {
    "cmd": "connected mpg weight, sort clwidth(bogus)",
@@ -6736,8 +9344,51 @@
    ],
    "rc": 0
   },
+  "clwidth|bogus-other": {
+   "cmd": "connected mpg weight, sort clwidth(bogus other)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity|*abc": {
+   "cmd": "bar mpg weight, fintensity(*abc)",
+   "message": "",
+   "notes": [
+    "(note:  named style * abc not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity|-1": {
+   "cmd": "bar mpg weight, fintensity(-1)",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "fintensity|1e400": {
+   "cmd": "bar mpg weight, fintensity(1e400)",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "fintensity|400": {
+   "cmd": "bar mpg weight, fintensity(400)",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
   "fintensity|bogus": {
    "cmd": "bar mpg weight, fintensity(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity|bogus-other": {
+   "cmd": "bar mpg weight, fintensity(bogus other)",
    "message": "",
    "notes": [
     "(note:  named style bogus not found in class intensity, default attributes used)"
@@ -6975,6 +9626,32 @@
    ],
    "rc": 0
   },
+  "mlabangle|*abc": {
+   "cmd": "scatter mpg weight, mlabel(rep78) mlabangle(*abc)",
+   "message": "",
+   "notes": [
+    "(note:  named style * abc not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle|-1": {
+   "cmd": "scatter mpg weight, mlabel(rep78) mlabangle(-1)",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "mlabangle|1e400": {
+   "cmd": "scatter mpg weight, mlabel(rep78) mlabangle(1e400)",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "mlabangle|400": {
+   "cmd": "scatter mpg weight, mlabel(rep78) mlabangle(400)",
+   "message": "textangle must be between -360.000 and 360.000",
+   "notes": [],
+   "rc": 198
+  },
   "mlabangle|bogus": {
    "cmd": "scatter mpg weight, mlabel(rep78) mlabangle(bogus)",
    "message": "",
@@ -6983,8 +9660,50 @@
    ],
    "rc": 0
   },
+  "mlabangle|bogus-other": {
+   "cmd": "scatter mpg weight, mlabel(rep78) mlabangle(bogus other)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap|*abc": {
+   "cmd": "scatter mpg weight, mlabel(rep78) mlabgap(*abc)",
+   "message": "",
+   "notes": [
+    "(note:  named style * abc not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap|-1": {
+   "cmd": "scatter mpg weight, mlabel(rep78) mlabgap(-1)",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "mlabgap|1e400": {
+   "cmd": "scatter mpg weight, mlabel(rep78) mlabgap(1e400)",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "mlabgap|400": {
+   "cmd": "scatter mpg weight, mlabel(rep78) mlabgap(400)",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
   "mlabgap|bogus": {
    "cmd": "scatter mpg weight, mlabel(rep78) mlabgap(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap|bogus-other": {
+   "cmd": "scatter mpg weight, mlabel(rep78) mlabgap(bogus other)",
    "message": "",
    "notes": [
     "(note:  named style bogus not found in class gsize, default attributes used)"
@@ -7085,6 +9804,21 @@
    "notes": [],
    "rc": 0
   },
+  "mlwidth|*abc": {
+   "cmd": "scatter mpg weight, mlwidth(*abc)",
+   "message": "",
+   "notes": [
+    "(note:  named style * abc not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth|-1": {
+   "cmd": "scatter mpg weight, mlwidth(-1)",
+   "message": "gm_linewidth must be between 0.000 and  1.0e+04",
+   "notes": [],
+   "rc": 198
+  },
   "mlwidth|bogus": {
    "cmd": "scatter mpg weight, mlwidth(bogus)",
    "message": "",
@@ -7094,8 +9828,51 @@
    ],
    "rc": 0
   },
+  "mlwidth|bogus-other": {
+   "cmd": "scatter mpg weight, mlwidth(bogus other)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle|*abc": {
+   "cmd": "scatter mpg weight, msangle(*abc)",
+   "message": "",
+   "notes": [
+    "(note:  named style * abc not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle|-1": {
+   "cmd": "scatter mpg weight, msangle(-1)",
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "msangle|1e400": {
+   "cmd": "scatter mpg weight, msangle(1e400)",
+   "message": "symbolangle must be between -360.000 and 360.000",
+   "notes": [],
+   "rc": 198
+  },
+  "msangle|400": {
+   "cmd": "scatter mpg weight, msangle(400)",
+   "message": "symbolangle must be between -360.000 and 360.000",
+   "notes": [],
+   "rc": 198
+  },
   "msangle|bogus": {
    "cmd": "scatter mpg weight, msangle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle|bogus-other": {
+   "cmd": "scatter mpg weight, msangle(bogus other)",
    "message": "",
    "notes": [
     "(note:  named style bogus not found in class anglestyle, default attributes used)"
