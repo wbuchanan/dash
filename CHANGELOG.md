@@ -1445,6 +1445,11 @@ and now matches Stata.
 - Fixed (D80 batch 15): economist's subtitle starts at the top of its row,
   its margin all below it, as twoway draws it; dash centred it in its row,
   6.5 px lower at 384 px.
+- Fixed (D80 batch 15): a `pcarrow`, `pcbarrow` or `pcarrowi` head drawn
+  under `pstyle(p#)` or `mstyle(p#)` is that style's marker size, as twoway
+  draws it, under every shipped scheme: `stcolor`'s small where the arrow's
+  own is medium, `economist`'s large. dash drew the arrow's own size, and
+  `msize()` now multiplies the style's size.
 
 ### New in WP-51
 

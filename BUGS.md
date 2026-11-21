@@ -6563,11 +6563,11 @@
   - Suggested fix: Measure legend(order()) with a word under by() and without in a committed fixture, then print what twoway prints.
   - Resolution: Not fixed because it was noticed as D80 batch 8's by() note entry closed. Graded S3 (WP-51): a note twoway does not print.
 
-- [ ] Title: pcarrow with pstyle(p1) draws its head at the arrow style's size; twoway draws p1's
+- [x] Title: pcarrow with pstyle(p1) draws its head at the arrow style's size; twoway draws p1's
   - File Names and Line Numbers: dash_render.py _arrow_head_px
   - Description: Measured 21nov2026 by D80 batch 8 (test/fixtures/recast_flag_truth.json base-pcarrow-p1): under pstyle(p1) twoway's head barbs are 33.75 units against 49.5 for pcarrow's own; dash keeps the arrow style's size, as _arrow_head_px reads only msize().
   - Suggested fix: Size the head from the named pstyle's marker size when pstyle() names a plain p#, as batch 8 does for a name reached through its flags.
-  - Resolution: Not fixed because it was noticed as D80 batch 8's recast entry closed. Graded S3 (WP-51): an arrowhead larger than twoway's.
+  - Resolution: Fixed 21nov2026 (D80 batch 15). Measured 21nov2026 (scripts/extract_arrowhead_scheme_truth.do, every shipped scheme): a pcarrow, pcbarrow, pcarrowi or pcspike recast(pcarrow) head drawn under pstyle(p#) or mstyle(p#) is markerstyle p#'s, symbolsize p# long (twoway's .style.marker.size 1.04166 under the st schemes and sttrans where the arrow's own p#arrow is 1.52778, 2.4306 under economist, 2.2 under s1manual, 1.52778 under the s2 and s1 schemes, sj, stsj and meta), at 28.64 degrees in every scheme; msize() multiplies it (msize(*2) over p1 2.08332 under stcolor); mstyle(p1arrow) over pstyle(p1), and pstyle(p1arrow), are the arrow's own. dash drew the arrow's own size under every style. _arrow_head_px now takes the winning named marker style's size, then msize() over it, saved and served. Pinned by test/test_arrowhead_schemes.py::TestTheStyleSize::test_the_head_is_the_styles_size, test/test_arrowhead_schemes.py::TestTheStyleSize::test_the_page_draws_p1s_size; fixture test/fixtures/arrowhead_scheme_truth.json probes pcarrow-p#|<scheme>, pcarrowi-p#, pcbarrow-p#, recast-p#, brecast-p#, opt-p1-msize_large, opt-p1-msize_x2, opt-mstyle_p#, opt-pstyle_p1arrow, opt-p1-mstyle_p1arrow.
 
 - [ ] Title: Under economist, a pcarrow in the plain p# style has an open head; twoway's is filled and barbed
   - File Names and Line Numbers: dash_render.py _arrow_head_px and the arrowhead glyph

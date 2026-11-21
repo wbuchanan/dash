@@ -302,6 +302,8 @@ GENERATORS = {
     "applicability_truth.json": "scripts/extract_applicability_truth.do",
     "area_cmissing_truth.json": "scripts/extract_area_cmissing_truth.do",
     "area_outline_truth.json": "scripts/extract_area_outline_truth.do",
+    "arrowhead_scheme_truth.json":
+        "scripts/extract_arrowhead_scheme_truth.do",
     "arrowhead_truth.json": "scripts/extract_arrowhead_truth.do",
     "axes_n_truth.json": "scripts/extract_axes_n_truth.do",
     "ax15_residual_truth.json": "scripts/extract_ax15_residual_truth.do",

@@ -28936,11 +28936,17 @@ class GlyphMapper:
         pcbarrow recast() reached through its flags (``typesfx generic``)
         is drawn in the plain p# style, its head ``symbolsize p#``
         (``default_marker_size``; D80 batch 8, recast_flag_truth.json
-        pc-pcarrow-pcarrow barbs 33.75 where base-pcarrow's are 49.5)."""
-        if str(options.get("typesfx", "") or "") == "generic":
-            d = self.scheme.default_marker_size(color_idx)
-        else:
-            d = self.scheme.default_arrow_size(color_idx)
+        pc-pcarrow-pcarrow barbs 33.75 where base-pcarrow's are 49.5).
+        A named marker style -- ``pstyle()`` or ``mstyle()`` -- sizes the
+        head as its marker, and ``msize()`` multiplies that (D80 batch 15,
+        arrowhead_scheme_truth.json: pcarrow-p1|stcolor 1.04166 where
+        pcarrow|stcolor is 1.52778, opt-p1-msize_x2 twice p1's)."""
+        d = self._style_value(options, "marker", "size", None)
+        if d is None:
+            if str(options.get("typesfx", "") or "") == "generic":
+                d = self.scheme.default_marker_size(color_idx)
+            else:
+                d = self.scheme.default_arrow_size(color_idx)
         if not str(options.get("msize", "") or "").strip():
             return float(d)
         try:

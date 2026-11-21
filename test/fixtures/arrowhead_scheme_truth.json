@@ -1,0 +1,6541 @@
+{
+ "_meta": {
+  "born_date": "04 Nov 2026",
+  "dash_commit": "7079ff64a1f3f2c57267b6318379a1de1e784010",
+  "extracted": "21 Nov 2026 11:37:36",
+  "keys": "probes: <picture>|<scheme>; pcarrow, pcarrow-p# (every shipped scheme), pcarrowi, pcbarrow, recast (pcspike recast(pcarrow)), brecast (recast(pcbarrow)), each -p# under pstyle(p#), flags/bflags (recast(pcarrow pcarrow), recast(pcbarrow pcbarrow)), opt-<key> (options over a style), chain-p# (scheme zarrowbk: s2color with symbolsize p2back large); schemes: <scheme> -> its .__SCHEME symbolsize and anglestyle keys",
+  "notes": "class_*: .style.marker size, angle (degrees), backsize and linestyle width of plot 1, sizes in relative units; from the SVG, in relative units (100 = the canvas's shorter side): open_heads (two round-capped strokes from one tip) and filled_heads (a filled polygon T-A-B-C), size_rs (TA), half_angle (degrees at T), barb_rs (TB over cos(half_angle); 0 for open heads), fill, outline and outline_w_rs (a filled head's stroke is clipped to its inside: half of it is drawn), shafts ending at a head, their colours and shaft_w_rs; the medians over the heads",
+  "source": "scripts/extract_arrowhead_scheme_truth.do",
+  "stata_version": "19.5"
+ },
+ "probes": {
+  "bflags|economist": {
+   "barb_rs": 4.8588,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 4.8611,
+   "class_line_w": 1.2,
+   "class_size": 2.4306,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcbarrow pcbarrow)",
+   "fill": [
+    "#3e647d"
+   ],
+   "filled_heads": 4,
+   "half_angle": 28.653,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#3e647d"
+   ],
+   "outline_w_rs": 2.4003,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#3e647d"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 2.4297
+  },
+  "bflags|s1color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcbarrow pcbarrow)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 4,
+   "outline": [
+    "#006000"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s1color",
+   "shaft": [
+    "#006000"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "bflags|s2color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcbarrow pcbarrow)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 4,
+   "outline": [
+    "#1a476f"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s2color",
+   "shaft": [
+    "#1a476f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "bflags|stcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcbarrow pcbarrow)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.609,
+   "notes": [],
+   "open_heads": 4,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0432
+  },
+  "brecast-p1|economist": {
+   "barb_rs": 4.8588,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 4.8611,
+   "class_line_w": 1.2,
+   "class_size": 2.4306,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcbarrow) pstyle(p1)",
+   "fill": [
+    "#3e647d"
+   ],
+   "filled_heads": 4,
+   "half_angle": 28.653,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#3e647d"
+   ],
+   "outline_w_rs": 2.4003,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#3e647d"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 2.4297
+  },
+  "brecast-p1|s1color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcbarrow) pstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 4,
+   "outline": [
+    "#006000"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s1color",
+   "shaft": [
+    "#006000"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "brecast-p1|s2color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcbarrow) pstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 4,
+   "outline": [
+    "#1a476f"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s2color",
+   "shaft": [
+    "#1a476f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "brecast-p1|stcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcbarrow) pstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.609,
+   "notes": [],
+   "open_heads": 4,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0432
+  },
+  "brecast-p2|economist": {
+   "barb_rs": 4.8588,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 4.8611,
+   "class_line_w": 1.2,
+   "class_size": 2.4306,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcbarrow) pstyle(p2)",
+   "fill": [
+    "#7b92a8"
+   ],
+   "filled_heads": 4,
+   "half_angle": 28.653,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#7b92a8"
+   ],
+   "outline_w_rs": 2.4003,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#7b92a8"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 2.4297
+  },
+  "brecast-p2|s1color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcbarrow) pstyle(p2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 4,
+   "outline": [
+    "#ff4500"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s1color",
+   "shaft": [
+    "#ff4500"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "brecast-p2|s2color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcbarrow) pstyle(p2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 4,
+   "outline": [
+    "#90353b"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s2color",
+   "shaft": [
+    "#90353b"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "brecast-p2|stcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcbarrow) pstyle(p2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.609,
+   "notes": [],
+   "open_heads": 4,
+   "outline": [
+    "#d41159"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#d41159"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0432
+  },
+  "brecast-p3|economist": {
+   "barb_rs": 4.8588,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 4.8611,
+   "class_line_w": 1.2,
+   "class_size": 2.4306,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcbarrow) pstyle(p3)",
+   "fill": [
+    "#82c0e9"
+   ],
+   "filled_heads": 4,
+   "half_angle": 28.653,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#82c0e9"
+   ],
+   "outline_w_rs": 2.4003,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#82c0e9"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 2.4297
+  },
+  "brecast-p3|s1color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcbarrow) pstyle(p3)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 4,
+   "outline": [
+    "#1a476f"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s1color",
+   "shaft": [
+    "#1a476f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "brecast-p3|s2color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcbarrow) pstyle(p3)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 4,
+   "outline": [
+    "#55752f"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s2color",
+   "shaft": [
+    "#55752f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "brecast-p3|stcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcbarrow) pstyle(p3)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.609,
+   "notes": [],
+   "open_heads": 4,
+   "outline": [
+    "#00bf7f"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#00bf7f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0432
+  },
+  "brecast|economist": {
+   "barb_rs": 0.0,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 1.2,
+   "class_size": 1.52778,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcbarrow)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.64,
+   "notes": [],
+   "open_heads": 4,
+   "outline": [
+    "#3e647d"
+   ],
+   "outline_w_rs": 1.2001,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#3e647d"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 1.5288
+  },
+  "brecast|s1color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcbarrow)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 4,
+   "outline": [
+    "#006000"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s1color",
+   "shaft": [
+    "#006000"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "brecast|s2color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcbarrow)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 4,
+   "outline": [
+    "#1a476f"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s2color",
+   "shaft": [
+    "#1a476f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "brecast|stcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcbarrow)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.638,
+   "notes": [],
+   "open_heads": 4,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5271
+  },
+  "chain-p1|zarrowbk": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a476f"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "zarrowbk",
+   "shaft": [
+    "#1a476f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "chain-p2|zarrowbk": {
+   "barb_rs": 2.4335,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 2.4306,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p2)",
+   "fill": [
+    "#90353b"
+   ],
+   "filled_heads": 2,
+   "half_angle": 28.702,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#90353b"
+   ],
+   "outline_w_rs": 0.6,
+   "rc": 0,
+   "scheme": "zarrowbk",
+   "shaft": [
+    "#90353b"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "chain-p3|zarrowbk": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p3)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#55752f"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "zarrowbk",
+   "shaft": [
+    "#55752f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "flags|economist": {
+   "barb_rs": 4.859,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 4.8611,
+   "class_line_w": 1.2,
+   "class_size": 2.4306,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcarrow pcarrow)",
+   "fill": [
+    "#3e647d"
+   ],
+   "filled_heads": 2,
+   "half_angle": 28.653,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#3e647d"
+   ],
+   "outline_w_rs": 2.4003,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#3e647d"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 2.4297
+  },
+  "flags|s1color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcarrow pcarrow)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#006000"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s1color",
+   "shaft": [
+    "#006000"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "flags|s2color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcarrow pcarrow)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a476f"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s2color",
+   "shaft": [
+    "#1a476f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "flags|stcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcarrow pcarrow)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.609,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0435
+  },
+  "opt-mstyle_p1|economist": {
+   "barb_rs": 4.859,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 4.8611,
+   "class_line_w": 1.2,
+   "class_size": 2.4306,
+   "cmd": "pcarrow y1 x1 y2 x2, mstyle(p1)",
+   "fill": [
+    "#3e647d"
+   ],
+   "filled_heads": 2,
+   "half_angle": 28.653,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#3e647d"
+   ],
+   "outline_w_rs": 2.4003,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#3e647d"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 2.4297
+  },
+  "opt-mstyle_p1|stcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, mstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.609,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0435
+  },
+  "opt-mstyle_p2|economist": {
+   "barb_rs": 4.859,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 4.8611,
+   "class_line_w": 1.2,
+   "class_size": 2.4306,
+   "cmd": "pcarrow y1 x1 y2 x2, mstyle(p2)",
+   "fill": [
+    "#7b92a8"
+   ],
+   "filled_heads": 2,
+   "half_angle": 28.653,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#7b92a8"
+   ],
+   "outline_w_rs": 2.4003,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#3e647d"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 2.4297
+  },
+  "opt-mstyle_p2|stcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, mstyle(p2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.609,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#d41159"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0435
+  },
+  "opt-own-barb_x2|economist": {
+   "barb_rs": 0.0,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 1.2,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, barbsize(*2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.651,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#3e647d"
+   ],
+   "outline_w_rs": 1.2001,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#3e647d"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 1.5288
+  },
+  "opt-own-barb_x2|stcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, barbsize(*2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.639,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5273
+  },
+  "opt-own-msize_large|economist": {
+   "barb_rs": 0.0,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 1.2,
+   "class_size": 2.4306,
+   "cmd": "pcarrow y1 x1 y2 x2, msize(large)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.653,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#3e647d"
+   ],
+   "outline_w_rs": 1.2001,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#3e647d"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 2.4297
+  },
+  "opt-own-msize_large|stcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 2.4306,
+   "cmd": "pcarrow y1 x1 y2 x2, msize(large)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.625,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 2.4309
+  },
+  "opt-p1-barb_medium|economist": {
+   "barb_rs": 1.5269,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 1.52778,
+   "class_line_w": 1.2,
+   "class_size": 2.4306,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1) barbsize(medium)",
+   "fill": [
+    "#3e647d"
+   ],
+   "filled_heads": 2,
+   "half_angle": 28.651,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#3e647d"
+   ],
+   "outline_w_rs": 2.4003,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#3e647d"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 2.4297
+  },
+  "opt-p1-barb_medium|stcolor": {
+   "barb_rs": 1.5279,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 1.52778,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1) barbsize(medium)",
+   "fill": [
+    "#1a85ff"
+   ],
+   "filled_heads": 2,
+   "half_angle": 28.609,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.6,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0435
+  },
+  "opt-p1-barb_x05|economist": {
+   "barb_rs": 2.4312,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 2.43055,
+   "class_line_w": 1.2,
+   "class_size": 2.4306,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1) barbsize(*.5)",
+   "fill": [
+    "#3e647d"
+   ],
+   "filled_heads": 2,
+   "half_angle": 28.688,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#3e647d"
+   ],
+   "outline_w_rs": 2.4003,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#3e647d"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 2.4297
+  },
+  "opt-p1-barb_x05|stcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1) barbsize(*.5)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.609,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0435
+  },
+  "opt-p1-barb_zero|economist": {
+   "barb_rs": 0.0,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 1.2,
+   "class_size": 2.4306,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1) barbsize(zero)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.653,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#3e647d"
+   ],
+   "outline_w_rs": 1.2001,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#3e647d"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 2.4297
+  },
+  "opt-p1-barb_zero|stcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1) barbsize(zero)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.609,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0435
+  },
+  "opt-p1-mangle_45|economist": {
+   "barb_rs": 4.864,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 45.0,
+   "class_backsize": 4.8611,
+   "class_line_w": 1.2,
+   "class_size": 2.4306,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1) mangle(45)",
+   "fill": [
+    "#3e647d"
+   ],
+   "filled_heads": 2,
+   "half_angle": 45.007,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#3e647d"
+   ],
+   "outline_w_rs": 2.4003,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#3e647d"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 2.4326
+  },
+  "opt-p1-mangle_45|stcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 45.0,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1) mangle(45)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 45.008,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0423
+  },
+  "opt-p1-mcolor|economist": {
+   "barb_rs": 4.859,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 4.8611,
+   "class_line_w": 1.2,
+   "class_size": 2.4306,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1) mcolor(red)",
+   "fill": [
+    "#ff0000"
+   ],
+   "filled_heads": 2,
+   "half_angle": 28.653,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#ff0000"
+   ],
+   "outline_w_rs": 2.4003,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#3e647d"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 2.4297
+  },
+  "opt-p1-mcolor|stcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1) mcolor(red)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.609,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#ff0000"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0435
+  },
+  "opt-p1-mlwidth|economist": {
+   "barb_rs": 4.859,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 4.8611,
+   "class_line_w": 0.8,
+   "class_size": 2.4306,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1) mlwidth(thick)",
+   "fill": [
+    "#3e647d"
+   ],
+   "filled_heads": 2,
+   "half_angle": 28.653,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#3e647d"
+   ],
+   "outline_w_rs": 1.5997,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#3e647d"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 2.4297
+  },
+  "opt-p1-mlwidth|stcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.8,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1) mlwidth(thick)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.609,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.8,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0435
+  },
+  "opt-p1-msize_large|economist": {
+   "barb_rs": 4.859,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 4.8611,
+   "class_line_w": 1.2,
+   "class_size": 2.4306,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1) msize(large)",
+   "fill": [
+    "#3e647d"
+   ],
+   "filled_heads": 2,
+   "half_angle": 28.653,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#3e647d"
+   ],
+   "outline_w_rs": 2.4003,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#3e647d"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 2.4297
+  },
+  "opt-p1-msize_large|stcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 2.4306,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1) msize(large)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.625,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 2.4309
+  },
+  "opt-p1-msize_x2|economist": {
+   "barb_rs": 4.8627,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 4.8611,
+   "class_line_w": 1.2,
+   "class_size": 4.8612,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1) msize(*2)",
+   "fill": [
+    "#3e647d"
+   ],
+   "filled_heads": 2,
+   "half_angle": 28.656,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#3e647d"
+   ],
+   "outline_w_rs": 2.4003,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#3e647d"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 4.863
+  },
+  "opt-p1-msize_x2|stcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 2.08332,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1) msize(*2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.652,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 2.0851
+  },
+  "opt-p1-mstyle_p1arrow|economist": {
+   "barb_rs": 0.0,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 1.2,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1) mstyle(p1arrow)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.651,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#3e647d"
+   ],
+   "outline_w_rs": 1.2001,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#3e647d"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 1.5288
+  },
+  "opt-p1-mstyle_p1arrow|stcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1) mstyle(p1arrow)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.639,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5273
+  },
+  "opt-p2-all|economist": {
+   "barb_rs": 1.0412,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 20.0,
+   "class_backsize": 1.04166,
+   "class_line_w": 1.2,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p2) msize(small) barbsize(small) mangle(20)",
+   "fill": [
+    "#7b92a8"
+   ],
+   "filled_heads": 2,
+   "half_angle": 20.014,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#7b92a8"
+   ],
+   "outline_w_rs": 2.4003,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#7b92a8"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 1.0414
+  },
+  "opt-p2-all|stcolor": {
+   "barb_rs": 1.0435,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 20.0,
+   "class_backsize": 1.04166,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p2) msize(small) barbsize(small) mangle(20)",
+   "fill": [
+    "#d41159"
+   ],
+   "filled_heads": 2,
+   "half_angle": 20.1,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#d41159"
+   ],
+   "outline_w_rs": 0.6,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#d41159"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0411
+  },
+  "opt-pstyle_p1arrow|economist": {
+   "barb_rs": 0.0,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 1.2,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1arrow)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.651,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#3e647d"
+   ],
+   "outline_w_rs": 1.2001,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#3e647d"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 1.5288
+  },
+  "opt-pstyle_p1arrow|stcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1arrow)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.639,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5273
+  },
+  "pcarrow-p1|economist": {
+   "barb_rs": 4.859,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 4.8611,
+   "class_line_w": 1.2,
+   "class_size": 2.4306,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1)",
+   "fill": [
+    "#3e647d"
+   ],
+   "filled_heads": 2,
+   "half_angle": 28.653,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#3e647d"
+   ],
+   "outline_w_rs": 2.4003,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#3e647d"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 2.4297
+  },
+  "pcarrow-p1|meta": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.2,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a476f"
+   ],
+   "outline_w_rs": 0.2,
+   "rc": 0,
+   "scheme": "meta",
+   "shaft": [
+    "#1a476f"
+   ],
+   "shaft_w_rs": 0.2,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcarrow-p1|s1color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#006000"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s1color",
+   "shaft": [
+    "#006000"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcarrow-p1|s1manual": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2246.0,
+    1722.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 2.2,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.61,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#606060"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "s1manual",
+   "shaft": [
+    "#606060"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 2.2019
+  },
+  "pcarrow-p1|s1mono": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#606060"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s1mono",
+   "shaft": [
+    "#606060"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcarrow-p1|s1rcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#ffff00"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s1rcolor",
+   "shaft": [
+    "#ffff00"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcarrow-p1|s2color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a476f"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s2color",
+   "shaft": [
+    "#1a476f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcarrow-p1|s2color8": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#273f6f"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s2color8",
+   "shaft": [
+    "#273f6f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcarrow-p1|s2gcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2246.0,
+    1722.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a476f"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "s2gcolor",
+   "shaft": [
+    "#1a476f"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 1.529
+  },
+  "pcarrow-p1|s2gmanual": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2246.0,
+    1722.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#606060"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "s2gmanual",
+   "shaft": [
+    "#606060"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 1.529
+  },
+  "pcarrow-p1|s2manual": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2246.0,
+    1722.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#606060"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "s2manual",
+   "shaft": [
+    "#606060"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 1.529
+  },
+  "pcarrow-p1|s2mono": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#606060"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s2mono",
+   "shaft": [
+    "#606060"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcarrow-p1|sj": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2574.0,
+    1872.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.626,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#606060"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "sj",
+   "shaft": [
+    "#606060"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 1.5268
+  },
+  "pcarrow-p1|stcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.609,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0435
+  },
+  "pcarrow-p1|stcolor_alt": {
+   "barb_rs": 0.0,
+   "canvas": [
+    4320.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.57,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor_alt",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0411
+  },
+  "pcarrow-p1|stcolor_meta": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.609,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor_meta",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0435
+  },
+  "pcarrow-p1|stcolor_mv": {
+   "barb_rs": 0.0,
+   "canvas": [
+    4320.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.57,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor_mv",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0411
+  },
+  "pcarrow-p1|stcoloralias": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.609,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcoloralias",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0435
+  },
+  "pcarrow-p1|stgcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2871.0,
+    1722.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.598,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "stgcolor",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 1.0436
+  },
+  "pcarrow-p1|stgcolor_alt": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2583.0,
+    1722.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.577,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "stgcolor_alt",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 1.0409
+  },
+  "pcarrow-p1|stgcolor_meta": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2871.0,
+    1722.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.598,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "stgcolor_meta",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 1.0436
+  },
+  "pcarrow-p1|stgcolor_mv": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2583.0,
+    1722.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.577,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "stgcolor_mv",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 1.0409
+  },
+  "pcarrow-p1|stmono1": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.609,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#606060"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stmono1",
+   "shaft": [
+    "#606060"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0435
+  },
+  "pcarrow-p1|stmono2": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.609,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#606060"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stmono2",
+   "shaft": [
+    "#606060"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0435
+  },
+  "pcarrow-p1|stsj": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2574.0,
+    1872.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.653,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#606060"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "stsj",
+   "shaft": [
+    "#606060"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 1.5285
+  },
+  "pcarrow-p1|sttrans": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.603,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a476f"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "sttrans",
+   "shaft": [
+    "#1a476f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0441
+  },
+  "pcarrow-p2|economist": {
+   "barb_rs": 4.859,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 4.8611,
+   "class_line_w": 1.2,
+   "class_size": 2.4306,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p2)",
+   "fill": [
+    "#7b92a8"
+   ],
+   "filled_heads": 2,
+   "half_angle": 28.653,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#7b92a8"
+   ],
+   "outline_w_rs": 2.4003,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#7b92a8"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 2.4297
+  },
+  "pcarrow-p2|meta": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.2,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#90353b"
+   ],
+   "outline_w_rs": 0.2,
+   "rc": 0,
+   "scheme": "meta",
+   "shaft": [
+    "#90353b"
+   ],
+   "shaft_w_rs": 0.2,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcarrow-p2|s1color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#ff4500"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s1color",
+   "shaft": [
+    "#ff4500"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcarrow-p2|s1manual": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2246.0,
+    1722.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 2.2,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.61,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#a0a0a0"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "s1manual",
+   "shaft": [
+    "#a0a0a0"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 2.2019
+  },
+  "pcarrow-p2|s1mono": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#a0a0a0"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s1mono",
+   "shaft": [
+    "#a0a0a0"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcarrow-p2|s1rcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#00ff00"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s1rcolor",
+   "shaft": [
+    "#00ff00"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcarrow-p2|s2color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#90353b"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s2color",
+   "shaft": [
+    "#90353b"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcarrow-p2|s2color8": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#90353b"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s2color8",
+   "shaft": [
+    "#90353b"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcarrow-p2|s2gcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2246.0,
+    1722.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#90353b"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "s2gcolor",
+   "shaft": [
+    "#90353b"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 1.529
+  },
+  "pcarrow-p2|s2gmanual": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2246.0,
+    1722.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#a0a0a0"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "s2gmanual",
+   "shaft": [
+    "#a0a0a0"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 1.529
+  },
+  "pcarrow-p2|s2manual": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2246.0,
+    1722.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#a0a0a0"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "s2manual",
+   "shaft": [
+    "#a0a0a0"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 1.529
+  },
+  "pcarrow-p2|s2mono": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#a0a0a0"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s2mono",
+   "shaft": [
+    "#a0a0a0"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcarrow-p2|sj": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2574.0,
+    1872.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.626,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#a0a0a0"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "sj",
+   "shaft": [
+    "#a0a0a0"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 1.5268
+  },
+  "pcarrow-p2|stcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.609,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#d41159"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#d41159"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0435
+  },
+  "pcarrow-p2|stcolor_alt": {
+   "barb_rs": 0.0,
+   "canvas": [
+    4320.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.57,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#d41159"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor_alt",
+   "shaft": [
+    "#d41159"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0411
+  },
+  "pcarrow-p2|stcolor_meta": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.609,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#d41159"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor_meta",
+   "shaft": [
+    "#d41159"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0435
+  },
+  "pcarrow-p2|stcolor_mv": {
+   "barb_rs": 0.0,
+   "canvas": [
+    4320.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.57,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#d41159"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor_mv",
+   "shaft": [
+    "#d41159"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0411
+  },
+  "pcarrow-p2|stcoloralias": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.609,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#d41159"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcoloralias",
+   "shaft": [
+    "#d41159"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0435
+  },
+  "pcarrow-p2|stgcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2871.0,
+    1722.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.598,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#d41159"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "stgcolor",
+   "shaft": [
+    "#d41159"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 1.0436
+  },
+  "pcarrow-p2|stgcolor_alt": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2583.0,
+    1722.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.577,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#d41159"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "stgcolor_alt",
+   "shaft": [
+    "#d41159"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 1.0409
+  },
+  "pcarrow-p2|stgcolor_meta": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2871.0,
+    1722.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.598,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#d41159"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "stgcolor_meta",
+   "shaft": [
+    "#d41159"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 1.0436
+  },
+  "pcarrow-p2|stgcolor_mv": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2583.0,
+    1722.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.577,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#d41159"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "stgcolor_mv",
+   "shaft": [
+    "#d41159"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 1.0409
+  },
+  "pcarrow-p2|stmono1": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.609,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#a0a0a0"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stmono1",
+   "shaft": [
+    "#a0a0a0"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0435
+  },
+  "pcarrow-p2|stmono2": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.609,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#a0a0a0"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stmono2",
+   "shaft": [
+    "#a0a0a0"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0435
+  },
+  "pcarrow-p2|stsj": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2574.0,
+    1872.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.653,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#a0a0a0"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "stsj",
+   "shaft": [
+    "#a0a0a0"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 1.5285
+  },
+  "pcarrow-p2|sttrans": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.603,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#cc6677"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "sttrans",
+   "shaft": [
+    "#cc6677"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0441
+  },
+  "pcarrow-p3|economist": {
+   "barb_rs": 4.859,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 4.8611,
+   "class_line_w": 1.2,
+   "class_size": 2.4306,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p3)",
+   "fill": [
+    "#82c0e9"
+   ],
+   "filled_heads": 2,
+   "half_angle": 28.653,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#82c0e9"
+   ],
+   "outline_w_rs": 2.4003,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#82c0e9"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 2.4297
+  },
+  "pcarrow-p3|meta": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.2,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p3)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#55752f"
+   ],
+   "outline_w_rs": 0.2,
+   "rc": 0,
+   "scheme": "meta",
+   "shaft": [
+    "#55752f"
+   ],
+   "shaft_w_rs": 0.2,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcarrow-p3|s1color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p3)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a476f"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s1color",
+   "shaft": [
+    "#1a476f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcarrow-p3|s1manual": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2246.0,
+    1722.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 2.2,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p3)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.61,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#808080"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "s1manual",
+   "shaft": [
+    "#808080"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 2.2019
+  },
+  "pcarrow-p3|s1mono": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p3)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#808080"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s1mono",
+   "shaft": [
+    "#808080"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcarrow-p3|s1rcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p3)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#0080ff"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s1rcolor",
+   "shaft": [
+    "#0080ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcarrow-p3|s2color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p3)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#55752f"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s2color",
+   "shaft": [
+    "#55752f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcarrow-p3|s2color8": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p3)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#55752f"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s2color8",
+   "shaft": [
+    "#55752f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcarrow-p3|s2gcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2246.0,
+    1722.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p3)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#55752f"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "s2gcolor",
+   "shaft": [
+    "#55752f"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 1.529
+  },
+  "pcarrow-p3|s2gmanual": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2246.0,
+    1722.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p3)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#808080"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "s2gmanual",
+   "shaft": [
+    "#808080"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 1.529
+  },
+  "pcarrow-p3|s2manual": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2246.0,
+    1722.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p3)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#808080"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "s2manual",
+   "shaft": [
+    "#808080"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 1.529
+  },
+  "pcarrow-p3|s2mono": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p3)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#808080"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s2mono",
+   "shaft": [
+    "#808080"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcarrow-p3|sj": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2574.0,
+    1872.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p3)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.626,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#808080"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "sj",
+   "shaft": [
+    "#808080"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 1.5268
+  },
+  "pcarrow-p3|stcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p3)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.609,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#00bf7f"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#00bf7f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0435
+  },
+  "pcarrow-p3|stcolor_alt": {
+   "barb_rs": 0.0,
+   "canvas": [
+    4320.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p3)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.57,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#00bf7f"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor_alt",
+   "shaft": [
+    "#00bf7f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0411
+  },
+  "pcarrow-p3|stcolor_meta": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p3)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.609,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#00bf7f"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor_meta",
+   "shaft": [
+    "#00bf7f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0435
+  },
+  "pcarrow-p3|stcolor_mv": {
+   "barb_rs": 0.0,
+   "canvas": [
+    4320.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p3)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.57,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#00bf7f"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor_mv",
+   "shaft": [
+    "#00bf7f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0411
+  },
+  "pcarrow-p3|stcoloralias": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p3)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.609,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#00bf7f"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcoloralias",
+   "shaft": [
+    "#00bf7f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0435
+  },
+  "pcarrow-p3|stgcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2871.0,
+    1722.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p3)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.598,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#00bf7f"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "stgcolor",
+   "shaft": [
+    "#00bf7f"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 1.0436
+  },
+  "pcarrow-p3|stgcolor_alt": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2583.0,
+    1722.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p3)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.577,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#00bf7f"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "stgcolor_alt",
+   "shaft": [
+    "#00bf7f"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 1.0409
+  },
+  "pcarrow-p3|stgcolor_meta": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2871.0,
+    1722.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p3)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.598,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#00bf7f"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "stgcolor_meta",
+   "shaft": [
+    "#00bf7f"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 1.0436
+  },
+  "pcarrow-p3|stgcolor_mv": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2583.0,
+    1722.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p3)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.577,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#00bf7f"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "stgcolor_mv",
+   "shaft": [
+    "#00bf7f"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 1.0409
+  },
+  "pcarrow-p3|stmono1": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p3)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.609,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#808080"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stmono1",
+   "shaft": [
+    "#808080"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0435
+  },
+  "pcarrow-p3|stmono2": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p3)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.609,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#808080"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stmono2",
+   "shaft": [
+    "#808080"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0435
+  },
+  "pcarrow-p3|stsj": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2574.0,
+    1872.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p3)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.653,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#808080"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "stsj",
+   "shaft": [
+    "#808080"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 1.5285
+  },
+  "pcarrow-p3|sttrans": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, pstyle(p3)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.603,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#ddcc77"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "sttrans",
+   "shaft": [
+    "#ddcc77"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0441
+  },
+  "pcarrowi-p1|economist": {
+   "barb_rs": 4.859,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 4.8611,
+   "class_line_w": 1.2,
+   "class_size": 2.4306,
+   "cmd": "pcarrowi 1 1 3 2 2 4 4 3, pstyle(p1)",
+   "fill": [
+    "#3e647d"
+   ],
+   "filled_heads": 2,
+   "half_angle": 28.653,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#3e647d"
+   ],
+   "outline_w_rs": 2.4003,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#3e647d"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 2.4297
+  },
+  "pcarrowi-p1|s1color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrowi 1 1 3 2 2 4 4 3, pstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#006000"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s1color",
+   "shaft": [
+    "#006000"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcarrowi-p1|s2color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrowi 1 1 3 2 2 4 4 3, pstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a476f"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s2color",
+   "shaft": [
+    "#1a476f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcarrowi-p1|stcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrowi 1 1 3 2 2 4 4 3, pstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.609,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0435
+  },
+  "pcarrowi-p2|economist": {
+   "barb_rs": 4.859,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 4.8611,
+   "class_line_w": 1.2,
+   "class_size": 2.4306,
+   "cmd": "pcarrowi 1 1 3 2 2 4 4 3, pstyle(p2)",
+   "fill": [
+    "#7b92a8"
+   ],
+   "filled_heads": 2,
+   "half_angle": 28.653,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#7b92a8"
+   ],
+   "outline_w_rs": 2.4003,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#7b92a8"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 2.4297
+  },
+  "pcarrowi-p2|s1color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrowi 1 1 3 2 2 4 4 3, pstyle(p2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#ff4500"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s1color",
+   "shaft": [
+    "#ff4500"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcarrowi-p2|s2color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrowi 1 1 3 2 2 4 4 3, pstyle(p2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#90353b"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s2color",
+   "shaft": [
+    "#90353b"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcarrowi-p2|stcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrowi 1 1 3 2 2 4 4 3, pstyle(p2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.609,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#d41159"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#d41159"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0435
+  },
+  "pcarrowi-p3|economist": {
+   "barb_rs": 4.859,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 4.8611,
+   "class_line_w": 1.2,
+   "class_size": 2.4306,
+   "cmd": "pcarrowi 1 1 3 2 2 4 4 3, pstyle(p3)",
+   "fill": [
+    "#82c0e9"
+   ],
+   "filled_heads": 2,
+   "half_angle": 28.653,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#82c0e9"
+   ],
+   "outline_w_rs": 2.4003,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#82c0e9"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 2.4297
+  },
+  "pcarrowi-p3|s1color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrowi 1 1 3 2 2 4 4 3, pstyle(p3)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a476f"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s1color",
+   "shaft": [
+    "#1a476f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcarrowi-p3|s2color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrowi 1 1 3 2 2 4 4 3, pstyle(p3)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#55752f"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s2color",
+   "shaft": [
+    "#55752f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcarrowi-p3|stcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrowi 1 1 3 2 2 4 4 3, pstyle(p3)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.609,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#00bf7f"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#00bf7f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0435
+  },
+  "pcarrowi|economist": {
+   "barb_rs": 0.0,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 1.2,
+   "class_size": 1.52778,
+   "cmd": "pcarrowi 1 1 3 2 2 4 4 3,",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.651,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#3e647d"
+   ],
+   "outline_w_rs": 1.2001,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#3e647d"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 1.5288
+  },
+  "pcarrowi|s1color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrowi 1 1 3 2 2 4 4 3,",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#006000"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s1color",
+   "shaft": [
+    "#006000"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcarrowi|s2color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrowi 1 1 3 2 2 4 4 3,",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a476f"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s2color",
+   "shaft": [
+    "#1a476f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcarrowi|stcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrowi 1 1 3 2 2 4 4 3,",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.639,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5273
+  },
+  "pcarrow|economist": {
+   "barb_rs": 0.0,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 1.2,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2,",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.651,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#3e647d"
+   ],
+   "outline_w_rs": 1.2001,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#3e647d"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 1.5288
+  },
+  "pcarrow|meta": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.2,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2,",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a476f"
+   ],
+   "outline_w_rs": 0.2,
+   "rc": 0,
+   "scheme": "meta",
+   "shaft": [
+    "#1a476f"
+   ],
+   "shaft_w_rs": 0.2,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcarrow|s1color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2,",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#006000"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s1color",
+   "shaft": [
+    "#006000"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcarrow|s1manual": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2246.0,
+    1722.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2,",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.624,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#606060"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "s1manual",
+   "shaft": [
+    "#606060"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 1.5294
+  },
+  "pcarrow|s1mono": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2,",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#606060"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s1mono",
+   "shaft": [
+    "#606060"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcarrow|s1rcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2,",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#ffff00"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s1rcolor",
+   "shaft": [
+    "#ffff00"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcarrow|s2color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2,",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a476f"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s2color",
+   "shaft": [
+    "#1a476f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcarrow|s2color8": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2,",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#273f6f"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s2color8",
+   "shaft": [
+    "#273f6f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcarrow|s2gcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2246.0,
+    1722.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2,",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a476f"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "s2gcolor",
+   "shaft": [
+    "#1a476f"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 1.529
+  },
+  "pcarrow|s2gmanual": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2246.0,
+    1722.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2,",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#606060"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "s2gmanual",
+   "shaft": [
+    "#606060"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 1.529
+  },
+  "pcarrow|s2manual": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2246.0,
+    1722.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2,",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#606060"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "s2manual",
+   "shaft": [
+    "#606060"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 1.529
+  },
+  "pcarrow|s2mono": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2,",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#606060"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s2mono",
+   "shaft": [
+    "#606060"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcarrow|sj": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2574.0,
+    1872.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2,",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.626,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#606060"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "sj",
+   "shaft": [
+    "#606060"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 1.5268
+  },
+  "pcarrow|stcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2,",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.639,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5273
+  },
+  "pcarrow|stcolor_alt": {
+   "barb_rs": 0.0,
+   "canvas": [
+    4320.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2,",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor_alt",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5296
+  },
+  "pcarrow|stcolor_meta": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2,",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.639,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor_meta",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5273
+  },
+  "pcarrow|stcolor_mv": {
+   "barb_rs": 0.0,
+   "canvas": [
+    4320.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2,",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor_mv",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5296
+  },
+  "pcarrow|stcoloralias": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2,",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.639,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcoloralias",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5273
+  },
+  "pcarrow|stgcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2871.0,
+    1722.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2,",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.637,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "stgcolor",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 1.5272
+  },
+  "pcarrow|stgcolor_alt": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2583.0,
+    1722.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2,",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.642,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "stgcolor_alt",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 1.5288
+  },
+  "pcarrow|stgcolor_meta": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2871.0,
+    1722.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2,",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.637,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "stgcolor_meta",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 1.5272
+  },
+  "pcarrow|stgcolor_mv": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2583.0,
+    1722.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2,",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.642,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "stgcolor_mv",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 1.5288
+  },
+  "pcarrow|stmono1": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2,",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.639,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#606060"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stmono1",
+   "shaft": [
+    "#606060"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5273
+  },
+  "pcarrow|stmono2": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2,",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.639,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#606060"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stmono2",
+   "shaft": [
+    "#606060"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5273
+  },
+  "pcarrow|stsj": {
+   "barb_rs": 0.0,
+   "canvas": [
+    2574.0,
+    1872.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2,",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.653,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#606060"
+   ],
+   "outline_w_rs": 0.3002,
+   "rc": 0,
+   "scheme": "stsj",
+   "shaft": [
+    "#606060"
+   ],
+   "shaft_w_rs": 0.3002,
+   "shafts": 2,
+   "size_rs": 1.5285
+  },
+  "pcarrow|sttrans": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2,",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.641,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a476f"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "sttrans",
+   "shaft": [
+    "#1a476f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5267
+  },
+  "pcbarrow-p1|economist": {
+   "barb_rs": 4.8588,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 4.8611,
+   "class_line_w": 1.2,
+   "class_size": 2.4306,
+   "cmd": "pcbarrow y1 x1 y2 x2, pstyle(p1)",
+   "fill": [
+    "#3e647d"
+   ],
+   "filled_heads": 4,
+   "half_angle": 28.653,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#3e647d"
+   ],
+   "outline_w_rs": 2.4003,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#3e647d"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 2.4297
+  },
+  "pcbarrow-p1|s1color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcbarrow y1 x1 y2 x2, pstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 4,
+   "outline": [
+    "#006000"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s1color",
+   "shaft": [
+    "#006000"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcbarrow-p1|s2color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcbarrow y1 x1 y2 x2, pstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 4,
+   "outline": [
+    "#1a476f"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s2color",
+   "shaft": [
+    "#1a476f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcbarrow-p1|stcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcbarrow y1 x1 y2 x2, pstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.609,
+   "notes": [],
+   "open_heads": 4,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0432
+  },
+  "pcbarrow-p2|economist": {
+   "barb_rs": 4.8588,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 4.8611,
+   "class_line_w": 1.2,
+   "class_size": 2.4306,
+   "cmd": "pcbarrow y1 x1 y2 x2, pstyle(p2)",
+   "fill": [
+    "#7b92a8"
+   ],
+   "filled_heads": 4,
+   "half_angle": 28.653,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#7b92a8"
+   ],
+   "outline_w_rs": 2.4003,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#7b92a8"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 2.4297
+  },
+  "pcbarrow-p2|s1color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcbarrow y1 x1 y2 x2, pstyle(p2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 4,
+   "outline": [
+    "#ff4500"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s1color",
+   "shaft": [
+    "#ff4500"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcbarrow-p2|s2color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcbarrow y1 x1 y2 x2, pstyle(p2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 4,
+   "outline": [
+    "#90353b"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s2color",
+   "shaft": [
+    "#90353b"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcbarrow-p2|stcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcbarrow y1 x1 y2 x2, pstyle(p2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.609,
+   "notes": [],
+   "open_heads": 4,
+   "outline": [
+    "#d41159"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#d41159"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0432
+  },
+  "pcbarrow-p3|economist": {
+   "barb_rs": 4.8588,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 4.8611,
+   "class_line_w": 1.2,
+   "class_size": 2.4306,
+   "cmd": "pcbarrow y1 x1 y2 x2, pstyle(p3)",
+   "fill": [
+    "#82c0e9"
+   ],
+   "filled_heads": 4,
+   "half_angle": 28.653,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#82c0e9"
+   ],
+   "outline_w_rs": 2.4003,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#82c0e9"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 2.4297
+  },
+  "pcbarrow-p3|s1color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcbarrow y1 x1 y2 x2, pstyle(p3)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 4,
+   "outline": [
+    "#1a476f"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s1color",
+   "shaft": [
+    "#1a476f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcbarrow-p3|s2color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcbarrow y1 x1 y2 x2, pstyle(p3)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 4,
+   "outline": [
+    "#55752f"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s2color",
+   "shaft": [
+    "#55752f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcbarrow-p3|stcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcbarrow y1 x1 y2 x2, pstyle(p3)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.609,
+   "notes": [],
+   "open_heads": 4,
+   "outline": [
+    "#00bf7f"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#00bf7f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0432
+  },
+  "pcbarrow|economist": {
+   "barb_rs": 0.0,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 1.2,
+   "class_size": 1.52778,
+   "cmd": "pcbarrow y1 x1 y2 x2,",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.64,
+   "notes": [],
+   "open_heads": 4,
+   "outline": [
+    "#3e647d"
+   ],
+   "outline_w_rs": 1.2001,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#3e647d"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 1.5288
+  },
+  "pcbarrow|s1color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcbarrow y1 x1 y2 x2,",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 4,
+   "outline": [
+    "#006000"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s1color",
+   "shaft": [
+    "#006000"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcbarrow|s2color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcbarrow y1 x1 y2 x2,",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 4,
+   "outline": [
+    "#1a476f"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s2color",
+   "shaft": [
+    "#1a476f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "pcbarrow|stcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcbarrow y1 x1 y2 x2,",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.638,
+   "notes": [],
+   "open_heads": 4,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5271
+  },
+  "recast-p1|economist": {
+   "barb_rs": 4.859,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 4.8611,
+   "class_line_w": 1.2,
+   "class_size": 2.4306,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcarrow) pstyle(p1)",
+   "fill": [
+    "#3e647d"
+   ],
+   "filled_heads": 2,
+   "half_angle": 28.653,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#3e647d"
+   ],
+   "outline_w_rs": 2.4003,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#3e647d"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 2.4297
+  },
+  "recast-p1|s1color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcarrow) pstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#006000"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s1color",
+   "shaft": [
+    "#006000"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "recast-p1|s2color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcarrow) pstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a476f"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s2color",
+   "shaft": [
+    "#1a476f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "recast-p1|stcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcarrow) pstyle(p1)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.609,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0435
+  },
+  "recast-p2|economist": {
+   "barb_rs": 4.859,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 4.8611,
+   "class_line_w": 1.2,
+   "class_size": 2.4306,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcarrow) pstyle(p2)",
+   "fill": [
+    "#7b92a8"
+   ],
+   "filled_heads": 2,
+   "half_angle": 28.653,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#7b92a8"
+   ],
+   "outline_w_rs": 2.4003,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#7b92a8"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 2.4297
+  },
+  "recast-p2|s1color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcarrow) pstyle(p2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#ff4500"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s1color",
+   "shaft": [
+    "#ff4500"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "recast-p2|s2color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcarrow) pstyle(p2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#90353b"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s2color",
+   "shaft": [
+    "#90353b"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "recast-p2|stcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcarrow) pstyle(p2)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.609,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#d41159"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#d41159"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0435
+  },
+  "recast-p3|economist": {
+   "barb_rs": 4.859,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 4.8611,
+   "class_line_w": 1.2,
+   "class_size": 2.4306,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcarrow) pstyle(p3)",
+   "fill": [
+    "#82c0e9"
+   ],
+   "filled_heads": 2,
+   "half_angle": 28.653,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#82c0e9"
+   ],
+   "outline_w_rs": 2.4003,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#82c0e9"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 2.4297
+  },
+  "recast-p3|s1color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcarrow) pstyle(p3)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a476f"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s1color",
+   "shaft": [
+    "#1a476f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "recast-p3|s2color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcarrow) pstyle(p3)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#55752f"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s2color",
+   "shaft": [
+    "#55752f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "recast-p3|stcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcarrow) pstyle(p3)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.609,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#00bf7f"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#00bf7f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0435
+  },
+  "recast|economist": {
+   "barb_rs": 0.0,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 1.2,
+   "class_size": 1.52778,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcarrow)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.651,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#3e647d"
+   ],
+   "outline_w_rs": 1.2001,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#3e647d"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 1.5288
+  },
+  "recast|s1color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcarrow)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#006000"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s1color",
+   "shaft": [
+    "#006000"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "recast|s2color": {
+   "barb_rs": 0.0,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcarrow)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a476f"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "s2color",
+   "shaft": [
+    "#1a476f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "recast|stcolor": {
+   "barb_rs": 0.0,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.0,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcspike y1 x1 y2 x2, recast(pcarrow)",
+   "fill": [],
+   "filled_heads": 0,
+   "half_angle": 28.639,
+   "notes": [],
+   "open_heads": 2,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5273
+  }
+ },
+ "schemes": {
+  "economist": {
+   "anglestyle p": "stdarrow",
+   "anglestyle p1": null,
+   "anglestyle parrow": "stdarrow",
+   "symbolsize p": "large",
+   "symbolsize p1": null,
+   "symbolsize p1back": null,
+   "symbolsize p2": null,
+   "symbolsize p2back": null,
+   "symbolsize p3": null,
+   "symbolsize p3back": null,
+   "symbolsize parrow": "medium",
+   "symbolsize parrowbarb": "zero",
+   "symbolsize pback": "huge"
+  },
+  "meta": {
+   "anglestyle p": "stdarrow",
+   "anglestyle p1": null,
+   "anglestyle parrow": "stdarrow",
+   "symbolsize p": "medium",
+   "symbolsize p1": null,
+   "symbolsize p1back": null,
+   "symbolsize p2": null,
+   "symbolsize p2back": null,
+   "symbolsize p3": null,
+   "symbolsize p3back": null,
+   "symbolsize parrow": "medium",
+   "symbolsize parrowbarb": "zero",
+   "symbolsize pback": "zero"
+  },
+  "s1color": {
+   "anglestyle p": "stdarrow",
+   "anglestyle p1": null,
+   "anglestyle parrow": "stdarrow",
+   "symbolsize p": "medium",
+   "symbolsize p1": null,
+   "symbolsize p1back": null,
+   "symbolsize p2": null,
+   "symbolsize p2back": null,
+   "symbolsize p3": null,
+   "symbolsize p3back": null,
+   "symbolsize parrow": "medium",
+   "symbolsize parrowbarb": "zero",
+   "symbolsize pback": "zero"
+  },
+  "s1manual": {
+   "anglestyle p": "stdarrow",
+   "anglestyle p1": null,
+   "anglestyle parrow": "stdarrow",
+   "symbolsize p": "2.2",
+   "symbolsize p1": "2.2",
+   "symbolsize p1back": null,
+   "symbolsize p2": "2.2",
+   "symbolsize p2back": null,
+   "symbolsize p3": "2.2",
+   "symbolsize p3back": null,
+   "symbolsize parrow": "medium",
+   "symbolsize parrowbarb": "zero",
+   "symbolsize pback": "zero"
+  },
+  "s1mono": {
+   "anglestyle p": "stdarrow",
+   "anglestyle p1": null,
+   "anglestyle parrow": "stdarrow",
+   "symbolsize p": "medium",
+   "symbolsize p1": null,
+   "symbolsize p1back": null,
+   "symbolsize p2": null,
+   "symbolsize p2back": null,
+   "symbolsize p3": null,
+   "symbolsize p3back": null,
+   "symbolsize parrow": "medium",
+   "symbolsize parrowbarb": "zero",
+   "symbolsize pback": "zero"
+  },
+  "s1rcolor": {
+   "anglestyle p": "stdarrow",
+   "anglestyle p1": null,
+   "anglestyle parrow": "stdarrow",
+   "symbolsize p": "medium",
+   "symbolsize p1": null,
+   "symbolsize p1back": null,
+   "symbolsize p2": null,
+   "symbolsize p2back": null,
+   "symbolsize p3": null,
+   "symbolsize p3back": null,
+   "symbolsize parrow": "medium",
+   "symbolsize parrowbarb": "zero",
+   "symbolsize pback": "zero"
+  },
+  "s2color": {
+   "anglestyle p": "stdarrow",
+   "anglestyle p1": null,
+   "anglestyle parrow": "stdarrow",
+   "symbolsize p": "medium",
+   "symbolsize p1": null,
+   "symbolsize p1back": null,
+   "symbolsize p2": null,
+   "symbolsize p2back": null,
+   "symbolsize p3": null,
+   "symbolsize p3back": null,
+   "symbolsize parrow": "medium",
+   "symbolsize parrowbarb": "zero",
+   "symbolsize pback": "zero"
+  },
+  "s2color8": {
+   "anglestyle p": "stdarrow",
+   "anglestyle p1": null,
+   "anglestyle parrow": "stdarrow",
+   "symbolsize p": "medium",
+   "symbolsize p1": null,
+   "symbolsize p1back": null,
+   "symbolsize p2": null,
+   "symbolsize p2back": null,
+   "symbolsize p3": null,
+   "symbolsize p3back": null,
+   "symbolsize parrow": "medium",
+   "symbolsize parrowbarb": "zero",
+   "symbolsize pback": "zero"
+  },
+  "s2gcolor": {
+   "anglestyle p": "stdarrow",
+   "anglestyle p1": null,
+   "anglestyle parrow": "stdarrow",
+   "symbolsize p": "medium",
+   "symbolsize p1": null,
+   "symbolsize p1back": null,
+   "symbolsize p2": null,
+   "symbolsize p2back": null,
+   "symbolsize p3": null,
+   "symbolsize p3back": null,
+   "symbolsize parrow": "medium",
+   "symbolsize parrowbarb": "zero",
+   "symbolsize pback": "zero"
+  },
+  "s2gmanual": {
+   "anglestyle p": "stdarrow",
+   "anglestyle p1": null,
+   "anglestyle parrow": "stdarrow",
+   "symbolsize p": "medium",
+   "symbolsize p1": null,
+   "symbolsize p1back": null,
+   "symbolsize p2": null,
+   "symbolsize p2back": null,
+   "symbolsize p3": null,
+   "symbolsize p3back": null,
+   "symbolsize parrow": "medium",
+   "symbolsize parrowbarb": "zero",
+   "symbolsize pback": "zero"
+  },
+  "s2manual": {
+   "anglestyle p": "stdarrow",
+   "anglestyle p1": null,
+   "anglestyle parrow": "stdarrow",
+   "symbolsize p": "medium",
+   "symbolsize p1": null,
+   "symbolsize p1back": null,
+   "symbolsize p2": null,
+   "symbolsize p2back": null,
+   "symbolsize p3": null,
+   "symbolsize p3back": null,
+   "symbolsize parrow": "medium",
+   "symbolsize parrowbarb": "zero",
+   "symbolsize pback": "zero"
+  },
+  "s2mono": {
+   "anglestyle p": "stdarrow",
+   "anglestyle p1": null,
+   "anglestyle parrow": "stdarrow",
+   "symbolsize p": "medium",
+   "symbolsize p1": null,
+   "symbolsize p1back": null,
+   "symbolsize p2": null,
+   "symbolsize p2back": null,
+   "symbolsize p3": null,
+   "symbolsize p3back": null,
+   "symbolsize parrow": "medium",
+   "symbolsize parrowbarb": "zero",
+   "symbolsize pback": "zero"
+  },
+  "sj": {
+   "anglestyle p": "stdarrow",
+   "anglestyle p1": null,
+   "anglestyle parrow": "stdarrow",
+   "symbolsize p": "medium",
+   "symbolsize p1": null,
+   "symbolsize p1back": null,
+   "symbolsize p2": null,
+   "symbolsize p2back": null,
+   "symbolsize p3": null,
+   "symbolsize p3back": null,
+   "symbolsize parrow": "medium",
+   "symbolsize parrowbarb": "zero",
+   "symbolsize pback": "zero"
+  },
+  "stcolor": {
+   "anglestyle p": "stdarrow",
+   "anglestyle p1": null,
+   "anglestyle parrow": "stdarrow",
+   "symbolsize p": "small",
+   "symbolsize p1": null,
+   "symbolsize p1back": null,
+   "symbolsize p2": null,
+   "symbolsize p2back": null,
+   "symbolsize p3": null,
+   "symbolsize p3back": null,
+   "symbolsize parrow": "medium",
+   "symbolsize parrowbarb": "zero",
+   "symbolsize pback": "zero"
+  },
+  "stcolor_alt": {
+   "anglestyle p": "stdarrow",
+   "anglestyle p1": null,
+   "anglestyle parrow": "stdarrow",
+   "symbolsize p": "small",
+   "symbolsize p1": null,
+   "symbolsize p1back": null,
+   "symbolsize p2": null,
+   "symbolsize p2back": null,
+   "symbolsize p3": null,
+   "symbolsize p3back": null,
+   "symbolsize parrow": "medium",
+   "symbolsize parrowbarb": "zero",
+   "symbolsize pback": "zero"
+  },
+  "stcolor_meta": {
+   "anglestyle p": "stdarrow",
+   "anglestyle p1": null,
+   "anglestyle parrow": "stdarrow",
+   "symbolsize p": "small",
+   "symbolsize p1": null,
+   "symbolsize p1back": null,
+   "symbolsize p2": null,
+   "symbolsize p2back": null,
+   "symbolsize p3": null,
+   "symbolsize p3back": null,
+   "symbolsize parrow": "medium",
+   "symbolsize parrowbarb": "zero",
+   "symbolsize pback": "zero"
+  },
+  "stcolor_mv": {
+   "anglestyle p": "stdarrow",
+   "anglestyle p1": null,
+   "anglestyle parrow": "stdarrow",
+   "symbolsize p": "small",
+   "symbolsize p1": null,
+   "symbolsize p1back": null,
+   "symbolsize p2": null,
+   "symbolsize p2back": null,
+   "symbolsize p3": null,
+   "symbolsize p3back": null,
+   "symbolsize parrow": "medium",
+   "symbolsize parrowbarb": "zero",
+   "symbolsize pback": "zero"
+  },
+  "stcoloralias": {
+   "anglestyle p": "stdarrow",
+   "anglestyle p1": null,
+   "anglestyle parrow": "stdarrow",
+   "symbolsize p": "small",
+   "symbolsize p1": null,
+   "symbolsize p1back": null,
+   "symbolsize p2": null,
+   "symbolsize p2back": null,
+   "symbolsize p3": null,
+   "symbolsize p3back": null,
+   "symbolsize parrow": "medium",
+   "symbolsize parrowbarb": "zero",
+   "symbolsize pback": "zero"
+  },
+  "stgcolor": {
+   "anglestyle p": "stdarrow",
+   "anglestyle p1": null,
+   "anglestyle parrow": "stdarrow",
+   "symbolsize p": "small",
+   "symbolsize p1": null,
+   "symbolsize p1back": null,
+   "symbolsize p2": null,
+   "symbolsize p2back": null,
+   "symbolsize p3": null,
+   "symbolsize p3back": null,
+   "symbolsize parrow": "medium",
+   "symbolsize parrowbarb": "zero",
+   "symbolsize pback": "zero"
+  },
+  "stgcolor_alt": {
+   "anglestyle p": "stdarrow",
+   "anglestyle p1": null,
+   "anglestyle parrow": "stdarrow",
+   "symbolsize p": "small",
+   "symbolsize p1": null,
+   "symbolsize p1back": null,
+   "symbolsize p2": null,
+   "symbolsize p2back": null,
+   "symbolsize p3": null,
+   "symbolsize p3back": null,
+   "symbolsize parrow": "medium",
+   "symbolsize parrowbarb": "zero",
+   "symbolsize pback": "zero"
+  },
+  "stgcolor_meta": {
+   "anglestyle p": "stdarrow",
+   "anglestyle p1": null,
+   "anglestyle parrow": "stdarrow",
+   "symbolsize p": "small",
+   "symbolsize p1": null,
+   "symbolsize p1back": null,
+   "symbolsize p2": null,
+   "symbolsize p2back": null,
+   "symbolsize p3": null,
+   "symbolsize p3back": null,
+   "symbolsize parrow": "medium",
+   "symbolsize parrowbarb": "zero",
+   "symbolsize pback": "zero"
+  },
+  "stgcolor_mv": {
+   "anglestyle p": "stdarrow",
+   "anglestyle p1": null,
+   "anglestyle parrow": "stdarrow",
+   "symbolsize p": "small",
+   "symbolsize p1": null,
+   "symbolsize p1back": null,
+   "symbolsize p2": null,
+   "symbolsize p2back": null,
+   "symbolsize p3": null,
+   "symbolsize p3back": null,
+   "symbolsize parrow": "medium",
+   "symbolsize parrowbarb": "zero",
+   "symbolsize pback": "zero"
+  },
+  "stmono1": {
+   "anglestyle p": "stdarrow",
+   "anglestyle p1": null,
+   "anglestyle parrow": "stdarrow",
+   "symbolsize p": "small",
+   "symbolsize p1": null,
+   "symbolsize p1back": null,
+   "symbolsize p2": null,
+   "symbolsize p2back": null,
+   "symbolsize p3": null,
+   "symbolsize p3back": null,
+   "symbolsize parrow": "medium",
+   "symbolsize parrowbarb": "zero",
+   "symbolsize pback": "zero"
+  },
+  "stmono2": {
+   "anglestyle p": "stdarrow",
+   "anglestyle p1": null,
+   "anglestyle parrow": "stdarrow",
+   "symbolsize p": "small",
+   "symbolsize p1": null,
+   "symbolsize p1back": null,
+   "symbolsize p2": null,
+   "symbolsize p2back": null,
+   "symbolsize p3": null,
+   "symbolsize p3back": null,
+   "symbolsize parrow": "medium",
+   "symbolsize parrowbarb": "zero",
+   "symbolsize pback": "zero"
+  },
+  "stsj": {
+   "anglestyle p": "stdarrow",
+   "anglestyle p1": null,
+   "anglestyle parrow": "stdarrow",
+   "symbolsize p": "medium",
+   "symbolsize p1": null,
+   "symbolsize p1back": null,
+   "symbolsize p2": null,
+   "symbolsize p2back": null,
+   "symbolsize p3": null,
+   "symbolsize p3back": null,
+   "symbolsize parrow": "medium",
+   "symbolsize parrowbarb": "zero",
+   "symbolsize pback": "zero"
+  },
+  "sttrans": {
+   "anglestyle p": "stdarrow",
+   "anglestyle p1": null,
+   "anglestyle parrow": "stdarrow",
+   "symbolsize p": "small",
+   "symbolsize p1": null,
+   "symbolsize p1back": null,
+   "symbolsize p2": null,
+   "symbolsize p2back": null,
+   "symbolsize p3": null,
+   "symbolsize p3back": null,
+   "symbolsize parrow": "medium",
+   "symbolsize parrowbarb": "zero",
+   "symbolsize pback": "zero"
+  },
+  "zarrowbk": {
+   "anglestyle p": "stdarrow",
+   "anglestyle p1": null,
+   "anglestyle parrow": "stdarrow",
+   "symbolsize p": "medium",
+   "symbolsize p1": null,
+   "symbolsize p1back": null,
+   "symbolsize p2": null,
+   "symbolsize p2back": "large",
+   "symbolsize p3": null,
+   "symbolsize p3back": null,
+   "symbolsize parrow": "medium",
+   "symbolsize parrowbarb": "zero",
+   "symbolsize pback": "zero"
+  }
+ }
+}

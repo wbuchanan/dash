@@ -355,6 +355,10 @@ strokes from the tip, {cmd:msize()} long (by default the scheme's
 {cmd:mcolor()} at {cmd:mlwidth()} (by default the series colour at the
 scheme's arrow line width: {cmd:lcolor()} and {cmd:lwidth()} style the
 shaft alone, as in {cmd:twoway}); {cmd:pcbarrow} draws one at each end.
+Under {cmd:pstyle(p}{it:#}{cmd:)} or {cmd:mstyle(p}{it:#}{cmd:)} the head
+is that style's marker, as {cmd:twoway} draws it: {cmd:symbolsize p}{it:#}
+long ({cmd:stcolor}'s {cmd:small}, {cmd:economist}'s {cmd:large});
+{cmd:msize()} multiplies the style's size.
 The marker labels' gap is measured from the head's size.
 
 {phang2}{opt mangle(anglestyle)} sets the head's half-angle, an
@@ -5115,8 +5119,9 @@ and {cmd:recast(rline bar)}, and {cmd:recast(b)}, draw their bars with
 the outline of {cmd:pstyle(p1)}, the axis not widened by half a bar, and
 refuse a bar width and {cmd:base()}, "option barwidth() not allowed",
 r(198); {cmd:pcspike} {it:y1 x1 y2 x2}{cmd:, recast(pcarrow pcarrow)}
-and {cmd:recast(pcar)} draw the heads of {cmd:pstyle(p1)}, smaller than
-{cmd:pcarrow}'s own.  The name typed in full alone draws its own
+and {cmd:recast(pcar)} draw the heads of {cmd:pstyle(p1)} (under
+{cmd:stcolor} smaller than {cmd:pcarrow}'s own, under {cmd:economist}
+larger).  The name typed in full alone draws its own
 style.  On {cmd:dot},
 {cmd:recast()} is taken in silence: {cmd:twoway} reads it
 there and draws the dot graph unchanged, and so does {cmd:dash}.  On {cmd:lfitci}, {cmd:qfitci}, {cmd:lpolyci} and
