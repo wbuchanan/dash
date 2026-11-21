@@ -1340,6 +1340,12 @@ and now matches Stata.
   margin along the axis moves no plot, as in twoway; the box of a y title
   or a right-hand title had grown over the axis's labels, and a margin
   along the axis had moved the plot.
+- Fixed (D80 batch 9): a by() panel label of two or more lines is drawn as
+  twoway draws it, its lines one text size apart (or the size and
+  `linegap()`'s gap) and centred in the label's box where a one-line
+  label's line sits, in the saved page and the served app; the lines had
+  been about 1.14 text sizes apart and half a line high, the first over the
+  box's top edge.
 
 ### New in WP-51
 

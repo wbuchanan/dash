@@ -5,7 +5,8 @@
 *! lpattern(), span, alignment() with height(), linegap(), bmargin(),
 *! placement(), orientation(), width(), height()) and the label text of a
 *! date by() variable and of a value label holding quoted parts (and,
-*! D80 batch 4, the label row's height over every panel: Q02-Q04), for
+*! D80 batch 4, the label row's height over every panel: Q02-Q04; S3
+*! batch 9, a label of three lines: Q05), for
 *! test/fixtures/by_label_truth.json.
 *!
 *! WHY THIS EXISTS
@@ -86,7 +87,8 @@ if _rc {
 }
 
 // The data: auto; d = 1jan2000 + foreign, shown %td; bl_q.dta gives
-// foreign the value label ql, whose 0 holds two quoted parts.
+// foreign the value label ql, whose 0 holds two quoted parts; bl_q3.dta
+// the value label ql3, whose 0 holds three.
 sysuse auto, clear
 keep mpg weight foreign
 generate d = mdy(1, 1, 2000) + foreign
@@ -95,6 +97,9 @@ quietly save "${BL_WORK}/bl.dta", replace
 label define ql 0 `""Dom" "estic""' 1 "Foreign"
 label values foreign ql
 quietly save "${BL_WORK}/bl_q.dta", replace
+label define ql3 0 `""Dom" "es" "tic""' 1 "Foreign"
+label values foreign ql3
+quietly save "${BL_WORK}/bl_q3.dta", replace
 
 capture program drop bl
 program define bl
@@ -148,6 +153,9 @@ bl Q01 bl_q "by(foreign)"
 bl Q02 bl_q "by(foreign, total)"
 bl Q03 bl_q "by(foreign, cols(1))"
 bl Q04 bl_q "subtitle(, position(6)) by(foreign)"
+* S3 batch 9: a label of three lines -- its line step and its place in
+* the box.
+bl Q05 bl_q3 "by(foreign)"
 file close blrec
 
 python:

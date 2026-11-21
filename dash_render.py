@@ -71328,6 +71328,16 @@ def _dash_by_label_box(fig, scheme, mult=1.0):
         # sets once the frame is laid out.
         t = 0.0
     frac = {"left": 0.0, "right": 1.0}.get(just, 0.5)
+    # S3 batch 9 (D80): twoway centres a label's lines in its box, their
+    # baselines one step apart and their middle as far below the box's
+    # middle as a one-line label's baseline (by_label_truth.json Q01, Q04,
+    # Q05, L10: 36.84 units, above the plot region or below it).  BokehJS
+    # anchors the bar's label block at the end nearer the bar, as a
+    # one-line label's, and grows it away from there, so the standoff is
+    # lowered by half the added lines (measured in headless Chrome: the
+    # lines' middle 16.5 px high at 1400 px above the plot region, 16 px
+    # low below it, the first line over the box's top edge).
+    drop = int(round((nlines - 1) * step * font / 2.0))
     box = ColorBar(
         name="dash_by_label_box", orientation="horizontal", padding=0,
         margin=0, height=h,
@@ -71346,13 +71356,20 @@ def _dash_by_label_box(fig, scheme, mult=1.0):
         major_label_text_color=title.text_color,
         major_label_text_font_style=title.text_font_style,
         major_label_text_font=title.text_font,
-        label_standoff=int(-(h + font) // 2 - 2))
+        label_standoff=int(-(h + font) // 2 - 2) - drop)
     if title.text_alpha is not None:
         box.major_label_text_alpha = title.text_alpha
     if dash is not None:
         box.bar_line_dash = dash
     if nlines > 1 or lo.get("linegap"):
-        box.major_label_text_line_height = round(step, 4)
+        # S3 batch 9 (D80): BokehJS steps a line by its line height times
+        # the font's own height (its ascent and descent, 1 +
+        # _DASH_TITLE_LINE_EXCESS of the size; measured 31 px apart at a
+        # 27.3 px text), where twoway steps it by the size, or the size and
+        # linegap()'s gap (Q01, Q05: 105.13 units at a 105.13 font; L10:
+        # 187.82), so the line height is that step over the font's height.
+        box.major_label_text_line_height = round(
+            step / (1.0 + _DASH_TITLE_LINE_EXCESS), 4)
     shift = _DASH_BY_LABEL_ALIGN_SHIFT.get(
         str(lo.get("alignment") or "").strip().lower())
     if shift is not None:

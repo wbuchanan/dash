@@ -4666,8 +4666,9 @@ their text, and a date variable's with its number ({cmd:14610}), as
 row under the graph's {cmd:title()}, which every panel keeps.  A graph's
 {cmd:subtitle()} replaces the label, leads it with {cmd:prefix}, follows
 it with {cmd:suffix}, and {cmd:subtitle("")} removes it.  A value label
-holding several quoted parts is drawn one line per part, as in
-{cmd:twoway}, and every label box of a row of panels is then as tall as
+holding several quoted parts is drawn one line per part, the lines one
+text size apart ({cmd:linegap()} adds its gap) and centred in the box, as
+in {cmd:twoway}, and every label box of a row of panels is then as tall as
 the row's label of most lines, the shorter labels centred in theirs.
 As in {cmd:twoway}, the label is drawn in the scheme's filled box across
 the top of the panel's plot region (s2color bluish gray, stcolor light gray,

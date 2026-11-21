@@ -1,10 +1,10 @@
 {
  "_meta": {
   "born_date": "04 Nov 2026",
-  "dash_commit": "2b22581e706e745fc1594fa5b90dce13582b07dc",
-  "extracted": "20 Nov 2026 16:44:55",
+  "dash_commit": "a4e1749170ec36067c48f71e5e9b3a7c642be47a",
+  "extracted": "21 Nov 2026 06:36:51",
   "method": "each panel's subtitle lines from the .Graph members; rects and texts from the SVG in document order; a label's box is the filled rect written before its first line",
-  "probes": 28,
+  "probes": 29,
   "scheme": "stcolor",
   "script": "scripts/extract_by_label_truth.do",
   "source": "scripts/extract_by_label_truth.do",
@@ -5847,6 +5847,233 @@
    "texts": [
     "Dom",
     "estic",
+    "Foreign"
+   ]
+  },
+  "Q05": {
+   "boxes": [
+    {
+     "anchor": "middle",
+     "angle": 0.0,
+     "dasharray": null,
+     "fill": "#f0f0f0",
+     "h": 348.64,
+     "label": [
+      "Dom",
+      "es",
+      "tic"
+     ],
+     "plotregion": {
+      "height": 2173.33,
+      "width": 2196.62,
+      "x": 553.33,
+      "y": 500.85
+     },
+     "size": 105.13,
+     "stroke": "#f0f0f0",
+     "stroke_width": 5.51,
+     "text_x": 1651.56,
+     "text_y": 258.24,
+     "w": 2196.62,
+     "x": 553.33,
+     "y": 152.21
+    },
+    {
+     "anchor": "middle",
+     "angle": 0.0,
+     "dasharray": null,
+     "fill": "#f0f0f0",
+     "h": 348.64,
+     "label": [
+      "Foreign"
+     ],
+     "plotregion": {
+      "height": 2173.33,
+      "width": 2196.62,
+      "x": 553.33,
+      "y": 500.85
+     },
+     "size": 105.13,
+     "stroke": "#f0f0f0",
+     "stroke_width": 5.51,
+     "text_x": 4074.98,
+     "text_y": 363.37,
+     "w": 2196.45,
+     "x": 2976.75,
+     "y": 152.21
+    }
+   ],
+   "canvas": {
+    "h": 3240.0,
+    "w": 5400.0
+   },
+   "data": "bl_q3",
+   "labels": [
+    [
+     "Dom",
+     "es",
+     "tic"
+    ],
+    [
+     "Foreign"
+    ]
+   ],
+   "options": "by(foreign)",
+   "rc": 0,
+   "rects": [
+    {
+     "dasharray": null,
+     "fill": "#ffffff",
+     "height": 3240.0,
+     "stroke": "none",
+     "stroke_width": null,
+     "width": 5400.0,
+     "x": 0.0,
+     "y": 0.0
+    },
+    {
+     "dasharray": null,
+     "fill": "#ffffff",
+     "height": 3240.0,
+     "stroke": null,
+     "stroke_width": null,
+     "width": 5400.0,
+     "x": 0.0,
+     "y": 0.0
+    },
+    {
+     "dasharray": null,
+     "fill": "none",
+     "height": 3233.52,
+     "stroke": "#ffffff",
+     "stroke_width": 6.48,
+     "width": 5393.52,
+     "x": 3.24,
+     "y": 3.24
+    },
+    {
+     "dasharray": null,
+     "fill": "#ffffff",
+     "height": 2173.33,
+     "stroke": null,
+     "stroke_width": null,
+     "width": 2196.62,
+     "x": 553.33,
+     "y": 500.85
+    },
+    {
+     "dasharray": null,
+     "fill": "none",
+     "height": 2167.82,
+     "stroke": "#ffffff",
+     "stroke_width": 5.51,
+     "width": 2191.11,
+     "x": 556.09,
+     "y": 503.6
+    },
+    {
+     "dasharray": null,
+     "fill": "#ffffff",
+     "height": 2173.33,
+     "stroke": null,
+     "stroke_width": null,
+     "width": 2196.45,
+     "x": 2976.75,
+     "y": 500.85
+    },
+    {
+     "dasharray": null,
+     "fill": "none",
+     "height": 2167.82,
+     "stroke": "#ffffff",
+     "stroke_width": 5.51,
+     "width": 2190.94,
+     "x": 2979.5,
+     "y": 503.6
+    },
+    {
+     "dasharray": null,
+     "fill": "#f0f0f0",
+     "height": 348.64,
+     "stroke": "#f0f0f0",
+     "stroke_width": 5.51,
+     "width": 2196.62,
+     "x": 553.33,
+     "y": 152.21
+    },
+    {
+     "dasharray": null,
+     "fill": "#f0f0f0",
+     "height": 348.64,
+     "stroke": "#f0f0f0",
+     "stroke_width": 5.51,
+     "width": 2196.45,
+     "x": 2976.75,
+     "y": 152.21
+    }
+   ],
+   "svg_texts": [
+    {
+     "anchor": "middle",
+     "angle": 0.0,
+     "size": 105.13,
+     "text": "Dom",
+     "x": 1651.56,
+     "y": 258.24
+    },
+    {
+     "anchor": "middle",
+     "angle": 0.0,
+     "size": 105.13,
+     "text": "es",
+     "x": 1651.56,
+     "y": 363.37
+    },
+    {
+     "anchor": "middle",
+     "angle": 0.0,
+     "size": 105.13,
+     "text": "tic",
+     "x": 1651.56,
+     "y": 468.67
+    },
+    {
+     "anchor": "middle",
+     "angle": 0.0,
+     "size": 105.13,
+     "text": "Foreign",
+     "x": 4074.98,
+     "y": 363.37
+    },
+    {
+     "anchor": "middle",
+     "angle": -90.0,
+     "size": 112.56,
+     "text": "Mileage (mpg)",
+     "x": 192.11,
+     "y": 1499.34
+    },
+    {
+     "anchor": "middle",
+     "angle": 0.0,
+     "size": 112.56,
+     "text": "Weight (lbs.)",
+     "x": 2756.19,
+     "y": 2963.82
+    },
+    {
+     "anchor": null,
+     "angle": 0.0,
+     "size": 89.94,
+     "text": "Graphs by Car origin",
+     "x": 245.36,
+     "y": 3080.13
+    }
+   ],
+   "texts": [
+    "Dom",
+    "es",
+    "tic",
     "Foreign"
    ]
   }

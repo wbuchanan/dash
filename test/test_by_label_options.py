@@ -67,9 +67,11 @@ def _frame():
 
 
 #: The fixture's value labels: bl.dta's foreign is labelled origin;
-#: bl_q.dta's ql gives Domestic two quoted parts (Q01).
+#: bl_q.dta's ql gives Domestic two quoted parts (Q01), bl_q3.dta's ql3
+#: three (Q05).
 _LABELS = {"bl": {"origin": {"0": "Domestic", "1": "Foreign"}},
-           "bl_q": {"ql": {"0": '"Dom" "estic"', "1": "Foreign"}}}
+           "bl_q": {"ql": {"0": '"Dom" "estic"', "1": "Foreign"}},
+           "bl_q3": {"ql3": {"0": '"Dom" "es" "tic"', "1": "Foreign"}}}
 
 
 def _go_of(options):
@@ -312,7 +314,13 @@ class TestLabelOptions:
         want = (ys[1] - ys[0]) / p["boxes"][0]["size"]
         for fig in _draw(mode, go=_go_of(p["options"])).panels:
             box = _box(fig)
-            assert abs(box.major_label_text_line_height - want) < 0.03
+            # Flipped (S3 batch 9, measured in headless Chrome at 1400
+            # px: BokehJS steps a line by its line height times the
+            # font's own height, 1 + _DASH_TITLE_LINE_EXCESS of the size,
+            # so L10's lines were 56 px apart at a 27.3 px text, twoway's
+            # 48.7): the line height was the step itself.
+            assert abs(box.major_label_text_line_height
+                       * (1.0 + dr._DASH_TITLE_LINE_EXCESS) - want) < 0.03
 
     def test_bmargin(self, mode):
         """bmargin(medium) (L11): the box keeps that margin outside it on
@@ -396,19 +404,22 @@ addEventListener('load', () => setTimeout(() => {
 """
 
 
-def _page(mode, pid):
-    """The page *pid* draws in *mode*, as HTML."""
-    p = _probe(pid)
-    spec = _spec(_go_of(p["options"]),
-                 {"d": "%td"} if "by(d" in p["options"] else None)
+def _page(mode, pid, options=None, data=None):
+    """The page *pid* (or *options* on *data*) draws in *mode*, as
+    HTML."""
+    if pid is not None:
+        p = _probe(pid)
+        options, data = p["options"], p["data"]
+    spec = _spec(_go_of(options),
+                 {"d": "%td"} if "by(d" in options else None)
     if mode == "saved":
-        _tag, sp, dp = _write(spec, p["data"])
+        _tag, sp, dp = _write(spec, data)
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             return dr.DashRenderer(sp, dp).render()
     from bokeh.embed import file_html
     from bokeh.resources import INLINE
-    _r, _n, owner = _build(mode, spec, p["data"])
+    _r, _n, owner = _build(mode, spec, data)
     return file_html(owner, INLINE, "served")
 
 
@@ -607,8 +618,15 @@ class TestLabelRowHeight:
             box = _box(fig)
             assert abs(box.height - want[text]) <= 1.0, (pid, text,
                                                          box.height, want)
+            # Flipped (S3 batch 9, measured in headless Chrome: BokehJS
+            # anchors the label block as a one-line label's, so a label
+            # of two lines sat half a line off its box's middle): every
+            # label's standoff was one line's; a label of n lines is
+            # lowered by half its n - 1 added lines.
+            drop = int(round((text.count("\n")) * _font_px(box) / 2.0))
             assert box.label_standoff == \
-                int(-(box.height + _font_px(box)) // 2 - 2), (pid, text)
+                int(-(box.height + _font_px(box)) // 2 - 2) - drop, \
+                (pid, text)
 
 
 class TestLabelRowsHelper:
@@ -683,6 +701,167 @@ class TestLabelRowHeightInChrome:
             return (o["dark"][1] + o["dark"][3]) / 2 \
                 - (o["fill"][1] + o["fill"][3]) / 2
         assert abs(off(b) - off(base)) <= 1.0, (panels, base)
+
+
+# ---------------------------------------------------------------------------
+# S3 batch 9: a label of two or more lines, one text size a line, centred
+# ---------------------------------------------------------------------------
+
+#: Each panel's frame and, for every canvas px row of its label row (above
+#: the frame, or below it when __BELOW__ is 1), the share of the frame's
+#: columns in the label box's fill (stcolor's #F0F0F0) and the count of
+#: dark (text) pixels over them.
+_LINES_JS = r"""
+<script>
+addEventListener('load', () => setTimeout(() => {
+  const below = __BELOW__ === 1;
+  const out = [];
+  const visit = (v) => {
+    if (!v) return;
+    if (v.frame && v.renderer_views && v.canvas_view) {
+      const f = v.frame.bbox, c = v.bbox;
+      const ctx = v.canvas_view.primary.ctx;
+      const r = window.devicePixelRatio || 1;
+      const y0 = below ? Math.ceil(f.y1) : Math.max(0, Math.floor(f.y0 - 160));
+      const y1 = below ? Math.min(Math.floor(c.height), Math.ceil(f.y1) + 160)
+        : Math.floor(f.y0);
+      const W = Math.floor(c.width);
+      const rows = [];
+      if (y1 > y0 && W > 0) {
+        const img = ctx.getImageData(0, Math.round(y0 * r), Math.round(W * r),
+                                     Math.round((y1 - y0) * r));
+        const xa = Math.max(0, Math.floor(f.x0 * r) + 2);
+        const xb = Math.min(img.width, Math.floor(f.x1 * r) - 2);
+        for (let yy = 0; yy < img.height; yy++) {
+          let nf = 0, nd = 0;
+          for (let xx = xa; xx < xb; xx++) {
+            const i = 4 * (yy * img.width + xx);
+            const R = img.data[i], G = img.data[i + 1], B = img.data[i + 2];
+            if (Math.abs(R - 240) <= 2 && Math.abs(G - 240) <= 2
+                && Math.abs(B - 240) <= 2) { nf++; }
+            else if (R + G + B < 300) { nd++; }
+          }
+          rows.push([y0 + yy / r, nf / Math.max(1, xb - xa), nd]);
+        }
+      }
+      out.push({at: [Math.round(c.x0), Math.round(c.y0)],
+                frame: [f.x0, f.y0, f.x1, f.y1], rows});
+    }
+    for (const k of (v.child_views || [])) visit(k);
+  };
+  for (const v of Object.values(Bokeh.index)) visit(v);
+  parent.postMessage('DASHPROBE' + JSON.stringify({W: innerWidth, out}),
+                     '*');
+}, 3000));
+</script>
+"""
+
+
+def _runs(rows, pick):
+    """The [top, bottom) of each run of *rows* that *pick* (fill share,
+    dark count) holds, canvas px."""
+    step = (rows[1][0] - rows[0][0]) if len(rows) > 1 else 1.0
+    out, start, end = [], None, None
+    for y, fill, dark in rows:
+        if pick(fill, dark):
+            start = y if start is None else start
+            end = y + step
+        elif start is not None:
+            out.append((start, end))
+            start = None
+    if start is not None:
+        out.append((start, end))
+    return out
+
+
+def _label_lines(mode, pid, options=None, data=None, below=False):
+    """Per panel, top to bottom and left to right: its frame, its label
+    box's [top, bottom) and each ink line's [top, bottom), canvas px, at
+    1400 px.  Below the frame the x axis's ticks and labels, which end
+    above the box, are left out."""
+    mp = pytest.MonkeyPatch()
+    mp.setattr(responsive_probe, "PROBE_JS",
+               _LINES_JS.replace("__BELOW__", "1" if below else "0"))
+    try:
+        got = responsive_probe.measure_many(
+            _page(mode, pid, options, data), (1400,))[1400]
+    finally:
+        mp.undo()
+    out = []
+    for o in got["out"]:
+        fills = _runs(o["rows"], lambda f, d: f > 0.3)
+        if not fills:
+            continue
+        box = (fills[0][0], fills[-1][1])
+        ink = [i for i in _runs(o["rows"], lambda f, d: d > 0)
+               if not below or i[1] > box[0]]
+        out.append({"at": o["at"], "frame": o["frame"], "box": box,
+                    "ink": ink})
+    return sorted(out, key=lambda o: (o["at"][1], o["at"][0]))
+
+
+def _lines_params():
+    out = []
+    for mode in _MODES:
+        for pid in ("Q01", "L10", "Q05", "Q04"):
+            marks = () if (mode, pid) == ("saved", "Q01") else \
+                (pytest.mark.release,)
+            out.append(pytest.param(mode, pid, marks=marks,
+                                    id="%s-%s" % (mode, pid)))
+    return out
+
+
+@pytest.mark.skipif(responsive_probe.find_chrome() is None,
+                    reason="headless Chrome is not installed (set "
+                           "DASH_CHROME); the browser check is skipped")
+class TestLabelLinesInChrome:
+
+    @pytest.mark.parametrize("mode,pid", _lines_params())
+    def test_lines_one_size_apart_and_centred(self, mode, pid):
+        """A label of two or more lines, as twoway draws it (S3 batch 9,
+        by_label_truth.json): its baselines one text size apart (Q01's
+        Dom and estic 105.13 units, Q05's three lines), or the size and
+        linegap()'s gap (L10: 187.82), their middle where a one-line
+        label of the row has its baseline (Foreign's, 36.84 units below
+        the box's middle as L00's), above the plot region or below it
+        (Q04); above it, the label row is its box, the plot region one
+        line lower than under a one-line label (Q01: 395.72 against
+        290.59).  Before the fix, at 1400 px, Q01's lines were 31 px
+        apart at a 27.3 px text, their middle 15.5 px above Foreign's
+        line, the first line over the box's top edge, and the plot region
+        43 px lower than L00's.  An ink edge is a whole canvas row, a px
+        either side of its baseline, so steps and the plot region's place
+        hold to 1.5 px."""
+        p = _probe(pid)
+        b, f = p["boxes"]
+        ys = [t["y"] for t in p["svg_texts"]
+              if t["text"] in b["label"] and abs(t["x"] - b["text_x"]) < 1]
+        assert len(ys) == len(b["label"]) >= 2 and f["label"] == ["Foreign"]
+        t0 = _probe("L00")["boxes"][0]
+        for mid in (sum(ys) / len(ys), f["text_y"]):
+            assert abs((mid - b["y"] - b["h"] / 2)
+                       - (t0["text_y"] - t0["y"] - t0["h"] / 2)) < 0.2
+        below = pid == "Q04"
+        # The label's font at 1400 px (D66) against twoway's.
+        font = _font_px_of(mode, pid) * 1400 / 720.0 * 4.5 / 4.0
+        s = font / b["size"]
+        got, fgn = _label_lines(mode, pid, below=below)[:2]
+        # Each line's ink ends at its baseline: no letter of Dom, estic,
+        # es or tic reaches below it.
+        base = [i[1] for i in got["ink"]]
+        assert len(base) == len(b["label"]), got
+        for i in range(1, len(base)):
+            assert abs((base[i] - base[i - 1]) - (ys[i] - ys[i - 1]) * s) \
+                <= 1.5, (pid, base, ys, s)
+        # The lines' middle against Foreign's line, by their ink tops (D
+        # and F, both capitals).
+        assert abs(got["ink"][0][0] + (base[-1] - base[0]) / 2.0
+                   - fgn["ink"][0][0]) <= 1.0, (pid, got, fgn)
+        if not below:
+            one = _label_lines(mode, "L00")[0]
+            want = (b["plotregion"]["y"] - t0["plotregion"]["y"]) * s
+            assert abs((got["frame"][1] - one["frame"][1]) - want) <= 1.5, \
+                (pid, got["frame"], one["frame"], want)
 
 
 class TestQuotedLines:
