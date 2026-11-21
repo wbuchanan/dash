@@ -1390,7 +1390,12 @@ there, is an invalid point.  The literal is read as data and never run.
     axis in the box, where the plain title sits, on every side of the
     plot; {cmd:margin()} moves the plot region by its sides across the
     axis, a box growing toward the plot, and the title by its sides
-    along it, as in {cmd:twoway}.  A right-hand y title --
+    along it, as in {cmd:twoway}.  {cmd:width()} runs along the title,
+    the text centred in it, and moves no plot; {cmd:height()} runs
+    across it and moves the plot region by the box's growth, the text
+    kept at the box's top as a y title is turned (on the right, its side
+    nearer the plot) and at the bottom of an x title's, as in
+    {cmd:twoway}.  A right-hand y title --
     of a second axis, of {cmd:yscale(alt)} or under
     {cmd:scheme(economist)} -- reads upward, as {cmd:twoway} draws it.
 

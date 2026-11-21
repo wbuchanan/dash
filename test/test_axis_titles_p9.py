@@ -555,6 +555,133 @@ class TestBox:
         assert prim and all(type(a).__name__ != "Label" for a in prim)
 
 
+def _fixed_rows(plain, boxed, base, opt, title, plots, side):
+    """_FIXED's rows for one axis title, its keys *plain* and *boxed*
+    followed by w20, h10 or wh."""
+    return [(pre + k, base, {opt: '"%s", %s%s' % (title, box, o)},
+             {opt: '"%s"' % title}, plots, side)
+            for pre, box in ((plain, ""), (boxed, "box "))
+            for k, o in (("w20", "width(20)"), ("h10", "height(10)"),
+                         ("wh", "width(20) height(10)"))]
+
+
+#: S3 batch 15 (BUGS.md "An axis title with width() or height() moves the
+#: plot about 154 px at 1200 px; twoway's moves it about 57"): (fixture
+#: key, its plain row, the options, the plain options, plots, the side).
+#: twoway (axis_title_truth.json; rc 0, no notes): width(20) runs along
+#: the title, 576 units, and moves no plot; height(10) runs across it,
+#: 288 units, and moves the plot region by that less the plain title's
+#: 100, boxed or not, on every side; the text keeps the top of a turned
+#: title's box and the bottom of a level one's.
+_FIXED = (_fixed_rows("ax13_", "ax13_box_", "ax13_plain", "ytitle", "Y",
+                      None, "left")
+          + _fixed_rows("ax13_x", "ax13_xbox_", "ax13_plain", "xtitle", "X",
+                        None, "below")
+          + _fixed_rows("ax13_y2_", "ax13_y2box_", "ax13_y2p", "ytitle2", "P",
+                        _Y2, "right"))
+_FIXED_BOXED = {"left": "ax13_box_", "below": "ax13_xbox_",
+                "right": "ax13_y2box_"}
+_FIXED_PLAIN = {"left": "ax13_", "below": "ax13_x", "right": "ax13_y2_"}
+
+
+def _across(key, side):
+    """twoway's box across its axis and along it, in units."""
+    b = _box_rect(key)
+    return (b["w"], b["h"]) if side in ("left", "right") else (b["h"],
+                                                               b["w"])
+
+
+class TestFixedBoxFixture:
+    def test_the_fixture(self):
+        assert len(_FIXED) == 18
+        plain_across = {"left": _across("ax13_box", "left")[0],
+                        "below": _across("ax13_xbox", "below")[0],
+                        "right": _across("ax13_y2pbox", "right")[0]}
+        for key, base, go, _g0, _p, side in _FIXED:
+            row = _T[key]
+            assert row["rc"] == 0 and row["log"] == [], key
+            assert row["command"].count("width(20)") == ("width(20)" in str(
+                go)), key
+            tall = "height(10)" in str(go)
+            move = _plot_move(key, base, side) / _PX
+            # height(10) is 288 units across the axis; the plot moves by
+            # it less the plain title's 100 units.  width() moves nothing.
+            assert move == pytest.approx(
+                288 - plain_across[side] if tall else 0, abs=0.5), key
+            if "box" in key:
+                across, along = _across(key, side)
+                assert across == pytest.approx(
+                    288 if tall else plain_across[side], abs=0.5), key
+                if "width(20)" in str(go):
+                    assert along == pytest.approx(576, abs=0.5), key
+            else:
+                twin = _FIXED_BOXED[side] + key[len(_FIXED_PLAIN[side]):]
+                assert _T[twin]["plotregion"] == row["plotregion"], key
+        # The text keeps its plain place on the left and below; the
+        # right-hand title's moves in with its box (its turned top).
+        for key, base, s, bs, shift in (
+                ("ax13_box_h10", "ax13_plain", "Y", "Y", 0),
+                ("ax13_xbox_h10", "ax13_plain", "X", "X", 0),
+                ("ax13_y2box_h10", "ax13_y2p", "P", "P", -188)):
+            a, b = _text(key, s), _text(base, bs)
+            assert (a["x"] - b["x"], a["y"] - b["y"]) == pytest.approx(
+                (shift, 0), abs=0.1), key
+
+    def test_a_long_titles_box_is_shorter_than_its_text(self):
+        # Recorded, not drawn: twoway's box is width() long, shorter than
+        # its text; a Label's box holds its text (dash.sthlp, text()).
+        for key, side in (("ax13_box_w5_long", "left"),
+                          ("ax13_xbox_w5_long", "below"),
+                          ("ax13_y2box_w5_long", "right")):
+            assert _across(key, side)[1] == pytest.approx(144, abs=0.5)
+        assert _T["ax13_box_w5_long"]["plotregion"] == \
+            _T["ax13_long"]["plotregion"]
+
+    def test_the_text_is_centred_along(self):
+        # justification()'s default centres the text along a width() box,
+        # at the plain title's centre.
+        for key, base, s, side in (("ax13_box_w20", "ax13_plain", "Y", "left"),
+                                   ("ax13_box_wh", "ax13_plain", "Y", "left"),
+                                   ("ax13_xbox_w20", "ax13_plain", "X",
+                                    "below"),
+                                   ("ax13_y2box_wh", "ax13_y2p", "P",
+                                    "right")):
+            b, t = _box_rect(key), _text(key, s)
+            assert t["anchor"] == "middle", key
+            if side == "below":
+                assert t["x"] == pytest.approx(b["x"] + b["w"] / 2, abs=0.1)
+                assert t["x"] == _text(base, s)["x"]
+            else:
+                assert t["y"] == pytest.approx(b["y"] + b["h"] / 2, abs=0.1)
+                assert t["y"] == _text(base, s)["y"]
+
+
+class TestFixedBox:
+    """A turned title's fitted box is sized across its axis from its
+    height() (the page swaps its padding's sides in the slot BokehJS
+    gives it), and its text keeps twoway's side of the box."""
+
+    @pytest.mark.parametrize("mode", _MODES)
+    @pytest.mark.parametrize("go,plots,turned,valign", [
+        ({"ytitle": '"Y", width(20) height(10)'}, None, True, "top"),
+        ({"ytitle": '"Y", box height(10)'}, None, True, "top"),
+        ({"ytitle2": '"P", box width(20)'}, _Y2, True, "top"),
+        ({"xtitle": '"X", box height(10)'}, None, False, "bottom"),
+        ({"ytitle": '"Y", box height(10) orientation(horizontal)'}, None,
+         False, "middle"),
+    ])
+    def test_the_fit_item(self, mode, go, plots, turned, valign):
+        f, w = _figs(mode, go, plots)
+        assert not _notes(w), w
+        (lab,) = _boxes(f)
+        items = [it for cs in f.js_property_callbacks.values() for c in cs
+                 if getattr(c, "code", None) == dr._DASH_TEXT_BOX_JS
+                 for it in c.args["items"] if it[0] is lab]
+        assert items
+        assert items[0][1].get("turn", False) is turned
+        assert items[0][1]["valign"] == valign
+
+
 class TestTstyle:
     @pytest.mark.parametrize("mode", _MODES)
     def test_heading(self, mode):
@@ -808,6 +935,155 @@ class TestBoxInChrome:
             assert b[0] >= got["frame"][2] + ax[2] - 0.5
         else:
             assert b[1] >= got["frame"][3] + ax[2] - 0.5
+
+
+def _fixed_page(tmp_path, go, plots, served):
+    """A page on disk for *go*: the saved page, or the served app's
+    document written out (dash serve's page runs the same JS)."""
+    spec = tda._spec(plots or _SC, go, formats=_FORMATS)
+    if served:
+        from bokeh.embed import file_html
+        from bokeh.resources import INLINE
+        html = file_html(list(tda._served(spec).roots), INLINE, "served")
+        page = os.path.join(str(tmp_path), "s%d.html" % next(tb._SEQ))
+    else:
+        _tag, sp, dp = tda._write(spec, "auto")
+        page = os.path.join(str(tmp_path), "o%d.html" % _tag)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            html = dr.DashRenderer(sp, dp, page).render()
+        if os.path.exists(page):
+            return page
+    with open(page, "w", encoding="utf-8") as fh:
+        fh.write(html)
+    return page
+
+
+def _fixed_in_chrome(page, width=1200):
+    """_ROOM_JS's reading of *page* at *width* px, once two readings
+    agree (the box fit lays the page out again after the fonts load)."""
+    import time
+    import range_probe
+    with range_probe.RangeProbe(page) as p:
+        if width != 1200:
+            p._send("Emulation.setDeviceMetricsOverride", {
+                "width": width, "height": 900, "deviceScaleFactor": 1,
+                "mobile": False})
+            p._eval("window.dashOldPage = true")
+            p._send("Page.reload")
+            p._wait_for("!window.dashOldPage && " + range_probe._READY_JS)
+        last = None
+        for _ in range(25):
+            cur = p._eval(_ROOM_JS)
+            if cur == last:
+                break
+            last = cur
+            time.sleep(0.2)
+        assert p.js_errors() == []
+    return json.loads(cur)
+
+
+@pytest.mark.release
+@pytest.mark.skipif(_chrome() is None, reason="headless Chrome is not "
+                    "installed (set DASH_CHROME); a skip is not a pass")
+class TestFixedBoxInChrome:
+    """S3 batch 15: BokehJS sizes a turned Label's slot from its padding
+    as given -- the sides along the text widen it -- so a y title's
+    width(20), along its axis, widened its slot and moved the plot 154 px
+    at 1200 px, and height(10), across it, drew the box over the axis's
+    labels and moved nothing.  twoway moves the plot region by height()'s
+    box less the plain title (axis_title_truth.json, TestFixedBoxFixture).
+    The plain title's line is 1.2 times its size, twoway's box its size,
+    so dash's move is 0.2 of the title's size short (D89: 6 px at
+    1200 px, 0.5% of the graph)."""
+
+    _seen = {}
+
+    def _got(self, tmp_path, go, plots, width=1200, served=False):
+        key = json.dumps([go, plots is not None, width, served],
+                         sort_keys=True)
+        if key not in self._seen:
+            self._seen[key] = _fixed_in_chrome(
+                _fixed_page(tmp_path, go, plots, served), width)
+        return self._seen[key]
+
+    def _check(self, tmp_path, key, base, go, bgo, plots, side, width=1200,
+               served=False):
+        got = self._got(tmp_path, go, plots, width, served)
+        got0 = self._got(tmp_path, bgo, plots, width, served)
+        (b,) = got["labels"]
+        pt = float(got["fonts"][0].rstrip("pt"))
+        k = pt / dr.OptionTranslator.css_to_pt(
+            _boxes(_figs("saved", go, plots)[0])[0].text_font_size)
+        at = {"left": 0, "right": 2, "below": 3}[side]
+        move = abs(got["frame"][at] - got0["frame"][at])
+        tall = "height(10)" in str(go)
+        short = 0.2 * pt * dr.OptionTranslator.PX_PER_PT if tall else 0.0
+        assert move == pytest.approx(
+            _plot_move(key, base, side) * k - short, abs=1.5), (got, got0)
+        across = b[2] - b[0] if side in ("left", "right") else b[3] - b[1]
+        if tall:
+            # The box across its axis is height()'s, 288 units.
+            assert across == pytest.approx(288 * _PX * k, abs=1.5), got
+        # Clear of the axis's labels.
+        (ax,) = [a for a in got["axes"] if a[0] == side]
+        if side == "left":
+            assert b[2] <= got["frame"][0] - ax[2] + 0.5, got
+        elif side == "right":
+            assert b[0] >= got["frame"][2] + ax[2] - 0.5, got
+        else:
+            assert b[1] >= got["frame"][3] + ax[2] - 0.5, got
+        return got, got0, k
+
+    @pytest.mark.parametrize("key,base,go,bgo,plots,side", [
+        r for r in _FIXED if r[0] in (
+            "ax13_w20", "ax13_h10", "ax13_box_w20", "ax13_box_wh",
+            "ax13_xw20", "ax13_xbox_h10", "ax13_xbox_wh",
+            "ax13_y2_w20", "ax13_y2box_h10", "ax13_y2box_wh")])
+    def test_the_plot_moves_as_twoways(self, tmp_path, key, base, go, bgo,
+                                       plots, side):
+        self._check(tmp_path, key, base, go, bgo, plots, side)
+
+    @pytest.mark.parametrize("key,base,go,bgo,plots,side", [
+        r for r in _FIXED if r[0] in ("ax13_box_wh", "ax13_y2box_wh")])
+    def test_at_another_width_and_served(self, tmp_path, key, base, go,
+                                         bgo, plots, side):
+        self._check(tmp_path, key, base, go, bgo, plots, side, width=800)
+        self._check(tmp_path, key, base, go, bgo, plots, side,
+                    served=True)
+
+    def _title(self, got, s):
+        (t,) = [t for t in got["texts"] if t[0] == s]
+        return t[1:]
+
+    @pytest.mark.parametrize("key,base,go,bgo,plots,side,s", [
+        r + (t,) for r in _FIXED for t in "YXP"
+        if r[0] in ("ax13_box_h10", "ax13_xbox_h10", "ax13_y2box_h10",
+                    "ax13_box_wh", "ax13_xbox_wh", "ax13_y2box_wh")
+        and t == r[3][next(iter(r[3]))][1]])
+    def test_the_text_keeps_twoways_side_of_its_box(self, tmp_path, key,
+                                                    base, go, bgo, plots,
+                                                    side, s):
+        # twoway keeps a turned title's text at its box's turned top -- the
+        # left, where the plain title sits, and on the right toward the
+        # plot, as far from it as the box without height() -- and a level
+        # title's at its bottom, and centres it along a width() box, where
+        # the plain title's centre is (TestFixedBoxFixture,
+        # test_the_text_is_centred_along).
+        got, got0, _k = self._check(tmp_path, key, base, go, bgo, plots,
+                                    side)
+        x, y = self._title(got, s)
+        if side == "right":
+            # The right-hand plain title is BokehJS's own axis title, its
+            # text origin drawn on another baseline: the boxed title
+            # without height() is twoway's same place (ax13_y2pbox).
+            got1 = self._got(tmp_path, {"ytitle2": '"P", box'}, plots)
+            x1, y1 = self._title(got1, s)
+            assert (x - got["frame"][2], y) == pytest.approx(
+                (x1 - got1["frame"][2], y1), abs=1.5), (got, got1)
+        else:
+            assert (x, y) == pytest.approx(self._title(got0, s),
+                                           abs=1.5), (got, got0)
 
 
 def _right_y_axes(f):

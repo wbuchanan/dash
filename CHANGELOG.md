@@ -1428,6 +1428,15 @@ and now matches Stata.
   `angle(1e400)` their -360 to 360 bound, `angle(1e308)` "option angle()
   incorrectly specified", `jitter(1e400)` "unrecognized command", r(199),
   and `jitter(-1e400)` "invalid syntax".
+- Fixed (D80 batch 15): an axis title's `width()` runs along the title and
+  moves no plot, and its `height()` runs across it and moves the plot
+  region by the box's growth, on the y title, the x title and a second
+  axis's title, boxed or not, in the saved page and the served app, as
+  twoway draws them; the text is centred along the box and keeps the box's
+  top as a y title is turned and an x title's bottom. A y title's
+  `width(20)` moved the plot 154 px at 1200 px and its `height(10)` drew the
+  box across the axis's labels and moved nothing, where twoway moves the
+  plot about 57 px, and the text sat at the box's start.
 
 ### New in WP-51
 

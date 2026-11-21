@@ -67031,7 +67031,13 @@ def _dash_axis_title_label(fig, ax, side, opts, scheme, option, angle,
     side by the margin times *scale* (scale()).  With *room* (not under
     by(), whose panels' axes are drawn apart) the axis keeps its title's
     room and the Label takes the title's place in it
-    (:func:`_dash_axis_title_room`); else the axis keeps no title.  Tagged
+    (:func:`_dash_axis_title_room`); else the axis keeps no title.  A
+    width()/height() box is fitted in the page (:func:`_dash_text_box_fit`):
+    with *room*, a quarter-turned title's slot is sized across its axis
+    from height(), not width(), with no alignment() its text keeps the
+    top of a y title's turned box and the bottom of an x title's, and
+    with no justification() it is centred along the box, as twoway draws
+    them (S3 batch 15).  Tagged
     ``["dash_axis_title_box", <option>]``.  The text is
     raw: the canvas-text pass finishes it.  Returns the Label."""
     from bokeh.models import Label, Node
@@ -67079,12 +67085,33 @@ def _dash_axis_title_label(fig, ax, side, opts, scheme, option, angle,
     if fixed:
         pad = m.padding
         w, hgt = fixed.get("width"), fixed.get("height")
+        word = str(o.get("alignment", "") or "").strip()
+        valign = {"top": "top", "bottom": "bottom", "baseline": "bottom"}.get(
+            word, "middle")
+        if word == "":
+            # S3 batch 15: twoway keeps the text at the top of a y title's
+            # box as the title is turned (the left, on the right-hand title
+            # too) and at the bottom of an x title's, height() growing the
+            # box from there (axis_title_truth.json ax13_box_h10,
+            # ax13_y2box_h10, ax13_xbox_h10).
+            if dim == "y" and abs(angle - math.pi / 2) < 1e-9:
+                valign = "top"
+            elif dim == "x" and abs(angle) < 1e-9:
+                valign = "bottom"
+        if o.get("justification") not in ("left", "center", "right"):
+            # S3 batch 15: justification()'s default centres the text
+            # along the box, at the plain title's centre (ax13_box_w20,
+            # ax13_xbox_w20, ax13_y2box_wh); a Label's own default is left,
+            # which put it at the box's start.
+            m.text_align = "center"
         _dash_text_box_fit(
             fig, m,
             None if w is None else w + pad["left"] + pad["right"],
             None if hgt is None else hgt + pad["top"] + pad["bottom"],
-            {"top": "top", "bottom": "bottom", "baseline": "bottom"}.get(
-                str(o.get("alignment", "")), "middle"))
+            valign,
+            # S3 batch 15: a quarter-turned title's slot takes its box's
+            # size across the axis (height()), not along it (width()).
+            turn=bool(room and abs(math.sin(angle)) > 0.5))
     if o.get("margin"):
         # The margin moves the plot region as twoway moves it, also where
         # the figure's border, not the panel, sets the frame's edge
@@ -68328,8 +68355,43 @@ _DASH_ADDED_TEXT_VSHIFT = {"middle": 0.0, "top": 0.15, "bottom": 0.15,
 #: wider than the box keeps its padding (twoway draws a box narrower than
 #: its text, x_w_small, which a Label cannot).  Padding is written only
 #: when it changes.
+#:
+#: S3 batch 15: BokehJS sizes a side-panel Label's slot from its turned
+#: text plus its padding as given (TextAnnotationView._get_size: the
+#: width plus left and right, the height plus top and bottom, bokeh.js
+#: 3.8 and 3.9) but draws the padding in the Label's turned frame, so a
+#: quarter-turned axis title's width() -- along the text, along the axis
+#: -- widened its slot across the axis and moved the plot 154 px at
+#: 1200 px, and its height() drew the box across the axis's labels and
+#: moved nothing, where twoway moves the plot region by height()'s box
+#: less the plain title and not by width() (axis_title_truth.json
+#: ax13_w20, ax13_h10, ax13_box_wh and the x and right-hand rows).  An
+#: item with ``turn`` (a quarter-turned axis title) has its Label's slot
+#: sized from its padding's sides as drawn: one patch of
+#: ``_get_size`` for the page, for the Labels the fits name only, and a
+#: layout asked for when a Label is first named.
 _DASH_TEXT_BOX_JS = """
 const its = (typeof items !== "undefined" && Array.isArray(items)) ? items : [];
+const turned = globalThis.dashTurnedSlots
+  || (globalThis.dashTurnedSlots = (() => {
+    const set = new WeakSet();
+    try {
+      const V = Bokeh.require("models/annotations/text_annotation")
+        .TextAnnotationView;
+      const own = V != null ? V.prototype._get_size : null;
+      if (typeof own === "function" && !V.prototype.dashTurned) {
+        V.prototype._get_size = function () {
+          const s = own.call(this);
+          const p = set.has(this.model) ? this.padding : null;
+          if (p == null || s == null) { return s; }
+          return {width: s.width - p.left - p.right + p.top + p.bottom,
+                  height: s.height - p.top - p.bottom + p.left + p.right};
+        };
+        V.prototype.dashTurned = true;
+      }
+    } catch (e) { /* the slot BokehJS gives */ }
+    return set;
+  })());
 const run = () => {
   let ctx = null;
   try { ctx = document.createElement("canvas").getContext("2d"); }
@@ -68340,6 +68402,11 @@ const run = () => {
     const it = its[i];
     if (!Array.isArray(it) || it[0] == null) { continue; }
     const lab = it[0], o = it[1] || {};
+    let fresh = false;
+    if (o.turn === true && !turned.has(lab)) {
+      turned.add(lab);
+      fresh = true;
+    }
     const m = /^([0-9.]+)(pt|px)$/.exec(String(lab.text_font_size || ""));
     if (m == null) { continue; }
     const k = parseFloat(m[1]) * (m[2] === "pt" ? 96 / 72 : 1);
@@ -68378,6 +68445,14 @@ const run = () => {
         cur.right !== nd.right || cur.top !== nd.top ||
         cur.bottom !== nd.bottom) {
       lab.padding = nd;
+    } else if (fresh && typeof Bokeh !== "undefined" && Bokeh.index != null) {
+      // Its padding unchanged, the slot is laid out again for the patch.
+      try {
+        const v = Bokeh.index.find_one(lab);
+        if (v != null && typeof v.request_layout === "function") {
+          v.request_layout();
+        }
+      } catch (e) { /* the next layout */ }
     }
   }
 };
@@ -68390,14 +68465,16 @@ if (typeof document !== "undefined" && document.fonts &&
 
 
 def _dash_text_box_fit(fig, label, w_px=None, h_px=None, valign=None,
-                       edge_px=0.0):
+                       edge_px=0.0, turn=False):
     """Register *label* on *fig*'s one ``_DASH_TEXT_BOX_JS`` callback
     (WP-43 LT-20): its box *w_px* wide and *h_px* tall (None: as its text
     and padding make it), the text placed by its justification and
     *valign*, *edge_px* (lalign()) added to every side after the fit.
     Every length is stored in em of the Label's font at build, with the
     padding it has now; a later call for the same Label replaces its
-    item."""
+    item.  *turn* (a quarter-turned side-panel Label, S3 batch 15) sizes
+    its slot from its padding's sides as drawn, written ``"turn": true``
+    in its item only then."""
     from bokeh.models import CustomJS
     try:
         f = float(OptionTranslator.css_to_pt(label.text_font_size)) \
@@ -68417,6 +68494,8 @@ def _dash_text_box_fit(fig, label, w_px=None, h_px=None, valign=None,
                     "pad": [round(float(v) / f, 6) for v in pad],
                     "edge": round(float(edge_px or 0.0) / f, 6),
                     "valign": valign or "middle"}]
+    if turn:
+        item[1]["turn"] = True
     # The fit writes this Label's padding from its font, so the width
     # scale leaves its four sides alone (S3 batch 2).
     label._dash_box_fit = True
