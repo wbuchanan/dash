@@ -6802,3 +6802,9 @@
   - Description: Measured 21nov2026 by D80 batch 16 (test/fixtures/note_repeat_truth.json order one|parse_cmissing): twoway scatter mpg trunk weight, cmissing(bogus bogus) connect(bogus bogus) recast(bogus) prints, for each y in turn, the yxtype pair, connectstyle and the yesno pair (10 lines), then "not allowed", r(101); dash refuses at the first y's cmissing() after 8 lines (y1's five, y2's yxtype pair and connectstyle, no yesno pair for y2). Under nodraw twoway returns rc 0 (it refuses when it draws).
   - Suggested fix: Read every y's notes before refusing cmissing(), as twoway does.
   - Resolution: Not fixed because it was noticed as D80 batch 16's note order entry was partly fixed. Graded S3 (WP-51): a refused command prints two notes fewer than twoway.
+
+- [x] Title: contourline's level legend reads "Invalid field" for every key under colorlines or ccolors()
+  - File Names and Line Numbers: dash_render.py _dash_contourline_legend_follow
+  - Description: Found 21nov2026 by the image pair contourline-clwidths (scripts/corpus/pairs.py): dash contourline mpg weight length, ccolors(red blue) (or colorlines) labels both level keys "Invalid field" where twoway writes 30 and 20; plain contourline was right. The level legend's follow (WP-42 LT-22) wrote a bare string onto a built LegendItem, which Bokeh serialises as a field of the line's source.
+  - Suggested fix: Write the label as a value.
+  - Resolution: Fixed 21nov2026 (suite fix). The follow writes {"value": text}; the six contourline pages of the probe hold no field label. Pinned by test/test_contour_key_moves.py::TestTheLevelLabelsAreText::test_each_label_is_a_value.

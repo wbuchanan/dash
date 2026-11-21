@@ -210,6 +210,25 @@ def _level_legend(figs):
     return out
 
 
+class TestTheLevelLabelsAreText:
+    """Each level key's label is a text, never a column name.  Found by
+    the image pair contourline-clwidths (21nov2026): under colorlines and
+    ccolors() the page's legend read "Invalid field" for every key, as
+    the follow wrote a bare string onto a built LegendItem, which Bokeh
+    serialises as a field of the line's source."""
+
+    @pytest.mark.parametrize("mode", ["saved", "served"])
+    @pytest.mark.parametrize("opts", [{"colorlines": "colorlines"},
+                                      {"ccolors": "red blue"}])
+    def test_each_label_is_a_value(self, mode, opts):
+        from bokeh.models import Legend
+        figs = hm._figs(_spec("contourline", opts), mode, cj._page_df())
+        labels = [it.label for f in figs for lg in f.select({"type": Legend})
+                  if lg.name == dr._COLORVAR_LEGEND_NAME for it in lg.items]
+        assert labels
+        assert [lab for lab in labels if isinstance(lab, str)] == []
+
+
 class TestTheLevelLegendFollows:
     """LT-22: after a filter move twoway keys contourline's levels for the
     lines it draws over the kept rows (colorlines: one key a cut, highest

@@ -34966,7 +34966,8 @@ def _dash_contourline_legend_follow(rec, cuts, colours, widths):
             cur = getattr(cur, "value", cur if not isinstance(cur, dict)
                           else cur.get("value"))
             if cur != text:
-                it.label = text
+                # A bare string set on a built item is a field (Bokeh).
+                it.label = {"value": text}
             g = it.renderers[0].glyph
             if colours:
                 c = colours[min(i, len(colours) - 1)]

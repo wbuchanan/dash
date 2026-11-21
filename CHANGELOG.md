@@ -1528,6 +1528,9 @@ and now matches Stata.
   `subtitle()` and `title()`, each `by()` panel the same.  dash printed
   them as it read the options.  The notes dash prints as it draws, such
   as `lalign()`'s, still follow them.
+- Fixed (21nov2026): `contourline` with `colorlines` or `ccolors()` labelled
+  every key of its level legend "Invalid field"; it labels them with the
+  levels again, as twoway does.
 
 ### New in WP-51
 
