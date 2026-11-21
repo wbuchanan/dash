@@ -1986,7 +1986,10 @@ class TestOutputBackendAndVisualMarkers:
         # Flipped (WP-31 E8): the band is outlined by two Lines along its
         # bounds, as twoway strokes it (colour_width_edges_truth.json
         # ol.rarea); the fill is still the one VArea, drawn first.
-        assert _figure_glyphs(html) == [["VArea", "Line", "Line"]]
+        # Flipped (S3 batch 6, 66bd6316): and a Segment draws its closing
+        # edges, as twoway strokes the polygon closed
+        # (marker_fidelity_truth.json E01, E02).
+        assert _figure_glyphs(html) == [["VArea", "Line", "Line", "Segment"]]
         band = _figure_layers(html)[0][0]
         # The band's own fill: the scheme's first series colour at its
         # p1area intensity, #486c8c (WP-30 P1.2b; twoway's SVG, plan section 16 Evidence E3), opaque by area's rule: twoway's
