@@ -66902,6 +66902,69 @@ def _dash_band_note_room(fig):
         lab._dash_band_room = True
 
 
+#: twoway's margin round a note drawn in its scheme's box, a side, in
+#: relative units, by the note's text box style, where the scheme tables
+#: no ``margin <style>`` (S3 batch 10, economist_truth.json
+#: N_note_only_pr, N_note2_pr: economist's reverse_big box is the note's
+#: lines plus 9.5 of 1584 above, below and right of them, 0.6 units).
+_DASH_NOTE_BOX_MARGIN_RS = {"reverse_big": 0.6}
+
+
+def _dash_note_box_room(model, opts, scheme):
+    """Give a note drawn in its scheme's box twoway's margin and room (S3
+    batch 10).
+
+    twoway draws the note's box as its lines plus its text box style's
+    margin, the margin inside the box, and the box alone is its row:
+    under economist with no title the plot region starts at the box's
+    foot (economist_truth.json N_note_only_pr: 140.48 = 55.49 + 84.99,
+    N_note2_pr) and a subtitle's row starts there (N_sub_note_pr: 264.33
+    = N_sub_pr's 179.34 + 84.99).  BokehJS draws a Title's or Label's box
+    round its text and padding, a Title's standoff outside it, so the
+    padding is the margin -- the scheme's ``margin <style>``
+    (:func:`_dash_textbox_margin_rel`), else
+    :data:`_DASH_NOTE_BOX_MARGIN_RS` -- a side, top and bottom less half
+    the excess of BokehJS's line boxes over twoway's lines (the size a
+    line, :data:`_DASH_TITLE_LINE_EXCESS`), in whole px at the 4-inch
+    reference; a Title's standoff is 0.  Before: no padding and Bokeh's
+    default 10 px standoff, the box 18 px tall where twoway's is 20.6 at
+    384 px and the frame 28 px down.  A box with no fill, margin(),
+    tstyle() or bmargin(), and a box a script fits keep what
+    :func:`_dash_textbox_style` drew; the in-band Label's row, padding
+    and all, is given back by :func:`_dash_band_note_room`."""
+    from bokeh.models import Title
+    o = opts or {}
+    if scheme is None or model is None \
+            or model.background_fill_color is None \
+            or getattr(model, "_dash_box_fit", False) \
+            or any(o.get(k) for k in ("margin", "tstyle", "style",
+                                      "bmargin")):
+        return
+    T = OptionTranslator
+    rel = _dash_textbox_margin_rel(scheme, "note")
+    if rel is None:
+        side = _DASH_NOTE_BOX_MARGIN_RS.get(
+            getattr(scheme, "note_textbox", None))
+        if side is None:
+            return
+        rel = [side] * 4
+    pt = T.css_to_pt(model.text_font_size)
+    if pt is None:
+        return
+    left, right, bottom, top = (float(v) * T.PT_PER_RS * T.PX_PER_PT
+                                for v in rel)
+    s = pt * T.PX_PER_PT
+    n = str(model.text or "").count("\n") + 1
+    lh = float(model.text_line_height or 1.0)
+    half = (s * (1.0 + _DASH_TITLE_LINE_EXCESS) * (n + (lh - 1.0) * (n - 1))
+            - s * n) / 2.0
+    model.padding = {"left": int(round(left)), "right": int(round(right)),
+                     "top": max(0, int(round(top - half))),
+                     "bottom": max(0, int(round(bottom - half)))}
+    if isinstance(model, Title):
+        model.standoff = 0
+
+
 def _dash_textbox_style(model, opts, fig, scheme, option, *, base_size=None,
                         base_color=None):
     """Draw a textbox's sub-options on its ``Title`` or ``Label`` (WP-31
@@ -67535,7 +67598,7 @@ def _dash_text_annotations(fig, graph_opts, seen=None, key="", scheme=None,
     between the panels and the x title, S3 batch 4), drawn below that
     row's frame.
     """
-    from bokeh.models import Label, Node
+    from bokeh.models import Label, Node, Title
     # twoway's rings (scheme-s2color.scheme:1947-1950), for a caller with
     # no scheme.
     _rings = {"note": 4, "caption": 5, "subtitle": 6}
@@ -67623,7 +67686,8 @@ def _dash_text_annotations(fig, graph_opts, seen=None, key="", scheme=None,
             # region's, which is the frame's.  Its row is given back by
             # the row outside it (tag dash_band_note,
             # :func:`_dash_band_note_room`), as twoway's band holds the
-            # title and the note side by side.
+            # title and the note side by side.  Its box has twoway's
+            # margin (S3 batch 10, :func:`_dash_note_box_room`).
             band = Label(x=Node(target="frame", symbol=align),
                          y=Node(target="canvas", symbol="top"),
                          anchor="top_" + align, text=text,
@@ -67634,11 +67698,21 @@ def _dash_text_annotations(fig, graph_opts, seen=None, key="", scheme=None,
             _dash_textbox_style(band, opts, fig, scheme, ann_key,
                                 base_size=size_default,
                                 base_color=color_default)
+            if not ring0 and not getattr(fig, "_dash_by_graph", False):
+                _dash_note_box_room(band, opts, scheme)
             fig.above = [band] + list(fig.above)
         else:
-            _dash_textbox_draw(fig, ann_key, text, opts, scheme, place,
-                               base_size=size_default,
-                               base_color=color_default, fill=fill)
+            drawn = _dash_textbox_draw(fig, ann_key, text, opts, scheme,
+                                       place, base_size=size_default,
+                                       base_color=color_default, fill=fill)
+            if fill is not None and not ring0 \
+                    and not getattr(fig, "_dash_by_graph", False) \
+                    and isinstance(drawn, Title):
+                # S3 batch 10: a side-panel note's box has twoway's
+                # margin and is its row alone (economist_truth.json
+                # N_note_only_pr, N_sub_note_pr); by()'s band is not
+                # measured.
+                _dash_note_box_room(drawn, opts, scheme)
 
 
 #: The eight edge titles in twoway's order on each side: (option, side,
@@ -85040,6 +85114,7 @@ class ServerAppBuilder:
                       "_DASH_ADDED_TEXT_VSHIFT",
                       "_DASH_TEXTBOX_DEFAULTS", "_DASH_EDGE_TITLES",
                       "_DASH_TITLE_LINE_EXCESS", "_DASH_TITLE_ROOM_KEYS",
+                      "_DASH_NOTE_BOX_MARGIN_RS",
                       # D86 (S3 batch 4): by()'s y title place and gap.
                       "_DASH_TW_BASELINE_EM", "_DASH_BOKEH_ASCENT_EM",
                       "_DASH_BY_YLABEL_ROOM", "_DASH_BOKEH_AXIS_PAD_PX",
@@ -85927,6 +86002,8 @@ class ServerAppBuilder:
                          "_dash_axis_title_label_pad",
                          "_dash_is_axis_title_option",
                          "_dash_text_annotations", "_dash_edge_titles",
+                         # S3 batch 10: the note box's margin.
+                         "_dash_note_box_room",
                          "_dash_edge_title_up",
                          "_dash_scale_spec",
                          "_dash_added_text", "_dash_added_text_opts",

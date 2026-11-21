@@ -1,14 +1,22 @@
 {
- "_about": "SVG user units, 720 per inch.  note: the box rect [x, y, w, h] filled #7b92a8, the note and title texts, the plot region rect where plotregion(fcolor(red)) was drawn.  widths: twoway <type> lo hi weight (range), lo weight hi w2 (pc), price weight (spike, dropline) on sysuse auto; every stroke in plot 1's line, area-line or marker-line colour as [tag, relative width, count, clipped], relative = SVG width / (min(W, H) / 100); a clipped stroke draws half its width (inside aligned).",
+ "_about": "SVG user units, 720 per inch.  note: the box rect [x, y, w, h] filled #7b92a8, the note and title texts, the plot region rect where plotregion(fcolor(red)) was drawn; subtitle_text, caption_text and note_text2 the texts S, C and the note's second line Line two.  widths: twoway <type> lo hi weight (range), lo weight hi w2 (pc), price weight (spike, dropline) on sysuse auto; every stroke in plot 1's line, area-line or marker-line colour as [tag, relative width, count, clipped], relative = SVG width / (min(W, H) / 100); a clipped stroke draws half its width (inside aligned).",
  "_meta": {
-  "born_date": "14 Oct 2026",
-  "dash_commit": "0338987645f4555fe468a0f4db2bd6e2996689ad",
-  "extracted": " 8 Nov 2026 03:29:04",
+  "born_date": "04 Nov 2026",
+  "dash_commit": "a4e1749170ec36067c48f71e5e9b3a7c642be47a",
+  "extracted": "21 Nov 2026 06:37:28",
   "source": "scripts/extract_economist_truth.do",
   "stata_version": "19.5"
  },
  "note": {
-  "N_none_pr": {
+  "N_caption_pr": {
+   "caption_text": {
+    "anchor": "start",
+    "fill": "#000000",
+    "size": 47.52,
+    "text": "C",
+    "x": 90.29,
+    "y": 1479.43
+   },
    "graph": [
     1584.0,
     1584.0
@@ -16,15 +24,37 @@
    "note_box": null,
    "note_box_fill": null,
    "note_text": null,
+   "note_text2": null,
+   "plotregion": [
+    55.44,
+    55.49,
+    1287.09,
+    1207.35
+   ],
+   "subtitle_text": null,
+   "title_text": null
+  },
+  "N_none_pr": {
+   "caption_text": null,
+   "graph": [
+    1584.0,
+    1584.0
+   ],
+   "note_box": null,
+   "note_box_fill": null,
+   "note_text": null,
+   "note_text2": null,
    "plotregion": [
     55.44,
     55.49,
     1287.09,
     1324.57
    ],
+   "subtitle_text": null,
    "title_text": null
   },
   "N_note": {
+   "caption_text": null,
    "graph": [
     1584.0,
     1584.0
@@ -44,6 +74,8 @@
     "x": 1333.03,
     "y": 121.12
    },
+   "note_text2": null,
+   "subtitle_text": null,
    "title_text": {
     "anchor": "start",
     "fill": "#000000",
@@ -53,7 +85,46 @@
     "y": 156.84
    }
   },
+  "N_note2_pr": {
+   "caption_text": null,
+   "graph": [
+    1584.0,
+    1584.0
+   ],
+   "note_box": [
+    1056.02,
+    55.49,
+    286.51,
+    151.02
+   ],
+   "note_box_fill": "#7b92a8",
+   "note_text": {
+    "anchor": "end",
+    "fill": "#ffffff",
+    "size": 65.99,
+    "text": "The note",
+    "x": 1333.03,
+    "y": 121.12
+   },
+   "note_text2": {
+    "anchor": "end",
+    "fill": "#ffffff",
+    "size": 65.99,
+    "text": "Line two",
+    "x": 1333.03,
+    "y": 187.1
+   },
+   "plotregion": [
+    55.44,
+    206.51,
+    1287.09,
+    1173.55
+   ],
+   "subtitle_text": null,
+   "title_text": null
+  },
   "N_note_only_pr": {
+   "caption_text": null,
    "graph": [
     1584.0,
     1584.0
@@ -73,15 +144,18 @@
     "x": 1333.03,
     "y": 121.12
    },
+   "note_text2": null,
    "plotregion": [
     55.44,
     140.48,
     1287.09,
     1239.58
    ],
+   "subtitle_text": null,
    "title_text": null
   },
   "N_note_pr": {
+   "caption_text": null,
    "graph": [
     1584.0,
     1584.0
@@ -101,12 +175,14 @@
     "x": 1333.03,
     "y": 121.12
    },
+   "note_text2": null,
    "plotregion": [
     55.44,
     220.23,
     1287.09,
     1159.83
    ],
+   "subtitle_text": null,
    "title_text": {
     "anchor": "start",
     "fill": "#000000",
@@ -117,6 +193,7 @@
    }
   },
   "N_note_s2": {
+   "caption_text": null,
    "graph": [
     3960.0,
     2880.0
@@ -131,6 +208,8 @@
     "x": 408.0,
     "y": 2737.89
    },
+   "note_text2": null,
+   "subtitle_text": null,
    "title_text": {
     "anchor": "middle",
     "fill": "#1e2d53",
@@ -140,7 +219,46 @@
     "y": 215.98
    }
   },
-  "N_title_pr": {
+  "N_sub_note_pr": {
+   "caption_text": null,
+   "graph": [
+    1584.0,
+    1584.0
+   ],
+   "note_box": [
+    1056.02,
+    55.49,
+    286.51,
+    84.99
+   ],
+   "note_box_fill": "#7b92a8",
+   "note_text": {
+    "anchor": "end",
+    "fill": "#ffffff",
+    "size": 65.99,
+    "text": "The note",
+    "x": 1333.03,
+    "y": 121.12
+   },
+   "note_text2": null,
+   "plotregion": [
+    55.44,
+    264.33,
+    1287.09,
+    1115.73
+   ],
+   "subtitle_text": {
+    "anchor": "start",
+    "fill": "#000000",
+    "size": 60.49,
+    "text": "S",
+    "x": 90.29,
+    "y": 182.8
+   },
+   "title_text": null
+  },
+  "N_sub_pr": {
+   "caption_text": null,
    "graph": [
     1584.0,
     1584.0
@@ -148,12 +266,118 @@
    "note_box": null,
    "note_box_fill": null,
    "note_text": null,
+   "note_text2": null,
+   "plotregion": [
+    55.44,
+    179.34,
+    1287.09,
+    1200.72
+   ],
+   "subtitle_text": {
+    "anchor": "start",
+    "fill": "#000000",
+    "size": 60.49,
+    "text": "S",
+    "x": 90.29,
+    "y": 97.81
+   },
+   "title_text": null
+  },
+  "N_title_pr": {
+   "caption_text": null,
+   "graph": [
+    1584.0,
+    1584.0
+   ],
+   "note_box": null,
+   "note_box_fill": null,
+   "note_text": null,
+   "note_text2": null,
    "plotregion": [
     55.44,
     220.23,
     1287.09,
     1159.83
    ],
+   "subtitle_text": null,
+   "title_text": {
+    "anchor": "start",
+    "fill": "#000000",
+    "size": 95.04,
+    "text": "T",
+    "x": 90.29,
+    "y": 156.84
+   }
+  },
+  "N_title_sub_note_pr": {
+   "caption_text": null,
+   "graph": [
+    1584.0,
+    1584.0
+   ],
+   "note_box": [
+    1056.02,
+    55.49,
+    286.51,
+    84.99
+   ],
+   "note_box_fill": "#7b92a8",
+   "note_text": {
+    "anchor": "end",
+    "fill": "#ffffff",
+    "size": 65.99,
+    "text": "The note",
+    "x": 1333.03,
+    "y": 121.12
+   },
+   "note_text2": null,
+   "plotregion": [
+    55.44,
+    344.07,
+    1287.09,
+    1035.99
+   ],
+   "subtitle_text": {
+    "anchor": "start",
+    "fill": "#000000",
+    "size": 60.49,
+    "text": "S",
+    "x": 90.29,
+    "y": 262.54
+   },
+   "title_text": {
+    "anchor": "start",
+    "fill": "#000000",
+    "size": 95.04,
+    "text": "T",
+    "x": 90.29,
+    "y": 156.84
+   }
+  },
+  "N_title_sub_pr": {
+   "caption_text": null,
+   "graph": [
+    1584.0,
+    1584.0
+   ],
+   "note_box": null,
+   "note_box_fill": null,
+   "note_text": null,
+   "note_text2": null,
+   "plotregion": [
+    55.44,
+    344.07,
+    1287.09,
+    1035.99
+   ],
+   "subtitle_text": {
+    "anchor": "start",
+    "fill": "#000000",
+    "size": 60.49,
+    "text": "S",
+    "x": 90.29,
+    "y": 262.54
+   },
    "title_text": {
     "anchor": "start",
     "fill": "#000000",

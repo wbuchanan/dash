@@ -1334,6 +1334,7 @@ FUNCTIONS = {
  '_dash_title_standoffs': 'test/test_figure_geometry.py::TestTitleRoom::test_the_room_is_twoways',
  '_dash_band_note_room': 'test/test_economist_scheme.py::TestTheBandHoldsBoth::test_model',
  '_dash_pad_sides': 'test/test_economist_scheme.py::TestTheBandHoldsBoth::test_pad_sides',
+ '_dash_note_box_room': 'test/test_economist_scheme.py::TestTheBandWithoutATitle::test_note_box_room',
  '_dash_textbox_margin_rel': 'test/test_textbox_placement.py::TestSpan::test_the_text_box_margin_is_read_relative',
  '_dash_textbox_style': 'test/test_textbox_placement.py::TestBox::test_box_props',
  '_dash_textbox_insert': 'test/test_textbox_placement.py::TestRingOrder::test_rings_on_one_side',

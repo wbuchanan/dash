@@ -1281,6 +1281,12 @@ and now matches Stata.
   refused. The same holds under `set scheme`, in `dash build`'s and `dash
   serve`'s `scheme()` (and their `c(scheme)`), and for a file shadowing a
   shipped scheme's name earlier on the ado-path; dash drew all of these.
+- Fixed (D80 batch 10): under `scheme(economist)` a `note()` with no
+  `title()` takes only its box's height above the plot, as twoway's does:
+  the plot starts at the box's foot (about 20.6 px down on a 384 px page,
+  where it was 28), and above a `subtitle()` the box sits on the
+  subtitle's row. The note's box now has twoway's margin round its text,
+  so it is twoway's height (20 px at 384, was 18), with or without a title.
 
 ### New in WP-51
 

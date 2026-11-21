@@ -10,6 +10,14 @@
 *!   N_note_pr  the same with plotregion(fcolor(red)): the plot region's
 *!              rect; N_title_pr the title alone, N_note_only_pr the note
 *!              alone, N_none_pr neither (the band each draws);
+*!   N_sub_note_pr ... (S3 batch 10) the band with no title: subtitle("S")
+*!              note("The note") (N_sub_note_pr), subtitle("S") alone
+*!              (N_sub_pr), the two-line note("The note" "Line two")
+*!              (N_note2_pr), caption("C") alone (N_caption_pr), and with
+*!              the title, title("T") subtitle("S") with and without the
+*!              note (N_title_sub_note_pr, N_title_sub_pr); each case adds
+*!              the subtitle's, the caption's and the note's second line's
+*!              texts;
 *!   N_note_s2  the first graph under s2color;
 *!   W_<type>   rspike rcap rcapsym rline rconnected rarea (lo hi weight),
 *!              pcspike pccapsym pcarrow pcbarrow (lo weight hi w2), spike
@@ -96,6 +104,19 @@ twoway scatter mpg weight, scheme(economist) plotregion(fcolor(red))
 graph export "${ZE_WORK}/N_none_pr.svg", replace
 twoway scatter mpg weight, title("T") note("The note") scheme(s2color)
 graph export "${ZE_WORK}/N_note_s2.svg", replace
+* S3 batch 10: the band with no title, and the subtitle's with the title.
+twoway scatter mpg weight, subtitle("S") note("The note") scheme(economist) plotregion(fcolor(red))
+graph export "${ZE_WORK}/N_sub_note_pr.svg", replace
+twoway scatter mpg weight, subtitle("S") scheme(economist) plotregion(fcolor(red))
+graph export "${ZE_WORK}/N_sub_pr.svg", replace
+twoway scatter mpg weight, note("The note" "Line two") scheme(economist) plotregion(fcolor(red))
+graph export "${ZE_WORK}/N_note2_pr.svg", replace
+twoway scatter mpg weight, caption("C") scheme(economist) plotregion(fcolor(red))
+graph export "${ZE_WORK}/N_caption_pr.svg", replace
+twoway scatter mpg weight, title("T") subtitle("S") note("The note") scheme(economist) plotregion(fcolor(red))
+graph export "${ZE_WORK}/N_title_sub_note_pr.svg", replace
+twoway scatter mpg weight, title("T") subtitle("S") scheme(economist) plotregion(fcolor(red))
+graph export "${ZE_WORK}/N_title_sub_pr.svg", replace
 
 * The widths.  _ze_col <k>: plot 1's line, area-line and marker-line
 * colours (r g b) into global ZE_C_<k>.
@@ -193,7 +214,13 @@ def note_case(name, plotregion=False):
             "note_box_fill": "#7b92a8" if box else None,
             "note_text": next((t for t in tx if t["text"] == "The note"),
                               None),
-            "title_text": next((t for t in tx if t["text"] == "T"), None)}
+            "title_text": next((t for t in tx if t["text"] == "T"), None),
+            # S3 batch 10.
+            "subtitle_text": next((t for t in tx if t["text"] == "S"),
+                                  None),
+            "caption_text": next((t for t in tx if t["text"] == "C"), None),
+            "note_text2": next((t for t in tx if t["text"] == "Line two"),
+                               None)}
     if plotregion:
         pr = rects(svg, "#FF0000")
         case["plotregion"] = pr[0] if pr else None
@@ -205,7 +232,13 @@ note = {"N_note": note_case("N_note"),
         "N_title_pr": note_case("N_title_pr", True),
         "N_note_only_pr": note_case("N_note_only_pr", True),
         "N_none_pr": note_case("N_none_pr", True),
-        "N_note_s2": note_case("N_note_s2")}
+        "N_note_s2": note_case("N_note_s2"),
+        "N_sub_note_pr": note_case("N_sub_note_pr", True),
+        "N_sub_pr": note_case("N_sub_pr", True),
+        "N_note2_pr": note_case("N_note2_pr", True),
+        "N_caption_pr": note_case("N_caption_pr", True),
+        "N_title_sub_note_pr": note_case("N_title_sub_note_pr", True),
+        "N_title_sub_pr": note_case("N_title_sub_pr", True)}
 
 
 def hexof(rgb):
@@ -247,7 +280,9 @@ out = {"note": note, "widths": widths,
        "_about": ("SVG user units, 720 per inch.  note: the box rect "
                   "[x, y, w, h] filled #7b92a8, the note and title texts, "
                   "the plot region rect where plotregion(fcolor(red)) was "
-                  "drawn.  widths: twoway <type> lo hi weight (range), lo "
+                  "drawn; subtitle_text, caption_text and note_text2 "
+                  "the texts S, C and the note's second line Line two.  "
+                  "widths: twoway <type> lo hi weight (range), lo "
                   "weight hi w2 (pc), price weight (spike, dropline) on "
                   "sysuse auto; every stroke in plot 1's line, area-line "
                   "or marker-line colour as [tag, relative width, count, "

@@ -298,9 +298,12 @@ window.addEventListener('load', () => setTimeout(() => {
       const of = (m) => rvs.find(r => r.model === m) || null;
       const lab = [...v.model.above].find(
         m => (m.tags || []).includes("note"));
+      const lr = lab ? of(lab) : null;
       out.plots.push({frame_top: v.frame.bbox.top,
         title: v._title ? rect(of(v._title)) : null,
-        note: lab ? rect(of(lab)) : null});
+        note: lab ? rect(lr) : null,
+        note_pad_top: lr && lr._rect && lr._rect.padding
+          ? lr._rect.padding.top : 0});
     }
     for (const c of (v.child_views || [])) visit(c);
   };
@@ -400,8 +403,295 @@ class TestTheBandHoldsBoth:
                 (w, b, a)
             assert b["title"] == pytest.approx(a["title"], abs=1), (w, b, a)
             _x0, y0, _bw, bh = b["note"]
-            assert y0 == pytest.approx(0, abs=1), (w, b)
+            # Flipped: S3 batch 10 gave the box twoway's margin as its
+            # padding (economist_truth.json N_note_only_pr: the box is the
+            # note's 65.99 plus 9.5 a side), so the text box starts the
+            # padding below the box's top, which stays at the canvas's
+            # top (2 px at 600 in headless Chrome, was 0 with no padding).
+            assert y0 - b["note_pad_top"] == pytest.approx(0, abs=1), (w, b)
             assert y0 + bh <= b["frame_top"] + 1, (w, b)
+
+
+# ---------------------------------------------------------------------------
+# S3 batch 10: with no title the note's box is a row of its own, the box
+# alone, and its padding is twoway's margin
+# ---------------------------------------------------------------------------
+
+#: twoway's margin round economist's note box, a side, in its graph's
+#: units: 0.6 relative units of the 1584-unit graph (economist_truth.json
+#: N_note_only_pr: the box is the note's 65.99 plus 19.0 and ends 9.5
+#: right of the text's end).
+_TW_NOTE_MARGIN = 0.6 * 1584 / 100.0
+
+#: The graph options of the measured cases (economist_truth.json
+#: N_note_only_pr, N_sub_note_pr, N_sub_pr, N_note2_pr, N_caption_pr,
+#: N_note_pr).
+_ROOM_GO = {"note": {"note": '"The note"'},
+            "sub_note": {"subtitle": '"S"', "note": '"The note"'},
+            "sub": {"subtitle": '"S"'},
+            "note2": {"note": '"The note" "Line two"'},
+            "caption": {"caption": '"C"'},
+            "title_note": _GO}
+
+
+def _tw_px(units, width=384):
+    """twoway's *units* of its 1584-unit graph in px of a page *width*
+    wide (the graph margin is the page's CSS padding, so the canvas's top
+    is the margin's inner edge)."""
+    return units * width / 1584.0
+
+
+def _note_row(fig):
+    """The figure's one note model of the above panel, Title or Label."""
+    from bokeh.models import Label, Title
+    [m] = [m for m in fig.above if isinstance(m, (Title, Label))
+           and "note" in (m.tags or [])]
+    return m
+
+
+class TestTheBandWithoutATitle:
+    """twoway's band with no title is the note's box alone: the plot
+    region starts at its foot (economist_truth.json N_note_only_pr,
+    140.48 = 55.49 + 84.99), a subtitle's row below it (N_sub_note_pr:
+    264.33 = N_sub_pr's 179.34 + 84.99), the box the note's lines plus
+    0.6 units a side; with the title the band stays the title's
+    (N_title_sub_note_pr = N_title_sub_pr, as batch 5 matched); the
+    caption alone leaves the top to the plot (N_caption_pr).  dash gave
+    the note's row Bokeh's default 10 px standoff and its box no
+    padding."""
+
+    def test_twoways_band(self):
+        """The fixture's band in each case."""
+        N = _TRUTH["note"]
+        none, only, two = N["N_none_pr"], N["N_note_only_pr"], \
+            N["N_note2_pr"]
+        x, y, w, h = only["note_box"]
+        size = only["note_text"]["size"]
+        assert y == pytest.approx(none["plotregion"][1], abs=0.1)
+        assert only["plotregion"][1] == pytest.approx(y + h, abs=0.05)
+        assert h == pytest.approx(size + 2 * _TW_NOTE_MARGIN, abs=0.1)
+        assert x + w - only["note_text"]["x"] == pytest.approx(
+            _TW_NOTE_MARGIN, abs=0.1)
+        _x2, y2, _w2, h2 = two["note_box"]
+        assert h2 == pytest.approx(2 * size + 2 * _TW_NOTE_MARGIN, abs=0.1)
+        assert two["plotregion"][1] == pytest.approx(y2 + h2, abs=0.05)
+        sn, s = N["N_sub_note_pr"], N["N_sub_pr"]
+        assert sn["note_box"] == only["note_box"]
+        assert sn["plotregion"][1] == pytest.approx(
+            s["plotregion"][1] + h, abs=0.05)
+        assert sn["subtitle_text"]["y"] == pytest.approx(
+            s["subtitle_text"]["y"] + h, abs=0.05)
+        tsn, ts = N["N_title_sub_note_pr"], N["N_title_sub_pr"]
+        assert tsn["plotregion"] == ts["plotregion"]
+        assert tsn["subtitle_text"] == ts["subtitle_text"]
+        cap = N["N_caption_pr"]
+        assert cap["note_box"] is None and cap["caption_text"] is not None
+        assert cap["plotregion"][1] == pytest.approx(
+            none["plotregion"][1], abs=0.05)
+
+    def test_note_box_room(self):
+        """_dash_note_box_room: economist's reverse_big box (no `margin
+        reverse_big' in the scheme) is padded 0.6 units a side, top and
+        bottom less half the line box's excess, in whole px at the 4-inch
+        reference, and a Title loses its standoff; a Label has none to
+        lose; a box with no fill, or with margin() or tstyle(), and a
+        scheme-less call are left alone."""
+        from bokeh.models import Label, Title
+        sch = dr.SchemeParser("economist")
+        assert dr._dash_textbox_margin_rel(sch, "note") is None
+        assert sch.note_textbox == "reverse_big"
+        side = 0.6 * dr.OptionTranslator.PT_PER_RS \
+            * dr.OptionTranslator.PX_PER_PT
+        half = 16.0 * dr._DASH_TITLE_LINE_EXCESS / 2.0
+        want = {"left": round(side), "right": round(side),
+                "top": round(side - half), "bottom": round(side - half)}
+
+        def title(text="The note", fill="#7b92a8"):
+            return Title(text=text, text_font_size="12pt",
+                         background_fill_color=fill)
+        t = title()
+        dr._dash_note_box_room(t, {}, sch)
+        assert t.padding == want and t.standoff == 0
+        lab = Label(text="The note", text_font_size="12pt",
+                    text_line_height=1.0, background_fill_color="#7b92a8")
+        dr._dash_note_box_room(lab, {}, sch)
+        assert lab.padding == want
+        two = title("The note\nLine two")
+        dr._dash_note_box_room(two, {}, sch)
+        assert (two.padding["top"], two.padding["bottom"]) == (0, 0)
+        for m, opts, s in ((title(fill=None), {}, sch),
+                           (title(), {"margin": "small"}, sch),
+                           (title(), {"tstyle": "body"}, sch),
+                           (title(), {}, None)):
+            dr._dash_note_box_room(m, opts, s)
+            assert m.padding == 0 and m.standoff == 10, (opts, s)
+
+    @pytest.mark.parametrize("case", ("note", "sub_note", "note2",
+                                      "title_note"))
+    @pytest.mark.parametrize("mode", MODES)
+    def test_model(self, mode, case):
+        """The note's box, its lines as BokehJS sizes them plus its
+        padding, is twoway's at the 4-inch reference within 0.75 px, its
+        sides twoway's margin within 0.5 px, and a Title row has no
+        standoff; with no title the band is the box alone, or the
+        subtitle's row and the box."""
+        from bokeh.models import Title
+        N = _TRUTH["note"]
+        key = {"note": "N_note_only_pr", "sub_note": "N_sub_note_pr",
+               "note2": "N_note2_pr", "title_note": "N_note_pr"}[case]
+        f = _fig(mode, _ROOM_GO[case])
+        m = _note_row(f)
+        p = dr._dash_pad_sides(m)
+        box = _line_box(m) + p["top"] + p["bottom"]
+        assert box == pytest.approx(_tw_px(N[key]["note_box"][3]),
+                                    abs=0.75), (box, p)
+        for side in ("left", "right"):
+            assert p[side] == pytest.approx(_tw_px(_TW_NOTE_MARGIN),
+                                            abs=0.5), p
+        if isinstance(m, Title):
+            assert m.standoff == 0, m.standoff
+        if case in ("note", "note2"):
+            assert _band(f)[0] == pytest.approx(
+                _tw_px(N[key]["plotregion"][1]
+                       - N["N_none_pr"]["plotregion"][1]), abs=1.0)
+        elif case == "sub_note":
+            sub = _band(_fig(mode, _ROOM_GO["sub"]))[0]
+            assert _band(f)[0] - sub == pytest.approx(
+                _tw_px(N[key]["note_box"][3]), abs=1.0)
+
+    @pytest.mark.release
+    @pytest.mark.parametrize("mode", MODES)
+    def test_pixels(self, mode):
+        """In Chrome at 384, 600 and 1000 px: with the note alone the
+        #7b92a8 box starts at the canvas's top, is twoway's box tall and
+        the frame starts at its foot (each within 1.5 px), its right edge
+        the frame's, the note's baseline twoway's within 1.5 px; beside a
+        subtitle the frame starts the box's height below the subtitle's
+        alone; with the caption alone the frame's foot is twoway's within
+        2 px, the caption below it."""
+        import bokeh
+        N = _TRUTH["note"]
+        top0 = N["N_none_pr"]["plotregion"][1]
+        # BokehJS 3.8 lays every Title row 2 px deeper than 3.9, above
+        # its text (BUGS.md "Under Bokeh 3.8 every title-family box is 2
+        # px taller than under 3.9", D88: not fixed); measured 21nov2026
+        # in headless Chrome: the note's box starts 2 px down and the
+        # frame 2 px lower at every width.  The values are twoway's under
+        # 3.9.
+        old = tuple(int(v) for v in bokeh.__version__.split(".")[:2]) \
+            < (3, 9)
+        extra = 2.0 if old else 0.0
+        got = {c: _chrome_room(mode, _ROOM_GO[c])
+               for c in ("note", "sub_note", "sub", "caption")}
+        for w in _WIDTHS:
+            only, sn, sub, cap = (got[c][w] for c in
+                                  ("note", "sub_note", "sub", "caption"))
+            for p in (only, sn, sub, cap):
+                assert p["errors"] == [], (w, p)
+            tw = N["N_note_only_pr"]
+            bh = _tw_px(tw["note_box"][3], w)
+            x0, y0, bw, h, _n = only["box"]
+            fl, ft, fw, _fh = only["frame"]
+            assert y0 - extra == pytest.approx(0, abs=1), (w, only)
+            assert h == pytest.approx(bh, abs=1.5), (w, bh, only)
+            assert ft - extra == pytest.approx(bh, abs=1.5), (w, bh, only)
+            assert x0 + bw == pytest.approx(fl + fw, abs=2), (w, only)
+            r = only["note"]
+            base = r["y"] + r["pad"]["top"] + \
+                dr._DASH_BOKEH_ASCENT_EM * r["size"]
+            assert base - extra == pytest.approx(
+                _tw_px(tw["note_text"]["y"] - top0, w), abs=1.5), (w, r)
+            assert sn["box"][1] - extra == pytest.approx(0, abs=1), (w, sn)
+            assert sn["frame"][1] - sub["frame"][1] - extra == \
+                pytest.approx(bh, abs=1.5), (w, sn, sub)
+            c = N["N_caption_pr"]
+            foot = _tw_px(c["plotregion"][1] + c["plotregion"][3] - top0, w)
+            assert cap["frame"][1] + cap["frame"][3] + extra == \
+                pytest.approx(foot, abs=2), (w, cap)
+            assert cap["caption"] is not None, (w, cap)
+            assert cap["caption"]["y"] >= cap["frame"][1] + \
+                cap["frame"][3], (w, cap)
+
+
+#: In Chrome: each figure's frame, the bounding box and count of its
+#: #7b92a8 pixels above the frame, and its note's and caption's drawn
+#: rects ({x, y, w, h} in canvas px, with their padding and font size).
+_ROOM_JS = r"""
+<script>
+const E = [];
+addEventListener('error', e => E.push(String(e.message)));
+window.addEventListener('load', () => setTimeout(() => {
+  const out = {plots: []};
+  const seen = new Set();
+  const rect = (rv) => { const r = rv && rv._rect; if (!r) return null;
+    const p = r.padding || {left: 0, right: 0, top: 0, bottom: 0};
+    const m = /^([0-9.]+)(pt|px)$/.exec(String(rv.model.text_font_size));
+    return {x: r.sx - r.anchor.x * r.width, y: r.sy - r.anchor.y * r.height,
+      w: r.width, h: r.height, pad: p,
+      size: m ? parseFloat(m[1]) * (m[2] === "pt" ? 96 / 72 : 1) : null}; };
+  const visit = (v) => {
+    if (v == null || seen.has(v)) return;
+    seen.add(v);
+    if (v.frame && v.export && v.model.above !== undefined) {
+      const c = v.export("png", false).canvas;
+      const W = c.width, H = c.height;
+      const r = W / v.canvas.bbox.width;
+      const d = c.getContext('2d').getImageData(0, 0, W, H).data;
+      const top = Math.floor(v.frame.bbox.top * r);
+      let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1, n = 0;
+      const near = (a, b) => Math.abs(a - b) <= 3;
+      for (let y = 0; y < top; y++) for (let x = 0; x < W; x++) {
+        const i = (y * W + x) * 4;
+        if (near(d[i], 0x7b) && near(d[i + 1], 0x92) && near(d[i + 2], 0xa8)
+            && d[i + 3] > 200) { n++;
+          if (x < x0) x0 = x; if (y < y0) y0 = y;
+          if (x > x1) x1 = x; if (y > y1) y1 = y; } }
+      const rvs = v.computed_renderer_views || [];
+      const of = (m) => rvs.find(q => q.model === m) || null;
+      const one = (k) => { for (const s of ["above", "below"])
+        for (const m of v.model[s]) if ((m.tags || []).includes(k))
+          return rect(of(m));
+        return null; };
+      const b = v.frame.bbox;
+      out.plots.push({frame: [b.left, b.top, b.width, b.height],
+        box: x1 < 0 ? null : [x0 / r, y0 / r, (x1 - x0 + 1) / r,
+                              (y1 - y0 + 1) / r, n / (r * r)],
+        note: one("note"), caption: one("caption")});
+    }
+    for (const c of (v.child_views || [])) visit(c);
+  };
+  for (const v of Object.values(Bokeh.index)) visit(v);
+  parent.postMessage('DASHPROBE' + JSON.stringify(
+    Object.assign(out, {E, W: innerWidth})), '*');
+}, 3000));
+</script>
+"""
+
+
+def _chrome_room(mode, go):
+    """{width: the one figure's _ROOM_JS answer, with the page's errors},
+    for graph options *go*."""
+    import responsive_probe
+    if responsive_probe.find_chrome() is None:
+        pytest.skip("headless Chrome is not installed (set DASH_CHROME)")
+    spec = _spec(go)
+    if mode == "saved":
+        page = tp._standalone_page(spec)[2]
+    else:
+        from bokeh.embed import file_html
+        from bokeh.resources import INLINE
+        page = file_html(tp._served(spec)[0], INLINE, "served")
+    mp = pytest.MonkeyPatch()
+    mp.setattr(responsive_probe, "PROBE_JS", _ROOM_JS)
+    try:
+        got = responsive_probe.measure_many(page, _WIDTHS)
+    finally:
+        mp.undo()
+    out = {}
+    for w in _WIDTHS:
+        assert len(got[w]["plots"]) == 1, got[w]
+        out[w] = dict(got[w]["plots"][0], errors=got[w]["E"])
+    return out
 
 
 # ---------------------------------------------------------------------------
