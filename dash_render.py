@@ -32242,6 +32242,14 @@ def _dash_width_scale(anchor, models, nominal_w, ref_in=4.0, grid=None):
             if isinstance(_ex, dict) and _e[1] in _ex and _e[3] == "int":
                 _e[2] = float(_ex[_e[1]][0])
                 _e[4:] = [float(_ex[_e[1]][1])]
+        # ... and those no table gives (the left strip's spacer width).
+        _have = {(id(_e[0]), _e[1]) for _e in entries}
+        for _m in sorted((x for x in _dash_refs(grid) if isinstance(
+                getattr(x, "_dash_ws_exact", None), dict)),
+                key=lambda x: str(x.id)):
+            for _p, (_b, _l) in sorted(_m._dash_ws_exact.items()):
+                if (id(_m), _p) not in _have:
+                    entries.append([_m, _p, float(_b), "int", float(_l)])
     plots = []
     for root in models:
         plots += [m for m in _dash_refs(root) if isinstance(m, Plot)
@@ -45002,8 +45010,15 @@ const region = (ref, labels) => {
          && nm !== "dash_by_ruler") || k.el == null) { continue; }
     const b = k.el.getBoundingClientRect();
     if (!(b.width > 0) || !(b.height > 0)) { continue; }
-    p = p == null ? {L: b.left, R: b.right, T: b.top, B: b.bottom}
-      : {L: Math.min(p.L, b.left), R: Math.max(p.R, b.right),
+    // D80 batch 9: an outer y axis cell drawing a strip at 8-10 o'clock
+    // reaches left over the y title's cell; the box starts at its column.
+    let bl = b.left;
+    if (nm.startsWith("dash_by_yaxis_")) {
+      const ml = parseFloat(getComputedStyle(k.el).marginLeft);
+      if (ml < 0) { bl -= ml; }
+    }
+    p = p == null ? {L: bl, R: b.right, T: b.top, B: b.bottom}
+      : {L: Math.min(p.L, bl), R: Math.max(p.R, b.right),
          T: Math.min(p.T, b.top), B: Math.max(p.B, b.bottom)};
   }
   if (p == null) { return null; }
@@ -62872,9 +62887,17 @@ def _dash_layout_cell(name, figures, facet_map, kpi_divs, gopts_of,
             for _ch in list(grid.children):
                 if id(_ch[0]) not in _own:
                     _dash_apply_scale(_ch[0], _bys, keep=_own)
+        # D80 batch 9: the first column's strips at 8-10 o'clock left of
+        # the outer y axis, as twoway draws them.
+        _hosted = bool(not _comb and _dash_by_left_strips(
+            grid.children, (side or {}).get("hook"), _half, m))
         # D86 (S3 batch 4): the shared y title at twoway's place and gap,
         # from the cells' final sizes.
-        _dash_by_ytitle_room(grid.children, _lb, m)
+        # Hosted, the strip follows twoway's unrounded margin past the
+        # title's box (Y12: 339.36 of 5400); the labels' place, measured
+        # with the whole px (D86), keeps them.
+        _dash_by_ytitle_room(grid.children, _half if _hosted else _lb, m,
+                             hosted=_hosted)
         # D80 batch 9: the outer y axis's labels twoway's room from the
         # plot regions.
         _dash_by_yaxis_span(grid.children)
@@ -71468,15 +71491,23 @@ def _dash_by_label_box(fig, scheme, mult=1.0):
             box.major_label_text_alpha = title.text_alpha
         if dash is not None:
             box.bar_line_dash = dash
-        if where == "right":
+        if where in ("left", "right"):
             # D80 batch 4: BokehJS starts a right strip's label at its
             # standoff, whatever its align, so the label is moved back by
             # half its width (twoway's own estimate, _dash_tw_text_em) to
             # stand centred on the strip, as twoway's Y11 labels do;
-            # _dash_by_beside_borders makes room for it.
+            # _dash_by_beside_borders makes room for it.  D80 batch 9: a
+            # left strip's label ends at its standoff, so the same move
+            # centres it (Y12); and as BokehJS draws a right strip's label
+            # 3 px out past its standoff (measured), a left one is drawn
+            # 3 px out too (the width scale's standoff less -3 px), so
+            # both stand alike on their strips.
             est = _dash_tw_text_em(title.text) * font
             box.label_standoff = -int(round((w + est) / 2.0))
             box._dash_beside_est = est
+            if where == "left":
+                box._dash_ws_exact = {"label_standoff": (
+                    float(box.label_standoff), -_DASH_BOKEH_AXIS_PAD_PX)}
         setattr(box, _DASH_GRAPH_TEXT_DONE, True)
         lst = list(getattr(fig, where))
         idx = next(i for i, m in enumerate(lst) if m is title)
@@ -72425,6 +72456,9 @@ def _dash_by_side(figs, graph_opts, scheme, seen=None, key=""):
                                    row[0][1], ax)
         if cell is None:
             continue
+        # D80 batch 9: the panel whose strip at 8-10 o'clock the cell
+        # draws (_dash_by_left_strips).
+        cell._dash_by_row_panel = row[0][1]
         if any(a is ax for a in titles["hidden"]):
             k = next(j for j, a in enumerate(titles["hidden"]) if a is ax)
             titles["restore"][k][0] = False
@@ -72564,7 +72598,20 @@ _DASH_BY_YLABEL_ROOM = (1.0 / 3.0, 0.662)
 _DASH_BOKEH_AXIS_PAD_PX = 3.0
 
 
-def _dash_by_ytitle_room(children, left_px, m):
+def _dash_by_ylabel_room(lab_pt, m):
+    """twoway's room between a by() panel's left margin and its y labels
+    (``_DASH_BY_YLABEL_ROOM``), in nominal px, for labels of *lab_pt*
+    points at by()'s size multiplier *m*."""
+    T = OptionTranslator
+    a, b = _DASH_BY_YLABEL_ROOM
+    try:
+        mm = float(m)
+    except (TypeError, ValueError):
+        mm = 1.0
+    return a * float(lab_pt) * T.PX_PER_PT + b * T.PT_PER_RS * T.PX_PER_PT * mm
+
+
+def _dash_by_ytitle_room(children, left_px, m, hosted=False):
     """by()'s shared y title where twoway draws it, and its gap to the y
     labels (D86, S3 batch 4).  The ``dash_by_ytitle`` cell among
     *children* reaches left by the title's BokehJS ascent less twoway's
@@ -72581,8 +72628,11 @@ def _dash_by_ytitle_room(children, left_px, m):
     twoway's 28.5 .. 56.3 and 101.6.  Cells left of the title (l2title,
     a left legend, a title at 9 o'clock) stack above it, so its reach
     covers none of them.  Run once the grid's cells take their final
-    sizes (by()'s multiplier and scale()).  Returns the title cell, or
-    None."""
+    sizes (by()'s multiplier and scale()).  *hosted* (D80 batch 9): the
+    outer y axis cells draw the first column's label strips at 8-10
+    o'clock, with twoway's room before the labels after them
+    (``_dash_by_left_strips``), so the border holds the margin alone.
+    Returns the title cell, or None."""
     from bokeh.models import Title
     T = OptionTranslator
     kids = [tuple(c) for c in (children or [])]
@@ -72609,14 +72659,10 @@ def _dash_by_ytitle_room(children, left_px, m):
         if lab:
             break
     if lab:
-        a, b = _DASH_BY_YLABEL_ROOM
-        try:
-            mm = float(m)
-        except (TypeError, ValueError):
-            mm = 1.0
-        room += float(left_px) + a * float(lab) * T.PX_PER_PT \
-            + b * T.PT_PER_RS * T.PX_PER_PT * mm
-        pad = _DASH_BOKEH_AXIS_PAD_PX
+        room += float(left_px)
+        if not hosted:
+            room += _dash_by_ylabel_room(lab, m)
+            pad = _DASH_BOKEH_AXIS_PAD_PX
     room = max(0.0, room)
     whole = int(math.floor(room))
     cell.min_border_right = whole
@@ -72644,6 +72690,95 @@ def _dash_by_ytitle_room(children, left_px, m):
     return cell
 
 
+def _dash_by_left_strips(children, hook, left_px, m):
+    """The first column's panel label strips at 8-10 o'clock where twoway
+    draws them, left of the outer y axis (D80 batch 9; by_layout_truth.json
+    Y12: the strip at 339.36 of 5400, the panel margin past the y title's
+    box, then twoway's room before the y labels ending at 529.03, and the
+    plot region at 586.41).  For each outer y axis cell among *children*
+    whose row's panel (``_dash_by_row_panel``) has a left strip, the cell
+    draws a copy of the strip outside its axis, a spacer
+    (``dash_by_label_room``) of twoway's room before the labels
+    (``_dash_by_ylabel_room`` at by()'s multiplier *m*, less BokehJS's 3 px
+    after the labels, drawn by the width scale from ``_dash_ws_exact``)
+    between them; the panel's own strip is hidden there and shown by the
+    stacked view (*hook*, ``_DASH_BY_STACK_JS``), where each panel draws
+    its own axis.  The cell reaches over the y title's cell by the label's
+    reach past the strip (its standoff, twoway's estimate of its width,
+    the label's 3 px out and BokehJS's 3 px after it), its canvas clear, and into its panel's column by the
+    margin *left_px* and the strip, which the panel's border holds
+    (``_dash_by_beside_borders``).  Lengths are nominal px at the width
+    scale (``--dash-by-k``).  Returns the cells changed."""
+    from bokeh.models import ColorBar, FixedTicker, LinearColorMapper
+    T = OptionTranslator
+    skip = {"color_mapper", "ticker", "js_property_callbacks",
+            "js_event_callbacks", "subscribed_events", "syncable"}
+    out = []
+    for c in children or ():
+        cell = c[0]
+        if not str(getattr(cell, "name", "") or "").startswith(
+                "dash_by_yaxis_"):
+            continue
+        panel = getattr(cell, "_dash_by_row_panel", None)
+        box = next((x for x in (getattr(panel, "left", None) or ())
+                    if isinstance(x, ColorBar)
+                    and x.name == "dash_by_label_box" and x.visible
+                    and getattr(x, "_dash_beside_est", None) is not None),
+                   None) if panel is not None else None
+        axes = [a for a in (cell.left or ()) if not isinstance(a, ColorBar)]
+        if box is None or not axes:
+            continue
+        try:
+            lab = T.css_to_pt(axes[0].major_label_text_font_size)
+        except Exception:  # noqa: BLE001
+            lab = None
+        room = _dash_by_ylabel_room(lab, m) if lab else 0.0
+        kw = {k: v for k, v in box.properties_with_values(
+            include_defaults=False).items() if k not in skip}
+        cm = box.color_mapper
+        copy = ColorBar(**kw, color_mapper=LinearColorMapper(
+            palette=list(cm.palette), low=cm.low, high=cm.high),
+            ticker=FixedTicker(ticks=list(box.ticker.ticks)))
+        copy._dash_beside_est = box._dash_beside_est
+        if getattr(box, "_dash_ws_exact", None):
+            copy._dash_ws_exact = dict(box._dash_ws_exact)
+        setattr(copy, _DASH_GRAPH_TEXT_DONE, True)
+        spacer = ColorBar(
+            name="dash_by_label_room", orientation="vertical", padding=0,
+            margin=0, width=max(1, int(round(room))),
+            color_mapper=LinearColorMapper(palette=["#ffffff"], low=0,
+                                           high=1),
+            scale_alpha=0.0, bar_line_color=None, border_line_color=None,
+            background_fill_alpha=0, major_tick_line_color=None,
+            minor_tick_line_color=None, ticker=FixedTicker(ticks=[]),
+            label_standoff=0)
+        spacer._dash_ws_exact = {"width": (room, _DASH_BOKEH_AXIS_PAD_PX)}
+        setattr(spacer, _DASH_GRAPH_TEXT_DONE, True)
+        cell.left = [axes[0], spacer, copy] + [
+            x for x in cell.left if x is not axes[0]]
+        cell.border_fill_alpha = 0.0
+        cell.background_fill_alpha = 0.0
+        box.visible = False
+        reach = max(0.0, float(box.label_standoff)
+                    + float(box._dash_beside_est))
+        cell.styles = {
+            **dict(cell.styles or {}),
+            # BokehJS's 3 px after the label and the label's 3 px out.
+            "margin-left": "calc(-%.4gpx * var(--dash-by-k, 1) - %gpx)"
+            % (reach, 2.0 * _DASH_BOKEH_AXIS_PAD_PX),
+            "margin-right": "calc(-%.4gpx * var(--dash-by-k, 1))"
+            % (float(left_px) + float(box.width))}
+        if hook is not None:
+            args = dict(hook.args)
+            rest = json.loads(args.get("labels_json") or "[]")
+            args["axes"] = list(args.get("axes") or []) + [box]
+            args["labels_json"] = json.dumps(
+                rest + [[False, None, None, True]], allow_nan=False)
+            hook.args = args
+        out.append(cell)
+    return out
+
+
 def _dash_by_beside_borders(children):
     """Room for by()'s panel labels at 2-4 o'clock as twoway draws them
     (D80 batch 4; by_layout_truth.json Y11 against Y11d): each strip
@@ -72666,32 +72801,43 @@ def _dash_by_beside_borders(children):
     for c in kids:
         if str(getattr(c[0], "name", "") or "").startswith("dash_by_"):
             continue
-        for m in list(getattr(c[0], "right", None) or ()):
-            if isinstance(m, ColorBar) and m.name == "dash_by_label_box" \
-                    and getattr(m, "_dash_beside_est", None) is not None:
-                boxed.append((c, m))
+        for side in ("right", "left"):
+            m = next((m for m in list(getattr(c[0], side, None) or ())
+                      if isinstance(m, ColorBar)
+                      and m.name == "dash_by_label_box"
+                      and getattr(m, "_dash_beside_est", None) is not None),
+                     None)
+            if m is not None:
+                boxed.append((c, m, side))
                 break
     if not boxed:
         return 0
+    # D80 batch 9: at 8-10 o'clock the same on the panels' left (Y12):
+    # the reach is into the column to the left, each panel over the one
+    # to its left.
+    side = boxed[0][2]
+    near, far = (("min_border_right", "min_border_left") if side == "right"
+                 else ("min_border_left", "min_border_right"))
     need, room = 0.0, None
-    for c, m in boxed:
-        r0 = int(getattr(c[0], "min_border_right", 0) or 0)
+    for c, m, _s in boxed:
+        r0 = int(getattr(c[0], near, 0) or 0)
         # BokehJS's room for the strip's label: its standoff, its width
         # and 3 px, less the strip and the by() margin already there.
         need = max(need, float(m.label_standoff) + float(m._dash_beside_est)
                    + 3.0 - r0)
-        lb = int(getattr(c[0], "min_border_left", 0) or 0) - 1
+        lb = int(getattr(c[0], far, 0) or 0) - 1
         room = lb if room is None else min(room, lb)
     x = max(0, min(int(math.ceil(need)), room))
     top = max(int(c[2]) for c in kids) + 2
-    for c, m in boxed:
-        c[0].min_border_right = int(getattr(c[0], "min_border_right", 0)
-                                    or 0) + int(m.width) + x
-        st = {**dict(c[0].styles or {}), "z-index": str(top - int(c[2]))}
+    for c, m, _s in boxed:
+        setattr(c[0], near, int(getattr(c[0], near, 0) or 0)
+                + int(m.width) + x)
+        z = top - int(c[2]) if side == "right" else int(c[2]) + 1
+        st = {**dict(c[0].styles or {}), "z-index": str(z)}
         if x > 0:
             # The host is no wider than its column (Bokeh's max-width
             # rule), so the reach is a width as well as a margin.
-            st["margin-right"] = "calc(-%dpx * var(--dash-by-k, 1))" % x
+            st["margin-" + side] = "calc(-%dpx * var(--dash-by-k, 1))" % x
             st["width"] = "calc(100%% + %dpx * var(--dash-by-k, 1))" % x
             st["max-width"] = "none"
         c[0].styles = st
@@ -86470,7 +86616,8 @@ class ServerAppBuilder:
                          "_dash_by_label_inside",
                          "_dash_by_side", "_dash_by_side_grid",
                          "_dash_by_ruler_column", "_dash_by_panel_borders",
-                         "_dash_by_ytitle_room",
+                         "_dash_by_ytitle_room", "_dash_by_ylabel_room",
+                         "_dash_by_left_strips",
                          "_dash_by_beside_borders", "_dash_by_row_gaps",
                          "_dash_by_stack_hook", "_dash_by_stack_hooks",
                          "_dash_walked", "_dash_refs",

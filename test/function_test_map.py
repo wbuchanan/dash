@@ -716,6 +716,8 @@ FUNCTIONS = {
  '_dash_by_ytitle_room': 'test/test_by_layout.py::TestTheYTitleRoom::test_the_lengths',
  '_dash_by_tw_span': 'test/test_by_layout.py::TestTheOuterAxisSpan::test_the_span',
  '_dash_by_yaxis_span': 'test/test_by_layout.py::TestTheOuterAxisSpan::test_the_standoff',
+ '_dash_by_left_strips': 'test/test_by_layout.py::TestBeside::test_room_beside_left',
+ '_dash_by_ylabel_room': 'test/test_by_layout.py::TestTheOuterAxisSpan::test_the_label_room',
  '_dash_by_row_gaps': 'test/test_figure_geometry.py::TestGraphRegion::test_the_panel_borders_and_row_gaps',
  '_dash_width_scale_entries': 'test/test_figure_geometry.py::TestOnePicture::test_entries',
  '_dash_axis_pad_less': 'test/test_figure_geometry.py::TestAxisPadLess::test_the_entries',

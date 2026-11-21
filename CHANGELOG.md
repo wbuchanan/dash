@@ -1358,6 +1358,12 @@ and now matches Stata.
   rather than 13 and 14 whole px, and the stacked view's one-pixel ruler
   no longer narrows the panels; each plot region was about 3 px narrower
   than twoway's.
+- Fixed (D80 batch 9): `by()` panel labels at 8, 9 and 10 o'clock are
+  centred on their strips, every plot region keeps twoway's width, and the
+  first column's strip is drawn left of the shared y axis's labels, as
+  twoway draws them; the labels sat left of their strips, the plot
+  regions were narrower and unequal, and the first strip was between the
+  y axis and its plot region.
 
 ### New in WP-51
 

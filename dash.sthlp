@@ -4743,8 +4743,9 @@ The graph's own {cmd:subtitle(, fcolor() lcolor() nobox)} restyle every
 panel label's box, and its {cmd:position()} and {cmd:ring()} place every
 label as {cmd:twoway} does: above the plot region at 12, 11 and 1 o'clock,
 below it at 6, 7 and 5, beside it at 2, 3 and 4 (right) and 8, 9 and 10
-(left), in a narrow upright box as tall as the region, the label across
-its middle, and, with
+(left; the first column's box left of the shared y axis's labels), in a
+narrow upright box as tall as the region, the label across its middle,
+and, with
 {cmd:ring(0)}, inside the region, which takes the label box's fill, at its
 bottom; {cmd:by()}'s {cmd:subtitle()} is the overall subtitle.
 Each panel's plot-region margin is {cmd:twoway}'s, times the panels' size

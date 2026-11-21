@@ -378,6 +378,93 @@ class TestBeside:
             c[0], "name", "")).startswith("dash_by_yaxis_")]
         assert int(ax.styles["z-index"]) > max(z for _c, z in zs)
 
+    def test_room_beside_left(self, mode):
+        """D80 batch 9 (_dash_by_beside_borders, _dash_by_left_strips): at
+        9 o'clock each label is moved back by half twoway's estimate of
+        its width and drawn 3 px out, each panel's left border is its
+        by() margin, the strip and one reach X more, its host reaching X
+        into the column to its left, each panel over the one to its left;
+        the first column's strip is hidden on the panel (the stacked view
+        shows it) and drawn by the row's outer y axis cell outside its
+        axis, twoway's room before the labels between them, the cell
+        clear, reaching over the y title's cell by the label's reach and
+        into its panel by the margin and the strip, and the y title's
+        border holds the margin alone."""
+        import json as _json
+        from bokeh.models import ColorBar, CustomJS
+        grid, _r, _n = _built(mode, {"by": "foreign",
+                                     "subtitle": ", position(9)"})
+        plain, _r, _n = _built(mode, {"by": "foreign"})
+        (base,) = {p.min_border_left for p in tk._panels(plain)}
+        kids = {id(c[0]): c for c in grid.children}
+        reach, zs, boxes = set(), [], []
+        for p in tk._panels(grid):
+            side, box = _strip(p)
+            assert side == "left"
+            font = float(str(box.major_label_text_font_size).rstrip("px"))
+            est = dr._dash_tw_text_em(box.major_label_overrides[0.5]) * font
+            assert box.label_standoff == -int(round((box.width + est) / 2.0))
+            assert box._dash_ws_exact == {"label_standoff": (
+                float(box.label_standoff), -dr._DASH_BOKEH_AXIS_PAD_PX)}
+            x = p.min_border_left - base - box.width
+            reach.add(x)
+            st = dict(p.styles)
+            assert st["margin-left"] == \
+                "calc(-%dpx * var(--dash-by-k, 1))" % x, st
+            assert st["max-width"] == "none" and "calc(100% +" in st["width"]
+            assert 0 < x < p.min_border_right, (x, p.min_border_right)
+            zs.append((int(kids[id(p)][2]), int(st["z-index"])))
+            boxes.append(box)
+        assert len(reach) == 1
+        # Left to right, each panel over the one before it.
+        assert [z for _c, z in sorted(zs)] == sorted(z for _c, z in zs)
+        first, second = boxes
+        assert first.visible is False and second.visible is True
+        (cell,) = [c[0] for c in grid.children if str(getattr(
+            c[0], "name", "")).startswith("dash_by_yaxis_")]
+        ax, spacer, copy = cell.left
+        assert type(ax).__name__ == "LinearAxis"
+        assert isinstance(spacer, ColorBar) and \
+            spacer.name == "dash_by_label_room"
+        assert isinstance(copy, ColorBar) and copy.visible and \
+            copy.name == "dash_by_label_box"
+        assert copy.major_label_overrides == first.major_label_overrides
+        assert copy.label_standoff == first.label_standoff
+        assert copy.width == first.width
+        lab = dr.OptionTranslator.css_to_pt(ax.major_label_text_font_size)
+        m = float(lab) / 10.0   # stcolor's tick labels, 10 pt at size 1
+        room = dr._dash_by_ylabel_room(lab, m)
+        assert spacer._dash_ws_exact == {"width": (
+            pytest.approx(room), dr._DASH_BOKEH_AXIS_PAD_PX)}
+        assert cell.border_fill_alpha == 0 and \
+            cell.background_fill_alpha == 0
+        half = dr._dash_by_spacing(tk._panels(grid)[0], {},
+                                   exact=True)[1] / 2.0
+        assert cell.styles["margin-right"] == \
+            "calc(-%.4gpx * var(--dash-by-k, 1))" % (half + first.width)
+        assert cell.styles["margin-left"] == \
+            "calc(-%.4gpx * var(--dash-by-k, 1) - %gpx)" % (
+                first.label_standoff + first._dash_beside_est,
+                2 * dr._DASH_BOKEH_AXIS_PAD_PX)
+        assert int(cell.styles["z-index"]) > max(z for _c, z in zs)
+        hook = tk._panels(grid)[0]._dash_by_side["hook"]
+        assert hook.name == "dash_by_stack"
+        assert hook.args["axes"][-1] is first
+        assert _json.loads(hook.args["labels_json"])[-1] == \
+            [False, None, None, True]
+        yt = tk._cell(grid, "dash_by_ytitle")[0]
+        assert yt.styles["margin-right"].endswith(" - 0px)")
+        # The width scale draws the spacer and the labels' standoffs.
+        cbs = [c for m_ in grid.references() for cbl in getattr(
+            m_, "js_property_callbacks", {}).values() for c in cbl
+            if isinstance(c, CustomJS) and c.code == dr._DASH_WIDTH_SCALE_JS]
+        got = {(id(e[0]), e[1]): e[2:] for e in cbs[0].args["entries"]}
+        assert got[(id(spacer), "width")] == [
+            pytest.approx(room), "int", dr._DASH_BOKEH_AXIS_PAD_PX]
+        for b in (copy, second):
+            assert got[(id(b), "label_standoff")] == [
+                float(b.label_standoff), "int", -dr._DASH_BOKEH_AXIS_PAD_PX]
+
     def test_title_beside(self, mode):
         for pos, name, where in (("3", "dash_by_rtext", "right"),
                                  ("9", "dash_by_ltext", "left")):
@@ -564,7 +651,9 @@ function canv(root, out) { for (const el of root.querySelectorAll('*')) {
     if (el.shadowRoot) canv(el.shadowRoot, out);
     if (el.tagName === 'CANVAS') out.push(el); } return out; }
 function ink(reg, skip) {
-  const out = {n: 0, x0: 1e9, x1: -1e9};
+  // A column inked through the band's whole height is a line (an axis),
+  // not text: left out.
+  const out = {n: 0, x0: 1e9, x1: -1e9}, cols = new Map();
   for (const c of canv(document, [])) {
     if (skip.has(c)) continue;
     const r = c.getBoundingClientRect();
@@ -582,9 +671,15 @@ function ink(reg, skip) {
       const i = ((y - y0) * (x1 - x0) + (x - x0)) * 4;
       if (d[i + 3] > 200 && d[i] < 60 && d[i + 1] < 60 && d[i + 2] < 60) {
         const px = r.left + x / sc;
-        out.n++; out.x0 = Math.min(out.x0, px); out.x1 = Math.max(out.x1, px + 1 / sc);
+        const k = Math.round(px * 4);
+        const e = cols.get(k) || {px, w: 1 / sc, n: 0, rows: (y1 - y0)};
+        e.n++; cols.set(k, e);
       }
     }
+  }
+  for (const e of cols.values()) {
+    if (e.n >= 0.9 * e.rows) continue;
+    out.n += e.n; out.x0 = Math.min(out.x0, e.px); out.x1 = Math.max(out.x1, e.px + e.w);
   }
   return out;
 }
@@ -694,6 +789,83 @@ def test_panels_start_and_end_as_twoway(mode, pid):
             if max(abs(f[0] - want[0]), abs(f[2] - want[1])) > 1.5:
                 bad.append("%d px: frame %.2f .. %.2f, twoway's %.2f .. %.2f"
                            % (w, f[0], f[2], want[0], want[1]))
+    assert not bad, bad
+
+
+@pytest.mark.release
+@pytest.mark.parametrize("mode", _MODES)
+def test_left_strips_as_twoway(mode):
+    """BUGS.md "by() panel labels at 8-10 o'clock sit left of their
+    strips, the plot regions are narrower and unequal, and the first
+    panel's strip is inside the y axis" (D80 batch 9).  twoway's
+    scatter mpg weight, subtitle(, position(9)) by(foreign)
+    (by_layout_truth.json Y12, 5400 x 3240) draws both plot regions
+    2163.54 units wide (from 586.41 and 3009.66), the first panel's strip
+    (33.07 wide) at x 339.36, the panel margin past the y title's box and
+    left of the y labels (ending 529.03), the second's against its
+    region's left edge, each label centred on its strip (Domestic at
+    355.89, Foreign at 2993.12).  At 1400 px dash's frames start within
+    1.5 px of twoway's and are its width within 2 px, each bar is at
+    twoway's place and width within 1.5 px (the first, placed past its
+    label's estimated reach, 2.5 px) and drawn by the outer y axis cell,
+    left of the y labels, and each label's ink is centred on its bar within 2 px; at
+    375 px (one column) each panel draws its own strip, and the page has
+    no sideways scroll (before, at 1400 px: frames 472 and 494 px, both
+    bars against their frames, the labels ending at their middles)."""
+    _skip_before_bokeh_39()
+    p = _probe("Y12")
+    regs = _tw_regions("Y12")
+    strips = sorted((r for r in p["rects"] if r["fill"] == "#f0f0f0"),
+                    key=lambda r: r["x"])
+    labs = [t for t in p["texts"] if t.get("anchor") == "end"]
+    assert len(regs) == 2 and len(strips) == 2
+    assert strips[0]["x"] + strips[0]["w"] < min(t["x"] for t in labs) \
+        - 100 < regs[0]["x"]
+    assert abs(strips[1]["x"] + strips[1]["w"] - regs[1]["x"]) < 0.5
+    for st, t in zip(strips, ("Domestic", "Foreign")):
+        (x,) = [q["x"] for q in p["texts"] if q["t"] == t]
+        assert abs(st["x"] + st["w"] / 2.0 - x) < 0.5
+    got = _strips_measured(mode, {"by": "foreign",
+                                  "subtitle": ", position(9)"}, (1400, 375))
+    st = got[1400]
+    g0 = st["graph"][0]
+    s = (st["graph"][2] - g0) / p["canvas"]["w"]
+    bad = []
+    frames = _dash_frames(st)
+    bars = sorted(st["strips"], key=lambda q: q["bar"][0])
+    if len(frames) != 2 or len(bars) != 2:
+        bad.append("frames %s, strips %s" % (frames, bars))
+    else:
+        widths = [f[2] - f[0] for f in frames]
+        if max(widths) - min(widths) > 1:
+            bad.append("frames %s unequal" % widths)
+        for f, r in zip(frames, regs):
+            if abs(f[0] - (g0 + r["x"] * s)) > 1.5 or \
+                    abs(f[2] - f[0] - r["w"] * s) > 2:
+                bad.append("frame %.1f .. %.1f, twoway's %.1f, %.1f wide"
+                           % (f[0], f[2], g0 + r["x"] * s, r["w"] * s))
+        for i, (q, sp) in enumerate(zip(bars, strips)):
+            b = q["bar"]
+            want = (g0 + sp["x"] * s, g0 + (sp["x"] + sp["w"]) * s)
+            # The first strip stands past its label's reach left of it,
+            # which is twoway's estimate of the label's width
+            # (_dash_tw_text_em; "Domestic" 116.8 px where BokehJS's
+            # Helvetica draws 114.0): 2.5 px, the second 1.5 px.
+            if max(abs(b[0] - want[0]), abs(b[2] - want[1])) > \
+                    (2.5 if i == 0 else 1.5):
+                bad.append("bar %.1f .. %.1f, twoway's %.1f .. %.1f"
+                           % (b[0], b[2], want[0], want[1]))
+            mid, ink = (b[0] + b[2]) / 2.0, q["ink"]
+            if not ink["n"] or abs((ink["x0"] + ink["x1"]) / 2.0 - mid) > 2:
+                bad.append("label ink %s, bar centre %.1f" % (ink, mid))
+        if bars[0]["host"] != "dash_by_yaxis_0":
+            bad.append("the first strip drawn by %r, not the outer y axis"
+                       % bars[0]["host"])
+    narrow = got[375]
+    if narrow["sw"] > 375 or sorted(q["host"] for q in narrow["strips"]) \
+            != ["", ""]:
+        bad.append("375 px: scroll width %s, strips %s" % (
+            narrow["sw"], [q["host"] for q in narrow["strips"]]))
     assert not bad, bad
 
 
@@ -997,6 +1169,14 @@ class TestTheOuterAxisSpan:
         bare = Plot(name="dash_by_yaxis_1")
         bare.add_layout(self._axis(), "left")
         assert dr._dash_by_yaxis_span([(bare, 1, 1)]) == []
+
+    def test_the_label_room(self):
+        T = dr.OptionTranslator
+        a, b = dr._DASH_BY_YLABEL_ROOM
+        assert dr._dash_by_ylabel_room(8.5, 0.85) == pytest.approx(
+            a * 8.5 * T.PX_PER_PT + b * T.PT_PER_RS * T.PX_PER_PT * 0.85)
+        assert dr._dash_by_ylabel_room(8.5, "x") == pytest.approx(
+            a * 8.5 * T.PX_PER_PT + b * T.PT_PER_RS * T.PX_PER_PT)
 
     def test_exact_spacing(self):
         fig = type("F", (), {"_dash_by_indiv": (3.5, 3.5, 1.2, 1.2)})()
