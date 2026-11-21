@@ -11,8 +11,10 @@ An example whose dataset the offline cache lacks is run in no chunk; each
 such dataset is named once (DECISIONS A-26).
 
 The Chrome half opens every saved page in one headless Chrome held over
-DevTools, sizes a lone figure to twoway's size (anything else is exported at
-its natural size and letterboxed into twoway's box), exports Bokeh's own SVG,
+DevTools, sizes a lone figure's graph region box (the figure inside its
+margin; a figure with no box itself) to twoway's size (anything else is
+exported at its natural size and letterboxed into twoway's box), exports
+Bokeh's own SVG,
 dumps the drawn views, normalises the SVG and writes <run>/dash/<id>.svg and
 <run>/dash/<id>.view.json, then adds their fields to <run>/dash.jsonl.
 """
@@ -276,44 +278,75 @@ def run_stata(run_dir, jobs=3, timeout=1800, only=None):
 
 #: (W, H) => {lone, tex}: finds the page's lone figure (the one root that is
 #: a Plot, or a column/row/GridBox holding only one, through its graph
-#: region box), fixes it and every
-#: root at W x H (D-33-04.c), and keeps the model to export in
-#: window.__dashCorpusTarget (the first root when there is no lone figure).
+#: region box), fixes every root at W x H (D-33-04.c), and keeps the model
+#: to export in window.__dashCorpusTarget (the first root when there is no
+#: lone figure).  BUGS.md "The corpus export draws a lone figure at
+#: twoway's whole canvas inside its graph margin" (S3 batch 13): a figure
+#: inside its graph region box (WP-45 GW-6's margin round it) is laid out
+#: as its page lays it out at W x H -- the box is fixed at W x H outside
+#: (its CSS padding, the graph margin, inside it), the figure fills what
+#: the margin leaves, and the box is exported; a figure with no box is
+#: fixed at W x H itself.
 #: WP-42 CV-3 (TR-42-03.3): a figure with its colour key -- a row or
 #: column tagged dash_key_row holding the figure and a Plot tagged
-#: dash_key_cell -- is a lone figure too: the wrapper is fixed at W x H,
-#: the figure at what the key cell leaves, the cell at the figure's other
-#: side, and the wrapper is exported.
+#: dash_key_cell -- is a lone figure too: in its box the row fills what
+#: the margin leaves, the figure what the key cell leaves and the cell
+#: the row's other side; with no box the row is fixed at W x H, the figure
+#: at what the key cell leaves (W - cell.width), and the row is exported.
 SIZE_JS = r"""(W, H) => {
   const doc = Bokeh.documents[0];
   const roots = doc.roots();
   const isPlot = (m) => !!m && m.x_range !== undefined && m.renderers !== undefined
     && m.toolbar !== undefined;
-  // Through one container holding only it, and the graph region box
-  // (GW-6's margin, a column of its own round the figure) inside it.
+  // Through containers holding only it (a toolbar's grid, a cell that
+  // scrolls sideways), and the graph region box inside them.
   const keyed = (m) => !!m && (m.tags || []).includes("dash_key_row")
     && m.children && m.children.length === 2
     && m.children.filter((k) => isPlot(k)).length === 2
     && m.children.filter((k) => (k.tags || []).includes("dash_key_cell")).length === 1;
+  let box = null;
   const unwrap = (m, depth = 0) => {
     if (isPlot(m) || keyed(m)) return m;
     const kids = m && m.children;
-    if (depth < 2 && kids && kids.length === 1) {
+    if (depth < 3 && kids && kids.length === 1) {
+      if ((m.tags || []).includes("dash_graph_region")) box = m;
       const k = Array.isArray(kids[0]) ? kids[0][0] : kids[0];
       return unwrap(k, depth + 1);
     }
     return null;
   };
   const fig = roots.length === 1 ? unwrap(roots[0]) : null;
+  if (!fig) box = null;
   let tex = !!document.querySelector("mjx-container");
   for (const m of doc.all_models) if (m && m.type === "TeX") tex = true;
-  if (fig && keyed(fig)) {
+  const free = (m) => { m.min_height = null; m.max_height = null; m.aspect_ratio = null; };
+  if (fig) {
     for (const r of roots) { r.sizing_mode = "fixed"; r.width = W; r.height = H; }
+  }
+  if (fig && box) {
+    // W x H outside, the padding inside (a figure at its xsize()/ysize()
+    // box has a content-box box round it, its padding in px).
+    const st = Object.assign({}, box.styles || {});
+    if (st["box-sizing"] !== "border-box") {
+      st["box-sizing"] = "border-box";
+      box.styles = st;
+    }
+    box.sizing_mode = "fixed"; box.width = W; box.height = H;
+    if (keyed(fig)) {
+      const cell = fig.children.find((k) => (k.tags || []).includes("dash_key_cell"));
+      const f = fig.children.find((k) => k !== cell);
+      fig.sizing_mode = "stretch_both";
+      free(f); f.sizing_mode = "stretch_both";
+      cell.sizing_mode = fig.type === "Row" ? "stretch_height" : "stretch_width";
+    } else {
+      free(fig); fig.sizing_mode = "stretch_both";
+    }
+  } else if (fig && keyed(fig)) {
     const cell = fig.children.find((k) => (k.tags || []).includes("dash_key_cell"));
     const f = fig.children.find((k) => k !== cell);
     const across = fig.type === "Row";
     fig.sizing_mode = "fixed"; fig.width = W; fig.height = H;
-    f.min_height = null; f.max_height = null; f.aspect_ratio = null;
+    free(f);
     f.sizing_mode = "fixed";
     if (across) {
       f.width = Math.max(1, W - cell.width); f.height = H; cell.height = H;
@@ -321,11 +354,10 @@ SIZE_JS = r"""(W, H) => {
       f.width = W; f.height = Math.max(1, H - cell.height);
     }
   } else if (fig) {
-    for (const r of roots) { r.sizing_mode = "fixed"; r.width = W; r.height = H; }
-    fig.min_height = null; fig.max_height = null; fig.aspect_ratio = null;
+    free(fig);
     fig.sizing_mode = "fixed"; fig.width = W; fig.height = H;
   }
-  window.__dashCorpusTarget = fig || roots[0];
+  window.__dashCorpusTarget = box || fig || roots[0];
   return {lone: !!fig, tex: tex};
 }"""
 
@@ -337,12 +369,26 @@ EXPORT_JS = r"""async () => {
   return layer.ctx.get_serialized_svg(true);
 }"""
 
-#: () => JSON text {"figures": [...]} of TR-33-04.2; never throws.
+#: () => JSON text {"figures": [...], "page": [w, h]} of TR-33-04.2; never
+#: throws.  S3 batch 13: "page" is the exported view's size (the SVG's),
+#: and each figure's "at" where it sits on it -- its bbox offsets summed up
+#: to the exported view, as the export places each child at its bbox
+#: offset in its parent ("bbox" stays the offset in its own parent).
 DUMP_JS = r"""() => {
   const safe = (f, d = null) => { try { const v = f(); return v === undefined ? d : v; }
                                   catch (e) { return d; } };
   const r1 = (x) => typeof x === "number" ? Math.round(x * 10) / 10 : null;
   const box = (b) => b ? [r1(b.x), r1(b.y), r1(b.width), r1(b.height)] : null;
+  const target = safe(() => Bokeh.index.find_one(
+    window.__dashCorpusTarget || Bokeh.documents[0].roots()[0]));
+  const at = (v) => safe(() => {
+    let x = 0, y = 0;
+    for (let q = v; q !== target; q = q.parent) {
+      if (q == null || q.parent == null) return null;
+      x += q.bbox.x; y += q.bbox.y;
+    }
+    return [r1(x), r1(y)];
+  });
   const kidsOf = (v) => {
     const out = [];
     for (const k of ["child_views", "renderer_views", "axis_views"]) {
@@ -501,7 +547,7 @@ DUMP_JS = r"""() => {
           for (const it of (safe(() => l.items) || []))
             legend.push({label: safe(() => textOf(it.label)),
                          glyphs: safe(() => it.renderers.map((r) => r.glyph.type)) || []});
-    return {id: safe(() => pm.id), bbox: safe(() => box(pv.bbox)),
+    return {id: safe(() => pm.id), bbox: safe(() => box(pv.bbox)), at: at(pv),
             frame: safe(() => box(pv.frame.bbox)), axes: axes, titles: titles,
             legend: legend, renderers: renderers};
   };
@@ -514,7 +560,8 @@ DUMP_JS = r"""() => {
     for (const k of kidsOf(v)) walk(k);
   };
   for (const v of (safe(() => Object.values(Bokeh.index)) || [])) walk(v);
-  return JSON.stringify({figures: figures});
+  const page = safe(() => target ? [r1(target.bbox.width), r1(target.bbox.height)] : null);
+  return JSON.stringify({figures: figures, page: page});
 }"""
 
 

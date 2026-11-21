@@ -889,19 +889,35 @@ def _is_marker(r):
     return not names or any(n not in LINE_MARKERS for n in names)
 
 
-def _dash_sizes(out, f, figs, svg_path):
+def _pair(v):
+    """v as two numbers, else None."""
+    if isinstance(v, (list, tuple)) and len(v) == 2 and \
+            all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in v):
+        return v
+    return None
+
+
+def _dash_sizes(out, f, figs, svg_path, page=None):
     """D49: text size, outer insets, marker size and line width of figure f,
-    each relative to the page the figures fill."""
-    boxes = [g.get("bbox") for g in figs if g.get("bbox") and len(g["bbox"]) == 4]
-    if not boxes:
-        return
-    pw = max(b[0] + b[2] for b in boxes)
-    ph = max(b[1] + b[3] for b in boxes)
+    each relative to the exported page: the dump's *page* (the exported
+    view's size, S3 batch 13) with f's place on it ("at"), else (an older
+    dump) the page the figures' boxes fill."""
     bb, fr = f.get("bbox"), f.get("frame")
+    page, at = _pair(page), _pair(f.get("at"))
+    if page and at and bb and min(page) > 0:
+        pw, ph = page
+        ox, oy = at
+    else:
+        boxes = [g.get("bbox") for g in figs if g.get("bbox") and len(g["bbox"]) == 4]
+        if not boxes:
+            return
+        pw = max(b[0] + b[2] for b in boxes)
+        ph = max(b[1] + b[3] for b in boxes)
+        ox, oy = (bb[0], bb[1]) if bb else (0, 0)
     if not (pw and ph):
         return
     if bb and fr and len(fr) == 4:
-        fx, fy = bb[0] + fr[0], bb[1] + fr[1]
+        fx, fy = ox + fr[0], oy + fr[1]
         out["insets"] = [round(fx / pw, 4), round(fy / ph, 4),
                          round((pw - fx - fr[2]) / pw, 4), round((ph - fy - fr[3]) / ph, 4)]
     if svg_path is not None:
@@ -1059,7 +1075,7 @@ def dash_geometry(view, svg_path=None):
     fr = f.get("frame")
     if fr and len(fr) == 4 and fr[2] and fr[3]:
         out["frame_aspect"] = fr[2] / fr[3]
-    _dash_sizes(out, f, figs, svg_path)
+    _dash_sizes(out, f, figs, svg_path, (view or {}).get("page"))
     seen, unread, counts, shapes, xs, ys = [], 0, [], set(), [], []
     for r in f.get("renderers") or []:
         if r.get("visible") is False:

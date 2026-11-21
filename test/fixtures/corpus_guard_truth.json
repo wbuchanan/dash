@@ -1,8 +1,8 @@
 {
   "_meta": {
     "born_date": "04 Nov 2026",
-    "dash_commit": "a4e1749170ec36067c48f71e5e9b3a7c642be47a",
-    "extracted": "21 Nov 2026 06:52:28",
+    "dash_commit": "28a5e4bc93c8714a6ef7216041a0d20588aec862",
+    "extracted": "21 Nov 2026 06:54:36",
     "ledger": "test/fixtures/corpus_ledger.json",
     "rules": "test/fixtures/corpus_verdict_rules.json",
     "source": "scripts/extract_corpus_guard_truth.do",
@@ -11,6 +11,7 @@
   "examples": {
     "help-added_text_options-0a48288d": {
       "checks": [
+        "frame_aspect",
         "margins"
       ],
       "first_dash": null,
@@ -42,8 +43,8 @@
         "stripped": []
       },
       "size_matched": true,
-      "ssim": 0.6871,
-      "summary": "margins",
+      "ssim": 0.7977,
+      "summary": "margins, plot region shape",
       "verdict": "Close"
     },
     "help-added_text_options-60798f5e": {
@@ -82,15 +83,12 @@
         "stripped": []
       },
       "size_matched": true,
-      "ssim": 0.7658,
+      "ssim": 0.8494,
       "summary": "margins",
       "verdict": "Close"
     },
     "help-axis_label_options-045ec53a": {
-      "checks": [
-        "frame_aspect",
-        "margins"
-      ],
+      "checks": [],
       "first_dash": null,
       "first_twoway": null,
       "ledger": [],
@@ -120,9 +118,9 @@
         "stripped": []
       },
       "size_matched": true,
-      "ssim": 0.8081,
-      "summary": "margins, plot region shape",
-      "verdict": "Close"
+      "ssim": 0.9021,
+      "summary": "Same",
+      "verdict": "Same"
     },
     "help-axis_label_options-21f6f276": {
       "checks": [
@@ -201,10 +199,7 @@
       "verdict": "Close"
     },
     "help-graph_intro-724684a2": {
-      "checks": [
-        "frame_aspect",
-        "margins"
-      ],
+      "checks": [],
       "first_dash": null,
       "first_twoway": null,
       "ledger": [],
@@ -238,15 +233,12 @@
         ]
       },
       "size_matched": true,
-      "ssim": 0.7612,
-      "summary": "margins, plot region shape",
-      "verdict": "Close"
+      "ssim": 0.8948,
+      "summary": "Same",
+      "verdict": "Same"
     },
     "help-graph_text-a2e86192": {
-      "checks": [
-        "frame_aspect",
-        "margins"
-      ],
+      "checks": [],
       "first_dash": "(note:  dash: graph '': {sup:} or {sub:} around a character with no raised or lowered form in a title, subtitle, note or caption is drawn on the line (help dash, Text in graphs).)",
       "first_twoway": null,
       "ledger": [],
@@ -276,15 +268,12 @@
         "stripped": []
       },
       "size_matched": true,
-      "ssim": 0.836,
-      "summary": "margins, plot region shape",
-      "verdict": "Close"
+      "ssim": 0.9248,
+      "summary": "Same",
+      "verdict": "Same"
     },
     "help-graph_twoway-30a8a3a3": {
-      "checks": [
-        "frame_aspect",
-        "margins"
-      ],
+      "checks": [],
       "first_dash": null,
       "first_twoway": null,
       "ledger": [],
@@ -314,9 +303,9 @@
         "stripped": []
       },
       "size_matched": true,
-      "ssim": 0.7913,
-      "summary": "margins, plot region shape",
-      "verdict": "Close"
+      "ssim": 0.8971,
+      "summary": "Same",
+      "verdict": "Same"
     },
     "help-legend_options-50fe8709": {
       "checks": [
@@ -396,13 +385,12 @@
         "stripped": []
       },
       "size_matched": true,
-      "ssim": 0.7181,
+      "ssim": 0.7773,
       "summary": "margins",
       "verdict": "Close"
     },
     "help-twoway_area-17337f6e": {
       "checks": [
-        "frame_aspect",
         "margins"
       ],
       "first_dash": null,
@@ -434,12 +422,13 @@
         "stripped": []
       },
       "size_matched": true,
-      "ssim": 0.5727,
-      "summary": "margins, plot region shape",
+      "ssim": 0.7312,
+      "summary": "margins",
       "verdict": "Close"
     },
     "help-twoway_bar-129aaf18": {
       "checks": [
+        "frame_aspect",
         "margins"
       ],
       "first_dash": null,
@@ -473,8 +462,8 @@
         "stripped": []
       },
       "size_matched": true,
-      "ssim": 0.5844,
-      "summary": "margins",
+      "ssim": 0.7237,
+      "summary": "margins, plot region shape",
       "verdict": "Close"
     },
     "help-twoway_dot-11245001": {
@@ -510,7 +499,7 @@
         "stripped": []
       },
       "size_matched": true,
-      "ssim": 0.3568,
+      "ssim": 0.5606,
       "summary": "margins",
       "verdict": "Close"
     },
@@ -547,7 +536,7 @@
         "stripped": []
       },
       "size_matched": true,
-      "ssim": 0.7557,
+      "ssim": 0.8473,
       "summary": "margins",
       "verdict": "Close"
     },
@@ -623,7 +612,7 @@
         "stripped": []
       },
       "size_matched": true,
-      "ssim": 0.8186,
+      "ssim": 0.8663,
       "summary": "margins",
       "verdict": "Close"
     },
@@ -697,7 +686,7 @@
         "stripped": []
       },
       "size_matched": true,
-      "ssim": 0.8045,
+      "ssim": 0.8456,
       "summary": "margins",
       "verdict": "Close"
     },
@@ -734,7 +723,7 @@
         "stripped": []
       },
       "size_matched": true,
-      "ssim": 0.7588,
+      "ssim": 0.8736,
       "summary": "margins",
       "verdict": "Close"
     },
@@ -771,7 +760,7 @@
         "stripped": []
       },
       "size_matched": true,
-      "ssim": 0.7606,
+      "ssim": 0.8588,
       "summary": "margins",
       "verdict": "Close"
     },
@@ -810,7 +799,7 @@
         "stripped": []
       },
       "size_matched": true,
-      "ssim": 0.6871,
+      "ssim": 0.8397,
       "summary": "margins",
       "verdict": "Close"
     }

@@ -13,6 +13,7 @@ import json
 import os
 import re
 import sys
+import time
 import warnings
 
 import pytest
@@ -481,6 +482,26 @@ _RENDERER_KEYS = {"glyph", "n", "x", "y", "marker", "fill", "line", "line_width"
                   "fill_alpha", "line_alpha", "visible", "size", "drawn"}
 
 
+#: () => JSON {box: [w, h], figures: [{at, size, frame}]}: the graph region
+#: box and each figure in it as the page lays them out (the figures' places
+#: from the box's corner).
+_OWN_LAYOUT_JS = r"""() => {
+  const views = [];
+  const walk = (v) => { if (!v) return; views.push(v); for (const k of (v.child_views || [])) walk(k); };
+  for (const r of Bokeh.documents[0].roots()) walk(Bokeh.index.find_one(r));
+  const box = views.find((v) => (v.model.tags || []).includes("dash_graph_region"));
+  const b = box.el.getBoundingClientRect();
+  const figs = views.filter((v) => v.frame !== undefined && v.model.renderers !== undefined)
+    .map((v) => {
+      const r = v.el.getBoundingClientRect();
+      const f = v.frame.bbox;
+      return {at: [r.x - b.x, r.y - b.y], size: [r.width, r.height],
+              frame: [f.x, f.y, f.width, f.height]};
+    });
+  return JSON.stringify({box: [b.width, b.height], figures: figs});
+}"""
+
+
 @pytest.mark.release
 @pytest.mark.skipif(responsive_probe.find_chrome() is None,
                     reason="headless Chrome is not installed (set DASH_CHROME)")
@@ -535,6 +556,41 @@ class TestInChrome:
         sizes = [r["size"] for r in rs if r["glyph"] == "Scatter"]
         assert sizes and all(isinstance(z, dict) and z["value"] > 0 for z in sizes), sizes
 
+    @pytest.mark.parametrize("go", [None, {"xsize": "4", "ysize": "4"}],
+                             ids=["stretched", "xsize"])
+    def test_a_lone_figure_at_the_size_its_page_lays_it_out(self, tmp_path, go):
+        """BUGS.md "The corpus export draws a lone figure at twoway's whole
+        canvas inside its graph margin" (S3 batch 13): the export fixes the
+        graph region box at the asked size, not the figure, and exports
+        the box, so a page exported at the size its box lays itself out
+        draws its figure where and as large as the page does (the figure
+        inside its graph margin, stcolor's 2.08% of the width a side), the
+        dump naming the page's size and the figure's place on it."""
+        import test_default_axes as tda
+        page = _page(tmp_path, tda._spec([tda.P("scatter", "mpg", "weight"),
+                                          tda.P("scatter", "turn", "weight")], go,
+                                         scheme="stcolor"))
+        with dash_run.CorpusProbe(page, timeout=120) as p:
+            p.viewport(720, 2000)
+            p.navigate(page)
+            p.eval_async("(%s)()" % dash_run.LAYOUT_CLOCK_JS)
+            time.sleep(dash_run.SETTLE_S[0])
+            p.eval_async("(%s)(%d, %d)" % (dash_run.QUIET_JS, dash_run.QUIET_MS,
+                                           dash_run.QUIET_MAX_S * 1000))
+            own = json.loads(p.eval_async("(%s)()" % _OWN_LAYOUT_JS))
+            w, h = (int(round(x)) for x in own["box"])
+            got = dash_run.export_page(p, page, w, h)
+        root = _ROOT_SVG.search(got["svg"]).group(0)
+        assert 'width="%d"' % w in root and 'height="%d"' % h in root, root
+        assert got["size_matched"] is True and got["js_errors"] == []
+        view = got["view"]
+        assert view.get("page") == [w, h], (view.get("page"), w, h)
+        f, o = view["figures"][0], own["figures"][0]
+        assert o["at"][0] > 5 and o["at"][1] > 5, o
+        assert all(abs(a - b) <= 1 for a, b in zip(f.get("at") or [], o["at"])), (f, o)
+        assert all(abs(a - b) <= 1 for a, b in zip(f["bbox"][2:], o["size"])), (f, o)
+        assert all(abs(a - b) <= 1 for a, b in zip(f["frame"], o["frame"])), (f, o)
+
     def test_a_keyed_figure_exports_its_row(self, tmp_path):
         """WP-42 CV-3: scatter mpg weight, colorvar(price) exported at 720
         x 432 is one SVG of that size, the key's tick labels among its
@@ -548,6 +604,13 @@ class TestInChrome:
         assert 'width="720"' in root and 'height="432"' in root, root
         assert got["size_matched"] is True and got["js_errors"] == []
         assert ">15,000<" in got["svg"] or "15,000" in got["svg"]
+        # S3 batch 13: the graph region box is the page, the figure and its
+        # key cell side by side inside its margin.
+        view = got["view"]
+        assert view["page"] == [720, 432], view.get("page")
+        left = min(f["at"][0] for f in view["figures"])
+        right = max(f["at"][0] + f["bbox"][2] for f in view["figures"])
+        assert left > 5 and abs((720 - right) - left) <= 1, (left, right)
 
     def test_a_scatter_counts_the_points_it_draws(self, tmp_path):
         # D56: rep78 is missing for five cars; the source holds 74 rows, the

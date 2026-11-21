@@ -612,6 +612,31 @@ class TestSizesAndMargins:
         assert g["marker_sizes"] == [round(7.2 / 720, 5)]
         assert g["line_widths"] == [round(2.4 / 720, 5)]
 
+    def test_against_the_exported_page(self, tmp_path):
+        # BUGS.md "The corpus export draws a lone figure at twoway's whole
+        # canvas inside its graph margin" (S3 batch 13): the export is the
+        # graph region box at twoway's size, the figure inside its margin;
+        # the dump names the page's size and where each figure sits on it,
+        # and sizes and insets are read against the page.  A 720 x 432
+        # page, the figure 690 x 402 at its 15 px margin, its plot region
+        # at (40, 10) in it.
+        svg = tmp_path / "d.svg"
+        svg.write_text('<svg><text font-size="12px" x="1">2,000</text></svg>',
+                       encoding="utf-8")
+        v = _view([_rdr(n=5, size={"value": 6}, line_width={"value": 1.2})])
+        v["page"] = [720, 432]
+        v["figures"][0].update(bbox=[15, 15, 690, 402], at=[15, 15])
+        g = verdict.dash_geometry(v, str(svg))
+        assert g["text_size"] == round(12 / 720, 5)
+        assert g["insets"] == [round(55 / 720, 4), round(25 / 432, 4),
+                               round(65 / 720, 4), round(107 / 432, 4)]
+        assert g["marker_sizes"] == [round(7.2 / 720, 5)]
+        # Where the figure sits is the page's offset, not its parent's (a
+        # figure beside its colour key sits at 0 in its key row).
+        v["figures"][0].update(bbox=[0, 0, 545, 402], at=[15, 15])
+        g = verdict.dash_geometry(v, str(svg))
+        assert g["insets"][:2] == [round(55 / 720, 4), round(25 / 432, 4)]
+
     def test_compare(self):
         tw = _geo(text_size=0.02, insets=[0.1, 0.1, 0.1, 0.1], marker_sizes=[0.01],
                   line_widths=[0.002])

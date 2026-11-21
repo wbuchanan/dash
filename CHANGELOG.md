@@ -1287,6 +1287,13 @@ and now matches Stata.
   where it was 28), and above a `subtitle()` the box sits on the
   subtitle's row. The note's box now has twoway's margin round its text,
   so it is twoway's height (20 px at 384, was 18), with or without a title.
+- Fixed (D80 batch 13): the corpus check exports a graph inside its graph
+  margin at twoway's size, as the page lays it out, and reads its sizes and
+  margins against that page; it drew the graph at twoway's whole size inside
+  the margin, so dash's text, markers and lines read about 2% large and its
+  right margin about 14 px narrow. A graph at its `xsize()`/`ysize()` size
+  is matched to twoway's size too; it was exported at its own size and
+  fitted into twoway's box.
 
 ### New in WP-51
 
