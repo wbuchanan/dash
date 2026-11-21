@@ -1330,6 +1330,11 @@ and now matches Stata.
   widened by half a bar, and `barwidth()` and `base()` are refused, r(198);
   a `pcarrow` or `pcbarrow` head is the plain style's size (about two thirds
   of the arrow's own under stcolor). dash drew the name's own style.
+- Fixed (D80 batch 10): an axis title drawn in its box -- `box`, `margin()`,
+  `width()` or `height()` -- sits where the plain title sits, its gap to
+  the axis's labels kept, and leaves the plot where the plain title leaves
+  it, as twoway draws it; it had sat about 3 px nearer the plot and moved
+  the plot 6 px, and a boxed right-hand title had sat against its labels.
 
 ### New in WP-51
 

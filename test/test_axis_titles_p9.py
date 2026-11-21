@@ -313,6 +313,80 @@ class TestMarginSlot:
                                                  abs=1)
 
 
+def _axis_before(f, lab):
+    """The axis inside side-panel Label *lab* (a legend may lie between)."""
+    from bokeh.models import Axis
+    cur = list(getattr(f, _side_of(f, lab)))
+    at = next(i for i, m in enumerate(cur) if m is lab)
+    return [m for m in cur[:at] if isinstance(m, Axis)][-1]
+
+
+#: D80 batch 10 (BUGS.md "An axis title drawn as a side-panel Label sits
+#: about 6 px nearer the plot than a plain axis title"): each Label route
+#: (box, margin(), width()) on each side, as (options, plots, side).
+_ROOM = [
+    ({"ytitle": '"Y", box'}, None, "left"),
+    ({"ytitle": '"Y", margin(l+0)'}, None, "left"),
+    ({"ytitle": '"Y", width(20)'}, None, "left"),
+    ({"xtitle": '"X", box'}, None, "below"),
+    ({"ytitle2": '"P", box'}, _Y2, "right"),
+]
+
+
+class TestTitleRoom:
+    """twoway draws a boxed title where it draws the plain one, with the
+    plot region where the plain title leaves it.  An axis whose title
+    became a side-panel Label kept no title, so BokehJS laid out no
+    standoff and no 3 px after it (the width scale's
+    _dash_axis_pad_less); the axis now keeps a blank title, whose room
+    is the plain title's, and the Label is drawn back across BokehJS's
+    3 px after the title."""
+
+    def test_the_fixture(self):
+        # The same title place and plot region, boxed or not; the
+        # right-hand title 1 pt (10 units) from its labels, as the left.
+        for key, base, s, bs in (("ax13_box", "ax13_plain", "Y", "Y"),
+                                 ("ax13_xbox", "ax13_plain", "X", "X"),
+                                 ("ax13_box_ax2", "pic12_y2", "Y", "Price")):
+            assert (_text(key, s)["x"], _text(key, s)["y"]) == \
+                (_text(base, bs)["x"], _text(base, bs)["y"])
+            assert _T[key]["plotregion"] == _T[base]["plotregion"]
+        lab = _text("ax13_box_ax2", "15,000")
+        box = [r for r in _T["ax13_box_ax2"]["rects"]
+               if r["fill"] == "#d9e6eb"][0]
+        assert box["x"] - (lab["x"] + 0.3 * lab["size"]) == \
+            pytest.approx(10.0, abs=0.1)
+
+    @pytest.mark.parametrize("mode", _MODES)
+    @pytest.mark.parametrize("go,plots,side", _ROOM)
+    def test_the_axis_keeps_its_title_room(self, mode, go, plots, side):
+        f, w = _figs(mode, go, plots)
+        assert not _notes(w), w
+        (lab,) = _boxes(f)
+        assert _side_of(f, lab) == side
+        ax = _axis_before(f, lab)
+        blank, size = dr._DASH_AXTITLE_BLANK
+        assert ax.axis_label == blank
+        assert ax.axis_label_text_alpha == 0
+        assert ax.axis_label_text_font_size == size
+        assert ax.axis_label_orientation == "parallel"
+        gap = (getattr(f, "_dash_scheme", None)
+               or dr.SchemeParser.fallback()).axis_title_gap_px
+        assert ax.axis_label_standoff == int(round(gap))
+        pad = dr._DASH_BOKEH_AXIS_PAD_PX
+        attr, want = {"left": ("x", pad), "right": ("x", -pad),
+                      "below": ("y", pad), "above": ("y", -pad)}[side]
+        assert getattr(lab, attr) == want
+
+    @pytest.mark.parametrize("mode", _MODES)
+    def test_by_panels_keep_no_title(self, mode):
+        # by()'s panels read their axes' titles for the grid's title
+        # cells: the Label route there is as it was.
+        f, _w = _figs(mode, {"ytitle": '"Y", box', "by": "foreign"})
+        (lab,) = _boxes(f)
+        assert _axis_before(f, lab).axis_label is None
+
+
 class TestBox:
     @pytest.mark.parametrize("mode", _MODES)
     def test_left_box(self, mode):
@@ -323,7 +397,11 @@ class TestBox:
                                       'lwidth(thick)'})
         assert not _notes(w), w
         ax = tda._axis(f, "y")
-        assert not ax.axis_label
+        # Flipped (D80 batch 10): the axis keeps a blank, transparent
+        # title holding the plain title's room (TestTitleRoom); it draws
+        # no text.
+        assert ax.axis_label == dr._DASH_AXTITLE_BLANK[0]
+        assert ax.axis_label_text_alpha == 0
         (lab,) = _boxes(f)
         assert type(lab).__name__ == "Label"
         assert lab.text == "Y"
@@ -353,7 +431,10 @@ class TestBox:
         (lab,) = _boxes(f)
         assert _side_of(f, lab) == "below"
         assert lab.angle == 0.0
-        assert not tda._axis(f, "x").axis_label
+        # Flipped (D80 batch 10): a blank, transparent title holds the
+        # plain title's room (TestTitleRoom).
+        assert tda._axis(f, "x").axis_label == dr._DASH_AXTITLE_BLANK[0]
+        assert tda._axis(f, "x").axis_label_text_alpha == 0
 
     @pytest.mark.parametrize("mode", _MODES)
     def test_right_box(self, mode):
@@ -368,7 +449,11 @@ class TestBox:
         assert _side_of(f, lab) == "right"
         assert f.right.index(lab) == f.right.index(ax) + 1
         assert lab.angle == pytest.approx(math.pi / 2)
-        assert not ax.axis_label
+        # Flipped (D80 batch 10): the axis keeps a blank, transparent
+        # title holding the plain title's room (TestTitleRoom); it draws
+        # no text.
+        assert ax.axis_label == dr._DASH_AXTITLE_BLANK[0]
+        assert ax.axis_label_text_alpha == 0
 
     @pytest.mark.parametrize("mode", _MODES)
     def test_width_and_height_fix_the_box(self, mode):
@@ -441,6 +526,56 @@ _BOX_JS = """(() => {
 })()"""
 
 
+#: D80 batch 10: the frame, each axis's side, panel box and extents, each
+#: tagged title box, and where the page draws each text (its origin,
+#: after the canvas's transform: a turned title's baseline), recorded from
+#: one repaint.
+_ROOM_JS = """(() => {
+  const out = {frame: null, axes: [], labels: [], texts: [], fonts: []};
+  const P = CanvasRenderingContext2D.prototype, fill = P.fillText;
+  P.fillText = function(t, x, y, ...rest) {
+    const m = this.getTransform();
+    out.texts.push([String(t), m.a * x + m.c * y + m.e,
+                    m.b * x + m.d * y + m.f]);
+    return fill.call(this, t, x, y, ...rest);
+  };
+  const visit = (v) => {
+    if (!v) return;
+    if (v.frame && v.renderer_views && v.repaint) {
+      const f = v.frame.bbox;
+      out.frame = [f.x0, f.y0, f.x1, f.y1];
+      for (const [m, rv] of v.renderer_views) {
+        if (/Axis$/.test(m.constructor.__name__) && rv.panel) {
+          const b = rv.layout ? rv.layout.bbox : rv.bbox, e = rv.extents;
+          out.axes.push([rv.panel.side, [b.x0, b.y0, b.x1, b.y1],
+                         e.tick + e.tick_label]);
+        }
+        if (!(m.tags || []).includes("dash_axis_title_box")) continue;
+        rv.compute_geometry();
+        const r = rv._rect;
+        const a = -(m.angle || 0), ca = Math.cos(a), sa = Math.sin(a);
+        const xs = [], ys = [];
+        for (const lx of [-r.anchor.x * r.width, (1 - r.anchor.x) * r.width])
+          for (const ly of [-r.anchor.y * r.height,
+                            (1 - r.anchor.y) * r.height]) {
+            xs.push(r.sx + lx * ca - ly * sa);
+            ys.push(r.sy + lx * sa + ly * ca);
+          }
+        out.labels.push([Math.min(...xs), Math.min(...ys), Math.max(...xs),
+                         Math.max(...ys)]);
+        out.fonts.push(String(m.text_font_size));
+      }
+      v.invalidate_painters(...Array.from(v.renderer_views.values()));
+      v.repaint();
+    }
+    for (const c of (v.child_views || [])) visit(c);
+  };
+  for (const v of Object.values(Bokeh.index)) visit(v);
+  P.fillText = fill;
+  return JSON.stringify(out);
+})()"""
+
+
 def _chrome():
     import responsive_probe
     return responsive_probe.find_chrome()
@@ -453,7 +588,7 @@ class TestBoxInChrome:
     """The side-panel Label as BokehJS lays it out on a saved page (the
     served app needs a server, which the tests do not start)."""
 
-    def _measure(self, tmp_path, go, plots=None):
+    def _measure(self, tmp_path, go, plots=None, js=None):
         import range_probe
         spec = tda._spec(plots or _SC, go, formats=_FORMATS)
         _tag, sp, dp = tda._write(spec, "auto")
@@ -465,7 +600,7 @@ class TestBoxInChrome:
             with open(page, "w", encoding="utf-8") as fh:
                 fh.write(html)
         with range_probe.RangeProbe(page) as p:
-            got = json.loads(p._eval(_BOX_JS))
+            got = json.loads(p._eval(js or _BOX_JS))
             assert p.js_errors() == []
         return got
 
@@ -484,7 +619,11 @@ class TestBoxInChrome:
         got = self._measure(tmp_path, {"ytitle": '"Y", margin(l+5)'})
         (b,) = got["labels"]
         assert b[2] <= got["frame"][0]
-        assert b[0] == pytest.approx(0, abs=1)
+        # Flipped (D80 batch 10): 3 px in, where the plain title's box
+        # starts -- BokehJS's 3 px after an axis title lie outside it
+        # (TestTitleRoom; Chrome at 1200 px: the plain title's text box
+        # 3.3 px from the canvas's edge).
+        assert b[0] == pytest.approx(dr._DASH_BOKEH_AXIS_PAD_PX, abs=1)
         got0 = self._measure(tmp_path, {"ytitle": '"Y", margin(l+0)'})
         (b0,) = got0["labels"]
         # Flipped (S3 batch 2): the 144-unit margin is drawn at the page's
@@ -518,6 +657,47 @@ class TestBoxInChrome:
                 want, abs=1.5), (sub, got, got0)
             (b,) = got["labels"]
             assert b[2] <= got["frame"][0] + 0.5, (sub, got)
+
+    def _title(self, got, s):
+        """The page's (x, y) origin of title text *s*."""
+        (t,) = [t for t in got["texts"] if t[0] == s]
+        return t[1:]
+
+    @pytest.mark.parametrize("go,go0,s", [
+        ({"ytitle": '"Y", box'}, {"ytitle": '"Y"'}, "Y"),
+        ({"ytitle": '"Y", margin(l+0)'}, {"ytitle": '"Y"'}, "Y"),
+        ({"xtitle": '"X", box'}, {"xtitle": '"X"'}, "X"),
+        ({"ytitle": '"Y", orientation(horizontal) box'},
+         {"ytitle": '"Y", orientation(horizontal)'}, "Y"),
+    ])
+    def test_a_label_title_sits_where_the_plain_title_sits(self, tmp_path,
+                                                           go, go0, s):
+        # D80 batch 10: twoway draws a boxed title where it draws the plain
+        # one, the plot region unmoved (ax13_box, ax13_xbox: ax13_plain's
+        # title place and plot region).  The Label sat 2.7 px nearer the
+        # plot and the plot moved 6 px (82 against 88 px at 1200 px).
+        got = self._measure(tmp_path, go, js=_ROOM_JS)
+        got0 = self._measure(tmp_path, go0, js=_ROOM_JS)
+        assert got["frame"] == pytest.approx(got0["frame"], abs=1), \
+            (got, got0)
+        assert self._title(got, s) == pytest.approx(self._title(got0, s),
+                                                    abs=1)
+
+    def test_the_right_title_keeps_twoways_gap(self, tmp_path):
+        # D80 batch 10: twoway puts the right-hand title 1 pt from its
+        # labels, as the left (ax13_box_ax2, ax13_box); the boxed right
+        # title had no gap.
+        got = self._measure(tmp_path, {"ytitle2": '"P", box'}, _Y2,
+                            js=_ROOM_JS)
+        left = self._measure(tmp_path, {"ytitle": '"Y", box'},
+                             js=_ROOM_JS)
+        (b,), (bl,) = got["labels"], left["labels"]
+        (r,) = [a for a in got["axes"] if a[0] == "right"]
+        (lft,) = [a for a in left["axes"] if a[0] == "left"]
+        gap = b[0] - (got["frame"][2] + r[2])
+        assert gap == pytest.approx(left["frame"][0] - lft[2] - bl[2],
+                                    abs=1)
+        assert gap > 1.5
 
 
 def _right_y_axes(f):

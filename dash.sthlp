@@ -1368,7 +1368,8 @@ there, is an invalid point.  The literal is read as data and never run.
     {cmd:bmargin()} draw what the plain title draws, as in
     {cmd:twoway}.  A boxed title, one with {cmd:width()} or
     {cmd:height()}, and one with {cmd:margin()} are drawn beside their
-    axis in the box, on every side of the plot; without a box,
+    axis in the box, where the plain title sits, on every side of the
+    plot; without a box,
     {cmd:margin()} moves the plot region by its sides across the axis
     and the title by its sides along it, as in {cmd:twoway}.  A right-hand y title --
     of a second axis, of {cmd:yscale(alt)} or under

@@ -66456,7 +66456,7 @@ def _dash_axis_title_label_pad(screen, angle):
 
 
 def _dash_axis_title_label(fig, ax, side, opts, scheme, option, angle,
-                           scale=1.0):
+                           scale=1.0, room=True):
     """Draw axis *ax*'s title as a ``Label`` in its side panel, directly
     outside the axis (WP-44 AX-13): the way an axis title draws a box,
     fixed width()/height() or margin(), none of which a Bokeh axis title
@@ -66468,7 +66468,10 @@ def _dash_axis_title_label(fig, ax, side, opts, scheme, option, angle,
     turned into the Label's own frame.  Styled by
     :func:`_dash_textbox_style` from the axis's look; the axis keeps no
     title; an explicit margin() also grows the figure's border on that
-    side by the margin times *scale* (scale()).  Tagged
+    side by the margin times *scale* (scale()).  With *room* (not under
+    by(), whose panels' axes are drawn apart) the axis keeps its title's
+    room and the Label takes the title's place in it
+    (:func:`_dash_axis_title_room`); else the axis keeps no title.  Tagged
     ``["dash_axis_title_box", <option>]``.  The text is
     raw: the canvas-text pass finishes it.  Returns the Label."""
     from bokeh.models import Label, Node
@@ -66542,8 +66545,61 @@ def _dash_axis_title_label(fig, ax, side, opts, scheme, option, angle,
     cur = list(getattr(fig, side))
     at = next(i for i, a in enumerate(cur) if a is ax)
     setattr(fig, side, cur[:at + 1] + [m] + cur[at + 1:])
-    ax.axis_label = None
+    if room:
+        _dash_axis_title_room(fig, ax, m, side, angle, bool(fixed))
+    else:
+        ax.axis_label = None
     return m
+
+
+#: The title an axis keeps under a side-panel Label (D80 batch 10): a
+#: zero-width space in a font of next to no size, drawn transparent, so
+#: BokehJS lays out the title's room (AxisView._axis_label_extent: the
+#: standoff, the title and 3 px, after the labels' 3 px) with no text in
+#: it.  The size is kept above the width scale's 0.01 pt rounding.
+_DASH_AXTITLE_BLANK = ("\u200b", "0.05pt")
+
+
+def _dash_axis_title_room(fig, ax, label, side, angle, fit=False):
+    """Keep axis *ax*'s title room for its side-panel *label* (D80 batch
+    10), so the Label sits where the plain title sits and the plot keeps
+    the plain title's place, as twoway draws a boxed or margined title
+    where it draws the plain one (axis_title_truth.json ax13_box,
+    ax13_xbox, ax13_box_ax2: the same title and plot region as ax13_plain
+    and pic12_y2).  An axis with no title gets no standoff and no 3 px
+    after its labels in the width scale (:func:`_dash_axis_pad_less`), so
+    the Label sat the standoff and 3 px nearer the plot and the plot moved
+    6 px (Chrome at 1200 px).  Now the axis keeps a blank title
+    (:data:`_DASH_AXTITLE_BLANK`) whose room BokehJS and the width scale
+    lay out as the plain title's, and the Label, in its own slot outside
+    the axis, is drawn back across BokehJS's 3 px after the title
+    (``x``/``y`` in screen px, which nothing scales).  A second axis whose
+    standoff was never set takes the scheme's axis_title_gap, the gap
+    twoway draws on every axis (ax13_box_ax2: 1 pt from the labels).
+    *fit* is whether the page fits a box width()/height() (its padding
+    the page sets)."""
+    if "axis_label_standoff" not in ax.properties_with_values(
+            include_defaults=False):
+        gap = getattr(getattr(fig, "_dash_scheme", None)
+                      or SchemeParser.fallback(), "axis_title_gap_px", None)
+        if isinstance(gap, (int, float)) and math.isfinite(gap):
+            ax.axis_label_standoff = int(round(gap))
+    text, size = _DASH_AXTITLE_BLANK
+    ax.axis_label = text
+    ax.axis_label_text_font_size = size
+    ax.axis_label_text_alpha = 0.0
+    # Its size across the axis is its line's height, never its width
+    # (none): a blank of no size across would drop the room.
+    ax.axis_label_orientation = "parallel"
+    pad = _DASH_BOKEH_AXIS_PAD_PX
+    if side == "left":
+        label.x = pad
+    elif side == "right":
+        label.x = -pad
+    elif side == "below":
+        label.y = pad
+    else:
+        label.y = -pad
 
 
 def _dash_axis_title_slot(label, angle, dim, along):
@@ -66615,6 +66671,10 @@ def _dash_axis_title_look(fig, graph_opts, scheme=None, seen=None, key=""):
     from bokeh.models import Axis
     T = OptionTranslator
     ref = T.size_ref_of(fig)
+    # D80 batch 10: by()'s panels keep the Label route as it was (their
+    # axes are hidden or drawn in the grid's cells, which read the axes'
+    # titles).
+    by_graph = bool(str((graph_opts or {}).get("by", "") or "").strip())
     for side in ("left", "right", "below", "above"):
         for ax in list(getattr(fig, side)):
             if not isinstance(ax, Axis):
@@ -66686,7 +66746,8 @@ def _dash_axis_title_look(fig, graph_opts, scheme=None, seen=None, key=""):
                     k: v for k, v in o.items()
                     if k not in _DASH_AXTITLE_BOX_WORDS or k in (
                         "width", "height")}, scheme, option, angle,
-                    _dash_scale_factor(graph_opts) or 1.0)
+                    _dash_scale_factor(graph_opts) or 1.0,
+                    room=not by_graph)
 
 
 #: Where the note, the caption and the subtitle sit, and their defaults.
@@ -85342,7 +85403,7 @@ class ServerAppBuilder:
                       "_DASH_ORDER_WORD_RE", "_DASH_ORDER_BLANK_RE",
                       "_DASH_TEXTBOX_HONOURED", "_DASH_TEXTBOX_BOX_HONOURED",
                       "_DASH_AXTITLE_HONOURED", "_DASH_AXTITLE_BOX_WORDS",
-                      "_DASH_AXTITLE_PLACE",
+                      "_DASH_AXTITLE_PLACE", "_DASH_AXTITLE_BLANK",
                       "_DASH_RING_WORDS", "_DASH_RING_NUMBER_RE",
                       "_DASH_TEXTBOX_PLACEMENT", "_DASH_TEXTBOX_SIDE_CLOCK",
                       "_DASH_GRAPH_MARGIN_JS",
@@ -86248,7 +86309,7 @@ class ServerAppBuilder:
                          "_dash_figure_title", "_dash_style_axis_titles",
                          "_dash_axis_title_look", "_dash_tb_orient",
                          "_dash_axis_title_label",
-                         "_dash_axis_title_slot",
+                         "_dash_axis_title_slot", "_dash_axis_title_room",
                          "_dash_axis_title_screen_pad",
                          "_dash_axis_title_label_pad",
                          "_dash_is_axis_title_option",
