@@ -468,6 +468,8 @@
 *!          sentences print no second line
 *!   Q4901-4  the Supported list still follows "is not a twoway plot type"
 *!   Q4901-5  the kept second lines (unknown, repeated, refused synonym)
+*! Note counts (D80 batch 14, test/fixtures/note_count_truth.json):
+*!   S3B14-cn-1  a stylelist's notes once each y, as twoway prints them
 *!
 *! Every refusal is read back out of a captured log with Stata's wrapped
 *! lines re-joined, as test_suboption_reporting.cscript does.
@@ -5103,6 +5105,76 @@ foreach _q6 in xsize ysize {
     _ov_count "`c(tmpdir)'dash_ov.log" "using None"
     _ov_assert Q4902-6 "(r(n) == 0)" "`_q6'(abc): dash's own words printed"
     capture erase "`c(tmpdir)'ovq6.html"
+}
+capture dash clear
+
+// ----------------------------------------------------------------
+// S3B14-cn-1 (D80 batch 14, BUGS.md "A stylelist naming one unknown
+// colour for each of two y prints its note once a plot; twoway prints it
+// once each y"): each stylelist row of test/fixtures/note_count_truth.json
+// (scripts/extract_note_count_truth.do) run through dash prints twoway's
+// rc and notes, each as many times: a stylelist option's once each y that
+// holds an element twoway cannot read, the repeats too, a whole-plot
+// option's (lalign(), mlalign(), p()) once a plot.  Every row's notes are
+// "default attributes used" lines, which the judge counts.
+// ----------------------------------------------------------------
+python:
+import json as _s3b14_json
+from sfi import Macro as _s3b14_M
+with open("fixtures/note_count_truth.json", encoding="utf-8") as _s3b14_fh:
+    _s3b14_fx = _s3b14_json.load(_s3b14_fh)
+_s3b14_rows = {"S3B14-cn-1": [("stylelist", k)
+                              for k in sorted(_s3b14_fx["stylelist"])]}
+for _s3b14_c, _s3b14_r in _s3b14_rows.items():
+    _s3b14_M.setLocal("s3b14_n_" + _s3b14_c[-1], str(len(_s3b14_r)))
+
+
+def _s3b14_take(case, i):
+    s, k = _s3b14_rows[case][int(i) - 1]
+    _s3b14_M.setLocal("s3b14_cmd", _s3b14_fx[s][k]["cmd"])
+    _s3b14_M.setLocal("s3b14_key", s + " " + k)
+
+
+def _s3b14_judge(case, i, path, rc):
+    s, k = _s3b14_rows[case][int(i) - 1]
+    try:
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            text = fh.read()
+    except OSError:
+        text = ""
+    # The class notes alone: saving(, replace) of a page not there yet
+    # prints Stata's own "(note: file ... not found)".
+    got = sorted(ln.strip() for ln in text.replace("\n> ", "").splitlines()
+                 if ln.strip().startswith("(note:")
+                 and ln.strip().endswith("default attributes used)"))
+    want = sorted(_s3b14_fx[s][k]["notes"])
+    ok = int(rc) == _s3b14_fx[s][k]["rc"] and got == want
+    _s3b14_M.setLocal("s3b14_ok", "1" if ok else "0")
+    _s3b14_M.setLocal("s3b14_got", str(len(got)))
+    _s3b14_M.setLocal("s3b14_want", str(len(want)))
+end
+capture program drop _s3b14
+program define _s3b14
+    version 19
+    args case i
+    quietly sysuse auto, clear
+    python: import __main__; __main__._s3b14_take("`case'", "`i'")
+    set linesize 255
+    capture dash clear
+    capture log close _ovlog
+    capture erase "`c(tmpdir)'dash_ov.log"
+    capture erase "`c(tmpdir)'s3b14.html"
+    quietly log using "`c(tmpdir)'dash_ov.log", name(_ovlog) text replace
+    capture noisily dash `s3b14_cmd' saving("`c(tmpdir)'s3b14.html", replace)
+    local rc = _rc
+    quietly log close _ovlog
+    python: import __main__; __main__._s3b14_judge("`case'", "`i'", r"`c(tmpdir)'dash_ov.log", "`rc'")
+    _ov_assert `case' "(`s3b14_ok' == 1)" `"`s3b14_key': rc `rc', `s3b14_got' notes, twoway's `s3b14_want'"'
+    capture erase "`c(tmpdir)'s3b14.html"
+    set linesize 80
+end
+forvalues _s3b14i = 1/`s3b14_n_1' {
+    _s3b14 S3B14-cn-1 `_s3b14i'
 }
 capture dash clear
 

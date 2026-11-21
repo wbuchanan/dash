@@ -1242,7 +1242,8 @@ there, is an invalid point.  The literal is read as data and never run.
     axis title colour, {cmd:legend()} colour and
     {cmd:plotregion(margin())}, are printed once each {cmd:by()}
     panel and, a plot's, once each plot, as {cmd:twoway} repeats them; a
-    plot of several y variables is one plot.  So are the notes for a
+    plot of several y variables is one plot, each y of a stylelist apart
+    (below).  So are the notes for a
     plot's {cmd:connect()} and {cmd:recast()}, for {cmd:mlabalignment()}
     and {cmd:mlabjustification()} without marker labels, and for a
     {cmd:legend()}'s {cmd:ring()} or {cmd:position()} and a title's
@@ -1274,7 +1275,15 @@ there, is an invalid point.  The literal is read as data and never run.
     in silence is silent.  On {cmd:contour} and {cmd:contourline},
     {cmd:clwidth()} and {cmd:clpattern()} are {cmd:clwidths()} and
     {cmd:clpatterns()}, and each word {cmd:twoway} cannot read is noted
-    three times.
+    three times.  An option {cmd:twoway} reads as a stylelist,
+    one element a y -- the colours, widths, patterns, symbols, sizes,
+    angles, gaps, intensities and named styles above, {cmd:pstyle()} too
+    -- is noted once each y whose element {cmd:twoway} cannot read, the
+    repeats {cmd:=}, {cmd:..} and {cmd:...} included, as {cmd:twoway}
+    notes it: {cmd:mcolor(bogus bogus bogus)} on three y prints its two
+    lines three times, {cmd:mcolor(bogus)} once; {cmd:lalign()},
+    {cmd:mlalign()} and {cmd:p()} style the whole plot and are noted once
+    a plot.
 
 {phang2}
     The note names option {it:names}, never the values supplied, each as

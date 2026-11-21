@@ -14345,7 +14345,8 @@ class SchemeParser:
                 return val
         return None if k == "bar" else self.default_line_width
 
-    def style_bundle(self, cls: str, name: Any) -> "dict | None":
+    def style_bundle(self, cls: str, name: Any,
+                     each_y: bool = False) -> "dict | None":
         """The look the named style *name* gives a glyph of class *cls*
         (``"marker"``, ``"line"`` or ``"area"``), or None when dash does not
         draw that name (WP-30 P1.14a; register P1.14.1).
@@ -14377,6 +14378,8 @@ class SchemeParser:
         attributes for its class with twoway's note (``_style_note``).
         One enclosing pair of double quotes is unwrapped first (D-36j).
         None is returned only for an unknown *cls* or a blank name.
+        D80 batch 14: *each_y* for a plot's stylelist option's name, whose
+        note is its y's own (:meth:`_style_note`).
         """
         stata_class = self._STYLE_CLASS.get(cls)
         if stata_class is None:
@@ -14391,7 +14394,8 @@ class SchemeParser:
         if kind == "blank":
             return None
         if kind != "p":
-            return self._style_named(cls, stata_class, s, kind)
+            return self._style_named(cls, stata_class, s, kind,
+                                     each_y=each_y)
         m = re.fullmatch(r"p([1-9]|1[0-5])", s)
         if m is None:
             return None
@@ -15244,11 +15248,15 @@ class SchemeParser:
             out["line_dash"] = list(out.get("line_dash") or [])
         return out
 
-    def _style_note(self, stata_class: str, name: Any, kind: str) -> None:
+    def _style_note(self, stata_class: str, name: Any, kind: str,
+                    each_y: bool = False) -> None:
         """Note once per command a name dash draws as the class default:
         twoway's words for a name Stata does not know, dash's for a Stata
         name outside the table (D-36c).  The name is shown through
-        ``_dash_display`` only (D-36d, TR-36.20)."""
+        ``_dash_display`` only (D-36d, TR-36.20).  D80 batch 14: *each_y*
+        for a plot's stylelist option's name (lstyle(), mstyle(),
+        pstyle() ...), noted once each y as twoway notes it
+        (:func:`_dash_warn_once`)."""
         shown = _dash_display(name)
         if kind == "known":
             text = (f"dash: named style {shown} of class {stata_class} is "
@@ -15256,7 +15264,8 @@ class SchemeParser:
         else:
             text = (f"dash: named style {shown} not found in class "
                     f"{stata_class}, default attributes used")
-        _dash_warn_once(("named-style", stata_class, shown), text)
+        _dash_warn_once(("named-style", stata_class, shown), text,
+                        each_y=each_y)
 
     # ------------------------------------------------------------------
     # The axis style names (WP-44 AX-14, AX-8)
@@ -15527,7 +15536,7 @@ class SchemeParser:
         return scale, label
 
     def _style_named(self, cls: str, stata_class: str, s: str,
-                     kind: str) -> dict:
+                     kind: str, each_y: bool = False) -> dict:
         """style_bundle's answer for a table, known or unknown name: the
         resolved table style, or the class default with ``_style_note``.
 
@@ -15542,7 +15551,9 @@ class SchemeParser:
             # A file a guard refused was named once by _style_file_rows.
             if f"{stata_class} {s}" not in self.__dict__.get(
                     "_style_refused", ()):
-                self._style_note(stata_class, s, kind)
+                # D80 batch 14: a plot's stylelist option's name is
+                # noted once each y (style_bundle's each_y).
+                self._style_note(stata_class, s, kind, each_y=each_y)
             mk = (cls, "<default>")
         hit = memo.get(mk)
         if hit is None:
@@ -17013,7 +17024,11 @@ class GlyphMapper:
         k = self.scheme._style_kind("seriesstyle", s)
         if k in ("table", "file"):
             return "named", s
-        self.scheme._style_note("seriesstyle", s, k)
+        # D80 batch 14: pstyle() is a stylelist, noted once each y; p()
+        # is the whole plot's, once a plot (note_count_truth.json
+        # stylelist pstyle|scatter|2|bogus-bogus 2, p|scatter|2|bogus 1).
+        self.scheme._style_note("seriesstyle", s, k,
+                                each_y=_opt == "pstyle")
         return "p", 0
 
     #: The channels c that Stata's darkening rounds down -- and so clamps --
@@ -17431,7 +17446,9 @@ class GlyphMapper:
             v = str(options.get(key, "") or "").strip()
             if v:
                 for tok in v.split():
-                    self.scheme.style_bundle(c, tok)
+                    # D80 batch 14: a stylelist's name once each y.
+                    self.scheme.style_bundle(
+                        c, tok, each_y=key in _DASH_STYLELIST_NOTE_OPTS)
         present = []
         for pos, (key, spec) in enumerate(self._STYLE_FACTORS):
             if isinstance(spec, dict):
@@ -17442,7 +17459,10 @@ class GlyphMapper:
             return None
         win: dict = {}
         for pos, key, spec, v in present:
-            got = {c: self.scheme.style_bundle(c, v)
+            # D80 batch 14: a stylelist's name (pstyle(), lstyle() ...)
+            # noted once each y, p()'s once a plot.
+            got = {c: self.scheme.style_bundle(
+                       c, v, each_y=key in _DASH_STYLELIST_NOTE_OPTS)
                    for c in set(spec.values())}
             if any(b is None for b in got.values()):
                 continue
@@ -29288,7 +29308,8 @@ class GlyphMapper:
                     _dash_warn_once(
                         ("scheme-class", cls, opt, word),
                         f"dash: {cls} not found in scheme, default "
-                        "attributes used")
+                        "attributes used",
+                        each_y=opt in _DASH_STYLELIST_NOTE_OPTS)
         # D80 batch 8: the colour options of _CLASS_NOTE_OPTS, judged and
         # named as the colour readers judge and name them, so the first
         # copy is the reader's own (one key per option).
@@ -29325,7 +29346,8 @@ class GlyphMapper:
                     _dash_warn_once(
                         ("scheme-class", cls, opt, shown, k),
                         f"dash: {cls} not found in scheme, default "
-                        "attributes used")
+                        "attributes used",
+                        each_y=opt in _DASH_STYLELIST_NOTE_OPTS)
         self._cl_unread_notes(options)
 
     #: D80 batch 14 (BUGS.md "clwidth() and clpattern() with a value
@@ -31444,11 +31466,35 @@ _DASH_NOTED: set = set()
 #: its own, written out beside ``_DASH_NOTED``.
 _DASH_NOTE_PLACE = __import__("threading").local()
 
+#: D80 batch 14 (BUGS.md "A stylelist naming one unknown colour for each of
+#: two y prints its note once a plot; twoway prints it once each y"): the
+#: plot options dash.ado reads as stylelists (dash_parse.mata's
+#: _dash_stylelist_keys(), each y its own element), whose notes twoway
+#: prints once each y that holds an element it cannot read -- the repeats
+#: =, .. and ... included (test/fixtures/note_count_truth.json stylelist:
+#: mcolor(bogus bogus bogus) on three y 6, mcolor(bogus) on three y 2,
+#: mcolor(bogus ...) 6).  A whole-plot option (lalign(), mlalign(), p()) is
+#: noted once a plot (lalign|line|2|bogus 2, p|scatter|2|bogus 1).  Sorted,
+#: so the served app's copy is the same text every build.
+_DASH_STYLELIST_NOTE_OPTS = (
+    "acolor", "alcolor", "alpattern", "alstyle", "alwidth", "astyle",
+    "barwidth", "base", "bfcolor", "blcolor", "blstyle", "bmlinestyle",
+    "bstyle", "clcolor", "clpattern", "clstyle", "clwidth", "cmissing",
+    "color", "connect", "dlstyle", "dstyle", "fcolor", "fintensity",
+    "jitter", "lcolor", "lpattern", "lstyle", "lwidth", "mcolor",
+    "mfcolor", "mlabangle", "mlabcolor", "mlabel", "mlabformat",
+    "mlabgap", "mlabposition", "mlabsize", "mlabtextstyle", "mlcolor",
+    "mlpattern", "mlstyle", "mlwidth", "msangle", "msize", "mstyle",
+    "msymbol", "pstyle")
+
 
 def _dash_note_place(**where):
     """Set the place (``panel=``, ``plot=``) the notes raised next belong to;
     ``None`` clears it (D80 batch 7, :data:`_DASH_NOTE_PLACE`).  D80 batch
-    8: ``folds=`` is the plot's :func:`_dash_note_folds`."""
+    8: ``folds=`` is the plot's :func:`_dash_note_folds`.  D80 batch 14:
+    ``y=`` is the layer's y within its plot (dash.ado's ``seg_y``, 1 for
+    the first), which a stylelist option's note is keyed by
+    (:func:`_dash_warn_once` ``each_y``)."""
     for k, v in where.items():
         setattr(_DASH_NOTE_PLACE, k, v)
 
@@ -31486,9 +31532,10 @@ def _dash_reset_notes():
     _DASH_NOTE_PLACE.panel = None
     _DASH_NOTE_PLACE.plot = None
     _DASH_NOTE_PLACE.folds = None
+    _DASH_NOTE_PLACE.y = None
 
 
-def _dash_warn_once(key, message, stacklevel=4):
+def _dash_warn_once(key, message, stacklevel=4, each_y=False):
     """``warnings.warn(message)`` unless *key* was already raised this render.
 
     D80 batch 7: a note in twoway's own words (``named style <x> not found
@@ -31502,7 +31549,13 @@ def _dash_warn_once(key, message, stacklevel=4):
     one, and likewise a panel's where the graph raised it outside its
     panels (plotregion(margin(bogus)) under by()).  Each copy of one sentence after the first is written ``dash
     twoway#<n>: ``, so the note channel, which prints equal texts once,
-    prints every copy.  Any other note is raised once a render."""
+    prints every copy.  Any other note is raised once a render.
+
+    D80 batch 14: with *each_y* (a stylelist option's note,
+    :data:`_DASH_STYLELIST_NOTE_OPTS`) the place is the plot's y as well
+    (``y=`` of :func:`_dash_note_place`), so a plot's later y prints its
+    element's note again, as twoway prints it once each y
+    (note_count_truth.json stylelist); without it a plot's y share one."""
     import re
     m = re.match(r"dash(?: twoway#[0-9]+)?: ((?:named style .* not found "
                  r"in class \S+|[a-z]+ not found in scheme), default "
@@ -31515,6 +31568,9 @@ def _dash_warn_once(key, message, stacklevel=4):
         return
     panel = getattr(_DASH_NOTE_PLACE, "panel", None)
     plot = getattr(_DASH_NOTE_PLACE, "plot", None)
+    _y = getattr(_DASH_NOTE_PLACE, "y", None)
+    if each_y and plot is not None and isinstance(_y, int) and _y > 1:
+        plot = (plot, _y)
     if ("@", key, panel, plot) in _DASH_NOTED \
             or ("@", key, panel, None) in _DASH_NOTED \
             or (plot is None and ("@", key, panel, "*") in _DASH_NOTED):
@@ -31780,6 +31836,9 @@ def _dash_style_note(option, value, what, using="the scheme's default",
                 that key (a named line style's, SchemeParser._style_note),
                 so the value is noted once (D80 batch 1).
     """
+    # D80 batch 14: a stylelist option's note is its y's own
+    # (_DASH_STYLELIST_NOTE_OPTS, _dash_warn_once each_y).
+    each = option in _DASH_STYLELIST_NOTE_OPTS
     if cls is not None:
         shown = _dash_display(value)
         for k in range(max(1, int(times))):
@@ -31788,7 +31847,7 @@ def _dash_style_note(option, value, what, using="the scheme's default",
                 else ("named-style", cls, option, str(value), k),
                 ("dash: " if k == 0 else "dash twoway#%d: " % (k + 1))
                 + f"named style {shown} not found in class {cls}, default "
-                "attributes used",
+                "attributes used", each_y=each,
             )
         return
     if what == "colour" and using == "black" and prefix == "dash":
@@ -31814,18 +31873,19 @@ def _dash_style_note(option, value, what, using="the scheme's default",
         if getattr(_DASH_NOTE_PLACE, "plot", None) is not None:
             option = (getattr(_DASH_NOTE_PLACE, "folds", None)
                       or {}).get(option, option)
+        each = option in _DASH_STYLELIST_NOTE_OPTS
         # WP-49 LT-25: printed as twoway's sentence alone, no "dash:"
         # before it (_dash_emit_note).
         _dash_warn_once(
             ("colour-unknown", named, option),
             f"dash: named style {named} not found in class color, "
-            "default attributes used",
+            "default attributes used", each_y=each,
         )
         for k in range(1, max(1, int(times))):
             _dash_warn_once(
                 ("colour-unknown", named, option, k),
                 "dash twoway#%d: named style %s not found in class color, "
-                "default attributes used" % (k + 1, named))
+                "default attributes used" % (k + 1, named), each_y=each)
         return
     shown = _dash_display(value)
     # The value goes inside the innermost option, however deep:
@@ -82928,8 +82988,10 @@ class DashRenderer:
         _note_seg = 0
         for pi, plot in enumerate(plots):
             _note_seg += 0 if plot.get("seg_y") else 1
+            # D80 batch 14: and the y within it, which a stylelist
+            # option's notes are keyed by.
             _dash_note_place(plot=_note_seg, folds=_dash_note_folds(
-                plot.get("options") or {}))
+                plot.get("options") or {}), y=plot.get("seg_y") or 1)
             ptype = plot.get("type", "scatter")
             pxvar = plot.get("xvar", xvar)
             popts = plot.get("options", {})
@@ -83288,7 +83350,7 @@ class DashRenderer:
             # in the layer: its legend item draws the fill and the stroke.
             _layer_renderers.extend(
                 _dash_stroke_outlines(fig, _layer_renderers))
-        _dash_note_place(plot=None)
+        _dash_note_place(plot=None, y=None)
 
         # z options apply to this graph's colour key only (GAPS2 X2); reset
         # before the next figure builds so a titled key does not leak its
@@ -88037,7 +88099,10 @@ class ServerAppBuilder:
                 "# top of make_document, as DashRenderer.render() does.",
                 "_DASH_NOTED = set()",
                 "# D80 batch 7: the place the notes raised next belong to.",
-                "_DASH_NOTE_PLACE = __import__('threading').local()", "",
+                "_DASH_NOTE_PLACE = __import__('threading').local()",
+                # D80 batch 14: the stylelist options noted once each y.
+                "_DASH_STYLELIST_NOTE_OPTS = %r" % (
+                    _DASH_STYLELIST_NOTE_OPTS,), "",
                 # WP-47 basic:PT-6: the marker size floor and the words.
                 "_DASH_MIN_MARKER_PX = %r" % (_DASH_MIN_MARKER_PX,),
                 "_DASH_STROKE_ALIGNS = %r" % (_DASH_STROKE_ALIGNS,),
@@ -90568,9 +90633,10 @@ class ServerAppBuilder:
             "        _note_seg = 0",
             '        for pi, plot in enumerate(plots):',
             "            _note_seg += 0 if plot.get('seg_y') else 1",
-            "            # D80 batch 8: the colour options dash.ado folded.",
+            "            # D80 batch 8: the colour options dash.ado folded;",
+            "            # D80 batch 14: the y, for a stylelist's notes.",
             "            _dash_note_place(plot=_note_seg, folds=_dash_note_folds(",
-            "                plot.get('options') or {}))",
+            "                plot.get('options') or {}), y=plot.get('seg_y') or 1)",
             "            # Lower-cased, exactly as _dash_draw_layer and the saved",
             "            # renderer read it.  `hist' was re-spelled `histogram'",
             "            # here and there until WP-26 (TR-26.5): dash.ado writes",
@@ -90741,7 +90807,7 @@ class ServerAppBuilder:
             "                                   layer_rows=len(g_df),",
             "                                   all_missing=_dash_layer_all_missing(plot, g_df))",
             "",
-            "        _dash_note_place(plot=None)",
+            "        _dash_note_place(plot=None, y=None)",
             "        # z options apply to this graph's colour key only",
             "        # (GAPS2 X2); reset before the next figure builds.",
             "        _dash_cur_mapper().z_options = {}",

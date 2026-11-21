@@ -274,10 +274,17 @@ def _saved_go(plots, go=None):
 def _plots(place, opts):
     o = dict(opts)
     second = dict(o)
+    # Flipped (D80 batch 14): the second y holds what dash.ado writes for
+    # it -- a stylelist of one element gives it nothing
+    # (_dash_stylelist_pick; note_count_truth.json mcolor|scatter|2|bogus)
+    # -- where it held the first y's whole options, which dash noted once a
+    # plot until a stylelist's note became each y's own.
+    later = {k: v for k, v in o.items()
+             if k not in dr._DASH_STYLELIST_NOTE_OPTS}
     return {
         "one": [plot_for("scatter", o)],
         "two_y": [plot_for("scatter", o),
-                  plot_for("scatter", second, yvar="price", seg_y=2)],
+                  plot_for("scatter", later, yvar="price", seg_y=2)],
         "two_plots": [plot_for("scatter", o),
                       plot_for("scatter", second, yvar="price")],
         "second_only": [plot_for("scatter", {}),

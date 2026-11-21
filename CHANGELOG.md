@@ -1484,6 +1484,14 @@ and now matches Stata.
   where they are `clwidths()` and `clpatterns()`, each word twoway cannot
   read three times. dash dropped them there in silence. `clwidth(-1)` and
   `clwidth(20000)` stay silent there, as in twoway.
+- Fixed (D80 batch 14): a stylelist option's note is printed once each y
+  whose element twoway cannot read, as twoway prints it --
+  `mcolor(bogus bogus bogus)` on three y six times, `mcolor(bogus ...)` six,
+  `lwidth(bogus bogus)` on two y with its scheme lines eight -- on every
+  colour, width, pattern, symbol, size, angle, gap, intensity and named
+  style a plot reads, `pstyle()` too; `lalign()`, `mlalign()` and `p()`,
+  which style the whole plot, stay once a plot.  dash printed a plot's
+  notes once whatever its y.
 
 ### New in WP-51
 

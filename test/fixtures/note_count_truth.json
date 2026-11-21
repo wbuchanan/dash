@@ -1,0 +1,1551 @@
+{
+ "_meta": {
+  "born_date": "04 Nov 2026",
+  "dash_commit": "7079ff64a1f3f2c57267b6318379a1de1e784010",
+  "extracted": "21 Nov 2026 11:39:20",
+  "keys": "stylelist: <option>|<type>|<number of y>|<value, blanks as -> (by(foreign) rows carry it in the command; mcolor|two_plots|2|bogus-bogus is two plots of two y); textbox: <options, blanks removed>|<place> (one, by2 = by(foreign) beside them); bytext: <by() sub-options, blanks removed>|<by2 = by(foreign, ...) or by5 = by(rep78, ...)>",
+  "notes": "every (note: line twoway prints, in order, as printed",
+  "scheme": "stcolor",
+  "source": "scripts/extract_note_count_truth.do",
+  "stata_version": "19.5"
+ },
+ "bytext": {
+  "note(N,color(bogus))+note(M,color(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign, note(N, color(bogus))) note(M, color(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "note(N,color(bogus))caption(C,color(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign, note(N, color(bogus)) caption(C, color(bogus)))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "note(N,color(bogus))caption(C,color(bogus))|by5": {
+   "cmd": "scatter mpg weight, by(rep78, note(N, color(bogus)) caption(C, color(bogus)))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "subtitle(S,boxfcolor(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign, subtitle(S, box fcolor(bogus)))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "subtitle(S,boxfcolor(bogus))|by5": {
+   "cmd": "scatter mpg weight, by(rep78, subtitle(S, box fcolor(bogus)))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,bcolor(bogus))+title(U,bcolor(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign, title(T, bcolor(bogus))) title(U, bcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,bcolor(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign, title(T, bcolor(bogus)))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,bcolor(bogus))|by5": {
+   "cmd": "scatter mpg weight, by(rep78, title(T, bcolor(bogus)))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,boxbcolor(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign, title(T, box bcolor(bogus)))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,boxbcolor(bogus))|by5": {
+   "cmd": "scatter mpg weight, by(rep78, title(T, box bcolor(bogus)))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,color(bogus))+graph|by2": {
+   "cmd": "scatter mpg weight, by(foreign, title(T, color(bogus))) subtitle(S, color(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,color(bogus))+title(U,color(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign, title(T, color(bogus))) title(U, color(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,color(bogus))subtitle(S,color(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign, title(T, color(bogus)) subtitle(S, color(bogus)))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,color(bogus))subtitle(S,color(bogus))|by5": {
+   "cmd": "scatter mpg weight, by(rep78, title(T, color(bogus)) subtitle(S, color(bogus)))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,fcolor(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign, title(T, fcolor(bogus)))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,fcolor(bogus))|by5": {
+   "cmd": "scatter mpg weight, by(rep78, title(T, fcolor(bogus)))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,lcolor(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign, title(T, lcolor(bogus)))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,lcolor(bogus))|by5": {
+   "cmd": "scatter mpg weight, by(rep78, title(T, lcolor(bogus)))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  }
+ },
+ "stylelist": {
+  "acolor|area|2|bogus-bogus": {
+   "cmd": "area mpg trunk weight, sort  acolor(bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "alcolor|area|2|bogus-bogus": {
+   "cmd": "area mpg trunk weight, sort  alcolor(bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "alpattern|area|2|bogus-bogus": {
+   "cmd": "area mpg trunk weight, sort  alpattern(bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "alstyle|area|2|bogus-bogus": {
+   "cmd": "area mpg trunk weight, sort  alstyle(bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linestyle, default attributes used)",
+    "(note:  named style bogus not found in class linestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "alwidth|area|2|bogus-bogus": {
+   "cmd": "area mpg trunk weight, sort  alwidth(bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "bcolor|bar|2|bogus-bogus": {
+   "cmd": "bar mpg trunk weight,   bcolor(bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clpattern|connected|2|bogus-bogus": {
+   "cmd": "connected mpg trunk weight, sort  clpattern(bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "clwidth|connected|2|bogus-bogus": {
+   "cmd": "connected mpg trunk weight, sort  clwidth(bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "color|scatter|2|bogus-bogus": {
+   "cmd": "scatter mpg trunk weight,   color(bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "color|scatter|3|bogus-bogus-bogus": {
+   "cmd": "scatter mpg trunk turn weight,   color(bogus bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fcolor|area|2|bogus-bogus": {
+   "cmd": "area mpg trunk weight, sort  fcolor(bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fcolor|bar|2|bogus-bogus": {
+   "cmd": "bar mpg trunk weight,   fcolor(bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "fintensity|bar|2|bogus-bogus": {
+   "cmd": "bar mpg trunk weight,   fintensity(bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class intensity, default attributes used)",
+    "(note:  named style bogus not found in class intensity, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lalign|line|2|bogus": {
+   "cmd": "line mpg trunk weight, sort  lalign(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class alignstroke, default attributes used)",
+    "(note:  named style bogus not found in class alignstroke, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lcolor|line|2|bogus-bogus": {
+   "cmd": "line mpg trunk weight, sort  lcolor(bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lcolor|line|3|bogus-...": {
+   "cmd": "line mpg trunk turn weight, sort  lcolor(bogus ...)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lcolor|line|3|bogus-bogus-bogus": {
+   "cmd": "line mpg trunk turn weight, sort  lcolor(bogus bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lcolor|scatter|2|bogus-bogus": {
+   "cmd": "scatter mpg trunk weight,   lcolor(bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lpattern|line|2|bogus-bogus": {
+   "cmd": "line mpg trunk weight, sort  lpattern(bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lpattern|line|3|bogus-...": {
+   "cmd": "line mpg trunk turn weight, sort  lpattern(bogus ...)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lpattern|line|3|bogus-bogus-bogus": {
+   "cmd": "line mpg trunk turn weight, sort  lpattern(bogus bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)",
+    "(note:  named style bogus not found in class linepattern, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lstyle|line|2|bogus-bogus": {
+   "cmd": "line mpg trunk weight, sort  lstyle(bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linestyle, default attributes used)",
+    "(note:  named style bogus not found in class linestyle, default attributes used)",
+    "(note:  named style bogus not found in class linestyle, default attributes used)",
+    "(note:  named style bogus not found in class linestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lstyle|line|2|p1-bogus": {
+   "cmd": "line mpg trunk weight, sort  lstyle(p1 bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linestyle, default attributes used)",
+    "(note:  named style bogus not found in class linestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lwidth|line|2|bogus-...": {
+   "cmd": "line mpg trunk weight, sort  lwidth(bogus ...)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lwidth|line|3|bogus": {
+   "cmd": "line mpg trunk turn weight, sort  lwidth(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "lwidth|line|3|bogus-bogus-bogus": {
+   "cmd": "line mpg trunk turn weight, sort  lwidth(bogus bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mcolor|scatter_by2|2|bogus": {
+   "cmd": "scatter mpg trunk weight,  by(foreign) mcolor(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mcolor|scatter_by2|2|bogus-bogus": {
+   "cmd": "scatter mpg trunk weight,  by(foreign) mcolor(bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mcolor|scatter|2|bogus": {
+   "cmd": "scatter mpg trunk weight,   mcolor(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mcolor|scatter|2|bogus-...": {
+   "cmd": "scatter mpg trunk weight,   mcolor(bogus ...)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mcolor|scatter|2|bogus-=": {
+   "cmd": "scatter mpg trunk weight,   mcolor(bogus =)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mcolor|scatter|3|bogus": {
+   "cmd": "scatter mpg trunk turn weight,   mcolor(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mcolor|scatter|3|bogus-..": {
+   "cmd": "scatter mpg trunk turn weight,   mcolor(bogus ..)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mcolor|scatter|3|bogus-...": {
+   "cmd": "scatter mpg trunk turn weight,   mcolor(bogus ...)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mcolor|scatter|3|bogus-=": {
+   "cmd": "scatter mpg trunk turn weight,   mcolor(bogus =)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mcolor|scatter|3|bogus-=-=": {
+   "cmd": "scatter mpg trunk turn weight,   mcolor(bogus = =)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mcolor|scatter|3|bogus-bogus": {
+   "cmd": "scatter mpg trunk turn weight,   mcolor(bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mcolor|scatter|3|bogus-bogus-bogus": {
+   "cmd": "scatter mpg trunk turn weight,   mcolor(bogus bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mcolor|scatter|3|bogus-other-bogus": {
+   "cmd": "scatter mpg trunk turn weight,   mcolor(bogus other bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style other not found in class color, default attributes used)",
+    "(note:  named style other not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mcolor|scatter|3|bogus-red-bogus": {
+   "cmd": "scatter mpg trunk turn weight,   mcolor(bogus red bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mcolor|two_plots|2|bogus-bogus": {
+   "cmd": "(scatter mpg trunk weight, mcolor(bogus bogus)) (scatter price turn weight, mcolor(bogus bogus)),",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mfcolor|scatter|2|bogus-bogus": {
+   "cmd": "scatter mpg trunk weight,   mfcolor(bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabangle|scatter|2|bogus-bogus": {
+   "cmd": "scatter mpg trunk weight,  mlabel(rep78) mlabangle(bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabcolor|scatter|2|bogus-bogus": {
+   "cmd": "scatter mpg trunk weight,  mlabel(rep78) mlabcolor(bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabgap|scatter|2|bogus-bogus": {
+   "cmd": "scatter mpg trunk weight,  mlabel(rep78) mlabgap(bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)",
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabposition|scatter|2|13-13": {
+   "cmd": "scatter mpg trunk weight,  mlabel(rep78) mlabposition(13 13)",
+   "message": "",
+   "notes": [
+    "(note:  named style 13 not found in class clockdir, default attributes used)",
+    "(note:  named style 13 not found in class clockdir, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlabsize|scatter|2|bogus-bogus": {
+   "cmd": "scatter mpg trunk weight,  mlabel(rep78) mlabsize(bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class gsize, default attributes used)",
+    "(note:  named style bogus not found in class gsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlalign|scatter|2|bogus": {
+   "cmd": "scatter mpg trunk weight,   mlalign(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class alignstroke, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlcolor|scatter|2|bogus-bogus": {
+   "cmd": "scatter mpg trunk weight,   mlcolor(bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlstyle|scatter|2|bogus-bogus": {
+   "cmd": "scatter mpg trunk weight,   mlstyle(bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linestyle, default attributes used)",
+    "(note:  named style bogus not found in class linestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mlwidth|scatter|2|bogus-bogus": {
+   "cmd": "scatter mpg trunk weight,   mlwidth(bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)",
+    "(note:  named style bogus not found in class linewidth, default attributes used)",
+    "(note:  linewidth not found in scheme, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msangle|scatter|2|bogus-bogus": {
+   "cmd": "scatter mpg trunk weight,   msangle(bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class anglestyle, default attributes used)",
+    "(note:  named style bogus not found in class anglestyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msize|scatter|2|bogus-bogus": {
+   "cmd": "scatter mpg trunk weight,   msize(bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class symbolsize, default attributes used)",
+    "(note:  named style bogus not found in class symbolsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msize|scatter|3|bogus-bogus-bogus": {
+   "cmd": "scatter mpg trunk turn weight,   msize(bogus bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class symbolsize, default attributes used)",
+    "(note:  named style bogus not found in class symbolsize, default attributes used)",
+    "(note:  named style bogus not found in class symbolsize, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mstyle|scatter|2|bogus-bogus": {
+   "cmd": "scatter mpg trunk weight,   mstyle(bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class markerstyle, default attributes used)",
+    "(note:  named style bogus not found in class markerstyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "mstyle|scatter|2|p1-bogus": {
+   "cmd": "scatter mpg trunk weight,   mstyle(p1 bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class markerstyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msymbol|scatter|2|bogus-bogus": {
+   "cmd": "scatter mpg trunk weight,   msymbol(bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class symbol, default attributes used)",
+    "(note:  named style bogus not found in class symbol, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msymbol|scatter|3|bogus-...": {
+   "cmd": "scatter mpg trunk turn weight,   msymbol(bogus ...)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class symbol, default attributes used)",
+    "(note:  named style bogus not found in class symbol, default attributes used)",
+    "(note:  named style bogus not found in class symbol, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "msymbol|scatter|3|bogus-bogus-bogus": {
+   "cmd": "scatter mpg trunk turn weight,   msymbol(bogus bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class symbol, default attributes used)",
+    "(note:  named style bogus not found in class symbol, default attributes used)",
+    "(note:  named style bogus not found in class symbol, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pstyle|scatter|2|bogus": {
+   "cmd": "scatter mpg trunk weight,   pstyle(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class seriesstyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pstyle|scatter|2|bogus-bogus": {
+   "cmd": "scatter mpg trunk weight,   pstyle(bogus bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class seriesstyle, default attributes used)",
+    "(note:  named style bogus not found in class seriesstyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "pstyle|scatter|2|p1-bogus": {
+   "cmd": "scatter mpg trunk weight,   pstyle(p1 bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class seriesstyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "p|scatter|1|bogus": {
+   "cmd": "scatter mpg weight,   p(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class seriesstyle, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "p|scatter|2|bogus": {
+   "cmd": "scatter mpg trunk weight,   p(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class seriesstyle, default attributes used)"
+   ],
+   "rc": 0
+  }
+ },
+ "textbox": {
+  "caption(C,bcolor(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) caption(C, bcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "caption(C,bcolor(bogus))|one": {
+   "cmd": "scatter mpg weight, caption(C, bcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "caption(C,boxlcolor(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) caption(C, box lcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "caption(C,boxlcolor(bogus))|one": {
+   "cmd": "scatter mpg weight, caption(C, box lcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "caption(C,lcolor(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) caption(C, lcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "caption(C,lcolor(bogus))|one": {
+   "cmd": "scatter mpg weight, caption(C, lcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "legend(title(L,bcolor(bogus)))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) legend(title(L, bcolor(bogus)))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "legend(title(L,bcolor(bogus)))|one": {
+   "cmd": "scatter mpg weight, legend(title(L, bcolor(bogus)))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "note(N,bcolor(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) note(N, bcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "note(N,bcolor(bogus))|one": {
+   "cmd": "scatter mpg weight, note(N, bcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "note(N,color(bogus))caption(C,color(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) note(N, color(bogus)) caption(C, color(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "note(N,color(bogus))caption(C,color(bogus))|one": {
+   "cmd": "scatter mpg weight, note(N, color(bogus)) caption(C, color(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "note(N,fcolor(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) note(N, fcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "note(N,fcolor(bogus))|one": {
+   "cmd": "scatter mpg weight, note(N, fcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "subtitle(S,bcolor(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) subtitle(S, bcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "subtitle(S,bcolor(bogus))|one": {
+   "cmd": "scatter mpg weight, subtitle(S, bcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "subtitle(S,boxbcolor(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) subtitle(S, box bcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "subtitle(S,boxbcolor(bogus))|one": {
+   "cmd": "scatter mpg weight, subtitle(S, box bcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "subtitle(S,color(bogus))ytitle(Y,color(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) subtitle(S, color(bogus)) ytitle(Y, color(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "subtitle(S,color(bogus))ytitle(Y,color(bogus))|one": {
+   "cmd": "scatter mpg weight, subtitle(S, color(bogus)) ytitle(Y, color(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "subtitle(S,fcolor(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) subtitle(S, fcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "subtitle(S,fcolor(bogus))|one": {
+   "cmd": "scatter mpg weight, subtitle(S, fcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,bcolor(bogus))mcolor(bogus)|by2": {
+   "cmd": "scatter mpg weight, by(foreign) title(T, bcolor(bogus)) mcolor(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,bcolor(bogus))mcolor(bogus)|one": {
+   "cmd": "scatter mpg weight, title(T, bcolor(bogus)) mcolor(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,bcolor(bogus))subtitle(S,bcolor(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) title(T, bcolor(bogus)) subtitle(S, bcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,bcolor(bogus))subtitle(S,bcolor(bogus))|one": {
+   "cmd": "scatter mpg weight, title(T, bcolor(bogus)) subtitle(S, bcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,boxcolor(bogus)bcolor(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) title(T, box color(bogus) bcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,boxcolor(bogus)bcolor(bogus))|one": {
+   "cmd": "scatter mpg weight, title(T, box color(bogus) bcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,boxfcolor(bogus))subtitle(S,boxfcolor(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) title(T, box fcolor(bogus)) subtitle(S, box fcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,boxfcolor(bogus))subtitle(S,boxfcolor(bogus))|one": {
+   "cmd": "scatter mpg weight, title(T, box fcolor(bogus)) subtitle(S, box fcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,color(bogus))color(bogus)|by2": {
+   "cmd": "scatter mpg weight, by(foreign) title(T, color(bogus)) color(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,color(bogus))color(bogus)|one": {
+   "cmd": "scatter mpg weight, title(T, color(bogus)) color(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,color(bogus))mcolor(bogus)|by2": {
+   "cmd": "scatter mpg weight, by(foreign) title(T, color(bogus)) mcolor(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,color(bogus))mcolor(bogus)|one": {
+   "cmd": "scatter mpg weight, title(T, color(bogus)) mcolor(bogus)",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,color(bogus))note(N,color(bogus))caption(C,color(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) title(T, color(bogus)) note(N, color(bogus)) caption(C, color(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,color(bogus))note(N,color(bogus))caption(C,color(bogus))|one": {
+   "cmd": "scatter mpg weight, title(T, color(bogus)) note(N, color(bogus)) caption(C, color(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,color(bogus))xtitle(X,color(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) title(T, color(bogus)) xtitle(X, color(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,color(bogus))xtitle(X,color(bogus))|one": {
+   "cmd": "scatter mpg weight, title(T, color(bogus)) xtitle(X, color(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,color(bogus)bcolor(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) title(T, color(bogus) bcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,color(bogus)bcolor(bogus))|one": {
+   "cmd": "scatter mpg weight, title(T, color(bogus) bcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,fcolor(bogus))subtitle(S,fcolor(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) title(T, fcolor(bogus)) subtitle(S, fcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,fcolor(bogus))subtitle(S,fcolor(bogus))|one": {
+   "cmd": "scatter mpg weight, title(T, fcolor(bogus)) subtitle(S, fcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,lcolor(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) title(T, lcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,lcolor(bogus))|one": {
+   "cmd": "scatter mpg weight, title(T, lcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,noboxbcolor(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) title(T, nobox bcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "title(T,noboxbcolor(bogus))|one": {
+   "cmd": "scatter mpg weight, title(T, nobox bcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "xtitle(X,bcolor(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) xtitle(X, bcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "xtitle(X,bcolor(bogus))|one": {
+   "cmd": "scatter mpg weight, xtitle(X, bcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "xtitle(X,boxbcolor(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) xtitle(X, box bcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "xtitle(X,boxbcolor(bogus))|one": {
+   "cmd": "scatter mpg weight, xtitle(X, box bcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "xtitle(X,boxlcolor(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) xtitle(X, box lcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "xtitle(X,boxlcolor(bogus))|one": {
+   "cmd": "scatter mpg weight, xtitle(X, box lcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "xtitle(X,color(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) xtitle(X, color(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "xtitle(X,color(bogus))|one": {
+   "cmd": "scatter mpg weight, xtitle(X, color(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "xtitle(X,fcolor(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) xtitle(X, fcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "xtitle(X,fcolor(bogus))|one": {
+   "cmd": "scatter mpg weight, xtitle(X, fcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "xtitle(X,lcolor(bogus))ytitle(Y,lcolor(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) xtitle(X, lcolor(bogus)) ytitle(Y, lcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "xtitle(X,lcolor(bogus))ytitle(Y,lcolor(bogus))|one": {
+   "cmd": "scatter mpg weight, xtitle(X, lcolor(bogus)) ytitle(Y, lcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "xtitle(X,lcolor(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) xtitle(X, lcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "xtitle(X,lcolor(bogus))|one": {
+   "cmd": "scatter mpg weight, xtitle(X, lcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "ytitle(Y,bcolor(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) ytitle(Y, bcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "ytitle(Y,bcolor(bogus))|one": {
+   "cmd": "scatter mpg weight, ytitle(Y, bcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "ytitle(Y,boxfcolor(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) ytitle(Y, box fcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "ytitle(Y,boxfcolor(bogus))|one": {
+   "cmd": "scatter mpg weight, ytitle(Y, box fcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "ytitle(Y,fcolor(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) ytitle(Y, fcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "ytitle(Y,fcolor(bogus))|one": {
+   "cmd": "scatter mpg weight, ytitle(Y, fcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "ytitle(Y,lcolor(bogus))|by2": {
+   "cmd": "scatter mpg weight, by(foreign) ytitle(Y, lcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)",
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  },
+  "ytitle(Y,lcolor(bogus))|one": {
+   "cmd": "scatter mpg weight, ytitle(Y, lcolor(bogus))",
+   "message": "",
+   "notes": [
+    "(note:  named style bogus not found in class color, default attributes used)"
+   ],
+   "rc": 0
+  }
+ }
+}

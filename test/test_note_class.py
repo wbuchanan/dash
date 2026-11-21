@@ -367,8 +367,10 @@ def _value_cases():
         parts = k.split("|")
         if parts[0] not in _VALUE_PLOT or row["rc"] or k in _ADO_REFUSES:
             continue
-        if len(parts) == 3 and parts[2] == "bogus-bogus":
-            continue  # each y's own copies: not drawn by this entry
+        # Flipped (D80 batch 14): the bogus-bogus rows are asked too, each
+        # y's own copies, since a stylelist's note became each y's
+        # (note_count_truth.json stylelist); they were left out as another
+        # entry's.
         out.append(pytest.param(k, id=k))
     return out
 
