@@ -1267,6 +1267,11 @@ and now matches Stata.
   is larger, as twoway's, in one column, several columns and one row; it
   had been as tall as the large marker, and an area key drawn about as
   tall. A row holding both keys is still the marker's height, as in twoway.
+- Fixed (D80 batch 10): a second axis's title (`yaxis(2)`, `xaxis(2)` and
+  axes 3 to 9) stands off its labels by the scheme's axis title gap, as the
+  first axis's does, in the saved page and the served app; it kept Bokeh's
+  5 px, so its room was 4 px more than twoway's on a 528 px page and 10 px
+  more on a 1200 px one.
 
 ### New in WP-51
 

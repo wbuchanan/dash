@@ -1,0 +1,2429 @@
+{
+ "A:1200": {
+  "canvas": {
+   "h": 6545.0,
+   "w": 9000.0
+  },
+  "graph": {
+   "bottom": 6545.005,
+   "left": 0.005,
+   "right": 8999.725,
+   "top": 0.005
+  },
+  "plot": {
+   "bottom": 5656.845,
+   "left": 888.185,
+   "right": 8770.495,
+   "top": 625.755
+  },
+  "rc": 0,
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "10",
+    "x": 683.47,
+    "y": 5512.85
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "20",
+    "x": 683.47,
+    "y": 3982.91
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "30",
+    "x": 683.47,
+    "y": 2452.69
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "40",
+    "x": 683.47,
+    "y": 922.75
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "Mileage (mpg)",
+    "x": 433.43,
+    "y": 3141.44
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 227.25,
+    "text": "2,000",
+    "x": 1594.69,
+    "y": 5952.18
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 227.25,
+    "text": "3,000",
+    "x": 3938.63,
+    "y": 5952.18
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 227.25,
+    "text": "4,000",
+    "x": 6282.56,
+    "y": 5952.18
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 227.25,
+    "text": "5,000",
+    "x": 8626.5,
+    "y": 5952.18
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 227.25,
+    "text": "Weight (lbs.)",
+    "x": 4829.34,
+    "y": 6202.2
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 318.09,
+    "text": "T",
+    "x": 4829.34,
+    "y": 490.82
+   }
+  ],
+  "window_px": 1200
+ },
+ "A:528": {
+  "canvas": {
+   "h": 2880.0,
+   "w": 3960.0
+  },
+  "graph": {
+   "bottom": 2880.0,
+   "left": 0.0,
+   "right": 3959.88,
+   "top": 0.0
+  },
+  "plot": {
+   "bottom": 2489.18,
+   "left": 390.8,
+   "right": 3859.02,
+   "top": 275.35
+  },
+  "rc": 0,
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "10",
+    "x": 300.72,
+    "y": 2425.82
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "20",
+    "x": 300.72,
+    "y": 1752.6
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "30",
+    "x": 300.72,
+    "y": 1079.26
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "40",
+    "x": 300.72,
+    "y": 406.04
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "Mileage (mpg)",
+    "x": 190.71,
+    "y": 1382.33
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "2,000",
+    "x": 701.66,
+    "y": 2619.14
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "3,000",
+    "x": 1733.0,
+    "y": 2619.14
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "4,000",
+    "x": 2764.33,
+    "y": 2619.14
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "5,000",
+    "x": 3795.66,
+    "y": 2619.14
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "Weight (lbs.)",
+    "x": 2124.91,
+    "y": 2729.16
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 139.96,
+    "text": "T",
+    "x": 2124.91,
+    "y": 215.98
+   }
+  ],
+  "window_px": 528
+ },
+ "A:900": {
+  "canvas": {
+   "h": 4909.0,
+   "w": 6750.0
+  },
+  "graph": {
+   "bottom": 4909.0,
+   "left": 0.0,
+   "right": 6749.79,
+   "top": 0.0
+  },
+  "plot": {
+   "bottom": 4242.85,
+   "left": 666.14,
+   "right": 6577.88,
+   "top": 469.34
+  },
+  "rc": 0,
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "10",
+    "x": 512.6,
+    "y": 4134.85
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "20",
+    "x": 512.6,
+    "y": 2987.33
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "30",
+    "x": 512.6,
+    "y": 1839.61
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "40",
+    "x": 512.6,
+    "y": 692.09
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "Mileage (mpg)",
+    "x": 325.08,
+    "y": 2356.2
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 170.44,
+    "text": "2,000",
+    "x": 1196.02,
+    "y": 4464.36
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 170.44,
+    "text": "3,000",
+    "x": 2953.97,
+    "y": 4464.36
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 170.44,
+    "text": "4,000",
+    "x": 4711.92,
+    "y": 4464.36
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 170.44,
+    "text": "5,000",
+    "x": 6469.88,
+    "y": 4464.36
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 170.44,
+    "text": "Weight (lbs.)",
+    "x": 3622.01,
+    "y": 4651.89
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 238.57,
+    "text": "T",
+    "x": 3622.01,
+    "y": 368.13
+   }
+  ],
+  "window_px": 900
+ },
+ "B:1200": {
+  "canvas": {
+   "h": 6545.0,
+   "w": 9000.0
+  },
+  "graph": {
+   "bottom": 6545.005,
+   "left": 0.005,
+   "right": 8999.725,
+   "top": 0.005
+  },
+  "plot": {
+   "bottom": 4815.945,
+   "left": 888.185,
+   "right": 8770.495,
+   "top": 954.245
+  },
+  "rc": 0,
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "10",
+    "x": 683.47,
+    "y": 4671.95
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "20",
+    "x": 683.47,
+    "y": 3519.15
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "30",
+    "x": 683.47,
+    "y": 2366.35
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "40",
+    "x": 683.47,
+    "y": 1213.55
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "Y",
+    "x": 433.43,
+    "y": 2885.23
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 227.25,
+    "text": "2,000",
+    "x": 1594.69,
+    "y": 5111.27
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 227.25,
+    "text": "3,000",
+    "x": 3938.63,
+    "y": 5111.27
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 227.25,
+    "text": "4,000",
+    "x": 6282.56,
+    "y": 5111.27
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 227.25,
+    "text": "5,000",
+    "x": 8626.5,
+    "y": 5111.27
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 227.25,
+    "text": "X",
+    "x": 4829.34,
+    "y": 5361.29
+   },
+   {
+    "anchor": null,
+    "rotate": null,
+    "size": 227.25,
+    "text": "Mileage (mpg)",
+    "x": 2888.16,
+    "y": 5845.01
+   },
+   {
+    "anchor": null,
+    "rotate": null,
+    "size": 227.25,
+    "text": "Fitted values",
+    "x": 5675.34,
+    "y": 5845.01
+   },
+   {
+    "anchor": null,
+    "rotate": null,
+    "size": 181.69,
+    "text": "N",
+    "x": 927.28,
+    "y": 6222.05
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 250.03,
+    "text": "S",
+    "x": 4829.34,
+    "y": 840.01
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 318.09,
+    "text": "T",
+    "x": 4829.34,
+    "y": 490.82
+   }
+  ],
+  "window_px": 1200
+ },
+ "B:528": {
+  "canvas": {
+   "h": 2880.0,
+   "w": 3960.0
+  },
+  "graph": {
+   "bottom": 2880.0,
+   "left": 0.0,
+   "right": 3959.88,
+   "top": 0.0
+  },
+  "plot": {
+   "bottom": 2119.16,
+   "left": 390.8,
+   "right": 3859.02,
+   "top": 419.9
+  },
+  "rc": 0,
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "10",
+    "x": 300.72,
+    "y": 2055.8
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "20",
+    "x": 300.72,
+    "y": 1548.53
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "30",
+    "x": 300.72,
+    "y": 1041.27
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "40",
+    "x": 300.72,
+    "y": 534.0
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "Y",
+    "x": 190.71,
+    "y": 1269.59
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "2,000",
+    "x": 701.66,
+    "y": 2249.12
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "3,000",
+    "x": 1733.0,
+    "y": 2249.12
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "4,000",
+    "x": 2764.33,
+    "y": 2249.12
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "5,000",
+    "x": 3795.66,
+    "y": 2249.12
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "X",
+    "x": 2124.91,
+    "y": 2359.13
+   },
+   {
+    "anchor": null,
+    "rotate": null,
+    "size": 99.99,
+    "text": "Mileage (mpg)",
+    "x": 1270.79,
+    "y": 2571.98
+   },
+   {
+    "anchor": null,
+    "rotate": null,
+    "size": 99.99,
+    "text": "Fitted values",
+    "x": 2497.15,
+    "y": 2571.98
+   },
+   {
+    "anchor": null,
+    "rotate": null,
+    "size": 79.94,
+    "text": "N",
+    "x": 408.0,
+    "y": 2737.89
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 110.01,
+    "text": "S",
+    "x": 2124.91,
+    "y": 369.63
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 139.96,
+    "text": "T",
+    "x": 2124.91,
+    "y": 215.98
+   }
+  ],
+  "window_px": 528
+ },
+ "B:900": {
+  "canvas": {
+   "h": 4909.0,
+   "w": 6750.0
+  },
+  "graph": {
+   "bottom": 4909.0,
+   "left": 0.0,
+   "right": 6749.79,
+   "top": 0.0
+  },
+  "plot": {
+   "bottom": 3612.14,
+   "left": 666.14,
+   "right": 6577.88,
+   "top": 715.72
+  },
+  "rc": 0,
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "10",
+    "x": 512.6,
+    "y": 3504.14
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "20",
+    "x": 512.6,
+    "y": 2639.49
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "30",
+    "x": 512.6,
+    "y": 1774.85
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "40",
+    "x": 512.6,
+    "y": 910.21
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "Y",
+    "x": 325.08,
+    "y": 2164.04
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 170.44,
+    "text": "2,000",
+    "x": 1196.02,
+    "y": 3833.65
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 170.44,
+    "text": "3,000",
+    "x": 2953.97,
+    "y": 3833.65
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 170.44,
+    "text": "4,000",
+    "x": 4711.92,
+    "y": 3833.65
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 170.44,
+    "text": "5,000",
+    "x": 6469.88,
+    "y": 3833.65
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 170.44,
+    "text": "X",
+    "x": 3622.01,
+    "y": 4021.17
+   },
+   {
+    "anchor": null,
+    "rotate": null,
+    "size": 170.44,
+    "text": "Mileage (mpg)",
+    "x": 2166.12,
+    "y": 4383.98
+   },
+   {
+    "anchor": null,
+    "rotate": null,
+    "size": 170.44,
+    "text": "Fitted values",
+    "x": 4256.51,
+    "y": 4383.98
+   },
+   {
+    "anchor": null,
+    "rotate": null,
+    "size": 136.27,
+    "text": "N",
+    "x": 695.46,
+    "y": 4666.78
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 187.52,
+    "text": "S",
+    "x": 3622.01,
+    "y": 630.04
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 238.57,
+    "text": "T",
+    "x": 3622.01,
+    "y": 368.13
+   }
+  ],
+  "window_px": 900
+ },
+ "X2:1200": {
+  "canvas": {
+   "h": 6545.0,
+   "w": 9000.0
+  },
+  "graph": {
+   "bottom": 6545.005,
+   "left": 0.005,
+   "right": 8999.725,
+   "top": 0.005
+  },
+  "plot": {
+   "bottom": 5076.095,
+   "left": 888.185,
+   "right": 8770.495,
+   "top": 1284.705
+  },
+  "rc": 0,
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "10",
+    "x": 683.47,
+    "y": 4932.09
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "20",
+    "x": 683.47,
+    "y": 3802.07
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "30",
+    "x": 683.47,
+    "y": 2672.05
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "40",
+    "x": 683.47,
+    "y": 1541.75
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "Mileage (mpg)",
+    "x": 433.43,
+    "y": 3180.53
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 227.25,
+    "text": "0",
+    "x": 1032.19,
+    "y": 1080.27
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 227.25,
+    "text": "5,000",
+    "x": 3419.44,
+    "y": 1080.27
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 227.25,
+    "text": "10,000",
+    "x": 5806.69,
+    "y": 1080.27
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 227.25,
+    "text": "15,000",
+    "x": 8193.94,
+    "y": 1080.27
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 227.25,
+    "text": "Price",
+    "x": 4829.34,
+    "y": 830.25
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 227.25,
+    "text": "2,000",
+    "x": 1594.69,
+    "y": 5371.42
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 227.25,
+    "text": "3,000",
+    "x": 3938.63,
+    "y": 5371.42
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 227.25,
+    "text": "4,000",
+    "x": 6282.56,
+    "y": 5371.42
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 227.25,
+    "text": "5,000",
+    "x": 8626.5,
+    "y": 5371.42
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 227.25,
+    "text": "Weight (lbs.)",
+    "x": 4829.34,
+    "y": 5621.44
+   },
+   {
+    "anchor": null,
+    "rotate": null,
+    "size": 227.25,
+    "text": "Mileage (mpg)",
+    "x": 3188.53,
+    "y": 6105.16
+   },
+   {
+    "anchor": null,
+    "rotate": null,
+    "size": 227.25,
+    "text": "Mileage (mpg)",
+    "x": 5224.78,
+    "y": 6105.16
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 318.09,
+    "text": "T",
+    "x": 4829.34,
+    "y": 490.82
+   }
+  ],
+  "window_px": 1200
+ },
+ "X2:528": {
+  "canvas": {
+   "h": 2880.0,
+   "w": 3960.0
+  },
+  "graph": {
+   "bottom": 2880.0,
+   "left": 0.0,
+   "right": 3959.88,
+   "top": 0.0
+  },
+  "plot": {
+   "bottom": 2233.64,
+   "left": 390.8,
+   "right": 3859.02,
+   "top": 565.31
+  },
+  "rc": 0,
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "10",
+    "x": 300.72,
+    "y": 2170.27
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "20",
+    "x": 300.72,
+    "y": 1673.03
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "30",
+    "x": 300.72,
+    "y": 1175.79
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "40",
+    "x": 300.72,
+    "y": 678.42
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "Mileage (mpg)",
+    "x": 190.71,
+    "y": 1399.53
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "0",
+    "x": 454.16,
+    "y": 475.35
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "5,000",
+    "x": 1504.55,
+    "y": 475.35
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "10,000",
+    "x": 2554.94,
+    "y": 475.35
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "15,000",
+    "x": 3605.33,
+    "y": 475.35
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "Price",
+    "x": 2124.91,
+    "y": 365.33
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "2,000",
+    "x": 701.66,
+    "y": 2363.59
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "3,000",
+    "x": 1733.0,
+    "y": 2363.59
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "4,000",
+    "x": 2764.33,
+    "y": 2363.59
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "5,000",
+    "x": 3795.66,
+    "y": 2363.59
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "Weight (lbs.)",
+    "x": 2124.91,
+    "y": 2473.6
+   },
+   {
+    "anchor": null,
+    "rotate": null,
+    "size": 99.99,
+    "text": "Mileage (mpg)",
+    "x": 1402.95,
+    "y": 2686.46
+   },
+   {
+    "anchor": null,
+    "rotate": null,
+    "size": 99.99,
+    "text": "Mileage (mpg)",
+    "x": 2298.9,
+    "y": 2686.46
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 139.96,
+    "text": "T",
+    "x": 2124.91,
+    "y": 215.98
+   }
+  ],
+  "window_px": 528
+ },
+ "X2:900": {
+  "canvas": {
+   "h": 4909.0,
+   "w": 6750.0
+  },
+  "graph": {
+   "bottom": 4909.0,
+   "left": 0.0,
+   "right": 6749.79,
+   "top": 0.0
+  },
+  "plot": {
+   "bottom": 3807.26,
+   "left": 666.14,
+   "right": 6577.88,
+   "top": 963.57
+  },
+  "rc": 0,
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "10",
+    "x": 512.6,
+    "y": 3699.26
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "20",
+    "x": 512.6,
+    "y": 2851.7
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "30",
+    "x": 512.6,
+    "y": 2004.14
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "40",
+    "x": 512.6,
+    "y": 1156.37
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "Mileage (mpg)",
+    "x": 325.08,
+    "y": 2385.52
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 170.44,
+    "text": "0",
+    "x": 774.14,
+    "y": 810.24
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 170.44,
+    "text": "5,000",
+    "x": 2564.58,
+    "y": 810.24
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 170.44,
+    "text": "10,000",
+    "x": 4355.02,
+    "y": 810.24
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 170.44,
+    "text": "15,000",
+    "x": 6145.45,
+    "y": 810.24
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 170.44,
+    "text": "Price",
+    "x": 3622.01,
+    "y": 622.72
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 170.44,
+    "text": "2,000",
+    "x": 1196.02,
+    "y": 4028.77
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 170.44,
+    "text": "3,000",
+    "x": 2953.97,
+    "y": 4028.77
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 170.44,
+    "text": "4,000",
+    "x": 4711.92,
+    "y": 4028.77
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 170.44,
+    "text": "5,000",
+    "x": 6469.88,
+    "y": 4028.77
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 170.44,
+    "text": "Weight (lbs.)",
+    "x": 3622.01,
+    "y": 4216.29
+   },
+   {
+    "anchor": null,
+    "rotate": null,
+    "size": 170.44,
+    "text": "Mileage (mpg)",
+    "x": 2391.4,
+    "y": 4579.1
+   },
+   {
+    "anchor": null,
+    "rotate": null,
+    "size": 170.44,
+    "text": "Mileage (mpg)",
+    "x": 3918.59,
+    "y": 4579.1
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 238.57,
+    "text": "T",
+    "x": 3622.01,
+    "y": 368.13
+   }
+  ],
+  "window_px": 900
+ },
+ "Y2:1200": {
+  "canvas": {
+   "h": 6545.0,
+   "w": 9000.0
+  },
+  "graph": {
+   "bottom": 6545.005,
+   "left": 0.005,
+   "right": 8999.725,
+   "top": 0.005
+  },
+  "plot": {
+   "bottom": 5076.085,
+   "left": 888.185,
+   "right": 8111.525,
+   "top": 625.755
+  },
+  "rc": 0,
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "0",
+    "x": 8406.87,
+    "y": 4932.09
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "5,000",
+    "x": 8406.87,
+    "y": 3623.77
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "10,000",
+    "x": 8406.87,
+    "y": 2315.44
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "15,000",
+    "x": 8406.87,
+    "y": 1006.84
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "Price",
+    "x": 8656.9,
+    "y": 2850.92
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "10",
+    "x": 683.47,
+    "y": 4932.09
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "20",
+    "x": 683.47,
+    "y": 3589.46
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "30",
+    "x": 683.47,
+    "y": 2246.82
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "40",
+    "x": 683.47,
+    "y": 903.9
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "Mileage (mpg)",
+    "x": 433.43,
+    "y": 2850.92
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 227.25,
+    "text": "2,000",
+    "x": 1545.75,
+    "y": 5371.42
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 227.25,
+    "text": "3,000",
+    "x": 3686.34,
+    "y": 5371.42
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 227.25,
+    "text": "4,000",
+    "x": 5826.94,
+    "y": 5371.42
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 227.25,
+    "text": "5,000",
+    "x": 7967.53,
+    "y": 5371.42
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 227.25,
+    "text": "Weight (lbs.)",
+    "x": 4499.72,
+    "y": 5621.44
+   },
+   {
+    "anchor": null,
+    "rotate": null,
+    "size": 227.25,
+    "text": "Mileage (mpg)",
+    "x": 3333.66,
+    "y": 6105.16
+   },
+   {
+    "anchor": null,
+    "rotate": null,
+    "size": 227.25,
+    "text": "Price",
+    "x": 5370.19,
+    "y": 6105.16
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 318.09,
+    "text": "T",
+    "x": 4500.0,
+    "y": 490.82
+   }
+  ],
+  "window_px": 1200
+ },
+ "Y2:528": {
+  "canvas": {
+   "h": 2880.0,
+   "w": 3960.0
+  },
+  "graph": {
+   "bottom": 2880.0,
+   "left": 0.0,
+   "right": 3959.88,
+   "top": 0.0
+  },
+  "plot": {
+   "bottom": 2233.63,
+   "left": 390.8,
+   "right": 3569.07,
+   "top": 275.35
+  },
+  "rc": 0,
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "0",
+    "x": 3699.02,
+    "y": 2170.27
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "5,000",
+    "x": 3699.02,
+    "y": 1594.57
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "10,000",
+    "x": 3699.02,
+    "y": 1018.87
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "15,000",
+    "x": 3699.02,
+    "y": 443.04
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "Price",
+    "x": 3809.04,
+    "y": 1254.49
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "10",
+    "x": 300.72,
+    "y": 2170.27
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "20",
+    "x": 300.72,
+    "y": 1579.47
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "30",
+    "x": 300.72,
+    "y": 988.67
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "40",
+    "x": 300.72,
+    "y": 397.74
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "Mileage (mpg)",
+    "x": 190.71,
+    "y": 1254.49
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "2,000",
+    "x": 680.13,
+    "y": 2363.59
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "3,000",
+    "x": 1621.99,
+    "y": 2363.59
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "4,000",
+    "x": 2563.85,
+    "y": 2363.59
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "5,000",
+    "x": 3505.71,
+    "y": 2363.59
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "Weight (lbs.)",
+    "x": 1979.88,
+    "y": 2473.6
+   },
+   {
+    "anchor": null,
+    "rotate": null,
+    "size": 99.99,
+    "text": "Mileage (mpg)",
+    "x": 1466.81,
+    "y": 2686.46
+   },
+   {
+    "anchor": null,
+    "rotate": null,
+    "size": 99.99,
+    "text": "Price",
+    "x": 2362.88,
+    "y": 2686.46
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 139.96,
+    "text": "T",
+    "x": 1980.0,
+    "y": 215.98
+   }
+  ],
+  "window_px": 528
+ },
+ "Y2:900": {
+  "canvas": {
+   "h": 4909.0,
+   "w": 6750.0
+  },
+  "graph": {
+   "bottom": 4909.0,
+   "left": 0.0,
+   "right": 6749.79,
+   "top": 0.0
+  },
+  "plot": {
+   "bottom": 3807.26,
+   "left": 666.14,
+   "right": 6083.65,
+   "top": 469.34
+  },
+  "rc": 0,
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "0",
+    "x": 6305.15,
+    "y": 3699.26
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "5,000",
+    "x": 6305.15,
+    "y": 2717.96
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "10,000",
+    "x": 6305.15,
+    "y": 1736.67
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "15,000",
+    "x": 6305.15,
+    "y": 755.17
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "Price",
+    "x": 6492.68,
+    "y": 2138.3
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "10",
+    "x": 512.6,
+    "y": 3699.26
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "20",
+    "x": 512.6,
+    "y": 2692.23
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "30",
+    "x": 512.6,
+    "y": 1685.2
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "40",
+    "x": 512.6,
+    "y": 677.96
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "Mileage (mpg)",
+    "x": 325.08,
+    "y": 2138.3
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 170.44,
+    "text": "2,000",
+    "x": 1159.31,
+    "y": 4028.77
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 170.44,
+    "text": "3,000",
+    "x": 2764.76,
+    "y": 4028.77
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 170.44,
+    "text": "4,000",
+    "x": 4370.2,
+    "y": 4028.77
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 170.44,
+    "text": "5,000",
+    "x": 5975.65,
+    "y": 4028.77
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 170.44,
+    "text": "Weight (lbs.)",
+    "x": 3374.79,
+    "y": 4216.29
+   },
+   {
+    "anchor": null,
+    "rotate": null,
+    "size": 170.44,
+    "text": "Mileage (mpg)",
+    "x": 2500.24,
+    "y": 4579.1
+   },
+   {
+    "anchor": null,
+    "rotate": null,
+    "size": 170.44,
+    "text": "Price",
+    "x": 4027.64,
+    "y": 4579.1
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 238.57,
+    "text": "T",
+    "x": 3375.0,
+    "y": 368.13
+   }
+  ],
+  "window_px": 900
+ },
+ "Y3:1200": {
+  "canvas": {
+   "h": 6545.0,
+   "w": 9000.0
+  },
+  "graph": {
+   "bottom": 6545.005,
+   "left": 0.005,
+   "right": 8999.725,
+   "top": 0.005
+  },
+  "plot": {
+   "bottom": 4758.005,
+   "left": 2206.125,
+   "right": 8770.495,
+   "top": 625.755
+  },
+  "rc": 0,
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "30",
+    "x": 683.47,
+    "y": 4614.01
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "35",
+    "x": 683.47,
+    "y": 3698.86
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "40",
+    "x": 683.47,
+    "y": 2783.42
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "45",
+    "x": 683.47,
+    "y": 1868.27
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "50",
+    "x": 683.47,
+    "y": 952.84
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "Turn circle (ft.)",
+    "x": 433.43,
+    "y": 2692.02
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "0",
+    "x": 1342.43,
+    "y": 4614.01
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "5,000",
+    "x": 1342.43,
+    "y": 3405.53
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "10,000",
+    "x": 1342.43,
+    "y": 2197.04
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "15,000",
+    "x": 1342.43,
+    "y": 988.84
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "Price",
+    "x": 1092.4,
+    "y": 2692.02
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "10",
+    "x": 2001.68,
+    "y": 4614.01
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "20",
+    "x": 2001.68,
+    "y": 3374.03
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "30",
+    "x": 2001.68,
+    "y": 2133.76
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "40",
+    "x": 2001.68,
+    "y": 893.78
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 227.25,
+    "text": "Mileage (mpg)",
+    "x": 1751.65,
+    "y": 2692.02
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 227.25,
+    "text": "2,000",
+    "x": 2815.03,
+    "y": 5053.34
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 227.25,
+    "text": "3,000",
+    "x": 4752.28,
+    "y": 5053.34
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 227.25,
+    "text": "4,000",
+    "x": 6689.53,
+    "y": 5053.34
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 227.25,
+    "text": "5,000",
+    "x": 8626.5,
+    "y": 5053.34
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 227.25,
+    "text": "Weight (lbs.)",
+    "x": 5488.31,
+    "y": 5303.36
+   },
+   {
+    "anchor": null,
+    "rotate": null,
+    "size": 227.25,
+    "text": "Mileage (mpg)",
+    "x": 4294.97,
+    "y": 5787.07
+   },
+   {
+    "anchor": null,
+    "rotate": null,
+    "size": 227.25,
+    "text": "Price",
+    "x": 6386.06,
+    "y": 5787.07
+   },
+   {
+    "anchor": null,
+    "rotate": null,
+    "size": 227.25,
+    "text": "Turn circle (ft.)",
+    "x": 4294.97,
+    "y": 6105.16
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 318.09,
+    "text": "T",
+    "x": 5488.31,
+    "y": 490.82
+   }
+  ],
+  "window_px": 1200
+ },
+ "Y3:528": {
+  "canvas": {
+   "h": 2880.0,
+   "w": 3960.0
+  },
+  "graph": {
+   "bottom": 2880.0,
+   "left": 0.0,
+   "right": 3959.88,
+   "top": 0.0
+  },
+  "plot": {
+   "bottom": 2093.67,
+   "left": 970.69,
+   "right": 3859.02,
+   "top": 275.35
+  },
+  "rc": 0,
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "30",
+    "x": 300.72,
+    "y": 2030.31
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "35",
+    "x": 300.72,
+    "y": 1627.61
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "40",
+    "x": 300.72,
+    "y": 1224.79
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "45",
+    "x": 300.72,
+    "y": 822.1
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "50",
+    "x": 300.72,
+    "y": 419.28
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "Turn circle (ft.)",
+    "x": 190.71,
+    "y": 1184.57
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "0",
+    "x": 590.67,
+    "y": 2030.31
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "5,000",
+    "x": 590.67,
+    "y": 1498.54
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "10,000",
+    "x": 590.67,
+    "y": 966.77
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "15,000",
+    "x": 590.67,
+    "y": 435.12
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "Price",
+    "x": 480.66,
+    "y": 1184.57
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "10",
+    "x": 880.74,
+    "y": 2030.31
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "20",
+    "x": 880.74,
+    "y": 1484.68
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "30",
+    "x": 880.74,
+    "y": 938.92
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "40",
+    "x": 880.74,
+    "y": 393.29
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 99.99,
+    "text": "Mileage (mpg)",
+    "x": 770.73,
+    "y": 1184.57
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "2,000",
+    "x": 1238.61,
+    "y": 2223.62
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "3,000",
+    "x": 2091.0,
+    "y": 2223.62
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "4,000",
+    "x": 2943.39,
+    "y": 2223.62
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "5,000",
+    "x": 3795.66,
+    "y": 2223.62
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 99.99,
+    "text": "Weight (lbs.)",
+    "x": 2414.86,
+    "y": 2333.64
+   },
+   {
+    "anchor": null,
+    "rotate": null,
+    "size": 99.99,
+    "text": "Mileage (mpg)",
+    "x": 1889.79,
+    "y": 2546.49
+   },
+   {
+    "anchor": null,
+    "rotate": null,
+    "size": 99.99,
+    "text": "Price",
+    "x": 2809.87,
+    "y": 2546.49
+   },
+   {
+    "anchor": null,
+    "rotate": null,
+    "size": 99.99,
+    "text": "Turn circle (ft.)",
+    "x": 1889.79,
+    "y": 2686.46
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 139.96,
+    "text": "T",
+    "x": 2414.86,
+    "y": 215.98
+   }
+  ],
+  "window_px": 528
+ },
+ "Y3:900": {
+  "canvas": {
+   "h": 4909.0,
+   "w": 6750.0
+  },
+  "graph": {
+   "bottom": 4909.0,
+   "left": 0.0,
+   "right": 6749.79,
+   "top": 0.0
+  },
+  "plot": {
+   "bottom": 3568.69,
+   "left": 1654.59,
+   "right": 6577.87,
+   "top": 469.34
+  },
+  "rc": 0,
+  "texts": [
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "30",
+    "x": 512.6,
+    "y": 3460.68
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "35",
+    "x": 512.6,
+    "y": 2774.29
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "40",
+    "x": 512.6,
+    "y": 2087.68
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "45",
+    "x": 512.6,
+    "y": 1401.28
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "50",
+    "x": 512.6,
+    "y": 714.67
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "Turn circle (ft.)",
+    "x": 325.08,
+    "y": 2019.12
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "0",
+    "x": 1006.83,
+    "y": 3460.68
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "5,000",
+    "x": 1006.83,
+    "y": 2554.27
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "10,000",
+    "x": 1006.83,
+    "y": 1647.86
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "15,000",
+    "x": 1006.83,
+    "y": 741.67
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "Price",
+    "x": 819.3,
+    "y": 2019.12
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "10",
+    "x": 1501.26,
+    "y": 3460.68
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "20",
+    "x": 1501.26,
+    "y": 2530.65
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "30",
+    "x": 1501.26,
+    "y": 1600.4
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "40",
+    "x": 1501.26,
+    "y": 670.37
+   },
+   {
+    "anchor": "middle",
+    "rotate": -90.0,
+    "size": 170.44,
+    "text": "Mileage (mpg)",
+    "x": 1313.74,
+    "y": 2019.12
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 170.44,
+    "text": "2,000",
+    "x": 2111.27,
+    "y": 3790.19
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 170.44,
+    "text": "3,000",
+    "x": 3564.21,
+    "y": 3790.19
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 170.44,
+    "text": "4,000",
+    "x": 5017.15,
+    "y": 3790.19
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 170.44,
+    "text": "5,000",
+    "x": 6469.88,
+    "y": 3790.19
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 170.44,
+    "text": "Weight (lbs.)",
+    "x": 4116.23,
+    "y": 3977.72
+   },
+   {
+    "anchor": null,
+    "rotate": null,
+    "size": 170.44,
+    "text": "Mileage (mpg)",
+    "x": 3221.23,
+    "y": 4340.53
+   },
+   {
+    "anchor": null,
+    "rotate": null,
+    "size": 170.44,
+    "text": "Price",
+    "x": 4789.55,
+    "y": 4340.53
+   },
+   {
+    "anchor": null,
+    "rotate": null,
+    "size": 170.44,
+    "text": "Turn circle (ft.)",
+    "x": 3221.23,
+    "y": 4579.1
+   },
+   {
+    "anchor": "middle",
+    "rotate": null,
+    "size": 238.57,
+    "text": "T",
+    "x": 4116.23,
+    "y": 368.13
+   }
+  ],
+  "window_px": 900
+ },
+ "_meta": {
+  "born_date": "04 Nov 2026",
+  "dash_commit": "a4e1749170ec36067c48f71e5e9b3a7c642be47a",
+  "extracted": "21 Nov 2026 06:36:28",
+  "scheme": "s2color",
+  "source": "scripts/extract_width_room_truth.do",
+  "stata_version": "19.5",
+  "units": "SVG canvas units; a graph W/96 inches wide is drawn W px wide"
+ }
+}

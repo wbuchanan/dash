@@ -501,6 +501,7 @@ GENERATORS = {
     "varlabel_mlabel_truth.json": "scripts/extract_varlabel_mlabel_truth.do",
     "weight_operator_truth.json": "scripts/extract_weight_operator_truth.do",
     "weighted_markers_truth.json": "scripts/extract_weighted_markers_truth.do",
+    "width_room_truth.json": "scripts/extract_width_room_truth.do",
     "wp51_command_words_truth.json": "scripts/extract_wp51_truth.do",
     "zero_obs_truth.json": "scripts/extract_zero_obs_truth.do",
 }

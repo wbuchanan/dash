@@ -55182,6 +55182,17 @@ def _dash_add_secondary_axes(fig, plots, graph_opts, frame, seen=None,
                 side = scheme.axis_side(n, num, used_all)
             else:
                 side = _dash_axis_side_default(n, num, used_all)
+            # S3 batch 10: the title stands off the labels by the scheme's
+            # axis_title_gap, as axis 1's does (_dash_axis_labels), before
+            # any titlegap() of its own (measured, width_room_truth.json
+            # Y2 and X2: twoway's second axis's room is its first's; with
+            # Bokeh's 5 px it was 4 px more at the reference width and
+            # 10 px at a 1200 px window).
+            _gap = getattr(scheme if scheme is not None else (
+                getattr(fig, "_dash_scheme", None)
+                or SchemeParser.fallback()), "axis_title_gap_px", None)
+            if isinstance(_gap, (int, float)) and math.isfinite(_gap):
+                ax.axis_label_standoff = int(round(_gap))
             if dated:
                 ax.formatter = _dash_date_axis_formatter(
                     dated[1] or _dash_date_fmt(

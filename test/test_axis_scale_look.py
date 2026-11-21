@@ -175,6 +175,24 @@ class TestTitleGap:
             assert tal._axis(f, letter).axis_label_standoff == round(
                 s.axis_title_gap_px)
 
+    @pytest.mark.parametrize("mode", _MODES)
+    @pytest.mark.parametrize("scheme", ["s2color", "s1mono"])
+    def test_a_second_axis(self, mode, scheme):
+        """S3 batch 10: a second axis's title stands off its labels by the
+        scheme's gap too, where it kept Bokeh's 5 px (measured,
+        width_room_truth.json Y2 and X2: twoway's second axis's room is
+        its first's, 38.66 px at 528 px; dash's was 4 px more)."""
+        s = dr.SchemeParser(scheme)
+        P = tal.P
+        plots = tal._SC + [P("scatter", "price", "weight", yaxis=2),
+                           P("scatter", "mpg", "price", xaxis=2)]
+        spec = tda._spec(plots, {}, scheme=scheme, formats=tal._FORMATS)
+        f = tda._figs(mode, spec)[0]
+        for letter in ("x", "y"):
+            ax = tda._axis(f, letter, letter + "2")
+            assert str(ax.axis_label or "").strip(), letter
+            assert ax.axis_label_standoff == round(s.axis_title_gap_px)
+
     def test_the_scheme_files_carry_it(self):
         with open(os.path.join(_HERE, "..", "dash-s2color.scheme"),
                   encoding="utf-8") as fh:
