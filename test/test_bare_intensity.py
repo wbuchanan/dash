@@ -295,7 +295,11 @@ class TestUnknownAtDirectSites:
             fig = r.figures["g1"]
             got = _drawn(fig)[fam]
             miss = sorted(w for w in want if w not in got)
-            if miss or len(notes) != 1:
+            # Flipped (D80 batch 8, 3d7b25c2): dash prints an unknown
+            # colour's note as many times as twoway (this fixture's notes:
+            # color() five times, lcolor() twice, mlabcolor() and an xline's
+            # lcolor() once), no longer once.
+            if miss or len(notes) != len(rec["notes"]):
                 bad.append(f"{uid}: twoway {miss} not in {sorted(got)}; "
                            f"notes {notes}")
         assert not bad, "\n".join(bad)
