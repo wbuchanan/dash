@@ -1437,6 +1437,11 @@ and now matches Stata.
   `width(20)` moved the plot 154 px at 1200 px and its `height(10)` drew the
   box across the axis's labels and moved nothing, where twoway moves the
   plot about 57 px, and the text sat at the box's start.
+- Fixed (D80 batch 15): a title, subtitle, note or caption placed at the left
+  starts its text box's margin in from the plot region's edge, and one at
+  the right ends that far in, as twoway places them: 2.2% of the graph's
+  smaller side under economist, 0.6% under s2color. dash drew each at the
+  plot region's edge, about 8 px from twoway's at 384 px under economist.
 
 ### New in WP-51
 

@@ -67694,6 +67694,8 @@ def _dash_title_standoffs(fig):
         pt = T.css_to_pt(m.text_font_size)
         if rel is None or pt is None:
             continue
+        # A padding of its own (margin(), box) holds the margin already.
+        own = "padding" in m.properties_with_values(include_defaults=False)
         pad = m.padding if isinstance(m.padding, dict) else dict.fromkeys(
             ("top", "bottom"), m.padding or 0)
         want = ((rel[2] + rel[3]) * T.PT_PER_RS * T.PX_PER_PT
@@ -67701,7 +67703,51 @@ def _dash_title_standoffs(fig):
                 - float(pad.get("bottom", 0) or 0)
                 - _DASH_TITLE_LINE_EXCESS * pt * T.PX_PER_PT)
         m.standoff = max(0, int(round(want + float(extra or 0))))
+        if own or extra is not None or getattr(fig, "_dash_by_graph", False):
+            continue
+        _dash_title_inset(fig, m, rel)
     _dash_band_note_room(fig)
+
+
+def _dash_title_inset(fig, m, rel):
+    """Start a left-placed title-family Title its text box's left margin
+    in from its end, and end a right-placed one its right margin in (S3
+    batch 15).
+
+    twoway places the text inside its box's margin (economist_truth.json:
+    economist's heading, subheading and body boxes have 2.2 units a side,
+    so title("T"), subtitle("S") and caption("C") start 2.2 units of the
+    graph's smaller side in from the plot region's left edge, B_all,
+    B_wide, B_tall, B_nospan; s2color's 0.6 units at either end, B_s2,
+    B_s2alt).  BokehJS starts a left Title at its panel's left plus its
+    offset and ends a right one at its right less it (a centred one reads
+    no offset: twoway's margins there are equal), so the offset is the
+    margin, in px at the 4-inch reference, which scale() and the width
+    scale grow with the text.  A spanned Title is placed by
+    ``_DASH_SPAN_JS``, which sets its offset: the margin goes on its item
+    instead, as by()'s chrome gives it (:func:`_dash_by_chrome`).  An
+    offset already set stays.  Before: each started at the frame's edge,
+    8.45 px from twoway's at 384 px under economist."""
+    T = OptionTranslator
+    align = str(getattr(m, "align", "") or "")
+    if align not in ("left", "right"):
+        return
+    side = float(rel[0 if align == "left" else 1])
+    cb = next((c for c in fig.js_property_callbacks.get(
+        "change:" + _DASH_SPAN_KEYS[0], [])
+        if getattr(c, "code", None) == _DASH_SPAN_JS), None)
+    items = list(cb.args.get("items", [])) if cb is not None else []
+    for i, it in enumerate(items):
+        if it[0] is m and len(it) > 3 and it[1] == "title":
+            it = list(it) + [0.0] * (7 - len(it))
+            if it[3] in ("left", "right"):
+                it[6] = float(rel[0 if it[3] == "left" else 1])
+            items[i] = it
+            cb.args = dict(cb.args, items=items)
+            return
+    if "offset" in m.properties_with_values(include_defaults=False):
+        return
+    m.offset = round(side * T.PT_PER_RS * T.PX_PER_PT, 2)
 
 
 def _dash_pad_sides(m):
@@ -87831,6 +87877,8 @@ class ServerAppBuilder:
                     # batch 5: the row an in-band note gives back.
                     _dash_title_standoffs, _dash_band_note_room,
                     _dash_pad_sides,
+                    # S3 batch 15: the text's inset in its box's margins.
+                    _dash_title_inset,
                     _dash_outline_border,
                     _dash_frame_borders, _dash_frame_sizes,
                     _dash_apply_frame_aspect, _dash_overhangs, _dash_fxy_size,

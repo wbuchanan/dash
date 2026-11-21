@@ -19,6 +19,25 @@
 *!              the subtitle's, the caption's and the note's second line's
 *!              texts;
 *!   N_note_s2  the first graph under s2color;
+*!   B_<case>   (S3 batch 15) the band's texts' places: title("T")
+*!              subtitle("S") caption("C") note("The note") under
+*!              economist with plotregion(fcolor(red)) (B_all), with the
+*!              y axis on the left (yscale(alt), B_yalt), on a wide and
+*!              a tall graph (xsize(8) ysize(4), B_wide; xsize(3)
+*!              ysize(6), B_tall), and spanned beside a left y axis
+*!              (B_span); title("T") subtitle("S") caption("C") placed
+*!              right (position(1), position(5): B_pos) and centred
+*!              (position(12), position(6): B_pc), and justified right
+*!              and centre (B_jr, B_jc); B_nospan B_all's texts nospan
+*!              beside a left y axis, B_nospan_pc title("T", nospan
+*!              position(12)) note("The note", span), B_keyoff B_yalt's
+*!              title, subtitle and caption under wtecn (a scheme written
+*!              here: #include economist, yesno title_span no, yesno
+*!              subtitle_span no, yesno caption_span no); B_s2 and B_s2alt
+*!              title("T", position(11)) subtitle("S", position(1))
+*!              caption("C", position(7)) note("The note") under
+*!              s2color, the second with yscale(alt); each with the texts
+*!              of note_case;
 *!   W_<type>   rspike rcap rcapsym rline rconnected rarea (lo hi weight),
 *!              pcspike pccapsym pcarrow pcbarrow (lo weight hi w2), spike
 *!              dropline (price weight), under economist, s2color and wt45
@@ -88,6 +107,13 @@ file write `fh' "linewidth pother vvthick" _n
 file write `fh' "linewidth p1arrowline vthick" _n
 file write `fh' "linewidth parea vthin" _n
 file close `fh'
+* S3 batch 15: economist with its title, subtitle and caption unspanned.
+file open `fh' using "${ZE_WORK}/scheme-wtecn.scheme", write text replace
+file write `fh' "#include economist" _n
+file write `fh' "yesno title_span no" _n
+file write `fh' "yesno subtitle_span no" _n
+file write `fh' "yesno caption_span no" _n
+file close `fh'
 adopath ++ "${ZE_WORK}"
 
 * The note.
@@ -117,6 +143,38 @@ twoway scatter mpg weight, title("T") subtitle("S") note("The note") scheme(econ
 graph export "${ZE_WORK}/N_title_sub_note_pr.svg", replace
 twoway scatter mpg weight, title("T") subtitle("S") scheme(economist) plotregion(fcolor(red))
 graph export "${ZE_WORK}/N_title_sub_pr.svg", replace
+* S3 batch 15: the band's texts' places.
+local _zb "scheme(economist) plotregion(fcolor(red))"
+local _z4 `"title("T") subtitle("S") caption("C") note("The note")"'
+twoway scatter mpg weight, `_z4' `_zb'
+graph export "${ZE_WORK}/B_all.svg", replace
+twoway scatter mpg weight, `_z4' yscale(alt) `_zb'
+graph export "${ZE_WORK}/B_yalt.svg", replace
+twoway scatter mpg weight, `_z4' xsize(8) ysize(4) `_zb'
+graph export "${ZE_WORK}/B_wide.svg", replace
+twoway scatter mpg weight, `_z4' xsize(3) ysize(6) `_zb'
+graph export "${ZE_WORK}/B_tall.svg", replace
+twoway scatter mpg weight, title("T", span) subtitle("S", span) caption("C", span) note("The note", span) yscale(alt) `_zb'
+graph export "${ZE_WORK}/B_span.svg", replace
+twoway scatter mpg weight, title("T", position(1)) subtitle("S", position(1)) caption("C", position(5)) `_zb'
+graph export "${ZE_WORK}/B_pos.svg", replace
+twoway scatter mpg weight, title("T", position(12)) subtitle("S", position(12)) caption("C", position(6)) `_zb'
+graph export "${ZE_WORK}/B_pc.svg", replace
+twoway scatter mpg weight, title("T", justification(right)) subtitle("S", justification(right)) caption("C", justification(right)) `_zb'
+graph export "${ZE_WORK}/B_jr.svg", replace
+twoway scatter mpg weight, title("T", justification(center)) subtitle("S", justification(center)) caption("C", justification(center)) `_zb'
+graph export "${ZE_WORK}/B_jc.svg", replace
+twoway scatter mpg weight, title("T", nospan) subtitle("S", nospan) caption("C", nospan) note("The note", nospan) yscale(alt) `_zb'
+graph export "${ZE_WORK}/B_nospan.svg", replace
+twoway scatter mpg weight, title("T", nospan position(12)) note("The note", span) `_zb'
+graph export "${ZE_WORK}/B_nospan_pc.svg", replace
+twoway scatter mpg weight, title("T") subtitle("S") caption("C") yscale(alt) scheme(wtecn) plotregion(fcolor(red))
+graph export "${ZE_WORK}/B_keyoff.svg", replace
+local _z3 `"title("T", position(11)) subtitle("S", position(1)) caption("C", position(7)) note("The note")"'
+twoway scatter mpg weight, `_z3' scheme(s2color) plotregion(fcolor(red))
+graph export "${ZE_WORK}/B_s2.svg", replace
+twoway scatter mpg weight, `_z3' yscale(alt) scheme(s2color) plotregion(fcolor(red))
+graph export "${ZE_WORK}/B_s2alt.svg", replace
 
 * The widths.  _ze_col <k>: plot 1's line, area-line and marker-line
 * colours (r g b) into global ZE_C_<k>.
@@ -239,6 +297,11 @@ note = {"N_note": note_case("N_note"),
         "N_caption_pr": note_case("N_caption_pr", True),
         "N_title_sub_note_pr": note_case("N_title_sub_note_pr", True),
         "N_title_sub_pr": note_case("N_title_sub_pr", True)}
+# S3 batch 15.
+band = {k: note_case(k, True) for k in
+        ("B_all", "B_yalt", "B_wide", "B_tall", "B_span", "B_pos", "B_pc",
+         "B_jr", "B_jc", "B_nospan", "B_nospan_pc", "B_keyoff", "B_s2",
+         "B_s2alt")}
 
 
 def hexof(rgb):
@@ -273,15 +336,19 @@ for s in G("ZE_SCHEMES").split():
         widths[s][t] = {"colours": sorted(cols), "strokes": sorted(
             [tag, rs, n, cl] for (tag, rs, cl), n in groups.items())}
 
-out = {"note": note, "widths": widths,
+out = {"note": note, "band": band, "widths": widths,
        "schemes": {"wt45": ("#include s2color\nlinewidth pother vvthick\n"
                             "linewidth p1arrowline vthick\n"
-                            "linewidth parea vthin\n")},
+                            "linewidth parea vthin\n"),
+                   "wtecn": ("#include economist\nyesno title_span no\n"
+                             "yesno subtitle_span no\n"
+                             "yesno caption_span no\n")},
        "_about": ("SVG user units, 720 per inch.  note: the box rect "
                   "[x, y, w, h] filled #7b92a8, the note and title texts, "
                   "the plot region rect where plotregion(fcolor(red)) was "
                   "drawn; subtitle_text, caption_text and note_text2 "
-                  "the texts S, C and the note's second line Line two.  "
+                  "the texts S, C and the note's second line Line two; "
+                  "band: the same keys for the cases B_* (S3 batch 15).  "
                   "widths: twoway <type> lo hi weight (range), lo "
                   "weight hi w2 (pc), price weight (spike, dropline) on "
                   "sysuse auto; every stroke in plot 1's line, area-line "
@@ -300,7 +367,8 @@ with open(G("ZE_OUT"), "w", encoding="utf-8") as fh:
     json.dump(out, fh, indent=1, sort_keys=True)
     fh.write("\n")
 for f in os.listdir(work):
-    if f.endswith(".svg") or f in ("git_head.txt", "scheme-wt45.scheme"):
+    if f.endswith(".svg") or f in ("git_head.txt", "scheme-wt45.scheme",
+                                   "scheme-wtecn.scheme"):
         try:
             os.remove(os.path.join(work, f))
         except OSError:

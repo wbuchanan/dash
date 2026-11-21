@@ -1,11 +1,657 @@
 {
- "_about": "SVG user units, 720 per inch.  note: the box rect [x, y, w, h] filled #7b92a8, the note and title texts, the plot region rect where plotregion(fcolor(red)) was drawn; subtitle_text, caption_text and note_text2 the texts S, C and the note's second line Line two.  widths: twoway <type> lo hi weight (range), lo weight hi w2 (pc), price weight (spike, dropline) on sysuse auto; every stroke in plot 1's line, area-line or marker-line colour as [tag, relative width, count, clipped], relative = SVG width / (min(W, H) / 100); a clipped stroke draws half its width (inside aligned).",
+ "_about": "SVG user units, 720 per inch.  note: the box rect [x, y, w, h] filled #7b92a8, the note and title texts, the plot region rect where plotregion(fcolor(red)) was drawn; subtitle_text, caption_text and note_text2 the texts S, C and the note's second line Line two; band: the same keys for the cases B_* (S3 batch 15).  widths: twoway <type> lo hi weight (range), lo weight hi w2 (pc), price weight (spike, dropline) on sysuse auto; every stroke in plot 1's line, area-line or marker-line colour as [tag, relative width, count, clipped], relative = SVG width / (min(W, H) / 100); a clipped stroke draws half its width (inside aligned).",
  "_meta": {
   "born_date": "04 Nov 2026",
-  "dash_commit": "a4e1749170ec36067c48f71e5e9b3a7c642be47a",
-  "extracted": "21 Nov 2026 06:37:28",
+  "dash_commit": "7079ff64a1f3f2c57267b6318379a1de1e784010",
+  "extracted": "21 Nov 2026 11:57:31",
   "source": "scripts/extract_economist_truth.do",
   "stata_version": "19.5"
+ },
+ "band": {
+  "B_all": {
+   "caption_text": {
+    "anchor": "start",
+    "fill": "#000000",
+    "size": 47.52,
+    "text": "C",
+    "x": 90.29,
+    "y": 1479.43
+   },
+   "graph": [
+    1584.0,
+    1584.0
+   ],
+   "note_box": [
+    1056.02,
+    55.49,
+    286.51,
+    84.99
+   ],
+   "note_box_fill": "#7b92a8",
+   "note_text": {
+    "anchor": "end",
+    "fill": "#ffffff",
+    "size": 65.99,
+    "text": "The note",
+    "x": 1333.03,
+    "y": 121.12
+   },
+   "note_text2": null,
+   "plotregion": [
+    55.44,
+    344.07,
+    1287.09,
+    918.77
+   ],
+   "subtitle_text": {
+    "anchor": "start",
+    "fill": "#000000",
+    "size": 60.49,
+    "text": "S",
+    "x": 90.29,
+    "y": 262.54
+   },
+   "title_text": {
+    "anchor": "start",
+    "fill": "#000000",
+    "size": 95.04,
+    "text": "T",
+    "x": 90.29,
+    "y": 156.84
+   }
+  },
+  "B_jc": {
+   "caption_text": {
+    "anchor": "middle",
+    "fill": "#000000",
+    "size": 47.52,
+    "text": "C",
+    "x": 108.01,
+    "y": 1479.43
+   },
+   "graph": [
+    1584.0,
+    1584.0
+   ],
+   "note_box": null,
+   "note_box_fill": null,
+   "note_text": null,
+   "note_text2": null,
+   "plotregion": [
+    55.44,
+    344.07,
+    1287.09,
+    918.77
+   ],
+   "subtitle_text": {
+    "anchor": "middle",
+    "fill": "#000000",
+    "size": 60.49,
+    "text": "S",
+    "x": 110.93,
+    "y": 262.54
+   },
+   "title_text": {
+    "anchor": "middle",
+    "fill": "#000000",
+    "size": 95.04,
+    "text": "T",
+    "x": 121.72,
+    "y": 156.84
+   }
+  },
+  "B_jr": {
+   "caption_text": {
+    "anchor": "end",
+    "fill": "#000000",
+    "size": 47.52,
+    "text": "C",
+    "x": 125.73,
+    "y": 1479.43
+   },
+   "graph": [
+    1584.0,
+    1584.0
+   ],
+   "note_box": null,
+   "note_box_fill": null,
+   "note_text": null,
+   "note_text2": null,
+   "plotregion": [
+    55.44,
+    344.07,
+    1287.09,
+    918.77
+   ],
+   "subtitle_text": {
+    "anchor": "end",
+    "fill": "#000000",
+    "size": 60.49,
+    "text": "S",
+    "x": 131.58,
+    "y": 262.54
+   },
+   "title_text": {
+    "anchor": "end",
+    "fill": "#000000",
+    "size": 95.04,
+    "text": "T",
+    "x": 153.16,
+    "y": 156.84
+   }
+  },
+  "B_keyoff": {
+   "caption_text": {
+    "anchor": "start",
+    "fill": "#000000",
+    "size": 47.52,
+    "text": "C",
+    "x": 276.32,
+    "y": 1479.43
+   },
+   "graph": [
+    1584.0,
+    1584.0
+   ],
+   "note_box": null,
+   "note_box_fill": null,
+   "note_text": null,
+   "note_text2": null,
+   "plotregion": [
+    241.47,
+    344.07,
+    1287.09,
+    918.77
+   ],
+   "subtitle_text": {
+    "anchor": "start",
+    "fill": "#000000",
+    "size": 60.49,
+    "text": "S",
+    "x": 276.32,
+    "y": 262.54
+   },
+   "title_text": {
+    "anchor": "start",
+    "fill": "#000000",
+    "size": 95.04,
+    "text": "T",
+    "x": 276.32,
+    "y": 156.84
+   }
+  },
+  "B_nospan": {
+   "caption_text": {
+    "anchor": "start",
+    "fill": "#000000",
+    "size": 47.52,
+    "text": "C",
+    "x": 276.32,
+    "y": 1479.43
+   },
+   "graph": [
+    1584.0,
+    1584.0
+   ],
+   "note_box": [
+    1242.04,
+    55.49,
+    286.51,
+    84.99
+   ],
+   "note_box_fill": "#7b92a8",
+   "note_text": {
+    "anchor": "end",
+    "fill": "#ffffff",
+    "size": 65.99,
+    "text": "The note",
+    "x": 1519.05,
+    "y": 121.12
+   },
+   "note_text2": null,
+   "plotregion": [
+    241.47,
+    344.07,
+    1287.09,
+    918.77
+   ],
+   "subtitle_text": {
+    "anchor": "start",
+    "fill": "#000000",
+    "size": 60.49,
+    "text": "S",
+    "x": 276.32,
+    "y": 262.54
+   },
+   "title_text": {
+    "anchor": "start",
+    "fill": "#000000",
+    "size": 95.04,
+    "text": "T",
+    "x": 276.32,
+    "y": 156.84
+   }
+  },
+  "B_nospan_pc": {
+   "caption_text": null,
+   "graph": [
+    1584.0,
+    1584.0
+   ],
+   "note_box": [
+    1242.04,
+    55.49,
+    286.51,
+    84.99
+   ],
+   "note_box_fill": "#7b92a8",
+   "note_text": {
+    "anchor": "end",
+    "fill": "#ffffff",
+    "size": 65.99,
+    "text": "The note",
+    "x": 1519.05,
+    "y": 121.12
+   },
+   "note_text2": null,
+   "plotregion": [
+    55.44,
+    220.23,
+    1287.09,
+    1159.83
+   ],
+   "subtitle_text": null,
+   "title_text": {
+    "anchor": "middle",
+    "fill": "#000000",
+    "size": 95.04,
+    "text": "T",
+    "x": 699.01,
+    "y": 156.84
+   }
+  },
+  "B_pc": {
+   "caption_text": {
+    "anchor": "middle",
+    "fill": "#000000",
+    "size": 47.52,
+    "text": "C",
+    "x": 791.98,
+    "y": 1479.43
+   },
+   "graph": [
+    1584.0,
+    1584.0
+   ],
+   "note_box": null,
+   "note_box_fill": null,
+   "note_text": null,
+   "note_text2": null,
+   "plotregion": [
+    55.44,
+    344.07,
+    1287.09,
+    918.77
+   ],
+   "subtitle_text": {
+    "anchor": "middle",
+    "fill": "#000000",
+    "size": 60.49,
+    "text": "S",
+    "x": 792.02,
+    "y": 262.54
+   },
+   "title_text": {
+    "anchor": "middle",
+    "fill": "#000000",
+    "size": 95.04,
+    "text": "T",
+    "x": 792.02,
+    "y": 156.84
+   }
+  },
+  "B_pos": {
+   "caption_text": {
+    "anchor": "end",
+    "fill": "#000000",
+    "size": 47.52,
+    "text": "C",
+    "x": 1493.71,
+    "y": 1479.43
+   },
+   "graph": [
+    1584.0,
+    1584.0
+   ],
+   "note_box": null,
+   "note_box_fill": null,
+   "note_text": null,
+   "note_text2": null,
+   "plotregion": [
+    55.44,
+    344.07,
+    1287.09,
+    918.77
+   ],
+   "subtitle_text": {
+    "anchor": "end",
+    "fill": "#000000",
+    "size": 60.49,
+    "text": "S",
+    "x": 1493.71,
+    "y": 262.54
+   },
+   "title_text": {
+    "anchor": "end",
+    "fill": "#000000",
+    "size": 95.04,
+    "text": "T",
+    "x": 1493.71,
+    "y": 156.84
+   }
+  },
+  "B_s2": {
+   "caption_text": {
+    "anchor": "start",
+    "fill": "#000000",
+    "size": 99.99,
+    "text": "C",
+    "x": 408.0,
+    "y": 2731.88
+   },
+   "graph": [
+    3960.0,
+    2880.0
+   ],
+   "note_box": null,
+   "note_box_fill": null,
+   "note_text": {
+    "anchor": "start",
+    "fill": "#000000",
+    "size": 79.94,
+    "text": "The note",
+    "x": 408.0,
+    "y": 2603.37
+   },
+   "note_text2": null,
+   "plotregion": [
+    390.8,
+    419.9,
+    3468.22,
+    1820.17
+   ],
+   "subtitle_text": {
+    "anchor": "end",
+    "fill": "#000000",
+    "size": 110.01,
+    "text": "S",
+    "x": 3841.82,
+    "y": 369.63
+   },
+   "title_text": {
+    "anchor": "start",
+    "fill": "#1e2d53",
+    "size": 139.96,
+    "text": "T",
+    "x": 408.0,
+    "y": 215.98
+   }
+  },
+  "B_s2alt": {
+   "caption_text": {
+    "anchor": "start",
+    "fill": "#000000",
+    "size": 99.99,
+    "text": "C",
+    "x": 118.06,
+    "y": 2731.88
+   },
+   "graph": [
+    3960.0,
+    2880.0
+   ],
+   "note_box": null,
+   "note_box_fill": null,
+   "note_text": {
+    "anchor": "start",
+    "fill": "#000000",
+    "size": 79.94,
+    "text": "The note",
+    "x": 118.06,
+    "y": 2603.37
+   },
+   "note_text2": null,
+   "plotregion": [
+    100.86,
+    419.9,
+    3468.22,
+    1820.17
+   ],
+   "subtitle_text": {
+    "anchor": "end",
+    "fill": "#000000",
+    "size": 110.01,
+    "text": "S",
+    "x": 3551.87,
+    "y": 369.63
+   },
+   "title_text": {
+    "anchor": "start",
+    "fill": "#1e2d53",
+    "size": 139.96,
+    "text": "T",
+    "x": 118.06,
+    "y": 215.98
+   }
+  },
+  "B_span": {
+   "caption_text": {
+    "anchor": "start",
+    "fill": "#000000",
+    "size": 47.52,
+    "text": "C",
+    "x": 90.29,
+    "y": 1479.43
+   },
+   "graph": [
+    1584.0,
+    1584.0
+   ],
+   "note_box": [
+    1242.04,
+    55.49,
+    286.51,
+    84.99
+   ],
+   "note_box_fill": "#7b92a8",
+   "note_text": {
+    "anchor": "end",
+    "fill": "#ffffff",
+    "size": 65.99,
+    "text": "The note",
+    "x": 1519.05,
+    "y": 121.12
+   },
+   "note_text2": null,
+   "plotregion": [
+    241.47,
+    344.07,
+    1287.09,
+    918.77
+   ],
+   "subtitle_text": {
+    "anchor": "start",
+    "fill": "#000000",
+    "size": 60.49,
+    "text": "S",
+    "x": 90.29,
+    "y": 262.54
+   },
+   "title_text": {
+    "anchor": "start",
+    "fill": "#000000",
+    "size": 95.04,
+    "text": "T",
+    "x": 90.29,
+    "y": 156.84
+   }
+  },
+  "B_tall": {
+   "caption_text": {
+    "anchor": "start",
+    "fill": "#000000",
+    "size": 64.8,
+    "text": "C",
+    "x": 123.12,
+    "y": 4177.37
+   },
+   "graph": [
+    2160.0,
+    4320.0
+   ],
+   "note_box": [
+    1440.05,
+    75.6,
+    390.69,
+    115.96
+   ],
+   "note_box_fill": "#7b92a8",
+   "note_text": {
+    "anchor": "end",
+    "fill": "#ffffff",
+    "size": 90.05,
+    "text": "The note",
+    "x": 1817.78,
+    "y": 165.06
+   },
+   "note_text2": null,
+   "plotregion": [
+    75.6,
+    469.13,
+    1755.14,
+    3412.94
+   ],
+   "subtitle_text": {
+    "anchor": "start",
+    "fill": "#000000",
+    "size": 82.49,
+    "text": "S",
+    "x": 123.12,
+    "y": 357.91
+   },
+   "title_text": {
+    "anchor": "start",
+    "fill": "#000000",
+    "size": 129.6,
+    "text": "T",
+    "x": 123.12,
+    "y": 213.77
+   }
+  },
+  "B_wide": {
+   "caption_text": {
+    "anchor": "start",
+    "fill": "#000000",
+    "size": 86.4,
+    "text": "C",
+    "x": 164.16,
+    "y": 2689.83
+   },
+   "graph": [
+    5760.0,
+    2880.0
+   ],
+   "note_box": [
+    4800.06,
+    100.8,
+    520.92,
+    154.62
+   ],
+   "note_box_fill": "#7b92a8",
+   "note_text": {
+    "anchor": "end",
+    "fill": "#ffffff",
+    "size": 120.06,
+    "text": "The note",
+    "x": 5303.7,
+    "y": 220.09
+   },
+   "note_text2": null,
+   "plotregion": [
+    100.8,
+    625.5,
+    5220.18,
+    1670.58
+   ],
+   "subtitle_text": {
+    "anchor": "start",
+    "fill": "#000000",
+    "size": 109.98,
+    "text": "S",
+    "x": 164.16,
+    "y": 477.22
+   },
+   "title_text": {
+    "anchor": "start",
+    "fill": "#000000",
+    "size": 172.8,
+    "text": "T",
+    "x": 164.16,
+    "y": 285.03
+   }
+  },
+  "B_yalt": {
+   "caption_text": {
+    "anchor": "start",
+    "fill": "#000000",
+    "size": 47.52,
+    "text": "C",
+    "x": 90.29,
+    "y": 1479.43
+   },
+   "graph": [
+    1584.0,
+    1584.0
+   ],
+   "note_box": [
+    1242.04,
+    55.49,
+    286.51,
+    84.99
+   ],
+   "note_box_fill": "#7b92a8",
+   "note_text": {
+    "anchor": "end",
+    "fill": "#ffffff",
+    "size": 65.99,
+    "text": "The note",
+    "x": 1519.05,
+    "y": 121.12
+   },
+   "note_text2": null,
+   "plotregion": [
+    241.47,
+    344.07,
+    1287.09,
+    918.77
+   ],
+   "subtitle_text": {
+    "anchor": "start",
+    "fill": "#000000",
+    "size": 60.49,
+    "text": "S",
+    "x": 90.29,
+    "y": 262.54
+   },
+   "title_text": {
+    "anchor": "start",
+    "fill": "#000000",
+    "size": 95.04,
+    "text": "T",
+    "x": 90.29,
+    "y": 156.84
+   }
+  }
  },
  "note": {
   "N_caption_pr": {
@@ -389,7 +1035,8 @@
   }
  },
  "schemes": {
-  "wt45": "#include s2color\nlinewidth pother vvthick\nlinewidth p1arrowline vthick\nlinewidth parea vthin\n"
+  "wt45": "#include s2color\nlinewidth pother vvthick\nlinewidth p1arrowline vthick\nlinewidth parea vthin\n",
+  "wtecn": "#include economist\nyesno title_span no\nyesno subtitle_span no\nyesno caption_span no\n"
  },
  "widths": {
   "economist": {

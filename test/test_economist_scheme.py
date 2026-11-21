@@ -695,6 +695,237 @@ def _chrome_room(mode, go):
 
 
 # ---------------------------------------------------------------------------
+# S3 batch 15: a left- or right-placed title, subtitle or caption starts its
+# text box's margin in from its end
+# ---------------------------------------------------------------------------
+
+_BANDS = _TRUTH["band"]
+
+#: The band's three texts at their defaults (economist_truth.json B_all
+#: less the note), placed right (B_pos) and centred (B_pc).
+_THREE = {"title": '"T"', "subtitle": '"S"', "caption": '"C"'}
+_THREE_POS = {"title": '"T", position(1)', "subtitle": '"S", position(1)',
+              "caption": '"C", position(5)'}
+_THREE_PC = {"title": '"T", position(12)', "subtitle": '"S", position(12)',
+             "caption": '"C", position(6)'}
+_KEYS3 = {"title": "title_text", "subtitle": "subtitle_text",
+          "caption": "caption_text"}
+
+#: The 4-inch reference's px per relative unit (dash's model: 3.84).
+_U = dr.OptionTranslator.PT_PER_RS * dr.OptionTranslator.PX_PER_PT
+
+
+def _unit(case):
+    """twoway's relative unit in *case*'s SVG units: 1% of the graph's
+    smaller side."""
+    return min(case["graph"]) / 100.0
+
+
+def _texts(fig):
+    """{option: model} of the figure's title, subtitle and caption Titles,
+    the figure's own title among them."""
+    from bokeh.models import Title
+    out = {}
+    for side in ("above", "below"):
+        for m in getattr(fig, side):
+            tags = list(m.tags or [])
+            if isinstance(m, Title) and len(tags) > 1 \
+                    and tags[0] == "dash_textbox" and tags[1] in _KEYS3:
+                out[tags[1]] = m
+    if fig.title is not None and str(fig.title.text or "").strip():
+        out["title"] = fig.title
+    return out
+
+
+def _sfig(mode, go, scheme="economist"):
+    figs, _caught = tp._figures_in(
+        mode, tp._spec([tp._sc()], {"scheme": scheme}, dict(go)))
+    assert len(figs) == 1, len(figs)
+    return figs[0]
+
+
+class TestTheBandsInset:
+    """twoway starts a title, subtitle or caption placed at the left its
+    text box's left margin in from the plot region's left edge, and ends
+    one placed at the right its right margin in from the right edge
+    (economist_truth.json: economist's heading, subheading and body boxes
+    have 2.2 units a side, B_all, B_wide, B_tall, and beside a left y axis
+    unspanned, B_nospan, B_keyoff; s2color's 0.6, B_s2, B_s2alt).  dash
+    drew each at the frame's edge, about 8.45 px from twoway's at 384 px
+    under economist."""
+
+    def test_twoways_inset(self):
+        """The fixture: each left text 2.2 units of the graph's smaller
+        side in from the plot region's left under economist, at every
+        shape and beside a left y axis unspanned; under s2color 0.6 units
+        in from either end."""
+        N = _TRUTH["note"]
+        for c in (N["N_title_pr"], N["N_sub_pr"], N["N_caption_pr"],
+                  _BANDS["B_all"], _BANDS["B_wide"], _BANDS["B_tall"],
+                  _BANDS["B_nospan"], _BANDS["B_keyoff"]):
+            u, x0 = _unit(c), c["plotregion"][0]
+            for k in _KEYS3.values():
+                t = c[k]
+                if t is None:
+                    continue
+                assert t["anchor"] == "start", (k, t)
+                assert (t["x"] - x0) / u == pytest.approx(2.2, abs=0.01), \
+                    (k, t, c["plotregion"])
+        for name in ("B_s2", "B_s2alt"):
+            c = _BANDS[name]
+            u, (x0, _y, w, _h) = _unit(c), c["plotregion"]
+            for k in ("title_text", "caption_text"):
+                assert (c[k]["x"] - x0) / u == pytest.approx(0.6, abs=0.01)
+            t = c["subtitle_text"]
+            assert t["anchor"] == "end"
+            assert (x0 + w - t["x"]) / u == pytest.approx(0.6, abs=0.01)
+
+    @pytest.mark.parametrize("mode", MODES)
+    def test_model(self, mode):
+        """Each left- or right-placed Title is offset its text box's
+        margin at the 4-inch reference (2.2 units under economist, 0.6
+        under s2color); a centred one, one whose padding holds the margin
+        (margin(), box) and the note's box keep no offset."""
+        side = 2.2 * _U
+        got = _texts(_sfig(mode, _THREE))
+        assert set(got) == set(_KEYS3), got
+        for k, m in got.items():
+            assert (m.align, m.offset) == ("left", pytest.approx(
+                side, abs=0.01)), (k, m.align, m.offset)
+        for k, m in _texts(_sfig(mode, _THREE_POS)).items():
+            assert (m.align, m.offset) == ("right", pytest.approx(
+                side, abs=0.01)), (k, m.align, m.offset)
+        for k, m in _texts(_sfig(mode, _THREE_PC)).items():
+            assert (m.align, m.offset) == ("center", 0), k
+        for opt in ('"T", margin(zero)', '"T", box'):
+            t = _texts(_sfig(mode, {"title": opt}))["title"]
+            assert t.offset == 0, (opt, t.offset, t.padding)
+        assert _note_row(_sfig(mode, {"note": '"The note"'})).offset == 0
+        s2 = _texts(_sfig(mode, {"title": '"T", position(11)',
+                                 "subtitle": '"S", position(1)'},
+                          scheme="s2color"))
+        for k, m in s2.items():
+            assert m.offset == pytest.approx(0.6 * _U, abs=0.01), \
+                (k, m.offset)
+
+    def test_title_inset(self):
+        """_dash_title_inset: a left Title's offset is its margin's left
+        side at the 4-inch reference and a right one's its right side; a
+        centred one and one whose offset is set are left alone; a spanned
+        one's span item takes the side in relative units instead."""
+        from bokeh.models import Title
+        from bokeh.plotting import figure
+        rel = [2.2, 1.0, 4.0, 0.0]
+        f = figure()
+        left, right, mid, mine, span = (
+            Title(text="L", align="left"), Title(text="R", align="right"),
+            Title(text="C", align="center"),
+            Title(text="M", align="left", offset=5),
+            Title(text="S", align="right"))
+        dr._dash_span(f, span, "title", "above", "right", 0.0)
+        for m in (left, right, mid, mine, span):
+            dr._dash_title_inset(f, m, rel)
+        assert left.offset == pytest.approx(2.2 * _U, abs=0.01)
+        assert right.offset == pytest.approx(1.0 * _U, abs=0.01)
+        assert (mid.offset, mine.offset, span.offset) == (0, 5, 0)
+        cb = next(c for c in f.js_property_callbacks[
+            "change:" + dr._DASH_SPAN_KEYS[0]]
+            if c.code == dr._DASH_SPAN_JS)
+        [it] = [it for it in cb.args["items"] if it[0] is span]
+        assert it[6] == pytest.approx(1.0)
+
+    @pytest.mark.release
+    @pytest.mark.parametrize("mode", MODES)
+    def test_pixels(self, mode):
+        """In Chrome at 384, 600 and 1000 px, on economist's square graph
+        and on xsize(8) ysize(4): each text box starts twoway's inset in
+        from the frame's left (2.2 units of the graph's smaller side,
+        B_all, B_wide), within 1 px.  The drawn unit is read from the
+        canvas: the graph less its 3.5-unit margin each side (the page's
+        CSS padding)."""
+        for go, case in ((_THREE, "B_all"),
+                         (dict(_THREE, xsize="8", ysize="4"), "B_wide")):
+            c = _BANDS[case]
+            margin = c["plotregion"][0] / _unit(c)
+            got = _chrome_texts(mode, go)
+            for w in _WIDTHS:
+                p = got[w]
+                assert p["errors"] == [], (w, p)
+                inset = 2.2 * min(p["canvas"]) / (100.0 - 2.0 * margin)
+                for k in _KEYS3:
+                    x = p["texts"][k]["x"]
+                    assert x - p["frame"][0] == pytest.approx(
+                        inset, abs=1.0), (case, w, k, inset, p)
+
+
+#: In Chrome: each figure's frame [left, top, width, height], its canvas
+#: [width, height] and its title's, subtitle's and caption's text boxes
+#: (the drawn rect less its padding, {x, y, w, h} in canvas px).
+_TEXTS_JS = r"""
+<script>
+const E = [];
+addEventListener('error', e => E.push(String(e.message)));
+window.addEventListener('load', () => setTimeout(() => {
+  const out = {plots: []};
+  const seen = new Set();
+  const rect = (rv) => { const r = rv && rv._rect; if (!r) return null;
+    const p = r.padding || {left: 0, right: 0, top: 0, bottom: 0};
+    return {x: r.sx - r.anchor.x * r.width + p.left,
+      y: r.sy - r.anchor.y * r.height + p.top,
+      w: r.width - p.left - p.right, h: r.height - p.top - p.bottom}; };
+  const visit = (v) => {
+    if (v == null || seen.has(v)) return;
+    seen.add(v);
+    if (v.frame && v.model && v.model.above !== undefined) {
+      const rvs = v.computed_renderer_views || [];
+      const of = (m) => rvs.find(q => q.model === m) || null;
+      const texts = {};
+      for (const s of ["above", "below"]) for (const m of v.model[s]) {
+        const t = m.tags || [];
+        if (t[0] === "dash_textbox" && t.length > 1) {
+          texts[t[1]] = rect(of(m)); } }
+      if (v._title) { texts.title = rect(of(v._title)); }
+      const b = v.frame.bbox;
+      out.plots.push({frame: [b.left, b.top, b.width, b.height], texts,
+        canvas: [v.canvas.bbox.width, v.canvas.bbox.height]});
+    }
+    for (const c of (v.child_views || [])) visit(c);
+  };
+  for (const v of Object.values(Bokeh.index)) visit(v);
+  parent.postMessage('DASHPROBE' + JSON.stringify(
+    Object.assign(out, {E, W: innerWidth})), '*');
+}, 3000));
+</script>
+"""
+
+
+def _chrome_texts(mode, go):
+    """{width: the one figure's _TEXTS_JS answer, with the page's
+    errors}, for economist graph options *go*."""
+    import responsive_probe
+    if responsive_probe.find_chrome() is None:
+        pytest.skip("headless Chrome is not installed (set DASH_CHROME)")
+    spec = _spec(go)
+    if mode == "saved":
+        page = tp._standalone_page(spec)[2]
+    else:
+        from bokeh.embed import file_html
+        from bokeh.resources import INLINE
+        page = file_html(tp._served(spec)[0], INLINE, "served")
+    mp = pytest.MonkeyPatch()
+    mp.setattr(responsive_probe, "PROBE_JS", _TEXTS_JS)
+    try:
+        got = responsive_probe.measure_many(page, _WIDTHS)
+    finally:
+        mp.undo()
+    out = {}
+    for w in _WIDTHS:
+        assert len(got[w]["plots"]) == 1, got[w]
+        out[w] = dict(got[w]["plots"][0], errors=got[w]["E"])
+    return out
+
+
+# ---------------------------------------------------------------------------
 # PIC-7 (PIC-8): the range, spike, drop-line and paired-coordinate lines
 # take linestyle p#other; rarea's outline takes p#area
 # ---------------------------------------------------------------------------

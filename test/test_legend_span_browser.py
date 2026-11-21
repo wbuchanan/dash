@@ -216,12 +216,17 @@ class TestTheTitlesSpan:
               "note": '"A spanned note", span',
               "caption": '"A spanned caption", span position(5)'}
         # The gap each end box keeps from the plot region without span.
-        (plain,) = _figs(mode, {"note": '"A spanned note"',
-                                "caption": '"A spanned caption", '
-                                           'position(5)'})[0]
-        gap = (_title(plain, "A spanned note")[0] - plain["frame"][0],
-               plain["frame"][2] - _title(plain, "A spanned caption")[2])
-        for figs in _figs(mode, go):
+        # Flipped (S3 batch 15, economist_truth.json band B_s2: twoway
+        # starts a left note 0.6 units of the graph's smaller side in from
+        # the plot region, a right caption ends as far in): the gap is
+        # that margin, which grows with the drawn graph, so each layout's
+        # is read from the same layout without span (it was 0 at both).
+        plains = _figs(mode, {"note": '"A spanned note"',
+                              "caption": '"A spanned caption", '
+                                         'position(5)'})
+        for figs, (plain,) in zip(_figs(mode, go), plains):
+            gap = (_title(plain, "A spanned note")[0] - plain["frame"][0],
+                   plain["frame"][2] - _title(plain, "A spanned caption")[2])
             (fig,) = figs
             W, f = fig["canvas"][0], fig["frame"]
             assert abs((f[0] + f[2]) / 2.0 - W / 2.0) > 30
