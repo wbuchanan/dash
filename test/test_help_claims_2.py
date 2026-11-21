@@ -461,8 +461,11 @@ class TestAStyleOptionGivenEmptyParenthesesIsReported:
         spec = _spec([plot_for(ptype, opts)], go)
         _, _, sw, _, _, vw = _both(tmp_path, spec)
         assert sw == vw, (sw, vw)
+        # Flipped (D80 batch 7, 0383b722): msize() is named in twoway's
+        # symbolsize words by the marker readers (note_repeat_truth.json
+        # msize scatter|bogus).
         cls = {"mlabgap": "gsize", "xsize": "graphsize",
-               "ysize": "graphsize"}.get(option)
+               "ysize": "graphsize", "msize": "symbolsize"}.get(option)
         if cls:
             hits = [w for w in sw
                     if f"named style () not found in class {cls}" in w]

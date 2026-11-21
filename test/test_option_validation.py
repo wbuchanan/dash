@@ -512,6 +512,12 @@ class TestTheNewProgramsKeepTheirConstraints:
         # value and returns the refused option's name as typed, for the
         # first line _dash_say echoes.
         "_dash_opt_typed",
+        # Flipped (D80 batch 6, d8b6a867): the scheme check reads a found
+        # scheme file of the user's and its #include chain
+        # (_dash_scheme_lacks) at the path pathjoin(c("pwd"), name) builds,
+        # strlower testing its extension: the user's text moved by value
+        # and tested, as the charter says.  The guard was not updated.
+        "c", "pathjoin", "strlower", "_dash_scheme_lacks",
     })
 
     @staticmethod
