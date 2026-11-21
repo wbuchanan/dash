@@ -1,0 +1,237 @@
+{
+ "_meta": {
+  "born_date": "04 Nov 2026",
+  "dash_commit": "7079ff64a1f3f2c57267b6318379a1de1e784010",
+  "extracted": "21 Nov 2026 11:42:09",
+  "scheme": "s2color and stcolor (each probe's scheme)",
+  "source": "scripts/extract_colorvar_window_truth.do",
+  "stata_version": "19.5",
+  "units": "SVG units of graph export, 720 a graph inch"
+ },
+ "s2_b": {
+  "canvas": {
+   "h": 2880.0,
+   "w": 3960.0,
+   "x": 0.0,
+   "y": 0.0
+  },
+  "command": "twoway  scatter mpg weight, colorvar(price) clegend(position(6))",
+  "key": {
+   "bottom": 2643.88,
+   "left": 1856.51,
+   "n": 13,
+   "right": 2013.41,
+   "top": 1720.3
+  },
+  "plot": {
+   "bottom": 1294.96,
+   "left": 390.8,
+   "right": 3859.02,
+   "top": 100.86
+  },
+  "rc": 0,
+  "scheme": "s2color"
+ },
+ "s2_c": {
+  "canvas": {
+   "h": 2880.0,
+   "w": 3960.0,
+   "x": 0.0,
+   "y": 0.0
+  },
+  "command": "twoway  contour depth northing easting,",
+  "key": {
+   "bottom": 2353.8,
+   "left": 3294.72,
+   "n": 7,
+   "right": 3334.82,
+   "top": 236.12
+  },
+  "plot": {
+   "bottom": 2489.19,
+   "left": 390.8,
+   "right": 2979.77,
+   "top": 100.86
+  },
+  "rc": 0,
+  "scheme": "s2color"
+ },
+ "s2_l": {
+  "canvas": {
+   "h": 2880.0,
+   "w": 3960.0,
+   "x": 0.0,
+   "y": 0.0
+  },
+  "command": "twoway  scatter mpg weight, colorvar(price) clegend(position(9))",
+  "key": {
+   "bottom": 2353.8,
+   "left": 300.35,
+   "n": 13,
+   "right": 457.38,
+   "top": 236.12
+  },
+  "plot": {
+   "bottom": 2489.19,
+   "left": 1326.72,
+   "right": 3859.02,
+   "top": 100.86
+  },
+  "rc": 0,
+  "scheme": "s2color"
+ },
+ "s2_r": {
+  "canvas": {
+   "h": 2880.0,
+   "w": 3960.0,
+   "x": 0.0,
+   "y": 0.0
+  },
+  "command": "twoway  scatter mpg weight, colorvar(price)",
+  "key": {
+   "bottom": 2353.8,
+   "left": 3122.72,
+   "n": 13,
+   "right": 3279.62,
+   "top": 236.12
+  },
+  "plot": {
+   "bottom": 2489.19,
+   "left": 390.8,
+   "right": 2923.1,
+   "top": 100.86
+  },
+  "rc": 0,
+  "scheme": "s2color"
+ },
+ "s2_r0": {
+  "canvas": {
+   "h": 2880.0,
+   "w": 3960.0,
+   "x": 0.0,
+   "y": 0.0
+  },
+  "command": "twoway  scatter mpg weight, colorvar(price) clegend(ring(0) position(3))",
+  "plot": {
+   "bottom": 2489.19,
+   "left": 390.8,
+   "right": 3859.02,
+   "top": 100.86
+  },
+  "rc": 0,
+  "scheme": "s2color"
+ },
+ "st_b": {
+  "canvas": {
+   "h": 3240.0,
+   "w": 5400.0,
+   "x": 0.0,
+   "y": 0.0
+  },
+  "command": "twoway  scatter mpg weight, colorvar(price) clegend(position(6))",
+  "key": {
+   "bottom": 2974.39,
+   "left": 2594.22,
+   "n": 13,
+   "right": 2763.28,
+   "top": 1952.27
+  },
+  "plot": {
+   "bottom": 1439.94,
+   "left": 522.79,
+   "right": 5286.6,
+   "top": 113.4
+  },
+  "rc": 0,
+  "scheme": "stcolor"
+ },
+ "st_c": {
+  "canvas": {
+   "h": 3240.0,
+   "w": 5400.0,
+   "x": 0.0,
+   "y": 0.0
+  },
+  "command": "twoway  contour depth northing easting,",
+  "key": {
+   "bottom": 2614.28,
+   "left": 4619.02,
+   "n": 7,
+   "right": 4663.91,
+   "top": 265.61
+  },
+  "plot": {
+   "bottom": 2766.66,
+   "left": 748.41,
+   "right": 4263.64,
+   "top": 113.4
+  },
+  "rc": 0,
+  "scheme": "stcolor"
+ },
+ "st_l": {
+  "canvas": {
+   "h": 3240.0,
+   "w": 5400.0,
+   "x": 0.0,
+   "y": 0.0
+  },
+  "command": "twoway  scatter mpg weight, colorvar(price) clegend(position(9))",
+  "key": {
+   "bottom": 2614.28,
+   "left": 346.3,
+   "n": 13,
+   "right": 515.36,
+   "top": 265.61
+  },
+  "plot": {
+   "bottom": 2766.66,
+   "left": 1609.54,
+   "right": 5286.6,
+   "top": 113.4
+  },
+  "rc": 0,
+  "scheme": "stcolor"
+ },
+ "st_r": {
+  "canvas": {
+   "h": 3240.0,
+   "w": 5400.0,
+   "x": 0.0,
+   "y": 0.0
+  },
+  "command": "twoway  scatter mpg weight, colorvar(price)",
+  "key": {
+   "bottom": 2614.28,
+   "left": 4432.75,
+   "n": 13,
+   "right": 4601.81,
+   "top": 265.61
+  },
+  "plot": {
+   "bottom": 2766.66,
+   "left": 522.79,
+   "right": 4199.85,
+   "top": 113.4
+  },
+  "rc": 0,
+  "scheme": "stcolor"
+ },
+ "st_r0": {
+  "canvas": {
+   "h": 3240.0,
+   "w": 5400.0,
+   "x": 0.0,
+   "y": 0.0
+  },
+  "command": "twoway  scatter mpg weight, colorvar(price) clegend(ring(0) position(3))",
+  "plot": {
+   "bottom": 2766.66,
+   "left": 522.79,
+   "right": 5286.6,
+   "top": 113.4
+  },
+  "rc": 0,
+  "scheme": "stcolor"
+ }
+}

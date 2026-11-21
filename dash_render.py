@@ -63893,6 +63893,14 @@ def _dash_key_wrap(fig, graph_opts, fixed_w=None):
     # BokehJS aligns the frames of plots in one row: _DASH_KEY_CELL_JS
     # aligns the cell to the figure instead.
     cell.frame_align = False
+    if vert:
+        # Nor does the figure take the cell's top and foot (D80 batch 15):
+        # aligned, its frame held the borders _DASH_KEY_CELL_JS sets from
+        # that frame, so they grew with a wider window and never shrank
+        # (loaded at 1200 px and narrowed to 720, the plot region was 385
+        # px tall where a page loaded at 720 draws 430; twoway's is one
+        # share of the graph at every size, colorvar_window_truth.json).
+        fig.frame_align = {"top": False, "bottom": False}
     mode = "fixed" if fixed else "stretch_width"
     wrap = (row if vert else column)(*kids, sizing_mode=mode)
     wrap.tags = list(wrap.tags or []) + ["dash_key_row"]

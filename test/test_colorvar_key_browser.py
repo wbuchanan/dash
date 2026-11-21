@@ -290,3 +290,138 @@ def test_the_title_box(mode, pid):
         _down(rec, fill["y"] + fill["h"], f), abs=2.0)
     (t,) = [v for k, v in cell["texts"].items()]
     assert (x0 + x1) / 2.0 == pytest.approx(t[0], abs=1.0)
+
+
+# ---------------------------------------------------------------------------
+# D80 batch 15 (BUGS.md "A colorvar figure's plot region is shorter at a
+# 1200 px window than at 720 px, the figure the same size"): BokehJS aligns
+# a plot's frame with its row's other plots, so the figure's top and foot
+# took the key cell's borders -- which _DASH_KEY_CELL_JS sets from that
+# frame.  The borders could grow and never shrink: loaded at 1200 px and
+# narrowed to 720, the figure kept the 1200 px foot (101 px), its plot
+# region 385 px tall where a page loaded at 720 draws 430.  twoway draws
+# the plot region one share of the graph's height at every size
+# (test/fixtures/colorvar_window_truth.json,
+# scripts/extract_colorvar_window_truth.do).
+
+import json  # noqa: E402
+import time  # noqa: E402
+
+import range_probe  # noqa: E402
+import test_contour_gen as _cg  # noqa: E402
+
+_WINDOW_TRUTH = os.path.join(_HERE, "fixtures", "colorvar_window_truth.json")
+
+#: The graph region's size, the figure's frame and the key cell's, in px.
+_WINDOW_JS = r"""
+(() => {
+  let reg = null, fig = null, cell = null;
+  for (const d of Bokeh.documents) for (const m of d.all_models) {
+    const t = m.tags || [];
+    if (t.includes('dash_graph_region')) reg = m;
+    else if (t.includes('dash_key_cell')) cell = m;
+    else if ((m.type === 'Figure' || m.type === 'Plot') && m.renderers
+             && m.renderers.length) fig = m;
+  }
+  const box = (m) => {
+    const v = Bokeh.index.find_one(m);
+    const r = v.canvas_view.el.getBoundingClientRect(), f = v.frame.bbox;
+    return [r.top + f.y0, r.top + f.y1];
+  };
+  const r = Bokeh.index.find_one(reg).el.getBoundingClientRect();
+  return JSON.stringify({H: r.height, fig: box(fig), cell: box(cell)});
+})()
+"""
+
+
+class _WindowProbe(range_probe.RangeProbe):
+    def viewport(self, w, h=900):
+        """Set the page to *w* x *h* CSS px and reload it."""
+        self._send("Emulation.setDeviceMetricsOverride",
+                   {"width": w, "height": h, "deviceScaleFactor": 1,
+                    "mobile": False})
+        self._eval("window.__dashOld = true")
+        self._send("Page.reload", {})
+        self._wait_for("!window.__dashOld && (" + range_probe._READY_JS
+                       + ")")
+
+    def resize(self, w, h=900):
+        """Set the page to *w* x *h* CSS px as a window drag would."""
+        self._send("Emulation.setDeviceMetricsOverride",
+                   {"width": w, "height": h, "deviceScaleFactor": 1,
+                    "mobile": False})
+
+    def read(self):
+        time.sleep(1.5)
+        return json.loads(self._eval(_WINDOW_JS))
+
+
+#: Each probe's dash graph: the scatter over auto, the contour over
+#: test_contour_gen's grid.
+_WINDOW_CASES = {"r": "", "l": "position(9)", "r0": "ring(0) position(3)"}
+
+
+def _window_page(mode, pid, wd):
+    sch, k = pid.split("_")
+    scheme = {"s2": "s2color", "st": "stcolor"}[sch]
+    mp = pytest.MonkeyPatch()
+    if k == "c":
+        mp.setattr(tp, "_DF", _cg._grid_df())
+        plots, go = [_cg._plot("contour")], {}
+    else:
+        mp.setattr(tp, "_DF", tct._auto_frame())
+        plots = [plot_for("scatter", {"colorvar": "price"}, yvar="mpg",
+                          xvar="weight")]
+        go = {"clegend": _WINDOW_CASES[k]} if _WINDOW_CASES[k] else {}
+    try:
+        spec = tp._spec(plots, {"scheme": scheme}, go)
+        if mode == "saved":
+            page = tp._standalone_page(spec)[2]
+        else:
+            from bokeh.embed import file_html
+            from bokeh.resources import INLINE
+            doc, _w = tp._served(spec)
+            page = file_html(doc, INLINE, "served")
+    finally:
+        mp.undo()
+    path = os.path.join(str(wd), "%s_%s.html" % (mode, pid))
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(page)
+    return path
+
+
+@pytest.mark.parametrize("mode, pid", [
+    ("saved", "s2_r"), ("saved", "s2_l"), ("saved", "s2_r0"),
+    ("saved", "st_r"), ("saved", "s2_c"), ("saved", "st_c"),
+    ("served", "s2_r"), ("served", "st_r"), ("served", "st_c")])
+def test_one_plot_region_at_every_window(mode, pid, tmp_path):
+    """The plot region is twoway's share of the graph's height (within
+    0.6% of it) fresh at 720 px, fresh at 1200 px and at 720 px after
+    1200 px, and the last two at 720 px within 2 px of each other; the key
+    cell's frame keeps the figure's top and foot.  The 2 px: the width
+    scale is not rewritten for a change under half a percent
+    (_DASH_WIDTH_SCALE_JS), so a page loaded at 720 px keeps the scale of
+    its first layout, under stcolor 10.98pt labels where 720 px after
+    1200 px draws 11.04pt and the x axis 2 px deeper (measured 21nov2026);
+    before the fix the foot was 45 px deeper."""
+    with open(_WINDOW_TRUTH, encoding="utf-8") as fh:
+        rec = json.load(fh)[pid]
+    assert rec["rc"] == 0, rec
+    want = (rec["plot"]["bottom"] - rec["plot"]["top"]) / rec["canvas"]["h"]
+    got = {}
+    with _WindowProbe(_window_page(mode, pid, tmp_path)) as p:
+        p.viewport(720)
+        got["720"] = p.read()
+        p.viewport(1200)
+        got["1200"] = p.read()
+        p.resize(720)
+        got["1200 then 720"] = p.read()
+        assert not p.js_errors()
+    for step, g in got.items():
+        h = g["fig"][1] - g["fig"][0]
+        assert h / g["H"] == pytest.approx(want, abs=0.006), (step, got)
+        if g["cell"] is not None and not pid.endswith("_r0"):
+            assert g["cell"][0] == pytest.approx(g["fig"][0], abs=1.0), got
+            assert g["cell"][1] == pytest.approx(g["fig"][1], abs=1.0), got
+    a, b = got["720"]["fig"], got["1200 then 720"]["fig"]
+    assert b[1] - b[0] == pytest.approx(a[1] - a[0], abs=2.0), got

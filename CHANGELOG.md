@@ -1457,6 +1457,15 @@ and now matches Stata.
   open strokes. `barbsize(*#)` multiplies the style's barb depth, so
   `barbsize(*2)` on the arrow's own head stays open, as in twoway; dash
   drew it closed at twice the head's size.
+- Fixed (D80 batch 15): a graph with a colour key at its side (the default
+  right, `clegend(position(9))`, `clegend(ring(0))`), a contour's too, draws
+  one plot region for a figure of one size at every window: the figure no
+  longer takes the key's top and foot, which grew with a wider window and
+  never shrank, so a page loaded at 1200 px and narrowed to 720 drew the
+  plot region 385 px tall where a page loaded at 720 draws 430.  It is now
+  twoway's share of the graph's height (0.829 under s2color, 0.819 under
+  stcolor) within 0.6% at 720 px, at 1200 px and after resizing, in the
+  saved page and the served app.
 
 ### New in WP-51
 

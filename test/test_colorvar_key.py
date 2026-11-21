@@ -743,6 +743,27 @@ class TestTheLayoutIsUnchanged:
         assert fig.height == round(384 - bm[2] - bm[3]) == cell.height
         assert abs(fig.frame_width - fig.frame_height) <= 1
 
+    @pytest.mark.parametrize("clegend, aligned", [
+        ("", {"top": False, "bottom": False}),
+        ("position(9)", {"top": False, "bottom": False}),
+        ("ring(0) position(3)", {"top": False, "bottom": False}),
+        ("position(6)", True)])
+    def test_the_figure_keeps_its_own_top_and_foot(self, mode, clegend,
+                                                    aligned):
+        # D80 batch 15 (BUGS.md "A colorvar figure's plot region is shorter
+        # at a 1200 px window than at 720 px, the figure the same size"):
+        # beside a key the figure's frame does not take the cell's top and
+        # foot, which _DASH_KEY_CELL_JS sets from that frame (aligned, the
+        # borders grew with the window and never shrank; Chrome:
+        # test_colorvar_key_browser.py::test_one_plot_region_at_every_window).
+        # A key below keeps BokehJS's alignment.
+        go = {"clegend": clegend} if clegend else {}
+        root = _layout_of(mode, [plot_for("scatter", {"colorvar": "price"},
+                                          yvar="mpg", xvar="weight")], go)
+        (fig,), (cell,) = _figs_and_cells(root)
+        assert fig.frame_align == aligned
+        assert cell.frame_align is False
+
     def test_scale_reaches_the_key(self, mode):
         def px(go):
             root = _layout_of(mode, [plot_for(
