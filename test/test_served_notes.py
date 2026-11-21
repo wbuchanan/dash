@@ -123,8 +123,15 @@ class TestTheTrial:
                 dr.ServerAppBuilder(sp, dp).build(
                     str(tmp_path / "a.py"), trial=True)
         # Flipped (18oct2026): twoway's words, naming the colour.
-        assert len([s for s in said if "named style notacolor" in s]) == 1, said
-        assert len([s for s in said if "msymbol(weird)" in s]) == 1, said
+        # Flipped (S3 batch 8, 3d7b25c2): twice, as twoway prints
+        # mcolor()'s note (note_class_truth.json types
+        # mcolor(bogus)|scatter: two copies).
+        assert len([s for s in said if "named style notacolor" in s]) == 2, said
+        # Flipped (S3 batch 8, 33331fe2): msymbol(weird) is named in
+        # twoway's class sentence, once (note_class_truth.json types
+        # msymbol(bogus)|scatter).
+        assert len([s for s in said if "named style weird not found in "
+                    "class symbol" in s]) == 1, said
 
     def test_a_trial_that_raises_is_one_note_and_the_app_is_written(
             self, tmp_path, monkeypatch):
@@ -215,8 +222,14 @@ class TestTheGeneratedApp:
         assert r.returncode == 0, r.stderr[-2000:]
         # Flipped (18oct2026): twoway's words, naming the colour.
         # Flipped (WP-49 LT-25): printed as twoway prints it, no "dash:".
-        assert len([l for l in err if l.startswith("(note:  named style notacolor")]) == 1, err
-        assert len([l for l in err if l.startswith("(note:  dash: msymbol(weird)")]) == 1, err
+        # Flipped (S3 batch 8, 3d7b25c2): twice, as twoway prints
+        # mcolor()'s note (note_class_truth.json types
+        # mcolor(bogus)|scatter), each copy once however many sessions draw.
+        assert len([l for l in err if l.startswith("(note:  named style notacolor")]) == 2, err
+        # Flipped (S3 batch 8, 33331fe2): twoway's class sentence, once
+        # (note_class_truth.json types msymbol(bogus)|scatter).
+        assert len([l for l in err if l.startswith(
+            "(note:  named style weird not found in class symbol")]) == 1, err
         assert err.count("dash: graph 'g1' plot 2 (lfit): "
                          "(note:  regress could not fit model)") == 1, err
         for bad in ("UserWarning", "Traceback", ".py:"):
