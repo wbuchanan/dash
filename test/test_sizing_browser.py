@@ -353,7 +353,13 @@ class TestTheGraphMarginInChrome:
             # by_indiv top margin (1.2 units, 10.1 px) under the graph
             # margin, as twoway's strips do (G_by_stcolor: 39.5 px).
             t = m + (0.012 * 840 if go else 0.0)
-            assert abs(left - m) <= 2 and abs(top - t) <= 2, (go, rec)
+            # Flipped (D80 batch 4, 1b29ade9): under by() the leftmost
+            # canvas is the shared y title's cell, moved left by BokehJS's
+            # text ascent less twoway's baseline depth (6.45 px here) so
+            # that its ink starts at twoway's 28.5 px; the ink is pinned by
+            # test_by_layout.py::test_y_title_and_its_gap_as_twoway.
+            lm = m - (6.45 if go else 0.0)
+            assert abs(left - lm) <= 2 and abs(top - t) <= 2, (go, rec)
             assert abs(bottom - (840 - m)) <= 3, (go, rec)
             assert rec["sh"] <= 841 or rec["sh"] == 1100, (go, rec)
 
