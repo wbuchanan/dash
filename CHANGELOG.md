@@ -1520,6 +1520,14 @@ and now matches Stata.
 - Fixed (D80 batch 14): a word in `legend(order())` prints twoway's own
   line, "x not an integer, option order() ignored", as it is rather than as
   a "(note:" line, once each `by()` panel; dash printed it once a graph.
+- Partly fixed (D80 batch 16): the notes dash prints as it reads the
+  command come in twoway's order within a graph: a plot's y in turn, each
+  y's `recast()` pair, then the label layout's line, then `connect()`'s and
+  `cmissing()`'s; the titles' `position()` and `orientation()` notes in
+  twoway's two rounds over the edge titles, `note()`, `caption()`,
+  `subtitle()` and `title()`, each `by()` panel the same.  dash printed
+  them as it read the options.  The notes dash prints as it draws, such
+  as `lalign()`'s, still follow them.
 
 ### New in WP-51
 

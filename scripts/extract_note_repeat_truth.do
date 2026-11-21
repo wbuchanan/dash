@@ -279,6 +279,19 @@ _zr_probe order by2_total|by_ring 0 scatter mpg weight, by(foreign, total legend
 _zr_probe order by2|by_ring_pos 0 scatter mpg weight, by(foreign, legend(ring(x) position(13))) title(T, position(13))
 * A refusal while the first panel is drawn: its notes, then the error.
 _zr_probe order by2|refused 0 scatter mpg weight, by(foreign) connect(bogus) title(T, ring(x))
+* D80 batch 16 (BUGS.md "Within a graph dash prints its notes in another
+* order than twoway"): the notes dash reads as it parses, without one
+* drawn: a plot's y in turn, recast()'s pair, the label layout's line,
+* connect()'s, then cmissing()'s; the titles in their two rounds, typed in
+* another order, with an edge title; and a title refused after another's
+* position().
+_zr_probe order one|parse_two_y 0 scatter mpg trunk weight, connect(bogus bogus) mlabalignment(bogus) recast(bogus)
+_zr_probe order one|parse_cmissing 0 scatter mpg trunk weight, cmissing(bogus bogus) connect(bogus bogus) recast(bogus)
+_zr_probe order one|titles4 0 scatter mpg weight, title(T, position(13)) subtitle(S, position(14)) note(N, position(15)) caption(C, position(16))
+_zr_probe order one|titles_orient 0 scatter mpg weight, title(T, orientation(other) position(13)) note(N, position(15) orientation(bogus))
+_zr_probe order one|titles_edge 0 scatter mpg weight, l1title(L, position(17)) title(T, position(13)) caption(C, position(16))
+_zr_probe order one|titles_refused 0 scatter mpg weight, title(T, position(13)) subtitle(S, position(14) ring(x))
+_zr_probe order one|titles_edge_last 0 scatter mpg weight, title(T, position(13)) b2title(B, position(17)) l1title(L, orientation(bogus) position(18))
 
 capture graph drop _all
 

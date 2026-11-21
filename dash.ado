@@ -527,7 +527,7 @@ program define _dash_require_mata
         _dash_frame_set _dash_frame_set_all _dash_frames_reset _dash_frames_keep_add ///
         _dash_frames_keep_of _dash_frames_take _dash_frames_lset _dash_frames_cols_json ///
         _dash_filter_exclude_add _dash_link_split _dash_blank_words ///
-        _dash_immediate _dash_say _dash_note _dash_panel_note _dash_panel_notes_json _dash_orient_note _dash_colorrule_check _dash_mlabff_refusal _dash_mlabff_strip _dash_pcycle_bad _dash_opt_tokens _dash_spec_has_plots _dash_spec_types_in _dash_split_segs ///
+        _dash_immediate _dash_say _dash_note _dash_panel_note _dash_panel_notes_json _dash_pn_start _dash_pn_at _dash_pn_flush _dash_orient_note _dash_colorrule_check _dash_mlabff_refusal _dash_mlabff_strip _dash_pcycle_bad _dash_opt_tokens _dash_spec_has_plots _dash_spec_types_in _dash_split_segs ///
         _dash_by_scan _dash_by_shrinks _dash_by_clamp _dash_legend_pos_text _dash_by_title_notes _dash_by_plegend_at ///
         _dash_text_args _dash_kernel_full ///
         _dash_unbound_cands _dash_fn_panel_count _dash_range_panel _dash_bcal_json _dash_fn_points_json _dash_fn_spec_tail _dash_fn_stray_close _dash_rep_scan ///
@@ -2653,6 +2653,8 @@ program define _dash_fold_drawn, sclass
     }
     if !`_fd_any' {
         capture mata: mata drop _fd_u
+        // D80 batch 16: the plot's held notes (_dash_process_segment).
+        mata: _dash_pn_flush(1)
         exit
     }
     // Where twoway draws the same picture with a word it stays in the
@@ -2701,10 +2703,14 @@ program define _dash_fold_drawn, sclass
             mata: st_local("_fd_x", strtrim(st_local("_fd_v_`_fd_a'")))
             mata: st_local("_fd_hit", strofreal(anyof(tokens(st_local("_fd_ok")), st_local("_fd_x"))))
             // Kept for a by() graph's later panels (D80 batch 8).
+            mata: _dash_pn_at(1, 2, 0)
             if !`_fd_hit' mata: _dash_panel_note("panel", "named style ", st_local("_fd_x"), " not found in class `_fd_cls', default attributes used")
             if !`_fd_hit' | !`_fd_imm' local _fd_on_`_fd_a' ""
         }
     }
+    // D80 batch 16: the plot's notes held since recast()'s, in twoway's
+    // order (_dash_process_segment; dash_parse.mata _dash_pn_start).
+    mata: _dash_pn_flush(1)
     if "`ptype'" != "contour" local _fd_put "`_fd_put' zvarlabel"
     if "`ptype'" != "bar" local _fd_put "`_fd_put' bartype"
     if "`ptype'" == "contourline" local _fd_put "`_fd_put' numkeys"
@@ -3816,11 +3822,13 @@ program define _dash_hz_check, sclass
         if `_hz_ab' & inlist("`kind'", "base", "ts", "") local _hz_ok 0
         if "`kind'" == "dotrecast" local _hz_ok `_hz_dok'
         if !`_hz_ok' {
+            mata: _dash_pn_flush(1)
             display as error "option `w' not allowed"
             exit 198
         }
     }
     if `"`s(horizontal)'"' != "" & `"`s(vertical)'"' != "" {
+        mata: _dash_pn_flush(1)
         display as error "may not combine options horizontal and vertical"
         exit 198
     }
@@ -4380,6 +4388,7 @@ program define _dash_connect_opt, sclass
         if `_cn_bad' {
             local _cn_w "`kind'"
             if "`kind'" == "cmissing" local _cn_w "cmissings"
+            mata: _dash_pn_flush(1)
             mata: _dash_say("err", "`_cn_w'(", st_global("s(`kind')"), "):  invalid syntax")
             exit 198
         }
@@ -4393,6 +4402,7 @@ program define _dash_connect_opt, sclass
             mata: st_local("v", _dash_connect_canon("connect", st_local("e")))
             if "`v'" == "?" {
                 // Kept for a by() graph's later panels (D80 batch 8).
+                mata: _dash_pn_at(`i', 3, 0)
                 mata: _dash_panel_note("panel", "named style ", st_local("e"), " not found in class connectstyle, default attributes used")
                 local v direct
             }
@@ -4414,9 +4424,11 @@ program define _dash_connect_opt, sclass
             mata: st_local("e", _dash_stylelist_pick(st_global("s(cmissing)"), `i'))
             mata: st_local("v", _dash_connect_canon("cmissing", st_local("e")))
             if "`v'" == "?" {
+                mata: _dash_pn_at(`i', 4, 0)
                 mata: _dash_note("named style ", st_local("e"), " not found in class yesno, default attributes used")
                 mata: _dash_note("yesno not found in scheme, default attributes used", "", "")
                 if `: list ptype in cm_refuse' | ("`ptype'" == "scatter" & `_cn_any') {
+                    mata: _dash_pn_flush(1)
                     display as error " not allowed"
                     exit 101
                 }
@@ -8167,11 +8179,19 @@ program define _dash_process_segment, rclass
         // taken (_dash_recast_opt): on a yx source once per y, as twoway
         // prints them (D80 batch 1; recast_truth.json RM-lb-2, RM-lb-3,
         // RM-bog-2, RM-ts-lb, SP-ls).
+        // D80 batch 16: from here to the label layout's notes
+        // (_dash_fold_drawn) the plot's notes are held and printed in
+        // twoway's order, each y in turn: recast()'s pair, the layout's
+        // lines, connect()'s, cmissing()'s (dash_parse.mata _dash_pn_start;
+        // note_repeat_truth.json order one|parse_two_y, parse_cmissing).
+        // Each refusal before then prints them first.
+        mata: _dash_pn_start()
         if "`_rc_cls'" != "" {
             local _rc_nn 1
             if "`_rc_cls'" == "yxtype" & `"`yvarlist'"' != "" local _rc_nn : word count `yvarlist'
             // Kept for a by() graph's later panels (D80 batch 8).
             forvalues _rci = 1/`_rc_nn' {
+                mata: _dash_pn_at(`_rci', 1, 0)
                 mata: _dash_panel_note("panel", "named style ", st_strscalar("`_rc_un'"), " not found in class `_rc_cls', default attributes used")
                 mata: _dash_panel_note("panel", "`_rc_cls' not found in scheme, default attributes used", "", "")
             }
@@ -8201,6 +8221,7 @@ program define _dash_process_segment, rclass
                 }
                 capture mata: mata drop _rg_t
                 if "`_rg_bad'" != "" {
+                    mata: _dash_pn_flush(1)
                     mata: _dash_say("err", "option ", st_local("_rg_bad"), "() not allowed")
                     exit 198
                 }
@@ -8245,6 +8266,7 @@ program define _dash_process_segment, rclass
         if "`ptype'" != "lowess" {
             mata: st_local("_lt_typed", _dash_logit_typed(st_local("opts_raw")))
             if `: length local _lt_typed' {
+                mata: _dash_pn_flush(1)
                 mata: _dash_say("err", "option ", st_local("_lt_typed"), " not allowed")
                 display as error "      logit is an option of lowess alone; log is twoway's graph option logging."
                 exit 198
@@ -8257,6 +8279,7 @@ program define _dash_process_segment, rclass
         if `: list ptype in _cap_types' {
             mata: st_local("_bwt_typed", _dash_barwidth_typed(st_local("opts_raw")))
             if `: length local _bwt_typed' {
+                mata: _dash_pn_flush(1)
                 mata: _dash_say("err", "option ", st_local("_bwt_typed"), "() not allowed")
                 exit 198
             }
@@ -11012,8 +11035,12 @@ program define _dash_plot
         // direct call left never names this one.
         capture macro drop dash__zo
         capture noisily _dash_process_segment `"`macval(seg)'"' _pt_k _json_k `n_segs'
-        if _rc {
-            local _zo_rc = _rc
+        // D80 batch 16: any plot notes still held (dash_parse.mata
+        // _dash_pn_start), as a refusal left them.
+        local _pn_src = _rc
+        mata: _dash_pn_flush(1)
+        if `_pn_src' {
+            local _zo_rc = `_pn_src'
             if `"$dash__zo"' != "" {
                 local _zo_gn : copy local _gafter_name
                 if !`: length local _zo_gn' local _zo_gn : copy local g_name

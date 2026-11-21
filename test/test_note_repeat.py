@@ -567,3 +567,96 @@ class TestParse:
         saved, served = _modes([plot_for("scatter", {})], None,
                                {"repeat_notes": _texts(first)})
         assert _in_order(saved) == _in_order(served) == []
+
+
+# ===========================================================================
+# order: the parse-time notes in twoway's order within a graph (batch 16)
+# ===========================================================================
+
+def _pair(value, cls):
+    """twoway's class line for *value* and its scheme line."""
+    return [(value, cls), ("", "%s:scheme" % cls)]
+
+
+def _keyed(row):
+    """A probe's notes as (value, class) pairs, a scheme line as
+    ("", "<class>:scheme")."""
+    out = []
+    for n in row["notes"]:
+        m = _NS.match(n)
+        if m:
+            out.append(m.groups())
+            continue
+        m = re.match(r"\(note:  (\S+) not found in scheme, default "
+                     r"attributes used\)$", n)
+        assert m, n
+        out.append(("", "%s:scheme" % m.group(1)))
+    return out
+
+
+def _rounds(edges, four):
+    """twoway's title notes: round 1 each edge title's position, then the
+    four's (note, caption, subtitle, title, as listed) position; round 2
+    each edge title's orientation lines, then each of the four's position
+    again followed by its orientation lines.  *edges* and *four* are
+    (position or None, orientation or None) in that order."""
+    def ori(w):
+        return [(w, "tb_orientstyle"), (w, "anglestyle")] if w else []
+    r1 = [(p, "clockdir") for p, _ in edges + four if p]
+    r2 = [x for _, o in edges for x in ori(o)]
+    for p, o in four:
+        r2 += ([(p, "clockdir")] if p else []) + ori(o)
+    return r1 + r2
+
+
+class TestParseOrder:
+    """BUGS.md "Within a graph dash prints its notes in another order than
+    twoway" (D80 batch 16): twoway prints the notes dash reads as it
+    parses in its own order (note_repeat_truth.json order, the rows
+    without a drawn note).  dash.ado holds a plot's and the titles' notes
+    and prints them in that order (dash_parse.mata _dash_pn_start ..
+    _dash_pn_flush); test_wp49_truth.cscript S3B16-ord-1 runs dash beside
+    twoway on these commands, saved and served."""
+
+    def test_each_y_in_turn(self):
+        """A plot's y in turn: recast()'s pair, the label layout's line
+        (the first y's), connect()'s, then cmissing()'s."""
+        row = T["order"]["one|parse_two_y"]
+        assert row["rc"] == 0, row
+        y1 = _pair("bogus", "yxtype") + [("bogus", "vertical_text"),
+                                         ("bogus", "connectstyle")]
+        y2 = _pair("bogus", "yxtype") + [("bogus", "connectstyle")]
+        assert _keyed(row) == y1 + y2, row
+        row = T["order"]["one|parse_cmissing"]
+        each = _pair("bogus", "yxtype") + [("bogus", "connectstyle")] + \
+            _pair("bogus", "yesno")
+        assert (row["rc"], row["message"]) == (101, "not allowed"), row
+        assert _keyed(row) == each * 2, row
+
+    @pytest.mark.parametrize("key, edges, four", (
+        ("one|titles4", [], [("15", None), ("16", None), ("14", None),
+                             ("13", None)]),
+        ("one|titles_orient", [], [("15", "bogus"), ("13", "other")]),
+        ("one|titles_edge", [("17", None)], [("16", None), ("13", None)]),
+        ("one|titles_edge_last", [("18", "bogus"), ("17", None)],
+         [("13", None)])))
+    def test_the_title_rounds(self, key, edges, four):
+        """The titles in two rounds over note(), caption(), subtitle() and
+        title(), whatever the typed order; an edge title's position() in
+        the first, before the four, its orientation() in the second
+        (l1title() before b2title())."""
+        row = T["order"][key]
+        assert row["rc"] == 0, row
+        assert _keyed(row) == _rounds(edges, four), row
+
+    def test_a_title_refused_in_the_second_round(self):
+        """ring() is read in the second round, after its title's
+        position(): twoway prints the first round, the refused title's
+        position again, ring()'s pair, then its message (dash prints the
+        notes it read before the refusal, as read: BUGS.md)."""
+        row = T["order"]["one|titles_refused"]
+        assert (row["rc"], row["message"]) == (
+            198, "option ring() incorrectly specified"), row
+        assert _keyed(row) == [("14", "clockdir"), ("13", "clockdir"),
+                               ("14", "clockdir")] + _pair("x",
+                                                           "gridringstyle")

@@ -919,6 +919,15 @@ COVERAGE = {
         # D80 batch 8: the parse-time notes a by() graph prints once a panel.
         "_dash_panel_note": ("test_wp49_truth.cscript:S3B8-1",),
         "_dash_panel_notes_json": ("test_wp49_truth.cscript:S3B8-1",),
+        # D80 batch 16: the parse-time notes held and printed in twoway's
+        # order, each y and each title round in turn (S3B16-ord-1, cited
+        # as the script alone: the map's case ids are <LETTERS>-<digits>).
+        "_dash_pn_start": ("test_wp49_truth.cscript",),
+        "_dash_pn_at": ("test_wp49_truth.cscript",),
+        "_dash_pn_held": ("test_wp49_truth.cscript",),
+        "_dash_pn_flush": ("test_wp49_truth.cscript",),
+        "_dash_pn_drop": ("test_wp49_truth.cscript",),
+        "_dash_title_rank": ("test_wp49_truth.cscript",),
         # D80 batch 14: orientation()'s tb_orientstyle and anglestyle lines.
         # (S3B14-title-2 calls it by name; the map's case ids are
         # <LETTERS>-<digits>, so the script is cited alone.)

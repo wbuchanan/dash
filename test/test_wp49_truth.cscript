@@ -1194,6 +1194,89 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w49_run' {
     _w49_done S3B14-title-3 "`q14tn_t3' `q14tm_t3'"
 
     // ------------------------------------------------------------
+    // S3B16-ord-1 (D80 batch 16, BUGS.md "Within a graph dash prints its
+    // notes in another order than twoway"): the notes dash reads as it
+    // parses print in twoway's order, not the order dash reads them in --
+    // a plot's y in turn, each y's recast() pair, the label layout's
+    // line, then connect()'s; the titles in two rounds, an edge title's
+    // position() in the first and its orientation() in the second
+    // (note_repeat_truth.json order one|parse_two_y, titles4,
+    // titles_orient, titles_edge, titles_edge_last); under by() each
+    // panel in that order.  Each command's note lines are twoway's, line
+    // for line in order.  Saved, and served: registered, then built as a
+    // server app.
+    // ------------------------------------------------------------
+    local q16ord_ls = c(linesize)
+    set linesize 255
+    local q16ord_n 0
+    local q16ord_log "`w49_work'/s3b16_ord.log"
+    sysuse auto, clear
+    foreach q16ord in ///
+        `"scatter mpg trunk weight, connect(bogus bogus) mlabalignment(bogus) recast(bogus)"' ///
+        `"scatter mpg weight, title(T, position(13)) subtitle(S, position(14)) note(N, position(15)) caption(C, position(16))"' ///
+        `"scatter mpg weight, title(T, orientation(other) position(13)) note(N, position(15) orientation(bogus))"' ///
+        `"scatter mpg weight, l1title(L, position(17)) title(T, position(13)) caption(C, position(16))"' ///
+        `"scatter mpg weight, title(T, position(13)) b2title(B, position(17)) l1title(L, orientation(bogus) position(18))"' ///
+        `"scatter mpg trunk weight, by(foreign) connect(bogus bogus) mlabalignment(bogus) recast(bogus)"' ///
+        `"scatter mpg weight, by(foreign) title(T, position(13)) subtitle(S, position(14))"' {
+        local ++q16ord_n
+        foreach q16ord_p in twoway dash serve {
+            capture erase "`q16ord_log'"
+            quietly log using "`q16ord_log'", text replace name(_q16ord)
+            if "`q16ord_p'" == "twoway" capture noisily twoway `q16ord' name(q16ordtw, replace) nodraw
+            else if "`q16ord_p'" == "dash" capture noisily dash `q16ord' saving("`w49_work'/s3b16_ord.html", replace)
+            else {
+                capture noisily dash `q16ord' name(s3b16ord)
+                if !_rc capture noisily dash build, saving("`w49_work'/s3b16_ord.py", replace) server
+            }
+            local q16ord_rc = _rc
+            quietly log close _q16ord
+            capture graph drop q16ordtw
+            capture dash clear
+            mata: _q16ord_l = strtrim(cat(st_local("q16ord_log")))
+            mata: _q16ord_l = select(_q16ord_l, substr(_q16ord_l, 1, 6) :== "(note:")
+            if "`q16ord_p'" == "twoway" {
+                mata: _q16ord_tw = _q16ord_l
+                mata: st_local("q16ord_k", strofreal(rows(_q16ord_tw)))
+                continue
+            }
+            mata: st_local("q16ord_m", strofreal(rows(_q16ord_l)))
+            local q16ord_ok 0
+            if `q16ord_m' == `q16ord_k' & `q16ord_m' > 0 mata: st_local("q16ord_ok", strofreal(_q16ord_l == _q16ord_tw))
+            _w49_expect S3B16-ord-1 "(`q16ord_rc' == 0 & `q16ord_ok')" `"`q16ord_p' `q16ord': r(`q16ord_rc'), `q16ord_m' note lines (twoway `q16ord_k'), in twoway's order `q16ord_ok'"'
+        }
+    }
+    // The helpers by name: a held note waits for _dash_pn_flush, which
+    // prints by key (_dash_pn_at) and keeps them for a by() graph in that
+    // order; unsorted, as raised; _dash_pn_drop forgets them unprinted;
+    // _dash_pn_held holds nothing once a flush stopped it; and
+    // _dash_title_rank puts the edge titles before the four.
+    mata: st_local("q16ord_x", _dash_panel_notes_json("clear"))
+    mata: _dash_pn_start()
+    mata: _dash_pn_at(2, 1, 0)
+    mata: _dash_panel_note("panel", "s3b16 ord b", "", "")
+    mata: _dash_pn_at(1, 1, 0)
+    mata: _dash_panel_note("panel", "s3b16 ord a", "", "")
+    mata: _dash_pn_flush(1)
+    mata: st_local("q16ord_j1", strofreal(_dash_panel_notes_json("panel") == char(34) + "s3b16 ord a" + char(34) + "," + char(34) + "s3b16 ord b" + char(34)))
+    mata: _dash_pn_start()
+    mata: _dash_pn_at(2, 1, 0)
+    mata: _dash_panel_note("panel", "s3b16 ord b", "", "")
+    mata: _dash_pn_at(1, 1, 0)
+    mata: _dash_panel_note("panel", "s3b16 ord a", "", "")
+    mata: _dash_pn_flush(0)
+    mata: st_local("q16ord_j2", strofreal(_dash_panel_notes_json("panel") == char(34) + "s3b16 ord b" + char(34) + "," + char(34) + "s3b16 ord a" + char(34)))
+    mata: _dash_pn_start()
+    mata: _dash_panel_note("panel", "s3b16 ord c", "", "")
+    mata: _dash_pn_drop()
+    mata: st_local("q16ord_j3", strofreal(_dash_panel_notes_json("panel") == "" & _dash_pn_held("note", "x") == 0))
+    mata: st_local("q16ord_j4", strofreal(_dash_title_rank("title:l1title") < _dash_title_rank("title:note") & _dash_title_rank("title:subtitle") < _dash_title_rank("title:title")))
+    _w49_expect S3B16-ord-1 "(`q16ord_j1' & `q16ord_j2' & `q16ord_j3' & `q16ord_j4')" "_dash_pn_start .. _dash_pn_flush: sorted `q16ord_j1', as raised `q16ord_j2', dropped `q16ord_j3', title ranks `q16ord_j4'"
+    capture mata: mata drop _q16ord_l _q16ord_tw
+    set linesize `q16ord_ls'
+    _w49_done S3B16-ord-1 "`q16ord_n' commands print their parse-time notes in twoway's order, each y and each title round in turn"
+
+    // ------------------------------------------------------------
     // Q4902-8 (WP-49 basic:PT-12 follow-up): an option of the silent
     // table is taken in silence only at a value twoway takes in silence.
     // Each command runs beside twoway: where twoway prints a note (a

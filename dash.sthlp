@@ -1251,7 +1251,17 @@ there, is an invalid point.  The literal is read as data and never run.
     {cmd:legend()}'s {cmd:ring()} or {cmd:position()} and a title's
     {cmd:position()} or {cmd:orientation()}: {cmd:dash} prints them as it
     reads the command, for the first panel, and again as it draws each
-    later panel, the Total panel too, before that panel's own notes.  A
+    later panel, the Total panel too, before that panel's own notes.
+    Among themselves they are in {cmd:twoway}'s order: a plot's y
+    variables in turn, each y's {cmd:recast()} notes, then the label
+    layout's, then {cmd:connect()}'s and {cmd:cmissing()}'s; a title's
+    {cmd:position()} in two rounds, first each edge title's, then
+    {cmd:note()}'s, {cmd:caption()}'s, {cmd:subtitle()}'s and
+    {cmd:title()}'s, then each edge title's {cmd:orientation()} and the
+    four's {cmd:position()} again, each followed by its
+    {cmd:orientation()}.  The notes {cmd:dash} prints as it draws a
+    panel, such as {cmd:lalign()}'s and a title's {cmd:size()}'s, follow
+    them, where {cmd:twoway} prints them among them.  A
     note for {cmd:by()}'s own {cmd:legend()} -- a {cmd:position()} that
     is not a clock position, a {cmd:ring()} {cmd:twoway} does not read
     -- is printed once, after every panel's, when the graph is drawn (a

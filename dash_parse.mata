@@ -135,6 +135,18 @@
 *!       comma-separated JSON strings, the record cleared; "clear" clears
 *!       both and returns "".
 *!
+*!   _dash_pn_start()
+*!       Hold the notes _dash_note and _dash_panel_note print, so a plot's
+*!       and the titles' parse-time notes come in twoway's order (D80
+*!       batch 16).
+*!
+*!   _dash_pn_at(a, b, c)
+*!       The key the notes held next are printed by.
+*!
+*!   _dash_pn_flush(sorted)
+*!       Print the held notes sorted by key (sorted 1) or as raised (0),
+*!       and stop holding.
+*!
 *!   _dash_opt_tokens(s)
 *!       The top-level options of an option text, as typed: split at
 *!       blanks outside parentheses, "quotes" and compound quotes (WP-31
@@ -2365,6 +2377,102 @@ string scalar _dash_pyname() {
 }
 
 // ============================================================
+// _dash_pn_start()  _dash_pn_at(a, b, c)  _dash_pn_held(kind, t)
+// _dash_pn_flush(sorted)  _dash_pn_drop()
+//
+// D80 batch 16 (BUGS.md "Within a graph dash prints its notes in another
+// order than twoway"; note_repeat_truth.json order): twoway prints the
+// notes it reads as it parses in its own order, not the order dash reads
+// the options in -- a plot's y in turn, each y's recast() pair, the label
+// layout's lines, connect()'s, then cmissing()'s (one|parse_two_y,
+// one|parse_cmissing); the titles in two rounds over note(), caption(),
+// subtitle() and title(), first each one's position(), then each one's
+// position() again followed by its orientation()'s (one|titles4,
+// one|titles_orient), an edge title's position() in the first round
+// before them and its orientation() in the second (one|titles_edge,
+// one|titles_edge_last).  _dash_pn_start holds the notes _dash_note and
+// _dash_panel_note (kinds "panel" and "plain") print, each under the key
+// (a, b, c) _dash_pn_at set last; _dash_pn_flush prints them sorted by
+// key (sorted 1) or as raised (0), in the order raised within one key,
+// as they would have printed (a "panel" or "plain" note kept for a by()
+// graph's later panels in that order), and stops holding.  Every refusal
+// inside a held stretch calls _dash_pn_flush before its message, so the
+// notes print first, as twoway prints them.  _dash_pn_drop forgets them
+// unprinted (at the start of every graph command).  Nothing of the
+// user's is executed.
+// ============================================================
+void _dash_pn_start()
+{
+    external real matrix    _dash_pn_hold
+    external string matrix  _dash_pn_bs
+    external real matrix    _dash_pn_bk
+    external real matrix    _dash_pn_key
+
+    _dash_pn_hold = 1
+    _dash_pn_bs = J(0, 2, "")
+    _dash_pn_bk = J(0, 4, .)
+    _dash_pn_key = (0, 0, 0)
+}
+
+void _dash_pn_at(real scalar a, real scalar b, real scalar c)
+{
+    external real matrix    _dash_pn_key
+    _dash_pn_key = (a, b, c)
+}
+
+real scalar _dash_pn_held(string scalar kind, string scalar t)
+{
+    external real matrix    _dash_pn_hold
+    external string matrix  _dash_pn_bs
+    external real matrix    _dash_pn_bk
+    external real matrix    _dash_pn_key
+    real rowvector k
+
+    if (rows(_dash_pn_hold) != 1 | cols(_dash_pn_hold) != 1) return(0)
+    if (_dash_pn_hold != 1) return(0)
+    if (cols(_dash_pn_bs) != 2) _dash_pn_bs = J(0, 2, "")
+    if (cols(_dash_pn_bk) != 4) _dash_pn_bk = J(0, 4, .)
+    k = (rows(_dash_pn_key) == 1 & cols(_dash_pn_key) == 3 ? _dash_pn_key : (0, 0, 0))
+    _dash_pn_bs = _dash_pn_bs \ (kind, t)
+    _dash_pn_bk = _dash_pn_bk \ (k, rows(_dash_pn_bk) + 1)
+    return(1)
+}
+
+void _dash_pn_flush(real scalar sorted)
+{
+    external real matrix    _dash_pn_hold
+    external string matrix  _dash_pn_bs
+    external real matrix    _dash_pn_bk
+    string matrix s
+    real colvector o
+    real scalar i
+
+    _dash_pn_hold = 0
+    s = _dash_pn_bs
+    if (cols(s) != 2 | rows(s) == 0 | rows(_dash_pn_bk) != rows(s)) {
+        _dash_pn_drop()
+        return
+    }
+    o = (sorted ? order(_dash_pn_bk, (1, 2, 3, 4)) : (1::rows(s)))
+    _dash_pn_drop()
+    for (i = 1; i <= rows(o); i++) {
+        if (s[o[i], 1] == "note") _dash_note(s[o[i], 2], "", "")
+        else _dash_panel_note(s[o[i], 1], s[o[i], 2], "", "")
+    }
+}
+
+void _dash_pn_drop()
+{
+    external real matrix    _dash_pn_hold
+    external string matrix  _dash_pn_bs
+    external real matrix    _dash_pn_bk
+
+    _dash_pn_hold = 0
+    _dash_pn_bs = J(0, 2, "")
+    _dash_pn_bk = J(0, 4, .)
+}
+
+// ============================================================
 // _dash_note(before, value, after)
 //
 // A note, printed as twoway prints its notes (WP-30 P1.26a).  Measured on
@@ -2381,6 +2489,7 @@ void _dash_note(string scalar before, string scalar value,
                 string scalar after) {
     string scalar t
     t = before + value + after
+    if (_dash_pn_held("note", t)) return
     if (substr(t, 1, 12) == "dash: note: ") t = "dash: " + substr(t, 13, .)
     if (ustrlen(t) > 4000) t = usubstr(t, 1, 3997) + "..."
     errprintf("{txt}(note:  %s)\n", _dash_smcl_text(t))
@@ -2424,6 +2533,7 @@ void _dash_panel_note(string scalar kind, string scalar before,
         if (kind == "byall" | !anyof(_dash_pn_by, t)) _dash_pn_by = _dash_pn_by, t
         return
     }
+    if (_dash_pn_held(kind, t)) return
     if (kind == "plain") {
         errprintf("{txt}%s\n", _dash_smcl_text(ustrlen(t) > 4000 ?
                   usubstr(t, 1, 3997) + "..." : t))
@@ -2445,6 +2555,7 @@ string scalar _dash_panel_notes_json(string scalar kind)
     if (kind == "clear") {
         _dash_pn_panel = J(1, 0, "")
         _dash_pn_by    = J(1, 0, "")
+        _dash_pn_drop()
         return("")
     }
     v = (kind == "by" ? _dash_pn_by : _dash_pn_panel)
@@ -13513,7 +13624,7 @@ real scalar _dash_subreq_check(string scalar kind)
     string scalar    msg, f, arg, lastpos, lastring, lastorder, m, fam
     real rowvector   cid
     real colvector   o
-    real scalar      rc, at, i, j, k, c, q, hasp, hass, edge, badpos, badring
+    real scalar      rc, at, i, j, k, c, q, hasp, hass, edge, badpos, badring, trank
 
     if (rows(_dash_subreq) == 0 | cols(_dash_subreq) != 4) {
         _dash_subreq_clear()
@@ -13715,10 +13826,21 @@ real scalar _dash_subreq_check(string scalar kind)
                 substr(_dash_subreq[i, 1], 1, 8) != "axtitle:") continue
             if (!anyof(kinds, _dash_subreq[i, 1])) kinds = kinds, _dash_subreq[i, 1]
         }
+        // D80 batch 16: the titles' notes in twoway's rounds
+        // (_dash_pn_start; note_repeat_truth.json order one|titles4,
+        // titles_orient, titles_edge, titles_edge_last): round 1 every
+        // edge title's position() (l1title()'s before b2title()'s; the
+        // rest of the edges' order not measured), then note()'s,
+        // caption()'s, subtitle()'s and title()'s; round 2 every edge
+        // title's orientation(), then the four's position() again, each
+        // followed by its orientation().  A refusal prints the ones read
+        // so far, as read, then its message.
+        _dash_pn_start()
         for (k = 1; k <= cols(kinds); k++) {
             _dash_subreq_toks(kinds[k], toks, cid)
             if (cols(toks) == 0) continue
             fam = (substr(kinds[k], 1, 8) == "axtitle:" ? "axtitle" : "title")
+            trank = _dash_title_rank(kinds[k])
             if (fam == "title") {
                 // twoway takes the suffix and prints this line, rc 0
                 // (WP-31 D16; tabs_legend_edges_truth.json title.*).
@@ -13745,6 +13867,7 @@ real scalar _dash_subreq_check(string scalar kind)
                         if (_dash_so_canon(toks[i], "axtitle") == "suffix") hass = 1
                     }
                     if (hasp & hass) {
+                        _dash_pn_flush(0)
                         _dash_say("err", "options prefix and suffix may not be combined", "", "")
                         _dash_subreq_clear()
                         return(198)
@@ -13752,6 +13875,7 @@ real scalar _dash_subreq_check(string scalar kind)
                 }
             }
             if (_dash_so_resolve(toks, cid, fam, names, msg, at)) {
+                _dash_pn_flush(0)
                 _dash_say("err", "", msg, "")
                 _dash_subreq_clear()
                 return(198)
@@ -13770,6 +13894,7 @@ real scalar _dash_subreq_check(string scalar kind)
                     if (edge & q == 1 & !_dash_so_isnum(arg, 0)) q = -1
                     if (edge & q == 0) q = -1
                     if (q == 1) continue
+                    _dash_pn_flush(0)
                     if (q == 0) {
                         _dash_note("named style ", arg,
                                    " not found in class gridringstyle, default attributes used")
@@ -13796,19 +13921,40 @@ real scalar _dash_subreq_check(string scalar kind)
                     if (arg == "") continue
                     if (names[i] == "position" &
                         _dash_style_word("clockdir", arg) == "") {
+                        _dash_pn_at(1, trank, 1)
                         _dash_panel_note("panel", "named style ", arg,
                                    " not found in class clockdir, default attributes used")
+                        _dash_pn_at(2, trank, 1)
                         if (!edge) _dash_panel_note("panel", "named style ", arg,
                                    " not found in class clockdir, default attributes used")
                     }
+                    _dash_pn_at(2, trank, 2)
                     if (names[i] == "orientation") _dash_orient_note("panel", arg)
                 }
             }
         }
+        _dash_pn_flush(1)
         _dash_subreq_clear()
         return(0)
     }
     return(0)
+}
+
+// _dash_title_rank(kind) -- where a title kind ("title:<name>") stands in
+// twoway's rounds of title notes (D80 batch 16, _dash_subreq_check): the
+// edge titles first, l1title() .. t2title(), then note(), caption(),
+// subtitle() and title(); any other 99.
+real scalar _dash_title_rank(string scalar kind)
+{
+    real scalar j
+    string rowvector r
+
+    r = ("l1title", "l2title", "r1title", "r2title", "b1title", "b2title",
+         "t1title", "t2title", "note", "caption", "subtitle", "title")
+    for (j = 1; j <= cols(r); j++) {
+        if (kind == "title:" + r[j]) return(j)
+    }
+    return(99)
 }
 
 // _dash_bare_string_refusal(cmd) -- twoway's refusal of a quoted string
