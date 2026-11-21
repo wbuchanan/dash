@@ -791,7 +791,11 @@ _SAVED_DIGEST = (
     # old -> new: 08a539b -> 7b7aad3: S3 batch 12 (D80), the filter code's
     # dash_rarea_stairs clip (filter JS text only: the base's _FILTER_JS
     # spliced in gives 08a539b), the same under both Pythons.
-    "7b7aad34d0af14a62abb36110b85602c636d61ad713487f4f7d82c4863aa5fb3")
+    # old -> new: 7b7aad3 -> 5f8bc99: S3 batch 10 (D80) merged onto batch
+    # 12: the plot-region margin takes an untitled axis's 3.47 units off
+    # (bugs-w2-margin: 08a539b -> 09416ab alone), the same under both
+    # Pythons.
+    "5f8bc99e1975a73568af86ef973d5cd5c9a49188e2407e5fb4751b256f617b9b")
 
 
 # ===========================================================================

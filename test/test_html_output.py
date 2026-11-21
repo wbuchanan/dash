@@ -1973,7 +1973,11 @@ class TestOutputBackendAndVisualMarkers:
             # Flipped (WP-34 PIC-1): an area draws its outline ring (20
             # tops, 20 bases and the closing vertex) and its key swatch
             # (one row) after the fill, as twoway outlines it (A-6).
-            want = ([[(glyph, 20), ("Line", 41), ("Quad", 1)]]
+            # Flipped (D80 batch 12, outline_path_truth.json A00): the
+            # ring's base is two points, at the last row's x and then the
+            # first's, as twoway strokes it, so 20 tops, 2 bases and the
+            # closing vertex.
+            want = ([[(glyph, 20), ("Line", 23), ("Quad", 1)]]
                     if ptype == "area" else [[(glyph, 20)]])
             assert drawn == want, (ptype, drawn)
 
