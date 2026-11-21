@@ -295,7 +295,13 @@ _DRAWS = {"scatter": [("Scatter", "scatter")], "line": [("Line", "line")],
           # marker of its msize, so dash draws them as dash Scatters.
           "rcap": [("Segment", "rcap"), ("Scatter", "rcap")],
           "rcapsym": [("Segment", "rcapsym"), ("Scatter", "scatter")],
-          "pcarrow": [("Segment", "pcarrow")], "rarea": [("VArea", "area")],
+          "pcarrow": [("Segment", "pcarrow")],
+          # Flipped (S3 batch 6, 66bd6316): a Segment draws rarea's
+          # closing edges in its outline's colour, the p# line colour, as
+          # twoway strokes the polygon closed (marker_fidelity_truth.json
+          # E01, E02; colour_width_edges_truth.json ol.rarea: #1a476f
+          # under s2color, ol.rarea_p2: #90353b).
+          "rarea": [("VArea", "area"), ("Segment", "area")],
           # WP-34 PIC-3: a nofit layer draws its band alone, in pstyle ci;
           # the layers after it carry the p# it counts for.
           "lfitcinf": [], "qfitcinf": [], "lpolycinf": [], "fpfitcinf": [],
