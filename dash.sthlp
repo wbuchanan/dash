@@ -1243,6 +1243,14 @@ there, is an invalid point.  The literal is read as data and never run.
     is not a clock position, a {cmd:ring()} {cmd:twoway} does not read
     -- is printed once, after every panel's, when the graph is drawn (a
     named graph's by {cmd:dash build}).
+    An unknown colour's note is
+    printed as many times as {cmd:twoway} prints it for the option that
+    gave it, on every plot type: five times for {cmd:color()}, twice for
+    {cmd:mcolor()}, {cmd:lcolor()}, {cmd:bcolor()},
+    {cmd:plotregion(color())}, {cmd:graphregion(color())},
+    {cmd:legend(region(color()))} and a text box's {cmd:bcolor()}, and once
+    for the other colour options; two options that name one unknown colour
+    each print their own.
 
 {phang2}
     The note names option {it:names}, never the values supplied, each as

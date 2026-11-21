@@ -429,6 +429,7 @@ GENERATORS = {
     "notebook_e2e_pref1.ipynb": "scripts/make_notebook_e2e.py",
     "notebook_e2e_pref2.ipynb": "scripts/make_notebook_e2e.py",
     "note_repeat_truth.json": "scripts/extract_note_repeat_truth.do",
+    "note_class_truth.json": "scripts/extract_note_class_truth.do",
     "noted_option_truth.json": "scripts/extract_noted_option_truth.do",
     "refusal_line_truth.json": "scripts/extract_refusal_line_truth.do",
     "noted_drawn_truth.json": "scripts/extract_noted_drawn_truth.do",

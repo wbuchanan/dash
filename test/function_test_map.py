@@ -940,6 +940,7 @@ FUNCTIONS = {
  '_dash_reset_notes': 'test/test_option_validation.py::TestOneNotePerOptionPerRender::test_the_helper_dedups_until_reset',
  '_dash_note_place': 'test/test_note_repeat.py::TestRepeat::test_twoways_count',
  '_dash_by_notes': 'test/test_note_repeat.py::TestParse::test_twoways_count',
+ '_dash_note_folds': 'test/test_note_class.py::TestColourPlaces::test_a_folded_option_is_its_source',
  '_dash_save_filename': 'test/test_toolbar.py::TestSaveFilename::test_a_huge_name_is_refused_without_being_scanned',
  '_dash_route_axis_titles': 'test/test_textbox_grammar.py::TestAxisTwoRouting::test_route_axis_titles_unit',
  '_dash_route_axis_options': 'test/test_axis2_suboptions.py::TestTheRouteUnit::test_route_axis_options_unit',

@@ -433,6 +433,13 @@ class TestTheKpiKeepsItsLeniency:
 # Drawn, in both modes and after a move
 # ---------------------------------------------------------------------------
 
+def _copies(text, n=2):
+    """A note twoway prints *n* times, as dash raises it, sorted: the
+    copies after the first numbered for the note channel (D80 batch 8)."""
+    return sorted(["dash: " + text] + ["dash twoway#%d: %s" % (k, text)
+                                        for k in range(2, n + 1)])
+
+
 def _glyphs(d, cls):
     return [r.glyph for f in d.figures for r in drawn_renderers(f)
             if isinstance(r, GlyphRenderer) and type(r.glyph).__name__ == cls]
@@ -453,9 +460,11 @@ class TestBothModes:
         assert got == [("#8da3b7", 1.0), ("#000000", 1.0), (p2, 1.0),
                        ("#8da3b7", 0.5)], got
         # Flipped (18oct2026): twoway's wording, not dash's.
-        assert [m for m in d.warnings if "class color" in m] == [
-            "dash: named style bogus not found in class color, default attributes "
-            "used"]
+        # Flipped (D80 batch 8): twoway prints mcolor()'s note twice
+        # (note_class_truth.json types mcolor(bogus)|scatter).
+        assert sorted(m for m in d.warnings if "class color" in m) == \
+            _copies("named style bogus not found in class color, default "
+                    "attributes used")
 
     def test_s1rcolor(self, mode):
         d = _draw(tp._spec([plot_for("scatter", {"mcolor": "fg"}),
@@ -499,9 +508,14 @@ class TestBothModes:
         after "dash: ", its note channel's mark."""
         d = _draw(tp._spec([plot_for(*plot)], None, go), mode)
         assert read(d) == want
-        assert [m for m in d.warnings if "nosuchcolour" in m] == [
-            "dash: named style nosuchcolour not found in class color, "
-            "default attributes used"], d.warnings
+        # Flipped (D80 batch 8): mcolor() and lcolor() print the note twice,
+        # fcolor() and a title's color() once (note_class_truth.json types
+        # mcolor(bogus)|scatter, lcolor(bogus)|line, fcolor(bogus)|area;
+        # graph title(T,color(bogus))|one).
+        n = 2 if plot[1].get("mcolor") or plot[1].get("lcolor") else 1
+        assert sorted(m for m in d.warnings if "nosuchcolour" in m) == \
+            _copies("named style nosuchcolour not found in class color, "
+                    "default attributes used", n), d.warnings
 
     # Flipped (18oct2026, BUGS.md "mcolor(255 0,0) is refused where twoway
     # notes the named style and draws"): the renderer is handed one colour
@@ -522,9 +536,11 @@ class TestBothModes:
         mcolor("hsv 400 2 2") "named style hsv 400 2 2")."""
         d = _draw(tp._spec([plot_for("scatter", {"mcolor": value})], None,
                            {}), mode)
-        assert [m for m in d.warnings if "class color" in m] == [
-            "dash: named style %s not found in class color, default "
-            "attributes used" % named], d.warnings
+        # Flipped (D80 batch 8): twice, as twoway prints mcolor()'s note
+        # (note_class_truth.json values mcolor|bogus%50, mcolor|bogus*2).
+        assert sorted(m for m in d.warnings if "class color" in m) == \
+            _copies("named style %s not found in class color, default "
+                    "attributes used" % named), d.warnings
 
     @pytest.mark.parametrize("plot,go,read,want,named", [
         (("scatter", {"mcolor": "1,,2"}), {}, "marker", "#000000", "1 2"),
@@ -559,9 +575,14 @@ class TestBothModes:
                                   if isinstance(x, Span)][0]),
         }[read]().lower()
         assert got == want
-        assert [m for m in d.warnings if "class color" in m] == (
-            ["dash: named style %s not found in class color, default "
-             "attributes used" % named] if named else []), d.warnings
+        # Flipped (D80 batch 8): mcolor()'s note twice, a title's and an
+        # xline's once (note_class_truth.json types mcolor(bogus)|scatter;
+        # graph title(T,color(bogus))|one, yline(20,lcolor(bogus))|one).
+        n = 2 if "mcolor" in plot[1] else 1
+        assert sorted(m for m in d.warnings if "class color" in m) == (
+            _copies("named style %s not found in class color, default "
+                    "attributes used" % named, n) if named else []), \
+            d.warnings
 
     @pytest.mark.parametrize("go,read,want,named", [
         ({"title": '"T", color("1 2 3")'}, "title", "#010203", None),

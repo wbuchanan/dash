@@ -8839,8 +8839,12 @@ def _dash_region_spec(raw, option, base, scheme=None, ref_in=4.0):
             s[role] = None
             return
         base_hex = s.get(role) or base.get(role)
+        # D80 batch 8: twoway prints color()'s note twice, the line's and
+        # the fill's, and lcolor()'s or fcolor()'s once
+        # (note_class_truth.json graph plotregion(color(bogus))
+        # graphregion(color(bogus)): 4; by: by(, graphregion(color())) 2).
         hx, al = T.parse_color_alpha(
-            arg, f"{option}({full})",
+            arg, f"{option}({full})", times=2 if full == "color" else 1,
             base=base_hex if isinstance(base_hex, str) else None, **ctx)
         if hx is None:
             return
@@ -9664,7 +9668,7 @@ class OptionTranslator:
 
     @staticmethod
     def parse_color_alpha(
-        value: str, option: str = "", **ctx,
+        value: str, option: str = "", times: int = 1, **ctx,
     ) -> "tuple[str | None, float | None]":
         """``(hex or None, opacity 0-1 or None)`` of a Stata colour option,
         read with Stata's colour grammar (``stata_colour``, WP-30 P1.13a).
@@ -9684,6 +9688,10 @@ class OptionTranslator:
             value:  The option's text, e.g. ``"navy%80"``, ``"%50"``.
             option: The option the value came from; when given, an unknown
                     colour is reported through ``_dash_style_note``.
+            times:  How many times twoway prints that note for *option*
+                    (D80 batch 8, note_class_truth.json graph:
+                    plotregion(color()), graphregion(color()),
+                    legend(region(color())) and a box's bcolor() twice).
             ctx:    ``background``, ``foreground``, ``naturally_white`` for
                     ``stata_colour`` (a bound translator passes its scheme's).
         """
@@ -9693,7 +9701,7 @@ class OptionTranslator:
         if st == "unknown" and option:
             _dash_style_note(option, OptionTranslator._colour_commas(
                 OptionTranslator._colour_unquote(str(value))), "colour",
-                "black")
+                "black", times=times)
         return hx, alpha
 
     @staticmethod
@@ -29025,6 +29033,20 @@ class GlyphMapper:
         ("lstyle", "linestyle", 2), ("mstyle", "markerstyle", 1),
         ("mlstyle", "linestyle", 1), ("msize", "symbolsize", 1),
         ("bmlinestyle", "linestyle", 1))
+    #: D80 batch 8 (BUGS.md "An unknown colour on mcolor(), lcolor(),
+    #: plotregion(color()) or graphregion(color()) is noted once; twoway
+    #: prints its color note twice"): the colour options twoway notes on
+    #: every one of the forty-four plot types, the same on each
+    #: (test/fixtures/note_class_truth.json types, measured 21nov2026),
+    #: and how many times: mcolor() and lcolor() twice, color() five
+    #: times, the others once.  bcolor() is acolor() by then (dash.ado),
+    #: twice as twoway prints it.  Each option's copies are its own
+    #: (combos scatter|mcolor+lcolor: 4).
+    _CLASS_NOTE_OPTS: tuple = (
+        ("mcolor", "color", 2), ("lcolor", "color", 2),
+        ("fcolor", "color", 1), ("mlcolor", "color", 1),
+        ("mfcolor", "color", 1), ("color", "color", 5),
+        ("mlabcolor", "color", 1))
     #: D80 batch 7: a marker size that is a number past the largest
     #: double, or ``*`` and one (``1e400``, ``*1e400``), which twoway draws
     #: as msize(0)'s smallest ring, in silence (note_repeat_truth.json
@@ -29110,7 +29132,8 @@ class GlyphMapper:
         first copy has the key the readers' own note has (the colour
         note's, a named style's), so a word a reader noted is not noted
         again.  msize() is left to the marker readers where they named it
-        (_msize_note, D80 batch 7).  Called once per
+        (_msize_note, D80 batch 7).  Then ``_CLASS_NOTE_OPTS`` (D80 batch
+        8), whose colours are named as the readers name them.  Called once per
         layer by both render loops, after the layer's mapper; once per
         render, as every note (a by() panel draws the layer again)."""
         if not options:
@@ -29141,6 +29164,21 @@ class GlyphMapper:
                         ("scheme-class", cls, opt, word),
                         f"dash: {cls} not found in scheme, default "
                         "attributes used")
+        # D80 batch 8: the colour options of _CLASS_NOTE_OPTS, judged and
+        # named as the colour readers judge and name them, so the first
+        # copy is the reader's own (one key per option).
+        folds = _dash_note_folds(options)
+        for opt, cls, times in self._CLASS_NOTE_OPTS:
+            raw = str(options.get(opt, "") or "").strip()
+            if not raw or opt in folds:
+                continue
+            if cls == "color":
+                if OptionTranslator._means_no_color(raw) or \
+                        OptionTranslator.stata_colour(raw)[0] != "unknown":
+                    continue
+                _dash_style_note(opt, OptionTranslator._colour_commas(
+                    OptionTranslator._colour_unquote(raw)), "colour",
+                    "black", times=times)
 
     @staticmethod
     def _jitter_points(cols, xcol, ycol, options, layer):
@@ -31182,9 +31220,31 @@ _DASH_NOTE_PLACE = __import__("threading").local()
 
 def _dash_note_place(**where):
     """Set the place (``panel=``, ``plot=``) the notes raised next belong to;
-    ``None`` clears it (D80 batch 7, :data:`_DASH_NOTE_PLACE`)."""
+    ``None`` clears it (D80 batch 7, :data:`_DASH_NOTE_PLACE`).  D80 batch
+    8: ``folds=`` is the plot's :func:`_dash_note_folds`."""
     for k, v in where.items():
         setattr(_DASH_NOTE_PLACE, k, v)
+
+
+def _dash_note_folds(options):
+    """``{target: source}`` for the plot colour options dash.ado wrote from
+    another's value (D80 batch 8): ``_dash_fold_typed`` draws acolor() as
+    color() and lcolor(), alcolor() as lcolor() (WP-32), and bcolor() is
+    acolor() by then, so a folded option holds its source's text.  twoway
+    prints the note for the option typed, as many times as that option's
+    (note_class_truth.json types bcolor(bogus)|bar: 2), so a reader's note
+    for a folded option is its source's (:func:`_dash_style_note`) and
+    _value_notes leaves the folded option to it."""
+    v = {k: str((options or {}).get(k, "") or "").strip()
+         for k in ("color", "lcolor", "acolor", "alcolor")}
+    out = {}
+    for dst, srcs in (("color", ("acolor",)), ("lcolor", ("alcolor",
+                                                         "acolor"))):
+        for src in srcs:
+            if v[src] and v[src] == v[dst]:
+                out[dst] = src
+                break
+    return out
 
 
 def _dash_reset_notes():
@@ -31198,6 +31258,7 @@ def _dash_reset_notes():
     _DASH_NOTED.clear()
     _DASH_NOTE_PLACE.panel = None
     _DASH_NOTE_PLACE.plot = None
+    _DASH_NOTE_PLACE.folds = None
 
 
 def _dash_warn_once(key, message, stacklevel=4):
@@ -31485,7 +31546,8 @@ def _dash_style_note(option, value, what, using="the scheme's default",
                 position(13)'s clockdir note twice); the once-per-render
                 key holds the copy's index, so each copy prints.  An
                 unknown colour's copies after the first too (acolor(bogus)
-                twice, D80 batch 1).
+                twice, D80 batch 1; mcolor(bogus) twice, color(bogus) five
+                times, plotregion(color(bogus)) twice, D80 batch 8).
         first_key: the first copy's once-per-render key in place of its
                 own, where another reader notes the same sentence under
                 that key (a named line style's, SchemeParser._style_note),
@@ -31510,16 +31572,25 @@ def _dash_style_note(option, value, what, using="the scheme's default",
         # is "named style bogus", mcolor("300 0 0") "named style 300 0 0",
         # title("T", color(red blue)) "named style red blue"; dash.ado hands
         # each y its own stylelist element, so mcolor(300 0 0) arrives as
-        # "300"), once per name and render -- the note names no option, so
-        # a second option with the same name would only repeat the line.
+        # "300"), once per option, name and render.  D80 batch 8: once per
+        # option, not per name -- twoway prints each option's copies
+        # (note_class_truth.json combos scatter|mcolor+lcolor: 4, two
+        # each; graph plotregion(color()) graphregion(color()): 4); the
+        # readers of one option pass its one name, so an option read twice
+        # is noted once.
         text = str(value)
         cut = [k for k in (text.find("*"), text.find("%")) if k >= 0]
         words = (text[:min(cut)] if cut else text).split()
         named = _dash_display(" ".join(words) if words else text.strip())
+        # A plot option dash.ado wrote from another's value is noted as
+        # that one (_dash_note_folds).
+        if getattr(_DASH_NOTE_PLACE, "plot", None) is not None:
+            option = (getattr(_DASH_NOTE_PLACE, "folds", None)
+                      or {}).get(option, option)
         # WP-49 LT-25: printed as twoway's sentence alone, no "dash:"
         # before it (_dash_emit_note).
         _dash_warn_once(
-            ("colour-unknown", named),
+            ("colour-unknown", named, option),
             f"dash: named style {named} not found in class color, "
             "default attributes used",
         )
@@ -45694,11 +45765,11 @@ def _dash_legend_box(legend, calls, words, *, chrome=None, fig=None,
                         f"dash: {head} is not a recognised {what}; "
                         f"using {using}.")
 
-    def _colour(raw, option):
+    def _colour(raw, option, times=1):
         r = str(raw or "").strip()
         if T._means_no_color(r.lower()):
             return "none"
-        hx, _a = T.parse_color_alpha(r, option)
+        hx, _a = T.parse_color_alpha(r, option, times=times)
         return hx
 
     ch = chrome or {}
@@ -45756,7 +45827,11 @@ def _dash_legend_box(legend, calls, words, *, chrome=None, fig=None,
                             None)
                 where = "region(%s)" % nm
                 if full in ("lcolor", "fcolor", "color"):
-                    c = _colour(inner, "legend(%s)" % where)
+                    # D80 batch 8: color() is the line's and the fill's,
+                    # noted twice, as twoway prints it (note_class_truth
+                    # .json graph legend(region(color(bogus)))|one: 2).
+                    c = _colour(inner, "legend(%s)" % where,
+                                2 if full == "color" else 1)
                     if c is None:
                         continue
                     if full in ("lcolor", "color"):
@@ -67653,6 +67728,13 @@ def _dash_textbox_style(model, opts, fig, scheme, option, *, base_size=None,
             return None
         fill = col("fcolor", "bfcolor", "bcolor")
         line = col("lcolor", "blcolor", "bcolor")
+        if o.get("bcolor"):
+            # D80 batch 8: bcolor() is the fill's and the line's colour,
+            # and twoway prints its note twice, fcolor() given or not
+            # (note_class_truth.json graph title(T,boxbcolor(bogus))|one,
+            # title(T,boxbcolor(bogus)fcolor(red))|one: 2).
+            T.parse_color_alpha(str(o["bcolor"]), "color", times=2,
+                                **(colours or {}))
         # WP-43 LT-8: the box's own text box style's fill and line
         # (textboxstyle-heading.style and kin: `set fillcolor scheme
         # textbox', `set linestyle scheme textbox'); the subtitle's style
@@ -82174,7 +82256,8 @@ class DashRenderer:
         _note_seg = 0
         for pi, plot in enumerate(plots):
             _note_seg += 0 if plot.get("seg_y") else 1
-            _dash_note_place(plot=_note_seg)
+            _dash_note_place(plot=_note_seg, folds=_dash_note_folds(
+                plot.get("options") or {}))
             ptype = plot.get("type", "scatter")
             pxvar = plot.get("xvar", xvar)
             popts = plot.get("options", {})
@@ -87301,7 +87384,7 @@ class ServerAppBuilder:
                     # once-per-render set's helpers, and the graph-level
                     # colour and proportion readers the figure block calls.
                     _dash_style_note, _dash_warn_once, _dash_reset_notes,
-                    _dash_note_place, _dash_by_notes,
+                    _dash_note_place, _dash_by_notes, _dash_note_folds,
                     # WP-47 basic:PT-6: the outline alignment's rule.
                     _dash_stroke_grow, _dash_stroke_align,
                     # WP-47 PIC-2: the marker shapes' defs.
@@ -89803,7 +89886,9 @@ class ServerAppBuilder:
             "        _note_seg = 0",
             '        for pi, plot in enumerate(plots):',
             "            _note_seg += 0 if plot.get('seg_y') else 1",
-            "            _dash_note_place(plot=_note_seg)",
+            "            # D80 batch 8: the colour options dash.ado folded.",
+            "            _dash_note_place(plot=_note_seg, folds=_dash_note_folds(",
+            "                plot.get('options') or {}))",
             "            # Lower-cased, exactly as _dash_draw_layer and the saved",
             "            # renderer read it.  `hist' was re-spelled `histogram'",
             "            # here and there until WP-26 (TR-26.5): dash.ado writes",

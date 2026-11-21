@@ -1132,10 +1132,12 @@ class TestOneNotePerOptionPerRender:
         # (note_repeat_truth.json repeat mcolor(bogus)|by2: 4, twice its
         # one-graph count), so dash prints its one-graph note once a panel,
         # the second copy numbered for the note channel.
+        # Flipped (D80 batch 8): and mcolor()'s one-graph count is two
+        # (note_class_truth.json types mcolor(bogus)|scatter), so 4.
         assert std_w == srv_w
         assert len([w for w in std_w if re.match(
             r"dash(?: twoway#[0-9]+)?: named style notacolour not found in "
-            r"class color", w)]) == 2, std_w
+            r"class color", w)]) == 4, std_w
 
     def test_rcapsym_mcolor(self):
         # Two dot renderers, one note.
@@ -1161,10 +1163,12 @@ class TestOneNotePerOptionPerRender:
         # Flipped (D80 batch 7): twoway prints a plot's note once a plot
         # (note_repeat_truth.json repeat mcolor_lcolor|two_plots: 4, each
         # plot's two), so the two layers' one colour is noted once each.
+        # Flipped (D80 batch 8): mcolor() and lcolor() print their note
+        # twice each (note_class_truth.json types), so all four are dash's.
         assert std_w == srv_w
         assert len([w for w in std_w if re.match(
             r"dash(?: twoway#[0-9]+)?: named style notacolour not found in "
-            r"class color", w)]) == 2, std_w
+            r"class color", w)]) == 4, std_w
 
     def test_the_helper_dedups_until_reset(self):
         dr._dash_reset_notes()

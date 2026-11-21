@@ -1563,11 +1563,14 @@ class TestAdversarialLegendAxesRegions:
             # both modes: the only one, 161 characters -- the name shown
             # cut short, never all 100,000 of it).
             # Flipped (18oct2026): twoway's words, naming the colour.
+            # Flipped (D80 batch 8): plotregion(color()) is noted twice, as
+            # twoway prints it (note_repeat_truth.json repeat
+            # plotregion(color(bogus))|one: 2).
             notes = [w for w in caught
                      if "named style aaaa" in w
                      and "not found in class color" in w]
-            assert len(notes) == 1, caught
-            assert len(notes[0]) < 1000, len(notes[0])
+            assert len(notes) == 2, caught
+            assert max(len(n) for n in notes) < 1000, notes
 
 
 class TestTheServedHalvesAreRepresentative:

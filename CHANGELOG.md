@@ -1371,6 +1371,14 @@ and now matches Stata.
   `order()`), and an axis twoway leaves untitled the narrower, in the saved
   page and the served app. At `legend(position(3))` the margin was half
   twoway's share of the plot region's width; it is now within 2% of it.
+- Fixed (D80 batch 8): an unknown colour's note is printed as many times as
+  twoway prints it for its option, on every plot type: five times for
+  `color()`, twice for `mcolor()`, `lcolor()`, `plotregion(color())`,
+  `graphregion(color())` (by()'s copies too), `legend(region(color()))` and
+  a text box's `bcolor()`, once for `fcolor()`, `mlcolor()`, `mfcolor()`
+  and `mlabcolor()`; two options naming one colour each print their own.
+  dash printed each once a name, and nothing for a plot colour option on a
+  type that does not draw it.
 
 ### New in WP-51
 

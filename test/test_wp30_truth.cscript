@@ -7576,9 +7576,12 @@ if inlist("`only'", "", "S30") & `: list posof "S30" in w30_run' {
     foreach v in "bogus" "Navy" "grey" `""300 0 0""' {
         _s30_case m11 s2color marker `"scatter mpg weight, mcolor(`v')"' "`w30_work'"
         _w30_expect CG-11 "(${S30_RC} == 0 & ${S30_OK} == 1)" `"mcolor(`v'): ${S30_MSG}"'
-        _w30_expect CG-11 "(${S30_TNOTE} == 1 & ${S30_DCOL} == 1)" `"mcolor(`v'): twoway note ${S30_TNOTE}, dash colour notes ${S30_DCOL}"'
+        // Flipped (D80 batch 8): twoway prints mcolor()'s note twice
+        // (test/fixtures/note_class_truth.json types mcolor(bogus)|scatter),
+        // and so does dash.
+        _w30_expect CG-11 "(${S30_TNOTE} == 1 & ${S30_DCOL} == 2)" `"mcolor(`v'): twoway note ${S30_TNOTE}, dash colour notes ${S30_DCOL}"'
     }
-    _w30_done CG-11 "bogus, Navy, grey and 300 0 0 are drawn black with one note, as twoway draws them"
+    _w30_done CG-11 "bogus, Navy, grey and 300 0 0 are drawn black with twoway's two notes, as twoway draws them"
 
     // CG-12: malformed: the default, silently.
     foreach v in "red*abc" `""#F00""' {

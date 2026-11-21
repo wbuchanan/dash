@@ -524,9 +524,12 @@ class TestAColourWrittenWithCommasIsRefusedInStata:
             assert str(g.fill_color).lower() == "#000000", g.fill_color
         assert sw == vw
         # Flipped (18oct2026): twoway's words, naming the colour.
-        assert [w for w in sw if "class color" in w] == [
-            "dash: named style 255,0,0 not found in class color, default "
-            "attributes used"]
+        # Flipped (D80 batch 8): twice, as twoway prints mcolor()'s note
+        # (note_class_truth.json types mcolor(bogus)|scatter).
+        text = ("named style 255,0,0 not found in class color, default "
+                "attributes used")
+        assert sorted(w for w in sw if "class color" in w) == [
+            "dash twoway#2: " + text, "dash: " + text]
 
 
 #: An unknown style inside a structured option, and the property it would
