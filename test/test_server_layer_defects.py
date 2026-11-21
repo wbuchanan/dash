@@ -600,7 +600,11 @@ class TestAPerPlotQualifierIsRead:
             # polygon, one ring rebuilt from the fill's source (A-6) --
             # 5 tops, 5 bases and the closing vertex -- and its key swatch
             # (one row), after the fill.
-            assert [n for _, n in srv[1:]] == [11, 1], srv
+            # Flipped (D80 batch 12, 1122220e; outline_path_truth.json
+            # A00-A07): the ring's base is two points, at the last row's x
+            # and then the first's, as twoway strokes it, so 5 tops, 2
+            # bases and the closing vertex.
+            assert [n for _, n in srv[1:]] == [8, 1], srv
             srv = srv[:1]
         if ptype == "dot":
             # Its rows of dots come first (WP-31 B5b), 76 for each of the
