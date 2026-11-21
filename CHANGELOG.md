@@ -1306,6 +1306,11 @@ and now matches Stata.
   observation's x to the first's, as twoway does, so on data not sorted by
   x it no longer runs the whole width of the base; in both modes, each
   `cmissing(n)` polygon and `by()` panel alike.
+- Fixed (D80 batch 12): `rarea` under `connect(stepstair)` with its first
+  bound missing at the start no longer strokes the step back to the
+  previous observation's x, which has no area and twoway's default inside
+  outline does not show; under `lalign(center)` and `lalign(outside)` it is
+  stroked, as twoway strokes it. Both modes, and after a filter move.
 
 ### New in WP-51
 

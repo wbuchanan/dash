@@ -26044,6 +26044,21 @@ class GlyphMapper:
         # (G08, G21).  Sorted by x, the filled vertex is on the edge.
         _own_ol = (not _expand and order is None
                    and (options or {}).get("sort") != "sort")
+        # D80 batch 12: under stepstair (a turned layer's stairstep) a
+        # corner before the first bound's first row is a spike of no area
+        # that twoway's inside alignment clips away (outline_path_truth.json
+        # R00-R06) and center and outside draw: an inside layer's outlines
+        # read their own columns, sorted or not, which leave it out
+        # (_dash_rarea_stairs' clip), as after any move.
+        _clip = False
+        if _stairs:
+            _sty = _style
+            if _dash_is_horizontal_opts(options):
+                _sty = {"stairstep": "stepstair",
+                        "stepstair": "stairstep"}[_style]
+            _clip = (_sty == "stepstair" and _dash_stroke_align(
+                options, "lalign", self.scheme, "p") == "inside")
+            _own_ol = _own_ol or _clip
         if _expand or _stairs:
             _n_rows = len(source.data[xvar])
             _sel = self._view_mask(view, _n_rows)
@@ -26074,7 +26089,8 @@ class GlyphMapper:
                 _style = {"stairstep": "stepstair",
                           "stepstair": "stairstep"}[_style]
             _st, _owner = _dash_rarea_stairs(_cols[xvar], _cols[y1var],
-                                             _cols[y2var], _style)
+                                             _cols[y2var], _style,
+                                             clip=_clip)
             _jo = np.asarray(_ord, dtype=np.int64)
             _rid0 = (list(source.data[_ROW_ID_COLUMN])
                      if _ROW_ID_COLUMN in source.data else None)
@@ -26089,6 +26105,7 @@ class GlyphMapper:
                     "style": str(_style),
                     "oc": list(_DASH_RAREA_OUTLINE_COLS) if _own_ol
                     else None,
+                    "clip": bool(_clip),
                     "rows": [[int(_rid0[int(_jo[i])]), _fv(_cols[xvar][i]),
                               _fv(_cols[y1var][i]), _fv(_cols[y2var][i])]
                              for i in range(len(_jo))]}
@@ -37443,6 +37460,8 @@ function dash_rarea_bound_kept(nd, spec, rowId) {
 // copy as built; each column of it is rebuilt: x, spec.y1, spec.y2 and
 // spec.oc (each bound's outline over its own chain) from the merge, every
 // other column from the row whose own vertex it is (by row id), else null.
+// spec.clip (D80 batch 12): the outline is aligned inside, so a stepstair
+// corner before y1's first row strokes nothing (dash_rarea_stairs' clip).
 // Hoisted.
 function dash_rarea_chain_at(ch, g, xg) {
     let j = 0;
@@ -37450,7 +37469,7 @@ function dash_rarea_chain_at(ch, g, xg) {
     const p = ch[j - 1], q = ch[j];
     return (q[1] === p[1]) ? p[2] : p[2] + (xg - p[1]) * (q[2] - p[2]) / (q[1] - p[1]);
 }
-function dash_rarea_stairs(x, y1, y2, style) {
+function dash_rarea_stairs(x, y1, y2, style, clip) {
     const n = Math.min(x.length, y1.length, y2.length);
     const xf = [], ok1 = [], ok2 = [];
     for (let i = 0; i < n; i++) {
@@ -37498,11 +37517,13 @@ function dash_rarea_stairs(x, y1, y2, style) {
         for (let k = 0; k < m; k++) {
             res.x.push(x[g]); res.y1.push(av[k]); res.y2.push(bv[k]);
             res.owner.push(k === own ? g : -1);
-            const pa = ka.length ? [x[g], av[k]] : la;
+            // D80 batch 12: under clip a corner before y1's first row
+            // (a spike of no area) repeats y1's first own point.
+            const pa = ka.length ? ((clip && g < s) ? [x[s], y1[s]] : [x[g], av[k]]) : la;
             const pb = kb.length ? [x[g], bv[k]] : (g < b0 ? [B[0][1], B[0][2]] : lb);
             res.o[0].push(pa[0]); res.o[1].push(pa[1]); res.o[2].push(pb[0]); res.o[3].push(pb[1]);
         }
-        if (ka.length) la = [x[g], av[av.length - 1]];
+        if (ka.length) la = (clip && g < s) ? [x[s], y1[s]] : [x[g], av[av.length - 1]];
         if (kb.length) lb = [x[g], bv[bv.length - 1]];
     }
     return res;
@@ -37520,7 +37541,7 @@ function dash_rarea_stairs_kept(od, spec, rowId, keep) {
         ids.push(r[0]); xs.push(num(r[1])); a.push(num(r[2])); b.push(num(r[3]));
     }
     const st = spec.style === "stepstair" ? "stepstair" : "stairstep";
-    const res = dash_rarea_stairs(xs, a, b, st);
+    const res = dash_rarea_stairs(xs, a, b, st, !!spec.clip);
     const oc = spec.oc || [];
     const out = {};
     for (const c of Object.keys(od)) {
@@ -77522,7 +77543,7 @@ def _dash_rarea_chain_at(chain, g, xg):
     return ya if xc == xa else ya + (xg - xa) * (yc - ya) / (xc - xa)
 
 
-def _dash_rarea_stairs(x, y1, y2, style):
+def _dash_rarea_stairs(x, y1, y2, style, clip=False):
     """rarea's polygon under connect(stairstep) or connect(stepstair) and
     the default cmissing(y), as one VArea's vertices (D80 batch 6).
 
@@ -77549,6 +77570,15 @@ def _dash_rarea_stairs(x, y1, y2, style):
     before a vertex it has none at) to float arrays; ``owner`` is, per
     vertex, the row (position in the join order) whose own vertex it is,
     or -1.  _FILTER_JS's dash_rarea_stairs_kept is the twin.
+
+    D80 batch 12: a stepstair corner before y1's first row stands at the
+    row before it, and twoway's polygon runs out to it and straight back
+    (outline_path_truth.json R00-R06), a spike of no area whose stroke
+    the inside alignment clips away (R00, R01) and center and outside draw
+    (R02, R03).  With *clip* (the layer's outline is aligned inside) the
+    first bound's outline at that corner repeats y1's first own point, so
+    neither it nor the closing edge to the second bound strokes it; the
+    fill keeps the corner (no area).
     """
     x = np.asarray(x, dtype=float)
     y1 = np.asarray(y1, dtype=float)
@@ -77621,13 +77651,14 @@ def _dash_rarea_stairs(x, y1, y2, style):
             cols["y1"].append(av[k])
             cols["y2"].append(bv[k])
             owner.append(g if k == own else -1)
-            pa = (x[g], av[k]) if ka else la
+            pa = (((x[s], y1[s]) if clip and g < s else (x[g], av[k]))
+                  if ka else la)
             pb = ((x[g], bv[k]) if kb
                   else (B[0][1], B[0][2]) if g < b0 else lb)
             for c, v in zip(_DASH_RAREA_OUTLINE_COLS, pa + pb):
                 cols[c].append(v)
         if ka:
-            la = (x[g], av[-1])
+            la = (x[s], y1[s]) if clip and g < s else (x[g], av[-1])
         if kb:
             lb = (x[g], bv[-1])
     return ({k: np.asarray(v, dtype=float) for k, v in cols.items()},

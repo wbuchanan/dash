@@ -110,6 +110,9 @@ def _options(cmd):
     m = re.search(r"cmissing\((\w+)\)", tail)
     if m:
         o["cmissing"] = m.group(1)
+    m = re.search(r"lalign\((\w+)\)", tail)
+    if m:
+        o["lalign"] = m.group(1)
     return o
 
 
@@ -315,12 +318,32 @@ def _off(pts, segs, tol=0.01):
     return bad
 
 
+def _spikes(pts):
+    """The zero-area spikes of closed path *pts*: each segment (p, q) the
+    path runs along out to q and straight back to p (D80 batch 12)."""
+    ring = list(pts[:-1]) if pts[0] == pts[-1] else list(pts)
+    n = len(ring)
+    out = []
+    for i in range(n):
+        p, q, r = ring[i - 1], ring[i], ring[(i + 1) % n]
+        if p == r and q != p:
+            out.append((p, q))
+    return out
+
+
 def _twoway_segs(rec):
     """twoway's polygon edges, upright, split into the bounds' edges and
-    the closing edges (one end each side of 15: lo < 15 < hi)."""
+    the closing edges (one end each side of 15: lo < 15 < hi).
+
+    Flipped (D80 batch 12): without a zero-area spike's two edges, which
+    twoway's stroke, clipped to the polygon under the default inside
+    alignment, leaves unseen (outline_path_truth.json R00, R01; S13)."""
     bound, closing = [], []
     for ring in _rings(rec):
+        sp = _spikes(ring)
         for (p, q) in _segs([list(ring) + [ring[0]]]):
+            if (p, q) in sp or (q, p) in sp:
+                continue
             ((closing if (p[1] < 15) != (q[1] < 15) else bound)
              .append((p, q)))
     return bound, closing
@@ -730,3 +753,214 @@ process.stdout.write(JSON.stringify(%s.map(c => f(out[c]))));
         assert got[3] == [int(v) for v in owner], pid
         for c, g in zip(dr._DASH_RAREA_OUTLINE_COLS, got[4:]):
             assert g == pytest.approx(list(want[c])), (pid, c)
+
+
+# ===========================================================================
+# The zero-area spike (D80 batch 12)
+# ===========================================================================
+
+with open(os.path.join(_HERE, "fixtures", "outline_path_truth.json"),
+          encoding="utf-8") as _fh:
+    _OP = json.load(_fh)
+
+#: The rarea probes of outline_path_truth.json (R00-R06): connect(stepstair)
+#: with lo missing in rows 1 and 2, under each alignment, unsorted, turned
+#: stairstep and on a subset.
+_OP_R = sorted(k for k in _OP if k.startswith("R"))
+_OP_CLIPPED = [k for k in _OP_R
+               if "lalign(center)" not in _OP[k]["cmd"]
+               and "lalign(outside)" not in _OP[k]["cmd"]]
+
+
+def _op_path(pid):
+    """twoway's stroked path of outline_path_truth.json probe *pid*, in
+    data units and upright, and the <use> that strokes it."""
+    rec = _OP[pid]
+    (u,) = [u for u in rec["uses"] if u["stroke"] == "#1a85ff"]
+    (sub,) = u["subpaths"]
+    fx, fy = rec["fit"]["x"], rec["fit"]["y"]
+    pts = [(round(fx[0] + fx[1] * a, 3) + 0.0,
+            round(fy[0] + fy[1] * b, 3) + 0.0) for a, b in sub["pts"]]
+    if "horizontal" in rec["cmd"]:
+        pts = [(b, a) for a, b in pts]
+    return pts, u
+
+
+def _op_frame(pid):
+    rec = _OP[pid]
+    x = np.arange(1, 9, dtype=float)
+    if rec["data"] == "rs":
+        x = np.array([1, 3, 2, 5, 4, 7, 6, 8], dtype=float)
+    df = pd.DataFrame({"x": x, "lo": x.copy(),
+                       "hi": 20 + 4 * np.mod(x, 2)})
+    df.loc[[0, 1], "lo"] = np.nan
+    m = re.search(r"if x != (\d+)", rec["cmd"])
+    if m:
+        df = df[df["x"] != float(m.group(1))].reset_index(drop=True)
+    return rec, df
+
+
+def _near(pts, seg, tol=0.01):
+    """The points of *pts* within *tol* of segment *seg* and farther than
+    *tol* from its first end."""
+    a, b = (np.asarray(v, dtype=float) for v in seg)
+    d = b - a
+    t = np.clip(((pts - a) * d).sum(1) / max((d ** 2).sum(), 1e-18), 0, 1)
+    on = np.sqrt(((a + t[:, None] * d - pts) ** 2).sum(1)) <= tol
+    far = np.sqrt(((pts - a) ** 2).sum(1)) > tol
+    return [tuple(np.round(p, 3)) for p in pts[on & far]]
+
+
+class TestTheZeroAreaSpike:
+    """D80 batch 12 (BUGS.md "rarea under connect(stepstair) with the
+    first bound missing at the start strokes a sliver ..."): twoway's
+    polygon runs from the first bound's first point out to the previous
+    row's x and straight back (outline_path_truth.json R00-R06; S13 of
+    rarea_gap_truth.json), a spike of no area.  Its stroke is clipped to
+    the polygon under the default inside alignment (R00, R01: 19.44 units
+    clipped to the shape), so none of it shows; under lalign(center) (R02:
+    9.72 units, unclipped) and lalign(outside) (R03: 19.44 clipped to the
+    shape's outside, evenodd) it is drawn whole."""
+
+    def test_the_fixture(self):
+        base, _u = _op_path("R00")
+        for pid, clip, width in (("R00", "shape", 19.44),
+                                 ("R01", "shape", 19.44),
+                                 ("R02", "none", 9.72),
+                                 ("R03", "evenodd", 19.44)):
+            pts, u = _op_path(pid)
+            assert pts == base, pid
+            assert (u["clip"], u["stroke_width"]) == (clip, width), pid
+        for pid in _OP_R:
+            assert _OP[pid]["rc"] == 0 and _OP[pid]["lines"] == [], pid
+            (sp,) = _spikes(_op_path(pid)[0])
+            # One x step long, at the first bound's first point.
+            assert abs(sp[0][0] - sp[1][0]) == pytest.approx(1.0), pid
+
+    @pytest.mark.parametrize("mode", _MODES)
+    @pytest.mark.parametrize("pid", _OP_CLIPPED)
+    def test_inside_strokes_none_of_it(self, pid, mode):
+        rec, df = _op_frame(pid)
+        [fig] = _figs(mode, rec, df)[:1]
+        self._check_inside(fig, rec, pid, mode)
+
+    @pytest.mark.parametrize("mode", _MODES)
+    @pytest.mark.parametrize("pid", ["R02", "R03"])
+    def test_center_and_outside_draw_it(self, pid, mode):
+        rec, df = _op_frame(pid)
+        [fig] = _figs(mode, rec, df)[:1]
+        pts, _u = _op_path(pid)
+        mine = _dash_stroke_segs(fig, rec) + _raw_closing(fig, rec)
+        assert not _off(_samples(mine), _segs([pts])), (pid, mode)
+        assert not _off(_samples(_segs([pts])), mine), (pid, mode)
+
+    def _check_inside(self, fig, rec, pid, mode):
+        pts, _u = _op_path(pid)
+        spikes = _spikes(pts)
+        ring = _segs([pts])
+        seen = [q for q in ring if q not in spikes
+                and (q[1], q[0]) not in spikes]
+        mine = _dash_stroke_segs(fig, rec) + _raw_closing(fig, rec)
+        smp = _samples(mine)
+        for sp in spikes:
+            assert not _near(smp, sp), (pid, mode, sp)
+        assert not _off(smp, ring), (pid, mode)
+        assert not _off(_samples(seen), mine), (pid, mode)
+
+    @staticmethod
+    def _corner_move_spec():
+        """lo missing in row 2 alone: no corner before lo's first row is
+        built (row 1 has lo); a move to Foreign leaves out x 1, the rows
+        of R06 (`if x != 1'), whose corner stands at x 2."""
+        rec = _OP["R06"]
+        x = np.arange(1, 9, dtype=float)
+        df = pd.DataFrame({"x": x, "lo": x.copy(),
+                           "hi": 20 + 4 * np.mod(x, 2)})
+        df.loc[1, "lo"] = np.nan
+        df["foreign"] = (df["x"] != 1.0).astype(float)
+        spec = tp._spec(graphs=[("g1", [_plot(rec["cmd"].replace(
+            " if x != 1", ""))], {}, {})],
+            build_options={"filter": "foreign, type(dropdown)"})
+        return rec, spec, df
+
+    @requires_node
+    def test_a_move_that_makes_the_corner_saved(self):
+        """The saved page's dash_rarea_stairs_kept leaves the corner a
+        move makes out of the outline."""
+        rec, spec, df = self._corner_move_spec()
+        [fig] = _saved_figs(_saved_move(spec, df, ("Select", "Foreign")))[:1]
+        self._check_inside(fig, rec, "R06", "saved")
+
+    def test_a_move_that_makes_the_corner_served(self):
+        """The served app's redraw leaves it out too."""
+        rec, spec, df = self._corner_move_spec()
+        doc, _w = _served_move(spec, df, ("Select", "Foreign"))
+        [fig] = _served_figs(doc)[:1]
+        self._check_inside(fig, rec, "R06", "served")
+
+
+class TestTheClipTwin:
+
+    @requires_node
+    @pytest.mark.parametrize("pid", _OP_R)
+    def test_the_stairs_twin_clips(self, pid):
+        """D80 batch 12: _FILTER_JS's dash_rarea_stairs with clip equals
+        _dash_rarea_stairs with clip=True, and clip moves only the first
+        bound's outline at the corner before y1's first row."""
+        rec, df = _op_frame(pid)
+        if rec["data"] != "rs":
+            df = df.sort_values("x", kind="stable")
+        st = "stepstair" if "stepstair" in rec["cmd"] else "stairstep"
+        if "horizontal" in rec["cmd"]:
+            st = {"stairstep": "stepstair", "stepstair": "stairstep"}[st]
+        cols = [df[c].tolist() for c in ("x", "lo", "hi")]
+        want, owner = dr._dash_rarea_stairs(*cols, st, clip=True)
+        plain, _o = dr._dash_rarea_stairs(*cols, st)
+        oc = dr._DASH_RAREA_OUTLINE_COLS
+        for k in ("x", "y1", "y2") + oc[2:]:
+            assert np.array_equal(want[k], plain[k], equal_nan=True), k
+        moved = np.flatnonzero((want[oc[0]] != plain[oc[0]])
+                               | (want[oc[1]] != plain[oc[1]]))
+        assert len(moved) == 1, (pid, moved)
+        got = run_js(fit_helpers_js() + (
+                "const f = (c) => c.map(v => (typeof v === 'number' && "
+                "isNaN(v)) ? null : v);\n"
+                "const N = (c) => c.map(v => v === null ? NaN : v);\n"
+                "const r = dash_rarea_stairs(N(%s), N(%s), N(%s), %s, "
+                "true);\n"
+                "process.stdout.write(JSON.stringify([f(r.x), f(r.y1), "
+                "f(r.y2), r.owner].concat(r.o.map(f))));\n") % (
+                    json.dumps([None if v != v else v for v in cols[0]]),
+                    json.dumps([None if v != v else v for v in cols[1]]),
+                    json.dumps([None if v != v else v for v in cols[2]]),
+                    json.dumps(st)))
+        for k, g in zip(("x", "y1", "y2"), got[:3]):
+            assert g == pytest.approx(list(want[k])), (pid, k)
+        assert got[3] == [int(v) for v in owner], pid
+        for c, g in zip(oc, got[4:]):
+            assert g == pytest.approx(list(want[c])), (pid, c)
+
+    @pytest.mark.parametrize("mode", _MODES)
+    @pytest.mark.parametrize("la, clip", [("", True), ("inside", True),
+                                          ("center", False),
+                                          ("outside", False)])
+    def test_the_layer_clips_inside_only(self, mode, la, clip):
+        """map_rarea asks for the clip under stepstair when the outline is
+        aligned inside (the scheme's default or lalign(inside)), records
+        it for the saved page's rebuild, and reads the outline columns."""
+        rec, df = _op_frame("R00")
+        o = _options(rec["cmd"])
+        if la:
+            o["lalign"] = la
+        figs, _ = bg._figs(mode, tempfile.mkdtemp(), bg._spec(
+            [{"type": "rarea", "yvar1": "lo", "yvar2": "hi", "xvar": "x",
+              "options": o}]), df)
+        lines = [g for g in figs[0].renderers
+                 if "dash_rarea_outline" in (g.tags or [])]
+        assert len(lines) == 2
+        oc = dr._DASH_RAREA_OUTLINE_COLS
+        reads = stroke_field(lines[0], "x")
+        assert (reads == oc[0]) is clip, (la, reads)
+        jn = getattr(lines[0].data_source, "_dash_join", None)
+        if mode == "saved":
+            assert jn["kind"] == "rarea_stairs" and jn["clip"] is clip

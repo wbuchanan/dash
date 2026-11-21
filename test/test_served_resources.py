@@ -788,7 +788,10 @@ _SAVED_DIGEST = (
     # scale's less field for BokehJS's axis padding; a99bd41 -> 5ab4405
     # alone) merged onto batch 6's filter and refit code; the same under
     # both Pythons.
-    "08a539b09beed343cc73f78012e23867ace7b3730541f388ab280efb885ce325")
+    # old -> new: 08a539b -> 7b7aad3: S3 batch 12 (D80), the filter code's
+    # dash_rarea_stairs clip (filter JS text only: the base's _FILTER_JS
+    # spliced in gives 08a539b), the same under both Pythons.
+    "7b7aad34d0af14a62abb36110b85602c636d61ad713487f4f7d82c4863aa5fb3")
 
 
 # ===========================================================================
