@@ -1283,7 +1283,8 @@ there, is an invalid point.  The literal is read as data and never run.
     titles', a title's {cmd:size()} in the second round after its
     {cmd:position()}.  On a graph given {cmd:name()} they are printed
     when the dashboard is built, so they follow them, the plots' before
-    the titles'.  A
+    the titles' (see {help dash##named_note_order:item 33} under
+    Differences from twoway).  A
     note for {cmd:by()}'s own {cmd:legend()} -- a {cmd:position()} that
     is not a clock position, a {cmd:ring()} {cmd:twoway} does not read
     -- is printed once, after every panel's, when the graph is drawn (a
@@ -2073,7 +2074,41 @@ there, is an invalid point.  The literal is read as data and never run.
     library splits a title's room evenly and lays no row smaller than
     nothing.
 
-{phang2}31.  {ul:Resource limits.}  {cmd:twoway} draws any amount of data
+{marker scheme_memory}{...}
+{phang2}31.  {ul:A scheme twoway has loaded is not remembered.}
+    Stata keeps the scheme a graph loaded last ({cmd:.__SCHEME}), and
+    under {cmd:set scheme} a graph in that scheme prints only the keys
+    {cmd:twoway} looks up.  {cmd:dash} loads no scheme there, so under
+    {cmd:set scheme} naming a scheme file of yours that {cmd:twoway}
+    refuses, a graph drawn after {cmd:dash}'s own {cmd:scheme()} of that
+    file prints every note, where {cmd:twoway}, having loaded it, prints
+    only the keys it looks up.
+
+{marker scheme_own_styles}{...}
+{phang2}32.  {ul:A scheme file of yours is checked as far as it was measured.}
+    A style file of yours that a scheme file names (such as
+    {cmd:graphstyle-mine.style} along the ado-path) is read by
+    {cmd:twoway}, which notes the keys it looks up; {cmd:dash} does not
+    read it, so it refuses such a scheme without those notes, or draws it
+    where {cmd:twoway} would stop past the plot region.  Under a scheme
+    file {cmd:twoway} may refuse, {cmd:dash} also draws a graph whose ci
+    fit, histogram or contour is restyled by {cmd:recast()},
+    {cmd:pstyle()} or {cmd:p()}, whose {cmd:recast()} {cmd:twoway}
+    reaches through a plot class's own flags or that names a type
+    {cmd:twoway} does not know, or whose file resolves a
+    {cmd:tickposition} style: what {cmd:twoway} reads there was not
+    measured.
+
+{marker named_note_order}{...}
+{phang2}33.  {ul:A graph given name() prints its drawn notes when the dashboard is built.}
+    A graph given {cmd:name()} prints the notes {cmd:dash} reads from its
+    command when it is defined, and the notes it prints as it draws (such
+    as {cmd:lalign()}'s and a title's {cmd:size()}'s) when the dashboard
+    is built by {cmd:dash build} or {cmd:dash serve}, after them; under
+    {cmd:by()} each later panel's copies of the first come before that
+    panel's own.  The one-line form prints them in {cmd:twoway}'s order.
+
+{phang2}34.  {ul:Resource limits.}  {cmd:twoway} draws any amount of data
     and any number of plots, panels, lines and texts; {cmd:dash} also takes
     data of any size; it refuses, trims or rebins only beyond the limits in
     {help dash##limits:Resource limits} -- its count limits and its fixed
@@ -3554,7 +3589,10 @@ prints for a saved page -- an option it draws differently, a fit
 same {cmd:(note: dash:} ...{cmd:)} form, once each: after writing the app it
 draws the dashboard once, as a session of the app would, and names what
 that drawing noted.  This costs one more drawing of the dashboard.  If that
-drawing fails, a note says so, and the app is still written.
+drawing fails, a note says so, and the app is still written.  A graph
+given {cmd:name()} printed the notes read from its command when it was
+defined; its build prints those it prints as it draws (see
+{help dash##named_note_order:item 33} under Differences from twoway).
 {cmd:dash serve} prints its build's notes at once and, while it serves,
 the app's own notes, error lines and Python tracebacks: each note once,
 never one its build already printed, at most 100 notes and 200 other lines,
@@ -8392,12 +8430,15 @@ and in {cmd:dash build}'s and {cmd:dash serve}'s {cmd:scheme()} and
 scheme, one with no {cmd:scheme()} of its own.  dash draws a graph whose
 ci fit, histogram or contour is restyled by {cmd:recast()},
 {cmd:pstyle()} or {cmd:p()}, or whose file names a style file of yours,
-where {cmd:twoway} would read styles dash has not measured.  Under
+where {cmd:twoway} would read styles dash has not measured (see
+{help dash##scheme_own_styles:item 32} under Differences from twoway).
+Under
 {cmd:set scheme}, a graph in the scheme {cmd:twoway} loaded last (Stata
 keeps its name in {cmd:.__SCHEME.scheme_name}) prints only the keys it
 looks up, the styles it built being kept; dash reads that name at each
 graph and prints the same, but dash itself loads no scheme, so after a
-{cmd:scheme()} of dash's alone it prints all the notes.  Over {cmd:#include s2color} a
+{cmd:scheme()} of dash's alone it prints all the notes (see
+{help dash##scheme_memory:item 31} under Differences from twoway).  Over {cmd:#include s2color} a
 {cmd:numstyle pcycle} line of 0 or less is refused, and one of no number
 after two notes.  A file of yours named as a shipped scheme, found before
 Stata's own along the ado-path, is that file to {cmd:twoway} and to dash.

@@ -1718,4 +1718,8 @@ class TestInternalLinksResolve:
         # old -> new: 219 -> 221 links, 67 -> 69 targets: D85 and D87 the
         # Differences items 29 and 30 (markers by_label_orientation,
         # boxed_bmargin), each linked from its paragraph.
-        assert len(refs) == 221 and len(set(refs)) == 69
+        # old -> new: 221 -> 225 links, 69 -> 72 targets: D92 the
+        # Differences items 31-33 (scheme_memory, scheme_own_styles,
+        # named_note_order), each linked from its paragraph, and item 33
+        # from dash build's Notes paragraph too.
+        assert len(refs) == 225 and len(set(refs)) == 72

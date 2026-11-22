@@ -44,15 +44,24 @@ _ITEMS = (
     ("title_angle_box", "26", "A boxed title's angle() is drawn level."),
     ("moved_ticks", "27", "Ticks after a filter move follow a model."),
     ("contour_outline", "28", "A plot option does not change contour's "
-                              "lines."))
+                              "lines."),
+    # D92 (22nov2026) documents the parts of two S3 entries dash cannot
+    # match, each linked from its paragraph in the same way.
+    ("scheme_memory", "31", "A scheme twoway has loaded is not "
+                            "remembered."),
+    ("scheme_own_styles", "32", "A scheme file of yours is checked as far "
+                                "as it was measured."),
+    ("named_note_order", "33", "A graph given name() prints its drawn notes "
+                               "when the dashboard is built."))
 
 
 class TestTheItems:
 
     def _differences(self, text):
         # old -> new: 29 -> 31: D85 and D87 added items 29 and 30.
+        # old -> new: 31 -> 34: D92 added items 31, 32 and 33.
         return text[text.index("{title:Differences from twoway}"):
-                    text.index("{phang2}31.  {ul:Resource limits.}")]
+                    text.index("{phang2}34.  {ul:Resource limits.}")]
 
     @pytest.mark.parametrize("marker,num,head", _ITEMS,
                              ids=[i[0] for i in _ITEMS])
@@ -71,8 +80,9 @@ class TestTheItems:
         nums = [int(n) for n in re.findall(r"^\{phang2\}(\d+)\.  ", diff,
                                            re.M)]
         # old -> new: 1..29 -> 1..31 (D85, D87).
-        assert nums == list(range(1, 32)), nums
-        assert "{phang2}31.  {ul:Resource limits.}" in diff
+        # old -> new: 1..31 -> 1..34 (D92).
+        assert nums == list(range(1, 35)), nums
+        assert "{phang2}34.  {ul:Resource limits.}" in diff
 
     def test_the_title_paragraph_no_longer_points_at_bugs(self):
         assert "(an open entry in BUGS.md)" not in _help()

@@ -1612,6 +1612,10 @@ and now matches Stata.
   it, and `cmissing()` once every y's notes are printed.  A graph given
   `name()` still prints its drawn notes when the dashboard is built,
   after the others.
+- Documented (D92): Differences from twoway gains items 31-33: a scheme
+  `twoway` has loaded is not remembered; a scheme file of yours is
+  checked as far as it was measured; a graph given `name()` prints its
+  drawn notes when the dashboard is built.  Resource limits is now item 34.
 
 ### New in WP-51
 
