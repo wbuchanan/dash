@@ -1452,7 +1452,8 @@ there, is an invalid point.  The literal is read as data and never run.
     an x title {cmd:alignment(top)} puts it at the box's top, as in
     {cmd:twoway}.  A right-hand y title --
     of a second axis, of {cmd:yscale(alt)} or under
-    {cmd:scheme(economist)} -- reads upward, as {cmd:twoway} draws it.
+    {cmd:scheme(economist)} -- reads upward, centred along its axis
+    beside the axis's labels, as {cmd:twoway} draws it.
 
 {pmore2}
     A lone {cmd:suffix} on an axis title adds its lines after the

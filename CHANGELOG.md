@@ -1559,6 +1559,11 @@ and now matches Stata.
   (18,455,514.33 on s2color's) every size draws `msize(0)`.  dash drew
   the default with its own note; between 1,000 units and that bound it
   still does.
+- Fixed (22nov2026): a right-hand y title read upward -- a second axis's,
+  `yscale(alt)`'s or economist's -- began at the plot's middle and sat
+  half its line nearer the labels, 8 px up and 7 px in at scale(1) and
+  15 px up and 11 px in at scale(2); it is centred along its axis beside
+  the labels, where twoway draws it.
 
 ### New in WP-51
 

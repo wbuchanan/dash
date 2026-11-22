@@ -460,6 +460,7 @@ FUNCTIONS = {
  '_dash_legend_title_gap.<locals>.em': 'test/test_legend_title_style.py::TestTitleGapRules::test_the_rules',
  '_dash_legend_title_png_hook': 'test/test_legend_title_style.py::TestTitlePngHook::test_the_hook',
  '_dash_by_png_hook': 'test/test_toolbar.py::TestTheByPng::test_the_hook',
+ '_dash_axis_title_up_hook': 'test/test_y2_title_place.py::TestTheHook::test_the_hook',
  'SchemeParser._legend_text_style': 'test/test_legend_title_style.py::TestSchemeStyles::test_each_scheme',
  '_dash_apply_legend.<locals>._px_units': 'test/test_legend_geometry.py::TestDefaultGeometry::test_scheme_sizes',
  '_dash_move_legend.<locals>._inside': 'test/test_legend_geometry.py::TestRingTags::test_ring_tags_order_the_legend',

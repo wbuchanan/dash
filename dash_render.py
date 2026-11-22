@@ -434,6 +434,17 @@ _DASH_BOKEH_INTERNALS = (
      "_dash_by_png_hook (runs _DASH_BY_PNG_JS; browser test)",
      "test/test_toolbar.py::TestTheByPng"
      "::test_the_export_exists_in_the_bundle"),
+    # S3 batch 17: a right-hand y title read upward wraps BokehJS's paint
+    # of an axis title and asks each plot view to paint again.
+    ("BokehJS Bokeh.Models.LinearAxis default_view: AxisView."
+     "_draw_axis_label(ctx, extents, tick_coords), _axis_label_view."
+     "graphics(), bbox, panel (side, face, get_label_angle_heuristic), "
+     "visuals.axis_label_text, plot_view.base_font_size; TextBox position "
+     "(x_anchor, y_anchor) and align; PlotView frame and request_paint; "
+     "Bokeh.index, child_views and renderer_views",
+     "_dash_axis_title_up_hook (runs _DASH_AXIS_TITLE_UP_JS; browser test)",
+     "test/test_y2_title_place.py::TestTheHook"
+     "::test_the_draw_exists_in_the_bundle"),
 )
 
 
@@ -77123,6 +77134,120 @@ def _dash_legend_title_png_hook(models):
     return []
 
 
+#: S3 batch 17: a right-hand y title read upward is drawn where twoway
+#: draws it (BUGS.md "A second y axis's title sits 8 to 16 px nearer the
+#: plot than twoway's"; legend_column_truth.json y2_1, y2_2): twoway writes
+#: it rotate(-90) at the plot region's middle, its box beside the labels'
+#: box at the title gap, as the left title's box is drawn beside the left
+#: labels.  BokehJS anchors an axis title of a numeric orientation from
+#: its start along the axis and its line's centre across it
+#: (``AxisView._draw_axis_label`` through ``SidePanel.
+#: get_label_text_heuristics``: "left" and "center" on the right), so the
+#: title read upward (orientation pi/2, WP-44 PIC-12) began at the axis's
+#: middle and sat half its line in, though BokehJS lays out its whole line
+#: past the standoff (``_axis_label_extent``).  This document_ready script
+#: wraps that one paint method, once per page: for an axis on the right,
+#: facing out, whose title's orientation is the number pi/2, centred along
+#: it and stood off from its tick labels, it paints the title centred on
+#: the axis's middle with its line's inner edge on the standoff, in the
+#: room BokehJS laid out; otherwise, or on any error, Bokeh's own paint
+#: runs.  Then it asks each plot to paint again, as the page's first
+#: paint came before document_ready.  The export (PNG, SVG) paints
+#: through the same method.
+_DASH_AXIS_TITLE_UP_JS = r"""
+const A = (typeof Bokeh !== "undefined" && Bokeh.Models) ? Bokeh.Models.LinearAxis : null;
+const V = A != null && A.prototype ? A.prototype.default_view : null;
+let P = null;
+for (let p = V != null ? V.prototype : null; p != null; p = Object.getPrototypeOf(p)) {
+  if (Object.prototype.hasOwnProperty.call(p, "_draw_axis_label")) { P = p; break; }
+}
+const up = (m, panel) => panel != null && panel.side === "right"
+  && panel.face === "back" && typeof m.axis_label_orientation === "number"
+  && Math.abs(m.axis_label_orientation - Math.PI / 2) < 1e-9
+  && m.axis_label_align === "center"
+  && m.axis_label_standoff_mode === "tick_labels";
+if (P != null && typeof P._draw_axis_label === "function" && P.dash_title_up !== true) {
+  const own = P._draw_axis_label;
+  P._draw_axis_label = function (ctx, extents, tick_coords) {
+    const tv = this._axis_label_view, m = this.model, panel = this.panel;
+    if (tv == null || !up(m, panel)) {
+      return own.call(this, ctx, extents, tick_coords);
+    }
+    let done = false;
+    ctx.save();
+    try {
+      const b = this.bbox, g = tv.graphics();
+      g.visuals = this.visuals.axis_label_text.values();
+      g.angle = panel.get_label_angle_heuristic(m.axis_label_orientation);
+      g.base_font_size = this.plot_view.base_font_size;
+      g.position = {
+        sx: b.left + extents.tick + extents.tick_label + m.axis_label_standoff,
+        sy: b.vcenter, x_anchor: "center", y_anchor: "top"};
+      g.align = "center";
+      g.paint(ctx);
+      done = true;
+    } catch (e) {
+      done = false;
+    } finally {
+      ctx.restore();
+    }
+    if (!done) {
+      own.call(this, ctx, extents, tick_coords);
+    }
+  };
+  P.dash_title_up = true;
+}
+const seen = new Set();
+const walk = (v) => {
+  if (v == null || typeof v !== "object" || seen.has(v)) return;
+  seen.add(v);
+  if (v.frame != null && typeof v.request_paint === "function") {
+    try { v.request_paint(); } catch (e) { /* its next paint */ }
+  }
+  for (const k of ["child_views", "renderer_views"]) {
+    const c = v[k];
+    if (c == null) continue;
+    const xs = typeof c.values === "function" ? [...c.values()]
+      : (Array.isArray(c) ? c : []);
+    for (const x of xs) walk(x);
+  }
+};
+if (typeof Bokeh !== "undefined" && Bokeh.index != null) {
+  for (const v of Object.values(Bokeh.index)) walk(v);
+}
+"""
+
+
+def _dash_axis_title_up_hook(models):
+    """The right-hand y title's paint (S3 batch 17) for the document's
+    ``document_ready`` hooks: one ``CustomJS`` named
+    ``dash_axis_title_up`` running the fixed ``_DASH_AXIS_TITLE_UP_JS``
+    when a plot under *models* has an axis on its right whose title reads
+    upward (a non-empty title at orientation pi/2, centred along the axis
+    and stood off from its tick labels, the axis facing out); ``[]``
+    otherwise, so a page without one is as before.  Both modes call it on
+    the finished layout."""
+    from bokeh.models import Axis, CustomJS, Plot
+    for root in models or ():
+        refs = root.references() if hasattr(root, "references") else ()
+        for m in refs:
+            if not isinstance(m, Plot):
+                continue
+            for ax in list(m.right or ()):
+                o = getattr(ax, "axis_label_orientation", None)
+                if (isinstance(ax, Axis) and ax.visible
+                        and str(ax.axis_label or "") != ""
+                        and isinstance(o, (int, float))
+                        and not isinstance(o, bool)
+                        and abs(float(o) - math.pi / 2) < 1e-9
+                        and ax.axis_label_align == "center"
+                        and ax.axis_label_standoff_mode == "tick_labels"
+                        and ax.face in ("auto", "back")):
+                    return [CustomJS(name="dash_axis_title_up",
+                                     code=_DASH_AXIS_TITLE_UP_JS)]
+    return []
+
+
 #: S3 batch 15: the toolbar's PNG of a by() graph holds every ink the page
 #: shows.  BokehJS's export (``LayoutDOMView.export``, which the save
 #: button, Save dashboard and the print layout reach through the grids
@@ -84091,6 +84216,8 @@ class DashRenderer:
         _hooks += _dash_legend_title_png_hook(_walk)
         # S3 batch 15: a by() graph's PNG with every ink the page shows.
         _hooks += _dash_by_png_hook(_walk)
+        # S3 batch 17: a right-hand y title read upward, twoway's place.
+        _hooks += _dash_axis_title_up_hook(_walk)
         if _hooks:
             from bokeh.document import Document as _HookDoc
             # file_html() left the models in _dummy_col's document.
@@ -86150,6 +86277,8 @@ class DashRenderer:
         _hooks += _dash_legend_title_png_hook(_walk)
         # S3 batch 15: a by() graph's PNG with every ink the page shows.
         _hooks += _dash_by_png_hook(_walk)
+        # S3 batch 17: a right-hand y title read upward, twoway's place.
+        _hooks += _dash_axis_title_up_hook(_walk)
         if _hooks:
             from bokeh.document import Document as _HookDoc
             _hook_doc = _HookDoc()
@@ -87117,6 +87246,8 @@ class ServerAppBuilder:
                       "_DASH_ARIA_MAX", "_DASH_TABS_KEYS_JS",
                       "_DASH_SLIDER_NAMES_JS",
                       "_DASH_LEGEND_TITLE_PNG_JS", "_DASH_BY_PNG_JS",
+                      # S3 batch 17: the right-hand y title's paint.
+                      "_DASH_AXIS_TITLE_UP_JS",
                       # _stata_date_kind's own pattern, for an axis format().
                       "_MS_PER_DAY", "_DATE_FMT_RE",
                       # _dash_anglestyle_degrees' table of Stata's
@@ -88081,6 +88212,8 @@ class ServerAppBuilder:
                          "_dash_legend_title_png_hook",
                          # S3 batch 15: a by() graph's PNG export.
                          "_dash_by_png_hook",
+                         # S3 batch 17: the right-hand y title's paint.
+                         "_dash_axis_title_up_hook",
                          # WP-31 H3: the served bundle without MathJax.
                          "_dash_drop_mathjax",
                          # WP-31 H4: the bundle note.
@@ -92570,6 +92703,8 @@ class ServerAppBuilder:
             "    _hooks += _dash_legend_title_png_hook(_walk)",
             "    # S3 batch 15: a by() graph's PNG with every ink the page shows.",
             "    _hooks += _dash_by_png_hook(_walk)",
+            "    # S3 batch 17: a right-hand y title read upward, twoway's place.",
+            "    _hooks += _dash_axis_title_up_hook(_walk)",
             "    if _hooks:",
             "        doc.js_on_event('document_ready', *_hooks)",
             "    doc.title = title_text or 'dash'",
