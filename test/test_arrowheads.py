@@ -627,7 +627,16 @@ window.addEventListener('load', () => setTimeout(() => {
         const a = m.args, view = Bokeh.index.find_one(a.hr).plot_view;
         const xs = view.frame.x_scale, ys = view.frame.y_scale;
         const d = a.src.data, h = a.heads.data;
+        // D80 batch 17: the drawn scale the head script reads (D66), its
+        // glyph's stroke as drawn over its width on the page.
+        const lw = Number(a.hr.glyph.line_width), lw0 = Number(a.lw0);
+        let k = lw0 > 0 && lw > 0 ? lw / lw0 : NaN;
+        if (!(k > 0)) {
+          k = parseFloat(getComputedStyle(view.el).getPropertyValue('--dash-k'));
+          if (!(k > 0)) k = 1;
+        }
         out.heads.push({
+          k: k,
           hpx: Array.from(d[a.hpx]),
           shafts: Array.from(d[a.x1], (_, i) => [
             xs.compute(d[a.x1][i]), ys.compute(d[a.y1][i]),
@@ -646,9 +655,10 @@ window.addEventListener('load', () => setTimeout(() => {
 
 def chrome_heads(page_html, timeout=90):
     """What the saved page *page_html* draws for its arrowheads in
-    headless Chrome, in screen pixels: per arrow layer ``hpx`` (the
-    column), ``shafts`` ([X1, Y1, X2, Y2] per row), ``heads`` (each head's
-    vertices) and ``row``.  Used by U02-01 too."""
+    headless Chrome, in screen pixels: per arrow layer ``k`` (the drawn
+    scale, D66), ``hpx`` (the column), ``shafts`` ([X1, Y1, X2, Y2] per
+    row), ``heads`` (each head's vertices) and ``row``.  Used by U02-01
+    too."""
     import html as _html
     import shutil
     import subprocess
@@ -693,9 +703,15 @@ def chrome_heads(page_html, timeout=90):
 
 
 def head_geometry(layer):
-    """(stroke lengths / hpx, half-angles in degrees) of one layer's open
-    heads as Chrome drew them."""
+    """(stroke lengths / the drawn hpx, half-angles in degrees) of one
+    layer's open heads as Chrome drew them.  Flipped (D80 batch 17): the
+    lengths were over ``hpx`` itself, the page's own px; the head is drawn
+    at the picture's scale k (D66) as twoway sizes it in units of the
+    picture (BUGS.md "A filled arrowhead's outline is drawn half outside
+    the head", pair arrowhead-outline: 133% larger at 211 px), so they are
+    over ``hpx * k``."""
     ratios, halves = [], []
+    ks = float(layer.get("k", 1.0))
     for k, pts in enumerate(layer["heads"]):
         i = layer["row"][k]
         X1, Y1, X2, Y2 = layer["shafts"][i]
@@ -704,7 +720,7 @@ def head_geometry(layer):
         back = (X1 - X2, Y1 - Y2) if tip_end else (X2 - X1, Y2 - Y1)
         for P in (A, C):
             ratios.append(math.hypot(P[0] - T[0], P[1] - T[1])
-                          / layer["hpx"][i])
+                          / (layer["hpx"][i] * ks))
             halves.append(_angle(back, (P[0] - T[0], P[1] - T[1])))
     return ratios, halves
 
@@ -729,5 +745,9 @@ class TestInChrome:
         [layer] = got["heads"]
         assert len(layer["heads"]) == 2 * len(layer["shafts"])
         ratios, halves = head_geometry(layer)
+        # Flipped (D80 batch 17): the strokes were hpx long at any drawn
+        # size; they are hpx times the drawn scale (head_geometry), which
+        # at this window is not 1.
+        assert abs(layer["k"] - 1.0) > 0.05, layer["k"]
         assert all(r == pytest.approx(1.0, rel=0.02) for r in ratios)
         assert all(h == pytest.approx(28.64, abs=0.5) for h in halves)

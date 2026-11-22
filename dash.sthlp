@@ -361,7 +361,8 @@ long ({cmd:stcolor}'s {cmd:small}, {cmd:economist}'s {cmd:large}) and
 barbed {cmd:symbolsize p}{it:#}{cmd:back} deep, which is zero, the two
 open strokes, in every shipped scheme but {cmd:economist}, whose
 {cmd:huge} draws a closed, filled head; {cmd:msize()} multiplies the
-style's size.
+style's size.  Like every other size of the graph, the head's size follows
+the size the page draws the graph at.
 The marker labels' gap is measured from the head's size.
 
 {phang2}{opt mangle(anglestyle)} sets the head's half-angle, an
@@ -374,7 +375,10 @@ every plot type, and the default drawn.
 {cmd:pcarrow}'s own style, draws the two open strokes; any other size draws
 a closed head filled in
 {cmd:mfcolor()} or {cmd:mcolor()} (the series colour by default), its back
-point {it:size}*cos({cmd:mangle}) behind the tip.  {cmd:barbsize(*}{it:#}{cmd:)}
+point {it:size}*cos({cmd:mangle}) behind the tip.  As in {cmd:twoway}, its
+outline lies inside the head, a band {cmd:mlwidth()} deep along its edge
+in the outline's colour, and covers a head no deeper than that: {cmd:economist}'s p{it:#} heads, at their own size, are drawn in
+their outline's colour whatever {cmd:mfcolor()} says.  The size {cmd:barbsize(*}{it:#}{cmd:)}
 multiplies the style's barb depth, so on {cmd:pcarrow}'s own style it is
 zero.  A name that is not a
 size is named in {cmd:twoway}'s words ({cmd:class symbolsize}) on every

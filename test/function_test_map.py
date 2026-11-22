@@ -189,6 +189,7 @@ FUNCTIONS = {
  'SchemeParser.default_arrow_size': 'test/test_arrowheads.py::TestDefaultArrowSize::test_reads_symbolsize_parrow',
  'SchemeParser.default_back_size': 'test/test_arrowhead_schemes.py::TestTheBackSize::test_each_shipped_schemes_back_size',
  '_dash_arrow_head_hooks': 'test/test_arrowheads.py::TestTheHeadJs::test_triggers',
+ '_dash_arrow_band': 'test/test_arrowhead_schemes.py::TestTheOutlineInside::test_the_band_covers_the_head_as_twoways_geometry_says',
  '_dash_aria': 'test/test_accessibility.py::TestFigureNames::test_aria_merges_and_keeps_other_attributes',
  '_dash_figure_name': 'test/test_accessibility.py::TestFigureNames::test_name_from_plots_without_a_title',
  '_dash_name_figure': 'test/test_accessibility.py::TestFigureNames::test_capped_at_120',

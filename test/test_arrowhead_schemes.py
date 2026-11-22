@@ -39,6 +39,7 @@ sys.path.insert(0, _HERE)
 import dash_render as dr  # noqa: E402
 from bokeh.models import ColumnDataSource, MultiLine, Patches  # noqa: E402
 from bokeh.plotting import figure  # noqa: E402
+from js_runner import requires_node  # noqa: E402
 
 with open(os.path.join(_HERE, "fixtures", "arrowhead_scheme_truth.json"),
           encoding="utf-8") as _fh:
@@ -296,3 +297,422 @@ def _page_heads(mode, scheme, opts):
     px = float(np.nanmedian(np.asarray(
         seg.data_source.data[dr.GlyphMapper._HEAD_PX], dtype=float)))
     return px, float(cb.args["barb"]), type(hr.glyph).__name__
+
+
+# ---------------------------------------------------------------------------
+# BUGS.md "A filled arrowhead's outline is drawn half outside the head;
+# twoway strokes it inside" (D80 batch 17)
+# ---------------------------------------------------------------------------
+
+def _run_head_js(hpx, barb, ang_deg, lw, k=1.0, band=False):
+    """_DASH_ARROW_HEAD_JS once under node over the arrow (100, 100) ->
+    (200, 300) (identity scales: data units are screen px), its head
+    glyph's stroke drawn ``lw * k`` px wide, as the width scale (D66)
+    writes it at a drawn scale *k*, against the page's own *lw*
+    (``lw0``), the outline a band of its own (*band*) or not.  Returns
+    the head source it wrote."""
+    from js_runner import run_js
+    src = """
+const id = {compute: (v) => v, invert: (s) => s};
+const view = {frame: {x_scales: new Map([["default", id]]),
+                      y_scales: new Map([["default", id]]),
+                      x_scale: id, y_scale: id},
+              canvas_view: {el: {}}};
+const Bokeh = {index: {find_one: () => ({plot_view: view})}};
+const heads = {tags: [], data: {xs: [], ys: [], row: []}};
+const args = {src: {data: {x1: [100], y1: [100], x2: [200], y2: [300],
+                           hp: [%r]}},
+              heads: heads,
+              hr: {x_range_name: "default", y_range_name: "default",
+                   glyph: {line_width: %r}},
+              x1: "x1", y1: "y1", x2: "x2", y2: "y2", hpx: "hp",
+              ends: 1, barb: %r, ang: %r, lw0: %r%s};
+const f = new Function("Bokeh", ...Object.keys(args), %s);
+f(Bokeh, ...Object.values(args));
+console.log(JSON.stringify(heads.data));
+""" % (float(hpx), float(lw) * float(k), float(barb),
+       math.radians(float(ang_deg)), float(lw),
+       ", band: true" if band else "", json.dumps(dr._DASH_ARROW_HEAD_JS))
+    return run_js(src)
+
+
+def _offset(pts, d):
+    """The polygon *pts* with each edge moved *d* px inward (outward for
+    d < 0), each vertex where its two moved edges meet (a miter join);
+    a vertex between two edges in one line is moved along their normal."""
+    n = len(pts)
+    area = sum(pts[i][0] * pts[(i + 1) % n][1]
+               - pts[(i + 1) % n][0] * pts[i][1] for i in range(n))
+    sg = 1.0 if area > 0 else -1.0
+    lines = []
+    for i in range(n):
+        p, q = pts[i], pts[(i + 1) % n]
+        ex, ey = q[0] - p[0], q[1] - p[1]
+        ln = math.hypot(ex, ey)
+        nx, ny = -sg * ey / ln, sg * ex / ln
+        lines.append(((p[0] + nx * d, p[1] + ny * d), (ex, ey), (nx, ny)))
+    out = []
+    for i in range(n):
+        (p1, e1, n1), (p2, e2, _n2) = lines[i - 1], lines[i]
+        den = e1[0] * e2[1] - e1[1] * e2[0]
+        if abs(den) < 1e-9 * math.hypot(*e1) * math.hypot(*e2):
+            out.append((pts[i][0] + n1[0] * d, pts[i][1] + n1[1] * d))
+            continue
+        t = ((p2[0] - p1[0]) * e2[1] - (p2[1] - p1[1]) * e2[0]) / den
+        out.append((p1[0] + t * e1[0], p1[1] + t * e1[1]))
+    return out
+
+
+def _twoway_polygon(row, k=1.0):
+    """twoway's filled head T, A, B, C for fixture probe *row* (its SVG's
+    stroke length, half-angle and barb depth), in px at dash's unit times
+    *k*, on the arrow (100, 100) -> (200, 300)."""
+    s = row["size_rs"] * RS * k
+    h = math.radians(row["half_angle"])
+    tb = row["barb_rs"] * math.cos(h) * RS * k
+    phi = math.atan2(200.0, 100.0) + math.pi
+    T = (200.0, 300.0)
+    return [T, (T[0] + s * math.cos(phi + h), T[1] + s * math.sin(phi + h)),
+            (T[0] + tb * math.cos(phi), T[1] + tb * math.sin(phi)),
+            (T[0] + s * math.cos(phi - h), T[1] + s * math.sin(phi - h))]
+
+
+def _drawn_outline(out, i, lw, band=False):
+    """The outer edge of head *i* of *out* as the canvas paints it: the
+    polygon grown by half its stroke where the stroke is drawn (*band*, a
+    miter join), the polygon itself where it is not."""
+    pts = list(zip(out["xs"][i], out["ys"][i]))
+    return _offset(pts, -lw / 2.0) if band else pts
+
+
+def _depth(pts):
+    """How far *pts* can be moved in before it turns inside out (an
+    edge reversed), by bisection over _offset."""
+    def ok(d):
+        q = _offset(pts, d)
+        n = len(pts)
+        return all((pts[(i + 1) % n][0] - pts[i][0])
+                   * (q[(i + 1) % n][0] - q[i][0])
+                   + (pts[(i + 1) % n][1] - pts[i][1])
+                   * (q[(i + 1) % n][1] - q[i][1]) > 0 for i in range(n))
+    lo, hi = 0.0, 100.0
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if ok(mid) else (lo, mid)
+    return lo
+
+
+_FILLED = sorted(k for k, r in P.items() if r["filled_heads"])
+#: Each filled probe drawn as dash draws it, unstroked; and, stroked as
+#: well, each whose outline does not cover it (a band of its own colour).
+_DRAWN = [(k, False) for k in _FILLED] + [
+    (k, True) for k in _FILLED
+    if not dr._dash_arrow_band(P[k]["class_size"] * RS,
+                               P[k]["class_backsize"] * RS,
+                               math.radians(P[k]["class_angle"]),
+                               P[k]["class_line_w"] * RS)]
+
+
+class TestTheOutlineInside:
+    """twoway strokes a filled head's polygon at twice its line width,
+    clipped to the polygon (arrowhead_scheme_truth.json outline_w_rs
+    2.4003 for class_line_w 1.2): nothing lies outside the polygon, and
+    a band one line width deep inside its edge is the outline's colour --
+    the whole head when the polygon is no deeper than that.  dash draws
+    the polygon whole and unstroked where the band is the fill's colour
+    or covers the head, and else strokes it moved half the stroke in;
+    either way at the drawn size."""
+
+    def test_the_band_covers_the_head_as_twoways_geometry_says(self):
+        """_dash_arrow_band against each filled probe's own polygon (its
+        SVG's size, half-angle and barb) moved in until it turns inside
+        out: covered when that depth is the line width or less."""
+        bad = []
+        for key in _FILLED:
+            row = P[key]
+            want = _depth(_twoway_polygon(row)) <= row["class_line_w"] * RS
+            got = dr._dash_arrow_band(row["class_size"] * RS,
+                                      row["class_backsize"] * RS,
+                                      math.radians(row["class_angle"]),
+                                      row["class_line_w"] * RS)
+            if got != want:
+                bad.append((key, got, want))
+        assert not bad, bad
+        # economist's p1 head is covered (1.022 rs deep, a 1.2 rs line);
+        # stcolor's barbsize(medium) p1 head is not (0.39 rs, 0.3 rs).
+        assert dr._dash_arrow_band(2.4306, 4.8611, math.radians(28.64), 1.2)
+        assert not dr._dash_arrow_band(1.04166, 1.52778,
+                                       math.radians(28.64), 0.3)
+        for args in ((0, 1, 0.5, 1), (1, -1, 0.5, 1), (1, 1, 0.5, "x")):
+            assert dr._dash_arrow_band(*args)
+
+    @requires_node
+    @pytest.mark.parametrize("key,band", _DRAWN)
+    def test_the_drawn_head_is_twoways_polygon(self, key, band):
+        """Unstroked, the polygon itself; stroked (where its band is not
+        covered), the polygon moved half the stroke in, so the stroke's
+        outer edge is the polygon's."""
+        row = P[key]
+        lw = row["class_line_w"] * RS
+        out = _run_head_js(row["class_size"] * RS,
+                           row["class_backsize"] * RS,
+                           row["class_angle"], lw, band=band)
+        assert out["row"] == [0]
+        got = _drawn_outline(out, 0, lw, band)
+        want = _twoway_polygon(row)
+        tol = 0.01 * row["size_rs"] * RS
+        bad = [(j, g, w) for j, (g, w) in enumerate(zip(got, want))
+               if math.hypot(g[0] - w[0], g[1] - w[1]) > tol]
+        assert not bad, (key, bad)
+
+    @requires_node
+    @pytest.mark.parametrize("key,band", (("pcarrow-p1|economist", False),
+                                          ("opt-p1-barb_medium|stcolor",
+                                           True)))
+    def test_the_head_follows_the_drawn_scale(self, key, band):
+        """The width scale (D66) draws the page at k times its own sizes:
+        the head is k times as long, as twoway's sizes are in units of
+        the picture (the pair arrowhead-outline at 211 px: dash's head
+        was 133% larger, its size fixed in the page's px)."""
+        row = P[key]
+        lw = row["class_line_w"] * RS
+        for k in (0.549, 1.25, 2.0):
+            out = _run_head_js(row["class_size"] * RS,
+                               row["class_backsize"] * RS,
+                               row["class_angle"], lw, k=k, band=band)
+            got = _drawn_outline(out, 0, lw * k, band)
+            want = _twoway_polygon(row, k)
+            tol = 0.01 * row["size_rs"] * RS * k
+            bad = [(j, g, w) for j, (g, w) in enumerate(zip(got, want))
+                   if math.hypot(g[0] - w[0], g[1] - w[1]) > tol]
+            assert not bad, (key, k, bad)
+
+    @requires_node
+    def test_an_open_head_follows_the_drawn_scale(self):
+        """pcarrow's own open head too: its strokes are k times msize()."""
+        out = _run_head_js(1.52778 * RS, 0.0, 28.64, 0.3 * RS, k=1.25)
+        A, T, C = list(zip(out["xs"][0], out["ys"][0]))
+        for Q in (A, C):
+            assert math.hypot(Q[0] - T[0], Q[1] - T[1]) == pytest.approx(
+                1.25 * 1.52778 * RS, rel=1e-6)
+
+    @pytest.mark.parametrize("scheme,opts,fill,alpha,band", (
+        # economist's p1 head, its fill the outline's: unstroked.
+        ("economist", {"pstyle": "p1"}, "#3e647d", 0.0, False),
+        # mfcolor() under economist: the band covers the head, which is
+        # the outline's colour.
+        ("economist", {"pstyle": "p1", "mfcolor": "red"}, "#3e647d", 0.0,
+         False),
+        # stcolor's barbsize(medium) head with mfcolor(): a band.
+        ("stcolor", {"pstyle": "p1", "barbsize": "medium",
+                     "mfcolor": "red"}, "#ff0000", 1.0, True)))
+    def test_the_glyph(self, scheme, opts, fill, alpha, band):
+        hr, cb = _draw(scheme, "pcarrow", opts)
+        g = hr.glyph
+        assert isinstance(g, Patches) and g.line_join == "miter"
+        assert str(g.fill_color).lower() == fill
+        assert float(g.line_alpha) == alpha
+        assert cb.args.get("band", False) is band
+        # The script runs again when the width scale draws the stroke.
+        assert cb in g.js_property_callbacks["change:line_width"]
+        # The page's own stroke width, for the drawn scale.
+        dr._dash_arrow_head_hooks([hr])
+        fig = figure()
+        fig.renderers.append(hr)
+        dr._dash_arrow_head_hooks([fig])
+        assert cb.args["lw0"] == pytest.approx(float(g.line_width))
+
+
+#: The page in headless Chrome: per filled head script, the drawn scale
+#: (the glyph's stroke over ``lw0``, and the plot's own ``--dash-k``, the
+#: width scale's), whether it strokes a band, the head source's vertices
+#: in canvas px, the shaft ends, and round the tip the box and amount of
+#: the canvas's magenta ink (red less green) and cyan ink (green less
+#: red), a pixel half the colour or more in the box; and every CSP
+#: violation.
+_FILLED_JS = r"""
+<script>
+document.addEventListener('securitypolicyviolation', (e) => {
+  (window.__v = window.__v || []).push(e.violatedDirective); });
+addEventListener('load', () => setTimeout(() => {
+  const out = [];
+  try {
+    for (const doc of Bokeh.documents) {
+      for (const m of doc._all_models.values()) {
+        if (m.type !== 'CustomJS' || m.name !== 'dash_arrow_head') continue;
+        const a = m.args;
+        if (!(Number(a.barb) > 0)) continue;
+        const view = Bokeh.index.find_one(a.hr).plot_view;
+        // Painted now, as the browser paints at its next frame (headless
+        // Chrome under a virtual time budget runs no animation frame, and
+        // BokehJS paints in one: the canvas kept an earlier picture).
+        view.invalidate_painters();
+        view.repaint();
+        const xs = view.frame.x_scale, ys = view.frame.y_scale;
+        const d = a.src.data, h = a.heads.data;
+        const lw = a.hr.glyph.line_width;
+        const cv = view.canvas_view.primary.canvas;
+        const ctx = cv.getContext('2d');
+        const r = cv.width / cv.getBoundingClientRect().width;
+        const shafts = Array.from(d[a.x1], (_, i) => [
+            xs.compute(d[a.x1][i]), ys.compute(d[a.y1][i]),
+            xs.compute(d[a.x2][i]), ys.compute(d[a.y2][i])]);
+        const inks = shafts.map((s) => {
+          const x0 = Math.max(0, Math.floor((s[2] - 60) * r));
+          const y0 = Math.max(0, Math.floor((s[3] - 60) * r));
+          const w = Math.min(cv.width - x0, Math.ceil(120 * r));
+          const hh = Math.min(cv.height - y0, Math.ceil(120 * r));
+          const px = ctx.getImageData(x0, y0, w, hh).data;
+          const res = {};
+          for (const [nm, sg] of [['magenta', 1], ['cyan', -1]]) {
+            let a0 = 1e9, b0 = 1e9, a1 = -1, b1 = -1, area = 0;
+            for (let yy = 0; yy < hh; yy++) for (let xx = 0; xx < w; xx++) {
+              const o = (yy * w + xx) * 4;
+              const c = sg * (px[o] - px[o + 1]) / 255;
+              if (c > 0.1) area += Math.min(1, c);
+              if (c > 0.5) {
+                if (xx < a0) a0 = xx; if (xx > a1) a1 = xx;
+                if (yy < b0) b0 = yy; if (yy > b1) b1 = yy; } }
+            res[nm] = a1 < 0 ? null : [(x0 + a0) / r, (y0 + b0) / r,
+                                       (x0 + a1 + 1) / r, (y0 + b1 + 1) / r,
+                                       area / (r * r)];
+          }
+          return res;
+        });
+        out.push({lw: Number(typeof lw === 'object' ? lw.value : lw),
+                  lw0: Number(a.lw0), band: a.band === true,
+                  la: (() => { const v = a.hr.glyph.line_alpha;
+                    return Number(v !== null && typeof v === 'object' ? v.value : v); })(),
+                  css: parseFloat(getComputedStyle(view.el).getPropertyValue('--dash-k')),
+                  heads: h.xs.map((x, k) => x.map((v, j) =>
+                      [xs.compute(v), ys.compute(h.ys[k][j])])),
+                  shafts: shafts, inks: inks});
+      }
+    }
+  } catch (e) { out.push({err: String(e)}); }
+  parent.postMessage('DASHPROBE' + JSON.stringify(
+    {W: innerWidth, out, V: window.__v || []}), '*');
+}, 3000));
+</script>
+"""
+
+
+def _filled_page(mode, tmp):
+    """economist's pcarrow pstyle(p1) in magenta (pcarrow-p1|economist,
+    the pair arrowhead-outline: its outline covers it) and with msize(*2)
+    filled magenta and outlined cyan (opt-p1-msize_x2|economist: a cyan
+    band round a magenta inside), as the saved page or the served app's
+    document written by file_html."""
+    import test_bar_range_geometry as bg
+    from conftest import load_app
+    df = pd.DataFrame({"y1": [1.0], "x1": [1.0], "y2": [3.0], "x2": [2.0],
+                       "ya": [3.0], "xa": [3.0], "yb": [1.0], "xb": [2.5]})
+    plots = [{"type": "pcarrow", "y1var": "y1", "x1var": "x1",
+              "y2var": "y2", "x2var": "x2",
+              "options": {"pstyle": "p1", "mcolor": "255 0 255",
+                          "lcolor": "gs8"}},
+             {"type": "pcarrow", "y1var": "ya", "x1var": "xa",
+              "y2var": "yb", "x2var": "xb",
+              "options": {"pstyle": "p1", "msize": "*2",
+                          "mfcolor": "255 0 255", "mlcolor": "0 255 255",
+                          "lcolor": "gs8"}}]
+    spec = bg._spec(plots, bo={"scheme": "economist"})
+    sp, dp = bg._write(tmp, spec, df)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        if mode == "saved":
+            return dr.DashRenderer(sp, dp).render()
+        from bokeh.document import Document
+        from bokeh.embed import file_html
+        from bokeh.io import curdoc
+        from bokeh.resources import INLINE
+        ap = os.path.join(str(tmp), "app_arrow.py")
+        dr.ServerAppBuilder(sp, dp).build(ap)
+        mod = load_app(ap, "_arrow_outline_app", draw=False)
+        curdoc().clear()
+        doc = Document()
+        mod.make_document(doc)
+        return file_html(doc, INLINE, "served")
+
+
+def _chrome_ok():
+    try:
+        import responsive_probe as rp
+        return rp.find_chrome() is not None
+    except ImportError:
+        return False
+
+
+def _box(pts):
+    return [min(p[0] for p in pts), min(p[1] for p in pts),
+            max(p[0] for p in pts), max(p[1] for p in pts)]
+
+
+def _area(pts):
+    n = len(pts)
+    return 0.5 * abs(sum(pts[j][0] * pts[(j + 1) % n][1]
+                         - pts[(j + 1) % n][0] * pts[j][1]
+                         for j in range(n)))
+
+
+@pytest.mark.release
+@pytest.mark.skipif(not _chrome_ok(), reason="headless Chrome is not "
+                    "installed (set DASH_CHROME); a skip is red under "
+                    "DASH_STRICT=1")
+@pytest.mark.parametrize("mode", ("saved", "served"))
+def test_the_page_draws_twoways_filled_head(mode, tmp_path):
+    """In Chrome at 900 px each filled head is drawn at the width scale's
+    k (the plot's ``--dash-k``): its ink is twoway's polygon at that size
+    and nothing outside it.  economist's p1 head is magenta whole,
+    unstroked; msize(*2)'s is cyan to the polygon's edge (the stroke's
+    outer edge) and magenta inside the polygon moved one line width in,
+    twoway's band."""
+    import responsive_probe as rp
+    page = _filled_page(mode, tmp_path)
+    mp = pytest.MonkeyPatch()
+    mp.setattr(rp, "PROBE_JS", _FILLED_JS)
+    try:
+        got = rp.measure_many(page, (900,))[900]
+    finally:
+        mp.undo()
+    assert got["V"] == [], got["V"]
+    layers = got["out"]
+    assert len(layers) == 2 and not any("err" in g for g in layers), layers
+    for g, key, band in zip(layers, ("pcarrow-p1|economist",
+                                     "opt-p1-msize_x2|economist"),
+                            (False, True)):
+        k = g["css"]
+        assert k > 0 and abs(k - 1.0) > 0.05, g
+        assert g["lw"] / g["lw0"] == pytest.approx(k, rel=1e-3)
+        assert g["band"] is band and (g["la"] > 0) is band, (key, g)
+        row = P[key]
+        X1, Y1, X2, Y2 = g["shafts"][0]
+        s = row["size_rs"] * RS * k
+        hf = math.radians(row["half_angle"])
+        tb = row["barb_rs"] * math.cos(hf) * RS * k
+        phi = math.atan2(Y1 - Y2, X1 - X2)
+        want = [(X2, Y2),
+                (X2 + s * math.cos(phi + hf), Y2 + s * math.sin(phi + hf)),
+                (X2 + tb * math.cos(phi), Y2 + tb * math.sin(phi)),
+                (X2 + s * math.cos(phi - hf), Y2 + s * math.sin(phi - hf))]
+        pts = [tuple(p) for p in g["heads"][0]]
+        drawn = _offset(pts, -g["lw"] / 2.0) if band else pts
+        assert all(math.hypot(a[0] - b[0], a[1] - b[1]) < 0.3
+                   for a, b in zip(drawn, want)), (key, drawn, want)
+        ink = g["inks"][0]
+        outer = ink["cyan"] if band else ink["magenta"]
+        assert outer is not None, (key, ink)
+        assert all(abs(i - b) <= 1.5 for i, b in zip(outer[:4], _box(want))), \
+            (key, outer, _box(want))
+        if not band:
+            assert ink["cyan"] is None, (key, ink)
+            assert outer[4] == pytest.approx(_area(want), rel=0.05), \
+                (key, outer, _area(want))
+            continue
+        inner = _offset(want, g["lw"])
+        mag = ink["magenta"]
+        assert mag is not None, (key, ink)
+        assert all(abs(i - b) <= 1.5 for i, b in zip(mag[:4], _box(inner))), \
+            (key, mag, _box(inner))
+        assert mag[4] + outer[4] == pytest.approx(_area(want), rel=0.08), \
+            (key, ink, _area(want))

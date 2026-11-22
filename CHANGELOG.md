@@ -1584,6 +1584,11 @@ and now matches Stata.
   as at the right -- the swatches, then the axis, its labels and its title
   -- the gap to the swatches on its outer side, so the plot region is as
   wide as twoway's (it was 3 to 4% of the width wider); contour's key too.
+- Fixed (D80 batch 17): a filled arrowhead's outline lay half outside the
+  head, and every arrowhead kept the page's own pixel size at any drawn
+  size; the head is now twoway's polygon at the size the graph is drawn,
+  its outline a band inside its edge as twoway strokes it (economist's
+  heads at 211 px had been more than twice twoway's size).
 
 ### New in WP-51
 

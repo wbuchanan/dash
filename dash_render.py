@@ -29575,7 +29575,7 @@ class GlyphMapper:
 
     def _add_custom_heads(self, fig, pc_source, y1var, x1var, y2var, x2var,
                           ends, barb_px, angle, line, fill, line_alpha=1.0,
-                          colour=None):
+                          colour=None, head_px=None):
         """Draw twoway's arrowheads over the rows of *pc_source* (WP-31 C1,
         DECISIONS D1): one head source (``xs``, ``ys``, ``row``), empty
         here, filled in the browser by _DASH_ARROW_HEAD_JS, and one glyph
@@ -29589,6 +29589,19 @@ class GlyphMapper:
         the shaft's colorvar() spec (WP-31 C8a: twoway colours each head
         as its shaft): the heads take it, and the script copies each
         head's row of its column (``cc``) into the head source.
+
+        D80 batch 17: twoway strokes a filled head at twice its line
+        width clipped to the polygon, so nothing lies outside it and a band
+        one line width deep inside its edge is the outline's colour.  With
+        the outline's colour the fill's, or a band that covers the whole
+        head (``_dash_arrow_band``; filled then in the outline's colour),
+        the polygon is drawn whole and not stroked (line alpha 0); else
+        (``band``) the script writes it moved half the drawn stroke in,
+        stroked with miter joins.  *head_px* is the head's length the band
+        is judged at.  The script also runs when the width scale (D66)
+        draws the head's stroke at a new width: the head's size follows it
+        (``lw0``, the page's own width, is set by
+        ``_dash_arrow_head_hooks``).
 
         Returns:
             (head renderer, head source).
@@ -29606,22 +29619,34 @@ class GlyphMapper:
                   line_width=line[1])
         if line_alpha != 1.0:
             kw["line_alpha"] = line_alpha
+        band = False
         if barb_px == 0:
             r = fig.multi_line(**kw)
         else:
             if line_alpha != 1.0:
                 kw["fill_alpha"] = line_alpha
-            r = fig.patches(fill_color=colour if _cc else fill, **kw)
+            differs = not _cc and str(fill).lower() != str(line[0]).lower()
+            whole = _dash_arrow_band(head_px, barb_px, angle, line[1])
+            if differs and whole:
+                fill = line[0]
+            band = differs and not whole
+            if not band:
+                kw["line_alpha"] = 0.0
+            r = fig.patches(fill_color=colour if _cc else fill,
+                            line_join="miter", **kw)
         r.tags = ["dash-arrowhead"]
         _args = dict(src=pc_source, heads=heads, hr=r,
                      x1=x1var, y1=y1var, x2=x2var, y2=y2var,
                      hpx=self._HEAD_PX, ends=int(ends),
                      barb=float(barb_px), ang=float(angle))
+        if band:
+            _args["band"] = True
         if _cc:
             _args["cc"] = _cc
         cb = _CJS(args=_args, code=_DASH_ARROW_HEAD_JS,
                   name="dash_arrow_head")
         pc_source.js_on_change("data", cb)
+        r.glyph.js_on_change("line_width", cb)
         # The range triggers are wired by _dash_arrow_head_hooks when the
         # page is assembled, on the ranges the finished figure holds.
         return r, heads
@@ -29724,7 +29749,8 @@ class GlyphMapper:
                 options, self.scheme.default_color(color_idx, "scatter")),
             line_alpha=self._scheme_alpha_kw(color_idx, "pcarrow").get(
                 "line_alpha", 1.0),
-            colour=seg.glyph.line_color)
+            colour=seg.glyph.line_color,
+            head_px=_hpx)
 
         # Labels at the tail, (x1, y1), where twoway puts them without
         # headlabel (twoway_pcarrow.sthlp; measured, ten labels, all at the
@@ -29830,7 +29856,8 @@ class GlyphMapper:
                 options, self.scheme.default_color(color_idx, "scatter")),
             line_alpha=self._scheme_alpha_kw(color_idx, "pcbarrow").get(
                 "line_alpha", 1.0),
-            colour=seg.glyph.line_color)
+            colour=seg.glyph.line_color,
+            head_px=_hpx)
 
         # Labels at the first point, (x1, y1), as twoway labels pcbarrow
         # without headlabel (measured, ten labels, all at the first point).
@@ -53545,6 +53572,45 @@ _DASH_AXIS_ZOOM_JS = r"""
 #: test/fixtures/arrowhead_truth.json).  ``mangle()`` replaces it per layer.
 _DASH_ARROW_ANGLE_DEG = 28.64
 
+
+def _dash_arrow_band(msz, barb, ang, lw):
+    """Whether twoway's outline covers the whole of a filled head (D80
+    batch 17): twoway strokes the polygon T-A-B-C (*msz* long at
+    half-angle *ang* radians, B *barb* x cos(*ang*) behind the tip) at
+    twice the line width *lw*, clipped to the polygon, so a band *lw* deep
+    inside its edge is the outline's colour, and the whole head when the
+    polygon is no deeper than that.  Its depth is the distance from line
+    T-A of the point where A's bisector meets the axis, where both of A's
+    edges vanish as the polygon is moved in (a kite, a triangle or a dart
+    alike): economist's p1 head (2.4306 rs, 28.64 degrees, barb 4.8611)
+    1.022 rs against its 1.2 rs line, covered.  True when covered, or
+    when the depth cannot be found (no size, a barb at or ahead of the
+    tip); sizes in one unit.  The judgement does not change with the
+    drawn scale, which multiplies every length."""
+    try:
+        s, b, a, w = float(msz), float(barb), float(ang), float(lw)
+    except (TypeError, ValueError):
+        return True
+    if not all(math.isfinite(v) for v in (s, b, a, w)):
+        return True
+    ca, sa = math.cos(a), math.sin(a)
+    tb = b * ca
+    if not (s > 0 and tb > 0 and sa > 0 and ca > 0):
+        return True
+    # T at the origin, the axis along +x: A = (s ca, s sa), B = (tb, 0).
+    ax, ay = s * ca, s * sa
+    u = (-ca, -sa)
+    lb = math.hypot(tb - ax, ay)
+    if not lb > 0:
+        return True
+    v = ((tb - ax) / lb, -ay / lb)
+    dy = u[1] + v[1]
+    if not dy < 0:
+        return True
+    x = ax - ay * (u[0] + v[0]) / dy
+    return not (x * sa > w)
+
+
 #: WP-31 C1 (DECISIONS D1): the arrowheads of pcarrow, pcbarrow and
 #: pcarrowi as twoway's ``_gr_arrowhead`` draws them (_gr_arrowhead.ado,
 #: arrowhead_simple and arrowhead_barb): in screen pixels, for each row of
@@ -53560,6 +53626,20 @@ _DASH_ARROW_ANGLE_DEG = 28.64
 #: ResizeObserver it installs once, on a resize; before the first render
 #: there is no view and it returns.  A row with a non-finite coordinate
 #: draws no head (_gr_arrowhead.ado exits).  One script for both modes.
+#:
+#: D80 batch 17 (BUGS.md "A filled arrowhead's outline is drawn half
+#: outside the head; twoway strokes it inside"): ``msz`` and ``barb`` are
+#: the page's own px times the drawn scale k (D66), the head glyph's
+#: stroke as the width scale drew it over its width on the page, ``lw0``
+#: (else the plot's ``--dash-k``, else 1), as twoway sizes a head in units
+#: of the picture.  A filled head's stroke is twoway's clipped to the
+#: polygon (twice the line width, the inside half drawn;
+#: arrowhead_scheme_truth.json outline_w_rs): where it shows as a band of
+#: its own colour (``band``, _dash_arrow_band), the polygon is written
+#: moved half the drawn stroke in, so the stroke's outer edge (a miter
+#: join, the glyph's) is the polygon's own -- or whole where that polygon
+#: would turn inside out or a corner's miter is past the canvas's limit of
+#: 10; else the polygon is written whole and the glyph draws no stroke.
 _DASH_ARROW_HEAD_JS = r"""
 const dash_heads = () => {
     // The plot view through the head renderer's own view: the script holds
@@ -53582,11 +53662,84 @@ const dash_heads = () => {
     if (xs_ == null || ys_ == null) return;
     const d = src.data;
     const n = d[x1] ? d[x1].length : 0;
-    const a = Number(ang), b = Number(barb);
+    // D80 batch 17: the drawn scale k (D66), from the head glyph's stroke
+    // as the width scale drew it over its width on the page.
+    let lwd = NaN;
+    try {
+        const v = hr.glyph != null ? hr.glyph.line_width : null;
+        lwd = Number(v !== null && typeof v === "object" ? v.value : v);
+    } catch (e) { lwd = NaN; }
+    const base = typeof lw0 !== "undefined" ? Number(lw0) : NaN;
+    let k = base > 0 && Number.isFinite(lwd) ? lwd / base : NaN;
+    if (!(k > 0)) {
+        let s = NaN;
+        try {
+            s = parseFloat(getComputedStyle(view.el).getPropertyValue("--dash-k"));
+        } catch (e) { s = NaN; }
+        k = Number.isFinite(s) && s > 0 ? s : 1;
+    }
+    const a = Number(ang), b = Number(barb) * k;
+    const sw = Number.isFinite(lwd) && lwd > 0 ? lwd : 0;
+    const BAND = typeof band !== "undefined" && band === true;
     const xs = [], ys = [], row = [];
     // colorvar() (WP-31 C8a): each head's row of the shaft's colour column.
     const ccol = (typeof cc !== "undefined" && cc && d[cc]) ? cc : null;
     const cv = [];
+    // The polygon P moved q px in, each vertex where its moved edges meet
+    // (one between two edges in a line moved along their normal); null
+    // when it turns inside out (an edge reversed, the turn flipped, two
+    // edges crossing) or a convex corner's miter passes 10.
+    const inset = (P, q) => {
+        const m = P.length;
+        let ar = 0;
+        for (let i = 0; i < m; i++) {
+            const p = P[i], r = P[(i + 1) % m];
+            ar += p[0] * r[1] - r[0] * p[1];
+        }
+        if (!(Math.abs(ar) > 0)) return null;
+        const sg = ar > 0 ? 1 : -1, L = [];
+        for (let i = 0; i < m; i++) {
+            const p = P[i], r = P[(i + 1) % m];
+            const ex = r[0] - p[0], ey = r[1] - p[1], l = Math.hypot(ex, ey);
+            if (!(l > 0)) return null;
+            const nx = -sg * ey / l, ny = sg * ex / l;
+            L.push([p[0] + nx * q, p[1] + ny * q, ex, ey, nx, ny]);
+        }
+        const Q = [];
+        for (let i = 0; i < m; i++) {
+            const u = L[(i + m - 1) % m], w = L[i];
+            const den = u[2] * w[3] - u[3] * w[2];
+            const ui = Math.hypot(u[2], u[3]), wi = Math.hypot(w[2], w[3]);
+            if (Math.abs(den) <= 1e-9 * ui * wi) {
+                Q.push([P[i][0] + u[4] * q, P[i][1] + u[5] * q]);
+                continue;
+            }
+            // A convex corner whose miter passes the canvas's 10 is drawn
+            // bevelled: its tip would be cut.
+            if (sg * den > 0) {
+                const c = -(u[2] * w[2] + u[3] * w[3]) / (ui * wi);
+                if (Math.sqrt(Math.max(0, (1 - c) / 2)) < 0.1) return null;
+            }
+            const t = ((w[0] - u[0]) * w[3] - (w[1] - u[1]) * w[2]) / den;
+            Q.push([u[0] + t * u[2], u[1] + t * u[3]]);
+        }
+        let aq = 0;
+        for (let i = 0; i < m; i++) {
+            const p = P[i], r = P[(i + 1) % m], s = Q[i], t = Q[(i + 1) % m];
+            if ((r[0] - p[0]) * (t[0] - s[0]) + (r[1] - p[1]) * (t[1] - s[1]) <= 0) return null;
+            aq += s[0] * t[1] - t[0] * s[1];
+        }
+        if (!(aq * ar > 0)) return null;
+        const o = (p, r, s) => Math.sign((r[0] - p[0]) * (s[1] - p[1]) - (r[1] - p[1]) * (s[0] - p[0]));
+        for (let i = 0; i < m; i++) {
+            for (let j = i + 2; j < m; j++) {
+                if (i === 0 && j === m - 1) continue;
+                const p1 = Q[i], p2 = Q[(i + 1) % m], p3 = Q[j], p4 = Q[(j + 1) % m];
+                if (o(p1, p2, p3) * o(p1, p2, p4) < 0 && o(p3, p4, p1) * o(p3, p4, p2) < 0) return null;
+            }
+        }
+        return Q;
+    };
     const head = (TX, TY, phi, msz, i) => {
         const ax = TX + msz * Math.cos(phi + Math.PI + a);
         const ay = TY + msz * Math.sin(phi + Math.PI + a);
@@ -53599,6 +53752,14 @@ const dash_heads = () => {
             const bb = b * Math.cos(a);
             px = [TX, ax, TX + bb * Math.cos(phi + Math.PI), cx];
             py = [TY, ay, TY + bb * Math.sin(phi + Math.PI), cy];
+            if (BAND && sw > 0) {
+                // twoway's stroke inside the polygon: drawn on the polygon
+                // moved half of it in.
+                const Q = inset(px.map((v, j) => [v, py[j]]), sw / 2);
+                if (Q !== null) {
+                    px = Q.map((q) => q[0]); py = Q.map((q) => q[1]);
+                }
+            }
         }
         xs.push(px.map((v) => xs_.invert(v)));
         ys.push(py.map((v) => ys_.invert(v)));
@@ -53608,7 +53769,7 @@ const dash_heads = () => {
     for (let i = 0; i < n; i++) {
         const X1 = xs_.compute(Number(d[x1][i])), Y1 = ys_.compute(Number(d[y1][i]));
         const X2 = xs_.compute(Number(d[x2][i])), Y2 = ys_.compute(Number(d[y2][i]));
-        const msz = Number(d[hpx] ? d[hpx][i] : NaN);
+        const msz = Number(d[hpx] ? d[hpx][i] : NaN) * k;
         if (![X1, Y1, X2, Y2, msz].every(Number.isFinite)) continue;
         head(X2, Y2, Math.atan2(Y2 - Y1, X2 - X1), msz, i);
         if (Number(ends) === 2) head(X1, Y1, Math.atan2(Y1 - Y2, X1 - X2), msz, i);
@@ -73152,7 +73313,10 @@ def _dash_arrow_head_hooks(models):
     ``inner_height``, once: a layout that moves the frame inside the same
     canvas (the width scale's fonts and spacing, laid out after
     document_ready by the page's layout queue) changes no range and no
-    canvas size.  Both modes call it on the finished layout."""
+    canvas size.  Both modes call it on the finished layout.  D80 batch
+    17: each script's ``lw0`` is its head glyph's stroke width on the
+    finished page, the base the width scale (D66) draws it from, so the
+    script reads the drawn scale from the glyph (set once)."""
     out, seen, cbs, fig_of = [], set(), [], {}
     for root in models or ():
         refs = root.references() if hasattr(root, "references") else ()
@@ -73173,6 +73337,10 @@ def _dash_arrow_head_hooks(models):
     for m in cbs:
         out.append(m)
         hr = (m.args or {}).get("hr")
+        _lw = getattr(getattr(hr, "glyph", None), "line_width", None)
+        if "lw0" not in (m.args or {}) and isinstance(_lw, (int, float)) \
+                and not isinstance(_lw, bool) and math.isfinite(_lw):
+            m.args = dict(m.args, lw0=float(_lw))
         fig = fig_of.get(getattr(hr, "id", None))
         if fig is not None:
             rngs = [fig.x_range, fig.y_range]
@@ -88315,6 +88483,9 @@ class ServerAppBuilder:
                          "_dash_walked", "_dash_refs",
                          # The arrowheads' document_ready hooks (WP-31 C1).
                          "_dash_arrow_head_hooks",
+                         # D80 batch 17: whether a filled head's outline
+                         # covers it.
+                         "_dash_arrow_band",
                          "_dash_by_label_box", "_dash_by_label_rows",
                          # The columns a layer's options name.
                          "_dash_mlabel_names", "_dash_option_columns",
