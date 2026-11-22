@@ -2197,6 +2197,23 @@ _RULE = "* " + "-" * 75
 PROVENANCE_BEGIN = "* BEGIN provenance (WP-17)"
 PROVENANCE_END = "* END provenance (WP-17)"
 
+#: Directives a shipped file carries from a measurement of twoway, not from
+#: Stata's files (S3 batch 17): {scheme: {fixture key: value}}, merged into
+#: the fixture entry update_scheme_file writes from (never into the
+#: fixture), each with an inferred provenance naming the measurement.
+#: economist places its title, subtitle and caption on the whole graph
+#: region, and a scheme that includes economist with `yesno <box>_span no'
+#: on the plot region (test/fixtures/economist_truth.json band B_yalt
+#: against B_keyoff).
+MEASURED_DIRECTIVES = {
+    "economist": {f"{k}_span": "yes" for k in ("title", "subtitle", "caption")},
+}
+MEASURED_RULE = ("measured 21nov2026 by running twoway, not read from "
+                 "Stata's file: economist places the box on the graph "
+                 "region and a scheme that includes economist with the key "
+                 "no on the plot region (band B_yalt, B_keyoff)")
+MEASURED_FILE = "test/fixtures/economist_truth.json"
+
 def _fmt(value) -> str:
     """A fixture value as the token a .scheme directive carries."""
     if isinstance(value, bool):
@@ -2499,6 +2516,13 @@ def expected_directives(e: dict) -> "list[tuple[list[str], list[tuple], bool]]":
         scalar("gridringstyle", "caption_ring", "caption_ring"),
         scalar("gridringstyle", "note_ring", "note_ring"),
     ])
+    # S3 batch 17: span's default for the title, subtitle and caption, from
+    # MEASURED_DIRECTIVES (no fixture entry carries them).
+    group(["The title's, subtitle's and caption's span (S3 batch 17): twoway",
+           "places those with the key yes on the whole graph region, as their",
+           "span suboption does."], [
+        scalar("yesno", f"{k}_span", f"{k}_span")
+        for k in ("title", "subtitle", "caption")])
     # style/markerstyle-p#.style: `set size scheme p#', falling back to the
     # `symbolsize p' above.  Only the `symbolsize p#' keys the chain
     # declares are written (s1manual's p1..p9), so a user's `symbolsize p'
@@ -3002,6 +3026,15 @@ def update_scheme_file(path: str, name: str, e: dict, stata_base: str,
     "provenance": "written" | "updated" | None}`` describing what was
     written; an all-empty result means the file already agreed.
     """
+    measured = MEASURED_DIRECTIVES.get(name) or {}
+    if measured:
+        # S3 batch 17: the scheme's measured directives, with their
+        # provenance (no "directive": it is inferred, not transcribed).
+        prov = dict(e.get("provenance") or {})
+        for k, v in measured.items():
+            prov[k] = {"kind": "inferred", "value": v, "file": MEASURED_FILE,
+                       "rule": MEASURED_RULE}
+        e = dict(e, provenance=prov, **measured)
     created = not os.path.exists(path)
     if created:
         lines = _new_file_header(name, e, stata_base, stamp)

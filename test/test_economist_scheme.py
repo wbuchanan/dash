@@ -785,17 +785,29 @@ class TestTheBandsInset:
     def test_model(self, mode):
         """Each left- or right-placed Title is offset its text box's
         margin at the 4-inch reference (2.2 units under economist, 0.6
-        under s2color); a centred one, one whose padding holds the margin
-        (margin(), box) and the note's box keep no offset."""
-        side = 2.2 * _U
+        under s2color), or, spanned (economist's title, subtitle and
+        caption), carries it on its span item; a centred one, one whose
+        padding holds the margin (margin(), box) and the note's box keep
+        no offset."""
         got = _texts(_sfig(mode, _THREE))
         assert set(got) == set(_KEYS3), got
+        # Flipped (S3 batch 17): economist's `yesno title_span',
+        # `subtitle_span' and `caption_span' are yes (economist_truth.json
+        # band B_yalt against B_keyoff), so the three are spanned and their
+        # margin is on their span item (_dash_title_inset), the Title's own
+        # offset 0 until the span hook sets it; it was the offset.  The
+        # unspanned offset is checked under the keys off
+        # (TestTheSchemesSpan::test_model).
+        items = _span_titles(_sfig(mode, _THREE))
         for k, m in got.items():
-            assert (m.align, m.offset) == ("left", pytest.approx(
-                side, abs=0.01)), (k, m.align, m.offset)
+            assert (m.align, m.offset) == ("left", 0), (k, m.align, m.offset)
+            assert (items[k][3], items[k][6]) == ("left", pytest.approx(
+                2.2)), (k, items.get(k))
+        items = _span_titles(_sfig(mode, _THREE_POS))
         for k, m in _texts(_sfig(mode, _THREE_POS)).items():
-            assert (m.align, m.offset) == ("right", pytest.approx(
-                side, abs=0.01)), (k, m.align, m.offset)
+            assert (m.align, m.offset) == ("right", 0), (k, m.align, m.offset)
+            assert (items[k][3], items[k][6]) == ("right", pytest.approx(
+                2.2)), (k, items.get(k))
         for k, m in _texts(_sfig(mode, _THREE_PC)).items():
             assert (m.align, m.offset) == ("center", 0), k
         for opt in ('"T", margin(zero)', '"T", box'):
@@ -1042,6 +1054,155 @@ def _chrome_texts(mode, go):
         assert len(got[w]["plots"]) == 1, got[w]
         out[w] = dict(got[w]["plots"][0], errors=got[w]["E"])
     return out
+
+
+# ---------------------------------------------------------------------------
+# S3 batch 17: economist's `yesno title_span', `subtitle_span' and
+# `caption_span' place those texts on the whole graph region, as span does
+# ---------------------------------------------------------------------------
+
+#: The three texts beside a left y axis (economist_truth.json B_yalt).
+_THREE_ALT = dict(_THREE, yscale="alt")
+
+
+def _span_titles(fig):
+    """{option: span item} of the figure's title, subtitle and caption
+    Titles that the span hook places."""
+    by_model = {id(m): k for k, m in _texts(fig).items()}
+    out = {}
+    for c in fig.js_property_callbacks.get(
+            "change:" + dr._DASH_SPAN_KEYS[0], []):
+        if getattr(c, "code", None) != dr._DASH_SPAN_JS:
+            continue
+        for it in c.args.get("items", []):
+            if it[1] == "title" and id(it[0]) in by_model:
+                out[by_model[id(it[0])]] = list(it)
+    return out
+
+
+class TestTheSchemesSpan:
+    """economist's `yesno title_span', `subtitle_span' and `caption_span'
+    are yes: twoway places the title, subtitle and caption on the whole
+    graph region, as their span suboption does, and the note on the plot
+    region (economist_truth.json B_yalt, B_pos, B_pc against B_span); with
+    the keys no (a scheme that includes economist, B_keyoff) or nospan
+    (B_nospan) on the plot region.  dash read none of the keys: beside a
+    left y axis its left texts started 40.5 px right of twoway's at 384
+    px."""
+
+    def test_twoways_span(self):
+        """The fixture: beside a left y axis the three texts start their
+        2.2-unit margin in from the graph region's left, as span puts them
+        (B_yalt, B_span), and their margin in from the plot region's left
+        with the keys no or nospan (B_keyoff, B_nospan); placed right they
+        end their margin in from the graph region's right and centred they
+        are centred on the graph (B_pos, B_pc), where the plot region ends
+        and is centred elsewhere; the note's box ends at the plot region's
+        right edge (B_all)."""
+        for name, edge in (("B_yalt", "graph"), ("B_span", "graph"),
+                           ("B_keyoff", "plot"), ("B_nospan", "plot")):
+            c = _BANDS[name]
+            u, gx = _unit(c), c["plotregion"][0]
+            x0 = 3.5 * u if edge == "graph" else gx
+            assert gx - 3.5 * u > 100, (name, c["plotregion"])
+            for k in _KEYS3.values():
+                assert c[k]["anchor"] == "start", (name, k)
+                assert (c[k]["x"] - x0) / u == pytest.approx(
+                    2.2, abs=0.01), (name, k, c[k])
+        c = _BANDS["B_pos"]
+        u, (px, _y, pw, _h) = _unit(c), c["plotregion"]
+        gw = c["graph"][0]
+        assert gw - 3.5 * u - (px + pw) > 100, c["plotregion"]
+        for k in _KEYS3.values():
+            assert c[k]["anchor"] == "end", k
+            assert (gw - 3.5 * u - c[k]["x"]) / u == pytest.approx(
+                2.2, abs=0.01), (k, c[k])
+        c = _BANDS["B_pc"]
+        (px, _y, pw, _h) = c["plotregion"]
+        assert abs(px + pw / 2.0 - c["graph"][0] / 2.0) > 50
+        for k in _KEYS3.values():
+            assert c[k]["anchor"] == "middle", k
+            assert c[k]["x"] == pytest.approx(c["graph"][0] / 2.0, abs=0.1)
+        c = _BANDS["B_all"]
+        nb, (px, _y, pw, _h) = c["note_box"], c["plotregion"]
+        assert nb[0] + nb[2] == pytest.approx(px + pw, abs=0.05)
+
+    def test_scheme_reads_the_keys(self):
+        """SchemeParser.text_span: economist's three keys are yes, and a
+        scheme without them (s2color) has none."""
+        assert dr.SchemeParser("economist").text_span == {
+            "title": True, "subtitle": True, "caption": True}
+        assert dr.SchemeParser("s2color").text_span == {
+            "title": False, "subtitle": False, "caption": False}
+
+    @pytest.mark.parametrize("mode", MODES)
+    def test_model(self, mode, tmp_path, monkeypatch):
+        """Under economist the title, subtitle and caption Titles are
+        placed by the span hook, each with its 2.2-unit margin on its item
+        (left, right or centred as placed), and the note is not; nospan
+        and a scheme with the keys no leave each on the plot region."""
+        got = _span_titles(_sfig(mode, dict(_THREE_ALT, note='"The note"')))
+        assert sorted(got) == sorted(_KEYS3), got
+        for k, it in got.items():
+            assert (it[2], it[3]) == (
+                "below" if k == "caption" else "above", "left"), (k, it)
+            assert it[6] == pytest.approx(2.2), (k, it)
+        for k, it in _span_titles(_sfig(mode, _THREE_POS)).items():
+            assert (it[3], it[6]) == ("right", pytest.approx(2.2)), (k, it)
+        pc = _span_titles(_sfig(mode, _THREE_PC))
+        assert sorted(pc) == sorted(_KEYS3), pc
+        assert {it[3] for it in pc.values()} == {"center"}, pc
+        nospan = {"title": '"T", nospan', "subtitle": '"S", nospan',
+                  "caption": '"C", nospan', "yscale": "alt"}
+        assert _span_titles(_sfig(mode, nospan)) == {}
+        monkeypatch.chdir(tmp_path)
+        (tmp_path / "w17esp.scheme").write_text(
+            "#include economist\nyesno title_span no\n"
+            "yesno subtitle_span no\nyesno caption_span no\n",
+            encoding="utf-8")
+        off = _sfig(mode, _THREE_ALT, scheme="w17esp")
+        assert _span_titles(off) == {}
+        for k, m in _texts(off).items():
+            assert (m.align, m.offset) == ("left", pytest.approx(
+                2.2 * _U, abs=0.01)), (k, m.align, m.offset)
+
+    @pytest.mark.release
+    @pytest.mark.parametrize("mode", MODES)
+    def test_pixels(self, mode):
+        """In Chrome at 384, 600 and 1000 px: beside a left y axis each
+        text starts where twoway's does, its margin in from the graph
+        region's left (B_yalt), within 1 px; placed right it ends where
+        twoway's does (B_pos), centred it is centred where twoway's is
+        (B_pc), and with nospan it starts its margin in from the frame's
+        left (B_nospan).  The canvas's left is the graph margin's inner
+        edge (the page's CSS padding)."""
+        cases = (("B_yalt", _THREE_ALT, "start"), ("B_pos", _THREE_POS, "end"),
+                 ("B_pc", _THREE_PC, "middle"))
+        for case, go, anchor in cases:
+            c = _BANDS[case]
+            m = 3.5 * _unit(c)
+            got = _chrome_texts(mode, go)
+            for w in _WIDTHS:
+                p = got[w]
+                assert p["errors"] == [], (case, w, p)
+                for k, fk in _KEYS3.items():
+                    r = p["texts"][k]
+                    x = {"start": r["x"], "end": r["x"] + r["w"],
+                         "middle": r["x"] + r["w"] / 2.0}[anchor]
+                    assert x == pytest.approx(
+                        _tw_px(c[fk]["x"] - m, w), abs=1.0), (case, w, k, p)
+        c = _BANDS["B_nospan"]
+        got = _chrome_texts(mode, {"title": '"T", nospan',
+                                   "subtitle": '"S", nospan',
+                                   "caption": '"C", nospan',
+                                   "yscale": "alt"})
+        for w in _WIDTHS:
+            p = got[w]
+            assert p["errors"] == [], (w, p)
+            for k, fk in _KEYS3.items():
+                assert p["texts"][k]["x"] - p["frame"][0] == pytest.approx(
+                    _tw_px(c[fk]["x"] - c["plotregion"][0], w), abs=1.0), \
+                    (w, k, p)
 
 
 # ---------------------------------------------------------------------------

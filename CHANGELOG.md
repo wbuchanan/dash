@@ -1564,6 +1564,14 @@ and now matches Stata.
   half its line nearer the labels, 8 px up and 7 px in at scale(1) and
   15 px up and 11 px in at scale(2); it is centred along its axis beside
   the labels, where twoway draws it.
+- Fixed (D80 batch 17): under `economist` the title, subtitle and caption
+  are placed on the whole graph region, as twoway places them: the
+  scheme's `yesno title_span`, `subtitle_span` and `caption_span` are
+  read as `span`'s default, and `nospan` or a scheme with the keys `no`
+  keeps the plot region.  Beside a left y axis (`yscale(alt)`) the left
+  texts started about 40 px right of twoway's at 384 px.  A spanned title
+  moved after its last paint is painted again, so it no longer stays at an
+  earlier layout's place.
 
 ### New in WP-51
 

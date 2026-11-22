@@ -7266,7 +7266,12 @@ plot region, as {cmd:twoway} draws it -- centred on the graph region's
 width, or against its left or right edge by the gap the box keeps from
 the plot region without {cmd:span} -- in the saved page and the served app and
 after a resize; a box beside the plot (2-4 or 8-10 o'clock) keeps its
-place.  On
+place.  The scheme's {cmd:yesno title_span}, {cmd:subtitle_span} and
+{cmd:caption_span} are {cmd:span}'s default for those boxes, and
+{cmd:nospan} undoes them, as {cmd:twoway} draws them: under
+{cmd:economist} the title, subtitle and caption are placed on the whole
+graph and the note on the plot region ({cmd:by()} graphs keep their
+boxes' places).  On
 a {cmd:by()} graph, {cmd:by()}'s own spanned {cmd:title()}, {cmd:note()}
 and {cmd:caption()} are placed on the whole {cmd:by()} graph, and a
 spanned {cmd:title()} or {cmd:note()} given outside {cmd:by()}, which is
@@ -8220,10 +8225,11 @@ the scheme turns off, say -- {cmd:dash} draws nothing.  The scheme sets:
     {cmd:body}): under {cmd:s2color} the title and subtitle are centred
     above the plot and the note and caption at the left below it, the note
     nearer the plot; under {cmd:economist} the title, subtitle and caption
-    are at the left, each its box's margin in from the plot region's left
-    edge (2.2% of the graph's smaller side; the subtitle has no margin
-    above it), and the note sits in its box in the title's band, at the
-    top right.  Clock positions 2 to 4 and 8 to 10, which only a scheme
+    are at the left, each its box's margin in from the graph region's left
+    edge, spanned as its {cmd:yesno title_span}, {cmd:subtitle_span} and
+    {cmd:caption_span} ask (2.2% of the graph's smaller side; the subtitle
+    has no margin above it), and the note sits in its box in the title's
+    band, at the top right.  Clock positions 2 to 4 and 8 to 10, which only a scheme
     of your own can ask for, put the title, subtitle, note and caption beside the plot, where a
     box's own position at that clock puts it
     ({cmd:clockdir title_position 3} draws the title at 3 o'clock, right

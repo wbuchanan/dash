@@ -13770,6 +13770,14 @@ class SchemeParser:
             k: self._bounded_int(f"gridringstyle {k}_ring", d, 0, 9, "ring")
             for k, d in (("title", 7), ("subtitle", 6), ("caption", 5),
                          ("note", 4))}
+        # S3 batch 17: `yesno title_span', `subtitle_span' and
+        # `caption_span', span's default for those boxes (economist's are
+        # yes: twoway places its three on the graph region, its note on
+        # the plot region; economist_truth.json band B_yalt, B_keyoff).
+        # Absent or unreadable is no.
+        self.text_span: dict = {
+            k: self._yesno(f"yesno {k}_span", False)
+            for k in ("title", "subtitle", "caption")}
         # The edge titles' text boxes (WP-31 D2): `textboxstyle t1title'
         # .. `r2title' (s2color: subheading for the 1 titles, body for the
         # 2 titles).  b2title reads `textboxstyle b1title', as twoway's
@@ -45569,6 +45577,7 @@ const at = (key, lo, len, size, mg) =>
   (key === "left" || key === "top") ? lo + mg
   : (key === "right" || key === "bottom") ? lo + len - mg - size
   : lo + (len - size) / 2;
+let retitled = false;
 for (const it of items) {
   const m = it[0], kind = it[1], side = it[2], place = it[3];
   if (kind === "bylabel") {
@@ -45888,9 +45897,21 @@ for (const it of items) {
       offset = (g.L + g.R - tw) / 2 - pb.left;
     }
     offset = Math.round(offset);
-    if (m.align !== align) { m.align = align; }
-    if (m.offset !== offset) { m.offset = offset; }
+    if (m.align !== align) { m.align = align; retitled = true; }
+    if (m.offset !== offset) { m.offset = offset; retitled = true; }
   }
+}
+// S3 batch 17: a Title moved here is painted again on the next tick, past
+// the throttle.  Set inside the plot's layout, its last paint could be the
+// one before the move (measured in headless Chrome, saved and served, at
+// 384, 600 and 1000 px, title(, span) beside a left y axis: the model's
+// offset -33, -53 or -88, its text drawn where an earlier layout's offset
+// put it, 3 to 66 px off, in 24 of 72 texts without this, 16 of 72 with
+// request_paint() and none of 120 with repaint()).
+if (retitled) {
+  setTimeout(() => {
+    try { pv.repaint(); } catch (e) { /* painted next time */ }
+  }, 0);
 }
 """)
 
@@ -46006,7 +46027,8 @@ def _dash_span_move(fig, old, new):
     cb.args = dict(cb.args, items=items)
 
 
-def _dash_textbox_span(fig, model, opts, side, clock=12):
+def _dash_textbox_span(fig, model, opts, side, clock=12, key=None,
+                       scheme=None):
     """title(), subtitle(), note() and caption() with span (WP-32): a box
     above or below the plot is placed on the whole graph, as twoway places
     it, through :func:`_dash_span`; without span nothing.  span beside
@@ -46014,9 +46036,24 @@ def _dash_textbox_span(fig, model, opts, side, clock=12):
     A box twoway draws beside the plot (*clock* 2-4 or 8-10), which dash
     draws on the nearer horizontal side (:func:`_dash_textbox_place`),
     keeps its place: twoway's span moves it along the plot's height only
-    (BUGS.md "A spanned title is placed on the plot region")."""
+    (BUGS.md "A spanned title is placed on the plot region").
+
+    S3 batch 17: without span or nospan, the *scheme*'s ``yesno
+    <key>_span`` for box *key* (title, subtitle or caption;
+    :attr:`SchemeParser.text_span`) is the default, as twoway draws it
+    (economist_truth.json band: economist's three yes, B_yalt; no,
+    B_keyoff; nospan, B_nospan).  by() graphs and their chrome cells,
+    not measured, keep their place."""
     o = opts or {}
-    if ("span" in o and side in ("above", "below")
+    span = "span" in o
+    if not span and "nospan" not in o and key is not None:
+        if scheme is None:
+            scheme = getattr(fig, "_dash_scheme", None)
+        span = (bool((getattr(scheme, "text_span", None) or {}).get(key))
+                and not getattr(fig, "_dash_by_graph", False)
+                and not str(getattr(fig, "name", "") or "").startswith(
+                    "dash_by"))
+    if (span and side in ("above", "below")
             and clock not in (2, 3, 4, 8, 9, 10)):
         _dash_span(fig, model, "title", side,
                    str(getattr(model, "align", "") or "left"),
@@ -67295,6 +67332,11 @@ def _dash_figure_title(fig, graph_opts, seen=None, key="", scheme=None):
     _t_side = scheme is not None and getattr(
         scheme, "text_clock", {}).get("title") in (2, 3, 4, 8, 9, 10)
     if not _t_text or not (_t_opts or _t_side):
+        if _t_text:
+            # S3 batch 17: the scheme's `yesno title_span' still places it.
+            _dash_textbox_span(fig, fig.title, _t_opts,
+                               getattr(fig, "title_location", None)
+                               or "above", key="title", scheme=scheme)
         return
     t = fig.title
     # A turned or fixed box leaves Bokeh's title slot too (WP-43 LT-18).
@@ -67318,7 +67360,8 @@ def _dash_figure_title(fig, graph_opts, seen=None, key="", scheme=None):
     # placement() moves the box along its band (WP-43 LT-16).
     t.align = _dash_textbox_place_align(_t_opts, t.align)
     _dash_textbox_span(fig, t, _t_opts,
-                       getattr(fig, "title_location", None) or "above")
+                       getattr(fig, "title_location", None) or "above",
+                       key="title", scheme=scheme)
 
 
 def _dash_style_axis_titles(fig, graph_opts, seen=None, key=""):
@@ -68811,7 +68854,7 @@ def _dash_textbox_draw(fig, key, text, opts, scheme, place, *,
                             base_color=base_color)
         _dash_textbox_insert(fig, place["side"], m, place["ring"])
         _dash_textbox_span(fig, m, opts, place["side"],
-                           place.get("clock", 12))
+                           place.get("clock", 12), key=key, scheme=scheme)
     return m
 
 
