@@ -8372,13 +8372,16 @@ and of {cmd:plotregionstyle twoway}; under {cmd:by()}
 {cmd:bygraphstyle bygraph}'s first; and the keys each shipped graphstyle,
 plotregionstyle, areastyle, linestyle and shadestyle a line names reads.
 With a {cmd:numstyle pcycle} above 0 {cmd:twoway} reads on past the plot
-region -- each plot's {cmd:pstyle}, each axis's title and style, the
-legend -- and stops {cmd:option plotregion1 not allowed}, r(198); dash
-prints those notes for the graph's plots and refuses it too, and draws a
-graph whose plots are restyled by {cmd:recast()}, {cmd:p()} or a
-{cmd:pstyle()} other than {cmd:p}{it:#} or {cmd:ci}, where {cmd:twoway}
-would read styles dash has not measured, as it does such a file in
-{cmd:dash build}'s and {cmd:dash serve}'s {cmd:scheme()}.  Under
+region -- each plot's {cmd:pstyle} (that of the type {cmd:recast()} draws,
+and the style {cmd:pstyle()} or {cmd:p()} names), each axis's title and
+style, the legend -- and stops {cmd:option plotregion1 not allowed},
+r(198); dash prints those notes for the graph's plots and refuses it too,
+and in {cmd:dash build}'s and {cmd:dash serve}'s {cmd:scheme()} and
+{cmd:c(scheme)} prints those of the page's first graph drawn in that
+scheme, one with no {cmd:scheme()} of its own.  dash draws a graph whose
+ci fit, histogram or contour is restyled by {cmd:recast()},
+{cmd:pstyle()} or {cmd:p()}, or whose file names a style file of yours,
+where {cmd:twoway} would read styles dash has not measured.  Under
 {cmd:set scheme}, a graph in the scheme {cmd:twoway} loaded last (Stata
 keeps its name in {cmd:.__SCHEME.scheme_name}) prints only the keys it
 looks up, the styles it built being kept; dash reads that name at each

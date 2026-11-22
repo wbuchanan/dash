@@ -1594,6 +1594,14 @@ and now matches Stata.
   an open head 28.64 degrees wide; it now has the style's barb and angle as
   twoway measures them, so `mstyle(ci)` draws no head, as twoway draws none,
   and `mstyle(p1box)` a filled one.
+- Partly fixed (D80 batch 18): a scheme file of yours that twoway refuses
+  past the plot region is refused in twoway's lines by `dash build`'s and
+  `dash serve`'s `scheme()` and `c(scheme)`, for the page's first graph
+  drawn in it, and on a graph restyled by `recast()`, `p()` or any
+  `pstyle()`, or whose file names a markerstyle, ticksetstyle,
+  clegendstyle or another shipped style a drawn plot type reaches (they
+  were drawn); dash still loads no scheme as twoway does, and does not read
+  a style file of yours.
 
 ### New in WP-51
 

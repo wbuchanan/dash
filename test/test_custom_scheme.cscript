@@ -115,7 +115,11 @@
 *!          the scheme twoway loaded last: twoway and dash are run on each
 *!          and dash prints twoway's lines and rc word for word
 *!          (marker_fidelity_truth.json S14*)
-*!   S3B18-sch5-2  S3 batch 18 (D80): recast(), p() and a pstyle() other than p# or ci past
+*!   S3B18-sch5-1  S3 batch 18 (D80): dash build's and dash serve's
+*!          scheme() and c(scheme) of a file twoway refuses past the plot
+*!          region print the lines twoway prints for the page's first graph
+*!          drawn in it (none of its own scheme()), and r(198)
+*!   S3B18-sch5-2  recast(), p() and a pstyle() other than p# or ci past
 *!          the plot region: twoway's lines and rc (S18R_*, S18Q_*, S18Y_*)
 *!   S3B18-sch5-3  a file resolving a style of each class a drawn plot
 *!          type reaches past the plot region: twoway's lines and rc (S18_*)
@@ -1196,6 +1200,11 @@ capture erase "`tl'"
 capture erase "`dl'"
 _cs_done SP-11 "past the plot region, a shipped style's keys, by() and a kept scheme: dash prints twoway's lines and rc"
 
+// S3B18-sch5-1 (S3 batch 18, D80): dash build's and dash serve's scheme(),
+// and their c(scheme), of a file twoway refuses past the plot region are
+// refused in the lines twoway prints for the page's first graph drawn in
+// that scheme, one with no scheme() of its own (marker_fidelity_truth.json
+// S14T_*): dash runs first, then twoway on that graph, every line compared.
 local sch5_G "graphstyle graph default"
 local sch5_P "numstyle pcycle 15"
 file open `spfh' using "`cs_dir'/scheme-sch5t.scheme", write text replace
@@ -1203,6 +1212,47 @@ file write `spfh' "`sch5_G'" _n "`sch5_P'" _n
 file close `spfh'
 local tl "`c(tmpdir)'dash_cs_sch5t.log"
 local dl "`c(tmpdir)'dash_cs_sch5d.log"
+// case: the graphs registered (^ between two), twoway's graph, dash's route
+local sch5_b "dash build, saving(b.html) scheme(sch5t) replace"
+local sch5_c `""scatter mpg weight, name(g)|scatter mpg weight|`sch5_b'""'
+local sch5_c `"`sch5_c' "line mpg weight, sort by(foreign) name(g)|line mpg weight, sort by(foreign)|`sch5_b'""'
+local sch5_c `"`sch5_c' "scatter mpg weight, scheme(s1color) name(g1)^scatter price weight, name(g2)|scatter price weight|`sch5_b'""'
+local sch5_c `"`sch5_c' "histogram mpg, name(g)|histogram mpg|_dash_serve_spec, specpath(sch5s.json) datapath(sch5d.json) scheme(sch5t)""'
+foreach sch5_one of local sch5_c {
+    gettoken sch5_reg sch5_rest : sch5_one, parse("|")
+    gettoken sch5_bar sch5_rest : sch5_rest, parse("|")
+    gettoken sch5_tw sch5_rest : sch5_rest, parse("|")
+    gettoken sch5_bar sch5_main : sch5_rest, parse("|")
+    capture dash clear
+    while `"`sch5_reg'"' != "" {
+        gettoken sch5_r1 sch5_reg : sch5_reg, parse("^")
+        if `"`sch5_r1'"' != "^" quietly dash `sch5_r1'
+    }
+    _cs10_run "`dl'" `"`sch5_main'"'
+    local rc = r(rc)
+    local sch5_tc `"`sch5_tw',"'
+    if strpos(`"`sch5_tw'"', ",") local sch5_tc `"`sch5_tw'"'
+    _cs10_run "`tl'" `"twoway `sch5_tc' scheme(sch5t)"'
+    local trc = r(rc)
+    mata: _cs10_same(st_local("tl"), st_local("dl"))
+    _cs_expect S3B18-sch5-1 "(`trc' == 198 & `rc' == 198)" "`sch5_main' over `sch5_tw': twoway rc `trc', dash rc `rc' (expected 198)"
+    _cs_expect S3B18-sch5-1 `"(`"`_cs10_d'"' == "")"' "`sch5_main' over `sch5_tw': `_cs10_d'"
+}
+// c(scheme) under a build with neither scheme() nor theme(): the graph
+// registered in s2color is drawn in the page's sch5t
+capture dash clear
+quietly dash scatter mpg weight, name(g)
+set scheme sch5t
+_cs10_run "`dl'" `"dash build, saving(b.html) replace"'
+local rc = r(rc)
+_cs10_run "`tl'" `"twoway scatter mpg weight"'
+local trc = r(rc)
+set scheme s2color
+mata: _cs10_same(st_local("tl"), st_local("dl"))
+_cs_expect S3B18-sch5-1 "(`trc' == 198 & `rc' == 198)" "dash build under set scheme sch5t: twoway rc `trc', dash rc `rc' (expected 198)"
+_cs_expect S3B18-sch5-1 `"(`"`_cs10_d'"' == "")"' "dash build under set scheme sch5t: `_cs10_d'"
+capture dash clear
+_cs_done S3B18-sch5-1 "dash build's and dash serve's scheme() and c(scheme) past the plot region: the first graph's lines and rc, as twoway prints them"
 
 // S3B18-sch5-2 (S3 batch 18, D80): recast(), p() and a pstyle() other
 // than p# or ci past the plot region (marker_fidelity_truth.json S18R_*,

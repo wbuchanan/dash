@@ -7920,7 +7920,7 @@ void _dash_item_globals(string scalar nm, string scalar out_macro)
 
     fld = _dash_kpi_fields()
     own = ("dash_json_" + nm, "dash_spec_" + nm, "dash_tu_" + nm,
-           "dash_frm_" + nm, "dash_kpi_" + nm)
+           "dash_frm_" + nm, "dash_kpi_" + nm, "dash_sch_" + nm)
     // An image panel's marker and fields (WP-33 33-06).
     own = own, ("dash_img_" + nm, "dash_img_" + nm + "__pth",
                 "dash_img_" + nm + "__cap", "dash_img_" + nm + "__alt",

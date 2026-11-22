@@ -10761,6 +10761,7 @@ program define _dash_plot
     // (_dash_scheme_check; dash_parse.mata _dash_sch_tail).
     global dash__sch_segs ""
     global dash__sch_defer ""
+    global dash__sch_reg ""
 
     // ---- UTF-8 safety check ----
     // The command is read by value, here and at every command's gate: put
@@ -11578,6 +11579,14 @@ program define _dash_plot
         _dash_session_scheme_check
     }
     global dash__sch_segs ""
+    // S3 batch 18 (D80): a graph with no scheme() of its own is drawn in
+    // the page's, dash build's and dash serve's scheme() or c(scheme):
+    // _dash_register_graph keeps its plots (dash_sch_<name>) for their
+    // scheme check past the plot region (_dash_prepare_spec).
+    local _g_schreg ""
+    if !`: length local g_scheme' {
+        mata: st_local("_g_schreg", (st_local("g_by") != "" ? "by" : "-") + st_local("_g_sch"))
+    }
     // WP-30 P1.18a: the bounds twoway checks when it draws, on the merged
     // options, in its order (y1, x1, y2, x2; the scale's lwidth() before
     // a label's or tick's angle()): an angle() outside -360..360 and a
@@ -12100,6 +12109,7 @@ program define _dash_plot
         mata: st_strscalar(st_local("_rg_name"), st_local("graph_name"))
         mata: st_strscalar(st_local("_rg_json"), st_local("graph_json"))
         mata: st_strscalar(st_local("_rg_spec"), st_local("0"))
+        mata: st_global("dash__sch_reg", st_local("_g_schreg"))
         _dash_register_graph `_rg_name' `_rg_json' `_rg_spec' `_fp_sc'
     }
     else {
@@ -14182,6 +14192,10 @@ program define _dash_register_graph
     mata: st_local("name", st_strscalar(st_local("name_sc")))
     mata: st_local("json_spec", st_strscalar(st_local("json_sc")))
     mata: st_local("raw_spec", st_strscalar(st_local("spec_sc")))
+    // S3 batch 18 (D80): the graph's plots for the page's scheme check
+    // (_dash_plot), taken at once so a refused name leaves none behind.
+    mata: st_local("_sch_reg", st_global("dash__sch_reg"))
+    global dash__sch_reg ""
 
     // Split off a ", replace" sub-option BEFORE validating the name.  Stata's
     // name(string) captures the whole of "g1, replace", which then failed the
@@ -14336,6 +14350,11 @@ program define _dash_register_graph
     // draws it from there, as twoway draws from the current frame.
     // dash_frm_<name> is 9 + 22 characters, within a global's 32.
     mata: st_global("dash_frm_" + st_local("name"), c("frame"))
+    // S3 batch 18 (D80): the graph's plots when it is drawn in the page's
+    // scheme (_dash_plot; "" for a graph with a scheme() of its own), for
+    // dash build's and dash serve's scheme check (_dash_prepare_spec).
+    // dash_sch_<name> is 9 + 22 characters, within a global's 32.
+    mata: st_global("dash_sch_" + st_local("name"), st_local("_sch_reg"))
 
     // Update registry
     if `already' == 0 {
@@ -15019,6 +15038,7 @@ program define _dash_clear
     capture macro drop dash_fpts_*
     capture macro drop dash_tu_*
     capture macro drop dash_frm_*
+    capture macro drop dash_sch_*
 
     capture macro drop dash_graph_registry
     // Leading-underscore globals, if any command ever sets one.
@@ -16115,14 +16135,23 @@ program define _dash_prepare_spec, rclass
         local theme `"`macval(_dash_vnorm)'"'
     }
     local _slen : length local scheme
-    // S3 batch 14 (D80): a page has no graph's plots for the scheme check.
+    // S3 batch 18 (D80): the page's scheme is checked on the first graph
+    // it draws in it, one with no scheme() of its own (dash_sch_<name>,
+    // kept by _dash_register_graph), as twoway would draw that graph in
+    // it first: its by() and plots for what twoway reads past the plot
+    // region (_dash_scheme_check).  A page with no such graph has none.
     global dash__sch_segs ""
+    foreach _sg of global dash_graph_registry {
+        mata: st_global("dash__sch_segs", st_global("dash_sch_" + st_local("_sg")))
+        if `"${dash__sch_segs}"' != "" continue, break
+    }
     if `_slen' > 0 {
         _dash_validate_value "`cmdname'" "scheme" "scheme,strict" `"`macval(scheme)'"' ""
     }
     // S3 batch 8 (D80): with neither scheme() nor theme() the page is
     // drawn in c(scheme), refused as a graph in it is.
     else if !`_tlen' _dash_session_scheme_check
+    global dash__sch_segs ""
 
     // ---- validate link() names ----
     // Read by value, word by word as the renderer reads them, in Mata
