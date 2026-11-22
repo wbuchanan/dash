@@ -952,6 +952,8 @@ FUNCTIONS = {
  '_dash_reset_notes': 'test/test_option_validation.py::TestOneNotePerOptionPerRender::test_the_helper_dedups_until_reset',
  '_dash_note_place': 'test/test_note_repeat.py::TestRepeat::test_twoways_count',
  '_dash_by_notes': 'test/test_note_repeat.py::TestParse::test_twoways_count',
+'_dash_note_hold': 'test/test_note_repeat.py::TestDrawnOrder::test_one_graph',
+'_dash_note_release': 'test/test_note_repeat.py::TestDrawnOrder::test_each_by_panel',
  '_dash_note_folds': 'test/test_note_class.py::TestColourPlaces::test_a_folded_option_is_its_source',
  '_dash_textbox_colour_notes': 'test/test_note_count.py::TestTextBoxColours::test_each_text_box_its_own_key',
  '_dash_save_filename': 'test/test_toolbar.py::TestSaveFilename::test_a_huge_name_is_refused_without_being_scanned',
@@ -1565,6 +1567,7 @@ FUNCTIONS = {
  '_dash_scheme_dirs_of': 'test/test_scheme_lookup.py::TestTheGuards::test_scheme_dirs_input_is_bounded',
  'app:_dash_graph_scheme': 'test/test_scheme_lookup.py::TestPerGraphSchemes::test_each_graph_is_drawn_in_its_own_scheme',
  'app:_dash_under_graph_scheme': 'test/test_scheme_lookup.py::TestPerGraphSchemes::test_the_served_move_keeps_each_graphs_scheme',
+ 'app:_dash_under_graph_scheme_1': 'test/test_scheme_lookup.py::TestPerGraphSchemes::test_the_served_move_keeps_each_graphs_scheme',
  # WP-30 S35 (P1.23a): Date positions on every axis (P1.23 part a)
  'GlyphMapper._axis_kind': 'test/test_date_axis_residuals.py::TestTheUnitRule::test_axis_kind_reads_the_layers_axis',
  'GlyphMapper._base_in_axis_units': 'test/test_date_axis_residuals.py::TestABaseOnADateAxis::test_the_base_reader',

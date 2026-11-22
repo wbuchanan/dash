@@ -1277,6 +1277,138 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w49_run' {
     _w49_done S3B16-ord-1 "`q16ord_n' commands print their parse-time notes in twoway's order, each y and each title round in turn"
 
     // ------------------------------------------------------------
+    // S3B18-ord5-1 (D80 batch 18, BUGS.md "Within a graph dash prints its
+    // notes in another order than twoway"): the notes dash prints as it
+    // draws -- lalign()'s alignstroke pair, a title's size() -- come among
+    // the ones it reads as it parses, in twoway's order: each y's after its
+    // recast() pair, the plots' before the legend's and the titles', a
+    // title's size() in the second round after its position(); ring() is
+    // refused after its title's position() in the second round; cmissing()
+    // after every y's pair (note_repeat_truth.json order one|connect_lalign,
+    // two_y, all, titles, titles_refused, parse_cmissing,
+    // by2|connect_lalign, all, two_plots).  The one-line form (saving())
+    // prints twoway's lines, line for line, its message too.  A graph given
+    // name() prints the notes read from the command when defined, in
+    // twoway's order, and the drawn ones at dash build, server, in
+    // twoway's order among themselves.
+    // ------------------------------------------------------------
+    local q18ord5_ls = c(linesize)
+    set linesize 255
+    local q18ord5_n 0
+    local q18ord5_log "`w49_work'/s3b18_ord5.log"
+    sysuse auto, clear
+    foreach q18ord5 in ///
+        `"scatter mpg weight, connect(bogus) lalign(bogus)"' ///
+        `"scatter mpg trunk weight, recast(bogus) lalign(bogus) connect(bogus bogus) mlabalignment(bogus)"' ///
+        `"scatter mpg weight, legend(ring(x)) title(T, position(13)) connect(bogus) mlabalignment(bogus) recast(bogus) lalign(bogus) note(N, size(bogus))"' ///
+        `"scatter mpg weight, legend(position(13) ring(x)) title(T, orientation(bogus) position(13)) subtitle(S, position(14)) lalign(bogus)"' ///
+        `"scatter mpg weight, title(T, position(13)) subtitle(S, position(14) ring(x))"' ///
+        `"scatter mpg trunk weight, cmissing(bogus bogus) connect(bogus bogus) recast(bogus)"' ///
+        `"scatter mpg weight, by(foreign) connect(bogus) lalign(bogus)"' ///
+        `"scatter mpg weight, by(foreign) legend(ring(x)) title(T, position(13)) connect(bogus) mlabalignment(bogus) recast(bogus) lalign(bogus) note(N, size(bogus))"' ///
+        `"(scatter mpg weight, connect(bogus)) (scatter trunk weight, recast(bogus) lalign(bogus)), by(foreign) title(T, position(13))"' {
+        local ++q18ord5_n
+        local q18ord5_rc 0
+        foreach q18ord5_p in twoway dash define build {
+            if "`q18ord5_p'" == "build" & `q18ord5_rc' continue
+            capture erase "`q18ord5_log'"
+            quietly log using "`q18ord5_log'", text replace name(_q18ord5)
+            // Drawn, as the fixture's extract draws it: nodraw leaves out
+            // cmissing()'s refusal.
+            if "`q18ord5_p'" == "twoway" capture noisily twoway `q18ord5' name(q18ord5tw, replace)
+            else if "`q18ord5_p'" == "dash" capture noisily dash `q18ord5' saving("`w49_work'/s3b18_ord5.html", replace)
+            else if "`q18ord5_p'" == "define" capture noisily dash `q18ord5' name(s3b18ord5)
+            else capture noisily dash build, saving("`w49_work'/s3b18_ord5.py", replace) server
+            local q18ord5_rc = _rc
+            quietly log close _q18ord5
+            capture graph drop q18ord5tw
+            if "`q18ord5_p'" != "define" capture dash clear
+            mata: _q18ord5_l = strtrim(cat(st_local("q18ord5_log")))
+            mata: _q18ord5_l = select(_q18ord5_l, substr(_q18ord5_l, 1, 6) :== "(note:" :| _q18ord5_l :== "option ring() incorrectly specified" :| _q18ord5_l :== "not allowed")
+            mata: _q18ord5_d = strpos(_q18ord5_l, "class alignstroke,") :| strpos(_q18ord5_l, "class gsize,")
+            if "`q18ord5_p'" == "twoway" {
+                mata: _q18ord5_tw = _q18ord5_l
+                mata: _q18ord5_twd = _q18ord5_d
+                local q18ord5_trc `q18ord5_rc'
+                mata: st_local("q18ord5_k", strofreal(rows(_q18ord5_tw)))
+                continue
+            }
+            // The one-line form: twoway's lines.  Defined, without by():
+            // twoway's lines but the drawn ones; built: the drawn ones.
+            // Under by() a later panel's copies print at the build, before
+            // its drawn ones (BUGS.md), so there defined and built
+            // together are twoway's lines, in some order.
+            local q18ord5_by = strpos(`"`q18ord5'"', "by(") > 0
+            if "`q18ord5_p'" == "dash" mata: _q18ord5_w = _q18ord5_tw
+            else if "`q18ord5_p'" == "define" mata: _q18ord5_w = (any(!_q18ord5_twd) ? select(_q18ord5_tw, !_q18ord5_twd) : J(0, 1, ""))
+            else mata: _q18ord5_w = (any(_q18ord5_twd) ? select(_q18ord5_tw, _q18ord5_twd) : J(0, 1, ""))
+            if "`q18ord5_p'" == "define" mata: _q18ord5_def = _q18ord5_l
+            if `q18ord5_by' & "`q18ord5_p'" == "define" {
+                local q18ord5_rc0 `q18ord5_rc'
+                continue
+            }
+            if `q18ord5_by' & "`q18ord5_p'" == "build" {
+                mata: _q18ord5_l = sort(_q18ord5_def \ _q18ord5_l, 1)
+                mata: _q18ord5_w = sort(_q18ord5_tw, 1)
+                local q18ord5_rc = max(`q18ord5_rc', `q18ord5_rc0')
+            }
+            mata: st_local("q18ord5_m", strofreal(rows(_q18ord5_l)))
+            mata: st_local("q18ord5_wk", strofreal(rows(_q18ord5_w)))
+            local q18ord5_ok 0
+            if `q18ord5_m' == `q18ord5_wk' {
+                if `q18ord5_m' == 0 local q18ord5_ok 1
+                else mata: st_local("q18ord5_ok", strofreal(_q18ord5_l == _q18ord5_w))
+            }
+            local q18ord5_wrc = cond("`q18ord5_p'" == "build", 0, `q18ord5_trc')
+            _w49_expect S3B18-ord5-1 "(`q18ord5_rc' == `q18ord5_wrc' & `q18ord5_ok')" `"`q18ord5_p' `q18ord5': r(`q18ord5_rc') (twoway r(`q18ord5_trc')), `q18ord5_m' lines (twoway's `q18ord5_wk'), in twoway's order `q18ord5_ok'"'
+        }
+        capture dash clear
+    }
+    // The helpers by name: the one-line form's hold keys each note by its
+    // section, plot and stretch key, a stretch's end puts later notes
+    // behind it, and the JSON is sorted; a text the renderer would not
+    // print as dash.ado does prints at once; _dash_pn_cut prints the notes
+    // before a refusal's place and drops the rest.
+    mata: st_local("q18ord5_x", _dash_panel_notes_json("clear"))
+    mata: _dash_pn_graph()
+    mata: _dash_pn_sec(1, 2)
+    mata: _dash_pn_at(1, 3, 0)
+    mata: _dash_panel_note("panel", "dash: s3b18 ord5 c", "", "")
+    mata: _dash_pn_sec(1, 1)
+    mata: _dash_pn_at(1, 1, 0)
+    mata: _dash_panel_note("panel", "dash: s3b18 ord5 a", "", "")
+    mata: _dash_pn_end()
+    mata: _dash_note("dash: s3b18 ord5 z", "", "")
+    mata: _dash_pn_sec(3, 0)
+    mata: _dash_pn_at(1, 12, 1)
+    mata: _dash_panel_note("panel", "named style s3b18 not found in class clockdir, default attributes used", "", "")
+    mata: st_local("q18ord5_j1", strofreal(_dash_pn_ong() == 1 & _dash_pn_prefix() == (3, 0)))
+    mata: st_local("q18ord5_js", _dash_pn_json())
+    mata: st_local("q18ord5_j2", strofreal(st_local("q18ord5_js") == "[1,1,1,1,0," + char(34) + "panel" + char(34) + "," + char(34) + "dash: s3b18 ord5 a" + char(34) + "],[1,1,1000000000,0,0," + char(34) + "note" + char(34) + "," + char(34) + "dash: s3b18 ord5 z" + char(34) + "],[1,2,1,3,0," + char(34) + "panel" + char(34) + "," + char(34) + "dash: s3b18 ord5 c" + char(34) + "],[3,0,1,12,1," + char(34) + "panel" + char(34) + "," + char(34) + "named style s3b18 not found in class clockdir, default attributes used" + char(34) + "]"))
+    mata: st_local("q18ord5_j3", strofreal(_dash_pn_ong() == 0 & _dash_panel_notes_json("panel") == ""))
+    mata: _dash_pn_drop()
+    mata: _dash_pn_start()
+    mata: _dash_pn_sec(3, 0)
+    mata: _dash_pn_at(2, 12, 1)
+    mata: _dash_panel_note("panel", "dash: s3b18 ord5 t2", "", "")
+    mata: _dash_pn_at(1, 11, 1)
+    mata: _dash_panel_note("panel", "dash: s3b18 ord5 s1", "", "")
+    mata: _dash_pn_at(2, 11, 1)
+    mata: _dash_panel_note("panel", "dash: s3b18 ord5 s2", "", "")
+    mata: _dash_pn_cut(2, 11, 2)
+    mata: st_local("q18ord5_j4", strofreal(_dash_panel_notes_json("panel") == char(34) + "dash: s3b18 ord5 s1" + char(34) + "," + char(34) + "dash: s3b18 ord5 s2" + char(34)))
+    // A text the renderer would not print as dash.ado does prints the
+    // held ones first, then itself, and ends the hold.
+    mata: _dash_pn_graph()
+    mata: _dash_panel_note("panel", "dash: s3b18 ord5 h", "", "")
+    mata: st_local("q18ord5_j6", strofreal(_dash_pn_held("note", "s3b18 ord5 x") == 0 & _dash_pn_ong() == 0 & _dash_panel_notes_json("panel") == char(34) + "dash: s3b18 ord5 h" + char(34)))
+    mata: st_local("q18ord5_j5", strofreal(_dash_pn_replay("dash: x") & _dash_pn_replay("yesno not found in scheme, default attributes used") & _dash_pn_replay("1 not an integer, option order() ignored") & !_dash_pn_replay("l1title() sub-option(s) not implemented")))
+    _w49_expect S3B18-ord5-1 "(`q18ord5_j1' & `q18ord5_j2' & `q18ord5_j3' & `q18ord5_j4' & `q18ord5_j5' & `q18ord5_j6')" "_dash_pn_graph .. _dash_pn_json: held `q18ord5_j1', sorted `q18ord5_j2', handed over `q18ord5_j3', cut `q18ord5_j4', replayed `q18ord5_j5', ended by a text not replayed `q18ord5_j6'"
+    capture mata: mata drop _q18ord5_l _q18ord5_tw _q18ord5_d _q18ord5_twd _q18ord5_w _q18ord5_def
+    set linesize `q18ord5_ls'
+    _w49_done S3B18-ord5-1 "`q18ord5_n' commands print twoway's notes in twoway's order on the one-line form, the drawn ones among the rest"
+
+    // ------------------------------------------------------------
     // Q4902-8 (WP-49 basic:PT-12 follow-up): an option of the silent
     // table is taken in silence only at a value twoway takes in silence.
     // Each command runs beside twoway: where twoway prints a note (a

@@ -147,6 +147,28 @@
 *!       Print the held notes sorted by key (sorted 1) or as raised (0),
 *!       and stop holding.
 *!
+*!   _dash_pn_graph()
+*!       The one-line form's hold (D80 batch 18): every note of the graph
+*!       held under (section, plot, a, b, c) for the renderer, which prints
+*!       them among the notes it draws.
+*!
+*!   _dash_pn_sec(s, p)
+*!       The section and plot the notes held next are keyed by.
+*!
+*!   _dash_pn_end()
+*!       A held stretch's end: on the one-line form the notes raised next
+*!       come after the stretch's; otherwise _dash_pn_flush(1).
+*!
+*!   _dash_pn_ong()
+*!       Whether the one-line form's hold is on.
+*!
+*!   _dash_pn_json()
+*!       The held notes as JSON rows [s,p,a,b,c,"kind","text"], sorted,
+*!       kept until the renderer runs.
+*!
+*!   _dash_pn_drop()
+*!       Forget the held notes unprinted.
+*!
 *!   _dash_opt_tokens(s)
 *!       The top-level options of an option text, as typed: split at
 *!       blanks outside parentheses, "quotes" and compound quotes (WP-31
@@ -2547,7 +2569,16 @@ string scalar _dash_smcl_text(string scalar s) {
 
 void _dash_say(string scalar style, string scalar before,
                string scalar value, string scalar after) {
+    external real matrix _dash_pn_hold, _dash_pn_g
     if (!anyof(("err", "txt", "res"), style)) style = "txt"
+    // D80 batch 18: a refusal's message follows the notes held for it
+    // (_dash_pn_graph, _dash_pn_start, _dash_pn_json).
+    if (style == "err" & rows(_dash_pn_hold) == 1 & cols(_dash_pn_hold) == 1) {
+        if (_dash_pn_hold == 1) _dash_pn_flush(1)
+    }
+    if (style == "err" & rows(_dash_pn_g) == 1 & cols(_dash_pn_g) == 1) {
+        if (_dash_pn_g == 2) _dash_pn_flush(1)
+    }
     printf("{%s}%s\n", style, _dash_smcl_text(before + value + after))
 }
 
@@ -2598,10 +2629,20 @@ void _dash_pn_start()
     external string matrix  _dash_pn_bs
     external real matrix    _dash_pn_bk
     external real matrix    _dash_pn_key
+    external real matrix    _dash_pn_g
 
+    // D80 batch 18: inside the one-line form's hold a stretch only starts
+    // its keys; the graph's notes stay held (_dash_pn_graph).
+    if (rows(_dash_pn_g) == 1 & cols(_dash_pn_g) == 1 & rows(_dash_pn_hold) == 1 &
+        cols(_dash_pn_hold) == 1) {
+        if (_dash_pn_g == 1 & _dash_pn_hold == 1) {
+            _dash_pn_key = (0, 0, 0)
+            return
+        }
+    }
     _dash_pn_hold = 1
     _dash_pn_bs = J(0, 2, "")
-    _dash_pn_bk = J(0, 4, .)
+    _dash_pn_bk = J(0, 6, .)
     _dash_pn_key = (0, 0, 0)
 }
 
@@ -2609,6 +2650,30 @@ void _dash_pn_at(real scalar a, real scalar b, real scalar c)
 {
     external real matrix    _dash_pn_key
     _dash_pn_key = (a, b, c)
+}
+
+real scalar _dash_pn_ong()
+{
+    external real matrix    _dash_pn_g
+    external real matrix    _dash_pn_hold
+    if (rows(_dash_pn_g) != 1 | cols(_dash_pn_g) != 1) return(0)
+    if (rows(_dash_pn_hold) != 1 | cols(_dash_pn_hold) != 1) return(0)
+    return(_dash_pn_g == 1 & _dash_pn_hold == 1)
+}
+
+real rowvector _dash_pn_prefix()
+{
+    external real matrix    _dash_pn_pre
+    if (rows(_dash_pn_pre) == 1 & cols(_dash_pn_pre) == 2) return(_dash_pn_pre)
+    return((0, 0))
+}
+
+real scalar _dash_pn_replay(string scalar t)
+{
+    if (substr(t, 1, 6) == "dash: ") return(1)
+    if (ustrregexm(t, "^named style .* not found in class [^ ]+, default attributes used$")) return(1)
+    if (ustrregexm(t, "^[a-z]+ not found in scheme, default attributes used$")) return(1)
+    return(ustrregexm(t, "^.+ not an integer, option order[(][)] ignored$"))
 }
 
 real scalar _dash_pn_held(string scalar kind, string scalar t)
@@ -2621,11 +2686,18 @@ real scalar _dash_pn_held(string scalar kind, string scalar t)
 
     if (rows(_dash_pn_hold) != 1 | cols(_dash_pn_hold) != 1) return(0)
     if (_dash_pn_hold != 1) return(0)
+    // D80 batch 18: the one-line form holds only a text the renderer
+    // prints as dash.ado would (_dash_pn_replay); any other prints now,
+    // after the ones held, which print sorted and are held no longer.
+    if (_dash_pn_ong() & !_dash_pn_replay(t)) {
+        _dash_pn_flush(1)
+        return(0)
+    }
     if (cols(_dash_pn_bs) != 2) _dash_pn_bs = J(0, 2, "")
-    if (cols(_dash_pn_bk) != 4) _dash_pn_bk = J(0, 4, .)
+    if (cols(_dash_pn_bk) != 6) _dash_pn_bk = J(0, 6, .)
     k = (rows(_dash_pn_key) == 1 & cols(_dash_pn_key) == 3 ? _dash_pn_key : (0, 0, 0))
     _dash_pn_bs = _dash_pn_bs \ (kind, t)
-    _dash_pn_bk = _dash_pn_bk \ (k, rows(_dash_pn_bk) + 1)
+    _dash_pn_bk = _dash_pn_bk \ (_dash_pn_prefix(), k, rows(_dash_pn_bk) + 1)
     return(1)
 }
 
@@ -2635,16 +2707,26 @@ void _dash_pn_flush(real scalar sorted)
     external string matrix  _dash_pn_bs
     external real matrix    _dash_pn_bk
     string matrix s
+    real matrix   k
     real colvector o
-    real scalar i
+    real scalar i, sec
 
     _dash_pn_hold = 0
     s = _dash_pn_bs
-    if (cols(s) != 2 | rows(s) == 0 | rows(_dash_pn_bk) != rows(s)) {
+    k = _dash_pn_bk
+    if (cols(s) != 2 | rows(s) == 0 | rows(k) != rows(s) | cols(k) != 6) {
         _dash_pn_drop()
         return
     }
-    o = (sorted ? order(_dash_pn_bk, (1, 2, 3, 4)) : (1::rows(s)))
+    // As raised (sorted 0) within the section held last; the sections
+    // before it by key (one stretch is one section).
+    if (!sorted) {
+        sec = _dash_pn_prefix()[1]
+        for (i = 1; i <= rows(k); i++) {
+            if (k[i, 1] == sec) k[i, 3..5] = (0, 0, 0)
+        }
+    }
+    o = order(k, (1, 2, 3, 4, 5, 6))
     _dash_pn_drop()
     for (i = 1; i <= rows(o); i++) {
         if (s[o[i], 1] == "note") _dash_note(s[o[i], 2], "", "")
@@ -2657,10 +2739,138 @@ void _dash_pn_drop()
     external real matrix    _dash_pn_hold
     external string matrix  _dash_pn_bs
     external real matrix    _dash_pn_bk
+    external real matrix    _dash_pn_g
 
     _dash_pn_hold = 0
+    _dash_pn_g = 0
     _dash_pn_bs = J(0, 2, "")
-    _dash_pn_bk = J(0, 4, .)
+    _dash_pn_bk = J(0, 6, .)
+}
+
+// ============================================================
+// _dash_pn_graph()  _dash_pn_sec(s, p)  _dash_pn_end()
+// _dash_pn_cut(a, b, c)  _dash_pn_json()
+//
+// D80 batch 18 (BUGS.md "Within a graph dash prints its notes in another
+// order than twoway"; note_repeat_truth.json order one|connect_lalign,
+// two_y, all, titles): twoway prints the notes dash prints as it draws --
+// lalign()'s alignstroke pair, a title's size() -- among the ones dash
+// reads as it parses: each y's after its recast() pair and before its
+// label layout's line, a title's size() in the second round of title
+// notes, after its own position().  So on the one-line form, which draws
+// in the same command, dash.ado holds the graph's notes from its first
+// plot to the graph's JSON (_dash_pn_graph, from dash.ado's _dash_plot)
+// under (section, plot, a, b, c): section 1 the plots, plot the plot's
+// number, (a, b, c) the stretch's key (_dash_pn_at); 2 after the plots;
+// 3 the titles' rounds; 4 after them (_dash_pn_sec).  A stretch's end
+// (_dash_pn_end) puts the notes raised after it behind the stretch's.
+// _dash_pn_json hands them to the graph's "held_notes", sorted, and the
+// renderer prints them among its own (dash_render.py _dash_note_release),
+// saved and served, each by() panel.  A refusal prints them first
+// (_dash_pn_flush, _dash_say's "err"), and _dash_pn_cut the ones before a
+// refusal's own place.  A graph given name() is drawn by a later command,
+// so its notes print as it is read (dash.ado).  Nothing of the user's is
+// executed.
+// ============================================================
+void _dash_pn_graph()
+{
+    external real matrix    _dash_pn_hold
+    external real matrix    _dash_pn_key
+    external real matrix    _dash_pn_pre
+    external real matrix    _dash_pn_g
+
+    _dash_pn_drop()
+    _dash_pn_g = 1
+    _dash_pn_hold = 1
+    _dash_pn_pre = (1, 0)
+    _dash_pn_key = (0, 0, 0)
+}
+
+void _dash_pn_sec(real scalar s, real scalar p)
+{
+    external real matrix    _dash_pn_key
+    external real matrix    _dash_pn_pre
+
+    _dash_pn_pre = (s, p)
+    _dash_pn_key = (0, 0, 0)
+}
+
+void _dash_pn_end()
+{
+    external real matrix    _dash_pn_key
+
+    if (_dash_pn_ong()) _dash_pn_key = (1e9, 0, 0)
+    else _dash_pn_flush(1)
+}
+
+void _dash_pn_cut(real scalar a, real scalar b, real scalar c)
+{
+    external string matrix  _dash_pn_bs
+    external real matrix    _dash_pn_bk
+    real rowvector cut, r
+    real colvector keep
+    real scalar    i, j, lt
+
+    if (cols(_dash_pn_bk) != 6 | rows(_dash_pn_bk) != rows(_dash_pn_bs)) {
+        _dash_pn_flush(1)
+        return
+    }
+    cut = (_dash_pn_prefix(), a, b, c)
+    keep = J(rows(_dash_pn_bk), 1, 0)
+    for (i = 1; i <= rows(_dash_pn_bk); i++) {
+        r = _dash_pn_bk[i, 1..5]
+        lt = 0
+        for (j = 1; j <= 5; j++) {
+            if (r[j] != cut[j]) {
+                lt = (r[j] < cut[j])
+                break
+            }
+        }
+        keep[i] = lt
+    }
+    if (any(keep)) {
+        _dash_pn_bs = select(_dash_pn_bs, keep)
+        _dash_pn_bk = select(_dash_pn_bk, keep)
+    }
+    else {
+        _dash_pn_bs = J(0, 2, "")
+        _dash_pn_bk = J(0, 6, .)
+    }
+    _dash_pn_flush(1)
+}
+
+string scalar _dash_pn_json()
+{
+    external real matrix    _dash_pn_hold
+    external real matrix    _dash_pn_g
+    external string matrix  _dash_pn_bs
+    external real matrix    _dash_pn_bk
+    string matrix  s
+    real matrix    k
+    real colvector o
+    string scalar  out
+    real scalar    i, j
+
+    // Held no longer, but kept (_dash_pn_g 2) until the renderer runs
+    // (dash.ado _dash_render_immediate drops them), so a refusal before it
+    // prints them first (_dash_say) or after (dash.ado's dash).
+    s = _dash_pn_bs
+    k = _dash_pn_bk
+    _dash_pn_hold = 0
+    _dash_pn_g = 2
+    if (cols(s) != 2 | rows(s) == 0 | rows(k) != rows(s) | cols(k) != 6) {
+        _dash_pn_drop()
+        return("")
+    }
+    o = order(k, (1, 2, 3, 4, 5, 6))
+    out = ""
+    for (i = 1; i <= rows(o); i++) {
+        out = out + (i > 1 ? "," : "") + "["
+        for (j = 1; j <= 5; j++) out = out + strofreal(k[o[i], j], "%18.0g") + ","
+        out = out + char(34) + _dash_json_escape(s[o[i], 1]) + char(34) + "," +
+              char(34) + _dash_json_escape(s[o[i], 2]) + char(34) + "]"
+    }
+    return(out)
 }
 
 // ============================================================
@@ -13816,6 +14026,8 @@ real scalar _dash_subreq_check(string scalar kind)
     real rowvector   cid
     real colvector   o
     real scalar      rc, at, i, j, k, c, q, hasp, hass, edge, badpos, badring, trank
+    real scalar      pend, prank
+    string scalar    parg
 
     if (rows(_dash_subreq) == 0 | cols(_dash_subreq) != 4) {
         _dash_subreq_clear()
@@ -14026,7 +14238,15 @@ real scalar _dash_subreq_check(string scalar kind)
         // title's orientation(), then the four's position() again, each
         // followed by its orientation().  A refusal prints the ones read
         // so far, as read, then its message.
+        // D80 batch 18: the titles are a section of the graph's notes
+        // (_dash_pn_sec), and ring() a word gridringstyle does not read is
+        // refused in the second round, after its title's position()
+        // (note_repeat_truth.json order one|titles_refused): the rounds
+        // are read whole, then the notes before that place print, then
+        // ring()'s pair and the message.
+        _dash_pn_sec(3, 0)
         _dash_pn_start()
+        pend = 0
         for (k = 1; k <= cols(kinds); k++) {
             _dash_subreq_toks(kinds[k], toks, cid)
             if (cols(toks) == 0) continue
@@ -14085,13 +14305,15 @@ real scalar _dash_subreq_check(string scalar kind)
                     if (edge & q == 1 & !_dash_so_isnum(arg, 0)) q = -1
                     if (edge & q == 0) q = -1
                     if (q == 1) continue
-                    _dash_pn_flush(0)
                     if (q == 0) {
-                        _dash_note("named style ", arg,
-                                   " not found in class gridringstyle, default attributes used")
-                        _dash_note("", "gridringstyle",
-                                   " not found in scheme, default attributes used")
+                        if (!pend) {
+                            pend = 1
+                            prank = trank
+                            parg = arg
+                        }
+                        break
                     }
+                    _dash_pn_flush(0)
                     _dash_say("err", "option ring() incorrectly specified", "", "")
                     _dash_subreq_clear()
                     return(198)
@@ -14124,7 +14346,18 @@ real scalar _dash_subreq_check(string scalar kind)
                 }
             }
         }
-        _dash_pn_flush(1)
+        if (pend) {
+            _dash_pn_cut(2, prank, 2)
+            _dash_note("named style ", parg,
+                       " not found in class gridringstyle, default attributes used")
+            _dash_note("", "gridringstyle",
+                       " not found in scheme, default attributes used")
+            _dash_say("err", "option ring() incorrectly specified", "", "")
+            _dash_subreq_clear()
+            return(198)
+        }
+        _dash_pn_end()
+        _dash_pn_sec(4, 0)
         _dash_subreq_clear()
         return(0)
     }

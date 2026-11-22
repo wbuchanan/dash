@@ -31757,6 +31757,10 @@ def _dash_reset_notes():
     _DASH_NOTE_PLACE.plot = None
     _DASH_NOTE_PLACE.folds = None
     _DASH_NOTE_PLACE.y = None
+    # D80 batch 18: no hold and no note key outlive a render
+    # (_dash_note_hold).
+    _DASH_NOTE_PLACE.held = None
+    _DASH_NOTE_PLACE.order = None
 
 
 def _dash_warn_once(key, message, stacklevel=4, each_y=False):
@@ -31779,8 +31783,22 @@ def _dash_warn_once(key, message, stacklevel=4, each_y=False):
     :data:`_DASH_STYLELIST_NOTE_OPTS`) the place is the plot's y as well
     (``y=`` of :func:`_dash_note_place`), so a plot's later y prints its
     element's note again, as twoway prints it once each y
-    (note_count_truth.json stylelist); without it a plot's y share one."""
+    (note_count_truth.json stylelist); without it a plot's y share one.
+
+    D80 batch 18: while :func:`_dash_note_hold` holds the notes, a note is
+    kept under its key in twoway's order instead -- the key
+    ``_DASH_NOTE_PLACE.order`` names, else a plot's own (section 1, the
+    plot, its y), else the end -- for :func:`_dash_note_release`."""
     import re
+    _st = getattr(_DASH_NOTE_PLACE, "held", None)
+    _hold = _st[-1] if isinstance(_st, list) and _st else None
+    _ord = getattr(_DASH_NOTE_PLACE, "order", None)
+    if _hold is not None and _ord is None:
+        _p = getattr(_DASH_NOTE_PLACE, "plot", None)
+        _yy = getattr(_DASH_NOTE_PLACE, "y", None)
+        _ord = ((1.0, float(_p), float(_yy if isinstance(_yy, int) else 1),
+                 1.0, 1.0) if isinstance(_p, int) else
+                (9.0, 0.0, 0.0, 0.0, 0.0))
     # D80 batch 14: so is legend(order())'s line, which twoway prints once
     # a by() panel (note_title_truth.json order).
     m = re.match(r"dash(?: twoway#[0-9]+)?: ((?:named style .* not found "
@@ -31791,6 +31809,9 @@ def _dash_warn_once(key, message, stacklevel=4, each_y=False):
         if key in _DASH_NOTED:
             return
         _DASH_NOTED.add(key)
+        if _hold is not None:
+            _hold.append((tuple(_ord), message))
+            return
         warnings.warn(message, UserWarning, stacklevel=stacklevel)
         return
     panel = getattr(_DASH_NOTE_PLACE, "panel", None)
@@ -31819,6 +31840,10 @@ def _dash_warn_once(key, message, stacklevel=4, each_y=False):
     while ("#", text, n) in _DASH_NOTED:
         n += 1
     _DASH_NOTED.add(("#", text, n))
+    if _hold is not None:
+        _hold.append((tuple(_ord), ("dash: " if n == 1 else
+                                    "dash twoway#%d: " % n) + text))
+        return
     warnings.warn(("dash: " if n == 1 else "dash twoway#%d: " % n) + text,
                   UserWarning, stacklevel=stacklevel)
 
@@ -31853,8 +31878,92 @@ def _dash_by_notes(g, panel=None, after=False):
         notes = g.get("repeat_notes") if k >= 1 else None
     if not isinstance(notes, list):
         return
-    for j, text in enumerate(notes):
-        _dash_warn_once(("dash_by_notes", bool(after), j), "dash: %s" % text)
+    # D80 batch 18: a later panel's copies come first among its notes
+    # (key 0), held or not (_dash_note_hold).
+    _prev = getattr(_DASH_NOTE_PLACE, "order", None)
+    _DASH_NOTE_PLACE.order = (0.0, 0.0, 0.0, 0.0, 0.0)
+    try:
+        for j, text in enumerate(notes):
+            _dash_warn_once(("dash_by_notes", bool(after), j),
+                            "dash: %s" % text)
+    finally:
+        _DASH_NOTE_PLACE.order = _prev
+
+
+def _dash_note_hold():
+    """Hold the notes raised next, for :func:`_dash_note_release`.
+
+    D80 batch 18 (BUGS.md "Within a graph dash prints its notes in another
+    order than twoway"; note_repeat_truth.json order one|connect_lalign,
+    two_y, all, titles): twoway prints the notes dash raises as it draws a
+    figure among the notes dash.ado reads as it parses, in its own order,
+    not the order dash draws in -- a plot's after its recast() pair and
+    before its label layout's line, each y in turn; a title's size() in
+    the second round of title notes, after its position(); the plots'
+    before the titles'.  Each figure (a graph, or one by() panel) is drawn
+    holding its notes, each under its key (:func:`_dash_warn_once`), and
+    released after it.  Holds nest: a figure drawn inside another's hold
+    releases into it.  Reads no module-level name but ``_DASH_NOTE_PLACE``,
+    so the served app carries a copy."""
+    st = getattr(_DASH_NOTE_PLACE, "held", None)
+    if not isinstance(st, list):
+        st = []
+        _DASH_NOTE_PLACE.held = st
+    st.append([])
+
+
+def _dash_note_release(g=None):
+    """Raise the notes :func:`_dash_note_hold` held, with graph *g*'s
+    ``held_notes``, sorted by key: twoway's order (D80 batch 18).
+
+    ``held_notes`` are the notes dash.ado read as it parsed a one-line
+    form's graph, which it held rather than printed (dash_parse.mata
+    _dash_pn_graph), each ``[section, plot, a, b, c, kind, text]``:
+    section 1 a plot's (its number, then its y and the place among its
+    notes), 2 those after the plots, 3 the titles' rounds, 4 after them.
+    The figure's own notes are a plot's (section 1, after the y's recast()
+    pair), a title's size() (section 3, second round, after its position
+    and orientation), a later by() panel's copies (section 0) and the rest
+    (section 9, as raised).  Each by() panel prints them all again, but a
+    "note" (printed once a graph) the first panel only.  Raised through
+    :func:`_dash_warn_once`, so each copy of a sentence is numbered and
+    printed; into an enclosing hold when there is one."""
+    import warnings
+    st = getattr(_DASH_NOTE_PLACE, "held", None)
+    if not isinstance(st, list) or not st:
+        return
+    rows = [(tuple(k), 1, i, msg, None)
+            for i, (k, msg) in enumerate(st.pop())]
+    held = g.get("held_notes") if isinstance(g, dict) else None
+    panel = getattr(_DASH_NOTE_PLACE, "panel", None)
+    first = panel is None or str(panel) == "0"
+    name = ""
+    if isinstance(g, dict) and isinstance(g.get("graph_options"), dict):
+        name = str(g["graph_options"].get("name", "") or "")
+    if isinstance(held, list):
+        for j, r in enumerate(held):
+            try:
+                k = tuple(float(x) for x in r[:5])
+                kind, text = str(r[5]), str(r[6])
+            except (TypeError, ValueError, IndexError):
+                continue
+            if len(k) != 5 or (kind == "note" and not first):
+                continue
+            msg = text if text.startswith("dash: ") else "dash: " + text
+            rows.append((k, 0, j, msg, ("dash_held", name, str(panel), j)))
+    rows.sort(key=lambda r: (r[0], r[1], r[2]))
+    prev = getattr(_DASH_NOTE_PLACE, "order", None)
+    try:
+        for k, _, _, msg, wkey in rows:
+            if wkey is not None:
+                _DASH_NOTE_PLACE.order = k
+                _dash_warn_once(wkey, msg)
+            elif st:
+                st[-1].append((k, msg))
+            else:
+                warnings.warn(msg, UserWarning, stacklevel=2)
+    finally:
+        _DASH_NOTE_PLACE.order = prev
 
 
 # WP-47 (basic:PT-6, basic:PT-5): the smallest size a marker that paints
@@ -68799,7 +68908,18 @@ def _dash_textbox_style(model, opts, fig, scheme, option, *, base_size=None,
             st = scheme.textbox_style("body") if scheme is not None else None
         if st is not None:
             base_size, base_color = st
-    px = _textbox_size(o, base_size, ref, f"{option}(size)")
+    # D80 batch 18: a title's size() note is printed in twoway's second
+    # round of title notes, after its position() (note_repeat_truth.json
+    # order one|all; dash_parse.mata _dash_title_rank's ranks).
+    _rank = {"note": 9, "caption": 10, "subtitle": 11,
+             "title": 12}.get(option)
+    _prev = getattr(_DASH_NOTE_PLACE, "order", None)
+    if _rank is not None:
+        _DASH_NOTE_PLACE.order = (3.0, 0.0, 2.0, float(_rank), 3.0)
+    try:
+        px = _textbox_size(o, base_size, ref, f"{option}(size)")
+    finally:
+        _DASH_NOTE_PLACE.order = _prev
     colour, alpha = _textbox_color(o, None, base=base_color,
                                    colours=colours, with_alpha=True,
                                    option=f"{option}(color)")
@@ -83597,19 +83717,25 @@ class DashRenderer:
             _saved_scheme, _saved_mapper = self.scheme, self.mapper.scheme
             self.scheme = _want
             self.mapper.scheme = self.scheme
+            # D80 batch 18: the figure's notes in twoway's order.
+            _dash_note_hold()
             try:
                 return self._make_figure_body(graph_spec, source, facet_view,
                                               rescale)
             finally:
+                _dash_note_release(graph_spec)
                 self.scheme, self.mapper.scheme = _saved_scheme, _saved_mapper
                 # WP-29 P0.16: no figure, render or exception inherits a
                 # layer's colour rows.
                 self.mapper.colorvar_domain = None
                 self.mapper.colorvar_rows = None
+        # D80 batch 18: the figure's notes in twoway's order.
+        _dash_note_hold()
         try:
             return self._make_figure_body(graph_spec, source, facet_view,
                                           rescale)
         finally:
+            _dash_note_release(graph_spec)
             self.mapper.colorvar_domain = None
             self.mapper.colorvar_rows = None
 
@@ -88896,6 +89022,18 @@ class ServerAppBuilder:
             "",
             "",
             "def _dash_under_graph_scheme(g, fn, *args, **kwargs):",
+            '    """fn(*args, **kwargs) drawn in graph g\'s own scheme, its',
+            "    notes in twoway's order (D80 batch 18, _dash_note_hold).\"\"\"",
+            "    _dash_note_hold()",
+            "    try:",
+            "        return _dash_under_graph_scheme_1(g, fn, *args, **kwargs)",
+            "    finally:",
+            "        # A figure's own: the graph's held notes with it.",
+            "        _dash_note_release(g if getattr(fn, '__name__', '')",
+            "                           == '_dash_figure_for' else None)",
+            "",
+            "",
+            "def _dash_under_graph_scheme_1(g, fn, *args, **kwargs):",
             '    """fn(*args, **kwargs) drawn in graph g\'s own scheme."""',
             "    global _DASH_SCHEME",
             "    _go = (g or {}).get('graph_options')",
@@ -89015,6 +89153,8 @@ class ServerAppBuilder:
                     # colour and proportion readers the figure block calls.
                     _dash_style_note, _dash_warn_once, _dash_reset_notes,
                     _dash_note_place, _dash_by_notes, _dash_note_folds,
+                    # D80 batch 18: a figure's notes in twoway's order.
+                    _dash_note_hold, _dash_note_release,
                     # WP-47 basic:PT-6: the outline alignment's rule.
                     _dash_stroke_grow, _dash_stroke_align,
                     # WP-47 PIC-2: the marker shapes' defs.

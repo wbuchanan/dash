@@ -211,7 +211,14 @@ program define dash, rclass
     global dash__uv = string(_caller())
     // WP-51 NB-3 (P4-11): a bad $dash_nbdisplay, before any run folder.
     _dash_nbdisplay_check
-    _dash_plot `macval(0)'
+    // D80 batch 18: a refusal that did not print the graph's held notes
+    // prints them now (dash_parse.mata _dash_pn_graph).
+    capture noisily _dash_plot `macval(0)'
+    if _rc {
+        local _pn_rc = _rc
+        mata: _dash_pn_flush(1)
+        exit `_pn_rc'
+    }
     _dash_py_tidy
     _dash_result
     return add
@@ -527,7 +534,7 @@ program define _dash_require_mata
         _dash_frame_set _dash_frame_set_all _dash_frames_reset _dash_frames_keep_add ///
         _dash_frames_keep_of _dash_frames_take _dash_frames_lset _dash_frames_cols_json ///
         _dash_filter_exclude_add _dash_link_split _dash_blank_words ///
-        _dash_immediate _dash_say _dash_note _dash_panel_note _dash_panel_notes_json _dash_pn_start _dash_pn_at _dash_pn_flush _dash_orient_note _dash_colorrule_check _dash_mlabff_refusal _dash_mlabff_strip _dash_pcycle_bad _dash_opt_tokens _dash_spec_has_plots _dash_spec_types_in _dash_split_segs ///
+        _dash_immediate _dash_say _dash_note _dash_panel_note _dash_panel_notes_json _dash_pn_start _dash_pn_at _dash_pn_flush _dash_pn_graph _dash_pn_sec _dash_pn_end _dash_pn_ong _dash_pn_json _dash_pn_drop _dash_orient_note _dash_colorrule_check _dash_mlabff_refusal _dash_mlabff_strip _dash_pcycle_bad _dash_opt_tokens _dash_spec_has_plots _dash_spec_types_in _dash_split_segs ///
         _dash_by_scan _dash_by_shrinks _dash_by_clamp _dash_legend_pos_text _dash_by_title_notes _dash_by_plegend_at ///
         _dash_text_args _dash_kernel_full ///
         _dash_unbound_cands _dash_fn_panel_count _dash_range_panel _dash_bcal_json _dash_fn_points_json _dash_fn_spec_tail _dash_fn_stray_close _dash_rep_scan ///
@@ -2653,8 +2660,9 @@ program define _dash_fold_drawn, sclass
     }
     if !`_fd_any' {
         capture mata: mata drop _fd_u
-        // D80 batch 16: the plot's held notes (_dash_process_segment).
-        mata: _dash_pn_flush(1)
+        // D80 batch 16: the plot's held notes (_dash_process_segment);
+        // batch 18: still held on the one-line form (_dash_pn_end).
+        mata: _dash_pn_end()
         exit
     }
     // Where twoway draws the same picture with a word it stays in the
@@ -2710,8 +2718,9 @@ program define _dash_fold_drawn, sclass
         }
     }
     // D80 batch 16: the plot's notes held since recast()'s, in twoway's
-    // order (_dash_process_segment; dash_parse.mata _dash_pn_start).
-    mata: _dash_pn_flush(1)
+    // order (_dash_process_segment; dash_parse.mata _dash_pn_start);
+    // batch 18: still held on the one-line form (_dash_pn_end).
+    mata: _dash_pn_end()
     if "`ptype'" != "contour" local _fd_put "`_fd_put' zvarlabel"
     if "`ptype'" != "bar" local _fd_put "`_fd_put' bartype"
     if "`ptype'" == "contourline" local _fd_put "`_fd_put' numkeys"
@@ -4422,6 +4431,9 @@ program define _dash_connect_opt, sclass
     }
     local _mn_out ""
     if `: length local _cn_m' {
+        // D80 batch 18: refused once every y's pair is noted, as twoway
+        // refuses it (note_repeat_truth.json order one|parse_cmissing).
+        local _mn_ref 0
         forvalues i = 1/`nser' {
             mata: st_local("e", _dash_stylelist_pick(st_global("s(cmissing)"), `i'))
             mata: st_local("v", _dash_connect_canon("cmissing", st_local("e")))
@@ -4430,14 +4442,17 @@ program define _dash_connect_opt, sclass
                 mata: _dash_note("named style ", st_local("e"), " not found in class yesno, default attributes used")
                 mata: _dash_note("yesno not found in scheme, default attributes used", "", "")
                 if `: list ptype in cm_refuse' | ("`ptype'" == "scatter" & `_cn_any') {
-                    mata: _dash_pn_flush(1)
-                    display as error " not allowed"
-                    exit 101
+                    local _mn_ref 1
                 }
                 local v ""
             }
             if "`v'" == "" local v "."
             local _mn_out "`_mn_out' `v'"
+        }
+        if `_mn_ref' {
+            mata: _dash_pn_flush(1)
+            display as error " not allowed"
+            exit 101
         }
         sreturn local cmissing "`: list retokenize _mn_out'"
     }
@@ -11009,6 +11024,13 @@ program define _dash_plot
     // before a held refusal is given (_dash_pend), as twoway refuses
     // before it evaluates a function plot.
     local _pend_rng = c(rngstate)
+    // D80 batch 18: on the one-line form, which draws in this command, the
+    // graph's notes are held from its first plot to its JSON, each plot's
+    // under its number, and printed by the renderer among the notes it
+    // draws, in twoway's order (dash_parse.mata _dash_pn_graph;
+    // note_repeat_truth.json order).  A graph given name() prints them as
+    // it is read: its notes from drawing come with dash build.
+    if !`: length local _gafter_name' mata: _dash_pn_graph()
     forvalues k = 1/`n_segs' {
         local seg : copy local _seg_`k'
 
@@ -11051,11 +11073,14 @@ program define _dash_plot
         // the next line; the flag is cleared first, so a value an earlier
         // direct call left never names this one.
         capture macro drop dash__zo
+        mata: _dash_pn_sec(1, `k')
         capture noisily _dash_process_segment `"`macval(seg)'"' _pt_k _json_k `n_segs'
         // D80 batch 16: any plot notes still held (dash_parse.mata
-        // _dash_pn_start), as a refusal left them.
+        // _dash_pn_start), as a refusal left them; batch 18: on the
+        // one-line form held on, unless refused.
         local _pn_src = _rc
-        mata: _dash_pn_flush(1)
+        if `_pn_src' mata: _dash_pn_flush(1)
+        else mata: _dash_pn_end()
         if `_pn_src' {
             local _zo_rc = `_pn_src'
             if `"$dash__zo"' != "" {
@@ -11127,6 +11152,9 @@ program define _dash_plot
         // overwrite the first and before anything is registered.
         local _g_names_n = `_g_names_n' + `_seg_named_out'
         if `_g_names_n' > 1 _dash_refuse_second_name
+        // D80 batch 18: a name() in a plot: drawn by a later command, so the
+        // notes print as the graph is read (_dash_pn_graph above).
+        if `_seg_named_out' mata: _dash_pn_flush(1)
 
         // A graph-wide option dash does not declare, given in this segment
         // and in an earlier one or after the comma: refused as twoway
@@ -11203,6 +11231,8 @@ program define _dash_plot
         if `k' > 1 local plots_json `"`plots_json',"'
         local plots_json `"`plots_json'`_json_k'"'
     }
+    // D80 batch 18: the notes after the plots (dash_parse.mata _dash_pn_sec).
+    mata: _dash_pn_sec(2, 0)
     global dash__pnum ""
     global dash__poff ""
     local _do_held : copy global dash__dop
@@ -12084,6 +12114,12 @@ program define _dash_plot
         if `: length local _pn_rep' local _pn_json `","repeat_notes":[`_pn_rep']"'
         if `: length local _pn_by' local _pn_json `"`_pn_json',"by_notes":[`_pn_by']"'
     }
+    // D80 batch 18: the one-line form's held notes, each with its key, for
+    // the renderer to print among the notes it draws (dash_render.py
+    // _dash_note_release); a graph given name() held none.  Kept until the
+    // renderer runs, so a refusal before it prints them (_dash_pn_json).
+    mata: st_local("_pn_held", _dash_pn_ong() ? _dash_pn_json() : "")
+    if `: length local _pn_held' local _pn_json `"`_pn_json',"held_notes":[`_pn_held']"'
     local graph_json `"{"plots":[`plots_json'],"graph_options":`gopts_json',"if_expr":"`_jif_top'","in_expr":"`_jin_top'"`_pn_json'}"'
 
     // ---- Route: named or immediate ----
@@ -14940,6 +14976,9 @@ program define _dash_render_immediate
 
     // ---- Invoke Python renderer via helper ----
     // (python:...end must be in a dedicated program; see _dash_do_render)
+    // D80 batch 18: the held notes are the renderer's to print from here
+    // (dash_parse.mata _dash_pn_json).
+    mata: _dash_pn_drop()
     _dash_do_render, spec("`spec_json_path'") data("`data_json_path'") ///
         output("`saving_path'") renderpy("`render_py'") `_dash_priv'
     _dash_tmp_close, dir(`"`_dash_run'"')

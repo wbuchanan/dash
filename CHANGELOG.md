@@ -1602,6 +1602,16 @@ and now matches Stata.
   clegendstyle or another shipped style a drawn plot type reaches (they
   were drawn); dash still loads no scheme as twoway does, and does not read
   a style file of yours.
+- Partly fixed (D80 batch 18): on the one-line form the notes dash prints
+  as it draws a graph -- `lalign()`'s, a title's `size()` -- come among
+  the ones it reads from the command, in twoway's order, each `by()`
+  panel the same: a y's after its `recast()` notes, the plots' before the
+  legend's and the titles', a title's `size()` after its `position()` in
+  the second round.  A title's `ring()` twoway does not read is refused
+  after the first round and its title's `position()`, as twoway refuses
+  it, and `cmissing()` once every y's notes are printed.  A graph given
+  `name()` still prints its drawn notes when the dashboard is built,
+  after the others.
 
 ### New in WP-51
 

@@ -1260,9 +1260,11 @@ there, is an invalid point.  The literal is read as data and never run.
     plot's {cmd:connect()} and {cmd:recast()}, for {cmd:mlabalignment()}
     and {cmd:mlabjustification()} without marker labels, and for a
     {cmd:legend()}'s {cmd:ring()} or {cmd:position()} and a title's
-    {cmd:position()} or {cmd:orientation()}: {cmd:dash} prints them as it
-    reads the command, for the first panel, and again as it draws each
-    later panel, the Total panel too, before that panel's own notes.
+    {cmd:position()} or {cmd:orientation()}: on a graph given
+    {cmd:name()} {cmd:dash} prints them as it reads the command, for the
+    first panel, and again as it draws each later panel, the Total panel
+    too, before that panel's own notes; on the one-line form it prints
+    them as it draws each panel, among that panel's own.
     Among themselves they are in {cmd:twoway}'s order: a plot's y
     variables in turn, each y's {cmd:recast()} notes, then the label
     layout's, then {cmd:connect()}'s and {cmd:cmissing()}'s; a title's
@@ -1270,9 +1272,18 @@ there, is an invalid point.  The literal is read as data and never run.
     {cmd:note()}'s, {cmd:caption()}'s, {cmd:subtitle()}'s and
     {cmd:title()}'s, then each edge title's {cmd:orientation()} and the
     four's {cmd:position()} again, each followed by its
-    {cmd:orientation()}.  The notes {cmd:dash} prints as it draws a
-    panel, such as {cmd:lalign()}'s and a title's {cmd:size()}'s, follow
-    them, where {cmd:twoway} prints them among them.  A
+    {cmd:orientation()}; a title's {cmd:ring()} that {cmd:twoway} does
+    not read is refused in the second round, after that title's
+    {cmd:position()}, and
+    {cmd:cmissing()} once every y's notes are printed.  The notes
+    {cmd:dash} prints as it draws a panel, such as {cmd:lalign()}'s and a
+    title's {cmd:size()}'s, come among them on the one-line form, in
+    {cmd:twoway}'s order: a y's after its {cmd:recast()} notes and before
+    its label layout's, the plots' before the {cmd:legend()}'s and the
+    titles', a title's {cmd:size()} in the second round after its
+    {cmd:position()}.  On a graph given {cmd:name()} they are printed
+    when the dashboard is built, so they follow them, the plots' before
+    the titles'.  A
     note for {cmd:by()}'s own {cmd:legend()} -- a {cmd:position()} that
     is not a clock position, a {cmd:ring()} {cmd:twoway} does not read
     -- is printed once, after every panel's, when the graph is drawn (a

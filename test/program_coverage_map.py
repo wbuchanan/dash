@@ -928,6 +928,16 @@ COVERAGE = {
         "_dash_pn_flush": ("test_wp49_truth.cscript",),
         "_dash_pn_drop": ("test_wp49_truth.cscript",),
         "_dash_title_rank": ("test_wp49_truth.cscript",),
+        # D80 batch 18: the one-line form's hold, handed to the renderer
+        # (S3B18-ord5-1, cited as the script alone).
+        "_dash_pn_graph": ("test_wp49_truth.cscript",),
+        "_dash_pn_sec": ("test_wp49_truth.cscript",),
+        "_dash_pn_end": ("test_wp49_truth.cscript",),
+        "_dash_pn_cut": ("test_wp49_truth.cscript",),
+        "_dash_pn_json": ("test_wp49_truth.cscript",),
+        "_dash_pn_replay": ("test_wp49_truth.cscript",),
+        "_dash_pn_ong": ("test_wp49_truth.cscript",),
+        "_dash_pn_prefix": ("test_wp49_truth.cscript",),
         # D80 batch 14: orientation()'s tb_orientstyle and anglestyle lines.
         # (S3B14-title-2 calls it by name; the map's case ids are
         # <LETTERS>-<digits>, so the script is cited alone.)

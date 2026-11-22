@@ -686,3 +686,107 @@ class TestParseOrder:
         assert _keyed(row) == [("14", "clockdir"), ("13", "clockdir"),
                                ("14", "clockdir")] + _pair("x",
                                                            "gridringstyle")
+
+
+# ===========================================================================
+# order: the drawn notes among the parse-time ones (batch 18)
+# ===========================================================================
+
+#: The classes of the notes dash prints as it draws in the order rows:
+#: lalign()'s and a title's size().
+_DRAWN = ("alignstroke", "gsize")
+
+
+def _drawn(line):
+    return any("not found in class %s," % c in line for c in _DRAWN)
+
+
+def _held_rows(key, keys, kind="panel"):
+    """The fixture row *key*'s notes dash.ado reads as it parses (every line
+    but the drawn ones, in twoway's order), as dash.ado hands them to the
+    renderer on the one-line form: ``[section, plot, a, b, c, kind,
+    text]`` under *keys* (dash_parse.mata _dash_pn_graph .. _dash_pn_json;
+    test_wp49_truth.cscript S3B18-ord5-1 runs dash.ado's side)."""
+    texts = _texts([n for n in T["order"][key]["notes"] if not _drawn(n)])
+    assert len(texts) == len(keys), (key, texts)
+    return [list(k) + [kind, t] for k, t in zip(keys, texts)]
+
+
+#: Each y: recast()'s pair (b 1), the label layout's line (b 2, the first
+#: y's), connect()'s (b 3); the legend's after the plots (section 2); the
+#: titles' rounds (section 3: round, rank, 1 position 2 orientation).
+_Y1 = [(1, 1, 1, 1, 0), (1, 1, 1, 1, 0)]
+_ORDER_CASES = {
+    "connect_lalign": ([plot_for("scatter", {"lalign": "bogus"})], {},
+                       [(1, 1, 1, 3, 0)]),
+    "two_y": ([plot_for("scatter", {"lalign": "bogus"}),
+               plot_for("scatter", {}, yvar="price", seg_y=2)], {},
+              _Y1 + [(1, 1, 1, 2, 0), (1, 1, 1, 3, 0), (1, 1, 2, 1, 0),
+                     (1, 1, 2, 1, 0), (1, 1, 2, 3, 0)]),
+    "all": ([plot_for("scatter", {"lalign": "bogus"})],
+            {"title": "T", "note": "N, size(bogus)"},
+            _Y1 + [(1, 1, 1, 2, 0), (1, 1, 1, 3, 0)] + [(2, 0, 0, 0, 0)] * 4
+            + [(3, 0, 1, 12, 1), (3, 0, 2, 12, 1)]),
+    "titles": ([plot_for("scatter", {"lalign": "bogus"})],
+               {"title": "T", "subtitle": "S"},
+               [(2, 0, 0, 0, 0)] * 6
+               + [(3, 0, 1, 11, 1), (3, 0, 1, 12, 1), (3, 0, 2, 11, 1),
+                  (3, 0, 2, 12, 1), (3, 0, 2, 12, 2), (3, 0, 2, 12, 2)]),
+}
+
+
+class TestDrawnOrder:
+    """BUGS.md "Within a graph dash prints its notes in another order than
+    twoway" (D80 batch 18): twoway prints the notes dash prints as it draws
+    among the ones it reads as it parses -- each y's alignstroke pair after
+    its recast() pair and before its label layout's line, the plots'
+    before the legend's and the titles', a title's size() in the second
+    round after its position() (note_repeat_truth.json order).  On the
+    one-line form dash.ado hands its notes to the renderer (``held_notes``)
+    and the renderer prints them among its own, each figure's in turn
+    (_dash_note_hold, _dash_note_release), saved and served alike."""
+
+    @pytest.mark.parametrize("case", sorted(_ORDER_CASES))
+    def test_one_graph(self, case):
+        plots, go, keys = _ORDER_CASES[case]
+        key = "one|" + case
+        saved, served = _modes(plots, dict(go) or None,
+                               {"held_notes": _held_rows(key, keys)})
+        want = T["order"][key]["notes"]
+        for mode, warns in (("saved", saved), ("served", served)):
+            assert _in_order(warns) == want, (mode, _in_order(warns))
+
+    @pytest.mark.parametrize("case", ("connect_lalign", "all"))
+    def test_each_by_panel(self, case):
+        """Each by() panel prints them all, in that order."""
+        plots, go, keys = _ORDER_CASES[case]
+        go = dict(go, by="foreign")
+        saved, served = _modes(plots, go, {
+            "held_notes": _held_rows("one|" + case, keys)})
+        want = T["order"]["by2|" + case]["notes"]
+        assert want == T["order"]["one|" + case]["notes"] * 2
+        for mode, warns in (("saved", saved), ("served", served)):
+            assert _in_order(warns) == want, (mode, _in_order(warns))
+
+    def test_a_note_once_a_graph(self):
+        """A held "note" (dash.ado's _dash_note, printed once a graph) is
+        printed by the first panel alone."""
+        held = _held_rows("one|connect_lalign", [(1, 1, 1, 3, 0)],
+                          kind="note")
+        saved, served = _modes([plot_for("scatter", {"lalign": "bogus"})],
+                               {"by": "foreign"}, {"held_notes": held})
+        one = T["order"]["one|connect_lalign"]["notes"]
+        for mode, warns in (("saved", saved), ("served", served)):
+            assert _in_order(warns) == one + one[:2], (mode, warns)
+
+    def test_the_plots_before_the_titles(self):
+        """With no notes handed over (a graph given name(), whose parse-time
+        notes printed when it was defined) the drawn ones still come in
+        twoway's order: the plot's alignstroke pair before note()'s gsize
+        (one|all)."""
+        saved, served = _modes([plot_for("scatter", {"lalign": "bogus"})],
+                               {"title": "T", "note": "N, size(bogus)"}, {})
+        want = [n for n in T["order"]["one|all"]["notes"] if _drawn(n)]
+        assert len(want) == 3, want
+        for mode, warns in (("saved", saved), ("served", served)):
+            assert _in_order(warns) == want, (mode, _in_order(warns))
