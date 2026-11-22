@@ -23,17 +23,43 @@
      528,
      384
     ],
-    "dash_box": null,
+    "dash_box": [
+     0,
+     0,
+     528,
+     384
+    ],
     "twoway_ink": 1820,
-    "dash_ink": 0,
+    "dash_ink": 1820,
     "measure": "box",
-    "missing": "dash",
-    "seen": true,
-    "why": "dash draws none; the other's is 528 x 384 px",
+    "edges_px": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "move_px": [
+     0.0,
+     0.0
+    ],
+    "move_pct": [
+     0.0,
+     0.0
+    ],
+    "size_px": [
+     0,
+     0
+    ],
+    "size_pct": [
+     0.0,
+     0.0
+    ],
+    "seen": false,
+    "why": "edges move up to 0 px; the centre 0.0% of the graph, the size 0.0%",
     "name": "graph region outline"
    }
   ],
-  "verdict": "can be seen",
+  "verdict": "cannot be seen (D89)",
   "picture": "png-outline.png"
  },
  {
@@ -61,27 +87,27 @@
      177
     ],
     "dash_box": [
-     491,
-     153,
-     501,
-     169
+     498,
+     161,
+     508,
+     177
     ],
     "twoway_ink": 64,
     "dash_ink": 65,
     "measure": "box",
     "edges_px": [
-     -7,
-     -8,
-     -7,
-     -8
+     0,
+     0,
+     0,
+     0
     ],
     "move_px": [
-     -7.0,
-     -8.0
+     0.0,
+     0.0
     ],
     "move_pct": [
-     1.33,
-     2.08
+     0.0,
+     0.0
     ],
     "size_px": [
      0,
@@ -91,12 +117,12 @@
      0.0,
      0.0
     ],
-    "seen": true,
-    "why": "edges move up to 8 px; the centre 2.1% of the graph, the size 0.0%",
+    "seen": false,
+    "why": "edges move up to 0 px; the centre 0.0% of the graph, the size 0.0%",
     "name": "Y2 title"
    }
   ],
-  "verdict": "can be seen",
+  "verdict": "cannot be seen (D89)",
   "picture": "y2-title-1.png"
  },
  {
@@ -124,42 +150,42 @@
      162
     ],
     "dash_box": [
-     491,
-     116,
-     510,
-     147
+     507,
+     132,
+     526,
+     164
     ],
     "twoway_ink": 217,
-    "dash_ink": 238,
+    "dash_ink": 243,
     "measure": "box",
     "edges_px": [
-     -11,
-     -15,
-     -11,
-     -15
+     5,
+     1,
+     5,
+     2
     ],
     "move_px": [
-     -11.0,
-     -15.0
+     5.0,
+     1.5
     ],
     "move_pct": [
-     2.08,
-     3.91
+     0.95,
+     0.39
     ],
     "size_px": [
      0,
-     0
+     1
     ],
     "size_pct": [
      0.0,
-     0.0
+     3.2
     ],
-    "seen": true,
-    "why": "edges move up to 15 px; the centre 3.9% of the graph, the size 0.0%",
+    "seen": false,
+    "why": "edges move up to 5 px; the centre 0.9% of the graph, the size 3.2%",
     "name": "Y2 title"
    }
   ],
-  "verdict": "can be seen",
+  "verdict": "cannot be seen (D89)",
   "picture": "y2-title-2.png"
  },
  {
@@ -256,7 +282,7 @@
      319
     ],
     "twoway_ink": 2459,
-    "dash_ink": 2402,
+    "dash_ink": 2401,
     "measure": "box",
     "edges_px": [
      5,
@@ -319,42 +345,42 @@
      42
     ],
     "dash_box": [
-     144,
-     342,
-     406,
-     369
+     145,
+     21,
+     405,
+     45
     ],
     "twoway_ink": 5417,
-    "dash_ink": 6241,
+    "dash_ink": 5458,
     "measure": "box",
     "edges_px": [
-     1,
-     323,
-     -4,
-     327
+     2,
+     2,
+     -5,
+     3
     ],
     "move_px": [
      -1.5,
-     325.0
+     2.5
     ],
     "move_pct": [
      0.28,
-     84.64
+     0.65
     ],
     "size_px": [
-     -5,
-     4
+     -7,
+     1
     ],
     "size_pct": [
-     1.9,
-     17.4
+     2.6,
+     4.3
     ],
-    "seen": true,
-    "why": "edges move up to 327 px; the centre 84.6% of the graph, the size 17.4%",
+    "seen": false,
+    "why": "edges move up to 5 px; the centre 0.7% of the graph, the size 4.3%",
     "name": "legend box"
    }
   ],
-  "verdict": "can be seen",
+  "verdict": "cannot be seen (D89)",
   "picture": "legend-pos-1e400.png"
  },
  {
@@ -388,43 +414,106 @@
      42
     ],
     "dash_box": [
-     144,
-     342,
-     406,
-     369
+     145,
+     21,
+     405,
+     45
     ],
     "twoway_ink": 5417,
-    "dash_ink": 6241,
+    "dash_ink": 5458,
     "measure": "box",
     "edges_px": [
-     1,
-     323,
-     -4,
-     327
+     2,
+     2,
+     -5,
+     3
     ],
     "move_px": [
      -1.5,
-     325.0
+     2.5
     ],
     "move_pct": [
      0.28,
-     84.64
+     0.65
     ],
     "size_px": [
-     -5,
-     4
+     -7,
+     1
     ],
     "size_pct": [
-     1.9,
-     17.4
+     2.6,
+     4.3
     ],
-    "seen": true,
-    "why": "edges move up to 327 px; the centre 84.6% of the graph, the size 17.4%",
+    "seen": false,
+    "why": "edges move up to 5 px; the centre 0.7% of the graph, the size 4.3%",
     "name": "legend box"
    }
   ],
-  "verdict": "can be seen",
+  "verdict": "cannot be seen (D89)",
   "picture": "legend-pos-1e308.png"
+ },
+ {
+  "id": "legend-box-height",
+  "title": "legend(position()) with a value twoway cannot read draws the legend at 6 o'clock or elsewhere; twoway draws it at 12 (the box at the default position)",
+  "kind": "image",
+  "size": [
+   528,
+   384
+  ],
+  "twoway": {
+   "rc": 0,
+   "lines": []
+  },
+  "dash": {
+   "rc": 0,
+   "lines": []
+  },
+  "keys": [
+   {
+    "twoway_box": [
+     143,
+     342,
+     410,
+     365
+    ],
+    "dash_box": [
+     145,
+     343,
+     405,
+     367
+    ],
+    "twoway_ink": 5416,
+    "dash_ink": 5458,
+    "measure": "box",
+    "edges_px": [
+     2,
+     1,
+     -5,
+     2
+    ],
+    "move_px": [
+     -1.5,
+     1.5
+    ],
+    "move_pct": [
+     0.28,
+     0.39
+    ],
+    "size_px": [
+     -7,
+     1
+    ],
+    "size_pct": [
+     2.6,
+     4.3
+    ],
+    "seen": false,
+    "why": "edges move up to 5 px; the centre 0.4% of the graph, the size 4.3%",
+    "name": "legend box"
+   }
+  ],
+  "verdict": "cannot be seen (D89)",
+  "picture": "legend-box-height.png"
  },
  {
   "id": "size-1e308",
@@ -540,9 +629,7 @@
   },
   "dash": {
    "rc": 0,
-   "lines": [
-    "(note:  named style 1e300 not found in class symbolsize, default attributes used)"
-   ]
+   "lines": []
   },
   "keys": [
    {
@@ -553,46 +640,46 @@
      305
     ],
     "dash_box": [
-     57,
-     19,
-     487,
-     307
+     66,
+     22,
+     467,
+     304
     ],
     "twoway_ink": 180,
-    "dash_ink": 3003,
+    "dash_ink": 42,
     "measure": "ink",
     "twoway_width": 4.0,
-    "dash_width": 6.98,
+    "dash_width": 4.0,
     "edges_px": [
-     -3,
-     -2,
-     2,
-     2
+     6,
+     1,
+     -18,
+     -1
     ],
     "move_px": [
-     -0.5,
+     -6.0,
      0.0
     ],
     "move_pct": [
-     0.09,
+     1.14,
      0.0
     ],
     "size_px": [
-     5,
-     4
+     -24,
+     -2
     ],
     "size_pct": [
-     1.2,
-     1.4
+     5.6,
+     0.7
     ],
-    "ink_ratio": 16.683,
-    "width_px": 2.98,
-    "seen": true,
-    "why": "dash's ink is 16.68 times twoway's, its stroke about +3.0 px",
+    "ink_ratio": 0.233,
+    "width_px": 0.0,
+    "seen": false,
+    "why": "dash's ink is 0.23 times twoway's, its stroke about +0.0 px",
     "name": "markers"
    }
   ],
-  "verdict": "can be seen",
+  "verdict": "cannot be seen (D89)",
   "picture": "msize-1e300.png"
  },
  {
@@ -658,40 +745,40 @@
     "dash_box": [
      53,
      15,
-     431,
-     250
+     513,
+     172
     ],
     "twoway_ink": 68203,
-    "dash_ink": 84506,
+    "dash_ink": 67583,
     "measure": "box",
     "edges_px": [
      0,
      1,
-     -83,
-     78
+     -1,
+     0
     ],
     "move_px": [
-     -41.5,
-     39.5
+     -0.5,
+     0.5
     ],
     "move_pct": [
-     7.86,
-     10.29
+     0.09,
+     0.13
     ],
     "size_px": [
-     -83,
-     77
+     -1,
+     -1
     ],
     "size_pct": [
-     18.0,
-     48.7
+     0.2,
+     0.6
     ],
-    "seen": true,
-    "why": "edges move up to 83 px; the centre 10.3% of the graph, the size 48.7%",
+    "seen": false,
+    "why": "edges move up to 1 px; the centre 0.1% of the graph, the size 0.6%",
     "name": "plot region"
    }
   ],
-  "verdict": "can be seen",
+  "verdict": "cannot be seen (D89)",
   "picture": "key-below-s2color.png"
  },
  {
@@ -721,40 +808,40 @@
     "dash_box": [
      71,
      17,
-     611,
-     278
+     703,
+     191
     ],
     "twoway_ink": 107023,
-    "dash_ink": 136934,
+    "dash_ink": 105995,
     "measure": "box",
     "edges_px": [
      1,
      1,
-     -93,
-     87
+     -1,
+     0
     ],
     "move_px": [
-     -46.0,
-     44.0
+     0.0,
+     0.5
     ],
     "move_pct": [
-     6.39,
-     10.19
+     0.0,
+     0.12
     ],
     "size_px": [
-     -94,
-     86
+     -2,
+     -1
     ],
     "size_pct": [
-     14.8,
-     49.1
+     0.3,
+     0.6
     ],
-    "seen": true,
-    "why": "edges move up to 93 px; the centre 10.2% of the graph, the size 49.1%",
+    "seen": false,
+    "why": "edges move up to 1 px; the centre 0.1% of the graph, the size 0.6%",
     "name": "plot region"
    }
   ],
-  "verdict": "can be seen",
+  "verdict": "cannot be seen (D89)",
   "picture": "key-below-stcolor.png"
  },
  {
@@ -782,38 +869,38 @@
      331
     ],
     "dash_box": [
-     160,
+     177,
      15,
      513,
      331
     ],
     "twoway_ink": 102423,
-    "dash_ink": 107373,
+    "dash_ink": 102057,
     "measure": "box",
     "edges_px": [
-     -17,
+     0,
      1,
      -1,
      0
     ],
     "move_px": [
-     -9.0,
+     -0.5,
      0.5
     ],
     "move_pct": [
-     1.7,
+     0.09,
      0.13
     ],
     "size_px": [
-     16,
+     -1,
      -1
     ],
     "size_pct": [
-     4.7,
+     0.3,
      0.3
     ],
     "seen": false,
-    "why": "edges move up to 17 px; the centre 1.7% of the graph, the size 4.7%",
+    "why": "edges move up to 1 px; the centre 0.1% of the graph, the size 0.3%",
     "name": "plot region"
    }
   ],
@@ -845,42 +932,42 @@
      368
     ],
     "dash_box": [
-     187,
+     206,
      17,
      703,
      368
     ],
     "twoway_ink": 168322,
-    "dash_ink": 177088,
+    "dash_ink": 170458,
     "measure": "box",
     "edges_px": [
-     -28,
+     -9,
      1,
      -1,
      0
     ],
     "move_px": [
-     -14.5,
+     -5.0,
      0.5
     ],
     "move_pct": [
-     2.01,
+     0.69,
      0.12
     ],
     "size_px": [
-     27,
+     8,
      -1
     ],
     "size_pct": [
-     5.5,
+     1.6,
      0.3
     ],
-    "seen": true,
-    "why": "edges move up to 28 px; the centre 2.0% of the graph, the size 5.5%",
+    "seen": false,
+    "why": "edges move up to 9 px; the centre 0.7% of the graph, the size 1.6%",
     "name": "plot region"
    }
   ],
-  "verdict": "can be seen",
+  "verdict": "cannot be seen (D89)",
   "picture": "key-left-stcolor.png"
  },
  {
@@ -1014,26 +1101,26 @@
     ],
     "dash_box": [
      278,
-     47,
+     74,
      288,
-     60
+     87
     ],
     "twoway_ink": 23,
     "dash_ink": 34,
     "measure": "box",
     "edges_px": [
      0,
-     -27,
+     0,
      -1,
-     -27
+     0
     ],
     "move_px": [
      -0.5,
-     -27.0
+     0.0
     ],
     "move_pct": [
      0.09,
-     7.03
+     0.0
     ],
     "size_px": [
      -1,
@@ -1043,8 +1130,8 @@
      9.1,
      0.0
     ],
-    "seen": true,
-    "why": "edges move up to 27 px; the centre 7.0% of the graph, the size 9.1%",
+    "seen": false,
+    "why": "edges move up to 1 px; the centre 0.1% of the graph, the size 9.1%",
     "name": "title text"
    },
    {
@@ -1090,7 +1177,7 @@
     "name": "title box"
    }
   ],
-  "verdict": "can be seen",
+  "verdict": "cannot be seen (D89)",
   "picture": "title-height-box.png"
  },
  {
@@ -1118,26 +1205,26 @@
      21
     ],
     "dash_box": [
-     35,
+     12,
      16,
-     43,
+     20,
      25
     ],
     "twoway_ink": 24,
     "dash_ink": 24,
     "measure": "box",
     "edges_px": [
-     23,
+     0,
      4,
-     23,
+     0,
      4
     ],
     "move_px": [
-     23.0,
+     0.0,
      4.0
     ],
     "move_pct": [
-     10.9,
+     0.0,
      1.9
     ],
     "size_px": [
@@ -1148,8 +1235,8 @@
      0.0,
      0.0
     ],
-    "seen": true,
-    "why": "edges move up to 23 px; the centre 10.9% of the graph, the size 0.0%",
+    "seen": false,
+    "why": "edges move up to 4 px; the centre 1.9% of the graph, the size 0.0%",
     "name": "title"
    },
    {
@@ -1160,26 +1247,26 @@
      198
     ],
     "dash_box": [
-     35,
+     12,
      194,
-     40,
+     17,
      199
     ],
     "twoway_ink": 15,
     "dash_ink": 12,
     "measure": "box",
     "edges_px": [
-     23,
+     0,
      2,
-     23,
+     0,
      1
     ],
     "move_px": [
-     23.0,
+     0.0,
      1.5
     ],
     "move_pct": [
-     10.9,
+     0.0,
      0.71
     ],
     "size_px": [
@@ -1190,12 +1277,12 @@
      0.0,
      16.7
     ],
-    "seen": true,
-    "why": "edges move up to 23 px; the centre 10.9% of the graph, the size 16.7%",
+    "seen": false,
+    "why": "edges move up to 2 px; the centre 0.7% of the graph, the size 16.7%",
     "name": "caption"
    }
   ],
-  "verdict": "can be seen",
+  "verdict": "cannot be seen (D89)",
   "picture": "economist-span.png"
  },
  {
@@ -1223,38 +1310,38 @@
      15
     ],
     "dash_box": [
-     165,
-     8,
-     178,
-     22
+     171,
+     9,
+     177,
+     15
     ],
     "twoway_ink": 25,
-    "dash_ink": 129,
+    "dash_ink": 26,
     "measure": "box",
     "edges_px": [
-     -4,
-     -1,
-     3,
-     7
+     2,
+     0,
+     2,
+     0
     ],
     "move_px": [
-     -0.5,
-     3.0
+     2.0,
+     0.0
     ],
     "move_pct": [
-     0.24,
-     1.42
+     0.95,
+     0.0
     ],
     "size_px": [
-     7,
-     8
+     0,
+     0
     ],
     "size_pct": [
-     116.7,
-     133.3
+     0.0,
+     0.0
     ],
-    "seen": true,
-    "why": "edges move up to 7 px; the centre 1.4% of the graph, the size 133.3%",
+    "seen": false,
+    "why": "edges move up to 2 px; the centre 0.9% of the graph, the size 0.0%",
     "name": "arrowhead"
    },
    {
@@ -1265,46 +1352,46 @@
      15
     ],
     "dash_box": [
-     165,
-     8,
-     178,
-     22
+     171,
+     9,
+     177,
+     15
     ],
     "twoway_ink": 25,
-    "dash_ink": 129,
+    "dash_ink": 26,
     "measure": "ink",
     "twoway_width": 5.21,
-    "dash_width": 9.02,
+    "dash_width": 5.25,
     "edges_px": [
-     -4,
-     -1,
-     3,
-     7
+     2,
+     0,
+     2,
+     0
     ],
     "move_px": [
-     -0.5,
-     3.0
+     2.0,
+     0.0
     ],
     "move_pct": [
-     0.24,
-     1.42
+     0.95,
+     0.0
     ],
     "size_px": [
-     7,
-     8
+     0,
+     0
     ],
     "size_pct": [
-     116.7,
-     133.3
+     0.0,
+     0.0
     ],
-    "ink_ratio": 5.16,
-    "width_px": 3.81,
-    "seen": true,
-    "why": "dash's ink is 5.16 times twoway's, its stroke about +3.8 px",
+    "ink_ratio": 1.04,
+    "width_px": 0.04,
+    "seen": false,
+    "why": "dash's ink is 1.04 times twoway's, its stroke about +0.0 px",
     "name": "arrowhead ink"
    }
   ],
-  "verdict": "can be seen",
+  "verdict": "cannot be seen (D89)",
   "picture": "arrowhead-outline.png"
  },
  {
@@ -1332,38 +1419,38 @@
      34
     ],
     "dash_box": [
-     389,
-     18,
-     406,
+     390,
+     21,
+     403,
      35
     ],
     "twoway_ink": 116,
-    "dash_ink": 202,
+    "dash_ink": 117,
     "measure": "box",
     "edges_px": [
-     4,
-     -2,
-     8,
+     5,
+     1,
+     5,
      1
     ],
     "move_px": [
-     6.0,
-     -0.5
+     5.0,
+     1.0
     ],
     "move_pct": [
-     1.25,
-     0.1
+     1.04,
+     0.21
     ],
     "size_px": [
-     4,
-     3
+     0,
+     0
     ],
     "size_pct": [
-     30.8,
-     21.4
+     0.0,
+     0.0
     ],
-    "seen": true,
-    "why": "edges move up to 8 px; the centre 1.2% of the graph, the size 30.8%",
+    "seen": false,
+    "why": "edges move up to 5 px; the centre 1.0% of the graph, the size 0.0%",
     "name": "arrowhead"
    },
    {
@@ -1374,46 +1461,46 @@
      34
     ],
     "dash_box": [
-     389,
-     18,
-     406,
+     390,
+     21,
+     403,
      35
     ],
     "twoway_ink": 116,
-    "dash_ink": 202,
+    "dash_ink": 117,
     "measure": "ink",
     "twoway_width": 8.53,
-    "dash_width": 11.32,
+    "dash_width": 8.49,
     "edges_px": [
-     4,
-     -2,
-     8,
+     5,
+     1,
+     5,
      1
     ],
     "move_px": [
-     6.0,
-     -0.5
+     5.0,
+     1.0
     ],
     "move_pct": [
-     1.25,
-     0.1
+     1.04,
+     0.21
     ],
     "size_px": [
-     4,
-     3
+     0,
+     0
     ],
     "size_pct": [
-     30.8,
-     21.4
+     0.0,
+     0.0
     ],
-    "ink_ratio": 1.741,
-    "width_px": 2.79,
-    "seen": true,
-    "why": "dash's ink is 1.74 times twoway's, its stroke about +2.8 px",
+    "ink_ratio": 1.009,
+    "width_px": -0.04,
+    "seen": false,
+    "why": "dash's ink is 1.01 times twoway's, its stroke about -0.0 px",
     "name": "arrowhead ink"
    }
   ],
-  "verdict": "can be seen",
+  "verdict": "cannot be seen (D89)",
   "picture": "arrowhead-outline-5in.png"
  },
  {
@@ -1442,20 +1529,20 @@
     ],
     "dash_box": [
      66,
-     37,
+     36,
      469,
-     307
+     308
     ],
     "twoway_ink": 11431,
-    "dash_ink": 6402,
+    "dash_ink": 11142,
     "measure": "ink",
     "twoway_width": 7.92,
-    "dash_width": 5.38,
+    "dash_width": 7.86,
     "edges_px": [
      1,
-     3,
+     2,
      -15,
-     -4
+     -3
     ],
     "move_px": [
      -7.0,
@@ -1467,20 +1554,20 @@
     ],
     "size_px": [
      -16,
-     -7
+     -5
     ],
     "size_pct": [
      3.8,
-     2.5
+     1.8
     ],
-    "ink_ratio": 0.56,
-    "width_px": -2.54,
-    "seen": true,
-    "why": "dash's ink is 0.56 times twoway's, its stroke about -2.5 px",
+    "ink_ratio": 0.975,
+    "width_px": -0.06,
+    "seen": false,
+    "why": "dash's ink is 0.97 times twoway's, its stroke about -0.1 px",
     "name": "*2 lines"
    }
   ],
-  "verdict": "can be seen",
+  "verdict": "cannot be seen (D89)",
   "picture": "contourline-clwidths.png"
  },
  {
@@ -1556,15 +1643,15 @@
     "dash_box": [
      84,
      134,
-     92,
+     93,
      338
     ],
     "twoway_ink": 0,
-    "dash_ink": 87,
+    "dash_ink": 101,
     "measure": "box",
     "missing": "twoway",
     "seen": true,
-    "why": "twoway draws none; the other's is 8 x 204 px",
+    "why": "twoway draws none; the other's is 9 x 204 px",
     "name": "arrowheads"
    },
    {
@@ -1572,17 +1659,17 @@
     "dash_box": [
      84,
      134,
-     92,
+     93,
      338
     ],
     "twoway_ink": 0,
-    "dash_ink": 87,
+    "dash_ink": 101,
     "measure": "ink",
     "twoway_width": null,
-    "dash_width": 4.22,
+    "dash_width": 4.28,
     "missing": "twoway",
     "seen": true,
-    "why": "twoway draws none; the other's is 8 x 204 px",
+    "why": "twoway draws none; the other's is 9 x 204 px",
     "name": "arrowhead ink"
    }
   ],
