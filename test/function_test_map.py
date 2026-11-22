@@ -188,6 +188,8 @@ FUNCTIONS = {
  'GlyphMapper._add_custom_heads': 'test/test_arrowheads.py::TestBarbsize::test_open_by_default',
  'SchemeParser.default_arrow_size': 'test/test_arrowheads.py::TestDefaultArrowSize::test_reads_symbolsize_parrow',
  'SchemeParser.default_back_size': 'test/test_arrowhead_schemes.py::TestTheBackSize::test_each_shipped_schemes_back_size',
+ # D80 batch 18: a named markerstyle's arrowhead back size and angle
+ 'SchemeParser._style_head': 'test/test_arrowhead_schemes.py::TestTheNamedStyles::test_each_named_style_is_twoways',
  '_dash_arrow_head_hooks': 'test/test_arrowheads.py::TestTheHeadJs::test_triggers',
  '_dash_arrow_band': 'test/test_arrowhead_schemes.py::TestTheOutlineInside::test_the_band_covers_the_head_as_twoways_geometry_says',
  '_dash_aria': 'test/test_accessibility.py::TestFigureNames::test_aria_merges_and_keeps_other_attributes',

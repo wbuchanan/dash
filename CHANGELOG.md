@@ -1589,6 +1589,11 @@ and now matches Stata.
   size; the head is now twoway's polygon at the size the graph is drawn,
   its outline a band inside its edge as twoway strokes it (economist's
   heads at 211 px had been more than twice twoway's size).
+- Fixed (D80 batch 18): an arrowhead drawn in a named marker style other
+  than p# (`mstyle(ci)`, `ci2`, `histogram`, `none`, `p#box`, `p#dot`) was
+  an open head 28.64 degrees wide; it now has the style's barb and angle as
+  twoway measures them, so `mstyle(ci)` draws no head, as twoway draws none,
+  and `mstyle(p1box)` a filled one.
 
 ### New in WP-51
 

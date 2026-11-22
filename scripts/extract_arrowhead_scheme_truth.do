@@ -15,6 +15,15 @@
 *! in degrees) and what its SVG draws.  Each scheme records the
 *! symbolsize and anglestyle keys of .__SCHEME the heads read.
 *!
+*! D80 batch 18 (BUGS.md "pcarrow mstyle(ci) draws open heads where
+*! twoway draws none"): the heads of the named markerstyles ci, ci2,
+*! histogram, p1box, p1dot and none (named-<style>|<scheme>), under
+*! stcolor, s2color and economist and on this script's own scheme
+*! zarrownm, which sets the keys their sizes, back sizes and angles could
+*! read, so the key each reads is seen.  ci, ci2, histogram and none have
+*! angle 0: a head with a back size is a filled polygon of no area
+*! (flat_heads), drawn with no ink.
+*!
 *! Output: test/fixtures/arrowhead_scheme_truth.json
 *!
 *!   DASH_REPO=<repo> <repo>/scripts/stata_slot.sh <scratch> <repo>/scripts/extract_arrowhead_scheme_truth.do
@@ -108,7 +117,7 @@ capture program drop _za_keys
 program define _za_keys
     args sch
     local out ""
-    foreach k in p p1 p2 p3 pback p1back p2back p3back parrow parrowbarb {
+    foreach k in p p1 p2 p3 pback p1back p2back p3back parrow parrowbarb ci histback backsymbol {
         local v "`.__SCHEME.symbolsize.`k''"
         if "`v'" == "" local v "."
         local out "`out' symbolsize|`k'|`v'"
@@ -184,6 +193,29 @@ _za_keys zarrowbk
 global ZA_SCHEMES "${ZA_SCHEMES} zarrowbk"
 capture graph drop _all
 capture erase "${ZA_WORK}/scheme-zarrowbk.scheme"
+
+* ---- D80 batch 18: the named markerstyles' heads.  zarrownm is stcolor
+* with the keys a named style's size, back size and angle could read set
+* apart: ci's back size reads symbolsize ci (ci2's too), histogram's
+* histback, none's backsymbol, p#box's and p#dot's symbolsize p# (not
+* p#box); anglestyle ci is not read.
+file open `fh' using "${ZA_WORK}/scheme-zarrownm.scheme", write text replace
+file write `fh' "#include stcolor" _n
+file write `fh' "symbolsize ci vhuge" _n
+file write `fh' "symbolsize histback tiny" _n
+file write `fh' "symbolsize backsymbol vhuge" _n
+file write `fh' "symbolsize p1 tiny" _n
+file write `fh' "symbolsize p1box vhuge" _n
+file write `fh' "anglestyle ci 45" _n
+file close `fh'
+foreach s in stcolor s2color economist zarrownm {
+    foreach m in ci ci2 histogram p1box p1dot none {
+        _za_probe named-`m'|`s' `s' pcarrow y1 x1 y2 x2, mstyle(`m')
+    }
+}
+_za_probe named-ci-mangle_45|stcolor stcolor pcarrow y1 x1 y2 x2, mstyle(ci) mangle(45)
+capture graph drop _all
+capture erase "${ZA_WORK}/scheme-zarrownm.scheme"
 
 python:
 import json
@@ -282,16 +314,28 @@ def svg_numbers(path):
         else:
             tips.append({"T": h["p"], "s": [h]})
     open_heads = [t for t in tips if len(t["s"]) == 2]
-    # Filled heads: a polygon of four distinct points, T first.
+    # Filled heads: a polygon of four distinct points, T first.  D80
+    # batch 18: a flat head -- T-A-B-C with A, B and C on the axis (angle
+    # 0), two or three distinct points and no area -- is a filled head
+    # too, drawn with no ink (flat_heads).
     filled = []
+    flat = 0
     for rec in polys.values():
         pts = rec["pts"]
         dist = [q for i, q in enumerate(pts)
                 if not any(near(q, r) for r in pts[:i])]
         if len(dist) == 4 and "fill" in rec:
             filled.append(dict(rec, dist=dist))
+        elif (len(dist) in (2, 3) and "fill" in rec and len(pts) in (4, 5)
+              and abs(sum(pts[i][0] * pts[(i + 1) % len(pts)][1]
+                          - pts[(i + 1) % len(pts)][0] * pts[i][1]
+                          for i in range(len(pts)))) < 1e-6):
+            filled.append(dict(rec, dist=pts[:4]))
+            flat += 1
     out = {"canvas": [W, H], "open_heads": len(open_heads),
            "filled_heads": len(filled)}
+    if flat:
+        out["flat_heads"] = flat
     heads_T = [t["T"] for t in open_heads] + [f["dist"][0] for f in filled]
     lens, halfs, barbs, outl, outw, fills = [], [], [], set(), [], set()
     for t in open_heads:
@@ -373,8 +417,14 @@ out["_meta"] = {"stata_version": G("ZA_VERSION"), "born_date": G("ZA_BORN"),
                         "flags/bflags (recast(pcarrow pcarrow), "
                         "recast(pcbarrow pcbarrow)), opt-<key> (options "
                         "over a style), chain-p# (scheme zarrowbk: s2color "
-                        "with symbolsize p2back large); schemes: <scheme> "
-                        "-> its .__SCHEME symbolsize and anglestyle keys",
+                        "with symbolsize p2back large), named-<style> "
+                        "(mstyle(ci ci2 histogram p1box p1dot none) under "
+                        "stcolor, s2color, economist and zarrownm: stcolor "
+                        "with symbolsize ci vhuge, histback tiny, "
+                        "backsymbol vhuge, p1 tiny, p1box vhuge and "
+                        "anglestyle ci 45), named-ci-mangle_45; schemes: "
+                        "<scheme> -> its .__SCHEME symbolsize and "
+                        "anglestyle keys",
                 "notes": "class_*: .style.marker size, angle (degrees), "
                          "backsize and linestyle width of plot 1, sizes "
                          "in relative units; from the SVG, in relative "
@@ -386,7 +436,10 @@ out["_meta"] = {"stata_version": G("ZA_VERSION"), "born_date": G("ZA_BORN"),
                          "fill, outline and outline_w_rs (a filled head's "
                          "stroke is clipped to its inside: half of it is "
                          "drawn), shafts ending at a head, their colours "
-                         "and shaft_w_rs; the medians over the heads"}
+                         "and shaft_w_rs; the medians over the heads; "
+                         "flat_heads (only where there are any): filled "
+                         "heads of no area (A, B and C on the axis at "
+                         "angle 0), which draw no ink"}
 with open(G("ZA_OUT"), "w", encoding="utf-8") as fh:
     json.dump(out, fh, indent=1, sort_keys=True)
     fh.write("\n")

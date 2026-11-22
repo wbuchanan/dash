@@ -361,7 +361,13 @@ long ({cmd:stcolor}'s {cmd:small}, {cmd:economist}'s {cmd:large}) and
 barbed {cmd:symbolsize p}{it:#}{cmd:back} deep, which is zero, the two
 open strokes, in every shipped scheme but {cmd:economist}, whose
 {cmd:huge} draws a closed, filled head; {cmd:msize()} multiplies the
-style's size.  Like every other size of the graph, the head's size follows
+style's size.  Under another named marker style the head is that style's,
+as {cmd:twoway} draws it: {cmd:mstyle(p}{it:#}{cmd:box)} and
+{cmd:mstyle(p}{it:#}{cmd:dot)} draw a closed, filled head barbed
+{cmd:symbolsize p}{it:#} deep; {cmd:ci}, {cmd:ci2}, {cmd:histogram} and
+{cmd:none} have a half-angle of 0 and a barb, so their head has no area
+and is not seen; {cmd:mangle()} opens it.
+Like every other size of the graph, the head's size follows
 the size the page draws the graph at.
 The marker labels' gap is measured from the head's size.
 

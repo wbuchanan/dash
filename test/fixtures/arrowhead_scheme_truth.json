@@ -1,10 +1,10 @@
 {
  "_meta": {
   "born_date": "04 Nov 2026",
-  "dash_commit": "7079ff64a1f3f2c57267b6318379a1de1e784010",
-  "extracted": "21 Nov 2026 11:37:36",
-  "keys": "probes: <picture>|<scheme>; pcarrow, pcarrow-p# (every shipped scheme), pcarrowi, pcbarrow, recast (pcspike recast(pcarrow)), brecast (recast(pcbarrow)), each -p# under pstyle(p#), flags/bflags (recast(pcarrow pcarrow), recast(pcbarrow pcbarrow)), opt-<key> (options over a style), chain-p# (scheme zarrowbk: s2color with symbolsize p2back large); schemes: <scheme> -> its .__SCHEME symbolsize and anglestyle keys",
-  "notes": "class_*: .style.marker size, angle (degrees), backsize and linestyle width of plot 1, sizes in relative units; from the SVG, in relative units (100 = the canvas's shorter side): open_heads (two round-capped strokes from one tip) and filled_heads (a filled polygon T-A-B-C), size_rs (TA), half_angle (degrees at T), barb_rs (TB over cos(half_angle); 0 for open heads), fill, outline and outline_w_rs (a filled head's stroke is clipped to its inside: half of it is drawn), shafts ending at a head, their colours and shaft_w_rs; the medians over the heads",
+  "dash_commit": "9af36fc63ca643a6cbdff6d58f997f1f681e439e",
+  "extracted": "22 Nov 2026 08:07:03",
+  "keys": "probes: <picture>|<scheme>; pcarrow, pcarrow-p# (every shipped scheme), pcarrowi, pcbarrow, recast (pcspike recast(pcarrow)), brecast (recast(pcbarrow)), each -p# under pstyle(p#), flags/bflags (recast(pcarrow pcarrow), recast(pcbarrow pcbarrow)), opt-<key> (options over a style), chain-p# (scheme zarrowbk: s2color with symbolsize p2back large), named-<style> (mstyle(ci ci2 histogram p1box p1dot none) under stcolor, s2color, economist and zarrownm: stcolor with symbolsize ci vhuge, histback tiny, backsymbol vhuge, p1 tiny, p1box vhuge and anglestyle ci 45), named-ci-mangle_45; schemes: <scheme> -> its .__SCHEME symbolsize and anglestyle keys",
+  "notes": "class_*: .style.marker size, angle (degrees), backsize and linestyle width of plot 1, sizes in relative units; from the SVG, in relative units (100 = the canvas's shorter side): open_heads (two round-capped strokes from one tip) and filled_heads (a filled polygon T-A-B-C), size_rs (TA), half_angle (degrees at T), barb_rs (TB over cos(half_angle); 0 for open heads), fill, outline and outline_w_rs (a filled head's stroke is clipped to its inside: half of it is drawn), shafts ending at a head, their colours and shaft_w_rs; the medians over the heads; flat_heads (only where there are any): filled heads of no area (A, B and C on the axis at angle 0), which draw no ink",
   "source": "scripts/extract_arrowhead_scheme_truth.do",
   "stata_version": "19.5"
  },
@@ -803,6 +803,797 @@
    "shaft_w_rs": 0.3,
    "shafts": 2,
    "size_rs": 1.0435
+  },
+  "named-ci-mangle_45|stcolor": {
+   "barb_rs": 1.5295,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 45.0,
+   "class_backsize": 1.52778,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, mstyle(ci) mangle(45)",
+   "fill": [
+    "#a0a0a0"
+   ],
+   "filled_heads": 2,
+   "half_angle": 45.101,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#a0a0a0"
+   ],
+   "outline_w_rs": 0.6,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5271
+  },
+  "named-ci2|economist": {
+   "barb_rs": 2.4309,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 0.0,
+   "class_backsize": 2.4306,
+   "class_line_w": 0.3,
+   "class_size": 2.4306,
+   "cmd": "pcarrow y1 x1 y2 x2, mstyle(ci2)",
+   "fill": [
+    "#cac27e"
+   ],
+   "filled_heads": 2,
+   "flat_heads": 2,
+   "half_angle": 0.0,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#6e8e84"
+   ],
+   "outline_w_rs": 0.5997,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#3e647d"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 2.4309
+  },
+  "named-ci2|s2color": {
+   "barb_rs": 1.5271,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 0.0,
+   "class_backsize": 1.52778,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, mstyle(ci2)",
+   "fill": [
+    "#cac27e"
+   ],
+   "filled_heads": 2,
+   "flat_heads": 2,
+   "half_angle": 0.0,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#808080"
+   ],
+   "outline_w_rs": 0.6,
+   "rc": 0,
+   "scheme": "s2color",
+   "shaft": [
+    "#1a476f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5271
+  },
+  "named-ci2|stcolor": {
+   "barb_rs": 1.5255,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 0.0,
+   "class_backsize": 1.52778,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, mstyle(ci2)",
+   "fill": [
+    "#efedd8"
+   ],
+   "filled_heads": 2,
+   "flat_heads": 2,
+   "half_angle": 0.0,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#a0a0a0"
+   ],
+   "outline_w_rs": 0.6,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5255
+  },
+  "named-ci2|zarrownm": {
+   "barb_rs": 5.5497,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 0.0,
+   "class_backsize": 5.555,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, mstyle(ci2)",
+   "fill": [
+    "#efedd8"
+   ],
+   "filled_heads": 2,
+   "flat_heads": 2,
+   "half_angle": 0.0,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#a0a0a0"
+   ],
+   "outline_w_rs": 0.6,
+   "rc": 0,
+   "scheme": "zarrownm",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5255
+  },
+  "named-ci|economist": {
+   "barb_rs": 2.4309,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 0.0,
+   "class_backsize": 2.4306,
+   "class_line_w": 0.3,
+   "class_size": 2.4306,
+   "cmd": "pcarrow y1 x1 y2 x2, mstyle(ci)",
+   "fill": [
+    "#808080"
+   ],
+   "filled_heads": 2,
+   "flat_heads": 2,
+   "half_angle": 0.0,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#6e8e84"
+   ],
+   "outline_w_rs": 0.5997,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#3e647d"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 2.4309
+  },
+  "named-ci|s2color": {
+   "barb_rs": 1.5271,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 0.0,
+   "class_backsize": 1.52778,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, mstyle(ci)",
+   "fill": [
+    "#808080"
+   ],
+   "filled_heads": 2,
+   "flat_heads": 2,
+   "half_angle": 0.0,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#808080"
+   ],
+   "outline_w_rs": 0.6,
+   "rc": 0,
+   "scheme": "s2color",
+   "shaft": [
+    "#1a476f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5271
+  },
+  "named-ci|stcolor": {
+   "barb_rs": 1.5255,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 0.0,
+   "class_backsize": 1.52778,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, mstyle(ci)",
+   "fill": [
+    "#a0a0a0"
+   ],
+   "filled_heads": 2,
+   "flat_heads": 2,
+   "half_angle": 0.0,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#a0a0a0"
+   ],
+   "outline_w_rs": 0.6,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5255
+  },
+  "named-ci|zarrownm": {
+   "barb_rs": 5.5571,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 0.0,
+   "class_backsize": 5.555,
+   "class_line_w": 0.3,
+   "class_size": 5.555,
+   "cmd": "pcarrow y1 x1 y2 x2, mstyle(ci)",
+   "fill": [
+    "#a0a0a0"
+   ],
+   "filled_heads": 2,
+   "flat_heads": 2,
+   "half_angle": 0.0,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#a0a0a0"
+   ],
+   "outline_w_rs": 0.6,
+   "rc": 0,
+   "scheme": "zarrownm",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 5.5571
+  },
+  "named-histogram|economist": {
+   "barb_rs": 3.1268,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 0.0,
+   "class_backsize": 3.125,
+   "class_line_w": 0.3,
+   "class_size": 1.94444,
+   "cmd": "pcarrow y1 x1 y2 x2, mstyle(histogram)",
+   "fill": [
+    "#cac27e"
+   ],
+   "filled_heads": 2,
+   "flat_heads": 2,
+   "half_angle": 0.0,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#d7d29e"
+   ],
+   "outline_w_rs": 0.5997,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#3e647d"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 1.9458
+  },
+  "named-histogram|s2color": {
+   "barb_rs": 3.1249,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 0.0,
+   "class_backsize": 3.125,
+   "class_line_w": 0.3,
+   "class_size": 1.94444,
+   "cmd": "pcarrow y1 x1 y2 x2, mstyle(histogram)",
+   "fill": [
+    "#cac27e"
+   ],
+   "filled_heads": 2,
+   "flat_heads": 2,
+   "half_angle": 0.0,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#d7d29e"
+   ],
+   "outline_w_rs": 0.6,
+   "rc": 0,
+   "scheme": "s2color",
+   "shaft": [
+    "#1a476f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.945
+  },
+  "named-histogram|stcolor": {
+   "barb_rs": 3.1284,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 0.0,
+   "class_backsize": 3.125,
+   "class_line_w": 0.15,
+   "class_size": 1.94444,
+   "cmd": "pcarrow y1 x1 y2 x2, mstyle(histogram)",
+   "fill": [
+    "#1a85ff"
+   ],
+   "filled_heads": 2,
+   "flat_heads": 2,
+   "half_angle": 0.0,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#5faaff"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.9457
+  },
+  "named-histogram|zarrownm": {
+   "barb_rs": 0.35,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 0.0,
+   "class_backsize": 0.34722222,
+   "class_line_w": 0.15,
+   "class_size": 1.94444,
+   "cmd": "pcarrow y1 x1 y2 x2, mstyle(histogram)",
+   "fill": [
+    "#1a85ff"
+   ],
+   "filled_heads": 2,
+   "flat_heads": 2,
+   "half_angle": 0.0,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#5faaff"
+   ],
+   "outline_w_rs": 0.3,
+   "rc": 0,
+   "scheme": "zarrownm",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.9457
+  },
+  "named-none|economist": {
+   "barb_rs": 4.8612,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 0.0,
+   "class_backsize": 4.8611,
+   "class_line_w": 0.3,
+   "class_size": 2.4306,
+   "cmd": "pcarrow y1 x1 y2 x2, mstyle(none)",
+   "fill": [
+    "#000000"
+   ],
+   "filled_heads": 2,
+   "flat_heads": 2,
+   "half_angle": 0.0,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#000000"
+   ],
+   "outline_w_rs": 0.5997,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#3e647d"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 2.4309
+  },
+  "named-none|s2color": {
+   "barb_rs": 2.4305,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 0.0,
+   "class_backsize": 2.4306,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, mstyle(none)",
+   "fill": [
+    "#000000"
+   ],
+   "filled_heads": 2,
+   "flat_heads": 2,
+   "half_angle": 0.0,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#000000"
+   ],
+   "outline_w_rs": 0.6,
+   "rc": 0,
+   "scheme": "s2color",
+   "shaft": [
+    "#1a476f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5271
+  },
+  "named-none|stcolor": {
+   "barb_rs": 2.4286,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 0.0,
+   "class_backsize": 2.4306,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, mstyle(none)",
+   "fill": [
+    "#000000"
+   ],
+   "filled_heads": 2,
+   "flat_heads": 2,
+   "half_angle": 0.0,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#000000"
+   ],
+   "outline_w_rs": 0.6,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5255
+  },
+  "named-none|zarrownm": {
+   "barb_rs": 5.5497,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 0.0,
+   "class_backsize": 5.555,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, mstyle(none)",
+   "fill": [
+    "#000000"
+   ],
+   "filled_heads": 2,
+   "flat_heads": 2,
+   "half_angle": 0.0,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#000000"
+   ],
+   "outline_w_rs": 0.6,
+   "rc": 0,
+   "scheme": "zarrownm",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5255
+  },
+  "named-p1box|economist": {
+   "barb_rs": 2.4312,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 2.4306,
+   "class_line_w": 1.2,
+   "class_size": 2.4306,
+   "cmd": "pcarrow y1 x1 y2 x2, mstyle(p1box)",
+   "fill": [
+    "#3e647d"
+   ],
+   "filled_heads": 2,
+   "half_angle": 28.688,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#3e647d"
+   ],
+   "outline_w_rs": 2.4003,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#3e647d"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 2.4297
+  },
+  "named-p1box|s2color": {
+   "barb_rs": 1.5266,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 1.52778,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, mstyle(p1box)",
+   "fill": [
+    "#1a476f"
+   ],
+   "filled_heads": 2,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#1a476f"
+   ],
+   "outline_w_rs": 0.6,
+   "rc": 0,
+   "scheme": "s2color",
+   "shaft": [
+    "#1a476f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "named-p1box|stcolor": {
+   "barb_rs": 1.0439,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 1.04166,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, mstyle(p1box)",
+   "fill": [
+    "#1a85ff"
+   ],
+   "filled_heads": 2,
+   "half_angle": 28.572,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.6,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0435
+  },
+  "named-p1box|zarrownm": {
+   "barb_rs": 0.3486,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.34722222,
+   "class_line_w": 0.3,
+   "class_size": 5.555,
+   "cmd": "pcarrow y1 x1 y2 x2, mstyle(p1box)",
+   "fill": [
+    "#1a85ff"
+   ],
+   "filled_heads": 2,
+   "half_angle": 28.624,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.6,
+   "rc": 0,
+   "scheme": "zarrownm",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 5.5544
+  },
+  "named-p1dot|economist": {
+   "barb_rs": 2.4312,
+   "canvas": [
+    1584.0,
+    1584.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 2.4306,
+   "class_line_w": 1.2,
+   "class_size": 2.4306,
+   "cmd": "pcarrow y1 x1 y2 x2, mstyle(p1dot)",
+   "fill": [
+    "#3e647d"
+   ],
+   "filled_heads": 2,
+   "half_angle": 28.688,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#3e647d"
+   ],
+   "outline_w_rs": 2.4003,
+   "rc": 0,
+   "scheme": "economist",
+   "shaft": [
+    "#3e647d"
+   ],
+   "shaft_w_rs": 0.7999,
+   "shafts": 2,
+   "size_rs": 2.4297
+  },
+  "named-p1dot|s2color": {
+   "barb_rs": 1.5266,
+   "canvas": [
+    3960.0,
+    2880.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 1.52778,
+   "class_line_w": 0.3,
+   "class_size": 1.52778,
+   "cmd": "pcarrow y1 x1 y2 x2, mstyle(p1dot)",
+   "fill": [
+    "#1a476f"
+   ],
+   "filled_heads": 2,
+   "half_angle": 28.631,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#1a476f"
+   ],
+   "outline_w_rs": 0.6,
+   "rc": 0,
+   "scheme": "s2color",
+   "shaft": [
+    "#1a476f"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.5265
+  },
+  "named-p1dot|stcolor": {
+   "barb_rs": 1.0439,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 1.04166,
+   "class_line_w": 0.3,
+   "class_size": 1.04166,
+   "cmd": "pcarrow y1 x1 y2 x2, mstyle(p1dot)",
+   "fill": [
+    "#1a85ff"
+   ],
+   "filled_heads": 2,
+   "half_angle": 28.572,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.6,
+   "rc": 0,
+   "scheme": "stcolor",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 1.0435
+  },
+  "named-p1dot|zarrownm": {
+   "barb_rs": 0.348,
+   "canvas": [
+    5400.0,
+    3240.0
+   ],
+   "class_angle": 28.64,
+   "class_backsize": 0.34722222,
+   "class_line_w": 0.3,
+   "class_size": 0.34722222,
+   "cmd": "pcarrow y1 x1 y2 x2, mstyle(p1dot)",
+   "fill": [
+    "#1a85ff"
+   ],
+   "filled_heads": 2,
+   "half_angle": 28.46,
+   "notes": [],
+   "open_heads": 0,
+   "outline": [
+    "#1a85ff"
+   ],
+   "outline_w_rs": 0.6,
+   "rc": 0,
+   "scheme": "zarrownm",
+   "shaft": [
+    "#1a85ff"
+   ],
+   "shaft_w_rs": 0.3,
+   "shafts": 2,
+   "size_rs": 0.3499
   },
   "opt-mstyle_p1|economist": {
    "barb_rs": 4.859,
@@ -6136,6 +6927,9 @@
    "anglestyle p": "stdarrow",
    "anglestyle p1": null,
    "anglestyle parrow": "stdarrow",
+   "symbolsize backsymbol": "huge",
+   "symbolsize ci": "large",
+   "symbolsize histback": "vlarge",
    "symbolsize p": "large",
    "symbolsize p1": null,
    "symbolsize p1back": null,
@@ -6151,6 +6945,9 @@
    "anglestyle p": "stdarrow",
    "anglestyle p1": null,
    "anglestyle parrow": "stdarrow",
+   "symbolsize backsymbol": "large",
+   "symbolsize ci": "medium",
+   "symbolsize histback": "vlarge",
    "symbolsize p": "medium",
    "symbolsize p1": null,
    "symbolsize p1back": null,
@@ -6166,6 +6963,9 @@
    "anglestyle p": "stdarrow",
    "anglestyle p1": null,
    "anglestyle parrow": "stdarrow",
+   "symbolsize backsymbol": "large",
+   "symbolsize ci": "medium",
+   "symbolsize histback": "vlarge",
    "symbolsize p": "medium",
    "symbolsize p1": null,
    "symbolsize p1back": null,
@@ -6181,6 +6981,9 @@
    "anglestyle p": "stdarrow",
    "anglestyle p1": null,
    "anglestyle parrow": "stdarrow",
+   "symbolsize backsymbol": "large",
+   "symbolsize ci": "medium",
+   "symbolsize histback": "vlarge",
    "symbolsize p": "2.2",
    "symbolsize p1": "2.2",
    "symbolsize p1back": null,
@@ -6196,6 +6999,9 @@
    "anglestyle p": "stdarrow",
    "anglestyle p1": null,
    "anglestyle parrow": "stdarrow",
+   "symbolsize backsymbol": "large",
+   "symbolsize ci": "medium",
+   "symbolsize histback": "vlarge",
    "symbolsize p": "medium",
    "symbolsize p1": null,
    "symbolsize p1back": null,
@@ -6211,6 +7017,9 @@
    "anglestyle p": "stdarrow",
    "anglestyle p1": null,
    "anglestyle parrow": "stdarrow",
+   "symbolsize backsymbol": "large",
+   "symbolsize ci": "medium",
+   "symbolsize histback": "vlarge",
    "symbolsize p": "medium",
    "symbolsize p1": null,
    "symbolsize p1back": null,
@@ -6226,6 +7035,9 @@
    "anglestyle p": "stdarrow",
    "anglestyle p1": null,
    "anglestyle parrow": "stdarrow",
+   "symbolsize backsymbol": "large",
+   "symbolsize ci": "medium",
+   "symbolsize histback": "vlarge",
    "symbolsize p": "medium",
    "symbolsize p1": null,
    "symbolsize p1back": null,
@@ -6241,6 +7053,9 @@
    "anglestyle p": "stdarrow",
    "anglestyle p1": null,
    "anglestyle parrow": "stdarrow",
+   "symbolsize backsymbol": "large",
+   "symbolsize ci": "medium",
+   "symbolsize histback": "vlarge",
    "symbolsize p": "medium",
    "symbolsize p1": null,
    "symbolsize p1back": null,
@@ -6256,6 +7071,9 @@
    "anglestyle p": "stdarrow",
    "anglestyle p1": null,
    "anglestyle parrow": "stdarrow",
+   "symbolsize backsymbol": "large",
+   "symbolsize ci": "medium",
+   "symbolsize histback": "vlarge",
    "symbolsize p": "medium",
    "symbolsize p1": null,
    "symbolsize p1back": null,
@@ -6271,6 +7089,9 @@
    "anglestyle p": "stdarrow",
    "anglestyle p1": null,
    "anglestyle parrow": "stdarrow",
+   "symbolsize backsymbol": "large",
+   "symbolsize ci": "medium",
+   "symbolsize histback": "vlarge",
    "symbolsize p": "medium",
    "symbolsize p1": null,
    "symbolsize p1back": null,
@@ -6286,6 +7107,9 @@
    "anglestyle p": "stdarrow",
    "anglestyle p1": null,
    "anglestyle parrow": "stdarrow",
+   "symbolsize backsymbol": "large",
+   "symbolsize ci": "medium",
+   "symbolsize histback": "vlarge",
    "symbolsize p": "medium",
    "symbolsize p1": null,
    "symbolsize p1back": null,
@@ -6301,6 +7125,9 @@
    "anglestyle p": "stdarrow",
    "anglestyle p1": null,
    "anglestyle parrow": "stdarrow",
+   "symbolsize backsymbol": "large",
+   "symbolsize ci": "medium",
+   "symbolsize histback": "vlarge",
    "symbolsize p": "medium",
    "symbolsize p1": null,
    "symbolsize p1back": null,
@@ -6316,6 +7143,9 @@
    "anglestyle p": "stdarrow",
    "anglestyle p1": null,
    "anglestyle parrow": "stdarrow",
+   "symbolsize backsymbol": "large",
+   "symbolsize ci": "medium",
+   "symbolsize histback": "vlarge",
    "symbolsize p": "medium",
    "symbolsize p1": null,
    "symbolsize p1back": null,
@@ -6331,6 +7161,9 @@
    "anglestyle p": "stdarrow",
    "anglestyle p1": null,
    "anglestyle parrow": "stdarrow",
+   "symbolsize backsymbol": "large",
+   "symbolsize ci": "medium",
+   "symbolsize histback": "vlarge",
    "symbolsize p": "small",
    "symbolsize p1": null,
    "symbolsize p1back": null,
@@ -6346,6 +7179,9 @@
    "anglestyle p": "stdarrow",
    "anglestyle p1": null,
    "anglestyle parrow": "stdarrow",
+   "symbolsize backsymbol": "large",
+   "symbolsize ci": "medium",
+   "symbolsize histback": "vlarge",
    "symbolsize p": "small",
    "symbolsize p1": null,
    "symbolsize p1back": null,
@@ -6361,6 +7197,9 @@
    "anglestyle p": "stdarrow",
    "anglestyle p1": null,
    "anglestyle parrow": "stdarrow",
+   "symbolsize backsymbol": "large",
+   "symbolsize ci": "medium",
+   "symbolsize histback": "vlarge",
    "symbolsize p": "small",
    "symbolsize p1": null,
    "symbolsize p1back": null,
@@ -6376,6 +7215,9 @@
    "anglestyle p": "stdarrow",
    "anglestyle p1": null,
    "anglestyle parrow": "stdarrow",
+   "symbolsize backsymbol": "large",
+   "symbolsize ci": "medium",
+   "symbolsize histback": "vlarge",
    "symbolsize p": "small",
    "symbolsize p1": null,
    "symbolsize p1back": null,
@@ -6391,6 +7233,9 @@
    "anglestyle p": "stdarrow",
    "anglestyle p1": null,
    "anglestyle parrow": "stdarrow",
+   "symbolsize backsymbol": "large",
+   "symbolsize ci": "medium",
+   "symbolsize histback": "vlarge",
    "symbolsize p": "small",
    "symbolsize p1": null,
    "symbolsize p1back": null,
@@ -6406,6 +7251,9 @@
    "anglestyle p": "stdarrow",
    "anglestyle p1": null,
    "anglestyle parrow": "stdarrow",
+   "symbolsize backsymbol": "large",
+   "symbolsize ci": "medium",
+   "symbolsize histback": "vlarge",
    "symbolsize p": "small",
    "symbolsize p1": null,
    "symbolsize p1back": null,
@@ -6421,6 +7269,9 @@
    "anglestyle p": "stdarrow",
    "anglestyle p1": null,
    "anglestyle parrow": "stdarrow",
+   "symbolsize backsymbol": "large",
+   "symbolsize ci": "medium",
+   "symbolsize histback": "vlarge",
    "symbolsize p": "small",
    "symbolsize p1": null,
    "symbolsize p1back": null,
@@ -6436,6 +7287,9 @@
    "anglestyle p": "stdarrow",
    "anglestyle p1": null,
    "anglestyle parrow": "stdarrow",
+   "symbolsize backsymbol": "large",
+   "symbolsize ci": "medium",
+   "symbolsize histback": "vlarge",
    "symbolsize p": "small",
    "symbolsize p1": null,
    "symbolsize p1back": null,
@@ -6451,6 +7305,9 @@
    "anglestyle p": "stdarrow",
    "anglestyle p1": null,
    "anglestyle parrow": "stdarrow",
+   "symbolsize backsymbol": "large",
+   "symbolsize ci": "medium",
+   "symbolsize histback": "vlarge",
    "symbolsize p": "small",
    "symbolsize p1": null,
    "symbolsize p1back": null,
@@ -6466,6 +7323,9 @@
    "anglestyle p": "stdarrow",
    "anglestyle p1": null,
    "anglestyle parrow": "stdarrow",
+   "symbolsize backsymbol": "large",
+   "symbolsize ci": "medium",
+   "symbolsize histback": "vlarge",
    "symbolsize p": "small",
    "symbolsize p1": null,
    "symbolsize p1back": null,
@@ -6481,6 +7341,9 @@
    "anglestyle p": "stdarrow",
    "anglestyle p1": null,
    "anglestyle parrow": "stdarrow",
+   "symbolsize backsymbol": "large",
+   "symbolsize ci": "medium",
+   "symbolsize histback": "vlarge",
    "symbolsize p": "small",
    "symbolsize p1": null,
    "symbolsize p1back": null,
@@ -6496,6 +7359,9 @@
    "anglestyle p": "stdarrow",
    "anglestyle p1": null,
    "anglestyle parrow": "stdarrow",
+   "symbolsize backsymbol": "large",
+   "symbolsize ci": "medium",
+   "symbolsize histback": "vlarge",
    "symbolsize p": "medium",
    "symbolsize p1": null,
    "symbolsize p1back": null,
@@ -6511,6 +7377,9 @@
    "anglestyle p": "stdarrow",
    "anglestyle p1": null,
    "anglestyle parrow": "stdarrow",
+   "symbolsize backsymbol": "large",
+   "symbolsize ci": "medium",
+   "symbolsize histback": "vlarge",
    "symbolsize p": "small",
    "symbolsize p1": null,
    "symbolsize p1back": null,
@@ -6526,6 +7395,9 @@
    "anglestyle p": "stdarrow",
    "anglestyle p1": null,
    "anglestyle parrow": "stdarrow",
+   "symbolsize backsymbol": "large",
+   "symbolsize ci": "medium",
+   "symbolsize histback": "vlarge",
    "symbolsize p": "medium",
    "symbolsize p1": null,
    "symbolsize p1back": null,

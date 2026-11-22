@@ -11356,6 +11356,25 @@ class SchemeParser:
                       "pattern": "linepattern"},
     }
 
+    #: D80 batch 18 (BUGS.md "pcarrow mstyle(ci) draws open heads where
+    #: twoway draws none"): the arrowhead of a named markerstyle other
+    #: than p#, as twoway's class holds it (.style.marker.backsize and
+    #: .angle, measured 22nov2026, arrowhead_scheme_truth.json named-*;
+    #: not transcribed from Stata's files, D-36f): the ``symbolsize`` key
+    #: its back size reads -- ``#`` the plot number; p#box's and p#dot's
+    #: read ``symbolsize p#``, markerstyle p#'s size, not p#box (scheme
+    #: zarrownm), and ci2's reads ci's -- and its half-angle in degrees,
+    #: None for markerstyle p#'s (``anglestyle ci`` is not read).  ci,
+    #: ci2, histogram and none have angle 0: a barbed head is a filled
+    #: polygon with A, B and C on the axis, of no area, drawn with no ink.
+    #: p#arrow's back size is ``parrowbarb``, zero in every shipped scheme,
+    #: and a style file of the user's own is barbed 0; neither is here.
+    _STYLE_MARKER_HEAD: "dict[str, tuple]" = {
+        "ci": ("ci", 0.0), "ci2": ("ci", 0.0),
+        "histogram": ("histback", 0.0), "none": ("backsymbol", 0.0),
+        "p#box": ("p#", None), "p#dot": ("p#", None),
+    }
+
     @classmethod
     def fallback(cls) -> "SchemeParser":
         """Return a usable scheme without reading any file.
@@ -14474,8 +14493,10 @@ class SchemeParser:
                     "symbol": sym,
                     "size": self.default_marker_size(i),
                     # D80 batch 15: markerstyle p#'s back size, the barb
-                    # of an arrowhead drawn in this style.
+                    # of an arrowhead drawn in this style; its angle is
+                    # the arrowhead's default (D80 batch 18: None).
                     "back_size": self.default_back_size(i),
+                    "angle": None,
                     "hollow": bool(hollow), "factor": factor}
         return None
 
@@ -15220,6 +15241,7 @@ class SchemeParser:
             except ValueError:
                 sym, hollow, factor = "circle", False, 1.0
             fa = 1.0 if fa is None else fa
+            back, angle = self._style_head(file, num)
             return {"fill": None if invisible else fc,
                     "fill_alpha": 0.0 if hollow else fa,
                     "line": None if invisible else ln["line"],
@@ -15228,13 +15250,14 @@ class SchemeParser:
                     "line_width": ln["line_width"],
                     "symbol": sym,
                     "size": self._markersize_px(vals.get("size") or ""),
-                    # Every markerstyle has a back size, as twoway's
-                    # .style.marker.backsize (D80 batch 15's key, p#'s
-                    # bundle carries it): the transcribed rows hold no
-                    # backsize attr, so a head drawn in a named style
-                    # other than p# is barbed 0, as p#arrow's is measured
-                    # (arrowhead_scheme_truth.json opt-pstyle_p1arrow).
-                    "back_size": 0.0,
+                    # Every markerstyle has a back size and an angle, as
+                    # twoway's .style.marker.backsize and .angle (D80
+                    # batch 15's key, p#'s bundle carries it): the
+                    # transcribed rows hold neither, so they are
+                    # _STYLE_MARKER_HEAD's, measured (D80 batch 18); a
+                    # style it does not hold (p#arrow's, measured
+                    # opt-pstyle_p1arrow) is barbed 0 at p#'s angle.
+                    "back_size": back, "angle": angle,
                     "hollow": bool(hollow), "factor": factor}
         return {r: vals.get(a) or self._style_none(r)
                 for r, a in (("marker", "marker"), ("line", "line"),
@@ -15290,8 +15313,41 @@ class SchemeParser:
                     "line_dash": []}
         return {"fill": None, "fill_alpha": 0.0, "line": None,
                 "line_alpha": 0.0, "line_width": 0.0, "symbol": "circle",
-                "size": 0.0, "back_size": 0.0, "hollow": False,
-                "factor": 1.0}
+                "size": 0.0, "back_size": 0.0, "angle": None,
+                "hollow": False, "factor": 1.0}
+
+    def _style_head(self, file: str, num: str
+                    ) -> "tuple[float, float | None]":
+        """``(back size px, half-angle degrees or None)`` of the head
+        drawn in named markerstyle *file* (``#`` meaning plot *num*), as
+        ``_STYLE_MARKER_HEAD`` gives it (D80 batch 18): the scheme's own
+        ``symbolsize`` key, else Stata's (``@stata``), else the shipped
+        scheme's measured value (``_DASH_NAMED_BACKSIZE``), else
+        s2color's; p#box's and p#dot's ``symbolsize p#``, markerstyle
+        p#'s size (``default_marker_size``).  ``(0.0, None)`` for a style
+        it does not hold.  Silent: the size row notes a missing key."""
+        spec = self._STYLE_MARKER_HEAD.get(file)
+        if spec is None:
+            return 0.0, None
+        key, angle = spec
+        if key == "p#":
+            try:
+                i = int(num) - 1
+            except (TypeError, ValueError):
+                i = 0
+            return float(self.default_marker_size(i)), angle
+        props = getattr(self, "_props", None) or {}
+        k = "symbolsize " + key
+        kw = str(props.get(k, "") or props.get("@stata " + k, "")
+                 or "").strip().strip('"').strip()
+        if not kw:
+            tab = _DASH_NAMED_BACKSIZE.get(key)
+            if tab is not None:
+                kw = tab.get(str(getattr(self, "name", "") or ""),
+                             tab["*"])
+            else:
+                kw = self._FALLBACK_PROPS.get(k, "") or "zero"
+        return float(self._markersize_px(kw)), angle
 
     def _style_shape(self, cls: str, resolved: dict) -> dict:
         """*resolved* (``_style_resolve``'s form) as style_bundle's *cls*
@@ -29126,8 +29182,10 @@ class GlyphMapper:
         """The head's barb depth in pixels when ``barbsize()`` is not given
         (D80 batch 15): the back size of the marker style the head is drawn
         in.  A named marker style -- ``pstyle()`` or ``mstyle()`` -- gives
-        its own (markerstyle p#'s ``SchemeParser.default_back_size``; a
-        style with none, p#arrow's, zero); a recast() reached through its
+        its own (markerstyle p#'s ``SchemeParser.default_back_size``;
+        another named style's ``SchemeParser._style_head``, D80 batch 18:
+        ci's ``symbolsize ci``; a style with none, p#arrow's, zero); a
+        recast() reached through its
         flags (``typesfx generic``) markerstyle p#'s; pcarrow's own
         p#arrow ``symbolsize parrowbarb``, zero in every shipped scheme
         (arrowhead_scheme_truth.json: economist's p# heads are barbed
@@ -29165,9 +29223,16 @@ class GlyphMapper:
         rc 0, measured), else ``anglestyle stdarrow``, 28.64 degrees.  An
         unknown name is drawn at the default and noted as twoway notes it
         ("named style abc not found in class anglestyle"), on every type,
-        by _value_notes (D80 batch 1)."""
+        by _value_notes (D80 batch 1).  D80 batch 18: a named marker
+        style -- ``pstyle()`` or ``mstyle()`` -- gives its own angle
+        first (``SchemeParser._STYLE_MARKER_HEAD``: ci's 0, measured
+        named-ci|stcolor), and ``mangle()`` wins over it (measured
+        named-ci-mangle_45: 45)."""
         v = str(options.get("mangle", "") or "").strip()
         deg = _DASH_ARROW_ANGLE_DEG
+        sd = self._style_value(options, "marker", "angle", None)
+        if sd is not None:
+            deg = float(sd)
         if v:
             got = _dash_anglestyle_degrees(v)
             if got is None and re.fullmatch(
@@ -43233,6 +43298,18 @@ _DASH_P_BACKSIZE = {
     "stgcolor": "zero", "stgcolor_alt": "zero", "stgcolor_meta": "zero",
     "stgcolor_mv": "zero", "stmono1": "zero", "stmono2": "zero",
     "stsj": "zero", "sttrans": "zero"
+}
+
+#: D80 batch 18: each shipped scheme's ``symbolsize histback`` and
+#: ``symbolsize backsymbol``, the back sizes markerstyles histogram and
+#: none read (SchemeParser._STYLE_MARKER_HEAD), as twoway's ``.__SCHEME``
+#: holds them (arrowhead_scheme_truth.json ``schemes``): ``"*"`` for every
+#: scheme not named, s2color's.  No dash scheme file carries either key,
+#: so ``SchemeParser._style_head`` reads the scheme's own keys first and
+#: this table only when they are missing.
+_DASH_NAMED_BACKSIZE = {
+    "histback": {"*": "vlarge"},
+    "backsymbol": {"*": "large", "economist": "huge"},
 }
 
 

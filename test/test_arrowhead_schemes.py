@@ -57,18 +57,27 @@ ROWS = [(1.0, 1.0, 3.0, 2.0), (2.0, 4.0, 4.0, 3.0)]
 #: size), written where dash reads a user's scheme.
 _ZARROWBK = "#include s2color\nsymbolsize p2back large\n"
 
+#: D80 batch 18: the extract script's scheme zarrownm, stcolor with the
+#: keys a named markerstyle's size, back size and angle could read set.
+_ZARROWNM = ("#include stcolor\nsymbolsize ci vhuge\n"
+             "symbolsize histback tiny\nsymbolsize backsymbol vhuge\n"
+             "symbolsize p1 tiny\nsymbolsize p1box vhuge\n"
+             "anglestyle ci 45\n")
+
+_OWN_SCHEMES = {"zarrowbk": _ZARROWBK, "zarrownm": _ZARROWNM}
+
 _SCHEMES: dict = {}
 
 
 def _scheme(name):
-    """A parser for *name*; the extract script's own scheme from a
+    """A parser for *name*; the extract script's own schemes each from a
     folder of its own."""
     if name not in _SCHEMES:
-        if name == "zarrowbk":
+        if name in _OWN_SCHEMES:
             d = tempfile.mkdtemp()
-            with open(os.path.join(d, "scheme-zarrowbk.scheme"), "w",
+            with open(os.path.join(d, "scheme-%s.scheme" % name), "w",
                       encoding="utf-8") as fh:
-                fh.write(_ZARROWBK)
+                fh.write(_OWN_SCHEMES[name])
             _SCHEMES[name] = dr.SchemeParser(name, ado_dirs=(d,))
         else:
             _SCHEMES[name] = dr.SchemeParser(name)
@@ -175,7 +184,10 @@ class TestTheStyleSize:
         bad = []
         for k, r in sorted(P.items()):
             got = _head(k)
-            if not _near(got["size"], r["class_size"]):
+            # D80 batch 18: a flat head (angle 0, barbed: no area) draws
+            # no ink, so its length is not seen; its angle is checked.
+            if not r.get("flat_heads") and \
+                    not _near(got["size"], r["class_size"]):
                 bad.append((k, "size", round(got["size"], 4),
                             r["class_size"]))
             if not _near(got["angle"], r["class_angle"], 0, 0.01):
@@ -207,6 +219,11 @@ class TestTheStyleBarb:
             if not _near(got["barb"], r["class_backsize"]):
                 bad.append((k, "barb", round(got["barb"], 4),
                             r["class_backsize"]))
+            # D80 batch 18: a flat head (angle 0, barbed: no area) draws
+            # no ink, so its stroke and colours are not seen; that it is
+            # filled and its barb are checked.
+            if r.get("flat_heads"):
+                continue
             if not _near(got["line_w"], r["class_line_w"]):
                 bad.append((k, "line_w", round(got["line_w"], 4),
                             r["class_line_w"]))
@@ -220,7 +237,8 @@ class TestTheStyleBarb:
     def test_the_page_draws_economists_filled_head(self, mode):
         """economist's pcarrow pstyle(p1) in the page: a filled head
         barbed ``huge`` (4.8611) deep."""
-        px, barb, glyph = _page_heads(mode, "economist", {"pstyle": "p1"})
+        px, barb, glyph, _a, _la = _page_heads(mode, "economist",
+                                               {"pstyle": "p1"})
         assert glyph == "Patches"
         assert _near(barb / RS, P["pcarrow-p1|economist"]["class_backsize"])
 
@@ -254,6 +272,96 @@ class TestTheBackSize:
         eco._props = dict(eco._props, **{"@stata symbolsize pback": "small"})
         assert eco.default_back_size(0) == pytest.approx(
             eco._markersize_px("small"))
+
+
+class TestTheNamedStyles:
+    """BUGS.md "pcarrow mstyle(ci) draws open heads where twoway draws
+    none" (D80 batch 18).  A head drawn in a named markerstyle other than
+    p# is barbed as twoway's class holds it (arrowhead_scheme_truth.json
+    named-*): ci's back size is ``symbolsize ci`` (ci2's too),
+    histogram's ``histback``, none's ``backsymbol`` and p#box's and
+    p#dot's ``symbolsize p#``; ci, ci2, histogram and none have angle 0,
+    so a barbed head is a filled polygon with A, B and C on the axis --
+    no area, no ink -- where p#box's and p#dot's are filled triangles."""
+
+    def test_each_named_style_is_twoways(self):
+        """Every named-* probe: the style's back size and half-angle in
+        its bundle (SchemeParser._style_head), under stcolor, s2color,
+        economist and zarrownm, whose own keys move each as twoway's."""
+        bad = []
+        keys = [k for k in P if k.startswith("named-")
+                and "mangle" not in k]
+        assert len(keys) == 24
+        for k in sorted(keys):
+            r = P[k]
+            style = k.split("|")[0][len("named-"):]
+            b = _scheme(r["scheme"]).style_bundle("marker", style)
+            if not _near(b["back_size"] / RS, r["class_backsize"]):
+                bad.append((k, "back", b["back_size"] / RS,
+                            r["class_backsize"]))
+            ang = dr._DASH_ARROW_ANGLE_DEG if b["angle"] is None \
+                else b["angle"]
+            if not _near(ang, r["class_angle"], 0, 0.01):
+                bad.append((k, "angle", b["angle"], r["class_angle"]))
+        assert not bad, bad
+
+    def test_each_shipped_schemes_named_back_keys(self):
+        """``symbolsize histback`` and ``backsymbol`` as .__SCHEME holds
+        them, for each shipped scheme: the table dash reads when its copy
+        has no such key (vlarge and large but economist's huge)."""
+        bad = []
+        for s in sorted(dr.SchemeParser._BUILTIN_NAMES):
+            for key in ("histback", "backsymbol"):
+                want = FX["schemes"][s]["symbolsize " + key]
+                got = dr._DASH_NAMED_BACKSIZE[key].get(
+                    s, dr._DASH_NAMED_BACKSIZE[key]["*"])
+                if got != want:
+                    bad.append((s, key, got, want))
+        assert not bad, bad
+
+    def test_a_flat_head_is_drawn_whole_with_no_area(self):
+        """Each flat probe: dash's head is barbed, at angle 0, drawn
+        whole and unstroked (its outline covers it); mangle() over the
+        style opens it to a kite, as twoway draws it."""
+        assert len(_FLAT) == 16
+        for k in _FLAT:
+            hr, cb = _draw(P[k]["scheme"], *_layer(P[k]["cmd"]))
+            assert isinstance(hr.glyph, Patches), k
+            assert float(cb.args["ang"]) == 0.0, k
+            assert float(cb.args["barb"]) > 0, k
+            assert float(hr.glyph.line_alpha) == 0.0, k
+            assert "band" not in cb.args, k
+        hr, cb = _draw("stcolor", *_layer(
+            P["named-ci-mangle_45|stcolor"]["cmd"]))
+        assert math.degrees(float(cb.args["ang"])) == pytest.approx(45.0)
+        assert P["named-ci-mangle_45|stcolor"].get("flat_heads") is None
+
+    @requires_node
+    def test_the_script_draws_no_area(self):
+        """The head script's polygon for mstyle(ci) and mstyle(histogram)
+        under stcolor: A, B and C on the axis (B past A for histogram,
+        3.125 behind a 1.94444 head), so the fill has no area."""
+        for k in ("named-ci|stcolor", "named-histogram|stcolor"):
+            r = P[k]
+            out = _run_head_js(r["class_size"] * RS,
+                               r["class_backsize"] * RS,
+                               r["class_angle"], r["class_line_w"] * RS)
+            pts = list(zip(out["xs"][0], out["ys"][0]))
+            assert len(pts) == 4 and _area(pts) < 1e-6, (k, pts)
+
+    @pytest.mark.parametrize("mode", ("saved", "served"))
+    def test_the_page_draws_no_ink_for_ci(self, mode):
+        """stcolor's pcarrow mstyle(ci) in the page (the pair
+        pcarrow-mstyle-ci): ci's medium head, barbed medium at angle 0,
+        drawn unstroked -- twoway's flat head; before the fix an open
+        head 28.64 degrees wide."""
+        px, barb, glyph, ang, la = _page_heads(mode, "stcolor",
+                                               {"mstyle": "ci"})
+        r = P["named-ci|stcolor"]
+        assert glyph == "Patches"
+        assert _near(px / RS, r["class_size"])
+        assert _near(barb / RS, r["class_backsize"])
+        assert ang == 0.0 and la == 0.0
 
 
 def cert_head(specpath, datapath):
@@ -296,7 +404,8 @@ def _page_heads(mode, scheme, opts):
             if getattr(m, "name", "") == "dash_arrow_head"]
     px = float(np.nanmedian(np.asarray(
         seg.data_source.data[dr.GlyphMapper._HEAD_PX], dtype=float)))
-    return px, float(cb.args["barb"]), type(hr.glyph).__name__
+    return px, float(cb.args["barb"]), type(hr.glyph).__name__, \
+        float(cb.args["ang"]), float(hr.glyph.line_alpha)
 
 
 # ---------------------------------------------------------------------------
@@ -402,10 +511,14 @@ def _depth(pts):
     return lo
 
 
-_FILLED = sorted(k for k, r in P.items() if r["filled_heads"])
+_FILLED = sorted(k for k, r in P.items()
+                 if r["filled_heads"] and not r.get("flat_heads"))
+#: D80 batch 18: the flat heads (a named markerstyle at angle 0 with a
+#: back size: A, B and C on the axis, a polygon of no area, no ink).
+_FLAT = sorted(k for k, r in P.items() if r.get("flat_heads"))
 #: Each filled probe drawn as dash draws it, unstroked; and, stroked as
 #: well, each whose outline does not cover it (a band of its own colour).
-_DRAWN = [(k, False) for k in _FILLED] + [
+_DRAWN = [(k, False) for k in _FILLED + _FLAT] + [
     (k, True) for k in _FILLED
     if not dr._dash_arrow_band(P[k]["class_size"] * RS,
                                P[k]["class_backsize"] * RS,
