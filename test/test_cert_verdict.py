@@ -293,9 +293,12 @@ class TestTheTiers:
         with open(os.path.join(_HERE, "run_all_cscripts.do"),
                   encoding="utf-8") as fh:
             text = fh.read()
+        # The closed work packages' truth scripts: wp29-wp31 (22oct2026),
+        # wp33-wp51 too (22nov2026, make test-all under 5 minutes).
         assert V.release_scripts(text) == [
-            "test_wp29_truth.cscript", "test_wp30_truth.cscript",
-            "test_wp31_truth.cscript"]
+            "test_wp%02d_truth.cscript" % n for n in
+            (29, 30, 31, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46,
+             47, 49, 51)]
         default = V.tier_scripts(text, "default")
         # old -> new: 67 -> 68: test_wp34_truth.cscript (WP-34 W0)
         # old -> new: 68 -> 69: test_wp35_truth.cscript (WP-35 W0)
@@ -313,7 +316,8 @@ class TestTheTiers:
         # old -> new: 80 -> 81: test_wp49_truth.cscript (WP-49 W0)
         # old -> new: 81 -> 82: test_wp51_truth.cscript (WP-51 W0)
         # old -> new: 82 -> 83: test_notebook.cscript (WP-51 NB-3)
-        assert len(default) == 83  # 86 registered, less the three
+        # old -> new: 83 -> 67: wp33-wp51's 16 truth scripts to release
+        assert len(default) == 67  # 86 registered, less the 19
         assert set(default) | set(V.release_scripts(text)) == set(
             V.registered_scripts(text))
 

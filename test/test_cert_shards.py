@@ -96,9 +96,11 @@ class TestTheRealTable:
             assert max(ld) <= 1.1 * best, (n, ld)
 
     def test_the_closed_truth_scripts_are_the_release_tier(self):
+        # wp29-wp31 (22oct2026); wp33-wp51 too (22nov2026).
         assert S.read_release(_runner()) == [
-            "test_wp29_truth.cscript", "test_wp30_truth.cscript",
-            "test_wp31_truth.cscript"]
+            "test_wp%02d_truth.cscript" % n for n in
+            (29, 30, 31, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46,
+             47, 49, 51)]
 
     def test_three_default_sessions_finish_close_together(self):
         # The batch-end gate runs three sessions: their loads within 5 % of
