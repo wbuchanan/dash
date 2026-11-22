@@ -1364,6 +1364,38 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w49_run' {
         }
         capture dash clear
     }
+    // A scheme file twoway refuses past the plot region (S3B18-sch5-*):
+    // the one-line form prints the notes held from the command, then the
+    // scheme's lines and the message, as a graph given name() prints them
+    // when defined and built, rc 198 both.
+    tempname q18ord5_fh
+    file open `q18ord5_fh' using "`w49_work'/scheme-s3b18o5.scheme", write text replace
+    file write `q18ord5_fh' "graphstyle graph default" _n "numstyle pcycle 15" _n
+    file close `q18ord5_fh'
+    adopath ++ "`w49_work'"
+    foreach q18ord5 in `"scatter mpg weight, connect(bogus) lalign(bogus)"' `"scatter mpg weight, title(T, position(13)) lalign(bogus)"' {
+        local ++q18ord5_n
+        foreach q18ord5_p in dash define build {
+            capture erase "`q18ord5_log'"
+            quietly log using "`q18ord5_log'", text replace name(_q18ord5)
+            if "`q18ord5_p'" == "dash" capture noisily dash `q18ord5' scheme(s3b18o5) saving("`w49_work'/s3b18_ord5.html", replace)
+            else if "`q18ord5_p'" == "define" capture noisily dash `q18ord5' name(s3b18ord5)
+            else capture noisily dash build, saving("`w49_work'/s3b18_ord5b.html", replace) scheme(s3b18o5)
+            local q18ord5_rc_`q18ord5_p' = _rc
+            quietly log close _q18ord5
+            mata: _q18ord5_l = strtrim(cat(st_local("q18ord5_log")))
+            mata: _q18ord5_l = select(_q18ord5_l, substr(_q18ord5_l, 1, 6) :== "(note:" :| _q18ord5_l :== "option plotregion1 not allowed")
+            if "`q18ord5_p'" == "dash" mata: _q18ord5_w = _q18ord5_l
+            else if "`q18ord5_p'" == "define" mata: _q18ord5_def = _q18ord5_l
+            else mata: _q18ord5_def = _q18ord5_def \ _q18ord5_l
+        }
+        capture dash clear
+        mata: st_local("q18ord5_ok", strofreal(rows(_q18ord5_w) > 2 & rows(_q18ord5_w) == rows(_q18ord5_def)))
+        if `q18ord5_ok' mata: st_local("q18ord5_ok", strofreal(_q18ord5_w == _q18ord5_def))
+        _w49_expect S3B18-ord5-1 "(`q18ord5_rc_dash' == 198 & `q18ord5_rc_build' == 198 & `q18ord5_ok')" `"`q18ord5' scheme(s3b18o5): r(`q18ord5_rc_dash'), built r(`q18ord5_rc_build'), the one-line form's lines those of the graph defined and built `q18ord5_ok'"'
+    }
+    adopath - "`w49_work'"
+    capture erase "`w49_work'/scheme-s3b18o5.scheme"
     // The helpers by name: the one-line form's hold keys each note by its
     // section, plot and stretch key, a stretch's end puts later notes
     // behind it, and the JSON is sorted; a text the renderer would not
@@ -1384,9 +1416,9 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w49_run' {
     mata: _dash_panel_note("panel", "named style s3b18 not found in class clockdir, default attributes used", "", "")
     mata: st_local("q18ord5_j1", strofreal(_dash_pn_ong() == 1 & _dash_pn_prefix() == (3, 0)))
     mata: st_local("q18ord5_js", _dash_pn_json())
+    mata: _dash_pn_drop()
     mata: st_local("q18ord5_j2", strofreal(st_local("q18ord5_js") == "[1,1,1,1,0," + char(34) + "panel" + char(34) + "," + char(34) + "dash: s3b18 ord5 a" + char(34) + "],[1,1,1000000000,0,0," + char(34) + "note" + char(34) + "," + char(34) + "dash: s3b18 ord5 z" + char(34) + "],[1,2,1,3,0," + char(34) + "panel" + char(34) + "," + char(34) + "dash: s3b18 ord5 c" + char(34) + "],[3,0,1,12,1," + char(34) + "panel" + char(34) + "," + char(34) + "named style s3b18 not found in class clockdir, default attributes used" + char(34) + "]"))
     mata: st_local("q18ord5_j3", strofreal(_dash_pn_ong() == 0 & _dash_panel_notes_json("panel") == ""))
-    mata: _dash_pn_drop()
     mata: _dash_pn_start()
     mata: _dash_pn_sec(3, 0)
     mata: _dash_pn_at(2, 12, 1)
@@ -1402,9 +1434,17 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w49_run' {
     mata: _dash_pn_graph()
     mata: _dash_panel_note("panel", "dash: s3b18 ord5 h", "", "")
     mata: st_local("q18ord5_j6", strofreal(_dash_pn_held("note", "s3b18 ord5 x") == 0 & _dash_pn_ong() == 0 & _dash_panel_notes_json("panel") == char(34) + "dash: s3b18 ord5 h" + char(34)))
+    // _dash_pn_inject hands them to the graph's JSON, sorted, and keeps
+    // them until the renderer has printed them.
+    mata: _dash_pn_graph()
+    mata: _dash_pn_sec(2, 0)
+    mata: _dash_panel_note("panel", "dash: s3b18 ord5 i", "", "")
+    mata: st_local("q18ord5_j8", strofreal(_dash_pn_inject(char(123) + char(34) + "a" + char(34) + ":1}") == char(123) + char(34) + "a" + char(34) + ":1," + char(34) + "held_notes" + char(34) + ":[[2,0,0,0,0," + char(34) + "panel" + char(34) + "," + char(34) + "dash: s3b18 ord5 i" + char(34) + "]]}" & _dash_pn_ong() == 0 & _dash_pn_inject("x") == "x"))
+    mata: _dash_pn_drop()
     mata: st_local("q18ord5_j5", strofreal(_dash_pn_replay("dash: x") & _dash_pn_replay("yesno not found in scheme, default attributes used") & _dash_pn_replay("1 not an integer, option order() ignored") & !_dash_pn_replay("l1title() sub-option(s) not implemented")))
-    _w49_expect S3B18-ord5-1 "(`q18ord5_j1' & `q18ord5_j2' & `q18ord5_j3' & `q18ord5_j4' & `q18ord5_j5' & `q18ord5_j6')" "_dash_pn_graph .. _dash_pn_json: held `q18ord5_j1', sorted `q18ord5_j2', handed over `q18ord5_j3', cut `q18ord5_j4', replayed `q18ord5_j5', ended by a text not replayed `q18ord5_j6'"
+    _w49_expect S3B18-ord5-1 "(`q18ord5_j1' & `q18ord5_j2' & `q18ord5_j3' & `q18ord5_j4' & `q18ord5_j5' & `q18ord5_j6' & `q18ord5_j8')" "_dash_pn_graph .. _dash_pn_json: held `q18ord5_j1', sorted `q18ord5_j2', handed over `q18ord5_j3', cut `q18ord5_j4', replayed `q18ord5_j5', ended by a text not replayed `q18ord5_j6', injected `q18ord5_j8'"
     capture mata: mata drop _q18ord5_l _q18ord5_tw _q18ord5_d _q18ord5_twd _q18ord5_w _q18ord5_def
+    capture erase "`w49_work'/s3b18_ord5b.html"
     set linesize `q18ord5_ls'
     _w49_done S3B18-ord5-1 "`q18ord5_n' commands print twoway's notes in twoway's order on the one-line form, the drawn ones among the rest"
 

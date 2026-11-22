@@ -954,6 +954,8 @@ FUNCTIONS = {
  '_dash_by_notes': 'test/test_note_repeat.py::TestParse::test_twoways_count',
 '_dash_note_hold': 'test/test_note_repeat.py::TestDrawnOrder::test_one_graph',
 '_dash_note_release': 'test/test_note_repeat.py::TestDrawnOrder::test_each_by_panel',
+'_dash_held_on_failure': 'test/test_note_repeat.py::TestDrawnOrder::test_a_failure_before_any_figure',
+'_dash_main_noting': 'test/test_note_repeat.py::TestDrawnOrder::test_a_failure_before_any_figure',
  '_dash_note_folds': 'test/test_note_class.py::TestColourPlaces::test_a_folded_option_is_its_source',
  '_dash_textbox_colour_notes': 'test/test_note_count.py::TestTextBoxColours::test_each_text_box_its_own_key',
  '_dash_save_filename': 'test/test_toolbar.py::TestSaveFilename::test_a_huge_name_is_refused_without_being_scanned',

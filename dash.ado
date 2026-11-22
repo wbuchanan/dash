@@ -211,14 +211,13 @@ program define dash, rclass
     global dash__uv = string(_caller())
     // WP-51 NB-3 (P4-11): a bad $dash_nbdisplay, before any run folder.
     _dash_nbdisplay_check
-    // D80 batch 18: a refusal that did not print the graph's held notes
-    // prints them now (dash_parse.mata _dash_pn_graph).
+    // D80 batch 18: any of the graph's held notes nothing printed (a
+    // refusal's message printed first, or a route that drew nothing) print
+    // now, so none is lost (dash_parse.mata _dash_pn_graph).
     capture noisily _dash_plot `macval(0)'
-    if _rc {
-        local _pn_rc = _rc
-        mata: _dash_pn_flush(1)
-        exit `_pn_rc'
-    }
+    local _pn_rc = _rc
+    mata: _dash_pn_flush(1)
+    if `_pn_rc' exit `_pn_rc'
     _dash_py_tidy
     _dash_result
     return add
@@ -534,7 +533,7 @@ program define _dash_require_mata
         _dash_frame_set _dash_frame_set_all _dash_frames_reset _dash_frames_keep_add ///
         _dash_frames_keep_of _dash_frames_take _dash_frames_lset _dash_frames_cols_json ///
         _dash_filter_exclude_add _dash_link_split _dash_blank_words ///
-        _dash_immediate _dash_say _dash_note _dash_panel_note _dash_panel_notes_json _dash_pn_start _dash_pn_at _dash_pn_flush _dash_pn_graph _dash_pn_sec _dash_pn_end _dash_pn_ong _dash_pn_json _dash_pn_drop _dash_orient_note _dash_colorrule_check _dash_mlabff_refusal _dash_mlabff_strip _dash_pcycle_bad _dash_opt_tokens _dash_spec_has_plots _dash_spec_types_in _dash_split_segs ///
+        _dash_immediate _dash_say _dash_note _dash_panel_note _dash_panel_notes_json _dash_pn_start _dash_pn_at _dash_pn_flush _dash_pn_graph _dash_pn_sec _dash_pn_end _dash_pn_inject _dash_pn_drop _dash_orient_note _dash_colorrule_check _dash_mlabff_refusal _dash_mlabff_strip _dash_pcycle_bad _dash_opt_tokens _dash_spec_has_plots _dash_spec_types_in _dash_split_segs ///
         _dash_by_scan _dash_by_shrinks _dash_by_clamp _dash_legend_pos_text _dash_by_title_notes _dash_by_plegend_at ///
         _dash_text_args _dash_kernel_full ///
         _dash_unbound_cands _dash_fn_panel_count _dash_range_panel _dash_bcal_json _dash_fn_points_json _dash_fn_spec_tail _dash_fn_stray_close _dash_rep_scan ///
@@ -776,8 +775,16 @@ program define _dash_do_render
     // `dash scatter mpg weight, saving(x.html)' produced a 48 KB, 653-line
     // log, of which the dump began at line 91.  Contrary to project rule 14,
     // and it buries any message dash actually displays.
+    // D80 batch 18: the renderer sets dash__pn_said once it has printed a
+    // one-line form's held notes (dash_render.py _dash_note_release, or
+    // main() when it fails first); otherwise they print here, so none is
+    // lost (dash_parse.mata _dash_pn_inject).
+    global dash__pn_said ""
     capture noisily python: _dash_render_ns = _dash_xm._dash_run_renderer("`_py_renderpy'")
     local _rrc = _rc
+    if `"${dash__pn_said}"' != "" mata: _dash_pn_drop()
+    else mata: _dash_pn_flush(1)
+    global dash__pn_said ""
     python: sys.argv = _dash_saved_argv
     python: [globals().pop(_n, None) for _n in ('_dash_render_ns', '_dash_priv_argv', '_dash_saved_argv', '_dash_xm')].clear()
     if `_rrc' exit `_rrc'
@@ -4646,6 +4653,8 @@ program define _dash_scheme_check
     // serve) for what twoway reads past the plot region, and whether
     // twoway keeps the scheme's styles from an earlier graph (cached).
     mata: st_local("_sfl", strofreal(_dash_scheme_say(st_local("path"), st_local("_dash_schemes"), st_global("dash__sch_segs"), st_local("cached") == "1")))
+    // D80 batch 18: the notes held before it, then its message.
+    if `_sfl' mata: _dash_pn_flush(1)
     if `_sfl' == 1 {
         display as error "option seriesid() not allowed"
         exit 198
@@ -12114,12 +12123,8 @@ program define _dash_plot
         if `: length local _pn_rep' local _pn_json `","repeat_notes":[`_pn_rep']"'
         if `: length local _pn_by' local _pn_json `"`_pn_json',"by_notes":[`_pn_by']"'
     }
-    // D80 batch 18: the one-line form's held notes, each with its key, for
-    // the renderer to print among the notes it draws (dash_render.py
-    // _dash_note_release); a graph given name() held none.  Kept until the
-    // renderer runs, so a refusal before it prints them (_dash_pn_json).
-    mata: st_local("_pn_held", _dash_pn_ong() ? _dash_pn_json() : "")
-    if `: length local _pn_held' local _pn_json `"`_pn_json',"held_notes":[`_pn_held']"'
+    // D80 batch 18: the one-line form's held notes go to the renderer with
+    // the graph's JSON, just before it is written (_dash_render_immediate).
     local graph_json `"{"plots":[`plots_json'],"graph_options":`gopts_json',"if_expr":"`_jif_top'","in_expr":"`_jin_top'"`_pn_json'}"'
 
     // ---- Route: named or immediate ----
@@ -14615,6 +14620,7 @@ program define _dash_render_immediate
             st_local("json_spec"), st_local("_pt_literal")) | ///
             !_dash_spec_has_plots(st_local("json_spec"))))
         if !`_varfree' {
+            mata: _dash_pn_flush(1)
             display as error "dash: no variables identified in plot specification."
             exit(198)
         }
@@ -14656,6 +14662,7 @@ program define _dash_render_immediate
     mata: _dash_sort_scan(st_local("json_spec"))
     mata: st_local("_ds_isbad", strofreal(st_local("_ds_bad") != ""))
     if `_ds_isbad' {
+        mata: _dash_pn_flush(1)
         display as error "option sort() incorrectly specified"
         display as error "      dash: a sort() list in the registered graph is not Stata names."
         exit 198
@@ -14895,6 +14902,7 @@ program define _dash_render_immediate
     capture confirm file "`data_json_path'"
     if _rc != 0 {
         _dash_tmp_close, dir(`"`_dash_run'"')
+        mata: _dash_pn_flush(1)
         display as error "dash: the data could not be written. " ///
             "Check that all variables exist and the data is loaded."
         exit(198)
@@ -14919,6 +14927,11 @@ program define _dash_render_immediate
     // WP-40 plat:PT-7: the graph's _N, which lpoly's grid reads in place
     // of the rows exported; after the export, so no reader before sees it.
     mata: st_local("json_spec", _dash_put_n_obs(st_local("json_spec"), `_dash_nobs'))
+    // D80 batch 18: the graph's held notes, each with its key, for the
+    // renderer to print among the notes it draws (dash_parse.mata
+    // _dash_pn_inject; dash_render.py _dash_note_release).  Kept until it
+    // has printed them (_dash_do_render).
+    mata: st_local("json_spec", _dash_pn_inject(st_local("json_spec")))
     local master_json = `"{"graphs": [`json_spec'], "_dash_prefix": "`_dash_rp'", "build_options": {"layout": "1 1", "theme": "", "session_scheme": "`_sess_scheme_esc'", "scheme_dirs": `macval(_dash_sdirs)', "level": "`_dash_lvl'", "dp": "`_dash_dp'", "adoarchive": "`c(adoarchive)'"`_dash_gsf', "formats": `_dash_fmt_json'`_dash_st_bo'`_dash_bcal_json', "limits": `_dash_lim_json'`_ds_json'`macval(_dts_json)'}"'
 
     // Written from Python, 0600 and never through a link (WP-29 P0.12b):
@@ -14976,9 +14989,6 @@ program define _dash_render_immediate
 
     // ---- Invoke Python renderer via helper ----
     // (python:...end must be in a dedicated program; see _dash_do_render)
-    // D80 batch 18: the held notes are the renderer's to print from here
-    // (dash_parse.mata _dash_pn_json).
-    mata: _dash_pn_drop()
     _dash_do_render, spec("`spec_json_path'") data("`data_json_path'") ///
         output("`saving_path'") renderpy("`render_py'") `_dash_priv'
     _dash_tmp_close, dir(`"`_dash_run'"')

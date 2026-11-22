@@ -31952,6 +31952,19 @@ def _dash_note_release(g=None):
             msg = text if text.startswith("dash: ") else "dash: " + text
             rows.append((k, 0, j, msg, ("dash_held", name, str(panel), j)))
     rows.sort(key=lambda r: (r[0], r[1], r[2]))
+    if isinstance(held, list) and held:
+        # The graph's held notes are printed: main() need not print them
+        # (_dash_held_on_failure), nor dash.ado (its dash__pn_said).
+        done = getattr(_DASH_NOTE_PLACE, "released", None)
+        if isinstance(done, set):
+            done.add(name)
+        try:
+            import threading
+            if threading.current_thread() is threading.main_thread():
+                from sfi import Macro
+                Macro.setGlobal("dash__pn_said", "1")
+        except Exception:
+            pass
     prev = getattr(_DASH_NOTE_PLACE, "order", None)
     try:
         for k, _, _, msg, wkey in rows:
@@ -93867,6 +93880,60 @@ def _dash_watch_parent(io_loop, fd=None, grace=5.0, _exit=None):
     return th
 
 
+def _dash_held_on_failure(spec_path):
+    """Print the one-line form's held notes of every graph whose figure
+    never printed them, when the render fails first (D80 batch 18).
+
+    dash.ado hands the notes it read from the command to the renderer
+    (each graph's ``held_notes``), which prints them as a figure is
+    released (:func:`_dash_note_release`, which records the graph in
+    ``_DASH_NOTE_PLACE.released``).  A failure before that -- the spec,
+    the data, the sources -- would lose them: they are printed here, each
+    graph's sorted by key as the first panel would print them, before the
+    failure is reported, and dash.ado told (its ``dash__pn_said``).  A spec
+    that cannot be read prints nothing here; dash.ado prints them then."""
+    import json
+    try:
+        with open(spec_path, encoding="utf-8") as fh:
+            spec = json.load(fh)
+    except (OSError, ValueError, TypeError):
+        return
+    graphs = spec.get("graphs") if isinstance(spec, dict) else None
+    if not isinstance(graphs, list):
+        return
+    done = getattr(_DASH_NOTE_PLACE, "released", None)
+    done = done if isinstance(done, set) else set()
+    _DASH_NOTE_PLACE.held = None
+    for attr in ("panel", "plot", "y", "order"):
+        setattr(_DASH_NOTE_PLACE, attr, None)
+    for g in graphs:
+        if not isinstance(g, dict) or not g.get("held_notes"):
+            continue
+        go = g.get("graph_options")
+        name = str((go if isinstance(go, dict) else {}).get("name", "")
+                   or "")
+        if name in done:
+            continue
+        _dash_note_hold()
+        _dash_note_release(g)
+
+
+def _dash_main_noting(master_spec_path, data_json_path, output_path,
+                      mode="standalone", port=5006, launch=False,
+                      private_output=False):
+    """:func:`main`, and on any failure the one-line form's held notes it
+    had not printed, before the failure is reported
+    (:func:`_dash_held_on_failure`; D80 batch 18).  dash.ado's render runs
+    this."""
+    _DASH_NOTE_PLACE.released = set()
+    try:
+        return main(master_spec_path, data_json_path, output_path, mode,
+                    port, launch=launch, private_output=private_output)
+    except BaseException:
+        _dash_held_on_failure(master_spec_path)
+        raise
+
+
 def main(
     master_spec_path: str,
     data_json_path: str,
@@ -94902,9 +94969,9 @@ if __name__ == "__main__":
     # render() still sees dash's notes as warnings.
     try:
         with _dash_note_scope() as _dash_said:
-            _written = main(args.spec, args.data, args.output, args.mode,
-                            args.port, launch=_launching,
-                            private_output=args.private_output)
+            _written = _dash_main_noting(
+                args.spec, args.data, args.output, args.mode, args.port,
+                launch=_launching, private_output=args.private_output)
     except KeyboardInterrupt:
         if not _launching:
             raise

@@ -435,7 +435,11 @@ class TestTheLauncherFlags:
             rec.update(kw)
 
         def run(*flags):
+            # D80 batch 18: the command line runs main() through
+            # _dash_main_noting (the held notes of a render that fails),
+            # so both are stubbed.
             ns = dict(vars(dr), __name__="__main__", main=lambda *a, **k: {},
+                      _dash_main_noting=lambda *a, **k: {},
                       _dash_launch_app=_launch)
             monkeypatch.setattr(sys, "argv", [
                 "dash_render.py", "--spec", "s.json", "--data", "d.json",

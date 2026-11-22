@@ -937,6 +937,7 @@ COVERAGE = {
         "_dash_pn_json": ("test_wp49_truth.cscript",),
         "_dash_pn_replay": ("test_wp49_truth.cscript",),
         "_dash_pn_ong": ("test_wp49_truth.cscript",),
+        "_dash_pn_inject": ("test_wp49_truth.cscript",),
         "_dash_pn_prefix": ("test_wp49_truth.cscript",),
         # D80 batch 14: orientation()'s tb_orientstyle and anglestyle lines.
         # (S3B14-title-2 calls it by name; the map's case ids are

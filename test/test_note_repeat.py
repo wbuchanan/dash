@@ -790,3 +790,36 @@ class TestDrawnOrder:
         assert len(want) == 3, want
         for mode, warns in (("saved", saved), ("served", served)):
             assert _in_order(warns) == want, (mode, _in_order(warns))
+
+    def test_a_failure_before_any_figure(self, monkeypatch, tmp_path):
+        """A render that fails before any figure is drawn still prints the
+        notes dash.ado handed over, sorted, before the failure is reported;
+        a graph whose figure printed them prints none again
+        (_dash_main_noting, _dash_held_on_failure)."""
+        import warnings
+        import test_mode_parity as tp
+        plots, _, keys = _ORDER_CASES["two_y"]
+        spec = tp._spec(graphs=[("g1", plots, None, {
+            "held_notes": _held_rows("one|two_y", keys)})])
+        _, sp, dp = tov._write(spec)
+
+        def boom(self, *args, **kwargs):
+            raise RuntimeError("dash_render: boom")
+
+        monkeypatch.setattr(dr.DashRenderer, "_make_figure", boom)
+        out = str(tmp_path / "x.html")
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            with pytest.raises(RuntimeError, match="boom"):
+                dr._dash_main_noting(sp, dp, out, "standalone", 5006)
+        want = [n for n in T["order"]["one|two_y"]["notes"]
+                if not _drawn(n)]
+        got = _in_order([str(w.message) for w in caught])
+        assert got == want, got
+        dr._DASH_NOTE_PLACE.released = {"g1"}
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            dr._dash_reset_notes()
+            dr._DASH_NOTE_PLACE.released = {"g1"}
+            dr._dash_held_on_failure(sp)
+        assert _in_order([str(w.message) for w in caught]) == []

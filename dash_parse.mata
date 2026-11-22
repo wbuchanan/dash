@@ -159,12 +159,10 @@
 *!       A held stretch's end: on the one-line form the notes raised next
 *!       come after the stretch's; otherwise _dash_pn_flush(1).
 *!
-*!   _dash_pn_ong()
-*!       Whether the one-line form's hold is on.
-*!
-*!   _dash_pn_json()
-*!       The held notes as JSON rows [s,p,a,b,c,"kind","text"], sorted,
-*!       kept until the renderer runs.
+*!   _dash_pn_inject(j)
+*!       Graph JSON j with the one-line form's held notes as its
+*!       "held_notes" rows [s,p,a,b,c,"kind","text"], sorted, which are
+*!       kept until the renderer has printed them.
 *!
 *!   _dash_pn_drop()
 *!       Forget the held notes unprinted.
@@ -2839,6 +2837,23 @@ void _dash_pn_cut(real scalar a, real scalar b, real scalar c)
     _dash_pn_flush(1)
 }
 
+string scalar _dash_pn_inject(string scalar j)
+{
+    string scalar rows, t
+
+    if (!_dash_pn_ong()) return(j)
+    rows = _dash_pn_json()
+    if (rows == "") return(j)
+    t = strrtrim(j)
+    if (substr(t, -1, 1) != "}") {
+        // Not a graph object: nothing for the renderer, printed here.
+        _dash_pn_flush(1)
+        return(j)
+    }
+    return(substr(t, 1, strlen(t) - 1) + "," + char(34) + "held_notes" +
+           char(34) + ":[" + rows + "]}")
+}
+
 string scalar _dash_pn_json()
 {
     external real matrix    _dash_pn_hold
@@ -2851,9 +2866,10 @@ string scalar _dash_pn_json()
     string scalar  out
     real scalar    i, j
 
-    // Held no longer, but kept (_dash_pn_g 2) until the renderer runs
-    // (dash.ado _dash_render_immediate drops them), so a refusal before it
-    // prints them first (_dash_say) or after (dash.ado's dash).
+    // Held no longer, but kept (_dash_pn_g 2) until the renderer has
+    // printed them (dash.ado _dash_do_render drops them then, and prints
+    // them itself otherwise), so a refusal before it prints them first
+    // (_dash_say) or after (dash.ado's dash).
     s = _dash_pn_bs
     k = _dash_pn_bk
     _dash_pn_hold = 0
