@@ -1,8 +1,8 @@
 {
  "_meta": {
   "born_date": "04 Nov 2026",
-  "dash_commit": "5cb98c6da8edba397390f7ebeec9e6722609bdba",
-  "extracted": "22 Nov 2026 05:06:32",
+  "dash_commit": "acd15b8835ee174f772ed763d0a6dbf9ac1b9369",
+  "extracted": "22 Nov 2026 06:19:28",
   "scheme": "s2color and stcolor (each probe's scheme)",
   "source": "scripts/extract_colorvar_window_truth.do",
   "stata_version": "19.5",
@@ -62,6 +62,35 @@
    "bottom": 2489.19,
    "left": 390.8,
    "right": 2979.77,
+   "top": 100.86
+  },
+  "rc": 0,
+  "scheme": "s2color"
+ },
+ "s2_cl": {
+  "canvas": {
+   "h": 2880.0,
+   "w": 3960.0,
+   "x": 0.0,
+   "y": 0.0
+  },
+  "command": "twoway  contour depth northing easting, clegend(position(9))",
+  "key": {
+   "axis": {
+    "bottom": 2353.8,
+    "top": 236.12,
+    "x": 415.8
+   },
+   "bottom": 2353.8,
+   "left": 415.8,
+   "n": 7,
+   "right": 455.77,
+   "top": 236.12
+  },
+  "plot": {
+   "bottom": 2489.19,
+   "left": 1270.05,
+   "right": 3859.02,
    "top": 100.86
   },
   "rc": 0,
@@ -198,6 +227,35 @@
    "bottom": 2766.66,
    "left": 748.41,
    "right": 4263.64,
+   "top": 113.4
+  },
+  "rc": 0,
+  "scheme": "stcolor"
+ },
+ "st_cl": {
+  "canvas": {
+   "h": 3240.0,
+   "w": 5400.0,
+   "x": 0.0,
+   "y": 0.0
+  },
+  "command": "twoway  contour depth northing easting, clegend(position(9))",
+  "key": {
+   "axis": {
+    "bottom": 2614.28,
+    "top": 265.61,
+    "x": 468.62
+   },
+   "bottom": 2614.28,
+   "left": 468.62,
+   "n": 7,
+   "right": 513.67,
+   "top": 265.61
+  },
+  "plot": {
+   "bottom": 2766.66,
+   "left": 1771.37,
+   "right": 5286.6,
    "top": 113.4
   },
   "rc": 0,

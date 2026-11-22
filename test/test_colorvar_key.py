@@ -1267,6 +1267,48 @@ def test_an_upright_key_below_runs_twoways_length(mode, pid):
         line, cell.height, want)
 
 
+@pytest.mark.parametrize("mode", _MODES)
+@pytest.mark.parametrize("scheme", ["s2color", "stcolor"])
+def test_a_key_at_the_left_is_the_key_at_the_right_moved(mode, scheme):
+    """clegend(position(9)) (S3 batch 17, BUGS.md "With a colour key at
+    the left the plot region is wider than twoway's"): twoway draws the
+    key at the left as at the right -- the swatches, then the axis at
+    their right, its labels and its title -- the swatches the same gap in
+    from the graph's margin as from the plot region at the right, and the
+    y axis's room after it (colorvar_window_truth.json: s2_l's swatches at
+    326.7, its axis at 417.29; the plot region 2532.3 wide at either side).
+    dash drew the axis at the swatches' left and the gap in the figure's
+    left border, which the y axis's room already held: the plot region 22
+    to 29 px wider."""
+    for pid in ("s2_l", "st_l"):
+        k = _window_rec(pid)["key"]
+        assert k["swatch_x"] < k["axis"]["x"], pid
+
+    def build(go):
+        spec = tp._spec([plot_for("scatter", {"colorvar": "price"},
+                                  yvar="mpg", xvar="weight")],
+                        {"scheme": scheme}, go)
+        root = _render_root(spec, mode)
+        (fig,), (cell,) = _figs_and_cells(root)
+        (row,) = [m for m in (root.references() if hasattr(
+            root, "references") else [x for r in root.roots
+                                      for x in r.references()])
+                  if "dash_key_row" in (getattr(m, "tags", None) or [])]
+        return fig, cell, row
+
+    fr, cr, _rr = build({})
+    fl, cl, rl = build({"clegend": "position(9)"})
+    assert list(rl.children) == [cl, fl]
+    assert cl._dash_key_place == "left" and cl._dash_key_side == "right"
+    # The swatches' gap on the cell's outer side, the labels and title on
+    # its figure side, as the key at the right draws them.
+    assert cl.min_border_left == fr.min_border_right
+    assert cl.min_border_right == cr.min_border_right
+    assert cl.width == cr.width + fr.min_border_right
+    # The figure's left border is the y axis's own room.
+    assert fl.min_border_left == fr.min_border_left
+
+
 @pytest.mark.usefixtures("_auto")
 @pytest.mark.parametrize("mode", _MODES)
 def test_save_as_svg_exports_the_key_with_its_figure(mode):

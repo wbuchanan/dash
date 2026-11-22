@@ -19457,11 +19457,12 @@ class GlyphMapper:
             if isinstance(_v, str) and _v:
                 chrome[_a] = _v
         # Upright wherever it sits: twoway keeps the key upright below the
-        # plot too (G01), its axis at the swatches' right (left at the
-        # figure's left; inside the plot region always at the right, as
-        # P_bp_7's texts are).
+        # plot too (G01), its axis at the swatches' right there, inside the
+        # plot region (P_bp_7's texts) and at the figure's left (S3 batch
+        # 17: colorvar_window_truth.json s2_l's swatches at 326.7, its axis
+        # at 417.29).
         place = side
-        side = "left" if place == "left" and not ring0 else "right"
+        side = "right"
         cleg = dict(getattr(key, "_dash_cleg", None) or {})
         if cleg.get("altaxis") and side == "right":
             # clegend(altaxis) (P_alt): the axis, its labels and the title
@@ -64113,6 +64114,19 @@ def _dash_key_wrap(fig, graph_opts, fixed_w=None):
                                       or 0) + max(0, int(round(
                                           _DASH_KEY_GAP_PLOT * mpx
                                           - band / 2.0)))
+        elif not ring0 and side == "left" \
+                and getattr(cell, "_dash_key_side", "right") == "right":
+            # S3 batch 17: at the left twoway draws the key as at the right
+            # -- the swatches the same gap in from the graph's margin, then
+            # the axis, its labels and its title -- and the y axis's room
+            # after it (colorvar_window_truth.json s2_l, st_l: the plot
+            # region as wide as beside a key at the right): the gap is the
+            # cell's outer border, the figure's left border the y axis's.
+            cell._dash_key_outer_gap = True
+            cell._dash_key_near = int(getattr(cell, "_dash_key_near", 0)
+                                      or 0) + max(0, int(round(
+                                          _DASH_KEY_GAP_PLOT * mpx
+                                          - band / 2.0)))
         elif not ring0:
             setattr(fig, "min_border_" + side, max(0, int(round(
                 _DASH_KEY_GAP_PLOT * mpx - band / 2.0))))
@@ -64147,7 +64161,8 @@ def _dash_key_wrap(fig, graph_opts, fixed_w=None):
             # draws in the scheme's size): the cell's frame stays the band.
             cell._dash_key_far = int(math.ceil(gap + max(
                 tpx / 2.0 + 2, _DASH_KEY_GAP_END * mpx)))
-        if not ring0 and vert:
+        if not ring0 and vert \
+                and not getattr(cell, "_dash_key_outer_gap", False):
             fig._dash_key_border = side
         if vert:
             _dash_key_suboptions(fig, cell, mpx, band, gap, tpx, ring0)

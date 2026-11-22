@@ -300,7 +300,20 @@ class TestTheKey:
                          go={"clegend": "position(9)"})
         [cb] = _bars(figs[0])
         # Flipped (WP-42 CV-3): the key cell sits at the figure's left.
-        assert cb.side == "left"
+        # Flipped (S3 batch 17, BUGS.md "With a colour key at the left the
+        # plot region is wider than twoway's"): at the left twoway keeps
+        # the axis at the swatches' right, its ticks running right of the
+        # line as at the right (colorvar_window_truth.json s2_cl: the key
+        # from its axis line at 415.8 to 455.77, s2_c's from 3294.72 to
+        # 3334.82; the plot region 2588.97 wide at either side).
+        with open(os.path.join(_HERE, "fixtures",
+                               "colorvar_window_truth.json")) as fh:
+            win = json.load(fh)
+        for pid in ("s2_cl", "st_cl"):
+            k = win[pid]["key"]
+            assert k["left"] == k["axis"]["x"] < k["right"], pid
+        assert cb.cell._dash_key_place == "left"
+        assert cb.side == "right"
 
     def test_reversekey_changes_nothing(self):
         # Measured: twoway's contour key is the same with reversekey.

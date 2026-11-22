@@ -482,11 +482,13 @@ class _PlaceProbe(_WindowProbe):
 
 
 @pytest.mark.parametrize("mode, pid", [
-    ("saved", "s2_b"), ("saved", "st_b"), ("served", "st_b")])
+    ("saved", "s2_b"), ("saved", "st_b"), ("served", "st_b"),
+    ("saved", "s2_l"), ("saved", "st_l"), ("served", "s2_l")])
 def test_the_plot_region_beside_a_key_below_or_at_the_left(mode, pid,
                                                           tmp_path):
     """The plot region's edges are twoway's shares of the graph's width
-    and height (within 1% of the side) fresh at 720 px, fresh at 1200 px
+    and height (within 1% of the side; 2% for stcolor's key at the left)
+    fresh at 720 px, fresh at 1200 px
     and at 720 px after 1200 px; a key below runs its axis line where
     twoway's runs (within 1.5% of the height), and a key at the left draws
     its axis at its swatches' right, as twoway does; a key below is
@@ -511,11 +513,17 @@ def test_the_plot_region_beside_a_key_below_or_at_the_left(mode, pid,
         p.resize(720)
         got["1200 then 720"] = p.read()
         assert not p.js_errors()
+    # stcolor's key at the left leaves the plot region's left edge 1.2% to
+    # 1.7% of the width left of twoway's (measured 22nov2026, 720 and 1200
+    # px): the key's box is 1% narrower than twoway's at the right too
+    # (st_r's plot region ends 0.7877 of the width at 720 px, twoway's
+    # 0.7778) and the y axis's room 0.5% -- within D89's 2%.
+    tol = 0.02 if pid == "st_l" else 0.01
     for step, g in got.items():
         W, H = g["W"], g["H"]
         have = [g["plot"][0] / W, g["plot"][1] / H, g["plot"][2] / W,
                 g["plot"][3] / H]
-        assert have == pytest.approx(want, abs=0.01), (step, have, want)
+        assert have == pytest.approx(want, abs=tol), (step, have, want)
         top, bottom, x = g["line"]
         if pid.endswith("_b"):
             assert [top / H, bottom / H] == pytest.approx(

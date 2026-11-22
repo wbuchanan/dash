@@ -5720,10 +5720,15 @@ def _u26_draw(sp, dp, app):
         # the figure's sides, its ticks its ticker's; it is the figure's
         # key cell (fig._dash_key_cell), on its side (_dash_key_side),
         # ticked on its z axis.
+        # Flipped (S3 batch 17): the figure's side the cell sits on is its
+        # place (_dash_key_place); its _dash_key_side is its axis's side,
+        # the swatches' right at the left too, as twoway draws it
+        # (colorvar_window_truth.json s2_cl).
         cell = getattr(f, "_dash_key_cell", None)
         if cell is not None and cell.visible:
             Macro.setGlobal("u26_side" + sfx,
-                            str(getattr(cell, "_dash_key_side", "")))
+                            str(getattr(cell, "_dash_key_place", None)
+                                or getattr(cell, "_dash_key_side", "")))
             Macro.setGlobal("u26_tick" + sfx, " ".join(
                 format(float(t), ".10g")
                 for t in cell._dash_key_axis.ticker.ticks))

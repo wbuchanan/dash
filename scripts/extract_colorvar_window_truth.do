@@ -8,7 +8,8 @@
 *! the output is the same before and after dash changes.  S3 batch 17
 *! (BUGS.md "With a colour key below the plot ..." and "With a colour key
 *! at the left ..."): each key also records its axis line (its longest
-*! upright line: x, top, bottom) and its swatches' centre (swatch_x).
+*! upright line: x, top, bottom) and its swatches' centre (swatch_x: the
+*! circles', a contour key's boxes' where it has no circles).
 *!
 *! Output: test/fixtures/colorvar_window_truth.json
 *!
@@ -23,6 +24,7 @@
 *!   <s>_r0   the same, clegend(ring(0) position(3))
 *!   <s>_b    the same, clegend(position(6))
 *!   <s>_c    contour depth northing easting (sandstone)
+*!   <s>_cl   the same, clegend(position(9)) (S3 batch 17)
 *! Each probe records rc, the command, the scheme, the canvas, the plot
 *! region, and the key's extent: the box round every circle, rect and
 *! line whose centre lies outside the plot region (more than 120 SVG units
@@ -100,6 +102,7 @@ foreach s in s2 st {
     _zw_probe `s'_b `sch' `sc' clegend(position(6))
     sysuse sandstone, clear
     _zw_probe `s'_c `sch' contour depth northing easting,
+    _zw_probe `s'_cl `sch' contour depth northing easting, clegend(position(9))
 }
 
 python:
@@ -146,7 +149,7 @@ def record(pid):
     rec["canvas"] = doc["canvas"]
     rec["plot"] = {k: r2(pr[k]) for k in ("left", "top", "right", "bottom")}
     inside = pid.endswith("_r0")
-    boxes, vls, dots = [], [], []
+    boxes, vls, dots, bars = [], [], [], []
     for kind in ("circles", "rects", "hlines", "vlines"):
         for e in doc[kind]:
             b = extent(e)
@@ -167,6 +170,8 @@ def record(pid):
                     vls.append(b)
                 if kind == "circles":
                     dots.append((b[0] + b[2]) / 2.0)
+                if kind == "rects":
+                    bars.append((b[0] + b[2]) / 2.0)
     if boxes:
         rec["key"] = {"left": r2(min(b[0] for b in boxes)),
                       "top": r2(min(b[1] for b in boxes)),
@@ -179,6 +184,8 @@ def record(pid):
             ax = max(vls, key=lambda b: b[3] - b[1])
             rec["key"]["axis"] = {"x": r2(ax[0]), "top": r2(ax[1]),
                                   "bottom": r2(ax[3])}
+        # A contour key's swatches are its boxes.
+        dots = dots or bars
         if dots:
             rec["key"]["swatch_x"] = r2(sum(dots) / len(dots))
     return rec

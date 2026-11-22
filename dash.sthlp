@@ -7391,8 +7391,9 @@ With more than one y variable, {cmd:colorvar()} is refused on
 The graph options {cmd:clegend()}, {cmd:plegend()} and {cmd:pcycle()} go
 with it.  {cmd:clegend(}{it:suboptions}{cmd:)} places the colour key:
 {cmd:off}, {cmd:position()} (the key stays upright, below the plot at 6
-o'clock as tall as the plot region and centred under it, as in
-{cmd:twoway}), {cmd:ring()} ({cmd:ring(0)} inside the
+o'clock as tall as the plot region and centred under it, and at 9 o'clock
+drawn as at 3, its axis at the swatches' right, as in {cmd:twoway}),
+{cmd:ring()} ({cmd:ring(0)} inside the
 plot at the position, the scheme's 3 o'clock unless {cmd:position()} is
 given; a ring inside the legend's 3 between the plot and the legend, as in
 {cmd:twoway}; the scheme's {cmd:gridringstyle zyx2legend_ring} where

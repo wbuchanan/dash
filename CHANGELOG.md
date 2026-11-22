@@ -1576,6 +1576,10 @@ and now matches Stata.
   twoway's width and height: the colour key below is as tall as the plot
   region, its axis line in from its ends by twoway's inset, and centred
   under the plot region, at every window width.
+- Fixed (S3 batch 17): with `clegend(position(9))` the colour key is drawn
+  as at the right -- the swatches, then the axis, its labels and its title
+  -- the gap to the swatches on its outer side, so the plot region is as
+  wide as twoway's (it was 3 to 4% of the width wider); contour's key too.
 
 ### New in WP-51
 
