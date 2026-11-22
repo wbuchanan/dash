@@ -2030,7 +2030,7 @@ FROZEN = {  # frozen at 9523a448 (WP-50 50-03-01); rebased onto f11d6c86, one co
                                      'TestNoParsedKeyIsDiscarded::test_legend_styling_comes_from_the_scheme': 1,
                                      'TestNoParsedKeyIsDiscarded::test_the_discrete_colorvar_palette_comes_from_the_scheme': 1,
                                      'TestNoParsedKeyIsDiscarded::test_the_enumeration_reads_the_code': 1,
-                                     'TestNoParsedKeyIsDiscarded::test_the_key_is_read_somewhere': 159,
+                                     'TestNoParsedKeyIsDiscarded::test_the_key_is_read_somewhere': 160,  # old -> new: 159 -> 160, economist's title_span keys read by SchemeParser.text_span (71631a5d)
                                      'TestNoteIsDrawnInItsTextbox::test_an_explicit_size_and_colour_still_win': 1,
                                      'TestNoteIsDrawnInItsTextbox::test_both_modes_draw_it': 3,
                                      'TestNoteIsDrawnInItsTextbox::test_economist_is_white_on_emidblue_at_medlarge': 1,
