@@ -6,7 +6,8 @@ guards, both wired in conftest.py:
 
 - trim_worker(): after each test module, a worker that has grown past
   WORKER_CAP_BYTES drops every test module's build caches (module-level
-  dicts whose names hold CACHE, and functools caches) and collects.
+  dicts whose names hold CACHE, and functools caches) and collects; after
+  a trim, only once it has grown TRIM_REGROWTH_BYTES past its size then.
 - start_watchdog(): the controlling process reads the machine's available
   memory every few seconds; below the floor it stops the workers and the
   run, saying why, before the system has to.
@@ -34,6 +35,16 @@ FLOOR_SHARE = 0.1
 WORKER_SHARE = 0.5
 INTERVAL_S = 5.0
 _MEMINFO = "/proc/meminfo"
+#: After a trim, a worker is trimmed again only once it has grown this far
+#: past its size after the trim (``regrowth``).  The memory a trim frees
+#: stays the process's, so its resident size hardly falls: a worker past
+#: its cap was trimmed again at every module after the first -- 494 trims
+#: of about 1.6 s each, the caches thrown away every time, in the
+#: 22nov2026 batch-end run (forced to a 0.8 GB cap: 0.80 GB before a trim,
+#: 0.78 GB after).
+TRIM_REGROWTH_BYTES = 512 * 2**20
+#: This process's size after its last trim (``"after"``), unset before one.
+_TRIMMED = {}
 
 _VM_LINE = re.compile(r"^Pages (free|inactive|speculative|purgeable):\s+(\d+)\.", re.M)
 _PAGE = re.compile(r"page size of (\d+) bytes")
@@ -161,16 +172,38 @@ def _test_modules():
             and os.path.dirname(os.path.abspath(m.__file__)) == here]
 
 
-def trim_worker(cap=None, rss=None):
-    """Drop the test modules' caches when this process is over *cap*
-    (None: the machine's worker_cap); returns True when it did."""
+def regrowth(cap, most=TRIM_REGROWTH_BYTES):
+    """How far past its size after a trim a process under *cap* grows
+    before it is trimmed again: *most*, or a quarter of *cap* if less."""
+    return min(most, cap // 4)
+
+
+def trim_due(rss, cap, after):
+    """True when a process of *rss* bytes (None: unknown) is due a trim:
+    over *cap* and, when a trim left it at *after* bytes, grown by
+    ``regrowth(cap)`` since."""
+    if rss is None or rss <= cap:
+        return False
+    return after is None or rss > after + regrowth(cap)
+
+
+def trim_worker(cap=None, rss=None, state=None):
+    """Drop the test modules' caches when this process is due a trim
+    (``trim_due``) under *cap* (None: the machine's worker_cap); returns
+    True when it did.  *state* (None: this process's) keeps the size the
+    last trim left: measured after the trim, or *rss* when it is given."""
     if cap is None:
         cap = worker_cap(total_bytes(), _worker_count())
-    rss = rss_bytes() if rss is None else rss
-    if rss is None or rss <= cap:
+    state = _TRIMMED if state is None else state
+    measured = rss is None
+    if measured:
+        rss = rss_bytes()
+    if not trim_due(rss, cap, state.get("after")):
         return False
     clear_caches(_test_modules())
     gc.collect()
+    after = rss_bytes() if measured else None
+    state["after"] = rss if after is None else after
     return True
 
 

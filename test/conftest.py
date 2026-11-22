@@ -151,7 +151,8 @@ def _start_memory_guard(config):
 @pytest.fixture(autouse=True, scope="module")
 def _trim_worker_memory():
     """After each module, a worker past memory_guard's cap drops the test
-    modules' build caches."""
+    modules' build caches -- once, then again only after it has grown
+    (memory_guard.trim_due)."""
     yield
     try:
         import memory_guard

@@ -73,8 +73,8 @@ def test_trim_worker_uses_the_machines_cap(monkeypatch):
     """Two workers on an 8 GB runner are trimmed past 2 GB, not 3 GB."""
     monkeypatch.setattr(mg, "total_bytes", lambda: 8 * 2**30)
     monkeypatch.setenv("PYTEST_XDIST_WORKER_COUNT", "2")
-    assert mg.trim_worker(rss=int(2.5 * 2**30)) is True
-    assert mg.trim_worker(rss=int(1.5 * 2**30)) is False
+    assert mg.trim_worker(rss=int(2.5 * 2**30), state={}) is True
+    assert mg.trim_worker(rss=int(1.5 * 2**30), state={}) is False
 
 
 def test_the_watchdog_stops_at_the_machines_floor(monkeypatch):
@@ -127,9 +127,47 @@ def test_clear_caches_empties_only_caches():
 
 
 def test_trim_worker_acts_only_over_the_cap():
-    assert mg.trim_worker(cap=100, rss=50) is False
-    assert mg.trim_worker(cap=100, rss=None) is False or mg.rss_bytes() is not None
-    assert mg.trim_worker(cap=100, rss=200) is True
+    assert mg.trim_worker(cap=100, rss=50, state={}) is False
+    assert mg.trim_worker(cap=100, rss=None, state={}) is False \
+        or mg.rss_bytes() is not None
+    assert mg.trim_worker(cap=100, rss=200, state={}) is True
+
+
+def test_a_trim_that_frees_nothing_waits_for_the_worker_to_grow(monkeypatch):
+    """The memory a trim frees stays the process's, so its resident size
+    hardly falls: a worker past its cap was trimmed again at every module
+    after the first, 494 trims of about 1.6 s each with the caches thrown
+    away every time (the 22nov2026 batch-end run).  It is trimmed again
+    only once it has grown past its size after the last trim."""
+    trims = []
+    monkeypatch.setattr(mg, "clear_caches", lambda mods: trims.append(1))
+    monkeypatch.setattr(mg.gc, "collect", lambda: 0)
+    cap, state = 3 * 2**30, {}
+    grow = mg.regrowth(cap)
+    assert grow == 512 * 2**20
+    assert mg.trim_worker(cap=cap, rss=cap + 1, state=state) is True
+    assert mg.trim_worker(cap=cap, rss=cap + 1, state=state) is False
+    assert mg.trim_worker(cap=cap, rss=cap + 1 + grow, state=state) is False
+    assert mg.trim_worker(cap=cap, rss=cap + 2 + grow, state=state) is True
+    assert len(trims) == 2
+
+
+def test_a_trim_that_frees_memory_leaves_the_cap_in_charge(monkeypatch):
+    """Measured after the trim: a worker back under its cap is trimmed at
+    the cap again, not at its old size."""
+    sizes = iter([5000, 1000, 4500, 1200])
+    monkeypatch.setattr(mg, "rss_bytes", lambda: next(sizes))
+    monkeypatch.setattr(mg, "clear_caches", lambda mods: 0)
+    monkeypatch.setattr(mg.gc, "collect", lambda: 0)
+    state = {}
+    assert mg.trim_worker(cap=4000, state=state) is True
+    assert state == {"after": 1000}
+    assert mg.trim_worker(cap=4000, state=state) is True
+
+
+def test_the_regrowth_scales_with_a_small_cap():
+    assert mg.regrowth(3 * 2**30) == 512 * 2**20
+    assert mg.regrowth(int(0.8 * 2**30)) == int(0.8 * 2**30) // 4
 
 
 def test_too_low():
