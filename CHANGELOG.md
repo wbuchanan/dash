@@ -1552,6 +1552,13 @@ and now matches Stata.
   clockdir cannot read, such as `13`, `3.0` or `1e400`, draws the legend
   at 12 o'clock after twoway's note, as twoway draws it; dash drew it at
   the scheme's position, or with no room kept for it.
+- Fixed (S3 batch 17): a marker size twoway draws as `msize(0)` in
+  silence, such as `msize(1e300)`, is drawn so by dash, without a note:
+  twoway holds a marker's size in 32-bit device units, the graph's larger
+  side 16,000 of them, so from 22,369,621.33 units on stcolor's graph
+  (18,455,514.33 on s2color's) every size draws `msize(0)`.  dash drew
+  the default with its own note; between 1,000 units and that bound it
+  still does.
 
 ### New in WP-51
 

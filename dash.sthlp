@@ -1592,7 +1592,9 @@ there, is an invalid point.  The literal is read as data and never run.
     {cmd:twoway} draws it), and {cmd:msize()}, {cmd:mlabsize()} and {cmd:mlabgap()} also a
     number with a unit ({cmd:4pt}, {cmd:.1in}) or a {cmd:*}{it:#}
     multiplier, and {cmd:msize(1e400)}, a number past the machine's range,
-    is read as {cmd:msize(0)}, as {cmd:twoway} draws it: so is any number
+    is read as {cmd:msize(0)}, as {cmd:twoway} draws it (and so is a marker
+    size past {cmd:twoway}'s device size, such as {cmd:msize(1e300)}, as
+    Resource limits says): so is any number
     past Stata's double range ({cmd:1e400}, {cmd:-1e400}, {cmd:-1e308}) on
     a size, a gap, a line width, {cmd:fintensity()} or {cmd:mlabangle()},
     the graph's text sizes, label gaps, tick lengths and line widths
@@ -2069,7 +2071,7 @@ there, is an invalid point.  The literal is read as data and never run.
 
 {phang2}    {ul:Ticks.}  More than 2,000 ticks keep the default ticks, and a build asks Stata's tick routine for at most 256 axis ranges, ticking the rest by {cmd:dash}'s model; see {help dash##limits:Resource limits}.
 
-{phang2}    {ul:Marker size.}  {cmd:msize()} above 1,000 units is drawn at the default, with a note, where {cmd:twoway} draws it; see {help dash##limits:Resource limits}.
+{phang2}    {ul:Marker size.}  {cmd:msize()} above 1,000 units is drawn at the default, with a note, where {cmd:twoway} draws it, up to the size {cmd:twoway} draws as {cmd:msize(0)} in silence, as {cmd:dash} does; see {help dash##limits:Resource limits}.
 
 {phang2}    {ul:fpfit's grid.}  Above 20,000 distinct x the fit is evaluated on 20,000 points, silently, where {cmd:twoway} predicts at every distinct x; see {help dash##limits:Resource limits}.
 
@@ -4461,7 +4463,13 @@ a fixed limit too, 256: a range past it is ticked by {cmd:dash}'s model of
 that routine, silently, where {cmd:twoway} asks the routine for every axis
 it draws.  {cmd:msize()} and the other marker sizes take at most 1,000
 units: a larger size is drawn at the scheme's default with a note, where
-{cmd:twoway} draws it ({cmd:msize(1500)}).  {cmd:fpfit} and {cmd:fpfitci}
+{cmd:twoway} draws it ({cmd:msize(1500)}), up to the size {cmd:twoway}
+draws as {cmd:msize(0)}, in silence, and so does {cmd:dash}: a number
+whose size in {cmd:twoway}'s device units (the graph's larger side 16,000
+of them) passes 2^31, 22,369,621.33 units on stcolor's 7.5 x 4.5-inch
+graph and 18,455,514.33 on s2color's 5.5 x 4 ({cmd:msize(1e300)});
+{cmd:dash} reads that bound at the graph's smaller side and the scheme's
+larger side, not a larger {cmd:xsize()} or {cmd:ysize()}.  {cmd:fpfit} and {cmd:fpfitci}
 with more than 20,000 distinct x are evaluated at 20,000 evenly spaced x
 across the range, where {cmd:twoway} predicts at every distinct x; the
 curve is the same, but the points it passes through and where

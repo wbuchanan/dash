@@ -1,8 +1,8 @@
 {
  "_meta": {
   "born_date": "04 Nov 2026",
-  "dash_commit": "7079ff64a1f3f2c57267b6318379a1de1e784010",
-  "extracted": "21 Nov 2026 11:39:01",
+  "dash_commit": "0589d34e17f07e52a0557d8db7f8891e39e3603a",
+  "extracted": "22 Nov 2026 06:09:28",
   "keys": "<group>: <value> (default = the command without the option); a group is a plot option on scatter (or the type its name gives) or a graph option, <option>_<sub-option>",
   "notes": "every (note: line twoway prints, in order, as printed; equal_to: the other values of the group whose SVG equals the probe's, <desc> and ids aside",
   "scheme": "stcolor",
@@ -1773,6 +1773,157 @@
   },
   "medium": {
    "cmd": "scatter mpg weight in 1/5, msize(medium)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "msize_bound": {
+  "-22368700": {
+   "cmd": "scatter mpg weight in 1/5, msize(-22368700)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "-22370000": {
+   "cmd": "scatter mpg weight in 1/5, msize(-22370000)",
+   "equal_to": [
+    "0",
+    "1e8",
+    "22369622",
+    "3e7"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "0": {
+   "cmd": "scatter mpg weight in 1/5, msize(0)",
+   "equal_to": [
+    "-22370000",
+    "1e8",
+    "22369622",
+    "3e7"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "1e8": {
+   "cmd": "scatter mpg weight in 1/5, msize(1e8)",
+   "equal_to": [
+    "-22370000",
+    "0",
+    "22369622",
+    "3e7"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "22369000": {
+   "cmd": "scatter mpg weight in 1/5, msize(22369000)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "22369622": {
+   "cmd": "scatter mpg weight in 1/5, msize(22369622)",
+   "equal_to": [
+    "-22370000",
+    "0",
+    "1e8",
+    "3e7"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "3e7": {
+   "cmd": "scatter mpg weight in 1/5, msize(3e7)",
+   "equal_to": [
+    "-22370000",
+    "0",
+    "1e8",
+    "22369622"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "scatter mpg weight in 1/5,",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "msize_bound_4x8": {
+  "0": {
+   "cmd": "scatter mpg weight in 1/5, xsize(4) ysize(8) msize(0)",
+   "equal_to": [
+    "26843546"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "26843000": {
+   "cmd": "scatter mpg weight in 1/5, xsize(4) ysize(8) msize(26843000)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "26843546": {
+   "cmd": "scatter mpg weight in 1/5, xsize(4) ysize(8) msize(26843546)",
+   "equal_to": [
+    "0"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "scatter mpg weight in 1/5, xsize(4) ysize(8)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  }
+ },
+ "msize_bound_s2color": {
+  "0": {
+   "cmd": "scatter mpg weight in 1/5, scheme(s2color) msize(0)",
+   "equal_to": [
+    "18455515"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "18455200": {
+   "cmd": "scatter mpg weight in 1/5, scheme(s2color) msize(18455200)",
+   "equal_to": [],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "18455515": {
+   "cmd": "scatter mpg weight in 1/5, scheme(s2color) msize(18455515)",
+   "equal_to": [
+    "0"
+   ],
+   "message": "",
+   "notes": [],
+   "rc": 0
+  },
+  "default": {
+   "cmd": "scatter mpg weight in 1/5, scheme(s2color)",
    "equal_to": [],
    "message": "",
    "notes": [],

@@ -183,6 +183,7 @@ FUNCTIONS = {
  'GlyphMapper._folded_from': 'test/test_style_value_notes.py::TestTheEntries::test_a_folded_value',
  'GlyphMapper._cl_unread_notes': 'test/test_cl_notes.py::TestEveryDroppedType::test_twoways_count',
  'GlyphMapper._msize_overflows': 'test/test_note_repeat.py::TestMsize::test_a_number_past_the_largest_double',
+ 'GlyphMapper._msize_past_device': 'test/test_big_values.py::TestTheMsizeBound::test_the_bound',
  'GlyphMapper._msize_note': 'test/test_note_repeat.py::TestMsize::test_twoways_note',
  'GlyphMapper._add_custom_heads': 'test/test_arrowheads.py::TestBarbsize::test_open_by_default',
  'SchemeParser.default_arrow_size': 'test/test_arrowheads.py::TestDefaultArrowSize::test_reads_symbolsize_parrow',

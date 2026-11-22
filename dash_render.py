@@ -17939,7 +17939,7 @@ class GlyphMapper:
                     glyph.size = max(0.0, self.tr.translate_msize(
                         options["msize"], float(_cur), _ref))
                 except ValueError:
-                    if self._msize_overflows(options["msize"]):
+                    if self._msize_overflows(options["msize"], self.scheme):
                         # D80 batch 7: msize(0)'s ring, in silence.
                         glyph.size = 0.0
                     else:
@@ -17956,7 +17956,7 @@ class GlyphMapper:
                     glyph.size = max(0.0, self.tr.translate_msize(
                         options["msize"], None, _ref))
                 except ValueError:
-                    if not self._msize_overflows(options["msize"]):
+                    if not self._msize_overflows(options["msize"], self.scheme):
                         self._msize_note("msize", options["msize"])
         # mfcolor sets the fill color independently of the line/outline color.
         # Supports color%alpha notation; applied after mcolor so it wins.
@@ -20706,7 +20706,7 @@ class GlyphMapper:
                     options["msize"], base_px,
                     getattr(self.scheme, "size_ref_in", 4.0)) / 2.0
             except ValueError:
-                if self._msize_overflows(options["msize"]):
+                if self._msize_overflows(options["msize"], self.scheme):
                     return 0.0
                 _fb = getattr(self.scheme, "marker_fallback_kw", "medium")
                 return (OptionTranslator._SYMBOLSIZE_RS[_fb]
@@ -29042,6 +29042,9 @@ class GlyphMapper:
                 options["msize"], float(d),
                 getattr(self.scheme, "size_ref_in", 4.0)))
         except ValueError:
+            # No scheme: twoway's head for msize(1e300) is neither msize(0)'s
+            # nor the default's (big_values_truth.json pcarrow_msize 1e300,
+            # equal_to empty), so S3 batch 17's device bound is not read here.
             if self._msize_overflows(options["msize"]):
                 return 0.0
             # _mlabel_radius_px reads the same value; the note is made once
@@ -29210,12 +29213,50 @@ class GlyphMapper:
     #: as msize(0)'s smallest ring, in silence (note_repeat_truth.json
     #: msize pic|1e400, pic|*1e400, scatter|1e400).
     _MSIZE_OVERFLOW = re.compile(r"\*?\s*(?:\d+\.?\d*|\.\d+)[eE]\+?\d+")
+    #: S3 batch 17: twoway's device, its larger side this many units, and
+    #: the 32-bit bound a marker's size in them stops at.
+    _MSIZE_DEVICE_SIDE = 16000
+    _MSIZE_DEVICE_LIMIT = 2 ** 31
 
     @staticmethod
-    def _msize_overflows(raw) -> bool:
-        """Whether *raw* is a marker size twoway draws as msize(0) in
-        silence: a number past the largest double (``_MSIZE_OVERFLOW``)."""
+    def _msize_past_device(raw, scheme) -> bool:
+        """Whether *raw* is a plain number twoway draws as msize(0), in
+        silence, whatever its size (S3 batch 17): twoway holds a marker's
+        size as the number times the graph's smaller side in device units
+        over 100, the larger side 16,000 units (96 on a 7.5 x 4.5 inch
+        graph, 116.36 on 5.5 x 4, 80 on 4 x 8), in 32 bits, so a size at
+        or past 2^31 of them draws msize(0): 22,369,621.33 on stcolor's
+        graph, 18,455,514.33 on s2color's (big_values_truth.json
+        msize_bound, msize_bound_s2color, msize_bound_4x8; msize 1e300
+        equal to 0).  Below that bound twoway wraps a size past 341.33 of
+        them in 16 bits, which dash does not draw: past its 1,000-unit
+        bound it draws the default with its own note.  The sides are
+        *scheme*'s: its size reference (the smaller side) and the larger
+        of its graphsize sides."""
         s = str(raw or "").strip()
+        n = OptionTranslator.stata_number(s)
+        if n is None:
+            return False
+        try:
+            lo = float(getattr(scheme, "size_ref_in", 4.0) or 4.0)
+            hi = max(float(getattr(scheme, "graphsize_x", None) or lo),
+                     float(getattr(scheme, "graphsize_y", None) or lo), lo)
+        except (TypeError, ValueError):
+            return False
+        if not (math.isfinite(lo) and math.isfinite(hi) and 0 < lo <= hi):
+            return False
+        per = int(GlyphMapper._MSIZE_DEVICE_SIDE * lo / hi + 1e-9) / 100.0
+        return abs(n) * per >= GlyphMapper._MSIZE_DEVICE_LIMIT
+
+    @staticmethod
+    def _msize_overflows(raw, scheme=None) -> bool:
+        """Whether *raw* is a marker size twoway draws as msize(0) in
+        silence: a number past the largest double (``_MSIZE_OVERFLOW``),
+        or, with *scheme* given, a plain number past twoway's 32-bit
+        device size (:meth:`_msize_past_device`, S3 batch 17)."""
+        s = str(raw or "").strip()
+        if scheme is not None and GlyphMapper._msize_past_device(s, scheme):
+            return True
         if not GlyphMapper._MSIZE_OVERFLOW.fullmatch(s):
             return False
         try:

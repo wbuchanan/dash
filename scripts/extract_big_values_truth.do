@@ -13,6 +13,21 @@
 *! ordinary number), 0 and a few of the option's own values; "default" is
 *! the command without the option.
 *!
+*! S3 batch 17 (msize_bound, msize_bound_s2color, msize_bound_4x8): where
+*! twoway's msize() stops drawing a marker and draws msize(0) for good.
+*! Measured 22nov2026 (S3 batch 17's probes; this block keeps the
+*! values that place the bound): twoway draws a marker
+*! msize(v) as the low 16 bits, signed, of v times the graph's smaller
+*! side in device units over 100 (the larger side 16000 units: 96 on
+*! stcolor's 7.5 x 4.5 inches, 116.36 on s2color's 5.5 x 4, 80 on 4 x 8),
+*! held in 32 bits; 0 or less draws msize(0).  So between 341 and the
+*! bound a size wraps (stcolor msize(500) draws msize(0), msize(1000) a
+*! marker of 317.33), and from |v| times that factor at 2^31 on, every
+*! size draws msize(0): 22369621.33 on stcolor, 18455514.33 on s2color,
+*! 26843545.6 on 4 x 8.  Each group holds a value just below its bound
+*! that draws a marker and values above it that draw msize(0), where a
+*! wrap without that 32-bit limit would draw a marker.
+*!
 *! For each probe: the command, twoway's rc, its first error line when it
 *! refuses, every "(note:" line it prints, in order, as printed (a
 *! continuation line joined to the one before it), and, drawn, equal_to:
@@ -153,6 +168,10 @@ _zb_group yline_lwidth "`big' 10000" "`base' yline(20)" `base' yline(20, lwidth(
 _zb_group text_size "`big' 100" `"`base' text(20 3000 "A")"' `base' text(20 3000 "A", size(@))
 _zb_group legend_size "`big' 100" "scatter mpg trunk weight in 1/5," scatter mpg trunk weight in 1/5, legend(size(@))
 _zb_group legend_position "`big' 12 6 13" "scatter mpg trunk weight in 1/5," scatter mpg trunk weight in 1/5, legend(position(@))
+* S3 batch 17: msize()'s bound (see the header).
+_zb_group msize_bound "0 22369000 22369622 3e7 1e8 -22368700 -22370000" "`base'" `base' msize(@)
+_zb_group msize_bound_s2color "0 18455200 18455515" "`base' scheme(s2color)" `base' scheme(s2color) msize(@)
+_zb_group msize_bound_4x8 "0 26843000 26843546" "`base' xsize(4) ysize(8)" `base' xsize(4) ysize(8) msize(@)
 
 capture graph drop _all
 

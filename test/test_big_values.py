@@ -273,3 +273,76 @@ class TestTheLegendClock:
         got = dr._dash_legend_room_rs(
             sch, {"legend": "position(%s)" % value}, plots)
         assert got == ref and ref[1] > 0, (value, got, ref)
+
+
+# ---- msize() past twoway's 32-bit device size (S3 batch 17) ----------------
+
+#: Each bound group: (its scheme, the graph's sides in inches, the value
+#: just below the bound that draws a marker, the values past it).
+_MSIZE_BOUND = {
+    "msize_bound": ("stcolor", (7.5, 4.5), "22369000",
+                    ("22369622", "3e7", "1e8", "-22370000")),
+    "msize_bound_s2color": ("s2color", (5.5, 4.0), "18455200",
+                            ("18455515",)),
+    "msize_bound_4x8": ("stcolor", (4.0, 8.0), "26843000", ("26843546",)),
+}
+
+
+class _Sides:
+    """A scheme's two sides and its size reference, as the mapper reads
+    them."""
+
+    def __init__(self, w, h):
+        self.graphsize_x, self.graphsize_y = w, h
+        self.size_ref_in = min(w, h)
+
+
+class TestTheMsizeBound:
+    def test_the_fixture(self):
+        # twoway draws msize(1e300) as msize(0), in silence; each bound
+        # group draws its value below the bound as a marker and the values
+        # past it as msize(0), rc 0, no note.
+        p = T["msize"]["1e300"]
+        assert p["rc"] == 0 and p["notes"] == [] and "0" in p["equal_to"]
+        for grp, (_s, _sd, below, past) in _MSIZE_BOUND.items():
+            rows = T[grp]
+            assert all(r["rc"] == 0 and r["notes"] == []
+                       for r in rows.values()), grp
+            assert "0" not in rows[below]["equal_to"], (grp, below)
+            assert "default" not in rows[below]["equal_to"], (grp, below)
+            for v in past:
+                assert "0" in rows[v]["equal_to"], (grp, v)
+        assert "0" not in T["msize_bound"]["-22368700"]["equal_to"]
+
+    @pytest.mark.parametrize("grp", sorted(_MSIZE_BOUND))
+    def test_the_bound(self, grp):
+        _s, (w, h), below, past = _MSIZE_BOUND[grp]
+        sch = _Sides(w, h)
+        assert not dr.GlyphMapper._msize_past_device(below, sch)
+        for v in past:
+            assert dr.GlyphMapper._msize_past_device(v, sch), v
+        for v in ("1e300", "-1e300", "1e100"):
+            assert dr.GlyphMapper._msize_past_device(v, sch), v
+        # dash's own 1,000-unit bound keeps its note below twoway's
+        # (note_value_truth.json msize: 1500, 1001, -1500 drawn, no note),
+        # and a size that is no plain number is not read here.
+        for v in ("1500", "1001", "-1500", "medium", "*1e300", "1e300pt",
+                  "abc", ""):
+            assert not dr.GlyphMapper._msize_past_device(v, sch), v
+        if grp == "msize_bound":
+            # A negative size wraps as a positive one (-22368700 draws a
+            # marker of 238.67 on stcolor's graph).
+            assert not dr.GlyphMapper._msize_past_device("-22368700", sch)
+
+    @pytest.mark.parametrize("mode", ("saved", "served"))
+    @pytest.mark.parametrize("raw", ("1e300", "-1e300", "1e8"))
+    def test_drawn_as_msize_0_in_silence(self, mode, raw, tmp_path):
+        from test_size_units import _figure_notes, _marker
+        plot = {"type": "scatter", "yvar": "mpg", "xvar": "weight"}
+        fig0, _ = _figure_notes(mode, tmp_path,
+                                [dict(plot, options={"msize": "0"})])
+        fig, notes = _figure_notes(mode, tmp_path,
+                                   [dict(plot, options={"msize": raw})])
+        assert _marker(fig) == _marker(fig0)
+        assert not [n for n in notes if "msize" in n
+                    or "symbolsize" in n], notes
