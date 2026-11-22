@@ -677,7 +677,8 @@ and placed by {opt clegend()}, titled by {cmd:zvarlabel()} where given
 make a surface -- two observations, or points on one line -- draws its
 colour key from its levels, as {cmd:twoway} does.  {cmd:contourline} draws black lines at the
 cuts, or the levels' colours under {opt colorlines} or {opt ccolors()}
-with {opt clwidths()} under either, a width it cannot read drawn at the
+with {opt clwidths()} under either, a multiple {cmd:*}{it:#} drawn at the
+default times {it:#} squared as {cmd:twoway} draws it, a width it cannot read drawn at the
 default and one outside -1 to 10000 refused as {cmd:twoway} refuses it,
 {cmd:r(198)}; {cmd:horizontal} turns
 either.  A second {cmd:contour}, or a second {cmd:contourline}, in one

@@ -355,10 +355,13 @@ def _line_rows(drawn_only=True):
     return out
 
 
-#: twoway draws clwidths(*2 ...) at 34.56 SVG units, four times medium,
-#: where dash draws twice medium (17.28): not this entry's (reported).
-_LINE_WIDTH_APART = ("colorlines|clwidths(*2-thin)|contourline",
-                     "ccolors|clwidths(*2-thin)|contourline")
+#: twoway multiplies a name before a *# word by the multiple, the name's
+#: style itself, so clwidths(thin *2) draws its thin line and the axes at
+#: 11.52 SVG units, twice thin: not this entry's (reported, D80 batch 17).
+#: Flipped: the two clwidths(*2 thin) rows were here, drawn 17.28 against
+#: twoway's 34.56; dash draws *# at the default times # squared, as
+#: twoway does (D80 batch 17, lines *1, *0.5, *1.5, *3, *2 *2).
+_LINE_WIDTH_APART = ("colorlines|clwidths(thin-*2)|contourline",)
 
 
 class TestContourLineWidths:
@@ -368,8 +371,10 @@ class TestContourLineWidths:
     def test_each_line_as_twoway_draws_it(self, key):
         """A word dash cannot draw (bogus, *abc, -1) is the line's default
         width, medium; 0 and 1e400 draw no width; a number up to 10000 is
-        that width; under ccolors() too (twoway's exported SVG, 720 units
-        an inch: dash's pixels times 7.5)."""
+        that width; a multiple *# the default times # squared, floored at
+        0.3 pt (twoway multiplies the default twice: *0.5 3.00, *1 8.64,
+        *1.5 19.44, *2 34.56, *3 77.76); under ccolors() too (twoway's
+        exported SVG, 720 units an inch: dash's pixels times 7.5)."""
         mode = key.split("|")[0]
         row = T["lines"][key]
         _, widths = dr._dash_contour_line_style(
@@ -379,6 +384,18 @@ class TestContourLineWidths:
                     if s.split()[0] == colour]
             got = dr.OptionTranslator.translate_lwidth(w) * 7.5
             assert got == pytest.approx(tw, rel=1e-3, abs=0.01), (w, tw)
+
+    def test_a_multiple_after_a_name(self):
+        """A *# word after a name is the default times # squared too:
+        clwidths(thin *2)'s second line is 34.56 SVG units, as first."""
+        row = T["lines"]["colorlines|clwidths(thin-*2)|contourline"]
+        _, widths = dr._dash_contour_line_style(
+            _line_opts(row, "colorlines"), list(_LINE_COLOURS["colorlines"]),
+            2)
+        [tw] = [float(s.split()[1]) for s in row["plot_strokes"]
+                if s.split()[0] == _LINE_COLOURS["colorlines"][1]]
+        got = dr.OptionTranslator.translate_lwidth(widths[1]) * 7.5
+        assert got == pytest.approx(tw, rel=1e-3, abs=0.01), (widths, tw)
 
     def test_a_width_past_the_bound_is_not_drawn_past_it(self):
         """dash.ado refuses clwidths(20000) where twoway does (lines rows

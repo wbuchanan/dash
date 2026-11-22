@@ -35285,7 +35285,14 @@ def _dash_contour_line_style(options, colours, n_cuts):
     width (dash.ado refuses one past -1 .. 10000 there, as twoway does).
     Every word went to translate_lwidth, so one it could not read stopped
     the figure ("failed to build figure"), and ccolors() drew no width.
+
+    D80 batch 17 (cl_note_truth.json lines *1, *0.5, *1.5, *2, *3, thin
+    *2, *2 *2): twoway multiplies the default by a multiple ``*#`` twice,
+    wherever the word stands -- *0.5 .075 (floored at 0.3 pt), *1 .3,
+    *1.5 .675, *2 1.2, *3 2.7 -- so the word is ``*<# squared>``; dash
+    drew *2 at twice medium, half twoway's width.
     """
+    T = OptionTranslator
     opts = options or {}
     n = max(int(n_cuts), 0)
     per_level = bool(str(opts.get("colorlines", "") or "").strip()
@@ -35297,7 +35304,11 @@ def _dash_contour_line_style(options, colours, n_cuts):
     for i, w in enumerate(given[:n]):
         w = _dash_unquoted(w)
         try:
-            OptionTranslator.translate_lwidth(w)
+            T.translate_lwidth(w)
+            m = T.size_multiplier(w)
+            if m is not None:
+                w = "*%r" % (m * m)
+                T.translate_lwidth(w)
         except (ValueError, TypeError, OverflowError):
             continue
         widths[i] = w

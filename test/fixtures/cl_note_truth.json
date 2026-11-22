@@ -1,8 +1,8 @@
 {
  "_meta": {
   "born_date": "04 Nov 2026",
-  "dash_commit": "d4d795a0bf6bc3a3427315414d96e8a30490eb54",
-  "extracted": "21 Nov 2026 12:35:56",
+  "dash_commit": "5cb98c6da8edba397390f7ebeec9e6722609bdba",
+  "extracted": "22 Nov 2026 05:04:12",
   "keys": "types: <option>|<type>; values: <option>|<value, blanks as ->|<type>; places: <option>|<type>|<place> (one, two_y, two_plots, by2 = by(foreign), by2_two_plots, by5 = by(rep78)) or <option(list), blanks as ->|<type>|two_y_list; order: <type>|<options joined by +> in the order typed, <type>|by2|<options>, or <type>|recast(<to>)|<option>; lines: <colorlines, plain or ccolors>|<option, blanks as ->|<contour or contourline>, asked with scheme(s2color), with lwstyles and lpstyles (the view's per-line style names, - for none) and plot_strokes (the plot region's SVG lines, '<colour> <width>': count)",
   "notes": "every (note: line twoway prints, in order, as printed",
   "options": [
@@ -175,6 +175,26 @@
     "#0000ff 8.64": 270,
     "#eaf2f3 8.64": 4,
     "#ff0000 8.64": 434
+   },
+   "rc": 0
+  },
+  "ccolors|clwidths(*0.5-thin)|contourline": {
+   "cmd": "contourline mpg weight length, ccolors(red blue) clwidths(*0.5 thin) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "thin"
+   ],
+   "message": "",
+   "notes": [],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#0000ff 5.76": 270,
+    "#eaf2f3 8.64": 4,
+    "#ff0000 3.00": 426
    },
    "rc": 0
   },
@@ -497,6 +517,86 @@
    },
    "rc": 0
   },
+  "colorlines|clwidths(*0.5-thin)|contourline": {
+   "cmd": "contourline mpg weight length, colorlines clwidths(*0.5 thin) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "thin"
+   ],
+   "message": "",
+   "notes": [],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#0000ff 3.00": 434,
+    "#00ff00 5.76": 270,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "colorlines|clwidths(*1-thin)|contourline": {
+   "cmd": "contourline mpg weight length, colorlines clwidths(*1 thin) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "thin"
+   ],
+   "message": "",
+   "notes": [],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#0000ff 8.64": 437,
+    "#00ff00 5.76": 303,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "colorlines|clwidths(*1.5-thin)|contourline": {
+   "cmd": "contourline mpg weight length, colorlines clwidths(*1.5 thin) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "thin"
+   ],
+   "message": "",
+   "notes": [],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#0000ff 19.44": 426,
+    "#00ff00 5.76": 270,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "colorlines|clwidths(*2-*2)|contourline": {
+   "cmd": "contourline mpg weight length, colorlines clwidths(*2 *2) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "-"
+   ],
+   "message": "",
+   "notes": [],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#0000ff 34.56": 437,
+    "#00ff00 34.56": 303,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
   "colorlines|clwidths(*2-thin)|contourline": {
    "cmd": "contourline mpg weight length, colorlines clwidths(*2 thin) scheme(s2color)",
    "lpstyles": [
@@ -512,6 +612,26 @@
    "plot_strokes": {
     "#000000 5.76": 12,
     "#0000ff 34.56": 437,
+    "#00ff00 5.76": 303,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "colorlines|clwidths(*3-thin)|contourline": {
+   "cmd": "contourline mpg weight length, colorlines clwidths(*3 thin) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "-",
+    "thin"
+   ],
+   "message": "",
+   "notes": [],
+   "plot_strokes": {
+    "#000000 5.76": 12,
+    "#0000ff 77.76": 429,
     "#00ff00 5.76": 303,
     "#eaf2f3 8.64": 4
    },
@@ -744,6 +864,26 @@
     "#000000 5.76": 12,
     "#0000ff 23.04": 429,
     "#00ff00 8.64": 303,
+    "#eaf2f3 8.64": 4
+   },
+   "rc": 0
+  },
+  "colorlines|clwidths(thin-*2)|contourline": {
+   "cmd": "contourline mpg weight length, colorlines clwidths(thin *2) scheme(s2color)",
+   "lpstyles": [
+    "-",
+    "-"
+   ],
+   "lwstyles": [
+    "thin",
+    "-"
+   ],
+   "message": "",
+   "notes": [],
+   "plot_strokes": {
+    "#000000 11.52": 12,
+    "#0000ff 11.52": 434,
+    "#00ff00 34.56": 270,
     "#eaf2f3 8.64": 4
    },
    "rc": 0

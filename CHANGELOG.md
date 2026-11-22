@@ -1541,6 +1541,10 @@ and now matches Stata.
 - Fixed (22nov2026): a `title()`, `subtitle()`, `caption()` or `note()`
   box given `height()` and no `alignment()` keeps its text at the box's
   foot, as twoway does; dash centred it.
+- Fixed (D80 batch 17): `contourline` under `colorlines` or `ccolors()`
+  draws a `clwidths()` multiple such as `*2` at the default times the
+  multiple squared, as twoway draws it (`*2` four times medium); dash drew
+  it at half twoway's width.
 
 ### New in WP-51
 

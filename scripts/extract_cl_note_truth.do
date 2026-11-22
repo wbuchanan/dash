@@ -26,7 +26,7 @@
 *!   lines   contour's and contourline's clwidths() and clpatterns() with
 *!           words twoway cannot read, under colorlines, ccolors() and
 *!           neither: the notes, the drawn lines' style names and the SVG
-*!           strokes.
+*!           strokes; and (D80 batch 17) clwidths() multiples *# there.
 *!
 *! For each probe: the command, twoway's rc, its first error line when it
 *! refuses, and every "(note:" line it prints, in order, as printed (a
@@ -296,6 +296,15 @@ foreach o in "clwidths(vthick 20000)" "clwidths(bogus thick)" {
     _zl_probe ccolors|`id'|contour `zf' ccolors(red blue green) `o'
 }
 _zl_probe colorlines|clwidths(vthick-thin)|contourline `zl' colorlines clwidths(vthick thin)
+* D80 batch 17 (BUGS.md "contourline's clwidths(*2) under colorlines or
+* ccolors() draws half twoway's width"): what a *# word multiplies on the
+* lines -- *1, *0.5, *1.5 and *3 first, *2 after a name and after a *2.
+foreach o in "clwidths(*1 thin)" "clwidths(*0.5 thin)" "clwidths(*1.5 thin)" ///
+    "clwidths(*3 thin)" "clwidths(thin *2)" "clwidths(*2 *2)" {
+    local id : subinstr local o " " "-", all
+    _zl_probe colorlines|`id'|contourline `zl' colorlines `o'
+}
+_zl_probe ccolors|clwidths(*0.5-thin)|contourline `zl' ccolors(red blue) clwidths(*0.5 thin)
 
 capture graph drop _all
 
