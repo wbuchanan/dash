@@ -778,13 +778,19 @@ _PLAIN_DIGESTS = {
         # old digest is given; the same under both Pythons: 961a1a91... ->
         # 02d7119a... (saved) and a40f42b4... -> e3edbb82... (served); yaxis2
         # 1d6d1529... -> f7db6b5f... and ed7bea06... -> 59887780....
-        "02d7119a542f8e1a627d1f1084385474a4f3194824db98bcc653dd7a1d3f9667",
+        # S3 batch 17: the (hidden) series legend drawn opaque (its
+        # background_fill_alpha and border_line_alpha 1, twoway's opaque
+        # region box): 02d7119a... -> f9aa2f34... (saved) and e3edbb82... ->
+        # 85adaf76... (served); yaxis2 f7db6b5f... -> 488fed5a... and
+        # 59887780... -> e8a11ffa...; the same under both
+        # Pythons.
+        "f9aa2f344ec967fa02776f23c80d773aae023f8c482c0a7441b907ffcbc2e81d",
     ("saved", "yaxis2"):
-        "f7db6b5f87b0e6b7c42ee4924ff5ba7e80a2efaf56242e76965fcc1f5a5a06eb",
+        "488fed5afd28903c56c3763fe25087703b63b3cde7de027df977fd75b393c115",
     ("served", "plain"):
-        "e3edbb82a74560149fe3f0b1b72ff37281eb657bb15e8f6b226ae3d438d122e9",
+        "85adaf761c753e411a344c0ecc490bfeb40e7e1752e4a93a848668f09d70c6e5",
     ("served", "yaxis2"):
-        "598877809af8cc74474630ea7f1e20bbf18fc7d4673045e121b7bb4652bcefd2",
+        "e8a11ffaca68734e2766732281859778cf3b5e6ca00281d34003b3e05118034c",
 }
 
 

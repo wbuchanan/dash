@@ -47981,6 +47981,12 @@ def _dash_apply_legend(fig, plot_renderers, legend_opt, var_labels=None,
     # 3. The scheme's chrome on EVERY legend, before the user's options so
     #    an explicit size() still wins.
     for lg in fig.legend:
+        # S3 batch 17: twoway draws the region's fill and line opaque
+        # (legend_box_truth.json ctl, ctl_st: no opacity in their style);
+        # Bokeh's own 0.95 fill and 0.5 line let the plot through and drew
+        # the line half as dark (image pair legend-box-height).
+        lg.background_fill_alpha = 1.0
+        lg.border_line_alpha = 1.0
         if chrome.get("legend_bg_color"):
             lg.background_fill_color = chrome["legend_bg_color"]
         if "legend_border_color" in chrome:

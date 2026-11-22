@@ -1552,6 +1552,10 @@ and now matches Stata.
   clockdir cannot read, such as `13`, `3.0` or `1e400`, draws the legend
   at 12 o'clock after twoway's note, as twoway draws it; dash drew it at
   the scheme's position, or with no room kept for it.
+- Fixed (S3 batch 17): the legend's region box is drawn opaque, its line
+  and its fill, as twoway draws them; dash drew the line half transparent
+  and the fill at 95%, so the plot showed through and the box's edge
+  looked wider.
 - Fixed (S3 batch 17): a marker size twoway draws as `msize(0)` in
   silence, such as `msize(1e300)`, is drawn so by dash, without a note:
   twoway holds a marker's size in 32-bit device units, the graph's larger

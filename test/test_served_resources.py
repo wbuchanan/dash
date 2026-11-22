@@ -795,7 +795,10 @@ _SAVED_DIGEST = (
     # 12: the plot-region margin takes an untitled axis's 3.47 units off
     # (bugs-w2-margin: 08a539b -> 09416ab alone), the same under both
     # Pythons.
-    "5f8bc99e1975a73568af86ef973d5cd5c9a49188e2407e5fb4751b256f617b9b")
+    # old -> new: 5f8bc99 -> dfaa8f5: S3 batch 17, the series legend drawn
+    # opaque (its background_fill_alpha and border_line_alpha 1, twoway's
+    # opaque region box); the same under both Pythons.
+    "dfaa8f5ea1674a55b3d14fd3f51cf530f9c47316f66c1670e9cc8d1b541febec")
 
 
 # ===========================================================================

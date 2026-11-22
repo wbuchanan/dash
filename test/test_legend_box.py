@@ -113,6 +113,31 @@ class TestNobox:
             assert not [w for w in caught if opt in w], caught
 
 
+class TestTheRegionIsOpaque:
+    """S3 batch 17: twoway draws the legend's region fill and line opaque
+    (legend_box_truth.json ctl, ctl_st, reg_lstyle_p1: no opacity in their
+    style).  dash left Bokeh's own line alpha 0.5 and fill alpha 0.95: its
+    box was 0.5 px off twoway's height (25.33 px against 24.85 at 528 x
+    384, measured in headless Chrome), but its half-drawn line read as
+    fill, so the image pairs legend-pos-1e400, legend-pos-1e308 and
+    legend-box-height read a box 4 px taller."""
+
+    def test_the_fixture(self):
+        for key in ("ctl", "ctl_st", "reg_lstyle_p1"):
+            boxes = _legend_region(key)
+            assert boxes, key
+            for r in boxes:
+                assert "opacity" not in r[4], (key, r)
+
+    @pytest.mark.parametrize("mode", MODES)
+    @pytest.mark.parametrize("scheme", ["s2color", "stcolor"])
+    def test_drawn_opaque(self, mode, scheme):
+        for opt in ("", 'region(fcolor("255 0 255"))', "position(12)"):
+            _f, lg, _ = G._fig_legend(mode, G.THREE, opt, scheme=scheme)
+            assert lg.border_line_alpha == 1.0, (opt, scheme)
+            assert lg.background_fill_alpha == 1.0, (opt, scheme)
+
+
 # ---------------------------------------------------------------------------
 # LT-3: the key texts' textbox options
 # ---------------------------------------------------------------------------
