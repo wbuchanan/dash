@@ -6677,17 +6677,17 @@
   - Suggested fix: Draw a legend whose position() twoway cannot read at 12 o'clock.
   - Resolution: Not fixed because it was noticed as D80 batch 14's out-of-range number entry closed. Graded S3 (WP-51): a legend drawn on another side than twoway's.
 
-- [ ] Title: A graph option's size or width of 1e308 is drawn; twoway refuses it r(198)
+- [x] Title: A graph option's size or width of 1e308 is drawn; twoway refuses it r(198)
   - File Names and Line Numbers: dash.ado _dash_validate_value (the graph options' sizes and widths)
   - Description: Measured 21nov2026 by D80 batch 14 (big_values_truth.json, each group's key 1e308): twoway refuses title() and xtitle() size(), a title box's lwidth(), xlabel() labsize() and tlwidth(), ylabel() glwidth(), plotregion() lwidth(), yline() lwidth() and text() size() of 1e308 with "invalid syntax", r(198); dash draws each as 0, rc 0. xlabel(, tlength(1e308)) twoway draws, its picture equal to neither tlength(0) nor tlength(1e300); dash draws 0. Image pair 21nov2026 (scripts/corpus/pairs.py; docs/bugs/pairs/<id>.png, twoway and dash at twoway's size): size-1e308 (528 x 384 px): twoway r(198) after 1 line(s), dash r(0) after 0; refused on one side.
   - Suggested fix: Refuse these options' 1e308 in twoway's words; measure tlength(1e308)'s picture and draw it.
-  - Resolution: Not fixed because it was noticed as D80 batch 14's out-of-range number entry closed. Graded S3 (WP-51): a command twoway refuses is drawn.
+  - Resolution: Will not be fixed 22nov2026 (D91): the maintainer ruled that wave 3's eight finds that change no drawn graph (note counts, a refusal's lines, out-of-range numbers one side refuses, and two fixtures' rows) are not fixed. Here dash draws these options' 1e308 as 0 where twoway refuses the command r(198); pair size-1e308, refused on one side (docs/bugs/pairs/size-1e308.png). dash's 0 is held by test/test_big_values.py::TestTheRenderer::test_the_translators_read_it_as_0.
 
-- [ ] Title: jitter(-1e308) is refused in dash's words; twoway draws it
+- [x] Title: jitter(-1e308) is refused in dash's words; twoway draws it
   - File Names and Line Numbers: dash.ado (jitter()'s value check)
   - Description: Measured 21nov2026 by D80 batch 14 (big_values_truth.json jitter): twoway draws scatter mpg weight, jitter(-1e308), rc 0, its picture equal to neither the default nor jitter(0); dash refuses it with its own sentence. jitterseed()'s out-of-range values were not measured. Image pair 21nov2026 (scripts/corpus/pairs.py; docs/bugs/pairs/<id>.png, twoway and dash at twoway's size): jitter-neg-1e308 (528 x 384 px): twoway r(0) after 0 line(s), dash r(198) after 1; refused on one side.
   - Suggested fix: Measure jitter(-1e308)'s picture and draw it as twoway does.
-  - Resolution: Not fixed because it was noticed as D80 batch 14's out-of-range number entry closed. Graded S3 (WP-51): a command twoway draws is refused.
+  - Resolution: Will not be fixed 22nov2026 (D91): the maintainer ruled that wave 3's eight finds that change no drawn graph (note counts, a refusal's lines, out-of-range numbers one side refuses, and two fixtures' rows) are not fixed. Here dash refuses jitter(-1e308) in its own words where twoway draws it; pair jitter-neg-1e308, refused on one side (docs/bugs/pairs/jitter-neg-1e308.png). dash's refusal of jitter()'s numbers past the double range is held by test/test_option_validation.cscript (1e400 and -1e400; -1e308 is not run there).
 
 - [x] Title: pcarrow msize(1e400) draws the head at msize(0); twoway draws another head
   - File Names and Line Numbers: dash_render.py _arrow_head_px (an out-of-range msize())
@@ -6701,11 +6701,11 @@
   - Suggested fix: Draw a marker size twoway reads as 0 at 0, without the note.
   - Resolution: Not fixed because it was noticed as D80 batch 14's out-of-range number entry closed. Graded S3 (WP-51): a marker drawn where twoway draws none, and a note twoway does not print.
 
-- [ ] Title: An axis label angle() out of range prints twoway's textangle line and then dash's own; twoway prints one
+- [x] Title: An axis label angle() out of range prints twoway's textangle line and then dash's own; twoway prints one
   - File Names and Line Numbers: dash.ado (the axis-bound angle check), dash_parse.mata _dash_axbound_list
   - Description: Measured 21nov2026 by D80 batch 14 (big_values_truth.json axis angle rows): xlabel(, angle(1e400)) prints "textangle must be between -360.000 and 360.000", r(198); dash prints that line and then "dash: xlabel(): angle() must be ...". The second line predates batch 14. Image pair 21nov2026 (scripts/corpus/pairs.py; docs/bugs/pairs/<id>.png, twoway and dash at twoway's size): angle-1e400 (528 x 384 px): twoway r(198) after 1 line(s), dash r(198) after 2; no drawn difference.
   - Suggested fix: Print only twoway's line.
-  - Resolution: Not fixed because it was noticed as D80 batch 14's out-of-range number entry closed. Graded S3 (WP-51): a refusal's message has a line twoway does not print.
+  - Resolution: Will not be fixed 22nov2026 (D91): the maintainer ruled that wave 3's eight finds that change no drawn graph (note counts, a refusal's lines, out-of-range numbers one side refuses, and two fixtures' rows) are not fixed. Here both refuse r(198) and dash prints one line more; pair angle-1e400, no drawn difference (docs/bugs/pairs/angle-1e400.png). The refusal and twoway's line are held by test/test_option_validation.cscript (S3B14-bv-19).
 
 - [ ] Title: With a colour key below the plot the plot region is narrower and taller than twoway's
   - File Names and Line Numbers: dash_render.py _dash_key_wrap (a key below: the Column's frame alignment), _DASH_KEY_BELOW_SHARE
@@ -6719,29 +6719,29 @@
   - Suggested fix: Measure the key's and its gap's width at the left and size the cell from them.
   - Resolution: Not fixed because it was noticed as D80 batch 15's colour key window entry closed. Graded S3 (WP-51): about 25 px of plot width beside a key at the left.
 
-- [ ] Title: On lfitci, qfitci, fpfitci and lpolyci a connecting-line option's note prints once; twoway prints it twice
+- [x] Title: On lfitci, qfitci, fpfitci and lpolyci a connecting-line option's note prints once; twoway prints it twice
   - File Names and Line Numbers: dash_render.py GlyphMapper._cl_unread_notes
   - Description: Measured 21nov2026 by D80 batch 14 (test/fixtures/cl_note_truth.json types *|lfitci, places lfitci one 2, by2 4; scripts/extract_cl_note_truth.do): twoway prints the class note of clwidth(), clpattern(), clcolor() and clstyle() with a value it cannot read twice on the ci fits, once for the fit's line and once for its band; dash prints it once. Image pair 21nov2026 (scripts/corpus/pairs.py; docs/bugs/pairs/<id>.png, twoway and dash at twoway's size): lfitci-cl-note (720 x 432 px): twoway r(0) after 4 line(s), dash r(0) after 2; no drawn difference.
   - Suggested fix: Note the cl options twice on the ci fits.
-  - Resolution: Not fixed because it was noticed as D80 batch 14's connecting-line note entry closed. Graded S3 (WP-51): a note printed fewer times than twoway prints it.
+  - Resolution: Will not be fixed 22nov2026 (D91): the maintainer ruled that wave 3's eight finds that change no drawn graph (note counts, a refusal's lines, out-of-range numbers one side refuses, and two fixtures' rows) are not fixed. Here dash prints the note once where twoway prints it twice and the graphs agree; pair lfitci-cl-note, no drawn difference (docs/bugs/pairs/lfitci-cl-note.png). twoway's two notes are measured by test/test_cl_notes.py::TestTheFixture::test_one_rule_per_type.
 
-- [ ] Title: scatter with clcolor(bogus) and no connect() prints no note; twoway prints its color note
+- [x] Title: scatter with clcolor(bogus) and no connect() prints no note; twoway prints its color note
   - File Names and Line Numbers: dash_render.py the connecting-line reader (scatter without connect())
   - Description: Measured 21nov2026 by D80 batch 14 (cl_note_truth.json types clcolor(bogus)|scatter): twoway prints the color class note once, rc 0; dash prints nothing, since without connect() its line reader never runs. Image pair 21nov2026 (scripts/corpus/pairs.py; docs/bugs/pairs/<id>.png, twoway and dash at twoway's size): scatter-clcolor-note (720 x 432 px): twoway r(0) after 1 line(s), dash r(0) after 0; no drawn difference.
   - Suggested fix: Note scatter's cl options without connect() as twoway does.
-  - Resolution: Not fixed because it was noticed as D80 batch 14's connecting-line note entry closed. Graded S3 (WP-51): a note twoway prints is not printed.
+  - Resolution: Will not be fixed 22nov2026 (D91): the maintainer ruled that wave 3's eight finds that change no drawn graph (note counts, a refusal's lines, out-of-range numbers one side refuses, and two fixtures' rows) are not fixed. Here dash prints no note where twoway prints one and the graphs agree; pair scatter-clcolor-note, no drawn difference (docs/bugs/pairs/scatter-clcolor-note.png). twoway's note is measured in test/fixtures/cl_note_truth.json, read by test/test_cl_notes.py.
 
-- [ ] Title: note_class_truth.json's and style_value_note_truth.json's fit rows ran scatteri's command
+- [x] Title: note_class_truth.json's and style_value_note_truth.json's fit rows ran scatteri's command
   - File Names and Line Numbers: scripts/extract_note_class_truth.do, the extract script of style_value_note_truth.json (no branch for the fits)
   - Description: Found 21nov2026 by D80 batch 14: the 11 fit types' rows of test/fixtures/note_class_truth.json and style_value_note_truth.json ran scatteri's command (types["clwidth(bogus)|lfit"].cmd is "scatteri 20 2000, clwidth(bogus)"), so every fit row there is unmeasured, including the once for clwidth() and clpattern() on lfitci that test_note_class pins.
   - Suggested fix: Give both extract scripts a branch for the fits, re-extract, and flip the tests the new rows contradict.
-  - Resolution: Not fixed because it was noticed as D80 batch 14's connecting-line note entry closed. Graded S3 (WP-51): fit rows of two fixtures are not twoway's measurements.
+  - Resolution: Will not be fixed 22nov2026 (D91): the maintainer ruled that wave 3's eight finds that change no drawn graph (note counts, a refusal's lines, out-of-range numbers one side refuses, and two fixtures' rows) are not fixed. Here the two fixtures' fit rows stay unmeasured, so test_note_class's once for clwidth() and clpattern() on lfitci is not twoway's measurement (cl_note_truth.json's is: twice); no graph is drawn from them. The rows are read by test/test_note_class.py and test/test_style_value_notes.py.
 
-- [ ] Title: legend(title(, bcolor(bogus))) prints no note; twoway prints its color note twice a legend
+- [x] Title: legend(title(, bcolor(bogus))) prints no note; twoway prints its color note twice a legend
   - File Names and Line Numbers: dash_render.py the legend title's text box
   - Description: Measured 21nov2026 by D80 batch 14 (test/fixtures/note_count_truth.json textbox legend(title(L,bcolor(bogus)))|one and |by2; scripts/extract_note_count_truth.do): twoway prints the color class note twice on one graph and four times under by(foreign), rc 0; dash prints none. Image pair 21nov2026 (scripts/corpus/pairs.py; docs/bugs/pairs/<id>.png, twoway and dash at twoway's size): legend-title-bcolor-note (720 x 432 px): twoway r(0) after 2 line(s), dash r(0) after 0; no drawn difference.
   - Suggested fix: Note the legend title's box colours through _dash_textbox_colour_notes.
-  - Resolution: Not fixed because it was noticed as D80 batch 14's text box colour entry closed. Graded S3 (WP-51): a note twoway prints is not printed.
+  - Resolution: Will not be fixed 22nov2026 (D91): the maintainer ruled that wave 3's eight finds that change no drawn graph (note counts, a refusal's lines, out-of-range numbers one side refuses, and two fixtures' rows) are not fixed. Here dash prints no note where twoway prints two and the graphs agree; pair legend-title-bcolor-note, no drawn difference (docs/bugs/pairs/legend-title-bcolor-note.png). twoway's text box colour notes are measured by test/test_note_count.py.
 
 - [ ] Title: A title with height() and no alignment() is centred in its box; twoway puts its text at the box's foot
   - File Names and Line Numbers: dash_render.py _dash_text_box_fit (a level title's box)
@@ -6797,11 +6797,11 @@
   - Suggested fix: None.
   - Resolution: Will not be fixed 21nov2026 (D89): a difference of place within 2% of the graph's width or height, or of size within 10% of the object's own, or of 2 px or less, cannot be seen beside twoway's graph, so it is noted and left. Here the offset is 1 px. Bounded by test/test_by_axes_keys_browser.py::test_the_png_holds_the_pages_ink.
 
-- [ ] Title: cmissing(bogus bogus) refused on two y prints 8 notes before its message; twoway prints each y's 10
+- [x] Title: cmissing(bogus bogus) refused on two y prints 8 notes before its message; twoway prints each y's 10
   - File Names and Line Numbers: dash.ado _dash_connect_opt (cmissing()'s refusal)
   - Description: Measured 21nov2026 by D80 batch 16 (test/fixtures/note_repeat_truth.json order one|parse_cmissing): twoway scatter mpg trunk weight, cmissing(bogus bogus) connect(bogus bogus) recast(bogus) prints, for each y in turn, the yxtype pair, connectstyle and the yesno pair (10 lines), then "not allowed", r(101); dash refuses at the first y's cmissing() after 8 lines (y1's five, y2's yxtype pair and connectstyle, no yesno pair for y2). Under nodraw twoway returns rc 0 (it refuses when it draws). Image pair 21nov2026 (scripts/corpus/pairs.py; docs/bugs/pairs/<id>.png, twoway and dash at twoway's size): cmissing-notes (528 x 384 px): twoway r(101) after 11 line(s), dash r(101) after 9; no drawn difference.
   - Suggested fix: Read every y's notes before refusing cmissing(), as twoway does.
-  - Resolution: Not fixed because it was noticed as D80 batch 16's note order entry was partly fixed. Graded S3 (WP-51): a refused command prints two notes fewer than twoway.
+  - Resolution: Will not be fixed 22nov2026 (D91): the maintainer ruled that wave 3's eight finds that change no drawn graph (note counts, a refusal's lines, out-of-range numbers one side refuses, and two fixtures' rows) are not fixed. Here both refuse r(101), dash after 8 notes and twoway after 10; pair cmissing-notes, no drawn difference (docs/bugs/pairs/cmissing-notes.png). twoway's lines are measured by test/test_note_repeat.py::TestParseOrder::test_each_y_in_turn.
 
 - [x] Title: contourline's level legend reads "Invalid field" for every key under colorlines or ccolors()
   - File Names and Line Numbers: dash_render.py _dash_contourline_legend_follow
