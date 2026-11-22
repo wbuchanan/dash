@@ -363,7 +363,12 @@ class TestLegendInOneCopy:
         assert not any("c(red)" in m for m in _subopt_notes(msgs, "legend"))
 
     def test_position_takes_twoways_names(self, mode, tmp_path):
-        base = _figure(mode, tmp_path, {})
+        # Flipped: S3 batch 17 -- a position() clockdir does not read is
+        # drawn at 12, not at the default: this fixture's l_pos13, l_pos06
+        # and l_pos30 draw the keys at the top (y 297 and 454 of 3240,
+        # under stcolor, whose legend is at 3), and big_values_truth.json
+        # legend_position 13 is equal_to 12.  It compared with the default.
+        base = _figure(mode, tmp_path, {"legend": "position(12)"})
         for text in ("position(13)", "pos(06)", "pos(3.0)"):
             msgs = []
             fig = _figure(mode, tmp_path, {"legend": text}, record=msgs)

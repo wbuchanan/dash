@@ -1365,7 +1365,8 @@ there, is an invalid point.  The literal is read as data and never run.
     bad {cmd:cols()}, {cmd:rows()} or {cmd:holes()}
     ({cmd:legend(c(red))}: {cmd:cols() invalid -- invalid number},
     r(121)), a {cmd:label()} key that is no positive integer, and
-    {cmd:ytitle("Y", prefix suffix)}.  {cmd:legend(position(13))}, a
+    {cmd:ytitle("Y", prefix suffix)}.  {cmd:legend(position(13))} draws
+    the legend at 12 o'clock with {cmd:twoway}'s note, and a
     non-numeric {cmd:legend(ring())} and a non-integer {cmd:order()} word
     draw the default with {cmd:twoway}'s note.  On {cmd:title()},
     {cmd:subtitle()}, {cmd:note()} and {cmd:caption()} a {cmd:ring()} that
@@ -6111,7 +6112,9 @@ included ({cmd:inside}, {cmd:in}, {cmd:i}; {cmd:outside}, {cmd:out},
 {cmd:o}), and a ring at or below 0 is inside the plot region, as
 {cmd:twoway} draws them; {cmd:legend(position())} is read as
 {cmd:twoway} reads clockdir names, abbreviations included ({cmd:top} is
-12, {cmd:b} 6).
+12, {cmd:b} 6), and any other value, such as {cmd:13}, {cmd:3.0} or
+{cmd:1e400}, prints {cmd:twoway}'s clockdir note twice and draws the
+legend at 12 o'clock, as {cmd:twoway} draws it.
 {cmd:twoway} has no {cmd:legend(top)}, {cmd:legend(bottom)},
 {cmd:legend(left)} or {cmd:legend(right)} and refuses each
 ({cmd:option top not allowed}, r(198)); so does {cmd:dash}, naming the

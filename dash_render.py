@@ -48008,10 +48008,12 @@ def _dash_apply_legend(fig, plot_renderers, legend_opt, var_labels=None,
     #    dash.ado; one in a spec is named above, as a sub-option dash does
     #    not implement.  position() is read as twoway's clockdir reads it
     #    (WP-45 ST-3, _dash_style_word): 0..12 as written, or an
-    #    abbreviation of center, top, bottom, left or right; 13, 06 and 3.0
-    #    draw the default (Stata prints twoway's note).
-    m_pos = _dash_style_word("clockdir",
-                             _dash_legend_arg(_calls, ("position",)) or "")
+    #    abbreviation of center, top, bottom, left or right; any other
+    #    value (13, 06, 3.0, 1e400) is noted where it is read and drawn at
+    #    12, clockdir's default, as twoway draws it (S3 batch 17,
+    #    _dash_legend_clock; big_values_truth.json legend_position).
+    _pclock = _dash_legend_clock(_dash_legend_arg(_calls, ("position",)))
+    m_pos = "" if _pclock is None else str(_pclock)
     # ring(): a real number, or an abbreviation of inside or outside
     # (WP-43 LT-9; gridringstyle's reading, WP-45 ST-4: _dash_legend_ring);
     # anything else the scheme's ring.
@@ -49126,6 +49128,25 @@ _DASH_AXIS_TITLE_ROOM_RS = 3.47
 _DASH_MARKER_KEY_TYPES = frozenset({"scatter", "scatteri", "dot"})
 
 
+def _dash_legend_clock(raw):
+    """The clock a legend's position() *raw* places it at, as twoway's
+    clockdir reads it (S3 batch 17), or None when no position() is given
+    (None or blank text).  0 to 12 as typed, or an abbreviation of
+    center, top, bottom, left or right (:func:`_dash_style_word`), is that
+    clock; any other value is a named style clockdir does not have, which
+    twoway notes ("named style 13 not found in class clockdir, default
+    attributes used") and draws at 12, the class's default, not at the
+    scheme's legend position (big_values_truth.json legend_position:
+    1e400, -1e400, 1e308, -1e308, 1e300 and 13 each equal to 12;
+    subopt_abbrev_truth.json l_pos13, l_pos06, l_pos30: the keys at the
+    top under stcolor, whose legend is at 3).  The note is made where the
+    option is read; this reads in silence."""
+    if raw is None or not str(raw).strip():
+        return None
+    w = _dash_style_word("clockdir", str(raw)[:64])
+    return int(w) if w else 12
+
+
 def _dash_legend_room_rs(scheme, graph_opts, plots, var_labels=None,
                          level=None, short_in=4.0):
     """``(x, y)``: the room a lone graph's legend takes from its plot
@@ -49171,7 +49192,7 @@ def _dash_legend_room_rs(scheme, graph_opts, plots, var_labels=None,
     plots = list(plots or ())
     words, calls = _dash_legend_parts(go.get("legend"))
     nums = {}
-    for name in ("position", "rows", "cols"):
+    for name in ("rows", "cols"):
         v = _dash_legend_arg(calls, (name,))
         try:
             nums[name] = float(str(v).strip()) if v is not None else None
@@ -49179,7 +49200,9 @@ def _dash_legend_room_rs(scheme, graph_opts, plots, var_labels=None,
             nums[name] = None
         if nums[name] is not None and not math.isfinite(nums[name]):
             nums[name] = None
-    pos = nums["position"]
+    # S3 batch 17: position() as twoway's clockdir reads it, a value it
+    # cannot read at 12 (_dash_legend_clock).
+    pos = _dash_legend_clock(_dash_legend_arg(calls, ("position",)))
     if pos is None:
         pos = getattr(sch, "legend_position", None) or 6
     ring_v = _dash_legend_arg(calls, ("ring",))
@@ -87727,6 +87750,8 @@ class ServerAppBuilder:
                          "_dash_graph_margin", "_dash_plot_room_rs",
                          # S3 batch 10: the legend's room, beside too.
                          "_dash_legend_room_rs",
+                         # S3 batch 17: the legend's clock, both readers.
+                         "_dash_legend_clock",
                          "_dash_by_numticks",
                          "_dash_axis_plan", "_dash_layer_extent",
                          "_dash_has", "_dash_prop",

@@ -1548,6 +1548,10 @@ and now matches Stata.
 - Fixed (D80 batch 17): the toolbar's PNG of a lone graph draws its
   `graphregion(lcolor())` line round the graph, as the page and twoway
   draw it, dashed or dotted as the page draws it; the PNG left it out.
+- Fixed (S3 batch 17): `legend(position())` with a value twoway's
+  clockdir cannot read, such as `13`, `3.0` or `1e400`, draws the legend
+  at 12 o'clock after twoway's note, as twoway draws it; dash drew it at
+  the scheme's position, or with no room kept for it.
 
 ### New in WP-51
 

@@ -210,3 +210,66 @@ class TestTheRenderer:
             [plot_for("scatter", dict(lab, mlabposition=value))])
         for warns in (std_w, srv_w):
             assert tov._class_count(warns, value, "clockdir") == 1, warns
+
+
+# ---- legend(position()) that twoway's clockdir cannot read (S3 batch 17) ---
+
+#: The legend_position values twoway notes in its clockdir sentence twice
+#: and draws as legend(position(12)) (big_values_truth.json
+#: legend_position: 1e400, -1e400, 1e308, -1e308, 1e300 and 13, each
+#: equal_to 12).
+_LEGEND_UNREAD = sorted(
+    v for v, p in T["legend_position"].items()
+    if v not in ("default", "12") and "12" in p["equal_to"])
+
+
+def _legend_sig(fig):
+    """The legend's side, place and the room the figure leaves for it."""
+    import test_style_words as tsw
+    return (tsw._sig(fig), fig.min_border_left, fig.min_border_right,
+            fig.min_border_top, fig.min_border_bottom)
+
+
+class TestTheLegendClock:
+    def test_the_fixture_draws_each_at_12(self):
+        assert _LEGEND_UNREAD == ["-1e308", "-1e400", "13", "1e300",
+                                  "1e308", "1e400"]
+        for v in _LEGEND_UNREAD:
+            p = T["legend_position"][v]
+            assert p["rc"] == 0 and len(p["notes"]) == 2, (v, p)
+            assert all(n == "(note:  named style %s not found in class "
+                       "clockdir, default attributes used)" % v
+                       for n in p["notes"]), p["notes"]
+        # A readable position is drawn where it says.
+        assert "12" not in T["legend_position"]["6"]["equal_to"]
+        assert "12" not in T["legend_position"]["0"]["equal_to"]
+
+    @pytest.mark.parametrize("mode", ("saved", "served"))
+    @pytest.mark.parametrize("value", _LEGEND_UNREAD)
+    def test_an_unread_position_is_drawn_at_12(self, value, mode):
+        import test_style_words as tsw
+        plots = [tp._sc(), tp.plot_for("scatter", yvar="price")]
+        f12, _ = tsw._figs(mode, {"legend": "position(12)"}, plots)
+        fv, _ = tsw._figs(mode, {"legend": "position(%s)" % value}, plots)
+        assert _legend_sig(fv) == _legend_sig(f12), value
+
+    @pytest.mark.parametrize("raw,clock", [
+        (None, None), ("", None), ("0", 0), ("6", 6), ("12", 12), ("3", 3),
+        (" 9 ", 9), ("top", 12), ("b", 6), ("left", 9), ("c", 0),
+        ("13", 12), ("06", 12), ("3.0", 12), ("2.5", 12), ("-1", 12),
+        ("1e400", 12), ("-1e308", 12), ("abc", 12)])
+    def test_the_reader(self, raw, clock):
+        # twoway's clockdir: 0-12 as typed or an abbreviation of its five
+        # words; any other value is noted and drawn at 12 (big_values_truth
+        # legend_position; subopt_abbrev_truth.json l_pos13, l_pos06,
+        # l_pos30: the keys drawn at the top under stcolor).
+        assert dr._dash_legend_clock(raw) == clock
+
+    @pytest.mark.parametrize("value", ["13", "1e308", "06"])
+    def test_the_room_is_taken_at_12(self, value):
+        sch = dr.SchemeParser.resolve_or_fallback("s2color", "test")
+        plots = [tp._sc(), tp.plot_for("scatter", yvar="price")]
+        ref = dr._dash_legend_room_rs(sch, {"legend": "position(12)"}, plots)
+        got = dr._dash_legend_room_rs(
+            sch, {"legend": "position(%s)" % value}, plots)
+        assert got == ref and ref[1] > 0, (value, got, ref)

@@ -1420,6 +1420,7 @@ FUNCTIONS = {
  '_dash_plot_margin': 'test/test_default_axes.py::TestTheHelpers::test_the_plot_margin',
  '_dash_plot_room_rs': 'test/test_region_margins.py::TestTheLayersRoom::test_probe',
  '_dash_legend_room_rs': 'test/test_region_margins.py::TestTheLegendRoom::test_probe',
+ '_dash_legend_clock': 'test/test_big_values.py::TestTheLegendClock::test_the_reader',
  '_dash_legend_room_rs.<locals>.rs_of': 'test/test_region_margins.py::TestTheLegendRoom::test_probe',
  '_dash_plot_room_rs.<locals>.titled': 'test/test_region_margins.py::TestThePlotMargin::test_probe',
  '_dash_graph_margin': 'test/test_region_remainder.py::TestGraphMargin::test_adds_not_assigns',
