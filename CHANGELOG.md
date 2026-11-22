@@ -1538,6 +1538,9 @@ and now matches Stata.
   bound, such as `msize(1500)`, which twoway draws in silence, is drawn at
   the scheme's default with dash's own note again, as Resource limits
   says, not twoway's sentence for a size it cannot read.
+- Fixed (22nov2026): a `title()`, `subtitle()`, `caption()` or `note()`
+  box given `height()` and no `alignment()` keeps its text at the box's
+  foot, as twoway does; dash centred it.
 
 ### New in WP-51
 

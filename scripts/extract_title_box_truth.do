@@ -188,6 +188,13 @@ foreach a in top bottom {
     _tb_run t_pos3_box_al_`a' s2color `"`B', title("T", position(3) box alignment(`a')) `N'"'
 }
 
+* S3 batch 17 (BUGS.md "A title with height() and no alignment() is
+* centred in its box; twoway puts its text at the box's foot"): height()
+* with no alignment() on the other title-family boxes, above and below
+* the plot, and on a title beside it.
+_tb_run t_height_scn s2color `"`B', subtitle("S", height(20) box) caption("C", height(20) box) note("N", height(20) box) `N'"'
+_tb_run t_height_pos3 s2color `"`B', title("T", position(3) height(20) box) `N'"'
+
 * LT-19: the edge titles.
 _tb_run e_t1_box s2color `"`B', t1title("E", box) `N'"'
 _tb_run e_t1_plain s2color `"`B', t1title("E") `N'"'

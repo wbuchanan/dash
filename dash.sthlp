@@ -7265,7 +7265,9 @@ turns the text and its box together ({cmd:vertical} reads upward,
 {cmd:rvertical} downward, {cmd:rhorizontal} upside down), and
 {cmd:width()} and {cmd:height()} fix the box -- the size plus the box's
 margins, the text placed in it by {cmd:justification()} and
-{cmd:alignment()} -- as {cmd:twoway} draws them.  {cmd:lstyle()} and
+{cmd:alignment()}, and a level box's text at the box's foot when
+{cmd:alignment()} is not given -- as {cmd:twoway} draws them.
+{cmd:lstyle()} and
 {cmd:blstyle()} are the frame's line style, {cmd:lcolor()},
 {cmd:lwidth()} and their {cmd:blcolor()} and {cmd:blwidth()} twins
 winning; a dashed or dotted {cmd:lpattern()} or {cmd:blpattern()} draws

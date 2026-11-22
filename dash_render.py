@@ -68660,6 +68660,14 @@ def _dash_textbox_label(fig, key, text, opts, scheme, place, *,
         hgt = fixed.get("height")
         valign = {"top": "top", "bottom": "bottom", "baseline": "bottom"
                   }.get(str(o.get("alignment", "")), "middle")
+        # S3 batch 17: with no alignment() twoway keeps a level
+        # title-family box's text as far above the box's foot as in a
+        # box of no height(), above, below and beside the plot
+        # (title_box_truth.json t_height, t_height_scn, t_height_pos3),
+        # as alignment(bottom) does.
+        if not str(o.get("alignment", "") or "").strip() and not angle \
+                and key in ("title", "subtitle", "caption", "note"):
+            valign = "bottom"
         _dash_text_box_fit(
             fig, m,
             None if w is None else w + pad.get("left", 0)

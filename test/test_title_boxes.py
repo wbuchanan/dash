@@ -819,6 +819,57 @@ class TestAlignmentOnALabel:
             assert not [w for w in caught if "title()" in w], caught
 
 
+#: S3 batch 17: height() with no alignment() -- (option, sub-options, the
+#: probe, its text, the probe of the same box with no height()).
+_HEIGHT_NO_ALIGN = [
+    ("title", "height(20) box", "t_height", "T", "t_box"),
+    ("subtitle", "height(20) box", "t_height_scn", "S",
+     "box_subtitle_s2color"),
+    ("caption", "height(20) box", "t_height_scn", "C",
+     "box_caption_s2color"),
+    ("note", "height(20) box", "t_height_scn", "N", "box_note_s2color"),
+    ("title", "position(3) height(20) box", "t_height_pos3", "T",
+     "t_pos3_box"),
+]
+
+
+class TestHeightWithNoAlignment:
+    """S3 batch 17 (BUGS.md "A title with height() and no alignment() is
+    centred in its box; twoway puts its text at the box's foot"): with
+    height() and no alignment() twoway keeps a level title-family box's
+    text as far above the box's foot as in the box height() did not fix
+    -- title, subtitle, caption and note, above, below and beside the
+    plot (title_box_truth.json t_height, t_height_scn, t_height_pos3;
+    rc 0, no notes) -- as alignment(bottom) does (t_height_al_bottom);
+    dash's fit centred it."""
+
+    @staticmethod
+    def _foot_gap(case, text):
+        b = _tbox(case, text)
+        t = [x for x in TRUTH[case]["texts"] if x["text"] == text][0]
+        return b["y"] + b["h"] - t["y"]
+
+    @pytest.mark.parametrize("key,sub,case,text,base", _HEIGHT_NO_ALIGN)
+    def test_the_fixture(self, key, sub, case, text, base):
+        assert TRUTH[case]["rc"] == 0 and TRUTH[case]["lines"] == []
+        assert _tbox(case, text)["h"] > _tbox(base, text)["h"] + 400
+        assert self._foot_gap(case, text) == pytest.approx(
+            self._foot_gap(base, text), abs=0.2)
+
+    @pytest.mark.parametrize("mode", MODES)
+    @pytest.mark.parametrize("key,sub,case,text,base", _HEIGHT_NO_ALIGN)
+    def test_the_text_keeps_the_foot(self, mode, key, sub, case, text,
+                                     base):
+        f, caught = _fig(mode, {key: '"%s", %s' % (text, sub)})
+        [(_side, _i, m)] = _box(f, key)
+        items = [it for cs in f.js_property_callbacks.values() for c in cs
+                 if getattr(c, "code", None) == dr._DASH_TEXT_BOX_JS
+                 for it in c.args["items"] if it[0] is m]
+        assert items
+        assert {it[1]["valign"] for it in items} == {"bottom"}, (key, sub)
+        assert not [w for w in caught if key + "()" in w], caught
+
+
 def _chrome(mode, go):
     import responsive_probe
     if responsive_probe.find_chrome() is None:
