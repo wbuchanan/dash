@@ -4499,19 +4499,40 @@ if inlist("`only'", "", "S21") & `: list posof "S21" in w31_run' {
     // U21-3: the y axis spans the three variables (y3xview_g.ranges):
     // the range of rcap lo hi with scatter turn on the same x, both
     // modes, and twoway's ranges agree.
+    // Flipped (suite fix, 22nov2026): the two-layer graph is drawn with
+    // legend(off), so that neither graph has a legend.  Its two keys
+    // show a legend below the plot region, which takes room from the
+    // plot region, and twoway's margin is a share of the graph, so the
+    // same 20..60 scale spans more data at the plot region's edges.
+    // Measured from twoway's SVG (svg_truth.svg_axis_extent, s2color,
+    // 22nov2026): rpcap draws y 18.8792..61.1206 (plot region 2388.33
+    // of 2880 units high), (rcap) (scatter) 18.7366..61.2634 with its
+    // legend (2132.77 high) and 18.8792..61.1206 under legend(off);
+    // margin_truth.json LG1 against LGOFF is the same rule.  dash draws
+    // it so since fc999ef3 (S3 batch 5): 18.8660..61.1340 against
+    // 18.7196..61.2804, saved and served alike, so the old comparison
+    // read the legend's room, not the y axis.  twoway's half now also
+    // compares the drawn extents of the two graphs it compares.
     // ------------------------------------------------------------
     quietly twoway rpcap lo hi turn weight, name(u21t, replace)
     local ta = "`.u21t.yaxis1.major.min' `.u21t.yaxis1.major.max'"
-    quietly twoway (rcap lo hi weight) (scatter turn weight), name(u21t, replace)
+    cert_svg_export, name(u21t) file("`u21d'/u21t3a.svg")
+    cert_svg_extent, file("`u21d'/u21t3a.svg") axis(y)
+    local u21ea = "`r(low)' `r(high)'"
+    quietly twoway (rcap lo hi weight) (scatter turn weight), legend(off) name(u21t, replace)
     local tb = "`.u21t.yaxis1.major.min' `.u21t.yaxis1.major.max'"
+    cert_svg_export, name(u21t) file("`u21d'/u21t3b.svg")
+    cert_svg_extent, file("`u21d'/u21t3b.svg") axis(y)
+    local u21eb = "`r(low)' `r(high)'"
     graph drop u21t
     _w31_expect U21-3 `"("`ta'" == "`tb'")"' "twoway rpcap y major `ta', rcap and scatter `tb'"
+    _w31_expect U21-3 `"("`u21ea'" == "`u21eb'" & !missing(real(word("`u21ea'", 1))) & !missing(real(word("`u21ea'", 2))))"' "twoway rpcap drawn y `u21ea', rcap and scatter legend(off) `u21eb'"
     _u21_reg "`u21d'" 3 - - rpcap lo hi turn weight, name(zu213)
     local a "${u21_y0s} ${u21_y1s} ${u21_y0v} ${u21_y1v}"
-    _u21_reg "`u21d'" 4 - - (rcap lo hi weight) (scatter turn weight), name(zu214)
+    _u21_reg "`u21d'" 4 - - (rcap lo hi weight) (scatter turn weight), legend(off) name(zu214)
     local b "${u21_y0s} ${u21_y1s} ${u21_y0v} ${u21_y1v}"
     _w31_expect U21-3 `"("`a'" == "`b'")"' "rpcap y range `a'; rcap and scatter `b'"
-    _w31_done U21-3 "the y range spans lo, hi and turn as twoway's does: `a'"
+    _w31_done U21-3 "the y range spans lo, hi and turn as twoway's does: `a' (twoway draws `u21ea')"
 
     // ------------------------------------------------------------
     // U21-4: msize(large) sizes caps and marker together, larger than
