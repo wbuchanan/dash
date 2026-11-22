@@ -257,8 +257,12 @@ void _env_probe_ctl(string scalar fn)
 real scalar _env_is_cmd(string scalar line, string rowvector tk,
                         string scalar w)
 {
-    if (w != "python") return(tk[1] == w)
-    return(ustrregexm(line, "^(?:(?:cap|capt|captu|captur|capture|qui|quie|quiet|quietl|quietly|n|no|noi|nois|noisi|noisil|noisily)(?:\s*:\s*|\s+))*python\b"))
+    // Flipped (22nov2026): every word may follow the capture, quietly and
+    // noisily prefixes, as python does; dash's entry point runs
+    // "capture noisily _dash_plot" since 75dd3389 (it prints the held
+    // notes once _dash_plot returns), which tk[1] == w did not see.
+    if (tk[1] == w) return(1)
+    return(ustrregexm(line, "^(?:(?:cap|capt|captu|captur|capture|qui|quie|quiet|quietl|quietly|n|no|noi|nois|noisi|noisil|noisily)(?:\s*:\s*|\s+))*" + w + "\b"))
 }
 
 // Where a guard stands in a program, for ENV-12 and ENV-13: the ordinal,
