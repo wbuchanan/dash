@@ -528,6 +528,154 @@ foreach one of local K {
 capture rmdir "`sdir'"
 }
 
+if inlist(`"`mf_only'"', "", "S3B18") {
+* S3 batch 18 (D80): recast(), p() and pstyle() past the plot region, and
+* the keys each shipped style of the classes a drawn plot type reaches
+* reads (S18_<class>_<style>, beside its class's baseline S18_<class>).
+local sdir "`c(tmpdir)'dash_s3b18_scheme"
+capture mkdir "`sdir'"
+tempname sch
+local G "graphstyle graph default"
+local P "numstyle pcycle 15"
+local K `""q18t|`G';`P'""'
+* class code | chain | target key (the style is its third word) | plot
+local C `""sr||seriesstyle p1|scatter mpg weight" "mk|seriesstyle p1 p1|markerstyle p1|scatter mpg weight""'
+local C `"`C' "lb|seriesstyle p1 p1|labelstyle p1|scatter mpg weight" "cn|seriesstyle p1 p1|connectstyle p1|scatter mpg weight""'
+local C `"`C' "tb||textboxstyle axis_title|scatter mpg weight" "ax||axisstyle vertical_default|scatter mpg weight""'
+local C `"`C' "tk|axisstyle vertical_default vertical_default|ticksetstyle major_vert_default|scatter mpg weight""'
+local C `"`C' "lg||legendstyle|scatter mpg weight" "cl||clegendstyle|contour price mpg weight""'
+local C `"`C' "zy||zyx2style p1|contour price mpg weight""'
+local AV "axisstyle vertical_default vertical_default;ticksetstyle major_vert_default major_vert_default"
+local C `"`C' "tc|`AV'|tickstyle default|scatter mpg weight" "gr|`AV'|gridstyle major|scatter mpg weight""'
+local C `"`C' "sy|seriesstyle p1 p1;markerstyle p1 p1|symbol p1|scatter mpg weight""'
+local C `"`C' "zr|zyx2style p1 p1|zyx2rule contour|contour price mpg weight""'
+local S_tc default fp_major major major_nolabel major_none major_notick major_notickbig minor
+local S_tc `S_tc' minor_nolabel minor_none minor_notick none notick sts_risktable
+local S_gr default dot major minor
+local S_sy arrow arrowf circle circle_hollow diamond diamond_hollow lgx none pipe plus point
+local S_sy `S_sy' smcircle smcircle_hollow smdiamond smdiamond_hollow smplus smsquare smsquare_hollow
+local S_sy `S_sy' smtriangle smtriangle_hollow smv smx square square_hollow triangle triangle_hollow v x
+local S_zr chue hue intensity linear phue revlinear
+local S_sr ci ci2 dendrogram editor fpall fpallarrow fpallci fpci fpciarrow fpcumul fpes fpesinside
+local S_sr `S_sr' fpgrp fpgrparrow fpgrpci fpgrps histogram ilabel line_circle matrix
+local S_mk ci ci2 dots ed_arrow editor fpall fpallarrow fpallci fpci fpciarrow fpcumul fpes fpesinside
+local S_mk `S_mk' fpgrp fpgrparrow fpgrpci fpgrps histogram ilabel matrix none refmarker star
+local S_lb default editor ilabel matrix
+local S_cn ascending direct none stairstep stairstep_up stepstair
+local S_tb axis_title body bordered clegend editor filled fpbody fpcollabel fpcoltitle fpcustom fplabel
+local S_tb `S_tb' fpnulllefttext fpnullrighttext fpspacer fptick_label heading key_label label legend_key
+local S_tb `S_tb' legend_title matrix_label matrix_marklbl minortick_label reverse_big small_body
+local S_tb `S_tb' small_label smbody sts_risktable sts_risktitle subheading subheading_gs text_option
+local S_tb `S_tb' tick_biglabel tick_label
+local S_ax clegend fp horizontal_default horizontal_nogrid horizontal_noline horizontal_nolinetick
+local S_ax `S_ax' horizontal_notick horizontal_withgrid sts_risktable vertical_default vertical_nogrid
+local S_ax `S_ax' vertical_noline vertical_nolinetick vertical_notick vertical_withgrid
+local S_tk fp_major_horiz fp_major_horiz_nolabel fp_minor_horiz fp_minor_horiz_nolabel major_clegend
+local S_tk `S_tk' major_horiz_default major_horiz_nolabel major_horiz_notick major_horiz_notickbig
+local S_tk `S_tk' major_vert_default major_vert_nolabel major_vert_notick major_vert_notickbig
+local S_tk `S_tk' minor_horiz_default minor_horiz_nolabel minor_horiz_notick minor_vert_default
+local S_tk `S_tk' minor_vert_nolabel minor_vert_notick minor_vert_wgridnolab sts_risktable
+local S_lg column default zyx2
+local S_cl default
+local S_zy default
+foreach s in "" area arrow bar box dot line pie {
+    local S_sr `S_sr' p1`s' p2`s'
+}
+foreach s in "" arrow box dot {
+    local S_mk `S_mk' p1`s' p2`s'
+}
+foreach s in "" bar box {
+    local S_lb `S_lb' p1`s' p2`s'
+}
+foreach s in "" barlabel boxlabel {
+    local S_tb `S_tb' p1`s' p2`s'
+}
+local S_zy `S_zy' p1 p2 p1colordot p2colordot
+local R ""
+foreach one of local C {
+    tokenize `"`one'"', parse("|")
+    * code, chain, target key, plot: tokenize keeps an empty chain as "|"
+    local c `1'
+    if `"`3'"' == "|" {
+        local ch ""
+        local tk `"`4'"'
+        local pl `"`6'"'
+    }
+    else {
+        local ch `"`3'"'
+        local tk `"`5'"'
+        local pl `"`7'"'
+    }
+    local base `"`G';`P'"'
+    if `"`ch'"' != "" local base `"`base';`ch'"'
+    local K `"`K' "q18_`c'|`base'""'
+    local R `"`R' "S18_`c'|q18_`c'|`pl'""'
+    foreach v of local S_`c' {
+        local K `"`K' "q18_`c'_`v'|`base';`tk' `v'""'
+        local R `"`R' "S18_`c'_`v'|q18_`c'_`v'|`pl'""'
+    }
+}
+foreach one of local K {
+    gettoken nm body : one, parse("|")
+    local body = substr(`"`body'"', 2, .)
+    file open `sch' using "`sdir'/scheme-`nm'.scheme", write text replace
+    while `"`body'"' != "" {
+        gettoken ln body : body, parse(";")
+        if `"`ln'"' != ";" file write `sch' `"`ln'"' _n
+    }
+    file close `sch'
+}
+adopath ++ "`sdir'"
+sysuse auto, clear
+* recast(): the pstyle stub is the drawn type's; p() is pstyle()'s alias.
+_mf_probe S18R_sl twoway scatter mpg weight, recast(line) scheme(q18t)
+_mf_probe S18R_ls twoway line mpg weight, sort recast(scatter) scheme(q18t)
+_mf_probe S18R_sa twoway scatter mpg weight, recast(area) scheme(q18t)
+_mf_probe S18R_sb twoway scatter mpg weight, recast(bar) scheme(q18t)
+_mf_probe S18R_sc twoway scatter mpg weight, recast(connected) scheme(q18t)
+_mf_probe S18R_ss twoway scatter mpg weight, recast(spike) scheme(q18t)
+_mf_probe S18R_rr twoway rarea mpg price weight, recast(rline) scheme(q18t)
+_mf_probe S18R_rb twoway rline mpg price weight, recast(rbar) scheme(q18t)
+_mf_probe S18R_pa twoway pcspike mpg weight price foreign, recast(pcarrow) scheme(q18t)
+_mf_probe S18R_lf twoway lfit mpg weight, recast(scatter) scheme(q18t)
+_mf_probe S18R_s2 twoway scatter mpg price weight, recast(line) scheme(q18t)
+_mf_probe S18Q_p3 twoway scatter mpg weight, p(p3) scheme(q18t)
+_mf_probe S18Q_l3 twoway line mpg weight, sort p(p3) scheme(q18t)
+_mf_probe S18Q_pl twoway scatter mpg weight, p(p1line) scheme(q18t)
+_mf_probe S18Q_ci twoway scatter mpg weight, p(ci) scheme(q18t)
+_mf_probe S18Q_rp twoway scatter mpg weight, recast(line) p(p2) scheme(q18t)
+_mf_probe S18Q_pp twoway scatter mpg weight, pstyle(p2) p(p3) scheme(q18t)
+_mf_probe S18Y_p1line twoway scatter mpg weight, pstyle(p1line) scheme(q18t)
+_mf_probe S18Y_p2bar twoway scatter mpg weight, pstyle(p2bar) scheme(q18t)
+_mf_probe S18Y_hist twoway scatter mpg weight, pstyle(histogram) scheme(q18t)
+_mf_probe S18Y_foo twoway scatter mpg weight, pstyle(foo) scheme(q18t)
+_mf_probe S18Y_none twoway scatter mpg weight, pstyle(none) scheme(q18t)
+_mf_probe S18Y_two twoway scatter mpg price weight, pstyle(p1line p2) scheme(q18t)
+_mf_probe S18Y_ci2 twoway scatter mpg price weight, pstyle(ci p3) scheme(q18t)
+_mf_probe S18Y_dc twoway scatter mpg weight, pstyle(dendrogram) scheme(q18t)
+* The keys each style reads, beside its class's baseline.
+foreach one of local R {
+    tokenize `"`one'"', parse("|")
+    _mf_probe `1' twoway `5', scheme(`3')
+}
+* The scheme twoway keeps after a refused scheme(), and set scheme naming it.
+capture program drop _s18_sname
+program define _s18_sname
+    display "scheme_name " "`.__SCHEME.scheme_name'"
+end
+_mf_probe S18Z_01 twoway scatter mpg weight, scheme(q18t)
+_mf_probe S18Z_02 _s18_sname
+_mf_probe S18Z_03 set scheme q18t
+_mf_probe S18Z_04 twoway scatter mpg weight
+set scheme s2color
+adopath - "`sdir'"
+foreach one of local K {
+    gettoken nm body : one, parse("|")
+    capture erase "`sdir'/scheme-`nm'.scheme"
+}
+capture rmdir "`sdir'"
+}
+
 file close ${MF_REG}
 
 python:
@@ -701,6 +849,11 @@ if mf_only in ("", "S3B8"):
 if mf_only in ("", "S3B14"):
     for k in rcs:
         if k.startswith("S14"):
+            out[k] = {"rc": rcs[k], "lines": lines_printed(k)}
+
+if mf_only in ("", "S3B18"):
+    for k in rcs:
+        if k.startswith("S18"):
             out[k] = {"rc": rcs[k], "lines": lines_printed(k)}
 
 with open(dest, "w", encoding="utf-8") as fh:

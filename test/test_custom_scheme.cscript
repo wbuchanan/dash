@@ -115,6 +115,10 @@
 *!          the scheme twoway loaded last: twoway and dash are run on each
 *!          and dash prints twoway's lines and rc word for word
 *!          (marker_fidelity_truth.json S14*)
+*!   S3B18-sch5-2  S3 batch 18 (D80): recast(), p() and a pstyle() other than p# or ci past
+*!          the plot region: twoway's lines and rc (S18R_*, S18Q_*, S18Y_*)
+*!   S3B18-sch5-3  a file resolving a style of each class a drawn plot
+*!          type reaches past the plot region: twoway's lines and rc (S18_*)
 *!   CQ-01  scheme(myquoted) (s1rcolor with `color background "255 0 0"')
 *!          rc 0, no note, q1.html carries #ff0000 (WP-28 GAPS2 D1)
 *!   CQ-02  the same with `color background "255 0 0 %50"' (myquoted50)
@@ -1191,6 +1195,81 @@ foreach one of local sp11 {
 capture erase "`tl'"
 capture erase "`dl'"
 _cs_done SP-11 "past the plot region, a shipped style's keys, by() and a kept scheme: dash prints twoway's lines and rc"
+
+local sch5_G "graphstyle graph default"
+local sch5_P "numstyle pcycle 15"
+file open `spfh' using "`cs_dir'/scheme-sch5t.scheme", write text replace
+file write `spfh' "`sch5_G'" _n "`sch5_P'" _n
+file close `spfh'
+local tl "`c(tmpdir)'dash_cs_sch5t.log"
+local dl "`c(tmpdir)'dash_cs_sch5d.log"
+
+// S3B18-sch5-2 (S3 batch 18, D80): recast(), p() and a pstyle() other
+// than p# or ci past the plot region (marker_fidelity_truth.json S18R_*,
+// S18Q_*, S18Y_*): recast()'s type's pstyle, p() read as pstyle() and
+// over it, a shipped seriesstyle's keys, a name no style has noted.
+local sch5_c `""scatter mpg weight, recast(line)" "scatter mpg weight, recast(bar)" "rarea mpg price weight, recast(rline)""'
+local sch5_c `"`sch5_c' "pcspike mpg weight price foreign, recast(pcarrow)" "lfit mpg weight, recast(scatter)""'
+local sch5_c `"`sch5_c' "scatter mpg weight, p(p3)" "line mpg weight, sort p(p1line)" "scatter mpg weight, pstyle(p2) p(p3)""'
+local sch5_c `"`sch5_c' "scatter mpg weight, recast(line) p(p2)" "scatter mpg weight, pstyle(p1line)" "scatter mpg weight, pstyle(histogram)""'
+local sch5_c `"`sch5_c' "scatter mpg weight, pstyle(foo)" "scatter mpg price weight, pstyle(p1line p2)" "scatter mpg weight, pstyle(dendrogram)""'
+foreach sch5_cmd of local sch5_c {
+    _cs10_run "`tl'" `"twoway `sch5_cmd' scheme(sch5t)"'
+    local trc = r(rc)
+    _cs10_run "`dl'" `"dash `sch5_cmd' scheme(sch5t) saving(a.html, replace)"'
+    local rc = r(rc)
+    mata: _cs10_same(st_local("tl"), st_local("dl"))
+    _cs_expect S3B18-sch5-2 "(`trc' == 198 & `rc' == 198)" "`sch5_cmd': twoway rc `trc', dash rc `rc' (expected 198)"
+    _cs_expect S3B18-sch5-2 `"(`"`_cs10_d'"' == "")"' "`sch5_cmd': `_cs10_d'"
+}
+_cs_done S3B18-sch5-2 "recast(), p() and another pstyle() past the plot region: dash prints twoway's lines and rc"
+
+// S3B18-sch5-3 (S3 batch 18, D80): a file resolving a markerstyle,
+// symbol, labelstyle, connectstyle, axisstyle, ticksetstyle, tickstyle,
+// gridstyle, legendstyle, textboxstyle, seriesstyle, clegendstyle,
+// zyx2style or zyx2rule past the plot region (marker_fidelity_truth.json
+// S18_*): each style's keys, as twoway reads them.
+local sch5_A "axisstyle vertical_default vertical_default;ticksetstyle major_vert_default major_vert_default"
+local sch5_S "seriesstyle p1 p1"
+local sch5_f `""mk|`sch5_S';markerstyle p1 p1|scatter mpg weight" "mh|`sch5_S';markerstyle p1 histogram|scatter mpg weight""'
+local sch5_f `"`sch5_f' "sy|`sch5_S';markerstyle p1 p1;symbol p1 circle|scatter mpg weight" "lb|`sch5_S';labelstyle p1 p1|scatter mpg weight""'
+local sch5_f `"`sch5_f' "cn|`sch5_S';connectstyle p1 stepstair|scatter mpg weight" "cd|`sch5_S';connectstyle p1 direct|scatter mpg weight""'
+local sch5_f `"`sch5_f' "tk|`sch5_A'|scatter mpg weight" "tc|`sch5_A';tickstyle default default;gridstyle major major|scatter mpg weight""'
+local sch5_f `"`sch5_f' "gd|`sch5_A';gridstyle major dot|scatter mpg weight" "ax|axisstyle horizontal_default horizontal_default|scatter mpg weight""'
+local sch5_f `"`sch5_f' "lg|legendstyle column|scatter mpg weight" "tb|textboxstyle axis_title heading|scatter mpg weight""'
+local sch5_f `"`sch5_f' "sl|seriesstyle p1 line_circle|scatter mpg weight" "sp|seriesstyle p1line p2line|line mpg weight, sort""'
+local sch5_f `"`sch5_f' "cl|clegendstyle default|contour price mpg weight" "zy|zyx2style p1 p1|contour price mpg weight""'
+local sch5_f `"`sch5_f' "zr|zyx2style p1 p1;zyx2rule contour hue|contour price mpg weight""'
+foreach sch5_one of local sch5_f {
+    gettoken sch5_n sch5_rest : sch5_one, parse("|")
+    gettoken sch5_bar sch5_rest : sch5_rest, parse("|")
+    gettoken sch5_body sch5_rest : sch5_rest, parse("|")
+    gettoken sch5_bar sch5_cmd : sch5_rest, parse("|")
+    local sch5_body `"`sch5_G';`sch5_P';`sch5_body'"'
+    file open `spfh' using "`cs_dir'/scheme-sch5`sch5_n'.scheme", write text replace
+    while `"`sch5_body'"' != "" {
+        gettoken sch5_ln sch5_body : sch5_body, parse(";")
+        if `"`sch5_ln'"' != ";" file write `spfh' `"`sch5_ln'"' _n
+    }
+    file close `spfh'
+    local sch5_cm `"`sch5_cmd',"'
+    if strpos(`"`sch5_cmd'"', ",") local sch5_cm `"`sch5_cmd'"'
+    _cs10_run "`tl'" `"twoway `sch5_cm' scheme(sch5`sch5_n')"'
+    local trc = r(rc)
+    _cs10_run "`dl'" `"dash `sch5_cm' scheme(sch5`sch5_n') saving(a.html, replace)"'
+    local rc = r(rc)
+    mata: _cs10_same(st_local("tl"), st_local("dl"))
+    _cs_expect S3B18-sch5-3 "(`trc' == 198 & `rc' == 198)" "sch5`sch5_n' `sch5_cmd': twoway rc `trc', dash rc `rc' (expected 198)"
+    _cs_expect S3B18-sch5-3 `"(`"`_cs10_d'"' == "")"' "sch5`sch5_n' `sch5_cmd': `_cs10_d'"
+    capture erase "`cs_dir'/scheme-sch5`sch5_n'.scheme"
+}
+capture erase "`cs_dir'/scheme-sch5t.scheme"
+capture erase "sch5s.json"
+capture erase "sch5d.json"
+capture erase "`tl'"
+capture erase "`dl'"
+_cs_done S3B18-sch5-3 "a style of each class a drawn plot type reaches past the plot region: dash prints twoway's lines and rc"
+
 
 // ----------------------------------------------------------------
 // Restore the session, leave the working directory as it was found

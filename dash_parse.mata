@@ -1285,7 +1285,10 @@ real scalar _dash_sch_named(string scalar cls, string scalar v)
 // _dash_sch_get(A, class, id, notes, label) -- twoway's lookup of "class
 // id" (id "" the class default alone), its notes appended, naming the
 // class label (seriesstyle's keys are noted as pstyle's, S14T_kts,
-// S14T_ktp); the value it resolves to, or "".
+// S14T_ktp); the value it resolves to, or "".  A marker's back symbol,
+// symbol <id>back, with no line of its own takes symbol <id> silently
+// when that resolves (S3 batch 18: S18_sy_*, a markerstyle p1 reading
+// symbol p1 and symbol p1back under "symbol p1 circle" notes neither).
 string scalar _dash_sch_get(transmorphic A, string scalar cls,
                             string scalar id, string colvector notes,
                             | string scalar lab)
@@ -1294,6 +1297,13 @@ string scalar _dash_sch_get(transmorphic A, string scalar cls,
 
     if (args() < 5) lab = cls
     if (lab == "") lab = cls
+    if (cls == "symbol" & substr(id, -4, .) == "back" & strlen(id) > 4 &
+        !asarray_contains(A, cls + " " + id)) {
+        if (asarray_contains(A, cls + " " + substr(id, 1, strlen(id) - 4))) {
+            v = asarray(A, cls + " " + substr(id, 1, strlen(id) - 4))
+            if (_dash_sch_named(cls, v)) return(v)
+        }
+    }
     if (id != "") {
         if (asarray_contains(A, cls + " " + id)) {
             v = asarray(A, cls + " " + id)
@@ -1493,13 +1503,178 @@ string matrix _dash_sch_table()
     T = T \ ("axisstyle", "vertical_default", "ticksetstyle major_vert_default;ticksetstyle minor_vert_default;ticksetstyle major_vert_nolabel;ticksetstyle minor_vert_nolabel;linestyle;linestyle axis;yesno extend_axes_full_low;yesno extend_axes_full_high;yesno extend_axes_full_low;yesno extend_axes_full_high;yesno draw_major_vgrid;yesno draw_minor_vgrid;yesno draw_majornl_vgrid;yesno draw_minornl_vgrid")
     T = T \ ("legendstyle", "default", "yesno legend_col_first;yesno legend_text_first;yesno legend_stacked;compass2dir legend_key;yesno legend_force_keysz;textboxstyle legend_key;yesno legend_force_draw;yesno legend_force_nodraw;clockdir legend_title_position;clockdir legend_subtitle_position;clockdir legend_caption_position;clockdir legend_note_position;relative_posn zyx2legend_pos;compass2dir legend_fillpos;areastyle legend;areastyle inner_legend")
     T = T \ ("textboxstyle", "axis_title", "")
+    // S3 batch 18 (D80): the other shipped styles of the classes a drawn
+    // plot type reaches past the plot region (marker_fidelity_truth.json
+    // S18_*: seriesstyle, markerstyle, labelstyle, connectstyle,
+    // textboxstyle, axisstyle, ticksetstyle, tickstyle, gridstyle,
+    // legendstyle, clegendstyle and zyx2style).
+    T = T \ ("axisstyle", "clegend", "ticksetstyle major_clegend;ticksetstyle minor_vert_default;ticksetstyle major_vert_nolabel;ticksetstyle minor_vert_nolabel;linestyle;linestyle axis;yesno extend_axes_full_low;yesno extend_axes_full_high;yesno draw_major_vgrid;yesno draw_minor_vgrid;yesno draw_majornl_vgrid;yesno draw_minornl_vgrid")
+    T = T \ ("axisstyle", "fp", "ticksetstyle fp_major_horiz;ticksetstyle fp_minor_horiz;ticksetstyle fp_major_horiz_nolabel;ticksetstyle fp_minor_horiz_nolabel;linestyle;linestyle axis;yesno extend_axes_full_low;yesno extend_axes_full_high;yesno extend_axes_full_low;yesno extend_axes_full_high;yesno draw_fp_major_hgrid;yesno draw_fp_minor_hgrid;yesno draw_fp_majornl_hgrid;yesno draw_fp_minornl_hgrid")
+    T = T \ ("axisstyle", "horizontal_default", "ticksetstyle major_horiz_default;ticksetstyle minor_horiz_default;ticksetstyle major_horiz_nolabel;ticksetstyle minor_horiz_nolabel;linestyle;linestyle axis;yesno extend_axes_full_low;yesno extend_axes_full_high;yesno extend_axes_full_low;yesno extend_axes_full_high;yesno draw_major_hgrid;yesno draw_minor_hgrid;yesno draw_majornl_hgrid;yesno draw_minornl_hgrid")
+    T = T \ ("axisstyle", "horizontal_nogrid", "ticksetstyle major_horiz_default;ticksetstyle minor_horiz_default;ticksetstyle major_horiz_nolabel;ticksetstyle minor_horiz_nolabel;linestyle;linestyle axis;yesno extend_axes_full_low;yesno extend_axes_full_high;yesno extend_axes_full_low;yesno extend_axes_full_high")
+    T = T \ ("axisstyle", "horizontal_noline", "ticksetstyle major_horiz_default;ticksetstyle minor_horiz_default;ticksetstyle major_horiz_nolabel;ticksetstyle minor_horiz_nolabel;linestyle;yesno extend_axes_full_low;yesno extend_axes_full_high;yesno extend_axes_full_low;yesno extend_axes_full_high;yesno draw_major__nl_hgrid;yesno draw_minor__nl_hgrid;yesno draw_majornl__nl_hgrid;yesno draw_minornl__nl_hgrid")
+    T = T \ ("axisstyle", "horizontal_nolinetick", "ticksetstyle major_horiz_notickbig;ticksetstyle minor_horiz_notick;ticksetstyle major_horiz_nolabel;ticksetstyle minor_horiz_nolabel;linestyle;yesno extend_axes_full_low;yesno extend_axes_full_high;yesno extend_axes_full_low;yesno extend_axes_full_high;yesno draw_major_nl_hgrid;yesno draw_minor_nl_hgrid;yesno draw_majornl_nl_hgrid;yesno draw_minornl_nl_hgrid")
+    T = T \ ("axisstyle", "horizontal_notick", "ticksetstyle major_horiz_notick;ticksetstyle minor_horiz_notick;ticksetstyle major_horiz_nolabel;ticksetstyle minor_horiz_nolabel;linestyle;linestyle axis;yesno extend_axes_full_low;yesno extend_axes_full_high;yesno extend_axes_full_low;yesno extend_axes_full_high;yesno draw_major_nt_hgrid;yesno draw_minor_nt_hgrid;yesno draw_majornl_nt_hgrid;yesno draw_minornl_nt_hgrid")
+    T = T \ ("axisstyle", "horizontal_withgrid", "ticksetstyle major_horiz_withgrid;ticksetstyle minor_horiz_default;ticksetstyle major_horiz_nolabel;ticksetstyle minor_horiz_nolabel;linestyle;linestyle axis_withgrid;yesno extend_axes_full_low;yesno extend_axes_full_high;yesno extend_axes_full_low;yesno extend_axes_full_high;yesno draw_minor_hgrid;yesno draw_majornl_hgrid;yesno draw_minornl_hgrid")
+    T = T \ ("axisstyle", "sts_risktable", "ticksetstyle sts_risktable;ticksetstyle sts_risktable;ticksetstyle sts_risktable;ticksetstyle sts_risktable;linestyle;linestyle sts_risktable;yesno extend_axes_full_low;yesno extend_axes_full_high;yesno extend_axes_full_low;yesno extend_axes_full_high")
+    T = T \ ("axisstyle", "vertical_nogrid", "ticksetstyle major_vert_default;ticksetstyle minor_vert_default;ticksetstyle major_vert_nolabel;ticksetstyle minor_vert_nolabel;linestyle;linestyle axis;yesno extend_axes_full_low;yesno extend_axes_full_high;yesno extend_axes_full_low;yesno extend_axes_full_high")
+    T = T \ ("axisstyle", "vertical_noline", "ticksetstyle major_vert_default;ticksetstyle minor_vert_default;ticksetstyle major_vert_nolabel;ticksetstyle minor_vert_nolabel;linestyle;yesno extend_axes_full_low;yesno extend_axes_full_high;yesno extend_axes_full_low;yesno extend_axes_full_high;yesno draw_major_nl_vgrid;yesno draw_minor_nl_vgrid;yesno draw_majornl_nl_vgrid;yesno draw_minornl_nl_vgrid")
+    T = T \ ("axisstyle", "vertical_nolinetick", "ticksetstyle major_vert_notickbig;ticksetstyle minor_vert_notick;ticksetstyle major_vert_nolabel;ticksetstyle minor_vert_nolabel;linestyle;yesno extend_axes_full_low;yesno extend_axes_full_high;yesno extend_axes_full_low;yesno extend_axes_full_high;yesno draw_major_nlt_vgrid;yesno draw_minor_nlt_vgrid;yesno draw_majornl_nlt_vgrid;yesno draw_minornl_nlt_vgrid")
+    T = T \ ("axisstyle", "vertical_notick", "ticksetstyle major_vert_notick;ticksetstyle minor_vert_notick;ticksetstyle major_vert_nolabel;ticksetstyle minor_vert_nolabel;linestyle;linestyle axis;yesno extend_axes_full_low;yesno extend_axes_full_high;yesno extend_axes_full_low;yesno extend_axes_full_high;yesno draw_major_nt_vgrid;yesno draw_minor_nt_vgrid;yesno draw_majornl_nt_vgrid;yesno draw_minornl_nt_vgrid")
+    T = T \ ("axisstyle", "vertical_withgrid", "ticksetstyle major_vert_withgrid;ticksetstyle minor_vert_default;ticksetstyle major_vert_nolabel;ticksetstyle minor_vert_nolabel;linestyle;linestyle axis_withgrid;yesno extend_axes_full_low;yesno extend_axes_full_high;yesno extend_axes_full_low;yesno extend_axes_full_high;yesno draw_minor_vgrid;yesno draw_majornl_vgrid;yesno draw_minornl_vgrid")
+    T = T \ ("clegendstyle", "default", "relative_posn clegend_pos;relative_posn clegend_axispos;clockdir clegend_title_position;yesno clegend_title_span;clockdir subtitle_position;clockdir caption_position;clockdir note_position;areastyle clegend_outer;areastyle clegend_inner")
+    T = T \ ("connectstyle", "ascending", "")
+    T = T \ ("connectstyle", "direct", "")
+    T = T \ ("connectstyle", "none", "")
+    T = T \ ("connectstyle", "stairstep", "")
+    T = T \ ("connectstyle", "stairstep_up", "")
+    T = T \ ("gridstyle", "default", "linestyle;linestyle grid;yesno extend_grid_low;yesno extend_grid_high;yesno grid_draw_min;yesno grid_draw_max;yesno grid_force_nomin;yesno grid_force_nomax")
+    T = T \ ("gridstyle", "dot", "linestyle;=linestyle dot")
+    T = T \ ("gridstyle", "major", "linestyle;linestyle major_grid;yesno extend_majorgrid_low;yesno extend_majorgrid_high;yesno grid_draw_min;yesno grid_draw_max;yesno grid_force_nomin;yesno grid_force_nomax")
+    T = T \ ("gridstyle", "minor", "linestyle;linestyle minor_grid;yesno extend_minorgrid_low;yesno extend_minorgrid_high;yesno grid_draw_min;yesno grid_draw_max;yesno grid_force_nomin;yesno grid_force_nomax")
+    T = T \ ("labelstyle", "default", "textboxstyle small_label;clockdir")
+    T = T \ ("labelstyle", "editor", "textboxstyle small_label")
+    T = T \ ("labelstyle", "ilabel", "textboxstyle ilabel;clockdir ilabel")
+    T = T \ ("labelstyle", "matrix", "textboxstyle matrix_marklbl;clockdir matrix_marklbl")
+    T = T \ ("labelstyle", "p#", "textboxstyle p#label;clockdir p#")
+    T = T \ ("labelstyle", "p#bar", "textboxstyle p#barlabel;clockdir p#bar")
+    T = T \ ("labelstyle", "p#box", "textboxstyle p#boxlabel;clockdir p#box")
+    T = T \ ("legendstyle", "column", "yesno legend_col_first;yesno legend_text_first;yesno legend_stacked;compass2dir legend_key;yesno legend_force_keysz;textboxstyle legend_key;yesno legend_force_draw;yesno legend_force_nodraw;clockdir legend_title_position;clockdir legend_subtitle_position;clockdir legend_caption_position;clockdir legend_note_position;relative_posn zyx2legend_pos;compass2dir legend_fillpos;areastyle legend;areastyle inner_legend")
+    T = T \ ("legendstyle", "zyx2", "yesno legend_col_first;yesno legend_text_first;yesno legend_stacked;compass2dir legend_key;yesno legend_force_keysz;textboxstyle legend_key;yesno legend_force_draw;yesno legend_force_nodraw;clockdir legend_title_position;clockdir legend_subtitle_position;clockdir legend_caption_position;clockdir legend_note_position;compass2dir legend_fillpos;areastyle legend;areastyle inner_legend")
+    T = T \ ("markerstyle", "ci", "symbol ci;linestyle;linestyle ci;symbol none;linestyle;linestyle ci")
+    T = T \ ("markerstyle", "ci2", "symbol ci2;linestyle;linestyle ci2;symbol none;linestyle;linestyle ci")
+    T = T \ ("markerstyle", "dots", "symbol dots;linestyle;linestyle dotmark;linestyle;linestyle")
+    T = T \ ("markerstyle", "ed_arrow", "linestyle;linestyle editor;linestyle;linestyle editor")
+    T = T \ ("markerstyle", "editor", "linestyle;linestyle editor;linestyle;linestyle editor")
+    T = T \ ("markerstyle", "fpall", "symbol fpall;linestyle;linestyle fpall;symbol none;linestyle;linestyle fpall")
+    T = T \ ("markerstyle", "fpallarrow", "symbol fpall;linestyle;linestyle fpall;symbol none;linestyle;linestyle fpall")
+    T = T \ ("markerstyle", "fpallci", "symbol fpci;linestyle;linestyle fpall;symbol none;linestyle;linestyle fp")
+    T = T \ ("markerstyle", "fpci", "symbol fpci;linestyle;linestyle fpci;symbol none;linestyle;linestyle fpci")
+    T = T \ ("markerstyle", "fpciarrow", "symbol fpci;linestyle;linestyle fpci;symbol none;linestyle;linestyle fpci")
+    T = T \ ("markerstyle", "fpcumul", "symbol fpall;linestyle;linestyle fpall;symbol none;linestyle;linestyle fp")
+    T = T \ ("markerstyle", "fpes", "symbol fp;linestyle;linestyle fpes;symbol none;linestyle;linestyle fp")
+    T = T \ ("markerstyle", "fpesinside", "symbol fpesinside;linestyle;linestyle fpesinside;symbol none;linestyle;linestyle fp")
+    T = T \ ("markerstyle", "fpgrp", "symbol fpgrp;linestyle;linestyle fpgrp;symbol none;linestyle;linestyle fpgrp")
+    T = T \ ("markerstyle", "fpgrparrow", "symbol fpgrp;linestyle;linestyle fpgrp;symbol none;linestyle;linestyle fpgrp")
+    T = T \ ("markerstyle", "fpgrpci", "symbol fpci;linestyle;linestyle fpgrp;symbol none;linestyle;linestyle fpgrp")
+    T = T \ ("markerstyle", "fpgrps", "symbol fpgrp;linestyle;linestyle fpgrp;symbol none;linestyle;linestyle fpgrp")
+    T = T \ ("markerstyle", "histogram", "symbol histogram;linestyle;linestyle histogram;symbol histback;linestyle;linestyle histback")
+    T = T \ ("markerstyle", "ilabel", "symbol ilabel;linestyle;linestyle;symbol none;linestyle;linestyle")
+    T = T \ ("markerstyle", "matrix", "symbol matrix;linestyle;linestyle matrixmark;symbol none;linestyle;linestyle")
+    T = T \ ("markerstyle", "none", "linestyle;linestyle symbol;linestyle;linestyle symbol")
+    T = T \ ("markerstyle", "p#", "symbol p#;linestyle;linestyle p#mark;symbol p#back;linestyle;linestyle p#markback")
+    T = T \ ("markerstyle", "p#arrow", "symbol p#arrow;linestyle;linestyle p#arrow;symbol p#back;linestyle;linestyle p#markback")
+    T = T \ ("markerstyle", "p#box", "symbol p#box;linestyle;linestyle p#boxmark;symbol p#boxback;linestyle;linestyle p#boxmarkback")
+    T = T \ ("markerstyle", "p#dot", "symbol p#dot;linestyle;linestyle p#dotmark;symbol p#dotback;linestyle;linestyle p#dotmarkback")
+    T = T \ ("markerstyle", "refmarker", "symbol refmarker;linestyle;linestyle refmarker;symbol none;linestyle;linestyle")
+    T = T \ ("markerstyle", "star", "linestyle;linestyle foreground;linestyle;linestyle symbol")
+    T = T \ ("seriesstyle", "ci2", "markerstyle ci2;linestyle;linestyle ci2;areastyle ci2;labelstyle;markerstyle dots")
+    T = T \ ("seriesstyle", "dendrogram", "markerstyle;linestyle;linestyle;areastyle dendrogram;labelstyle;markerstyle dots")
+    T = T \ ("seriesstyle", "editor", "markerstyle editor;linestyle;linestyle editor;areastyle;labelstyle editor;markerstyle dots")
+    T = T \ ("seriesstyle", "fpall", "markerstyle fpall;linestyle;linestyle fpall;areastyle fpall;labelstyle;markerstyle dots")
+    T = T \ ("seriesstyle", "fpallarrow", "markerstyle fpallarrow;linestyle;linestyle fpall;areastyle fpallarea;labelstyle fpci;markerstyle dots")
+    T = T \ ("seriesstyle", "fpallci", "markerstyle fpallci;linestyle;linestyle fpall;areastyle fpallarea;labelstyle fpci;markerstyle dots")
+    T = T \ ("seriesstyle", "fpci", "markerstyle fpci;linestyle;linestyle fpci;areastyle fpciarea;labelstyle fpci;markerstyle dots")
+    T = T \ ("seriesstyle", "fpciarrow", "markerstyle fpciarrow;linestyle;linestyle fpci;areastyle fpciarea;labelstyle fpci;markerstyle dots")
+    T = T \ ("seriesstyle", "fpcumul", "markerstyle fpcumul;linestyle;linestyle fpall;areastyle fpallarea;labelstyle fpci;markerstyle dots")
+    T = T \ ("seriesstyle", "fpes", "markerstyle fpes;linestyle;linestyle fpes;areastyle fpesarea;labelstyle fpes;markerstyle dots")
+    T = T \ ("seriesstyle", "fpesinside", "markerstyle fpesinside;linestyle;linestyle fpesinside;areastyle fpesinsidearea;labelstyle fpesinside;markerstyle dots")
+    T = T \ ("seriesstyle", "fpgrp", "markerstyle fpgrp;linestyle;linestyle fpgrp;areastyle fpgrp;labelstyle;markerstyle dots")
+    T = T \ ("seriesstyle", "fpgrparrow", "markerstyle fpgrparrow;linestyle;linestyle fpgrp;areastyle fpgrparea;labelstyle fpci;markerstyle dots")
+    T = T \ ("seriesstyle", "fpgrpci", "markerstyle fpgrpci;linestyle;linestyle fpgrp;areastyle fpgrparea;labelstyle fpci;markerstyle dots")
+    T = T \ ("seriesstyle", "fpgrps", "markerstyle fpgrps;linestyle;linestyle fpgrp;areastyle fpgrp;labelstyle;markerstyle dots")
+    T = T \ ("seriesstyle", "ilabel", "markerstyle ilabel;linestyle;linestyle;areastyle;labelstyle ilabel;markerstyle")
+    T = T \ ("seriesstyle", "line_circle", "=markerstyle refmarker;linestyle;=linestyle foreground;areastyle foreground;labelstyle;markerstyle dots;connectstyle;yesno cmissings")
+    T = T \ ("seriesstyle", "matrix", "markerstyle matrix;linestyle;linestyle;areastyle;labelstyle matrix;markerstyle")
+    T = T \ ("seriesstyle", "p#area", "markerstyle p#;linestyle;linestyle p#connect;areastyle p#area;labelstyle p#;markerstyle dots;connectstyle p#;yesno p#cmissings")
+    T = T \ ("seriesstyle", "p#arrow", "markerstyle p#arrow;linestyle;linestyle p#arrowline;areastyle p#;labelstyle p#;markerstyle dots;connectstyle p#;yesno p#cmissings")
+    T = T \ ("seriesstyle", "p#bar", "markerstyle p#;linestyle;linestyle p#connect;areastyle p#bar;labelstyle p#bar;markerstyle dots;connectstyle p#;yesno p#cmissings")
+    T = T \ ("seriesstyle", "p#box", "markerstyle p#box;linestyle;linestyle p#connect;areastyle p#box;labelstyle p#box;markerstyle dots;connectstyle p#;yesno p#cmissings")
+    T = T \ ("seriesstyle", "p#dot", "markerstyle p#dot;linestyle;linestyle p#connect;areastyle p#;labelstyle p#;markerstyle dots;connectstyle p#;yesno p#cmissings")
+    T = T \ ("seriesstyle", "p#line", "markerstyle p#;linestyle;linestyle p#line;areastyle p#;labelstyle p#;markerstyle dots;connectstyle p#;yesno p#cmissings")
+    T = T \ ("seriesstyle", "p#pie", "markerstyle p#;linestyle;linestyle p#connect;areastyle p#pie;labelstyle p#;markerstyle dots;connectstyle p#;yesno p#cmissings")
+    T = T \ ("textboxstyle", "body", "")
+    T = T \ ("textboxstyle", "bordered", "")
+    T = T \ ("textboxstyle", "clegend", "")
+    T = T \ ("textboxstyle", "editor", "")
+    T = T \ ("textboxstyle", "filled", "")
+    T = T \ ("textboxstyle", "fpbody", "")
+    T = T \ ("textboxstyle", "fpcollabel", "")
+    T = T \ ("textboxstyle", "fpcoltitle", "")
+    T = T \ ("textboxstyle", "fpcustom", "")
+    T = T \ ("textboxstyle", "fplabel", "")
+    T = T \ ("textboxstyle", "fpnulllefttext", "")
+    T = T \ ("textboxstyle", "fpnullrighttext", "")
+    T = T \ ("textboxstyle", "fpspacer", "")
+    T = T \ ("textboxstyle", "fptick_label", "")
+    T = T \ ("textboxstyle", "heading", "")
+    T = T \ ("textboxstyle", "key_label", "")
+    T = T \ ("textboxstyle", "label", "")
+    T = T \ ("textboxstyle", "legend_key", "")
+    T = T \ ("textboxstyle", "legend_title", "")
+    T = T \ ("textboxstyle", "matrix_label", "")
+    T = T \ ("textboxstyle", "matrix_marklbl", "")
+    T = T \ ("textboxstyle", "minortick_label", "")
+    T = T \ ("textboxstyle", "p#", "")
+    T = T \ ("textboxstyle", "p#barlabel", "")
+    T = T \ ("textboxstyle", "p#boxlabel", "")
+    T = T \ ("textboxstyle", "reverse_big", "")
+    T = T \ ("textboxstyle", "small_body", "")
+    T = T \ ("textboxstyle", "small_label", "")
+    T = T \ ("textboxstyle", "smbody", "")
+    T = T \ ("textboxstyle", "sts_risktable", "")
+    T = T \ ("textboxstyle", "sts_risktitle", "")
+    T = T \ ("textboxstyle", "subheading", "")
+    T = T \ ("textboxstyle", "subheading_gs", "")
+    T = T \ ("textboxstyle", "text_option", "")
+    T = T \ ("textboxstyle", "tick_biglabel", "")
+    T = T \ ("textboxstyle", "tick_label", "")
+    T = T \ ("ticksetstyle", "fp_major_horiz", "tickstyle fp_major;yesno alternate_labels;gridstyle major;yesno use_labels_on_ticks")
+    T = T \ ("ticksetstyle", "fp_major_horiz_nolabel", "tickstyle major_nolabel;yesno alternate_labels;gridstyle major;yesno use_labels_on_ticks")
+    T = T \ ("ticksetstyle", "fp_minor_horiz", "tickstyle minor;yesno alternate_labels;gridstyle minor;yesno use_labels_on_ticks")
+    T = T \ ("ticksetstyle", "fp_minor_horiz_nolabel", "tickstyle minor_nolabel;yesno alternate_labels;gridstyle minor;yesno use_labels_on_ticks")
+    T = T \ ("ticksetstyle", "major_clegend", "tickstyle default;yesno alternate_labels;gridstyle major;yesno use_labels_on_ticks")
+    T = T \ ("ticksetstyle", "major_horiz_default", "tickstyle default;yesno alternate_labels;gridstyle major;yesno use_labels_on_ticks")
+    T = T \ ("ticksetstyle", "major_horiz_nolabel", "tickstyle major_nolabel;yesno alternate_labels;gridstyle major;yesno use_labels_on_ticks")
+    T = T \ ("ticksetstyle", "major_horiz_notick", "tickstyle major_notick;yesno alternate_labels;gridstyle major;yesno use_labels_on_ticks")
+    T = T \ ("ticksetstyle", "major_horiz_notickbig", "tickstyle major_notickbig;yesno alternate_labels;gridstyle major;yesno use_labels_on_ticks")
+    T = T \ ("ticksetstyle", "major_vert_default", "tickstyle default;yesno alternate_labels;gridstyle major;yesno use_labels_on_ticks")
+    T = T \ ("ticksetstyle", "major_vert_nolabel", "tickstyle major_nolabel;yesno alternate_labels;gridstyle major;yesno use_labels_on_ticks")
+    T = T \ ("ticksetstyle", "major_vert_notick", "tickstyle major_notick;yesno alternate_labels;gridstyle major;yesno use_labels_on_ticks")
+    T = T \ ("ticksetstyle", "major_vert_notickbig", "tickstyle major_notickbig;yesno alternate_labels;gridstyle major;yesno use_labels_on_ticks")
+    T = T \ ("ticksetstyle", "minor_horiz_default", "tickstyle minor;yesno alternate_labels;gridstyle minor;yesno use_labels_on_ticks")
+    T = T \ ("ticksetstyle", "minor_horiz_nolabel", "tickstyle minor_nolabel;yesno alternate_labels;gridstyle minor;yesno use_labels_on_ticks")
+    T = T \ ("ticksetstyle", "minor_horiz_notick", "tickstyle minor_notick;yesno alternate_labels;gridstyle minor;yesno use_labels_on_ticks")
+    T = T \ ("ticksetstyle", "minor_vert_default", "tickstyle minor;yesno alternate_labels;gridstyle minor;yesno use_labels_on_ticks")
+    T = T \ ("ticksetstyle", "minor_vert_nolabel", "tickstyle minor_nolabel;yesno alternate_labels;gridstyle minor;yesno use_labels_on_ticks")
+    T = T \ ("ticksetstyle", "minor_vert_notick", "tickstyle minor_notick;yesno alternate_labels;gridstyle minor;yesno use_labels_on_ticks")
+    T = T \ ("ticksetstyle", "minor_vert_wgridnolab", "tickstyle minor_nolabel;yesno alternate_labels;gridstyle minor;yesno use_labels_on_ticks")
+    T = T \ ("ticksetstyle", "sts_risktable", "tickstyle sts_risktable;linestyle;linestyle grid;yesno extend_grid_low;yesno extend_grid_high;yesno grid_draw_min;yesno grid_draw_max;yesno grid_force_nomin;yesno grid_force_nomax;yesno use_labels_on_ticks")
+    T = T \ ("tickstyle", "default", "tickposition axis_tick;linestyle;linestyle tick;textboxstyle tick")
+    T = T \ ("tickstyle", "fp_major", "tickposition axis_tick;linestyle;linestyle tick;textboxstyle fptick")
+    T = T \ ("tickstyle", "major", "tickposition axis_tick;linestyle;linestyle tick;textboxstyle tick")
+    T = T \ ("tickstyle", "major_nolabel", "tickposition axis_tick;linestyle;linestyle tick;textboxstyle tick")
+    T = T \ ("tickstyle", "major_none", "tickposition axis_tick;linestyle;linestyle tick;textboxstyle tick")
+    T = T \ ("tickstyle", "major_notick", "tickposition axis_tick;linestyle;linestyle tick;textboxstyle tick")
+    T = T \ ("tickstyle", "major_notickbig", "tickposition axis_tick;linestyle;linestyle tick;textboxstyle bigtick")
+    T = T \ ("tickstyle", "minor", "tickposition axis_tick;linestyle;linestyle minortick;textboxstyle minortick")
+    T = T \ ("tickstyle", "minor_nolabel", "tickposition axis_tick;linestyle;linestyle minortick;textboxstyle minortick")
+    T = T \ ("tickstyle", "minor_none", "tickposition axis_tick;linestyle;linestyle minortick;textboxstyle minortick")
+    T = T \ ("tickstyle", "minor_notick", "tickposition axis_tick;linestyle;linestyle minortick;textboxstyle minortick")
+    T = T \ ("tickstyle", "none", "tickposition axis_tick;linestyle;linestyle tick;textboxstyle tick")
+    T = T \ ("tickstyle", "notick", "tickposition axis_tick;linestyle;linestyle tick;textboxstyle tick")
+    T = T \ ("tickstyle", "sts_risktable", "tickposition axis_tick;linestyle;textboxstyle sts_risktable")
+    T = T \ ("zyx2style", "default", "zyx2rule contour;shadestyle contour_begin;shadestyle contour_end;yesno contours_reversekey;yesno contours_colorlines;markerstyle;linestyle;linestyle zyx2;areastyle;labelstyle;markerstyle")
+    T = T \ ("zyx2style", "p#", "zyx2rule contour;shadestyle contour_begin;shadestyle contour_end;yesno contours_reversekey;yesno contours_colorlines;markerstyle p#;linestyle;linestyle p#connect;areastyle p#;labelstyle p#;markerstyle dots;connectstyle p#;yesno p#cmissings")
+    T = T \ ("zyx2style", "p#colordot", "zyx2rule contour;shadestyle contour_begin;shadestyle contour_end;yesno contours_reversekey;yesno contours_colorlines;markerstyle p#;linestyle;linestyle p#connect;areastyle p#;labelstyle p#;markerstyle dots;connectstyle p#;yesno p#cmissings")
     return(T)
 }
 
 // _dash_sch_keys(class, value, K) -- the keys the style reads, into K
 // (rows: class, id, "=" for a style named direct): 1 when measured, 0
 // when not.  clockdir, yesno, compass2dir, alignstroke, fillpattern,
-// relative_posn and numstyle read none (K27, K40-K42).
+// relative_posn and numstyle read none (K27, K40-K42), and so do symbol
+// and zyx2rule (S3 batch 18: S18_sy_*, S18_zr_*).
 real scalar _dash_sch_keys(string scalar cls, string scalar v, string matrix K)
 {
     string matrix    T
@@ -1509,7 +1684,7 @@ real scalar _dash_sch_keys(string scalar cls, string scalar v, string matrix K)
 
     K = J(0, 3, "")
     if (anyof(("clockdir", "yesno", "compass2dir", "alignstroke", "fillpattern",
-               "relative_posn", "numstyle"), cls)) return(1)
+               "relative_posn", "numstyle", "symbol", "zyx2rule"), cls)) return(1)
     q = v
     n = ""
     if (ustrregexm(v, "^p([0-9]+)([a-z]*)$")) {
@@ -1567,23 +1742,29 @@ void _dash_sch_sub(transmorphic A, string scalar cls, string scalar v,
 // region (S3 batch 14, D80; marker_fidelity_truth.json S14T_*), from S,
 // the graph's segments as dash.ado's _dash_process_segment writes them
 // ("type:plots:yaxes:xaxes:pstyle:restyled", the lists comma-joined, "."
-// for no pstyle()): linestyle (the class default) when the plots are not
-// all on one pair of axes; each plot's pstyle p#<stub> (seriesstyle's
-// key: "" for marker types, line, area, bar or arrow), a ci fit's band in
-// the ci style and its line pstyle p<segment>line, histogram's bar then
-// the histogram style, contour's zyx2style p#, and a pstyle() of p# or ci
-// read in turn; each y axis and then each x axis, the last made first,
-// textboxstyle axis_title and axisstyle vertical_ or horizontal_default
-// (axis 1) or _nogrid; legendstyle and plotregionstyle legend_key_region
-// (twice under contourline, then legendstyle zyx2), and under contour
-// clegendstyle and plotregionstyle clegend.  1 when every style read was
-// measured, else 0 (recast(), p(), another pstyle(), a style not
-// measured): dash draws the graph.
+// for no pstyle(); the type is the drawn one, recast()'s, and the pstyle
+// p()'s when it is given, S3 batch 18: S18R_*, S18Q_*): linestyle (the
+// class default) when the plots are not all on one pair of axes; each
+// plot's pstyle p#<stub> (seriesstyle's key: "" for marker types, line,
+// area, bar or arrow), a ci fit's band in the ci style and its line
+// pstyle p<segment>line, histogram's bar then the histogram style,
+// contour's zyx2style p#, and a pstyle() read in turn: p#, ci or another
+// shipped seriesstyle the table holds by its keys, a name no style has
+// noted "named style <name> not found in class seriesstyle" before the
+// class default (S18Y_*); each y axis and then each x axis, the last made
+// first, textboxstyle axis_title and axisstyle vertical_ or
+// horizontal_default (axis 1) or _nogrid; legendstyle and plotregionstyle
+// legend_key_region (twice under contourline, then legendstyle zyx2), and
+// under contour clegendstyle and plotregionstyle clegend.  1 when every
+// style read was measured, else 0 (restyled 1: recast() of a ci fit,
+// histogram or contour, or pstyle() and p() on them; a style file of
+// yours, a style not measured): dash draws the graph.
 real scalar _dash_sch_tail(transmorphic A, string rowvector S,
                            string colvector notes, transmorphic seen)
 {
     string rowvector f, ps, yl, xl, ax, pr
     string scalar    t, w, stub, e
+    string matrix    K
     real scalar      i, j, k, s, n, cl, ct
 
     asarray(seen, "!strict", 1)
@@ -1631,7 +1812,8 @@ real scalar _dash_sch_tail(transmorphic A, string rowvector S,
         else if (t == "contour" | t == "contourline") {
             if (cols(ps)) return(0)
             k++
-            if (_dash_sch_get(A, "zyx2style", "p" + strofreal(k), notes) != "") return(0)
+            w = _dash_sch_get(A, "zyx2style", "p" + strofreal(k), notes)
+            if (w != "") _dash_sch_sub(A, "zyx2style", w, notes, seen)
         }
         else {
             if (anyof(("scatter", "dot", "dropline", "mband", "mspline", "spike",
@@ -1650,8 +1832,16 @@ real scalar _dash_sch_tail(transmorphic A, string rowvector S,
                 if (w != "") _dash_sch_sub(A, "seriesstyle", w, notes, seen)
                 if (cols(ps)) {
                     e = ps[j <= cols(ps) ? j : cols(ps)]
-                    if (!ustrregexm(e, "^p[0-9]+$") & e != "ci") return(0)
-                    _dash_sch_sub(A, "seriesstyle", e, notes, seen)
+                    if (!_dash_sch_safe(e, 0)) return(0)
+                    if (_dash_sch_named("seriesstyle", e)) {
+                        if (!_dash_sch_keys("seriesstyle", e, K)) return(0)
+                        _dash_sch_sub(A, "seriesstyle", e, notes, seen)
+                    }
+                    else {
+                        notes = notes \ ("named style " + e + " not found in class seriesstyle, default attributes used")
+                        w = _dash_sch_get(A, "seriesstyle", "", notes, "pstyle")
+                        if (w != "") _dash_sch_sub(A, "seriesstyle", w, notes, seen)
+                    }
                 }
             }
         }
@@ -1680,7 +1870,8 @@ real scalar _dash_sch_tail(transmorphic A, string rowvector S,
         if (w != "") _dash_sch_sub(A, "legendstyle", w, notes, seen)
     }
     if (ct) {
-        if (_dash_sch_get(A, "clegendstyle", "", notes) != "") return(0)
+        w = _dash_sch_get(A, "clegendstyle", "", notes)
+        if (w != "") _dash_sch_sub(A, "clegendstyle", w, notes, seen)
         w = _dash_sch_get(A, "plotregionstyle", "clegend", notes)
         if (w != "") _dash_sch_sub(A, "plotregionstyle", w, notes, seen)
     }

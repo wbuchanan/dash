@@ -1123,3 +1123,145 @@ class TestStyleKeys:
         assert len(TRUTH["S14Z_09"]["lines"]) == 47
         assert len(TRUTH["S14Z_12"]["lines"]) == 7
 
+
+
+def _s18_own(target, base, lines):
+    """The notes a style's keys print: the record less its class's
+    baseline, where the target key's lookup notes (each a key and its
+    class default's, or a class default alone) stand; a key looked up
+    again once it resolves prints nothing."""
+    cls = target.split()[0]
+    pair = [_miss(target), _miss(cls)] if " " in target else [_miss(target)]
+    n = len(pair)
+    at = [i for i in range(len(base) - n + 1) if base[i:i + n] == pair]
+    assert at, target
+    head, rest, i = base[:at[0]], [], at[0] + n
+    while i < len(base):
+        if base[i:i + n] == pair:
+            i += n
+            continue
+        rest.append(base[i])
+        i += 1
+    assert lines[:len(head)] == head, target
+    assert lines[len(lines) - len(rest):] == rest, target
+    return lines[len(head):len(lines) - len(rest)]
+
+
+class TestStyleKeysPast:
+    """S3 batch 18 (D80), MF_ONLY=S3B18: the keys each shipped style of
+    the classes a drawn plot type reaches past the plot region reads
+    (S18_<class>_<style>, beside its class's baseline S18_<class>) are
+    dash_parse.mata's table, p# measured at p1 and p2; recast() reads its
+    type's pstyle and p() is read as pstyle() (S18R_*, S18Q_*, S18Y_*).
+    test_custom_scheme.cscript S3B18-sch5-1 to -3 run twoway and dash on
+    such files and compare every line."""
+
+    #: code: (the key the chain resolves to the style, its class)
+    _TARGET = {"sr": "pstyle p1", "mk": "markerstyle p1",
+               "lb": "labelstyle p1", "cn": "connectstyle p1",
+               "tb": "textboxstyle axis_title",
+               "ax": "axisstyle vertical_default",
+               "tk": "ticksetstyle major_vert_default",
+               "lg": "legendstyle", "cl": "clegendstyle",
+               "zy": "zyx2style p1", "tc": "tickstyle default",
+               "gr": "gridstyle major"}
+    _CLASS = {"sr": "seriesstyle", "mk": "markerstyle", "lb": "labelstyle",
+              "cn": "connectstyle", "tb": "textboxstyle", "ax": "axisstyle",
+              "tk": "ticksetstyle", "lg": "legendstyle",
+              "cl": "clegendstyle", "zy": "zyx2style", "tc": "tickstyle",
+              "gr": "gridstyle"}
+
+    @staticmethod
+    def _expand(table, keys):
+        """A row's keys with each style it names direct (=class style)
+        replaced by that style's keys."""
+        out = []
+        for k in keys:
+            if k.startswith("="):
+                c, v = k[1:].split()
+                out += TestStyleKeysPast._expand(table, table[(c, v)])
+            else:
+                out.append(k)
+        return out
+
+    def test_the_table_is_the_measurement(self):
+        table = _s14_table()
+        n = 0
+        for key in sorted(k for k in TRUTH if re.match(r"S18_[a-z]{2}_", k)):
+            code, v = re.match(r"S18_([a-z]{2})_(.+)$", key).groups()
+            if code not in self._TARGET:
+                continue
+            rec = TRUTH[key]
+            assert rec["rc"] == 198, key
+            assert rec["lines"][-1] == "option plotregion1 not allowed", key
+            own = _s18_own(self._TARGET[code],
+                           TRUTH["S18_" + code]["lines"], rec["lines"])
+            if (code, v) == ("cn", "stepstair"):
+                # graph query lists it; Stata finds no style of that name,
+                # notes it and looks the class default up
+                assert own == ["(note:  named style stepstair not found in"
+                               " class connectstyle, default attributes"
+                               " used)", _miss("connectstyle")]
+                continue
+            got = _s14_keys(own)
+            m = re.match(r"^p([12])([a-z]*)$", v)
+            if m:
+                v = "p#" + m.group(2)
+                got = [k.replace("p" + m.group(1), "p#") for k in got]
+            want = self._expand(table, table[(self._CLASS[code], v)])
+            assert got == want, key
+            n += 1
+        assert n == 185
+
+    def test_symbol_and_zyx2rule_read_none(self):
+        """A symbol or zyx2rule line that resolves prints no note of its
+        own; under symbol p1 the marker's back symbol, symbol p1back, is
+        silent too."""
+        base = TRUTH["S18_sy"]["lines"]
+        quiet = [x for x in base if x not in (
+            _miss("symbol p1"), _miss("symbol p1back"), _miss("symbol"))]
+        n = 0
+        for key in (k for k in TRUTH if k.startswith("S18_sy_")):
+            assert TRUTH[key]["lines"] == quiet, key
+            n += 1
+        assert n == 28
+        base = TRUTH["S18_zr"]["lines"]
+        for key in (k for k in TRUTH if k.startswith("S18_zr_")):
+            assert TRUTH[key]["lines"] == [
+                x for x in base if x not in (_miss("zyx2rule contour"),
+                                             _miss("zyx2rule"))], key
+        mata = open(os.path.join(os.path.dirname(__file__), "..",
+                                 "dash_parse.mata"), encoding="utf-8").read()
+        assert '"numstyle", "symbol", "zyx2rule"), cls)) return(1)' in mata
+
+    def test_recast_reads_the_drawn_types_pstyle(self):
+        for key, stub in (("S18R_sl", "line"), ("S18R_ls", ""),
+                          ("S18R_sa", "area"), ("S18R_sb", "bar"),
+                          ("S18R_sc", ""), ("S18R_ss", ""),
+                          ("S18R_rr", "line"), ("S18R_rb", "bar"),
+                          ("S18R_pa", "arrow"), ("S18R_lf", "")):
+            lines = TRUTH[key]["lines"]
+            assert TRUTH[key]["rc"] == 198 and lines[-1] == "option plotregion1 not allowed"
+            assert [x for x in lines if x.startswith("(note:  pstyle p")] \
+                == [_miss("pstyle p1" + stub)], key
+        assert [x for x in TRUTH["S18R_s2"]["lines"]
+                if x.startswith("(note:  pstyle p")] == [
+                    _miss("pstyle p1line"), _miss("pstyle p2line")]
+
+    def test_p_is_read_as_pstyle(self):
+        """p(p3) reads seriesstyle p3 as pstyle(p3) does, and over a
+        pstyle() beside it."""
+        assert TRUTH["S18Q_l3"]["lines"] == TRUTH["S14T_p3"]["lines"]
+        assert TRUTH["S18Q_pp"]["lines"] == TRUTH["S18Q_p3"]["lines"]
+        assert TRUTH["S18Q_ci"]["lines"] == TRUTH["S14T_pci2"]["lines"]
+
+    def test_a_name_no_style_has(self):
+        """pstyle(foo): its note, then pstyle's class default looked up."""
+        lines = TRUTH["S18Y_foo"]["lines"]
+        i = lines.index(_miss("pstyle p1"))
+        assert lines[i:i + 4] == [
+            _miss("pstyle p1"), _miss("pstyle"),
+            "(note:  named style foo not found in class seriesstyle,"
+            " default attributes used)", _miss("pstyle")]
+        assert TRUTH["S18Y_none"]["lines"] == [
+            x.replace("style foo", "style none") for x in lines]

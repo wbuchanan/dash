@@ -8166,6 +8166,7 @@ program define _dash_process_segment, rclass
         local _rc_target "`s(_recast_target)'"
         local _rc_ts     "`s(_recast_ts)'"
         local _rc_gen    "`s(_recast_generic)'"
+        mata: st_local("_rc_unk", strofreal(st_global("s(_recast_unknown)") != ""))
         if inlist("`_rc_kind'", "base", "range2yx", "ts") local ptype "`s(_recast_type)'"
         if "`_rc_kind'" == "range2yx" local yvar "`yvar1'"
         // horizontal and vertical refused where twoway refuses them,
@@ -8848,12 +8849,24 @@ program define _dash_process_segment, rclass
     // S3 batch 14 (D80): the segment as the scheme check reads it past the
     // plot region (dash_parse.mata _dash_sch_tail): its type, plots, y and
     // x axes, pstyle() (a word other than letters, digits and underscores
-    // kept as "?") and 1 when recast() or p() restyles it.
-    mata: st_local("_seg_sch", st_local("ptype") + ":" + st_local("_nyv") + ":" + ///
+    // kept as "?") and 1 when it is restyled in a way not measured.  S3
+    // batch 18: the type is the drawn one, recast()'s (a derived or
+    // literal layer's target), and p() is read in pstyle()'s place, over
+    // it, as twoway reads them (marker_fidelity_truth.json S18R_*,
+    // S18Q_*); a recast() of a ci fit, histogram or contour, one reached
+    // through a class's flags or a name twoway does not know are left
+    // unmeasured (1).
+    local _seg_dt "`ptype'"
+    if inlist("`_rc_kind'", "derived", "literal") local _seg_dt "`_rc_target'"
+    local _seg_rs = "`_rc_gen'" == "1" | "`_rc_unk'" == "1" | ///
+        (("`_rc_target'" != "" | "`ptype'" != "`_ptype_typed'") & ///
+        inlist("`_ptype_typed'", "lfitci", "qfitci", "fpfitci", "lpolyci", "histogram", "contour", "contourline"))
+    mata: st_local("_seg_pst", strtrim(st_global("s(p)")) != "" ? st_global("s(p)") : st_global("s(pstyle)"))
+    mata: st_local("_seg_sch", st_local("_seg_dt") + ":" + st_local("_nyv") + ":" + ///
         subinstr(st_local("_seg_yas"), " ", ",") + ":" + subinstr(st_local("_seg_xas"), " ", ",") + ":" + ///
-        (strtrim(st_global("s(pstyle)")) == "" ? "." : ///
-        subinstr(ustrregexra(stritrim(strtrim(st_global("s(pstyle)"))), "[^A-Za-z0-9_ ]", "?"), " ", ",")) + ":" + ///
-        strofreal(st_local("ptype") != st_local("_ptype_typed") | strtrim(st_global("s(p)")) != ""))
+        (strtrim(st_local("_seg_pst")) == "" ? "." : ///
+        subinstr(ustrregexra(stritrim(strtrim(st_local("_seg_pst"))), "[^A-Za-z0-9_ ]", "?"), " ", ",")) + ":" + ///
+        st_local("_seg_rs"))
     c_local _seg_sch_out : copy local _seg_sch
     // The plot's own if and in, as -syntax- read them (abbreviations
     // written out), and whether it gave bands(): _dash_plot answers a by()
