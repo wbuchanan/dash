@@ -64049,6 +64049,7 @@ def _dash_key_wrap(fig, graph_opts, fixed_w=None):
     side = getattr(cell, "_dash_key_place", None) \
         or getattr(cell, "_dash_key_side", "right")
     vert = side in ("right", "left")
+    below = side == "below"
     _dash_apply_scale(cell, getattr(fig, "_dash_scale", None))
     nom = getattr(fig, "_dash_nominal_px", None)
     ring0 = getattr(cell, "_dash_key_ring0", None)
@@ -64091,7 +64092,7 @@ def _dash_key_wrap(fig, graph_opts, fixed_w=None):
         mpx = min(float(nom[0]), float(nom[1])) / unit
         gapl = max(0.0, _DASH_KEY_GAP_PLOT * mpx
                    - float(cell._dash_key_band) / 2.0)
-    if nom and vert:
+    if nom and (vert or below):
         # twoway's key geometry (colorvar_key_truth.json K1, of the
         # graph's smaller side): the plot region's edge to the swatches'
         # centre _DASH_KEY_GAP_PLOT, the axis to the title's centre
@@ -64100,7 +64101,19 @@ def _dash_key_wrap(fig, graph_opts, fixed_w=None):
         unit = OptionTranslator.size_ref_of(fig) / 4.0 or 1.0
         mpx = min(float(nom[0]), float(nom[1])) / unit
         band = float(cell._dash_key_band)
-        if not ring0:
+        if below:
+            # S3 batch 17: below the plot twoway draws the key's box as it
+            # draws it at the right -- the swatches the same gap in from
+            # its edge, the axis, its labels and its title -- centred under
+            # the plot region (colorvar_window_truth.json s2_b: the
+            # swatches at 1882.86, the box 1656.9 .. 2592.9 about the plot
+            # region's centre, 2124.9): the gap is the cell's near border
+            # and _DASH_KEY_CELL_JS centres the cell.
+            cell._dash_key_near = int(getattr(cell, "_dash_key_near", 0)
+                                      or 0) + max(0, int(round(
+                                          _DASH_KEY_GAP_PLOT * mpx
+                                          - band / 2.0)))
+        elif not ring0:
             setattr(fig, "min_border_" + side, max(0, int(round(
                 _DASH_KEY_GAP_PLOT * mpx - band / 2.0))))
         elif ring0 == "inner":
@@ -64134,9 +64147,10 @@ def _dash_key_wrap(fig, graph_opts, fixed_w=None):
             # draws in the scheme's size): the cell's frame stays the band.
             cell._dash_key_far = int(math.ceil(gap + max(
                 tpx / 2.0 + 2, _DASH_KEY_GAP_END * mpx)))
-        if not ring0:
+        if not ring0 and vert:
             fig._dash_key_border = side
-        _dash_key_suboptions(fig, cell, mpx, band, gap, tpx, ring0)
+        if vert:
+            _dash_key_suboptions(fig, cell, mpx, band, gap, tpx, ring0)
     ext = _dash_key_cell_extent(cell, cell._dash_key_band)
     far = max(0, ext - int(cell._dash_key_band),
               int(getattr(cell, "_dash_key_far", 0) or 0))
@@ -64164,9 +64178,7 @@ def _dash_key_wrap(fig, graph_opts, fixed_w=None):
             cell, "_dash_key_side", "right") == "left" else "left"), _near)
     if not vert:
         # Above or below the plot: an upright key, centred across the
-        # graph, its axis line _DASH_KEY_BELOW_SHARE of the graph's height
-        # (G01), its frame that over the axis's share of it and half a
-        # label more each end.
+        # graph (below, under the plot region).
         nom = getattr(fig, "_dash_nominal_px", None)
         gh = float(nom[1]) if nom else (
             float(fig.height) if isinstance(fig.height, (int, float))
@@ -64174,9 +64186,32 @@ def _dash_key_wrap(fig, graph_opts, fixed_w=None):
         ax = cell._dash_key_axis
         lpx = (OptionTranslator.css_to_pt(ax.major_label_text_font_size)
                or 9.0) * 4.0 / 3.0
-        frame = _DASH_KEY_BELOW_SHARE * gh / (1.0 - 2.0 * _DASH_KEY_AXIS_INSET)
-        cell.height = int(math.ceil(frame + 2 * (lpx / 2.0 + 2)))
-        cell.align = "center"
+        if below:
+            # S3 batch 17: twoway's key below is a box the plot region's
+            # height between the x axis's room and the graph's margin, its
+            # axis line _DASH_KEY_BELOW_INSET of the graph's smaller side
+            # in from each end (_dash_key_below_fit; _DASH_KEY_CELL_JS
+            # keeps it at every drawn size).
+            unit = OptionTranslator.size_ref_of(fig) / 4.0 or 1.0
+            cell._dash_key_below_inset = _DASH_KEY_BELOW_INSET * (
+                min(float(nom[0]), float(nom[1])) if nom else gh) / unit
+            if getattr(fig, "sizing_mode", None) == "fixed" \
+                    and isinstance(fig.height, (int, float)):
+                g_h = float(fig.height)
+            else:
+                _g = getattr(fig, "_dash_gmargin", None) or (0, 0, 0, 0)
+                g_h = gh - (float(_g[2]) + float(_g[3])) / 100.0 * (
+                    float(nom[0]) if nom else 0.0)
+            _dash_key_below_fit(fig, cell, g_h)
+            cell.align = "start"
+        else:
+            # Above: its axis line _DASH_KEY_BELOW_SHARE of the graph's
+            # height (G01), its frame that over the axis's share of it and
+            # half a label more each end.
+            frame = _DASH_KEY_BELOW_SHARE * gh / (
+                1.0 - 2.0 * _DASH_KEY_AXIS_INSET)
+            cell.height = int(math.ceil(frame + 2 * (lpx / 2.0 + 2)))
+            cell.align = "center"
     go = graph_opts or {}
     fixed = getattr(fig, "sizing_mode", None) == "fixed" \
         and isinstance(fig.width, (int, float)) \
@@ -64210,7 +64245,7 @@ def _dash_key_wrap(fig, graph_opts, fixed_w=None):
             cell.height = int(fig.height)
         cell.min_border_top = int(round(est.get("above", 0)))
         cell.min_border_bottom = int(round(est.get("below", 0)))
-    else:
+    elif not below:
         mb = int(math.ceil(lpx / 2.0 + 2))
         cell.min_border_top = cell.min_border_bottom = mb
     _reg = getattr(cell, "_dash_key_region", None) or {}
@@ -64220,7 +64255,11 @@ def _dash_key_wrap(fig, graph_opts, fixed_w=None):
                         "gapl": float(gapl), "wbase": float(cell.width),
                         "region": {k: v for k, v in _reg.items()
                                    if v is not None},
-                        "kpx": getattr(cell, "_dash_key_px", None) or {}},
+                        "kpx": getattr(cell, "_dash_key_px", None) or {},
+                        "below": float(getattr(
+                            cell, "_dash_key_below_inset", 0.0) or 0.0)
+                        if below else 0.0,
+                        "ai": float(_DASH_KEY_AXIS_INSET)},
                   code=_DASH_KEY_CELL_JS)
     _kpx = getattr(cell, "_dash_key_px", None)
     if _kpx:
@@ -64253,6 +64292,12 @@ def _dash_key_wrap(fig, graph_opts, fixed_w=None):
         # px tall where a page loaded at 720 draws 430; twoway's is one
         # share of the graph at every size, colorvar_window_truth.json).
         fig.frame_align = {"top": False, "bottom": False}
+    elif below:
+        # Nor its sides above a key below (S3 batch 17): aligned, the
+        # figure's frame took the cell's far border at its right (113 px
+        # at 720 px), where twoway's plot region keeps its width
+        # (colorvar_window_truth.json s2_b, st_b).
+        fig.frame_align = {"left": False, "right": False}
     mode = "fixed" if fixed else "stretch_width"
     wrap = (row if vert else column)(*kids, sizing_mode=mode)
     wrap.tags = list(wrap.tags or []) + ["dash_key_row"]
@@ -64479,6 +64524,11 @@ def _dash_key_hold_shape(fig, cell, nominal_w):
     if vert:
         fw = max(1.0, w - float(cell.width or 0))
         fig.height = max(1, int(round(h)))
+    elif getattr(cell, "_dash_key_place", None) == "below" \
+            and getattr(cell, "_dash_key_below_inset", None) is not None:
+        # S3 batch 17: the key below the plot region's height.
+        fw = w
+        fig.height = _dash_key_below_fit(fig, cell, h)
     else:
         fw = w
         fig.height = max(1, int(round(h - float(cell.height or 0))))
@@ -64491,6 +64541,34 @@ def _dash_key_hold_shape(fig, cell, nominal_w):
                 seen.add(id(cb))
                 cb.args = dict(cb.args, ar=float(ar))
     return fw
+
+def _dash_key_below_fit(fig, cell, graph_h):
+    """Size a key cell below its figure as twoway draws a key below the
+    plot (S3 batch 17; colorvar_window_truth.json s2_b, st_b): the key's
+    box is the plot region's height, so of the graph's height *graph_h*
+    (px, what its margin leaves) the plot region and the key take half of
+    what the figure's borders leave (``_dash_frame_borders``'s estimate, at
+    the reference side's unit); the cell's top and foot borders put its
+    axis line ``cell._dash_key_below_inset`` (the model's px) in from the
+    box's ends, its frame inset by ``_DASH_KEY_AXIS_INSET`` as beside the
+    plot.  Sets the cell's height and borders; returns the figure's
+    height."""
+    unit = OptionTranslator.size_ref_of(fig) / 4.0 or 1.0
+    try:
+        est = _dash_frame_borders(fig)
+    except (AttributeError, TypeError, ValueError):
+        est = {}
+    bf = unit * (float(est.get("above", 0) or 0)
+                 + float(est.get("below", 0) or 0))
+    g = float(graph_h)
+    p = max(1, int(round((g - bf) / 2.0)))
+    cell.height = p
+    a = _DASH_KEY_AXIS_INSET
+    ins = float(getattr(cell, "_dash_key_below_inset", 0.0) or 0.0) * unit
+    b = max(0, int(round((ins - a * p) / (1.0 - 2.0 * a))))
+    cell.min_border_top = cell.min_border_bottom = b
+    return max(1, int(round(g - p)))
+
 
 def _dash_by_fxy_px(graph_opts, ref_in=4.0):
     """``{"fx_px": ..., "fy_px": ...}``: fxsize(#)'s and fysize(#)'s box
@@ -71271,11 +71349,16 @@ _DASH_KEY_TITLE_LINE = 5.76 / 2880
 #: P_tbx4 "iii" 206.42, the text's width and the pads).
 _DASH_KEY_TITLE_BOX_MAX = 408.0 / 2880.0
 
-#: WP-42 CV-3: an upright key below or above the plot runs its axis line
-#: this share of the graph's height (colorvar_options_truth.json G01,
-#: ``clegend(position(6))``: levels 1 to 5 from 2573.47 to 2151.84 of a
-#: 2880-unit graph).
+#: WP-42 CV-3: an upright key above the plot runs its axis line this share
+#: of the graph's height (colorvar_options_truth.json G01,
+#: ``clegend(position(6) height(20))``: levels 1 to 5 from 2573.47 to
+#: 2151.84 of a 2880-unit graph).
 _DASH_KEY_BELOW_SHARE = (2573.47 - 2151.84) / 2880.0
+#: S3 batch 17: a key below the plot is a box the plot region's height, its
+#: axis line this share of the graph's smaller side in from each end
+#: (colorvar_window_truth.json s2_b: the box 1585 .. 2779.18, the line
+#: 1720.3 .. 2643.88 of a 2880-unit side; st_b 152.3 of 3240 alike).
+_DASH_KEY_BELOW_INSET = 135.3 / 2880.0
 
 #: WP-42 CV-3: the orientation that reads upward for a right-hand axis's
 #: title (measured 03nov2026 in headless Chrome, Bokeh's SVG backend:
@@ -71298,12 +71381,38 @@ let v = null;
 try { v = Bokeh.index.find_one(fig); } catch (e) { v = null; }
 if (v == null || v.frame == null || v.frame.bbox == null) { return; }
 const fb = v.frame.bbox;
-if (ar > 0) {
+if (ar > 0 && !vert && below > 0) {
+  // A key below (S3 batch 17): its box the plot region's height, so the
+  // plot region and the key take half each of what the figure's borders
+  // leave of the graph.
+  const G = (fig.outer_width || 0) / ar;
+  const bf = (fig.outer_height || 0) - fb.height;
+  const p = Math.max(1, Math.round((G - bf) / 2));
+  const want = Math.max(1, Math.round(G) - p);
+  if (G > 0 && cell.height !== p) { cell.height = p; }
+  if (G > 0 && fig.height !== want) { fig.height = want; }
+} else if (ar > 0) {
   // A stretched figure: the graph -- figure and key -- keeps its shape.
   const want = vert
     ? Math.round(((fig.outer_width || 0) + (cell.width || 0)) / ar)
     : Math.round((fig.outer_width || 0) / ar - (cell.height || 0));
   if (want > 0 && fig.height !== want) { fig.height = want; }
+}
+if (!vert && below > 0) {
+  // Its axis line twoway's inset in from the box's ends, at the width
+  // scale; the frame's own inset is ai of it.
+  const k = wbase > 0 ? (cell.width || wbase) / wbase : 1;
+  const p = cell.height || 0;
+  const b = Math.max(0, Math.round((below * k - ai * p) / (1 - 2 * ai)));
+  if (cell.min_border_top !== b) { cell.min_border_top = b; }
+  if (cell.min_border_bottom !== b) { cell.min_border_bottom = b; }
+  // The key's box centred under the plot region.
+  const off = Math.max(0, Math.round(fb.left + fb.width / 2
+                                     - (cell.width || 0) / 2));
+  const m = cell.margin;
+  if (!(Array.isArray(m) && m[3] === off && m[0] === 0)) {
+    cell.margin = [0, 0, 0, off];
+  }
 }
 if (ring0 === "right" || ring0 === "left") {
   // Inside the plot region (clegend(ring(0))): over the figure, the key's
@@ -87260,7 +87369,7 @@ class ServerAppBuilder:
                       "_DASH_KEY_SWATCH_KIND", "_DASH_KEY_AXIS_INSET",
                       "_DASH_KEY_TITLE_UP", "_DASH_KEY_SWATCH_PX",
                       "_DASH_KEY_CELL_JS", "_DASH_KEY_BELOW_SHARE",
-                      "_DASH_KEY_TITLE_INK", "_DASH_KEY_GAP_PLOT",
+                      "_DASH_KEY_BELOW_INSET", "_DASH_KEY_TITLE_INK", "_DASH_KEY_GAP_PLOT",
                       "_DASH_KEY_GAP_TITLE",
                       "_DASH_KEY_GAP_END", "_DASH_KEY_S2_TITLE_GAP_PX",
                       "_DASH_KEY_ALT_PLOT_AXIS", "_DASH_KEY_ALT_AXIS_TITLE",
@@ -88333,7 +88442,7 @@ class ServerAppBuilder:
                          "_dash_cvar_keycell_levels",
                          "_dash_cvar_keycell_bins", "_dash_key_wrap",
                          "_dash_key_hold_shape", "_dash_key_scale_entries",
-                         "_dash_key_suboptions",
+                         "_dash_key_below_fit", "_dash_key_suboptions",
                          "_dash_key_cell_data", "_dash_key_cell_reside",
                          "_dash_clegend_px", "_dash_clegend_size",
                          # a filled layer's vertices under cmissing(n) and

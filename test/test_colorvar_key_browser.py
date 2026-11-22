@@ -425,3 +425,106 @@ def test_one_plot_region_at_every_window(mode, pid, tmp_path):
             assert g["cell"][1] == pytest.approx(g["fig"][1], abs=1.0), got
     a, b = got["720"]["fig"], got["1200 then 720"]["fig"]
     assert b[1] - b[0] == pytest.approx(a[1] - a[0], abs=2.0), got
+
+
+# S3 batch 17 (BUGS.md "With a colour key below the plot the plot region
+# is narrower and taller than twoway's" and "With a colour key at the left
+# the plot region is wider than twoway's"): the plot region's four edges
+# and the key's axis line, as shares of the graph region, against twoway's
+# (colorvar_window_truth.json s2_b, st_b, s2_l, st_l).
+
+_WINDOW_CASES["b"] = "position(6)"
+
+#: The graph region's box, the figure's frame, and the key cell's axis
+#: line (its ends and x) and swatches' centre, in px of the graph region.
+_PLACE_JS = r"""
+(() => {
+  let reg = null, fig = null, cell = null;
+  for (const d of Bokeh.documents) for (const m of d.all_models) {
+    const t = m.tags || [];
+    if (t.includes('dash_graph_region')) reg = m;
+    else if (t.includes('dash_key_cell')) cell = m;
+    else if ((m.type === 'Figure' || m.type === 'Plot') && m.renderers
+             && m.renderers.length) fig = m;
+  }
+  const r = Bokeh.index.find_one(reg).el.getBoundingClientRect();
+  const fv = Bokeh.index.find_one(fig), cv = Bokeh.index.find_one(cell);
+  const fr = fv.canvas_view.el.getBoundingClientRect(), ff = fv.frame.bbox;
+  const cr = cv.canvas_view.el.getBoundingClientRect(), cf = cv.frame.bbox;
+  const xr = cell.x_range, yr = cell.y_range;
+  const xx = (x) => cr.left - r.left + cf.x0 + (x - xr.start) / (xr.end - xr.start) * cf.width;
+  const yy = (y) => cr.top - r.top + cf.y0 + (yr.end - y) / (yr.end - yr.start) * cf.height;
+  let line = null, sw = null;
+  for (const [m, rv] of cv.renderer_views) {
+    if ((m.type || '').endsWith('Axis') && m.bounds) {
+      const right = (cell.right || []).includes(m);
+      line = [yy(Math.max(m.bounds[0], m.bounds[1])),
+              yy(Math.min(m.bounds[0], m.bounds[1])),
+              cr.left - r.left + (right ? cf.x1 : cf.x0)];
+    }
+    if (m.type === 'GlyphRenderer' && m.data_source && m.glyph.type !== 'Text') {
+      const d = m.data_source.data;
+      if (d.x && d.x.length && sw === null) sw = xx(d.x[0]);
+    }
+  }
+  return JSON.stringify({W: r.width, H: r.height,
+    plot: [fr.left - r.left + ff.x0, fr.top - r.top + ff.y0,
+           fr.left - r.left + ff.x1, fr.top - r.top + ff.y1],
+    line: line, swatch: sw});
+})()
+"""
+
+
+class _PlaceProbe(_WindowProbe):
+    def read(self):
+        time.sleep(1.5)
+        return json.loads(self._eval(_PLACE_JS))
+
+
+@pytest.mark.parametrize("mode, pid", [
+    ("saved", "s2_b"), ("saved", "st_b"), ("served", "st_b")])
+def test_the_plot_region_beside_a_key_below_or_at_the_left(mode, pid,
+                                                          tmp_path):
+    """The plot region's edges are twoway's shares of the graph's width
+    and height (within 1% of the side) fresh at 720 px, fresh at 1200 px
+    and at 720 px after 1200 px; a key below runs its axis line where
+    twoway's runs (within 1.5% of the height), and a key at the left draws
+    its axis at its swatches' right, as twoway does; a key below is
+    centred under the plot region (its swatches and axis within 1% of the
+    width of twoway's).  Before the fix a key below drew the plot region
+    0.7181 of the width and 0.6722 of the height under s2color at 720 px
+    (twoway 0.8758, 0.4146), and a key at the left 0.6708 of the width
+    (twoway 0.6395)."""
+    with open(_WINDOW_TRUTH, encoding="utf-8") as fh:
+        rec = json.load(fh)[pid]
+    assert rec["rc"] == 0, rec
+    cw, ch = rec["canvas"]["w"], rec["canvas"]["h"]
+    pl, ky = rec["plot"], rec["key"]
+    want = [pl["left"] / cw, pl["top"] / ch, pl["right"] / cw,
+            pl["bottom"] / ch]
+    got = {}
+    with _PlaceProbe(_window_page(mode, pid, tmp_path)) as p:
+        p.viewport(720)
+        got["720"] = p.read()
+        p.viewport(1200)
+        got["1200"] = p.read()
+        p.resize(720)
+        got["1200 then 720"] = p.read()
+        assert not p.js_errors()
+    for step, g in got.items():
+        W, H = g["W"], g["H"]
+        have = [g["plot"][0] / W, g["plot"][1] / H, g["plot"][2] / W,
+                g["plot"][3] / H]
+        assert have == pytest.approx(want, abs=0.01), (step, have, want)
+        top, bottom, x = g["line"]
+        if pid.endswith("_b"):
+            assert [top / H, bottom / H] == pytest.approx(
+                [ky["axis"]["top"] / ch, ky["axis"]["bottom"] / ch],
+                abs=0.015), (step, g, ky)
+            # The key's box centred under the plot region: the swatches
+            # and the axis where twoway's are.
+            assert [g["swatch"] / W, x / W] == pytest.approx(
+                [ky["swatch_x"] / cw, ky["axis"]["x"] / cw], abs=0.01), (
+                    step, g, ky)
+        else:
+            assert g["swatch"] < x, (step, g)

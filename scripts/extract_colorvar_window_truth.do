@@ -5,7 +5,10 @@
 *! at the right (the default), at the left, inside the plot region and
 *! below, under s2color and stcolor, on scatter mpg weight, colorvar(price)
 *! (auto) and on contour depth northing easting (sandstone).  twoway only:
-*! the output is the same before and after dash changes.
+*! the output is the same before and after dash changes.  S3 batch 17
+*! (BUGS.md "With a colour key below the plot ..." and "With a colour key
+*! at the left ..."): each key also records its axis line (its longest
+*! upright line: x, top, bottom) and its swatches' centre (swatch_x).
 *!
 *! Output: test/fixtures/colorvar_window_truth.json
 *!
@@ -143,7 +146,7 @@ def record(pid):
     rec["canvas"] = doc["canvas"]
     rec["plot"] = {k: r2(pr[k]) for k in ("left", "top", "right", "bottom")}
     inside = pid.endswith("_r0")
-    boxes = []
+    boxes, vls, dots = [], [], []
     for kind in ("circles", "rects", "hlines", "vlines"):
         for e in doc[kind]:
             b = extent(e)
@@ -160,12 +163,24 @@ def record(pid):
                 continue
             if hit:
                 boxes.append(b)
+                if kind == "vlines":
+                    vls.append(b)
+                if kind == "circles":
+                    dots.append((b[0] + b[2]) / 2.0)
     if boxes:
         rec["key"] = {"left": r2(min(b[0] for b in boxes)),
                       "top": r2(min(b[1] for b in boxes)),
                       "right": r2(max(b[2] for b in boxes)),
                       "bottom": r2(max(b[3] for b in boxes)),
                       "n": len(boxes)}
+        if vls:
+            # S3 batch 17: the key's axis line (its longest upright line)
+            # and the swatches' centre, which say the axis's side.
+            ax = max(vls, key=lambda b: b[3] - b[1])
+            rec["key"]["axis"] = {"x": r2(ax[0]), "top": r2(ax[1]),
+                                  "bottom": r2(ax[3])}
+        if dots:
+            rec["key"]["swatch_x"] = r2(sum(dots) / len(dots))
     return rec
 
 

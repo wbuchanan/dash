@@ -747,7 +747,13 @@ class TestTheLayoutIsUnchanged:
         ("", {"top": False, "bottom": False}),
         ("position(9)", {"top": False, "bottom": False}),
         ("ring(0) position(3)", {"top": False, "bottom": False}),
-        ("position(6)", True)])
+        # Flipped (S3 batch 17, BUGS.md "With a colour key below the plot
+        # the plot region is narrower and taller than twoway's"): aligned,
+        # the figure's frame took the key cell's far border at its right
+        # (113 px at 720 px), where twoway's plot region keeps its width
+        # (colorvar_window_truth.json s2_b, st_b: 0.8758 and 0.8822 of the
+        # graph's width).
+        ("position(6)", {"left": False, "right": False})])
     def test_the_figure_keeps_its_own_top_and_foot(self, mode, clegend,
                                                     aligned):
         # D80 batch 15 (BUGS.md "A colorvar figure's plot region is shorter
@@ -756,7 +762,7 @@ class TestTheLayoutIsUnchanged:
         # foot, which _DASH_KEY_CELL_JS sets from that frame (aligned, the
         # borders grew with the window and never shrank; Chrome:
         # test_colorvar_key_browser.py::test_one_plot_region_at_every_window).
-        # A key below keeps BokehJS's alignment.
+        # A key below does not take the cell's sides either (S3 batch 17).
         go = {"clegend": clegend} if clegend else {}
         root = _layout_of(mode, [plot_for("scatter", {"colorvar": "price"},
                                           yvar="mpg", xvar="weight")], go)
@@ -1134,6 +1140,25 @@ class TestTheKeyCellHelpers:
         assert fw == 720.0 - c.width and f.height == 360
         assert dr._dash_key_hold_shape(f, c, 720.0) == fw
 
+    def test_below_fit(self):
+        # S3 batch 17 (colorvar_window_truth.json s2_b): the key's box is
+        # the plot region's height -- half of what the figure's borders
+        # leave of the graph -- its axis line the inset in from each end.
+        from bokeh.plotting import figure
+        c = self._cell()
+        c._dash_key_below_inset = 18.0
+        f = figure(sizing_mode="stretch_width", min_border_top=10,
+                   min_border_bottom=50)
+        est = dr._dash_frame_borders(f)
+        bf = est["above"] + est["below"]
+        fh = dr._dash_key_below_fit(f, c, 400.0)
+        assert c.height == round((400.0 - bf) / 2.0)
+        assert fh == 400 - c.height
+        a = dr._DASH_KEY_AXIS_INSET
+        frame = c.height - c.min_border_top - c.min_border_bottom
+        assert c.min_border_top == c.min_border_bottom
+        assert c.min_border_top + a * frame == pytest.approx(18.0, abs=1.0)
+
     def test_the_level_and_bin_relevels(self):
         c = self._cell()
         plan = {"keycell": dict(c._dash_keycell, pos={"1": 1.0, "3": 3.0},
@@ -1196,20 +1221,50 @@ class TestIlegendsKeys:
         assert tbk._cell(grid, "dash_by_clegend") is None
 
 
+_WINDOW = os.path.join(_HERE, "fixtures", "colorvar_window_truth.json")
+
+
+def _window_rec(pid):
+    with open(_WINDOW, encoding="utf-8") as fh:
+        return json.load(fh)[pid]
+
+
 @pytest.mark.parametrize("mode", _MODES)
-def test_an_upright_key_below_runs_twoways_length(mode):
-    """clegend(position(6)): the key below the plot is upright, its axis
-    line G01's share of the graph's height (421.6 of 2880)."""
-    root = _layout_of(mode, [plot_for("scatter", {"colorvar": "price"},
-                                      yvar="mpg", xvar="weight")],
-                      {"clegend": "position(6)"})
+@pytest.mark.parametrize("pid", ["s2_b", "st_b"])
+def test_an_upright_key_below_runs_twoways_length(mode, pid):
+    """clegend(position(6)): the key below the plot is upright, its box the
+    plot region's height and its axis line in from the box's ends by
+    twoway's inset (colorvar_window_truth.json s2_b, st_b)."""
+    # Flipped (S3 batch 17, BUGS.md "With a colour key below the plot the
+    # plot region is narrower and taller than twoway's"): the axis line was
+    # G01's 421.6 of 2880, a key drawn with clegend(height(20)); twoway's
+    # default key below is a box the plot region's height, from the x
+    # axis's room to the graph's margin, its axis line 135.3 of 2880 in
+    # from each end (s2_b: plot 100.86 .. 1294.96, axis 1720.3 .. 2643.88,
+    # key box 1585 .. 2779.18), so the plot region is (the graph less the
+    # margins and the x axis's room) / 2: 0.4146 of the height.
+    rec = _window_rec(pid)
+    scheme = {"s2": "s2color", "st": "stcolor"}[pid[:2]]
+    spec = tp._spec([plot_for("scatter", {"colorvar": "price"}, yvar="mpg",
+                              xvar="weight")], {"scheme": scheme},
+                    {"clegend": "position(6)"})
+    root = _render_root(spec, mode)
     (cell,) = _key_cells(root)
     figs, _c = _figs_and_cells(root)
-    gh = float(figs[0]._dash_nominal_px[1])
+    fig = figs[0]
+    assert cell._dash_key_place == "below" and cell._dash_key_side == "right"
+    # The figure's borders as estimated, at the reference side's unit
+    # (_DASH_KEY_CELL_JS reads the drawn ones).
+    est = dr._dash_frame_borders(fig)
+    unit = dr.OptionTranslator.size_ref_of(fig) / 4.0
+    frame_h = fig.height - unit * (est["above"] + est["below"])
+    assert abs(cell.height - frame_h) <= 1.5, (cell.height, frame_h)
     frame = cell.height - cell.min_border_top - cell.min_border_bottom
     line = frame * (1 - 2 * dr._DASH_KEY_AXIS_INSET)
-    assert abs(line - 421.6 / 2880 * gh) <= 1.5, (line, gh)
-    assert cell._dash_key_place == "below" and cell._dash_key_side == "right"
+    pl, ax = rec["plot"], rec["key"]["axis"]
+    want = (ax["bottom"] - ax["top"]) / (pl["bottom"] - pl["top"])
+    assert line / cell.height == pytest.approx(want, abs=0.02), (
+        line, cell.height, want)
 
 
 @pytest.mark.usefixtures("_auto")

@@ -1791,6 +1791,7 @@ FUNCTIONS = {
  '_dash_key_cell_extent': 'test/test_colorvar_key.py::TestTheKeyCellHelpers::test_extent',
  '_dash_key_cell_reside': 'test/test_colorvar_key.py::TestTheKeyCellHelpers::test_reside',
  '_dash_key_ends': 'test/test_colorvar_key.py::TestTheKeyCellHelpers::test_ends',
+ '_dash_key_below_fit': 'test/test_colorvar_key.py::TestTheKeyCellHelpers::test_below_fit',
  '_dash_key_hold_shape': 'test/test_colorvar_key.py::TestTheKeyCellHelpers::test_scale_entries_and_shape',
  '_dash_key_levels_layout': 'test/test_colorvar_key.py::TestTheKeyCellHelpers::test_levels_layout',
  '_dash_key_zlabel': 'test/test_colorvar_key.py::TestTheKeyCellHelpers::test_zlabel',

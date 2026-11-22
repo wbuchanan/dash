@@ -1572,6 +1572,10 @@ and now matches Stata.
   texts started about 40 px right of twoway's at 384 px.  A spanned title
   moved after its last paint is painted again, so it no longer stays at an
   earlier layout's place.
+- Fixed (S3 batch 17): with `clegend(position(6))` the plot region keeps
+  twoway's width and height: the colour key below is as tall as the plot
+  region, its axis line in from its ends by twoway's inset, and centred
+  under the plot region, at every window width.
 
 ### New in WP-51
 
