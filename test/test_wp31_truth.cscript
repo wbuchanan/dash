@@ -10264,7 +10264,11 @@ def _u40_glyph(sp, dp, app, key):
     with warnings.catch_warnings(record=True) as w:
         warnings.simplefilter("always")
         dr.DashRenderer(sp, dp).render()
-    notes = [str(x.message) for x in w if "marker symbol" in str(x.message)]
+    # Flipped (22nov2026): dash notes an unknown msymbol() in twoway's
+    # class sentence ("named style asterisk not found in class symbol,
+    # default attributes used", once on scatter, as twoway prints it;
+    # measured beside twoway that day), no longer "marker symbol".
+    notes = [str(x.message) for x in w if "class symbol" in str(x.message)]
     seen = getattr(m, "_u40_seen", {})
     seen[key] = (out, notes)
     m._u40_seen = seen
@@ -10331,7 +10335,8 @@ def _u40_verdict(case, fixture):
                     "named style %s not found in class symbol" % key:
                 bad.append("%s twoway note %r" % (key, t["sym." + key]["note"]))
             if out[0][:3] != seen["O"][0][0][:3] or len(notes) != 1 or \
-                    "msymbol(%s)" % key not in notes[0]:
+                    "named style %s not found in class symbol" % key \
+                    not in notes[0]:
                 bad.append("%s drew %s notes %s" % (key, out[0], notes))
     Macro.setGlobal("u40_bad", "; ".join(bad)[:2000])
 end
@@ -10434,7 +10439,7 @@ def _u40_pverdict(fixture):
     """What differs from twoway's runs (symbol_pattern_truth.json) for
     the dash lists _u40_line saw, into u40_bad: each fixture key's runs,
     to the whole pixel (Bokeh's dash lists are integers), saved and
-    served alike; a noted key draws solid with one note."""
+    served alike; a noted key draws solid with twoway's two notes."""
     import __main__ as m
     import json
     import dash_render as dr
@@ -10449,7 +10454,11 @@ def _u40_pverdict(fixture):
         px = out[0][0] if out[0] else []
         rec = t[key]
         if rec.get("note"):
-            if px != [] or len(notes) != 1:
+            # Flipped (22nov2026): twoway prints a line plot's unknown
+            # lpattern() note twice (twoway line mpg weight, sort
+            # lpattern("-x") and lpattern(Dash), measured that day), and
+            # dash prints it twice since D80 batch 7 (75bf4cbf).
+            if px != [] or len(notes) != 2:
                 bad.append("%s drew %s notes %s" % (key, px, notes))
             continue
         if notes:
