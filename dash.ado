@@ -782,10 +782,10 @@ program define _dash_do_render
     global dash__pn_said ""
     capture noisily python: _dash_render_ns = _dash_xm._dash_run_renderer("`_py_renderpy'")
     local _rrc = _rc
+    python: sys.argv = _dash_saved_argv
     if `"${dash__pn_said}"' != "" mata: _dash_pn_drop()
     else mata: _dash_pn_flush(1)
     global dash__pn_said ""
-    python: sys.argv = _dash_saved_argv
     python: [globals().pop(_n, None) for _n in ('_dash_render_ns', '_dash_priv_argv', '_dash_saved_argv', '_dash_xm')].clear()
     if `_rrc' exit `_rrc'
 end
@@ -11078,11 +11078,11 @@ program define _dash_plot
         }
         mata: st_strscalar(st_local("_ft_sc"), "")
         global dash__poff `_dash_nplots'
+        mata: _dash_pn_sec(1, `k')
         // WP-37 DG-1: a refusal for want of observations names the plot on
         // the next line; the flag is cleared first, so a value an earlier
         // direct call left never names this one.
         capture macro drop dash__zo
-        mata: _dash_pn_sec(1, `k')
         capture noisily _dash_process_segment `"`macval(seg)'"' _pt_k _json_k `n_segs'
         // D80 batch 16: any plot notes still held (dash_parse.mata
         // _dash_pn_start), as a refusal left them; batch 18: on the

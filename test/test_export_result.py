@@ -78,9 +78,16 @@ class TestDashIsRclass:
         # Flipped (WP-31 H7): the route straight to _dash_result was wrong
         # because _dash_py_tidy now forgets dash's Python names after the
         # build and the plot route; _dash_result still runs last.
+        # Flipped (D80 batch 18): the plot route runs _dash_plot under
+        # capture noisily, prints the graph's held notes, then exits with
+        # _dash_plot's code, so a failed plot still posts nothing.
         routes = {
             "build": r'_dash_build `macval\(_args\)\'\n\s*_dash_py_tidy\n\s*_dash_result\n\s*return add\n\s*exit',
-            "plot": r'_dash_plot `macval\(0\)\'\n\s*_dash_py_tidy\n\s*_dash_result\n\s*return add\s*$',
+            "plot": (r"capture noisily _dash_plot `macval\(0\)'\n"
+                     r"\s*local _pn_rc = _rc\n"
+                     r"\s*mata: _dash_pn_flush\(1\)\n"
+                     r"\s*if `_pn_rc' exit `_pn_rc'\n"
+                     r"\s*_dash_py_tidy\n\s*_dash_result\n\s*return add\s*$"),
         }
         missing = [k for k, pat in routes.items() if not re.search(pat, body)]
         assert not missing, "routes that do not post the result: %s" % missing

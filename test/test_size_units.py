@@ -781,8 +781,13 @@ class TestBothModesAfterAMove:
         """Guard (E3): no module-level JavaScript of dash_render writes a
         size, so a saved filter move cannot change one."""
         # An assignment, not a comparison: a Set's .size === n is a read
-        # (WP-32 _DASH_BY_FIT_JS).
-        pat = re.compile(r"\.size\s*=(?!=)|font_size\s*=(?!=)|"
+        # (WP-32 _DASH_BY_FIT_JS).  Flipped (S3 batch 17): a text
+        # painter's base_font_size is BokehJS's paint-time base, which
+        # _DASH_AXIS_TITLE_UP_JS copies unchanged from plot_view as
+        # Bokeh's own _draw_axis_label does; it writes no model's size.
+        assert ("g.base_font_size = this.plot_view.base_font_size;"
+                in dr._DASH_AXIS_TITLE_UP_JS)
+        pat = re.compile(r"\.size\s*=(?!=)|(?<!base_)font_size\s*=(?!=)|"
                          r"x_offset\s*=(?!=)|y_offset\s*=(?!=)")
         scripts = {k: v for k, v in vars(dr).items()
                    if isinstance(v, str) and len(v) > 200
