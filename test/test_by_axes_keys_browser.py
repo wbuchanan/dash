@@ -350,3 +350,87 @@ def test_the_png_holds_the_pages_ink(mode, case):
                                "page's %s" % (width, i, k, got_k["box"],
                                               page["box"]))
     assert not bad, bad
+
+
+#: S3 batch 17 (BUGS.md "A lone graph's graphregion(lcolor()) outline is
+#: missing from the toolbar's PNG"): the graph region box's CSS outline
+#: as the page draws it (its computed width, offset and colour) and, in
+#: each PNG -- the box's own export('png') (what scripts/corpus/pairs.py
+#: reads) and each save button's (its SaveTool's parent, a GridPlot) --
+#: the pixels of the outline's band, mapped from the page's box, that are
+#: in its colour (each channel within 40).
+_OUTLINE_PNG_JS = r"""
+<script>
+function band(c, g, b, w) {
+  const ctx = c.getContext('2d'), W = c.width, H = c.height;
+  const sx = W / (g[2] - g[0]), sy = H / (g[3] - g[1]);
+  const x0 = Math.round((b[0] - g[0]) * sx), x1 = Math.round((b[2] - g[0]) * sx);
+  const y0 = Math.round((b[1] - g[1]) * sy), y1 = Math.round((b[3] - g[1]) * sy);
+  const t = Math.max(1, Math.round(w * sx));
+  const d = ctx.getImageData(0, 0, W, H).data;
+  let n = 0, area = 0;
+  for (let y = Math.max(0, y0); y < Math.min(H, y1); y++)
+    for (let x = Math.max(0, x0); x < Math.min(W, x1); x++) {
+      if (x >= x0 + t && x < x1 - t && y >= y0 + t && y < y1 - t) continue;
+      area++;
+      const i = (y * W + x) * 4;
+      if (d[i + 3] > 200 && Math.abs(d[i] - COL[0]) <= 40
+          && Math.abs(d[i + 1] - COL[1]) <= 40
+          && Math.abs(d[i + 2] - COL[2]) <= 40) n++;
+    }
+  return {n, area};
+}
+let COL = [0, 0, 0];
+addEventListener('load', () => setTimeout(() => { let out;
+  try {
+    const doc = Bokeh.documents[0];
+    const ms = [...(doc._all_models ? doc._all_models.values() : doc.all_models)];
+    const box = ms.find((m) => (m.tags || []).includes('dash_graph_region'));
+    const v = Bokeh.index.find_one(box);
+    const cs = getComputedStyle(v.el);
+    COL = cs.outlineColor.match(/[0-9.]+/g).slice(0, 3).map(Number);
+    const r = v.el.getBoundingClientRect(), b = [r.left, r.top, r.right, r.bottom];
+    const w = parseFloat(cs.outlineWidth);
+    const pngs = [band(v.export('png').canvas, b, b, w)];
+    for (const sm of ms.filter((m) => m.type === 'SaveTool')) {
+      const sv = Bokeh.index.find_one(sm);
+      if (sv == null || sv.parent == null || sv.parent.model.type !== 'GridPlot') continue;
+      const g0 = sv.parent.el.getBoundingClientRect();
+      pngs.push(band(sv.parent.export('png').canvas,
+                     [g0.left, g0.top, g0.right, g0.bottom], b, w));
+    }
+    out = {style: cs.outlineStyle, width: w, offset: parseFloat(cs.outlineOffset),
+           colour: COL, pngs};
+  } catch (e) { out = {err: String(e)}; }
+  parent.postMessage('DASHPROBE' + JSON.stringify({W: innerWidth, out}), '*');
+}, 3000));
+</script>
+"""
+
+
+@pytest.mark.parametrize("mode", ("saved", "served"))
+@pytest.mark.parametrize("scheme", ("s2color", "stcolor"))
+def test_a_lone_graphs_png_holds_its_outline(mode, scheme):
+    """A lone graph's graphregion(lcolor(black)): the page draws a solid
+    black outline inside the graph region box's edge (BUGS.md, measured
+    21nov2026: 19522 dark px on the page at 1400 px, 9866 in the PNG), and
+    the toolbar's PNG -- the save button's and the box's own -- now holds
+    it: at 1400 and 760 px at least 98% of the band's pixels are black
+    (before: none were; the band held the graph region's fill)."""
+    spec = bk._spec([bk._graph("g1", bk._ONE,
+                               {"graphregion": "lcolor(black)"},
+                               title=False)], scheme=scheme)
+    bad = []
+    for width, got in sorted(_measure(mode, spec, _OUTLINE_PNG_JS,
+                                      (1400, 760)).items()):
+        out = got["out"]
+        assert "err" not in out, out
+        assert out["style"] == "solid" and out["colour"] == [0, 0, 0], out
+        assert out["width"] >= 1 and out["offset"] == -out["width"], out
+        # The box's own PNG and the save button's (one GridPlot).
+        assert len(out["pngs"]) == 2, out
+        for i, png in enumerate(out["pngs"]):
+            if png["n"] < 0.98 * png["area"]:
+                bad.append("%d px, PNG %d: %d of the band's %d px black"
+                           % (width, i, png["n"], png["area"]))
+    assert not bad, bad

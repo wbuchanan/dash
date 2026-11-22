@@ -821,11 +821,48 @@ class TestTheByPng:
                         for c in g.children)
         assert dr._dash_by_png_hook([]) == []
 
+    @pytest.mark.parametrize("mode", ("saved", "served"))
+    def test_a_lone_graphs_outline(self, mode):
+        """S3 batch 17 (BUGS.md "A lone graph's graphregion(lcolor())
+        outline is missing from the toolbar's PNG"): the same hook takes
+        each graph region box whose CSS outline is drawn in a colour other
+        than its fill as its ``boxes`` -- a lone graph's
+        graphregion(lcolor(black)), stretched or at its xsize()/ysize()
+        box, and graphregion(fcolor(red)) under the scheme's own line; a
+        box whose outline is its fill's colour (the scheme's line on its
+        own fill) is left out, so a plain page is as before."""
+        import test_by_axes_keys as bk
+        for go, sch, n in (
+                ({"graphregion": "lcolor(black)"}, "s2color", 1),
+                ({"graphregion": "lcolor(black)"}, "stcolor", 1),
+                ({"graphregion": "lcolor(black)", "xsize": "4",
+                  "ysize": "4"}, "s2color", 1),
+                ({"graphregion": "fcolor(red)"}, "stcolor", 1),
+                ({}, "s2color", 0), ({}, "stcolor", 0)):
+            roots, _n, _o = bk._build(mode, bk._spec(
+                [bk._graph("g1", bk._ONE, go)], scheme=sch))
+            hooks = dr._dash_by_png_hook(roots)
+            assert len(hooks) == (1 if n else 0), (go, sch)
+            for h in hooks:
+                assert h.name == "dash_by_png"
+                assert h.code == dr._DASH_BY_PNG_JS
+                assert h.args["grids"] == []
+                boxes = h.args["boxes"]
+                assert len(boxes) == n, (go, sch)
+                for b in boxes:
+                    st = dict(b.styles or {})
+                    assert "dash_graph_region" in b.tags
+                    assert st["outline"].split()[-1] != \
+                        st["background-color"], st
+
     @pytest.mark.parametrize("where", ("auto", "bs", "served"))
     def test_wired_in_every_page(self, where):
         import test_by_axes_keys as bk
         from bokeh.io import curdoc
-        for go, n in (({"by": "foreign"}, 1), ({}, 0)):
+        # S3 batch 17: a lone graph whose graph region outline is not its
+        # fill's colour runs the hook too (its region box's outline).
+        for go, n in (({"by": "foreign"}, 1), ({}, 0),
+                      ({"graphregion": "lcolor(black)"}, 1)):
             spec = bk._spec([bk._graph("g1", bk._ONE, go)])
             if where == "served":
                 _roots, _notes, doc = bk._build("served", spec)

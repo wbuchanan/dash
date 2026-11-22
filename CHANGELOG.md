@@ -1545,6 +1545,9 @@ and now matches Stata.
   draws a `clwidths()` multiple such as `*2` at the default times the
   multiple squared, as twoway draws it (`*2` four times medium); dash drew
   it at half twoway's width.
+- Fixed (D80 batch 17): the toolbar's PNG of a lone graph draws its
+  `graphregion(lcolor())` line round the graph, as the page and twoway
+  draw it, dashed or dotted as the page draws it; the PNG left it out.
 
 ### New in WP-51
 

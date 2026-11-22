@@ -77077,6 +77077,15 @@ def _dash_legend_title_png_hook(models):
 #: canvas out, in Bokeh's order; a box the page does not show is left out.
 #: Otherwise, or on any error, Bokeh's own export runs.  It reads geometry
 #: and computed styles only: the page's own drawing is untouched.
+#: S3 batch 17: no export paints a CSS outline, so a graph region box named
+#: in *boxes* (a lone graph's graphregion(lcolor()) line, which
+#: :func:`_dash_graph_outline` draws as the box's outline) had none in its
+#: PNG; after the box's export (Bokeh's, or the by() grid's above) the
+#: outline is drawn on its layer where the page draws it -- the box's
+#: computed outline width, offset, style and colour, at the layer's pixel
+#: ratio -- so the save button's PNG, Save dashboard's and the print
+#: layout's, which reach the box's export through the grids that hold it,
+#: carry it.
 _DASH_BY_PNG_JS = r"""
 const G = (typeof Bokeh !== "undefined" && Bokeh.Models) ? Bokeh.Models.GridPlot : null;
 const V = G != null && G.prototype ? G.prototype.default_view : null;
@@ -77092,7 +77101,7 @@ if (P != null && B != null && typeof P.export === "function"
     && typeof B.export === "function" && P.dash_by_png_ids == null) {
   const own = P.export;
   const blank = B.export;
-  const ids = new Set();
+  const ids = new Set(), rings = new Set();
   const opaque = (c) => !!c && c !== "transparent" && !/^rgba\(.*,\s*0\)$/.test(c);
   const shown = (v) => {
     if (v == null || v.el == null || !v.el.isConnected) return null;
@@ -77161,22 +77170,95 @@ if (P != null && B != null && typeof P.export === "function"
     ctx.restore();
     return layer;
   };
+  // The box's CSS outline on its own layer (the box's border box): the
+  // band between the outline's outer and inner edges, each inset from the
+  // layer's edge by its computed offset (and width), in whole layer px.
+  const ring = (v, layer) => {
+    const cs = getComputedStyle(v.el);
+    const w = parseFloat(cs.outlineWidth) || 0, kind = cs.outlineStyle;
+    if (!(w > 0) || kind === "none" || kind === "hidden"
+        || !opaque(cs.outlineColor)) return;
+    const ctx = layer.ctx, pr = layer.pixel_ratio || 1;
+    const W = layer.canvas.width, H = layer.canvas.height;
+    const off = parseFloat(cs.outlineOffset) || 0;
+    const a = Math.round(-(off + w) * pr), b = Math.round(-off * pr);
+    if (!(b > a)) return;
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = cs.outlineColor;
+    ctx.beginPath();
+    if (kind === "dashed" || kind === "dotted") {
+      // Each side on its own, corner to corner, as Chrome strokes a
+      // dashed or dotted border: dashes 2 (3 when thinner than 3 px)
+      // widths long, gaps 1 (2) wide, dots one width round, the gap
+      // fitted so that whole dashes end the side.
+      const t = b - a, dot = kind === "dotted";
+      const d = dot ? t : (t >= 3 ? 2 : 3) * t, g = dot ? t : (t >= 3 ? 1 : 2) * t;
+      const seg = (L) => {
+        if (!(L > d)) return [[0, Math.max(0, L)]];
+        const n0 = Math.floor((L + g) / (d + g)), n1 = n0 + 1;
+        const g0 = n0 > 1 ? (L - n0 * d) / (n0 - 1) : Infinity;
+        const g1 = (L - n1 * d) / (n1 - 1);
+        const [n, s] = (g1 <= 0 || Math.abs(g0 - g) < Math.abs(g1 - g))
+          ? [n0, g0] : [n1, g1];
+        const out = [];
+        for (let i = 0; i < n; i++) out.push([i * (d + (isFinite(s) ? s : 0)), d]);
+        return out;
+      };
+      const put = (x, y, w, h) => {
+        if (dot && t >= 3) {
+          ctx.moveTo(x + w / 2 + t / 2, y + h / 2);
+          ctx.arc(x + w / 2, y + h / 2, t / 2, 0, 2 * Math.PI);
+        } else {
+          ctx.rect(x, y, w, h);
+        }
+      };
+      for (const [s, l] of seg(W - 2 * a)) {
+        put(a + s, a, l, t);
+        put(a + s, H - b, l, t);
+      }
+      for (const [s, l] of seg(H - 2 * a)) {
+        put(a, a + s, t, l);
+        put(W - b, a + s, t, l);
+      }
+      ctx.fill();
+    } else {
+      ctx.rect(a, a, W - 2 * a, H - 2 * a);
+      ctx.rect(b, b, W - 2 * b, H - 2 * b);
+      ctx.fill("evenodd");
+    }
+    ctx.restore();
+  };
   P.export = function (type = "auto", hidpi = true) {
-    if ((type === "auto" || type === "png") && this.model != null
-        && ids.has(this.model.id) && shown(this) != null) {
+    const png = (type === "auto" || type === "png") && this.model != null
+        && shown(this) != null;
+    let layer = null;
+    if (png && ids.has(this.model.id)) {
       try {
-        return flat(this, type, hidpi);
+        layer = flat(this, type, hidpi);
       } catch (e) {
         // Bokeh's own export below.
       }
     }
-    return own.call(this, type, hidpi);
+    if (layer == null) layer = own.call(this, type, hidpi);
+    if (png && rings.has(this.model.id) && layer != null) {
+      try {
+        ring(this, layer);
+      } catch (e) {
+        // The layer as exported.
+      }
+    }
+    return layer;
   };
   P.dash_by_png_ids = ids;
+  P.dash_by_png_boxes = rings;
 }
 if (P != null && P.dash_by_png_ids != null) {
   for (const g of grids || []) {
     if (g != null) P.dash_by_png_ids.add(g.id);
+  }
+  for (const g of boxes || []) {
+    if (g != null && P.dash_by_png_boxes != null) P.dash_by_png_boxes.add(g.id);
   }
 }
 """
@@ -77187,11 +77269,16 @@ def _dash_by_png_hook(models):
     ``document_ready`` hooks: one ``CustomJS`` named ``dash_by_png``
     running the fixed ``_DASH_BY_PNG_JS`` over every by() grid under
     *models* (a ``GridPlot`` holding a panel that carries its side record,
-    ``_dash_by_side``), its ``grids`` argument; ``[]`` when there is none,
-    so a page without a by() graph is as before.  Every mode calls it on
-    the finished layout."""
+    ``_dash_by_side``), its ``grids`` argument, and over every graph region
+    box (tagged ``dash_graph_region``) whose CSS outline is drawn in a
+    colour other than its fill, its ``boxes`` argument (S3 batch 17: a
+    lone graph's graphregion(lcolor()) line, which the PNG left out); a
+    box whose outline is its fill's colour draws nothing a PNG could miss.
+    ``[]`` when there is neither, so a page without a by() graph or a
+    seen outline is as before.  Every mode calls it on the finished
+    layout."""
     from bokeh.models import CustomJS, GridPlot
-    grids, seen = [], set()
+    grids, seen, boxes, ringed = [], set(), [], set()
     for root in models or ():
         refs = root.references() if hasattr(root, "references") else ()
         for m in refs:
@@ -77200,9 +77287,20 @@ def _dash_by_png_hook(models):
                     for c in (m.children or ())):
                 seen.add(m.id)
                 grids.append(m)
-    if not grids:
+            st = getattr(m, "styles", None)
+            if m.id in ringed or not isinstance(st, dict) \
+                    or "dash_graph_region" not in (getattr(m, "tags", None)
+                                                   or []):
+                continue
+            ring = str(st.get("outline") or "").split()
+            if ring and ring[-1].lower() != str(
+                    st.get("background-color") or "").strip().lower():
+                ringed.add(m.id)
+                boxes.append(m)
+    if not grids and not boxes:
         return []
-    return [CustomJS(name="dash_by_png", args={"grids": grids},
+    return [CustomJS(name="dash_by_png",
+                     args={"grids": grids, "boxes": boxes},
                      code=_DASH_BY_PNG_JS)]
 
 
