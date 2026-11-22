@@ -157,8 +157,8 @@ _RULED_BATCH_FILES = (
 
 class TestTheBatchTier:
     """test_mode_parity.py and the files WP-50 50-03 moved
-    (``_RULED_BATCH_FILES``) run at batch ends and at release (make
-    test-all, make test-batch, make release), not in the default
+    (``_RULED_BATCH_FILES``) run at release (make test-batch, make
+    release; make test-all until 22nov2026), not in the default
     whole-suite run (make test)."""
 
     @pytest.mark.parametrize("args", [[], ["test/"], [_ROOT]])

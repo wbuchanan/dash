@@ -1,10 +1,15 @@
 #!/bin/sh
-# Run the batch-end test suite -- pytest with its batch tier
-# (test_mode_parity.py and the files test/test_test_tiers.py lists), then
-# the notebook tier (make test-notebook: one process under .venv-notebook's
-# Python, WP-51), then the certification scripts -- never using
-# more than DASH_MAX_WORKERS (8) workers at once:
-# PYTEST_WORKERS pytest workers (default 8), then DASH_CERT_SESSIONS Stata
+# Run the batch-end test suite -- pytest's default tier under the
+# development interpreter, then the notebook tier (make test-notebook: one
+# process under .venv-notebook's Python, WP-51) less its front-end check,
+# then the certification scripts' default tier -- never using more than
+# DASH_MAX_WORKERS (8) workers at once.  Since 22nov2026, when it took
+# 1,255 s against the five-minute target, the batch tier (make test-batch:
+# test_mode_parity.py and the files test/test_test_tiers.py lists),
+# test_notebook_frontends.py (one module fixture of about 87 s:
+# JupyterLab's and Notebook 7's front-end check) and the closed work
+# packages' truth scripts (make cert-release) run at release (make
+# release), not here.  Workers: PYTEST_WORKERS pytest workers (default 8), then DASH_CERT_SESSIONS Stata
 # sessions (default 8 since 11nov2026; 3 before, 717 s against 353 s).
 # They run one after the other: run side by side (measured 07oct2026, 6 + 2
 # workers) pytest's serve tests and the certification scripts that serve on
@@ -38,9 +43,11 @@ if [ "$pw" -gt "$max" ] || [ "$cs" -gt "$max" ]; then
     exit 2
 fi
 durs="--durations=0 --durations-min=1"
-pytest_cmd="DASH_SUITE_TIMING=<log folder>/pytest_timing.json DASH_STRICT=1 DASH_BASELINE=dev DASH_TEST_TIER=batch FULL_SUITE_RERUN=1 $PYTHON -m pytest test/ -q -p no:cacheprovider -n $pw $durs"
+# The notebook tier's files left to make test-notebook and make release.
+nb_release_only="--ignore=test/test_notebook_frontends.py"
+pytest_cmd="DASH_SUITE_TIMING=<log folder>/pytest_timing.json DASH_STRICT=1 DASH_BASELINE=dev DASH_TEST_TIER=default FULL_SUITE_RERUN=1 $PYTHON -m pytest test/ -q -p no:cacheprovider -n $pw $durs"
 cert_cmd="DASH_CERT_SESSIONS=$cs sh scripts/run_cert_suite.sh"
-nb_cmd="make test-notebook PYTHON=$PYTHON PYTEST_ARGS=\"$durs\""
+nb_cmd="make test-notebook PYTHON=$PYTHON PYTEST_ARGS=\"$durs $nb_release_only\""
 if [ "${DRY_RUN:-}" = 1 ]; then
     echo "pytest: $pytest_cmd"
     echo "notebook: $nb_cmd"
@@ -55,12 +62,12 @@ out="$(mktemp -d "${TMPDIR:-/tmp}/dash_all_tests.XXXXXX")" || exit 1
 cd "$REPO" || exit 2
 start=$(date +%s)
 t0=$(date +%s)
-DASH_SUITE_TIMING="$out/pytest_timing.json" DASH_STRICT=1 DASH_BASELINE=dev DASH_TEST_TIER=batch FULL_SUITE_RERUN=1 "$PYTHON" -m pytest test/ -q -p no:cacheprovider -n "$pw" $durs > "$out/pytest.log" 2>&1
+DASH_SUITE_TIMING="$out/pytest_timing.json" DASH_STRICT=1 DASH_BASELINE=dev DASH_TEST_TIER=default FULL_SUITE_RERUN=1 "$PYTHON" -m pytest test/ -q -p no:cacheprovider -n "$pw" $durs > "$out/pytest.log" 2>&1
 echo "rc=$? wall=$(( $(date +%s) - t0 ))" > "$out/pytest.rc"
 # WP-51 (PD-51.9): the notebook tier, alone, in one process.
 t0=$(date +%s)
 # Its slow test phases are listed too, for gate_timing.py (WP-51 Q-5).
-make -C "$REPO" test-notebook PYTHON="$PYTHON" PYTEST_ARGS="$durs" > "$out/notebook.log" 2>&1
+make -C "$REPO" test-notebook PYTHON="$PYTHON" PYTEST_ARGS="$durs $nb_release_only" > "$out/notebook.log" 2>&1
 echo "rc=$? wall=$(( $(date +%s) - t0 ))" > "$out/notebook.rc"
 t0=$(date +%s)
 DASH_CERT_SESSIONS="$cs" PYTHON="$PYTHON" sh scripts/run_cert_suite.sh > "$out/cert.log" 2>&1

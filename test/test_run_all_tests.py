@@ -24,9 +24,15 @@ class TestTheWorkerBudget:
         assert r.returncode == 0, r.stdout + r.stderr
         assert "-n 8" in r.stdout
         assert "DASH_CERT_SESSIONS=8" in r.stdout
-        # The batch-end suite keeps the batch tier (test_mode_parity.py
-        # and the files test_test_tiers.py lists).
-        assert "DASH_TEST_TIER=batch" in r.stdout
+        # Flipped (22nov2026, the suite took 1,255 s against five
+        # minutes): the batch tier (test_mode_parity.py and the files
+        # test_test_tiers.py lists) is make test-batch's and make
+        # release's; the pytest leg runs the default tier, whatever the
+        # caller's DASH_TEST_TIER.
+        # old -> new: "DASH_TEST_TIER=batch" -> "DASH_TEST_TIER=default"
+        assert "DASH_TEST_TIER=default" in r.stdout
+        assert "DASH_TEST_TIER=batch" not in _dry(
+            DASH_TEST_TIER="batch").stdout
 
     def test_more_than_eight_pytest_workers_is_refused_and_runs_nothing(self):
         r = _dry(PYTEST_WORKERS="9")
@@ -75,9 +81,11 @@ class TestTheWiring:
         assert lines[1].startswith("notebook: make test-notebook PYTHON=")
         # Flipped (WP-51 Q-5): the leg lists its slow test phases too.
         # old -> new: "notebook: make test-notebook PYTHON=/x/python3.14"
+        # Flipped (22nov2026): less test_notebook_frontends.py.
         assert _dry(PYTHON="/x/python3.14").stdout.splitlines()[1] \
             == ('notebook: make test-notebook PYTHON=/x/python3.14 '
-                'PYTEST_ARGS="--durations=0 --durations-min=1"')
+                'PYTEST_ARGS="--durations=0 --durations-min=1 '
+                '--ignore=test/test_notebook_frontends.py"')
         with open(SCRIPT, encoding="utf-8") as fh:
             sh = fh.read()
         leg = 'make -C "$REPO" test-notebook PYTHON="$PYTHON"'
@@ -103,11 +111,32 @@ class TestTheTiming:
         for scripts/gate_timing.py to rank."""
         line = _dry().stdout.splitlines()[1]
         assert line.startswith("notebook: make test-notebook PYTHON=")
-        assert 'PYTEST_ARGS="--durations=0 --durations-min=1"' in line
+        assert 'PYTEST_ARGS="--durations=0 --durations-min=1 ' in line
         with open(SCRIPT, encoding="utf-8") as fh:
             sh = fh.read()
         assert ('make -C "$REPO" test-notebook PYTHON="$PYTHON" '
-                'PYTEST_ARGS="$durs"') in sh
+                'PYTEST_ARGS="$durs $nb_release_only"') in sh
+
+
+class TestWhatIsLeftToRelease:
+    """22nov2026 (the suite took 1,255 s against five minutes): the notebook
+    tier's front-end check, about 87 s, runs at make test-notebook and make
+    release, not in the batch-end suite."""
+
+    def test_the_notebook_leg_leaves_the_front_end_check_to_release(self):
+        with open(SCRIPT, encoding="utf-8") as fh:
+            sh = fh.read()
+        assert ('nb_release_only="--ignore=test/test_notebook_frontends.py"'
+                in sh)
+        assert os.path.exists(os.path.join(ROOT, "test",
+                                           "test_notebook_frontends.py"))
+        with open(os.path.join(ROOT, "Makefile"), encoding="utf-8") as fh:
+            mk = fh.read()
+        recipe = mk.split("\ntest-notebook:", 1)[1].split("\n\n", 1)[0]
+        assert "--ignore" not in recipe
+        release = [ln for ln in mk.splitlines()
+                   if ln.startswith("release:") and "=" not in ln]
+        assert release and "test-notebook" in release[0].split()
 
     def test_pytest_writes_every_tests_time(self):
         """Phases under a second hold most of the suite's time (02nov2026:

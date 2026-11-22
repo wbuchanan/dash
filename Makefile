@@ -26,9 +26,9 @@ help:
 	@echo "make test      pytest under Stata's Python, strict"
 	@echo "make test-dev  pytest under the development interpreter ($(PYTHON)), strict"
 	@echo "make test-release  the release tier, the tests marked release, which make test and make test-dev leave out"
-	@echo "make test-batch  the batch tier (test_mode_parity.py and the files test/test_test_tiers.py lists), which make test and make test-dev leave out"
+	@echo "make test-batch  the batch tier (test_mode_parity.py and the files test/test_test_tiers.py lists), which make test, make test-dev and make test-all leave out"
 	@echo "make test-notebook  the notebook tier (tests marked notebook or notebook_e2e) under .venv-notebook's Python, one process; refuses a missing environment or one built on another Python (NB_PY=<path> names it from a worktree)"
-	@echo "make test-all  the batch-end suite: pytest with the batch tier, then the certification scripts, never more than 8 workers at once (PYTEST_WORKERS, default 8; DASH_CERT_SESSIONS, default 8)"
+	@echo "make test-all  the batch-end suite: pytest's default tier under the development interpreter, the notebook tier less test_notebook_frontends.py, then the certification scripts' default tier, never more than 8 workers at once (PYTEST_WORKERS, default 8; DASH_CERT_SESSIONS, default 8); make release runs what it leaves out"
 	@echo "make test-floor  one floor-matrix leg, run by hand (not part of make gate): FLOOR_VENV=<dir> FLOOR_BASELINE=<name>"
 	@echo "make cert      the certification suite, through the console binary, as DASH_CERT_SESSIONS (default 3, 1 to 8) sessions side by side; DASH_CERT_REMEASURE=1 asks twoway again (release)"
 	@echo "make cert-release  the certification suite's release tier alone: the closed work packages' truth scripts (test_wp29_truth to test_wp51_truth), which make cert and make test-all leave out"
@@ -76,7 +76,8 @@ test-release:
 
 # The batch tier: test_mode_parity.py and the files test/test_test_tiers.py
 # lists (moved by WP-50 50-03), which a run of the whole suite leaves out
-# (test/conftest.py).  make test-all and make release run it.
+# (test/conftest.py).  make release runs it; make test-all did until
+# 22nov2026, when the batch-end suite took 1,255 s against five minutes.
 test-batch:
 	@echo "pytest's batch tier under the development interpreter: $(PYTHON)"
 	@DASH_STRICT=1 DASH_BASELINE=dev DASH_TEST_TIER=batch $(PYTHON) -m pytest test/ -m batch $(PYTEST_ARGS)
@@ -88,7 +89,8 @@ test-batch:
 # environment or one built on another Python.  One process: the
 # end-to-end tests hold one Stata slot.  A worktree has no .venv-notebook:
 # pass NB_PY=<main checkout>/.venv-notebook/bin/python.  make test-all
-# runs it after its pytest leg.  Unlike the other targets it keeps pytest's
+# runs it after its pytest leg, less test_notebook_frontends.py (22nov2026),
+# which make release runs here with the rest.  Unlike the other targets it keeps pytest's
 # cache on, in a folder of its own, so the names of its last failures
 # survive the run (F-5, 20nov2026): rerun them with PYTEST_ARGS=--lf.
 NB_PY := $(CURDIR)/.venv-notebook/bin/python
@@ -97,8 +99,9 @@ test-notebook:
 	echo "pytest's notebook tier under $$py"; \
 	DASH_NOTEBOOK=1 DASH_STRICT=1 DASH_BASELINE=stata "$$py" -m pytest test/ -m "notebook or notebook_e2e" -n 0 -o cache_dir=.pytest_cache_notebook $(subst -p no:cacheprovider,,$(PYTEST_ARGS))
 
-# The batch-end suite in one command: pytest under the development
-# interpreter with the batch tier, then the certification scripts, never
+# The batch-end suite in one command: pytest's default tier under the
+# development interpreter, the notebook tier less its front-end check, then
+# the certification scripts' default tier, never
 # on more than eight workers at once (scripts/run_all_tests.sh refuses
 # more).  Run at the end of every batch of work and before a release.
 test-all:

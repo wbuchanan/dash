@@ -11,7 +11,7 @@ probe from the saved comparison:
   node still fails once, naming every differing probe of its group.
 
 * **The served subset.**  A served build costs several times a saved one.
-  The batch-end gate (``DASH_TEST_TIER=batch``, make test-all) and the fast
+  The batch tier (``DASH_TEST_TIER=batch``, make test-batch) and the fast
   default (make test) check a deterministic representative subset of each
   heavy served comparison; ``representative`` states the rule.  The served
   groups of the other probes carry ``pytest.mark.release``, so a run of the

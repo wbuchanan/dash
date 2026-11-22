@@ -55,7 +55,7 @@ from dash_render import ServerAppBuilder
 from conftest import make_spec, make_data_json
 from serve_token_probe import TEST_TOKEN
 
-# WP-50 50-03: the batch tier, run at batch ends (make test-all), ruled 13nov2026 at 50-01-04.
+# WP-50 50-03: the batch tier (make test-batch, make release; make test-all until 22nov2026), ruled 13nov2026 at 50-01-04.
 pytestmark = [pytest.mark.serve, pytest.mark.batch]
 
 
