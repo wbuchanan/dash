@@ -316,12 +316,14 @@ class TestTheCommittedPairs:
 
     # old -> new: 3 -> 19: the 16 pairs of the 10 entries fixed by D80
     # batch 17 (22nov2026), redrawn on the merged head.
+    # old -> new: 19 -> 20: pcarrow-mstyle-ci, fixed by D80 batch 18.
     @pytest.mark.parametrize("pair", [
         "y2-room-stcolor", "y2-left-legend-cut", "pcarrow-msize-1e400",
         "png-outline", "y2-title-1", "y2-title-2", "legend-pos-1e400",
         "legend-pos-1e308", "legend-box-height", "msize-1e300",
         "key-below-s2color", "key-below-stcolor", "key-left-s2color",
         "key-left-stcolor", "title-height-box", "economist-span",
-        "arrowhead-outline", "arrowhead-outline-5in", "contourline-clwidths"])
+        "arrowhead-outline", "arrowhead-outline-5in", "contourline-clwidths",
+        "pcarrow-mstyle-ci"])
     def test_the_closed_pairs_cannot_be_seen(self, pair):
         assert self._rows()[pair]["verdict"] == "cannot be seen (D89)"

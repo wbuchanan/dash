@@ -27,8 +27,8 @@
 | [arrowhead-outline](arrowhead-outline.png) | A filled arrowhead's outline is drawn half outside the head; twoway strokes it inside | arrowhead: edges move up to 2 px; the centre 0.9% of the graph, the size 0.0%; arrowhead ink: dash's ink is 1.04 times twoway's, its stroke about +0.0 px | cannot be seen (D89) |
 | [arrowhead-outline-5in](arrowhead-outline-5in.png) | A filled arrowhead's outline is drawn half outside the head; twoway strokes it inside (xsize(5) ysize(5)) | arrowhead: edges move up to 5 px; the centre 1.0% of the graph, the size 0.0%; arrowhead ink: dash's ink is 1.01 times twoway's, its stroke about -0.0 px | cannot be seen (D89) |
 | [contourline-clwidths](contourline-clwidths.png) | contourline's clwidths(*2) under colorlines or ccolors() draws half twoway's width | *2 lines: dash's ink is 0.97 times twoway's, its stroke about -0.1 px | cannot be seen (D89) |
-| [cmissing-notes](cmissing-notes.png) | cmissing(bogus bogus) refused on two y prints 8 notes before its message; twoway prints each y's 10 | r(101) against r(101); 11 against 9 lines | no drawn difference |
-| [pcarrow-mstyle-ci](pcarrow-mstyle-ci.png) | pcarrow mstyle(ci) draws open heads where twoway draws none | arrowheads: twoway draws none; the other's is 9 x 204 px; arrowhead ink: twoway draws none; the other's is 9 x 204 px | can be seen |
+| [cmissing-notes](cmissing-notes.png) | cmissing(bogus bogus) refused on two y prints 8 notes before its message; twoway prints each y's 10 | r(101) against r(101); 11 against 11 lines | no difference |
+| [pcarrow-mstyle-ci](pcarrow-mstyle-ci.png) | pcarrow mstyle(ci) draws open heads where twoway draws none | arrowheads: neither draws it; arrowhead ink: neither draws it | cannot be seen (D89) |
 
-The pictures of the 10 entries fixed on 22nov2026 (D80 batch 17), as they were filed, are in [before/](before/).
+The pictures of the 11 entries fixed on 22nov2026 (D80 batches 17 and 18), as they were filed, are in [before/](before/).
 In key-below-s2color and key-below-stcolor only the plot region is measured: the measuring script stretches the colour key's column across the graph, so the key itself is drawn further right in the picture than the page draws it.

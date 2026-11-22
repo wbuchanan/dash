@@ -1605,6 +1605,8 @@
     "(note:  named style bogus not found in class yxtype, default attributes used)",
     "(note:  yxtype not found in scheme, default attributes used)",
     "(note:  named style bogus not found in class connectstyle, default attributes used)",
+    "(note:  named style bogus not found in class yesno, default attributes used)",
+    "(note:  yesno not found in scheme, default attributes used)",
     " not allowed"
    ]
   },
@@ -1613,12 +1615,12 @@
    "twoway_rc": 101,
    "dash_rc": 101,
    "twoway_lines": 11,
-   "dash_lines": 9,
+   "dash_lines": 11,
    "only_twoway": [],
    "only_dash": [],
-   "same": false
+   "same": true
   },
-  "verdict": "no drawn difference",
+  "verdict": "no difference",
   "picture": "cmissing-notes.png"
  },
  {
@@ -1640,40 +1642,30 @@
   "keys": [
    {
     "twoway_box": null,
-    "dash_box": [
-     84,
-     134,
-     93,
-     338
-    ],
+    "dash_box": null,
     "twoway_ink": 0,
-    "dash_ink": 101,
+    "dash_ink": 0,
     "measure": "box",
     "missing": "twoway",
-    "seen": true,
-    "why": "twoway draws none; the other's is 9 x 204 px",
+    "seen": false,
+    "why": "neither draws it",
     "name": "arrowheads"
    },
    {
     "twoway_box": null,
-    "dash_box": [
-     84,
-     134,
-     93,
-     338
-    ],
+    "dash_box": null,
     "twoway_ink": 0,
-    "dash_ink": 101,
+    "dash_ink": 0,
     "measure": "ink",
     "twoway_width": null,
-    "dash_width": 4.28,
+    "dash_width": null,
     "missing": "twoway",
-    "seen": true,
-    "why": "twoway draws none; the other's is 9 x 204 px",
+    "seen": false,
+    "why": "neither draws it",
     "name": "arrowhead ink"
    }
   ],
-  "verdict": "can be seen",
+  "verdict": "cannot be seen (D89)",
   "picture": "pcarrow-mstyle-ci.png"
  }
 ]
