@@ -1617,6 +1617,22 @@ and now matches Stata.
   checked as far as it was measured; a graph given `name()` prints its
   drawn notes when the dashboard is built.  Resource limits is now item 34.
 
+### The project site (23nov2026)
+
+- Every page of the GitHub Pages site has one bar with the same links:
+  dash, Gallery, Guide, Install, Documentation and GitHub.  The guide's bar
+  lacked Install and Documentation, and the gallery's pages had no bar.
+- The bar's Gallery entry opens a menu (with no script) that leads straight
+  to the gallery's front page or to any plot type's comparison page.
+- The gallery's pages take the site's style, light or dark: a heading and
+  lead naming the plot type, count, date and commit, a key to the orange
+  (twoway) and blue (dash) panels, links between a plot type's parts, dash's
+  graphs on a white canvas, and the site's footer.  The front page shows the
+  plot types on a grid of four columns in the menu's order.
+  `scripts/pages_index.py --gallery docs/gallery` puts a changed bar on the
+  built pages without rebuilding them.
+- The gallery is rebuilt from a new corpus run on the current dash.
+
 ### New in WP-51
 
 Twoway graphs in Jupyter notebooks, drawn by dash, following a suggestion by Phil Schumm.

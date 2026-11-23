@@ -140,3 +140,79 @@ class TestInChrome:
                 for i in (2, 3):
                     assert abs(tw["inner"][i] - da["inner"][i]) <= 0.02 * tw["inner"][i], \
                         (row["id"], tw["inner"], da["inner"])
+
+
+_CHROME_JS = r"""
+JSON.stringify((() => {
+  const box = (el) => { if (!el) return null; const b = el.getBoundingClientRect();
+                        return [b.left, b.top, b.width, b.height]; };
+  const menu = document.querySelector('.menu');
+  const panel = document.querySelector('.menu-panel');
+  const link = panel ? panel.querySelector('li a') : null;
+  let onTop = null;
+  if (link && menu.open) {
+    const b = link.getBoundingClientRect();
+    onTop = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2) === link;
+  }
+  const canvas = document.querySelector('.canvas');
+  return {open: !!(menu && menu.open), panel: panel && menu.open ? box(panel) : null,
+          links: panel ? panel.querySelectorAll('a').length : 0, onTop: onTop,
+          bar: box(document.querySelector('header.bar')),
+          h1: (document.querySelector('main .hero h1') || {}).textContent || null,
+          canvas: box(canvas),
+          canvasBg: canvas ? getComputedStyle(canvas).backgroundColor : null,
+          root: canvas ? !!canvas.querySelector('[data-root-id]') : false};
+})())
+"""
+
+
+class TestInTheSitesChrome:
+
+    def test_the_menu_opens_above_the_graphs_and_the_panels_keep_their_sizes(self):
+        """23nov2026: a gallery page in the site's chrome (pages_index.dress):
+        the bar above the heading, dash's graphs on a white canvas, the
+        Gallery menu opening without a script over the graphs, the page
+        under dash's policy with no violation, and the panels as before."""
+        from scripts import pages_index as pi
+        menu = pi.gallery_pages(["line", "scatter", "scatter-2"])
+        meta = {"generated": "23nov2026", "dash_commit": "0" * 40}
+        title, lead, hero = gallery.page_hero("scatter", ["scatter", "scatter-2"], 3, meta)
+        with tempfile.TemporaryDirectory(prefix="dash_gallery_chrome_") as tmp:
+            # Built with no title(), as write_page builds the gallery's pages.
+            rows, kinds = _panel_rows()
+            path = os.path.join(tmp, "scatter.html")
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(gallery_page_html(rows, kinds, title=""))
+            assert gallery.panel_page(path, rows, kinds) == 6
+            with open(path, encoding="utf-8") as fh:
+                text = fh.read()
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(pi.dress(text, title, lead, hero, "scatter", menu))
+            with _CspProbe(_url(path)) as p:
+                end = time.time() + 20
+                got = p.read(_PANELS_JS)
+                while not (len(got) == 6 and all(g["inner"] and g["inner"][2] > 100
+                                                  for g in got)) and time.time() < end:
+                    time.sleep(0.25)
+                    got = p.read(_PANELS_JS)
+                time.sleep(1.0)
+                got = p.read(_PANELS_JS)
+                closed = p.read(_CHROME_JS)
+                p._eval("document.querySelector('.menu summary').click()")
+                time.sleep(0.3)
+                opened = p.read(_CHROME_JS)
+                assert p.violations() == [], p.violations()
+                assert p.js_errors() == [], p.js_errors()
+        assert closed["open"] is False and closed["panel"] is None
+        assert closed["h1"] == title and closed["root"] is True
+        assert closed["canvasBg"] == "rgb(255, 255, 255)"
+        bar, canvas = closed["bar"], closed["canvas"]
+        assert bar[1] + bar[3] <= canvas[1], (bar, canvas)
+        assert opened["open"] is True and opened["onTop"] is True, opened
+        assert opened["links"] == 1 + len(menu)
+        assert opened["panel"][1] >= bar[1] + bar[3] - 1, (opened["panel"], bar)
+        assert [g["side"] for g in got] == ["twoway", "dash"] * 3, got
+        for k in range(3):
+            tw, da = got[2 * k], got[2 * k + 1]
+            assert abs(tw["panel"][2] - da["panel"][2]) <= 1, (tw, da)
+            assert all(g["panel"][1] >= canvas[1] for g in (tw, da)), (tw, canvas)

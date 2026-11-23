@@ -16,8 +16,12 @@ side then put in a frame of its own by panel_page ("Stata on twoway" above
 and the twoway command below, orange; "Stata on dash" and the dash command,
 blue; no verdict, which corpus.json and the README block keep); and
 index.html, whose panels link to the pages.  Each page is one `dash build'
-in its own Stata session through scripts/stata_slot.sh.  Every page is timed
-in headless Chrome.  Only when every page has built are the SVGs and pages
+in its own Stata session through scripts/stata_slot.sh, with no title():
+dress_pages then puts every page in the site's chrome (scripts/pages_index
+dress): the site's bar, whose Gallery menu lists every page, a heading and
+lead naming the plot type, count, date and commit, the key to the panels'
+colours, dash's graphs on a white canvas and the site's footer.  Every page
+is timed in headless Chrome.  Only when every page has built are the SVGs and pages
 moved into --gallery, corpus.json written there (every example compared; one
 twoway refuses is dropped from the comparison, DECISIONS D52) and, with
 --readme, the README block written between its markers.
@@ -50,6 +54,7 @@ import subprocess
 import time
 import urllib.parse
 
+from scripts import pages_index
 from scripts.corpus import dash_run, datasets, twoway_run
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -63,6 +68,12 @@ ROWS_PER_PART = 500
 #: Bytes a gallery file may hold (D78): GitHub refuses a file over 100 MB and
 #: warns over 50 MB; a 10 MB page loads in about 10 s.
 PAGE_BYTES_MAX = 10 * 1000 * 1000
+#: Columns of the front page's grid of plot types (write_index).
+INDEX_COLUMNS = 4
+#: Room each built page keeps under PAGE_BYTES_MAX for the site's chrome
+#: (dress_pages: the bar, its Gallery menu, the stylesheet, the heading and
+#: the footer, about 20 kB).
+CHROME_BYTES = 100 * 1000
 #: Plot types the gallery leaves out (D78).
 LEFT_OUT = ("contour",)
 #: Rounds of build_capped's re-splitting before it gives up.
@@ -382,7 +393,11 @@ def panel_page(path, rows, shown):
     try:
         docs = json.loads(html.unescape(m.group(2))) if m else None
         root = list(docs.values())[0]["roots"][0]
-        grid = [c for c in root["attributes"]["children"] if c.get("name") == "GridPlot"][0]
+        # With no title() (write_page), dash build's root is the grid itself;
+        # with one, a column of the title and the grid.
+        grid = root if root.get("name") == "GridPlot" else [
+            c for c in root["attributes"]["children"]
+            if isinstance(c, dict) and c.get("name") == "GridPlot"][0]
         cells = grid["attributes"]["children"]
     except (TypeError, ValueError, KeyError, IndexError, AttributeError):
         raise ValueError("gallery: %s holds no dash build grid" % name)
@@ -483,10 +498,10 @@ def write_page(page, rows, out_dir, page_dir, repo):
     # scheme(`c(scheme)'): each twoway example was drawn alone in the
     # session's scheme; without a page scheme, dash draws every graph that
     # names none in the first scheme() a graph on the page names.
+    # No title(): the page's heading is the site's (dress_pages).
     lines += ["file close _cap",
               'capture noisily dash build, saving("%s/%s.html") replace '
-              'title("dash beside twoway: %s") layout(`lay\') '
-              "scheme(`c(scheme)') nobrowser" % (out_dir, page, page),
+              "layout(`lay') scheme(`c(scheme)') nobrowser" % (out_dir, page),
               'display "##BUILD " _rc']
     with open(cap_path, "w", encoding="utf-8") as fh:
         fh.write("\n".join(caps) + "\n")
@@ -562,23 +577,28 @@ def _sha7(meta):
     return (meta.get("dash_commit") or "")[:7]
 
 
-def write_index(page_rows, shown, out_dir, index_dir, repo, meta):
-    """Write the index page's do-file (one linked panel per page) and captions; its path."""
+def write_index(page_rows, shown, out_dir, index_dir, repo):
+    """Write the index page's do-file (one linked panel per page, in the
+    Gallery menu's order: by plot type, each one's parts in order) and
+    captions; its path."""
     os.makedirs(index_dir, exist_ok=True)
     cap_path = os.path.join(index_dir, "captions.txt")
     lines = _header(repo) + ['file open _cap using "%s", read text' % cap_path]
-    caps, total = [], 0
+    caps = []
     by_type = {}
     for page in page_rows:
         by_type.setdefault(page.split("-")[0], []).append(page)
-    for k, (page, rows) in enumerate(page_rows.items(), 1):
+    order = [p for p, _label in pages_index.gallery_pages(list(page_rows))]
+    for k, page in enumerate(order, 1):
+        rows = page_rows[page]
         pt = page.split("-")[0]
         live = [r for r in rows if shown.get(r["id"]) == "live"]
         first = (live or rows)[0]
-        n, total = len(rows), total + len(rows)
+        n = len(rows)
         parts = by_type[pt]
-        cap = ("%s: %d examples" % (pt, n) if len(parts) == 1 else
-               "%s (part %d of %d): %d examples" % (pt, parts.index(page) + 1, len(parts), n))
+        count = "%d example%s" % (n, "" if n == 1 else "s")
+        cap = ("%s: %s" % (pt, count) if len(parts) == 1 else
+               "%s (part %d of %d): %s" % (pt, parts.index(page) + 1, len(parts), count))
         alt = "twoway %s: opens %s.html" % (pt, page)
         for t in (cap, alt):
             if not stata_terms_only(t):
@@ -589,12 +609,15 @@ def write_index(page_rows, shown, out_dir, index_dir, repo, meta):
                   "caption(`\"`macval(cap)'\"') alt(`\"`macval(alt)'\"') link(\"%s.html\")"
                   % (out_dir, first["id"], k, page),
                   "local rc = _rc", 'display "##IMAGE %s `rc\'"' % page]
-    caps.append("%d examples twoway draws, drawn on %s at dash commit %s"
-                % (total, meta.get("generated"), _sha7(meta)))
-    lines += ["file read _cap sub", "file close _cap",
-              'capture noisily dash build, saving("%s/index.html") replace '
-              'title("dash beside twoway") subtitle(`"`macval(sub)\'"\') layout(auto) '
-              "nobrowser" % out_dir,
+    # No title() or subtitle(): the page's heading and lead are the site's
+    # (dress_pages), which name the count, date and commit.  A grid of
+    # INDEX_COLUMNS: layout(auto) gave every picture a row of its own, as
+    # one is over three times as wide as it is tall; the grid stacks into
+    # one column on a narrow window (help dash, At phone width).
+    rows_n = -(-len(order) // INDEX_COLUMNS)
+    lines += ["file close _cap",
+              'capture noisily dash build, saving("%s/index.html") replace layout(%d %d) '
+              "nobrowser" % (out_dir, rows_n, INDEX_COLUMNS),
               'display "##BUILD " _rc']
     with open(cap_path, "w", encoding="utf-8") as fh:
         fh.write("\n".join(caps) + "\n")
@@ -602,6 +625,82 @@ def write_index(page_rows, shown, out_dir, index_dir, repo, meta):
     with open(path, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
     return path
+
+
+# ---- the site's chrome ----------------------------------------------------------
+
+#: The key under each page's heading: the colours of PANEL_COLOURS, drawn by
+#: the site's stylesheet (.swatch.twoway, .swatch.dash).
+_KEY_HTML = ('<ul class="key" aria-label="Key">'
+             '<li><span class="swatch twoway"></span>Stata on twoway: Stata\'s own graph</li>'
+             '<li><span class="swatch dash"></span>Stata on dash: the live dash graph '
+             "of the same command</li></ul>")
+
+
+def _drawn(meta):
+    return "Drawn on %s at dash commit %s." % (meta.get("generated"), _sha7(meta))
+
+
+def page_hero(page, parts, n, meta):
+    """(title, lead, hero HTML) of the comparison page *page*, one of its
+    plot type's *parts* (page names in order), holding *n* examples: its
+    heading, a lead naming the count, date and commit, the key to its
+    panels' colours and, for a plot type built in parts, a link to each."""
+    pt = page.split("-")[0]
+    k = parts.index(page) + 1
+    title = "twoway %s beside dash" % pt + (
+        ", part %d of %d" % (k, len(parts)) if len(parts) > 1 else "")
+    lead = ("%d example%s of twoway %s: each row puts Stata's twoway graph beside the "
+            "live graph dash draws from the same command. %s"
+            % (n, "" if n == 1 else "s", pt, _drawn(meta)))
+    hero = ['<section class="hero">', "<h1>%s</h1>" % html.escape(title, quote=False),
+            '<p class="lead">%s</p>' % html.escape(lead, quote=False), _KEY_HTML]
+    if len(parts) > 1:
+        hero += ['<nav class="parts" aria-label="Parts of twoway %s">' % pt,
+                 "<span>Parts:</span>"]
+        hero += ['<a href="%s.html"%s>%d</a>' % (p, ' aria-current="page"' if p == page
+                                                 else "", j)
+                 for j, p in enumerate(parts, 1)]
+        hero.append("</nav>")
+    hero.append("</section>")
+    return title, lead, "\n".join(hero)
+
+
+def index_hero(page_rows, meta):
+    """(title, lead, hero HTML) of the gallery's front page."""
+    total = sum(len(r) for r in page_rows.values())
+    types = len({p.split("-")[0] for p in page_rows})
+    title = "dash beside twoway: the gallery"
+    lead = ("%d examples Stata's twoway draws, one page for each of %d plot types: each "
+            "puts twoway's graph beside the live graph dash draws from the same command. "
+            "Choose a plot type below or from the Gallery menu. %s"
+            % (total, types, _drawn(meta)))
+    hero = ['<section class="hero">', "<h1>%s</h1>" % html.escape(title, quote=False),
+            '<p class="lead">%s</p>' % html.escape(lead, quote=False), _KEY_HTML,
+            "</section>"]
+    return title, lead, "\n".join(hero)
+
+
+def dress_pages(page_rows, out_dir, meta):
+    """Put each built page in <out_dir> and the front page in the site's
+    chrome (scripts/pages_index.dress): the bar with the Gallery menu
+    listing every page, the page's heading (page_hero, index_hero) above
+    dash's graphs on a white canvas, and the footer."""
+    menu = pages_index.gallery_pages(list(page_rows))
+    by_type = {}
+    for p in page_rows:
+        by_type.setdefault(p.split("-")[0], []).append(p)
+    todo = [(p, page_hero(p, by_type[p.split("-")[0]], len(r), meta))
+            for p, r in page_rows.items()]
+    todo.append(("index", index_hero(page_rows, meta)))
+    for p, (title, lead, hero) in todo:
+        path = os.path.join(out_dir, p + ".html")
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+        text = pages_index.dress(text, title, lead, hero,
+                                 "gallery" if p == "index" else p, menu)
+        with open(path, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(text)
 
 
 # ---- files --------------------------------------------------------------------
@@ -900,19 +999,25 @@ def main(argv=None):
                                REPO)[1]
             shown.update({i: (k, page) for i, k in kinds.items()})
     else:
-        page_rows, built = build_capped(page_rows, run_dir, out_dir, REPO, a.jobs, cache)
+        page_rows, built = build_capped(page_rows, run_dir, out_dir, REPO, a.jobs, cache,
+                                        cap=PAGE_BYTES_MAX - CHROME_BYTES)
         flat = {}
         for page, b in built.items():
             flat.update(b["shown"])
             shown.update({i: (k, page) for i, k in b["shown"].items()})
         idx = os.path.join(run_dir, "gallery", "_index")
-        write_index(page_rows, flat, out_dir, idx, REPO, meta)
+        write_index(page_rows, flat, out_dir, idx, REPO)
         parsed = run_page(idx)
         if parsed["build"] != 0:
             raise _failed("index", parsed)
         if os.path.getsize(os.path.join(out_dir, "index.html")) > PAGE_BYTES_MAX:
             raise RuntimeError("gallery: index.html is over %d bytes" % PAGE_BYTES_MAX)
         print("gallery: index.html built (%d pages)" % len(page_rows))
+        dress_pages(page_rows, out_dir, meta)
+        for p in list(page_rows) + ["index"]:
+            if os.path.getsize(os.path.join(out_dir, p + ".html")) > PAGE_BYTES_MAX:
+                raise RuntimeError("gallery: %s.html is over %d bytes in the site's chrome"
+                                   % (p, PAGE_BYTES_MAX))
         files = [os.path.join(out_dir, p + ".html") for p in page_rows]
         load_s = measure_load(files + [os.path.join(out_dir, "index.html")])
     meta.update(pages=list(page_rows), load_s=load_s)

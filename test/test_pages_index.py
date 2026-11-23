@@ -232,6 +232,201 @@ def test_page_refuses_a_readme_without_a_title_and_lead():
             pi.page(md)
 
 
+def test_page_refuses_a_readme_without_the_sections_the_bar_opens():
+    """Every page's bar opens the landing page's Install and Documentation
+    sections, so a README without them would publish broken links."""
+    with pytest.raises(ValueError, match="#documentation"):
+        pi.page(_MD.split("## Documentation")[0])
+
+
+# ---- the site's one bar -----------------------------------------------------
+
+_NAMES = ["scatter-3", "line", "scatter", "area", "scatter-2"]
+
+
+def test_gallery_pages_orders_by_type_and_names_parts():
+    assert pi.gallery_pages(_NAMES) == [
+        ("area", "area"), ("line", "line"), ("scatter", "scatter (part 1 of 3)"),
+        ("scatter-2", "scatter (part 2 of 3)"), ("scatter-3", "scatter (part 3 of 3)")]
+    assert pi.gallery_pages([]) == []
+    # Parts sort by number, not as text.
+    names = ["bar"] + ["bar-%d" % k for k in range(2, 12)]
+    assert [n for n, _ in pi.gallery_pages(names[::-1])] == names
+
+
+@pytest.mark.parametrize("name", ["Scatter", "scatter-1", "scatter-", "a b", "x.html", ""])
+def test_gallery_pages_refuses_a_name_that_is_not_a_page(name):
+    with pytest.raises(ValueError, match="gallery page"):
+        pi.gallery_pages([name])
+
+
+def test_read_gallery_pages_reads_corpus_json(tmp_path):
+    assert pi.read_gallery_pages(str(tmp_path)) == []
+    (tmp_path / "corpus.json").write_text(
+        '{"_meta": {"pages": ["line", "area"]}, "examples": []}', encoding="utf-8")
+    assert pi.read_gallery_pages(str(tmp_path)) == [("area", "area"), ("line", "line")]
+
+
+def _site_paths(nav, where):
+    """The bar's links as paths from the site's root, read from a page in
+    the folder *where* ("" or "gallery/" or "guide/")."""
+    out = []
+    for href in re.findall(r'href="([^"]+)"', nav):
+        if href.startswith("https://"):
+            out.append(href)
+            continue
+        path = where + href
+        while "../" in path:
+            path = re.sub(r"[^/]+/\.\./", "", path, count=1)
+        out.append("/" + (path[2:] if path.startswith("./") else path))
+    return out
+
+
+def test_nav_html_is_the_same_bar_on_every_page():
+    """Requirement 1 (23nov2026): every page's bar holds the same links, so
+    a reader can move between any two pages."""
+    pages = pi.gallery_pages(_NAMES)
+    bars = {"home": ("", pi.nav_html(0, "home", pages)),
+            "guide": ("guide/", pi.nav_html(1, "guide", pages)),
+            "gallery": ("gallery/", pi.nav_html(1, "gallery", pages)),
+            "scatter-2": ("gallery/", pi.nav_html(1, "scatter-2", pages))}
+    want = ["/", "/gallery/", "/gallery/area.html", "/gallery/line.html",
+            "/gallery/scatter.html", "/gallery/scatter-2.html", "/gallery/scatter-3.html",
+            "/guide/", "/#installation", "/#documentation",
+            "https://github.com/wbuchanan/dash"]
+    for current, (where, bar) in bars.items():
+        assert _site_paths(bar, where) == want, current
+        marked = re.findall(r'<a href="([^"]+)" aria-current="page">', bar)
+        assert marked == {"home": [], "guide": ["../guide/"], "gallery": ["../gallery/"],
+                          "scatter-2": ["../gallery/scatter-2.html"]}[current], current
+        assert ('<summary class="current">' in bar) == (current in ("gallery", "scatter-2"))
+
+
+def test_nav_html_menu_holds_the_overview_then_every_page():
+    """Requirement 2: the Gallery entry opens a menu leading straight to each
+    comparison page, with no script (a <details> disclosure)."""
+    bar = pi.nav_html(0, "home", pi.gallery_pages(_NAMES))
+    menu = bar.split('<details class="menu">', 1)[1].split("</details>", 1)[0]
+    assert menu.startswith("\n<summary>Gallery</summary>")
+    assert '<p class="overview"><a href="gallery/">Gallery overview: every plot type</a></p>' \
+        in menu
+    items = re.findall(r'<li><a href="([^"]+)">([^<]+)</a></li>', menu)
+    assert items == [("gallery/area.html", "area"), ("gallery/line.html", "line"),
+                     ("gallery/scatter.html", "scatter (part 1 of 3)"),
+                     ("gallery/scatter-2.html", "scatter (part 2 of 3)"),
+                     ("gallery/scatter-3.html", "scatter (part 3 of 3)")]
+    assert "<script" not in bar.lower()
+
+
+def test_footer_html_links_home_gallery_guide_and_github():
+    assert pi.footer_html(1, "A note.") == (
+        '<footer><div>A note. <a href="../">Home</a> &middot; <a href="../gallery/">'
+        'Gallery</a> &middot; <a href="../guide/">Guide</a> &middot; '
+        '<a href="https://github.com/wbuchanan/dash">Source and issues on GitHub</a>'
+        "</div></footer>")
+    assert '<a href="./">Home</a>' in pi.footer_html(0, "")
+
+
+def test_the_landing_page_and_guide_list_the_gallery_pages():
+    pages = pi.gallery_pages(_NAMES)
+    assert pi.nav_html(0, "home", pages) in pi.page(_MD, pages)
+    assert pi.nav_html(1, "guide", pages) in pi.guide_page(_GUIDE, {"demo": _DEMO}, pages)
+
+
+def test_the_stylesheet_keys_the_panels_colours():
+    """Requirement 3: the key under a gallery page's heading is drawn in
+    the panels' own colours, twoway's orange and dash's blue."""
+    for side, (bg, edge) in gallery.PANEL_COLOURS.items():
+        assert ".swatch.%s{background:%s;border-color:%s}" % (side, bg, edge) in pi._CSS
+
+
+# ---- a dash page in the site's chrome -----------------------------------------
+
+#: A page as dash build writes it, cut down: a head with dash's policy,
+#: style, <title> and a script that quotes "</head>", then the root and its
+#: scripts.
+_DASH_PAGE = "\n".join([
+    "<!DOCTYPE html>", '<html lang="en">', "  <head>",
+    '    <meta http-equiv="Content-Security-Policy" content="default-src \'none\'; '
+    "style-src 'unsafe-inline'\">",
+    "<style>", "  body { background-color: #ffffff; }", "</style>",
+    '    <meta charset="utf-8">', "    <title>Bokeh Plot</title>",
+    '    <script type="text/javascript">const s = "</head><body>";</script>',
+    "  </head>", "  <body>",
+    '    <div id="r1" data-root-id="p1" style="display: contents;"></div>', "  ",
+    '    <script type="application/json" id="d1">{"a": 1}</script>',
+    "  </body>", "</html>", ""])
+_HERO = '<section class="hero">\n<h1>twoway area beside dash</h1>\n</section>'
+
+
+def _dressed(current="area", pages=None):
+    pages = pi.gallery_pages(_NAMES) if pages is None else pages
+    return pi.dress(_DASH_PAGE, "twoway area beside dash", 'Three "examples".', _HERO,
+                    current, pages)
+
+
+def test_dress_puts_a_dash_page_in_the_sites_chrome():
+    page = _dressed()
+    assert "<title>twoway area beside dash</title>" in page and "Bokeh Plot" not in page
+    head, body = page.rsplit("</head>", 1)
+    assert '<meta name="description" content="Three &quot;examples&quot;.">' in head
+    assert '<meta name="color-scheme" content="light dark">' in head
+    # The landing page's stylesheet, after dash's own, which it overrides.
+    assert head.count("<style>%s</style>" % pi._CSS) == 1
+    assert head.index("background-color: #ffffff") < head.index(pi._CSS)
+    # dash's policy and scripts are untouched.
+    assert "style-src 'unsafe-inline'" in head and 'const s = "</head><body>";' in head
+    assert body.lstrip().startswith('<body class="gallery">')
+    order = [body.index(s) for s in (
+        pi.nav_html(1, "area", pi.gallery_pages(_NAMES)), "<main>", _HERO,
+        '<div class="canvas">', '<div id="r1" data-root-id="p1"', "</div>\n</main>",
+        pi.footer_html(1, pi.GALLERY_NOTE), '<script type="application/json" id="d1">')]
+    assert order == sorted(order), order
+
+
+def test_dress_twice_is_once_and_undress_gives_dashs_page_back():
+    page = _dressed()
+    assert pi.dress(page, "twoway area beside dash", 'Three "examples".', _HERO, "area",
+                    pi.gallery_pages(_NAMES)) == page
+    assert pi.undress(page) == _DASH_PAGE.replace("Bokeh Plot", "twoway area beside dash")
+
+
+@pytest.mark.parametrize("text", ["<html></html>", _DASH_PAGE.replace("<title>", "<x>"),
+                                  _DASH_PAGE.replace('data-root-id="p1"', "")])
+def test_dress_refuses_a_page_dash_did_not_write(text):
+    with pytest.raises(ValueError, match="dash build"):
+        pi.dress(text, "t", "l", _HERO, "area", [])
+
+
+def test_redress_keeps_the_heading_and_takes_the_new_bar():
+    old = _dressed(pages=pi.gallery_pages(["area"]))
+    new = pi.redress(old, "area", pi.gallery_pages(_NAMES))
+    assert new == _dressed()
+    with pytest.raises(ValueError, match="make gallery"):
+        pi.redress(_DASH_PAGE, "area", [])
+
+
+def test_main_dresses_the_gallery_again_in_place(tmp_path, capsys):
+    (tmp_path / "corpus.json").write_text(
+        '{"_meta": {"pages": %s}, "examples": []}' % str(_NAMES).replace("'", '"'),
+        encoding="utf-8")
+    stale = pi.gallery_pages(["area"])
+    for name, current in (("area", "area"), ("index", "gallery")):
+        (tmp_path / (name + ".html")).write_text(pi.dress(
+            _DASH_PAGE, "t", "l", _HERO, current, stale), encoding="utf-8")
+    assert pi.main(["--gallery", str(tmp_path)]) == 0
+    assert "2 gallery pages dressed again" in capsys.readouterr().out
+    pages = pi.gallery_pages(_NAMES)
+    assert pi.nav_html(1, "area", pages) in (tmp_path / "area.html").read_text()
+    assert pi.nav_html(1, "gallery", pages) in (tmp_path / "index.html").read_text()
+    assert pi.main(["--gallery", str(tmp_path)]) == 0
+    assert "0 gallery pages" in capsys.readouterr().out
+    (tmp_path / "line.html").write_text(_DASH_PAGE, encoding="utf-8")
+    assert pi.main(["--gallery", str(tmp_path)]) == 1
+    assert "line.html" in capsys.readouterr().err
+    assert pi.main(["--gallery"]) == 2
+
+
 # ---- the guide --------------------------------------------------------------
 
 _DEMO = '* Demo plots: one graph & a "card".\nsysuse auto, clear\ndash scatter mpg weight\n'
@@ -299,9 +494,13 @@ def test_guide_page_lists_its_sections_and_frames_its_examples():
         ("#first-steps", "First steps"), ("#more", "More")]
     assert page.index("Contents") < page.index("<h2")
     nav = page.split('<nav aria-label="Site">', 1)[1].split("</nav>", 1)[0]
+    # Flipped (23nov2026, the site's one bar): old -> new: the guide's bar
+    # was ../, ../gallery/, ./ and GitHub; it now holds the landing page's
+    # links too (Install, Documentation), each climbing to the site's root.
     assert re.findall(r'href="([^"]+)"', nav) == [
-        "../", "../gallery/", "./", "https://github.com/wbuchanan/dash"]
-    assert '<a href="./" aria-current="page">Guide</a>' in nav
+        "../", "../gallery/", "../guide/", "../#installation", "../#documentation",
+        "https://github.com/wbuchanan/dash"]
+    assert '<a href="../guide/" aria-current="page">Guide</a>' in nav
     assert '<a href="../gallery/">the gallery</a>' in page
     assert pi.example_html("demo", 420, _DEMO) in page
     assert '<body class="wide">' in page and "<main>" in page
@@ -321,7 +520,9 @@ def test_main_writes_the_page_and_says_why_it_cannot(tmp_path, capsys):
     src.write_text(_MD, encoding="utf-8")
     out.parent.mkdir()
     assert pi.main([str(src), str(out)]) == 0
-    assert out.read_text(encoding="utf-8") == pi.page(_MD)
+    # Flipped (23nov2026): main lists the committed gallery's pages in the
+    # bar's Gallery menu; old -> new: pi.page(_MD).
+    assert out.read_text(encoding="utf-8") == pi.page(_MD, pi.read_gallery_pages())
     src.write_text("# T\n\nLead.\n\n> quoted\n", encoding="utf-8")
     assert pi.main([str(src), str(out)]) == 1
     assert "README.md line 5" in capsys.readouterr().err
@@ -335,7 +536,9 @@ def test_main_writes_the_guide_from_its_folder(tmp_path, capsys):
     (folder / "examples" / "demo.do").write_text(_DEMO, encoding="utf-8")
     out = tmp_path / "site-guide.html"
     assert pi.main(["--guide", str(folder), str(out)]) == 0
-    assert out.read_text(encoding="utf-8") == pi.guide_page(_GUIDE, {"demo": _DEMO})
+    # Flipped (23nov2026): as the landing page, with the gallery's pages.
+    assert out.read_text(encoding="utf-8") == pi.guide_page(
+        _GUIDE, {"demo": _DEMO}, pi.read_gallery_pages())
     (folder / "guide.md").write_text(_GUIDE + "\n\n> quoted\n", encoding="utf-8")
     assert pi.main(["--guide", str(folder), str(out)]) == 1
     assert "guide.md line 15" in capsys.readouterr().err
@@ -369,6 +572,43 @@ def test_the_readme_builds_a_page_for_the_site():
         else:
             assert (href in ("./", "gallery/")
                     or href.startswith(("https://", "mailto:"))), href
+
+
+def test_every_page_of_the_site_has_the_same_bar_and_stylesheet():
+    """Requirements 1-3 (23nov2026) on this commit's site: the landing page,
+    the guide and every committed gallery page carry the one bar, whose
+    Gallery menu leads to every gallery page, and the one stylesheet; every
+    gallery page is dressed as pages_index dresses it now (else run
+    pages_index.py --gallery docs/gallery), and each comparison page keeps
+    its orange twoway and blue dash panels."""
+    folder = os.path.join(_ROOT, "docs", "gallery")
+    pages = pi.read_gallery_pages(folder)
+    assert pages, "docs/gallery/corpus.json names no pages"
+    want = _site_paths(pi.nav_html(0, "home", pages), "")
+    assert want[1:2 + len(pages)] == ["/gallery/"] + ["/gallery/%s.html" % n
+                                                     for n, _ in pages]
+    with open(os.path.join(_ROOT, "docs", "guide", "guide.md"), encoding="utf-8") as fh:
+        guide = pi.guide_page(fh.read(), pi.read_examples(
+            os.path.join(_ROOT, "docs", "guide", "examples")), pages)
+    site = [("index.html", "", "home", pi.page(_readme(), pages)),
+            ("guide/index.html", "guide/", "guide", guide)]
+    html_files = sorted(os.path.relpath(p, "docs/gallery") for p in _git_ls("docs/gallery")
+                        if p.endswith(".html"))
+    assert html_files == sorted(["index.html"] + ["%s.html" % n for n, _ in pages])
+    for f in html_files:
+        with open(os.path.join(folder, f), encoding="utf-8") as fh:
+            text = fh.read()
+        current = "gallery" if f == "index.html" else f[:-5]
+        assert pi.redress(text, current, pages) == text, f
+        if f != "index.html":
+            for bg, edge in gallery.PANEL_COLOURS.values():
+                assert '["background-color","%s"]' % bg in text, f
+                assert '["border","1px solid %s"]' % edge in text, f
+        site.append(("gallery/" + f, "gallery/", current, text))
+    for name, where, current, text in site:
+        bar = text.split('<header class="bar">', 1)[1].split("</header>", 1)[0]
+        assert _site_paths(bar, where) == want, name
+        assert text.count("<style>%s</style>" % pi._CSS) == 1, name
 
 
 def test_the_markers_are_gallery_pys():

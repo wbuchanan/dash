@@ -1,14 +1,27 @@
 """Write the GitHub Pages site's pages: the landing page from README.md and
-the user's guide from docs/guide.
+the user's guide from docs/guide, and give the gallery's pages the site's
+bar, style and footer.
 
     python3 scripts/pages_index.py <README.md> <index.html>
     python3 scripts/pages_index.py --guide <docs/guide> <guide/index.html>
+    python3 scripts/pages_index.py --gallery <docs/gallery>
 
-.github/workflows/pages.yml runs both as it assembles the site, so the pages
-are the README and guide of the commit CI passed on main.  The site holds
-the Stata package at its root (the from() of net install), docs/gallery as
-gallery/ and docs/guide/examples as guide/examples/.  The landing page leads
-with a link to the gallery, then one to the guide.
+.github/workflows/pages.yml runs the first two as it assembles the site, so
+the pages are the README and guide of the commit CI passed on main.  The
+site holds the Stata package at its root (the from() of net install),
+docs/gallery as gallery/ and docs/guide/examples as guide/examples/.  The
+landing page leads with a link to the gallery, then one to the guide.
+
+Every page of the site but the guide's live examples has one bar
+(nav_html): dash (the landing page), a Gallery menu holding the gallery's
+front page and each of its comparison pages (read from docs/gallery's
+corpus.json), Guide, Install, Documentation and GitHub, the same links on
+every page.  scripts/corpus/gallery.py builds each gallery page with dash
+build and puts it in the site's chrome (dress): the bar, the stylesheet, a
+heading and lead, dash's graphs on a white canvas and the footer.  --gallery
+puts the current bar, stylesheet and footer on every gallery page again in
+place (redress), keeping each page's heading, after the bar changes; the
+gallery need not be rebuilt.
 
 Each page is read as the Markdown it uses: # headings, paragraphs, "- "
 lists, fenced code, `code`, **bold**, [text](url), <url> and <address>
@@ -25,20 +38,30 @@ docs/guide/examples/ is guide/examples/ (examples/ on the guide itself), an
 address on the Pages site is made relative, and any other relative link --
 a file the site does not hold -- goes to that file on GitHub's main branch.
 
-The pages run no script.  Each one's Content-Security-Policy allows only
-images from the site itself and the one stylesheet, named by hash; the
-guide may also frame pages of the site (its examples).  Standard library
-only, Python 3.11 or later.
+The landing page and the guide run no script, so the Gallery menu is a
+<details> disclosure, which opens without one.  Each one's
+Content-Security-Policy allows only images from the site itself and the one
+stylesheet, named by hash; the guide may also frame pages of the site (its
+examples).  A gallery page keeps dash's own policy.  Standard library only,
+Python 3.11 or later.
 """
 import base64
 import hashlib
 import html
+import json
 import os
 import re
 import sys
 
 REPO_URL = "https://github.com/wbuchanan/dash"
 PAGES_URL = "https://wbuchanan.github.io/dash/"
+#: The gallery the bar's Gallery menu lists (its corpus.json's pages).
+GALLERY_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                           "docs", "gallery")
+#: The footer's first sentence on a gallery page.
+GALLERY_NOTE = ("Each page is a dash build of the twoway examples Stata ships: "
+                "Stata's twoway graph of each command beside the live graph dash "
+                "draws from it.")
 #: scripts/corpus/gallery.py's README block markers (test_pages_index checks
 #: they are the same).
 START = "<!-- dash-gallery:start -->"
@@ -318,15 +341,31 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--fg);
 font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
 a{color:var(--accent)}
-.bar{background:var(--panel);border-bottom:1px solid var(--line)}
-.bar nav{max-width:960px;margin:0 auto;padding:12px 16px;display:flex;
+.bar{position:relative;z-index:1000;background:var(--panel);
+border-bottom:1px solid var(--line)}
+.bar nav{position:relative;margin:0 auto;padding:12px 24px;display:flex;
 flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
 .brand{font-weight:700;font-size:18px;color:var(--fg);text-decoration:none}
-.links{display:flex;flex-wrap:wrap;gap:4px 20px}
-.links a{font-weight:500;text-decoration:none}
-.links a:hover,.links a:focus-visible,.links a[aria-current]{text-decoration:underline}
+.links{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center}
+.links a,.menu summary{font-weight:500;text-decoration:none;color:var(--accent)}
+.links a:hover,.links a:focus-visible,.links a[aria-current],
+.menu summary:hover,.menu summary:focus-visible,.menu summary.current{
+text-decoration:underline}
+.menu summary{cursor:pointer;list-style:none}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary::after{content:" \\25BE"}
+.menu[open] summary::after{content:" \\25B4"}
+.menu-panel{position:absolute;left:16px;right:16px;top:100%;margin-top:2px;
+padding:16px 20px;background:var(--bg);color:var(--fg);border:1px solid var(--line);
+border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-height:75vh;overflow:auto}
+.menu-panel .overview{margin:0 0 10px;font-weight:700}
+.menu-panel ul{list-style:none;margin:0;padding:0;columns:5 150px;column-gap:24px}
+.menu-panel li{max-width:none;break-inside:avoid;padding:2px 0}
+.menu-panel a{font-weight:400}
+.menu-panel .overview a{font-weight:700}
 main{max-width:960px;margin:0 auto;padding:0 16px 48px}
-.wide main,.wide .bar nav,.wide footer div{max-width:1100px}
+.wide main{max-width:1100px}
+.gallery main{max-width:1440px}
 .hero{padding:40px 0 32px;border-bottom:1px solid var(--line)}
 h1{font-size:clamp(28px,5vw,40px);line-height:1.2;margin:0 0 16px}
 .lead{font-size:18px}
@@ -366,8 +405,22 @@ border-radius:10px;background:var(--panel)}
 border-radius:8px;background:#fff}
 .example-links{margin:8px 0 0;font-size:14px}
 @media (max-width:760px){.example iframe{height:85vh}}
+.key{display:flex;flex-wrap:wrap;gap:6px 24px;margin:16px 0 0;padding:0;
+list-style:none}
+.key li{max-width:none}
+.swatch{display:inline-block;width:14px;height:14px;margin-right:8px;border:1px solid;
+border-radius:3px;vertical-align:-2px}
+.swatch.twoway{background:#fdeedf;border-color:#eda25c}
+.swatch.dash{background:#e8f1fb;border-color:#7fb0e0}
+.parts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0 0}
+.parts a{display:inline-block;min-width:36px;padding:2px 12px;text-align:center;
+border:1px solid var(--line);border-radius:999px;text-decoration:none}
+.parts a[aria-current]{background:var(--accent);color:var(--accent-fg);
+border-color:var(--accent)}
+.canvas{margin:24px 0 0;padding:12px;background:#fff;color:#1f2328;
+border:1px solid var(--line);border-radius:10px}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
-footer div{max-width:960px;margin:0 auto;padding:16px}
+footer div{margin:0 auto;padding:16px 24px}
 """
 
 
@@ -384,10 +437,90 @@ def _title_and_lead(blocks, source):
     return blocks[0][1], blocks[1][1][len("<p>"):-len("</p>")]
 
 
-def _shell(title, lead, links, body, footer, wide=False, frames=False):
-    """A whole page: its head and policy, the site's bar (*links* is
-    [(href, text, current)], the first the brand), *body* in <main>, and
-    *footer*'s text; a *wide* page's bar, main and footer are wider."""
+_PAGE_NAME = re.compile(r"^([a-z0-9]+)(?:-([2-9]|[1-9][0-9]+))?$")
+
+
+def gallery_pages(names):
+    """[(page, label)] of the gallery's comparison pages *names* (scatter,
+    scatter-2, ...) as the Gallery menu lists them: by plot type, each plot
+    type's parts in order, labelled "scatter" or, for a plot type built in
+    parts, "scatter (part 2 of 3)" as the gallery's front page names them.
+    ValueError for a name that is not a plot type and part."""
+    by_type = {}
+    for n in names:
+        m = _PAGE_NAME.match(n)
+        if not m:
+            raise ValueError("the gallery page %r is not <plot type> or <plot type>-<part>" % n)
+        by_type.setdefault(m.group(1), []).append((int(m.group(2) or 1), n))
+    out = []
+    for pt in sorted(by_type):
+        parts = sorted(by_type[pt])
+        for k, n in parts:
+            out.append((n, pt if len(parts) == 1 else
+                        "%s (part %d of %d)" % (pt, k, len(parts))))
+    return out
+
+
+def read_gallery_pages(folder=GALLERY_DIR):
+    """gallery_pages of the pages *folder*'s corpus.json names; [] with no
+    corpus.json (no gallery built)."""
+    path = os.path.join(folder, "corpus.json")
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8") as fh:
+        meta = json.load(fh).get("_meta") or {}
+    return gallery_pages(meta.get("pages") or [])
+
+
+def _link(href, text, current=False, cls=None):
+    return '<a%s href="%s"%s>%s</a>' % (
+        ' class="%s"' % cls if cls else "", html.escape(href, quote=True),
+        ' aria-current="page"' if current else "", html.escape(text, quote=False))
+
+
+def nav_html(up, current, pages):
+    """The site's bar, the same links on every page: dash (the landing
+    page), the Gallery menu (the gallery's front page, then each comparison
+    page of *pages*, gallery_pages' list), Guide, Install, Documentation and
+    GitHub.  *up* is how many folders below the site's root the page is;
+    *current* names the page: "home", "guide", "gallery" (the gallery's
+    front page) or a comparison page, which is marked aria-current in the
+    menu, its Gallery entry underlined."""
+    climb = "../" * up
+    gal = climb + "gallery/"
+    names = {n for n, _ in pages}
+    menu = ['<details class="menu">',
+            "<summary%s>Gallery</summary>" % (
+                ' class="current"' if current == "gallery" or current in names else ""),
+            '<div class="menu-panel">',
+            '<p class="overview">%s</p>' % _link(gal, "Gallery overview: every plot type",
+                                                 current == "gallery"),
+            '<ul aria-label="Gallery pages">']
+    menu += ["<li>%s</li>" % _link(gal + n + ".html", label, current == n)
+             for n, label in pages]
+    menu += ["</ul>", "</div>", "</details>"]
+    links = [_link(climb + "guide/", "Guide", current == "guide"),
+             _link(climb + "#installation", "Install"),
+             _link(climb + "#documentation", "Documentation"),
+             _link(REPO_URL, "GitHub")]
+    return "\n".join(['<header class="bar">', '<nav aria-label="Site">',
+                      _link(climb or "./", "dash", cls="brand"), '<div class="links">',
+                      *menu, *links, "</div>", "</nav>", "</header>"])
+
+
+def footer_html(up, note):
+    """The site's footer: *note* (HTML), then the same links on every page."""
+    climb = "../" * up
+    return "<footer><div>%s %s</div></footer>" % (note, " &middot; ".join([
+        '<a href="%s">Home</a>' % (climb or "./"), '<a href="%sgallery/">Gallery</a>' % climb,
+        '<a href="%sguide/">Guide</a>' % climb,
+        '<a href="%s">Source and issues on GitHub</a>' % REPO_URL]))
+
+
+def _shell(title, lead, up, current, pages, body, note, cls=None, frames=False):
+    """A whole page: its head and policy, the site's bar (nav_html of *up*,
+    *current* and *pages*), *body* in <main>, and the footer with *note*;
+    *cls* is the body's class (wide: the guide's wider main)."""
     digest = base64.b64encode(hashlib.sha256(_CSS.encode()).digest()).decode()
     csp = ("default-src 'none'; img-src 'self'; %sstyle-src 'sha256-%s'; "
            "base-uri 'none'; form-action 'none'"
@@ -400,17 +533,9 @@ def _shell(title, lead, links, body, footer, wide=False, frames=False):
         "<title>%s</title>" % html.escape(_text_of(title), quote=False),
         '<meta name="description" content="%s">' % html.escape(_text_of(lead), quote=True),
         "<style>%s</style>" % _CSS, "</head>",
-        '<body class="wide">' if wide else "<body>"]
-    brand, rest = links[0], links[1:]
-    bar = ['<header class="bar">', '<nav aria-label="Site">',
-           '<a class="brand" href="%s">%s</a>' % brand[:2], '<span class="links">']
-    bar += ['<a href="%s"%s>%s</a>' % (html.escape(u, quote=True),
-                                       ' aria-current="page"' if cur else "", t)
-            for u, t, cur in rest]
-    bar += ["</span>", "</nav>", "</header>"]
-    main = ["<main>"]
-    foot =["</main>", "<footer><div>%s</div></footer>" % footer, "</body>", "</html>", ""]
-    return "\n".join(head + bar + main + body + foot)
+        '<body class="%s">' % cls if cls else "<body>"]
+    foot = ["</main>", footer_html(up, note), "</body>", "</html>", ""]
+    return "\n".join(head + [nav_html(up, current, pages), "<main>"] + body + foot)
 
 
 def _cta(href, title, text, secondary=False):
@@ -420,32 +545,36 @@ def _cta(href, title, text, secondary=False):
                html.escape(text, quote=False)))
 
 
-def page(md):
+#: The sections of the README the bar's Install and Documentation open.
+BAR_SECTIONS = ("installation", "documentation")
+
+
+def page(md, pages=()):
     """The landing page: the README's title and first paragraph above the
-    gallery link and the guide's, then the rest of the README."""
+    gallery link and the guide's, then the rest of the README; *pages* is
+    the Gallery menu's list (gallery_pages).  A README without the sections
+    the bar opens (BAR_SECTIONS) is refused."""
     blocks = render(md)
     title, lead = _title_and_lead(blocks, "README.md")
     ids = {re.search(r' id="([^"]+)"', h).group(1)
            for k, h in blocks[2:] if k == "h2"}
-    links = [("./", "dash", False), ("gallery/", "Gallery", False), ("guide/", "Guide", False)]
-    links += [("#" + i, t, False) for i, t in (("installation", "Install"),
-                                              ("documentation", "Documentation"))
-              if i in ids]
-    links.append((REPO_URL, "GitHub", False))
+    lost = [i for i in BAR_SECTIONS if i not in ids]
+    if lost:
+        raise ValueError("README.md: the bar opens the section %s, which it does not have"
+                         % ", ".join("#" + i for i in lost))
     hero = ['<section class="hero">', title, '<p class="lead">%s</p>' % lead,
             '<div class="ctas">', _cta("gallery/", CTA_TITLE, CTA_TEXT),
             _cta("guide/", GUIDE_CTA_TITLE, GUIDE_CTA_TEXT, secondary=True),
             "</div>", "</section>"]
-    footer = ("This page is the project's README.md. "
-              '<a href="gallery/">Gallery</a> &middot; <a href="guide/">Guide</a> &middot; '
-              '<a href="%s">Source and issues on GitHub</a>' % REPO_URL)
-    return _shell(title, lead, links, hero + [h for _, h in blocks[2:]], footer)
+    return _shell(title, lead, 0, "home", pages, hero + [h for _, h in blocks[2:]],
+                  "This page is the project's README.md.")
 
 
-def guide_page(md, examples):
+def guide_page(md, examples, pages=()):
     """The user's guide: its title and first paragraph, a list of its
     sections, then the guide with each @example drawn from *examples*
-    ({name: do-file text}).  The page sits at guide/, one folder down."""
+    ({name: do-file text}); *pages* is the Gallery menu's list.  The page
+    sits at guide/, one folder down."""
     blocks = render(md, examples=examples, source="guide.md", up=1)
     title, lead = _title_and_lead(blocks, "guide.md")
     rows = []
@@ -457,32 +586,134 @@ def guide_page(md, examples):
                 *rows, "</ol>", "</nav>"]
     hero = ['<section class="hero">', title, '<p class="lead">%s</p>' % lead,
             *contents, "</section>"]
-    links = [("../", "dash", False), ("../gallery/", "Gallery", False),
-             ("./", "Guide", True), (REPO_URL, "GitHub", False)]
-    footer = ("This guide is docs/guide/guide.md; each example is the do-file shown "
-              'beside it. <a href="../">Home</a> &middot; <a href="../gallery/">Gallery</a> '
-              '&middot; <a href="%s">Source and issues on GitHub</a>' % REPO_URL)
-    return _shell(title, lead, links, hero + [h for _, h in blocks[2:]], footer,
-                  wide=True, frames=True)
+    return _shell(title, lead, 1, "guide", pages, hero + [h for _, h in blocks[2:]],
+                  "This guide is docs/guide/guide.md; each example is the do-file "
+                  "shown beside it.", cls="wide", frames=True)
+
+
+# ---- a dash page in the site's chrome ----------------------------------------
+
+#: The site's parts of a dressed dash page sit between these comments.
+_MARK = "<!-- dash-site:%s -->"
+_END = "<!-- /dash-site:%s -->"
+_DASH_BODY = re.compile(r'</head>(\s*)<body>(\s*)(<div id="[^"]+" data-root-id="[^"]+"[^>]*>'
+                        r"</div>)")
+
+
+def _chunk(name, inner):
+    return "%s\n%s\n%s" % (_MARK % name, inner, _END % name)
+
+
+def _between(text, name):
+    """The text of *text*'s *name* part, or None."""
+    m = re.search(re.escape(_MARK % name) + r"\n(.*?)\n" + re.escape(_END % name), text,
+                  re.S)
+    return m.group(1) if m else None
+
+
+def undress(text):
+    """*text* without the site's parts dress put on it: dash's own page."""
+    for name in ("head", "top", "bottom"):
+        text = re.sub(re.escape(_MARK % name) + r"\n.*?\n" + re.escape(_END % name)
+                      + r"\n?", "", text, flags=re.S)
+    return text.replace('<body class="gallery">', "<body>", 1)
+
+
+def dress(text, title, lead, hero, current, pages, note=GALLERY_NOTE):
+    """A page dash build wrote, one folder below the site's root, in the
+    site's chrome: the <title> *title*, the description *lead* (text), the
+    stylesheet (the landing page's, which dash's policy allows inline), the
+    bar (nav_html with *current* and *pages*), *hero* (HTML, the page's
+    heading) above dash's graphs on a white canvas, and the footer with
+    *note*.  The parts sit between dash-site comments, so dressing a dressed
+    page again replaces them.  ValueError for a page dash did not write."""
+    text = undress(text)
+    at = text.rfind("</head>")
+    m = _DASH_BODY.match(text, at) if at >= 0 else None
+    if m is None or not re.search(r"<title>[^<]*</title>", text[:at]):
+        raise ValueError("not a page dash build wrote: no <title>, </head>, <body> and "
+                         "dash's root")
+    head = _chunk("head", "\n".join([
+        '<meta name="color-scheme" content="light dark">',
+        '<meta name="description" content="%s">' % html.escape(lead, quote=True),
+        "<style>%s</style>" % _CSS]))
+    top = _chunk("top", "\n".join([nav_html(1, current, pages), "<main>",
+                                   _chunk("hero", hero), '<div class="canvas">']))
+    bottom = _chunk("bottom", "\n".join(["</div>", "</main>", footer_html(1, note)]))
+    body = "%s\n</head>%s<body class=\"gallery\">%s%s\n%s\n%s" % (
+        head, m.group(1), m.group(2), top, m.group(3), bottom)
+    before = re.sub(r"<title>[^<]*</title>",
+                    lambda _m: "<title>%s</title>" % html.escape(title, quote=False),
+                    text[:at], count=1)
+    return before + body + text[m.end():]
+
+
+def redress(text, current, pages):
+    """A dressed gallery page dressed again with the current bar,
+    stylesheet and footer, keeping its title, description and heading;
+    ValueError for a page never dressed."""
+    hero, head = _between(text, "hero"), _between(text, "head")
+    title = re.search(r"<title>([^<]*)</title>", text)
+    lead = re.search(r'<meta name="description" content="([^"]*)">', head or "")
+    if hero is None or title is None or lead is None:
+        raise ValueError("not a gallery page in the site's chrome: rebuild it with make gallery")
+    return dress(text, html.unescape(title.group(1)), html.unescape(lead.group(1)), hero,
+                 current, pages)
+
+
+def redress_gallery(folder):
+    """Dress every page of the gallery *folder* again (redress) in place;
+    the number of pages rewritten.  The front page is index.html, each
+    comparison page <page>.html."""
+    pages = read_gallery_pages(folder)
+    done = 0
+    for f in sorted(os.listdir(folder)):
+        if not f.endswith(".html"):
+            continue
+        path = os.path.join(folder, f)
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+        try:
+            new = redress(text, "gallery" if f == "index.html" else f[:-5], pages)
+        except ValueError as e:
+            raise ValueError("%s: %s" % (f, e)) from None
+        if new != text:
+            with open(path, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(new)
+            done += 1
+    return done
 
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "--gallery":
+        if len(argv) != 2:
+            print("usage: pages_index.py --gallery <docs/gallery>", file=sys.stderr)
+            return 2
+        try:
+            n = redress_gallery(argv[1])
+        except ValueError as e:
+            print("pages_index: %s" % e, file=sys.stderr)
+            return 1
+        print("pages_index: %d gallery pages dressed again" % n)
+        return 0
     guide = bool(argv) and argv[0] == "--guide"
     args = argv[1:] if guide else argv
     if len(args) != 2:
         print("usage: pages_index.py <README.md> <index.html>\n"
-              "       pages_index.py --guide <docs/guide> <guide/index.html>", file=sys.stderr)
+              "       pages_index.py --guide <docs/guide> <guide/index.html>\n"
+              "       pages_index.py --gallery <docs/gallery>", file=sys.stderr)
         return 2
     try:
+        pages = read_gallery_pages()
         if guide:
             with open(os.path.join(args[0], "guide.md"), encoding="utf-8") as fh:
                 md = fh.read()
-            text = guide_page(md, read_examples(os.path.join(args[0], "examples")))
+            text = guide_page(md, read_examples(os.path.join(args[0], "examples")), pages)
         else:
             with open(args[0], encoding="utf-8") as fh:
                 md = fh.read()
-            text = page(md)
+            text = page(md, pages)
     except ValueError as e:
         print("pages_index: %s" % e, file=sys.stderr)
         return 1

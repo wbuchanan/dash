@@ -315,10 +315,11 @@ def _panel_rows():
     return rows, {i: k for i, _c, k in _PANEL_ROWS}
 
 
-def gallery_page_html(rows, kinds):
+def gallery_page_html(rows, kinds, title="dash beside twoway: scatter"):
     """The page dash build writes for the gallery's layout: row k's twoway
     image t<k> at (k,1) beside its dash graph g<k> (a static dash image d<k>,
-    nothing for a refused row) at (k,2)."""
+    nothing for a refused row) at (k,2); *title* is dash build's title()
+    ("" for none, as write_page builds since 23nov2026)."""
     import warnings
     import numpy as np
     import pandas as pd
@@ -344,7 +345,7 @@ def gallery_page_html(rows, kinds):
             lay.append("d%d:%d,2" % (k, k))
     spec = {"graphs": graphs, "kpis": [], "images": images,
             "build_options": {"layout": " ".join(lay), "link": "", "theme": "",
-                              "title": "dash beside twoway: scatter", "subtitle": "",
+                              "title": title, "subtitle": "",
                               "filter": "", "tabs": "",
                               "registry": " ".join(c.split(":")[0] for c in lay)}}
     i = np.arange(12, dtype=float)
@@ -378,6 +379,8 @@ def _doc_json(text):
 
 def _grid(doc):
     root = list(doc.values())[0]["roots"][0]
+    if root.get("name") == "GridPlot":
+        return root
     return [c for c in root["attributes"]["children"] if c.get("name") == "GridPlot"][0]
 
 
@@ -422,6 +425,19 @@ class TestPanelPage:
         # Both are coloured frames round the picture: twoway's orange, dash's blue.
         assert tw["background-color"] == "#fdeedf" and tw["border"] == "1px solid #eda25c"
         assert da["background-color"] == "#e8f1fb" and da["border"] == "1px solid #7fb0e0"
+
+    def test_a_page_built_with_no_title_is_panelled(self, tmp_path):
+        """23nov2026: write_page builds with no title(), and dash build's
+        root is then the grid itself, not a column of the title and the
+        grid; panel_page refused every page ("holds no dash build grid")."""
+        rows, kinds = _panel_rows()
+        path = tmp_path / "scatter.html"
+        path.write_text(gallery_page_html(rows, kinds, title=""), encoding="utf-8")
+        assert gallery.panel_page(str(path), rows, kinds) == 6
+        doc, _ = _doc_json(path.read_text(encoding="utf-8"))
+        assert sorted((c[1], c[2]) for c in _grid(doc)["attributes"]["children"]) == [
+            (0, 0), (0, 1), (1, 0), (1, 1), (2, 0), (2, 1)]
+        assert gallery.panel_page(str(path), rows, kinds) == 0
 
     def test_only_the_layout_changes_and_twice_is_once(self, tmp_path, built_page):
         rows, kinds = _panel_rows()
@@ -502,6 +518,8 @@ class TestWritePage:
         # was every other graph's on the page (_resolve_scheme_name).
         build = [ln for ln in do.splitlines() if "dash build," in ln]
         assert len(build) == 1 and "scheme(`c(scheme)')" in build[0], build
+        # 23nov2026: no title(); the page's heading is the site's (dress_pages).
+        assert "title(" not in build[0], build
         assert do.count("##GRAPH") == 2 and do.count("##IMAGE") == 3
         assert do.rstrip().endswith('display "##BUILD " _rc')
 
@@ -719,23 +737,98 @@ class TestWriteIndex:
         page_rows = {"scatter": [_row("a-1"), _row("b-2")], "scatter-2": [_row("c-3")],
                      "line": [_row("d-4", plottype="line")]}
         shown = {"a-1": "refused", "b-2": "live", "c-3": "live", "d-4": "live"}
-        meta = {"generated": "22oct2026", "dash_commit": "0123456789abcdef" * 2 + "01234567"}
         idir = tmp_path / "run" / "gallery" / "_index"
         path = gallery.write_index(page_rows, shown, str(tmp_path / "out"), str(idir),
-                                   "/repo", meta)
+                                   "/repo")
         do = open(path, encoding="utf-8").read()
         lines = [ln for ln in do.splitlines() if "dash image using" in ln]
         assert len(lines) == 3
-        assert 'name(i1)' in lines[0] and 'link("scatter.html")' in lines[0]
-        assert "b-2-twoway.svg" in lines[0]
-        assert 'link("scatter-2.html")' in lines[1] and 'link("line.html")' in lines[2]
-        assert "layout(auto)" in do and 'saving("%s/index.html")' % (tmp_path / "out") in do
+        # Flipped (23nov2026): old -> new: the panels in page_rows' order
+        # (scatter, scatter-2, line) under layout(auto), a title() and the
+        # count, date and commit as subtitle(); now in the Gallery menu's
+        # order on a grid of INDEX_COLUMNS, the heading and lead the site's.
+        assert 'name(i1)' in lines[0] and 'link("line.html")' in lines[0]
+        assert 'link("scatter.html")' in lines[1] and "b-2-twoway.svg" in lines[1]
+        assert 'link("scatter-2.html")' in lines[2]
+        assert gallery.INDEX_COLUMNS == 4
+        build = [ln for ln in do.splitlines() if "dash build," in ln]
+        assert len(build) == 1 and "layout(1 4)" in build[0], build
+        assert "title(" not in build[0] and "subtitle(" not in build[0], build
+        assert 'saving("%s/index.html")' % (tmp_path / "out") in do
         caps = (idir / "captions.txt").read_text(encoding="utf-8").splitlines()
-        assert "scatter (part 1 of 2): 2 examples" in caps
-        assert "scatter (part 2 of 2): 1 examples" in caps
-        assert "line: 1 examples" in caps
-        assert "twoway line: opens line.html" in caps
-        assert caps[-1] == "4 examples twoway draws, drawn on 22oct2026 at dash commit 0123456"
+        # One example is "1 example" (it was "1 examples").
+        assert caps == ["line: 1 example", "twoway line: opens line.html",
+                        "scatter (part 1 of 2): 2 examples", "twoway scatter: opens scatter.html",
+                        "scatter (part 2 of 2): 1 example",
+                        "twoway scatter: opens scatter-2.html"]
+        assert do.count("file read _cap") == 6
+
+    def test_the_grid_has_a_row_for_every_four_pages(self, tmp_path, cache):
+        page_rows = {"t%d" % k: [_row("x-%d" % k, plottype="t%d" % k)] for k in range(1, 10)}
+        path = gallery.write_index(page_rows, {}, str(tmp_path / "out"),
+                                   str(tmp_path / "idx"), "/repo")
+        assert "layout(3 4)" in open(path, encoding="utf-8").read()
+
+
+_META = {"generated": "23nov2026", "dash_commit": "0123456789abcdef" * 2 + "01234567"}
+
+
+class TestHeroes:
+    """23nov2026: each page's heading is the site's, not dash's title()."""
+
+    def test_a_page_of_one_part(self):
+        title, lead, hero = gallery.page_hero("area", ["area"], 3, _META)
+        assert title == "twoway area beside dash"
+        assert lead == ("3 examples of twoway area: each row puts Stata's twoway graph "
+                        "beside the live graph dash draws from the same command. "
+                        "Drawn on 23nov2026 at dash commit 0123456.")
+        assert hero.startswith('<section class="hero">\n<h1>twoway area beside dash</h1>')
+        assert gallery._KEY_HTML in hero and 'class="parts"' not in hero
+        assert gallery.page_hero("area", ["area"], 1, _META)[1].startswith(
+            "1 example of twoway area:")
+
+    def test_a_page_of_three_parts_links_each(self):
+        parts = ["scatter", "scatter-2", "scatter-3"]
+        title, _, hero = gallery.page_hero("scatter-2", parts, 5, _META)
+        assert title == "twoway scatter beside dash, part 2 of 3"
+        nav = hero.split('<nav class="parts" aria-label="Parts of twoway scatter">', 1)[1]
+        assert re.findall(r'<a href="([^"]+)"( aria-current="page")?>(\d)</a>', nav) == [
+            ("scatter.html", "", "1"), ("scatter-2.html", ' aria-current="page"', "2"),
+            ("scatter-3.html", "", "3")]
+
+    def test_the_front_page(self):
+        page_rows = {"scatter": [1, 2], "scatter-2": [3], "line": [4]}
+        title, lead, hero = gallery.index_hero(page_rows, _META)
+        assert title == "dash beside twoway: the gallery"
+        assert lead.startswith("4 examples Stata's twoway draws, one page for each of 2 plot "
+                               "types:")
+        assert lead.endswith("Drawn on 23nov2026 at dash commit 0123456.")
+        assert gallery._KEY_HTML in hero
+
+    def test_the_key_names_each_panel_by_its_label(self):
+        for side, label in gallery.PANEL_LABELS.items():
+            assert '<span class="swatch %s"></span>%s:' % (side, label) in gallery._KEY_HTML
+
+
+class TestDressPages:
+
+    def test_every_page_and_the_front_page_in_the_sites_chrome(self, tmp_path, built_page):
+        from scripts import pages_index as pi
+        page_rows = {"scatter": [1, 2], "scatter-2": [3], "line": [4]}
+        for p in list(page_rows) + ["index"]:
+            (tmp_path / (p + ".html")).write_text(built_page, encoding="utf-8")
+        gallery.dress_pages(page_rows, str(tmp_path), _META)
+        menu = pi.gallery_pages(list(page_rows))
+        for p, current in (("scatter", "scatter"), ("scatter-2", "scatter-2"),
+                           ("line", "line"), ("index", "gallery")):
+            text = (tmp_path / (p + ".html")).read_text(encoding="utf-8")
+            title, lead, hero = (gallery.index_hero(page_rows, _META) if p == "index" else
+                                 gallery.page_hero(p, ["scatter", "scatter-2"]
+                                                   if p.startswith("scatter") else [p],
+                                                   len(page_rows[p]), _META))
+            assert text == pi.dress(built_page, title, lead, hero, current, menu), p
+            # dash's own title is gone from the page's heading.
+            assert "<title>%s</title>" % title in text
 
 
 class TestSwapIn:

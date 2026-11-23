@@ -192,7 +192,10 @@ def test_the_guide_builds_and_shows_every_example_once():
         elif url.startswith("examples/"):
             assert os.path.exists(os.path.join(folder, url)), url
         else:
-            assert (url in ("./", "../", "../gallery/")
+            # Flipped (23nov2026, the site's one bar): the bar's Guide,
+            # Install and Documentation links climb to the site's root.
+            assert (url in ("./", "../", "../gallery/", "../guide/", "../#installation",
+                            "../#documentation")
                     or url.startswith(("https://", "mailto:"))), url
     assert "docs/guide/guide.md" in set(_git("ls-files", "docs/guide").split())
 
