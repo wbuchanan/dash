@@ -99,62 +99,46 @@ class TestCanon:
         assert normalise.gunzip("plain") == "plain"
 
 
-class TestTheRunDependentLists:
-    """The four places where a page's models are listed in an order that
-    differs from run to run (.archplan/arch0-report.md)."""
+class TestNoListIsABagByDefault:
+    """Four lists were bags until dash wrote them in a fixed order (BUGS.md
+    "A page lists some of its models in an order that differs from one run
+    to the next"); the record now sees the order of each."""
 
-    def test_a_tool_proxys_tools(self):
+    def test_the_default_set_is_empty(self):
+        assert normalise.UNORDERED == set()
+
+    def test_a_tool_proxys_tools_are_compared_in_order(self):
         def doc(order):
             tools = [_model("PanTool", "p2", n=1), _model("PanTool", "p3", n=2)]
             return [_model("ToolProxy", "p1", tools=[tools[k] for k in order])]
-        assert normalise.digest(normalise.canon(doc((0, 1)))) == \
+        assert normalise.digest(normalise.canon(doc((0, 1)))) != \
             normalise.digest(normalise.canon(doc((1, 0))))
 
-    def _width_scale(self, plots, extra=()):
-        args = {"type": "map", "entries": [
-            ["anchor", _ref("p9")], ["entries", [["a", 1], ["b", 2]]],
-            ["plots", plots], ["nominal", 720.0], ["unit", 1.0]] + list(extra)}
-        return [_model("CustomJS", "p1", code="x", args=args),
-                _model("Plot", "p9", n=0), _model("Plot", "p8", n=1)]
+    def test_a_sources_columns_are_compared_in_order(self):
+        def doc(entries):
+            return [_model("ColumnDataSource", "p1",
+                           data={"type": "map", "entries": entries})]
+        assert normalise.digest(normalise.canon(doc([["x", [1]], ["y", [2]]]))) != \
+            normalise.digest(normalise.canon(doc([["y", [2]], ["x", [1]]])))
 
-    def test_the_width_scale_callbacks_loop_only_lists(self):
-        one = self._width_scale([_ref("p9"), _ref("p8")])
-        two = self._width_scale([_ref("p8"), _ref("p9")])
-        assert normalise.digest(normalise.canon(one)) == normalise.digest(normalise.canon(two))
-
-    def test_another_callbacks_list_keeps_its_order(self):
+    def test_a_callbacks_list_argument_is_compared_in_order(self):
         def doc(plots):
-            args = {"type": "map", "entries": [["plots", plots], ["k", 1]]}
+            args = {"type": "map", "entries": [
+                ["anchor", _ref("p9")], ["entries", []], ["plots", plots],
+                ["nominal", 720.0], ["unit", 1.0]]}
             return [_model("CustomJS", "p1", code="x", args=args),
                     _model("Plot", "p9", n=0), _model("Plot", "p8", n=1)]
         assert normalise.digest(normalise.canon(doc([_ref("p9"), _ref("p8")]))) != \
             normalise.digest(normalise.canon(doc([_ref("p8"), _ref("p9")])))
 
-    def test_a_sources_columns(self):
-        def doc(entries):
-            return [_model("ColumnDataSource", "p1",
-                           data={"type": "map", "entries": entries})]
-        assert normalise.digest(normalise.canon(doc([["x", [1]], ["y", [2]]]))) == \
-            normalise.digest(normalise.canon(doc([["y", [2]], ["x", [1]]])))
-        assert normalise.digest(normalise.canon(doc([["x", [1]], ["y", [2]]]))) != \
-            normalise.digest(normalise.canon(doc([["x", [2]], ["y", [1]]])))
-
-    def _toolbar(self, order):
-        hover = [_model("HoverTool", "p%d" % (10 + k), n=k) for k in range(4)]
-        proxies = [_model("ToolProxy", "p2", tools=hover[:1]),
-                   _model("ToolProxy", "p3", tools=hover[1:])]
-        pan = _model("ToolProxy", "p4", tools=[_model("PanTool", "p20", n=0)])
-        return [_model("Toolbar", "p1", tools=[pan] + [proxies[k] for k in order]
-                       + [_model("SaveTool", "p30", n=0)])]
-
-    def test_neighbouring_proxies_of_one_tool_type(self):
-        assert normalise.digest(normalise.canon(self._toolbar((0, 1)))) == \
-            normalise.digest(normalise.canon(self._toolbar((1, 0))))
-
-    def test_a_toolbars_other_tools_keep_their_order(self):
+    def test_strict_mode_ignores_a_named_bag(self, monkeypatch):
         def doc(order):
-            tools = [_model("PanTool", "p2", n=0), _model("SaveTool", "p3", n=0)]
-            return [_model("Toolbar", "p1", tools=[tools[k] for k in order])]
+            kids = [_model("B", "p2", v=1), _model("B", "p3", v=2)]
+            return [_model("A", "p1", kids=[kids[k] for k in order])]
+        monkeypatch.setattr(normalise, "UNORDERED", {("A", "kids")})
+        assert normalise.digest(normalise.canon(doc((0, 1)))) == \
+            normalise.digest(normalise.canon(doc((1, 0))))
+        monkeypatch.setenv("DASH_ARCH_STRICT", "1")
         assert normalise.digest(normalise.canon(doc((0, 1)))) != \
             normalise.digest(normalise.canon(doc((1, 0))))
 

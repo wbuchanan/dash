@@ -32925,7 +32925,7 @@ def _dash_width_scale(anchor, models, nominal_w, ref_in=4.0, grid=None):
                         [float(v) for v in grid.spacing], "pair"])
     if grid is not None:
         # WP-41 41-05: by()'s panel margins, the panels' own borders.
-        for _m in _dash_refs(grid):
+        for _m in sorted(_dash_refs(grid), key=_dash_made_order):
             if isinstance(_m, Plot) and getattr(_m, "_dash_by_mb", False):
                 # D80 batch 9: a panel's border at twoway's unrounded
                 # margin (_dash_by_mb_frac, the part its whole px lose).
@@ -32955,10 +32955,11 @@ def _dash_width_scale(anchor, models, nominal_w, ref_in=4.0, grid=None):
             for _p, (_b, _l) in sorted(_m._dash_ws_exact.items()):
                 if (id(_m), _p) not in _have:
                     entries.append([_m, _p, float(_b), "int", float(_l)])
+    # In the order they were made, not the order a set is walked in.
     plots = []
     for root in models:
-        plots += [m for m in _dash_refs(root) if isinstance(m, Plot)
-                  and m not in plots]
+        plots += [m for m in sorted(_dash_refs(root), key=_dash_made_order)
+                  if isinstance(m, Plot) and m not in plots]
     follows = [getattr(m, "_dash_gm_cb", None) for m in plots]
     follows = [[f, m] for f, m in zip(follows, plots) if f is not None]
     cb = CustomJS(args={"anchor": anchor, "entries": entries,
@@ -64036,7 +64037,7 @@ def _dash_layout_cell(name, figures, facet_map, kpi_divs, gopts_of,
         _dash_by_label_rows(figs, cells)
         # WP-45 VF-4 (DECISIONS A-1): no panel carries a height bound;
         # the array keeps the graph's shape through _dash_by_fit_hook.
-        grid = gridplot([figs], sizing_mode="stretch_width")
+        grid = _dash_tool_order(gridplot([figs], sizing_mode="stretch_width"))
         grid.children = [(f, r, c) for f, (r, c) in zip(figs, cells)]
         # The graph keeps its size: a legend, key or text row shortens the
         # panels, as twoway's does (BUGS.md "A by() legend, key or text
@@ -65154,7 +65155,7 @@ def _dash_tab_panels(tabs_spec, cell_of):
         placed.update(names)
         rows = _dash_tab_grid(names, layout, cell_of)
         panels.append(TabPanel(
-            child=_dash_one_toolbar(_dash_name_save(_dash_reflow(gridplot(rows, sizing_mode="stretch_width")))),
+            child=_dash_one_toolbar(_dash_name_save(_dash_reflow(_dash_tool_order(gridplot(rows, sizing_mode="stretch_width"))))),
             title=title))
     if not panels:
         return None, placed
@@ -73454,6 +73455,64 @@ def _dash_refs(root, _names={}):  # noqa: B006 (the class cache, see below)
         elif _dc.is_dataclass(v) and not isinstance(v, type):
             stack.extend(getattr(v, f.name) for f in _dc.fields(v))
     return set(seen.values())
+
+
+def _dash_made_order(model):
+    """A sort key that puts models in the order they were made: Bokeh
+    numbers its ids as it makes them (``p1001``, ``p1002``, ...).  A set of
+    models is walked in the order of the addresses Python gave them, which
+    differs from one run to the next, so a list written into the page from
+    such a walk (``_dash_refs``, ``references()``, ``select()``) is sorted
+    by this first (BUGS.md "A page lists some of its models in an order
+    that differs from one run to the next").  An id of another form sorts
+    after the numbered ones, by its text."""
+    i = str(getattr(model, "id", ""))
+    if len(i) > 1 and i[1:].isdigit():
+        return (0, int(i[1:]), "")
+    return (1, 0, i)
+
+
+def _dash_tool_order(grid):
+    """*grid*'s toolbar with its tools in a fixed order; returns *grid*.
+
+    ``gridplot()`` gathers the toolbars of the plots in each cell through
+    ``select()``, which walks a set: for a cell holding more than one plot
+    (a figure beside its colour key, a by() graph's own grid) the order of
+    their tools, and so the order inside each grouped tool and the order of
+    two groups of one kind of tool (a by() graph's two hover groups),
+    followed the addresses Python gave the plots.  Each grouped tool's
+    members are put in the order they were made, and neighbouring groups of
+    one kind of tool in the order of their first-made member.  Tools of
+    different kinds keep their places.  A model with no toolbar is returned
+    as it is."""
+    from bokeh.models import ToolProxy
+    toolbar = getattr(grid, "toolbar", None)
+    tools = list(getattr(toolbar, "tools", None) or ())
+    if not tools:
+        return grid
+
+    def kind(t):
+        return type(t.tools[0]) if isinstance(t, ToolProxy) and t.tools else None
+
+    for t in tools:
+        if isinstance(t, ToolProxy) and len(t.tools) > 1:
+            made = sorted(t.tools, key=_dash_made_order)
+            if [x.id for x in made] != [x.id for x in t.tools]:
+                t.tools = made
+    out, i = [], 0
+    while i < len(tools):
+        k, j = kind(tools[i]), i + 1
+        while k is not None and j < len(tools) and kind(tools[j]) is k:
+            j += 1
+        run = tools[i:j]
+        if len(run) > 1:
+            run = sorted(run, key=lambda t: min(
+                _dash_made_order(x) for x in t.tools))
+        out += run
+        i = j
+    if [t.id for t in out] != [t.id for t in tools]:
+        toolbar.tools = out
+    return grid
 
 
 def _dash_walked(models):
@@ -86760,7 +86819,7 @@ class DashRenderer:
                 cells[r * cols_n : (r + 1) * cols_n] for r in range(rows_n)
             ]
         # The grid's one save button writes the whole grid to dashboard.png.
-        grid = _dash_one_toolbar(_dash_name_save(_dash_reflow(gridplot(grid_rows, sizing_mode="stretch_width"))))
+        grid = _dash_one_toolbar(_dash_name_save(_dash_reflow(_dash_tool_order(gridplot(grid_rows, sizing_mode="stretch_width")))))
 
         # The tabs widget sits above the remaining grid.  An empty grid --
         # every element tabbed -- would otherwise contribute a stray blank
@@ -88697,6 +88756,7 @@ class ServerAppBuilder:
                          "_dash_by_beside_borders", "_dash_by_row_gaps",
                          "_dash_by_stack_hook", "_dash_by_stack_hooks",
                          "_dash_walked", "_dash_refs",
+                         "_dash_made_order", "_dash_tool_order",
                          # The arrowheads' document_ready hooks (WP-31 C1).
                          "_dash_arrow_head_hooks",
                          # D80 batch 17: whether a filled head's outline
@@ -91043,23 +91103,25 @@ class ServerAppBuilder:
             "                    for _m in (_EMBED.get('link_group_rows') or [])]",
             "",
             "    # ---- Collect all variable names ----",
-            "    all_vars = set()",
+            "    # A dict, for its order: the columns of a linked source are in",
+            "    # the order the graphs name them, the same every run.",
+            "    all_vars = {}",
             "    for g in graphs:",
             "        for p in g.get('plots', []):",
             "            for k in _DASH_PLOT_VAR_KEYS:",
             "                v = p.get(k, '')",
-            "                if v and v in df.columns: all_vars.add(v)",
+            "                if v and v in df.columns: all_vars[v] = None",
             "            # colorvar() and mlabel() name columns too, and so does",
             "            # hover(): a linked graph draws from the shared source,",
             "            # which must carry them.  Measured without this: a linked",
             "            # hover(price) had no price and a linked mlabel(rep) no labels.",
             "            for _cv in _dash_option_columns(p.get('options', {}), df.columns):",
-            "                all_vars.add(_cv)",
+            "                all_vars[_cv] = None",
             "        for _hc in (g.get('graph_options', {}).get('hover', '') or '').split():",
-            "            if _hc in df.columns: all_vars.add(_hc)",
+            "            if _hc in df.columns: all_vars[_hc] = None",
             "    for kpi in kpi_defs:",
             "        v = kpi.get('var', '')",
-            "        if v and v in df.columns: all_vars.add(v)",
+            "        if v and v in df.columns: all_vars[v] = None",
             "",
             "    # ---- Build shared ColumnDataSource for linked graphs ----",
             "    #",
@@ -93222,7 +93284,7 @@ class ServerAppBuilder:
             '',
             "        # The grid's one save button writes the whole grid to",
             "        # dashboard.png, through the helper the saved grid uses.",
-            "        grid = _dash_one_toolbar(_dash_name_save(_dash_reflow(gridplot(grid_rows, sizing_mode='stretch_width'))))",
+            "        grid = _dash_one_toolbar(_dash_name_save(_dash_reflow(_dash_tool_order(gridplot(grid_rows, sizing_mode='stretch_width')))))",
             '',
             '    # A tab strip sits above whatever grid is left.  An empty grid -- every',
             '    # element tabbed -- would otherwise contribute a blank row.',

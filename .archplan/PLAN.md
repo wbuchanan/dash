@@ -114,7 +114,7 @@ Guard metrics (may not get worse by more than 5%, measured at ARCH-0 and at each
 - When two copies cannot be merged with an identical record, the reason is found first.  If the reason is a bug (the copies disagree and one is wrong), it is fixed under this procedure and the merge is then tried again.  The stop rules in section 6 ("stays as it is") apply only when the copies differ for a reason that is correct in both (for example, code that is rightly served-only).
 - A bug in code a later package will consolidate is fixed when it is found, not deferred to that package.
 - A bug whose fix is large, or whose correct behaviour needs a ruling, is reported to the maintainer at once; the consolidation stays paused in the area the bug touches until it is fixed.  Work that does not touch the affected code (for example ARCH-2 while an ARCH-1 bug is open) may continue.
-- Fixes are user-visible changes, so each has its CHANGELOG line.  The rule that consolidation changes no user-visible text (rule 8) applies to consolidation commits only.
+- A fix that changes what a user sees has its CHANGELOG line; one that does not (a page's internal order) is recorded in BUGS.md and `.archplan/BASELINE-CHANGES.md` alone.  The rule that consolidation changes no user-visible text (rule 8) applies to consolidation commits only.
 - The count of bugs found and fixed, per package, is reported at each package close and in the ARCH-8 hand-over.
 
 ## 5. How tests are retired

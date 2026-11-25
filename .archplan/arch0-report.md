@@ -133,3 +133,7 @@ The first full run of the Stata layer included the help file's example `dash ser
 - `ruff` is not installed for `/opt/homebrew/bin/python3.14`, so `make lint` was not run over the new files.
 - The pixel layer covers the 338 corpus pages only; a served app is never opened in a browser by the record.
 - The record was taken on one machine.  A baseline is compared only with a record of the same Bokeh version; nothing was tried on another operating system.
+
+## 10. After the checkpoint (25nov2026)
+
+The four run-to-run orderings of section 3 were fixed the same day, on the maintainer's word, before ARCH-1 (BUGS.md entry closed; `.archplan/BASELINE-CHANGES.md` row 1).  The record no longer treats any list as a bag, and its model and Stata baselines were re-taken; the pixel baseline did not change.  Sections 3 and 7 above describe the record as it was at the checkpoint.

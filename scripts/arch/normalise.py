@@ -7,6 +7,7 @@ import base64
 import gzip
 import hashlib
 import json
+import os
 import re
 
 #: What a masked callback body is written as (ARCH-4's comparison).
@@ -35,25 +36,13 @@ def gunzip(v):
     return v
 
 
-#: (model type, attribute) whose list holds models in an order that follows
-#: nothing the page shows: the order differs from one run to the next (it
-#: follows the addresses Python gave the models).  Such a list is compared
-#: as a bag.  Each entry was found by rendering the same input twice
-#: (.archplan/arch0-report.md) and is listed there with its reason.
-UNORDERED = {
-    # One tool of each panel of a by() graph, gathered under one button.
-    ("ToolProxy", "tools"),
-    # The columns of a served link() group's shared source: which column
-    # comes first differs from run to run (the names pass through a set).
-    ("ColumnDataSource", "data"),
-}
-
-#: The width-scale callback (dash_render._DASH_WIDTH_SCALE_JS) is known by
-#: its argument names; these three of its arguments are lists its script
-#: only loops over, built from a set of models, so their order differs from
-#: run to run too.
-_WIDTH_SCALE_ARGS = {"anchor", "entries", "plots", "nominal", "unit"}
-_WIDTH_SCALE_BAGS = ("entries", "plots", "follows")
+#: (model type, attribute) whose list is compared as a bag, its order left
+#: out.  Empty: four lists whose order differed from run to run were bags
+#: here until dash wrote them in a fixed order (BUGS.md "A page lists some
+#: of its models in an order that differs from one run to the next", fixed
+#: 25nov2026; .archplan/BASELINE-CHANGES.md).  A document is now compared
+#: with the order of every list.
+UNORDERED = set()
 
 _LABEL = 16
 _ROUNDS = 12
@@ -108,34 +97,7 @@ def flatten(roots, mask_code=False):
     return strip(roots), models
 
 
-def _proxied_kind(ref, models):
-    """The type of tool a ToolProxy reference gathers, or None."""
-    m = models.get(ref.get("@")) if isinstance(ref, dict) else None
-    if not m or m[0] != "ToolProxy":
-        return None
-    inner = (m[1].get("tools") or [None])[0]
-    im = models.get(inner.get("@")) if isinstance(inner, dict) else None
-    return im[0] if im else None
-
-
-def _toolbar_tools(raw, labels, models):
-    """A toolbar's tools as labels, in order, except that neighbouring
-    proxies of one type of tool (a by() graph's two hover groups) are
-    sorted among themselves: which of them comes first differs from run to
-    run."""
-    out, i = [], 0
-    while i < len(raw):
-        k = _proxied_kind(raw[i], models)
-        j = i + 1
-        while k is not None and j < len(raw) and _proxied_kind(raw[j], models) == k:
-            j += 1
-        run = [_sub(v, labels) for v in raw[i:j]]
-        out += sorted(run, key=dumps) if k is not None else run
-        i = j
-    return out
-
-
-def _sub(o, labels, kind=None, unordered=None, models=None):
+def _sub(o, labels, kind=None, unordered=None):
     """*o* with every {"@": id} replaced by the model's label; a list named
     in *unordered* for a model of type *kind* is sorted."""
     if isinstance(o, dict):
@@ -143,39 +105,15 @@ def _sub(o, labels, kind=None, unordered=None, models=None):
             return "@" + labels.get(o["@"], "?")
         out = {}
         for k, v in o.items():
-            if kind == "Toolbar" and k == "tools" and unordered and models \
-                    and isinstance(v, list):
-                out[k] = _toolbar_tools(v, labels, models)
-                continue
             w = _sub(v, labels)
             if kind is not None and unordered and (kind, k) in unordered \
                     and isinstance(w, list):
                 w = sorted(w, key=dumps)
-            if kind == "CustomJS" and k == "args" and unordered:
-                w = _width_scale_bags(w)
-            if kind == "ColumnDataSource" and k == "data" and unordered \
-                    and ("ColumnDataSource", "data") in unordered \
-                    and isinstance(w, dict) and isinstance(w.get("entries"), list):
-                w = dict(w, entries=sorted(w["entries"], key=dumps))
             out[k] = w
         return out
     if isinstance(o, list):
         return [_sub(v, labels) for v in o]
     return o
-
-
-def _width_scale_bags(args):
-    """A width-scale callback's arguments with its three loop-only lists
-    sorted; any other callback's arguments unchanged."""
-    if not (isinstance(args, dict) and isinstance(args.get("entries"), list)):
-        return args
-    pairs = [e for e in args["entries"] if isinstance(e, list) and len(e) == 2]
-    if len(pairs) != len(args["entries"]) or \
-            not _WIDTH_SCALE_ARGS <= {e[0] for e in pairs}:
-        return args
-    return dict(args, entries=[
-        [k, sorted(v, key=dumps)] if k in _WIDTH_SCALE_BAGS and isinstance(v, list)
-        else [k, v] for k, v in pairs])
 
 
 def canon(roots, mask_code=False, unordered=None):
@@ -192,18 +130,19 @@ def canon(roots, mask_code=False, unordered=None):
     same form exactly when they hold the same models, with the same
     properties, referring to each other the same way."""
     if unordered is None:
-        unordered = UNORDERED
+        # DASH_ARCH_STRICT=1: no list is a bag, whatever UNORDERED holds.
+        unordered = set() if os.environ.get("DASH_ARCH_STRICT") else UNORDERED
     stripped, models = flatten(roots, mask_code)
     labels = {i: _h(m[0] or "") for i, m in models.items()}
     distinct = len(set(labels.values()))
     for _ in range(_ROUNDS):
-        labels = {i: _h((m[0] or "") + dumps(_sub(m[1], labels, m[0], unordered, models)))
+        labels = {i: _h((m[0] or "") + dumps(_sub(m[1], labels, m[0], unordered)))
                   for i, m in models.items()}
         n = len(set(labels.values()))
         if n == distinct:
             break
         distinct = n
-    rows = sorted(([labels[i], m[0], _sub(m[1], labels, m[0], unordered, models)]
+    rows = sorted(([labels[i], m[0], _sub(m[1], labels, m[0], unordered)]
                    for i, m in models.items()), key=lambda r: (r[0], dumps(r[2])))
     return {"roots": _sub(stripped, labels), "models": rows}
 
