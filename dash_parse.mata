@@ -386,6 +386,10 @@
 *!       The words of keys whose s(<pre><word>) is set, in order: the
 *!       options a parse stored, so a loop walks only those.
 *!
+*!   _dash_varpart_ret()
+*!       What a _dash_parse_varpart_* program hands back in s(): the
+*!       variables, the qualifier and the weight -syntax- parsed.
+*!
 *!   _dash_tw_value_msg(opt, ptype, cls, value)
 *!       twoway's "<rc>|<first line>" for a value of class cls it refuses
 *!       in option opt on plot type ptype (_dash_tw_value_tab), or "".
@@ -8877,6 +8881,30 @@ string scalar _dash_sset_keys(string scalar keys, | string scalar pre)
         if (st_global("s(" + pre + k[i] + ")") != "") out = out + (out == "" ? "" : " ") + k[i]
     }
     return(out)
+}
+
+// _dash_varpart_ret() -- what _dash_parse_varpart_std, _ts, _1v, _3v and
+// _4v hand back, read from the locals their -syntax- line set: s(_weight)
+// the weight type; s(_wexp) its expression without the leading "= " that
+// -syntax- leaves (`[aw=price]' gives exp `= price'), handed on to
+// _dash_process_segment, which honours, names or refuses a weight by plot
+// type (WP-18); s(varlist); s(if_clause); s(in_clause).  Everything is
+// read and written by value: in compound quotes a weight holding "' --
+// [aw=cond(make=="'x",1,2)] -- ended them (test_json_escaping.cscript
+// JSE-47), and a macro in a qualifier was expanded again (JSE-66, JSE-69).
+// A part not given sets nothing.  ARCH-2, 25nov2026: these lines stood in
+// each of the five programs.  test_program_coverage.cscript PC-34.
+void _dash_varpart_ret()
+{
+    string scalar w, e
+
+    w = st_local("weight")
+    if (w != "") st_global("s(_weight)", w)
+    e = st_local("exp")
+    if (strlen(e)) st_global("s(_wexp)", strtrim(regexr(e, "^[ ]*=[ ]*", "")))
+    st_global("s(varlist)", st_local("varlist"))
+    st_global("s(if_clause)", st_local("if"))
+    st_global("s(in_clause)", st_local("in"))
 }
 
 // _dash_stylelist_elems(raw) -- the elements of a stylelist: a 2 x k

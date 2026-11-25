@@ -1499,6 +1499,41 @@ assert "`pc33_other'" == "kept"
 display "PC-33 PASS: _dash_gk_list hands its caller the 88 graph-wide option keys, in order, once each"
 
 // ================================================================
+// PC-34 -- _dash_varpart_ret: what the five _dash_parse_varpart_*
+//          programs hand back in s(), from their -syntax- locals
+//          (25nov2026, ARCH-2: the same 13 lines stood in all five)
+// ================================================================
+capture program drop _pc34
+program define _pc34, sclass
+    syntax varlist(numeric) [if] [in] [aweight fweight pweight iweight]
+    mata: _dash_varpart_ret()
+end
+sysuse auto, clear
+sreturn clear
+_pc34 mpg weight
+assert "`s(varlist)'" == "mpg weight"
+assert `"`s(if_clause)'"' == "" & `"`s(in_clause)'"' == ""
+assert `"`s(_weight)'"' == "" & `"`s(_wexp)'"' == ""
+sreturn clear
+_pc34 mpg weight if foreign == 1 in 1/20 [aw = price]
+assert "`s(varlist)'" == "mpg weight"
+// -syntax- leaves the qualifier's trailing space when an in follows.
+assert `"`s(if_clause)'"' == "if foreign == 1 "
+assert `"`s(in_clause)'"' == "in 1/20"
+assert `"`s(_weight)'"' == "aweight"
+assert `"`s(_wexp)'"' == "price"
+// User text comes back by value: a quote in the qualifier and in the
+// weight is data (JSE-47, JSE-66, JSE-69).
+sreturn clear
+_pc34 mpg if make != "a'b" [fw = cond(make == "x", 1, 2)]
+mata: st_local("pc34_if", strofreal(strtrim(st_global("s(if_clause)")) == "if make != " + char(34) + "a'b" + char(34)))
+mata: st_local("pc34_w", strofreal(st_global("s(_wexp)") == "cond(make == " + char(34) + "x" + char(34) + ", 1, 2)"))
+assert `pc34_if' == 1 & `pc34_w' == 1
+sreturn clear
+program drop _pc34
+display "PC-34 PASS: _dash_varpart_ret hands back the variables, qualifier and weight by value, and nothing for a part not given"
+
+// ================================================================
 // PYF-01..02 -- the measured Python floor (WP-30 P1.33)
 // ================================================================
 // ---- PYF-01: venv() from a linked Python 3.12: created, installed,
