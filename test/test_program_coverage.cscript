@@ -1565,6 +1565,62 @@ program drop _pc35
 display "PC-35 PASS: _dash_sret_copy hands a run of locals back by value under its prefix, and nothing for an empty one"
 
 // ================================================================
+// PC-36 -- _dash_export_frame: the export run the one-line form and
+//          dash build share (25nov2026, ARCH-2).  By both routes: a
+//          page is written and no made column, frame or scalar is
+//          left; the one-line form's refusal inside the run leaves
+//          the data as it was too.
+// ================================================================
+capture program drop _pc36_state
+program define _pc36_state, rclass
+    quietly describe
+    local k = r(k)
+    quietly frames dir
+    local f : word count `r(frames)'
+    local s : all scalars
+    return local state "`k' `f' `: word count `s''"
+end
+sysuse auto, clear
+dash clear
+global dash_nobrowser 1
+tempfile pc36_t
+_pc36_state
+local pc36_0 "`r(state)'"
+// The one-line form: a qualifier and a sort make columns; the page is written.
+dash scatter mpg weight if foreign == 1, sort(price) saving("`pc36_t'_a.html", replace)
+confirm file "`pc36_t'_a.html"
+_pc36_state
+assert "`r(state)'" == "`pc36_0'"
+// The one-line form refused while its qualifier column is made.
+capture noisily dash scatter mpg weight if rep78 > "a", saving("`pc36_t'_b.html", replace)
+assert _rc != 0
+capture confirm file "`pc36_t'_b.html"
+assert _rc != 0
+_pc36_state
+assert "`r(state)'" == "`pc36_0'"
+// dash build: two graphs, one with a qualifier.
+dash clear
+dash scatter mpg weight if foreign == 1, name(pc36_g1)
+dash line price mpg, sort(mpg) name(pc36_g2)
+dash build, saving("`pc36_t'_c.html") replace
+confirm file "`pc36_t'_c.html"
+_pc36_state
+assert "`r(state)'" == "`pc36_0'"
+// A mistake the one-line form meets in the export run is refused at
+// registration under dash build (r(109) here), so the build route's
+// refusal inside the run has no plain command to show it.
+dash clear
+capture noisily dash scatter mpg weight if rep78 > "a", name(pc36_g3)
+assert _rc == 109
+_pc36_state
+assert "`r(state)'" == "`pc36_0'"
+dash clear
+capture erase "`pc36_t'_a.html"
+capture erase "`pc36_t'_c.html"
+program drop _pc36_state
+display "PC-36 PASS: by both routes _dash_export_frame writes the data and, written or refused, leaves no made column, frame or scalar behind"
+
+// ================================================================
 // PYF-01..02 -- the measured Python floor (WP-30 P1.33)
 // ================================================================
 // ---- PYF-01: venv() from a linked Python 3.12: created, installed,

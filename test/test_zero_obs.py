@@ -150,7 +150,11 @@ class TestTheCheckIsWired:
     def test_both_routes_call_it(self):
         src = _ado()
         for prog in ("_dash_render_immediate", "_dash_prepare_spec"):
+            # ARCH-2 (25nov2026): each route calls the export run, whose
+            # text follows the route's own here.
             body = _program_body(src, prog)
+            assert "_dash_export_frame \"" in body, prog
+            body += "\n" + _program_body(src, "_dash_export_frame")
             writes = [m.start() for m in re.finditer(
                 r"_dash_write_data \"", body)]
             assert writes, prog
@@ -213,6 +217,8 @@ class TestTheCheckIsWired:
         # runs under (`_xfp', "" or "frame `_dash_xf':") on both routes.
         for prog in ("_dash_render_immediate", "_dash_prepare_spec"):
             body = _program_body(src, prog)
+            assert "_dash_export_frame \"" in body, prog
+            body += "\n" + _program_body(src, "_dash_export_frame")
             w = body.find("capture noisily `_xfp' _dash_write_data ")
             c = body.rfind("capture noisily `_xfp' _dash_zero_obs_check ",
                            0, w)

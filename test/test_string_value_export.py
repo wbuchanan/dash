@@ -607,8 +607,12 @@ class TestDashAdoUsesTheWriter:
         # Flipped (WP-35 DT-19): each route's writer call runs in place
         # or, prefixed `_xfp', in the temporary frame of the exported
         # variables when the data leave no room for the working columns.
+        # 2 -> 1: ARCH-2 (25nov2026), both routes call _dash_export_frame,
+        # which holds the one writer call.
         assert len(re.findall(r"^\s*capture noisily (`_xfp' )?"
-                              r"_dash_write_data\b", code, re.M)) == 2
+                              r"_dash_write_data\b", code, re.M)) == 1
+        assert len(re.findall(r"^\s*(capture noisily )?_dash_export_frame \"",
+                              code, re.M)) == 2
         assert not re.search(r"\bjsonio\s+out\b", code)
         assert "which jsonio" not in code
 

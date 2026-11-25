@@ -33,11 +33,22 @@ class TestTheRoomIsCountedFirst:
         # count (in place or in a temporary frame), and each route's
         # generators run after its count, in place or prefixed `_xfp'; the
         # gap grew by the frame branch's lines (12 -> 45).
-        assert len(checks) == 3 and len(gens) == 12
+        # 12 -> 8 generators: ARCH-2 (25nov2026), the two routes' eight
+        # are the four of _dash_export_frame, which each route calls after
+        # its count; 33-07's four stay in _dash_frames_part.
+        assert len(checks) == 3 and len(gens) == 8
+        calls = [i for i, l in enumerate(lines)
+                 if re.match(r"\s*(capture noisily )?(frame `_dash_xf': )?"
+                             r"_dash_(export_frame|frames_part) \"", l)]
         for c in checks:
-            after = [g for g in gens if g > c]
-            nearest = after[:4]
-            assert len(nearest) == 4 and nearest[0] - c < 45, c + 1
+            after = [k for k in calls if k > c]
+            assert after and after[0] - c < 45, c + 1
+        heads = [i for i, l in enumerate(lines)
+                 if re.match(r"program define _dash_(export_frame|"
+                             r"frames_part)\b", l)]
+        assert len(heads) == 2
+        for h in heads:
+            assert len([g for g in gens if h < g < h + 60]) == 4, h + 1
         for c in checks:
             args = lines[c].replace("capture noisily ", "").split()
             # Flipped (WP-40 plat:PT-7): the two routes count the selection

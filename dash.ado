@@ -14378,144 +14378,20 @@ program define _dash_render_immediate
             // The copy travels in the frame; the user's data keep nothing.
             if "`_dash_es'" != "" capture drop `_dash_es'
         }
-        capture noisily `_xfp' _dash_qual_gen "dash" "" "`_dash_rp'"
+        // The export run, shared with dash build (ARCH-2, 25nov2026).
+        tempname _ex_sc
+        mata: st_strscalar(st_local("_ex_sc") + "_p", st_local("data_json_path"))
+        mata: st_strscalar(st_local("_ex_sc") + "_f", st_local("_dash_fmt_json"))
+        mata: st_strscalar(st_local("_ex_sc") + "_n", ".")
+        mata: st_strscalar(st_local("_ex_sc") + "_1", st_local("json_spec"))
+        local _ex_xf = cond("`_xfp'" == "", ".", "`_dash_xf'")
+        local _ex_es = cond("`_dash_es'" == "", ".", "`_dash_es'")
+        capture noisily _dash_export_frame "dash" "`_dash_rp'" 1 0 1 `_ex_xf' `_ex_es' `_ex_sc' 1 `needed_vars'
         if _rc {
             local _dt_rc = _rc
-            if "`_dash_es'" != "" capture drop `_dash_es'
-            capture frame drop `_dash_xf'
             _dash_tmp_close, dir(`"`_dash_run'"')
             exit `_dt_rc'
         }
-        // The join-order columns after the qualifier columns; a sort()
-        // variable gone since registration drops what was made.
-        capture noisily `_xfp' _dash_sort_gen "dash" "" "`_dash_rp'"
-        if _rc {
-            local _ds_rc = _rc
-            if "`_dash_qual_vars'" != "" capture `_xfp' drop `_dash_qual_vars'
-            if "`_dash_es'" != "" capture drop `_dash_es'
-            capture frame drop `_dash_xf'
-            _dash_tmp_close, dir(`"`_dash_run'"')
-            exit `_ds_rc'
-        }
-        // The time-series columns last, under the user's sort (WP-30
-        // P1.7); tsrevar's refusal drops what was made.
-        capture noisily `_xfp' _dash_tsop_gen "dash" "" "`_dash_rp'"
-        if _rc {
-            local _dt_rc = _rc
-            capture `_xfp' drop `_dash_qual_vars' `_dash_sort_vars'
-            if "`_dash_es'" != "" capture drop `_dash_es'
-            capture frame drop `_dash_xf'
-            _dash_tmp_close, dir(`"`_dash_run'"')
-            exit `_dt_rc'
-        }
-        // The weight-expression columns (WP-31 A5); generate's refusal
-        // drops what was made.
-        capture noisily `_xfp' _dash_wexp_gen "dash" "" "`_dash_rp'"
-        if _rc {
-            local _dt_rc = _rc
-            capture `_xfp' drop `_dash_qual_vars' `_dash_sort_vars' `_dash_tsop_vars'
-            if "`_dash_es'" != "" capture drop `_dash_es'
-            capture frame drop `_dash_xf'
-            _dash_tmp_close, dir(`"`_dash_run'"')
-            exit `_dt_rc'
-        }
-        // WP-37 DG-1: a plot with no observation answered as twoway
-        // answers it, in the frame the data are written from, once every
-        // working column is made (_dash_zero_obs_check); its refusal
-        // drops what was made.
-        tempname _zo_sc
-        mata: st_strscalar(st_local("_zo_sc"), st_local("json_spec"))
-        capture noisily `_xfp' _dash_zero_obs_check `_zo_sc' "" 1 ""
-        if _rc {
-            local _dt_rc = _rc
-            capture `_xfp' drop `_dash_qual_vars' `_dash_sort_vars' `_dash_tsop_vars' `_dash_wexp_vars'
-            if "`_dash_es'" != "" capture drop `_dash_es'
-            capture frame drop `_dash_xf'
-            _dash_tmp_close, dir(`"`_dash_run'"')
-            exit `_dt_rc'
-        }
-        // WP-37 TR-13: twoway's own contour polygons, made in the same
-        // frame (_dash_contour_gen); only a Break stops the export.
-        mata: _dash_cg_reset()
-        capture `_xfp' _dash_contour_gen `_zo_sc' ""
-        if _rc == 1 {
-            capture `_xfp' drop `_dash_qual_vars' `_dash_sort_vars' `_dash_tsop_vars' `_dash_wexp_vars'
-            if "`_dash_es'" != "" capture drop `_dash_es'
-            capture frame drop `_dash_xf'
-            _dash_tmp_close, dir(`"`_dash_run'"')
-            exit 1
-        }
-        local _dst_names json_spec
-        local _dash_st_json ""
-        // WP-31 D15: Stata's own #N ticks over each axis's rows, asked of
-        // _natscale/_tsnatscale while the qualifier columns exist
-        // (_dash_axis_ticks_stata); carried as build_options.stata_ticks.
-        // Captured: a failure leaves every axis to the renderer's model.
-        // The Python guard first, uncaptured, as dash ran it on entry, so
-        // every python: line stands below it (test_env_guards ENV-12).
-        _dash_require_python
-        capture _dash_xm_load
-        if _rc == 0 {
-            capture python: import sys
-            capture python: from sfi import Macro as _dash_M
-            capture python: _dash_xm = sys.modules["_dash_render_export"]
-            capture python: _dash_M.setLocal("_dst_reqs", _dash_xm._dash_stata_tick_plan(_dash_M.getLocal("_dst_names"), _dash_M.getLocal("_dash_fmt_json")))
-            if _rc == 0 & `: length local _dst_reqs' {
-                capture `_xfp' _dash_stata_ticks_gen `_dst_reqs'
-                if _rc local _dash_st_json ""
-            }
-        }
-        // Captured, so the qualifier columns are dropped when the export
-        // fails too.  The writer reads each stored value whatever its
-        // display format, so no format is touched (until 24sep2026 jsonio
-        // needed each date variable %12.0g for the call, and a failed
-        // export left it so: test_program_coverage.cscript PC-11).  Its
-        // message is still shown and its code returned; no value is
-        // expanded on the way (test_string_values.cscript).
-        // WP-40 plat:PT-7: when nothing needs every row (the one-line
-        // form; a saved build with no filter(), link(), brush(), csv or
-        // KPI card) only the rows some graph draws are exported -- the
-        // page plan's own rule (_dash_embed_plan), plus a by() graph's
-        // panel rows; a lowess layer with adjust, whose mean
-        // reads every observation, marks every row -- marked after every
-        // working column, so operators and _n-based qualifiers see the
-        // full data.  The user's frame is never reduced: from it the
-        // marked rows are copied with frame put into a temporary frame
-        // and exported from there; only dash's own temporary frames
-        // (35-08's export frame, 33-07's stack) are cut with keep.  No
-        // row marked, or every row: today's export.
-        tempvar _dash_sel
-        `_xfp' quietly generate byte `_dash_sel' = 0
-        `_xfp' mata: _dash_sel_mark(st_local("_dash_sel"), st_local("json_spec"))
-        `_xfp' quietly count if `_dash_sel'
-        local _sel_n = r(N)
-        `_xfp' quietly count
-        local _sel_N = r(N)
-        local _sel_cut = (`_sel_n' > 0 & `_sel_n' < `_sel_N')
-        if `_sel_cut' & "`_xfp'" != "" `_xfp' quietly keep if `_dash_sel'
-        if `_sel_cut' & "`_xfp'" == "" {
-            local _sel_v `needed_vars' `_dash_qual_vars' `_dash_sort_vars' `_dash_tsop_vars' `_dash_wexp_vars'
-            unab _sel_v : `_sel_v'
-            local _sel_v : list uniq _sel_v
-            tempname _dash_sf
-            capture noisily frame put `_sel_v' if `_dash_sel', into(`_dash_sf')
-            local _dash_jrc = _rc
-            if !`_dash_jrc' {
-                capture noisily frame `_dash_sf': _dash_write_data "`data_json_path'" `_sel_v'
-                local _dash_jrc = _rc
-            }
-            capture frame drop `_dash_sf'
-        }
-        else {
-            capture noisily `_xfp' _dash_write_data "`data_json_path'" `needed_vars' `_dash_qual_vars' `_dash_sort_vars' `_dash_tsop_vars' `_dash_wexp_vars'
-            local _dash_jrc = _rc
-        }
-        capture `_xfp' drop `_dash_sel'
-        if "`_dash_qual_vars'`_dash_sort_vars'`_dash_tsop_vars'`_dash_wexp_vars'" != "" {
-            capture `_xfp' drop `_dash_qual_vars' `_dash_sort_vars' `_dash_tsop_vars' `_dash_wexp_vars'
-        }
-        if "`_dash_es'" != "" capture drop `_dash_es'
-        capture frame drop `_dash_xf'
     }
     if `_dash_jrc' {
         _dash_tmp_close, dir(`"`_dash_run'"')
@@ -15343,6 +15219,211 @@ program define _dash_frames_plan, rclass
     }
     return local multi "`multi'"
     return local frames "`frames'"
+end
+
+// ================================================================
+// _dash_export_frame  -- the export run: make the columns the page needs,
+// check the graphs, write the data file, drop what was made
+// ================================================================
+// ARCH-2 (25nov2026).  The one-line form (_dash_render_immediate) and dash
+// build (_dash_prepare_spec) each ran these steps, in this order, in text
+// that differed only in what is an argument here (.archplan/
+// arch2-export-diff.md).  Each caller still finds room for the made
+// columns, copies the data to a frame when there is none, and holds the
+// estimates; then calls this.
+//
+//   _dash_export_frame "<command>" "<prefix>" <zoflag> <deps> <selmode>
+//                      <frame|.> <esample|.> <sc> <nspec> [<variables>]
+//
+//   <command>   the name the refusals use: dash, dash build, dash serve
+//   <prefix>    the made columns' prefix
+//   <zoflag>    _dash_zero_obs_check's third argument (1 the one-line form)
+//   <deps>      1: require the Python packages before the tick plan
+//   <selmode>   1: write only the rows some graph selects
+//   <frame>     the frame the data was copied to, or . for the data in memory
+//   <esample>   the e(sample) copy to drop, or .
+//   <sc>        a tempname: the string scalars <sc>_p (the data file),
+//               <sc>_f (the formats JSON), <sc>_n (one graph name a spec, .
+//               for none) and <sc>_1 ... <sc>_<nspec> (each graph's spec,
+//               "" for an entry to pass over) carry the text, by value;
+//               they are dropped here
+//   <variables> the variables to write
+//
+// On a refusal it drops what it made, the e(sample) copy and the frame, and
+// exits with the refusal's code; the caller closes its run folder.  It
+// hands back, in its caller, _dash_jrc (the data writer's return code) and
+// _dash_st_json (Stata's ticks, or "").
+// ================================================================
+program define _dash_export_frame
+    version 19
+    args cmdname _dash_rp zoflag deps selmode _dash_xf _dash_es sc nspec
+    macro shift 9
+    local vars `*'
+    local _xfp ""
+    if "`_dash_xf'" == "." local _dash_xf ""
+    else local _xfp "frame `_dash_xf':"
+    if "`_dash_es'" == "." local _dash_es ""
+    mata: st_local("datapath", st_strscalar(st_local("sc") + "_p"))
+    mata: st_local("_dash_fmt_json", st_strscalar(st_local("sc") + "_f"))
+    mata: st_local("gnames", st_strscalar(st_local("sc") + "_n"))
+    capture scalar drop `sc'_p `sc'_f `sc'_n
+    forvalues _exk = 1/`nspec' {
+        mata: st_local("_qg_`_exk'", st_strscalar(st_local("sc") + "_" + st_local("_exk")))
+        capture scalar drop `sc'_`_exk'
+    }
+    local _dash_qual_vars ""
+    local _dash_sort_vars ""
+    local _dash_tsop_vars ""
+    local _dash_wexp_vars ""
+    local _dash_jrc = 0
+    capture noisily `_xfp' _dash_qual_gen "`cmdname'" "" "`_dash_rp'"
+    if _rc {
+        local _dt_rc = _rc
+        if "`_dash_es'" != "" capture drop `_dash_es'
+        capture frame drop `_dash_xf'
+        exit `_dt_rc'
+    }
+    // The join-order columns, as on the immediate route.
+    capture noisily `_xfp' _dash_sort_gen "`cmdname'" "" "`_dash_rp'"
+    if _rc {
+        local _ds_rc = _rc
+        if "`_dash_qual_vars'" != "" capture `_xfp' drop `_dash_qual_vars'
+        if "`_dash_es'" != "" capture drop `_dash_es'
+        capture frame drop `_dash_xf'
+        exit `_ds_rc'
+    }
+    // The time-series columns, as on the immediate route.
+    capture noisily `_xfp' _dash_tsop_gen "`cmdname'" "" "`_dash_rp'"
+    if _rc {
+        local _dt_rc = _rc
+        capture `_xfp' drop `_dash_qual_vars' `_dash_sort_vars'
+        if "`_dash_es'" != "" capture drop `_dash_es'
+        capture frame drop `_dash_xf'
+        exit `_dt_rc'
+    }
+    // The weight-expression columns, as on the immediate route.
+    capture noisily `_xfp' _dash_wexp_gen "`cmdname'" "" "`_dash_rp'"
+    if _rc {
+        local _dt_rc = _rc
+        capture `_xfp' drop `_dash_qual_vars' `_dash_sort_vars' `_dash_tsop_vars'
+        if "`_dash_es'" != "" capture drop `_dash_es'
+        capture frame drop `_dash_xf'
+        exit `_dt_rc'
+    }
+    // WP-37 DG-1: each graph's plots with no observation answered as
+    // twoway answers them, against the data now in memory, in the
+    // frame the data are written from (_dash_zero_obs_check); a
+    // refusal drops what was made.
+    tempname _zo_sc
+    forvalues _zok = 1/`nspec' {
+        local _zo_g : word `_zok' of `gnames'
+        if "`_zo_g'" == "." local _zo_g ""
+        if "${dash_img_`_zo_g'}" == "1" | "${dash_kpi_`_zo_g'}" == "1" continue
+        if !`: length local _qg_`_zok'' continue
+        mata: st_strscalar(st_local("_zo_sc"), st_local("_qg_`_zok'"))
+        capture noisily `_xfp' _dash_zero_obs_check `_zo_sc' "`_zo_g'" `zoflag' ""
+        if _rc {
+            local _dt_rc = _rc
+            capture `_xfp' drop `_dash_qual_vars' `_dash_sort_vars' `_dash_tsop_vars' `_dash_wexp_vars'
+            if "`_dash_es'" != "" capture drop `_dash_es'
+            capture frame drop `_dash_xf'
+            exit `_dt_rc'
+        }
+    }
+    // WP-37 TR-13: twoway's own contour polygons, made in the same
+    // frame (_dash_contour_gen); only a Break stops the export.
+    mata: _dash_cg_reset()
+    forvalues _zok = 1/`nspec' {
+        local _zo_g : word `_zok' of `gnames'
+        if "`_zo_g'" == "." local _zo_g ""
+        if "${dash_img_`_zo_g'}" == "1" | "${dash_kpi_`_zo_g'}" == "1" continue
+        if !`: length local _qg_`_zok'' continue
+        mata: st_strscalar(st_local("_zo_sc"), st_local("_qg_`_zok'"))
+        capture `_xfp' _dash_contour_gen `_zo_sc' "`_zo_g'"
+        if _rc == 1 {
+            capture `_xfp' drop `_dash_qual_vars' `_dash_sort_vars' `_dash_tsop_vars' `_dash_wexp_vars'
+            if "`_dash_es'" != "" capture drop `_dash_es'
+            capture frame drop `_dash_xf'
+            exit 1
+        }
+    }
+    local _dst_names ""
+    forvalues _dstk = 1/`nspec' {
+        if `: length local _qg_`_dstk'' local _dst_names `_dst_names' _qg_`_dstk'
+    }
+    local _dash_st_json ""
+    // WP-31 D15: Stata's own #N ticks over each axis's rows, asked of
+    // _natscale/_tsnatscale while the qualifier columns exist
+    // (_dash_axis_ticks_stata); carried as build_options.stata_ticks.
+    // Captured: a failure leaves every axis to the renderer's model.
+    // The guards first, uncaptured: dash ran them on entry, so they
+    // cannot refuse here, and every python: line stands below them
+    // (test_env_guards.cscript ENV-12, test_dependency_guards.py).
+    _dash_require_python
+    if `deps' _dash_require_deps
+    capture _dash_xm_load
+    if _rc == 0 {
+        capture python: import sys
+        capture python: from sfi import Macro as _dash_M
+        capture python: _dash_xm = sys.modules["_dash_render_export"]
+        capture python: _dash_M.setLocal("_dst_reqs", _dash_xm._dash_stata_tick_plan(_dash_M.getLocal("_dst_names"), _dash_M.getLocal("_dash_fmt_json")))
+        if _rc == 0 & `: length local _dst_reqs' {
+            capture `_xfp' _dash_stata_ticks_gen `_dst_reqs'
+            if _rc local _dash_st_json ""
+        }
+    }
+    // Captured for the same reason as on the immediate route.
+    // WP-40 plat:PT-7: when nothing needs every row (the one-line
+    // form; a saved build with no filter(), link(), brush(), csv or
+    // KPI card) only the rows some graph draws are exported -- the
+    // page plan's own rule (_dash_embed_plan), plus a by() graph's
+    // panel rows; a lowess layer with adjust, whose mean
+    // reads every observation, marks every row -- marked after every
+    // working column, so operators and _n-based qualifiers see the
+    // full data.  The user's frame is never reduced: from it the
+    // marked rows are copied with frame put into a temporary frame
+    // and exported from there; only dash's own temporary frames
+    // (35-08's export frame, 33-07's stack) are cut with keep.  No
+    // row marked, or every row: today's export.
+    local _sel_cut 0
+    if `selmode' {
+        tempvar _dash_sel
+        `_xfp' quietly generate byte `_dash_sel' = 0
+        forvalues _selk = 1/`nspec' {
+            if `: length local _qg_`_selk'' `_xfp' mata: _dash_sel_mark(st_local("_dash_sel"), st_local("_qg_`_selk'"))
+        }
+        `_xfp' quietly count if `_dash_sel'
+        local _sel_n = r(N)
+        `_xfp' quietly count
+        local _sel_N = r(N)
+        local _sel_cut = (`_sel_n' > 0 & `_sel_n' < `_sel_N')
+        if `_sel_cut' & "`_xfp'" != "" `_xfp' quietly keep if `_dash_sel'
+    }
+    if `_sel_cut' & "`_xfp'" == "" {
+        local _sel_v `vars' `_dash_qual_vars' `_dash_sort_vars' `_dash_tsop_vars' `_dash_wexp_vars'
+        unab _sel_v : `_sel_v'
+        local _sel_v : list uniq _sel_v
+        tempname _dash_sf
+        capture noisily frame put `_sel_v' if `_dash_sel', into(`_dash_sf')
+        local _dash_jrc = _rc
+        if !`_dash_jrc' {
+            capture noisily frame `_dash_sf': _dash_write_data "`datapath'" `_sel_v'
+            local _dash_jrc = _rc
+        }
+        capture frame drop `_dash_sf'
+    }
+    else {
+        capture noisily `_xfp' _dash_write_data "`datapath'" `vars' `_dash_qual_vars' `_dash_sort_vars' `_dash_tsop_vars' `_dash_wexp_vars'
+        local _dash_jrc = _rc
+    }
+    if `selmode' capture `_xfp' drop `_dash_sel'
+    if "`_dash_qual_vars'`_dash_sort_vars'`_dash_tsop_vars'`_dash_wexp_vars'" != "" {
+        capture `_xfp' drop `_dash_qual_vars' `_dash_sort_vars' `_dash_tsop_vars' `_dash_wexp_vars'
+    }
+    if "`_dash_es'" != "" capture drop `_dash_es'
+    capture frame drop `_dash_xf'
+    c_local _dash_jrc `_dash_jrc'
+    c_local _dash_st_json `"`_dash_st_json'"'
 end
 
 // _dash_frames_one <cmdname> <file> <q> <s> <t> <w> <prefix>  -- one frame's part of the stack,
@@ -16538,150 +16619,17 @@ program define _dash_prepare_spec, rclass
             local _xfp "frame `_dash_xf':"
             if "`_dash_es'" != "" capture drop `_dash_es'
         }
-        capture noisily `_xfp' _dash_qual_gen "`cmdname'" "" "`_dash_rp'"
-        if _rc {
-            local _dt_rc = _rc
-            if "`_dash_es'" != "" capture drop `_dash_es'
-            capture frame drop `_dash_xf'
-            exit `_dt_rc'
+        // The export run, shared with the one-line form (ARCH-2, 25nov2026).
+        tempname _ex_sc
+        mata: st_strscalar(st_local("_ex_sc") + "_p", st_local("datapath"))
+        mata: st_strscalar(st_local("_ex_sc") + "_f", st_local("_dash_fmt_json"))
+        mata: st_strscalar(st_local("_ex_sc") + "_n", st_local("registry"))
+        forvalues _exk = 1/`ntok_reg' {
+            mata: st_strscalar(st_local("_ex_sc") + "_" + st_local("_exk"), st_local("_qg_`_exk'"))
         }
-        // The join-order columns, as on the immediate route.
-        capture noisily `_xfp' _dash_sort_gen "`cmdname'" "" "`_dash_rp'"
-        if _rc {
-            local _ds_rc = _rc
-            if "`_dash_qual_vars'" != "" capture `_xfp' drop `_dash_qual_vars'
-            if "`_dash_es'" != "" capture drop `_dash_es'
-            capture frame drop `_dash_xf'
-            exit `_ds_rc'
-        }
-        // The time-series columns, as on the immediate route.
-        capture noisily `_xfp' _dash_tsop_gen "`cmdname'" "" "`_dash_rp'"
-        if _rc {
-            local _dt_rc = _rc
-            capture `_xfp' drop `_dash_qual_vars' `_dash_sort_vars'
-            if "`_dash_es'" != "" capture drop `_dash_es'
-            capture frame drop `_dash_xf'
-            exit `_dt_rc'
-        }
-        // The weight-expression columns, as on the immediate route.
-        capture noisily `_xfp' _dash_wexp_gen "`cmdname'" "" "`_dash_rp'"
-        if _rc {
-            local _dt_rc = _rc
-            capture `_xfp' drop `_dash_qual_vars' `_dash_sort_vars' `_dash_tsop_vars'
-            if "`_dash_es'" != "" capture drop `_dash_es'
-            capture frame drop `_dash_xf'
-            exit `_dt_rc'
-        }
-        // WP-37 DG-1: each graph's plots with no observation answered as
-        // twoway answers them, against the data now in memory, in the
-        // frame the data are written from (_dash_zero_obs_check); a
-        // refusal drops what was made.
-        tempname _zo_sc
-        forvalues _zok = 1/`ntok_reg' {
-            local _zo_g : word `_zok' of `registry'
-            if "${dash_img_`_zo_g'}" == "1" | "${dash_kpi_`_zo_g'}" == "1" continue
-            if !`: length local _qg_`_zok'' continue
-            mata: st_strscalar(st_local("_zo_sc"), st_local("_qg_`_zok'"))
-            capture noisily `_xfp' _dash_zero_obs_check `_zo_sc' "`_zo_g'" 0 ""
-            if _rc {
-                local _dt_rc = _rc
-                capture `_xfp' drop `_dash_qual_vars' `_dash_sort_vars' `_dash_tsop_vars' `_dash_wexp_vars'
-                if "`_dash_es'" != "" capture drop `_dash_es'
-                capture frame drop `_dash_xf'
-                exit `_dt_rc'
-            }
-        }
-        // WP-37 TR-13: twoway's own contour polygons, made in the same
-        // frame (_dash_contour_gen); only a Break stops the export.
-        mata: _dash_cg_reset()
-        forvalues _zok = 1/`ntok_reg' {
-            local _zo_g : word `_zok' of `registry'
-            if "${dash_img_`_zo_g'}" == "1" | "${dash_kpi_`_zo_g'}" == "1" continue
-            if !`: length local _qg_`_zok'' continue
-            mata: st_strscalar(st_local("_zo_sc"), st_local("_qg_`_zok'"))
-            capture `_xfp' _dash_contour_gen `_zo_sc' "`_zo_g'"
-            if _rc == 1 {
-                capture `_xfp' drop `_dash_qual_vars' `_dash_sort_vars' `_dash_tsop_vars' `_dash_wexp_vars'
-                if "`_dash_es'" != "" capture drop `_dash_es'
-                capture frame drop `_dash_xf'
-                exit 1
-            }
-        }
-        local _dst_names ""
-        forvalues _dstk = 1/`ntok_reg' {
-            if `: length local _qg_`_dstk'' local _dst_names `_dst_names' _qg_`_dstk'
-        }
-        local _dash_st_json ""
-        // WP-31 D15: Stata's own #N ticks over each axis's rows, asked of
-        // _natscale/_tsnatscale while the qualifier columns exist
-        // (_dash_axis_ticks_stata); carried as build_options.stata_ticks.
-        // Captured: a failure leaves every axis to the renderer's model.
-        // The guards first, uncaptured: dash ran them on entry, so they
-        // cannot refuse here, and every python: line stands below them
-        // (test_env_guards.cscript ENV-12, test_dependency_guards.py).
-        _dash_require_python
-        _dash_require_deps
-        capture _dash_xm_load
-        if _rc == 0 {
-            capture python: import sys
-            capture python: from sfi import Macro as _dash_M
-            capture python: _dash_xm = sys.modules["_dash_render_export"]
-            capture python: _dash_M.setLocal("_dst_reqs", _dash_xm._dash_stata_tick_plan(_dash_M.getLocal("_dst_names"), _dash_M.getLocal("_dash_fmt_json")))
-            if _rc == 0 & `: length local _dst_reqs' {
-                capture `_xfp' _dash_stata_ticks_gen `_dst_reqs'
-                if _rc local _dash_st_json ""
-            }
-        }
-        // Captured for the same reason as on the immediate route.
-        // WP-40 plat:PT-7: when nothing needs every row (the one-line
-        // form; a saved build with no filter(), link(), brush(), csv or
-        // KPI card) only the rows some graph draws are exported -- the
-        // page plan's own rule (_dash_embed_plan), plus a by() graph's
-        // panel rows; a lowess layer with adjust, whose mean
-        // reads every observation, marks every row -- marked after every
-        // working column, so operators and _n-based qualifiers see the
-        // full data.  The user's frame is never reduced: from it the
-        // marked rows are copied with frame put into a temporary frame
-        // and exported from there; only dash's own temporary frames
-        // (35-08's export frame, 33-07's stack) are cut with keep.  No
-        // row marked, or every row: today's export.
-        local _sel_cut 0
-        if `_sel_mode' {
-            tempvar _dash_sel
-            `_xfp' quietly generate byte `_dash_sel' = 0
-            forvalues _selk = 1/`ntok_reg' {
-                if `: length local _qg_`_selk'' `_xfp' mata: _dash_sel_mark(st_local("_dash_sel"), st_local("_qg_`_selk'"))
-            }
-            `_xfp' quietly count if `_dash_sel'
-            local _sel_n = r(N)
-            `_xfp' quietly count
-            local _sel_N = r(N)
-            local _sel_cut = (`_sel_n' > 0 & `_sel_n' < `_sel_N')
-            if `_sel_cut' & "`_xfp'" != "" `_xfp' quietly keep if `_dash_sel'
-        }
-        if `_sel_cut' & "`_xfp'" == "" {
-            local _sel_v `all_vars' `_dash_qual_vars' `_dash_sort_vars' `_dash_tsop_vars' `_dash_wexp_vars'
-            unab _sel_v : `_sel_v'
-            local _sel_v : list uniq _sel_v
-            tempname _dash_sf
-            capture noisily frame put `_sel_v' if `_dash_sel', into(`_dash_sf')
-            local _dash_jrc = _rc
-            if !`_dash_jrc' {
-                capture noisily frame `_dash_sf': _dash_write_data "`datapath'" `_sel_v'
-                local _dash_jrc = _rc
-            }
-            capture frame drop `_dash_sf'
-        }
-        else {
-            capture noisily `_xfp' _dash_write_data "`datapath'" `all_vars' `_dash_qual_vars' `_dash_sort_vars' `_dash_tsop_vars' `_dash_wexp_vars'
-            local _dash_jrc = _rc
-        }
-        if `_sel_mode' capture `_xfp' drop `_dash_sel'
-        if "`_dash_qual_vars'`_dash_sort_vars'`_dash_tsop_vars'`_dash_wexp_vars'" != "" {
-            capture `_xfp' drop `_dash_qual_vars' `_dash_sort_vars' `_dash_tsop_vars' `_dash_wexp_vars'
-        }
-        if "`_dash_es'" != "" capture drop `_dash_es'
-        capture frame drop `_dash_xf'
+        local _ex_xf = cond("`_xfp'" == "", ".", "`_dash_xf'")
+        local _ex_es = cond("`_dash_es'" == "", ".", "`_dash_es'")
+        _dash_export_frame "`cmdname'" "`_dash_rp'" 0 1 `_sel_mode' `_ex_xf' `_ex_es' `_ex_sc' `ntok_reg' `all_vars'
     }
     if `_dash_jrc' exit `_dash_jrc'
 

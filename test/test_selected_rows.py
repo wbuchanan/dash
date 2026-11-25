@@ -273,11 +273,20 @@ class TestTheDrawingIsUnchanged:
 _ROUTES = ("_dash_render_immediate", "_dash_prepare_spec")
 
 
+def _route(prog):
+    """The route's own text and, after it, the export run both routes
+    call (_dash_export_frame; ARCH-2, 25nov2026)."""
+    body = _program(prog)
+    assert re.search(r"^\s*(capture noisily )?_dash_export_frame \"", body,
+                     re.M), prog
+    return body + "\n" + _program("_dash_export_frame")
+
+
 class TestTheRule:
 
     @pytest.mark.parametrize("prog", _ROUTES)
     def test_sel_mark_runs_before_the_export_on_both_routes(self, prog):
-        lines = _lines(_program(prog))
+        lines = _lines(_route(prog))
         exports = [i for i, ln in enumerate(lines)
                    if "_dash_write_data \"" in ln and "program" not in ln]
         assert exports, prog
@@ -296,7 +305,7 @@ class TestTheRule:
 
     @pytest.mark.parametrize("prog", _ROUTES)
     def test_keep_only_in_dashs_own_frames(self, prog):
-        lines = _lines(_program(prog))
+        lines = _lines(_route(prog))
         keeps = [ln for ln in lines if re.search(r"keep if `_dash_sel'", ln)]
         assert keeps, f"{prog}: no keep of the marked rows"
         for ln in keeps:
@@ -332,7 +341,7 @@ class TestTheRule:
 
     @pytest.mark.parametrize("prog", _ROUTES)
     def test_no_selected_row_keeps_todays_export(self, prog):
-        body = _program(prog)
+        body = _route(prog)
         assert re.search(r"local _sel_cut = \(`_sel_n' > 0 & "
                          r"`_sel_n' < `_sel_N'\)", body), prog
         for m in re.finditer(r"^(?!\s*//)[^\n]*(frame put|keep if "
@@ -402,7 +411,7 @@ class TestTheLpolyGrid:
         imm = _program("_dash_render_immediate")
         put = imm.index('_dash_put_n_obs(st_local("json_spec")')
         assert put < imm.index("local master_json = "), "after master_json"
-        assert put > imm.index("_dash_write_data \""), "before the export"
+        assert put > imm.index("_dash_export_frame \""), "before the export"
         bld = _program("_dash_prepare_spec")
         gn = bld.index('st_local("_gn_`k\'"')
         assert gn > bld.index("_dash_qual_rewrite("), "before the rewrite"

@@ -1764,7 +1764,11 @@ class TestTheDependenciesAreOneList:
         assert "which jsonio" not in ado
         assert not re.search(r"^\s*capture noisily quietly jsonio out\b",
                              ado, re.M)
+        # 2 -> 1: ARCH-2 (25nov2026), both routes call _dash_export_frame,
+        # which holds the one writer call.
         assert len(re.findall(r"^\s*capture noisily (?:`_xfp' )?_dash_write_data\b",
+                              ado, re.M)) == 1
+        assert len(re.findall(r"^\s*(?:capture noisily )?_dash_export_frame \"",
                               ado, re.M)) == 2
         assert "dash: jsonio is required but not found." not in ado
         deps = _flat(_help_between("{marker dependencies}", "{marker author}"))

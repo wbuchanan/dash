@@ -461,6 +461,10 @@ COVERAGE = {
         # WP-33 33-07: graphs from several frames
         "_dash_frames_plan": ("test_e2e_multi.cscript:Q3307-6", "test_e2e_multi.cscript:Q3307-8", "test_e2e_multi.cscript:Q3307-16"),
         "_dash_frames_one": ("test_e2e_multi.cscript:Q3307-6", "test_e2e_multi.cscript:Q3307-17"),
+        # ARCH-2 (25nov2026): the export run both routes share.
+        "_dash_export_frame": ("test_program_coverage.cscript:PC-36",
+                               "test_e2e_multi.cscript:Q3307-6",
+                               "test_string_values.cscript:SV-01"),
         "_dash_frames_stack": ("test_e2e_multi.cscript:Q3307-6", "test_e2e_multi.cscript:Q3307-12"),
         # WP-30 S45 (P1.8b): recast() (P1.8 part b)
         "_dash_recast_opt": ("test_twoway_option_parity.cscript:RC-01", "test_twoway_option_parity.cscript:RC-13"),
