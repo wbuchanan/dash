@@ -1471,6 +1471,34 @@ assert `pc32b' == 1
 display "PC-32 PASS: _dash_sset_keys names the set keys in order, and every stylelist check passes an unset value"
 
 // ================================================================
+// PC-33 -- _dash_gk_list: the graph-wide option keys, one list
+//          (25nov2026, ARCH-2: seven copies in _dash_plot and
+//          _dash_process_segment said the same 88 names)
+// ================================================================
+local pc33_want ///
+    title subtitle note caption name saving xtitle ytitle xlabel ylabel xline yline legend ///
+    clegend plegend pcycle by xscale yscale aspectratio scheme plotregion graphregion ///
+    bgcolor plotbgcolor link filter ytitle2 xtitle2 ylabel2 xlabel2 xmlabel2 ymlabel2 ///
+    xmtick2 ymtick2 yscale2 xscale2 ytick2 xtick2 yline2 xline2 xsize ysize fxsize fysize ///
+    scale text ttext hover xtick ytick xmtick ymtick xmlabel ymlabel tlabel ttick tmlabel ///
+    tmtick tscale ttitle tline tlabel2 ttick2 tline2 tscale2 ttitle2 t1title t2title b1title ///
+    b2title l1title l2title r1title r2title zlabel ztitle zscale ztick zmlabel zmtick ///
+    aspectplacement xoverhangs yoverhangs nodraw play replace table
+local _gk_all "not set"
+_dash_gk_list
+// Word for word and in order (the two texts differ in their spacing).
+local pc33_same : list _gk_all === pc33_want
+assert `pc33_same' == 1
+assert `: word count `_gk_all'' == 88
+local pc33_dup : list dups _gk_all
+assert "`pc33_dup'" == ""
+// It sets _gk_all in its caller and nothing else there.
+local pc33_other "kept"
+_dash_gk_list
+assert "`pc33_other'" == "kept"
+display "PC-33 PASS: _dash_gk_list hands its caller the 88 graph-wide option keys, in order, once each"
+
+// ================================================================
 // PYF-01..02 -- the measured Python floor (WP-30 P1.33)
 // ================================================================
 // ---- PYF-01: venv() from a linked Python 3.12: created, installed,

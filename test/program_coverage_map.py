@@ -122,6 +122,7 @@ COVERAGE = {
         # e2e: jit() and the other short jitter() spellings refused as
         # twoway refuses them (WP-31 A3d).
         "_dash_refuse_jit": ("test_abbreviations.cscript:U15-06",),
+        "_dash_gk_list": ("test_program_coverage.cscript:PC-33",),
         "_dash_refuse_mlabff": ("test_abbreviations.cscript:MLF-01",),
         # e2e: nam() and na() refused as twoway refuses them (WP-31 A3b).
         "_dash_refuse_nam": ("test_abbreviations.cscript:U27-10",),

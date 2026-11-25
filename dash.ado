@@ -7269,6 +7269,25 @@ program define _dash_by_panels, rclass sortpreserve
     }
 end
 
+// _dash_gk_list: the graph-wide option keys, in the order _dash_plot and
+// _dash_process_segment walk them (ARCH-2, 25nov2026).  The list stood
+// seven times in those two programs, word for word; this is the one copy.
+// It sets the local _gk_all in its caller.  A key is added here and nowhere
+// else in dash.ado.  test_program_coverage.cscript PC-33 pins the names.
+program define _dash_gk_list
+    version 19
+    c_local _gk_all ///
+        title subtitle note caption name saving xtitle ytitle xlabel ylabel xline yline ///
+        legend clegend plegend pcycle by xscale yscale aspectratio scheme plotregion ///
+        graphregion bgcolor plotbgcolor link filter ytitle2 xtitle2 ylabel2 xlabel2 xmlabel2 ///
+        ymlabel2 xmtick2 ymtick2 yscale2 xscale2 ytick2 xtick2 yline2 xline2 xsize ysize ///
+        fxsize fysize scale text ttext hover xtick ytick xmtick ymtick xmlabel ymlabel ///
+        tlabel ttick tmlabel tmtick tscale ttitle tline tlabel2 ttick2 tline2 tscale2 ///
+        ttitle2 t1title t2title b1title b2title l1title l2title r1title r2title zlabel ///
+        ztitle zscale ztick zmlabel zmtick aspectplacement xoverhangs yoverhangs nodraw play ///
+        replace table
+end
+
 // ================================================================
 // _dash_process_segment
 //
@@ -8722,14 +8741,7 @@ program define _dash_process_segment, rclass
     // away an earlier group's legend(label(1 "A")), which twoway keeps.
     // Only the keys this segment set are walked, in the list's order: an
     // unset one hands nothing on (11nov2026: about 1.5 ms a segment).
-    local _gk_all title subtitle note caption name saving xtitle ytitle xlabel ///
-            ylabel xline yline legend clegend plegend pcycle by xscale yscale aspectratio scheme ///
-            plotregion graphregion bgcolor plotbgcolor link filter ytitle2 ///
-            xtitle2 ylabel2 xlabel2 xmlabel2 ymlabel2 xmtick2 ymtick2 yscale2 xscale2 ytick2 xtick2 yline2 xline2 ///
-            xsize ysize fxsize fysize ///
-            scale text ttext hover xtick ytick xmtick ymtick xmlabel ymlabel tlabel ttick tmlabel tmtick tscale ttitle tline tlabel2 ttick2 tline2 tscale2 ttitle2 t1title ///
-            t2title b1title b2title l1title l2title r1title r2title ///
-            zlabel ztitle zscale ztick zmlabel zmtick aspectplacement xoverhangs yoverhangs nodraw play replace table
+    _dash_gk_list
     mata: st_local("_gk_set", _dash_sset_keys(st_local("_gk_all"), "g_"))
     foreach gkey of local _gk_set {
         mata: st_local("gval", st_global("s(g_" + st_local("gkey") + ")"))
@@ -10896,14 +10908,9 @@ program define _dash_plot
     local _at_panels 1
 
     // ---- Initialise graph-level option accumulators ----
-    foreach gk in title subtitle note caption name saving xtitle ytitle xlabel ///
-          ylabel xline yline legend clegend plegend pcycle by xscale yscale aspectratio scheme ///
-          plotregion graphregion bgcolor plotbgcolor link filter ytitle2 ///
-          xtitle2 ylabel2 xlabel2 xmlabel2 ymlabel2 xmtick2 ymtick2 yscale2 xscale2 ytick2 xtick2 yline2 xline2 ///
-            xsize ysize fxsize fysize ///
-          scale text ttext hover xtick ytick xmtick ymtick xmlabel ymlabel tlabel ttick tmlabel tmtick tscale ttitle tline tlabel2 ttick2 tline2 tscale2 ttitle2 t1title ///
-          t2title b1title b2title l1title l2title r1title r2title ///
-          zlabel ztitle zscale ztick zmlabel zmtick aspectplacement xoverhangs yoverhangs nodraw play replace table {
+    // ARCH-2 (25nov2026): the graph-wide option keys, from the one list.
+    _dash_gk_list
+    foreach gk of local _gk_all {
         local g_`gk' ""
     }
 
@@ -10943,14 +10950,7 @@ program define _dash_plot
         }
         local _gund_acc : copy local _rp_gund_out
         mata: st_local("_g_names_n", strofreal(st_global("s(name)") != ""))
-        foreach gk in title subtitle note caption name saving xtitle ytitle xlabel ///
-              ylabel xline yline legend clegend plegend pcycle by xscale yscale aspectratio scheme ///
-              plotregion graphregion bgcolor plotbgcolor link filter ytitle2 ///
-              xtitle2 ylabel2 xlabel2 xmlabel2 ymlabel2 xmtick2 ymtick2 yscale2 xscale2 ytick2 xtick2 yline2 xline2 ///
-            xsize ysize fxsize fysize ///
-              scale text ttext hover xtick ytick xmtick ymtick xmlabel ymlabel tlabel ttick tmlabel tmtick tscale ttitle tline tlabel2 ttick2 tline2 tscale2 ttitle2 t1title ///
-              t2title b1title b2title l1title l2title r1title r2title ///
-              zlabel ztitle zscale ztick zmlabel zmtick aspectplacement xoverhangs yoverhangs nodraw play replace table {
+        foreach gk of local _gk_all {
             mata: st_local("_gv", st_global("s(" + st_local("gk") + ")"))
             if `: length local _gv' {
                 // Kept apart and merged in after the segment loop: an option
@@ -11070,14 +11070,7 @@ program define _dash_plot
         local _seg_xvar_out    ""
         local _seg_cv_out      0
         local _seg_cvam_out    0
-        foreach gk in title subtitle note caption name saving xtitle ytitle xlabel ///
-              ylabel xline yline legend clegend plegend pcycle by xscale yscale aspectratio scheme ///
-              plotregion graphregion bgcolor plotbgcolor link filter ytitle2 ///
-              xtitle2 ylabel2 xlabel2 xmlabel2 ymlabel2 xmtick2 ymtick2 yscale2 xscale2 ytick2 xtick2 yline2 xline2 ///
-            xsize ysize fxsize fysize ///
-              scale text ttext hover xtick ytick xmtick ymtick xmlabel ymlabel tlabel ttick tmlabel tmtick tscale ttitle tline tlabel2 ttick2 tline2 tscale2 ttitle2 t1title ///
-              t2title b1title b2title l1title l2title r1title r2title ///
-              zlabel ztitle zscale ztick zmlabel zmtick aspectplacement xoverhangs yoverhangs nodraw play replace table {
+        foreach gk of local _gk_all {
             local _sg_`gk' ""
         }
         mata: st_strscalar(st_local("_ft_sc"), "")
@@ -11219,14 +11212,7 @@ program define _dash_plot
         // second copy of one twoway takes once is refused as twoway
         // refuses it.  The key is a word of the list and the values are
         // read by value, in Mata.
-        foreach gk in title subtitle note caption name saving xtitle ytitle xlabel ///
-              ylabel xline yline legend clegend plegend pcycle by xscale yscale aspectratio scheme ///
-              plotregion graphregion bgcolor plotbgcolor link filter ytitle2 ///
-              xtitle2 ylabel2 xlabel2 xmlabel2 ymlabel2 xmtick2 ymtick2 yscale2 xscale2 ytick2 xtick2 yline2 xline2 ///
-            xsize ysize fxsize fysize ///
-              scale text ttext hover xtick ytick xmtick ymtick xmlabel ymlabel tlabel ttick tmlabel tmtick tscale ttitle tline tlabel2 ttick2 tline2 tscale2 ttitle2 t1title ///
-              t2title b1title b2title l1title l2title r1title r2title ///
-              zlabel ztitle zscale ztick zmlabel zmtick aspectplacement xoverhangs yoverhangs nodraw play replace table {
+        foreach gk of local _gk_all {
             if !`: length local _sg_`gk'' continue
             if `: list gk in _g_unique' {
                 if `_gseen_`gk'' {
@@ -11273,14 +11259,7 @@ program define _dash_plot
     // the copies joined for a merged one.  Only keys the after-comma parse
     // set are merged, so a graph that names an option only inside a
     // segment keeps that value.
-    foreach gk in title subtitle note caption name saving xtitle ytitle xlabel ///
-              ylabel xline yline legend clegend plegend pcycle by xscale yscale aspectratio scheme ///
-              plotregion graphregion bgcolor plotbgcolor link filter ytitle2 ///
-              xtitle2 ylabel2 xlabel2 xmlabel2 ymlabel2 xmtick2 ymtick2 yscale2 xscale2 ytick2 xtick2 yline2 xline2 ///
-            xsize ysize fxsize fysize ///
-              scale text ttext hover xtick ytick xmtick ymtick xmlabel ymlabel tlabel ttick tmlabel tmtick tscale ttitle tline tlabel2 ttick2 tline2 tscale2 ttitle2 t1title ///
-              t2title b1title b2title l1title l2title r1title r2title ///
-              zlabel ztitle zscale ztick zmlabel zmtick aspectplacement xoverhangs yoverhangs nodraw play replace table {
+    foreach gk of local _gk_all {
         if `: length local _gafter_`gk'' {
             mata: _dash_rep_merge_locals(st_local("gk"), "g_`gk'", "_gafter_`gk'", "g_`gk'")
         }
@@ -11956,14 +11935,7 @@ program define _dash_plot
         zlabel ztitle zmlabel
     local _gt_labelkeys xlabel ylabel xmlabel ymlabel tlabel tmlabel xlabel2 ///
         ylabel2 xmlabel2 ymlabel2 tlabel2 zlabel zmlabel
-    foreach gk in title subtitle note caption name saving xtitle ytitle xlabel ///
-          ylabel xline yline legend clegend plegend pcycle by xscale yscale aspectratio scheme ///
-          plotregion graphregion bgcolor plotbgcolor link filter ytitle2 ///
-          xtitle2 ylabel2 xlabel2 xmlabel2 ymlabel2 xmtick2 ymtick2 yscale2 xscale2 ytick2 xtick2 yline2 xline2 ///
-            xsize ysize fxsize fysize ///
-          scale text ttext hover xtick ytick xmtick ymtick xmlabel ymlabel tlabel ttick tmlabel tmtick tscale ttitle tline tlabel2 ttick2 tline2 tscale2 ttitle2 t1title ///
-          t2title b1title b2title l1title l2title r1title r2title ///
-          zlabel ztitle zscale ztick zmlabel zmtick aspectplacement xoverhangs yoverhangs nodraw play replace table {
+    foreach gk of local _gk_all {
         // text() and ttext() are written as added_text records below
         // (WP-30 P1.10), never as their raw values.
         if inlist("`gk'", "text", "ttext") continue
