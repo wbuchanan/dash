@@ -8204,7 +8204,7 @@ void _dash_option_names(string scalar in_macro, string scalar out_macro)
 // catch-all is always a second one -- which twoway refuses, "option name()
 // not allowed", r(198).  Options are case-sensitive and NAME() admits the
 // spelling name only (WP-31 A3b: nam() and na() are refused by
-// _dash_refuse_nam before this is asked), so only it counts: an option
+// _dash_refuse_short nam before this is asked), so only it counts: an option
 // written NAME() is one dash does not know, and "name(x)" written inside another option's
 // argument -- a title(), a note() -- is stepped over, since the scan reads
 // top-level option names alone, quotes and parentheses honoured.  Linear in

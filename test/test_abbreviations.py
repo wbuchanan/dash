@@ -1043,17 +1043,20 @@ class TestTheAxisRouteKnowsDashsSpellings:
             "tick": "tick2", "mtick": "mtick2", "line": "line2",
             "scale": "scale2"}
 
-    def test_the_seven_graph_key_lists_agree(self):
+    def test_the_graph_key_list_is_kept_once(self):
+        """ARCH-2 (25nov2026): seven copies of the list stood in dash.ado
+        and had to agree; _dash_gk_list is now the one copy, and every
+        walk of the keys reads it."""
         src = _read(ADO_PATH)
-        lists = []
-        for m in re.finditer(r"(?:foreach (?:gk|gkey) in |local _gk_all )((?:[^{]|\n)*?)(?:\{|\n    mata:)",
-                             src):
-            words = m.group(1).replace("///", " ").split()
-            lists.append(tuple(words))
-        assert len(lists) == 7, len(lists)
-        assert len(set(lists)) == 1, set(lists)
+        lists = re.findall(r"c_local _gk_all ((?:.|\n)*?)\nend", src)
+        assert len(lists) == 1, len(lists)
+        words = lists[0].replace("///", " ").split()
+        assert len(words) == 88 and len(set(words)) == 88
         for key in ("ytick2", "xtick2", "yline2", "xline2"):
-            assert key in lists[0], key
+            assert key in words, key
+        assert not re.search(r"foreach (?:gk|gkey) in ", src)
+        assert len(re.findall(r"foreach gk of local _gk_all \{", src)) == 6
+        assert len(re.findall(r"(?m)^\s+_dash_gk_list$", src)) == 2
 
 
 class TestJitterMinimum:
@@ -1061,7 +1064,7 @@ class TestJitterMinimum:
     14oct2026, test_abbreviations.cscript U15-06: j() ji() jit() jitt()
     jitte() and bare jit are "option <word> not allowed", r(198)).  dash
     declares JITTER, and refuses the shorter spellings in twoway's words
-    (_dash_refuse_jit), where -syntax- would leave them to the note."""
+    (_dash_refuse_short jit), where -syntax- would leave them to the note."""
 
     def test_dash_declares_twoways_minimum(self):
         ado = open(ADO_PATH, encoding="utf-8").read()
@@ -1070,13 +1073,13 @@ class TestJitterMinimum:
 
     def test_the_short_spellings_are_refused(self):
         ado = open(ADO_PATH, encoding="utf-8").read()
-        body = ado[ado.index("program define _dash_refuse_jit"):]
+        body = ado[ado.index("program define _dash_refuse_short"):]
         body = body[:body.index("\nend\n")]
-        assert "(j|ji|jit|jitt|jitte)" in body
+        assert '"j|ji|jit|jitt|jitte"' in body
         assert '"type mismatch"' in body and "exit 109" in body
         assert "exit 198" in body
         seg = ado[ado.index("_dash_refuse_unbound _dash_parse_plot_opts"):]
-        assert seg.index("_dash_refuse_jit") < seg.index("_dash_refuse_foreign")
+        assert seg.index("_dash_refuse_short jit") < seg.index("_dash_refuse_foreign")
 
     def test_the_options_after_the_comma_are_checked_too(self):
         """(scatter mpg weight), jit(5) is "option jit() not allowed",
@@ -1084,7 +1087,7 @@ class TestJitterMinimum:
         ado = open(ADO_PATH, encoding="utf-8").read()
         g = ado[ado.index("_dash_refuse_foreign _dash_parse_graph_opts - "):]
         g = g[:g.index("_dash_opts_repeats _dash_parse_graph_opts")]
-        assert "_dash_refuse_jit" in g
+        assert "_dash_refuse_short jit" in g
 
 
 # ============================================================

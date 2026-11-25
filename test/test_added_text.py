@@ -574,8 +574,9 @@ class TestTtext:
         ado = _read(_ADO)
         assert ado.count("TTEXT(string asis)") == 2
         assert "sreturn local ttext " in ado and "sreturn local g_ttext " in ado
-        lists = re.findall(r"(?:foreach (?:gk|gkey) in |local _gk_all )((?:[^{]|\n)*?)(?:\{|\n    mata:)", ado)
-        assert len(lists) == 7 and all(" text ttext " in " ".join(
+        # ARCH-2 (25nov2026): the seven copies are one list, _dash_gk_list.
+        lists = re.findall(r"c_local _gk_all ((?:.|\n)*?)\nend", ado)
+        assert len(lists) == 1 and all(" text ttext " in " ".join(
             x.replace("///", " ").split()) + " " for x in lists)
         assert 'if inlist("`gk\'", "text", "ttext") continue' in ado
         assert "_dash_added_text ttext" in ado

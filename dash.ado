@@ -8149,11 +8149,11 @@ program define _dash_process_segment, rclass
             exit 198
         }
         // jitter() spelled shorter than twoway's minimum (WP-31 A3d).
-        _dash_refuse_jit
+        _dash_refuse_short jit
         // name() spelled shorter than twoway's minimum (WP-31 A3b).
-        _dash_refuse_nam
+        _dash_refuse_short nam
         // aspectratio() spelled shorter than twoway's minimum (WP-31 A3c).
-        _dash_refuse_asp
+        _dash_refuse_short asp
         // A second name() in this option list: -syntax- binds the first to
         // NAME() and leaves any other to the catch-all, which is read by
         // value -- it is the user's text.
@@ -13605,7 +13605,7 @@ end
 // taken in silence, and _dash_report_ignored leaves it out of the note
 // (measured 18oct2026, test_abbreviations.cscript MLF-01).  dash does not
 // declare it, so it reached the catch-all and the note named it.  Called
-// right after _dash_refuse_jit with the parser's s() in place: <graph> 0
+// right after _dash_refuse_short jit with the parser's s() in place: <graph> 0
 // for a plot's options, 1 after the paren-mode comma.  The words are
 // read by value (_dash_mlabff_refusal) and echoed through _dash_say.
 // ================================================================
@@ -13662,7 +13662,8 @@ program define _dash_refuse_gunique
 end
 
 // ================================================================
-// _dash_refuse_jit  -- jitter() spelled shorter than twoway's minimum
+// _dash_refuse_short {jit|nam|asp}  -- an option spelled shorter than
+// twoway's minimum.  jit: jitter()
 // ================================================================
 // WP-31 A3d.  twoway's minimum for jitter() is the full name: j(5),
 // ji(5), jit(5), jitt(5) and jitte(5) are "option <word>() not allowed",
@@ -13678,23 +13679,35 @@ end
 // ("(scatter mpg weight), jit(5)" is "option jit() not allowed", r(198)).
 // It touches nothing in s().
 // ================================================================
-program define _dash_refuse_jit
+program define _dash_refuse_short
     version 19
-    mata: st_local("_rj_w", ustrregexm(" " + st_global("s(_unknown)") + " ", "[ ,](j|ji|jit|jitt|jitte)(\(|[ ,])") ? ustrregexs(1) + (ustrregexs(2) == "(" ? "()" : "") : "")
-    if "`_rj_w'" == "" exit
-    mata: _dash_unbound_cands(st_global("s(_unknown)"), 50)
-    forvalues i = 1/`_ru_n' {
-        if inlist("`_ru_nm`i''", "j", "ji", "jit", "jitt", "jitte") & `_ru_rc`i'' == 109 {
-            display as error "type mismatch"
-            exit 109
+    args kind
+    // ARCH-2 (25nov2026): one program for the three spellings; <kind> is
+    // jit, nam or asp.  Only jit has values -syntax- cannot bind.
+    if "`kind'" == "jit" local _rs_alts "j|ji|jit|jitt|jitte"
+    else if "`kind'" == "nam" local _rs_alts "na|nam"
+    else if "`kind'" == "asp" local _rs_alts "asp|aspe|aspec"
+    else {
+        display as error "_dash_refuse_short: unknown kind `kind'"
+        exit 198
+    }
+    mata: st_local("_rs_w", ustrregexm(" " + st_global("s(_unknown)") + " ", "[ ,](" + st_local("_rs_alts") + ")(\(|[ ,])") ? ustrregexs(1) + (ustrregexs(2) == "(" ? "()" : "") : "")
+    if "`_rs_w'" == "" exit
+    if "`kind'" == "jit" {
+        mata: _dash_unbound_cands(st_global("s(_unknown)"), 50)
+        forvalues i = 1/`_ru_n' {
+            if inlist("`_ru_nm`i''", "j", "ji", "jit", "jitt", "jitte") & `_ru_rc`i'' == 109 {
+                display as error "type mismatch"
+                exit 109
+            }
         }
     }
-    mata: _dash_say("err", "option ", st_local("_rj_w"), " not allowed")
+    mata: _dash_say("err", "option ", st_local("_rs_w"), " not allowed")
     exit 198
 end
 
 // ================================================================
-// _dash_refuse_asp  -- aspectratio() spelled shorter than twoway's minimum
+// _dash_refuse_short asp  -- aspectratio() spelled shorter than twoway's minimum
 // ================================================================
 // WP-31 A3c.  twoway's minimum for aspectratio() is aspect: asp(1),
 // aspe(1) and aspec(1) are "option asp() not allowed" and the like, and a
@@ -13702,21 +13715,14 @@ end
 // test/fixtures/sizing_truth.json abbrev_*, test_abbreviations.cscript
 // U32-10).  dash declared ASPectratio and took them; it declares
 // ASPECTratio now, so -syntax- leaves them to the catch-all.  Called
-// right after _dash_refuse_nam in a plot's options and after the
+// right after _dash_refuse_short nam in a plot's options and after the
 // paren-mode comma, with the parser's s() in place: the first such word
 // of s(_unknown), read by value, is refused in twoway's words.  It
 // touches nothing in s().
 // ================================================================
-program define _dash_refuse_asp
-    version 19
-    mata: st_local("_ra_w", ustrregexm(" " + st_global("s(_unknown)") + " ", "[ ,](asp|aspe|aspec)(\(|[ ,])") ? ustrregexs(1) + (ustrregexs(2) == "(" ? "()" : "") : "")
-    if "`_ra_w'" == "" exit
-    mata: _dash_say("err", "option ", st_local("_ra_w"), " not allowed")
-    exit 198
-end
 
 // ================================================================
-// _dash_refuse_nam  -- name() spelled shorter than twoway's minimum
+// _dash_refuse_short nam  -- name() spelled shorter than twoway's minimum
 // ================================================================
 // WP-31 A3b.  twoway's minimum for name() is the full name: na(zq) and
 // nam(zq) are "option na() not allowed" and "option nam() not allowed",
@@ -13726,19 +13732,12 @@ end
 // test_abbreviations.cscript U27-10).  dash declared NAMe and took nam()
 // as name(); it declares NAME now, so -syntax- leaves them to the
 // catch-all.  Called by _dash_process_segment right after
-// _dash_refuse_jit, and after the paren-mode comma right after
+// _dash_refuse_short jit, and after the paren-mode comma right after
 // _dash_refuse_unbound (before the second-name() check, which would read
 // nam() as a second name()), with the parser's s() in place: the first
 // such word of s(_unknown), read by value, is refused
 // in twoway's words.  It touches nothing in s().
 // ================================================================
-program define _dash_refuse_nam
-    version 19
-    mata: st_local("_rn_w", ustrregexm(" " + st_global("s(_unknown)") + " ", "[ ,](na|nam)(\(|[ ,])") ? ustrregexs(1) + (ustrregexs(2) == "(" ? "()" : "") : "")
-    if "`_rn_w'" == "" exit
-    mata: _dash_say("err", "option ", st_local("_rn_w"), " not allowed")
-    exit 198
-end
 
 // ================================================================
 // _dash_refuse_title2 <prefix> `"<options>"'  -- title2() and subtitle2()
@@ -14017,9 +14016,9 @@ program define _dash_gopts_checks
     _dash_refuse_unknown _dash_parse_graph_opts - `"`macval(gopts_raw)'"'
     // name() spelled shorter than twoway's minimum (WP-31 A3b), before
     // the second-name() check would read nam() as a second name().
-    _dash_refuse_nam
+    _dash_refuse_short nam
     // aspectratio() spelled shorter than twoway's minimum (WP-31 A3c).
-    _dash_refuse_asp
+    _dash_refuse_short asp
     // A second name() in the options after the comma, and whether they
     // gave one at all: a group's name() is then a second one too.
     mata: st_local("_g_name2", strofreal(_dash_has_name_opt(st_global("s(_unknown)"))))
@@ -14030,7 +14029,7 @@ program define _dash_gopts_checks
     _dash_refuse_foreign _dash_parse_graph_opts - `"`macval(gopts_raw)'"'
     // jitter() spelled shorter than twoway's minimum after the comma
     // (WP-31 A3d): refused there too, as twoway refuses it.
-    _dash_refuse_jit
+    _dash_refuse_short jit
     // mlabfontface() after the comma, as twoway refuses it (MLF-01).
     _dash_refuse_mlabff 1
     // An option given twice after the comma, read as twoway reads it.
@@ -14114,7 +14113,7 @@ program define _dash_refuse_unknown
         if (`_uk_prc' & "`_rp_why'" == "rep") | (`graph' & `: length local _rp_gref') exit
     }
     if "`_uk_cls`k''" == "jit" {
-        _dash_refuse_jit
+        _dash_refuse_short jit
         exit
     }
     // legloc() and useplotregion(), written in full, are read by twoway
