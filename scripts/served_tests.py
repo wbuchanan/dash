@@ -105,7 +105,17 @@ GUARD_MARK = "served_guard"
 #: Tests this script reads wrongly, by hand: ``{"test/test_x.py":
 #: {"Class::test": (True or False, "why")}}``.  True lists the test whole;
 #: False keeps it active.
-FORCED = {}
+FORCED = {
+    "test/test_bokeh_window.py": {
+        "TestTheRuntimeCheck::"
+        "test_above_the_window_is_one_note_and_the_page_is_written": (
+            {"arg": "mode", "served": ["server"], "saved": ["standalone"],
+             "other": False},
+            "dr.main(..., mode=mode): the mode reaches the renderer through "
+            "the test's own parameter, which the reading of a call does "
+            "not follow"),
+    },
+}
 
 #: The values tried for a mode parameter whose list this script cannot
 #: read (one built by a function call).
@@ -1314,7 +1324,9 @@ class Scanner:
                 if base in GUARD_FILES or self.guarded(module, cls, fn):
                     v = False
                 elif node in forced:
-                    v = bool(forced[node][0])
+                    # A dict is a split entry, kept as written.
+                    v = forced[node][0] if isinstance(forced[node][0], dict) \
+                        else bool(forced[node][0])
                 elif base.startswith(SERVE_COMMAND_FILES):
                     v = True
                 else:

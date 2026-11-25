@@ -5,7 +5,7 @@
   "functions_dormant_served": 228,
   "functions_named_test_suspended": 51,
   "tests_active": 8696,
-  "tests_split": 2283,
+  "tests_split": 2284,
   "tests_whole": 2164
  },
  "files": [
@@ -3542,6 +3542,16 @@
    "TestTheTemplateFailsClosed::test_the_probe_page_is_counted": true
   },
   "test/test_bokeh_window.py": {
+   "TestTheRuntimeCheck::test_above_the_window_is_one_note_and_the_page_is_written": {
+    "arg": "mode",
+    "other": false,
+    "saved": [
+     "standalone"
+    ],
+    "served": [
+     "server"
+    ]
+   },
    "TestTheServedAppChecksAtStart::test_bokeh_serve_notes_once_and_refuses_below_the_floor": true,
    "TestTheServedAppChecksAtStart::test_dash_serve_prints_the_note_once": true,
    "TestTheServedAppChecksAtStart::test_python_app_py_above_the_window_notes_once_and_serves": true,

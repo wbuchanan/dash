@@ -1063,8 +1063,10 @@ class TestTheParsersFoundSomething:
         # old -> new: 469 -> 474, NB-10 the Jupyter notebooks section's
         # five {phang2} notebook lines (%stata dash notebook, with and
         # without on, and dash_setup's three notebook options).
-        assert len(defs) == 474, (  # 352 -> 361: P1.14a Named styles
-            f"{len(defs)} definition entries cut out of dash.sthlp, 474 "
+        # old -> new: 474 -> 476: 25nov2026, the two "Not available in this
+        # version" lines under the served syntax headings.
+        assert len(defs) == 476, (  # 352 -> 361: P1.14a Named styles
+            f"{len(defs)} definition entries cut out of dash.sthlp, 476 "
             f"measured 19nov2026")
         # Flipped (WP-35 DT-15): the entry of plotbgcolor() and pbgc() left
         # the help, as dash refuses both as twoway refuses them (P4-7).
@@ -1722,4 +1724,6 @@ class TestInternalLinksResolve:
         # Differences items 31-33 (scheme_memory, scheme_own_styles,
         # named_note_order), each linked from its paragraph, and item 33
         # from dash build's Notes paragraph too.
-        assert len(refs) == 225 and len(set(refs)) == 72
+        # 225 -> 229: 25nov2026, the four links to Server Mode in the
+        # served application's "not available" notices.
+        assert len(refs) == 229 and len(set(refs)) == 72

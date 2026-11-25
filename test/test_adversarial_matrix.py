@@ -985,8 +985,12 @@ def collected_ids():
     except ImportError:
         pass
     cmd += files
+    # 25nov2026: the registry names served tests too; they are deselected
+    # while the served application is suspended, so the collection (which
+    # runs nothing) is made with the switch on.
     proc = subprocess.run(cmd, cwd=_ROOT, capture_output=True, text=True,
-                          timeout=900)
+                          timeout=900,
+                          env=dict(os.environ, DASH_SERVED_TESTS="1"))
     ids = set()
     for line in proc.stdout.splitlines():
         line = line.strip()
@@ -995,14 +999,19 @@ def collected_ids():
     return types.SimpleNamespace(ids=ids, proc=proc, files=files)
 
 
-_DISPLAY_LINE = (r'^[ \t]*(?:(?:capture|cap|noisily|noi|quietly|qui)[ \t]+)*'
+# 25nov2026: a case with a served half displays its line under the served
+# switch (if "$DASH_SERVED_TESTS" == "1" display ... / else display ...).
+_DISPLAY_LINE = (r'^[ \t]*(?:if[ \t]+"\$DASH_SERVED_TESTS"[ \t]*[!=]=[ \t]*"1"[ \t]+|else[ \t]+)?'
+                 r'(?:(?:capture|cap|noisily|noi|quietly|qui)[ \t]+)*'
                  r'di(?:s(?:p(?:l(?:a(?:y)?)?)?)?)?[ \t]+'
                  r'(?:as[ \t]+\w+[ \t]+)?`?"')
 
 
 def _script_displays_case(text, case_id):
     """True when *text* has a display line whose string starts with the case
-    id followed by " PASS" or by a space."""
+    id followed by " PASS" or by a space (which covers "<id> passed in
+    part" and "<id> SUSPENDED", the lines a case prints while the served
+    application is suspended)."""
     pat = re.compile(_DISPLAY_LINE + re.escape(case_id) + r'(?: PASS|[ \t])',
                      re.M)
     return pat.search(text) is not None
@@ -1068,6 +1077,13 @@ class TestTheMatrixIsComplete:
         assert not _script_displays_case(text, "P7-01")
         assert not _script_displays_case(text, "P19-17")
         assert not _script_displays_case(text, "P8-01")
+
+    def test_the_case_detector_reads_a_line_under_the_served_switch(self):
+        text = ('if "$DASH_SERVED_TESTS" == "1" display "P20-08 PASS: x"\n'
+                'else display as text "P20-08 passed in part: y"\n'
+                'if `x\' == 1 display "P7-02 PASS: another condition"\n')
+        assert _script_displays_case(text, "P20-08")
+        assert not _script_displays_case(text, "P7-02")
         assert not _script_displays_case(text, "P9-0")
 
 

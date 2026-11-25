@@ -745,7 +745,8 @@ class TestTheScanner:
             names = {n for n, _c, _f in sc.tests(module)}
             for name, (flag, why) in tests.items():
                 assert name in names, (rel, name)
-                assert isinstance(flag, bool) and len(why) > 20, (rel, name)
+                assert isinstance(flag, (bool, dict)) and len(why) > 20, (
+                    rel, name)
 
     def test_load_modules_skips_a_generated_app_and_bad_syntax(
             self, tmp_path):

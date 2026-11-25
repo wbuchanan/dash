@@ -106,9 +106,10 @@ _EMBED_LINE = ("dash: graphs are shown in the notebook (global "
                "dash_nbdisplay: embed).")
 _READY = ("dash: %dash and %%dash are ready; %dash on draws every %%stata "
           "cell's twoway graphs with dash.")
-_SERVE = ("dash serve: it does not run in a Jupyter notebook; it would open "
-          "a browser on the machine running the kernel and hold the cell.  "
-          "Use dash build; the notebook shows its page.")
+# 25nov2026: the served application is suspended, so dash serve is refused
+# before its notebook check, in a kernel as anywhere, with r(199).
+_SERVE = ("dash serve: the served application is not available in this "
+          "version of dash.  Use dash build to write the dashboard as a page.")
 _SAVED = "dash: dashboard saved to "
 _PREVIEW = "dash: this page is a temporary preview"
 _GRAPH_WINDOW = "graph export writes the graph in Stata's Graph window"
@@ -648,7 +649,7 @@ class TestAnyKernel:
 
     def test_dash_serve_is_refused_in_a_kernel(self, runs):
         t = _text(_nb(runs, "notebook_e2e_plain"), "serve")
-        assert _SERVE in t and "serve rc=198" in t
+        assert _SERVE in t and "serve rc=199" in t
         assert NK.opened_pages(_work(runs, "notebook_e2e_plain")) == []
 
 
