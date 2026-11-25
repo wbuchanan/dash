@@ -1534,6 +1534,37 @@ program drop _pc34
 display "PC-34 PASS: _dash_varpart_ret hands back the variables, qualifier and weight by value, and nothing for a part not given"
 
 // ================================================================
+// PC-35 -- _dash_sret_copy: a run of the caller's locals handed back
+//          in s(), by value, under a prefix (25nov2026, ARCH-2: the
+//          option parsers wrote 343 `sreturn local x : copy local x')
+// ================================================================
+capture program drop _pc35
+program define _pc35, sclass
+    syntax [, TItle(string asis) NOTE(string asis) XLabel(string asis)]
+    local _sr_1 title note xlabel
+    mata: _dash_sret_copy(st_local("_sr_1"), "")
+    local _sr_2 title note
+    mata: _dash_sret_copy(st_local("_sr_2"), "g_")
+end
+sreturn clear
+_pc35, title("A b") xlabel(1 2 3)
+assert `"`s(title)'"' == `""A b""'
+assert `"`s(g_title)'"' == `""A b""'
+assert `"`s(xlabel)'"' == "1 2 3"
+// A local that is empty sets nothing, and no key outside the run is set.
+assert `"`s(note)'"' == "" & `"`s(g_note)'"' == "" & `"`s(g_xlabel)'"' == ""
+// Quotes in the text come back as data, with the compound quotes
+// -syntax- keeps on a string asis.
+sreturn clear
+_pc35, note(`"it's "x""')
+mata: st_local("pc35_v", strofreal(st_global("s(note)") == "`" + char(34) + "it's " + char(34) + "x" + char(34) + char(34) + "'"))
+mata: st_local("pc35_g", strofreal(st_global("s(g_note)") == st_global("s(note)")))
+assert `pc35_v' == 1 & `pc35_g' == 1
+sreturn clear
+program drop _pc35
+display "PC-35 PASS: _dash_sret_copy hands a run of locals back by value under its prefix, and nothing for an empty one"
+
+// ================================================================
 // PYF-01..02 -- the measured Python floor (WP-30 P1.33)
 // ================================================================
 // ---- PYF-01: venv() from a linked Python 3.12: created, installed,

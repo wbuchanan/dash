@@ -37,6 +37,7 @@ from conftest import render_models  # noqa: E402
 from js_runner import requires_node  # noqa: E402
 from test_server_layer_defects import plot_for  # noqa: E402
 from probe_groups import probe_params, representative  # noqa: E402
+import ado_reads  # noqa: E402  (ARCH-2: which s() results the ado writes)
 
 _ROOT = os.path.dirname(_HERE)
 _FIXTURE = os.path.join(_HERE, "fixtures", "added_text_truth.json")
@@ -573,7 +574,8 @@ class TestTtext:
         records), and merged copy by copy as text() is (WP-30 P1.10)."""
         ado = _read(_ADO)
         assert ado.count("TTEXT(string asis)") == 2
-        assert "sreturn local ttext " in ado and "sreturn local g_ttext " in ado
+        assert ado_reads.copies(ado, "ttext") and ado_reads.copies(
+            ado, "ttext", "g_ttext")
         # ARCH-2 (25nov2026): the seven copies are one list, _dash_gk_list.
         lists = re.findall(r"c_local _gk_all ((?:.|\n)*?)\nend", ado)
         assert len(lists) == 1 and all(" text ttext " in " ".join(

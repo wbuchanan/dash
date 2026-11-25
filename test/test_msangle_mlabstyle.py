@@ -39,6 +39,7 @@ from conftest import drawn_renderers  # noqa: E402
 # other LabelSet.
 from bokeh.models import LabelSet  # noqa: E402
 from conftest import MarkerLabels, mlabel_sets  # noqa: E402
+import ado_reads  # noqa: E402  (ARCH-2: which s() results the ado writes)
 _MLS = (LabelSet, MarkerLabels)
 
 
@@ -171,5 +172,5 @@ class TestMlalign:
     def test_the_declarations(self):
         ado = ado_text()
         assert "MLABSTyle(string asis)" in ado
-        assert "sreturn local mlabstyle " in ado
+        assert "mlabstyle" in ado_reads.sreturned(ado)
         assert "local _dash_pending `\"`_dash_pending' mlalign\"'" not in ado

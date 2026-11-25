@@ -30,6 +30,7 @@ from test_varlabel_options import T, MODES, ado_text, figs  # noqa: E402
 # other LabelSet.
 from bokeh.models import LabelSet  # noqa: E402
 from conftest import MarkerLabels, mlabel_sets  # noqa: E402
+import ado_reads  # noqa: E402  (ARCH-2: which s() results the ado writes)
 _MLS = (LabelSet, MarkerLabels)
 
 
@@ -99,7 +100,7 @@ class TestPrefixSuffix:
         ado = ado_text()
         assert "MLABPREfix(string asis) MLABSUFFix(string asis)" in ado
         for o in ("mlabprefix", "mlabsuffix", "lalign"):
-            assert "sreturn local %s " % o in ado, o
+            assert o in ado_reads.sreturned(ado), o
 
 
 class TestAlignment:

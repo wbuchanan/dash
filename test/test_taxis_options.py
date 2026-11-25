@@ -40,6 +40,7 @@ from bokeh.models import DatetimeAxis, GlyphRenderer, Plot, Span  # noqa: E402
 from test_date_range import _filter, _saved, _served, _spec  # noqa: E402
 from test_saved_filter_layers import _move  # noqa: E402
 from test_served_filter_move import _move as _served_move  # noqa: E402
+import ado_reads  # noqa: E402  (ARCH-2: which s() results the ado writes)
 
 _FIX = json.load(open(os.path.join(_ROOT, "test", "fixtures",
                                    "taxis_truth.json"), encoding="utf-8"))
@@ -169,8 +170,7 @@ class TestTheDeclarations:
                 if not re.search(r"\b%s\(string asis\)" % decl, body):
                     bad.append(f"{prog}: no {decl}(string asis)")
                 pre = "g_" if prog == "_dash_parse_plot_opts" else ""
-                if not re.search(r"sreturn local %s%s\s+: copy local %s\b"
-                                 % (pre, opt, opt), body):
+                if not ado_reads.copies(body, opt, pre + opt):
                     bad.append(f"{prog}: no sreturn of {opt}")
             # Flipped (WP-31 D1): "pending" was wrong once minor ticks and
             # labels are drawn; tmlabel() and tmtick() are named nowhere.
@@ -200,8 +200,7 @@ class TestTheDeclarations:
             for opt in _T2:
                 if not re.search(r"\b%s\(string asis\)" % opt.upper(), body):
                     bad.append(f"{prog}: no {opt.upper()}(string asis)")
-                if not re.search(r"sreturn local %s%s\s+: copy local %s\b"
-                                 % (pre, opt, opt), body):
+                if not ado_reads.copies(body, opt, pre + opt):
                     bad.append(f"{prog}: no sreturn of {opt}")
         lists = [l for l in re.findall(r"c_local _gk_all ((?:.|\n)*?)\nend", src) if "xmlabel" in l]
         assert len(lists) == 1

@@ -41,6 +41,7 @@ import test_horizontal_moves as hm  # noqa: E402
 import test_join_order as jo  # noqa: E402
 import test_mode_parity as tp  # noqa: E402
 from js_runner import requires_node  # noqa: E402
+import ado_reads  # noqa: E402  (ARCH-2: which s() results the ado writes)
 
 _ADO = open(os.path.join(_HERE, "..", "dash.ado"), encoding="utf-8").read()
 _FIX = os.path.join(_HERE, "fixtures", "contour_outlines_truth.json")
@@ -114,8 +115,8 @@ class TestTheSpecCarriesThem:
 
     def test_the_parser_returns_them_by_name(self):
         body = _program("_dash_parse_plot_opts")
-        assert re.search(r"sreturn local outlines\b", body)
-        assert not re.search(r"sreturn local _outlines\b", body)
+        assert "outlines" in ado_reads.sreturned(body)
+        assert "_outlines" not in ado_reads.sreturned(body)
 
     def test_the_writer_lists_them(self):
         body = _program("_dash_plot_opts_to_json")

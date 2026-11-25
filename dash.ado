@@ -546,7 +546,7 @@ program define _dash_require_mata
         _dash_fit_panel_key _dash_fit_panel_add ///
         _dash_rep_keyof _dash_rep_reduce _dash_rep_merge_locals _dash_scale_untransformable ///
         _dash_at_parse _dash_at_copy _dash_at_dates _dash_at_place _dash_style_word _dash_at_canon _dash_edge_span _dash_at_records _dash_json_first_num ///
-        _dash_stylelist_keys _dash_sset_keys _dash_varpart_ret _dash_stylelist_norm _dash_stylelist_pick _dash_stylelist_bad _dash_stylelist_blank _dash_stylelist_blank_words _dash_stylelist_paren _dash_stylelist_eqlead _dash_subopt_colour_comma _dash_colour_comma _dash_stylelist_probe _dash_stylelist_locals _dash_varlabel_tail ///
+        _dash_stylelist_keys _dash_sset_keys _dash_varpart_ret _dash_sret_copy _dash_stylelist_norm _dash_stylelist_pick _dash_stylelist_bad _dash_stylelist_blank _dash_stylelist_blank_words _dash_stylelist_paren _dash_stylelist_eqlead _dash_subopt_colour_comma _dash_colour_comma _dash_stylelist_probe _dash_stylelist_locals _dash_varlabel_tail ///
         _dash_connect_canon ///
         _dash_rep_und_scan _dash_rep_und_cross _dash_log_split _dash_logit_typed _dash_barwidth_typed ///
         _dash_hz_order ///
@@ -1163,50 +1163,12 @@ program define _dash_parse_graph_opts, sclass
     // Whatever Stata could not match at all, via the trailing *.
     local _dash_unknown : copy local options
 
-    sreturn local title        : copy local title
-    sreturn local subtitle     : copy local subtitle
-    sreturn local note         : copy local note
-    sreturn local caption      : copy local caption
-    sreturn local name         : copy local name
-    sreturn local saving       : copy local saving
-    sreturn local xtitle       : copy local xtitle
-    sreturn local ytitle       : copy local ytitle
-    sreturn local xlabel       : copy local xlabel
-    sreturn local ylabel       : copy local ylabel
-    sreturn local xline        : copy local xline
-    sreturn local yline        : copy local yline
-    sreturn local legend       : copy local legend
-    sreturn local clegend      : copy local clegend
-    sreturn local plegend      : copy local plegend
-    sreturn local pcycle       : copy local pcycle
-    sreturn local by           : copy local by
-    sreturn local xscale       : copy local xscale
-    sreturn local yscale       : copy local yscale
-    sreturn local aspectratio  : copy local aspectratio
-    sreturn local aspectplacement : copy local aspectplacement
-    sreturn local xoverhangs   : copy local xoverhangs
-    sreturn local yoverhangs   : copy local yoverhangs
-    sreturn local scheme       : copy local scheme
-    sreturn local plotregion   : copy local plotregion
-    sreturn local graphregion  : copy local graphregion
-    sreturn local bgcolor      : copy local bgcolor
-    sreturn local plotbgcolor  : copy local plotbgcolor
-    sreturn local link         : copy local link
-    sreturn local filter       : copy local filter
-    sreturn local ytitle2      : copy local ytitle2
-    sreturn local xtitle2      : copy local xtitle2
-    sreturn local ylabel2      : copy local ylabel2
-    sreturn local xlabel2      : copy local xlabel2
-    sreturn local xmlabel2     : copy local xmlabel2
-    sreturn local ymlabel2     : copy local ymlabel2
-    sreturn local xmtick2      : copy local xmtick2
-    sreturn local ymtick2      : copy local ymtick2
-    sreturn local yscale2      : copy local yscale2
-    sreturn local xscale2      : copy local xscale2
-    sreturn local ytick2       : copy local ytick2
-    sreturn local xtick2       : copy local xtick2
-    sreturn local yline2       : copy local yline2
-    sreturn local xline2       : copy local xline2
+    local _sr_1 title subtitle note caption name saving xtitle ytitle xlabel ylabel xline ///
+        yline legend clegend plegend pcycle by xscale yscale aspectratio ///
+        aspectplacement xoverhangs yoverhangs scheme plotregion graphregion ///
+        bgcolor plotbgcolor link filter ytitle2 xtitle2 ylabel2 xlabel2 xmlabel2 ///
+        ymlabel2 xmtick2 ymtick2 yscale2 xscale2 ytick2 xtick2 yline2 xline2
+    mata: _dash_sret_copy(st_local("_sr_1"), "")
     // WP-35 DT-15: xsize(()) refused as twoway refuses it (V2; the same
     // rule in _dash_parse_plot_opts).
     foreach _xs in xsize ysize {
@@ -1216,52 +1178,12 @@ program define _dash_parse_graph_opts, sclass
             exit 198
         }
     }
-    sreturn local xsize        : copy local xsize
-    sreturn local ysize        : copy local ysize
-    sreturn local fxsize       : copy local fxsize
-    sreturn local fysize       : copy local fysize
-    sreturn local scale        : copy local scale
-    sreturn local hover        : copy local hover
-    sreturn local text         : copy local text
-    sreturn local ttext        : copy local ttext
-    sreturn local xtick        : copy local xtick
-    sreturn local ytick        : copy local ytick
-    sreturn local xmtick       : copy local xmtick
-    sreturn local ymtick       : copy local ymtick
-    sreturn local xmlabel      : copy local xmlabel
-    sreturn local ymlabel      : copy local ymlabel
-    sreturn local tlabel       : copy local tlabel
-    sreturn local ttick        : copy local ttick
-    sreturn local tmlabel      : copy local tmlabel
-    sreturn local tmtick       : copy local tmtick
-    sreturn local tscale       : copy local tscale
-    sreturn local ttitle       : copy local ttitle
-    sreturn local tline        : copy local tline
-    sreturn local tlabel2      : copy local tlabel2
-    sreturn local ttick2       : copy local ttick2
-    sreturn local tline2       : copy local tline2
-    sreturn local tscale2      : copy local tscale2
-    sreturn local ttitle2      : copy local ttitle2
-    sreturn local t1title      : copy local t1title
-    sreturn local t2title      : copy local t2title
-    sreturn local b1title      : copy local b1title
-    sreturn local b2title      : copy local b2title
-    sreturn local l1title      : copy local l1title
-    sreturn local l2title      : copy local l2title
-    sreturn local r1title      : copy local r1title
-    sreturn local r2title      : copy local r2title
-    sreturn local title2       : copy local title2
-    sreturn local subtitle2    : copy local subtitle2
-    sreturn local zlabel       : copy local zlabel
-    sreturn local ztitle       : copy local ztitle
-    sreturn local zscale       : copy local zscale
-    sreturn local ztick        : copy local ztick
-    sreturn local zmlabel      : copy local zmlabel
-    sreturn local zmtick       : copy local zmtick
-    sreturn local nodraw       : copy local nodraw
-    sreturn local play         : copy local play
-    sreturn local replace      : copy local replace
-    sreturn local table        : copy local table
+    local _sr_2 xsize ysize fxsize fysize scale hover text ttext xtick ytick xmtick ymtick ///
+        xmlabel ymlabel tlabel ttick tmlabel tmtick tscale ttitle tline tlabel2 ///
+        ttick2 tline2 tscale2 ttitle2 t1title t2title b1title b2title l1title ///
+        l2title r1title r2title title2 subtitle2 zlabel ztitle zscale ztick ///
+        zmlabel zmtick nodraw play replace table
+    mata: _dash_sret_copy(st_local("_sr_2"), "")
     sreturn local _pending  : copy local _dash_pending
     sreturn local _unknown  : copy local _dash_unknown
 end
@@ -1630,69 +1552,20 @@ program define _dash_parse_plot_opts, sclass
     }
     local _dash_unknown : copy local options
 
-    sreturn local mcolor           : copy local mcolor
-    sreturn local msymbol          : copy local msymbol
-    sreturn local msize            : copy local msize
+    local _sr_3 mcolor msymbol msize
+    mata: _dash_sret_copy(st_local("_sr_3"), "")
     // WP-31 C1: the arrowhead's half-angle, barb depth and label place,
     // drawn on pcarrow, pcbarrow and pcarrowi (_dash_fold_typed names them
     // on every other type).
-    sreturn local mangle           : copy local mangle
-    sreturn local barbsize         : copy local barbsize
-    sreturn local headlabel        : copy local headlabel
-    sreturn local mwidth           : copy local mwidth
-    sreturn local msangle          : copy local msangle
-    sreturn local mfcolor          : copy local mfcolor
-    sreturn local mlcolor          : copy local mlcolor
-    sreturn local mlabel           : copy local mlabel
-    sreturn local mlabcolor        : copy local mlabcolor
-    sreturn local mlabsize         : copy local mlabsize
-    sreturn local mlabposition     : copy local mlabposition
-    sreturn local mlabgap          : copy local mlabgap
-    sreturn local mlabwidth        : copy local mlabwidth
-    sreturn local mlalign          : copy local mlalign
-    sreturn local malpha           : copy local malpha
-    sreturn local marker           : copy local marker
-    sreturn local lcolor           : copy local lcolor
-    sreturn local lwidth           : copy local lwidth
-    sreturn local lpattern         : copy local lpattern
-    sreturn local lalpha           : copy local lalpha
-    sreturn local fcolor           : copy local fcolor
-    sreturn local fintensity       : copy local fintensity
-    sreturn local falpha           : copy local falpha
-    sreturn local acolor           : copy local acolor
-    sreturn local alcolor          : copy local alcolor
-    sreturn local alwidth          : copy local alwidth
-    sreturn local alpattern        : copy local alpattern
-    sreturn local barwidth         : copy local barwidth
-    sreturn local base             : copy local base
-    sreturn local blcolor          : copy local blcolor
-    sreturn local bfcolor          : copy local bfcolor
-    sreturn local jitter           : copy local jitter
-    sreturn local jseed            : copy local jseed
-    sreturn local yaxis            : copy local yaxis
-    sreturn local xaxis            : copy local xaxis
-    sreturn local colorvar         : copy local colorvar
-    sreturn local colpalette       : copy local colpalette
-    sreturn local colordiscrete    : copy local colordiscrete
-    sreturn local coloruseplegend  : copy local coloruseplegend
-    sreturn local colornlevels     : copy local colornlevels
-    sreturn local colorcuts        : copy local colorcuts
-    sreturn local colormissing     : copy local colormissing
-    sreturn local colorlevels      : copy local colorlevels
-    sreturn local colorvarminmax   : copy local colorvarminmax
-    sreturn local colorstart       : copy local colorstart
-    sreturn local colorend         : copy local colorend
-    sreturn local colorrule        : copy local colorrule
-    sreturn local colorfillonly    : copy local colorfillonly
-    sreturn local colorkeysrange   : copy local colorkeysrange
-    sreturn local colorkeysreverse : copy local colorkeysreverse
-    sreturn local colorallowmultiple : copy local colorallowmultiple
-    sreturn local colorotherlabel  : copy local colorotherlabel
-    sreturn local bwidth           : copy local bwidth
-    sreturn local bw               : copy local bw
-    sreturn local degree           : copy local degree
-    sreturn local pstyle           : copy local pstyle
-    sreturn local cmissing         : copy local cmissing
+    local _sr_4 mangle barbsize headlabel mwidth msangle mfcolor mlcolor mlabel mlabcolor ///
+        mlabsize mlabposition mlabgap mlabwidth mlalign malpha marker lcolor ///
+        lwidth lpattern lalpha fcolor fintensity falpha acolor alcolor alwidth ///
+        alpattern barwidth base blcolor bfcolor jitter jseed yaxis xaxis colorvar ///
+        colpalette colordiscrete coloruseplegend colornlevels colorcuts ///
+        colormissing colorlevels colorvarminmax colorstart colorend colorrule ///
+        colorfillonly colorkeysrange colorkeysreverse colorallowmultiple ///
+        colorotherlabel bwidth bw degree pstyle cmissing
+    mata: _dash_sret_copy(st_local("_sr_4"), "")
     // recast() and recastas() are one option to twoway: the rightmost
     // wins; type() is their synonym, read by _dash_recast_opt (P1.8b).
     if `: length local recastas' {
@@ -1700,110 +1573,46 @@ program define _dash_parse_plot_opts, sclass
         if `: length local recast' mata: st_local("_rca_last", strofreal(max((strrpos(st_local("0"), "recasta("), strrpos(st_local("0"), "recastas("))) > strrpos(st_local("0"), "recast(")))
         if `_rca_last' local recast : copy local recastas
     }
-    sreturn local recast           : copy local recast
-    sreturn local type             : copy local type
-    sreturn local connect          : copy local connect
-    sreturn local bin              : copy local bin
-    sreturn local width            : copy local width
-    sreturn local start            : copy local start
+    local _sr_5 recast type connect bin width start
+    mata: _dash_sret_copy(st_local("_sr_5"), "")
     // WP-31 C5: histogram gap() and baroffset(), bar baroffset(),
     // kdensity area() and boundary, function droplines(), area
     // nodropbase (syntax's noDROPBase: local dropbase holds "nodropbase").
     // WP-31 B4b: contour's and contourline's options (zyx2view_parse).
-    sreturn local ccuts            : copy local ccuts
-    sreturn local levels           : copy local levels
-    sreturn local minmax           : copy local minmax
-    sreturn local crule            : copy local crule
-    sreturn local scolor           : copy local scolor
-    sreturn local ecolor           : copy local ecolor
-    sreturn local ccolors          : copy local ccolors
-    sreturn local clabels          : copy local clabels
-    sreturn local format           : copy local format
-    sreturn local interp           : copy local interp
-    sreturn local clwidths         : copy local clwidths
-    sreturn local clpatterns       : copy local clpatterns
-    sreturn local reversekey       : copy local reversekey
-    sreturn local outlines         : copy local outlines
-    sreturn local colorlines       : copy local colorlines
+    local _sr_6 ccuts levels minmax crule scolor ecolor ccolors clabels format interp ///
+        clwidths clpatterns reversekey outlines colorlines
+    mata: _dash_sret_copy(st_local("_sr_6"), "")
     sreturn local _le_typed        : copy local _dash_le_typed
-    sreturn local gap              : copy local gap
-    sreturn local baroffset        : copy local baroffset
-    sreturn local area             : copy local area
-    sreturn local boundary         : copy local boundary
-    sreturn local droplines        : copy local droplines
+    local _sr_7 gap baroffset area boundary droplines
+    mata: _dash_sret_copy(st_local("_sr_7"), "")
     sreturn local nodropbase       : copy local dropbase
-    sreturn local percent          : copy local percent
-    sreturn local frequency        : copy local frequency
-    sreturn local density          : copy local density
-    sreturn local fraction         : copy local fraction
-    sreturn local kernel           : copy local kernel
-    sreturn local n                : copy local n
-    sreturn local level            : copy local level
-    sreturn local bands            : copy local bands
-    sreturn local at               : copy local at
-    sreturn local ciopts           : copy local ciopts
-    sreturn local lineopts         : copy local lineopts
-    sreturn local fitopts          : copy local fitopts
-    sreturn local color            : copy local color
-    sreturn local mlwidth          : copy local mlwidth
-    sreturn local mstyle           : copy local mstyle
-    sreturn local lstyle           : copy local lstyle
-    sreturn local mlstyle          : copy local mlstyle
+    local _sr_8 percent frequency density fraction kernel n level bands at ciopts lineopts ///
+        fitopts color mlwidth mstyle lstyle mlstyle
+    mata: _dash_sret_copy(st_local("_sr_8"), "")
     // WP-30 P1.14a: the named styles twoway reads (p1-p15 drawn), and p(),
     // twoway's whole-plot style.
-    sreturn local astyle           : copy local astyle
-    sreturn local alstyle          : copy local alstyle
-    sreturn local bstyle           : copy local bstyle
-    sreturn local blstyle          : copy local blstyle
+    local _sr_9 astyle alstyle bstyle blstyle
+    mata: _dash_sret_copy(st_local("_sr_9"), "")
     // WP-30 P1.14b: kept and named, not drawn (P2.9, P2.8).
-    sreturn local dstyle           : copy local dstyle
-    sreturn local dlstyle          : copy local dlstyle
-    sreturn local bmlinestyle      : copy local bmlinestyle
-    sreturn local dotextend        : copy local dotextend
-    sreturn local ndots            : copy local ndots
-    sreturn local dsymbol          : copy local dsymbol
-    sreturn local dcolor           : copy local dcolor
-    sreturn local dfcolor          : copy local dfcolor
-    sreturn local dsize            : copy local dsize
-    sreturn local dlcolor          : copy local dlcolor
-    sreturn local dlwidth          : copy local dlwidth
-    sreturn local dlalign          : copy local dlalign
-    sreturn local clstyle          : copy local clstyle
-    sreturn local p                : copy local p
-    sreturn local mlpattern        : copy local mlpattern
-    sreturn local blabel           : copy local blabel
-    sreturn local horizontal       : copy local horizontal
-    sreturn local vertical         : copy local vertical
-    sreturn local sort             : copy local sort
-    sreturn local sort1            : copy local sort1
-    sreturn local range            : copy local range
-    sreturn local colorlist        : copy local colorlist
-    sreturn local jitterseed       : copy local jitterseed
+    local _sr_10 dstyle dlstyle bmlinestyle dotextend ndots dsymbol dcolor dfcolor dsize ///
+        dlcolor dlwidth dlalign clstyle p mlpattern blabel horizontal vertical ///
+        sort sort1 range colorlist jitterseed
+    mata: _dash_sret_copy(st_local("_sr_10"), "")
     // WP-22: the honoured F3 options.  The connecting-line triple is kept
     // or dropped by plot type in _dash_fold_cl, once the type is known.
-    sreturn local clcolor          : copy local clcolor
-    sreturn local clpattern        : copy local clpattern
-    sreturn local clwidth          : copy local clwidth
-    sreturn local mlabangle        : copy local mlabangle
-    sreturn local mlabformat       : copy local mlabformat
+    local _sr_11 clcolor clpattern clwidth mlabangle mlabformat
+    mata: _dash_sret_copy(st_local("_sr_11"), "")
     // WP-30 P1.24: one variable of clock positions, read row by row
     // (_dash_fold_mlabv checks it as twoway does).
     sreturn local mlabvposition    : copy local mlabvposition
     // WP-30 P1.24: a text box style per y, a style list (S11).
-    sreturn local mlabtextstyle    : copy local mlabtextstyle
-    sreturn local xvarformat       : copy local xvarformat
-    sreturn local yvarlabel        : copy local yvarlabel
-    sreturn local mlabprefix       : copy local mlabprefix
-    sreturn local mlabsuffix       : copy local mlabsuffix
-    sreturn local lalign           : copy local lalign
-    sreturn local mlabstyle        : copy local mlabstyle
-    sreturn local subchar          : copy local subchar
+    local _sr_12 mlabtextstyle xvarformat yvarlabel mlabprefix mlabsuffix lalign mlabstyle ///
+        subchar
+    mata: _dash_sret_copy(st_local("_sr_12"), "")
     // WP-37 stat:PT-12: lfit's and lfitci's transformed x, for twoway's
     // generator (_dash_process_segment's fit route).
-    sreturn local xlog             : copy local xlog
-    sreturn local xtransform       : copy local xtransform
-    sreturn local xvarlabel        : copy local xvarlabel
-    sreturn local yvarformat       : copy local yvarformat
+    local _sr_13 xlog xtransform xvarlabel yvarformat
+    mata: _dash_sret_copy(st_local("_sr_13"), "")
     // The seven statistical sub-options (WP-18): declared with twoway's own
     // minimum abbreviations (twoway_histogram_parse.class DISCrete;
     // twoway_lfitci_parse.class STDP STDF STDR, none abbreviable;
@@ -1812,118 +1621,28 @@ program define _dash_parse_plot_opts, sclass
     // declares Msymbol(), and test_abbreviations.py refuses a prefix two
     // options could claim.  Which type each belongs to is enforced by the
     // flag rules in _dash_option_rules, not here.
-    sreturn local discrete         : copy local discrete
-    sreturn local stdp             : copy local stdp
-    sreturn local stdf             : copy local stdf
-    sreturn local stdr             : copy local stdr
-    sreturn local mean             : copy local mean
-    sreturn local noweight         : copy local noweight
-    sreturn local adjust           : copy local adjust
-    sreturn local logit            : copy local logit
+    local _sr_14 discrete stdp stdf stdr mean noweight adjust logit
+    mata: _dash_sret_copy(st_local("_sr_14"), "")
     // WP-31 C4: twoway's fit options (twoway_lfit_parse.class ATObs
     // ESTopts() PREDopts(); twoway_fpfit_parse.class ESTCmd();
     // twoway_lfitci_parse.class FITPlot() CIPlot() noFIT;
     // twoway_lpolyci_parse.class SMOOTHPlot()), each with twoway's
     // minimum.  Which type takes each is _dash_fit_opts_check's.
-    sreturn local atobs            : copy local atobs
-    sreturn local estopts          : copy local estopts
-    sreturn local predopts         : copy local predopts
-    sreturn local estcmd           : copy local estcmd
-    sreturn local fitplot          : copy local fitplot
-    sreturn local ciplot           : copy local ciplot
-    sreturn local smoothplot       : copy local smoothplot
+    local _sr_15 atobs estopts predopts estcmd fitplot ciplot smoothplot
+    mata: _dash_sret_copy(st_local("_sr_15"), "")
     sreturn local nofit            : copy local fit
     /* ---- graph-level (returned separately so _dash_plot can accumulate them) ---- */
-    sreturn local g_title        : copy local title
-    sreturn local g_subtitle     : copy local subtitle
-    sreturn local g_note         : copy local note
-    sreturn local g_caption      : copy local caption
-    sreturn local g_name         : copy local name
-    sreturn local g_saving       : copy local saving
-    sreturn local g_xtitle       : copy local xtitle
-    sreturn local g_ytitle       : copy local ytitle
-    sreturn local g_xlabel       : copy local xlabel
-    sreturn local g_ylabel       : copy local ylabel
-    sreturn local g_xline        : copy local xline
-    sreturn local g_yline        : copy local yline
-    sreturn local g_legend       : copy local legend
-    sreturn local g_clegend      : copy local clegend
-    sreturn local g_plegend      : copy local plegend
-    sreturn local g_pcycle       : copy local pcycle
-    sreturn local g_by           : copy local by
-    sreturn local g_xscale       : copy local xscale
-    sreturn local g_yscale       : copy local yscale
-    sreturn local g_aspectratio  : copy local aspectratio
-    sreturn local g_aspectplacement : copy local aspectplacement
-    sreturn local g_xoverhangs   : copy local xoverhangs
-    sreturn local g_yoverhangs   : copy local yoverhangs
-    sreturn local g_scheme       : copy local scheme
-    sreturn local g_plotregion   : copy local plotregion
-    sreturn local g_graphregion  : copy local graphregion
-    sreturn local g_bgcolor      : copy local bgcolor
-    sreturn local g_plotbgcolor  : copy local plotbgcolor
-    sreturn local g_link         : copy local link
-    sreturn local g_filter       : copy local filter
-    sreturn local g_ytitle2      : copy local ytitle2
-    sreturn local g_xtitle2      : copy local xtitle2
-    sreturn local g_ylabel2      : copy local ylabel2
-    sreturn local g_xlabel2      : copy local xlabel2
-    sreturn local g_xmlabel2     : copy local xmlabel2
-    sreturn local g_ymlabel2     : copy local ymlabel2
-    sreturn local g_xmtick2      : copy local xmtick2
-    sreturn local g_ymtick2      : copy local ymtick2
-    sreturn local g_yscale2      : copy local yscale2
-    sreturn local g_xscale2      : copy local xscale2
-    sreturn local g_ytick2       : copy local ytick2
-    sreturn local g_xtick2       : copy local xtick2
-    sreturn local g_yline2       : copy local yline2
-    sreturn local g_xline2       : copy local xline2
-    sreturn local g_xsize        : copy local xsize
-    sreturn local g_ysize        : copy local ysize
-    sreturn local g_fxsize       : copy local fxsize
-    sreturn local g_fysize       : copy local fysize
-    sreturn local g_scale        : copy local scale
-    sreturn local g_hover        : copy local hover
-    sreturn local g_text         : copy local text
-    sreturn local g_ttext        : copy local ttext
-    sreturn local g_xtick        : copy local xtick
-    sreturn local g_ytick        : copy local ytick
-    sreturn local g_xmtick       : copy local xmtick
-    sreturn local g_ymtick       : copy local ymtick
-    sreturn local g_xmlabel      : copy local xmlabel
-    sreturn local g_ymlabel      : copy local ymlabel
-    sreturn local g_tlabel       : copy local tlabel
-    sreturn local g_ttick        : copy local ttick
-    sreturn local g_tmlabel      : copy local tmlabel
-    sreturn local g_tmtick       : copy local tmtick
-    sreturn local g_tscale       : copy local tscale
-    sreturn local g_ttitle       : copy local ttitle
-    sreturn local g_tline        : copy local tline
-    sreturn local g_tlabel2      : copy local tlabel2
-    sreturn local g_ttick2       : copy local ttick2
-    sreturn local g_tline2       : copy local tline2
-    sreturn local g_tscale2      : copy local tscale2
-    sreturn local g_ttitle2      : copy local ttitle2
-    sreturn local g_t1title      : copy local t1title
-    sreturn local g_t2title      : copy local t2title
-    sreturn local g_b1title      : copy local b1title
-    sreturn local g_b2title      : copy local b2title
-    sreturn local g_l1title      : copy local l1title
-    sreturn local g_l2title      : copy local l2title
-    sreturn local g_r1title      : copy local r1title
-    sreturn local g_r2title      : copy local r2title
-    sreturn local g_title2       : copy local title2
-    sreturn local g_subtitle2    : copy local subtitle2
-    sreturn local g_zlabel       : copy local zlabel
-    sreturn local g_ztitle       : copy local ztitle
-    sreturn local g_zscale       : copy local zscale
-    sreturn local g_ztick        : copy local ztick
-    sreturn local g_zmlabel      : copy local zmlabel
-    sreturn local g_zmtick       : copy local zmtick
-    sreturn local g_nodraw       : copy local nodraw
-    sreturn local g_play         : copy local play
-    sreturn local g_replace      : copy local replace
-    sreturn local g_table        : copy local table
+    local _sr_16 title subtitle note caption name saving xtitle ytitle xlabel ylabel xline ///
+        yline legend clegend plegend pcycle by xscale yscale aspectratio ///
+        aspectplacement xoverhangs yoverhangs scheme plotregion graphregion ///
+        bgcolor plotbgcolor link filter ytitle2 xtitle2 ylabel2 xlabel2 xmlabel2 ///
+        ymlabel2 xmtick2 ymtick2 yscale2 xscale2 ytick2 xtick2 yline2 xline2 xsize ///
+        ysize fxsize fysize scale hover text ttext xtick ytick xmtick ymtick ///
+        xmlabel ymlabel tlabel ttick tmlabel tmtick tscale ttitle tline tlabel2 ///
+        ttick2 tline2 tscale2 ttitle2 t1title t2title b1title b2title l1title ///
+        l2title r1title r2title title2 subtitle2 zlabel ztitle zscale ztick ///
+        zmlabel zmtick nodraw play replace table
+    mata: _dash_sret_copy(st_local("_sr_16"), "g_")
     sreturn local _pending  : copy local _dash_pending
     sreturn local _unknown  : copy local _dash_unknown
 end

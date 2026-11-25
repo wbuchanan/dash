@@ -31,6 +31,7 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 import dash_render as dr  # noqa: E402
 import test_bar_range_geometry as bg  # noqa: E402
 from js_runner import requires_node  # noqa: E402
+import ado_reads  # noqa: E402  (ARCH-2: which s() results the ado writes)
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "kde_hist_fn_truth.json")
 with open(_FIXTURE, encoding="utf-8") as _fh:
@@ -442,7 +443,7 @@ class TestTheAdoText:
             assert decl in ado, decl
         for key in ("gap", "baroffset", "area", "boundary", "droplines",
                     "nodropbase"):
-            assert re.search(r"sreturn local %s +: copy local" % key, ado), key
+            assert key in {k for k, _n in ado_reads.copy_pairs(ado)}, key
 
     def test_no_und_rows_for_the_declared(self):
         # Flipped (WP-32): read in _dash_rep_und_tab() alone; the whole file

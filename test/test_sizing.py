@@ -666,4 +666,5 @@ class TestSilentWhenHonoured:
         with open(_ADO, encoding="utf-8") as fh:
             ado = fh.read()
         assert "program define _dash_aspect_split\n" in ado
-        assert ado.count("aspectplacement xoverhangs yoverhangs nodraw") == 7
+        # 7 -> 1: ARCH-2 (25nov2026), the key list is kept once (_dash_gk_list).
+        assert ado.count("aspectplacement xoverhangs yoverhangs nodraw") == 1

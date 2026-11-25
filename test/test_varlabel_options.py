@@ -36,6 +36,7 @@ import dash_render as dr  # noqa: E402
 import test_mode_parity as tp  # noqa: E402
 from conftest import load_app, make_data_json, render_models  # noqa: E402
 from test_server_layer_defects import plot_for  # noqa: E402
+import ado_reads  # noqa: E402  (ARCH-2: which s() results the ado writes)
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "varlabel_mlabel_truth.json")
 with open(_FIXTURE, encoding="utf-8") as _fh:
@@ -257,8 +258,7 @@ class TestTheDeclarations:
         assert "YVARLabel(string asis) XVARLabel(string asis)" in ado
         assert "_dash_label_split" in ado
         for o in ("yvarlabel", "xvarlabel"):
-            assert re.search(r"sreturn local %s\s+: copy local %s" % (o, o),
-                             ado), o
+            assert ado_reads.copies(ado, o), o
         m = re.search(r"local _oj_all mcolor msymbol(.*?)\n    mata:", ado, re.S)
         keys = m.group(1).replace("///", " ").split()
         assert {"yvarlabel", "xvarlabel"} <= set(keys)

@@ -51,6 +51,7 @@ import test_unsupported_report_is_true as _uri  # noqa: E402
 # other LabelSet.
 from bokeh.models import LabelSet  # noqa: E402
 from conftest import MarkerLabels, mlabel_sets  # noqa: E402
+import ado_reads  # noqa: E402  (ARCH-2: which s() results the ado writes)
 _MLS = (LabelSet, MarkerLabels)
 
 
@@ -233,8 +234,7 @@ def _program(text, name):
 class TestTheSpecCarriesIt:
     def test_the_parser_writes_it(self):
         body = _program(_ADO, "_dash_parse_plot_opts")
-        assert re.search(r"sreturn local mlabvposition\s+: copy local "
-                         r"mlabvposition", body)
+        assert ado_reads.copies(body, "mlabvposition")
         assert "_dash_pending' mlabvposition" not in body
         keys = _program(_ADO, "_dash_plot_opts_to_json")
         assert re.search(r"\bmlabvposition\b", keys)
@@ -297,7 +297,7 @@ def _declared(prog):
 
 
 def _s_returns(body):
-    return set(re.findall(r"sreturn local (?:g_)?([A-Za-z0-9_]+)", body))
+    return {re.sub(r"^g_", "", k) for k in ado_reads.sreturned(body)}
 
 
 class TestDeclaredOptionsReachTheSpec:
@@ -327,7 +327,8 @@ class TestDeclaredOptionsReachTheSpec:
                    # spec carries Stata's points, not the option.
                    "xlog": "read by _dash_process_segment's fit route",
                    "xtransform": "read by _dash_process_segment's fit route"}
-        plain = set(re.findall(r"sreturn local ([a-z0-9]+)\b", body))
+        plain = {k for k in ado_reads.sreturned(body)
+                 if re.fullmatch(r"[a-z0-9]+", k)}
         missing = sorted(n for n in plain
                          if n not in keys and n not in allowed
                          and not n.startswith("_"))

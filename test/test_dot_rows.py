@@ -49,6 +49,7 @@ import test_saved_filter_layers as sf  # noqa: E402
 from js_runner import requires_node  # noqa: E402
 from test_server_layer_defects import plot_for  # noqa: E402
 from conftest import drawn_renderers  # noqa: E402
+import ado_reads  # noqa: E402  (ARCH-2: which s() results the ado writes)
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "dot_truth.json")
 with open(_FIXTURE, encoding="utf-8") as _fh:
@@ -471,8 +472,7 @@ class TestTheAdoText:
                      "DLAlign(string asis)"):
             assert ado.count(decl) == 1, decl
         for o in self._NINE:
-            assert re.search(r"sreturn local %s\s+: copy local %s" % (o, o),
-                             ado), o
+            assert ado_reads.copies(ado, o), o
         assert "dotextend ndots dsymbol dcolor dfcolor dsize dlcolor " \
                "dlwidth dlalign ///" in ado
         pend = re.findall(r"local _dash_pending `\"`_dash_pending' (\w+)\"'",

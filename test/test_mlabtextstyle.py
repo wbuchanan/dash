@@ -43,6 +43,7 @@ from probe_groups import probe_params, representative  # noqa: E402
 # other LabelSet.
 from bokeh.models import LabelSet  # noqa: E402
 from conftest import MarkerLabels, mlabel_sets  # noqa: E402
+import ado_reads  # noqa: E402  (ARCH-2: which s() results the ado writes)
 _MLS = (LabelSet, MarkerLabels)
 
 
@@ -270,8 +271,7 @@ class TestTheSpecCarriesIt:
     def test_the_parser_writes_one_element_per_series(self):
         body = _mv._program(_ADO, "_dash_parse_plot_opts")
         assert "MLABTextstyle(string asis)" in body
-        assert re.search(r"sreturn local mlabtextstyle\s+: copy local "
-                         r"mlabtextstyle", body)
+        assert ado_reads.copies(body, "mlabtextstyle")
         assert "_dash_pending' mlabtextstyle" not in body
         assert re.search(r"\bmlabtextstyle\b",
                          _mv._program(_ADO, "_dash_plot_opts_to_json"))

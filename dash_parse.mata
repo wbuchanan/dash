@@ -386,6 +386,10 @@
 *!       The words of keys whose s(<pre><word>) is set, in order: the
 *!       options a parse stored, so a loop walks only those.
 *!
+*!   _dash_sret_copy(names, pre)
+*!       Hands each named local of the calling program back as
+*!       s(<pre><name>), by value.
+*!
 *!   _dash_varpart_ret()
 *!       What a _dash_parse_varpart_* program hands back in s(): the
 *!       variables, the qualifier and the weight -syntax- parsed.
@@ -8881,6 +8885,23 @@ string scalar _dash_sset_keys(string scalar keys, | string scalar pre)
         if (st_global("s(" + pre + k[i] + ")") != "") out = out + (out == "" ? "" : " ") + k[i]
     }
     return(out)
+}
+
+// _dash_sret_copy(names, pre) -- for each word of names, s(<pre><word>)
+// becomes the calling program's local <word>, by value: what `sreturn
+// local <pre><word> : copy local <word>' does, for a run of options
+// (ARCH-2, 25nov2026: _dash_parse_graph_opts and _dash_parse_plot_opts
+// wrote 343 such lines).  An empty local sets nothing, as there.
+// test_program_coverage.cscript PC-35.
+void _dash_sret_copy(string scalar names, string scalar pre)
+{
+    string rowvector k
+    real scalar      i
+
+    k = tokens(names)
+    for (i = 1; i <= cols(k); i++) {
+        st_global("s(" + pre + k[i] + ")", st_local(k[i]))
+    }
 }
 
 // _dash_varpart_ret() -- what _dash_parse_varpart_std, _ts, _1v, _3v and

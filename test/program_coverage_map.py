@@ -989,6 +989,7 @@ COVERAGE = {
         "_dash_stylelist_keys": ("test_varlist_expansion.cscript:SL-01",),
         "_dash_sset_keys": ("test_program_coverage.cscript:PC-32",),
         "_dash_varpart_ret": ("test_program_coverage.cscript:PC-34",),
+        "_dash_sret_copy": ("test_program_coverage.cscript:PC-35",),
         "_dash_stylelist_norm": ("test_varlist_expansion.cscript:SL-09",),
         "_dash_stylelist_pick": ("test_varlist_expansion.cscript:SL-03",),
         "_dash_stylelist_probe": ("test_varlist_expansion.cscript:SL-10",),

@@ -22,6 +22,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
 import test_abbreviations as ab  # noqa: E402
+import ado_reads  # noqa: E402  (ARCH-2: which s() results the ado writes)
 
 ADO = os.path.join(ROOT, "dash.ado")
 FIXTURE = os.path.join(HERE, "fixtures", "bare_prefix_truth.json")
@@ -51,8 +52,7 @@ class TestMlalign:
         # outside and an unknown word (test_msangle_mlabstyle.py).
         assert ("if `: length local mlalign' local _dash_pending "
                 "`\"`_dash_pending' mlalign\"'") not in body
-        assert re.search(r"sreturn local mlalign\s+: copy local mlalign",
-                         body)
+        assert ado_reads.copies(body, "mlalign")
         keys = re.search(r"local _oj_all (mcolor .*?)\n    mata:", src, re.S).group(1)
         assert "mlalign" in keys.replace("///", " ").split()
 
