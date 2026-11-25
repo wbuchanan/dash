@@ -1,0 +1,31 @@
+# Follow-ups noted during the architecture work
+
+Things found on the way that are not part of a package and are not bugs in what dash does.  Each says what was seen, why it matters and what a better arrangement would be.
+
+## 1. Two tests read a planning document (noted 25nov2026)
+
+**What failed.**  `test/test_help_claims_notebooks.py::TestBehaviourClaims::test_the_size_is_the_measured_one` and `::TestFrontEnds::test_named` stopped with `FileNotFoundError` for `.ultraplan/research/trial-run.md`.
+
+**Why.**  Both tests open that file and read rows of its measurement table:
+
+| Test | Reads | Checks |
+|---|---|---|
+| `test_the_size_is_the_measured_one` | the row starting `\| M6 \|` | that it says "adds 1,723,757 bytes" and "about 1.12 times", and that the help's "Size and data" paragraph says "about 1.1 times the page's own size: 1.7 MB for a scatter of 74 points" |
+| `test_named` | the rows starting `\| M13 \|` and `\| M14 \|` | that they say "Not checked" and "(not checked)", and that the help names VS Code and Quarto only as expected to work |
+
+`.ultraplan/` holds the plan of the work package in hand.  When the next plan was written (24nov2026) the finished WP-51 plan, this file included, was moved to `.ultraplan-archive-20261124/`, and the two tests lost their input.  Nothing in dash had changed.  The file was put back on 25nov2026, on the maintainer's word, as a copy of the committed one; the archive keeps its copy too.
+
+**Why this is fragile.**
+
+- A test of the product depends on a file whose folder is replaced every time a new plan is written, so the tests break on a routine step that touches no code.
+- The tests pin the wording of a table row in a working document (`"adds 1,723,757 bytes"`), not a measurement: the number is not re-measured, so the test cannot tell whether the help's "1.7 MB" is still true.
+- The same holds for two other tests that read `.ultraplan/handoff/DROPIN-REMAINING.md` (`test/test_tracker_accuracy_p16.py`, `test/test_tracking_documents.py`); they survived only because `handoff/` was left in place.
+
+**What better tests would do.**
+
+1. **Hold measured facts in a fixture.**  Move the measurements the help quotes (frame size, page size, the list of front ends checked and not checked) into a small committed fixture under `test/fixtures/`, with the generator and date in its `_meta` like every other fixture, and have the tests read that.  The planning document can then be archived freely.
+2. **Measure the size claim.**  Build the inline frame for a scatter of 74 points in the test (or in the fixture's generator) and compare its size with the page's, so "about 1.1 times, 1.7 MB" is checked against what dash writes today, within a stated tolerance.
+3. **Keep "tested / not checked" as a fixture of record.**  Which front ends a person checked cannot be measured by a test; a fixture row with the date and who checked is the honest form, and the test compares the help with it.
+4. **Guard the rule.**  One test that no file under `test/` opens a path beginning `.ultraplan` would stop the pattern coming back (the two `DROPIN-REMAINING.md` readers would need the same move first).
+
+None of this is done.  It is tests-only work and fits ARCH-6 (test suite tidy), or any time the maintainer asks.
