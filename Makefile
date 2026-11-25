@@ -43,6 +43,11 @@ help:
 	@echo "make gallery   write docs/gallery/ (SVG pairs, corpus.json, one dash page per plot type and an index page) and README.md's gallery block from CORPUS_DIR (run at WP-50's closeout)"
 	@echo "make guide     build the user's guide examples: each docs/guide/examples/*.do in batch Stata, its page beside it, and BUILD.md (Stata; never part of make test)"
 	@echo "make guide-notebook  run the guide's example notebook under pystata and export it to docs/guide/examples (Stata and .venv-notebook; make guide runs it too; never part of make test)"
+	@echo "make arch-check-fast  the output record's every-commit check: the drawn models of a fixed subset of the frozen inputs against the baseline (scripts/arch/record.py; .archplan/PLAN.md 3.1)"
+	@echo "make arch-check  the output record in full: every frozen input's drawn models and after-move models under ARCH_PYTHONS, then the Stata units (console Stata, three sessions at most) into ARCH_RUN"
+	@echo "make arch-check-stata  the Stata units alone, into ARCH_RUN (ARCH_GROUP=corpus|help|cert|examples for one group)"
+	@echo "make arch-check-pixels  the corpus pages of ARCH_RUN exported through headless Chrome and compared (after make arch-check or make arch-check-stata)"
+	@echo "make arch-metrics  the architecture metrics, with the timed guard metrics (scripts/arch/metrics.py)"
 	@echo "STATA_BIN=<path> names the console Stata (default /usr/local/bin/stata-mp); STATA_ARCH=auto|none|arm64|x86_64"
 
 check: test test-dev cert
@@ -226,3 +231,35 @@ lint:
 	    exit 2; \
 	fi; \
 	$$r check $(LINT_PATHS) --config ruff.toml
+
+# The output record of the architecture consolidation (.archplan/PLAN.md
+# 3.1): what dash produces for a fixed set of inputs, compared with the
+# baseline under scripts/arch/baseline.  None of these is part of make test,
+# make test-all or make check.  ARCH_PYTHONS are the interpreters the drawn
+# models are recorded under (one baseline per Bokeh version); ARCH_RUN is the
+# folder the Stata units run in and the pixel check reads.
+ARCH_PYTHONS ?= /opt/homebrew/bin/python3.14 /opt/anaconda3/bin/python3
+ARCH_JOBS    ?= 6
+ARCH_RUN     ?= $(patsubst %/,%,$(or $(TMPDIR),/tmp))/dash_arch_run
+ARCH_GROUP   ?=
+.PHONY: arch-check-fast arch-check arch-check-stata arch-check-pixels arch-metrics
+arch-check-fast:
+	@for py in $(ARCH_PYTHONS); do \
+	    "$$py" scripts/arch/record.py check --set fast --jobs $(ARCH_JOBS) || exit 1; \
+	done
+
+arch-check-stata:
+	@rm -rf "$(ARCH_RUN)"
+	@set -- $(ARCH_PYTHONS); "$$1" scripts/arch/record.py check-stata --run-dir "$(ARCH_RUN)" $(if $(ARCH_GROUP),--group $(ARCH_GROUP),)
+
+arch-check:
+	@for py in $(ARCH_PYTHONS); do \
+	    "$$py" scripts/arch/record.py check --jobs $(ARCH_JOBS) || exit 1; \
+	done
+	@$(MAKE) --no-print-directory arch-check-stata
+
+arch-check-pixels:
+	@set -- $(ARCH_PYTHONS); "$$1" scripts/arch/record.py check-pixels --run-dir "$(ARCH_RUN)"
+
+arch-metrics:
+	@set -- $(ARCH_PYTHONS); "$$1" scripts/arch/metrics.py --guards

@@ -1,0 +1,54 @@
+{
+ "app_text_lines": 3877,
+ "code_lines": {
+  "dash.ado": 10526,
+  "dash_parse.mata": 11588,
+  "dash_render.py": 63435
+ },
+ "copy_list_names": 809,
+ "export_run_copies": 3,
+ "graph_option_list_copies": 7,
+ "guards": {
+  "entry": "corpus/everything at once",
+  "reps": 5,
+  "saved_page_bytes": 2924359,
+  "saved_page_seconds": 0.168,
+  "served_app_bytes": 4064091,
+  "served_app_seconds": 0.177,
+  "stata_dash_scatter_note": "median of 5 timed `dash scatter mpg weight, saving()' in console Stata, 25nov2026; measured by hand, not by metrics.py",
+  "stata_dash_scatter_seconds": 0.106
+ },
+ "javascript_functions": 238,
+ "javascript_lines": 11645,
+ "javascript_twins_by_name": 102,
+ "longest_program": [
+  "_dash_process_segment",
+  1762
+ ],
+ "longest_python_function": [
+  "_generate_app_source_body",
+  4047
+ ],
+ "plot_type_lists": {
+  "dash.ado": 105,
+  "dash_parse.mata": 110,
+  "dash_render.py": 123
+ },
+ "plot_types": 44,
+ "programs_over_200_lines": 11,
+ "python_functions": 1730,
+ "python_functions_over_100_lines": 137,
+ "taken_at": "965e20a2",
+ "tests": {
+  "cert_lines": 123451,
+  "cert_scripts": 86,
+  "files": 561,
+  "lines": 308345,
+  "test_functions": 13012
+ },
+ "total_lines": {
+  "dash.ado": 17903,
+  "dash_parse.mata": 17131,
+  "dash_render.py": 95036
+ }
+}

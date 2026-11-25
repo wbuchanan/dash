@@ -1,0 +1,3 @@
+#include wp32ado
+color background "220 255 220"
+color p1 navy

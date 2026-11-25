@@ -1,0 +1,7 @@
+#include s2color
+color background "255 240 220"
+color p1 "200 30 30"
+color p2 green
+color plotregion "240 240 255"
+symbol p1 diamond
+gsize heading large
