@@ -1558,6 +1558,8 @@ file read `fh72' line72
 file close `fh72'
 assert `"`macval(line72)'"' == `"{"values":[],"variableIsString":{},"variableNames":[],"variableLabels":{},"valueLabelNames":{},"valueLabels":{},"numberOfRecords":0,"numberOfVariables":0}"'
 foreach mode in "" "server" {
+    // The served application is suspended (25nov2026): the server route is taken only under DASH_SERVED_TESTS=1.
+    if "`mode'" == "server" & "$DASH_SERVED_TESTS" != "1" continue
     local ext72 = cond("`mode'" == "", "html", "py")
     _p1a_logrun `"dash build, saving("`h72'a.`ext72'") `mode' replace"'
     assert r(rc) == 0
@@ -1566,6 +1568,8 @@ foreach mode in "" "server" {
 // With no data in memory: twoway draws them without any, and so does dash.
 clear
 foreach mode in "" "server" {
+    // The served application is suspended (25nov2026): the server route is taken only under DASH_SERVED_TESTS=1.
+    if "`mode'" == "server" & "$DASH_SERVED_TESTS" != "1" continue
     local ext72 = cond("`mode'" == "", "html", "py")
     _p1a_logrun `"dash build, saving("`h72'b.`ext72'") `mode' replace"'
     assert r(rc) == 0
@@ -1595,7 +1599,9 @@ dash scatter mpg weight, name(p1a72g)
 _dash_prepare_spec, specpath("`s72'") datapath("`d72'")
 assert `"`r(vars)'"' == "mpg weight"
 dash clear
-display "P1A-72 PASS: a dashboard of scatteri, pci, pcarrowi and function graphs alone is built saved and served, with data in memory and with none, and exports no variable"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "P1A-72 PASS: a dashboard of scatteri, pci, pcarrowi and function graphs alone is built saved and served, with data in memory and with none, and exports no variable"
+else display as text "P1A-72 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // ================================================================
 // P1A-73 -- an immediate plot whose every point is missing draws nothing
@@ -3377,10 +3383,13 @@ _p1a_logrun `"dash function y = sin(x)/x, range(-100 100) n(10000) name(fx07b)"'
 assert r(rc) == 0
 _p1a_logrun `"dash build, saving("`h07'") replace"'
 assert r(rc) == 0
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 local a07 "`c(tmpdir)'dash_fx07_app.py"
 capture erase "`a07'"
 _p1a_logrun `"dash build, saving("`a07'") server replace"'
 assert r(rc) == 0
+}
 capture erase "`h07'"
 capture erase "`a07'"
 dash clear
@@ -3400,7 +3409,9 @@ assert r(found) == 0
 confirm file "`h07'"
 capture erase "`h07'"
 dash clear
-display "FX-07 PASS: a graph whose points exceed one macro is registered whole; a dashboard whose points pass 1,000 characters builds at dash_max_bytes 1000"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "FX-07 PASS: a graph whose points exceed one macro is registered whole; a dashboard whose points pass 1,000 characters builds at dash_max_bytes 1000"
+else display as text "FX-07 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // ================================================================
 // FX-08 -- the points live in the graph's point file, which goes with
@@ -3668,6 +3679,8 @@ assert r(count) == 1
 capture erase "`h02'"
 display "FN-02 PASS: a saved build names invlogit() as what the fallback cannot evaluate, once, rc 0"
 
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 local a03 "`c(tmpdir)'dash_fn03.py"
 capture erase "`a03'"
 _p1a_logrun `"dash build, saving("`a03'") server replace"'
@@ -3678,8 +3691,11 @@ assert r(count) == 1
 cert_log_has "`lg03'", needle("invlogit() is not one of them")
 assert r(count) == 1
 capture erase "`a03'"
+}
 dash clear
-display "FN-03 PASS: dash build, server prints the same note once, rc 0"
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "FN-03 PASS: dash build, server prints the same note once, rc 0"
+else display as text "FN-03 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
 dash function y = invlogit(x), range(-3 3) n(7) name(fn04)
 // Flipped (WP-36 plat:PT-4): the points are a file, forged by its accessor.
@@ -3889,16 +3905,19 @@ end
     display "TSO-06 PASS: unsorted data r(5) not sorted and no tsset r(111) at build, nothing left behind"
 
     // TSO-08: dash build and dash serve write the same map and column.
-    _tso_data sp
-    dash clear
-    dash scatter D.close t, name(tso08)
-    _tso_spec tso08b
-    _dash_prepare_spec, cmdname("dash serve") specpath("`c(tmpdir)'tso08s_s.json") datapath("`c(tmpdir)'tso08s_d.json")
+    // The column reader TSO-14 uses too: defined outside the suspended case.
     * WP-32 G3b: the data file holds binary columns; read one as values.
     quietly findfile dash_render.py
     python: import sys as _tsy, os as _tos; _tsy.path.insert(0, _tos.path.dirname(_tos.path.abspath(r"`r(fn)'")))
     python: import dash_render as _tdr, math as _tm
     python: _tso_col = lambda d, n: [None if (isinstance(v, float) and _tm.isnan(v)) else v for v in (_tdr._dash_decode_columns(d) or True) and (_tdr._dash_columns_frame(d)[n].tolist() if _tdr._dash_columns_frame(d) is not None else [r.get(n) for r in d["values"]])]
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
+    _tso_data sp
+    dash clear
+    dash scatter D.close t, name(tso08)
+    _tso_spec tso08b
+    _dash_prepare_spec, cmdname("dash serve") specpath("`c(tmpdir)'tso08s_s.json") datapath("`c(tmpdir)'tso08s_d.json")
     python: _sb, _ss = [_tj.load(open(_tdir + _n, encoding="utf-8")) for _n in ("tso08b_s.json", "tso08s_s.json")]
     python: _db, _dv = [_tj.load(open(_tdir + _n, encoding="utf-8")) for _n in ("tso08b_d.json", "tso08s_d.json")]
     python: _ok = _sb["build_options"]["ts_cols"] == _ss["build_options"]["ts_cols"] == {"__dasht1": {"expr": "D.close", "label": "Closing price, D"}} and _tso_col(_db, "__dasht1") == _tso_col(_dv, "__dasht1")
@@ -3906,6 +3925,8 @@ end
     assert `tso_ok' == 1
     dash clear
     display "TSO-08 PASS: dash build and dash serve write the same ts_cols and __dasht1"
+    }
+    else display as text "TSO-08 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // TSO-09: tsrevar's storage type, the base's format and value label,
     // and an 80-character label carried whole.

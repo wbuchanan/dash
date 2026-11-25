@@ -21,7 +21,7 @@ import os
 import shutil
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-FIX = os.path.join(REPO, "scripts", "arch", "baseline")
+FIX = os.path.join(REPO, "scripts/arch", "baseline")
 INPUTS = os.path.join(FIX, "inputs.json")
 
 #: Stata's installed files; a spec's scheme_dirs may name its ado/base.

@@ -165,110 +165,71 @@ The order is in section 7; every package is finished before WP-52 starts.  Each 
 
 ---
 
-### ARCH-1: one page for every format
+### ARCH-1: the served application is suspended
 
-Rewritten 25nov2026 after trial 1-T1, the inventory (`.archplan/arch1-inventory.md`) and the maintainer's rulings of that day.  The first version of this package (fold two builders, both records identical) is in the history at `64dd5350`.
+Rewritten a second time on 25nov2026.  History: the first version (fold two builders, both records identical) is at `64dd5350`; the second (one page for every format, `dash serve` returning the saved page) is at `274db527` and is kept, as written, in `.archplan/served-revival.md` as the starting point for when the served application is taken up again.
 
-**The rulings**
+**The decision (maintainer, 25nov2026)**
 
-1. For each of the 19 parts the two builders build differently (inventory parts 5, 7, 8, 18, 19, 20, 21, 23, 24, 27, 28, 29, 30, 32, 33, 34, 36, 42, 45 and the `layout(bs)` half of 48), the saved page's way is kept.
-2. Interactions run in the browser.
-3. The data sits in the page.
-4. Sessions are handled in the most efficient way those allow.
-5. Nothing the served app does today is lost.
+1. The served application is dropped for now and revisited later.
+2. None of its code is removed.
+3. `dash serve` returns an error for the time being; `dash build, server` does too (it writes the same application).
+4. Every test of the served application is deactivated, except the test that the error is given.
+5. The architecture record keeps drawing the served app as the one guard on the dormant code.
 
-**What follows from them**
+**What this does to the consolidation**
 
-There is one builder, `DashRenderer`, and one page.  A saved file, a notebook cell and `dash serve` all show that page.  `dash serve` becomes a small server that checks the link's key and returns the page; it builds no document per viewer and holds no data.
-
-The page cannot compute a few layers itself after a filter move (list below).  Under `dash serve`, and only then, the page sends that layer's kept rows to the server, the server runs the Python that computes the layer and returns the new values.  The request carries the rows, so the server still holds nothing.  A saved file, with no server, marks those layers as it does today.
-
-**The layers the server computes on request** (what the served app does today and the page does not):
-
-| # | Case | Page today |
-|---|---|---|
-| 1 | `contour`, `contourline` over 1,000 distinct points | kept as built, marked "(grid unfiltered)" |
-| 2 | `lowess` over 200 million window operations | line left empty |
-| 3 | `histogram` of a date variable | bins kept, marked "(bins unfiltered)" |
-| 4 | A fit drawn with `recast()`; a confidence layer whose band or line is drawn as another type | marked "(unfiltered)" |
-| 5 | `lpoly`, `lpolyci` where the default bandwidth is Stata's round-off of an exact fit | marked "(unfiltered)" |
-| 6 | Any other layer `_dash_stale_kind` marks | marked |
-
-Two further things are kept: a selection on histogram bars after a filter move (task 6), and the generated `app.py` as one file that runs on another machine (task 7).  A fit drawn from Stata's own points (`estopts()`, `predopts()`, `estcmd()`) is marked in both formats today and stays marked.
+There is one live builder, `DashRenderer`.  The saved page and the notebook are the product's formats.  The 19 parts the served builder builds differently (`.archplan/arch1-inventory.md`) are not converged: they sit in dormant code.  ARCH-1 therefore folds nothing; its gain is the tests that no longer run and the single live route later packages work on.
 
 **User stories**
-- As a user, a dashboard behaves the same saved, in a notebook and served, because it is the same page.
-- As a user of `dash serve`, every layer the served app recomputes today is still recomputed.
-- As a developer adding a graph type, I write how it is assembled once.  Under `dash serve` it is recomputed after a move without a JavaScript version being written first.
-- As the maintainer, a fix to page assembly is made in one place and there is no second builder to keep in step.
+- As a user, `dash serve` and `dash build, server` tell me at once, in one line, that the served application is not available and what to use.
+- As a user, the saved page and the notebook work exactly as before.
+- As the maintainer, the served code is still there, unchanged, and a check tells me if later work alters what it draws.
+- As a developer, the everyday test run no longer spends time on a format that is not offered.
 
 **Business requirements**
-- BR-1.1 The saved page is identical to the baseline (drawn model, after a move, Stata surface, pixels).
-- BR-1.2 The page `dash serve` returns is the saved page of the same registry, except its security-policy line (TR-1.3).
-- BR-1.3 Every layer of the table above holds, after a move under `dash serve`, the values the served app gives today.
-- BR-1.4 `dash build, server` still writes one self-contained `app.py`; `python app.py` and `dash serve` still open the dashboard behind a key made new at each launch.
-- BR-1.5 A selection on histogram bars keeps working after a filter move under `dash serve`.
-- BR-1.6 The help's saved-and-served comparison stays true line by line, or is changed in the same commit as the behaviour.
+- BR-1.1 `dash serve` stops with r(199) and `dash build, server` with r(198), each with a fixed message, before anything is read, written or started.
+- BR-1.2 The saved page is identical to the baseline (drawn model, after a move, pixels); the Stata surface is identical for every command that does not build or serve an app.
+- BR-1.3 No served code is removed or changed: `dash_render.py` is untouched by this package, and `dash.ado` gains only the refusal.
+- BR-1.4 Served tests are deactivated, not deleted, behind one switch, `DASH_SERVED_TESTS=1`, in both the Python and the certification suites.  A deactivated test is reported as suspended or deselected, never as passed.
+- BR-1.5 The help says, at the syntax, the option and the section, that the served application is not available in this version.
 
 **Technical requirements**
-- TR-1.1 The served document builder goes: the quoted app text of `ServerAppBuilder._generate_app_source_body` that builds sources, figures, filters, callbacks and layout, the session and recompute-worker text, and the Python filter and brush callbacks.
-- TR-1.2 The server is plain HTTP on the loopback interface by default, with three routes: the page (key required), the compute request (key required, rate limited, one worker), and health (open, no data).  No websocket and no Bokeh session.  `--address` stays; `--allow-websocket-origin` is accepted, noted and ignored.
-- TR-1.3 The served copy of the page differs from the saved file in one thing: its policy allows requests to its own server (`connect-src 'self'` where the saved file has `'none'`), and it carries the compute route's address.  Script hashes are made as for the saved page.
-- TR-1.4 The compute request: the page posts the layer's name, the kept rows' values of the variables the layer reads, and nothing else.  The server computes with the same Python the first drawing used (the served app's `_dash_redraw_for` route, moved out of the app text into one module function) and returns the layer's source columns.  The page writes them into the layer's source where today it would mark the layer.
-- TR-1.5 The page decides per layer: computed in the page as today; or, if it would be marked and a compute route is present, requested; or marked.  One place in the page's filter script makes the choice.
-- TR-1.6 While a request is pending the layer is dimmed (today's stale look) and the filter row shows the served app's "updating" text; a failed request leaves the layer marked and says so in the status line.  A slider asks when released, as today.
-- TR-1.7 `app.py` holds the specification, the data, the server, and the Python it needs to build the page and compute a layer.  That Python is found by derivation from the server's own text (trial 1-T1, route B); the hand-kept list of 809 names goes.  `_supply_missing_constants` goes once the record shows no constant missing.
-- TR-1.8 Limits: the request rate limit and the single worker stay; the session cap, the recompute queue per session and idle close go with the sessions.
+- TR-1.1 `_dash_served_suspended` in `dash.ado`, called first thing by the `serve` branch of the dispatcher and by `_dash_prepare_spec` when `server` is given to `dash build`.
+- TR-1.2 `test/test_served_suspended.cscript` (SUS-01 to SUS-05) is the one active served test: both refusals, their codes and messages, no file written, the registry untouched, the saved page still written.
+- TR-1.3 Python tests: a `served` tier in `test/conftest.py`, its members found by a committed scanner and listed in a committed file a guard test keeps current; deselected at collection unless the switch is on; a run-time check fails any test that builds the app without being listed.
+- TR-1.4 Certification: scripts wholly about the served application are left out of every tier unless the switch is on, and are reported as suspended; served blocks inside other scripts run only under the switch.
+- TR-1.5 Coverage maps keep their served entries; the programs and functions whose only tests are suspended are a named "dormant served" set, checked by a test.
+- TR-1.6 The record: its served-document and served-after-move layers stay and must stay identical through every later package.  Its Stata-surface baseline is re-taken for the commands that now refuse (row in `BASELINE-CHANGES.md`).
 
 **Tasks**
 1. *(done)* Trial 1-T1 and the inventory.
-2. **Record what must be kept.**  Before anything is deleted, add to the record, from today's served app: for every layer of the table above, its source columns after each move.  Add move entries so each of the six cases, and histogram-bar selection after a move, has at least one (the 303 entries carry none with weights and may carry none of some cases).  This is the baseline BR-1.3 is proved against.
-3. **Trial 1-T2: the compute request without a server.**  Take `_dash_redraw_for` out of the app text as a function of (specification, layer, rows).  For one entry of each case, call it with the rows the page would send and compare with task 2's baseline.  Measure the time and the request size for the largest case.  Maintainer checkpoint with the numbers and with any case that cannot be computed from the layer's rows alone.
-4. **The page side.**  The choice of TR-1.5, the request, the pending and failed states.  The saved file is unchanged by this: gate, the saved record identical.
-5. **The server.**  Routes, key, rate limit, worker, health, time-out.  Unit tests of each route; one real-browser test per case of the table, run as the existing real-serve tests are.
-6. **Histogram bars after a move.**  Read why the page stops; if the bars' rows can be found in the page from the kept rows and the bin edges, fix it there (the saved file gains it; a ruling is needed, because the help says "until a move"); if not, the compute request returns each bar's rows.
-7. **`app.py`.**  Written from the derived list; `dash serve` runs it as today.  Test: every name the app reads is defined in it; an app moved to an empty folder starts and serves.
-8. **Delete the served builder** (TR-1.1) and what only it used.  Dead-code check; the function-test map follows.
-9. **Help and messages.**  The served sections of `dash.sthlp`, the comparison table, the security paragraphs (no websocket, no session), the status line that says "dash serve does".
-10. **Tests.**  Retirement list for the maintainer under section 5: the mode-parity tests and the served half of mode-parametrized tests (one mode is left), the copied-helper and compile-cache tests, the served-callback tests.  Kept or rewritten: every served-only behaviour that stays (key, rate limit, health, policy, time-out), the six cases, the real-serve browser tests.
-11. **The record.**  Its served-document layer is replaced by: the served page equals the saved page but for TR-1.3; and the compute route's outputs equal task 2's baseline.  Row in `BASELINE-CHANGES.md`.
-12. Package close: `make arch-check`; on request the pixel check, `make test-all`, `make cert-release`; metrics.
+2. The refusal, test first (TR-1.1, TR-1.2).
+3. Deactivate the served tests, Python and certification (TR-1.3 to TR-1.5).
+4. Help notices (BR-1.5).
+5. Re-take the Stata-surface baseline; confirm the model and after-move baselines are unchanged.
+6. On request: `make test-all` and `make cert-release` with the switch off, to prove nothing active fails and to measure the new run times; one run with the switch on, to prove the deactivated tests still pass against the unchanged served code.
+7. Metrics: active test cases, test-seconds and run times before and after.
 
 **Improvement targets**
 
 | Metric | Baseline | Target |
 |---|---|---|
-| Quoted app-text lines | 3,877 | under 500 (server and compute route) |
-| Copy-list names kept by hand | 809 | 0 |
-| Page builders | 2 | 1 |
-| Python filter, brush and recompute callbacks | all of them | 1 compute route |
-| Parts built differently by format | 19 | 0 |
-| Test cases retired after approval | 0 | to be counted at task 10; the first plan's estimate was 12,000-14,000 |
+| Live page builders | 2 | 1 |
+| Active test cases | 46,322 (13nov2026) | to be measured at task 6 |
+| Everyday run time | 284.6 s (13nov2026) | to be measured at task 6 |
+| Served code removed | 0 lines | 0 lines (by decision) |
 
-**Unchanged-output proof**
-- Saved page: the whole record identical (drawn model with code strings, after a move, Stata surface for every command that does not serve, pixels at close).  Tasks 4 and 6 change the page's script, so for those two the drawn model is compared with callback text masked and the after-move record must be identical.
-- Served: BR-1.2 by comparing the two pages; BR-1.3 by task 2's baseline.
-- Allowed to differ, and listed in `BASELINE-CHANGES.md`: the text of `app.py`; the served page where the served app differed from the saved page (the seven disagreements of the inventory's section 5 now follow the saved page); the Stata surface of the commands that build or serve an app.
+The code-size targets of the earlier versions (app text, copy list) no longer apply: the code stays.
 
-**Known change in numbers.**  Under `dash serve` today a fitted line after a move is Python's number; it becomes the page's.  The two are held equal by the existing two-language tests, to their tolerance, not to the last bit.  Task 2 measures the largest difference over the move entries and reports it before task 8.
-
-**Test plan**: unit tests for the compute function (each case), the page's choice (TR-1.5), each server route, the derived list; real-browser tests for the six cases, a failed request and histogram-bar selection; the saved record on every commit.  Per CLAUDE.md rule 7, each of the inventory's seven disagreements that is a real difference from Stata gets a test of the saved behaviour before the served builder is deleted.
+**Unchanged-output proof**: the drawn-model and after-move records identical in both Bokeh versions, served layers included; the Stata surface identical except the units that build or serve an app, which now record the refusal; pixels at close.
 
 **Risks**
-- A case cannot be computed from the layer's own rows (it needs another layer's or the whole frame).  Mitigation: trial 1-T2 before any deletion; the fallback is that the server keeps the data and the page sends row numbers.
-- The page's numbers replace Python's under `dash serve`.  Mitigation: measured in task 2 and reported; ARCH-4 then makes the two one definition.
-- A large request (a `lowess` over 15,000 rows, a contour over many points).  Mitigation: measured in trial 1-T2; rows are sent as packed numbers.
-- Someone relies on `bokeh serve app.py`.  The app is no longer a Bokeh application; `python app.py` and `dash serve` are the ways to run it.  The help says so (task 9).
-- **Stop rule**: nothing is deleted (task 8) until tasks 2 to 7 are green and the maintainer has seen trial 1-T2.
+- Dormant code decays: a later package changes shared code and the served app breaks unseen.  Mitigation: the record's served layers on every commit (TR-1.6); the switch-on run at each package close, on request.
+- A served test is missed and keeps running, or a saved test is deactivated by mistake.  Mitigation: the scanner's guard, the run-time check, and collection counts compared with the switch on and off.
+- The help still describes the served application at length.  Mitigation: the notices of BR-1.5 say plainly it is unavailable; the description is kept for the return.
 
-**Options where a ruling could not be followed exactly**
-
-| Point | Why | Chosen | Other option |
-|---|---|---|---|
-| "Interactions run in the browser" | Six kinds of layer cannot be computed there, and ruling 5 keeps them | The page asks the server for those layers only | Write each in JavaScript (per type; for `lowess` and contour the limit is the browser's speed) |
-| "The data sits in the page" | The server needs rows to compute those layers | The request carries the rows; the server holds none | The server keeps the data and is sent row numbers (smaller requests, data in two places) |
-| The page is the same in every format | A page that may call its server needs one policy line different | The served copy differs in that line | None: a browser refuses the request otherwise |
-| `app.py` is one small file | It must carry the Python that computes a layer, and that Python uses the plot mappers and Bokeh | Carried by a derived list | The app imports an installed dash (smaller file, not movable) |
+**To bring the served application back**: remove the two calls of `_dash_served_suspended`, set `DASH_SERVED_TESTS=1` as the default, remove the help notices, and start from `.archplan/served-revival.md`, whose design (one page for every format) the maintainer's rulings of 25nov2026 on the 19 parts already settle.
 
 ---
 
@@ -359,7 +320,7 @@ Two further things are kept: a selection on histogram bars after a filter move (
 
 ### ARCH-4: one definition of what is recomputed after a move
 
-Note of 25nov2026: ARCH-1 as rewritten leaves one mode.  Where this package says "both modes" or "the served app", read the page's script against the Python that first draws the layer (and that the compute route runs).  Its tasks and proof are otherwise unchanged; they are reviewed at ARCH-1's close.
+Note of 25nov2026: the served application is suspended (ARCH-1).  Where this package says "both modes" or "the served app", the live pair is the page's script against the Python that first draws the layer; the dormant served callbacks are held unchanged by the record's served layers.  Tasks and proof are reviewed when this package starts.
 
 **User stories**
 - As a developer, I write an estimator, a format rule or a tick rule once, and the saved page and the served app both use it.
@@ -501,7 +462,7 @@ Every package is finished before WP-52 starts.  The order follows what each pack
 | Step | Package | Needs | Why here |
 |---|---|---|---|
 | 1 | ARCH-0 | nothing | Nothing else is safe without the baseline and the check |
-| 2 | ARCH-1 | ARCH-0 | The largest duplication and the largest test saving; later packages then change one page builder, not two |
+| 2 | ARCH-1 | ARCH-0 | The served application is suspended first, so later packages work on one live page builder and the everyday tests cover only what is offered |
 | 3 | ARCH-2 | ARCH-0 | Independent of ARCH-1 (Stata side only); done before ARCH-3 so the tables generate into staged programs, not into the long ones |
 | 4 | ARCH-3 | ARCH-2 | Phase A (tables that describe today's code), then Phase B (generation), consumer by consumer |
 | 5 | ARCH-4 | ARCH-1 | After ARCH-1 the page's script is the only thing that recomputes in every format, bar the few layers the server computes on request; ARCH-4 makes that script and the Python that first draws a layer one definition |
@@ -520,7 +481,7 @@ After ARCH-8, the WP-52 to WP-60 plan is updated from `.archplan/HANDOVER.md`.  
 
 1. Approval of the order in section 7 (the sequence itself, this plan before WP-52, was decided on 25nov2026).
 2. At ARCH-0 task 5: the baseline report.
-3. At ARCH-1: the rulings of 25nov2026 (recorded in the package); after trial 1-T2, its numbers; at task 6, whether a saved file's histogram bars keep selecting after a move; at task 10, the retirement list.
+3. At ARCH-1: the decision of 25nov2026 to suspend the served application (recorded in the package); at task 6, the request to run the suites with the switch off and on.
 4. At each package close: the retirement list, and the request to run the full suites.
 4a. Whenever a bug is found and the correct behaviour is not settled by twoway's measured output or by the help: a ruling on what is correct, before the fix.
 5. After ARCH-1: whether ARCH-7 runs.

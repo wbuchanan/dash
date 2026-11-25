@@ -53,18 +53,24 @@ class TestTheRealTable:
         rows = S.read_table(_runner())
         names = [r[0] for r in rows]
         assert sorted(names) == sorted(V.registered_scripts(_runner()))
-        assert len(names) == len(set(names)) == 86  # 85 -> 86: test_notebook.cscript (WP-51 NB-3); 84 -> 85: test_wp51_truth.cscript (WP-51 W0); 83 -> 84: test_wp49_truth.cscript (WP-49 W0); 82 -> 83: test_wp47_truth.cscript (WP-47 W0); 81 -> 82: test_wp46_truth.cscript (WP-46 W0); 80 -> 81: test_wp45_truth.cscript (WP-45 W0); 79 -> 80: test_wp44_truth.cscript (WP-44 W0); 78 -> 79: test_wp43_truth.cscript (WP-43 W0); 77 -> 78: test_wp42_truth.cscript (WP-42 W0); 76 -> 77: test_wp41_truth.cscript (WP-41 W0); 75 -> 76: test_wp40_truth.cscript (WP-40 W0); 74 -> 75: test_wp38_truth.cscript (WP-38 W0); 73 -> 74: test_wp37_truth.cscript (WP-37 W0); 72 -> 73: test_wp36_truth.cscript (WP-36 W0); 71 -> 72: test_wp35_truth.cscript (WP-35 W0); 70 -> 71: test_wp34_truth.cscript (WP-34 W0); 68 -> 69: test_wp31_truth.cscript (WP-31 S01); 69 -> 70: test_wp33_truth.cscript (WP-33 33-01)
+        assert len(names) == len(set(names)) == 87  # 86 -> 87: test_served_suspended.cscript (the served application suspended, 25nov2026); 85 -> 86: test_notebook.cscript (WP-51 NB-3); 84 -> 85: test_wp51_truth.cscript (WP-51 W0); 83 -> 84: test_wp49_truth.cscript (WP-49 W0); 82 -> 83: test_wp47_truth.cscript (WP-47 W0); 81 -> 82: test_wp46_truth.cscript (WP-46 W0); 80 -> 81: test_wp45_truth.cscript (WP-45 W0); 79 -> 80: test_wp44_truth.cscript (WP-44 W0); 78 -> 79: test_wp43_truth.cscript (WP-43 W0); 77 -> 78: test_wp42_truth.cscript (WP-42 W0); 76 -> 77: test_wp41_truth.cscript (WP-41 W0); 75 -> 76: test_wp40_truth.cscript (WP-40 W0); 74 -> 75: test_wp38_truth.cscript (WP-38 W0); 73 -> 74: test_wp37_truth.cscript (WP-37 W0); 72 -> 73: test_wp36_truth.cscript (WP-36 W0); 71 -> 72: test_wp35_truth.cscript (WP-35 W0); 70 -> 71: test_wp34_truth.cscript (WP-34 W0); 68 -> 69: test_wp31_truth.cscript (WP-31 S01); 69 -> 70: test_wp33_truth.cscript (WP-33 33-01)
 
     def test_the_fixed_port_scripts_share_a_shard_for_every_n(self):
         rows = S.read_table(_runner())
         port = [r for r in rows if r[2]]
         # Measured 07oct2026 with the rule in cert_shards.py: the eight
         # scripts that run dash serve on 5006, 5097, 5098 or 5099.
+        # eight -> nine: test_served_suspended.cscript (25nov2026) names
+        # port(5006) on the dash serve it shows is refused; the rule reads
+        # the text, and the mark only keeps it in the others' shard.  The
+        # marks say what each script would do with the served application's
+        # tests switched on (their dash serve lines stay in the text).
         assert sorted(r[0] for r in port) == [
             "test_bug_regressions.cscript", "test_e2e_serve.cscript",
             "test_env_guards.cscript", "test_help_claims_4.cscript",
             "test_render_locate.cscript", "test_serve_browser.cscript",
-            "test_serve_launch.cscript", "test_wp29_truth.cscript"]
+            "test_serve_launch.cscript", "test_served_suspended.cscript",
+            "test_wp29_truth.cscript"]
         for n in S.COUNTS:
             assert len({r[3][n] for r in port}) == 1, n
 
@@ -264,6 +270,20 @@ class TestTheRules:
                 seconds, set(), n, frozenset(), {"test_r.cscript"})
         # No release tier, no line.
         assert "_cert_release" not in S.render_table(seconds, set(), "a run")
+
+    def test_the_suspended_list_reads_back(self):
+        # The served application's scripts (25nov2026): named under the
+        # table, and placed like any other, so that switching them back on
+        # changes no row.
+        seconds = {"test_a.cscript": 3.0, "test_b.cscript": 1.5,
+                   "test_s.cscript": 9.0}
+        text = (S.render_table(seconds, set(), "a run",
+                               suspended={"test_s.cscript"}) + S.END + "\n")
+        assert S.read_suspended(text) == ["test_s.cscript"]
+        assert "local _cert_suspended test_s.cscript" in text
+        plain = S.render_table(seconds, set(), "a run")
+        assert "_cert_suspended" not in plain
+        assert S.read_table(text) == S.read_table(plain + S.END + "\n")
 
     def test_a_runner_without_one_table_is_refused(self):
         with pytest.raises(ValueError):
@@ -813,3 +833,118 @@ class TestAdd:
         # rebalance keeps the block seconds and the table as written.
         assert self._run(tree, "rebalance").returncode == 0
         assert path.read_text() == text
+
+
+class TestTheSuspendedScripts:
+    """The served application is suspended (25nov2026): the scripts wholly
+    about it are named in the runner's ``local _cert_suspended`` line, run
+    in no tier unless DASH_SERVED_TESTS is 1, and are said to be suspended
+    in the run's output -- never passed."""
+
+    FIVE = ["test_e2e_serve.cscript", "test_serve_browser.cscript",
+            "test_serve_launch.cscript", "test_serve_options.cscript",
+            "test_server_build.cscript"]
+
+    def test_the_real_table_names_the_five(self):
+        assert S.read_suspended(_runner()) == self.FIVE
+        names = {r[0] for r in S.read_table(_runner())}
+        assert set(self.FIVE) <= names
+        # The one active test of the served application runs.
+        assert "test_served_suspended.cscript" in names
+        assert "test_served_suspended.cscript" not in self.FIVE
+
+    def test_check_refuses_a_bad_suspended_list(self):
+        src = _runner()
+        line = "local _cert_suspended " + " ".join(self.FIVE)
+        assert src.count(line) == 1
+        probs = S.check(src.replace(line, line + " test_nosuch.cscript"))
+        assert any("suspended scripts name a script the runner does not run"
+                   in p for p in probs), probs
+        probs = S.check(src.replace(line, line + " " + self.FIVE[0]))
+        assert any("name a script twice" in p for p in probs), probs
+        probs = S.check(src.replace(line, line + " test_wp30_truth.cscript"))
+        assert any("a suspended script runs in every shard" in p
+                   for p in probs), probs
+
+    def test_the_runner_leaves_them_out_unless_switched_on(self):
+        src = _runner()
+        sel = src[src.index("// ---- served: begin"):
+                  src.index("// ---- served: end ----")]
+        # Inside the selection, after the tier and DASH_CERT_ONLY picked.
+        assert src.index("// ---- selection: begin") < src.index(
+            "// ---- served: begin") < src.index("// ---- selection: end")
+        assert src.index("_cert_run & _cert_release") < src.index(
+            "// ---- served: begin")
+        assert "local _cert_served : environment DASH_SERVED_TESTS" in sel
+        # On is "1" and nothing else, compared as a value, never expanded
+        # into a command.
+        assert "if `\"`macval(_cert_served)'\"' == \"1\" {" in sel
+        assert "global DASH_SERVED_TESTS 1" in sel
+        assert "local _cert_run : list _cert_run - _cert_suspended" in sel
+        assert "local _cert_susp : list _cert_run & _cert_suspended" in sel
+        assert sel.index("_cert_run & _cert_suspended") < sel.index(
+            "_cert_run - _cert_suspended")
+        # The counts are taken after they are left out.
+        assert src.index("// ---- served: end ----") < src.index(
+            "local _cert_nrun : word count")
+
+    def test_the_run_says_each_one_is_suspended_and_not_passed(self):
+        src = _runner()
+        assert 'display as text "[SERVED] `_cert_served\'"' in src
+        say = ('foreach _cert_s of local _cert_susp {\n'
+               '    display as text "[ SUSP] `_cert_s\'  (the served '
+               'application is suspended; not run, not passed)"\n}')
+        assert src.count(say) == 1
+        assert src.index(say) < src.index('display as text "[ RUN ]')
+        # No block counts a suspended script as passed or skipped: the
+        # words are said once, before any script, and the summary counts
+        # them apart.
+        assert src.count("[ SUSP]") == 3  # the comment, its twin, the line
+        assert "Suspended, not run: `_cert_nsusp' script(s)" in src
+
+    def test_the_helpers_set_the_switch_after_cscript(self):
+        # cscript drops every global, so each script's switch is set where
+        # dash_nobrowser is: in cert_helpers.do, from the environment.
+        helpers = open(os.path.join(_HERE, "cert_helpers.do")).read()
+        assert ("local _cert_served_env : environment DASH_SERVED_TESTS"
+                in helpers)
+        assert ("if `\"`macval(_cert_served_env)'\"' == \"1\" global "
+                "DASH_SERVED_TESTS 1") in helpers
+
+    def test_write_keeps_a_suspended_scripts_seconds(self, tmp_path,
+                                                     monkeypatch):
+        # A run with the served application's tests off times none of them.
+        seconds = {"test_a.cscript": 3.0, "test_s.cscript": 9.0}
+        runner = tmp_path / "run_all_cscripts.do"
+        runner.write_text(
+            "".join('    do "%s"\n' % s for s in seconds)
+            + S.render_table(seconds, set(), "a run",
+                             suspended={"test_s.cscript"}) + S.END + "\n")
+        log = tmp_path / "run.log"
+        log.write_text("[ TIME] test_a.cscript timer=    4.000s wall=     4s\n")
+        monkeypatch.setattr(S, "RUNNER", str(runner))
+        monkeypatch.setattr(S, "_cscript_text", lambda name: "")
+        assert S.main(["cert_shards.py", "write", str(log)]) == 0
+        text = runner.read_text()
+        assert {r[0]: r[1] for r in S.read_table(text)} == {
+            "test_a.cscript": 4.0, "test_s.cscript": 9.0}
+        assert S.read_suspended(text) == ["test_s.cscript"]
+
+    def test_a_script_that_asks_the_switch_sets_it_first(self):
+        # cscript drops every global: a script that asks $DASH_SERVED_TESTS
+        # loads cert_helpers.do or reads the environment itself, after its
+        # cscript line and before the first place it asks -- or its served
+        # cases could never be switched back on.
+        import glob
+        for path in sorted(glob.glob(os.path.join(_HERE, "*.cscript"))):
+            text = open(path, encoding="utf-8").read()
+            if '"$DASH_SERVED_TESTS"' not in text:
+                continue
+            name = os.path.basename(path)
+            first = text.index('"$DASH_SERVED_TESTS"')
+            start = text.index("\ncscript ")
+            sets = [text.find(s, start) for s in (
+                'do "cert_helpers.do"',
+                "local _served_env : environment DASH_SERVED_TESTS")]
+            sets = [i for i in sets if i >= 0]
+            assert sets and min(sets) < first, name

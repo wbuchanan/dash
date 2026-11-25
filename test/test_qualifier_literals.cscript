@@ -176,23 +176,31 @@ def _ql_modes():
         _ql_w.simplefilter("always")
         r = dr.DashRenderer(sp, dp)
         page = r.render()
-        built = dr.ServerAppBuilder(sp, dp).build(ap)
     msgs += [str(x.message) for x in caught]
-    with open(ap, encoding="utf-8") as fh:
-        src = fh.read()
-    attach = "if __name__ != '__main__':" + chr(10) + "    make_document(curdoc())"
-    assert attach in src, "the generated app's curdoc attach moved"
-    ns = {"__name__": "_ql_app"}
-    with _ql_w.catch_warnings():
-        _ql_w.simplefilter("ignore")
-        exec(compile(src.replace(attach, "pass"), "_ql_app.py", "exec"), ns)
-    from bokeh.document import Document
-    with _ql_w.catch_warnings(record=True) as caught:
-        _ql_w.simplefilter("always")
-        doc = Document()
-        made = ns["make_document"](doc)
-    msgs += [str(x.message) for x in caught]
-    for tag, roots in (("SAVED", [r._last_layout_root]), ("SERVED", doc.roots)):
+    modes = [("SAVED", [r._last_layout_root])]
+    # The served application is suspended (25nov2026): the served half runs
+    # only under DASH_SERVED_TESTS=1.
+    if _ql_M.getGlobal("DASH_SERVED_TESTS") == "1":
+        with _ql_w.catch_warnings(record=True) as caught:
+            _ql_w.simplefilter("always")
+            built = dr.ServerAppBuilder(sp, dp).build(ap)
+        msgs += [str(x.message) for x in caught]
+        with open(ap, encoding="utf-8") as fh:
+            src = fh.read()
+        attach = "if __name__ != '__main__':" + chr(10) + "    make_document(curdoc())"
+        assert attach in src, "the generated app's curdoc attach moved"
+        ns = {"__name__": "_ql_app"}
+        with _ql_w.catch_warnings():
+            _ql_w.simplefilter("ignore")
+            exec(compile(src.replace(attach, "pass"), "_ql_app.py", "exec"), ns)
+        from bokeh.document import Document
+        with _ql_w.catch_warnings(record=True) as caught:
+            _ql_w.simplefilter("always")
+            doc = Document()
+            made = ns["make_document"](doc)
+        msgs += [str(x.message) for x in caught]
+        modes.append(("SERVED", doc.roots))
+    for tag, roots in modes:
         p, c, d = _ql_models(roots)
         _ql_M.setGlobal("QL_" + tag + "_PANELS", str(p))
         _ql_M.setGlobal("QL_" + tag + "_CARRIED", str(c))
@@ -343,12 +351,18 @@ forvalues j = 1/`nq' {
     python: _ql_modes()
     display as text "    saved:  carried $QL_SAVED_CARRIED, drew [$QL_SAVED_DRAWN]"
     display as text "    served: carried $QL_SERVED_CARRIED, drew [$QL_SERVED_DRAWN], skipped $QL_SKIPPED"
-    assert "$QL_SAVED_DRAWN" == "`want'" & "$QL_SERVED_DRAWN" == "`want'"
-    assert "$QL_SAVED_CARRIED" == "`n'" & "$QL_SERVED_CARRIED" == "`n'"
+    assert "$QL_SAVED_DRAWN" == "`want'"
+    // The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" assert "$QL_SERVED_DRAWN" == "`want'"
+    assert "$QL_SAVED_CARRIED" == "`n'"
+    // The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" assert "$QL_SERVED_CARRIED" == "`n'"
     assert "$QL_SKIPPED" == "0"
     capture erase "`p`j''.html"
     capture dash clear
-    display "QL-`id' PASS: both routes, both modes, draw the `n' rows Stata selects"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" display "QL-`id' PASS: both routes, both modes, draw the `n' rows Stata selects"
+    else display as text "QL-`id' passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 }
 
 // QL-10 -- by(): the qualifier leaves one level, so Stata draws one panel.
@@ -375,11 +389,17 @@ global QL_DATA "`d11'"
 global QL_APP  "`a11'"
 python: _ql_modes()
 display as text "  QL-10 named: saved $QL_SAVED_PANELS panel(s), served $QL_SERVED_PANELS"
-assert "$QL_SAVED_PANELS" == "1" & "$QL_SERVED_PANELS" == "1"
-assert "$QL_SAVED_DRAWN" == "`want11'" & "$QL_SERVED_DRAWN" == "`want11'"
+assert "$QL_SAVED_PANELS" == "1"
+// The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" assert "$QL_SERVED_PANELS" == "1"
+assert "$QL_SAVED_DRAWN" == "`want11'"
+// The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" assert "$QL_SERVED_DRAWN" == "`want11'"
 capture erase "`p11'.html"
 capture dash clear
-display "QL-10 PASS: by() draws the one panel the qualifier leaves, in both routes"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "QL-10 PASS: by() draws the one panel the qualifier leaves, in both routes"
+else display as text "QL-10 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // QL-11 -- a KPI's qualifier holding the same literals: both modes show
 // Stata's sum of rowid over the rows it selects (sum, not count, so a
@@ -398,12 +418,16 @@ foreach j of numlist 1 2 3 4 8 {
     global QL_APP  "`a'"
     python: _ql_modes()
     display as text "  QL-11 [" `"`q`j''"' "]  KPI saved $QL_SAVED_KPI, served $QL_SERVED_KPI, Stata `ks'"
-    assert "$QL_SAVED_KPI" == "`ks'" & "$QL_SERVED_KPI" == "`ks'"
+    assert "$QL_SAVED_KPI" == "`ks'"
+    // The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" assert "$QL_SERVED_KPI" == "`ks'"
     local ++nk
 }
 assert `nk' == 5
 capture dash clear
-display "QL-11 PASS: a KPI's literal qualifier gives Stata's value in both modes"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "QL-11 PASS: a KPI's literal qualifier gives Stata's value in both modes"
+else display as text "QL-11 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // QL-12 -- dash build itself, end to end, prints no skip for any of them.
 capture dash clear
@@ -579,15 +603,21 @@ forvalues j = 1/`nl' {
     python: _ql_modes()
     display as text "    saved:  carried $QL_SAVED_CARRIED, drew [$QL_SAVED_DRAWN]"
     display as text "    served: carried $QL_SERVED_CARRIED, drew [$QL_SERVED_DRAWN], skipped $QL_SKIPPED"
-    assert "$QL_SAVED_DRAWN" == "`want'" & "$QL_SERVED_DRAWN" == "`want'"
-    assert "$QL_SAVED_CARRIED" == "`n'" & "$QL_SERVED_CARRIED" == "`n'"
+    assert "$QL_SAVED_DRAWN" == "`want'"
+    // The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" assert "$QL_SERVED_DRAWN" == "`want'"
+    assert "$QL_SAVED_CARRIED" == "`n'"
+    // The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" assert "$QL_SERVED_CARRIED" == "`n'"
     assert "$QL_SKIPPED" == "0"
     capture erase "`p'.html"
     capture dash clear
     local ++ql16
 }
 assert `ql16' == `nl'
-display "QL-16 PASS: both routes, both modes, draw the rows Stata selects for all `nl' logical qualifiers"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "QL-16 PASS: both routes, both modes, draw the rows Stata selects for all `nl' logical qualifiers"
+else display as text "QL-16 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // QL-17 -- a KPI under the same qualifiers: both cards read Stata's sum of
 // rowid over the rows it selects.
@@ -605,12 +635,16 @@ foreach j of numlist 1 3 5 6 9 {
     global QL_APP  "`a'"
     python: _ql_modes()
     display as text "  QL-17 [" `"`l`j''"' "]  KPI saved $QL_SAVED_KPI, served $QL_SERVED_KPI, Stata `ks'"
-    assert "$QL_SAVED_KPI" == "`ks'" & "$QL_SERVED_KPI" == "`ks'"
+    assert "$QL_SAVED_KPI" == "`ks'"
+    // The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" assert "$QL_SERVED_KPI" == "`ks'"
     local ++nk
 }
 assert `nk' == 5
 capture dash clear
-display "QL-17 PASS: a KPI under a logical qualifier gives Stata's value in both modes"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "QL-17 PASS: a KPI under a logical qualifier gives Stata's value in both modes"
+else display as text "QL-17 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // QL-18 -- by(foreign): each qualifier leaves one level of foreign, so
 // twoway draws one panel.  Skipped, `if !foreign' drew two; read by its
@@ -636,12 +670,18 @@ foreach j of numlist 1 5 {
     global QL_APP  "`a'"
     python: _ql_modes()
     display as text "    named: saved $QL_SAVED_PANELS panel(s), served $QL_SERVED_PANELS"
-    assert "$QL_SAVED_PANELS" == "1" & "$QL_SERVED_PANELS" == "1"
-    assert "$QL_SAVED_DRAWN" == "`want'" & "$QL_SERVED_DRAWN" == "`want'"
+    assert "$QL_SAVED_PANELS" == "1"
+    // The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" assert "$QL_SERVED_PANELS" == "1"
+    assert "$QL_SAVED_DRAWN" == "`want'"
+    // The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" assert "$QL_SERVED_DRAWN" == "`want'"
     capture erase "`p'.html"
     capture dash clear
 }
-display "QL-18 PASS: by() draws the one panel a logical qualifier leaves, in both routes"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "QL-18 PASS: by() draws the one panel a logical qualifier leaves, in both routes"
+else display as text "QL-18 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // QL-19 -- dash build itself, end to end: nothing it prints says one of
 // the eleven was skipped.  The control is a qualifier the renderer does
@@ -912,7 +952,9 @@ forvalues j = 1/2 {
         python: _ql_modes()
         display as text "    form `g': stored as written out $QL_STORED_OK, skipped $QL_SKIPPED"
         assert "$QL_STORED_OK" == "1"
-        assert "$QL_SAVED_DRAWN" == "`want22'" & "$QL_SERVED_DRAWN" == "`want22'"
+        assert "$QL_SAVED_DRAWN" == "`want22'"
+        // The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" assert "$QL_SERVED_DRAWN" == "`want22'"
         assert "$QL_SKIPPED" == "0"
     }
 }
@@ -931,9 +973,13 @@ global QL_DATA "`d'"
 global QL_APP  "`a'"
 python: _ql_modes()
 display as text "  QL-22 KPI if pri > 5000: saved $QL_SAVED_KPI, served $QL_SERVED_KPI, Stata `ks'"
-assert "$QL_SAVED_KPI" == "`ks'" & "$QL_SERVED_KPI" == "`ks'"
+assert "$QL_SAVED_KPI" == "`ks'"
+// The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" assert "$QL_SERVED_KPI" == "`ks'"
 capture dash clear
-display "QL-22 PASS: an abbreviated variable in a qualifier is written out at registration and both modes draw Stata's rows"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "QL-22 PASS: an abbreviated variable in a qualifier is written out at registration and both modes draw Stata's rows"
+else display as text "QL-22 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // ----------------------------------------------------------------
 // QL-23 -- a compound literal NESTED in another, make == `"say `"hi"' now"'.
@@ -992,11 +1038,15 @@ global QL_DATA "`d'"
 global QL_APP  "`a'"
 python: _ql_modes()
 display as text "    saved: drew [$QL_SAVED_DRAWN]  served: drew [$QL_SERVED_DRAWN], skipped $QL_SKIPPED"
-assert "$QL_SAVED_DRAWN" == "`want23'" & "$QL_SERVED_DRAWN" == "`want23'"
+assert "$QL_SAVED_DRAWN" == "`want23'"
+// The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" assert "$QL_SERVED_DRAWN" == "`want23'"
 assert "$QL_SKIPPED" == "0"
 capture dash clear
 restore
-display "QL-23 PASS: a nested compound literal is accepted and both routes, both modes, draw Stata's rows"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "QL-23 PASS: a nested compound literal is accepted and both routes, both modes, draw Stata's rows"
+else display as text "QL-23 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 capture dash clear
 macro drop QL_*

@@ -494,6 +494,8 @@ cert_log_has "`logfile'", needle("sub-option style(econ)")
 assert r(count) == 0
 capture dash clear
 dash scatter mpg weight, by(foreign, subtitleformat(%9s) style(foo) ishrink) name(hc8)
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 local app "`c(tmpdir)'dash_hc5_app.py"
 capture erase "`app'"
 _hc5_run `"dash build, saving("`app'") replace server"' "`logfile'"
@@ -501,8 +503,11 @@ assert r(rc) == 0
 cert_log_has "`logfile'", needle("(note:  named style foo not found in class bygraphstyle, default attributes used)")
 assert r(found) == 1
 capture erase "`app'"
+}
 capture dash clear
-display "HC5-08 PASS: style(foo) is named in the Stata log on a saved and a served build; subtitleformat(), shrink, ishrink, rows(), holes(), compact, colfirst, cols(), total and spacers() are not"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "HC5-08 PASS: style(foo) is named in the Stata log on a saved and a served build; subtitleformat(), shrink, ishrink, rows(), holes(), compact, colfirst, cols(), total and spacers() are not"
+else display as text "HC5-08 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // ================================================================
 // HC5-09 -- headlabel
@@ -634,15 +639,20 @@ display "HC5-13 PASS: if foreign == 1 at dash_max_cells 100 builds the page"
 // written.
 // ================================================================
 capture dash clear
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 dash scatter mpg weight, name(hc14)
 tempfile hc14s hc14d
 _hc5_run `"_dash_serve_spec, specpath("`hc14s'") datapath("`hc14d'")"' "`logfile'"
 assert r(rc) == 0
 confirm file "`hc14s'"
 confirm file "`hc14d'"
+}
 macro drop dash_max_cells
 capture dash clear
-display "HC5-14 PASS: at dash_max_cells 100 the spec dash serve launches from and its data file are written"
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "HC5-14 PASS: at dash_max_cells 100 the spec dash serve launches from and its data file are written"
+else display as text "HC5-14 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // ================================================================
 // HC5-15 -- a layout() grid past dash_max_graphs is refused

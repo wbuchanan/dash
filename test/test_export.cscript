@@ -52,6 +52,8 @@ dash scatter mpg weight, name(e1)
 // ---------------------------------------------------------------
 // EXP-01 — without csv the spec says "0", with it "1" (dash serve)
 // ---------------------------------------------------------------
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 tempfile m1 d1 m2 d2
 _dash_serve_spec, specpath("`m1'") datapath("`d1'")
 local mj1 "`r(master_json_path)'"
@@ -62,6 +64,8 @@ local mj2 "`r(master_json_path)'"
 cert_file_has "`mj2'", needle(`""csv":"1""')
 assert r(found) == 1
 display "EXP-01 PASS: dash serve writes csv as 0 or 1"
+}
+else display as text "EXP-01 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // ---------------------------------------------------------------
 // EXP-02 — the saved page carries the button only when asked
@@ -96,6 +100,8 @@ display "EXP-03 PASS: the button needs no filter"
 // ---------------------------------------------------------------
 // EXP-04 — dash serve inherits csv from the preceding dash build
 // ---------------------------------------------------------------
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 local f4 "`c(tmpdir)'dash_exp04.html"
 tempfile m4 d4 m5 d5
 dash build, saving("`f4'") replace nobrowser csv
@@ -110,10 +116,14 @@ cert_file_has "`mj5'", needle(`""csv":"0""')
 assert r(found) == 1
 capture erase "`f4'"
 display "EXP-04 PASS: dash serve inherits csv from dash build, as every build option"
+}
+else display as text "EXP-04 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // ---------------------------------------------------------------
 // EXP-05 — dash clear forgets it
 // ---------------------------------------------------------------
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 local f6 "`c(tmpdir)'dash_exp05.html"
 tempfile m6 d6
 dash build, saving("`f6'") replace nobrowser csv
@@ -125,6 +135,8 @@ cert_file_has "`mj6'", needle(`""csv":"0""')
 assert r(found) == 1
 capture erase "`f6'"
 display "EXP-05 PASS: dash clear forgets csv"
+}
+else display as text "EXP-05 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // ---------------------------------------------------------------
 // EXP-06 — the option takes no argument
@@ -217,13 +229,18 @@ dash build, saving("`ge_here'/ge03.html") replace
 _ge_r
 assert `"`ge_rf'"' == "`ge_here'/ge03.html" & "`ge_mac'" == "filename" & `ge_nsc' == 0
 confirm file "`ge_rf'"
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 dash build, saving("`ge_here'/ge03.py") replace server
 _ge_r
 assert `"`ge_rf'"' == "`ge_here'/ge03.py" & "`ge_mac'" == "filename" & `ge_nsc' == 0
 cert_file_has "`ge_here'/ge03.py", needle("def make_document")
 assert r(found) == 1
+}
 dash clear
-display "GE-03 PASS: dash build stores its page and its server app, and nothing else"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "GE-03 PASS: dash build stores its page and its server app, and nothing else"
+else display as text "GE-03 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // GE-05 -- the one-line route stores its page; a registration right
 // after stores nothing (no stale path), saving() or not.  (Flipped
@@ -347,12 +364,17 @@ graph drop _all
 dash scatter mpg weight, saving("`ge_here'/ge13.html", replace)
 dash scatter mpg weight, name(ge13)
 dash build, saving("`ge_here'/ge13b.html") replace
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 dash build, saving("`ge_here'/ge13.py") replace server
+}
 quietly log close ge
 _ge_notes "`ge_here'/ge13.log" "`ge_needle'"
 assert `ge_n' == 0
 dash clear
-display "GE-13 PASS: only a file-writing command notes, and only with a graph in memory"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "GE-13 PASS: only a file-writing command notes, and only with a graph in memory"
+else display as text "GE-13 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // GE-14 -- the note names the graphs graph dir, memory lists, on dash
 // build's server branch too, and at most five of them.
@@ -360,18 +382,26 @@ quietly twoway scatter price weight
 quietly twoway scatter mpg weight, name(g2)
 dash scatter mpg weight, name(ge14)
 capture log close ge
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 quietly log using "`ge_here'/ge14.log", text replace name(ge)
 dash build, saving("`ge_here'/ge14.py") replace server
 quietly log close ge
+}
 graph drop _all
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 _ge_notes "`ge_here'/ge14.log" "`ge_needle'Graph g2)"
 assert `ge_n' == 1
+}
 mata: st_local("ge14", _dash_graph_names("Graph g2 g3 g4 g5 g6 g7", 5))
 assert "`ge14'" == "Graph g2 g3 g4 g5 and 2 more"
 mata: st_local("ge14", _dash_graph_names("", 5))
 assert "`ge14'" == ""
 dash clear
-display "GE-14 PASS: the note lists up to five graphs in memory, then how many more"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "GE-14 PASS: the note lists up to five graphs in memory, then how many more"
+else display as text "GE-14 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // GE-15 -- one note per command: a dash build of a tabs() dashboard with
 // three graphs and a KPI, with a graph in memory, prints one note, not one

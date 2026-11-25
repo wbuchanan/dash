@@ -293,6 +293,12 @@ def _q4501_docs(sp, dp, app):
         warnings.simplefilter("ignore")
         r = dr.DashRenderer(sp, dp)
         r.render()
+    # The served application is suspended (25nov2026): its models are built
+    # only under DASH_SERVED_TESTS=1; otherwise the saved page's alone.
+    if __import__("os").environ.get("DASH_SERVED_TESTS") != "1":
+        return list(r.figures.values()), None
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
         dr.ServerAppBuilder(sp, dp).build(app)
     with open(app, encoding="utf-8") as fh:
         src = fh.read()
@@ -407,11 +413,13 @@ def _q4501_check(sp, dp, app, svg, case):
     if kind == "note":
         Macro.setGlobal("q4501_tw", _q4501_note_tw(svg))
         Macro.setGlobal("q4501_s", _q4501_note_dash(a))
-        Macro.setGlobal("q4501_v", _q4501_note_dash(b))
+        if b is not None:
+            Macro.setGlobal("q4501_v", _q4501_note_dash(b))
     else:
         Macro.setGlobal("q4501_tw", _q4501_widths_tw(arg))
         Macro.setGlobal("q4501_s", _q4501_widths_dash(a))
-        Macro.setGlobal("q4501_v", _q4501_widths_dash(b))
+        if b is not None:
+            Macro.setGlobal("q4501_v", _q4501_widths_dash(b))
 end
 
 capture program drop _q4501_reg
@@ -462,8 +470,13 @@ if inlist("`only'", "", "S01") & `: list posof "S01" in w45_run' {
     _q4501_reg "`q01'" 1 "note" scatter mpg weight, title("T") note("The note") scheme(economist)
     _w45_expect Q4501-1 `"("${q4501_tw}" != "none")"' "twoway drew no #7b92a8 note box"
     _w45_expect Q4501-1 `"("${q4501_s}" == "${q4501_tw}")"' "saved: ${q4501_s}; twoway ${q4501_tw}"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     _w45_expect Q4501-1 `"("${q4501_v}" == "${q4501_tw}")"' "served: ${q4501_v}; twoway ${q4501_tw}"
-    _w45_done Q4501-1 "the economist note: twoway ${q4501_tw}; saved and served the same"
+    }
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w45_done Q4501-1 "the economist note: twoway ${q4501_tw}; saved and served the same"
+    else _w45_done Q4501-1 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     capture graph drop _all
     dash clear
@@ -492,9 +505,14 @@ if inlist("`only'", "", "S01") & `: list posof "S01" in w45_run' {
         local ++k
         _q4501_reg "`q01'" `k' "width:`t'" `t' `args', scheme(economist)
         _w45_expect Q4501-2 `"("${q4501_s}" == "${q4501_tw}")"' "`t' saved: ${q4501_s}; twoway ${q4501_tw}"
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" {
         _w45_expect Q4501-2 `"("${q4501_v}" == "${q4501_tw}")"' "`t' served: ${q4501_v}; twoway ${q4501_tw}"
+        }
     }
-    _w45_done Q4501-2 "economist's range, spike, drop-line, pc and rarea widths are twoway's, saved and served"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w45_done Q4501-2 "economist's range, spike, drop-line, pc and rarea widths are twoway's, saved and served"
+    else _w45_done Q4501-2 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     capture graph drop _all
     dash clear
@@ -766,18 +784,23 @@ def _w45s03_models(sp, dp, app):
         warnings.simplefilter("always")
         r = dr.DashRenderer(sp, dp)
         r.render()
-        dr.ServerAppBuilder(sp, dp).build(app)
-        with open(app, encoding="utf-8") as fh:
-            src = fh.read()
-        attach = "if __name__ != '__main__':\n    make_document(curdoc())"
-        ns = dict(__name__="dash_w45s03_app")
-        exec(compile(src.replace(attach, "pass"), "dash_w45s03_app.py",
-                     "exec"), ns)
-        doc = Document()
-        ns["make_document"](doc)
+        # The served application is suspended (25nov2026): its models are
+        # built only under DASH_SERVED_TESTS=1, and are None otherwise.
+        served = None
+        if _w45s03_os.environ.get("DASH_SERVED_TESTS") == "1":
+            dr.ServerAppBuilder(sp, dp).build(app)
+            with open(app, encoding="utf-8") as fh:
+                src = fh.read()
+            attach = "if __name__ != '__main__':\n    make_document(curdoc())"
+            ns = dict(__name__="dash_w45s03_app")
+            exec(compile(src.replace(attach, "pass"), "dash_w45s03_app.py",
+                         "exec"), ns)
+            doc = Document()
+            ns["make_document"](doc)
+            served = list(doc.models)
     notes = sorted({str(w.message) for w in caught
                     if str(w.message).startswith("dash")})
-    return (list(r._last_layout_root.references()), list(doc.models)), notes
+    return (list(r._last_layout_root.references()), served), notes
 
 
 def _w45s03_sig(models):
@@ -796,6 +819,8 @@ def _w45s03_pair(sp, dp, rsp, rdp, app):
     (rs, rv), _n = _w45s03_models(rsp, rdp, app)
     diff = []
     for mode, a, b in (("saved", ps, rs), ("served", pv, rv)):
+        if a is None or b is None:
+            continue
         sa, sb = _w45s03_sig(a), _w45s03_sig(b)
         if sa != sb:
             extra = [x for x in sa if x not in sb][:2]
@@ -821,6 +846,8 @@ def _w45s03_colgap(sp, dp, app):
     from bokeh.models import Legend
     (saved, served), _n = _w45s03_models(sp, dp, app)
     for i, models in ((1, saved), (2, served)):
+        if models is None:
+            continue
         cg, rg = -1.0, -1
         for m in models:
             if isinstance(m, Legend) and m.items:
@@ -929,7 +956,9 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w45_run' {
             _w45_expect Q4503-1 "(`s03_nd')" `"differs: ${w45s03_diff}"'
         }
     }
-    _w45_done Q4503-1 "leaf style files draw as their values in twoway and in dash, saved and served, with no note"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w45_done Q4503-1 "leaf style files draw as their values in twoway and in dash, saved and served, with no note"
+    else _w45_done Q4503-1 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     quietly adopath - "`s03u'"
     capture dash clear
@@ -985,7 +1014,9 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w45_run' {
         _w45_expect Q4503-2 "(`s03_nn')" `"notes: ${w45s03_notes}"'
         _w45_expect Q4503-2 "(`s03_nd')" `"differs: ${w45s03_diff}"'
     }
-    _w45_done Q4503-2 "color and textboxstyle files draw as their values in twoway and in dash, saved and served, with no note"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w45_done Q4503-2 "color and textboxstyle files draw as their values in twoway and in dash, saved and served, with no note"
+    else _w45_done Q4503-2 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     quietly adopath - "`s03u'"
     capture dash clear
@@ -1041,7 +1072,9 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w45_run' {
         mata: st_local("s03_nd", strofreal(st_global("w45s03_diff") == ""))
         _w45_expect Q4503-3 "(`s03_nd')" `"differs: ${w45s03_diff}"'
     }
-    _w45_done Q4503-3 "a scheme-economist.scheme before BASE is used by twoway and by dash, saved and served"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w45_done Q4503-3 "a scheme-economist.scheme before BASE is used by twoway and by dash, saved and served"
+    else _w45_done Q4503-3 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     quietly adopath - "`s03u'"
     capture dash clear
@@ -1096,7 +1129,9 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w45_run' {
             _w45_expect Q4503-4 "(`s03_nd')" `"differs: ${w45s03_diff}"'
         }
     }
-    _w45_done Q4503-4 "clockdir p, textboxstyle title and clockdir title_position draw as twoway draws them, saved and served"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w45_done Q4503-4 "clockdir p, textboxstyle title and clockdir title_position draw as twoway draws them, saved and served"
+    else _w45_done Q4503-4 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     quietly adopath - "`s03u'"
     capture dash clear
@@ -1153,7 +1188,9 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w45_run' {
             _w45_expect Q4503-5 "(`s03_nd')" `"differs: ${w45s03_diff}"'
         }
     }
-    _w45_done Q4503-5 "an unknown or path-like scheme() draws s2color with twoway's note, saved and served"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w45_done Q4503-5 "an unknown or path-like scheme() draws s2color with twoway's note, saved and served"
+    else _w45_done Q4503-5 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     capture dash clear
     macro drop w45s03_*
@@ -1204,7 +1241,9 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w45_run' {
             }
         }
     }
-    _w45_done Q4503-6 "a scheme's subtitle, note and caption at 3 and 9 o'clock draw beside the plot as twoway draws them, saved and served"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w45_done Q4503-6 "a scheme's subtitle, note and caption at 3 and 9 o'clock draw beside the plot as twoway draws them, saved and served"
+    else _w45_done Q4503-6 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     quietly adopath - "`s03u'"
     capture dash clear
@@ -1255,14 +1294,20 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w45_run' {
         _w45_expect Q4503-7 "(${w45s03_drc} == 0)" "dash rc ${w45s03_drc}: `s03s' `s03g'"
         if !${w45s03_drc} {
             python: import __main__ as _w45m; _w45m._w45s03_colgap("`s03d'/w45s03p.json", "`s03d'/w45s03p_d.json", "`s03d'/a.py")
-            local s03_ok = (abs(${w45s03_cg1} - `s03w') <= 1 & abs(${w45s03_cg2} - `s03w') <= 1)
+            local s03_ok = (abs(${w45s03_cg1} - `s03w') <= 1)
+            // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+            if "$DASH_SERVED_TESTS" == "1" {
+            local s03_ok = (`s03_ok' & abs(${w45s03_cg2} - `s03w') <= 1)
+            }
             _w45_expect Q4503-7 "(`s03_ok')" "`s03s' `s03g': column gap saved ${w45s03_cg1}, served ${w45s03_cg2}, twoway `s03w'"
             local s03_rows "`s03_rows' ${w45s03_rg1} ${w45s03_rg2}"
         }
     }
     local s03_rows : list uniq s03_rows
     _w45_expect Q4503-7 "(`: word count `s03_rows'' == 1)" "row gaps: `s03_rows'"
-    _w45_done Q4503-7 "a grid legend's column gap is twoway's, saved and served, the row gap unchanged"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w45_done Q4503-7 "a grid legend's column gap is twoway's, saved and served, the row gap unchanged"
+    else _w45_done Q4503-7 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     quietly adopath - "`s03u'"
     capture dash clear
@@ -1318,6 +1363,12 @@ def _w45s04_models(sp, dp, app):
         warnings.simplefilter("ignore")
         r = dr.DashRenderer(sp, dp)
         r.render()
+    # The served application is suspended (25nov2026): its models are built
+    # only under DASH_SERVED_TESTS=1; otherwise the saved page's alone.
+    if __import__("os").environ.get("DASH_SERVED_TESTS") != "1":
+        return (list(r._last_layout_root.references()),)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
         dr.ServerAppBuilder(sp, dp).build(app)
     with open(app, encoding="utf-8") as fh:
         src = fh.read()
@@ -1453,11 +1504,17 @@ if inlist("`only'", "", "S04") & `: list posof "S04" in w45_run' {
             foreach g of global w45s04_got {
                 if abs(real("`g'") - ${w45s04_tw}) > 1 local s04_ok 0
             }
-            _w45_expect Q4504-1 "(`s04_ok' & `: word count ${w45s04_got}' == 2)" "`s04o': box saved/served ${w45s04_got}, twoway ${w45s04_tw}"
-            _w45_expect Q4504-1 `"("${w45s04_shape}" == "True True")"' "`s04o': the graph region keeps the graph's shape: ${w45s04_shape}"
+            // The served application is suspended (25nov2026): a reading has two answers
+            // (saved, served) only under DASH_SERVED_TESTS=1, else the saved page's.
+            local s04_nm = cond("$DASH_SERVED_TESTS" == "1", 2, 1)
+            local s04_sh = cond("$DASH_SERVED_TESTS" == "1", "True True", "True")
+            _w45_expect Q4504-1 "(`s04_ok' & `: word count ${w45s04_got}' == `s04_nm')" "`s04o': box saved/served ${w45s04_got}, twoway ${w45s04_tw}"
+            _w45_expect Q4504-1 `"("${w45s04_shape}" == "`s04_sh'")"' "`s04o': the graph region keeps the graph's shape: ${w45s04_shape}"
         }
     }
-    _w45_done Q4504-1 "fxsize()/fysize() draw twoway's box at the scheme's reference side, a by() array centred, saved and served"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w45_done Q4504-1 "fxsize()/fysize() draw twoway's box at the scheme's reference side, a by() array centred, saved and served"
+    else _w45_done Q4504-1 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     capture dash clear
     macro drop w45s04_*
@@ -1491,11 +1548,16 @@ if inlist("`only'", "", "S04") & `: list posof "S04" in w45_run' {
         _w45_expect Q4504-3 "(${w45s04_drc} == 0)" "dash rc ${w45s04_drc}: `s04o'"
         if !${w45s04_drc} {
             python: import __main__ as _w45m; _w45m._w45s04_region("`s04d'/w45s04q.json", "`s04d'/w45s04q_d.json", "`s04d'/a.py", "`s04p'")
-            local s04_ok = (`"${w45s04_got}"' == `"${w45s04_tw}|${w45s04_tw}"')
+            // The served application is suspended (25nov2026): the served app's answer is
+            // read only under DASH_SERVED_TESTS=1, else the saved page's alone.
+            if "$DASH_SERVED_TESTS" == "1" local s04_ok = (`"${w45s04_got}"' == `"${w45s04_tw}|${w45s04_tw}"')
+            else local s04_ok = (`"${w45s04_got}"' == `"${w45s04_tw}"')
             _w45_expect Q4504-3 "(`s04_ok')" "`s04p': saved|served ${w45s04_got}, twoway ${w45s04_tw}"
         }
     }
-    _w45_done Q4504-3 "the graph region's outline and a box's margin are twoway's, saved and served"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w45_done Q4504-3 "the graph region's outline and a box's margin are twoway's, saved and served"
+    else _w45_done Q4504-3 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // ------------------------------------------------------------
     // Q4504-5: twoway takes plotregion(lalign()) at inside, center and
@@ -1552,6 +1614,12 @@ def _w45s05_models(sp, dp, app):
         warnings.simplefilter("ignore")
         r = dr.DashRenderer(sp, dp)
         r.render()
+    # The served application is suspended (25nov2026): its models are built
+    # only under DASH_SERVED_TESTS=1; otherwise the saved page's alone.
+    if __import__("os").environ.get("DASH_SERVED_TESTS") != "1":
+        return (list(r._last_layout_root.references()),)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
         dr.ServerAppBuilder(sp, dp).build(app)
     with open(app, encoding="utf-8") as fh:
         src = fh.read()
@@ -1679,7 +1747,9 @@ if inlist("`only'", "", "S05") & `: list posof "S05" in w45_run' {
         }
     }
     _w45_expect Q4505-1 "(`s05_seen' == ${w45s05_all})" "`s05_seen' of ${w45s05_all} rows compared"
-    _w45_done Q4505-1 "dash's fills equal twoway's on `s05_seen' colours with an intensity, saved and served"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w45_done Q4505-1 "dash's fills equal twoway's on `s05_seen' colours with an intensity, saved and served"
+    else _w45_done Q4505-1 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     macro drop w45s05_n w45s05_all w45s05_keys w45s05_list w45s05_bad w45s05_nbad
     capture dash clear
     foreach f in s.json d.json a.py {
@@ -1718,14 +1788,19 @@ if inlist("`only'", "", "S05") & `: list posof "S05" in w45_run' {
         python: import __main__ as _w45m; _w45m._w45s05_face("`s05d'/s.json", "`s05d'/d.json", "`s05d'/a.py", "`s05d'/t.svg", __import__("sfi").Macro.getLocal("s05_face"))
         _w45_expect Q4505-3 `"("${w45s05_fbo}" == `"`s05_face'"')"' "build option fontface ${w45s05_fbo}, translator query `s05_face'"
         _w45_expect Q4505-3 `"(lower("${w45s05_fsvg}") == lower(`"`s05_face'"'))"' "twoway's SVG title face ${w45s05_fsvg}, translator query `s05_face'"
+        // The served application is suspended (25nov2026): a reading has two answers
+        // (saved, served) only under DASH_SERVED_TESTS=1, else the saved page's.
+        local s05_nm = cond("$DASH_SERVED_TESTS" == "1", 2, 1)
         mata: _w45s05_t = tokens(st_global("w45s05_fpage"), "|"); _w45s05_t = select(_w45s05_t, _w45s05_t :!= "|")
-        mata: st_local("s05_ok", strofreal(cols(_w45s05_t) == 2 && all(strpos(strlower(_w45s05_t), strlower(st_local("s05_face"))) :== 1)))
+        mata: st_local("s05_ok", strofreal(cols(_w45s05_t) == `s05_nm' && all(strpos(strlower(_w45s05_t), strlower(st_local("s05_face"))) :== 1)))
         _w45_expect Q4505-3 "(`s05_ok')" "the page's title faces ${w45s05_fpage} do not begin with `s05_face'"
         mata: _w45s05_t = tokens(st_global("w45s05_finj"), "|"); _w45s05_t = select(_w45s05_t, _w45s05_t :!= "|")
-        mata: st_local("s05_ok", strofreal(cols(_w45s05_t) == 2 && all(strpos(_w45s05_t, "Courier") :== 1)))
+        mata: st_local("s05_ok", strofreal(cols(_w45s05_t) == `s05_nm' && all(strpos(_w45s05_t, "Courier") :== 1)))
         _w45_expect Q4505-3 "(`s05_ok')" "with fontface Courier injected the title faces are ${w45s05_finj}"
     }
-    _w45_done Q4505-3 "the svg plain-text face (`s05_face') is read and leads the page's untagged text, saved and served"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w45_done Q4505-3 "the svg plain-text face (`s05_face') is read and leads the page's untagged text, saved and served"
+    else _w45_done Q4505-3 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     macro drop w45s05_fbo w45s05_fsvg w45s05_fpage w45s05_finj
     capture mata: mata drop _w45s05_t
     capture dash clear

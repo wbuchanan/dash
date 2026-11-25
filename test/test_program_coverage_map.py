@@ -453,3 +453,156 @@ def test_the_parsers_read_definitions_only():
         "}",
     ])
     assert _mata_functions(mata) == {"g": (1, 4), "j": (6, 9)}
+
+
+# ---------------------------------------------------------------------------
+# Suspended coverage: the served application (25nov2026)
+# ---------------------------------------------------------------------------
+
+sys.path.insert(0, os.path.join(_ROOT, "scripts"))
+import cert_verdict  # noqa: E402
+
+_SWITCH = '"$DASH_SERVED_TESTS" == "1"'
+_SWITCH_OFF = '"$DASH_SERVED_TESTS" != "1"'
+
+
+def _live_text(text):
+    """A certification script's text without what the served-tests switch
+    turns off: the lines inside ``if ... "$DASH_SERVED_TESTS" == "1" {``
+    blocks, one-line ``if "$DASH_SERVED_TESTS" == "1" <command>`` lines,
+    the lines that say a case is SUSPENDED, and everything after a block
+    that ends the script when the switch is off (``if "$DASH_SERVED_TESTS"
+    != "1" { ... exit }``)."""
+    out = []
+    depth = 0          # > 0 inside a switched-on block
+    ender = 0          # > 0 inside a switched-off block
+    exits = False
+    for line in text.split("\n"):
+        s = line.strip()
+        opens = s.endswith("{") and not s.startswith(("//", "*"))
+        closes = s.startswith("}")
+        if depth:
+            depth += opens - closes
+            continue
+        if ender:
+            exits = exits or s == "exit"
+            ender += opens - closes
+            if not ender and exits:
+                break
+            if " SUSPENDED: " not in s:
+                out.append(line)
+            continue
+        if _SWITCH in s and s.startswith(("if ", "else if ")):
+            if opens:
+                depth = 1
+            continue
+        if _SWITCH_OFF in s and s.startswith("if ") and opens:
+            ender, exits = 1, False
+            out.append(line)
+            continue
+        if " SUSPENDED: " in s:
+            continue
+        out.append(line)
+    return "\n".join(out)
+
+
+def _runner_text():
+    return _read(os.path.join(_HERE, "run_all_cscripts.do"))
+
+
+def _is_live(ref, scripts, off):
+    """Whether a reference is to a case that runs with the served
+    application's tests switched off."""
+    m = _REF.match(ref)
+    if not m or m.group(1) in off:
+        return False
+    text = scripts(m.group(1))
+    if text is None:
+        return False
+    if m.group(2) is None:
+        return True
+    return _shows_case(_live_text(text), m.group(2))
+
+
+class TestSuspendedCoverage:
+    """The served application is suspended (25nov2026): its tests are
+    switched off, and a reference to a switched-off case is no claim that
+    the unit is exercised.  The map names the units left with no live
+    reference (SUSPENDED_COVERAGE); every other unit keeps one."""
+
+    def test_the_live_text_reader(self):
+        text = "\n".join([
+            'display "A-01 PASS: live"',
+            'if "$DASH_SERVED_TESTS" == "1" {',
+            'capture noisily {',
+            '    dash serve',
+            '}',
+            'display "A-02 PASS: served"',
+            '}',
+            'else display as text "A-02 SUSPENDED: a test of the served '
+            'application, not run (DASH_SERVED_TESTS=1 runs it)"',
+            'if "$DASH_SERVED_TESTS" == "1" display "A-03 PASS: both halves"',
+            'else display as text "A-03 passed in part: its served half is '
+            'suspended, not run (DASH_SERVED_TESTS=1 runs it)"',
+            'if "$DASH_SERVED_TESTS" != "1" {',
+            '    display "A-04 SUSPENDED: tests of the served application"',
+            '    exit',
+            '}',
+            'display "A-04 PASS: served, after the exit"',
+        ])
+        live = _live_text(text)
+        assert _shows_case(live, "A-01")
+        assert not _shows_case(live, "A-02")
+        assert _shows_case(live, "A-03")      # passes in part: still shown
+        assert not _shows_case(live, "A-04")
+        assert _shows_case(text, "A-02") and _shows_case(text, "A-04")
+        # A script that never asks the switch is all live.
+        plain = 'display "B-01 PASS: x"\nif 1 {\n    display "B-02 PASS: y"\n}'
+        assert _live_text(plain) == plain
+
+    def test_the_named_units_are_units_of_the_map(self):
+        assert set(pcm.SUSPENDED_COVERAGE) <= set(pcm.COVERAGE)
+        for f, named in pcm.SUSPENDED_COVERAGE.items():
+            assert set(named) <= set(pcm.COVERAGE[f]), f
+            assert all(isinstance(why, str) and why for why in named.values())
+        # The refusal itself is tested, by the one active script.
+        assert "_dash_served_suspended" not in pcm.SUSPENDED_COVERAGE[
+            "dash.ado"]
+        assert pcm.COVERAGE["dash.ado"]["_dash_served_suspended"] == (
+            "test_served_suspended.cscript:SUS-01",
+            "test_served_suspended.cscript:SUS-03")
+
+    def test_the_one_active_served_script_is_not_suspended(self):
+        off = cert_verdict.suspended_scripts(_runner_text())
+        assert off and "test_served_suspended.cscript" not in off
+        assert "test_served_suspended.cscript" in \
+            cert_verdict.registered_scripts(_runner_text())
+
+    def test_every_other_unit_has_a_live_reference(self, scripts):
+        off = set(cert_verdict.suspended_scripts(_runner_text()))
+        dark = sorted(
+            "%s: %s" % (f, u) for f, entries in pcm.COVERAGE.items()
+            for u, refs in entries.items()
+            if u not in pcm.SUSPENDED_COVERAGE.get(f, {})
+            and not any(_is_live(r, scripts, off) for r in refs))
+        assert not dark, (
+            "every reference of these units is to a suspended test of the "
+            "served application, so nothing exercises them now: name each "
+            "in program_coverage_map.SUSPENDED_COVERAGE with why, or give "
+            "it a live case:\n" + "\n".join(dark))
+
+    def test_a_named_unit_has_no_live_reference(self, scripts):
+        """Outside the release tier, whose truth scripts' served cases
+        are not yet under the switch."""
+        runner = _runner_text()
+        off = set(cert_verdict.suspended_scripts(runner))
+        release = set(cert_verdict.release_scripts(runner))
+        lit = sorted(
+            "%s: %s (%s)" % (f, u, r)
+            for f, named in pcm.SUSPENDED_COVERAGE.items() for u in named
+            for r in pcm.COVERAGE[f][u]
+            if r.split(":")[0] not in release and _is_live(r, scripts, off))
+        assert not lit, (
+            "these units are named as having suspended coverage only, and "
+            "a live case references them: take them out of "
+            "SUSPENDED_COVERAGE:\n" + "\n".join(lit))

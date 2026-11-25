@@ -615,15 +615,20 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w35_run' {
     python: _w35s02_page(r"`w35_work'/s02_g3.html")
     _w35_expect Q3502-3 `"("${w35s02_red}" == "23")"' "saved page: red scatters' largest y ${w35s02_red} (want 23)"
     _w35_expect Q3502-3 "(${w35s02_n} == 3)" "saved page: ${w35s02_n} scatters"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     capture erase "`w35_work'/s02_g3.py"
     capture noisily dash build, server saving("`w35_work'/s02_g3.py") replace nobrowser
     _w35_expect Q3502-3 "(_rc == 0)" "dash build, server rc `=_rc'"
     python: _w35s02_page(None, r"`w35_work'/s02_g3.py")
     _w35_expect Q3502-3 `"("${w35s02_red}" == "23")"' "served app: red scatters' largest y ${w35s02_red} (want 23)"
     _w35_expect Q3502-3 "(${w35s02_n} == 3)" "served app: ${w35s02_n} scatters"
+    }
     capture erase "`w35_work'/s02_g3.html"
     capture erase "`w35_work'/s02_g3.py"
-    _w35_done Q3502-3 "p3() draws the third plot red on the saved page and in the served app"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w35_done Q3502-3 "p3() draws the third plot red on the saved page and in the served app"
+    else _w35_done Q3502-3 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     macro drop w35s02_*
     capture dash clear
 
@@ -1614,11 +1619,16 @@ if inlist("`only'", "", "S08") & `: list posof "S08" in w35_run' {
     python: _w35s08_page(r"`s08d'/q1.html")
     _w35_expect Q3508-1 `"(`s08r' == 0 & "${w35s08_pts}" == "`s08want'")"' "saved page: rc `s08r', points ${w35s08_pts}, want `s08want'"
     _w35_expect Q3508-1 `"("${w35s08_hov}" == "`s08want'")"' "saved page: hover(__dash_row__) holds ${w35s08_hov}, the user's `s08want'"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     python: _w35s08_page(None, r"`s08d'/q1.json", r"`s08d'/q1.csv")
     _w35_expect Q3508-1 `"("${w35s08_pts}" == "`s08want'")"' "served app: points ${w35s08_pts}, want `s08want'"
     _w35_expect Q3508-1 `"("${w35s08_hov}" == "`s08want'")"' "served app: hover(__dash_row__) holds ${w35s08_hov}, the user's `s08want'"
+    }
     capture dash clear
-    _w35_done Q3508-1 "a variable named __dash... is drawn as data in both modes"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w35_done Q3508-1 "a variable named __dash... is drawn as data in both modes"
+    else _w35_done Q3508-1 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // ------------------------------------------------------------
     // Q3508-2: the plan by value (no set maxvar anywhere); the refusal's
@@ -1876,12 +1886,17 @@ if inlist("`only'", "", "S09") & `: list posof "S09" in w35_run' {
     _w35_expect Q3509-4 "(_rc == 0)" "dash build rc `=_rc'"
     python: import __main__ as _q9m; _q9m._q3509_axes(r"`q94d'/e.html", "page")
     _w35_expect Q3509-4 `"("${q3509_bad}" == "")"' `"saved: ${q3509_bad}"'
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     capture erase "`q94d'/e.py"
     capture noisily dash build, server saving("`q94d'/e.py") replace nobrowser
     _w35_expect Q3509-4 "(_rc == 0)" "dash build, server rc `=_rc'"
     python: import __main__ as _q9m; _q9m._q3509_axes(r"`q94d'/e.py", "app")
     _w35_expect Q3509-4 `"("${q3509_bad}" == "")"' `"served: ${q3509_bad}"'
-    _w35_done Q3509-4 "the empty graph: no axis or grid shown, the title drawn, saved and served"
+    }
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w35_done Q3509-4 "the empty graph: no axis or grid shown, the title drawn, saved and served"
+    else _w35_done Q3509-4 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     macro drop q3509_bad
     capture erase "`q94d'/e.html"
     capture erase "`q94d'/e.py"

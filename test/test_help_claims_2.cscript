@@ -476,11 +476,15 @@ _hc2_dash "HC2-08d" 198 `"dash scatter mpg weight, colorvar(rep78) colpalette(MA
 quietly dash clear
 quietly dash scatter mpg weight, name(hc)
 tempfile hc2mj hc2dj
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 _hc2_run `"_dash_serve_spec, specpath("`hc2mj'") datapath("`hc2dj'") theme(DARK)"'
 _hc2_ok "HC2-08e" `=r(rc) == 0' "dash serve takes theme(DARK)"
 cert_file_has "`hc2mj'", needle(`""theme":"dark""')
 _hc2_ok "HC2-08f" `=r(found) == 1' "theme(DARK) reaches the spec as dark"
 _hc2_expect "HC2-08g" 198 `"_dash_serve_spec, specpath("`hc2mj'") datapath("`hc2dj'") theme(nonsense)"' "theme()"
+}
+else display as text "HC2-08e HC2-08f HC2-08g SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // HC2-09 -- scheme(): a theme name is a scheme name; an unknown one on a
 // graph draws s2color with twoway's note, and dash serve refuses it.
@@ -493,7 +497,11 @@ _hc2_dash "HC2-09c" 0   `"dash scatter mpg weight, scheme(nonsense) name(hc)"' "
 _hc2_reg  "HC2-09c" hc `""scheme":"s2color""'
 quietly dash clear
 quietly dash scatter mpg weight, name(hc)
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 _hc2_expect "HC2-09d" 198 `"_dash_serve_spec, specpath("`hc2mj'") datapath("`hc2dj'") scheme(nonsense)"' "scheme()"
+}
+else display as text "HC2-09d SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // HC2-10 -- variables, expanded as twoway expands them; a time-series
 // expression refused, as twoway refuses it, with its code and words
@@ -754,6 +762,8 @@ quietly dash scatter mpg weight, name(b1)
 _hc2_expect "HC2-23b" 198 `"dash build, replace"' "saving() is required"
 // WP-30 P1.27: .py is appended to a server saving() name that does not end
 // in it, as .html is on the HTML route (it was refused, r(198)).
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 capture erase "`hc2f'_23.html.py"
 _hc2_expect "HC2-23c" 0 `"dash build, saving("`hc2f'_23.html") server replace"' "server app written to"
 capture erase "`hc2f'_23.html.py"
@@ -762,6 +772,8 @@ capture erase "`hc2py'"
 _hc2_expect "HC2-23d" 0 `"dash build, saving("`hc2py'") server"' "server app written to"
 capture confirm file "`hc2py'"
 _hc2_ok "HC2-23e" `=_rc == 0' "dash build, server writes the .py app and returns"
+}
+else display as text "HC2-23c HC2-23d HC2-23e SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // HC2-24 -- replace.
 local hc2out "`hc2f'_24.html"
@@ -773,6 +785,8 @@ _hc2_expect "HC2-24c" 0   `"dash build, saving("`hc2out'") replace"'
 // HC2-25 -- dash serve's defaults and the options it shares with build.
 quietly dash clear
 quietly dash scatter mpg weight, name(s1)
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 capture noisily _dash_serve_spec, specpath("`hc2mj'") datapath("`hc2dj'")
 _hc2_ok "HC2-25a" `=_rc == 0 & "`r(port)'" == "5006" & "`r(timeout)'" == "0"' "port 5006 and timeout 0 by default"
 cert_file_has "`hc2mj'", needle(`""filter_position":"top""')
@@ -784,15 +798,21 @@ _hc2_expect "HC2-25c" 0 `"_dash_serve_spec, specpath("`hc2mj'") datapath("`hc2dj
 capture confirm file "`hc2f'_25.html"
 _hc2_ok "HC2-25d" `=_rc != 0' "dash serve writes no file for saving()"
 _hc2_expect "HC2-25e" 198 `"_dash_serve_spec, specpath("`hc2mj'") datapath("`hc2dj'") filterposition(sideways)"'
+}
+else display as text "HC2-25a HC2-25b HC2-25c HC2-25d HC2-25e HC2-25f SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // HC2-26 -- csv is inherited.
 local hc2out "`hc2f'_26.html"
 _hc2_expect "HC2-26a" 0 `"dash build, saving("`hc2out'") replace csv title("Built")"'
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 _hc2_run `"_dash_serve_spec, specpath("`hc2mj'") datapath("`hc2dj'")"'
 cert_file_has "`hc2mj'", needle(`""csv":"1""')
 _hc2_ok "HC2-26b" `=r(found) == 1' "dash serve inherits csv from the preceding dash build"
 cert_file_has "`hc2mj'", needle(`""title":"Built""')
 _hc2_ok "HC2-26c" `=r(found) == 1' "and its title"
+}
+else display as text "HC2-26b HC2-26c SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // HC2-27, HC2-28 -- dash clear.
 // The build gives filter() too: HC2-28a holds dash clear to dropping
@@ -807,11 +827,15 @@ _hc2_expect "HC2-27a" 0 `"dash build, saving("`hc2out'") replace csv title("Befo
 _hc2_ok "HC2-27b" `="${dash_opts_title}" == "Before" & "${dash_opts_csv}" == "csv" & "${dash_opts_filter}" == "foreign"' "dash build remembers its options"
 quietly dash clear
 quietly dash scatter mpg weight, name(s2)
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 _hc2_run `"_dash_serve_spec, specpath("`hc2mj'") datapath("`hc2dj'")"'
 cert_file_has "`hc2mj'", needle(`""title":"Before""')
 local t_found = r(found)
 cert_file_has "`hc2mj'", needle(`""csv":"1""')
 _hc2_ok "HC2-27c" `=`t_found' == 0 & r(found) == 0' "after dash clear, dash serve inherits nothing"
+}
+else display as text "HC2-27c SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 quietly dash clear
 local left ""
 foreach g in dash_graph_registry dash_json_s1 dash_spec_s1 dash_json_s2 dash_kpi_k1 dash_kpi_k1__sta dash_opts_title dash_opts_csv dash_opts_filter {
@@ -1005,11 +1029,15 @@ else {
             macro drop dash_nobrowser
 
             // HC2-36 -- dash build, server.
+            // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+            if "$DASH_SERVED_TESTS" == "1" {
             capture erase "`stubdir'/open.log"
             _hc2_b_build "`hc2f'_36.py" "server"
             local rc36 = r(rc)
             _hc2_b_opened "`stubdir'"
             _hc2_ok "HC2-36" `=`rc36' == 0 & r(n) == 0' "with server the build writes its app and opens nothing"
+            }
+            else display as text "HC2-36 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
             // CF-21 -- WP-30 P1.27: the seam dropped, real batch: neither
             // dash build nor the one-line preview opens a window.

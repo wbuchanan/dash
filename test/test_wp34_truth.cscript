@@ -1413,6 +1413,8 @@ if inlist("`only'", "", "S09") & `: list posof "S09" in w34_run' {
 
     // Q3409-8: the served app embeds a row over the by() panels' y range
     // at count 4.
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     sysuse auto, clear
     capture dash clear
     quietly dash scatter price mpg, by(foreign) name(g8)
@@ -1424,6 +1426,8 @@ if inlist("`only'", "", "S09") & `: list posof "S09" in w34_run' {
     python: import __main__ as _q34_m; _q34_m._q3409_spec_rows(r"`q09d'/app8.py", `r(min)', `r(max)', 4)
     _w34_expect Q3409-8 `"("${q3409_8}" != "")"' "the app's spec holds no row over price at #4"
     _w34_done Q3409-8 "the served app embeds Stata's by() answer (${q3409_8})"
+    }
+    else display as text "Q3409-8 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // Q3409-9: the served app's colour key is the saved page's at build.
     sysuse auto, clear
@@ -1432,6 +1436,8 @@ if inlist("`only'", "", "S09") & `: list posof "S09" in w34_run' {
     capture erase "`q09d'/g9.html"
     capture noisily dash build, saving("`q09d'/g9.html") replace nobrowser
     _w34_expect Q3409-9 "(_rc == 0)" "dash build rc `=_rc'"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     capture erase "`q09d'/app9.py"
     capture noisily dash build, server saving("`q09d'/app9.py") replace nobrowser
     _w34_expect Q3409-9 "(_rc == 0)" "dash build, server rc `=_rc'"
@@ -1439,13 +1445,21 @@ if inlist("`only'", "", "S09") & `: list posof "S09" in w34_run' {
     capture erase "`q09d'/app9_doc.html"
     python: import __main__ as _q34_m; _q34_m._q3409_served_key(r"`q09d'/app9.py", r"`q09d'/app9_doc.html")
     _w34_expect Q3409-9 `"(`"${q3409_9_bad}"' == "")"' `"the served app did not draw: ${q3409_9_bad}"'
+    }
     python: import __main__ as _q34_m; _q34_m._q34_cvar(r"`q09d'/g9.html", "q3409_9s")
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     python: import __main__ as _q34_m; _q34_m._q34_cvar(r"`q09d'/app9_doc.html", "q3409_9v")
     _w34_expect Q3409-9 `"("${q3409_9v}" == "${q3409_9s}")"' `"served ${q3409_9v}, saved ${q3409_9s}"'
+    }
     _w34_expect Q3409-9 `"("${q3409_9s}" == "0 20|#0000ff #ff0000")"' `"saved ${q3409_9s}, twoway 0 20|#0000ff #ff0000"'
-    _w34_done Q3409-9 "the served colour key equals the saved page's, twoway's 0 20"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w34_done Q3409-9 "the served colour key equals the saved page's, twoway's 0 20"
+    else _w34_done Q3409-9 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // Q3409-10: a served build's cost on 1,000,000 rows, and its pre-pass's.
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     clear
     quietly set obs 1000000
     set seed 3409
@@ -1469,6 +1483,8 @@ if inlist("`only'", "", "S09") & `: list posof "S09" in w34_run' {
         _w34_expect Q3409-10 "(${q3409_10_b} > 0 & ${q3409_10_t} > 0 & ${q3409_10_t} < ${q3409_10_b})" "build ${q3409_10_b} s, pre-pass ${q3409_10_t} s"
     }
     _w34_done Q3409-10 "a served build of 1,000,000 rows took ${q3409_10_b} s, its pre-pass ${q3409_10_t} s"
+    }
+    else display as text "Q3409-10 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
     capture graph drop _all
     capture dash clear

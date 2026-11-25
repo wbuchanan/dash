@@ -25,7 +25,7 @@ import sys
 import tempfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-RECORD = os.path.join(REPO, "scripts", "arch", "record.py")
+RECORD = os.path.join(REPO, "scripts/arch", "record.py")
 
 SEEDS = [
     {"name": "a default line width (an area's outline)", "file": "dash_render.py",

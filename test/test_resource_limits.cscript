@@ -101,6 +101,8 @@ assert r(found) == 0
 display "RL-01 PASS: a numeric dropdown over the limit is a range, and the log says so"
 
 // The same, served: the note comes at build time, where the user is.
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 tempfile app2
 capture erase "`app2'.py"
 _rl_on "`rllog'"
@@ -114,6 +116,8 @@ assert r(found) == 1
 cert_file_has "`app2'.py", needle("'type': 'range'")
 assert r(found) == 1
 display "RL-02 PASS: the served build says so too, and serves a range"
+}
+else display as text "RL-02 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // A string variable keeps its dropdown and lists its first values.
 tempfile out3
@@ -258,6 +262,8 @@ display "RL-10 PASS: filters over the limit are named"
 global dash_max_by_groups 3
 dash clear
 dash scatter mpg weight, by(rep78) name(s1)
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 tempfile app11
 capture erase "`app11'.py"
 _rl_on "`rllog'"
@@ -270,6 +276,8 @@ assert r(found) == 1
 cert_file_has "`app11'.py", needle("_dash_by_groups(")
 assert r(found) == 1
 display "RL-11 PASS: a served build names the by() limit at build time"
+}
+else display as text "RL-11 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // Every setting cleared: nothing is clamped.
 macro drop dash_max_*
@@ -467,6 +475,8 @@ quietly dash scatter mpg weight, name(s1)
 capture erase "`q15f'"
 capture noisily dash build, saving("`q15f'") replace nobrowser
 local rc1 = _rc
+// The served application is suspended (25nov2026): the serve spec's half runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 tempfile q15s q15d
 capture noisily _dash_serve_spec, specpath("`q15s'") datapath("`q15d'")
 local rc2 = _rc
@@ -477,6 +487,14 @@ if `rc1' != 0 | `rc2' != 0 | !`ex' {
 }
 else display "Q3315-4 PASS: dash build and the serve spec draw past the old caps"
 assert `rc1' == 0 & `rc2' == 0 & `ex'
+}
+else {
+    if `rc1' != 0 {
+        display as error "Q3315-4 FAIL: build rc `rc1'"
+    }
+    else display as text "Q3315-4 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
+    assert `rc1' == 0
+}
 
 // Q3315-5: the cap programs are gone and the globals reach no spec.
 capture program list _dash_cell_cap

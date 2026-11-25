@@ -323,7 +323,9 @@ for _q4601_p in (_q4601_os.path.abspath(".."),
 
 
 def _q4601_docs(sp, dp, app):
-    """Both modes' figures of one spec: (saved, served)."""
+    """Both modes' figures of one spec: (saved, served).  The served
+    application is suspended (25nov2026): its figures are built only under
+    DASH_SERVED_TESTS=1, and are None otherwise."""
     import warnings
     import dash_render as dr
     from bokeh.document import Document
@@ -331,6 +333,10 @@ def _q4601_docs(sp, dp, app):
         warnings.simplefilter("ignore")
         r = dr.DashRenderer(sp, dp)
         r.render()
+    if _q4601_os.environ.get("DASH_SERVED_TESTS") != "1":
+        return list(r.figures.values()), None
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
         dr.ServerAppBuilder(sp, dp).build(app)
     with open(app, encoding="utf-8") as fh:
         src = fh.read()
@@ -410,6 +416,8 @@ def _q4601_check(sp, dp, app, svg, case):
     Macro.setGlobal("q4601_tw", "b1 %r l1 %r x %r y %r" % (
         tw["b1"], tw["l1"], tw["x"], tw["y"]))
     for figs, sfx in ((a, "s"), (b, "v")):
+        if figs is None:
+            continue
         Macro.setGlobal("q4601_" + sfx, _q4601_verdict(case, tw, figs[0])
                         if len(figs) == 1 else "%d figures" % len(figs))
 end
@@ -461,8 +469,13 @@ if inlist("`only'", "", "S01") & `: list posof "S01" in w46_run' {
     _w46_expect Q4601-23 "(${q4601_trc} == 0)" "twoway rc ${q4601_trc}"
     _w46_expect Q4601-23 "(${q4601_trc} != 0 | ${q4601_drc} == 0)" "dash rc ${q4601_drc}"
     _w46_expect Q4601-23 `"("${q4601_s}" == "ok")"' "saved: ${q4601_s} (twoway: ${q4601_tw})"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     _w46_expect Q4601-23 `"("${q4601_v}" == "ok")"' "served: ${q4601_v} (twoway: ${q4601_tw})"
-    _w46_done Q4601-23 "rarea recast(line) horizontal is turned as twoway turns it, in both modes"
+    }
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w46_done Q4601-23 "rarea recast(line) horizontal is turned as twoway turns it, in both modes"
+    else _w46_done Q4601-23 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     display as text "S01 end " c(current_date) " " c(current_time)
 }
@@ -482,8 +495,13 @@ if inlist("`only'", "", "S01") & `: list posof "S01" in w46_run' {
     _w46_expect Q4601-24 "(${q4601_trc} == 0)" "twoway rc ${q4601_trc}"
     _w46_expect Q4601-24 "(${q4601_trc} != 0 | ${q4601_drc} == 0)" "dash rc ${q4601_drc}"
     _w46_expect Q4601-24 `"("${q4601_s}" == "ok")"' "saved: ${q4601_s} (twoway: ${q4601_tw})"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     _w46_expect Q4601-24 `"("${q4601_v}" == "ok")"' "served: ${q4601_v} (twoway: ${q4601_tw})"
-    _w46_done Q4601-24 "scatteri recast(bar) horizontal is turned as twoway turns it, in both modes"
+    }
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w46_done Q4601-24 "scatteri recast(bar) horizontal is turned as twoway turns it, in both modes"
+    else _w46_done Q4601-24 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     display as text "S01 end " c(current_date) " " c(current_time)
 }
@@ -504,8 +522,13 @@ if inlist("`only'", "", "S01") & `: list posof "S01" in w46_run' {
     _w46_expect Q4601-25 "(${q4601_trc} == 0)" "twoway rc ${q4601_trc}"
     _w46_expect Q4601-25 "(${q4601_trc} != 0 | ${q4601_drc} == 0)" "dash rc ${q4601_drc}"
     _w46_expect Q4601-25 `"("${q4601_s}" == "ok")"' "saved: ${q4601_s} (twoway: ${q4601_tw})"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     _w46_expect Q4601-25 `"("${q4601_v}" == "ok")"' "served: ${q4601_v} (twoway: ${q4601_tw})"
-    _w46_done Q4601-25 "rline recast(sc) is drawn as twoway's rspike, in both modes"
+    }
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w46_done Q4601-25 "rline recast(sc) is drawn as twoway's rspike, in both modes"
+    else _w46_done Q4601-25 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     display as text "S01 end " c(current_date) " " c(current_time)
 }
@@ -554,6 +577,8 @@ def _q4602_check(sp, dp, app, svg, case):
     Macro.setGlobal("q4602_tw", "b1 %r l1 %r x %r y %r" % (
         tw["b1"], tw["l1"], tw["x"], tw["y"]))
     for figs, sfx in ((a, "s"), (b, "v")):
+        if figs is None:
+            continue
         Macro.setGlobal("q4602_" + sfx, _q4602_verdict(case, tw, figs[0])
                         if len(figs) == 1 else "%d figures" % len(figs))
 end
@@ -604,8 +629,13 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w46_run' {
     _w46_expect Q4602-1 "(${q4602_trc} == 0)" "twoway rc ${q4602_trc}"
     _w46_expect Q4602-1 "(${q4602_trc} != 0 | ${q4602_drc} == 0)" "dash rc ${q4602_drc}"
     _w46_expect Q4602-1 `"("${q4602_s}" == "ok")"' "saved: ${q4602_s} (twoway: ${q4602_tw})"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     _w46_expect Q4602-1 `"("${q4602_v}" == "ok")"' "served: ${q4602_v} (twoway: ${q4602_tw})"
-    _w46_done Q4602-1 "rline recast(line) keeps both bounds on the axis and in its title, in both modes"
+    }
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w46_done Q4602-1 "rline recast(line) keeps both bounds on the axis and in its title, in both modes"
+    else _w46_done Q4602-1 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     display as text "S02 end " c(current_date) " " c(current_time)
 }
@@ -634,8 +664,13 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w46_run' {
     _w46_expect Q4602-2 "(${q4602_trc} == 0)" "twoway rc ${q4602_trc}"
     _w46_expect Q4602-2 "(${q4602_trc} != 0 | ${q4602_drc} == 0)" "dash rc ${q4602_drc}"
     _w46_expect Q4602-2 `"("${q4602_s}" == "ok")"' "saved: ${q4602_s} (twoway: ${q4602_tw})"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     _w46_expect Q4602-2 `"("${q4602_v}" == "ok")"' "served: ${q4602_v} (twoway: ${q4602_tw})"
-    _w46_done Q4602-2 "histogram recast(scatter) keeps 0 on its height axis, in both modes"
+    }
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w46_done Q4602-2 "histogram recast(scatter) keeps 0 on its height axis, in both modes"
+    else _w46_done Q4602-2 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     display as text "S02 end " c(current_date) " " c(current_time)
 }
@@ -656,8 +691,13 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w46_run' {
     _w46_expect Q4602-3 "(${q4602_trc} == 0)" "twoway rc ${q4602_trc}"
     _w46_expect Q4602-3 "(${q4602_drc} == 0)" "dash rc ${q4602_drc}"
     _w46_expect Q4602-3 `"("${q4602_s}" == "ok")"' "saved: ${q4602_s}"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     _w46_expect Q4602-3 `"("${q4602_v}" == "ok")"' "served: ${q4602_v}"
-    _w46_done Q4602-3 "histogram recast(bar) horizontal is drawn as horizontal bars, in both modes"
+    }
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w46_done Q4602-3 "histogram recast(bar) horizontal is drawn as horizontal bars, in both modes"
+    else _w46_done Q4602-3 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     display as text "S02 end " c(current_date) " " c(current_time)
 }

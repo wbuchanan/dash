@@ -104,6 +104,13 @@ if "`_cert_prof'" != "" {
 // `cscript' drops every global macro; ENV-17..19 run dash build and dash
 // serve, so the browser is kept shut after it (test_cscript_hygiene.py).
 global dash_nobrowser 1
+// The served application is suspended (25nov2026): its checks here run only
+// when DASH_SERVED_TESTS=1 is in the environment.  Read here because
+// cscript dropped every global (cert_helpers.do does the same for the
+// scripts that load it).
+local _served_env : environment DASH_SERVED_TESTS
+global DASH_SERVED_TESTS ""
+if `"`macval(_served_env)'"' == "1" global DASH_SERVED_TESTS 1
 
 qui sysuse auto, clear
 run "../dash_parse.mata"
@@ -503,8 +510,11 @@ quietly log using "`lg17'", replace text name(`lf17')
 mata: st_global("S_ADO", char(96) + char(34) + st_local("env17dir") + char(34) + char(39) + ";" + st_local("_env_sado"))
 capture dash clear
 capture noisily dash scatter mpg weight, name(e17)
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 capture noisily dash serve, port(5098) timeout(1) nobrowser
 local e17s = _rc
+}
 capture noisily dash build, saving("`e17out'.html") replace nobrowser
 local e17b = _rc
 capture noisily dash scatter mpg weight, saving("`e17out'_i.html", replace)
@@ -538,9 +548,13 @@ program define _dash_python_ok, rclass
     return scalar ok = cond(`"`probe'"' == "", 0, 1)
 end
 
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 assert `e17s' == 7102
 assert `e17ann' == 0
 display "ENV-17 PASS: dash serve stops at Stata's r(7102) before it announces a server"
+}
+else display as text "ENV-17 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 assert `e17b' == 7102
 assert `e17wb' == 0
 display "ENV-18 PASS: dash build stops at Stata's r(7102) and writes nothing"
@@ -551,7 +565,9 @@ assert `e17said' == 1
 display "ENV-19 PASS: the one-line form stops too; no route ran the renderer"
 display "PF-10: run folders before [`pf10_before'] after [`pf10_after']"
 assert `"`pf10_before'"' == `"`pf10_after'"'
-display "PF-10 PASS: with no Python, dash serve, dash build, the one-line form and dash clear make no run folder"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "PF-10 PASS: with no Python, dash serve, dash build, the one-line form and dash clear make no run folder"
+else display as text "PF-10 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 capture mata: mata drop _pf10_runs()
 
 
@@ -1015,19 +1031,27 @@ local e27af = (_rc == 0)
 capture dash clear
 capture noisily version 16: dash scatter mpg weight, name(e27)
 local e27r = _rc
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 capture noisily version 16: dash build, saving("`f27'_v16.py") server replace
 local e27b = _rc
 capture confirm file "`f27'_v16.py"
 local e27bf = (_rc == 0)
+}
 capture dash clear
 capture erase "`f27'_v16.html"
 capture erase "`f27'_v16.py"
 assert `e27a' == 0
 assert `e27af' == 1
 assert `e27r' == 0
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 assert `e27b' == 0
 assert `e27bf' == 1
-display "ENV-27 PASS: a version 16 caller builds the saved page and the served app on this Stata"
+}
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "ENV-27 PASS: a version 16 caller builds the saved page and the served app on this Stata"
+else display as text "ENV-27 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // ENV-28: below the floor (stubbed) every route of both modes is refused
 // before anything is registered, written or served.
@@ -1054,10 +1078,13 @@ capture noisily dash kpi mean(mpg), name(k28)
 local e28_3 = _rc
 capture noisily dash build, saving("`f28'.html") replace nobrowser
 local e28_4 = _rc
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 capture noisily dash build, saving("`f28'.py") server replace
 local e28_5 = _rc
 capture noisily dash serve, port(5098) timeout(1) nobrowser
 local e28_6 = _rc
+}
 capture noisily dash clear
 local e28_7 = _rc
 quietly log close _e2x
@@ -1088,14 +1115,20 @@ capture erase "`f28'i.html"
 capture erase "`f28'.html"
 capture erase "`f28'.py"
 capture dash clear
-forvalues i = 1/7 {
+// The served application is suspended (25nov2026): routes 5 (dash build,
+// server) and 6 (dash serve) are run only under DASH_SERVED_TESTS=1.
+local e28routes "1 2 3 4 7"
+if "$DASH_SERVED_TESTS" == "1" local e28routes "1 2 3 4 5 6 7"
+foreach i of local e28routes {
     assert `e28_`i'' == 9
 }
 assert `"`reg28'"' == ""
 assert `e28files' == 0
-assert `e28n' == 7
+assert `e28n' == `: word count `e28routes''
 assert `e28srv' == 0
-display "ENV-28 PASS: below the floor every dash route, saved and served, stops first with r(9) and registers, writes and serves nothing"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "ENV-28 PASS: below the floor every dash route, saved and served, stops first with r(9) and registers, writes and serves nothing"
+else display as text "ENV-28 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // ENV-29: dash_setup's own guard, from its own named constant.
 quietly do "../dash_setup.ado"
@@ -1187,10 +1220,15 @@ foreach pkg in numpy pandas bokeh {
     local e31r_`pkg' = _rc
     capture noisily dash build, saving("`e31'_`pkg'.html") replace nobrowser
     local e31b_`pkg' = _rc
+    local e31s_`pkg' = .
+    local e31v_`pkg' = .
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     capture noisily dash build, saving("`e31'_`pkg'.py") server replace
     local e31s_`pkg' = _rc
     capture noisily dash serve, port(5932) timeout(1) nobrowser
     local e31v_`pkg' = _rc
+    }
     quietly log close e31l
     python: dep_block.stata_restored()
     local e31c_`pkg' "`rg_clean'"
@@ -1352,8 +1390,12 @@ python: dep_block.child_stub()
 local lg38 "`c(tmpdir)'dash_env38.log"
 capture erase "`lg38'"
 quietly log using "`lg38'", replace text name(e38l)
+local e38rc = .
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 capture noisily dash serve, port(5931) timeout(5) nobrowser
 local e38rc = _rc
+}
 quietly log close e38l
 python: dep_block.stata_restored()
 local e38c "`rg_clean'"
@@ -1383,12 +1425,16 @@ display "ENV-39 measured: rc `e39rc' said `e39said' clean `e39c'"
 
 // The asserts, in id order.
 foreach pkg in numpy pandas bokeh {
-    assert `e31i_`pkg'' == 198 & `e31r_`pkg'' == 198 & `e31b_`pkg'' == 198 & `e31s_`pkg'' == 198 & `e31v_`pkg'' == 198
+    assert `e31i_`pkg'' == 198 & `e31r_`pkg'' == 198 & `e31b_`pkg'' == 198
+    // The served application is suspended (25nov2026): its two routes are run only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" assert `e31s_`pkg'' == 198 & `e31v_`pkg'' == 198
     assert `e31w_`pkg'' == 0
     assert "`e31s1_`pkg''" == " 1 1 1 1 0 0"
     assert "`e31c_`pkg''" == "1"
 }
-display "ENV-31 PASS: with numpy, pandas or bokeh missing every route stops r(198) naming the package, the Python and dash_setup, writing and announcing nothing"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "ENV-31 PASS: with numpy, pandas or bokeh missing every route stops r(198) naming the package, the Python and dash_setup, writing and announcing nothing"
+else display as text "ENV-31 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 assert `e32rc' == 198 & `e32w' == 0
 assert "`e32s'" == " 1 1 1 0"
 assert "`e32c'" == "1"
@@ -1415,10 +1461,14 @@ display "ENV-36 PASS: numpy below dash_setup's minimum is one note per load and 
 assert `e37had' == 1 & `e37rc' == 0 & `e37said' == 1 & `e37left' == 0
 assert "`e37c'" == "1"
 display "ENV-37 PASS: dash clear prunes dash's temporary files with numpy missing"
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 assert `e38rc' == 198
 assert "`e38s'" == " 1 1 0"
 assert "`e38c'" == "1"
 display "ENV-38 PASS: dash serve's child lacking pandas ends r(198) with its one line naming dash_setup"
+}
+else display as text "ENV-38 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 assert `e39rc' == 0 & `e39said' == 1
 assert "`e39c'" == "1"
 display "ENV-39 PASS: dash clear clears the registry when no Python can start"

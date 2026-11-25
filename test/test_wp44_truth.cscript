@@ -293,6 +293,12 @@ def _q4401_docs(sp, dp, app):
         warnings.simplefilter("always")
         r = dr.DashRenderer(sp, dp)
         r.render()
+    # The served application is suspended (25nov2026): its document is
+    # built only under DASH_SERVED_TESTS=1; otherwise None stands for it.
+    import os as _sv_os
+    if _sv_os.environ.get("DASH_SERVED_TESTS") != "1":
+        return (list(r.figures.values()), None,
+                "\n".join(str(x.message) for x in w1), "")
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         dr.ServerAppBuilder(sp, dp).build(app)
@@ -413,7 +419,10 @@ def _q4401_check(sp, dp, app, svg, case):
     a, b, na, nb = _q4401_docs(sp, dp, app)
     Macro.setGlobal("q4401_tw", _q4401_tw(case, svg))
     Macro.setGlobal("q4401_s", _q4401_dash(a, case))
-    Macro.setGlobal("q4401_v", _q4401_dash(b, case))
+    # The served application is suspended (25nov2026): b is None unless
+    # DASH_SERVED_TESTS=1 built the served document.
+    if b is not None:
+        Macro.setGlobal("q4401_v", _q4401_dash(b, case))
     Macro.setGlobal("q4401_noted", "1" if "not implemented" in na + nb
                     else "0")
 end
@@ -454,7 +463,8 @@ program define _q4401_same
     args id label want
     _w44_expect `id' `"("${q4401_tw}" == "`want'")"' `"`label': twoway drew ${q4401_tw}, expected `want'"'
     _w44_expect `id' `"("${q4401_s}" == "`want'")"' `"`label': saved ${q4401_s}, twoway `want'"'
-    _w44_expect `id' `"("${q4401_v}" == "`want'")"' `"`label': served ${q4401_v}, twoway `want'"'
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_expect `id' `"("${q4401_v}" == "`want'")"' `"`label': served ${q4401_v}, twoway `want'"'
     _w44_expect `id' "(${q4401_noted} == 0)" `"`label': a not-implemented note was printed"'
 end
 
@@ -471,20 +481,28 @@ if inlist("`only'", "", "S01") & `: list posof "S01" in w44_run' {
     // upright in twoway and in both modes, with no note.
     _q4401_reg "`q01'" 1 "orient:Y" auto scatter mpg weight, ytitle("Y", orientation(horizontal))
     _q4401_same Q4401-1 "orientation(horizontal)" "0"
-    _w44_done Q4401-1 "orientation(horizontal): twoway ${q4401_tw}, saved ${q4401_s}, served ${q4401_v}"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_done Q4401-1 "orientation(horizontal): twoway ${q4401_tw}, saved ${q4401_s}, served ${q4401_v}"
+    else _w44_done Q4401-1 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // Q4401-2: a boxed y title, left and on axis 2: twoway frames it;
     // dash draws it as a side-panel Label beside its axis, reading
     // upward, with no note.
     _q4401_reg "`q01'" 2 "box:Y" auto scatter mpg weight, ytitle("Y", box)
     _w44_expect Q4401-2 `"("${q4401_tw}" == "box")"' "left: twoway drew no box"
-    _w44_expect Q4401-2 `"("${q4401_s}" == "box left 90" & "${q4401_v}" == "box left 90")"' "left: saved ${q4401_s}, served ${q4401_v}"
+    _w44_expect Q4401-2 `"("${q4401_s}" == "box left 90")"' "left: saved ${q4401_s}, served ${q4401_v}"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_expect Q4401-2 `"("${q4401_v}" == "box left 90")"' "left: saved ${q4401_s}, served ${q4401_v}"
     _w44_expect Q4401-2 "(${q4401_noted} == 0)" "left: a note was printed"
     _q4401_reg "`q01'" 3 "box:Y" auto (scatter mpg weight) (scatter price weight, yaxis(2)), ytitle("Y", box axis(2))
     _w44_expect Q4401-2 `"("${q4401_tw}" == "box")"' "axis 2: twoway drew no box"
-    _w44_expect Q4401-2 `"("${q4401_s}" == "box right 90" & "${q4401_v}" == "box right 90")"' "axis 2: saved ${q4401_s}, served ${q4401_v}"
+    _w44_expect Q4401-2 `"("${q4401_s}" == "box right 90")"' "axis 2: saved ${q4401_s}, served ${q4401_v}"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_expect Q4401-2 `"("${q4401_v}" == "box right 90")"' "axis 2: saved ${q4401_s}, served ${q4401_v}"
     _w44_expect Q4401-2 "(${q4401_noted} == 0)" "axis 2: a note was printed"
-    _w44_done Q4401-2 "boxed y titles drawn left and on axis 2"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_done Q4401-2 "boxed y titles drawn left and on axis 2"
+    else _w44_done Q4401-2 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     capture graph drop _all
     dash clear
@@ -506,12 +524,16 @@ if inlist("`only'", "", "S01") & `: list posof "S01" in w44_run' {
     _q4401_same Q4401-3 "yaxis(2)" "90"
     _q4401_reg "`q01'" 5 "right:Mileage (mpg)" auto scatter mpg weight, scheme(economist)
     _q4401_same Q4401-3 "economist" "90"
-    _w44_done Q4401-3 "right-hand y titles read upward (yaxis(2), economist)"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_done Q4401-3 "right-hand y titles read upward (yaxis(2), economist)"
+    else _w44_done Q4401-3 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // Q4401-4: orientation(horizontal) on the axis-2 title wins.
     _q4401_reg "`q01'" 6 "right:P" auto (scatter mpg weight) (scatter price weight, yaxis(2)), ytitle("P", axis(2) orientation(horizontal))
     _q4401_same Q4401-4 "axis(2) orientation(horizontal)" "0"
-    _w44_done Q4401-4 "the axis-2 title's orientation(horizontal) is drawn upright"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_done Q4401-4 "the axis-2 title's orientation(horizontal) is drawn upright"
+    else _w44_done Q4401-4 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     capture graph drop _all
     dash clear
@@ -556,7 +578,9 @@ if inlist("`only'", "", "S01") & `: list posof "S01" in w44_run' {
     local ++i
     _q4401_reg "`q01'" `i' "lines" auto scatter mpg weight, title(A) title(B, suffix)
     _q4401_same Q4401-5 "title suffix" "one"
-    _w44_done Q4401-5 "axis-title copies on two lines; title() on one"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_done Q4401-5 "axis-title copies on two lines; title() on one"
+    else _w44_done Q4401-5 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     capture graph drop _all
     dash clear
@@ -582,12 +606,16 @@ if inlist("`only'", "", "S01") & `: list posof "S01" in w44_run' {
     _q4401_same Q4401-6 "E13" "Weight (lbs.)..."
     _q4401_reg "`q01'" 43 "xt:Weight (lbs.)..." auto (scatter mpg weight) (scatter mpg length, yaxis(2)) (scatter price weight, yaxis(2)),
     _q4401_same Q4401-6 "C04" "Weight (lbs.)..."
-    _w44_done Q4401-6 "the ... x title of E12, E13 and C04"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_done Q4401-6 "the ... x title of E12, E13 and C04"
+    else _w44_done Q4401-6 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // Q4401-7: an upright layer beside a turned one on y axis 2 (HZ-28).
     _q4401_reg "`q01'" 44 "xt:Weight (lbs.)..." auto (scatter mpg weight) (rcap mpg turn weight, horizontal yaxis(2)),
     _q4401_same Q4401-7 "HZ-28" "Weight (lbs.)..."
-    _w44_done Q4401-7 "the ... x title beside a turned layer"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_done Q4401-7 "the ... x title beside a turned layer"
+    else _w44_done Q4401-7 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     capture graph drop _all
     dash clear
@@ -755,7 +783,10 @@ def _q4402_check(sp, dp, app, svg, case):
     a, b, _na, _nb = _q4401_docs(sp, dp, app)
     Macro.setGlobal("q4402_tw", _q4402_tw(case, svg))
     Macro.setGlobal("q4402_s", _q4402_dash(a, case))
-    Macro.setGlobal("q4402_v", _q4402_dash(b, case))
+    # The served application is suspended (25nov2026): b is None unless
+    # DASH_SERVED_TESTS=1 built the served document.
+    if b is not None:
+        Macro.setGlobal("q4402_v", _q4402_dash(b, case))
 end
 
 capture program drop _q4402_reg
@@ -783,7 +814,8 @@ program define _q4402_same
     version 19
     args id label
     _w44_expect `id' `"("${q4402_s}" == "${q4402_tw}")"' `"`label': saved ${q4402_s}, twoway ${q4402_tw}"'
-    _w44_expect `id' `"("${q4402_v}" == "${q4402_tw}")"' `"`label': served ${q4402_v}, twoway ${q4402_tw}"'
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_expect `id' `"("${q4402_v}" == "${q4402_tw}")"' `"`label': served ${q4402_v}, twoway ${q4402_tw}"'
 end
 
 * ==== S02 AX-5: custom ticks styled alone ====
@@ -802,12 +834,15 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w44_run' {
     // gridline, as twoway draws them, saved and served.
     _q4402_reg "`q02'" 1 "ycol:x" scatter mpg weight, ylabel(25 "x", add custom labcolor(red) labsize(large))
     _w44_expect Q4402-1 `"("${q4402_s}" == "#ff0000")"' `"add custom labcolor(red): saved ${q4402_s} (D73: every label), twoway ${q4402_tw}"'
-    _w44_expect Q4402-1 `"("${q4402_v}" == "#ff0000")"' `"add custom labcolor(red): served ${q4402_v} (D73: every label), twoway ${q4402_tw}"'
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_expect Q4402-1 `"("${q4402_v}" == "#ff0000")"' `"add custom labcolor(red): served ${q4402_v} (D73: every label), twoway ${q4402_tw}"'
     _q4402_reg "`q02'" 2 "ygrid" scatter mpg weight, ylabel(25, add custom labcolor(red) grid glcolor(red))
     _q4402_same Q4402-1 "add custom glcolor(red): the gridlines"
     _q4402_reg "`q02'" 3 "ygrid" scatter mpg weight, ylabel(, custom grid glcolor(red))
     _q4402_same Q4402-1 "custom grid glcolor(red): the gridlines"
-    _w44_done Q4402-1 "add custom styles every label (D73) and its grid edits change nothing"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_done Q4402-1 "add custom styles every label (D73) and its grid edits change nothing"
+    else _w44_done Q4402-1 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     capture graph drop _all
     dash clear
@@ -836,7 +871,9 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w44_run' {
             _q4402_same Q4402-3 "`o'(, grid) under `sch'"
         }
     }
-    _w44_done Q4402-3 "tick-option gridlines take the major grid's look"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_done Q4402-3 "tick-option gridlines take the major grid's look"
+    else _w44_done Q4402-3 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     capture graph drop _all
     dash clear
@@ -868,7 +905,9 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w44_run' {
         _q4402_reg "`q02'" `k' "ygrid" scatter mpg weight, ylabel(, `o') scheme(s2color)
         _q4402_same Q4402-4 "ylabel(, `o')"
     }
-    _w44_done Q4402-4 "showlabels, noshowlabels, pgmgrid and nopgmgrid drawn as twoway draws them"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_done Q4402-4 "showlabels, noshowlabels, pgmgrid and nopgmgrid drawn as twoway draws them"
+    else _w44_done Q4402-4 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     capture graph drop _all
     dash clear
@@ -909,7 +948,9 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w44_run' {
         _q4402_reg "`q02'" `k' "gxext" scatter mpg weight, ylabel(, `o')
         _q4402_same Q4402-5 "ylabel(, `o'): the gridlines' ends"
     }
-    _w44_done Q4402-5 "the axis style names and nogextend drawn as twoway draws them"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_done Q4402-5 "the axis style names and nogextend drawn as twoway draws them"
+    else _w44_done Q4402-5 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     capture graph drop _all
     dash clear
@@ -935,7 +976,9 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w44_run' {
         _q4402_reg "`q02'" `k' "ytext:`L'" scatter mpg weight, ylabel(`L', format(`f'))
         _q4402_same Q4402-6 "ylabel(, format(`f'))"
     }
-    _w44_done Q4402-6 "the hexadecimal, IEEE-byte and string axis formats written as twoway writes them"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_done Q4402-6 "the hexadecimal, IEEE-byte and string axis formats written as twoway writes them"
+    else _w44_done Q4402-6 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // Q4402-9: xtick() beside xmtick() draws its positions as long as the
     // labelled ticks and the xmtick() ones shorter, as twoway draws them,
@@ -943,7 +986,9 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w44_run' {
     local ++k
     _q4402_reg "`q02'" `k' "xlens" scatter mpg weight, xtick(2500 4500) xmtick(3500)
     _q4402_same Q4402-9 "xtick(2500 4500) xmtick(3500)"
-    _w44_done Q4402-9 "xtick() and xmtick() drawn at their own lengths"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_done Q4402-9 "xtick() and xmtick() drawn at their own lengths"
+    else _w44_done Q4402-9 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     capture graph drop _all
     dash clear
@@ -1057,7 +1102,10 @@ def _q4403_check(sp, dp, app, svg, case):
     a, b, _na, _nb = _q4401_docs(sp, dp, app)
     Macro.setGlobal("q4403_tw", _q4403_tw(case, svg))
     Macro.setGlobal("q4403_s", _q4403_dash(a, case))
-    Macro.setGlobal("q4403_v", _q4403_dash(b, case))
+    # The served application is suspended (25nov2026): b is None unless
+    # DASH_SERVED_TESTS=1 built the served document.
+    if b is not None:
+        Macro.setGlobal("q4403_v", _q4403_dash(b, case))
 end
 
 capture program drop _q4403_reg
@@ -1102,12 +1150,17 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w44_run' {
         _q4403_reg "`q03'" `L'2 `case' - scatter mpg weight, `L'scale(off fill)
         _w44_expect Q4403-1 `"("${q4403_tw}" == "`plain'")"' `"`L'scale(off fill): twoway's edge ${q4403_tw}, the plain graph's `plain'"'
         _w44_expect Q4403-1 `"("${q4403_s}" == "kept")"' `"`L'scale(off fill): saved ${q4403_s}"'
-        _w44_expect Q4403-1 `"("${q4403_v}" == "kept")"' `"`L'scale(off fill): served ${q4403_v}"'
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" _w44_expect Q4403-1 `"("${q4403_v}" == "kept")"' `"`L'scale(off fill): served ${q4403_v}"'
         _q4403_reg "`q03'" `L'3 `case' - scatter mpg weight, `L'scale(off)
         _w44_expect Q4403-1 `"("${q4403_tw}" != "`plain'")"' `"`L'scale(off): twoway's edge ${q4403_tw} moves"'
-        _w44_expect Q4403-1 `"("${q4403_s}" == "hidden" & "${q4403_v}" == "hidden")"' `"`L'scale(off): saved ${q4403_s}, served ${q4403_v}"'
+        _w44_expect Q4403-1 `"("${q4403_s}" == "hidden")"' `"`L'scale(off): saved ${q4403_s}, served ${q4403_v}"'
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" _w44_expect Q4403-1 `"("${q4403_v}" == "hidden")"' `"`L'scale(off): saved ${q4403_s}, served ${q4403_v}"'
     }
-    _w44_done Q4403-1 "off fill keeps the axis's space; off alone takes it"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_done Q4403-1 "off fill keeps the axis's space; off alone takes it"
+    else _w44_done Q4403-1 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     capture graph drop _all
     dash clear
@@ -1133,9 +1186,13 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w44_run' {
         local ++k
         gettoken case opt : c
         _q4403_reg "`q03'" `k' `case' - scatter mpg weight, `opt' scheme(stcolor)
-        _w44_expect Q4403-5 `"("${q4403_s}" == "${q4403_tw}" & "${q4403_v}" == "${q4403_tw}")"' `"`opt' `case': twoway ${q4403_tw}, saved ${q4403_s}, served ${q4403_v}"'
+        _w44_expect Q4403-5 `"("${q4403_s}" == "${q4403_tw}")"' `"`opt' `case': twoway ${q4403_tw}, saved ${q4403_s}, served ${q4403_v}"'
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" _w44_expect Q4403-5 `"("${q4403_v}" == "${q4403_tw}")"' `"`opt' `case': twoway ${q4403_tw}, saved ${q4403_s}, served ${q4403_v}"'
     }
-    _w44_done Q4403-5 "scale style() reads Stata's axis style file as twoway does"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_done Q4403-5 "scale style() reads Stata's axis style file as twoway does"
+    else _w44_done Q4403-5 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     capture graph drop _all
     dash clear
@@ -1157,10 +1214,16 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w44_run' {
     // drew 5 10 15), and a log axis over positive values keeps its ticks,
     // saved and served.  twoway's degenerate picture is documented (A-5).
     _q4403_reg "`q03'" 1 yticks "generate z = mpg - 25" scatter z weight, yscale(log)
-    _w44_expect Q4403-7 `"("${q4403_s}" == "${q4403_tw}" & "${q4403_v}" == "${q4403_tw}")"' `"scatter z weight, yscale(log): twoway ${q4403_tw}, saved ${q4403_s}, served ${q4403_v}"'
+    _w44_expect Q4403-7 `"("${q4403_s}" == "${q4403_tw}")"' `"scatter z weight, yscale(log): twoway ${q4403_tw}, saved ${q4403_s}, served ${q4403_v}"'
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_expect Q4403-7 `"("${q4403_v}" == "${q4403_tw}")"' `"scatter z weight, yscale(log): twoway ${q4403_tw}, saved ${q4403_s}, served ${q4403_v}"'
     _q4403_reg "`q03'" 2 yticks - scatter mpg weight, yscale(log)
-    _w44_expect Q4403-7 `"("${q4403_s}" == "${q4403_tw}" & "${q4403_v}" == "${q4403_tw}")"' `"scatter mpg weight, yscale(log): twoway ${q4403_tw}, saved ${q4403_s}, served ${q4403_v}"'
-    _w44_done Q4403-7 "a log axis is ticked over every finite value, as twoway ticks it"
+    _w44_expect Q4403-7 `"("${q4403_s}" == "${q4403_tw}")"' `"scatter mpg weight, yscale(log): twoway ${q4403_tw}, saved ${q4403_s}, served ${q4403_v}"'
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_expect Q4403-7 `"("${q4403_v}" == "${q4403_tw}")"' `"scatter mpg weight, yscale(log): twoway ${q4403_tw}, saved ${q4403_s}, served ${q4403_v}"'
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_done Q4403-7 "a log axis is ticked over every finite value, as twoway ticks it"
+    else _w44_done Q4403-7 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     capture graph drop _all
     dash clear
@@ -1181,11 +1244,19 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w44_run' {
     // range's end (B04 on x, b2 on y), as twoway ticks them over the
     // data, saved and served (34-03's range rule; pinned by WP-44 MS-14).
     _q4403_reg "`q03'" 1 xticks - scatter mpg weight, xscale(range(1000)) xscale(log)
-    _w44_expect Q4403-8 `"("${q4403_s}" == "${q4403_tw}" & "${q4403_v}" == "${q4403_tw}")"' `"xscale(range(1000)) xscale(log): twoway ${q4403_tw}, saved ${q4403_s}, served ${q4403_v}"'
-    _w44_done Q4403-8 "xscale(range()) on a log axis adds no end tick"
+    _w44_expect Q4403-8 `"("${q4403_s}" == "${q4403_tw}")"' `"xscale(range(1000)) xscale(log): twoway ${q4403_tw}, saved ${q4403_s}, served ${q4403_v}"'
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_expect Q4403-8 `"("${q4403_v}" == "${q4403_tw}")"' `"xscale(range(1000)) xscale(log): twoway ${q4403_tw}, saved ${q4403_s}, served ${q4403_v}"'
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_done Q4403-8 "xscale(range()) on a log axis adds no end tick"
+    else _w44_done Q4403-8 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     _q4403_reg "`q03'" 2 yticks - scatter weight mpg, yscale(log range(1000 20000))
-    _w44_expect Q4403-9 `"("${q4403_s}" == "${q4403_tw}" & "${q4403_v}" == "${q4403_tw}")"' `"yscale(log range(1000 20000)): twoway ${q4403_tw}, saved ${q4403_s}, served ${q4403_v}"'
-    _w44_done Q4403-9 "yscale(log range()) adds no end tick"
+    _w44_expect Q4403-9 `"("${q4403_s}" == "${q4403_tw}")"' `"yscale(log range(1000 20000)): twoway ${q4403_tw}, saved ${q4403_s}, served ${q4403_v}"'
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_expect Q4403-9 `"("${q4403_v}" == "${q4403_tw}")"' `"yscale(log range(1000 20000)): twoway ${q4403_tw}, saved ${q4403_s}, served ${q4403_v}"'
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_done Q4403-9 "yscale(log range()) adds no end tick"
+    else _w44_done Q4403-9 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     capture graph drop _all
     dash clear
@@ -1207,11 +1278,19 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w44_run' {
     // top, and 1.e+300 alone on a log axis, saved and served.  (The span
     // refusal is Q4403-12, in test_option_validation.cscript.)
     _q4403_reg "`q03'" 1 ylabtext - scatter mpg weight if price < 0, xlabel(#5) ylabel(minmax)
-    _w44_expect Q4403-10 `"("${q4403_s}" == "${q4403_tw}" & "${q4403_v}" == "${q4403_tw}")"' `"ylabel(minmax), no row: twoway ${q4403_tw}, saved ${q4403_s}, served ${q4403_v}"'
-    _w44_done Q4403-10 "minmax on an empty scale writes twoway's two labels"
+    _w44_expect Q4403-10 `"("${q4403_s}" == "${q4403_tw}")"' `"ylabel(minmax), no row: twoway ${q4403_tw}, saved ${q4403_s}, served ${q4403_v}"'
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_expect Q4403-10 `"("${q4403_v}" == "${q4403_tw}")"' `"ylabel(minmax), no row: twoway ${q4403_tw}, saved ${q4403_s}, served ${q4403_v}"'
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_done Q4403-10 "minmax on an empty scale writes twoway's two labels"
+    else _w44_done Q4403-10 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     _q4403_reg "`q03'" 2 ylabtext - scatter mpg weight if price < 0, xlabel(#5) ylabel(minmax) yscale(log)
-    _w44_expect Q4403-11 `"("${q4403_s}" == "${q4403_tw}" & "${q4403_v}" == "${q4403_tw}")"' `"ylabel(minmax) yscale(log), no row: twoway ${q4403_tw}, saved ${q4403_s}, served ${q4403_v}"'
-    _w44_done Q4403-11 "minmax on an empty log scale writes twoway's label"
+    _w44_expect Q4403-11 `"("${q4403_s}" == "${q4403_tw}")"' `"ylabel(minmax) yscale(log), no row: twoway ${q4403_tw}, saved ${q4403_s}, served ${q4403_v}"'
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_expect Q4403-11 `"("${q4403_v}" == "${q4403_tw}")"' `"ylabel(minmax) yscale(log), no row: twoway ${q4403_tw}, saved ${q4403_s}, served ${q4403_v}"'
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_done Q4403-11 "minmax on an empty log scale writes twoway's label"
+    else _w44_done Q4403-11 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     capture graph drop _all
     dash clear
@@ -1240,10 +1319,16 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w44_run' {
     // rows (WP-44 AX-19; axis_rows_truth.json), saved and served -- the
     // export asking Stata over the same rows.
     _q4403_reg "`q03'" 1 xticks _q4403_cut scatter mpg weight,
-    _w44_expect Q4403-13 `"("${q4403_s}" == "${q4403_tw}" & "${q4403_v}" == "${q4403_tw}")"' `"scatter mpg weight, mpg on 20 rows: twoway x ${q4403_tw}, saved ${q4403_s}, served ${q4403_v}"'
+    _w44_expect Q4403-13 `"("${q4403_s}" == "${q4403_tw}")"' `"scatter mpg weight, mpg on 20 rows: twoway x ${q4403_tw}, saved ${q4403_s}, served ${q4403_v}"'
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_expect Q4403-13 `"("${q4403_v}" == "${q4403_tw}")"' `"scatter mpg weight, mpg on 20 rows: twoway x ${q4403_tw}, saved ${q4403_s}, served ${q4403_v}"'
     _q4403_reg "`q03'" 2 yticks _q4403_cut line weight mpg,
-    _w44_expect Q4403-13 `"("${q4403_s}" == "${q4403_tw}" & "${q4403_v}" == "${q4403_tw}")"' `"line weight mpg, mpg on 20 rows: twoway y ${q4403_tw}, saved ${q4403_s}, served ${q4403_v}"'
-    _w44_done Q4403-13 "each variable is read over the layer's own rows"
+    _w44_expect Q4403-13 `"("${q4403_s}" == "${q4403_tw}")"' `"line weight mpg, mpg on 20 rows: twoway y ${q4403_tw}, saved ${q4403_s}, served ${q4403_v}"'
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_expect Q4403-13 `"("${q4403_v}" == "${q4403_tw}")"' `"line weight mpg, mpg on 20 rows: twoway y ${q4403_tw}, saved ${q4403_s}, served ${q4403_v}"'
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_done Q4403-13 "each variable is read over the layer's own rows"
+    else _w44_done Q4403-13 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     capture graph drop _all
     dash clear
@@ -1274,6 +1359,13 @@ def _q4404_docs(sp, dp, app):
         warnings.simplefilter("ignore")
         r = dr.DashRenderer(sp, dp)
         r.render()
+    # The served application is suspended (25nov2026): its document is
+    # built only under DASH_SERVED_TESTS=1; otherwise None stands for it.
+    import os as _sv_os
+    if _sv_os.environ.get("DASH_SERVED_TESTS") != "1":
+        return list(r.figures.values()), None
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
         dr.ServerAppBuilder(sp, dp).build(app)
     with open(app, encoding="utf-8") as fh:
         src = fh.read()
@@ -1319,7 +1411,10 @@ def _q4404_draw(sp, dp, app, key, which):
     from sfi import Macro
     a, b = _q4404_docs(sp, dp, app)
     Macro.setGlobal("q4404_got_s", _q4404_axis(a[0], which))
-    Macro.setGlobal("q4404_got_v", _q4404_axis(b[0], which))
+    # The served application is suspended (25nov2026): b is None unless
+    # DASH_SERVED_TESTS=1 built the served document.
+    if b is not None:
+        Macro.setGlobal("q4404_got_v", _q4404_axis(b[0], which))
     with open(os.path.join("fixtures", "date_axis_rule_truth.json"),
               encoding="utf-8") as fh:
         row = json.load(fh)[key]
@@ -1373,10 +1468,14 @@ if inlist("`only'", "", "S04") & `: list posof "S04" in w44_run' {
         gettoken which c : c
         _q4404_reg "`q4d'" 1`k' `key' `which' `c'
         foreach m in s v {
+            // The served application is suspended (25nov2026): the served mode runs only under DASH_SERVED_TESTS=1.
+            if "`m'" == "v" & "$DASH_SERVED_TESTS" != "1" continue
             _w44_expect Q4404-1 `"("${q4404_got_`m'}" == "${q4404_want}")"' "`key' `m': ${q4404_got_`m'}, twoway ${q4404_want}"
         }
     }
-    _w44_done Q4404-1 "kdensity of a date is labelled with its numbers, as twoway labels it, saved and served"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_done Q4404-1 "kdensity of a date is labelled with its numbers, as twoway labels it, saved and served"
+    else _w44_done Q4404-1 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // ------------------------------------------------------------
     // Q4404-2: a fit or an immediate type that gives the axis its format
@@ -1402,10 +1501,14 @@ if inlist("`only'", "", "S04") & `: list posof "S04" in w44_run' {
         gettoken which c : c
         _q4404_reg "`q4d'" 2`k' `key' `which' `c'
         foreach m in s v {
+            // The served application is suspended (25nov2026): the served mode runs only under DASH_SERVED_TESTS=1.
+            if "`m'" == "v" & "$DASH_SERVED_TESTS" != "1" continue
             _w44_expect Q4404-2 `"("${q4404_got_`m'}" == "${q4404_want}")"' "`key' `m': ${q4404_got_`m'}, twoway ${q4404_want}"
         }
     }
-    _w44_done Q4404-2 "the layer an axis takes its format from decides dates or numbers, as twoway, saved and served"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_done Q4404-2 "the layer an axis takes its format from decides dates or numbers, as twoway, saved and served"
+    else _w44_done Q4404-2 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // ------------------------------------------------------------
     // Q4404-3: xscale(log)/yscale(log) on a date axis draw a log axis
@@ -1426,6 +1529,8 @@ if inlist("`only'", "", "S04") & `: list posof "S04" in w44_run' {
         gettoken which c : c
         _q4404_reg "`q4d'" 3`k' `key' `which' `c'
         foreach m in s v {
+            // The served application is suspended (25nov2026): the served mode runs only under DASH_SERVED_TESTS=1.
+            if "`m'" == "v" & "$DASH_SERVED_TESTS" != "1" continue
             _w44_expect Q4404-3 `"("${q4404_got_`m'}" == "${q4404_want}")"' "`key' `m': ${q4404_got_`m'}, twoway ${q4404_want}"
         }
     }
@@ -1433,7 +1538,9 @@ if inlist("`only'", "", "S04") & `: list posof "S04" in w44_run' {
     capture noisily dash line close date, xscale(log)
     local q3rc = _rc
     _w44_expect Q4404-3 "(`q3rc' == 0)" "dash line close date, xscale(log) rc `q3rc'"
-    _w44_done Q4404-3 "log date axes are drawn with twoway's date labels, saved and served"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_done Q4404-3 "log date axes are drawn with twoway's date labels, saved and served"
+    else _w44_done Q4404-3 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     drop m
 
     dash clear
@@ -1477,10 +1584,14 @@ if inlist("`only'", "", "S04") & `: list posof "S04" in w44_run' {
         quietly gen y = _n
         _q4404_reg "`q4d'" 4`k' `key' x scatter y `var',
         foreach m in s v {
+            // The served application is suspended (25nov2026): the served mode runs only under DASH_SERVED_TESTS=1.
+            if "`m'" == "v" & "$DASH_SERVED_TESTS" != "1" continue
             _w44_expect Q4404-4 `"("${q4404_got_`m'}" == "${q4404_want}")"' "`key' `m': ${q4404_got_`m'}, twoway ${q4404_want}"
         }
     }
-    _w44_done Q4404-4 "%tC axes are ticked and labelled as twoway's, to the second, saved and served"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_done Q4404-4 "%tC axes are ticked and labelled as twoway's, to the second, saved and served"
+    else _w44_done Q4404-4 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     dash clear
     capture graph drop _all
@@ -1609,10 +1720,16 @@ if inlist("`only'", "", "S04") & `: list posof "S04" in w44_run' {
     // (1-8: 0(2)8), as twoway ticks them (yxview.class minmax_range;
     // axis_rows_truth.json ax20_n_three), saved and served.
     _q4403_reg "`q04'" 1 xticks _q4404_bars bar mpg t, baroffset(3)
-    _w44_expect Q4404-6 `"("${q4403_s}" == "${q4403_tw}" & "${q4403_v}" == "${q4403_tw}")"' `"bar mpg t, baroffset(3): twoway ${q4403_tw}, saved ${q4403_s}, served ${q4403_v}"'
+    _w44_expect Q4404-6 `"("${q4403_s}" == "${q4403_tw}")"' `"bar mpg t, baroffset(3): twoway ${q4403_tw}, saved ${q4403_s}, served ${q4403_v}"'
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_expect Q4404-6 `"("${q4403_v}" == "${q4403_tw}")"' `"bar mpg t, baroffset(3): twoway ${q4403_tw}, saved ${q4403_s}, served ${q4403_v}"'
     _q4403_reg "`q04'" 2 xticks _q4404_bars rbar mpg price t, baroffset(-2)
-    _w44_expect Q4404-6 `"("${q4403_s}" == "${q4403_tw}" & "${q4403_v}" == "${q4403_tw}")"' `"rbar mpg price t, baroffset(-2): twoway ${q4403_tw}, saved ${q4403_s}, served ${q4403_v}"'
-    _w44_done Q4404-6 "a baroffset() bar is ticked over its x"
+    _w44_expect Q4404-6 `"("${q4403_s}" == "${q4403_tw}")"' `"rbar mpg price t, baroffset(-2): twoway ${q4403_tw}, saved ${q4403_s}, served ${q4403_v}"'
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_expect Q4404-6 `"("${q4403_v}" == "${q4403_tw}")"' `"rbar mpg price t, baroffset(-2): twoway ${q4403_tw}, saved ${q4403_s}, served ${q4403_v}"'
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_done Q4404-6 "a baroffset() bar is ticked over its x"
+    else _w44_done Q4404-6 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     capture graph drop _all
     dash clear
@@ -1643,17 +1760,24 @@ def _q4405_read(sp, dp, app):
         warnings.simplefilter("ignore")
         r = dr.DashRenderer(sp, dp)
         r.render()
-        dr.ServerAppBuilder(sp, dp).build(app)
-        with open(app, encoding="utf-8") as fh:
-            src = fh.read()
-        attach = "if __name__ != '__main__':\n    make_document(curdoc())"
-        ns = dict(__name__="dash_q4405_app")
-        exec(compile(src.replace(attach, "pass"), "dash_q4405_app.py",
-                     "exec"), ns)
-        doc = Document()
-        ns["make_document"](doc)
-    for models, sfx in ((list(r._last_layout_root.references()), "s"),
-                        (list(doc.models), "v")):
+    modes = [(list(r._last_layout_root.references()), "s")]
+    # The served application is suspended (25nov2026): its document is
+    # built and read only under DASH_SERVED_TESTS=1.
+    import os as _sv_os
+    if _sv_os.environ.get("DASH_SERVED_TESTS") == "1":
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            dr.ServerAppBuilder(sp, dp).build(app)
+            with open(app, encoding="utf-8") as fh:
+                src = fh.read()
+            attach = "if __name__ != '__main__':\n    make_document(curdoc())"
+            ns = dict(__name__="dash_q4405_app")
+            exec(compile(src.replace(attach, "pass"), "dash_q4405_app.py",
+                         "exec"), ns)
+            doc = Document()
+            ns["make_document"](doc)
+        modes.append((list(doc.models), "v"))
+    for models, sfx in modes:
         grids = [m for m in models if isinstance(m, Grid)
                  and m.grid_line_color is not None]
         Macro.setGlobal("q4405_y" + sfx,
@@ -1712,10 +1836,15 @@ if inlist("`only'", "", "S05") & `: list posof "S05" in w44_run' {
         local tw = (${q4405_t`d'} > 0)
         _q4405_reg "`q05d'" `c'`comma' name(q05d)
         local gs = (${q4405_`d's} > 0)
-        local gv = (${q4405_`d'v} > 0)
-        _w44_expect Q4405-1 "(`tw' == `w' & `gs' == `w' & `gv' == `w')" `"`c': `d' grid twoway `tw' (want `w'), dash saved `gs', served `gv'"'
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" local gv = (${q4405_`d'v} > 0)
+        _w44_expect Q4405-1 "(`tw' == `w' & `gs' == `w')" `"`c': `d' grid twoway `tw' (want `w'), dash saved `gs', served `gv'"'
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" _w44_expect Q4405-1 "(`gv' == `w')" `"`c': `d' grid twoway `tw' (want `w'), dash saved `gs', served `gv'"'
     }
-    _w44_done Q4405-1 "a lone second or third axis draws no gridline, as twoway draws it; grid asked for and axis 1 keep theirs, saved and served"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w44_done Q4405-1 "a lone second or third axis draws no gridline, as twoway draws it; grid asked for and axis 1 keep theirs, saved and served"
+    else _w44_done Q4405-1 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     capture graph drop _all
     capture dash clear

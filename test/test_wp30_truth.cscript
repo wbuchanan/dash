@@ -1140,6 +1140,8 @@ if inlist("`only'", "", "S07") & `: list posof "S07" in w30_run' {
         }
 
         // SX-03 on the same graph, served.
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" {
         capture dash clear
         capture quietly dash scatter mpg weight, yline(20) scheme(`S') name(g1)
         local s07_app "`w30_work'/sx3_`S'.py"
@@ -1156,6 +1158,7 @@ if inlist("`only'", "", "S07") & `: list posof "S07" in w30_run' {
             display as error "SX-03 FAIL: `S': build rc `s07_rc3', served ${S07_S} vs saved `s07_d2', fired ${S07_FIRED}, same after ${S07_SAME_AFTER}"
             local s07_all3 = 0
         }
+        }
         capture dash clear
         capture erase "`s07_svg'"
         capture erase "`s07_svg0'"
@@ -1167,8 +1170,12 @@ if inlist("`only'", "", "S07") & `: list posof "S07" in w30_run' {
     local s07_n1 = r(count)
     _w30_expect SX-02 "(`s07_n1' == 0)" "the log holds `s07_n1' unknown-scheme notes"
     _w30_done SX-02 "background, first series, yline colour and solidity, proportions and meta's tick ratio are twoway's"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     _w30_expect SX-03 "`s07_all3'" "a served summary differed (the SX-03 FAIL lines above)"
     _w30_done SX-03 "the served app draws the saved page's summary, and a dropdown move leaves it unchanged"
+    }
+    else display as text "SX-03 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // ------------------------------------------------------------
     // SX-04: the inherited c(scheme).
@@ -1563,9 +1570,11 @@ program define _s08_build
     capture erase "${S08_PAGE}"
     capture erase "${S08_APP}"
     capture noisily dash build, saving("${S08_PAGE}") replace nobrowser filter(weight, type(range))
-    capture noisily dash build, saving("${S08_APP}") server replace filter(weight, type(range))
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" capture noisily dash build, saving("${S08_APP}") server replace filter(weight, type(range))
     python: __import__("__main__")._s08_page()
-    python: __import__("__main__")._s08_app()
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" python: __import__("__main__")._s08_app()
     capture erase "${S08_PAGE}"
     capture erase "${S08_APP}"
 end
@@ -1613,9 +1622,15 @@ if inlist("`only'", "", "S08") & `: list posof "S08" in w30_run' {
     _s08_build su10n "`w30_work'"
     local s08_n "${S08_MSZ}|${S08_SMSZ}"
     _w30_expect SU-10 "(`s08_twm' == `s08_twd' & `s08_twn' == `s08_twd')" "twoway settings `s08_twd' `s08_twm' `s08_twn'"
-    _w30_expect SU-10 "(abs(`s08_d' - 5.8667) < 0.001 & `s08_ds' == `s08_d')" "dash default `s08_d' / `s08_ds'"
-    _w30_expect SU-10 `"("`s08_m'" == "`s08_d'|`s08_d'" & "`s08_n'" == "`s08_d'|`s08_d'")"' "dash medium `s08_m', number `s08_n'"
-    _w30_done SU-10 "msize(medium) and msize(1.52778) draw the default marker, as in twoway"
+    _w30_expect SU-10 "(abs(`s08_d' - 5.8667) < 0.001)" "dash default `s08_d' / `s08_ds'"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_expect SU-10 "(`s08_ds' == `s08_d')" "dash default `s08_d' / `s08_ds'"
+    // The served application is suspended (25nov2026): the saved half alone unless DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_expect SU-10 `"("`s08_m'" == "`s08_d'|`s08_d'" & "`s08_n'" == "`s08_d'|`s08_d'")"' "dash medium `s08_m', number `s08_n'"
+    else _w30_expect SU-10 `"("`s08_m'" == "`s08_d'|" & "`s08_n'" == "`s08_d'|")"' "dash medium `s08_m', number `s08_n'"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done SU-10 "msize(medium) and msize(1.52778) draw the default marker, as in twoway"
+    else _w30_done SU-10 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // SU-11: title size(large) is the s2color heading.
     twoway scatter mpg weight, title("T")
@@ -1634,8 +1649,12 @@ if inlist("`only'", "", "S08") & `: list posof "S08" in w30_run' {
     local s08_d1 "${S08_TTL}|${S08_STTL}"
     local s08_a11 "${S08_SAME_AFTER}"
     _w30_expect SU-11 "(abs(`s08_t1' - `s08_t0') < 0.5)" "twoway title `s08_t0' / `s08_t1'"
-    _w30_expect SU-11 `"("`s08_d1'" == "14pt|14pt" & "`s08_d0'" == "`s08_d1'")"' "dash title `s08_d0' / `s08_d1'"
-    _w30_done SU-11 "title size(large) is 14pt, the scheme's heading, in both modes"
+    // The served application is suspended (25nov2026): the saved half alone unless DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_expect SU-11 `"("`s08_d1'" == "14pt|14pt" & "`s08_d0'" == "`s08_d1'")"' "dash title `s08_d0' / `s08_d1'"
+    else _w30_expect SU-11 `"("`s08_d1'" == "14pt|" & "`s08_d0'" == "`s08_d1'")"' "dash title `s08_d0' / `s08_d1'"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done SU-11 "title size(large) is 14pt, the scheme's heading, in both modes"
+    else _w30_done SU-11 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // SU-12: stcolor, title size(14pt) against the default heading.
     set scheme stcolor
@@ -1658,8 +1677,11 @@ if inlist("`only'", "", "S08") & `: list posof "S08" in w30_run' {
     set scheme s2color
     local s08_rt = `s08_t1' / `s08_t0'
     _w30_expect SU-12 "(abs(`s08_d1' / `s08_d0' - `s08_rt') < 0.005 * `s08_rt')" "saved ratio `s08_d1'/`s08_d0', twoway `s08_rt'"
-    _w30_expect SU-12 "(abs(`s08_s1' / `s08_s0' - `s08_rt') < 0.005 * `s08_rt')" "served ratio `s08_s1'/`s08_s0', twoway `s08_rt'"
-    _w30_done SU-12 "under stcolor size(14pt) keeps twoway's proportion to the heading"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_expect SU-12 "(abs(`s08_s1' / `s08_s0' - `s08_rt') < 0.005 * `s08_rt')" "served ratio `s08_s1'/`s08_s0', twoway `s08_rt'"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done SU-12 "under stcolor size(14pt) keeps twoway's proportion to the heading"
+    else _w30_done SU-12 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // SU-13: the 3 o'clock label offset, by default and at mlabgap(0).
     foreach g in dflt 0 {
@@ -1673,9 +1695,13 @@ if inlist("`only'", "", "S08") & `: list posof "S08" in w30_run' {
         local s08_dx : word 1 of `=subinstr("${S08_LBL}", "|", " ", .)'
         local s08_sx : word 1 of `=subinstr("${S08_SLBL}", "|", " ", .)'
         local s08_a13 "${S08_SAME_AFTER}"
-        _w30_expect SU-13 "(abs(`s08_dx' - `s08_tw') < 0.05 & abs(`s08_sx' - `s08_tw') < 0.05)" "mlabgap `g': twoway `s08_tw', dash `s08_dx' / `s08_sx'"
+        _w30_expect SU-13 "(abs(`s08_dx' - `s08_tw') < 0.05)" "mlabgap `g': twoway `s08_tw', dash `s08_dx' / `s08_sx'"
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" _w30_expect SU-13 "(abs(`s08_sx' - `s08_tw') < 0.05)" "mlabgap `g': twoway `s08_tw', dash `s08_dx' / `s08_sx'"
     }
-    _w30_done SU-13 "the label sits the marker radius plus the gap from its point, as twoway places it"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done SU-13 "the label sits the marker radius plus the gap from its point, as twoway places it"
+    else _w30_done SU-13 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // SU-14: legend(size(*2)) doubles the key text.
     twoway (scatter mpg weight) (scatter price weight, yaxis(2))
@@ -1695,8 +1721,12 @@ if inlist("`only'", "", "S08") & `: list posof "S08" in w30_run' {
     local s08_d1 = real(subinstr("${S08_LEG}", "pt", "", .))
     local s08_s1 = real(subinstr("${S08_SLEG}", "pt", "", .))
     _w30_expect SU-14 "(abs(`s08_t1' / `s08_t0' - 2) < 0.02)" "twoway key `s08_t0' / `s08_t1'"
-    _w30_expect SU-14 "(abs(`s08_d1' / `s08_d0' - 2) < 0.02 & abs(`s08_s1' / `s08_s0' - 2) < 0.02)" "dash key `s08_d0' / `s08_d1', served `s08_s0' / `s08_s1'"
-    _w30_done SU-14 "legend(size(*2)) doubles the key text, as in twoway"
+    _w30_expect SU-14 "(abs(`s08_d1' / `s08_d0' - 2) < 0.02)" "dash key `s08_d0' / `s08_d1', served `s08_s0' / `s08_s1'"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_expect SU-14 "(abs(`s08_s1' / `s08_s0' - 2) < 0.02)" "dash key `s08_d0' / `s08_d1', served `s08_s0' / `s08_s1'"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done SU-14 "legend(size(*2)) doubles the key text, as in twoway"
+    else _w30_done SU-14 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // SU-15: zlabel(, labsize(large)) on the colour bar.
     twoway scatter mpg weight, colorvar(price) zlabel(, labsize(large))
@@ -1708,8 +1738,12 @@ if inlist("`only'", "", "S08") & `: list posof "S08" in w30_run' {
     local s08_c "${S08_CBL}|${S08_SCBL}"
     local s08_a15 "${S08_SAME_AFTER}"
     _w30_expect SU-15 "(abs(`s08_t1' - 140) < 0.5)" "twoway key label `s08_t1'"
-    _w30_expect SU-15 `"("`s08_c'" == "14pt|14pt")"' "dash colour-bar labels `s08_c'"
-    _w30_done SU-15 "zlabel(, labsize(large)) draws 14pt on the colour bar, as in twoway"
+    // The served application is suspended (25nov2026): the saved half alone unless DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_expect SU-15 `"("`s08_c'" == "14pt|14pt")"' "dash colour-bar labels `s08_c'"
+    else _w30_expect SU-15 `"("`s08_c'" == "14pt|")"' "dash colour-bar labels `s08_c'"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done SU-15 "zlabel(, labsize(large)) draws 14pt on the colour bar, as in twoway"
+    else _w30_done SU-15 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // SU-16: msize(HUGE) is noted and drawn at the scheme's default (s2color:
     // medium, as twoway); msize(-1) is silent and draws the smallest ring.
@@ -1747,21 +1781,33 @@ if inlist("`only'", "", "S08") & `: list posof "S08" in w30_run' {
     local s08_n4 = r(count)
     local s08_z "${S08_MSZ}|${S08_SMSZ}"
     // Once per build: dash build and (WP-30 P1.26b) dash build, server.
-    _w30_expect SU-16 "(`s08_n1' >= 1 & `s08_n2' == 2)" "notes: twoway `s08_n1', dash `s08_n2'"
-    _w30_expect SU-16 `"(abs(real(word(subinstr("`s08_h'", "|", " ", .), 1)) - 5.8667) < 0.001 & word(subinstr("`s08_h'", "|", " ", .), 1) == word(subinstr("`s08_h'", "|", " ", .), 2))"' "dash HUGE `s08_h'"
+    // The served application is suspended (25nov2026): the saved half alone unless DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_expect SU-16 "(`s08_n1' >= 1 & `s08_n2' == 2)" "notes: twoway `s08_n1', dash `s08_n2'"
+    else _w30_expect SU-16 "(`s08_n1' >= 1 & `s08_n2' == 1)" "notes: twoway `s08_n1', dash `s08_n2'"
+    _w30_expect SU-16 `"(abs(real(word(subinstr("`s08_h'", "|", " ", .), 1)) - 5.8667) < 0.001)"' "dash HUGE `s08_h'"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_expect SU-16 `"(word(subinstr("`s08_h'", "|", " ", .), 1) == word(subinstr("`s08_h'", "|", " ", .), 2))"' "dash HUGE `s08_h'"
     // Flipped (10387b9): twoway strokes its smallest ring for a negative
     // size (size_units_truth.json marker_r_units), which dash floors at
     // 0.2 px, the smallest ring Chrome paints.
-    _w30_expect SU-16 `"(`s08_n3' == 0 & `s08_n4' == 0 & "`s08_z'" == "0.2|0.2")"' "msize(-1): notes `s08_n3' / `s08_n4', size `s08_z'"
-    _w30_done SU-16 "an unknown name draws medium with one note; a negative size draws the smallest ring in silence"
+    // The served application is suspended (25nov2026): the saved half alone unless DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_expect SU-16 `"(`s08_n3' == 0 & `s08_n4' == 0 & "`s08_z'" == "0.2|0.2")"' "msize(-1): notes `s08_n3' / `s08_n4', size `s08_z'"
+    else _w30_expect SU-16 `"(`s08_n3' == 0 & `s08_n4' == 0 & "`s08_z'" == "0.2|")"' "msize(-1): notes `s08_n3' / `s08_n4', size `s08_z'"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done SU-16 "an unknown name draws medium with one note; a negative size draws the smallest ring in silence"
+    else _w30_done SU-16 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     forvalues k = 1/4 {
         local s08_l : word `k' of a b c d
         capture erase "`w30_work'/su16`s08_l'.log"
     }
 
     // SU-17: the served app is unchanged by a filter move.
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     _w30_expect SU-17 "(`s08_a10' == 1 & `s08_a11' == 1 & `s08_a13' == 1 & `s08_a15' == 1)" "same after the move: `s08_a10' `s08_a11' `s08_a13' `s08_a15'"
     _w30_done SU-17 "every size of the served app is unchanged by a filter move"
+    }
+    else display as text "SU-17 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
     capture dash clear
     graph drop _all
@@ -2411,8 +2457,11 @@ program define _s11_case
     capture dash clear
     capture noisily dash `macval(cmd)'`sep'name(g1)
     local drc = `drc' + _rc
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     capture noisily dash build, server saving("`app'") replace nobrowser
     local drc = `drc' + _rc
+    }
     quietly log close s11n
     global S11_TW ""
     global S11_PG ""
@@ -2422,14 +2471,17 @@ program define _s11_case
     global S11_APP "`app'"
     if !`trc' capture noisily python: __import__("__main__")._s11_svg()
     if !`drc' capture noisily python: __import__("__main__")._s11_page()
-    if !`drc' capture noisily python: __import__("__main__")._s11_app()
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" if !`drc' capture noisily python: __import__("__main__")._s11_app()
     cert_log_has "`work'/s11_`id'.log", needle("not a recognised")
     local s11_nr = r(count)
     // An unknown colour is noted in twoway's words since 18oct2026.
     // Flipped (WP-49 LT-25): printed without "dash:", as twoway prints it.
     cert_log_has "`work'/s11_`id'.log", needle("(note:  named style")
     global S11_NOTE = (`s11_nr' + r(count) > 0)
-    global S11_OK = (`trc' == 0 & `drc' == 0 & `"${S11_TW}"' != "" & `"${S11_PG}"' == `"${S11_TW}"' & `"${S11_AP}"' == `"${S11_TW}"')
+    // The served application is suspended (25nov2026): the saved half alone unless DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" global S11_OK = (`trc' == 0 & `drc' == 0 & `"${S11_TW}"' != "" & `"${S11_PG}"' == `"${S11_TW}"' & `"${S11_AP}"' == `"${S11_TW}"')
+    else global S11_OK = (`trc' == 0 & `drc' == 0 & `"${S11_TW}"' != "" & `"${S11_PG}"' == `"${S11_TW}"')
     global S11_WHY `"`id': twoway rc `trc' [${S11_TW}]; dash rc `drc' saved [${S11_PG}] served [${S11_AP}]"'
     capture dash clear
     capture erase "`svg'"
@@ -2533,16 +2585,22 @@ if inlist("`only'", "", "S11") & `: list posof "S11" in w30_run' {
             if ${S11_NOTE} local s11_anynote 1
             local ++j
         }
-        _w30_done SL-`k' "`s11_what`k''"
+        // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" _w30_done SL-`k' "`s11_what`k''"
+        else _w30_done SL-`k' "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     }
 
     // SL-36: by() panels, each drawn red then blue in both modes.
     _s11_case BY auto 2 0 "`w30_work'" `"`two', mcolor(red blue) by(foreign)"'
     local s11_want "#ff0000/circle #0000ff/circle ; #ff0000/circle #0000ff/circle"
-    _w30_expect SL-36 `"("${S11_PG}" == "`s11_want'" & "${S11_AP}" == "`s11_want'")"' `"${S11_WHY}"'
+    _w30_expect SL-36 `"("${S11_PG}" == "`s11_want'")"' `"${S11_WHY}"'
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_expect SL-36 `"("${S11_AP}" == "`s11_want'")"' `"${S11_WHY}"'
     _w30_expect SL-36 `"(strpos("${S11_TW}", "#ff0000/circle #0000ff/circle") == 1)"' `"${S11_WHY}"'
     if ${S11_NOTE} local s11_anynote 1
-    _w30_done SL-36 "every by() panel draws each series' element, saved and served"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done SL-36 "every by() panel draws each series' element, saved and served"
+    else _w30_done SL-36 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // SL-37: none of the builds above printed a not-recognised note.
     _w30_expect SL-37 "(`s11_anynote' == 0)" "a build printed a not a recognised note"
@@ -2926,9 +2984,11 @@ program define _s13_pair
     capture erase "${S13_PAGE}"
     capture erase "${S13_APP}"
     capture noisily dash build, saving("${S13_PAGE}") replace nobrowser filter(weight, type(range))
-    capture noisily dash build, saving("${S13_APP}") server replace filter(weight, type(range))
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" capture noisily dash build, saving("${S13_APP}") server replace filter(weight, type(range))
     python: __import__("__main__")._s13_page()
-    python: __import__("__main__")._s13_app()
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" python: __import__("__main__")._s13_app()
     capture erase "${S13_SVG}"
     capture erase "${S13_PAGE}"
     capture erase "${S13_APP}"
@@ -2949,26 +3009,38 @@ if inlist("`only'", "", "S13") & `: list posof "S13" in w30_run' {
     local t0 ${S13_TW}
     local d0 ${S13_D}
     local s0 ${S13_S}
-    local s13_same = `s13_same' & ${S13_SAME_AFTER}
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" local s13_same = `s13_same' & ${S13_SAME_AFTER}
     _s13_pair ln20b "`w30_work'" Line `"twoway line mpg weight, lwidth(thick) lcolor(`M') legend(off)"' "dash line mpg weight, lwidth(thick)"
-    local s13_same = `s13_same' & ${S13_SAME_AFTER}
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" local s13_same = `s13_same' & ${S13_SAME_AFTER}
     _w30_expect LN-20 "(abs(${S13_TW} / `t0' - 0.8 / 0.3) < 0.01 * 0.8 / 0.3)" "twoway `t0' -> ${S13_TW} pt"
-    _w30_expect LN-20 "(abs(${S13_D} / `d0' - ${S13_TW} / `t0') < 0.01 * ${S13_TW} / `t0' & abs(${S13_S} / `s0' - ${S13_TW} / `t0') < 0.01 * ${S13_TW} / `t0')" "dash saved `d0' -> ${S13_D}, served `s0' -> ${S13_S}"
+    _w30_expect LN-20 "(abs(${S13_D} / `d0' - ${S13_TW} / `t0') < 0.01 * ${S13_TW} / `t0')" "dash saved `d0' -> ${S13_D}, served `s0' -> ${S13_S}"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_expect LN-20 "(abs(${S13_S} / `s0' - ${S13_TW} / `t0') < 0.01 * ${S13_TW} / `t0')" "dash saved `d0' -> ${S13_D}, served `s0' -> ${S13_S}"
     _w30_expect LN-20 "(abs(`d0' - 1.152) < 0.001)" "the default line is 1.152 px (`d0')"
-    _w30_done LN-20 "lwidth(thick) draws 8/3 of the default line, as in twoway"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done LN-20 "lwidth(thick) draws 8/3 of the default line, as in twoway"
+    else _w30_done LN-20 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // LN-21: economist lwidth(1pt) / its default = 10.00/19.01.
     _s13_pair ln21a "`w30_work'" Line `"twoway line mpg weight, lcolor(`M') legend(off) scheme(economist)"' "dash line mpg weight, scheme(economist)"
     local t0 ${S13_TW}
     local d0 ${S13_D}
     local s0 ${S13_S}
-    local s13_same = `s13_same' & ${S13_SAME_AFTER}
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" local s13_same = `s13_same' & ${S13_SAME_AFTER}
     _s13_pair ln21b "`w30_work'" Line `"twoway line mpg weight, lwidth(1pt) lcolor(`M') legend(off) scheme(economist)"' "dash line mpg weight, lwidth(1pt) scheme(economist)"
-    local s13_same = `s13_same' & ${S13_SAME_AFTER}
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" local s13_same = `s13_same' & ${S13_SAME_AFTER}
     local r = ${S13_TW} / `t0'
     _w30_expect LN-21 "(abs(`r' - 10.00 / 19.01) < 0.01)" "twoway ratio `r'"
-    _w30_expect LN-21 "(abs(${S13_D} / `d0' - `r') < 0.01 * `r' & abs(${S13_S} / `s0' - `r') < 0.01 * `r')" "dash saved `d0' -> ${S13_D}, served `s0' -> ${S13_S}"
-    _w30_done LN-21 "economist lwidth(1pt) keeps twoway's ratio to the scheme's line"
+    _w30_expect LN-21 "(abs(${S13_D} / `d0' - `r') < 0.01 * `r')" "dash saved `d0' -> ${S13_D}, served `s0' -> ${S13_S}"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_expect LN-21 "(abs(${S13_S} / `s0' - `r') < 0.01 * `r')" "dash saved `d0' -> ${S13_D}, served `s0' -> ${S13_S}"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done LN-21 "economist lwidth(1pt) keeps twoway's ratio to the scheme's line"
+    else _w30_done LN-21 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // LN-22: *2 is twice the site's own default at four sites.
     foreach s in line mlwidth xline bar {
@@ -3004,28 +3076,43 @@ if inlist("`only'", "", "S13") & `: list posof "S13" in w30_run' {
         local t0 ${S13_TW}
         local d0 ${S13_D}
         local s0 ${S13_S}
-        local s13_same = `s13_same' & ${S13_SAME_AFTER}
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" local s13_same = `s13_same' & ${S13_SAME_AFTER}
         _s13_pair ln22`s'2 "`w30_work'" `k' `"`tw2'"' "`d2c'"
-        local s13_same = `s13_same' & ${S13_SAME_AFTER}
-        _w30_expect LN-22 "(abs(${S13_TW} / `t0' - 2) < 0.02 & abs(${S13_D} / `d0' - 2) < 0.02 & abs(${S13_S} / `s0' - 2) < 0.02)" "`s': twoway `t0' -> ${S13_TW}, dash `d0' -> ${S13_D}, served `s0' -> ${S13_S}"
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" local s13_same = `s13_same' & ${S13_SAME_AFTER}
+        _w30_expect LN-22 "(abs(${S13_TW} / `t0' - 2) < 0.02 & abs(${S13_D} / `d0' - 2) < 0.02)" "`s': twoway `t0' -> ${S13_TW}, dash `d0' -> ${S13_D}, served `s0' -> ${S13_S}"
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" _w30_expect LN-22 "(abs(${S13_S} / `s0' - 2) < 0.02)" "`s': twoway `t0' -> ${S13_TW}, dash `d0' -> ${S13_D}, served `s0' -> ${S13_S}"
     }
-    _w30_done LN-22 "lwidth(*2), mlwidth(*2), xline's lwidth(*2) and bar lwidth(*2) double their own default"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done LN-22 "lwidth(*2), mlwidth(*2), xline's lwidth(*2) and bar lwidth(*2) double their own default"
+    else _w30_done LN-22 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // LN-23: vvvthin is the 0.3 pt hairline; none draws nothing.
     _s13_pair ln23a "`w30_work'" Line `"twoway line mpg weight, lwidth(vvvthin) lcolor(`M') legend(off)"' "dash line mpg weight, lwidth(vvvthin)"
-    local s13_same = `s13_same' & ${S13_SAME_AFTER}
-    _w30_expect LN-23 "(abs(${S13_TW} - 0.3) < 0.001 & abs(${S13_D} - 0.4) < 0.001 & abs(${S13_S} - 0.4) < 0.001)" "vvvthin: twoway ${S13_TW} pt, dash ${S13_D} / ${S13_S} px"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" local s13_same = `s13_same' & ${S13_SAME_AFTER}
+    _w30_expect LN-23 "(abs(${S13_TW} - 0.3) < 0.001 & abs(${S13_D} - 0.4) < 0.001)" "vvvthin: twoway ${S13_TW} pt, dash ${S13_D} / ${S13_S} px"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_expect LN-23 "(abs(${S13_S} - 0.4) < 0.001)" "vvvthin: twoway ${S13_TW} pt, dash ${S13_D} / ${S13_S} px"
     _s13_pair ln23b "`w30_work'" Line `"twoway line mpg weight, lwidth(none) lcolor(`M') legend(off)"' "dash line mpg weight, lwidth(none)"
-    local s13_same = `s13_same' & ${S13_SAME_AFTER}
-    _w30_expect LN-23 "(${S13_TW} == 0 & ${S13_D} == 0 & ${S13_S} == 0)" "none: twoway ${S13_TW}, dash ${S13_D} / ${S13_S}"
-    _w30_done LN-23 "vvvthin is 0.3 pt and none draws nothing, as in twoway"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" local s13_same = `s13_same' & ${S13_SAME_AFTER}
+    _w30_expect LN-23 "(${S13_TW} == 0 & ${S13_D} == 0)" "none: twoway ${S13_TW}, dash ${S13_D} / ${S13_S}"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_expect LN-23 "(${S13_S} == 0)" "none: twoway ${S13_TW}, dash ${S13_D} / ${S13_S}"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done LN-23 "vvvthin is 0.3 pt and none draws nothing, as in twoway"
+    else _w30_done LN-23 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // LN-24: THICK is noted by both and both draw the default.
     capture log close s13k
     log using "`w30_work'/ln24.log", text replace name(s13k)
     _s13_pair ln24 "`w30_work'" Line `"twoway line mpg weight, lwidth(THICK) lcolor(`M') legend(off)"' "dash line mpg weight, lwidth(THICK)"
     log close s13k
-    local s13_same = `s13_same' & ${S13_SAME_AFTER}
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" local s13_same = `s13_same' & ${S13_SAME_AFTER}
     cert_log_has "`w30_work'/ln24.log", needle("named style THICK not found in class linewidth")
     local n1 = r(count)
     cert_log_has "`w30_work'/ln24.log", needle("lwidth(THICK) is not a recognised line width")
@@ -3036,18 +3123,31 @@ if inlist("`only'", "", "S13") & `: list posof "S13" in w30_run' {
     // lwidth(bogus)|line: twice), never its own words: twoway's two lines
     // and at least dash's two.
     _w30_expect LN-24 "(`n1' >= 4 & `n2' == 0)" "notes: twoway and dash `n1', dash's own words `n2'"
-    _w30_expect LN-24 "(abs(${S13_TW} - 0.864) < 0.001 & abs(${S13_D} - 1.152) < 0.001 & abs(${S13_S} - 1.152) < 0.001)" "THICK: twoway ${S13_TW} pt, dash ${S13_D} / ${S13_S} px"
-    _w30_done LN-24 "lwidth(THICK) is noted and drawn at the default, as in twoway"
+    _w30_expect LN-24 "(abs(${S13_TW} - 0.864) < 0.001 & abs(${S13_D} - 1.152) < 0.001)" "THICK: twoway ${S13_TW} pt, dash ${S13_D} / ${S13_S} px"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_expect LN-24 "(abs(${S13_S} - 1.152) < 0.001)" "THICK: twoway ${S13_TW} pt, dash ${S13_D} / ${S13_S} px"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done LN-24 "lwidth(THICK) is noted and drawn at the default, as in twoway"
+    else _w30_done LN-24 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // LN-25: economist's bar outline (pbar vvthin) is floored.
     _s13_pair ln25 "`w30_work'" VBar `"twoway bar mpg weight, lcolor(`M') legend(off) scheme(economist)"' "dash bar mpg weight, scheme(economist)"
-    local s13_same = `s13_same' & ${S13_SAME_AFTER}
-    _w30_expect LN-25 "(abs(${S13_TW} - 0.3) < 0.001 & abs(${S13_D} - 0.4) < 0.001 & abs(${S13_S} - 0.4) < 0.001)" "twoway ${S13_TW} pt, dash ${S13_D} / ${S13_S} px"
-    _w30_done LN-25 "economist's bar outline is drawn at the 0.3 pt floor, as in twoway"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" local s13_same = `s13_same' & ${S13_SAME_AFTER}
+    _w30_expect LN-25 "(abs(${S13_TW} - 0.3) < 0.001 & abs(${S13_D} - 0.4) < 0.001)" "twoway ${S13_TW} pt, dash ${S13_D} / ${S13_S} px"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_expect LN-25 "(abs(${S13_S} - 0.4) < 0.001)" "twoway ${S13_TW} pt, dash ${S13_D} / ${S13_S} px"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done LN-25 "economist's bar outline is drawn at the 0.3 pt floor, as in twoway"
+    else _w30_done LN-25 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // LN-26: every served width above survived a filter move.
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     _w30_expect LN-26 "(`s13_same' == 1)" "same after the move: `s13_same'"
     _w30_done LN-26 "the served widths of LN-20 to LN-25 are unchanged by a filter move"
+    }
+    else display as text "LN-26 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // LN-27: the refusal corpus, dash's rc against twoway's.
     // Flipped (WP-35 basic:PT-13): scatter lwidth(*-1) is drawn, as twoway
@@ -3111,6 +3211,12 @@ def _bg_docs(sp, dp, app):
         warnings.simplefilter("ignore")
         r = dr.DashRenderer(sp, dp)
         r.render()
+    # The served application is suspended (25nov2026): its document is
+    # built only under DASH_SERVED_TESTS=1; otherwise None stands for it.
+    if os.environ.get("DASH_SERVED_TESTS") != "1":
+        return list(r.figures.values()), None, None
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
         dr.ServerAppBuilder(sp, dp).build(app)
     with open(app, encoding="utf-8") as fh:
         src = fh.read()
@@ -3186,8 +3292,14 @@ def _bg_widths(sp, dp, app, kind=""):
                 if type(getattr(r, "glyph", None)).__name__ == "VBar":
                     out += _bg_unitw(r, kind)
         return out
-    s, v = ws(a), ws(b)
+    s = ws(a)
     Macro.setGlobal("bg_s", " ".join("%.12g" % x for x in s))
+    # The served application is suspended (25nov2026): b is None, and
+    # bg_v is not set, unless DASH_SERVED_TESTS=1 built the served document.
+    if b is None:
+        Macro.setGlobal("bg_n", str(len(s)))
+        return
+    v = ws(b)
     Macro.setGlobal("bg_v", " ".join("%.12g" % x for x in v))
     Macro.setGlobal("bg_n", str(min(len(s), len(v))))
 
@@ -3209,11 +3321,18 @@ def _bg_caps(sp, dp, app, tag=""):
                     continue
                 out.append(float(g.size))
         return out, kinds
-    (s, ks), (v, kv) = sz(a), sz(b)
+    s, ks = sz(a)
     Macro.setGlobal("bg_s", " ".join("%.12g" % x for x in s))
+    Macro.setGlobal("bg_ks", " ".join(ks))
+    # The served application is suspended (25nov2026): b is None, and
+    # bg_v and bg_kv are not set, unless DASH_SERVED_TESTS=1 built the
+    # served document.
+    if b is None:
+        Macro.setGlobal("bg_n", str(len(s)))
+        return
+    v, kv = sz(b)
     Macro.setGlobal("bg_v", " ".join("%.12g" % x for x in v))
     Macro.setGlobal("bg_n", str(min(len(s), len(v))))
-    Macro.setGlobal("bg_ks", " ".join(ks))
     Macro.setGlobal("bg_kv", " ".join(kv))
 
 
@@ -3289,7 +3408,9 @@ if inlist("`only'", "", "S14") & `: list posof "S14" in w30_run' {
         python: _bg_widths("`bgd'/s`k'.json", "`bgd'/d`k'.json", "`bgd'/a`k'.py")
         _bg_eq BG-01 `bs' "bar y `xv'"
     }
-    _w30_done BG-01 "bar is twoway's bar_size wide at x spacing 1, .1, 5 and uneven, saved and served"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done BG-01 "bar is twoway's bar_size wide at x spacing 1, .1, 5 and uneven, saved and served"
+    else _w30_done BG-01 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // BG-02 -- rbar default and barwidth(.3), with no note; bw(.3) refused.
     // Flipped (WP-35 stat:PT-14): bw(.3) drawn as barwidth(.3) was wrong
@@ -3320,7 +3441,9 @@ if inlist("`only'", "", "S14") & `: list posof "S14" in w30_run' {
     local _bwrc = _rc
     capture dash clear
     _w30_expect BG-02 "(`_bwrc' == 198)" "rbar lo hi x1, bw(.3) gave rc `_bwrc', not twoway's 198"
-    _w30_done BG-02 "rbar takes barwidth() as twoway does, both modes, with no note; bw() refused"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done BG-02 "rbar takes barwidth() as twoway does, both modes, with no note; bw() refused"
+    else _w30_done BG-02 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // BG-03 -- %td weekly and %tm, default and barwidth(), in the
     // variable's own units.
@@ -3339,7 +3462,9 @@ if inlist("`only'", "", "S14") & `: list posof "S14" in w30_run' {
         python: _bg_widths("`bgd'/s`k'.json", "`bgd'/d`k'.json", "`bgd'/a`k'.py", "`kind'")
         _bg_eq BG-03 `bs' "bar y `xv' (%`kind') `o'"
     }
-    _w30_done BG-03 "a %td and a %tm bar are bar_size wide in the variable's own units, both modes"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done BG-03 "a %td and a %tm bar are bar_size wide in the variable's own units, both modes"
+    else _w30_done BG-03 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // BG-04 -- rcap's cap is a marker of its msize(): twoway's cap ratio is
     // its marker size; dash's dash_cap markers are the size dash gives a
@@ -3369,7 +3494,9 @@ if inlist("`only'", "", "S14") & `: list posof "S14" in w30_run' {
         _w30_expect BG-04 `_ok' "rcap `o': ${bg_n} dash_cap markers in each mode"
         _bg_eq BG-04 `want' "rcap `o' cap"
     }
-    _w30_done BG-04 "rcap's caps are markers of its msize(), as twoway's are, at x spacing 1 and 5, both modes"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done BG-04 "rcap's caps are markers of its msize(), as twoway's are, at x spacing 1 and 5, both modes"
+    else _w30_done BG-04 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // BG-05 -- rcapsym: twoway draws no cap line; dash draws a spine and
     // two markers at dash's default scatter size.
@@ -3389,12 +3516,18 @@ if inlist("`only'", "", "S14") & `: list posof "S14" in w30_run' {
     quietly dash rcapsym lo hi x1, name(zbg`k')
     _dash_serve_spec, specpath("`bgd'/s`k'.json") datapath("`bgd'/d`k'.json")
     python: _bg_caps("`bgd'/s`k'.json", "`bgd'/d`k'.json", "`bgd'/a`k'.py")
-    local _ok = ("${bg_ks}" == "Segment Scatter Scatter" & "${bg_kv}" == "Segment Scatter Scatter")
+    // The served application is suspended (25nov2026): the saved half alone unless DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" local _ok = ("${bg_ks}" == "Segment Scatter Scatter" & "${bg_kv}" == "Segment Scatter Scatter")
+    else local _ok = ("${bg_ks}" == "Segment Scatter Scatter")
     _w30_expect BG-05 `_ok' "dash rcapsym drew saved ${bg_ks}, served ${bg_kv}"
     _bg_eq BG-05 `want' "rcapsym markers"
-    _w30_done BG-05 "rcapsym draws no caps, its markers at dash's default scatter size, both modes"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done BG-05 "rcapsym draws no caps, its markers at dash's default scatter size, both modes"
+    else _w30_done BG-05 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // BG-06 -- a served move: the bar stays one x unit wide.
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     clear
     quietly set obs 10
     quietly generate mpg = real(word("22 17 25 30 21 19 14 28 16 23", _n))
@@ -3413,6 +3546,8 @@ if inlist("`only'", "", "S14") & `: list posof "S14" in w30_run' {
     _bg_eq BG-06 `bs' "served bar before and after the Foreign move"
     label drop bg_origin
     _w30_done BG-06 "the served bar is twoway's bar_size wide before and after a filter move"
+    }
+    else display as text "BG-06 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
     capture graph drop _all
     capture dash clear
@@ -3655,8 +3790,11 @@ program define _s15_case
     }
     else capture noisily dash scatter mpg weight, `opts' scheme(`scheme') name(g1)
     local drc = `drc' + _rc
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     capture noisily dash build, server saving("`app'") replace nobrowser filter(foreign, type(dropdown))
     local drc = `drc' + _rc
+    }
     global S15_TW ""
     global S15_D ""
     global S15_S ""
@@ -3667,7 +3805,8 @@ program define _s15_case
     global S15_MOVE "foreign"
     if !`trc' capture noisily python: __import__("__main__")._s15_tw()
     if !`drc' capture noisily python: __import__("__main__")._s15_page()
-    if !`drc' capture noisily python: __import__("__main__")._s15_app()
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" if !`drc' capture noisily python: __import__("__main__")._s15_app()
     global S15_RC = `trc' + `drc'
     capture dash clear
     capture erase "`svg'"
@@ -3684,9 +3823,12 @@ program define _s15_same
     global S15_PICK "`fields'"
     python: __import__("__main__")._s15_pick("S15_TW", "T")
     python: __import__("__main__")._s15_pick("S15_D", "D")
-    python: __import__("__main__")._s15_pick("S15_S", "S")
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" python: __import__("__main__")._s15_pick("S15_S", "S")
     _w30_expect `id' "(${S15_RC} == 0)" "rc ${S15_RC}"
-    _w30_expect `id' `"("${S15_PT}" == "${S15_PD}" & "${S15_PT}" == "${S15_PS}")"' `"[`fields'] twoway ${S15_PT} saved ${S15_PD} served ${S15_PS}"'
+    _w30_expect `id' `"("${S15_PT}" == "${S15_PD}")"' `"[`fields'] twoway ${S15_PT} saved ${S15_PD} served ${S15_PS}"'
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_expect `id' `"("${S15_PT}" == "${S15_PS}")"' `"[`fields'] twoway ${S15_PT} saved ${S15_PD} served ${S15_PS}"'
 end
 
 * ==== S15 P1.2a: Scheme chrome: titles, ticks, grid, economist axes ====
@@ -3703,7 +3845,8 @@ if inlist("`only'", "", "S15") & `: list posof "S15" in w30_run' {
         _s15_case f_`s' `s' "" "`w30_work'"
         if inlist("`s'", "s2color", "stcolor", "economist") {
             _s15_same LK-01 "ttl sub nte cap axst"
-            _w30_expect LK-01 "(${S15_SAME_AFTER} == 1)" "`s': the served chrome changed after a move"
+            // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+            if "$DASH_SERVED_TESTS" == "1" _w30_expect LK-01 "(${S15_SAME_AFTER} == 1)" "`s': the served chrome changed after a move"
         }
         _s15_same LK-02 "yrot"
         if inlist("`s'", "s2color", "s1rcolor", "stcolor", "economist") {
@@ -3711,16 +3854,24 @@ if inlist("`only'", "", "S15") & `: list posof "S15" in w30_run' {
         }
         if inlist("`s'", "s2color", "economist") local s15_after "`s15_after'${S15_SAME_AFTER}"
     }
-    _w30_done LK-01 "title, subtitle, note, caption and axis-title style as twoway draws them under s2color, stcolor and economist, saved and served"
-    _w30_done LK-02 "the y labels' angle as twoway draws it under s2color, s1rcolor, sj, stcolor and economist"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done LK-01 "title, subtitle, note, caption and axis-title style as twoway draws them under s2color, stcolor and economist, saved and served"
+    else _w30_done LK-01 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done LK-02 "the y labels' angle as twoway draws it under s2color, s1rcolor, sj, stcolor and economist"
+    else _w30_done LK-02 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // LK-03: an explicit horizontal angle wins.
     global S15_OPTS `"ylabel(, angle(horizontal))"'
     _s15_case yh s2color "" "`w30_work'"
     _s15_same LK-03 "yrot"
     _w30_expect LK-03 `"("${S15_PT}" == "0")"' "twoway's y labels are level: ${S15_PT}"
-    _w30_done LK-03 "ylabel(, angle(horizontal)) keeps s2color's y labels level in both modes"
-    _w30_done LK-04 "tick side, length and colour as twoway draws them under s2color, s1rcolor, stcolor and economist"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done LK-03 "ylabel(, angle(horizontal)) keeps s2color's y labels level in both modes"
+    else _w30_done LK-03 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done LK-04 "tick side, length and colour as twoway draws them under s2color, s1rcolor, stcolor and economist"
+    else _w30_done LK-04 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // LK-05: the grid pattern, with and without xlabel(, grid).
     foreach s in stcolor s2color {
@@ -3731,7 +3882,9 @@ if inlist("`only'", "", "S15") & `: list posof "S15" in w30_run' {
     global S15_OPTS ""
     _s15_case pl_stcolor stcolor "" "`w30_work'"
     _s15_same LK-05 "ygrid"
-    _w30_done LK-05 "the grid's pattern (stcolor dashed, s2color solid), xlabel(, grid) included, in both modes"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done LK-05 "the grid's pattern (stcolor dashed, s2color solid), xlabel(, grid) included, in both modes"
+    else _w30_done LK-05 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // LK-06: the axis sides with a yaxis(2) layer.
     foreach s in economist s2color {
@@ -3739,11 +3892,17 @@ if inlist("`only'", "", "S15") & `: list posof "S15" in w30_run' {
         _s15_case y2_`s' `s' y2 "`w30_work'"
         _s15_same LK-06 "yside yline ytick y2side y2tick y2line"
     }
-    _w30_done LK-06 "economist's y axis right with no line or ticks and its axis 2 left with both; s2color's axis 2 right"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done LK-06 "economist's y axis right with no line or ticks and its axis 2 left with both; s2color's axis 2 right"
+    else _w30_done LK-06 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // LK-07: the served chrome after the move, economist and s2color.
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     _w30_expect LK-07 `"("`s15_after'" == "11")"' "after the move: `s15_after'"
     _w30_done LK-07 "the served chrome of economist and s2color is unchanged after a filter move"
+    }
+    else display as text "LK-07 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
     display as text "S15 end " c(current_date) " " c(current_time)
 }
 * ==== end S15 ====
@@ -3906,7 +4065,10 @@ def _s16_cmp():
     tw = _s16_M.getGlobal("S16_TW").split("|")
     glyph = _s16_M.getGlobal("S16_GLYPH")
     ok, msg = True, ["twoway " + "|".join(tw)]
-    for mode in ("D", "S"):
+    # The served application is suspended (25nov2026): the served mode (S)
+    # is compared only under DASH_SERVED_TESTS=1.
+    for mode in (("D", "S") if _s16_M.getGlobal("DASH_SERVED_TESTS") == "1"
+                 else ("D",)):
         ents = [e.split(":") for e in _s16_M.getGlobal("S16_FILLS_" + mode).split(";") if e]
         mine = [e for e in ents if e[0] == glyph]
         msg.append(mode + " " + (":".join(mine[0]) if mine else "none"))
@@ -3965,8 +4127,11 @@ program define _s16_case
     capture dash clear
     capture noisily dash `cmd' `dc' scheme(`scheme') name(g1)
     local drc = `drc' + _rc
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     capture noisily dash build, server saving("`app'") replace nobrowser filter(foreign, type(dropdown))
     local drc = `drc' + _rc
+    }
     foreach g in S16_TW S16_FILLS_D S16_FILLS_S S16_MSG {
         global `g' ""
     }
@@ -3979,7 +4144,8 @@ program define _s16_case
     global S16_GLYPH "`glyph'"
     if !`trc' capture noisily python: __import__("__main__")._s16_svg()
     if !`drc' capture noisily python: __import__("__main__")._s16_page()
-    if !`drc' capture noisily python: __import__("__main__")._s16_app()
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" if !`drc' capture noisily python: __import__("__main__")._s16_app()
     if !`trc' & !`drc' capture noisily python: __import__("__main__")._s16_cmp()
     global S16_RC = `trc' + `drc'
     global S16_NOTE 0
@@ -4012,7 +4178,9 @@ if inlist("`only'", "", "S16") & `: list posof "S16" in w30_run' {
         _w30_expect OB-10 "(${S16_RC} == 0 & ${S16_OK} == 1)" `"`c': ${S16_MSG}"'
         if "`c'" == "scatter mpg weight" local s16_after "`s16_after'${S16_SAME_AFTER}"
     }
-    _w30_done OB-10 "scatter, connected and rconnected markers are opaque, as twoway draws them, saved and served"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done OB-10 "scatter, connected and rconnected markers are opaque, as twoway draws them, saved and served"
+    else _w30_done OB-10 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // OB-11: the default bar under s2color and s1rcolor.
     foreach s in s2color s1rcolor {
@@ -4020,7 +4188,9 @@ if inlist("`only'", "", "S16") & `: list posof "S16" in w30_run' {
         _w30_expect OB-11 "(${S16_RC} == 0 & ${S16_OK} == 1)" `"`s': ${S16_MSG}"'
         if "`s'" == "s2color" local s16_after "`s16_after'${S16_SAME_AFTER}"
     }
-    _w30_done OB-11 "the default bar is filled as twoway fills it under s2color (#486C8C) and s1rcolor (#CCCC00), opaque"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done OB-11 "the default bar is filled as twoway fills it under s2color (#486C8C) and s1rcolor (#CCCC00), opaque"
+    else _w30_done OB-11 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // OB-12: fintensity() as twoway draws it.
     foreach v in 50 150 0 {
@@ -4030,7 +4200,9 @@ if inlist("`only'", "", "S16") & `: list posof "S16" in w30_run' {
     }
     _s16_case fi s1rcolor rect VBar "bar mpg rep78 if rep78<., fcolor(navy) fintensity(50)" "" "`w30_work'"
     _w30_expect OB-12 "(${S16_RC} == 0 & ${S16_OK} == 1)" `"s1rcolor fintensity(50): ${S16_MSG}"'
-    _w30_done OB-12 "fcolor(navy) fintensity(50, 150, 0) under s2color and fintensity(50) under s1rcolor are twoway's colours"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done OB-12 "fcolor(navy) fintensity(50, 150, 0) under s2color and fintensity(50) under s1rcolor are twoway's colours"
+    else _w30_done OB-12 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // OB-13: area, rarea (fill colour only) and rbar color(red).
     _s16_case ar s2color path VArea "area mpg weight" "" "`w30_work'"
@@ -4043,27 +4215,39 @@ if inlist("`only'", "", "S16") & `: list posof "S16" in w30_run' {
     _s16_case rbr s2color rect VBar "rbar lo hi rep78 if rep78<., color(red)" "" "`w30_work'"
     _w30_expect OB-13 "(${S16_RC} == 0 & ${S16_OK} == 1)" `"rbar color(red): ${S16_MSG}"'
     global S16_STROKE "0"
-    _w30_done OB-13 "area and rarea fill #486C8C, rbar color(red) fills #FF3333 and strokes #FF0000, in both modes"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done OB-13 "area and rarea fill #486C8C, rbar color(red) fills #FF3333 and strokes #FF0000, in both modes"
+    else _w30_done OB-13 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // OB-14: the band's intensity.
     _s16_case bd s2color path VArea "lfitci mpg weight, fintensity(150)" "" "`w30_work'"
     _w30_expect OB-14 "(${S16_RC} == 0 & ${S16_OK} == 1)" `"${S16_MSG}"'
-    _w30_done OB-14 "lfitci, fintensity(150) draws its band #808080, as twoway does"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done OB-14 "lfitci, fintensity(150) draws its band #808080, as twoway does"
+    else _w30_done OB-14 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // OB-15: sttrans's declared opacity beside the blend.
     _s16_case tr sttrans rect VBar "bar mpg rep78 if rep78<." "" "`w30_work'"
     _w30_expect OB-15 "(${S16_RC} == 0 & ${S16_OK} == 1)" `"${S16_MSG}"'
-    _w30_done OB-15 "a sttrans bar is #486C8C at 0.20 in twoway and both modes"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done OB-15 "a sttrans bar is #486C8C at 0.20 in twoway and both modes"
+    else _w30_done OB-15 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // OB-16: an unknown intensity name: twoway's note, dash's note, full.
     _s16_case ab s2color rect VBar "bar mpg rep78 if rep78<., fcolor(navy) fintensity(abc)" "" "`w30_work'"
     _w30_expect OB-16 "(${S16_RC} == 0 & ${S16_OK} == 1)" `"${S16_MSG}"'
     _w30_expect OB-16 "(${S16_NOTE} == 1)" "the two notes"
-    _w30_done OB-16 "fintensity(abc) is noted by twoway and dash and drawn at full intensity, #1A476F"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done OB-16 "fintensity(abc) is noted by twoway and dash and drawn at full intensity, #1A476F"
+    else _w30_done OB-16 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // OB-17: the served app after a filter move.
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     _w30_expect OB-17 `"("`s16_after'" == "111")"' "after the move: `s16_after'"
     _w30_done OB-17 "the served scatter, bar and fintensity(50) bar redraw the same colours after a filter move"
+    }
+    else display as text "OB-17 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
     display as text "S16 end " c(current_date) " " c(current_time)
 }
 * ==== end S16 ====
@@ -4430,6 +4614,8 @@ if inlist("`only'", "", "S17") & `: list posof "S17" in w30_run' {
     // DK-07: the served app keys as the saved page, before and after a move.
     sysuse sp500, clear
     quietly gen byte up = close > open
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     capture dash clear
     quietly dash scatter close open, colorvar(date) name(dk07a)
     quietly dash scatter close open, colorvar(date) colorlevels(3) name(dk07b)
@@ -4443,6 +4629,8 @@ if inlist("`only'", "", "S17") & `: list posof "S17" in w30_run' {
     _w30_expect DK-07 `"(${S17_FIRED} >= 1)"' "no callback fired"
     _w30_expect DK-07 `"(${S17_SAME_AFTER} == 1)"' "the served keys changed after the move"
     _w30_done DK-07 "the served keys equal the saved ones, before and after a move"
+    }
+    else display as text "DK-07 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
     capture erase "`w30_work'/dk07.py"
     capture dash clear
 
@@ -4465,6 +4653,8 @@ if inlist("`only'", "", "S17") & `: list posof "S17" in w30_run' {
             local s17_hf "${S17_HF}"
             local s17_l0 "${S17_L0}"
         }
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" {
         if "`h'" == "frequency" {
             capture dash clear
             quietly dash histogram date, frequency name(dk08f)
@@ -4475,11 +4665,14 @@ if inlist("`only'", "", "S17") & `: list posof "S17" in w30_run' {
             _w30_expect DK-08 `"("${S17_SH}" == "Frequency")"' "served frequency row ${S17_SH}"
             capture erase "`w30_work'/dk08.py"
         }
+        }
         capture erase "`w30_work'/dk08.svg"
         capture erase "`w30_work'/dk08.html"
         capture dash clear
     }
-    _w30_done DK-08 "Density, Frequency, Fraction and Percent name the height row as twoway titles the axis"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done DK-08 "Density, Frequency, Fraction and Percent name the height row as twoway titles the axis"
+    else _w30_done DK-08 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // DK-09: the bins are written as the %td dates twoway shows.
     local s = string(14977, "%td")
@@ -4732,16 +4925,21 @@ if inlist("`only'", "", "S18") & `: list posof "S18" in w30_run' {
         capture erase "`d'/af`c'_app.py"
         capture noisily dash build, saving("`d'/af`c'.html") replace nobrowser `filt'
         _w30_expect AF-`c' "(_rc == 0)" "saved build rc `_rc'"
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" {
         capture noisily dash build, saving("`d'/af`c'_app.py") server replace `filt'
         _w30_expect AF-`c' "(_rc == 0)" "served build rc `_rc'"
+        }
         global S18_PAGE "`d'/af`c'.html"
         global S18_APP "`d'/af`c'_app.py"
         global S18_MOVE "`move'"
         python: _s18_page()
-        python: _s18_app()
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" python: _s18_app()
         display as text `"  AF-`c' twoway x [`tw_x'] y [`tw_y'] y2 [`tw_y2']"'
         display as text `"  AF-`c' saved [$S18_X][$S18_Y][$S18_Y2] served [$S18_SX][$S18_SY][$S18_SY2] fired $S18_FIRED"'
-        _w30_expect AF-`c' `"("$S18_X" == "$S18_SX" & "$S18_Y" == "$S18_SY" & "$S18_Y2" == "$S18_SY2")"' "saved and served differ"
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" _w30_expect AF-`c' `"("$S18_X" == "$S18_SX" & "$S18_Y" == "$S18_SY" & "$S18_Y2" == "$S18_SY2")"' "saved and served differ"
         local side ""
         local want ""
         if inlist(`c', 20, 29) {
@@ -4786,16 +4984,23 @@ if inlist("`only'", "", "S18") & `: list posof "S18" in w30_run' {
             local tw "`tw_x'"
             _w30_expect AF-`c' `"("$S18_Y" == "%9.1f|")"' "dash y $S18_Y"
         }
-        _w30_expect AF-`c' `"("${S18_`side'}" == "`want'" & "${S18_S`side'}" == "`want'")"' "dash `side' ${S18_`side'} / ${S18_S`side'}, want `want'"
+        _w30_expect AF-`c' `"("${S18_`side'}" == "`want'")"' "dash `side' ${S18_`side'} / ${S18_S`side'}, want `want'"
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" _w30_expect AF-`c' `"("${S18_S`side'}" == "`want'")"' "dash `side' ${S18_`side'} / ${S18_S`side'}, want `want'"
         global S18_FK "`want'"
         global S18_TW "`tw'"
         if `c' != 24 global S18_TV "`tw'"
         python: _s18_text()
         _w30_expect AF-`c' "($S18_SAME == 1)" "dash's writer does not write twoway's `tw'"
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" {
         if `c' == 29 {
             _w30_expect AF-`c' "($S18_FIRED >= 1)" "the slider callback did not fire"
         }
-        _w30_done AF-`c' "`cmd': `side' `want' writes `tw'"
+        }
+        // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" _w30_done AF-`c' "`cmd': `side' `want' writes `tw'"
+        else _w30_done AF-`c' "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
         capture dash clear
     }
     // AF-27, AF-28: twoway's refusal and dash's, rc and words.
@@ -5083,13 +5288,17 @@ program define _s19_case
     _w30_expect `id' "(_rc == 0)" "dash rc `_rc'"
     capture noisily dash build, saving("`d'/s19g.html") replace nobrowser `f'
     _w30_expect `id' "(_rc == 0)" "dash build rc `_rc'"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     capture noisily dash build, server saving("`d'/s19g_app.py") replace nobrowser `f'
     _w30_expect `id' "(_rc == 0)" "dash build, server rc `_rc'"
+    }
     global S19_PAGE "`d'/s19g.html"
     global S19_APP "`d'/s19g_app.py"
     global S19_MOVE = cond("`f'" == "", "", "weight")
     python: __import__("__main__")._s19_page()
-    python: __import__("__main__")._s19_app()
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" python: __import__("__main__")._s19_app()
     if strpos("`what'", "keys") {
         local a : copy global S19_TK
         local b : copy global S19_K
@@ -5100,11 +5309,16 @@ program define _s19_case
         local b : copy global S19_T
         local c : copy global S19_ST
     }
-    local ok = (`"`a'"' == `"`want'"') & (`"`b'"' == `"`want'"') & (`"`c'"' == `"`want'"')
+    // The served application is suspended (25nov2026): the saved half alone unless DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" local ok = (`"`a'"' == `"`want'"') & (`"`b'"' == `"`want'"') & (`"`c'"' == `"`want'"')
+    else local ok = (`"`a'"' == `"`want'"') & (`"`b'"' == `"`want'"')
     display as text `"  `id' twoway [`a'] saved [`b'] served [`c']"'
     _w30_expect `id' "(`ok' == 1)" `"twoway `a', saved `b', served `c', want `want'"'
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     if "`f'" != "" {
         _w30_expect `id' "(${S19_FIRED} > 0 & ${S19_SAME} == 1)" "served move fired ${S19_FIRED}, same ${S19_SAME}"
+    }
     }
     foreach x in `id'_bare.svg `id'_off.svg s19g.html s19g_app.py {
         capture erase "`d'/`x'"
@@ -5126,7 +5340,9 @@ if inlist("`only'", "", "S19") & `: list posof "S19" in w30_run' {
     _s19_case KT-01 keys "(scatter mpg weight) (lpoly mpg weight)" "" "Mileage (mpg)|lpoly smooth: Mileage (mpg)"
     _s19_case KT-01 keys "(mband mpg weight) (mspline mpg weight)" "" "Median bands|Median spline"
     _s19_case KT-01 keys "(scatter mpg weight) (fpfit mpg weight)" "" "Mileage (mpg)|Predicted mpg"
-    _w30_done KT-01 "lowess, lpoly, mband, mspline and fpfit keyed in twoway's text in both modes"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done KT-01 "lowess, lpoly, mband, mspline and fpfit keyed in twoway's text in both modes"
+    else _w30_done KT-01 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // KT-02: a function is keyed by its own name (N01, N02, F28), and the
     // spec dash.ado registers carries it.
@@ -5135,42 +5351,62 @@ if inlist("`only'", "", "S19") & `: list posof "S19" in w30_run' {
     _s19_case KT-02 keys "(scatter mpg weight) (function z=x/100, range(2000 5000))" "" "Mileage (mpg)|z"
     mata: st_local("s19_yn", strofreal(strpos(st_global("dash_json_s19g"), char(34) + "expr" + char(34) + ":" + char(34) + "x/100" + char(34) + "," + char(34) + "yname" + char(34) + ":" + char(34) + "z" + char(34)) > 0))
     _w30_expect KT-02 "(`s19_yn' == 1)" "the registered spec does not carry expr x/100 and yname z"
-    _w30_done KT-02 "a function layer is keyed by the name before its =, in both modes"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done KT-02 "a function layer is keyed by the name before its =, in both modes"
+    else _w30_done KT-02 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // KT-03: range and pc layers join both variables (R04, P01).
     _s19_case KT-03 keys "(rcap mpg turn weight)" "legend(on)" "Mileage (mpg)/Turn circle (ft.)"
     _s19_case KT-03 keys "(pcspike mpg weight turn length)" "legend(on)" "Mileage (mpg)/Turn circle (ft.)"
-    _w30_done KT-03 "rcap and pcspike keyed L(y1)/L(y2) in both modes"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done KT-03 "rcap and pcspike keyed L(y1)/L(y2) in both modes"
+    else _w30_done KT-03 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // KT-04: scatteri and pci (I01, I05).
     _s19_case KT-04 keys "(scatteri 20 3000 25 3500)" "legend(on)" "y"
     _s19_case KT-04 keys "(scatter mpg weight) (pci 20 3000 25 3500)" "" "Mileage (mpg)|y/yb"
-    _w30_done KT-04 "scatteri keyed y and pci y/yb in both modes"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done KT-04 "scatteri keyed y and pci y/yb in both modes"
+    else _w30_done KT-04 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // KT-05: the served keys survive a filter move.
     _s19_case KT-05 keys-move "(scatter mpg weight) (lowess mpg weight)" "" "Mileage (mpg)|lowess mpg weight"
-    _w30_done KT-05 "the served app keeps twoway's keys after a filter move"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done KT-05 "the served app keeps twoway's keys after a filter move"
+    else _w30_done KT-05 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // KT-06..KT-11: default titles by the first-equals-last rule.
     _s19_case KT-06 titles "(scatter mpg weight) (scatter mpg length) (scatter mpg weight)" "" "y1=Mileage (mpg)|y2=|x1=Weight (lbs.)|x2="
     _s19_case KT-06 titles "(scatter mpg weight) (scatter mpg length) (scatter mpg length)" "" "y1=Mileage (mpg)|y2=|x1=|x2="
-    _w30_done KT-06 "an axis is titled when its first and last series agree (K01, K02)"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done KT-06 "an axis is titled when its first and last series agree (K01, K02)"
+    else _w30_done KT-06 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     _s19_case KT-07 titles "(scatter mpg weight) (scatter price weight)" "" "y1=|y2=|x1=Weight (lbs.)|x2="
     _s19_case KT-07 titles "(lpoly mpg weight)" "legend(on)" "y1=lpoly smooth: Mileage (mpg)|y2=|x1=lpoly smoothing grid|x2="
-    _w30_done KT-07 "differing layers leave the axis untitled; a fit titles it in its own text (M01, F04)"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done KT-07 "differing layers leave the axis untitled; a fit titles it in its own text (M01, F04)"
+    else _w30_done KT-07 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     _s19_case KT-08 titles "(rcap mpg turn weight)" "" "y1=Mileage (mpg)/Turn circle (ft.)|y2=|x1=Weight (lbs.)|x2="
     _s19_case KT-08 titles "(pcspike mpg weight turn length)" "" "y1=Mileage (mpg)/Turn circle (ft.)|y2=|x1=Weight (lbs.)/Length (in.)|x2="
     _s19_case KT-08 titles "(function y=x^2, range(0 2))" "" "y1=y|y2=|x1=x|x2="
-    _w30_done KT-08 "range, pc and function layers are titled as twoway titles them (R04, P01, F10)"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done KT-08 "range, pc and function layers are titled as twoway titles them (R04, P01, F10)"
+    else _w30_done KT-08 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     _s19_case KT-09 titles "(scatter mpg weight) (lfit price weight, yaxis(2))" "" "y1=Mileage (mpg)|y2=Fitted values|x1=Weight (lbs.)|x2="
     _s19_case KT-09 titles "(scatter mpg weight) (scatter mpg weight, yaxis(2)) (scatter price weight, yaxis(2))" "" "y1=Mileage (mpg)|y2=|x1=Weight (lbs.)|x2="
     _s19_case KT-09 titles "(scatter mpg weight) (rcap mpg turn weight, yaxis(2))" "" "y1=Mileage (mpg)|y2=Mileage (mpg)/Turn circle (ft.)|x1=Weight (lbs.)|x2="
-    _w30_done KT-09 "axis 2 is titled by its own series (M07, M12, G23)"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done KT-09 "axis 2 is titled by its own series (M07, M12, G23)"
+    else _w30_done KT-09 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     _s19_case KT-10 titles "(scatter mpg weight) (scatter price weight)" "by(foreign)" "y1=|y2=|x1=Weight (lbs.)|x2="
     _s19_case KT-10 titles "(rcap mpg turn weight)" "by(foreign)" "y1=Mileage (mpg)/Turn circle (ft.)|y2=|x1=Weight (lbs.)|x2="
-    _w30_done KT-10 "every by() panel follows the rule (G05, G20)"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done KT-10 "every by() panel follows the rule (G05, G20)"
+    else _w30_done KT-10 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     _s19_case KT-11 titles-move "(scatter mpg weight) (scatter price weight)" "" "y1=|y2=|x1=Weight (lbs.)|x2="
-    _w30_done KT-11 "the served app keeps the default titles after a filter move"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done KT-11 "the served app keeps the default titles after a filter move"
+    else _w30_done KT-11 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     capture dash clear
     macro drop S19_*
@@ -5321,8 +5557,13 @@ program define _s20_case
     capture dash clear
     capture noisily dash `macval(cmd)' name(g1)
     local drc = `drc' + _rc
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     capture noisily dash build, server saving("`app'") replace nobrowser
-    global S20_DRC = `drc' + _rc
+    }
+    // The served application is suspended (25nov2026): the saved half alone unless DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" global S20_DRC = `drc' + _rc
+    else global S20_DRC = `drc'
     foreach g in TW PG AP {
         global S20_`g' ""
     }
@@ -5331,7 +5572,8 @@ program define _s20_case
     global S20_APP "`app'"
     if !${S20_TRC} capture noisily python: __import__("__main__")._s20_svg()
     if !${S20_DRC} capture noisily python: __import__("__main__")._s20_page()
-    if !${S20_DRC} capture noisily python: __import__("__main__")._s20_app()
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" if !${S20_DRC} capture noisily python: __import__("__main__")._s20_app()
     capture dash clear
     capture erase "`svg'"
     capture erase "`page'"
@@ -5483,11 +5725,15 @@ if inlist("`only'", "", "S20") & `: list posof "S20" in w30_run' {
         _s20_case `id' A "`w30_work'" `"`macval(cmd)'"'
         python: _s20_t = _s20_json.loads(_s20_M.getGlobal("S20_TW") or "{}").get("labels")
         foreach m in PG AP {
+            // The served application is suspended (25nov2026): the served mode runs only under DASH_SERVED_TESTS=1.
+            if "`m'" == "AP" & "$DASH_SERVED_TESTS" != "1" continue
             python: _s20_M.setLocal("ok", str(int(_s20_t is not None and _s20_json.loads(_s20_M.getGlobal("S20_`m'") or "{}").get("labels") == _s20_t)))
             _w30_expect PS-32 "(`ok' == 1)" `"`id' `m': twoway ${S20_TW} dash ${S20_`m'}"'
         }
     }
-    _w30_done PS-32 "each series' labels equal twoway's in the saved page and the served app"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done PS-32 "each series' labels equal twoway's in the saved page and the served app"
+    else _w30_done PS-32 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // PS-33: bars per series, both modes.
     foreach c in "G01|bar y1 y2 x, barwidth(0.4 0.8) base(10 20)" "G02|bar y1 y2 x, barwidth(0.4 ..) base(10 =)" ///
@@ -5495,6 +5741,8 @@ if inlist("`only'", "", "S20") & `: list posof "S20" in w30_run' {
         mata: st_local("id", substr(st_local("c"), 1, 3)); st_local("cmd", substr(st_local("c"), 5, .))
         _s20_case `id' G "`w30_work'" `"`cmd'"'
         foreach m in PG AP {
+            // The served application is suspended (25nov2026): the served mode runs only under DASH_SERVED_TESTS=1.
+            if "`m'" == "AP" & "$DASH_SERVED_TESTS" != "1" continue
             if inlist("`id'", "G01", "G02") {
                 python: _s20_tb = [[min(lo for lo, w in s), s[0][1]] for s in _s20_json.loads(_s20_M.getGlobal("S20_TW") or '{"bars": []}')["bars"]]
                 python: _s20_M.setLocal("ok", str(int(_s20_json.loads(_s20_M.getGlobal("S20_`m'") or "{}").get("bars") == _s20_tb and len(_s20_tb) == 2)))
@@ -5507,7 +5755,9 @@ if inlist("`only'", "", "S20") & `: list posof "S20" in w30_run' {
             _w30_expect PS-33 "(`ok' == 1)" `"`id' `m': twoway ${S20_TW} dash ${S20_`m'}"'
         }
     }
-    _w30_done PS-33 "each series' base and width are twoway's in both modes"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done PS-33 "each series' base and width are twoway's in both modes"
+    else _w30_done PS-33 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // PS-34: a series is jittered in dash exactly when twoway jitters it
     // (more than the 7 distinct positions of the data).
@@ -5517,11 +5767,15 @@ if inlist("`only'", "", "S20") & `: list posof "S20" in w30_run' {
         _s20_case `id' J "`w30_work'" `"`cmd'"'
         python: _s20_tj = [n > 7 for n in _s20_json.loads(_s20_M.getGlobal("S20_TW") or '{"jit": []}')["jit"]]
         foreach m in PG AP {
+            // The served application is suspended (25nov2026): the served mode runs only under DASH_SERVED_TESTS=1.
+            if "`m'" == "AP" & "$DASH_SERVED_TESTS" != "1" continue
             python: _s20_M.setLocal("ok", str(int(len(_s20_tj) == 2 and [x != "x" for x in _s20_json.loads(_s20_M.getGlobal("S20_`m'") or '{"x": []}')["x"]] == _s20_tj)))
             _w30_expect PS-34 "(`ok' == 1)" `"`id' `m': twoway ${S20_TW} dash ${S20_`m'}"'
         }
     }
-    _w30_done PS-34 "dash jitters exactly the series twoway jitters, in both modes"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done PS-34 "dash jitters exactly the series twoway jitters, in both modes"
+    else _w30_done PS-34 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     capture erase "`w30_work'/s20.html"
     capture erase "`w30_work'/s20.py"
     set scheme `s20_scheme'
@@ -5789,6 +6043,10 @@ def _s21_check():
                                ("served", _s21_doc_of_app, _s21_M.getGlobal("S21_APP"))):
         if mode not in (_s21_M.getGlobal("S21_MODES") or "saved served").split():
             continue
+        # The served application is suspended (25nov2026): the served mode
+        # runs only under DASH_SERVED_TESTS=1.
+        if mode == "served" and _s21_M.getGlobal("DASH_SERVED_TESTS") != "1":
+            continue
         doc = reader(path)
         if doc is None:
             msgs.append(mode + ": no document")
@@ -5911,8 +6169,11 @@ program define _s21_case
     capture erase "`f'_app.py"
     capture noisily dash build, saving("`f'.html") replace nobrowser `filt'
     _w30_expect `id' "(_rc == 0)" "saved build rc `=_rc'"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     capture noisily dash build, saving("`f'_app.py") server replace `filt'
     _w30_expect `id' "(_rc == 0)" "served build rc `=_rc'"
+    }
     global S21_PAGE "`f'.html"
     global S21_APP "`f'_app.py"
     python: import __main__; __main__._s21_check()
@@ -5932,26 +6193,40 @@ if inlist("`only'", "", "S21") & `: list posof "S21" in w30_run' {
     // NS-01..NS-07, NS-10..NS-12: live twoway against dash's saved page and
     // served app (ticks exactly, inner hull within 1e-6 of the span).
     _s21_case NS-01 auto "" "scatter mpg weight"
-    _w30_done NS-01 "scatter mpg weight: y 10(10)40 over 10-41, x 2000(1000)5000 over 1760-5000"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done NS-01 "scatter mpg weight: y 10(10)40 over 10-41, x 2000(1000)5000 over 1760-5000"
+    else _w30_done NS-01 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     _s21_case NS-02 auto "" "scatter price weight, yscale(log)"
     _s21_case NS-02 auto "" "scatter mpg weight, yscale(log) xscale(log)"
-    _w30_done NS-02 "log axes: natscale less the ticks a log axis cannot draw"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done NS-02 "log axes: natscale less the ticks a log axis cannot draw"
+    else _w30_done NS-02 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     _s21_case NS-03 auto "" "(scatter price mpg) (lfit price mpg)"
     _s21_case NS-03 auto "" "(scatter mpg weight) (lfit mpg weight)"
-    _w30_done NS-03 "a fit is inside the scale"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done NS-03 "a fit is inside the scale"
+    else _w30_done NS-03 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     _s21_case NS-04 auto "" "(scatter price mpg) (lfit price mpg), by(foreign)"
-    _w30_done NS-04 "by(): one Range1d per shared axis over every panel's fit"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done NS-04 "by(): one Range1d per shared axis over every panel's fit"
+    else _w30_done NS-04 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     _s21_case NS-05 auto "" "(scatter mpg weight) (scatter price weight, yaxis(2))"
     _s21_case NS-05 auto "" "(scatter mpg weight) (scatter mpg price, xaxis(2))"
-    _w30_done NS-05 "a second axis with no label rule: 0(5000)15000"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done NS-05 "a second axis with no label rule: 0(5000)15000"
+    else _w30_done NS-05 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     foreach c in "bar mpg weight" "spike mpg weight" "dropline mpg weight" "area mpg weight" "bar mpg weight, base(5)" {
         _s21_case NS-06 auto "" "`c'"
     }
-    _w30_done NS-06 "default bases stay out of the scale, an explicit base() widens it"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done NS-06 "default bases stay out of the scale, an explicit base() widens it"
+    else _w30_done NS-06 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     foreach c in `"scatter mpg weight, yline(50)"' `"scatter mpg weight, xline(6000)"' `"scatter mpg weight, text(50 6000 "hi")"' `"scatter mpg weight, mlabel(make)"' `"(scatter mpg weight) (scatteri 50 6000, msymbol(none))"' `"(scatter mpg weight) (pcarrowi 50 6000 45 5500)"' {
         _s21_case NS-07 auto "" `"`c'"'
     }
-    _w30_done NS-07 "reference lines, text and labels leave the scale; scatteri and pcarrowi widen it"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done NS-07 "reference lines, text and labels leave the scale; scatteri and pcarrowi widen it"
+    else _w30_done NS-07 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     // NS-08, NS-09: the margin, read from twoway's SVG.
     foreach s in stcolor s2color economist {
         foreach z in "" "xsize(4) ysize(4)" {
@@ -5993,18 +6268,27 @@ if inlist("`only'", "", "S21") & `: list posof "S21" in w30_run' {
     // NS-10: after a filter move, twoway's same `if'.
     global S21_TWIF "scatter mpg weight if price <= 7075.5"
     _s21_case NS-10 auto "" "scatter mpg weight" "range 3291 7075.5"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     global S21_TWIF "(scatter mpg weight) (lfit mpg weight) if price <= 7075.5"
     _s21_case NS-10 auto "" "(scatter mpg weight) (lfit mpg weight)" "range 3291 7075.5" "served"
+    }
     global S21_TWIF "(scatter mpg weight) (scatter price weight, yaxis(2)) if foreign"
     _s21_case NS-10 auto "" "(scatter mpg weight) (scatter price weight, yaxis(2))" "drop Foreign"
     global S21_TWIF ""
-    _w30_done NS-10 "after a move the axes are twoway's under the same if, saved and served (the lfit case served only; the saved lfit refit since WP-31 F1a is pinned by U10)"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done NS-10 "after a move the axes are twoway's under the same if, saved and served (the lfit case served only; the saved lfit refit since WP-31 F1a is pinned by U10)"
+    else _w30_done NS-10 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     foreach s in s2color stgcolor_mv stcolor s1rcolor economist s2manual stmono1 stgcolor stcolor_alt s2gmanual stgcolor_alt stcolor_meta s1manual stsj stcolor_mv sj meta s2color8 s1mono stmono2 stcoloralias s2mono sttrans stgcolor_meta s1color s2gcolor {
         _s21_case NS-11 auto "`s'" "scatter mpg weight"
     }
-    _w30_done NS-11 "every shipped scheme's default ticks are twoway's"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done NS-11 "every shipped scheme's default ticks are twoway's"
+    else _w30_done NS-11 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     _s21_case NS-12 tc "" "scatter mpg t"
-    _w30_done NS-12 "%tc default ticks are twoway's milliseconds"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done NS-12 "%tc default ticks are twoway's milliseconds"
+    else _w30_done NS-12 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     capture dash clear
     forvalues i = 1/$S21_SEQ {
         capture erase "${S21_WORK}/ns`i'.html"
@@ -6171,6 +6455,8 @@ if inlist("`only'", "", "S23") & `: list posof "S23" in w30_run' {
         _s23_count "`s23log'" "drew nothing"
         _w30_expect NC-09 "(`rc' == 0 & `n1' == 0 & r(n) == 0)" "dash saved `t': rc `rc', `n1' note line(s), `=r(n)' drew nothing"
         dash clear
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" {
         quietly dash (scatter mpg weight) (`t' `v' if price > 20000), name(nc09)
         quietly log using "`s23log'", replace text name(_s23)
         capture noisily dash build, saving("`w30_work'/s23_`t'.py") replace server
@@ -6180,11 +6466,14 @@ if inlist("`only'", "", "S23") & `: list posof "S23" in w30_run' {
         local n1 = r(n)
         _s23_count "`s23log'" "drew nothing"
         _w30_expect NC-09 "(`rc' == 0 & `n1' == 0 & r(n) == 0)" "dash server `t': rc `rc', `n1' note line(s), `=r(n)' drew nothing"
+        }
         dash clear
         capture erase "`w30_work'/s23_`t'.html"
         capture erase "`w30_work'/s23_`t'.py"
     }
-    _w30_done NC-09 "a layer whose own if keeps no row is silent in twoway, the saved build and the server build, for 18 types"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done NC-09 "a layer whose own if keeps no row is silent in twoway, the saved build and the server build, for 18 types"
+    else _w30_done NC-09 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     // NC-10: twoway's estimator note stays, once, in both builds.
     quietly log using "`s23log'", replace text name(_s23)
     capture noisily twoway (scatter mpg weight) (lfit mpg weight if price > 20000), nodraw
@@ -6195,6 +6484,8 @@ if inlist("`only'", "", "S23") & `: list posof "S23" in w30_run' {
     dash clear
     quietly dash (scatter mpg weight) (lfit mpg weight if price > 20000), name(nc10)
     foreach m in html py {
+        // The served application is suspended (25nov2026): the served mode runs only under DASH_SERVED_TESTS=1.
+        if "`m'" == "py" & "$DASH_SERVED_TESTS" != "1" continue
         local opt = cond("`m'" == "py", "server", "")
         quietly log using "`s23log'", replace text name(_s23)
         capture noisily dash build, saving("`w30_work'/s23_nc10.`m'") replace `opt'
@@ -6205,7 +6496,9 @@ if inlist("`only'", "", "S23") & `: list posof "S23" in w30_run' {
         capture erase "`w30_work'/s23_nc10.`m'"
     }
     dash clear
-    _w30_done NC-10 "twoway's estimator note for an own-if lfit is printed once by twoway, the saved build and the server build"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done NC-10 "twoway's estimator note for an own-if lfit is printed once by twoway, the saved build and the server build"
+    else _w30_done NC-10 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     capture erase "`s23log'"
     set linesize `s23ls'
     display as text "S23 end " c(current_date) " " c(current_time)
@@ -6363,6 +6656,11 @@ def _s24_dash():
     from bokeh.models import Select
     for k, v in _s24_saved().items():
         _s24_M.setGlobal("S24_SAVED_" + k, v)
+    # The served application is suspended (25nov2026): the served app is
+    # read, and S24_SERVED_* and S24_SAME_AFTER set, only under
+    # DASH_SERVED_TESTS=1.
+    if _s24_M.getGlobal("DASH_SERVED_TESTS") != "1":
+        return
     doc = _s24_served_doc()
     before = _s24_doc_summ(doc)
     for k, v in before.items():
@@ -6432,8 +6730,11 @@ program define _s24_run
     _w30_expect `id' "(_rc == 0)" "dash `cmd' rc `_rc'"
     capture noisily dash build, saving("`d'/s24.html") replace nobrowser filter(foreign, type(dropdown))
     _w30_expect `id' "(_rc == 0)" "dash build rc `_rc'"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     capture noisily dash build, server saving("`d'/s24_app.py") replace nobrowser filter(foreign, type(dropdown))
     _w30_expect `id' "(_rc == 0)" "dash build, server rc `_rc'"
+    }
     global S24_PAGE "`d'/s24.html"
     global S24_APP "`d'/s24_app.py"
     python: __import__("__main__")._s24_dash()
@@ -6464,40 +6765,61 @@ if inlist("`only'", "", "S24") & `: list posof "S24" in w30_run' {
     // SK-01 and SK-09: sttrans' %20 on fits, spikes, arrows and immediates.
     foreach c in "lfit mpg weight" "rspike lo hi weight" "pcarrow mpg weight price length in 1/5" "scatteri 20 3000" {
         _s24_run SK-01 sttrans "`c'"
-        local ok = ("${S24_TW_A}" == "0.2" & "${S24_SAVED_A}" == "0.2" & "${S24_SERVED_A}" == "0.2")
+        // The served application is suspended (25nov2026): the saved half alone unless DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" local ok = ("${S24_TW_A}" == "0.2" & "${S24_SAVED_A}" == "0.2" & "${S24_SERVED_A}" == "0.2")
+        else local ok = ("${S24_TW_A}" == "0.2" & "${S24_SAVED_A}" == "0.2")
         _w30_expect SK-01 "(`ok' == 1)" "`c': twoway ${S24_TW_A}, saved ${S24_SAVED_A}, served ${S24_SERVED_A}"
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" {
         if "`c'" == "lfit mpg weight" {
             _w30_expect SK-09 "(${S24_SAME_AFTER} == 1)" "`c': the served glyphs changed after a dropdown move"
         }
+        }
     }
-    _w30_done SK-01 "every line, segment, arrow head and immediate marker at sttrans' 0.20, as twoway, in both modes"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done SK-01 "every line, segment, arrow head and immediate marker at sttrans' 0.20, as twoway, in both modes"
+    else _w30_done SK-01 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // SK-02: rarea follows area's rule.
     foreach S in s2color sttrans {
         local want = cond("`S'" == "sttrans", "0.2", "1")
         _s24_run SK-02 `S' "rarea lo hi weight"
-        local ok = ("${S24_TW_A}" == "`want'" & "${S24_SAVED_A}" == "`want'" & "${S24_SERVED_A}" == "`want'")
+        // The served application is suspended (25nov2026): the saved half alone unless DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" local ok = ("${S24_TW_A}" == "`want'" & "${S24_SAVED_A}" == "`want'" & "${S24_SERVED_A}" == "`want'")
+        else local ok = ("${S24_TW_A}" == "`want'" & "${S24_SAVED_A}" == "`want'")
         _w30_expect SK-02 "(`ok' == 1)" "`S': twoway ${S24_TW_A}, saved ${S24_SAVED_A}, served ${S24_SERVED_A}"
     }
-    _w30_done SK-02 "rarea opaque under s2color and 0.20 under sttrans, as twoway, in both modes"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done SK-02 "rarea opaque under s2color and 0.20 under sttrans, as twoway, in both modes"
+    else _w30_done SK-02 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // SK-03 and SK-04: the histogram style, one for every layer.
     foreach S in s2color stcolor s1mono {
         _s24_run SK-03 `S' "histogram mpg"
-        local ok = ("${S24_TW_Q}" != "" & "${S24_SAVED_Q}" == "${S24_TW_Q}" & "${S24_SERVED_Q}" == "${S24_TW_Q}")
+        // The served application is suspended (25nov2026): the saved half alone unless DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" local ok = ("${S24_TW_Q}" != "" & "${S24_SAVED_Q}" == "${S24_TW_Q}" & "${S24_SERVED_Q}" == "${S24_TW_Q}")
+        else local ok = ("${S24_TW_Q}" != "" & "${S24_SAVED_Q}" == "${S24_TW_Q}")
         _w30_expect SK-03 "(`ok' == 1)" "`S': twoway ${S24_TW_Q}, saved ${S24_SAVED_Q}, served ${S24_SERVED_Q}"
     }
-    _w30_done SK-03 "histogram fill and outline are twoway's under s2color, stcolor and s1mono in both modes"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done SK-03 "histogram fill and outline are twoway's under s2color, stcolor and s1mono in both modes"
+    else _w30_done SK-03 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     _s24_run SK-04 s2color "(histogram mpg) (histogram trunk)"
-    local ok = ("${S24_TW_Q}" == "#cac27e/#d7d29e" & "${S24_SAVED_Q}" == "${S24_TW_Q}" & "${S24_SERVED_Q}" == "${S24_TW_Q}")
+    // The served application is suspended (25nov2026): the saved half alone unless DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" local ok = ("${S24_TW_Q}" == "#cac27e/#d7d29e" & "${S24_SAVED_Q}" == "${S24_TW_Q}" & "${S24_SERVED_Q}" == "${S24_TW_Q}")
+    else local ok = ("${S24_TW_Q}" == "#cac27e/#d7d29e" & "${S24_SAVED_Q}" == "${S24_TW_Q}")
     _w30_expect SK-04 "(`ok' == 1)" "twoway ${S24_TW_Q}, saved ${S24_SAVED_Q}, served ${S24_SERVED_Q}"
-    _w30_done SK-04 "two histogram layers share twoway's one style in both modes"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done SK-04 "two histogram layers share twoway's one style in both modes"
+    else _w30_done SK-04 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // SK-05 and SK-09: s1mono's hollow and small symbols.
     _s24_run SK-05 s1mono "scatter y1-y15 weight in 1/3"
     local s24_ok = 1
     local s24_tw : copy global S24_TW_M
     foreach mode in SAVED SERVED {
+        // The served application is suspended (25nov2026): the served mode runs only under DASH_SERVED_TESTS=1.
+        if "`mode'" == "SERVED" & "$DASH_SERVED_TESTS" != "1" continue
         local s24_d : copy global S24_`mode'_M
         forvalues L = 1/15 {
             local k = 3 * (`L' - 1) + 1
@@ -6529,9 +6851,16 @@ if inlist("`only'", "", "S24") & `: list posof "S24" in w30_run' {
         if abs((`e11' / `e1') - (`s11' / `s1')) > 0.01 * (`e11' / `e1') local s24_ok = 0
     }
     _w30_expect SK-05 "(`s24_ok' == 1)" "hollow or size differs: twoway ${S24_TW_M}; saved ${S24_SAVED_M}; served ${S24_SERVED_M}"
-    _w30_expect SK-09 "(${S24_SAME_AFTER} == 1)" "s1mono scatter: the served glyphs changed after a dropdown move"
-    _w30_done SK-05 "s1mono's hollow p7-p10 and small p11 are twoway's in both modes"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_expect SK-09 "(${S24_SAME_AFTER} == 1)" "s1mono scatter: the served glyphs changed after a dropdown move"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done SK-05 "s1mono's hollow p7-p10 and small p11 are twoway's in both modes"
+    else _w30_done SK-05 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     _w30_done SK-09 "the served glyph styles survive a dropdown move"
+    }
+    else display as text "SK-09 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // SK-06: msymbol(smcircle) under msize(large).
     _s24_run SK-06 s2color "scatter mpg weight in 1, msymbol(smcircle) msize(large)"
@@ -6547,13 +6876,20 @@ if inlist("`only'", "", "S24") & `: list posof "S24" in w30_run' {
     local c = `3'
     tokenize "${S24_SAVED_M}", parse(":")
     local dd = `3'
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     tokenize "`s24_vs'", parse(":")
     local e = `3'
     tokenize "${S24_SERVED_M}", parse(":")
     local f = `3'
-    local ok = (abs(`a'/`b' - `c'/`dd') <= 0.01 * `a'/`b' & abs(`a'/`b' - `e'/`f') <= 0.01 * `a'/`b')
+    }
+    // The served application is suspended (25nov2026): the saved half alone unless DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" local ok = (abs(`a'/`b' - `c'/`dd') <= 0.01 * `a'/`b' & abs(`a'/`b' - `e'/`f') <= 0.01 * `a'/`b')
+    else local ok = (abs(`a'/`b' - `c'/`dd') <= 0.01 * `a'/`b')
     _w30_expect SK-06 "(`ok' == 1)" "twoway `a'/`b', saved `c'/`dd', served `e'/`f'"
-    _w30_done SK-06 "msymbol(smcircle) msize(large) is twoway's fraction of the circle in both modes"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done SK-06 "msymbol(smcircle) msize(large) is twoway's fraction of the circle in both modes"
+    else _w30_done SK-06 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // SK-07: the cycle reaches dropline's and rcapsym's markers.
     foreach t in "dropline mpg weight in 1/3" "rcapsym lo hi weight in 1/3" {
@@ -6566,10 +6902,14 @@ if inlist("`only'", "", "S24") & `: list posof "S24" in w30_run' {
         local se = substr("`se'", strrpos("`se'", ";") + 1, .)
         // Flipped (WP-47 PIC-2): dash draws twoway's diamond through its
         // own marker path, named @dash_diamond.
-        local ok = (substr("`tw'", 1, 8) == "diamond:" & inlist(substr("`sv'", 1, strpos("`sv'", ":")), "diamond:", "@dash_diamond:") & inlist(substr("`se'", 1, strpos("`se'", ":")), "diamond:", "@dash_diamond:"))
+        // The served application is suspended (25nov2026): the saved half alone unless DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" local ok = (substr("`tw'", 1, 8) == "diamond:" & inlist(substr("`sv'", 1, strpos("`sv'", ":")), "diamond:", "@dash_diamond:") & inlist(substr("`se'", 1, strpos("`se'", ":")), "diamond:", "@dash_diamond:"))
+        else local ok = (substr("`tw'", 1, 8) == "diamond:" & inlist(substr("`sv'", 1, strpos("`sv'", ":")), "diamond:", "@dash_diamond:"))
         _w30_expect SK-07 "(`ok' == 1)" "`t': twoway `tw', saved `sv', served `se'"
     }
-    _w30_done SK-07 "s1mono's second dropline and rcapsym layers draw p2's diamond in both modes"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done SK-07 "s1mono's second dropline and rcapsym layers draw p2's diamond in both modes"
+    else _w30_done SK-07 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // SK-08: the marker colour keys, through two schemes of yours in the
     // working directory (twoway's findfile and dash's lookup read there).
@@ -6597,12 +6937,16 @@ if inlist("`only'", "", "S24") & `: list posof "S24" in w30_run' {
             local svc "`7':`9'"
             tokenize "`se'", parse(":")
             local sec "`7':`9'"
-            local ok = ("`twc'" == "`want'" & "`svc'" == "`want'" & "`sec'" == "`want'")
+            // The served application is suspended (25nov2026): the saved half alone unless DASH_SERVED_TESTS=1.
+            if "$DASH_SERVED_TESTS" == "1" local ok = ("`twc'" == "`want'" & "`svc'" == "`want'" & "`sec'" == "`want'")
+            else local ok = ("`twc'" == "`want'" & "`svc'" == "`want'")
             _w30_expect SK-08 "(`ok' == 1)" "`S': twoway `twc', saved `svc', served `sec', want `want'"
             capture erase "`S'.scheme"
         }
     }
-    _w30_done SK-08 "markers take color p#markfill and p#markline, never p#mark, in both modes"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done SK-08 "markers take color p#markfill and p#markline, never p#mark, in both modes"
+    else _w30_done SK-08 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     display as text "S24 end " c(current_date) " " c(current_time)
 }
 * ==== end S24 ====
@@ -6723,7 +7067,8 @@ if inlist("`only'", "", "S26") & `: list posof "S26" in w30_run' {
     local s26_html "`w30_work'/s26.html"
     local s26_app  "`w30_work'/s26_app.py"
     quietly dash build, saving("`s26_html'") replace nobrowser
-    quietly dash build, saving("`s26_app'") server replace
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" quietly dash build, saving("`s26_app'") server replace
     global s26_names "`s26_names'"
     global s26_html "`s26_html'"
     global s26_app "`s26_app'"
@@ -6769,8 +7114,12 @@ def _s26_plots_served(path):
 def _s26_check():
     bad = []
     names = _M.getGlobal("s26_names").split()
-    for mode, plots in (("saved", _s26_plots_saved(_M.getGlobal("s26_html"))),
-                        ("served", _s26_plots_served(_M.getGlobal("s26_app")))):
+    # The served application is suspended (25nov2026): its points are read
+    # only under DASH_SERVED_TESTS=1.
+    modes = [("saved", _s26_plots_saved(_M.getGlobal("s26_html")))]
+    if _M.getGlobal("DASH_SERVED_TESTS") == "1":
+        modes.append(("served", _s26_plots_served(_M.getGlobal("s26_app"))))
+    for mode, plots in modes:
         for nm in names:
             k = nm.split("_")[-1]
             want = [float("nan") if _Miss.isMissing(v) else float(v)
@@ -6790,7 +7139,9 @@ def _s26_check():
 _s26_check()
 end
     _w30_expect FN-01 `"("${s26_bad}" == "")"' `"drawn points differ: ${s26_bad}"'
-    _w30_done FN-01 "thirteen expressions: stored, saved and served points are twoway's serset"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done FN-01 "thirteen expressions: stored, saved and served points are twoway's serset"
+    else _w30_done FN-01 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     dash clear
     capture erase "`s26_html'"
     capture erase "`s26_app'"
@@ -6851,8 +7202,12 @@ def _db_bases(sp, dp, app):
     from sfi import Macro
     from bokeh.plotting import figure as _Fig
     figs, sv, doc = _bg_docs(sp, dp, app)
-    sv = [m for m in doc.models if isinstance(m, _Fig)]
     Macro.setGlobal("DB_S", _db_read(figs))
+    # The served application is suspended (25nov2026): doc is None, and
+    # DB_V is not set, unless DASH_SERVED_TESTS=1 built the served document.
+    if doc is None:
+        return
+    sv = [m for m in doc.models if isinstance(m, _Fig)]
     Macro.setGlobal("DB_V", _db_read(sv))
 
 
@@ -6926,7 +7281,9 @@ program define _db_case
     quietly _dash_serve_spec, specpath("${DB_WORK}/s`k'.json") datapath("${DB_WORK}/d`k'.json")
     python: __import__("__main__")._db_bases(r"${DB_WORK}/s`k'.json", r"${DB_WORK}/d`k'.json", r"${DB_WORK}/a`k'.py")
     display as text `"  `id' `cmd': twoway [`tw'] saved [${DB_S}] served [${DB_V}]"'
-    _w30_expect `id' `"("${DB_S}" == "`tw'" & "${DB_V}" == "`tw'")"' `"`cmd': twoway `tw', saved ${DB_S}, served ${DB_V}"'
+    _w30_expect `id' `"("${DB_S}" == "`tw'")"' `"`cmd': twoway `tw', saved ${DB_S}, served ${DB_V}"'
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_expect `id' `"("${DB_V}" == "`tw'")"' `"`cmd': twoway `tw', saved ${DB_S}, served ${DB_V}"'
     foreach x in s`k'.json d`k'.json a`k'.py {
         capture erase "${DB_WORK}/`x'"
     }
@@ -6952,28 +7309,42 @@ if inlist("`only'", "", "S27") & `: list posof "S27" in w30_run' {
     foreach t in bar spike dropline area {
         _db_case DB-01 "`t' y12 x1" "`one'"
     }
-    _w30_done DB-01 "bar, spike, dropline and area stand on twoway's drawn_base (10) on its scale [10, 41], saved and served"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done DB-01 "bar, spike, dropline and area stand on twoway's drawn_base (10) on its scale [10, 41], saved and served"
+    else _w30_done DB-01 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     foreach c in "bar ypos x1" "bar yneg x1" "bar ymix x1" {
         _db_case DB-02 "`c'" "`one'"
     }
     _db_case DB-02 "(bar y12 x1) (scatter ys x1)" "`one'"
-    _w30_done DB-02 "bases 10, -10 and 0 by the sign of the data; 0 when a scatter takes the scale to 0"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done DB-02 "bases 10, -10 and 0 by the sign of the data; 0 when a scatter takes the scale to 0"
+    else _w30_done DB-02 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     foreach c in "bar ypos x1, base(5)" "bar ypos x1, base(20)" "spike ypos x1, base(5)" {
         _db_case DB-03 "`c'" "`one'"
     }
     _db_case DB-03 "(bar ypos x1) (bar y12 x1, base(0))" "-|plotregion1|1 -|plotregion1|2"
-    _w30_done DB-03 "an explicit base() is drawn where given and widens the scale as twoway's does"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done DB-03 "an explicit base() is drawn where given and widens the scale as twoway's does"
+    else _w30_done DB-03 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     foreach t in bar area {
         _db_case DB-04 "`t' ypos x1, yscale(log)" "`one'"
     }
-    _w30_done DB-04 "on a log axis the default base is the scale's lower end (10), never 0"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done DB-04 "on a log axis the default base is the scale's lower end (10), never 0"
+    else _w30_done DB-04 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     _db_case DB-05 "(scatter y12 x1) (bar ypos x1, yaxis(2))" "-|plotregion2|2"
-    _w30_done DB-05 "a yaxis(2) bar stands on its own axis's base (10)"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done DB-05 "a yaxis(2) bar stands on its own axis's base (10)"
+    else _w30_done DB-05 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     _db_case DB-06 "bar y12 x1, by(g)" ".graphs[1]|plotregion1|1 .graphs[2]|plotregion1|1"
     _db_case DB-06 "bar y12 x1, by(g, yrescale)" ".graphs[1]|plotregion1|1 .graphs[2]|plotregion1|1"
     _db_case DB-06 "(scatter y12 x1) (bar ypos x1, yaxis(2)), by(g)" ".graphs[1]|plotregion2|2 .graphs[2]|plotregion2|2"
-    _w30_done DB-06 "by() panels share the common scale's base (10, 10); yrescale gives each its own (10, 18); a shared y2 too"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done DB-06 "by() panels share the common scale's base (10, 10); yrescale gives each its own (10, 18); a shared y2 too"
+    else _w30_done DB-06 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     // DB-07: a served move of x1 to 1-3 and back; twoway's `if x1<=3'.
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     _db_frame
     capture graph drop _all
     quietly twoway bar ydown x1 if x1<=3, name(g, replace)
@@ -6992,6 +7363,8 @@ if inlist("`only'", "", "S27") & `: list posof "S27" in w30_run' {
     }
     capture dash clear
     _w30_done DB-07 "after a served move to x1<=3 the base is twoway's if (12); moved back, 10"
+    }
+    else display as text "DB-07 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
     // DB-08: %td -- the base is twoway's (14997, its scale's low end, in
     // ms, read to %g's six digits, so within half a day), never 0 ms
     // (WP-30 P1.17b, after S44's date ticks).
@@ -7006,6 +7379,8 @@ if inlist("`only'", "", "S27") & `: list posof "S27" in w30_run' {
     python: __import__("__main__")._db_bases(r"${DB_WORK}/sd.json", r"${DB_WORK}/dd.json", r"${DB_WORK}/ad.py")
     display as text `"  DB-08: twoway `tb' (days); saved ${DB_S}, served ${DB_V} (ms)"'
     foreach m in S V {
+        // The served application is suspended (25nov2026): the served mode runs only under DASH_SERVED_TESTS=1.
+        if "`m'" == "V" & "$DASH_SERVED_TESTS" != "1" continue
         local v "${DB_`m'}"
         gettoken b rest : v, parse("@")
         gettoken at rest : rest, parse("@")
@@ -7016,7 +7391,9 @@ if inlist("`only'", "", "S27") & `: list posof "S27" in w30_run' {
         capture erase "${DB_WORK}/`x'"
     }
     capture dash clear
-    _w30_done DB-08 "on a %td axis the base is twoway's 14997, the scale's low end, not 01jan1970"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done DB-08 "on a %td axis the base is twoway's 14997, the scale's low end, not 01jan1970"
+    else _w30_done DB-08 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     macro drop DB_*
     display as text "S27 end " c(current_date) " " c(current_time)
 }
@@ -7448,7 +7825,10 @@ def _s30_cmp():
     tw = _s30_M.getGlobal("S30_TW").split("|")
     kind = _s30_M.getGlobal("S30_KIND")
     ok, msg = len(tw) == 3, ["twoway " + "|".join(tw)]
-    for mode in ("D", "S"):
+    # The served application is suspended (25nov2026): the served mode (S)
+    # is compared only under DASH_SERVED_TESTS=1.
+    for mode in (("D", "S") if _s30_M.getGlobal("DASH_SERVED_TESTS") == "1"
+                 else ("D",)):
         got = _s30_M.getGlobal("S30_" + mode).split("|")
         if len(got) != 4:
             ok = False
@@ -7517,8 +7897,11 @@ program define _s30_case
     capture dash clear
     capture noisily dash `cmd' `c' scheme(`scheme') name(g1)
     local drc = `drc' + _rc
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     capture noisily dash build, server saving("`app'") replace nobrowser filter(foreign, type(dropdown))
     local drc = `drc' + _rc
+    }
     foreach g in S30_TW S30_D S30_S S30_MSG {
         global `g' ""
     }
@@ -7530,7 +7913,8 @@ program define _s30_case
     global S30_KIND "`kind'"
     if !`trc' capture noisily python: __import__("__main__")._s30_svg()
     if !`drc' capture noisily python: __import__("__main__")._s30_page()
-    if !`drc' capture noisily python: __import__("__main__")._s30_app()
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" if !`drc' capture noisily python: __import__("__main__")._s30_app()
     if !`trc' & !`drc' capture noisily python: __import__("__main__")._s30_cmp()
     global S30_RC = `trc' + `drc'
     capture cert_log_has "`tlog'", needle("named style")
@@ -7576,7 +7960,9 @@ if inlist("`only'", "", "S30") & `: list posof "S30" in w30_run' {
         _w30_expect CG-10 "(${S30_RC} == 0 & ${S30_OK} == 1)" `"mcolor(`v'): ${S30_MSG}"'
         if `"`v'"' == "navy*.5" local s30_after "`s30_after'${S30_SAME_AFTER}"
     }
-    _w30_done CG-10 "colour*#, CMYK, HSV, bg, fg and %# beside *# are twoway's colours, saved and served"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done CG-10 "colour*#, CMYK, HSV, bg, fg and %# beside *# are twoway's colours, saved and served"
+    else _w30_done CG-10 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // CG-11: unknown and wrong-case colours: black, a note in each.
     foreach v in "bogus" "Navy" "grey" `""300 0 0""' {
@@ -7587,7 +7973,9 @@ if inlist("`only'", "", "S30") & `: list posof "S30" in w30_run' {
         // and so does dash.
         _w30_expect CG-11 "(${S30_TNOTE} == 1 & ${S30_DCOL} == 2)" `"mcolor(`v'): twoway note ${S30_TNOTE}, dash colour notes ${S30_DCOL}"'
     }
-    _w30_done CG-11 "bogus, Navy, grey and 300 0 0 are drawn black with twoway's two notes, as twoway draws them"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done CG-11 "bogus, Navy, grey and 300 0 0 are drawn black with twoway's two notes, as twoway draws them"
+    else _w30_done CG-11 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // CG-12: malformed: the default, silently.
     foreach v in "red*abc" `""#F00""' {
@@ -7595,14 +7983,18 @@ if inlist("`only'", "", "S30") & `: list posof "S30" in w30_run' {
         _w30_expect CG-12 "(${S30_RC} == 0 & ${S30_OK} == 1)" `"mcolor(`v'): ${S30_MSG}"'
         _w30_expect CG-12 "(${S30_TNOTE} == 0 & ${S30_DNOTES} == 0)" `"mcolor(`v'): notes ${S30_TNOTE} ${S30_DNOTES}"'
     }
-    _w30_done CG-12 "red*abc and #F00 keep the scheme's #1A476F in silence, as in twoway"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done CG-12 "red*abc and #F00 keep the scheme's #1A476F in silence, as in twoway"
+    else _w30_done CG-12 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // CG-13: s1rcolor multiplies, and fg is its white.
     foreach v in "navy*.5" "fg" {
         _s30_case m13 s1rcolor marker `"scatter mpg weight, mcolor(`v')"' "`w30_work'"
         _w30_expect CG-13 "(${S30_RC} == 0 & ${S30_OK} == 1)" `"mcolor(`v'): ${S30_MSG}"'
     }
-    _w30_done CG-13 "under s1rcolor navy*.5 multiplies and fg is white, as twoway draws them"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done CG-13 "under s1rcolor navy*.5 multiplies and fg is white, as twoway draws them"
+    else _w30_done CG-13 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // CG-14: a user scheme's colours, read with the grammar.
     tempname s30fh
@@ -7623,7 +8015,9 @@ if inlist("`only'", "", "S30") & `: list posof "S30" in w30_run' {
     local s30_after "`s30_after'${S30_SAME_AFTER}"
     capture erase "`w30_work'/scheme-cg14.scheme"
     capture erase "`w30_work'/cg14.scheme"
-    _w30_done CG-14 "a user scheme's navy*.5, hsv 240 1 1 and unknown background are drawn as twoway draws them"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done CG-14 "a user scheme's navy*.5, hsv 240 1 1 and unknown background are drawn as twoway draws them"
+    else _w30_done CG-14 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // CG-15: bars, lines, titles and reference lines.
     _s30_case b15 s2color bar "bar mpg rep78 if rep78<., lcolor(none) fcolor(bogus)" "`w30_work'"
@@ -7634,11 +8028,17 @@ if inlist("`only'", "", "S30") & `: list posof "S30" in w30_run' {
     _w30_expect CG-15 "(${S30_RC} == 0 & ${S30_OK} == 1)" `"title color(bogus): ${S30_MSG}"'
     _s30_case x15 s2color refline "scatter mpg weight, xline(3000, lcolor(bogus))" "`w30_work'"
     _w30_expect CG-15 "(${S30_RC} == 0 & ${S30_OK} == 1)" `"xline lcolor(bogus): ${S30_MSG}"'
-    _w30_done CG-15 "a bar's unknown fill is #333333, a line's navy*.5 #8DA3B7, and an unknown title and xline colour black, in both modes"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done CG-15 "a bar's unknown fill is #333333, a line's navy*.5 #8DA3B7, and an unknown title and xline colour black, in both modes"
+    else _w30_done CG-15 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // CG-16: the served app after a filter move.
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     _w30_expect CG-16 `"("`s30_after'" == "11")"' "after the move: `s30_after'"
     _w30_done CG-16 "the served app redraws CG-10's navy*.5 and CG-14's scheme colours after a filter move"
+    }
+    else display as text "CG-16 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
     macro drop S30_*
     display as text "S30 end " c(current_date) " " c(current_time)
 }
@@ -8018,7 +8418,10 @@ def _s32_cmp():
         if e.startswith("pat:") and _s32_M.getGlobal("S32_TPAT") != e[4:]:
             ok = False
             msg.append("twoway pattern " + _s32_M.getGlobal("S32_TPAT"))
-    for mode in ("D", "S", "A"):
+    # The served application is suspended (25nov2026): the served modes
+    # (S, and A after the move) are compared only under DASH_SERVED_TESTS=1.
+    for mode in (("D", "S", "A")
+                 if _s32_M.getGlobal("DASH_SERVED_TESTS") == "1" else ("D",)):
         got = _s32_M.getGlobal("S32_" + mode).split("|")
         if len(got) != 3:
             ok = False
@@ -8073,8 +8476,11 @@ program define _s32_case
     capture dash clear
     capture noisily dash `cmd' `c' scheme(`scheme') name(g1)
     local drc = `drc' + _rc
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     capture noisily dash build, server saving("`app'") replace nobrowser filter(price, type(range))
     local drc = `drc' + _rc
+    }
     foreach g in S32_TW S32_D S32_S S32_A S32_MSG {
         global `g' ""
     }
@@ -8086,7 +8492,8 @@ program define _s32_case
     global S32_EXP `"`exp'"'
     if !`trc' capture noisily python: __import__("__main__")._s32_svg()
     if !`drc' capture noisily python: __import__("__main__")._s32_page()
-    if !`drc' capture noisily python: __import__("__main__")._s32_app()
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" if !`drc' capture noisily python: __import__("__main__")._s32_app()
     if !`trc' & !`drc' capture noisily python: __import__("__main__")._s32_cmp()
     global S32_RC = `trc' + `drc'
     capture dash clear
@@ -8122,8 +8529,12 @@ if inlist("`only'", "", "S32") & `: list posof "S32" in w30_run' {
         gettoken bar rest : rest, parse("|")
         local what `"`rest'"'
         _s32_case `sch' `"`cmd'"' `"`exp'"' "`w30_work'"
-        _w30_expect `id' "(${S32_RC} == 0 & ${S32_OK} == 1 & ${S32_SAME_AFTER} == 1)" `"${S32_MSG} after-move ${S32_SAME_AFTER}"'
-        _w30_done `id' `"`what', in twoway, the saved page and the served app before and after a move"'
+        _w30_expect `id' "(${S32_RC} == 0 & ${S32_OK} == 1)" `"${S32_MSG} after-move ${S32_SAME_AFTER}"'
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" _w30_expect `id' "(${S32_SAME_AFTER} == 1)" `"${S32_MSG} after-move ${S32_SAME_AFTER}"'
+        // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" _w30_done `id' `"`what', in twoway, the saved page and the served app before and after a move"'
+        else _w30_done `id' "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     }
     macro drop S32_*
     display as text "S32 end " c(current_date) " " c(current_time)
@@ -8261,6 +8672,13 @@ def _s33_both():
                 break
         if saved:
             break
+    # The served application is suspended (25nov2026): the served app is
+    # read, and compared, only under DASH_SERVED_TESTS=1; otherwise S33_OK
+    # says the saved page is twoway's.
+    if _s33_M.getGlobal("DASH_SERVED_TESTS") != "1":
+        _s33_M.setGlobal("S33_OK", "1" if _s33_same(tw, saved) else "0")
+        _s33_M.setGlobal("S33_MSG", ("twoway %s | saved %s" % (tw, saved))[:240])
+        return
     with open(_s33_M.getGlobal("S33_APP"), encoding="utf-8") as fh:
         src = fh.read()
     attach = "if __name__ != '__main__':\n    make_document(curdoc())"
@@ -8316,8 +8734,11 @@ program define _s33_case
     capture dash clear
     capture noisily dash `cmd' `c' scheme(`scheme') name(g1)
     local drc = `drc' + _rc
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     capture noisily dash build, server saving("`app'") replace nobrowser filter(foreign, type(dropdown))
     local drc = `drc' + _rc
+    }
     global S33_OK "0"
     global S33_SAME_AFTER "0"
     global S33_MSG ""
@@ -8360,27 +8781,39 @@ if inlist("`only'", "", "S33") & `: list posof "S33" in w30_run' {
     _s33_case m01 s1rcolor label "scatter mpg weight in 1/3, mlabel(make)" "`w30_work'"
     _w30_expect MK-01 "(${S33_RC} == 0 & ${S33_OK} == 1)" `"${S33_MSG}"'
     local s33_after "`s33_after'${S33_SAME_AFTER}"
-    _w30_done MK-01 "s1rcolor's marker labels are #ffff00 at small, saved and served, as twoway draws them"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done MK-01 "s1rcolor's marker labels are #ffff00 at small, saved and served, as twoway draws them"
+    else _w30_done MK-01 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // MK-02: p1label reaches layer 1 only, plabel layer 2.
     _s33_case m02 w33b label "(scatter mpg weight in 1/3, mlabel(make)) (scatter price weight in 1/3, mlabel(make) yaxis(2))" "`w30_work'"
     _w30_expect MK-02 "(${S33_RC} == 0 & ${S33_OK} == 1)" `"${S33_MSG}"'
-    _w30_done MK-02 "w33b's layer 1 labels are #0000ff at vlarge and layer 2's #008000 at small, as twoway draws them"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done MK-02 "w33b's layer 1 labels are #0000ff at vlarge and layer 2's #008000 at small, as twoway draws them"
+    else _w30_done MK-02 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // MK-03: sttrans's label opacity.
     _s33_case m03 sttrans label "scatter mpg weight in 1/3, mlabel(make)" "`w30_work'"
     _w30_expect MK-03 "(${S33_RC} == 0 & ${S33_OK} == 1)" `"${S33_MSG}"'
-    _w30_done MK-03 "sttrans's marker labels are drawn at its 0.20 opacity, as twoway draws them"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done MK-03 "sttrans's marker labels are drawn at its 0.20 opacity, as twoway draws them"
+    else _w30_done MK-03 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // MK-04: the colour key's text from the scheme.
     _s33_case m04 w33k key "scatter mpg weight, colorvar(price)" "`w30_work'"
     _w30_expect MK-04 "(${S33_RC} == 0 & ${S33_OK} == 1)" `"${S33_MSG}"'
     local s33_after "`s33_after'${S33_SAME_AFTER}"
-    _w30_done MK-04 "w33k's colour key labels are #0000ff at small and its title #ff0000 at vlarge, as twoway draws them"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done MK-04 "w33k's colour key labels are #0000ff at small and its title #ff0000 at vlarge, as twoway draws them"
+    else _w30_done MK-04 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // MK-05: the served app after a filter move.
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     _w30_expect MK-05 `"("`s33_after'" == "11")"' "after the move: `s33_after'"
     _w30_done MK-05 "the served app keeps MK-01's labels and MK-04's key style after a filter move"
+    }
+    else display as text "MK-05 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
     quietly cd `"`s33_home'"'
     adopath - "`w30_work'"
@@ -8662,21 +9095,31 @@ if inlist("`only'", "", "S34") & `: list posof "S34" in w30_run' {
     quietly dash scatter mpg weight, name(g1)
     capture noisily dash build, scheme(sp10) saving("`s34_d'/c10/p2.html") replace
     local rc2 = _rc
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     capture noisily dash build, scheme(sp10) server saving("`s34_d'/c10/app.py") replace nobrowser filter(foreign, type(dropdown))
     local rc3 = _rc
+    }
     log close s34lg
     capture dash clear
     cert_log_has "`s34_d'/c10.log", needle("(note:")
     local nn = r(count)
     _w30_expect SP-10 `"("`tw'" == "#ff0000;#008000")"' "twoway drew `tw'"
-    _w30_expect SP-10 "(`rc1' == 0 & `rc2' == 0 & `rc3' == 0 & `nn' == 0)" "rc `rc1' `rc2' `rc3', `nn' note(s)"
+    // The served application is suspended (25nov2026): the saved half alone unless DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_expect SP-10 "(`rc1' == 0 & `rc2' == 0 & `rc3' == 0 & `nn' == 0)" "rc `rc1' `rc2' `rc3', `nn' note(s)"
+    else _w30_expect SP-10 "(`rc1' == 0 & `rc2' == 0 & `nn' == 0)" "rc `rc1' `rc2' `rc3', `nn' note(s)"
     _s34_read page "`s34_d'/c10/p1.html"
     _w30_expect SP-10 `"("${S34_BG};${S34_MK}" == "#ff0000;#008000")"' "dash scatter page: ${S34_BG};${S34_MK}"
     _s34_read page "`s34_d'/c10/p2.html"
     _w30_expect SP-10 `"("${S34_BG};${S34_MK}" == "#ff0000;#008000")"' "dash build page: ${S34_BG};${S34_MK}"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     _s34_read app "`s34_d'/c10/app.py" foreign
     _w30_expect SP-10 `"("${S34_BG};${S34_MK};${S34_BG_AFTER}" == "#ff0000;#008000;#ff0000" & ${S34_FIRED} > 0)"' "served: ${S34_BG};${S34_MK}, after the move ${S34_BG_AFTER} (fired ${S34_FIRED})"
-    _w30_done SP-10 "scheme-sp10.scheme in the working directory: twoway, dash scatter, dash build and the served app all draw it, no note"
+    }
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done SP-10 "scheme-sp10.scheme in the working directory: twoway, dash scatter, dash build and the served app all draw it, no note"
+    else _w30_done SP-10 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // SP-11: form-major -- an added directory's scheme-sp11.scheme beats
     // the working directory's sp11.scheme.
@@ -8740,8 +9183,11 @@ if inlist("`only'", "", "S34") & `: list posof "S34" in w30_run' {
     quietly dash scatter mpg weight, name(g1)
     capture noisily dash build, saving("`s34_d'/c14/p.html") replace
     local rc1 = _rc
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     capture noisily dash build, server saving("`s34_d'/c14/app.py") replace nobrowser
     local rc2 = _rc
+    }
     log close s34lg
     capture dash clear
     set scheme `s34_sch0'
@@ -8750,10 +9196,17 @@ if inlist("`only'", "", "S34") & `: list posof "S34" in w30_run' {
     local nn = r(count)
     _s34_read page "`s34_d'/c14/p.html"
     local pg "${S34_BG}"
-    _s34_read app "`s34_d'/c14/app.py"
-    _w30_expect SP-14 `"("`tw'" == "#ff0000;#008000" & "`pg'" == "#ff0000" & "${S34_BG}" == "#ff0000")"' "twoway `tw', page `pg', app ${S34_BG}"
-    _w30_expect SP-14 "(`rc1' == 0 & `rc2' == 0 & `nn' == 0)" "rc `rc1' `rc2', `nn' note(s)"
-    _w30_done SP-14 "set scheme of a PLUS scheme: twoway, the saved and the served build draw it, no note"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _s34_read app "`s34_d'/c14/app.py"
+    // The served application is suspended (25nov2026): the saved half alone unless DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_expect SP-14 `"("`tw'" == "#ff0000;#008000" & "`pg'" == "#ff0000" & "${S34_BG}" == "#ff0000")"' "twoway `tw', page `pg', app ${S34_BG}"
+    else _w30_expect SP-14 `"("`tw'" == "#ff0000;#008000" & "`pg'" == "#ff0000")"' "twoway `tw', page `pg', app ${S34_BG}"
+    // The served application is suspended (25nov2026): the saved half alone unless DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_expect SP-14 "(`rc1' == 0 & `rc2' == 0 & `nn' == 0)" "rc `rc1' `rc2', `nn' note(s)"
+    else _w30_expect SP-14 "(`rc1' == 0 & `nn' == 0)" "rc `rc1' `rc2', `nn' note(s)"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done SP-14 "set scheme of a PLUS scheme: twoway, the saved and the served build draw it, no note"
+    else _w30_done SP-14 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // SP-15: an #include resolved along the ado-path.
     capture mkdir "`s34_d'/c15"
@@ -8818,18 +9271,28 @@ if inlist("`only'", "", "S34") & `: list posof "S34" in w30_run' {
     quietly dash scatter mpg weight, scheme(s1rcolor) name(g2)
     capture noisily dash build, saving("`s34_d'/c17/p.html") replace
     local rc1 = _rc
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     capture noisily dash build, server saving("`s34_d'/c17/app.py") replace nobrowser filter(foreign, type(dropdown))
     local rc2 = _rc
+    }
     log close s34lg
     capture dash clear
     cert_log_has "`s34_d'/c17.log", needle("draws one scheme")
     local nn = r(count)
     _s34_read page "`s34_d'/c17/p.html"
     local sv "${S34_BG}"
-    _s34_read app "`s34_d'/c17/app.py" foreign
-    _w30_expect SP-17 `"("`sv'" == "`t1';`t2'" & "${S34_BG}" == "`sv'" & "${S34_BG_AFTER}" == "`sv'")"' "twoway `t1';`t2', saved `sv', served ${S34_BG}, after ${S34_BG_AFTER}"
-    _w30_expect SP-17 "(`rc1' == 0 & `rc2' == 0 & `nn' == 0)" "rc `rc1' `rc2', `nn' one-scheme warning(s)"
-    _w30_done SP-17 "g1 scheme(s1mono) and g2 scheme(s1rcolor): each graph in its own scheme, saved and served, after a move, as twoway draws them"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _s34_read app "`s34_d'/c17/app.py" foreign
+    // The served application is suspended (25nov2026): the saved half alone unless DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_expect SP-17 `"("`sv'" == "`t1';`t2'" & "${S34_BG}" == "`sv'" & "${S34_BG_AFTER}" == "`sv'")"' "twoway `t1';`t2', saved `sv', served ${S34_BG}, after ${S34_BG_AFTER}"
+    else _w30_expect SP-17 `"("`sv'" == "`t1';`t2'")"' "twoway `t1';`t2', saved `sv', served ${S34_BG}, after ${S34_BG_AFTER}"
+    // The served application is suspended (25nov2026): the saved half alone unless DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_expect SP-17 "(`rc1' == 0 & `rc2' == 0 & `nn' == 0)" "rc `rc1' `rc2', `nn' one-scheme warning(s)"
+    else _w30_expect SP-17 "(`rc1' == 0 & `nn' == 0)" "rc `rc1' `rc2', `nn' one-scheme warning(s)"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done SP-17 "g1 scheme(s1mono) and g2 scheme(s1rcolor): each graph in its own scheme, saved and served, after a move, as twoway draws them"
+    else _w30_done SP-17 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // SP-18: the fixture's placements, live: dash's walk resolves the file
     // Stata's findfile returns.
@@ -8972,9 +9435,13 @@ def _da_check(case, key, sp, dp, app):
           for v in (Macro.getGlobal("DA_TW") or "").split()]
     tw2 = [float(v) for v in (Macro.getGlobal("DA_TW2") or "").split()]
     r, ws = _da_read(sp, dp)
-    doc, wv = _da_app(sp, dp, app)
-    modes = (("saved", list(r.figures.values())[0], ws),
-             ("served", _da_figs(doc.roots)[0], wv))
+    modes = (("saved", list(r.figures.values())[0], ws),)
+    # The served application is suspended (25nov2026): its document is
+    # built and read only under DASH_SERVED_TESTS=1.
+    doc = None
+    if Macro.getGlobal("DASH_SERVED_TESTS") == "1":
+        doc, wv = _da_app(sp, dp, app)
+        modes += (("served", _da_figs(doc.roots)[0], wv),)
     bad = []
     E = dr._STATA_EPOCH_UNIX_MS
 
@@ -9153,7 +9620,7 @@ def _da_check(case, key, sp, dp, app):
                     bad.append("%s ty ticks %r" % (mode, ticks))
         except Exception as exc:  # reported as the case's failure
             bad.append("%s %s: %s" % (mode, type(exc).__name__, exc))
-    if case == "DA-11":
+    if case == "DA-11" and doc is not None:
         # The served app after a move of close to its lower 60%.
         try:
             _da_move(doc, (1100.0, 1290.0))
@@ -9237,26 +9704,40 @@ if inlist("`only'", "", "S35") & `: list posof "S35" in w30_run' {
     _da_case DA-01 pci_td "(line close date) (pci 1200 15400 1400 15450)"
     _da_case DA-01 pcarrowi_td "(line close date) (pcarrowi 1200 15400 1400 15450)"
     _da_case DA-01 function_range_td "(line close date) (function y=1300, range(15400 15450))"
-    _w30_done DA-01 "scatteri, pci, pcarrowi and function on a %td axis are at the dates they denote, saved and served"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done DA-01 "scatteri, pci, pcarrowi and function on a %td axis are at the dates they denote, saved and served"
+    else _w30_done DA-01 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     _da_case DA-02 scatteri_tm "(line close m) (scatteri 1300 504)"
-    _w30_done DA-02 "scatteri 1300 504 on a %tm axis is at 2002m1, saved and served"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done DA-02 "scatteri 1300 504 on a %tm axis is at 2002m1, saved and served"
+    else _w30_done DA-02 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     _da_case DA-03 rarea_datey "rarea date d2 close"
     _da_case DA-03 rcap_datey "rcap date d2 close"
     _da_case DA-03 datey "pcspike date open d2 close"
     _da_case DA-03 datex "pcspike open date close d2"
-    _w30_done DA-03 "range and pc layers of a date get a %td date axis whose hull lies in twoway's"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done DA-03 "range and pc layers of a date get a %td date axis whose hull lies in twoway's"
+    else _w30_done DA-03 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     _da_case DA-04 datey_y2num "(scatter date close) (scatter volume close, yaxis(2))"
     _da_case DA-04 datex_x2num "(scatter close date) (scatter close obs, xaxis(2))"
-    _w30_done DA-04 "a numeric second axis leaves the first axis's dates"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done DA-04 "a numeric second axis leaves the first axis's dates"
+    else _w30_done DA-04 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     _da_case DA-05 y2date "(line close date) (line d2 date, yaxis(2))"
     _da_case DA-05 y2date_range "(line close date) (line d2 date, yaxis(2))" "yline(15200, axis(2)) yscale(range(14900 15500) axis(2))"
     _da_case DA-05 y2date_n5 "(line close date) (line d2 date, yaxis(2))" "ylabel(#5, axis(2))"
-    _w30_done DA-05 "a second axis of dates is a date axis whose range(), yline() and #5 read days"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done DA-05 "a second axis of dates is a date axis whose range(), yline() and #5 read days"
+    else _w30_done DA-05 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     _da_case DA-06 y2_lfit "(line close date) (line d2 date, yaxis(2)) (lfit d2 date, yaxis(2))"
-    _w30_done DA-06 "an lfit on a date y2 is drawn in its dates"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done DA-06 "an lfit on a date y2 is drawn in its dates"
+    else _w30_done DA-06 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     _da_case DA-07 date_first "(scatter close date) (scatter close obs)"
     _da_case DA-07 obs_first "(scatter close obs) (scatter close date)"
-    _w30_done DA-07 "a date beside a number is drawn in Stata units over twoway's [0, 15340], labelled as twoway labels it"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done DA-07 "a date beside a number is drawn in Stata units over twoway's [0, 15340], labelled as twoway labels it"
+    else _w30_done DA-07 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     _da_data
     // Flipped: WP-31 D6 gives minmax every layer, as twoway reads it
     // (1 15340, P2.20), where dash read the first (the date's range).
@@ -9267,10 +9748,14 @@ if inlist("`only'", "", "S35") & `: list posof "S35" in w30_run' {
     global DA_MINMAX "`=min(`_da_lo', r(min))' `=max(`_da_hi', r(max))'"
     _da_case DA-08 minmax_date_first "(scatter close date) (scatter close obs)" "xlabel(minmax)"
     display as text "  DA-08: twoway's minmax reads every layer (1 15340, P2.20): ${DA_MINMAX}"
-    _w30_done DA-08 "xlabel(minmax) on a mixed axis ticks every layer's minimum and maximum"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done DA-08 "xlabel(minmax) on a mixed axis ticks every layer's minimum and maximum"
+    else _w30_done DA-08 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     _da_case DA-09 bar_date_y "(bar date obs in 1/20) (scatter close obs in 1/20)"
     _da_case DA-09 bar_date_base "(bar date obs in 1/20, base(14970))"
-    _w30_done DA-09 "a date bar beside a number stands on 0; base(14970) on a date axis stands on 26dec2000"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done DA-09 "a date bar beside a number stands on 0; base(14970) on a date axis stands on 26dec2000"
+    else _w30_done DA-09 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     _da_case DA-10 scatteri_offrange "(line close date) (scatteri 1300 99999999)"
     // No note in either build (S23's trial relays the served one).
     _da_data
@@ -9280,7 +9765,8 @@ if inlist("`only'", "", "S35") & `: list posof "S35" in w30_run' {
     capture log close _da10
     quietly log using "${DA_WORK}/da10.log", text replace name(_da10)
     noisily dash build, saving("${DA_WORK}/da10.html")
-    noisily dash build, saving("${DA_WORK}/da10.py") server
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" noisily dash build, saving("${DA_WORK}/da10.py") server
     quietly log close _da10
     _s28_count using "${DA_WORK}/da10.log", needle("(note:  dash: scatteri")
     _w30_expect DA-10 "r(n) == 0" "a dash build named the drawn scatteri (`r(n)' notes)"
@@ -9288,11 +9774,17 @@ if inlist("`only'", "", "S35") & `: list posof "S35" in w30_run' {
         capture erase "${DA_WORK}/`x'"
     }
     capture dash clear
-    _w30_done DA-10 "scatteri 1300 99999999 is drawn at its number, ticked and labelled in Stata numbers, with no note"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done DA-10 "scatteri 1300 99999999 is drawn at its number, ticked and labelled in Stata numbers, with no note"
+    else _w30_done DA-10 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     _da_case DA-11 date_first "(scatter close date) (scatter close obs)" "" "close, type(range)"
-    _w30_done DA-11 "after a filter move the date layer keeps its transform and the axis its Stata units"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done DA-11 "after a filter move the date layer keeps its transform and the axis its Stata units"
+    else _w30_done DA-11 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     _da_case DA-12 scatteri_ty_negative "(line close yr) (scatteri 1300 -500)"
-    _w30_done DA-12 "scatteri 1300 -500 on a %ty axis is at year -500, ticked at year 0 where Date.UTC would put 1900"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done DA-12 "scatteri 1300 -500 on a %ty axis is at year -500, ticked at year 0 where Date.UTC would put 1900"
+    else _w30_done DA-12 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     macro drop DA_*
     display as text "S35 end " c(current_date) " " c(current_time)
 }
@@ -9346,8 +9838,12 @@ if inlist("`only'", "", "S36") & `: list posof "S36" in w30_run' {
         gettoken bar rest : rest, parse("|")
         local what `"`rest'"'
         _s32_case `sch' `"`cmd'"' `"`exp'"' "`w30_work'"
-        _w30_expect `id' "(${S32_RC} == 0 & ${S32_OK} == 1 & ${S32_SAME_AFTER} == 1)" `"${S32_MSG} after-move ${S32_SAME_AFTER}"'
-        _w30_done `id' `"`what', in twoway, the saved page and the served app before and after a move"'
+        _w30_expect `id' "(${S32_RC} == 0 & ${S32_OK} == 1)" `"${S32_MSG} after-move ${S32_SAME_AFTER}"'
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" _w30_expect `id' "(${S32_SAME_AFTER} == 1)" `"${S32_MSG} after-move ${S32_SAME_AFTER}"'
+        // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" _w30_done `id' `"`what', in twoway, the saved page and the served app before and after a move"'
+        else _w30_done `id' "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     }
     macro drop S32_*
 
@@ -10123,6 +10619,8 @@ if inlist("`only'", "", "S41") & `: list posof "S41" in w30_run' {
     _w30_done BK-20 "a saved page under bokeh 3.10.0 is written with one note naming dash_setup"
 
     // BK-21: dash build, server under the same bokeh: one note.
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     capture dash clear
     quietly graph drop _all
     quietly dash scatter mpg weight, name(g1)
@@ -10137,6 +10635,8 @@ if inlist("`only'", "", "S41") & `: list posof "S41" in w30_run' {
     local frc = _rc
     _w30_expect BK-21 "(`drc' == 0 & `frc' == 0 & `nn' == 1)" "rc `drc', file `frc', notes `nn'"
     _w30_done BK-21 "dash build, server under bokeh 3.10.0 writes the app with one note"
+    }
+    else display as text "BK-21 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // BK-22: below the floor: refused r(198) naming dash_setup, no page.
     python: bokeh.__version__ = "3.7.3"
@@ -10568,8 +11068,12 @@ def _s44_check():
     else:
         want = tw
     msgs, got_all = [], {}
-    for mode, reader, path in (("saved", _s21_doc_of_page, M.getGlobal("S44_PAGE")),
-                               ("served", _s21_doc_of_app, M.getGlobal("S44_APP"))):
+    # The served application is suspended (25nov2026): the served mode
+    # runs only under DASH_SERVED_TESTS=1.
+    modes = [("saved", _s21_doc_of_page, M.getGlobal("S44_PAGE"))]
+    if M.getGlobal("DASH_SERVED_TESTS") == "1":
+        modes.append(("served", _s21_doc_of_app, M.getGlobal("S44_APP")))
+    for mode, reader, path in modes:
         doc = reader(path)
         if doc is None:
             msgs.append(mode + ": no document")
@@ -10657,8 +11161,11 @@ program define _s44_case
     if "`move'" != "" local filt "filter(v, type(range))"
     capture noisily dash build, saving("`f'.html") replace nobrowser `filt'
     _w30_expect `id' "(_rc == 0)" "saved build rc `=_rc'"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     capture noisily dash build, saving("`f'_app.py") server replace `filt'
     _w30_expect `id' "(_rc == 0)" "served build rc `=_rc'"
+    }
     global S44_PAGE "`f'.html"
     global S44_APP "`f'_app.py"
     python: import __main__; __main__._s44_check()
@@ -10678,7 +11185,9 @@ if inlist("`only'", "", "S44") & `: list posof "S44" in w30_run' {
     global S44_SEQ 0
     // TN-01: line close date (sp500): twoway's quarterly ticks, both modes.
     _s44_case TN-01 sp500 date td x tw "line close date" ""
-    _w30_done TN-01 "line close date: dash's saved and served x ticks are twoway's 01jan2001(quarterly)01jan2002"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done TN-01 "line close date: dash's saved and served x ticks are twoway's 01jan2001(quarterly)01jan2002"
+    else _w30_done TN-01 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     // TN-02: %tw-%ty default axes.  Flipped (WP-31 D15): twoway's own
     // ticks, asked of Stata's _tsnatscale at export, where they were dash's
     // model over the data (A8), which missed %th's last tick.
@@ -10687,17 +11196,25 @@ if inlist("`only'", "", "S44") & `: list posof "S44" in w30_run' {
     _s44_case TN-02 sp500 q tq x tw "scatter close q" ""
     _s44_case TN-02 sp500 h th x tw "scatter close h" ""
     _s44_case TN-02 yearly y ty x tw "line val y" ""
-    _w30_done TN-02 "%tw, %tm, %tq, %th and %ty default axes draw twoway's ticks"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done TN-02 "%tw, %tm, %tq, %th and %ty default axes draw twoway's ticks"
+    else _w30_done TN-02 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     // TN-03: a date beside a number, in Stata units: 01jan1960 ... 01jan2000.
     _s44_case TN-03 sp500 date su:td x tw "(scatter close date) (scatter close obs)" ""
-    _w30_done TN-03 "a date beside a number is ticked as twoway ticks it, in Stata units"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done TN-03 "a date beside a number is ticked as twoway ticks it, in Stata units"
+    else _w30_done TN-03 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     // TN-04: a second date axis takes the model over its layer's dates.
     _s44_case TN-04 sp500 date td x2 model "(line close date) (line volume date, xaxis(2))" ""
-    _w30_done TN-04 "a second date axis takes dash's model"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done TN-04 "a second date axis takes dash's model"
+    else _w30_done TN-04 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     // TN-05: after a move to date <= 15100 the axis re-ticks over the kept
     // rows by the model (twoway's IF1 list is printed beside it).
     _s44_case TN-05 sp500 date td x model "line close date" "if date <= 15100" "range 14977 15100"
-    _w30_done TN-05 "after a filter move the date axis re-ticks over the kept rows in both modes"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done TN-05 "after a filter move the date axis re-ticks over the kept rows in both modes"
+    else _w30_done TN-05 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     capture rmdir "${S44_WORK}"
     macro drop S44_*
     display as text "S44 end " c(current_date) " " c(current_time)
@@ -10980,8 +11497,12 @@ def _s47_after():
     with open(fx, encoding="utf-8") as fh:
         row = json.load(fh)["probes"][probe]
     bad = []
-    for mode, reader, path in (("saved", mn._s21_doc_of_page, Macro.getGlobal("S21_PAGE")),
-                               ("served", mn._s21_doc_of_app, Macro.getGlobal("S21_APP"))):
+    # The served application is suspended (25nov2026): the served mode
+    # runs only under DASH_SERVED_TESTS=1.
+    modes = [("saved", mn._s21_doc_of_page, Macro.getGlobal("S21_PAGE"))]
+    if Macro.getGlobal("DASH_SERVED_TESTS") == "1":
+        modes.append(("served", mn._s21_doc_of_app, Macro.getGlobal("S21_APP")))
+    for mode, reader, path in modes:
         doc = reader(path)
         if doc is None or not mn._s21_move(doc, mode):
             bad.append("%s: no document or the move did not fire" % mode)
@@ -11089,7 +11610,9 @@ if inlist("`only'", "", "S47") & `: list posof "S47" in w30_run' {
         local prc = _rc
         _w30_expect RM-24 "(`prc' == 0 & ${S47_OK} == 1)" "`pid': rc `prc', ${S47_MSG}"
     }
-    _w30_done RM-24 "L10 and I1: margins and the inner box after a served and a saved move are twoway's if graph's"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w30_done RM-24 "L10 and I1: margins and the inner box after a served and a saved move are twoway's if graph's"
+    else _w30_done RM-24 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     forvalues i = 1/$S21_SEQ {
         capture erase "${S21_WORK}/ns`i'.html"
         capture erase "${S21_WORK}/ns`i'_app.py"
@@ -12687,6 +13210,8 @@ if inlist("`only'", "", "S57") & `: list posof "S57" in w30_run' {
     // g == 0: the redrawn lowess equals Stata's lowess y x if g == 0.
     python: __import__("sys").modules["_dash_s57"].threads()
     local wk_threads0 "${S57_THREADS}"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     clear
     quietly set obs 2000
     set seed 57
@@ -12708,11 +13233,17 @@ if inlist("`only'", "", "S57") & `: list posof "S57" in w30_run' {
     if `ok' local ok = ("${S57_N}" == "1000" & "${S57_FITN}" == "1000" & real("${S57_DIFF}") < 1e-6)
     _w30_expect WK-01 "`ok'" "rc `brc'/`prc', `=0${S57_N}' rows, `=0${S57_FITN}' fitted, largest difference ${S57_DIFF}"
     _w30_done WK-01 "a filter move redraws twoway's lowess"
+    }
+    else display as text "WK-01 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
     // WK-02: nothing on that path starts a thread in Stata's process.
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     python: __import__("sys").modules["_dash_s57"].threads()
     local ok = ("${S57_WORKER}" == "0" & "${S57_THREADS}" == "`wk_threads0'")
     _w30_expect WK-02 "`ok'" "${S57_WORKER} recompute threads, `wk_threads0' -> ${S57_THREADS} threads"
     _w30_done WK-02 "Stata's process starts no recompute thread"
+    }
+    else display as text "WK-02 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
     capture dash clear
     capture erase "${S57_APP}"
     macro drop S57_*

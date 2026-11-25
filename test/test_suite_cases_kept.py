@@ -3151,6 +3151,156 @@ FROZEN = {  # frozen at 9523a448 (WP-50 50-03-01); rebased onto f11d6c86, one co
                                              'test_the_y_axis_family_was_actually_found': 1}}
 
 
+# ============================================================
+# The served application, suspended (25nov2026)
+# ============================================================
+# Its tests are switched off, not removed (conftest, DASH_SERVED_TESTS=1
+# runs them): every case is still in its file and ``FROZEN`` still counts
+# it.  ``SUSPENDED`` holds, file by file, how many of those cases
+# test/served_suspended.json leaves out -- a suspended case is recorded as
+# suspended, neither as lost nor as run.
+
+import conftest as C  # noqa: E402
+
+
+def _row_values(row):
+    """A parametrize row's values: a ``pytest.param``'s, a tuple's, or the
+    single value."""
+    values = getattr(row, "values", None)
+    if values is not None:
+        return tuple(values)
+    return tuple(row) if isinstance(row, (list, tuple)) else (row,)
+
+
+def _cell(row, i, n):
+    """The value of parameter *i* of *n* in a parametrize row."""
+    values = getattr(row, "values", None)
+    if values is not None:
+        return values[i]
+    return row[i] if n > 1 else row
+
+
+def _suspended_cases(marks, entry, group_arg=None):
+    """How many of the cases a test with *marks* runs its list *entry*
+    (True, or the split on a mode parameter) suspends, counted as
+    ``_cases`` counts them.  A split on a fixture's parameter, which no
+    mark holds, suspends none of the counted cases: ``_cases`` counts one
+    case for all of the fixture's values, and its saved one still runs."""
+    if entry is True:
+        return _cases(marks, group_arg)
+    n, found = 1, False
+    for m in marks:
+        if m.name != "parametrize":
+            continue
+        rows, names = list(_argvalues(m)), _argnames(m)
+        if entry["arg"] in names:
+            found = True
+            i = names.index(entry["arg"])
+            rows = [r for r in rows if C._served_entry(
+                entry, {entry["arg"]: _cell(r, i, len(names))})]
+        if group_arg in names:
+            j = names.index(group_arg)
+            n *= sum(len(_row_values(r)[j]) for r in rows)
+        else:
+            n *= len(rows)
+    return n if found else 0
+
+
+def _test_marks(rel):
+    """``{test name: marks}`` for the test file *rel*, as ``live_counts``
+    walks it."""
+    mod = _import(rel)
+    out = {}
+
+    def walk(cls, prefix, outer):
+        if not _collected(cls) or "__init__" in vars(cls):
+            return
+        marks = outer + _class_marks(cls)
+        for name, member in inspect.getmembers(cls):
+            if inspect.isclass(member) and name.startswith("Test"):
+                walk(member, prefix + name + "::", marks)
+            elif name.startswith("test") and callable(member) \
+                    and _collected(member):
+                out[prefix + name] = marks + _marks(member)
+
+    outer = _marks(mod)
+    for name, member in vars(mod).items():
+        if inspect.isclass(member) and name.startswith("Test"):
+            walk(member, name + "::", outer)
+        elif name.startswith("test") and inspect.isfunction(member) \
+                and _collected(member):
+            out[name] = outer + _marks(member)
+    return out
+
+
+def suspended_count(rel, listing=None):
+    """How many of the cases ``live_counts(rel)`` counts the suspension
+    leaves out."""
+    listing = C._served_list() if listing is None else listing
+    marks = _test_marks(rel)
+    if rel in listing["files"]:
+        entries = dict.fromkeys(marks, True)
+    else:
+        entries = listing["tests"].get(rel, {})
+    return sum(_suspended_cases(marks[name], entry,
+                                PROBE_GROUP_ARGS.get((rel, name)))
+               for name, entry in entries.items() if name in marks)
+
+
+#: Of FROZEN's cases, those the served application's suspension leaves
+#: out, by file (25nov2026; a file not named has none).
+SUSPENDED = {
+    'test/test_axis_format_fallback.py': 31,
+    'test/test_by_axes_keys.py': 62,
+    'test/test_by_layout.py': 40,
+    'test/test_by_remainder.py': 25,
+    'test/test_by_text.py': 105,
+    'test/test_by_types.py': 88,
+    'test/test_ci_band_style.py': 27,
+    'test/test_date_axis_residuals.py': 64,
+    'test/test_default_axes.py': 25,
+    'test/test_dependency_guards.py': 8,
+    'test/test_embedded_rows.py': 118,
+    'test/test_function_expr.py': 64,
+    'test/test_graph_text.py': 86,
+    'test/test_help_claims_1.py': 108,
+    'test/test_help_claims_2.py': 84,
+    'test/test_help_claims_4.py': 78,
+    'test/test_help_claims_5.py': 102,
+    'test/test_help_claims_6.py': 106,
+    'test/test_help_claims_7.py': 233,
+    'test/test_help_claims_8.py': 63,
+    'test/test_horizontal.py': 10,
+    'test/test_horizontal_moves.py': 11,
+    'test/test_intensity_blend.py': 35,
+    'test/test_join_order.py': 93,
+    'test/test_js_fit_refit.py': 76,
+    'test/test_label_sinks.py': 617,
+    'test/test_layer_reports.py': 84,
+    'test/test_legend_place.py': 86,
+    'test/test_lpolyci_band.py': 55,
+    'test/test_marker_label_parity.py': 87,
+    'test/test_named_styles.py': 38,
+    'test/test_qualifier_logic.py': 143,
+    'test/test_resource_limits.py': 29,
+    'test/test_saved_filter_layers.py': 28,
+    'test/test_scheme_consumption.py': 17,
+    'test/test_scheme_rendered_output.py': 37,
+    'test/test_scheme_resolution.py': 30,
+    'test/test_serve_lifecycle.py': 53,
+    'test/test_serve_token.py': 88,
+    'test/test_served_bs_layout.py': 79,
+    'test/test_server.py': 358,
+    'test/test_server_facets.py': 71,
+    'test/test_server_layer_defects.py': 338,
+    'test/test_server_serves.py': 18,
+    'test/test_size_units.py': 735,
+    'test/test_textbox_grammar.py': 16,
+    'test/test_ts_operators.py': 8,
+    'test/test_twenty_six_schemes.py': 10,
+}
+
+
 class TestCasesKept:
     @pytest.mark.parametrize("rel", sorted(FROZEN))
     def test_counts(self, rel):
@@ -3166,3 +3316,60 @@ class TestCasesKept:
             "mode,group", [("saved", ["a", "b"]),
                            pytest.param("served", ["c"], id="s")]).mark
         assert _cases([mark], "group") == 3
+
+
+class TestSuspendedCases:
+    """The served application's cases are kept in the files and counted
+    as suspended (25nov2026)."""
+
+    @pytest.mark.parametrize("rel", sorted(FROZEN))
+    def test_counts(self, rel):
+        assert suspended_count(rel) == SUSPENDED.get(rel, 0)
+
+    def test_the_table_names_only_frozen_files_with_suspended_cases(self):
+        assert set(SUSPENDED) <= set(FROZEN)
+        assert all(n > 0 for n in SUSPENDED.values())
+        for rel, n in SUSPENDED.items():
+            assert n <= sum(FROZEN[rel].values()), rel
+
+    def test_a_whole_test_suspends_every_case(self):
+        mark = pytest.mark.parametrize("x", [1, 2, 3]).mark
+        assert _suspended_cases([mark], True) == 3
+        assert _suspended_cases([], True) == 1
+
+    def test_a_split_suspends_the_served_rows_only(self):
+        entry = {"arg": "mode", "served": ["served"], "saved": ["saved"],
+                 "other": True}
+        mode = pytest.mark.parametrize("mode", ["saved", "served"]).mark
+        other = pytest.mark.parametrize("y", "abc").mark
+        assert _suspended_cases([mode], entry) == 1
+        assert _suspended_cases([mode, other], entry) == 3
+        pairs = pytest.mark.parametrize("mode,group", [
+            ("saved", ["a", "b"]), pytest.param("served", ["c"], id="s"),
+            pytest.param("served", ["d", "e"], id="r")]).mark
+        assert _suspended_cases([pairs], entry) == 2
+        assert _suspended_cases([pairs], entry, "group") == 3
+        # The parameter is a fixture's: no mark holds it.
+        assert _suspended_cases([other], entry) == 0
+
+    def test_row_values(self):
+        assert _row_values(pytest.param("a", 1, id="x")) == ("a", 1)
+        assert _row_values(("a", 1)) == ("a", 1)
+        assert _row_values("a") == ("a",)
+        assert _cell(pytest.param("a", 1, id="x"), 1, 2) == 1
+        assert _cell(("a", 1), 0, 2) == "a"
+        assert _cell(("a", 1), 0, 1) == ("a", 1)
+        assert _cell("a", 0, 1) == "a"
+
+    def test_a_file_is_counted_from_the_list(self):
+        rel = "test/test_suite_cases_kept.py"
+        assert set(_test_marks(rel)) >= {
+            "TestCasesKept::test_counts",
+            "TestSuspendedCases::test_a_file_is_counted_from_the_list"}
+        nothing = {"files": frozenset(), "tests": {}}
+        assert suspended_count(rel, nothing) == 0
+        one = {"files": frozenset(), "tests": {rel: {
+            "TestCasesKept::test_counts": True, "no_such_test": True}}}
+        assert suspended_count(rel, one) == len(FROZEN)
+        whole = {"files": frozenset({rel}), "tests": {}}
+        assert suspended_count(rel, whole) >= len(FROZEN) * 2

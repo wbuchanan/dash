@@ -652,11 +652,15 @@ spec = ftc.spec_of([ftc.scatter_graph("g1", "y", "x")],
                     dict(varname="tiny", type="dropdown"),
                     dict(varname="f32", type="dropdown")])
 texts = ["01", "1", "1.0", "None", "nan", "", "__proto__"]
+# The served application is suspended (25nov2026): the served half runs
+# only under DASH_SERVED_TESTS=1.
+ft_served = Macro.getGlobal("DASH_SERVED_TESTS") == "1"
 for i, t in enumerate(texts, 1):
     a, r = ftc.saved(df, strings, spec, [(0, t)])
-    b, _ = ftc.served(df, strings, spec, [(0, t)])
     ftc.put("ft_sv%d" % i, a["g1"][0])
-    ftc.put("ft_se%d" % i, b["g1"][0])
+    if ft_served:
+        b, _ = ftc.served(df, strings, spec, [(0, t)])
+        ftc.put("ft_se%d" % i, b["g1"][0])
 # Flipped (WP-31 H2f): every text was listed as itself until a dropdown
 # over a variable with missing values listed "(missing)" (section 49
 # D-49b): Stata's "" is a missing string, so it is that option now, never
@@ -668,36 +672,55 @@ ftc.put("ft_listed", int(all(t in opts for t in texts if t != "")
                          and "" not in opts
                          and (miss, "(missing)") in [tuple(o) for o in w0.options]))
 a, _ = ftc.saved(df, strings, spec, [(0, miss)])
-b, _ = ftc.served(df, strings, spec, [(0, miss)])
 ftc.put("ft_svm", a["g1"][0])
-ftc.put("ft_sem", b["g1"][0])
+if ft_served:
+    b, _ = ftc.served(df, strings, spec, [(0, miss)])
+    ftc.put("ft_sem", b["g1"][0])
 import dash_render as _dr
 ftc.put("ft_proto_code", int(any(c.code != _dr._FILTER_JS
                                  for c in r.filter_callbacks)))
 for i, (fi, v) in enumerate([(1, 5e-05), (1, 1e21),
                              (2, float(df["f32"].iloc[-1]))], 1):
     a, _ = ftc.saved(df, strings, spec, [(fi, v)])
-    b, _ = ftc.served(df, strings, spec, [(fi, v)])
     ftc.put("ft_tv%d" % i, a["g1"][0])
-    ftc.put("ft_te%d" % i, b["g1"][0])
+    if ft_served:
+        b, _ = ftc.served(df, strings, spec, [(fi, v)])
+        ftc.put("ft_te%d" % i, b["g1"][0])
 end
 
     forvalues i = 1/6 {
-        _gt_expect FT-01 "(${ft_sv`i'} == ${ft_s`i'} & ${ft_se`i'} == ${ft_s`i'})" ///
-            "text case `i': saved ${ft_sv`i'} served ${ft_se`i'} Stata ${ft_s`i'}"
+        _gt_expect FT-01 "(${ft_sv`i'} == ${ft_s`i'})" ///
+            "text case `i': saved ${ft_sv`i'} Stata ${ft_s`i'}"
+        // The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" _gt_expect FT-01 "(${ft_se`i'} == ${ft_s`i'})" ///
+            "text case `i': served ${ft_se`i'} Stata ${ft_s`i'}"
     }
     _gt_expect FT-01 "(${ft_listed} == 1)" "not every text was listed"
-    _gt_expect FT-01 "(${ft_svm} == ${ft_s6} & ${ft_sem} == ${ft_s6})" ///
-        "(missing): saved ${ft_svm} served ${ft_sem} Stata ${ft_s6}"
-    _gt_done FT-01 "a string dropdown keeps exactly count if fips == text, both modes"
+    _gt_expect FT-01 "(${ft_svm} == ${ft_s6})" ///
+        "(missing): saved ${ft_svm} Stata ${ft_s6}"
+    // The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _gt_expect FT-01 "(${ft_sem} == ${ft_s6})" ///
+        "(missing): served ${ft_sem} Stata ${ft_s6}"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _gt_done FT-01 "a string dropdown keeps exactly count if fips == text, both modes"
+    else _gt_done FT-01 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     forvalues i = 1/3 {
-        _gt_expect FT-02 "(${ft_tv`i'} == ${ft_t`i'} & ${ft_te`i'} == ${ft_t`i'})" ///
-            "number case `i': saved ${ft_tv`i'} served ${ft_te`i'} Stata ${ft_t`i'}"
+        _gt_expect FT-02 "(${ft_tv`i'} == ${ft_t`i'})" ///
+            "number case `i': saved ${ft_tv`i'} Stata ${ft_t`i'}"
+        // The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" _gt_expect FT-02 "(${ft_te`i'} == ${ft_t`i'})" ///
+            "number case `i': served ${ft_te`i'} Stata ${ft_t`i'}"
     }
-    _gt_done FT-02 "5e-05, 1e21 and float(0.1) keep Stata's count, both modes"
-    _gt_expect FT-03 "(${ft_sv7} == ${ft_s7} & ${ft_se7} == ${ft_s7})" "__proto__ rows"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _gt_done FT-02 "5e-05, 1e21 and float(0.1) keep Stata's count, both modes"
+    else _gt_done FT-02 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
+    _gt_expect FT-03 "(${ft_sv7} == ${ft_s7})" "__proto__ rows"
+    // The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _gt_expect FT-03 "(${ft_se7} == ${ft_s7})" "__proto__ rows, served"
     _gt_expect FT-03 "(${ft_proto_code} == 0)" "__proto__ reached CustomJS code"
-    _gt_done FT-03 "__proto__ is listed data, selected, never code"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _gt_done FT-03 "__proto__ is listed data, selected, never code"
+    else _gt_done FT-03 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // E2: auto, g1 and k1 excluded from the price filter.
     sysuse auto, clear
@@ -712,6 +735,7 @@ end
 
     python:
 import filter_truth_check as ftc
+from sfi import Macro
 df, strings = ftc.frame_from_stata(["mpg", "price", "weight", "foreign"])
 spec = ftc.spec_of([ftc.scatter_graph("g1", "mpg", "price"),
                     ftc.scatter_graph("g2", "mpg", "weight")],
@@ -720,8 +744,13 @@ spec = ftc.spec_of([ftc.scatter_graph("g1", "mpg", "price"),
                          exclude=["g1", "k1"])],
                    [ftc.kpi("k1"), ftc.kpi("k2")])
 fwd = [(0, 1.0), (1, (4000.0, 5000.0))]
+ft_modes = [("sv", ftc.saved)]
+# The served application is suspended (25nov2026): the served half runs
+# only under DASH_SERVED_TESTS=1.
+if Macro.getGlobal("DASH_SERVED_TESTS") == "1":
+    ft_modes.append(("se", ftc.served))
 for tag, moves in (("f", fwd), ("r", fwd[::-1])):
-    for mode, run in (("sv", ftc.saved), ("se", ftc.served)):
+    for mode, run in ft_modes:
         st, _ = run(df, strings, spec, moves)
         p = "ft_%s%s_" % (tag, mode)
         ftc.put(p + "g1", st["g1"][0])
@@ -733,6 +762,8 @@ for tag, moves in (("f", fwd), ("r", fwd[::-1])):
 end
 
     foreach m in sv se {
+        // The served application is suspended (25nov2026): the served mode is read only under DASH_SERVED_TESTS=1.
+        if "`m'" == "se" & "$DASH_SERVED_TESTS" != "1" continue
         _gt_expect FT-04 "(${ft_f`m'_g1} == ${ft_c1} & ${ft_f`m'_k1} == ${ft_c1})" ///
             "`m': g1 ${ft_f`m'_g1} k1 ${ft_f`m'_k1}, Stata ${ft_c1}"
         _gt_expect FT-04 "(${ft_f`m'_g2} == ${ft_c2} & ${ft_f`m'_k2} == ${ft_c2})" ///
@@ -743,9 +774,15 @@ end
             _gt_expect FT-06 "(${ft_f`m'_`k'} == ${ft_r`m'_`k'})" "`m' `k' depends on the order"
         }
     }
-    _gt_done FT-04 "excluded graph and card equal count if foreign==1, the rest the intersection"
-    _gt_done FT-05 "each graph's mean mpg equals Stata's summarize"
-    _gt_done FT-06 "the reverse order of moves gives the same numbers"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _gt_done FT-04 "excluded graph and card equal count if foreign==1, the rest the intersection"
+    else _gt_done FT-04 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _gt_done FT-05 "each graph's mean mpg equals Stata's summarize"
+    else _gt_done FT-05 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _gt_done FT-06 "the reverse order of moves gives the same numbers"
+    else _gt_done FT-06 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     display as text "S17 end `c(current_time)'"
 }
 * ==== end S17 ====
@@ -1514,8 +1551,11 @@ if inlist("`only'", "", "S11") {
     capture erase "`kf_app'"
     quietly dash build, saving("`kf_html'") replace nobrowser ///
         filter(mpg, type(slider))
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     quietly dash build, saving("`kf_app'") server replace ///
         filter(mpg, type(slider))
+    }
     global kf_html "`kf_html'"
     global kf_app  "`kf_app'"
 
@@ -1561,56 +1601,60 @@ _M.setGlobal("kf_ok5", str(ok5))
 _M.setGlobal("kf_n1", str(len(bad1)))
 _M.setGlobal("kf_n2", str(len(bad2)))
 
-# KF-03: the served app, as opened and after the mpg slider moves to its
-# minimum (no row removed).  The app is the generated file, never user
-# data; its curdoc attach is replaced so nothing is served.
-from bokeh.document import Document
-from bokeh.models import Div, Slider
-with open(_M.getGlobal("kf_app"), encoding="utf-8") as fh:
-    src = fh.read()
-attach = "if __name__ != '__main__':\n    make_document(curdoc())"
-ns = dict(__name__="dash_s11_app")
-with _w.catch_warnings():
-    _w.simplefilter("ignore")
-    exec(compile(src.replace(attach, "pass"), "dash_s11_app.py", "exec"), ns)
-    doc = Document()
-    ns["make_document"](doc)
-
-
-def _served(doc):
-    out = dict()
-    for d in doc.select(dict(type=Div)):
-        for n in names:
-            v = _kf_served_card(d.text, n)
-            if v is not None:
-                out[n] = _html.unescape(v)
-    return out
-
-
-opened = _served(doc)
-sl = [s for s in doc.select(dict(type=Slider))
-      if getattr(s, "_dash_var", None) == "mpg"]
-fired = 0
-if len(sl) == 1:
-    old = sl[0].value
+# The served application is suspended (25nov2026): the served half runs
+# only under DASH_SERVED_TESTS=1.
+bad4 = []
+if _M.getGlobal("DASH_SERVED_TESTS") == "1":
+    # KF-03: the served app, as opened and after the mpg slider moves to its
+    # minimum (no row removed).  The app is the generated file, never user
+    # data; its curdoc attach is replaced so nothing is served.
+    from bokeh.document import Document
+    from bokeh.models import Div, Slider
+    with open(_M.getGlobal("kf_app"), encoding="utf-8") as fh:
+        src = fh.read()
+    attach = "if __name__ != '__main__':\n    make_document(curdoc())"
+    ns = dict(__name__="dash_s11_app")
     with _w.catch_warnings():
         _w.simplefilter("ignore")
-        sl[0].value = sl[0].start
-        for attr in ("value", "value_throttled"):
-            for cb in sl[0]._callbacks.get(attr, []):
-                cb(attr, old, sl[0].start)
-                fired += 1
-moved = _served(doc)
-wanted = dict(want)
-bad3 = [n for n in names
-        if not (opened.get(n) == moved.get(n) == wanted[n])]
-_M.setGlobal("kf_fired", str(fired))
-_M.setGlobal("kf_n3", str(len(bad3)))
-_M.setGlobal("kf_bad3", " ".join("%s:%r/%r/%r" % (n, opened.get(n),
-                                                  moved.get(n), wanted[n])
-                                 for n in bad3) or "none")
-bad4 = [n for n in ("km1", "km2")
-        if opened.get(n) != "." or moved.get(n) != "."]
+        exec(compile(src.replace(attach, "pass"), "dash_s11_app.py", "exec"), ns)
+        doc = Document()
+        ns["make_document"](doc)
+
+
+    def _served(doc):
+        out = dict()
+        for d in doc.select(dict(type=Div)):
+            for n in names:
+                v = _kf_served_card(d.text, n)
+                if v is not None:
+                    out[n] = _html.unescape(v)
+        return out
+
+
+    opened = _served(doc)
+    sl = [s for s in doc.select(dict(type=Slider))
+          if getattr(s, "_dash_var", None) == "mpg"]
+    fired = 0
+    if len(sl) == 1:
+        old = sl[0].value
+        with _w.catch_warnings():
+            _w.simplefilter("ignore")
+            sl[0].value = sl[0].start
+            for attr in ("value", "value_throttled"):
+                for cb in sl[0]._callbacks.get(attr, []):
+                    cb(attr, old, sl[0].start)
+                    fired += 1
+    moved = _served(doc)
+    wanted = dict(want)
+    bad3 = [n for n in names
+            if not (opened.get(n) == moved.get(n) == wanted[n])]
+    _M.setGlobal("kf_fired", str(fired))
+    _M.setGlobal("kf_n3", str(len(bad3)))
+    _M.setGlobal("kf_bad3", " ".join("%s:%r/%r/%r" % (n, opened.get(n),
+                                                      moved.get(n), wanted[n])
+                                     for n in bad3) or "none")
+    bad4 = [n for n in ("km1", "km2")
+            if opened.get(n) != "." or moved.get(n) != "."]
 _M.setGlobal("kf_bad4", " ".join(bad4s + bad4) or "none")
 _M.setGlobal("kf_n4", str(len(bad4s + bad4)))
 end
@@ -1619,11 +1663,17 @@ end
     _gt_done KF-01 "every fmt() card on the saved page is Stata's display text"
     _gt_expect KF-02 "(${kf_n2} == 0)" `"saved cards differ: ${kf_bad2}"'
     _gt_done KF-02 "no fmt(): own format (%8.0gc, %td), %9.0g for count(when)"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     _gt_expect KF-03 "(${kf_fired} == 1)" "the served mpg slider fired ${kf_fired} callbacks"
     _gt_expect KF-03 "(${kf_n3} == 0)" `"served cards differ: ${kf_bad3}"'
     _gt_done KF-03 "the served app shows the same text, opened and after a move"
+    }
+    else display as text "KF-03 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
     _gt_expect KF-04 "(${kf_n4} == 0)" `"missing cards: ${kf_bad4}"'
-    _gt_done KF-04 "a missing statistic reads . in both modes"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _gt_done KF-04 "a missing statistic reads . in both modes"
+    else _gt_done KF-04 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     _gt_expect KF-05 "(${kf_rc5} == 198)" "dash kpi fmt(%td!<!b!>DD) returned r(${kf_rc5})"
     _gt_expect KF-05 "(${kf_reg5} == 0)" "the refused KPI was registered"
     _gt_expect KF-05 "(${kf_ok5} == 1)" "the page holds the refused card"

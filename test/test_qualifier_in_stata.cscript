@@ -152,23 +152,31 @@ def _qs_modes():
         _qs_w.simplefilter("always")
         r = dr.DashRenderer(sp, dp)
         page = r.render()
-        built = dr.ServerAppBuilder(sp, dp).build(ap)
     msgs += [str(x.message) for x in caught]
-    with open(ap, encoding="utf-8") as fh:
-        src = fh.read()
-    attach = "if __name__ != '__main__':" + chr(10) + "    make_document(curdoc())"
-    assert attach in src, "the generated app's curdoc attach moved"
-    ns = {"__name__": "_qs_app"}
-    with _qs_w.catch_warnings():
-        _qs_w.simplefilter("ignore")
-        exec(compile(src.replace(attach, "pass"), "_qs_app.py", "exec"), ns)
-    from bokeh.document import Document
-    with _qs_w.catch_warnings(record=True) as caught:
-        _qs_w.simplefilter("always")
-        doc = Document()
-        made = ns["make_document"](doc)
-    msgs += [str(x.message) for x in caught]
-    for tag, roots in (("SAVED", [r._last_layout_root]), ("SERVED", doc.roots)):
+    modes = [("SAVED", [r._last_layout_root])]
+    # The served application is suspended (25nov2026): the served half runs
+    # only under DASH_SERVED_TESTS=1.
+    if _qs_M.getGlobal("DASH_SERVED_TESTS") == "1":
+        with _qs_w.catch_warnings(record=True) as caught:
+            _qs_w.simplefilter("always")
+            built = dr.ServerAppBuilder(sp, dp).build(ap)
+        msgs += [str(x.message) for x in caught]
+        with open(ap, encoding="utf-8") as fh:
+            src = fh.read()
+        attach = "if __name__ != '__main__':" + chr(10) + "    make_document(curdoc())"
+        assert attach in src, "the generated app's curdoc attach moved"
+        ns = {"__name__": "_qs_app"}
+        with _qs_w.catch_warnings():
+            _qs_w.simplefilter("ignore")
+            exec(compile(src.replace(attach, "pass"), "_qs_app.py", "exec"), ns)
+        from bokeh.document import Document
+        with _qs_w.catch_warnings(record=True) as caught:
+            _qs_w.simplefilter("always")
+            doc = Document()
+            made = ns["make_document"](doc)
+        msgs += [str(x.message) for x in caught]
+        modes.append(("SERVED", doc.roots))
+    for tag, roots in modes:
         p, c, d, layers = _qs_models(roots)
         _qs_M.setGlobal("QS_" + tag + "_PANELS", str(p))
         _qs_M.setGlobal("QS_" + tag + "_CARRIED", str(c))
@@ -400,12 +408,18 @@ forvalues j = 1/`nq' {
     global QS_APP  "`a'"
     python: _qs_modes()
     display as text "    saved:  carried $QS_SAVED_CARRIED, served: carried $QS_SERVED_CARRIED, skipped $QS_SKIPPED"
-    assert "$QS_SAVED_DRAWN" == "`want'" & "$QS_SERVED_DRAWN" == "`want'"
-    assert "$QS_SAVED_CARRIED" == "`n'" & "$QS_SERVED_CARRIED" == "`n'"
+    assert "$QS_SAVED_DRAWN" == "`want'"
+    // The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" assert "$QS_SERVED_DRAWN" == "`want'"
+    assert "$QS_SAVED_CARRIED" == "`n'"
+    // The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" assert "$QS_SERVED_CARRIED" == "`n'"
     assert "$QS_SKIPPED" == "0"
     capture dash clear
 }
-display "QS-01 PASS: `nq' qualifiers draw Stata's rows on both routes, in both modes"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "QS-01 PASS: `nq' qualifiers draw Stata's rows on both routes, in both modes"
+else display as text "QS-01 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // ----------------------------------------------------------------
 // QS-02 -- a plot's own qualifier and the graph's, combined as twoway
@@ -449,12 +463,16 @@ python: _qs_modes()
 display as text "  QS-02 saved: [$QS_SAVED_LAYER1] [$QS_SAVED_LAYER2] [$QS_SAVED_LAYER3]"
 display as text "  QS-02 served: [$QS_SERVED_LAYER1] [$QS_SERVED_LAYER2] [$QS_SERVED_LAYER3]"
 foreach m in SAVED SERVED {
+    // The served application is suspended (25nov2026): the served mode is read only under DASH_SERVED_TESTS=1.
+    if "`m'" == "SERVED" & "$DASH_SERVED_TESTS" != "1" continue
     assert "${QS_`m'_NLAYERS}" == "3"
     assert "${QS_`m'_LAYER1}" == "`w1'" & "${QS_`m'_LAYER2}" == "`w2'" & "${QS_`m'_LAYER3}" == "`w3'"
 }
 assert "$QS_SKIPPED" == "0"
 capture dash clear
-display "QS-02 PASS: a plot's qualifier and the graph's select the rows twoway draws"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "QS-02 PASS: a plot's qualifier and the graph's select the rows twoway draws"
+else display as text "QS-02 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // ----------------------------------------------------------------
 // QS-03 -- a KPI's qualifier: both cards show Stata's sum over its rows.
@@ -476,10 +494,14 @@ forvalues j = 1/4 {
     global QS_APP  "`a'"
     python: _qs_modes()
     display as text "  QS-03 [" `"`k`j''"' "] KPI saved $QS_SAVED_KPI, served $QS_SERVED_KPI, Stata `ks'"
-    assert "$QS_SAVED_KPI" == "`ks'" & "$QS_SERVED_KPI" == "`ks'"
+    assert "$QS_SAVED_KPI" == "`ks'"
+    // The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" assert "$QS_SERVED_KPI" == "`ks'"
 }
 capture dash clear
-display "QS-03 PASS: a KPI's qualifier gives Stata's value in both modes"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "QS-03 PASS: a KPI's qualifier gives Stata's value in both modes"
+else display as text "QS-03 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // ----------------------------------------------------------------
 // QS-04 -- by(): the graph's qualifier, then the panels.
@@ -505,10 +527,16 @@ global QS_SPEC "`s'"
 global QS_DATA "`d'"
 global QS_APP  "`a'"
 python: _qs_modes()
-assert "$QS_SAVED_PANELS" == "2" & "$QS_SERVED_PANELS" == "2"
-assert "$QS_SAVED_DRAWN" == "`want4'" & "$QS_SERVED_DRAWN" == "`want4'"
+assert "$QS_SAVED_PANELS" == "2"
+// The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" assert "$QS_SERVED_PANELS" == "2"
+assert "$QS_SAVED_DRAWN" == "`want4'"
+// The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" assert "$QS_SERVED_DRAWN" == "`want4'"
 capture dash clear
-display "QS-04 PASS: by() panels the rows the qualifier selects, in both modes"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "QS-04 PASS: by() panels the rows the qualifier selects, in both modes"
+else display as text "QS-04 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // ----------------------------------------------------------------
 // QS-05 -- what is exported: one 0/1 column per distinct qualifier, named
@@ -854,6 +882,8 @@ display "QS-13 PASS: evaluating a qualifier in Stata stays linear"
 // served app built from it draws Stata's rows (QS-01..04).  Here: the
 // spec dash serve would ship names its qualifier column and no text.
 // ----------------------------------------------------------------
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 capture dash clear
 dash scatter mpg rowid if mpg > mpg[1], name(qs14)
 tempfile s d
@@ -864,6 +894,8 @@ python: _qs_spec_facts()
 assert "$QS_QUALS" == "__dashq1" & "$QS_TEXTS" == "0"
 capture dash clear
 display "QS-14 PASS: dash serve ships the qualifier as a column"
+}
+else display as text "QS-14 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // ----------------------------------------------------------------
 // QS-15 -- after an estimation.  jsonio named the first variable made
@@ -894,7 +926,9 @@ global QS_SPEC "`s'"
 global QS_DATA "`d'"
 global QS_APP  "`a'"
 python: _qs_modes()
-assert "$QS_SAVED_DRAWN" == "`want15'" & "$QS_SERVED_DRAWN" == "`want15'"
+assert "$QS_SAVED_DRAWN" == "`want15'"
+// The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" assert "$QS_SERVED_DRAWN" == "`want15'"
 display as text "  QS-15 after the builds: e(cmd) [`e(cmd)'], _b[weight] " _b[weight] " (was `b15')"
 assert "`e(cmd)'" == "regress"
 assert reldif(_b[weight], `b15') < 1e-12
@@ -902,7 +936,9 @@ quietly count if e(sample)
 assert r(N) == 22
 capture erase "`p'.html"
 capture dash clear
-display "QS-15 PASS: a qualifier after an estimation is exported under its name, and the estimates are kept"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "QS-15 PASS: a qualifier after an estimation is exported under its name, and the estimates are kept"
+else display as text "QS-15 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // ----------------------------------------------------------------
 // QS-16 .. QS-21 -- a by() graph's qualifiers, in twoway's order.
@@ -995,6 +1031,8 @@ program define _qs_by_case, rclass
         global QS_APP  "`a'"
         python: import __main__ as _qs_mn; _qs_mn._qs_modes()
         foreach m in SAVED SERVED {
+            // The served application is suspended (25nov2026): the served mode is read only under DASH_SERVED_TESTS=1.
+            if "`m'" == "SERVED" & "$DASH_SERVED_TESTS" != "1" continue
             if `"${QS_`m'_PSET}"' != `"`want'"' {
                 display as error "  `label' `m': dash [${QS_`m'_PSET}]"
                 display as error "  `label' `m': twoway [`want']"
@@ -1048,7 +1086,9 @@ forvalues b = 1/5 {
 }
 display as text "  QS-16 `n16' cases, `bad16' drew other rows than twoway"
 assert `bad16' == 0
-display "QS-16 PASS: under by(), every qualifier selects twoway's rows in each panel, on both routes, in both modes"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "QS-16 PASS: under by(), every qualifier selects twoway's rows in each panel, on both routes, in both modes"
+else display as text "QS-16 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // ----------------------------------------------------------------
 // QS-17 -- ties keep the data's order: the sort twoway runs is stable,
@@ -1068,7 +1108,9 @@ _qs_by_case "QS-17 sort price" ///
 if !r(ok) local ++bad17
 sort make
 assert `bad17' == 0
-display "QS-17 PASS: twoway's sort is stable, and dash's is the same"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "QS-17 PASS: twoway's sort is stable, and dash's is the same"
+else display as text "QS-17 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // ----------------------------------------------------------------
 // QS-18 -- the panels themselves: a panel twoway leaves out, or a graph
@@ -1087,7 +1129,9 @@ forvalues j = 1/6 {
     if !r(ok) local ++bad18
 }
 assert `bad18' == 0
-display "QS-18 PASS: by() panels are counted on the rows twoway counts"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "QS-18 PASS: by() panels are counted on the rows twoway counts"
+else display as text "QS-18 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // ----------------------------------------------------------------
 // QS-19 -- the build adds nothing, keeps the data's order and its sort

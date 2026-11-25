@@ -57,10 +57,18 @@ sys.path.insert(0, _HERE)
 
 import fncov_reach  # noqa: E402
 import fncov_report as fr  # noqa: E402
-from function_test_map import (DASH_MAGIC_FUNCTIONS, DEAD, FUNCTIONS,  # noqa: E402
-                               SETUP_FUNCTIONS, TEST_ONLY)
+import function_test_map  # noqa: E402
+from function_test_map import (DASH_MAGIC_FUNCTIONS, DEAD,  # noqa: E402
+                               DORMANT_SERVED, FUNCTIONS,
+                               NAMED_TEST_SUSPENDED, SETUP_FUNCTIONS,
+                               TEST_ONLY)
 
 _RENDER = os.path.join(_ROOT, "dash_render.py")
+
+#: These tests draw one app only to list the functions its template
+#: defines (``universe``): they guard the map over the dormant served
+#: code and stay active while the served application is suspended.
+pytestmark = pytest.mark.served_guard
 _NODE = re.compile(r"^test/(test_\w+\.py)::(\w+)(?:::(\w+))?$")
 
 
@@ -310,3 +318,67 @@ def test_every_dash_magic_function_names_its_test():
             bad.append("%s: %s does not exist" % (key, node))
     assert not bad, "\n".join(bad)
 
+
+
+# ============================================================
+# The served application, suspended (25nov2026)
+# ============================================================
+
+def _suspended_whole(node, listing):
+    """Whether the list suspends the named test whole (a test split by its
+    mode parameter still runs)."""
+    rel, _, test = node.partition("::")
+    return rel in listing["files"] or listing["tests"].get(rel, {}).get(
+        test) is True
+
+
+def test_the_dormant_served_functions_are_named_and_only_they_are_excused():
+    """A function whose named test is suspended with the served
+    application is in exactly one of two named sets: DORMANT_SERVED, the
+    served application's own functions (the app template's, or one only
+    the served application reaches), and NAMED_TEST_SUSPENDED, a function
+    the saved page runs too whose named test builds an app.  No other
+    function's named test is suspended, and no function is in a set whose
+    named test still runs."""
+    sys.path.insert(0, os.path.join(_ROOT, "scripts"))
+    import conftest
+    import served_tests
+    listing = conftest._served_list()
+    assert listing["tests"], "test/served_suspended.json was not read"
+    suspended = {key for key, node in FUNCTIONS.items()
+                 if _suspended_whole(node, listing)}
+    assert suspended == set(DORMANT_SERVED) | set(NAMED_TEST_SUSPENDED), (
+        sorted(suspended ^ (set(DORMANT_SERVED) | set(NAMED_TEST_SUSPENDED))))
+    assert not set(DORMANT_SERVED) & set(NAMED_TEST_SUSPENDED)
+    served = set(served_tests.served_names(_ROOT)["functions"]) | set(
+        served_tests.SERVED_ROOTS)
+    for key in DORMANT_SERVED:
+        assert key.startswith(fr.TEMPLATE) or key.split(".")[0] in served, (
+            "%s is not the served application's own" % key)
+    for key in NAMED_TEST_SUSPENDED:
+        assert not key.startswith(fr.TEMPLATE) \
+            and key.split(".")[0] not in served, key
+    # The sets are real: the builder and the app's own entry point are
+    # dormant, and the renderer is not.
+    assert "ServerAppBuilder._generate_app_source" in DORMANT_SERVED
+    assert "app:make_document" in DORMANT_SERVED
+    assert "DashRenderer.render" not in suspended
+    assert len(DORMANT_SERVED) >= 100, len(DORMANT_SERVED)
+
+
+def test_no_setup_or_magic_function_lost_its_test_to_the_suspension():
+    import conftest
+    listing = conftest._served_list()
+    lost = sorted(key for table in (SETUP_FUNCTIONS, DASH_MAGIC_FUNCTIONS)
+                  for key, node in table.items()
+                  if _suspended_whole(node, listing))
+    assert not lost, lost
+
+
+def test_the_suspended_sets_are_read_from_the_committed_list(tmp_path,
+                                                             monkeypatch):
+    assert function_test_map._suspended("dormant_served") == DORMANT_SERVED
+    assert function_test_map._suspended("no such set") == frozenset()
+    monkeypatch.setattr(function_test_map, "__file__",
+                        str(tmp_path / "function_test_map.py"))
+    assert function_test_map._suspended("dormant_served") == frozenset()

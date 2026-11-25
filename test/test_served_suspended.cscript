@@ -1,0 +1,118 @@
+*! test_served_suspended.cscript
+*! Certification script for the suspension of the served application.
+*!
+*! Usage:  do test/test_served_suspended.cscript
+*!
+*! Requires: nothing beyond Stata itself.
+*! Version: 1.0.0  25nov2026
+*!
+*! WHY THIS EXISTS
+*!
+*! On 25nov2026 the maintainer suspended the served application: `dash serve'
+*! and `dash build, server' stop with an error until the feature is taken up
+*! again.  Its code stays in the package.  This script is the one active test
+*! of the served application: it pins that both commands are refused, with
+*! what return code and message, before anything is written or started, and
+*! that the saved page is untouched by the refusal.
+*!
+*!   SUS-01  dash serve, nothing registered: r(199), the message
+*!   SUS-02  dash serve, a graph registered, with options: r(199), the message
+*!   SUS-03  dash build, server: r(198), the message, and no file written
+*!   SUS-04  the one-line form and dash build without server still write a page
+*!   SUS-05  the refusal leaves the registry as it was
+
+cscript "dash served application suspended" adodir ".."
+// Certification timing: run_all_cscripts.do reads timer 100 when this
+// script ends; with DASH_CERT_PROFILE set it also prints the profile.
+timer clear 100
+timer on 100
+
+do "cert_helpers.do"
+global dash_nobrowser 1
+
+local sus_serve "dash serve: the served application is not available in this version of dash."
+local sus_build "dash build: option server is not available in this version of dash; the served application is suspended."
+
+tempfile sus_tmp
+local sus_dir "`sus_tmp'_d"
+mkdir "`sus_dir'"
+
+// ----------------------------------------------------------------
+// SUS-01 -- dash serve with nothing registered
+// ----------------------------------------------------------------
+dash clear
+local lg1 "`sus_dir'/sus01.log"
+log using "`lg1'", text replace name(sus01)
+capture noisily dash serve
+local rc1 = _rc
+log close sus01
+assert `rc1' == 199
+cert_log_has "`lg1'", needle("`sus_serve'")
+assert r(count) == 1
+cert_log_has "`lg1'", needle("Use dash build to write the dashboard as a page.")
+assert r(found) == 1
+display "SUS-01 PASS: dash serve with nothing registered stops with r(199) and the message"
+
+// ----------------------------------------------------------------
+// SUS-02 -- dash serve with a graph registered and options
+// ----------------------------------------------------------------
+sysuse auto, clear
+dash scatter mpg weight, name(sus_g)
+local lg2 "`sus_dir'/sus02.log"
+log using "`lg2'", text replace name(sus02)
+capture noisily dash serve, port(5006) timeout(1) nobrowser
+local rc2 = _rc
+log close sus02
+assert `rc2' == 199
+cert_log_has "`lg2'", needle("`sus_serve'")
+assert r(count) == 1
+// The refusal comes before any option is read: a bad option gives the same.
+capture noisily dash serve, port(notaport) nosuchoption
+assert _rc == 199
+display "SUS-02 PASS: dash serve with a graph and options stops with r(199) before reading an option"
+
+// ----------------------------------------------------------------
+// SUS-03 -- dash build, server
+// ----------------------------------------------------------------
+local app3 "`sus_dir'/sus03.py"
+local lg3 "`sus_dir'/sus03.log"
+log using "`lg3'", text replace name(sus03)
+capture noisily dash build, saving("`app3'") replace server
+local rc3 = _rc
+log close sus03
+assert `rc3' == 198
+cert_log_has "`lg3'", needle("`sus_build'")
+assert r(count) == 1
+cert_log_has "`lg3'", needle("Leave server out to write the dashboard as a page.")
+assert r(found) == 1
+capture confirm file "`app3'"
+assert _rc != 0
+display "SUS-03 PASS: dash build, server stops with r(198), the message, and writes no file"
+
+// ----------------------------------------------------------------
+// SUS-05 -- the refusals left the registry as it was
+// ----------------------------------------------------------------
+assert strpos(" ${dash_graph_registry} ", " sus_g ") > 0
+display "SUS-05 PASS: the refusals leave the registered graph in place"
+
+// ----------------------------------------------------------------
+// SUS-04 -- the saved page is still written
+// ----------------------------------------------------------------
+local page4 "`sus_dir'/sus04.html"
+dash build, saving("`page4'") replace
+confirm file "`page4'"
+local page4b "`sus_dir'/sus04b.html"
+dash scatter mpg weight, saving("`page4b'", replace)
+confirm file "`page4b'"
+display "SUS-04 PASS: dash build without server and the one-line form still write a page"
+
+dash clear
+capture erase "`page4'"
+capture erase "`page4b'"
+capture erase "`lg1'"
+capture erase "`lg2'"
+capture erase "`lg3'"
+capture rmdir "`sus_dir'"
+
+display ""
+display "test_served_suspended.cscript: ALL CHECKS PASSED"

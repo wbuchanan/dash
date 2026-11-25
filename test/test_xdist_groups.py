@@ -21,6 +21,7 @@ the same thing on a real worker of the run it is part of.
 import os
 from types import SimpleNamespace
 
+import pytest
 from xdist.remote import WorkerInteractor
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -96,6 +97,14 @@ def _modify(config, items):
 
 
 class TestTheParityGroupsReachXdist:
+
+    @pytest.fixture(autouse=True)
+    def _served_tests_on(self, monkeypatch):
+        """The hook is run as with DASH_SERVED_TESTS=1: while the served
+        application is suspended (25nov2026) it first drops the served
+        tests -- every parity comparison among them -- which is
+        test_test_tiers.py's to check, not this file's."""
+        monkeypatch.setenv("DASH_SERVED_TESTS", "1")
 
     def test_a_parity_comparison_carries_its_group_in_its_node_id(
             self, request):

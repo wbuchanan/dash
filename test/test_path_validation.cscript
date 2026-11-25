@@ -155,10 +155,19 @@ display "PV-11 PASS: a server-mode path gets the same checks as an HTML one"
 // script; running the mata file twice exits 3000 ("already exists").
 qui sysuse auto, clear
 global dash_nobrowser 1
+// The served application is suspended (25nov2026): its checks here run only
+// when DASH_SERVED_TESTS=1 is in the environment.  Read here because
+// cscript dropped every global (cert_helpers.do does the same for the
+// scripts that load it).
+local _served_env : environment DASH_SERVED_TESTS
+global DASH_SERVED_TESTS ""
+if `"`macval(_served_env)'"' == "1" global DASH_SERVED_TESTS 1
 capture dash clear
 dash scatter mpg weight, name(pvg1)
 // WP-30 P1.27 (M11): ; is written, under c(tmpdir); a double quote is
 // still refused by the command.
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 local pv12 "`c(tmpdir)'a;b.py"
 capture erase "`pv12'"
 capture noisily dash build, saving("`pv12'") server replace
@@ -170,6 +179,8 @@ capture dash build, saving(`"`pv12q'"') server replace
 assert _rc == 198
 capture dash clear
 display "PV-12 PASS: dash build, server writes a path holding ; and refuses a double quote"
+}
+else display as text "PV-12 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // ----------------------------------------------------------------
 // PV-13 — `..' is a path SEGMENT, not two characters anywhere
@@ -256,6 +267,8 @@ display "PV-19 PASS: an unchanged path is published unchanged"
 qui sysuse auto, clear
 capture dash clear
 dash scatter mpg weight, name(pvg20)
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 local pv20 "`c(tmpdir)'my..report.py"
 capture erase "`pv20'"
 capture noisily dash build, saving("`pv20'") server replace
@@ -282,6 +295,8 @@ capture rmdir "`pv20d'/sub"
 capture rmdir "`pv20d'"
 capture dash clear
 display "PV-20 PASS: dash build, server takes my..report.py, as the HTML route takes my..report.html, and writes a '..' segment where it points"
+}
+else display as text "PV-20 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // ----------------------------------------------------------------
 // PV-21 -- a double quote in dash build's saving() is refused by the
@@ -298,7 +313,11 @@ capture dash clear
 dash scatter mpg weight, name(pvg21)
 local dq21 = "`c(tmpdir)'pv" + char(34) + "21"
 local lg21 "`c(tmpdir)'pv21.log"
-foreach mode in html server {
+// The served application is suspended (25nov2026): the server route is
+// taken only under DASH_SERVED_TESTS=1.
+local pv21modes "html"
+if "$DASH_SERVED_TESTS" == "1" local pv21modes "html server"
+foreach mode of local pv21modes {
     local ext21 = cond("`mode'" == "html", "html", "py")
     local srv21 = cond("`mode'" == "html", "", "server")
     capture erase "`lg21'"
@@ -315,7 +334,9 @@ foreach mode in html server {
 }
 capture erase "`lg21'"
 capture dash clear
-display "PV-21 PASS: a double quote in dash build's saving() is refused by the validator, r(198), on the HTML and the server route"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "PV-21 PASS: a double quote in dash build's saving() is refused by the validator, r(198), on the HTML and the server route"
+else display as text "PV-21 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // ----------------------------------------------------------------
 // PV-22 .. PV-27 -- the one-line form keeps a file saving() names unless
@@ -529,6 +550,8 @@ dash clear
 display "PV-32 PASS: dash build writes b%HOME%!x.html under its name as typed"
 
 // PV-33: dash build, server, an app.
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 local pvf "`pvd'/b%HOME%!x.py"
 capture erase "`pvf'"
 dash scatter mpg weight, name(pv33)
@@ -538,6 +561,8 @@ confirm file "`pvf'"
 capture erase "`pvf'"
 dash clear
 display "PV-33 PASS: dash build, server writes b%HOME%!x.py under its name as typed"
+}
+else display as text "PV-33 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // PV-34: the validator itself.
 capture noisily _dash_validate_path "`pvd'/v%PATH%!^%%x.html"
@@ -657,11 +682,14 @@ capture noisily {
     confirm file "b1.html"
     dash build, saving(b2)
     confirm file "b2.html"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     dash build, saving(b3.py, replace) server
     dash build, saving(b3.py, replace) server
     confirm file "b3.py"
     dash build, saving(b4) server
     confirm file "b4.py"
+    }
     dash build, saving(bx.gph)
     confirm file "bx.html"
     capture dash build, saving(b5.html, bogus)
@@ -682,7 +710,9 @@ foreach f of local fl {
 capture rmdir "`pv38d'"
 capture dash clear
 assert `rc38' == 0
-display "PV-38 PASS: dash build reads saving() with the one-line form's grammar"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "PV-38 PASS: dash build reads saving() with the one-line form's grammar"
+else display as text "PV-38 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // PV-39 -- the character rule: the sink-tied bytes only.
 mata: assert(_dash_path_badchar("/tmp/a;b&c|d<e>f.html") == 0)
@@ -720,16 +750,19 @@ capture noisily {
     dash scatter mpg weight, saving(../up.html)
     dash scatter mpg weight, name(pv41)
     dash build, saving(../upb.html)
-    dash build, saving(../ups.py) server
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" dash build, saving(../ups.py) server
 }
 local rc41 = _rc
 quietly cd "`pwd40'"
 assert `rc41' == 0
 confirm file "`pv40d'/up.html"
 confirm file "`pv40d'/upb.html"
-confirm file "`pv40d'/ups.py"
+if "$DASH_SERVED_TESTS" == "1" confirm file "`pv40d'/ups.py"
 capture dash clear
-display "PV-41 PASS: a '..' segment is written where it points, on both routes"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "PV-41 PASS: a '..' segment is written where it points, on both routes"
+else display as text "PV-41 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // PV-42 -- still refused, with the validator's words, nothing written.
 local pwd42 "`c(pwd)'"
@@ -772,6 +805,8 @@ assert r(t43) < 2
 display "PV-43 PASS: the grammar reads a 200,000-character saving() in linear time"
 
 // PV-44 (guard) -- dash serve still names saving() in its note, rc 0.
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 capture dash clear
 dash scatter mpg weight, name(pv44)
 tempfile pv44s pv44d
@@ -780,6 +815,8 @@ local rc44 = _rc
 capture dash clear
 assert `rc44' == 0
 display "PV-44 PASS: dash serve's saving() is still named and ignored"
+}
+else display as text "PV-44 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 capture program drop _pv_split _pv_refuse
 
 // ---------------------------------------------------------------
@@ -807,7 +844,8 @@ capture noisily {
     // GE-17 -- dash build, HTML and server.
     dash scatter mpg weight, name(ge17)
     dash build, saving(ge17.pdf) replace
-    dash build, saving(ge17s.png) replace server
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" dash build, saving(ge17s.png) replace server
     // GE-18 -- names graph export does not write are kept.
     dash scatter mpg weight, saving(ge18.tiff, replace)
     dash scatter mpg weight, saving(ge18.png.html, replace)
@@ -835,14 +873,19 @@ assert "`bad'" == ""
 confirm file "`ge16d'/ge16u.html"
 display "GE-16 PASS: the one-line form writes .html for each suffix graph export writes, with one note"
 confirm file "`ge16d'/ge17.html"
-confirm file "`ge16d'/ge17s.py"
+if "$DASH_SERVED_TESTS" == "1" confirm file "`ge16d'/ge17s.py"
 cert_log_has "`ge16d'/ge16.log", needle("(note:  dash build: saving() writes HTML, not a .pdf image; using ge17.html)")
 assert r(count) == 1
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 cert_log_has "`ge16d'/ge16.log", needle("(note:  dash build: saving() writes a server app, not a .png image; using ge17s.py)")
 assert r(count) == 1
 cert_file_has "`ge16d'/ge17s.py", needle("def make_document")
 assert r(found) == 1
-display "GE-17 PASS: dash build writes .html, or .py with server, for an image suffix, with one note"
+}
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "GE-17 PASS: dash build writes .html, or .py with server, for an image suffix, with one note"
+else display as text "GE-17 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 foreach f in ge18.tiff.html ge18.png.html .png.html {
     confirm file "`ge16d'/`f'"
 }

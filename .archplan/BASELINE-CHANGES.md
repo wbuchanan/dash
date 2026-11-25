@@ -36,3 +36,19 @@ Each re-taken baseline is again the merge of two runs: no value varies in the mo
 ### Not this fix's
 
 `test/test_help_claims_notebooks.py` fails in this working tree on two tests because `.ultraplan/research/trial-run.md` was moved to `.ultraplan-archive-20261124/` when the WP-52 plan was written (an uncommitted change of 24nov2026).  It is reported to the maintainer and left as it is: `.ultraplan/` is not to be changed by the architecture work.
+
+## 2. The served application is suspended (25nov2026)
+
+**Why.**  The maintainer suspended the served application: `dash serve` stops with r(199) and `dash build, server` with r(198).  No served code changed.
+
+**What changed in the baselines.**  `scripts/arch/baseline/stata.json` only, in three of 1,264 units:
+
+| Unit | Change |
+|---|---|
+| `help-dash-4652` | its `dash build, server` step records the refusal |
+| `example-serve_dashboard` | the example stops at `dash build, server` with r(198) |
+| `example-full_dashboard` | no change in dash: the example prints "Render time: N seconds", which differed between runs (3.00, then 4.00); the record now masks it |
+
+**Unchanged.**  The drawn-model and after-move baselines, served layers included, in both Bokeh versions (the 186-entry check; `dash_render.py` was not touched).  The pixel baseline was not re-run: no page changed.
+
+The re-taken baseline is the merge of two runs; only the unseeded `jitter()` example's page varies, as before.

@@ -405,6 +405,21 @@ assert r(found) == 1
 restore
 display "HC4-14 PASS: mean(make) and the other numeric statistics refuse a string variable, r(109)"
 
+// The served application is suspended (25nov2026): every case from here to
+// the cleanup (HC4-15 to HC4-20, PF-08, LC-01) is a test of it -- dash
+// build, server and dash serve -- and runs only under DASH_SERVED_TESTS=1.
+// Their python: blocks cannot sit inside braces, so without the switch the
+// script cleans up and ends here.
+if "$DASH_SERVED_TESTS" != "1" {
+    display as text "HC4-15 HC4-16 HC4-17 HC4-18 HC4-19 HC4-20 PF-08 LC-01 SUSPENDED: tests of the served application, not run (DASH_SERVED_TESTS=1 runs them)"
+    capture dash clear
+    capture program drop _hc4_run
+    capture mata: mata drop _hc4_longest()
+    display ""
+    display "All help-claims-4 tests that are not suspended PASSED."
+    exit
+}
+
 // ================================================================
 // HC4-15 -- a served app built from the dashboard embeds every
 // observation of the variables it uses, and only those

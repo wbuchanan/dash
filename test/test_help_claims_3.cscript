@@ -168,13 +168,18 @@ cert_file_has "`hc3'07.html", needle(`""title":"x;y || z","options""')
 assert r(found) == 1
 cert_file_has "`hc3'07.html", needle(`""title":"Price""')
 assert r(found) == 1
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 _hc3_run `"dash build, server saving("`hc3'07.py") replace filter(foreign, type(dropdown) label("x;y || z")) filter(price, type(range) exclude(g2) label("Price"))"'
 assert r(rc) == 0
 cert_file_has "`hc3'07.py", needle(`"{'var': 'foreign', 'type': 'dropdown', 'exclude': [], 'label': 'x;y || z'}"')
 assert r(found) == 1
 cert_file_has "`hc3'07.py", needle(`"{'var': 'price', 'type': 'range', 'exclude': ['g2'], 'label': 'Price'}"')
 assert r(found) == 1
-display "HC3-07 PASS: each group keeps its text and its exclude(), saved and served"
+}
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "HC3-07 PASS: each group keeps its text and its exclude(), saved and served"
+else display as text "HC3-07 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // ----------------------------------------------------------------
 // HC3-08 -- what is refused, and how: an exclude() name that is not
@@ -204,20 +209,29 @@ assert r(rc) == 0
 // GAPS2 E3/G6 gave the range slider a Stata display-format "format" key after its title
 cert_file_has "`hc3'09.html", needle(`""title":"Bob's cars","format""')
 assert r(found) == 1
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 _hc3_run `"dash build, server saving("`hc3'09.py") replace filter(price, type(range) label(Bob's cars) exclude(g2))"'
 assert r(rc) == 0
 cert_file_has "`hc3'09.py", needle(`"'exclude': ['g2'], 'label': "Bob's cars"}"')
 assert r(found) == 1
-display "HC3-09 PASS: an apostrophe in a label does not swallow exclude()"
+}
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "HC3-09 PASS: an apostrophe in a label does not swallow exclude()"
+else display as text "HC3-09 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // ----------------------------------------------------------------
 // HC3-10 -- a compound-quoted label loses its quotes, as a title does
 // ----------------------------------------------------------------
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 _hc3_run `"dash build, server saving("`hc3'10.py") replace filter(foreign, type(dropdown) label(`"The "best" cars"'))"'
 assert r(rc) == 0
 cert_file_has "`hc3'10.py", needle(`"'label': 'The "best" cars'}"')
 assert r(found) == 1
 display "HC3-10 PASS: a compound-quoted label reaches the widget without its quotes"
+}
+else display as text "HC3-10 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // ----------------------------------------------------------------
 // HC3-11 -- a semicolon outside every sub-option still separates, as

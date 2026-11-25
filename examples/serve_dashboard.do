@@ -1,4 +1,6 @@
 *! serve_dashboard.do
+*! NOT AVAILABLE IN THIS VERSION: the served application is suspended, so
+*! this file stops at dash build, server with r(198).  Kept for its return.
 *! Example: a dashboard written as a Bokeh Server app, the form a filter
 *! recomputes on the server.
 *!

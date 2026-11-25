@@ -69,7 +69,11 @@ assert `nfiles' == 14
 display "EX-00 PASS: `nfiles' example do-files found"
 
 local n_ok  = 0
+local n_susp = 0
 local n_bad = 0
+local _served_env : environment DASH_SERVED_TESTS
+global DASH_SERVED_TESTS ""
+if `"`macval(_served_env)'"' == "1" global DASH_SERVED_TESTS 1
 local failed ""
 foreach f of local files {
     capture dash clear
@@ -77,6 +81,17 @@ foreach f of local files {
     global dash_nobrowser 1
     capture noisily do "`exdir'/`f'"
     local ex_rc = _rc
+    // 25nov2026: the served application is suspended.  serve_dashboard.do
+    // is its example, so while the switch is off it must stop at dash
+    // build, server with r(198); it runs clean again under the switch.
+    if "`f'" == "serve_dashboard.do" & "$DASH_SERVED_TESTS" != "1" {
+        if `ex_rc' == 198 {
+            display "EX-SUSPENDED `f': refused with r(198), as the suspension requires"
+            local n_susp = `n_susp' + 1
+            continue
+        }
+        display as error "EX-FAIL `f': expected the refusal r(198), got rc=`ex_rc'"
+    }
     if `ex_rc' == 0 {
         local n_ok = `n_ok' + 1
     }
@@ -91,8 +106,10 @@ display ""
 display "examples: `n_ok' ran clean, `n_bad' failed"
 if "`failed'" != "" display as error "failed:`failed'"
 assert `n_bad' == 0
-assert `n_ok' == `nfiles'
-display "EX-01 PASS: every shipped example runs clean"
+assert `n_ok' + `n_susp' == `nfiles'
+assert `n_susp' == cond("$DASH_SERVED_TESTS" == "1", 0, 1)
+if `n_susp' display "EX-01 passed in part: `n_ok' shipped examples run clean; serve_dashboard.do is SUSPENDED (refused, not run, not passed)"
+else display "EX-01 PASS: every shipped example runs clean"
 
 display ""
 display "test_examples_run.cscript: ALL CHECKS PASSED"

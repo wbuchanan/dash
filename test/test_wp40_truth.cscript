@@ -436,6 +436,8 @@ end
     _w40_expect Q4001-3 "(`q3rc' == 0 & `q3n' == 100)" "a build in the export frame: rc `q3rc', `q3n' rows, not 100"
     local q3i 0
     foreach q3o in kpi filter link brush csv server {
+        // The served application is suspended (25nov2026): the served build runs only under DASH_SERVED_TESTS=1.
+        if "`q3o'" == "server" & "$DASH_SERVED_TESTS" != "1" continue
         local ++q3i
         dash clear
         dash scatter y x in 1/100, name(q3)
@@ -456,7 +458,9 @@ end
         python: _s01_nrec("q3n")
         _w40_expect Q4001-3 "(`q3rc' == 0 & `q3n' == 200000)" "`q3o': rc `q3rc', `q3n' rows, not 200,000"
     }
-    _w40_done Q4001-3 "a plain build exports the 100 drawn rows; a KPI, filter(), link(), brush(), csv and a served build export all 200,000"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w40_done Q4001-3 "a plain build exports the 100 drawn rows; a KPI, filter(), link(), brush(), csv and a served build export all 200,000"
+    else _w40_done Q4001-3 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     dash clear
 
     // ------------------------------------------------------------

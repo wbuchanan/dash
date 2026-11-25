@@ -27,13 +27,26 @@ release, the release tier's alone; all, every script.  The run is judged
 against its tier's scripts: each must pass exactly once, and a script of
 another tier that reports fails it.
 
-Usage:  python3 scripts/cert_verdict.py [--only "<names>"] [--tier <tier>] <log> [<log> ...] <run_all_cscripts.do>
+The scripts the runner's ``local _cert_suspended`` line names (25nov2026)
+are the suspended scripts: those wholly about the served application
+(``dash serve``, ``dash build, server``), which is suspended.  They run in
+no tier unless the run sets DASH_SERVED_TESTS=1.  A run without it is
+judged without them, and a suspension is not a pass: each suspended script
+the run would otherwise have run must say so (``[ SUSP] name``) exactly
+once, the report names them, and one that reports a result fails the run.
+Each log says which kind of run it is (``[SERVED] suspended`` or
+``[SERVED] active``), and a log of the other kind fails the run.
+
+Usage:  python3 scripts/cert_verdict.py [--only "<names>"] [--tier <tier>] [--served] <log> [<log> ...] <run_all_cscripts.do>
         --only judges just the scripts it names (a DASH_CERT_ONLY run),
         whatever their tier; --tier names the run's tier (default, release
-        or all; default when it is not given).
+        or all; default when it is not given); --served says the run set
+        DASH_SERVED_TESTS=1 (it is also read from the environment), so
+        the suspended scripts are judged like any other.
 Exit:   0 when every registered script passed; 1 otherwise, naming each
         script that failed, skipped, never reported or reported twice.
 """
+import os
 import re
 import sys
 
@@ -46,6 +59,12 @@ _SUMMARY = re.compile(r"^ALL TESTS PASSED \((\d+) passed, (\d+) skipped\)\s*$",
 _SHARD = re.compile(r"^\[SHARD\] ([1-9])/([1-9]):", re.M)
 _TIER = re.compile(r"^\[ TIER\] (\S+)", re.M)
 _RELEASE = re.compile(r"^local _cert_release\b([ \t\w.]*)$", re.M)
+_SUSPENDED = re.compile(r"^local _cert_suspended\b([ \t\w.]*)$", re.M)
+_SUSP = re.compile(r"^\[ SUSP\] (\S+\.cscript)\b", re.M)
+_SERVED = re.compile(r"^\[SERVED\] (\S+)", re.M)
+#: The environment variable (and Stata global) that switches the served
+#: application's tests back on: "1", nothing else.
+SERVED_SWITCH = "DASH_SERVED_TESTS"
 #: The tiers a run can be of.
 TIERS = ("default", "release", "all")
 # Every column (one per N, 2 to 8 since 11nov2026) is "*" or "*r", the
@@ -74,12 +93,34 @@ def release_scripts(runner_text):
     return out
 
 
-def tier_scripts(runner_text, tier):
-    """The registered scripts a run of *tier* runs, in the runner's order."""
+def suspended_scripts(runner_text):
+    """The suspended scripts: those the runner's ``local _cert_suspended``
+    line names, in its order (the scripts wholly about the served
+    application, which run only under DASH_SERVED_TESTS=1)."""
+    out = []
+    for m in _SUSPENDED.finditer(runner_text):
+        out += m.group(1).split()
+    return out
+
+
+def served_switch_on(environ=None):
+    """Whether the environment switches the served application's tests
+    on: DASH_SERVED_TESTS is exactly "1"."""
+    environ = os.environ if environ is None else environ
+    return environ.get(SERVED_SWITCH, "") == "1"
+
+
+def tier_scripts(runner_text, tier, served=False):
+    """The registered scripts a run of *tier* runs, in the runner's order:
+    without the suspended scripts unless *served* (the run set
+    DASH_SERVED_TESTS=1)."""
     if tier not in TIERS:
         raise ValueError("the tier must be one of %s, not %r"
                          % (", ".join(TIERS), tier))
     scripts = registered_scripts(runner_text)
+    if not served:
+        off = set(suspended_scripts(runner_text))
+        scripts = [s for s in scripts if s not in off]
     release = set(release_scripts(runner_text))
     if tier == "default":
         return [s for s in scripts if s not in release]
@@ -88,12 +129,13 @@ def tier_scripts(runner_text, tier):
     return scripts
 
 
-def verdict(log_text, runner_text, only=None, tier="default"):
+def verdict(log_text, runner_text, only=None, tier="default", served=False):
     """(ok, lines) for a run in one session: see verdict_logs."""
-    return verdict_logs([log_text], runner_text, only, tier)
+    return verdict_logs([log_text], runner_text, only, tier, served)
 
 
-def verdict_logs(log_texts, runner_text, only=None, tier="default"):
+def verdict_logs(log_texts, runner_text, only=None, tier="default",
+                 served=False):
     """(ok, lines): whether the run passed, and a report to print.
 
     ok is True only when every script of the run's *tier* (or every one
@@ -103,15 +145,29 @@ def verdict_logs(log_texts, runner_text, only=None, tier="default"):
     scripts passed with none skipped.  More than one log is a sharded run:
     each must name its shard, and together they must be shards 1 to N of
     one N, each once.
+
+    Without *served* (the run did not set DASH_SERVED_TESTS=1) the
+    suspended scripts are not among them: each one the tier, or *only*,
+    would have run must instead say it is suspended (``[ SUSP] name``)
+    exactly once and report no result; with *served* no script may say it
+    is suspended.  A log that says it is the other kind of run
+    (``[SERVED] active`` or ``suspended``) fails the run.
     """
     registered = registered_scripts(runner_text)
-    scripts = tier_scripts(runner_text, tier)
+    scripts = tier_scripts(runner_text, tier, served)
+    asked = tier_scripts(runner_text, tier, True)
     unknown = []
     if only is not None:
         want = [n if n.endswith(".cscript") else n + ".cscript"
                 for n in only]
         unknown = sorted(set(want) - set(registered))
-        scripts = [s for s in registered if s in want]
+        asked = [s for s in registered if s in want]
+        scripts = list(asked)
+    off = [] if served else [s for s in suspended_scripts(runner_text)
+                             if s in asked]
+    scripts = [s for s in scripts if s not in off]
+    said_off = []
+    kind = "active" if served else "suspended"
     results = {}
     twice = []
     log_probs = []
@@ -125,6 +181,11 @@ def verdict_logs(log_texts, runner_text, only=None, tier="default"):
             for named in sorted(set(_TIER.findall(text)) - {tier}):
                 log_probs.append("log %d ran the %s tier, not the %s tier"
                                  % (i, named, tier))
+        for named in sorted(set(_SERVED.findall(text)) - {kind}):
+            log_probs.append("log %d ran with the served application's "
+                             "tests %s, and this verdict judges them %s "
+                             "(DASH_SERVED_TESTS)" % (i, named, kind))
+        said_off += _SUSP.findall(text)
         found = _SHARD.findall(text)
         if len(log_texts) > 1:
             if len(found) != 1:
@@ -171,6 +232,11 @@ def verdict_logs(log_texts, runner_text, only=None, tier="default"):
     stray = sorted(set(results) - set(registered))
     outside = sorted(set(results) & set(registered) - set(scripts))
     passed = [s for s in scripts if results.get(s) == "PASS"]
+    # A suspension is said, once, by each suspended script the run would
+    # have run, and by no other.
+    unsaid = [s for s in off if s not in said_off]
+    said_twice = sorted({s for s in said_off if said_off.count(s) > 1})
+    said_wrong = sorted(set(said_off) - set(off))
     if len(log_texts) == 1:
         # One session ran everything: its count is the whole run's.
         m = _SUMMARY.search(log_texts[0])
@@ -180,6 +246,7 @@ def verdict_logs(log_texts, runner_text, only=None, tier="default"):
         summary_ok = not log_probs
     ok = bool(scripts) and not (failed or skipped or missing or stray
                                 or outside or twice or unknown
+                                or unsaid or said_twice or said_wrong
                                 or log_probs) and summary_ok
     head = "certification suite: %d of %d registered scripts passed" % (
         len(passed), len(scripts))
@@ -194,6 +261,10 @@ def verdict_logs(log_texts, runner_text, only=None, tier="default"):
     left = [s for s in release_scripts(runner_text) if s in registered]
     if only is None and tier == "default" and left:
         lines.append("  left to the release tier: " + " ".join(left))
+    if off:
+        lines.append("  suspended, not run and not passed (the served "
+                     "application; DASH_SERVED_TESTS=1 runs them): "
+                     + " ".join(off))
     within = ("named by --only" if only is not None
               else "in the %s tier" % tier)
     for label, names in (("failed", failed), ("skipped", skipped),
@@ -201,11 +272,16 @@ def verdict_logs(log_texts, runner_text, only=None, tier="default"):
                          ("reported but not registered", stray),
                          ("reported but not " + within, outside),
                          ("reported twice", twice),
+                         ("suspended but never said so ([ SUSP])", unsaid),
+                         ("said suspended twice", said_twice),
+                         ("said suspended but not suspended in this run",
+                          said_wrong),
                          ("named by --only but not registered", unknown)):
         if names:
             lines.append("  %s: %s" % (label, " ".join(names)))
     if not scripts:
-        lines.append("  the runner registers no script")
+        lines.append("  the run has no script to judge" if off
+                     else "  the runner registers no script")
     for p in log_probs:
         lines.append("  " + p)
     if len(log_texts) == 1 and not summary_ok:
@@ -219,7 +295,12 @@ def main(argv):
     args = list(argv[1:])
     only = None
     tier = "default"
-    while args[:1] in (["--only"], ["--tier"]):
+    served = served_switch_on()
+    while args[:1] in (["--only"], ["--tier"], ["--served"]):
+        if args[0] == "--served":
+            served = True
+            args = args[1:]
+            continue
         if len(args) < 2:
             sys.stderr.write(__doc__)
             return 2
@@ -247,7 +328,7 @@ def main(argv):
             return 1
     with open(runner, encoding="utf-8") as fh:
         runner_text = fh.read()
-    ok, lines = verdict_logs(texts, runner_text, only, tier)
+    ok, lines = verdict_logs(texts, runner_text, only, tier, served)
     print("\n".join(lines))
     return 0 if ok else 1
 

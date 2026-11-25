@@ -179,7 +179,7 @@ def test_three_processes_write_the_same_pages(tmp_path):
     """Both modes of five dashboards, rendered in three processes with
     different hash seeds and different histories, compared with no list
     taken as a bag (DASH_ARCH_STRICT)."""
-    record = os.path.join(_REPO, "scripts", "arch", "record.py")
+    record = os.path.join(_REPO, "scripts/arch", "record.py")
     got = []
     for k, before in enumerate(_HISTORIES):
         out = tmp_path / ("r%d.json" % k)

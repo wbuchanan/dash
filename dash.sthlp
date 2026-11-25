@@ -117,6 +117,8 @@
 
 {pstd}{ul:Build Bokeh Server app (write .py file, do not block)}{p_end}
 
+{pstd}Not available in this version; see {help dash##server_mode:Server Mode}.{p_end}
+
 {p 8 17 2}
 {cmd:dash build} {cmd:,}
 {cmdab:sav:ing}{cmd:(}{it:filepath.py} [{cmd:,} {cmd:replace}]{cmd:)}
@@ -124,6 +126,8 @@
 [{it:other_build_options}]
 
 {pstd}{ul:Launch Bokeh Server (blocking -- press Break to stop)}{p_end}
+
+{pstd}Not available in this version; see {help dash##server_mode:Server Mode}.{p_end}
 
 {p 8 17 2}
 {cmd:dash serve}
@@ -2167,6 +2171,9 @@ See {help dash##dashboard_options:Dashboard Options}.
 {dlgtab:dash serve}
 
 {pstd}
+Not available in this version: {cmd:dash serve} stops with {cmd:r(199)}; see {help dash##server_mode:Server Mode}.
+
+{pstd}
 Launches a Bokeh Server serving the current registry as a live dashboard.
 The server runs in the foreground: Stata waits until you press Break
 (Ctrl+C in console Stata), the optional {cmd:timeout()} expires, or Stata
@@ -2355,7 +2362,7 @@ The following options are available on {cmd:dash build}.
 {synopt:{cmd:theme(}{it:name}{cmd:)}}an alias for a scheme
     ({cmd:default}, {cmd:clean}, {cmd:mono}, {cmd:dark}, {cmd:economist},
     {cmd:sj}); {cmd:scheme()} wins if both are given{p_end}
-{synopt:{cmd:server}}write a self-contained Bokeh Server {cmd:.py} app
+{synopt:{cmd:server}}not available in this version ({cmd:r(198)}; see {help dash##server_mode:Server Mode}); write a self-contained Bokeh Server {cmd:.py} app
     instead of a standalone HTML file; {cmd:.py} is appended to a
     {cmd:saving()} name that does not end in it; does not block or open a browser; see
     {help dash##saving_chars:Characters in saving()}{p_end}
@@ -3422,6 +3429,9 @@ while in a served app it resolves against the app's own address.
 
 {marker server_mode}
 {title:Server Mode}
+
+{pstd}
+{bf:Not available in this version.}  The served application is suspended: {cmd:dash serve} stops with {cmd:r(199)} and {cmd:dash build, server} with {cmd:r(198)}, each with one line saying so, before anything is written or started.  {cmd:dash build} without {cmd:server} writes the dashboard as a page.  What follows describes the served application as it will be when it returns.
 
 {pstd}
 {cmd:dash serve} runs the dashboard as a Bokeh Server application: it writes

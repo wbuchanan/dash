@@ -368,17 +368,23 @@ dash clear
 // ================================================================
 // P4-84 — Port value with semicolon → rejected by integer regex
 // ================================================================
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 qui sysuse auto, clear
 dash scatter mpg weight, name(s1)
 // Port "1234;" contains a non-digit character; regex ^[0-9]+$ rejects it
 capture dash serve, port(1234;)
 assert _rc == 198
 display "P4-84 PASS: port value with semicolon rejected by integer regex (rc=198)"
+}
+else display as text "P4-84 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 dash clear
 
 // ================================================================
 // P4-85 — XSS in KPI title (server mode) → <script> HTML-escaped in .py
 // ================================================================
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 qui sysuse auto, clear
 dash scatter mpg weight, name(s1)
 dash kpi mean(mpg), title(`"<script>alert(1)</script>"') name(k1) fmt(%9.1f)
@@ -413,6 +419,8 @@ cert_file_has "`xss_py_path'", needle("<script>alert(1)")
 local found_raw_script = r(found)
 assert `found_raw_script' == 0
 display "P4-85 PASS: XSS in KPI title → <script> not present unescaped in .py"
+}
+else display as text "P4-85 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 dash clear
 
 // ================================================================
@@ -421,6 +429,8 @@ dash clear
 // Variable labels are serialized by jsonio and then base64-encoded in
 // the generated server app. Injection characters in a label must not
 // break Python file syntax.
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 qui sysuse auto, clear
 // Set a variable label containing Python injection characters
 label variable mpg `"Mileage'); exec('id'); x='"'
@@ -430,6 +440,7 @@ tempfile inj_py
 local inj_py_path = "`inj_py'.py"
 capture erase "`inj_py_path'"
 dash build, saving("`inj_py_path'") server replace
+}
 
 // A `python: ... end' block cannot be nested inside `capture { }'.  The
 // python block swallows the brace block's own closing `}' and then every
@@ -461,8 +472,12 @@ end
 local p486_rc = $ZADV_PARSE_RC
 macro drop ZADV_PARSE_RC
 
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 assert `p486_rc' == 0
 display "P4-86 PASS: data/label with injection chars → .py still compiles"
+}
+else display as text "P4-86 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 dash clear
 
 // ================================================================
@@ -1310,15 +1325,20 @@ cert_file_has "`r(log)'", needle("bytes of text")
 assert r(found) == 0
 confirm file "`p19tf'"
 capture erase "`p19tf'"
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 tempfile p19ts p19td
 _adv_p19_run `"_dash_serve_spec, specpath("`p19ts'") datapath("`p19td'")"'
 assert r(rc) == 0
 confirm file "`p19td'"
+}
 dash clear
 quietly datasignature
 assert "`r(datasignature)'" == "`sig0'"
 macro drop dash_max_bytes
-display "P19-29 PASS: dash build and the served spec build 871 bytes at dash_max_bytes 870"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "P19-29 PASS: dash build and the served spec build 871 bytes at dash_max_bytes 870"
+else display as text "P19-29 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // P19-30 -- the default bytes limit.  Flipped (WP-33 33-15): 60 x a
 // 1,000,000-byte strL was refused at 50,000,000; with no size cap the
@@ -1468,6 +1488,8 @@ _adv_p19_run `"dash build, saving("`p2008x'") nobrowser"'
 assert r(rc) == 198
 cert_file_has "`r(log)'", needle("p2008{bf:INJMARKEX}.html' already exists")
 assert r(found) == 1
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 local p2008y "`c(tmpdir)'p2008{bf:INJMARKPY}.py"
 capture erase "`p2008y'"
 _adv_p19_run `"dash build, saving("`p2008y'") server replace"'
@@ -1478,9 +1500,12 @@ assert r(found) == 1
 // WP-30 P1.27: the launch line is single-quoted on a Mac and Unix.
 cert_file_has "`p20lg'", needle(`"To launch: python '`p2008y''"')
 assert r(found) == 1
+}
 capture erase "`p2008x'"
 capture erase "`p2008y'"
-display "P20-08 PASS: dash build's saving() refusals and server lines show the path as text"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "P20-08 PASS: dash build's saving() refusals and server lines show the path as text"
+else display as text "P20-08 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // P20-09 — link()
 capture erase "`c(tmpdir)'p2009.html"
@@ -1520,6 +1545,8 @@ display "P20-12 PASS: a refused KPI fmt() is echoed as text, not SMCL"
 // P20-13 — dash serve's port() and timeout(), through _dash_serve_spec,
 // which validates exactly as dash serve does and never starts a server.
 tempfile p20sp p20dp
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 _adv_p19_run `"_dash_serve_spec, specpath("`p20sp'") datapath("`p20dp'") port({bf:INJMARKPRT})"'
 assert r(rc) == 198
 cert_file_has "`r(log)'", needle("(got: {bf:INJMARKPRT})")
@@ -1529,12 +1556,16 @@ assert r(rc) == 198
 cert_file_has "`r(log)'", needle("(got: {bf:INJMARKTMO})")
 assert r(found) == 1
 display "P20-13 PASS: refused port() and timeout() values are echoed as text, not SMCL"
+}
+else display as text "P20-13 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // P20-14 — digits and a trailing newline.  Measured 23sep2026: StataNow's
 // regexm() matches "^[0-9]+$" against "7" + char(10) (the P19 note), so
 // timeout() took it with rc 0 and handed "7<LF>" to the one-line python:
 // statement that launches the server.  port() was refused only because
 // real() of it is missing, by the range message.  Both are now digits only.
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 capture dash clear
 dash scatter mpg weight, name(p2014)
 mata: st_local("p20nl", "7" + char(10))
@@ -1550,6 +1581,8 @@ assert r(rc) == 198
 cert_file_has "`r(log)'", needle("port() must be a positive integer")
 assert r(found) == 1
 display "P20-14 PASS: port() and timeout() refuse digits followed by a newline"
+}
+else display as text "P20-14 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // P20-15 — an overlong UTF-8 encoding of "<" and ">" (C0 BC, C0 BE) in a
 // graph title().  Overlong forms are the classic way past an HTML filter
@@ -1747,6 +1780,8 @@ display "P20-18b PASS: an option dash declares whose value Stata cannot bind is 
 // P20-19 — timeout() of 400 digits.  Measured: accepted with rc 0; the
 // launcher multiplies it by 60 into a float and the app died with
 // OverflowError after binding its port.  At most nine digits now.
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 dash scatter mpg weight, name(p2019)
 local p2019 = 400 * "9"
 _adv_p19_run `"_dash_serve_spec, specpath("`p20sp'") datapath("`p20dp'") timeout(`p2019')"'
@@ -1757,6 +1792,8 @@ capture noisily _dash_serve_spec, specpath("`p20sp'") datapath("`p20dp'") timeou
 assert _rc == 0
 assert "`r(timeout)'" == "999999999"
 display "P20-19 PASS: a 400-digit timeout() is refused; nine digits are accepted"
+}
+else display as text "P20-19 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // P20-20 — an if qualifier of 600 !s.  Stata reads it; the renderer's
 // qualifier check and pandas' evaluator each recurse once per operator, and
@@ -1902,6 +1939,8 @@ display "P20-25 PASS: a layout() grid larger than the graphs limit is refused; 1
 // digits check: a sign, a decimal, e-notation and full-width digits.
 // A graph is registered first, so a refusal here is port()'s own and not
 // the empty registry's (which also exits 198).
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 capture dash clear
 dash scatter mpg weight, name(p2026)
 mata: st_local("p2026fw", char(239) + char(188) + char(149) + char(239) + char(188) + char(144) + char(239) + char(188) + char(144) + char(239) + char(188) + char(150))
@@ -1916,6 +1955,8 @@ foreach p2026p in 1024 65535 05006 {
 }
 capture dash clear
 display "P20-26 PASS: port() refuses 1023, 65536, signs, decimals, hex and full-width digits; accepts 1024 and 65535"
+}
+else display as text "P20-26 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // P20-27 — dash kpi's stat(var), spelled to slip past its allow-list:
 // upper and mixed case, the percentile bounds, malformed fractional
@@ -3159,10 +3200,14 @@ display "DL-04 PASS: a KPI beside the histogram builds at dash_max_cells 70 (no 
 
 dash clear
 dash histogram price, bin(10) name(h1)
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 tempfile dl5
 local dl5f "`dl5'.py"
 _dl_builds DL-05 "`dl5f'" `"dash build, server saving("`dl5f'") replace nobrowser"'
 display "DL-05 PASS: dash build, server builds at dash_max_cells 70 (no size cap)"
+}
+else display as text "DL-05 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
 dash clear
 global dash_max_cells 30
@@ -3208,6 +3253,8 @@ cert_file_has "`lg'", needle("dash build: graph 'g1': hover(): variable rep78 no
 assert r(found) == 1
 capture confirm file "`hx10f'"
 assert _rc != 0
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 capture erase "`hx10p'"
 _adv_p19_run `"dash build, server saving("`hx10p'") replace nobrowser"'
 assert r(rc) == 111
@@ -3216,10 +3263,13 @@ cert_file_has "`lg'", needle("dash build: graph 'g1': hover(): variable rep78 no
 assert r(found) == 1
 capture confirm file "`hx10p'"
 assert _rc != 0
+}
 sysuse auto, clear
 label define alrep 1 "Poor" 2 "Fair" 3 "Average" 4 "Good" 5 "Excellent", replace
 label values rep78 alrep
-display "HX-10 PASS: a hover() variable dropped after name() is r(111) at dash build, saved and served, and nothing is written"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "HX-10 PASS: a hover() variable dropped after name() is r(111) at dash build, saved and served, and nothing is written"
+else display as text "HX-10 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // HX-11: a registry hover() value that is not a list of names.
 mata: st_global("dash_json_g1", subinstr(st_global("dash_json_g1"), char(34)+"hover"+char(34)+":"+char(34)+"rep78", char(34)+"hover"+char(34)+":"+char(34)+"mpg;(", 1))
@@ -3317,10 +3367,14 @@ end
 dash clear
 global dash_max_cells 200
 dash scatter mpg weight, hover(rep78 headroom trunk) name(g1)
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 tempfile hx14
 local hx14p "`hx14'.py"
 _hx_builds HX-14 "`hx14p'" `"dash build, server saving("`hx14p'") replace nobrowser"'
 display "HX-14 PASS: dash build, server with hover(rep78 headroom trunk) builds at dash_max_cells 200"
+}
+else display as text "HX-14 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // HX-15: the one-line saved page at the same limit.
 dash clear
@@ -3346,16 +3400,24 @@ local hx17p "`hx17'.py"
 _hx_builds HX-17 "`hx17f'" `"dash histogram price, bin(10) hover(make) saving("`hx17f'", replace)"'
 dash histogram price, bin(10) hover(make) name(h1)
 _hx_builds HX-17 "`hx17f'" `"dash build, saving("`hx17f'") replace nobrowser"'
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 _hx_builds HX-17 "`hx17p'" `"dash build, server saving("`hx17p'") replace nobrowser"'
+}
 macro drop dash_max_bytes
 global dash_max_cells 70
 dash clear
 dash histogram price, bin(10) hover(foreign) name(h1)
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 _hx_builds HX-17 "`hx17p'" `"dash build, server saving("`hx17p'") replace nobrowser"'
+}
 _hx_builds HX-17 "`hx17f'" `"dash build, saving("`hx17f'") replace nobrowser csv"'
 macro drop dash_max_cells
 capture program drop _hx_builds
-display "HX-17 PASS: a histogram's hover() variable builds saved, served and under csv at the old lowered limits"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "HX-17 PASS: a histogram's hover() variable builds saved, served and under csv at the old lowered limits"
+else display as text "HX-17 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // HX-18: a literal-only graph exports hover()'s variable but counts no
 // cell of it, and still says hover() does not reach it.
@@ -3386,8 +3448,11 @@ capture erase "`hx19p'"
 _adv_p19_run `"dash scatter mpg weight, hover(make) saving("`hx19f'", replace)"'
 assert r(rc) == 0
 dash scatter mpg weight, hover(make) name(g1)
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 _adv_p19_run `"dash build, server saving("`hx19p'") replace nobrowser"'
 assert r(rc) == 0
+}
 global HX19_F "`hx19f'"
 global HX19_P "`hx19p'"
 python:
@@ -3440,24 +3505,27 @@ if _hx_mk not in [f for _l, f in _hx_tips]:
 if any(_hx_safe in f for _l, f in _hx_tips):
     _hx_bad.append("saved: a safe field")
 
-from bokeh.document import Document
-from bokeh.models import ColumnDataSource, HoverTool
-with open(_hx_M.getGlobal("HX19_P"), encoding="utf-8") as fh:
-    _hx_src = fh.read()
-_hx_ns = dict(__name__="dash_hx19_app")
-with _hx_w.catch_warnings():
-    _hx_w.simplefilter("ignore")
-    exec(compile(_hx_src.replace("if __name__ != '__main__':\n    make_document(curdoc())", "pass"), "dash_hx19_app.py", "exec"), _hx_ns)
-    _hx_doc = Document()
-    _hx_ns["make_document"](_hx_doc)
-_hx_ts = list(_hx_doc.select(dict(type=HoverTool)))
-if not _hx_ts or not all(isinstance(t.tooltips, list) for t in _hx_ts):
-    _hx_bad.append("served: a tooltip is not a list")
-elif any(_hx_safe in str(f) for t in _hx_ts for _l, f in t.tooltips):
-    _hx_bad.append("served: a safe field")
-if not any(_hx_evil in list(s.data.get("make", []))
-           for s in _hx_doc.select(dict(type=ColumnDataSource))):
-    _hx_bad.append("served: no source holds the hostile string as data")
+# The served application is suspended (25nov2026): the served half runs
+# only under DASH_SERVED_TESTS=1.
+if _hx_M.getGlobal("DASH_SERVED_TESTS") == "1":
+    from bokeh.document import Document
+    from bokeh.models import ColumnDataSource, HoverTool
+    with open(_hx_M.getGlobal("HX19_P"), encoding="utf-8") as fh:
+        _hx_src = fh.read()
+    _hx_ns = dict(__name__="dash_hx19_app")
+    with _hx_w.catch_warnings():
+        _hx_w.simplefilter("ignore")
+        exec(compile(_hx_src.replace("if __name__ != '__main__':\n    make_document(curdoc())", "pass"), "dash_hx19_app.py", "exec"), _hx_ns)
+        _hx_doc = Document()
+        _hx_ns["make_document"](_hx_doc)
+    _hx_ts = list(_hx_doc.select(dict(type=HoverTool)))
+    if not _hx_ts or not all(isinstance(t.tooltips, list) for t in _hx_ts):
+        _hx_bad.append("served: a tooltip is not a list")
+    elif any(_hx_safe in str(f) for t in _hx_ts for _l, f in t.tooltips):
+        _hx_bad.append("served: a safe field")
+    if not any(_hx_evil in list(s.data.get("make", []))
+               for s in _hx_doc.select(dict(type=ColumnDataSource))):
+        _hx_bad.append("served: no source holds the hostile string as data")
 _hx_M.setGlobal("HX19_N", str(len(_hx_bad)))
 _hx_M.setGlobal("HX19_BAD", " | ".join(_hx_bad).replace(chr(34), "?").replace(chr(96), "?").replace(chr(36), "?"))
 end
@@ -3469,7 +3537,9 @@ capture erase "`hx19f'"
 capture erase "`hx19p'"
 macro drop HX19_F HX19_P HX19_N HX19_BAD
 sysuse auto, clear
-display "HX-19 PASS: a hostile make in hover() is data in both modes: AMC Concord first, no safe-marked field, the raw markup never in the page"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "HX-19 PASS: a hostile make in hover() is data in both modes: AMC Concord first, no safe-marked field, the raw markup never in the page"
+else display as text "HX-19 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // HX-20..HX-25: _dash_extract_hover_vars, called directly.  Every JSON
 // with a backslash or a backtick is built from char() in Mata.

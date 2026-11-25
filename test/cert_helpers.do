@@ -50,6 +50,19 @@
 // not sets the global itself (test_cscript_hygiene.py checks both).
 global dash_nobrowser 1
 
+// The served application is suspended (25nov2026): dash serve and dash
+// build, server are refused, and every check of the served application --
+// those commands, the application file, _dash_serve and _dash_serve_spec --
+// sits inside  if "$DASH_SERVED_TESTS" == "1" { ... }  and does not run.
+// DASH_SERVED_TESTS=1 in the environment, and nothing else, switches them
+// back on.  It is read here, after `cscript', for the same reason as above:
+// `cscript' drops the global.  A script that does not load this file reads
+// the environment itself.  test_served_suspended.cscript pins the refusals
+// and runs either way.
+local _cert_served_env : environment DASH_SERVED_TESTS
+global DASH_SERVED_TESTS ""
+if `"`macval(_cert_served_env)'"' == "1" global DASH_SERVED_TESTS 1
+
 capture mata: mata drop _cert_file_has()
 capture mata: mata drop _cert_read()
 capture mata: mata drop _cert_log_count()

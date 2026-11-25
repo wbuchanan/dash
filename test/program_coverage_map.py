@@ -359,6 +359,11 @@ COVERAGE = {
         "_dash_build": ("test_render_locate.cscript:LOC-08",
                         "test_e2e_single.cscript:P1C-18c",
                         "test_serve_launch.cscript:TOK-01"),
+        # The refusal of the served application while it is suspended
+        # (25nov2026): dash serve, r(199), and dash build, server, r(198),
+        # each with its message, before anything is written or started.
+        "_dash_served_suspended": ("test_served_suspended.cscript:SUS-01",
+                                   "test_served_suspended.cscript:SUS-03"),
         "_dash_serve_spec": ("test_serve_launch.cscript:SRV-01",
                              "test_export.cscript:EXP-04",
                              "test_adversarial.cscript:P20-14",
@@ -1121,3 +1126,39 @@ COVERAGE = {
     },
 }
 
+#: The served application is suspended (25nov2026): ``dash serve`` and
+#: ``dash build, server`` are refused (_dash_served_suspended), its code
+#: stays in the package unreached, and its tests are switched off -- the
+#: scripts the runner's ``local _cert_suspended`` line names do not run, and
+#: in the other scripts each served case sits under
+#: ``if "$DASH_SERVED_TESTS" == "1"``.  A reference to such a case is
+#: SUSPENDED coverage: kept here so that the tests come back with the
+#: feature, and not a claim that the unit is exercised now.
+#:
+#: These are the units whose every reference outside the release tier is
+#: suspended, each with why that is so.  test_program_coverage_map.py holds
+#: the list to the scripts both ways: a unit named here has no live
+#: reference outside the release tier, and every other unit has at least
+#: one live reference, so no unit loses its coverage to the suspension
+#: without being named.
+SUSPENDED_COVERAGE = {
+    "dash.ado": {
+        "_dash_serve": "the dash serve command: refused before it is "
+                       "reached",
+        "_dash_dashboard_browser": "the rule that opens a browser, shared "
+                                   "with dash build: its cases are in "
+                                   "test_serve_browser.cscript, which is "
+                                   "suspended whole",
+        "_dash_display_on": "the display check before a browser opens: its "
+                            "cases are in test_serve_browser.cscript",
+    },
+    "dash_parse.mata": {
+        "_dash_cmd_metachar": "its case is in test_serve_browser.cscript",
+        "_dash_launch_quote": "quotes the launch line dash build, server "
+                              "prints: its case is in "
+                              "test_serve_browser.cscript",
+        "_dash_launch_warn": "warns about the launch line dash build, "
+                             "server prints: its case is in "
+                             "test_serve_browser.cscript",
+    },
+}

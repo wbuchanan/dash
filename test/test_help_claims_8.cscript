@@ -756,6 +756,8 @@ foreach nm in mytheme mytheme.scheme {
     cert_file_has "`hc_dir'/hc11.html", needle("#123456")
     _hc_expect "HC8-11" "(`r(found)' == 1)" "paren layer scheme(`nm'): the page does not carry #123456"
 }
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 tempfile hc_sp hc_dp
 foreach nm in mytheme mytheme.scheme {
     capture dash clear
@@ -780,7 +782,10 @@ foreach nm in mytheme mytheme.scheme {
         _hc_expect "HC8-11" "(`r(found)' == 1)" "the served app built from scheme(`nm') does not carry #123456"
     }
 }
-_hc_done "HC8-11" "bare and file names work in a layer and on dash serve; the app carries the file"
+}
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" _hc_done "HC8-11" "bare and file names work in a layer and on dash serve; the app carries the file"
+else _hc_done HC8-11 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // ================================================================
 // HC8-12 -- a directory separator is not read

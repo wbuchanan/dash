@@ -128,28 +128,34 @@ def _sv_modes():
         _sv_w.simplefilter("ignore")
         r = dr.DashRenderer(sp, dp)
         page = r.render()
-        dr.ServerAppBuilder(sp, dp).build(ap)
-    with open(ap, encoding="utf-8") as fh:
-        src = fh.read()
-    attach = "if __name__ != '__main__':" + chr(10) + "    make_document(curdoc())"
-    assert attach in src, "the generated app's curdoc attach moved"
-    ns = {"__name__": "_sv_app"}
-    with _sv_w.catch_warnings():
-        _sv_w.simplefilter("ignore")
-        exec(compile(src.replace(attach, "pass"), "_sv_app.py", "exec"), ns)
-        _spec, sdf, meta = ns["_load_spec_and_data"]()
     _sv_store(r.df, "saved", names, strs)
-    _sv_store(sdf, "served", names, strs)
     # Typing: a string variable is text in both modes, every other a number.
     got_saved = set(v for v in names if v in r.string_vars)
-    got_served = set(v for v, s in (meta.get("type_is_str") or {}).items() if s and v in names)
+    got_served = strs
+    label_modes = [("saved", r.variable_labels, r.value_labels, r.value_label_names)]
+    # The served application is suspended (25nov2026): the served half runs
+    # only under DASH_SERVED_TESTS=1.
+    if _sv_M.getGlobal("DASH_SERVED_TESTS") == "1":
+        with _sv_w.catch_warnings():
+            _sv_w.simplefilter("ignore")
+            dr.ServerAppBuilder(sp, dp).build(ap)
+        with open(ap, encoding="utf-8") as fh:
+            src = fh.read()
+        attach = "if __name__ != '__main__':" + chr(10) + "    make_document(curdoc())"
+        assert attach in src, "the generated app's curdoc attach moved"
+        ns = {"__name__": "_sv_app"}
+        with _sv_w.catch_warnings():
+            _sv_w.simplefilter("ignore")
+            exec(compile(src.replace(attach, "pass"), "_sv_app.py", "exec"), ns)
+            _spec, sdf, meta = ns["_load_spec_and_data"]()
+        _sv_store(sdf, "served", names, strs)
+        got_served = set(v for v, s in (meta.get("type_is_str") or {}).items() if s and v in names)
+        label_modes.append(("served", meta["var_labels"], meta["val_labels"], meta["val_label_names"]))
     if got_saved != strs or got_served != strs:
         _sv_bad("string flags: Stata " + str(sorted(strs)) + " saved " + str(sorted(got_saved)) + " served " + str(sorted(got_served)))
     # Labels, as Stata holds them.
     vl, lab = _sv_labels_of(names)
-    for mode, vlab, vals, vnames in (
-            ("saved", r.variable_labels, r.value_labels, r.value_label_names),
-            ("served", meta["var_labels"], meta["val_labels"], meta["val_label_names"])):
+    for mode, vlab, vals, vnames in label_modes:
         for v in names:
             # twoway's rule (WP-29 P0.3): an unlabelled variable is named
             # by its name, in both modes; a label is kept as Stata holds it.
@@ -202,6 +208,9 @@ program define _sv_both
     // loaded column holds every row beside Stata's.  Flipped (WP-40
     // plat:PT-7): a saved build now exports only the rows its graphs draw,
     // and these graphs' if qualifiers leave rows out.
+    // The served application is suspended (25nov2026): this export stays,
+    // as the one that writes every observation for the saved comparison;
+    // the served app built from it runs only under DASH_SERVED_TESTS=1.
     _dash_prepare_spec, specpath("`s'") datapath("`d'") cmdname("dash serve")
     global SV_SPEC "`s'"
     global SV_DATA "`d'"
@@ -284,7 +293,8 @@ forvalues j = 1/24 {
     dash scatter y rowid if rowid != `j' + 1, mlabel(s) name(sv01_`j')
     _sv_both "s"
     assert s == s_saved
-    assert s == s_served
+    // The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" assert s == s_served
     assert "$SV_PAGE_SCRIPT" == "0"
     capture dash clear
 }
@@ -301,7 +311,8 @@ capture erase "`p'.html"
 dash scatter y rowid if rowid > 0, mlabel(s) name(sv01)
 _sv_both "s"
 assert s == s_saved
-assert s == s_served
+// The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" assert s == s_served
 assert "$SV_PAGE_SCRIPT" == "0"
 tempfile p
 capture erase "`p'.html"
@@ -309,7 +320,9 @@ _sv_run `"dash build, saving("`p'.html")"'
 assert r(rc) == 0
 capture erase "`p'.html"
 capture dash clear
-display "SV-01 PASS: 24 str# values, quotes, macro characters, controls and UTF-8, round-trip exactly in both modes"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "SV-01 PASS: 24 str# values, quotes, macro characters, controls and UTF-8, round-trip exactly in both modes"
+else display as text "SV-01 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // ----------------------------------------------------------------
 // SV-02 -- the same values as a strL, which jsonio exported as "null".
@@ -324,9 +337,12 @@ capture erase "`p'.html"
 dash scatter y rowid, mlabel(s) name(sv02)
 _sv_both "s"
 assert s == s_saved
-assert s == s_served
+// The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" assert s == s_served
 capture dash clear
-display "SV-02 PASS: a strL holds the same 24 values and round-trips exactly"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "SV-02 PASS: a strL holds the same 24 values and round-trips exactly"
+else display as text "SV-02 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // ----------------------------------------------------------------
 // SV-03 -- a 1 MB strL value, and a str2045 at Stata's limit.
@@ -344,11 +360,17 @@ capture dash clear
 dash scatter y rowid, mlabel(big) name(sv03a)
 dash scatter y rowid, mlabel(wide) name(sv03b)
 _sv_both "big wide"
-assert big == big_saved & big == big_served
-assert wide == wide_saved & wide == wide_served
+assert big == big_saved
+// The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" assert big == big_served
+assert wide == wide_saved
+// The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" assert wide == wide_served
 assert strlen(big[1]) == 1048580
 capture dash clear
-display "SV-03 PASS: a 1 MB strL value and a 2,045-byte str# round-trip exactly"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "SV-03 PASS: a 1 MB strL value and a 2,045-byte str# round-trip exactly"
+else display as text "SV-03 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // ----------------------------------------------------------------
 // SV-04 -- labels holding the same characters: a variable label and a
@@ -386,15 +408,20 @@ capture erase "`p'.html"
 _sv_both "b i l f d dt s"
 foreach v in b i l f d dt s {
     assert `v' == `v'_saved if !missing(`v')
-    assert `v' == `v'_served if !missing(`v')
+    // The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" assert `v' == `v'_served if !missing(`v')
 }
 // Every missing value, extended ones included, is missing in both modes.
-assert missing(b_saved) == missing(b) & missing(b_served) == missing(b)
+assert missing(b_saved) == missing(b)
+// The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" assert missing(b_served) == missing(b)
 assert "`: format dt'" == "%td"
 capture confirm variable __dashq1
 assert _rc == 111
 capture dash clear
-display "SV-04 PASS: labels holding quotes, every storage type, missing values and a date round-trip"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "SV-04 PASS: labels holding quotes, every storage type, missing values and a date round-trip"
+else display as text "SV-04 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // ----------------------------------------------------------------
 // SV-05 -- what is exported: the variables in order, once each, and the
@@ -473,8 +500,12 @@ capture erase "`p'.html"
 // Both modes hold exactly what ustrfix() gives, byte for byte.
 gen strL s_fixed = ustrfix(s)
 _sv_both "s"
-assert s_fixed == s_saved & s_fixed == s_served
-drop s_saved s_served
+assert s_fixed == s_saved
+// The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" assert s_fixed == s_served
+drop s_saved
+// The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" drop s_served
 // Nothing the reads made is left behind: the data are as they were.
 drop s_fixed
 quietly datasignature
@@ -486,7 +517,9 @@ quietly ds
 assert strpos("`r(varlist)'", "__dashfix") == 0
 assert "`: format dt'" == "%td"
 capture dash clear
-display "SV-06 PASS: text that is not UTF-8 is shown as ustrfix() shows it, noted, and nothing is left behind"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "SV-06 PASS: text that is not UTF-8 is shown as ustrfix() shows it, noted, and nothing is left behind"
+else display as text "SV-06 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // ----------------------------------------------------------------
 // SV-07 -- a binary strL, which is not text, is refused.
@@ -545,10 +578,16 @@ gen str8 variableNames = "n" + string(_n)
 capture dash clear
 dash scatter values rowid, mlabel(variableNames) name(sv08)
 _sv_both "values variableNames"
-assert values == values_saved & values == values_served
-assert variableNames == variableNames_saved & variableNames == variableNames_served
+assert values == values_saved
+// The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" assert values == values_served
+assert variableNames == variableNames_saved
+// The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" assert variableNames == variableNames_served
 capture dash clear
-display "SV-08 PASS: variables named as the file's own keys are exported as any other"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "SV-08 PASS: variables named as the file's own keys are exported as any other"
+else display as text "SV-08 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // ----------------------------------------------------------------
 // SV-09 -- jsonio is not needed: with it off the ado-path, and out of

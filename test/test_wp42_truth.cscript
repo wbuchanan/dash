@@ -297,6 +297,13 @@ def _q4201_docs(sp, dp, app):
         warnings.simplefilter("ignore")
         r = dr.DashRenderer(sp, dp)
         r.render()
+    # The served application is suspended (25nov2026): its document is
+    # built only under DASH_SERVED_TESTS=1; otherwise None stands for it.
+    import os as _sv_os
+    if _sv_os.environ.get("DASH_SERVED_TESTS") != "1":
+        return list(r.figures.values()), None
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
         dr.ServerAppBuilder(sp, dp).build(app)
     with open(app, encoding="utf-8") as fh:
         src = fh.read()
@@ -329,6 +336,10 @@ def _q4201_draw(sp, dp, app):
     from sfi import Macro
     a, b = _q4201_docs(sp, dp, app)
     for figs, sfx in ((a, "s"), (b, "v")):
+        # The served application is suspended (25nov2026): None unless
+        # DASH_SERVED_TESTS=1 built the served document.
+        if figs is None:
+            continue
         cols, width, fw, sig = set(), 0, 0, []
         for f in figs:
             fw = float(f.width or 0)
@@ -438,8 +449,11 @@ if inlist("`only'", "", "S01") & `: list posof "S01" in w42_run' {
     _q4201_reg "`q01d'" scatter mpg weight, colorvar(price) scheme(s2color) name(q01a)
     _w42_expect Q4201-1 "(`: word count `tw'' == 4)" `"twoway draws `tw'"'
     _w42_expect Q4201-1 `"(`"${q4201_s}"' == `"`tw'"')"' `"saved ${q4201_s}, twoway `tw'"'
-    _w42_expect Q4201-1 `"(`"${q4201_v}"' == `"`tw'"')"' `"served ${q4201_v}, twoway `tw'"'
-    _w42_done Q4201-1 "colorvar(price): twoway's four level colours, saved and served"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w42_expect Q4201-1 `"(`"${q4201_v}"' == `"`tw'"')"' `"served ${q4201_v}, twoway `tw'"'
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w42_done Q4201-1 "colorvar(price): twoway's four level colours, saved and served"
+    else _w42_done Q4201-1 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // ------------------------------------------------------------
     // Q4201-2: the stepped default is drawn with rc 0 and no note.
@@ -459,8 +473,11 @@ if inlist("`only'", "", "S01") & `: list posof "S01" in w42_run' {
     _q4201_reg "`q01d'" scatter mpg weight, colorvar(price) scheme(s1mono) name(q01c)
     _w42_expect Q4201-3 `"(strpos(`"`tw'"', "#bfbfbf") > 0)"' `"twoway draws `tw'"'
     _w42_expect Q4201-3 `"(`"${q4201_s}"' == `"`tw'"')"' `"saved ${q4201_s}, twoway `tw'"'
-    _w42_expect Q4201-3 `"(`"${q4201_v}"' == `"`tw'"')"' `"served ${q4201_v}, twoway `tw'"'
-    _w42_done Q4201-3 "scheme(s1mono): twoway's grey levels from #bfbfbf, saved and served"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w42_expect Q4201-3 `"(`"${q4201_v}"' == `"`tw'"')"' `"served ${q4201_v}, twoway `tw'"'
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w42_done Q4201-3 "scheme(s1mono): twoway's grey levels from #bfbfbf, saved and served"
+    else _w42_done Q4201-3 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     foreach f in q01a.svg q01c.svg s.json d.json a.py try.log {
         capture erase "`q01d'/`f'"
@@ -495,10 +512,15 @@ if inlist("`only'", "", "S01") & `: list posof "S01" in w42_run' {
     local kw = ${q4201_kw}
     _q4201_reg "`q01d'" scatter mpg weight, colorvar(price) scheme(s2color) name(q01w)
     _w42_expect Q4201-4 "(`kw' > 0)" "twoway's key width ratio `kw'"
-    _w42_expect Q4201-4 "(${q4201_ws} == 24 & ${q4201_wv} == 24)" "bar width saved ${q4201_ws}, served ${q4201_wv}"
+    _w42_expect Q4201-4 "(${q4201_ws} == 24)" "bar width saved ${q4201_ws}, served ${q4201_wv}"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w42_expect Q4201-4 "(${q4201_wv} == 24)" "bar width saved ${q4201_ws}, served ${q4201_wv}"
     _w42_expect Q4201-4 "(abs(${q4201_rs} - `kw') <= 0.15 * `kw')" "saved ratio ${q4201_rs}, twoway `kw'"
-    _w42_expect Q4201-4 "(abs(${q4201_rv} - `kw') <= 0.15 * `kw')" "served ratio ${q4201_rv}, twoway `kw'"
-    _w42_done Q4201-4 "the colour key is as thick as clegend_width, saved and served"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w42_expect Q4201-4 "(abs(${q4201_rv} - `kw') <= 0.15 * `kw')" "served ratio ${q4201_rv}, twoway `kw'"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w42_done Q4201-4 "the colour key is as thick as clegend_width, saved and served"
+    else _w42_done Q4201-4 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // ------------------------------------------------------------
     // Q4201-5: scheme w42o (s2color with yesno contours_outline yes):
@@ -523,8 +545,12 @@ if inlist("`only'", "", "S01") & `: list posof "S01" in w42_run' {
     local g0s "${q4201_gs}"
     local g0v "${q4201_gv}"
     _q4201_reg "`q01d'" contour depth northing easting, scheme(w42o) name(q01z)
-    _w42_expect Q4201-5 `"("${q4201_gs}" == "`g0s'" & "${q4201_gv}" == "`g0v'")"' "saved ${q4201_gs} / `g0s', served ${q4201_gv} / `g0v'"
-    _w42_done Q4201-5 "contours_outline in a scheme changes nothing, in twoway and in dash"
+    _w42_expect Q4201-5 `"("${q4201_gs}" == "`g0s'")"' "saved ${q4201_gs} / `g0s', served ${q4201_gv} / `g0v'"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w42_expect Q4201-5 `"("${q4201_gv}" == "`g0v'")"' "saved ${q4201_gs} / `g0s', served ${q4201_gv} / `g0v'"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w42_done Q4201-5 "contours_outline in a scheme changes nothing, in twoway and in dash"
+    else _w42_done Q4201-5 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     adopath - "`q01d'"
 
     foreach f in q01w.svg s.json d.json a.py try.log scheme-w42o.scheme {
@@ -550,19 +576,26 @@ def _q4217_keys(sp, dp, app):
         warnings.simplefilter("ignore")
         r = dr.DashRenderer(sp, dp)
         r.render()
-        dr.ServerAppBuilder(sp, dp).build(app)
-    with open(app, encoding="utf-8") as fh:
-        src = fh.read()
-    attach = "if __name__ != '__main__':\n    make_document(curdoc())"
-    ns = dict(__name__="dash_q4217_app")
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        exec(compile(src.replace(attach, "pass"), "dash_q4217_app.py",
-                     "exec"), ns)
-        doc = Document()
-        ns["make_document"](doc)
-    for models, sfx in ((r._last_layout_root.references(), "s"),
-                        (doc.models, "v")):
+    modes = [(r._last_layout_root.references(), "s")]
+    # The served application is suspended (25nov2026): its document is
+    # built and read only under DASH_SERVED_TESTS=1.
+    import os as _sv_os
+    if _sv_os.environ.get("DASH_SERVED_TESTS") == "1":
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            dr.ServerAppBuilder(sp, dp).build(app)
+        with open(app, encoding="utf-8") as fh:
+            src = fh.read()
+        attach = "if __name__ != '__main__':\n    make_document(curdoc())"
+        ns = dict(__name__="dash_q4217_app")
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            exec(compile(src.replace(attach, "pass"), "dash_q4217_app.py",
+                         "exec"), ns)
+            doc = Document()
+            ns["make_document"](doc)
+        modes.append((doc.models, "v"))
+    for models, sfx in modes:
         cols = set()
         for m in models:
             if "dash_key_cell" in (getattr(m, "tags", None) or []):
@@ -612,8 +645,11 @@ if inlist("`only'", "", "S01") & `: list posof "S01" in w42_run' {
     _q4217_reg "`q17d'" scatter mpg weight, colorvar(price) colorlevels(8) colorlist(`cl') scheme(s2color) name(q17a)
     _w42_expect Q4201-6 "(`: word count `tw'' == 8)" `"twoway draws `tw'"'
     _w42_expect Q4201-6 `"(`"${q4217_s}"' == `"`tw'"')"' `"saved ${q4217_s}, twoway `tw'"'
-    _w42_expect Q4201-6 `"(`"${q4217_v}"' == `"`tw'"')"' `"served ${q4217_v}, twoway `tw'"'
-    _w42_done Q4201-6 "colorlist() of quoted RGB colours: twoway's eight colours, saved and served"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w42_expect Q4201-6 `"(`"${q4217_v}"' == `"`tw'"')"' `"served ${q4217_v}, twoway `tw'"'
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w42_done Q4201-6 "colorlist() of quoted RGB colours: twoway's eight colours, saved and served"
+    else _w42_done Q4201-6 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     foreach f in q17a.svg s.json d.json a.py try.log {
         capture erase "`q17d'/`f'"
@@ -679,6 +715,10 @@ def _q4202_draw(sp, dp, app):
     import dash_render as dr
     a, b = _mm._q4201_docs(sp, dp, app)
     for figs, sfx in ((a, "s"), (b, "v")):
+        # The served application is suspended (25nov2026): None unless
+        # DASH_SERVED_TESTS=1 built the served document.
+        if figs is None:
+            continue
         ls, os_, keys, titles, labs, kc = set(), set(), 0, [], [], []
         for f in figs:
             # WP-42 CV-3: the colour key is the figure's key cell (was a
@@ -820,9 +860,14 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w42_run' {
     _w42_expect Q4202-1 "(`: word count `tw'' == 6)" `"twoway strokes `tw'"'
     python: import __main__ as _q4202_m; _q4202_m._q4202_close("${q4202_ls}", "`tw'")
     _w42_expect Q4202-1 "(${q4202_eq} == 1)" `"saved ${q4202_ls}, twoway `tw'"'
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     python: import __main__ as _q4202_m; _q4202_m._q4202_close("${q4202_lv}", "`tw'")
     _w42_expect Q4202-1 "(${q4202_eq} == 1)" `"served ${q4202_lv}, twoway `tw'"'
-    _w42_done Q4202-1 "colorfillonly: spike's stems in twoway's level colours, saved and served"
+    }
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w42_done Q4202-1 "colorfillonly: spike's stems in twoway's level colours, saved and served"
+    else _w42_done Q4202-1 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // ------------------------------------------------------------
     // Q4202-2: colorfillonly is drawn with rc 0 and no note on every
@@ -875,11 +920,15 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w42_run' {
     _w42_expect Q4202-3 `"(strpos(`"`bt'"', "Mileage (mpg)|Price") > 0)"' `"twoway's texts below `bt'"'
     _q4202_reg "`q02d'" scatter mpg weight, colorvar(rep78) || scatter price weight, colorvar(foreign) colorallowmultiple scheme(s2color) name(q02c)
     foreach m in s v {
+        // The served application is suspended (25nov2026): the served mode runs only under DASH_SERVED_TESTS=1.
+        if "`m'" == "v" & "$DASH_SERVED_TESTS" != "1" continue
         _w42_expect Q4202-3 "(${q4202_k`m'} == 1)" "`m': ${q4202_k`m'} colour keys"
         _w42_expect Q4202-3 `"(`"${q4202_t`m'}"' == "Car origin")"' `"`m': key title ${q4202_t`m'}"'
         _w42_expect Q4202-3 `"(`"${q4202_p`m'}"' == "Mileage (mpg)|Price")"' `"`m': plot legend ${q4202_p`m'}"'
     }
-    _w42_done Q4202-3 "two colorvar layers: the last layer's key and a plot legend, saved and served"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w42_done Q4202-3 "two colorvar layers: the last layer's key and a plot legend, saved and served"
+    else _w42_done Q4202-3 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     foreach f in q02c.svg s.json d.json a.py {
         capture erase "`q02d'/`f'"
@@ -914,10 +963,14 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w42_run' {
     _w42_expect Q4202-4 `"(substr(`"`lm'"', 1, 7) == "#1a476f")"' `"twoway's legend keys `lm'"'
     _q4202_reg "`q02d'" scatter mpg weight, colorvar(rep78) || scatter price weight, scheme(s2color) name(q02d)
     foreach m in s v {
+        // The served application is suspended (25nov2026): the served mode runs only under DASH_SERVED_TESTS=1.
+        if "`m'" == "v" & "$DASH_SERVED_TESTS" != "1" continue
         _w42_expect Q4202-4 `"(`"${q4202_p`m'}"' == "Mileage (mpg)|Price")"' `"`m': plot legend ${q4202_p`m'}"'
         _w42_expect Q4202-4 `"(`"${q4202_c`m'}"' == `"`lm'"')"' `"`m': keys ${q4202_c`m'}, twoway `lm'"'
     }
-    _w42_done Q4202-4 "the colorvar layer's plot-legend key is p1's colour, saved and served"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w42_done Q4202-4 "the colorvar layer's plot-legend key is p1's colour, saved and served"
+    else _w42_done Q4202-4 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     foreach f in q02d.svg s.json d.json a.py {
         capture erase "`q02d'/`f'"
@@ -944,6 +997,13 @@ def _q4203_models(sp, dp, app):
         warnings.simplefilter("ignore")
         r = dr.DashRenderer(sp, dp)
         r.render()
+    # The served application is suspended (25nov2026): its document is
+    # built only under DASH_SERVED_TESTS=1; otherwise None stands for it.
+    import os as _sv_os
+    if _sv_os.environ.get("DASH_SERVED_TESTS") != "1":
+        return list(r._last_layout_root.references()), None
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
         dr.ServerAppBuilder(sp, dp).build(app)
     with open(app, encoding="utf-8") as fh:
         src = fh.read()
@@ -963,6 +1023,10 @@ def _q4203_bykeys(sp, dp, app):
     from bokeh.models import Plot
     a, b = _q4203_models(sp, dp, app)
     for models, sfx in ((a, "s"), (b, "v")):
+        # The served application is suspended (25nov2026): None unless
+        # DASH_SERVED_TESTS=1 built the served document.
+        if models is None:
+            continue
         on_panel, in_cell = 0, 0
         for m in models:
             if not isinstance(m, Plot):
@@ -1028,6 +1092,10 @@ def _q4203_cells(sp, dp, app):
     import dash_render as dr
     a, b = _q4203_models(sp, dp, app)
     for models, sfx in ((a, "s"), (b, "v")):
+        # The served application is suspended (25nov2026): None unless
+        # DASH_SERVED_TESTS=1 built the served document.
+        if models is None:
+            continue
         texts, other, ztitle, boxes, zml, ticks, axl = [], 0, "", 0, [], "", ""
         for m in models:
             if not isinstance(m, Plot):
@@ -1158,10 +1226,16 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w42_run' {
         python: import __main__ as _q4203_m; _q4203_m._q4203_svgk("`q03d'/q03k`k'.svg")
         local tw "${q4203_kt}"
         _q4203_kreg "`q03d'" scatter mpg weight, `o' name(q03k`k')
-        _w42_expect Q4203-1 `"("${q4203_ks}" == "`tw'" & "${q4203_kv}" == "`tw'")"' `"`o': twoway `tw', saved ${q4203_ks}, served ${q4203_kv}"'
-        _w42_expect Q4203-1 "(${q4203_os} == 0 & ${q4203_ov} == 0)" "`o': Legend or ColorBar keys saved ${q4203_os}, served ${q4203_ov}"
+        _w42_expect Q4203-1 `"("${q4203_ks}" == "`tw'")"' `"`o': twoway `tw', saved ${q4203_ks}, served ${q4203_kv}"'
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" _w42_expect Q4203-1 `"("${q4203_kv}" == "`tw'")"' `"`o': twoway `tw', saved ${q4203_ks}, served ${q4203_kv}"'
+        _w42_expect Q4203-1 "(${q4203_os} == 0)" "`o': Legend or ColorBar keys saved ${q4203_os}, served ${q4203_ov}"
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" _w42_expect Q4203-1 "(${q4203_ov} == 0)" "`o': Legend or ColorBar keys saved ${q4203_os}, served ${q4203_ov}"
     }
-    _w42_done Q4203-1 "the colour key is twoway's axis-style key, saved and served"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w42_done Q4203-1 "the colour key is twoway's axis-style key, saved and served"
+    else _w42_done Q4203-1 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     foreach f in q03k1.svg q03k2.svg q03k3.svg q03k4.svg s.json d.json a.py {
         capture erase "`q03d'/`f'"
@@ -1198,11 +1272,17 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w42_run' {
         python: import __main__ as _q4203_m; _q4203_m._q4203_svgk("`q03d'/q03z`k'.svg")
         local tw "${q4203_kt}"
         _q4203_kreg "`q03d'" scatter mpg weight, `o' name(q03z`k')
-        _w42_expect Q4203-2 `"("${q4203_ks}" == "`tw'" & "${q4203_kv}" == "`tw'")"' `"`o': twoway `tw', saved ${q4203_ks}, served ${q4203_kv}"'
-        _w42_expect Q4203-2 "(${q4203_os} == 0 & ${q4203_ov} == 0)" "`o': Legend or ColorBar keys saved ${q4203_os}, served ${q4203_ov}"
+        _w42_expect Q4203-2 `"("${q4203_ks}" == "`tw'")"' `"`o': twoway `tw', saved ${q4203_ks}, served ${q4203_kv}"'
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" _w42_expect Q4203-2 `"("${q4203_kv}" == "`tw'")"' `"`o': twoway `tw', saved ${q4203_ks}, served ${q4203_kv}"'
+        _w42_expect Q4203-2 "(${q4203_os} == 0)" "`o': Legend or ColorBar keys saved ${q4203_os}, served ${q4203_ov}"
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" _w42_expect Q4203-2 "(${q4203_ov} == 0)" "`o': Legend or ColorBar keys saved ${q4203_os}, served ${q4203_ov}"
     }
     // clegend()'s sub-options are drawn and nothing is named.
-    _w42_done Q4203-2 "zlabel(), zscale() and clegend()'s sub-options are drawn on the colour key, saved and served"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w42_done Q4203-2 "zlabel(), zscale() and clegend()'s sub-options are drawn on the colour key, saved and served"
+    else _w42_done Q4203-2 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     foreach f in q03z1.svg q03z2.svg q03z3.svg q03z4.svg q03z5.svg q03z6.svg q03z7.svg q03z8.svg q03z9.svg s.json d.json a.py {
         capture erase "`q03d'/`f'"
@@ -1243,11 +1323,19 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w42_run' {
         local twz "${q4203_ktz}"
         local twb "${q4203_ktb}"
         _q4203_kreg "`q03d'" `cmd' name(q03t`k')
-        _w42_expect Q4203-3 `"("${q4203_ks}" == "`tw'" & "${q4203_kv}" == "`tw'")"' `"`cmd': twoway `tw', saved ${q4203_ks}, served ${q4203_kv}"'
-        _w42_expect Q4203-3 `"("${q4203_zs}" == "`twz'" & "${q4203_zv}" == "`twz'")"' `"`cmd': z title twoway `twz', saved ${q4203_zs}, served ${q4203_zv}"'
-        _w42_expect Q4203-3 "(${q4203_bs} == `twb' & ${q4203_bv} == `twb')" "`cmd': boxes twoway `twb', saved ${q4203_bs}, served ${q4203_bv}"
+        _w42_expect Q4203-3 `"("${q4203_ks}" == "`tw'")"' `"`cmd': twoway `tw', saved ${q4203_ks}, served ${q4203_kv}"'
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" _w42_expect Q4203-3 `"("${q4203_kv}" == "`tw'")"' `"`cmd': twoway `tw', saved ${q4203_ks}, served ${q4203_kv}"'
+        _w42_expect Q4203-3 `"("${q4203_zs}" == "`twz'")"' `"`cmd': z title twoway `twz', saved ${q4203_zs}, served ${q4203_zv}"'
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" _w42_expect Q4203-3 `"("${q4203_zv}" == "`twz'")"' `"`cmd': z title twoway `twz', saved ${q4203_zs}, served ${q4203_zv}"'
+        _w42_expect Q4203-3 "(${q4203_bs} == `twb')" "`cmd': boxes twoway `twb', saved ${q4203_bs}, served ${q4203_bv}"
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" _w42_expect Q4203-3 "(${q4203_bv} == `twb')" "`cmd': boxes twoway `twb', saved ${q4203_bs}, served ${q4203_bv}"
     }
-    _w42_done Q4203-3 "clegend(title()) is drawn above the colour key, boxed under box, the z title kept, saved and served"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w42_done Q4203-3 "clegend(title()) is drawn above the colour key, boxed under box, the z title kept, saved and served"
+    else _w42_done Q4203-3 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     foreach f in q03t1.svg q03t2.svg q03t3.svg s.json d.json a.py {
         capture erase "`q03d'/`f'"
@@ -1287,10 +1375,16 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w42_run' {
         local want = cond(`k' == 1, 0, 1)
         _w42_expect Q4203-6 "(cond(`want', `tw' > 0, `tw' == 0))" "by(`bo'): twoway draws `tw' key numbers"
         _q4203_reg "`q03d'" contour temperature latitude longitude, levels(10) by(`bo') name(q03b`k')
-        _w42_expect Q4203-6 "(${q4203_ps} == 0 & ${q4203_pv} == 0)" "by(`bo'): panel keys saved ${q4203_ps}, served ${q4203_pv}"
-        _w42_expect Q4203-6 "(${q4203_cs} == `want' & ${q4203_cv} == `want')" "by(`bo'): keys beside the panels saved ${q4203_cs}, served ${q4203_cv}, want `want'"
+        _w42_expect Q4203-6 "(${q4203_ps} == 0)" "by(`bo'): panel keys saved ${q4203_ps}, served ${q4203_pv}"
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" _w42_expect Q4203-6 "(${q4203_pv} == 0)" "by(`bo'): panel keys saved ${q4203_ps}, served ${q4203_pv}"
+        _w42_expect Q4203-6 "(${q4203_cs} == `want')" "by(`bo'): keys beside the panels saved ${q4203_cs}, served ${q4203_cv}, want `want'"
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" _w42_expect Q4203-6 "(${q4203_cv} == `want')" "by(`bo'): keys beside the panels saved ${q4203_cs}, served ${q4203_cv}, want `want'"
     }
-    _w42_done Q4203-6 "a by() contour draws twoway's one key, saved and served"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w42_done Q4203-6 "a by() contour draws twoway's one key, saved and served"
+    else _w42_done Q4203-6 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     foreach f in q03b1.svg q03b2.svg q03b3.svg s.json d.json a.py {
         capture erase "`q03d'/`f'"
@@ -1313,6 +1407,10 @@ def _q4203_levels(sp, dp, app):
     from bokeh.models import Legend, Plot
     a, b = _q4203_models(sp, dp, app)
     for models, sfx in ((a, "s"), (b, "v")):
+        # The served application is suspended (25nov2026): None unless
+        # DASH_SERVED_TESTS=1 built the served document.
+        if models is None:
+            continue
         texts = []
         for m in models:
             if not isinstance(m, Plot):
@@ -1371,14 +1469,18 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w42_run' {
     local tw "${q4203_lt}"
     _w42_expect Q4203-5 `"("`tw'" != "")"' "twoway's level legend: `tw'"
     _q4203_lreg "`q03d'" contourline depth northing easting, colorlines name(q03l)
-    _w42_expect Q4203-5 `"("${q4203_ls}" == "`tw'" & "${q4203_lv}" == "`tw'")"' "saved ${q4203_ls}, served ${q4203_lv}, twoway `tw'"
+    _w42_expect Q4203-5 `"("${q4203_ls}" == "`tw'")"' "saved ${q4203_ls}, served ${q4203_lv}, twoway `tw'"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w42_expect Q4203-5 `"("${q4203_lv}" == "`tw'")"' "saved ${q4203_ls}, served ${q4203_lv}, twoway `tw'"
     quietly twoway contourline depth northing easting, name(q03l, replace)
     capture erase "`q03d'/q03l.svg"
     cert_svg_export, name(q03l) file("`q03d'/q03l.svg")
     python: import __main__ as _q4203_m; _q4203_m._q4203_svglev("`q03d'/q03l.svg")
     _w42_expect Q4203-5 `"("${q4203_lt}" == "")"' "twoway's plain contourline legend: ${q4203_lt}"
     _q4203_lreg "`q03d'" contourline depth northing easting, name(q03l)
-    _w42_expect Q4203-5 `"("${q4203_ls}" == "" & "${q4203_lv}" == "")"' "plain: saved ${q4203_ls}, served ${q4203_lv}"
+    _w42_expect Q4203-5 `"("${q4203_ls}" == "")"' "plain: saved ${q4203_ls}, served ${q4203_lv}"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w42_expect Q4203-5 `"("${q4203_lv}" == "")"' "plain: saved ${q4203_ls}, served ${q4203_lv}"
     _q4201_try "`q03d'/try.log" dash contourline depth northing easting, name(q03l)
     cert_log_has "`q03d'/try.log", needle("contourline:")
     _w42_expect Q4203-5 "(r(found) == 0)" "plain contourline printed a note"
@@ -1394,10 +1496,18 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w42_run' {
     local twa "${q4203_kta}"
     _q4203_kreg "`q03d'" contour depth northing easting, name(q03c)
     _w42_expect Q4203-5 `"("`tw'" != "" & "`twz'" != "")"' "twoway's contour key labels `tw', title `twz'"
-    _w42_expect Q4203-5 `"("${q4203_ks}" == "`tw'" & "${q4203_kv}" == "`tw'")"' "contour key labels: twoway `tw', saved ${q4203_ks}, served ${q4203_kv}"
-    _w42_expect Q4203-5 `"("${q4203_zs}" == "`twz'" & "${q4203_zv}" == "`twz'")"' "contour key title: twoway `twz', saved ${q4203_zs}, served ${q4203_zv}"
-    _w42_expect Q4203-5 `"("`twa'" == "1" & "${q4203_as}" == "1" & "${q4203_av}" == "1")"' "contour key axis line: twoway `twa', saved ${q4203_as}, served ${q4203_av}"
-    _w42_done Q4203-5 "contourline keys its levels and the contour key is twoway's axis key, saved and served"
+    _w42_expect Q4203-5 `"("${q4203_ks}" == "`tw'")"' "contour key labels: twoway `tw', saved ${q4203_ks}, served ${q4203_kv}"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w42_expect Q4203-5 `"("${q4203_kv}" == "`tw'")"' "contour key labels: twoway `tw', saved ${q4203_ks}, served ${q4203_kv}"
+    _w42_expect Q4203-5 `"("${q4203_zs}" == "`twz'")"' "contour key title: twoway `twz', saved ${q4203_zs}, served ${q4203_zv}"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w42_expect Q4203-5 `"("${q4203_zv}" == "`twz'")"' "contour key title: twoway `twz', saved ${q4203_zs}, served ${q4203_zv}"
+    _w42_expect Q4203-5 `"("`twa'" == "1" & "${q4203_as}" == "1")"' "contour key axis line: twoway `twa', saved ${q4203_as}, served ${q4203_av}"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w42_expect Q4203-5 `"("${q4203_av}" == "1")"' "contour key axis line: twoway `twa', saved ${q4203_as}, served ${q4203_av}"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w42_done Q4203-5 "contourline keys its levels and the contour key is twoway's axis key, saved and served"
+    else _w42_done Q4203-5 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     foreach f in q03l.svg q03c.svg s.json d.json a.py try.log {
         capture erase "`q03d'/`f'"
@@ -1464,8 +1574,12 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w42_run' {
         local v1 "${q4203_kv}"
         _q4203_kreg "`q03d'" scatter mpg weight, colorvar(price) `w's(`v') name(q03z)
         _w42_expect Q4203-4 "(r(rc) == 0 & `rc1' == 0)" "dash `w's(`v'): rc `=r(rc)', `w'(): rc `rc1'"
-        _w42_expect Q4203-4 `"("${q4203_ks}" == "`s1'" & "${q4203_kv}" == "`v1'")"' "`w's(): saved ${q4203_ks} / `s1', served ${q4203_kv} / `v1'"
-        _w42_expect Q4203-4 `"("`s1'" != "" & "`v1'" != "")"' "`w'(): the key's labels read empty, saved `s1', served `v1'"
+        _w42_expect Q4203-4 `"("${q4203_ks}" == "`s1'")"' "`w's(): saved ${q4203_ks} / `s1', served ${q4203_kv} / `v1'"
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" _w42_expect Q4203-4 `"("${q4203_kv}" == "`v1'")"' "`w's(): saved ${q4203_ks} / `s1', served ${q4203_kv} / `v1'"
+        _w42_expect Q4203-4 `"("`s1'" != "")"' "`w'(): the key's labels read empty, saved `s1', served `v1'"
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" _w42_expect Q4203-4 `"("`v1'" != "")"' "`w'(): the key's labels read empty, saved `s1', served `v1'"
     }
     // ztick(), zmlabel() and zmtick() drawn (colorvar_key_truth.json Z1b,
     // Z2, Z3): the key's major and minor ticks, its labels top first and
@@ -1481,11 +1595,19 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w42_run' {
         local twt "${q4203_ktt}"
         local twm "${q4203_ktm}"
         _q4203_kreg "`q03d'" scatter mpg weight, colorvar(price) `o' name(q03y`k')
-        _w42_expect Q4203-4 `"("${q4203_ks}" == "`tw'" & "${q4203_kv}" == "`tw'")"' `"`o': labels twoway `tw', saved ${q4203_ks}, served ${q4203_kv}"'
-        _w42_expect Q4203-4 `"("${q4203_ts}" == "`twt'" & "${q4203_tv}" == "`twt'")"' `"`o': ticks twoway `twt', saved ${q4203_ts}, served ${q4203_tv}"'
-        _w42_expect Q4203-4 `"("${q4203_ms}" == "`twm'" & "${q4203_mv}" == "`twm'")"' `"`o': minor labels twoway `twm', saved ${q4203_ms}, served ${q4203_mv}"'
+        _w42_expect Q4203-4 `"("${q4203_ks}" == "`tw'")"' `"`o': labels twoway `tw', saved ${q4203_ks}, served ${q4203_kv}"'
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" _w42_expect Q4203-4 `"("${q4203_kv}" == "`tw'")"' `"`o': labels twoway `tw', saved ${q4203_ks}, served ${q4203_kv}"'
+        _w42_expect Q4203-4 `"("${q4203_ts}" == "`twt'")"' `"`o': ticks twoway `twt', saved ${q4203_ts}, served ${q4203_tv}"'
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" _w42_expect Q4203-4 `"("${q4203_tv}" == "`twt'")"' `"`o': ticks twoway `twt', saved ${q4203_ts}, served ${q4203_tv}"'
+        _w42_expect Q4203-4 `"("${q4203_ms}" == "`twm'")"' `"`o': minor labels twoway `twm', saved ${q4203_ms}, served ${q4203_mv}"'
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" _w42_expect Q4203-4 `"("${q4203_mv}" == "`twm'")"' `"`o': minor labels twoway `twm', saved ${q4203_ms}, served ${q4203_mv}"'
     }
-    _w42_done Q4203-4 "the z tick family's plurals are their singulars, and ztick(), zmlabel() and zmtick() are drawn, saved and served"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w42_done Q4203-4 "the z tick family's plurals are their singulars, and ztick(), zmlabel() and zmtick() are drawn, saved and served"
+    else _w42_done Q4203-4 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     foreach f in s.json d.json a.py q03y1.svg q03y2.svg q03y3.svg {
         capture erase "`q03d'/`f'"
@@ -1514,6 +1636,10 @@ def _q4204_keys(sp, dp, app):
     import dash_render as dr
     a, b = _q4203_models(sp, dp, app)
     for models, sfx in ((a, "s"), (b, "v")):
+        # The served application is suspended (25nov2026): None unless
+        # DASH_SERVED_TESTS=1 built the served document.
+        if models is None:
+            continue
         texts, title, kinds, style, cols = [], "", [], [], []
         for m in models:
             if isinstance(m, Legend) and m.name == dr._COLORVAR_LEGEND_NAME \
@@ -1577,8 +1703,13 @@ def _q4204_near(want):
             max(abs(x - y) for x, y in zip(rgb(p), rgb(q))) <= 1
             for p, q in zip(a, b))
     w = want.split()
-    ok = all(near(Macro.getGlobal(k).split(), w)
-             for k in ("q4204_cs", "q4204_cv"))
+    # The served application is suspended (25nov2026): the served key
+    # (q4204_cv) is read only under DASH_SERVED_TESTS=1.
+    import os as _sv_os
+    keys = ["q4204_cs"]
+    if _sv_os.environ.get("DASH_SERVED_TESTS") == "1":
+        keys.append("q4204_cv")
+    ok = all(near(Macro.getGlobal(k).split(), w) for k in keys)
     Macro.setGlobal("q4204_ok", "1" if ok else "0")
 
 
@@ -1588,6 +1719,10 @@ def _q4204_cell_texts(sp, dp, app):
     from bokeh.models import Plot
     a, b = _q4203_models(sp, dp, app)
     for models, sfx in ((a, "s"), (b, "v")):
+        # The served application is suspended (25nov2026): None unless
+        # DASH_SERVED_TESTS=1 built the served document.
+        if models is None:
+            continue
         out = []
         for m in models:
             if isinstance(m, Plot) and "dash_key_cell" in (m.tags or []):
@@ -1638,11 +1773,19 @@ if inlist("`only'", "", "S04") & `: list posof "S04" in w42_run' {
         python: import __main__ as _q4204_m; _q4204_m._q4204_svg("`q04d'/q04p`k'.svg")
         local tw "${q4204_kt}"
         _q4204_reg "`q04d'" scatter mpg weight, `o' name(q04p`k')
-        _w42_expect Q4204-1 `"("${q4204_ts}" == "`tw'" & "${q4204_tv}" == "`tw'")"' `"`o': twoway `tw', saved ${q4204_ts}, served ${q4204_tv}"'
-        _w42_expect Q4204-1 `"("${q4204_hs}" == "" & "${q4204_hv}" == "")"' `"`o': titled saved ${q4204_hs}, served ${q4204_hv}"'
-        _w42_expect Q4204-1 `"("${q4204_gs}" == "Scatter" & "${q4204_gv}" == "Scatter")"' `"`o': swatches saved ${q4204_gs}, served ${q4204_gv}"'
+        _w42_expect Q4204-1 `"("${q4204_ts}" == "`tw'")"' `"`o': twoway `tw', saved ${q4204_ts}, served ${q4204_tv}"'
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" _w42_expect Q4204-1 `"("${q4204_tv}" == "`tw'")"' `"`o': twoway `tw', saved ${q4204_ts}, served ${q4204_tv}"'
+        _w42_expect Q4204-1 `"("${q4204_hs}" == "")"' `"`o': titled saved ${q4204_hs}, served ${q4204_hv}"'
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" _w42_expect Q4204-1 `"("${q4204_hv}" == "")"' `"`o': titled saved ${q4204_hs}, served ${q4204_hv}"'
+        _w42_expect Q4204-1 `"("${q4204_gs}" == "Scatter")"' `"`o': swatches saved ${q4204_gs}, served ${q4204_gv}"'
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" _w42_expect Q4204-1 `"("${q4204_gv}" == "Scatter")"' `"`o': swatches saved ${q4204_gs}, served ${q4204_gv}"'
     }
-    _w42_done Q4204-1 "the coloruseplegend key is twoway's, saved and served"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w42_done Q4204-1 "the coloruseplegend key is twoway's, saved and served"
+    else _w42_done Q4204-1 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     foreach f in q04p1.svg q04p2.svg q04p3.svg q04p4.svg s.json d.json a.py {
         capture erase "`q04d'/`f'"
@@ -1693,9 +1836,13 @@ if inlist("`only'", "", "S04") & `: list posof "S04" in w42_run' {
             capture erase "`q04d'/q04l`k'`w'.svg"
         }
         _w42_expect Q4204-2 `"("`tw_base'" == "`tw_opt'")"' `"`opt': twoway's key `tw_opt', without it `tw_base'"'
-        _w42_expect Q4204-2 `"("`zs_base'" == "`zs_opt'" & "`zv_base'" == "`zv_opt'" & "`zs_opt'" != "")"' `"`opt': saved `zs_opt' (was `zs_base'), served `zv_opt' (was `zv_base')"'
+        _w42_expect Q4204-2 `"("`zs_base'" == "`zs_opt'" & "`zs_opt'" != "")"' `"`opt': saved `zs_opt' (was `zs_base'), served `zv_opt' (was `zv_base')"'
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" _w42_expect Q4204-2 `"("`zv_base'" == "`zv_opt'")"' `"`opt': saved `zs_opt' (was `zs_base'), served `zv_opt' (was `zv_base')"'
     }
-    _w42_done Q4204-2 "legend() leaves the colour key, saved and served"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w42_done Q4204-2 "legend() leaves the colour key, saved and served"
+    else _w42_done Q4204-2 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     foreach f in s.json d.json a.py {
         capture erase "`q04d'/`f'"
@@ -1735,7 +1882,9 @@ if inlist("`only'", "", "S04") & `: list posof "S04" in w42_run' {
         _q4204_reg "`q04d'" `c' name(q04r`k')
         if `k' == 2 {
             // The plot legend's texts and swatches, as without the option.
-            _w42_expect Q4204-3 `"("${q4204_ts}" == "`tw'" & "${q4204_tv}" == "`tw'")"' `"`c': twoway `tw', saved ${q4204_ts}, served ${q4204_tv}"'
+            _w42_expect Q4204-3 `"("${q4204_ts}" == "`tw'")"' `"`c': twoway `tw', saved ${q4204_ts}, served ${q4204_tv}"'
+            // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+            if "$DASH_SERVED_TESTS" == "1" _w42_expect Q4204-3 `"("${q4204_tv}" == "`tw'")"' `"`c': twoway `tw', saved ${q4204_ts}, served ${q4204_tv}"'
         }
         else {
             // The key cell: its swatches' colours top first, and its
@@ -1744,11 +1893,15 @@ if inlist("`only'", "", "S04") & `: list posof "S04" in w42_run' {
             python: import __main__ as _q4204_m; _q4204_m._q4204_near("`twf'")
             _w42_expect Q4204-3 "(${q4204_ok} == 1)" `"`c': swatches twoway `twf', saved ${q4204_cs}, served ${q4204_cv}"'
             python: import __main__ as _q4204_m; _q4204_m._q4204_cell_texts("`q04d'/s.json", "`q04d'/d.json", "`q04d'/a.py")
-            _w42_expect Q4204-3 `"("${q4204_ls}" == "`tw1'" & "${q4204_lv}" == "`tw1'")"' `"`c': labels twoway `tw1', saved ${q4204_ls}, served ${q4204_lv}"'
+            _w42_expect Q4204-3 `"("${q4204_ls}" == "`tw1'")"' `"`c': labels twoway `tw1', saved ${q4204_ls}, served ${q4204_lv}"'
+            // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+            if "$DASH_SERVED_TESTS" == "1" _w42_expect Q4204-3 `"("${q4204_lv}" == "`tw1'")"' `"`c': labels twoway `tw1', saved ${q4204_ls}, served ${q4204_lv}"'
         }
         capture erase "`q04d'/q04r`k'.svg"
     }
-    _w42_done Q4204-3 "colorkeysreverse and a one-value key are twoway's, saved and served"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w42_done Q4204-3 "colorkeysreverse and a one-value key are twoway's, saved and served"
+    else _w42_done Q4204-3 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     foreach f in s.json d.json a.py {
         capture erase "`q04d'/`f'"
@@ -1827,6 +1980,10 @@ def _q4205_keys(sp, dp, app):
     from sfi import Macro
     a, b = _q4201_docs(sp, dp, app)
     for figs, sfx in ((a, "s"), (b, "v")):
+        # The served application is suspended (25nov2026): None unless
+        # DASH_SERVED_TESTS=1 built the served document.
+        if figs is None:
+            continue
         texts = []
         # Flipped (WP-42 CV-3): the key was a Legend or a ColorBar on the
         # figure; twoway draws swatches beside a z axis, the figure's key
@@ -1895,10 +2052,14 @@ if inlist("`only'", "", "S05") & `: list posof "S05" in w42_run' {
         local q05_dcmd : subinstr local q05_cmd "twoway " ""
         _q4205_reg "`q05d'" `q05_dcmd' name(q05g)
         foreach m in s v {
+            // The served application is suspended (25nov2026): the served mode runs only under DASH_SERVED_TESTS=1.
+            if "`m'" == "v" & "$DASH_SERVED_TESTS" != "1" continue
             _w42_expect Q4205-1 `"("${q4205_`m'}" == "`q05_kt'")"' `"`k' `m': dash keys ${q4205_`m'}, twoway `q05_kt'"'
         }
     }
-    _w42_done Q4205-1 "colordiscrete colorlevels(4) keys twoway's levels, saved and served"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w42_done Q4205-1 "colordiscrete colorlevels(4) keys twoway's levels, saved and served"
+    else _w42_done Q4205-1 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     foreach f in s.json d.json a.py {
         capture erase "`q05d'/`f'"

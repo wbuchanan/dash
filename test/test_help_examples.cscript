@@ -117,6 +117,13 @@ if _rc != 0 {
 
 // cscript dropped every global, the runner's $dash_nobrowser with them.
 global dash_nobrowser 1
+// The served application is suspended (25nov2026): its checks here run only
+// when DASH_SERVED_TESTS=1 is in the environment.  Read here because
+// cscript dropped every global (cert_helpers.do does the same for the
+// scripts that load it).
+local _served_env : environment DASH_SERVED_TESTS
+global DASH_SERVED_TESTS ""
+if `"`macval(_served_env)'"' == "1" global DASH_SERVED_TESTS 1
 
 // _dash_serve_spec, _dash_find_render and _dash_do_render are internal to
 // dash.ado; loading the file defines them (test_serve_options does too).
@@ -691,6 +698,11 @@ foreach f in dash dash_setup {
 
 local hx_nrun 0
 local hx_nspecial 0
+// The served application is suspended (25nov2026): the help's dash serve
+// example (the special serve check) and its dash build, server example
+// (the pyapp check) are tests of it, and are run only under
+// DASH_SERVED_TESTS=1; otherwise each is named as suspended, not run.
+local hx_nsusp 0
 forvalues g = 1/`hx_ng' {
     local gdir "${hx_root}/g`g'"
     mkdir "`gdir'"
@@ -711,7 +723,13 @@ forvalues g = 1/`hx_ng' {
         mata: st_local("hx_ck", _hx_pinned("check", st_global("hx_cmd")))
         if "`hx_ex'" == "" local hx_ex 0
         local logf "${hx_root}/cmd.log"
-        if "`hx_sp'" == "serve" {
+        local hx_susp = ("$DASH_SERVED_TESTS" != "1") & ("`hx_sp'" == "serve" | "`hx_ck'" == "pyapp")
+        if `hx_susp' {
+            local bad 0
+            local how "the served application is suspended"
+            local ++hx_nsusp
+        }
+        else if "`hx_sp'" == "serve" {
             mata: _hx_filter_before(`g', `c')
             _hx_serve "`file'" "`lno'" "`logf'" "`gdir'" "`hx_wantf'"
             local bad = r(nbad)
@@ -734,6 +752,7 @@ forvalues g = 1/`hx_ng' {
         }
         quietly cd "`gdir'"
         local verdict = cond(`bad', "FAIL", "ok")
+        if `hx_susp' local verdict "SUSPENDED, not run"
         mata: printf("{txt}HX   %s:%s  [%s]  %s  %s\n", st_local("file"), st_local("lno"), st_local("how"), st_local("verdict"), _hx_safe(st_global("hx_example")))
         _hx_tally `file':`lno' `bad'
     }
@@ -783,7 +802,8 @@ local hx_want 0
 forvalues g = 1/`hx_ng' {
     local hx_want = `hx_want' + ${hx_g`g'_n}
 }
-local hx_total = `hx_nrun' + `hx_nspecial'
+local hx_total = `hx_nrun' + `hx_nspecial' + `hx_nsusp'
+if `hx_nsusp' display as text "HX: `hx_nsusp' commands SUSPENDED, not run: tests of the served application (DASH_SERVED_TESTS=1 runs them)"
 display as text ""
 display as text "HX: ${hx_ng} groups, `hx_total' commands: `hx_nrun' run as written, `hx_nspecial' through a special check"
 display as text "HX: `hx_nshown' commands shown and not run, each pinned with its reason"

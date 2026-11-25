@@ -190,6 +190,10 @@ program define dash, rclass
         exit
     }
     if "`_subcmd'" == "serve" {
+        // 25nov2026: the served application is suspended.  The refusal
+        // comes before anything is read or started; _dash_serve and the
+        // rest of the served code stay in the package, unreached.
+        _dash_served_suspended serve
         _dash_serve `macval(_args)'
         _dash_py_tidy
         exit
@@ -16022,6 +16026,10 @@ program define _dash_prepare_spec, rclass
 
     if `"`cmdname'"' == "" local cmdname "dash build"
 
+    // 25nov2026: the served application is suspended, so dash build
+    // refuses server before it writes anything.
+    if "`server'" != "" & "`cmdname'" != "dash serve" _dash_served_suspended build
+
     // ---- inherit the preceding dash build's options ----
     //
     // Only what the user did not specify on this command.  An option
@@ -17522,6 +17530,22 @@ end
 
 
 // ================================================================
+// _dash_served_suspended {serve|build}: the refusal of the served
+// application, suspended on 25nov2026 by the maintainer's decision.  dash
+// serve stops with r(199) and dash build, server with r(198), each with one
+// line saying what to use.  The served code below is kept as it was.
+// test/test_served_suspended.cscript pins both.
+program define _dash_served_suspended
+    version 19
+    args what
+    if "`what'" == "serve" {
+        display as error "dash serve: the served application is not available in this version of dash.  Use dash build to write the dashboard as a page."
+        exit 199
+    }
+    display as error "dash build: option server is not available in this version of dash; the served application is suspended.  Leave server out to write the dashboard as a page."
+    exit 198
+end
+
 // _dash_serve_spec  — everything `dash serve' does except the launch.
 //
 // Separated so the option pass-through can be certified without a

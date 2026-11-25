@@ -437,25 +437,28 @@ with _jse_w.catch_warnings(record=True) as _jse_c:
 _jse_msgs += [str(x.message) for x in _jse_c]
 _jse_M.setGlobal("JSE_ROWS_SAVED", " ".join(str(n) for n in _jse_rows([_jse_r._last_layout_root])))
 
-_jse_ap = _jse_M.getGlobal("JSE_APP")
-with _jse_w.catch_warnings(record=True) as _jse_c:
-    _jse_w.simplefilter("always")
-    _jse_built = _jse_dr.ServerAppBuilder(_jse_sp, _jse_dp).build(_jse_ap)
-_jse_msgs += [str(x.message) for x in _jse_c]
-with open(_jse_ap, encoding="utf-8") as _jse_fh:
-    _jse_src = _jse_fh.read()
-_jse_attach = "if __name__ != '__main__':" + chr(10) + "    make_document(curdoc())"
-assert _jse_attach in _jse_src, "the generated app's curdoc attach moved"
-_jse_ns = {"__name__": "_jse16_app"}
-with _jse_w.catch_warnings():
-    _jse_w.simplefilter("ignore")
-    exec(compile(_jse_src.replace(_jse_attach, "pass"), "_jse16_app.py", "exec"), _jse_ns)
-with _jse_w.catch_warnings(record=True) as _jse_c:
-    _jse_w.simplefilter("always")
-    _jse_doc = _jse_Doc()
-    _jse_made = _jse_ns["make_document"](_jse_doc)
-_jse_msgs += [str(x.message) for x in _jse_c]
-_jse_M.setGlobal("JSE_ROWS_SERVED", " ".join(str(n) for n in _jse_rows(_jse_doc.roots)))
+# The served application is suspended (25nov2026): the served half runs
+# only under DASH_SERVED_TESTS=1.
+if _jse_M.getGlobal("DASH_SERVED_TESTS") == "1":
+    _jse_ap = _jse_M.getGlobal("JSE_APP")
+    with _jse_w.catch_warnings(record=True) as _jse_c:
+        _jse_w.simplefilter("always")
+        _jse_built = _jse_dr.ServerAppBuilder(_jse_sp, _jse_dp).build(_jse_ap)
+    _jse_msgs += [str(x.message) for x in _jse_c]
+    with open(_jse_ap, encoding="utf-8") as _jse_fh:
+        _jse_src = _jse_fh.read()
+    _jse_attach = "if __name__ != '__main__':" + chr(10) + "    make_document(curdoc())"
+    assert _jse_attach in _jse_src, "the generated app's curdoc attach moved"
+    _jse_ns = {"__name__": "_jse16_app"}
+    with _jse_w.catch_warnings():
+        _jse_w.simplefilter("ignore")
+        exec(compile(_jse_src.replace(_jse_attach, "pass"), "_jse16_app.py", "exec"), _jse_ns)
+    with _jse_w.catch_warnings(record=True) as _jse_c:
+        _jse_w.simplefilter("always")
+        _jse_doc = _jse_Doc()
+        _jse_made = _jse_ns["make_document"](_jse_doc)
+    _jse_msgs += [str(x.message) for x in _jse_c]
+    _jse_M.setGlobal("JSE_ROWS_SERVED", " ".join(str(n) for n in _jse_rows(_jse_doc.roots)))
 _jse_M.setGlobal("JSE_SKIPPED", str(sum(1 for m in _jse_msgs if "filter skipped" in m)))
 _jse_gone = _jse_sys.modules.pop("_jse16_dash_render", None)
 end
@@ -464,9 +467,12 @@ local jse_rv "$JSE_ROWS_SERVED"
 local jse_sk "$JSE_SKIPPED"
 display as text "  saved rows: [`jse_rs']  served rows: [`jse_rv']  skip warnings: [`jse_sk']"
 assert "`jse_rs'" == "`jse_n15'"
-assert "`jse_rv'" == "`jse_n15'"
+// The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" assert "`jse_rv'" == "`jse_n15'"
 assert "`jse_sk'" == "0"
-display "JSE-16 PASS: the saved page and the served app draw the 22 rows, no qualifier skipped"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "JSE-16 PASS: the saved page and the served app draw the 22 rows, no qualifier skipped"
+else display as text "JSE-16 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 macro drop JSE_*
 
 // JSE-17 -- and dash build itself, on the same registry: rc 0, and nothing
@@ -691,26 +697,34 @@ def _j2_modes():
         _j2_w.simplefilter("always")
         r = dr.DashRenderer(sp, dp)
         page = r.render()
-        built = dr.ServerAppBuilder(sp, dp).build(ap)
-    msgs += [str(x.message) for x in caught]
-    with open(ap, encoding="utf-8") as fh:
-        src = fh.read()
-    attach = "if __name__ != '__main__':" + chr(10) + "    make_document(curdoc())"
-    assert attach in src, "the generated app's curdoc attach moved"
-    ns = {"__name__": "_j2_app"}
-    with _j2_w.catch_warnings():
-        _j2_w.simplefilter("ignore")
-        exec(compile(src.replace(attach, "pass"), "_j2_app.py", "exec"), ns)
-    from bokeh.document import Document
-    with _j2_w.catch_warnings(record=True) as caught:
-        _j2_w.simplefilter("always")
-        doc = Document()
-        made = ns["make_document"](doc)
     msgs += [str(x.message) for x in caught]
     _j2_M.setGlobal("J2_SAVED_ROWS", _j2_scatter_rows([r._last_layout_root]))
-    _j2_M.setGlobal("J2_SERVED_ROWS", _j2_scatter_rows(doc.roots))
     _j2_M.setGlobal("J2_SAVED_KPI", _j2_kpi_values([r._last_layout_root]))
-    _j2_M.setGlobal("J2_SERVED_KPI", _j2_kpi_values(doc.roots))
+    _j2_M.setGlobal("J2_SERVED_ROWS", "")
+    _j2_M.setGlobal("J2_SERVED_KPI", "")
+    # The served application is suspended (25nov2026): the served half runs
+    # only under DASH_SERVED_TESTS=1.
+    if _j2_M.getGlobal("DASH_SERVED_TESTS") == "1":
+        with _j2_w.catch_warnings(record=True) as caught:
+            _j2_w.simplefilter("always")
+            built = dr.ServerAppBuilder(sp, dp).build(ap)
+        msgs += [str(x.message) for x in caught]
+        with open(ap, encoding="utf-8") as fh:
+            src = fh.read()
+        attach = "if __name__ != '__main__':" + chr(10) + "    make_document(curdoc())"
+        assert attach in src, "the generated app's curdoc attach moved"
+        ns = {"__name__": "_j2_app"}
+        with _j2_w.catch_warnings():
+            _j2_w.simplefilter("ignore")
+            exec(compile(src.replace(attach, "pass"), "_j2_app.py", "exec"), ns)
+        from bokeh.document import Document
+        with _j2_w.catch_warnings(record=True) as caught:
+            _j2_w.simplefilter("always")
+            doc = Document()
+            made = ns["make_document"](doc)
+        msgs += [str(x.message) for x in caught]
+        _j2_M.setGlobal("J2_SERVED_ROWS", _j2_scatter_rows(doc.roots))
+        _j2_M.setGlobal("J2_SERVED_KPI", _j2_kpi_values(doc.roots))
     _j2_M.setGlobal("J2_SKIPPED", str(sum(1 for m in msgs if "filter skipped" in m)))
 
 def _j2_page_rows():
@@ -879,7 +893,8 @@ global J2_APP  "`j2_a23'"
 python: _j2_modes()
 display as text "  saved rows: [$J2_SAVED_ROWS]  served rows: [$J2_SERVED_ROWS]  skipped: [$J2_SKIPPED]"
 assert "$J2_SAVED_ROWS" == "`j2_n22'"
-assert "$J2_SERVED_ROWS" == "`j2_n22'"
+// The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" assert "$J2_SERVED_ROWS" == "`j2_n22'"
 assert "$J2_SKIPPED" == "0"
 _j2_run `"dash build, saving("`j2_s23'.html") replace nobrowser"'
 assert r(rc) == 0
@@ -903,7 +918,9 @@ local j2_sk23c = r(found)
 display as text "  skip reported -- this qualifier: `j2_sk23'  the control: `j2_sk23c'"
 assert `j2_sk23c' == 1
 capture erase "`j2_s23'.html"
-display "JSE-23 PASS: dash build exports the qualifier's variable and draws Stata's rows"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "JSE-23 PASS: dash build exports the qualifier's variable and draws Stata's rows"
+else display as text "JSE-23 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 capture dash clear
 
 // JSE-24 -- the immediate route: the saved page draws Stata's 22 rows.
@@ -937,9 +954,12 @@ global J2_APP  "`j2_a25'"
 python: _j2_modes()
 display as text "  KPI saved: [$J2_SAVED_KPI]  served: [$J2_SERVED_KPI]  Stata: [`j2_k25']"
 assert "$J2_SAVED_KPI" == "`j2_k25'"
-assert "$J2_SERVED_KPI" == "`j2_k25'"
+// The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" assert "$J2_SERVED_KPI" == "`j2_k25'"
 assert "$J2_SKIPPED" == "0"
-display "JSE-25 PASS: a KPI qualifier with a blank in its literal builds and shows Stata's value"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "JSE-25 PASS: a KPI qualifier with a blank in its literal builds and shows Stata's value"
+else display as text "JSE-25 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 capture dash clear
 
 // JSE-26 -- and without a blank, where it was cut rather than refused.
@@ -955,8 +975,11 @@ global J2_APP  "`j2_a26'"
 python: _j2_modes()
 display as text "  KPI saved: [$J2_SAVED_KPI]  served: [$J2_SERVED_KPI]  Stata: [`j2_k26']"
 assert "$J2_SAVED_KPI" == "`j2_k26'"
-assert "$J2_SERVED_KPI" == "`j2_k26'"
-display "JSE-26 PASS: a KPI qualifier is read whole"
+// The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" assert "$J2_SERVED_KPI" == "`j2_k26'"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "JSE-26 PASS: a KPI qualifier is read whole"
+else display as text "JSE-26 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 capture dash clear
 
 // JSE-27 -- _dash_json_str keeps a text holding "' -- a compound-quoted
@@ -1071,9 +1094,13 @@ rename `j2_u' foreign
 display as text "  read: [`j2_v31']  exported: [`j2_x31']  rows: [$J2_SAVED_ROWS] [$J2_SERVED_ROWS] of `j2_n31'"
 assert `: list posof "`j2_u'" in j2_v31' > 0
 assert `: list posof "`j2_u'" in j2_x31' == 0
-assert "$J2_SAVED_ROWS" == "`j2_n31'" & "$J2_SERVED_ROWS" == "`j2_n31'"
+assert "$J2_SAVED_ROWS" == "`j2_n31'"
+// The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" assert "$J2_SERVED_ROWS" == "`j2_n31'"
 assert "$J2_SKIPPED" == "0"
-display "JSE-31 PASS: a Unicode variable name in a qualifier is read and applied, in Stata"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "JSE-31 PASS: a Unicode variable name in a qualifier is read and applied, in Stata"
+else display as text "JSE-31 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 capture dash clear
 
 // ----------------------------------------------------------------
@@ -1107,12 +1134,18 @@ global J2_APP  "`j2_a32'"
 python: _j2_modes()
 display as text "  stored: `j2_ok1'  rows: [$J2_SAVED_ROWS] [$J2_SERVED_ROWS] of `j2_n32'  KPI: [$J2_SAVED_KPI] [$J2_SERVED_KPI] of `j2_k32'"
 assert "`j2_ok1'" == "1"
-assert "$J2_SAVED_ROWS" == "`j2_n32'" & "$J2_SERVED_ROWS" == "`j2_n32'"
-assert "$J2_SAVED_KPI" == "`j2_k32'" & "$J2_SERVED_KPI" == "`j2_k32'"
+assert "$J2_SAVED_ROWS" == "`j2_n32'"
+// The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" assert "$J2_SERVED_ROWS" == "`j2_n32'"
+assert "$J2_SAVED_KPI" == "`j2_k32'"
+// The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" assert "$J2_SERVED_KPI" == "`j2_k32'"
 assert "$J2_SKIPPED" == "0"
 capture confirm file "`j2_sent'"
 assert _rc != 0
-display "JSE-32 PASS: Python code in a literal is data in both modes and runs nowhere"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "JSE-32 PASS: Python code in a literal is data in both modes and runs nowhere"
+else display as text "JSE-32 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 capture dash clear
 
 // JSE-33 -- SMCL in a literal.  Registered and applied, never echoed: dash
@@ -1158,9 +1191,13 @@ global J2_DATA "`j2_d33'"
 global J2_APP  "`j2_a33'"
 python: _j2_modes()
 display as text "  rows: [$J2_SAVED_ROWS] [$J2_SERVED_ROWS] of `j2_n33'"
-assert "$J2_SAVED_ROWS" == "`j2_n33'" & "$J2_SERVED_ROWS" == "`j2_n33'"
+assert "$J2_SAVED_ROWS" == "`j2_n33'"
+// The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" assert "$J2_SERVED_ROWS" == "`j2_n33'"
 assert "$J2_SKIPPED" == "0"
-display "JSE-33 PASS: SMCL in a literal is data, applied and never echoed"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "JSE-33 PASS: SMCL in a literal is data, applied and never echoed"
+else display as text "JSE-33 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 capture dash clear
 
 // JSE-34 -- markup in a literal, on the immediate route: the page draws
@@ -1228,10 +1265,14 @@ local j2_v35 ""
 mata: _dash_extract_qual_vars(st_global("dash_json_jse35c"), "j2_v35")
 display as text "  stored: `j2_ok1' `j2_ok2'  rows: [$J2_SAVED_ROWS] [$J2_SERVED_ROWS] of `j2_n35'  read: [`j2_v35']"
 assert "`j2_ok1'`j2_ok2'" == "11"
-assert "$J2_SAVED_ROWS" == "`j2_n35'" & "$J2_SERVED_ROWS" == "`j2_n35'"
+assert "$J2_SAVED_ROWS" == "`j2_n35'"
+// The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" assert "$J2_SERVED_ROWS" == "`j2_n35'"
 assert "$J2_SKIPPED" == "0"
 assert `: list posof "make" in j2_v35' > 0 & `: list posof "foreign" in j2_v35' > 0
-display "JSE-35 PASS: JSON punctuation in a literal is data"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "JSE-35 PASS: JSON punctuation in a literal is data"
+else display as text "JSE-35 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 capture dash clear
 
 // JSE-36 -- a literal of 20,000 characters: registered, exported and drawn
@@ -1252,10 +1293,14 @@ timer off 36
 quietly timer list 36
 local j2_t36 = r(t36)
 display as text "  rows: [$J2_SAVED_ROWS] [$J2_SERVED_ROWS] of `j2_n36' in `j2_t36' s"
-assert "$J2_SAVED_ROWS" == "`j2_n36'" & "$J2_SERVED_ROWS" == "`j2_n36'"
+assert "$J2_SAVED_ROWS" == "`j2_n36'"
+// The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" assert "$J2_SERVED_ROWS" == "`j2_n36'"
 assert "$J2_SKIPPED" == "0"
 assert `j2_t36' < 120
-display "JSE-36 PASS: a 20,000-character literal is data, in bounded time"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "JSE-36 PASS: a 20,000-character literal is data, in bounded time"
+else display as text "JSE-36 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 capture dash clear
 
 // JSE-37 -- a filter() label written with compound quotes, as dash build
@@ -1326,8 +1371,11 @@ local jse39rc = _rc
 capture noisily dash scatter mpg weight, name(jse40)
 capture noisily dash build, saving("~/jse40.html") replace nobrowser
 local jse40rc = _rc
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 capture noisily dash build, saving("~/jse41.py") server replace
 local jse41rc = _rc
+}
 python: import os, sfi; _jh = sfi.Macro.getLocal("jse_home0"); (os.environ.__setitem__("HOME", _jh) if _jh else os.environ.pop("HOME", None))
 local jse_hback : environment HOME
 capture dash clear
@@ -1345,9 +1393,13 @@ display "JSE-39 PASS: the one-line form writes saving(~/x.html) under HOME"
 assert `jse40rc' == 0
 assert `jse_w40' == 1
 display "JSE-40 PASS: dash build writes saving(~/x.html) under HOME"
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 assert `jse41rc' == 0
 assert `jse_w41' == 1
 display "JSE-41 PASS: dash build, server writes saving(~/x.py) under HOME"
+}
+else display as text "JSE-41 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
 
 // ================================================================
@@ -3136,6 +3188,8 @@ foreach k in a b c d {
     display as text "  saved j51`k': [$J5_GOT_V]"
 }
 // And the served app, from what dash serve and dash build both prepare.
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 tempfile j5_s51 j5_d51 j5_a51
 _dash_prepare_spec, specpath("`j5_s51'") datapath("`j5_d51'")
 global J5_SPEC "`j5_s51'"
@@ -3149,10 +3203,15 @@ foreach k in a b c d {
     local j5_ok "`j5_ok'$J5_OK"
     display as text "  served j51`k': [$J5_GOT_V]"
 }
+}
 display as text "  cards, saved then served: `j5_ok'"
-assert "`j5_ok'" == "11111111"
+// The served application is suspended (25nov2026): its four served cards count only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" assert "`j5_ok'" == "11111111"
+else assert "`j5_ok'" == "1111"
 capture erase "`j5_p51'.html"
-display "JSE-51 PASS: a KPI qualifier holding a quote and an apostrophe is stored whole and applied as Stata applies it"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "JSE-51 PASS: a KPI qualifier holding a quote and an apostrophe is stored whole and applied as Stata applies it"
+else display as text "JSE-51 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 capture dash clear
 
 // ----------------------------------------------------------------
@@ -3182,6 +3241,8 @@ foreach j5_c in ///
     `"dash scatter mpg weight, saving("`j5_nd'/j52i.html")"' ///
     `"dash build, saving('`j5_nd'/j52a.html) replace nobrowser"' {
     local ++j5_i
+    // The served application is suspended (25nov2026): the server route is taken only under DASH_SERVED_TESTS=1.
+    if strpos(`"`j5_c'"', " server ") & "$DASH_SERVED_TESTS" != "1" continue
     global J5_CMD `"`j5_c'"'
     _j5_run
     local j5_rc = r(rc)
@@ -3209,7 +3270,9 @@ capture noisily dash build, saving("`j5_b52'_ok.html") replace nobrowser
 assert _rc == 0
 confirm file "`j5_b52'_ok.html"
 capture erase "`j5_b52'_ok.html"
-display "JSE-52 PASS: saving() into a directory that does not exist is dash's r(603) naming it, on every route"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "JSE-52 PASS: saving() into a directory that does not exist is dash's r(603) naming it, on every route"
+else display as text "JSE-52 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 capture dash clear
 
 // ----------------------------------------------------------------
@@ -3249,6 +3312,8 @@ capture dash clear
 // inheriting such a title from dash build: the spec it hands the renderer
 // holds each as typed.  Run whole against the stand-in renderer.
 // ----------------------------------------------------------------
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 qui sysuse auto, clear
 capture dash clear
 dash scatter mpg weight, name(j54)
@@ -3289,6 +3354,8 @@ display as text "  served spec: `j5_ok'"
 assert "`j5_ok'" == "11111"
 capture erase "`j5_p54'.html"
 display "JSE-54 PASS: dash serve hands on a title and a KPI title holding a quote and an apostrophe as typed"
+}
+else display as text "JSE-54 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 capture dash clear
 
 // ----------------------------------------------------------------
@@ -3443,6 +3510,8 @@ assert "`j5_c1'`j5_c2'" == "11"
 // dash clear, so it inherits nothing from the control's title and csv.
 capture dash clear
 dash scatter mpg weight, name(j57g)
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 mata: st_global("J5_CMD", "dash serve, filter(foreign, label(" + char(34) + char(39) + ///
     ") csv title(pwned) subtitle(" + char(34) + ")) nobrowser")
 _j5_serve "`j5_stub'"
@@ -3462,6 +3531,7 @@ python: _j5_spec_field()
 local j5_s3 "$J5_OK"
 display as text "  served spec -- no title `j5_s1', no download `j5_s2', filter whole `j5_s3'"
 assert "`j5_s1'`j5_s2'`j5_s3'" == "111"
+}
 // A KPI title that closes its quote and adds name() and update().
 capture noisily dash kpi mean(price), title(`"a" name(j57x) update(both) "b"') name(j57k)
 assert _rc == 0
@@ -3482,7 +3552,9 @@ display as text "  KPI title kept `j5_ok4'; no second page `j5_ok5', title kept 
 assert "`j5_ok4'`j5_ok5'`j5_ok6'" == "111"
 capture erase "`j5_p57'.html"
 capture erase "`j5_p57'c.html"
-display "JSE-57 PASS: a label or a title that closes its quote cannot become an option"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "JSE-57 PASS: a label or a title that closes its quote cannot become an option"
+else display as text "JSE-57 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 capture dash clear
 
 // ----------------------------------------------------------------
@@ -3558,6 +3630,8 @@ python: _j5_page_has()
 local j5_ok "`j5_ok'$J5_OK"
 // dash serve inherits that title, and takes a title and a filter() label
 // of its own, as written.
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 global J5_CMD "_dash_serve, nobrowser"
 _j5_serve "`j5_stub'"
 assert r(rc) == 0 & r(stub) == 1
@@ -3576,6 +3650,7 @@ mata: st_global("J5_WANT_T", "foreign, label(" + char(96) + char(34) + "L" + cha
 global J5_PATH "build_options filter"
 python: _j5_spec_field()
 local j5_ok "`j5_ok'$J5_OK"
+}
 global J5_PATH "build_options title"
 // The export step reads a KPI qualifier's variables as written: were the
 // literal "$J5_Q" expanded there, it would name rep78, which nothing else
@@ -3613,6 +3688,8 @@ mata: st_local("j5_sthere", strofreal(fileexists(st_local("j5_sfile"))))
 assert `j5_sthere' == 1
 local j5_here "`c(pwd)'"
 quietly cd "`j5_sdir'"
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 mata: st_global("J5_CMD", "_dash_serve, scheme(j58" + char(36) + "J5_G) nobrowser")
 // Flipped (WP-30 P1.25b, BR-34.5): a scheme name holding a $ is refused
 // r(198) before any file is looked for, the name shown as typed -- never
@@ -3622,10 +3699,14 @@ quietly log using "`j5_slog'", text replace name(j5s)
 _j5_serve "`j5_stub'"
 local j5_rc = r(rc)
 quietly log close j5s
+}
 quietly cd "`j5_here'"
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 assert `j5_rc' == 198
 mata: st_local("j5_named", strofreal(strpos(subinstr(invtokens(cat(st_local("j5_slog"))', char(10)), char(10) + "> ", ""), "(got: j58" + char(36) + "J5_G)") > 0))
 local j5_ok "`j5_ok'`j5_named'"
+}
 mata: st_local("j5_rm", strofreal(_unlink(st_local("j5_sfile"))))
 capture rmdir "`j5_sdir'"
 // The validated options are validated as written: a macro that expands to
@@ -3666,11 +3747,15 @@ local j5_ran1 = (_rc == 0)
 capture confirm file "`j5_sent2'"
 local j5_ran2 = (_rc == 0)
 display as text "  as written: `j5_ok'  refusals:`j5_r'  ran: `j5_ran1' `j5_ran2'"
-assert "`j5_ok'" == "1111111111111111111"
+// The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" assert "`j5_ok'" == "1111111111111111111"
+else assert "`j5_ok'" == "111111111111111"
 assert "`j5_r'" == " 198 198 198 198 198 198 198 198 0"
 assert `j5_ran1' == 0 & `j5_ran2' == 0
 capture erase "`j5_p58'.html"
-display "JSE-58 PASS: macro characters, =exp, SMCL, markup and Python code are data, as written, and nothing runs"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "JSE-58 PASS: macro characters, =exp, SMCL, markup and Python code are data, as written, and nothing runs"
+else display as text "JSE-58 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 capture dash clear
 
 // ----------------------------------------------------------------
@@ -3697,10 +3782,15 @@ tempfile j5_p59
 mata: st_global("J5_CMD", "dash build, title(" + invtokens(J(1, 20000, _j5_w)) + ") saving(" + char(34) + st_local("j5_p59") + ".html" + char(34) + ") replace nobrowser")
 _j5_run
 local j5_rc3 = r(rc)
+local j5_rc4 = .
+local j5_st4 = .
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 mata: st_global("J5_CMD", "dash serve, title(" + invtokens(J(1, 20000, _j5_w)) + ") nobrowser")
 _j5_serve "`j5_stub'"
 local j5_rc4 = r(rc)
 local j5_st4 = r(stub)
+}
 timer off 59
 quietly timer list 59
 local j5_t = r(t59)
@@ -3718,20 +3808,29 @@ local j5_ok "`j5_ok'$J5_OK"
 global J5_KPI "j59k"
 python: _j5_card()
 mata: st_local("j5_ok", st_local("j5_ok") + strofreal(st_global("J5_GOT_T") == st_global("J5_WANT_T")))
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 global J5_PATH "build_options title"
 python: _j5_spec_field()
 local j5_ok "`j5_ok'$J5_OK"
+}
 global J5_KPI "j59q"
 global J5_WANT_T "L"
 python: _j5_card()
 local j5_ok "`j5_ok'$J5_OK"
 display as text "  rc: `j5_rc1' `j5_rc2' `j5_rc3' `j5_rc4' (stand-in `j5_st4')  title of `j5_len' characters  whole: `j5_ok'  in `j5_t' s"
-assert `j5_rc1' == 0 & `j5_rc2' == 0 & `j5_rc3' == 0 & `j5_rc4' == 0 & `j5_st4' == 1
+assert `j5_rc1' == 0 & `j5_rc2' == 0 & `j5_rc3' == 0
+// The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" assert `j5_rc4' == 0 & `j5_st4' == 1
 assert `j5_len' == 99999
-assert "`j5_ok'" == "1111111"
+// The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" assert "`j5_ok'" == "1111111"
+else assert "`j5_ok'" == "111111"
 assert `j5_t' < 120
 capture erase "`j5_p59'.html"
-display "JSE-59 PASS: 100,000-character texts of quotes and apostrophes are stored whole and drawn in bounded time"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "JSE-59 PASS: 100,000-character texts of quotes and apostrophes are stored whole and drawn in bounded time"
+else display as text "JSE-59 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 capture dash clear
 
 capture erase "`j5_stub'/spec.json"
@@ -3854,6 +3953,16 @@ def _jr_modes():
         _jr_w.simplefilter("ignore")
         r = dr.DashRenderer(sp, dp)
         page = r.render()
+    title, _ = _jr_wanted()
+    saved = [f.title.text for f in r.figures.values()]
+    # The served application is suspended (25nov2026): the served half runs
+    # only under DASH_SERVED_TESTS=1.
+    if _jr_M.getGlobal("DASH_SERVED_TESTS") != "1":
+        _jr_M.setGlobal("JR_OK", "1" if saved == [title] else "0")
+        _jr_say("  saved " + ascii(saved) + " served: suspended, not run")
+        return
+    with _jr_w.catch_warnings():
+        _jr_w.simplefilter("ignore")
         built = dr.ServerAppBuilder(sp, dp).build(ap)
     with open(ap, encoding="utf-8") as fh:
         src = fh.read()
@@ -3867,8 +3976,6 @@ def _jr_modes():
         _jr_w.simplefilter("ignore")
         exec(compile(src.replace(attach, "pass"), "_jr_app.py", "exec"), ns)
         made = ns["make_document"](doc)
-    title, _ = _jr_wanted()
-    saved = [f.title.text for f in r.figures.values()]
     served = [t.text for t in doc.select({"type": Title})]
     _jr_M.setGlobal("JR_OK", "1" if saved == [title] and served == [title] else "0")
     _jr_say("  saved " + ascii(saved) + " served " + ascii(served))
@@ -3907,7 +4014,9 @@ python: _jr_modes()
 local jr_md61 "$JR_OK"
 display as text "  stored as typed: `jr_st61'  drawn so in both modes: `jr_md61'"
 assert "`jr_st61'`jr_md61'" == "11"
-display "JSE-61 PASS: the served app draws the title the saved page draws"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "JSE-61 PASS: the served app draws the title the saved page draws"
+else display as text "JSE-61 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 capture dash clear
 
 // JSE-62 -- a multi-line mix and texts holding apostrophes:
@@ -4491,6 +4600,11 @@ file write `j7_fh' `"open(_a[_a.index("--output") + 1], "w", encoding="utf-8").w
 file close `j7_fh'
 capture erase "`j7_stub'/spec.json"
 global J7_SPECFILE "`j7_stub'/spec.json"
+local j7_r3 = .
+local j7_r4 = .
+local j7_isstub = .
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 mata: st_local("j7_cmd", "dash serve, title(" + char(34) + st_global("J7_WANT") + char(34) + ") nobrowser")
 adopath ++ "`j7_stub'"
 capture noisily {
@@ -4502,6 +4616,7 @@ capture noisily {
 local j7_r4 = _rc
 adopath - "`j7_stub'"
 mata: st_local("j7_isstub", strofreal(strpos(st_local("j7_found"), "_stub") > 0))
+}
 python:
 import json as _j7_json
 from sfi import Macro as _j7_M
@@ -4512,17 +4627,27 @@ try:
 except (OSError, ValueError, KeyError, TypeError):
     _j7_M.setGlobal("J7_OK", "0")
 end
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 local j7_ok "`j7_ok'$J7_OK"
+}
 capture confirm file "`j7_sent'"
 local j7_ran = (_rc == 0)
 display as text "  rc: `j7_r1' `j7_r2' `j7_r3' `j7_r4'  stand-in ran: `j7_isstub'  stored as typed: `j7_ok'  filewrite ran: `j7_ran'"
-assert `j7_r1' == 0 & `j7_r2' == 0 & `j7_r3' == 0 & `j7_r4' == 0
+assert `j7_r1' == 0 & `j7_r2' == 0
+// The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
+assert `j7_r3' == 0 & `j7_r4' == 0
 assert `j7_isstub' == 1
 assert "`j7_ok'" == "1111"
+}
+else assert "`j7_ok'" == "111"
 assert `j7_ran' == 0
 capture erase "`j7_p'.html"
 capture erase "`j7_stub'/spec.json"
-display "JSE-70 PASS: the dash entry hands kpi, build and serve their text as written, and nothing runs"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "JSE-70 PASS: the dash entry hands kpi, build and serve their text as written, and nothing runs"
+else display as text "JSE-70 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 capture dash clear
 macro drop J7_*
 

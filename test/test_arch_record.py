@@ -517,6 +517,15 @@ def test_run_dependent_names_are_masked():
         "/t/dash-<uid>/points-<run> /t/dash-<uid>/run-<run>/link.html dash_<tmp>.html")
 
 
+def test_a_printed_run_time_is_masked():
+    """An example prints how long its build took; the seconds differ from
+    run to run (3.00 at the baseline, 4.00 on 25nov2026)."""
+    out = stata.norm_text(["Graphs: 4", "Render time:      3.00 seconds", "done"], [])
+    assert out == "Graphs: 4\nRender time: <seconds> seconds\ndone"
+    assert stata.norm_text(["Render time: 12 seconds elapsed"], []) == \
+        "Render time: 12 seconds elapsed"
+
+
 def test_a_written_app_is_recorded_as_written_only(tmp_path):
     app = tmp_path / "x.page"
     app.write_text("def make_document(doc):\n    pass\n", encoding="utf-8")

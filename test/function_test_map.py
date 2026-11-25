@@ -2105,3 +2105,38 @@ DASH_MAGIC_FUNCTIONS = {
     "_before_cell_for.<locals>._before_cell": _MI + "TestCellForm::test_blank_lines_above_the_magic_count_as_the_notebook_counts",
     "skip_messages": _MI + "TestSkipMessages::test_order_and_failure",
 }
+
+
+# ============================================================
+# The served application, suspended (25nov2026)
+# ============================================================
+# `dash serve' and `dash build, server' stop with an error, and the served
+# application's tests are switched off (conftest, DASH_SERVED_TESTS=1 runs
+# them).  A function whose named test is one of them has no test that runs.
+# They are named, not waved through: scripts/served_tests.py writes both
+# sets into test/served_suspended.json beside the tests it lists, and
+# test_function_test_map.py checks that they are exactly the functions
+# whose named test is suspended whole, set by set.
+
+
+def _suspended(which):
+    import json
+    import os
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                        "served_suspended.json")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return frozenset(json.load(fh)["functions"][which])
+    except (OSError, ValueError, KeyError):
+        return frozenset()
+
+
+#: The dormant served functions: functions of the generated app's template
+#: (``app:...``) and functions of dash_render.py that only the served
+#: application reaches, whose named test is suspended with it.
+DORMANT_SERVED = _suspended("dormant_served")
+
+#: Functions the saved page runs too, whose NAMED test builds a served app
+#: (a both-mode comparison in one test) and so is suspended.  Other tests
+#: still run them; the map names none of those while the suspension lasts.
+NAMED_TEST_SUSPENDED = _suspended("named_test_suspended")

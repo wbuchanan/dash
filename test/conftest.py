@@ -206,6 +206,13 @@ def pytest_configure(config):
         "test/notebook_kernel.py, most with pystata, Stata and Chrome "
         "(WP-51).  Collected only under DASH_NOTEBOOK=1: make test-notebook.",
     )
+    config.addinivalue_line(
+        "markers",
+        "served_guard: builds a served app only to guard or inventory the "
+        "dormant served code (suspended 25nov2026); never deselected, and "
+        "exempt from the check that fails a test which builds an app "
+        "without DASH_SERVED_TESTS=1.",
+    )
     if not config.pluginmanager.hasplugin("xdist"):
         # xdist registers this itself; without xdist the marks on the parity
         # corpus must still be known, or every run warns.
@@ -437,6 +444,194 @@ def _deselect_notebook_files(config, items):
     return dropped
 
 
+# ============================================================
+# The served application's tests, suspended (25nov2026)
+# ============================================================
+# `dash serve' and `dash build, server' stop with an error; the served
+# application's Python stays in dash_render.py and its tests stay in the
+# test files, switched off.  scripts/served_tests.py reads the test files
+# and writes test/served_suspended.json: the wholly served files, and for
+# the others each served test -- whole, or the values of its mode
+# parameter under which it reaches the served application.  Without
+# DASH_SERVED_TESTS=1 every run -- the whole suite, a file, a node id, -k,
+# --lf -- leaves those files uncollected and deselects those tests; the
+# saved half of a both-mode test keeps running.  A test the list misses
+# fails when it builds an app (``_served_guard``).  test_arch_record.py
+# and a test marked ``served_guard`` are never touched: the architecture
+# record keeps drawing the app, the one guard on the dormant code.
+
+#: DASH_SERVED_TESTS=1 switches the served application's tests back on.
+SERVED_ENV = "DASH_SERVED_TESTS"
+
+#: The list scripts/served_tests.py writes.
+SERVED_LIST = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                           "served_suspended.json")
+
+#: Test files never touched by the suspension (scripts/served_tests.py's
+#: GUARD_FILES; test_served_tests.py checks the two agree).
+SERVED_GUARD_FILES = ("test_arch_record.py",)
+
+#: The mark of a test that builds an app as the dormant code's guard.
+SERVED_GUARD_MARK = "served_guard"
+
+
+def _served_suspended():
+    """True unless DASH_SERVED_TESTS=1."""
+    return os.environ.get(SERVED_ENV) != "1"
+
+
+@functools.lru_cache(maxsize=None)
+def _served_list(path=SERVED_LIST):
+    """``{"files": frozenset, "tests": {file: {test: True or split}}}``
+    from the committed list at *path*; empty when it cannot be read (every
+    served test then fails at ``_served_guard``, naming the scanner)."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            got = json.load(fh)
+        return {"files": frozenset(got["files"]), "tests": got["tests"]}
+    except (OSError, ValueError, KeyError, TypeError):
+        return {"files": frozenset(), "tests": {}}
+
+
+def _served_same(a, b):
+    """``a == b`` with True never equal to 1."""
+    return isinstance(a, bool) == isinstance(b, bool) and a == b
+
+
+def _served_entry(entry, params):
+    """Whether a test item is served: *entry* is its test's entry in the
+    list (None: not listed; True: served whole; or the split ``{"arg",
+    "served", "saved", "other"}``) and *params* the item's parameter
+    values.  A split entry whose parameter the item does not have is
+    served, as the scanner read the test without it."""
+    if entry is None:
+        return False
+    if entry is True:
+        return True
+    if entry["arg"] not in params:
+        return True
+    value = params[entry["arg"]]
+    try:
+        if any(_served_same(value, v) for v in entry["served"]):
+            return True
+        if any(_served_same(value, v) for v in entry["saved"]):
+            return False
+    except Exception:
+        pass
+    return bool(entry["other"])
+
+
+def _served_key(nodeid):
+    """``("test/test_x.py", "Class::test")`` of a node id, its parameter
+    id dropped."""
+    rel, _, rest = nodeid.partition("::")
+    return rel.replace(os.sep, "/"), rest.split("[", 1)[0]
+
+
+def _served_item(item, listing=None):
+    """True when the suspension leaves the test item *item* out: it is in
+    a wholly served file or the list names it, and it is neither in a
+    guard file nor marked ``served_guard``."""
+    listing = _served_list() if listing is None else listing
+    rel, name = _served_key(item.nodeid)
+    if os.path.basename(rel) in SERVED_GUARD_FILES \
+            or item.get_closest_marker(SERVED_GUARD_MARK):
+        return False
+    if rel in listing["files"]:
+        return True
+    params = getattr(getattr(item, "callspec", None), "params", {})
+    return _served_entry(listing["tests"].get(rel, {}).get(name), params)
+
+
+def _deselect_served(config, items, listing=None):
+    """Without DASH_SERVED_TESTS=1, drop the served application's tests
+    from *items* and report them as deselected; returns them."""
+    if not _served_suspended():
+        return []
+    dropped = [i for i in items if _served_item(i, listing)]
+    if dropped:
+        gone = {id(i) for i in dropped}
+        items[:] = [i for i in items if id(i) not in gone]
+        config.hook.pytest_deselected(items=dropped)
+    return dropped
+
+
+def _served_ignored(collection_path, config, listing=None):
+    """True for a wholly served test file of this repository's test
+    folder while the served application is suspended: it is not
+    collected."""
+    if not _served_suspended():
+        return False
+    listing = _served_list() if listing is None else listing
+    return (os.path.dirname(str(collection_path))
+            == os.path.join(str(config.rootpath), "test")
+            and "test/" + collection_path.name in listing["files"])
+
+
+#: The test now running, when the suspension applies to it: its node id.
+_SERVED_NET = {"item": None}
+
+
+def _served_guard(what):
+    """Fail the running test when it builds or runs a served app (*what*
+    names how) while the served application is suspended: the scanner
+    missed it, and it must be listed, not run.  Does nothing outside a
+    test, in a guard file, under ``served_guard`` or with
+    DASH_SERVED_TESTS=1."""
+    nodeid = _SERVED_NET["item"]
+    if nodeid is None:
+        return
+    pytest.fail(
+        "%s reached the served application (%s), which is suspended "
+        "(25nov2026), and test/served_suspended.json does not list it.  "
+        "Run scripts/served_tests.py --write (the scanner; name the test "
+        "in its FORCED table if it cannot see why), or mark the test "
+        "served_guard if it guards the dormant code.  %s=1 runs the "
+        "served tests." % (nodeid, what, SERVED_ENV), pytrace=False)
+
+
+def _served_net_on(item):
+    """Whether ``_served_guard`` applies to *item*."""
+    return (_served_suspended()
+            and os.path.basename(_served_key(item.nodeid)[0])
+            not in SERVED_GUARD_FILES
+            and not item.get_closest_marker(SERVED_GUARD_MARK))
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_protocol(item, nextitem):
+    """Arm ``_served_guard`` for the test's setup, call and teardown."""
+    _SERVED_NET["item"] = item.nodeid if _served_net_on(item) else None
+    try:
+        yield
+    finally:
+        _SERVED_NET["item"] = None
+
+
+def _guard_builder(cls):
+    """Wrap ``cls.__init__`` (dash_render.ServerAppBuilder's) so that
+    constructing it calls ``_served_guard`` first; once only.  Returns
+    *cls*."""
+    init = cls.__init__
+    if getattr(init, "_dash_served_guard", False):
+        return cls
+
+    @functools.wraps(init)
+    def __init__(self, *args, **kwargs):
+        _served_guard("ServerAppBuilder")
+        init(self, *args, **kwargs)
+
+    __init__._dash_served_guard = True
+    cls.__init__ = __init__
+    return cls
+
+
+if _served_suspended():
+    # Only while suspended: with DASH_SERVED_TESTS=1 the class is as
+    # dash_render.py defines it.
+    _guard_builder(sys.modules[DashRenderer.__module__].ServerAppBuilder)
+
+
 #: DASH_SHARD=k/N (the CI workflow): a run of the whole suite collects only
 #: shard k's test files (ci_shards.py).
 SHARD_ENV = "DASH_SHARD"
@@ -495,12 +690,17 @@ def _shard_for(config):
 
 
 def pytest_report_header(config):
-    """Name the shard a CI job runs."""
+    """Name the shard a CI job runs, and say when the served
+    application's tests are left out."""
+    lines = []
     shard = getattr(config, "_dash_shard", None)
     if shard:
-        return "%s=%d/%d: %d of %d test files" % (
-            SHARD_ENV, shard.k, shard.n, len(shard.files), shard.of)
-    return None
+        lines.append("%s=%d/%d: %d of %d test files" % (
+            SHARD_ENV, shard.k, shard.n, len(shard.files), shard.of))
+    if _served_suspended():
+        lines.append("served application suspended: its tests are "
+                     "deselected (%s=1 runs them)" % SERVED_ENV)
+    return "\n".join(lines) or None
 
 
 def pytest_ignore_collect(collection_path, config):
@@ -510,11 +710,15 @@ def pytest_ignore_collect(collection_path, config):
     test marked below module level.  A CI shard (DASH_SHARD) leaves the
     other shards' files uncollected.  The notebook tier's files are
     collected only under DASH_NOTEBOOK=1, and a notebook run collects only
-    them (``_notebook_ignored``, WP-51).  None: pytest decides as usual."""
+    them (``_notebook_ignored``, WP-51).  A wholly served file is not
+    collected while the served application is suspended
+    (``_served_ignored``).  None: pytest decides as usual."""
     name = collection_path.name
     if not (name.startswith("test_") and name.endswith(".py")):
         return None
     if _notebook_ignored(collection_path, config):
+        return True
+    if _served_ignored(collection_path, config):
         return True
     shard = getattr(config, "_dash_shard", None)
     if (shard and os.path.dirname(str(collection_path))
@@ -606,11 +810,13 @@ def pytest_collection_modifyitems(config, items):
     First, a run of the whole suite drops the release tier and the batch
     tier (``_deselect_tier``), and a run without DASH_NOTEBOOK=1 the tests
     of a notebook file named on its command line
-    (``_deselect_notebook_files``).
+    (``_deselect_notebook_files``); and, without DASH_SERVED_TESTS=1,
+    every run drops the served application's tests (``_deselect_served``).
     """
     _deselect_release_tier(config, items)
     _deselect_tier(config, items, "batch")
     _deselect_notebook_files(config, items)
+    _deselect_served(config, items)
     for item in items:
         # A module that builds one fixture per parameter combination and
         # checks it many ways names each item's group itself, as
@@ -884,6 +1090,7 @@ def _app_code_in(code, filename):
 def compile_app(source, filename):
     """The code objects that run *source*, the text of a generated server
     app, as a module compiled from *filename* would run, in order."""
+    _served_guard("conftest.compile_app")
     whole = None
     plan = _app_blocks(source)
     if plan is not None:
@@ -912,6 +1119,7 @@ def compile_app(source, filename):
 def exec_app(source, filename, namespace):
     """Run *source*, a generated app's text, in *namespace* as the module
     compiled from *filename* would run; returns *namespace*."""
+    _served_guard("conftest.exec_app")
     for code in compile_app(source, filename):
         exec(code, namespace)
     return namespace
@@ -1190,6 +1398,7 @@ def trial_by_blocks(renderer):
     than compiling all 3 MB of it afresh: the same namespace, the same
     code, the same draw.  Every other ``compile``/``exec`` the renderer
     makes passes straight through.  ``test_app_loader.py`` pins it."""
+    _served_guard("conftest.trial_by_blocks")
     import builtins
 
     def _compile(source, filename, mode, *a, **k):
@@ -1220,6 +1429,7 @@ def undrawn_app(source):
     ``make_document(curdoc())`` turned off and nothing else changed.  A
     test that builds its own document draws it once, not twice.  Raises
     ValueError when the text has no such draw, or more than one."""
+    _served_guard("conftest.undrawn_app")
     if source.count(_APP_IMPORT_DRAW) != 1:
         raise ValueError("the app's import-time draw was not found once")
     return source.replace(_APP_IMPORT_DRAW, _APP_NO_IMPORT_DRAW)
@@ -1235,6 +1445,7 @@ def load_app(path, name, draw=True):
     ``draw=False`` skips the app's import-time ``make_document(curdoc())``
     (``undrawn_app``) for a caller that builds its own document and never
     reads ``curdoc()``: every served document was otherwise built twice."""
+    _served_guard("conftest.load_app")
     spec = importlib.util.spec_from_file_location(name, path)
     module = importlib.util.module_from_spec(spec)
     with open(spec.origin, "rb") as fh:

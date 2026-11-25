@@ -505,13 +505,21 @@ local q7f1 = c(frame)
 qui datasignature
 local q7s1 "`r(datasignature)'"
 // dash serve's spec is refused alike, and so is a brush over the group.
+local q8srv = .
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 capture noisily _dash_serve_spec, specpath("`q37s'") datapath("`q37d'") link(c1 s1)
 local q8srv = _rc
+}
 capture noisily dash build, saving("`q37h'") replace nobrowser link(c1 s1) brush(filter)
 local q8br = _rc
 display "Q3307-8 rc build `q8rc', serve `q8srv', brush `q8br'"
-assert `q8rc' == 198 & `q8srv' == 198 & `q8br' == 198
-display "Q3307-8 PASS: a link group across frames is refused r(198), built and served"
+assert `q8rc' == 198 & `q8br' == 198
+// The served application is suspended (25nov2026): its checks count only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" assert `q8srv' == 198
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "Q3307-8 PASS: a link group across frames is refused r(198), built and served"
+else display as text "Q3307-8 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 assert "`q7f1'" == "`q7f0'" & "`q7s1'" == "`q7s0'"
 capture noisily dash build, saving("`q37h'") replace nobrowser
 assert _rc == 0

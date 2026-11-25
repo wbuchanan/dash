@@ -58,6 +58,15 @@ then place the release tier's on top -- a fixed-port one in the fixed-port
 scripts' shard, a split one in every shard, the rest longest first onto the
 least loaded -- so that a release or all run keeps the fixed-port rule.
 
+The suspended scripts (25nov2026; the ``local _cert_suspended`` line under
+the table, which cert_verdict.suspended_scripts reads) are those wholly
+about the served application, which is suspended: the runner runs them in
+no tier unless DASH_SERVED_TESTS is 1, and says ``[ SUSP]`` for each one it
+leaves out.  They keep their rows, seconds, fixed-port marks and shards,
+placed as if they ran, so that switching them back on changes no row; while
+they are suspended their shards carry that much less.  write, rebalance and
+add keep the line.
+
 Usage:
   python3 scripts/cert_shards.py write <timed run log> [<source>]
           rewrite the table from a run's ``[ TIME] <script> timer=<s>
@@ -568,10 +577,18 @@ def read_release(runner_text):
     return cert_verdict.release_scripts(runner_text)
 
 
+def read_suspended(runner_text):
+    """The suspended scripts the runner's table names (its order)."""
+    return cert_verdict.suspended_scripts(runner_text)
+
+
 def render_table(seconds, port, source, every=frozenset(),
-                 release=frozenset(), text_of=None, block_secs=None):
+                 release=frozenset(), text_of=None, block_secs=None,
+                 suspended=frozenset()):
     """The block's text for these seconds, fixed-port scripts, scripts
-    that split themselves over every shard and release-tier scripts; with
+    that split themselves over every shard, release-tier scripts and
+    *suspended* scripts (named in the table's last line, placed like any
+    other); with
     *text_of* (a script's name -> its text) the split scripts' parts are
     turned (see the module's docstring; *block_secs*, the runner's block
     seconds, for the template-made ones).  The shards are those of the
@@ -617,6 +634,14 @@ def render_table(seconds, port, source, every=frozenset(),
             "// cert-all, make gate); their shards are placed on top of the",
             "// default tier's balance.",
             "local _cert_release " + " ".join(sorted(release))]
+    if suspended:
+        lines += [
+            "// The suspended scripts: those wholly about the served",
+            "// application (dash serve; dash build, server), which is",
+            "// suspended (25nov2026).  No tier runs them unless",
+            "// DASH_SERVED_TESTS is 1; the run says [ SUSP] for each, which",
+            "// is not a pass.  They keep their rows and shards.",
+            "local _cert_suspended " + " ".join(sorted(suspended))]
     return "\n".join(lines) + "\n"
 
 
@@ -687,8 +712,18 @@ def check(runner_text):
         probs.append("the release tier names a script the runner does not "
                      "run: " + " ".join(sorted(set(release) - set(named))))
     release = set(release) & set(named)
+    suspended = read_suspended(runner_text)
+    if len(suspended) != len(set(suspended)):
+        probs.append("the suspended scripts name a script twice")
+    if set(suspended) - set(named):
+        probs.append("the suspended scripts name a script the runner does "
+                     "not run: "
+                     + " ".join(sorted(set(suspended) - set(named))))
     starred = {r[0] for r in rows if any(is_every(v)
                                          for v in r[3].values())}
+    if starred & set(suspended):
+        probs.append("a suspended script runs in every shard: "
+                     + " ".join(sorted(starred & set(suspended))))
     if any(not all(is_every(v) for v in r[3].values())
            for r in rows if r[0] in starred):
         probs.append("a row is * for some N and not for every N")
@@ -815,7 +850,8 @@ def main(argv):
             every = {r[0] for r in rows if is_every(r[3][COUNTS[0]])}
         new = render_table(seconds, port, source, every,
                            set(read_release(runner)), _split_texts(every),
-                           read_block_seconds(runner))
+                           read_block_seconds(runner),
+                           set(read_suspended(runner)))
         with open(RUNNER, "w", encoding="utf-8") as fh:
             fh.write(runner[:runner.index(BEGIN)] + new
                      + runner[runner.index(END):])
@@ -837,7 +873,9 @@ def main(argv):
             kept = {r[0]: r[1] for r in read_table(runner)}
         except ValueError:
             kept = {}
-        for s in release - set(seconds):
+        # Nor does a run with the served application's tests off time a
+        # suspended script.
+        for s in (release | set(read_suspended(runner))) - set(seconds):
             if s in kept:
                 seconds[s] = kept[s]
         lacking = sorted(set(scripts) - set(seconds))
@@ -859,7 +897,8 @@ def main(argv):
         block_secs = {s: v for s, v in block_secs.items() if s in scripts
                       and runs_whole(_cscript_text(s))}
         new = render_table(seconds, port, source, every, release,
-                           _split_texts(every), block_secs)
+                           _split_texts(every), block_secs,
+                           set(read_suspended(runner)) & set(scripts))
         start = runner.index(BEGIN)
         stop = runner.index(END)
         runner = runner[:start] + new + runner[stop:]

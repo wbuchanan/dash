@@ -93,100 +93,108 @@ if `"`macval(_dash_pyx)'"' != "" {
 // script, in this session.
 // Seconds: the 22nov2026 batch-end run's eight sessions (on 43c51aa8),
 // their [ TIME] lines summed; test_mata_autoload, which prints none, 0.5
-// s; the release tier's wp29, wp30 and wp31 keep their seconds
+// s; the release tier's wp29, wp30 and wp31 keep their seconds;
+// test_served_suspended.cscript added at 1.0 s
 local _cert_shards ///
     test_abbreviations.cscript           49.1 0  1 3 3 5 6 6 6 ///
-    test_ado_loads.cscript                0.2 0  2 3 2 2 2 4 7 ///
+    test_ado_loads.cscript                0.2 0  1 2 1 4 4 5 8 ///
     test_adversarial.cscript             41.8 0  1 1 4 3 5 7 8 ///
-    test_alias_semantics.cscript         11.1 0  1 1 4 1 4 4 6 ///
+    test_alias_semantics.cscript         11.1 0  1 2 4 1 4 4 6 ///
     test_bug_regressions.cscript         19.8 1  2 3 3 3 3 3 3 ///
     test_by_suboptions.cscript           57.5 0  2 2 4 5 5 5 5 ///
-    test_caller_version.cscript           0.9 0  2 3 4 3 1 6 7 ///
-    test_ci_band_options.cscript          7.0 0  1 2 1 2 5 2 4 ///
-    test_clear_registry.cscript           0.2 0  1 1 2 5 6 6 3 ///
-    test_conformance.cscript              9.5 0  1 3 1 2 2 6 7 ///
+    test_caller_version.cscript           0.9 0  2 1 4 5 6 5 7 ///
+    test_ci_band_options.cscript          7.0 0  1 3 3 2 2 7 4 ///
+    test_clear_registry.cscript           0.2 0  2 3 4 2 6 6 3 ///
+    test_conformance.cscript              9.5 0  1 1 1 2 2 6 7 ///
     test_custom_scheme.cscript           23.5 0  2 2 1 4 5 3 6 ///
-    test_e2e_filters.cscript             17.0 0  1 1 2 5 3 4 5 ///
-    test_e2e_kpi.cscript                  6.1 0  2 3 4 1 2 5 3 ///
-    test_e2e_multi.cscript                9.3 0  2 2 3 3 3 5 2 ///
+    test_e2e_filters.cscript             17.0 0  1 3 2 5 3 4 5 ///
+    test_e2e_kpi.cscript                  6.1 0  2 1 2 1 1 2 3 ///
+    test_e2e_multi.cscript                9.3 0  2 3 3 5 3 2 2 ///
     test_e2e_serve.cscript               16.6 1  2 3 3 3 3 3 3 ///
-    test_e2e_single.cscript               2.1 0  2 2 3 4 4 7 5 ///
-    test_echo_text.cscript                2.8 0  1 2 2 3 4 6 6 ///
+    test_e2e_single.cscript               2.1 0  1 3 2 4 3 3 5 ///
+    test_echo_text.cscript                2.8 0  1 3 1 3 3 5 6 ///
     test_env_guards.cscript              10.5 1  2 3 3 3 3 3 3 ///
     test_examples_run.cscript            24.0 0  1 2 2 2 2 5 8 ///
-    test_export.cscript                   7.6 0  2 2 3 2 2 3 7 ///
-    test_filter_label.cscript             0.8 0  2 2 1 2 2 2 6 ///
-    test_gaps2_truth.cscript             22.0 0  2 3 3 5 3 2 5 ///
-    test_graph_option_scope.cscript       0.4 0  1 3 1 5 6 6 3 ///
-    test_help_claims_1.cscript           15.8 0  2 1 4 2 5 2 3 ///
-    test_help_claims_2.cscript           16.3 0  1 2 3 4 2 5 2 ///
-    test_help_claims_3.cscript            8.7 0  1 1 4 5 4 2 3 ///
+    test_export.cscript                   7.6 0  2 3 4 2 2 5 7 ///
+    test_filter_label.cscript             0.8 0  2 3 2 3 1 7 6 ///
+    test_gaps2_truth.cscript             22.0 0  2 1 3 5 3 2 5 ///
+    test_graph_option_scope.cscript       0.4 0  2 2 4 3 2 5 5 ///
+    test_help_claims_1.cscript           15.8 0  2 3 3 2 5 2 3 ///
+    test_help_claims_2.cscript           16.3 0  1 2 4 4 2 3 2 ///
+    test_help_claims_3.cscript            8.7 0  1 2 4 3 4 7 4 ///
     test_help_claims_4.cscript           13.6 1  2 3 3 3 3 3 3 ///
-    test_help_claims_5.cscript           17.0 0  2 3 1 1 4 7 7 ///
-    test_help_claims_6.cscript            7.1 0  1 3 1 5 5 6 6 ///
-    test_help_claims_7.cscript           11.3 0  2 3 1 5 3 3 8 ///
-    test_help_claims_8.cscript           19.0 0  1 3 1 4 5 3 8 ///
-    test_help_examples.cscript           22.9 0  1 1 4 3 6 4 7 ///
-    test_json_escaping.cscript           38.6 0  2 3 3 5 4 6 8 ///
-    test_mata_autoload.cscript            0.5 0  1 1 4 3 5 2 7 ///
+    test_help_claims_5.cscript           17.0 0  2 1 1 1 4 7 7 ///
+    test_help_claims_6.cscript            7.1 0  1 1 3 5 5 6 6 ///
+    test_help_claims_7.cscript           11.3 0  2 1 1 5 3 5 8 ///
+    test_help_claims_8.cscript           19.0 0  1 1 1 4 5 5 8 ///
+    test_help_examples.cscript           22.9 0  1 3 4 3 6 4 7 ///
+    test_json_escaping.cscript           38.6 0  2 1 3 5 4 6 8 ///
+    test_mata_autoload.cscript            0.5 0  1 2 4 5 1 4 7 ///
     test_mata_library_guard.cscript      35.1 0  2 2 4 4 6 4 6 ///
-    test_nodraw_honoured.cscript          0.8 0  1 3 3 4 4 7 8 ///
-    test_notebook.cscript                 0.8 0  2 2 2 1 3 5 6 ///
-    test_option_report_paren.cscript      0.3 0  2 1 4 2 2 4 5 ///
-    test_option_surface.cscript          13.4 0  1 3 2 3 6 6 4 ///
+    test_nodraw_honoured.cscript          0.8 0  1 3 3 4 3 3 8 ///
+    test_notebook.cscript                 0.8 0  2 1 1 1 5 2 6 ///
+    test_option_report_paren.cscript      0.3 0  1 3 2 4 4 7 8 ///
+    test_option_surface.cscript          13.4 0  1 1 2 3 6 6 4 ///
     test_option_validation.cscript      116.5 0  2 2 2 2 2 2 2 ///
     test_parser.cscript                  48.4 0  2 2 2 4 6 7 7 ///
-    test_parser_integrity.cscript         1.4 0  1 1 4 2 4 2 8 ///
+    test_parser_integrity.cscript         1.4 0  2 2 4 2 3 7 8 ///
     test_path_validation.cscript         20.9 0  1 2 2 1 4 7 3 ///
-    test_program_coverage.cscript        17.8 0  2 2 3 3 6 5 6 ///
+    test_program_coverage.cscript        17.8 0  2 2 3 3 6 3 6 ///
     test_qualifier_in_stata.cscript     176.3 0  1 1 1 1 1 1 1 ///
-    test_qualifier_literals.cscript      38.6 0  1 1 2 2 3 5 7 ///
-    test_registry_collision.cscript       6.0 0  1 1 3 4 1 4 2 ///
+    test_qualifier_literals.cscript      38.6 0  1 3 2 2 3 5 7 ///
+    test_registry_collision.cscript       6.0 0  1 2 4 4 6 4 2 ///
     test_render_locate.cscript            6.7 1  2 3 3 3 3 3 3 ///
-    test_render_log_clean.cscript         7.9 0  1 1 4 1 1 4 8 ///
-    test_resource_limits.cscript          8.2 0  2 3 2 4 6 7 4 ///
+    test_render_log_clean.cscript         7.9 0  1 2 1 1 1 4 8 ///
+    test_resource_limits.cscript          8.2 0  2 1 2 4 6 3 3 ///
     test_serve_browser.cscript            3.4 1  2 3 3 3 3 3 3 ///
     test_serve_launch.cscript            25.5 1  2 3 3 3 3 3 3 ///
-    test_serve_options.cscript            2.4 0  2 3 2 1 6 5 7 ///
-    test_server_build.cscript             2.9 0  2 2 2 5 6 3 8 ///
-    test_setup_honesty.cscript           26.5 0  2 1 3 5 4 7 4 ///
-    test_setup_injection.cscript          0.0 0  2 3 3 4 4 6 2 ///
-    test_setup_python_gate.cscript        0.0 0  2 3 3 4 4 6 2 ///
-    test_setup_version_gate.cscript       0.1 0  2 1 3 2 2 4 8 ///
-    test_statistical_options.cscript     10.7 0  2 2 3 4 1 3 5 ///
-    test_string_values.cscript           29.9 0  1 3 1 3 5 6 5 ///
-    test_suboption_reporting.cscript     20.9 0  2 1 4 2 2 6 4 ///
-    test_textbox_multiline.cscript        0.3 0  1 2 3 4 1 3 8 ///
-    test_theme_escaping.cscript           1.4 0  1 1 1 5 6 3 5 ///
-    test_tokenizer.cscript                0.2 0  2 3 4 1 5 2 5 ///
+    test_serve_options.cscript            2.4 0  2 1 1 1 4 2 7 ///
+    test_served_suspended.cscript         1.0 1  2 3 3 3 3 3 3 ///
+    test_server_build.cscript             2.9 0  2 3 1 5 4 6 8 ///
+    test_setup_honesty.cscript           26.5 0  2 3 3 5 4 7 4 ///
+    test_setup_injection.cscript          0.0 0  1 1 4 4 6 5 7 ///
+    test_setup_python_gate.cscript        0.0 0  1 1 4 4 6 5 7 ///
+    test_setup_version_gate.cscript       0.1 0  1 3 3 1 4 2 6 ///
+    test_statistical_options.cscript     10.7 0  2 3 3 4 1 5 5 ///
+    test_string_values.cscript           29.9 0  1 1 1 3 5 6 5 ///
+    test_suboption_reporting.cscript     20.9 0  2 3 4 2 2 6 4 ///
+    test_textbox_multiline.cscript        0.3 0  2 1 3 1 6 4 7 ///
+    test_theme_escaping.cscript           1.4 0  1 2 3 2 4 6 5 ///
+    test_tokenizer.cscript                0.2 0  1 1 2 5 2 7 5 ///
     test_twoway_option_parity.cscript    72.3 0  1 3 4 4 4 4 4 ///
-    test_utf8_validation.cscript          0.2 0  1 2 1 3 1 7 7 ///
-    test_varlist_expansion.cscript        7.1 0  2 1 2 3 3 7 5 ///
+    test_utf8_validation.cscript          0.2 0  2 2 1 3 1 3 2 ///
+    test_varlist_expansion.cscript        7.1 0  2 2 2 3 5 3 5 ///
     test_wp29_truth.cscript             138.4 1  2 3 3 3 3 3 3 ///
-    test_wp30_truth.cscript             628.1 0  *1 * *2 * * *1 * ///
-    test_wp31_truth.cscript             520.1 0  * * * * *4 *2 *4 ///
-    test_wp33_truth.cscript              61.3 0  1 2 3 1 1 1 2 ///
-    test_wp34_truth.cscript              39.7 0  1 3 1 3 5 2 2 ///
-    test_wp35_truth.cscript              52.9 0  2 1 4 5 4 1 1 ///
-    test_wp36_truth.cscript               2.3 0  1 2 1 1 2 2 4 ///
-    test_wp37_truth.cscript              22.9 0  2 2 1 2 6 6 1 ///
-    test_wp38_truth.cscript               3.4 0  1 1 2 1 1 4 6 ///
-    test_wp40_truth.cscript              26.9 0  1 1 3 1 5 4 6 ///
-    test_wp41_truth.cscript              10.5 0  2 2 3 3 1 2 2 ///
-    test_wp42_truth.cscript              77.6 0  2 1 2 2 1 2 5 ///
-    test_wp43_truth.cscript             146.4 0  1 1 4 4 2 7 8 ///
-    test_wp44_truth.cscript              92.9 0  1 3 1 1 5 4 4 ///
-    test_wp45_truth.cscript              79.4 0  1 2 1 2 4 6 6 ///
-    test_wp46_truth.cscript               6.0 0  1 1 4 2 2 4 1 ///
-    test_wp47_truth.cscript              31.2 0  2 3 4 4 4 6 5 ///
-    test_wp49_truth.cscript             137.8 0  2 2 2 5 6 5 7 ///
-    test_wp51_truth.cscript              16.2 0  1 3 2 4 3 1 4
+    test_wp30_truth.cscript             628.1 0  * * *1 * *5 *4 *5 ///
+    test_wp31_truth.cscript             520.1 0  * *2 *2 * *3 *1 *4 ///
+    test_wp33_truth.cscript              61.3 0  1 3 3 2 2 1 7 ///
+    test_wp34_truth.cscript              39.7 0  1 1 2 3 5 2 7 ///
+    test_wp35_truth.cscript              52.9 0  2 2 1 5 6 1 1 ///
+    test_wp36_truth.cscript               2.3 0  2 2 4 2 1 2 4 ///
+    test_wp37_truth.cscript              22.9 0  2 3 2 1 4 6 1 ///
+    test_wp38_truth.cscript               3.4 0  1 2 4 2 2 5 6 ///
+    test_wp40_truth.cscript              26.9 0  1 2 3 2 5 5 6 ///
+    test_wp41_truth.cscript              10.5 0  2 3 3 3 2 2 7 ///
+    test_wp42_truth.cscript              77.6 0  2 2 4 1 2 2 5 ///
+    test_wp43_truth.cscript             146.4 0  1 2 1 4 1 7 8 ///
+    test_wp44_truth.cscript              92.9 0  1 1 2 2 5 5 4 ///
+    test_wp45_truth.cscript              79.4 0  1 3 2 1 6 6 6 ///
+    test_wp46_truth.cscript               6.0 0  1 2 1 1 1 5 1 ///
+    test_wp47_truth.cscript              31.2 0  2 1 1 4 6 6 5 ///
+    test_wp49_truth.cscript             137.8 0  2 1 4 5 4 4 2 ///
+    test_wp51_truth.cscript              16.2 0  1 1 4 4 3 1 4
 // The release tier: the closed work packages' truth scripts,
 // which a default run (make cert, make test-all) leaves out and
 // DASH_CERT_TIER=release or all runs (make cert-release, make
 // cert-all, make gate); their shards are placed on top of the
 // default tier's balance.
 local _cert_release test_wp29_truth.cscript test_wp30_truth.cscript test_wp31_truth.cscript test_wp33_truth.cscript test_wp34_truth.cscript test_wp35_truth.cscript test_wp36_truth.cscript test_wp37_truth.cscript test_wp38_truth.cscript test_wp40_truth.cscript test_wp41_truth.cscript test_wp42_truth.cscript test_wp43_truth.cscript test_wp44_truth.cscript test_wp45_truth.cscript test_wp46_truth.cscript test_wp47_truth.cscript test_wp49_truth.cscript test_wp51_truth.cscript
+// The suspended scripts: those wholly about the served
+// application (dash serve; dash build, server), which is
+// suspended (25nov2026).  No tier runs them unless
+// DASH_SERVED_TESTS is 1; the run says [ SUSP] for each, which
+// is not a pass.  They keep their rows and shards.
+local _cert_suspended test_e2e_serve.cscript test_serve_browser.cscript test_serve_launch.cscript test_serve_options.cscript test_server_build.cscript
 // ---- shards: end ----
 // ---- block seconds: begin (scripts/cert_shards.py writes this block) ----
 // The blocks' seconds of each WP truth script made from
@@ -270,6 +278,32 @@ else {
     if "`_cert_tier'" == "default" local _cert_run : list _cert_run - _cert_release
     if "`_cert_tier'" == "release" local _cert_run : list _cert_run & _cert_release
 }
+// ---- served: begin (the served application is suspended, 25nov2026) ----
+// dash serve and dash build, server are refused, so the tests of the served
+// application are switched off: the scripts wholly about it (the
+// _cert_suspended line under the table) run in no tier and are not judged,
+// and the served blocks of the other scripts are skipped (each asks
+// $DASH_SERVED_TESTS, which cert_helpers.do sets from the environment,
+// since cscript drops every global).  DASH_SERVED_TESTS=1 in the
+// environment, and nothing else, switches them all back on.  The log says
+// which kind of run this is ([SERVED] suspended or active) and names each
+// script left out ([ SUSP] name), so that scripts/cert_verdict.py does not
+// take a suspension for a pass.  test_served_suspended.cscript, which pins
+// the refusals, runs either way.
+local _cert_served : environment DASH_SERVED_TESTS
+local _cert_susp ""
+global DASH_SERVED_TESTS ""
+if `"`macval(_cert_served)'"' == "1" {
+    global DASH_SERVED_TESTS 1
+    local _cert_served active
+}
+else {
+    local _cert_served suspended
+    local _cert_susp : list _cert_run & _cert_suspended
+    local _cert_run : list _cert_run - _cert_suspended
+}
+local _cert_nsusp : word count `_cert_susp'
+// ---- served: end ----
 local _cert_nrun : word count `_cert_run'
 local _cert_nall : word count `_cert_all'
 // ---- selection: end ----
@@ -283,6 +317,10 @@ display as text ""
 display as text "[SHARD] `_cert_k'/`_cert_N': `_cert_nrun' of `_cert_nall' scripts"
 display as text "[ TIER] `_cert_tier'"
 display as text "[ PLAN] `_cert_run'"
+display as text "[SERVED] `_cert_served'"
+foreach _cert_s of local _cert_susp {
+    display as text "[ SUSP] `_cert_s'  (the served application is suspended; not run, not passed)"
+}
 display as text ""
 
 // ----------------------------------------------------------------
@@ -4012,6 +4050,51 @@ else {
 }
 }
 
+// 88. test_served_suspended.cscript (25nov2026: the served application is
+// suspended -- dash serve stops with r(199) and dash build, server with
+// r(198), each with its message, before anything is written or started,
+// and the saved page is still written.  The one active test of the served
+// application; it starts no server.)
+// ----------------------------------------------------------------
+local _cert_go : list posof "test_served_suspended.cscript" in _cert_run
+if `_cert_go' {
+display as text "[ RUN ] test_served_suspended.cscript"
+cd "`testdir'"
+local _cert_c0 = clock(c(current_date) + " " + c(current_time), "DMYhms")
+capture noisily {
+    do "test_served_suspended.cscript"
+}
+local rc = _rc
+// Timing (timer 100, started by the script after its clear all; the
+// wall clock survives a script that clears all again).
+capture timer off 100
+quietly timer list 100
+local _cert_t = r(t100)
+local _cert_w = (clock(c(current_date) + " " + c(current_time), "DMYhms") - `_cert_c0') / 1000
+display as text "[ TIME] test_served_suspended.cscript timer=" %9.3f `_cert_t' "s wall=" %6.0f `_cert_w' "s"
+local _cert_prof : environment DASH_CERT_PROFILE
+if "`_cert_prof'" != "" {
+    capture profiler off
+    display as text "[PROFILE] test_served_suspended.cscript"
+    capture noisily profiler report
+}
+capture file close _all
+capture log close _all
+cd "`dashdir'"
+if `rc' == 222 {
+    display as text "[ SKIP] test_served_suspended.cscript  (dependency unavailable)"
+    local n_skip = `n_skip' + 1
+}
+else if `rc' == 0 {
+    display as text "[ PASS] test_served_suspended.cscript"
+    local n_pass = `n_pass' + 1
+}
+else {
+    display as error "[ FAIL] test_served_suspended.cscript  (rc=`rc')"
+    local n_fail = `n_fail' + 1
+}
+}
+
 // ----------------------------------------------------------------
 // Summary
 // ----------------------------------------------------------------
@@ -4020,6 +4103,9 @@ display as text ""
 display as text "============================================================"
 display as text "  Shard `_cert_k' of `_cert_N': `_cert_nrun' script(s) planned"
 display as text "  Results: `n_pass' passed, `n_fail' failed, `n_skip' skipped  (of `n_total' total)"
+if `_cert_nsusp' > 0 {
+    display as text "  Suspended, not run: `_cert_nsusp' script(s) of the served application (DASH_SERVED_TESTS=1 runs them)"
+}
 display as text "============================================================"
 
 if `n_fail' > 0 {

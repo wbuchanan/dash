@@ -49,6 +49,8 @@ _DASH_TMP_RE = re.compile(r"dash_[A-Za-z0-9_]{6,}(?=\.(?:html|py|json))")
 _PREVIEW_RE = re.compile(r"dash-preview-\d{8}-\d{6}-\d+-[0-9a-f]+")
 _UID_DIR_RE = re.compile(r"/dash-\d+/previews/")
 #: dash's own temporary folders: dash-<user number>/<word>-<process>[-<random>].
+#: A run time an example prints: the seconds differ from run to run.
+_RUN_TIME_RE = re.compile(r"(?m)^Render time:\s+[\d.]+ seconds$")
 _DASH_RUN_RE = re.compile(r"/dash-\d+/([a-z]+)-\d+(?:-[a-z0-9]+)?")
 #: A certification-script line that runs dash: optional capture/quietly/noisily.
 _CERT_RE = re.compile(
@@ -299,6 +301,7 @@ def norm_text(lines, hide):
     text = _PREVIEW_RE.sub("dash-preview-<stamp>", text)
     text = _UID_DIR_RE.sub("/dash-<uid>/previews/", text)
     text = _DASH_RUN_RE.sub(r"/dash-<uid>/\1-<run>", text)
+    text = _RUN_TIME_RE.sub("Render time: <seconds> seconds", text)
     return _DASH_TMP_RE.sub("dash_<tmp>", text)
 
 

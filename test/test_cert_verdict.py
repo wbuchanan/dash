@@ -317,9 +317,13 @@ class TestTheTiers:
         # old -> new: 81 -> 82: test_wp51_truth.cscript (WP-51 W0)
         # old -> new: 82 -> 83: test_notebook.cscript (WP-51 NB-3)
         # old -> new: 83 -> 67: wp33-wp51's 16 truth scripts to release
-        assert len(default) == 67  # 86 registered, less the 19
-        assert set(default) | set(V.release_scripts(text)) == set(
-            V.registered_scripts(text))
+        # old -> new: 67 -> 63: test_served_suspended.cscript added (87
+        # registered, less the 19) and the five scripts wholly about the
+        # served application suspended (25nov2026)
+        assert len(default) == 63
+        assert len(V.tier_scripts(text, "default", served=True)) == 68
+        assert set(default) | set(V.release_scripts(text)) | set(
+            V.suspended_scripts(text)) == set(V.registered_scripts(text))
 
     def test_a_default_run_passes_without_the_release_scripts(self):
         logs = [_tiered("default", 1, 2, [("PASS", "test_a.cscript")]),
@@ -572,3 +576,167 @@ class TestMakeCheckIsWired:
         assert os.stat(path).st_mode & stat.S_IXUSR
         assert "core.hooksPath scripts/git-hooks" in _recipe(
             _read("Makefile"), "hooks")
+
+
+#: A runner of three scripts, test_c suspended (wholly about the served
+#: application).
+_RUNNER_SUS = _RUNNER3 + "local _cert_suspended test_c.cscript\n"
+
+
+def _served(kind, text, susp=()):
+    """A log that says which kind of run it is and names each script it
+    left out as suspended."""
+    return ("[SERVED] %s\n" % kind
+            + "".join("[ SUSP] %s  (the served application is suspended; "
+                      "not run, not passed)\n" % s for s in susp) + text)
+
+
+class TestTheSuspendedScripts:
+    """The served application is suspended (25nov2026): the scripts wholly
+    about it (the runner's ``local _cert_suspended`` line) run in no tier
+    unless DASH_SERVED_TESTS is 1.  A run without it is judged without
+    them, and a suspension is never a pass: each must say [ SUSP], the
+    report names them, and one that reports a result fails the run."""
+
+    def test_the_suspended_list_is_read(self):
+        assert V.suspended_scripts(_RUNNER_SUS) == ["test_c.cscript"]
+        assert V.suspended_scripts(_RUNNER3) == []
+        assert V.tier_scripts(_RUNNER_SUS, "default") == [
+            "test_a.cscript", "test_b.cscript"]
+        assert V.tier_scripts(_RUNNER_SUS, "all") == [
+            "test_a.cscript", "test_b.cscript"]
+        assert V.tier_scripts(_RUNNER_SUS, "all", served=True) == [
+            "test_a.cscript", "test_b.cscript", "test_c.cscript"]
+
+    def test_the_real_runner_suspends_the_five_served_scripts(self):
+        with open(os.path.join(_HERE, "run_all_cscripts.do"),
+                  encoding="utf-8") as fh:
+            text = fh.read()
+        assert V.suspended_scripts(text) == [
+            "test_e2e_serve.cscript", "test_serve_browser.cscript",
+            "test_serve_launch.cscript", "test_serve_options.cscript",
+            "test_server_build.cscript"]
+        # The one active test of the served application is not among them.
+        for tier in ("default", "all"):
+            assert "test_served_suspended.cscript" in V.tier_scripts(
+                text, tier)
+            assert not set(V.suspended_scripts(text)) & set(
+                V.tier_scripts(text, tier))
+        assert set(V.suspended_scripts(text)) <= set(
+            V.tier_scripts(text, "all", served=True))
+
+    def test_a_run_passes_without_them_and_says_so(self):
+        log = _served("suspended", _log([("PASS", "test_a.cscript"),
+                                         ("PASS", "test_b.cscript")]),
+                      ["test_c.cscript"])
+        ok, lines = V.verdict(log, _RUNNER_SUS)
+        assert ok, lines
+        assert lines[0] == ("certification suite: 2 of 2 registered scripts "
+                            "passed")
+        named = [ln for ln in lines if ln.startswith("  suspended, not run")]
+        assert len(named) == 1 and named[0].endswith(": test_c.cscript")
+        assert "not passed" in named[0]
+
+    def test_a_suspension_must_be_said(self):
+        ok, lines = V.verdict(_log([("PASS", "test_a.cscript"),
+                                    ("PASS", "test_b.cscript")]), _RUNNER_SUS)
+        assert not ok
+        assert ("  suspended but never said so ([ SUSP]): test_c.cscript"
+                in lines)
+
+    def test_a_suspended_script_that_reports_fails_the_run(self):
+        for status in ("PASS", "FAIL", "SKIP"):
+            log = _served("suspended", _log(
+                [("PASS", "test_a.cscript"), ("PASS", "test_b.cscript"),
+                 (status, "test_c.cscript")]), ["test_c.cscript"])
+            ok, lines = V.verdict(log, _RUNNER_SUS)
+            assert not ok, status
+            assert ("  reported but not in the default tier: test_c.cscript"
+                    in lines), lines
+
+    def test_a_suspension_said_twice_or_of_another_script_fails(self):
+        both = [("PASS", "test_a.cscript"), ("PASS", "test_b.cscript")]
+        ok, lines = V.verdict_logs(
+            [_served("suspended", _shard(1, 2, both[:1]), ["test_c.cscript"]),
+             _served("suspended", _shard(2, 2, both[1:]), ["test_c.cscript"])],
+            _RUNNER_SUS)
+        assert not ok
+        assert "  said suspended twice: test_c.cscript" in lines
+        ok, lines = V.verdict(_served("suspended", _log(both[:1]),
+                                      ["test_c.cscript", "test_b.cscript"]),
+                              _RUNNER_SUS)
+        assert not ok
+        assert ("  said suspended but not suspended in this run: "
+                "test_b.cscript" in lines)
+
+    def test_switched_on_they_are_judged_like_any_other(self):
+        three = [("PASS", "test_a.cscript"), ("PASS", "test_b.cscript"),
+                 ("PASS", "test_c.cscript")]
+        ok, lines = V.verdict(_served("active", _log(three)), _RUNNER_SUS,
+                              served=True)
+        assert ok, lines
+        assert not [ln for ln in lines if "suspended" in ln]
+        ok, lines = V.verdict(_served("active", _log(three[:2])),
+                              _RUNNER_SUS, served=True)
+        assert not ok
+        assert "  never reported: test_c.cscript" in lines
+        # Switched on, nothing may say it is suspended.
+        ok, lines = V.verdict(_served("active", _log(three),
+                                      ["test_c.cscript"]),
+                              _RUNNER_SUS, served=True)
+        assert not ok
+
+    def test_a_log_of_the_other_kind_fails_the_run(self):
+        three = [("PASS", "test_a.cscript"), ("PASS", "test_b.cscript"),
+                 ("PASS", "test_c.cscript")]
+        ok, lines = V.verdict(_served("suspended", _log(three[:2]),
+                                      ["test_c.cscript"]),
+                              _RUNNER_SUS, served=True)
+        assert not ok
+        assert any("ran with the served application's tests suspended"
+                   in ln for ln in lines), lines
+        ok, lines = V.verdict(_served("active", _log(three)), _RUNNER_SUS)
+        assert not ok
+        assert any("ran with the served application's tests active"
+                   in ln for ln in lines), lines
+
+    def test_only_does_not_run_a_suspended_script(self):
+        log = _served("suspended", _log([("PASS", "test_a.cscript")]),
+                      ["test_c.cscript"])
+        ok, lines = V.verdict(log, _RUNNER_SUS, only=["test_a", "test_c"])
+        assert ok, lines
+        assert "1 of 1 registered scripts passed" in lines[0]
+        # Only suspended scripts named: nothing ran, which is not a pass.
+        ok, lines = V.verdict(_served("suspended", _log([]),
+                                      ["test_c.cscript"]),
+                              _RUNNER_SUS, only=["test_c"])
+        assert not ok
+        assert "  the run has no script to judge" in lines
+
+    def test_the_switch_is_one_and_nothing_else(self):
+        assert V.served_switch_on({"DASH_SERVED_TESTS": "1"})
+        for v in ("", "0", "yes", "true", " 1", "11"):
+            assert not V.served_switch_on({"DASH_SERVED_TESTS": v}), v
+        assert not V.served_switch_on({})
+
+    def test_the_command_line_reads_the_switch(self, tmp_path, monkeypatch,
+                                               capsys):
+        runner = tmp_path / "run_all_cscripts.do"
+        runner.write_text(_RUNNER_SUS)
+        off = tmp_path / "off.log"
+        off.write_text(_served("suspended", _log(
+            [("PASS", "test_a.cscript"), ("PASS", "test_b.cscript")]),
+            ["test_c.cscript"]))
+        on = tmp_path / "on.log"
+        on.write_text(_served("active", _log(
+            [("PASS", "test_a.cscript"), ("PASS", "test_b.cscript"),
+             ("PASS", "test_c.cscript")])))
+        monkeypatch.delenv("DASH_SERVED_TESTS", raising=False)
+        assert V.main(["cert_verdict.py", str(off), str(runner)]) == 0
+        assert V.main(["cert_verdict.py", str(on), str(runner)]) == 1
+        assert V.main(["cert_verdict.py", "--served", str(on),
+                       str(runner)]) == 0
+        monkeypatch.setenv("DASH_SERVED_TESTS", "1")
+        assert V.main(["cert_verdict.py", str(on), str(runner)]) == 0
+        assert V.main(["cert_verdict.py", str(off), str(runner)]) == 1
+        capsys.readouterr()

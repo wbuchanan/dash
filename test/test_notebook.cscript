@@ -233,6 +233,8 @@ display "Q5104-11 PASS: in a kernel a bad dash_nbdisplay stops both routes befor
 // ================================================================
 // Q5104-12 -- dash serve in a kernel (P4-5)
 // ================================================================
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 dash scatter mpg weight, name(q12g)
 nb_runs
 local q12r0 = r(n)
@@ -250,6 +252,8 @@ nb_runs
 assert r(n) == `q12r0'
 capture dash clear
 display "Q5104-12 PASS: dash serve stops in a kernel before anything starts"
+}
+else display as text "Q5104-12 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // ================================================================
 // Q5106-1 .. Q5106-3, Q5106-8 -- dash notebook (WP-51 NB-7)

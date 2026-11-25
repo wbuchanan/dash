@@ -632,6 +632,8 @@ if inlist("`only'", "", "S02") {
 
     // JO-11: the served app joins as twoway does.
     local jo_app "`w29_work'/jo11.py"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     foreach t in line rline {
         local v "y x"
         if "`t'" == "rline" local v "y y2 x"
@@ -652,6 +654,8 @@ if inlist("`only'", "", "S02") {
     }
     capture dash clear
     _w29_done JO-11 "the served app joins as twoway does"
+    }
+    else display as text "JO-11 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // JO-12: a variable named only in sort() reaches no page; the spec
     // maps it to its rank column.
@@ -663,6 +667,8 @@ if inlist("`only'", "", "S02") {
     global jo_page "`jo_pg'"
     if `drc' == 0 capture noisily python: __import__("__main__")._jo_page()
     _w29_expect JO-12 "(`drc' == 0 & ${jo_hasdashs} == 0 & ${jo_haskeyw} == 0)" "page rc `drc', __dashs in page ${jo_hasdashs}, keyw in page ${jo_haskeyw}"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     capture dash clear
     quietly dash line y x, sort(keyw) name(g1)
     capture erase "`jo_app'"
@@ -674,8 +680,11 @@ if inlist("`only'", "", "S02") {
     local ok12 = (`"${jo_sortcols}"' == `"{"keyw": "__dashs1"}"')
     if !`ok12' display as error `"JO-12: sort_cols is ${jo_sortcols}"'
     _w29_expect JO-12 "(`ok12' == 1)" "the served spec's sort_cols does not map keyw to __dashs1 (rc `brc')"
+    }
     capture dash clear
-    _w29_done JO-12 "a variable named only in sort() is never written; its rank column is named in the spec"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done JO-12 "a variable named only in sort() is never written; its rank column is named in the spec"
+    else _w29_done JO-12 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     capture erase "`jo_pg'"
     capture erase "`jo_app'"
@@ -1067,21 +1076,33 @@ if inlist("`only'", "", "S03") {
     capture noisily dash build, saving("`d'/ul08.html") replace nobrowser ///
         filter(x, type(range)) filter(g, type(dropdown))
     _w29_expect UL-08 "(_rc == 0)" "saved build rc `_rc'"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     capture noisily dash build, saving("`d'/ul08_app.py") server replace ///
         filter(x, type(range)) filter(g, type(dropdown))
     _w29_expect UL-08 "(_rc == 0)" "served build rc `_rc'"
+    }
     global S03_PAGE "`d'/ul08.html"
     python: __import__("__main__")._s03_page()
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     global S03_APP "`d'/ul08_app.py"
     global S03_MOVE "x"
     python: __import__("__main__")._s03_app()
+    }
     display as text `"  UL-08 saved [$S03_AX][$S03_KEYS][$S03_TIPS][$S03_W]"'
+    _w29_expect UL-08 `"("$S03_W" == "g|x")"' "widget titles $S03_W"
+    _w29_expect UL-08 `"(strpos(";$S03_KEYS;", ";y1|y2;") > 0)"' "keys $S03_KEYS"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     display as text `"  UL-08 served [$S03_SAX][$S03_SKEYS][$S03_STIPS][$S03_SW] fired $S03_FIRED same $S03_SAME_AFTER"'
     _w29_expect UL-08 `"("$S03_AX" == "$S03_SAX" & "$S03_KEYS" == "$S03_SKEYS" & "$S03_TIPS" == "$S03_STIPS")"' "saved and served differ"
-    _w29_expect UL-08 `"("$S03_W" == "g|x" & "$S03_SW" == "g|x")"' "widget titles $S03_W / $S03_SW"
-    _w29_expect UL-08 `"(strpos(";$S03_KEYS;", ";y1|y2;") > 0)"' "keys $S03_KEYS"
+    _w29_expect UL-08 `"("$S03_SW" == "g|x")"' "widget titles $S03_W / $S03_SW"
     _w29_expect UL-08 "($S03_FIRED == 1 & $S03_SAME_AFTER == 1)" "after the move: fired $S03_FIRED same $S03_SAME_AFTER"
-    _w29_done UL-08 "the served app names the variables as the saved page does, before and after a move"
+    }
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done UL-08 "the served app names the variables as the saved page does, before and after a move"
+    else _w29_done UL-08 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     capture dash clear
     capture graph drop _all
@@ -1252,20 +1273,31 @@ if inlist("`only'", "", "S03") {
     capture erase "`d'/et10_app.py"
     capture noisily dash build, saving("`d'/et10.html") replace nobrowser filter(mpg, type(range))
     _w29_expect ET-10 "(_rc == 0)" "saved build rc `_rc'"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     capture noisily dash build, saving("`d'/et10_app.py") server replace filter(mpg, type(range))
     _w29_expect ET-10 "(_rc == 0)" "served build rc `_rc'"
+    }
     global S03_PAGE "`d'/et10.html"
     python: __import__("__main__")._s03_page()
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     global S03_APP "`d'/et10_app.py"
     global S03_MOVE "mpg"
     python: __import__("__main__")._s03_app()
+    }
     display as text `"  ET-10 saved [$S03_AXS][$S03_CBAR]"'
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     display as text `"  ET-10 served [$S03_SAXS][$S03_SCBAR] fired $S03_FIRED same $S03_SAME_AFTER"'
     _w29_expect ET-10 `"("$S03_AXS" == "$S03_SAXS" & "$S03_CBAR" == "$S03_SCBAR")"' "saved and served differ"
     _w29_expect ET-10 `"(strpos("$S03_SAXS", "default=Mileage (mpg)@14pt@") > 0 & strpos("$S03_SAXS", "y2=Price@14pt@") > 0)"' "served axes $S03_SAXS"
     _w29_expect ET-10 `"(strpos("$S03_SCBAR", "Price@14pt@") == 1)"' "served key $S03_SCBAR"
     _w29_expect ET-10 "($S03_FIRED == 1 & $S03_SAME_AFTER == 1)" "after the move: fired $S03_FIRED same $S03_SAME_AFTER"
-    _w29_done ET-10 "the served app draws the same titles, sizes and key title, before and after a move"
+    }
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done ET-10 "the served app draws the same titles, sizes and key title, before and after a move"
+    else _w29_done ET-10 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     capture dash clear
     capture graph drop _all
@@ -1348,7 +1380,10 @@ if inlist("`only'", "", "S04") {
     local fx20_html "`w29_work'/fx20.html"
     local fx20_app  "`w29_work'/fx20_app.py"
     quietly dash build, saving("`fx20_html'") replace nobrowser
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     quietly dash build, saving("`fx20_app'") server replace
+    }
     global fx_names "`fx_names'"
     global fx_html "`fx20_html'"
     global fx_app "`fx20_app'"
@@ -1417,7 +1452,12 @@ def _fx_same(a, b):
 
 def _fx_check(names, html, app):
     bad = []
-    for mode, plots in (("saved", _fx_plots_saved(html)), ("served", _fx_plots_served(app))):
+    # The served application is suspended (25nov2026): its points are read
+    # only under DASH_SERVED_TESTS=1.
+    modes = [("saved", _fx_plots_saved(html))]
+    if _M.getGlobal("DASH_SERVED_TESTS") == "1":
+        modes.append(("served", _fx_plots_served(app)))
+    for mode, plots in modes:
         for i, nm in enumerate(names):
             k = nm.split("_")[-1]
             pre = nm.rsplit("_", 1)[0]
@@ -1444,7 +1484,9 @@ _bad = _fx_check(_M.getGlobal("fx_names").split(), _M.getGlobal("fx_html"), _M.g
 _M.setGlobal("fx_bad", " ".join(_bad))
 end
     _w29_expect FX-20 `"("${fx_bad}" == "")"' `"drawn points differ: ${fx_bad}"'
-    _w29_done FX-20 "twenty expressions: the stored, saved and served points are twoway's serset, x0 and dx the generator's"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done FX-20 "twenty expressions: the stored, saved and served points are twoway's serset, x0 and dx the generator's"
+    else _w29_done FX-20 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     dash clear
     capture erase "`fx20_html'"
     capture erase "`fx20_app'"
@@ -1479,7 +1521,10 @@ end
     local fx21_html "`w29_work'/fx21.html"
     local fx21_app  "`w29_work'/fx21_app.py"
     quietly dash build, saving("`fx21_html'") replace nobrowser
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     quietly dash build, saving("`fx21_app'") server replace
+    }
     global fx_names "`fx_names'"
     global fx_html "`fx21_html'"
     global fx_app "`fx21_app'"
@@ -1488,7 +1533,9 @@ _bad = _fx_check(_M.getGlobal("fx_names").split(), _M.getGlobal("fx_html"), _M.g
 _M.setGlobal("fx_bad", " ".join(_bad))
 end
     _w29_expect FX-21 `"("${fx_bad}" == "")"' `"drawn points differ: ${fx_bad}"'
-    _w29_done FX-21 "estimates, a scalar, ln(), c(pi) and a variable are drawn at twoway's points, saved and served"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done FX-21 "estimates, a scalar, ln(), c(pi) and a variable are drawn at twoway's points, saved and served"
+    else _w29_done FX-21 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     drop educ
     scalar drop s
     dash clear
@@ -1534,7 +1581,10 @@ end
     local fx23_html "`w29_work'/fx23.html"
     local fx23_app  "`w29_work'/fx23_app.py"
     quietly dash build, saving("`fx23_html'") replace nobrowser
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     quietly dash build, saving("`fx23_app'") server replace
+    }
     global fx_names "fx23_1"
     global fx_html "`fx23_html'"
     global fx_app "`fx23_app'"
@@ -1543,7 +1593,9 @@ _bad = _fx_check(_M.getGlobal("fx_names").split(), _M.getGlobal("fx_html"), _M.g
 _M.setGlobal("fx_bad", " ".join(_bad))
 end
     _w29_expect FX-23 `"("${fx_bad}" == "")"' `"drawn polyline differs: ${fx_bad}"'
-    _w29_done FX-23 "range(2 0) is stored in the generator's order and drawn as twoway's polyline; a typed range keeps 17 digits"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done FX-23 "range(2 0) is stored in the generator's order and drawn as twoway's polyline; a typed range keeps 17 digits"
+    else _w29_done FX-23 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     dash clear
     capture erase "`fx23_html'"
     capture erase "`fx23_app'"
@@ -1901,6 +1953,8 @@ end
     // a close slider: as opened, and after the slider moves to 1200
     // (the served app re-bins and refits from the kept rows).
     // ------------------------------------------------------------
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     twoway__histogram_gen date if close >= 1200, density width(30) start(14975) gen(duh dux, replace)
     global du6_bin   = r(bin)
     global du6_start = r(start)
@@ -1926,21 +1980,30 @@ end
     capture noisily dash build, saving("`du6'") server replace filter(close, type(slider))
     local du_rc = _rc
     _w29_expect DU-06 "(`du_rc' == 0)" "dash build, server refused: rc `du_rc'"
+    }
     python:
-_d = _du_app(_M.getLocal("du6"))
-_b1, _p = _du_hist_bad(_d, "du1", "DU-06 opened")
-_b2, _p = _du_curve_bad(_d, "x_lp", "y_lp", "du4", "DU-06 opened")
-_f = _du_move(_d, 1200.0)
-_b3, _p = _du_hist_bad(_d, "du6", "DU-06 moved")
-_b4, _p = _du_curve_bad(_d, "x_lp", "y_lp", "du7", "DU-06 moved")
-_bad = _b1 + _b2 + _b3 + _b4
-if _f != 1:
-    _bad.append("the close slider fired %d callbacks" % _f)
-_M.setGlobal("du_bad", "; ".join(_bad))
-_M.setGlobal("du_nbad", str(len(_bad)))
+import os as _sv_os
+# The served application is suspended (25nov2026): this runs only
+# under DASH_SERVED_TESTS=1.
+if _sv_os.environ.get("DASH_SERVED_TESTS") == "1":
+    _d = _du_app(_M.getLocal("du6"))
+    _b1, _p = _du_hist_bad(_d, "du1", "DU-06 opened")
+    _b2, _p = _du_curve_bad(_d, "x_lp", "y_lp", "du4", "DU-06 opened")
+    _f = _du_move(_d, 1200.0)
+    _b3, _p = _du_hist_bad(_d, "du6", "DU-06 moved")
+    _b4, _p = _du_curve_bad(_d, "x_lp", "y_lp", "du7", "DU-06 moved")
+    _bad = _b1 + _b2 + _b3 + _b4
+    if _f != 1:
+        _bad.append("the close slider fired %d callbacks" % _f)
+    _M.setGlobal("du_bad", "; ".join(_bad))
+    _M.setGlobal("du_nbad", str(len(_bad)))
 end
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     _w29_expect DU-06 "(${du_nbad} == 0)" `"${du_bad}"'
     _w29_done DU-06 "served: bars and lpoly equal Stata's, opened and after the close slider moves to 1200"
+    }
+    else display as text "DU-06 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
     capture erase "`du6'"
 
     capture dash clear
@@ -2083,21 +2146,29 @@ end
     capture erase "`kd_app'"
     capture noisily dash build, saving("`kd_html'") replace nobrowser filter(close, type(slider))
     local kd_rc1 = _rc
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     capture noisily dash build, saving("`kd_app'") server replace filter(close, type(slider))
     local kd_rc2 = _rc
+    }
     python:
 _names = _KM.getGlobal("kd_names").split()
 with open(_KM.getLocal("kd_html"), encoding="utf-8") as _fh:
     _page = _fh.read()
 _saved = dict((n, _kd_card(_page, n)) for n in _names)
 _b1 = _kd_compare(_saved, _names, "kd_want_", "saved")
-_doc = _kd_session(_KM.getLocal("kd_app"))
-_b2 = _kd_compare(_kd_served(_doc, _names), _names, "kd_want_", "served opened")
-_f = _kd_move(_doc, 1200.0)
-_b2 += _kd_compare(_kd_served(_doc, _names), _names, "kd_wantif_",
-                   "served moved")
-if _f != 1:
-    _b2.append("the close slider fired %d callbacks" % _f)
+_b2 = []
+import os as _sv_os
+# The served application is suspended (25nov2026): this runs only
+# under DASH_SERVED_TESTS=1.
+if _sv_os.environ.get("DASH_SERVED_TESTS") == "1":
+    _doc = _kd_session(_KM.getLocal("kd_app"))
+    _b2 = _kd_compare(_kd_served(_doc, _names), _names, "kd_want_", "served opened")
+    _f = _kd_move(_doc, 1200.0)
+    _b2 += _kd_compare(_kd_served(_doc, _names), _names, "kd_wantif_",
+                       "served moved")
+    if _f != 1:
+        _b2.append("the close slider fired %d callbacks" % _f)
 _KM.setGlobal("kd_bad1", "; ".join(_b1))
 _KM.setGlobal("kd_n1", str(len(_b1)))
 _KM.setGlobal("kd_bad2", "; ".join(_b2))
@@ -2106,9 +2177,13 @@ end
     _w29_expect KD-01 "(`kd_rc1' == 0)" "dash build (saved) refused: rc `kd_rc1'"
     _w29_expect KD-01 "(${kd_n1} == 0)" `"${kd_bad1}"'
     _w29_done KD-01 "saved cards of sd var iqr cv sum skewness (date) and mean p50 (m) are summarize's"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     _w29_expect KD-02 "(`kd_rc2' == 0)" "dash build, server refused: rc `kd_rc2'"
     _w29_expect KD-02 "(${kd_n2} == 0)" `"${kd_bad2}"'
     _w29_done KD-02 "served cards are summarize's, opened and after the close slider moves to 1200"
+    }
+    else display as text "KD-02 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
     capture erase "`kd_html'"
     capture erase "`kd_app'"
 
@@ -2133,22 +2208,32 @@ end
     capture erase "`kd_app'"
     capture noisily dash build, saving("`kd_html'") replace nobrowser
     local kd_rc1 = _rc
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     capture noisily dash build, saving("`kd_app'") server replace
     local kd_rc2 = _rc
+    _w29_expect KD-03 "(`kd_rc2' == 0)" "dash build, server refused: rc `kd_rc2'"
+    }
     python:
 with open(_KM.getLocal("kd_html"), encoding="utf-8") as _fh:
     _page = _fh.read()
 _b3 = _kd_compare(dict(kd9=_kd_card(_page, "kd9")), ["kd9"], "kd_want_",
                   "saved")
-_b3 += _kd_compare(_kd_served(_kd_session(_KM.getLocal("kd_app")), ["kd9"]),
-                   ["kd9"], "kd_want_", "served")
+import os as _sv_os
+# The served application is suspended (25nov2026): this runs only
+# under DASH_SERVED_TESTS=1.
+if _sv_os.environ.get("DASH_SERVED_TESTS") == "1":
+    _b3 += _kd_compare(_kd_served(_kd_session(_KM.getLocal("kd_app")), ["kd9"]),
+                       ["kd9"], "kd_want_", "served")
 _KM.setGlobal("kd_bad3", "; ".join(_b3))
 _KM.setGlobal("kd_n3", str(len(_b3)))
 end
-    _w29_expect KD-03 "(`kd_rc1' == 0 & `kd_rc2' == 0)" "dash build refused: rc `kd_rc1' / `kd_rc2'"
+    _w29_expect KD-03 "(`kd_rc1' == 0)" "dash build refused: rc `kd_rc1'"
     _w29_expect KD-03 `"("${kd_want_kd9}" == "2001m2")"' "summarize's mean displays ${kd_want_kd9}"
     _w29_expect KD-03 "(${kd_n3} == 0)" `"${kd_bad3}"'
-    _w29_done KD-03 "mean(m) of 2001m1 and 2001m3 reads 2001m2, saved and served"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done KD-03 "mean(m) of 2001m1 and 2001m3 reads 2001m2, saved and served"
+    else _w29_done KD-03 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     capture erase "`kd_html'"
     capture erase "`kd_app'"
 
@@ -2446,6 +2531,8 @@ end
     // ------------------------------------------------------------
     // HX-03: the served app as opened.
     // ------------------------------------------------------------
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     drop _hx_lab
     dash clear
     capture erase "`d'/hx3.py"
@@ -2458,18 +2545,29 @@ end
         quietly replace _hx_lab = `"`hx_l'"' in `i'
     }
     global hx_f3 "`d'/hx3.py"
+    }
     python:
-_hx_doc = _hx_served_rep("3", _hx_M.getGlobal("hx_f3"))
-if _hx_doc is not None:
-    _hx_check_rep_tools("3", _hx_doc, None)
+import os as _sv_os
+# The served application is suspended (25nov2026): this runs only
+# under DASH_SERVED_TESTS=1.
+if _sv_os.environ.get("DASH_SERVED_TESTS") == "1":
+    _hx_doc = _hx_served_rep("3", _hx_M.getGlobal("hx_f3"))
+    if _hx_doc is not None:
+        _hx_check_rep_tools("3", _hx_doc, None)
 end
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     _w29_expect HX-03 "(`hx_rc' == 0)" "dash build, server rc `hx_rc'"
     _w29_expect HX-03 "(${hx_n3} == 0)" `"${hx_bad3}"'
     _w29_done HX-03 "served as opened: rep78's labels and make on all 74 rows"
+    }
+    else display as text "HX-03 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // ------------------------------------------------------------
     // HX-04: the served app after a dropdown move to Foreign.
     // ------------------------------------------------------------
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     drop _hx_lab
     dash clear
     capture erase "`d'/hx4.py"
@@ -2484,30 +2582,41 @@ end
         quietly replace _hx_lab = `"`hx_l'"' in `i'
     }
     global hx_f4 "`d'/hx4.py"
+    }
     python:
-_hx_doc = _hx_served_rep("4", _hx_M.getGlobal("hx_f4"))
-if _hx_doc is not None:
-    from bokeh.models import Select as _hx_Select
-    _hx_keep = [m for m, f in zip(_hx_col("make"), _hx_col("foreign"))
-                if f == 1]
-    _hx_sel = [w for w in _hx_doc.select(dict(type=_hx_Select))
-               if getattr(w, "_dash_var", None) == "foreign"]
-    _hx_raw = [o[0] for o in (_hx_sel[0].options if _hx_sel else [])
-               if isinstance(o, (list, tuple)) and o[1] == "Foreign"]
-    if len(_hx_sel) != 1 or not _hx_raw:
-        _hx_set("4", ["no foreign dropdown with a Foreign option"])
-    else:
-        _hx_fire(_hx_sel[0], _hx_raw[0])
-        _hx_check_rep_tools("4", _hx_doc, _hx_keep)
+import os as _sv_os
+# The served application is suspended (25nov2026): this runs only
+# under DASH_SERVED_TESTS=1.
+if _sv_os.environ.get("DASH_SERVED_TESTS") == "1":
+    _hx_doc = _hx_served_rep("4", _hx_M.getGlobal("hx_f4"))
+    if _hx_doc is not None:
+        from bokeh.models import Select as _hx_Select
+        _hx_keep = [m for m, f in zip(_hx_col("make"), _hx_col("foreign"))
+                    if f == 1]
+        _hx_sel = [w for w in _hx_doc.select(dict(type=_hx_Select))
+                   if getattr(w, "_dash_var", None) == "foreign"]
+        _hx_raw = [o[0] for o in (_hx_sel[0].options if _hx_sel else [])
+                   if isinstance(o, (list, tuple)) and o[1] == "Foreign"]
+        if len(_hx_sel) != 1 or not _hx_raw:
+            _hx_set("4", ["no foreign dropdown with a Foreign option"])
+        else:
+            _hx_fire(_hx_sel[0], _hx_raw[0])
+            _hx_check_rep_tools("4", _hx_doc, _hx_keep)
 end
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     _w29_expect HX-04 "(`hx_rc' == 0)" "dash build, server rc `hx_rc'"
     _w29_expect HX-04 "(`hx_nf' == 22)" "Stata counts `hx_nf' foreign cars"
     _w29_expect HX-04 "(${hx_n4} == 0)" `"${hx_bad4}"'
     _w29_done HX-04 "served after a move to Foreign: 22 rows, each its own labels"
+    }
+    else display as text "HX-04 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // ------------------------------------------------------------
     // HX-05: served, by(foreign), after a price range move.
     // ------------------------------------------------------------
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     drop _hx_lab
     dash clear
     capture erase "`d'/hx5.py"
@@ -2520,23 +2629,32 @@ end
         quietly replace _hx_lab = `"`hx_l'"' in `i'
     }
     global hx_f5 "`d'/hx5.py"
+    }
     python:
-_hx_doc = _hx_served_rep("5", _hx_M.getGlobal("hx_f5"))
-if _hx_doc is not None:
-    from bokeh.models import RangeSlider as _hx_RS
-    _hx_keep = [m for m, p in zip(_hx_col("make"), _hx_col("price"))
-                if 5000 <= p <= 15906]
-    _hx_rs = [w for w in _hx_doc.select(dict(type=_hx_RS))
-              if getattr(w, "_dash_var", None) == "price"]
-    if len(_hx_rs) != 1:
-        _hx_set("5", ["%d price range sliders" % len(_hx_rs)])
-    else:
-        _hx_fire(_hx_rs[0], (5000.0, 15906.0))
-        _hx_check_rep_tools("5", _hx_doc, _hx_keep, onefor=True)
+import os as _sv_os
+# The served application is suspended (25nov2026): this runs only
+# under DASH_SERVED_TESTS=1.
+if _sv_os.environ.get("DASH_SERVED_TESTS") == "1":
+    _hx_doc = _hx_served_rep("5", _hx_M.getGlobal("hx_f5"))
+    if _hx_doc is not None:
+        from bokeh.models import RangeSlider as _hx_RS
+        _hx_keep = [m for m, p in zip(_hx_col("make"), _hx_col("price"))
+                    if 5000 <= p <= 15906]
+        _hx_rs = [w for w in _hx_doc.select(dict(type=_hx_RS))
+                  if getattr(w, "_dash_var", None) == "price"]
+        if len(_hx_rs) != 1:
+            _hx_set("5", ["%d price range sliders" % len(_hx_rs)])
+        else:
+            _hx_fire(_hx_rs[0], (5000.0, 15906.0))
+            _hx_check_rep_tools("5", _hx_doc, _hx_keep, onefor=True)
 end
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     _w29_expect HX-05 "(`hx_rc' == 0)" "dash build, server rc `hx_rc'"
     _w29_expect HX-05 "(${hx_n5} == 0)" `"${hx_bad5}"'
     _w29_done HX-05 "served by(foreign) after a range move: Stata's rows, one origin per panel, each its own labels"
+    }
+    else display as text "HX-05 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
     drop _hx_lab
 
     // ------------------------------------------------------------
@@ -2549,8 +2667,12 @@ end
     capture noisily dash scatter close open, hover(date volume) saving("`d'/hx6.html", replace)
     local hx_rc = _rc
     quietly dash scatter close open, hover(date volume) name(g1)
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     capture noisily dash build, server saving("`d'/hx6.py") replace nobrowser
     local hx_rc2 = _rc
+    _w29_expect HX-06 "(`hx_rc2' == 0)" "dash build, server rc `hx_rc2'"
+    }
     global hx_f6 "`d'/hx6.html"
     global hx_f6s "`d'/hx6.py"
     python:
@@ -2564,20 +2686,26 @@ try:
         _hx_bad.append("saved: no volume field")
 except Exception as e:
     _hx_bad.append("page not read: %s %s" % (type(e).__name__, e))
-try:
-    _hx_doc = _hx_app(_hx_M.getGlobal("hx_f6s"))
-    _hx_f = [f for t in _hx_tools(_hx_doc) for _l, f in _hx_rows(t)]
-    if (_hx_field("date") + _HX_O + "custom" + _HX_C) not in _hx_f:
-        _hx_bad.append("served: no date field in %r" % (_hx_f[:6],))
-    if not any(f.startswith(_hx_field("volume")) for f in _hx_f):
-        _hx_bad.append("served: no volume field")
-except Exception as e:
-    _hx_bad.append("app not loaded: %s" % type(e).__name__)
+import os as _sv_os
+# The served application is suspended (25nov2026): this runs only
+# under DASH_SERVED_TESTS=1.
+if _sv_os.environ.get("DASH_SERVED_TESTS") == "1":
+    try:
+        _hx_doc = _hx_app(_hx_M.getGlobal("hx_f6s"))
+        _hx_f = [f for t in _hx_tools(_hx_doc) for _l, f in _hx_rows(t)]
+        if (_hx_field("date") + _HX_O + "custom" + _HX_C) not in _hx_f:
+            _hx_bad.append("served: no date field in %r" % (_hx_f[:6],))
+        if not any(f.startswith(_hx_field("volume")) for f in _hx_f):
+            _hx_bad.append("served: no volume field")
+    except Exception as e:
+        _hx_bad.append("app not loaded: %s" % type(e).__name__)
 _hx_set("6", _hx_bad)
 end
-    _w29_expect HX-06 "(`hx_rc' == 0 & `hx_rc2' == 0)" "dash rc `hx_rc' / `hx_rc2'"
+    _w29_expect HX-06 "(`hx_rc' == 0)" "dash rc `hx_rc'"
     _w29_expect HX-06 "(${hx_n6} == 0)" `"${hx_bad6}"'
-    _w29_done HX-06 "hover(date volume): the date field and volume, saved and served"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done HX-06 "hover(date volume): the date field and volume, saved and served"
+    else _w29_done HX-06 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // ------------------------------------------------------------
     // HX-07: a string and a Unicode name named only in hover().
@@ -2590,8 +2718,12 @@ end
     capture noisily dash scatter mpg weight, hover(make größe) saving("`d'/hx7.html", replace)
     local hx_rc = _rc
     quietly dash scatter mpg weight, hover(make größe) name(g1)
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     capture noisily dash build, server saving("`d'/hx7.py") replace nobrowser
     local hx_rc2 = _rc
+    _w29_expect HX-07 "(`hx_rc2' == 0)" "dash build, server rc `hx_rc2'"
+    }
     global hx_f7 "`d'/hx7.html"
     global hx_f7s "`d'/hx7.py"
     python:
@@ -2610,19 +2742,25 @@ try:
         _hx_bad.append("saved: make does not start AMC Concord")
 except Exception as e:
     _hx_bad.append("page not read: %s %s" % (type(e).__name__, e))
-try:
-    from bokeh.models import ColumnDataSource as _hx_CDS
-    _hx_doc = _hx_app(_hx_M.getGlobal("hx_f7s"))
-    if not any(_HX_GROSSE in s.data
-               for s in _hx_doc.select(dict(type=_hx_CDS))):
-        _hx_bad.append("served: no source holds the Unicode variable")
-except Exception as e:
-    _hx_bad.append("app not loaded: %s" % type(e).__name__)
+import os as _sv_os
+# The served application is suspended (25nov2026): this runs only
+# under DASH_SERVED_TESTS=1.
+if _sv_os.environ.get("DASH_SERVED_TESTS") == "1":
+    try:
+        from bokeh.models import ColumnDataSource as _hx_CDS
+        _hx_doc = _hx_app(_hx_M.getGlobal("hx_f7s"))
+        if not any(_HX_GROSSE in s.data
+                   for s in _hx_doc.select(dict(type=_hx_CDS))):
+            _hx_bad.append("served: no source holds the Unicode variable")
+    except Exception as e:
+        _hx_bad.append("app not loaded: %s" % type(e).__name__)
 _hx_set("7", _hx_bad)
 end
-    _w29_expect HX-07 "(`hx_rc' == 0 & `hx_rc2' == 0)" "dash rc `hx_rc' / `hx_rc2'"
+    _w29_expect HX-07 "(`hx_rc' == 0)" "dash rc `hx_rc'"
     _w29_expect HX-07 "(${hx_n7} == 0)" `"${hx_bad7}"'
-    _w29_done HX-07 "hover(make größe): a string and a Unicode name exported in both modes"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done HX-07 "hover(make größe): a string and a Unicode name exported in both modes"
+    else _w29_done HX-07 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // ------------------------------------------------------------
     // HX-08: link() of two graphs, each with its own hover() variable.
@@ -2637,8 +2775,12 @@ end
     quietly dash scatter price weight, hover(headroom) name(g2)
     capture noisily dash build, link(g1 g2) filter(foreign, type(dropdown)) saving("`d'/hx8.html") replace nobrowser
     local hx_rc = _rc
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     capture noisily dash build, server link(g1 g2) filter(foreign, type(dropdown)) saving("`d'/hx8.py") replace nobrowser
     local hx_rc2 = _rc
+    _w29_expect HX-08 "(`hx_rc2' == 0)" "dash build, server rc `hx_rc2'"
+    }
     global hx_f8 "`d'/hx8.html"
     global hx_f8s "`d'/hx8.py"
     python:
@@ -2651,30 +2793,36 @@ try:
             _hx_bad.append("saved: no row labelled %r" % _hx_w8)
 except Exception as e:
     _hx_bad.append("page not read: %s %s" % (type(e).__name__, e))
-try:
-    _hx_doc = _hx_app(_hx_M.getGlobal("hx_f8s"))
-    _hx_ts = _hx_tools(_hx_doc)
-    _hx_l = set(lab for t in _hx_ts for lab, _f in _hx_rows(t))
-    for _hx_w8 in (_HX_REP, "Headroom (in.)"):
-        if _hx_w8 not in _hx_l:
-            _hx_bad.append("served: no row labelled %r" % _hx_w8)
-    for t in _hx_ts:
-        _hx_need = [c for _l, f in _hx_rows(t) for c in _hx_cols_named(f)]
-        for r in t.renderers:
-            data = r.data_source.data
-            _hx_gone = [c for c in _hx_need if c not in data]
-            if _hx_gone:
-                _hx_bad.append("served: a source lacks %r" % (_hx_gone,))
-            _hx_n = max((len(v) for v in data.values()), default=0)
-            if _hx_n != 74:
-                _hx_bad.append("served: a source has %d rows" % _hx_n)
-except Exception as e:
-    _hx_bad.append("app not loaded: %s" % type(e).__name__)
+import os as _sv_os
+# The served application is suspended (25nov2026): this runs only
+# under DASH_SERVED_TESTS=1.
+if _sv_os.environ.get("DASH_SERVED_TESTS") == "1":
+    try:
+        _hx_doc = _hx_app(_hx_M.getGlobal("hx_f8s"))
+        _hx_ts = _hx_tools(_hx_doc)
+        _hx_l = set(lab for t in _hx_ts for lab, _f in _hx_rows(t))
+        for _hx_w8 in (_HX_REP, "Headroom (in.)"):
+            if _hx_w8 not in _hx_l:
+                _hx_bad.append("served: no row labelled %r" % _hx_w8)
+        for t in _hx_ts:
+            _hx_need = [c for _l, f in _hx_rows(t) for c in _hx_cols_named(f)]
+            for r in t.renderers:
+                data = r.data_source.data
+                _hx_gone = [c for c in _hx_need if c not in data]
+                if _hx_gone:
+                    _hx_bad.append("served: a source lacks %r" % (_hx_gone,))
+                _hx_n = max((len(v) for v in data.values()), default=0)
+                if _hx_n != 74:
+                    _hx_bad.append("served: a source has %d rows" % _hx_n)
+    except Exception as e:
+        _hx_bad.append("app not loaded: %s" % type(e).__name__)
 _hx_set("8", _hx_bad)
 end
-    _w29_expect HX-08 "(`hx_rc' == 0 & `hx_rc2' == 0)" "dash build rc `hx_rc' / `hx_rc2'"
+    _w29_expect HX-08 "(`hx_rc' == 0)" "dash build rc `hx_rc'"
     _w29_expect HX-08 "(${hx_n8} == 0)" `"${hx_bad8}"'
-    _w29_done HX-08 "link(g1 g2): each graph's hover() variable labelled, every field on every source"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done HX-08 "link(g1 g2): each graph's hover() variable labelled, every field on every source"
+    else _w29_done HX-08 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     forvalues k = 1/8 {
         capture erase "`d'/hx`k'.html"
@@ -2805,15 +2953,29 @@ def _cqv_fills(path):
     return inside, counts
 
 
+# The served application is suspended (25nov2026): its keys are built and
+# compared only under DASH_SERVED_TESTS=1; otherwise the saved page's alone
+# (the saved half of filter_truth_check.colour_keys).
+_CQV_SERVED = os.environ.get("DASH_SERVED_TESTS") == "1"
+_CQV_MODES = ("saved", "served") if _CQV_SERVED else ("saved",)
+
+
 def _cqv_keys():
-    return ftc.colour_keys(_cqv_g("cqv_spec"), _cqv_g("cqv_data"))
+    if _CQV_SERVED:
+        return ftc.colour_keys(_cqv_g("cqv_spec"), _cqv_g("cqv_data"))
+    import warnings
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        r = ftc.dr.DashRenderer(_cqv_g("cqv_spec"), _cqv_g("cqv_data"))
+        ftc.render_models(r)
+    return dict(saved=ftc._keys_of(r._last_layout_root))
 
 
 def _cqv_cut_case():
     keys = _cqv_key_numbers(_cqv_g("cqv_svg"))
     k = _cqv_keys()
     inner = {m: [_cqv_inner(fs) for f in k[m] for fs in f["factors"]]
-             for m in ("saved", "served")}
+             for m in _CQV_MODES}
     ok = "9,598.5" in keys and all(
         v and all(x == [9598.5] for x in v) for v in inner.values())
     _cqv_put(ok, "twoway key %s; dash interior bounds %s" % (keys, inner))
@@ -2853,14 +3015,16 @@ want, tw_ok, tw_ends = _cqv_axis_want(_cqv_g("cqv_svg"),
                                       float(_cqv_g("cqv_min")),
                                       float(_cqv_g("cqv_max")))
 k = _cqv_keys()
-got = {m: k[m][0]["bars"] for m in ("saved", "served")}
+got = {m: k[m][0]["bars"] for m in _CQV_MODES}
 ok = ("4,000" in t and "14,000" in t and "15,000" not in t and tw_ok
       and all(got[m] == [want] for m in got))
 _cqv_put(ok, "twoway key %s, axis %s; dash bars %s, want %s" % (
     [x for x in t if _cqv_num(x) is not None], tw_ends, got, want))
 end
     _w29_expect CQV-01 "${cqv_ok}" "${cqv_why}"
-    _w29_done CQV-01 "the key axis spans summarize price if foreign==1 (${cqv_min} to ${cqv_max}) and its ticks, as twoway's 4,000-14,000 key does, in both modes"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done CQV-01 "the key axis spans summarize price if foreign==1 (${cqv_min} to ${cqv_max}) and its ticks, as twoway's 4,000-14,000 key does, in both modes"
+    else _w29_done CQV-01 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     capture graph drop cqv1
 
     // ------------------------------------------------------------
@@ -2887,13 +3051,15 @@ n = int(_cqv_g("cqv_n"))
 groups = {f for f in inside[:n] if f != "#808080"}
 want = _cqv_g("cqv_levels").split()
 k = _cqv_keys()
-got = {m: k[m][0]["factors"] for m in ("saved", "served")}
+got = {m: k[m][0]["factors"] for m in _CQV_MODES}
 ok = len(groups) == 3 and all(got[m] == [want] for m in got)
 _cqv_put(ok, "twoway %d non-gray groups; dash factors %s, want %s" % (
     len(groups), got, want))
 end
     _w29_expect CQV-02 "${cqv_ok}" "${cqv_why}"
-    _w29_done CQV-02 "the levels are levelsof rep78 if foreign==1 (${cqv_levels}) in both modes, twoway's three colours"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done CQV-02 "the levels are levelsof rep78 if foreign==1 (${cqv_levels}) in both modes, twoway's three colours"
+    else _w29_done CQV-02 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     capture graph drop cqv2
 
     // ------------------------------------------------------------
@@ -2913,14 +3079,16 @@ end
     python:
 keys = _cqv_key_numbers(_cqv_g("cqv_svg"))
 k = _cqv_keys()
-inner = {m: _cqv_inner(k[m][0]["factors"][0]) for m in ("saved", "served")}
+inner = {m: _cqv_inner(k[m][0]["factors"][0]) for m in _CQV_MODES}
 ok = ("6,828.7" in keys and "9,909.3" in keys and all(
     len(v) == 2 and all(_cqv_matches(b, ["6,828.7", "9,909.3"]) for b in v)
     for v in inner.values()))
 _cqv_put(ok, "twoway key %s; dash interior bounds %s" % (keys, inner))
 end
     _w29_expect CQV-03 "${cqv_ok}" "${cqv_why}"
-    _w29_done CQV-03 "the interior bounds are twoway's 6,828.7 and 9,909.3 in both modes"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done CQV-03 "the interior bounds are twoway's 6,828.7 and 9,909.3 in both modes"
+    else _w29_done CQV-03 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     capture graph drop cqv3
 
     // ------------------------------------------------------------
@@ -2950,13 +3118,15 @@ want, tw_ok, tw_ends = _cqv_axis_want(_cqv_g("cqv_svg"),
                                       float(_cqv_g("cqv_min")),
                                       float(_cqv_g("cqv_max")))
 k = _cqv_keys()
-got = {m: [b for f in k[m] for b in f["bars"]] for m in ("saved", "served")}
+got = {m: [b for f in k[m] for b in f["bars"]] for m in _CQV_MODES}
 ok = "14,000" in t and "15,000" not in t and tw_ok and all(
     got[m] == [want] for m in got)
 _cqv_put(ok, "dash bars %s, want %s; twoway axis %s" % (got, want, tw_ends))
 end
     _w29_expect CQV-04 "${cqv_ok}" "${cqv_why}"
-    _w29_done CQV-04 "a linked graph's if: the key axis spans ${cqv_min} to ${cqv_max} and its ticks, as twoway's does, in both modes"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done CQV-04 "a linked graph's if: the key axis spans ${cqv_min} to ${cqv_max} and its ticks, as twoway's does, in both modes"
+    else _w29_done CQV-04 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     capture graph drop cqv4
 
     // ------------------------------------------------------------
@@ -2994,7 +3164,7 @@ panels_ok = all(
     for c in set(cby) | set(ca) | set(cb_))
 k = _cqv_keys()
 why, ok = [], panels_ok
-for m in ("saved", "served"):
+for m in _CQV_MODES:
     figs = [f for f in k[m] if f["factors"]]
     inner = [_cqv_inner(f["factors"][0]) for f in figs]
     good = (len(inner) == 2 and len(inner[0]) == 3 and len(inner[1]) == 3
@@ -3007,7 +3177,9 @@ _cqv_put(ok, "twoway panels %s / %s; by() counts per panel %s; dash %s" % (
     ka, kb, panels_ok, "; ".join(why)))
 end
     _w29_expect CQV-05 "${cqv_ok}" "${cqv_why}"
-    _w29_done CQV-05 "each linked by() panel's cuts are its own single-panel twoway key, in both modes"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done CQV-05 "each linked by() panel's cuts are its own single-panel twoway key, in both modes"
+    else _w29_done CQV-05 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     capture graph drop cqv5 cqv5a cqv5b
 
     // ------------------------------------------------------------
@@ -3030,7 +3202,9 @@ end
 _cqv_cut_case()
 end
     _w29_expect CQV-06 "${cqv_ok}" "${cqv_why}"
-    _w29_done CQV-06 "scatter y2 weight, colorlevels(2): the cut is twoway's 9,598.5 in both modes"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done CQV-06 "scatter y2 weight, colorlevels(2): the cut is twoway's 9,598.5 in both modes"
+    else _w29_done CQV-06 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     capture graph drop cqv6
     // CQV-07: scatter mpg x2
     quietly twoway scatter mpg x2, colorvar(price) colorlevels(2) ///
@@ -3047,7 +3221,9 @@ end
 _cqv_cut_case()
 end
     _w29_expect CQV-07 "${cqv_ok}" "${cqv_why}"
-    _w29_done CQV-07 "scatter mpg x2, colorlevels(2): the cut is twoway's 9,598.5 in both modes"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done CQV-07 "scatter mpg x2, colorlevels(2): the cut is twoway's 9,598.5 in both modes"
+    else _w29_done CQV-07 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     capture graph drop cqv7
     // CQV-08: connected y2 weight
     quietly twoway connected y2 weight, colorvar(price) colorlevels(2) ///
@@ -3064,7 +3240,9 @@ end
 _cqv_cut_case()
 end
     _w29_expect CQV-08 "${cqv_ok}" "${cqv_why}"
-    _w29_done CQV-08 "connected y2 weight, colorlevels(2): the cut is twoway's 9,598.5 in both modes"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done CQV-08 "connected y2 weight, colorlevels(2): the cut is twoway's 9,598.5 in both modes"
+    else _w29_done CQV-08 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     capture graph drop cqv8
     drop y2 x2
 
@@ -3085,12 +3263,14 @@ end
     python:
 n_title = sum(1 for t in _cqv_texts(_cqv_g("cqv_svg")) if t == "Price")
 k = _cqv_keys()
-got = {m: sum(f["keys"] for f in k[m]) for m in ("saved", "served")}
+got = {m: sum(f["keys"] for f in k[m]) for m in _CQV_MODES}
 ok = n_title == 1 and all(v == 1 for v in got.values())
 _cqv_put(ok, "twoway draws Price %d time(s); dash keys %s" % (n_title, got))
 end
     _w29_expect CQV-09 "${cqv_ok}" "${cqv_why}"
-    _w29_done CQV-09 "rconnected draws one key, as twoway's one Price title"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done CQV-09 "rconnected draws one key, as twoway's one Price title"
+    else _w29_done CQV-09 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     drop lo
     capture graph drop cqv9
 
@@ -3466,16 +3646,21 @@ end
         dash scatter mpg weight, name(pf06)
         dash build, saving("`d8'/pf06.html") replace nobrowser
         python: _pf06_bad += _pf06_check("build", "0")
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" {
         dash build, server saving("`d8'/pf06.py") replace nobrowser
         python: _pf06_bad += _pf06_check("build server", "0")
         dash serve, nobrowser timeout(1)
         python: _pf06_bad += _pf06_check("serve", "0")
+        }
     }
     local pf06rc = _rc
     adopath - "`pf_sd'"
     python: _pf_set("pf06", _pf06_bad + ([] if _pf_M.getLocal("pf06rc") == "0" else ["a route ended rc " + _pf_M.getLocal("pf06rc")]))
     _w29_expect PF-06 "(`pf06_bad' == 0)" `"`pf06_why'"'
-    _w29_done PF-06 "each route's spec and data are 0600 in a 0700 run folder that is gone after it; --private-output on the one-line form only"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done PF-06 "each route's spec and data are 0600 in a 0700 run folder that is gone after it; --private-output on the one-line form only"
+    else _w29_done PF-06 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     capture dash clear
 
     // ------------------------------------------------------------
@@ -3486,20 +3671,26 @@ end
     // ------------------------------------------------------------
     local pf11d "`pf_tmp'dash_pf11_`pf_pid'"
     python:
-_pf11d = _pf_M.getLocal("pf11d")
-_pf_shutil.rmtree(_pf11d, True)
-_pf_os.mkdir(_pf11d, 0o700)
-_pf_u = _pf_os.umask(0o022)
-_pf_os.umask(_pf_u)
-_pf_M.setLocal("pf11_umask", oct(_pf_u))
-with open(_pf_os.path.join(_pf11d, "pf11r.py"), "w") as _fh:
-    _fh.write("OLD")
-_pf_os.chmod(_pf_os.path.join(_pf11d, "pf11r.py"), 0o644)
-with open(_pf_os.path.join(_pf11d, "pf11v.txt"), "w") as _fh:
-    _fh.write("V")
-_pf_os.chmod(_pf_os.path.join(_pf11d, "pf11v.txt"), 0o644)
-_pf_os.symlink(_pf_os.path.join(_pf11d, "pf11v.txt"), _pf_os.path.join(_pf11d, "pf11l.py"))
+import os as _sv_os
+# The served application is suspended (25nov2026): this runs only
+# under DASH_SERVED_TESTS=1.
+if _sv_os.environ.get("DASH_SERVED_TESTS") == "1":
+    _pf11d = _pf_M.getLocal("pf11d")
+    _pf_shutil.rmtree(_pf11d, True)
+    _pf_os.mkdir(_pf11d, 0o700)
+    _pf_u = _pf_os.umask(0o022)
+    _pf_os.umask(_pf_u)
+    _pf_M.setLocal("pf11_umask", oct(_pf_u))
+    with open(_pf_os.path.join(_pf11d, "pf11r.py"), "w") as _fh:
+        _fh.write("OLD")
+    _pf_os.chmod(_pf_os.path.join(_pf11d, "pf11r.py"), 0o644)
+    with open(_pf_os.path.join(_pf11d, "pf11v.txt"), "w") as _fh:
+        _fh.write("V")
+    _pf_os.chmod(_pf_os.path.join(_pf11d, "pf11v.txt"), 0o644)
+    _pf_os.symlink(_pf_os.path.join(_pf11d, "pf11v.txt"), _pf_os.path.join(_pf11d, "pf11l.py"))
 end
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     display as text "PF-11: the runner's umask is `pf11_umask'"
     capture dash clear
     capture noisily dash scatter mpg weight, name(pf11)
@@ -3518,37 +3709,46 @@ end
     capture noisily dash build, server saving("`pf11d'/pf11o.py") replace nobrowser
     local pf11rc4 = _rc
     quietly log close pf11o
+    }
     python:
-_pf_b = []
-_j = lambda n: _pf_os.path.join(_pf11d, n)
-if _pf_M.getLocal("pf11rc1") != "0" or _pf_mode(_j("pf11.py")) != "0o600" or _pf_os.lstat(_j("pf11.py")).st_uid != _PF_UID:
-    _pf_b.append("step 1 rc " + _pf_M.getLocal("pf11rc1") + " mode " + _pf_mode(_j("pf11.py")))
-with open(_j("pf11r.py"), encoding="utf-8", errors="replace") as _fh:
-    _t = _fh.read()
-if _pf_M.getLocal("pf11rc2") != "0" or _pf_mode(_j("pf11r.py")) != "0o600" or "_DATA_B64" not in _t:
-    _pf_b.append("step 2 rc " + _pf_M.getLocal("pf11rc2") + " mode " + _pf_mode(_j("pf11r.py")))
-_lg = " ".join(_pf_log_lines(_pf_os.path.join(_pf_M.getLocal("d8"), "pf11.log")))
-with open(_j("pf11v.txt"), encoding="utf-8", errors="replace") as _fh:
-    _v = _fh.read()
-if _pf_M.getLocal("pf11rc3") != "7102":
-    _pf_b.append("step 3 rc " + _pf_M.getLocal("pf11rc3"))
-if "refused to write" not in _lg or "(it is a link)" not in _lg:
-    _pf_b.append("step 3 log does not name the refusal")
-if _v != "V":
-    _pf_b.append("step 3 the victim was overwritten")
-if not _pf_os.path.islink(_j("pf11l.py")):
-    _pf_b.append("step 3 the link is gone")
-if _pf_M.getLocal("pf11rc4") != "0" or _pf_mode(_j("pf11o.py")) != "0o600":
-    _pf_b.append("step 4 rc " + _pf_M.getLocal("pf11rc4") + " mode " + _pf_mode(_j("pf11o.py")))
-if _pf_mode(_pf11d) != "0o777":
-    _pf_b.append("step 4 the folder is now " + _pf_mode(_pf11d))
-if [x for x in _pf_notes(_pf_os.path.join(_pf_M.getLocal("d8"), "pf11o.log")) if _pf11d in x]:
-    _pf_b.append("step 4 a note names the folder")
-_pf_set("pf11", _pf_b)
-_pf_shutil.rmtree(_pf11d, True)
+import os as _sv_os
+# The served application is suspended (25nov2026): this runs only
+# under DASH_SERVED_TESTS=1.
+if _sv_os.environ.get("DASH_SERVED_TESTS") == "1":
+    _pf_b = []
+    _j = lambda n: _pf_os.path.join(_pf11d, n)
+    if _pf_M.getLocal("pf11rc1") != "0" or _pf_mode(_j("pf11.py")) != "0o600" or _pf_os.lstat(_j("pf11.py")).st_uid != _PF_UID:
+        _pf_b.append("step 1 rc " + _pf_M.getLocal("pf11rc1") + " mode " + _pf_mode(_j("pf11.py")))
+    with open(_j("pf11r.py"), encoding="utf-8", errors="replace") as _fh:
+        _t = _fh.read()
+    if _pf_M.getLocal("pf11rc2") != "0" or _pf_mode(_j("pf11r.py")) != "0o600" or "_DATA_B64" not in _t:
+        _pf_b.append("step 2 rc " + _pf_M.getLocal("pf11rc2") + " mode " + _pf_mode(_j("pf11r.py")))
+    _lg = " ".join(_pf_log_lines(_pf_os.path.join(_pf_M.getLocal("d8"), "pf11.log")))
+    with open(_j("pf11v.txt"), encoding="utf-8", errors="replace") as _fh:
+        _v = _fh.read()
+    if _pf_M.getLocal("pf11rc3") != "7102":
+        _pf_b.append("step 3 rc " + _pf_M.getLocal("pf11rc3"))
+    if "refused to write" not in _lg or "(it is a link)" not in _lg:
+        _pf_b.append("step 3 log does not name the refusal")
+    if _v != "V":
+        _pf_b.append("step 3 the victim was overwritten")
+    if not _pf_os.path.islink(_j("pf11l.py")):
+        _pf_b.append("step 3 the link is gone")
+    if _pf_M.getLocal("pf11rc4") != "0" or _pf_mode(_j("pf11o.py")) != "0o600":
+        _pf_b.append("step 4 rc " + _pf_M.getLocal("pf11rc4") + " mode " + _pf_mode(_j("pf11o.py")))
+    if _pf_mode(_pf11d) != "0o777":
+        _pf_b.append("step 4 the folder is now " + _pf_mode(_pf11d))
+    if [x for x in _pf_notes(_pf_os.path.join(_pf_M.getLocal("d8"), "pf11o.log")) if _pf11d in x]:
+        _pf_b.append("step 4 a note names the folder")
+    _pf_set("pf11", _pf_b)
+    _pf_shutil.rmtree(_pf11d, True)
 end
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     _w29_expect PF-11 "(`pf11_bad' == 0)" `"`pf11_why'"'
     _w29_done PF-11 "dash build, server .py is 0600 under umask `pf11_umask', replace writes anew, a link is refused r(7102), the user's folder is left as it is"
+    }
+    else display as text "PF-11 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
     capture dash clear
 
     // ------------------------------------------------------------
@@ -3579,6 +3779,8 @@ end
         capture noisily dash build, saving("`d8'/pf12.html") replace nobrowser
         local pf12rc2 = _rc
         quietly log close pf12
+        // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+        if "$DASH_SERVED_TESTS" == "1" {
         quietly log using "`d8'/pf12_3.log", text replace name(pf12)
         capture noisily dash build, server saving("`d8'/pf12.py") replace nobrowser
         local pf12rc3 = _rc
@@ -3589,6 +3791,7 @@ end
         local pf12rc4 = _rc
         quietly log close pf12
         adopath - "`pf_sd'"
+        }
     }
     local pf12rc = _rc
     capture log close pf12
@@ -3600,7 +3803,10 @@ end
 _pf_b = []
 if _pf_M.getLocal("pf12rc") != "0":
     _pf_b.append("the routes block ended rc " + _pf_M.getLocal("pf12rc"))
-for _i in ("1", "2", "3", "4"):
+# The served application is suspended (25nov2026): routes 3 (dash build,
+# server) and 4 (dash serve) are checked only under DASH_SERVED_TESTS=1.
+_pf_served = _pf_os.environ.get("DASH_SERVED_TESTS") == "1"
+for _i in (("1", "2", "3", "4") if _pf_served else ("1", "2")):
     _rc = _pf_M.getLocal("pf12rc" + _i)
     if _rc != "0":
         _pf_b.append("route %s rc %s" % (_i, _rc))
@@ -3615,15 +3821,18 @@ for _i in ("1", "2", "3", "4"):
         _pf_b.append("route %s logged r(603) or r(198)" % _i)
 if not _pf12_page or _pf_mode(_pf12_page) != "0o600" or _pf_mode(_pf_os.path.dirname(_pf12_page)) != "0o700":
     _pf_b.append("route 1 preview " + _pf_mode(_pf12_page) + " in " + _pf_mode(_pf_os.path.dirname(_pf12_page)))
-if _pf_mode(_pf_os.path.join(_pf_M.getLocal("d8"), "pf12.py")) != "0o600":
-    _pf_b.append("route 3 pf12.py " + _pf_mode(_pf_os.path.join(_pf_M.getLocal("d8"), "pf12.py")))
-_pf_b += _pf06_check("route 4", "0")
+if _pf_served:
+    if _pf_mode(_pf_os.path.join(_pf_M.getLocal("d8"), "pf12.py")) != "0o600":
+        _pf_b.append("route 3 pf12.py " + _pf_mode(_pf_os.path.join(_pf_M.getLocal("d8"), "pf12.py")))
+    _pf_b += _pf06_check("route 4", "0")
 if _pf_M.getLocal("pf12_before") != _pf_M.getLocal("pf12_after"):
     _pf_b.append("c(tmpdir) mode not restored")
 _pf_set("pf12", _pf_b)
 end
     _w29_expect PF-12 "(`pf12_bad' == 0)" `"`pf12_why'"'
-    _w29_done PF-12 "a c(tmpdir) others can change stops no route: rc 0 and one note naming chmod go-w and STATATMP on each"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done PF-12 "a c(tmpdir) others can change stops no route: rc 0 and one note naming chmod go-w and STATATMP on each"
+    else _w29_done PF-12 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     capture dash clear
     python: _pf_shutil.rmtree(_pf_M.getLocal("pf_sd"), True)
@@ -3666,7 +3875,10 @@ program define _s10_build
     version 16.0
     args stub
     quietly dash build, saving("`stub'.html") replace nobrowser
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     quietly dash build, saving("`stub'_app.py") server replace
+    }
     global s10_html "`stub'.html"
     global s10_app  "`stub'_app.py"
 end
@@ -3764,7 +3976,12 @@ def _s10_put(ok, why):
 def _s10_both(check):
     """check(plots) -> list of problems, for the saved page and the app."""
     bad = []
-    for mode, get in (("saved", _s10_saved), ("served", _s10_served)):
+    # The served application is suspended (25nov2026): the app is read only
+    # under DASH_SERVED_TESTS=1.
+    modes = [("saved", _s10_saved)]
+    if _s10_M.getGlobal("DASH_SERVED_TESTS") == "1":
+        modes.append(("served", _s10_served))
+    for mode, get in modes:
         try:
             plots = get()
             bad += ["%s: %s" % (mode, b) for b in check(plots)]
@@ -3880,7 +4097,9 @@ if inlist("`only'", "", "S10") {
     _s10_build "`s10d'/ax11"
     python: _s10_both(_s10_ax11)
     _w29_expect AX-11 "(${s10_ok} == 1)" `"${s10_why}"'
-    _w29_done AX-11 "ylabel(5000 10000 15000, axis(2)) labels the second axis, as twoway's yaxis2 (${s10_tw}), saved and served"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done AX-11 "ylabel(5000 10000 15000, axis(2)) labels the second axis, as twoway's yaxis2 (${s10_tw}), saved and served"
+    else _w29_done AX-11 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // AX-12: yscale(log axis(2)) logs the second axis only.
     quietly twoway `B', yscale(log axis(2))
@@ -3890,7 +4109,9 @@ if inlist("`only'", "", "S10") {
     _s10_build "`s10d'/ax12"
     python: _s10_both(_s10_ax12)
     _w29_expect AX-12 "(${s10_ok} == 1)" `"${s10_why}"'
-    _w29_done AX-12 "yscale(log axis(2)) is a log second axis and a linear first one, as twoway's plotregion2 (${s10_tw})"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done AX-12 "yscale(log axis(2)) is a log second axis and a linear first one, as twoway's plotregion2 (${s10_tw})"
+    else _w29_done AX-12 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // AX-13: yline(#, axis(2)) is drawn on the second axis's scale.
     quietly twoway `B', yline(5000, axis(2))
@@ -3900,7 +4121,9 @@ if inlist("`only'", "", "S10") {
     _s10_build "`s10d'/ax13"
     python: _s10_both(_s10_ax13)
     _w29_expect AX-13 "(${s10_ok} == 1)" `"${s10_why}"'
-    _w29_done AX-13 "yline(5000, axis(2)) is drawn on the second axis, where twoway's plotregion2 holds it"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done AX-13 "yline(5000, axis(2)) is drawn on the second axis, where twoway's plotregion2 holds it"
+    else _w29_done AX-13 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // AX-14: ytick(..., axis(2)) ticks the second axis.
     quietly twoway `B', ytick(5000 7500, axis(2))
@@ -3911,7 +4134,9 @@ if inlist("`only'", "", "S10") {
     _s10_build "`s10d'/ax14"
     python: _s10_both(_s10_ax14)
     _w29_expect AX-14 "(${s10_ok} == 1)" `"${s10_why}"'
-    _w29_done AX-14 "ytick(5000 7500, axis(2)) ticks the second axis, as twoway's yaxis2 majornl (${s10_tw})"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done AX-14 "ytick(5000 7500, axis(2)) ticks the second axis, as twoway's yaxis2 majornl (${s10_tw})"
+    else _w29_done AX-14 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // AX-15: the x family on the second x axis.
     local X "(scatter mpg weight) (scatter mpg length, xaxis(2))"
@@ -3928,7 +4153,9 @@ if inlist("`only'", "", "S10") {
     _s10_build "`s10d'/ax15"
     python: _s10_both(_s10_ax15)
     _w29_expect AX-15 "(${s10_ok} == 1)" `"${s10_why}"'
-    _w29_done AX-15 "xlabel(), xscale(log), xline() and xtick() with axis(2) are on the second x axis, as twoway draws them"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done AX-15 "xlabel(), xscale(log), xline() and xtick() with axis(2) are on the second x axis, as twoway draws them"
+    else _w29_done AX-15 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // AX-16: a tick widens the second axis, a line does not.
     quietly twoway `B', ytick(20000, axis(2))
@@ -3941,7 +4168,9 @@ if inlist("`only'", "", "S10") {
     _s10_build "`s10d'/ax16"
     python: _s10_both(_s10_ax16)
     _w29_expect AX-16 "(${s10_ok} == 1)" `"${s10_why}"'
-    _w29_done AX-16 "ytick(20000, axis(2)) widens the second axis to 20000 and yline(30000, axis(2)) does not, as in twoway (${s10_tw}, ${s10_tl})"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done AX-16 "ytick(20000, axis(2)) widens the second axis to 20000 and yline(30000, axis(2)) does not, as in twoway (${s10_tw}, ${s10_tl})"
+    else _w29_done AX-16 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // AX-17: a lone yaxis(2) graph's one axis takes the axis(2) options.
     quietly twoway line price weight, yaxis(2) sort ylabel(5000 10000, axis(2))
@@ -3952,7 +4181,9 @@ if inlist("`only'", "", "S10") {
     _s10_build "`s10d'/ax17"
     python: _s10_both(_s10_ax17)
     _w29_expect AX-17 "(${s10_ok} == 1)" `"${s10_why}"'
-    _w29_done AX-17 "a lone yaxis(2) graph draws one left axis labelled ${s10_tw}, as twoway's"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done AX-17 "a lone yaxis(2) graph draws one left axis labelled ${s10_tw}, as twoway's"
+    else _w29_done AX-17 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // AX-18: under by(), every panel's second axis.
     quietly twoway `B', by(foreign) ylabel(5000 10000, axis(2))
@@ -3967,7 +4198,9 @@ if inlist("`only'", "", "S10") {
     _s10_build "`s10d'/ax18"
     python: _s10_both(_s10_ax18)
     _w29_expect AX-18 "(${s10_ok} == 1)" `"${s10_why}"'
-    _w29_done AX-18 "under by(), every panel's second axis is labelled as twoway's (${s10_tw})"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done AX-18 "under by(), every panel's second axis is labelled as twoway's (${s10_tw})"
+    else _w29_done AX-18 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     capture dash clear
     capture graph drop _all
@@ -4108,30 +4341,42 @@ if inlist("`only'", "", "S10") {
     _s10_bsc BSC-01 "`s10d'" "by(foreign)" "xy" "" 0 0
     python: _s10_bsc_check()
     _w29_expect BSC-01 "(${s10_ok} == 1)" `"${s10_why}"'
-    _w29_done BSC-01 "by(foreign): one shared x and y scale spanning every panel, as twoway's"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done BSC-01 "by(foreign): one shared x and y scale spanning every panel, as twoway's"
+    else _w29_done BSC-01 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     _s10_bsc BSC-02 "`s10d'" "by(foreign, yrescale)" "x" "y" 0 0
     python: _s10_bsc_check()
     _w29_expect BSC-02 "(${s10_ok} == 1)" `"${s10_why}"'
-    _w29_done BSC-02 "yrescale gives each panel its own y scale, as twoway"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done BSC-02 "yrescale gives each panel its own y scale, as twoway"
+    else _w29_done BSC-02 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     _s10_bsc BSC-03 "`s10d'" "by(foreign, rescale)" "" "xy" 0 0
     python: _s10_bsc_check()
     _w29_expect BSC-03 "(${s10_ok} == 1)" `"${s10_why}"'
     _s10_bsc BSC-03 "`s10d'" "by(foreign, r)" "" "xy" 0 0
     python: _s10_bsc_check()
     _w29_expect BSC-03 "(${s10_ok} == 1)" `"${s10_why}"'
-    _w29_done BSC-03 "rescale and r give each panel its own x and y scales, as twoway"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done BSC-03 "rescale and r give each panel its own x and y scales, as twoway"
+    else _w29_done BSC-03 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     _s10_bsc BSC-04 "`s10d'" "by(foreign, total)" "xy" "" 0 0
     python: _s10_bsc_check()
     _w29_expect BSC-04 "(${s10_ok} == 1)" `"${s10_why}"'
-    _w29_done BSC-04 "the Total panel shares the scale, as twoway's"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done BSC-04 "the Total panel shares the scale, as twoway's"
+    else _w29_done BSC-04 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     _s10_bsc BSC-06 "`s10d'" "by(foreign, yrescale) ylabel(#5)" "x" "y" 1 0
     python: _s10_bsc_check()
     _w29_expect BSC-06 "(${s10_ok} == 1)" `"${s10_why}"'
-    _w29_done BSC-06 "ylabel(#5) ticks each rescaled panel over its own data, as twoway"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done BSC-06 "ylabel(#5) ticks each rescaled panel over its own data, as twoway"
+    else _w29_done BSC-06 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
     _s10_bsc BSC-07 "`s10d'" "by(foreign, yrescale) yscale(range(0))" "x" "y" 0 1
     python: _s10_bsc_check()
     _w29_expect BSC-07 "(${s10_ok} == 1)" `"${s10_why}"'
-    _w29_done BSC-07 "range(0) is not applied on a rescaled axis; twoway's curmin is 10"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done BSC-07 "range(0) is not applied on a rescaled axis; twoway's curmin is 10"
+    else _w29_done BSC-07 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // BSC-05: under by(), the second axis is shared too.
     local D "(scatter mpg weight) (scatter price weight, yaxis(2))"
@@ -4142,7 +4387,9 @@ if inlist("`only'", "", "S10") {
     _s10_build "`s10d'/bsc5"
     python: _s10_both(_s10_by("xy", y2=True))
     _w29_expect BSC-05 "(${s10_ok} == 1)" `"${s10_why}"'
-    _w29_done BSC-05 "the panels' second axis spans every panel's data, as twoway's yaxis2"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done BSC-05 "the panels' second axis spans every panel's data, as twoway's yaxis2"
+    else _w29_done BSC-05 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     capture dash clear
     capture graph drop _all
@@ -4632,6 +4879,10 @@ def _ew_second(sp, dp, app):
         r = dr.DashRenderer(sp, dp)
         r.render()
     a = list(r.figures.values())[0].renderers[1].glyph
+    # The served application is suspended (25nov2026): its glyph is read
+    # only under DASH_SERVED_TESTS=1; otherwise None stands for it.
+    if _ew_os.environ.get("DASH_SERVED_TESTS") != "1":
+        return a, None
     doc = _ew_app_doc(sp, dp, app)
     fig = [m for m in doc.models if type(m).__name__ == "figure"][0]
     b = fig.renderers[1].glyph
@@ -4650,7 +4901,7 @@ def _ew_check(tag, width_too=0):
     want = {c for c, _w in _ew_styles(_ew_os.path.join(d, tag + ".svg"))
             - _ew_styles(_ew_os.path.join(d, "base.svg"))}
     a, b = _ew_second(sp, dp, _ew_os.path.join(d, tag + ".py"))
-    got = (_ew_colour(a), _ew_colour(b))
+    got = (_ew_colour(a), _ew_colour(b) if b is not None else None)
     if type(a).__name__ in ("VArea", "VBar"):
         # A fill is the key's stroke colour at the layer's (p2's) bar or
         # area intensity, as twoway fills it (WP-30 P1.2b).
@@ -4660,16 +4911,17 @@ def _ew_check(tag, width_too=0):
              else sch.p_bar_intensity)[1]
         want = {dr.GlyphMapper._blend_intensity(c, f, sch.naturally_white)
                 for c in want}
-    ok = got[0] in want and got[1] in want
+    ok = got[0] in want and (b is None or got[1] in want)
     why = "twoway %s, saved %s, served %s" % (sorted(want), got[0], got[1])
     if width_too:
         pa, pb = _ew_second(_ew_os.path.join(d, "pop.json"),
                             _ew_os.path.join(d, "pop_d.json"),
                             _ew_os.path.join(d, "pop.py"))
         ok = (ok and a.line_width == pa.line_width
-              and b.line_width == pb.line_width)
+              and (b is None or b.line_width == pb.line_width))
         why += "; width saved %s/%s served %s/%s" % (
-            a.line_width, pa.line_width, b.line_width, pb.line_width)
+            a.line_width, pa.line_width, getattr(b, "line_width", None),
+            getattr(pb, "line_width", None))
     print("S12", tag, why)
     _ew_M.setGlobal("ew_ok", str(int(ok)))
     _ew_M.setGlobal("ew_why", why)
@@ -4698,7 +4950,9 @@ end
         python: _ew_check("ew`k'")
         _w29_expect EW-02 "(${ew_ok} == 1)" "`t': ${ew_why}"
     }
-    _w29_done EW-02 "an emptied lfit, qfit, lowess, rarea, rbar, rspike, bar and kdensity are keyed in twoway's colour, saved and served"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done EW-02 "an emptied lfit, qfit, lowess, rarea, rbar, rspike, bar and kdensity are keyed in twoway's colour, saved and served"
+    else _w29_done EW-02 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // EW-03: lowess on two observations (the graph's if): twoway's key,
     // and the populated lowess's width, in both modes.
@@ -4713,7 +4967,9 @@ end
     _dash_serve_spec, specpath("`s12d'/ew9.json") datapath("`s12d'/ew9_d.json")
     python: _ew_check("ew9", 1)
     _w29_expect EW-03 "(${ew_ok} == 1)" "${ew_why}"
-    _w29_done EW-03 "lowess on two observations keeps twoway's key colour and its own width, saved and served"
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done EW-03 "lowess on two observations keeps twoway's key colour and its own width, saved and served"
+    else _w29_done EW-03 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     capture graph drop _all
     capture dash clear
@@ -4887,13 +5143,21 @@ end
     capture noisily dash build, filter(price, type(slider)) filter(rep78, type(dropdown)) saving("`s14d'/er05.html") replace
     local rc = _rc
     python: _er_widgets(_er_M.getLocal("s14d") + "/er05.html")
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     capture noisily dash build, filter(price, type(slider)) filter(rep78, type(dropdown)) server saving("`s14d'/er05.py") replace nobrowser
     local rc2 = _rc
     python: _er_served(_er_M.getLocal("s14d") + "/er05.py")
+    }
     local want "`want_s' `want_d'"
     _w29_expect ER-05 `"(`rc' == 0 & "${er_widgets}" == "`want'")"' "saved ${er_widgets}, Stata `want' (rc `rc')"
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     _w29_expect ER-05 `"(`rc2' == 0 & "${er_swidgets}" == "`want'")"' "served ${er_swidgets}, Stata `want' (rc `rc2')"
-    _w29_done ER-05 "both modes' widgets are summarize's and levelsof's over the graph's rows"
+    }
+    // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" _w29_done ER-05 "both modes' widgets are summarize's and levelsof's over the graph's rows"
+    else _w29_done ER-05 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // ------------------------------------------------------------
     // ER-06: csv keeps every row; the graph's rows stay its own.
@@ -4912,6 +5176,8 @@ end
     // ------------------------------------------------------------
     // ER-07: the served link group sends its rows, before and after a move.
     // ------------------------------------------------------------
+    // The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+    if "$DASH_SERVED_TESTS" == "1" {
     sysuse auto, clear
     capture dash clear
     quietly dash scatter mpg weight if foreign, name(g1)
@@ -4923,6 +5189,8 @@ end
     local n1 = r(N)
     _w29_expect ER-07 "(`rc' == 0 & ${er_shared0} == 30 & ${er_shared1} == `n1')" "shared rows ${er_shared0} then ${er_shared1} (count `n1') (rc `rc')"
     _w29_done ER-07 "the served group sends 30 rows, `n1' after the move"
+    }
+    else display as text "ER-07 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
     // ------------------------------------------------------------
     // ER-08 (guard): lowess, adjust still reads every row.

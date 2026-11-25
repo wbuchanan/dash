@@ -518,8 +518,11 @@ tempfile llg12
 quietly log using "`llg12'", replace text name(`llf12')
 capture noisily dash build, saving("`l12out'.html") replace nobrowser
 local lrc12b = _rc
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 capture noisily dash serve
 local lrc12s = _rc
+}
 capture noisily dash scatter mpg weight, saving("`l12out'_i.html", replace)
 local lrc12i = _rc
 quietly log close `llf12'
@@ -539,12 +542,17 @@ capture program drop _dash_find_render
 
 assert `lrc12b' == 601
 assert `l12wrote_b' == 0
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 assert `lrc12s' == 601
 assert `_loc_ann' == 0
+}
 assert `lrc12i' == 601
 assert `l12wrote_i' == 0
 assert `_loc_tb' == 0
-display "LOC-12 PASS: build, serve and the one-line form stop at the locator's 601; serve announces nothing"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "LOC-12 PASS: build, serve and the one-line form stop at the locator's 601; serve announces nothing"
+else display as text "LOC-12 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 display ""
 display "All renderer-locator tests PASSED."

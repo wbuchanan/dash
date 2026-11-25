@@ -801,10 +801,15 @@ capture noisily dash build, sav("`out11'") sch(s1mono) nobr
 local rcc = _rc
 capture noisily dash build, sav("`out11'") filterpos(middle) nobr replace
 local rcd = _rc
+local rce = 0
+local fe = 0
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 capture noisily dash build, saving("`py11'") server replace
 local rce = _rc
 capture confirm file "`py11'"
 local fe = _rc
+}
 capture {
     assert `rca' == 198
     assert `rcb' == 0 & `fb' == 0
@@ -817,7 +822,9 @@ if _rc {
     local nfail = `nfail' + 1
     local faillist `"`faillist' HC1-11"'
 }
-else display as text "HC1-11 PASS: dash build takes every option its diagram lists and csv, needs saving(), and with server writes a .py file and returns"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+else if "$DASH_SERVED_TESTS" == "1" display as text "HC1-11 PASS: dash build takes every option its diagram lists and csv, needs saving(), and with server writes a .py file and returns"
+else display as text "HC1-11 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 dash clear
 
 // ================================================================

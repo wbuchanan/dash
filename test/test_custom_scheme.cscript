@@ -585,6 +585,8 @@ _cs_done CS-12 "all `nrun' shipped names build with rc 0 and no warning"
 // CS-13: dash serve's spec path refuses the same names
 // ----------------------------------------------------------------
 tempfile mj dj
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 _cs_run `"dash scatter mpg weight, name(g)"' `"_dash_serve_spec, specpath("`mj'") datapath("`dj'") scheme(nosuchthing)"'
 local rc  = r(rc)
 local prc = r(prc)
@@ -598,6 +600,8 @@ local lg `"`r(logfile)'"'
 _cs_expect CS-13 "(`rc' == 198)" "theme(nosuchtheme): rc `rc' (expected 198)"
 _cs_log CS-13 "`lg'" "dash serve: theme() must be one of" -1
 _cs_done CS-13 "dash serve's spec path refuses scheme(nosuchthing) and theme(nosuchtheme), rc 198"
+}
+else display as text "CS-13 SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // ----------------------------------------------------------------
 // CS-14: a shipped name written with the extension needs no file in
@@ -664,6 +668,8 @@ _cs_run "dash scatter mpg weight, name(g)" "dash build, saving(c.html) scheme(cs
 local lg `"`r(logfile)'"'
 _cs_log CS-15 "`lg'" "`n15a'" 1
 _cs_log CS-15 "`lg'" "`n15b'" 1
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 capture erase "c15.py"
 _cs_run "dash scatter mpg weight, name(g) scheme(cs15inc)" "dash build, saving(c15.py) scheme(cs15inc) server replace"
 local rc = r(rc)
@@ -671,7 +677,10 @@ local lg `"`r(logfile)'"'
 _cs_expect CS-15 "(`rc' == 0)" "served build: rc `rc'"
 _cs_log CS-15 "`lg'" "`n15a'" 1
 _cs_log CS-15 "`lg'" "`n15b'" 1
-_cs_done CS-15 "each unresolvable #include is noted once per build, on every route, as twoway notes it once"
+}
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" _cs_done CS-15 "each unresolvable #include is noted once per build, on every route, as twoway notes it once"
+else _cs_done CS-15 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // ----------------------------------------------------------------
 // CQ-01..CQ-03 (WP-28 GAPS2 D1): a working-directory scheme written with
@@ -752,13 +761,18 @@ local rc = r(rc)
 local lg `"`r(logfile)'"'
 _cs_expect MK-07 "(`rc' == 0)" "saved build: rc `rc' (expected 0)"
 _cs_notes MK-07 "`lg'" 0
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 capture erase "c15.py"
 _cs_run "dash scatter mpg weight, mlabel(make) name(g)" "dash build, scheme(w33s) saving(c15.py) server replace"
 local rc = r(rc)
 local lg `"`r(logfile)'"'
 _cs_expect MK-07 "(`rc' == 0)" "served build: rc `rc' (expected 0)"
 _cs_notes MK-07 "`lg'" 0
-_cs_done MK-07 "dash build, scheme(w33s), saved and served: rc 0, no note"
+}
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" _cs_done MK-07 "dash build, scheme(w33s), saved and served: rc 0, no note"
+else _cs_done MK-07 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 capture erase "a.html"
 _cs_run "" `"dash scatter mpg weight, scheme(w33m) saving(a.html, replace)"'
@@ -786,13 +800,18 @@ local lg `"`r(logfile)'"'
 _cs_expect SP-01 "(`rc' == 198)" "build: rc `rc' (expected 198)"
 _cs_log SP-01 "`lg'" "dash build: `sp_needle1'" -1
 _cs_log SP-01 "`lg'" "`sp_needle2'" -1
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 _cs_run `"dash scatter mpg weight, name(g)"' `"_dash_serve_spec, specpath("`mj'") datapath("`dj'") scheme(nosuchthing)"'
 local rc = r(rc)
 local lg `"`r(logfile)'"'
 _cs_expect SP-01 "(`rc' == 198)" "serve spec: rc `rc' (expected 198)"
 _cs_log SP-01 "`lg'" "dash serve: `sp_needle1'" -1
 _cs_log SP-01 "`lg'" "`sp_needle2'" -1
-_cs_done SP-01 "scheme(nosuchthing) draws s2color with twoway's note on scatter and is refused r(198) on build and serve, listing the schemes and themes"
+}
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" _cs_done SP-01 "scheme(nosuchthing) draws s2color with twoway's note on scatter and is refused r(198) on build and serve, listing the schemes and themes"
+else _cs_done SP-01 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 capture mkdir "sub"
 tempname spfh
@@ -830,12 +849,17 @@ local lg `"`r(logfile)'"'
 _cs_expect SP-03 "(`rc' == 0)" "build: rc `rc' (expected 0)"
 _cs_notes SP-03 "`lg'" 0
 _cs_page SP-03 "b.html" "#3c4d5e" 1
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 _cs_run `"dash scatter mpg weight, name(g)"' `"_dash_serve_spec, specpath("`mj'") datapath("`dj'") scheme(sp03)"'
 local rc = r(rc)
 local lg `"`r(logfile)'"'
 _cs_expect SP-03 "(`rc' == 0)" "serve spec: rc `rc' (expected 0)"
 _cs_notes SP-03 "`lg'" 0
-_cs_done SP-03 "scheme(sp03) from Stata's scheme-sp03.scheme: rc 0 on all three routes, no note, drawn"
+}
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" _cs_done SP-03 "scheme(sp03) from Stata's scheme-sp03.scheme: rc 0 on all three routes, no note, drawn"
+else _cs_done SP-03 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 local sp_personal "`c(sysdir_personal)'"
 local sp_plus "`c(sysdir_plus)'"
@@ -1217,7 +1241,8 @@ local sch5_b "dash build, saving(b.html) scheme(sch5t) replace"
 local sch5_c `""scatter mpg weight, name(g)|scatter mpg weight|`sch5_b'""'
 local sch5_c `"`sch5_c' "line mpg weight, sort by(foreign) name(g)|line mpg weight, sort by(foreign)|`sch5_b'""'
 local sch5_c `"`sch5_c' "scatter mpg weight, scheme(s1color) name(g1)^scatter price weight, name(g2)|scatter price weight|`sch5_b'""'
-local sch5_c `"`sch5_c' "histogram mpg, name(g)|histogram mpg|_dash_serve_spec, specpath(sch5s.json) datapath(sch5d.json) scheme(sch5t)""'
+// The served application is suspended (25nov2026): dash serve's case joins the list only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" local sch5_c `"`sch5_c' "histogram mpg, name(g)|histogram mpg|_dash_serve_spec, specpath(sch5s.json) datapath(sch5d.json) scheme(sch5t)""'
 foreach sch5_one of local sch5_c {
     gettoken sch5_reg sch5_rest : sch5_one, parse("|")
     gettoken sch5_bar sch5_rest : sch5_rest, parse("|")
@@ -1252,7 +1277,9 @@ mata: _cs10_same(st_local("tl"), st_local("dl"))
 _cs_expect S3B18-sch5-1 "(`trc' == 198 & `rc' == 198)" "dash build under set scheme sch5t: twoway rc `trc', dash rc `rc' (expected 198)"
 _cs_expect S3B18-sch5-1 `"(`"`_cs10_d'"' == "")"' "dash build under set scheme sch5t: `_cs10_d'"
 capture dash clear
-_cs_done S3B18-sch5-1 "dash build's and dash serve's scheme() and c(scheme) past the plot region: the first graph's lines and rc, as twoway prints them"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" _cs_done S3B18-sch5-1 "dash build's and dash serve's scheme() and c(scheme) past the plot region: the first graph's lines and rc, as twoway prints them"
+else _cs_done S3B18-sch5-1 "in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 
 // S3B18-sch5-2 (S3 batch 18, D80): recast(), p() and a pstyle() other
 // than p# or ci past the plot region (marker_fidelity_truth.json S18R_*,

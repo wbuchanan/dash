@@ -234,4 +234,8 @@ class TestTheShards:
         assert line.startswith("DASH_SHARD=3/4: %d of %d test files"
                                % (len(cfg._dash_shard.files),
                                   cfg._dash_shard.of))
+        # Without a shard the header says only that the served
+        # application is suspended (25nov2026), and nothing once its
+        # tests are switched back on.
+        shard_env.setenv(C.SERVED_ENV, "1")
         assert C.pytest_report_header(_cfg()) is None

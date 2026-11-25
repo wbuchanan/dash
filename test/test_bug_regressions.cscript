@@ -96,6 +96,13 @@ qui run "../dash.ado"
 
 // cscript drops every global; the runner's setting does not reach here.
 global dash_nobrowser 1
+// The served application is suspended (25nov2026): its checks here run only
+// when DASH_SERVED_TESTS=1 is in the environment.  Read here because
+// cscript dropped every global (cert_helpers.do does the same for the
+// scripts that load it).
+local _served_env : environment DASH_SERVED_TESTS
+global DASH_SERVED_TESTS ""
+if `"`macval(_served_env)'"' == "1" global DASH_SERVED_TESTS 1
 
 // ----------------------------------------------------------------
 // Shared helpers
@@ -333,10 +340,14 @@ def _br01_check(figs, mode):
     return bad, n
 
 _br01_b, _br01_nb = _br01_check(_br_saved(Macro.getGlobal("br01_page")), "saved")
-_br01_c, _br01_nc = _br01_check(
-    _br_served(Macro.getGlobal("br01_render"), Macro.getGlobal("br01_spec"),
-               Macro.getGlobal("br01_data"), Macro.getGlobal("br01_app"),
-               "br01"), "served")
+# The served application is suspended (25nov2026): the served half runs
+# only under DASH_SERVED_TESTS=1.
+_br01_c, _br01_nc = [], 0
+if Macro.getGlobal("DASH_SERVED_TESTS") == "1":
+    _br01_c, _br01_nc = _br01_check(
+        _br_served(Macro.getGlobal("br01_render"), Macro.getGlobal("br01_spec"),
+                   Macro.getGlobal("br01_data"), Macro.getGlobal("br01_app"),
+                   "br01"), "served")
 for _line in _br01_a + _br01_b + _br01_c:
     print("BR-01 problem: " + _line)
 Macro.setGlobal("br01_a", str(len(_br01_a)))
@@ -355,10 +366,16 @@ display "BR-01a PASS: the example asks for fill opacity 40, 25, 50, 40 and 30 fo
 assert ${br01_b} == 0
 assert ${br01_nb} == 7
 display "BR-01b PASS: the saved page draws the seven fills at 0.40, 0.50, 0.40 and 0.30 four times, and b6's mband none"
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 assert ${br01_c} == 0
 assert ${br01_nc} == 7
 display "BR-01c PASS: the served document draws the same seven fills at the same opacities, and b6's mband none"
-display "BR-01 PASS: comprehensive_demo.do's fills render at the opacity it intends, in both modes"
+}
+else display as text "BR-01c SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "BR-01 PASS: comprehensive_demo.do's fills render at the opacity it intends, in both modes"
+else display as text "BR-01 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 macro drop br01_*
 
 
@@ -452,6 +469,9 @@ adopath ++ "`br02_stubdir'"
 local br02_rc3 = -1
 local br02_s3 = -1
 local br02_n3 = -1
+local br02_rcd = 0
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 capture noisily {
     _dash_find_render
     assert strpos(`"`r(fn)'"', "_br02_stub") > 0
@@ -463,10 +483,11 @@ capture noisily {
     log close br02
 }
 local br02_rcd = _rc
+}
 capture log close br02
 capture confirm file "`br02_rec'"
 local br02_f3 = (_rc == 0)
-if `br02_rcd' == 0 {
+if `br02_rcd' == 0 & "$DASH_SERVED_TESTS" == "1" {
     mata: st_local("br02_s3", strofreal(_br_count(st_local("br02_log3"), "starting bokeh server on port 5097")))
     mata: st_local("br02_n3", strofreal(_br_count(st_local("br02_log3"), "not ?found")))
 }
@@ -486,10 +507,17 @@ display "BR-02b PASS: capture noisily dash build saves the dashboard and prints 
 assert `br02_rc2' == 0 & `br02_f2' == 1 & `br02_s2' == 1
 assert `br02_n2' == 0
 display "BR-02c PASS: capture noisily dash scatter ..., saving() saves the dashboard and prints no not-found note"
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 assert `br02_rc3' == 0 & `br02_f3' == 1 & `br02_s3' == 1
 assert `br02_n3' == 0
 display "BR-02d PASS: capture noisily dash serve runs to its launch and prints no not-found note"
 display "BR-02 PASS: neither dash build, the immediate route nor dash serve prints a not-found note (ROADMAP AC-03.4)"
+}
+else {
+    display as text "BR-02d SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
+    display as text "BR-02 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
+}
 
 
 // ================================================================
@@ -525,7 +553,10 @@ dash scatter mpg weight, ylabel(#5, grid) title("grid") name(g1)
 dash scatter mpg weight, ylabel(#5) title("plain") name(g2)
 dash build, saving("`br03_html'") scheme(s1color)
 confirm file "`br03_html'"
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 _dash_serve_spec, specpath("`br03_spec'") datapath("`br03_data'")
+}
 _dash_find_render
 global br03_render `"`r(fn)'"'
 global br03_gsvg "`br03_gsvg'"
@@ -631,10 +662,14 @@ def _br03_check(figs, mode):
     return bad
 
 _br03_b = _br03_check(_br_saved(Macro.getGlobal("br03_html")), "saved")
-_br03_c = _br03_check(
-    _br_served(Macro.getGlobal("br03_render"), Macro.getGlobal("br03_spec"),
-               Macro.getGlobal("br03_data"), Macro.getGlobal("br03_app"),
-               "br03"), "served")
+# The served application is suspended (25nov2026): the served half runs
+# only under DASH_SERVED_TESTS=1.
+_br03_c = []
+if Macro.getGlobal("DASH_SERVED_TESTS") == "1":
+    _br03_c = _br03_check(
+        _br_served(Macro.getGlobal("br03_render"), Macro.getGlobal("br03_spec"),
+                   Macro.getGlobal("br03_data"), Macro.getGlobal("br03_app"),
+                   "br03"), "served")
 for _line in _br03_a + _br03_b + _br03_c:
     print("BR-03 problem: " + _line)
 Macro.setGlobal("br03_a", str(len(_br03_a)))
@@ -652,9 +687,15 @@ assert ${br03_a} == 0
 display "BR-03a PASS: twoway records suggest_ticks 5 for ylabel(#5, grid) and draws a gridline at each y label, none without grid"
 assert ${br03_b} == 0
 display "BR-03b PASS: the saved page ticks the y axis at twoway's labels and draws the grid at them in twoway's colour, none without grid"
+// The served application is suspended (25nov2026): this runs only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" {
 assert ${br03_c} == 0
 display "BR-03c PASS: the served document does the same"
-display "BR-03 PASS: ylabel(#5, grid) keeps its count and its grid, as twoway draws them, in both modes"
+}
+else display as text "BR-03c SUSPENDED: a test of the served application, not run (DASH_SERVED_TESTS=1 runs it)"
+// The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
+if "$DASH_SERVED_TESTS" == "1" display "BR-03 PASS: ylabel(#5, grid) keeps its count and its grid, as twoway draws them, in both modes"
+else display as text "BR-03 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 macro drop br03_*
 
 // ----------------------------------------------------------------

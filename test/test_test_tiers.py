@@ -423,3 +423,280 @@ class TestTheNotebookTier:
         lines = request.config.getini("markers")
         assert [ln for ln in lines if ln.startswith("notebook:")]
         assert [ln for ln in lines if ln.startswith("notebook_e2e:")]
+
+
+class _SvItem:
+    """A stand-in collected test: its node id, its parameter values and
+    its marks."""
+
+    def __init__(self, nodeid, params=None, marks=()):
+        self.nodeid, self.marks = nodeid, marks
+        if params is not None:
+            self.callspec = SimpleNamespace(params=params)
+
+    def get_closest_marker(self, name):
+        return object() if name in self.marks else None
+
+
+@pytest.mark.served_guard
+class TestTheServedSuspension:
+    """The served application is suspended (25nov2026): without
+    DASH_SERVED_TESTS=1 every run leaves its tests out -- the tests
+    test/served_suspended.json lists (scripts/served_tests.py writes it),
+    deselected, and the wholly served files, not collected -- and a test
+    the list misses fails when it builds an app.
+
+    Marked ``served_guard``: these tests name the builder and call the app
+    helpers to test the suspension itself, and run in both states."""
+
+    _SPLIT = {"arg": "mode", "served": ["served"], "saved": ["saved"],
+              "other": True}
+    _LIST = {"files": frozenset({"test/test_whole.py"}),
+             "tests": {"test/test_mixed.py": {
+                 "test_a": True, "TestK::test_b": _SPLIT}}}
+
+    def test_the_switch(self, monkeypatch):
+        monkeypatch.delenv(C.SERVED_ENV, raising=False)
+        assert C._served_suspended()
+        monkeypatch.setenv(C.SERVED_ENV, "0")
+        assert C._served_suspended()
+        monkeypatch.setenv(C.SERVED_ENV, "1")
+        assert not C._served_suspended()
+
+    def test_the_list_is_read_once_and_a_bad_one_is_empty(self, tmp_path):
+        good = tmp_path / "good.json"
+        good.write_text('{"files": ["test/test_w.py"], "tests": '
+                        '{"test/test_m.py": {"test_a": true}}}')
+        got = C._served_list(str(good))
+        assert got == {"files": frozenset({"test/test_w.py"}),
+                       "tests": {"test/test_m.py": {"test_a": True}}}
+        assert C._served_list(str(good)) is got
+        empty = {"files": frozenset(), "tests": {}}
+        bad = tmp_path / "bad.json"
+        bad.write_text("{")
+        assert C._served_list(str(bad)) == empty
+        assert C._served_list(str(tmp_path / "missing.json")) == empty
+        short = tmp_path / "short.json"
+        short.write_text('{"files": []}')
+        assert C._served_list(str(short)) == empty
+
+    def test_the_committed_list_is_read(self):
+        got = C._served_list()
+        assert "test/test_server_serves.py" in got["files"]
+        assert "test/test_mode_parity.py" in got["tests"]
+
+    def test_true_is_not_one(self):
+        assert C._served_same("served", "served")
+        assert C._served_same(True, True) and C._served_same(1, 1)
+        assert not C._served_same(True, 1) and not C._served_same(1, True)
+        assert not C._served_same("a", "b")
+
+    @pytest.mark.parametrize("entry,params,expect", [
+        (None, {"mode": "served"}, False),
+        (True, {}, True),
+        (_SPLIT, {"mode": "served"}, True),
+        (_SPLIT, {"mode": "saved"}, False),
+        (_SPLIT, {"mode": "another"}, True),
+        (dict(_SPLIT, other=False), {"mode": "another"}, False),
+        (_SPLIT, {}, True),
+        (_SPLIT, {"other": "saved"}, True),
+        ({"arg": "served", "served": [True], "saved": [False],
+          "other": True}, {"served": False}, False),
+        ({"arg": "served", "served": [True], "saved": [False],
+          "other": False}, {"served": 1}, False),
+        (_SPLIT, {"mode": ["unhashable"]}, True),
+    ])
+    def test_an_entry_decides_an_item(self, entry, params, expect):
+        assert C._served_entry(entry, params) is expect
+
+    def test_the_key_of_a_node_id(self):
+        assert C._served_key("test/test_x.py::TestK::test_b[served-1]") == (
+            "test/test_x.py", "TestK::test_b")
+        assert C._served_key("test/test_x.py::test_a") == (
+            "test/test_x.py", "test_a")
+        assert C._served_key("test/test_x.py::test_a[a::b[c]]") == (
+            "test/test_x.py", "test_a")
+
+    @pytest.mark.parametrize("item,expect", [
+        (_SvItem("test/test_whole.py::test_z"), True),
+        (_SvItem("test/test_mixed.py::test_a"), True),
+        (_SvItem("test/test_mixed.py::test_a[x]", {"x": 1}), True),
+        (_SvItem("test/test_mixed.py::test_c"), False),
+        (_SvItem("test/test_mixed.py::TestK::test_b[served]",
+                 {"mode": "served"}), True),
+        (_SvItem("test/test_mixed.py::TestK::test_b[saved]",
+                 {"mode": "saved"}), False),
+        (_SvItem("test/test_other.py::test_a"), False),
+        (_SvItem("test/test_mixed.py::test_a", marks=("served_guard",)),
+         False),
+        (_SvItem("test/test_whole.py::test_z", marks=("served_guard",)),
+         False),
+    ])
+    def test_which_items_are_served(self, item, expect):
+        assert C._served_item(item, self._LIST) is expect
+
+    def test_the_architecture_records_tests_are_never_served(self):
+        listing = {"files": frozenset({"test/test_arch_record.py"}),
+                   "tests": {}}
+        assert not C._served_item(
+            _SvItem("test/test_arch_record.py::test_a"), listing)
+        assert C.SERVED_GUARD_FILES == ("test_arch_record.py",)
+
+    def test_every_run_drops_and_reports_them(self, monkeypatch):
+        monkeypatch.delenv(C.SERVED_ENV, raising=False)
+        for args in (["test/"], ["test/test_mixed.py"],
+                     ["test/test_mixed.py::test_a"]):
+            items = [_SvItem("test/test_mixed.py::test_a"),
+                     _SvItem("test/test_mixed.py::TestK::test_b[saved]",
+                             {"mode": "saved"}),
+                     _SvItem("test/test_mixed.py::TestK::test_b[served]",
+                             {"mode": "served"}),
+                     _SvItem("test/test_whole.py::test_z")]
+            kept = items[1]
+            reported = []
+            dropped = C._deselect_served(_config(args, reported), items,
+                                         self._LIST)
+            assert items == [kept]
+            assert len(dropped) == 3 and reported == dropped
+
+    def test_the_switch_keeps_them(self, monkeypatch):
+        monkeypatch.setenv(C.SERVED_ENV, "1")
+        items = [_SvItem("test/test_mixed.py::test_a"),
+                 _SvItem("test/test_whole.py::test_z")]
+        reported = []
+        assert C._deselect_served(_config(["test/"], reported), items,
+                                  self._LIST) == []
+        assert len(items) == 2 and reported == []
+
+    def test_a_wholly_served_file_is_not_collected(self, monkeypatch):
+        cfg = _cfg()
+        whole = C.Path(os.path.join(_ROOT, "test", "test_whole.py"))
+        mixed = C.Path(os.path.join(_ROOT, "test", "test_mixed.py"))
+        elsewhere = C.Path(os.path.join(_ROOT, "other", "test_whole.py"))
+        monkeypatch.delenv(C.SERVED_ENV, raising=False)
+        assert C._served_ignored(whole, cfg, self._LIST)
+        assert not C._served_ignored(mixed, cfg, self._LIST)
+        assert not C._served_ignored(elsewhere, cfg, self._LIST)
+        monkeypatch.setenv(C.SERVED_ENV, "1")
+        assert not C._served_ignored(whole, cfg, self._LIST)
+
+    def test_the_hook_leaves_the_real_ones_out(self, monkeypatch):
+        monkeypatch.delenv(C.NOTEBOOK_ENV, raising=False)
+        served = C.Path(os.path.join(_HERE, "test_server_serves.py"))
+        kept = C.Path(os.path.join(_HERE, "test_arch_record.py"))
+        monkeypatch.delenv(C.SERVED_ENV, raising=False)
+        for cfg in (_cfg(), _cfg(["test/test_x.py"]), _cfg(keyword="x")):
+            assert C.pytest_ignore_collect(collection_path=served,
+                                           config=cfg) is True
+            assert C.pytest_ignore_collect(collection_path=kept,
+                                           config=cfg) is None
+        # (A targeted run: the file is in the batch tier too.)
+        monkeypatch.setenv(C.SERVED_ENV, "1")
+        assert C.pytest_ignore_collect(
+            collection_path=served, config=_cfg(["test/test_x.py"])) is None
+
+    def test_the_header_says_so(self, monkeypatch):
+        cfg = SimpleNamespace(_dash_shard=None)
+        monkeypatch.delenv(C.SERVED_ENV, raising=False)
+        line = C.pytest_report_header(cfg)
+        assert line.startswith("served application suspended")
+        assert "DASH_SERVED_TESTS=1" in line
+        monkeypatch.setenv(C.SERVED_ENV, "1")
+        assert C.pytest_report_header(cfg) is None
+
+    def test_the_mark_is_registered(self, request):
+        lines = request.config.getini("markers")
+        assert [ln for ln in lines if ln.startswith("served_guard:")]
+
+    # --- the check on a test the list misses -------------------------
+
+    def test_building_an_app_fails_the_running_test(self, monkeypatch):
+        monkeypatch.setitem(C._SERVED_NET, "item", "test/test_x.py::test_a")
+        with pytest.raises(pytest.fail.Exception) as e:
+            C._served_guard("ServerAppBuilder")
+        text = str(e.value)
+        assert "test/test_x.py::test_a" in text
+        assert "ServerAppBuilder" in text
+        assert "scripts/served_tests.py --write" in text
+        assert "served_suspended.json" in text
+        assert "DASH_SERVED_TESTS=1" in text
+
+    def test_outside_a_suspended_test_it_does_nothing(self, monkeypatch):
+        monkeypatch.setitem(C._SERVED_NET, "item", None)
+        assert C._served_guard("ServerAppBuilder") is None
+
+    @pytest.mark.parametrize("item,switch,expect", [
+        (_SvItem("test/test_x.py::test_a"), None, True),
+        (_SvItem("test/test_x.py::test_a"), "1", False),
+        (_SvItem("test/test_arch_record.py::test_a"), None, False),
+        (_SvItem("test/test_x.py::test_a", marks=("served_guard",)), None,
+         False),
+    ])
+    def test_which_tests_it_watches(self, monkeypatch, item, switch,
+                                    expect):
+        if switch is None:
+            monkeypatch.delenv(C.SERVED_ENV, raising=False)
+        else:
+            monkeypatch.setenv(C.SERVED_ENV, switch)
+        assert C._served_net_on(item) is expect
+
+    def test_the_protocol_hook_arms_it_for_one_test(self, monkeypatch):
+        monkeypatch.delenv(C.SERVED_ENV, raising=False)
+        monkeypatch.setitem(C._SERVED_NET, "item", "outer")
+        watched = _SvItem("test/test_x.py::test_a")
+        run = C.pytest_runtest_protocol(item=watched, nextitem=None)
+        next(run)
+        assert C._SERVED_NET["item"] == "test/test_x.py::test_a"
+        with pytest.raises(StopIteration):
+            next(run)
+        assert C._SERVED_NET["item"] is None
+        guard = _SvItem("test/test_arch_record.py::test_a")
+        run = C.pytest_runtest_protocol(item=guard, nextitem=None)
+        next(run)
+        assert C._SERVED_NET["item"] is None
+        run.close()
+
+    def test_the_builder_is_wrapped_once(self, monkeypatch):
+        made = []
+
+        class Builder:
+            def __init__(self, spec, data=None):
+                made.append((spec, data))
+
+        first = Builder.__init__
+        assert C._guard_builder(Builder) is Builder
+        wrapped = Builder.__init__
+        assert wrapped is not first and wrapped.__wrapped__ is first
+        assert C._guard_builder(Builder).__init__ is wrapped
+        monkeypatch.setitem(C._SERVED_NET, "item", None)
+        Builder("s", data="d")
+        assert made == [("s", "d")]
+        monkeypatch.setitem(C._SERVED_NET, "item", "test/test_x.py::test_a")
+        with pytest.raises(pytest.fail.Exception):
+            Builder("s")
+        assert made == [("s", "d")]
+
+    def test_the_real_builder_is_wrapped_while_suspended(self):
+        import dash_render
+        wrapped = getattr(dash_render.ServerAppBuilder.__init__,
+                          "_dash_served_guard", False)
+        assert wrapped is C._served_suspended()
+
+    @pytest.mark.parametrize("call", [
+        lambda: C.compile_app("x = 1\n", "f.py"),
+        lambda: C.exec_app("x = 1\n", "f.py", {}),
+        lambda: C.undrawn_app(C._APP_IMPORT_DRAW),
+        lambda: C.load_app(os.path.join(_HERE, "missing.py"), "m"),
+        lambda: C.trial_by_blocks(object()).__enter__(),
+    ], ids=["compile_app", "exec_app", "undrawn_app", "load_app",
+            "trial_by_blocks"])
+    def test_each_app_helper_is_watched(self, monkeypatch, call):
+        monkeypatch.setitem(C._SERVED_NET, "item", "test/test_x.py::test_a")
+        with pytest.raises(pytest.fail.Exception, match="conftest\\."):
+            call()
+
+    def test_an_app_helper_still_works_where_it_is_allowed(
+            self, monkeypatch):
+        monkeypatch.setitem(C._SERVED_NET, "item", None)
+        assert C.exec_app("x = 1\n", "f.py", {})["x"] == 1
+        assert C.undrawn_app(C._APP_IMPORT_DRAW) == C._APP_NO_IMPORT_DRAW
