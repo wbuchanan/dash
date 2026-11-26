@@ -452,6 +452,7 @@ COVERAGE = {
         "_dash_plot_after_opts": ("test_parser.cscript:P1A-31",),
         "_dash_plot_fn_points": ("test_parser.cscript:FX-02",),
         "_dash_plot_validate": ("test_option_validation.cscript:OV-100", "test_option_validation.cscript:Q4403-12"),
+        "_dash_seg_varlist": ("test_parser.cscript:P1A-31", "test_parser.cscript:P1A-78"),
         # ARCH-2 (25nov2026): a stage of _dash_plot, run by every graph; its
         # text() and ttext() records are AT-01 and AT-04.
         "_dash_plot_gopts_json": ("test_twoway_option_parity.cscript:AT-01",

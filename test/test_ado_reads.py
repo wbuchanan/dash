@@ -297,3 +297,19 @@ def test_local_events_reads_a_hand_over_as_sets_and_reads():
     ev = ado_reads.local_events(lines)
     assert ev[0][1:] == ({"a", "g_*"}, set())
     assert ev[-1][1:] == (set(), {"b", "g_*"})
+
+
+def test_list_reads_names_the_macros_of_a_list_function():
+    f = ado_reads._list_reads
+    assert f("    if `: list ptype in _pt_univar' {") == {"ptype", "_pt_univar"}
+    assert f("    local u : list uniq _sel_v") == {"_sel_v"}
+    assert f("    local n : list sizeof names") == {"names"}
+    assert f("    local both : list a | b") == {"a", "b"}
+    assert f("""    if `: list posof "x y" in keep' continue""") == {"keep"}
+    assert f("    local d : list dups _gk_all") == {"_gk_all"}
+    assert f("    local x 1") == set()
+
+
+def test_local_events_counts_a_list_function_as_a_read():
+    ev = ado_reads.local_events(["    if `: list ptype in _pt_univar' {"])
+    assert ev[0][1] == {"ptype", "_pt_univar"}

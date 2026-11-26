@@ -82,6 +82,22 @@ _READ = re.compile(r"`(?:macval\()?([A-Za-z_]\w*)\)?'")
 _READ_DYN = re.compile(r"`+(?:macval\()?([A-Za-z_]\w*)`")
 _READ_OF = re.compile(r"(?:of local|length local|copy local)\s+([A-Za-z_]\w*)\b(?!`)")
 _READ_OF_DYN = re.compile(r"(?:of local|length local|copy local)\s+([A-Za-z_]\w*)`")
+#: `: list a in b', `: list uniq a', `: list a | b', `: list posof "x" in a':
+#: the macro-list functions name locals without backticks.
+_LIST_EXPR = re.compile(r":\s*list\s+([^'\n]*)")
+_LIST_WORDS = {"uniq", "dups", "sort", "retokenize", "clean", "sizeof",
+               "posof", "in"}
+
+
+def _list_reads(line):
+    """The locals the macro-list functions on *line* read by name."""
+    out = set()
+    for expr in _LIST_EXPR.findall(line):
+        expr = re.sub(r"`\"[^\n]*?\"'|\"[^\"\n]*\"|`[^']*'", " ", expr)
+        out |= {w for w in re.findall(r"[A-Za-z_]\w*", expr)
+                if w not in _LIST_WORDS}
+    return out
+
 _CALL = re.compile(r"^\s*(?:capture\s+|noisily\s+|quietly\s+)*(_dash_\w+)\b")
 
 
@@ -178,6 +194,7 @@ def local_events(lines, c_locals=None, mata=None):
             continue
         reads = set(_READ.findall(line)) | set(_MATA_READ.findall(line)) \
             | set(_READ_OF.findall(line))
+        reads |= _list_reads(line)
         reads |= {p + "*" for p in _READ_DYN.findall(line)}
         reads |= {p + "*" for p in _READ_OF_DYN.findall(line)}
         dyn = {p + "*" for p in _MATA_DYN.findall(line)}

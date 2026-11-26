@@ -6938,157 +6938,20 @@ program define _dash_gk_list
 end
 
 // ================================================================
-// _dash_process_segment
-//
-// Parse one plot segment (full text including plot type name),
-// and build its JSON fragment.
-//
-// Usage:  _dash_process_segment `"`seg_text'"' `plottype_out' `json_out' [nsegs]
-//
-// nsegs is the number of segments in the graph (default 1); it only
-// decides whether a plot-limit refusal can state the graph's plot count.
-//
-// After the call:
-//   - c_local `plottype_out' = expanded plot type name
-//   - c_local `json_out'     = JSON fragment for this plot
-//   - c_local _seg_nplots_out = number of plot objects in that fragment
-//   - Caller's g_* locals are updated if graph-level opts were found.
+// _dash_seg_varlist  -- a stage of _dash_process_segment (ARCH-2, 25nov2026)
 // ================================================================
-program define _dash_process_segment, rclass
+// Parses what stands before the plot's comma, by the plot's type: one
+// variable, y and x, a range plot's three, a paired-coordinate plot's
+// four, the immediate values, a function.  Each count is refused in
+// twoway's words for the type.  The weight stays in s().
+// A refusal leaves with its code, as it did inside _dash_process_segment.  The text below
+// stood there, in this order, unchanged.
+//   takes:  nsegs ptype varpart _pt_*
+//   gives:  _fn_raw _fn_yname _pci_json _thisy expr if_expr in_expr x1var x2var xvar y1var y2var yvar yvar1 yvar2 yvarlist zvar
+// ================================================================
+program define _dash_seg_varlist
     version 19
-    // The segment is read by value (_dash_text_args in dash_parse.mata): its
-    // text, less the quotes around it, then the two output names and the
-    // optional count.  -args- read it inside the compound quotes it was
-    // handed in, so a segment holding "' -- title("'90s cars"), if make ==
-    // "' or 1 or '" -- was cut at the quote and its next words became the
-    // output names: r(100) ") required" and r(198) (measured 24sep2026;
-    // test_json_escaping.cscript JSE-42, JSE-44).  The segment's text is
-    // then never put inside quotes in an expression or a Mata line, where
-    // title(`"'90s cars"') stopped with r(133) (JSE-42): it is measured with
-    // `: length local' and cut in Mata.
-    mata: _dash_text_args(0, 2, 1)
-    local seg_text : copy local _dash_txt
-    local plottype_out `_dash_a1'
-    local json_out     `_dash_a2'
-    local nsegs        `_dash_a3'
-    if "`nsegs'" == "" local nsegs 1
-
-    // ---- extract plot type (first word) ----
-    // The token is read from Mata by value: expanded inside the quotes of
-    // the mata: line, a double quote in it ended the string.  A token that
-    // is no plot type is echoed through _dash_say, as written -- `dash
-    // {bf:X} mpg weight' printed a bold X (P20-01).
-    //
-    // The type ends at a blank or a comma, as twoway reads it: `twoway
-    // scatteri, name(x)' is refused for the values it lacks.  It was read
-    // up to a blank alone, so the comma became part of it and `dash
-    // scatteri, name(x)', `dash (pci, name(x))' and every other type with
-    // its comma glued on said "unrecognised plot type 'scatteri,'", r(198)
-    // (measured 24sep2026; test_parser.cscript P1A-68).  The comma is left
-    // in `rest', where it ends the varlist.
-    //
-    // The word is matched as typed, in lower case only (WP-35 plot:PT-3,
-    // M7): twoway refuses Sc, Hist and Rsc, "<word> is not a twoway plot
-    // type", r(198), and dash read them in any case.
-    //
-    // It ends at a [ too, as twowaygraph_g.class reads it (parse(" ,["),
-    // WP-49 plot:PT-6): `scatter[aw=price] mpg weight' is scatter with a
-    // weight before its varlist, refused below, and `[aw=price] scatter'
-    // is the word [.
-    gettoken plottype rest : seg_text, parse(" ,[")
-    mata: _dash_expand_plottype(st_local("plottype"), "_pt_exp")
-    local ptype "`_pt_exp'"
-
-    if "`ptype'" == "" {
-        // twoway's line for a word that is no plot type (WP-31 A2): dash
-        // printed a sentence of its own, and took lfi, ar and eleven more
-        // shorter spellings that twoway refuses with this line.  The
-        // Supported: list that follows is dash's own.  A word holding a [
-        // is named up to and including it, as twoway names it: [aw=price]
-        // before the plot type is "[ is not a twoway plot type" (WP-49
-        // plot:PT-7, refusal_line_truth.json sd12.E08).
-        mata: st_local("_pt_word", strpos(st_local("plottype"), "[") ? substr(st_local("plottype"), 1, strpos(st_local("plottype"), "[")) : st_local("plottype"))
-        mata: _dash_say("err", "", st_local("_pt_word"), " is not a twoway plot type")
-        display as error ///
-            "Supported: scatter line connected area bar spike " _n ///
-            "lfit qfit lfitci qfitci lowess lpoly lpolyci fpfit fpfitci " _n ///
-            "histogram kdensity rarea rbar rspike rcap rline rconnected " _n ///
-            "dot dropline rcapsym scatteri pcspike pcarrow pcbarrow " _n ///
-            "pccapsym pci pcarrowi pcscatter tsline tsrline mspline mband " _n ///
-            "rscatter function rpcap rpspike contour contourline"
-        exit(198)
-    }
-
-    // A weight before the varlist -- scatter[aw=price] mpg weight, or with
-    // a blank before the [ -- is refused as twoway refuses it, by type
-    // (measured 12nov2026 on all forty-four, `<type>[aw=price] mpg weight'
-    // and `<type>[aw=price]'; refusal_line_truth.json pt8.scatter,
-    // pt8.hist): contour and contourline "weights not allowed", r(101);
-    // tsline and tsrline "varlist required", r(100); with nothing after
-    // the weight (or only if, in or the comma) scatteri, pci and pcarrowi
-    // "weights not allowed", r(198), function "expression required",
-    // r(100), and every other type "varlist required", r(100); otherwise
-    // "invalid '<the first word after the weight>'", r(198).  dash said
-    // "scatter[aw=price] is not a twoway plot type", and "varlist
-    // required" r(100) for scatter [aw=price] mpg weight.  A weight after
-    // the varlist is read below, as before.
-    mata: _pt_r = strltrim(st_local("rest")); _pt_c = strpos(_pt_r, "]"); st_local("_pt_wf", strofreal(substr(_pt_r, 1, 1) == "[" & _pt_c > 0)); st_local("_pt_after", _pt_c ? strltrim(substr(_pt_r, _pt_c + 1, .)) : "")
-    if `_pt_wf' {
-        local _pt_wnone "contour contourline"
-        local _pt_wvar "tsline tsrline"
-        local _pt_wimm "scatteri pci pcarrowi"
-        if `: list ptype in _pt_wnone' {
-            display as error "weights not allowed"
-            exit 101
-        }
-        if `: list ptype in _pt_wvar' {
-            display as error "varlist required"
-            exit 100
-        }
-        gettoken _pt_tok : _pt_after, parse(" ,([")
-        mata: st_local("_pt_none", strofreal(anyof(("", ",", "if", "in"), strtrim(st_local("_pt_tok")))))
-        if `_pt_none' & `: list ptype in _pt_wimm' {
-            display as error "weights not allowed"
-            exit 198
-        }
-        if `_pt_none' & "`ptype'" == "function" {
-            display as error "expression required"
-            exit 100
-        }
-        if `_pt_none' {
-            display as error "varlist required"
-            exit 100
-        }
-        mata: _dash_say("err", "invalid '", substr(st_local("_pt_tok"), 1, 80), "'")
-        exit 198
-    }
-
-    // The families each plot type is routed by, named once (TR-22.4).
-    _dash_plottype_families
-
-    // ---- find comma separating varpart from options ----
-    local comma_pos = 0
-    mata: _dash_comma_pos(st_local("rest"), "comma_pos")
-
-    if `comma_pos' > 0 {
-        mata: st_local("varpart", strtrim(substr(st_local("rest"), 1, `comma_pos' - 1)))
-        mata: st_local("opts_raw", strtrim(substr(st_local("rest"), `comma_pos' + 1, .)))
-    }
-    else {
-        mata: st_local("varpart", strtrim(st_local("rest")))
-        local opts_raw ""
-    }
-    // The plot's options as typed, read by value where a refusal names an
-    // option as typed (WP-49 plot:PT-7, _dash_opt_typed): ba(3) is "option
-    // ba() not allowed", as twoway words it.
-    mata: st_global("dash__opts_typed", st_local("opts_raw"))
-
-    // ---- the option text is handed to -syntax- as typed ----
-    // Option keys used to be rewritten here by Mata before -syntax- saw
-    // them, into an `opts_exp' copy.  That pre-pass is gone: dash.ado
-    // declares Stata's own measured minimum abbreviations, so Stata
-    // resolves prefixes itself, and opts_raw is what -syntax- reads.
-
+    mata: _dash_stg_get("nsegs ptype varpart _pt_*")
     // ---- parse varlist + if/in using type-appropriate syntax program ----
     // Determine varpart syntax group for this plot type, by its family
     // (_dash_plottype_families):
@@ -7505,6 +7368,165 @@ program define _dash_process_segment, rclass
     // and was skipped, every row drawn (measured 24sep2026;
     // test_qualifier_literals.cscript QL-22).  Literals are left as typed.
     mata: st_local("if_expr", _dash_qual_expand(st_local("if_expr")))
+    mata: _dash_stg_put("_fn_raw _fn_yname _pci_json _thisy expr if_expr in_expr x1var x2var xvar y1var y2var yvar yvar1 yvar2 yvarlist zvar")
+end
+
+// ================================================================
+// _dash_process_segment
+//
+// Parse one plot segment (full text including plot type name),
+// and build its JSON fragment.
+//
+// Usage:  _dash_process_segment `"`seg_text'"' `plottype_out' `json_out' [nsegs]
+//
+// nsegs is the number of segments in the graph (default 1); it only
+// decides whether a plot-limit refusal can state the graph's plot count.
+//
+// After the call:
+//   - c_local `plottype_out' = expanded plot type name
+//   - c_local `json_out'     = JSON fragment for this plot
+//   - c_local _seg_nplots_out = number of plot objects in that fragment
+//   - Caller's g_* locals are updated if graph-level opts were found.
+// ================================================================
+program define _dash_process_segment, rclass
+    version 19
+    // The segment is read by value (_dash_text_args in dash_parse.mata): its
+    // text, less the quotes around it, then the two output names and the
+    // optional count.  -args- read it inside the compound quotes it was
+    // handed in, so a segment holding "' -- title("'90s cars"), if make ==
+    // "' or 1 or '" -- was cut at the quote and its next words became the
+    // output names: r(100) ") required" and r(198) (measured 24sep2026;
+    // test_json_escaping.cscript JSE-42, JSE-44).  The segment's text is
+    // then never put inside quotes in an expression or a Mata line, where
+    // title(`"'90s cars"') stopped with r(133) (JSE-42): it is measured with
+    // `: length local' and cut in Mata.
+    mata: _dash_text_args(0, 2, 1)
+    local seg_text : copy local _dash_txt
+    local plottype_out `_dash_a1'
+    local json_out     `_dash_a2'
+    local nsegs        `_dash_a3'
+    if "`nsegs'" == "" local nsegs 1
+
+    // ---- extract plot type (first word) ----
+    // The token is read from Mata by value: expanded inside the quotes of
+    // the mata: line, a double quote in it ended the string.  A token that
+    // is no plot type is echoed through _dash_say, as written -- `dash
+    // {bf:X} mpg weight' printed a bold X (P20-01).
+    //
+    // The type ends at a blank or a comma, as twoway reads it: `twoway
+    // scatteri, name(x)' is refused for the values it lacks.  It was read
+    // up to a blank alone, so the comma became part of it and `dash
+    // scatteri, name(x)', `dash (pci, name(x))' and every other type with
+    // its comma glued on said "unrecognised plot type 'scatteri,'", r(198)
+    // (measured 24sep2026; test_parser.cscript P1A-68).  The comma is left
+    // in `rest', where it ends the varlist.
+    //
+    // The word is matched as typed, in lower case only (WP-35 plot:PT-3,
+    // M7): twoway refuses Sc, Hist and Rsc, "<word> is not a twoway plot
+    // type", r(198), and dash read them in any case.
+    //
+    // It ends at a [ too, as twowaygraph_g.class reads it (parse(" ,["),
+    // WP-49 plot:PT-6): `scatter[aw=price] mpg weight' is scatter with a
+    // weight before its varlist, refused below, and `[aw=price] scatter'
+    // is the word [.
+    gettoken plottype rest : seg_text, parse(" ,[")
+    mata: _dash_expand_plottype(st_local("plottype"), "_pt_exp")
+    local ptype "`_pt_exp'"
+
+    if "`ptype'" == "" {
+        // twoway's line for a word that is no plot type (WP-31 A2): dash
+        // printed a sentence of its own, and took lfi, ar and eleven more
+        // shorter spellings that twoway refuses with this line.  The
+        // Supported: list that follows is dash's own.  A word holding a [
+        // is named up to and including it, as twoway names it: [aw=price]
+        // before the plot type is "[ is not a twoway plot type" (WP-49
+        // plot:PT-7, refusal_line_truth.json sd12.E08).
+        mata: st_local("_pt_word", strpos(st_local("plottype"), "[") ? substr(st_local("plottype"), 1, strpos(st_local("plottype"), "[")) : st_local("plottype"))
+        mata: _dash_say("err", "", st_local("_pt_word"), " is not a twoway plot type")
+        display as error ///
+            "Supported: scatter line connected area bar spike " _n ///
+            "lfit qfit lfitci qfitci lowess lpoly lpolyci fpfit fpfitci " _n ///
+            "histogram kdensity rarea rbar rspike rcap rline rconnected " _n ///
+            "dot dropline rcapsym scatteri pcspike pcarrow pcbarrow " _n ///
+            "pccapsym pci pcarrowi pcscatter tsline tsrline mspline mband " _n ///
+            "rscatter function rpcap rpspike contour contourline"
+        exit(198)
+    }
+
+    // A weight before the varlist -- scatter[aw=price] mpg weight, or with
+    // a blank before the [ -- is refused as twoway refuses it, by type
+    // (measured 12nov2026 on all forty-four, `<type>[aw=price] mpg weight'
+    // and `<type>[aw=price]'; refusal_line_truth.json pt8.scatter,
+    // pt8.hist): contour and contourline "weights not allowed", r(101);
+    // tsline and tsrline "varlist required", r(100); with nothing after
+    // the weight (or only if, in or the comma) scatteri, pci and pcarrowi
+    // "weights not allowed", r(198), function "expression required",
+    // r(100), and every other type "varlist required", r(100); otherwise
+    // "invalid '<the first word after the weight>'", r(198).  dash said
+    // "scatter[aw=price] is not a twoway plot type", and "varlist
+    // required" r(100) for scatter [aw=price] mpg weight.  A weight after
+    // the varlist is read below, as before.
+    mata: _pt_r = strltrim(st_local("rest")); _pt_c = strpos(_pt_r, "]"); st_local("_pt_wf", strofreal(substr(_pt_r, 1, 1) == "[" & _pt_c > 0)); st_local("_pt_after", _pt_c ? strltrim(substr(_pt_r, _pt_c + 1, .)) : "")
+    if `_pt_wf' {
+        local _pt_wnone "contour contourline"
+        local _pt_wvar "tsline tsrline"
+        local _pt_wimm "scatteri pci pcarrowi"
+        if `: list ptype in _pt_wnone' {
+            display as error "weights not allowed"
+            exit 101
+        }
+        if `: list ptype in _pt_wvar' {
+            display as error "varlist required"
+            exit 100
+        }
+        gettoken _pt_tok : _pt_after, parse(" ,([")
+        mata: st_local("_pt_none", strofreal(anyof(("", ",", "if", "in"), strtrim(st_local("_pt_tok")))))
+        if `_pt_none' & `: list ptype in _pt_wimm' {
+            display as error "weights not allowed"
+            exit 198
+        }
+        if `_pt_none' & "`ptype'" == "function" {
+            display as error "expression required"
+            exit 100
+        }
+        if `_pt_none' {
+            display as error "varlist required"
+            exit 100
+        }
+        mata: _dash_say("err", "invalid '", substr(st_local("_pt_tok"), 1, 80), "'")
+        exit 198
+    }
+
+    // The families each plot type is routed by, named once (TR-22.4).
+    _dash_plottype_families
+
+    // ---- find comma separating varpart from options ----
+    local comma_pos = 0
+    mata: _dash_comma_pos(st_local("rest"), "comma_pos")
+
+    if `comma_pos' > 0 {
+        mata: st_local("varpart", strtrim(substr(st_local("rest"), 1, `comma_pos' - 1)))
+        mata: st_local("opts_raw", strtrim(substr(st_local("rest"), `comma_pos' + 1, .)))
+    }
+    else {
+        mata: st_local("varpart", strtrim(st_local("rest")))
+        local opts_raw ""
+    }
+    // The plot's options as typed, read by value where a refusal names an
+    // option as typed (WP-49 plot:PT-7, _dash_opt_typed): ba(3) is "option
+    // ba() not allowed", as twoway words it.
+    mata: st_global("dash__opts_typed", st_local("opts_raw"))
+
+    // ---- the option text is handed to -syntax- as typed ----
+    // Option keys used to be rewritten here by Mata before -syntax- saw
+    // them, into an `opts_exp' copy.  That pre-pass is gone: dash.ado
+    // declares Stata's own measured minimum abbreviations, so Stata
+    // resolves prefixes itself, and opts_raw is what -syntax- reads.
+
+    // ---- Parse the plot's variables, qualifier and weight by its type (stage, ARCH-2) ----
+    mata: _dash_stg_put("nsegs ptype varpart _pt_*")
+    _dash_seg_varlist
+    mata: _dash_stg_get("_fn_raw _fn_yname _pci_json _thisy expr if_expr in_expr x1var x2var xvar y1var y2var yvar yvar1 yvar2 yvarlist zvar")
 
     // ---- The plot's sample, for the checks made here ----
     // A weight's values and histogram's start() are checked over the rows

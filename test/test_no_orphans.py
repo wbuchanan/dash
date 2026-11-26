@@ -361,8 +361,11 @@ class TestTheReading:
                 # Flipped (WP-36 plat:PT-1): _dash_require_python is an
                 # empty hook; _dash_python_failed reads the setting.
                 ("_dash_python_failed", "_dash_python_ok"),
-                # `if cond prog' and `else prog' (_dash_process_segment)
-                ("_dash_process_segment", "_dash_plot_cap_refuse"),
+                # `if cond prog' and `else prog'.  Flipped (ARCH-2,
+                # 25nov2026): the call stands in the stage _dash_seg_varlist,
+                # which _dash_process_segment calls.
+                ("_dash_seg_varlist", "_dash_plot_cap_refuse"),
+                ("_dash_process_segment", "_dash_seg_varlist"),
                 # a Mata call on a mata: line, inside st_local()
                 ("_dash_process_segment", "_dash_expand_plottype"),
                 ("_dash_validate_path", "_dash_path_badchar"),
