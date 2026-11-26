@@ -2728,7 +2728,9 @@ def _pending_names():
     names = set()
     for prog in ("_dash_parse_plot_opts", "_dash_parse_graph_opts"):
         i = src.index("program define " + prog)
-        j = src.index("local _dash_unknown", i)
+        # The plot parser's list is in the stage that follows it
+        # (_dash_ppo_pending, ARCH-2): the list's own last line ends it.
+        j = src.index("local _dash_unknown :", i)
         names |= set(re.findall(r"_dash_pending' (\w+)\"", src[i:j]))
     return names
 

@@ -747,9 +747,12 @@ class TestTheGuardOrder:
                   if _re_s25.match(r"(capture\s+)?python\b", ln)]
             if not py:
                 continue
+            # "capture _dash_xm_load" is the loader too (_dash_export_frame,
+            # ARCH-2: the loader runs both guards itself, above).
             guard = [i for i, ln in enumerate(body_n)
-                     if ln.split(" ")[0] in ("_dash_require_deps",
-                                              "_dash_xm_load", "_dash_tmp_open")]
+                     if _re_s25.sub(r"^capture\s+", "", ln).split(" ")[0] in (
+                         "_dash_require_deps", "_dash_xm_load",
+                         "_dash_tmp_open")]
             if not guard or guard[0] > py[0]:
                 late.append(name)
         assert late == [], late
