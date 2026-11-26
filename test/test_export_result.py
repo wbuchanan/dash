@@ -16,6 +16,8 @@ import json
 import os
 import re
 
+import ado_reads
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 FIXTURE = os.path.join(HERE, "fixtures", "graph_export_truth.json")
@@ -37,10 +39,10 @@ def _code(text):
 
 
 def _program_body(src, name):
-    m = re.search(r"^program define %s(?:,[ \t\w]*)?\s*$(.*?)^end\s*$"
-                  % re.escape(name), src, re.M | re.S)
-    assert m, "program %s not found" % name
-    return m.group(1)
+    # With its stages put back in place (ARCH-2).
+    assert re.search(r"(?m)^program define %s\b" % re.escape(name), src), (
+        "program %s not found" % name)
+    return "\n" + ado_reads.inlined(src, name) + "\n"
 
 
 def _mata_body(src, name):

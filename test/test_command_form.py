@@ -29,12 +29,9 @@ def _plot_and_its_stages():
 
 def _program_body(name):
     """Program *name*'s lines in dash.ado, ``//`` comments dropped."""
-    lines = _read("dash.ado").splitlines()
-    start = next(i for i, l in enumerate(lines)
-                 if re.match(rf"program define {re.escape(name)}\b", l))
-    end = next(i for i in range(start + 1, len(lines))
-               if lines[i].strip() == "end")
-    return "\n".join(l.split("//", 1)[0] for l in lines[start:end])
+    # With its stages put back in place (ARCH-2).
+    lines = ado_reads.inlined(_read("dash.ado"), name).splitlines()
+    return "\n".join(l.split("//", 1)[0] for l in lines)
 
 
 class TestTheCommandFormFixture:

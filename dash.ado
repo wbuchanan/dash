@@ -14542,15 +14542,18 @@ end
 
 
 // ================================================================
-// _dash_render_immediate  — single-graph render path
+// _dash_imm_saving  -- a stage of _dash_render_immediate (ARCH-2, 26nov2026)
 // ================================================================
-program define _dash_render_immediate
+// Reads saving() from the graph's JSON, as JSON, checks the file can
+// be written, and decides whether the page is a temporary preview.
+// A refusal leaves with its code, as it did inside _dash_render_immediate.  The text below
+// stood there, in this order, unchanged.
+//   takes:  json_spec
+//   gives:  _dash_preview open_browser saving_path
+// ================================================================
+program define _dash_imm_saving
     version 19
-    // The graph JSON alone; the command, handed over as well, was read by
-    // nothing (see _dash_plot).  fp_sc is the string scalar holding the
-    // graph's function points (WP-29 P0.6), "" when it has none.
-    args json_spec fp_sc
-
+    mata: _dash_stg_get("json_spec")
     // ---- Extract saving() path from JSON ----
     local saving_path ""
     local open_browser = 0
@@ -14623,6 +14626,23 @@ program define _dash_render_immediate
             local saving_path = "`saving_path'.html"
         }
     }
+    mata: _dash_stg_put("_dash_preview open_browser saving_path")
+end
+
+// ================================================================
+// _dash_render_immediate  — single-graph render path
+// ================================================================
+program define _dash_render_immediate
+    version 19
+    // The graph JSON alone; the command, handed over as well, was read by
+    // nothing (see _dash_plot).  fp_sc is the string scalar holding the
+    // graph's function points (WP-29 P0.6), "" when it has none.
+    args json_spec fp_sc
+
+    // ---- Where the page is saved: saving() read from the graph's JSON, or a preview (stage, ARCH-2) ----
+    mata: _dash_stg_put("json_spec")
+    _dash_imm_saving
+    mata: _dash_stg_get("_dash_preview open_browser saving_path")
 
     // ---- The qualifiers, evaluated in Stata ----
     // Each if/in pair of the graph and its plots becomes the column that
