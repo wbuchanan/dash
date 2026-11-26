@@ -395,3 +395,13 @@ def test_a_copy_run_may_name_the_graph_key_list():
         "g_title2", "title2")
     assert len(pairs) == len(keys) + 1
 
+
+def test_a_mata_function_may_set_a_family_under_a_built_name():
+    mata = "\n".join([
+        "void _dash_demo(string scalar t)",
+        "{",
+        '    st_local("_seg_" + strofreal(1), t)',
+        '    t = st_local("_other_" + strofreal(1))',
+        "}", ""])
+    assert ado_reads.mata_sets(mata)["_dash_demo"] == {"_seg_*"}
+

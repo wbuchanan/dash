@@ -11717,38 +11717,20 @@ program define _dash_plot_by_panels
 end
 
 // ================================================================
-// _dash_plot  — parse and route a plot definition (0.1.0)
+// _dash_plot_split  -- a stage of _dash_plot (ARCH-2, 26nov2026)
 // ================================================================
-program define _dash_plot
+// Checks the command's text (well-formed UTF-8, no stray quote, no bare
+// string), splits it on || and () into its plots, the qualifier written
+// between or after them and the options after the comma, and starts the
+// graph's counters.
+// A refusal leaves with its code, as it did inside _dash_plot.  The text below
+// stood there, in this order, unchanged.
+//   takes:  0
+//   gives:  _at_panels _g_cvn _g_cvupl _g_hascl _g_hascont _g_xs _g_ys _gq_if _gq_in _seg_* _tx_list _ty_cmd gopts_raw n_segs
+// ================================================================
+program define _dash_plot_split
     version 19
-    // WP-30 P1.28a: a path left by a command interrupted between its write
-    // and its result must never reach a later command's r().
-    capture macro drop dash__rfile
-    // WP-30 P1.6: no earlier command's t-option units reach this graph.
-    capture macro drop dash__tunit
-    // WP-32: no earlier command's held refusal (_dash_pend).
-    global dash__pend ""
-    global dash__pend_msg ""
-    // WP-35 syn:SD-3: no earlier command's p#() pairs (_dash_p_seg).
-    global dash__pnum ""
-    global dash__poff ""
-    // WP-35 DT-15: no earlier command's held p#() spelling (_dash_p_apply).
-    global dash__dop ""
-    // WP-49 plot:PT-7: no earlier command's option text (_dash_opt_typed).
-    global dash__opts_typed ""
-    // WP-49 LT-25: no earlier command's by(, iscale()) notes
-    // (_dash_by_check prints them once a command).
-    global dash__byg_noted ""
-    // D80 batch 14: nor its by() title notes (_dash_by_check).
-    global dash__bygt_noted ""
-    // D80 batch 8: no earlier command's kept notes (_dash_panel_note).
-    mata: st_local("_pn_clear", _dash_panel_notes_json("clear"))
-    // S3 batch 14 (D80): no earlier command's plots for the scheme check
-    // (_dash_scheme_check; dash_parse.mata _dash_sch_tail).
-    global dash__sch_segs ""
-    global dash__sch_defer ""
-    global dash__sch_reg ""
-
+    mata: _dash_stg_get("0")
     // ---- UTF-8 safety check ----
     // The command is read by value, here and at every command's gate: put
     // inside compound quotes in the Mata line, a text holding "' --
@@ -11852,6 +11834,46 @@ program define _dash_plot
     local _tx_list ""
     // The by() panels drawn, for the added_text count (WP-30 P1.10).
     local _at_panels 1
+    mata: _dash_stg_put("_at_panels _g_cvn _g_cvupl _g_hascl _g_hascont _g_xs _g_ys _gq_if _gq_in _seg_* _tx_list _ty_cmd gopts_raw n_segs")
+end
+
+// ================================================================
+// _dash_plot  — parse and route a plot definition (0.1.0)
+// ================================================================
+program define _dash_plot
+    version 19
+    // WP-30 P1.28a: a path left by a command interrupted between its write
+    // and its result must never reach a later command's r().
+    capture macro drop dash__rfile
+    // WP-30 P1.6: no earlier command's t-option units reach this graph.
+    capture macro drop dash__tunit
+    // WP-32: no earlier command's held refusal (_dash_pend).
+    global dash__pend ""
+    global dash__pend_msg ""
+    // WP-35 syn:SD-3: no earlier command's p#() pairs (_dash_p_seg).
+    global dash__pnum ""
+    global dash__poff ""
+    // WP-35 DT-15: no earlier command's held p#() spelling (_dash_p_apply).
+    global dash__dop ""
+    // WP-49 plot:PT-7: no earlier command's option text (_dash_opt_typed).
+    global dash__opts_typed ""
+    // WP-49 LT-25: no earlier command's by(, iscale()) notes
+    // (_dash_by_check prints them once a command).
+    global dash__byg_noted ""
+    // D80 batch 14: nor its by() title notes (_dash_by_check).
+    global dash__bygt_noted ""
+    // D80 batch 8: no earlier command's kept notes (_dash_panel_note).
+    mata: st_local("_pn_clear", _dash_panel_notes_json("clear"))
+    // S3 batch 14 (D80): no earlier command's plots for the scheme check
+    // (_dash_scheme_check; dash_parse.mata _dash_sch_tail).
+    global dash__sch_segs ""
+    global dash__sch_defer ""
+    global dash__sch_reg ""
+
+    // ---- The command checked as text and split into its plots, its qualifier and its options (stage, ARCH-2) ----
+    mata: _dash_stg_put("0")
+    _dash_plot_split
+    mata: _dash_stg_get("_at_panels _g_cvn _g_cvupl _g_hascl _g_hascont _g_xs _g_ys _gq_if _gq_in _seg_* _tx_list _ty_cmd gopts_raw n_segs")
 
     // ---- Initialise graph-level option accumulators ----
     // ARCH-2 (25nov2026): the graph-wide option keys, from the one list.

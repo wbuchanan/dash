@@ -302,6 +302,28 @@ _MATA_FN = re.compile(r"^(?:[A-Za-z]\w*[ \t]+)+(_dash_\w+)\(", re.M)
 READS_BY_NAME = "<reads a local it is named>"
 
 
+def _mata_built_sets(body):
+    """The families a Mata function sets under a name it builds:
+    ``st_local("_seg_" + strofreal(i), text)`` gives ``_seg_*``.  A call
+    with no second argument reads the local and gives nothing."""
+    found = set()
+    for m in re.finditer(r'st_local\("(\w+)"\s*\+', body):
+        depth, i = 0, m.end()
+        while i < len(body):
+            ch = body[i]
+            if ch == "(":
+                depth += 1
+            elif ch == ")":
+                if depth == 0:
+                    break
+                depth -= 1
+            elif ch == "," and depth == 0:
+                found.add(m.group(1) + "*")
+                break
+            i += 1
+    return found
+
+
 def mata_sets(mata):
     """``{Mata function: the locals it sets in the program that calls it}``:
     the fixed names of its ``st_local("name", ...)`` calls;
@@ -317,6 +339,7 @@ def mata_sets(mata):
         stop = body.find("\n}\n")
         body = body if stop < 0 else body[:stop]
         names = set(re.findall(r'st_local\("(\w+)"\s*,', body))
+        names |= _mata_built_sets(body)
         if re.search(r"st_local\(\s*[A-Za-z_]\w*\s*(?:\[[^\]]*\])?\s*,", body):
             names.add(NAMED_BY_CALLER)
         if re.search(r"st_local\(\s*[A-Za-z_]\w*\s*(?:\[[^\]]*\])?\s*\)", body):
