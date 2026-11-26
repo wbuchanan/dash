@@ -11902,6 +11902,51 @@ program define _dash_plot_graph_json
 end
 
 // ================================================================
+// _dash_plot_route  -- a stage of _dash_plot (ARCH-2, 26nov2026)
+// ================================================================
+// Hands the finished graph on: registered under its name() for a later
+// dash build, or drawn at once when it has none.
+// A refusal leaves with its code, as it did inside _dash_plot.  The text below
+// stood there, in this order, unchanged.
+//   takes:  0 _fp_sc _g_name_text _g_schreg graph_json
+//   gives:  
+// ================================================================
+program define _dash_plot_route
+    version 19
+    mata: _dash_stg_get("0 _fp_sc _g_name_text _g_schreg graph_json")
+    // ---- Route: named or immediate ----
+    // name()'s own text, ", replace" and all: _dash_register_graph splits
+    // it by the same rule and needs the sub-option to decide whether an
+    // existing name may be overwritten.  The whole command, handed over as
+    // well, is stored for the record and never read for a replace.
+    //
+    // The three go to _dash_register_graph in string scalars, read there by
+    // value.  They were three compound-quoted arguments read with -args-,
+    // so a command holding "' ended the second early and the next of its
+    // words became the third: after the plot groups  if make != "'x"
+    // registered, rc 0, with the graph stored as the one word x and the
+    // command cut at the quote (measured 24sep2026;
+    // test_json_escaping.cscript JSE-45, JSE-47).  The immediate route
+    // reads the graph JSON alone, which holds no apostrophe, backtick or
+    // dollar sign; the command was handed to it as well, read by nothing,
+    // and on its command line an =exp in it was evaluated (JSE-67).
+    local graph_name : copy local _g_name_text
+
+    if `: length local graph_name' {
+        tempname _rg_name _rg_json _rg_spec
+        mata: st_strscalar(st_local("_rg_name"), st_local("graph_name"))
+        mata: st_strscalar(st_local("_rg_json"), st_local("graph_json"))
+        mata: st_strscalar(st_local("_rg_spec"), st_local("0"))
+        mata: st_global("dash__sch_reg", st_local("_g_schreg"))
+        _dash_register_graph `_rg_name' `_rg_json' `_rg_spec' `_fp_sc'
+    }
+    else {
+        _dash_render_immediate `"`graph_json'"' `_fp_sc'
+    }
+    mata: _dash_stg_put("")
+end
+
+// ================================================================
 // _dash_plot  — parse and route a plot definition (0.1.0)
 // ================================================================
 program define _dash_plot
@@ -12300,35 +12345,10 @@ program define _dash_plot
     _dash_plot_graph_json
     mata: _dash_stg_get("graph_json")
 
-    // ---- Route: named or immediate ----
-    // name()'s own text, ", replace" and all: _dash_register_graph splits
-    // it by the same rule and needs the sub-option to decide whether an
-    // existing name may be overwritten.  The whole command, handed over as
-    // well, is stored for the record and never read for a replace.
-    //
-    // The three go to _dash_register_graph in string scalars, read there by
-    // value.  They were three compound-quoted arguments read with -args-,
-    // so a command holding "' ended the second early and the next of its
-    // words became the third: after the plot groups  if make != "'x"
-    // registered, rc 0, with the graph stored as the one word x and the
-    // command cut at the quote (measured 24sep2026;
-    // test_json_escaping.cscript JSE-45, JSE-47).  The immediate route
-    // reads the graph JSON alone, which holds no apostrophe, backtick or
-    // dollar sign; the command was handed to it as well, read by nothing,
-    // and on its command line an =exp in it was evaluated (JSE-67).
-    local graph_name : copy local _g_name_text
-
-    if `: length local graph_name' {
-        tempname _rg_name _rg_json _rg_spec
-        mata: st_strscalar(st_local("_rg_name"), st_local("graph_name"))
-        mata: st_strscalar(st_local("_rg_json"), st_local("graph_json"))
-        mata: st_strscalar(st_local("_rg_spec"), st_local("0"))
-        mata: st_global("dash__sch_reg", st_local("_g_schreg"))
-        _dash_register_graph `_rg_name' `_rg_json' `_rg_spec' `_fp_sc'
-    }
-    else {
-        _dash_render_immediate `"`graph_json'"' `_fp_sc'
-    }
+    // ---- The graph registered under its name, or drawn at once (stage, ARCH-2) ----
+    mata: _dash_stg_put("0 _fp_sc _g_name_text _g_schreg graph_json")
+    _dash_plot_route
+    mata: _dash_stg_get("")
 end
 
 // ================================================================
