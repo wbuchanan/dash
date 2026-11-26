@@ -8400,6 +8400,122 @@ program define _dash_seg_json
 end
 
 // ================================================================
+// _dash_seg_fit_points  -- a stage of _dash_process_segment (ARCH-2, 26nov2026)
+// ================================================================
+// The points of a fit layer whose options only twoway's own generator
+// reads (estopts(), predopts(), estcmd(), a negative n(), xlog), a set
+// for each by() panel, into the string scalar _dash_plot names in
+// $dash__ftsc.  Reads the options from s().
+// A refusal leaves with its code, as it did inside _dash_process_segment.  The text below
+// stood there, in this order, unchanged but for the two drops.
+//   takes:  _psq _seg_weight _ss_by _wx ptype xvar yvar
+//   gives:  
+// ================================================================
+program define _dash_seg_fit_points
+    version 19
+    mata: _dash_stg_get("_psq _seg_weight _ss_by _wx ptype xvar yvar")
+    // estopts(), predopts(), estcmd() (WP-31 C4): the layer's points, made
+    // by twoway's own generator over the plot's sample (_psq) and weight,
+    // into the string scalar _dash_plot names in $dash__ftsc.  Last: the
+    // generator leaves s() empty, and the JSON above reads it.
+    local _ft_types "lfit qfit lfitci qfitci fpfit fpfitci"
+    // A negative n() on lfit, qfit, lfitci and qfitci, and one above the
+    // renderers' own 10,000-point grid (WP-35 stat:PT-9): twoway's
+    // generator makes the points twoway draws -- none for a negative one.
+    mata: st_local("_ft_on", strofreal(st_global("dash__ftsc") != "" & ((st_global("s(estopts)") + st_global("s(predopts)") + st_global("s(estcmd)")) != "" | ((strtoreal(st_global("s(n)")) < 0 | (strtoreal(st_global("s(n)")) > 10000 & strtoreal(st_global("s(n)")) < .)) & anyof(("lfit", "qfit", "lfitci", "qfitci"), st_local("ptype"))))))
+    // xlog and xtransform() on lfit and lfitci: twoway's generator fits the
+    // transformed x (twoway_lfit_parse.class; WP-37 stat:PT-12).  xlog
+    // wins.  The text is read by value and handed on through macval().
+    local _ft_x ""
+    local _ft_lf "lfit lfitci"
+    if `: list ptype in _ft_lf' {
+        mata: st_local("_ft_x", st_global("s(xtransform)"))
+        mata: st_local("_ft_xl", st_global("s(xlog)"))
+        if "`_ft_xl'" != "" local _ft_x "ln(X)"
+        mata: st_local("_ft_on", strofreal(`_ft_on' | (st_global("dash__ftsc") != "" & st_local("_ft_x") != "")))
+    }
+    if `_ft_on' & `: list ptype in _ft_types' {
+        mata: st_local("_ft_e", st_global("s(estopts)"))
+        mata: st_local("_ft_p", st_global("s(predopts)"))
+        mata: st_local("_ft_c", st_global("s(estcmd)"))
+        mata: st_local("_ft_sc", st_global("dash__ftsc"))
+        mata: st_local("_ft_n", st_global("s(n)"))
+        mata: st_local("_ft_r", st_global("s(range)"))
+        mata: st_local("_ft_l", st_global("s(level)"))
+        mata: st_local("_ft_s", st_global("s(stdp)") + st_global("s(stdf)") + st_global("s(stdr)"))
+        mata: st_local("_ft_a", st_global("s(atobs)"))
+        local _ft_w ""
+        if `"`_seg_weight'"' != "" local _ft_w "[`_seg_weight'=`_wx']"
+        local _ft_o ""
+        if "`_ft_n'" != "" local _ft_o "`_ft_o' n(`_ft_n')"
+        if "`_ft_r'" != "" local _ft_o "`_ft_o' range(`_ft_r')"
+        if "`_ft_l'" != "" local _ft_o "`_ft_o' level(`_ft_l')"
+        if "`_ft_s'" != "" local _ft_o "`_ft_o' std(`_ft_s')"
+        if `: length local _ss_by' {
+            // Under by(), twoway fits each panel's own rows (DECISIONS
+            // A-12, P5-1): one fit per by() group of the plot's sample --
+            // its rows, the by() variables present unless by()'s missing
+            // -- keyed by the group's values, and the Total panel's over
+            // the whole sample (WP-37 stat:PT-12).  A group whose fit
+            // fails (one row: twoway leaves the panel out, as the
+            // renderers do) has no entry.
+            // The graph's by() text: _dash_plot's, else this segment's own
+            // (_ss_by joins the two only to ask whether there is one).
+            tempname _ft_bt _ft_one _ft_all
+            mata: st_strscalar(st_local("_ft_bt"), st_global("dash__g_by") != "" ? st_global("dash__g_by") : st_global("s(g_by)"))
+            _dash_by_parts `_ft_bt'
+            tempvar _ft_tu _ft_g
+            quietly generate byte `_ft_tu' = 0
+            quietly replace `_ft_tu' = 1 `macval(_psq)'
+            if !`_by_miss' {
+                foreach _v of local _by_vars {
+                    quietly replace `_ft_tu' = 0 if missing(`_v')
+                }
+            }
+            quietly egen long `_ft_g' = group(`_by_vars') if `_ft_tu', missing
+            quietly summarize `_ft_g', meanonly
+            local _ft_ng = cond(r(N), r(max), 0)
+            mata: st_strscalar(st_local("_ft_all"), "")
+            forvalues _gi = 1/`_ft_ng' {
+                mata: st_strscalar(st_local("_ft_one"), "")
+                capture _dash_fit_points `yvar' `xvar' if `_ft_g' == `_gi' `_ft_w', sc(`_ft_one') ptype(`ptype') ///
+                    estopts(`macval(_ft_e)') predopts(`macval(_ft_p)') estcmd(`macval(_ft_c)') ///
+                    `_ft_o' `_ft_a' xtrans(`macval(_ft_x)')
+                // Any failure but too few rows (r(2000), r(2001): the panel
+                // is left out) is the command's, given as the generator
+                // gives it, as twoway gives it.
+                if _rc & !inlist(_rc, 2000, 2001) {
+                    _dash_fit_points `yvar' `xvar' if `_ft_g' == `_gi' `_ft_w', sc(`_ft_one') ptype(`ptype') ///
+                        estopts(`macval(_ft_e)') predopts(`macval(_ft_p)') estcmd(`macval(_ft_c)') ///
+                        `_ft_o' `_ft_a' xtrans(`macval(_ft_x)')
+                }
+                if _rc == 0 {
+                    mata: _dash_fit_panel_add(st_local("_ft_all"), _dash_fit_panel_key(st_local("_by_vars"), st_local("_ft_g"), `_gi'), st_strscalar(st_local("_ft_one")))
+                }
+            }
+            local _ft_tot ""
+            if `_by_total' {
+                mata: st_strscalar(st_local("_ft_one"), "")
+                capture _dash_fit_points `yvar' `xvar' if `_ft_tu' `_ft_w', sc(`_ft_one') ptype(`ptype') ///
+                    estopts(`macval(_ft_e)') predopts(`macval(_ft_p)') estcmd(`macval(_ft_c)') ///
+                    `_ft_o' `_ft_a' xtrans(`macval(_ft_x)')
+                if _rc == 0 local _ft_tot 1
+            }
+            // (a stage leaves no variable behind: ARCH-2)
+            capture drop `_ft_tu'
+            capture drop `_ft_g'
+            mata: st_strscalar(st_local("_ft_sc"), "{" + char(34) + "panels" + char(34) + ":[" + st_strscalar(st_local("_ft_all")) + "]" + (st_local("_ft_tot") == "1" ? "," + char(34) + "total" + char(34) + ":" + st_strscalar(st_local("_ft_one")) : "") + "}")
+        }
+        else {
+            _dash_fit_points `yvar' `xvar' `macval(_psq)' `_ft_w', sc(`_ft_sc') ptype(`ptype') ///
+                estopts(`macval(_ft_e)') predopts(`macval(_ft_p)') estcmd(`macval(_ft_c)') ///
+                `_ft_o' `_ft_a' xtrans(`macval(_ft_x)')
+        }
+    }
+    mata: _dash_stg_put("")
+end
+
+// ================================================================
 // _dash_process_segment
 //
 // Parse one plot segment (full text including plot type name),
@@ -8774,101 +8890,10 @@ program define _dash_process_segment, rclass
         mata: st_local("_fn_drops", st_global("s(droplines)"))
         c_local _seg_fndrops_out `_fn_drops'
     }
-    // estopts(), predopts(), estcmd() (WP-31 C4): the layer's points, made
-    // by twoway's own generator over the plot's sample (_psq) and weight,
-    // into the string scalar _dash_plot names in $dash__ftsc.  Last: the
-    // generator leaves s() empty, and the JSON above reads it.
-    local _ft_types "lfit qfit lfitci qfitci fpfit fpfitci"
-    // A negative n() on lfit, qfit, lfitci and qfitci, and one above the
-    // renderers' own 10,000-point grid (WP-35 stat:PT-9): twoway's
-    // generator makes the points twoway draws -- none for a negative one.
-    mata: st_local("_ft_on", strofreal(st_global("dash__ftsc") != "" & ((st_global("s(estopts)") + st_global("s(predopts)") + st_global("s(estcmd)")) != "" | ((strtoreal(st_global("s(n)")) < 0 | (strtoreal(st_global("s(n)")) > 10000 & strtoreal(st_global("s(n)")) < .)) & anyof(("lfit", "qfit", "lfitci", "qfitci"), st_local("ptype"))))))
-    // xlog and xtransform() on lfit and lfitci: twoway's generator fits the
-    // transformed x (twoway_lfit_parse.class; WP-37 stat:PT-12).  xlog
-    // wins.  The text is read by value and handed on through macval().
-    local _ft_x ""
-    local _ft_lf "lfit lfitci"
-    if `: list ptype in _ft_lf' {
-        mata: st_local("_ft_x", st_global("s(xtransform)"))
-        mata: st_local("_ft_xl", st_global("s(xlog)"))
-        if "`_ft_xl'" != "" local _ft_x "ln(X)"
-        mata: st_local("_ft_on", strofreal(`_ft_on' | (st_global("dash__ftsc") != "" & st_local("_ft_x") != "")))
-    }
-    if `_ft_on' & `: list ptype in _ft_types' {
-        mata: st_local("_ft_e", st_global("s(estopts)"))
-        mata: st_local("_ft_p", st_global("s(predopts)"))
-        mata: st_local("_ft_c", st_global("s(estcmd)"))
-        mata: st_local("_ft_sc", st_global("dash__ftsc"))
-        mata: st_local("_ft_n", st_global("s(n)"))
-        mata: st_local("_ft_r", st_global("s(range)"))
-        mata: st_local("_ft_l", st_global("s(level)"))
-        mata: st_local("_ft_s", st_global("s(stdp)") + st_global("s(stdf)") + st_global("s(stdr)"))
-        mata: st_local("_ft_a", st_global("s(atobs)"))
-        local _ft_w ""
-        if `"`_seg_weight'"' != "" local _ft_w "[`_seg_weight'=`_wx']"
-        local _ft_o ""
-        if "`_ft_n'" != "" local _ft_o "`_ft_o' n(`_ft_n')"
-        if "`_ft_r'" != "" local _ft_o "`_ft_o' range(`_ft_r')"
-        if "`_ft_l'" != "" local _ft_o "`_ft_o' level(`_ft_l')"
-        if "`_ft_s'" != "" local _ft_o "`_ft_o' std(`_ft_s')"
-        if `: length local _ss_by' {
-            // Under by(), twoway fits each panel's own rows (DECISIONS
-            // A-12, P5-1): one fit per by() group of the plot's sample --
-            // its rows, the by() variables present unless by()'s missing
-            // -- keyed by the group's values, and the Total panel's over
-            // the whole sample (WP-37 stat:PT-12).  A group whose fit
-            // fails (one row: twoway leaves the panel out, as the
-            // renderers do) has no entry.
-            // The graph's by() text: _dash_plot's, else this segment's own
-            // (_ss_by joins the two only to ask whether there is one).
-            tempname _ft_bt _ft_one _ft_all
-            mata: st_strscalar(st_local("_ft_bt"), st_global("dash__g_by") != "" ? st_global("dash__g_by") : st_global("s(g_by)"))
-            _dash_by_parts `_ft_bt'
-            tempvar _ft_tu _ft_g
-            quietly generate byte `_ft_tu' = 0
-            quietly replace `_ft_tu' = 1 `macval(_psq)'
-            if !`_by_miss' {
-                foreach _v of local _by_vars {
-                    quietly replace `_ft_tu' = 0 if missing(`_v')
-                }
-            }
-            quietly egen long `_ft_g' = group(`_by_vars') if `_ft_tu', missing
-            quietly summarize `_ft_g', meanonly
-            local _ft_ng = cond(r(N), r(max), 0)
-            mata: st_strscalar(st_local("_ft_all"), "")
-            forvalues _gi = 1/`_ft_ng' {
-                mata: st_strscalar(st_local("_ft_one"), "")
-                capture _dash_fit_points `yvar' `xvar' if `_ft_g' == `_gi' `_ft_w', sc(`_ft_one') ptype(`ptype') ///
-                    estopts(`macval(_ft_e)') predopts(`macval(_ft_p)') estcmd(`macval(_ft_c)') ///
-                    `_ft_o' `_ft_a' xtrans(`macval(_ft_x)')
-                // Any failure but too few rows (r(2000), r(2001): the panel
-                // is left out) is the command's, given as the generator
-                // gives it, as twoway gives it.
-                if _rc & !inlist(_rc, 2000, 2001) {
-                    _dash_fit_points `yvar' `xvar' if `_ft_g' == `_gi' `_ft_w', sc(`_ft_one') ptype(`ptype') ///
-                        estopts(`macval(_ft_e)') predopts(`macval(_ft_p)') estcmd(`macval(_ft_c)') ///
-                        `_ft_o' `_ft_a' xtrans(`macval(_ft_x)')
-                }
-                if _rc == 0 {
-                    mata: _dash_fit_panel_add(st_local("_ft_all"), _dash_fit_panel_key(st_local("_by_vars"), st_local("_ft_g"), `_gi'), st_strscalar(st_local("_ft_one")))
-                }
-            }
-            local _ft_tot ""
-            if `_by_total' {
-                mata: st_strscalar(st_local("_ft_one"), "")
-                capture _dash_fit_points `yvar' `xvar' if `_ft_tu' `_ft_w', sc(`_ft_one') ptype(`ptype') ///
-                    estopts(`macval(_ft_e)') predopts(`macval(_ft_p)') estcmd(`macval(_ft_c)') ///
-                    `_ft_o' `_ft_a' xtrans(`macval(_ft_x)')
-                if _rc == 0 local _ft_tot 1
-            }
-            mata: st_strscalar(st_local("_ft_sc"), "{" + char(34) + "panels" + char(34) + ":[" + st_strscalar(st_local("_ft_all")) + "]" + (st_local("_ft_tot") == "1" ? "," + char(34) + "total" + char(34) + ":" + st_strscalar(st_local("_ft_one")) : "") + "}")
-        }
-        else {
-            _dash_fit_points `yvar' `xvar' `macval(_psq)' `_ft_w', sc(`_ft_sc') ptype(`ptype') ///
-                estopts(`macval(_ft_e)') predopts(`macval(_ft_p)') estcmd(`macval(_ft_c)') ///
-                `_ft_o' `_ft_a' xtrans(`macval(_ft_x)')
-        }
-    }
+    // ---- The points of a fit layer twoway's own generator makes (WP-31 C4) (stage, ARCH-2) ----
+    mata: _dash_stg_put("_psq _seg_weight _ss_by _wx ptype xvar yvar")
+    _dash_seg_fit_points
+    mata: _dash_stg_get("")
 end
 
 

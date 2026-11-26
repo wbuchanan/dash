@@ -59,9 +59,11 @@ def _program(src, name):
 
 
 def _fit_gate(src):
-    """_dash_process_segment's fit route: from the _ft_types line to the
-    program's end."""
-    seg = _program(src, "_dash_process_segment")
+    """The fit route, a stage _dash_process_segment calls last
+    (_dash_seg_fit_points, ARCH-2): from the _ft_types line to its end."""
+    assert _program(src, "_dash_process_segment").rstrip().endswith(
+        '_dash_seg_fit_points\n    mata: _dash_stg_get("")')
+    seg = _program(src, "_dash_seg_fit_points")
     return seg[seg.index('local _ft_types "'):]
 
 
