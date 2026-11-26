@@ -377,3 +377,21 @@ def test_lost_values_names_a_give_set_only_inside_a_block():
     assert ado_reads.lost_values(stage, ["x"], ["n", "m"], before) == ["n"]
     assert ado_reads.lost_values(stage, ["x", "n"], ["n", "m"], before) == []
 
+
+def test_a_python_line_reads_and_sets_locals_by_name():
+    events = ado_reads.local_events([
+        '    python: _M.setLocal("out", f(_M.getLocal("spec")))'])
+    assert events == [(0, {"spec"}, {"out"})]
+
+
+def test_a_copy_run_may_name_the_graph_key_list():
+    keys = ado_reads.gk_list()
+    assert keys[:3] == ["title", "subtitle", "note"] and len(keys) == len(
+        set(keys))
+    text = ("    local _sr_1 `_gk_all' title2\n"
+            '    mata: _dash_sret_copy(st_local("_sr_1"), "g_")\n')
+    pairs = ado_reads.copy_pairs(text)
+    assert pairs[0] == ("g_title", "title") and pairs[-1] == (
+        "g_title2", "title2")
+    assert len(pairs) == len(keys) + 1
+

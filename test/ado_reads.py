@@ -24,13 +24,32 @@ _COPY_LINE = re.compile(r"\bsreturn local (\w+)\s+: copy local (\w+)\b")
 _ANY_LINE = re.compile(r"\bsreturn local (\w+)\b")
 
 
+_GK_LIST = re.compile(
+    r"program define _dash_gk_list\n\s*version 19\n\s*c_local _gk_all "
+    r"((?:.*///\n)*.*)\n")
+
+
+def gk_list(ado=None):
+    """The graph-wide option keys: the one list, _dash_gk_list's, read from
+    *ado* (default: dash.ado beside the tests)."""
+    if ado is None:
+        import os
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                               "..", "dash.ado"), encoding="utf-8") as fh:
+            ado = fh.read()
+    return _GK_LIST.search(ado).group(1).replace("///", " ").split()
+
+
 def copy_pairs(text):
     """The (s() key, local name) pairs *text* hands back by copy, in the
     order written: from the _dash_sret_copy runs and from the literal
     ``sreturn local <key> : copy local <name>`` lines."""
     found = []
     for m in _COPY_RUN.finditer(text):
-        names = m.group(2).replace("///", " ").split()
+        names = []
+        for word in m.group(2).replace("///", " ").split():
+            # `_gk_all' is _dash_gk_list's list (the plot parser's run).
+            names += gk_list() if word == "`_gk_all'" else [word]
         found += [((m.start(), i), m.group(3) + n, n)
                   for i, n in enumerate(names)]
     for m in _COPY_LINE.finditer(text):
@@ -71,8 +90,10 @@ _SET_DYN = re.compile(r"(?<![\w:])(?<!copy )(?<!length )(?<!of )(?<!in )"
 _TEMPS = re.compile(r"(?<![\w:])(?:tempname|tempvar|tempfile)\s+([^\n]*)")
 _LOOP = re.compile(r"^\s*(?:foreach|forvalues)\s+(\w+)")
 _GETTOKEN = re.compile(r"^\s*gettoken\s+(\w+)(?:\s+(\w+))?\s*:\s*(\w+)")
-_MATA_SET = re.compile(r'st_local\("(\w+)"\s*,')
-_MATA_READ = re.compile(r'st_local\("(\w+)"\)')
+#: Mata's st_local and, on a python: line, sfi's Macro.getLocal and
+#: Macro.setLocal: each reads or sets a local of the running program.
+_MATA_SET = re.compile(r'(?:st_local|setLocal)\("(\w+)"\s*,')
+_MATA_READ = re.compile(r'(?:st_local|getLocal)\("(\w+)"\)')
 _MATA_DYN = re.compile(r'st_local\("(\w+)"\s*\+')
 #: st_local("g_`k'") and st_local("g_`k'", ...): a run-time name whose
 #: start is typed.

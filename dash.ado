@@ -1632,16 +1632,11 @@ program define _dash_parse_plot_opts, sclass
     mata: _dash_sret_copy(st_local("_sr_15"), "")
     sreturn local nofit            : copy local fit
     /* ---- graph-level (returned separately so _dash_plot can accumulate them) ---- */
-    local _sr_16 title subtitle note caption name saving xtitle ytitle xlabel ylabel xline ///
-        yline legend clegend plegend pcycle by xscale yscale aspectratio ///
-        aspectplacement xoverhangs yoverhangs scheme plotregion graphregion ///
-        bgcolor plotbgcolor link filter ytitle2 xtitle2 ylabel2 xlabel2 xmlabel2 ///
-        ymlabel2 xmtick2 ymtick2 yscale2 xscale2 ytick2 xtick2 yline2 xline2 xsize ///
-        ysize fxsize fysize scale hover text ttext xtick ytick xmtick ymtick ///
-        xmlabel ymlabel tlabel ttick tmlabel tmtick tscale ttitle tline tlabel2 ///
-        ttick2 tline2 tscale2 ttitle2 t1title t2title b1title b2title l1title ///
-        l2title r1title r2title title2 subtitle2 zlabel ztitle zscale ztick ///
-        zmlabel zmtick nodraw play replace table
+    // The graph options' names are _dash_gk_list's (ARCH-2): each goes to
+    // s(g_<name>), and with them title2 and subtitle2, which are returned
+    // for their refusal and are no graph option.
+    _dash_gk_list
+    local _sr_16 `_gk_all' title2 subtitle2
     mata: _dash_sret_copy(st_local("_sr_16"), "g_")
     sreturn local _pending  : copy local _dash_pending
     sreturn local _unknown  : copy local _dash_unknown

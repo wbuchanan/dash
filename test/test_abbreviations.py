@@ -929,7 +929,9 @@ def test_the_tr_23_6_scans_see_what_they_look_for():
     # shrink refusal (two in each parser).
     # 184 -> 186 and 81 -> 83: WP-41 41-05 why that refusal reads by() in
     # Mata alone (two in each parser).
-    assert comments == {"_dash_parse_plot_opts": 186,
+    # 186 -> 189: ARCH-2 the note that the graph options handed back are
+    # _dash_gk_list's (three).
+    assert comments == {"_dash_parse_plot_opts": 189,
                         "_dash_parse_graph_opts": 83}, comments
     # Every fold, in either form: 11 in the plot parser and 7 in the graph
     # parser (measured 24sep2026).  A fold the pattern stopped matching --
@@ -1056,7 +1058,9 @@ class TestTheAxisRouteKnowsDashsSpellings:
             assert key in words, key
         assert not re.search(r"foreach (?:gk|gkey) in ", src)
         assert len(re.findall(r"foreach gk of local _gk_all \{", src)) == 6
-        assert len(re.findall(r"(?m)^\s+_dash_gk_list$", src)) == 2
+        # _dash_plot, _dash_process_segment's hand-back and (26nov2026)
+        # the plot parser's s(g_*) run.
+        assert len(re.findall(r"(?m)^\s+_dash_gk_list$", src)) == 3
 
 
 class TestJitterMinimum:
