@@ -10887,6 +10887,114 @@ program define _dash_plot_saving_name
 end
 
 // ================================================================
+// _dash_plot_after_opts  -- a stage of _dash_plot (ARCH-2, 25nov2026)
+// ================================================================
+// Parses the options written after the comma that follows the plot
+// groups: p#() taken out, the axis(2) spellings routed, the parse and its
+// checks, each set option kept as _gafter_<key> to be merged after the
+// segments', and by() noted for the segments to come.
+// A refusal leaves with its code, as it did inside _dash_plot.  The text below
+// stood there, in this order, unchanged.
+//   takes:  n_segs _gk_all gopts_raw _seg_*
+//   gives:  _dash_ignored_acc _do_g _do_gpre _g_names_n _gac_rc _gopts_axraw _pt_gbad gk gopts_raw k _gafter_*
+// ================================================================
+program define _dash_plot_after_opts
+    version 19
+    mata: _dash_stg_get("n_segs _gk_all gopts_raw _seg_*")
+    // ---- Parse graph-level opts from paren-mode suffix (if any) ----
+    // _gund_acc: the graph-wide options dash does not declare given so far
+    // (_dash_rep_und_scan's words), which twoway takes once from the whole
+    // command -- after the comma, in any plot group or || segment.
+    local _gund_acc ""
+    local _rp_gund_out ""
+    // WP-35 syn:SD-3: p1() .. p20() after the comma go to the plot of that
+    // number, taken out before the graph options are parsed and handed to
+    // each segment in $dash__pnum (_dash_p_seg); p21() and above are
+    // refused after the segment loop, as twoway refuses them after every
+    // plot group's refusal (test/fixtures/pnum_truth.json order_p21).
+    mata: st_local("gopts_raw", _dash_p_take(st_local("gopts_raw")))
+    local _pt_gbad : copy local _pt_bad
+    mata: st_global("dash__pnum", st_local("_pt_pairs"))
+    local _gopts_axraw : copy local gopts_raw
+    // WP-35 DT-15: the first spelling twoway refuses that dash once took,
+    // after the comma, as typed; refused after the segment loop.
+    mata: st_local("_do_g", _dash_dashonly_typed(st_local("gopts_raw"), 0))
+    local _do_gpre : copy local _do_pre
+    if `: length local gopts_raw' {
+        mata: st_local("gopts_raw", _dash_route_axis2(st_local("gopts_raw")))
+        _dash_parse_graph_opts , `macval(gopts_raw)'
+        // The refusals of the options after the comma (_dash_gopts_checks)
+        // come after every plot group's, as twoway reads them (WP-32): run
+        // quietly here, and when one refuses, the list is parsed again and
+        // the refusal given after the segment loop, once no group's is.
+        local _rp_gund_out ""
+        capture _dash_gopts_checks `"`macval(gopts_raw)'"'
+        local _gac_rc = _rc
+        if `_gac_rc' {
+            sreturn clear
+            _dash_parse_graph_opts , `macval(gopts_raw)'
+            local _rp_gund_out ""
+        }
+        local _gund_acc : copy local _rp_gund_out
+        mata: st_local("_g_names_n", strofreal(st_global("s(name)") != ""))
+        foreach gk of local _gk_all {
+            mata: st_local("_gv", st_global("s(" + st_local("gk") + ")"))
+            if `: length local _gv' {
+                // Kept apart and merged in after the segment loop: an option
+                // written after the top-level comma applies to the GRAPH,
+                // and twoway reads it after every plot's copy:
+                //     twoway (scatter y x, title("INSIDE")) (line y x), title("AFTER")
+                // stores "AFTER" -- measured from the saved .gph -- and
+                // (scatter y x, title(A)), title(, color(red)) draws A in
+                // red (measured 24sep2026 from the SVG export).
+                local _gafter_`gk' : copy local _gv
+            }
+        }
+        // The graph-level options dash cannot honour, captured HERE.
+        //
+        // _dash_parse_graph_opts sreturns them, and nothing read them: the
+        // accumulator was initialised to "" just below, and the first thing
+        // the segment loop does is `sreturn clear', which destroys s().  So
+        // in paren mode -- `dash (scatter y x) (line y x), fxsize(30)' --
+        // an unsupported graph-level option was dropped in complete
+        // silence, which is the one thing the reporter exists to prevent,
+        // while the identical option in comma mode was named correctly.
+        // A catch-all word twoway takes after this comma and draws
+        // nothing different with is taken in silence (D80 batch 1,
+        // _dash_silent_after; noted_option_truth.json after_comma).
+        mata: st_local("_dash_gopt_ignored", _dash_pending_note(_dash_silent_after(st_global("s(_pending)"))) + " " + _dash_silent_after(st_global("s(_unknown)")))
+    }
+
+    local _dash_ignored_acc : copy local _dash_gopt_ignored
+    if "`_g_names_n'" == "" local _g_names_n 0
+    // The by() after the comma is held in _gafter_by until the segments
+    // are merged: g_by, read here before, is still empty, so a plot group's
+    // sample was counted as if there were no by() -- `(scatter mpg weight
+    // if mpg > 1000) (lpoly mpg weight if mpg > 1000), by(foreign)' was
+    // "no observations", r(2000), where twoway says "nothing to graph",
+    // r(198) (P1A-83).
+    mata: st_global("dash__g_by", st_local("_gafter_by"))
+    // A by() given in any segment is the graph's too: twoway reads it from
+    // every || segment and plot group before it draws a plot, so a plot in
+    // a segment before the one that gives it -- `lfit mpg weight if _n==1
+    // || scatter mpg weight, by(foreign)', rc 0 -- or after it is answered
+    // panel by panel.  Read here, by value, before any segment is checked:
+    // the other segments were checked as graphs of their own, r(2001)
+    // "insufficient observations" (measured 24sep2026; test_parser.cscript
+    // P1A-84).
+    if !`: length global dash__g_by' {
+        forvalues k = 1/`n_segs' {
+            mata: st_local("_pre_by", _dash_seg_by(st_local("_seg_`k'")))
+            if `: length local _pre_by' {
+                mata: st_global("dash__g_by", st_local("_pre_by"))
+                continue, break
+            }
+        }
+    }
+    mata: _dash_stg_put("_dash_ignored_acc _do_g _do_gpre _g_names_n _gac_rc _gopts_axraw _pt_gbad gk gopts_raw k _gafter_*")
+end
+
+// ================================================================
 // _dash_plot  — parse and route a plot definition (0.1.0)
 // ================================================================
 program define _dash_plot
@@ -11030,96 +11138,10 @@ program define _dash_plot
         local g_`gk' ""
     }
 
-    // ---- Parse graph-level opts from paren-mode suffix (if any) ----
-    // _gund_acc: the graph-wide options dash does not declare given so far
-    // (_dash_rep_und_scan's words), which twoway takes once from the whole
-    // command -- after the comma, in any plot group or || segment.
-    local _gund_acc ""
-    local _rp_gund_out ""
-    // WP-35 syn:SD-3: p1() .. p20() after the comma go to the plot of that
-    // number, taken out before the graph options are parsed and handed to
-    // each segment in $dash__pnum (_dash_p_seg); p21() and above are
-    // refused after the segment loop, as twoway refuses them after every
-    // plot group's refusal (test/fixtures/pnum_truth.json order_p21).
-    mata: st_local("gopts_raw", _dash_p_take(st_local("gopts_raw")))
-    local _pt_gbad : copy local _pt_bad
-    mata: st_global("dash__pnum", st_local("_pt_pairs"))
-    local _gopts_axraw : copy local gopts_raw
-    // WP-35 DT-15: the first spelling twoway refuses that dash once took,
-    // after the comma, as typed; refused after the segment loop.
-    mata: st_local("_do_g", _dash_dashonly_typed(st_local("gopts_raw"), 0))
-    local _do_gpre : copy local _do_pre
-    if `: length local gopts_raw' {
-        mata: st_local("gopts_raw", _dash_route_axis2(st_local("gopts_raw")))
-        _dash_parse_graph_opts , `macval(gopts_raw)'
-        // The refusals of the options after the comma (_dash_gopts_checks)
-        // come after every plot group's, as twoway reads them (WP-32): run
-        // quietly here, and when one refuses, the list is parsed again and
-        // the refusal given after the segment loop, once no group's is.
-        local _rp_gund_out ""
-        capture _dash_gopts_checks `"`macval(gopts_raw)'"'
-        local _gac_rc = _rc
-        if `_gac_rc' {
-            sreturn clear
-            _dash_parse_graph_opts , `macval(gopts_raw)'
-            local _rp_gund_out ""
-        }
-        local _gund_acc : copy local _rp_gund_out
-        mata: st_local("_g_names_n", strofreal(st_global("s(name)") != ""))
-        foreach gk of local _gk_all {
-            mata: st_local("_gv", st_global("s(" + st_local("gk") + ")"))
-            if `: length local _gv' {
-                // Kept apart and merged in after the segment loop: an option
-                // written after the top-level comma applies to the GRAPH,
-                // and twoway reads it after every plot's copy:
-                //     twoway (scatter y x, title("INSIDE")) (line y x), title("AFTER")
-                // stores "AFTER" -- measured from the saved .gph -- and
-                // (scatter y x, title(A)), title(, color(red)) draws A in
-                // red (measured 24sep2026 from the SVG export).
-                local _gafter_`gk' : copy local _gv
-            }
-        }
-        // The graph-level options dash cannot honour, captured HERE.
-        //
-        // _dash_parse_graph_opts sreturns them, and nothing read them: the
-        // accumulator was initialised to "" just below, and the first thing
-        // the segment loop does is `sreturn clear', which destroys s().  So
-        // in paren mode -- `dash (scatter y x) (line y x), fxsize(30)' --
-        // an unsupported graph-level option was dropped in complete
-        // silence, which is the one thing the reporter exists to prevent,
-        // while the identical option in comma mode was named correctly.
-        // A catch-all word twoway takes after this comma and draws
-        // nothing different with is taken in silence (D80 batch 1,
-        // _dash_silent_after; noted_option_truth.json after_comma).
-        mata: st_local("_dash_gopt_ignored", _dash_pending_note(_dash_silent_after(st_global("s(_pending)"))) + " " + _dash_silent_after(st_global("s(_unknown)")))
-    }
-
-    local _dash_ignored_acc : copy local _dash_gopt_ignored
-    if "`_g_names_n'" == "" local _g_names_n 0
-    // The by() after the comma is held in _gafter_by until the segments
-    // are merged: g_by, read here before, is still empty, so a plot group's
-    // sample was counted as if there were no by() -- `(scatter mpg weight
-    // if mpg > 1000) (lpoly mpg weight if mpg > 1000), by(foreign)' was
-    // "no observations", r(2000), where twoway says "nothing to graph",
-    // r(198) (P1A-83).
-    mata: st_global("dash__g_by", st_local("_gafter_by"))
-    // A by() given in any segment is the graph's too: twoway reads it from
-    // every || segment and plot group before it draws a plot, so a plot in
-    // a segment before the one that gives it -- `lfit mpg weight if _n==1
-    // || scatter mpg weight, by(foreign)', rc 0 -- or after it is answered
-    // panel by panel.  Read here, by value, before any segment is checked:
-    // the other segments were checked as graphs of their own, r(2001)
-    // "insufficient observations" (measured 24sep2026; test_parser.cscript
-    // P1A-84).
-    if !`: length global dash__g_by' {
-        forvalues k = 1/`n_segs' {
-            mata: st_local("_pre_by", _dash_seg_by(st_local("_seg_`k'")))
-            if `: length local _pre_by' {
-                mata: st_global("dash__g_by", st_local("_pre_by"))
-                continue, break
-            }
-        }
-    }
+    // ---- Parse the options after the comma that follows the plot groups (stage, ARCH-2) ----
+    mata: _dash_stg_put("n_segs _gk_all gopts_raw _seg_*")
+    _dash_plot_after_opts
+    mata: _dash_stg_get("_dash_ignored_acc _do_g _do_gpre _g_names_n _gac_rc _gopts_axraw _pt_gbad gk gopts_raw k _gafter_*")
 
     // ---- Parse each plot segment ----
     // WP-19: a graph holds at most `plots' plot entries -- one per y

@@ -85,7 +85,11 @@ class TestTheParser:
             assert re.search(r"^[a-z ]+\b%s\(" % f, mata, re.M), f
         # The graph's p#() is taken before its options are parsed, and the
         # segment's merged before its own.
-        plot = _program_body(_read(_ADO), "_dash_plot")
+        # ARCH-2 (25nov2026): both lines are in the stage
+        # _dash_plot_after_opts, which _dash_plot calls.
+        assert "\n    _dash_plot_after_opts\n" in _program_body(
+            _read(_ADO), "_dash_plot")
+        plot = _program_body(_read(_ADO), "_dash_plot_after_opts")
         assert plot.index("_dash_p_take(") < plot.index(
             "_dash_parse_graph_opts , ")
         seg = _program_body(_read(_ADO), "_dash_process_segment")
