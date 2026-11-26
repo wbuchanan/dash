@@ -515,7 +515,12 @@ class TestTheSpec:
         merge = mata[mata.index("string scalar _dash_rep_merge("):]
         merge = merge[:merge.index("\n}\n")]
         assert 'if (cat == "A") return(v1 + char(30) + v2)' in merge
-        plot = ado[ado.index("program define _dash_plot\n"):]
+        # ARCH-2 (25nov2026): the options JSON is written by the stage
+        # _dash_plot_gopts_json, which _dash_plot calls.
+        assert "\n    _dash_plot_gopts_json\n" in ado[
+            ado.index("program define _dash_plot\n"):]
+        plot = ado[ado.index("program define _dash_plot_gopts_json\n"):]
+        plot = plot[:plot.index("\nend\n")]
         loop = plot[plot.index("// ---- Assemble graph_options JSON ----"):]
         loop = loop[:loop.index("local gv : copy local g_`gk'")]
         # Flipped (WP-30 P1.10 part 2): the loop skips ttext() too.

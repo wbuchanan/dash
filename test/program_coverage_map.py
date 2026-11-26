@@ -447,6 +447,10 @@ COVERAGE = {
         "_dash_table_check": ("test_wp31_truth.cscript:U48-3", "test_option_validation.cscript:U48-05"),
         "_dash_table_fold": ("test_wp31_truth.cscript:U48-1", "test_option_validation.cscript:U48-06"),
         "_dash_line_expand": ("test_suboption_reporting.cscript:XP-08", "test_suboption_reporting.cscript:XP-04"),
+        # ARCH-2 (25nov2026): a stage of _dash_plot, run by every graph; its
+        # text() and ttext() records are AT-01 and AT-04.
+        "_dash_plot_gopts_json": ("test_twoway_option_parity.cscript:AT-01",
+                                  "test_twoway_option_parity.cscript:AT-04"),
         # ARCH-2 (25nov2026): a stage of _dash_plot; the cases are those of
         # the checks it holds (sub-options, table(), the lines expanded).
         "_dash_plot_axis_checks": ("test_suboption_reporting.cscript:SA-05",

@@ -72,11 +72,18 @@ _STAGED = '''program define _stage_one
     _dash_helper x
     mata: st_local("m", "v"); st_local("m2", st_local("m"))
     mata: st_local("fam_`k'", st_local("src_`k'"))
+    _dash_namer `"some "text" here"' named_one
+    display "`named_one' `fam_7'"
     mata: _dash_stg_put("out g_*")
 end
 
 program define _dash_helper
     c_local helped 1
+end
+
+program define _dash_namer
+    args text into
+    c_local `into' "x"
 end
 
 program define _parent
@@ -91,7 +98,8 @@ end
 
 def test_programs_cuts_the_text_into_programs():
     p = ado_reads.programs(_STAGED)
-    assert sorted(p) == ["_dash_helper", "_parent", "_stage_one"]
+    assert sorted(p) == ["_dash_helper", "_dash_namer", "_parent",
+                         "_stage_one"]
     assert p["_dash_helper"] == ["    c_local helped 1"]
 
 
@@ -125,6 +133,14 @@ def test_covered_knows_names_and_families():
 def test_c_locals_maps_a_program_to_what_it_sets_in_its_caller():
     assert ado_reads.c_locals(_STAGED)["_dash_helper"] == {"helped"}
     assert ado_reads.c_locals(_STAGED)["_parent"] == set()
+    assert ado_reads.c_locals(_STAGED)["_dash_namer"] == {
+        ado_reads.NAMED_BY_CALLER}
+
+
+def test_bare_words_are_the_names_a_call_may_hand_over():
+    assert ado_reads._bare_words(
+        """    _dash_namer `"some "text" here"' named_one""") == {"named_one"}
+    assert ado_reads._bare_words('    _dash_x "a b" `c\' 12 d_e') == {"d_e"}
 
 
 def test_local_events_lists_reads_and_sets_in_order():
@@ -147,6 +163,9 @@ def test_local_events_lists_reads_and_sets_in_order():
     # One Mata line that sets m and then reads it reads nothing of before.
     r, s = flat[at("mata: st_local")]
     assert "m" not in r and s == {"m", "m2"}
+    # A program that sets the name it is given sets the bare word passed.
+    r, s = flat[at("_dash_namer")]
+    assert s == {"named_one"}
     # A run-time name inside st_local("...") is a family.
     r, s = flat[at('mata: st_local("fam_')]
     assert "src_*" in r and "fam_*" in s
@@ -158,7 +177,8 @@ def test_undeclared_reads_finds_the_one_not_taken():
         p["_stage_one"], ["n", "g_*"],
         ado_reads.c_locals(_STAGED)) == ["late", "src_*"]
     assert ado_reads.undeclared_reads(
-        p["_stage_one"], ["n", "g_*", "late", "src_*"]) == []
+        p["_stage_one"], ["n", "g_*", "late", "src_*"],
+        ado_reads.c_locals(_STAGED)) == []
 
 
 def test_undeclared_gives_finds_what_the_caller_reads_afterwards():

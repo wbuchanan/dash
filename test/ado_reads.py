@@ -184,7 +184,10 @@ def local_events(lines, c_locals=None):
             reads.add(m.group(3))
         m = _CALL.match(line)
         if m and c_locals and m.group(1) in c_locals:
-            sets |= c_locals[m.group(1)]
+            named = c_locals[m.group(1)]
+            sets |= named - {NAMED_BY_CALLER}
+            if NAMED_BY_CALLER in named:
+                sets |= _bare_words(line)
         # A run-time name in Mata is read and may be set: both.
         reads |= dyn
         # One Mata line may set a local and then read it: not a read of
@@ -198,15 +201,32 @@ def local_events(lines, c_locals=None):
     return out
 
 
+#: In ``{program: names}``, the mark that the program also sets a local
+#: whose name its caller gives it (``c_local `name' ...``).
+NAMED_BY_CALLER = "<named by its caller>"
+_BARE = re.compile(r"^[A-Za-z_]\w*$")
+
+
 def c_locals(ado):
-    """``{program: the fixed names it sets in its caller}``."""
+    """``{program: the fixed names it sets in its caller}``, with
+    ``NAMED_BY_CALLER`` among them when it sets a name it is given."""
     out = {}
     for name, body in programs(ado).items():
         names = set()
         for line in _code(body):
             names |= set(re.findall(r"\bc_local\s+([A-Za-z_]\w*)\b(?!`)", line))
+            if re.search(r"\bc_local\s+`", line):
+                names.add(NAMED_BY_CALLER)
         out[name] = names
     return out
+
+
+def _bare_words(call_line):
+    """The plain words a call passes outside any quotes: the local names
+    it may be giving the program to set."""
+    text = re.sub(r"`\"(?:[^\n])*?\"'|\"[^\"\n]*\"", " ", call_line)
+    words = text.split()[1:]
+    return {w for w in words if _BARE.match(w)}
 
 
 def undeclared_reads(body, takes, c_local_map=None):
@@ -219,6 +239,9 @@ def undeclared_reads(body, takes, c_local_map=None):
                 continue
             if name.endswith("*") and any(
                     s.endswith("*") and s[:-1] == name[:-1] for s in seen):
+                continue
+            # A member of a family the stage has set by a run-time name.
+            if any(s.endswith("*") and name.startswith(s[:-1]) for s in seen):
                 continue
             bad.add(name)
         seen |= sets

@@ -10512,6 +10512,176 @@ program define _dash_plot_axis_checks
 end
 
 // ================================================================
+// _dash_plot_gopts_json  -- a stage of _dash_plot (ARCH-2, 25nov2026)
+// ================================================================
+// Writes the graph's options as the graph_options JSON object: pcycle()
+// as twoway checks it, each set option as a string, text() and ttext() as
+// records, the added-text count.  A refusal leaves with its code, as it
+// did inside _dash_plot.  The text below stood there, in this order,
+// unchanged.
+//   takes:  _at_panels _g_xs _g_ys _gk_all _tx_list _ty_cmd plots_json g_*
+//   gives:  gopts_json
+// ================================================================
+program define _dash_plot_gopts_json
+    version 19
+    mata: _dash_stg_get("_at_panels _g_xs _g_ys _gk_all _tx_list _ty_cmd plots_json g_*")
+    // ---- Assemble graph_options JSON ----
+    // Build JSON from the accumulated g_* locals
+    // pcycle(#) (WP-31 C8b): twoway numbers series mod(serid - 1, #) + 1
+    // and draws that p#.  A value that is not a number is "option pcycle()
+    // not allowed"; one that leaves a series no whole p# -- 0, -1, 1.5 on
+    // three series -- "option seriesid() not allowed", r(198) for each
+    // (colorvar_options_truth.json P02).  A fraction is drawn where every
+    // series' number is whole (WP-31 C8d, pcycle_fraction_truth.json:
+    // 1.5 on one or two series, 2.2 on three, 0.5 on any number), as
+    // _dash_pcycle_bad counts the series of plots_json.  Read by value.
+    if `: length local g_pcycle' {
+        mata: st_local("_pcv", strofreal(strtoreal(strtrim(st_local("g_pcycle")))))
+        if missing(`_pcv') {
+            mata: _dash_say("err", "option ", _dash_opt_typed(st_local("_ty_cmd"), "pcycle()", "graph"), " not allowed")
+            exit 198
+        }
+        mata: st_local("_pcbad", strofreal(_dash_pcycle_bad(st_local("plots_json"), `_pcv')))
+        if `_pcbad' {
+            display as error "option seriesid() not allowed"
+            exit 198
+        }
+    }
+    local gopts_json "{"
+    local gfirst = 1
+    // WP-43 LT-20: set to 1 by _dash_at_globals (ev 1) when a global's
+    // =exp or macro reference in one of the graph's texts is kept as
+    // written; named once for the graph after the axes 3-9 are read.
+    local _at_expnote 0
+    local _gt_textkeys title subtitle note caption xtitle ytitle xlabel ylabel ///
+        legend clegend plegend by ytitle2 xtitle2 ylabel2 xlabel2 xmlabel2 ///
+        ymlabel2 xmlabel ymlabel tlabel tmlabel ttitle tlabel2 ttitle2 ///
+        t1title t2title b1title b2title l1title l2title r1title r2title ///
+        zlabel ztitle zmlabel
+    local _gt_labelkeys xlabel ylabel xmlabel ymlabel tlabel tmlabel xlabel2 ///
+        ylabel2 xmlabel2 ymlabel2 tlabel2 zlabel zmlabel
+    foreach gk of local _gk_all {
+        // text() and ttext() are written as added_text records below
+        // (WP-30 P1.10), never as their raw values.
+        if inlist("`gk'", "text", "ttext") continue
+        local gv : copy local g_`gk'
+        // A $name or ${name} that reaches dash in a graph text option is
+        // the global's value, as twoway reads the option's whole text
+        // again before its quotes and sub-options (WP-31 D13b,
+        // global_text_truth.json): through _dash_at_globals, each =exp run
+        // evaluated by the safe evaluator as twoway evaluates it (WP-43
+        // LT-20, P4-7) and the rest kept as written, with one note per
+        // graph, and refused past 4,000 characters as text() is.
+        // Then {ccl name} is c(name), as twoway's graph text draws it
+        // (WP-31 E9).  Both read here, by value, because the renderer
+        // cannot read globals or c().
+        if `: length local gv' & `: list gk in _gt_textkeys' {
+            mata: st_local("_gtg", _dash_at_globals(st_local("gv"), 1)); ///
+                st_local("_gtl", strofreal(st_local("_gtg") != st_local("gv") & strlen(st_local("_gtg")) > 4000))
+            if `_gtl' {
+                mata: _dash_say("err", st_local("gk"), "(): expanded text is too long", "")
+                exit 198
+            }
+            // A global holding a double quote splits a tick label's
+            // string, and twoway refuses the label specifier (WP-31 D13b,
+            // measured: "invalid label specifier, :  3000 "a say "hi" b":").
+            if `: list gk in _gt_labelkeys' {
+                mata: st_local("_gtq", _dash_gt_qadded(st_local("gv"), 1))
+                if `: length local _gtq' {
+                    mata: _dash_say("err", "invalid label specifier, :  ", st_local("_gtq"), ":")
+                    exit 198
+                }
+            }
+            mata: st_local("gv", _dash_gt_ccl(st_local("_gtg")))
+        }
+        if `: length local gv' {
+            _dash_json_str `"`macval(gv)'"' _gjv
+            if !`gfirst' local gopts_json `"`gopts_json',"'
+            local gopts_json `"`gopts_json'"`gk'":"`_gjv'""'
+            local gfirst = 0
+        }
+    }
+    // text() (WP-30 P1.10): each point a record, read by value and
+    // refused as twoway refuses it (_dash_added_text); the count of texts
+    // times by() panels first, so _dash_json_first_num finds dash's own
+    // key, then the records.  Both are appended in Mata, never expanded.
+    local _at_cnt 0
+    local _at_all ""
+    if `: length local g_text' {
+        // A global holding a double quote splits a text() string, as
+        // twoway reads it again before its quotes (WP-31 D13b).
+        mata: st_local("_gtq", strofreal(_dash_gt_qtexts(st_local("g_text"))))
+        if `_gtq' _dash_at_quote_refuse text
+        _dash_added_text text "`_g_ys'" "`_g_xs'" "" "" `"`macval(g_text)'"'
+        local _at_all `"`_at_json'"'
+        local _at_cnt = `_at_total'
+    }
+    // ttext() (WP-30 P1.10): its x is a number or a date literal of the x
+    // axis's time format, read as twoway reads it (get_time_format): the
+    // first %t or %d among the axis's label, minor label, tick and minor
+    // tick formats, each the first plot's x variable's format on that axis
+    // unless its option's format() replaces it.  The literal is converted
+    // by S51's gated converter (_dash_tdate_value), never run.
+    if `: length local g_ttext' {
+        local _at_num "lfit qfit lfitci qfitci lpoly lpolyci kdensity function scatteri pci pcarrowi"
+        forvalues a = 1/2 {
+            local s2 = cond(`a' == 2, "2", "")
+            local _at_f ""
+            local _at_seen 0
+            foreach s of local _tx_list {
+                tokenize "`s'", parse(":")
+                if "`5'" != "`a'" | `_at_seen' continue
+                local _at_seen 1
+                if `: list 1 in _at_num' | "`3'" == "." continue
+                capture confirm variable `3', exact
+                if !_rc local _at_f : format `3'
+            }
+            local _at_tf ""
+            foreach ts in label mlabel tick mtick {
+                local _at_ff : copy local _at_f
+                if !(`a' == 2 & inlist("`ts'", "mlabel", "mtick")) {
+                    mata: st_local("_at_x", _dash_taxis_fmt(st_local("g_x`ts'`s2'")))
+                    if `: length local _at_x' local _at_ff : copy local _at_x
+                }
+                mata: st_local("_at_ok", strofreal(st_local("_at_tf") == "" & ///
+                    anyof(("%t", "%d"), substr(st_local("_at_ff"), 1, 2))))
+                if `_at_ok' local _at_tf : copy local _at_ff
+            }
+            mata: st_local("_at_u`a'", _dash_taxis_unit(st_local("_at_tf"), 1))
+        }
+        mata: st_local("_gtq", strofreal(_dash_gt_qtexts(st_local("g_ttext"))))
+        if `_gtq' _dash_at_quote_refuse ttext
+        _dash_added_text ttext "`_g_ys'" "`_g_xs'" "`_at_u1'" "`_at_u2'" `"`macval(g_ttext)'"'
+        if `_at_total' {
+            mata: st_local("_at_all", st_local("_at_all") + (st_local("_at_all") != "" ? "," : "") + st_local("_at_json"))
+            local _at_cnt = `_at_cnt' + `_at_total'
+        }
+    }
+    if `_at_cnt' > 0 {
+        _dash_limit, name(by_groups)
+        local _at_cnt = `_at_cnt' * min(`_at_panels', r(value))
+        _dash_added_text_cap `_at_cnt' `"`macval(g_name)'"'
+        mata: st_local("gopts_json", st_local("gopts_json") + (`gfirst' ? "" : ",") + char(34) + "added_text_n" + char(34) + ":" + char(34) + "`_at_cnt'" + char(34) + "," + char(34) + "added_text" + char(34) + ":[" + st_local("_at_all") + "]")
+        local gfirst = 0
+    }
+    // Axes 3-9 (WP-31 C10c): their title, label, tick, line and scale
+    // options, as one "axisn" object; appended in Mata, never expanded.
+    mata: st_local("_axn", _dash_axisn_json())
+    // WP-43 LT-20: a global's =exp or macro reference kept as written in
+    // any of the graph's texts (_dash_at_globals with ev 1 set
+    // _at_expnote), named once for the graph.
+    if "`_at_expnote'" == "1" {
+        mata: _dash_note("dash: a global's =exp or macro reference in a graph's text is drawn as written; dash evaluates numbers, strings, operators and the functions listed in help dash##added_text", "", "")
+    }
+    if `: length local _axn' {
+        mata: st_local("gopts_json", st_local("gopts_json") + (`gfirst' ? "" : ",") + char(34) + "axisn" + char(34) + ":" + st_local("_axn"))
+        local gfirst = 0
+    }
+    local gopts_json `"`gopts_json'}"'
+    mata: _dash_stg_put("gopts_json")
+end
+
+// ================================================================
 // _dash_plot  — parse and route a plot definition (0.1.0)
 // ================================================================
 program define _dash_plot
@@ -11571,159 +11741,10 @@ program define _dash_plot
         }
     }
 
-    // ---- Assemble graph_options JSON ----
-    // Build JSON from the accumulated g_* locals
-    // pcycle(#) (WP-31 C8b): twoway numbers series mod(serid - 1, #) + 1
-    // and draws that p#.  A value that is not a number is "option pcycle()
-    // not allowed"; one that leaves a series no whole p# -- 0, -1, 1.5 on
-    // three series -- "option seriesid() not allowed", r(198) for each
-    // (colorvar_options_truth.json P02).  A fraction is drawn where every
-    // series' number is whole (WP-31 C8d, pcycle_fraction_truth.json:
-    // 1.5 on one or two series, 2.2 on three, 0.5 on any number), as
-    // _dash_pcycle_bad counts the series of plots_json.  Read by value.
-    if `: length local g_pcycle' {
-        mata: st_local("_pcv", strofreal(strtoreal(strtrim(st_local("g_pcycle")))))
-        if missing(`_pcv') {
-            mata: _dash_say("err", "option ", _dash_opt_typed(st_local("_ty_cmd"), "pcycle()", "graph"), " not allowed")
-            exit 198
-        }
-        mata: st_local("_pcbad", strofreal(_dash_pcycle_bad(st_local("plots_json"), `_pcv')))
-        if `_pcbad' {
-            display as error "option seriesid() not allowed"
-            exit 198
-        }
-    }
-    local gopts_json "{"
-    local gfirst = 1
-    // WP-43 LT-20: set to 1 by _dash_at_globals (ev 1) when a global's
-    // =exp or macro reference in one of the graph's texts is kept as
-    // written; named once for the graph after the axes 3-9 are read.
-    local _at_expnote 0
-    local _gt_textkeys title subtitle note caption xtitle ytitle xlabel ylabel ///
-        legend clegend plegend by ytitle2 xtitle2 ylabel2 xlabel2 xmlabel2 ///
-        ymlabel2 xmlabel ymlabel tlabel tmlabel ttitle tlabel2 ttitle2 ///
-        t1title t2title b1title b2title l1title l2title r1title r2title ///
-        zlabel ztitle zmlabel
-    local _gt_labelkeys xlabel ylabel xmlabel ymlabel tlabel tmlabel xlabel2 ///
-        ylabel2 xmlabel2 ymlabel2 tlabel2 zlabel zmlabel
-    foreach gk of local _gk_all {
-        // text() and ttext() are written as added_text records below
-        // (WP-30 P1.10), never as their raw values.
-        if inlist("`gk'", "text", "ttext") continue
-        local gv : copy local g_`gk'
-        // A $name or ${name} that reaches dash in a graph text option is
-        // the global's value, as twoway reads the option's whole text
-        // again before its quotes and sub-options (WP-31 D13b,
-        // global_text_truth.json): through _dash_at_globals, each =exp run
-        // evaluated by the safe evaluator as twoway evaluates it (WP-43
-        // LT-20, P4-7) and the rest kept as written, with one note per
-        // graph, and refused past 4,000 characters as text() is.
-        // Then {ccl name} is c(name), as twoway's graph text draws it
-        // (WP-31 E9).  Both read here, by value, because the renderer
-        // cannot read globals or c().
-        if `: length local gv' & `: list gk in _gt_textkeys' {
-            mata: st_local("_gtg", _dash_at_globals(st_local("gv"), 1)); ///
-                st_local("_gtl", strofreal(st_local("_gtg") != st_local("gv") & strlen(st_local("_gtg")) > 4000))
-            if `_gtl' {
-                mata: _dash_say("err", st_local("gk"), "(): expanded text is too long", "")
-                exit 198
-            }
-            // A global holding a double quote splits a tick label's
-            // string, and twoway refuses the label specifier (WP-31 D13b,
-            // measured: "invalid label specifier, :  3000 "a say "hi" b":").
-            if `: list gk in _gt_labelkeys' {
-                mata: st_local("_gtq", _dash_gt_qadded(st_local("gv"), 1))
-                if `: length local _gtq' {
-                    mata: _dash_say("err", "invalid label specifier, :  ", st_local("_gtq"), ":")
-                    exit 198
-                }
-            }
-            mata: st_local("gv", _dash_gt_ccl(st_local("_gtg")))
-        }
-        if `: length local gv' {
-            _dash_json_str `"`macval(gv)'"' _gjv
-            if !`gfirst' local gopts_json `"`gopts_json',"'
-            local gopts_json `"`gopts_json'"`gk'":"`_gjv'""'
-            local gfirst = 0
-        }
-    }
-    // text() (WP-30 P1.10): each point a record, read by value and
-    // refused as twoway refuses it (_dash_added_text); the count of texts
-    // times by() panels first, so _dash_json_first_num finds dash's own
-    // key, then the records.  Both are appended in Mata, never expanded.
-    local _at_cnt 0
-    local _at_all ""
-    if `: length local g_text' {
-        // A global holding a double quote splits a text() string, as
-        // twoway reads it again before its quotes (WP-31 D13b).
-        mata: st_local("_gtq", strofreal(_dash_gt_qtexts(st_local("g_text"))))
-        if `_gtq' _dash_at_quote_refuse text
-        _dash_added_text text "`_g_ys'" "`_g_xs'" "" "" `"`macval(g_text)'"'
-        local _at_all `"`_at_json'"'
-        local _at_cnt = `_at_total'
-    }
-    // ttext() (WP-30 P1.10): its x is a number or a date literal of the x
-    // axis's time format, read as twoway reads it (get_time_format): the
-    // first %t or %d among the axis's label, minor label, tick and minor
-    // tick formats, each the first plot's x variable's format on that axis
-    // unless its option's format() replaces it.  The literal is converted
-    // by S51's gated converter (_dash_tdate_value), never run.
-    if `: length local g_ttext' {
-        local _at_num "lfit qfit lfitci qfitci lpoly lpolyci kdensity function scatteri pci pcarrowi"
-        forvalues a = 1/2 {
-            local s2 = cond(`a' == 2, "2", "")
-            local _at_f ""
-            local _at_seen 0
-            foreach s of local _tx_list {
-                tokenize "`s'", parse(":")
-                if "`5'" != "`a'" | `_at_seen' continue
-                local _at_seen 1
-                if `: list 1 in _at_num' | "`3'" == "." continue
-                capture confirm variable `3', exact
-                if !_rc local _at_f : format `3'
-            }
-            local _at_tf ""
-            foreach ts in label mlabel tick mtick {
-                local _at_ff : copy local _at_f
-                if !(`a' == 2 & inlist("`ts'", "mlabel", "mtick")) {
-                    mata: st_local("_at_x", _dash_taxis_fmt(st_local("g_x`ts'`s2'")))
-                    if `: length local _at_x' local _at_ff : copy local _at_x
-                }
-                mata: st_local("_at_ok", strofreal(st_local("_at_tf") == "" & ///
-                    anyof(("%t", "%d"), substr(st_local("_at_ff"), 1, 2))))
-                if `_at_ok' local _at_tf : copy local _at_ff
-            }
-            mata: st_local("_at_u`a'", _dash_taxis_unit(st_local("_at_tf"), 1))
-        }
-        mata: st_local("_gtq", strofreal(_dash_gt_qtexts(st_local("g_ttext"))))
-        if `_gtq' _dash_at_quote_refuse ttext
-        _dash_added_text ttext "`_g_ys'" "`_g_xs'" "`_at_u1'" "`_at_u2'" `"`macval(g_ttext)'"'
-        if `_at_total' {
-            mata: st_local("_at_all", st_local("_at_all") + (st_local("_at_all") != "" ? "," : "") + st_local("_at_json"))
-            local _at_cnt = `_at_cnt' + `_at_total'
-        }
-    }
-    if `_at_cnt' > 0 {
-        _dash_limit, name(by_groups)
-        local _at_cnt = `_at_cnt' * min(`_at_panels', r(value))
-        _dash_added_text_cap `_at_cnt' `"`macval(g_name)'"'
-        mata: st_local("gopts_json", st_local("gopts_json") + (`gfirst' ? "" : ",") + char(34) + "added_text_n" + char(34) + ":" + char(34) + "`_at_cnt'" + char(34) + "," + char(34) + "added_text" + char(34) + ":[" + st_local("_at_all") + "]")
-        local gfirst = 0
-    }
-    // Axes 3-9 (WP-31 C10c): their title, label, tick, line and scale
-    // options, as one "axisn" object; appended in Mata, never expanded.
-    mata: st_local("_axn", _dash_axisn_json())
-    // WP-43 LT-20: a global's =exp or macro reference kept as written in
-    // any of the graph's texts (_dash_at_globals with ev 1 set
-    // _at_expnote), named once for the graph.
-    if "`_at_expnote'" == "1" {
-        mata: _dash_note("dash: a global's =exp or macro reference in a graph's text is drawn as written; dash evaluates numbers, strings, operators and the functions listed in help dash##added_text", "", "")
-    }
-    if `: length local _axn' {
-        mata: st_local("gopts_json", st_local("gopts_json") + (`gfirst' ? "" : ",") + char(34) + "axisn" + char(34) + ":" + st_local("_axn"))
-        local gfirst = 0
-    }
-    local gopts_json `"`gopts_json'}"'
+    // ---- Assemble graph_options JSON (stage, ARCH-2) ----
+    mata: _dash_stg_put("_at_panels _g_xs _g_ys _gk_all _tx_list _ty_cmd plots_json g_*")
+    _dash_plot_gopts_json
+    mata: _dash_stg_get("gopts_json")
 
     // ---- Assemble full single-graph JSON ----
     // Promote if_expr / in_expr from the first plot segment to the graph level.
