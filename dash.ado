@@ -7482,6 +7482,135 @@ program define _dash_seg_plottype
 end
 
 // ================================================================
+// _dash_seg_stat_sample  -- a stage of _dash_process_segment (ARCH-2, 25nov2026)
+// ================================================================
+// Refuses, as twoway's statistical command does, a fit, smooth, density
+// or histogram whose sample that command cannot draw: too few
+// observations, no variation, and the like, counted over the plot's own
+// qualifier and weight.
+// A refusal leaves with its code, as it did inside _dash_process_segment.  The text below
+// stood there, in this order, unchanged.
+//   takes:  ptype _ps_if _ps_in _psq _seg_weight _seg_wexp x1var x2var xvar y1var y2var yvar yvar1 yvar2 yvarlist
+//   gives:  _ss_bands _ss_by
+// ================================================================
+program define _dash_seg_stat_sample
+    version 19
+    mata: _dash_stg_get("ptype _ps_if _ps_in _psq _seg_weight _seg_wexp x1var x2var xvar y1var y2var yvar yvar1 yvar2 yvarlist")
+    // ---- A sample twoway's statistical command cannot draw ----
+    // Measured 24sep2026 with the console binary, on no observations, on
+    // a sample the plot's if/in or the graph's qualifier empties, on one
+    // observation, and on samples missing values and weights empty
+    // (test_parser.cscript P1A-80; BUGS.md, S3):
+    //   histogram  _N == 0: "observation numbers out of range", r(198),
+    //              whatever the qualifier or option; a sample emptied by
+    //              a qualifier or by missing values is drawn, rc 0
+    //   lpoly(ci)  none in the sample: "no observations", r(2000); one:
+    //              "insufficient observations", r(2001)
+    //   lfit(ci)   one: "(note:  regress could not fit model)", then
+    //              "insufficient observations", r(2001)
+    //   kdensity   one: "insufficient observations", r(2001)
+    //   fpfit(ci)  none the if and in select: "(note:  fracpoly could not
+    //              fit model)", then "observation numbers out of range",
+    //              r(198); emptied by missing values, the note, rc 0
+    //   mspline,   none the if and in select, and no bands(): "bands must
+    //   mband      be between 1 and 200", r(198)
+    // The sample is _psq -- the plot's if and in and the graph's
+    // qualifier -- and, where it is counted, the rows whose variables are
+    // not missing and, weighted, whose weight is above zero (a zero
+    // fweight or a missing aweight leaves lpoly "no observations").  dash
+    // registered each and drew an empty layer, rc 0.  What twoway draws
+    // with a note -- lfit on none, qfit, fpfit on one -- the renderer
+    // notes (GlyphMapper._mark_unfit).  Under by() twoway answers panel by
+    // panel -- lfit with one car in a panel notes it and leaves the panel
+    // out, rc 0 -- and _dash_plot answers it so, once the graph's by() is
+    // known (P1A-83).  The qualifier is run as
+    // -syntax- read it, by value (macval), once per count.  A refusal for
+    // want of observations leaves its type in $dash__zo, so _dash_plot
+    // names the plot on the next line (WP-37 DG-1, ruling M9).
+    mata: st_local("_ss_bands", st_global("s(bands)"))
+    local _pt_fpfam "fpfit fpfitci"
+    local _pt_bands "mspline mband"
+    local _pt_lpfam "lpoly lpolyci"
+    local _ss_types "histogram lpoly lpolyci lfit lfitci kdensity fpfit fpfitci mspline mband"
+    mata: st_local("_ss_by", st_global("s(g_by)") + st_global("dash__g_by"))
+    // Time-series operators (WP-30 P1.7), as twoway refuses them: by()
+    // sorts the data on its variables, so an operated plot variable in any
+    // layer is "not sorted", r(5) (measured on StataNow 19.5); and a bare
+    // sort with an operated x is refused on the 18 types that sort on x,
+    // in twoway's two lines, r(198).  Before anything is registered.
+    local _ts_first ""
+    foreach _tv in `yvarlist' `yvar' `yvar1' `yvar2' `xvar' `y1var' `x1var' `y2var' `x2var' {
+        if strpos("`_tv'", ".") & "`_ts_first'" == "" local _ts_first `_tv'
+    }
+    if "`_ts_first'" != "" & `: length local _ss_by' {
+        display as error "not sorted"
+        mata: _dash_say("txt", "dash: twoway refuses by() with a time-series operator in a plot variable; generate the variable first, for example: generate double ", ///
+            usubstr(strlower(subinstr(st_local("_ts_first"), ".", "", .)), 1, 32) + " = " + st_local("_ts_first"), "")
+        exit 5
+    }
+    local _ts_sortx "scatter line connected area bar spike dropline dot mspline mband rarea rbar rspike rcap rline rconnected rcapsym rscatter rpcap rpspike"
+    mata: st_local("_ts_sort", strofreal(st_global("s(sort)") != ""))
+    if `_ts_sort' & strpos("`xvar'", ".") & `: list ptype in _ts_sortx' {
+        display as error "factor-variable and time-series operators not allowed"
+        display as error "option sort() incorrectly specified"
+        exit 198
+    }
+    if `: list ptype in _ss_types' & !`: length local _ss_by' {
+        local _ss_ifin ""
+        if `: length local _ps_in' {
+            local _ss_ifin `"in `macval(_ps_in)'"'
+        }
+        if "`ptype'" == "histogram" {
+            if _N == 0 {
+                display as error "observation numbers out of range"
+                global dash__zo "`ptype'"
+                exit 198
+            }
+        }
+        else if `: list ptype in _pt_fpfam' | ///
+            (`: list ptype in _pt_bands' & !`: length local _ss_bands') {
+            quietly count `macval(_psq)'
+            if r(N) == 0 {
+                if `: list ptype in _pt_fpfam' {
+                    display as text "(note:  fracpoly could not fit model)"
+                    display as error "observation numbers out of range"
+                }
+                else {
+                    display as error "bands must be between 1 and 200"
+                }
+                global dash__zo "`ptype'"
+                exit 198
+            }
+        }
+        else if !`: list ptype in _pt_bands' & !`: list ptype in _pt_fpfam' {
+            local _ss_c "!missing(`yvar')"
+            if "`ptype'" != "kdensity" local _ss_c "!missing(`yvar', `xvar')"
+            if `"`_seg_weight'"' != "" {
+                local _ss_c "`_ss_c' & !missing((`_seg_wexp')) & (`_seg_wexp') > 0"
+            }
+            if `: length local _ps_if' {
+                local _ss_c `"`_ss_c' & `macval(_ps_if)'"'
+            }
+            quietly count if `macval(_ss_c)' `macval(_ss_ifin)'
+            local _ss_n = r(N)
+            if `_ss_n' == 0 & `: list ptype in _pt_lpfam' {
+                display as error "no observations"
+                global dash__zo "`ptype'"
+                exit 2000
+            }
+            if `_ss_n' == 1 {
+                if "`ptype'" == "lfit" | "`ptype'" == "lfitci" {
+                    display as text "(note:  regress could not fit model)"
+                }
+                display as error "insufficient observations"
+                exit 2001
+            }
+        }
+    }
+    mata: _dash_stg_put("_ss_bands _ss_by")
+end
+
+// ================================================================
 // _dash_process_segment
 //
 // Parse one plot segment (full text including plot type name),
@@ -8177,117 +8306,10 @@ program define _dash_process_segment, rclass
         }
     }
 
-    // ---- A sample twoway's statistical command cannot draw ----
-    // Measured 24sep2026 with the console binary, on no observations, on
-    // a sample the plot's if/in or the graph's qualifier empties, on one
-    // observation, and on samples missing values and weights empty
-    // (test_parser.cscript P1A-80; BUGS.md, S3):
-    //   histogram  _N == 0: "observation numbers out of range", r(198),
-    //              whatever the qualifier or option; a sample emptied by
-    //              a qualifier or by missing values is drawn, rc 0
-    //   lpoly(ci)  none in the sample: "no observations", r(2000); one:
-    //              "insufficient observations", r(2001)
-    //   lfit(ci)   one: "(note:  regress could not fit model)", then
-    //              "insufficient observations", r(2001)
-    //   kdensity   one: "insufficient observations", r(2001)
-    //   fpfit(ci)  none the if and in select: "(note:  fracpoly could not
-    //              fit model)", then "observation numbers out of range",
-    //              r(198); emptied by missing values, the note, rc 0
-    //   mspline,   none the if and in select, and no bands(): "bands must
-    //   mband      be between 1 and 200", r(198)
-    // The sample is _psq -- the plot's if and in and the graph's
-    // qualifier -- and, where it is counted, the rows whose variables are
-    // not missing and, weighted, whose weight is above zero (a zero
-    // fweight or a missing aweight leaves lpoly "no observations").  dash
-    // registered each and drew an empty layer, rc 0.  What twoway draws
-    // with a note -- lfit on none, qfit, fpfit on one -- the renderer
-    // notes (GlyphMapper._mark_unfit).  Under by() twoway answers panel by
-    // panel -- lfit with one car in a panel notes it and leaves the panel
-    // out, rc 0 -- and _dash_plot answers it so, once the graph's by() is
-    // known (P1A-83).  The qualifier is run as
-    // -syntax- read it, by value (macval), once per count.  A refusal for
-    // want of observations leaves its type in $dash__zo, so _dash_plot
-    // names the plot on the next line (WP-37 DG-1, ruling M9).
-    mata: st_local("_ss_bands", st_global("s(bands)"))
-    local _pt_fpfam "fpfit fpfitci"
-    local _pt_bands "mspline mband"
-    local _pt_lpfam "lpoly lpolyci"
-    local _ss_types "histogram lpoly lpolyci lfit lfitci kdensity fpfit fpfitci mspline mband"
-    mata: st_local("_ss_by", st_global("s(g_by)") + st_global("dash__g_by"))
-    // Time-series operators (WP-30 P1.7), as twoway refuses them: by()
-    // sorts the data on its variables, so an operated plot variable in any
-    // layer is "not sorted", r(5) (measured on StataNow 19.5); and a bare
-    // sort with an operated x is refused on the 18 types that sort on x,
-    // in twoway's two lines, r(198).  Before anything is registered.
-    local _ts_first ""
-    foreach _tv in `yvarlist' `yvar' `yvar1' `yvar2' `xvar' `y1var' `x1var' `y2var' `x2var' {
-        if strpos("`_tv'", ".") & "`_ts_first'" == "" local _ts_first `_tv'
-    }
-    if "`_ts_first'" != "" & `: length local _ss_by' {
-        display as error "not sorted"
-        mata: _dash_say("txt", "dash: twoway refuses by() with a time-series operator in a plot variable; generate the variable first, for example: generate double ", ///
-            usubstr(strlower(subinstr(st_local("_ts_first"), ".", "", .)), 1, 32) + " = " + st_local("_ts_first"), "")
-        exit 5
-    }
-    local _ts_sortx "scatter line connected area bar spike dropline dot mspline mband rarea rbar rspike rcap rline rconnected rcapsym rscatter rpcap rpspike"
-    mata: st_local("_ts_sort", strofreal(st_global("s(sort)") != ""))
-    if `_ts_sort' & strpos("`xvar'", ".") & `: list ptype in _ts_sortx' {
-        display as error "factor-variable and time-series operators not allowed"
-        display as error "option sort() incorrectly specified"
-        exit 198
-    }
-    if `: list ptype in _ss_types' & !`: length local _ss_by' {
-        local _ss_ifin ""
-        if `: length local _ps_in' {
-            local _ss_ifin `"in `macval(_ps_in)'"'
-        }
-        if "`ptype'" == "histogram" {
-            if _N == 0 {
-                display as error "observation numbers out of range"
-                global dash__zo "`ptype'"
-                exit 198
-            }
-        }
-        else if `: list ptype in _pt_fpfam' | ///
-            (`: list ptype in _pt_bands' & !`: length local _ss_bands') {
-            quietly count `macval(_psq)'
-            if r(N) == 0 {
-                if `: list ptype in _pt_fpfam' {
-                    display as text "(note:  fracpoly could not fit model)"
-                    display as error "observation numbers out of range"
-                }
-                else {
-                    display as error "bands must be between 1 and 200"
-                }
-                global dash__zo "`ptype'"
-                exit 198
-            }
-        }
-        else if !`: list ptype in _pt_bands' & !`: list ptype in _pt_fpfam' {
-            local _ss_c "!missing(`yvar')"
-            if "`ptype'" != "kdensity" local _ss_c "!missing(`yvar', `xvar')"
-            if `"`_seg_weight'"' != "" {
-                local _ss_c "`_ss_c' & !missing((`_seg_wexp')) & (`_seg_wexp') > 0"
-            }
-            if `: length local _ps_if' {
-                local _ss_c `"`_ss_c' & `macval(_ps_if)'"'
-            }
-            quietly count if `macval(_ss_c)' `macval(_ss_ifin)'
-            local _ss_n = r(N)
-            if `_ss_n' == 0 & `: list ptype in _pt_lpfam' {
-                display as error "no observations"
-                global dash__zo "`ptype'"
-                exit 2000
-            }
-            if `_ss_n' == 1 {
-                if "`ptype'" == "lfit" | "`ptype'" == "lfitci" {
-                    display as text "(note:  regress could not fit model)"
-                }
-                display as error "insufficient observations"
-                exit 2001
-            }
-        }
-    }
+    // ---- A sample twoway's statistical command cannot draw (stage, ARCH-2) ----
+    mata: _dash_stg_put("ptype _ps_if _ps_in _psq _seg_weight _seg_wexp x1var x2var xvar y1var y2var yvar yvar1 yvar2 yvarlist")
+    _dash_seg_stat_sample
+    mata: _dash_stg_get("_ss_bands _ss_by")
 
     // ---- The weight text as twoway's views read it (WP-31 A5b) ----
     // scatter, line and every other yxview type, mspline and mband among

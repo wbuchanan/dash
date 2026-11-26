@@ -166,7 +166,11 @@ class TestTheCheckIsWired:
                 assert chk > gen > 0, (prog, w)
 
     def test_every_zero_exit_sets_the_flag(self):
-        body = _program_body(_ado(), "_dash_process_segment")
+        # ARCH-2 (25nov2026): these refusals stand in the stage
+        # _dash_seg_stat_sample, which _dash_process_segment calls.
+        assert "\n    _dash_seg_stat_sample\n" in _program_body(
+            _ado(), "_dash_process_segment")
+        body = _program_body(_ado(), "_dash_seg_stat_sample")
         n = 0
         for word, code in (("observation numbers out of range", "198"),
                            ("bands must be between 1 and 200", "198"),
