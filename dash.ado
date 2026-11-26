@@ -4930,6 +4930,155 @@ program define _dash_vv_scheme_format
     mata: _dash_stg_put("bad extra norm")
 end
 
+// ================================================================
+// _dash_vv_lists  -- a stage of _dash_validate_value (ARCH-2, 26nov2026)
+// ================================================================
+// The value of an option that takes a range of numbers, a list of axis
+// values with their labels, or the format of a legend's key.
+// A refusal leaves with its code, as it did inside
+// _dash_validate_value.  The branches below stood there, in this order;
+// only the first head lost its "else".
+//   takes:  T V bad kind norm p1 p2 p3 value
+//   gives:  bad norm
+// ================================================================
+program define _dash_vv_lists
+    version 19
+    mata: _dash_stg_get("T V bad kind norm p1 p2 p3 value")
+    if "`kind'" == "range" {
+        // WP-31 C10a: range() as twoway reads it (measured,
+        // test/fixtures/value_bounds_truth.json).  p3 "m": lfit, qfit,
+        // lfitci and qfitci -- Range(numlist min=2 max=2 missingok), a `.'
+        // standing for the data's own bound, anything else refused with
+        // numlist's code under "range() invalid -- ".  Otherwise kdensity
+        // and function: two numbers, or one variable name, whose min and
+        // max _dash_fold_range reads over the plot's sample; a variable
+        // that does not exist is r(111) in twoway's words, and anything
+        // but two numbers "option range() requires two numbers" with
+        // numlist's code.  A name reaches confirm only after the regex.
+        local _rg_rc 7
+        if !strpos(scalar(`V'), char(34)) {
+            if "`p3'" == "m" capture numlist `"`macval(value)'"', min(`p1') max(`p2') missingok
+            else             capture numlist `"`macval(value)'"', min(`p1') max(`p2')
+            local _rg_rc = _rc
+        }
+        if !`_rg_rc' {
+            local norm `"`r(numlist)'"'
+        }
+        else if "`p3'" == "m" {
+            local _rg_m "invalid numlist"
+            if `_rg_rc' == 122 local _rg_m "invalid numlist has too few elements"
+            if `_rg_rc' == 123 local _rg_m "invalid numlist has too many elements"
+            if !inlist(`_rg_rc', 121, 122, 123) local _rg_rc 121
+            display as error "range() invalid -- `_rg_m'"
+            exit `_rg_rc'
+        }
+        else if regexm(scalar(`T'), "^[A-Za-z_][A-Za-z0-9_]*$") {
+            mata: st_local("_rg_v", st_strscalar(st_local("T")))
+            // Stata's own line: "variable nosuch not found", r(111).
+            confirm variable `_rg_v'
+            // The full name, an abbreviation written out.
+            local _rg_full ""
+            foreach _rg_x of varlist `_rg_v' {
+                local _rg_full `_rg_x'
+            }
+            local norm "@var:`_rg_full'"
+        }
+        else {
+            if !inlist(`_rg_rc', 121, 122, 123, 127) local _rg_rc 121
+            display as error "option range() requires two numbers"
+            exit `_rg_rc'
+        }
+    }
+    else if "`kind'" == "axislist" {
+        // WP-44 DG-9: first, the list as typed, as twoway reads it
+        // (_gs_parse_and_log_tickset.ado: its leading rule, then each run
+        // of values between the labels a numlist), so a bare word, .a, a
+        // missing value, td() or abc(1) is refused, r(198), "invalid label
+        // specifier, :  <the list after its rule>:", on every x and y
+        // label and tick option, minor ones included (measured,
+        // test/fixtures/axis_misc_truth.json dg9.*).  Before the runs are
+        // expanded below, which would read 10(10)40 "a" as a list.  A run
+        // holding a byte that may not reach a command line is refused
+        // unread (numlist refuses it in twoway).  Also WP-31 D6's forms
+        // (_dash_axlabel_refusal), here before format() as in twoway.
+        mata: st_local("_alr", _dash_axlabel_refusal(st_local("value")))
+        if `"`macval(_alr)'"' == "" {
+            mata: _dash_axlabel_runs(st_local("value"))
+            forvalues _alk = 1/`_alv_n' {
+                local _alnl 0
+                if `_alv_ok`_alk'' {
+                    capture numlist "`_alv`_alk''"
+                    local _alnl = _rc
+                }
+                if !`_alv_ok`_alk'' | `_alnl' {
+                    mata: st_local("_alr", st_local("_alv_rest"))
+                    continue, break
+                }
+            }
+        }
+        if `"`macval(_alr)'"' != "" {
+            mata: _dash_say("err", "invalid label specifier, :  ", st_local("_alr"), ":")
+            exit 198
+        }
+        // WP-44 AX-5: custom with a label or tick edit and no value list,
+        // as twoway refuses it (measured, tick_style_truth.json ax5_*).
+        mata: st_local("_alr", _dash_axlabel_custom_refusal(st_local("value")))
+        if `"`macval(_alr)'"' != "" {
+            mata: _dash_say("err", "", st_local("_alr"), "")
+            exit 198
+        }
+        // WP-28 S14 (GAPS2 B1): every numlist run of an axis-label option
+        // expanded by Stata's own numlist (_dash_axis_expand); never a
+        // refusal -- a run numlist cannot read is left as written and the
+        // renderer names or bounds it.
+        _dash_axis_expand `"`macval(value)'"'
+        mata: st_local("norm", st_global("r(norm)"))
+        // A format() word twoway refuses is refused in its words (WP-30
+        // P1.5, M5; measured 03oct2026: xlabel(, format(bogus)) and every
+        // axis-label option, r(198) "invalid format, <the argument>").
+        // A word reaches confirm format only after Mata's gate.
+        mata: _dash_axis_fmts(st_local("value"))
+        forvalues _i = 1/`_af_n' {
+            local _af_bad = !`_af_ok`_i''
+            forvalues _j = 1/`_af_nw`_i'' {
+                if `_af_bad' continue, break
+                capture confirm format `_af_w`_i'_`_j''
+                if _rc local _af_bad 1
+            }
+            if `_af_bad' {
+                mata: _dash_say("err", "invalid format, ", _dash_imm_echo(st_local("_af_raw`_i'")), "")
+                exit 198
+            }
+        }
+    }
+    else if "`kind'" == "keyformat" {
+        // zlabel() (WP-30 P1.5, S17's P1.23b): the value goes on as
+        // written; only its format() is judged, as the axis-label options'
+        // is.  Measured (section 17 E2): zlabel(, format(bogus|%9.2x|
+        // %tdbogus)) r(198) "invalid format, <f>"; %12s, %21x, "%9.2f"
+        // and format() are accepted.
+        local norm `"`macval(value)'"'
+        // A format() word twoway refuses is refused in its words (WP-30
+        // P1.5, M5; measured 03oct2026: xlabel(, format(bogus)) and every
+        // axis-label option, r(198) "invalid format, <the argument>").
+        // A word reaches confirm format only after Mata's gate.
+        mata: _dash_axis_fmts(st_local("value"))
+        forvalues _i = 1/`_af_n' {
+            local _af_bad = !`_af_ok`_i''
+            forvalues _j = 1/`_af_nw`_i'' {
+                if `_af_bad' continue, break
+                capture confirm format `_af_w`_i'_`_j''
+                if _rc local _af_bad 1
+            }
+            if `_af_bad' {
+                mata: _dash_say("err", "invalid format, ", _dash_imm_echo(st_local("_af_raw`_i'")), "")
+                exit 198
+            }
+        }
+    }
+    mata: _dash_stg_put("bad norm")
+end
+
 // ----------------------------------------------------------------
 // _dash_validate_value  prefix opt spec value ptype
 //
@@ -5333,137 +5482,11 @@ program define _dash_validate_value, rclass
             }
         }
     }
-    else if "`kind'" == "range" {
-        // WP-31 C10a: range() as twoway reads it (measured,
-        // test/fixtures/value_bounds_truth.json).  p3 "m": lfit, qfit,
-        // lfitci and qfitci -- Range(numlist min=2 max=2 missingok), a `.'
-        // standing for the data's own bound, anything else refused with
-        // numlist's code under "range() invalid -- ".  Otherwise kdensity
-        // and function: two numbers, or one variable name, whose min and
-        // max _dash_fold_range reads over the plot's sample; a variable
-        // that does not exist is r(111) in twoway's words, and anything
-        // but two numbers "option range() requires two numbers" with
-        // numlist's code.  A name reaches confirm only after the regex.
-        local _rg_rc 7
-        if !strpos(scalar(`V'), char(34)) {
-            if "`p3'" == "m" capture numlist `"`macval(value)'"', min(`p1') max(`p2') missingok
-            else             capture numlist `"`macval(value)'"', min(`p1') max(`p2')
-            local _rg_rc = _rc
-        }
-        if !`_rg_rc' {
-            local norm `"`r(numlist)'"'
-        }
-        else if "`p3'" == "m" {
-            local _rg_m "invalid numlist"
-            if `_rg_rc' == 122 local _rg_m "invalid numlist has too few elements"
-            if `_rg_rc' == 123 local _rg_m "invalid numlist has too many elements"
-            if !inlist(`_rg_rc', 121, 122, 123) local _rg_rc 121
-            display as error "range() invalid -- `_rg_m'"
-            exit `_rg_rc'
-        }
-        else if regexm(scalar(`T'), "^[A-Za-z_][A-Za-z0-9_]*$") {
-            mata: st_local("_rg_v", st_strscalar(st_local("T")))
-            // Stata's own line: "variable nosuch not found", r(111).
-            confirm variable `_rg_v'
-            // The full name, an abbreviation written out.
-            local _rg_full ""
-            foreach _rg_x of varlist `_rg_v' {
-                local _rg_full `_rg_x'
-            }
-            local norm "@var:`_rg_full'"
-        }
-        else {
-            if !inlist(`_rg_rc', 121, 122, 123, 127) local _rg_rc 121
-            display as error "option range() requires two numbers"
-            exit `_rg_rc'
-        }
-    }
-    else if "`kind'" == "axislist" {
-        // WP-44 DG-9: first, the list as typed, as twoway reads it
-        // (_gs_parse_and_log_tickset.ado: its leading rule, then each run
-        // of values between the labels a numlist), so a bare word, .a, a
-        // missing value, td() or abc(1) is refused, r(198), "invalid label
-        // specifier, :  <the list after its rule>:", on every x and y
-        // label and tick option, minor ones included (measured,
-        // test/fixtures/axis_misc_truth.json dg9.*).  Before the runs are
-        // expanded below, which would read 10(10)40 "a" as a list.  A run
-        // holding a byte that may not reach a command line is refused
-        // unread (numlist refuses it in twoway).  Also WP-31 D6's forms
-        // (_dash_axlabel_refusal), here before format() as in twoway.
-        mata: st_local("_alr", _dash_axlabel_refusal(st_local("value")))
-        if `"`macval(_alr)'"' == "" {
-            mata: _dash_axlabel_runs(st_local("value"))
-            forvalues _alk = 1/`_alv_n' {
-                local _alnl 0
-                if `_alv_ok`_alk'' {
-                    capture numlist "`_alv`_alk''"
-                    local _alnl = _rc
-                }
-                if !`_alv_ok`_alk'' | `_alnl' {
-                    mata: st_local("_alr", st_local("_alv_rest"))
-                    continue, break
-                }
-            }
-        }
-        if `"`macval(_alr)'"' != "" {
-            mata: _dash_say("err", "invalid label specifier, :  ", st_local("_alr"), ":")
-            exit 198
-        }
-        // WP-44 AX-5: custom with a label or tick edit and no value list,
-        // as twoway refuses it (measured, tick_style_truth.json ax5_*).
-        mata: st_local("_alr", _dash_axlabel_custom_refusal(st_local("value")))
-        if `"`macval(_alr)'"' != "" {
-            mata: _dash_say("err", "", st_local("_alr"), "")
-            exit 198
-        }
-        // WP-28 S14 (GAPS2 B1): every numlist run of an axis-label option
-        // expanded by Stata's own numlist (_dash_axis_expand); never a
-        // refusal -- a run numlist cannot read is left as written and the
-        // renderer names or bounds it.
-        _dash_axis_expand `"`macval(value)'"'
-        mata: st_local("norm", st_global("r(norm)"))
-        // A format() word twoway refuses is refused in its words (WP-30
-        // P1.5, M5; measured 03oct2026: xlabel(, format(bogus)) and every
-        // axis-label option, r(198) "invalid format, <the argument>").
-        // A word reaches confirm format only after Mata's gate.
-        mata: _dash_axis_fmts(st_local("value"))
-        forvalues _i = 1/`_af_n' {
-            local _af_bad = !`_af_ok`_i''
-            forvalues _j = 1/`_af_nw`_i'' {
-                if `_af_bad' continue, break
-                capture confirm format `_af_w`_i'_`_j''
-                if _rc local _af_bad 1
-            }
-            if `_af_bad' {
-                mata: _dash_say("err", "invalid format, ", _dash_imm_echo(st_local("_af_raw`_i'")), "")
-                exit 198
-            }
-        }
-    }
-    else if "`kind'" == "keyformat" {
-        // zlabel() (WP-30 P1.5, S17's P1.23b): the value goes on as
-        // written; only its format() is judged, as the axis-label options'
-        // is.  Measured (section 17 E2): zlabel(, format(bogus|%9.2x|
-        // %tdbogus)) r(198) "invalid format, <f>"; %12s, %21x, "%9.2f"
-        // and format() are accepted.
-        local norm `"`macval(value)'"'
-        // A format() word twoway refuses is refused in its words (WP-30
-        // P1.5, M5; measured 03oct2026: xlabel(, format(bogus)) and every
-        // axis-label option, r(198) "invalid format, <the argument>").
-        // A word reaches confirm format only after Mata's gate.
-        mata: _dash_axis_fmts(st_local("value"))
-        forvalues _i = 1/`_af_n' {
-            local _af_bad = !`_af_ok`_i''
-            forvalues _j = 1/`_af_nw`_i'' {
-                if `_af_bad' continue, break
-                capture confirm format `_af_w`_i'_`_j''
-                if _rc local _af_bad 1
-            }
-            if `_af_bad' {
-                mata: _dash_say("err", "invalid format, ", _dash_imm_echo(st_local("_af_raw`_i'")), "")
-                exit 198
-            }
-        }
+    else if inlist("`kind'", "range", "axislist", "keyformat") {
+        // ---- A range, an axis list or a key's format (stage, ARCH-2) ----
+        mata: _dash_stg_put("T V bad kind norm p1 p2 p3 value")
+        _dash_vv_lists
+        mata: _dash_stg_get("bad norm")
     }
     else if inlist("`kind'", "var", "varlist", "byvarlist") {
         // ---- A variable or a variable list (stage, ARCH-2) ----

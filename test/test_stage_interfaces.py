@@ -30,6 +30,9 @@ READS_ALLOWED = {
     "_dash_vv_scheme_format": {
         "L": "a temporary name the scheme branch makes on its first line "
              "(tempname L B) and reads only inside that branch"},
+    "_dash_vv_lists": {name: "set in the stage by Mata (_dash_axlabel_runs, _dash_axis_fmts), under names built at run time"
+                       for name in ("_af_nw*", "_af_ok*", "_af_raw*",
+                                    "_af_w*", "_alv*", "_alv_ok*")},
     "_dash_spec_filter_vars": {
         "_fu": "set in the stage by unab under a frame prefix "
                "(frame `_F': unab _fu : ...), which the reader does not see"},

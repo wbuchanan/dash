@@ -25,6 +25,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
+import ado_reads
+
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
@@ -66,8 +68,8 @@ def _plot_tokens():
 def _validate_value_src():
     with open(_ADO, encoding="utf-8") as fh:
         src = fh.read()
-    start = src.index("program define _dash_validate_value")
-    return src[start:src.index("\nend\n", start)]
+    # With its stages (_dash_vv_*; ARCH-2) put back in place.
+    return ado_reads.inlined(src, "_dash_validate_value")
 
 
 class TestTheFixture:
