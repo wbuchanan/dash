@@ -7052,6 +7052,129 @@ program define _dash_gk_list
 end
 
 // ================================================================
+// _dash_seg_varlist_literal  -- a stage of _dash_seg_varlist (ARCH-2, 26nov2026)
+// ================================================================
+// Reads the plot of a type that takes typed values and no variables:
+// function's expression and the immediate types' numbers and labels.
+// A refusal leaves with its code, as it did inside
+// _dash_seg_varlist.  The branches below stood there, in this order;
+// only the first head lost its "else".
+//   takes:  _fn_raw _fn_yname _pci_json _pt_imm _pt_literal expr if_cl in_cl ptype vals varpart
+//   gives:  _fn_raw _fn_yname _pci_json expr if_cl in_cl
+// ================================================================
+program define _dash_seg_varlist_literal
+    version 19
+    mata: _dash_stg_get("_fn_raw _fn_yname _pci_json _pt_imm _pt_literal expr if_cl in_cl ptype vals varpart")
+    if `: list ptype in _pt_literal' {
+        _dash_parse_varpart_any `macval(varpart)'
+        if "`ptype'" == "function" {
+            // The text as typed, `y =' and all, for the generator
+            // (_dash_fn_points evaluates it after every plot is read; WP-29
+            // P0.6).
+            mata: st_local("_fn_raw", strtrim(st_global("s(vals)")))
+            // The y name twoway keys and titles the layer by: the first
+            // token when it is a Stata name followed by `=' (twoway__function_gen's
+            // confirm name), any Unicode letter or `_' first, at most 32
+            // characters; "" otherwise, read in Mata by value.
+            mata: st_local("_fn_yname", (ustrregexm(strtrim(st_global("s(vals)")), "^([\p{L}_][\p{L}\p{N}_]{0,31})[ ]*=") ? ustrregexs(1) : ""))
+            // Remove that "name =" prefix, by the same pattern, in Mata: an
+            // expression holding "' -- strlen("'x") -- ended the compound
+            // quotes it was cut in (test_json_escaping.cscript JSE-47).
+            mata: st_local("vals", ustrregexra(strtrim(st_global("s(vals)")), "^[\p{L}_][\p{L}\p{N}_]{0,31}[ ]*=[ ]*", ""))
+            local expr : copy local vals
+            // No expression is refused in twoway's words: "expression
+            // required", r(100), and after a `y =', "nothing found where
+            // expression expected", r(111) -- with the comma glued, spaced
+            // or absent, in parentheses, after ||, or with only an if, an
+            // in or a weight (measured 24sep2026; P1A-71).  dash said
+            // "something required", r(100), for the first, and registered
+            // `function y =' with rc 0, drawn as an empty layer.
+            if !`: length local expr' {
+                mata: st_local("_fn_none", strofreal(st_global("s(vals)") == ""))
+                if `_fn_none' {
+                    display as error "expression required"
+                    exit 100
+                }
+                display as error "nothing found where expression expected"
+                exit 111
+            }
+            // Whatever else twoway refuses in the expression, it refuses
+            // when it evaluates it: _dash_plot hands the text to the
+            // generator once every plot and by() are checked.
+        }
+        else {
+            mata: st_local("vals", st_global("s(vals)"))
+        }
+        mata: st_local("if_cl", st_global("s(if_clause)"))
+        mata: st_local("in_cl", st_global("s(in_clause)"))
+        if `: list ptype in _pt_imm' {
+            // twoway's immediate values, one record each:
+            //     scatteri  #y #x            [(#clockpos)] ["text for label"]
+            //     pci       #y1 #x1 #y2 #x2  [(#clockpos)] ["text for label"]
+            //     pcarrowi  #y1 #x1 #y2 #x2  [(#clockpos)] ["text for label"]
+            // read in Mata, as a value, as twoway's own parsers read them,
+            // and written one record per point, segment or arrow: the
+            // coordinates, then "label",clock when either is given.  The
+            // grammar and what twoway does with each case are measured in
+            // dash_parse.mata, section 2c.  What twoway refuses is refused
+            // with its return code, r(198), the token shown as written;
+            // what it drops at the end is dropped too -- and named, where
+            // twoway says nothing.
+            //
+            // scatteri and pci used to be written token by token as they
+            // were typed, checked only for an even count: `dash pci 0 0 0
+            // abc' and `dash scatteri .5 3000' registered, rc 0, as
+            // "values":[[0,0],[0,abc]] and [[.5,3000]], which are not JSON,
+            // and the render stopped on a JSONDecodeError, r(7102)
+            // (measured 23sep2026; test_parser.cscript P1A-60..67).
+            if "`ptype'" == "scatteri" {
+                local _imm_w    2
+                local _imm_unit "point"
+                local _imm_nw   "two"
+                local _imm_xy   "#y #x"
+            }
+            else {
+                local _imm_w    4
+                local _imm_unit = cond("`ptype'" == "pci", "segment", "arrow")
+                local _imm_nw   "four"
+                local _imm_xy   "#y1 #x1 #y2 #x2"
+            }
+            mata: _dash_immediate(st_local("vals"), `_imm_w')
+            // What ends twoway's loop early: a quoted "" where a record's
+            // last coordinate belongs.
+            local _imm_q = char(34) + char(34)
+            local _imm_empty `"`_imm_q' where a `_imm_unit''s last number belongs ends the list, as in twoway `ptype'."'
+            if "`_pci_err'" == "point" {
+                mata: _dash_say("err", "dash: `ptype' takes `_imm_nw' numbers for each `_imm_unit', `_imm_xy'; '", st_local("_pci_bad"), "' is not a number.")
+                display as error `"      Each `_imm_unit' is `_imm_xy' [(#clockpos)] ["text for label"], as in twoway `ptype'."'
+                exit 198
+            }
+            if "`_pci_err'" == "position" {
+                mata: _dash_say("err", "dash: `ptype': invalid position, ", st_local("_pci_bad"), "; a clock position is a number from 0 to 12.")
+                exit 198
+            }
+            if "`_pci_err'" == "none" {
+                display as error "dash: `ptype' needs at least one `_imm_unit', `_imm_nw' numbers `_imm_xy'."
+                if "`_pci_stop'" == "empty" {
+                    mata: _dash_say("err", "      '", st_local("_pci_left"), "': " + st_local("_imm_empty"))
+                }
+                else if `_pci_hasleft' {
+                    mata: _dash_say("err", "      '", st_local("_pci_left"), "' is too little for one.")
+                }
+                exit 198
+            }
+            // WP-47 basic:PT-15: twoway drops trailing values in silence
+            // (marker_fidelity_truth.json I01, I02; pci with a trailing
+            // "" or a lone (#) too, measured 10nov2026), and so does dash.
+            // WP-47 MS-7: pci's labels are drawn under recast() to a
+            // labelled pc type (map_pci_literal) and, like twoway pci,
+            // not otherwise; nothing is printed.
+        }
+    }
+    mata: _dash_stg_put("_fn_raw _fn_yname _pci_json expr if_cl in_cl")
+end
+
+// ================================================================
 // _dash_seg_varlist  -- a stage of _dash_process_segment (ARCH-2, 25nov2026)
 // ================================================================
 // Parses what stands before the plot's comma, by the plot's type: one
@@ -7246,110 +7369,10 @@ program define _dash_seg_varlist
         mata: st_local("in_cl", st_global("s(in_clause)"))
     }
     else if `: list ptype in _pt_literal' {
-        _dash_parse_varpart_any `macval(varpart)'
-        if "`ptype'" == "function" {
-            // The text as typed, `y =' and all, for the generator
-            // (_dash_fn_points evaluates it after every plot is read; WP-29
-            // P0.6).
-            mata: st_local("_fn_raw", strtrim(st_global("s(vals)")))
-            // The y name twoway keys and titles the layer by: the first
-            // token when it is a Stata name followed by `=' (twoway__function_gen's
-            // confirm name), any Unicode letter or `_' first, at most 32
-            // characters; "" otherwise, read in Mata by value.
-            mata: st_local("_fn_yname", (ustrregexm(strtrim(st_global("s(vals)")), "^([\p{L}_][\p{L}\p{N}_]{0,31})[ ]*=") ? ustrregexs(1) : ""))
-            // Remove that "name =" prefix, by the same pattern, in Mata: an
-            // expression holding "' -- strlen("'x") -- ended the compound
-            // quotes it was cut in (test_json_escaping.cscript JSE-47).
-            mata: st_local("vals", ustrregexra(strtrim(st_global("s(vals)")), "^[\p{L}_][\p{L}\p{N}_]{0,31}[ ]*=[ ]*", ""))
-            local expr : copy local vals
-            // No expression is refused in twoway's words: "expression
-            // required", r(100), and after a `y =', "nothing found where
-            // expression expected", r(111) -- with the comma glued, spaced
-            // or absent, in parentheses, after ||, or with only an if, an
-            // in or a weight (measured 24sep2026; P1A-71).  dash said
-            // "something required", r(100), for the first, and registered
-            // `function y =' with rc 0, drawn as an empty layer.
-            if !`: length local expr' {
-                mata: st_local("_fn_none", strofreal(st_global("s(vals)") == ""))
-                if `_fn_none' {
-                    display as error "expression required"
-                    exit 100
-                }
-                display as error "nothing found where expression expected"
-                exit 111
-            }
-            // Whatever else twoway refuses in the expression, it refuses
-            // when it evaluates it: _dash_plot hands the text to the
-            // generator once every plot and by() are checked.
-        }
-        else {
-            mata: st_local("vals", st_global("s(vals)"))
-        }
-        mata: st_local("if_cl", st_global("s(if_clause)"))
-        mata: st_local("in_cl", st_global("s(in_clause)"))
-        if `: list ptype in _pt_imm' {
-            // twoway's immediate values, one record each:
-            //     scatteri  #y #x            [(#clockpos)] ["text for label"]
-            //     pci       #y1 #x1 #y2 #x2  [(#clockpos)] ["text for label"]
-            //     pcarrowi  #y1 #x1 #y2 #x2  [(#clockpos)] ["text for label"]
-            // read in Mata, as a value, as twoway's own parsers read them,
-            // and written one record per point, segment or arrow: the
-            // coordinates, then "label",clock when either is given.  The
-            // grammar and what twoway does with each case are measured in
-            // dash_parse.mata, section 2c.  What twoway refuses is refused
-            // with its return code, r(198), the token shown as written;
-            // what it drops at the end is dropped too -- and named, where
-            // twoway says nothing.
-            //
-            // scatteri and pci used to be written token by token as they
-            // were typed, checked only for an even count: `dash pci 0 0 0
-            // abc' and `dash scatteri .5 3000' registered, rc 0, as
-            // "values":[[0,0],[0,abc]] and [[.5,3000]], which are not JSON,
-            // and the render stopped on a JSONDecodeError, r(7102)
-            // (measured 23sep2026; test_parser.cscript P1A-60..67).
-            if "`ptype'" == "scatteri" {
-                local _imm_w    2
-                local _imm_unit "point"
-                local _imm_nw   "two"
-                local _imm_xy   "#y #x"
-            }
-            else {
-                local _imm_w    4
-                local _imm_unit = cond("`ptype'" == "pci", "segment", "arrow")
-                local _imm_nw   "four"
-                local _imm_xy   "#y1 #x1 #y2 #x2"
-            }
-            mata: _dash_immediate(st_local("vals"), `_imm_w')
-            // What ends twoway's loop early: a quoted "" where a record's
-            // last coordinate belongs.
-            local _imm_q = char(34) + char(34)
-            local _imm_empty `"`_imm_q' where a `_imm_unit''s last number belongs ends the list, as in twoway `ptype'."'
-            if "`_pci_err'" == "point" {
-                mata: _dash_say("err", "dash: `ptype' takes `_imm_nw' numbers for each `_imm_unit', `_imm_xy'; '", st_local("_pci_bad"), "' is not a number.")
-                display as error `"      Each `_imm_unit' is `_imm_xy' [(#clockpos)] ["text for label"], as in twoway `ptype'."'
-                exit 198
-            }
-            if "`_pci_err'" == "position" {
-                mata: _dash_say("err", "dash: `ptype': invalid position, ", st_local("_pci_bad"), "; a clock position is a number from 0 to 12.")
-                exit 198
-            }
-            if "`_pci_err'" == "none" {
-                display as error "dash: `ptype' needs at least one `_imm_unit', `_imm_nw' numbers `_imm_xy'."
-                if "`_pci_stop'" == "empty" {
-                    mata: _dash_say("err", "      '", st_local("_pci_left"), "': " + st_local("_imm_empty"))
-                }
-                else if `_pci_hasleft' {
-                    mata: _dash_say("err", "      '", st_local("_pci_left"), "' is too little for one.")
-                }
-                exit 198
-            }
-            // WP-47 basic:PT-15: twoway drops trailing values in silence
-            // (marker_fidelity_truth.json I01, I02; pci with a trailing
-            // "" or a lone (#) too, measured 10nov2026), and so does dash.
-            // WP-47 MS-7: pci's labels are drawn under recast() to a
-            // labelled pc type (map_pci_literal) and, like twoway pci,
-            // not otherwise; nothing is printed.
-        }
+        // ---- A plot of typed values: scatteri, pci, pcarrowi, function (stage, ARCH-2) ----
+        mata: _dash_stg_put("_fn_raw _fn_yname _pci_json _pt_imm _pt_literal expr if_cl in_cl ptype vals varpart")
+        _dash_seg_varlist_literal
+        mata: _dash_stg_get("_fn_raw _fn_yname _pci_json expr if_cl in_cl")
     }
     else {
         // Standard: the LAST variable is x; every variable before it is a
