@@ -471,6 +471,7 @@ COVERAGE = {
         "_dash_vv_scheme_format": ("test_option_validation.cscript:OV-100",),
         "_dash_vv_lists": ("test_option_validation.cscript:OV-100",),
         "_dash_vv_styles": ("test_option_validation.cscript:OV-100",),
+        "_dash_vv_refuse": ("test_option_validation.cscript:OV-100",),
         # ARCH-2 (25nov2026): a stage of _dash_plot, run by every graph; its
         # text() and ttext() records are AT-01 and AT-04.
         "_dash_plot_gopts_json": ("test_twoway_option_parity.cscript:AT-01",

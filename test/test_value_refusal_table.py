@@ -66,8 +66,11 @@ class TestTheLookup:
         req = ado[ado.index("program define _dash_require_mata"):]
         req = req[:req.index("\nend\n")]
         assert re.search(r"^\s+_dash_tw_value_msg ///$", req, re.M)
-        for prog in ("_dash_validate_value", "_dash_mlabel_list"):
-            body = ado[ado.index("program define %s," % prog):]
+        # _dash_validate_value's refusal site is its stage _dash_vv_refuse
+        # (ARCH-2).
+        assert "\n        _dash_vv_refuse\n" in ado
+        for prog in ("_dash_vv_refuse\n", "_dash_mlabel_list,"):
+            body = ado[ado.index("program define %s" % prog):]
             body = body[:body.index("\nend\n")]
             assert body.count("_dash_tw_value_msg(") == 1, prog
 

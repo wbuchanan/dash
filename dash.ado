@@ -5245,6 +5245,135 @@ program define _dash_vv_styles
     mata: _dash_stg_put("_sovd _tvp bad lwout norm p1 hit ok")
 end
 
+// ================================================================
+// _dash_vv_refuse  -- a stage of _dash_validate_value (ARCH-2, 26nov2026)
+// ================================================================
+// Refuses a value its option does not take, in twoway's words where
+// twoway refuses it and in dash's otherwise; a value twoway reads as
+// its default is let through as that default.  Called only when a
+// branch found the value wrong.
+// A refusal leaves with its code, as it did inside _dash_validate_value.  The text below
+// stood there, in this order, unchanged.
+//   takes:  R T _sovd _tvp bad extra isnum kind lwout norm numlike opt p1 p3 prefix ptype value
+//   gives:  norm
+// ================================================================
+program define _dash_vv_refuse
+    version 19
+    mata: _dash_stg_get("R T _sovd _tvp bad extra isnum kind lwout norm numlike opt p1 p3 prefix ptype value")
+    if `lwout' {
+        mata: _dash_say("err", "gm_linewidth must be between 0.000 and  1.0e+04", "", "")
+        if "`kind'" == "style" {
+            mata: _dash_say("err", "`prefix': `opt'() must be a line width from 0 to 10000 Stata units (got: ", st_local("value"), ")")
+        }
+        exit 198
+    }
+    // lpoly's and lpolyci's own refusals, in twoway's words and codes
+    // (WP-31 C11; test/fixtures/estimator_edges_truth.json lp.D7.*):
+    // bwidth(abc) is read as an expression, "variable abc not found",
+    // r(111); a bwidth() or n() at or below zero, or a degree() below it,
+    // is "<opt>() must be a positive (nonnegative) number"; n(abc) is
+    // "option n() not allowed"; an unknown kernel "invalid kernel
+    // function", r(198).  degree() above 7 keeps dash's sentence (twoway
+    // draws it).
+    local _lpf "lpoly lpolyci"
+    if `"`bad'"' != "" & `: list ptype in _lpf' {
+        if "`opt'" == "bwidth" & regexm(scalar(`T'), "^[A-Za-z_][A-Za-z0-9_]*$") {
+            mata: _dash_say("err", "variable ", st_strscalar(st_local("T")), " not found")
+            exit 111
+        }
+        // A number only: other text keeps dash's sentence, which shows it
+        // as typed (test_json_escaping.cscript JSE-69); twoway reads it as
+        // an expression, and a macro reference typed in it expands there
+        // (rc 0, measured 17oct2026), which dash never does.
+        if ("`opt'" == "bwidth" & `isnum') | ("`opt'" == "n" & `isnum' & `R' <= 0) {
+            display as error "`opt'() must be a positive number"
+            exit 198
+        }
+        if "`opt'" == "n" & !`numlike' {
+            display as error "option n() not allowed"
+            exit 198
+        }
+        if "`opt'" == "degree" & `isnum' & `R' < 0 {
+            display as error "degree() must be a nonnegative number"
+            exit 198
+        }
+        // degree(abc) and degree(1.5): twoway's integer syntax refuses the
+        // option itself (measured, WP-31 D35).
+        if "`opt'" == "degree" {
+            mata: _dash_say("err", "option ", _dash_opt_typed(st_global("dash__opts_typed"), "degree()", "plot"), " not allowed")
+            exit 198
+        }
+        if "`opt'" == "kernel" {
+            display as error "invalid kernel function"
+            exit 198
+        }
+    }
+    // Every refusal above and here echoes the value through _dash_say: the
+    // value is read from Mata, never expanded into the display line, and
+    // shown as written -- `jitter({bf:X})' printed a bold X (P20-02..06).
+    // prefix, opt, bad and extra are this program's own words.
+    if `"`bad'"' != "" {
+        // twoway's own rc and first line where it refuses the value (WP-35
+        // basic:PT-9; dash_parse.mata's _dash_tw_value_tab, measured in
+        // test/fixtures/value_truth.json and value_codes_truth.json), by
+        // the value's class: "." missing; not a number nan, or huge
+        // beyond c(maxdouble) and inf beyond the machine's double range
+        // (1e308 and 1e400, which twoway answers apart); nonint; below or
+        // above the rule's bounds.  A refusal twoway's table does not hold
+        // keeps dash's sentence, as lpoly's and lpolyci's do (their own
+        // refusals are above: text that is no number keeps dash's
+        // sentence there).
+        // A negative one is nhuge or ninf (D80 batch 14): twoway answers
+        // -1e308 and -1e400 apart from 1e308 and 1e400.
+        local _tvc ""
+        if scalar(`T') == "." local _tvc "missing"
+        else if "`kind'" == "enum" | !`isnum' {
+            local _tvc "nan"
+            if "`kind'" != "enum" & regexm(scalar(`T'), "^([-+]?)([0-9]+\.?[0-9]*|\.[0-9]+)[eEdD]([-+]?[0-9]+)$") {
+                if real(regexs(2)) > 0 {
+                    local _tvc "huge"
+                    if log10(real(regexs(2))) + real(regexs(3)) > 308.2547 local _tvc "inf"
+                    if regexs(1) == "-" local _tvc "n`_tvc'"
+                }
+            }
+        }
+        else if "`kind'" == "style" & `R' < -c(maxdouble) local _tvc "nhuge"
+        else if inlist("`kind'", "int", "istyle") & `R' != int(`R') local _tvc "nonint"
+        else if "`kind'" == "pos" {
+            local _tvc "above"
+            if `R' <= 0 local _tvc "below"
+        }
+        else {
+            local _tvc "above"
+            if "`p1'" != "" {
+                if `R' < `p1' | ("`p3'" == "x" & `R' <= `p1') local _tvc "below"
+            }
+        }
+        // lpoly's and lpolyci's n(2.5) is read from the table as twoway's
+        // integer syntax refuses it, "option n() not allowed" (value_truth
+        // lpoly_n_3; WP-49 plot:PT-7); their other values keep dash's.
+        if "`ptype'" != "" & `: list ptype in _lpf' & !("`opt'" == "n" & "`_tvc'" == "nonint") local _tvc ""
+        mata: st_local("_twv", st_local("_tvc") == "" ? "" : _dash_tw_value_msg(st_local("opt"), st_local("_tvp"), st_local("_tvc"), st_strscalar(st_local("T"))))
+        mata: st_local("_twrc", substr(st_local("_twv"), 1, strpos(st_local("_twv"), "|") - 1))
+        if "`_twrc'" != "" {
+            mata: _dash_say("err", "", substr(st_local("_twv"), strpos(st_local("_twv"), "|") + 1, .), "")
+            exit `_twrc'
+        }
+        // A number past the double range that twoway draws (_sovd above):
+        // as 0, a clock position as typed.  lpoly's and lpolyci's, whose
+        // class is cleared above, keep dash's sentence (unmeasured there).
+        if `_sovd' & "`_tvc'" != "" {
+            local bad ""
+            if "`opt'" != "mlabposition" local norm "0"
+        }
+        else {
+            mata: _dash_say("err", "`prefix': `opt'() must be `bad' (got: ", st_local("value"), ")`extra'")
+            exit 198
+        }
+    }
+    mata: _dash_stg_put("norm")
+end
+
 // ----------------------------------------------------------------
 // _dash_validate_value  prefix opt spec value ptype
 //
@@ -5524,117 +5653,14 @@ program define _dash_validate_value, rclass
         mata: _dash_stg_get("bad extra norm")
     }
 
-    if `lwout' {
-        mata: _dash_say("err", "gm_linewidth must be between 0.000 and  1.0e+04", "", "")
-        if "`kind'" == "style" {
-            mata: _dash_say("err", "`prefix': `opt'() must be a line width from 0 to 10000 Stata units (got: ", st_local("value"), ")")
-        }
-        exit 198
+    // ---- The refusal of a value its option does not take (stage, ARCH-2) ----
+    // Every line of the stage stood under one of these two conditions.
+    if `lwout' | `"`bad'"' != "" {
+        mata: _dash_stg_put("R T _sovd _tvp bad extra isnum kind lwout norm numlike opt p1 p3 prefix ptype value")
+        _dash_vv_refuse
+        mata: _dash_stg_get("norm")
     }
-    // lpoly's and lpolyci's own refusals, in twoway's words and codes
-    // (WP-31 C11; test/fixtures/estimator_edges_truth.json lp.D7.*):
-    // bwidth(abc) is read as an expression, "variable abc not found",
-    // r(111); a bwidth() or n() at or below zero, or a degree() below it,
-    // is "<opt>() must be a positive (nonnegative) number"; n(abc) is
-    // "option n() not allowed"; an unknown kernel "invalid kernel
-    // function", r(198).  degree() above 7 keeps dash's sentence (twoway
-    // draws it).
-    local _lpf "lpoly lpolyci"
-    if `"`bad'"' != "" & `: list ptype in _lpf' {
-        if "`opt'" == "bwidth" & regexm(scalar(`T'), "^[A-Za-z_][A-Za-z0-9_]*$") {
-            mata: _dash_say("err", "variable ", st_strscalar(st_local("T")), " not found")
-            exit 111
-        }
-        // A number only: other text keeps dash's sentence, which shows it
-        // as typed (test_json_escaping.cscript JSE-69); twoway reads it as
-        // an expression, and a macro reference typed in it expands there
-        // (rc 0, measured 17oct2026), which dash never does.
-        if ("`opt'" == "bwidth" & `isnum') | ("`opt'" == "n" & `isnum' & `R' <= 0) {
-            display as error "`opt'() must be a positive number"
-            exit 198
-        }
-        if "`opt'" == "n" & !`numlike' {
-            display as error "option n() not allowed"
-            exit 198
-        }
-        if "`opt'" == "degree" & `isnum' & `R' < 0 {
-            display as error "degree() must be a nonnegative number"
-            exit 198
-        }
-        // degree(abc) and degree(1.5): twoway's integer syntax refuses the
-        // option itself (measured, WP-31 D35).
-        if "`opt'" == "degree" {
-            mata: _dash_say("err", "option ", _dash_opt_typed(st_global("dash__opts_typed"), "degree()", "plot"), " not allowed")
-            exit 198
-        }
-        if "`opt'" == "kernel" {
-            display as error "invalid kernel function"
-            exit 198
-        }
-    }
-    // Every refusal above and here echoes the value through _dash_say: the
-    // value is read from Mata, never expanded into the display line, and
-    // shown as written -- `jitter({bf:X})' printed a bold X (P20-02..06).
-    // prefix, opt, bad and extra are this program's own words.
-    if `"`bad'"' != "" {
-        // twoway's own rc and first line where it refuses the value (WP-35
-        // basic:PT-9; dash_parse.mata's _dash_tw_value_tab, measured in
-        // test/fixtures/value_truth.json and value_codes_truth.json), by
-        // the value's class: "." missing; not a number nan, or huge
-        // beyond c(maxdouble) and inf beyond the machine's double range
-        // (1e308 and 1e400, which twoway answers apart); nonint; below or
-        // above the rule's bounds.  A refusal twoway's table does not hold
-        // keeps dash's sentence, as lpoly's and lpolyci's do (their own
-        // refusals are above: text that is no number keeps dash's
-        // sentence there).
-        // A negative one is nhuge or ninf (D80 batch 14): twoway answers
-        // -1e308 and -1e400 apart from 1e308 and 1e400.
-        local _tvc ""
-        if scalar(`T') == "." local _tvc "missing"
-        else if "`kind'" == "enum" | !`isnum' {
-            local _tvc "nan"
-            if "`kind'" != "enum" & regexm(scalar(`T'), "^([-+]?)([0-9]+\.?[0-9]*|\.[0-9]+)[eEdD]([-+]?[0-9]+)$") {
-                if real(regexs(2)) > 0 {
-                    local _tvc "huge"
-                    if log10(real(regexs(2))) + real(regexs(3)) > 308.2547 local _tvc "inf"
-                    if regexs(1) == "-" local _tvc "n`_tvc'"
-                }
-            }
-        }
-        else if "`kind'" == "style" & `R' < -c(maxdouble) local _tvc "nhuge"
-        else if inlist("`kind'", "int", "istyle") & `R' != int(`R') local _tvc "nonint"
-        else if "`kind'" == "pos" {
-            local _tvc "above"
-            if `R' <= 0 local _tvc "below"
-        }
-        else {
-            local _tvc "above"
-            if "`p1'" != "" {
-                if `R' < `p1' | ("`p3'" == "x" & `R' <= `p1') local _tvc "below"
-            }
-        }
-        // lpoly's and lpolyci's n(2.5) is read from the table as twoway's
-        // integer syntax refuses it, "option n() not allowed" (value_truth
-        // lpoly_n_3; WP-49 plot:PT-7); their other values keep dash's.
-        if "`ptype'" != "" & `: list ptype in _lpf' & !("`opt'" == "n" & "`_tvc'" == "nonint") local _tvc ""
-        mata: st_local("_twv", st_local("_tvc") == "" ? "" : _dash_tw_value_msg(st_local("opt"), st_local("_tvp"), st_local("_tvc"), st_strscalar(st_local("T"))))
-        mata: st_local("_twrc", substr(st_local("_twv"), 1, strpos(st_local("_twv"), "|") - 1))
-        if "`_twrc'" != "" {
-            mata: _dash_say("err", "", substr(st_local("_twv"), strpos(st_local("_twv"), "|") + 1, .), "")
-            exit `_twrc'
-        }
-        // A number past the double range that twoway draws (_sovd above):
-        // as 0, a clock position as typed.  lpoly's and lpolyci's, whose
-        // class is cleared above, keep dash's sentence (unmeasured there).
-        if `_sovd' & "`_tvc'" != "" {
-            local bad ""
-            if "`opt'" != "mlabposition" local norm "0"
-        }
-        else {
-            mata: _dash_say("err", "`prefix': `opt'() must be `bad' (got: ", st_local("value"), ")`extra'")
-            exit 198
-        }
-    }
+
     c_local _dash_vnorm `"`macval(norm)'"'
 end
 
