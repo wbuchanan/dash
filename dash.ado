@@ -16817,6 +16817,104 @@ program define _dash_spec_master_json
 end
 
 // ================================================================
+// _dash_spec_stack_export  -- a stage of _dash_prepare_spec (ARCH-2, 26nov2026)
+// ================================================================
+// For a build that draws from several frames, whose rows are stacked
+// in one frame: each graph's no-observation and contour checks, the
+// display formats, Stata's ticks, the selected rows, and the data file,
+// all read from the stack.
+// A refusal leaves with its code, as it did inside _dash_prepare_spec.  The text below
+// stood there, in this order, unchanged.
+//   takes:  _dash_bcal_json _dash_date_vars _dash_fcols_map _dash_fmt_json _dash_jrc _dash_qual_vars _dash_sort_vars _dash_split_vars _dash_st_json _dash_stk _dash_tsop_vars _dash_wexp_vars _dts_json _dts_n _dts_obj _dwx_n _fof_* _qg_* _sel_mode all_vars datapath ntok_reg registry
+//   gives:  _dash_bcal_json _dash_date_vars _dash_fmt_json _dash_jrc _dash_st_json _dts_json
+// ================================================================
+program define _dash_spec_stack_export
+    version 19
+    mata: _dash_stg_get("_dash_bcal_json _dash_date_vars _dash_fcols_map _dash_fmt_json _dash_jrc _dash_qual_vars _dash_sort_vars _dash_split_vars _dash_st_json _dash_stk _dash_tsop_vars _dash_wexp_vars _dts_json _dts_n _dts_obj _dwx_n _fof_* _qg_* _sel_mode all_vars datapath ntok_reg registry")
+        // WP-37 DG-1: each graph's plots with no observation answered as
+        // twoway answers them, in the stack the data are written from, a
+        // graph's no-data case read from its own frame
+        // (_dash_zero_obs_check).  The stack is dropped as this program
+        // ends.
+        tempname _zo_sc
+        forvalues _zok = 1/`ntok_reg' {
+            local _zo_g : word `_zok' of `registry'
+            if "${dash_img_`_zo_g'}" == "1" | "${dash_kpi_`_zo_g'}" == "1" continue
+            if !`: length local _qg_`_zok'' continue
+            mata: st_strscalar(st_local("_zo_sc"), st_local("_qg_`_zok'"))
+            capture noisily frame `_dash_stk': _dash_zero_obs_check `_zo_sc' "`_zo_g'" 0 "`_fof_`_zok''"
+            if _rc exit _rc
+        }
+        // WP-37 TR-13: twoway's own contour polygons, from the stack
+        // (_dash_contour_gen); only a Break stops the export.
+        mata: _dash_cg_reset()
+        forvalues _zok = 1/`ntok_reg' {
+            local _zo_g : word `_zok' of `registry'
+            if "${dash_img_`_zo_g'}" == "1" | "${dash_kpi_`_zo_g'}" == "1" continue
+            if !`: length local _qg_`_zok'' continue
+            mata: st_strscalar(st_local("_zo_sc"), st_local("_qg_`_zok'"))
+            capture frame `_dash_stk': _dash_contour_gen `_zo_sc' "`_zo_g'"
+            if _rc == 1 exit 1
+        }
+        frame `_dash_stk': _dash_formats_json "`all_vars' `_dash_split_vars'" _dash_fmt_json _dash_date_vars _dash_bcal_json
+        if `_dts_n' + `_dwx_n' > 0 {
+            frame `_dash_stk': mata: st_local("_dts_obj", _dash_tsop_meta("_dash_fmt_json"))
+            local _dts_json `","ts_cols":`macval(_dts_obj)'"'
+        }
+        local _dst_names ""
+        forvalues _dstk = 1/`ntok_reg' {
+            if `: length local _qg_`_dstk'' local _dst_names `_dst_names' _qg_`_dstk'
+        }
+        local _dash_st_json ""
+        _dash_require_python
+        _dash_require_deps
+        capture _dash_xm_load
+        if _rc == 0 {
+            capture python: import sys
+            capture python: from sfi import Macro as _dash_M
+            capture python: _dash_xm = sys.modules["_dash_render_export"]
+            capture python: _dash_M.setLocal("_dst_reqs", _dash_xm._dash_stata_tick_plan(_dash_M.getLocal("_dst_names"), _dash_M.getLocal("_dash_fmt_json"), _dash_M.getLocal("_dash_fcols_map")))
+            if _rc == 0 & `: length local _dst_reqs' {
+                capture frame `_dash_stk': _dash_stata_ticks_gen `_dst_reqs'
+                if _rc local _dash_st_json ""
+            }
+        }
+        // WP-40 plat:PT-7: when nothing needs every row (the one-line
+        // form; a saved build with no filter(), link(), brush(), csv or
+        // KPI card) only the rows some graph draws are exported -- the
+        // page plan's own rule (_dash_embed_plan), plus a by() graph's
+        // panel rows; a lowess layer with adjust, whose mean
+        // reads every observation, marks every row -- marked after every
+        // working column, so operators and _n-based qualifiers see the
+        // full data.  The user's frame is never reduced: from it the
+        // marked rows are copied with frame put into a temporary frame
+        // and exported from there; only dash's own temporary frames
+        // (35-08's export frame, 33-07's stack) are cut with keep.  No
+        // row marked, or every row: today's export.
+        // The stack is not counted by _dash_maxvar_room: a stack with no
+        // room for the selection column exports every row, as before.
+        if `_sel_mode' {
+            tempvar _dash_sel
+            capture frame `_dash_stk': quietly generate byte `_dash_sel' = 0
+            if !_rc {
+            forvalues _selk = 1/`ntok_reg' {
+                if `: length local _qg_`_selk'' frame `_dash_stk': mata: _dash_sel_mark(st_local("_dash_sel"), st_local("_qg_`_selk'"))
+            }
+            frame `_dash_stk': quietly count if `_dash_sel'
+            local _sel_n = r(N)
+            frame `_dash_stk': quietly count
+            local _sel_N = r(N)
+            local _sel_cut = (`_sel_n' > 0 & `_sel_n' < `_sel_N')
+            if `_sel_cut' frame `_dash_stk': quietly keep if `_dash_sel'
+            frame `_dash_stk': quietly drop `_dash_sel'
+            }
+        }
+        capture noisily frame `_dash_stk': _dash_write_data "`datapath'" `all_vars' `_dash_split_vars' `_dash_qual_vars' `_dash_sort_vars' `_dash_tsop_vars' `_dash_wexp_vars'
+        local _dash_jrc = _rc
+    mata: _dash_stg_put("_dash_bcal_json _dash_date_vars _dash_fmt_json _dash_jrc _dash_st_json _dts_json")
+end
+
+// ================================================================
 // _dash_build  — build dashboard
 // ================================================================
 // ================================================================
@@ -17161,86 +17259,11 @@ program define _dash_prepare_spec, rclass
             capture frame `_esg': drop `_dash_rp'esample
         }
         if `_es_rc' exit `_es_rc'
-        // WP-37 DG-1: each graph's plots with no observation answered as
-        // twoway answers them, in the stack the data are written from, a
-        // graph's no-data case read from its own frame
-        // (_dash_zero_obs_check).  The stack is dropped as this program
-        // ends.
-        tempname _zo_sc
-        forvalues _zok = 1/`ntok_reg' {
-            local _zo_g : word `_zok' of `registry'
-            if "${dash_img_`_zo_g'}" == "1" | "${dash_kpi_`_zo_g'}" == "1" continue
-            if !`: length local _qg_`_zok'' continue
-            mata: st_strscalar(st_local("_zo_sc"), st_local("_qg_`_zok'"))
-            capture noisily frame `_dash_stk': _dash_zero_obs_check `_zo_sc' "`_zo_g'" 0 "`_fof_`_zok''"
-            if _rc exit _rc
-        }
-        // WP-37 TR-13: twoway's own contour polygons, from the stack
-        // (_dash_contour_gen); only a Break stops the export.
-        mata: _dash_cg_reset()
-        forvalues _zok = 1/`ntok_reg' {
-            local _zo_g : word `_zok' of `registry'
-            if "${dash_img_`_zo_g'}" == "1" | "${dash_kpi_`_zo_g'}" == "1" continue
-            if !`: length local _qg_`_zok'' continue
-            mata: st_strscalar(st_local("_zo_sc"), st_local("_qg_`_zok'"))
-            capture frame `_dash_stk': _dash_contour_gen `_zo_sc' "`_zo_g'"
-            if _rc == 1 exit 1
-        }
-        frame `_dash_stk': _dash_formats_json "`all_vars' `_dash_split_vars'" _dash_fmt_json _dash_date_vars _dash_bcal_json
-        if `_dts_n' + `_dwx_n' > 0 {
-            frame `_dash_stk': mata: st_local("_dts_obj", _dash_tsop_meta("_dash_fmt_json"))
-            local _dts_json `","ts_cols":`macval(_dts_obj)'"'
-        }
-        local _dst_names ""
-        forvalues _dstk = 1/`ntok_reg' {
-            if `: length local _qg_`_dstk'' local _dst_names `_dst_names' _qg_`_dstk'
-        }
-        local _dash_st_json ""
-        _dash_require_python
-        _dash_require_deps
-        capture _dash_xm_load
-        if _rc == 0 {
-            capture python: import sys
-            capture python: from sfi import Macro as _dash_M
-            capture python: _dash_xm = sys.modules["_dash_render_export"]
-            capture python: _dash_M.setLocal("_dst_reqs", _dash_xm._dash_stata_tick_plan(_dash_M.getLocal("_dst_names"), _dash_M.getLocal("_dash_fmt_json"), _dash_M.getLocal("_dash_fcols_map")))
-            if _rc == 0 & `: length local _dst_reqs' {
-                capture frame `_dash_stk': _dash_stata_ticks_gen `_dst_reqs'
-                if _rc local _dash_st_json ""
-            }
-        }
-        // WP-40 plat:PT-7: when nothing needs every row (the one-line
-        // form; a saved build with no filter(), link(), brush(), csv or
-        // KPI card) only the rows some graph draws are exported -- the
-        // page plan's own rule (_dash_embed_plan), plus a by() graph's
-        // panel rows; a lowess layer with adjust, whose mean
-        // reads every observation, marks every row -- marked after every
-        // working column, so operators and _n-based qualifiers see the
-        // full data.  The user's frame is never reduced: from it the
-        // marked rows are copied with frame put into a temporary frame
-        // and exported from there; only dash's own temporary frames
-        // (35-08's export frame, 33-07's stack) are cut with keep.  No
-        // row marked, or every row: today's export.
-        // The stack is not counted by _dash_maxvar_room: a stack with no
-        // room for the selection column exports every row, as before.
-        if `_sel_mode' {
-            tempvar _dash_sel
-            capture frame `_dash_stk': quietly generate byte `_dash_sel' = 0
-            if !_rc {
-            forvalues _selk = 1/`ntok_reg' {
-                if `: length local _qg_`_selk'' frame `_dash_stk': mata: _dash_sel_mark(st_local("_dash_sel"), st_local("_qg_`_selk'"))
-            }
-            frame `_dash_stk': quietly count if `_dash_sel'
-            local _sel_n = r(N)
-            frame `_dash_stk': quietly count
-            local _sel_N = r(N)
-            local _sel_cut = (`_sel_n' > 0 & `_sel_n' < `_sel_N')
-            if `_sel_cut' frame `_dash_stk': quietly keep if `_dash_sel'
-            frame `_dash_stk': quietly drop `_dash_sel'
-            }
-        }
-        capture noisily frame `_dash_stk': _dash_write_data "`datapath'" `all_vars' `_dash_split_vars' `_dash_qual_vars' `_dash_sort_vars' `_dash_tsop_vars' `_dash_wexp_vars'
-        local _dash_jrc = _rc
+    // ---- The export from the stack of several frames: checks, formats, ticks, the data file (stage, ARCH-2) ----
+    mata: _dash_stg_put("_dash_bcal_json _dash_date_vars _dash_fcols_map _dash_fmt_json _dash_jrc _dash_qual_vars _dash_sort_vars _dash_split_vars _dash_st_json _dash_stk _dash_tsop_vars _dash_wexp_vars _dts_json _dts_n _dts_obj _dwx_n _fof_* _qg_* _sel_mode all_vars datapath ntok_reg registry")
+    _dash_spec_stack_export
+    mata: _dash_stg_get("_dash_bcal_json _dash_date_vars _dash_fmt_json _dash_jrc _dash_st_json _dts_json")
+
     }
     else {
         // The qualifier columns, as on the immediate route: made first,

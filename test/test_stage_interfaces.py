@@ -94,7 +94,8 @@ def test_what_a_stage_makes_and_loses_stays_inside_it():
                     assert not ado_reads.covered(name, gives), (stage, name)
                     if kind == "tempvar":
                         assert re.search(
-                            r"^\s*(?:capture )?drop `%s'\s*$" % re.escape(word),
+                            r"^\s*(?:capture )?(?:frame `\w+': )?(?:quietly )?drop `%s'\s*$"
+                            % re.escape(word),
                             text, re.M), "%s never drops `%s'" % (stage, word)
 
 

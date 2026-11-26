@@ -30,6 +30,8 @@ import sys
 import pandas as pd
 import pytest
 
+import ado_reads
+
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.join(_HERE, "..")
 sys.path.insert(0, _HERE)
@@ -214,7 +216,9 @@ class TestTheCheckIsWired:
 
     def test_the_check_runs_where_the_data_is_written(self):
         src = _ado()
-        spec = _program_body(src, "_dash_prepare_spec")
+        # With its stages put back in place (ARCH-2): the stack's export
+        # is _dash_spec_stack_export.
+        spec = ado_reads.inlined(src, "_dash_prepare_spec")
         st = spec.find("capture noisily _dash_frames_stack ")
         chk = spec.find(
             "capture noisily frame `_dash_stk': _dash_zero_obs_check ")
