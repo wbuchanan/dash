@@ -11947,6 +11947,52 @@ program define _dash_plot_route
 end
 
 // ================================================================
+// _dash_plot_t_options  -- a stage of _dash_plot (ARCH-2, 26nov2026)
+// ================================================================
+// Folds ttitle(), tlabel(), tscale() and the other t-options into the x
+// axis's options, as twoway reads them, in the units of the plots' x
+// variable.
+// A refusal leaves with its code, as it did inside _dash_plot.  The text below
+// stood there, in this order, unchanged.
+//   takes:  _dash_ignored_acc _tx_list g_*
+//   gives:  _dash_ignored_acc g_*
+// ================================================================
+program define _dash_plot_t_options
+    version 19
+    mata: _dash_stg_get("_dash_ignored_acc _tx_list g_*")
+    // ---- The t-options onto the x axis (WP-30 P1.6) ----
+    // twoway reads tlabel() .. tline() after every x option, each date
+    // literal in the unit of the x axis's label format, and refuses a date
+    // literal written in an x option (_dash_taxis_fold).  The values go
+    // over by value, in globals, and come back as the g_ locals; the spec
+    // never carries a t key.  tm() and ts() are no option of twoway's.
+    // The y label, tick and scale options go over too, for the date
+    // literals twoway refuses there (WP-31 A8).
+    foreach _tk in name xlabel xtick xmlabel xmtick xline xscale xtitle xlabel2 ///
+            xtick2 xmlabel2 xmtick2 xline2 xscale2 xtitle2 tlabel ttick tmlabel tmtick tscale ttitle ///
+            tline tlabel2 ttick2 tline2 tscale2 ttitle2 ///
+            ylabel ytick ymlabel ymtick ylabel2 ytick2 yscale yscale2 {
+        mata: st_global("dash__tf_`_tk'", st_local("g_`_tk'"))
+    }
+    mata: st_global("dash__tf_ign", st_local("_dash_ignored_acc"))
+    capture noisily _dash_taxis_fold `_tx_list'
+    local _tf_rc = _rc
+    if !`_tf_rc' {
+        foreach _tk in xlabel xtick xmlabel xmtick xline xscale xtitle xlabel2 ///
+                xtick2 xmlabel2 xmtick2 xline2 xscale2 xtitle2 tlabel ttick tmlabel tmtick tscale ///
+                ttitle tline tlabel2 ttick2 tline2 tscale2 ttitle2 ///
+                ylabel ytick ymlabel ymtick ylabel2 ytick2 yscale yscale2 {
+            mata: st_local("g_`_tk'", st_global("dash__tf_`_tk'"))
+        }
+        mata: st_local("_dash_ignored_acc", st_global("dash__tf_ign"))
+    }
+    capture macro drop dash__tf_*
+    capture macro drop dash__opts_typed
+    if `_tf_rc' exit `_tf_rc'
+    mata: _dash_stg_put("_dash_ignored_acc g_*")
+end
+
+// ================================================================
 // _dash_plot  — parse and route a plot definition (0.1.0)
 // ================================================================
 program define _dash_plot
@@ -12255,35 +12301,10 @@ program define _dash_plot
     _dash_plot_axis_checks
     mata: _dash_stg_get("g_xline g_yline g_xline2 g_yline2")
 
-    // ---- The t-options onto the x axis (WP-30 P1.6) ----
-    // twoway reads tlabel() .. tline() after every x option, each date
-    // literal in the unit of the x axis's label format, and refuses a date
-    // literal written in an x option (_dash_taxis_fold).  The values go
-    // over by value, in globals, and come back as the g_ locals; the spec
-    // never carries a t key.  tm() and ts() are no option of twoway's.
-    // The y label, tick and scale options go over too, for the date
-    // literals twoway refuses there (WP-31 A8).
-    foreach _tk in name xlabel xtick xmlabel xmtick xline xscale xtitle xlabel2 ///
-            xtick2 xmlabel2 xmtick2 xline2 xscale2 xtitle2 tlabel ttick tmlabel tmtick tscale ttitle ///
-            tline tlabel2 ttick2 tline2 tscale2 ttitle2 ///
-            ylabel ytick ymlabel ymtick ylabel2 ytick2 yscale yscale2 {
-        mata: st_global("dash__tf_`_tk'", st_local("g_`_tk'"))
-    }
-    mata: st_global("dash__tf_ign", st_local("_dash_ignored_acc"))
-    capture noisily _dash_taxis_fold `_tx_list'
-    local _tf_rc = _rc
-    if !`_tf_rc' {
-        foreach _tk in xlabel xtick xmlabel xmtick xline xscale xtitle xlabel2 ///
-                xtick2 xmlabel2 xmtick2 xline2 xscale2 xtitle2 tlabel ttick tmlabel tmtick tscale ///
-                ttitle tline tlabel2 ttick2 tline2 tscale2 ttitle2 ///
-                ylabel ytick ymlabel ymtick ylabel2 ytick2 yscale yscale2 {
-            mata: st_local("g_`_tk'", st_global("dash__tf_`_tk'"))
-        }
-        mata: st_local("_dash_ignored_acc", st_global("dash__tf_ign"))
-    }
-    capture macro drop dash__tf_*
-    capture macro drop dash__opts_typed
-    if `_tf_rc' exit `_tf_rc'
+    // ---- The t-options onto the x axis (WP-30 P1.6) (stage, ARCH-2) ----
+    mata: _dash_stg_put("_dash_ignored_acc _tx_list g_*")
+    _dash_plot_t_options
+    mata: _dash_stg_get("_dash_ignored_acc g_*")
 
     // ---- Validate the graph-level values (WP-15) ----
     // After the restore above, so the value checked is the one that will
