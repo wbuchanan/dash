@@ -63,13 +63,12 @@ def _read(name):
 
 
 def _program(text, name):
-    """The body of Stata program *name*: from ``program define <name>`` to
-    the next ``\\nprogram define ``."""
+    """The body of Stata program *name*."""
     m = re.search(r"^program define " + re.escape(name) + r"\b", text,
                   re.M)
     assert m is not None, name
-    end = text.find("\nprogram define ", m.end())
-    return text[m.start():end if end >= 0 else len(text)]
+    # With its stages put back in place (ARCH-2).
+    return ado_reads.inlined(text, name)
 
 
 def _mata_function(text, name):

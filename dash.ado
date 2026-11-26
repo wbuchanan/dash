@@ -14630,72 +14630,19 @@ program define _dash_imm_saving
 end
 
 // ================================================================
-// _dash_render_immediate  — single-graph render path
+// _dash_imm_vars  -- a stage of _dash_render_immediate (ARCH-2, 26nov2026)
 // ================================================================
-program define _dash_render_immediate
+// Finds the variables the one graph needs exported: its plots', by()'s
+// and hover()'s, and whether it names none at all and draws from typed
+// values alone.
+// A refusal leaves with its code, as it did inside _dash_render_immediate.  The text below
+// stood there, in this order, unchanged.
+//   takes:  _dq_err _dts_n _dts_names _json_orig json_spec
+//   gives:  _varfree json_spec needed_vars
+// ================================================================
+program define _dash_imm_vars
     version 19
-    // The graph JSON alone; the command, handed over as well, was read by
-    // nothing (see _dash_plot).  fp_sc is the string scalar holding the
-    // graph's function points (WP-29 P0.6), "" when it has none.
-    args json_spec fp_sc
-
-    // ---- Where the page is saved: saving() read from the graph's JSON, or a preview (stage, ARCH-2) ----
-    mata: _dash_stg_put("json_spec")
-    _dash_imm_saving
-    mata: _dash_stg_get("_dash_preview open_browser saving_path")
-
-    // ---- The qualifiers, evaluated in Stata ----
-    // Each if/in pair of the graph and its plots becomes the column that
-    // holds Stata's answer (_dash_qual_rewrite, _dash_qual_gen); the spec
-    // carries the column's name and no qualifier text.  The graph as
-    // registered is kept for a graph that needs no data, below.
-    local _json_orig : copy local json_spec
-    local _dq_err ""
-    // WP-35 DT-19: the prefix of every column this export makes, chosen so
-    // that no variable of the data starts with it (_dash_reserved_prefix):
-    // a variable named __dash... is then data, as twoway reads it.
-    capture unab _rp_all : __d*
-    if _rc local _rp_all ""
-    mata: st_local("_dash_rp", _dash_reserved_prefix(tokens(st_local("_rp_all"))))
-    mata: _dash_qual_reset()
-    mata: st_local("json_spec", _dash_qual_rewrite(st_local("_json_orig"), "_dq_err", 1))
-    if `: length local _dq_err' {
-        mata: _dash_say("err", "dash: the graph's qualifier cannot be evaluated: ", st_local("_dq_err"), ".")
-        exit 198
-    }
-
-    // ---- Time-series operators in plot variables (WP-30 P1.7) ----
-    // Each expression (L.close) becomes the column __dasht<k> Stata fills
-    // with tsrevar at export (_dash_tsop_gen); the spec names the column
-    // and carries the expression and twoway's text in "ts_cols".
-    // A weight expression (WP-31 A5) becomes the column __dashw<k> Stata
-    // fills with generate at export (_dash_wexp_gen), first, so a
-    // canonical time-series weight is left to the table below.
-    local _dts_err ""
-    mata: _dash_wexp_reset()
-    mata: st_local("json_spec", _dash_wexp_rewrite(st_local("json_spec"), "_dts_err"))
-    if `: length local _dts_err' {
-        mata: _dash_say("err", "dash: ", st_local("_dts_err"), ".")
-        exit 198
-    }
-    mata: _dash_tsop_reset()
-    mata: st_local("json_spec", _dash_tsop_rewrite(st_local("json_spec"), "_dts_err"))
-    if `: length local _dts_err' {
-        mata: _dash_say("err", "dash: ", st_local("_dts_err"), ".")
-        exit 198
-    }
-    local _dts_n = 0
-    mata: _dash_tsop_export()
-    local _dwx_n = 0
-    mata: _dash_wexp_export()
-    local _dts_names ""
-    forvalues _dtk = 1/`_dts_n' {
-        local _dts_names `_dts_names' `_dash_rp't`_dtk'
-    }
-    forvalues _dtk = 1/`_dwx_n' {
-        local _dts_names `_dts_names' `_dash_rp'w`_dtk'
-    }
-
+    mata: _dash_stg_get("_dq_err _dts_n _dts_names _json_orig json_spec")
     // ---- Determine variables needed ----
     local needed_vars ""
     mata: _dash_extract_vars(`"`json_spec'"', "needed_vars")
@@ -14779,6 +14726,80 @@ program define _dash_render_immediate
         mata: _dash_qual_reset()
         mata: st_local("json_spec", _dash_qual_rewrite(st_local("_json_orig"), "_dq_err", 0))
     }
+    mata: _dash_stg_put("_varfree json_spec needed_vars")
+end
+
+// ================================================================
+// _dash_render_immediate  — single-graph render path
+// ================================================================
+program define _dash_render_immediate
+    version 19
+    // The graph JSON alone; the command, handed over as well, was read by
+    // nothing (see _dash_plot).  fp_sc is the string scalar holding the
+    // graph's function points (WP-29 P0.6), "" when it has none.
+    args json_spec fp_sc
+
+    // ---- Where the page is saved: saving() read from the graph's JSON, or a preview (stage, ARCH-2) ----
+    mata: _dash_stg_put("json_spec")
+    _dash_imm_saving
+    mata: _dash_stg_get("_dash_preview open_browser saving_path")
+
+    // ---- The qualifiers, evaluated in Stata ----
+    // Each if/in pair of the graph and its plots becomes the column that
+    // holds Stata's answer (_dash_qual_rewrite, _dash_qual_gen); the spec
+    // carries the column's name and no qualifier text.  The graph as
+    // registered is kept for a graph that needs no data, below.
+    local _json_orig : copy local json_spec
+    local _dq_err ""
+    // WP-35 DT-19: the prefix of every column this export makes, chosen so
+    // that no variable of the data starts with it (_dash_reserved_prefix):
+    // a variable named __dash... is then data, as twoway reads it.
+    capture unab _rp_all : __d*
+    if _rc local _rp_all ""
+    mata: st_local("_dash_rp", _dash_reserved_prefix(tokens(st_local("_rp_all"))))
+    mata: _dash_qual_reset()
+    mata: st_local("json_spec", _dash_qual_rewrite(st_local("_json_orig"), "_dq_err", 1))
+    if `: length local _dq_err' {
+        mata: _dash_say("err", "dash: the graph's qualifier cannot be evaluated: ", st_local("_dq_err"), ".")
+        exit 198
+    }
+
+    // ---- Time-series operators in plot variables (WP-30 P1.7) ----
+    // Each expression (L.close) becomes the column __dasht<k> Stata fills
+    // with tsrevar at export (_dash_tsop_gen); the spec names the column
+    // and carries the expression and twoway's text in "ts_cols".
+    // A weight expression (WP-31 A5) becomes the column __dashw<k> Stata
+    // fills with generate at export (_dash_wexp_gen), first, so a
+    // canonical time-series weight is left to the table below.
+    local _dts_err ""
+    mata: _dash_wexp_reset()
+    mata: st_local("json_spec", _dash_wexp_rewrite(st_local("json_spec"), "_dts_err"))
+    if `: length local _dts_err' {
+        mata: _dash_say("err", "dash: ", st_local("_dts_err"), ".")
+        exit 198
+    }
+    mata: _dash_tsop_reset()
+    mata: st_local("json_spec", _dash_tsop_rewrite(st_local("json_spec"), "_dts_err"))
+    if `: length local _dts_err' {
+        mata: _dash_say("err", "dash: ", st_local("_dts_err"), ".")
+        exit 198
+    }
+    local _dts_n = 0
+    mata: _dash_tsop_export()
+    local _dwx_n = 0
+    mata: _dash_wexp_export()
+    local _dts_names ""
+    forvalues _dtk = 1/`_dts_n' {
+        local _dts_names `_dts_names' `_dash_rp't`_dtk'
+    }
+    forvalues _dtk = 1/`_dwx_n' {
+        local _dts_names `_dts_names' `_dash_rp'w`_dtk'
+    }
+
+    // ---- The variables the graph needs exported (stage, ARCH-2) ----
+    mata: _dash_stg_put("_dq_err _dts_n _dts_names _json_orig json_spec")
+    _dash_imm_vars
+    mata: _dash_stg_get("_varfree json_spec needed_vars")
 
     // ---- Write the data file (_dash_write_data) ----
     // Into this command's private run folder (_dash_tmp_open, below, once
