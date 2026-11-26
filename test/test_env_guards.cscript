@@ -631,10 +631,12 @@ display "ENV-12: programs running python: `_env_pyprogs'"
 // browser decision and queues the page for the cell; both join, guarded.
 // Flipped (WP-51 NB-4): _dash_result asks whether a kernel runs Stata,
 // guarded.
+// 26nov2026: _dash_spec_items_json, a stage of _dash_prepare_spec, holds
+// the image check's python: lines, which stood in _dash_prepare_spec.
 // Flipped (ARCH-2, 25nov2026): _dash_export_frame holds the tick plan's
 // python: lines of the two routes' export run and joins the list, guarded.
 // Flipped (WP-51 NB-7): dash notebook loads dash_magic through python: and joins the list, guarded.
-assert "`_env_pyprogs'" == "_dash_py_tidy _dash_result _dash_require_deps _dash_do_render _dash_empty_data _dash_stata_ticks_gen _dash_write_data _dash_xm_load _dash_tmp_open _dash_tmp_preview _dash_tmp_close _dash_tmp_clear _dash_fpts_open _dash_nbdisplay_check _dash_render_immediate _dash_image _dash_export_frame _dash_prepare_spec _dash_build _dash_serve _dash_notebook"
+assert "`_env_pyprogs'" == "_dash_py_tidy _dash_result _dash_require_deps _dash_do_render _dash_empty_data _dash_stata_ticks_gen _dash_write_data _dash_xm_load _dash_tmp_open _dash_tmp_preview _dash_tmp_close _dash_tmp_clear _dash_fpts_open _dash_nbdisplay_check _dash_render_immediate _dash_image _dash_export_frame _dash_spec_items_json _dash_prepare_spec _dash_build _dash_serve _dash_notebook"
 foreach _env_p of local _env_pyprogs {
     mata: st_local("_env_g", strofreal(_env_first_in("../dash.ado", "`_env_p'", "_dash_require_python")))
     mata: st_local("_env_y", strofreal(_env_first_in("../dash.ado", "`_env_p'", "python")))

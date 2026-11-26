@@ -16589,6 +16589,131 @@ program define _dash_spec_filter_vars
 end
 
 // ================================================================
+// _dash_spec_items_json  -- a stage of _dash_prepare_spec (ARCH-2, 26nov2026)
+// ================================================================
+// Joins the registered graphs' specs, writes each KPI's and each
+// image's JSON, and counts the three; an image's file is checked again.
+// A refusal leaves with its code, as it did inside _dash_prepare_spec.  The text below
+// stood there, in this order, unchanged.
+//   takes:  _fp_names _gn_* _kqc_* _qg_* cmdname gname ntok_reg registry
+//   gives:  _fp_names graphs_json images_json kpis_json n_graphs n_images n_kpis
+// ================================================================
+program define _dash_spec_items_json
+    version 19
+    mata: _dash_stg_get("_fp_names _gn_* _kqc_* _qg_* cmdname gname ntok_reg registry")
+    // ---- assemble master JSON ----
+    local graphs_json ""
+    local n_graphs = 0
+
+    forvalues k = 1/`ntok_reg' {
+        local gname : word `k' of `registry'
+        if "${dash_img_`gname'}" == "1" continue
+        if "${dash_kpi_`gname'}" == "1" {
+            // An entry should never hold a graph AND a KPI: both registrars
+            // retire whatever held the name before.  If one does, this loop
+            // would drop the graph from the dashboard in silence, which is
+            // exactly the defect that used to be reachable through
+            // `dash kpi ..., name(<an existing graph>)'.  The registry lives
+            // in ordinary Stata globals, so a do-file that sets dash_* by
+            // hand can still produce this; say so rather than swallow it.
+            if `"${dash_json_`gname'}"' != "" {
+                display as text "`cmdname': '`gname'' is registered as both " ///
+                    "a graph and a KPI; drawing the KPI." 
+                display as text "  Run {cmd:dash clear} and register it once, " ///
+                    "or use {cmd:name(`gname', replace)}."
+            }
+            continue
+        }
+
+        if `n_graphs' > 0 local graphs_json `"`graphs_json', "'
+        // The graph with its qualifiers replaced by their columns
+        // (_dash_qual_rewrite, above), joined by value.
+        // WP-40 plat:PT-7: the graph's _N as "n_obs", on this copy only
+        // (the registry's dash_json_<name> keeps none).
+        if `: length local _gn_`k'' mata: st_local("_qg_`k'", _dash_put_n_obs(st_local("_qg_`k'"), `_gn_`k''))
+        mata: st_local("graphs_json", st_local("graphs_json") + st_local("_qg_`k'"))
+        local n_graphs = `n_graphs' + 1
+        local _fp_names `_fp_names' `gname'
+    }
+
+    // assemble KPIs JSON
+    local kpis_json ""
+    local n_kpis = 0
+    forvalues k = 1/`ntok_reg' {
+        local gname : word `k' of `registry'
+        if "${dash_kpi_`gname'}" != "1" continue
+
+        // Read each KPI field from its dedicated global (preserves multi-word values)
+        // then JSON-escape the string fields before insertion.  The fields
+        // are dash_kpi_<name>__<field> (_dash_kpi_fields in dash_parse.mata).
+        //
+        // Every field is read and escaped by value, in Mata.  Expanded into
+        // a command line, "${dash_kpi_<name>__tit}" was read again for
+        // macros, so a title dash kpi had stored as written -- A$m B
+        // `=1+1' C -- reached the spec expanded, and ran; so did a string
+        // literal in the qualifier (measured 24sep2026;
+        // test_json_escaping.cscript JSE-58).  _dash_json_escape writes ` $ and '
+        // as \u escapes, so each can be expanded inside the compound quotes
+        // of the line below.  The statistic, variable, value and update()
+        // are dash's own words, and are escaped all the same.
+        mata: st_local("kstat",       _dash_json_escape(st_global("dash_kpi_" + st_local("gname") + "__sta")))
+        mata: st_local("kvar",        _dash_json_escape(st_global("dash_kpi_" + st_local("gname") + "__var")))
+        mata: st_local("kval",        _dash_json_escape(st_global("dash_kpi_" + st_local("gname") + "__val")))
+        mata: st_local("_kdisp_esc",  _dash_json_escape(st_global("dash_kpi_" + st_local("gname") + "__dsp")))
+        mata: st_local("_kfmt_esc",   _dash_json_escape(st_global("dash_kpi_" + st_local("gname") + "__fmt")))
+        mata: st_local("_ktitle_esc", _dash_json_escape(st_global("dash_kpi_" + st_local("gname") + "__tit")))
+        mata: st_local("_ksub_esc",   _dash_json_escape(st_global("dash_kpi_" + st_local("gname") + "__sub")))
+        mata: st_local("_kcol_esc",   _dash_json_escape(st_global("dash_kpi_" + st_local("gname") + "__col")))
+        mata: st_local("_kbg_esc",    _dash_json_escape(st_global("dash_kpi_" + st_local("gname") + "__bg")))
+        mata: st_local("kupdate",     _dash_json_escape(st_global("dash_kpi_" + st_local("gname") + "__upd")))
+        mata: st_local("kweight",     _dash_json_escape(st_global("dash_kpi_" + st_local("gname") + "__wgt")))
+        mata: st_local("kwexp",       _dash_json_escape(st_global("dash_kpi_" + st_local("gname") + "__wex")))
+        // The KPI's if and in travel as the column that holds Stata's
+        // answer (_dash_qual_take, above), and as no text.
+        local _kqc : copy local _kqc_`k'
+
+        if `n_kpis' > 0 local kpis_json `"`kpis_json', "'
+        local kpis_json `"`kpis_json'{"name":"`gname'","stat":"`kstat'","var":"`kvar'","value":"`kval'","display":"`_kdisp_esc'","fmt":"`_kfmt_esc'","title":"`_ktitle_esc'","subtitle":"`_ksub_esc'","color":"`_kcol_esc'","bgcolor":"`_kbg_esc'","update":"`kupdate'","weight":"`kweight'","wexp":"`kwexp'","if_expr":"","in_expr":"","qual_col":"`_kqc'"}"'
+        local n_kpis = `n_kpis' + 1
+    }
+
+    // assemble images JSON (WP-33 33-06): each image's file checked again
+    // (it may have changed since it was registered) and its fields read
+    // and escaped by value.  The renderer reads the file and draws it from
+    // a data address; the spec carries its path.
+    local images_json ""
+    local n_images = 0
+    forvalues k = 1/`ntok_reg' {
+        local gname : word `k' of `registry'
+        if "${dash_img_`gname'}" != "1" continue
+        if `n_images' == 0 {
+            _dash_require_python
+            _dash_xm_load
+            python: import sys
+            python: from sfi import Macro as _dash_M
+            python: _dash_xm = sys.modules["_dash_render_export"]
+        }
+        mata: st_local("_im_path", st_global("dash_img_" + st_local("gname") + "__pth"))
+        python: _dash_M.setLocal("_im_err", _dash_xm._dash_image_check(_dash_M.getLocal("_im_path")))
+        local _im_elen : length local _im_err
+        if `_im_elen' > 0 {
+            mata: st_local("_im_rc", substr(st_local("_im_err"), 1, 3)); ///
+                st_local("_im_err", substr(st_local("_im_err"), 5, .))
+            mata: _dash_say("err", "", st_local("_im_err"), "")
+            exit `_im_rc'
+        }
+        mata: st_local("_im_pth", _dash_json_escape(st_local("_im_path")))
+        mata: st_local("_im_cap", _dash_json_escape(st_global("dash_img_" + st_local("gname") + "__cap")))
+        mata: st_local("_im_alt", _dash_json_escape(st_global("dash_img_" + st_local("gname") + "__alt")))
+        mata: st_local("_im_lnk", _dash_json_escape(st_global("dash_img_" + st_local("gname") + "__lnk")))
+        if `n_images' > 0 local images_json `"`images_json', "'
+        local images_json `"`images_json'{"name":"`gname'","path":"`_im_pth'","caption":"`_im_cap'","alt":"`_im_alt'","link":"`_im_lnk'"}"'
+        local n_images = `n_images' + 1
+    }
+    mata: _dash_stg_put("_fp_names graphs_json images_json kpis_json n_graphs n_images n_kpis")
+end
+
+// ================================================================
 // _dash_build  — build dashboard
 // ================================================================
 // ================================================================
@@ -17067,115 +17192,11 @@ program define _dash_prepare_spec, rclass
         exit(198)
     }
 
-    // ---- assemble master JSON ----
-    local graphs_json ""
-    local n_graphs = 0
+    // ---- The JSON of the graphs, the KPIs and the images (stage, ARCH-2) ----
+    mata: _dash_stg_put("_fp_names _gn_* _kqc_* _qg_* cmdname gname ntok_reg registry")
+    _dash_spec_items_json
+    mata: _dash_stg_get("_fp_names graphs_json images_json kpis_json n_graphs n_images n_kpis")
 
-    forvalues k = 1/`ntok_reg' {
-        local gname : word `k' of `registry'
-        if "${dash_img_`gname'}" == "1" continue
-        if "${dash_kpi_`gname'}" == "1" {
-            // An entry should never hold a graph AND a KPI: both registrars
-            // retire whatever held the name before.  If one does, this loop
-            // would drop the graph from the dashboard in silence, which is
-            // exactly the defect that used to be reachable through
-            // `dash kpi ..., name(<an existing graph>)'.  The registry lives
-            // in ordinary Stata globals, so a do-file that sets dash_* by
-            // hand can still produce this; say so rather than swallow it.
-            if `"${dash_json_`gname'}"' != "" {
-                display as text "`cmdname': '`gname'' is registered as both " ///
-                    "a graph and a KPI; drawing the KPI." 
-                display as text "  Run {cmd:dash clear} and register it once, " ///
-                    "or use {cmd:name(`gname', replace)}."
-            }
-            continue
-        }
-
-        if `n_graphs' > 0 local graphs_json `"`graphs_json', "'
-        // The graph with its qualifiers replaced by their columns
-        // (_dash_qual_rewrite, above), joined by value.
-        // WP-40 plat:PT-7: the graph's _N as "n_obs", on this copy only
-        // (the registry's dash_json_<name> keeps none).
-        if `: length local _gn_`k'' mata: st_local("_qg_`k'", _dash_put_n_obs(st_local("_qg_`k'"), `_gn_`k''))
-        mata: st_local("graphs_json", st_local("graphs_json") + st_local("_qg_`k'"))
-        local n_graphs = `n_graphs' + 1
-        local _fp_names `_fp_names' `gname'
-    }
-
-    // assemble KPIs JSON
-    local kpis_json ""
-    local n_kpis = 0
-    forvalues k = 1/`ntok_reg' {
-        local gname : word `k' of `registry'
-        if "${dash_kpi_`gname'}" != "1" continue
-
-        // Read each KPI field from its dedicated global (preserves multi-word values)
-        // then JSON-escape the string fields before insertion.  The fields
-        // are dash_kpi_<name>__<field> (_dash_kpi_fields in dash_parse.mata).
-        //
-        // Every field is read and escaped by value, in Mata.  Expanded into
-        // a command line, "${dash_kpi_<name>__tit}" was read again for
-        // macros, so a title dash kpi had stored as written -- A$m B
-        // `=1+1' C -- reached the spec expanded, and ran; so did a string
-        // literal in the qualifier (measured 24sep2026;
-        // test_json_escaping.cscript JSE-58).  _dash_json_escape writes ` $ and '
-        // as \u escapes, so each can be expanded inside the compound quotes
-        // of the line below.  The statistic, variable, value and update()
-        // are dash's own words, and are escaped all the same.
-        mata: st_local("kstat",       _dash_json_escape(st_global("dash_kpi_" + st_local("gname") + "__sta")))
-        mata: st_local("kvar",        _dash_json_escape(st_global("dash_kpi_" + st_local("gname") + "__var")))
-        mata: st_local("kval",        _dash_json_escape(st_global("dash_kpi_" + st_local("gname") + "__val")))
-        mata: st_local("_kdisp_esc",  _dash_json_escape(st_global("dash_kpi_" + st_local("gname") + "__dsp")))
-        mata: st_local("_kfmt_esc",   _dash_json_escape(st_global("dash_kpi_" + st_local("gname") + "__fmt")))
-        mata: st_local("_ktitle_esc", _dash_json_escape(st_global("dash_kpi_" + st_local("gname") + "__tit")))
-        mata: st_local("_ksub_esc",   _dash_json_escape(st_global("dash_kpi_" + st_local("gname") + "__sub")))
-        mata: st_local("_kcol_esc",   _dash_json_escape(st_global("dash_kpi_" + st_local("gname") + "__col")))
-        mata: st_local("_kbg_esc",    _dash_json_escape(st_global("dash_kpi_" + st_local("gname") + "__bg")))
-        mata: st_local("kupdate",     _dash_json_escape(st_global("dash_kpi_" + st_local("gname") + "__upd")))
-        mata: st_local("kweight",     _dash_json_escape(st_global("dash_kpi_" + st_local("gname") + "__wgt")))
-        mata: st_local("kwexp",       _dash_json_escape(st_global("dash_kpi_" + st_local("gname") + "__wex")))
-        // The KPI's if and in travel as the column that holds Stata's
-        // answer (_dash_qual_take, above), and as no text.
-        local _kqc : copy local _kqc_`k'
-
-        if `n_kpis' > 0 local kpis_json `"`kpis_json', "'
-        local kpis_json `"`kpis_json'{"name":"`gname'","stat":"`kstat'","var":"`kvar'","value":"`kval'","display":"`_kdisp_esc'","fmt":"`_kfmt_esc'","title":"`_ktitle_esc'","subtitle":"`_ksub_esc'","color":"`_kcol_esc'","bgcolor":"`_kbg_esc'","update":"`kupdate'","weight":"`kweight'","wexp":"`kwexp'","if_expr":"","in_expr":"","qual_col":"`_kqc'"}"'
-        local n_kpis = `n_kpis' + 1
-    }
-
-    // assemble images JSON (WP-33 33-06): each image's file checked again
-    // (it may have changed since it was registered) and its fields read
-    // and escaped by value.  The renderer reads the file and draws it from
-    // a data address; the spec carries its path.
-    local images_json ""
-    local n_images = 0
-    forvalues k = 1/`ntok_reg' {
-        local gname : word `k' of `registry'
-        if "${dash_img_`gname'}" != "1" continue
-        if `n_images' == 0 {
-            _dash_require_python
-            _dash_xm_load
-            python: import sys
-            python: from sfi import Macro as _dash_M
-            python: _dash_xm = sys.modules["_dash_render_export"]
-        }
-        mata: st_local("_im_path", st_global("dash_img_" + st_local("gname") + "__pth"))
-        python: _dash_M.setLocal("_im_err", _dash_xm._dash_image_check(_dash_M.getLocal("_im_path")))
-        local _im_elen : length local _im_err
-        if `_im_elen' > 0 {
-            mata: st_local("_im_rc", substr(st_local("_im_err"), 1, 3)); ///
-                st_local("_im_err", substr(st_local("_im_err"), 5, .))
-            mata: _dash_say("err", "", st_local("_im_err"), "")
-            exit `_im_rc'
-        }
-        mata: st_local("_im_pth", _dash_json_escape(st_local("_im_path")))
-        mata: st_local("_im_cap", _dash_json_escape(st_global("dash_img_" + st_local("gname") + "__cap")))
-        mata: st_local("_im_alt", _dash_json_escape(st_global("dash_img_" + st_local("gname") + "__alt")))
-        mata: st_local("_im_lnk", _dash_json_escape(st_global("dash_img_" + st_local("gname") + "__lnk")))
-        if `n_images' > 0 local images_json `"`images_json', "'
-        local images_json `"`images_json'{"name":"`gname'","path":"`_im_pth'","caption":"`_im_cap'","alt":"`_im_alt'","link":"`_im_lnk'"}"'
-        local n_images = `n_images' + 1
-    }
     // The key only when an image is registered: a dashboard with none is
     // unchanged byte for byte.
     local _im_part ""
