@@ -5079,6 +5079,172 @@ program define _dash_vv_lists
     mata: _dash_stg_put("bad norm")
 end
 
+// ================================================================
+// _dash_vv_styles  -- a stage of _dash_validate_value (ARCH-2, 26nov2026)
+// ================================================================
+// The value of an option that takes a size or width style, a graph
+// size, a numbered style, one word of a fixed list, or a list of numbers.
+// A refusal leaves with its code, as it did inside
+// _dash_validate_value.  The branches below stood there, in this order;
+// only the first head lost its "else".
+//   takes:  R T V _sovd _tvp bad isnum kind lwout norm numlike opt p1 p2 p3 plain ptype tv value hit ok
+//   gives:  _sovd _tvp bad lwout norm p1 hit ok
+// ================================================================
+program define _dash_vv_styles
+    version 19
+    mata: _dash_stg_get("R T V _sovd _tvp bad isnum kind lwout norm numlike opt p1 p2 p3 plain ptype tv value hit ok")
+    if "`kind'" == "style" {
+        // A name is a style name and passes untouched: the renderer falls
+        // back on the scheme, with a note, if it turns out to be unknown.
+        // Only a NUMBER is held to the bounds, which are twoway's own.
+        // A number past Stata's double range (D80 batch 14, test/fixtures/
+        // big_values_truth.json; 1e400, -1e400, 1e308, -1e308) is a
+        // number, not a name.  twoway reads 1e400, -1e400 and -1e308 as
+        // missing and draws a size, a width, a gap, fintensity() or
+        // mlabangle() of it as 0 in silence (msize(1e400) as msize(0),
+        // D60), and mlabposition() after its clockdir note at 12, which
+        // the renderer does for the value as typed; where it refuses one
+        // (1e308 on most of them, msangle(), jitter()) the refusal below
+        // prints its words from _dash_tw_value_tab.  _sovd: drawn when
+        // that table holds no refusal; jitter() and jitterseed() keep
+        // dash's sentence there (jitter(-1e308) draws, unmeasured).
+        // real() reads -1e308 as a number below -c(maxdouble); twoway
+        // reads it as -1e400 (big_values_truth.json, every group).
+        local _sov 0
+        if !`isnum' & regexm(scalar(`T'), "^[-+]?([0-9]+\.?[0-9]*|\.[0-9]+)[eEdD]([-+]?[0-9]+)$") {
+            if real(regexs(1)) > 0 local _sov 1
+        }
+        else if `isnum' {
+            if `R' < -c(maxdouble) local _sov 1
+        }
+        if `_sov' {
+            local bad "a name or a number"
+            if !inlist("`opt'", "jitter", "jitterseed") local _sovd 1
+            // The scale's lwidth() is refused as a plot's line width
+            // (big_values_truth.json xscale_lwidth 1e308).
+            if "`ptype'" == "" & "`p3'" == "u" local _tvp "line"
+        }
+        else if "`p3'" == "u" & "`p1'" != "" & "`p2'" != "" {
+            // A line width (WP-30 P1.12b, M5).  twoway (measured
+            // 03oct2026) refuses a negative number, *# or #pt/#in/#cm/#rs
+            // and an rs value above 10000 with r(198) and its gm_linewidth
+            // line; a #pt/#in/#cm or *# that passes 10000 units only once
+            // the scheme and graph size are known is the renderer's to
+            // note (D-13b).  An overflow (*1e400) passes as a name, as
+            // twoway reads it.
+            tempname LW
+            if regexm(scalar(`T'), "^\*([-+]?([0-9]+\.?[0-9]*|\.[0-9]+)([eEdD][-+]?[0-9]+)?)$") {
+                scalar `LW' = real(regexs(1))
+                if scalar(`LW') < . & scalar(`LW') < 0 local lwout 1
+                // A multiplier past 10000 units of the default scheme's
+                // 0.3-unit line (WP-35 basic:PT-13; value_codes_truth.json
+                // lwidth_mult_line*: on line, connected and area *33333
+                // draws and *33334 is twoway's gm_linewidth refusal).
+                else if scalar(`LW') < . & scalar(`LW') * 0.3 > `p2' local lwout 1
+            }
+            else if regexm(scalar(`T'), "^([-+]?([0-9]+\.?[0-9]*|\.[0-9]+)([eEdD][-+]?[0-9]+)?) *(pt|in|cm|rs)$") {
+                local lwunit = regexs(4)
+                scalar `LW' = real(regexs(1))
+                if scalar(`LW') < . {
+                    if scalar(`LW') < 0 local lwout 1
+                    else if "`lwunit'" == "rs" & scalar(`LW') > `p2' local lwout 1
+                }
+            }
+            else if `isnum' {
+                if `R' < `p1' | `R' > `p2' local lwout 1
+            }
+            else if `numlike' local bad "a name or a number between `p1' and `p2'"
+        }
+        else if "`p1'" != "" & "`p2'" != "" {
+            if `isnum' {
+                if `R' < `p1' | `R' > `p2' local bad "a name or a number between `p1' and `p2'"
+            }
+            else if `numlike' local bad "a name or a number between `p1' and `p2'"
+        }
+        else if !`isnum' & `numlike' local bad "a name or a number"
+    }
+    else if "`kind'" == "graphsize" {
+        // xsize() and ysize() (WP-45 GW-1; measured, test/fixtures/
+        // figure_geometry_truth.json U_*): twoway reads a number with an
+        // optional unit in, pt or cm, in lower case and blanks before the
+        // unit allowed (10cm and 10 cm are 3.937 in, 200pt 2.778, 72pt and
+        // 2.54cm 1 in; 1in = 72pt = 2.54cm), and refuses one outside 1 to
+        // 100 inches -- 0.5in, 300cm, 200, 0.5, -1 -- with these three
+        // lines, r(198).  It goes on as its inches, so the renderer reads
+        // a number.  Any other text (abc, 10CM) is a style name to twoway:
+        // noted, and the scheme's size drawn, rc 0; it passes on unchanged
+        // for the renderer to note.  A token of digits and exponent letters
+        // that is no number (1e400) keeps the style kind's refusal.
+        if regexm(scalar(`T'), "^([-+]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][-+]?[0-9]+)?) *(in|pt|cm)?$") {
+            local _gsu = regexs(4)
+            tempname GS
+            scalar `GS' = real(regexs(1))
+            if "`_gsu'" == "pt" scalar `GS' = scalar(`GS') / 72
+            else if "`_gsu'" == "cm" scalar `GS' = scalar(`GS') / 2.54
+            if scalar(`GS') >= . | scalar(`GS') < `p1' | scalar(`GS') > `p2' {
+                display as error "graph `opt' invalid;"
+                display as error "minimum `opt' is 1 inch"
+                display as error "maximum `opt' is 100 inches"
+                exit 198
+            }
+            if "`_gsu'" == "" & `plain' local norm : copy local tv
+            else local norm = strtrim(string(scalar(`GS'), "%21.0g"))
+        }
+        else if !`isnum' & `numlike' local bad "a name or a number between `p1' and `p2'"
+    }
+    else if "`kind'" == "istyle" {
+        if `isnum' {
+            if `R' != int(`R') | `R' < `p1' | `R' > `p2' {
+                local bad "a name or an integer between `p1' and `p2'"
+            }
+        }
+        else if `numlike' local bad "a name or an integer between `p1' and `p2'"
+    }
+    else if "`kind'" == "enum" {
+        tempname L
+        scalar `L' = lower(scalar(`T'))
+        local lv = scalar(`L')
+        local choices : subinstr local p1 "|" " ", all
+        local hit = 0
+        foreach c of local choices {
+            if scalar(`L') == "`c'" local hit = 1
+        }
+        if `hit' local norm : copy local lv
+        else {
+            local pretty : subinstr local p1 "|" ", ", all
+            local bad "one of `pretty'"
+        }
+    }
+    else if "`kind'" == "numlist" {
+        if "`p2'" == ""                      local bad "a list of at least `p1' numbers"
+        else if "`p1'" == "`p2'"             local bad "a list of exactly `p1' numbers"
+        else                                 local bad "a list of between `p1' and `p2' numbers"
+        // A numlist holds no double quote; one that does is not one, and is
+        // never put on numlist's command line, where a "' in it would end
+        // the quotes and let the rest be read as numlist's own options.
+        local _nlrc 7
+        if !strpos(scalar(`V'), char(34)) {
+            capture numlist `"`macval(value)'"'
+            local _nlrc = _rc
+        }
+        if !`_nlrc' {
+            local cnt : word count `r(numlist)'
+            local ok = (`cnt' >= `p1')
+            if "`p2'" != "" {
+                if `cnt' > `p2' local ok = 0
+            }
+            if `ok' {
+                local bad ""
+                // The expanded, blank-separated list: the renderer splits
+                // on blanks and reads floats, so 1(1)5 and 0,10 go out as
+                // "1 2 3 4 5" and "0 10".
+                local norm `"`r(numlist)'"'
+            }
+        }
+    }
+    mata: _dash_stg_put("_sovd _tvp bad lwout norm p1 hit ok")
+end
+
 // ----------------------------------------------------------------
 // _dash_validate_value  prefix opt spec value ptype
 //
@@ -5333,154 +5499,11 @@ program define _dash_validate_value, rclass
         }
         local bad ""
     }
-    else if "`kind'" == "style" {
-        // A name is a style name and passes untouched: the renderer falls
-        // back on the scheme, with a note, if it turns out to be unknown.
-        // Only a NUMBER is held to the bounds, which are twoway's own.
-        // A number past Stata's double range (D80 batch 14, test/fixtures/
-        // big_values_truth.json; 1e400, -1e400, 1e308, -1e308) is a
-        // number, not a name.  twoway reads 1e400, -1e400 and -1e308 as
-        // missing and draws a size, a width, a gap, fintensity() or
-        // mlabangle() of it as 0 in silence (msize(1e400) as msize(0),
-        // D60), and mlabposition() after its clockdir note at 12, which
-        // the renderer does for the value as typed; where it refuses one
-        // (1e308 on most of them, msangle(), jitter()) the refusal below
-        // prints its words from _dash_tw_value_tab.  _sovd: drawn when
-        // that table holds no refusal; jitter() and jitterseed() keep
-        // dash's sentence there (jitter(-1e308) draws, unmeasured).
-        // real() reads -1e308 as a number below -c(maxdouble); twoway
-        // reads it as -1e400 (big_values_truth.json, every group).
-        local _sov 0
-        if !`isnum' & regexm(scalar(`T'), "^[-+]?([0-9]+\.?[0-9]*|\.[0-9]+)[eEdD]([-+]?[0-9]+)$") {
-            if real(regexs(1)) > 0 local _sov 1
-        }
-        else if `isnum' {
-            if `R' < -c(maxdouble) local _sov 1
-        }
-        if `_sov' {
-            local bad "a name or a number"
-            if !inlist("`opt'", "jitter", "jitterseed") local _sovd 1
-            // The scale's lwidth() is refused as a plot's line width
-            // (big_values_truth.json xscale_lwidth 1e308).
-            if "`ptype'" == "" & "`p3'" == "u" local _tvp "line"
-        }
-        else if "`p3'" == "u" & "`p1'" != "" & "`p2'" != "" {
-            // A line width (WP-30 P1.12b, M5).  twoway (measured
-            // 03oct2026) refuses a negative number, *# or #pt/#in/#cm/#rs
-            // and an rs value above 10000 with r(198) and its gm_linewidth
-            // line; a #pt/#in/#cm or *# that passes 10000 units only once
-            // the scheme and graph size are known is the renderer's to
-            // note (D-13b).  An overflow (*1e400) passes as a name, as
-            // twoway reads it.
-            tempname LW
-            if regexm(scalar(`T'), "^\*([-+]?([0-9]+\.?[0-9]*|\.[0-9]+)([eEdD][-+]?[0-9]+)?)$") {
-                scalar `LW' = real(regexs(1))
-                if scalar(`LW') < . & scalar(`LW') < 0 local lwout 1
-                // A multiplier past 10000 units of the default scheme's
-                // 0.3-unit line (WP-35 basic:PT-13; value_codes_truth.json
-                // lwidth_mult_line*: on line, connected and area *33333
-                // draws and *33334 is twoway's gm_linewidth refusal).
-                else if scalar(`LW') < . & scalar(`LW') * 0.3 > `p2' local lwout 1
-            }
-            else if regexm(scalar(`T'), "^([-+]?([0-9]+\.?[0-9]*|\.[0-9]+)([eEdD][-+]?[0-9]+)?) *(pt|in|cm|rs)$") {
-                local lwunit = regexs(4)
-                scalar `LW' = real(regexs(1))
-                if scalar(`LW') < . {
-                    if scalar(`LW') < 0 local lwout 1
-                    else if "`lwunit'" == "rs" & scalar(`LW') > `p2' local lwout 1
-                }
-            }
-            else if `isnum' {
-                if `R' < `p1' | `R' > `p2' local lwout 1
-            }
-            else if `numlike' local bad "a name or a number between `p1' and `p2'"
-        }
-        else if "`p1'" != "" & "`p2'" != "" {
-            if `isnum' {
-                if `R' < `p1' | `R' > `p2' local bad "a name or a number between `p1' and `p2'"
-            }
-            else if `numlike' local bad "a name or a number between `p1' and `p2'"
-        }
-        else if !`isnum' & `numlike' local bad "a name or a number"
-    }
-    else if "`kind'" == "graphsize" {
-        // xsize() and ysize() (WP-45 GW-1; measured, test/fixtures/
-        // figure_geometry_truth.json U_*): twoway reads a number with an
-        // optional unit in, pt or cm, in lower case and blanks before the
-        // unit allowed (10cm and 10 cm are 3.937 in, 200pt 2.778, 72pt and
-        // 2.54cm 1 in; 1in = 72pt = 2.54cm), and refuses one outside 1 to
-        // 100 inches -- 0.5in, 300cm, 200, 0.5, -1 -- with these three
-        // lines, r(198).  It goes on as its inches, so the renderer reads
-        // a number.  Any other text (abc, 10CM) is a style name to twoway:
-        // noted, and the scheme's size drawn, rc 0; it passes on unchanged
-        // for the renderer to note.  A token of digits and exponent letters
-        // that is no number (1e400) keeps the style kind's refusal.
-        if regexm(scalar(`T'), "^([-+]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][-+]?[0-9]+)?) *(in|pt|cm)?$") {
-            local _gsu = regexs(4)
-            tempname GS
-            scalar `GS' = real(regexs(1))
-            if "`_gsu'" == "pt" scalar `GS' = scalar(`GS') / 72
-            else if "`_gsu'" == "cm" scalar `GS' = scalar(`GS') / 2.54
-            if scalar(`GS') >= . | scalar(`GS') < `p1' | scalar(`GS') > `p2' {
-                display as error "graph `opt' invalid;"
-                display as error "minimum `opt' is 1 inch"
-                display as error "maximum `opt' is 100 inches"
-                exit 198
-            }
-            if "`_gsu'" == "" & `plain' local norm : copy local tv
-            else local norm = strtrim(string(scalar(`GS'), "%21.0g"))
-        }
-        else if !`isnum' & `numlike' local bad "a name or a number between `p1' and `p2'"
-    }
-    else if "`kind'" == "istyle" {
-        if `isnum' {
-            if `R' != int(`R') | `R' < `p1' | `R' > `p2' {
-                local bad "a name or an integer between `p1' and `p2'"
-            }
-        }
-        else if `numlike' local bad "a name or an integer between `p1' and `p2'"
-    }
-    else if "`kind'" == "enum" {
-        tempname L
-        scalar `L' = lower(scalar(`T'))
-        local lv = scalar(`L')
-        local choices : subinstr local p1 "|" " ", all
-        local hit = 0
-        foreach c of local choices {
-            if scalar(`L') == "`c'" local hit = 1
-        }
-        if `hit' local norm : copy local lv
-        else {
-            local pretty : subinstr local p1 "|" ", ", all
-            local bad "one of `pretty'"
-        }
-    }
-    else if "`kind'" == "numlist" {
-        if "`p2'" == ""                      local bad "a list of at least `p1' numbers"
-        else if "`p1'" == "`p2'"             local bad "a list of exactly `p1' numbers"
-        else                                 local bad "a list of between `p1' and `p2' numbers"
-        // A numlist holds no double quote; one that does is not one, and is
-        // never put on numlist's command line, where a "' in it would end
-        // the quotes and let the rest be read as numlist's own options.
-        local _nlrc 7
-        if !strpos(scalar(`V'), char(34)) {
-            capture numlist `"`macval(value)'"'
-            local _nlrc = _rc
-        }
-        if !`_nlrc' {
-            local cnt : word count `r(numlist)'
-            local ok = (`cnt' >= `p1')
-            if "`p2'" != "" {
-                if `cnt' > `p2' local ok = 0
-            }
-            if `ok' {
-                local bad ""
-                // The expanded, blank-separated list: the renderer splits
-                // on blanks and reads floats, so 1(1)5 and 0,10 go out as
-                // "1 2 3 4 5" and "0 10".
-                local norm `"`r(numlist)'"'
-            }
-        }
+    else if inlist("`kind'", "style", "graphsize", "istyle", "enum", "numlist") {
+        // ---- A style, a graph size, an integer style, a word of a list or a number list (stage, ARCH-2) ----
+        mata: _dash_stg_put("R T V _sovd _tvp bad isnum kind lwout norm numlike opt p1 p2 p3 plain ptype tv value hit ok")
+        _dash_vv_styles
+        mata: _dash_stg_get("_sovd _tvp bad lwout norm p1 hit ok")
     }
     else if inlist("`kind'", "range", "axislist", "keyformat") {
         // ---- A range, an axis list or a key's format (stage, ARCH-2) ----
