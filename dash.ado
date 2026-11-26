@@ -15999,155 +15999,19 @@ end
 
 
 // ================================================================
-// _dash_build  — build dashboard
+// _dash_spec_checks  -- a stage of _dash_prepare_spec (ARCH-2, 26nov2026)
 // ================================================================
+// The checks dash build makes of its own options before any data is
+// read: layout(), tabs(), filterposition(), theme() and scheme(), the
+// names in link(), brush() and the filter() groups.
+// A refusal leaves with its code, as it did inside _dash_prepare_spec.  The text below
+// stood there, in this order, unchanged.
+//   takes:  brush cmdname filter filterposition layout link registry scheme tabs theme
+//   gives:  _dash_brush_json _fvars brush filterposition layout tabs theme
 // ================================================================
-// _dash_prepare_spec  — everything `dash build' and `dash serve' do
-// before they hand the spec to Python: validate the build options,
-// work out which variables have to be serialized, write them, and
-// assemble the master JSON.
-//
-// WHY THIS PROGRAM EXISTS
-//
-// There were two copies of this, and they had drifted.  `dash build'
-// carried every option the user gave it.  `dash serve' declared three
-// options -- port(), nobrowser(), timeout() -- and wrote build_options
-// that were literal constants:
-//
-//     "layout":"auto","link":"","filter":"","theme":"","title":"","subtitle":""
-//
-// with no scheme, tabs or filter_position key present at all.  So
-// `dash serve' could not be given a filter and could not inherit one,
-// which means the live server -- whose entire selling point is that a
-// filter recomputes aggregates rather than masking precomputed ones --
-// could never have a filter in it.  dash.sthlp documents the sequence
-//
-//     . dash build, saving(dashboard.html) filter(foreign, type(dropdown)) replace
-//     . * -- or launch live server (filter recomputes aggregates) --
-//     . dash serve, port(5006)
-//
-// which produced a served dashboard with no filter and no message.
-//
-// The caller owns the paths: specpath() and datapath() come in from the
-// caller rather than being created here -- _dash_build's private run
-// folder (WP-29 P0.12b), or a test seam's own files.
-//
-// The option list below is the full build surface.  It is repeated in
-// `_dash_build' and `_dash_serve' because each of those also has
-// options of its own; test_serve_options.py asserts the three lists
-// agree, so they cannot drift again the way these two did.
-// ================================================================
-program define _dash_prepare_spec, rclass
+program define _dash_spec_checks
     version 19
-
-    // Rule 16: text reaching the spec must be well-formed UTF-8 BEFORE it
-    // leaves Stata.  The gate was applied at exactly one entry point --
-    // _dash_plot -- so KPI titles, build titles and subtitles, tabs() and
-    // filter labels had no gate at all, and a malformed sequence in any of
-    // them went straight to Python.
-    mata: _dash_check_utf8(strtrim(st_local("0")))
-
-    // filter() is taken out of the command here, by _dash_extract_filters,
-    // which reads quotes -- the way dash build and dash serve take it out
-    // of the user's command -- and not by -syntax-.  They hand it on as
-    // filter(<the text as the user wrote it>).  It went in filter(`"..."'),
-    // and a group holding "' closed that compound quote: label("'90s") was
-    // lost, rc 0, and a label could put the rest of its text on this
-    // command line as options -- label("') csv title(pwned) subtitle(")
-    // titled the page "pwned" and turned the CSV download of every row on
-    // (measured 24sep2026; test_json_escaping.cscript JSE-57).  FILTer()
-    // stays declared, and never sees a value.
-    mata: _dash_extract_filters("_filter_parts", "_cmd_nofilter")
-    local 0 : copy local _cmd_nofilter
-    // WP-31 H2l: link() may be given more than once, one link group a
-    // copy; two or more are taken out here and joined with " || ".
-    mata: _dash_extract_links("_link_parts", "_cmd_nolink")
-    local _lkparts : length local _link_parts
-    if `_lkparts' > 0 local 0 : copy local _cmd_nolink
-
-    syntax [, ///
-        CMDname(string)         ///
-        SPECpath(string)        ///
-        DATApath(string)        ///
-        INHERIT                 ///
-        FILTer(string)          ///
-        SAVing(string)          ///
-        TItle(string)           ///
-        SUBtitle(string)        ///
-        LAYout(string)          ///
-        LINK(string)            ///
-        THEME(string)           ///
-        SCHeme(string)          ///
-        NOBRowser               ///
-        REPLACE                 ///
-        SERVER                  ///
-        TABS(string asis)       ///
-        FILTERPOSition(string)  ///
-        CSV                     ///
-        BRush(string)           ///
-    ]
-    local filter : copy local _filter_parts
-    if `_lkparts' > 0 local link : copy local _link_parts
-
-    if `"`cmdname'"' == "" local cmdname "dash build"
-
-    // 25nov2026: the served application is suspended, so dash build
-    // refuses server before it writes anything.
-    if "`server'" != "" & "`cmdname'" != "dash serve" _dash_served_suspended build
-
-    // ---- inherit the preceding dash build's options ----
-    //
-    // Only what the user did not specify on this command.  An option
-    // given here always wins; an option given on neither is empty, as
-    // it was before.  Read through Mata rather than by expanding the
-    // global inside quotes: these carry the user's own title() and
-    // label() text, and expanding a value containing a double quote is
-    // the failure this file has already been bitten by twice.  Kept by
-    // copy: local `_bo' `"`_bo_val'"' read the value again for macros, so
-    // an inherited title holding $m or `...' was expanded after all
-    // (measured 24sep2026; test_json_escaping.cscript JSE-58).
-    if "`inherit'" != "" {
-        foreach _bo in title subtitle layout link theme scheme tabs filterposition filter csv brush {
-            local _cur : length local `_bo'
-            if `_cur' == 0 {
-                mata: st_local("_bo_val", st_global("dash_opts_" + st_local("_bo")))
-                local _bolen : length local _bo_val
-                if `_bolen' > 0 local `_bo' : copy local _bo_val
-            }
-        }
-    }
-
-    // ---- check registry is not empty ----
-    // saving(), replace and server describe writing a FILE.  That is what
-    // `dash build' does and what `dash serve' does not -- dash.sthlp lists
-    // serve's surface as port(), nobrowser(), timeout() and the dashboard
-    // options, and none of these three is on it.  They arrive here through
-    // the trailing * of _dash_serve_spec, are declared below for dash
-    // build's sake, and were read by nobody, so
-    //     . dash serve, saving(out.html)
-    //     served a dashboard and wrote no file, in silence.
-    //
-    // The check lives HERE rather than in _dash_serve_spec because
-    // test_serve_options.py requires that program to forward the build
-    // surface untouched rather than enumerate it -- enumerating it is how
-    // the two copies drifted apart in the first place.  This program already
-    // declares all three, and already knows which command called it.
-    if "`cmdname'" == "dash serve" {
-        local _srv_na ""
-        if `"`saving'"' != "" local _srv_na `"`_srv_na' saving()"'
-        if "`replace'" != ""  local _srv_na `"`_srv_na' replace"'
-        if "`server'"  != ""  local _srv_na `"`_srv_na' server"'
-        if `"`_srv_na'"' != "" {
-            mata: _dash_note("dash serve: ignoring option(s) that only apply to dash build:", st_local("_srv_na"), ". dash serve streams the dashboard and writes no file.")
-        }
-    }
-
-    if "${dash_graph_registry}" == "" {
-        display as error "`cmdname': no graphs registered. Define graphs with name() before running `cmdname'."
-        exit(198)
-    }
-    local registry = "${dash_graph_registry}"
-
+    mata: _dash_stg_get("brush cmdname filter filterposition layout link registry scheme tabs theme")
     // ---- validate layout ----
     local _llen : length local layout
     if `_llen' == 0 local layout "auto"
@@ -16336,6 +16200,163 @@ program define _dash_prepare_spec, rclass
             exit(198)
         }
     }
+    mata: _dash_stg_put("_dash_brush_json _fvars brush filterposition layout tabs theme")
+end
+
+// ================================================================
+// _dash_build  — build dashboard
+// ================================================================
+// ================================================================
+// _dash_prepare_spec  — everything `dash build' and `dash serve' do
+// before they hand the spec to Python: validate the build options,
+// work out which variables have to be serialized, write them, and
+// assemble the master JSON.
+//
+// WHY THIS PROGRAM EXISTS
+//
+// There were two copies of this, and they had drifted.  `dash build'
+// carried every option the user gave it.  `dash serve' declared three
+// options -- port(), nobrowser(), timeout() -- and wrote build_options
+// that were literal constants:
+//
+//     "layout":"auto","link":"","filter":"","theme":"","title":"","subtitle":""
+//
+// with no scheme, tabs or filter_position key present at all.  So
+// `dash serve' could not be given a filter and could not inherit one,
+// which means the live server -- whose entire selling point is that a
+// filter recomputes aggregates rather than masking precomputed ones --
+// could never have a filter in it.  dash.sthlp documents the sequence
+//
+//     . dash build, saving(dashboard.html) filter(foreign, type(dropdown)) replace
+//     . * -- or launch live server (filter recomputes aggregates) --
+//     . dash serve, port(5006)
+//
+// which produced a served dashboard with no filter and no message.
+//
+// The caller owns the paths: specpath() and datapath() come in from the
+// caller rather than being created here -- _dash_build's private run
+// folder (WP-29 P0.12b), or a test seam's own files.
+//
+// The option list below is the full build surface.  It is repeated in
+// `_dash_build' and `_dash_serve' because each of those also has
+// options of its own; test_serve_options.py asserts the three lists
+// agree, so they cannot drift again the way these two did.
+// ================================================================
+program define _dash_prepare_spec, rclass
+    version 19
+
+    // Rule 16: text reaching the spec must be well-formed UTF-8 BEFORE it
+    // leaves Stata.  The gate was applied at exactly one entry point --
+    // _dash_plot -- so KPI titles, build titles and subtitles, tabs() and
+    // filter labels had no gate at all, and a malformed sequence in any of
+    // them went straight to Python.
+    mata: _dash_check_utf8(strtrim(st_local("0")))
+
+    // filter() is taken out of the command here, by _dash_extract_filters,
+    // which reads quotes -- the way dash build and dash serve take it out
+    // of the user's command -- and not by -syntax-.  They hand it on as
+    // filter(<the text as the user wrote it>).  It went in filter(`"..."'),
+    // and a group holding "' closed that compound quote: label("'90s") was
+    // lost, rc 0, and a label could put the rest of its text on this
+    // command line as options -- label("') csv title(pwned) subtitle(")
+    // titled the page "pwned" and turned the CSV download of every row on
+    // (measured 24sep2026; test_json_escaping.cscript JSE-57).  FILTer()
+    // stays declared, and never sees a value.
+    mata: _dash_extract_filters("_filter_parts", "_cmd_nofilter")
+    local 0 : copy local _cmd_nofilter
+    // WP-31 H2l: link() may be given more than once, one link group a
+    // copy; two or more are taken out here and joined with " || ".
+    mata: _dash_extract_links("_link_parts", "_cmd_nolink")
+    local _lkparts : length local _link_parts
+    if `_lkparts' > 0 local 0 : copy local _cmd_nolink
+
+    syntax [, ///
+        CMDname(string)         ///
+        SPECpath(string)        ///
+        DATApath(string)        ///
+        INHERIT                 ///
+        FILTer(string)          ///
+        SAVing(string)          ///
+        TItle(string)           ///
+        SUBtitle(string)        ///
+        LAYout(string)          ///
+        LINK(string)            ///
+        THEME(string)           ///
+        SCHeme(string)          ///
+        NOBRowser               ///
+        REPLACE                 ///
+        SERVER                  ///
+        TABS(string asis)       ///
+        FILTERPOSition(string)  ///
+        CSV                     ///
+        BRush(string)           ///
+    ]
+    local filter : copy local _filter_parts
+    if `_lkparts' > 0 local link : copy local _link_parts
+
+    if `"`cmdname'"' == "" local cmdname "dash build"
+
+    // 25nov2026: the served application is suspended, so dash build
+    // refuses server before it writes anything.
+    if "`server'" != "" & "`cmdname'" != "dash serve" _dash_served_suspended build
+
+    // ---- inherit the preceding dash build's options ----
+    //
+    // Only what the user did not specify on this command.  An option
+    // given here always wins; an option given on neither is empty, as
+    // it was before.  Read through Mata rather than by expanding the
+    // global inside quotes: these carry the user's own title() and
+    // label() text, and expanding a value containing a double quote is
+    // the failure this file has already been bitten by twice.  Kept by
+    // copy: local `_bo' `"`_bo_val'"' read the value again for macros, so
+    // an inherited title holding $m or `...' was expanded after all
+    // (measured 24sep2026; test_json_escaping.cscript JSE-58).
+    if "`inherit'" != "" {
+        foreach _bo in title subtitle layout link theme scheme tabs filterposition filter csv brush {
+            local _cur : length local `_bo'
+            if `_cur' == 0 {
+                mata: st_local("_bo_val", st_global("dash_opts_" + st_local("_bo")))
+                local _bolen : length local _bo_val
+                if `_bolen' > 0 local `_bo' : copy local _bo_val
+            }
+        }
+    }
+
+    // ---- check registry is not empty ----
+    // saving(), replace and server describe writing a FILE.  That is what
+    // `dash build' does and what `dash serve' does not -- dash.sthlp lists
+    // serve's surface as port(), nobrowser(), timeout() and the dashboard
+    // options, and none of these three is on it.  They arrive here through
+    // the trailing * of _dash_serve_spec, are declared below for dash
+    // build's sake, and were read by nobody, so
+    //     . dash serve, saving(out.html)
+    //     served a dashboard and wrote no file, in silence.
+    //
+    // The check lives HERE rather than in _dash_serve_spec because
+    // test_serve_options.py requires that program to forward the build
+    // surface untouched rather than enumerate it -- enumerating it is how
+    // the two copies drifted apart in the first place.  This program already
+    // declares all three, and already knows which command called it.
+    if "`cmdname'" == "dash serve" {
+        local _srv_na ""
+        if `"`saving'"' != "" local _srv_na `"`_srv_na' saving()"'
+        if "`replace'" != ""  local _srv_na `"`_srv_na' replace"'
+        if "`server'"  != ""  local _srv_na `"`_srv_na' server"'
+        if `"`_srv_na'"' != "" {
+            mata: _dash_note("dash serve: ignoring option(s) that only apply to dash build:", st_local("_srv_na"), ". dash serve streams the dashboard and writes no file.")
+        }
+    }
+
+    if "${dash_graph_registry}" == "" {
+        display as error "`cmdname': no graphs registered. Define graphs with name() before running `cmdname'."
+        exit(198)
+    }
+    local registry = "${dash_graph_registry}"
+
+    // ---- The build's options checked: layout, tabs, filter position, theme and scheme, link, brush, filter (stage, ARCH-2) ----
+    mata: _dash_stg_put("brush cmdname filter filterposition layout link registry scheme tabs theme")
+    _dash_spec_checks
+    mata: _dash_stg_get("_dash_brush_json _fvars brush filterposition layout tabs theme")
 
     // Do NOT substitute "default" for an unspecified theme.  "default" is a
     // real theme name that resolves to s2color, so writing it here made the
