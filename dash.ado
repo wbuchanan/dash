@@ -8174,6 +8174,86 @@ program define _dash_seg_options
 end
 
 // ================================================================
+// _dash_seg_weight_zero  -- a stage of _dash_process_segment (ARCH-2, 26nov2026)
+// ================================================================
+// Stops, r(198) without a word as twoway does, a weighted marker layer
+// none of whose weights is above zero, judged panel by panel under
+// by().  Reads the options from s().
+// A refusal leaves with its code, as it did inside _dash_process_segment.  The text below
+// stood there, in this order, unchanged but for the three drops.
+//   takes:  _ps_if _ps_in _seg_weight _seg_wexp _wt_markers ptype
+//   gives:  
+// ================================================================
+program define _dash_seg_weight_zero
+    version 19
+    mata: _dash_stg_get("_ps_if _ps_in _seg_weight _seg_wexp _wt_markers ptype")
+    // ---- A weighted marker layer with no weight above zero (WP-31 C9) ----
+    // twoway's _draw_weighted_points scales by 1.5/sqrt(min) or 10/sqrt(max)
+    // of the plot's weights; with none above zero both are missing and the
+    // graph stops, r(198), without a word -- unless the markers are not
+    // drawn (msymbol(none)) or are labelled (mlabel() takes the labelled
+    // path, which ignores the weight): weighted_markers_truth.json W06.
+    // Under by() it is judged per panel (WP-41 sil:SD-7): twoway stops
+    // when any panel's rows of the plot hold no weight above zero
+    // (by_scale_range_truth.json W01-W05, W07, W09), the panels being the
+    // groups of the by() variables over the plot's sample, marked out
+    // unless by(, missing) (W08: a missing rep78 panel that is not drawn
+    // is not judged); the Total panel is all-zero only when every panel is.
+    if `"`_seg_weight'"' != "" & `: list ptype in _wt_markers' {
+        mata: st_local("_wm_lab", st_global("s(mlabel)"))
+        mata: st_local("_wm_sym", strlower(strtrim(st_global("s(msymbol)") + st_global("s(marker)"))))
+        if `"`macval(_wm_lab)'"' == "" & !inlist(`"`_wm_sym'"', "none", "i") {
+            local _wm_in ""
+            if `: length local _ps_in' local _wm_in `"in `macval(_ps_in)'"'
+            // The graph's by() (_ss_by joins both copies, which a
+            // one-segment command holds twice).
+            mata: st_local("_wm_byr", st_global("dash__g_by") != "" ? st_global("dash__g_by") : st_global("s(g_by)"))
+            local _wm_p = strpos(`"`macval(_wm_byr)'"', ",")
+            local _wm_vl = cond(`_wm_p', substr(`"`macval(_wm_byr)'"', 1, `_wm_p' - 1), `"`macval(_wm_byr)'"')
+            local _wm_by 0
+            if `: word count `_wm_vl'' {
+                capture unab _wm_vl : `_wm_vl'
+                local _wm_by = !_rc
+            }
+            if `_wm_by' {
+                local _wm_op = cond(`_wm_p', " " + strlower(substr(`"`macval(_wm_byr)'"', `_wm_p' + 1, .)) + " ", "")
+                local _wm_mis = ustrregexm(`"`macval(_wm_op)'"', "[ ,](mis|miss|missi|missin|missing)[ ,(]")
+                tempvar _wm_s _wm_g _wm_k
+                quietly generate byte `_wm_s' = 0
+                if `: length local _ps_if' {
+                    quietly replace `_wm_s' = 1 if `macval(_ps_if)' `macval(_wm_in)'
+                }
+                else quietly replace `_wm_s' = 1 `macval(_wm_in)'
+                if !`_wm_mis' {
+                    foreach _wm_v of local _wm_vl {
+                        capture confirm string variable `_wm_v'
+                        if !_rc quietly replace `_wm_s' = 0 if `_wm_v' == ""
+                        else quietly replace `_wm_s' = 0 if missing(`_wm_v')
+                    }
+                }
+                quietly egen long `_wm_g' = group(`_wm_vl') if `_wm_s', missing
+                quietly egen byte `_wm_k' = max(!missing((`_seg_wexp')) & (`_seg_wexp') > 0) if `_wm_s', by(`_wm_g')
+                quietly count if `_wm_s' & `_wm_k' == 0
+                if r(N) > 0 exit 198
+                // (a stage leaves no variable behind: ARCH-2)
+                capture drop `_wm_s'
+                capture drop `_wm_g'
+                capture drop `_wm_k'
+            }
+            else {
+                local _wm_c "!missing((`_seg_wexp')) & (`_seg_wexp') > 0"
+                if `: length local _ps_if' {
+                    local _wm_c `"`_wm_c' & `macval(_ps_if)'"'
+                }
+                quietly count if `macval(_wm_c)' `macval(_wm_in)'
+                if r(N) == 0 exit 198
+            }
+        }
+    }
+    mata: _dash_stg_put("")
+end
+
+// ================================================================
 // _dash_process_segment
 //
 // Parse one plot segment (full text including plot type name),
@@ -8374,65 +8454,10 @@ program define _dash_process_segment, rclass
         _dash_wexp_yx `macval(_seg_wexp_typed)'
     }
 
-    // ---- A weighted marker layer with no weight above zero (WP-31 C9) ----
-    // twoway's _draw_weighted_points scales by 1.5/sqrt(min) or 10/sqrt(max)
-    // of the plot's weights; with none above zero both are missing and the
-    // graph stops, r(198), without a word -- unless the markers are not
-    // drawn (msymbol(none)) or are labelled (mlabel() takes the labelled
-    // path, which ignores the weight): weighted_markers_truth.json W06.
-    // Under by() it is judged per panel (WP-41 sil:SD-7): twoway stops
-    // when any panel's rows of the plot hold no weight above zero
-    // (by_scale_range_truth.json W01-W05, W07, W09), the panels being the
-    // groups of the by() variables over the plot's sample, marked out
-    // unless by(, missing) (W08: a missing rep78 panel that is not drawn
-    // is not judged); the Total panel is all-zero only when every panel is.
-    if `"`_seg_weight'"' != "" & `: list ptype in _wt_markers' {
-        mata: st_local("_wm_lab", st_global("s(mlabel)"))
-        mata: st_local("_wm_sym", strlower(strtrim(st_global("s(msymbol)") + st_global("s(marker)"))))
-        if `"`macval(_wm_lab)'"' == "" & !inlist(`"`_wm_sym'"', "none", "i") {
-            local _wm_in ""
-            if `: length local _ps_in' local _wm_in `"in `macval(_ps_in)'"'
-            // The graph's by() (_ss_by joins both copies, which a
-            // one-segment command holds twice).
-            mata: st_local("_wm_byr", st_global("dash__g_by") != "" ? st_global("dash__g_by") : st_global("s(g_by)"))
-            local _wm_p = strpos(`"`macval(_wm_byr)'"', ",")
-            local _wm_vl = cond(`_wm_p', substr(`"`macval(_wm_byr)'"', 1, `_wm_p' - 1), `"`macval(_wm_byr)'"')
-            local _wm_by 0
-            if `: word count `_wm_vl'' {
-                capture unab _wm_vl : `_wm_vl'
-                local _wm_by = !_rc
-            }
-            if `_wm_by' {
-                local _wm_op = cond(`_wm_p', " " + strlower(substr(`"`macval(_wm_byr)'"', `_wm_p' + 1, .)) + " ", "")
-                local _wm_mis = ustrregexm(`"`macval(_wm_op)'"', "[ ,](mis|miss|missi|missin|missing)[ ,(]")
-                tempvar _wm_s _wm_g _wm_k
-                quietly generate byte `_wm_s' = 0
-                if `: length local _ps_if' {
-                    quietly replace `_wm_s' = 1 if `macval(_ps_if)' `macval(_wm_in)'
-                }
-                else quietly replace `_wm_s' = 1 `macval(_wm_in)'
-                if !`_wm_mis' {
-                    foreach _wm_v of local _wm_vl {
-                        capture confirm string variable `_wm_v'
-                        if !_rc quietly replace `_wm_s' = 0 if `_wm_v' == ""
-                        else quietly replace `_wm_s' = 0 if missing(`_wm_v')
-                    }
-                }
-                quietly egen long `_wm_g' = group(`_wm_vl') if `_wm_s', missing
-                quietly egen byte `_wm_k' = max(!missing((`_seg_wexp')) & (`_seg_wexp') > 0) if `_wm_s', by(`_wm_g')
-                quietly count if `_wm_s' & `_wm_k' == 0
-                if r(N) > 0 exit 198
-            }
-            else {
-                local _wm_c "!missing((`_seg_wexp')) & (`_seg_wexp') > 0"
-                if `: length local _ps_if' {
-                    local _wm_c `"`_wm_c' & `macval(_ps_if)'"'
-                }
-                quietly count if `macval(_wm_c)' `macval(_wm_in)'
-                if r(N) == 0 exit 198
-            }
-        }
-    }
+    // ---- A weighted marker layer with no weight above zero (WP-31 C9) (stage, ARCH-2) ----
+    mata: _dash_stg_put("_ps_if _ps_in _seg_weight _seg_wexp _wt_markers ptype")
+    _dash_seg_weight_zero
+    mata: _dash_stg_get("")
 
     // Accumulate this segment's unsupported options so _dash_plot can report
     // them once for the whole command rather than once per plot segment.
