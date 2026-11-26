@@ -11838,6 +11838,70 @@ program define _dash_plot_split
 end
 
 // ================================================================
+// _dash_plot_graph_json  -- a stage of _dash_plot (ARCH-2, 26nov2026)
+// ================================================================
+// Joins the plots' JSON and the graph options' JSON into the graph's,
+// with the qualifier written for the whole graph, escaped.
+// A refusal leaves with its code, as it did inside _dash_plot.  The text below
+// stood there, in this order, unchanged.
+//   takes:  _gq_if _gq_in g_by gopts_json n_segs plots_json
+//   gives:  graph_json
+// ================================================================
+program define _dash_plot_graph_json
+    version 19
+    mata: _dash_stg_get("_gq_if _gq_in g_by gopts_json n_segs plots_json")
+    // ---- Assemble full single-graph JSON ----
+    // Promote if_expr / in_expr from the first plot segment to the graph level.
+    // The renderer looks for graph-level "if_expr"/"in_expr" in graph_options or
+    // at the top level.  BOTH renderers also read each plot's own qualifier and
+    // apply it to that layer alone -- the saved dashboard has always done so,
+    // and the served one does since WP-10 -- so the promotion below exists only
+    // to give a single-segment command a graph-level qualifier as well.
+    // We use _dash_json_get_str to extract the first occurrence from plots_json —
+    // this correctly handles \" escape sequences inside the value.
+    local if_expr ""
+    local in_expr ""
+    // A qualifier written after the plot groups IS the graph's: both
+    // renderers apply the graph's qualifier to every layer and a layer's
+    // own on top of it, as twoway does -- `(scatter y x if mpg>25)
+    // (line y x) if foreign==1' draws 7 foreign cars and 22 (measured).
+    // The layers keep their own; nothing is promoted over it.
+    if `: length local _gq_if' | `: length local _gq_in' {
+        local if_expr : copy local _gq_if
+        local in_expr : copy local _gq_in
+    }
+    // Otherwise promote only when there is ONE segment, in which case the
+    // qualifier was written on the command as a whole.  With several
+    // segments each layer carries its own if_expr and the renderer applies
+    // it per layer; promoting the FIRST layer's qualifier here used to apply
+    // it to every layer, so
+    //   dash (scatter y x) (scatter y x if foreign)
+    // filtered both layers or neither.
+    else if `n_segs' == 1 {
+        mata: _dash_json_get_str(`"`plots_json'"', "if_expr", "if_expr")
+        mata: _dash_json_get_str(`"`plots_json'"', "in_expr", "in_expr")
+    }
+    _dash_json_str `"`macval(if_expr)'"' _jif_top
+    _dash_json_str `"`macval(in_expr)'"' _jin_top
+
+    // D80 batch 8: under by() the notes printed as the command was read
+    // for the first panel, printed again by the renderer on each later
+    // panel, and by()'s own, printed once after the panels
+    // (_dash_panel_note; dash_render.py _dash_by_notes).
+    mata: st_local("_pn_rep", _dash_panel_notes_json("panel"))
+    mata: st_local("_pn_by", _dash_panel_notes_json("by"))
+    local _pn_json ""
+    if `: length local g_by' {
+        if `: length local _pn_rep' local _pn_json `","repeat_notes":[`_pn_rep']"'
+        if `: length local _pn_by' local _pn_json `"`_pn_json',"by_notes":[`_pn_by']"'
+    }
+    // D80 batch 18: the one-line form's held notes go to the renderer with
+    // the graph's JSON, just before it is written (_dash_render_immediate).
+    local graph_json `"{"plots":[`plots_json'],"graph_options":`gopts_json',"if_expr":"`_jif_top'","in_expr":"`_jin_top'"`_pn_json'}"'
+    mata: _dash_stg_put("graph_json")
+end
+
+// ================================================================
 // _dash_plot  — parse and route a plot definition (0.1.0)
 // ================================================================
 program define _dash_plot
@@ -12231,54 +12295,10 @@ program define _dash_plot
     _dash_plot_gopts_json
     mata: _dash_stg_get("gopts_json")
 
-    // ---- Assemble full single-graph JSON ----
-    // Promote if_expr / in_expr from the first plot segment to the graph level.
-    // The renderer looks for graph-level "if_expr"/"in_expr" in graph_options or
-    // at the top level.  BOTH renderers also read each plot's own qualifier and
-    // apply it to that layer alone -- the saved dashboard has always done so,
-    // and the served one does since WP-10 -- so the promotion below exists only
-    // to give a single-segment command a graph-level qualifier as well.
-    // We use _dash_json_get_str to extract the first occurrence from plots_json —
-    // this correctly handles \" escape sequences inside the value.
-    local if_expr ""
-    local in_expr ""
-    // A qualifier written after the plot groups IS the graph's: both
-    // renderers apply the graph's qualifier to every layer and a layer's
-    // own on top of it, as twoway does -- `(scatter y x if mpg>25)
-    // (line y x) if foreign==1' draws 7 foreign cars and 22 (measured).
-    // The layers keep their own; nothing is promoted over it.
-    if `: length local _gq_if' | `: length local _gq_in' {
-        local if_expr : copy local _gq_if
-        local in_expr : copy local _gq_in
-    }
-    // Otherwise promote only when there is ONE segment, in which case the
-    // qualifier was written on the command as a whole.  With several
-    // segments each layer carries its own if_expr and the renderer applies
-    // it per layer; promoting the FIRST layer's qualifier here used to apply
-    // it to every layer, so
-    //   dash (scatter y x) (scatter y x if foreign)
-    // filtered both layers or neither.
-    else if `n_segs' == 1 {
-        mata: _dash_json_get_str(`"`plots_json'"', "if_expr", "if_expr")
-        mata: _dash_json_get_str(`"`plots_json'"', "in_expr", "in_expr")
-    }
-    _dash_json_str `"`macval(if_expr)'"' _jif_top
-    _dash_json_str `"`macval(in_expr)'"' _jin_top
-
-    // D80 batch 8: under by() the notes printed as the command was read
-    // for the first panel, printed again by the renderer on each later
-    // panel, and by()'s own, printed once after the panels
-    // (_dash_panel_note; dash_render.py _dash_by_notes).
-    mata: st_local("_pn_rep", _dash_panel_notes_json("panel"))
-    mata: st_local("_pn_by", _dash_panel_notes_json("by"))
-    local _pn_json ""
-    if `: length local g_by' {
-        if `: length local _pn_rep' local _pn_json `","repeat_notes":[`_pn_rep']"'
-        if `: length local _pn_by' local _pn_json `"`_pn_json',"by_notes":[`_pn_by']"'
-    }
-    // D80 batch 18: the one-line form's held notes go to the renderer with
-    // the graph's JSON, just before it is written (_dash_render_immediate).
-    local graph_json `"{"plots":[`plots_json'],"graph_options":`gopts_json',"if_expr":"`_jif_top'","in_expr":"`_jin_top'"`_pn_json'}"'
+    // ---- The graph's JSON: its plots, its options and the qualifier of the whole graph (stage, ARCH-2) ----
+    mata: _dash_stg_put("_gq_if _gq_in g_by gopts_json n_segs plots_json")
+    _dash_plot_graph_json
+    mata: _dash_stg_get("graph_json")
 
     // ---- Route: named or immediate ----
     // name()'s own text, ", replace" and all: _dash_register_graph splits
