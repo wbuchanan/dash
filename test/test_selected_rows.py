@@ -30,6 +30,8 @@ import warnings
 import pandas as pd
 import pytest
 
+import ado_reads
+
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
@@ -321,7 +323,7 @@ class TestTheRule:
         # _dash_maxvar_room, so a stack at c(maxvar) has no room for the
         # selection column: its generate is captured and, when it fails,
         # the build exports every row, as before WP-40.
-        body = _program("_dash_prepare_spec")
+        body = ado_reads.inlined(_read(_ADO), "_dash_prepare_spec")
         gen = re.search(r"^\s*(capture )?frame `_dash_stk': quietly "
                         r"generate byte `_dash_sel' = 0\s*$", body, re.M)
         assert gen, "the stack's selection column"
@@ -330,7 +332,7 @@ class TestTheRule:
         assert re.match(r"\s*if !_rc \{", after), after[:80]
 
     def test_full_mode_exports_every_row(self):
-        body = _program("_dash_prepare_spec")
+        body = ado_reads.inlined(_read(_ADO), "_dash_prepare_spec")
         m = re.search(r"local _sel_mode = \((.*)\)\s*$", body, re.M)
         assert m, "the build route's _sel_mode"
         rule = m.group(1)
@@ -412,7 +414,7 @@ class TestTheLpolyGrid:
         put = imm.index('_dash_put_n_obs(st_local("json_spec")')
         assert put < imm.index("local master_json = "), "after master_json"
         assert put > imm.index("_dash_export_frame \""), "before the export"
-        bld = _program("_dash_prepare_spec")
+        bld = ado_reads.inlined(_read(_ADO), "_dash_prepare_spec")
         gn = bld.index('st_local("_gn_`k\'"')
         assert gn > bld.index("_dash_qual_rewrite("), "before the rewrite"
         app = bld.index('_dash_put_n_obs(st_local("_qg_`k\'")')

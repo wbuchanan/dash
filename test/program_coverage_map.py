@@ -462,6 +462,7 @@ COVERAGE = {
         "_dash_seg_fit_points": ("test_wp31_truth.cscript:U11-03",),
         "_dash_plot_by_panels": ("test_parser.cscript:P1A-84",),
         "_dash_spec_checks": ("test_json_escaping.cscript:JSE-15",),
+        "_dash_spec_vars": ("test_json_escaping.cscript:JSE-15",),
         # ARCH-2 (25nov2026): a stage of _dash_plot, run by every graph; its
         # text() and ttext() records are AT-01 and AT-04.
         "_dash_plot_gopts_json": ("test_twoway_option_parity.cscript:AT-01",

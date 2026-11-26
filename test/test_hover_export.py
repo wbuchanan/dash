@@ -34,6 +34,8 @@ import warnings
 
 import pandas as pd
 import pytest
+
+import ado_reads
 from bokeh.document import Document
 from bokeh.models import HoverTool
 
@@ -151,7 +153,7 @@ class TestBothRoutesExportHover:
         # -> test_the_build_route_unions_hover_into_all_vars -- row_vars and
         # _dash_graph_touched( fed the cell cap, which the maintainer
         # removed (P4-3).
-        body = _program(_read("dash.ado"), "_dash_prepare_spec")
+        body = ado_reads.inlined(_read("dash.ado"), "_dash_prepare_spec")
         call = body.find('_dash_extract_hover_vars(st_local("_qg_')
         assert call >= 0
         assert body.find('_dash_extract_qual_vars(st_local("_qg_')  < call
@@ -182,7 +184,7 @@ class TestBothRoutesExportHover:
         tail = body[call:body.find("_dash_write_data", call)]
         assert "_hv_show" not in tail and "_pt_univar" not in tail
         for name, key in (("_dash_prepare_spec", "_qg_"),):
-            body = _program(ado, name)
+            body = ado_reads.inlined(ado, name)
             call = body.find('_dash_extract_hover_vars(st_local("' + key)
             assert call >= 0, name
             after = body[call:]
@@ -199,7 +201,7 @@ class TestBothRoutesExportHover:
         # Flipped: test_the_saved_byte_cap_leaves_out_what_no_layer_shows ->
         # test_no_byte_cap_is_left -- the saved and served byte caps were
         # removed by the maintainer (P4-3).
-        body = _program(_read("dash.ado"), "_dash_prepare_spec")
+        body = ado_reads.inlined(_read("dash.ado"), "_dash_prepare_spec")
         assert "_dash_byte_cap" not in body
         assert "_byte_vars" not in body
 
