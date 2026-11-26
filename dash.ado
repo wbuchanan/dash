@@ -7787,12 +7787,12 @@ end
 // A refusal leaves with its code, as it did inside _dash_process_segment.  The text below
 // stood there, in this order, unchanged but for the c_local of
 // _seg_axreq_raw, which moved to the caller.
-//   takes:  _do_w _do_wpre _psq _rc_kind _seg_weight _seg_wexp _wt_honoured opts_raw ptype xvar yvar yvar1 yvar2 yvarlist
+//   takes:  _do_w _do_wpre _psq _rc_kind _seg_weight _seg_wexp _wt_honoured opts_raw ptype xvar yvar yvar1 yvar2 yvarlist _fn_nval _fn_rnorm _fn_rpan _fn_rtyped _rp_gund_out
 //   gives:  _cn_types _fn_nval _fn_rnorm _fn_rpan _fn_rtyped _opts_pre _rc_gen _rc_kind _rc_target _rc_unk _rp_gund_out ptype yvar
 // ================================================================
 program define _dash_seg_options
     version 19
-    mata: _dash_stg_get("_do_w _do_wpre _psq _rc_kind _seg_weight _seg_wexp _wt_honoured opts_raw ptype xvar yvar yvar1 yvar2 yvarlist")
+    mata: _dash_stg_get("_do_w _do_wpre _psq _rc_kind _seg_weight _seg_wexp _wt_honoured opts_raw ptype xvar yvar yvar1 yvar2 yvarlist _fn_nval _fn_rnorm _fn_rpan _fn_rtyped _rp_gund_out")
     // A weight-only segment goes through the parser and the validation
     // too, so the weight keys are in s() for the JSON writer and the flag
     // rules run on every segment; the parser takes an empty option list.
@@ -8691,7 +8691,7 @@ program define _dash_process_segment, rclass
     local _fn_rpan ""
     local _fn_nval ""
     // ---- The plot's options parsed, refused, folded and validated (stage, ARCH-2) ----
-    mata: _dash_stg_put("_do_w _do_wpre _psq _rc_kind _seg_weight _seg_wexp _wt_honoured opts_raw ptype xvar yvar yvar1 yvar2 yvarlist")
+    mata: _dash_stg_put("_do_w _do_wpre _psq _rc_kind _seg_weight _seg_wexp _wt_honoured opts_raw ptype xvar yvar yvar1 yvar2 yvarlist _fn_nval _fn_rnorm _fn_rpan _fn_rtyped _rp_gund_out")
     _dash_seg_options
     mata: _dash_stg_get("_cn_types _fn_nval _fn_rnorm _fn_rpan _fn_rtyped _opts_pre _rc_gen _rc_kind _rc_target _rc_unk _rp_gund_out ptype yvar")
     // The options as typed, for _dash_plot's axis check: empty when the
@@ -10876,12 +10876,12 @@ end
 // axis(#) as twoway checks it.
 // A refusal leaves with its code, as it did inside _dash_plot.  The text below
 // stood there, in this order, unchanged.
-//   takes:  n_segs _gk_all _g_omraw _g_ompt _gopts_axraw _g_xs _g_ys _dash_ignored_acc _g_axraw_* _gafter_* g_*
+//   takes:  n_segs _gk_all _g_omraw _g_ompt _gopts_axraw _g_xs _g_ys _dash_ignored_acc _g_axraw_* _gafter_* g_* k
 //   gives:  _dash_ignored_acc k g_*
 // ================================================================
 program define _dash_plot_graph_checks
     version 19
-    mata: _dash_stg_get("n_segs _gk_all _g_omraw _g_ompt _gopts_axraw _g_xs _g_ys _dash_ignored_acc _g_axraw_* _gafter_* g_*")
+    mata: _dash_stg_get("n_segs _gk_all _g_omraw _g_ompt _gopts_axraw _g_xs _g_ys _dash_ignored_acc _g_axraw_* _gafter_* g_* k")
     // ---- An after-comma option comes after every segment's ----
     // Merged after the segment loop, as twoway reads it: the last copy of
     // a rightmost option, so the after-comma one outranks a segment's, and
@@ -10989,12 +10989,12 @@ end
 // graph's name as it will be registered.
 // A refusal leaves with its code, as it did inside _dash_plot.  The text below
 // stood there, in this order, unchanged.
-//   takes:  n_segs _gopts_axraw _dash_ignored_acc _seg_* g_name g_play g_replace g_saving
+//   takes:  n_segs _gopts_axraw _dash_ignored_acc _seg_* g_name g_play g_replace g_saving k
 //   gives:  _g_name_text g_name g_saving k
 // ================================================================
 program define _dash_plot_saving_name
     version 19
-    mata: _dash_stg_get("n_segs _gopts_axraw _dash_ignored_acc _seg_* g_name g_play g_replace g_saving")
+    mata: _dash_stg_get("n_segs _gopts_axraw _dash_ignored_acc _seg_* g_name g_play g_replace g_saving k")
     // ---- saving() as typed, and its grammar (WP-30 P1.27) ----
     // The parsers' SAVing(string) drops every pair of quotes, so
     // saving("n, replace") arrived as saving(n, replace) and wrote n.html
@@ -11081,12 +11081,12 @@ end
 // segments', and by() noted for the segments to come.
 // A refusal leaves with its code, as it did inside _dash_plot.  The text below
 // stood there, in this order, unchanged.
-//   takes:  n_segs _gk_all gopts_raw _seg_*
+//   takes:  n_segs _gk_all gopts_raw _seg_* gk
 //   gives:  _dash_ignored_acc _do_g _do_gpre _g_names_n _gac_rc _gopts_axraw _gund_acc _pt_gbad gk gopts_raw k _gafter_*
 // ================================================================
 program define _dash_plot_after_opts
     version 19
-    mata: _dash_stg_get("n_segs _gk_all gopts_raw _seg_*")
+    mata: _dash_stg_get("n_segs _gk_all gopts_raw _seg_* gk")
     // ---- Parse graph-level opts from paren-mode suffix (if any) ----
     // _gund_acc: the graph-wide options dash does not declare given so far
     // (_dash_rep_und_scan's words), which twoway takes once from the whole
@@ -11385,6 +11385,201 @@ program define _dash_plot_validate
 end
 
 // ================================================================
+// _dash_plot_by_panels  -- a stage of _dash_plot (ARCH-2, 26nov2026)
+// ================================================================
+// A by() graph's panels: the rows each panel and each statistical plot
+// holds, counted as twoway counts them, and the refusals twoway makes
+// of a graph none of whose panels can be drawn.
+// A refusal leaves with its code, as it did inside _dash_plot.  The text below
+// stood there, in this order, unchanged but for the drops at its end.
+//   takes:  _byq_bd_* _byq_if_* _byq_in_* _byq_pt_* _byq_vv_* _byq_wv_* _gq_if _gq_in _zo_gn g_by g_name n_segs _at_panels k
+//   gives:  _at_panels k
+// ================================================================
+program define _dash_plot_by_panels
+    version 19
+    mata: _dash_stg_get("_byq_bd_* _byq_if_* _byq_in_* _byq_pt_* _byq_vv_* _byq_wv_* _gq_if _gq_in _zo_gn g_by g_name n_segs _at_panels k")
+    // ---- A by() graph: its panels, as twoway answers them ----
+    // Measured 24sep2026 with the console binary (graph.ado, and
+    // bygraph_g.class RunGraph; test_parser.cscript P1A-83).  The panels
+    // are the by() groups -- the by() variables not missing, unless
+    // missing is given -- holding a row the graph's qualifier selects, or,
+    // with none and one plot, that plot's if and in; with several plots
+    // and no graph qualifier, every group of the data.  None is "nothing
+    // to graph", r(198).  Each panel is then drawn plot by plot, and the
+    // first plot that cannot be drawn in it decides:
+    //   fpfit, fpfitci   its if and in select no row of the panel: "(note:
+    //                    fracpoly could not fit model)", then "observation
+    //                    numbers out of range", r(198) -- the command stops
+    //   mspline, mband   the same, with no bands(): "bands must be between
+    //                    1 and 200", r(198)
+    //   lpoly, lpolyci   one observation in the panel's sample, or none: the
+    //                    panel is left out, in silence
+    //   lfit, lfitci     one: the panel is left out, after "(note:  regress
+    //                    could not fit model)" and "insufficient
+    //                    observations" (the renderer gives them)
+    //   kdensity         one: the panel is left out, in silence
+    // The sample counts rows whose plotted variables are not missing and
+    // whose weight is above zero.  With every panel left out, "nothing to
+    // graph", r(198).  The renderer leaves the same panels out
+    // (_dash_by_panel_dropped) and answers every other one
+    // (GlyphMapper._mark_unfit, _mark_silent).  dash drew every panel, rc
+    // 0.  An immediate plot or a function reads no observations and takes
+    // no panel rule; its graph still has panels only where by()'s rows
+    // exist, as twoway answers it (WP-37 DG-1: `function y = x if 0,
+    // by(foreign)' is "nothing to graph").  Each refusal's next line names
+    // the plots (_dash_zo_line).  The qualifiers are run as -syntax- read
+    // them, by value, once each.
+    _dash_plottype_families
+    if `: length local g_by' {
+        // The graph's name and its plots' types, for the line after a
+        // refusal.
+        local _zo_gn : copy local g_name
+        mata: st_local("_zo_gn", ustrregexm(st_local("_zo_gn"), "^[ ]*([A-Za-z_][A-Za-z0-9_]*)[ ]*(,.*)?$") ? ustrregexs(1) : "")
+        local _zo_pts ""
+        forvalues k = 1/`n_segs' {
+            local _zo_pts `_zo_pts' `_byq_pt_`k''
+        }
+        // The by() variables and missing, read from the validated value
+        // through a string scalar (_dash_by_parts).
+        tempname _by_txt
+        mata: st_strscalar(st_local("_by_txt"), st_local("g_by"))
+        _dash_by_parts `_by_txt'
+        // Every qualifier here is evaluated as twoway evaluates a by()
+        // graph's: with the data sorted, stably, on the by() variables --
+        // `bysort varlist (sortedby obsnum)' in bygraph_g.class -- and over
+        // the whole sorted data, so `if _n == 1', `in 1/10' and `if mpg >
+        // mpg[_n-1]' count rows in that order; by(, total)'s Total panel
+        // evaluates them again in the data's own order (measured 24sep2026
+        // from each panel's serset; test_qualifier_in_stata.cscript
+        // QS-16..).  They were evaluated in the data's order alone, so on
+        // data not sorted on the by() variables the panels were counted
+        // over other rows than twoway draws.  _dash_qual_mark sorts, reads
+        // the qualifier by value from a scalar, and gives the data their
+        // order back.  Pass s is the by() order; pass t, under total alone,
+        // the data's.
+        local _by_passes "s"
+        if `_by_total' local _by_passes "s t"
+        tempname _by_sif _by_sin
+        // The plots that can stop the command or leave a panel out, and
+        // their rules.
+        local _by_rules ""
+        local _by_ks ""
+        local _by_fpfam "fpfit fpfitci"
+        local _by_bdfam "mspline mband"
+        local _by_d0 "lpoly lpolyci"
+        local _by_d1 "kdensity"
+        local _by_n1 "lfit lfitci"
+        forvalues k = 1/`n_segs' {
+            local _pk `_byq_pt_`k''
+            if `: list _pk in _pt_literal' continue
+            local _rule ""
+            if `: list _pk in _by_fpfam' local _rule "R"
+            if `: list _pk in _by_bdfam' & !`_byq_bd_`k'' local _rule "R"
+            if `: list _pk in _by_d0' local _rule "D0"
+            if `: list _pk in _by_d1' local _rule "D1"
+            if `: list _pk in _by_n1' local _rule "N1"
+            if "`_rule'" == "" continue
+            local _by_ks `_by_ks' `k'
+            local _by_rules `_by_rules' `_rule'
+            local _by_seg_`: word count `_by_ks'' `k'
+        }
+        foreach _bp of local _by_passes {
+            local _ord ""
+            if "`_bp'" == "s" local _ord `_by_vars'
+            // The rows the graph's qualifier selects.
+            tempvar _by_gq_`_bp'
+            quietly gen byte `_by_gq_`_bp'' = 0
+            mata: st_strscalar(st_local("_by_sif"), st_local("_gq_if"))
+            mata: st_strscalar(st_local("_by_sin"), st_local("_gq_in"))
+            _dash_qual_mark `_by_gq_`_bp'' 1 `_by_sif' `_by_sin' `_ord'
+            // The rows that make the panels: the graph's qualifier, or the
+            // one plot's own.
+            tempvar _by_base_`_bp'
+            quietly gen byte `_by_base_`_bp'' = `_by_gq_`_bp''
+            if `n_segs' == 1 & !`: length local _gq_if' & !`: length local _gq_in' {
+                if `: length local _byq_if_1' | `: length local _byq_in_1' {
+                    quietly replace `_by_base_`_bp'' = 0
+                    mata: st_strscalar(st_local("_by_sif"), st_local("_byq_if_1"))
+                    mata: st_strscalar(st_local("_by_sin"), st_local("_byq_in_1"))
+                    _dash_qual_mark `_by_base_`_bp'' 1 `_by_sif' `_by_sin' `_ord'
+                }
+            }
+            // Each such plot's sample.
+            local _by_chk_`_bp' ""
+            foreach k of local _by_ks {
+                local _rule : word `: list posof "`k'" in _by_ks' of `_by_rules'
+                tempvar _by_c`k'_`_bp'
+                quietly gen byte `_by_c`k'_`_bp'' = 0
+                mata: st_strscalar(st_local("_by_sif"), st_local("_byq_if_`k'"))
+                mata: st_strscalar(st_local("_by_sin"), st_local("_byq_in_`k'"))
+                _dash_qual_mark `_by_c`k'_`_bp'' `_by_gq_`_bp'' `_by_sif' `_by_sin' `_ord'
+                if "`_rule'" != "R" {
+                    // Rows with a plotted variable missing, or a weight
+                    // missing or not above zero, are not in the sample.
+                    foreach _v of local _byq_vv_`k' {
+                        quietly replace `_by_c`k'_`_bp'' = 0 if missing(`_v')
+                    }
+                    if `: length local _byq_wv_`k'' {
+                        quietly replace `_by_c`k'_`_bp'' = 0 if missing(`_byq_wv_`k'') | `_byq_wv_`k'' <= 0
+                    }
+                }
+                local _by_chk_`_bp' `_by_chk_`_bp'' `_by_c`k'_`_bp''
+            }
+        }
+        local _by_mopt ""
+        if `_by_miss' local _by_mopt "missing"
+        // by(, total): the Total panel is one more panel, answered as the
+        // groups are -- `lfit mpg weight if _n==1 | _n==60, by(foreign,
+        // total)' draws it alone, rc 0 (P1A-84) -- over the rows pass t
+        // selects.
+        if `_by_total' {
+            local _by_mopt "`_by_mopt' total tpanel(`_by_base_t')"
+            if `: length local _by_chk_t' local _by_mopt "`_by_mopt' tcheck(`_by_chk_t')"
+        }
+        local _by_copt ""
+        if `: length local _by_chk_s' local _by_copt "check(`_by_chk_s') rules(`_by_rules')"
+        _dash_by_panels `_by_vars', panel(`_by_base_s') `_by_mopt' `_by_copt'
+        local _at_panels = max(r(kept), 1)
+        if r(n) == 0 {
+            display as error "nothing to graph"
+            _dash_zo_line 0 "`_zo_pts'" "`_zo_gn'" 1
+            exit 198
+        }
+        if r(refuse) > 0 {
+            local k `_by_seg_`r(refuse)''
+            if `: list _byq_pt_`k' in _by_fpfam' {
+                display as text "(note:  fracpoly could not fit model)"
+                display as error "observation numbers out of range"
+            }
+            else {
+                display as error "bands must be between 1 and 200"
+            }
+            _dash_zo_line `k' "`_byq_pt_`k''" "`_zo_gn'" 0
+            exit 198
+        }
+        if r(kept) == 0 {
+            // lfit and lfitci on one observation say so as they stop.
+            if r(d1note) {
+                display as text "(note:  regress could not fit model)"
+                display as text "insufficient observations"
+            }
+            display as error "nothing to graph"
+            _dash_zo_line 0 "`_zo_pts'" "`_zo_gn'" 1
+            exit 198
+        }
+        // (a stage leaves no variable behind: ARCH-2)
+        foreach _bp of local _by_passes {
+            capture drop `_by_gq_`_bp''
+            capture drop `_by_base_`_bp''
+            foreach k of local _by_ks {
+                capture drop `_by_c`k'_`_bp''
+            }
+        }
+    }
+    mata: _dash_stg_put("_at_panels k")
+end
+
+// ================================================================
 // _dash_plot  — parse and route a plot definition (0.1.0)
 // ================================================================
 program define _dash_plot
@@ -11529,7 +11724,7 @@ program define _dash_plot
     }
 
     // ---- Parse the options after the comma that follows the plot groups (stage, ARCH-2) ----
-    mata: _dash_stg_put("n_segs _gk_all gopts_raw _seg_*")
+    mata: _dash_stg_put("n_segs _gk_all gopts_raw _seg_* gk")
     _dash_plot_after_opts
     mata: _dash_stg_get("_dash_ignored_acc _do_g _do_gpre _g_names_n _gac_rc _gopts_axraw _gund_acc _pt_gbad gk gopts_raw k _gafter_*")
 
@@ -11782,7 +11977,7 @@ program define _dash_plot
     macro drop dash__gq_if dash__gq_in dash__g_by
 
     // ---- The options after the comma merged in, and the checks of the whole graph (stage, ARCH-2) ----
-    mata: _dash_stg_put("n_segs _gk_all _g_omraw _g_ompt _gopts_axraw _g_xs _g_ys _dash_ignored_acc _g_axraw_* _gafter_* g_*")
+    mata: _dash_stg_put("n_segs _gk_all _g_omraw _g_ompt _gopts_axraw _g_xs _g_ys _dash_ignored_acc _g_axraw_* _gafter_* g_* k")
     _dash_plot_graph_checks
     mata: _dash_stg_get("_dash_ignored_acc k g_*")
 
@@ -11862,179 +12057,13 @@ program define _dash_plot
     _dash_plot_validate
     mata: _dash_stg_get("_g_schreg g_*")
 
-    // ---- A by() graph: its panels, as twoway answers them ----
-    // Measured 24sep2026 with the console binary (graph.ado, and
-    // bygraph_g.class RunGraph; test_parser.cscript P1A-83).  The panels
-    // are the by() groups -- the by() variables not missing, unless
-    // missing is given -- holding a row the graph's qualifier selects, or,
-    // with none and one plot, that plot's if and in; with several plots
-    // and no graph qualifier, every group of the data.  None is "nothing
-    // to graph", r(198).  Each panel is then drawn plot by plot, and the
-    // first plot that cannot be drawn in it decides:
-    //   fpfit, fpfitci   its if and in select no row of the panel: "(note:
-    //                    fracpoly could not fit model)", then "observation
-    //                    numbers out of range", r(198) -- the command stops
-    //   mspline, mband   the same, with no bands(): "bands must be between
-    //                    1 and 200", r(198)
-    //   lpoly, lpolyci   one observation in the panel's sample, or none: the
-    //                    panel is left out, in silence
-    //   lfit, lfitci     one: the panel is left out, after "(note:  regress
-    //                    could not fit model)" and "insufficient
-    //                    observations" (the renderer gives them)
-    //   kdensity         one: the panel is left out, in silence
-    // The sample counts rows whose plotted variables are not missing and
-    // whose weight is above zero.  With every panel left out, "nothing to
-    // graph", r(198).  The renderer leaves the same panels out
-    // (_dash_by_panel_dropped) and answers every other one
-    // (GlyphMapper._mark_unfit, _mark_silent).  dash drew every panel, rc
-    // 0.  An immediate plot or a function reads no observations and takes
-    // no panel rule; its graph still has panels only where by()'s rows
-    // exist, as twoway answers it (WP-37 DG-1: `function y = x if 0,
-    // by(foreign)' is "nothing to graph").  Each refusal's next line names
-    // the plots (_dash_zo_line).  The qualifiers are run as -syntax- read
-    // them, by value, once each.
-    _dash_plottype_families
-    if `: length local g_by' {
-        // The graph's name and its plots' types, for the line after a
-        // refusal.
-        local _zo_gn : copy local g_name
-        mata: st_local("_zo_gn", ustrregexm(st_local("_zo_gn"), "^[ ]*([A-Za-z_][A-Za-z0-9_]*)[ ]*(,.*)?$") ? ustrregexs(1) : "")
-        local _zo_pts ""
-        forvalues k = 1/`n_segs' {
-            local _zo_pts `_zo_pts' `_byq_pt_`k''
-        }
-        // The by() variables and missing, read from the validated value
-        // through a string scalar (_dash_by_parts).
-        tempname _by_txt
-        mata: st_strscalar(st_local("_by_txt"), st_local("g_by"))
-        _dash_by_parts `_by_txt'
-        // Every qualifier here is evaluated as twoway evaluates a by()
-        // graph's: with the data sorted, stably, on the by() variables --
-        // `bysort varlist (sortedby obsnum)' in bygraph_g.class -- and over
-        // the whole sorted data, so `if _n == 1', `in 1/10' and `if mpg >
-        // mpg[_n-1]' count rows in that order; by(, total)'s Total panel
-        // evaluates them again in the data's own order (measured 24sep2026
-        // from each panel's serset; test_qualifier_in_stata.cscript
-        // QS-16..).  They were evaluated in the data's order alone, so on
-        // data not sorted on the by() variables the panels were counted
-        // over other rows than twoway draws.  _dash_qual_mark sorts, reads
-        // the qualifier by value from a scalar, and gives the data their
-        // order back.  Pass s is the by() order; pass t, under total alone,
-        // the data's.
-        local _by_passes "s"
-        if `_by_total' local _by_passes "s t"
-        tempname _by_sif _by_sin
-        // The plots that can stop the command or leave a panel out, and
-        // their rules.
-        local _by_rules ""
-        local _by_ks ""
-        local _by_fpfam "fpfit fpfitci"
-        local _by_bdfam "mspline mband"
-        local _by_d0 "lpoly lpolyci"
-        local _by_d1 "kdensity"
-        local _by_n1 "lfit lfitci"
-        forvalues k = 1/`n_segs' {
-            local _pk `_byq_pt_`k''
-            if `: list _pk in _pt_literal' continue
-            local _rule ""
-            if `: list _pk in _by_fpfam' local _rule "R"
-            if `: list _pk in _by_bdfam' & !`_byq_bd_`k'' local _rule "R"
-            if `: list _pk in _by_d0' local _rule "D0"
-            if `: list _pk in _by_d1' local _rule "D1"
-            if `: list _pk in _by_n1' local _rule "N1"
-            if "`_rule'" == "" continue
-            local _by_ks `_by_ks' `k'
-            local _by_rules `_by_rules' `_rule'
-            local _by_seg_`: word count `_by_ks'' `k'
-        }
-        foreach _bp of local _by_passes {
-            local _ord ""
-            if "`_bp'" == "s" local _ord `_by_vars'
-            // The rows the graph's qualifier selects.
-            tempvar _by_gq_`_bp'
-            quietly gen byte `_by_gq_`_bp'' = 0
-            mata: st_strscalar(st_local("_by_sif"), st_local("_gq_if"))
-            mata: st_strscalar(st_local("_by_sin"), st_local("_gq_in"))
-            _dash_qual_mark `_by_gq_`_bp'' 1 `_by_sif' `_by_sin' `_ord'
-            // The rows that make the panels: the graph's qualifier, or the
-            // one plot's own.
-            tempvar _by_base_`_bp'
-            quietly gen byte `_by_base_`_bp'' = `_by_gq_`_bp''
-            if `n_segs' == 1 & !`: length local _gq_if' & !`: length local _gq_in' {
-                if `: length local _byq_if_1' | `: length local _byq_in_1' {
-                    quietly replace `_by_base_`_bp'' = 0
-                    mata: st_strscalar(st_local("_by_sif"), st_local("_byq_if_1"))
-                    mata: st_strscalar(st_local("_by_sin"), st_local("_byq_in_1"))
-                    _dash_qual_mark `_by_base_`_bp'' 1 `_by_sif' `_by_sin' `_ord'
-                }
-            }
-            // Each such plot's sample.
-            local _by_chk_`_bp' ""
-            foreach k of local _by_ks {
-                local _rule : word `: list posof "`k'" in _by_ks' of `_by_rules'
-                tempvar _by_c`k'_`_bp'
-                quietly gen byte `_by_c`k'_`_bp'' = 0
-                mata: st_strscalar(st_local("_by_sif"), st_local("_byq_if_`k'"))
-                mata: st_strscalar(st_local("_by_sin"), st_local("_byq_in_`k'"))
-                _dash_qual_mark `_by_c`k'_`_bp'' `_by_gq_`_bp'' `_by_sif' `_by_sin' `_ord'
-                if "`_rule'" != "R" {
-                    // Rows with a plotted variable missing, or a weight
-                    // missing or not above zero, are not in the sample.
-                    foreach _v of local _byq_vv_`k' {
-                        quietly replace `_by_c`k'_`_bp'' = 0 if missing(`_v')
-                    }
-                    if `: length local _byq_wv_`k'' {
-                        quietly replace `_by_c`k'_`_bp'' = 0 if missing(`_byq_wv_`k'') | `_byq_wv_`k'' <= 0
-                    }
-                }
-                local _by_chk_`_bp' `_by_chk_`_bp'' `_by_c`k'_`_bp''
-            }
-        }
-        local _by_mopt ""
-        if `_by_miss' local _by_mopt "missing"
-        // by(, total): the Total panel is one more panel, answered as the
-        // groups are -- `lfit mpg weight if _n==1 | _n==60, by(foreign,
-        // total)' draws it alone, rc 0 (P1A-84) -- over the rows pass t
-        // selects.
-        if `_by_total' {
-            local _by_mopt "`_by_mopt' total tpanel(`_by_base_t')"
-            if `: length local _by_chk_t' local _by_mopt "`_by_mopt' tcheck(`_by_chk_t')"
-        }
-        local _by_copt ""
-        if `: length local _by_chk_s' local _by_copt "check(`_by_chk_s') rules(`_by_rules')"
-        _dash_by_panels `_by_vars', panel(`_by_base_s') `_by_mopt' `_by_copt'
-        local _at_panels = max(r(kept), 1)
-        if r(n) == 0 {
-            display as error "nothing to graph"
-            _dash_zo_line 0 "`_zo_pts'" "`_zo_gn'" 1
-            exit 198
-        }
-        if r(refuse) > 0 {
-            local k `_by_seg_`r(refuse)''
-            if `: list _byq_pt_`k' in _by_fpfam' {
-                display as text "(note:  fracpoly could not fit model)"
-                display as error "observation numbers out of range"
-            }
-            else {
-                display as error "bands must be between 1 and 200"
-            }
-            _dash_zo_line `k' "`_byq_pt_`k''" "`_zo_gn'" 0
-            exit 198
-        }
-        if r(kept) == 0 {
-            // lfit and lfitci on one observation say so as they stop.
-            if r(d1note) {
-                display as text "(note:  regress could not fit model)"
-                display as text "insufficient observations"
-            }
-            display as error "nothing to graph"
-            _dash_zo_line 0 "`_zo_pts'" "`_zo_gn'" 1
-            exit 198
-        }
-    }
+    // ---- A by() graph: its panels, as twoway answers them (stage, ARCH-2) ----
+    mata: _dash_stg_put("_byq_bd_* _byq_if_* _byq_in_* _byq_pt_* _byq_vv_* _byq_wv_* _gq_if _gq_in _zo_gn g_by g_name n_segs _at_panels k")
+    _dash_plot_by_panels
+    mata: _dash_stg_get("_at_panels k")
 
     // ---- saving() as typed, the options not drawn reported, the graph's name (stage, ARCH-2) ----
-    mata: _dash_stg_put("n_segs _gopts_axraw _dash_ignored_acc _seg_* g_name g_play g_replace g_saving")
+    mata: _dash_stg_put("n_segs _gopts_axraw _dash_ignored_acc _seg_* g_name g_play g_replace g_saving k")
     _dash_plot_saving_name
     mata: _dash_stg_get("_g_name_text g_name g_saving k")
 

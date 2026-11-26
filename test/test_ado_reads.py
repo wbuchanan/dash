@@ -365,3 +365,15 @@ def test_inlined_puts_a_stages_lines_where_it_is_called():
     assert text.index("local a 1") < text.index("local b 2") < text.index(
         "display `b'")
 
+
+def test_lost_values_names_a_give_set_only_inside_a_block():
+    before = ["    local n 1", "    local m 1"]
+    stage = ['    mata: _dash_stg_get("x")',
+             "    local m 2",
+             "    if `x' {",
+             "        local n 2",
+             "    }",
+             '    mata: _dash_stg_put("n m")']
+    assert ado_reads.lost_values(stage, ["x"], ["n", "m"], before) == ["n"]
+    assert ado_reads.lost_values(stage, ["x", "n"], ["n", "m"], before) == []
+

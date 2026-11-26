@@ -445,3 +445,21 @@ def inlined(ado, name):
                 out.append(ln)
         return out
     return "\n".join(lines(name))
+
+
+def lost_values(stage, takes, gives, before, c_locals=None, mata=None):
+    """The locals a stage gives back that its caller had already set
+    (*before*: the caller's lines above the call), that the stage does not
+    take, and that it sets only inside a block: where the block does not
+    run the stage gives back nothing and the caller's value is lost."""
+    had = set()
+    for _i, _reads, sets in local_events(before, c_locals, mata):
+        had |= sets
+    top = [ln for ln in stage if re.match(r"    \S", ln)]
+    sure = set()
+    for _i, _reads, sets in local_events(top, c_locals, mata):
+        sure |= sets
+    return sorted(g for g in gives if "*" not in g
+                  and (g in had or covered(g, [h for h in had if "*" in h]))
+                  and not covered(g, takes) and g not in sure)
+

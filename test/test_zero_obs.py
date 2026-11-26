@@ -199,7 +199,10 @@ class TestTheCheckIsWired:
         assert "_dash_zo_records(" in body
 
     def test_every_by_exit_names_the_plots(self):
-        body = _program_body(_ado(), "_dash_plot")
+        # The by() answer is a stage of _dash_plot (ARCH-2).
+        assert "\n    _dash_plot_by_panels\n" in _program_body(
+            _ado(), "_dash_plot")
+        body = _program_body(_ado(), "_dash_plot_by_panels")
         a = body.find("_dash_by_panels `_by_vars'")
         assert a > 0
         exits = [m.start() for m in re.finditer(r"exit 198", body[a:])][:3]

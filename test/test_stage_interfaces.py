@@ -110,3 +110,18 @@ def test_a_stage_sets_no_local_of_its_callers_caller(stage):
     bad = [ln.strip() for ln in _PROGRAMS[stage]
            if re.match(r"\s*c_local\b", ln)]
     assert not bad, "%s: %s" % (stage, bad)
+
+
+@pytest.mark.parametrize("stage", sorted(_STAGES))
+def test_a_stage_takes_what_it_gives_back_only_sometimes(stage):
+    """A local the caller has set, given back by a stage that sets it only
+    inside a block, comes back empty when the block does not run -- unless
+    the stage takes it (26nov2026: _at_panels and the by() stage)."""
+    takes, gives = _STAGES[stage]
+    for caller, i, _put, _got in ado_reads.stage_calls(_ADO, stage):
+        bad = ado_reads.lost_values(_PROGRAMS[stage], takes, gives,
+                                    _PROGRAMS[caller][:i - 1], _C_LOCALS,
+                                    _MATA_SETS)
+        assert not bad, "%s gives %s back empty when it does not set them" % (
+            stage, bad)
+
