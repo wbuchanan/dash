@@ -4,6 +4,7 @@ library).  A list that misses a local the stage reads, or one a later line
 of the caller reads, changes what dash does without a refusal; these tests
 read dash.ado and hold the lists complete."""
 import os
+import re
 
 import pytest
 
@@ -45,10 +46,12 @@ def test_each_call_hands_over_the_stages_own_lists(stage):
 @pytest.mark.parametrize("stage", sorted(_STAGES))
 def test_a_stage_reads_only_what_it_takes_or_sets(stage):
     takes, _gives = _STAGES[stage]
-    bad = [n for n in ado_reads.undeclared_reads(
-               _PROGRAMS[stage], takes, _C_LOCALS, _MATA_SETS)
-           if n not in READS_ALLOWED.get(stage, {})]
-    assert not bad, "%s reads %s and does not take them" % (stage, bad)
+    for caller, i, _put, _got in ado_reads.stage_calls(_ADO, stage):
+        before = _PROGRAMS[caller][:i - 1]
+        bad = [n for n in ado_reads.undeclared_reads(
+                   _PROGRAMS[stage], takes, _C_LOCALS, _MATA_SETS, before)
+               if n not in READS_ALLOWED.get(stage, {})]
+        assert not bad, "%s reads %s and does not take them" % (stage, bad)
 
 
 @pytest.mark.parametrize("stage", sorted(_STAGES))
@@ -69,9 +72,12 @@ def test_a_stage_makes_nothing_that_ends_with_it():
     finishes with it (none does today)."""
     for stage in _STAGES:
         for line in _PROGRAMS[stage]:
-            word = line.strip().split(" ")[0] if line.strip() else ""
-            assert word not in ("tempvar", "tempname", "tempfile",
-                                "preserve"), (stage, line.strip())
+            if line.strip().startswith("//"):
+                continue
+            code = line.split(" //", 1)[0]
+            assert not ado_reads._TEMPS.search(code), (stage, line.strip())
+            assert not re.search(r"(?<![\w:])preserve\b", code), (
+                stage, line.strip())
 
 
 def test_the_allowances_name_real_stages_and_give_reasons():

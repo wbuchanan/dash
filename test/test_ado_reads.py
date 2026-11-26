@@ -238,3 +238,54 @@ def test_local_events_follows_a_mata_function():
     assert ev[0][2] == {"rc", "_row", "_text"}
     assert ev[1][2] == {"_got"}
     assert "g_*" in ev[2][2] and "g_*" in ev[2][1]
+
+
+def test_local_events_sees_a_set_after_an_if_and_every_tempname():
+    lines = ["    if `: length local a' local b : copy local a",
+             "    tempname one two",
+             "    tempvar fam_`k'",
+             "    if `x' local dyn_`k' 1",
+             "    local c : word count `: list uniq d'",
+             "    foreach w of local e {"]
+    ev = {i: (r, s) for i, r, s in ado_reads.local_events(lines)}
+    assert ev[0][1] == {"b"} and "a" in ev[0][0]
+    assert ev[1][1] == {"one", "two"}
+    assert ev[2][1] == {"fam_*"}
+    assert ev[3][1] == {"dyn_*"}
+    assert ev[4][1] == {"c"}
+    assert ev[5][1] == {"w"} and "e" in ev[5][0]
+
+
+def test_a_mata_line_that_rewrites_a_local_reads_it_first():
+    lines = ['    mata: st_local("acc", st_local("acc") + " more")',
+             '    mata: st_local("m", "v"); st_local("n", st_local("m"))']
+    ev = {i: (r, s) for i, r, s in ado_reads.local_events(lines)}
+    assert "acc" in ev[0][0] and ev[0][1] == {"acc"}
+    assert "m" not in ev[1][0] and ev[1][1] == {"m", "n"}
+
+
+def test_undeclared_reads_counts_a_local_the_caller_set_and_the_stage_resets():
+    """`if `c' local x 2' then a read of x: the stage sets x only under a
+    condition, so the caller's x is an input."""
+    body = ["    if `c' local x 2", "    display `x'"]
+    before = ["    local x 1", "    local c 0"]
+    assert ado_reads.undeclared_reads(body, []) == ["c"]
+    assert ado_reads.undeclared_reads(body, [], before=before) == ["c", "x"]
+    assert ado_reads.undeclared_reads(body, ["c", "x"], before=before) == []
+
+
+def test_undeclared_reads_trusts_a_loop_variable_and_a_plain_top_level_set():
+    before = ["    local k 9", "    local y 1", "    local z 1"]
+    body = ["    forvalues k = 1/3 {", "        display `k'", "    }",
+            "    local y 2", "    display `y'",
+            "    if 1 {", "        local z 2", "    }", "    display `z'"]
+    assert ado_reads.undeclared_reads(body, [], before=before) == ["z"]
+
+
+def test_with_stages_joins_a_program_and_the_stages_it_calls():
+    text = ado_reads.with_stages(_STAGED, "_parent")
+    assert "local n 1" in text and "local out = `n' + `late'" in text
+    assert "c_local helped 1" not in text  # a helper, not a stage
+    assert ado_reads.with_stages(_STAGED, "_dash_helper") == \
+        "    c_local helped 1"
+    assert ado_reads.with_stages(_STAGED, "_no_such_program") == ""

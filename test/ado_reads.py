@@ -59,9 +59,16 @@ def sreturned(text):
 
 _PROGRAM = re.compile(r"^program define (\w+)", re.M)
 _STG = re.compile(r'^\s*mata: _dash_stg_(get|put)\("([^"]*)"\)\s*$')
-_SET = re.compile(r"^\s*(?:capture\s+|quietly\s+|noisily\s+)*"
-                  r"(?:local|tempname|tempvar|tempfile)\s+([A-Za-z_]\w*)\b(?!`)")
-_SET_DYN = re.compile(r"^\s*(?:local|c_local)\s+([A-Za-z_]\w*)`")
+#: A local set anywhere on a line (``if `x' local name ...`` too): the word
+#: local, tempname, tempvar or tempfile and a name, where the word is not
+#: the tail of ``: copy local``, ``: length local``, ``of local`` or
+#: ``c_local`` (the last sets a local of the caller, not of this program).
+_SET = re.compile(r"(?<![\w:])(?<!copy )(?<!length )(?<!of )(?<!in )"
+                  r"(?:local|tempname|tempvar|tempfile)\s+"
+                  r"([A-Za-z_]\w*)\b(?!`)")
+_SET_DYN = re.compile(r"(?<![\w:])(?<!copy )(?<!length )(?<!of )(?<!in )"
+                      r"local\s+([A-Za-z_]\w*)`")
+_TEMPS = re.compile(r"(?<![\w:])(?:tempname|tempvar|tempfile)\s+([^\n]*)")
 _LOOP = re.compile(r"^\s*(?:foreach|forvalues)\s+(\w+)")
 _GETTOKEN = re.compile(r"^\s*gettoken\s+(\w+)(?:\s+(\w+))?\s*:\s*(\w+)")
 _MATA_SET = re.compile(r'st_local\("(\w+)"\s*,')
@@ -170,12 +177,14 @@ def local_events(lines, c_locals=None, mata=None):
         reads |= {p + "*" for p in _MATA_DYN_READ.findall(line)}
         sets = set(_MATA_SET.findall(line))
         sets |= {p + "*" for p in _MATA_DYN_SET.findall(line)}
-        m = _SET.match(line)
-        if m:
-            sets.add(m.group(1))
-        m = _SET_DYN.match(line)
-        if m:
-            sets.add(m.group(1) + "*")
+        code = line.split(" //", 1)[0]
+        sets |= set(_SET.findall(code))
+        sets |= {p + "*" for p in _SET_DYN.findall(code)}
+        for more in _TEMPS.findall(code):
+            # tempname a b c makes every word.
+            sets |= {w for w in more.split() if _BARE.match(w)}
+            sets |= {w.split("`")[0] + "*" for w in more.split()
+                     if "`" in w and w.split("`")[0]}
         m = _LOOP.match(line)
         if m:
             sets.add(m.group(1))
@@ -199,12 +208,15 @@ def local_events(lines, c_locals=None, mata=None):
                     given = _mata_named(line)
                     sets |= given
                     reads |= {g for g in given if g.endswith("*")}
-        # One Mata line may set a local and then read it: not a read of
-        # what came before the line.
+        # One Mata line may set a local in one statement and read it in a
+        # later one (after a ;): not a read of what came before the line.
+        # st_local("x", st_local("x") + ...) reads the old value first.
         for name in list(reads & sets):
             at_set = line.find('st_local("%s",' % name)
             at_read = line.find('st_local("%s")' % name)
-            if 0 <= at_set < at_read and ("`%s'" % name) not in line:
+            if (0 <= at_set < at_read and ";" in line[at_set:at_read]
+                    and line.count('st_local("%s")' % name) == 1
+                    and ("`%s'" % name) not in line):
                 reads.discard(name)
         out.append((i, reads, sets))
     return out
@@ -279,11 +291,15 @@ def _bare_words(call_line):
     return {w for w in words if _BARE.match(w)}
 
 
-def undeclared_reads(body, takes, c_local_map=None, mata=None):
-    """The locals a stage reads before it sets them that *takes* does not
-    cover, sorted."""
+def undeclared_reads(body, takes, c_local_map=None, mata=None, before=None):
+    """The locals a stage reads that *takes* does not cover, sorted: those
+    it reads before it sets them, and, when *before* (the caller's lines
+    ahead of the call) is given, those it reads anywhere that the caller
+    has set by then.  The second rule is for a local the stage sets only
+    under a condition: its earlier value still counts."""
     seen, bad = set(), set()
-    for _i, reads, sets in local_events(body, c_local_map, mata):
+    events = local_events(body, c_local_map, mata)
+    for _i, reads, sets in events:
         for name in reads:
             if name in seen or covered(name, takes):
                 continue
@@ -295,6 +311,26 @@ def undeclared_reads(body, takes, c_local_map=None, mata=None):
                 continue
             bad.add(name)
         seen |= sets
+    if before is not None:
+        earlier = set()
+        for _i, _reads, sets in local_events(before, c_local_map, mata):
+            earlier |= sets
+        sure = set()
+        for i, reads, sets in events:
+            for name in reads:
+                if covered(name, takes) or name in sure:
+                    continue
+                if name in earlier or any(
+                        e.endswith("*") and name.startswith(e[:-1])
+                        for e in earlier):
+                    bad.add(name)
+            # Set for certain from here on: a loop's own variable, and a
+            # plain set that no if or block of the stage can skip.
+            line = body[i]
+            if _LOOP.match(line):
+                sure.add(_LOOP.match(line).group(1))
+            elif re.match(r"^    (?:local|tempname|tempvar|tempfile|gettoken)\s", line):
+                sure |= {n for n in sets if not n.endswith("*")}
     return sorted(bad)
 
 
@@ -319,3 +355,19 @@ def undeclared_gives(body, gives, later, c_local_map=None, mata=None):
                                      if r.endswith("*")):
             bad.add(name)
     return sorted(bad)
+
+
+def with_stages(ado, name):
+    """The text of program *name* followed by the text of every stage it
+    calls (and of theirs): what the program was before its sections became
+    stages, for a test that asks whether the program does something."""
+    body, bodies, todo, seen = programs(ado), [], [name], set()
+    known = stages(ado)
+    while todo:
+        cur = todo.pop(0)
+        if cur in seen or cur not in body:
+            continue
+        seen.add(cur)
+        bodies.append("\n".join(body[cur]))
+        todo += [ln.strip() for ln in body[cur] if ln.strip() in known]
+    return "\n".join(bodies)

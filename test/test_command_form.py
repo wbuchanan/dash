@@ -12,6 +12,7 @@ import glob
 import json
 import os
 import re
+import ado_reads  # noqa: E402
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -19,6 +20,11 @@ _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def _read(name):
     with open(os.path.join(_ROOT, name), encoding="utf-8") as fh:
         return fh.read()
+
+
+def _plot_and_its_stages():
+    """_dash_plot's text with that of the stages it calls (ARCH-2)."""
+    return ado_reads.with_stages(_read("dash.ado"), "_dash_plot")
 
 
 def _program_body(name):
@@ -73,20 +79,22 @@ class TestTheCommandFormFixture:
 class TestOneSavingGrammar:
 
     def test_every_route_calls_the_one_parser(self):
-        for name in ("_dash_render_immediate", "_dash_build", "_dash_plot"):
+        for name in ("_dash_render_immediate", "_dash_build"):
             assert "_dash_saving_parse(" in _program_body(name), name
+        # ARCH-2 (25nov2026): _dash_plot reads saving() in a stage.
+        assert "_dash_saving_parse(" in _plot_and_its_stages()
 
     def test_no_route_reads_replace_with_a_regex(self):
         # name()'s own ", replace" (twoway's name(n, replace)) is not saving().
         code = "\n".join([_program_body("_dash_render_immediate"),
                           _program_body("_dash_build")]
-                         + [l for l in _program_body("_dash_plot").splitlines()
+                         + [l for l in _plot_and_its_stages().splitlines()
                             if "g_saving" in l])
         assert not re.search(r"replace\[ \\t\]\*\$", code)
 
     def test_saving_is_read_as_typed(self):
         assert "SAVing(string asis)" in _program_body("_dash_build")
-        assert "_dash_seg_saving(" in _program_body("_dash_plot")
+        assert "_dash_seg_saving(" in _plot_and_its_stages()
 
 
 class TestTheLaunchLine:

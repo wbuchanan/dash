@@ -10796,6 +10796,97 @@ program define _dash_plot_graph_checks
 end
 
 // ================================================================
+// _dash_plot_saving_name  -- a stage of _dash_plot (ARCH-2, 25nov2026)
+// ================================================================
+// Reads saving() as typed and checks its grammar, refuses replace and a
+// bad play(), reports once the options dash does not draw, and reads the
+// graph's name as it will be registered.
+// A refusal leaves with its code, as it did inside _dash_plot.  The text below
+// stood there, in this order, unchanged.
+//   takes:  n_segs _gopts_axraw _dash_ignored_acc _seg_* g_name g_play g_replace g_saving
+//   gives:  _g_name_text g_name g_saving k
+// ================================================================
+program define _dash_plot_saving_name
+    version 19
+    mata: _dash_stg_get("n_segs _gopts_axraw _dash_ignored_acc _seg_* g_name g_play g_replace g_saving")
+    // ---- saving() as typed, and its grammar (WP-30 P1.27) ----
+    // The parsers' SAVing(string) drops every pair of quotes, so
+    // saving("n, replace") arrived as saving(n, replace) and wrote n.html
+    // with replace applied, and saving(n1, asis) wrote "n1, asis.html"
+    // (measured).  The text is read again as typed from the list that gave
+    // it -- the after-comma list first, else the one segment that gives it
+    // (_g_unique refuses a second) -- and put to the one grammar here, so a
+    // saving() twoway refuses is refused before anything is registered or
+    // written, on the named route too.
+    mata: st_local("_sv_typed", _dash_seg_saving("," + st_local("_gopts_axraw")))
+    if !`: length local _sv_typed' {
+        forvalues k = 1/`n_segs' {
+            if !`: length local _sv_typed' {
+                mata: st_local("_sv_typed", _dash_seg_saving(st_local("_seg_`k'")))
+            }
+        }
+    }
+    if `: length local _sv_typed' local g_saving : copy local _sv_typed
+    local _sv_replace ""
+    local _sv_comma ""
+    if `: length local g_saving' {
+        mata: _dash_saving_parse(st_local("g_saving"), "html")
+    }
+
+    // ---- Report unsupported options, once, naming every one ----
+    // dash accepts every twoway option so a pasted command never aborts; an
+    // option it cannot honour is named here instead of vanishing.  One note
+    // per command listing all of them.
+    // saving() is honoured on the immediate route only: a named graph is
+    // written by `dash build, saving()'.  Measured 22sep2026: name(g3)
+    // saving(x.html) registered g3, wrote nothing and said nothing.  Named
+    // here rather than on a pending list, because the immediate route
+    // honours it and the note must not say otherwise there.
+    if `: length local g_name' & `: length local g_saving' {
+        mata: st_local("_dash_ignored_acc", st_local("_dash_ignored_acc") + " saving()")
+    }
+    // A bare replace is refused before this, in the list's order, as
+    // twoway refuses it in every position (WP-32; maintainer ruling
+    // 19oct2026: the one-line form's saving(f, replace) writes over a file,
+    // as twoway's does, and a bare replace beside it is refused too).
+    if `: length local g_replace' {
+        display as error "option replace not allowed"
+        exit 198
+    }
+    // play() last, as twoway plays a recording once the graph is drawn
+    // (WP-32): after every other refusal of the command.
+    if `: length local g_play' _dash_play_check `"`macval(g_play)'"'
+    if `: length local _dash_ignored_acc' {
+        _dash_report_ignored `"`macval(_dash_ignored_acc)'"'
+    }
+
+    // ---- The graph's name, as it will be registered ----
+    // name()'s text may end in ", replace", which tells the registry to
+    // overwrite; it is not part of the name.  The stored graph carries the
+    // name alone, split by the rule _dash_register_graph applies, because
+    // both renderers key every item by the stored name: written as
+    // "g1, replace" it matched nothing layout(), tabs(), link() or exclude()
+    // named (P20-33).  _dash_register_graph is still handed name()'s own
+    // text, below, and decides replace from that text alone.
+    //
+    // name[, replace] is letters, digits, _, blanks and a comma, and a text
+    // holding anything else is no name: it is left whole, for
+    // _dash_register_graph to refuse, and never put on _dash_name_split's
+    // command line, where a macro in it is expanded again and an =exp
+    // evaluated -- name(\`=filewrite(...)') wrote its file (measured
+    // 24sep2026; test_json_escaping.cscript JSE-68).  The KPI registrar
+    // reads name() the same way.
+    local _g_name_text : copy local g_name
+    if `: length local g_name' {
+        mata: st_local("_g_name_ok", strofreal(!ustrregexm(st_local("g_name"), "[^A-Za-z0-9_, \t]")))
+        if `_g_name_ok' {
+            _dash_name_split `"`g_name'"' g_name _g_name_replace
+        }
+    }
+    mata: _dash_stg_put("_g_name_text g_name g_saving k")
+end
+
+// ================================================================
 // _dash_plot  — parse and route a plot definition (0.1.0)
 // ================================================================
 program define _dash_plot
@@ -11689,80 +11780,10 @@ program define _dash_plot
         }
     }
 
-    // ---- saving() as typed, and its grammar (WP-30 P1.27) ----
-    // The parsers' SAVing(string) drops every pair of quotes, so
-    // saving("n, replace") arrived as saving(n, replace) and wrote n.html
-    // with replace applied, and saving(n1, asis) wrote "n1, asis.html"
-    // (measured).  The text is read again as typed from the list that gave
-    // it -- the after-comma list first, else the one segment that gives it
-    // (_g_unique refuses a second) -- and put to the one grammar here, so a
-    // saving() twoway refuses is refused before anything is registered or
-    // written, on the named route too.
-    mata: st_local("_sv_typed", _dash_seg_saving("," + st_local("_gopts_axraw")))
-    if !`: length local _sv_typed' {
-        forvalues k = 1/`n_segs' {
-            if !`: length local _sv_typed' {
-                mata: st_local("_sv_typed", _dash_seg_saving(st_local("_seg_`k'")))
-            }
-        }
-    }
-    if `: length local _sv_typed' local g_saving : copy local _sv_typed
-    local _sv_replace ""
-    local _sv_comma ""
-    if `: length local g_saving' {
-        mata: _dash_saving_parse(st_local("g_saving"), "html")
-    }
-
-    // ---- Report unsupported options, once, naming every one ----
-    // dash accepts every twoway option so a pasted command never aborts; an
-    // option it cannot honour is named here instead of vanishing.  One note
-    // per command listing all of them.
-    // saving() is honoured on the immediate route only: a named graph is
-    // written by `dash build, saving()'.  Measured 22sep2026: name(g3)
-    // saving(x.html) registered g3, wrote nothing and said nothing.  Named
-    // here rather than on a pending list, because the immediate route
-    // honours it and the note must not say otherwise there.
-    if `: length local g_name' & `: length local g_saving' {
-        mata: st_local("_dash_ignored_acc", st_local("_dash_ignored_acc") + " saving()")
-    }
-    // A bare replace is refused before this, in the list's order, as
-    // twoway refuses it in every position (WP-32; maintainer ruling
-    // 19oct2026: the one-line form's saving(f, replace) writes over a file,
-    // as twoway's does, and a bare replace beside it is refused too).
-    if `: length local g_replace' {
-        display as error "option replace not allowed"
-        exit 198
-    }
-    // play() last, as twoway plays a recording once the graph is drawn
-    // (WP-32): after every other refusal of the command.
-    if `: length local g_play' _dash_play_check `"`macval(g_play)'"'
-    if `: length local _dash_ignored_acc' {
-        _dash_report_ignored `"`macval(_dash_ignored_acc)'"'
-    }
-
-    // ---- The graph's name, as it will be registered ----
-    // name()'s text may end in ", replace", which tells the registry to
-    // overwrite; it is not part of the name.  The stored graph carries the
-    // name alone, split by the rule _dash_register_graph applies, because
-    // both renderers key every item by the stored name: written as
-    // "g1, replace" it matched nothing layout(), tabs(), link() or exclude()
-    // named (P20-33).  _dash_register_graph is still handed name()'s own
-    // text, below, and decides replace from that text alone.
-    //
-    // name[, replace] is letters, digits, _, blanks and a comma, and a text
-    // holding anything else is no name: it is left whole, for
-    // _dash_register_graph to refuse, and never put on _dash_name_split's
-    // command line, where a macro in it is expanded again and an =exp
-    // evaluated -- name(\`=filewrite(...)') wrote its file (measured
-    // 24sep2026; test_json_escaping.cscript JSE-68).  The KPI registrar
-    // reads name() the same way.
-    local _g_name_text : copy local g_name
-    if `: length local g_name' {
-        mata: st_local("_g_name_ok", strofreal(!ustrregexm(st_local("g_name"), "[^A-Za-z0-9_, \t]")))
-        if `_g_name_ok' {
-            _dash_name_split `"`g_name'"' g_name _g_name_replace
-        }
-    }
+    // ---- saving() as typed, the options not drawn reported, the graph's name (stage, ARCH-2) ----
+    mata: _dash_stg_put("n_segs _gopts_axraw _dash_ignored_acc _seg_* g_name g_play g_replace g_saving")
+    _dash_plot_saving_name
+    mata: _dash_stg_get("_g_name_text g_name g_saving k")
 
     // ---- Assemble graph_options JSON (stage, ARCH-2) ----
     mata: _dash_stg_put("_at_panels _g_xs _g_ys _gk_all _tx_list _ty_cmd plots_json g_*")
