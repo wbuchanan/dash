@@ -10682,6 +10682,120 @@ program define _dash_plot_gopts_json
 end
 
 // ================================================================
+// _dash_plot_graph_checks  -- a stage of _dash_plot (ARCH-2, 25nov2026)
+// ================================================================
+// Merges each option given after the comma into the graph's, after every
+// segment's, then makes the checks of the whole graph: two omit options,
+// maxaxes(), aspectratio() with an overhang, a title with notitling, and
+// axis(#) as twoway checks it.
+// A refusal leaves with its code, as it did inside _dash_plot.  The text below
+// stood there, in this order, unchanged.
+//   takes:  n_segs _gk_all _g_omraw _g_ompt _gopts_axraw _g_xs _g_ys _dash_ignored_acc _g_axraw_* _gafter_* g_*
+//   gives:  _dash_ignored_acc k g_*
+// ================================================================
+program define _dash_plot_graph_checks
+    version 19
+    mata: _dash_stg_get("n_segs _gk_all _g_omraw _g_ompt _gopts_axraw _g_xs _g_ys _dash_ignored_acc _g_axraw_* _gafter_* g_*")
+    // ---- An after-comma option comes after every segment's ----
+    // Merged after the segment loop, as twoway reads it: the last copy of
+    // a rightmost option, so the after-comma one outranks a segment's, and
+    // the copies joined for a merged one.  Only keys the after-comma parse
+    // set are merged, so a graph that names an option only inside a
+    // segment keeps that value.
+    foreach gk of local _gk_all {
+        if `: length local _gafter_`gk'' {
+            mata: _dash_rep_merge_locals(st_local("gk"), "g_`gk'", "_gafter_`gk'", "g_`gk'")
+        }
+    }
+
+    // ---- Two omit options in one command (WP-35 basic:PT-8) ----
+    // twoway refuses omitanymiss, omitallmiss, omitdupmiss and omitnothing
+    // given twice or more anywhere in the command -- one list, two lists,
+    // after the comma -- r(198), "option omitanymissomitallmiss not
+    // allowed", unless every plot is one that takes them (lfit, qfit,
+    // fpfit and their ci forms, scatteri, pci, pcarrowi; measured,
+    // test/fixtures/graph_refusal_truth.json omit.*).
+    mata: st_local("_omp", _dash_omit_pair(st_local("_g_omraw") + " " + st_local("_gopts_axraw"), st_local("_g_ompt")))
+    if `: length local _omp' {
+        mata: _dash_say("err", "option ", st_local("_omp"), " not allowed")
+        exit 198
+    }
+
+    // ---- maxaxes() as twoway checks it (WP-35 GW-3) ----
+    // The last maxaxes() of the command: one that is no integer is refused,
+    // r(198); a yaxis() or xaxis() number above it, in any list, r(125),
+    // the layers in order and xaxis() before yaxis() in one; any integer is
+    // taken, and not named, when no axis given is above it (measured,
+    // graph_refusal_truth.json maxaxes.*).
+    mata: st_local("_mxa", _dash_maxaxes_val(st_local("_g_omraw") + " " + st_local("_gopts_axraw"), "maxaxes"))
+    if `: length local _mxa' {
+        mata: st_local("_mxok", strofreal(ustrregexm(st_local("_mxa"), "^[+-]?[0-9]+$")))
+        if !`_mxok' {
+            display as error "option maxaxes() not allowed"
+            exit 198
+        }
+        forvalues k = 1/`n_segs' {
+            foreach _mxw in xaxis yaxis {
+                mata: st_local("_mxn", _dash_maxaxes_val(st_local("_g_axraw_`k'"), "`_mxw'"))
+                mata: st_local("_mxhi", st_local("_mxn") == "" ? "." : strofreal(max(strtoreal(tokens(st_local("_mxn"))))))
+                if `_mxhi' < . & `_mxhi' > `_mxa' {
+                    display as error "`_mxw'() invalid -- invalid numlist has elements outside of allowed range"
+                    exit 125
+                }
+            }
+        }
+        mata: st_local("_dash_ignored_acc", _dash_maxaxes_val(st_local("_dash_ignored_acc"), "drop"))
+    }
+
+    // ---- aspectratio() with an overhang (WP-35 GW-2) ----
+    // twoway refuses aspectratio() with xoverhangs or yoverhangs wherever
+    // each is given, r(198) (twowaygraph_g.class; graph_refusal_truth.json
+    // asp.*).
+    if `: length local g_aspectratio' & (`: length local g_xoverhangs' | `: length local g_yoverhangs') {
+        display as error "may not combine option aspectratio() with xoverhangs or yoverhangs"
+        exit 198
+    }
+
+    // ---- A title with notitling (WP-35 sil:SD-8) ----
+    // twoway fails, r(4018), on notitling with title(), subtitle(), note()
+    // or caption() anywhere in the command, naming the first of note,
+    // caption, subtitle, title given and its text before its comma as
+    // typed (twowaygraph_g.class; graph_refusal_truth.json notitling.*).
+    // The text is the user's: read by value and cut to 200 characters.
+    mata: st_local("_ntl", strofreal(anyof(_dash_opt_tokens(st_local("_g_omraw") + " " + st_local("_gopts_axraw")), "notitling")))
+    if `_ntl' {
+        foreach _ntk in note caption subtitle title {
+            if !`: length local g_`_ntk'' continue
+            mata: _dash_comma_pos(st_local("g_`_ntk'"), "_ntc")
+            mata: st_local("_ntx", usubstr(strtrim(`_ntc' ? substr(st_local("g_`_ntk'"), 1, `_ntc' - 1) : st_local("g_`_ntk'")), 1, 200))
+            mata: _dash_say("err", "`_ntk'.edit , mtextq(" + char(96) + char(34), st_local("_ntx"), char(34) + char(39) + ") : class type not found")
+            exit 4018
+        }
+    }
+
+    // ---- axis(#) as twoway checks it (WP-29 P0.5) ----
+    // twoway's ParseAndLogAxes refuses an axis option whose axis(#) names
+    // an axis no layer is drawn on, an axis() in capitals or given twice,
+    // and a second comma, r(198), side by side, family by family, the
+    // segments before the options after the comma.  The options after the
+    // comma are read last, as segment n_segs+1.
+    mata: _dash_axreq_add(st_local("_gopts_axraw"), `n_segs' + 1)
+    // graphregion() then plotregion() before legend() and the axes, as
+    // twoway parses them (WP-30 P1.20a).
+    _dash_subopt_check region
+    _dash_subopt_check legend
+    mata: st_local("_axrc", strofreal(_dash_axreq_check(st_local("_g_ys"), st_local("_g_xs"))))
+    // A line's positions go to Stata's own numlist, one copy at a time, in
+    // twoway's order (WP-30 P1.21a): -1 hands one back in _ln_text/_ln_row.
+    while `_axrc' == -1 {
+        _dash_line_check `_ln_row' `"`macval(_ln_text)'"'
+        mata: st_local("_axrc", strofreal(_dash_axreq_check(st_local("_g_ys"), st_local("_g_xs"))))
+    }
+    if `_axrc' exit `_axrc'
+    mata: _dash_stg_put("_dash_ignored_acc k g_*")
+end
+
+// ================================================================
 // _dash_plot  — parse and route a plot definition (0.1.0)
 // ================================================================
 program define _dash_plot
@@ -11164,102 +11278,11 @@ program define _dash_plot
 
     macro drop dash__gq_if dash__gq_in dash__g_by
 
-    // ---- An after-comma option comes after every segment's ----
-    // Merged after the segment loop, as twoway reads it: the last copy of
-    // a rightmost option, so the after-comma one outranks a segment's, and
-    // the copies joined for a merged one.  Only keys the after-comma parse
-    // set are merged, so a graph that names an option only inside a
-    // segment keeps that value.
-    foreach gk of local _gk_all {
-        if `: length local _gafter_`gk'' {
-            mata: _dash_rep_merge_locals(st_local("gk"), "g_`gk'", "_gafter_`gk'", "g_`gk'")
-        }
-    }
+    // ---- The options after the comma merged in, and the checks of the whole graph (stage, ARCH-2) ----
+    mata: _dash_stg_put("n_segs _gk_all _g_omraw _g_ompt _gopts_axraw _g_xs _g_ys _dash_ignored_acc _g_axraw_* _gafter_* g_*")
+    _dash_plot_graph_checks
+    mata: _dash_stg_get("_dash_ignored_acc k g_*")
 
-    // ---- Two omit options in one command (WP-35 basic:PT-8) ----
-    // twoway refuses omitanymiss, omitallmiss, omitdupmiss and omitnothing
-    // given twice or more anywhere in the command -- one list, two lists,
-    // after the comma -- r(198), "option omitanymissomitallmiss not
-    // allowed", unless every plot is one that takes them (lfit, qfit,
-    // fpfit and their ci forms, scatteri, pci, pcarrowi; measured,
-    // test/fixtures/graph_refusal_truth.json omit.*).
-    mata: st_local("_omp", _dash_omit_pair(st_local("_g_omraw") + " " + st_local("_gopts_axraw"), st_local("_g_ompt")))
-    if `: length local _omp' {
-        mata: _dash_say("err", "option ", st_local("_omp"), " not allowed")
-        exit 198
-    }
-
-    // ---- maxaxes() as twoway checks it (WP-35 GW-3) ----
-    // The last maxaxes() of the command: one that is no integer is refused,
-    // r(198); a yaxis() or xaxis() number above it, in any list, r(125),
-    // the layers in order and xaxis() before yaxis() in one; any integer is
-    // taken, and not named, when no axis given is above it (measured,
-    // graph_refusal_truth.json maxaxes.*).
-    mata: st_local("_mxa", _dash_maxaxes_val(st_local("_g_omraw") + " " + st_local("_gopts_axraw"), "maxaxes"))
-    if `: length local _mxa' {
-        mata: st_local("_mxok", strofreal(ustrregexm(st_local("_mxa"), "^[+-]?[0-9]+$")))
-        if !`_mxok' {
-            display as error "option maxaxes() not allowed"
-            exit 198
-        }
-        forvalues k = 1/`n_segs' {
-            foreach _mxw in xaxis yaxis {
-                mata: st_local("_mxn", _dash_maxaxes_val(st_local("_g_axraw_`k'"), "`_mxw'"))
-                mata: st_local("_mxhi", st_local("_mxn") == "" ? "." : strofreal(max(strtoreal(tokens(st_local("_mxn"))))))
-                if `_mxhi' < . & `_mxhi' > `_mxa' {
-                    display as error "`_mxw'() invalid -- invalid numlist has elements outside of allowed range"
-                    exit 125
-                }
-            }
-        }
-        mata: st_local("_dash_ignored_acc", _dash_maxaxes_val(st_local("_dash_ignored_acc"), "drop"))
-    }
-
-    // ---- aspectratio() with an overhang (WP-35 GW-2) ----
-    // twoway refuses aspectratio() with xoverhangs or yoverhangs wherever
-    // each is given, r(198) (twowaygraph_g.class; graph_refusal_truth.json
-    // asp.*).
-    if `: length local g_aspectratio' & (`: length local g_xoverhangs' | `: length local g_yoverhangs') {
-        display as error "may not combine option aspectratio() with xoverhangs or yoverhangs"
-        exit 198
-    }
-
-    // ---- A title with notitling (WP-35 sil:SD-8) ----
-    // twoway fails, r(4018), on notitling with title(), subtitle(), note()
-    // or caption() anywhere in the command, naming the first of note,
-    // caption, subtitle, title given and its text before its comma as
-    // typed (twowaygraph_g.class; graph_refusal_truth.json notitling.*).
-    // The text is the user's: read by value and cut to 200 characters.
-    mata: st_local("_ntl", strofreal(anyof(_dash_opt_tokens(st_local("_g_omraw") + " " + st_local("_gopts_axraw")), "notitling")))
-    if `_ntl' {
-        foreach _ntk in note caption subtitle title {
-            if !`: length local g_`_ntk'' continue
-            mata: _dash_comma_pos(st_local("g_`_ntk'"), "_ntc")
-            mata: st_local("_ntx", usubstr(strtrim(`_ntc' ? substr(st_local("g_`_ntk'"), 1, `_ntc' - 1) : st_local("g_`_ntk'")), 1, 200))
-            mata: _dash_say("err", "`_ntk'.edit , mtextq(" + char(96) + char(34), st_local("_ntx"), char(34) + char(39) + ") : class type not found")
-            exit 4018
-        }
-    }
-
-    // ---- axis(#) as twoway checks it (WP-29 P0.5) ----
-    // twoway's ParseAndLogAxes refuses an axis option whose axis(#) names
-    // an axis no layer is drawn on, an axis() in capitals or given twice,
-    // and a second comma, r(198), side by side, family by family, the
-    // segments before the options after the comma.  The options after the
-    // comma are read last, as segment n_segs+1.
-    mata: _dash_axreq_add(st_local("_gopts_axraw"), `n_segs' + 1)
-    // graphregion() then plotregion() before legend() and the axes, as
-    // twoway parses them (WP-30 P1.20a).
-    _dash_subopt_check region
-    _dash_subopt_check legend
-    mata: st_local("_axrc", strofreal(_dash_axreq_check(st_local("_g_ys"), st_local("_g_xs"))))
-    // A line's positions go to Stata's own numlist, one copy at a time, in
-    // twoway's order (WP-30 P1.21a): -1 hands one back in _ln_text/_ln_row.
-    while `_axrc' == -1 {
-        _dash_line_check `_ln_row' `"`macval(_ln_text)'"'
-        mata: st_local("_axrc", strofreal(_dash_axreq_check(st_local("_g_ys"), st_local("_g_xs"))))
-    }
-    if `_axrc' exit `_axrc'
     // ---- The checks of the axis options: none without a plot, the lines,
     // the table, the label forms (stage, ARCH-2) ----
     mata: _dash_stg_put("n_segs _g_cvn _g_cvupl g_*")

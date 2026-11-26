@@ -151,11 +151,12 @@ def covered(name, declared):
     return any(fnmatch.fnmatchcase(name, d) for d in declared)
 
 
-def local_events(lines, c_locals=None):
+def local_events(lines, c_locals=None, mata=None):
     """What each code line of *lines* does to locals, in order:
     ``[(line index, reads, sets)]``.  A name built at run time is given as
     its fixed start and ``*`` (``g_*`` for ``g_`k'``).  *c_locals* maps a
-    program to the locals it sets in its caller."""
+    program to the locals it sets in its caller, *mata* (``mata_sets``)
+    a Mata function to those it sets in the program that calls it."""
     out = []
     for i, line in enumerate(lines):
         t = line.strip()
@@ -190,6 +191,14 @@ def local_events(lines, c_locals=None):
                 sets |= _bare_words(line)
         # A run-time name in Mata is read and may be set: both.
         reads |= dyn
+        if mata and "mata:" in line:
+            for fn in _MATA_CALL.findall(line):
+                named = mata.get(fn, set())
+                sets |= named - {NAMED_BY_CALLER}
+                if NAMED_BY_CALLER in named:
+                    given = _mata_named(line)
+                    sets |= given
+                    reads |= {g for g in given if g.endswith("*")}
         # One Mata line may set a local and then read it: not a read of
         # what came before the line.
         for name in list(reads & sets):
@@ -221,6 +230,47 @@ def c_locals(ado):
     return out
 
 
+_MATA_FN = re.compile(r"^(?:[A-Za-z]\w*[ \t]+)+(_dash_\w+)\(", re.M)
+
+
+def mata_sets(mata):
+    """``{Mata function: the locals it sets in the program that calls it}``:
+    the fixed names of its own ``st_local("name", ...)`` calls, and
+    ``NAMED_BY_CALLER`` when it sets a local whose name is an argument
+    (``st_local(name, ...)``).  Read from the library's source."""
+    out = {}
+    heads = list(_MATA_FN.finditer(mata))
+    for k, m in enumerate(heads):
+        end = heads[k + 1].start() if k + 1 < len(heads) else len(mata)
+        body = mata[m.end():end]
+        stop = body.find("\n}\n")
+        body = body if stop < 0 else body[:stop]
+        names = set(re.findall(r'st_local\("(\w+)"\s*,', body))
+        if re.search(r"st_local\(\s*[A-Za-z_]\w*\s*(?:\[[^\]]*\])?\s*,", body):
+            names.add(NAMED_BY_CALLER)
+        out.setdefault(m.group(1), set()).update(names)
+    return out
+
+
+_MATA_CALL = re.compile(r"\b(_dash_\w+)\(")
+_MATA_NAME_ARG = re.compile(r'"(\w+)(`\w+\')?"')
+
+
+def _mata_named(line):
+    """The locals a Mata call on *line* may set because it is given their
+    names as text: ``"_ntc"`` gives ``_ntc``, ``"g_`gk'"`` the family
+    ``g_*``.  Texts inside st_local() and st_global() are not names
+    handed over."""
+    text = re.sub(r"st_(?:local|global|strscalar)\([^()]*\)", " ", line)
+    out = set()
+    for word, macro in _MATA_NAME_ARG.findall(text):
+        if macro:
+            out.add(word + "*")
+        elif word.startswith("_"):
+            out.add(word)
+    return out
+
+
 def _bare_words(call_line):
     """The plain words a call passes outside any quotes: the local names
     it may be giving the program to set."""
@@ -229,11 +279,11 @@ def _bare_words(call_line):
     return {w for w in words if _BARE.match(w)}
 
 
-def undeclared_reads(body, takes, c_local_map=None):
+def undeclared_reads(body, takes, c_local_map=None, mata=None):
     """The locals a stage reads before it sets them that *takes* does not
     cover, sorted."""
     seen, bad = set(), set()
-    for _i, reads, sets in local_events(body, c_local_map):
+    for _i, reads, sets in local_events(body, c_local_map, mata):
         for name in reads:
             if name in seen or covered(name, takes):
                 continue
@@ -248,18 +298,18 @@ def undeclared_reads(body, takes, c_local_map=None):
     return sorted(bad)
 
 
-def undeclared_gives(body, gives, later, c_local_map=None):
+def undeclared_gives(body, gives, later, c_local_map=None, mata=None):
     """The locals a stage sets that the lines *later* (the caller's, after
     the call) read and *gives* does not cover, sorted."""
     made = set()
-    for _i, _reads, sets in local_events(body, c_local_map):
+    for _i, _reads, sets in local_events(body, c_local_map, mata):
         made |= sets
     read_later = set()
     for line in later:
         m = _STG.match(line)
         if m and m.group(1) == "put":
             read_later |= set(m.group(2).split())
-    for _i, reads, _sets in local_events(later, c_local_map):
+    for _i, reads, _sets in local_events(later, c_local_map, mata):
         read_later |= reads
     bad = set()
     for name in made:

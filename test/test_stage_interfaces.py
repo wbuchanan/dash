@@ -16,6 +16,9 @@ with open(_ADO_PATH, encoding="utf-8") as _fh:
 _STAGES = ado_reads.stages(_ADO)
 _PROGRAMS = ado_reads.programs(_ADO)
 _C_LOCALS = ado_reads.c_locals(_ADO)
+with open(os.path.join(os.path.dirname(_ADO_PATH), "dash_parse.mata"),
+          encoding="utf-8") as _fh:
+    _MATA_SETS = ado_reads.mata_sets(_fh.read())
 
 #: Locals a stage reads before setting them that are not its inputs, each
 #: with the reason: ``{stage: {name: why}}``.
@@ -43,7 +46,7 @@ def test_each_call_hands_over_the_stages_own_lists(stage):
 def test_a_stage_reads_only_what_it_takes_or_sets(stage):
     takes, _gives = _STAGES[stage]
     bad = [n for n in ado_reads.undeclared_reads(
-               _PROGRAMS[stage], takes, _C_LOCALS)
+               _PROGRAMS[stage], takes, _C_LOCALS, _MATA_SETS)
            if n not in READS_ALLOWED.get(stage, {})]
     assert not bad, "%s reads %s and does not take them" % (stage, bad)
 
@@ -54,7 +57,7 @@ def test_a_stage_gives_what_its_caller_reads_afterwards(stage):
     for caller, i, _put, _got in ado_reads.stage_calls(_ADO, stage):
         later = _PROGRAMS[caller][i + 2:]
         bad = [n for n in ado_reads.undeclared_gives(
-                   _PROGRAMS[stage], gives, later, _C_LOCALS)
+                   _PROGRAMS[stage], gives, later, _C_LOCALS, _MATA_SETS)
                if n not in GIVES_ALLOWED.get(stage, {})]
         assert not bad, "%s sets %s, which %s reads afterwards" % (
             stage, bad, caller)

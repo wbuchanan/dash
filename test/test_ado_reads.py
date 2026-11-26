@@ -189,3 +189,52 @@ def test_undeclared_gives_finds_what_the_caller_reads_afterwards():
         p["_stage_one"], ["out", "g_*"], later, cl) == ["helped", "seen"]
     assert ado_reads.undeclared_gives(
         p["_stage_one"], ["out", "g_*", "helped", "seen"], later, cl) == []
+
+
+# ---- Mata functions that set locals in the program that calls them ----
+
+_MATA = '''
+real scalar _dash_fixed(string scalar text)
+{
+    st_local("_row", "1")
+    st_local("_text", text)
+    return(-1)
+}
+
+void _dash_into(string scalar text, string scalar name)
+{
+    st_local(name, text)
+}
+
+string scalar _dash_pure(string scalar a)
+{
+    return(st_local("a") + a)
+}
+'''
+
+
+def test_mata_sets_reads_the_library():
+    m = ado_reads.mata_sets(_MATA)
+    assert m["_dash_fixed"] == {"_row", "_text"}
+    assert m["_dash_into"] == {ado_reads.NAMED_BY_CALLER}
+    assert m["_dash_pure"] == set()
+
+
+def test_mata_named_reads_the_names_handed_as_text():
+    assert ado_reads._mata_named(
+        'mata: _dash_into(st_local("g_x"), "_ntc")') == {"_ntc"}
+    assert ado_reads._mata_named(
+        """mata: _dash_merge(st_local("gk"), "g_`gk'", "_gafter_`gk'")"""
+    ) == {"g_*", "_gafter_*"}
+    assert ado_reads._mata_named('mata: _dash_say("err", "option ")') == set()
+
+
+def test_local_events_follows_a_mata_function():
+    m = ado_reads.mata_sets(_MATA)
+    lines = ['    mata: st_local("rc", strofreal(_dash_fixed(st_local("t"))))',
+             '    mata: _dash_into(st_local("t"), "_got")',
+             """    mata: _dash_into(st_local("t"), "g_`k'")"""]
+    ev = ado_reads.local_events(lines, None, m)
+    assert ev[0][2] == {"rc", "_row", "_text"}
+    assert ev[1][2] == {"_got"}
+    assert "g_*" in ev[2][2] and "g_*" in ev[2][1]
