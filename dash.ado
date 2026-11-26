@@ -16714,6 +16714,109 @@ program define _dash_spec_items_json
 end
 
 // ================================================================
+// _dash_spec_master_json  -- a stage of _dash_prepare_spec (ARCH-2, 26nov2026)
+// ================================================================
+// Writes the page's spec as one JSON text: the graphs, KPIs and images,
+// and the build's options, each of the user's strings escaped.
+// A refusal leaves with its code, as it did inside _dash_prepare_spec.  The text below
+// stood there, in this order, unchanged.
+//   takes:  _dash_bcal_json _dash_brush_json _dash_fcols_map _dash_fmt_json _dash_fr_multi _dash_lim_json _dash_rp _dash_st_json _ds_json _dts_json csv filter filterposition graphs_json images_json kpis_json layout link n_images registry scheme subtitle tabs theme title
+//   gives:  master_json
+// ================================================================
+program define _dash_spec_master_json
+    version 19
+    mata: _dash_stg_get("_dash_bcal_json _dash_brush_json _dash_fcols_map _dash_fmt_json _dash_fr_multi _dash_lim_json _dash_rp _dash_st_json _ds_json _dts_json csv filter filterposition graphs_json images_json kpis_json layout link n_images registry scheme subtitle tabs theme title")
+    // The key only when an image is registered: a dashboard with none is
+    // unchanged byte for byte.
+    local _im_part ""
+    if `n_images' > 0 local _im_part `","images":[`images_json']"'
+
+    // JSON-escape it, like every other string that goes into master_json.
+    // It did not used to be: filter(weight, type(range) label("Curb weight"))
+    // put bare double quotes straight into the document and broke it, which
+    // is why label() could not be used even once the renderer learned to
+    // parse it.
+    local filter_json ""
+    // `: length local' rather than a comparison: the value contains the
+    // user's label("...") text, and expanding it inside an expression is the
+    // hazard this file has already been bitten by twice.
+    //
+    // The user's text reaches _dash_json_str through macval(), here and
+    // below: expanded plainly, the command line read it again for macros,
+    // so a title holding $m or `=1+1' reached the page expanded and a
+    // `=filewrite(...)' in one ran (measured 24sep2026;
+    // test_json_escaping.cscript JSE-58).  layout(), link() and
+    // filterposition() are proven to hold neither before this point, and
+    // theme() to be one of its six names.
+    // In a block, as the one-line `if exp command' expands its command a
+    // second time (see _dash_kpi's fmt()).
+    local _flen : length local filter
+    if `_flen' > 0 {
+        _dash_json_str `"`macval(filter)'"' filter_json
+    }
+
+    // Escape build-level title and subtitle for JSON safety
+    _dash_json_str `"`macval(title)'"'    _title_esc
+    _dash_json_str `"`macval(subtitle)'"' _subtitle_esc
+    // Escape tabs string for JSON embedding
+    _dash_json_str `"`macval(tabs)'"' _tabs_esc
+    // Carry the session confidence level so the renderer does not have to
+    // assume 95.  A per-plot level() overrides it.
+    local _dash_lvl = c(level)
+    // c(dp) before the font query: read inside it, it gave "period"
+    // under set dp comma (measured 16oct2026).
+    local _dash_dp = c(dp)
+    _dash_graph_set_fonts _dash_gsf
+    // The session's own scheme.  A Stata user has already chosen how their
+    // graphs should look; without this dash was the one command in the
+    // session that ignored it.  An explicit scheme() or theme() still wins --
+    // the renderer applies them in that order.
+    local _dash_sess_scheme = c(scheme)
+    // scheme() may be a .scheme file of the working directory, whose name
+    // is the user's text: through macval() as well (JSE-58).
+    _dash_json_str `"`macval(scheme)'"'    _scheme_esc
+    _dash_json_str `"`_dash_sess_scheme'"' _sess_scheme_esc
+    _dash_scheme_dirs
+    // theme() was the one user string on the master-spec line that went in
+    // raw while every other went through _dash_json_str.  Measured:
+    // theme("C:\temp\x"), theme("a\q"), theme("a\") and a theme()
+    // containing a double quote each gave r(7102) and a Python
+    // JSONDecodeError traceback, with no message from dash; theme("a\b")
+    // gave rc 0 and silently delivered a BACKSPACE, because \b happens to
+    // be a valid JSON escape.  The same values in scheme() were all fine.
+    _dash_json_str `"`theme'"'             _theme_esc
+    // layout() went in raw too, on the belief that its check had refused
+    // any such value.  The check reads only the START of the value (bs...,
+    // or name:r,c...), so layout("bs\") passed it and its backslash escaped
+    // the closing quote of the JSON string: measured 23sep2026, r(7102) and
+    // a JSONDecodeError traceback (P20-17).  link() and filterposition()
+    // are proven to be registry names and top or left before this line,
+    // and are escaped all the same, so no value on it goes in raw.
+    _dash_json_str `"`layout'"'            _layout_esc
+    _dash_json_str `"`link'"'              _link_esc
+    _dash_json_str `"`filterposition'"'    _fpos_esc
+    // csv (WP-21): offer a download of the rows the filters leave.  Opt-in,
+    // because it hands any viewer every row of every variable the dashboard
+    // uses -- a served dashboard otherwise sends the browser only what it
+    // plots.  A flag, so only "1" or "0" reaches the spec.
+    local _csv_flag = cond("`csv'" != "", "1", "0")
+    // The final } is written by _dash_fn_spec_tail, after the function
+    // points (WP-29 P0.6).
+    // WP-31 D15: Stata's own #N ticks, when the export asked for any.
+    local _dash_st_bo ""
+    if `: length local _dash_st_json' local _dash_st_bo `","stata_ticks":`_dash_st_json'"'
+    // The split columns' map (WP-33 33-07): only when a variable was split.
+    local _dash_fcols_bo ""
+    if `"`macval(_dash_fcols_map)'"' != "{}" local _dash_fcols_bo `","frame_cols":`macval(_dash_fcols_map)'"'
+    if `_dash_fr_multi' {
+        mata: _dash_frame_set("")
+        mata: _dash_frame_set_all(0)
+    }
+    local master_json `"{"graphs":[`graphs_json'],"kpis":[`kpis_json']`_im_part',"_dash_prefix":"`_dash_rp'","build_options":{"layout":"`_layout_esc'","link":"`_link_esc'","filter":"`filter_json'","theme":"`_theme_esc'","scheme":"`_scheme_esc'","session_scheme":"`_sess_scheme_esc'","scheme_dirs":`macval(_dash_sdirs)',"title":"`_title_esc'","subtitle":"`_subtitle_esc'","registry":"`registry'","tabs":"`_tabs_esc'","filter_position":"`_fpos_esc'","csv":"`_csv_flag'","level":"`_dash_lvl'","dp":"`_dash_dp'","adoarchive":"`c(adoarchive)'"`_dash_gsf',"formats":`_dash_fmt_json'`_dash_st_bo'`_dash_bcal_json',"limits":`_dash_lim_json'`_ds_json'`macval(_dts_json)'`_dash_fcols_bo'`_dash_brush_json'}"'
+    mata: _dash_stg_put("master_json")
+end
+
+// ================================================================
 // _dash_build  — build dashboard
 // ================================================================
 // ================================================================
@@ -17197,93 +17300,10 @@ program define _dash_prepare_spec, rclass
     _dash_spec_items_json
     mata: _dash_stg_get("_fp_names graphs_json images_json kpis_json n_graphs n_images n_kpis")
 
-    // The key only when an image is registered: a dashboard with none is
-    // unchanged byte for byte.
-    local _im_part ""
-    if `n_images' > 0 local _im_part `","images":[`images_json']"'
-
-    // JSON-escape it, like every other string that goes into master_json.
-    // It did not used to be: filter(weight, type(range) label("Curb weight"))
-    // put bare double quotes straight into the document and broke it, which
-    // is why label() could not be used even once the renderer learned to
-    // parse it.
-    local filter_json ""
-    // `: length local' rather than a comparison: the value contains the
-    // user's label("...") text, and expanding it inside an expression is the
-    // hazard this file has already been bitten by twice.
-    //
-    // The user's text reaches _dash_json_str through macval(), here and
-    // below: expanded plainly, the command line read it again for macros,
-    // so a title holding $m or `=1+1' reached the page expanded and a
-    // `=filewrite(...)' in one ran (measured 24sep2026;
-    // test_json_escaping.cscript JSE-58).  layout(), link() and
-    // filterposition() are proven to hold neither before this point, and
-    // theme() to be one of its six names.
-    // In a block, as the one-line `if exp command' expands its command a
-    // second time (see _dash_kpi's fmt()).
-    local _flen : length local filter
-    if `_flen' > 0 {
-        _dash_json_str `"`macval(filter)'"' filter_json
-    }
-
-    // Escape build-level title and subtitle for JSON safety
-    _dash_json_str `"`macval(title)'"'    _title_esc
-    _dash_json_str `"`macval(subtitle)'"' _subtitle_esc
-    // Escape tabs string for JSON embedding
-    _dash_json_str `"`macval(tabs)'"' _tabs_esc
-    // Carry the session confidence level so the renderer does not have to
-    // assume 95.  A per-plot level() overrides it.
-    local _dash_lvl = c(level)
-    // c(dp) before the font query: read inside it, it gave "period"
-    // under set dp comma (measured 16oct2026).
-    local _dash_dp = c(dp)
-    _dash_graph_set_fonts _dash_gsf
-    // The session's own scheme.  A Stata user has already chosen how their
-    // graphs should look; without this dash was the one command in the
-    // session that ignored it.  An explicit scheme() or theme() still wins --
-    // the renderer applies them in that order.
-    local _dash_sess_scheme = c(scheme)
-    // scheme() may be a .scheme file of the working directory, whose name
-    // is the user's text: through macval() as well (JSE-58).
-    _dash_json_str `"`macval(scheme)'"'    _scheme_esc
-    _dash_json_str `"`_dash_sess_scheme'"' _sess_scheme_esc
-    _dash_scheme_dirs
-    // theme() was the one user string on the master-spec line that went in
-    // raw while every other went through _dash_json_str.  Measured:
-    // theme("C:\temp\x"), theme("a\q"), theme("a\") and a theme()
-    // containing a double quote each gave r(7102) and a Python
-    // JSONDecodeError traceback, with no message from dash; theme("a\b")
-    // gave rc 0 and silently delivered a BACKSPACE, because \b happens to
-    // be a valid JSON escape.  The same values in scheme() were all fine.
-    _dash_json_str `"`theme'"'             _theme_esc
-    // layout() went in raw too, on the belief that its check had refused
-    // any such value.  The check reads only the START of the value (bs...,
-    // or name:r,c...), so layout("bs\") passed it and its backslash escaped
-    // the closing quote of the JSON string: measured 23sep2026, r(7102) and
-    // a JSONDecodeError traceback (P20-17).  link() and filterposition()
-    // are proven to be registry names and top or left before this line,
-    // and are escaped all the same, so no value on it goes in raw.
-    _dash_json_str `"`layout'"'            _layout_esc
-    _dash_json_str `"`link'"'              _link_esc
-    _dash_json_str `"`filterposition'"'    _fpos_esc
-    // csv (WP-21): offer a download of the rows the filters leave.  Opt-in,
-    // because it hands any viewer every row of every variable the dashboard
-    // uses -- a served dashboard otherwise sends the browser only what it
-    // plots.  A flag, so only "1" or "0" reaches the spec.
-    local _csv_flag = cond("`csv'" != "", "1", "0")
-    // The final } is written by _dash_fn_spec_tail, after the function
-    // points (WP-29 P0.6).
-    // WP-31 D15: Stata's own #N ticks, when the export asked for any.
-    local _dash_st_bo ""
-    if `: length local _dash_st_json' local _dash_st_bo `","stata_ticks":`_dash_st_json'"'
-    // The split columns' map (WP-33 33-07): only when a variable was split.
-    local _dash_fcols_bo ""
-    if `"`macval(_dash_fcols_map)'"' != "{}" local _dash_fcols_bo `","frame_cols":`macval(_dash_fcols_map)'"'
-    if `_dash_fr_multi' {
-        mata: _dash_frame_set("")
-        mata: _dash_frame_set_all(0)
-    }
-    local master_json `"{"graphs":[`graphs_json'],"kpis":[`kpis_json']`_im_part',"_dash_prefix":"`_dash_rp'","build_options":{"layout":"`_layout_esc'","link":"`_link_esc'","filter":"`filter_json'","theme":"`_theme_esc'","scheme":"`_scheme_esc'","session_scheme":"`_sess_scheme_esc'","scheme_dirs":`macval(_dash_sdirs)',"title":"`_title_esc'","subtitle":"`_subtitle_esc'","registry":"`registry'","tabs":"`_tabs_esc'","filter_position":"`_fpos_esc'","csv":"`_csv_flag'","level":"`_dash_lvl'","dp":"`_dash_dp'","adoarchive":"`c(adoarchive)'"`_dash_gsf',"formats":`_dash_fmt_json'`_dash_st_bo'`_dash_bcal_json',"limits":`_dash_lim_json'`_ds_json'`macval(_dts_json)'`_dash_fcols_bo'`_dash_brush_json'}"'
+    // ---- The page's spec: the items and the build's options, escaped (stage, ARCH-2) ----
+    mata: _dash_stg_put("_dash_bcal_json _dash_brush_json _dash_fcols_map _dash_fmt_json _dash_fr_multi _dash_lim_json _dash_rp _dash_st_json _ds_json _dts_json csv filter filterposition graphs_json images_json kpis_json layout link n_images registry scheme subtitle tabs theme title")
+    _dash_spec_master_json
+    mata: _dash_stg_get("master_json")
 
     // Written from Python, 0600 and never through a link (WP-29 P0.12b;
     // see _dash_render_immediate's spec writer).  Callers hand the path:

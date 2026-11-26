@@ -1207,8 +1207,11 @@ class TestUserTextIsEchoedAsText:
                            ("subtitle", "_subtitle_esc"),
                            ("tabs", "_tabs_esc")):
             assert f'"{key}":"`{local}\'"' in line, key
-        body = ado[ado.index("program define _dash_prepare_spec"):]
+        # The spec's text is written by a stage of _dash_prepare_spec
+        # (_dash_spec_master_json; ARCH-2).
+        body = ado[ado.index("program define _dash_spec_master_json"):]
         body = body[:body.index("\nend\n")]
+        assert "\n    _dash_spec_master_json\n" in ado
         for raw, local in (("layout", "_layout_esc"), ("link", "_link_esc"),
                            ("filterposition", "_fpos_esc")):
             assert (f"_dash_json_str `\"`{raw}\'\"\'" in body
