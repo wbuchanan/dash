@@ -4778,6 +4778,158 @@ program define _dash_vv_vars
     mata: _dash_stg_put("norm")
 end
 
+// ================================================================
+// _dash_vv_scheme_format  -- a stage of _dash_validate_value (ARCH-2, 26nov2026)
+// ================================================================
+// The value of scheme() and theme(), found among the schemes Stata and
+// dash know, and a display format, which Stata must accept and the page
+// must be able to write.
+// A refusal leaves with its code, as it did inside
+// _dash_validate_value.  The branches below stood there, in this order;
+// only the first head lost its "else".
+//   takes:  T V bad extra hit kind norm ok opt p1 prefix tv value
+//   gives:  bad extra norm
+// ================================================================
+program define _dash_vv_scheme_format
+    version 19
+    mata: _dash_stg_get("T V bad extra hit kind norm ok opt p1 prefix tv value")
+    if "`kind'" == "scheme" {
+        // WP-17, WP-30 P1.25b: a shipped translation or a theme alias, by
+        // name and case-insensitively (a shipped name with or without the
+        // .scheme extension), or a scheme Stata finds as twoway finds it:
+        // findfile scheme-NAME.scheme, then findfile NAME.scheme, along the
+        // ado-path (BASE/s/scheme.class:172-173) -- the lookup
+        // dash_render.py's SchemeParser makes, so a name that passes here
+        // resolves there.  A scheme is named, never given as a path: a name
+        // holding a blank, a control character, a slash or backslash, a
+        // colon, `..', a quote, a backtick or a dollar sign, or longer than
+        // 87 characters, is refused before any file is looked for (M7,
+        // P1.25.4), read from the scalar T and never from a macro-expanded
+        // value; the renderer applies the same rule and its containment,
+        // regular-file and size guards again.  A dash- name is the user's
+        // own file in the working directory only.  The value goes through
+        // as written: the renderer lower-cases shipped names itself.
+        _dash_shipped_schemes
+        tempname L B
+        scalar `L' = lower(scalar(`T'))
+        // A shipped name written WITH the extension -- scheme(s2color.scheme),
+        // in any case -- is the shipped scheme.  The extension is dropped
+        // for the list test only: a theme is not a file and takes no
+        // extension.  Read through the string scalars T, L (lower case) and
+        // B (without .scheme).
+        scalar `B' = scalar(`L')
+        if substr(scalar(`L'), -7, .) == ".scheme" {
+            scalar `B' = substr(scalar(`L'), 1, strlen(scalar(`L')) - 7)
+        }
+        local hit = 0
+        foreach c of local _dash_schemes {
+            if scalar(`B') == "`c'" local hit = 1
+        }
+        foreach c of local _dash_themes {
+            if scalar(`L') == "`c'" local hit = 1
+        }
+        local named = 1
+        if !`hit' & scalar(`T') != "" {
+            local named = !ustrregexm(scalar(`T'), "[\s\p{Cc}]") & ///
+                          !strpos(scalar(`T'), "/") & ///
+                          !strpos(scalar(`T'), char(92)) & ///
+                          !strpos(scalar(`T'), ":") & ///
+                          !strpos(scalar(`T'), "..") & ///
+                          !strpos(scalar(`T'), char(34)) & ///
+                          !strpos(scalar(`T'), char(96)) & ///
+                          !strpos(scalar(`T'), char(36)) & ///
+                          ustrlen(scalar(`T')) <= 87
+            if `named' {
+                if substr(scalar(`L'), 1, 5) == "dash-" {
+                    if substr(scalar(`L'), -7, .) == ".scheme" {
+                        capture confirm file `"`macval(tv)'"'
+                    }
+                    else {
+                        capture confirm file `"`macval(tv)'.scheme"'
+                    }
+                }
+                else if substr(scalar(`L'), -7, .) == ".scheme" {
+                    capture findfile `"`macval(tv)'"'
+                }
+                else {
+                    capture findfile `"scheme-`macval(tv)'.scheme"'
+                    if _rc {
+                        capture findfile `"`macval(tv)'.scheme"'
+                    }
+                }
+                if !_rc local hit = 1
+                // S3 batches 6 and 8 (D80): a found file of yours that
+                // twoway refuses is refused in its notes, "option
+                // seriesid() not allowed", r(198) (_dash_scheme_check;
+                // marker_fidelity_truth.json K01-K52), on a graph and in
+                // dash build's and dash serve's scheme() alike.
+                if `hit' {
+                    if substr(scalar(`L'), 1, 5) == "dash-" {
+                        mata: st_local("_sfp", pathjoin(c("pwd"), st_local("tv") + (substr(strlower(st_local("tv")), -7, .) == ".scheme" ? "" : ".scheme")))
+                    }
+                    else mata: st_local("_sfp", st_global("r(fn)"))
+                    _dash_scheme_check `"`macval(_sfp)'"'
+                }
+            }
+        }
+        // S3 batch 8 (D80): a shipped name a file of yours shadows, found
+        // first along the ado-path, is that file to twoway (K36, K37).
+        else if `hit' {
+            _dash_scheme_shadow `"`=scalar(`B')'"'
+        }
+        // WP-45 ST-16: on a graph (the rule table's scheme=scheme, p1
+        // empty) a name Stata does not find draws s2color with twoway's
+        // note, rc 0, as twoway does -- a path-like name the same, its note
+        // alone, and no file is looked for (measured:
+        // test/fixtures/style_leaf_truth.json U_unknown, U_path).  dash
+        // build's and dash serve's scheme() ("scheme,strict") keep the
+        // refusal: a dashboard is a file you look at later.
+        if !`hit' & "`p1'" != "strict" {
+            mata: _dash_say("txt", "(note: scheme ", st_strscalar(st_local("T")), " not found, using s2color)")
+            local norm "s2color"
+            local hit = 1
+        }
+        if !`hit' {
+            local _sn : list sort _dash_schemes
+            local _sn : subinstr local _sn " " ", ", all
+            local _tn : list sort _dash_themes
+            local _tn : subinstr local _tn " " ", ", all
+            local bad "one of `_sn'; a theme (`_tn'); or a scheme Stata finds along the ado-path as scheme-NAME.scheme or NAME.scheme"
+            if !`named' {
+                local extra ". A scheme is named, never given as a path: a name holding a blank, a quote, a slash or backslash, a colon or .. is not looked for"
+            }
+        }
+    }
+    else if "`kind'" == "format" {
+        // 1. Character gate: one leading %, then only the characters a
+        //    display format can contain -- no quote, blank, backtick, dollar
+        //    or parenthesis -- and at most 60 of them.
+        // 2. Stata's own judgement: `confirm numeric format' is rc 0 for
+        //    %9.2f %12.0fc %-12.3e %9,2fc %tdCCYY-NN-DD %tcHH:MM:SS %21x
+        //    %16H and rc 7 for %12s, bogus, 9.2f, %9.2, %9.2f_n, %c, %.
+        // The token is then a single proven numeric %fmt, so `: display'
+        // can stay the formatter (strofreal() returns "" for a bad format
+        // without a word, so it is NOT a validator).
+        local ok = 0
+        if regexm(scalar(`V'), "^%[A-Za-z0-9_.,:!/+-]+$") & strlen(scalar(`V')) <= 60 {
+            capture confirm numeric format `macval(value)'
+            if !_rc local ok = 1
+        }
+        if !`ok' {
+            mata: _dash_say("err", "`prefix': `opt'() must be a numeric display format such as %9.2f or %12.0fc (got: ", st_local("value"), ")")
+            exit 198
+        }
+        // 3. confirm passes %21x, %16H and %16L, but the page cannot write
+        //    a hexadecimal or IEEE byte dump (WP-28 S04): refused here, as
+        //    dash_render.py's _dash_fmt_refusal refuses them.
+        if regexm(scalar(`V'), "^%-?[0-9]*[xHL]$") {
+            mata: _dash_say("err", "`prefix': `opt'() cannot be written by the dashboard: ", st_local("value"), " (hexadecimal %x and IEEE %H/%L formats are refused)")
+            exit 198
+        }
+    }
+    mata: _dash_stg_put("bad extra norm")
+end
+
 // ----------------------------------------------------------------
 // _dash_validate_value  prefix opt spec value ptype
 //
@@ -5319,139 +5471,11 @@ program define _dash_validate_value, rclass
         _dash_vv_vars
         mata: _dash_stg_get("norm")
     }
-    else if "`kind'" == "scheme" {
-        // WP-17, WP-30 P1.25b: a shipped translation or a theme alias, by
-        // name and case-insensitively (a shipped name with or without the
-        // .scheme extension), or a scheme Stata finds as twoway finds it:
-        // findfile scheme-NAME.scheme, then findfile NAME.scheme, along the
-        // ado-path (BASE/s/scheme.class:172-173) -- the lookup
-        // dash_render.py's SchemeParser makes, so a name that passes here
-        // resolves there.  A scheme is named, never given as a path: a name
-        // holding a blank, a control character, a slash or backslash, a
-        // colon, `..', a quote, a backtick or a dollar sign, or longer than
-        // 87 characters, is refused before any file is looked for (M7,
-        // P1.25.4), read from the scalar T and never from a macro-expanded
-        // value; the renderer applies the same rule and its containment,
-        // regular-file and size guards again.  A dash- name is the user's
-        // own file in the working directory only.  The value goes through
-        // as written: the renderer lower-cases shipped names itself.
-        _dash_shipped_schemes
-        tempname L B
-        scalar `L' = lower(scalar(`T'))
-        // A shipped name written WITH the extension -- scheme(s2color.scheme),
-        // in any case -- is the shipped scheme.  The extension is dropped
-        // for the list test only: a theme is not a file and takes no
-        // extension.  Read through the string scalars T, L (lower case) and
-        // B (without .scheme).
-        scalar `B' = scalar(`L')
-        if substr(scalar(`L'), -7, .) == ".scheme" {
-            scalar `B' = substr(scalar(`L'), 1, strlen(scalar(`L')) - 7)
-        }
-        local hit = 0
-        foreach c of local _dash_schemes {
-            if scalar(`B') == "`c'" local hit = 1
-        }
-        foreach c of local _dash_themes {
-            if scalar(`L') == "`c'" local hit = 1
-        }
-        local named = 1
-        if !`hit' & scalar(`T') != "" {
-            local named = !ustrregexm(scalar(`T'), "[\s\p{Cc}]") & ///
-                          !strpos(scalar(`T'), "/") & ///
-                          !strpos(scalar(`T'), char(92)) & ///
-                          !strpos(scalar(`T'), ":") & ///
-                          !strpos(scalar(`T'), "..") & ///
-                          !strpos(scalar(`T'), char(34)) & ///
-                          !strpos(scalar(`T'), char(96)) & ///
-                          !strpos(scalar(`T'), char(36)) & ///
-                          ustrlen(scalar(`T')) <= 87
-            if `named' {
-                if substr(scalar(`L'), 1, 5) == "dash-" {
-                    if substr(scalar(`L'), -7, .) == ".scheme" {
-                        capture confirm file `"`macval(tv)'"'
-                    }
-                    else {
-                        capture confirm file `"`macval(tv)'.scheme"'
-                    }
-                }
-                else if substr(scalar(`L'), -7, .) == ".scheme" {
-                    capture findfile `"`macval(tv)'"'
-                }
-                else {
-                    capture findfile `"scheme-`macval(tv)'.scheme"'
-                    if _rc {
-                        capture findfile `"`macval(tv)'.scheme"'
-                    }
-                }
-                if !_rc local hit = 1
-                // S3 batches 6 and 8 (D80): a found file of yours that
-                // twoway refuses is refused in its notes, "option
-                // seriesid() not allowed", r(198) (_dash_scheme_check;
-                // marker_fidelity_truth.json K01-K52), on a graph and in
-                // dash build's and dash serve's scheme() alike.
-                if `hit' {
-                    if substr(scalar(`L'), 1, 5) == "dash-" {
-                        mata: st_local("_sfp", pathjoin(c("pwd"), st_local("tv") + (substr(strlower(st_local("tv")), -7, .) == ".scheme" ? "" : ".scheme")))
-                    }
-                    else mata: st_local("_sfp", st_global("r(fn)"))
-                    _dash_scheme_check `"`macval(_sfp)'"'
-                }
-            }
-        }
-        // S3 batch 8 (D80): a shipped name a file of yours shadows, found
-        // first along the ado-path, is that file to twoway (K36, K37).
-        else if `hit' {
-            _dash_scheme_shadow `"`=scalar(`B')'"'
-        }
-        // WP-45 ST-16: on a graph (the rule table's scheme=scheme, p1
-        // empty) a name Stata does not find draws s2color with twoway's
-        // note, rc 0, as twoway does -- a path-like name the same, its note
-        // alone, and no file is looked for (measured:
-        // test/fixtures/style_leaf_truth.json U_unknown, U_path).  dash
-        // build's and dash serve's scheme() ("scheme,strict") keep the
-        // refusal: a dashboard is a file you look at later.
-        if !`hit' & "`p1'" != "strict" {
-            mata: _dash_say("txt", "(note: scheme ", st_strscalar(st_local("T")), " not found, using s2color)")
-            local norm "s2color"
-            local hit = 1
-        }
-        if !`hit' {
-            local _sn : list sort _dash_schemes
-            local _sn : subinstr local _sn " " ", ", all
-            local _tn : list sort _dash_themes
-            local _tn : subinstr local _tn " " ", ", all
-            local bad "one of `_sn'; a theme (`_tn'); or a scheme Stata finds along the ado-path as scheme-NAME.scheme or NAME.scheme"
-            if !`named' {
-                local extra ". A scheme is named, never given as a path: a name holding a blank, a quote, a slash or backslash, a colon or .. is not looked for"
-            }
-        }
-    }
-    else if "`kind'" == "format" {
-        // 1. Character gate: one leading %, then only the characters a
-        //    display format can contain -- no quote, blank, backtick, dollar
-        //    or parenthesis -- and at most 60 of them.
-        // 2. Stata's own judgement: `confirm numeric format' is rc 0 for
-        //    %9.2f %12.0fc %-12.3e %9,2fc %tdCCYY-NN-DD %tcHH:MM:SS %21x
-        //    %16H and rc 7 for %12s, bogus, 9.2f, %9.2, %9.2f_n, %c, %.
-        // The token is then a single proven numeric %fmt, so `: display'
-        // can stay the formatter (strofreal() returns "" for a bad format
-        // without a word, so it is NOT a validator).
-        local ok = 0
-        if regexm(scalar(`V'), "^%[A-Za-z0-9_.,:!/+-]+$") & strlen(scalar(`V')) <= 60 {
-            capture confirm numeric format `macval(value)'
-            if !_rc local ok = 1
-        }
-        if !`ok' {
-            mata: _dash_say("err", "`prefix': `opt'() must be a numeric display format such as %9.2f or %12.0fc (got: ", st_local("value"), ")")
-            exit 198
-        }
-        // 3. confirm passes %21x, %16H and %16L, but the page cannot write
-        //    a hexadecimal or IEEE byte dump (WP-28 S04): refused here, as
-        //    dash_render.py's _dash_fmt_refusal refuses them.
-        if regexm(scalar(`V'), "^%-?[0-9]*[xHL]$") {
-            mata: _dash_say("err", "`prefix': `opt'() cannot be written by the dashboard: ", st_local("value"), " (hexadecimal %x and IEEE %H/%L formats are refused)")
-            exit 198
-        }
+    else if inlist("`kind'", "scheme", "format") {
+        // ---- A scheme's name or a display format (stage, ARCH-2) ----
+        mata: _dash_stg_put("T V bad extra hit kind norm ok opt p1 prefix tv value")
+        _dash_vv_scheme_format
+        mata: _dash_stg_get("bad extra norm")
     }
 
     if `lwout' {

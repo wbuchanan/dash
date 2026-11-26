@@ -446,7 +446,10 @@ class TestUnknownScheme:
 
     def test_ado_text(self):
         src = _ado()
-        i = src.index('else if "`kind\'" == "scheme" {')
+        # The scheme branch is the first of a stage (_dash_vv_scheme_format,
+        # ARCH-2), where its head reads "if".
+        assert "\n        _dash_vv_scheme_format\n" in src
+        i = src.index('\n    if "`kind\'" == "scheme" {')
         body = src[i:src.index('else if "`kind\'" == "format" {', i)]
         # The graph option's kind notes in twoway's words and draws s2color.
         assert '"(note: scheme ", st_strscalar(st_local("T")), " not found, ' \

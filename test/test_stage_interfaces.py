@@ -27,6 +27,9 @@ READS_ALLOWED = {
     "_dash_seg_options": {
         "_c5_types_": "a family the stage sets itself (_c5_types_gap ...) "
                       "and reads by a built name, _c5_types_`_c5o'"},
+    "_dash_vv_scheme_format": {
+        "L": "a temporary name the scheme branch makes on its first line "
+             "(tempname L B) and reads only inside that branch"},
     "_dash_spec_filter_vars": {
         "_fu": "set in the stage by unab under a frame prefix "
                "(frame `_F': unab _fu : ...), which the reader does not see"},
