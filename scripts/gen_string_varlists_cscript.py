@@ -5,7 +5,7 @@
 twoway refuses a string plot variable with r(109) -- its own varlist
 parsers declare ``numeric`` (twoway_yxview_parse.class for the y/x family;
 histogram.ado and kdensity.ado declare ``varname(numeric)``).  dash.ado's
-four varlist parsers (``_dash_parse_varpart_std/_1v/_3v/_4v``) now declare
+four varlist parsers (now one program, ``_dash_parse_varpart`` std, 1v, 3v, 4v) now declare
 ``numeric`` too, so a string plot variable is refused the same way, before
 any count check runs.  This script writes ONE case per (plot type,
 variable position) of every type that takes variables -- read from
@@ -44,7 +44,7 @@ term double-counts one type.  dash_parse.mata's plot-type table has 40
 entries; four are literal (skipped); of the 36 that take variables,
 _pt_univar has 2 (arity 1), _pt_pc has 5 (arity 4), _pt_range has 9 of
 which tsrline is arity 2 and the other 8 are arity 3, and the remaining 20
-dispatch through _dash_parse_varpart_std -- of which tsline alone is arity
+dispatch through _dash_parse_varpart std -- of which tsline alone is arity
 1 and the other 19 (8 base types plus the 11 of _pt_onefit) are arity 2.
 So the correct sum is 2x1 + 5x4 + 1x2 + 8x3 + 1x1 + 19x2 = 2+20+2+24+1+38
 = 87, not 89 (the review process's own D10 fixed a similar arithmetic slip

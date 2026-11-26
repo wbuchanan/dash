@@ -216,7 +216,7 @@ local rc_three = _rc
 // V2-01 — HEADLINE: `dash scatter mpg price weight` draws TWO series
 //
 // twoway draws mpg-vs-weight and price-vs-weight.  dash draws one, because
-// _dash_parse_varpart_std keeps word 1 as yvar and the LAST word as xvar and
+// _dash_parse_varpart std keeps word 1 as yvar and the LAST word as xvar and
 // silently discards everything between.
 //
 // Primary assertion: what the user SEES — the count of distinct series

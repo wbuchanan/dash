@@ -87,8 +87,7 @@ display "P15-03 PASS: dash clear executed without error"
 // ================================================================
 foreach prog in dash _dash_validate_path _dash_json_str                ///
     _dash_parse_graph_opts _dash_parse_plot_opts                        ///
-    _dash_parse_varpart_std _dash_parse_varpart_1v                      ///
-    _dash_parse_varpart_3v  _dash_parse_varpart_4v                      ///
+    _dash_parse_varpart                                                 ///
     _dash_parse_varpart_any _dash_plot_opts_to_json                     ///
     _dash_process_segment                                               ///
     _dash_formats_json                                                  ///

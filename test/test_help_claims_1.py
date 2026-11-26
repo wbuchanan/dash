@@ -232,7 +232,7 @@ class TestTheSyntaxDiagram:
                          _syntax())
 
     def test_every_weight_type_dash_honours_is_named(self):
-        """_dash_parse_varpart_std declares aweight fweight pweight (and
+        """_dash_parse_varpart std declares aweight fweight pweight (and
         iweight, which every plot type refuses, as twoway refuses it)."""
         text = _syntax()
         for w in ("aweight", "fweight", "pweight"):

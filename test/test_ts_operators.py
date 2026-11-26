@@ -41,6 +41,8 @@ import warnings
 import numpy as np
 import pandas as pd
 import pytest
+
+import ado_reads
 from bokeh.document import Document
 from bokeh.models import DatetimeAxis, HoverTool, Plot
 
@@ -302,17 +304,22 @@ def _program(name):
 
 class TestTheParsers:
     def test_ts_is_declared_where_twoway_declares_it(self):
-        for name in ("_dash_parse_varpart_3v", "_dash_parse_varpart_4v",
-                     "_dash_parse_varpart_ts"):
-            assert "syntax varlist(numeric ts)" in _program(name), name
-        for name in ("_dash_parse_varpart_std", "_dash_parse_varpart_1v"):
-            assert " ts)" not in _program(name), name
-        seg = _program("_dash_process_segment")
+        # One program for the five kinds (ARCH-2): std and 1v declare no
+        # ts, every other kind does.
+        body = _program("_dash_parse_varpart")
+        std = body[body.index('if "`_vp_kind\'" == "std" {'):]
+        std = std[:std.index("else {")]
+        assert "syntax varlist(numeric) " in std
+        assert "syntax varname(numeric) " in std and " ts)" not in std
+        assert "syntax varlist(numeric ts)" in body[body.index("else {"):]
+        # With its stages put back in place (ARCH-2: _dash_seg_varlist).
+        with open(os.path.join(REPO, "dash.ado"), encoding="utf-8") as fh:
+            seg = ado_reads.inlined(fh.read(), "_dash_process_segment")
         assert ('local _pt_nots "fpfit fpfitci lowess lpoly lpolyci"\n'
                 "        if `: list ptype in _pt_nots' {\n"
-                "            _dash_parse_varpart_std `macval(varpart)'\n"
+                "            _dash_parse_varpart std `macval(varpart)'\n"
                 "        }\n        else {\n"
-                "            _dash_parse_varpart_ts `macval(varpart)'\n"
+                "            _dash_parse_varpart ts `macval(varpart)'\n"
                 in seg)
 
 

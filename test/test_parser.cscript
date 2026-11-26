@@ -12,7 +12,7 @@
 *! hand-rolled Mata parser.  These tests exercise:
 *!   - _dash_plot_opts  : option parsing program
 *!   - _dash_parse_graph_opts : graph-level option parsing program
-*!   - _dash_parse_varpart_std etc. : varlist/if/in parsing programs
+*!   - _dash_parse_varpart std etc. : varlist/if/in parsing programs
 *!   - _dash_process_segment : full segment parse to JSON fragment
 *!   - End-to-end via dash command (no jsonio/render required)
 *!
@@ -70,28 +70,28 @@ cert_truth_init parser_twoway
 python: _dct = __import__("sys").modules["_dash_cert_truth"]
 
 // ================================================================
-// P1A-31 — _dash_parse_varpart_std parses yvar xvar correctly
+// P1A-31 — _dash_parse_varpart std parses yvar xvar correctly
 // ================================================================
-_dash_parse_varpart_std mpg weight
+_dash_parse_varpart std mpg weight
 assert "`s(varlist)'" == "mpg weight"
 assert "`s(if_clause)'" == ""
 assert "`s(in_clause)'" == ""
 display "P1A-31 PASS: varpart_std parses mpg weight → correct varlist"
 
 // ================================================================
-// P1A-32 — _dash_parse_varpart_std parses if clause
+// P1A-32 — _dash_parse_varpart std parses if clause
 // ================================================================
-_dash_parse_varpart_std mpg weight if foreign == 1
+_dash_parse_varpart std mpg weight if foreign == 1
 assert "`s(varlist)'" == "mpg weight"
 // syntax sets `if' = " if foreign == 1" (with leading keyword)
 assert strpos(`"`s(if_clause)'"', "foreign == 1") > 0
 display "P1A-32 PASS: varpart_std correctly extracts if clause"
 
 // ================================================================
-// P1A-33 — _dash_parse_varpart_std errors on non-existent variable
+// P1A-33 — _dash_parse_varpart std errors on non-existent variable
 // ================================================================
 capture {
-    _dash_parse_varpart_std mpg nonexistent_var_xyz
+    _dash_parse_varpart std mpg nonexistent_var_xyz
 }
 assert _rc != 0
 display "P1A-33 PASS: non-existent variable causes error"
@@ -191,13 +191,13 @@ assert strpos(`"`_jinj'"', "mcolor") > 0
 display "P1A-42 PASS: injection attempt in option value stored as literal"
 
 // ================================================================
-// P1A-43 — _dash_parse_varpart_1v enforces exactly 1 variable
+// P1A-43 — _dash_parse_varpart 1v enforces exactly 1 variable
 // ================================================================
 capture {
-    _dash_parse_varpart_1v mpg weight
+    _dash_parse_varpart 1v mpg weight
 }
 assert _rc != 0
-_dash_parse_varpart_1v mpg
+_dash_parse_varpart 1v mpg
 assert "`s(varlist)'" == "mpg"
 display "P1A-43 PASS: varpart_1v enforces single variable"
 

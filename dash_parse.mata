@@ -8973,8 +8973,9 @@ void _dash_sret_copy(string scalar names, string scalar pre)
     }
 }
 
-// _dash_varpart_ret() -- what _dash_parse_varpart_std, _ts, _1v, _3v and
-// _4v hand back, read from the locals their -syntax- line set: s(_weight)
+// _dash_varpart_ret() -- what _dash_parse_varpart hands back (ARCH-2: one
+// program for _std, _ts, _1v, _3v and _4v), read from the locals its
+// -syntax- line set: s(_weight)
 // the weight type; s(_wexp) its expression without the leading "= " that
 // -syntax- leaves (`[aw=price]' gives exp `= price'), handed on to
 // _dash_process_segment, which honours, names or refuses a weight by plot
