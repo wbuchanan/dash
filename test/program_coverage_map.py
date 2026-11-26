@@ -467,6 +467,7 @@ COVERAGE = {
         "_dash_spec_items_json": ("test_json_escaping.cscript:JSE-15",),
         "_dash_spec_master_json": ("test_json_escaping.cscript:JSE-15",),
         "_dash_spec_stack_export": ("test_json_escaping.cscript:JSE-15",),
+        "_dash_vv_vars": ("test_option_validation.cscript:OV-100",),
         # ARCH-2 (25nov2026): a stage of _dash_plot, run by every graph; its
         # text() and ttext() records are AT-01 and AT-04.
         "_dash_plot_gopts_json": ("test_twoway_option_parity.cscript:AT-01",

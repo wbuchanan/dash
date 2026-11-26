@@ -446,8 +446,11 @@ class TestEveryRuledOptionIsOneAParserDeclares:
 
 @_needs_table
 class TestTheNewProgramsKeepTheirConstraints:
+    # _dash_validate_value's branches are stages named _dash_vv_* (ARCH-2):
+    # the charter holds each of them as it holds the program.
     PROGRAMS = ("_dash_option_rules", "_dash_validate_opts",
-                "_dash_validate_value")
+                "_dash_validate_value") + tuple(sorted(set(re.findall(
+                    r"(?m)^program define (_dash_vv_\w+)", _ado()))))
 
     @pytest.mark.parametrize("program", PROGRAMS)
     def test_it_exists(self, program):
@@ -480,6 +483,9 @@ class TestTheNewProgramsKeepTheirConstraints:
     _MATA_ALLOWED = frozenset({
         "_dash_say", "_dash_text_args", "st_local", "st_global",
         "st_strscalar", "strofreal", "strtrim", "strpos", "char",
+        # ARCH-2: the hand-over between _dash_validate_value and its
+        # stages moves the named locals by value.
+        "_dash_stg_put", "_dash_stg_get",
         # WP-30 P1.5: _dash_axis_fmts reads format() words by value and
         # tests their characters; _dash_imm_echo cuts an echo at 80.
         "_dash_axis_fmts", "_dash_imm_echo",

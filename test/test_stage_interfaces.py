@@ -33,7 +33,11 @@ READS_ALLOWED = {
 }
 #: Locals a stage sets that a later line of its caller reads only after
 #: setting them itself: ``{stage: {name: why}}``.
-GIVES_ALLOWED = {}
+GIVES_ALLOWED = {
+    "_dash_vv_vars": {
+        "B": "a temporary name; the scheme branch that reads B afterwards "
+             "makes its own (tempname L B) and runs only for another kind"},
+}
 
 
 def test_there_are_stages():

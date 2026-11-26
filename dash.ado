@@ -4618,6 +4618,166 @@ program define _dash_cv_value_check
     if _rc exit _rc
 end
 
+// ================================================================
+// _dash_vv_vars  -- a stage of _dash_validate_value (ARCH-2, 26nov2026)
+// ================================================================
+// The value of an option that names a variable or a list of variables:
+// each name must be a variable, written out in full for the spec.
+// A refusal leaves with its code, as it did inside
+// _dash_validate_value.  The branches below stood there, in this order;
+// only the first head lost its "else".
+//   takes:  V kind norm opt prefix value
+//   gives:  norm
+// ================================================================
+program define _dash_vv_vars
+    version 19
+    mata: _dash_stg_get("V kind norm opt prefix value")
+    if inlist("`kind'", "var", "varlist", "byvarlist") {
+        local head `"`macval(value)'"'
+        local tail ""
+        local hastail = 0
+        if "`kind'" == "byvarlist" {
+            // Split at the first comma outside parentheses: the by-variables
+            // come before it, the sub-options (kept verbatim) after it.  The
+            // value is read through V: by(foreign, title("'90s by")) is
+            // twoway's own form.
+            local len = strlen(scalar(`V'))
+            local depth = 0
+            local cut = 0
+            forvalues i = 1/`len' {
+                if substr(scalar(`V'), `i', 1) == "(" {
+                    local depth = `depth' + 1
+                }
+                else if substr(scalar(`V'), `i', 1) == ")" {
+                    local depth = `depth' - 1
+                }
+                else if substr(scalar(`V'), `i', 1) == "," & `depth' == 0 {
+                    local cut = `i'
+                    continue, break
+                }
+            }
+            if `cut' > 0 {
+                local head = substr(scalar(`V'), 1, `cut' - 1)
+                local tail = strltrim(substr(scalar(`V'), `cut' + 1, .))
+                local hastail = 1
+            }
+            mata: st_local("_bynone", strofreal(strtrim(st_local("head")) == ""))
+            if `_bynone' {
+                // WP-41 BY-6: twoway's words and rc.
+                display as error "varlist required in by()"
+                exit 100
+            }
+        }
+        // unab expands abbreviations and ranges.  When it refuses, the
+        // first token that is not a variable is the one named -- twoway's
+        // own "variable X not found" -- without quotes around it: a value
+        // that ends in a double quote (by("foreign")) used to close the
+        // message's compound quote early and garble it.  A token carrying
+        // a time-series operator (L.price) is refused as twoway refuses it
+        // in that option, whatever the tsset (WP-31 A6; measured,
+        // test/fixtures/weight_operator_truth.json operators.*): mlabel()
+        // reads a varname, so "variable L not found", r(111); colorvar()
+        // and by() "factor-variable and time-series operators not
+        // allowed", r(101).  twoway draws none of them.  hover() is dash's
+        // own: there tsrevar (rclass: it leaves s() alone, where tsunab and
+        // fvunab clear it) says whether the head is a valid time-series
+        // varlist, which dash cannot draw, and it is refused as such.
+        local vv ""
+        capture unab vv : `macval(head)'
+        if _rc {
+            capture tsrevar `macval(head)', list
+            local ists = (_rc == 0)
+            mata: st_local("badvar", strtrim(st_local("head")))
+            local tsop = 0
+            local fvop = 0
+            // Token by token, only when the head holds no double quote: a
+            // quoted head is no varlist and is named whole, as it was
+            // (by("foreign") names "foreign").  A token is tested through a
+            // string scalar, never in quotes.
+            mata: st_local("_hdq", strofreal(strpos(st_local("head"), char(34)) > 0))
+            if !`_hdq' {
+                tempname K
+                foreach tok of local head {
+                    capture confirm variable `macval(tok)'
+                    if _rc {
+                        local badvar `"`macval(tok)'"'
+                        mata: st_strscalar(st_local("K"), st_local("tok"))
+                        // ustrregexm: regexm's engine follows the caller's
+                        // version.
+                        if ustrregexm(scalar(`K'), "^[LlFfDdSs][LlFfDdSs0-9()/]*\.[A-Za-z_]") local tsop = 1
+                        // Factor-variable notation (WP-35 syn:SD-8;
+                        // graph_refusal_truth.json fv.*): a # is an
+                        // interaction; i. c. o. ib#. #. are operators, read
+                        // as the time-series ones are; in mlabel() a name
+                        // starting with a digit or with % is no name.
+                        else if ustrregexm(scalar(`K'), "#") local fvop = 2
+                        else if ustrregexm(scalar(`K'), "^([iIcCoO]|[iI]?[bB][0-9]+|[0-9]+[bB]?|[iI][bB]?\(.*\))+\.[A-Za-z_]") local tsop = 1
+                        else if ustrregexm(scalar(`K'), "^[0-9]") local fvop = 3
+                        else if ustrregexm(scalar(`K'), "^%") local fvop = 4
+                        continue, break
+                    }
+                }
+            }
+            if `fvop' == 2 & inlist("`opt'", "colorvar", "by", "mlabel") {
+                display as error "interactions not allowed"
+                exit 101
+            }
+            if `fvop' == 3 & "`opt'" == "mlabel" {
+                mata: _dash_say("err", "", st_local("badvar"), " invalid name")
+                exit 198
+            }
+            if `fvop' == 4 & "`opt'" == "mlabel" {
+                display as error "invalid '%'"
+                exit 198
+            }
+            if `tsop' & "`opt'" == "mlabel" {
+                // The operators before the dot: a token the operator test
+                // passed holds only letters, digits, ( ) / and the dot.
+                local _tsops = substr("`badvar'", 1, strpos("`badvar'", ".") - 1)
+                mata: _dash_say("err", "variable ", st_local("_tsops"), " not found")
+                exit 111
+            }
+            if `tsop' & inlist("`opt'", "colorvar", "by") {
+                display as error "factor-variable and time-series operators not allowed"
+                exit 101
+            }
+            if `ists' & `tsop' {
+                mata: _dash_say("err", "`prefix': `opt'() must name a variable, not a time-series expression (got: ", st_local("value"), ")")
+                exit 198
+            }
+            // twoway's own line for by(), mlabel() and colorvar() (WP-49
+            // plot:PT-7, refusal_line_truth.json sd12.*_nosuch); hover() is
+            // dash's own option and keeps dash's words.
+            if "`opt'" == "hover" mata: _dash_say("err", "`prefix': `opt'(): variable ", st_local("badvar"), " not found")
+            else mata: _dash_say("err", "variable ", st_local("badvar"), " not found")
+            exit 111
+        }
+        if "`kind'" == "var" & `: word count `vv'' > 1 {
+            mata: _dash_say("err", "`prefix': `opt'() must name one variable (got: ", st_local("value"), ")")
+            exit 198
+        }
+        // WP-35 DT-15's string colorvar() (r(7), V3) is refused by
+        // _dash_cv_value_check's confirm numeric variable (WP-42 CV-9).
+        // by()'s sub-options, refused in twoway's stages, codes and words
+        // (WP-30 P1.15b); the tail is read by value from a string scalar.
+        if `hastail' {
+            tempname B
+            mata: st_strscalar(st_local("B"), st_local("tail"))
+            _dash_by_check `B'
+            mata: st_local("tail", st_strscalar(st_local("B")))
+        }
+        local norm `"`vv'"'
+        // A block, not a one-line if, whose command Stata expands again,
+        // macval() or not: by(foreign, title("b\$G \`=exp'")) was stored
+        // with $G's value and the =exp evaluated (measured 24sep2026;
+        // test_json_escaping.cscript JSE-69).
+        if `hastail' {
+            local norm `"`vv', `macval(tail)'"'
+        }
+    }
+    mata: _dash_stg_put("norm")
+end
+
 // ----------------------------------------------------------------
 // _dash_validate_value  prefix opt spec value ptype
 //
@@ -5154,147 +5314,10 @@ program define _dash_validate_value, rclass
         }
     }
     else if inlist("`kind'", "var", "varlist", "byvarlist") {
-        local head `"`macval(value)'"'
-        local tail ""
-        local hastail = 0
-        if "`kind'" == "byvarlist" {
-            // Split at the first comma outside parentheses: the by-variables
-            // come before it, the sub-options (kept verbatim) after it.  The
-            // value is read through V: by(foreign, title("'90s by")) is
-            // twoway's own form.
-            local len = strlen(scalar(`V'))
-            local depth = 0
-            local cut = 0
-            forvalues i = 1/`len' {
-                if substr(scalar(`V'), `i', 1) == "(" {
-                    local depth = `depth' + 1
-                }
-                else if substr(scalar(`V'), `i', 1) == ")" {
-                    local depth = `depth' - 1
-                }
-                else if substr(scalar(`V'), `i', 1) == "," & `depth' == 0 {
-                    local cut = `i'
-                    continue, break
-                }
-            }
-            if `cut' > 0 {
-                local head = substr(scalar(`V'), 1, `cut' - 1)
-                local tail = strltrim(substr(scalar(`V'), `cut' + 1, .))
-                local hastail = 1
-            }
-            mata: st_local("_bynone", strofreal(strtrim(st_local("head")) == ""))
-            if `_bynone' {
-                // WP-41 BY-6: twoway's words and rc.
-                display as error "varlist required in by()"
-                exit 100
-            }
-        }
-        // unab expands abbreviations and ranges.  When it refuses, the
-        // first token that is not a variable is the one named -- twoway's
-        // own "variable X not found" -- without quotes around it: a value
-        // that ends in a double quote (by("foreign")) used to close the
-        // message's compound quote early and garble it.  A token carrying
-        // a time-series operator (L.price) is refused as twoway refuses it
-        // in that option, whatever the tsset (WP-31 A6; measured,
-        // test/fixtures/weight_operator_truth.json operators.*): mlabel()
-        // reads a varname, so "variable L not found", r(111); colorvar()
-        // and by() "factor-variable and time-series operators not
-        // allowed", r(101).  twoway draws none of them.  hover() is dash's
-        // own: there tsrevar (rclass: it leaves s() alone, where tsunab and
-        // fvunab clear it) says whether the head is a valid time-series
-        // varlist, which dash cannot draw, and it is refused as such.
-        local vv ""
-        capture unab vv : `macval(head)'
-        if _rc {
-            capture tsrevar `macval(head)', list
-            local ists = (_rc == 0)
-            mata: st_local("badvar", strtrim(st_local("head")))
-            local tsop = 0
-            local fvop = 0
-            // Token by token, only when the head holds no double quote: a
-            // quoted head is no varlist and is named whole, as it was
-            // (by("foreign") names "foreign").  A token is tested through a
-            // string scalar, never in quotes.
-            mata: st_local("_hdq", strofreal(strpos(st_local("head"), char(34)) > 0))
-            if !`_hdq' {
-                tempname K
-                foreach tok of local head {
-                    capture confirm variable `macval(tok)'
-                    if _rc {
-                        local badvar `"`macval(tok)'"'
-                        mata: st_strscalar(st_local("K"), st_local("tok"))
-                        // ustrregexm: regexm's engine follows the caller's
-                        // version.
-                        if ustrregexm(scalar(`K'), "^[LlFfDdSs][LlFfDdSs0-9()/]*\.[A-Za-z_]") local tsop = 1
-                        // Factor-variable notation (WP-35 syn:SD-8;
-                        // graph_refusal_truth.json fv.*): a # is an
-                        // interaction; i. c. o. ib#. #. are operators, read
-                        // as the time-series ones are; in mlabel() a name
-                        // starting with a digit or with % is no name.
-                        else if ustrregexm(scalar(`K'), "#") local fvop = 2
-                        else if ustrregexm(scalar(`K'), "^([iIcCoO]|[iI]?[bB][0-9]+|[0-9]+[bB]?|[iI][bB]?\(.*\))+\.[A-Za-z_]") local tsop = 1
-                        else if ustrregexm(scalar(`K'), "^[0-9]") local fvop = 3
-                        else if ustrregexm(scalar(`K'), "^%") local fvop = 4
-                        continue, break
-                    }
-                }
-            }
-            if `fvop' == 2 & inlist("`opt'", "colorvar", "by", "mlabel") {
-                display as error "interactions not allowed"
-                exit 101
-            }
-            if `fvop' == 3 & "`opt'" == "mlabel" {
-                mata: _dash_say("err", "", st_local("badvar"), " invalid name")
-                exit 198
-            }
-            if `fvop' == 4 & "`opt'" == "mlabel" {
-                display as error "invalid '%'"
-                exit 198
-            }
-            if `tsop' & "`opt'" == "mlabel" {
-                // The operators before the dot: a token the operator test
-                // passed holds only letters, digits, ( ) / and the dot.
-                local _tsops = substr("`badvar'", 1, strpos("`badvar'", ".") - 1)
-                mata: _dash_say("err", "variable ", st_local("_tsops"), " not found")
-                exit 111
-            }
-            if `tsop' & inlist("`opt'", "colorvar", "by") {
-                display as error "factor-variable and time-series operators not allowed"
-                exit 101
-            }
-            if `ists' & `tsop' {
-                mata: _dash_say("err", "`prefix': `opt'() must name a variable, not a time-series expression (got: ", st_local("value"), ")")
-                exit 198
-            }
-            // twoway's own line for by(), mlabel() and colorvar() (WP-49
-            // plot:PT-7, refusal_line_truth.json sd12.*_nosuch); hover() is
-            // dash's own option and keeps dash's words.
-            if "`opt'" == "hover" mata: _dash_say("err", "`prefix': `opt'(): variable ", st_local("badvar"), " not found")
-            else mata: _dash_say("err", "variable ", st_local("badvar"), " not found")
-            exit 111
-        }
-        if "`kind'" == "var" & `: word count `vv'' > 1 {
-            mata: _dash_say("err", "`prefix': `opt'() must name one variable (got: ", st_local("value"), ")")
-            exit 198
-        }
-        // WP-35 DT-15's string colorvar() (r(7), V3) is refused by
-        // _dash_cv_value_check's confirm numeric variable (WP-42 CV-9).
-        // by()'s sub-options, refused in twoway's stages, codes and words
-        // (WP-30 P1.15b); the tail is read by value from a string scalar.
-        if `hastail' {
-            tempname B
-            mata: st_strscalar(st_local("B"), st_local("tail"))
-            _dash_by_check `B'
-            mata: st_local("tail", st_strscalar(st_local("B")))
-        }
-        local norm `"`vv'"'
-        // A block, not a one-line if, whose command Stata expands again,
-        // macval() or not: by(foreign, title("b\$G \`=exp'")) was stored
-        // with $G's value and the =exp evaluated (measured 24sep2026;
-        // test_json_escaping.cscript JSE-69).
-        if `hastail' {
-            local norm `"`vv', `macval(tail)'"'
-        }
+        // ---- A variable or a variable list (stage, ARCH-2) ----
+        mata: _dash_stg_put("V kind norm opt prefix value")
+        _dash_vv_vars
+        mata: _dash_stg_get("norm")
     }
     else if "`kind'" == "scheme" {
         // WP-17, WP-30 P1.25b: a shipped translation or a theme alias, by

@@ -29,13 +29,15 @@ with open(os.path.join(HERE, "fixtures", "weight_operator_truth.json"),
 
 
 def _branch():
-    """dash.ado's var/varlist/byvarlist branch of _dash_validate_value."""
+    """dash.ado's var/varlist/byvarlist branch of _dash_validate_value: a
+    stage, _dash_vv_vars (ARCH-2)."""
     with open(os.path.join(REPO, "dash.ado"), encoding="utf-8") as fh:
         src = fh.read()
-    start = src.index('else if inlist("`kind\'", "var", "varlist", '
-                      '"byvarlist") {')
-    end = src.index('else if "`kind\'" == "scheme" {', start)
-    return src[start:end]
+    assert "\n        _dash_vv_vars\n" in src
+    start = src.index("program define _dash_vv_vars\n")
+    start = src.index('if inlist("`kind\'", "var", "varlist", "byvarlist") {',
+                      start)
+    return src[start:src.index("\nend\n", start)]
 
 
 class TestOperatorForms:
