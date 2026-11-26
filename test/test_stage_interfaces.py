@@ -66,18 +66,29 @@ def test_a_stage_gives_what_its_caller_reads_afterwards(stage):
             stage, bad, caller)
 
 
-def test_a_stage_makes_nothing_that_ends_with_it():
+def test_what_a_stage_makes_and_loses_stays_inside_it():
     """A tempvar, tempname or tempfile made in a stage is dropped when the
-    stage ends, and so is a preserve: a stage has none unless it also
-    finishes with it (none does today)."""
-    for stage in _STAGES:
+    stage ends, and so is a preserve.  So a stage never gives one back
+    (its caller declares the name and hands it in), drops each temporary
+    variable itself (the data are then as its caller left them, as they
+    were when the lines stood in the caller), and never preserves."""
+    for stage, (_takes, gives) in _STAGES.items():
+        text = "\n".join(_PROGRAMS[stage])
         for line in _PROGRAMS[stage]:
             if line.strip().startswith("//"):
                 continue
             code = line.split(" //", 1)[0]
-            assert not ado_reads._TEMPS.search(code), (stage, line.strip())
             assert not re.search(r"(?<![\w:])preserve\b", code), (
                 stage, line.strip())
+            for more in ado_reads._TEMPS.findall(code):
+                kind = re.search(r"(tempname|tempvar|tempfile)", code).group(1)
+                for word in more.split():
+                    name = word.split("`")[0] + ("*" if "`" in word else "")
+                    assert not ado_reads.covered(name, gives), (stage, name)
+                    if kind == "tempvar":
+                        assert re.search(
+                            r"^\s*(?:capture )?drop `%s'\s*$" % re.escape(word),
+                            text, re.M), "%s never drops `%s'" % (stage, word)
 
 
 def test_the_allowances_name_real_stages_and_give_reasons():

@@ -167,7 +167,14 @@ def local_events(lines, c_locals=None, mata=None):
     out = []
     for i, line in enumerate(lines):
         t = line.strip()
-        if not t or t.startswith("//") or _STG.match(line):
+        if not t or t.startswith("//"):
+            continue
+        hand = _STG.match(line)
+        if hand:
+            # A hand-over: get sets the named locals here, put reads them.
+            names = set(hand.group(2).split())
+            out.append((i, set(), names) if hand.group(1) == "get"
+                       else (i, names, set()))
             continue
         reads = set(_READ.findall(line)) | set(_MATA_READ.findall(line)) \
             | set(_READ_OF.findall(line))
@@ -338,8 +345,10 @@ def undeclared_gives(body, gives, later, c_local_map=None, mata=None):
     """The locals a stage sets that the lines *later* (the caller's, after
     the call) read and *gives* does not cover, sorted."""
     made = set()
-    for _i, _reads, sets in local_events(body, c_local_map, mata):
-        made |= sets
+    for i, _reads, sets in local_events(body, c_local_map, mata):
+        # What the opening hand-over sets is taken, not made.
+        if not _STG.match(body[i]):
+            made |= sets
     read_later = set()
     for line in later:
         m = _STG.match(line)

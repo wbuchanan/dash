@@ -10995,6 +10995,87 @@ program define _dash_plot_after_opts
 end
 
 // ================================================================
+// _dash_plot_fn_points  -- a stage of _dash_plot (ARCH-2, 25nov2026)
+// ================================================================
+// Evaluates each function layer's points, once for the graph or once a
+// by() panel, and joins the fit layers' points to them.  The result is
+// the string scalar whose name _dash_plot made and hands in (_fp_sc);
+// nothing comes back in a local.
+// A refusal leaves with its code, as it did inside _dash_plot.  The text below
+// stood there, in this order, unchanged.
+//   takes:  _fn_m _fp_sc _fx_raw _ft_acc _gq_if _gq_in g_by _fn_d_* _fn_hi_* _fn_k_* _fn_lo_* _fn_n_* _fn_raw_* _fn_rp_* _fn_x_*
+//   gives:  
+// ================================================================
+program define _dash_plot_fn_points
+    version 19
+    mata: _dash_stg_get("_fn_m _fp_sc _fx_raw _ft_acc _gq_if _gq_in g_by _fn_d_* _fn_hi_* _fn_k_* _fn_lo_* _fn_n_* _fn_raw_* _fn_rp_* _fn_x_*")
+    mata: st_strscalar(st_local("_fp_sc"), "")
+    // Under by(), twoway evaluates each function layer once per panel, in
+    // panel order, over the same range() (WP-31 C12, measured: function
+    // y = runiform(), by(foreign) draws different points in each panel):
+    // the layer's points become {"panels": {"<i>": points}}, i the panel's
+    // place from 0, which the renderers read per panel
+    // (_dash_fn_panel_spec).  One panel, or none, keeps the flat form.
+    local _fn_np 0
+    if `_fn_m' & `: length local g_by' {
+        // The panels by() draws over the graph's if and in.
+        tempvar _fn_tu
+        quietly generate byte `_fn_tu' = 0
+        local _fn_q ""
+        if `: length local _gq_if' local _fn_q `"if (`macval(_gq_if)')"'
+        if `: length local _gq_in' local _fn_q `"`macval(_fn_q)' in `macval(_gq_in)'"'
+        quietly replace `_fn_tu' = 1 `macval(_fn_q)'
+        mata: st_local("_fn_np", strofreal(_dash_fn_panel_count(st_local("g_by"), st_local("_fn_tu"))))
+        drop `_fn_tu'
+    }
+    if `_fn_np' > 1 {
+        forvalues _m = 1/`_fn_m' {
+            tempname _fpl_`_m'
+            mata: st_strscalar(st_local("_fpl_`_m'"), "")
+        }
+        forvalues _p = 1/`_fn_np' {
+            forvalues _m = 1/`_fn_m' {
+                mata: st_strscalar(st_local("_fx_raw"), st_local("_fn_raw_`_m'"))
+                // WP-41 BY-27: range(varname) spans the panel's own rows,
+                // as twoway__function_gen summarises it per panel; a panel
+                // holding no value of it (". .") draws the layer empty.
+                local _fp_lo `_fn_lo_`_m''
+                local _fp_hi `_fn_hi_`_m''
+                if `"`_fn_rp_`_m''"' != "" {
+                    mata: st_local("_fp_lohi", _dash_range_panel(st_local("_fn_rp_`_m'"), `_p'))
+                    if "`_fp_lohi'" == ". ." continue
+                    if `: word count `_fp_lohi'' == 2 {
+                        local _fp_lo : word 1 of `_fp_lohi'
+                        local _fp_hi : word 2 of `_fp_lohi'
+                    }
+                }
+                _dash_fn_points `_fx_raw' `_fp_lo' `_fp_hi' `_fn_n_`_m'' `=`_p'-1' `_fpl_`_m'' "`_fn_d_`_m''" `_fn_x_`_m''
+            }
+        }
+        forvalues _m = 1/`_fn_m' {
+            mata: st_strscalar(st_local("_fp_sc"), st_strscalar(st_local("_fp_sc")) + ///
+                (st_strscalar(st_local("_fp_sc")) == "" ? "" : ",") + char(34) + ///
+                st_local("_fn_k_`_m'") + char(34) + ":{" + char(34) + "panels" + ///
+                char(34) + ":{" + st_strscalar(st_local("_fpl_`_m'")) + "}}")
+        }
+    }
+    else {
+        forvalues _m = 1/`_fn_m' {
+            mata: st_strscalar(st_local("_fx_raw"), st_local("_fn_raw_`_m'"))
+            _dash_fn_points `_fx_raw' `_fn_lo_`_m'' `_fn_hi_`_m'' `_fn_n_`_m'' `_fn_k_`_m'' `_fp_sc' "`_fn_d_`_m''" `_fn_x_`_m''
+        }
+    }
+    // The fit layers' points join the function layers' (WP-31 C4).
+    mata: st_strscalar(st_local("_fp_sc"), st_strscalar(st_local("_fp_sc")) + ///
+        (st_strscalar(st_local("_fp_sc")) == "" | st_strscalar(st_local("_ft_acc")) == "" ? "" : ",") + ///
+        st_strscalar(st_local("_ft_acc")))
+    global dash__ftsc ""
+    mata: st_strscalar(st_local("_fp_sc"), (st_strscalar(st_local("_fp_sc")) == "" ? "" : "{" + st_strscalar(st_local("_fp_sc")) + "}"))
+    macro drop dash__uv
+    mata: _dash_stg_put("")
+end
+
+// ================================================================
 // _dash_plot  — parse and route a plot definition (0.1.0)
 // ================================================================
 program define _dash_plot
@@ -11462,69 +11543,11 @@ program define _dash_plot
     // dashboard of 10,000-point layers would overflow (_dash_register_graph
     // checks it against c(macrolen)).
     tempname _fp_sc _fx_raw
-    mata: st_strscalar(st_local("_fp_sc"), "")
-    // Under by(), twoway evaluates each function layer once per panel, in
-    // panel order, over the same range() (WP-31 C12, measured: function
-    // y = runiform(), by(foreign) draws different points in each panel):
-    // the layer's points become {"panels": {"<i>": points}}, i the panel's
-    // place from 0, which the renderers read per panel
-    // (_dash_fn_panel_spec).  One panel, or none, keeps the flat form.
-    local _fn_np 0
-    if `_fn_m' & `: length local g_by' {
-        // The panels by() draws over the graph's if and in.
-        tempvar _fn_tu
-        quietly generate byte `_fn_tu' = 0
-        local _fn_q ""
-        if `: length local _gq_if' local _fn_q `"if (`macval(_gq_if)')"'
-        if `: length local _gq_in' local _fn_q `"`macval(_fn_q)' in `macval(_gq_in)'"'
-        quietly replace `_fn_tu' = 1 `macval(_fn_q)'
-        mata: st_local("_fn_np", strofreal(_dash_fn_panel_count(st_local("g_by"), st_local("_fn_tu"))))
-        drop `_fn_tu'
-    }
-    if `_fn_np' > 1 {
-        forvalues _m = 1/`_fn_m' {
-            tempname _fpl_`_m'
-            mata: st_strscalar(st_local("_fpl_`_m'"), "")
-        }
-        forvalues _p = 1/`_fn_np' {
-            forvalues _m = 1/`_fn_m' {
-                mata: st_strscalar(st_local("_fx_raw"), st_local("_fn_raw_`_m'"))
-                // WP-41 BY-27: range(varname) spans the panel's own rows,
-                // as twoway__function_gen summarises it per panel; a panel
-                // holding no value of it (". .") draws the layer empty.
-                local _fp_lo `_fn_lo_`_m''
-                local _fp_hi `_fn_hi_`_m''
-                if `"`_fn_rp_`_m''"' != "" {
-                    mata: st_local("_fp_lohi", _dash_range_panel(st_local("_fn_rp_`_m'"), `_p'))
-                    if "`_fp_lohi'" == ". ." continue
-                    if `: word count `_fp_lohi'' == 2 {
-                        local _fp_lo : word 1 of `_fp_lohi'
-                        local _fp_hi : word 2 of `_fp_lohi'
-                    }
-                }
-                _dash_fn_points `_fx_raw' `_fp_lo' `_fp_hi' `_fn_n_`_m'' `=`_p'-1' `_fpl_`_m'' "`_fn_d_`_m''" `_fn_x_`_m''
-            }
-        }
-        forvalues _m = 1/`_fn_m' {
-            mata: st_strscalar(st_local("_fp_sc"), st_strscalar(st_local("_fp_sc")) + ///
-                (st_strscalar(st_local("_fp_sc")) == "" ? "" : ",") + char(34) + ///
-                st_local("_fn_k_`_m'") + char(34) + ":{" + char(34) + "panels" + ///
-                char(34) + ":{" + st_strscalar(st_local("_fpl_`_m'")) + "}}")
-        }
-    }
-    else {
-        forvalues _m = 1/`_fn_m' {
-            mata: st_strscalar(st_local("_fx_raw"), st_local("_fn_raw_`_m'"))
-            _dash_fn_points `_fx_raw' `_fn_lo_`_m'' `_fn_hi_`_m'' `_fn_n_`_m'' `_fn_k_`_m'' `_fp_sc' "`_fn_d_`_m''" `_fn_x_`_m''
-        }
-    }
-    // The fit layers' points join the function layers' (WP-31 C4).
-    mata: st_strscalar(st_local("_fp_sc"), st_strscalar(st_local("_fp_sc")) + ///
-        (st_strscalar(st_local("_fp_sc")) == "" | st_strscalar(st_local("_ft_acc")) == "" ? "" : ",") + ///
-        st_strscalar(st_local("_ft_acc")))
-    global dash__ftsc ""
-    mata: st_strscalar(st_local("_fp_sc"), (st_strscalar(st_local("_fp_sc")) == "" ? "" : "{" + st_strscalar(st_local("_fp_sc")) + "}"))
-    macro drop dash__uv
+    // ---- The points of the function layers, a set for each by() panel (stage, ARCH-2) ----
+    mata: _dash_stg_put("_fn_m _fp_sc _fx_raw _ft_acc _gq_if _gq_in g_by _fn_d_* _fn_hi_* _fn_k_* _fn_lo_* _fn_n_* _fn_raw_* _fn_rp_* _fn_x_*")
+    _dash_plot_fn_points
+    mata: _dash_stg_get("")
+
     // WP-32: the options after the plot groups' comma refused here, after
     // every plot's and after the function layers are evaluated, as twoway
     // refuses a graph option (test_parser.cscript FX-02: a runiform()

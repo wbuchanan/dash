@@ -289,3 +289,11 @@ def test_with_stages_joins_a_program_and_the_stages_it_calls():
     assert ado_reads.with_stages(_STAGED, "_dash_helper") == \
         "    c_local helped 1"
     assert ado_reads.with_stages(_STAGED, "_no_such_program") == ""
+
+
+def test_local_events_reads_a_hand_over_as_sets_and_reads():
+    lines = ['    mata: _dash_stg_put("a g_*")', "    _dash_stage",
+             '    mata: _dash_stg_get("b g_*")']
+    ev = ado_reads.local_events(lines)
+    assert ev[0][1:] == ({"a", "g_*"}, set())
+    assert ev[-1][1:] == (set(), {"b", "g_*"})
