@@ -27,6 +27,8 @@ import sys
 
 import pytest
 
+import ado_reads
+
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
@@ -109,7 +111,7 @@ class TestTheFold:
         assert body is not None
         assert re.search(r"^\s*version 19\s*$", body, re.M)
         assert re.search(r"^program define _dash_fold_alias, sclass", src, re.M)
-        seg = _program_body(src, "_dash_process_segment")
+        seg = ado_reads.inlined(src, "_dash_process_segment")
         lines = [ln.strip() for ln in seg.splitlines()]
         at = {k: [i for i, ln in enumerate(lines) if ln.startswith(k + " ")]
               for k in ("_dash_fold_alias", "_dash_opts_repeats",

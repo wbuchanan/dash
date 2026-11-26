@@ -16,6 +16,8 @@ import sys
 
 import pytest
 
+import ado_reads
+
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, _HERE)
 
@@ -70,7 +72,7 @@ class TestTheFold:
         body = _program_body(src, "_dash_fold_stat_words")
         assert body is not None, "_dash_fold_stat_words is not defined"
         assert re.search(r"^\s*version 19\s*$", body, re.M), body[:200]
-        seg = _program_body(src, "_dash_process_segment")
+        seg = ado_reads.inlined(src, "_dash_process_segment")
         lines = [ln.strip() for ln in seg.splitlines()]
 
         def at(pred):
@@ -205,6 +207,6 @@ class TestTheNRule:
         body = _program_body(src, "_dash_fold_stat_words")
         assert "c(N)" in body and '_fsw_n0 "obs"' in body
         assert '_fsw_n0 "bad"' in body
-        seg = _program_body(src, "_dash_process_segment")
+        seg = ado_reads.inlined(src, "_dash_process_segment")
         assert "' invalid observation number\")" in seg
         assert 'display as error "option n() not allowed"' in seg

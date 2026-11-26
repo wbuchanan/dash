@@ -344,3 +344,24 @@ def test_local_events_counts_a_local_named_to_a_mata_function_as_read():
          '    mata: _dash_outer(st_local("t"))'], None, m)
     assert "_acc" in ev[0][1] and ev[0][2] == {"n"}
     assert ev[1][2] == {"_row", "_text"}
+
+
+def test_inlined_puts_a_stages_lines_where_it_is_called():
+    ado = "\n".join([
+        "program define _stg",
+        '    mata: _dash_stg_get("a")',
+        "    local b 2",
+        '    mata: _dash_stg_put("b")',
+        "end",
+        "program define _long",
+        "    local a 1",
+        '    mata: _dash_stg_put("a")',
+        "    _stg",
+        '    mata: _dash_stg_get("b")',
+        "    display `b'",
+        "end", ""])
+    text = ado_reads.inlined(ado, "_long")
+    assert "\n    _stg\n" not in text
+    assert text.index("local a 1") < text.index("local b 2") < text.index(
+        "display `b'")
+

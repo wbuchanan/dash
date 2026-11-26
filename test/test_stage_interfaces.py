@@ -23,7 +23,11 @@ with open(os.path.join(os.path.dirname(_ADO_PATH), "dash_parse.mata"),
 
 #: Locals a stage reads before setting them that are not its inputs, each
 #: with the reason: ``{stage: {name: why}}``.
-READS_ALLOWED = {}
+READS_ALLOWED = {
+    "_dash_seg_options": {
+        "_c5_types_": "a family the stage sets itself (_c5_types_gap ...) "
+                      "and reads by a built name, _c5_types_`_c5o'"},
+}
 #: Locals a stage sets that a later line of its caller reads only after
 #: setting them itself: ``{stage: {name: why}}``.
 GIVES_ALLOWED = {}
@@ -97,3 +101,12 @@ def test_the_allowances_name_real_stages_and_give_reasons():
             assert stage in _STAGES, stage
             for name, why in names.items():
                 assert len(why) > 20, (stage, name)
+
+
+@pytest.mark.parametrize("stage", sorted(_STAGES))
+def test_a_stage_sets_no_local_of_its_callers_caller(stage):
+    """c_local in a stage would set a local of the long program, not of
+    the program that called it: the long program keeps those lines."""
+    bad = [ln.strip() for ln in _PROGRAMS[stage]
+           if re.match(r"\s*c_local\b", ln)]
+    assert not bad, "%s: %s" % (stage, bad)

@@ -7777,180 +7777,22 @@ program define _dash_seg_weight_checks
 end
 
 // ================================================================
-// _dash_process_segment
-//
-// Parse one plot segment (full text including plot type name),
-// and build its JSON fragment.
-//
-// Usage:  _dash_process_segment `"`seg_text'"' `plottype_out' `json_out' [nsegs]
-//
-// nsegs is the number of segments in the graph (default 1); it only
-// decides whether a plot-limit refusal can state the graph's plot count.
-//
-// After the call:
-//   - c_local `plottype_out' = expanded plot type name
-//   - c_local `json_out'     = JSON fragment for this plot
-//   - c_local _seg_nplots_out = number of plot objects in that fragment
-//   - Caller's g_* locals are updated if graph-level opts were found.
+// _dash_seg_options  -- a stage of _dash_process_segment (ARCH-2, 26nov2026)
 // ================================================================
-program define _dash_process_segment, rclass
+// The plot's options: parsed into s(), each spelling twoway refuses
+// refused in its order, recast(), connect() and the older spellings
+// folded, and the values validated for the plot's type.  The results stay
+// in s() for the JSON writer.  The options as typed go back as _opts_pre:
+// _dash_process_segment hands them to _dash_plot, which a stage cannot.
+// A refusal leaves with its code, as it did inside _dash_process_segment.  The text below
+// stood there, in this order, unchanged but for the c_local of
+// _seg_axreq_raw, which moved to the caller.
+//   takes:  _do_w _do_wpre _psq _rc_kind _seg_weight _seg_wexp _wt_honoured opts_raw ptype xvar yvar yvar1 yvar2 yvarlist
+//   gives:  _cn_types _fn_nval _fn_rnorm _fn_rpan _fn_rtyped _opts_pre _rc_gen _rc_kind _rc_target _rc_unk _rp_gund_out ptype yvar
+// ================================================================
+program define _dash_seg_options
     version 19
-    // The segment is read by value (_dash_text_args in dash_parse.mata): its
-    // text, less the quotes around it, then the two output names and the
-    // optional count.  -args- read it inside the compound quotes it was
-    // handed in, so a segment holding "' -- title("'90s cars"), if make ==
-    // "' or 1 or '" -- was cut at the quote and its next words became the
-    // output names: r(100) ") required" and r(198) (measured 24sep2026;
-    // test_json_escaping.cscript JSE-42, JSE-44).  The segment's text is
-    // then never put inside quotes in an expression or a Mata line, where
-    // title(`"'90s cars"') stopped with r(133) (JSE-42): it is measured with
-    // `: length local' and cut in Mata.
-    mata: _dash_text_args(0, 2, 1)
-    local seg_text : copy local _dash_txt
-    local plottype_out `_dash_a1'
-    local json_out     `_dash_a2'
-    local nsegs        `_dash_a3'
-    if "`nsegs'" == "" local nsegs 1
-
-    // ---- Read the plot type, the first word of the segment (stage, ARCH-2) ----
-    mata: _dash_stg_put("seg_text")
-    _dash_seg_plottype
-    mata: _dash_stg_get("ptype rest _pt_*")
-
-    // ---- find comma separating varpart from options ----
-    local comma_pos = 0
-    mata: _dash_comma_pos(st_local("rest"), "comma_pos")
-
-    if `comma_pos' > 0 {
-        mata: st_local("varpart", strtrim(substr(st_local("rest"), 1, `comma_pos' - 1)))
-        mata: st_local("opts_raw", strtrim(substr(st_local("rest"), `comma_pos' + 1, .)))
-    }
-    else {
-        mata: st_local("varpart", strtrim(st_local("rest")))
-        local opts_raw ""
-    }
-    // The plot's options as typed, read by value where a refusal names an
-    // option as typed (WP-49 plot:PT-7, _dash_opt_typed): ba(3) is "option
-    // ba() not allowed", as twoway words it.
-    mata: st_global("dash__opts_typed", st_local("opts_raw"))
-
-    // ---- the option text is handed to -syntax- as typed ----
-    // Option keys used to be rewritten here by Mata before -syntax- saw
-    // them, into an `opts_exp' copy.  That pre-pass is gone: dash.ado
-    // declares Stata's own measured minimum abbreviations, so Stata
-    // resolves prefixes itself, and opts_raw is what -syntax- reads.
-
-    // ---- Parse the plot's variables, qualifier and weight by its type (stage, ARCH-2) ----
-    mata: _dash_stg_put("nsegs ptype varpart _pt_*")
-    _dash_seg_varlist
-    mata: _dash_stg_get("_fn_raw _fn_yname _pci_json _thisy expr if_expr in_expr x1var x2var xvar y1var y2var yvar yvar1 yvar2 yvarlist zvar")
-
-    // ---- The plot's sample, for the checks made here ----
-    // A weight's values and histogram's start() are checked over the rows
-    // the plot draws: its own if and in, and the graph's, written after
-    // the plot groups (_dash_plot hands it over in $dash__gq_if and
-    // $dash__gq_in, read by value).  The graph's was left out, so
-    // `(lfit mpg weight [fw=halfint]) if foreign==1' was refused, r(401),
-    // for rows twoway never reads (WP-27; test_help_claims_6.cscript
-    // HC6-56).  Two ranges cannot share one `in': the graph's is then
-    // marked in a temporary variable and read as a condition.
-    mata: st_local("_gq_if_s", st_global("dash__gq_if"))
-    mata: st_local("_gq_in_s", st_global("dash__gq_in"))
-    local _ps_if ""
-    if `: length local if_expr' {
-        local _ps_if `"(`macval(if_expr)')"'
-    }
-    if `: length local _gq_if_s' {
-        if `: length local _ps_if' {
-            local _ps_if `"`macval(_ps_if)' & (`macval(_gq_if_s)')"'
-        }
-        else {
-            local _ps_if `"(`macval(_gq_if_s)')"'
-        }
-    }
-    local _ps_in ""
-    if `: length local in_expr' & `: length local _gq_in_s' {
-        tempvar _ps_mark
-        quietly gen byte `_ps_mark' = 1 in `macval(_gq_in_s)'
-        if `: length local _ps_if' {
-            local _ps_if `"`macval(_ps_if)' & !missing(`_ps_mark')"'
-        }
-        else {
-            local _ps_if `"!missing(`_ps_mark')"'
-        }
-        local _ps_in : copy local in_expr
-    }
-    else if `: length local in_expr' {
-        local _ps_in : copy local in_expr
-    }
-    else if `: length local _gq_in_s' {
-        local _ps_in : copy local _gq_in_s
-    }
-    local _psq ""
-    if `: length local _ps_if' {
-        local _psq `"if `macval(_ps_if)'"'
-    }
-    if `: length local _ps_in' {
-        local _psq `"`macval(_psq)' in `macval(_ps_in)'"'
-    }
-
-    // ---- parse options (clear stale sreturn values first) ----
-    // The varpart parsers sreturn the weight TYPE in s(_weight) and the
-    // weight EXPRESSION, without its leading `=', in s(_wexp).  Both are
-    // saved before the clear below destroys them.
-    mata: st_local("_seg_weight", st_global("s(_weight)"))
-    mata: st_local("_seg_wexp", st_global("s(_wexp)"))
-    // The weight text as typed, for twoway's yxview reading (WP-31 A5b).
-    local _seg_wexp_typed : copy local _seg_wexp
-
-    // ---- The plot's weight, refused or checked as twoway does (WP-18) (stage, ARCH-2) ----
-    mata: _dash_stg_put("_psq _pt_contour _pt_imm _seg_weight _seg_wexp if_expr in_expr ptype")
-    _dash_seg_weight_checks
-    mata: _dash_stg_get("_seg_wexp _wt_honoured _wt_markers _wx")
-
-    // WP-31 C11 (D6): twoway counts lpoly's and lpolyci's sample before it
-    // reads their options -- `twoway lpolyci mpg weight if _n == 1,
-    // pwidth(0)' and `bwidth(abc)' there are "insufficient observations",
-    // r(2001) (estimator_edges_truth.json lp.D6, lp.D6_bw) -- so one row
-    // is refused here, before the parser; the count below repeats it for
-    // the other types.  Under by() twoway answers panel by panel, later.
-    local _d6_fam "lpoly lpolyci"
-    if `: list ptype in _d6_fam' & !`: length global dash__g_by' {
-        mata: st_local("_d6_by", strofreal(ustrregexm(st_local("opts_raw"), "(^|[ ,])by[(]")))
-        if !`_d6_by' {
-            local _d6_c "!missing(`yvar', `xvar')"
-            if `"`_seg_weight'"' != "" {
-                local _d6_c "`_d6_c' & !missing((`_seg_wexp')) & (`_seg_wexp') > 0"
-            }
-            if `: length local _ps_if' {
-                local _d6_c `"`_d6_c' & `macval(_ps_if)'"'
-            }
-            local _d6_in ""
-            if `: length local _ps_in' local _d6_in `"in `macval(_ps_in)'"'
-            quietly count if `macval(_d6_c)' `macval(_d6_in)'
-            if r(N) == 1 {
-                display as error "insufficient observations"
-                exit 2001
-            }
-        }
-    }
-    // WP-35 DT-15: the first spelling twoway refuses that dash once took
-    // (ytitle2(), malpha() ...), found on the options as typed and refused
-    // after _dash_refuse_unbound, once no word typed before it is refused
-    // first: twoway names the first word of a list it does not take.
-    mata: st_local("_do_w", _dash_dashonly_typed(st_local("opts_raw"), 0))
-    local _do_wpre : copy local _do_pre
-    // WP-35 syn:SD-3: the plot's own p<j>() and the graph's p<k>() for it,
-    // merged into its options as twoway applies them (_dash_p_apply).
-    _dash_p_apply `ptype' `: word count `yvarlist'' `"`macval(opts_raw)'"'
-    sreturn clear
-    local _rp_gund_out ""
-    local _ptype_typed "`ptype'"
-    local _rc_kind ""
-    local _fn_rtyped ""
-    local _fn_rnorm ""
-    local _fn_rpan ""
-    local _fn_nval ""
+    mata: _dash_stg_get("_do_w _do_wpre _psq _rc_kind _seg_weight _seg_wexp _wt_honoured opts_raw ptype xvar yvar yvar1 yvar2 yvarlist")
     // A weight-only segment goes through the parser and the validation
     // too, so the weight keys are in s() for the JSON writer and the flag
     // rules run on every segment; the parser takes an empty option list.
@@ -7963,7 +7805,8 @@ program define _dash_process_segment, rclass
         local _opts_pre : copy local opts_raw
         mata: st_local("opts_raw", _dash_route_axis2(st_local("opts_raw")))
         _dash_parse_plot_opts , `macval(opts_raw)'
-        c_local _seg_axreq_raw : copy local _opts_pre
+        // (_seg_axreq_raw is handed to _dash_plot from _opts_pre by
+        // _dash_process_segment, after this stage.)
         // An option it declares whose value -syntax- could not bind:
         // refused as twoway refuses it, not named as unsupported.
         _dash_refuse_unbound _dash_parse_plot_opts `"`macval(opts_raw)'"'
@@ -8327,6 +8170,191 @@ program define _dash_process_segment, rclass
             }
         }
     }
+    mata: _dash_stg_put("_cn_types _fn_nval _fn_rnorm _fn_rpan _fn_rtyped _opts_pre _rc_gen _rc_kind _rc_target _rc_unk _rp_gund_out ptype yvar")
+end
+
+// ================================================================
+// _dash_process_segment
+//
+// Parse one plot segment (full text including plot type name),
+// and build its JSON fragment.
+//
+// Usage:  _dash_process_segment `"`seg_text'"' `plottype_out' `json_out' [nsegs]
+//
+// nsegs is the number of segments in the graph (default 1); it only
+// decides whether a plot-limit refusal can state the graph's plot count.
+//
+// After the call:
+//   - c_local `plottype_out' = expanded plot type name
+//   - c_local `json_out'     = JSON fragment for this plot
+//   - c_local _seg_nplots_out = number of plot objects in that fragment
+//   - Caller's g_* locals are updated if graph-level opts were found.
+// ================================================================
+program define _dash_process_segment, rclass
+    version 19
+    // The segment is read by value (_dash_text_args in dash_parse.mata): its
+    // text, less the quotes around it, then the two output names and the
+    // optional count.  -args- read it inside the compound quotes it was
+    // handed in, so a segment holding "' -- title("'90s cars"), if make ==
+    // "' or 1 or '" -- was cut at the quote and its next words became the
+    // output names: r(100) ") required" and r(198) (measured 24sep2026;
+    // test_json_escaping.cscript JSE-42, JSE-44).  The segment's text is
+    // then never put inside quotes in an expression or a Mata line, where
+    // title(`"'90s cars"') stopped with r(133) (JSE-42): it is measured with
+    // `: length local' and cut in Mata.
+    mata: _dash_text_args(0, 2, 1)
+    local seg_text : copy local _dash_txt
+    local plottype_out `_dash_a1'
+    local json_out     `_dash_a2'
+    local nsegs        `_dash_a3'
+    if "`nsegs'" == "" local nsegs 1
+
+    // ---- Read the plot type, the first word of the segment (stage, ARCH-2) ----
+    mata: _dash_stg_put("seg_text")
+    _dash_seg_plottype
+    mata: _dash_stg_get("ptype rest _pt_*")
+
+    // ---- find comma separating varpart from options ----
+    local comma_pos = 0
+    mata: _dash_comma_pos(st_local("rest"), "comma_pos")
+
+    if `comma_pos' > 0 {
+        mata: st_local("varpart", strtrim(substr(st_local("rest"), 1, `comma_pos' - 1)))
+        mata: st_local("opts_raw", strtrim(substr(st_local("rest"), `comma_pos' + 1, .)))
+    }
+    else {
+        mata: st_local("varpart", strtrim(st_local("rest")))
+        local opts_raw ""
+    }
+    // The plot's options as typed, read by value where a refusal names an
+    // option as typed (WP-49 plot:PT-7, _dash_opt_typed): ba(3) is "option
+    // ba() not allowed", as twoway words it.
+    mata: st_global("dash__opts_typed", st_local("opts_raw"))
+
+    // ---- the option text is handed to -syntax- as typed ----
+    // Option keys used to be rewritten here by Mata before -syntax- saw
+    // them, into an `opts_exp' copy.  That pre-pass is gone: dash.ado
+    // declares Stata's own measured minimum abbreviations, so Stata
+    // resolves prefixes itself, and opts_raw is what -syntax- reads.
+
+    // ---- Parse the plot's variables, qualifier and weight by its type (stage, ARCH-2) ----
+    mata: _dash_stg_put("nsegs ptype varpart _pt_*")
+    _dash_seg_varlist
+    mata: _dash_stg_get("_fn_raw _fn_yname _pci_json _thisy expr if_expr in_expr x1var x2var xvar y1var y2var yvar yvar1 yvar2 yvarlist zvar")
+
+    // ---- The plot's sample, for the checks made here ----
+    // A weight's values and histogram's start() are checked over the rows
+    // the plot draws: its own if and in, and the graph's, written after
+    // the plot groups (_dash_plot hands it over in $dash__gq_if and
+    // $dash__gq_in, read by value).  The graph's was left out, so
+    // `(lfit mpg weight [fw=halfint]) if foreign==1' was refused, r(401),
+    // for rows twoway never reads (WP-27; test_help_claims_6.cscript
+    // HC6-56).  Two ranges cannot share one `in': the graph's is then
+    // marked in a temporary variable and read as a condition.
+    mata: st_local("_gq_if_s", st_global("dash__gq_if"))
+    mata: st_local("_gq_in_s", st_global("dash__gq_in"))
+    local _ps_if ""
+    if `: length local if_expr' {
+        local _ps_if `"(`macval(if_expr)')"'
+    }
+    if `: length local _gq_if_s' {
+        if `: length local _ps_if' {
+            local _ps_if `"`macval(_ps_if)' & (`macval(_gq_if_s)')"'
+        }
+        else {
+            local _ps_if `"(`macval(_gq_if_s)')"'
+        }
+    }
+    local _ps_in ""
+    if `: length local in_expr' & `: length local _gq_in_s' {
+        tempvar _ps_mark
+        quietly gen byte `_ps_mark' = 1 in `macval(_gq_in_s)'
+        if `: length local _ps_if' {
+            local _ps_if `"`macval(_ps_if)' & !missing(`_ps_mark')"'
+        }
+        else {
+            local _ps_if `"!missing(`_ps_mark')"'
+        }
+        local _ps_in : copy local in_expr
+    }
+    else if `: length local in_expr' {
+        local _ps_in : copy local in_expr
+    }
+    else if `: length local _gq_in_s' {
+        local _ps_in : copy local _gq_in_s
+    }
+    local _psq ""
+    if `: length local _ps_if' {
+        local _psq `"if `macval(_ps_if)'"'
+    }
+    if `: length local _ps_in' {
+        local _psq `"`macval(_psq)' in `macval(_ps_in)'"'
+    }
+
+    // ---- parse options (clear stale sreturn values first) ----
+    // The varpart parsers sreturn the weight TYPE in s(_weight) and the
+    // weight EXPRESSION, without its leading `=', in s(_wexp).  Both are
+    // saved before the clear below destroys them.
+    mata: st_local("_seg_weight", st_global("s(_weight)"))
+    mata: st_local("_seg_wexp", st_global("s(_wexp)"))
+    // The weight text as typed, for twoway's yxview reading (WP-31 A5b).
+    local _seg_wexp_typed : copy local _seg_wexp
+
+    // ---- The plot's weight, refused or checked as twoway does (WP-18) (stage, ARCH-2) ----
+    mata: _dash_stg_put("_psq _pt_contour _pt_imm _seg_weight _seg_wexp if_expr in_expr ptype")
+    _dash_seg_weight_checks
+    mata: _dash_stg_get("_seg_wexp _wt_honoured _wt_markers _wx")
+
+    // WP-31 C11 (D6): twoway counts lpoly's and lpolyci's sample before it
+    // reads their options -- `twoway lpolyci mpg weight if _n == 1,
+    // pwidth(0)' and `bwidth(abc)' there are "insufficient observations",
+    // r(2001) (estimator_edges_truth.json lp.D6, lp.D6_bw) -- so one row
+    // is refused here, before the parser; the count below repeats it for
+    // the other types.  Under by() twoway answers panel by panel, later.
+    local _d6_fam "lpoly lpolyci"
+    if `: list ptype in _d6_fam' & !`: length global dash__g_by' {
+        mata: st_local("_d6_by", strofreal(ustrregexm(st_local("opts_raw"), "(^|[ ,])by[(]")))
+        if !`_d6_by' {
+            local _d6_c "!missing(`yvar', `xvar')"
+            if `"`_seg_weight'"' != "" {
+                local _d6_c "`_d6_c' & !missing((`_seg_wexp')) & (`_seg_wexp') > 0"
+            }
+            if `: length local _ps_if' {
+                local _d6_c `"`_d6_c' & `macval(_ps_if)'"'
+            }
+            local _d6_in ""
+            if `: length local _ps_in' local _d6_in `"in `macval(_ps_in)'"'
+            quietly count if `macval(_d6_c)' `macval(_d6_in)'
+            if r(N) == 1 {
+                display as error "insufficient observations"
+                exit 2001
+            }
+        }
+    }
+    // WP-35 DT-15: the first spelling twoway refuses that dash once took
+    // (ytitle2(), malpha() ...), found on the options as typed and refused
+    // after _dash_refuse_unbound, once no word typed before it is refused
+    // first: twoway names the first word of a list it does not take.
+    mata: st_local("_do_w", _dash_dashonly_typed(st_local("opts_raw"), 0))
+    local _do_wpre : copy local _do_pre
+    // WP-35 syn:SD-3: the plot's own p<j>() and the graph's p<k>() for it,
+    // merged into its options as twoway applies them (_dash_p_apply).
+    _dash_p_apply `ptype' `: word count `yvarlist'' `"`macval(opts_raw)'"'
+    sreturn clear
+    local _rp_gund_out ""
+    local _ptype_typed "`ptype'"
+    local _rc_kind ""
+    local _fn_rtyped ""
+    local _fn_rnorm ""
+    local _fn_rpan ""
+    local _fn_nval ""
+    // ---- The plot's options parsed, refused, folded and validated (stage, ARCH-2) ----
+    mata: _dash_stg_put("_do_w _do_wpre _psq _rc_kind _seg_weight _seg_wexp _wt_honoured opts_raw ptype xvar yvar yvar1 yvar2 yvarlist")
+    _dash_seg_options
+    mata: _dash_stg_get("_cn_types _fn_nval _fn_rnorm _fn_rpan _fn_rtyped _opts_pre _rc_gen _rc_kind _rc_target _rc_unk _rp_gund_out ptype yvar")
+    // The options as typed, for _dash_plot's axis check: empty when the
+    // segment has none, as _dash_plot sets it before each segment.
+    c_local _seg_axreq_raw : copy local _opts_pre
 
     // ---- A sample twoway's statistical command cannot draw (stage, ARCH-2) ----
     mata: _dash_stg_put("ptype _ps_if _ps_in _psq _seg_weight _seg_wexp x1var x2var xvar y1var y2var yvar yvar1 yvar2 yvarlist")

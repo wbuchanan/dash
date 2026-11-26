@@ -17,6 +17,8 @@ import sys
 import numpy as np
 import pytest
 
+import ado_reads
+
 sys.path.insert(0, os.path.dirname(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
@@ -134,10 +136,9 @@ class TestLpolyRefusals:
         for k in ("lp.D6", "lp.D6_bw", "lp.D6_lpoly"):
             assert _T[k] == {"rc": 2001,
                              "text": ["insufficient observations"]}
-        ado = _read("dash.ado")
-        early = ado.index("WP-31 C11 (D6)")
-        assert early < ado.index("_dash_parse_plot_opts , `macval(opts_raw)'",
-                                 early - 20000)
+        seg = ado_reads.inlined(_read("dash.ado"), "_dash_process_segment")
+        assert seg.index("WP-31 C11 (D6)") < seg.index(
+            "_dash_parse_plot_opts , `macval(opts_raw)'")
         # two rows draw (lp.D6_n2)
         assert _T["lp.D6_n2"]["rc"] == 0
 

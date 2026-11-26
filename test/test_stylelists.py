@@ -24,6 +24,8 @@ size, alpha or label style is compared.
 """
 import os
 import re
+
+import ado_reads
 import sys
 
 from bokeh.models import GlyphRenderer, Plot
@@ -303,13 +305,13 @@ class TestOneOptionsObjectPerSeries:
         assert "_dash_stylelist_pick(" in body
 
     def test_the_writer_is_called_inside_the_y_loop(self):
-        body = _program_body(_read(_ADO), "_dash_process_segment")
+        body = ado_reads.inlined(_read(_ADO), "_dash_process_segment")
         loop = body[body.index("forvalues _yi = 1/`_nyv' {"):]
         loop = loop[:loop.index("\n        }\n")]
         assert "_dash_plot_opts_to_json _opts_json `_yi'" in loop
 
     def test_the_check_runs_after_validation(self):
-        body = _program_body(_read(_ADO), "_dash_process_segment")
+        body = ado_reads.inlined(_read(_ADO), "_dash_process_segment")
         # P1.8a: validated as the connected type a scatter given connect()
         # is (_cn_ptype).
         # WP-30 P1.8b: validated as the recast() target (_rc_own) now.
@@ -333,7 +335,7 @@ class TestOneOptionsObjectPerSeries:
         assert '_dash_say("err", "dash: ' in tail
         assert "is blank; use . for the default (got: " in tail
         assert "exit 198" in tail
-        seg = _program_body(_read(_ADO), "_dash_process_segment")
+        seg = ado_reads.inlined(_read(_ADO), "_dash_process_segment")
         assert seg.index("_dash_stylelist_check") < seg.index(
             "_dash_plot_opts_to_json")
 

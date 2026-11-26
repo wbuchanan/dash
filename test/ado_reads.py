@@ -427,3 +427,21 @@ def with_stages(ado, name):
         bodies.append("\n".join(body[cur]))
         todo += [ln.strip() for ln in body[cur] if ln.strip() in known]
     return "\n".join(bodies)
+
+
+def inlined(ado, name):
+    """The text of program *name* with each call of a stage replaced by
+    the stage's own lines (and theirs): the program as it read before its
+    sections became stages, in order, for a test that asks whether one
+    step comes before another."""
+    body, known = programs(ado), stages(ado)
+
+    def lines(cur):
+        out = []
+        for ln in body[cur]:
+            if ln.strip() in known and ln.strip() in body:
+                out += lines(ln.strip())
+            else:
+                out.append(ln)
+        return out
+    return "\n".join(lines(name))

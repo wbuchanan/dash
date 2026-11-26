@@ -16,6 +16,8 @@ declarations, and the generated table.  test_wp35_truth.cscript's S02
 import json
 import os
 import re
+
+import ado_reads
 import sys
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -92,7 +94,7 @@ class TestTheParser:
         plot = _program_body(_read(_ADO), "_dash_plot_after_opts")
         assert plot.index("_dash_p_take(") < plot.index(
             "_dash_parse_graph_opts , ")
-        seg = _program_body(_read(_ADO), "_dash_process_segment")
+        seg = ado_reads.inlined(_read(_ADO), "_dash_process_segment")
         assert seg.index("_dash_p_apply ") < seg.index(
             "_dash_parse_plot_opts , ")
 

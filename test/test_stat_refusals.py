@@ -12,6 +12,8 @@ refuses, in its words.
 """
 import json
 import os
+
+import ado_reads
 import sys
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -143,7 +145,7 @@ class TestTheLowessWeight:
         fold = _program_body(src, "_dash_fold_stat_words")
         assert 'substr("weight", 1,' in fold
         assert "c_local _fsw_nowt 1" in fold
-        seg = _program_body(src, "_dash_process_segment")
+        seg = ado_reads.inlined(src, "_dash_process_segment")
         clear = seg.index('local _fsw_nowt ""')
         # The full list's refusal, not 35-07's on the words before a
         # refused dash-only word (WP-35 DT-15).

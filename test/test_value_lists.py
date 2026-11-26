@@ -26,6 +26,8 @@ import re
 import sys
 
 import pytest
+
+import ado_reads
 from bokeh.models import GlyphRenderer
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -165,7 +167,7 @@ class TestTheParserReadsValueLists:
         chg = body[body.index("if `_chg' {"):]
         chg = chg[:chg.index("\n        }\n")]
         assert "local _snap_`o' : copy local _dash_vnorm" in chg
-        seg = _program_body(_read(_ADO), "_dash_process_segment")
+        seg = ado_reads.inlined(_read(_ADO), "_dash_process_segment")
         # WP-30 P1.8a: the type connect() makes (_cn_ptype).  Flipped
         # (WP-30 P1.8b): _rc_own, _cn_ptype but a derived layer's own type
         # under recast(), where _cn_ptype was wrong because the recast
