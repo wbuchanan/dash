@@ -1672,6 +1672,165 @@ program drop _pc37_stage _pc37_parent _pc37_two
 display "PC-37 PASS: _dash_stg_put and _dash_stg_get hand the named locals and families over by value, clear what is absent, and leave the rest alone"
 
 // ================================================================
+// PC-38 -- the stages of the long programs, called on their own
+//          (26nov2026, ARCH-2)
+// ================================================================
+// A stage takes its locals through _dash_stg_put and gives its results
+// through _dash_stg_get (PC-37).  Each stage below is one whose inputs are
+// a few locals: it is called as its long program calls it, and what it
+// hands back, or the code it refuses with, is held.  The stages that read
+// a whole parsed plot or a registry are held by their long program's cases
+// (test/program_coverage_map.py) and by test/test_stage_interfaces.py.
+sysuse auto, clear
+// _dash_plot_split: the command into its plots, qualifier and options.
+capture program drop _pc38_split
+program define _pc38_split
+    mata: st_local("0", "(scatter mpg weight) (line mpg weight) if foreign, title(" + char(34) + "x" + char(34) + ")")
+    mata: _dash_stg_put("0")
+    _dash_plot_split
+    mata: _dash_stg_get("_at_panels _g_cvn _g_cvupl _g_hascl _g_hascont _g_xs _g_ys _gq_if _gq_in _seg_* _tx_list _ty_cmd gopts_raw n_segs")
+    assert `n_segs' == 2 & "`_seg_1'" == "scatter mpg weight" & "`_seg_2'" == "line mpg weight"
+    assert `"`gopts_raw'"' == `"title("x")"' & `: length local _gq_if' > 0
+    assert `_at_panels' == 1 & `_g_cvn' == 0
+end
+_pc38_split
+macro drop dash__gq_if dash__gq_in dash__g_by
+// _dash_seg_weight_checks: the weight read, and twoway's refusals.
+capture program drop _pc38_w
+program define _pc38_w
+    args ptype wt wexp wantrc wantwx
+    _dash_plottype_families
+    local _seg_weight "`wt'"
+    local _seg_wexp "`wexp'"
+    local _psq ""
+    local if_expr ""
+    local in_expr ""
+    mata: _dash_stg_put("_psq _pt_contour _pt_imm _seg_weight _seg_wexp if_expr in_expr ptype")
+    capture _dash_seg_weight_checks
+    assert _rc == `wantrc'
+    if `wantrc' == 0 {
+        mata: _dash_stg_get("_seg_wexp _wt_honoured _wt_markers _wx")
+        assert "`_wx'" == "`wantwx'" & `: list ptype in _wt_honoured'
+    }
+end
+_pc38_w lfit aweight pri 0 price
+_pc38_w lfit aweight price+1 0 (price+1)
+_pc38_w lfit iweight price 101
+_pc38_w histogram aweight price 101
+_pc38_w histogram fweight gear_ratio 401
+_pc38_w scatteri aweight price 198
+// _dash_seg_weight_zero: a marker layer with no weight above zero stops.
+capture program drop _pc38_wz
+program define _pc38_wz
+    args wexp wantrc
+    sreturn clear
+    local ptype scatter
+    local _seg_weight aweight
+    local _seg_wexp "`wexp'"
+    local _wt_markers "scatter"
+    local _ps_if ""
+    local _ps_in ""
+    mata: _dash_stg_put("_ps_if _ps_in _seg_weight _seg_wexp _wt_markers ptype")
+    capture _dash_seg_weight_zero
+    assert _rc == `wantrc'
+end
+global dash__g_by ""
+_pc38_wz price 0
+_pc38_wz 0*price 198
+macro drop dash__g_by
+// _dash_kpi_name_checks: name(), its replace, and fmt().
+capture program drop _pc38_kpi
+program define _pc38_kpi
+    args name fmt wantrc wantrep
+    local update ""
+    mata: _dash_stg_put("fmt name update")
+    capture _dash_kpi_name_checks
+    assert _rc == `wantrc'
+    if `wantrc' == 0 {
+        mata: _dash_stg_get("_fmlen name replace_flag update")
+        assert "`name'" == "k1" & "`replace_flag'" == "`wantrep'"
+    }
+end
+_pc38_kpi "k1" "" 0 0
+_pc38_kpi "k1, replace" "%9.2f" 0 1
+_pc38_kpi "1bad" "" 198
+_pc38_kpi "k1" "%zz" 198
+// _dash_imm_saving: no saving() is the preview page.
+capture program drop _pc38_sav
+program define _pc38_sav
+    local json_spec `"{"plots":[],"graph_options":{}}"'
+    mata: _dash_stg_put("json_spec")
+    _dash_imm_saving
+    mata: _dash_stg_get("_dash_preview open_browser saving_path")
+    assert "`_dash_preview'" == "1" & "`open_browser'" == "1" & `"`saving_path'"' == ""
+end
+_pc38_sav
+// _dash_plot_graph_json: the plots, the options and the graph's qualifier.
+capture program drop _pc38_gj
+program define _pc38_gj
+    local _gq_if "foreign == 1"
+    local _gq_in ""
+    local g_by ""
+    local gopts_json "{}"
+    local n_segs 1
+    local plots_json `"{"type":"scatter"}"'
+    mata: _dash_stg_put("_gq_if _gq_in g_by gopts_json n_segs plots_json")
+    _dash_plot_graph_json
+    mata: _dash_stg_get("graph_json")
+    mata: st_local("pc38_gj", strofreal(strpos(st_local("graph_json"), "{" + char(34) + "plots" + char(34) + ":[{" + char(34) + "type" + char(34) + ":" + char(34) + "scatter" + char(34) + "}]," + char(34) + "graph_options" + char(34) + ":{}," + char(34) + "if_expr" + char(34) + ":" + char(34) + "foreign == 1" + char(34)) == 1))
+    assert `pc38_gj' == 1
+end
+_pc38_gj
+// _dash_spec_checks: the build's defaults, and a refusal of each kind.
+capture program drop _pc38_sc
+program define _pc38_sc
+    args layout fpos wantrc
+    local brush ""
+    local cmdname "dash build"
+    local filter ""
+    local filterposition "`fpos'"
+    local link ""
+    local registry ""
+    local scheme ""
+    local tabs ""
+    local theme ""
+    mata: _dash_stg_put("brush cmdname filter filterposition layout link registry scheme tabs theme")
+    capture _dash_spec_checks
+    assert _rc == `wantrc'
+    if `wantrc' == 0 {
+        mata: _dash_stg_get("_dash_brush_json _fvars brush filterposition layout tabs theme")
+        assert "`layout'" == "auto" & "`filterposition'" == "top"
+    }
+end
+_pc38_sc "" "" 0
+_pc38_sc "bogus" "" 198
+_pc38_sc "" "sideways" 198
+// _dash_validate_value's stages, each through the program: a variable
+// (_dash_vv_vars), a format and a scheme (_dash_vv_scheme_format), a graph
+// size (_dash_vv_styles), an axis list (_dash_vv_lists), and the refusal
+// each ends in (_dash_vv_refuse).
+_dash_validate_value "dash" "mlabel" "var" "mak" ""
+assert "`_dash_vnorm'" == "make"
+capture _dash_validate_value "dash" "mlabel" "var" "nosuchvar" ""
+assert _rc == 111
+_dash_validate_value "dash kpi" "fmt" "format" "%9.2f" ""
+assert "`_dash_vnorm'" == "%9.2f"
+capture _dash_validate_value "dash kpi" "fmt" "format" "%zz" ""
+assert _rc == 198
+_dash_validate_value "dash build" "scheme" "scheme,strict" "s1color" ""
+assert "`_dash_vnorm'" == "s1color"
+capture _dash_validate_value "dash build" "scheme" "scheme,strict" "nosuchscheme" ""
+assert _rc == 198
+_dash_validate_value "dash" "xsize" "graphsize,1,100" "5" ""
+assert "`_dash_vnorm'" == "5"
+capture _dash_validate_value "dash" "xsize" "graphsize,1,100" "500" ""
+assert _rc == 198
+_dash_validate_value "dash" "xlabel" "axislist" "1 2 3" ""
+assert "`_dash_vnorm'" == "1 2 3"
+program drop _pc38_split _pc38_w _pc38_wz _pc38_kpi _pc38_sav _pc38_gj _pc38_sc
+display "PC-38 PASS: the stages with a few inputs take and give what their long programs hand them, and refuse with twoway's codes"
+
+// ================================================================
 // PYF-01..02 -- the measured Python floor (WP-30 P1.33)
 // ================================================================
 // ---- PYF-01: venv() from a linked Python 3.12: created, installed,
