@@ -322,7 +322,10 @@ def undeclared_reads(body, takes, c_local_map=None, mata=None, before=None):
     has set by then.  The second rule is for a local the stage sets only
     under a condition: its earlier value still counts."""
     seen, bad = set(), set()
-    events = local_events(body, c_local_map, mata)
+    # The stage's own closing hand-over gives; it is not a read of
+    # anything from before the stage.
+    events = [(i, set() if _STG.match(body[i]) else reads, sets)
+              for i, reads, sets in local_events(body, c_local_map, mata)]
     for _i, reads, sets in events:
         for name in reads:
             if name in seen or covered(name, takes):

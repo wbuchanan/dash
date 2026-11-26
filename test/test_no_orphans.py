@@ -367,7 +367,8 @@ class TestTheReading:
                 ("_dash_seg_varlist", "_dash_plot_cap_refuse"),
                 ("_dash_process_segment", "_dash_seg_varlist"),
                 # a Mata call on a mata: line, inside st_local()
-                ("_dash_process_segment", "_dash_expand_plottype"),
+                # Flipped (ARCH-2, 25nov2026): in the stage _dash_seg_plottype.
+                ("_dash_seg_plottype", "_dash_expand_plottype"),
                 ("_dash_validate_path", "_dash_path_badchar"),
                 # Mata calling Mata
                 ("_dash_check_utf8", "_dash_is_utf8"),

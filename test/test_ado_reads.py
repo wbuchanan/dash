@@ -313,3 +313,10 @@ def test_list_reads_names_the_macros_of_a_list_function():
 def test_local_events_counts_a_list_function_as_a_read():
     ev = ado_reads.local_events(["    if `: list ptype in _pt_univar' {"])
     assert ev[0][1] == {"ptype", "_pt_univar"}
+
+
+def test_undeclared_reads_does_not_count_the_stages_closing_hand_over():
+    body = ['    mata: _dash_stg_get("a")', "    _dash_helper",
+            '    mata: _dash_stg_put("a fam_*")']
+    before = ["    local a 1", "    local fam_x 2"]
+    assert ado_reads.undeclared_reads(body, ["a"], before=before) == []

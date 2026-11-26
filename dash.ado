@@ -7372,41 +7372,20 @@ program define _dash_seg_varlist
 end
 
 // ================================================================
-// _dash_process_segment
-//
-// Parse one plot segment (full text including plot type name),
-// and build its JSON fragment.
-//
-// Usage:  _dash_process_segment `"`seg_text'"' `plottype_out' `json_out' [nsegs]
-//
-// nsegs is the number of segments in the graph (default 1); it only
-// decides whether a plot-limit refusal can state the graph's plot count.
-//
-// After the call:
-//   - c_local `plottype_out' = expanded plot type name
-//   - c_local `json_out'     = JSON fragment for this plot
-//   - c_local _seg_nplots_out = number of plot objects in that fragment
-//   - Caller's g_* locals are updated if graph-level opts were found.
+// _dash_seg_plottype  -- a stage of _dash_process_segment (ARCH-2, 25nov2026)
 // ================================================================
-program define _dash_process_segment, rclass
+// Reads the first word of a segment as its plot type: the abbreviations
+// twoway takes, the words it refuses and the types dash does not draw,
+// each refused in its own words; then sets the plot-type families the
+// later stages ask (_pt_univar, _pt_range and the rest).
+// A refusal leaves with its code, as it did inside _dash_process_segment.  The text below
+// stood there, in this order, unchanged.
+//   takes:  seg_text
+//   gives:  ptype rest _pt_*
+// ================================================================
+program define _dash_seg_plottype
     version 19
-    // The segment is read by value (_dash_text_args in dash_parse.mata): its
-    // text, less the quotes around it, then the two output names and the
-    // optional count.  -args- read it inside the compound quotes it was
-    // handed in, so a segment holding "' -- title("'90s cars"), if make ==
-    // "' or 1 or '" -- was cut at the quote and its next words became the
-    // output names: r(100) ") required" and r(198) (measured 24sep2026;
-    // test_json_escaping.cscript JSE-42, JSE-44).  The segment's text is
-    // then never put inside quotes in an expression or a Mata line, where
-    // title(`"'90s cars"') stopped with r(133) (JSE-42): it is measured with
-    // `: length local' and cut in Mata.
-    mata: _dash_text_args(0, 2, 1)
-    local seg_text : copy local _dash_txt
-    local plottype_out `_dash_a1'
-    local json_out     `_dash_a2'
-    local nsegs        `_dash_a3'
-    if "`nsegs'" == "" local nsegs 1
-
+    mata: _dash_stg_get("seg_text")
     // ---- extract plot type (first word) ----
     // The token is read from Mata by value: expanded inside the quotes of
     // the mata: line, a double quote in it ended the string.  A token that
@@ -7499,6 +7478,49 @@ program define _dash_process_segment, rclass
 
     // The families each plot type is routed by, named once (TR-22.4).
     _dash_plottype_families
+    mata: _dash_stg_put("ptype rest _pt_*")
+end
+
+// ================================================================
+// _dash_process_segment
+//
+// Parse one plot segment (full text including plot type name),
+// and build its JSON fragment.
+//
+// Usage:  _dash_process_segment `"`seg_text'"' `plottype_out' `json_out' [nsegs]
+//
+// nsegs is the number of segments in the graph (default 1); it only
+// decides whether a plot-limit refusal can state the graph's plot count.
+//
+// After the call:
+//   - c_local `plottype_out' = expanded plot type name
+//   - c_local `json_out'     = JSON fragment for this plot
+//   - c_local _seg_nplots_out = number of plot objects in that fragment
+//   - Caller's g_* locals are updated if graph-level opts were found.
+// ================================================================
+program define _dash_process_segment, rclass
+    version 19
+    // The segment is read by value (_dash_text_args in dash_parse.mata): its
+    // text, less the quotes around it, then the two output names and the
+    // optional count.  -args- read it inside the compound quotes it was
+    // handed in, so a segment holding "' -- title("'90s cars"), if make ==
+    // "' or 1 or '" -- was cut at the quote and its next words became the
+    // output names: r(100) ") required" and r(198) (measured 24sep2026;
+    // test_json_escaping.cscript JSE-42, JSE-44).  The segment's text is
+    // then never put inside quotes in an expression or a Mata line, where
+    // title(`"'90s cars"') stopped with r(133) (JSE-42): it is measured with
+    // `: length local' and cut in Mata.
+    mata: _dash_text_args(0, 2, 1)
+    local seg_text : copy local _dash_txt
+    local plottype_out `_dash_a1'
+    local json_out     `_dash_a2'
+    local nsegs        `_dash_a3'
+    if "`nsegs'" == "" local nsegs 1
+
+    // ---- Read the plot type, the first word of the segment (stage, ARCH-2) ----
+    mata: _dash_stg_put("seg_text")
+    _dash_seg_plottype
+    mata: _dash_stg_get("ptype rest _pt_*")
 
     // ---- find comma separating varpart from options ----
     local comma_pos = 0
