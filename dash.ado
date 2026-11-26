@@ -11076,6 +11076,129 @@ program define _dash_plot_fn_points
 end
 
 // ================================================================
+// _dash_plot_validate  -- a stage of _dash_plot (ARCH-2, 25nov2026)
+// ================================================================
+// Gives the refusals that wait until every plot is read (a spelling held
+// from a p#() text, a p#() too many, the options after the comma), then
+// validates each graph-level value against its rule and normalises it,
+// and refuses atanh, logit and log1m on a scale.
+// A refusal leaves with its code, as it did inside _dash_plot.  The text below
+// stood there, in this order, unchanged.
+//   takes:  _dash_rules_graph _dash_vnorm _do_g _do_gpre _do_held _g_sch _gac_rc _pt_gbad _veq _vopt _vspec _vval gopts_raw _axb_k* _axb_o* _axb_v* g_*
+//   gives:  _g_schreg g_*
+// ================================================================
+program define _dash_plot_validate
+    version 19
+    mata: _dash_stg_get("_dash_rules_graph _dash_vnorm _do_g _do_gpre _do_held _g_sch _gac_rc _pt_gbad _veq _vopt _vspec _vval gopts_raw _axb_k* _axb_o* _axb_v* g_*")
+    // WP-32: the options after the plot groups' comma refused here, after
+    // every plot's and after the function layers are evaluated, as twoway
+    // refuses a graph option (test_parser.cscript FX-02: a runiform()
+    // layer advances the random-number state).
+    // WP-35 DT-15: a spelling twoway refuses inside a p#() text, held by
+    // _dash_p_apply ($dash__dop, taken into _do_held after the segment
+    // loop): after every plot group's refusal, before the options
+    // after the comma (dash_only_words_truth.json order.p_*).
+    if `: length local _do_held' {
+        mata: _dash_dashonly_say(substr(st_local("_do_held"), 1, strpos(st_local("_do_held"), char(1)) - 1), substr(st_local("_do_held"), strpos(st_local("_do_held"), char(1)) + 1, .))
+    }
+    if `: length local _pt_gbad' {
+        // pnum_truth.json g_p21: scatter mpg weight, p21(mcolor(red)) is
+        // "p21(mcolor(red)):  too many arguments", r(103).
+        mata: _dash_say("err", "", st_local("_pt_gbad"), ":  too many arguments")
+        exit 103
+    }
+    // WP-35 DT-15: the spelling after the comma found before the loop,
+    // after the refusal of any word typed before it there.
+    if `: length local _do_g' {
+        if `: length local _do_gpre' {
+            sreturn clear
+            _dash_parse_graph_opts , `macval(_do_gpre)'
+            _dash_gopts_checks `"`macval(_do_gpre)'"'
+        }
+        mata: _dash_dashonly_say(st_local("_do_g"), "")
+    }
+    if 0`_gac_rc' {
+        sreturn clear
+        _dash_parse_graph_opts , `macval(gopts_raw)'
+        _dash_gopts_checks `"`macval(gopts_raw)'"'
+        exit `_gac_rc'
+    }
+    foreach _vrule of local _dash_rules_graph {
+        local _veq   = strpos("`_vrule'", "=")
+        local _vopt  = substr("`_vrule'", 1, `_veq' - 1)
+        if "`_vopt'" == "by" continue
+        local _vspec = substr("`_vrule'", `_veq' + 1, .)
+        local _vval : copy local g_`_vopt'
+        if !`: length local _vval' continue
+        // S3 batch 14 (D80): the graph's plots, and whether it is a by()
+        // graph, for the scheme check (_dash_scheme_check), this graph's
+        // alone.
+        if "`_vopt'" == "scheme" mata: st_global("dash__sch_segs", (st_local("g_by") != "" ? "by" : "-") + st_local("_g_sch"))
+        _dash_validate_value "dash" "`_vopt'" "`_vspec'" `"`macval(_vval)'"' ""
+        local g_`_vopt' : copy local _dash_vnorm
+    }
+    // S3 batch 8 (D80): with no scheme() the graph is drawn in c(scheme).
+    if !`: length local g_scheme' {
+        mata: st_global("dash__sch_segs", (st_local("g_by") != "" ? "by" : "-") + st_local("_g_sch"))
+        _dash_session_scheme_check
+    }
+    global dash__sch_segs ""
+    // S3 batch 18 (D80): a graph with no scheme() of its own is drawn in
+    // the page's, dash build's and dash serve's scheme() or c(scheme):
+    // _dash_register_graph keeps its plots (dash_sch_<name>) for their
+    // scheme check past the plot region (_dash_prepare_spec).
+    local _g_schreg ""
+    if !`: length local g_scheme' {
+        mata: st_local("_g_schreg", (st_local("g_by") != "" ? "by" : "-") + st_local("_g_sch"))
+    }
+    // WP-30 P1.18a: the bounds twoway checks when it draws, on the merged
+    // options, in its order (y1, x1, y2, x2; the scale's lwidth() before
+    // a label's or tick's angle()): an angle() outside -360..360 and a
+    // scale lwidth() outside 0..10000, r(198) in twoway's words.  dash
+    // always draws the page, so it checks under nodraw too.
+    mata: _dash_axbound_list()
+    forvalues _j = 1/`_axb_n' {
+        local _axv : copy local _axb_v`_j'
+        if "`_axb_k`_j''" == "l" {
+            _dash_validate_value "dash: `_axb_o`_j''()" "lwidth" "style,0,10000,u" `"`macval(_axv)'"' ""
+        }
+        else if "`_axb_k`_j''" == "i" {
+            // angle(1e308), past c(maxdouble): twoway's one line (D80
+            // batch 14, big_values_truth.json xlabel_angle 1e308).
+            display as error "option angle() incorrectly specified"
+            exit 198
+        }
+        else {
+            mata: _dash_say("err", "textangle must be between -360.000 and 360.000", "", "")
+            mata: _dash_say("err", "dash: `_axb_o`_j''(): angle() must be an anglestyle or a number from -360 to 360 (got: ", st_local("_axv"), ")")
+            exit 198
+        }
+    }
+    // legend()'s direction words, refused as twoway refuses them -- here for
+    // the legend() written after the graph's comma, which no segment's
+    // validation sees (WP-23).  A block, not a one-line if: Stata expands a
+    // one-line if's command again, macval() or not (JSE-69).
+    if `: length local g_legend' {
+        _dash_check_legend `"`macval(g_legend)'"'
+    }
+    // ---- atanh, logit and log1m on a scale (WP-44 AX-9, ruling D75) ----
+    // twoway's parser takes them, so its syntax refusals above come
+    // first, but its graph fails when it draws an axis that keeps one,
+    // "unrecognized command", r(199); a later copy's log, nolog or no form
+    // clears it (_dash_scale_untransformable, over each scale option's
+    // copies merged in the order typed).
+    foreach sk in xscale yscale xscale2 yscale2 tscale tscale2 zscale {
+        if !`: length local g_`sk'' continue
+        mata: st_local("_sc_tr", strofreal(_dash_scale_untransformable(st_local("g_`sk'"))))
+        if `_sc_tr' {
+            display as error "unrecognized command"
+            exit 199
+        }
+    }
+    mata: _dash_stg_put("_g_schreg g_*")
+end
+
+// ================================================================
 // _dash_plot  — parse and route a plot definition (0.1.0)
 // ================================================================
 program define _dash_plot
@@ -11548,111 +11671,10 @@ program define _dash_plot
     _dash_plot_fn_points
     mata: _dash_stg_get("")
 
-    // WP-32: the options after the plot groups' comma refused here, after
-    // every plot's and after the function layers are evaluated, as twoway
-    // refuses a graph option (test_parser.cscript FX-02: a runiform()
-    // layer advances the random-number state).
-    // WP-35 DT-15: a spelling twoway refuses inside a p#() text, held by
-    // _dash_p_apply ($dash__dop, taken into _do_held after the segment
-    // loop): after every plot group's refusal, before the options
-    // after the comma (dash_only_words_truth.json order.p_*).
-    if `: length local _do_held' {
-        mata: _dash_dashonly_say(substr(st_local("_do_held"), 1, strpos(st_local("_do_held"), char(1)) - 1), substr(st_local("_do_held"), strpos(st_local("_do_held"), char(1)) + 1, .))
-    }
-    if `: length local _pt_gbad' {
-        // pnum_truth.json g_p21: scatter mpg weight, p21(mcolor(red)) is
-        // "p21(mcolor(red)):  too many arguments", r(103).
-        mata: _dash_say("err", "", st_local("_pt_gbad"), ":  too many arguments")
-        exit 103
-    }
-    // WP-35 DT-15: the spelling after the comma found before the loop,
-    // after the refusal of any word typed before it there.
-    if `: length local _do_g' {
-        if `: length local _do_gpre' {
-            sreturn clear
-            _dash_parse_graph_opts , `macval(_do_gpre)'
-            _dash_gopts_checks `"`macval(_do_gpre)'"'
-        }
-        mata: _dash_dashonly_say(st_local("_do_g"), "")
-    }
-    if 0`_gac_rc' {
-        sreturn clear
-        _dash_parse_graph_opts , `macval(gopts_raw)'
-        _dash_gopts_checks `"`macval(gopts_raw)'"'
-        exit `_gac_rc'
-    }
-    foreach _vrule of local _dash_rules_graph {
-        local _veq   = strpos("`_vrule'", "=")
-        local _vopt  = substr("`_vrule'", 1, `_veq' - 1)
-        if "`_vopt'" == "by" continue
-        local _vspec = substr("`_vrule'", `_veq' + 1, .)
-        local _vval : copy local g_`_vopt'
-        if !`: length local _vval' continue
-        // S3 batch 14 (D80): the graph's plots, and whether it is a by()
-        // graph, for the scheme check (_dash_scheme_check), this graph's
-        // alone.
-        if "`_vopt'" == "scheme" mata: st_global("dash__sch_segs", (st_local("g_by") != "" ? "by" : "-") + st_local("_g_sch"))
-        _dash_validate_value "dash" "`_vopt'" "`_vspec'" `"`macval(_vval)'"' ""
-        local g_`_vopt' : copy local _dash_vnorm
-    }
-    // S3 batch 8 (D80): with no scheme() the graph is drawn in c(scheme).
-    if !`: length local g_scheme' {
-        mata: st_global("dash__sch_segs", (st_local("g_by") != "" ? "by" : "-") + st_local("_g_sch"))
-        _dash_session_scheme_check
-    }
-    global dash__sch_segs ""
-    // S3 batch 18 (D80): a graph with no scheme() of its own is drawn in
-    // the page's, dash build's and dash serve's scheme() or c(scheme):
-    // _dash_register_graph keeps its plots (dash_sch_<name>) for their
-    // scheme check past the plot region (_dash_prepare_spec).
-    local _g_schreg ""
-    if !`: length local g_scheme' {
-        mata: st_local("_g_schreg", (st_local("g_by") != "" ? "by" : "-") + st_local("_g_sch"))
-    }
-    // WP-30 P1.18a: the bounds twoway checks when it draws, on the merged
-    // options, in its order (y1, x1, y2, x2; the scale's lwidth() before
-    // a label's or tick's angle()): an angle() outside -360..360 and a
-    // scale lwidth() outside 0..10000, r(198) in twoway's words.  dash
-    // always draws the page, so it checks under nodraw too.
-    mata: _dash_axbound_list()
-    forvalues _j = 1/`_axb_n' {
-        local _axv : copy local _axb_v`_j'
-        if "`_axb_k`_j''" == "l" {
-            _dash_validate_value "dash: `_axb_o`_j''()" "lwidth" "style,0,10000,u" `"`macval(_axv)'"' ""
-        }
-        else if "`_axb_k`_j''" == "i" {
-            // angle(1e308), past c(maxdouble): twoway's one line (D80
-            // batch 14, big_values_truth.json xlabel_angle 1e308).
-            display as error "option angle() incorrectly specified"
-            exit 198
-        }
-        else {
-            mata: _dash_say("err", "textangle must be between -360.000 and 360.000", "", "")
-            mata: _dash_say("err", "dash: `_axb_o`_j''(): angle() must be an anglestyle or a number from -360 to 360 (got: ", st_local("_axv"), ")")
-            exit 198
-        }
-    }
-    // legend()'s direction words, refused as twoway refuses them -- here for
-    // the legend() written after the graph's comma, which no segment's
-    // validation sees (WP-23).  A block, not a one-line if: Stata expands a
-    // one-line if's command again, macval() or not (JSE-69).
-    if `: length local g_legend' {
-        _dash_check_legend `"`macval(g_legend)'"'
-    }
-    // ---- atanh, logit and log1m on a scale (WP-44 AX-9, ruling D75) ----
-    // twoway's parser takes them, so its syntax refusals above come
-    // first, but its graph fails when it draws an axis that keeps one,
-    // "unrecognized command", r(199); a later copy's log, nolog or no form
-    // clears it (_dash_scale_untransformable, over each scale option's
-    // copies merged in the order typed).
-    foreach sk in xscale yscale xscale2 yscale2 tscale tscale2 zscale {
-        if !`: length local g_`sk'' continue
-        mata: st_local("_sc_tr", strofreal(_dash_scale_untransformable(st_local("g_`sk'"))))
-        if `_sc_tr' {
-            display as error "unrecognized command"
-            exit 199
-        }
-    }
+    // ---- The refusals held for after the plots, and the graph's values validated (stage, ARCH-2) ----
+    mata: _dash_stg_put("_dash_rules_graph _dash_vnorm _do_g _do_gpre _do_held _g_sch _gac_rc _pt_gbad _veq _vopt _vspec _vval gopts_raw _axb_k* _axb_o* _axb_v* g_*")
+    _dash_plot_validate
+    mata: _dash_stg_get("_g_schreg g_*")
 
     // ---- A by() graph: its panels, as twoway answers them ----
     // Measured 24sep2026 with the console binary (graph.ado, and
