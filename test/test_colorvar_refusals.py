@@ -227,7 +227,11 @@ class TestTheAdoText:
         when one has coloruseplegend, zscale() always (twoway's tables,
         measured: K_*), and zlabel() joins the label-list refusals."""
         src = _read("dash.ado")
-        start = src.index("program define _dash_plot\n")
+        # ARCH-2 (25nov2026): these checks are the stage
+        # _dash_plot_axis_checks, which _dash_plot calls.
+        plot = src[src.index("program define _dash_plot\n"):]
+        assert "\n    _dash_plot_axis_checks\n" in plot[:plot.index("\nend\n")]
+        start = src.index("program define _dash_plot_axis_checks\n")
         body = src[start:src.index("\nend\n", start)]
         assert "if `_g_cvn' _dash_subopt_check clegend" in body
         assert "if `_g_cvupl' _dash_subopt_check plegend" in body

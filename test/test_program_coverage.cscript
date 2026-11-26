@@ -1621,6 +1621,57 @@ program drop _pc36_state
 display "PC-36 PASS: by both routes _dash_export_frame writes the data and, written or refused, leaves no made column, frame or scalar behind"
 
 // ================================================================
+// PC-37 -- _dash_stg_put / _dash_stg_get: the hand-over between a
+//          long program and one of its stages (25nov2026, ARCH-2)
+// ================================================================
+capture program drop _pc37_stage
+program define _pc37_stage
+    mata: _dash_stg_get("a q g_* n")
+    // It sees what was handed over, and nothing else of its caller.
+    mata: st_local("pc37_saw", strofreal(st_local("a") == "it's " + char(96) + "x" & st_local("q") == "say " + char(34) + "hi" + char(34) + " $" + "g" & st_local("g_title") == "T" & st_local("g_note") == "" & st_local("hidden") == "" & st_local("n") == "3"))
+    local a "changed"
+    local g_title ""
+    local g_note "made here"
+    local scratch "not handed back"
+    local made "new"
+    mata: _dash_stg_put("a g_* made pc37_saw")
+end
+capture program drop _pc37_parent
+program define _pc37_parent
+    mata: st_local("a", "it's " + char(96) + "x")
+    mata: st_local("q", "say " + char(34) + "hi" + char(34) + " $" + "g")
+    local g_title "T"
+    local g_xlabel "1 2 3"
+    local hidden "kept from the stage"
+    local n 3
+    mata: _dash_stg_put("a q g_* n")
+    _pc37_stage
+    mata: _dash_stg_get("a g_* made pc37_saw")
+    // What came back: a changed, g_title cleared, g_note made, g_xlabel
+    // as it was, made; q, hidden and n untouched; scratch not here.
+    mata: st_local("pc37_ok", strofreal(st_local("pc37_saw") == "1" & st_local("a") == "changed" & st_local("g_title") == "" & st_local("g_note") == "made here" & st_local("g_xlabel") == "1 2 3" & st_local("made") == "new" & st_local("hidden") == "kept from the stage" & st_local("n") == "3" & st_local("scratch") == "" & st_local("q") == "say " + char(34) + "hi" + char(34) + " $" + "g"))
+    c_local pc37_ok `pc37_ok'
+end
+_pc37_parent
+assert "`pc37_ok'" == "1"
+// A name the table does not hold is cleared by get, and a second put
+// starts a new table.
+capture program drop _pc37_two
+program define _pc37_two
+    local x "one"
+    local y "two"
+    mata: _dash_stg_put("x")
+    mata: _dash_stg_put("y")
+    mata: _dash_stg_get("x y")
+    c_local pc37_x "`x'"
+    c_local pc37_y "`y'"
+end
+_pc37_two
+assert "`pc37_x'" == "" & "`pc37_y'" == "two"
+program drop _pc37_stage _pc37_parent _pc37_two
+display "PC-37 PASS: _dash_stg_put and _dash_stg_get hand the named locals and families over by value, clear what is absent, and leave the rest alone"
+
+// ================================================================
 // PYF-01..02 -- the measured Python floor (WP-30 P1.33)
 // ================================================================
 // ---- PYF-01: venv() from a linked Python 3.12: created, installed,

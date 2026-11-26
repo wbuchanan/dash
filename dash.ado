@@ -546,7 +546,7 @@ program define _dash_require_mata
         _dash_fit_panel_key _dash_fit_panel_add ///
         _dash_rep_keyof _dash_rep_reduce _dash_rep_merge_locals _dash_scale_untransformable ///
         _dash_at_parse _dash_at_copy _dash_at_dates _dash_at_place _dash_style_word _dash_at_canon _dash_edge_span _dash_at_records _dash_json_first_num ///
-        _dash_stylelist_keys _dash_sset_keys _dash_varpart_ret _dash_sret_copy _dash_stylelist_norm _dash_stylelist_pick _dash_stylelist_bad _dash_stylelist_blank _dash_stylelist_blank_words _dash_stylelist_paren _dash_stylelist_eqlead _dash_subopt_colour_comma _dash_colour_comma _dash_stylelist_probe _dash_stylelist_locals _dash_varlabel_tail ///
+        _dash_stylelist_keys _dash_sset_keys _dash_varpart_ret _dash_sret_copy _dash_stg_put _dash_stg_get _dash_stylelist_norm _dash_stylelist_pick _dash_stylelist_bad _dash_stylelist_blank _dash_stylelist_blank_words _dash_stylelist_paren _dash_stylelist_eqlead _dash_subopt_colour_comma _dash_colour_comma _dash_stylelist_probe _dash_stylelist_locals _dash_varlabel_tail ///
         _dash_connect_canon ///
         _dash_rep_und_scan _dash_rep_und_cross _dash_log_split _dash_logit_typed _dash_barwidth_typed ///
         _dash_hz_order ///
@@ -10420,6 +10420,98 @@ program define _dash_report_ignored
 end
 
 // ================================================================
+// _dash_plot_axis_checks  -- a stage of _dash_plot (ARCH-2, 25nov2026)
+// ================================================================
+// The checks _dash_plot makes of the axis options once every segment is
+// read: an axis option with no plot, the reference lines expanded, table()
+// and the z, clegend(), plegend() and title sub-options, the label forms
+// twoway refuses.  Each refusal leaves with its code, as it did inside
+// _dash_plot.  The text below stood there, in this order, unchanged.
+//   takes:  n_segs _g_cvn _g_cvupl g_*
+//   gives:  g_xline g_yline g_xline2 g_yline2  (the reference lines, expanded)
+// ================================================================
+program define _dash_plot_axis_checks
+    version 19
+    mata: _dash_stg_get("n_segs _g_cvn _g_cvupl g_*")
+    // ---- The graph with no plot has no axis (WP-35 plot:PT-4) ----
+    // twoway draws no axis when no plot is given, and refuses an axis,
+    // scale, line, tick or title option there, or by(), r(198), "xlabels(1
+    // 2) not allowed, xaxis1 does not exist" -- the option as twoway names
+    // it, its text, the axis -- the first in this order whatever the order
+    // typed (test/fixtures/command_grammar_truth.json empty.*,
+    // empty.order_names).  by() is refused for the x labels it sets.  The
+    // text is read by value and cut to 80 characters.
+    if `n_segs' == 0 {
+        foreach _ek in xscale xlabel by xmlabel xtick xtitle xline tlabel ttitle yscale ylabel ytitle yline {
+            if !`: length local g_`_ek'' continue
+            if "`_ek'" == "by" {
+                mata: _dash_say("err", "", "", "xlabels(#4) not allowed, xaxis1 does not exist")
+                exit 198
+            }
+            local _en "`_ek'"
+            if inlist("`_ek'", "xlabel", "ylabel", "xline", "yline", "xtick", "xmlabel", "tlabel") local _en "`_ek's"
+            local _eax = cond(substr("`_ek'", 1, 1) == "y", "yaxis1", "xaxis1")
+            mata: st_local("_ea", st_local("g_`_ek'") == char(34) + char(34) ? "" : usubstr(st_local("g_`_ek'"), 1, 80))
+            mata: _dash_say("err", st_local("_en") + "(", st_local("_ea"), ") not allowed, " + st_local("_eax") + " does not exist")
+            exit 198
+        }
+    }
+    foreach _lx in g_xline g_yline g_xline2 g_yline2 {
+        if `"`macval(`_lx')'"' != "" _dash_line_expand `_lx' `"`macval(`_lx')'"'
+    }
+    // WP-31 H2t: table()'s sub-options, rows(#) and open (_dash_table_check).
+    if `"`macval(g_table)'"' != "" _dash_table_check `"`macval(g_table)'"'
+    _dash_subopt_check zlabel
+    // WP-42 AX-12: the z tick family's, as twoway checks them.
+    _dash_subopt_check ztick
+    _dash_subopt_check zmlabel
+    _dash_subopt_check zmtick
+    // WP-42 CV-10: clegend() is read when a layer has colorvar(), plegend()
+    // when one has coloruseplegend, zscale() always, as twoway reads them
+    // (measured, colorvar_refusal_truth.json K_*: clegend(bogus) and
+    // plegend(bogus) are drawn where no such key is).
+    if `_g_cvn' _dash_subopt_check clegend
+    if `_g_cvupl' _dash_subopt_check plegend
+    _dash_subopt_check zscale
+    // The label forms twoway refuses, in its words (WP-31 D6; measured,
+    // test/fixtures/axis_look_truth.json ref_*): r(198) "invalid label
+    // specifier, :  <the part>:" (two blanks, as twoway writes it), and
+    // zlabel()'s (WP-42 CV-10).
+    foreach _alo in xlabel ylabel xtick ytick xlabel2 ylabel2 xtick2 ytick2 zlabel ztick zmlabel zmtick {
+        mata: st_local("_alr", _dash_axlabel_refusal(st_local("g_`_alo'")))
+        if `"`macval(_alr)'"' != "" {
+            mata: _dash_say("err", "invalid label specifier, :  ", st_local("_alr"), ":")
+            exit 198
+        }
+    }
+    // zlabel()'s rule or value list, its labels, #n, minmax and none set
+    // aside, is a numlist to twoway (WP-42 CV-10; measured,
+    // colorvar_refusal_truth.json K_zlab_*: zlabel(bogus) is "invalid
+    // label specifier, :  bogus:", r(198), with or without colorvar()).
+    // Read by value; a text holding a backtick, $, a quote or a control
+    // byte is not put to -numlist-.
+    // WP-42 AX-12: and ztick()'s, zmlabel()'s and zmtick()'s (measured,
+    // K_ztic_bogus, K_ztic_mixed, K_zmlab_bogus, K_zmtic_bogus: the same
+    // words, r(198)).
+    foreach _zlo in zlabel ztick zmlabel zmtick {
+    if `: length local g_`_zlo'' {
+        mata: _dash_zl_v = st_local("g_`_zlo'"); _dash_zl_c = strpos(_dash_zl_v, ","); _dash_zl_v = (_dash_zl_c ? substr(_dash_zl_v, 1, _dash_zl_c - 1) : _dash_zl_v)
+        mata: st_local("_zlh", strtrim(ustrregexra(_dash_zl_v, char(34) + "[^" + char(34) + "]*" + char(34) + "|#[0-9]+|\bminmax\b|\bnone\b", " "))); st_local("_zlbad", strofreal(_dash_so_unsafe(st_local("_zlh"))))
+        capture mata: mata drop _dash_zl_v _dash_zl_c
+        if `: length local _zlh' & !`_zlbad' {
+            capture numlist `"`macval(_zlh)'"'
+            if _rc {
+                mata: _dash_say("err", "invalid label specifier, :  ", st_local("_zlh"), ":")
+                exit 198
+            }
+        }
+    }
+    }
+    _dash_subopt_check title
+    mata: _dash_stg_put("g_xline g_yline g_xline2 g_yline2")
+end
+
+// ================================================================
 // _dash_plot  — parse and route a plot definition (0.1.0)
 // ================================================================
 program define _dash_plot
@@ -10998,81 +11090,11 @@ program define _dash_plot
         mata: st_local("_axrc", strofreal(_dash_axreq_check(st_local("_g_ys"), st_local("_g_xs"))))
     }
     if `_axrc' exit `_axrc'
-    // ---- The graph with no plot has no axis (WP-35 plot:PT-4) ----
-    // twoway draws no axis when no plot is given, and refuses an axis,
-    // scale, line, tick or title option there, or by(), r(198), "xlabels(1
-    // 2) not allowed, xaxis1 does not exist" -- the option as twoway names
-    // it, its text, the axis -- the first in this order whatever the order
-    // typed (test/fixtures/command_grammar_truth.json empty.*,
-    // empty.order_names).  by() is refused for the x labels it sets.  The
-    // text is read by value and cut to 80 characters.
-    if `n_segs' == 0 {
-        foreach _ek in xscale xlabel by xmlabel xtick xtitle xline tlabel ttitle yscale ylabel ytitle yline {
-            if !`: length local g_`_ek'' continue
-            if "`_ek'" == "by" {
-                mata: _dash_say("err", "", "", "xlabels(#4) not allowed, xaxis1 does not exist")
-                exit 198
-            }
-            local _en "`_ek'"
-            if inlist("`_ek'", "xlabel", "ylabel", "xline", "yline", "xtick", "xmlabel", "tlabel") local _en "`_ek's"
-            local _eax = cond(substr("`_ek'", 1, 1) == "y", "yaxis1", "xaxis1")
-            mata: st_local("_ea", st_local("g_`_ek'") == char(34) + char(34) ? "" : usubstr(st_local("g_`_ek'"), 1, 80))
-            mata: _dash_say("err", st_local("_en") + "(", st_local("_ea"), ") not allowed, " + st_local("_eax") + " does not exist")
-            exit 198
-        }
-    }
-    foreach _lx in g_xline g_yline g_xline2 g_yline2 {
-        if `"`macval(`_lx')'"' != "" _dash_line_expand `_lx' `"`macval(`_lx')'"'
-    }
-    // WP-31 H2t: table()'s sub-options, rows(#) and open (_dash_table_check).
-    if `"`macval(g_table)'"' != "" _dash_table_check `"`macval(g_table)'"'
-    _dash_subopt_check zlabel
-    // WP-42 AX-12: the z tick family's, as twoway checks them.
-    _dash_subopt_check ztick
-    _dash_subopt_check zmlabel
-    _dash_subopt_check zmtick
-    // WP-42 CV-10: clegend() is read when a layer has colorvar(), plegend()
-    // when one has coloruseplegend, zscale() always, as twoway reads them
-    // (measured, colorvar_refusal_truth.json K_*: clegend(bogus) and
-    // plegend(bogus) are drawn where no such key is).
-    if `_g_cvn' _dash_subopt_check clegend
-    if `_g_cvupl' _dash_subopt_check plegend
-    _dash_subopt_check zscale
-    // The label forms twoway refuses, in its words (WP-31 D6; measured,
-    // test/fixtures/axis_look_truth.json ref_*): r(198) "invalid label
-    // specifier, :  <the part>:" (two blanks, as twoway writes it), and
-    // zlabel()'s (WP-42 CV-10).
-    foreach _alo in xlabel ylabel xtick ytick xlabel2 ylabel2 xtick2 ytick2 zlabel ztick zmlabel zmtick {
-        mata: st_local("_alr", _dash_axlabel_refusal(st_local("g_`_alo'")))
-        if `"`macval(_alr)'"' != "" {
-            mata: _dash_say("err", "invalid label specifier, :  ", st_local("_alr"), ":")
-            exit 198
-        }
-    }
-    // zlabel()'s rule or value list, its labels, #n, minmax and none set
-    // aside, is a numlist to twoway (WP-42 CV-10; measured,
-    // colorvar_refusal_truth.json K_zlab_*: zlabel(bogus) is "invalid
-    // label specifier, :  bogus:", r(198), with or without colorvar()).
-    // Read by value; a text holding a backtick, $, a quote or a control
-    // byte is not put to -numlist-.
-    // WP-42 AX-12: and ztick()'s, zmlabel()'s and zmtick()'s (measured,
-    // K_ztic_bogus, K_ztic_mixed, K_zmlab_bogus, K_zmtic_bogus: the same
-    // words, r(198)).
-    foreach _zlo in zlabel ztick zmlabel zmtick {
-    if `: length local g_`_zlo'' {
-        mata: _dash_zl_v = st_local("g_`_zlo'"); _dash_zl_c = strpos(_dash_zl_v, ","); _dash_zl_v = (_dash_zl_c ? substr(_dash_zl_v, 1, _dash_zl_c - 1) : _dash_zl_v)
-        mata: st_local("_zlh", strtrim(ustrregexra(_dash_zl_v, char(34) + "[^" + char(34) + "]*" + char(34) + "|#[0-9]+|\bminmax\b|\bnone\b", " "))); st_local("_zlbad", strofreal(_dash_so_unsafe(st_local("_zlh"))))
-        capture mata: mata drop _dash_zl_v _dash_zl_c
-        if `: length local _zlh' & !`_zlbad' {
-            capture numlist `"`macval(_zlh)'"'
-            if _rc {
-                mata: _dash_say("err", "invalid label specifier, :  ", st_local("_zlh"), ":")
-                exit 198
-            }
-        }
-    }
-    }
-    _dash_subopt_check title
+    // ---- The checks of the axis options: none without a plot, the lines,
+    // the table, the label forms (stage, ARCH-2) ----
+    mata: _dash_stg_put("n_segs _g_cvn _g_cvupl g_*")
+    _dash_plot_axis_checks
+    mata: _dash_stg_get("g_xline g_yline g_xline2 g_yline2")
 
     // ---- The t-options onto the x axis (WP-30 P1.6) ----
     // twoway reads tlabel() .. tline() after every x option, each date

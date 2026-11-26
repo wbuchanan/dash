@@ -386,6 +386,15 @@
 *!       The words of keys whose s(<pre><word>) is set, in order: the
 *!       options a parse stored, so a loop walks only those.
 *!
+*!   _dash_stg_put(names)
+*!       Stores the named locals of the running program, by value, for
+*!       the stage of a long program about to be called (or for its
+*!       caller, when the stage ends).
+*!
+*!   _dash_stg_get(names)
+*!       Sets the named locals of the running program from what
+*!       _dash_stg_put stored.
+*!
 *!   _dash_sret_copy(names, pre)
 *!       Hands each named local of the calling program back as
 *!       s(<pre><name>), by value.
@@ -8885,6 +8894,66 @@ string scalar _dash_sset_keys(string scalar keys, | string scalar pre)
         if (st_global("s(" + pre + k[i] + ")") != "") out = out + (out == "" ? "" : " ") + k[i]
     }
     return(out)
+}
+
+// _dash_stg_put(names), _dash_stg_get(names) -- the hand-over between a
+// long program and one of its stages (ARCH-2, 25nov2026).  A Stata program
+// cannot see its caller's locals, so a stage is called as
+//
+//     mata: _dash_stg_put("<what the stage takes>")
+//     _dash_plot_<stage>
+//     mata: _dash_stg_get("<what the stage gives>")
+//
+// and the stage itself opens with _dash_stg_get of the first list and
+// closes with _dash_stg_put of the second.  put stores each named local of
+// the running program in a table; get sets each named local of the running
+// program from the table, and clears one the table does not hold.  A word
+// with a * is a family: put stores every local it matches (st_dir's
+// pattern); get clears every local it matches and sets those the table
+// holds.  Everything goes by value: the text is the user's.  Each put
+// starts a new table, so a get reads only the put just before it.
+// test/test_stage_interfaces.py holds the two lists of a call and of its
+// stage equal, and every local a stage reads or gives declared.
+// test_program_coverage.cscript PC-37.
+void _dash_stg_put(string scalar names)
+{
+    external transmorphic _dash_stg_box
+    string rowvector w
+    string colvector f
+    real scalar      i, j
+
+    _dash_stg_box = asarray_create()
+    asarray_notfound(_dash_stg_box, "")
+    w = tokens(names)
+    for (i = 1; i <= cols(w); i++) {
+        if (strpos(w[i], "*")) {
+            f = st_dir("local", "macro", w[i])
+            for (j = 1; j <= rows(f); j++) asarray(_dash_stg_box, f[j], st_local(f[j]))
+        }
+        else asarray(_dash_stg_box, w[i], st_local(w[i]))
+    }
+}
+
+void _dash_stg_get(string scalar names)
+{
+    external transmorphic _dash_stg_box
+    string rowvector w
+    string colvector f, k
+    real scalar      i, j
+
+    w = tokens(names)
+    k = J(0, 1, "")
+    for (i = 1; i <= cols(w); i++) {
+        if (strpos(w[i], "*")) {
+            f = st_dir("local", "macro", w[i])
+            for (j = 1; j <= rows(f); j++) st_local(f[j], "")
+            if (rows(k) == 0) k = asarray_keys(_dash_stg_box)
+            for (j = 1; j <= rows(k); j++) {
+                if (strmatch(k[j], w[i])) st_local(k[j], asarray(_dash_stg_box, k[j]))
+            }
+        }
+        else st_local(w[i], asarray(_dash_stg_box, w[i]))
+    }
 }
 
 // _dash_sret_copy(names, pre) -- for each word of names, s(<pre><word>)

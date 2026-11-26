@@ -54,3 +54,118 @@ def test_the_ado_hands_its_options_back():
     keys = [k for k, _n in ado_reads.copy_pairs(plot)]
     assert len(keys) == len(set(keys)), sorted(
         k for k in set(keys) if keys.count(k) > 1)
+
+
+# ---- stages (ARCH-2) ----
+
+_STAGED = '''program define _stage_one
+    version 19
+    mata: _dash_stg_get("n g_*")
+    // a comment
+    if `n' == 0 {
+        local seen "`g_title'"
+    }
+    foreach k in a b {
+        local made_`k' "`g_`k''"
+    }
+    local out = `n' + `late'
+    _dash_helper x
+    mata: st_local("m", "v"); st_local("m2", st_local("m"))
+    mata: st_local("fam_`k'", st_local("src_`k'"))
+    mata: _dash_stg_put("out g_*")
+end
+
+program define _dash_helper
+    c_local helped 1
+end
+
+program define _parent
+    local n 1
+    mata: _dash_stg_put("n g_*")
+    _stage_one
+    mata: _dash_stg_get("out g_*")
+    display "`out' `helped' `seen'"
+end
+'''
+
+
+def test_programs_cuts_the_text_into_programs():
+    p = ado_reads.programs(_STAGED)
+    assert sorted(p) == ["_dash_helper", "_parent", "_stage_one"]
+    assert p["_dash_helper"] == ["    c_local helped 1"]
+
+
+def test_stage_lists_reads_the_opening_and_closing_lines():
+    p = ado_reads.programs(_STAGED)
+    assert ado_reads.stage_lists(p["_stage_one"]) == (
+        ["n", "g_*"], ["out", "g_*"])
+    assert ado_reads.stage_lists(p["_parent"]) is None
+    assert ado_reads.stage_lists(p["_dash_helper"]) is None
+
+
+def test_stages_names_only_stages():
+    assert ado_reads.stages(_STAGED) == {
+        "_stage_one": (["n", "g_*"], ["out", "g_*"])}
+
+
+def test_stage_calls_reads_the_lines_beside_the_call():
+    assert ado_reads.stage_calls(_STAGED, "_stage_one") == [
+        ("_parent", 2, ["n", "g_*"], ["out", "g_*"])]
+    assert ado_reads.stage_calls(_STAGED, "_dash_helper") == []
+
+
+def test_covered_knows_names_and_families():
+    assert ado_reads.covered("n", ["n", "g_*"])
+    assert ado_reads.covered("g_title", ["n", "g_*"])
+    assert ado_reads.covered("g_*", ["g_*"])
+    assert not ado_reads.covered("made_*", ["g_*"])
+    assert not ado_reads.covered("late", ["n", "g_*"])
+
+
+def test_c_locals_maps_a_program_to_what_it_sets_in_its_caller():
+    assert ado_reads.c_locals(_STAGED)["_dash_helper"] == {"helped"}
+    assert ado_reads.c_locals(_STAGED)["_parent"] == set()
+
+
+def test_local_events_lists_reads_and_sets_in_order():
+    p = ado_reads.programs(_STAGED)
+    ev = ado_reads.local_events(p["_stage_one"], ado_reads.c_locals(_STAGED))
+    flat = {i: (r, s) for i, r, s in ev}
+    lines = p["_stage_one"]
+
+    def at(start):
+        return next(i for i, ln in enumerate(lines)
+                    if ln.strip().startswith(start))
+
+    assert flat[at("if `n'")][0] == {"n"}
+    r, s = flat[at("local seen")]
+    assert r == {"g_title"} and s == {"seen"}
+    r, s = flat[at("local made_")]
+    assert "g_*" in r and "k" in r and "made_*" in s
+    r, s = flat[at("_dash_helper x")]
+    assert s == {"helped"}
+    # One Mata line that sets m and then reads it reads nothing of before.
+    r, s = flat[at("mata: st_local")]
+    assert "m" not in r and s == {"m", "m2"}
+    # A run-time name inside st_local("...") is a family.
+    r, s = flat[at('mata: st_local("fam_')]
+    assert "src_*" in r and "fam_*" in s
+
+
+def test_undeclared_reads_finds_the_one_not_taken():
+    p = ado_reads.programs(_STAGED)
+    assert ado_reads.undeclared_reads(
+        p["_stage_one"], ["n", "g_*"],
+        ado_reads.c_locals(_STAGED)) == ["late", "src_*"]
+    assert ado_reads.undeclared_reads(
+        p["_stage_one"], ["n", "g_*", "late", "src_*"]) == []
+
+
+def test_undeclared_gives_finds_what_the_caller_reads_afterwards():
+    p = ado_reads.programs(_STAGED)
+    later = p["_parent"][4:]
+    cl = ado_reads.c_locals(_STAGED)
+    assert ado_reads.undeclared_gives(
+        p["_stage_one"], ["out", "g_*"], later, cl) == ["helped", "seen"]
+    assert ado_reads.undeclared_gives(
+        p["_stage_one"], ["out", "g_*", "helped", "seen"], later, cl) == []

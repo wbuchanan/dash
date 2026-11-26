@@ -1,0 +1,79 @@
+"""ARCH-2 (25nov2026): a stage of a long program takes and gives its
+locals through declared lists (_dash_stg_put / _dash_stg_get in the Mata
+library).  A list that misses a local the stage reads, or one a later line
+of the caller reads, changes what dash does without a refusal; these tests
+read dash.ado and hold the lists complete."""
+import os
+
+import pytest
+
+import ado_reads
+
+_ADO_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..",
+                         "dash.ado")
+with open(_ADO_PATH, encoding="utf-8") as _fh:
+    _ADO = _fh.read()
+_STAGES = ado_reads.stages(_ADO)
+_PROGRAMS = ado_reads.programs(_ADO)
+_C_LOCALS = ado_reads.c_locals(_ADO)
+
+#: Locals a stage reads before setting them that are not its inputs, each
+#: with the reason: ``{stage: {name: why}}``.
+READS_ALLOWED = {}
+#: Locals a stage sets that a later line of its caller reads only after
+#: setting them itself: ``{stage: {name: why}}``.
+GIVES_ALLOWED = {}
+
+
+def test_there_are_stages():
+    assert "_dash_plot_axis_checks" in _STAGES
+
+
+@pytest.mark.parametrize("stage", sorted(_STAGES))
+def test_each_call_hands_over_the_stages_own_lists(stage):
+    takes, gives = _STAGES[stage]
+    calls = ado_reads.stage_calls(_ADO, stage)
+    assert calls, "%s is never called" % stage
+    for caller, _i, put, got in calls:
+        assert put == takes, (caller, put, takes)
+        assert got == gives, (caller, got, gives)
+
+
+@pytest.mark.parametrize("stage", sorted(_STAGES))
+def test_a_stage_reads_only_what_it_takes_or_sets(stage):
+    takes, _gives = _STAGES[stage]
+    bad = [n for n in ado_reads.undeclared_reads(
+               _PROGRAMS[stage], takes, _C_LOCALS)
+           if n not in READS_ALLOWED.get(stage, {})]
+    assert not bad, "%s reads %s and does not take them" % (stage, bad)
+
+
+@pytest.mark.parametrize("stage", sorted(_STAGES))
+def test_a_stage_gives_what_its_caller_reads_afterwards(stage):
+    _takes, gives = _STAGES[stage]
+    for caller, i, _put, _got in ado_reads.stage_calls(_ADO, stage):
+        later = _PROGRAMS[caller][i + 2:]
+        bad = [n for n in ado_reads.undeclared_gives(
+                   _PROGRAMS[stage], gives, later, _C_LOCALS)
+               if n not in GIVES_ALLOWED.get(stage, {})]
+        assert not bad, "%s sets %s, which %s reads afterwards" % (
+            stage, bad, caller)
+
+
+def test_a_stage_makes_nothing_that_ends_with_it():
+    """A tempvar, tempname or tempfile made in a stage is dropped when the
+    stage ends, and so is a preserve: a stage has none unless it also
+    finishes with it (none does today)."""
+    for stage in _STAGES:
+        for line in _PROGRAMS[stage]:
+            word = line.strip().split(" ")[0] if line.strip() else ""
+            assert word not in ("tempvar", "tempname", "tempfile",
+                                "preserve"), (stage, line.strip())
+
+
+def test_the_allowances_name_real_stages_and_give_reasons():
+    for table in (READS_ALLOWED, GIVES_ALLOWED):
+        for stage, names in table.items():
+            assert stage in _STAGES, stage
+            for name, why in names.items():
+                assert len(why) > 20, (stage, name)

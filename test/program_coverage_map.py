@@ -447,6 +447,11 @@ COVERAGE = {
         "_dash_table_check": ("test_wp31_truth.cscript:U48-3", "test_option_validation.cscript:U48-05"),
         "_dash_table_fold": ("test_wp31_truth.cscript:U48-1", "test_option_validation.cscript:U48-06"),
         "_dash_line_expand": ("test_suboption_reporting.cscript:XP-08", "test_suboption_reporting.cscript:XP-04"),
+        # ARCH-2 (25nov2026): a stage of _dash_plot; the cases are those of
+        # the checks it holds (sub-options, table(), the lines expanded).
+        "_dash_plot_axis_checks": ("test_suboption_reporting.cscript:SA-05",
+                                   "test_option_validation.cscript:U48-05",
+                                   "test_suboption_reporting.cscript:XP-08"),
         "_dash_refline_panels": ("test_suboption_reporting.cscript:XP-07",),
         "_dash_reflines_cap": ("test_suboption_reporting.cscript:XP-07",),
         "_dash_reflines_of": ("test_suboption_reporting.cscript:XP-07",),
@@ -994,6 +999,8 @@ COVERAGE = {
         "_dash_sset_keys": ("test_program_coverage.cscript:PC-32",),
         "_dash_varpart_ret": ("test_program_coverage.cscript:PC-34",),
         "_dash_sret_copy": ("test_program_coverage.cscript:PC-35",),
+        "_dash_stg_put": ("test_program_coverage.cscript:PC-37",),
+        "_dash_stg_get": ("test_program_coverage.cscript:PC-37",),
         "_dash_stylelist_norm": ("test_varlist_expansion.cscript:SL-09",),
         "_dash_stylelist_pick": ("test_varlist_expansion.cscript:SL-03",),
         "_dash_stylelist_probe": ("test_varlist_expansion.cscript:SL-10",),
