@@ -15153,6 +15153,107 @@ end
 
 
 // ================================================================
+// _dash_kpi_name_checks  -- a stage of _dash_kpi (ARCH-2, 26nov2026)
+// ================================================================
+// Checks a KPI's name() and its replace sub-option, update() and fmt(),
+// each proven before any earlier entry is retired.
+// A refusal leaves with its code, as it did inside _dash_kpi.  The text below
+// stood there, in this order, unchanged.
+//   takes:  fmt name update
+//   gives:  _fmlen name replace_flag update
+// ================================================================
+program define _dash_kpi_name_checks
+    version 19
+    mata: _dash_stg_get("fmt name update")
+    // Split off a ", replace" sub-option BEFORE validating the name, by the
+    // rule the graph registrar applies: syntax's name(string) captures the
+    // whole of "k1, replace", which would then fail the name regex below.
+    // This program kept a copy of that rule's regex; it reads name() through
+    // _dash_name_split now, so one rule reads it for a graph and a KPI card
+    // alike, and its flag is the only word on replace
+    // (test_registry_collision.cscript REG-35, REG-36).
+    //
+    // name() is read by value.  name[, replace] is made of letters,
+    // digits, _, blanks and a comma, and a text holding anything else is
+    // refused below as the name it is not -- before _dash_name_split, which
+    // takes its text as an argument, reads it: expanded in the name check,
+    // name(`"q"7"') stopped here with r(303) "equation [a-zA-Z_] not
+    // found", and name(\$m) was read again for macros and registered under
+    // whatever $m held (measured 24sep2026; test_json_escaping.cscript
+    // JSE-58).  twoway refuses a name holding a quote, r(198) (measured).
+    mata: st_local("_nm_raw_ok", ///
+        strofreal(!ustrregexm(st_local("name"), "[^A-Za-z0-9_, \t]")))
+    local replace_flag 0
+    if `_nm_raw_ok' {
+        _dash_name_split `"`name'"' _nm replace_flag
+        local name `"`_nm'"'
+    }
+
+    // The graph registrar's rule, without bounded repetition (see there).
+    // A KPI's longest globals are its fields, dash_kpi_<name>__<field> with
+    // a field of three letters (_dash_kpi_fields in dash_parse.mata): 14
+    // characters around the name, so its limit is 18.
+    mata: st_local("_nm_ok", strofreal(st_local("_nm_raw_ok") == "1" & ///
+        regexm(st_local("name"), "^[a-zA-Z_][a-zA-Z0-9_]*$") & ///
+        strlen(st_local("name")) <= 18))
+    if !`_nm_ok' {
+        // Echoed as text, as the graph registrar does (see there).
+        mata: st_local("_name_safe", ustrregexra(usubstr( ///
+            st_local("name"), 1, 40), "[^A-Za-z0-9_.\-]", "?"))
+        display as error "dash kpi: invalid name '`_name_safe''. " ///
+            "Names must start with a letter or underscore, contain only " ///
+            "letters, digits, and underscores, and be at most 18 characters."
+        exit(198)
+    }
+    // Two underscores in a row are dash's own, as for a graph (see there).
+    if strpos("`name'", "__") {
+        mata: _dash_say("err", "dash kpi: name '", st_local("name"), ///
+            "' holds two underscores in a row, which dash keeps for the " + ///
+            "names it generates, such as a by() graph's panels. " + ///
+            "Choose a name without __.")
+        exit(198)
+    }
+    // _all is link()'s word for every graph, as for a graph (see there).
+    if "`name'" == "_all" {
+        display as error "dash kpi: name '_all' is the word link(_all) " ///
+            "uses for every graph. Choose another name."
+        exit(198)
+    }
+
+    // Every option is proven BEFORE anything is retired: measured
+    // 22sep2026, `name(k, replace) fmt(bogus)' was refused correctly but
+    // had already dropped the old KPI's globals while the registry still
+    // listed k, and the next `dash build' died on the corrupt registry
+    // with a JSON traceback (update(bogus) did the same).
+    //
+    // update() is read by value: compared inside quotes, update(`"a"b"')
+    // stopped with r(132) "too few quotes" and update(`"filter" name(x)"')
+    // with r(109) "type mismatch", and update(\$m) was taken for whatever
+    // $m held (measured 24sep2026; test_json_escaping.cscript JSE-55,
+    // JSE-58).
+    local _ulen : length local update
+    if `_ulen' == 0 local update "filter"
+    mata: st_local("_upd_ok", ///
+        strofreal(anyof(("filter", "brush", "both"), st_local("update"))))
+    if !`_upd_ok' {
+        display as error "dash kpi: update() must be filter, brush, or both."
+        exit(198)
+    }
+    // fmt() is proven a single numeric display format here, before any
+    // computation, so `: display' below can stay the formatter (WP-15).
+    // Measured by length and handed over through macval(), so a fmt(\$m)
+    // is judged as the text it is, not as what $m holds (JSE-58).  In a
+    // block: the one-line form `if exp command' expands its command a
+    // second time, and macval() protects only the first -- measured
+    // 24sep2026, fmt(\$m) reached the validator as %9.2f that way.
+    local _fmlen : length local fmt
+    if `_fmlen' > 0 {
+        _dash_validate_value "dash kpi" "fmt" "format" `"`macval(fmt)'"' ""
+    }
+    mata: _dash_stg_put("_fmlen name replace_flag update")
+end
+
+// ================================================================
 // _dash_kpi  — KPI subcommand
 // ================================================================
 program define _dash_kpi
@@ -15303,91 +15404,10 @@ program define _dash_kpi
         exit(109)
     }
 
-    // Split off a ", replace" sub-option BEFORE validating the name, by the
-    // rule the graph registrar applies: syntax's name(string) captures the
-    // whole of "k1, replace", which would then fail the name regex below.
-    // This program kept a copy of that rule's regex; it reads name() through
-    // _dash_name_split now, so one rule reads it for a graph and a KPI card
-    // alike, and its flag is the only word on replace
-    // (test_registry_collision.cscript REG-35, REG-36).
-    //
-    // name() is read by value.  name[, replace] is made of letters,
-    // digits, _, blanks and a comma, and a text holding anything else is
-    // refused below as the name it is not -- before _dash_name_split, which
-    // takes its text as an argument, reads it: expanded in the name check,
-    // name(`"q"7"') stopped here with r(303) "equation [a-zA-Z_] not
-    // found", and name(\$m) was read again for macros and registered under
-    // whatever $m held (measured 24sep2026; test_json_escaping.cscript
-    // JSE-58).  twoway refuses a name holding a quote, r(198) (measured).
-    mata: st_local("_nm_raw_ok", ///
-        strofreal(!ustrregexm(st_local("name"), "[^A-Za-z0-9_, \t]")))
-    local replace_flag 0
-    if `_nm_raw_ok' {
-        _dash_name_split `"`name'"' _nm replace_flag
-        local name `"`_nm'"'
-    }
-
-    // The graph registrar's rule, without bounded repetition (see there).
-    // A KPI's longest globals are its fields, dash_kpi_<name>__<field> with
-    // a field of three letters (_dash_kpi_fields in dash_parse.mata): 14
-    // characters around the name, so its limit is 18.
-    mata: st_local("_nm_ok", strofreal(st_local("_nm_raw_ok") == "1" & ///
-        regexm(st_local("name"), "^[a-zA-Z_][a-zA-Z0-9_]*$") & ///
-        strlen(st_local("name")) <= 18))
-    if !`_nm_ok' {
-        // Echoed as text, as the graph registrar does (see there).
-        mata: st_local("_name_safe", ustrregexra(usubstr( ///
-            st_local("name"), 1, 40), "[^A-Za-z0-9_.\-]", "?"))
-        display as error "dash kpi: invalid name '`_name_safe''. " ///
-            "Names must start with a letter or underscore, contain only " ///
-            "letters, digits, and underscores, and be at most 18 characters."
-        exit(198)
-    }
-    // Two underscores in a row are dash's own, as for a graph (see there).
-    if strpos("`name'", "__") {
-        mata: _dash_say("err", "dash kpi: name '", st_local("name"), ///
-            "' holds two underscores in a row, which dash keeps for the " + ///
-            "names it generates, such as a by() graph's panels. " + ///
-            "Choose a name without __.")
-        exit(198)
-    }
-    // _all is link()'s word for every graph, as for a graph (see there).
-    if "`name'" == "_all" {
-        display as error "dash kpi: name '_all' is the word link(_all) " ///
-            "uses for every graph. Choose another name."
-        exit(198)
-    }
-
-    // Every option is proven BEFORE anything is retired: measured
-    // 22sep2026, `name(k, replace) fmt(bogus)' was refused correctly but
-    // had already dropped the old KPI's globals while the registry still
-    // listed k, and the next `dash build' died on the corrupt registry
-    // with a JSON traceback (update(bogus) did the same).
-    //
-    // update() is read by value: compared inside quotes, update(`"a"b"')
-    // stopped with r(132) "too few quotes" and update(`"filter" name(x)"')
-    // with r(109) "type mismatch", and update(\$m) was taken for whatever
-    // $m held (measured 24sep2026; test_json_escaping.cscript JSE-55,
-    // JSE-58).
-    local _ulen : length local update
-    if `_ulen' == 0 local update "filter"
-    mata: st_local("_upd_ok", ///
-        strofreal(anyof(("filter", "brush", "both"), st_local("update"))))
-    if !`_upd_ok' {
-        display as error "dash kpi: update() must be filter, brush, or both."
-        exit(198)
-    }
-    // fmt() is proven a single numeric display format here, before any
-    // computation, so `: display' below can stay the formatter (WP-15).
-    // Measured by length and handed over through macval(), so a fmt(\$m)
-    // is judged as the text it is, not as what $m holds (JSE-58).  In a
-    // block: the one-line form `if exp command' expands its command a
-    // second time, and macval() protects only the first -- measured
-    // 24sep2026, fmt(\$m) reached the validator as %9.2f that way.
-    local _fmlen : length local fmt
-    if `_fmlen' > 0 {
-        _dash_validate_value "dash kpi" "fmt" "format" `"`macval(fmt)'"' ""
-    }
+    // ---- The KPI's name(), update() and fmt() checked before anything is retired (stage, ARCH-2) ----
+    mata: _dash_stg_put("fmt name update")
+    _dash_kpi_name_checks
+    mata: _dash_stg_get("_fmlen name replace_flag update")
 
     // Graphs and KPIs share ONE registry and one namespace.
     // _dash_register_graph has always refused a duplicate unless replace was

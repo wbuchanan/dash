@@ -36,6 +36,8 @@ import warnings
 
 import pandas as pd
 import pytest
+
+import ado_reads
 from bokeh.document import Document
 from bokeh.models import LabelSet
 
@@ -434,7 +436,7 @@ class TestEveryRuledOptionIsOneAParserDeclares:
         _dash_validate_value, with the contract's kind."""
         declared = self._declared("_dash_kpi")
         assert KPI_OPTIONS <= declared
-        body = _program_body(_ado(), "_dash_kpi")
+        body = ado_reads.inlined(_ado(), "_dash_kpi")  # stages in place
         calls = re.findall(
             r'_dash_validate_value\s+"dash kpi"\s+"(\w+)"\s+"(\w+)"', body)
         assert ("fmt", "format") in calls, calls
@@ -619,7 +621,7 @@ class TestTheNewProgramsKeepTheirConstraints:
         assert "level() must be between 0 and 100 (exclusive)" not in body
 
     def test_kpi_validates_fmt_before_it_displays(self):
-        body = _program_body(_ado(), "_dash_kpi")
+        body = ado_reads.inlined(_ado(), "_dash_kpi")  # stages in place
         # On its own line, in a block: a one-line `if exp command' expands
         # its command a second time, so fmt(\$m) reached the validator as
         # what $m holds (measured 24sep2026, JSE-58).
