@@ -228,10 +228,17 @@ def local_events(lines, c_locals=None, mata=None):
             for fn in _MATA_CALL.findall(line):
                 named = mata.get(fn, set())
                 sets |= named - {NAMED_BY_CALLER}
-                if NAMED_BY_CALLER in named:
+                if NAMED_BY_CALLER in named or READS_BY_NAME in named:
                     given = _mata_named(line)
-                    sets |= given
-                    reads |= {g for g in given if g.endswith("*")}
+                    # A local named as text is read by a function that
+                    # reads by name, set by one that sets by name.
+                    if READS_BY_NAME in named:
+                        reads |= given
+                    else:
+                        reads |= {g for g in given if g.endswith("*")}
+                    if NAMED_BY_CALLER in named:
+                        sets |= given
+                sets -= {READS_BY_NAME}
         # One Mata line may set a local in one statement and read it in a
         # later one (after a ;): not a read of what came before the line.
         # st_local("x", st_local("x") + ...) reads the old value first.
@@ -269,12 +276,19 @@ def c_locals(ado):
 _MATA_FN = re.compile(r"^(?:[A-Za-z]\w*[ \t]+)+(_dash_\w+)\(", re.M)
 
 
+#: In ``{function: names}``, the mark that the function reads a local whose
+#: name its caller gives it (``st_local(name)``).
+READS_BY_NAME = "<reads a local it is named>"
+
+
 def mata_sets(mata):
     """``{Mata function: the locals it sets in the program that calls it}``:
-    the fixed names of its own ``st_local("name", ...)`` calls, and
+    the fixed names of its ``st_local("name", ...)`` calls;
     ``NAMED_BY_CALLER`` when it sets a local whose name is an argument
-    (``st_local(name, ...)``).  Read from the library's source."""
-    out = {}
+    (``st_local(name, ...)``); ``READS_BY_NAME`` when it reads one
+    (``st_local(name)``).  What a function it calls does counts as its
+    own.  Read from the library's source."""
+    out, calls = {}, {}
     heads = list(_MATA_FN.finditer(mata))
     for k, m in enumerate(heads):
         end = heads[k + 1].start() if k + 1 < len(heads) else len(mata)
@@ -284,7 +298,20 @@ def mata_sets(mata):
         names = set(re.findall(r'st_local\("(\w+)"\s*,', body))
         if re.search(r"st_local\(\s*[A-Za-z_]\w*\s*(?:\[[^\]]*\])?\s*,", body):
             names.add(NAMED_BY_CALLER)
+        if re.search(r"st_local\(\s*[A-Za-z_]\w*\s*(?:\[[^\]]*\])?\s*\)", body):
+            names.add(READS_BY_NAME)
         out.setdefault(m.group(1), set()).update(names)
+        calls.setdefault(m.group(1), set()).update(
+            c for c in re.findall(r"\b(_dash_\w+)\(", body) if c != m.group(1))
+    changed = True
+    while changed:
+        changed = False
+        for fn, called in calls.items():
+            for c in called:
+                more = out.get(c, set()) - out[fn]
+                if more:
+                    out[fn] |= more
+                    changed = True
     return out
 
 
@@ -302,7 +329,7 @@ def _mata_named(line):
     for word, macro in _MATA_NAME_ARG.findall(text):
         if macro:
             out.add(word + "*")
-        elif word.startswith("_"):
+        elif _BARE.match(word):
             out.add(word)
     return out
 

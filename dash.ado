@@ -10962,7 +10962,7 @@ end
 // A refusal leaves with its code, as it did inside _dash_plot.  The text below
 // stood there, in this order, unchanged.
 //   takes:  n_segs _gk_all gopts_raw _seg_*
-//   gives:  _dash_ignored_acc _do_g _do_gpre _g_names_n _gac_rc _gopts_axraw _pt_gbad gk gopts_raw k _gafter_*
+//   gives:  _dash_ignored_acc _do_g _do_gpre _g_names_n _gac_rc _gopts_axraw _gund_acc _pt_gbad gk gopts_raw k _gafter_*
 // ================================================================
 program define _dash_plot_after_opts
     version 19
@@ -11057,7 +11057,7 @@ program define _dash_plot_after_opts
             }
         }
     }
-    mata: _dash_stg_put("_dash_ignored_acc _do_g _do_gpre _g_names_n _gac_rc _gopts_axraw _pt_gbad gk gopts_raw k _gafter_*")
+    mata: _dash_stg_put("_dash_ignored_acc _do_g _do_gpre _g_names_n _gac_rc _gopts_axraw _gund_acc _pt_gbad gk gopts_raw k _gafter_*")
 end
 
 // ================================================================
@@ -11411,7 +11411,7 @@ program define _dash_plot
     // ---- Parse the options after the comma that follows the plot groups (stage, ARCH-2) ----
     mata: _dash_stg_put("n_segs _gk_all gopts_raw _seg_*")
     _dash_plot_after_opts
-    mata: _dash_stg_get("_dash_ignored_acc _do_g _do_gpre _g_names_n _gac_rc _gopts_axraw _pt_gbad gk gopts_raw k _gafter_*")
+    mata: _dash_stg_get("_dash_ignored_acc _do_g _do_gpre _g_names_n _gac_rc _gopts_axraw _gund_acc _pt_gbad gk gopts_raw k _gafter_*")
 
     // ---- Parse each plot segment ----
     // WP-19: a graph holds at most `plots' plot entries -- one per y

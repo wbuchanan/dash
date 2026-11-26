@@ -210,6 +210,16 @@ string scalar _dash_pure(string scalar a)
 {
     return(st_local("a") + a)
 }
+
+real scalar _dash_asks(string scalar name)
+{
+    return(strlen(st_local(name)))
+}
+
+void _dash_outer(string scalar text)
+{
+    (void) _dash_fixed(text)
+}
 '''
 
 
@@ -218,6 +228,9 @@ def test_mata_sets_reads_the_library():
     assert m["_dash_fixed"] == {"_row", "_text"}
     assert m["_dash_into"] == {ado_reads.NAMED_BY_CALLER}
     assert m["_dash_pure"] == set()
+    assert m["_dash_asks"] == {ado_reads.READS_BY_NAME}
+    # What a called function sets is the caller's too.
+    assert m["_dash_outer"] == {"_row", "_text"}
 
 
 def test_mata_named_reads_the_names_handed_as_text():
@@ -226,7 +239,9 @@ def test_mata_named_reads_the_names_handed_as_text():
     assert ado_reads._mata_named(
         """mata: _dash_merge(st_local("gk"), "g_`gk'", "_gafter_`gk'")"""
     ) == {"g_*", "_gafter_*"}
-    assert ado_reads._mata_named('mata: _dash_say("err", "option ")') == set()
+    assert ado_reads._mata_named(
+        'mata: _dash_comma_pos(st_local("rest"), "cpos")') == {"cpos"}
+    assert ado_reads._mata_named('mata: _dash_x("two words", "1")') == set()
 
 
 def test_local_events_follows_a_mata_function():
@@ -320,3 +335,12 @@ def test_undeclared_reads_does_not_count_the_stages_closing_hand_over():
             '    mata: _dash_stg_put("a fam_*")']
     before = ["    local a 1", "    local fam_x 2"]
     assert ado_reads.undeclared_reads(body, ["a"], before=before) == []
+
+
+def test_local_events_counts_a_local_named_to_a_mata_function_as_read():
+    m = ado_reads.mata_sets(_MATA)
+    ev = ado_reads.local_events(
+        ['    mata: st_local("n", strofreal(_dash_asks("_acc")))',
+         '    mata: _dash_outer(st_local("t"))'], None, m)
+    assert "_acc" in ev[0][1] and ev[0][2] == {"n"}
+    assert ev[1][2] == {"_row", "_text"}
