@@ -931,7 +931,9 @@ def test_the_tr_23_6_scans_see_what_they_look_for():
     # Mata alone (two in each parser).
     # 186 -> 189: ARCH-2 the note that the graph options handed back are
     # _dash_gk_list's (three).
-    assert comments == {"_dash_parse_plot_opts": 189,
+    # 189 -> 126: ARCH-2 the list of options not drawn yet, and its
+    # notes, became the stage _dash_ppo_pending.
+    assert comments == {"_dash_parse_plot_opts": 126,
                         "_dash_parse_graph_opts": 83}, comments
     # Every fold, in either form: 11 in the plot parser and 7 in the graph
     # parser (measured 24sep2026).  A fold the pattern stopped matching --

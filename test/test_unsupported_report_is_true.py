@@ -42,6 +42,8 @@ import warnings
 import pandas as pd
 import pytest
 
+import ado_reads
+
 # WP-50 50-03: the batch tier (make test-batch, make release; make test-all until 22nov2026), ruled 13nov2026 at 50-01-04.
 pytestmark = pytest.mark.batch
 
@@ -165,7 +167,8 @@ def _pending(block_start_marker: str) -> "list[str]":
 
 
 def _plot_pending():
-    return _pending("program define _dash_parse_plot_opts")
+    # The plot parser's list is its stage _dash_ppo_pending (ARCH-2).
+    return _pending("program define _dash_ppo_pending")
 
 
 def _graph_pending():
@@ -1037,7 +1040,8 @@ def test_a_graph_option_not_reported_unsupported_really_works(tmp_path, opt):
 
 def _ado_program(name):
     with open(_ADO, encoding="utf-8") as fh:
-        return _program_body(fh.read(), name) or ""
+        # With its stages put back in place (ARCH-2).
+        return ado_reads.inlined(fh.read(), name)
 
 
 def test_nodraw_is_never_reported_unsupported():

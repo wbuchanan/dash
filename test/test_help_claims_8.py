@@ -1407,7 +1407,7 @@ def _served_fingerprint(tmp_path, spec, df, tag):
 def _pending_names(program):
     src = _read(_ADO)
     i = src.index("program define " + program)
-    j = src.index("local _dash_unknown", i)
+    j = src.index("local _dash_unknown :", i)  # in the stage _dash_ppo_pending for the plot parser (ARCH-2)
     return re.findall(r"_dash_pending' (\w+)\"", src[i:j])
 
 

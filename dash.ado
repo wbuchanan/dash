@@ -1476,81 +1476,10 @@ program define _dash_parse_plot_opts, sclass
         local coloruseplegend coloruseplegend
     }
 
-    // Options dash accepts but does not yet honour.  Each supplied one
-    // is recorded by name so it is reported rather than silently
-    // dropped while the owning section is outstanding.
-    //
-    // This list went stale once.  Later sections implemented bin(),
-    // level(), kernel(), width(), start(), n(), fraction/percent/
-    // frequency, falpha(), mlcolor(), mlwidth() and -- at graph level --
-    // scheme(), xsize(), ysize(), xtick() and ytick(), and nothing took
-    // them off it.  So
-    //     . dash scatter mpg weight, level(90)
-    //     dash: ignoring unsupported option(s): level()
-    // while the interval was in fact computed at 90.  A note that names
-    // the wrong options is worse than no note: it tells the user to stop
-    // using something that works.
-    //
-    // test_unsupported_report_is_true.py reads this block and renders
-    // every option it names with two different values, asserting the
-    // output does not change.  Implement one and forget to remove it
-    // here, and that test fails.
-    local _dash_pending ""
-    // at(), blabel(), ciopts(), filter(), fitopts(), link(), lineopts()
-    // and mlabwidth() were named here as not drawn; twoway refuses each on
-    // every type, "option at() not allowed", r(198), and so does dash, in
-    // the list's order (WP-32, _dash_tw_refuses_tab), so none reaches this
-    // list.
-    // WP-31 A4: mlalign(), twoway's mlal() .. mlalign() (mla() is mlabel(),
-    // as in twoway).  WP-31 E3: read by the renderer, which names only
-    // what it cannot draw (outside, or a word that is no alignment).
-    // WP-30 P1.14b: bmlinestyle() styles a marker's back line (P2.8);
-    // dash does not draw it, so it is kept in the spec and named here.
-    // WP-31 B5b: dstyle(), dlstyle() and the other d-options are drawn on
-    // dot's rows of dots; twoway accepts them on every type and draws
-    // nothing else with them (test/fixtures/dot_truth.json D11k, D11n-t),
-    // so elsewhere they are silent.
-    if `: length local bmlinestyle' local _dash_pending `"`_dash_pending' bmlinestyle"'
-    // WP-47 basic:PT-5: dlalign() is drawn (GlyphMapper._dot_style), so it
-    // is no longer pending.
-    // play() is not named: _dash_play_check refuses it, as twoway refuses
-    // a recording it cannot find or read (WP-32).
-    // fitarea_options, the look of a ci fit's band: twoway takes ac(),
-    // alc(), alw() and alp() (measured 24sep2026; al() is alstyle()).
-    // Drawn on lfitci, qfitci, lpolyci and fpfitci (pstyle() and the other
-    // named styles are drawn on every type, WP-30 P1.14a) -- where
-    // _dash_fold_typed takes them off this list once the
-    // type is known; twoway accepts them on every type (rc 0), so
-    // elsewhere they are named here.
-    if `: length local acolor' local _dash_pending `"`_dash_pending' acolor"'
-    if `: length local alcolor' local _dash_pending `"`_dash_pending' alcolor"'
-    if `: length local alwidth' local _dash_pending `"`_dash_pending' alwidth"'
-    if `: length local alpattern' local _dash_pending `"`_dash_pending' alpattern"'
-    // sort(varlist) arrives in `sort1', -syntax-'s name for it, and is
-    // returned in s(sort1); it is named here as sort().  _dash_sort_opt
-    // checks it as twoway does once the repeats are reduced, honours it
-    // on line, connected, area, rline, rarea and rconnected and is silent
-    // on tsline and tsrline, taking sort off this list there (WP-29
-    // P0.1); on every other type it stays named.
-    if `: length local sort1' local _dash_pending `"`_dash_pending' sort"'
-    // WP-32: outlines is drawn on contour as twoway draws it
-    // (map_contour's _contour_key) and changes nothing on contourline:
-    // not named.  It reaches the spec under its own name (WP-37 TR-13a;
-    // s(_outlines) never did).
-    // scheme(), xsize(), ysize(), xtick() and ytick() are NOT listed.  They
-    // are twoway GRAPH-level options, and this program promotes them --
-    // `sreturn local g_xsize' and friends just above, picked up by the
-    // promotion loop in _dash_process_segment -- so however they are
-    // written they reach the renderer and are honoured.  Naming them here
-    // told a user who typed dash.sthlp's own example,
-    //     dash scatter mpg weight, xsize(10) ysize(2)
-    // that dash had ignored two options it had just applied.
-    // Whatever Stata could not match at all, via the trailing *, and the
-    // log and nolog taken out before -syntax- ran.
-    if `: length local _dash_logw' {
-        mata: st_local("options", strtrim(st_local("options") + " " + st_local("_dash_logw")))
-    }
-    local _dash_unknown : copy local options
+    // ---- The options given that dash does not draw yet, and what -syntax- could not match (stage, ARCH-2) ----
+    mata: _dash_stg_put("_dash_logw acolor alcolor alpattern alwidth bmlinestyle options sort1")
+    _dash_ppo_pending
+    mata: _dash_stg_get("_dash_pending _dash_unknown options")
 
     local _sr_3 mcolor msymbol msize
     mata: _dash_sret_copy(st_local("_sr_3"), "")
@@ -1640,6 +1569,98 @@ program define _dash_parse_plot_opts, sclass
     mata: _dash_sret_copy(st_local("_sr_16"), "g_")
     sreturn local _pending  : copy local _dash_pending
     sreturn local _unknown  : copy local _dash_unknown
+end
+
+// ================================================================
+// _dash_ppo_pending  -- a stage of _dash_parse_plot_opts (ARCH-2, 26nov2026)
+// ================================================================
+// Lists by name the options given that dash accepts and does not draw
+// yet, for the note that reports them, and keeps what -syntax- could not
+// match.  test_unsupported_report_is_true.py reads the list.
+// A refusal leaves with its code, as it did inside _dash_parse_plot_opts.  The text below
+// stood there, in this order, unchanged.
+//   takes:  _dash_logw acolor alcolor alpattern alwidth bmlinestyle options sort1
+//   gives:  _dash_pending _dash_unknown options
+// ================================================================
+program define _dash_ppo_pending
+    version 19
+    mata: _dash_stg_get("_dash_logw acolor alcolor alpattern alwidth bmlinestyle options sort1")
+    // Options dash accepts but does not yet honour.  Each supplied one
+    // is recorded by name so it is reported rather than silently
+    // dropped while the owning section is outstanding.
+    //
+    // This list went stale once.  Later sections implemented bin(),
+    // level(), kernel(), width(), start(), n(), fraction/percent/
+    // frequency, falpha(), mlcolor(), mlwidth() and -- at graph level --
+    // scheme(), xsize(), ysize(), xtick() and ytick(), and nothing took
+    // them off it.  So
+    //     . dash scatter mpg weight, level(90)
+    //     dash: ignoring unsupported option(s): level()
+    // while the interval was in fact computed at 90.  A note that names
+    // the wrong options is worse than no note: it tells the user to stop
+    // using something that works.
+    //
+    // test_unsupported_report_is_true.py reads this block and renders
+    // every option it names with two different values, asserting the
+    // output does not change.  Implement one and forget to remove it
+    // here, and that test fails.
+    local _dash_pending ""
+    // at(), blabel(), ciopts(), filter(), fitopts(), link(), lineopts()
+    // and mlabwidth() were named here as not drawn; twoway refuses each on
+    // every type, "option at() not allowed", r(198), and so does dash, in
+    // the list's order (WP-32, _dash_tw_refuses_tab), so none reaches this
+    // list.
+    // WP-31 A4: mlalign(), twoway's mlal() .. mlalign() (mla() is mlabel(),
+    // as in twoway).  WP-31 E3: read by the renderer, which names only
+    // what it cannot draw (outside, or a word that is no alignment).
+    // WP-30 P1.14b: bmlinestyle() styles a marker's back line (P2.8);
+    // dash does not draw it, so it is kept in the spec and named here.
+    // WP-31 B5b: dstyle(), dlstyle() and the other d-options are drawn on
+    // dot's rows of dots; twoway accepts them on every type and draws
+    // nothing else with them (test/fixtures/dot_truth.json D11k, D11n-t),
+    // so elsewhere they are silent.
+    if `: length local bmlinestyle' local _dash_pending `"`_dash_pending' bmlinestyle"'
+    // WP-47 basic:PT-5: dlalign() is drawn (GlyphMapper._dot_style), so it
+    // is no longer pending.
+    // play() is not named: _dash_play_check refuses it, as twoway refuses
+    // a recording it cannot find or read (WP-32).
+    // fitarea_options, the look of a ci fit's band: twoway takes ac(),
+    // alc(), alw() and alp() (measured 24sep2026; al() is alstyle()).
+    // Drawn on lfitci, qfitci, lpolyci and fpfitci (pstyle() and the other
+    // named styles are drawn on every type, WP-30 P1.14a) -- where
+    // _dash_fold_typed takes them off this list once the
+    // type is known; twoway accepts them on every type (rc 0), so
+    // elsewhere they are named here.
+    if `: length local acolor' local _dash_pending `"`_dash_pending' acolor"'
+    if `: length local alcolor' local _dash_pending `"`_dash_pending' alcolor"'
+    if `: length local alwidth' local _dash_pending `"`_dash_pending' alwidth"'
+    if `: length local alpattern' local _dash_pending `"`_dash_pending' alpattern"'
+    // sort(varlist) arrives in `sort1', -syntax-'s name for it, and is
+    // returned in s(sort1); it is named here as sort().  _dash_sort_opt
+    // checks it as twoway does once the repeats are reduced, honours it
+    // on line, connected, area, rline, rarea and rconnected and is silent
+    // on tsline and tsrline, taking sort off this list there (WP-29
+    // P0.1); on every other type it stays named.
+    if `: length local sort1' local _dash_pending `"`_dash_pending' sort"'
+    // WP-32: outlines is drawn on contour as twoway draws it
+    // (map_contour's _contour_key) and changes nothing on contourline:
+    // not named.  It reaches the spec under its own name (WP-37 TR-13a;
+    // s(_outlines) never did).
+    // scheme(), xsize(), ysize(), xtick() and ytick() are NOT listed.  They
+    // are twoway GRAPH-level options, and this program promotes them --
+    // `sreturn local g_xsize' and friends just above, picked up by the
+    // promotion loop in _dash_process_segment -- so however they are
+    // written they reach the renderer and are honoured.  Naming them here
+    // told a user who typed dash.sthlp's own example,
+    //     dash scatter mpg weight, xsize(10) ysize(2)
+    // that dash had ignored two options it had just applied.
+    // Whatever Stata could not match at all, via the trailing *, and the
+    // log and nolog taken out before -syntax- ran.
+    if `: length local _dash_logw' {
+        mata: st_local("options", strtrim(st_local("options") + " " + st_local("_dash_logw")))
+    }
+    local _dash_unknown : copy local options
+    mata: _dash_stg_put("_dash_pending _dash_unknown options")
 end
 
 

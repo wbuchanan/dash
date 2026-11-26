@@ -469,7 +469,9 @@ class TestTheAdoText:
                      "ESTCmd(string asis)", "FITPlot(string)",
                      "CIPlot(string)", "SMOOTHPlot(string)", "noFIT"):
             assert word in body, word
-        pend = body[body.index('local _dash_pending ""'):
-                    body.index("local _dash_unknown")]
+        # The list is the parser's stage _dash_ppo_pending (ARCH-2).
+        pend = src[src.index("program define _dash_ppo_pending"):]
+        pend = pend[pend.index('local _dash_pending ""'):
+                    pend.index("local _dash_unknown :")]
         for o in _APPLIES:
             assert f"local {o}'" not in pend, o

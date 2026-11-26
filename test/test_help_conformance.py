@@ -350,7 +350,7 @@ def _ado_declarations():
 def _pending(prog):
     src = _ado_text()
     i = src.index("program define " + prog)
-    j = src.index("local _dash_unknown", i)
+    j = src.index("local _dash_unknown :", i)  # in the stage _dash_ppo_pending for the plot parser (ARCH-2)
     return set(re.findall(r"_dash_pending' (\w+)\"", src[i:j]))
 
 

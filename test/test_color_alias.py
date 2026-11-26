@@ -144,7 +144,7 @@ def _pending(prog):
     with open(_ADO, encoding="utf-8") as fh:
         s = fh.read()
     i = s.index("program define " + prog)
-    j = s.index("local _dash_unknown", i)
+    j = s.index("local _dash_unknown :", i)  # in the stage _dash_ppo_pending for the plot parser (ARCH-2)
     return re.findall(r"_dash_pending' (\w+)\"", s[i:j])
 
 

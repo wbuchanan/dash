@@ -368,7 +368,7 @@ class TestStatasOwnSeedSpelling:
                   encoding="utf-8") as fh:
             src = fh.read()
         i = src.index("program define _dash_parse_plot_opts")
-        j = src.index("local _dash_unknown", i)
+        j = src.index("local _dash_unknown :", i)  # in the stage _dash_ppo_pending for the plot parser (ARCH-2)
         pending = _re.findall(r"_dash_pending' (\w+)\"", src[i:j])
         # The regex read the whole list -- one name per line that appends
         # to it (44, measured 24sep2026) -- or the absence below is of a
