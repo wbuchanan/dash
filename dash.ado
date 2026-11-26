@@ -8254,6 +8254,152 @@ program define _dash_seg_weight_zero
 end
 
 // ================================================================
+// _dash_seg_json  -- a stage of _dash_process_segment (ARCH-2, 26nov2026)
+// ================================================================
+// Writes the plot's JSON from its variables, its qualifier and the
+// options in s(): one object for each y variable of a standard varlist.
+// A refusal leaves with its code, as it did inside _dash_process_segment.  The text below
+// stood there, in this order, unchanged.
+//   takes:  _cn_types _fn_yname _pci_json _pt_contour _pt_imm _pt_pc _pt_range _pt_rangept _pt_univar _ptype_typed _thisy expr if_expr in_expr ptype x1var x2var xvar y1var y2var yvar yvar1 yvar2 yvarlist zvar
+//   gives:  _nyv if_expr seg_json
+// ================================================================
+program define _dash_seg_json
+    version 19
+    mata: _dash_stg_get("_cn_types _fn_yname _pci_json _pt_contour _pt_imm _pt_pc _pt_range _pt_rangept _pt_univar _ptype_typed _thisy expr if_expr in_expr ptype x1var x2var xvar y1var y2var yvar yvar1 yvar2 yvarlist zvar")
+    // ---- build plot JSON ----
+    // Variable fields
+    local vfields ""
+
+    if `: list ptype in _pt_univar' {
+        _dash_json_str "`yvar'" _jyv
+        local vfields `""var":"`_jyv'""'
+    }
+    else if `: list ptype in _pt_range' {
+        _dash_json_str "`yvar1'" _jy1
+        _dash_json_str "`yvar2'" _jy2
+        _dash_json_str "`xvar'"  _jxv
+        local vfields `""yvar1":"`_jy1'","yvar2":"`_jy2'","xvar":"`_jxv'""'
+    }
+    else if `: list ptype in _pt_pc' {
+        _dash_json_str "`y1var'" _jy1
+        _dash_json_str "`x1var'" _jx1
+        _dash_json_str "`y2var'" _jy2
+        _dash_json_str "`x2var'" _jx2
+        local vfields `""y1var":"`_jy1'","x1var":"`_jx1'","y2var":"`_jy2'","x2var":"`_jx2'""'
+    }
+    else if `: list ptype in _pt_rangept' {
+        // WP-31 B1: the range's ends, its marker (y3) and x.
+        _dash_json_str "`yvar1'" _jy1
+        _dash_json_str "`yvar2'" _jy2
+        _dash_json_str "`yvar'"  _jyv
+        _dash_json_str "`xvar'"  _jxv
+        local vfields `""yvar1":"`_jy1'","yvar2":"`_jy2'","yvar":"`_jyv'","xvar":"`_jxv'""'
+    }
+    else if `: list ptype in _pt_contour' {
+        // WP-31 B4b: the variable cut into levels, then the plane.
+        _dash_json_str "`zvar'" _jzv
+        _dash_json_str "`yvar'" _jyv
+        _dash_json_str "`xvar'" _jxv
+        local vfields `""zvar":"`_jzv'","yvar":"`_jyv'","xvar":"`_jxv'""'
+    }
+    else if "`ptype'" == "function" {
+        _dash_json_str `"`macval(expr)'"' _jex
+        _dash_json_str "`_fn_yname'" _jyn
+        local vfields `""expr":"`_jex'","yname":"`_jyn'""'
+    }
+    else if `: list ptype in _pt_imm' {
+        // scatteri, pci and pcarrowi: read and checked with the varlist
+        // above, one record per point, segment or arrow, every coordinate
+        // a JSON number or null.  The array holds no apostrophe, backtick
+        // or dollar sign -- a label carries each as a JSON unicode escape
+        // (u0027, u0060, u0024 after a backslash) -- so it expands safely
+        // inside any quotes.  scatteri's was built here token by token, as
+        // typed, a label cut at its first blank (P1A-60).
+        local vfields `""values":`_pci_json'"'
+    }
+    else {
+        _dash_json_str "`yvar'" _jyv
+        _dash_json_str "`xvar'" _jxv
+        local vfields `""yvar":"`_jyv'","xvar":"`_jxv'""'
+    }
+
+    // Options JSON
+    // recast(): the typed type, when the layer is drawn as another
+    // (WP-30 P1.8b); the renderer reads it only to turn a range layer
+    // drawn as a yx type (_dash_is_horizontal, WP-46 RH-1).
+    local _rcf ""
+    if "`ptype'" != "`_ptype_typed'" local _rcf `","recast_from":"`_ptype_typed'""'
+    _dash_plot_opts_to_json _opts_json 1
+    // sort(varlist) on a joining type: the names unab gave
+    // (_dash_sort_opt), which dash.ado ranks at export (_dash_sort_gen).
+    // A plot without it writes nothing new.
+    mata: st_local("_jsv", st_global("s(sortvars)"))
+    local _jsvf ""
+    if "`_jsv'" != "" {
+        _dash_json_str "`_jsv'" _jsv2
+        local _jsvf `","sortvars":"`_jsv2'""'
+    }
+
+    // if/in, in compound quotes.  In plain quotes a qualifier holding a
+    // double quote was split at it: -args- in _dash_json_str took the text
+    // before the first inner quote as the value and the word after it as
+    // the name to store under, so  if make != "AMC Concord" & foreign == 1
+    // stored "if_expr":"" -- the qualifier gone, every row drawn, no word
+    // (measured 23sep2026 at ad13a0f) -- and  make != "<b>"  stopped with
+    // "_< invalid name".
+    // omitanymiss on several y (WP-47 basic:PT-11): twoway's serset
+    // leaves out each row where any of the plot's variables is missing,
+    // so every y's line joins across the rows another y is missing on
+    // (noted_drawn_truth.json OM00, OM01; OM12 with an if).  Written as
+    // the plot's own qualifier, which dash.ado evaluates in Stata
+    // (_dash_qual_gen), so both modes and a filter move keep those rows
+    // out.
+    mata: st_local("_om_any", strofreal(st_global("s(omit)") == "omitanymiss"))
+    if `_om_any' & `: word count `yvarlist'' > 1 {
+        local _om_v : subinstr local yvarlist " " ",", all
+        if "`xvar'" != "" local _om_v "`_om_v',`xvar'"
+        if `: length local if_expr' local if_expr `"(`macval(if_expr)') & !missing(`_om_v')"'
+        else local if_expr "!missing(`_om_v')"
+    }
+    _dash_json_str `"`macval(if_expr)'"' _jif
+    _dash_json_str `"`macval(in_expr)'"' _jin
+
+    // Assemble.  A standard varlist with several y-variables produces ONE plot
+    // object per y-variable; they are comma-joined here and the caller splices
+    // them into the plots array exactly as it does separate segments, so each
+    // gets its own scheme style index downstream.
+    if `"`yvarlist'"' != "" {
+        local seg_json ""
+        local _nyv : word count `yvarlist'
+        forvalues _yi = 1/`_nyv' {
+            _dash_plot_opts_to_json _opts_json `_yi'
+            local _thisy = word(`"`yvarlist'"', `_yi')
+            _dash_json_str "`_thisy'" _jyv
+            _dash_json_str "`xvar'"   _jxv
+            local vfields `""yvar":"`_jyv'","xvar":"`_jxv'""'
+            if `_yi' > 1 local seg_json `"`seg_json',"'
+            // A scatter y given a connect() element is connected (P1.8a).
+            local _yt "`ptype'"
+            if `"`_cn_types'"' != "" local _yt : word `_yi' of `_cn_types'
+            // The later y of a plot of several are that one twoway plot,
+            // whose notes twoway prints once (D80 batch 7,
+            // note_repeat_truth.json repeat two_y): seg_y marks them for
+            // the renderer's note place (_dash_note_place).
+            local _jsy ""
+            if `_yi' > 1 local _jsy `","seg_y":`_yi'"'
+            local seg_json `"`seg_json'{"type":"`_yt'"`_rcf',`vfields',"options":`_opts_json',"if_expr":"`_jif'","in_expr":"`_jin'"`_jsvf'`_jsy'}"'
+        }
+    }
+    else {
+        local _nyv = 1
+        local _yt "`ptype'"
+        if `"`_cn_types'"' != "" local _yt : word 1 of `_cn_types'
+        local seg_json `"{"type":"`_yt'"`_rcf',`vfields',"options":`_opts_json',"if_expr":"`_jif'","in_expr":"`_jin'"`_jsvf'}"'
+    }
+    mata: _dash_stg_put("_nyv if_expr seg_json")
+end
+
+// ================================================================
 // _dash_process_segment
 //
 // Parse one plot segment (full text including plot type name),
@@ -8540,136 +8686,10 @@ program define _dash_process_segment, rclass
         }
     }
 
-    // ---- build plot JSON ----
-    // Variable fields
-    local vfields ""
-
-    if `: list ptype in _pt_univar' {
-        _dash_json_str "`yvar'" _jyv
-        local vfields `""var":"`_jyv'""'
-    }
-    else if `: list ptype in _pt_range' {
-        _dash_json_str "`yvar1'" _jy1
-        _dash_json_str "`yvar2'" _jy2
-        _dash_json_str "`xvar'"  _jxv
-        local vfields `""yvar1":"`_jy1'","yvar2":"`_jy2'","xvar":"`_jxv'""'
-    }
-    else if `: list ptype in _pt_pc' {
-        _dash_json_str "`y1var'" _jy1
-        _dash_json_str "`x1var'" _jx1
-        _dash_json_str "`y2var'" _jy2
-        _dash_json_str "`x2var'" _jx2
-        local vfields `""y1var":"`_jy1'","x1var":"`_jx1'","y2var":"`_jy2'","x2var":"`_jx2'""'
-    }
-    else if `: list ptype in _pt_rangept' {
-        // WP-31 B1: the range's ends, its marker (y3) and x.
-        _dash_json_str "`yvar1'" _jy1
-        _dash_json_str "`yvar2'" _jy2
-        _dash_json_str "`yvar'"  _jyv
-        _dash_json_str "`xvar'"  _jxv
-        local vfields `""yvar1":"`_jy1'","yvar2":"`_jy2'","yvar":"`_jyv'","xvar":"`_jxv'""'
-    }
-    else if `: list ptype in _pt_contour' {
-        // WP-31 B4b: the variable cut into levels, then the plane.
-        _dash_json_str "`zvar'" _jzv
-        _dash_json_str "`yvar'" _jyv
-        _dash_json_str "`xvar'" _jxv
-        local vfields `""zvar":"`_jzv'","yvar":"`_jyv'","xvar":"`_jxv'""'
-    }
-    else if "`ptype'" == "function" {
-        _dash_json_str `"`macval(expr)'"' _jex
-        _dash_json_str "`_fn_yname'" _jyn
-        local vfields `""expr":"`_jex'","yname":"`_jyn'""'
-    }
-    else if `: list ptype in _pt_imm' {
-        // scatteri, pci and pcarrowi: read and checked with the varlist
-        // above, one record per point, segment or arrow, every coordinate
-        // a JSON number or null.  The array holds no apostrophe, backtick
-        // or dollar sign -- a label carries each as a JSON unicode escape
-        // (u0027, u0060, u0024 after a backslash) -- so it expands safely
-        // inside any quotes.  scatteri's was built here token by token, as
-        // typed, a label cut at its first blank (P1A-60).
-        local vfields `""values":`_pci_json'"'
-    }
-    else {
-        _dash_json_str "`yvar'" _jyv
-        _dash_json_str "`xvar'" _jxv
-        local vfields `""yvar":"`_jyv'","xvar":"`_jxv'""'
-    }
-
-    // Options JSON
-    // recast(): the typed type, when the layer is drawn as another
-    // (WP-30 P1.8b); the renderer reads it only to turn a range layer
-    // drawn as a yx type (_dash_is_horizontal, WP-46 RH-1).
-    local _rcf ""
-    if "`ptype'" != "`_ptype_typed'" local _rcf `","recast_from":"`_ptype_typed'""'
-    _dash_plot_opts_to_json _opts_json 1
-    // sort(varlist) on a joining type: the names unab gave
-    // (_dash_sort_opt), which dash.ado ranks at export (_dash_sort_gen).
-    // A plot without it writes nothing new.
-    mata: st_local("_jsv", st_global("s(sortvars)"))
-    local _jsvf ""
-    if "`_jsv'" != "" {
-        _dash_json_str "`_jsv'" _jsv2
-        local _jsvf `","sortvars":"`_jsv2'""'
-    }
-
-    // if/in, in compound quotes.  In plain quotes a qualifier holding a
-    // double quote was split at it: -args- in _dash_json_str took the text
-    // before the first inner quote as the value and the word after it as
-    // the name to store under, so  if make != "AMC Concord" & foreign == 1
-    // stored "if_expr":"" -- the qualifier gone, every row drawn, no word
-    // (measured 23sep2026 at ad13a0f) -- and  make != "<b>"  stopped with
-    // "_< invalid name".
-    // omitanymiss on several y (WP-47 basic:PT-11): twoway's serset
-    // leaves out each row where any of the plot's variables is missing,
-    // so every y's line joins across the rows another y is missing on
-    // (noted_drawn_truth.json OM00, OM01; OM12 with an if).  Written as
-    // the plot's own qualifier, which dash.ado evaluates in Stata
-    // (_dash_qual_gen), so both modes and a filter move keep those rows
-    // out.
-    mata: st_local("_om_any", strofreal(st_global("s(omit)") == "omitanymiss"))
-    if `_om_any' & `: word count `yvarlist'' > 1 {
-        local _om_v : subinstr local yvarlist " " ",", all
-        if "`xvar'" != "" local _om_v "`_om_v',`xvar'"
-        if `: length local if_expr' local if_expr `"(`macval(if_expr)') & !missing(`_om_v')"'
-        else local if_expr "!missing(`_om_v')"
-    }
-    _dash_json_str `"`macval(if_expr)'"' _jif
-    _dash_json_str `"`macval(in_expr)'"' _jin
-
-    // Assemble.  A standard varlist with several y-variables produces ONE plot
-    // object per y-variable; they are comma-joined here and the caller splices
-    // them into the plots array exactly as it does separate segments, so each
-    // gets its own scheme style index downstream.
-    if `"`yvarlist'"' != "" {
-        local seg_json ""
-        local _nyv : word count `yvarlist'
-        forvalues _yi = 1/`_nyv' {
-            _dash_plot_opts_to_json _opts_json `_yi'
-            local _thisy = word(`"`yvarlist'"', `_yi')
-            _dash_json_str "`_thisy'" _jyv
-            _dash_json_str "`xvar'"   _jxv
-            local vfields `""yvar":"`_jyv'","xvar":"`_jxv'""'
-            if `_yi' > 1 local seg_json `"`seg_json',"'
-            // A scatter y given a connect() element is connected (P1.8a).
-            local _yt "`ptype'"
-            if `"`_cn_types'"' != "" local _yt : word `_yi' of `_cn_types'
-            // The later y of a plot of several are that one twoway plot,
-            // whose notes twoway prints once (D80 batch 7,
-            // note_repeat_truth.json repeat two_y): seg_y marks them for
-            // the renderer's note place (_dash_note_place).
-            local _jsy ""
-            if `_yi' > 1 local _jsy `","seg_y":`_yi'"'
-            local seg_json `"`seg_json'{"type":"`_yt'"`_rcf',`vfields',"options":`_opts_json',"if_expr":"`_jif'","in_expr":"`_jin'"`_jsvf'`_jsy'}"'
-        }
-    }
-    else {
-        local _nyv = 1
-        local _yt "`ptype'"
-        if `"`_cn_types'"' != "" local _yt : word 1 of `_cn_types'
-        local seg_json `"{"type":"`_yt'"`_rcf',`vfields',"options":`_opts_json',"if_expr":"`_jif'","in_expr":"`_jin'"`_jsvf'}"'
-    }
+    // ---- The plot's JSON (stage, ARCH-2) ----
+    mata: _dash_stg_put("_cn_types _fn_yname _pci_json _pt_contour _pt_imm _pt_pc _pt_range _pt_rangept _pt_univar _ptype_typed _thisy expr if_expr in_expr ptype x1var x2var xvar y1var y2var yvar yvar1 yvar2 yvarlist zvar")
+    _dash_seg_json
+    mata: _dash_stg_get("_nyv if_expr seg_json")
 
     c_local `plottype_out' "`ptype'"
     c_local `json_out'     `"`seg_json'"'

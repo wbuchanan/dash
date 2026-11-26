@@ -458,6 +458,7 @@ COVERAGE = {
         "_dash_seg_weight_checks": ("test_statistical_options.cscript:SO-34",),
         "_dash_seg_options": ("test_parser.cscript:P1A-40",),
         "_dash_seg_weight_zero": ("test_help_claims_8.cscript:Q4802-10",),
+        "_dash_seg_json": ("test_json_escaping.cscript:JSE-01",),
         # ARCH-2 (25nov2026): a stage of _dash_plot, run by every graph; its
         # text() and ttext() records are AT-01 and AT-04.
         "_dash_plot_gopts_json": ("test_twoway_option_parity.cscript:AT-01",
