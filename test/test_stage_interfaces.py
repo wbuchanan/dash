@@ -27,6 +27,9 @@ READS_ALLOWED = {
     "_dash_seg_options": {
         "_c5_types_": "a family the stage sets itself (_c5_types_gap ...) "
                       "and reads by a built name, _c5_types_`_c5o'"},
+    "_dash_spec_filter_vars": {
+        "_fu": "set in the stage by unab under a frame prefix "
+               "(frame `_F': unab _fu : ...), which the reader does not see"},
 }
 #: Locals a stage sets that a later line of its caller reads only after
 #: setting them itself: ``{stage: {name: why}}``.

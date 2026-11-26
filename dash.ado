@@ -16474,6 +16474,121 @@ program define _dash_spec_vars
 end
 
 // ================================================================
+// _dash_spec_filter_vars  -- a stage of _dash_prepare_spec (ARCH-2, 26nov2026)
+// ================================================================
+// The variables filter() names: each must exist, an abbreviation is
+// written out as the variable it names, and each joins the variables
+// the build exports.
+// A refusal leaves with its code, as it did inside _dash_prepare_spec.  The text below
+// stood there, in this order, unchanged.
+//   takes:  _dash_fr_frames _dash_fr_multi _fof_* _fvars _hv_hide all_vars cmdname filter gname k ntok_reg registry
+//   gives:  all_vars filter gname k
+// ================================================================
+program define _dash_spec_filter_vars
+    version 19
+    mata: _dash_stg_get("_dash_fr_frames _dash_fr_multi _fof_* _fvars _hv_hide all_vars cmdname filter gname k ntok_reg registry")
+    // ---- also include filter variables in the serialization ----
+    // Filter variables (e.g. foreign from filter(foreign, type(dropdown)))
+    // may not appear in any graph or KPI spec.  Without explicit inclusion,
+    // the export would never write them, so the Python filter widgets would
+    // be silently skipped.  _fvars holds each group's variable, read and
+    // proven a name by _dash_filter_refusal above -- a top-level ";"
+    // separates two groups as "||" does (BUG-45).  A filter must name a
+    // real variable: silently skipping one meant
+    //     dash build, filter(<script>alert, type(dropdown))
+    // returned rc 0 with a filter that did nothing, and every other Stata
+    // command rejects a name it cannot resolve.
+    //
+    // An abbreviation is the variable it abbreviates, as a varname is
+    // anywhere in Stata, and the renderer is handed the full name: it looks
+    // the name up in the data the export writes, which carries the full one, so
+    // filter(fore) built with rc 0 and no widget -- "the variable is not in
+    // the data" (measured at 4ede074).
+    local _ffull ""
+    local _fgi 0
+    foreach _fvar of local _fvars {
+        local ++_fgi
+        if `_dash_fr_multi' {
+            // A build of several frames (WP-33 33-07): the variable is
+            // resolved in every frame; each frame that holds it must give
+            // the same full name and kind (DECISIONS A-28), and every
+            // graph whose frame does not hold it is excluded.
+            local _fhave ""
+            local _fvfull ""
+            local _fkind ""
+            local _ff1 ""
+            foreach _F of local _dash_fr_frames {
+                frame `_F': capture confirm variable `_fvar'
+                if _rc continue
+                frame `_F': unab _fu : `_fvar'
+                frame `_F': capture confirm string variable `_fu', exact
+                local _fk = cond(_rc, "numeric", "a string")
+                if "`_ff1'" == "" {
+                    local _ff1 "`_F'"
+                    local _fvfull "`_fu'"
+                    local _fkind "`_fk'"
+                }
+                else if "`_fu'" != "`_fvfull'" {
+                    mata: _dash_say("err", "`cmdname': filter() variable ", st_local("_fvar"), ///
+                        " abbreviates " + st_local("_fvfull") + " in frame " + st_local("_ff1") + ///
+                        " and " + st_local("_fu") + " in frame " + st_local("_F"))
+                    exit 198
+                }
+                else if "`_fk'" != "`_fkind'" {
+                    mata: _dash_say("err", "`cmdname': filter() variable ", st_local("_fvfull"), ///
+                        " is " + st_local("_fkind") + " in frame " + st_local("_ff1") + ///
+                        " and " + st_local("_fk") + " in frame " + st_local("_F"))
+                    exit 109
+                }
+                local _fhave `_fhave' `_F'
+                mata: _dash_frames_keep_add(st_local("_F"), "", st_local("_fu"))
+            }
+            if "`_ff1'" == "" {
+                display as error "`cmdname': filter() variable `_fvar' not found."
+                exit(111)
+            }
+            local _fxg ""
+            forvalues k = 1/`ntok_reg' {
+                local gname : word `k' of `registry'
+                if "${dash_img_`gname'}" == "1" | "${dash_kpi_`gname'}" == "1" continue
+                if !`: list _fof_`k' in _fhave' local _fxg `_fxg' `gname'
+            }
+            local _fxadd_`_fgi' "`_fxg'"
+        }
+        else {
+            capture confirm variable `_fvar'
+            if _rc != 0 {
+                display as error "`cmdname': filter() variable `_fvar' not found."
+                exit(111)
+            }
+            unab _fvfull : `_fvar'
+        }
+        local _ffull `_ffull' `_fvfull'
+        if !`: list _fvfull in all_vars' {
+            local all_vars "`all_vars' `_fvfull'"
+        }
+    }
+    if !`: list _ffull == _fvars' {
+        mata: st_local("filter", _dash_filter_setvars(st_local("filter"), ///
+            st_local("_ffull")))
+    }
+    if `_dash_fr_multi' {
+        forvalues j = 1/`_fgi' {
+            if "`_fxadd_`j''" != "" {
+                mata: st_local("filter", _dash_filter_exclude_add(st_local("filter"), ///
+                    `j', st_local("_fxadd_`j'")))
+            }
+        }
+    }
+
+    local all_vars = strtrim("`all_vars'")
+
+    local all_vars : list all_vars | _hv_hide
+    local all_vars = strtrim("`all_vars'")
+    mata: _dash_stg_put("all_vars filter gname k")
+end
+
+// ================================================================
 // _dash_build  — build dashboard
 // ================================================================
 // ================================================================
@@ -16677,104 +16792,10 @@ program define _dash_prepare_spec, rclass
     // Added text over every graph (WP-30 P1.10).
     _dash_added_text_cap `_at_sum'
 
-    // ---- also include filter variables in the serialization ----
-    // Filter variables (e.g. foreign from filter(foreign, type(dropdown)))
-    // may not appear in any graph or KPI spec.  Without explicit inclusion,
-    // the export would never write them, so the Python filter widgets would
-    // be silently skipped.  _fvars holds each group's variable, read and
-    // proven a name by _dash_filter_refusal above -- a top-level ";"
-    // separates two groups as "||" does (BUG-45).  A filter must name a
-    // real variable: silently skipping one meant
-    //     dash build, filter(<script>alert, type(dropdown))
-    // returned rc 0 with a filter that did nothing, and every other Stata
-    // command rejects a name it cannot resolve.
-    //
-    // An abbreviation is the variable it abbreviates, as a varname is
-    // anywhere in Stata, and the renderer is handed the full name: it looks
-    // the name up in the data the export writes, which carries the full one, so
-    // filter(fore) built with rc 0 and no widget -- "the variable is not in
-    // the data" (measured at 4ede074).
-    local _ffull ""
-    local _fgi 0
-    foreach _fvar of local _fvars {
-        local ++_fgi
-        if `_dash_fr_multi' {
-            // A build of several frames (WP-33 33-07): the variable is
-            // resolved in every frame; each frame that holds it must give
-            // the same full name and kind (DECISIONS A-28), and every
-            // graph whose frame does not hold it is excluded.
-            local _fhave ""
-            local _fvfull ""
-            local _fkind ""
-            local _ff1 ""
-            foreach _F of local _dash_fr_frames {
-                frame `_F': capture confirm variable `_fvar'
-                if _rc continue
-                frame `_F': unab _fu : `_fvar'
-                frame `_F': capture confirm string variable `_fu', exact
-                local _fk = cond(_rc, "numeric", "a string")
-                if "`_ff1'" == "" {
-                    local _ff1 "`_F'"
-                    local _fvfull "`_fu'"
-                    local _fkind "`_fk'"
-                }
-                else if "`_fu'" != "`_fvfull'" {
-                    mata: _dash_say("err", "`cmdname': filter() variable ", st_local("_fvar"), ///
-                        " abbreviates " + st_local("_fvfull") + " in frame " + st_local("_ff1") + ///
-                        " and " + st_local("_fu") + " in frame " + st_local("_F"))
-                    exit 198
-                }
-                else if "`_fk'" != "`_fkind'" {
-                    mata: _dash_say("err", "`cmdname': filter() variable ", st_local("_fvfull"), ///
-                        " is " + st_local("_fkind") + " in frame " + st_local("_ff1") + ///
-                        " and " + st_local("_fk") + " in frame " + st_local("_F"))
-                    exit 109
-                }
-                local _fhave `_fhave' `_F'
-                mata: _dash_frames_keep_add(st_local("_F"), "", st_local("_fu"))
-            }
-            if "`_ff1'" == "" {
-                display as error "`cmdname': filter() variable `_fvar' not found."
-                exit(111)
-            }
-            local _fxg ""
-            forvalues k = 1/`ntok_reg' {
-                local gname : word `k' of `registry'
-                if "${dash_img_`gname'}" == "1" | "${dash_kpi_`gname'}" == "1" continue
-                if !`: list _fof_`k' in _fhave' local _fxg `_fxg' `gname'
-            }
-            local _fxadd_`_fgi' "`_fxg'"
-        }
-        else {
-            capture confirm variable `_fvar'
-            if _rc != 0 {
-                display as error "`cmdname': filter() variable `_fvar' not found."
-                exit(111)
-            }
-            unab _fvfull : `_fvar'
-        }
-        local _ffull `_ffull' `_fvfull'
-        if !`: list _fvfull in all_vars' {
-            local all_vars "`all_vars' `_fvfull'"
-        }
-    }
-    if !`: list _ffull == _fvars' {
-        mata: st_local("filter", _dash_filter_setvars(st_local("filter"), ///
-            st_local("_ffull")))
-    }
-    if `_dash_fr_multi' {
-        forvalues j = 1/`_fgi' {
-            if "`_fxadd_`j''" != "" {
-                mata: st_local("filter", _dash_filter_exclude_add(st_local("filter"), ///
-                    `j', st_local("_fxadd_`j'")))
-            }
-        }
-    }
-
-    local all_vars = strtrim("`all_vars'")
-
-    local all_vars : list all_vars | _hv_hide
-    local all_vars = strtrim("`all_vars'")
+    // ---- The filter() variables: each checked, written out in full, and exported (stage, ARCH-2) ----
+    mata: _dash_stg_put("_dash_fr_frames _dash_fr_multi _fof_* _fvars _hv_hide all_vars cmdname filter gname k ntok_reg registry")
+    _dash_spec_filter_vars
+    mata: _dash_stg_get("all_vars filter gname k")
 
     // No variable to export: every graph must draw from its own values --
     // scatteri, pci, pcarrowi and function alone, which twoway draws with
