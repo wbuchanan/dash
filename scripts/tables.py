@@ -11,7 +11,10 @@ lists, the graph-wide key list, the JSON key list, the rows of
 the renderer's constants that list plot types.
 
 Phase A (TR-3.2): ``test/test_tables_agree.py`` proves each of those equals
-the hand list in the source.  No product code reads the tables yet.
+the list in the source.  Phase B (TR-3.3): ``scripts/gen_tables.py`` writes
+most of them into the source between marker comments, and
+``test/test_tables_generated.py`` holds that text to the tables.  The
+tables are read when the code is written, never when dash runs.
 
 The files are tab-separated, with one header line.  A cell holding several
 entries separates them by one space.  Where a list's order is not the
@@ -33,7 +36,7 @@ OPTION_COLUMNS = (
     "rule_onevalue", "dash_only", "repeat", "subopt_family", "py_sets")
 SUBOPTION_COLUMNS = ("family", "name", "abbrev", "stage", "kind", "star", "check",
                      "py_sets")
-TYPE_COLUMNS = ("name", "abbrev", "aliases", "mapper", "families", "py_sets")
+TYPE_COLUMNS = ("name", "abbrev", "aliases", "mapper", "families", "py_sets", "lists")
 
 
 def load(name, root=TABLES):
@@ -229,6 +232,14 @@ def families(rows):
     """The lists of ``_dash_plottype_families``: ``{family: [types]}``, each
     in the order the program writes it."""
     return _named_lists(rows, "families")
+
+
+def type_lists(rows):
+    """The named lists of plot types the code writes in place (the
+    ``lists`` column): ``{list: [types]}``, each in the order written.
+    ``scripts/gen_tables.py`` writes one on every line tagged with its
+    name."""
+    return _named_lists(rows, "lists")
 
 
 def python_sets(rows):

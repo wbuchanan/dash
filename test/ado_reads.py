@@ -25,7 +25,7 @@ _ANY_LINE = re.compile(r"\bsreturn local (\w+)\b")
 
 
 _GK_LIST = re.compile(
-    r"program define _dash_gk_list\n\s*version 19\n\s*c_local _gk_all "
+    r"program define _dash_gk_list\n\s*version 19\n(?:\s*//.*\n)*\s*c_local _gk_all "
     r"((?:.*///\n)*.*)\n")
 
 
