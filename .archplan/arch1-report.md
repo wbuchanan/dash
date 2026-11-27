@@ -66,6 +66,26 @@ The six first-run failures were edges of the suspension: three pinned counts of 
 | Tests suspended whole whose saved-page half does not run | **open**, and re-counted: 1,811 tests are suspended whole; 674 of them mention the saved page.  Each compares the two formats or checks one property on both through a helper of its own file, so the saved half cannot be switched on mechanically; it is a rewrite test by test.  Awaiting the maintainer's ruling on whether to do it |
 | `_dash_serve_spec` called as a spec writer by non-served checks | left as it is: those checks run and pass; nothing is wrong with them |
 
+### 6b. The served tests in files of their own (27nov2026, on the maintainer's instruction)
+
+The saved page's tests and the served application's tests no longer share a file (`c3f5e18f`, `d1ad8fc8`).
+
+| | Before | After |
+|---|---|---|
+| Files holding both kinds | 344 | 0 |
+| Served files | 20 | 364: the 20, and 344 named `test_<x>_served.py` beside their `test_<x>.py` |
+| Served tests written in a saved-page file | 1,811 | 0 |
+| Tests parametrized over both formats | 2,284, both formats' rows in one file | written once in `test_<x>.py`, reused by name in `test_<x>_served.py`; each file keeps its own format's rows (5,469 served rows moved) |
+
+How it works:
+
+- A test that needs the served application, a test of both formats in one body included, is in `test_<x>_served.py`.  `scripts/served_tests.py` lists every such file whole, so none is collected while the served application is suspended.
+- A class that held both kinds keeps its helpers in `test_<x>.py`; the served file's class takes them through `test/split_helpers.py` (`helpers_of`), without the saved page's tests.
+- A test parametrized over both formats is not copied.  The served file names it (`test_a = _src.test_a`) and `conftest._served_twin_rows` drops, in each file, the other format's rows.  A saved-page file therefore never runs a served row, whatever `DASH_SERVED_TESTS` says.
+- The 674 tests that check both formats in one body are served tests and stay off, as ruled.  Their saved-page half was not written out as tests of its own.
+
+Proof: with the served tests switched on, collection (which runs nothing) lists the same 51,552 tests as before the move, each served test and served row under its `_served.py` file.  The saved-page suite passes whole (22,671), the batch tier (7,042) and the notebook tier (169).  **No served test was run**, so a moved test that fails for a reason collection cannot see (a name used only inside a body, for one) would show only when the served application returns; a static check of the names each moved test uses found none unbound.
+
 ## 7. Not verified
 
 - A whole suite with `DASH_SERVED_TESTS=1` is still not run, and will not be by an agent: the served tests start local web servers, which the maintainer's standing rule forbids, and his instruction of 27nov2026 leaves server checks out.
