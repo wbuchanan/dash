@@ -450,11 +450,13 @@ class TestAStringPlotVariable:
 
     def test_refuse_string_plot_vars_lets_the_other_options_take_one(self):
         ok = self._spec_of(options={"colorvar": "make", "mlabel": "make"})
-        dr._dash_refuse_string_plot_vars(ok, {"make"}, "dashboard")
+        assert dr._dash_refuse_string_plot_vars(
+            ok, {"make"}, "dashboard") is None
         # No string variable known, or no spec: nothing to refuse.
-        dr._dash_refuse_string_plot_vars(self._spec_of(xvar="make"), set(),
-                                         "dashboard")
-        dr._dash_refuse_string_plot_vars(None, {"make"}, "dashboard")
+        assert dr._dash_refuse_string_plot_vars(
+            self._spec_of(xvar="make"), set(), "dashboard") is None
+        assert dr._dash_refuse_string_plot_vars(
+            None, {"make"}, "dashboard") is None
 
 
 # ---------------------------------------------------------------------------

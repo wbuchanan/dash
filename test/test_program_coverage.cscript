@@ -2413,10 +2413,10 @@ capture noisily {
     assert _rc == 198
 
     // _dash_dashboard_browser [, nobrowser display()]
+    // display() decides before the test seam and before c(mode), so the
+    // seam is never set here (its cases are _dash_display_on's, above).
     local pc40_nb `"$dash_nobrowser"'
-    local pc40_ds `"$dash__display"'
     global dash_nobrowser
-    global dash__display
     quietly dash clear
     _dash_dashboard_browser, display(on)
     assert r(open) == 1 & "`r(flag)'" == ""
@@ -2424,26 +2424,19 @@ capture noisily {
     assert r(open) == 0 & "`r(flag)'" == "--no-browser"
     _dash_dashboard_browser, display(off)
     assert r(open) == 0 & "`r(flag)'" == "--no-browser"
-    // In batch, with no display() and no seam, no window opens.
-    _dash_dashboard_browser
-    assert r(open) == (c(mode) != "batch" & c(graphics) == "on")
-    global dash__display "on"
-    _dash_dashboard_browser
-    assert r(open) == 1
     global dash_nobrowser 1
-    _dash_dashboard_browser
+    _dash_dashboard_browser, display(on)
     assert r(open) == 0 & "`r(flag)'" == "--no-browser"
     global dash_nobrowser
     // A registered graph's nodraw keeps the window shut.
     sysuse auto, clear
     quietly dash scatter mpg weight, name(pc40g) nodraw
-    _dash_dashboard_browser
+    _dash_dashboard_browser, display(on)
     assert r(open) == 0 & "`r(flag)'" == "--no-browser"
     quietly dash clear
-    _dash_dashboard_browser
+    _dash_dashboard_browser, display(on)
     assert r(open) == 1
     global dash_nobrowser `"`pc40_nb'"'
-    global dash__display `"`pc40_ds'"'
 
     // The Mata helpers of the page opener and of the launch line.
     mata: assert(_dash_cmd_metachar("C:\a b\page (1).html") == 0)

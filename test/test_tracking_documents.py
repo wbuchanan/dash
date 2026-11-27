@@ -544,9 +544,9 @@ class TestNoResidualNamesAClosedRow:
     _CITED = re.compile(r"\(P2\.(\d+)\)")
 
     def test_every_cited_row_is_open(self, bugs):
-        import json
-        rows = {int(k): v for k, v in json.loads(_read(
-            "test/fixtures/dropin_remaining_p2.json"))["rows"].items()}
+        rows = {int(m.group(1)): m.group(2) for m in re.finditer(
+            r"^(\d+)\. (.*)$", _read("test/fixtures/dropin_remaining_p2.txt"),
+            re.M)}
         entries, _p = bugs
         bad = []
         for e in entries:

@@ -39,10 +39,12 @@ def _help():
 
 
 def _trial_facts():
-    """The rows of the notebook trial's record the help quotes
-    (test/fixtures/notebook_trial_facts.json)."""
-    import json
-    return json.loads(_read("test", "fixtures", "notebook_trial_facts.json"))
+    """The rows of the notebook trial's record the help quotes, by their
+    id (test/fixtures/notebook_trial_facts.txt)."""
+    rows = [ln for ln in _read("test", "fixtures",
+                               "notebook_trial_facts.txt").splitlines()
+            if ln.startswith("| ")]
+    return {ln.split("|")[1].strip(): ln for ln in rows}
 
 
 def _setup_help():

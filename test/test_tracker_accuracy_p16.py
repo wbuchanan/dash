@@ -191,9 +191,9 @@ class TestRegisters:
             assert gid.rstrip(",") in gaps4, gid
 
     def test_dropin_rows_are_mapped(self):
-        import json
-        rows = {int(k): v for k, v in json.loads(_read(
-            "test/fixtures/dropin_remaining_p2.json"))["rows"].items()}
+        rows = {int(m.group(1)): m.group(2) for m in re.finditer(
+            r"^(\d+)\. (.*)$", _read("test/fixtures/dropin_remaining_p2.txt"),
+            re.M)}
         gaps4 = _gaps4_tracked()
         for n in (34, 64):
             row = rows[n]
