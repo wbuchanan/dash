@@ -66942,15 +66942,18 @@ def _dash_zyx2_derive(scheme):
 
 
 #: clegend()'s sub-options dash places on the colour key (WP-31 C8b,
-#: clegend_option.sthlp): full name -> shortest spelling.
+#: clegend_option.sthlp): full name -> shortest spelling, twoway's, as in
+#: dash_parse.mata's _dash_so_rows("clegend") (BUGS.md, 27nov2026: region,
+#: bmargin, bplacement, subtitle and caption were read in full only, where
+#: twoway takes reg, bm, bplace, sub and cap).
 _DASH_CLEGEND_SUBOPTS = {"position": "pos", "ring": "ring",
                          "width": "width", "height": "height",
                          "title": "ti", "off": "off", "on": "on",
                          # WP-42 CV-15: drawn on the key cell.
-                         "altaxis": "altaxis", "region": "region",
-                         "bmargin": "bmargin", "bplacement": "bplacement",
-                         "subtitle": "subtitle", "note": "note",
-                         "caption": "caption"}
+                         "altaxis": "altaxis", "region": "reg",
+                         "bmargin": "bm", "bplacement": "bplace",
+                         "subtitle": "sub", "note": "note",
+                         "caption": "cap"}
 
 
 def _dash_clegend_opts(text):

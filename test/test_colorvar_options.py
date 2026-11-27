@@ -488,6 +488,20 @@ class TestClegendOpts:
         assert o["other"] == ["boxed"]
         assert dr._dash_clegend_opts("off")["off"] is True
 
+    def test_twoways_shortest_spellings_are_read(self):
+        """BUGS.md "clegend()'s sub-options were not read in twoway's
+        shorter spellings": twoway takes sub(), cap(), bm(), reg() and
+        bplace() (measured 27nov2026: each rc 0, one letter fewer r(198));
+        dash named each as not implemented and drew nothing for it."""
+        o = dr._dash_clegend_opts('reg(fcolor(gs14)) bm(large) bplace(sw) '
+                                  'sub("S") cap("C")')
+        assert o["region"] == "fcolor(gs14)" and o["bmargin"] == "large"
+        assert o["bplacement"] == "sw" and o["subtitle"] == "S"
+        assert o["caption"] == "C" and o["other"] == []
+        # One letter fewer is not the sub-option, as in twoway.
+        o = dr._dash_clegend_opts('re(x) b(large) bplac(sw) su("S") ca("C")')
+        assert o["other"] == ["re", "b", "bplac", "su", "ca"]
+
 
 class TestTheServedCopy:
 
