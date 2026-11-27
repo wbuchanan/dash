@@ -1,7 +1,9 @@
 """The option table and the plot-type table (ARCH-3, .archplan/PLAN.md).
 
 ``tables/options.tsv`` and ``tables/plot_types.tsv`` describe, one row
-each, every option and every plot type dash knows.  This module loads them
+each, every option and every plot type dash knows; ``tables/suboptions.tsv``
+holds the sub-options, one row for each in each family, and an option's
+row names the family it reads (``subopt_family``).  This module loads them
 and gives back each list the code writes out by hand today, in the order
 the code writes it: the ``syntax`` declarations, the ``sreturn`` name
 lists, the graph-wide key list, the JSON key list, the rows of
@@ -28,7 +30,8 @@ OPTION_COLUMNS = (
     "name", "declare", "arg", "plot_syntax", "graph_syntax", "graph_key",
     "plot_return", "graph_return", "json", "p_drop", "stylelist",
     "rule_plot", "rule_graph", "rule_applies", "rule_flag", "rule_value",
-    "rule_onevalue", "dash_only")
+    "rule_onevalue", "dash_only", "repeat", "subopt_family")
+SUBOPTION_COLUMNS = ("family", "name", "abbrev", "stage", "kind", "star", "check")
 TYPE_COLUMNS = ("name", "abbrev", "aliases", "mapper", "families", "py_sets")
 
 
@@ -163,6 +166,27 @@ def rules(rows, section):
             out.append("|".join(names) + "@" + types.pop())
         return out
     raise ValueError(section)
+
+
+def repeat_categories(rows):
+    """``{option: how twoway treats a repeat of it}`` for every option
+    with a category of its own (``_dash_rep_cat``; the rest are "R")."""
+    return {r["name"]: r["repeat"] for r in rows if r["repeat"]}
+
+
+def suboption_families(rows):
+    """``{option: the sub-option family it reads}`` (``_dash_so_family``)."""
+    return {r["name"]: r["subopt_family"] for r in rows if r["subopt_family"]}
+
+
+# ------------------------------------------------------------ sub-options
+
+def suboption_rows(rows, family=None):
+    """The rows of ``tables/suboptions.tsv`` as ``_dash_so_rows`` writes
+    them: ``[(family, full, minimum, stage, kind, star, check)]``, or one
+    family's rows without the family."""
+    out = [tuple(r[c] for c in SUBOPTION_COLUMNS) for r in rows]
+    return out if family is None else [t[1:] for t in out if t[0] == family]
 
 
 # ------------------------------------------------------------- plot types

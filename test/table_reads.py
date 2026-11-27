@@ -164,3 +164,49 @@ def mata_matrix(mata, head, ncols):
     cells = re.findall(r'"([^"]*)"', body[i:j])
     assert cells and len(cells) % ncols == 0, (head, len(cells))
     return [tuple(cells[k:k + ncols]) for k in range(0, len(cells), ncols)]
+
+
+def _mata_code(body):
+    """*body* without its ``//`` comments (none of these functions holds
+    ``//`` inside a string)."""
+    return "\n".join(ln.split("//")[0] for ln in body.split("\n"))
+
+
+def suboption_rows(mata):
+    """``_dash_so_rows``'s tables: ``[(family, full, minimum, stage, kind,
+    star, check)]``, the families and their rows in the order written."""
+    body = _mata_code(_mata_function(mata, "string matrix _dash_so_rows("))
+    marks = list(re.finditer(r'fam == "(\w+)"', body))
+    out = []
+    for m, nxt in zip(marks, marks[1:] + [None]):
+        cells = re.findall(r'"([^"]*)"', body[m.end():nxt.start() if nxt else len(body)])
+        assert cells and len(cells) % 6 == 0, (m.group(1), len(cells))
+        out.extend((m.group(1),) + tuple(cells[i:i + 6]) for i in range(0, len(cells), 6))
+    return out
+
+
+def repeat_categories(mata):
+    """``_dash_rep_cat``'s lists: ``{option: category}`` for every option
+    it names (any other is "R", the last copy)."""
+    body = _mata_code(_mata_function(mata, "string scalar _dash_rep_cat("))
+    out = {}
+    for stmt in re.findall(r'if \((.*?)\) return\("(\w+)"\)', body, re.S):
+        for name in re.findall(r'"(\w+)"', stmt[0]):
+            out[name] = stmt[1]
+    return out
+
+
+def suboption_families(mata):
+    """``_dash_so_family``'s rule: ``({option: family}, {category:
+    family})`` -- the options it names, and the repeat categories it
+    sends to a family."""
+    body = _mata_code(_mata_function(mata, "string scalar _dash_so_family("))
+    by_name, by_cat = {}, {}
+    for cond, fam in re.findall(r'if \((.*?)\) return\("(\w+)"\)', body, re.S):
+        if "cat ==" in cond:
+            for c in re.findall(r'cat == "(\w+)"', cond):
+                by_cat[c] = fam
+        else:
+            for name in re.findall(r'"(\w+)"', cond):
+                by_name[name] = fam
+    return by_name, by_cat

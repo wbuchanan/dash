@@ -48,6 +48,20 @@ def plot_types():
     return tables.load("plot_types")
 
 
+@pytest.fixture(scope="module")
+def suboptions():
+    return tables.load("suboptions")
+
+
+@pytest.fixture(scope="module")
+def renderer():
+    import warnings
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        import dash_render
+    return dash_render
+
+
 # ------------------------------------------------------------ the tables
 
 def test_the_option_table_is_well_formed(options):
@@ -126,6 +140,57 @@ def test_the_shortest_spellings_are_the_declarations_capitals(mata, options):
     gen = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(gen)
     assert gen.DECLARED and gen.DECLARED == {k: least[k] for k in gen.DECLARED}
+
+
+def test_the_repeat_categories_are_the_tables(mata, options):
+    hand = src.repeat_categories(mata)
+    assert len(hand) == 63 and hand == tables.repeat_categories(options)
+
+
+def test_the_suboption_families_are_the_tables(mata, options):
+    """_dash_so_family: legend() and the two regions by name, the rest by
+    how twoway treats a repeat of the option."""
+    by_name, by_cat = src.suboption_families(mata)
+    assert by_name and by_cat
+    want = {r["name"]: by_name.get(r["name"], by_cat.get(r["repeat"], ""))
+            for r in options}
+    assert {k: v for k, v in want.items() if v} == tables.suboption_families(options)
+
+
+# ------------------------------------------- sub-options: each twin
+
+def test_the_suboption_table_is_well_formed(suboptions, options):
+    assert tuple(suboptions[0]) == tables.SUBOPTION_COLUMNS
+    for r in suboptions:
+        assert r["name"].startswith(r["abbrev"]), r
+        assert r["kind"] in ("w", "a", "r") and r["star"] in ("0", "1"), r
+        assert r["check"] in ("", "N1", "NL", "R", "I") and r["stage"].isdigit(), r
+    # Every family an option reads has rows.
+    families = {r["family"] for r in suboptions}
+    assert set(tables.suboption_families(options).values()) <= families
+
+
+def test_matas_suboption_rows_are_the_tables(mata, suboptions):
+    hand = src.suboption_rows(mata)
+    assert len(hand) == 312 and hand == tables.suboption_rows(suboptions)
+
+
+@pytest.mark.parametrize("family", ["legend", "axlabel", "refline", "axscale",
+                                    "title", "axtitle", "region"])
+def test_the_renderers_suboption_rows_are_the_tables(renderer, suboptions, family):
+    """dash_render.py's twin of each family: the same rows in the same
+    order (its stage is a number and its pass-on flag a bool)."""
+    twin = renderer._dash_region_table() if family == "region" else \
+        getattr(renderer, "_DASH_%s_SUBOPT_TABLE" % family.upper())
+    rows = [(r[0], r[1], str(r[2]), r[3], "1" if r[4] else "0", r[5]) for r in twin]
+    assert rows and rows == tables.suboption_rows(suboptions, family)
+
+
+def test_the_renderers_clegend_spellings_are_the_tables(renderer, suboptions):
+    """clegend()'s list in the renderer is a name and its shortest
+    spelling; both are the table's (BUGS.md, 27nov2026: five were not)."""
+    rows = tables.suboption_rows(suboptions, "clegend")
+    assert renderer._DASH_CLEGEND_SUBOPTS == {r[0]: r[1] for r in rows}
 
 
 # ---------------------------------------- plot types: each hand list
@@ -229,6 +294,28 @@ def test_mata_matrix_reads_the_first_literal_alone():
         ("mcolor", "mc"), ("use x(a, b)", "m"), ("c", "")]
 
 
+def test_the_suboption_readers():
+    text = ('string matrix _dash_so_rows(string scalar fam)\n{\n    t = J(0, 6, "")\n'
+            '    if (fam == "legend") {\n        // not "a" row\n'
+            '        t = t \\ ("position", "pos", "1", "a", "1", "" \\\n'
+            '                  "rows", "r", "3", "a", "1", "N1")\n    }\n'
+            '    else if (fam == "region") {\n'
+            '        t = t \\ ("margin", "m", "1", "a", "0", "")\n    }\n    return(t)\n}\n'
+            'string scalar _dash_rep_cat(string scalar key)\n{\n'
+            '    if (anyof(("xtitle", "ytitle"), k)) return("TA")\n'
+            '    if (k == "by") return("B")\n    return("R")\n}\n'
+            'string scalar _dash_so_family(string scalar key)\n{\n'
+            '    if (_dash_rep_bare(key) == "legend") return("legend")\n'
+            '    if (cat == "T" | cat == "TA") return("textbox")\n    return("")\n}\n')
+    assert src.suboption_rows(text) == [
+        ("legend", "position", "pos", "1", "a", "1", ""),
+        ("legend", "rows", "r", "3", "a", "1", "N1"),
+        ("region", "margin", "m", "1", "a", "0", "")]
+    assert src.repeat_categories(text) == {"xtitle": "TA", "ytitle": "TA", "by": "B"}
+    assert src.suboption_families(text) == ({"legend": "legend"},
+                                            {"T": "textbox", "TA": "textbox"})
+
+
 def test_mapper_types_reads_the_class_alone():
     py = ("x = 1\n\nclass GlyphMapper:\n    def map_line(self):\n        pass\n"
           "    def other(self):\n        pass\n    def map_area(self):\n        pass\n"
@@ -311,6 +398,19 @@ def test_tables_refuses_a_place_used_twice_and_a_split_flag_group():
     split = [_row(name="a", rule_flag="1.1:x"), _row(name="b", rule_flag="1.2:y")]
     with pytest.raises(ValueError):
         tables.rules(split, "flags")
+
+
+def test_tables_gives_the_suboption_lists():
+    rows = [_row(name="xtitle", repeat="TA", subopt_family="textbox"),
+            _row(name="legend", repeat="I", subopt_family="legend"),
+            _row(name="mcolor")]
+    assert tables.repeat_categories(rows) == {"xtitle": "TA", "legend": "I"}
+    assert tables.suboption_families(rows) == {"xtitle": "textbox", "legend": "legend"}
+    sub = [dict(zip(tables.SUBOPTION_COLUMNS, t)) for t in [
+        ("legend", "position", "pos", "1", "a", "1", ""),
+        ("region", "margin", "m", "1", "a", "0", "")]]
+    assert tables.suboption_rows(sub)[1] == ("region", "margin", "m", "1", "a", "0", "")
+    assert tables.suboption_rows(sub, "legend") == [("position", "pos", "1", "a", "1", "")]
 
 
 def test_tables_gives_each_plot_type_list():
