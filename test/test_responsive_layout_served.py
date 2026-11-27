@@ -142,3 +142,10 @@ class TestEveryGridIsReflowed(helpers_of(_src.TestEveryGridIsReflowed)):
         assert "_DASH_BS_STACK_BELOW_PX = 768" in src
         assert "_dash_reflow(gridplot(grid_rows" in src
         assert "_dash_reflow(row(filter_widgets" in src
+
+
+class TestTheSidebarPassesBokehValidation(helpers_of(_src.TestTheSidebarPassesBokehValidation)):
+    # Parametrized over both formats: written in test_responsive_layout.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_no_validation_warning = _src.TestTheSidebarPassesBokehValidation.test_no_validation_warning
+    test_the_sidebar_keeps_its_fixed_width = _src.TestTheSidebarPassesBokehValidation.test_the_sidebar_keeps_its_fixed_width

@@ -8,6 +8,8 @@ kinds share, are in test_colorvar_steps.py.
 import pytest  # noqa: F401
 
 import test_colorvar_steps as _src
+from test_colorvar_steps import (  # noqa: F401  (fixtures of the reused tests)
+    schemes, tmp)
 from split_helpers import helpers_of
 from test_colorvar_steps import (  # noqa: F401
     _cvar_state, dr, js_runner, json, tp)
@@ -53,3 +55,45 @@ class TestTheBarHelpers(helpers_of(_src.TestTheBarHelpers)):
         assert (list(b.palette), b.low, b.high) == (
             ["#0000ff", "#ff0000"], 2.0, 6.0)
         dr._dash_cvar_step_bar({}, ["#0000ff"], [1.0], 1.0)
+
+    # Parametrized over both formats: written in test_colorvar_steps.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_log_key_is_ticked_as_twoway = _src.TestTheBarHelpers.test_a_log_key_is_ticked_as_twoway
+
+
+class TestContourSchemeKeys(helpers_of(_src.TestContourSchemeKeys)):
+    # Parametrized over both formats: written in test_colorvar_steps.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_key = _src.TestContourSchemeKeys.test_key
+
+
+class TestEveryTypeIsStepped(helpers_of(_src.TestEveryTypeIsStepped)):
+    # Parametrized over both formats: written in test_colorvar_steps.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_colours = _src.TestEveryTypeIsStepped.test_colours
+    test_scatter_partition = _src.TestEveryTypeIsStepped.test_scatter_partition
+
+
+class TestForms(helpers_of(_src.TestForms)):
+    # Parametrized over both formats: written in test_colorvar_steps.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_form = _src.TestForms.test_form
+
+
+class TestSchemes(helpers_of(_src.TestSchemes)):
+    # Parametrized over both formats: written in test_colorvar_steps.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_colours = _src.TestSchemes.test_colours
+
+
+class TestTheKey(helpers_of(_src.TestTheKey)):
+    # Parametrized over both formats: written in test_colorvar_steps.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_the_bar_is_stepped_and_holds_zero = _src.TestTheKey.test_the_bar_is_stepped_and_holds_zero
+
+
+class TestTheKeyWidth(helpers_of(_src.TestTheKeyWidth)):
+    # Parametrized over both formats: written in test_colorvar_steps.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_contour_key = _src.TestTheKeyWidth.test_contour_key
+    test_scheme_width = _src.TestTheKeyWidth.test_scheme_width

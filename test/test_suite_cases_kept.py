@@ -91,6 +91,20 @@ def _collected(obj):
     return getattr(obj, "__test__", True)
 
 
+def _reused(mod, owner, name):
+    """True for a test the ``test_<x>_served.py`` module *mod* reuses by
+    name from its twin (``test_a = _src.test_a``, in the module or in a
+    class body *owner*): it is written, and counted, in ``test_<x>.py``,
+    whose served rows are the ones the served file runs."""
+    twin = getattr(mod, "_src", None)
+    if not str(getattr(mod, "__file__", "")).endswith("_served.py") \
+            or twin is None or name not in vars(owner):
+        return False
+    if inspect.isclass(owner):
+        twin = getattr(twin, owner.__name__, None)
+    return twin is not None and vars(twin).get(name) is vars(owner)[name]
+
+
 def _class_counts(rel, cls, prefix, outer):
     counts = {}
     if not _collected(cls) or "__init__" in vars(cls):
@@ -101,7 +115,8 @@ def _class_counts(rel, cls, prefix, outer):
             counts.update(_class_counts(rel, member, prefix + name + "::",
                                         marks))
         elif name.startswith("test") and callable(member) \
-                and _collected(member):
+                and _collected(member) \
+                and not _reused(_import(rel), cls, name):
             node = prefix + name
             counts[node] = _cases(marks + _marks(member),
                                   PROBE_GROUP_ARGS.get((rel, node)))
@@ -118,13 +133,13 @@ def live_counts(rel):
         if inspect.isclass(member) and name.startswith("Test"):
             counts.update(_class_counts(rel, member, name + "::", outer))
         elif name.startswith("test") and inspect.isfunction(member) \
-                and _collected(member):
+                and _collected(member) and not _reused(mod, mod, name):
             counts[name] = _cases(outer + _marks(member),
                                   PROBE_GROUP_ARGS.get((rel, name)))
     return counts
 
 
-FROZEN = {  # frozen at 9523a448 (WP-50 50-03-01); rebased onto f11d6c86, one count moved; tests the S3 batches added (by_layout, by_text, graph_text, js_fit_refit, scheme_consumption) counted 21nov2026; the served tests' counts moved with them to the _served.py files 27nov2026; the served tests' counts moved with them to the _served.py files 27nov2026
+FROZEN = {  # frozen at 9523a448 (WP-50 50-03-01); rebased onto f11d6c86, one count moved; tests the S3 batches added (by_layout, by_text, graph_text, js_fit_refit, scheme_consumption) counted 21nov2026; the served tests' counts moved with them to the _served.py files 27nov2026; the served tests' counts moved with them to the _served.py files 27nov2026; the served tests' counts moved with them to the _served.py files 27nov2026
  'test/test_axis_format_fallback.py': {'TestAdversarial::test_format_text_never_reaches_code': 1,
                                        'TestAgainstTwoway::test_the_axis_text': 15,
                                        'TestDefaultTicks::test_a_rule_or_list_keeps_the_fallback': 2,
@@ -3092,7 +3107,8 @@ FROZEN = {  # frozen at 9523a448 (WP-50 50-03-01); rebased onto f11d6c86, one co
                                      'TestWp31Tracking::test_no_wp31_entry_remains_open': 1,
                                      'TestWp31Tracking::test_the_gaps3_readers': 1,
                                      'TestWp31Tracking::test_the_marker_reader': 1,
-                                     'TestWp31Tracking::test_the_wp31_problem_readers': 1},
+                                     'TestWp31Tracking::test_the_wp31_problem_readers': 1,
+                                     'test_python_names_reads_a_served_files_twin': 1},
  'test/test_ts_operators.py': {'TestAFilterMoveKeepsTheComputedSeries::test_saved': 1,
                                'TestBothModesMatchTwoway::test_every_probe': 2,
                                'TestTakingTheColumnsIn::test_the_qualifier_gate_still_refuses_others': 1,
@@ -3222,7 +3238,8 @@ def _test_marks(rel):
             if inspect.isclass(member) and name.startswith("Test"):
                 walk(member, prefix + name + "::", marks)
             elif name.startswith("test") and callable(member) \
-                    and _collected(member):
+                    and _collected(member) \
+                    and not _reused(mod, cls, name):
                 out[prefix + name] = marks + _marks(member)
 
     outer = _marks(mod)
@@ -3230,7 +3247,7 @@ def _test_marks(rel):
         if inspect.isclass(member) and name.startswith("Test"):
             walk(member, name + "::", outer)
         elif name.startswith("test") and inspect.isfunction(member) \
-                and _collected(member):
+                and _collected(member) and not _reused(mod, mod, name):
             out[name] = outer + _marks(member)
     return out
 
@@ -3342,6 +3359,31 @@ class TestCasesKept:
             "mode,group", [("saved", ["a", "b"]),
                            pytest.param("served", ["c"], id="s")]).mark
         assert _cases([mark], "group") == 3
+
+
+def test_a_reused_test_is_counted_in_the_file_that_writes_it():
+    import types
+    saved = types.ModuleType("test_zz")
+    served = types.ModuleType("test_zz_served")
+    served.__file__ = "test/test_zz_served.py"
+    served._src = saved
+
+    def test_a():
+        pass
+
+    def test_b():
+        pass
+    saved.test_a = served.test_a = test_a
+    served.test_b = test_b
+    assert _reused(served, served, "test_a")
+    assert not _reused(served, served, "test_b")
+    assert not _reused(saved, saved, "test_a")
+    saved.TestC = type("TestC", (), {"test_a": test_a})
+    cls = type("TestC", (), {"test_a": test_a, "test_b": test_b})
+    sub_cls = type("TestD", (cls,), {})
+    assert _reused(served, cls, "test_a") and not _reused(served, cls, "test_b")
+    # An inherited test is the class's own case, not a reused one.
+    assert not _reused(served, sub_cls, "test_a")
 
 
 class TestSuspendedCases:

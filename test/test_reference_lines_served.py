@@ -7,6 +7,9 @@ kinds share, are in test_reference_lines.py.
 """
 import pytest  # noqa: F401
 
+import test_reference_lines as _src
+from split_helpers import helpers_of
+
 from test_reference_lines import (  # noqa: F401
     _sc, _spec, dr, warnings)
 
@@ -24,3 +27,47 @@ class TestTheServedCopy:
         for name in ("_dash_refline_copies", "_dash_refline_positions",
                      "_dash_refline_tally"):
             assert f"def {name}(" in src, name
+
+
+class TestAfterAFilterMove(helpers_of(_src.TestAfterAFilterMove)):
+    # Parametrized over both formats: written in test_reference_lines.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_lines_survive = _src.TestAfterAFilterMove.test_lines_survive
+
+
+class TestDrawing(helpers_of(_src.TestDrawing)):
+    # Parametrized over both formats: written in test_reference_lines.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_line_never_widens_an_axis = _src.TestDrawing.test_a_line_never_widens_an_axis
+    test_level_and_bulk = _src.TestDrawing.test_level_and_bulk
+
+
+class TestLalign(helpers_of(_src.TestLalign)):
+    # Parametrized over both formats: written in test_reference_lines.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_silent_and_noted = _src.TestLalign.test_silent_and_noted
+
+
+class TestLstyle(helpers_of(_src.TestLstyle)):
+    # Parametrized over both formats: written in test_reference_lines.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_an_unknown_name_is_noted = _src.TestLstyle.test_an_unknown_name_is_noted
+    test_probe = _src.TestLstyle.test_probe
+
+
+class TestPositions(helpers_of(_src.TestPositions)):
+    # Parametrized over both formats: written in test_reference_lines.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_probe = _src.TestPositions.test_probe
+
+
+class TestStillNamed(helpers_of(_src.TestStillNamed)):
+    # Parametrized over both formats: written in test_reference_lines.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_extent_is_s50s = _src.TestStillNamed.test_extent_is_s50s
+
+
+class TestTheLimit(helpers_of(_src.TestTheLimit)):
+    # Parametrized over both formats: written in test_reference_lines.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_the_renderer_ceiling = _src.TestTheLimit.test_the_renderer_ceiling

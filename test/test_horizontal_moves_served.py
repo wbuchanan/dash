@@ -46,3 +46,29 @@ class TestAfterAServedMove(helpers_of(_src.TestAfterAServedMove)):
         bad = _mismatches(after, _kept(spec, oracle, "served"), label)
         assert _turned_classes(after) == before
         assert not bad, bad
+
+    # Parametrized over both formats: written in test_horizontal_moves.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_the_tooltip_survives_a_move = _src.TestAfterAServedMove.test_the_tooltip_survives_a_move
+
+
+class TestByAndSecondAxis(helpers_of(_src.TestByAndSecondAxis)):
+    # Parametrized over both formats: written in test_horizontal_moves.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_by_panels_after_a_move = _src.TestByAndSecondAxis.test_by_panels_after_a_move
+    test_mixed_orientation_on_a_date_after_a_move = _src.TestByAndSecondAxis.test_mixed_orientation_on_a_date_after_a_move
+    test_yaxis2_after_a_move = _src.TestByAndSecondAxis.test_yaxis2_after_a_move
+
+
+class TestNoPropertyNameFromPageData(helpers_of(_src.TestNoPropertyNameFromPageData)):
+    # Parametrized over both formats: written in test_horizontal_moves.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_column_named_like_a_property_changes_nothing = _src.TestNoPropertyNameFromPageData.test_a_column_named_like_a_property_changes_nothing
+
+
+class TestTheTooltipFollowsTheTurn(helpers_of(_src.TestTheTooltipFollowsTheTurn)):
+    # Parametrized over both formats: written in test_horizontal_moves.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_turned_density_names_its_rows_as_upright = _src.TestTheTooltipFollowsTheTurn.test_a_turned_density_names_its_rows_as_upright
+    test_a_turned_histogram_answers_along_its_bins = _src.TestTheTooltipFollowsTheTurn.test_a_turned_histogram_answers_along_its_bins
+    test_turned_segments_keep_their_roles = _src.TestTheTooltipFollowsTheTurn.test_turned_segments_keep_their_roles

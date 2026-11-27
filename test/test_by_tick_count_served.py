@@ -15,3 +15,9 @@ class TestAfterAMove(helpers_of(_src.TestAfterAMove)):
     def test_served(self):
         """The served refit ticks x at #4 over the kept rows."""
         self._check("served")
+
+
+class TestAgainstStata(helpers_of(_src.TestAgainstStata)):
+    # Parametrized over both formats: written in test_by_tick_count.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_rows = _src.TestAgainstStata.test_rows

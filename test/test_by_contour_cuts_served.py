@@ -31,3 +31,25 @@ class TestTheRule(helpers_of(_src.TestTheRule)):
         assert got == {"g|0": [1.0, 2.0], "h|1": [7.0, 8.0]}
         assert "e" not in asked
         assert dr._dash_by_first_zranges({}, lambda k: k) == {}
+
+    # Parametrized over both formats: written in test_by_contour_cuts.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_no_by_unchanged = _src.TestTheRule.test_no_by_unchanged
+
+
+class TestAfterAMove(helpers_of(_src.TestAfterAMove)):
+    # Parametrized over both formats: written in test_by_contour_cuts.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_both_modes_share = _src.TestAfterAMove.test_both_modes_share
+
+
+class TestByContourCuts(helpers_of(_src.TestByContourCuts)):
+    # Parametrized over both formats: written in test_by_contour_cuts.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_panels_share_the_first_panels_cuts = _src.TestByContourCuts.test_panels_share_the_first_panels_cuts
+
+
+class TestGridPanels(helpers_of(_src.TestGridPanels)):
+    # Parametrized over both formats: written in test_by_contour_cuts.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_gridded_panels_keep_statas_cuts = _src.TestGridPanels.test_gridded_panels_keep_statas_cuts

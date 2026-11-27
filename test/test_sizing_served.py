@@ -19,3 +19,44 @@ class TestScaleHoldsAcrossAMove(helpers_of(_src.TestScaleHoldsAcrossAMove)):
         text = open(dr.__file__, encoding="utf-8").read()
         assert "_dash_scale_columns(_out, _dash_scale_factor(_go))" in text
         assert src  # the builder is the class the line belongs to
+
+
+class TestAspect(helpers_of(_src.TestAspect)):
+    # Parametrized over both formats: written in test_sizing.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_alone_keeps_figure_ratio = _src.TestAspect.test_alone_keeps_figure_ratio
+    test_placement_borders = _src.TestAspect.test_placement_borders
+    test_survives_sizes = _src.TestAspect.test_survives_sizes
+
+
+class TestFixedFrame(helpers_of(_src.TestFixedFrame)):
+    # Parametrized over both formats: written in test_sizing.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_box_and_ratio = _src.TestFixedFrame.test_box_and_ratio
+    test_no_validation_message = _src.TestFixedFrame.test_no_validation_message
+
+
+class TestFixedFrameTitles(helpers_of(_src.TestFixedFrameTitles)):
+    # Parametrized over both formats: written in test_sizing.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_the_room_above_holds_them = _src.TestFixedFrameTitles.test_the_room_above_holds_them
+
+
+class TestFxFy(helpers_of(_src.TestFxFy)):
+    # Parametrized over both formats: written in test_sizing.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_fxsize = _src.TestFxFy.test_fxsize
+    test_fysize = _src.TestFxFy.test_fysize
+
+
+class TestOverhangs(helpers_of(_src.TestOverhangs)):
+    # Parametrized over both formats: written in test_sizing.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_per_fixture = _src.TestOverhangs.test_per_fixture
+
+
+class TestScale(helpers_of(_src.TestScale)):
+    # Parametrized over both formats: written in test_sizing.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_every_size_scales = _src.TestScale.test_every_size_scales
+    test_one_is_identity = _src.TestScale.test_one_is_identity

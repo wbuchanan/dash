@@ -206,3 +206,138 @@ class TestAdversarialLegendAxesRegions(helpers_of(_src.TestAdversarialLegendAxes
                      and "not found in class color" in w]
             assert len(notes) == 2, caught
             assert max(len(n) for n in notes) < 1000, notes
+
+
+class TestAlphaOptions(helpers_of(_src.TestAlphaOptions)):
+    # Parametrized over both formats: written in test_help_claims_7.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_malpha_is_the_markers_opacity = _src.TestAlphaOptions.test_malpha_is_the_markers_opacity
+
+
+class TestAnUnknownLineStyleIsNamedWithoutALine(helpers_of(_src.TestAnUnknownLineStyleIsNamedWithoutALine)):
+    # Parametrized over both formats: written in test_help_claims_7.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_the_note = _src.TestAnUnknownLineStyleIsNamedWithoutALine.test_the_note
+
+
+class TestColorColoursTheWholeLayer(helpers_of(_src.TestColorColoursTheWholeLayer)):
+    # Parametrized over both formats: written in test_help_claims_7.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_specific_colour_option_wins = _src.TestColorColoursTheWholeLayer.test_a_specific_colour_option_wins
+    test_markers_and_lines_alike = _src.TestColorColoursTheWholeLayer.test_markers_and_lines_alike
+    test_the_confidence_band_is_the_colour = _src.TestColorColoursTheWholeLayer.test_the_confidence_band_is_the_colour
+    test_the_fill_is_the_colour = _src.TestColorColoursTheWholeLayer.test_the_fill_is_the_colour
+
+
+class TestColourAlphaNotation(helpers_of(_src.TestColourAlphaNotation)):
+    # Parametrized over both formats: written in test_help_claims_7.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_the_two_spellings_draw_the_same_marker = _src.TestColourAlphaNotation.test_the_two_spellings_draw_the_same_marker
+
+
+class TestColourPalettes(helpers_of(_src.TestColourPalettes)):
+    # Parametrized over both formats: written in test_help_claims_7.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_the_palette = _src.TestColourPalettes.test_the_palette
+
+
+class TestHover(helpers_of(_src.TestHover)):
+    # Parametrized over both formats: written in test_help_claims_7.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_the_types_whose_tooltip_shows_the_variable = _src.TestHover.test_the_types_whose_tooltip_shows_the_variable
+
+
+class TestJitter(helpers_of(_src.TestJitter)):
+    # Parametrized over both formats: written in test_help_claims_7.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_the_line_stays_where_the_data_are = _src.TestJitter.test_the_line_stays_where_the_data_are
+    test_the_types_jitter_moves = _src.TestJitter.test_the_types_jitter_moves
+
+
+class TestLegendReadsItsSuboptionsNotItsLabels(helpers_of(_src.TestLegendReadsItsSuboptionsNotItsLabels)):
+    # Parametrized over both formats: written in test_help_claims_7.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_bare_direction_word_is_not_a_placement = _src.TestLegendReadsItsSuboptionsNotItsLabels.test_a_bare_direction_word_is_not_a_placement
+    test_a_label_does_not_move_or_hide_the_legend = _src.TestLegendReadsItsSuboptionsNotItsLabels.test_a_label_does_not_move_or_hide_the_legend
+    test_a_label_reading_on_does_not_force_a_legend = _src.TestLegendReadsItsSuboptionsNotItsLabels.test_a_label_reading_on_does_not_force_a_legend
+    test_the_real_suboptions_still_work_beside_a_label = _src.TestLegendReadsItsSuboptionsNotItsLabels.test_the_real_suboptions_still_work_beside_a_label
+
+
+class TestMarkerIsMsymbol(helpers_of(_src.TestMarkerIsMsymbol)):
+    # Parametrized over both formats: written in test_help_claims_7.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_marker_sets_the_symbol = _src.TestMarkerIsMsymbol.test_marker_sets_the_symbol
+    test_msymbol_wins_over_marker = _src.TestMarkerIsMsymbol.test_msymbol_wins_over_marker
+
+
+class TestMsangle(helpers_of(_src.TestMsangle)):
+    # Parametrized over both formats: written in test_help_claims_7.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_the_types_msangle_turns = _src.TestMsangle.test_the_types_msangle_turns
+
+
+class TestRegionColours(helpers_of(_src.TestRegionColours)):
+    # Parametrized over both formats: written in test_help_claims_7.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_an_unknown_colour_is_named_and_drawn_black = _src.TestRegionColours.test_an_unknown_colour_is_named_and_drawn_black
+    test_the_option_sets_the_property = _src.TestRegionColours.test_the_option_sets_the_property
+
+
+class TestSecondaryAxisLabelGrammar(helpers_of(_src.TestSecondaryAxisLabelGrammar)):
+    # Parametrized over both formats: written in test_help_claims_7.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_suboption_it_does_not_honour_is_named = _src.TestSecondaryAxisLabelGrammar.test_a_suboption_it_does_not_honour_is_named
+    test_grid_draws_gridlines_at_the_second_axis_ticks = _src.TestSecondaryAxisLabelGrammar.test_grid_draws_gridlines_at_the_second_axis_ticks
+    test_minmax_labels_the_extremes_of_the_second_axis_data = _src.TestSecondaryAxisLabelGrammar.test_minmax_labels_the_extremes_of_the_second_axis_data
+    test_value_label_pairs_still_label_the_ticks = _src.TestSecondaryAxisLabelGrammar.test_value_label_pairs_still_label_the_ticks
+    test_xlabel2_reads_what_xlabel_reads = _src.TestSecondaryAxisLabelGrammar.test_xlabel2_reads_what_xlabel_reads
+    test_ylabel2_reads_what_ylabel_reads = _src.TestSecondaryAxisLabelGrammar.test_ylabel2_reads_what_ylabel_reads
+
+
+class TestTheHeightBand(helpers_of(_src.TestTheHeightBand)):
+    # Parametrized over both formats: written in test_help_claims_7.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_every_proportioned_figure_carries_the_band = _src.TestTheHeightBand.test_every_proportioned_figure_carries_the_band
+
+
+class TestTheSecondAxisFitsTheLayer(helpers_of(_src.TestTheSecondAxisFitsTheLayer)):
+    # Parametrized over both formats: written in test_help_claims_7.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_the_right_hand_axis_spans_the_layer = _src.TestTheSecondAxisFitsTheLayer.test_the_right_hand_axis_spans_the_layer
+    test_the_top_axis_spans_the_layer = _src.TestTheSecondAxisFitsTheLayer.test_the_top_axis_spans_the_layer
+
+
+class TestTheSecondAxisIsItsOwn(helpers_of(_src.TestTheSecondAxisIsItsOwn)):
+    # Parametrized over both formats: written in test_help_claims_7.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_figure_without_a_second_axis_keeps_its_range = _src.TestTheSecondAxisIsItsOwn.test_a_figure_without_a_second_axis_keeps_its_range
+    test_an_unhonoured_yscale2_suboption_is_named = _src.TestTheSecondAxisIsItsOwn.test_an_unhonoured_yscale2_suboption_is_named
+    test_arrowheads_go_on_the_second_axis = _src.TestTheSecondAxisIsItsOwn.test_arrowheads_go_on_the_second_axis
+    test_marker_labels_go_on_the_second_axis = _src.TestTheSecondAxisIsItsOwn.test_marker_labels_go_on_the_second_axis
+    test_the_first_axis_is_scaled_to_its_own_layers = _src.TestTheSecondAxisIsItsOwn.test_the_first_axis_is_scaled_to_its_own_layers
+    test_the_legend_stays_on_the_figure = _src.TestTheSecondAxisIsItsOwn.test_the_legend_stays_on_the_figure
+    test_xlabel_labels_the_bottom_axis_only = _src.TestTheSecondAxisIsItsOwn.test_xlabel_labels_the_bottom_axis_only
+    test_xtick_and_ytick_tick_the_primary_axes_only = _src.TestTheSecondAxisIsItsOwn.test_xtick_and_ytick_tick_the_primary_axes_only
+    test_xtitle_styles_the_bottom_title_only = _src.TestTheSecondAxisIsItsOwn.test_xtitle_styles_the_bottom_title_only
+    test_ylabel_labels_the_left_axis_only = _src.TestTheSecondAxisIsItsOwn.test_ylabel_labels_the_left_axis_only
+    test_yscale2_log_reverse_and_range = _src.TestTheSecondAxisIsItsOwn.test_yscale2_log_reverse_and_range
+
+
+class TestTicksWithoutLabels(helpers_of(_src.TestTicksWithoutLabels)):
+    # Parametrized over both formats: written in test_help_claims_7.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_label_suboption_on_a_tick_option_is_named = _src.TestTicksWithoutLabels.test_a_label_suboption_on_a_tick_option_is_named
+    test_alone_they_keep_the_default_labels = _src.TestTicksWithoutLabels.test_alone_they_keep_the_default_labels
+    test_beside_a_label_option_both_are_drawn = _src.TestTicksWithoutLabels.test_beside_a_label_option_both_are_drawn
+    test_grid_draws_gridlines_at_the_ticks = _src.TestTicksWithoutLabels.test_grid_draws_gridlines_at_the_ticks
+    test_the_rule_forms = _src.TestTicksWithoutLabels.test_the_rule_forms
+    test_the_tick_only_positions_look_like_major_ticks = _src.TestTicksWithoutLabels.test_the_tick_only_positions_look_like_major_ticks
+
+
+class TestWhereColorvarIsDrawn(helpers_of(_src.TestWhereColorvarIsDrawn)):
+    # Parametrized over both formats: written in test_help_claims_7.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_continuous_colorvar = _src.TestWhereColorvarIsDrawn.test_a_continuous_colorvar
+    test_a_discrete_colorvar = _src.TestWhereColorvarIsDrawn.test_a_discrete_colorvar
+    test_connected_colours_its_markers_and_not_its_line = _src.TestWhereColorvarIsDrawn.test_connected_colours_its_markers_and_not_its_line
+    test_legend_off_leaves_the_colour_key = _src.TestWhereColorvarIsDrawn.test_legend_off_leaves_the_colour_key

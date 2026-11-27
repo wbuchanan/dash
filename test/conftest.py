@@ -556,6 +556,43 @@ def _deselect_served(config, items, listing=None):
     return dropped
 
 
+#: The end of the name of a file holding the served application's tests
+#: of the file named without it (scripts/served_tests.py SERVED_FILE_END).
+SERVED_FILE_END = "_served.py"
+
+
+def _served_twin_rows(config, items, listing=None):
+    """Keep each format's rows of a test parametrized over both formats
+    in that format's file (27nov2026), whatever DASH_SERVED_TESTS says.
+
+    Such a test is written once, in ``test_<x>.py``, and reused by name in
+    ``test_<x>_served.py`` (``test_a = _src.test_a``).  Its list entry is
+    the split ``{"arg", "served", "saved", "other"}``.  In the first file
+    its served rows are dropped; in the second, the reused test's saved
+    rows.  A dropped row is not reported as deselected: it runs, or is
+    suspended, in the twin file.  Returns the rows dropped."""
+    listing = _served_list() if listing is None else listing
+    dropped = []
+    for item in items:
+        rel, name = _served_key(item.nodeid)
+        params = getattr(getattr(item, "callspec", None), "params", {})
+        if rel.endswith(SERVED_FILE_END):
+            twin = rel[:-len(SERVED_FILE_END)] + ".py"
+            entry = listing["tests"].get(twin, {}).get(name)
+            if isinstance(entry, dict) and not _served_entry(entry, params):
+                dropped.append(item)
+        else:
+            entry = listing["tests"].get(rel, {}).get(name)
+            if isinstance(entry, dict) and _served_entry(entry, params) \
+                    and os.path.basename(rel) not in SERVED_GUARD_FILES \
+                    and not item.get_closest_marker(SERVED_GUARD_MARK):
+                dropped.append(item)
+    if dropped:
+        gone = {id(i) for i in dropped}
+        items[:] = [i for i in items if id(i) not in gone]
+    return dropped
+
+
 def _served_ignored(collection_path, config, listing=None):
     """True for a wholly served test file of this repository's test
     folder while the served application is suspended: it is not
@@ -816,10 +853,13 @@ def pytest_collection_modifyitems(config, items):
     of a notebook file named on its command line
     (``_deselect_notebook_files``); and, without DASH_SERVED_TESTS=1,
     every run drops the served application's tests (``_deselect_served``).
+    Before that, a test parametrized over both formats keeps only its own
+    file's rows (``_served_twin_rows``).
     """
     _deselect_release_tier(config, items)
     _deselect_tier(config, items, "batch")
     _deselect_notebook_files(config, items)
+    _served_twin_rows(config, items)
     _deselect_served(config, items)
     for item in items:
         # A module that builds one fixture per parameter combination and
@@ -834,7 +874,8 @@ def pytest_collection_modifyitems(config, items):
             if group:
                 item.add_marker(pytest.mark.xdist_group(name=group))
             continue
-        if not item.nodeid.startswith("test/test_mode_parity.py"):
+        if not item.nodeid.startswith(("test/test_mode_parity.py",
+                                       "test/test_mode_parity_served.py")):
             continue
         params = getattr(getattr(item, "callspec", None), "params", {})
         name = params.get("name")

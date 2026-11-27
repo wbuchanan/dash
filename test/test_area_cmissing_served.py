@@ -84,3 +84,31 @@ class TestTheServedCopy:
             app = fh.read()
         for n in ("_dash_fill_vertices", "_dash_fill_rebuild"):
             assert re.search(r"^def %s\(" % n, app, re.M), n
+
+
+class TestAreaSplit(helpers_of(_src.TestAreaSplit)):
+    # Parametrized over both formats: written in test_area_cmissing.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_default_bridges = _src.TestAreaSplit.test_default_bridges
+    test_fill_collapses_at_the_gap = _src.TestAreaSplit.test_fill_collapses_at_the_gap
+    test_matches_twoway_extents = _src.TestAreaSplit.test_matches_twoway_extents
+    test_the_outline_breaks = _src.TestAreaSplit.test_the_outline_breaks
+
+
+class TestEstimatorsBreak(helpers_of(_src.TestEstimatorsBreak)):
+    # Parametrized over both formats: written in test_area_cmissing.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_ci = _src.TestEstimatorsBreak.test_ci
+    test_default_bridges = _src.TestEstimatorsBreak.test_default_bridges
+    test_each = _src.TestEstimatorsBreak.test_each
+    test_no_missing_point = _src.TestEstimatorsBreak.test_no_missing_point
+
+
+class TestRareaConnect(helpers_of(_src.TestRareaConnect)):
+    # Parametrized over both formats: written in test_area_cmissing.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_no_outline_spike_at_a_lone_point = _src.TestRareaConnect.test_no_outline_spike_at_a_lone_point
+    test_split = _src.TestRareaConnect.test_split
+    test_stairs = _src.TestRareaConnect.test_stairs
+    test_the_outline_breaks = _src.TestRareaConnect.test_the_outline_breaks
+    test_the_stepstair_outline_breaks = _src.TestRareaConnect.test_the_stepstair_outline_breaks

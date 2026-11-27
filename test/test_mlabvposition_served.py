@@ -7,6 +7,9 @@ kinds share, are in test_mlabvposition.py.
 """
 import pytest  # noqa: F401
 
+import test_mlabvposition as _src
+from split_helpers import helpers_of
+
 from test_mlabvposition import (  # noqa: F401
     Document, _DATA, _FIX, _TMP, _clocks_of, _models, _plot, _spec,
     _want, _write, dr, load_app, os, warnings)
@@ -65,3 +68,18 @@ class TestTheServedCopy:
             mod = load_app(ap, f"_mlabvpos_copy_{tag}")
         assert callable(mod._dash_mlabvpos_name)
         assert mod.GlyphMapper._MLABVPOS_VALUES == "__dash_mlabvpos_values"
+
+
+class TestEveryLabellingType(helpers_of(_src.TestEveryLabellingType)):
+    # Parametrized over both formats: written in test_mlabvposition.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_variable_named_like_a_derived_column = _src.TestEveryLabellingType.test_a_variable_named_like_a_derived_column
+    test_a_view_keeps_the_rows_clocks = _src.TestEveryLabellingType.test_a_view_keeps_the_rows_clocks
+    test_the_range_quirk_is_drawn_per_row = _src.TestEveryLabellingType.test_the_range_quirk_is_drawn_per_row
+    test_type = _src.TestEveryLabellingType.test_type
+
+
+class TestTheSavedAndServedPages(helpers_of(_src.TestTheSavedAndServedPages)):
+    # Parametrized over both formats: written in test_mlabvposition.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_case = _src.TestTheSavedAndServedPages.test_case

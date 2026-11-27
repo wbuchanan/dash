@@ -30,3 +30,16 @@ class TestEveryTypeColours(helpers_of(_src.TestEveryTypeColours)):
         assert known_problems(_colour_results("served", pid),
                               _rows_of(pid, ("colours",)), "colorvar",
                               deliberate=COLORVAR_DELIBERATE) == []
+
+
+class TestTheKeyIsDrawnFromTheLayersRows(helpers_of(_src.TestTheKeyIsDrawnFromTheLayersRows)):
+    # Parametrized over both formats: written in test_colorvar_truth.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_connected_layer_with_a_missing_y_counts = _src.TestTheKeyIsDrawnFromTheLayersRows.test_a_connected_layer_with_a_missing_y_counts
+    test_a_layers_own_if = _src.TestTheKeyIsDrawnFromTheLayersRows.test_a_layers_own_if
+    test_a_linked_graphs_own_if = _src.TestTheKeyIsDrawnFromTheLayersRows.test_a_linked_graphs_own_if
+    test_colordiscrete_levels_of_a_layers_own_if = _src.TestTheKeyIsDrawnFromTheLayersRows.test_colordiscrete_levels_of_a_layers_own_if
+    test_colorlevels_cuts_of_a_layers_own_if = _src.TestTheKeyIsDrawnFromTheLayersRows.test_colorlevels_cuts_of_a_layers_own_if
+    test_each_by_panel_maps_its_own_rows = _src.TestTheKeyIsDrawnFromTheLayersRows.test_each_by_panel_maps_its_own_rows
+    test_rows_with_a_missing_x_count = _src.TestTheKeyIsDrawnFromTheLayersRows.test_rows_with_a_missing_x_count
+    test_rows_with_a_missing_y_count = _src.TestTheKeyIsDrawnFromTheLayersRows.test_rows_with_a_missing_y_count

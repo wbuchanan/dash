@@ -7,6 +7,9 @@ kinds share, are in test_legend_order.py.
 """
 import pytest  # noqa: F401
 
+import test_legend_order as _src
+from split_helpers import helpers_of
+
 from test_legend_order import (  # noqa: F401
     P2, _PROBES, _build, _drawn, _page_rows, _rows, _series_legend,
     _write, dr, os, truth, warnings, wd)
@@ -41,3 +44,40 @@ class TestTheServedCopy:
             src = fh.read()
         for name in ("_dash_parse_legend_order", "_dash_legend_keys"):
             assert "def %s(" % name in src, name
+
+
+class TestKeysAreNumberedByPlot(helpers_of(_src.TestKeysAreNumberedByPlot)):
+    # Parametrized over both formats: written in test_legend_order.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_ci_layer_is_two_keys = _src.TestKeysAreNumberedByPlot.test_a_ci_layer_is_two_keys
+
+
+class TestLabelByNumber(helpers_of(_src.TestLabelByNumber)):
+    # Parametrized over both formats: written in test_legend_order.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_label_for_no_key_is_ignored = _src.TestLabelByNumber.test_a_label_for_no_key_is_ignored
+    test_label_names_the_plot_not_the_position = _src.TestLabelByNumber.test_label_names_the_plot_not_the_position
+    test_order_text_beats_label = _src.TestLabelByNumber.test_order_text_beats_label
+    test_sub_option_order_does_not_matter = _src.TestLabelByNumber.test_sub_option_order_does_not_matter
+
+
+class TestLastLabel(helpers_of(_src.TestLastLabel)):
+    # Parametrized over both formats: written in test_legend_order.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_lastlabel_is_quiet = _src.TestLastLabel.test_lastlabel_is_quiet
+    test_lastlabel_wins_over_order_and_label = _src.TestLastLabel.test_lastlabel_wins_over_order_and_label
+    test_two_lastlabels = _src.TestLastLabel.test_two_lastlabels
+
+
+class TestOrderText(helpers_of(_src.TestOrderText)):
+    # Parametrized over both formats: written in test_legend_order.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_repeats_share_one_item = _src.TestOrderText.test_repeats_share_one_item
+    test_text_after_a_number_retitles_that_key = _src.TestOrderText.test_text_after_a_number_retitles_that_key
+
+
+class TestTextOnlyRows(helpers_of(_src.TestTextOnlyRows)):
+    # Parametrized over both formats: written in test_legend_order.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_dash_inserts_a_text_row = _src.TestTextOnlyRows.test_a_dash_inserts_a_text_row
+    test_one_key_and_a_text_row = _src.TestTextOnlyRows.test_one_key_and_a_text_row

@@ -604,3 +604,9 @@ class TestExcludeLeavesTheCardAlone(helpers_of(_src.TestExcludeLeavesTheCardAlon
         want = _stata_value(truth, "price", "all", "p97.5")
         for k in ("kf", "kfb"):
             assert _agrees(moved[k], want), (k, moved)
+
+
+class TestEveryStatisticIsStatas(helpers_of(_src.TestEveryStatisticIsStatas)):
+    # Parametrized over both formats: written in test_help_claims_4.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_every_card = _src.TestEveryStatisticIsStatas.test_every_card

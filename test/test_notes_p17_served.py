@@ -31,3 +31,15 @@ class TestNamedStyleNotes(helpers_of(_src.TestNamedStyleNotes)):
         for warns in (tp._standalone(spec)[1], tp._served(spec)[1]):
             assert _twoway_line("R_tsz") in _printed(warns), warns
             assert not [w for w in warns if "not a recognised size" in w]
+
+
+class TestSilentRows(helpers_of(_src.TestSilentRows)):
+    # Parametrized over both formats: written in test_notes_p17.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_each_sub_row_is_silent = _src.TestSilentRows.test_each_sub_row_is_silent
+
+
+class TestSubOptionSilence(helpers_of(_src.TestSubOptionSilence)):
+    # Parametrized over both formats: written in test_notes_p17.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_named_words_twoway_draws_the_same_are_silent = _src.TestSubOptionSilence.test_named_words_twoway_draws_the_same_are_silent

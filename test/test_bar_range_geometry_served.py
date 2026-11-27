@@ -38,6 +38,13 @@ class TestRcapCapsAreScreenUnits(helpers_of(_src.TestRcapCapsAreScreenUnits)):
         assert len(served) == 2 and all(
             float(v) == pytest.approx(before[0]) for v in served), served
 
+    # Parametrized over both formats: written in test_bar_range_geometry.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_caps_are_dash_markers = _src.TestRcapCapsAreScreenUnits.test_caps_are_dash_markers
+    test_the_cap_is_a_marker_of_its_msize = _src.TestRcapCapsAreScreenUnits.test_the_cap_is_a_marker_of_its_msize
+    test_the_caps_take_the_p_line_colour = _src.TestRcapCapsAreScreenUnits.test_the_caps_take_the_p_line_colour
+    test_the_default_is_the_schemes_symbol_size = _src.TestRcapCapsAreScreenUnits.test_the_default_is_the_schemes_symbol_size
+
 
 class TestTheSpacingMachineryIsGone(helpers_of(_src.TestTheSpacingMachineryIsGone)):
     def test_the_served_app_holds_no_geometry_copier(self, tmp_path):
@@ -50,3 +57,62 @@ class TestTheSpacingMachineryIsGone(helpers_of(_src.TestTheSpacingMachineryIsGon
         with open(ap, encoding="utf-8") as fh:
             assert "_dash_copy_redraw_geometry" not in fh.read()
         assert not hasattr(dr, "_dash_copy_redraw_geometry")
+
+    # Parametrized over both formats: written in test_bar_range_geometry.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_no_mapper_tags_a_source = _src.TestTheSpacingMachineryIsGone.test_no_mapper_tags_a_source
+
+
+class TestBarIsOneXUnit(helpers_of(_src.TestBarIsOneXUnit)):
+    # Parametrized over both formats: written in test_bar_range_geometry.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_the_width_is_twoways = _src.TestBarIsOneXUnit.test_the_width_is_twoways
+
+
+class TestBarwidthOnADateAxis(helpers_of(_src.TestBarwidthOnADateAxis)):
+    # Parametrized over both formats: written in test_bar_range_geometry.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_period_bar_spans_its_period = _src.TestBarwidthOnADateAxis.test_a_period_bar_spans_its_period
+    test_rbar_on_a_period_axis = _src.TestBarwidthOnADateAxis.test_rbar_on_a_period_axis
+    test_tc_is_a_millisecond = _src.TestBarwidthOnADateAxis.test_tc_is_a_millisecond
+    test_td_barwidth_is_days = _src.TestBarwidthOnADateAxis.test_td_barwidth_is_days
+    test_td_default_is_a_day = _src.TestBarwidthOnADateAxis.test_td_default_is_a_day
+
+
+class TestRbarReadsBarwidth(helpers_of(_src.TestRbarReadsBarwidth)):
+    # Parametrized over both formats: written in test_bar_range_geometry.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_no_note = _src.TestRbarReadsBarwidth.test_no_note
+    test_the_option_is_drawn = _src.TestRbarReadsBarwidth.test_the_option_is_drawn
+
+
+class TestRcapsymDrawsNoCaps(helpers_of(_src.TestRcapsymDrawsNoCaps)):
+    # Parametrized over both formats: written in test_bar_range_geometry.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_spine_and_two_markers = _src.TestRcapsymDrawsNoCaps.test_spine_and_two_markers
+    test_the_markers_take_the_schemes_size = _src.TestRcapsymDrawsNoCaps.test_the_markers_take_the_schemes_size
+
+
+class TestTheBaseAfterAMove(helpers_of(_src.TestTheBaseAfterAMove)):
+    # Parametrized over both formats: written in test_bar_range_geometry.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_move_and_back = _src.TestTheBaseAfterAMove.test_move_and_back
+
+
+class TestTheBaseOnADateAxis(helpers_of(_src.TestTheBaseOnADateAxis)):
+    # Parametrized over both formats: written in test_bar_range_geometry.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_the_default_base_is_1960_clamped = _src.TestTheBaseOnADateAxis.test_the_default_base_is_1960_clamped
+
+
+class TestTheDefaultBaseIsTwoways(helpers_of(_src.TestTheDefaultBaseIsTwoways)):
+    # Parametrized over both formats: written in test_bar_range_geometry.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_auto = _src.TestTheDefaultBaseIsTwoways.test_auto
+    test_every_case = _src.TestTheDefaultBaseIsTwoways.test_every_case
+
+
+class TestTheTooltipsAreUnchanged(helpers_of(_src.TestTheTooltipsAreUnchanged)):
+    # Parametrized over both formats: written in test_bar_range_geometry.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_the_fields = _src.TestTheTooltipsAreUnchanged.test_the_fields

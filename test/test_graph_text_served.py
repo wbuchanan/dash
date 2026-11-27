@@ -8,6 +8,8 @@ kinds share, are in test_graph_text.py.
 import pytest  # noqa: F401
 
 import test_graph_text as _src
+from test_graph_text import (  # noqa: F401  (fixtures of the reused tests)
+    sink_builds)
 from split_helpers import helpers_of
 from test_graph_text import (  # noqa: F401
     MODES, Select, _CTRL_PAYLOAD, _CTRL_RE, _DF, _SMCL_KEYS, _ctrl_spec,
@@ -109,6 +111,12 @@ class TestMarkerLabels(helpers_of(_src.TestMarkerLabels)):
                         if c.startswith(("__dash_mlabel_",
                                          "__dash_mlabstyle_"))]
 
+    # Parametrized over both formats: written in test_graph_text.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_string_variable_is_drawn_translated = _src.TestMarkerLabels.test_a_string_variable_is_drawn_translated
+    test_immediate_labels_are_drawn_translated = _src.TestMarkerLabels.test_immediate_labels_are_drawn_translated
+    test_value_labels_are_drawn_translated = _src.TestMarkerLabels.test_value_labels_are_drawn_translated
+
 
 class TestAfterAFilterMove(helpers_of(_src.TestAfterAFilterMove)):
     def test_a_served_move_keeps_the_translated_column(self):
@@ -124,6 +132,10 @@ class TestAfterAFilterMove(helpers_of(_src.TestAfterAFilterMove)):
             ls = _labelsets(doc.models)[0]
             assert {"__dash_mlabel_ml", "__dash_mlabstyle_ml"} <= set(
                 ls.source.data), lab
+
+    # Parametrized over both formats: written in test_graph_text.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_canvas_style_survives_a_move = _src.TestAfterAFilterMove.test_canvas_style_survives_a_move
 
 
 class TestTheServedApp(helpers_of(_src.TestTheServedApp)):
@@ -158,3 +170,25 @@ class TestOtherSmclDirectives(helpers_of(_src.TestOtherSmclDirectives)):
             assert want in got.split("\n"), (want, got)
         else:
             assert want in got, (want, got)
+
+
+class TestBounds(helpers_of(_src.TestBounds)):
+    # Parametrized over both formats: written in test_graph_text.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_cut_note_once = _src.TestBounds.test_cut_note_once
+    test_no_cut_note_past_a_bound = _src.TestBounds.test_no_cut_note_past_a_bound
+
+
+class TestEverySinkBothModes(helpers_of(_src.TestEverySinkBothModes)):
+    # Parametrized over both formats: written in test_graph_text.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_by_panel_labels_and_overall_text_are_translated = _src.TestEverySinkBothModes.test_by_panel_labels_and_overall_text_are_translated
+    test_every_canvas_and_dom_sink_draws_the_translation = _src.TestEverySinkBothModes.test_every_canvas_and_dom_sink_draws_the_translation
+    test_no_model_needs_mathjax = _src.TestEverySinkBothModes.test_no_model_needs_mathjax
+    test_whole_text_style_reaches_each_sink = _src.TestEverySinkBothModes.test_whole_text_style_reaches_each_sink
+
+
+class TestInlineLimitIsDocumented(helpers_of(_src.TestInlineLimitIsDocumented)):
+    # Parametrized over both formats: written in test_graph_text.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_note_once = _src.TestInlineLimitIsDocumented.test_note_once

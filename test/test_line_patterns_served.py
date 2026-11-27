@@ -23,3 +23,17 @@ class TestNamedPatterns(helpers_of(_src.TestNamedPatterns)):
             gs, _ = _lines(mode, [_line(lpattern="dash", lwidth=w)])
             assert _period_matches(list(gs[0].line_dash),
                                    TRUTH[f"pat.dash_w.{w}"]["runs_rs"])
+
+
+class TestDrawn(helpers_of(_src.TestDrawn)):
+    # Parametrized over both formats: written in test_line_patterns.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_formula_on_a_line = _src.TestDrawn.test_formula_on_a_line
+    test_unknown_noted_once = _src.TestDrawn.test_unknown_noted_once
+
+
+class TestMlpattern(helpers_of(_src.TestMlpattern)):
+    # Parametrized over both formats: written in test_line_patterns.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_an_unknown_name_is_noted = _src.TestMlpattern.test_an_unknown_name_is_noted
+    test_outline_is_twoways = _src.TestMlpattern.test_outline_is_twoways

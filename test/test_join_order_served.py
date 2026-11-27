@@ -102,3 +102,18 @@ class TestTheSortColumnsNeverReachTheUser(helpers_of(_src.TestTheSortColumnsNeve
         for fig in _saved_figs(_r) + _served_figs(doc):
             for ax in list(fig.xaxis) + list(fig.yaxis):
                 assert "__dashs" not in str(ax.axis_label or "")
+
+
+class TestByPanelsJoinInDataOrder(helpers_of(_src.TestByPanelsJoinInDataOrder)):
+    # Parametrized over both formats: written in test_join_order.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_by = _src.TestByPanelsJoinInDataOrder.test_by
+    test_by_total = _src.TestByPanelsJoinInDataOrder.test_by_total
+    test_by_total_missing = _src.TestByPanelsJoinInDataOrder.test_by_total_missing
+
+
+class TestRangeBoundsKeepTheirOwnRows(helpers_of(_src.TestRangeBoundsKeepTheirOwnRows)):
+    # Parametrized over both formats: written in test_join_order.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_move_that_empties_one_bound = _src.TestRangeBoundsKeepTheirOwnRows.test_a_move_that_empties_one_bound
+    test_rline_bounds = _src.TestRangeBoundsKeepTheirOwnRows.test_rline_bounds

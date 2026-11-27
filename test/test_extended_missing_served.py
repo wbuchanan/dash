@@ -23,6 +23,11 @@ class TestLabelsAndTooltips(helpers_of(_src.TestLabelsAndTooltips)):
                 for v in s.data[c]]
         assert vals.count("Not asked") == 2 and vals.count(".b") == 3
 
+    # Parametrized over both formats: written in test_extended_missing.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_mlabel = _src.TestLabelsAndTooltips.test_mlabel
+    test_tooltip_column_is_carried = _src.TestLabelsAndTooltips.test_tooltip_column_is_carried
+
 
 class TestFilters(helpers_of(_src.TestFilters)):
     def test_move(self):
@@ -35,6 +40,10 @@ class TestFilters(helpers_of(_src.TestFilters)):
         assert py == js
         js, py = mask_parity(df, [spec], ["__dashm_rep78=b"])
         assert js == py == [False, False, False, False, True]
+
+    # Parametrized over both formats: written in test_extended_missing.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_options = _src.TestFilters.test_options
 
 
 class TestAfterAMove(helpers_of(_src.TestAfterAMove)):
@@ -59,3 +68,10 @@ class TestAfterAMove(helpers_of(_src.TestAfterAMove)):
         new = {"index": [12, 11], "rep78": [np.nan, np.nan]}
         got = dr._dash_keep_jitter(new, snap)
         assert got["__dasht_rep78"] == [".", ".a"]
+
+
+class TestByMissing(helpers_of(_src.TestByMissing)):
+    # Parametrized over both formats: written in test_extended_missing.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_labelled = _src.TestByMissing.test_labelled
+    test_panels = _src.TestByMissing.test_panels

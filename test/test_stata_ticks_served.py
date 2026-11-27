@@ -81,3 +81,60 @@ class TestBuildTicksAskStata(helpers_of(_src.TestBuildTicksAskStata)):
         assert got and got[0] != [lo, hi]
         if case == "colorvar":
             assert got == [model]
+
+
+class TestAfterAMove(helpers_of(_src.TestAfterAMove)):
+    # Parametrized over both formats: written in test_stata_ticks.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_move_then_back = _src.TestAfterAMove.test_move_then_back
+
+
+class TestBuildTicksAreStatas(helpers_of(_src.TestBuildTicksAreStatas)):
+    # Parametrized over both formats: written in test_stata_ticks.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_auto_misses = _src.TestBuildTicksAreStatas.test_auto_misses
+    test_probe = _src.TestBuildTicksAreStatas.test_probe
+
+
+class TestCountTickAndMinmaxMove(helpers_of(_src.TestCountTickAndMinmaxMove)):
+    # Parametrized over both formats: written in test_stata_ticks.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_minmax = _src.TestCountTickAndMinmaxMove.test_minmax
+    test_xtick = _src.TestCountTickAndMinmaxMove.test_xtick
+
+
+class TestHorizontal(helpers_of(_src.TestHorizontal)):
+    # Parametrized over both formats: written in test_stata_ticks.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_drawn_x_takes_the_y_variables_ticks = _src.TestHorizontal.test_drawn_x_takes_the_y_variables_ticks
+
+
+class TestPanels(helpers_of(_src.TestPanels)):
+    # Parametrized over both formats: written in test_stata_ticks.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_each_panel = _src.TestPanels.test_each_panel
+
+
+class TestSecondaryAxes(helpers_of(_src.TestSecondaryAxes)):
+    # Parametrized over both formats: written in test_stata_ticks.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_y2 = _src.TestSecondaryAxes.test_y2
+
+
+class TestTheFallback(helpers_of(_src.TestTheFallback)):
+    # Parametrized over both formats: written in test_stata_ticks.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_no_key_is_the_model = _src.TestTheFallback.test_no_key_is_the_model
+
+
+class TestTheRowRule(helpers_of(_src.TestTheRowRule)):
+    # Parametrized over both formats: written in test_stata_ticks.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_matches_the_drawn_range = _src.TestTheRowRule.test_matches_the_drawn_range
+
+
+class TestTickMinmaxAndSharedTicks(helpers_of(_src.TestTickMinmaxAndSharedTicks)):
+    # Parametrized over both formats: written in test_stata_ticks.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_shared_by_letter = _src.TestTickMinmaxAndSharedTicks.test_shared_by_letter
+    test_tick_minmax = _src.TestTickMinmaxAndSharedTicks.test_tick_minmax

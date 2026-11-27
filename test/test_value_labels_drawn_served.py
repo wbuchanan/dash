@@ -53,3 +53,14 @@ class TestHoverShowsValueLabels(helpers_of(_src.TestHoverShowsValueLabels)):
         a = saved.renderers[0].data_source.data["__dash_hover_foreign"]
         b = served.renderers[0].data_source.data["__dash_hover_foreign"]
         assert list(a) == list(b)
+
+
+class TestValueLabelsOnAxes(helpers_of(_src.TestValueLabelsOnAxes)):
+    # Parametrized over both formats: written in test_value_labels_drawn.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_by_panels_each_carry_the_overrides = _src.TestValueLabelsOnAxes.test_by_panels_each_carry_the_overrides
+    test_val_is_the_minimum_abbreviation = _src.TestValueLabelsOnAxes.test_val_is_the_minimum_abbreviation
+    test_valuelabel_draws_the_label_set = _src.TestValueLabelsOnAxes.test_valuelabel_draws_the_label_set
+    test_without_valuelabel_nothing_changes = _src.TestValueLabelsOnAxes.test_without_valuelabel_nothing_changes
+    test_y_options_map_through_the_first_y_variable = _src.TestValueLabelsOnAxes.test_y_options_map_through_the_first_y_variable
+    test_ylabel2_maps_through_the_second_axis_layer = _src.TestValueLabelsOnAxes.test_ylabel2_maps_through_the_second_axis_layer

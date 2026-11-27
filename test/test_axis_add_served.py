@@ -7,6 +7,9 @@ kinds share, are in test_axis_add.py.
 """
 import pytest  # noqa: F401
 
+import test_axis_add as _src
+from split_helpers import helpers_of
+
 from test_axis_add import (  # noqa: F401
     _SC, dr, json, tda)
 
@@ -28,3 +31,51 @@ class TestTheRefinishKeepsIt:
                                                *tda._RANGE[1:]))
         assert tda._same_axes(saved, served), (saved, served)
         assert 25.0 in saved[0][2]
+
+
+class TestAddUnionsWithTheDefault(helpers_of(_src.TestAddUnionsWithTheDefault)):
+    # Parametrized over both formats: written in test_axis_add.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_probe = _src.TestAddUnionsWithTheDefault.test_probe
+
+
+class TestAfterAFilterMove(helpers_of(_src.TestAfterAFilterMove)):
+    # Parametrized over both formats: written in test_axis_add.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_probe = _src.TestAfterAFilterMove.test_probe
+
+
+class TestOnADateAxis(helpers_of(_src.TestOnADateAxis)):
+    # Parametrized over both formats: written in test_axis_add.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_one_date_is_added = _src.TestOnADateAxis.test_one_date_is_added
+
+
+class TestTheColourKeyNamesIt(helpers_of(_src.TestTheColourKeyNamesIt)):
+    # Parametrized over both formats: written in test_axis_add.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_named_once = _src.TestTheColourKeyNamesIt.test_named_once
+
+
+class TestTheLookApplies(helpers_of(_src.TestTheLookApplies)):
+    # Parametrized over both formats: written in test_axis_add.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_nolabels_and_noticks = _src.TestTheLookApplies.test_nolabels_and_noticks
+
+
+class TestTheSecondAxis(helpers_of(_src.TestTheSecondAxis)):
+    # Parametrized over both formats: written in test_axis_add.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_add_is_drawn = _src.TestTheSecondAxis.test_add_is_drawn
+
+
+class TestTheTickOptionIgnoresIt(helpers_of(_src.TestTheTickOptionIgnoresIt)):
+    # Parametrized over both formats: written in test_axis_add.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_silent = _src.TestTheTickOptionIgnoresIt.test_silent
+
+
+class TestUnderBy(helpers_of(_src.TestUnderBy)):
+    # Parametrized over both formats: written in test_axis_add.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_each_panel = _src.TestUnderBy.test_each_panel

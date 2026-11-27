@@ -27,3 +27,9 @@ class TestAfterAFilterMove(helpers_of(_src.TestAfterAFilterMove)):
         assert [len(a) for a in after] != [len(b) for b in before]
         assert set(map(str, after[0])) <= {"3", "4", "5"}
         assert set(map(str, after[1])) <= {"Domestic", "Foreign"}
+
+
+class TestBothModesDrawEachSeriesValue(helpers_of(_src.TestBothModesDrawEachSeriesValue)):
+    # Parametrized over both formats: written in test_value_lists.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_each_series_draws_its_own_value = _src.TestBothModesDrawEachSeriesValue.test_each_series_draws_its_own_value

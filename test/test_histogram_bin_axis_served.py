@@ -54,3 +54,9 @@ class TestTheGridAfterAMove:
         saved = self._bars(tda._after("saved", spec, *move[1:]))
         served = self._bars(tda._after("served", spec, *move[1:]))
         assert saved == served
+
+
+class TestTheTickInput(helpers_of(_src.TestTheTickInput)):
+    # Parametrized over both formats: written in test_histogram_bin_axis.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_hull_keeps_the_edges = _src.TestTheTickInput.test_hull_keeps_the_edges

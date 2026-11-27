@@ -34,3 +34,21 @@ class TestAfterAFilterMove(helpers_of(_src.TestAfterAFilterMove)):
         assert (str(ls.text_color).lower(), ls.text_font_size) == \
             ("#ffff00", "8pt")
         assert str(bar.major_label_text_color).lower() == "#ffffff"
+
+
+class TestEveryLabelledTypeTakesItsLayersColour(helpers_of(_src.TestEveryLabelledTypeTakesItsLayersColour)):
+    # Parametrized over both formats: written in test_label_key_chrome.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_the_second_layer = _src.TestEveryLabelledTypeTakesItsLayersColour.test_the_second_layer
+
+
+class TestMarkerLabelsAgainstTheFixture(helpers_of(_src.TestMarkerLabelsAgainstTheFixture)):
+    # Parametrized over both formats: written in test_label_key_chrome.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_each_probe = _src.TestMarkerLabelsAgainstTheFixture.test_each_probe
+
+
+class TestTheColourKeyAgainstTheFixture(helpers_of(_src.TestTheColourKeyAgainstTheFixture)):
+    # Parametrized over both formats: written in test_label_key_chrome.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_each_probe = _src.TestTheColourKeyAgainstTheFixture.test_each_probe

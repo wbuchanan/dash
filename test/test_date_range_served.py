@@ -102,3 +102,10 @@ class TestTheServedAppWritesThePlaceholder:
         lines = _served_file(doc, {}).split("\r\n")
         assert list(_csv_source(doc).data["date"]) == _MS[:4] + [None]
         assert [ln.split(",")[0] for ln in lines[1:6]] == _ISO[:4] + [""]
+
+
+class TestADateColorvarUnderALayersIf(helpers_of(_src.TestADateColorvarUnderALayersIf)):
+    # Parametrized over both formats: written in test_date_range.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_colorlevels_cut_the_layers_dates = _src.TestADateColorvarUnderALayersIf.test_colorlevels_cut_the_layers_dates
+    test_the_key_spans_the_layers_dates = _src.TestADateColorvarUnderALayersIf.test_the_key_spans_the_layers_dates

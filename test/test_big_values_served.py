@@ -31,3 +31,15 @@ class TestTheRenderer(helpers_of(_src.TestTheRenderer)):
             [plot_for("scatter", dict(lab, mlabposition=value))])
         for warns in (std_w, srv_w):
             assert tov._class_count(warns, value, "clockdir") == 1, warns
+
+
+class TestTheLegendClock(helpers_of(_src.TestTheLegendClock)):
+    # Parametrized over both formats: written in test_big_values.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_an_unread_position_is_drawn_at_12 = _src.TestTheLegendClock.test_an_unread_position_is_drawn_at_12
+
+
+class TestTheMsizeBound(helpers_of(_src.TestTheMsizeBound)):
+    # Parametrized over both formats: written in test_big_values.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_drawn_as_msize_0_in_silence = _src.TestTheMsizeBound.test_drawn_as_msize_0_in_silence

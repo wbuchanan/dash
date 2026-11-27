@@ -7,6 +7,9 @@ kinds share, are in test_refline_frame.py.
 """
 import pytest  # noqa: F401
 
+import test_refline_frame as _src
+from split_helpers import helpers_of
+
 from test_refline_frame import (  # noqa: F401
     _fire, _go, _plots, _sc, _served, _spec, _widgets_of, _zoom_cbs,
     warnings)
@@ -27,3 +30,11 @@ class TestServedAfterMove:
         (p,) = _plots(doc)
         st, en = _zoom_cbs(p.y_range)
         assert len(st) == 1 and len(en) == 1
+
+
+class TestZoomCallback(helpers_of(_src.TestZoomCallback)):
+    # Parametrized over both formats: written in test_refline_frame.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_absent_without_lines = _src.TestZoomCallback.test_absent_without_lines
+    test_attached_on_line_ranges = _src.TestZoomCallback.test_attached_on_line_ranges
+    test_attached_without_count_axis = _src.TestZoomCallback.test_attached_without_count_axis

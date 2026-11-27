@@ -25,3 +25,52 @@ class TestTheMoveKeepsIt(helpers_of(_src.TestTheMoveKeepsIt)):
         raw = [v for v, lab in w.options if lab == "Foreign"][0]
         _fire(w, raw)
         self._check(before, self._look(models()))
+
+
+class TestAxisAbbreviations(helpers_of(_src.TestAxisAbbreviations)):
+    # Parametrized over both formats: written in test_subopt_abbrev.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_each_spelling_draws_as_the_full_name = _src.TestAxisAbbreviations.test_each_spelling_draws_as_the_full_name
+    test_undrawn_spellings_are_named_as_typed = _src.TestAxisAbbreviations.test_undrawn_spellings_are_named_as_typed
+
+
+class TestAxisInOneCopy(helpers_of(_src.TestAxisInOneCopy)):
+    # Parametrized over both formats: written in test_subopt_abbrev.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_capitals_are_unread = _src.TestAxisInOneCopy.test_capitals_are_unread
+    test_grid_beats_nogrid = _src.TestAxisInOneCopy.test_grid_beats_nogrid
+    test_quoted_text_is_text = _src.TestAxisInOneCopy.test_quoted_text_is_text
+    test_the_note_names_the_typed_spelling = _src.TestAxisInOneCopy.test_the_note_names_the_typed_spelling
+
+
+class TestLegendAbbreviations(helpers_of(_src.TestLegendAbbreviations)):
+    # Parametrized over both formats: written in test_subopt_abbrev.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_each_spelling_draws_as_the_full_name = _src.TestLegendAbbreviations.test_each_spelling_draws_as_the_full_name
+    test_la_is_lalign_and_named = _src.TestLegendAbbreviations.test_la_is_lalign_and_named
+
+
+class TestLegendInOneCopy(helpers_of(_src.TestLegendInOneCopy)):
+    # Parametrized over both formats: written in test_subopt_abbrev.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_non_integer_order_word_voids_order = _src.TestLegendInOneCopy.test_a_non_integer_order_word_voids_order
+    test_a_one_value_numlist = _src.TestLegendInOneCopy.test_a_one_value_numlist
+    test_a_second_c_is_color = _src.TestLegendInOneCopy.test_a_second_c_is_color
+    test_a_signed_key = _src.TestLegendInOneCopy.test_a_signed_key
+    test_on_beats_off = _src.TestLegendInOneCopy.test_on_beats_off
+    test_position_takes_twoways_names = _src.TestLegendInOneCopy.test_position_takes_twoways_names
+    test_rows_beat_cols = _src.TestLegendInOneCopy.test_rows_beat_cols
+
+
+class TestReflineAbbreviations(helpers_of(_src.TestReflineAbbreviations)):
+    # Parametrized over both formats: written in test_subopt_abbrev.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_each_spelling_draws_as_the_full_name = _src.TestReflineAbbreviations.test_each_spelling_draws_as_the_full_name
+    test_refused_spellings_are_named = _src.TestReflineAbbreviations.test_refused_spellings_are_named
+    test_the_note_names_the_typed_spelling = _src.TestReflineAbbreviations.test_the_note_names_the_typed_spelling
+
+
+class TestTextboxShortSize(helpers_of(_src.TestTextboxShortSize)):
+    # Parametrized over both formats: written in test_subopt_abbrev.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_s_is_size = _src.TestTextboxShortSize.test_s_is_size

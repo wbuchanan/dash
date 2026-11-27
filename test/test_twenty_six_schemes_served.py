@@ -28,3 +28,30 @@ class TestTheSixResolveInBothModes(helpers_of(_src.TestTheSixResolveInBothModes)
         _fire(doc, "foreign", "Foreign")
         assert _summary(fig) == before
         assert _summary(saved.fig) == before
+
+    # Parametrized over both formats: written in test_twenty_six_schemes.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_by_build_scheme = _src.TestTheSixResolveInBothModes.test_by_build_scheme
+    test_by_graph_scheme = _src.TestTheSixResolveInBothModes.test_by_graph_scheme
+
+
+class TestMetasMinorGridIsHandedOn(helpers_of(_src.TestMetasMinorGridIsHandedOn)):
+    # Parametrized over both formats: written in test_twenty_six_schemes.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_dash_still_draws_metas_minor_grid = _src.TestMetasMinorGridIsHandedOn.test_dash_still_draws_metas_minor_grid
+
+
+class TestStcoloraliasIsDrawnAsStcolor(helpers_of(_src.TestStcoloraliasIsDrawnAsStcolor)):
+    # Parametrized over both formats: written in test_twenty_six_schemes.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_colorvar_scatter_matches_stcolor = _src.TestStcoloraliasIsDrawnAsStcolor.test_a_colorvar_scatter_matches_stcolor
+
+
+class TestTheSixDrawWhatTwowayDraws(helpers_of(_src.TestTheSixDrawWhatTwowayDraws)):
+    # Parametrized over both formats: written in test_twenty_six_schemes.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_metas_legend_sits_at_4_oclock = _src.TestTheSixDrawWhatTwowayDraws.test_metas_legend_sits_at_4_oclock
+    test_metas_tick_labels_are_twoways_ratio = _src.TestTheSixDrawWhatTwowayDraws.test_metas_tick_labels_are_twoways_ratio
+    test_the_background_and_first_series = _src.TestTheSixDrawWhatTwowayDraws.test_the_background_and_first_series
+    test_the_proportions_are_the_graphsize = _src.TestTheSixDrawWhatTwowayDraws.test_the_proportions_are_the_graphsize
+    test_the_yline_is_the_schemes = _src.TestTheSixDrawWhatTwowayDraws.test_the_yline_is_the_schemes

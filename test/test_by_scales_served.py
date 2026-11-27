@@ -57,3 +57,42 @@ class TestTheNoteReachesTheUser:
         notes = [m for m in built if "is not applied" in m]
         assert len(notes) == 2
         assert len([m for m in built + session if "is not applied" in m]) == 2
+
+
+class TestPanelsShareOneScale(helpers_of(_src.TestPanelsShareOneScale)):
+    # Parametrized over both formats: written in test_by_scales.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_linked_by_graph_shares = _src.TestPanelsShareOneScale.test_a_linked_by_graph_shares
+    test_auto_ranged_layers_share = _src.TestPanelsShareOneScale.test_auto_ranged_layers_share
+    test_date_and_log_axes_share = _src.TestPanelsShareOneScale.test_date_and_log_axes_share
+    test_default_shares_x_and_y = _src.TestPanelsShareOneScale.test_default_shares_x_and_y
+    test_qualified_rows_only = _src.TestPanelsShareOneScale.test_qualified_rows_only
+    test_reverse_is_kept_on_the_shared_range = _src.TestPanelsShareOneScale.test_reverse_is_kept_on_the_shared_range
+    test_total_missing_and_multi_var_panels_share = _src.TestPanelsShareOneScale.test_total_missing_and_multi_var_panels_share
+
+
+class TestRescaleGivesEachPanelItsOwn(helpers_of(_src.TestRescaleGivesEachPanelItsOwn)):
+    # Parametrized over both formats: written in test_by_scales.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_count_ticks_are_per_panel = _src.TestRescaleGivesEachPanelItsOwn.test_count_ticks_are_per_panel
+    test_count_ticks_ignore_range_on_a_rescaled_axis = _src.TestRescaleGivesEachPanelItsOwn.test_count_ticks_ignore_range_on_a_rescaled_axis
+    test_labels_and_ticks_still_widen_each_panel = _src.TestRescaleGivesEachPanelItsOwn.test_labels_and_ticks_still_widen_each_panel
+    test_range_is_not_applied_on_a_rescaled_axis = _src.TestRescaleGivesEachPanelItsOwn.test_range_is_not_applied_on_a_rescaled_axis
+    test_range_on_one_panel = _src.TestRescaleGivesEachPanelItsOwn.test_range_on_one_panel
+    test_range_still_applies_on_the_shared_axis = _src.TestRescaleGivesEachPanelItsOwn.test_range_still_applies_on_the_shared_axis
+    test_reverse_and_log_survive = _src.TestRescaleGivesEachPanelItsOwn.test_reverse_and_log_survive
+    test_yrescale_xrescale_rescale = _src.TestRescaleGivesEachPanelItsOwn.test_yrescale_xrescale_rescale
+
+
+class TestSharingStaysInOneGraph(helpers_of(_src.TestSharingStaysInOneGraph)):
+    # Parametrized over both formats: written in test_by_scales.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_by_graph_in_a_link_group_with_a_plain_graph = _src.TestSharingStaysInOneGraph.test_by_graph_in_a_link_group_with_a_plain_graph
+    test_by_graphs_in_tabs = _src.TestSharingStaysInOneGraph.test_by_graphs_in_tabs
+    test_two_by_graphs = _src.TestSharingStaysInOneGraph.test_two_by_graphs
+
+
+class TestTheSecondAxisIsShared(helpers_of(_src.TestTheSecondAxisIsShared)):
+    # Parametrized over both formats: written in test_by_scales.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_y2_and_x2 = _src.TestTheSecondAxisIsShared.test_y2_and_x2

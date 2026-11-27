@@ -39,6 +39,12 @@ class TestDropdown(helpers_of(_src.TestDropdown)):
         assert dr._dash_frame_filter_mask(df, [w]).tolist() == [
             True, True, False]
 
+    # Parametrized over both formats: written in test_display_format_sites.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_grouped_entry_reaches_the_page_in_both_modes = _src.TestDropdown.test_a_grouped_entry_reaches_the_page_in_both_modes
+    test_a_value_label_still_wins = _src.TestDropdown.test_a_value_label_still_wins
+    test_labels_are_statas_text_in_both_modes = _src.TestDropdown.test_labels_are_statas_text_in_both_modes
+
 
 class TestSliders(helpers_of(_src.TestSliders)):
     def test_a_period_column_with_one_value_or_none(self):
@@ -103,3 +109,47 @@ class TestSliders(helpers_of(_src.TestSliders)):
         divs = [d.text for d in b.obj.select({"type": Div})
                 if 'kpi_val_k1' in (d.text or "")]
         assert divs and re.search(r'>\s*%d\s*<' % len(feb), divs[0])
+
+    # Parametrized over both formats: written in test_display_format_sites.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_numeric_and_td_sliders_carry_a_stata_formatter = _src.TestSliders.test_numeric_and_td_sliders_carry_a_stata_formatter
+    test_period_kinds_are_numeric_sliders_over_period_numbers = _src.TestSliders.test_period_kinds_are_numeric_sliders_over_period_numbers
+
+
+class TestColorvarLabels(helpers_of(_src.TestColorvarLabels)):
+    # Parametrized over both formats: written in test_display_format_sites.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_number_labels_use_the_variables_format = _src.TestColorvarLabels.test_number_labels_use_the_variables_format
+
+
+class TestDateAxis(helpers_of(_src.TestDateAxis)):
+    # Parametrized over both formats: written in test_display_format_sites.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_ticks_read_as_stata_in_both_modes = _src.TestDateAxis.test_ticks_read_as_stata_in_both_modes
+
+
+class TestFacetTitles(helpers_of(_src.TestFacetTitles)):
+    # Parametrized over both formats: written in test_display_format_sites.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_date_panel_is_titled_as_stata_in_both_modes = _src.TestFacetTitles.test_a_date_panel_is_titled_as_stata_in_both_modes
+
+
+class TestMarkerLabels(helpers_of(_src.TestMarkerLabels)):
+    # Parametrized over both formats: written in test_display_format_sites.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_date_a_float_and_a_g_variable_in_both_modes = _src.TestMarkerLabels.test_a_date_a_float_and_a_g_variable_in_both_modes
+    test_mlabformat_g_is_honoured_and_silent = _src.TestMarkerLabels.test_mlabformat_g_is_honoured_and_silent
+
+
+class TestNumericAxis(helpers_of(_src.TestNumericAxis)):
+    # Parametrized over both formats: written in test_display_format_sites.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_format_suboption_is_written_by_the_formatter = _src.TestNumericAxis.test_format_suboption_is_written_by_the_formatter
+
+
+class TestTooltips(helpers_of(_src.TestTooltips)):
+    # Parametrized over both formats: written in test_display_format_sites.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_value_labelled_hover_variable_is_not_formatted = _src.TestTooltips.test_a_value_labelled_hover_variable_is_not_formatted
+    test_fields_carry_custom_and_a_formatter_with_the_format = _src.TestTooltips.test_fields_carry_custom_and_a_formatter_with_the_format
+    test_one_formatter_model_per_format_triple = _src.TestTooltips.test_one_formatter_model_per_format_triple

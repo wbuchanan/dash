@@ -21,6 +21,11 @@ class TestMsize(helpers_of(_src.TestMsize)):
         assert tsv._lines(std_w) == tsv._lines(srv_w) == sorted(
             T["msize"]["scatter|%s" % raw]["notes"])
 
+    # Parametrized over both formats: written in test_note_repeat.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_number_past_the_bound_is_dashs_own_note = _src.TestMsize.test_a_number_past_the_bound_is_dashs_own_note
+    test_a_number_past_the_largest_double = _src.TestMsize.test_a_number_past_the_largest_double
+
 
 class TestRepeat(helpers_of(_src.TestRepeat)):
     @pytest.mark.parametrize("place", ("two_y", "two_plots", "by2",

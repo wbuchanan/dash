@@ -46,3 +46,15 @@ class TestInChrome(helpers_of(_src.TestInChrome)):
                 got.append(_marks(entry))
                 assert p.js_errors() == [], p.js_errors()
         assert got == [20, 10], got
+
+
+class TestEveryToolbar(helpers_of(_src.TestEveryToolbar)):
+    # Parametrized over both formats: written in test_export_svg.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_one_action_beside_each_save = _src.TestEveryToolbar.test_one_action_beside_each_save
+
+
+class TestNoSvgBackend(helpers_of(_src.TestNoSvgBackend)):
+    # Parametrized over both formats: written in test_export_svg.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_figures_keep_canvas_or_webgl = _src.TestNoSvgBackend.test_figures_keep_canvas_or_webgl

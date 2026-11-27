@@ -90,6 +90,10 @@ class TestAKeywordArgumentCannotExecute(helpers_of(_src.TestAKeywordArgumentCann
         assert "def _stata_fn_parse(" in src and "def _stata_fn_eval(" in src, (
             "the grammar is not part of the source the server app runs")
 
+    # Parametrized over both formats: written in test_server_function_security.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_the_verdict_count_sees_an_accepted_expression = _src.TestAKeywordArgumentCannotExecute.test_the_verdict_count_sees_an_accepted_expression
+
 
 class TestOrdinaryFunctionPlotsStillWork:
     """The fix must not close the option it is protecting."""

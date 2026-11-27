@@ -32,3 +32,19 @@ class TestHeadlabel(helpers_of(_src.TestHeadlabel)):
         want = set(zip(keep["foreign"].astype(float),
                        keep["price"].astype(float)))
         assert figs and _points(figs) == want
+
+    # Parametrized over both formats: written in test_pc_immediate_labels.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_labels_the_second_point = _src.TestHeadlabel.test_labels_the_second_point
+    test_pcarrowi_labels_the_head = _src.TestHeadlabel.test_pcarrowi_labels_the_head
+    test_pcarrowi_recast_pcbarrow = _src.TestHeadlabel.test_pcarrowi_recast_pcbarrow
+    test_without_headlabel_the_first_point = _src.TestHeadlabel.test_without_headlabel_the_first_point
+
+
+class TestImmediateRecast(helpers_of(_src.TestImmediateRecast)):
+    # Parametrized over both formats: written in test_pc_immediate_labels.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_pci_labels_under_recast = _src.TestImmediateRecast.test_pci_labels_under_recast
+    test_pci_plain_draws_none = _src.TestImmediateRecast.test_pci_plain_draws_none
+    test_pci_recast_headlabel_labels_the_head = _src.TestImmediateRecast.test_pci_recast_headlabel_labels_the_head
+    test_scatteri_labels_under_recast = _src.TestImmediateRecast.test_scatteri_labels_under_recast

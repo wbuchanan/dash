@@ -28,3 +28,7 @@ class TestBothModesDrawTheNamedKernel(helpers_of(_src.TestBothModesDrawTheNamedK
             f"{ptype} kernel({kernel}): served differs from standalone by "
             f"{worst:.3g}"
         )
+
+    # Parametrized over both formats: written in test_kernel_flags.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_no_two_kernels_draw_the_same_curve = _src.TestBothModesDrawTheNamedKernel.test_no_two_kernels_draw_the_same_curve

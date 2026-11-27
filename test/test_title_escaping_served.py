@@ -23,3 +23,16 @@ class TestTheHarnessIsHonest(helpers_of(_src.TestTheHarnessIsHonest)):
         for mode in _MODES:
             titles = _tab_titles(_models(mode, _spec(tabs="One: g1 / Two: g2")))
             assert titles == ["One", "Two"], (mode, titles)
+
+
+class TestTheSubtitleIsAnHtmlSink(helpers_of(_src.TestTheSubtitleIsAnHtmlSink)):
+    # Parametrized over both formats: written in test_title_escaping.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_the_subtitle_div_disables_math = _src.TestTheSubtitleIsAnHtmlSink.test_the_subtitle_div_disables_math
+    test_the_subtitle_is_escaped_once = _src.TestTheSubtitleIsAnHtmlSink.test_the_subtitle_is_escaped_once
+
+
+class TestTheTabTitleIsATextNode(helpers_of(_src.TestTheTabTitleIsATextNode)):
+    # Parametrized over both formats: written in test_title_escaping.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_the_title_reaches_the_tabpanel_raw = _src.TestTheTabTitleIsATextNode.test_the_title_reaches_the_tabpanel_raw

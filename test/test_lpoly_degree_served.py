@@ -23,3 +23,7 @@ class TestBothModes(helpers_of(_src.TestBothModes)):
         assert len(got) == 1 and len(got[0]) > 1
         assert np.isfinite(got[0]).all()
         assert got == _curve("saved" if mode == "served" else "served", opts)
+
+    # Parametrized over both formats: written in test_lpoly_degree.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_lpolyci_degree_five_is_lpolys = _src.TestBothModes.test_lpolyci_degree_five_is_lpolys

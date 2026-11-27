@@ -38,3 +38,19 @@ class TestTheHandOver(helpers_of(_src.TestTheHandOver)):
         cues = [m for m in doc.models if type(m).__name__ == "Title"
                 and m.text == dr._DASH_STALE_CUE_TEXT]
         assert cues and not any(c.visible for c in cues)
+
+
+class TestTheRenderer(helpers_of(_src.TestTheRenderer)):
+    # Parametrized over both formats: written in test_contour_gen.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_grid_object_is_drawn = _src.TestTheRenderer.test_a_grid_object_is_drawn
+    test_a_malformed_object_falls_back = _src.TestTheRenderer.test_a_malformed_object_falls_back
+    test_a_panel_with_no_grid_is_fitted = _src.TestTheRenderer.test_a_panel_with_no_grid_is_fitted
+    test_boundary_lines_come_from_the_grid = _src.TestTheRenderer.test_boundary_lines_come_from_the_grid
+    test_contourline_object = _src.TestTheRenderer.test_contourline_object
+    test_each_panel_takes_its_own_grid = _src.TestTheRenderer.test_each_panel_takes_its_own_grid
+    test_horizontal_swaps = _src.TestTheRenderer.test_horizontal_swaps
+    test_levels_out_of_order_go_to_their_bands = _src.TestTheRenderer.test_levels_out_of_order_go_to_their_bands
+    test_no_cap_note_with_a_grid = _src.TestTheRenderer.test_no_cap_note_with_a_grid
+    test_no_note_when_cuts_differ = _src.TestTheRenderer.test_no_note_when_cuts_differ
+    test_the_total_panel_takes_total = _src.TestTheRenderer.test_the_total_panel_takes_total

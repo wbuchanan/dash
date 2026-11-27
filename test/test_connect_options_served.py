@@ -7,6 +7,9 @@ kinds share, are in test_connect_options.py.
 """
 import pytest  # noqa: F401
 
+import test_connect_options as _src
+from split_helpers import helpers_of
+
 from test_connect_options import (  # noqa: F401
     Line, _MOVE_CASES, _T, _kept_rows, _moved_spec, _pl, _rule_runs,
     _runs, _served_figs, _served_move, _write, dr, re, warnings)
@@ -46,3 +49,21 @@ class TestTheServedCopy:
         for name in ("_dash_join_glyph", "_dash_join_vertices",
                      "_dash_join_spec", "_dash_join_hide"):
             assert re.search(r"^def %s\(" % name, app, re.M), name
+
+
+class TestConnectNone(helpers_of(_src.TestConnectNone)):
+    # Parametrized over both formats: written in test_connect_options.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_no_line_key_kept = _src.TestConnectNone.test_no_line_key_kept
+
+
+class TestDrawnAsTwowayDrawsThem(helpers_of(_src.TestDrawnAsTwowayDrawsThem)):
+    # Parametrized over both formats: written in test_connect_options.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_every_probe = _src.TestDrawnAsTwowayDrawsThem.test_every_probe
+
+
+class TestFitsHonourConnect(helpers_of(_src.TestFitsHonourConnect)):
+    # Parametrized over both formats: written in test_connect_options.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_fit = _src.TestFitsHonourConnect.test_fit

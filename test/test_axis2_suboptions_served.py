@@ -46,3 +46,39 @@ class TestUnusedSecondAxisOptionsAreNamed(helpers_of(_src.TestUnusedSecondAxisOp
         _doc, built, session = _served_doc(_spec(ONE, {"ylabel2": "5"}))
         assert _ORPHAN in built
         assert (built + session).count(_ORPHAN) == 1
+
+    # Parametrized over both formats: written in test_axis2_suboptions.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_orphan_note = _src.TestUnusedSecondAxisOptionsAreNamed.test_orphan_note
+
+
+class TestTheFixtureIsPinned(helpers_of(_src.TestTheFixtureIsPinned)):
+    # Parametrized over both formats: written in test_axis2_suboptions.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_dash_draws_on_twoways_axis = _src.TestTheFixtureIsPinned.test_dash_draws_on_twoways_axis
+
+
+class TestTheSecondAxisOptionsReachTheSecondAxis(helpers_of(_src.TestTheSecondAxisOptionsReachTheSecondAxis)):
+    # Parametrized over both formats: written in test_axis2_suboptions.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_add_is_drawn_on_ylabel2 = _src.TestTheSecondAxisOptionsReachTheSecondAxis.test_add_is_drawn_on_ylabel2
+    test_axis1_and_unqualified_stay_first = _src.TestTheSecondAxisOptionsReachTheSecondAxis.test_axis1_and_unqualified_stay_first
+    test_axis_spellings = _src.TestTheSecondAxisOptionsReachTheSecondAxis.test_axis_spellings
+    test_axis_spellings_that_mean_axis_one = _src.TestTheSecondAxisOptionsReachTheSecondAxis.test_axis_spellings_that_mean_axis_one
+    test_by_panels = _src.TestTheSecondAxisOptionsReachTheSecondAxis.test_by_panels
+    test_date_primary_axis_line_on_y2 = _src.TestTheSecondAxisOptionsReachTheSecondAxis.test_date_primary_axis_line_on_y2
+    test_extents = _src.TestTheSecondAxisOptionsReachTheSecondAxis.test_extents
+    test_lone_second_axis = _src.TestTheSecondAxisOptionsReachTheSecondAxis.test_lone_second_axis
+    test_merged_line_copies_split = _src.TestTheSecondAxisOptionsReachTheSecondAxis.test_merged_line_copies_split
+    test_x_family = _src.TestTheSecondAxisOptionsReachTheSecondAxis.test_x_family
+    test_ylabel_axis2 = _src.TestTheSecondAxisOptionsReachTheSecondAxis.test_ylabel_axis2
+    test_yline_axis2 = _src.TestTheSecondAxisOptionsReachTheSecondAxis.test_yline_axis2
+    test_yscale_log_axis2 = _src.TestTheSecondAxisOptionsReachTheSecondAxis.test_yscale_log_axis2
+    test_ytick_axis2 = _src.TestTheSecondAxisOptionsReachTheSecondAxis.test_ytick_axis2
+    test_ytitle_ax2_titles_the_second_axis = _src.TestTheSecondAxisOptionsReachTheSecondAxis.test_ytitle_ax2_titles_the_second_axis
+
+
+class TestTheTitleRouteKeepsTheDefault(helpers_of(_src.TestTheTitleRouteKeepsTheDefault)):
+    # Parametrized over both formats: written in test_axis2_suboptions.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_unlabelled_title_restyled_through_the_route = _src.TestTheTitleRouteKeepsTheDefault.test_unlabelled_title_restyled_through_the_route

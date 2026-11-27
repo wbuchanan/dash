@@ -16,6 +16,10 @@ from test_server_layer_defects import (  # noqa: F401
     label_texts, legends, load_app, make_data_json, make_spec, pd,
     plot_for, served, standalone, tooltips, warnings)
 
+#: The groups its twin's tests run in (conftest reads this name).
+xdist_group_of = _src.xdist_group_of
+
+
 pytestmark = pytest.mark.batch
 
 

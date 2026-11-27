@@ -7,6 +7,9 @@ kinds share, are in test_bare_intensity.py.
 """
 import pytest  # noqa: F401
 
+import test_bare_intensity as _src
+from split_helpers import helpers_of
+
 from test_bare_intensity import (  # noqa: F401
     _drawn, _served, _spec, plot_for)
 
@@ -43,3 +46,9 @@ class TestAfterAFilterMove:
                           ("stroke", ("#c10534", 0.5))):
             assert pair in before[fam], (fam, pair, sorted(before[fam]))
         assert after == before
+
+
+class TestEverySite(helpers_of(_src.TestEverySite)):
+    # Parametrized over both formats: written in test_bare_intensity.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_probe = _src.TestEverySite.test_probe

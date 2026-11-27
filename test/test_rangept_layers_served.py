@@ -7,6 +7,9 @@ kinds share, are in test_rangept_layers.py.
 """
 import pytest  # noqa: F401
 
+import test_rangept_layers as _src
+from split_helpers import helpers_of
+
 from test_rangept_layers import (  # noqa: F401
     _DF, _plot, bg, dr, os, re, warnings)
 
@@ -23,3 +26,51 @@ class TestServedCarries:
         with open(app, encoding="utf-8") as fh:
             src = fh.read()
         assert re.search(r"^_DASH_RANGEPT_TYPES = ", src, re.M)
+
+
+class TestCapWidthIsMarkerSize(helpers_of(_src.TestCapWidthIsMarkerSize)):
+    # Parametrized over both formats: written in test_rangept_layers.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_default_and_msize = _src.TestCapWidthIsMarkerSize.test_default_and_msize
+
+
+class TestHorizontal(helpers_of(_src.TestHorizontal)):
+    # Parametrized over both formats: written in test_rangept_layers.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_turned = _src.TestHorizontal.test_turned
+
+
+class TestLegendKey(helpers_of(_src.TestLegendKey)):
+    # Parametrized over both formats: written in test_rangept_layers.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_one_key_two_renderers = _src.TestLegendKey.test_one_key_two_renderers
+
+
+class TestMoves(helpers_of(_src.TestMoves)):
+    # Parametrized over both formats: written in test_rangept_layers.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_rows_follow_the_filter = _src.TestMoves.test_rows_follow_the_filter
+
+
+class TestRpcapDraws(helpers_of(_src.TestRpcapDraws)):
+    # Parametrized over both formats: written in test_rangept_layers.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_spike_caps_and_marker = _src.TestRpcapDraws.test_spike_caps_and_marker
+
+
+class TestRpspikeDraws(helpers_of(_src.TestRpspikeDraws)):
+    # Parametrized over both formats: written in test_rangept_layers.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_spike_and_marker = _src.TestRpspikeDraws.test_spike_and_marker
+
+
+class TestTheReaders(helpers_of(_src.TestTheReaders)):
+    # Parametrized over both formats: written in test_rangept_layers.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_axis_names_and_range = _src.TestTheReaders.test_axis_names_and_range
+
+
+class TestWeightMeasured(helpers_of(_src.TestWeightMeasured)):
+    # Parametrized over both formats: written in test_rangept_layers.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_the_marker_is_sized_and_the_caps_are_not = _src.TestWeightMeasured.test_the_marker_is_sized_and_the_caps_are_not

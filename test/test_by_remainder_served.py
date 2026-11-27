@@ -51,3 +51,62 @@ def test_panel_visibility_unit():
     dr._dash_panel_visibility({"a": f}, {"g": [("a", "A")]})
     assert f.visible is False
     assert dr._dash_panel_source_rows(figure()) is None
+
+
+class TestLabelBox(helpers_of(_src.TestLabelBox)):
+    # Parametrized over both formats: written in test_by_remainder.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_box_colours = _src.TestLabelBox.test_box_colours
+    test_by_subtitle_leaves_the_box = _src.TestLabelBox.test_by_subtitle_leaves_the_box
+    test_nobox = _src.TestLabelBox.test_nobox
+
+
+class TestLegend(helpers_of(_src.TestLegend)):
+    # Parametrized over both formats: written in test_by_remainder.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_full_grid = _src.TestLegend.test_full_grid
+    test_hole = _src.TestLegend.test_hole
+    test_items_span_panels = _src.TestLegend.test_items_span_panels
+    test_no_warning = _src.TestLegend.test_no_warning
+
+
+class TestMargin(helpers_of(_src.TestMargin)):
+    # Parametrized over both formats: written in test_by_remainder.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_count = _src.TestMargin.test_count
+    test_iscale = _src.TestMargin.test_iscale
+
+
+class TestOnePanel(helpers_of(_src.TestOnePanel)):
+    # Parametrized over both formats: written in test_by_remainder.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_chrome = _src.TestOnePanel.test_chrome
+
+
+class TestRegions(helpers_of(_src.TestRegions)):
+    # Parametrized over both formats: written in test_by_remainder.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_by_copy_wins = _src.TestRegions.test_by_copy_wins
+    test_each_panel = _src.TestRegions.test_each_panel
+    test_margin_named = _src.TestRegions.test_margin_named
+    test_silent = _src.TestRegions.test_silent
+
+
+class TestShrink(helpers_of(_src.TestShrink)):
+    # Parametrized over both formats: written in test_by_remainder.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_word = _src.TestShrink.test_word
+
+
+class TestSubtitleFormat(helpers_of(_src.TestSubtitleFormat)):
+    # Parametrized over both formats: written in test_by_remainder.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_subtitleformat = _src.TestSubtitleFormat.test_subtitleformat
+
+
+class TestTheFollowUp(helpers_of(_src.TestTheFollowUp)):
+    # Parametrized over both formats: written in test_by_remainder.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_corner_aligned_without_ring0 = _src.TestTheFollowUp.test_corner_aligned_without_ring0
+    test_outer_graphregion_draws_nothing = _src.TestTheFollowUp.test_outer_graphregion_draws_nothing
+    test_ring0_sits_inside_the_titles = _src.TestTheFollowUp.test_ring0_sits_inside_the_titles

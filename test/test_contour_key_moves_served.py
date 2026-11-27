@@ -45,3 +45,9 @@ class TestTheLevelLegendFollows(helpers_of(_src.TestTheLevelLegendFollows)):
         want = _level_legend(kept)
         assert want
         assert _level_legend(after) == want
+
+
+class TestTheLevelLabelsAreText(helpers_of(_src.TestTheLevelLabelsAreText)):
+    # Parametrized over both formats: written in test_contour_key_moves.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_each_label_is_a_value = _src.TestTheLevelLabelsAreText.test_each_label_is_a_value

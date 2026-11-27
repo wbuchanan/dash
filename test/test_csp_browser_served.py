@@ -153,3 +153,9 @@ class TestOffDateAxesInTheBrowser(helpers_of(_src.TestOffDateAxesInTheBrowser)):
                 p.wait_change(_TICKS_JS, before, timeout=20)
                 _check_off_date(p, name)
                 assert p.violations() == [] and p.js_errors() == []
+
+
+class TestSaveAsSvgUnderThePolicy(helpers_of(_src.TestSaveAsSvgUnderThePolicy)):
+    # Parametrized over both formats: written in test_csp_browser.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_the_action_runs_with_no_violation = _src.TestSaveAsSvgUnderThePolicy.test_the_action_runs_with_no_violation

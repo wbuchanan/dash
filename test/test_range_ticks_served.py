@@ -23,3 +23,25 @@ class TestAfterAMove(helpers_of(_src.TestAfterAMove)):
             a = da._axes_of(da._after("saved", spec, kind, value))
             b = da._axes_of(da._after("served", spec, kind, value))
             assert da._same_axes(a, b), (go, a, b)
+
+    # Parametrized over both formats: written in test_range_ticks.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_after_a_range_move = _src.TestAfterAMove.test_after_a_range_move
+
+
+class TestAgainstStata(helpers_of(_src.TestAgainstStata)):
+    # Parametrized over both formats: written in test_range_ticks.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_probes = _src.TestAgainstStata.test_probes
+
+
+class TestTheAxisTruthRows(helpers_of(_src.TestTheAxisTruthRows)):
+    # Parametrized over both formats: written in test_range_ticks.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_b2_rows = _src.TestTheAxisTruthRows.test_b2_rows
+
+
+class TestTheStamp(helpers_of(_src.TestTheStamp)):
+    # Parametrized over both formats: written in test_range_ticks.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_both_modes = _src.TestTheStamp.test_both_modes

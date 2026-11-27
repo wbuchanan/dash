@@ -486,3 +486,9 @@ class TestHistogramEdges(helpers_of(_src.TestHistogramEdges)):
         np.testing.assert_allclose(
             d["top"], [.028985507786274, .115942031145096, .434782594442368,
                        .260869562625885, .159420296549797], rtol=1e-6)
+
+
+class TestTheSessionLevel(helpers_of(_src.TestTheSessionLevel)):
+    # Parametrized over both formats: written in test_help_claims_6.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_c_level_is_the_default_level = _src.TestTheSessionLevel.test_c_level_is_the_default_level

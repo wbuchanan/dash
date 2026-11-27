@@ -30,3 +30,40 @@ class TestRecastAfterAMove(helpers_of(_src.TestRecastAfterAMove)):
         # swatch (A-6).
         assert out[0][0] == ["VArea", "Line", "Quad"] and out[0][1]
         assert out[0][1] == out[1][1]
+
+
+class TestBaseRecast(helpers_of(_src.TestBaseRecast)):
+    # Parametrized over both formats: written in test_recast.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_drawn_as_the_target = _src.TestBaseRecast.test_drawn_as_the_target
+
+
+class TestDerivedRecast(helpers_of(_src.TestDerivedRecast)):
+    # Parametrized over both formats: written in test_recast.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_bar_is_one_unit_wide = _src.TestDerivedRecast.test_bar_is_one_unit_wide
+    test_type = _src.TestDerivedRecast.test_type
+
+
+class TestHistogramRecast(helpers_of(_src.TestHistogramRecast)):
+    # Parametrized over both formats: written in test_recast.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_bar_is_a_bin_wide = _src.TestHistogramRecast.test_bar_is_a_bin_wide
+    test_histogram_style = _src.TestHistogramRecast.test_histogram_style
+    test_user_colour_wins = _src.TestHistogramRecast.test_user_colour_wins
+    test_zero_on_the_height_axis = _src.TestHistogramRecast.test_zero_on_the_height_axis
+
+
+class TestRangeRecastBounds(helpers_of(_src.TestRangeRecastBounds)):
+    # Parametrized over both formats: written in test_recast.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_after_a_move = _src.TestRangeRecastBounds.test_after_a_move
+    test_axis_spans_both_bounds = _src.TestRangeRecastBounds.test_axis_spans_both_bounds
+    test_ciplot_yx_spans_both_limits = _src.TestRangeRecastBounds.test_ciplot_yx_spans_both_limits
+    test_key_and_title = _src.TestRangeRecastBounds.test_key_and_title
+
+
+class TestY2xSpellings(helpers_of(_src.TestY2xSpellings)):
+    # Parametrized over both formats: written in test_recast.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_abbreviations_fall_back = _src.TestY2xSpellings.test_abbreviations_fall_back

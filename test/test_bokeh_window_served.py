@@ -7,6 +7,9 @@ kinds share, are in test_bokeh_window.py.
 """
 import pytest  # noqa: F401
 
+import test_bokeh_window as _src
+from split_helpers import helpers_of
+
 from test_bokeh_window import (  # noqa: F401
     _boot, _notes, app, bokeh, curdoc, dr, load_app, os, subprocess,
     sys, warnings)
@@ -86,3 +89,9 @@ class TestTheServedAppChecksAtStart:
         note = dr._dash_bokeh_check("3.10.0")[1]
         assert dr._dash_relay_kind("(note:  " + note + ")") == (
             "note", note, False)
+
+
+class TestTheRuntimeCheck(helpers_of(_src.TestTheRuntimeCheck)):
+    # Parametrized over both formats: written in test_bokeh_window.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_above_the_window_is_one_note_and_the_page_is_written = _src.TestTheRuntimeCheck.test_above_the_window_is_one_note_and_the_page_is_written

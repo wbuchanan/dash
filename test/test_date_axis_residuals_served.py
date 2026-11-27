@@ -30,6 +30,13 @@ class TestOffDateLiterals(helpers_of(_src.TestOffDateLiterals)):
                if "past the dates a browser" in str(c.message)]
         assert len(got) == 1, got
 
+    # Parametrized over both formats: written in test_date_axis_residuals.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_literal_past_the_browser_is_left_out_with_one_note = _src.TestOffDateLiterals.test_a_literal_past_the_browser_is_left_out_with_one_note
+    test_drawn_after_a_filter_move = _src.TestOffDateLiterals.test_drawn_after_a_filter_move
+    test_drawn_in_both_modes = _src.TestOffDateLiterals.test_drawn_in_both_modes
+    test_the_off_date_axis_is_ticked_in_stata_numbers = _src.TestOffDateLiterals.test_the_off_date_axis_is_ticked_in_stata_numbers
+
 
 class TestADateBesideANumber(helpers_of(_src.TestADateBesideANumber)):
     def test_the_refinish_budget_holds(self):
@@ -57,3 +64,129 @@ class TestADateBesideANumber(helpers_of(_src.TestADateBesideANumber)):
             best = min(best, time.perf_counter() - t0)
         assert dr._dash_range_hull(fig.x_range)[1] < 20000
         assert best <= 0.2, best
+
+    # Parametrized over both formats: written in test_date_axis_residuals.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_date_bar_beside_a_number = _src.TestADateBesideANumber.test_a_date_bar_beside_a_number
+    test_a_period_bar_on_a_mixed_axis_is_one_unit_wide = _src.TestADateBesideANumber.test_a_period_bar_on_a_mixed_axis_is_one_unit_wide
+    test_after_a_filter_move = _src.TestADateBesideANumber.test_after_a_filter_move
+    test_by_panels_share_one_scale_in_stata_units = _src.TestADateBesideANumber.test_by_panels_share_one_scale_in_stata_units
+    test_explicit_labels_count_and_range = _src.TestADateBesideANumber.test_explicit_labels_count_and_range
+    test_labels_and_jitter_follow = _src.TestADateBesideANumber.test_labels_and_jitter_follow
+    test_minmax_reads_stata_units = _src.TestADateBesideANumber.test_minmax_reads_stata_units
+    test_the_labels_are_the_first_layers_format = _src.TestADateBesideANumber.test_the_labels_are_the_first_layers_format
+    test_the_raw_date_is_drawn_in_stata_units = _src.TestADateBesideANumber.test_the_raw_date_is_drawn_in_stata_units
+    test_xline_on_a_mixed_axis_is_a_stata_value = _src.TestADateBesideANumber.test_xline_on_a_mixed_axis_is_a_stata_value
+
+
+class TestABaseOnADateAxis(helpers_of(_src.TestABaseOnADateAxis)):
+    # Parametrized over both formats: written in test_date_axis_residuals.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_base_past_the_browser_is_the_default_with_a_note = _src.TestABaseOnADateAxis.test_a_base_past_the_browser_is_the_default_with_a_note
+    test_after_a_filter_move = _src.TestABaseOnADateAxis.test_after_a_filter_move
+    test_an_explicit_base_is_a_date = _src.TestABaseOnADateAxis.test_an_explicit_base_is_a_date
+
+
+class TestADateColourKeyIsInStataUnits(helpers_of(_src.TestADateColourKeyIsInStataUnits)):
+    # Parametrized over both formats: written in test_date_axis_residuals.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_period_key_is_in_its_own_units = _src.TestADateColourKeyIsInStataUnits.test_a_period_key_is_in_its_own_units
+    test_a_tc_key_is_in_statas_milliseconds = _src.TestADateColourKeyIsInStataUnits.test_a_tc_key_is_in_statas_milliseconds
+    test_colorcuts_are_read_in_stata_units = _src.TestADateColourKeyIsInStataUnits.test_colorcuts_are_read_in_stata_units
+    test_colordiscrete_levels_are_stata_numbers = _src.TestADateColourKeyIsInStataUnits.test_colordiscrete_levels_are_stata_numbers
+    test_colorlevels_bins_and_labels_in_stata_units = _src.TestADateColourKeyIsInStataUnits.test_colorlevels_bins_and_labels_in_stata_units
+    test_colorvarminmax_ticks_the_first_and_last_date = _src.TestADateColourKeyIsInStataUnits.test_colorvarminmax_ticks_the_first_and_last_date
+    test_the_bar_ticks_a_date_at_twoways_numbers = _src.TestADateColourKeyIsInStataUnits.test_the_bar_ticks_a_date_at_twoways_numbers
+    test_the_key_is_ticked_over_the_kept_days = _src.TestADateColourKeyIsInStataUnits.test_the_key_is_ticked_over_the_kept_days
+
+
+class TestANonKeyFigureIsUnchanged(helpers_of(_src.TestANonKeyFigureIsUnchanged)):
+    # Parametrized over both formats: written in test_date_axis_residuals.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_plain_scatter_builds_the_same_models = _src.TestANonKeyFigureIsUnchanged.test_a_plain_scatter_builds_the_same_models
+
+
+class TestANumberKeyIsInTwowaysCommaFormat(helpers_of(_src.TestANumberKeyIsInTwowaysCommaFormat)):
+    # Parametrized over both formats: written in test_date_axis_residuals.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_discrete_number_key_uses_commas = _src.TestANumberKeyIsInTwowaysCommaFormat.test_a_discrete_number_key_uses_commas
+    test_a_g_formatted_variable_keys_with_commas = _src.TestANumberKeyIsInTwowaysCommaFormat.test_a_g_formatted_variable_keys_with_commas
+    test_the_bar_ticks_a_number_at_twoways_numbers = _src.TestANumberKeyIsInTwowaysCommaFormat.test_the_bar_ticks_a_number_at_twoways_numbers
+
+
+class TestASecondAxisLeavesThePrimaryDate(helpers_of(_src.TestASecondAxisLeavesThePrimaryDate)):
+    # Parametrized over both formats: written in test_date_axis_residuals.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_numeric_second_axis_keeps_the_date_axis = _src.TestASecondAxisLeavesThePrimaryDate.test_a_numeric_second_axis_keeps_the_date_axis
+
+
+class TestASecondDateAxis(helpers_of(_src.TestASecondDateAxis)):
+    # Parametrized over both formats: written in test_date_axis_residuals.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_date_second_axis_is_a_date_axis = _src.TestASecondDateAxis.test_a_date_second_axis_is_a_date_axis
+    test_a_fit_on_a_date_y2_is_in_ms = _src.TestASecondDateAxis.test_a_fit_on_a_date_y2_is_in_ms
+    test_count_ticks_on_a_date_y2 = _src.TestASecondDateAxis.test_count_ticks_on_a_date_y2
+    test_line_range_and_labels_on_a_date_y2_are_dates = _src.TestASecondDateAxis.test_line_range_and_labels_on_a_date_y2_are_dates
+    test_yscale2_log_on_a_date_axis_draws_dates = _src.TestASecondDateAxis.test_yscale2_log_on_a_date_axis_draws_dates
+
+
+class TestFallbackTooltipsUseDisplayFormats(helpers_of(_src.TestFallbackTooltipsUseDisplayFormats)):
+    # Parametrized over both formats: written in test_date_axis_residuals.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_date_histograms_bins_are_dates = _src.TestFallbackTooltipsUseDisplayFormats.test_a_date_histograms_bins_are_dates
+    test_a_fit_on_a_date_axis_writes_dates = _src.TestFallbackTooltipsUseDisplayFormats.test_a_fit_on_a_date_axis_writes_dates
+    test_a_formatted_histograms_bins_have_commas = _src.TestFallbackTooltipsUseDisplayFormats.test_a_formatted_histograms_bins_have_commas
+    test_a_kdensity_names_its_variable_and_density = _src.TestFallbackTooltipsUseDisplayFormats.test_a_kdensity_names_its_variable_and_density
+    test_the_tooltips_survive_a_filter_move = _src.TestFallbackTooltipsUseDisplayFormats.test_the_tooltips_survive_a_filter_move
+
+
+class TestHistogramTooltipNamesItsMeasure(helpers_of(_src.TestHistogramTooltipNamesItsMeasure)):
+    # Parametrized over both formats: written in test_date_axis_residuals.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_an_emptied_histogram_is_tagged_too = _src.TestHistogramTooltipNamesItsMeasure.test_an_emptied_histogram_is_tagged_too
+    test_the_height_row_is_the_y_titles_word = _src.TestHistogramTooltipNamesItsMeasure.test_the_height_row_is_the_y_titles_word
+
+
+class TestLiteralLayersOnADateAxis(helpers_of(_src.TestLiteralLayersOnADateAxis)):
+    # Parametrized over both formats: written in test_date_axis_residuals.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_literal_on_a_numeric_axis_is_unchanged = _src.TestLiteralLayersOnADateAxis.test_a_literal_on_a_numeric_axis_is_unchanged
+    test_literals_are_placed_at_their_dates = _src.TestLiteralLayersOnADateAxis.test_literals_are_placed_at_their_dates
+    test_the_literal_is_in_the_hull = _src.TestLiteralLayersOnADateAxis.test_the_literal_is_in_the_hull
+    test_the_positions_hold_after_a_filter_move = _src.TestLiteralLayersOnADateAxis.test_the_positions_hold_after_a_filter_move
+
+
+class TestNonDateFiguresAreUnchanged(helpers_of(_src.TestNonDateFiguresAreUnchanged)):
+    # Parametrized over both formats: written in test_date_axis_residuals.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_date_axis_layer_carries_no_transform = _src.TestNonDateFiguresAreUnchanged.test_a_date_axis_layer_carries_no_transform
+    test_no_transform_and_the_same_axes = _src.TestNonDateFiguresAreUnchanged.test_no_transform_and_the_same_axes
+
+
+class TestRangeAndPcLayersGetADateAxis(helpers_of(_src.TestRangeAndPcLayersGetADateAxis)):
+    # Parametrized over both formats: written in test_date_axis_residuals.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_pc_with_one_date_end_is_mixed = _src.TestRangeAndPcLayersGetADateAxis.test_a_pc_with_one_date_end_is_mixed
+    test_after_a_filter_move = _src.TestRangeAndPcLayersGetADateAxis.test_after_a_filter_move
+    test_range_and_pc_types_get_a_date_axis = _src.TestRangeAndPcLayersGetADateAxis.test_range_and_pc_types_get_a_date_axis
+    test_the_axis_reads_the_first_bounds_format = _src.TestRangeAndPcLayersGetADateAxis.test_the_axis_reads_the_first_bounds_format
+
+
+class TestTheKeyTextTruth(helpers_of(_src.TestTheKeyTextTruth)):
+    # Parametrized over both formats: written in test_date_axis_residuals.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_every_probe_keys_as_twoway = _src.TestTheKeyTextTruth.test_every_probe_keys_as_twoway
+
+
+class TestZlabelOnAColourKey(helpers_of(_src.TestZlabelOnAColourKey)):
+    # Parametrized over both formats: written in test_date_axis_residuals.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_hex_format_is_written = _src.TestZlabelOnAColourKey.test_a_hex_format_is_written
+    test_a_numeric_format_writes_the_stored_value = _src.TestZlabelOnAColourKey.test_a_numeric_format_writes_the_stored_value
+    test_count_ticks_are_twoways = _src.TestZlabelOnAColourKey.test_count_ticks_are_twoways
+    test_explicit_ticks_and_labels_are_stata_values = _src.TestZlabelOnAColourKey.test_explicit_ticks_and_labels_are_stata_values
+    test_format_reaches_a_discrete_key_silently = _src.TestZlabelOnAColourKey.test_format_reaches_a_discrete_key_silently
+    test_format_reaches_the_binned_labels = _src.TestZlabelOnAColourKey.test_format_reaches_the_binned_labels
+    test_format_td_writes_dates = _src.TestZlabelOnAColourKey.test_format_td_writes_dates
+    test_minmax_ticks_the_first_and_last = _src.TestZlabelOnAColourKey.test_minmax_ticks_the_first_and_last
+    test_zscale_range_is_read_in_stata_units = _src.TestZlabelOnAColourKey.test_zscale_range_is_read_in_stata_units

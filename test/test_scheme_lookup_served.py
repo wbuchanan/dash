@@ -109,3 +109,41 @@ class TestPerGraphSchemes(helpers_of(_src.TestPerGraphSchemes)):
                   for i in (1, 2, 3)]
         _doc, msgs = tp._served(tp._spec(graphs=graphs))
         assert len([m for m in msgs if "nowhere34 not found" in m]) == 1, msgs
+
+    # Parametrized over both formats: written in test_scheme_lookup.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_graphs_scheme_draws_that_graph_only = _src.TestPerGraphSchemes.test_a_graphs_scheme_draws_that_graph_only
+    test_a_graphs_scheme_sets_that_graphs_size = _src.TestPerGraphSchemes.test_a_graphs_scheme_sets_that_graphs_size
+    test_a_graphs_unknown_scheme_is_reported_once_for_it_alone = _src.TestPerGraphSchemes.test_a_graphs_unknown_scheme_is_reported_once_for_it_alone
+    test_each_graph_is_drawn_in_its_own_scheme = _src.TestPerGraphSchemes.test_each_graph_is_drawn_in_its_own_scheme
+    test_no_one_scheme_warning = _src.TestPerGraphSchemes.test_no_one_scheme_warning
+
+
+class TestIncludeWalksTheAdoPath(helpers_of(_src.TestIncludeWalksTheAdoPath)):
+    # Parametrized over both formats: written in test_scheme_lookup.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_an_include_nowhere_still_notes_once = _src.TestIncludeWalksTheAdoPath.test_an_include_nowhere_still_notes_once
+    test_an_include_of_a_prefixed_file = _src.TestIncludeWalksTheAdoPath.test_an_include_of_a_prefixed_file
+
+
+class TestStatasFileName(helpers_of(_src.TestStatasFileName)):
+    # Parametrized over both formats: written in test_scheme_lookup.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_graph_level_name_is_found = _src.TestStatasFileName.test_a_graph_level_name_is_found
+    test_a_prefixed_file_is_found_in_both_modes = _src.TestStatasFileName.test_a_prefixed_file_is_found_in_both_modes
+    test_the_session_scheme_is_found = _src.TestStatasFileName.test_the_session_scheme_is_found
+
+
+class TestThemeNamesAndFiles(helpers_of(_src.TestThemeNamesAndFiles)):
+    # Parametrized over both formats: written in test_scheme_lookup.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_graph_level_alias_is_the_alias_in_both_modes = _src.TestThemeNamesAndFiles.test_a_graph_level_alias_is_the_alias_in_both_modes
+    test_an_explicit_alias_loses_to_a_file = _src.TestThemeNamesAndFiles.test_an_explicit_alias_loses_to_a_file
+    test_an_explicit_alias_without_a_file_is_the_alias = _src.TestThemeNamesAndFiles.test_an_explicit_alias_without_a_file_is_the_alias
+    test_an_inherited_theme_named_file_is_the_file = _src.TestThemeNamesAndFiles.test_an_inherited_theme_named_file_is_the_file
+
+
+class TestThirdPartySchemes(helpers_of(_src.TestThirdPartySchemes)):
+    # Parametrized over both formats: written in test_scheme_lookup.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_an_ado_path_schemes_unread_directives_are_kept_silently = _src.TestThirdPartySchemes.test_an_ado_path_schemes_unread_directives_are_kept_silently

@@ -28,6 +28,24 @@ class TestBothModesNameAnUnlabelledVariable(helpers_of(_src.TestBothModesNameAnU
         assert _widget_titles("saved", saved) == \
             _widget_titles("served", served) == ["g", "x"]
 
+    # Parametrized over both formats: written in test_unlabelled_variables.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_colour_key_is_titled_by_name = _src.TestBothModesNameAnUnlabelledVariable.test_a_colour_key_is_titled_by_name
+    test_a_computed_layer_never_names_an_unrelated_variable = _src.TestBothModesNameAnUnlabelledVariable.test_a_computed_layer_never_names_an_unrelated_variable
+    test_a_date_axis_is_titled_by_name = _src.TestBothModesNameAnUnlabelledVariable.test_a_date_axis_is_titled_by_name
+    test_a_fit_beside_data_keys_the_data_by_name = _src.TestBothModesNameAnUnlabelledVariable.test_a_fit_beside_data_keys_the_data_by_name
+    test_a_label_of_blanks_is_drawn_blank = _src.TestBothModesNameAnUnlabelledVariable.test_a_label_of_blanks_is_drawn_blank
+    test_a_mixed_graph_uses_label_or_name = _src.TestBothModesNameAnUnlabelledVariable.test_a_mixed_graph_uses_label_or_name
+    test_a_range_tooltip_names_both_ends = _src.TestBothModesNameAnUnlabelledVariable.test_a_range_tooltip_names_both_ends
+    test_axis_titles_are_the_names = _src.TestBothModesNameAnUnlabelledVariable.test_axis_titles_are_the_names
+    test_by_panels_title_axes_by_name = _src.TestBothModesNameAnUnlabelledVariable.test_by_panels_title_axes_by_name
+    test_filter_widgets_are_titled_by_name = _src.TestBothModesNameAnUnlabelledVariable.test_filter_widgets_are_titled_by_name
+    test_histogram_titles_and_bin_row_name_the_variable = _src.TestBothModesNameAnUnlabelledVariable.test_histogram_titles_and_bin_row_name_the_variable
+    test_legend_keys_are_the_names = _src.TestBothModesNameAnUnlabelledVariable.test_legend_keys_are_the_names
+    test_legend_on_keys_a_single_layer_by_name = _src.TestBothModesNameAnUnlabelledVariable.test_legend_on_keys_a_single_layer_by_name
+    test_tooltip_rows_name_the_variables = _src.TestBothModesNameAnUnlabelledVariable.test_tooltip_rows_name_the_variables
+    test_univariate_keys_follow_twoway = _src.TestBothModesNameAnUnlabelledVariable.test_univariate_keys_follow_twoway
+
 
 class TestAfterAFilterMove(helpers_of(_src.TestAfterAFilterMove)):
     def test_served_names_survive_a_move(self, tmp_path):
@@ -55,3 +73,9 @@ class TestTheServedCopy(helpers_of(_src.TestTheServedCopy)):
                      "_dash_filter_base_title"):
             assert f"def {name}(" in src, name
         assert re.search(r"var_labels = _dash_clean_var_labels\(", src)
+
+
+class TestMalformedLabels(helpers_of(_src.TestMalformedLabels)):
+    # Parametrized over both formats: written in test_unlabelled_variables.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_the_build_draws_names = _src.TestMalformedLabels.test_the_build_draws_names

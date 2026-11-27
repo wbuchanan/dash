@@ -28,6 +28,14 @@ class TestSecondAxisDefaultTitle(helpers_of(_src.TestSecondAxisDefaultTitle)):
                         a.major_label_text_color])
         assert got[0] == got[1]
 
+    # Parametrized over both formats: written in test_textbox_no_text.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_default_title = _src.TestSecondAxisDefaultTitle.test_default_title
+    test_histogram_on_axis_two = _src.TestSecondAxisDefaultTitle.test_histogram_on_axis_two
+    test_no_default_under_by = _src.TestSecondAxisDefaultTitle.test_no_default_under_by
+    test_scheme_style = _src.TestSecondAxisDefaultTitle.test_scheme_style
+    test_suffix_alone = _src.TestSecondAxisDefaultTitle.test_suffix_alone
+
 
 class TestEndToEnd(helpers_of(_src.TestEndToEnd)):
     def test_served_app_after_a_filter_move(self, tmp_path):
@@ -107,3 +115,26 @@ class TestTheFixtureIsPinned:
                     assert size == LARGE, (pid, mode, size)
                 if style == "red":
                     assert colour == "#ff0000", (pid, mode, colour)
+
+
+class TestSubOptionsKeepTheDefault(helpers_of(_src.TestSubOptionsKeepTheDefault)):
+    # Parametrized over both formats: written in test_textbox_no_text.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_an_unlabelled_variable_is_styled = _src.TestSubOptionsKeepTheDefault.test_an_unlabelled_variable_is_styled
+    test_by_panels = _src.TestSubOptionsKeepTheDefault.test_by_panels
+    test_colour_keeps_the_x_title = _src.TestSubOptionsKeepTheDefault.test_colour_keeps_the_x_title
+    test_empty_text_with_suffix = _src.TestSubOptionsKeepTheDefault.test_empty_text_with_suffix
+    test_every_spelling = _src.TestSubOptionsKeepTheDefault.test_every_spelling
+    test_histogram_kdensity = _src.TestSubOptionsKeepTheDefault.test_histogram_kdensity
+    test_lone_second_axis = _src.TestSubOptionsKeepTheDefault.test_lone_second_axis
+    test_merged_values = _src.TestSubOptionsKeepTheDefault.test_merged_values
+    test_size_keeps_the_y_title = _src.TestSubOptionsKeepTheDefault.test_size_keeps_the_y_title
+    test_unhonoured_suboption_keeps_title_and_is_named = _src.TestSubOptionsKeepTheDefault.test_unhonoured_suboption_keeps_title_and_is_named
+
+
+class TestTrailingComma(helpers_of(_src.TestTrailingComma)):
+    # Parametrized over both formats: written in test_textbox_no_text.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_double_comma = _src.TestTrailingComma.test_double_comma
+    test_facet_title_keeps_its_panel = _src.TestTrailingComma.test_facet_title_keeps_its_panel
+    test_title_family_both_modes = _src.TestTrailingComma.test_title_family_both_modes

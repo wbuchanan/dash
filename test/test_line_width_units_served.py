@@ -31,3 +31,65 @@ class TestAfterAFilterMove(helpers_of(_src.TestAfterAFilterMove)):
         raw = [v for v, lab in w.options if lab == action[1]][0]
         tp._fire(w, raw)
         assert widths() == before and before
+
+
+class TestAbsoluteUnits(helpers_of(_src.TestAbsoluteUnits)):
+    # Parametrized over both formats: written in test_line_width_units.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_the_reference_length_scales_them = _src.TestAbsoluteUnits.test_the_reference_length_scales_them
+
+
+class TestAnUnknownNameKeepsTheSchemeDefault(helpers_of(_src.TestAnUnknownNameKeepsTheSchemeDefault)):
+    # Parametrized over both formats: written in test_line_width_units.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_economist_abc_is_the_schemes_width = _src.TestAnUnknownNameKeepsTheSchemeDefault.test_economist_abc_is_the_schemes_width
+
+
+class TestEmptyOptionsChangeNothing(helpers_of(_src.TestEmptyOptionsChangeNothing)):
+    # Parametrized over both formats: written in test_line_width_units.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_every_line_type_draws_the_schemes_width = _src.TestEmptyOptionsChangeNothing.test_every_line_type_draws_the_schemes_width
+
+
+class TestEveryLineSiteBothModes(helpers_of(_src.TestEveryLineSiteBothModes)):
+    # Parametrized over both formats: written in test_line_width_units.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_1pt_at_every_site = _src.TestEveryLineSiteBothModes.test_1pt_at_every_site
+    test_thick_at_every_site = _src.TestEveryLineSiteBothModes.test_thick_at_every_site
+
+
+class TestNamesAreCaseSensitive(helpers_of(_src.TestNamesAreCaseSensitive)):
+    # Parametrized over both formats: written in test_line_width_units.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_capitalised_name_is_noted_and_the_default_drawn = _src.TestNamesAreCaseSensitive.test_a_capitalised_name_is_noted_and_the_default_drawn
+
+
+class TestTheBandOutline(helpers_of(_src.TestTheBandOutline)):
+    # Parametrized over both formats: written in test_line_width_units.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_wide_alwidth_is_not_dropped = _src.TestTheBandOutline.test_a_wide_alwidth_is_not_dropped
+
+
+class TestTheHairlineFloor(helpers_of(_src.TestTheHairlineFloor)):
+    # Parametrized over both formats: written in test_line_width_units.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_width_below_0_3pt_is_drawn_at_it = _src.TestTheHairlineFloor.test_a_width_below_0_3pt_is_drawn_at_it
+
+
+class TestTheMultiplier(helpers_of(_src.TestTheMultiplier)):
+    # Parametrized over both formats: written in test_line_width_units.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_star_multiplies_the_site_default = _src.TestTheMultiplier.test_star_multiplies_the_site_default
+
+
+class TestTheRendererBound(helpers_of(_src.TestTheRendererBound)):
+    # Parametrized over both formats: written in test_line_width_units.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_10000_units_is_drawn_and_more_is_noted = _src.TestTheRendererBound.test_10000_units_is_drawn_and_more_is_noted
+
+
+class TestVvvthinAndNone(helpers_of(_src.TestVvvthinAndNone)):
+    # Parametrized over both formats: written in test_line_width_units.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_none_draws_nothing = _src.TestVvvthinAndNone.test_none_draws_nothing
+    test_vvvthin_is_the_hairline = _src.TestVvvthinAndNone.test_vvvthin_is_the_hairline

@@ -484,17 +484,6 @@ def _one_line(fig):
 # ===========================================================================
 
 
-def test_mlabformat_g_is_honoured_in_both_modes():
-    """GAPS2 E3/G6, WP-28 S12: every f/g/e format is written as Stata
-    writes it; %9.3g was named and dropped before."""
-    r, doc, s1, v1 = _both(
-        [plot_for("scatter", {"mlabel": "mpg", "mlabformat": "%9.3g"})])
-    assert s1 == v1 and not s1, s1
-    want = [dr._dash_fmt_text(float(v), "%9.3g") for v in _DF["mpg"]]
-    for fig in _figures(r, doc):
-        assert _texts(_labelset(fig)) == want
-
-
 def test_mlabformat_on_a_date_variable_is_named_and_the_dates_kept():
     """A date variable's labels are drawn as dates; the format is named.
     (The saved renderer only: the served app's date gap is BUGS.md's.)"""

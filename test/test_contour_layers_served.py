@@ -39,3 +39,39 @@ class TestServedCarries:
             assert "def %s(" % name in src, name
         for name in ("_DASH_CONTOUR_TYPES", "_DASH_CONTOUR_CAP_NOTE"):
             assert "\n%s = " % name in src, name
+
+
+class TestContourDraws(helpers_of(_src.TestContourDraws)):
+    # Parametrized over both formats: written in test_contour_layers.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_renderer_levels_and_colours = _src.TestContourDraws.test_renderer_levels_and_colours
+
+
+class TestContourlineDraws(helpers_of(_src.TestContourlineDraws)):
+    # Parametrized over both formats: written in test_contour_layers.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_lines_only = _src.TestContourlineDraws.test_lines_only
+
+
+class TestHorizontal(helpers_of(_src.TestHorizontal)):
+    # Parametrized over both formats: written in test_contour_layers.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_swapped = _src.TestHorizontal.test_swapped
+
+
+class TestInterp(helpers_of(_src.TestInterp)):
+    # Parametrized over both formats: written in test_contour_layers.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_each = _src.TestInterp.test_each
+
+
+class TestTheCap(helpers_of(_src.TestTheCap)):
+    # Parametrized over both formats: written in test_contour_layers.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_note_and_frozen = _src.TestTheCap.test_note_and_frozen
+
+
+class TestTheKey(helpers_of(_src.TestTheKey)):
+    # Parametrized over both formats: written in test_contour_layers.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_placement = _src.TestTheKey.test_placement

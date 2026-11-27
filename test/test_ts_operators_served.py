@@ -84,3 +84,27 @@ class TestTheServedCopy(helpers_of(_src.TestTheServedCopy)):
         for name in ("_DASH_TSOP_PREFIX", "_DASH_TSOP_NAME_RE",
                      "_DASH_TSOP_EXPR_RE", "_DASH_TSOP_LABEL_MAX"):
             assert getattr(mod, name) == getattr(dr, name), name
+
+
+class TestBothModesMatchTwoway(helpers_of(_src.TestBothModesMatchTwoway)):
+    # Parametrized over both formats: written in test_ts_operators.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_every_probe = _src.TestBothModesMatchTwoway.test_every_probe
+
+
+class TestTheCsv(helpers_of(_src.TestTheCsv)):
+    # Parametrized over both formats: written in test_ts_operators.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_the_header_is_the_expression = _src.TestTheCsv.test_the_header_is_the_expression
+
+
+class TestTheDateAxisTicks(helpers_of(_src.TestTheDateAxisTicks)):
+    # Parametrized over both formats: written in test_ts_operators.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_every_tick_probe = _src.TestTheDateAxisTicks.test_every_tick_probe
+
+
+class TestTheTsColumnNamesNeverReachTheUser(helpers_of(_src.TestTheTsColumnNamesNeverReachTheUser)):
+    # Parametrized over both formats: written in test_ts_operators.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_case = _src.TestTheTsColumnNamesNeverReachTheUser.test_case

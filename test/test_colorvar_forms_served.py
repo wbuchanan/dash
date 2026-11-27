@@ -375,3 +375,31 @@ class TestTheKeptColourRows(helpers_of(_src.TestTheKeptColourRows)):
         (plan,) = dr._dash_cvar_plans(doc.roots)
         assert plan["graph"] == "g1"
         assert sorted(plan["rows"].data["id"]) == list(range(10))
+
+
+class TestAValueLabelCalledMissing(helpers_of(_src.TestAValueLabelCalledMissing)):
+    # Parametrized over both formats: written in test_colorvar_forms.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_label_is_a_level_and_missing_is_missing = _src.TestAValueLabelCalledMissing.test_a_label_is_a_level_and_missing_is_missing
+
+
+class TestOneKeyPerLayer(helpers_of(_src.TestOneKeyPerLayer)):
+    # Parametrized over both formats: written in test_colorvar_forms.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_rconnected_draws_one_key = _src.TestOneKeyPerLayer.test_rconnected_draws_one_key
+
+
+class TestTheColourFieldName(helpers_of(_src.TestTheColourFieldName)):
+    # Parametrized over both formats: written in test_colorvar_forms.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_user_variable_named_like_the_old_field_is_untouched = _src.TestTheColourFieldName.test_a_user_variable_named_like_the_old_field_is_untouched
+    test_two_colorvar_layers_on_one_graph_keep_their_own_bins = _src.TestTheColourFieldName.test_two_colorvar_layers_on_one_graph_keep_their_own_bins
+    test_two_linked_graphs_keep_their_own_bins = _src.TestTheColourFieldName.test_two_linked_graphs_keep_their_own_bins
+
+
+class TestTheDomainIsReset(helpers_of(_src.TestTheDomainIsReset)):
+    # Parametrized over both formats: written in test_colorvar_forms.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_later_layer_is_not_restricted = _src.TestTheDomainIsReset.test_a_later_layer_is_not_restricted
+    test_the_attribute_is_none_after_a_layer_raises = _src.TestTheDomainIsReset.test_the_attribute_is_none_after_a_layer_raises
+    test_the_attribute_is_none_after_the_render = _src.TestTheDomainIsReset.test_the_attribute_is_none_after_the_render

@@ -271,6 +271,12 @@ class TestTheRedrawGeometry(helpers_of(_src.TestTheRedrawGeometry)):
         widths = _vbar_widths(figs)
         assert widths == [("value", 1.0), ("value", 1.0)], widths
 
+    # Parametrized over both formats: written in test_served_filter_move.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_non_finite_or_non_positive_width_is_ignored = _src.TestTheRedrawGeometry.test_a_non_finite_or_non_positive_width_is_ignored
+    test_a_zero_width_is_drawn = _src.TestTheRedrawGeometry.test_a_zero_width_is_drawn
+    test_an_untagged_source_is_left_alone = _src.TestTheRedrawGeometry.test_an_untagged_source_is_left_alone
+
 
 class TestTheServedBarAfterAMove:
 

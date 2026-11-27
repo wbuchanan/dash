@@ -35,3 +35,53 @@ class TestTheServedCopy:
                      "_DASH_ADDED_TEXT_PLACE =", "_DASH_ADDED_TEXT_ORIENT =",
                      "_DASH_ADDED_TEXT_HONOURED ="):
             assert name in src, name
+
+
+class TestAgainstTwoway(helpers_of(_src.TestAgainstTwoway)):
+    # Parametrized over both formats: written in test_added_text.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_probe = _src.TestAgainstTwoway.test_probe
+
+
+class TestAxes(helpers_of(_src.TestAxes)):
+    # Parametrized over both formats: written in test_added_text.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_dates = _src.TestAxes.test_dates
+    test_second_axis = _src.TestAxes.test_second_axis
+
+
+class TestByPanels(helpers_of(_src.TestByPanels)):
+    # Parametrized over both formats: written in test_added_text.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_every_panel = _src.TestByPanels.test_every_panel
+
+
+class TestLongText(helpers_of(_src.TestLongText)):
+    # Parametrized over both formats: written in test_added_text.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_line_that_is_no_string_is_still_refused = _src.TestLongText.test_a_line_that_is_no_string_is_still_refused
+    test_drawn_whole = _src.TestLongText.test_drawn_whole
+
+
+class TestSchemeDefaults(helpers_of(_src.TestSchemeDefaults)):
+    # Parametrized over both formats: written in test_added_text.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_text_option_keys = _src.TestSchemeDefaults.test_text_option_keys
+
+
+class TestTheHull(helpers_of(_src.TestTheHull)):
+    # Parametrized over both formats: written in test_added_text.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_texts_never_widen_an_axis = _src.TestTheHull.test_texts_never_widen_an_axis
+
+
+class TestTheLimit(helpers_of(_src.TestTheLimit)):
+    # Parametrized over both formats: written in test_added_text.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_the_row_and_the_renderer_bound = _src.TestTheLimit.test_the_row_and_the_renderer_bound
+
+
+class TestTheTextIsDrawn(helpers_of(_src.TestTheTextIsDrawn)):
+    # Parametrized over both formats: written in test_added_text.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_one_point = _src.TestTheTextIsDrawn.test_one_point

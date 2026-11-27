@@ -24,3 +24,33 @@ class TestRangeBounds(helpers_of(_src.TestRangeBounds)):
                 dr.ServerAppBuilder(sp, dp).build(ap)
             with open(ap, encoding="utf-8") as fh:
                 assert "def _dash_range_bounds(" in fh.read()
+
+
+class TestKdensityZero(helpers_of(_src.TestKdensityZero)):
+    # Parametrized over both formats: written in test_value_bounds.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_zero_is_the_rule = _src.TestKdensityZero.test_zero_is_the_rule
+
+
+class TestLevel(helpers_of(_src.TestLevel)):
+    # Parametrized over both formats: written in test_value_bounds.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_any_level_draws_as_twoway = _src.TestLevel.test_any_level_draws_as_twoway
+
+
+class TestLowessReset(helpers_of(_src.TestLowessReset)):
+    # Parametrized over both formats: written in test_value_bounds.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_silent = _src.TestLowessReset.test_silent
+
+
+class TestRangeVar(helpers_of(_src.TestRangeVar)):
+    # Parametrized over both formats: written in test_value_bounds.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_both_modes = _src.TestRangeVar.test_both_modes
+
+
+class TestRangeVarEmpty(helpers_of(_src.TestRangeVarEmpty)):
+    # Parametrized over both formats: written in test_value_bounds.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_empty_curve = _src.TestRangeVarEmpty.test_empty_curve

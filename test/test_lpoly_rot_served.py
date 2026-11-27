@@ -7,6 +7,9 @@ kinds share, are in test_lpoly_rot.py.
 """
 import pytest  # noqa: F401
 
+import test_lpoly_rot as _src
+from split_helpers import helpers_of
+
 from test_lpoly_rot import (  # noqa: F401
     _auto_df, _plot, _row, _sample, _served_doc, _spec, dr, exec_app,
     warnings)
@@ -37,3 +40,16 @@ class TestTheServedAppCarriesTheRule:
         assert h == dr.GlyphMapper._default_lpoly_bwidth(x, y, None, 2,
                                                          "biweight")
         assert abs(h / 302.44936813331043 - 1) <= r["tol"]
+
+
+class TestMapLpolyUsesTheRule(helpers_of(_src.TestMapLpolyUsesTheRule)):
+    # Parametrized over both formats: written in test_lpoly_rot.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_missing_bandwidth_draws_a_zero_line = _src.TestMapLpolyUsesTheRule.test_a_missing_bandwidth_draws_a_zero_line
+    test_by_panels_use_their_own_bandwidth = _src.TestMapLpolyUsesTheRule.test_by_panels_use_their_own_bandwidth
+
+
+class TestRotDegenerate(helpers_of(_src.TestRotDegenerate)):
+    # Parametrized over both formats: written in test_lpoly_rot.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_x_of_zeros_and_ones_draws_a_line_at_zero = _src.TestRotDegenerate.test_x_of_zeros_and_ones_draws_a_line_at_zero

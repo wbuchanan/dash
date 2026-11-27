@@ -3822,11 +3822,6 @@ class _Agree:
 
 
 @pytest.mark.parametrize("name,spec", CORPUS)
-class TestTheTwoModesAgree(_Agree):
-    pass
-
-
-@pytest.mark.parametrize("name,spec", CORPUS)
 class TestTheServedBuildNamesTheSavedNotes:
     """WP-30 P1.26b (A83): ``dash build, server`` raises the notes the
     saved build raises -- the planners' at build, then those of one trial
@@ -3875,11 +3870,6 @@ def test_every_must_warn_entry_is_in_the_corpus():
     """A renamed entry would leave its _MUST_WARN line checking nothing."""
     names = {p.values[0] for p in CORPUS + DATE_CORPUS}
     assert set(_MUST_WARN) <= names, sorted(set(_MUST_WARN) - names)
-
-
-@pytest.mark.parametrize("name,spec", DATE_CORPUS)
-class TestTheTwoModesAgreeOnDates(_Agree):
-    """See ``DATE_CORPUS``: once a known server gap, now held equal."""
 
 
 # ---------------------------------------------------------------------------

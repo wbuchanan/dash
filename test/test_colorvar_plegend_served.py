@@ -8,6 +8,8 @@ kinds share, are in test_colorvar_plegend.py.
 import pytest  # noqa: F401
 
 import test_colorvar_plegend as _src
+from test_colorvar_plegend import (  # noqa: F401  (fixtures of the reused tests)
+    tmp)
 from split_helpers import helpers_of
 from test_colorvar_plegend import (  # noqa: F401
     _CELL_MOVES, _MOVE_CASES, _cell_record, _legend_record, json, tp)
@@ -79,3 +81,31 @@ class TestTheKeyCellAfterAMove:
         session.set(w, tp._move_widget_value(w, kind, label))
         session.run(cb)
         assert _cell_record(r._last_layout_root.references()) == want
+
+
+class TestLegendLeavesTheKey(helpers_of(_src.TestLegendLeavesTheKey)):
+    # Parametrized over both formats: written in test_colorvar_plegend.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_cell = _src.TestLegendLeavesTheKey.test_cell
+    test_contourline_levels = _src.TestLegendLeavesTheKey.test_contourline_levels
+    test_probe = _src.TestLegendLeavesTheKey.test_probe
+    test_the_plot_legend_takes_it = _src.TestLegendLeavesTheKey.test_the_plot_legend_takes_it
+
+
+class TestOneValue(helpers_of(_src.TestOneValue)):
+    # Parametrized over both formats: written in test_colorvar_plegend.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_probe = _src.TestOneValue.test_probe
+
+
+class TestReverse(helpers_of(_src.TestReverse)):
+    # Parametrized over both formats: written in test_colorvar_plegend.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_plegend_unchanged = _src.TestReverse.test_plegend_unchanged
+    test_probe = _src.TestReverse.test_probe
+
+
+class TestThePlegendKey(helpers_of(_src.TestThePlegendKey)):
+    # Parametrized over both formats: written in test_colorvar_plegend.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_probe = _src.TestThePlegendKey.test_probe

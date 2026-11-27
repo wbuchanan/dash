@@ -7,6 +7,9 @@ kinds share, are in test_scheme_review_fixes.py.
 """
 import pytest  # noqa: F401
 
+import test_scheme_review_fixes as _src
+from split_helpers import helpers_of
+
 from test_scheme_review_fixes import (  # noqa: F401
     MODES, _figures, plot_for, tp)
 
@@ -33,3 +36,40 @@ def test_both_modes_title_a_by_panel_the_same(title, want):
     assert titles["standalone"] == [(want, "Domestic"),
                                     (want, "Foreign")], titles
     assert titles["served"] == titles["standalone"], titles
+
+
+class TestAxisLineWidth(helpers_of(_src.TestAxisLineWidth)):
+    # Parametrized over both formats: written in test_scheme_review_fixes.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_numeric_axisline_is_a_stata_linewidth_unit = _src.TestAxisLineWidth.test_a_numeric_axisline_is_a_stata_linewidth_unit
+    test_a_shipped_schemes_axisline_width_is_on_every_axis = _src.TestAxisLineWidth.test_a_shipped_schemes_axisline_width_is_on_every_axis
+
+
+class TestMarkColourIsForMarkers(helpers_of(_src.TestMarkColourIsForMarkers)):
+    # Parametrized over both formats: written in test_scheme_review_fixes.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_markers_take_p1markfill_and_segments_take_p1 = _src.TestMarkColourIsForMarkers.test_markers_take_p1markfill_and_segments_take_p1
+
+
+class TestRowsAndColsAreAlternatives(helpers_of(_src.TestRowsAndColsAreAlternatives)):
+    # Parametrized over both formats: written in test_scheme_review_fixes.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_both_given_rows_wins = _src.TestRowsAndColsAreAlternatives.test_both_given_rows_wins
+    test_cols_alone_frees_the_rows = _src.TestRowsAndColsAreAlternatives.test_cols_alone_frees_the_rows
+    test_neither_given_keeps_the_schemes_columns = _src.TestRowsAndColsAreAlternatives.test_neither_given_keeps_the_schemes_columns
+    test_rows_alone_frees_the_columns = _src.TestRowsAndColsAreAlternatives.test_rows_alone_frees_the_columns
+
+
+class TestSidePanelLegendIsCentred(helpers_of(_src.TestSidePanelLegendIsCentred)):
+    # Parametrized over both formats: written in test_scheme_review_fixes.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_bare_direction_word_leaves_the_schemes_placement = _src.TestSidePanelLegendIsCentred.test_a_bare_direction_word_leaves_the_schemes_placement
+    test_an_explicit_position_is_centred = _src.TestSidePanelLegendIsCentred.test_an_explicit_position_is_centred
+    test_inside_placements_are_unchanged = _src.TestSidePanelLegendIsCentred.test_inside_placements_are_unchanged
+    test_the_schemes_default_placement_is_centred = _src.TestSidePanelLegendIsCentred.test_the_schemes_default_placement_is_centred
+
+
+class TestSidePanelLegendOrder(helpers_of(_src.TestSidePanelLegendOrder)):
+    # Parametrized over both formats: written in test_scheme_review_fixes.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_the_legend_precedes_every_label_and_follows_the_axis = _src.TestSidePanelLegendOrder.test_the_legend_precedes_every_label_and_follows_the_axis

@@ -8,6 +8,8 @@ kinds share, are in test_colorvar_key.py.
 import pytest  # noqa: F401
 
 import test_colorvar_key as _src
+from test_colorvar_key import (  # noqa: F401  (fixtures of the reused tests)
+    _auto)
 from split_helpers import helpers_of
 from test_colorvar_key import (  # noqa: F401
     _EXTRA_MOVES, _cell_record, cb, dr, tp)
@@ -108,3 +110,110 @@ class TestTheKeyCellHelpers(helpers_of(_src.TestTheKeyCellHelpers)):
         assert dr._dash_contour_key_state(c._dash_keycell) == (
             [1.0, 5.0], {1.0: "1", 5.0: "5"})
         assert dr._dash_contour_key_state(None) == ([], {})
+
+
+class TestClegendSuboptions(helpers_of(_src.TestClegendSuboptions)):
+    # Parametrized over both formats: written in test_colorvar_key.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_altaxis = _src.TestClegendSuboptions.test_altaxis
+    test_bmargin = _src.TestClegendSuboptions.test_bmargin
+    test_bplacement_is_silent = _src.TestClegendSuboptions.test_bplacement_is_silent
+    test_region = _src.TestClegendSuboptions.test_region
+    test_subtitle_note_caption = _src.TestClegendSuboptions.test_subtitle_note_caption
+
+
+class TestClegendTitle(helpers_of(_src.TestClegendTitle)):
+    # Parametrized over both formats: written in test_colorvar_key.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_wide_title_s_box_is_capped = _src.TestClegendTitle.test_a_wide_title_s_box_is_capped
+    test_box = _src.TestClegendTitle.test_box
+    test_no_box_without_box = _src.TestClegendTitle.test_no_box_without_box
+    test_the_title_above_the_key = _src.TestClegendTitle.test_the_title_above_the_key
+
+
+class TestColorkeysreverse(helpers_of(_src.TestColorkeysreverse)):
+    # Parametrized over both formats: written in test_colorvar_key.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_continuous_key_is_unchanged = _src.TestColorkeysreverse.test_a_continuous_key_is_unchanged
+    test_a_discrete_key_reverses_its_colours = _src.TestColorkeysreverse.test_a_discrete_key_reverses_its_colours
+
+
+class TestContourlineLegend(helpers_of(_src.TestContourlineLegend)):
+    # Parametrized over both formats: written in test_colorvar_key.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_colorlines_keys_its_levels = _src.TestContourlineLegend.test_colorlines_keys_its_levels
+    test_plain_contourline_draws_no_legend_and_no_note = _src.TestContourlineLegend.test_plain_contourline_draws_no_legend_and_no_note
+    test_plegend_places_it = _src.TestContourlineLegend.test_plegend_places_it
+
+
+class TestIlegendsKeys(helpers_of(_src.TestIlegendsKeys)):
+    # Parametrized over both formats: written in test_colorvar_key.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_each_panel_draws_its_key = _src.TestIlegendsKeys.test_each_panel_draws_its_key
+
+
+class TestTheAxisKey(helpers_of(_src.TestTheAxisKey)):
+    # Parametrized over both formats: written in test_colorvar_key.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_all_missing_draws_the_title_alone = _src.TestTheAxisKey.test_all_missing_draws_the_title_alone
+    test_probe = _src.TestTheAxisKey.test_probe
+    test_swatch_kind = _src.TestTheAxisKey.test_swatch_kind
+    test_two_layers_ring0_one_key = _src.TestTheAxisKey.test_two_layers_ring0_one_key
+
+
+class TestTheByContourKey(helpers_of(_src.TestTheByContourKey)):
+    # Parametrized over both formats: written in test_colorvar_key.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_no_key_under_by = _src.TestTheByContourKey.test_no_key_under_by
+    test_one_key_below_under_pos6 = _src.TestTheByContourKey.test_one_key_below_under_pos6
+    test_one_key_under_clegend_on = _src.TestTheByContourKey.test_one_key_under_clegend_on
+
+
+class TestTheKeyAsTwowayDrawsIt(helpers_of(_src.TestTheKeyAsTwowayDrawsIt)):
+    # Parametrized over both formats: written in test_colorvar_key.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_the_key_sits_at_twoways_place = _src.TestTheKeyAsTwowayDrawsIt.test_the_key_sits_at_twoways_place
+    test_the_swatch_is_the_layers_marker = _src.TestTheKeyAsTwowayDrawsIt.test_the_swatch_is_the_layers_marker
+    test_the_title_is_upright_black_and_centred = _src.TestTheKeyAsTwowayDrawsIt.test_the_title_is_upright_black_and_centred
+
+
+class TestTheKeyCellInChrome(helpers_of(_src.TestTheKeyCellInChrome)):
+    # Parametrized over both formats: written in test_colorvar_key.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_alignment = _src.TestTheKeyCellInChrome.test_alignment
+
+
+class TestTheLayoutIsUnchanged(helpers_of(_src.TestTheLayoutIsUnchanged)):
+    # Parametrized over both formats: written in test_colorvar_key.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_no_key = _src.TestTheLayoutIsUnchanged.test_no_key
+    test_scale_reaches_the_key = _src.TestTheLayoutIsUnchanged.test_scale_reaches_the_key
+    test_the_cell_has_a_width = _src.TestTheLayoutIsUnchanged.test_the_cell_has_a_width
+    test_the_figure_keeps_its_own_top_and_foot = _src.TestTheLayoutIsUnchanged.test_the_figure_keeps_its_own_top_and_foot
+    test_xsize_box_holds_the_key = _src.TestTheLayoutIsUnchanged.test_xsize_box_holds_the_key
+
+
+class TestZOptionsOnTheKey(helpers_of(_src.TestZOptionsOnTheKey)):
+    # Parametrized over both formats: written in test_colorvar_key.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_probe = _src.TestZOptionsOnTheKey.test_probe
+
+
+class TestZTickFamily(helpers_of(_src.TestZTickFamily)):
+    # Parametrized over both formats: written in test_colorvar_key.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_on_a_contour_key = _src.TestZTickFamily.test_on_a_contour_key
+    test_on_a_date_key = _src.TestZTickFamily.test_on_a_date_key
+    test_zmlabel = _src.TestZTickFamily.test_zmlabel
+    test_zmtick = _src.TestZTickFamily.test_zmtick
+    test_ztick = _src.TestZTickFamily.test_ztick
+
+
+# Parametrized over both formats: written in test_colorvar_key.py, whose rows here are
+# the served application's (conftest._served_twin_rows).
+test_a_key_at_the_left_is_the_key_at_the_right_moved = _src.test_a_key_at_the_left_is_the_key_at_the_right_moved
+test_a_ring0_key_is_a_key_cell_over_the_plot = _src.test_a_ring0_key_is_a_key_cell_over_the_plot
+test_an_upright_key_below_runs_twoways_length = _src.test_an_upright_key_below_runs_twoways_length
+test_save_as_svg_exports_the_key_with_its_figure = _src.test_save_as_svg_exports_the_key_with_its_figure
+test_the_key_gaps_follow_the_scheme = _src.test_the_key_gaps_follow_the_scheme
+test_the_save_button_writes_the_key_too = _src.test_the_save_button_writes_the_key_too

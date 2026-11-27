@@ -29,6 +29,12 @@ class TestSources(helpers_of(_src.TestSources)):
             tl._move_to(doc, "Foreign")
         assert not [str(m.message) for m in caught if "redrew" in str(m.message)]
 
+    # Parametrized over both formats: written in test_lpolyci_band.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_the_band_joins_across_a_missing_ci = _src.TestSources.test_the_band_joins_across_a_missing_ci
+    test_the_empty_branch_keeps_line_styling = _src.TestSources.test_the_empty_branch_keeps_line_styling
+    test_three_sources_drawn_or_empty = _src.TestSources.test_three_sources_drawn_or_empty
+
 
 class TestServedRefit(helpers_of(_src.TestServedRefit)):
     def test_a_move_to_foreign_redraws_statas_band(self, tmp_path):
@@ -56,6 +62,10 @@ class TestHostileValues(helpers_of(_src.TestHostileValues)):
         notes += [str(m.message) for m in caught if "pwidth" in str(m.message)]
         assert len(notes) == 1, notes
 
+    # Parametrized over both formats: written in test_lpolyci_band.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_hostile_spec_values = _src.TestHostileValues.test_hostile_spec_values
+
 
 class TestTheServedAppCarriesTheBandHelpers(helpers_of(_src.TestTheServedAppCarriesTheBandHelpers)):
     def test_names_defined(self, tmp_path):
@@ -74,3 +84,22 @@ class TestTheServedAppCarriesTheBandHelpers(helpers_of(_src.TestTheServedAppCarr
         a = ns["_lpoly_se"](x, y, gx, 500.0, 800.0, 1, "epanechnikov")
         b = dr._lpoly_se(x, y, gx, 500.0, 800.0, 1, "epanechnikov")
         np.testing.assert_array_equal(a, b)
+
+
+class TestFewObservations(helpers_of(_src.TestFewObservations)):
+    # Parametrized over both formats: written in test_lpolyci_band.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_bwidth_1000_draws_statas_smooth_and_no_band = _src.TestFewObservations.test_bwidth_1000_draws_statas_smooth_and_no_band
+
+
+class TestLegendKey(helpers_of(_src.TestLegendKey)):
+    # Parametrized over both formats: written in test_lpolyci_band.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_the_key_reads_the_level_the_band_is_drawn_at = _src.TestLegendKey.test_the_key_reads_the_level_the_band_is_drawn_at
+
+
+class TestTheBandIsStatas(helpers_of(_src.TestTheBandIsStatas)):
+    # Parametrized over both formats: written in test_lpolyci_band.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_at_default_bandwidths = _src.TestTheBandIsStatas.test_at_default_bandwidths
+    test_at_given_bandwidths = _src.TestTheBandIsStatas.test_at_given_bandwidths

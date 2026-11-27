@@ -7,6 +7,11 @@ kinds share, are in test_axes_three_to_nine.py.
 """
 import pytest  # noqa: F401
 
+import test_axes_three_to_nine as _src
+from test_axes_three_to_nine import (  # noqa: F401  (fixtures of the reused tests)
+    truth)
+from split_helpers import helpers_of
+
 from test_axes_three_to_nine import (  # noqa: F401
     _three, dr, os, tempfile, tp, warnings)
 
@@ -26,3 +31,32 @@ class TestCopyLists:
                      "_dash_axisn_value", "_dash_axis_side_default",
                      "_dash_range_canonical"):
             assert "def %s(" % name in src, name
+
+
+class TestEachRangeSpansItsLayer(helpers_of(_src.TestEachRangeSpansItsLayer)):
+    # Parametrized over both formats: written in test_axes_three_to_nine.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_hull = _src.TestEachRangeSpansItsLayer.test_hull
+
+
+class TestLone(helpers_of(_src.TestLone)):
+    # Parametrized over both formats: written in test_axes_three_to_nine.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_lone_three = _src.TestLone.test_lone_three
+
+
+class TestRoutedOptions(helpers_of(_src.TestRoutedOptions)):
+    # Parametrized over both formats: written in test_axes_three_to_nine.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_each_family = _src.TestRoutedOptions.test_each_family
+
+
+class TestThreeAxes(helpers_of(_src.TestThreeAxes)):
+    # Parametrized over both formats: written in test_axes_three_to_nine.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_axes_one_and_three = _src.TestThreeAxes.test_axes_one_and_three
+    test_both_axes_layer_stays_tied = _src.TestThreeAxes.test_both_axes_layer_stays_tied
+    test_four_y_axes = _src.TestThreeAxes.test_four_y_axes
+    test_ranges_axes_and_sides = _src.TestThreeAxes.test_ranges_axes_and_sides
+    test_three_x_axes = _src.TestThreeAxes.test_three_x_axes
+    test_ties = _src.TestThreeAxes.test_ties

@@ -108,7 +108,7 @@ class TestTheParityGroupsReachXdist:
 
     def test_a_parity_comparison_carries_its_group_in_its_node_id(
             self, request):
-        nodeid = ("test/test_mode_parity.py::TestTheTwoModesAgree::"
+        nodeid = ("test/test_mode_parity_served.py::TestTheTwoModesAgree::"
                   "test_same_glyphs[scatter-spec0]")
         items = [_Item(nodeid, name="scatter", spec={})]
         _modify(request.config, items)

@@ -7,6 +7,9 @@ kinds share, are in test_date_axis_ticks.py.
 """
 import pytest  # noqa: F401
 
+import test_date_axis_ticks as _src
+from split_helpers import helpers_of
+
 from test_date_axis_ticks import (  # noqa: F401
     _DF, _FMT, _L, _filter, _spec, dr, os, re)
 
@@ -32,3 +35,22 @@ class TestTheServedCopy:
         assert len(js) <= 17000
         for word in ("eval(", "Function(", "document", "window"):
             assert word not in js, word
+
+
+class TestAfterAFilterMove(helpers_of(_src.TestAfterAFilterMove)):
+    # Parametrized over both formats: written in test_date_axis_ticks.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_case = _src.TestAfterAFilterMove.test_case
+    test_empty_has_no_ticks = _src.TestAfterAFilterMove.test_empty_has_no_ticks
+
+
+class TestDefaultDateAxes(helpers_of(_src.TestDefaultDateAxes)):
+    # Parametrized over both formats: written in test_date_axis_ticks.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_build = _src.TestDefaultDateAxes.test_build
+
+
+class TestTheRangeOption(helpers_of(_src.TestTheRangeOption)):
+    # Parametrized over both formats: written in test_date_axis_ticks.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_default_ticks_the_data = _src.TestTheRangeOption.test_default_ticks_the_data

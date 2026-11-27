@@ -36,3 +36,17 @@ class TestTheSwitchCountsDrawnRows(helpers_of(_src.TestTheSwitchCountsDrawnRows)
                      link="g1 g2")
         assert _std(spec, _data()) == {"g1": "webgl", "g2": "canvas"}
         assert _backends("srv", spec, _data()) == ["canvas", "webgl"]
+
+    # Parametrized over both formats: written in test_webgl_backend.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_prefixed_spec_counts_the_same = _src.TestTheSwitchCountsDrawnRows.test_a_prefixed_spec_counts_the_same
+    test_a_solid_scatter_stays_webgl = _src.TestTheSwitchCountsDrawnRows.test_a_solid_scatter_stays_webgl
+    test_by_panels_count_their_own_rows = _src.TestTheSwitchCountsDrawnRows.test_by_panels_count_their_own_rows
+    test_in_1_100_on_20000_rows = _src.TestTheSwitchCountsDrawnRows.test_in_1_100_on_20000_rows
+
+
+class TestDashedLinesStayOnCanvas(helpers_of(_src.TestDashedLinesStayOnCanvas)):
+    # Parametrized over both formats: written in test_webgl_backend.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_dashed_scheme_default_is_canvas = _src.TestDashedLinesStayOnCanvas.test_a_dashed_scheme_default_is_canvas
+    test_lpattern_dash_on_20000_rows = _src.TestDashedLinesStayOnCanvas.test_lpattern_dash_on_20000_rows

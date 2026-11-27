@@ -7,6 +7,9 @@ kinds share, are in test_recast_range_pc.py.
 """
 import pytest  # noqa: F401
 
+import test_recast_range_pc as _src
+from split_helpers import helpers_of
+
 from test_recast_range_pc import (  # noqa: F401
     _MODES, _T, _figs, _hist, _read, _types)
 
@@ -27,3 +30,20 @@ class TestUnknownName:
         body = body[:body.index("\nend\n")]
         # No histogram special case: the class's fallback is taken.
         assert 'if "`ptype\'" == "histogram" {' not in body
+
+
+class TestHistogramRangeRecast(helpers_of(_src.TestHistogramRangeRecast)):
+    # Parametrized over both formats: written in test_recast_range_pc.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_each_target = _src.TestHistogramRangeRecast.test_each_target
+    test_rarea = _src.TestHistogramRangeRecast.test_rarea
+    test_rbar_is_the_histograms_bar = _src.TestHistogramRangeRecast.test_rbar_is_the_histograms_bar
+    test_spike_ignores_gap = _src.TestHistogramRangeRecast.test_spike_ignores_gap
+
+
+class TestPciRecast(helpers_of(_src.TestPciRecast)):
+    # Parametrized over both formats: written in test_recast_range_pc.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_each_target = _src.TestPciRecast.test_each_target
+    test_pcarrow = _src.TestPciRecast.test_pcarrow
+    test_pcarrowi = _src.TestPciRecast.test_pcarrowi

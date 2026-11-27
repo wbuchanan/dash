@@ -168,3 +168,15 @@ class TestWhatIsActiveWhenThePageOpens(helpers_of(_src.TestWhatIsActiveWhenThePa
             (w,) = [t for t in f.tools if isinstance(t, WheelZoomTool)]
             assert not w.modifiers, w.modifiers
             assert f.toolbar.active_scroll == "auto"
+
+    # Parametrized over both formats: written in test_toolbar.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_every_toolbar_leaves_the_choice_to_bokeh = _src.TestWhatIsActiveWhenThePageOpens.test_every_toolbar_leaves_the_choice_to_bokeh
+
+
+class TestTheByPng(helpers_of(_src.TestTheByPng)):
+    # Parametrized over both formats: written in test_toolbar.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_lone_graphs_outline = _src.TestTheByPng.test_a_lone_graphs_outline
+    test_the_hook = _src.TestTheByPng.test_the_hook
+    test_wired_in_every_page = _src.TestTheByPng.test_wired_in_every_page

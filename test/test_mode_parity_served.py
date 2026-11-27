@@ -8,6 +8,8 @@ kinds share, are in test_mode_parity.py.
 import pytest  # noqa: F401
 
 import test_mode_parity as _src
+from test_mode_parity import (  # noqa: F401
+    DATE_CORPUS, pytest)
 from split_helpers import helpers_of
 from test_mode_parity import (  # noqa: F401
     ADO_SCHEME_CORPUS, CORPUS, HoverTool, MOVE_CORPUS, Select,
@@ -32,6 +34,16 @@ from test_mode_parity import (  # noqa: F401
     json, math, mock, plot_for, sys)
 
 pytestmark = pytest.mark.batch
+
+
+@pytest.mark.parametrize("name,spec", CORPUS)
+class TestTheTwoModesAgree(_Agree):
+    pass
+
+
+@pytest.mark.parametrize("name,spec", DATE_CORPUS)
+class TestTheTwoModesAgreeOnDates(_Agree):
+    """See ``DATE_CORPUS``: once a known server gap, now held equal."""
 
 
 class TestTheServedBuildNamesTheSavedNotes(helpers_of(_src.TestTheServedBuildNamesTheSavedNotes)):
@@ -438,6 +450,21 @@ class TestHoverReachesEveryLayerOrIsReported(helpers_of(_src.TestHoverReachesEve
             _assert_rows_align(figs[0])
             _assert_each_layer_names_its_own(figs[0], mode)
         assert got["saved"] == got["served"], got
+
+    # Parametrized over both formats: written in test_mode_parity.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_hostile_absent_hover_name_is_shown_bounded = _src.TestHoverReachesEveryLayerOrIsReported.test_a_hostile_absent_hover_name_is_shown_bounded
+    test_a_hostile_graph_name_is_quoted_not_obeyed = _src.TestHoverReachesEveryLayerOrIsReported.test_a_hostile_graph_name_is_quoted_not_obeyed
+    test_a_hover_variable_not_in_the_data_is_named = _src.TestHoverReachesEveryLayerOrIsReported.test_a_hover_variable_not_in_the_data_is_named
+    test_a_huge_hover_list_is_one_note = _src.TestHoverReachesEveryLayerOrIsReported.test_a_huge_hover_list_is_one_note
+    test_a_markup_column_never_becomes_a_field = _src.TestHoverReachesEveryLayerOrIsReported.test_a_markup_column_never_becomes_a_field
+    test_a_mixed_graph_shows_it_on_the_points_and_names_the_fit = _src.TestHoverReachesEveryLayerOrIsReported.test_a_mixed_graph_shows_it_on_the_points_and_names_the_fit
+    test_by_panels_name_a_missing_variable_once = _src.TestHoverReachesEveryLayerOrIsReported.test_by_panels_name_a_missing_variable_once
+    test_by_panels_report_it_once = _src.TestHoverReachesEveryLayerOrIsReported.test_by_panels_report_it_once
+    test_each_layers_tooltip_names_its_own_variables = _src.TestHoverReachesEveryLayerOrIsReported.test_each_layers_tooltip_names_its_own_variables
+    test_honoured_or_reported = _src.TestHoverReachesEveryLayerOrIsReported.test_honoured_or_reported
+    test_missing_hover_names_are_one_bounded_note = _src.TestHoverReachesEveryLayerOrIsReported.test_missing_hover_names_are_one_bounded_note
+    test_no_hover_no_note = _src.TestHoverReachesEveryLayerOrIsReported.test_no_hover_no_note
 
 
 class TestByPanelsShareInBothModes:

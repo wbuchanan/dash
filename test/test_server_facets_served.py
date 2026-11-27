@@ -15,6 +15,10 @@ from test_server_facets import (  # noqa: F401
     by_spec, chrome_texts, dr, make_spec, panel_label, panel_profile,
     plot_for, profiles_srv, profiles_std, served, standalone, warnings)
 
+#: The groups its twin's tests run in (conftest reads this name).
+xdist_group_of = _src.xdist_group_of
+
+
 pytestmark = pytest.mark.batch
 
 
@@ -107,6 +111,10 @@ class TestEveryTypeFacetsTheSameWayInBothModes(helpers_of(_src.TestEveryTypeFace
         spec = by_spec("scatter", by="nosuchvar")
         assert len(profiles_srv(tmp_path, spec)) == \
                len(profiles_std(tmp_path, spec)) == 1
+
+    # Parametrized over both formats: written in test_server_facets.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_every_panel_draws = _src.TestEveryTypeFacetsTheSameWayInBothModes.test_every_panel_draws
 
 
 class TestAFacetedGraphHonoursItsQualifier(helpers_of(_src.TestAFacetedGraphHonoursItsQualifier)):

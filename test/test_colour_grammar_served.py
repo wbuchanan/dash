@@ -19,6 +19,10 @@ class TestModuleReaders(helpers_of(_src.TestModuleReaders)):
         assert out == "#000000" and len(msgs) == 1, msgs
         assert _noted(dr._dash_graph_color, "bgcolor", "#F00") == ("", [])
 
+    # Parametrized over both formats: written in test_colour_grammar.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_refline_colour = _src.TestModuleReaders.test_refline_colour
+
 
 class TestAfterAFilterMove(helpers_of(_src.TestAfterAFilterMove)):
     def test_the_served_app_redraws_the_same_colours(self, tmp_path,
@@ -43,3 +47,16 @@ class TestAfterAFilterMove(helpers_of(_src.TestAfterAFilterMove)):
         assert before == [("#8da3b7", 0.5), ("#8da3b7", 1.0)], before
         lv._fire(doc, "foreign", "1")
         assert fills() == before
+
+
+class TestBothModes(helpers_of(_src.TestBothModes)):
+    # Parametrized over both formats: written in test_colour_grammar.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_comma_colour_twoway_draws_is_its_blank_form = _src.TestBothModes.test_a_comma_colour_twoway_draws_is_its_blank_form
+    test_a_quoted_sub_option_colour_is_its_text = _src.TestBothModes.test_a_quoted_sub_option_colour_is_its_text
+    test_a_user_scheme = _src.TestBothModes.test_a_user_scheme
+    test_an_unknown_colour_is_noted_in_twoways_words = _src.TestBothModes.test_an_unknown_colour_is_noted_in_twoways_words
+    test_s1rcolor = _src.TestBothModes.test_s1rcolor
+    test_scatter_forms = _src.TestBothModes.test_scatter_forms
+    test_the_note_names_what_twoway_names = _src.TestBothModes.test_the_note_names_what_twoway_names
+    test_the_site_probes = _src.TestBothModes.test_the_site_probes

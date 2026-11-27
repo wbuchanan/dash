@@ -23,3 +23,8 @@ class TestTheCardsRender(helpers_of(_src.TestTheCardsRender)):
         bad = [(s, got.get(hc4._kname(s)), _want(sc, s)) for s in stats
                if not hc4._agrees(got.get(hc4._kname(s), ""), _want(sc, s))]
         assert not bad, bad
+
+    # Parametrized over both formats: written in test_kpi_weights.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_brush_keeps_the_weights = _src.TestTheCardsRender.test_a_brush_keeps_the_weights
+    test_a_filter_move_keeps_the_weights = _src.TestTheCardsRender.test_a_filter_move_keeps_the_weights

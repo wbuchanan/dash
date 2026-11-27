@@ -15,6 +15,17 @@ from test_twoway_option_parity import (  # noqa: F401
     dr, math, plot_for, tp)
 
 
+def test_mlabformat_g_is_honoured_in_both_modes():
+    """GAPS2 E3/G6, WP-28 S12: every f/g/e format is written as Stata
+    writes it; %9.3g was named and dropped before."""
+    r, doc, s1, v1 = _both(
+        [plot_for("scatter", {"mlabel": "mpg", "mlabformat": "%9.3g"})])
+    assert s1 == v1 and not s1, s1
+    want = [dr._dash_fmt_text(float(v), "%9.3g") for v in _DF["mpg"]]
+    for fig in _figures(r, doc):
+        assert _texts(_labelset(fig)) == want
+
+
 @pytest.mark.parametrize("ptype", _CL_TYPES + _CI_TYPES)
 def test_the_triple_styles_the_line_in_both_modes(ptype):
     opts = {"clcolor": "red", "clpattern": "dash", "clwidth": "vthick"}

@@ -14,6 +14,10 @@ from test_saved_filter_layers import (  # noqa: F401
     _linked_layer_if_spec, _saved_after_move, _served_after_move,
     _served_doc, _spec, _write, dr, pd, plot_for)
 
+#: The groups its twin's tests run in (conftest reads this name).
+xdist_group_of = _src.xdist_group_of
+
+
 pytestmark = pytest.mark.batch
 
 
@@ -95,3 +99,10 @@ class TestTheTruthCheckHelpers(helpers_of(_src.TestTheTruthCheckHelpers)):
         sp, dp = _write(spec, _DF)
         assert ftc.layer_rows(sp, dp, [(0, 1.0)]) == {
             "saved": [[5]], "served": [[5]]}
+
+
+class TestTheColourKeyHoldsThroughAMove(helpers_of(_src.TestTheColourKeyHoldsThroughAMove)):
+    # Parametrized over both formats: written in test_saved_filter_layers.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_every_colour_value_is_a_key_level = _src.TestTheColourKeyHoldsThroughAMove.test_every_colour_value_is_a_key_level
+    test_the_colour_bar_spans_the_kept_rows = _src.TestTheColourKeyHoldsThroughAMove.test_the_colour_bar_spans_the_kept_rows

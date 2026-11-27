@@ -27,3 +27,9 @@ class TestUnreadDirectivesAreRetained(helpers_of(_src.TestUnreadDirectivesAreRet
             [line] = [ln for ln in fh if ln.startswith("_SCHEME_PROPS = ")]
         props = ast.literal_eval(line.split("=", 1)[1].strip())
         assert _missing(props, W33S) == {}
+
+
+class TestNoNoteForUnreadDirectives(helpers_of(_src.TestNoNoteForUnreadDirectives)):
+    # Parametrized over both formats: written in test_unread_scheme_directives.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_builds_are_silent = _src.TestNoNoteForUnreadDirectives.test_builds_are_silent

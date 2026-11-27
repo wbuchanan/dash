@@ -35,6 +35,13 @@ class TestTheActions(helpers_of(_src.TestTheActions)):
         assert _acts(plain, _PNG) == []
         assert _acts(plain, _SVG)[0].callback.code == dr._DASH_SVG_SAVE_JS
 
+    # Parametrized over both formats: written in test_export_composite.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_by_sub_grids_keep_the_grid_alone_svg = _src.TestTheActions.test_by_sub_grids_keep_the_grid_alone_svg
+    test_only_ids_and_names_reach_the_args = _src.TestTheActions.test_only_ids_and_names_reach_the_args
+    test_tab_grids_and_bs_items_get_them = _src.TestTheActions.test_tab_grids_and_bs_items_get_them
+    test_three_controls_on_the_top_grid_both_modes = _src.TestTheActions.test_three_controls_on_the_top_grid_both_modes
+
 
 class TestPrint(helpers_of(_src.TestPrint)):
     @pytest.mark.parametrize("layout", ["auto", "bs"])

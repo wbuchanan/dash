@@ -69,6 +69,10 @@ class TestEstoptsPoints(helpers_of(_src.TestEstoptsPoints)):
                 for m in doc.models if type(m).__name__ == "LegendItem"]
         assert "Fitted values" in keys, keys
 
+    # Parametrized over both formats: written in test_fit_options.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_points_are_drawn_as_stored = _src.TestEstoptsPoints.test_points_are_drawn_as_stored
+
 
 class TestTheServedStaleCue(helpers_of(_src.TestTheServedStaleCue)):
     def test_models_give_one_caption_per_figure_and_one_status(self):
@@ -114,3 +118,24 @@ class TestTheServedCopy:
         with open(ap, encoding="utf-8") as fh:
             src = fh.read()
         assert "def _dash_fit_points_of(" in src
+
+
+class TestAtobs(helpers_of(_src.TestAtobs)):
+    # Parametrized over both formats: written in test_fit_options.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_the_layer_is_drawn_at_the_observed_x = _src.TestAtobs.test_the_layer_is_drawn_at_the_observed_x
+
+
+class TestFitplotCiplot(helpers_of(_src.TestFitplotCiplot)):
+    # Parametrized over both formats: written in test_fit_options.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_ciplot_rcap_draws_caps = _src.TestFitplotCiplot.test_ciplot_rcap_draws_caps
+    test_ciplot_yx_type_draws_the_lower_limit = _src.TestFitplotCiplot.test_ciplot_yx_type_draws_the_lower_limit
+    test_each_ci_type = _src.TestFitplotCiplot.test_each_ci_type
+    test_fitplot_scatter = _src.TestFitplotCiplot.test_fitplot_scatter
+
+
+class TestNofit(helpers_of(_src.TestNofit)):
+    # Parametrized over both formats: written in test_fit_options.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_line_hidden_band_kept = _src.TestNofit.test_line_hidden_band_kept

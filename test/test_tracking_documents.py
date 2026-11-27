@@ -253,11 +253,31 @@ def _python_names(path):
         elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             funcs.add(node.name)
 
+    # A served file (test_x_served.py) takes bases and reused tests from
+    # its twin, test_x.py (split 27nov2026): a base it does not define is
+    # looked up there, and ``test_a = _src.C.test_a`` in a class body
+    # names a test of the class.
+    twin = {}
+    if path.endswith("_served.py") and os.path.isfile(
+            path[:-len("_served.py")] + ".py"):
+        twin = _python_names(path[:-len("_served.py")] + ".py")[0]
+        for node in tree.body:
+            if isinstance(node, ast.ClassDef):
+                own[node.name] |= {
+                    t.id for b in node.body if isinstance(b, ast.Assign)
+                    for t in b.targets if isinstance(t, ast.Name)
+                    and t.id.startswith("test")}
+            elif isinstance(node, ast.Assign):
+                funcs |= {t.id for t in node.targets
+                          if isinstance(t, ast.Name) and t.id.startswith("test")}
+
     def methods(cls, seen=()):
         out = set(own.get(cls, ()))
         for b in bases.get(cls, ()):
             if b in own and b not in seen:
                 out |= methods(b, seen + (cls,))
+            elif b not in own:
+                out |= twin.get(b, set())
         return out
 
     return {c: methods(c) for c in own}, funcs
@@ -3829,3 +3849,22 @@ class TestTrackedResiduals:
         assert [l for l in bugs.splitlines()
                 if l.startswith("  - Resolution:")
                 and ("unfiled here" in l or "filed nowhere" in l)] == []
+
+
+def test_python_names_reads_a_served_files_twin(tmp_path):
+    """A served file's class has its twin's base's tests and the tests it
+    reuses by name; a file with no twin is read alone."""
+    (tmp_path / "test_x.py").write_text(
+        "class _Base:\n    def test_a(self): pass\n"
+        "class TestC:\n    def test_b(self): pass\n"
+        "def test_f(): pass\n", encoding="utf-8")
+    (tmp_path / "test_x_served.py").write_text(
+        "import test_x as _src\nfrom test_x import _Base\n"
+        "class TestD(_Base):\n    def test_own(self): pass\n"
+        "class TestC:\n    test_b = _src.TestC.test_b\n"
+        "test_f = _src.test_f\n", encoding="utf-8")
+    classes, funcs = _python_names(str(tmp_path / "test_x_served.py"))
+    assert classes == {"TestD": {"test_own", "test_a"}, "TestC": {"test_b"}}
+    assert funcs == {"test_f"}
+    classes, funcs = _python_names(str(tmp_path / "test_x.py"))
+    assert classes["TestC"] == {"test_b"} and funcs == {"test_f"}

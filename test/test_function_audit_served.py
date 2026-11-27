@@ -8,6 +8,8 @@ kinds share, are in test_function_audit.py.
 import pytest  # noqa: F401
 
 import test_function_audit as _src
+from test_function_audit import (  # noqa: F401  (fixtures of the reused tests)
+    mode_ns)
 from split_helpers import helpers_of
 from test_function_audit import (  # noqa: F401
     Document, Plot, _DASH, _LE, _Q, _STATA_QUALIFIER_TRUTH, _app,
@@ -218,3 +220,26 @@ class TestAMalformedImmediateRecordIsRefusedServedToo(helpers_of(_src.TestAMalfo
                 ns["make_document"](Document())
         msg = str(served.value)
         assert "\x1b" not in msg and "\n" not in msg, msg
+
+
+class TestAColourKeyDoesNotWidenTheFirstAxis(helpers_of(_src.TestAColourKeyDoesNotWidenTheFirstAxis)):
+    # Parametrized over both formats: written in test_function_audit.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_colour_key_swatch_is_not_ranged_over = _src.TestAColourKeyDoesNotWidenTheFirstAxis.test_a_colour_key_swatch_is_not_ranged_over
+
+
+class TestARangeReadsAsARange(helpers_of(_src.TestARangeReadsAsARange)):
+    # Parametrized over both formats: written in test_function_audit.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_source_short_of_y2_is_not_a_range = _src.TestARangeReadsAsARange.test_a_source_short_of_y2_is_not_a_range
+    test_three_rows_x_then_the_bounds = _src.TestARangeReadsAsARange.test_three_rows_x_then_the_bounds
+    test_unnamed_variables_fall_back_to_the_role = _src.TestARangeReadsAsARange.test_unnamed_variables_fall_back_to_the_role
+
+
+class TestTooltipPrecisionFollowsTheSpread(helpers_of(_src.TestTooltipPrecisionFollowsTheSpread)):
+    # Parametrized over both formats: written in test_function_audit.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_bins_tooltip_carries_it = _src.TestTooltipPrecisionFollowsTheSpread.test_a_bins_tooltip_carries_it
+    test_a_constant_column_is_read_against_its_value = _src.TestTooltipPrecisionFollowsTheSpread.test_a_constant_column_is_read_against_its_value
+    test_about_four_significant_figures = _src.TestTooltipPrecisionFollowsTheSpread.test_about_four_significant_figures
+    test_nothing_finite_to_spread_over = _src.TestTooltipPrecisionFollowsTheSpread.test_nothing_finite_to_spread_over

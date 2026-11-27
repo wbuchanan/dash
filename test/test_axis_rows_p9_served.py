@@ -23,3 +23,28 @@ class TestTheHelpers(helpers_of(_src.TestTheHelpers)):
         assert sorted(s.data) == ["index", "x", "y"]
         assert list(s.data["index"]) == [7, 9]
         assert dr._dash_rows_source(df.dropna(), self._PLOT) is None
+
+
+class TestAfterAMove(helpers_of(_src.TestAfterAMove)):
+    # Parametrized over both formats: written in test_axis_rows_p9.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_the_kept_rows_of_each_variable = _src.TestAfterAMove.test_the_kept_rows_of_each_variable
+
+
+class TestEachVariableOverItsOwnRows(helpers_of(_src.TestEachVariableOverItsOwnRows)):
+    # Parametrized over both formats: written in test_axis_rows_p9.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_each_probe = _src.TestEachVariableOverItsOwnRows.test_each_probe
+
+
+class TestOffsetBars(helpers_of(_src.TestOffsetBars)):
+    # Parametrized over both formats: written in test_axis_rows_p9.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_ticks_and_range = _src.TestOffsetBars.test_ticks_and_range
+
+
+class TestTheBarHalfBar(helpers_of(_src.TestTheBarHalfBar)):
+    # Parametrized over both formats: written in test_axis_rows_p9.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_after_a_move = _src.TestTheBarHalfBar.test_after_a_move
+    test_the_scale = _src.TestTheBarHalfBar.test_the_scale

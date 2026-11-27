@@ -41,3 +41,16 @@ class TestMoves(helpers_of(_src.TestMoves)):
         assert fig.extra_y_ranges["y2"] is fig.y_range
         # Foreign rows: mpg 17-30, price 4453-11385; one scale over both.
         assert fig.y_range.start <= 17.0 and fig.y_range.end >= 11385.0
+
+
+class TestBothAxes(helpers_of(_src.TestBothAxes)):
+    # Parametrized over both formats: written in test_yaxis_both.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_callers_do_not_reassign = _src.TestBothAxes.test_callers_do_not_reassign
+    test_drawn_once = _src.TestBothAxes.test_drawn_once
+    test_one_legend_key = _src.TestBothAxes.test_one_legend_key
+    test_the_axes_show_the_same_ticks = _src.TestBothAxes.test_the_axes_show_the_same_ticks
+    test_the_second_axis_exists = _src.TestBothAxes.test_the_second_axis_exists
+    test_tied_layers_share_one_scale = _src.TestBothAxes.test_tied_layers_share_one_scale
+    test_untied_axes_keep_their_scales = _src.TestBothAxes.test_untied_axes_keep_their_scales
+    test_xaxis_both = _src.TestBothAxes.test_xaxis_both

@@ -40,3 +40,9 @@ class TestRowsWithAMissingHoverValueAreKept(helpers_of(_src.TestRowsWithAMissing
         spec, data = _missing_extra()
         doc = _served_doc(spec, data)
         assert drawn_rows(_figures_of(doc)) == [("Scatter", 3)]
+
+
+class TestAnUnlabelledHoverOnlyVariable(helpers_of(_src.TestAnUnlabelledHoverOnlyVariable)):
+    # Parametrized over both formats: written in test_hover_export.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_its_row_label_follows_p0_3 = _src.TestAnUnlabelledHoverOnlyVariable.test_its_row_label_follows_p0_3

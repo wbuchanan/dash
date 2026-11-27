@@ -28,6 +28,11 @@ class TestSecondAxisTitleIsATextbox(helpers_of(_src.TestSecondAxisTitleIsATextbo
         assert saved.axis_label_text_font_size == \
             served.axis_label_text_font_size
 
+    # Parametrized over both formats: written in test_textbox_grammar.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_text_lines_size_colour = _src.TestSecondAxisTitleIsATextbox.test_text_lines_size_colour
+    test_xtitle2_is_read_the_same_way = _src.TestSecondAxisTitleIsATextbox.test_xtitle2_is_read_the_same_way
+
 
 class TestAbbreviationsAreSubOptions(helpers_of(_src.TestAbbreviationsAreSubOptions)):
     def test_c_red_is_a_red_title(self, tmp_path):

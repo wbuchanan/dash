@@ -47,3 +47,7 @@ class TestAnIntegerSliderStepsByOne(helpers_of(_src.TestAnIntegerSliderStepsByOn
         assert steps and all(st == 1 for st in steps), (
             f"integer slider steps were {steps}"
         )
+
+    # Parametrized over both formats: written in test_filter_widget_parity.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_continuous_variable_still_steps_finely = _src.TestAnIntegerSliderStepsByOne.test_a_continuous_variable_still_steps_finely

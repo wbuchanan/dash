@@ -60,3 +60,11 @@ class TestTheServedApp(helpers_of(_src.TestTheServedApp)):
             assert body in src, fn
         assert re.search(r"^_DASH_GRAPH_TEXT_SINKS = ", src, re.M)
         assert re.search(r"^_DASH_GRAPH_TEXT_DONE = ", src, re.M)
+
+
+class TestBothModes(helpers_of(_src.TestBothModes)):
+    # Parametrized over both formats: written in test_canvas_tex.py, whose rows here are
+    # the served application's (conftest._served_twin_rows).
+    test_a_pair_formed_by_the_panel_join_is_broken = _src.TestBothModes.test_a_pair_formed_by_the_panel_join_is_broken
+    test_every_canvas_model_is_finished = _src.TestBothModes.test_every_canvas_model_is_finished
+    test_the_colour_key_text = _src.TestBothModes.test_the_colour_key_text
