@@ -25,8 +25,29 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 
 #: The first words of the graph-option name list dash.ado writes out in full.
 GRAPH_OPTION_LIST = "title subtitle note caption name saving xtitle ytitle xlabel"
-#: A program each copy of the data-export run calls exactly once.
-EXPORT_RUN_MARK = "_dash_frame_put"
+#: Keys only the full list holds: the graph parser's first sreturn list
+#: starts with the same words and stops before them.
+GRAPH_OPTION_LIST_HOLDS = {"xsize", "ztitle", "hover"}
+#: A line each copy of the data-export run writes exactly once (the full
+#: run and the per-frame part of a build from several frames).
+#: `_dash_frame_put', counted until ARCH-2, is the frame copy a caller
+#: makes before the run, which the fold of the run left with each caller.
+EXPORT_RUN_MARK = '_dash_M.setLocal("_dst_reqs"'
+
+
+def graph_option_list_copies(ado):
+    """How many statements of *ado* write the graph-option list in full:
+    they start with ``GRAPH_OPTION_LIST`` and, over their continued lines,
+    hold every key of ``GRAPH_OPTION_LIST_HOLDS``."""
+    n = 0
+    for m in re.finditer(re.escape(GRAPH_OPTION_LIST), ado):
+        words = []
+        for ln in ado[m.start():].split("\n"):
+            words += ln.replace("///", " ").split()
+            if not ln.rstrip().endswith("///"):
+                break
+        n += GRAPH_OPTION_LIST_HOLDS <= set(words)
+    return n
 
 _JS_HINT = re.compile(r"\bfunction\b|=>|\bconst \b|\bcb_obj\b|\bvar \b|\blet \b")
 _JS_FUNC = re.compile(r"\bfunction\s+(dash_[A-Za-z0-9_]+)\s*\(")
@@ -254,8 +275,8 @@ def static_metrics(root=REPO):
         "javascript_lines": js_lines,
         "javascript_functions": js_funcs,
         "javascript_twins_by_name": js_twins,
-        "graph_option_list_copies": ado.count(GRAPH_OPTION_LIST),
-        "export_run_copies": len(re.findall(r"^\s*%s\b" % EXPORT_RUN_MARK, ado, re.M)),
+        "graph_option_list_copies": graph_option_list_copies(ado),
+        "export_run_copies": ado.count(EXPORT_RUN_MARK),
         "longest_program": max(progs.items(), key=lambda kv: kv[1]) if progs else None,
         "programs_over_200_lines": sum(v > 200 for v in progs.values()),
         "longest_python_function": max(
