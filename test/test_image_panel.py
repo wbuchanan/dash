@@ -294,6 +294,24 @@ class TestTheServedApp:
     pass
 
 
+
+class TestNoImage:
+
+    def test_spec_and_page_unchanged(self, tmp_path):
+        """The saved page's half (the served app's is in
+        test_image_panel_served.py)."""
+        sp, dp = _spec(tmp_path, images=False, layout="1 1")
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            r = render_models(dr.DashRenderer(sp, dp))
+        assert "images" not in r.master_spec
+        assert r.image_divs == {}
+        assert _image_divs(_models(r._last_layout_root)) == []
+        capped = dr._dash_cap_spec({"graphs": [], "kpis": [],
+                                    "build_options": {}}, dr._dash_limits({}))
+        assert "images" not in capped
+
+
 class TestTheBound:
 
     def test_the_images_limit_keeps_the_first(self):

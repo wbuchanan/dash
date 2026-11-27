@@ -447,6 +447,19 @@ class TestAfterASavedMove:
                 bad.append((label, "classes", _turned_classes(after)))
         assert not bad, bad
 
+    def test_turned_bars_keep_their_ends_on_the_axis(self):
+        """Guard (TR-55.2): after a saved dropdown move the y range covers
+        every kept bar's y +- height/2 (the comparison with the served
+        re-finish is in test_horizontal_moves_served.py)."""
+        spec = tp._spec([plot_for("bar", _H)],
+                        {"filter": sf._MOVES[0][1]})
+        f = _moved(spec, sf._MOVES[0][2], "saved")[0]
+        [hb] = [r for r in f.renderers if type(r.glyph).__name__ == "HBar"]
+        h = float(hb.glyph.height)
+        ys = [float(y) for y in hb.data_source.data[hb.glyph.y]]
+        lo, hi = sorted((f.y_range.start, f.y_range.end))
+        assert ys and lo <= min(ys) - h / 2 and hi >= max(ys) + h / 2
+
 
 class TestAfterAServedMove:
 

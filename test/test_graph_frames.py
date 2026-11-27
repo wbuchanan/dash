@@ -260,6 +260,36 @@ class TestTheFramePage:
         page = dr.DashRenderer(sp, dp).render()
         assert "foreign [frame c2]" in page
 
+    def test_a_split_plotted_variable_keeps_its_rows(self):
+        # The page plan (_ensure_embed) picks rows by qualifier column and
+        # cells by column name, so a graph that plots a split variable --
+        # missing in the stack's own column on its rows -- keeps every row,
+        # drawn at its own frame's values (the served application's half
+        # is in test_graph_frames_served.py).
+        spec = _frames_spec()
+        for g in spec["graphs"]:
+            p = plot_for("scatter", yvar="mpg", xvar="foreign")
+            p["qual_col"] = g["qual_col"]
+            g["plots"] = [p]
+        sp, dp = _frames_files(spec)
+        r = render_models(dr.DashRenderer(sp, dp))
+        assert list(r.figures["g2"].renderers[0].data_source.data[
+            "foreign"]) == [1.0, 0.0, 1.0, 0.0, 1.0]
+
+    def test_a_table_writes_each_frames_text(self):
+        # A data table (table) of a graph reading a split variable shows
+        # that frame's value labels on its rows (the served application's
+        # half is in test_graph_frames_served.py).
+        spec = _frames_spec()
+        for g in spec["graphs"]:
+            g["graph_options"].update(table="on", hover="foreign")
+        sp, dp = _frames_files(spec)
+        r = dr.DashRenderer(sp, dp)
+        col = list(r.df["__dash_tbl_foreign"])
+        assert col[:5] == ["Domestic", "Foreign", "Domestic", "Foreign",
+                           "Domestic"]
+        assert col[5:] == ["Abroad", "US", "Abroad", "US", "Abroad"]
+
 
 class TestStataTicks:
     def test_a_split_axis_asks_for_its_own_column(self):

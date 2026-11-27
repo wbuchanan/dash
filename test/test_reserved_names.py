@@ -239,6 +239,74 @@ class TestAKpiNamedLikeAGraphsPanel:
         _one_refusal(msgs, "KPI", "g2__by__0")
 
 
+class TestTheBootstrapPagesOwnKeys:
+    """The saved layout(bs) page keys its tab strip __tabs__ and its
+    filters __fw_0__, ...  A graph of either name replaced the part, or the
+    part the graph; refused, each part is on the page once.  (The served
+    application's half of each test is in test_reserved_names_served.py.)"""
+
+    @staticmethod
+    def _roots(r, page):
+        """What the page embeds, in page order."""
+        ids = {f.id: "figure:" + k for k, f in r.figures.items()}
+        # Flipped (BUGS.md "A graph's canvas ended before its own x axis, x
+        # title and colour key labels"): an embedded root is the figure's graph region
+        # box, which holds the figure.
+        ids.update({f._dash_region_cell.id: "figure:" + k
+                    for k, f in r.figures.items()
+                    if getattr(f, "_dash_region_cell", None) is not None})
+        ids.update({w.id: "filter" for w in r.filter_widgets})
+        body = page[page.index('<div class="db-container">'):]
+        return [ids.get(x, "other") for x in
+                re.findall(r'data-root-id="([^"]+)"', body)]
+
+    def test_a_graph_named_like_the_tab_strip(self, tmp_path):
+        spec = _spec([_graph("g1"), _graph("__tabs__")], layout="bs",
+                     tabs="A: g1")
+        r, page, msgs = _saved(tmp_path, spec)
+        roots = self._roots(r, page)
+        assert roots.count("other") == 1          # the tab strip, once
+        assert "figure:__tabs__" not in roots
+        _one_refusal(msgs, "graph", "__tabs__")
+
+    def test_a_graph_named_like_a_filter(self, tmp_path):
+        spec = _spec([_graph("g1"), _graph("__fw_0__")], layout="bs",
+                     filter="foreign, type(dropdown)")
+        r, page, msgs = _saved(tmp_path, spec)
+        roots = self._roots(r, page)
+        # Flipped (WP-31 H2f): ["filter", "figure:g1"] was right until the
+        # filter row ended in its Reset filters button, the "other" root.
+        # Flipped (WP-31 H1): ["filter", "other", "figure:g1"] was right
+        # until the saved page's error status line (a hidden Div, the
+        # first "other") was embedded beside the filters, before Reset.
+        assert roots == ["filter", "other", "other", "figure:g1"]
+        _one_refusal(msgs, "graph", "__fw_0__")
+
+
+class TestARepeatedName:
+    """A spec that names two items alike drew one of them, in both modes.
+    The first is drawn and the repeat is refused aloud -- graphs are read
+    before KPI cards, so a card named like a graph is the repeat.  (The
+    saved page here; the served application in
+    test_reserved_names_served.py.)"""
+
+    @pytest.mark.parametrize("graphs, kpis, kind, name, figs, cards", [
+        ([("g1", "FIRST"), ("g1", "SECOND")], [], "graph", "g1",
+         ["FIRST"], []),
+        ([("g0", "g0")], [("k1", "FIRST"), ("k1", "SECOND")], "KPI", "k1",
+         ["g0"], [("k1", "FIRST")]),
+        ([("g1", "GRAPH")], [("g1", "CARD")], "KPI", "g1", ["GRAPH"], []),
+    ])
+    def test_the_first_is_drawn_in_both_modes(self, tmp_path, graphs, kpis,
+                                              kind, name, figs, cards):
+        spec = _spec([_graph(n, title=t) for n, t in graphs],
+                     [_kpi(n, title=t) for n, t in kpis])
+        r, page, msgs = _saved(tmp_path, spec)
+        assert _titles(r.figures.values()) == figs
+        assert _cards(r.kpi_divs.values()) == cards
+        _one_refusal(msgs, kind, name)
+
+
 # ---------------------------------------------------------------------------
 # The rule, directly
 # ---------------------------------------------------------------------------
@@ -423,3 +491,70 @@ class TestTheDashPrefix:
         assert "{cmd:__dash}" in sthlp_text
         assert dr._DASH_RESERVED_PREFIX == "__dash"
         assert dr._dash_prefix_of({}) == dr._DASH_RESERVED_PREFIX
+
+    @pytest.mark.parametrize("name", [
+        "__dash_row__", "__dash_mlabel_y", "__dash_xjit",
+        "__dashfix0a1b2c3d4e5f", "__dash",
+    ])
+    def test_a_column_under_the_prefix_is_refused_in_both_modes(
+            self, tmp_path, name):
+        """The saved page's half."""
+        df = _reserved_df(name)
+        spec = _spec([_graph("g1")])
+        sp, dp = _write_inputs(tmp_path, spec, df=df)
+        with pytest.raises(ValueError, match="reserved") as exc:
+            DashRenderer(sp, dp)
+        assert "__dash" in str(exc.value)
+
+    def test_a_qualifier_column_the_spec_names_still_passes(self, tmp_path):
+        df = _reserved_df("__dashq1", values=[1.0, 0.0, 1.0, 0.0])
+        graph = _graph("g1")
+        graph["qual_col"] = "__dashq1"
+        spec = _spec([graph])
+        sp, dp = _write_inputs(tmp_path, spec, df=df)
+        r = DashRenderer(sp, dp)
+        render_models(r)
+        [fig] = list(r.figures.values())
+        [sc] = [x for x in drawn_renderers(fig)
+                if type(x.glyph).__name__ == "Scatter"]
+        # The qualifier keeps rows 0 and 2 (mpg 22.0, 25.0); the column
+        # itself never reaches the source.
+        assert list(sc.data_source.data["mpg"]) == [22.0, 25.0]
+        assert "__dashq1" not in sc.data_source.data
+
+    @pytest.mark.parametrize("name, mode", [
+        ("__mlabel__y", "mlabel"),
+        ("_x_jit", "jitter"),
+        ("__mlabel_values__", "mlabel"),
+        ("_y_jit", "jitter"),
+        ("x", "plain"),
+        ("top", "plain"),
+    ])
+    def test_a_name_dash_no_longer_makes_is_drawn_with_its_own_values(
+            self, tmp_path, name, mode):
+        values = [22.0, 17.0, 25.0, 30.0]
+        df = _reserved_df(name, values=values)
+        options = {}
+        if mode == "jitter":
+            options["jitter"] = "5"
+        elif mode == "mlabel":
+            options["mlabel"] = name
+        plot = {"type": "scatter", "yvar": name, "xvar": "weight",
+                "options": options}
+        spec = _spec([{"plots": [plot],
+                       "graph_options": {"name": "g1", "title": "g1"},
+                       "if_expr": "", "in_expr": ""}])
+        sp, dp = _write_inputs(tmp_path, spec, df=df)
+
+        r = DashRenderer(sp, dp)
+        render_models(r)
+        [fig] = list(r.figures.values())
+        [renderer] = [x for x in drawn_renderers(fig)
+                      if type(x.glyph).__name__ == "Scatter"]
+        src = renderer.data_source
+        assert list(src.data[name]) == values
+        if mode == "mlabel":
+            text_col = dr._DASH_MLABEL_PREFIX + name
+            assert text_col in src.data
+            # the variable's %9.0g, as `display %9.0g 22' writes it
+            assert list(src.data[text_col]) == ["22", "17", "25", "30"]

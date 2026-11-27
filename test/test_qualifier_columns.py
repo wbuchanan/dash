@@ -215,6 +215,18 @@ class TestBothModesSelectByTheColumn:
         assert rows == [[2, 4, 6, 8, 10], [2]]
 
 
+    def test_a_kpi_reads_its_column_in_both_modes(self, parity_quals):
+        """The saved page's half (the served app's is in
+        test_qualifier_columns_served.py)."""
+        # mean(mpg) over rows 1-3: (22 + 17 + 25) / 3.
+        spec = self._spec(kpis=[tp._kpi(stat="mean", var="mpg",
+                                        fmt="%9.4f",
+                                        qual_col="__dashq2")])
+        r, _ = tp._standalone(spec)
+        saved = tp._kpi_card(r.kpi_divs["k1"].text)
+        assert saved[1] == "21.3333"
+
+
 # ===========================================================================
 # A served filter move intersects with the column
 # ===========================================================================
@@ -325,6 +337,18 @@ class TestATotalPanelReadsItsOwnColumn:
         assert got == {"Domestic": [1], "Foreign": [2], "Total": [5, 6, 7]}
 
 
+    def test_a_total_panel_with_rows_when_no_group_has_one(self):
+        """twoway draws the Total panel alone when the groups' column
+        selects no row and the Total panel's does (RunGraph skips each
+        empty group, then draws Total).  The saved page's half (the served
+        app's is in test_qualifier_columns_served.py)."""
+        df = _with_quals(tp._DF.drop(columns=["__dashq1", "__dashq2"]),
+                         __dashq1=[], __dashq2=[5, 6, 7])
+        tp._DF = df
+        r, _ = tp._standalone(self._spec())
+        assert self._by_label(r.figures.values()) == {"Total": [5, 6, 7]}
+
+
 # ===========================================================================
 # No qualifier column reaches the user
 # ===========================================================================
@@ -358,6 +382,38 @@ class TestTheColumnsNeverReachTheUser:
             assert not [c for c in where if str(c).startswith("__dashq")]
 
 
+    # The saved page's half of each of the four below; the served app's
+    # is in test_qualifier_columns_served.py.
+
+    def test_not_in_a_tooltip(self, parity_quals):
+        r, _m, _p = self._saved()
+        tips = []
+        for fig in list(r.figures.values()):
+            for t in fig.select({"type": HoverTool}):
+                tips.append(json.dumps(t.tooltips, default=str))
+        assert tips
+        assert not [t for t in tips if "__dashq" in t]
+
+    def test_a_filter_on_a_qualifier_column_draws_no_widget(
+            self, parity_quals):
+        spec = self._spec()
+        spec["build_options"]["filter"] = "__dashq1, type(dropdown)"
+        r, _m, page = tp._standalone_page(spec)
+        assert "__dashq" not in page
+
+    def test_not_in_the_csv_download(self, parity_quals):
+        r, _m, _p = self._saved()
+        meta = dr._dash_csv_meta(r.df.columns, r.formats, {}, {}, {})
+        assert not [c for c in meta["columns"] if c.startswith("__dashq")]
+
+    def test_not_in_a_note_or_axis(self, parity_quals):
+        r, msgs, _p = self._saved()
+        assert not [m for m in msgs if "__dashq" in m]
+        for fig in list(r.figures.values()):
+            for ax in list(fig.xaxis) + list(fig.yaxis):
+                assert "__dashq" not in str(ax.axis_label or "")
+
+
 # ===========================================================================
 # Adversarial (CLAUDE.md rule 18)
 # ===========================================================================
@@ -381,3 +437,26 @@ class TestAdversarialQualifierColumns:
         took = time.perf_counter() - t0
         assert list(out.columns) == ["x"] and len(masks) == k
         assert took < 20.0, took
+
+
+    # The saved page's half of each of the two below; the served app's is
+    # in test_qualifier_columns_served.py.
+
+    @pytest.mark.parametrize("name", [
+        "foreign",                       # a user's variable, read as a mask
+        "__dashq1) | (foreign",          # an injection in the name
+        "__dashq" + "9" * 5000,          # an exhausting name
+    ])
+    def test_both_modes_refuse_a_bad_name(self, parity_quals, name):
+        spec = tp._spec(graphs=[_graph([_plot()], name)])
+        with pytest.raises(ValueError, match="qualifier column"):
+            tp._standalone(spec)
+
+    def test_both_modes_refuse_a_value_other_than_0_and_1(self,
+                                                          monkeypatch):
+        df = _with_quals(tp._DF, __dashq1=[1, 2])
+        df.loc[4, "__dashq1"] = 7.0
+        monkeypatch.setattr(tp, "_DF", df)
+        spec = tp._spec(graphs=[_graph([_plot()], "__dashq1")])
+        with pytest.raises(ValueError, match="other than 0"):
+            tp._standalone(spec)

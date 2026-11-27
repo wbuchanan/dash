@@ -283,3 +283,29 @@ class TestRecastHorizontalDifference:
         assert t.index("y2") < t.index("y") and p["RH8-02"]["yrange"] == [
             4.0, 12.0]
 
+    def test_dash_draws_the_transpose(self):
+        """dash draws histogram mpg, recast(bar) horizontal as horizontal
+        bars whose right ends are the bins' heights (a guard of the
+        documented behaviour)."""
+        import sys
+        sys.path.insert(0, _HERE)
+        sys.path.insert(0, _ROOT)
+        import test_join_order as jo
+        import test_mode_parity as tp
+        from test_server_layer_defects import plot_for
+        from conftest import drawn_renderers
+        spec = tp._spec(plots=[plot_for(
+            "histogram", {"recast": "bar", "horizontal": "horizontal"})])
+        plain = tp._spec(plots=[plot_for("histogram")])
+        tops = sorted(float(v) for f in jo._saved_figs(jo._saved(
+            plain, tp._DF)) for r in drawn_renderers(f)
+            if type(r.glyph).__name__ == "Quad"
+            for v in r.data_source.data["top"])
+        figs = jo._saved_figs(jo._saved(spec, tp._DF))
+        bars = [r for f in figs for r in drawn_renderers(f)
+                if type(r.glyph).__name__ == "HBar"]
+        assert bars
+        got = sorted(float(v) for r in bars
+                     for v in r.data_source.data[r.glyph.right])
+        assert got == tops
+

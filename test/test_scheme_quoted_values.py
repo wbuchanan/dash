@@ -166,6 +166,36 @@ class TestQuotedValuesAreRead:
         assert rebuilt.p_alphas[:2] == [pytest.approx(0.2), pytest.approx(0.5)]
         assert rebuilt.background_color == "#00ff00"
 
+    def test_both_modes_draw_the_quoted_background_and_p1(self, tmp_path,
+                                                           monkeypatch):
+        monkeypatch.chdir(tmp_path)
+        _write_scheme(tmp_path)
+        plots = [{"type": "scatter", "yvar": "mpg", "xvar": "weight",
+                  "options": {}}]
+        df = pd.DataFrame({"mpg": [22.0, 18.0, 25.0],
+                           "weight": [2930.0, 3350.0, 2200.0]})
+        spec = {"graphs": [{"name": "g1", "graph_options": {"name": "g1"},
+                            "plots": plots, "options": {}}],
+                "kpis": [],
+                "build_options": _served_build_options({"scheme": "myquoted"})}
+        sp_path = tmp_path / "spec.json"
+        dp_path = tmp_path / "data.json"
+        sp_path.write_text(json.dumps(spec))
+        dp_path.write_text(json.dumps(make_data_json(df)))
+
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            renderer = dr.DashRenderer(str(sp_path), str(dp_path))
+            render_models(renderer)
+        assert caught == [], [str(w.message) for w in caught]
+        assert renderer.scheme.background_color == "#ff0000"
+        assert renderer.scheme.p_colors[0] == "#1a476f"
+        fig = renderer.figures["g1"]
+        colours = [getattr(r.glyph, "fill_color", None).lower()
+                   for r in fig.renderers if isinstance(r, GlyphRenderer)
+                   and isinstance(getattr(r.glyph, "fill_color", None), str)]
+        assert "#1a476f" in colours, colours
+
 
 class TestTheTokeniserIsStatas:
     def test_a_quoted_value_is_one_token(self):

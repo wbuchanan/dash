@@ -264,8 +264,43 @@ class TestASessionCarriesState:
 # X1: both twins' masks
 # ---------------------------------------------------------------------------
 
+
+def _saved_mask(df, filter_specs, values):
+    """The saved half of ``js_runner.mask_parity`` for dropdowns: the
+    saved page's ``dash_filter_mask`` under node, on the page's own
+    encoding of *df*."""
+    import json
+    orig = {col: [dr._dash_json_value(v) for v in df[col].tolist()]
+            for col in df.columns}
+    widgets = [{"value": v, "start": None, "end": None} for v in values]
+    return js_runner.run_js(
+        dr._DASH_FILTER_MASK_JS
+        + "\nconst orig = " + json.dumps(orig)
+        + ";\nconst specs = " + json.dumps(filter_specs)
+        + ";\nconst widgets = " + json.dumps(widgets)
+        + ";\nprocess.stdout.write(JSON.stringify("
+        "dash_filter_mask(orig, specs, widgets)));")
+
+
 class TestMaskParity:
-    pass
+
+    @js_runner.requires_node
+    def test_a_dropdown_on_a_small_number_agrees_since_x1(self):
+        """Flipped by section 17 (GAPS2 X1).  History: report B section
+        2.1, measured 25sep2026 at 91d97be: on the saved page a
+        dropdown's small-number option keeps no row (JS ``String()`` uses
+        exponent notation below 1e-6, not at 5e-05, so the option text and
+        the column's text never match).  Section 17 (X1: "compare numbers
+        as numbers in both modes") makes it keep the one matching row.
+        The saved page's half (the served mask is compared with it in
+        test_js_runner_served.py)."""
+        df = pd.DataFrame({"v": [5e-05, 1.0, 2.0]})
+        specs = [{"varname": "v", "type": "dropdown", "sentinel": "__all__",
+                  "numeric": True}]
+        for val in (5e-05, 1.0):
+            values = [dr._dash_option_value(val)]
+            js_mask = _saved_mask(df, specs, values)
+            assert sum(js_mask) == 1
 
 
 # ---------------------------------------------------------------------------

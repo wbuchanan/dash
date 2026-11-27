@@ -162,6 +162,27 @@ class TestMulti:
                        and "the first 5" in n for n in notes), notes
 
 
+    # The saved page's half of each of the two below; the served app's is
+    # in test_filter_widgets_ext_served.py.
+
+    def test_type_multi_builds_a_multichoice_in_both_modes(self, tmp_path):
+        spec = _spec([{"varname": "rep", "type": "multi"}])
+        r, msgs = _saved(tmp_path, spec)
+        assert [type(w).__name__ for w in r.filter_widgets] == [
+            "MultiChoice"], msgs
+        w = r.filter_widgets[0]
+        assert w.value == [] and w.placeholder == "All"
+
+    def test_options_are_labels_and_values_strings(self, tmp_path):
+        spec = _spec([{"varname": "foreign", "type": "multi"}])
+        r, _ = _saved(tmp_path, spec)
+        want = [("0.0", "Domestic"), ("1.0", "Foreign")]
+        assert [tuple(o) for o in r.filter_widgets[0].options] == want
+        [row] = _saved_specs(r)
+        assert row["type"] == "multi"
+        assert row["multi_values"] == {"0.0": 0.0, "1.0": 1.0}
+
+
 # ---------------------------------------------------------------------------
 # (missing)
 # ---------------------------------------------------------------------------
@@ -298,6 +319,25 @@ class TestDirection:
         assert "direction" not in f
 
 
+    def test_rtl_reaches_slider_and_range_in_both_modes(self, tmp_path):
+        """The saved page's half (the served app's is in
+        test_filter_widgets_ext_served.py)."""
+        spec = _spec([{"varname": "price", "type": "slider",
+                       "direction": "rtl"},
+                      {"varname": "weight", "type": "range",
+                       "direction": "rtl"}])
+        r, _ = _saved(tmp_path, spec)
+        ws = r.filter_widgets
+        assert sorted(type(w).__name__ for w in ws) == [
+            "RangeSlider", "Slider"]
+        assert [w.direction for w in ws] == ["rtl", "rtl"]
+        # A date slider takes it too.
+        col = pd.Series(pd.to_datetime(["2001-01-02", "2001-03-01"]))
+        w, _ = dr._dash_filter_widget("range", "d", col, "d",
+                                      date_kind="td", direction="rtl")
+        assert type(w).__name__ == "DateRangeSlider" and w.direction == "rtl"
+
+
 # ---------------------------------------------------------------------------
 # The reset button
 # ---------------------------------------------------------------------------
@@ -384,6 +424,16 @@ class TestTheResetButton:
         assert len(src.data["mpg"]) == n0
         sess.run(cb, w)
         assert len(src.data["mpg"]) == 2
+
+
+    def test_present_when_a_filter_exists_absent_otherwise(self, tmp_path):
+        """The saved page's half (the served app's is in
+        test_filter_widgets_ext_served.py)."""
+        r, _ = _saved(tmp_path, _spec(_FOUR))
+        [btn] = _resets(_saved_models(r))
+        assert btn.label == "Reset filters"
+        r, _ = _saved(tmp_path, _spec([]))
+        assert _resets(_saved_models(r)) == []
 
 
 # ---------------------------------------------------------------------------

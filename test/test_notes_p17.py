@@ -250,6 +250,24 @@ def _printed(warns):
 
 class TestNamedStyleNotes:
 
+    def test_class_worded_note_has_no_prefix(self):
+        """title("T", color(bogus)): twoway's line, no "dash:" (R_tcol)."""
+        spec = tp._spec([plot_for("scatter")], None,
+                        {"title": "T, color(bogus)"})
+        warns = tp._standalone(spec)[1]
+        assert _twoway_line("R_tcol") in _printed(warns), warns
+        assert not [w for w in _printed(warns)
+                    if w.startswith("dash: named style")]
+
+    def test_the_gsize_note_replaces_dashs_words(self):
+        """title("T", size(bogus)): the gsize note (R_tsz), not "is not
+        a recognised size"."""
+        spec = tp._spec([plot_for("scatter")], None,
+                        {"title": "T, size(bogus)"})
+        warns = tp._standalone(spec)[1]
+        assert _twoway_line("R_tsz") in _printed(warns), warns
+        assert not [w for w in warns if "not a recognised size" in w]
+
 
     def test_printed_twice_when_twoway_does(self):
         """times=2 prints the line twice in one render, as twoway prints

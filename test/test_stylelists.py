@@ -191,6 +191,12 @@ def _both(case, **kw):
     return {"saved": (saved, w_saved), "served": (served, w_served)}
 
 
+def _saved_only(case, **kw):
+    """(the saved page's figures, its warnings): the saved half of _both."""
+    r, w_saved = mp._standalone(_spec(case, **kw))
+    return _figures(r._last_layout_root.references()), w_saved
+
+
 def _check(case):
     want = _twoway(case)
     assert len(want) == len(_SERIES[case][1]), (case, want)
@@ -205,6 +211,28 @@ def _check(case):
                 assert gd is wk, (case, mode, got, want)
             elif wk is not None:
                 assert gm == wk, (case, mode, got, want)
+
+
+class TestBothModesDrawTwowaysSeries:
+    def test_no_unrecognised_note(self):
+        """The saved page's half (the served application's is in
+        test_stylelists_served.py)."""
+        for c in ("T01", "T10", "T11", "T09"):
+            _f, w = _saved_only(c)
+            assert not [m for m in w if "not a recognised" in m
+                        or "not found in class color" in m], (c, w)
+
+
+class TestByPanels:
+    def test_every_panel_draws_each_series_style(self):
+        """The saved page's half (the served application's is in
+        test_stylelists_served.py)."""
+        figs, _w = _saved_only("T01", graph_options={"by": "foreign"})
+        panels = [f for f in figs if _series(f)]
+        assert len(panels) >= 2, panels
+        want = [(c, k, None) for c, k in _twoway("T01")]
+        for f in panels:
+            assert _series(f) == want
 
 
 class TestTheFixture:

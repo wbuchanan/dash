@@ -218,6 +218,50 @@ class TestQualifierFunctionsSelectStatasRows:
         r, _w = _saved(tmp_path, spec, _Q)
         assert _saved_cards(r)["k1"] == f"{want:g}", expr
 
+    def test_string_arguments_are_data_in_both_modes(self, tmp_path):
+        df = _Q.copy()
+        df["make"] = ["AMC", "BMW", "Buick, Inc", "AMC", "Ford"] * 2
+        spec = _spec([{"type": "scatter", "yvar": "mpg", "xvar": "weight",
+                       "options": {}}],
+                     kpis=[_kpi("k1", "sum", "w",
+                                if_expr='inlist(make, "AMC", "Buick, Inc")')])
+        want = sum(df["w"][i] for i in range(10)
+                   if df["make"][i] in ("AMC", "Buick, Inc"))
+        r, _w = _saved(tmp_path, spec, df, strings=("make",))
+        assert _saved_cards(r)["k1"] == f"{want:g}"
+
+    def test_a_call_inside_the_arguments_runs_in_neither_mode(self, tmp_path):
+        """Adversarial, injection: the rewrite happens BEFORE the whitelist,
+        so a call smuggled into an argument must still be refused -- and
+        refused means not run: the file it would create must not exist."""
+        canary = tmp_path / "pwned"
+        expr = "inlist(x, 1, open(%r, 'w'))" % str(canary)
+        spec = _spec([{"type": "scatter", "yvar": "mpg", "xvar": "weight",
+                       "options": {}}],
+                     kpis=[_kpi("k1", "sum", "w", if_expr=expr)])
+        r, sw = _saved(tmp_path, spec, _Q)
+        assert not canary.exists()
+        # Refused, the qualifier is not applied, and the user is told.
+        everything = f"{_Q['w'].sum():g}"
+        assert _saved_cards(r)["k1"] == everything
+        assert any("if_expr filter skipped" in w for w in sw), sw
+
+    def test_an_enormous_inlist_is_refused_not_recursed(self, tmp_path):
+        """Adversarial, exhaustion: a hand-written spec can carry an
+        inlist() of any length, and its rewrite is an OR chain as deep as
+        the list is long.  It must be refused quickly, not crash pandas'
+        recursive evaluator."""
+        import time
+        expr = "inlist(x, %s)" % ", ".join(["1"] * 5000)
+        spec = _spec([{"type": "scatter", "yvar": "mpg", "xvar": "weight",
+                       "options": {}}],
+                     kpis=[_kpi("k1", "sum", "w", if_expr=expr)])
+        t0 = time.monotonic()
+        r, sw = _saved(tmp_path, spec, _Q)
+        assert time.monotonic() - t0 < 60
+        everything = f"{_Q['w'].sum():g}"
+        assert _saved_cards(r)["k1"] == everything
+
 
 # ---------------------------------------------------------------------------
 # colorvar(): colorcuts() and colornlevels() bins
@@ -607,6 +651,26 @@ class TestAMalformedImmediateRecordIsRefusedServedToo:
         assert "scatteri records are" in msg
         assert "\x1b" not in msg and "\n" not in msg, msg
 
+    @pytest.mark.parametrize("ptype,values,why", [
+        ("scatteri", [[1.0, "a"]], "has a coordinate that is not a number"),
+        ("scatteri", [[1.0, 2.0, "label", 3, "extra"]], "is not one"),
+        ("scatteri", [[True, 2.0]], "has a coordinate that is not a number"),
+        ("pcarrowi", [[0.0, 0.0, 1.0]], "is not one"),
+        ("pci", [["0; import os", 0.0, 1.0, 1.0]],
+         "has a coordinate that is not a number"),
+    ])
+    def test_both_modes_refuse_it_in_the_same_words(self, tmp_path, ptype,
+                                                    values, why):
+        names = "y, x" if ptype == "scatteri" else "y1, x1, y2, x2"
+        want = (f"dash: {ptype} records are [{names}], then an optional "
+                f"label and clock position; ")
+        spec = _spec([{"type": ptype, "values": values, "options": {}}])
+        with pytest.raises(RuntimeError) as saved:
+            _saved(tmp_path, spec, _Q)
+        msg = str(saved.value)
+        assert want in msg, msg
+        assert why in msg, msg
+
 
 # ---------------------------------------------------------------------------
 # A colour key does not widen the first axis
@@ -665,3 +729,29 @@ class TestAColourKeyDoesNotWidenTheFirstAxis:
         ticks = list(fig.yaxis[0].ticker.ticks)
         assert dr._dash_range_hull(fig.y_range) == pytest.approx(
             (min([ext[0]] + ticks), max([ext[1]] + ticks)))
+
+
+# ---- the saved page's half of the tests of both formats ----------------------
+#
+# Each test below is the saved-page half of the test of the same name in
+# test_function_audit_served.py, which checks both formats in one body and is
+# not collected while the served application is suspended.
+
+
+class TestAnUnknownFilterTypeIsNamedInBothModes:
+    """``_dash_warn_filter_type``: a filter whose type() dash cannot build
+    is named in a warning, and no widget is built for it."""
+
+    def _spec(self, ftype):
+        return _spec([{"type": "scatter", "yvar": "mpg", "xvar": "weight",
+                       "options": {}}],
+                     build_options={"filters": [{"varname": "mpg",
+                                                 "type": ftype}]})
+
+    def test_both_modes_say_so_in_the_same_words(self, tmp_path):
+        _r, sw = _saved(tmp_path, self._spec("checkbox"), _Q)
+        # Flipped (WP-31 H2f): the three types were the list until
+        # type(multi).
+        want = ("dash: filter(mpg, type(checkbox)): type() must be one of "
+                "dropdown, range, slider, multi; no widget was built.")
+        assert want in sw

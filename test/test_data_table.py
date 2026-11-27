@@ -162,6 +162,14 @@ class TestATableIsDrawn:
         assert toggle.label == "Data table"
         assert r.figures["g1"]._dash_table == (toggle, dt, note)
 
+    def test_without_the_option_nothing_is_added(self):
+        r = _saved(_table_spec())
+        assert not _table_cells(r._last_layout_root)
+        assert not [c for c in r.df.columns
+                    if str(c).startswith("__dash_tbl_")]
+        assert not [m for m in _models(r._last_layout_root)
+                    if isinstance(m, DataTable)]
+
 
 # ---------------------------------------------------------------------------
 # Columns, text
@@ -169,6 +177,17 @@ class TestATableIsDrawn:
 
 class TestTheColumns:
 
+    def test_order_and_titles(self):
+        spec = _table_spec({"table": "on", "hover": "price rep mpg"})
+        dt = _one(_saved(spec)._last_layout_root)[2]
+        # x then y (the tooltip's order), then hover() not yet listed.
+        assert [c.field for c in dt.columns] == [
+            "__dash_tbl_weight", "__dash_tbl_mpg", "__dash_tbl_price",
+            "__dash_tbl_rep"]
+        assert [c.title for c in dt.columns] == [
+            "weight", "Mileage (mpg)", "Price", "rep"]
+        assert all(c.sortable for c in dt.columns)
+        assert dt.sortable and dt.index_position is None
 
     def test_table_vars_rule(self):
         g = {"graph_options": {"by": "foreign rep, cols(1)",
@@ -194,6 +213,15 @@ class TestTheColumns:
 
 class TestTheText:
 
+    def test_formats_labels_and_missing(self):
+        spec = _table_spec({"table": "on", "hover": "price foreign rep"})
+        rows = _rows(_one(_saved(spec)._last_layout_root)[2])
+        assert rows["Price"] == [dr._dash_fmt_text(v, "%8.0gc")
+                                 for v in _DF["price"]]
+        assert rows["Price"][0] == "4,099"
+        assert rows["Car origin"] == ["Domestic", "Foreign"] * 5
+        assert rows["rep"][1] == "."
+        assert rows["weight"][0] == "2,930"
 
     def test_formats_each_distinct_value_once(self):
         df = pd.DataFrame({"x": [1.5, 1.5, 2.5, np.nan] * 50})
@@ -251,6 +279,15 @@ class TestTheView:
         spec["build_options"]["registry"] = "g1 g2"
         return spec
 
+    def test_a_qualified_graph_lists_its_first_drawn_rows(self):
+        # A linked graph draws the link group's source through a view; its
+        # table lists the graph's own rows, the first three of them -- not
+        # the source's first three, which the qualifier drops.
+        spec = self._linked({"table": "rows(3)"})
+        want = [dr._dash_fmt_text(v, "%8.0g") for v in _DF["mpg"] if v > 22]
+        dt = _one(_saved(spec)._last_layout_root)[2]
+        assert _rows(dt)["Mileage (mpg)"] == want[:3]
+        assert _DF["mpg"][0] <= 22
 
     @requires_node
     def test_a_linked_table_follows_a_saved_move(self):
@@ -341,6 +378,16 @@ def test_the_index_filter_drops_out_of_range_indices():
 
 class TestTheCap:
 
+    def test_rows_sub_option(self):
+        _, toggle, dt, note = _one(_saved(_table_spec(
+            {"table": "rows(5) open"}))._last_layout_root)
+        assert len(dt.view.filter.indices) == 5
+        assert note.visible is True
+        _, toggle, dt, note = _one(_saved(_table_spec(
+            {"table": "on"}))._last_layout_root)
+        assert len(dt.view.filter.indices) == 10
+        assert note.visible is False
+        assert "dash_table_cap=1000" in dt.tags
 
     def test_the_note_is_fixed_text(self):
         _, toggle, dt, note = _one(_saved(_table_spec(
@@ -358,9 +405,59 @@ class TestTheCap:
             "change:active"][0].args["capped"] is False
 
 
+class TestTheToggle:
+
+    def test_default_folded(self):
+        _, toggle, dt, note = _one(_saved(_table_spec(
+            {"table": "on"}))._last_layout_root)
+        assert toggle.active is False and dt.visible is False
+        cb = toggle.js_property_callbacks["change:active"][0]
+        assert isinstance(cb, CustomJS)
+        assert cb.code == dr._DASH_TABLE_TOGGLE_JS
+        assert cb.args["dt"] is dt and cb.args["note"] is note
+
+    def test_open(self):
+        _, toggle, dt, _ = _one(_saved(_table_spec(
+            {"table": "open"}))._last_layout_root)
+        assert toggle.active is True and dt.visible is True
+
+
 # ---------------------------------------------------------------------------
 # by(): one table under the grid (DECISIONS D6)
 # ---------------------------------------------------------------------------
+
+class TestByGraphs:
+
+    def _saved_root(self, go):
+        """The saved page's layout of a by(foreign) graph given *go*."""
+        spec = _table_spec(dict({"by": "foreign"}, **go))
+        return _saved(spec)._last_layout_root
+
+    def test_one_table_under_the_grid_both_modes(self):
+        cell, toggle, dt, note = _one(self._saved_root({"table": "on"}))
+        assert type(cell.children[0]).__name__ not in ("figure",)
+        assert [m for m in _models(cell.children[0])
+                if type(m).__name__ == "figure"]
+
+    def test_rows_come_from_every_panel(self):
+        dt = _one(self._saved_root({"table": "on"}))[2]
+        assert len(dt.view.filter.indices) == 10
+
+    def test_a_linked_by_graph_lists_its_panels_rows(self):
+        spec = TestTheView._linked({"table": "on", "by": "foreign"})
+        rows = _rows(_one(_saved(spec)._last_layout_root)[2])
+        assert sorted(rows["Mileage (mpg)"]) == sorted(
+            dr._dash_fmt_text(v, "%8.0g") for v in _DF["mpg"] if v > 22)
+
+    def test_the_panel_column_leads_with_the_panel_labels(self):
+        dt = _one(self._saved_root({"table": "on"}))[2]
+        assert dt.columns[0].title == "Car origin"
+        rows = _rows(dt)
+        assert sorted(set(rows["Car origin"])) == ["Domestic", "Foreign"]
+
+    def test_the_cap_applies_to_the_union(self):
+        root = self._saved_root({"table": "rows(5)"})
+        assert len(_one(root)[2].view.filter.indices) == 5
 
 
 # ---------------------------------------------------------------------------

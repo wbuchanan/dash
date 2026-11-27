@@ -144,6 +144,23 @@ def _both(plots, go=None):
     return r, doc, std_w, srv_w
 
 
+def _saved(plots, go=None):
+    """(renderer, warnings) of the saved page alone: the saved half of
+    ``_both``."""
+    spec = tp._spec(plots, None, go)
+    _, sp, dp = _write(spec)
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        r = dr.DashRenderer(sp, dp)
+        render_models(r)
+    return r, sorted(str(w.message) for w in caught)
+
+
+def _saved_figure(r):
+    """The saved figure of a one-graph spec."""
+    return list(r.figures.values())[0]
+
+
 def _figures(r, doc):
     """(saved figure, served figure) of a one-graph spec."""
     std = list(r.figures.values())[0]
@@ -474,14 +491,201 @@ def _one_line(fig):
     return lines[0]
 
 
+@pytest.mark.parametrize("ptype", _CL_TYPES + _CI_TYPES)
+def test_the_triple_styles_the_line_in_both_modes(ptype):
+    """The saved page's half (the served application's is in
+    test_twoway_option_parity_served.py)."""
+    opts = {"clcolor": "red", "clpattern": "dash", "clwidth": "vthick"}
+    r, std_w = _saved([plot_for(ptype, opts)])
+    assert not [w for w in std_w if "clcolor" in w or "clwidth" in w
+                or "clpattern" in w], std_w
+    g = _one_line(_saved_figure(r))
+    assert g.line_color.lower() == _hex("red"), (ptype, g.line_color)
+    assert g.line_width == pytest.approx(
+        dr.OptionTranslator.translate_lwidth("vthick"))
+    assert list(g.line_dash) == list(
+        dr.OptionTranslator.translate_lpattern("dash"))
+
+
+@pytest.mark.parametrize("ptype", _CI_TYPES)
+def test_on_a_ci_type_the_band_is_untouched(ptype):
+    """clcolor() styles the fit line; the band keeps the scheme's fill."""
+    r0, _ = _saved([plot_for(ptype)])
+    r1, _ = _saved([plot_for(ptype, {"clcolor": "red"})])
+    fa = [g.fill_color for g in _glyphs(_saved_figure(r0), "VArea")]
+    fb = [g.fill_color for g in _glyphs(_saved_figure(r1), "VArea")]
+    assert fa and fa == fb, (fa, fb)
+
+
+def test_on_connected_the_markers_are_untouched():
+    """twoway: connected ..., clcolor(red) clwidth(vthick) restyles the line
+    alone -- the markers are the ones drawn with no option at all."""
+    r0, _ = _saved([plot_for("connected")])
+    r1, _ = _saved([plot_for("connected", {"clcolor": "red",
+                                           "clwidth": "vthick"})])
+    a, b = _saved_figure(r0), _saved_figure(r1)
+    ma, mb = _glyphs(a, "Scatter"), _glyphs(b, "Scatter")
+    assert ma and len(ma) == len(mb)
+    for x, y in zip(ma, mb):
+        assert (x.line_color, x.line_width, x.fill_color) == \
+            (y.line_color, y.line_width, y.fill_color)
+    assert _one_line(b).line_color.lower() == _hex("red")
+
+
+@pytest.mark.parametrize("options,want", [
+    ({"lcolor": "red", "clcolor": "blue"}, "blue"),
+    ({"clcolor": "blue", "lcolor": "red"}, "blue"),
+    ({"color": "green", "clcolor": "blue"}, "blue"),
+])
+def test_precedence_in_both_modes(options, want):
+    """The saved page's half."""
+    r, _ = _saved([plot_for("line", options)])
+    assert _one_line(_saved_figure(r)).line_color.lower() == _hex(want)
+
+
+def test_a_bad_clcolor_is_named_once_in_both_modes():
+    """The saved page's half."""
+    _, std_w = _saved([plot_for("line", {"clcolor": "notacolour"})])
+    # Flipped (18oct2026): the note is twoway's, naming the colour.
+    hits = [w for w in std_w if "named style notacolour not found in class "
+            "color" in w]
+    assert len(hits) == 1, std_w
+
+
 # ===========================================================================
 # 4. mlabangle()
 # ===========================================================================
 
 
+@pytest.mark.parametrize("raw,deg", [
+    ("45", 45.0), ("vertical", 90.0), ("rvertical", 270.0),
+    ("forty_five", 45.0), ("-30", -30.0),
+])
+def test_mlabangle_rotates_the_labels_in_both_modes(raw, deg):
+    """The saved page's half."""
+    r, std_w = _saved(
+        [plot_for("scatter", {"mlabel": "make", "mlabangle": raw})])
+    assert not std_w, std_w
+    ls = _labelset(_saved_figure(r))
+    assert float(ls.angle) == pytest.approx(math.radians(deg))
+    assert ls.angle_units == "rad"
+
+
+def test_no_mlabangle_draws_horizontal_labels():
+    r, _ = _saved([plot_for("scatter", {"mlabel": "make"})])
+    assert float(_labelset(_saved_figure(r)).angle) == 0.0
+
+
+@pytest.mark.parametrize("raw", ["Vertical", "400", "abc"])
+def test_a_bad_mlabangle_is_named_and_drawn_horizontal(raw):
+    """twoway notes an unknown name and draws horizontal; a number outside
+    -360..360 dash.ado refuses where twoway does, and a spec that carries
+    one anyway draws horizontal (in silence since D80 batch 8)."""
+    r, std_w = _saved(
+        [plot_for("scatter", {"mlabel": "make", "mlabangle": raw})])
+    # Flipped (D80 batch 8): twoway's anglestyle sentence, once, for a
+    # name (note_class_truth.json types mlabangle(bogus)|scatter); a number
+    # it never names in that class -- 400 it refuses (values
+    # mlabangle|400, r(198)) or, on pcarrow, prints its textangle line
+    # alone (test_wp47_truth.cscript Q4706-6) -- so a spec carrying 400
+    # draws horizontal in silence.
+    assert std_w == ([] if raw == "400" else [
+        f"dash: named style {raw} not found in class anglestyle, default "
+        "attributes used"]), std_w
+    assert float(_labelset(_saved_figure(r)).angle) == 0.0
+
+
+def test_mlabangle_reaches_every_layer_that_labels():
+    """rcapsym labels both of its ends -- one LabelSet each -- as twoway
+    does (test_marker_label_parity.py), and the angle reaches both."""
+    for ptype in ("connected", "bar", "dropline", "rcapsym"):
+        r, _ = _saved(
+            [plot_for(ptype, {"mlabel": "make", "mlabangle": "45"})])
+        sets = [x for x in _mls_center(_saved_figure(r))
+                if isinstance(x, _MLS)]
+        assert len(sets) == (2 if ptype == "rcapsym" else 1), ptype
+        for ls in sets:
+            assert float(ls.angle) == pytest.approx(
+                math.radians(45)), ptype
+
 # ===========================================================================
 # 5. mlabformat()
 # ===========================================================================
+
+
+def test_mlabformat_g_is_honoured_in_both_modes():
+    """GAPS2 E3/G6, WP-28 S12: every f/g/e format is written as Stata
+    writes it; %9.3g was named and dropped before.  (The saved page's
+    half.)"""
+    r, s1 = _saved(
+        [plot_for("scatter", {"mlabel": "mpg", "mlabformat": "%9.3g"})])
+    assert not s1, s1
+    want = [dr._dash_fmt_text(float(v), "%9.3g") for v in _DF["mpg"]]
+    assert _texts(_labelset(_saved_figure(r))) == want
+
+
+@pytest.mark.parametrize("var,fmt,first_two", [
+    ("mpg", "%9.2f", ["22.00", "17.00"]),
+    ("price", "%9.1fc", ["4,099.0", "4,749.0"]),
+    ("price", "%9.2e", ["4.10e+03", "4.75e+03"]),
+    ("weight", "%9.0fc", ["2,930", "3,350"]),
+    ("mpg", "%-9.1f", ["22.0", "17.0"]),
+])
+def test_mlabformat_formats_numeric_labels_in_both_modes(var, fmt, first_two):
+    """The saved page's half."""
+    r, std_w = _saved(
+        [plot_for("scatter", {"mlabel": var, "mlabformat": fmt})])
+    assert not std_w, std_w
+    assert _texts(_labelset(_saved_figure(r)))[:2] == first_two
+
+
+def test_mlabformat_changes_nothing_on_a_string_variable():
+    r0, _ = _saved([plot_for("scatter", {"mlabel": "make"})])
+    r1, s1 = _saved(
+        [plot_for("scatter", {"mlabel": "make", "mlabformat": "%9.2f"})])
+    assert not s1, s1
+    a, b = _saved_figure(r0), _saved_figure(r1)
+    assert _texts(_labelset(a)) == _texts(_labelset(b)) == list(_DF["make"])
+
+
+def test_mlabformat_changes_nothing_on_a_value_labelled_variable():
+    """twoway draws a value-labelled variable's labels whatever the format
+    (measured: foreign with mlabformat(%9.2f) is the picture without it)."""
+    r0, _ = _saved([plot_for("scatter", {"mlabel": "foreign"})])
+    r1, s1 = _saved(
+        [plot_for("scatter", {"mlabel": "foreign", "mlabformat": "%9.2f"})])
+    assert not s1, s1
+    assert _texts(_labelset(_saved_figure(r0))) == \
+        _texts(_labelset(_saved_figure(r1)))
+
+
+@pytest.mark.parametrize("fmt", ["abc", "%td", "%12s"])
+def test_a_format_dash_does_not_reproduce_is_named(fmt):
+    r0, _ = _saved([plot_for("scatter", {"mlabel": "mpg"})])
+    r1, s1 = _saved(
+        [plot_for("scatter", {"mlabel": "mpg", "mlabformat": fmt})])
+    assert s1 == [f"dash: mlabformat({fmt}) is not a display format dash "
+                  f"reproduces; the labels are drawn without it."], s1
+    assert _texts(_labelset(_saved_figure(r0))) == \
+        _texts(_labelset(_saved_figure(r1)))
+
+
+def test_two_layers_label_one_variable_in_two_formats():
+    """The saved page shares one source: a cached label column keyed by the
+    variable alone would give the second layer the first layer's format."""
+    r, _ = _saved([
+        plot_for("scatter", {"mlabel": "mpg", "mlabformat": "%9.2f"}),
+        plot_for("scatter", {"mlabel": "mpg", "mlabformat": "%9.1f"}),
+    ])
+    sets = [x for x in _mls_center(_saved_figure(r)) if isinstance(x, _MLS)]
+    assert sorted(_texts(s)[0] for s in sets) == ["22.0", "22.00"]
+
+
+def test_mlabformat_on_a_line_layer_in_both_modes():
+    """The saved page's half."""
+    r, _ = _saved(
+        [plot_for("connected", {"mlabel": "mpg", "mlabformat": "%9.1f"})])
+    assert "22.0" in _texts(_labelset(_saved_figure(r)))
 
 
 def test_mlabformat_on_a_date_variable_is_named_and_the_dates_kept():
@@ -595,3 +799,38 @@ class TestAdversarialTwowayOptions:
         # values lwidth|1e400), and never drawn.
         assert not [n for n in notes if "1e400" in n], notes
         assert math.isfinite(g.line_width)
+
+    @pytest.mark.parametrize("key,value", [
+        ("mlabformat", "</script><script>alert(1)</script>"),
+        ("mlabangle", "45); import os; os.system('x')"),
+        ("mlabangle", "{bf:45}"),
+    ])
+    def test_markup_in_a_value_is_named_as_text_and_never_drawn(self, key,
+                                                              value):
+        """The saved page's half."""
+        opts = {"mlabel": "mpg", key: value}
+        r, std_w = _saved([plot_for("scatter", opts)])
+        assert len(std_w) == 1, std_w
+        page = tp._standalone_page(tp._spec([plot_for("scatter", opts)]))[2]
+        # The page-string search `"<script>alert(1)" not in page' could never
+        # fail: Bokeh HTML-escapes the document JSON on the way into the page
+        # (bokeh/embed/elements.py), so a raw "<script>" never reaches it,
+        # and two of the three payloads do not even contain that needle
+        # (24sep2026).  The security property is read on the DECODED
+        # document instead -- json.loads reverses Bokeh's escaping, so a
+        # payload that had reached any model would be a raw string there --
+        # and the decode is its own positive control: it must reconstruct
+        # the Scatter this graph draws, or it proves nothing.
+        blob = _decoded_document_blob(page)
+        assert "Scatter" in blob, (
+            "the page's Bokeh document did not decode; the absence check "
+            "below would be vacuous"
+        )
+        assert value not in blob, (
+            f"the payload {value!r} survived into the saved document"
+        )
+        assert "<script>alert(1)" not in blob and "os.system" not in blob
+        ls = _labelset(_saved_figure(r))
+        assert float(ls.angle) == 0.0
+        assert all(not isinstance(t, str) or "<" not in t
+                   for t in _texts(ls))

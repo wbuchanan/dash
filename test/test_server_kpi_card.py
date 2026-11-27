@@ -127,4 +127,30 @@ class TestTheServerSanitisesAKpiColour:
 class TestTheCardLooksTheSameInBothModes:
     pass
 
+    def test_the_value_font_size_matches(self, tmp_path):
+        spec = _spec()
+        html = _standalone_html(tmp_path, spec)
+        assert "font-size:36px" in html.replace(" ", "")
 
+
+class TestAPlotOfAVariableAgainstItself:
+    def test_scatter_y_y_does_not_crash_the_server_app(self, tmp_path):
+        """`twoway scatter mpg mpg' is legal, and the saved page renders
+        it: the four points on the diagonal."""
+        spec = _spec()
+        spec["graphs"][0]["plots"] = [{"type": "scatter", "yvar": "mpg",
+                                       "xvar": "mpg", "options": {}}]
+        want = list(_DF["mpg"])
+        _t, sp, dp = _paths(tmp_path, spec)
+        std = dr.DashRenderer(sp, dp)
+        std.render()                                   # must not raise
+        drawn = {}
+        for mode, renderers in (
+                ("saved", drawn_renderers(std.figures["g1"])),):
+            # The four points on the diagonal: x and y are the one column.
+            assert [type(r.glyph).__name__ for r in renderers] == \
+                ["Scatter"], mode
+            glyph, data = renderers[0].glyph, renderers[0].data_source.data
+            drawn[mode] = ([float(v) for v in data[glyph.x]],
+                           [float(v) for v in data[glyph.y]])
+        assert drawn["saved"] == (want, want), drawn

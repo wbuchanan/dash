@@ -560,7 +560,7 @@ class TestAMissingDropdownMoveAgrees:
 
     @pytest.fixture
     def moved(self, monkeypatch):
-        monkeypatch.setattr(sys.modules[__name__], "_DF", _MISSING_DF)
+        monkeypatch.setattr(_src, "_DF", _MISSING_DF)
         spec = _spec([plot_for("scatter")],
                      {"filter": "rep, type(dropdown)"}, None, None, None, "")
         before = _served_after_move(spec, ("Select", "All"))
@@ -854,7 +854,7 @@ class TestAColourKeyCountsTheKeptRowsMissingXOrY:
         key = json.dumps([spec, move, oracle], sort_keys=True) + str(id(df))
         if key in self._DONE:
             return self._DONE[key]
-        monkeypatch.setattr(sys.modules[__name__], "_DF", df)
+        monkeypatch.setattr(_src, "_DF", df)
         q = json.loads(json.dumps(spec))
         q["build_options"]["filter"] = ""
         for g in q["graphs"]:

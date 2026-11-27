@@ -155,6 +155,21 @@ def build(mode, spec, df=None, storage=None):
                  [str(w.message) for w in list(built) + list(caught)], doc)
 
 
+def _saved_mask(df, filter_specs, widgets):
+    """The saved page's ``dash_filter_mask`` (under node) on *df*: the
+    saved half of js_runner.mask_parity, the columns in the page's own
+    encoding.  *widgets* is one ``{"value", "start", "end"}`` per spec."""
+    orig = {col: [dr._dash_json_value(v) for v in df[col].tolist()]
+            for col in df.columns}
+    return run_js(
+        dr._DASH_FILTER_MASK_JS
+        + "\nconst orig = " + json.dumps(orig)
+        + ";\nconst specs = " + json.dumps(filter_specs)
+        + ";\nconst widgets = " + json.dumps(widgets)
+        + ";\nprocess.stdout.write(JSON.stringify("
+        "dash_filter_mask(orig, specs, widgets)));")
+
+
 def of_type(b, cls):
     return [m for m in b.models if isinstance(m, cls)]
 
@@ -263,6 +278,30 @@ class TestDropdown:
         else:
             assert w._dash_groups[1.2] == (1.2, 1.4)
 
+    def test_two_values_with_one_formatted_label_select_both(self):
+        """The saved page's half: the widget's entries and the page's own
+        mask (the served application's mask is checked in
+        test_display_format_sites_served.py)."""
+        # %9.0g: a float-stored 0.1 and a double 0.1000000015 both read .1
+        col = pd.Series([F01, 0.1000000015, 0.5])
+        w, _ = dr._dash_filter_widget("dropdown", "y", col, "y",
+                                      fmt="%9.0g", storage="")
+        opts = [(v, lab) for v, lab in w.options if lab != "All"]
+        assert [lab for _v, lab in opts] == [".1", ".5"], opts
+        # %9.0f: 1.2 and 1.4 are one entry "1" selecting both
+        df = pd.DataFrame({"x": [1.2, 1.4, 2.0]})
+        w, _ = dr._dash_filter_widget("dropdown", "x", df["x"], "x",
+                                      fmt="%9.0f")
+        opts = [(v, lab) for v, lab in w.options if lab != "All"]
+        assert opts == [(1.2, "1"), (2.0, "2")], opts
+        assert w._dash_groups[1.2] == (1.2, 1.4)
+        spec = {"varname": "x", "type": "dropdown", "sentinel": "__all__",
+                "numeric": True,
+                "groups": [list(m) for m in w._dash_groups.values()]}
+        js_mask = _saved_mask(df, [spec], [{"value": 1.2, "start": None,
+                                            "end": None}])
+        assert js_mask == [True, True, False]
+
 
 # ---------------------------------------------------------------------------
 # Sliders
@@ -316,6 +355,38 @@ class TestSliders:
                               "fmt": "", "title": "k1", "subtitle": "",
                               "color": "", "bgcolor": "",
                               "update": "filter"}])
+
+    def test_the_masks_agree_on_a_period_slider_in_both_modes(self):
+        """The saved page's half: its mask on a period slider."""
+        df = pd.DataFrame({"m": pd.to_datetime(
+            ["2000-01-01", "2000-02-01", "2000-02-01", None, "2000-03-01"])})
+        spec = {"varname": "m", "type": "range", "sentinel": "__all__",
+                "unit": "tm"}
+        js_mask = _saved_mask(df, [spec], [{"value": (481, 481),
+                                            "start": 480, "end": 482}])
+        assert js_mask == [False, True, True, False, False]
+        # At full extent nothing is dropped, a missing month included.
+        js_full = _saved_mask(df, [spec], [{"value": (480, 482),
+                                            "start": 480, "end": 482}])
+        assert js_full == [True] * 5
+        sspec = {"varname": "m", "type": "slider", "sentinel": "__all__",
+                 "unit": "tm"}
+        js_s = _saved_mask(df, [sspec], [{"value": 481, "start": 480,
+                                          "end": 482}])
+        assert js_s == [False, True, True, False, True]
+
+    def test_a_period_move_reaches_a_card_and_a_graph(self):
+        b = build("standalone", self._move_spec())
+        r = b.obj
+        w = r.filter_widgets[0]
+        s = JsSession(r.filter_callbacks)
+        s.set(w, (481, 481))
+        s.run(r.filter_callbacks[0])
+        src = r.figures["g1"].renderers[0].data_source
+        feb = sorted(p for p, m in zip(_DF["price"], _DF["whenm"])
+                     if m == 481)
+        assert sorted(src.data["price"]) == feb
+        assert re.search(r'>\s*%d\s*<' % len(feb), r.kpi_divs["k1"].text)
 
 
 # ---------------------------------------------------------------------------

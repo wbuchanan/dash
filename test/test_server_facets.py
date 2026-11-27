@@ -274,6 +274,18 @@ class TestEveryTypeFacetsTheSameWayInBothModes:
                 "%s: %s panel %r has no glyph" % (ptype, mode, f.title.text))
         assert not [w for w in warns if "no glyph mapper" in w], warns
 
+    @pytest.mark.parametrize("ptype", ["scatter", "lfitci", "rarea", "pci",
+                                       "function", "histogram", "pcspike",
+                                       "rscatter"])
+    def test_the_total_panel_agrees_too(self, tmp_path, ptype):
+        spec = by_spec(ptype, by="foreign, total")
+        std = profiles_std(tmp_path, spec)
+        # by(foreign, total) draws three panels -- the two levels then the
+        # pooled Total.  Checking only that the LAST title is "Total" passed
+        # a run that dropped a level panel; pin the whole sequence.
+        assert [p["title"] for p in std] == ["Domestic", "Foreign", "Total"], (
+            [p["title"] for p in std])
+
 
 # ===========================================================================
 # The saved dashboard's own facet defect: it grouped the unqualified frame
@@ -495,6 +507,52 @@ class TestAByTextHoldingMacroCharactersFacets:
             warn=False)
         assert got[:4] == ("foreign rep", 1, True, True)
 
+    @pytest.mark.parametrize("by_raw", [
+        "foreign, title(`\"'90s bc\"')",
+        'foreign, title("Cost in $US")',
+        'foreign, title("a\\b c")',
+        "foreign, note(\"tick `x\")",
+        "foreign, title(`\"a `\"b\"' c\"')",
+        'foreign, title("x; y") subtitle("__import__ eval exec open")',
+    ], ids=["compound-quote", "dollar", "backslash", "backtick",
+            "nested-compound", "semicolon-and-python-words"])
+    def test_both_modes_draw_the_two_panels(self, tmp_path, by_raw):
+        spec = by_spec("scatter", by=by_raw)
+        figs, msgs = standalone(tmp_path, spec)
+        assert len(figs) == 2, len(figs)
+        assert sorted(panel_label(f) for f in figs.values()) == \
+               ["Domestic", "Foreign"]
+        assert not _by_note(msgs), msgs
+        assert not [m for m in msgs if "by() sub-option" in m], msgs
+        # The text is drawn in the chrome cells, as the user typed it.
+        want = sorted(dr._dash_textbox(v, k)[0] for k, v in
+                      dr._dash_by_text_options(by_raw).items() if v)
+        cells = next(f for f in figs.values()
+                     if getattr(f, "_dash_by_chrome", None))._dash_by_chrome
+        got = sum((chrome_texts(c) for c in cells.values() if c), [])
+        assert all(w in got for w in want), (want, got)
+
+    @pytest.mark.parametrize("by_raw", [
+        '__import__("os")',
+        "foreign; import os",
+        "for$eign",
+        "foreign`x'",
+        "foreign\\x",
+        "eval(foreign)",
+        'foreign "x"',
+        "foreign-rep, title(x)",
+    ])
+    def test_a_variable_list_that_is_not_names_is_refused_with_a_note(
+            self, tmp_path, by_raw):
+        """What is refused is said, at render, and draws one panel, never
+        a wrong one."""
+        spec = by_spec("scatter", by=by_raw)
+        figs, msgs = standalone(tmp_path, spec)
+        assert len(figs) == 1
+        assert len(_by_note(msgs)) == 1, msgs
+        # The note does not echo the refused text.
+        assert by_raw not in _by_note(msgs)[0]
+
 
 class TestAByTextAdversarial:
     """CLAUDE.md rule 18 for the by() text now let through: markup and code
@@ -524,6 +582,21 @@ class TestAByTextAdversarial:
         figs, _ = standalone(tmp_path, spec)
         assert len(figs) == 2
         assert time.monotonic() - t0 < 60
+
+    def test_markup_and_code_in_a_title_run_nowhere(self, tmp_path):
+        sentinel = tmp_path / "executed"
+        payload = ("</script><script>alert(1)</script> <img src=x "
+                   "onerror=alert(1)> __import__('os').system('touch %s'); "
+                   "`=2+2' $HOME \\n" % sentinel)
+        spec = by_spec("scatter", by='foreign, title(`"%s"\')' % payload)
+        _, sp, dp = _write(tmp_path, spec, _DF)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            r = dr.DashRenderer(sp, dp)
+            page = r.render()
+        assert len(r.figures) == 2
+        assert "<script>alert" not in page and "<img src=x" not in page
+        assert not sentinel.exists()
 
 
 # ===========================================================================

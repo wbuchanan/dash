@@ -439,6 +439,18 @@ class TestBothModesNameAnUnlabelledVariable:
         assert _widget_titles(mode, obj) == ["g", "w", "x"]
 
 
+    def test_the_modes_agree(self, tmp_path):
+        """The saved page's half: five figures, and the widgets titled by
+        name (the profiles are compared with the served app's in
+        test_unlabelled_variables_served.py)."""
+        dp = _write_data(tmp_path)
+        spec = _dashboard()
+        saved = _saved(tmp_path, spec, dp)
+        a = sorted(_profile("saved", saved), key=_key)
+        assert len(a) == 5
+        assert _widget_titles("saved", saved) == ["g", "x"]
+
+
 # ---------------------------------------------------------------------------
 # After a filter move
 # ---------------------------------------------------------------------------

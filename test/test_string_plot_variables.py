@@ -190,3 +190,67 @@ class TestTheGeneratedRegion:
             "scatteri", "pci", "pcarrowi", "function"}
         assert "tsrline" in families["_pt_range"]
         assert "tsline" in families["_pt_ts"]
+
+
+# ---- the saved page's half of the tests of both formats ----------------------
+#
+# Each test below is the saved-page half of the test of the same name in
+# test_string_plot_variables_served.py, which checks both formats in one body and is
+# not collected while the served application is suspended.
+
+
+class TestAStringPlotVariableIsRefused:
+
+    @pytest.mark.parametrize(
+        "ptype,key,plot", _CASES,
+        ids=[f"{t}-{k}" for t, k, _ in _CASES])
+    def test_in_both_modes(self, monkeypatch, ptype, key, plot):
+        _with_string_column(monkeypatch)
+        spec = tp._spec(plots=[plot])
+
+        with pytest.raises(dr.DashSpecError) as exc_saved:
+            tp._standalone(spec)
+        saved_msg = str(exc_saved.value)
+        assert "'s'" in saved_msg
+        assert ptype in saved_msg
+        assert "r(109)" in saved_msg
+
+
+# FUNCS
+@pytest.mark.parametrize("key", ["colorvar", "mlabel", "hover", "by"])
+def test_a_string_in_an_option_is_not_refused(monkeypatch, key):
+    """Control: colorvar(), mlabel(), hover() and by() still take a
+    string variable -- BR-08.2."""
+    _with_string_column(monkeypatch)
+    plot = _plot("scatter", yvar="mpg", xvar="weight")
+    go = {}
+    if key in ("colorvar", "mlabel"):
+        plot["options"][key] = "s"
+    elif key == "hover":
+        go["hover"] = "s"
+    elif key == "by":
+        go["by"] = "s"
+    spec = tp._spec(plots=[plot], graph_options=go)
+    r, _w = tp._standalone(spec)
+    assert any(name == "g1" or name.startswith("g1__by__")
+              for name in r.figures)
+# ENDFUNCS
+
+
+@pytest.mark.parametrize("key", ["colorvar", "mlabel", "hover", "by"])
+def test_a_string_in_an_option_is_not_refused(monkeypatch, key):
+    """Control: colorvar(), mlabel(), hover() and by() still take a
+    string variable -- BR-08.2."""
+    _with_string_column(monkeypatch)
+    plot = _plot("scatter", yvar="mpg", xvar="weight")
+    go = {}
+    if key in ("colorvar", "mlabel"):
+        plot["options"][key] = "s"
+    elif key == "hover":
+        go["hover"] = "s"
+    elif key == "by":
+        go["by"] = "s"
+    spec = tp._spec(plots=[plot], graph_options=go)
+    r, _w = tp._standalone(spec)
+    assert any(name == "g1" or name.startswith("g1__by__")
+              for name in r.figures)

@@ -501,3 +501,9 @@ class TestTheLoneAxisRewrite:
         assert secs[2000] < 20, secs
         assert all("yaxis" not in p["options"]
                    for gg in out["graphs"] for p in gg["plots"])
+
+    def test_an_empty_second_title_is_moved_and_removes_the_title(self):
+        """WP-28 B6: ytitle2("") on a lone yaxis(2) graph is moved (a raw
+        "" is not blank) and removes the one axis's title."""
+        fig = _lone_figure("saved", _LONE, {"name": "fig1", "ytitle2": '""'})
+        assert [a.axis_label or "" for a in _axes(fig.left)] == [""]

@@ -240,6 +240,31 @@ class TestAfterAMove:
     saved (the page's script under node), equal to a fresh build over the
     kept rows."""
 
+    def test_twins_agree(self, name):
+        """The saved page's half: the page's script under node against a
+        fresh build over the kept rows."""
+        import js_runner
+        _name, spec, action, oracle = _MOVE_CASES[name].values
+        q = json.loads(json.dumps(spec))
+        q["build_options"]["filter"] = ""
+        for g in q["graphs"]:
+            g["if_expr"] = oracle
+        r0, _ = tp._standalone(q)
+        want = _legend_record(r0._last_layout_root.references())
+        assert want and [t for t, _c in want[0]][:2] == ["5", "4"], want
+        before, _ = tp._standalone(spec)
+        assert want != _legend_record(
+            before._last_layout_root.references())
+        kind, label = action
+        r, _ = tp._standalone(spec)
+        w, cb = [(w, cb) for w, cb in zip(r.filter_widgets,
+                                          r.filter_callbacks)
+                 if type(w).__name__ == kind][0]
+        session = js_runner.JsSession(r.filter_callbacks)
+        session.set(w, tp._move_widget_value(w, kind, label))
+        session.run(cb)
+        assert _legend_record(r._last_layout_root.references()) == want
+
 
 # ---------------------------------------------------------------------------
 # CV-5: legend()'s size and grid sub-options leave every colour key
@@ -472,5 +497,38 @@ _CELL_MOVES = {
         "one value", _REP3,
         [plot_for("scatter", {"colorvar": "rep", "colorlevels": "3"})]),
 }
+
+
+@pytest.mark.parametrize("name", sorted(_CELL_MOVES))
+class TestTheKeyCellAfterAMove:
+    """After a filter move a reversed key keeps its colours reversed and a
+    move to one value cuts it at zero width, on the saved page (the page's
+    script under node), equal to a fresh build over the kept rows.  The
+    served twin is in test_colorvar_plegend_served.py."""
+
+    def test_twins_agree(self, name):
+        import js_runner
+        _name, spec, action, oracle = _CELL_MOVES[name].values
+        q = json.loads(json.dumps(spec))
+        q["build_options"]["filter"] = ""
+        for g in q["graphs"]:
+            g["if_expr"] = oracle
+        r0, _ = tp._standalone(q)
+        want = _cell_record(r0._last_layout_root.references())
+        if name == "one value":
+            # twoway's I5: the value written once, no swatch.
+            assert want == [([(3.0, "3")], [])], want
+        before, _ = tp._standalone(spec)
+        assert want and want != _cell_record(
+            before._last_layout_root.references())
+        kind, label = action
+        r, _ = tp._standalone(spec)
+        w, cb = [(w, cb) for w, cb in zip(r.filter_widgets,
+                                          r.filter_callbacks)
+                 if type(w).__name__ == kind][0]
+        session = js_runner.JsSession(r.filter_callbacks)
+        session.set(w, tp._move_widget_value(w, kind, label))
+        session.run(cb)
+        assert _cell_record(r._last_layout_root.references()) == want
 
 

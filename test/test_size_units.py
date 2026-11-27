@@ -736,6 +736,42 @@ def _sizes(fig):
 
 class TestBothModesAfterAMove:
 
+    def test_sizes_survive_a_move(self, tmp_path):
+        """The saved page's half: the sizes the served move is held to
+        are the saved page's, and they are twoway's.  (The move itself is
+        in test_size_units_served.py.)"""
+        from test_adversarial_matrix import _write_inputs
+        graph = {"plots": [
+            {"type": "scatter", "yvar": "mpg", "xvar": "weight",
+             "options": {"msize": "large"}},
+            {"type": "scatter", "yvar": "price", "xvar": "weight",
+             "options": {"mlabel": "foreign", "mlabgap": "5",
+                         "yaxis": "2"}}],
+            "graph_options": {"name": "g1", "title": '"T", size(*2)',
+                              "ylabel": ", labsize(5)",
+                              "legend": "size(large)"},
+            "if_expr": "", "in_expr": ""}
+        spec = {"graphs": [graph], "kpis": [],
+                "build_options": {"layout": "auto", "link": "", "theme": "",
+                                  "title": "", "subtitle": "",
+                                  "filter": "weight, type(range)",
+                                  "registry": "g1"}}
+        sp, dp = _write_inputs(tmp_path, spec)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            r = dr.DashRenderer(sp, dp)
+            render_models(r)
+        [saved] = list(r.figures.values())
+        sizes = _sizes(saved)
+        # twoway's values: msize(large) 2.4306 units, the second layer's
+        # label (medium marker) radius 2.933 + 5 units 19.2 px, title 2 x
+        # 14pt, labsize(5) 14.4pt, legend large 14pt.
+        assert sizes["markers"][0] == pytest.approx(9.3335, abs=1e-3)
+        [lab] = sizes["labels"]
+        assert lab[0] == pytest.approx(22.133, abs=0.01)
+        assert sizes["title"] == "28pt"
+        assert sizes["ticks"][0] == "14.4pt"
+        assert sizes["legend"] and set(sizes["legend"]) == {"14pt"}
 
     def test_no_saved_script_writes_a_size(self):
         """Guard (E3): no module-level JavaScript of dash_render writes a

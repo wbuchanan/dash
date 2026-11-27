@@ -482,6 +482,22 @@ _REFIT_SPECS = [
 @requires_node
 class TestTheSavedPageRefits:
 
+    @pytest.mark.parametrize("move", _MOVES, ids=[m[0] for m in _MOVES])
+    @pytest.mark.parametrize("plots", [s[1] for s in _REFIT_SPECS],
+                             ids=[s[0] for s in _REFIT_SPECS])
+    def test_saved_equals_served(self, plots, move):
+        """The saved page's half of the two-format comparison in
+        test_js_fit_refit_served.py: the page's own script, run for the
+        move, redraws the fit -- it is not the build's."""
+        _, filt, action, _oracle = move
+        spec = _spec(plots, {"filter": filt})
+        r = _render(spec)
+        built = _fit_data(r.figures["g1"].renderers)
+        _move(r, action)
+        sx, sy = _fit_data(r.figures["g1"].renderers)
+        assert (built[1].shape != sy.shape
+                or not np.allclose(built[1], sy)), "the move changed nothing"
+
     def test_a_move_back_redraws_the_build(self):
         spec = _spec([plot_for("scatter"), plot_for("lfit")],
                      {"filter": _MOVES[0][1]})
@@ -1050,6 +1066,23 @@ _CI_SPECS = [
 @requires_node
 class TestTheSavedCiRefits:
 
+    @pytest.mark.parametrize("move", _MOVES, ids=[m[0] for m in _MOVES])
+    @pytest.mark.parametrize("plots", [s[1] for s in _CI_SPECS],
+                             ids=[s[0] for s in _CI_SPECS])
+    def test_saved_equals_served(self, plots, move):
+        """The saved page's half of the two-format comparison in
+        test_js_fit_refit_served.py: the page's own script, run for the
+        move, redraws the fit -- it is not the build's."""
+        _, filt, action, _oracle = move
+        spec = _spec(plots, {"filter": filt})
+        r = _render(spec)
+        built = _ci_data(r.figures["g1"].renderers)
+        _move(r, action)
+        saved = _ci_data(r.figures["g1"].renderers)
+        assert (built["y_lower"].shape != saved["y_lower"].shape
+                or not np.allclose(built["y_lower"], saved["y_lower"],
+                                   equal_nan=True)), "the move changed nothing"
+
     def test_a_move_leaving_two_rows_draws_the_line_and_no_band(self):
         spec = _spec([plot_for("scatter"), plot_for("lfitci")],
                      {"filter": "price, type(slider)"})
@@ -1469,6 +1502,22 @@ _LP_REFIT = [
 @requires_node
 class TestTheSavedLpolyRefits:
 
+    @pytest.mark.parametrize("plots,move", [c[1:] for c in _LP_REFIT],
+                             ids=["%s-%s" % (c[0], c[2][0])
+                                  for c in _LP_REFIT])
+    def test_saved_equals_served(self, plots, move):
+        """The saved page's half of the two-format comparison in
+        test_js_fit_refit_served.py: the page's own script, run for the
+        move, redraws the fit -- it is not the build's."""
+        _, filt, action, _oracle = move
+        spec = _spec(plots, {"filter": filt})
+        r = _render(spec)
+        built = _fit_data(r.figures["g1"].renderers)
+        _move(r, action)
+        sx, sy = _fit_data(r.figures["g1"].renderers)
+        assert (built[1].shape != sy.shape
+                or not np.allclose(built[1], sy)), "the move changed nothing"
+
     def test_an_exact_global_fit_draws_the_line_at_zero(self):
         """Flipped (WP-31 C11b): on the five Foreign rows the global fit
         of degree 4 is exact and Stata's bandwidth is its round-off, which
@@ -1832,6 +1881,24 @@ _LPCI_REFIT = [
 
 @requires_node
 class TestTheSavedLpolyciRefits:
+
+    @pytest.mark.parametrize("plots,move", [c[1:] for c in _LPCI_REFIT],
+                             ids=["%s-%s" % (c[0], c[2][0])
+                                  for c in _LPCI_REFIT])
+    def test_saved_equals_served(self, plots, move):
+        """The saved page's half of the two-format comparison in
+        test_js_fit_refit_served.py: the page's own script, run for the
+        move, redraws the fit -- it is not the build's."""
+        _, filt, action, _oracle = move
+        spec = _spec(plots, {"filter": filt})
+        r = _render(spec)
+        built = _lpci_data(r.figures["g1"].renderers)
+        _move(r, action)
+        saved = _lpci_data(r.figures["g1"].renderers)
+        assert (built["line"]["y_lp"].shape != saved["line"]["y_lp"].shape
+                or not np.allclose(built["line"]["y_lp"],
+                                   saved["line"]["y_lp"])), \
+            "the move changed nothing"
 
     def test_a_move_leaving_one_row_empties_both(self):
         spec = _spec([plot_for("scatter"), plot_for("lpolyci")],
@@ -2219,6 +2286,22 @@ _MB_REFIT = [
 
 @requires_node
 class TestTheSavedMbandRefits:
+
+    @pytest.mark.parametrize("move", _MOVES, ids=[m[0] for m in _MOVES])
+    @pytest.mark.parametrize("plots", [s[1] for s in _MB_REFIT],
+                             ids=[s[0] for s in _MB_REFIT])
+    def test_saved_equals_served(self, plots, move):
+        """The saved page's half of the two-format comparison in
+        test_js_fit_refit_served.py: the page's own script, run for the
+        move, redraws the fit -- it is not the build's."""
+        _, filt, action, _oracle = move
+        spec = _spec(plots, {"filter": filt})
+        r = _render(spec)
+        built = _fit_data(r.figures["g1"].renderers)
+        _move(r, action)
+        sx, sy = _fit_data(r.figures["g1"].renderers)
+        assert (built[1].shape != sy.shape
+                or not np.allclose(built[1], sy)), "the move changed nothing"
 
 
     @pytest.mark.parametrize("ptype", ["mband", "mspline"])
@@ -2643,4 +2726,20 @@ _FP_SPECS = [
 
 @requires_node
 class TestTheSavedFpRefits:
-    pass
+
+    @pytest.mark.parametrize("move", _MOVES, ids=[m[0] for m in _MOVES])
+    @pytest.mark.parametrize("plots", [s[1] for s in _FP_SPECS],
+                             ids=[s[0] for s in _FP_SPECS])
+    def test_saved_equals_served(self, plots, move):
+        """The saved page's half of the two-format comparison in
+        test_js_fit_refit_served.py: the page's own script, run for the
+        move, redraws the fit -- it is not the build's."""
+        _, filt, action, _oracle = move
+        spec = _spec(plots, {"filter": filt})
+        r = _render(spec)
+        built = _fp_data(r.figures["g1"].renderers)
+        _move(r, action)
+        saved = _fp_data(r.figures["g1"].renderers)
+        assert (built["y_fp"].shape != saved["y_fp"].shape
+                or not np.allclose(built["y_fp"], saved["y_fp"])), \
+            "the move changed nothing"

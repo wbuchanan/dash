@@ -587,6 +587,17 @@ class TestWhatIsActiveWhenThePageOpens:
             assert first == "PanTool", {d: order[d] for d in drags}
             assert sum(order[d] == order["PanTool"] for d in drags) == 1
 
+    def test_wheel_zoom_is_off_until_it_is_clicked(self, tmp_path):
+        """BokehJS auto-activates a wheel tool only when it has a modifier
+        key; with none, the wheel scrolls the page."""
+        r, _ = _saved(tmp_path, _CORPUS["two graphs"]())
+        figs = list(r.figures.values())
+        assert figs
+        for f in figs:
+            (w,) = [t for t in f.tools if isinstance(t, WheelZoomTool)]
+            assert not w.modifiers, w.modifiers
+            assert f.toolbar.active_scroll == "auto"
+
 
 # ---------------------------------------------------------------------------
 # The help

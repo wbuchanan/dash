@@ -516,6 +516,17 @@ class TestBars:
 
 class TestPrimaryRenderersInBothModes:
 
+    def test_the_served_datarange_is_limited_like_the_saved_one(self,
+                                                                 tmp_path):
+        """The saved page's half (the served application's is in
+        test_axis_extents_served.py)."""
+        plots = [_sc(), {"type": "lfit", "yvar": "mpg", "xvar": "weight",
+                         "options": {}}]
+        fig = _one("saved", tmp_path, {}, plots=plots)
+        # WP-30 P1.3a: a renderer list was wrong because the axis is
+        # now a Range1d over every drawn layer.
+        assert type(fig.x_range).__name__ == "Range1d"
+
 
     def test_the_parity_profile_records_renderers_and_direction(self,
                                                                 tmp_path):

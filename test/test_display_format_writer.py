@@ -357,6 +357,16 @@ class TestJavaScriptTwin:
         assert all(len(g) <= 64 for g in got)
 
 
+    def test_every_shipped_script_defines_dash_fmt_once(self):
+        """The saved page's scripts (the served app's are in
+        test_display_format_writer_served.py)."""
+        for code in (dr._FILTER_JS, dr._DASH_CSV_SAVED_JS):
+            assert code.count("function dash_fmt(") == 1
+        import inspect
+        brush = inspect.getsource(dr.DashRenderer)
+        assert "_DASH_FMT_JS + _helpers + _pctl + _BRUSH_JS" in brush
+
+
 # ---------------------------------------------------------------------------
 # WP-30 P1.5.7: narrow explicit-digit g, e and f formats.  Measured
 # 03oct2026 (StataNow 19.5): over 3,234 display rows the writer differed

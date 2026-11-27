@@ -855,6 +855,29 @@ class TestAHandEditedStatistic:
         spec["build_options"]["registry"] = "g1 k1"
         return spec
 
+    def test_other_digits_are_no_percentile_in_either_mode(self, tmp_path,
+                                                          truth):
+        """The saved page's half (the served application's is in
+        test_help_claims_4_served.py)."""
+        stat = "p٩٧.٥"          # p97.5 in Arabic-Indic digits
+        assert dr._dash_kpi_pctile(stat) is None
+        with pytest.raises(ValueError):
+            dr.DashRenderer._kpi_statistic(_auto(truth)["price"], stat)
+        r = _saved(tmp_path, self._spec(stat), _auto(truth))
+        opened = _cards(d.text for d in r.kpi_divs.values())["k1"]
+        assert opened != "14500"
+        moved = _saved_filter_move(r, 0, _MOVES["range"][2])["k1"]
+        assert moved == "."
+
+    def test_a_huge_digit_run_is_cheap_in_both_modes(self, tmp_path, truth):
+        """The saved page's half (the served application's is in
+        test_help_claims_4_served.py)."""
+        for stat in ("p" + "9" * 100000, "p1." + "9" * 100000):
+            t0 = time.time()
+            r = _saved(tmp_path, self._spec(stat), _auto(truth))
+            _saved_filter_move(r, 0, _MOVES["range"][2])
+            assert time.time() - t0 < 60, stat[:12]
+
 
 class TestTheCardLayout:
     """title() is displayed above the value and subtitle() below it,
@@ -1356,6 +1379,53 @@ class TestTheModesDifferHere:
     measured (WP-28 E14: the viewport and the dimming below no longer
     differ; the class name and docstring stay to hold the other rows of
     the comparison table)."""
+
+    def test_a_brush_dims_unselected_points_alike_when_served(self,
+                                                               tmp_path,
+                                                               truth):
+        """dr._dash_dim_nonselection dims a linked figure's nonselection
+        glyph to dr._NONSELECTION_ALPHA.  The saved page's half (the
+        served application's is in test_help_claims_4_served.py)."""
+        spec = _pair_spec(link="g1 g2")
+        r = _saved(tmp_path, spec, _auto(truth))
+        saved = {round(float(rr.nonselection_glyph.fill_alpha), 4)
+                 for fig in r.figures.values() for rr in drawn_renderers(fig)
+                 if hasattr(rr, "nonselection_glyph")}
+        assert saved == {0.15}
+
+    def test_a_date_is_a_date_in_both_modes(self, tmp_path, truth):
+        """The comparison table's Dates row: a date axis, date tooltips
+        and a date slider on the saved page (the served application's
+        half is in test_help_claims_4_served.py).  (The date KPI card is
+        TestAPercentileOfADateIsADate.)"""
+        from bokeh.models import DatetimeAxis, HoverTool
+        spec = _date_spec(["max"], [{"varname": "date", "type": "range"}])
+        r = _saved(tmp_path, spec, _date_df(truth))
+        [fig] = list(r.figures.values())
+        first = truth["dates"]["first"]
+        ms0 = (first - 3653) * 86400000.0
+        ms1 = ms0 + (truth["dates"]["n"] - 1) * 86400000.0
+        widget = r.filter_widgets[0]
+        assert isinstance(fig.xaxis[0], DatetimeAxis)
+        tips = [t for t in fig.tools if isinstance(t, HoverTool)]
+        # GAPS2 E3/G6, WP-28 S12: the tooltip writes Stata's %td text
+        # through a CustomJSHover (was "@{date}{%F}", ISO text).
+        assert ("date", "@{date}{custom}") in tips[0].tooltips
+        hov = tips[0].formatters["@{date}"]
+        assert type(hov).__name__ == "CustomJSHover"
+        assert hov.args["fmt"] == "%td"
+        assert type(widget).__name__ == "DateRangeSlider"
+        assert (widget.start, widget.end) == (ms0, ms1)
+
+    def test_the_saved_slider_recomputes_when_released(self, tmp_path,
+                                                       truth):
+        # Flipped (WP-31 H1): change:value was the saved wiring, at every
+        # drag step; the served app fires on release, and now so does the
+        # page.
+        spec = _pair_spec(filters=[{"varname": "mpg", "type": "slider"}])
+        r = _saved(tmp_path, spec, _auto(truth))
+        assert list((r.filter_widgets[0].js_property_callbacks or {})) \
+            == ["change:value_throttled"]
 
 
 class TestExcludeLeavesTheCardAlone:

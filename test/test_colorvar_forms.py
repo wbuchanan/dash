@@ -75,6 +75,12 @@ def _both(bo=None, go=None, plots=None):
     return r, doc, std_w, srv_w
 
 
+def _saved_only(bo=None, go=None, plots=None):
+    """(saved renderer, saved warnings): the saved page's half of _both."""
+    spec = tp._spec(plots or [tp.plot_for("scatter")], bo, go)
+    return tp._standalone(spec)
+
+
 class _Range:
     def __init__(self, lo, hi):
         self.low, self.high = lo, hi
@@ -274,6 +280,165 @@ class TestTheBinHelper:
 
 class TestZOptions:
     """``ztitle()``/``zlabel()``/``zscale()`` on the colour key."""
+
+    def test_ztitle_titles_the_discrete_key(self):
+        plots = [tp.plot_for("scatter", {"colorvar": "rep",
+                                         "colordiscrete": "colordiscrete"})]
+        r, std_w = _saved_only(go={"ztitle": "Repair"}, plots=plots)
+        std_fig = list(r.figures.values())[0]
+        std_leg = _colorvar_legend(std_fig)
+        assert std_leg is not None and std_leg.title == "Repair"
+        assert not any("ztitle" in w for w in std_w)
+
+    def test_ztitle_titles_the_colour_bar(self):
+        plots = [tp.plot_for("scatter", {"colorvar": "price"})]
+        r, std_w = _saved_only(go={"ztitle": "Repair"}, plots=plots)
+        std_fig = list(r.figures.values())[0]
+        assert _colorbar(std_fig).title == "Repair"
+        assert not any("ztitle" in w for w in std_w)
+
+    def test_zlabel_ticks_the_colour_bar(self):
+        plots = [tp.plot_for("scatter", {"colorvar": "price"})]
+
+        r, _sw = _saved_only(go={"zlabel": "4000(4000)16000"}, plots=plots)
+        bar = _colorbar(list(r.figures.values())[0])
+        assert isinstance(bar.ticker, FixedTicker)
+        assert sorted(bar.ticker.ticks) == [4000.0, 8000.0, 12000.0,
+                                            16000.0]
+
+        r2, _sw2 = _saved_only(go={"zlabel": "#3"}, plots=plots)
+        bar2 = _colorbar(list(r2.figures.values())[0])
+        # WP-30 P1.23b: zlabel(#3) as Bokeh's BasicTicker was wrong
+        # because twoway places #N key ticks by its natscale rule (15,000
+        # 15,200 15,400 for sp500's dates).
+        assert isinstance(bar2.ticker, FixedTicker)
+        assert list(bar2.ticker.ticks) == [5000.0, 10000.0, 15000.0]
+        assert [bar2.major_label_overrides[t] for t in bar2.ticker.ticks] \
+            == ["5,000", "10,000", "15,000"]
+
+        r3, _sw3 = _saved_only(go={"zlabel": "none"}, plots=plots)
+        bar3 = _colorbar(list(r3.figures.values())[0])
+        assert isinstance(bar3.ticker, FixedTicker)
+        assert list(bar3.ticker.ticks) == []
+
+    def test_zscale_range_widens_log_switches_reverse_flips(self):
+        plots = [tp.plot_for("scatter", {"colorvar": "price"})]
+
+        r, _sw = _saved_only(go={"zscale": "range(0 20000)"}, plots=plots)
+        bar = _colorbar(list(r.figures.values())[0])
+        assert bar.color_mapper.low == 0.0
+        assert bar.color_mapper.high == 20000.0
+
+        lo0, hi0 = float(tp._DF["price"].min()), float(tp._DF["price"].max())
+        r2, _sw2 = _saved_only(go={"zscale": "range(5000 6000)"},
+                               plots=plots)
+        bar2 = _colorbar(list(r2.figures.values())[0])
+        # range() widens only: a narrower request leaves the bar as it is.
+        # Flipped (WP-42 CV-8): the continuous key was a 256-step gradient; twoway bins at its z ticks (CV-8); the stepped bar over 3,799 ..
+        # 11,385 (ticks 4,000 .. 12,000 by 2,000).
+        assert lo0 == 3799.0 and hi0 == 11385.0
+        # Flipped (WP-42 CV-3): dash's colour key was a ColorBar; twoway
+        # draws swatches beside a z axis (CV-3), its line from the lower of
+        # the minimum and the first tick to the higher of the maximum and
+        # the last (colorvar_key_truth.json K_cont).
+        assert bar2.color_mapper.low == 3799.0
+        assert bar2.color_mapper.high == 12000.0
+
+        r3, _sw3 = _saved_only(go={"zscale": "log"}, plots=plots)
+        bar3 = _colorbar(list(r3.figures.values())[0])
+        # Flipped (WP-42 CV-3): the key cell's z axis is a log axis.
+        from bokeh.models import LogAxis
+        assert isinstance(bar3.axis, LogAxis)
+
+        r4, _sw4 = _saved_only(plots=plots)
+        default_bar = _colorbar(list(r4.figures.values())[0])
+        r5, _sw5 = _saved_only(go={"zscale": "reverse"}, plots=plots)
+        rev_bar = _colorbar(list(r5.figures.values())[0])
+        # Flipped (WP-42 CV-8): reversing the palette was wrong because
+        # twoway colours the levels as without reverse (colorvar_truth.json
+        # zscale_rev, colorvar_steps_truth.json); only its key is upside
+        # down, the key cell's (42-03).
+        # Flipped (WP-42 CV-3): the key cell's swatches are the levels'
+        # colours, the same with and without reverse.
+        _ticks = (lambda b: list(b.axis.ticker.ticks))
+        assert _ticks(rev_bar) == _ticks(default_bar)
+
+    def test_a_z_option_on_a_discrete_key_is_named_once(self):
+        plots = [tp.plot_for("scatter", {"colorvar": "rep",
+                                         "colordiscrete": "colordiscrete"})]
+        # Flipped (WP-42 CV-15): zlabel(1(1)5) was named, the discrete key
+        # having no axis; twoway draws it on the key's z axis (C24), and
+        # so does the key cell, in silence.  What the cell does not draw
+        # (angle()) is named once.
+        r, std_w = _saved_only(go={"zlabel": "1(1)5"}, plots=plots)
+        assert not [w for w in std_w if "zlabel" in w]
+        (cell,) = cb.axis_key_cells(r._last_layout_root)
+        assert cb.axis_key_texts(cell) == ["5", "4", "3", "2", "1"]
+        _r1, std_w1 = _saved_only(go={"zlabel": "1(1)5, angle(45)"},
+                                  plots=plots)
+        assert len([w for w in std_w1 if "zlabel" in w]) == 1
+
+        plots_by = [tp.plot_for("scatter", {"colorvar": "rep",
+                                            "colordiscrete": "colordiscrete"})]
+        _r2, std_w2 = _saved_only(
+            go={"zlabel": "1(1)5, angle(45)", "by": "foreign"},
+            plots=plots_by)
+        assert len([w for w in std_w2 if "zlabel" in w]) == 1
+
+    def test_an_unknown_z_sub_option_is_named(self):
+        plots = [tp.plot_for("scatter", {"colorvar": "price"})]
+
+        _r, std_w = _saved_only(
+            go={"ztitle": '"Repair", orientation(vertical)'}, plots=plots)
+        assert any("orientation(vertical)" in w for w in std_w)
+
+        _r2, std_w2 = _saved_only(go={"zscale": "alt"}, plots=plots)
+        assert any("alt" in w for w in std_w2)
+
+        _r3, std_w3 = _saved_only(
+            go={"zlabel": "4000(4000)12000, format(%9.2f)"}, plots=plots)
+        # WP-30 P1.23b: naming format(%9.2f) was wrong because twoway
+        # writes the key in it (0.00 5000.00 ...).
+        assert not any("format(%9.2f)" in w for w in std_w3)
+        bar3 = _colorbar(list(_r3.figures.values())[0])
+        assert [bar3.major_label_overrides[t] for t in bar3.ticker.ticks] \
+            == ["4000.00", "8000.00", "12000.00"]
+
+    def test_ztitle_suboptions_keep_the_key_title(self):
+        """WP-29 P0.4: ztitle() with only sub-options keeps the colour
+        variable's title and styles it, as twoway draws it (f1, f2); a typed
+        "" still removes it (f3).  It emptied the key's title."""
+        # WP-30 P1.12a: _textbox_size returns the CSS string; twoway's
+        # size(large) is 14 pt ('14pt').
+        large = dr._textbox_size({'size': 'large'}, None)
+        bar_plots = [tp.plot_for("scatter", {"colorvar": "price"})]
+        r, _sw = _saved_only(go={"ztitle": ", size(large)"}, plots=bar_plots)
+        bar = _colorbar(list(r.figures.values())[0])
+        assert bar.title == "price"
+        # Flipped (WP-42 CV-3): the key cell's z title.
+        assert bar.label.text_font_size == large
+        disc = [tp.plot_for("scatter", {"colorvar": "rep",
+                                        "colordiscrete": "colordiscrete"})]
+        r, _sw = _saved_only(go={"ztitle": ", color(red)"}, plots=disc)
+        leg = _colorvar_legend(list(r.figures.values())[0])
+        assert leg is not None and leg.title == "rep"
+        # Flipped (WP-42 CV-3): the key cell's z title's colour.
+        assert leg.label.text_color == "#ff0000"
+        for raw, want in ((",", "price"), ('"extra", suffix', "price\nextra"),
+                          ('""', "")):
+            r, _sw = _saved_only(go={"ztitle": raw}, plots=bar_plots)
+            assert _colorbar(list(r.figures.values())[0]).title == want, raw
+
+
+class TestZTitleIsData:
+    def test_ztitle_text_is_data_not_markup(self):
+        """The saved page's half (the served application's is in
+        test_colorvar_forms_served.py)."""
+        payload = "<b>x</b> & y"
+        plots = [tp.plot_for("scatter", {"colorvar": "price"})]
+        r, _sw = _saved_only(go={"ztitle": '"%s"' % payload}, plots=plots)
+        std_fig = list(r.figures.values())[0]
+        assert _colorbar(std_fig).title == payload
 
 
 # ===========================================================================
@@ -872,5 +1037,19 @@ class TestTheKeptColourRows:
         assert dr._dash_colorvar_domain_ids({"mpg": [1.0]}) is None
         # A mask that does not align is no identity at all.
         assert dr._dash_colorvar_domain_ids(df, [True]) is None
+
+    def test_a_plan_carries_its_colour_rows(self, monkeypatch):
+        """The saved page's plan holds every colour row with its identity
+        and value, the rows with no weight included (the served
+        application's half is in test_colorvar_forms_served.py)."""
+        monkeypatch.setattr(tp, "_DF", tp._MISSING_X_DF)
+        spec = tp._spec([tp._sc(colorvar="mpg")],
+                        {"filter": "price, type(range)"})
+        r, _ = tp._standalone(spec)
+        plans = dr._dash_cvar_plans([r._last_layout_root])
+        assert len(plans) == 1
+        rows = plans[0]["rows"].data
+        assert len(rows["id"]) == 10 and plans[0]["graph"] is None
+        assert sorted(rows["v"]) == sorted(tp._MISSING_X_DF["mpg"])
 
 

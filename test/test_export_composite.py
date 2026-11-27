@@ -648,6 +648,19 @@ console.log(JSON.stringify([during, [r.sizing_mode, r.width]]));
 """ % json.dumps(dr._DASH_COMPOSITE_JS + dr._DASH_PRINT_HOOK_JS))
         assert out == [["fixed", 1000], ["stretch_width", None]]
 
+    @pytest.mark.parametrize("layout", ["auto", "bs"])
+    def test_stylesheet_and_hook_present_both_modes(self, tmp_path, layout):
+        """The saved page's half (the served application's is in
+        test_export_composite_served.py)."""
+        spec = tt._spec([tt._graph("g1"), tt._graph("g2", [tt._LINE])],
+                        filter="foreign, type(dropdown)", layout=layout)
+        _r, page = tt._saved(tmp_path, spec)
+        assert page.count("beforeprint") == 1
+        assert page.count("@media print") >= 1
+        assert "window.onerror = function" in page  # S52's hook beside it
+        # the page-level rules name layout(bs)'s own markup only
+        assert (".db-container { width: 1000px" in page) == (layout == "bs")
+
 
 # ---------------------------------------------------------------------------
 # In Chrome

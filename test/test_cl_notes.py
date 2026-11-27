@@ -380,3 +380,15 @@ class TestContourLineWidths:
         assert widths == ["vthick", "medium"]
 
 
+
+class TestContourLinesBuild:
+
+    @pytest.mark.parametrize("key", _line_rows(drawn_only=False))
+    def test_twoways_notes_both_modes(self, key):
+        """The figure is built, with twoway's notes: the saved page's half
+        (the served app's is in test_cl_notes_served.py)."""
+        mode = key.split("|")[0]
+        row = T["lines"][key]
+        std_w = _saved([plot_for("contourline", _line_opts(row, mode))])
+        assert not [w for w in std_w if "failed" in w], std_w
+        assert tsv._lines(std_w) == sorted(row["notes"]), std_w

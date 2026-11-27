@@ -172,6 +172,21 @@ class TestFigureNames:
         dr._dash_aria(d, "")
         assert d.html_attributes["aria-label"] == "two lines"
 
+    def test_role_img_and_title_name_both_modes(self):
+        """The saved page's half (the served application's is in
+        test_accessibility_served.py)."""
+        _r, models = _saved_models(SPEC_A)
+        names = sorted(_attrs(f).get("aria-label", "")
+                       for f in _figures(models))
+        roles = {_attrs(f).get("role") for f in _figures(models)}
+        # Flipped: was {"img"}.  A figure built with its own toolbar
+        # holds focusable controls (the toolbar's Bokeh logo link), and
+        # role="img" makes its children presentational: axe's
+        # nested-interactive on six example pages (WP-31 K6 follow-up).
+        assert roles == {"group"}, roles
+        assert names == ["Mileage by weight",
+                         "scatter of mpg versus weight, 1 more layer"], names
+
 
 class TestSidebarLabel:
     """axe color-contrast on examples/comprehensive_demo.do's
@@ -221,6 +236,42 @@ class TestWidgetNames:
         assert 'role="status"' in dr._DASH_JS_ERROR_HTML
         assert 'aria-live="polite"' in dr._DASH_JS_ERROR_HTML
 
+    def test_every_filter_type_has_an_aria_label(self):
+        for spec in (SPEC_A, SPEC_B):
+            _r, models = _saved_models(spec)
+            ws = [m for m in models if isinstance(
+                m, (Select, MultiChoice, RangeSlider, Slider))]
+            assert ws
+            for w in ws:
+                assert _attrs(w) == {"role": "group",
+                                     "aria-label": w.title}, (
+                    type(w).__name__, _attrs(w))
+        kinds = {type(m).__name__ for m in _saved_models(SPEC_B)[1]}
+        assert {"MultiChoice", "RangeSlider", "Slider"} <= kinds, kinds
+
+    def test_reset_table_toggle_and_table(self):
+        _r, models = _saved_models(SPEC_B)
+        reset = [m for m in models if isinstance(m, Button)
+                 and "dash_filter_reset" in (m.tags or [])]
+        assert [_attrs(b) for b in reset] == [
+            {"role": "group", "aria-label": "Reset filters"}]
+        tog = [m for m in models if isinstance(m, Toggle)]
+        assert [_attrs(t) for t in tog] == [
+            {"role": "group",
+             "aria-label": "Show or hide the data table"}]
+        dts = [m for m in models if isinstance(m, DataTable)]
+        assert [_attrs(t) for t in dts] == [
+            {"role": "region",
+             "aria-label": "Data table of scatter of mpg versus weight"}
+        ]
+
+    def test_the_slider_handles_are_named_once_both_modes(self):
+        """The saved page's half."""
+        _r, _w, page = _standalone_page(SPEC_B)
+        assert page.count('"name":"dash_slider_names"') == 1
+        assert dr._dash_slider_names_hook([]) == []
+        assert "dash_slider_names" not in _standalone_page(SPEC_A)[2]
+
 
 # ---------------------------------------------------------------------------
 # KPI cards
@@ -241,6 +292,18 @@ class TestKpiCards:
         card.text = card.text.replace("db-kpi-card", "db-kpi-card x")
         assert _attrs(card) == {"role": "group",
                                 "aria-label": "Average mileage"}
+
+    def test_role_group_and_name_both_modes(self):
+        """The saved page's half."""
+        _r, models = _saved_models(SPEC_A)
+        assert [_attrs(c) for c in _cards(models)] == [
+            {"role": "group", "aria-label": "Average mileage"}]
+
+    def test_an_untitled_card_is_named_by_its_name(self):
+        spec = _spec([_SCATTER], kpis=[_kpi("k9", title="")])
+        _r, models = _saved_models(spec)
+        assert [_attrs(c) for c in _cards(models)] == [
+            {"role": "group", "aria-label": "k9"}]
 
 
 # ---------------------------------------------------------------------------
@@ -265,6 +328,25 @@ class TestTabsAndHeader:
                     "'Home'", "'End'", "'tablist'", "'tab'",
                     "aria-selected", ".bk-tab", "parentElement"):
             assert key in dr._DASH_TABS_KEYS_JS, key
+
+    def test_tablist_region_and_status(self):
+        """The saved page's half: the tabs are a named region.  (The
+        recompute cue, a status, is the served application's alone.)"""
+        _r, models = _saved_models(SPEC_A)
+        tabs = [m for m in models if isinstance(m, Tabs)]
+        assert [_attrs(t) for t in tabs] == [
+            {"role": "region", "aria-label": "Dashboard tabs"}]
+
+    def test_the_keys_hook_is_registered_once_both_modes(self):
+        """The saved page's half."""
+        _r, _w, page = _standalone_page(SPEC_A)
+        assert page.count('"name":"dash_tabs_keys"') == 1, \
+            page.count("dash_tabs_keys")
+
+    def test_no_tabs_no_hook(self):
+        assert dr._dash_tabs_keys_hook([]) == []
+        _r, _w, page = _standalone_page(SPEC_B)
+        assert "dash_tabs_keys" not in page
 
 
 # ---------------------------------------------------------------------------

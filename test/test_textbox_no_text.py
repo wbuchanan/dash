@@ -607,3 +607,51 @@ def _axis_of(fig, side):
             axes[0].axis_label_text_color)
 
 
+
+
+class TestTheFixtureIsPinned:
+    @pytest.mark.parametrize("pid", sorted(_PINNED))
+    def test_dash_draws_what_twoway_draws(self, pid, tmp_path):
+        plots, go, side, want, rot, style = _PINNED[pid]
+        probe, recs = _records(pid)
+        assert probe["rc"] == 0, probe
+        # (1) the fixture: twoway's drawing of the probe.
+        first = (want or "").split("\n")[0]
+        if want is None:
+            gone = [r for r in recs if r[3] == rot and r[0] == _GONE[pid]]
+            assert not gone, (pid, gone)
+            _c, crecs = _records(probe["control"])
+            assert [r for r in crecs if r[3] == rot and r[0] == _GONE[pid]]
+        else:
+            mine = [r for r in recs if r[0] == first and r[3] == rot]
+            assert mine, (pid, first, recs)
+            if style == "size":
+                crecs = (_records(probe["control"])[1] if probe["control"]
+                         else [])
+                ctl_sizes = [r[1] for r in crecs
+                             if r[0] == first and r[3] == rot]
+                # No control (the lone axis probe): the scheme's default
+                # title size, measured on every other control.
+                base = max(ctl_sizes) if ctl_sizes else 112.56
+                assert max(r[1] for r in mine) > base, (pid, mine, ctl_sizes)
+            if style == "red":
+                assert any(r[2] == "#ff0000" for r in mine), (pid, mine)
+            if "\n" in want:
+                for line in want.split("\n"):
+                    assert any(r[0] == line for r in recs), (pid, line)
+        # (2) dash, the saved page (the served application's half is in
+        # test_textbox_no_text_served.py).
+        data = make_data_json(_AUTO, variable_labels=_AUTO_LABELS)
+        obj, _ = _document("saved", tmp_path, _spec(plots, go), data)
+        figs = _figs("saved", obj)
+        assert figs, pid
+        for fig in figs:
+            label, size, colour = _axis_of(fig, side)
+            if want is None:
+                assert not label, (pid, label)
+                continue
+            assert label == want, (pid, label)
+            if style == "size":
+                assert size == LARGE, (pid, size)
+            if style == "red":
+                assert colour == "#ff0000", (pid, colour)

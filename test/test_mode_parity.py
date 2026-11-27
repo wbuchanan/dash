@@ -1516,6 +1516,39 @@ def _render_pair(name, spec):
     return pair
 
 
+
+_SAVED_CACHE = {}
+
+
+def _render_saved(name, spec):
+    """The saved half of ``_render_pair``: ``{"tree", "figures",
+    "warnings", "bs"}`` of the saved page alone, rendered once per entry.
+    No served app is built."""
+    if name in _SAVED_CACHE:
+        return _SAVED_CACHE[name]
+    with mock.patch.object(dr, "components", wraps=dr.components) as handed:
+        r, std_w = _standalone(spec)
+        page = None
+        if getattr(r, "_last_layout_root", None) is None:
+            handed.reset_mock()
+            r, std_w, page = _standalone_page(spec)
+    embedded = {m.id: m for call in handed.call_args_list
+                for m in call.args[0]}
+    std_figs = []
+    root = getattr(r, "_last_layout_root", None)
+    if root is None:
+        _allowed("layout(bs) is standalone markup")
+        std_tree = _bs_markup_page(r, page, std_figs, embedded)
+        if len(std_tree) == 1:
+            std_tree = std_tree[0]
+    else:
+        std_tree = _layout_tree(root, std_figs)
+    out = {"tree": std_tree, "figures": std_figs, "warnings": std_w,
+           "bs": root is None}
+    _SAVED_CACHE[name] = out
+    return out
+
+
 _BS_GRID_CELL_RE = re.compile(
     r'class="(db-col-12[^"]*)"><div id="[^"]*" data-root-id="([^"]+)"')
 
@@ -3849,6 +3882,21 @@ class TestRangeLayersInALinkGroup:
     group reaches it too."""
 
 
+    def test_rspike_and_rconnected_draw_the_groups_source_in_both_modes(
+            self):
+        """The saved page's half (the served app's is in
+        test_mode_parity_served.py)."""
+        entry = next(c for c in CORPUS
+                     if c.id == "rspike and rconnected in a link group")
+        saved = _render_saved(*entry.values)
+        for fig in saved["figures"]:
+            for g in fig["glyphs"]:
+                if g["type"] in ("Segment", "Scatter"):
+                    assert g["on_link_source"], ("std", g["type"])
+                elif g["type"] == "Line":
+                    assert not g["on_link_source"], ("std", g["type"])
+
+
 class TestThePagesHeads:
     """WP-28 E14: both pages declare the same viewport meta."""
 
@@ -4985,6 +5033,19 @@ class TestAFilterMoveAgrees:
                 self._once(_saved_with_qualifier, spec, oracle))
 
 
+    def test_same_arrowheads_after_the_move(self, name, spec, action,
+                                            oracle):
+        """The saved page's half: the saved renderer given the move's rows
+        draws one card per KPI, each a card (the arrowheads and the cards
+        are compared with the served app's in test_mode_parity_served.py)."""
+        _figs, std = self._once(_saved_with_qualifier, spec, oracle)
+        # One card per KPI, each a card: [] == [] passed for a KPI both
+        # modes stopped drawing.
+        assert None not in std and sorted(c[0] for c in std) == sorted(
+            k["name"] for k in spec.get("kpis", [])), (
+            f"{name}: the saved cards are {std}")
+
+
 #: WP-31 H6 (S60 D-60f): S51's brush(filter) after a dropdown move.  Two
 #: linked scatters and an update(filter) card; the move keeps the five
 #: foreign cars, then a box selection on g1 keeps the first three of them.
@@ -5064,6 +5125,23 @@ def _served_brush(spec, move, picked):
     cards = [lb._card_value(m.text) for m in _walk_models(doc)
              if isinstance(m, Div) and "kpi_val_k" in (m.text or "")]
     return rows, cards
+
+
+
+@pytest.mark.parametrize("name,spec,move,picked", _BRUSH_MOVES,
+                         ids=[b[0] for b in _BRUSH_MOVES])
+class TestABrushAfterAMoveAgrees:
+    def test_saved_js_agrees_with_served(self, name, spec, move, picked):
+        """The saved page's half: the rows each figure draws and the
+        card's value after a move and a brush, in the saved page's own
+        scripts (WP-31 H6: no brush entry before).  The served app's are
+        compared with them in test_mode_parity_served.py."""
+        js_rows, js_cards = _saved_js_brush(spec, move, picked)
+        foreign = sorted(int(i) for i in _DF.index[_DF["foreign"] == 1])
+        want = foreign[:len(picked)]
+        assert js_rows == {"g1": want, "g2": want}, js_rows
+        mean = float(_DF["mpg"].iloc[want].mean())
+        assert js_cards == pytest.approx([mean], abs=1e-3), js_cards
 
 
 def _assert_heads_on_shafts(name, fig):
@@ -5334,6 +5412,23 @@ class TestAnAliasIsNotAPlotType:
         assert "hist" not in dr._DASH_UNIVARIATE_TYPES
 
 
+    @pytest.mark.parametrize("alias,full", [
+        ("sc", "scatter"), ("li", "line"), ("hist", "histogram")])
+    def test_the_same_note_and_nothing_drawn(self, alias, full):
+        """The saved page's half (the served app's is in
+        test_mode_parity_served.py)."""
+        name = "an alias: " + alias
+        layer = dict(plot_for(full), type=alias)
+        saved = _render_saved(name, _spec([plot_for("scatter"), layer]))
+        note = "no glyph mapper for plot type %r" % (alias,)
+        assert [w for w in saved["warnings"] if note in w], (
+            f"std did not refuse `{alias}': {saved['warnings']}")
+        # The scatter layer is drawn, and nothing else.
+        (fig,) = saved["figures"]
+        assert [g["type"] for g in fig["glyphs"]] == ["Scatter"], (
+            "std", fig["glyphs"])
+
+
 class TestTheAllowanceListIsExplicit:
     def test_every_allowance_states_a_reason(self):
         assert ALLOWED, "an empty allowance list hides nothing, but says nothing"
@@ -5468,6 +5563,25 @@ class TestTheYLabelAngleEntry:
             assert len(figs) == 1, (entry, side, len(figs))
             out[side] = figs[0]["axes"]
         return out
+
+
+    @staticmethod
+    def _saved_axes(entry):
+        """The saved half of ``_axes``."""
+        case = next(p for p in CORPUS if p.values[0] == entry)
+        figs = _render_saved(*case.values)["figures"]
+        assert len(figs) == 1, (entry, "std", len(figs))
+        return figs[0]["axes"]
+
+    def test_both_modes_turn_the_y_labels_vertical(self):
+        """The saved page's half (the served app's is in
+        test_mode_parity_served.py)."""
+        axes = self._saved_axes("ylabel(, angle(vertical))")
+        assert [a["orientation"] for a in axes["y"]] == [
+            _num(math.pi / 2)], ("std", axes["y"])
+        # ylabel() turns the y axis alone.
+        assert [a["orientation"] for a in axes["x"]] == [
+            "horizontal"], ("std", axes["x"])
 
 
 # ---------------------------------------------------------------------------
@@ -5830,6 +5944,25 @@ class TestHoverReachesEveryLayerOrIsReported:
                            for lab, f in t.tooltips), t.tooltips
 
 
+    @pytest.mark.parametrize("second", ["scatter", "bar", "spike", "line",
+                                        "area", "dot"])
+    def test_a_second_layer_of_other_variables_has_the_same_tooltip(
+            self, second):
+        """The saved page draws every layer from one source holding every
+        variable; a served layer source held its own.  A second layer of
+        price on weight beside a scatter of mpg was in the tooltip saved
+        and out of it served (measured 24sep2026 on scatter and bar), and
+        carrying hover()'s columns through line and area widened that.
+        The saved page's half: its rows align and each layer names its
+        own variables (the served tooltip is compared with the saved one
+        in test_mode_parity_served.py)."""
+        spec = _spec([_sc(), plot_for(second, yvar="price", xvar="weight")],
+                     None, {"hover": "rep"})
+        figs, _ = _figures_in("saved", spec)
+        _assert_rows_align(figs[0])
+        _assert_each_layer_names_its_own(figs[0], "saved")
+
+
 # ---------------------------------------------------------------------------
 # A linked by() graph's line and connected layers on a saved build
 # ---------------------------------------------------------------------------
@@ -6001,6 +6134,22 @@ class TestTheStaleStatusSkip:
         assert _is_stale_status(skip) and not _is_stale_status(keep)
 
 
+    def test_a_saved_page_with_a_fit_and_a_filter_compares_equal_to_its_served_twin(
+            self):
+        """The saved page's half: the page carries the status Div the
+        skip is for (its tree is compared with the served one in
+        test_mode_parity_served.py)."""
+        from test_server_layer_defects import plot_for
+        # fpfit recast(line): a fit the saved page still marks (lfit is
+        # refitted since WP-31 F1a and fpfit since F1g, and their pages have
+        # no status Div; a recast fit is not refitted, GAPS3 C16).
+        spec = _spec([_sc(), plot_for("fpfit", {"recast": "line"})],
+                     {"filter": "foreign, type(dropdown)"})
+        r, _ = _standalone(spec)
+        assert any(_is_stale_status(m)
+                   for m in r._last_layout_root.references())
+
+
 # ---------------------------------------------------------------------------
 # WP-30 P1.23a (section 35): the transform per coordinate property
 # ---------------------------------------------------------------------------
@@ -6042,6 +6191,34 @@ def _p123a_figs(models):
                 seen.add(id(m))
                 out.append(m)
     return sorted(out, key=lambda f: str(getattr(f.title, "text", "")))
+
+
+@pytest.mark.parametrize(
+    "name", [n for n, _p, _g in _P123A_SPECS + _P123A_MOVE_SPECS
+             if "a date beside a number" in n])
+class TestTheTwoModesAgreeOnDateUnits:
+
+    def test_the_same_properties_carry_the_same_units(self, name):
+        """The saved page's half: a date beside a number carries the date
+        units on the saved page (every property's units are compared with
+        the served app's, over every entry, in
+        test_mode_parity_served.py)."""
+        specs = {n: (p, g, False) for n, p, g in _P123A_SPECS}
+        specs.update({n: (p, g, True) for n, p, g in _P123A_MOVE_SPECS})
+        plots, go, move = specs[name]
+        _, filt, _action, oracle = _MOVES[1]
+        bo = dict(_P123A_W, filter=filt) if move else dict(_P123A_W)
+        spec = _spec(plots, bo, go)
+        if move:
+            q = json.loads(json.dumps(spec))
+            q["build_options"]["filter"] = ""
+            for g in q["graphs"]:
+                g["if_expr"] = oracle
+            r, _ = _standalone(q)
+        else:
+            r, _ = _standalone(spec)
+        std = _p123a_units(_p123a_figs([r._last_layout_root]))
+        assert any(k == "td" for _t, _p, k in std), std
 
 
 # ---------------------------------------------------------------------------
@@ -6342,6 +6519,29 @@ def _bs_served_narrow(doc, width):
     return [c[:3] + (_with_figures(c[3], figures),) for c in _reflow(cells)]
 
 
+@pytest.mark.parametrize("width", sorted(_BS_NARROW))
+@pytest.mark.parametrize(
+    "name,spec", [c for c in CORPUS if c.id.startswith("layout(bs")])
+class TestTheBsGridBelow992Agrees:
+    def test_same_cells_at_the_narrow_width(self, name, spec, width):
+        """The saved page's half: below 992 px its grid cells are read
+        from its markup's db-col-md-N classes and _DASH_GRID_CSS, whose
+        rules ``_bs_saved_narrow`` asserts, and placed by the flex-wrap
+        rule; on a phone every cell starts its line.  No browser is run.
+        The served grid is compared with it in
+        test_mode_parity_served.py."""
+        with mock.patch.object(dr, "components",
+                               wraps=dr.components) as handed:
+            r, _w, page = _standalone_page(spec)
+        embedded = {m.id: m for call in handed.call_args_list
+                    for m in call.args[0]}
+        px = _BS_NARROW[width]
+        std = _bs_saved_narrow(page, embedded, px)
+        assert std, f"{name}: no grid cell read from the saved page"
+        if width == "phone":
+            assert [c[1] for c in std] == [0] * len(std), std
+
+
 # ---------------------------------------------------------------------------
 # WP-32 (GAPS3 H6): the export outputs -- the CSV download's bytes, and the
 # whole-dashboard PNG's layout and SVG's text -- at build and after moves.
@@ -6485,6 +6685,22 @@ class TestTheExportsAgree:
         built = _saved_exports(_EXPORT_SPEC, [])
         moved = _saved_exports(_EXPORT_SPEC, moves)
         assert built[0] != moved[0] and built[1] != moved[1]
+
+
+    def test_same_csv_bytes(self, state, moves):
+        """The saved page's half: its CSV holds a header and rows, each
+        ended CRLF (the bytes are compared with the served app's in
+        test_mode_parity_served.py)."""
+        saved, _ = _saved_exports(_EXPORT_SPEC, moves)
+        assert saved.count("\r\n") >= 2, saved
+
+    def test_same_composite_png_layout_and_svg(self, state, moves):
+        """The saved page's half: its composite draws the title (the
+        layout and SVG are compared with the served app's in
+        test_mode_parity_served.py)."""
+        _, saved = _saved_exports(_EXPORT_SPEC, moves)
+        assert saved and any(i["kind"] == "text" and i["text"] == "Cars & co"
+                             for i in saved[0][0]["items"]), saved
 
 
 # ---------------------------------------------------------------------------
@@ -6694,6 +6910,34 @@ class TestTheByColourKeyAfterAMove:
     19oct2026: twoway's `if rep78==3' key holds the one level)."""
 
 
+    def test_the_key_follows_the_first_panel(self):
+        """The saved page's half: the saved renderer given the kept rows,
+        and the saved page's own script under node (the served app's key
+        is in test_mode_parity_served.py)."""
+        import js_runner
+        case = [c for c in MOVE_CORPUS if c.values[0]
+                == "by(foreign) colordiscrete clegend, rep dropdown to 3"][0]
+        _name, spec, action, oracle = case.values
+        q = json.loads(json.dumps(spec))
+        q["build_options"]["filter"] = ""
+        for g in q["graphs"]:
+            g["if_expr"] = oracle
+        r0, _ = _standalone(q)
+        want = _by_keys_of(r0._last_layout_root.references())
+        # Flipped (WP-42 CV-3): by()'s key is panel 1's key cell, its one
+        # level (3) on its z axis, ticked by natscale about it (2 4); the
+        # served app and the saved script draw the same cell.
+        assert want == [["2", "4"]], want
+        r, _ = _standalone(spec)
+        w, cb = [(w, cb) for w, cb in zip(r.filter_widgets,
+                                          r.filter_callbacks)
+                 if type(w).__name__ == "Select"][0]
+        session = js_runner.JsSession(r.filter_callbacks)
+        session.set(w, _move_widget_value(w, "Select", "3"))
+        session.run(cb)
+        assert _by_keys_of(r._last_layout_root.references()) == want
+
+
 def _key_ticks_of(models):
     """Every colour bar's (ticks, labels) among *models*, sorted: a by()
     panel's label box excluded."""
@@ -6736,6 +6980,33 @@ class TestTheColourKeyTicksAfterAMove:
     30 40 over every car, 15 20 25 30 35 40 over the foreign ones).  The
     served app, the saved page's own script under node and the saved
     renderer over the kept rows draw the same key."""
+
+
+    def test_the_key_is_ticked_over_the_kept_rows(self, name):
+        """The saved page's half: the saved renderer over the kept rows,
+        and the saved page's own script under node (the served app's key
+        is in test_mode_parity_served.py)."""
+        import js_runner
+        case = [c for c in MOVE_CORPUS if c.values[0] == name][0]
+        _name, spec, action, oracle = case.values
+        q = json.loads(json.dumps(spec))
+        q["build_options"]["filter"] = ""
+        for g in q["graphs"]:
+            g["if_expr"] = oracle
+        r0, _ = _standalone(q)
+        want = _key_ticks_of(r0._last_layout_root.references())
+        before, _ = _standalone(spec)
+        assert want and want != _key_ticks_of(
+            before._last_layout_root.references())
+        kind, label = action
+        r, _ = _standalone(spec)
+        w, cb = [(w, cb) for w, cb in zip(r.filter_widgets,
+                                          r.filter_callbacks)
+                 if type(w).__name__ == kind][0]
+        session = js_runner.JsSession(r.filter_callbacks)
+        session.set(w, _move_widget_value(w, kind, label))
+        session.run(cb)
+        assert _key_ticks_of(r._last_layout_root.references()) == want
 
 
 # ---------------------------------------------------------------------------
@@ -6876,3 +7147,54 @@ def _key_truth_of(profile, kind):
     return None
 
 
+
+@pytest.mark.parametrize("name,spec,move,oracle,truth,df", _MISSING_X_KEYS)
+class TestAColourKeyCountsTheKeptRowsMissingXOrY:
+    """After a move the saved page's colour key (its range, ticks, levels
+    and bins) is the saved renderer's over the kept rows, which counts a
+    kept row whose x or y is missing as twoway does; a colorvarminmax key
+    may draw one bin more than the build, and a layer drawn through its
+    own view is cut again too.  The served app's key is compared in
+    test_mode_parity_served.py."""
+
+    _DONE = {}
+
+    def _saved_two(self, monkeypatch, spec, move, oracle, df):
+        """The saved part of the served file's ``_three``: the saved
+        renderer over the kept rows, and the saved page after the move
+        made by its own script under node."""
+        import js_runner
+        key = json.dumps([spec, move, oracle], sort_keys=True) + str(id(df))
+        if key in self._DONE:
+            return self._DONE[key]
+        monkeypatch.setattr(sys.modules[__name__], "_DF", df)
+        q = json.loads(json.dumps(spec))
+        q["build_options"]["filter"] = ""
+        for g in q["graphs"]:
+            g["if_expr"] = oracle
+        r0, _ = _standalone(q)
+        figs0 = []
+        _layout_tree(r0._last_layout_root, figs0)
+        want = _colour_key_profile(figs0,
+                                   r0._last_layout_root.references())
+        kind, value = move
+        r, _ = _standalone(spec)
+        w, cb = [(w, cb) for w, cb in zip(r.filter_widgets,
+                                          r.filter_callbacks)
+                 if type(w).__name__ == kind][0]
+        session = js_runner.JsSession(r.filter_callbacks)
+        v = _move_widget_value(w, kind, value)
+        session.set(w, list(v) if kind == "RangeSlider" else v)
+        session.run(cb)
+        figs2 = []
+        _layout_tree(r._last_layout_root, figs2)
+        js = _colour_key_profile(figs2, r._last_layout_root.references())
+        self._DONE[key] = (want, js)
+        return want, js
+
+    def test_the_saved_scripts_key_is_the_kept_rows(self, monkeypatch, name,
+                                                    spec, move, oracle,
+                                                    truth, df):
+        want, js = self._saved_two(monkeypatch, spec, move, oracle, df)
+        diffs = _diff(want, js)
+        assert not diffs, _explain(name, "saved page's colour key", diffs)

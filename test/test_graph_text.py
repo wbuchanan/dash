@@ -593,6 +593,20 @@ class TestTheNote:
         _, ws = _models("standalone", spec, _data(_df()))
         assert _gt_notes(ws) == []
 
+    def test_one_note_per_graph_and_kind_naming_no_user_text(self):
+        """The saved page's half (the served application's is in
+        test_graph_text_served.py)."""
+        spec = _spec([_sc()], graph_options={
+            "title": '"{bf:QZQ}x"', "xlabel": '3000 "{bf:QZQ}" 4000',
+            "by": "foreign"})
+        _, ws = _models("standalone", spec, _data(_df()))
+        notes = sorted(_gt_notes(ws))
+        assert len(notes) == 2, notes
+        assert all(n.startswith("dash: graph 'g1': ") for n in notes)
+        assert not any("QZQ" in n for n in notes)
+        assert any("part of a title" in n for n in notes)
+        assert any("part of a tick label" in n for n in notes)
+
 
 # ---------------------------------------------------------------------------
 # Every sink, both modes
@@ -811,6 +825,22 @@ class TestControlCodesAreEscapedAtEverySink:
             assert "&quot;" in h and "&#x27;" in h
             assert "{c 1}" in h
 
+    def test_expanded_text_is_escaped(self):
+        """SMCL expansions (WP-31 E9) reach every sink before escaping:
+        a {dup} of a script tag is carried escaped on the saved page."""
+        payload = "{dup 2:</script><script>alert(1)//}{cmd:<img src=x>}"
+        spec, data = _ctrl_spec(payload)
+        _, _, page = _saved(spec, data)
+        assert "<script>alert" not in page and "<img src=x" not in page
+        assert page.count("alert(1)") >= 2
+        want = "</script><script>alert(1)//" * 2 + "<img src=x>"
+        assert want in set(_json_strings(_page_json(page, "auto")))
+
+    def test_notes_hold_no_control_character(self):
+        _, ws, _ = _saved(*_ctrl_spec(_CTRL_PAYLOAD))
+        for w in ws:
+            assert not _CTRL_RE.search(w) and "alert(" not in w, w
+
 
 # ---------------------------------------------------------------------------
 # Marker labels
@@ -886,6 +916,23 @@ class TestMarkerLabels:
         for ls in sets:
             assert set(ls.source.data[ls.text]) == {"{bf:x}"}
             assert "__dash_mlabstyle_ml" not in ls.source.data
+
+    def test_the_decision_reads_the_whole_dataset(self):
+        ml = ["{&beta}b" if f == 1 else "plain" for f in _DF["foreign"]]
+        spec = _spec([_sc(mlabel="ml")], graph_options={"by": "foreign"})
+        models, _ = _models("standalone", spec, _data(_df(ml)))
+        names = {ls.text for ls in _labelsets(models)}
+        assert names == {"__dash_mlabel_ml"}, names
+
+    def test_no_markup_no_new_column(self):
+        ml = ["a", "b"] * (len(_DF) // 2)
+        models, _ = _models("standalone", _spec([_sc(mlabel="ml")]),
+                            _data(_df(ml)))
+        ls = _labelsets(models)[0]
+        assert ls.text == "ml"
+        assert not [c for c in ls.source.data
+                    if c.startswith(("__dash_mlabel_",
+                                     "__dash_mlabstyle_"))]
 
 
 class TestAfterAFilterMove:

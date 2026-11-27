@@ -387,6 +387,74 @@ class TestTheServedDocument:
         assert saved == expected, f"saved {saved}\n  wanted {expected}"
         return r, page, doc
 
+    @staticmethod
+    def _check_saved(tmp_path, spec, expected):
+        """The saved page's half of _check."""
+        r, page, _ = _saved(tmp_path, spec)
+        saved = _at_large_breakpoint(_saved_rows(r, page))
+        assert saved == expected, f"saved {saved}\n  wanted {expected}"
+        return r, page
+
+    def test_tabs_and_bs(self, tmp_path):
+        """A tabbed item is not in the grid; the saved page puts its tabs
+        section above it."""
+        spec = _spec(["g1", "g2", "g3"], layout="bs: g1=6 g2=6 g3=6",
+                     tabs="A: g2")
+        r, page = self._check_saved(tmp_path, spec, [
+            ("g1", 0, 0, 1, 6), ("g3", 0, 6, 1, 6)])
+        body = page[page.index('<div class="db-container">'):]
+        assert body.index('class="db-col-md-12"') < body.index("db-col-lg-")
+
+    def test_auto_bs_leaves_a_tabbed_kpi_card_in_its_tab(self, tmp_path):
+        """The saved page used to draw the card in its tab AND in the grid."""
+        spec = _spec(["g1", "g2"], ["k1"], tabs="A: g1 k1")
+        r, page = self._check_saved(tmp_path, spec, [("g2", 0, 0, 1, 12)])
+        assert f'data-root-id="{r.kpi_divs["k1"].id}"' not in page
+
+    def test_every_item_tabbed_leaves_no_grid(self, tmp_path):
+        spec = _spec(["g1", "g2"], tabs="A: g1 g2")
+        r, page, _ = _saved(tmp_path, spec)
+        assert _saved_rows(r, page) == []
+
+    def test_kpi_cards_in_the_grid_are_the_cards(self, tmp_path):
+        spec = _spec(["g1"], ["k1", "k2"], layout="bs: k1=6 k2=6 / g1=12")
+        self._check_saved(tmp_path, spec, [
+            ("k1", 0, 0, 1, 6), ("k2", 0, 6, 1, 6), ("g1", 1, 0, 1, 12)])
+
+    def test_a_faceted_graph_is_one_cell(self, tmp_path):
+        spec = _spec(["g1", "g2"], layout="bs: g1=12 / g2=6",
+                     graph_options={"g1": {"by": "foreign"}})
+        r, page, _ = _saved(tmp_path, spec)
+        assert _saved_rows(r, page) == [[("?", 12)], [("g2", 6)]]
+
+    def test_a_name_placed_twice_keeps_its_first_cell(self, tmp_path):
+        """g1 keeps its first place, and g2 takes the next.  The saved
+        page used to write g1's component twice, the second element with
+        the same id never filled and its columns left empty."""
+        spec = _spec(["g1", "g2"], layout="bs: g1=6 g1=6 g2=6")
+        r, page, _ = _saved(tmp_path, spec)
+        want = [("g1", 0, 0, 1, 6), ("g2", 0, 6, 1, 6)]
+        assert _at_large_breakpoint(_saved_rows(r, page)) == want
+
+    def test_a_line_of_repeats_takes_no_space(self, tmp_path):
+        """A repeat is dropped before the row is laid out, so g2 sits
+        directly under g1 (the saved page used to write an empty second
+        copy of g1 on a line of its own)."""
+        spec = _spec(["g1", "g2"], layout="bs: g1=12 g1=12 g2=12")
+        r, page, _ = _saved(tmp_path, spec)
+        want = [("g1", 0, 0, 1, 12), ("g2", 1, 0, 1, 12)]
+        assert _at_large_breakpoint(_saved_rows(r, page)) == want
+
+    def test_a_bs_problem_is_reported_once_and_the_rest_drawn(self, tmp_path):
+        """_dash_layout_check reports it when the spec is read (dash.ado
+        refuses it): the saved page's render carries the one report, which
+        names the item the registry lacks."""
+        spec = _spec(["g1", "g2"], layout="bs: g1=6 nosuch=6")
+        _, _, saved_msgs = _saved(tmp_path, spec)
+        msgs = [m for m in saved_msgs if "layout(" in m]
+        assert len(msgs) == 1
+        assert "nosuch" in msgs[0]
+
 
 # ---------------------------------------------------------------------------
 # A by() graph's cell: its panels in the columns cols() asks for
@@ -481,6 +549,24 @@ class TestAByGraphsCellHonoursCols:
         assert saves == ["g1"]
         assert side == "above"
 
+    @pytest.mark.parametrize("by, layout, where", [
+        ("rep, cols(2)", "bs: g1=12 / g2=6",
+         [(0, 0), (0, 1), (1, 0), (1, 1)]),
+        ("rep, cols(2)", "bs", [(0, 0), (0, 1), (1, 0), (1, 1)]),
+        ("rep, cols(3)", "bs: g2=6 / g1=12",
+         [(0, 0), (0, 1), (0, 2), (1, 0)]),
+        ("rep, cols(1)", "bs: g1=6 g2=6", [(0, 0), (1, 0), (2, 0), (3, 0)]),
+        ("foreign, cols(1)", "bs: g1=12 / g2=6", [(0, 0), (1, 0)]),
+        # No cols(): the default every other grid uses, ceil(sqrt(4)).
+        ("rep", "bs: g1=12 / g2=6", [(0, 0), (0, 1), (1, 0), (1, 1)]),
+    ])
+    def test_the_saved_cell_is_the_served_cell(self, tmp_path, monkeypatch,
+                                               by, layout, where):
+        spec = _spec(["g1", "g2"], layout=layout,
+                     graph_options={"g1": {"by": by}})
+        saved = _panels(_saved_by_cell(tmp_path, spec, monkeypatch))
+        assert [(r, c) for _, r, c in saved[0]] == where, saved
+
 
 class TestAdversarialServedBs:
     """CLAUDE.md rule 18 for ``layout(bs)`` now that the served app reads it:
@@ -488,6 +574,19 @@ class TestAdversarialServedBs:
     text into the document or the app's code, and cannot make the served
     grid bigger than the dashboard.  Registered in test_adversarial_matrix's
     SURFACES under build_options."""
+
+    @pytest.mark.parametrize("token", [
+        "G1=6", "g1​=6", "ｇ1=6", "g1 =6", "_all=6", "g2=6",
+        "g3:1,1=6", "=6"])
+    def test_bypass_only_the_grid_names_are_placed(self, tmp_path, token):
+        """A near-miss of a registered name, a name tabs() took (g2), a
+        placement-form token: none reaches the saved page's grid, which
+        holds g1 and g3 alone."""
+        spec = _spec(["g1", "g2", "g3"], layout=f"bs: {token} g3=6",
+                     tabs="A: g2")
+        r, page, _ = _saved(tmp_path, spec)
+        saved = _at_large_breakpoint(_saved_rows(r, page))
+        assert sorted(c[0] for c in saved) == ["g1", "g3"], saved
 
 
 @pytest.mark.serve
@@ -518,6 +617,10 @@ class TestTheServedPageDeclaresTheSavedPagesViewport:
     """Item 1: the served template renders the saved page's viewport meta,
     once, after the CSP meta; the generated app carries the constant it is
     built from (otherwise every served session raises NameError)."""
+
+    def test_one_viewport_after_the_policy(self):
+        # Flipped (WP-30 P1.29): the saved head is built per page.
+        assert dr._DASH_VIEWPORT_META in dr._dash_saved_head([])
 
 
 class TestALinkedFigureDimsAlike:
@@ -625,4 +728,16 @@ class TestTheSavedBsPagePutsItsFilterBarBelowTheHeader:
         body = page[page.index('<div class="db-container">'):]
         assert "db-filter-bar" not in body
         assert body.index('class="db-title"') < body.index('db-col-lg-')
+
+    def test_filterposition_left_is_recorded_not_changed(self, tmp_path):
+        """The one difference E14 records but does not fix: under
+        filterposition(left) the saved page draws the header inside the
+        content column beside the sidebar (dash.sthlp says so)."""
+        spec = _spec(["g1"], layout="bs", title="T",
+                     filter="foreign, type(dropdown)",
+                     filter_position="left")
+        r, page, _ = _saved(tmp_path, spec)
+        body = page[page.index('<div class="db-container">'):]
+        left_col = body[body.index('db-col-md-10'):]
+        assert 'class="db-title"' in left_col
 

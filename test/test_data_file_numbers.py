@@ -178,3 +178,17 @@ class TestAdversarialNumbers:
         assert time.perf_counter() - t0 < 30.0
         assert got == [None] * 2000
 
+    def test_a_million_digit_integer(self, tmp_path):
+        lit = "7" * 1_000_000
+        t0 = time.perf_counter()
+        y, _r = _saved_y(tmp_path, [lit, "3.0"])
+        assert time.perf_counter() - t0 < 60.0
+        assert np.isnan(y[0]) and y[1] == 3.0
+
+    def test_a_numeric_column_holding_the_text_infinity_is_missing(
+            self, tmp_path):
+        """Text in a numeric column is coerced by _dash_load_columns;
+        'Infinity' became inf, a value Stata cannot hold."""
+        y, _r = _saved_y(tmp_path, ['"Infinity"', '"-inf"', "3.0"])
+        assert np.isnan(y[0]) and np.isnan(y[1]) and y[2] == 3.0
+

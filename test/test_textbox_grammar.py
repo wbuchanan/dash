@@ -145,6 +145,26 @@ class TestSecondAxisTitleIsATextbox:
         assert _second_axis(fig, "above").axis_label == "a\nb"
 
 
+
+def _saved_drawn(tmp_path, graph_options):
+    """The saved half of test_textbox_multiline's ``_both_modes``: what the
+    saved renderer's figure draws for one scatter with *graph_options*."""
+    spec = make_spec([dict(_PLOT)])
+    spec["graphs"][0]["graph_options"].update(graph_options)
+    sp, dp = (str(tmp_path / n) for n in ("spec.json", "data.json"))
+    with open(sp, "w", encoding="utf-8") as fh:
+        json.dump(spec, fh)
+    with open(dp, "w", encoding="utf-8") as fh:
+        json.dump(make_data_json(_DF), fh)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        renderer = dr.DashRenderer(sp, dp)
+        renderer.render()
+    saved = [_drawn(f) for f in renderer.figures.values()]
+    assert len(saved) == 1, saved
+    return saved[0]
+
+
 def _in(base, name):
     p = base / name
     p.mkdir()
@@ -199,6 +219,38 @@ class TestTheTable:
 class TestAbbreviationsAreSubOptions:
     """Every legal spelling of size()/color() changes the drawing, alone
     or beside each other's full name, and the text stays bare."""
+
+
+    # The saved page's half of each; the served app's is in
+    # test_textbox_grammar_served.py.
+
+    def test_c_red_is_a_red_title(self, tmp_path):
+        got = _saved_drawn(tmp_path, {"title": '"T", c(red)'})
+        assert got["title"] == "T"
+        assert str(got["title_color"]).lower() in ("red", "#ff0000")
+
+    def test_every_size_spelling(self, tmp_path):
+        plain = _saved_drawn(_in(tmp_path, "plain"), {"title": '"T"'})
+        for i, spelling in enumerate(("si", "siz", "size")):
+            got = _saved_drawn(
+                _in(tmp_path, f"sz{i}"),
+                {"title": f'"T", {spelling}(huge)'})
+            # WP-30 P1.12a (Evidence E4, BR-08.4): twoway's size(large) is
+            # 14 pt, the s2color title itself, so the spelling test uses
+            # huge (twoway's 20 pt) to tell a styled title from a plain one.
+            assert got["title"] == "T"
+            assert got["title_size"] != plain["title_size"]
+            assert got["title_size"] == "20pt"
+
+    def test_a_full_name_and_an_abbreviation_together(self, tmp_path):
+        saved1 = _saved_drawn(
+            _in(tmp_path, "a"), {"title": '"T", size(large) c(red)'})
+        saved2 = _saved_drawn(
+            _in(tmp_path, "b"), {"title": '"T", color(red) si(large)'})
+        for got in (saved1, saved2):
+            assert got["title"] == "T"
+            assert str(got["title_color"]).lower() in ("red", "#ff0000")
+        assert saved1["title_size"] == saved2["title_size"]
 
 
 #: Representative abbreviated sub-options (excludes size/color, honoured;
@@ -348,10 +400,72 @@ class TestAxisTwoRouting:
             assert route(bad) == bad
 
 
+    # The saved page's half of each; the served app's is in
+    # test_textbox_grammar_served.py.
+
+    def test_axis_2_titles_the_right_axis(self):
+        fig = _lone_figure("saved", _DUAL_Y,
+                           {"name": "fig1",
+                            "ytitle": '"Volume", axis(2)'})
+        assert fig.yaxis[0].axis_label != "Volume"
+        assert _second_axis(fig, "right").axis_label == "Volume"
+
+    def test_lines_and_size_survive_the_route(self):
+        fig = _lone_figure("saved", _DUAL_Y,
+                           {"name": "fig1",
+                            "ytitle": '"a" "b", axis(2)'})
+        assert _second_axis(fig, "right").axis_label == "a\nb"
+        fig2 = _lone_figure(
+            "saved", _DUAL_Y,
+            {"name": "fig1", "ytitle": '"P2", size(large) axis(2)'})
+        ax2 = _second_axis(fig2, "right")
+        assert ax2.axis_label == "P2"
+        assert ax2.axis_label_text_font_size is not None
+
+    def test_the_route_runs_before_the_lone_rewrite(self):
+        plots = [{"type": "scatter", "yvar": "y1", "xvar": "x",
+                  "options": {"yaxis": "2"}}]
+        fig = _lone_figure("saved", plots,
+                           {"name": "fig1",
+                            "ytitle": '"Lone", axis(2)'})
+        assert len(_axes(fig.left)) == 1
+        assert _axes(fig.right) == []
+        assert [a.axis_label for a in _axes(fig.left)] == ["Lone"]
+
+
 class TestPrefixSuffix:
     """A lone suffix/prefix on an axis title adds its line after or
     before twoway's own default; on title()/subtitle()/note()/caption()
     it changes nothing and says nothing (no default text to add to)."""
+
+
+    def test_lone_suffix_and_prefix(self, truth):
+        """The reader, the saved page and twoway's own texts (the served
+        app's figure is in test_textbox_grammar_served.py)."""
+        with warnings.catch_warnings(record=True) as rec:
+            warnings.simplefilter("always")
+            text, opts_ = dr._dash_textbox('"extra", suffix', "ytitle")
+        assert text == "extra" and opts_.get("suffix") == "suffix"
+        assert not [w for w in rec if "sub-option" in str(w.message)]
+
+        text2, opts2 = dr._dash_textbox('"pre", prefix', "ytitle")
+        assert text2 == "pre" and opts2.get("prefix") == "prefix"
+
+        fig = _lone_figure(
+            "saved", [{"type": "scatter", "yvar": "y1", "xvar": "x",
+                       "options": {}}],
+            {"name": "fig1", "ytitle": '"extra", suffix'})
+        assert fig.yaxis[0].axis_label == "y1\nextra"
+        fig = _lone_figure(
+            "saved", [{"type": "scatter", "yvar": "y1", "xvar": "x",
+                       "options": {}}],
+            {"name": "fig1", "ytitle": '"pre", prefix'})
+        assert fig.yaxis[0].axis_label == "pre\ny1"
+
+        title_text, title_opts = dr._dash_textbox('"T", suffix', "title")
+        assert title_text == "T" and title_opts.get("suffix") == "suffix"
+        assert truth["probes"]["t_ytitle_suffix"]["added_texts"] == ["extra"]
+        assert truth["probes"]["t_ytitle_prefix"]["added_texts"] == ["pre"]
 
 
 #: probe id -> (option key, raw sub-option value as _dash_textbox reads
@@ -432,3 +546,36 @@ class TestEmptyTitles:
         # Nothing but tick labels (numbers) is ever added by an empty title.
         assert not [t for t in probe["added_texts"]
                     if not t.replace(",", "").replace(".", "").isdigit()], pid
+
+
+    # The saved page's half of each; the served app's is in
+    # test_textbox_grammar_served.py.
+
+    def test_empty_text_removes_the_title(self, truth):
+        fig = _lone_figure("saved", _ONE, {"name": "fig1", "xtitle": '""',
+                                           "ytitle": '""'})
+        assert fig.xaxis[0].axis_label in ("", None)
+        assert fig.yaxis[0].axis_label in ("", None)
+        assert set(truth["probes"]["t_both_empty"]["removed_texts"]) == {
+            "Mileage (mpg)", "Weight (lbs.)"}
+
+    def test_empty_text_with_a_sub_option(self):
+        fig = _lone_figure("saved", _ONE, {"name": "fig1",
+                                           "xtitle": '"", size(large)'})
+        assert fig.xaxis[0].axis_label in ("", None)
+
+    def test_defaults_stay_when_absent(self):
+        assert _lone_figure("saved", _HIST, {"name": "fig1"}) \
+            .yaxis[0].axis_label == "Density"
+        assert _lone_figure("saved", _KDENS, {"name": "fig1"}) \
+            .yaxis[0].axis_label == "kdensity y1"
+        assert _lone_figure("saved", _HIST, {"name": "fig1",
+                                             "ytitle": '""'}) \
+            .yaxis[0].axis_label in ("", None)
+
+    def test_second_axis_empty(self):
+        lone = [{"type": "scatter", "yvar": "y1", "xvar": "x",
+                 "options": {"yaxis": "2"}}]
+        assert _y2_axis("saved", '""').axis_label in ("", None)
+        fig = _lone_figure("saved", lone, {"name": "fig1", "ytitle2": '""'})
+        assert [a.axis_label or "" for a in _axes(fig.left)] == [""]

@@ -460,6 +460,22 @@ def _modes(plots, go, extra):
     return saved, [str(w.message) for w in caught]
 
 
+def _saved_mode(plots, go, extra):
+    """The saved-page half of _modes: the saved page's warnings in the
+    order raised, for one graph with graph-level keys *extra*
+    (``repeat_notes``, ``by_notes``, ``held_notes``) as dash.ado writes
+    them."""
+    import warnings
+    import test_mode_parity as tp
+    from conftest import render_models
+    spec = tp._spec(graphs=[("g1", plots, go, extra)])
+    _, sp, dp = tov._write(spec)
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        render_models(dr.DashRenderer(sp, dp))
+    return [str(w.message) for w in caught]
+
+
 def _parse_cases():
     out = []
     for probe in _PARSE_FAMILIES:
@@ -521,6 +537,62 @@ class TestParse:
         assert row["rc"] == 198, row
         assert _named(row) == [("bogus", "connectstyle"),
                                ("x", "gridringstyle")], row
+
+    @pytest.mark.parametrize("probe, place", _parse_cases())
+    def test_twoways_count(self, probe, place):
+        """dash.ado prints the first panel's notes (twoway's one-graph
+        notes) and the renderer the later panels'."""
+        first = T["repeat"]["%s|%s" % (
+            probe, "two_plots" if place == "by2_two_plots" else "one")]
+        plots = [plot_for("scatter", {})] + (
+            [plot_for("scatter", {}, yvar="price")]
+            if place == "by2_two_plots" else [])
+        go = {"by": "foreign, total" if place == "by2_total" else "foreign"}
+        saved = _saved_mode(plots, go,
+                            {"repeat_notes": _texts(first["notes"])})
+        want = sorted(T["repeat"]["%s|%s" % (probe, place)]["notes"])
+        assert sorted(first["notes"] + _in_order(saved)) == want, saved
+
+    def test_each_panel_in_turn(self):
+        """A later panel's copies come before that panel's own notes, so
+        each panel prints the first panel's lines in the first panel's
+        order, as twoway repeats its panels."""
+        first = T["repeat"]["connect(bogus)|one"]["notes"]
+        saved = _saved_mode([plot_for("scatter", {"lalign": "bogus"})],
+                            {"by": "foreign"},
+                            {"repeat_notes": _texts(first)})
+        seq = first + _in_order(saved)
+        assert len(seq) == 6 and seq[:3] == seq[3:], seq
+        assert sorted(seq) == sorted(
+            T["order"]["by2|connect_lalign"]["notes"]), seq
+
+    @pytest.mark.parametrize("key, go, by_key", (
+        ("by2_total|by_ring", "foreign, total", "by_legend_ring|by2"),
+        ("by2|by_ring_pos", "foreign", "by_legend_ring_pos|by2")))
+    def test_bys_own_notes_once_and_last(self, key, go, by_key):
+        """by()'s own legend() keys' notes (``by_notes``) are printed once,
+        after every panel's, as twoway prints them."""
+        row = T["order"][key]
+        mine = T["repeat"][by_key]["notes"]
+        rest = row["notes"][:-len(mine)]
+        title = "title" in row["cmd"].split("),", 1)[-1]
+        first = T["repeat"]["title(T,position(13))|one"]["notes"] \
+            if title else []
+        saved = _saved_mode(
+            [plot_for("scatter", {} if title else {"lalign": "bogus"})],
+            {"by": go}, {"repeat_notes": _texts(first),
+                         "by_notes": _texts(mine)})
+        seq = first + _in_order(saved)
+        assert seq[-len(mine):] == mine, seq
+        assert sorted(seq[:-len(mine)]) == sorted(rest), seq
+
+    def test_one_graph_prints_no_copy(self):
+        """Without by() the renderer prints none of them again: dash.ado
+        printed the graph's."""
+        first = T["repeat"]["legend(ring(x))|one"]["notes"]
+        saved = _saved_mode([plot_for("scatter", {})], None,
+                            {"repeat_notes": _texts(first)})
+        assert _in_order(saved) == []
 
 
 # ===========================================================================
@@ -707,3 +779,44 @@ class TestDrawnOrder:
             dr._DASH_NOTE_PLACE.released = {"g1"}
             dr._dash_held_on_failure(sp)
         assert _in_order([str(w.message) for w in caught]) == []
+
+    @pytest.mark.parametrize("case", sorted(_ORDER_CASES))
+    def test_one_graph(self, case):
+        plots, go, keys = _ORDER_CASES[case]
+        key = "one|" + case
+        saved = _saved_mode(plots, dict(go) or None,
+                            {"held_notes": _held_rows(key, keys)})
+        want = T["order"][key]["notes"]
+        assert _in_order(saved) == want, _in_order(saved)
+
+    @pytest.mark.parametrize("case", ("connect_lalign", "all"))
+    def test_each_by_panel(self, case):
+        """Each by() panel prints them all, in that order."""
+        plots, go, keys = _ORDER_CASES[case]
+        go = dict(go, by="foreign")
+        saved = _saved_mode(plots, go, {
+            "held_notes": _held_rows("one|" + case, keys)})
+        want = T["order"]["by2|" + case]["notes"]
+        assert want == T["order"]["one|" + case]["notes"] * 2
+        assert _in_order(saved) == want, _in_order(saved)
+
+    def test_a_note_once_a_graph(self):
+        """A held "note" (dash.ado's _dash_note, printed once a graph) is
+        printed by the first panel alone."""
+        held = _held_rows("one|connect_lalign", [(1, 1, 1, 3, 0)],
+                          kind="note")
+        saved = _saved_mode([plot_for("scatter", {"lalign": "bogus"})],
+                            {"by": "foreign"}, {"held_notes": held})
+        one = T["order"]["one|connect_lalign"]["notes"]
+        assert _in_order(saved) == one + one[:2], saved
+
+    def test_the_plots_before_the_titles(self):
+        """With no notes handed over (a graph given name(), whose parse-time
+        notes printed when it was defined) the drawn ones still come in
+        twoway's order: the plot's alignstroke pair before note()'s gsize
+        (one|all)."""
+        saved = _saved_mode([plot_for("scatter", {"lalign": "bogus"})],
+                            {"title": "T", "note": "N, size(bogus)"}, {})
+        want = [n for n in T["order"]["one|all"]["notes"] if _drawn(n)]
+        assert len(want) == 3, want
+        assert _in_order(saved) == want, _in_order(saved)

@@ -732,11 +732,115 @@ class TestTheFallbackTooltipIsSafe:
         doc, w_served = tp._served(spec)
         return (r, w_saved, page), (doc, w_served)
 
+    def _run_saved(self, monkeypatch, name):
+        """The saved page's half of _run."""
+        spec, df = self._spec_and_df(name)
+        monkeypatch.setattr(tp, "_DF", df)
+        return tp._standalone_page(spec)
+
+    def test_no_field_holds_the_name(self, tmp_path, monkeypatch):
+        # The control: the same pcspike with a plain name where the hostile
+        # one goes is given the segment's tooltip, its four ends as fields
+        # -- so the reading below does see a segment's fields when dash
+        # writes them.
+        spec, df = self._spec_and_df("y2plain")
+        monkeypatch.setattr(tp, "_DF", df)
+        r, _w = tp._standalone(spec)
+        tools = [t for f in _saved_figures(r) for t in f.tools
+                 if isinstance(t, HoverTool)]
+        assert len(tools) == 1, tools
+        assert _fields(tools[0]) == {"mpg", "weight", "y2plain",
+                                     "foreign"}, tools[0].tooltips
+        spec, df = self._spec_and_df()
+        monkeypatch.setattr(tp, "_DF", df)
+        r, _w = tp._standalone(spec)
+        for fig in _saved_figures(r):
+            for t in fig.tools:
+                if isinstance(t, HoverTool):
+                    assert "<img" not in str(t.tooltips), t.tooltips
+                    # `self._BAD not in _fields(t)' stood here, and
+                    # could not fail: _fields reads up to the first
+                    # `}', so it never returns a string holding one,
+                    # and _BAD holds one.  A field built from the name
+                    # reads what BokehJS would, "x" -- a column no
+                    # renderer carries.  Every field must be one its
+                    # renderers carry, and never the hostile column.
+                    # (Measured 24sep2026 at a2c7502: dash built no
+                    # tooltip for this figure at all, in either mode;
+                    # it now builds one of the three plain ends --
+                    # test_the_tooltip_is_kept_and_the_column_named.)
+                    carried = set()
+                    for rd in (t.renderers
+                               if isinstance(t.renderers, list) else []):
+                        carried |= set(rd.data_source.data)
+                    fields = _fields(t)
+                    assert fields and fields <= carried - {self._BAD}, (
+                        f"tooltip fields {sorted(fields)} beside the "
+                        f"columns its renderers carry {sorted(carried)}"
+                        f": {t.tooltips}")
+
+    def test_the_tooltip_is_kept_and_the_column_named(self, monkeypatch):
+        r, warned, page = self._run_saved(monkeypatch, self._BAD)
+        tools = [t for f in _saved_figures(r) for t in f.tools
+                 if isinstance(t, HoverTool)]
+        assert len(tools) == 1, tools
+        assert _fields(tools[0]) == {"mpg", "weight", "foreign"}, (
+            tools[0].tooltips)
+        notes = [w for w in warned if self._NOTE in w]
+        assert len(notes) == 1, warned
+        assert "x}<img src=x onerror=alert(1)>" in notes[0], notes
+        # Never markup on the page: the name is data there, not HTML.
+        assert "<img src=x onerror" not in page
+
+    def test_a_long_or_control_laden_name_is_named_bounded(self,
+                                                           monkeypatch):
+        """Adversarial (rule 18), resource exhaustion and injection: a
+        100,000-character name holding a newline, an escape character and
+        markup is named in a note of bounded length, with no control
+        character, and the tooltip keeps the plain ends."""
+        bad = "a}\n\x1b[31m<script>alert(1)</script>" + "z" * 100_000
+        r, warned, _page = self._run_saved(monkeypatch, bad)
+        notes = [w for w in warned if self._NOTE in w]
+        assert len(notes) == 1, [w[:200] for w in warned]
+        assert len(notes[0]) < 300, len(notes[0])
+        assert "\n" not in notes[0] and "\x1b" not in notes[0]
+        tools = [t for f in _saved_figures(r) for t in f.tools
+                 if isinstance(t, HoverTool)]
+        assert len(tools) == 1
+        assert _fields(tools[0]) == {"mpg", "weight", "foreign"}
+        assert "<script" not in str(tools[0].tooltips)
+
 
 class TestTooltipsBesideADataLayer:
     """A data layer's comprehensive tooltip is unchanged: a fit beside a
     scatter still answers through the scatter's tooltip alone (test_glyphs
     BF-11c), in both modes."""
+
+    @pytest.mark.parametrize("fit", ["lowess", "lfitci"])
+    def test_one_tooltip_bound_to_the_scatter(self, fit):
+        spec = tp._spec([plot_for("scatter"), plot_for(fit)])
+        r, _w = tp._standalone(spec)
+        (fig,) = _saved_figures(r)
+        tools = [t for t in fig.tools if isinstance(t, HoverTool)]
+        assert len(tools) == 1
+        assert "mpg" in _fields(tools[0])
+
+    def test_a_second_data_layer_names_its_own_variables(self):
+        """A pcspike beside a scatter is a layer of observations with its
+        own variables (mpg weight price foreign): it has a tooltip of its
+        own naming them, where it was bound to the scatter's weight and
+        mpg (BUGS.md, 24sep2026)."""
+        spec = tp._spec([plot_for("scatter"), plot_for("pcspike")])
+        r, _w = tp._standalone(spec)
+        (fig,) = _saved_figures(r)
+        tools = [t for t in fig.tools if isinstance(t, HoverTool)]
+        assert len(tools) == 2
+        by_glyph = {type(t.renderers[0].glyph).__name__: _fields(t)
+                    for t in tools}
+        assert "mpg" in by_glyph["Scatter"]
+        assert "price" not in by_glyph["Scatter"]
+        for v in ("weight", "mpg", "foreign", "price"):
+            assert v in by_glyph["Segment"], by_glyph
 
 
 # ===========================================================================
@@ -747,6 +851,77 @@ def _warned(spec):
     _r, std_w = tp._standalone(spec)
     _doc, srv_w = tp._served(spec)
     return std_w, srv_w
+
+
+def _warned_saved(spec):
+    """The saved page's half of _warned."""
+    _r, std_w = tp._standalone(spec)
+    return std_w
+
+
+@pytest.mark.parametrize("option", ["title", "subtitle", "note", "caption"])
+def test_a_textbox_suboption_dash_lacks_is_named(option):
+    """title(), subtitle(), note() and caption() are in the help's list of
+    options whose unimplemented sub-options are named; the textbox options
+    had no test of their own."""
+    # Flipped (WP-43 LT-18): orientation() is drawn on these four now;
+    # astextbox is a textbox sub-option dash still lacks.
+    # Flipped (WP-49 basic:PT-12): astextbox is taken in silence on title(),
+    # as twoway draws the same picture with it and prints nothing
+    # (noted_option_truth.json sub_probes title("T", astextbox)); drawview,
+    # which no silent row holds, is the word named, on all four.
+    spec = tp._spec([plot_for("scatter")],
+                    graph_options={option: "T, drawview"})
+    ws = _warned_saved(spec)
+    hits = [w for w in ws if f"dash: {option}() sub-option(s) not "
+            f"implemented and ignored: drawview" in w]
+    assert len(hits) == 1, ws
+
+
+@pytest.mark.parametrize("ptype, option, value", [
+    ("scatter", "bwidth", "3"),
+    ("scatter", "n", "50"),
+    ("scatter", "bands", "4"),
+    ("line", "base", "2"),
+])
+def test_an_option_on_a_plot_type_that_does_not_take_it_is_ignored(
+        ptype, option, value):
+    """Item 5 names the one kind of option still dropped without a word
+    (WP-23): an option dash honours on some plot types, given on one that
+    does not take it.  Measured 23sep2026 on the WP-23 tree: twoway refuses
+    each of these with r(198); dash registers it (rc 0, no note), the spec
+    carries it, and both renderers draw the layer and say nothing.  When
+    dash is made to refuse or name them, this test and the help's sentence
+    change together.
+
+    Flipped (WP-31 C3): twoway refuses bwidth(), n() and bands() on
+    scatter and base() on line, r(198) "option <opt>() not allowed", and
+    dash now refuses them there before any spec is written
+    (test_option_validation.cscript U04-01).  A hand-written spec carrying
+    one is still drawn in silence by the saved page's renderer (the served
+    application's half is in test_help_claims_1_served.py); the help's
+    sentence says the option is refused, not dropped."""
+    spec = tp._spec([dict(plot_for(ptype), options={option: value})])
+    ws = _warned_saved(spec)
+    assert not [w for w in ws if option in w], ws
+    text = _prose(_differences())
+    assert "One kind of option is still dropped without a word" not in text
+    assert ("is accepted only on the plot types twoway accepts it on and "
+            "refused on any other") in text
+    assert "Nothing is ever dropped without being named" not in text
+
+
+def test_legend_garbage_is_named_in_both_modes():
+    """Option values item: twoway refuses legend(garbage), r(198)
+    (HC1-15); dash names it in its sub-option note and draws without.
+    The saved page's half (the served application's is in
+    test_help_claims_1_served.py)."""
+    spec = tp._spec([plot_for("scatter"), plot_for("lfit")],
+                    graph_options={"legend": "garbage"})
+    ws = _warned_saved(spec)
+    hits = [w for w in ws if "dash: legend() sub-option(s) not "
+            "implemented and ignored: garbage" in w]
+    assert len(hits) == 1, ws
 
 
 # ===========================================================================
@@ -780,6 +955,32 @@ class TestTheGraphQualifierReachesEveryLayer:
         doc, _w2 = tp._served(spec)
         return _layer_mpgs(_saved_figures(r)), _layer_mpgs(
             _served_figures(doc))
+
+    def _saved(self, spec):
+        """The saved page's half of _both."""
+        r, _w = tp._standalone(spec)
+        return _layer_mpgs(_saved_figures(r))
+
+    def test_an_if_after_the_plot_groups(self):
+        spec = tp._spec([plot_for("scatter", if_expr="mpg>20"),
+                         plot_for("line")], if_expr="foreign==1")
+        layers = self._saved(spec)
+        assert [17.0, 19.0, 23.0, 28.0, 30.0] in layers, layers
+        assert [23.0, 28.0, 30.0] in layers, layers
+        assert all(set(v) <= {17.0, 19.0, 23.0, 28.0, 30.0}
+                   for v in layers), layers
+
+    def test_an_in_after_the_plot_groups(self):
+        """twoway (scatter y x in 1/5) (line y x) in 2/8: the scatter draws
+        rows 2-5, the line rows 2-8 (HC1 measured 20 and 40 of auto's rows
+        for in 1/30 and in 11/50)."""
+        spec = tp._spec([plot_for("scatter", in_expr="1/5"),
+                         plot_for("line")], in_expr="2/8")
+        rows_2_8 = sorted(tp._DF["mpg"].iloc[1:8].tolist())
+        rows_2_5 = sorted(tp._DF["mpg"].iloc[1:5].tolist())
+        layers = self._saved(spec)
+        assert rows_2_8 in layers, layers
+        assert rows_2_5 in layers, layers
 
 
 def _move_to_foreign(spec):

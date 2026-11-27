@@ -1006,3 +1006,21 @@ class TestSizeUnits:
         opt, val = re.search(r"([xy]size)\((.*)\)$", row["command"]).groups()
         ado, body, pat = _ado_kind()
         assert pat is not None and re.match(pat, val.strip()) is None
+
+    @pytest.mark.parametrize("key", ["U_abc", "U_10CMup"])
+    def test_a_word_is_passed_on(self, key):
+        import re
+        row = _truth()[key]
+        assert row["rc"] == 0 and row["inches"] == [7.5, 4.5], row
+        opt, val = re.search(r"([xy]size)\((.*)\)$", row["command"]).groups()
+        spec = tbk._spec([tbk._graph("g1", _ONE, {opt: val},
+                                     title=False)], scheme="stcolor")
+        roots, notes, _ = tbk._build("saved", spec)
+        figs = [m for r in roots for m in r.references()
+                if type(m).__name__ == "figure"]
+        # The scheme's size: the graph stretches at its shape.
+        assert figs[0].sizing_mode != "fixed"
+        # Flipped (WP-49 LT-25): the note is twoway's graphsize note,
+        # naming the value (noted_option_truth.json lt25 xsize_abc).
+        assert any("named style %s not found in class graphsize" % val
+                   in n for n in notes), notes

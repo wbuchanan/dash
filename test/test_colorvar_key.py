@@ -819,6 +819,50 @@ _EXTRA_MOVES = {
 }
 
 
+
+@pytest.mark.parametrize("name", [
+    "scatter colordiscrete, range to 4500-11385",
+    "scatter colorlevels(4), rep dropdown to 3",
+    "scatter colorcuts(), rep dropdown to 3",
+    "scatter colorvar stepped price, rep dropdown to 3",
+    "line colorvar levels (D-15f), rep dropdown to 3",
+    "CV-15 colordiscrete zlabel() zscale(reverse), range",
+    "AX-12 stepped price ztick() zmtick() zmlabel(), rep dropdown to 3"],
+    ids=["levels", "bins", "cuts", "stepmap", "steps", "zlabel", "ztick"])
+class TestTheKeyAfterAMove:
+    """CV-3 (D-42-03.d): after a filter move the key cell's labels and
+    swatches equal a fresh build over the kept rows, on the saved page
+    (the page's script under node).  The served app's Python twin is held
+    to the same build in test_colorvar_key_served.py."""
+
+    def test_twins_agree(self, name):
+        import json as _json
+        import js_runner
+        if name in _EXTRA_MOVES:
+            case = _EXTRA_MOVES[name]
+        else:
+            case = [c for c in tp.MOVE_CORPUS if c.values[0] == name][0]
+        _name, spec, action, oracle = case.values
+        q = _json.loads(_json.dumps(spec))
+        q["build_options"]["filter"] = ""
+        for g in q["graphs"]:
+            g["if_expr"] = oracle
+        r0, _ = tp._standalone(q)
+        want = _cell_record(r0._last_layout_root.references())
+        before, _ = tp._standalone(spec)
+        assert want and want != _cell_record(
+            before._last_layout_root.references())
+        kind, label = action
+        r, _ = tp._standalone(spec)
+        w, cb = [(w, cb) for w, cb in zip(r.filter_widgets,
+                                          r.filter_callbacks)
+                 if type(w).__name__ == kind][0]
+        session = js_runner.JsSession(r.filter_callbacks)
+        session.set(w, tp._move_widget_value(w, kind, label))
+        session.run(cb)
+        assert _cell_record(r._last_layout_root.references()) == want
+
+
 #: Every plot's canvas and frame in page px, its tags and its axes' boxes.
 _FRAMES_JS = r"""
 <script>

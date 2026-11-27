@@ -450,6 +450,20 @@ class TestAKpiSumsStatasRows:
     2000 + 50*id over the rows above; both were measured."""
 
 
+    @pytest.mark.parametrize("label,qualifier,rows", _SAMPLE,
+                             ids=[c[0] for c in _SAMPLE])
+    def test_in_both_modes(self, tmp_path, label, qualifier, rows):
+        """The saved page's half (the served app's is in
+        test_qualifier_logic_served.py)."""
+        spec = _spec(qualifier, kpi=True)
+        _page, r, _ = _saved(tmp_path, spec)
+        saved = _kpi(r.kpi_divs.values())
+        want = "%.0f" % _w_sum(rows)
+        assert saved == want, (
+            f"{label}: `dash kpi sum(w) if {qualifier}' reads saved "
+            f"{saved!r}; Stata sums {want}")
+
+
 class TestAFilterMoveKeepsTheQualifier:
     """The served filter callback applies the graph's qualifier again after
     every move, through its own copy of the translation: after a range
@@ -472,6 +486,18 @@ def _refused_in_both_modes(tmp_path, qualifier, reason):
         assert skipped, f"{tag}: `if {qualifier}' was not reported: {msgs}"
         assert all(m.endswith("filter skipped -- " + reason)
                    for m in skipped), (tag, qualifier, skipped)
+
+
+
+def _refused_on_the_saved_page(tmp_path, qualifier, reason):
+    """The saved half of ``_refused_in_both_modes``."""
+    page, _r, saved_msgs = _saved(tmp_path, _spec(qualifier))
+    everything = sorted(_ALL)
+    assert _page_scatter(page)[1] == everything, qualifier
+    skipped = _skips(saved_msgs)
+    assert skipped, f"saved: `if {qualifier}' was not reported: {saved_msgs}"
+    assert all(m.endswith("filter skipped -- " + reason)
+               for m in skipped), ("saved", qualifier, skipped)
 
 
 class TestATypeMismatchIsRefusedAloud:
@@ -500,12 +526,27 @@ class TestATypeMismatchIsRefusedAloud:
         assert dr._dash_if_type_problem('s == "a" & g == 1', df) is None
 
 
+    @pytest.mark.parametrize("qualifier", _MISMATCH)
+    def test_in_both_modes(self, tmp_path, qualifier):
+        """The saved page's half (the served app's is in
+        test_qualifier_logic_served.py)."""
+        _refused_on_the_saved_page(tmp_path, qualifier, "type mismatch")
+
+
 class TestInvalidSyntaxIsRefusedAloud:
     """Stata refuses a sign right after ``!`` or ``~`` (``!-x``, ``!+x``),
     a ``!`` with nothing to apply to, and ``! ==``, r(198) "invalid
     syntax" (each of _INVALID, measured).  Written ``~-x``, pandas would
     try the bitwise inverse of -x, and read ``~-(g == 1)`` without a word;
     the ``!`` is kept, which no parser accepts."""
+
+
+    @pytest.mark.parametrize("qualifier", _INVALID)
+    def test_in_both_modes(self, tmp_path, qualifier):
+        """The saved page's half (the served app's is in
+        test_qualifier_logic_served.py)."""
+        _refused_on_the_saved_page(tmp_path, qualifier,
+                                   "invalid syntax (<unknown>, line 1)")
 
 
 class TestAnUnknownVariableIsNamed:
@@ -532,6 +573,28 @@ class TestAnUnknownVariableIsNamed:
             "v" * 32 + "..."
 
 
+    @pytest.mark.parametrize("qualifier", _UNKNOWN)
+    def test_in_both_modes(self, tmp_path, qualifier):
+        """The saved page's half (the served app's is in
+        test_qualifier_logic_served.py)."""
+        _refused_on_the_saved_page(tmp_path, qualifier,
+                                   "variable nosuch not found")
+
+    @pytest.mark.parametrize("qualifier,name", [
+        ("_n <= 3", "_n"), ("m > _pi", "_pi"), ("_n == _N", "_n")])
+    def test_a_stata_system_value_is_not_called_a_variable(
+            self, tmp_path, qualifier, name):
+        """``_n``, ``_N`` and ``_pi`` are Stata's own values, not
+        variables: ``count if _n <= 10`` on auto is 10, ``mpg > _pi * 7``
+        31 and ``_n == _N`` 1 (measured 24sep2026), and dash.ado hands such
+        a qualifier to the renderer, which cannot evaluate them.  The
+        warning says so rather than "variable _n not found".  The saved
+        page's half (the served app's is in
+        test_qualifier_logic_served.py)."""
+        _refused_on_the_saved_page(tmp_path, qualifier,
+                                   f"{name} is not supported in a qualifier")
+
+
 class TestAMinusBeforeATrueFalseValueIsRefused:
     """Stata negates a true/false value numerically: ``-!g`` is -1 where g
     is 0, and ``-(g == 1)`` is -1 where g is 1 (measured: rows 1 3 5 7 9 11
@@ -539,6 +602,15 @@ class TestAMinusBeforeATrueFalseValueIsRefused:
     logical not, so ``-(g == 1)`` would draw the other six rows without a
     word; the qualifier language dash evaluates has no arithmetic to say
     it with, so the qualifier is refused aloud."""
+
+
+    @pytest.mark.parametrize("qualifier", ["-!g", "-(g == 1)"])
+    def test_in_both_modes(self, tmp_path, qualifier):
+        """The saved page's half (the served app's is in
+        test_qualifier_logic_served.py)."""
+        _refused_on_the_saved_page(
+            tmp_path, qualifier,
+            "a minus sign before a true/false value is not supported")
 
 
 #: The missing idioms on a variable named e-acute (a copy of r) and one
@@ -566,6 +638,19 @@ class TestAMissingIdiomReadsAWholeName:
     idioms read it as Stata does."""
 
 
+    @pytest.mark.parametrize("label,qualifier,rows", _UNICODE_CASES,
+                             ids=[c[0] for c in _UNICODE_CASES])
+    def test_in_both_modes(self, tmp_path, label, qualifier, rows):
+        """The saved page's half (the served app's is in
+        test_qualifier_logic_served.py)."""
+        df = _frame()
+        df[_E] = df["r"]
+        df[_EX] = df["x"]
+        page, _r, saved_msgs = _saved(tmp_path, _spec(qualifier), df)
+        assert not _skips(saved_msgs), (label, saved_msgs)
+        assert _page_scatter(page)[1] == sorted(rows), label
+
+
 class TestABackslashInALiteralIsText:
     """BUGS.md BUG-PARSE-1's renderer half, the part no test held: a
     backslash before an ordinary letter.  Read as Python source,
@@ -576,6 +661,19 @@ class TestABackslashInALiteralIsText:
     TestIfExprQuoteHandling and test_qualifier_literals.cscript QL-01..04.
     Stata compares the characters: ``count if s == "C:\\data"`` is 1 on
     this frame (measured 24sep2026)."""
+
+
+    def test_in_both_modes(self, tmp_path):
+        """The saved page's half (the served app's is in
+        test_qualifier_logic_served.py)."""
+        df = _frame()
+        df.loc[0, "s"] = "C:\\data"
+        q = 's == "C:\\data"'
+        page, _r, saved_msgs = _saved(tmp_path, _spec(q), df)
+        assert not [m for m in saved_msgs if "SyntaxWarning" in m
+                    or "escape" in m], ("saved", saved_msgs)
+        assert not _skips(saved_msgs), ("saved", saved_msgs)
+        assert _page_scatter(page)[1] == [1]
 
 
 # ---------------------------------------------------------------------------
@@ -684,4 +782,59 @@ class TestAdversarialLogicalOperators:
         dr._stata_if_to_pandas(qualifier)
         took = time.monotonic() - t0
         assert took < 5, (len(qualifier), took)
+
+
+    # The saved page's half of each of the three below; the served app's
+    # is in test_qualifier_logic_served.py.
+
+    @pytest.mark.parametrize("qualifier", [
+        "\uff01g",          # FULLWIDTH EXCLAMATION MARK
+        "\uff5eg",          # FULLWIDTH TILDE
+        "\u00acg",          # NOT SIGN
+        "g \uff01= 1",      # a look-alike inside not-equal
+        "!\u00a0g",         # a no-break space where a blank would do
+        "g !\u00a0= 1",
+    ], ids=["fullwidth_bang", "fullwidth_tilde", "not_sign",
+            "fullwidth_bang_equals", "nbsp_after_bang", "nbsp_in_not_equal"])
+    def test_a_lookalike_operator_is_not_read_as_one(self, tmp_path,
+                                                     qualifier):
+        """Bypass: only the ASCII spellings are Stata's operators -- Stata
+        refuses all six, r(198) "invalid name" or "invalid '!'" (measured
+        24sep2026).  A look-alike reaches neither the rewrite nor pandas as
+        an operator; the qualifier is refused aloud."""
+        _refused_on_the_saved_page(tmp_path, qualifier,
+                                   "invalid syntax (<unknown>, line 1)")
+
+    @pytest.mark.parametrize("qualifier", [
+        "!(g == __import__('os').system('touch SENTINEL'))",
+        "!g | @os.system('touch SENTINEL')",
+        "~~g & (lambda: __import__('os').system('touch SENTINEL'))()",
+        "!g.__class__.__init__.__globals__['os'].system('touch SENTINEL')",
+        "!(g)[0] | __import__('os').system('touch SENTINEL')",
+    ], ids=["call_under_bang", "at_reference", "lambda_after_tildes",
+            "attribute_chain", "subscript_then_call"])
+    def test_a_payload_behind_a_not_does_not_run(self, tmp_path, qualifier):
+        """Injection: wrapping an operand in ``(... != 0)`` adds only a
+        comparison with zero.  Whatever the operand holds still meets the
+        whitelist, which refuses it: nothing runs, every row is drawn, and
+        the page says the qualifier was skipped."""
+        sentinel = os.path.join(str(tmp_path), "SENTINEL")
+        q = qualifier.replace("SENTINEL", sentinel)
+        out = dr._stata_if_to_pandas(q)
+        assert not dr._validate_if_expr(out, list(_frame().columns)), out
+        _refused_on_the_saved_page(tmp_path, q,
+                                   "invalid syntax (<unknown>, line 1)")
+        assert not os.path.exists(sentinel), "the qualifier ran code"
+
+    def test_redundant_parentheses_cost_nothing(self, tmp_path):
+        """Exhaustion, the other way: 3,000 parentheses around ``!g`` are
+        no tree at all, and Stata applies the qualifier, 6 rows (measured
+        24sep2026).  Written back as they came they would be refused by
+        Python's parser, which allows 200; the reader leaves them out."""
+        q = "(" * 3000 + "!g" + ")" * 3000
+        t0 = time.monotonic()
+        page, _r, saved_msgs = _saved(tmp_path, _spec(q))
+        assert time.monotonic() - t0 < 60
+        assert _page_scatter(page)[1] == sorted(_ODD)
+        assert not _skips(saved_msgs)
 

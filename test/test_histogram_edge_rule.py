@@ -181,6 +181,20 @@ def _served_histogram_bars(spec, df, tmp_path, tag="hist_edge"):
     return None
 
 
+class TestBothModes:
+    def test_the_served_app_draws_the_same_2246_bars(self, tmp_path):
+        """The saved page's half: the page itself draws every one of the
+        2246 rows.  (That the served app draws the same bars is in
+        test_histogram_edge_rule_served.py.)"""
+        df = _NLSW88[["ttl_exp"]].dropna()
+        spec = _one_histogram_spec("ttl_exp", {"bin": "27",
+                                               "frequency": "frequency"})
+        saved_top = _saved_histogram_bars(spec, df, tmp_path)
+        assert saved_top is not None
+        assert float(saved_top.sum()) == 2246, (
+            f"saved page drew {saved_top.sum()} of 2246 bars")
+
+
 class TestStartTolerance:
     def test_rows_below_a_tolerated_start_land_in_bar_zero(self):
         start = float(_TTL_EXP.min()) * (1 + 5e-6)

@@ -204,6 +204,23 @@ def _read(name):
         return fh.read()
 
 
+class TestUnknownName:
+
+    def test_histogram_notes_and_rspike(self):
+        """twoway's answer to recast(bogus) on histogram: its two notes and
+        rspike (H02); dash.ado writes rspike after the same notes, so the
+        spec's recast is rspike and spikes are drawn."""
+        assert _T["H02"]["type"] == "rspike"
+        assert len(_T["H02"]["lines"]) == 2
+        fig = _figs("saved", [_hist(recast="rspike")])[0]
+        assert "Segment" in _types(fig) and "Quad" not in _types(fig)
+        ado = _read("dash.ado")
+        body = ado[ado.index("program define _dash_recast_opt"):]
+        body = body[:body.index("\nend\n")]
+        # No histogram special case: the class's fallback is taken.
+        assert 'if "`ptype\'" == "histogram" {' not in body
+
+
 class TestTheAdoText:
 
     def test_literal_kind(self):

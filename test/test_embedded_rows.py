@@ -799,6 +799,11 @@ class TestTheRowsAreTheUnionOfTheQualifiers:
         assert labels is not None, "the page records no labels"
         assert [int(l) + 1 for l in labels] == truth["union_obs"]
 
+    def test_distinct_row_ids_both_modes(self):
+        spec = _sspec(plots=[_p(qual="__dashq1"), _p(qual="__dashq2")])
+        r, _, _ = _saved(spec)
+        assert _saved_ids(r) == set(range(7)), sorted(_saved_ids(r))
+
 
 def _widget_state(w):
     kind = type(w).__name__
@@ -819,19 +824,102 @@ def _served_widgets(spec, df=None):
 
 
 class TestTheFilterWidgetSpansItsReach:
-    pass
+    def test_slider_and_range_bounds_both_modes(self, monkeypatch):
+        want = tuple(_truth()["p5"]["price_gt_4500"])
+        for f, kind in (("price, type(range)", "RangeSlider"),
+                        ("price, type(slider)", "Slider")):
+            spec = tp._spec([plot_for("scatter")], {"filter": f},
+                            if_expr="price > 4500")
+            r, _ = tp._standalone(spec)
+            (w,) = r.filter_widgets
+            assert (type(w).__name__, float(w.start), float(w.end)) == (
+                kind, want[0], want[1])
+
+    def test_dropdown_values_both_modes(self, monkeypatch):
+        want = ["All"] + ["%g" % v for v in _truth()["p4"]["rep78_if_foreign"]]
+        auto = sfm._auto().rename(columns={"rep78": "rep"})
+        # Flipped (WP-31 H2f): the levels alone were right until a dropdown
+        # over a variable with a missing value in its reach listed
+        # "(missing)" last; one foreign car's rep78 is missing.
+        assert auto.loc[auto["foreign"] == 1, "rep"].isna().any()
+        want = want + ["(missing)"]
+        monkeypatch.setattr(tp, "_DF", auto)
+        spec = tp._spec([plot_for("scatter")], {"filter": "rep, type(dropdown)"},
+                        if_expr="foreign == 1")
+        r, _ = tp._standalone(spec)
+        (w,) = r.filter_widgets
+        assert [lab for _v, lab in w.options] == want
+
+    def test_exclude_narrows_the_reach(self):
+        spec = _sspec(graphs=[("g1", [_p()], None, {"qual_col": "__dashq1"}),
+                              ("g2", [_p()], None, {"qual_col": "__dashq2"})],
+                      bo={"filter": "price, type(range) exclude(g2)"})
+        want = [("RangeSlider", (5002.75, 5010.75), False)]
+        assert _saved_widgets(spec)[0] == want
+
+    def test_an_unqualified_filter_mode_card_spans_every_row(self):
+        spec = tp._spec([plot_for("scatter")], {"filter": _RANGE},
+                        if_expr="price > 4500", kpis=[tp._kpi()])
+        r, _ = tp._standalone(spec)
+        (w,) = r.filter_widgets
+        assert (float(w.start), float(w.end)) == (3799.0, 11385.0)
+
+    def test_a_label_only_excluded_rows_carry_is_not_listed(self):
+        spec = _sspec(plots=[_p()], bo={"filter": "lab, type(dropdown)"},
+                      qual_col="__dashq1")
+        want = ["All"] + ["lab-%02d" % (i + 1) for i in sorted(Q1)]
+        (w,), _ = _saved_widgets(spec)
+        assert w[1] == want, w
 
 
 class TestAnEmptyReach:
-    pass
+    def test_range_slider_and_dropdown_both_modes(self):
+        spec = tp._spec([plot_for("scatter")],
+                        {"filter": "price, type(range) || "
+                                   "mpg, type(slider) || rep, type(dropdown)"},
+                        if_expr="price > 1000000")
+        want = [("RangeSlider", (0.0, 1.0), True), ("Slider", (0.0, 1.0), True),
+                ("Select", ["All"], False)]
+        r, _ = tp._standalone(spec)
+        assert [_widget_state(w) for w in r.filter_widgets] == want
+
+    def test_date_range_both_modes(self):
+        spec = tp._spec([plot_for("scatter")], {"filter": "when, type(range)",
+                                                "formats": {"when": "%td"}},
+                        if_expr="price > 1000000")
+        want = [("RangeSlider", (0.0, 1.0), True)]
+        r, _ = tp._standalone(spec)
+        assert [_widget_state(w) for w in r.filter_widgets] == want
 
 
 class TestAFilterEveryTargetExcludes:
-    pass
+    def test_widget_state_both_modes(self):
+        spec = tp._spec([plot_for("scatter")],
+                        {"filter": "price, type(range) exclude(g1 k1) || "
+                                   "rep, type(dropdown) exclude(g1 k1)"},
+                        kpis=[tp._kpi()])
+        want = [("RangeSlider", (0.0, 1.0), True), ("Select", ["All"], False)]
+        r, _ = tp._standalone(spec)
+        std = [_widget_state(w) for w in r.filter_widgets]
+        assert std == want
+
+    def test_a_literal_only_dashboard(self):
+        spec = tp._spec([plot_for("function")], {"filter": _DROPDOWN})
+        r, _ = tp._standalone(spec)
+        assert [_widget_state(w) for w in r.filter_widgets] == [
+            ("Select", ["All"], False)]
 
 
 class TestTheFilterTypeFollowsTheReach:
-    pass
+    def test_a_dropdown_within_the_limit_on_its_reach_both_modes(self):
+        spec = tp._spec([plot_for("scatter")],
+                        {"filter": "price, type(dropdown)",
+                         "limits": {"filter_options": 7}},
+                        if_expr="price > 4500")
+        r, warns = tp._standalone(spec)
+        (w,) = r.filter_widgets
+        assert isinstance(w, Select) and len(w.options) == 7, w
+        assert not [m for m in warns if "drawn as type(range)" in m], warns
 
 
 def _snapshot_rows(r):
@@ -910,6 +998,46 @@ class TestABrushCountsTheRowsTheGraphShows:
     _SC_IN = tp._spec([plot_for("scatter", in_expr="3/8")],
                       {"filter": _DROPDOWN}, kpis=[tp._kpi(update="brush")])
 
+    def test_a_layers_own_in_after_a_move_both_modes(self):
+        want = _truth()["p5"]["mpg_foreign_in_3_8"]["text"]
+        mv = ("Select", "Foreign")
+        _, std, _ = sfm._saved_selection(self._SC_IN, 0, [0, 1, 2], ["move"],
+                                         mv)
+        _NODE_RUNS.append(1)
+        assert std == {"k1": want}, std
+
+    def test_a_layers_own_in_cleared_both_modes(self):
+        want = _truth()["p5"]["mpg_in_3_8"]["text"]
+        _, std, _ = sfm._saved_selection(self._SC_IN, 0, [0, 1], [[]])
+        _NODE_RUNS.append(1)
+        assert std == {"k1": want}, std
+
+    def test_a_qualified_link_groups_cleared_brush_both_modes(self,
+                                                              monkeypatch):
+        want = _truth()["p4"]["mpg_union"]["text"]
+        monkeypatch.setattr(tp, "_DF", sfm._auto())
+        spec = tp._spec(None, {"link": "g1 g2"},
+                        graphs=[("g1", [plot_for("scatter")], None,
+                                 {"if_expr": "foreign == 1", "in_expr": ""}),
+                                ("g2", [plot_for("scatter")], None,
+                                 {"if_expr": "price > 10000",
+                                  "in_expr": ""})],
+                        kpis=[tp._kpi(update="brush")])
+        _, std, _ = sfm._saved_selection(spec, 0, [0, 1], [[]])
+        _NODE_RUNS.append(1)
+        assert std == {"k1": want}, std
+
+    def test_a_by_panel_with_a_layer_qualifier_both_modes(self):
+        spec = tp._spec([plot_for("scatter", if_expr="price > 4500")], None,
+                        {"by": "foreign"}, kpis=[tp._kpi(update="brush")])
+        df = tp._DF
+        for fig, f in ((0, 0.0), (1, 1.0)):
+            rows = df[(df["foreign"] == f) & (df["price"] > 4500)]
+            want = float(rows["mpg"].mean())
+            _, std, _ = sfm._saved_selection(spec, fig, [0], [[]])
+            _NODE_RUNS.append(1)
+            assert abs(float(std["k1"]) - want) < 1e-4, (fig, std, want)
+
 
 def _view_rows(renderer, id_col):
     src = renderer.data_source
@@ -940,6 +1068,43 @@ def _scatter_rows(figs, id_col, labels):
 class TestAfterAMoveBothModesDrawTheSameRows:
     _LO = 4800.0
 
+    def _saved_rows(self, spec):
+        """The saved part of ``_both``: the observations each graph of
+        the saved page draws once its filter is moved to ``_LO``."""
+        r, _ = tp._standalone(spec)
+        labels = getattr(r, "_page_labels", None)
+        sess = js_runner.JsSession(r.filter_callbacks)
+        (w,), (cb,) = r.filter_widgets, r.filter_callbacks
+        sess.set(w, (self._LO, float(w.end)))
+        sess.run(cb)
+        _NODE_RUNS.append(1)
+        return _scatter_rows(list(r.figures.values()), dr._ROW_ID_COLUMN,
+                             labels)
+
+    def test_linked_by_with_a_layer_if(self):
+        spec = tp._spec([plot_for("scatter", if_expr="price > 4500")],
+                        {"link": "g1", "filter": _RANGE}, {"by": "foreign"})
+        df = tp._DF
+        oracle = [sorted(df.index[(df["foreign"] == f) & (df["price"] > 4500)
+                                  & (df["price"] >= self._LO)])
+                  for f in (0.0, 1.0)]
+        saved = self._saved_rows(spec)
+        assert saved == oracle, (saved, oracle)
+
+    def test_linked_graph_if_with_a_layer_if(self):
+        spec = tp._spec(None, {"link": "g1 g2", "filter": _RANGE},
+                        graphs=[("g1", [plot_for("scatter",
+                                                 if_expr="price > 4500")],
+                                 None, {"if_expr": "foreign == 1",
+                                        "in_expr": ""}),
+                                ("g2", [plot_for("scatter")])])
+        df = tp._DF
+        oracle = [sorted(df.index[(df["foreign"] == 1) & (df["price"] > 4500)
+                                  & (df["price"] >= self._LO)]),
+                  sorted(df.index[df["price"] >= self._LO])]
+        saved = self._saved_rows(spec)
+        assert saved == oracle, (saved, oracle)
+
     def _both(self, spec, oracle):
         r, _ = tp._standalone(spec)
         labels = getattr(r, "_page_labels", None)
@@ -961,7 +1126,31 @@ class TestAfterAMoveBothModesDrawTheSameRows:
 
 
 class TestTheJoinKeyFollowsThePagesRows:
-    pass
+    def test_sort_varlist_under_a_layer_if_both_modes(self):
+        """sort(price) through the rank column __dashs1, the layer on rows
+        4-6, whose ranks run backwards: the line joins rows 6, 5, 4.  The
+        saved order is read from the line's row ids (through
+        ``r._page_labels``) and from its y values, each sentinel mpg
+        naming its row."""
+        df = _sentinel_frame()
+        df["__dashs1"] = [1.0, 2.0, 3.0, 6.0, 5.0, 4.0, 7.0, 8.0, 9.0, 10.0]
+        p = dict(_p("line", qual="__dashq3"), sortvars="price")
+        spec = _sspec(plots=[p], bo={"sort_cols": {"price": "__dashs1"}})
+        r, _, _ = _saved(spec, df)
+        labels = getattr(r, "_page_labels", None)
+
+        def obs_of_mpg(vals):
+            return [int(df.index[df["mpg"] == float(v)][0]) for v in vals]
+
+        (fig,) = list(r.figures.values())
+        (line,) = [g for g in drawn_renderers(fig)
+                   if isinstance(g, GlyphRenderer)
+                   and type(g.glyph).__name__ == "Line"]
+        ids = list(line.data_source.data[dr._ROW_ID_COLUMN])
+        saved = [int(labels[int(v)]) if labels is not None else int(v)
+                 for v in ids]
+        assert saved == [5, 4, 3], saved
+        assert obs_of_mpg(line.data_source.data[line.glyph.y]) == saved
 
 
 # ===========================================================================
@@ -1041,7 +1230,73 @@ def _case(name):
 
 
 class TestTheServedIndexIsARank:
-    pass
+    @pytest.mark.parametrize("name,build,allowed", _CASES, ids=_IDS)
+    def test_no_index_label_outside_the_pages_ranks(self, name, build,
+                                                    allowed):
+        m = len(allowed)
+        _r, page, _ = _saved(build())
+        bad = _in_ranks(_index_values_page(page), m)
+        assert bad == [], (name, m, sorted(set(bad)))
+
+    @pytest.mark.parametrize("name", _NUMBERED)
+    def test_a_row_is_numbered_as_the_saved_page_numbers_it(self, name):
+        """Each drawn row's ``__dash_row__`` on the saved page is a rank,
+        and ``r._page_labels`` turns it into the observation's label."""
+        _n, build, _allowed = _case(name)
+        r, _, _ = _saved(build())
+        labels = getattr(r, "_page_labels", None)
+        assert labels is not None, "the saved page records no _page_labels"
+        saved = _scatter_pairs(list(r.figures.values()), dr._ROW_ID_COLUMN)
+        assert saved, "the saved page draws no scatter row"
+        df = _sentinel_frame()
+        for mpg, rank in saved.items():
+            obs = int(df.index[df["mpg"] == mpg][0])
+            assert int(labels[rank]) == obs, (mpg, rank, obs)
+
+    def test_a_linked_selection_names_the_same_observations_both_modes(self):
+        _n, build, allowed = _case("link q1 q2")
+        spec = build()
+        spec["kpis"] = [tp._kpi(update="brush")]
+        spec["build_options"]["registry"] += " k1"
+        m = len(allowed)
+        r, _, _ = _saved(spec)
+        assert list(r._dash_linked_source.data[dr._ROW_ID_COLUMN]) == \
+            list(range(m))
+        df = _sentinel_frame()
+        want_rows = [int(x) for x in r._page_labels[0:2]]
+        want = float(df["mpg"].iloc[want_rows].mean())
+        _NODE_RUNS.append(1)
+        _, std, _ = _sel_saved(spec, [0, 1])
+        assert abs(float(std["k1"].replace(",", "")) - want) < 1e-3, std
+
+    def test_a_brush_selection_names_its_observations_both_modes(self):
+        spec = tp._spec([plot_for("scatter", if_expr="price > 4500")],
+                        {"filter": _RANGE}, kpis=[tp._kpi(update="brush")])
+        r, _ = tp._standalone(spec)
+        (fig,) = r.figures.values()
+        (g,) = [x for x in drawn_renderers(fig) if isinstance(x, GlyphRenderer)]
+        pos = _drawn_positions(g)[:2]
+        _NODE_RUNS.append(1)
+        std_b, _, _ = sfm._saved_selection(spec, 0, pos, [])
+        assert std_b == {"k1": "23.5"}, std_b
+
+    def test_a_qualified_card_after_a_move_both_modes(self):
+        spec = _sspec(plots=[_p()], bo={"filter": _RANGE},
+                      kpis=[tp._kpi(update="filter", qual_col="__dashq3")],
+                      qual_col="__dashq1")
+        lo, hi = 5003.0, 5010.75
+        df = _sentinel_frame()
+        rows = df.iloc[sorted(Q3)]
+        rows = rows[(rows["price"] >= lo) & (rows["price"] <= hi)]
+        want = float(rows["mpg"].mean())
+        r, _, _ = _saved(spec)
+        sess = js_runner.JsSession(r.filter_callbacks)
+        (w,), (cb,) = r.filter_widgets, r.filter_callbacks
+        sess.set(w, (lo, hi))
+        sess.run(cb)
+        _NODE_RUNS.append(1)
+        std = sfm._cards(d.text for d in r.kpi_divs.values())
+        assert abs(float(std["k1"].replace(",", "")) - want) < 1e-3, std
 
 
 def _drawn_positions(g):
@@ -1124,7 +1379,18 @@ _COLOR_CASES = {
 
 
 class TestColorvarReadsTheLayersRows:
-    pass
+    @pytest.mark.parametrize("case", list(_COLOR_CASES))
+    def test_no_missing_key_both_modes(self, case):
+        spec = _COLOR_CASES[case]()
+        r, _, _ = _saved(spec)
+        sf = _factors([r._last_layout_root])
+        for fs in sf:
+            assert "__missing__" not in fs, (case, fs)
+        for lab in _legend_labels([r._last_layout_root]):
+            assert "(missing)" not in lab, (case, lab)
+        if case in ("string", "linked"):
+            want = ["sent-%02d" % (i + 1) for i in sorted(Q1)]
+            assert want in sf, (case, sf)
 
 
 def _auto_spec(plots, **kw):
@@ -1204,7 +1470,13 @@ class TestWholeDataRulesStillRead:
 
 
 class TestTheCsvContract:
-    pass
+    def test_csv_still_embeds_every_row_both_modes(self):
+        spec = _sspec(plots=[_p()], bo={"filter": _RANGE, "csv": "1"},
+                      qual_col="__dashq1")
+        r, page, _ = _saved(spec)
+        nums, strs = _page_values(page)
+        assert len(_excluded_hits(nums, strs, _sentinel_frame(), Q1)) > 0
+        assert _snapshot_rows(r)["snapshot"] == 10
 
 
 def _help():

@@ -156,6 +156,42 @@ class TestHoverShowsValueLabels:
                   if type(m).__name__ == "figure"][0]
         return saved, served
 
+    def _saved_fig(self, go, plots=None):
+        """The saved figure of ``_both``."""
+        spec = tp._spec(plots or [tp.plot_for("scatter")], None, go)
+        r, _ = tp._standalone(spec)
+        return list(r.figures.values())[0]
+
+    def test_hover_foreign_shows_domestic_and_foreign(self):
+        fig = self._saved_fig({"hover": "foreign"})
+        rows = _hover_rows(fig)[0]
+        assert "@{__dash_hover_foreign}" in [v for _k, v in rows], rows
+        src = fig.renderers[0].data_source
+        assert src.data["__dash_hover_foreign"][:2] == ["Domestic",
+                                                        "Foreign"]
+
+    def test_the_column_is_on_every_source_the_tooltip_attaches_to(self):
+        fig = self._saved_fig({"hover": "foreign"},
+                              [tp.plot_for("scatter"), tp.plot_for("bar")])
+        from bokeh.models import HoverTool
+        for t in [t for t in fig.tools if isinstance(t, HoverTool)]:
+            fields = [v for _k, v in t.tooltips]
+            if "@{__dash_hover_foreign}" not in fields:
+                continue
+            for r in t.renderers:
+                assert "__dash_hover_foreign" in r.data_source.data
+
+    def test_a_hostile_value_label_is_data(self, tmp_path):
+        bad = "<img src=x onerror=alert(1)>"
+        df, _vl, _n = _rep_frame()
+        vl = {"origin": {"0": bad, "1": "ok"}}
+        fig = _figures("saved", tmp_path, df, [_sc()], {"hover": "foreign"},
+                       value_labels=vl,
+                       label_names={"foreign": "origin"})[0]
+        fields = [v for rows in _hover_rows(fig) for _k, v in rows]
+        assert not [f for f in fields if "{safe}" in f]
+        assert bad in fig.renderers[0].data_source.data[
+            "__dash_hover_foreign"]
 
     def test_the_saved_snapshot_carries_the_column(self):
         spec = tp._spec([tp.plot_for("scatter")], None, {"hover": "foreign"})

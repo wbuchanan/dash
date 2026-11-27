@@ -518,11 +518,32 @@ class TestKpiTextIsNeverMarkupOrMaths:
         cfg = json.loads(r.filter_callbacks[0].args["kpi_config_json"])
         assert cfg and cfg[0][field] == _html.escape(payload), cfg
 
+    def test_a_hostile_name_stays_inside_its_attribute(self, tmp_path):
+        """A hand-written spec's KPI name goes into the value div's id."""
+        name = 'k1"><img src=x onerror=5>'
+        r = _saved(tmp_path, _kpi_spec(name=name))
+        text = "\n".join(d.text for d in r.kpi_divs.values())
+        assert _tags(text) == {"div"}, text
+        # The name did reach the card -- in the value div's id, escaped --
+        # or the check above would be about a card that dropped it.
+        assert f'id="kpi_val_{_html.escape(name)}"' in text, text
+        cfg = json.loads(r.filter_callbacks[0].args["kpi_config_json"])
+        assert cfg[0]["name_html"] == _html.escape(name)
+
 
 class TestAKpiFormatCannotBuildAHugeCard:
     """dash.ado checks fmt() with `confirm numeric format'; a hand-edited
     spec is held by the renderer to Stata's own bounds (width 1 to 2,045,
     fewer decimals than the width).  Measured before WP-20: a fmt of
     %9.999999999f made a 1,000,000,001-character card."""
+
+    @pytest.mark.parametrize("fmt", ["%9.999999999f", "%2046.2f",
+                                     "%99999999999.1f", "%9.30fc"])
+    def test_both_modes_before_and_after_a_filter_moves(self, tmp_path, fmt):
+        r = _saved(tmp_path, _kpi_spec(fmt=fmt))
+        # The card is held to the bounds, not dropped: an empty kpi_divs
+        # made the all() below true.
+        assert r.kpi_divs, f"fmt({fmt}) left the saved page with no card"
+        assert all(len(d.text) < 5000 for d in r.kpi_divs.values())
 
 

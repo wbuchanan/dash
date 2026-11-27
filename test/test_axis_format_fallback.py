@@ -484,6 +484,20 @@ class TestAfterAMove:
 
     pass
 
+    def test_formatters_survive_a_move(self):
+        graphs = [_graph("g", [_sc("mpg", "weight"),
+                               _sc("price", "weight", yaxis="2")])]
+        spec = spec_of(graphs, filters="weight, type(range)",
+                       formats=_fmts())
+        # No script of the saved page writes an axis's formatter, so a
+        # filter move leaves each axis its writer.
+        saved = build("standalone", spec, df=_frame(), storage=_STORE)
+        for m in saved.models:
+            code = getattr(m, "code", None)
+            if isinstance(code, str) and not isinstance(
+                    m, CustomJSTickFormatter):
+                assert ".formatter" not in code, type(m).__name__
+
 
 class TestAdversarial:
 

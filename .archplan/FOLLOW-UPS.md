@@ -37,3 +37,7 @@ Things found on the way that are not part of a package and are not bugs in what 
 **Why it is not logged as a bug.**  No command was found that draws such a figure, so nothing dash does today is shown to be wrong.  The function decides whether a by() panel is hidden after a move.
 
 **What would settle it.**  Find or rule out a spec that puts one source in a figure both plain and through a filtered view; if one exists, log it in BUGS.md, test first, and look at the view before skipping a seen source.
+
+## 3. A release-tier test fails on the baseline (found 27nov2026, not diagnosed)
+
+`test/test_scheme_chrome.py::TestHostileChromeKeys::test_an_absurd_tick_length_is_bounded[1e308]` fails under `/opt/homebrew/bin/python3.14`: it expects the tick length bounded to 5.33 and gets 0.0.  It fails the same way on `965e20a2`, before any architecture work, so nothing in this work caused it.  The Python release tier is run only at a release, which is why it went unseen.  Not diagnosed: whether dash is wrong for this value, or the test's expectation is.  It needs a BUGS.md entry and a ruling once diagnosed.

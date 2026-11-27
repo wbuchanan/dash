@@ -40,6 +40,7 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
 from js_runner import JsSession, mask_parity  # noqa: E402
+from test_display_format_sites import _saved_mask  # noqa: E402
 import test_filter_exclude as tfe  # noqa: E402
 import test_mode_parity as tp  # noqa: E402
 from test_adversarial_matrix import _write_inputs  # noqa: E402
@@ -203,6 +204,25 @@ class TestOneRule:
                   3.0, 4.0],
         })
 
+    def test_two_values_sharing_a_label_select_both(self):
+        # The saved page's dash_filter_mask, run under node: a value that
+        # shares its label with another selects both rows.
+        x = pd.DataFrame({"x": [1.2, 1.4, 2.0]})
+        groups = [[1.2, 1.4], [2.0]]
+        spec = {"varname": "x", "type": "dropdown", "sentinel": "__all__",
+                "numeric": True, "groups": groups}
+        js_mask = _saved_mask(x, [spec], [{"value": 1.2}])
+        assert js_mask == [True, True, False]
+
+        y = pd.DataFrame({
+            "y": [float(np.float32(0.1)), 0.1000000015, 0.5]})
+        ygroups = [[float(np.float32(0.1)), 0.1000000015], [0.5]]
+        yspec = {"varname": "y", "type": "dropdown", "sentinel": "__all__",
+                 "numeric": True, "groups": ygroups}
+        js_mask = _saved_mask(y, [yspec],
+                              [{"value": float(np.float32(0.1))}])
+        assert js_mask == [True, True, False]
+
 
 # ---------------------------------------------------------------------------
 # Both render modes select the same rows
@@ -240,3 +260,51 @@ class TestColorvarStrings:
         (rend,) = cb.colour_renderers(r._last_layout_root)
         binned = cb.colour_values(rend)
         assert set(binned) == {None, "a", "nan"}
+
+
+# ---- the saved page's half of the tests of both formats ----------------------
+#
+# Each test below is the saved-page half of the test of the same name in
+# test_dropdown_values_served.py, which checks both formats in one body and is
+# not collected while the served application is suspended.
+
+
+class TestBothModes:
+
+    def _spec_and_data(self, tmp_path):
+        df = pd.DataFrame({
+            "y": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0],
+            "s": ["01", "nan", "", "01", "01", "nan"],
+            "x": [5e-05, 1e21, 1.0, 5e-05, 2.0, 1e21],
+        })
+        spec = make_spec(
+            [{"type": "scatter", "yvar": "y", "xvar": "y", "options": {}}],
+            filters=[{"varname": "s", "type": "dropdown"},
+                    {"varname": "x", "type": "dropdown"}])
+        sp, dp = _write_inputs(tmp_path, spec, df)
+        data = json.load(open(dp))
+        data["StataJSON"]["variableIsString"]["s"] = True
+        data["StataJSON"]["variableTypeIsString"]["s"] = True
+        with open(dp, "w") as fh:
+            json.dump(data, fh)
+        return sp, dp
+
+    def test_both_modes_select_the_same_rows(self, tmp_path):
+        sp, dp = self._spec_and_data(tmp_path)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            r = dr.DashRenderer(sp, dp)
+            render_models(r)
+        [w_s, w_x] = r.filter_widgets
+        cb_of = dict(zip(r.filter_widgets, r.filter_callbacks))
+        [gsrc] = list(r.sources.values())
+
+        cases = [(w_s, "01", 3), (w_s, "nan", 2), (w_s, "", 1),
+                 (w_x, 5e-05, 2), (w_x, 1e21, 2)]
+        for w, val, n in cases:
+            other = w_x if w is w_s else w_s
+            other.value = other._dash_sentinel
+            sess = JsSession(r.filter_callbacks)
+            sess.set(w, val)
+            sess.run(cb_of[w])
+            assert sess.rows(gsrc) == n, (val, sess.rows(gsrc))

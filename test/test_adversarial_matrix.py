@@ -230,7 +230,7 @@ SURFACES = {
         ],
         "exhaustion": [
             _M + "TestIfQualifierExhaustion::test_a_run_of_negations_is_skipped_not_raised",
-            _M + "TestIfQualifierExhaustion::test_the_served_app_has_the_same_bound",
+            "test/test_adversarial_matrix_served.py::TestIfQualifierExhaustion::test_the_served_app_has_the_same_bound",
             "test_adversarial.cscript:P20-20",
             "test_json_escaping.cscript:JSE-18",
             "test_json_escaping.cscript:JSE-36",
@@ -239,7 +239,7 @@ SURFACES = {
             # bounded time.
             "test_json_escaping.cscript:JSE-49",
             # The logic reader is one pass, bounded in both modes (T3r).
-            _LOGIC + "test_a_qualifier_past_the_bound_is_refused_in_bounded_time",
+            "test/test_qualifier_logic_served.py::TestAdversarialLogicalOperators::test_a_qualifier_past_the_bound_is_refused_in_bounded_time",
             _LOGIC + "test_a_long_operand_under_many_operators_costs_linear_memory",
             _LOGIC + "test_a_long_name_is_read_in_linear_time",
             _LOGIC + "test_redundant_parentheses_cost_nothing",
@@ -512,7 +512,7 @@ SURFACES = {
         "injection": [
             "test_theme_escaping.cscript:THM-05",
             "test/test_security_surface.py::TestAColourMustBeAColour::test_a_scheme_cannot_break_out_of_its_css_rule",
-            _M + "TestSchemeIncludes::test_scheme_values_reach_the_served_app_only_as_data",
+            "test/test_adversarial_matrix_served.py::TestSchemeIncludes::test_scheme_values_reach_the_served_app_only_as_data",
             "test_adversarial.cscript:P20-11",
         ],
         "exhaustion": [
@@ -605,7 +605,7 @@ SURFACES = {
             "test/test_axis_options.py::TestDashboardTitleEscaping::test_a_script_tag_is_still_escaped",
             "test/test_html_output.py::TestBuildSubtitleInHtml::test_build_subtitle_escaped",
             "test_path_validation.cscript:PV-12",
-            _BS + "test_injection_no_spec_text_reaches_the_document",
+            "test/test_served_bs_layout_served.py::TestAdversarialServedBs::test_injection_no_spec_text_reaches_the_document",
             "test/test_help_claims_3_served.py::TestAdversarialFilterText::test_injection_a_label_cannot_exclude_a_graph",
             "test/test_help_claims_3.py::TestAnApostropheInALabelLeavesExcludeAlone::test_saved",
             "test/test_help_claims_3_served.py::TestAnApostropheInALabelLeavesExcludeAlone::test_served",
@@ -629,7 +629,7 @@ SURFACES = {
             "test_adversarial.cscript:P19-13",
             "test_resource_limits.cscript:RL-09",
             "test_resource_limits.cscript:RL-10",
-            _BS + "test_exhaustion_repeats_cannot_grow_the_served_grid",
+            "test/test_served_bs_layout_served.py::TestAdversarialServedBs::test_exhaustion_repeats_cannot_grow_the_served_grid",
             "test/test_help_claims_3.py::TestAdversarialFilterText::test_exhaustion_a_huge_label_is_read_in_linear_time",
         ],
     },
@@ -789,30 +789,30 @@ SURFACES = {
     # The served app's GET /health.
     "served_health_endpoint": {
         "bypass": [
-            _M + "TestHealthEndpoint::test_a_rotating_forged_header_does_not_escape_the_limit",
+            "test/test_adversarial_matrix_served.py::TestHealthEndpoint::test_a_rotating_forged_header_does_not_escape_the_limit",
             "test/test_server_rate_limit.py::TestSpoofingDoesNotCreateNewBuckets::test_many_spoofed_values_share_one_bucket",
         ],
         "injection": [
-            _M + "TestHealthEndpoint::test_the_response_reflects_nothing_from_the_request",
+            "test/test_adversarial_matrix_served.py::TestHealthEndpoint::test_the_response_reflects_nothing_from_the_request",
         ],
         "exhaustion": [
             "test/test_server_rate_limit.py::TestHealthAndSessionsHaveSeparateBudgets::test_spending_health_does_not_refuse_sessions",
-            _M + "TestHealthEndpoint::test_trusted_rotating_keys_share_the_first_contact_budget",
+            "test/test_adversarial_matrix_served.py::TestHealthEndpoint::test_trusted_rotating_keys_share_the_first_contact_budget",
         ],
     },
     # Opening a session: the websocket Origin, X-Forwarded-For, the limiter.
     "served_session_creation": {
         "bypass": [
-            _M + "TestSessionOrigin::test_a_foreign_origin_is_refused",
+            "test/test_adversarial_matrix_served.py::TestSessionOrigin::test_a_foreign_origin_is_refused",
             "test/test_server_rate_limit.py::TestTheHeaderIsNotTrustedByDefault::test_the_header_is_ignored",
             # WP-25 (24sep2026): under a Bokeh that admits a host which
             # only begins with an allowed one (3.8, which Stata's Python
             # ships), the origin is still refused.
-            _M + "TestSessionOriginUnderALenientBokeh::test_a_host_that_begins_with_an_allowed_one_is_refused",
+            "test/test_adversarial_matrix_served.py::TestSessionOriginUnderALenientBokeh::test_a_host_that_begins_with_an_allowed_one_is_refused",
         ],
         "injection": [
             "test/test_server_rate_limit.py::TestAForwardedTokenIsOneBoundedKeyPerAddress::test_a_control_character_is_not_a_key",
-            _M + "TestSessionOrigin::test_the_refusal_page_carries_no_request_data",
+            "test/test_adversarial_matrix_served.py::TestSessionOrigin::test_the_refusal_page_carries_no_request_data",
         ],
         "exhaustion": [
             "test/test_server_rate_limit.py::TestTheForwardedKeyCycleIsHeldToTheNominalRate::test_trusted_the_cycle_gets_at_most_the_nominal_rate",
@@ -823,9 +823,9 @@ SURFACES = {
     # Widget model changes a browser client sends: filter values, selections.
     "served_widget_model_changes": {
         "bypass": [
-            _M + "TestWidgetValuesFromTheClient::test_a_select_value_outside_its_options_raises_nothing",
-            _M + "TestWidgetValuesFromTheClient::test_a_range_of_nan_or_inf_raises_nothing",
-            _M + "TestWidgetValuesFromTheClient::test_out_of_range_selection_indices_are_dropped",
+            "test/test_adversarial_matrix_served.py::TestWidgetValuesFromTheClient::test_a_select_value_outside_its_options_raises_nothing",
+            "test/test_adversarial_matrix_served.py::TestWidgetValuesFromTheClient::test_a_range_of_nan_or_inf_raises_nothing",
+            "test/test_adversarial_matrix_served.py::TestWidgetValuesFromTheClient::test_out_of_range_selection_indices_are_dropped",
             "test/test_filter_exclude_served.py::TestTheServedAppLeavesAnExcludedGraphAlone::test_whatever_order_the_graphs_came_in",
             "test/test_served_linked_views.py::TestEachServedViewShowsItsOwnRows::test_after_one_move",
             # T5 (24sep2026): no widget value widens a layer's own
@@ -836,7 +836,7 @@ SURFACES = {
             "test/test_served_dates_served.py::TestHostileDateFilterValues::test_an_unreadable_bound_restricts_to_nothing_drawn",
         ],
         "injection": [
-            _M + "TestWidgetValuesFromTheClient::test_a_value_is_never_evaluated_or_reflected",
+            "test/test_adversarial_matrix_served.py::TestWidgetValuesFromTheClient::test_a_value_is_never_evaluated_or_reflected",
             "test/test_served_filter_move_served.py::TestAdversarialFilterMoves::test_a_value_is_data_not_a_qualifier",
         ],
         "exhaustion": [
@@ -851,14 +851,14 @@ SURFACES = {
         "bypass": [
             "test/test_server_rate_limit.py::TestTheLauncherFlags::test_each_new_flag_refuses_a_value_outside_1_to_1000000",
             "test/test_server_rate_limit.py::TestTheLauncherFlags::test_the_value_check_names_the_range",
-            _M + "TestServedCliFlags::test_a_limit_that_is_not_ascii_digits_is_refused",
+            "test/test_adversarial_matrix_served.py::TestServedCliFlags::test_a_limit_that_is_not_ascii_digits_is_refused",
         ],
         "injection": [
-            _M + "TestServedCliFlags::test_flag_values_are_carried_as_data",
+            "test/test_adversarial_matrix_served.py::TestServedCliFlags::test_flag_values_are_carried_as_data",
             "test/test_security_surface_served.py::TestServeBindsLoopbackByDefault::test_the_generated_app_binds_loopback_by_default",
         ],
         "exhaustion": [
-            _M + "TestServedCliFlags::test_a_five_thousand_digit_limit_is_refused_quickly",
+            "test/test_adversarial_matrix_served.py::TestServedCliFlags::test_a_five_thousand_digit_limit_is_refused_quickly",
             "test/test_render_cli_port.py::TestPortReachesTheGeneratedApp::test_an_out_of_range_port_is_refused_not_embedded",
         ],
     },
@@ -1840,6 +1840,18 @@ class TestLayoutGridBound:
         else:
             assert rows * cols == cells
 
+    def test_both_modes_are_bounded(self, tmp_path):
+        spec = _two_graph_spec("99999 99999")
+        sp, dp = _write_inputs(tmp_path, spec)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            saved = dr.DashRenderer(sp, dp)
+            t0 = time.monotonic()
+            html = saved.render()
+        assert time.monotonic() - t0 < 30
+        assert "<html" in html.lower()
+        assert saved.master_spec["build_options"]["layout"] == "auto"
+
 
 class TestALayoutThatCannotBeReadIsReported:
     """layout() was accepted or dropped in silence.  Measured at f2ecdd4 in
@@ -1942,6 +1954,25 @@ class TestALayoutThatCannotBeReadIsReported:
         got, problem = dr._dash_bs_layout_check(
             "bs: g1=12 g9", "bs: g1=12 g9", {"g1"}, "x")
         assert got == "bs: g1=12 g9" and "g9 is not a registered" in problem
+
+    @pytest.mark.parametrize("layout,spec_of,cells", [
+        ("2 0", _two_graph_spec, [(0, 0, "mpg"), (1, 0, "price")]),
+        ("0 3", _three_graph_spec,
+         [(0, 0, "mpg"), (0, 1, "price"), (0, 2, "foreign")]),
+    ])
+    def test_a_zero_in_a_grid_is_one_in_both_modes(self, layout, spec_of,
+                                                   cells, tmp_path):
+        """layout(R C) with a zero in it, as the saved page draws it.
+
+        dash.ado refuses both (its grid form wants each number at least 1),
+        so they reach the renderer only in a spec that did not come through
+        it.  ``_dash_grid_dims`` reads each 0 as 1: layout(2 0) is 2 x 1 and
+        layout(0 3) is 1 x 3.  layout(0 2) could not tell a reading that
+        ignored the zero from the automatic grid: the automatic grid of two
+        graphs is 1 x 2.  The saved page's embedded document is read."""
+        spec = spec_of(layout)
+        page, _msgs = _render(tmp_path, spec)
+        assert _grid_cells(_page_document(page)) == cells
 
 
 class TestARepeatedLayoutNameIsPlacedOnce:

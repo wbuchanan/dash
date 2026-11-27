@@ -291,6 +291,35 @@ class TestServedDocumentsFitInChrome:
     in a browser window of that width."""
 
 
+@pytest.mark.release  # headless Chrome (WP-30 D)
+class TestTheServedBsGridReflowsAsTheSavedOne:
+    """The saved page's half of the two-format measurement in
+    test_responsive_layout_served.py (WP-28 E14): between 768 and 991 px a
+    layout(bs) grid's KPI cells take half rows, four across at 1440 and
+    one per line at 375, each at AC-10.4's floor (>= 130 px tall from 768,
+    >= 120 below it; a floor, min-height, not a fixed height)."""
+
+    @pytest.mark.parametrize("name", ["bs_cards", "bs_facet"])
+    def test_cards_and_canvases_agree(self, name):
+        chrome = _chrome()
+        saved = rp.measure_many(_saved_page(FAMILIES[name]), WIDTHS, chrome)
+        for w in WIDTHS:
+            s = saved[w]
+            s_widths = sorted(c[0] for c in s["cells"])
+            assert len(s_widths) == s["kpis"]
+            for cw, ch, cls in s["cells"]:
+                frac = cw / w
+                if w == 1440:
+                    assert frac < 0.30, (w, cw)
+                elif w == 768:
+                    assert 0.40 <= frac <= 0.60, (w, cw)
+                else:
+                    assert frac > 0.90, (w, cw)
+                min_h = 130 if w >= 768 else 120
+                assert ch >= min_h, (w, ch)
+                assert cls == "db-cell-h-sm", (w, cls)
+
+
 class TestTheProbe:
     """The measurement itself: an overflowing page is reported as one."""
 
@@ -319,6 +348,23 @@ class TestTheProbe:
         assert "DASHPROBE" in rp.with_probe("<p>no body</p>")
         # A page with no policy gains the probe and nothing else.
         assert out == "<html><body>x" + rp.PROBE_JS + "</body></html>"
+
+    def test_with_probe_admits_itself_under_both_policies(self):
+        """WP-30 P1.29: a saved page runs only the scripts its policy names
+        by hash; the probe is admitted on the page copy under test, and
+        nothing else changes.  (The served page's nonce is checked in
+        test_responsive_layout_served.py.)"""
+        import base64
+        import hashlib
+        body = rp.PROBE_JS.split(">", 1)[1].rsplit("</script>", 1)[0]
+        digest = base64.b64encode(hashlib.sha256(
+            body.encode("utf-8")).digest()).decode("ascii")
+        saved = ("<html><head>" + dr._dash_saved_head([])
+                 + "</head><body>x</body></html>")
+        out = rp.with_probe(saved)
+        assert ("script-src 'sha256-%s' 'unsafe-eval'" % digest) in out
+        assert out.replace("'sha256-%s' " % digest, "", 1) == \
+            saved.replace("</body>", rp.PROBE_JS + "</body>")
 
 
     def test_find_chrome_honours_only_an_executable(self, monkeypatch,

@@ -631,6 +631,23 @@ class TestSharingStaysInOneGraph:
 
 
 # ---------------------------------------------------------------------------
+class TestTheNoteReachesTheUser:
+    _GO = {"by": "foreign, rescale", "yscale": "range(0)",
+           "xscale": "range(0)"}
+
+    def test_one_note_per_letter_in_both_modes(self):
+        """The saved page's half (the served application's is in
+        test_by_scales_served.py)."""
+        _f, msgs = _draw("saved", _spec(SC, self._GO))
+        got = sorted(m for m in msgs if "is not applied" in m)
+        assert len(got) == 2
+        for go in ({"yscale": "range(0)"},
+                   {"by": "foreign, rescale"}):
+            _f, msgs = _draw("saved", _spec(SC, go))
+            assert not [m for m in msgs if "is not applied" in m]
+
+
+# ---------------------------------------------------------------------------
 class TestTheHelpers:
     def _figs(self, go, which="auto"):
         figs, _ = _draw("saved", _spec(SC, go), which)

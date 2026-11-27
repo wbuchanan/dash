@@ -474,6 +474,82 @@ _SELECTIONS = [
 ]
 
 
+class TestTheTotalPanelAfterAMove:
+    """by(foreign, total), observation 10's foreign missing, a price range
+    of 4500-11385.  Stata, 24sep2026: ``twoway scatter mpg weight if price
+    >= 4500 & price <= 11385, by(foreign, total)`` leaves sersets of 2, 3
+    and 5 observations -- the Total panel never holds the missing value
+    (``count if ... & !missing(foreign)`` is 5, without it 6) -- and
+    ``regress mpg weight`` on those 5 gives 29.5622 at weight 1800 and
+    13.1101 at 4080.  The saved page's half: the page of the rows the
+    range keeps (the served application's move is in
+    test_served_filter_move_served.py)."""
+
+    @pytest.fixture(autouse=True)
+    def _with_a_missing_group(self, monkeypatch):
+        monkeypatch.setattr(tp, "_DF", _missing_foreign())
+
+    @staticmethod
+    def _spec(ptype):
+        return tp._spec([plot_for(ptype)], {"filter": _RANGE},
+                        {"by": "foreign, total"})
+
+    @staticmethod
+    def _saved(spec):
+        std, _ = tp._saved_with_qualifier(
+            spec, "price >= 4500 & price <= 11385")
+        return std
+
+    def test_each_panels_scatter_holds_statas_rows(self):
+        profs = self._saved(self._spec("scatter"))
+        rows = [p["glyphs"][0]["rows"] for p in profs]
+        assert rows == [2, 3, 5], rows
+
+    def test_the_total_panels_fit_is_statas(self):
+        profs = self._saved(self._spec("lfit"))
+        c = profs[2]["glyphs"][0]["coords"]
+        ends = ((c["x"][1][0], c["x"][1][-1]),
+                (c["y"][1][0], c["y"][1][-1]))
+        assert ends == ((1800.0, 4080.0), (29.5622, 13.1101)), ends
+
+
+@pytest.mark.parametrize("name,spec,figure,rows,move,stata", _SELECTIONS,
+                         ids=[s[0] for s in _SELECTIONS])
+class TestASelectionAfterAMove:
+    """Brush, then move a filter: the saved page's selection is cleared
+    and its card reads Stata's number (the served application's half is in
+    test_served_filter_move_served.py)."""
+
+    def test_the_card_is_the_saved_pages_and_statas(self, name, spec, figure,
+                                                    rows, move, stata):
+        _, std_after, _ = _saved_selection(spec, figure, rows, ["move"],
+                                           move)
+        assert std_after == {"k1": stata}, (name, std_after)
+
+    def test_the_selection_is_cleared(self, name, spec, figure, rows, move,
+                                      stata):
+        """A selection names positions, and the move put other rows there:
+        kept, it lights up observations nobody brushed."""
+        _, _, std_sel = _saved_selection(spec, figure, rows, ["move"], move)
+        assert std_sel == [], (name, std_sel)
+
+
+class TestAClearedBrushCountsTheGraphsRows:
+    """No move: brush, then clear.  The saved page's brush script counts
+    its brushed source whole when nothing is selected -- the graph's rows.
+    A graph ``if foreign == 1``: Stata's ``summarize mpg if foreign == 1``
+    is 23.4, and of all ten 21.5."""
+
+    _SPEC = tp._spec([_sc()], kpis=[tp._kpi(update="brush")],
+                     if_expr="foreign == 1")
+
+    def test_both_modes_read_the_graphs_rows(self):
+        """The saved page's half (the served application's is in
+        test_served_filter_move_served.py)."""
+        _, std, _ = _saved_selection(self._SPEC, 0, [0, 1], [[]])
+        assert std == {"k1": "23.4"}, std
+
+
 # ===========================================================================
 # 5. Adversarial (CLAUDE.md rule 18): served_widget_model_changes
 # ===========================================================================

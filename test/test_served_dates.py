@@ -117,10 +117,71 @@ _SCATTER = [{"type": "scatter", "yvar": "close", "xvar": "date",
 # 1. The served figure: a date axis, date coordinates, a date tooltip
 # ===========================================================================
 
+class TestTheServedFigureReadsTheDateAsTheSavedOne:
+    """The saved page's half of the two-format tests (the served half is
+    in test_served_dates_served.py)."""
+
+    def test_the_x_axis_is_a_date_axis(self, tmp_path):
+        """The BUGS.md case: LinearAxis served, DatetimeAxis saved."""
+        r, _w = _saved(tmp_path, _spec(_LINE), _frame())
+        assert any(isinstance(a, DatetimeAxis) for a in r.figures["g1"].xaxis)
+
+    def test_the_tooltip_writes_the_date(self, tmp_path):
+        r, _w = _saved(tmp_path, _spec(_LINE), _frame())
+        # GAPS2 E3/G6, WP-28 S12: a Stata-format hover, not {%F}.
+        assert any(("date", "@{date}{custom}") in t
+                   for t in _hover_tooltips(r.figures["g1"]))
+
+    def test_xscale_log_on_a_date_axis_draws_a_log_axis(self, tmp_path):
+        # Flipped (WP-44 AX-18): the note and the date axis were wrong
+        # because twoway draws a log scale with date labels there.
+        from bokeh.models import LogAxis
+        spec = _spec(_LINE, graph_options={"xscale": "log"})
+        _r, sw = _saved(tmp_path, spec, _frame())
+        assert not [m for m in sw if "meaningless" in m]
+        assert any(isinstance(a, LogAxis) for a in _r.figures["g1"].xaxis)
+
+    @pytest.mark.parametrize("ptype", _COMPUTED)
+    def test_every_layer_is_drawn_where_the_saved_one_is(self, tmp_path,
+                                                         ptype):
+        """Every plot type that reads a date column: the x extents are in
+        milliseconds on the date axis."""
+        opts = ({"mlabel": "date"} if ptype in ("rscatter", "pcscatter")
+                else {})
+        spec = _spec([_plot_for(ptype, opts)])
+        r, _w = _saved(tmp_path, spec, _spread_frame())
+        saved = sorted(_x_extents(r.figures["g1"]))
+        # Flipped (WP-44 AX-18): a lone lfit or kdensity is drawn at Stata's
+        # day numbers on a numeric axis, as twoway labels it.
+        lo, hi = _bounds_for(ptype)
+        assert saved and all(lo <= e[2] and e[3] <= hi for e in saved)
+
+    def test_a_hover_date_on_a_numeric_axis(self, tmp_path):
+        spec = _spec([{"type": "scatter", "yvar": "close", "xvar": "close",
+                       "options": {}}], graph_options={"hover": "date"})
+        r, _w = _saved(tmp_path, spec, _frame())
+        # GAPS2 E3/G6, WP-28 S12: a Stata-format hover, not {%F}.
+        assert any(("date", "@{date}{custom}") in t
+                   for t in _hover_tooltips(r.figures["g1"]))
+
+    def test_a_date_past_statas_range_is_one_missing_point(self, tmp_path):
+        """Alone, counted once."""
+        df = _frame(_DATES[:4] + [_PAST])
+        _r, sw = _saved(tmp_path, _spec(_SCATTER), df)
+        assert len(_outside(sw)) == 1
+
 
 # ===========================================================================
 # 2. KPI cards
 # ===========================================================================
+
+class TestTheServedKpiReadsTheDate:
+
+    def test_a_sum_of_dates_is_named_as_the_saved_page_names_it(
+            self, tmp_path):
+        kpis = [_kpi("k1", "sum")]
+        _r, sw = _saved(tmp_path, _spec(_LINE, kpis=kpis), _frame())
+        assert [m for m in sw if "adds up dates" in m]
 
 
 # ===========================================================================
@@ -196,6 +257,12 @@ def _both(tmp_path, spec, df):
     return [("saved", r.figures["g1"], sw), ("served", _served_fig(doc), vw)]
 
 
+def _saved_only(tmp_path, spec, df):
+    """The saved page's row of ``_both``."""
+    r, sw = _saved(tmp_path, spec, df)
+    return [("saved", r.figures["g1"], sw)]
+
+
 def _kind_frame(kind, value):
     step = _DAY if kind == "tc" else 1.0
     return _frame([value - step, value, value + step])
@@ -207,6 +274,119 @@ def _spans(fig, dim):
 
 
 class TestANumberOnADateAxisIsAStataDate:
+
+    def test_xline_on_a_td_axis_is_drawn_at_04jan2001(self, tmp_path):
+        """The BUGS.md case: xline(14979) was 1970-01-01 00:00:14.979."""
+        spec = _spec(_LINE, graph_options={"xline": "14979"})
+        for mode, fig, _w in _saved_only(tmp_path, spec, _frame()):
+            assert _spans(fig, "height") == [_JAN4_2001], mode
+
+    @pytest.mark.parametrize("kind,value,ms", _KIND_POINTS)
+    def test_xline_in_every_unit(self, tmp_path, kind, value, ms):
+        spec = _spec(_LINE, formats={"date": "%" + kind},
+                     graph_options={"xline": repr(value)})
+        for mode, fig, _w in _saved_only(tmp_path, spec,
+                                         _kind_frame(kind, value)):
+            assert _spans(fig, "height") == [ms], (mode, kind)
+
+    @pytest.mark.parametrize("kind,value,ms", _KIND_POINTS)
+    def test_xscale_range_in_every_unit(self, tmp_path, kind, value, ms):
+        spec = _spec(_LINE, formats={"date": "%" + kind},
+                     graph_options={"xscale": f"range({value!r} {value!r})"})
+        # WP-28 B2: range() widens only; the data run one period either
+        # side of it, so the axis spans them, padded (this pinned the
+        # degenerate (ms, ms)).
+        for mode, fig, _w in _saved_only(tmp_path, spec,
+                                         _kind_frame(kind, value)):
+            assert isinstance(fig.x_range, Range1d), mode
+            assert fig.x_range.start < ms < fig.x_range.end, mode
+
+    def test_xscale_range_on_a_td_axis(self, tmp_path):
+        """xscale(range(14977 14980)): 02jan2001 and 05jan2001 are dates,
+        read in the variable's unit; range() widens only (WP-28 B2), so
+        the axis spans the data's 02jan2001 to 31dec9999."""
+        spec = _spec(_LINE, graph_options={"xscale": "range(14977 14980)"})
+        for mode, fig, _w in _saved_only(tmp_path, spec, _frame()):
+            # The hull the padded Range1d was drawn from (WP-28 B2): the
+            # data's 9999-12-31 widens it far past 05jan2001.
+            lo, hi = dr._dash_range_hull(fig.x_range)
+            assert lo == pytest.approx(_MS[0], abs=1), mode
+            assert hi == pytest.approx(_MS[4], abs=1), mode
+
+    def test_one_range_value_inside_the_data_changes_nothing(self,
+                                                              tmp_path):
+        """Was test_one_range_bound_keeps_the_datas_other, which pinned the
+        axis's start at 04jan2001: range() never narrows (WP-28 B2), and
+        14979 is the third of the four dates, so the axis spans the data
+        (02jan2001 to 05jan2001), padded, and is not narrowed to it."""
+        spec = _spec(_LINE, graph_options={"xscale": "range(14979 .)"})
+        df = _frame(_DATES[:4])
+        for mode, fig, _w in _saved_only(tmp_path, spec, df):
+            assert isinstance(fig.x_range, Range1d), mode
+            lo, hi = dr._dash_range_hull(fig.x_range)
+            assert lo == pytest.approx(_MS[0], abs=1), mode
+            assert hi == pytest.approx(_MS[3], abs=1), mode
+            assert fig.x_range.start < _JAN4_2001, mode
+
+    def test_xlabel_numbers_tick_at_their_dates(self, tmp_path):
+        """xlabel(14977 14979): ticks at 02jan2001 and 04jan2001, written
+        as dates."""
+        spec = _spec(_LINE, graph_options={"xlabel": "14977 14979"})
+        for mode, fig, _w in _saved_only(tmp_path, spec, _frame()):
+            (ax,) = fig.xaxis
+            assert isinstance(ax.ticker, FixedTicker), mode
+            assert list(ax.ticker.ticks) == [_MS[0], _MS[2]], mode
+            assert isinstance(ax, DatetimeAxis), mode
+
+    def test_xlabel_text_labels_are_keyed_by_their_dates(self, tmp_path):
+        spec = _spec(_LINE, graph_options={
+            "xlabel": '14977 "start" 14979 "mid"'})
+        for mode, fig, _w in _saved_only(tmp_path, spec, _frame()):
+            (ax,) = fig.xaxis
+            assert list(ax.ticker.ticks) == [_MS[0], _MS[2]], mode
+            assert dict(ax.major_label_overrides) == {
+                _MS[0]: "start", _MS[2]: "mid"}, mode
+            assert json.loads(ax.formatter.args["labels"]) == {
+                str(_MS[0]): "start", str(_MS[2]): "mid"}, mode
+
+    def test_xtick_positions_are_dates(self, tmp_path):
+        spec = _spec(_LINE, graph_options={"xtick": "14978"})
+        for mode, fig, _w in _saved_only(tmp_path, spec, _frame()):
+            (ax,) = fig.xaxis
+            assert list(ax.ticker.args["extra"]) == [_MS[1]], mode
+
+    @pytest.mark.parametrize("kind,value,ms", _KIND_POINTS)
+    def test_yline_on_a_date_y_axis(self, tmp_path, kind, value, ms):
+        plots = [{"type": "line", "yvar": "date", "xvar": "close",
+                  "options": {}}]
+        spec = _spec(plots, formats={"date": "%" + kind},
+                     graph_options={"yline": repr(value)})
+        for mode, fig, _w in _saved_only(tmp_path, spec,
+                                         _kind_frame(kind, value)):
+            assert _spans(fig, "width") == [ms], (mode, kind)
+
+    def test_a_numeric_axis_keeps_its_numbers(self, tmp_path):
+        """No date variable on the axis: xline(2) is at 2."""
+        spec = _spec([{"type": "line", "yvar": "date", "xvar": "close",
+                       "options": {}}],
+                     graph_options={"xline": "2", "xlabel": "1 3",
+                                    "xscale": "range(1 4)"})
+        for mode, fig, _w in _saved_only(tmp_path, spec, _frame()):
+            assert _spans(fig, "height") == [2.0], mode
+            assert list(fig.xaxis[0].ticker.ticks) == [1.0, 3.0], mode
+            # range() widens only (WP-28 B2): 1-4 inside close's 1-5.
+            assert dr._dash_range_hull(fig.x_range) == pytest.approx(
+                (1.0, 5.0)), mode
+
+    def test_a_number_past_statas_range_is_named_and_not_drawn(
+            self, tmp_path):
+        """`display %td 2936550' prints the number: no date to draw at.
+        Named once per option; the lines that are dates are drawn."""
+        spec = _spec(_LINE, graph_options={"xline": "2936550 14979 1e300"})
+        for mode, fig, w in _saved_only(tmp_path, spec, _frame()):
+            assert _spans(fig, "height") == [_JAN4_2001], mode
+            notes = [m for m in w if "xline(" in m and "not a date" in m]
+            assert len(notes) == 1, (mode, w)
 
 
     def test_a_thousand_positions_convert_at_once(self, tmp_path):

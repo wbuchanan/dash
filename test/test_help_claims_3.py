@@ -154,6 +154,21 @@ class TestAFilterGroupEndsOnlyOutsideItsText:
         assert dr._dash_filter_label("  `\"x\"'  ") == "x"
 
 
+class TestBothModesShowTheLabelAsWritten:
+    """The widget carries the label exactly, in both modes."""
+
+    RAW = ('foreign, type(dropdown) label("Origin; or not") || '
+           "price, type(range) label(Bob's cars) exclude(g2) || "
+           'rep, type(range) label("A || B")')
+
+    def test_the_widget_titles(self):
+        spec = tp._spec(build_options={"filter": self.RAW}, graphs=_graphs(2))
+        r, std_w = tp._standalone(spec)
+        want = ["Origin; or not", "Bob's cars", "A || B"]
+        assert [w.title for w in r.filter_widgets] == want
+        assert not [w for w in std_w if "filter" in w], std_w
+
+
 def _two_graphs(raw):
     """g1 and g2, scatter mpg weight, with the raw filter text *raw*."""
     return {"graphs": [tfe._graph("g1"), tfe._graph("g2")], "kpis": [],
@@ -199,6 +214,28 @@ class TestAdversarialFilterText:
         assert [g[0] for g in got] == ["foreign", "price"]
         assert got[0][3] == body.strip()
         assert took < 5.0, took
+
+    def test_injection_a_label_cannot_exclude_a_graph(self, tmp_path):
+        """exclude(g2) written inside the quoted label is text: a price move
+        filters g2."""
+        raw = 'price, type(range) label("a) exclude(g2) label(b")'
+        got, _ = _parse(raw)
+        assert got == [("price", "range", [], "a) exclude(g2) label(b")]
+        _, s_after, _, _ = tfe._saved(tmp_path, _two_graphs(raw),
+                                      (4000.0, 5000.0))
+        assert s_after == {"g1": 5, "g2": 5}
+
+
+class TestADropdownIsTheTypeWhenNoneIsGiven:
+    """filter(foreign) builds the dropdown, opening on All, in both modes."""
+
+    def test_both_modes(self):
+        spec = tp._spec(build_options={"filter": "foreign"}, graphs=_graphs(1))
+        r, _ = tp._standalone(spec)
+        for w in (r.filter_widgets,):
+            assert len(w) == 1 and isinstance(w[0], Select)
+            assert w[0].options[0] == ("__all__", "All")
+            assert w[0].value == "__all__"
 
 
 # ===========================================================================
@@ -368,6 +405,21 @@ class TestTheAutomaticGridIsOneRuleInBothModes:
         assert dr._dash_auto_grid_cols(2, {"a": _F(2.0)}) == 1
         assert dr._dash_auto_grid_cols(4, {"a": _F(None)}) == 2
 
+    @pytest.mark.parametrize("n", [2, 3, 4, 5, 7])
+    @pytest.mark.parametrize("shape,go", [
+        ("the scheme's", {}),
+        ("four times as wide", {"xsize": "12", "ysize": "3"}),
+        ("twice as wide", {"xsize": "8", "ysize": "4"}),
+    ])
+    def test_the_same_grid(self, n, shape, go):
+        spec = tp._spec(graphs=_graphs(n, **go))
+        r, _ = tp._standalone(spec)
+        base = math.ceil(math.sqrt(n))
+        cols = {"the scheme's": base, "four times as wide": 1,
+                "twice as wide": max(1, base - 1)}[shape]
+        want = (math.ceil(n / cols), cols)
+        assert _grid_shape(r._last_layout_root) == want, "saved"
+
 
 class TestTheSavedBootstrapGridReflows:
     """Below 768 pixels every cell takes the whole row; from 768 to 991 a
@@ -392,6 +444,112 @@ class TestTheSavedBootstrapGridReflows:
                            r'db-col-md-(\d+) db-col-lg-(\d+))', page)
         spans = [(int(lg), int(md)) for _c, md, lg in cells]
         assert spans == [(3, 6), (4, 6), (5, 5), (12, 12)]
+
+
+class TestItemsFillTheGridInRegistryOrder:
+    """Graphs and KPI cards alike, in both modes: k1 registered between g1
+    and g2 takes the second cell."""
+
+    def test_both_modes(self):
+        spec = tp._spec(graphs=_graphs(2), kpis=[tp._kpi("k1")],
+                        build_options={"registry": "g1 k1 g2"})
+        r, _ = tp._standalone(spec)
+        for root in (r._last_layout_root,):
+            [grid] = list(root.select({"type": GridPlot}))
+            order = sorted(grid.children, key=lambda t: (t[1], t[2]))
+            # Flipped (BUGS.md "A graph's canvas ended before its own x axis, x
+            # title and colour key labels"): a cell is the figure's graph
+            # region box, which holds the figure.
+            kinds = ["kpi" if isinstance(m, Div) else figure_in(m).title.text
+                     for m, _r, _c in order]
+            assert kinds == ["g1", "kpi", "g2"]
+
+
+class TestAnExplicitGridDrawsTheCellsItsItemsReach:
+    """layout(2 3): items fill it row by row; a cell no item reaches is
+    empty, and a row or column after the last item is not drawn.  gridplot()
+    leaves an empty cell out of the GridPlot, and with its rows unset and
+    its cols one track size for every column (_dash_reflow's
+    minmax(0, 1fr), TR-27.2) BokehJS sizes the CSS grid to the cells that
+    are there (CSSGridBoxView._update_layout: nrows, ncols = the largest
+    row and column + 1) -- so two items take one row of two columns."""
+
+    @pytest.mark.parametrize("n,cells", [
+        (2, {(0, 0), (0, 1)}),
+        (4, {(0, 0), (0, 1), (0, 2), (1, 0)}),
+    ])
+    def test_both_modes(self, n, cells):
+        spec = tp._spec(graphs=_graphs(n), build_options={"layout": "2 3"})
+        r, _ = tp._standalone(spec)
+        for root in (r._last_layout_root,):
+            [grid] = list(root.select({"type": GridPlot}))
+            assert {(rr, cc) for _m, rr, cc in grid.children} == cells
+            assert grid.rows is None and grid.cols == dr._DASH_BS_TRACK
+        # What the grid limit is for: dash lays out every one of the six
+        # cells, empty or not, before gridplot() leaves the empty ones out.
+        assert r._compute_grid(n, "2 3") == (2, 3)
+
+
+class TestAGridTooSmallForItsItemsGrowsRows:
+    """layout(1 2) given three graphs keeps two columns and adds a row."""
+
+    def test_both_modes(self):
+        spec = tp._spec(graphs=_graphs(3), build_options={"layout": "1 2"})
+        r, _ = tp._standalone(spec)
+        assert _grid_shape(r._last_layout_root) == (2, 2)
+
+
+class TestAnItemThePlacementDoesNotNameTakesAFreeCell:
+    """layout(g2:1,2) with g1, g2 and g3: g2 at row 1 column 2, g1 in the
+    first free cell, g3 in a row added for it."""
+
+    def test_both_modes(self):
+        spec = tp._spec(graphs=_graphs(3), build_options={"layout": "g2:1,2"})
+        r, _ = tp._standalone(spec)
+        for root in (r._last_layout_root,):
+            [grid] = list(root.select({"type": GridPlot}))
+            # Flipped (BUGS.md "A graph's canvas ended before its own x axis, x
+            # title and colour key labels"): a cell is the figure's graph
+            # region box, which holds the figure.
+            where = {figure_in(m).title.text: (rr, cc)
+                     for m, rr, cc in grid.children}
+            assert where == {"g2": (0, 1), "g1": (0, 0), "g3": (1, 0)}
+
+
+class TestTabsPastTheLimit:
+    """Fifty tabs are drawn; an item that only a later tab names is drawn
+    below the tabs, in both modes."""
+
+    TABS = " / ".join(["T%d: g1" % i for i in range(1, 51)]
+                      + ["T51: g2", "T52: g3"])
+
+    def test_both_modes(self):
+        spec = tp._spec(graphs=_graphs(3), build_options={"tabs": self.TABS})
+        r, std_w = tp._standalone(spec)
+        for root in (r._last_layout_root,):
+            [tabs] = list(root.select({"type": Tabs}))
+            assert len(tabs.tabs) == 50
+            inside = {f.title.text for f in tabs.select({"type": _FIGURE})}
+            everything = {f.title.text
+                          for f in root.select({"type": _FIGURE})}
+            assert inside == {"g1"} and everything - inside == {"g2", "g3"}
+        note = ("dash: tabs() has 52 tabs, more than the 50 a dashboard "
+                "draws; the first 50 are drawn. Set global dash_max_tabs to "
+                "draw more (at most 500).")
+        assert note in std_w
+
+
+class TestTabTitles:
+    """A title is used as written less the blanks around it; a group with
+    no colon is titled by its place; the first colon ends a title."""
+
+    def test_both_modes(self):
+        spec = tp._spec(graphs=_graphs(3), build_options={
+            "tabs": "  My  Tab :  g1 / g2 / A:B: g3"})
+        r, _ = tp._standalone(spec)
+        for root in (r._last_layout_root,):
+            [tabs] = list(root.select({"type": Tabs}))
+            assert [t.title for t in tabs.tabs] == ["My  Tab", "Tab 2", "A"]
 
 
 # ===========================================================================
@@ -421,6 +579,87 @@ def _linked(ptype):
     saved, served = _figures(r), _figures(doc)
     return (_draws_from_group(saved["g1"], saved["g2"]),
             _draws_from_group(served["g1"], served["g2"]))
+
+
+def _linked_saved(ptype):
+    """The saved page's half of ``_linked``."""
+    spec = tp._spec(graphs=[("g1", [plot_for("scatter")], {"title": "g1"}),
+                            ("g2", [plot_for(ptype)], {"title": "g2"})],
+                    build_options={"link": "g1 g2"})
+    r, _ = tp._standalone(spec)
+    saved = _figures(r)
+    return _draws_from_group(saved["g1"], saved["g2"])
+
+
+class TestASelectionReachesTheLayersThatDrawTheGroupsRows:
+    """A box or lasso selection is the group source's selection, so it
+    shows only on a layer drawn from that source."""
+
+    @pytest.mark.parametrize("ptype", ["scatter", "connected", "dot"])
+    def test_a_marker_layer_draws_the_group_source(self, ptype):
+        saved = _linked_saved(ptype)
+        assert any(saved), saved
+
+    def test_connected_draws_its_line_from_its_own(self):
+        saved = _linked_saved("connected")
+        assert sorted(saved) == [False, True]
+
+    @pytest.mark.parametrize("ptype", [
+        "line", "area", "bar", "spike", "dropline", "lfit", "qfitci",
+        "lowess", "fpfit", "mspline", "mband", "histogram", "kdensity",
+        "tsline", "rarea", "rcap", "rline", "rcapsym", "rscatter", "tsrline",
+        "pcspike", "pcscatter", "pccapsym",
+        # rbar since WP-27: drawn from a copy of its own rows, so the saved
+        # page's filter callback keeps a move's rows of it and recomputes
+        # the bars' width from them, as the served app draws it.
+        "rbar"])
+    def test_any_other_layer_draws_from_its_own(self, ptype):
+        saved = _linked_saved(ptype)
+        assert saved
+        assert not any(saved), saved
+
+    @pytest.mark.parametrize("ptype", ["rspike", "rconnected"])
+    def test_two_range_layers_draw_it_in_both_modes(self, ptype):
+        """WP-28 E14: a served rspike or rconnected in a link group now
+        draws the group's shared source (_dash_range_source), through a
+        view when qualified, exactly as the saved page's mapper does; it
+        used to build a private source every time."""
+        saved = _linked_saved(ptype)
+        assert any(saved), saved
+
+
+class TestAKpiNameInLinkHasNoEffect:
+    """link(k1 g1 g2) links g1 and g2 as link(g1 g2) does; link(k1 g1)
+    links nothing to g2."""
+
+    @pytest.mark.parametrize("link,shared", [
+        ("k1 g1 g2", True), ("g1 g2", True), ("k1 g1", False)])
+    def test_both_modes(self, link, shared):
+        spec = tp._spec(graphs=_graphs(2), kpis=[tp._kpi("k1")],
+                        build_options={"link": link})
+        r, _ = tp._standalone(spec)
+        for figs in (_figures(r),):
+            assert _draws_from_group(figs["g1"], figs["g2"]) == [shared]
+
+
+class TestLayoutBsGivesEachItemItsOwnToolbar:
+    def test_a_graph_s_toolbar_is_beside_it(self):
+        spec = tp._spec(graphs=_graphs(2), build_options={"layout": "bs"})
+        r, _ = tp._standalone(spec)
+        for figs in (_figures(r),):
+            assert {f.toolbar_location for f in figs.values()} == {"right"}
+
+    def test_a_by_graph_s_panels_have_theirs_above_them(self):
+        """The cell the saved page places for a by() graph
+        (_dash_layout_cell)."""
+        spec = tp._spec(graphs=[("g1", [plot_for("scatter")],
+                                 {"by": "foreign"})],
+                        build_options={"layout": "bs"})
+        r, _ = tp._standalone(spec)
+        cell = dr._dash_layout_cell("g1", r.figures, r._facet_map,
+                                    r.kpi_divs, lambda _n: {})
+        assert isinstance(cell, GridPlot)
+        assert cell.toolbar_location == "above"
 
 
 # ===========================================================================

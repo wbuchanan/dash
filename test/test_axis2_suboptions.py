@@ -396,7 +396,22 @@ class TestTheTitleRouteKeepsTheDefault:
 
 # ---------------------------------------------------------------------------
 class TestAfterAFilterMove:
-    pass
+    def test_served_move_keeps_routing(self):
+        """The saved figure of a graph with a filter routes the axis(2)
+        options to the second axis: the profile the two-format test holds
+        the served figure to, before and after a move, and then the saved
+        figure."""
+        go = {"ylabel": "5000 10000, axis(2)", "yline": "6000, axis(2)",
+              "yscale": "log axis(2)"}
+
+        def profile(fig):
+            return (type(_y2(fig)).__name__, _major(_y2(fig)),
+                    _span_at(fig, 6000.0).y_range_name,
+                    type(_left(fig)).__name__)
+
+        saved, _ = _one("saved", DUAL_Y, go, filt="foreign, type(dropdown)")
+        assert profile(saved) == ("LogAxis", [5000.0, 10000.0], "y2",
+                                  "LinearAxis")
 
 
 # ---------------------------------------------------------------------------

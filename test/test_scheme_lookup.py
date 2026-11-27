@@ -349,6 +349,53 @@ class TestThemeNamesAndFiles:
 # ---------------------------------------------------------------------------
 
 class TestTheGuards:
+    def test_the_directories_never_reach_the_page_or_the_app(self, tmp_path,
+                                                             monkeypatch):
+        """The saved page's half."""
+        mark = tmp_path / "zz_s34_dirmark"
+        mark.mkdir()
+        monkeypatch.chdir(tmp_path)
+        spec = tp._spec([plot_for("scatter")],
+                        {"scheme_dirs": [str(mark)]}, {})
+        _r, _w, page = tp._standalone_page(spec)
+        assert "zz_s34_dirmark" not in page
+
+    def test_hostile_directives_are_data(self, ado, monkeypatch):
+        """The saved page's half."""
+        import builtins
+        import subprocess
+        hostile = ("#include s2color\n#delimit ;\nprogram define x\n"
+                   "shell rm -rf /\n`=exec(\"1\")'\npython: import os\n"
+                   "color p1 <script>alert(1)</script>\n"
+                   "color background \"</style><script>\"\n"
+                   + " ".join(["x"] * 10000) + "\n\x00\x00color p2 red\x00\n")
+        (ado["add"] / "scheme-w34h.scheme").write_text(hostile)
+        spec = _spec(ado, {"scheme": "w34h"})
+
+        marks = ("rm -rf", "alert(1)", 'exec("1")', "program define x",
+                 "import os")
+
+        def guard(real):
+            # Imports run exec on their own code objects; only the scheme
+            # file's text reaching one of these is code execution.
+            def call(*a, **k):
+                flat = []
+                for x in a:
+                    flat += list(x) if isinstance(x, (list, tuple)) else [x]
+                text = " ".join(x for x in flat if isinstance(x, str))
+                if any(t in text for t in marks):
+                    raise AssertionError("a scheme file ran code: %r"
+                                         % text[:80])
+                return real(*a, **k)
+            return call
+
+        with monkeypatch.context() as m:
+            for obj, attr in ((subprocess, "Popen"), (os, "system"),
+                              (builtins, "exec"), (builtins, "eval")):
+                m.setattr(obj, attr, guard(getattr(obj, attr)))
+            _r, _w, page = tp._standalone_page(spec)
+        assert "<script>alert" not in page
+
     def test_a_link_out_of_its_directory_is_not_read(self, ado, monkeypatch):
         (ado["outside"] / "x.scheme").write_text(R)
         os.symlink(str(ado["outside"] / "x.scheme"),

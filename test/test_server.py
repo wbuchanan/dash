@@ -543,12 +543,50 @@ def _both_figures(dr_module, tmp_path, df, plot, **graph_options):
     return r.figures["g1"], served[0]
 
 
+
+def _saved_figure(dr_module, tmp_path, df, plot, **graph_options):
+    """The saved half of ``_both_figures``: the saved page's DashRenderer
+    figure for one graph of one layer."""
+    go = {"name": "g1"}
+    go.update(graph_options)
+    spec = _make_spec_json(graphs=[{"plots": [plot], "graph_options": go}])
+    r, _ = _ql_saved(dr_module, tmp_path, spec, df)
+    return r.figures["g1"]
+
+
 class TestServerLogScale:
     """Server-mode xscale(log) and yscale(log) must produce log-axis figures."""
 
 
 class TestServerPcarrowPcbarrow:
     """pcarrow and pcbarrow in server mode must generate Arrow annotations."""
+
+
+    @pytest.mark.parametrize("given,bounds", [
+        # WP-28 B2: range() widens only (axis_scale_options.sthlp:336-341);
+        # The hull of 10, 40 and the data's own extremes.
+        ("range(10 40)", lambda df: (min(10.0, float(df["mpg"].min())),
+                                     max(40.0, float(df["mpg"].max())))),
+        # range(0) extends the axis to 0 and keeps the data's own top.
+        # WP-30 P1.3a: and twoway's ticks over 0 to that top.
+        ("range(0)", lambda df: (0.0, max(
+            float(df["mpg"].max()),
+            _dr_mod._dash_natscale_ticks(0.0, float(df["mpg"].max()), 5)[-1]))),
+    ], ids=["both_ends", "one_end"])
+    def test_yscale_range_bounds_the_y_axis_in_both_modes(
+            self, dr_module, auto_df, tmp_path, given, bounds):
+        """yscale(range()) bounds the y axis: the saved page's half (the
+        served app's is in test_server_served.py).  The option a user
+        types is yscale(range())."""
+        from bokeh.models import Range1d
+        scatter = {"type": "scatter", "yvar": "mpg", "xvar": "weight",
+                   "options": {}}
+        want = bounds(auto_df)
+        fig = _saved_figure(dr_module, tmp_path, auto_df, scatter,
+                            yscale=given)
+        assert isinstance(fig.y_range, Range1d), ("saved", fig.y_range)
+        assert dr_module._dash_range_hull(fig.y_range) == pytest.approx(
+            want), ("saved", fig.y_range.start, fig.y_range.end, want)
 
 
 class TestServerLegendLabelOverrides:
@@ -1208,6 +1246,41 @@ class TestServerByFaceting:
                     pass
 
 
+    @pytest.mark.parametrize("flag,total", [("1", True), ("0", False)])
+    def test_the_by_total_key_adds_a_total_panel_in_both_modes(
+            self, dr_module, auto_df, tmp_path, flag, total):
+        """graph_options["by_total"] == "1" adds the Total panel: the saved
+        page's half (the served app's is in test_server_served.py).
+        dash.ado writes the total as by()'s own sub-option; this key is
+        what a spec written by hand may carry, and the renderer honours
+        it."""
+        from bokeh.models import GlyphRenderer, Plot
+        spec = _make_spec_json(graphs=[{
+            "plots": [{"type": "scatter", "yvar": "mpg", "xvar": "weight",
+                       "options": {}}],
+            "graph_options": {"name": "g1", "by": "foreign", "by_total": flag},
+        }])
+
+        def _panels(roots):
+            out = {}
+            for root in roots:
+                for fig in root.select({"type": Plot}):
+                    rows = [len(r.data_source.data["weight"])
+                            for r in drawn_renderers(fig)
+                            if isinstance(r, GlyphRenderer)
+                            and type(r.glyph).__name__ == "Scatter"]
+                    if rows:
+                        out[_panel_name(fig)] = rows
+            return out
+
+        r, _ = _ql_saved(dr_module, tmp_path, spec, auto_df)
+        panels = _panels([r._last_layout_root])
+        assert ("Total" in panels) is total, ("saved", panels)
+        assert len(panels) == (3 if total else 2), ("saved", panels)
+        if total:
+            assert panels["Total"] == [len(auto_df)], ("saved", panels)
+
+
 class TestServerPlotregionGraphregion:
     """plotregion() and graphregion() applied in server-mode generated code."""
 
@@ -1226,6 +1299,85 @@ class TestServerRconnectedMlabel:
 
 class TestServerLpolyFpfit:
     """Server-mode tests for lpoly, lpolyci, fpfit, fpfitci plot types."""
+
+
+    # ------------------------------------------------------------------
+    # The saved page's half of the make_document tests, which draw the
+    # served curve, hold it to the property named here and to the saved
+    # curve point for point (test_server_served.py).
+    # ------------------------------------------------------------------
+
+    def test_lpoly_make_document_runs(self, dr_module, auto_df):
+        """The saved page draws lpoly's curve: lpoly's default grid is
+        min(N, 50) = 30 equally spaced points from the least x to the
+        greatest, and at Stata's default bandwidth on this frame
+        (r(bwidth) 63.42135953323416, WP-29 P0.7) 27 of them hold at least
+        two observations in their window -- Stata's r(ngrid) is 27; the
+        other 3 are gaps, Stata's null rule."""
+        spec = _make_spec_json(graphs=[{
+            "plots": [{"type": "lpoly", "yvar": "mpg", "xvar": "weight", "options": {}}],
+            "graph_options": {"name": "g1"},
+        }])
+        page, _ = _saved_page(dr_module, auto_df, spec)
+        saved = _panel_curves(_page_document(page).roots, "x_lp", "y_lp")
+        # WP-29 P0.7: 21 under dash's old 0.65 quartic rule; 27 is Stata's
+        # r(ngrid) (test/fixtures/lpoly_rot_truth.json, server30).
+        assert list(saved) == [""] and len(saved[""]) == 27, saved
+        grid = np.linspace(auto_df["weight"].min(), auto_df["weight"].max(), 30)
+        assert all(np.isclose(grid, px).any() for px, _py in saved[""]), (
+            "a saved lpoly point is off lpoly's default grid")
+
+    def test_fpfit_make_document_runs(self, dr_module, auto_df):
+        """The saved page draws fpfit's curve: twoway fpfit predicts at
+        every distinct x, sorted (twoway__fpfit_serset;
+        stat_truth.json)."""
+        spec = _make_spec_json(graphs=[{
+            "plots": [{"type": "fpfit", "yvar": "mpg", "xvar": "weight", "options": {}}],
+            "graph_options": {"name": "g1"},
+        }])
+        page, _ = _saved_page(dr_module, auto_df, spec)
+        saved = _panel_curves(_page_document(page).roots, "x_fp", "y_fp")
+        assert list(saved) == [""], saved
+        assert [px for px, _py in saved[""]] == \
+            sorted(auto_df["weight"].unique().tolist()), (
+            "the saved fpfit is not predicted at every distinct x")
+
+    def test_lpoly_faceted_make_document_runs(self, dr_module, auto_df):
+        """lpoly with by() and a custom bwidth/degree: each saved panel
+        draws what twoway draws with those options.  bwidth() is in x
+        units: 0.4 lb holds fewer than two observations in every window,
+        so Stata's null rule draws nothing in either panel -- and a panel
+        that fell back to the default bandwidth would draw a curve.  The
+        positive control: bwidth(800) degree(1) draws in both panels, so
+        the reader does see a drawn curve."""
+        def _saved(options):
+            spec = _make_spec_json(graphs=[{
+                "plots": [{"type": "lpoly", "yvar": "mpg", "xvar": "weight",
+                           "options": options}],
+                "graph_options": {"name": "g1", "by": "foreign"},
+            }])
+            page, _ = _saved_page(dr_module, auto_df, spec)
+            return _panel_curves(_page_document(page).roots, "x_lp", "y_lp")
+
+        saved = _saved({"bwidth": "0.4", "degree": "1"})
+        assert saved == {"0": [], "1": []}, saved
+        wide = _saved({"bwidth": "800", "degree": "1"})
+        assert sorted(wide) == ["0", "1"] and all(wide.values()), wide
+
+    def test_fpfit_faceted_make_document_runs(self, dr_module, auto_df):
+        """fpfit with by(): each saved panel draws its own group's fit, at
+        every distinct x of that group."""
+        spec = _make_spec_json(graphs=[{
+            "plots": [{"type": "fpfit", "yvar": "mpg", "xvar": "weight", "options": {}}],
+            "graph_options": {"name": "g1", "by": "foreign"},
+        }])
+        page, _ = _saved_page(dr_module, auto_df, spec)
+        saved = _panel_curves(_page_document(page).roots, "x_fp", "y_fp")
+        groups = {"%d" % g: sorted(sub["weight"].unique().tolist())
+                  for g, sub in auto_df.groupby("foreign")}
+        assert sorted(saved) == sorted(groups) == ["0", "1"], saved
+        for panel, xs in groups.items():
+            assert [px for px, _py in saved[panel]] == xs, panel
 
     # ------------------------------------------------------------------
     # Source-code generation tests
@@ -1620,6 +1772,49 @@ def _panel_rows_both_modes(dr_module, df, if_expr, in_expr):
             try: os.unlink(_p)
             except OSError: pass
     return {"served": served_rows, "saved": saved_rows}
+
+
+def _panel_rows_saved(dr_module, df, if_expr, in_expr):
+    """The saved half of ``_panel_rows_both_modes``: rows drawn per
+    by(foreign) panel of the saved page, for a qualifier."""
+    import warnings
+
+    def _rows(figs):
+        out = []
+        for f in figs:
+            n = 0
+            for r in drawn_renderers(f):
+                src = getattr(r, "data_source", None)
+                if src is None:
+                    continue
+                d = dict(src.data)
+                k = next(iter(d), None)
+                view = getattr(r, "view", None)
+                flt = getattr(view, "filter", None) if view is not None else None
+                idx = getattr(flt, "indices", None) if flt is not None else None
+                n += len(idx) if idx is not None else (len(d[k]) if k else 0)
+            out.append(n)
+        return out
+
+    g = {"plots": [{"type": "scatter", "yvar": "mpg", "xvar": "weight", "options": {}}],
+         "graph_options": {"name": "g1", "by": "foreign"}}
+    if if_expr:
+        g["if_expr"] = if_expr
+    if in_expr:
+        g["in_expr"] = in_expr
+    spec = _make_spec_json(graphs=[g])
+    spec_path, data_path = _write_temp_files(df, spec)
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            r = dr_module.DashRenderer(spec_path, data_path)
+            render_models(r)
+            return _rows(r.figures.values())
+    finally:
+        for _p in (spec_path, data_path):
+            try: os.unlink(_p)
+            except OSError: pass
+
 
 def _count_glyph_renderers(doc) -> int:
     """Count all glyph renderers in a Bokeh document, traversing layouts."""
@@ -2187,6 +2382,46 @@ class TestIfExprQuoteHandling:
         assert carried == len(rows), (label, carried, len(rows))
 
 
+    @pytest.mark.parametrize("label,qualifier,rows", _QL_CASES, ids=_QL_IDS)
+    def test_a_kpi_sums_the_rows_stata_selects_in_both_modes(
+            self, dr_module, tmp_path, label, qualifier, rows):
+        """The saved page's half (the served app's is in
+        test_server_served.py)."""
+        spec = _ql_spec(qualifier, kpi=True)
+        r, _ = _ql_saved(dr_module, tmp_path, spec)
+        saved = _ql_kpi_value(r.kpi_divs.values())
+        want = "%.0f" % sum(_ql_weights(rows))
+        assert saved == want, (
+            f"{label}: `dash kpi sum(weight) if {qualifier}' reads saved "
+            f"{saved!r}; Stata sums {want}")
+
+    @pytest.mark.parametrize("qualifier", [
+        # A backslash does not escape Stata's quote, so the text after the
+        # first literal is code, not data -- and code the whitelist refuses.
+        # `@os' is the payload pandas itself would run: measured, its
+        # python engine resolves @os from the calling module and calls
+        # os.system before it raises, so only dash's own guard stands here.
+        'make == "x\\" | @os.system("touch SENTINEL") | "y"',
+        # A compound literal closed early, the same payload behind it.
+        'make == `"a"\' | @os.system("touch SENTINEL") | `"b"\'',
+        # An unterminated literal is not completed into a valid one.
+        'make == "AMC',
+    ], ids=["backslash_breakout", "compound_breakout", "unterminated"])
+    def test_a_literal_cannot_become_code_in_either_mode(
+            self, dr_module, tmp_path, qualifier):
+        """CLAUDE.md rule 18, injection: whatever a literal holds, the
+        translation either reads it as data or refuses the qualifier, which
+        is skipped with a warning -- every row drawn, nothing run.  The
+        saved page's half (the served app's is in test_server_served.py)."""
+        sentinel = os.path.join(str(tmp_path), "SENTINEL")
+        q = qualifier.replace("SENTINEL", sentinel)
+        r, saved_warned = _ql_saved(dr_module, tmp_path, _ql_spec(q))
+        assert not os.path.exists(sentinel), "the qualifier ran code"
+        all_rows = _ql_weights(range(len(_QL_MAKES)))
+        assert _ql_scatter([r._last_layout_root])[1] == all_rows
+        assert [m for m in saved_warned if "skipped" in m], saved_warned
+
+
 # ================================================================
 # BUG-QUAL-1: Graph-level if/in qualifiers dropped for named graphs
 # Regression for: "_dash_plot hard-codes graph-level qualifiers to empty
@@ -2240,6 +2475,27 @@ class TestGraphQualifierPropagation:
         filtered = renderer._apply_graph_filter(graph_spec)
         assert len(filtered) == len(auto_df), \
             "_apply_graph_filter with empty if_expr must return full dataset"
+
+
+    def test_a_top_level_qualifier_draws_only_its_rows_in_both_modes(
+            self, dr_module, auto_df, tmp_path):
+        """BUG-QUAL-1c: the qualifier dash.ado promotes sits at the graph's
+        top level, beside graph_options -- where neither renderer looked
+        before the fix.  No plot and no graph_options carries one here, so
+        only the top-level key can restrict the rows.  The saved page's
+        half (the served app's is in test_server_served.py)."""
+        spec = _make_spec_json(graphs=[{
+            "plots": [{"type": "scatter", "yvar": "mpg", "xvar": "weight",
+                       "options": {}}],
+            "graph_options": {"name": "g1"},
+            "if_expr": "foreign == 1",
+        }])
+        want = sorted(float(w) for w in
+                      auto_df.loc[auto_df["foreign"] == 1, "weight"])
+        assert 0 < len(want) < len(auto_df)
+        r, saved_warned = _ql_saved(dr_module, tmp_path, spec, auto_df)
+        saved = _ql_scatter([r._last_layout_root])
+        assert saved == (len(want), want), (saved, want, saved_warned)
 
 
 # ================================================================
@@ -2501,6 +2757,25 @@ class TestServerFilterOrClauses:
 class TestUnsafeTokenRegexWordBoundaries:
     """Regression tests for BUG-REGEX: _UNSAFE_G and _UNSAFE_BY in generated
     server source must use \\b word-boundary markers, not backspace bytes."""
+
+
+    @pytest.mark.parametrize("given,kept", [
+        ("eval", False), ("exec", False), ("open, total", False),
+        ("getattr", False),
+        ("evaluate", True), ("execution", True), ("reopened", True),
+        ("x_open", True),
+    ])
+    def test_the_unsafe_by_words_match_only_whole_words_in_both_modes(
+            self, dr_module, given, kept):
+        """BUG-REGEX-1d: by()'s injection words are refused as whole words
+        only, by the renderer's _dash_parse_by: a pattern of backspaces
+        refuses nothing, and one without word boundaries refuses
+        `evaluate'.  The saved page's half (the served app's copy is asked
+        in test_server_served.py)."""
+        want = given.split(",")[0].strip() if kept else ""
+        saved = dr_module._dash_parse_by(given)[0]
+        assert saved == want, (
+            f"by({given}): saved read {saved!r}; want {want!r}")
 
 
 # ---------------------------------------------------------------------------
@@ -4288,6 +4563,23 @@ class TestServerByFacetingRespectsQualifiers:
     narrowed.  The two are restated below as behaviour -- the served panels
     hold the rows the saved ones hold.
     """
+
+
+    def test_served_panels_hold_the_qualified_rows_the_saved_ones_hold(
+            self, dr_module, auto_df):
+        """BUG-36-1a, restated: by(foreign) if foreign == 1 -> one panel.
+        The saved page's half (the served app's is in
+        test_server_served.py)."""
+        rows = _panel_rows_saved(dr_module, auto_df, "foreign == 1", "")
+        assert rows == [len(auto_df[auto_df["foreign"] == 1])]
+
+    def test_an_in_range_narrows_the_facets_in_both_modes(
+            self, dr_module, auto_df):
+        """BUG-36-1b, restated: by(foreign) in 1/5 groups the first five
+        rows only.  The saved page's half (the served app's is in
+        test_server_served.py)."""
+        rows = _panel_rows_saved(dr_module, auto_df, "", "1/5")
+        assert sum(rows) == 5
 
 
     # ------------------------------------------------------------------

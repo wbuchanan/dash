@@ -452,6 +452,48 @@ class TestHostileDateValues:
         assert elapsed < 10.0, f"{elapsed:.2f}s for {n:,} values"
         assert peak < 200 * n, f"{peak / n:.0f} bytes per value"
 
+    def test_a_hostile_date_in_the_data_file_is_one_missing_point(
+            self, tmp_path):
+        """Through the real input, the data JSON: Infinity, -Infinity, NaN
+        and 1e400 (which json reads as an infinity) are what a hand-made
+        file can hold that Stata cannot, and a markup string is text where
+        a date belongs.  Each is missing alone; the markup reaches no part
+        of the saved page.  (The served application's half is in
+        test_date_range_served.py.)"""
+        bad = "<img src=x onerror=alert(1)>"
+        data = make_data_json(_frame([14977.0 + i for i in range(8)]))
+        rows = data["StataJSON"]["values"]
+        rows[1]["date"], rows[2]["date"] = math.inf, -math.inf
+        rows[3]["date"], rows[4]["date"] = 7.77e77, 1e300
+        rows[5]["date"], rows[6]["date"] = math.nan, bad
+        # json writes an infinity as Infinity and NaN as NaN, and reads
+        # 1e400 back as an infinity.
+        text = json.dumps(data).replace("7.77e+77", "1e400")
+        spec = _spec([{"type": "scatter", "yvar": "close", "xvar": "date",
+                       "options": {"mlabel": "date"}}],
+                     filters=[_filter("range")], csv=True)
+        sp, dp = _write(tmp_path, spec, {})
+        with open(dp, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            r = dr.DashRenderer(sp, dp, os.path.join(str(tmp_path), "o.html"))
+            html = r.render()
+        # `display %tdCCYY-NN-DD 14977' 2001-01-02, 14984 2001-01-09.  The
+        # dataset holds each hostile value as a missing date, alone, and the
+        # scatter draws the two dates, as twoway leaves out a missing x.
+        assert [_iso(v) for v in r.df["date"]] == [
+            "2001-01-02", None, None, None, None, None, None, "2001-01-09"]
+        assert _drawn_date(r.figures["g1"]) == ["2001-01-02", "2001-01-09"]
+        counts = _outside(str(w.message) for w in caught)
+        # 1e300 alone: the data file's reader (_dash_read_data_json, S3
+        # batch) reads Infinity, -Infinity and 1e400 as missing, as Stata,
+        # which holds no infinity, would hold them, so only 1e300 reaches
+        # the date conversion as a number outside Stata's range.  NaN and
+        # the text are missing values, as text in a numeric column is.
+        assert _count(counts) == 1
+        assert "<html" in html.lower() and bad not in html
+
 
 # ===========================================================================
 # 3. The saved page, over a variable ending in a 31dec9999 placeholder

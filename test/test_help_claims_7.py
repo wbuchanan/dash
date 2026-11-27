@@ -613,6 +613,54 @@ class TestAStringColorvar:
     dash takes a string variable too, and draws one colour per distinct
     value with a key entry each -- in both modes."""
 
+    @staticmethod
+    def _saved_fig(plots):
+        """The saved figure of ``test_twoway_option_parity._both``: its
+        data, drawn by the saved renderer alone."""
+        import warnings
+        import test_twoway_option_parity as tw
+        _, sp, dp = tw._write(tp._spec(plots, None, None))
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            r = tw.render_models(dr.DashRenderer(sp, dp))
+        return list(r.figures.values())[0]
+
+    def test_one_colour_per_value(self):
+        import test_twoway_option_parity as tw
+        fig = self._saved_fig([plot_for("scatter", {"colorvar": "make"})])
+        assert _colour_mapped(fig) == {"field": True, "bar": False,
+                                       "key": True}
+        # Flipped (WP-42 CV-3): a Legend entry a value; the key cell
+        # labels each value on its z axis.
+        ovr = fig._dash_key_cell._dash_key_axis.major_label_overrides
+        assert sorted(ovr.values()) == sorted(tw._DF["make"].unique())
+
+    def test_a_repeated_value_is_one_level(self, monkeypatch):
+        """The string path took every OBSERVATION for a level: a variable
+        holding D and F five times each gave the mapper ten factors and the
+        key ten entries, D five times over.  One level per distinct value,
+        and an empty string -- Stata's missing string -- drawn in
+        colormissing() under "(missing)", as a missing number is."""
+        import test_twoway_option_parity as tw
+        df = tw._DF.copy()
+        df["make"] = ["D", "F", "D", "F", "D", "F", "D", "F", "", "F"]
+        monkeypatch.setattr(tw, "_DF", df)
+        fig = self._saved_fig([plot_for("scatter", {
+            "colorvar": "make", "colormissing": "red"})])
+        # Flipped (WP-42 CV-3): the Legend ended "(missing)"; twoway's
+        # key draws no missing entry (CV-3, K1), so the key cell labels
+        # D and F, bottom to top; the missing colour stays on the mapper.
+        ovr = fig._dash_key_cell._dash_key_axis.major_label_overrides
+        labels = [ovr[k] for k in sorted(ovr, key=float)]
+        assert labels == ["D", "F"], labels
+        mapper = [r_.glyph.fill_color for r_ in _glyphs(fig)
+                  if type(r_.glyph).__name__ == "Scatter"][0]
+        mapper = (mapper.get("transform") if isinstance(mapper, dict)
+                  else mapper.transform)
+        # WP-29 P0.16: the missing sentinel is None / the colour column is named under __dash_cvar.
+        assert list(mapper.factors) == ["D", "F"]
+        assert str(mapper.nan_color).lower() == "#ff0000"
+
 
 def _colour_mapped_one(r):
     for attr in ("fill_color", "line_color"):
@@ -1380,13 +1428,155 @@ class TestAdversarialLegendAxesRegions:
     rewrote: legend()'s sub-options, the second axes' and xtick()'s rules,
     and the region colours.  Each case runs both render modes."""
 
+    # The saved page's half of each case; the two-mode cases are in
+    # test_help_claims_7_served.py.
+
     # ---- legend() ----------------------------------------------------------
 
+    def test_a_direction_word_in_any_spelling_is_not_a_placement(self):
+        """Bypass: legend(top) is refused by dash.ado; no other spelling of
+        it -- a capital, quotes, empty or full parentheses -- places the
+        legend inside the plot either."""
+        base = _legend_state(_render("saved", _TWO)[0])
+        for lg in ("Top", '"top"', "top()", "top(1)", "RIGHT"):
+            st = _legend_state(_render("saved", _TWO, {"legend": lg})[0])
+            assert st == base, (lg, st, base)
+
+    def test_label_text_is_a_label_and_never_read(self):
+        """Injection: sub-option words and markup inside a quoted label are
+        the label's text -- carried raw, as a DOM text node draws it --
+        and move, hide or restyle nothing."""
+        text = 'off pos(3) ring(0) cols(9) <b>x</b> $$\\href{a}$$'
+        base = _render("saved", _TWO)[0]
+        fig = _render("saved", _TWO, {"legend": 'label(1 "%s")' % text})[0]
+        assert _legend_state(fig) == _legend_state(base)
+        assert fig.legend[0].ncols == base.legend[0].ncols
+        # Flipped (WP-30 P1.11a): twoway draws a TeX pair as typed, so
+        # the key carries the text with each delimiter broken by U+2060.
+        from bokeh.embed.util import contains_tex_string
+        lab = fig.legend[0].items[0].label.value
+        assert lab.replace(dr._DASH_WORD_JOINER, "") == text
+        assert not contains_tex_string(lab)
+
+    def test_a_ten_thousand_word_legend_is_read_in_bounded_time(self):
+        """Exhaustion: the sub-option reader is linear."""
+        import time
+        lg = "on " * 10000 + 'label(1 "x")'
+        t0 = time.perf_counter()
+        fig, _ = _render("saved", [plot_for("scatter")], {"legend": lg})
+        assert time.perf_counter() - t0 < 30
+        assert _legend_state(fig)["visible"]
 
     # ---- ylabel2()/xlabel2() and xtick() -------------------------------------
 
+    def test_a_huge_increment_on_a_second_axis_or_a_tick_is_bounded(self):
+        """Exhaustion: 0(0.000001)1000000 asks for 10**12 ticks.  The shared
+        parser counts before it builds, so the axis keeps its default ticks
+        and a warning says why, quickly."""
+        import time
+        rule = "0(0.000001)1000000"
+        t0 = time.perf_counter()
+        fig, caught = _render("saved", _Y2, {"ylabel2": rule, "xtick": rule})
+        assert time.perf_counter() - t0 < 30
+        # WP-30 P1.3a: the default ticks are now a tagged FixedTicker.
+        assert dr._DASH_DEFAULT_TAG in (_axis2(fig, "y2").ticker.tags
+                                        or [])
+        assert type(_primary(fig, "x").ticker).__name__ != "CustomJSTicker"
+        assert sum("more than 2,000 ticks" in w for w in caught) >= 1
+        # One note each: ylabel2() and xtick() are read apart and each
+        # names its own (measured 24sep2026 -- one alone gives one, the
+        # two give two; `caught' keeps repeats).  At least one passed a
+        # tick that kept its default in silence.
+        assert sum("more than 2,000 ticks" in w for w in caught) == 2, (
+            caught)
+
+    def test_axis_label_text_is_data_never_code(self):
+        """Injection: a value label on the second axis travels in the
+        formatter's args, as JSON, and the code is constant; the saved page
+        carries no live markup from it."""
+        hostile = '</script><script>alert(1)</script>'
+        fig, _ = _render("saved", _Y2,
+                         {"ylabel2": '5000 "%s" 10000 "ok"' % hostile})
+        fmt = _axis2(fig, "y2").formatter
+        assert hostile not in fmt.code
+        assert hostile in str(fmt.args["labels"])
+        spec = tp._spec(_Y2, None, {"ylabel2": '5000 "%s"' % hostile})
+        _, _, page = tp._standalone_page(spec)
+        assert hostile not in page
+
+    def test_tick_positions_are_numbers_only(self):
+        """Bypass and injection through xtick(): a word among the positions
+        is named, never carried, and the tick code stays constant."""
+        fig, caught = _render("saved", [plot_for("scatter")],
+                              {"xtick": "2500 abc 3500 alert(1)"})
+        t = _primary(fig, "x").ticker
+        assert t.args["extra"] == [2500.0, 3500.0]
+        assert t.minor_code == dr._DASH_TICK_EXTRA_JS
+        assert any("xtick() sub-option" in w and "abc" in w
+                   for w in caught), caught
 
     # ---- plotregion()/graphregion() colours -----------------------------------
+
+    def test_a_hostile_colour_is_refused_not_passed_through(self):
+        """Injection: a colour that is CSS with a payload is no colour; it
+        is named and drawn black, as twoway draws an unknown colour, never
+        set raw (Flipped, WP-30 P1.13a: the scheme's colour was kept)."""
+        payload = 'color("red; background:url(javascript:alert(1))")'
+        fig, caught = _render("saved", [plot_for("scatter")],
+                              {"plotregion": payload,
+                               "graphregion": payload})
+        assert fig.background_fill_color == "#000000"
+        assert fig.border_fill_color == "#000000"
+        # Flipped (18oct2026): named in twoway's words.  Flipped again
+        # (18oct2026, BUGS.md "mcolor(255 0,0) is refused where twoway notes the named style and draws"): twoway names the colour whole (title("T",
+        # color(red blue)) is "named style red blue", measured); the
+        # note echoes it through _dash_display, printable and at most
+        # 80 characters, to the Stata session only.
+        assert any("named style red; background:url(javascript:alert(1)) "
+                   "not found in class color" in w
+                   for w in caught), caught
+
+    def test_quotes_that_are_not_a_pair_are_not_stripped(self):
+        """Bypass: compound quotes are a pair and are read; a quote with no
+        partner is not, and the colour is named, not guessed."""
+        fig, _ = _render("saved", [plot_for("scatter")],
+                         {"plotregion": 'color(`"255 0 0"\')'})
+        assert str(fig.background_fill_color).lower() == "#ff0000"
+        fig, caught = _render("saved", [plot_for("scatter")],
+                              {"plotregion": 'color("255 0 0)'})
+        # Flipped (WP-30 P1.13a): an unknown colour is black; the
+        # scheme's colour was kept.
+        assert fig.background_fill_color == "#000000"
+        assert caught
+        # Any warning passed `assert caught'.  The note that names the
+        # colour is knowable (measured 24sep2026, the only warning this
+        # render raises).
+        # Flipped (18oct2026): twoway's words.  Flipped again
+        # (18oct2026, BUGS.md "mcolor(255 0,0) is refused where twoway notes the named style and draws"): twoway names the colour whole.
+        assert any('named style "255 0 0 not found in class color' in w
+                   for w in caught), caught
+
+    def test_a_hundred_thousand_character_colour_is_named_quickly(self):
+        """Exhaustion: an enormous colour name is judged and named in
+        bounded time, and the render survives."""
+        import time
+        t0 = time.perf_counter()
+        fig, caught = _render("saved", [plot_for("scatter")],
+                              {"plotregion": "color(%s)" % ("a" * 100000)})
+        assert time.perf_counter() - t0 < 30
+        assert caught
+        # Named means this note, not any warning (measured 24sep2026:
+        # the only one, 161 characters -- the name shown cut short,
+        # never all 100,000 of it).
+        # Flipped (18oct2026): twoway's words, naming the colour.
+        # Flipped (D80 batch 8): plotregion(color()) is noted twice, as
+        # twoway prints it (note_repeat_truth.json repeat
+        # plotregion(color(bogus))|one: 2).
+        notes = [w for w in caught
+                 if "named style aaaa" in w
+                 and "not found in class color" in w]
+        assert len(notes) == 2, caught
+        assert max(len(n) for n in notes) < 1000, notes
 
 
 class TestTheServedHalvesAreRepresentative:

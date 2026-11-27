@@ -132,6 +132,17 @@ class TestBothModes:
         assert ci[0] != _curve(mode, {"degree": "0", "bwidth": "800"})[0]
 
 
+    def test_degree_five(self):
+        """The saved page's half (the served app's curve, and its equality
+        with this one, are in test_lpoly_degree_served.py)."""
+        # bwidth() given: the parity frame's ten rows are too few for the
+        # rule of thumb's global fit of degree 8.
+        opts = {"degree": "5", "bwidth": "800"}
+        got = _curve("saved", opts)
+        assert len(got) == 1 and len(got[0]) > 1
+        assert np.isfinite(got[0]).all()
+
+
 class TestTheRule:
     def test_degree_token_is_0_7(self):
         # Flipped (WP-31 D35): the token was degree=int,0,7 with dash's

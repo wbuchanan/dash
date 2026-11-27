@@ -1454,3 +1454,20 @@ class TestMultiChoiceLabels:
         # The rule matches the installed bundle.
         assert dr._dash_multi_label("<i>") == (
             "&lt;i&gt;" if _bundle_allows_html() else "<i>")
+
+    def test_multichoice_labels_are_text(self, tmp_path):
+        from test_filter_widgets_ext import _saved
+        from test_filter_widgets_ext import _spec as _fspec
+        vl = {"rl": {"1": "<b>x</b>", "2": "Men's \"best\""}}
+        vln = {"rep": "rl"}
+        escaped = _bundle_allows_html()
+        want_multi = (["&lt;b&gt;x&lt;/b&gt;", "Men's \"best\""] if escaped
+                      else ["<b>x</b>", "Men's \"best\""])
+        for ftype, want in (("multi", want_multi),
+                            ("dropdown", ["<b>x</b>", "Men's \"best\""])):
+            spec = _fspec([{"varname": "rep", "type": ftype}])
+            r, _ = _saved(tmp_path, spec, vl=vl, vln=vln)
+            w = r.filter_widgets[0]
+            labels = [o[1] for o in w.options]
+            assert labels[labels.index(want[0]):][:2] == want, (
+                ftype, labels)

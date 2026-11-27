@@ -735,3 +735,22 @@ def test_the_carried_name_is_escaped():
 # R10: the served by() panel title is the parsed title text
 # ---------------------------------------------------------------------------
 
+@pytest.mark.parametrize("title, want", [
+    ('"By"', "By"),
+    ('"Sales & <returns>"', "Sales & <returns>"),
+    ("T", "T"),
+])
+def test_both_modes_title_a_by_panel_the_same(title, want):
+    """The saved page's half: Bokeh draws a Title on the canvas, so there
+    is nothing to escape.  Flipped (WP-30 P1.15a): "<title> — Domestic"
+    was wrong because twoway keeps the parsed title on every panel and
+    draws the label as a row of its own.  (That the served app, which
+    html-escaped the RAW option, titles its panels the same is in
+    test_scheme_review_fixes_served.py.)"""
+    from by_panel_probe import is_chrome, panel_label
+    spec = tp._spec([plot_for("scatter")], {"scheme": "s2color"},
+                    {"title": title, "by": "foreign"})
+    titles = sorted((f.title.text, panel_label(f))
+                    for f in _figures(spec, "standalone")
+                    if not is_chrome(f))
+    assert titles == [(want, "Domestic"), (want, "Foreign")], titles

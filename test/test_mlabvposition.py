@@ -569,3 +569,22 @@ class TestTheHelp:
         unsup = _HELP[_HELP.index("{marker unsupported}"):]
         assert "mlabvposition" not in unsup.split("{marker", 2)[1]
         assert "{ul:Marker-label placement" not in _HELP
+
+
+# ---- the saved page's half of the tests of both formats ----------------------
+#
+# Each test below is the saved-page half of the test of the same name in
+# test_mlabvposition_served.py, which checks both formats in one body and is
+# not collected while the served application is suspended.
+
+
+class TestTheImmediateTypes:
+    def test_scatteri_ignores_it(self):
+        assert _FIX["probes"]["SI"]["equal_to_ref"] is True
+        vals = [[1.0, 1.0, "a"], [2.0, 2.0, "b"]]
+        a = _clocks_of(_models("saved", [{"type": "scatteri", "values": vals,
+                                          "options": {"mlabvposition":
+                                                      "p9"}}]))
+        b = _clocks_of(_models("saved", [{"type": "scatteri", "values": vals,
+                                          "options": {}}]))
+        assert a == b

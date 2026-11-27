@@ -78,11 +78,68 @@ class TestFilterOnAUnicodeName:
         assert len(specs) == 1
         assert specs[0]["varname"] == "größe"
 
+    def test_a_range_widget_is_built_in_both_modes(self, unicode_df):
+        spec = make_spec([plot_for("scatter")],
+                         build_options={"filter": "größe, type(range)"})
+        r, saved_w = tp._standalone(spec)
+        [w] = [x for x in r.filter_widgets if isinstance(x, RangeSlider)]
+        assert "größe" in w.title
+        assert not [m for m in saved_w if "refused" in m or "not a valid" in m]
+
+    def test_a_dropdown_is_built_in_both_modes(self, unicode_df):
+        spec = make_spec([plot_for("scatter")],
+                         build_options={"filter": "größe, type(dropdown)"})
+        r, saved_w = tp._standalone(spec)
+        [w] = [x for x in r.filter_widgets if isinstance(x, Select)]
+        assert "größe" in w.title
+        assert not [m for m in saved_w
+                   if "refused" in m or "not a valid" in m]
+
 
 class TestByOnAUnicodeName:
 
     def test_the_parser_keeps_the_name(self):
         assert dr._dash_parse_by("ausländisch")[0] == "ausländisch"
+
+    def test_panels_are_drawn_in_both_modes(self, unicode_df):
+        spec = make_spec([plot_for("scatter")],
+                         graph_options={"by": "ausländisch"})
+        r, saved_w = tp._standalone(spec)
+        assert len(r.figures) == 2, r.figures
+        assert not [m for m in saved_w if "drawn without panels" in m]
+
+
+class TestHoverOnAUnicodeName:
+
+    def test_the_tooltip_field_is_kept_in_both_modes(self, unicode_df):
+        spec = make_spec([plot_for("scatter")],
+                         graph_options={"hover": "größe"})
+        r, saved_w = tp._standalone(spec)
+        [fig] = list(r.figures.values())
+        from bokeh.models import HoverTool
+        [ht] = [t for t in fig.tools if isinstance(t, HoverTool)]
+        assert any("größe" in f for _lbl, f in ht.tooltips)
+        assert not [m for m in saved_w if "not a plain name" in m]
+
+
+class TestColorvarOnAUnicodeName:
+
+    @staticmethod
+    def _has_mapper(renderer):
+        fc = renderer.glyph.fill_color
+        if isinstance(fc, dict):
+            return "transform" in fc
+        return getattr(fc, "transform", None) is not None
+
+    def test_colours_are_drawn_in_both_modes(self, unicode_df):
+        spec = make_spec([plot_for("scatter",
+                                   {"colorvar": "ausländisch"})])
+        r, saved_w = tp._standalone(spec)
+        [fig] = list(r.figures.values())
+        # Flipped (WP-42 CV-7): not the layer's hidden legend proxy.
+        [sc] = [rr for rr in drawn_renderers(fig)
+               if type(rr.glyph).__name__ == "Scatter"]
+        assert self._has_mapper(sc)
 
 
 class TestAdversarialUnicodeNames:

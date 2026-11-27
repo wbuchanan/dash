@@ -337,6 +337,28 @@ class TestTheStepmapRelevel:
         assert len(src.data["c"]) == 1 + sum(1 for t in cuts if t < 11385.0)
         assert plan["cbar"].bounds[0] <= min(plan["cbar"].ticker.ticks)
 
+    @pytest.mark.parametrize("ptype", ["scatter", "bar"])
+    def test_python_and_js_agree(self, ptype):
+        spec = tp._spec([tp.plot_for(ptype, {"colorvar": "price"})],
+                        {"filter": "foreign, type(dropdown)"})
+        oracle = json.loads(json.dumps(spec))
+        oracle["build_options"]["filter"] = ""
+        for g in oracle["graphs"]:
+            g["if_expr"] = "foreign == 1"
+        r0, _ = tp._standalone(oracle)
+        want = _cvar_state(r0._last_layout_root.references())
+        before, _ = tp._standalone(spec)
+        assert want != _cvar_state(before._last_layout_root.references())
+        # Saved (JS twin, under node).
+        r, _ = tp._standalone(spec)
+        w, cbk = [(w, c) for w, c in zip(r.filter_widgets,
+                                         r.filter_callbacks)
+                  if type(w).__name__ == "Select"][0]
+        session = js_runner.JsSession(r.filter_callbacks)
+        session.set(w, tp._move_widget_value(w, "Select", "Foreign"))
+        session.run(cbk)
+        assert _cvar_state(r._last_layout_root.references()) == want
+
 
 class TestTheBarHelpers:
 

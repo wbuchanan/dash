@@ -683,6 +683,39 @@ class TestDates:
         assert agree >= 0.999, agree
 
 
+    @pytest.mark.parametrize("ptype", ["contour", "contourline"])
+    @pytest.mark.parametrize("kind", ["td", "tm"])
+    def test_a_move_matches_the_served_app_and_the_build(self, kind, ptype):
+        """The saved page's half: the page after the move draws what the
+        page of the kept rows draws (the served app after the same move is
+        held to it in test_contour_js_served.py)."""
+        _label, filt, action, oracle = sf._MOVES[0]
+        df = _date_df(kind)
+        spec = _date_spec(kind, ptype, filt)
+        _r, saved = hm._saved_moved(spec, action, df)
+        kept = hm._kept(spec, oracle, "saved", df=df)
+        part = "fill" if ptype == "contour" else "line"
+        a, k = (_layer_data(f, part) for f in (saved, kept))
+        if part == "fill":
+            px, py = _poly_points(k)
+            X, Y = _grid(px, py)
+            want = _raster(k["xs"], k["ys"], X, Y)
+            agree = (_raster(a["xs"], a["ys"], X, Y) == want).mean()
+            assert agree >= 0.999, agree
+            assert px.min() > 1e10      # epoch milliseconds on the axis
+        else:
+            for j in range(len(k["xs"])):
+                q = _nan(a["xs"][j])
+                p = np.asarray(k["xs"][j], float)
+                assert np.isfinite(q).sum() == np.isfinite(p).sum()
+                p = np.sort(p[np.isfinite(p)])
+                # within 1e-6 of the axis span: the twins' thin-plate
+                # surfaces differ by round-off (TestTwins)
+                np.testing.assert_allclose(
+                    np.sort(q[np.isfinite(q)]), p, rtol=0,
+                    atol=1e-6 * (np.ptp(p) if p.size else 1.0))
+
+
 def _zdate_df(n=40, seed=9):
     df = _page_df(n, seed)
     df["zd"] = 14610.0 + 3.0 * df["price"]          # td(01jan2000) + 3 price
@@ -721,4 +754,27 @@ class TestDateZ:
         ovr = dict(kc["axis"].major_label_overrides or {})
         assert ovr and all(v == dr._dash_fmt_text(float(t), "%8.0gc")
                            for t, v in ovr.items())
+
+
+    @pytest.mark.parametrize("ptype", ["contour", "contourline"])
+    def test_a_move_matches_the_served_app_and_the_build(self, ptype):
+        """The saved page's half: the page after the move cuts and draws
+        what the page of the kept rows does (the served app after the same
+        move is held to it in test_contour_js_served.py)."""
+        _label, filt, action, oracle = sf._MOVES[0]
+        df = _zdate_df()
+        spec = _zdate_spec(ptype, filt)
+        _r, saved = hm._saved_moved(spec, action, df)
+        kept = hm._kept(spec, oracle, "saved", df=df)
+        part = "fill" if ptype == "contour" else "line"
+        a, k = (_layer_data(f, part) for f in (saved, kept))
+        key = "lower_levels" if part == "fill" else "levels"
+        sub = df.query(oracle)
+        assert list(a[key])[1:] == pytest.approx(list(k[key])[1:],
+                                                 rel=1e-9)
+        if part == "fill":
+            X, Y = _grid(sub["weight"], sub["mpg"])
+            want = _raster(k["xs"], k["ys"], X, Y)
+            assert (_raster(a["xs"], a["ys"], X, Y)
+                    == want).mean() >= 0.999
 

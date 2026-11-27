@@ -70,6 +70,22 @@ def _word(cmd):
     return re.search(r"orientation\(([^)]*)\)", cmd).group(1)
 
 
+
+def _saved_notes(plots, go, extra):
+    """The saved half of test_note_repeat's ``_modes``: the saved page's
+    warnings in the order raised, for one graph with graph-level keys
+    *extra* (``repeat_notes``, ``by_notes``) as dash.ado writes them."""
+    import warnings
+    import test_mode_parity as tp
+    from conftest import render_models
+    spec = tp._spec(graphs=[("g1", plots, go, extra)])
+    _, sp, dp = tov._write(spec)
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        render_models(dr.DashRenderer(sp, dp))
+    return [str(w.message) for w in caught]
+
+
 class TestTheFixture:
 
     def test_meta(self):
@@ -186,6 +202,18 @@ class TestTheAxisTitles:
             T["orient"]["one|%s_%s" % (opt, word)]["notes"]), warns
 
 
+    @pytest.mark.parametrize("opt", ("xtitle", "ytitle"))
+    def test_once_a_panel_saved_and_served(self, opt):
+        """The saved page's half (the served app's is in
+        test_note_title_served.py)."""
+        std_w = _saved_go([plot_for("scatter", {})],
+                          {"by": "foreign", opt: "A, orientation(bogus)"})
+        want = sorted(T["orient"]["by2|%s_bogus" % opt]["notes"])
+        got = ["(note:  %s)" % m.group(1)
+               for m in map(_NS.match, std_w) if m]
+        assert sorted(got) == want, std_w
+
+
 class TestNotNamedTwice:
     """A word tb_orientstyle does not read is twoway's to note; dash's own
     "not implemented" line does not name it again."""
@@ -205,6 +233,23 @@ class TestNotNamedTwice:
                           {"l1title": "S, orientation(vertical)"})
         assert [w for w in warns if "not implemented" in w
                 and "orientation(vertical)" in w], warns
+
+
+
+class TestBysOwnTitles:
+    """by()'s own titles' notes, which dash.ado keeps as by_notes: printed
+    after the panels, a sentence twice when twoway prints it twice."""
+
+    def test_their_notes_in_order(self):
+        """The saved page's half (the served app's is in
+        test_note_title_served.py)."""
+        row = T["bytitle"]["by2|all_pos_orient"]["notes"]
+        texts = [s[len("(note:  "):-1] for s in row]
+        warns = _saved_notes([plot_for("scatter", {})], {"by": "foreign"},
+                             {"by_notes": texts})
+        got = [w.split(": ", 1)[1] for w in warns
+               if "not found in class" in w]
+        assert got == texts, ("saved", warns)
 
 
 class TestTheOrderLine:
@@ -232,4 +277,16 @@ class TestTheOrderLine:
         line = dr._dash_emit_note(text, sfi=_S)
         assert line == text.split(": ", 1)[1]
         assert calls == [("err", "{txt}" + line)]
+
+
+    @pytest.mark.parametrize("by, panels", (
+        ("foreign", 2), ("foreign, total", 3)))
+    def test_once_a_panel(self, by, panels):
+        """dash.ado prints the first panel's; the renderer each later
+        panel's: the saved page's half (the served app's is in
+        test_note_title_served.py)."""
+        warns = _saved_notes([plot_for("scatter", {})], {"by": by},
+                             {"repeat_notes": [_ORDER]})
+        mine = [w for w in warns if w.endswith(_ORDER)]
+        assert len(mine) == len(set(mine)) == panels - 1, ("saved", warns)
 

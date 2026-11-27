@@ -547,6 +547,19 @@ class TestTakingTheSortColumnsOut:
         with pytest.raises(ValueError):
             dr._dash_sort_col_of(_plot("line", sortvars="q"), spec)
 
+    def test_labels_and_formats_lose_the_column(self):
+        """The saved page's half (the served application's is in
+        test_join_order_served.py)."""
+        df = _with(_A, __dashs1=range(1, 9))
+        spec = _key_spec()
+        spec["build_options"]["formats"] = {"__dashs1": "%9.0g"}
+        r = _saved(spec, df)
+        for where in (list(r.df.columns), list(r.variable_labels),
+                      list(r.value_label_names), list(r.formats),
+                      list(r.numeric_formats), list(r.storage_types),
+                      list(r.string_vars)):
+            assert not [c for c in where if str(c).startswith("__dashs")]
+
 
 # ===========================================================================
 # Both modes against Stata
@@ -590,8 +603,17 @@ def _record_case(rec):
 
 
 class TestBothModesJoinAsTwowayDoes:
-
-    pass
+    @pytest.mark.parametrize("rec", _orders_cases())
+    def test_saved_and_served_match_twoway(self, rec):
+        """The saved page's half: it joins as twoway does."""
+        if rec is None:
+            _truth()
+        spec, df, xvar = _record_case(rec)
+        saved = [_obs(xs, _A, xvar) for f in _saved_figs(_saved(spec, df))
+                 for xs in _joined(f, xvar)]
+        assert saved
+        for got in saved:
+            assert got == rec["obs"], ("saved", got, rec["obs"])
 
 
 # ===========================================================================
@@ -793,6 +815,23 @@ class TestTheSortColumnsNeverReachTheUser:
         r = _saved(self._spec(), self._df(), labels=True)
         meta = dr._dash_csv_meta(r.df.columns, r.formats, {}, {}, {})
         assert not [c for c in meta["columns"] if c.startswith("__dashs")]
+
+    def test_not_in_a_tooltip(self):
+        r = _saved(self._spec(), self._df(), labels=True)
+        tips = []
+        for fig in _saved_figs(r):
+            for t in fig.select({"type": HoverTool}):
+                tips.append(json.dumps(t.tooltips, default=str))
+        assert tips
+        assert not [t for t in tips if "__dashs" in t]
+
+    def test_not_in_a_note_or_axis(self):
+        _r, msgs, _p = _saved(self._spec(), self._df(), labels=True,
+                              page=True)
+        assert not [m for m in msgs if "__dashs" in m]
+        for fig in _saved_figs(_r):
+            for ax in list(fig.xaxis) + list(fig.yaxis):
+                assert "__dashs" not in str(ax.axis_label or "")
 
 
 # ===========================================================================

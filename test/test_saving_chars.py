@@ -67,3 +67,13 @@ class TestTheTruthFixture:
             assert rec["rc"] == 0 and rec["written"] is True, (key, rec)
 
 
+
+class TestTheRendererAcceptsWhatTwowayWrites:
+
+    @pytest.mark.parametrize("key", _S04_KEYS)
+    def test_the_four_s04_characters_pass_the_python_route(self, truth, key):
+        """The saved page's path (the served app's is in
+        test_saving_chars_served.py)."""
+        stem = _stem(truth["probes"][key])
+        html = "/tmp/x/%s.html" % stem
+        assert dr._validate_output_path(html, "standalone") == html

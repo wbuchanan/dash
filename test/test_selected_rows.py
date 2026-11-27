@@ -389,6 +389,12 @@ def _foreign():
 
 class TestTheLpolyGrid:
 
+    def test_the_grid_follows_n_obs_in_both_modes(self):
+        spec = _lpoly_spec(74)
+        r = jo._saved(spec, _foreign(), labels=True)
+        figs = jo._saved_figs(r)
+        assert _x_lp(figs) == [50]
+        assert [c["n_dataset"] for c in _lpoly_cfgs(figs)] == [74]
 
     def test_set_graph_n_obs(self):
         gm = dr.GlyphMapper()

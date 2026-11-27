@@ -435,3 +435,26 @@ class TestTheFixture:
 def wd(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     return tmp_path
+
+
+# ---- the saved page's half of the tests of both formats ----------------------
+#
+# Each test below is the saved-page half of the test of the same name in
+# test_legend_order_served.py, which checks both formats in one body and is
+# not collected while the served application is suspended.
+
+
+class TestBothModes:
+    @pytest.mark.parametrize("pid,plots,legend", _PROBES,
+                             ids=[p[0] for p in _PROBES])
+    def test_the_page_and_the_app_agree(self, pid, plots, legend, wd,
+                                        truth):
+        sfig, _, page = _build("saved", plots, legend, wd)
+        slg = _series_legend(sfig)
+        assert _rows(slg) == _page_rows(page)
+        want = truth["probes"][pid]["keys_in_drawn_order"]
+        got = _drawn(slg)
+        if pid == "l_label_two_lines":
+            # Two lines beside one: the heights interleave in the SVG.
+            got, want = sorted(got), sorted(want)
+        assert got == want, (pid, got, want)

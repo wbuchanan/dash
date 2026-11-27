@@ -255,3 +255,16 @@ class TestTheHarnessIsHonest:
         # case above vacuously pass.
         assert len(PAYLOADS) >= 5 and len(_TAB_SAFE) >= 3
         assert any("<" in v for v in PAYLOADS.values())
+
+
+    # The saved page's half of each of the two below; the served app's is
+    # in test_title_escaping_served.py.
+
+    def test_a_plain_subtitle_reaches_the_div_unchanged(self):
+        div = _subtitle_div(_models("saved", _spec(subtitle="Plain sub")))
+        assert "Plain sub" in div.text, "saved"
+
+    def test_a_plain_tab_title_reaches_the_panel(self):
+        titles = _tab_titles(_models("saved",
+                                     _spec(tabs="One: g1 / Two: g2")))
+        assert titles == ["One", "Two"], ("saved", titles)

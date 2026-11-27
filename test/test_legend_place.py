@@ -668,3 +668,15 @@ class TestByBplacement:
         assert len(notes) == 1 and "bogus" in notes[0], notes
 
 
+def test_cols_inside_by():
+    """by(, legend(cols(1))): twoway draws by()'s two keys in one row, as
+    without cols() (legend_place_truth.json by_scale_0 against by_default:
+    the same regions and key texts, nothing noted); dash's by() cell is
+    the same on the saved page, two columns in one row.  (The served
+    application's half is in test_legend_place_served.py.)"""
+    for k in ("regions", "key_texts", "log"):
+        assert TRUTH["by_scale_0"][k] == TRUTH["by_default"][k], k
+    got, notes = _by_cell_sig("saved", "foreign, legend(cols(1))", "")
+    assert got == _by_cell_sig("saved", "foreign", "")[0]
+    assert got[4:6] == (2, 1), got[4:6]
+    assert notes == []

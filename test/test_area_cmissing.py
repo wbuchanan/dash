@@ -397,7 +397,29 @@ class TestEstimatorsBreak:
 
 class TestAfterAMove:
 
-    pass
+    @requires_node
+    def test_the_rarea_outline_follows_a_move(self):
+        """rarea cmissing(n) after a dropdown move to Foreign: the saved
+        page's own filter script (under node) leaves each outline Line
+        one run per run of kept present rows (WP-37 DG-5)."""
+        df = _auto(20)
+        spec = tp._spec(graphs=[("g1", [_rarea(cmissing="n", sort="sort")],
+                                 {}, {})],
+                        build_options={"filter": "foreign, type(dropdown)"})
+        saved = _outline_runs(_saved_figs(
+            _saved_move(spec, df, ("Select", "Foreign")))[0])
+        kept = df[df["foreign"] == 1].sort_values("weight", kind="stable")
+        want, cur = [], []
+        for w, o in zip(kept["weight"], kept["mpg"].notna()):
+            if o:
+                cur.append(float(w))
+            elif cur:
+                want.append(cur)
+                cur = []
+        if cur:
+            want.append(cur)
+        assert len(want) > 1
+        assert saved == [want, want], saved
 
 
 # ===========================================================================

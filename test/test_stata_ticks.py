@@ -1046,6 +1046,23 @@ class TestBuildTicksAskStata:
         assert pr[0] in lo["g1"] and tu[0] not in lo["g1"]
         assert tu[0] in lo["g2"] and pr[0] not in lo["g2"]
 
+    @pytest.mark.parametrize("case", sorted(_KEY_SPECS))
+    def test_served_colour_keys_match_saved(self, tmp_path, monkeypatch,
+                                            case):
+        """At build the saved page's colour keys draw Stata's answers
+        (DECISIONS A-16, A-19)."""
+        plots, go, var = _KEY_SPECS[case]
+        spec = tda._spec(plots, go)
+        monkeypatch.setitem(sys.modules, "sfi", _FakeStata(_ends))
+        saved = _keys(list(_saved_on(spec).figures.values()))
+        assert saved == [list(_auto_lohi(var))]
+
+    def test_served_minor_counts_match_saved(self, tmp_path, monkeypatch):
+        spec = tda._spec([_P_("scatter", "price", "mpg")], {"ymtick": "#4"})
+        monkeypatch.setitem(sys.modules, "sfi", _FakeStata(_ends))
+        saved = tda.tb._panels(list(_saved_on(spec).figures.values()))
+        assert _minor_pos(saved[0], "y") == list(_auto_lohi("price"))
+
 
 class TestTheKeyTables:
     @pytest.mark.parametrize("case", ["apply_colorvar", "z_options",

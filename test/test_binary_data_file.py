@@ -263,4 +263,21 @@ class TestBothLoaders:
         pd.testing.assert_frame_equal(a[self._NAMES], b[self._NAMES])
         assert a["s"].tolist() == ADVERSARIAL
 
+    def test_extended_missing_reaches_both_loaders(self, tmp_path):
+        raw = [1.0, _Missing.getValue(".a"), _Missing.getValue("."), 3.0]
+        dp = str(tmp_path / "d.json")
+        assert dr._dash_write_stata_data(dp, "rep78", sfi=_Sfi(raw)) == ""
+        sp = _spec_file(tmp_path, "rep78", "rep78")
+        for df in (_saved_frame(sp, dp),):
+            assert df["__dashm_rep78"].tolist() == ["", "a", "", ""]
+            assert np.array_equal(df["rep78"].to_numpy(dtype=float),
+                                  [1.0, np.nan, np.nan, 3.0], equal_nan=True)
+
+    def test_no_observations_keeps_the_variables(self, tmp_path):
+        fake = FakeSfi({"y": [], "x": []}, {"y": "double", "x": "double"})
+        dp = _write(tmp_path, fake, "y x")
+        sp = _spec_file(tmp_path)
+        for df in (_saved_frame(sp, dp),):
+            assert list(df.columns)[:2] == ["y", "x"] and len(df) == 0
+
 

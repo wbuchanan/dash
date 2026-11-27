@@ -201,6 +201,24 @@ class TestAfterAFilterMove:
         assert not bad, "\n".join(map(str, bad))
 
 
+class TestTheRefinishKeepsIt:
+    def test_both_modes_agree(self):
+        """The saved page's half: the saved plan carries the added value
+        as ``extra``, and the node re-finish of the saved page keeps it
+        among the ticks after one move.  (That the served
+        ``_dash_refinish_axes`` writes the same ticks and ranges is in
+        test_axis_add_served.py.)"""
+        spec = tda._spec(_SC, {"ylabel": "25, add"}, filt=tda._RANGE[0])
+        r = tda._saved(spec)
+        plan, _models = dr._dash_axis_plan(r.figures, r._facet_map,
+                                           zoom=False)
+        ys = [a for g in json.loads(plan) for p in g["panels"]
+              for a in p["axes"] if a["letter"] == "y"]
+        assert ys and all(a["extra"] == [25.0] for a in ys), ys
+        saved = tda._axes_of(tda._move_saved(r, *tda._RANGE[1:]))
+        assert 25.0 in saved[0][2]
+
+
 #: A 60-month %tm frame (2000m1-2004m12), y = 100 + n.
 _TM = pd.DataFrame({"t": np.arange(480.0, 540.0),
                     "y": 100.0 + np.arange(1.0, 61.0)})

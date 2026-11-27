@@ -403,6 +403,38 @@ class TestTheUnificationKeepsD2Closed:
     The point of this class is that the NEXT hand-written branch fails here.
     """
 
+    def test_pci_draws_the_same_segments(self, tmp_path):
+        """The saved page's half (the served application's is in
+        test_server_layer_defects_served.py)."""
+        spec = make_spec([plot_for("pci")])
+        assert glyph_names(standalone(tmp_path, spec)[0]) == ["Segment"]
+
+    def test_fpfitci_draws_its_band_in_both_modes(self, tmp_path):
+        """The saved page's half (the served application's is in
+        test_server_layer_defects_served.py)."""
+        spec = make_spec([plot_for("fpfitci")])
+        std = glyph_names(standalone(tmp_path, spec)[0])
+        assert "VArea" in std, (
+            "the saved fpfitci drew no confidence band: %r" % std)
+
+    @pytest.mark.parametrize("ptype", sorted(_PC))
+    @pytest.mark.parametrize("repeat", ["y", "x", "none"])
+    def test_a_pc_plot_with_a_repeated_variable_agrees(self, tmp_path,
+                                                       ptype, repeat):
+        """The saved page's half (the served application's is in
+        test_server_layer_defects_served.py): the layer is drawn."""
+        p = plot_for(ptype)
+        if repeat == "y":
+            p["y2var"] = p["y1var"]
+        elif repeat == "x":
+            p["x2var"] = p["x1var"]
+        spec = make_spec([p])
+        std = glyph_names(standalone(tmp_path, spec)[0])
+        assert std, (
+            "%s with a repeated %s variable: standalone %r"
+            % (ptype, repeat, std)
+        )
+
 
 # ===========================================================================
 # mlabel()
@@ -449,6 +481,14 @@ class TestALayerThatDrewNothingSaysSoInBothModes:
     ``_dash_report_empty_layer``, so the text cannot drift either.
     """
 
+    def test_a_rejected_function_expression_is_reported(self, tmp_path):
+        """The saved page's half (the served application's is in
+        test_server_layer_defects_served.py)."""
+        spec = make_spec([plot_for("function")])
+        spec["graphs"][0]["plots"][0]["expr"] = "__import__('os')"
+        std = [w for w in standalone(tmp_path, spec)[2] if "drew nothing" in w]
+        assert std, "the saved page drew an empty function layer in silence"
+
 
 # ===========================================================================
 # Qualifiers
@@ -464,6 +504,58 @@ class TestAPerPlotQualifierIsRead:
     where the saved dashboard drew five, with no warning and no visible
     difference except the wrong answer.
     """
+
+    def test_a_plot_level_if_selects_rows(self, tmp_path):
+        spec = make_spec([plot_for("scatter", if_expr="foreign==1")])
+        assert drawn_rows(standalone(tmp_path, spec)[0]) == [("Scatter", 5)]
+
+    def test_a_plot_level_in_selects_rows(self, tmp_path):
+        spec = make_spec([plot_for("scatter", in_expr="1/3")])
+        assert drawn_rows(standalone(tmp_path, spec)[0]) == [("Scatter", 3)]
+
+    def test_a_second_layers_qualifier_is_not_lost(self, tmp_path):
+        """The shape `dash.ado' actually produces: layer 1 bare, layer 2 if."""
+        spec = make_spec([plot_for("scatter"),
+                          plot_for("scatter", if_expr="foreign==1")])
+        std = drawn_rows(standalone(tmp_path, spec)[0])
+        assert std == [("Scatter", 10), ("Scatter", 5)]
+
+    @pytest.mark.parametrize("ptype", ["line", "bar", "spike", "area",
+                                       "connected", "dropline", "dot"])
+    def test_the_qualifier_reaches_every_ordinary_type(self, tmp_path, ptype):
+        spec = make_spec([plot_for(ptype, if_expr="foreign==1")])
+        std = drawn_rows(standalone(tmp_path, spec)[0])
+        # One renderer per layer (connected and dropline draw two: the line
+        # or stem and the markers), each over the five foreign cars
+        # (measured 24sep2026).  all() alone passed a layer that drew no
+        # renderer in either mode.
+        layers = {"connected": 2, "dropline": 2}.get(ptype, 1)
+        if ptype == "area":
+            # Flipped (WP-34 PIC-1): the outline is the area's whole
+            # polygon, one ring rebuilt from the fill's source (A-6) --
+            # 5 tops, 5 bases and the closing vertex -- and its key swatch
+            # (one row), after the fill.
+            # Flipped (D80 batch 12, 1122220e; outline_path_truth.json
+            # A00-A07): the ring's base is two points, at the last row's x
+            # and then the first's, as twoway strokes it, so 5 tops, 2
+            # bases and the closing vertex.
+            assert [n for _, n in std[1:]] == [8, 1], std
+            std = std[:1]
+        if ptype == "dot":
+            # Its rows of dots come first (WP-31 B5b), 76 for each of the
+            # five cars over the scale 10..40 at 75 dots (base 10: one dot
+            # to the scale's foot, 75 to its top), then the five markers.
+            assert std[0] == ("Scatter", 5 * 76), std
+            std = std[1:]
+        assert [n for _, n in std] == [5] * layers, (
+            "%s drew %r rows under `if foreign==1'; five observations "
+            "satisfy it" % (ptype, std)
+        )
+
+    def test_a_range_layers_qualifier_is_read(self, tmp_path):
+        spec = make_spec([plot_for("rspike", if_expr="foreign==1")])
+        std = drawn_rows(standalone(tmp_path, spec)[0])
+        assert std and all(n == 5 for _, n in std), "saved %r" % (std,)
 
 
 class TestAKpiQualifierIsApplied:
@@ -483,6 +575,25 @@ class TestAKpiQualifierIsApplied:
              "bgcolor": "", "update": "", "value": "", "display": ""}
         k.update(over)
         return k
+
+    def test_a_kpi_if_is_honoured(self, tmp_path):
+        spec = make_spec([plot_for("scatter")],
+                         kpis=[self._kpi(if_expr="foreign==1")])
+        want = _DF.loc[_DF["foreign"] == 1, "mpg"].mean()
+        saved_text = kpi_text_standalone(tmp_path, spec, "k1")
+        # The card shows four decimals, so the tolerance is the card's,
+        # not the float's.
+        assert abs(float(saved_text.replace(",", "")) - want) < 1e-3, (
+            "saved KPI shows %r; mean(mpg) if foreign==1 is %r"
+            % (saved_text, want)
+        )
+
+    def test_a_kpi_in_is_honoured(self, tmp_path):
+        spec = make_spec([plot_for("scatter")],
+                         kpis=[self._kpi(in_expr="1/3")])
+        want = _DF["mpg"].iloc[:3].mean()
+        saved_text = kpi_text_standalone(tmp_path, spec, "k1")
+        assert abs(float(saved_text.replace(",", "")) - want) < 1e-3
 
 
 # ===========================================================================
@@ -506,6 +617,16 @@ class TestEveryFigureCarriesTheSameHover:
     first.
     """
 
+    @pytest.mark.parametrize("ptype", ALL_TYPES)
+    def test_no_figure_carries_two_identical_hovers(self, tmp_path, ptype):
+        """The saved renderer's own half of the defect."""
+        spec = make_spec([plot_for(ptype)])
+        got = tooltips(_standalone_once(spec)[0])
+        assert len(got) == len(set(got)), (
+            "%s saved: the figure carries the same tooltip twice: %s"
+            % (ptype, got)
+        )
+
 
 # ===========================================================================
 # The smaller divergences (GAPS.md D7)
@@ -522,6 +643,12 @@ class TestTheLegendSaysTheSameThing:
     label size rather than its text size -- 10pt against 11pt, and those two
     differ for 13 of the 14 shipped schemes.
     """
+
+    def test_the_level_reaches_the_bands_key(self, tmp_path):
+        spec = make_spec([plot_for("lfitci", {"level": "90"})],
+                         {"level": "90"})
+        std = legends(standalone(tmp_path, spec)[0])
+        assert std[0][0][0] == "90% CI", "saved %r" % (std,)
 
 
 class TestLayoutPlacementMeansOneThing:
@@ -564,6 +691,14 @@ class TestTheKpiCardIsFormattedTheSameWay:
              "update": "", "value": "", "display": ""}
         k.update(over)
         return k
+
+    def test_a_variables_own_display_format_is_used(self, tmp_path):
+        spec = make_spec([plot_for("scatter")],
+                         {"formats": {"weight": "%12.0fc"}},
+                         kpis=[self._kpi(fmt="")])
+        std = kpi_text_standalone(tmp_path, spec, "k1")
+        assert "," in std, (
+            "the variable's own %%12.0fc was not applied: saved %r" % (std,))
 
 
 class TestTabsAreWhereTheHelpSaysTheyAre:

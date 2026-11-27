@@ -143,6 +143,17 @@ class TestNamedPatterns:
     def test_a_quoted_formula_is_its_text(self):
         assert T.translate_lpattern('"-."') == T.translate_lpattern("-.")
 
+    @pytest.mark.parametrize("w", ["vvthin", "medium", "thick", "vthick"])
+    def test_the_pen_width_is_not_the_unit(self, w):
+        """The saved page's half (the served application's is in
+        test_line_patterns_served.py)."""
+        assert TRUTH[f"pat.dash_w.{w}"]["runs_rs"] == \
+            TRUTH["pat.dash_w.medium"]["runs_rs"]
+        assert TRUTH["unit_rs_per_number"][w] == pytest.approx(1.0, abs=0.01)
+        gs, _ = _lines("standalone", [_line(lpattern="dash", lwidth=w)])
+        assert _period_matches(list(gs[0].line_dash),
+                               TRUTH[f"pat.dash_w.{w}"]["runs_rs"])
+
 
 @pytest.mark.parametrize("mode", MODES)
 class TestDrawn:

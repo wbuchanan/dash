@@ -460,6 +460,13 @@ class TestTheButtonIsThereWhenAsked:
         assert a["filter_specs_json"] == \
             r.filter_callbacks[0].args["filter_specs_json"]
 
+    def test_a_dashboard_with_no_filter_downloads_every_row(self, tmp_path):
+        """The saved page's half (the served application's is in
+        test_export_served.py)."""
+        r = _saved(tmp_path, _export_spec(csv=True, filters=False))
+        text = _saved_file(r, {})
+        assert text.count("\r\n") == len(_DF) + 1
+
 
 # The widget values both modes are given: foreign == 1 and 18 <= mpg <= 26.
 _STATE = {"foreign": "1", "mpg": (18.0, 26.0)}
@@ -474,6 +481,19 @@ class TestTheFileHoldsTheFilteredRows:
     def test_the_saved_page(self, tmp_path):
         r = _saved(tmp_path, _export_spec())
         assert _saved_file(r, _STATE) == self._WANT
+
+    def test_all_rows_before_any_filter_moves_and_the_modes_agree(
+            self, tmp_path):
+        """The saved page's half (the served application's is in
+        test_export_served.py)."""
+        saved = _saved_file(_saved(tmp_path, _export_spec()), {})
+        lines = saved.split("\r\n")
+        assert lines[0] == "mpg,foreign,make,day"
+        assert lines[1] == "22,Domestic,007,2020-01-16"
+        assert lines[2] == "17,Foreign,'=cmd(),2020-01-17"
+        # The missing mpg is an empty field, the empty string too.
+        assert lines[3] == ',Foreign,"a,b",2020-01-18'
+        assert lines[4] == "30,Domestic,,"
 
 
 class TestTheServedDownload:

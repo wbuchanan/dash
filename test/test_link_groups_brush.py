@@ -335,6 +335,14 @@ class TestBrushFilter:
         assert dr._dash_brush_mode(None) == "highlight"
 
 
+    def test_nonselection_alpha_is_zero_under_filter_both_modes(
+            self, tmp_path):
+        spec = _spec(_FOUR[:2], link="_all", brush="filter")
+        r = _saved(spec)
+        for n in ("g1", "g2"):
+            assert _ns_alphas(r.figures[n]) and all(
+                a == 0.0 for a in _ns_alphas(r.figures[n])), n
+
     def test_highlight_default_keeps_the_alpha(self, tmp_path):
         r = _saved(_spec(_FOUR[:2], link="_all"))
         assert all(a == pytest.approx(dr._NONSELECTION_ALPHA)

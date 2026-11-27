@@ -117,6 +117,36 @@ class TestMbandBandsIsBounded:
         col = next(c for c in ds.data if len(ds.data[c]))
         assert len(ds.data[col]) == 4
 
+    @pytest.mark.parametrize("bands, drawn, noted", [
+        ("1000", 1000, False), ("1001", 37, True)])
+    def test_the_two_modes_use_the_same_limit(self, tmp_path, bands, drawn,
+                                              noted):
+        """The saved page's half (the two-mode test is in
+        test_resource_limits_served.py): the band medians of 5,000
+        distinct x, at the bound and one past it.  bands(1000) is 1,000
+        knots; bands(1001) is outside [1, 1000], so the page notes it and
+        uses the default rule, round(min(10*log10(5000), sqrt(5000))) = 37
+        bands."""
+        from bokeh.models import GlyphRenderer
+        n = 5000
+        df = pd.DataFrame({"x": np.arange(n, dtype=float),
+                           "y": np.sin(np.arange(n) / 50.0)})
+        spec = _spec([_graph("g1", [{"type": "mband", "yvar": "y",
+                                     "xvar": "x",
+                                     "options": {"bands": bands}}])])
+
+        def knots(models):
+            return [len(m.data_source.data["x_mb"]) for m in models
+                    if isinstance(m, GlyphRenderer)
+                    and "x_mb" in m.data_source.data]
+
+        r, _html, msgs = _standalone(tmp_path, spec, df)
+        saved = knots(r.figures["g1"].renderers)
+        assert saved == [drawn], saved
+        note = "mband option bands(%s) is outside [1.0, 1000.0]" % bands
+        assert len(_named(msgs, note)) == int(noted), msgs
+        assert dr._MAX_MBANDS == 1000
+
 
 # ---------------------------------------------------------------------------
 # The two that must not be run in-process: one hangs, one blows the C stack.
@@ -647,6 +677,13 @@ class TestTheGraphAndPlotLimits:
         out, msgs = _warns(lambda: dr._dash_cap_spec(spec, dr._dash_limits({})))
         assert out == spec and not msgs
 
+    def test_both_modes_draw_only_the_graphs_within_the_limit(self, tmp_path):
+        spec = _spec([_graph("a"), _graph("b"), _graph("c")],
+                     limits={"graphs": 2})
+        r, _, msgs = _standalone(tmp_path, spec, _frame())
+        assert sorted(r.figures) == ["a", "b"]
+        assert _named(msgs, "3 graphs and KPI cards", "dash_max_graphs")
+
 
 class TestADropdownOnAContinuousVariable:
     """AC-19.1: it warns and is capped.  A numeric or date variable gets the
@@ -770,6 +807,13 @@ class TestByOnAHighCardinalityVariable:
         assert [k for k, _ in got] == [(1.0, 1.0), (1.0, 2.0), (2.0, 1.0)]
         assert _named(msgs, "by(a b)", "4 groups")
 
+    def test_both_modes_draw_the_first_panels(self, tmp_path):
+        spec = _spec([_graph("g1", by="g")], limits={"by_groups": 4})
+        r, _, msgs = _standalone(tmp_path, spec, _frame(24, groups=12))
+        panels = [k for k in r.figures if k.startswith("g1")]
+        assert len(panels) == 4, sorted(r.figures)
+        assert _named(msgs, "by(g) on graph 'g1' has 12 groups")
+
 
 def _widest_rows(namespace, monkeypatch=None):
     """Wrap *namespace*'s gridplot() so each call records the length of the
@@ -839,6 +883,29 @@ class TestByColsCannotOutgrowThePanels:
             f"gridplot() was handed a row of {max(widths):,} cells for four "
             f"panels")
 
+    @pytest.mark.parametrize("cols", ["4", "5", "1000000"])
+    def test_a_cols_past_the_panels_draws_one_row_as_it_always_did(
+            self, tmp_path, cols):
+        from bokeh.models import GridPlot
+        spec = _spec([_graph("g1", by=f"g, cols({cols})")])
+        want = [(0, 0), (0, 1), (0, 2), (0, 3)]
+
+        def panels(grids):
+            # Flipped (WP-30 P1.15a): the grid holds the overall text's
+            # chrome cells too; the panel rows are read without them.
+            from by_panel_probe import is_chrome
+            [g] = [g for g in grids
+                   if any(type(c[0]).__name__ == "figure"
+                          for c in g.children)]
+            # WP-30 P1.15c: columns from the first panel column, past the
+            # y-axis title's.
+            got = [(c[1], c[2]) for c in g.children if not is_chrome(c[0])]
+            c0 = min((c for _, c in got), default=0)
+            return [(r, c - c0) for r, c in got]
+
+        r, _, _ = _standalone(tmp_path, spec, _frame(12, groups=4))
+        assert panels(r._last_layout_root.select({"type": GridPlot})) == want
+
 
 class TestTheTabAndFilterLimits:
     def test_tabs_past_the_limit_are_dropped_with_a_note(self):
@@ -865,6 +932,24 @@ class TestTheTabAndFilterLimits:
         assert [s["varname"] for s in got] == ["v0", "v1", "v2"]
         assert _named(msgs, "5 filters", "the 3", "dash_max_filters",
                       "200"), msgs
+
+    def test_both_modes_draw_the_tabs_within_the_limit(self, tmp_path):
+        spec = _spec([_graph("a"), _graph("b"), _graph("c")],
+                     build={"tabs": "A: a / B: b / C: c"},
+                     limits={"tabs": 2})
+        r, html, msgs = _standalone(tmp_path, spec, _frame())
+        assert html.count('"name":"TabPanel"') == 2, (
+            html.count('"name":"TabPanel"'))
+        assert _named(msgs, "tabs() has 3 tabs")
+
+    def test_both_modes_build_the_filters_within_the_limit(self, tmp_path):
+        spec = _spec([_graph("g1")],
+                     build={"filter": "x, type(range) || y, type(range) || "
+                                      "g, type(range)"},
+                     limits={"filters": 2})
+        r, _, msgs = _standalone(tmp_path, spec, _frame())
+        assert len(r.filter_widgets) == 2
+        assert _named(msgs, "3 filters", "dash_max_filters")
 
 
 class TestTheServedAppDefinesEveryNameItReads:

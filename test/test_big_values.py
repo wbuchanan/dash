@@ -193,6 +193,21 @@ class TestTheRenderer:
     def test_the_translators_read_it_as_0(self, fn, value):
         assert getattr(dr.OptionTranslator, fn)(value) == 0.0
 
+    @pytest.mark.parametrize("value", sorted(_CLASS))
+    def test_a_marker_label_position_is_noted_and_drawn_at_12(self, value):
+        # dash.ado passes mlabposition() through as typed; twoway notes it
+        # once in its clockdir sentence and draws the labels at 12
+        # (big_values_truth.json mlabposition: equal_to 12).
+        assert "12" in T["mlabposition"][value]["equal_to"]
+        assert len(T["mlabposition"][value]["notes"]) == 1
+        lab = {"mlabel": "make"}
+        fp_ref, _ = _saved([plot_for("scatter", dict(lab, mlabposition="12"))],
+                           None)
+        fp, warns = _saved(
+            [plot_for("scatter", dict(lab, mlabposition=value))], None)
+        assert fp == fp_ref
+        assert tov._class_count(warns, value, "clockdir") == 1, warns
+
 
 # ---- legend(position()) that twoway's clockdir cannot read (S3 batch 17) ---
 

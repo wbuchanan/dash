@@ -1025,6 +1025,14 @@ def _tm2_frame():
 
 class TestKpiOfADate:
 
+    def test_the_sum_note_names_the_units(self, tmp_path):
+        """The saved page's half (the served application's is in
+        test_date_units_served.py)."""
+        spec = _kpi_spec([_kpi_def("sum", "date")])
+        _f, ws, _r = _build("saved", tmp_path / "a", spec)
+        ns = [x for x in ws if "adds up dates" in x]
+        assert len(ns) == 1 and "days since 01jan1960" in ns[0], ws
+
 
     @pytest.mark.parametrize("mode", _MODES)
     def test_a_monthly_mean_is_statas_month(self, tmp_path, mode):

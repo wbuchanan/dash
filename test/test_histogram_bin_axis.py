@@ -134,4 +134,13 @@ class TestAfterAMove:
         assert tda._ticks(figs[0], "x") == dr._dash_axis_count_ticks(
             mids[0], mids[-1], 5)
 
+    def test_served_refit(self):
+        """The saved page's half of the two-format test of this name
+        (test_histogram_bin_axis_served.py): the ticks the saved page
+        draws after the range move."""
+        spec = tda._spec([P("histogram", "mpg")], filt=tda._RANGE[0])
+        saved = tda._after("saved", spec, *tda._RANGE[1:])
+        assert tda._ticks(saved[0], "x") \
+            == [15.0, 20.0, 25.0, 30.0, 35.0, 40.0]
+
 
