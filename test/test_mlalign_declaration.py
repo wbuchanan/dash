@@ -23,6 +23,7 @@ sys.path.insert(0, HERE)
 
 import test_abbreviations as ab  # noqa: E402
 import ado_reads  # noqa: E402  (ARCH-2: which s() results the ado writes)
+import table_reads  # noqa: E402  (ARCH-3: the lists the tables write)
 
 ADO = os.path.join(ROOT, "dash.ado")
 FIXTURE = os.path.join(HERE, "fixtures", "bare_prefix_truth.json")
@@ -53,8 +54,8 @@ class TestMlalign:
         assert ("if `: length local mlalign' local _dash_pending "
                 "`\"`_dash_pending' mlalign\"'") not in body
         assert ado_reads.copies(body, "mlalign")
-        keys = re.search(r"local _oj_all (mcolor .*?)\n    mata:", src, re.S).group(1)
-        assert "mlalign" in keys.replace("///", " ").split()
+        assert "mlalign" in table_reads.local_words(
+            src, "_dash_plot_opts_to_json", "_oj_all")
 
     def test_the_spellings_bind_as_twoways(self):
         with open(FIXTURE, encoding="utf-8") as fh:

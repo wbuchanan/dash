@@ -195,7 +195,8 @@ class TestTheTypeSets:
                             set(dr._DASH_DERIVED_ORIENT_TYPES))):
             m = re.search(r"local %s\s+(.*?)\n" % name, ado)
             assert m, name
-            assert set(m.group(1).replace("///", "").split()) == want, name
+            words = m.group(1).split(" // types: ")[0]
+            assert set(words.replace("///", "").split()) == want, name
 
 
 class TestTheRoleRule:

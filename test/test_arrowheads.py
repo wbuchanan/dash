@@ -422,7 +422,8 @@ class TestMangle:
         assert "_dash_pending' mangle" not in ado
         assert "mangle barbsize headlabel" in ado
 
-        assert "MANGle(string) BARBSize(string) HEADlabel" in ado
+        for decl in ("MANGle(string)", "BARBSize(string)", "HEADlabel"):
+            assert ado.count(decl + " ") == 1, decl
 
 
 class TestHeadColours:

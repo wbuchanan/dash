@@ -473,8 +473,9 @@ class TestTheAdoText:
             assert ado.count(decl) == 1, decl
         for o in self._NINE:
             assert ado_reads.copies(ado, o), o
-        assert "dotextend ndots dsymbol dcolor dfcolor dsize dlcolor " \
-               "dlwidth dlalign ///" in ado
+        assert " ".join(("dotextend ndots dsymbol dcolor dfcolor dsize dlcolor "
+                         "dlwidth dlalign").split()) in " ".join(
+            ado.replace("///", " ").split())
         pend = re.findall(r"local _dash_pending `\"`_dash_pending' (\w+)\"'",
                           ado)
         # Flipped (WP-47 basic:PT-5): dlalign() is drawn, so it is no

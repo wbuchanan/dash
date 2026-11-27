@@ -975,7 +975,7 @@ class TestSizeUnits:
         row = _truth()[key]
         opt, val = re.search(r"([xy]size)\((.*)\)$", row["command"]).groups()
         ado, body, pat = _ado_kind()
-        assert "xsize=graphsize,1,100  ysize=graphsize,1,100" in ado
+        assert "xsize=graphsize,1,100 ///" in ado and "ysize=graphsize,1,100 ///" in ado
         assert pat is not None, body[:400]
         m = re.match(pat, val.strip())
         assert m, (val, pat)

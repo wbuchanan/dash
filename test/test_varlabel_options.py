@@ -37,6 +37,7 @@ import test_mode_parity as tp  # noqa: E402
 from conftest import load_app, make_data_json, render_models  # noqa: E402
 from test_server_layer_defects import plot_for  # noqa: E402
 import ado_reads  # noqa: E402  (ARCH-2: which s() results the ado writes)
+import table_reads  # noqa: E402  (ARCH-3: the lists the tables write)
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "varlabel_mlabel_truth.json")
 with open(_FIXTURE, encoding="utf-8") as _fh:
@@ -255,18 +256,16 @@ class TestTheDeclarations:
 
     def test_each_name(self):
         ado = ado_text()
-        assert "YVARLabel(string asis) XVARLabel(string asis)" in ado
+        for decl in ("YVARLabel(string asis)", "XVARLabel(string asis)"):
+            assert decl in ado, decl
         assert "_dash_label_split" in ado
         for o in ("yvarlabel", "xvarlabel"):
             assert ado_reads.copies(ado, o), o
-        m = re.search(r"local _oj_all mcolor msymbol(.*?)\n    mata:", ado, re.S)
-        keys = m.group(1).replace("///", " ").split()
+        keys = table_reads.local_words(ado, "_dash_plot_opts_to_json", "_oj_all")
         assert {"yvarlabel", "xvarlabel"} <= set(keys)
-        m = re.search(r"string scalar _dash_stylelist_keys\(\)\s*\{(.*?)\}",
-                      mata_text(), re.S)
         # Not stylelists: a range layer's two boundaries read two strings
         # and a quoted "" is a value (_dash_varlabel_tail).
-        sl = m.group(1).replace('"', " ").split()
+        sl = table_reads.stylelist_keys(mata_text())
         assert "yvarlabel" not in sl and "xvarlabel" not in sl
         assert "_dash_varlabel_tail(st_global(\"s(yvarlabel)\"), `series')" \
             in ado

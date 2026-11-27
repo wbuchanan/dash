@@ -47,7 +47,9 @@ def copy_pairs(text):
     found = []
     for m in _COPY_RUN.finditer(text):
         names = []
-        for word in m.group(2).replace("///", " ").split():
+        words = "\n".join(ln for ln in m.group(2).split("\n")
+                          if not ln.strip().startswith("//"))
+        for word in words.replace("///", " ").split():
             # `_gk_all' is _dash_gk_list's list (the plot parser's run).
             names += gk_list() if word == "`_gk_all'" else [word]
         found += [((m.start(), i), m.group(3) + n, n)

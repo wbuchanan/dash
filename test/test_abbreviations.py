@@ -946,8 +946,8 @@ def test_the_tr_23_6_scans_see_what_they_look_for():
     # _dash_gk_list's (three).
     # 189 -> 126: ARCH-2 the list of options not drawn yet, and its
     # notes, became the stage _dash_ppo_pending.
-    assert comments == {"_dash_parse_plot_opts": 126,
-                        "_dash_parse_graph_opts": 83}, comments
+    assert comments == {"_dash_parse_plot_opts": 154,
+                        "_dash_parse_graph_opts": 89}, comments
     # Every fold, in either form: 11 in the plot parser and 7 in the graph
     # parser (measured 24sep2026).  A fold the pattern stopped matching --
     # rewritten in a third form -- would leave the fold checks below
@@ -1065,9 +1065,9 @@ class TestTheAxisRouteKnowsDashsSpellings:
         and had to agree; _dash_gk_list is now the one copy, and every
         walk of the keys reads it."""
         src = _read(ADO_PATH)
-        lists = re.findall(r"c_local _gk_all ((?:.|\n)*?)\nend", src)
-        assert len(lists) == 1, len(lists)
-        words = lists[0].replace("///", " ").split()
+        assert len(re.findall(r"c_local _gk_all ", src)) == 1
+        import ado_reads
+        words = ado_reads.gk_list(src)
         assert len(words) == 88 and len(set(words)) == 88
         for key in ("ytick2", "xtick2", "yline2", "xline2"):
             assert key in words, key

@@ -315,7 +315,7 @@ class TestTheParsers:
         # With its stages put back in place (ARCH-2: _dash_seg_varlist).
         with open(os.path.join(REPO, "dash.ado"), encoding="utf-8") as fh:
             seg = ado_reads.inlined(fh.read(), "_dash_process_segment")
-        assert ('local _pt_nots "fpfit fpfitci lowess lpoly lpolyci"\n'
+        assert ('local _pt_nots "fpfit fpfitci lowess lpoly lpolyci" // types: pt_nots\n'
                 "        if `: list ptype in _pt_nots' {\n"
                 "            _dash_parse_varpart std `macval(varpart)'\n"
                 "        }\n        else {\n"

@@ -24,6 +24,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, _HERE)
 
 from test_abbreviations import _program_body  # noqa: E402
+import table_reads  # noqa: E402  (ARCH-3: the lists the tables write)
 
 _ROOT = os.path.join(_HERE, "..")
 _ADO = os.path.join(_ROOT, "dash.ado")
@@ -110,9 +111,7 @@ class TestTheKeyTable:
             mn = re.match(r"[A-Z0-9]*", w).group(0).lower() or w.lower()
             decl.setdefault(w.lower(), mn)
         mata = _read(_MATA)
-        keys = re.search(r'string scalar _dash_stylelist_keys\(\)\s*\{\s*'
-                         r'return\((.*?)\)\s*\}', mata, re.S).group(1)
-        keys = " ".join(re.findall(r'"([^"]*)"', keys)).split()
+        keys = table_reads.stylelist_keys(mata)
         table = re.findall(r'"([a-z]+)", "([a-z]+)"',
                            _mata_body(mata, "_dash_p_key"))
         assert [k for k, _ in table] == keys
