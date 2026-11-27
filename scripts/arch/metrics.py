@@ -170,6 +170,56 @@ def plot_type_lists(text, types, comment):
     return n
 
 
+_GEN_BEGIN = re.compile(r"^\s*(//|#) BEGIN ")
+_GEN_END = re.compile(r"^\s*(//|#) END ")
+_TYPES_TAG = re.compile(r"\s(//|#) types: \S+\s*$")
+
+
+def hand_type_lists(text, types, comment, python=False):
+    """The lines of *text* that name three or more plot types and that no
+    table or measured fixture writes: ``{"lists": n, "other": n}``.
+
+    Left out: comment lines, every line between a ``BEGIN`` and an ``END``
+    marker line (text a generator writes), a line tagged ``types: <list>``
+    (scripts/gen_tables.py writes its names) and, in Python, a line inside
+    a string that spans lines (a docstring, the page's script).  Of the
+    rest, ``lists`` counts the lines holding a run of three or more names
+    joined by a blank, ``|`` or ``", "``; ``other`` counts the lines that
+    name three or more types another way (a map from type to a value, a
+    sentence in a string).
+    """
+    names = "|".join(sorted(map(re.escape, types), key=len, reverse=True))
+    word = re.compile(r"(?<![A-Za-z0-9_])(%s)(?![A-Za-z0-9_])" % names)
+    runs = [re.compile(p % (names, names)) for p in (
+        r"(?<![\w|])(?:%s)(?: (?:%s)){2,}(?![\w|])",
+        r"(?<![\w|])(?:%s)(?:\|(?:%s)){2,}(?![\w|])",
+        r"(?<=\")(?:%s)(?:\", \"(?:%s)){2,}(?=\")")]
+    lines = text.splitlines()
+    skip = set()
+    if python:
+        try:
+            for t in tokenize.generate_tokens(io.StringIO(text).readline):
+                if t.type == tokenize.STRING and t.end[0] > t.start[0]:
+                    skip.update(range(t.start[0] - 1, t.end[0]))
+        except (tokenize.TokenError, IndentationError):
+            pass
+    out = {"lists": 0, "other": 0}
+    inside = False
+    for i, raw in enumerate(lines):
+        ln = raw.strip()
+        if _GEN_BEGIN.match(raw):
+            inside = True
+        gen = inside
+        if _GEN_END.match(raw):
+            inside = False
+        if gen or i in skip or not ln or ln.startswith(comment) or _TYPES_TAG.search(raw):
+            continue
+        if len(set(word.findall(ln))) < 3:
+            continue
+        out["lists" if any(r.search(ln) for r in runs) else "other"] += 1
+    return out
+
+
 def plot_types(tree):
     """The plot-type names: the `map_<name>' methods of GlyphMapper."""
     for n in tree.body:
@@ -218,6 +268,10 @@ def static_metrics(root=REPO):
             "dash.ado": plot_type_lists(ado, types, ("//", "*")),
             "dash_parse.mata": plot_type_lists(mata, types, ("//", "*")),
             "dash_render.py": plot_type_lists(py, types, ("#",))},
+        "plot_type_lists_by_hand": {
+            "dash.ado": hand_type_lists(ado, types, ("//", "*")),
+            "dash_parse.mata": hand_type_lists(mata, types, ("//", "*")),
+            "dash_render.py": hand_type_lists(py, types, ("#",), python=True)},
         "tests": {
             "files": len(tests),
             "lines": sum(t.count("\n") for t in test_text),

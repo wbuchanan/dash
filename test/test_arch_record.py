@@ -636,11 +636,30 @@ def test_plot_type_lists_count_lines_naming_three_types():
                                           "tsline", "rline"], ("//", "*")) == 2
 
 
+def test_hand_type_lists_leave_out_what_a_table_or_a_fixture_writes():
+    types = ["line", "bar", "scatter", "area"]
+    text = ("local a line bar scatter\n"                      # a list by hand
+            "local b line bar scatter // types: x\n"          # written from the table
+            "// BEGIN tw (generated)\nlocal c line bar area\n// END tw\n"
+            "local d line:1 bar:2 area:3\n"                   # a map, not a list
+            "// line bar scatter\n"
+            "local e line bar\n"
+            'x = ("line", "bar", "area")\n'
+            "y = a@line|bar|area\n")
+    assert metrics.hand_type_lists(text, types, ("//", "*")) == {"lists": 3, "other": 1}
+    py = ('"""line, bar and\narea are types: line bar area"""\n'
+          'A = ("line", "bar", "area")\n'
+          'B = {"line": 1, "bar": 2, "area": 3}\n')
+    assert metrics.hand_type_lists(py, types, ("#",), python=True) == \
+        {"lists": 1, "other": 1}
+
+
 @pytest.mark.batch  # reads all three source files: about four seconds
 def test_the_static_metrics_of_this_tree_hold_every_plan_metric():
     got = metrics.static_metrics(_REPO)
     assert set(got) >= {"code_lines", "app_text_lines", "copy_list_names",
                         "javascript_twins_by_name", "graph_option_list_copies",
                         "export_run_copies", "longest_program",
-                        "longest_python_function", "plot_type_lists", "tests"}
+                        "longest_python_function", "plot_type_lists",
+                        "plot_type_lists_by_hand", "tests"}
     assert got["plot_types"] >= 44 and got["tests"]["files"] > 100
