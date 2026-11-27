@@ -494,7 +494,7 @@ class TestHostileChromeKeys:
         else:
             assert got == want
 
-    @pytest.mark.parametrize("raw", ["1e308", "-5", "nan"])
+    @pytest.mark.parametrize("raw", ["-5", "nan"])
     def test_an_absurd_tick_length_is_bounded(self, tmp_path, monkeypatch,
                                               raw):
         with warnings.catch_warnings(record=True) as caught:
@@ -503,6 +503,23 @@ class TestHostileChromeKeys:
         assert 0 <= s.tick_length_px <= 100
         assert s.tick_length_px == pytest.approx(4 * 4 / 3)
         assert len([w for w in caught if "tick" in str(w.message)]) == 1
+
+    def test_a_tick_length_past_statas_range_draws_no_tick(self, tmp_path,
+                                                           monkeypatch):
+        """`gsize tick 1e308' is past Stata's double range: twoway reads
+        it as missing and draws no tick, in silence (S3 batch 14,
+        c8b66b5b; OptionTranslator.stata_overflow).  This case stood in
+        the test above, expecting the default length and a note, and went
+        stale with that fix because the release tier was not run.
+        Measured again 27nov2026 (StataNow 19.5, scatter mpg weight under
+        a scheme of `#include s2color' and this line, exported to SVG):
+        the default scheme draws ticks 40 units long, `gsize tick 0' and
+        `gsize tick 1e308' none, and Stata prints no note."""
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            s = _user(tmp_path, monkeypatch, "tlen", "gsize tick 1e308\n")
+        assert s.tick_length_px == 0.0
+        assert not [w for w in caught if "tick" in str(w.message)]
 
 
 _PLACE = {
