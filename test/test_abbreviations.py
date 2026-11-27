@@ -157,11 +157,12 @@ def _syntax_options(body):
 
 @pytest.fixture(scope="module")
 def declarations():
-    """{block: [(min, full), ...]} for the four syntax blocks S04 touches."""
+    """{block: [(min, full), ...]} for the four syntax blocks S04 touches
+    and dash image's."""
     src = _read(ADO_PATH)
     out = {}
     for prog in ("_dash_parse_graph_opts", "_dash_parse_plot_opts",
-                 "_dash_kpi", "_dash_build"):
+                 "_dash_kpi", "_dash_build", "_dash_image"):
         body = _program_body(src, prog)
         assert body is not None, "program %s not found in dash.ado" % prog
         out[prog] = _syntax_options(body)
@@ -642,7 +643,7 @@ def test_a_shared_spelling_binds_where_the_user_means_it(truth, plot_decls):
 def test_kpi_declares_the_documented_abbreviations(declarations):
     kpi = dict((full, mn) for mn, full in declarations["_dash_kpi"])
     bad = []
-    for full, want in (("name", "nam"), ("update", "upd")):
+    for full, want in (("update", "upd"),):
         got = kpi.get(full)
         if got is None:
             bad.append("dash kpi does not declare %s()" % full)
@@ -650,6 +651,15 @@ def test_kpi_declares_the_documented_abbreviations(declarations):
             bad.append("dash kpi %s(): dash.sthlp documents %s(), the "
                        "declaration only allows %r" % (full, want, got))
     assert not bad, "\n  ".join(bad)
+
+
+def test_name_takes_no_abbreviation_on_any_command(declarations):
+    """BUGS.md "dash kpi and dash image took nam() for name()" (27nov2026):
+    the option is name, and every command that takes it declares NAME, so
+    -syntax- refuses nam()."""
+    for prog in ("_dash_kpi", "_dash_image"):
+        decl = dict((full, mn) for mn, full in declarations[prog])
+        assert decl.get("name") == "name", prog
 
 
 # ============================================================
@@ -662,9 +672,10 @@ def test_help_documents_only_accepted_abbreviations(declarations, plot_decls,
     build = dict((full, mn) for mn, full in declarations["_dash_build"])
     plot  = dict((full, mn) for mn, full in plot_decls)
 
-    # WP-31 A3b: dash kpi's name() takes nam(), the graph's name() only
-    # name(), as twoway's; a spelling written for dash kpi -- its Syntax
-    # block and its own section -- is held to dash kpi's declaration first.
+    # A spelling written for dash kpi -- its Syntax block and its own
+    # section -- is held to dash kpi's declaration first.  (WP-31 A3b:
+    # dash kpi's name() took nam() where a graph's took name() only; since
+    # 27nov2026 dash kpi declares NAME() too and nam() is refused.)
     k0 = help_txt.index("{pstd}{ul:KPI card}")
     kpi_spans = ((k0, help_txt.index("{pstd}{ul:", k0 + 1)),
                  (help_txt.index("{marker kpi}"),
@@ -727,7 +738,9 @@ def test_help_documents_only_accepted_abbreviations(declarations, plot_decls,
     # 89 -> 82: WP-35 DT-15 mal:pha, lalp:ha, fa:lpha, jse:ed, colpal:ette,
     # colorn:levels and colorm:issing leave the help: dash refuses them as
     # twoway refuses them (P4-7).
-    assert len(seen) == 82, (
+    # 82 -> 81: nam:e is gone (27nov2026): name() takes no abbreviation
+    # on any command, and the help underlines none of it.
+    assert len(seen) == 81, (
         "%d documented abbreviations were checked" % len(seen))
     assert not bad, (
         "dash.sthlp documents %d spelling(s) dash rejects.\n  "

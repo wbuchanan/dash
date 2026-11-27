@@ -349,7 +349,7 @@ dash clear
 quietly summarize price
 local hc412 : display %12.0fc r(mean)
 local hc412 = strtrim("`hc412'")
-_hc4_run `"dash kpi mean(price), ti("Average") nam(k1) fmt(%12.0fc) sub("dollars") color(navy) bgcolor(#eeeeee) upd(brush)"'
+_hc4_run `"dash kpi mean(price), ti("Average") name(k1) fmt(%12.0fc) sub("dollars") color(navy) bgcolor(#eeeeee) upd(brush)"'
 assert r(rc) == 0
 local lg "`r(log)'"
 cert_log_has "`lg'", needle("(mean(price) = `hc412').")
@@ -366,7 +366,7 @@ capture dash kpi mean(price), title("T") name(k3) update(sometimes)
 assert _rc == 198
 capture dash kpi mean(price), title("T") name(k4) fmt(%12s)
 assert _rc == 198
-display "HC4-12 PASS: ti() nam() fmt() sub() color() bgcolor() upd() are stored, update() defaults to filter, update(sometimes) and fmt(%12s) are refused"
+display "HC4-12 PASS: ti() name() fmt() sub() color() bgcolor() upd() are stored, update() defaults to filter, update(sometimes) and fmt(%12s) are refused"
 
 // ================================================================
 // HC4-13 -- count and dcount of a string variable count what Stata counts

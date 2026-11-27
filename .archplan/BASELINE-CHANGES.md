@@ -52,3 +52,19 @@ Each re-taken baseline is again the merge of two runs: no value varies in the mo
 **Unchanged.**  The drawn-model and after-move baselines, served layers included, in both Bokeh versions (the 186-entry check; `dash_render.py` was not touched).  The pixel baseline was not re-run: no page changed.
 
 The re-taken baseline is the merge of two runs; only the unseeded `jitter()` example's page varies, as before.
+
+## 3. 27nov2026: dash kpi and dash image take name() in full only
+
+- **BUGS.md entry:** "dash kpi and dash image took nam() for name()" (closed), on the maintainer's ruling that nam() is always refused.
+- **Fix:** `dash.ado`: `_dash_kpi` and `_dash_image` declare `NAME()`.
+- **Test written first:** `test/test_abbreviations.cscript` A8 (failed before the fix: nam(zqk1) registered zqk1).
+
+**What changed in the baselines.**  `scripts/arch/baseline/stata.json` only, in three of 1,264 units, each a frozen `dash kpi` command that typed `nam()`:
+
+| Unit | Before | Now |
+|---|---|---|
+| `cert-06145f0ef8` | `KPI 'k10' registered (mean(mpg) = 21.30)`, rc 0 | `option name() required`, r(198) |
+| `cert-11aace0e1d` | `KPI 'k10' registered (max(mpg) = 41)`, rc 0 | `option name() required`, r(198) |
+| `cert-3b65b5db6a` | `KPI 'zqk1' registered`, rc 0 | `option name() required`, r(198) |
+
+The three were recorded twice and agree.  The other 1,261 units are identical to the baseline (the full Stata check, run before the three were re-taken).  No page changed, so the model and pixel baselines stand.

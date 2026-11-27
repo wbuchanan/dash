@@ -13947,7 +13947,10 @@ end
 // (measured 15oct2026, test/fixtures/edge_title_truth.json refuse_nam*,
 // test_abbreviations.cscript U27-10).  dash declared NAMe and took nam()
 // as name(); it declares NAME now, so -syntax- leaves them to the
-// catch-all.  Called by _dash_process_segment right after
+// catch-all.  dash kpi and dash image declare NAME too (27nov2026,
+// BUGS.md; test_abbreviations.cscript A8): they have no catch-all, so
+// -syntax- itself refuses nam() there, r(198): "option name() required"
+// with no name() beside it, "option nam() not allowed" with one.  Called by _dash_process_segment right after
 // _dash_refuse_short jit, and after the paren-mode comma right after
 // _dash_refuse_unbound (before the second-name() check, which would read
 // nam() as a second name()), with the parser's s() in place: the first
@@ -15331,7 +15334,7 @@ program define _dash_kpi
     // here so it is refused in summarize's words below, not syntax's.
     syntax anything(name=statspec) [if] [in] [aweight fweight iweight pweight] , ///
         TItle(string)           ///
-        NAMe(string)            ///
+        NAME(string)            ///
         [ FMT(string)           ///
           SUBtitle(string)      ///
           COLOR(string)         ///
@@ -15662,7 +15665,7 @@ end
 program define _dash_image
     version 19
     mata: _dash_check_utf8(strtrim(st_local("0")))
-    syntax using/ , NAMe(string) [CAPtion(string) ALT(string) LINK(string)]
+    syntax using/ , NAME(string) [CAPtion(string) ALT(string) LINK(string)]
 
     // name() by dash kpi's rules and bound (see _dash_kpi): an image's
     // longest globals, dash_img_<name>__lnk and its siblings, put 14

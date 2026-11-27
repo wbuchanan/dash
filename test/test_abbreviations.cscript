@@ -902,27 +902,42 @@ forvalues i = 1/`zqa_ncase' {
 }
 
 // ----------------------------------------------------------------
-// A8 — dash kpi abbreviations
+// A8 — name() takes no abbreviation on dash kpi or dash image
 //
-// dash.ado:1065 declares  name(string)   all lowercase  -> no abbreviation
-// dash.ado:1070 declares  UPDATE(string) all capitals   -> no abbreviation
-// dash.sthlp:61 and :66 document nam() and upd().
+// The option is name: nam() is not it, on a graph (twoway's own rule,
+// U27-10), on a KPI card or on an image panel (maintainer, 27nov2026).
+// dash kpi and dash image declared NAMe() and took nam() -- nam(zqk1)
+// registered the card zqk1 -- where they declare NAME() now and -syntax-
+// refuses it, r(198) ("option name() required", as no name() is given).  upd() stays dash
+// kpi's own abbreviation.
 // ----------------------------------------------------------------
 capture quietly dash clear
 capture noisily dash kpi mean(mpg), ti(Average) nam(zqk1)
 local rc_nam = _rc
+local reg_nam "${dash_graph_registry}${dash_kpi_zqk1}"
+// The file is not looked for before the options are read: r(198), not
+// the r(601) a missing file gets under name().
+capture noisily dash image using "`c(tmpdir)'zq_a8_nosuch.png", nam(zqi1)
+local rc_inam = _rc
+capture noisily dash image using "`c(tmpdir)'zq_a8_nosuch.png", name(zqi1)
+local rc_iname = _rc
+capture noisily dash kpi mean(mpg), ti(Average) name(zqk1)
+local rc_name = _rc
 capture {
-    assert `rc_nam' == 0
+    assert `rc_nam' == 198 & "`reg_nam'" == ""
+    assert `rc_inam' == 198 & `rc_iname' == 601
+    assert `rc_name' == 0
     assert "${dash_kpi_zqk1}" == "1"
     assert "${dash_kpi_zqk1__sta}" == "mean"
 }
 if _rc {
-    display as error "A8 FAIL: -dash kpi mean(mpg), ti() nam(zqk1)- rc=`rc_nam'; " ///
-        "dash.sthlp:61 documents nam(), dash.ado:1065 declares name() lowercase."
+    display as error "A8 FAIL: dash kpi nam() rc=`rc_nam' (registry [`reg_nam']), " ///
+        "dash image nam() rc=`rc_inam', name() rc=`rc_iname', dash kpi name() rc=`rc_name'; " ///
+        "nam() must be refused r(198) and name() taken."
     local nfail = `nfail' + 1
     local faillist `"`faillist' A8(nam)"'
 }
-else display as text "A8 PASS: dash kpi nam() accepted"
+else display as text "A8 PASS: dash kpi and dash image refuse nam(), r(198), and take name()"
 
 capture quietly dash clear
 capture noisily dash kpi mean(mpg), title(Average) name(zqk2) upd(both)
@@ -1052,8 +1067,10 @@ if `n_R2' + `n_R3' != ${ZQA_EXPN_R23} {
 // 171 -> 157: WP-35 DT-15, malpha() lalpha() falpha() jseed() colpalette()
 // colornlevels() colormissing() leave the help with their minimums (14):
 // dash refuses them as twoway refuses them (P4-7).
-if ${ZQA_NDOC} != 157 | `n_A4' + `n_A4b' != ${ZQA_NDOC} | `n_A4b' != 6 {
-    display as error "SIZE FAIL: dash.sthlp documents ${ZQA_NDOC} spellings (157 measured); A4 ran `n_A4' and A4b `n_A4b'"
+// 157 -> 156: 27nov2026, nam() left the help: name() takes no abbreviation
+// on any command (A8), so the help underlines none of it.
+if ${ZQA_NDOC} != 156 | `n_A4' + `n_A4b' != ${ZQA_NDOC} | `n_A4b' != 6 {
+    display as error "SIZE FAIL: dash.sthlp documents ${ZQA_NDOC} spellings (156 measured); A4 ran `n_A4' and A4b `n_A4b'"
     local nfail = `nfail' + 1
     local faillist `"`faillist' size(A4)"'
 }

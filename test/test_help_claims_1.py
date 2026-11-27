@@ -245,7 +245,7 @@ class TestTheSyntaxDiagram:
         kpi = _between(_syntax(), "{ul:KPI card}", "{ul:Build dashboard")
         # name() carries no underline (maintainer, 27nov2026): a graph's
         # name() takes no abbreviation, as in twoway, so the help marks
-        # none anywhere, though dash kpi's own syntax takes nam().
+        # none anywhere, and dash kpi and dash image refuse nam() too.
         assert ("{cmd:name(}{it:identifier} [{cmd:, replace}]"
                 "{cmd:)}") in kpi
         assert "{cmdab:nam:e}" not in _help()

@@ -744,10 +744,10 @@
 "setup_rc": 0,
 "steps": [
 {
-"globals": "75d2887cef890448d8a725416491cc0ca6cb1d8e440acc7cfccc65d3b15b9c32",
-"out": "dash: KPI 'k10' registered (mean(mpg) = 21.30).",
+"globals": "7406e3b75a613cbb866a0c2c33858f81c70650448cb9498df4820d6c8b60c1cc",
+"out": "option name() required",
 "r": "",
-"rc": 0
+"rc": 198
 }
 ]
 },
@@ -1244,10 +1244,10 @@
 "setup_rc": 0,
 "steps": [
 {
-"globals": "89ed25b8a885296df7ea3d44802b2ba316810050497f0e1215651f0c22e984fc",
-"out": "dash: KPI 'k10' registered (max(mpg) = 41).",
+"globals": "7406e3b75a613cbb866a0c2c33858f81c70650448cb9498df4820d6c8b60c1cc",
+"out": "option name() required",
 "r": "",
-"rc": 0
+"rc": 198
 }
 ]
 },
@@ -2974,10 +2974,10 @@
 "setup_rc": 0,
 "steps": [
 {
-"globals": "956eb4350008d5d7da2a5d53135a0580fea5a7c5af0379be5449f2ef47c8c4a4",
-"out": "dash: KPI 'zqk1' registered (mean(mpg) = 21.2972972972973).",
+"globals": "7406e3b75a613cbb866a0c2c33858f81c70650448cb9498df4820d6c8b60c1cc",
+"out": "option name() required",
 "r": "",
-"rc": 0
+"rc": 198
 }
 ]
 },

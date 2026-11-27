@@ -57,7 +57,7 @@
 *!           turn, against the time variable (read from its saved .gph).
 *!           `tsrline lo hi turn' drew against turn where twoway refuses it,
 *!           r(103).  Without tsset both are r(111), as in twoway.
-*!   HC1-10  dash kpi's syntax: ti() nam() fmt() sub() color() bgcolor()
+*!   HC1-10  dash kpi's syntax: ti() name() fmt() sub() color() bgcolor()
 *!           upd() as abbreviated there, title() and name() required, and
 *!           name(k, replace), which the diagram did not show.
 *!   HC1-11  dash build's syntax: every option the diagram lists, as
@@ -759,13 +759,13 @@ dash clear
 // HC1-10 -- dash kpi's syntax
 // ================================================================
 dash clear
-capture noisily dash kpi mean(mpg), ti("T") nam(k10) fmt(%9.2f) sub("S") color(red) bgcolor(blue) upd(both)
+capture noisily dash kpi mean(mpg), ti("T") name(k10) fmt(%9.2f) sub("S") color(red) bgcolor(blue) upd(both)
 local rca = _rc
 capture noisily dash kpi mean(mpg), name(k10b)
 local rcb = _rc
 capture noisily dash kpi mean(mpg), title("T")
 local rcc = _rc
-capture noisily dash kpi max(mpg), ti("T2") nam(k10, replace)
+capture noisily dash kpi max(mpg), ti("T2") name(k10, replace)
 local rcd = _rc
 local ktit `"${dash_kpi_k10__tit}"'
 local ksta `"${dash_kpi_k10__sta}"'
@@ -779,7 +779,7 @@ if _rc {
     local nfail = `nfail' + 1
     local faillist `"`faillist' HC1-10"'
 }
-else display as text "HC1-10 PASS: dash kpi takes ti() nam() fmt() sub() color() bgcolor() upd() and name(k, replace); title() and name() are required"
+else display as text "HC1-10 PASS: dash kpi takes ti() name() fmt() sub() color() bgcolor() upd() and name(k, replace); title() and name() are required"
 
 // ================================================================
 // HC1-11 -- dash build's syntax

@@ -1182,10 +1182,11 @@ class TestEveryDocumentedOptionIsAccepted:
 class TestAbbreviationsAgree:
     def test_every_cmdab_claim_matches_the_declaration(self):
         declared = _ado_declarations()
-        # WP-31 A3b: name() is declared twice with two minimums -- a graph's
-        # NAME(), twoway's full name, and dash kpi's NAMe(), whose nam()
-        # the help documents for dash kpi -- so a claim is held to the
-        # declaration of any command that takes the option.
+        # An option may be declared by several commands, so a claim is held
+        # to the declaration of any command that takes the option.  (name()
+        # was the case, WP-31 A3b: a graph's NAME() beside dash kpi's
+        # NAMe(); since 27nov2026 every command declares NAME() and the
+        # help underlines none of it.)
         src = _ado_text()
         every = {}
         for prog in _PROGRAMS:
