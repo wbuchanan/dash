@@ -22,6 +22,8 @@ table's row order, the entry carries its place: ``<place>:<value>`` or, for
 a bare membership, just ``<place>``.  A place may have two parts,
 ``<list>.<place>``, when a consumer keeps several lists (the ``sreturn``
 runs, the flag groups of ``_dash_option_rules``).
+A place written ``+`` (``+``, ``4.+``, ``<list>:+``) is the end of the list:
+a new row is added to a list without renumbering it.
 """
 import csv
 import os
@@ -57,9 +59,14 @@ def save(name, columns, rows, root=TABLES):
             w.writerow({c: r.get(c, "") for c in columns})
 
 
+_LAST = float("inf")
+
+
 def _place(text):
-    """``"3"`` -> ``(3,)``; ``"4.12"`` -> ``(4, 12)``."""
-    return tuple(int(p) for p in text.split("."))
+    """``"3"`` -> ``(3,)``; ``"4.12"`` -> ``(4, 12)``.  A part written
+    ``+`` is the end of its list: ``"+"`` and ``"4.+"`` come after every
+    numbered place, in the table's row order."""
+    return tuple(_LAST if p == "+" else int(p) for p in text.split("."))
 
 
 def _entries(cell):
@@ -75,7 +82,7 @@ def _entries(cell):
 def _ordered(rows, column):
     """``[(place, value, row)]`` over every entry of *column*, by place."""
     out = [(place, value, r) for r in rows for place, value in _entries(r[column])]
-    places = [p for p, _, _ in out]
+    places = [p for p, _, _ in out if _LAST not in p]
     if len(set(places)) != len(places):
         dup = sorted({p for p in places if places.count(p) > 1})
         raise ValueError("%s: place used twice: %r" % (column, dup))
@@ -220,12 +227,12 @@ def _named_lists(rows, column):
     for r in rows:
         for e in r[column].split():
             name, _, place = e.partition(":")
-            out.setdefault(name, []).append((int(place), r["name"]))
+            out.setdefault(name, []).append((_place(place), r["name"]))
     for name, v in out.items():
-        places = [p for p, _ in v]
+        places = [p for p, _ in v if _LAST not in p]
         if len(set(places)) != len(places):
             raise ValueError("%s %s: place used twice" % (column, name))
-    return {f: [n for _, n in sorted(v)] for f, v in out.items()}
+    return {f: [n for _, n in sorted(v, key=lambda t: t[0])] for f, v in out.items()}
 
 
 def families(rows):

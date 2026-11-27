@@ -482,6 +482,23 @@ def test_tables_refuses_a_place_used_twice_and_a_split_flag_group():
         tables.rules(split, "flags")
 
 
+def test_a_place_written_plus_is_the_end_of_its_list():
+    rows = [dict(r) for r in _ROWS]
+    new = dict(rows[0], name="zz", declare="ZZ", plot_syntax="+", json="+",
+               plot_return="1.+", graph_syntax="", graph_return="", graph_key="",
+               p_drop="", stylelist="", rule_plot="", rule_graph="", rule_applies="",
+               rule_flag="", rule_value="", rule_onevalue="", dash_only="")
+    also = dict(new, name="zy", declare="ZY")
+    got = tables.syntax(rows + [new, also], "plot")
+    assert [d for d, _ in got][-2:] == ["ZZ", "ZY"]
+    assert len(got) == len(tables.syntax(rows, "plot")) + 2
+    assert tables.json_keys(rows + [new, also])[-2:] == ["zz", "zy"]
+    assert tables.returns(rows + [new], "plot")[1][-1] == "zz"
+    types = [{"name": "a", "lists": "x:1"}, {"name": "b", "lists": "x:+"},
+             {"name": "c", "lists": "x:+"}, {"name": "d", "lists": "x:2"}]
+    assert tables.type_lists(types) == {"x": ["a", "d", "b", "c"]}
+
+
 def test_tables_gives_the_suboption_lists():
     rows = [_row(name="xtitle", repeat="TA", subopt_family="textbox"),
             _row(name="legend", repeat="I", subopt_family="legend"),
