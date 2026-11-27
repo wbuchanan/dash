@@ -1679,8 +1679,7 @@ display "PC-37 PASS: _dash_stg_put and _dash_stg_get hand the named locals and f
 // through _dash_stg_get (PC-37).  Each stage below is one whose inputs are
 // a few locals: it is called as its long program calls it, and what it
 // hands back, or the code it refuses with, is held.  The stages that read
-// a whole parsed plot or a registry are held by their long program's cases
-// (test/program_coverage_map.py) and by test/test_stage_interfaces.py.
+// a whole parsed plot, s() or a registry are PC-39's.
 sysuse auto, clear
 // _dash_plot_split: the command into its plots, qualifier and options.
 capture program drop _pc38_split
@@ -1829,6 +1828,562 @@ _dash_validate_value "dash" "xlabel" "axislist" "1 2 3" ""
 assert "`_dash_vnorm'" == "1 2 3"
 program drop _pc38_split _pc38_w _pc38_wz _pc38_kpi _pc38_sav _pc38_gj _pc38_sc
 display "PC-38 PASS: the stages with a few inputs take and give what their long programs hand them, and refuse with twoway's codes"
+
+// ================================================================
+// PC-39 -- the other stages of the long programs, called on their own
+//          (27nov2026, ARCH-2)
+// ================================================================
+// The 24 stages PC-38 left to their long programs' cases: those that read
+// a parsed plot, the options s() holds, or a registry.  Each is called as
+// its long program calls it, with the locals a real command hands it
+// (recorded from `dash (scatter ...) (lfit ...), by() ...', `dash function',
+// `dash scatteri', `dash tsline' and `dash build'), and what it hands back,
+// writes or refuses is held.  Where a stage reads s(), the parser that
+// fills it runs first, as in the long program; where it reads the
+// registry, real commands make it.
+sysuse auto, clear
+assert "$dash_graph_registry" == ""
+// --- the stages of _dash_process_segment ---
+// _dash_seg_plottype: the plot type's word, expanded, and the rest.
+capture program drop _pc39_pt
+program define _pc39_pt
+    args seg_text wantrc
+    mata: _dash_stg_put("seg_text")
+    capture _dash_seg_plottype
+    assert _rc == `wantrc'
+    if `wantrc' == 0 {
+        mata: _dash_stg_get("ptype rest _pt_*")
+        assert "`ptype'" == "scatter" & `"`rest'"' == " mpg weight, mcolor(red)"
+        assert "`_pt_imm'" == "scatteri pci pcarrowi"
+    }
+end
+_pc39_pt "sc mpg weight, mcolor(red)" 0
+_pc39_pt "nosuch mpg" 198
+_pc39_pt "contour [aw=turn] mpg weight price" 101
+_pc39_pt "tsline [aw=turn]" 100
+// _dash_seg_varlist: the variables by the plot type's family, and the
+// qualifier; twoway's codes for too few.
+capture program drop _pc39_vl
+program define _pc39_vl
+    args ptype varpart wantrc want
+    local nsegs 1
+    _dash_plottype_families
+    mata: _dash_stg_put("nsegs ptype varpart _pt_*")
+    capture _dash_seg_varlist
+    assert _rc == `wantrc'
+    if `wantrc' == 0 {
+        mata: _dash_stg_get("_fn_raw _fn_yname _pci_json _thisy expr if_expr in_expr x1var x2var xvar y1var y2var yvar yvar1 yvar2 yvarlist zvar")
+        assert `"y=`yvar' x=`xvar' yl=`yvarlist' if=`if_expr' in=`in_expr' y1=`yvar1' y2=`yvar2' e=`expr' p=`_pci_json'"' == `"`want'"'
+    }
+end
+_pc39_vl scatter "mpg weight if price > 4000" 0 "y=mpg x=weight yl=mpg if=price > 4000 in= y1= y2= e= p="
+_pc39_vl scatter "mpg turn weight in 1/10" 0 "y=mpg x=weight yl=mpg turn if= in=1/10 y1= y2= e= p="
+_pc39_vl rarea "mpg turn weight" 0 "y= x=weight yl= if= in= y1=mpg y2=turn e= p="
+_pc39_vl histogram "mpg" 0 "y=mpg x= yl= if= in= y1= y2= e= p="
+_pc39_vl function "y = x^2" 0 "y= x= yl= if= in= y1= y2= e=x^2 p="
+_pc39_vl scatteri "1 2 3 4" 0 "y= x= yl= if= in= y1= y2= e= p=[[1,2],[3,4]]"
+_pc39_vl scatter "mpg" 102
+_pc39_vl rarea "mpg turn" 102
+// _dash_seg_varlist_literal: an expression or a list of numbers.
+capture program drop _pc39_lit
+program define _pc39_lit
+    args ptype varpart wantrc want
+    _dash_plottype_families
+    mata: _dash_stg_put("_fn_raw _fn_yname _pci_json _pt_imm _pt_literal expr if_cl in_cl ptype vals varpart")
+    capture _dash_seg_varlist_literal
+    assert _rc == `wantrc'
+    if `wantrc' == 0 {
+        mata: _dash_stg_get("_fn_raw _fn_yname _pci_json expr if_cl in_cl")
+        assert `"raw=`_fn_raw' yn=`_fn_yname' p=`_pci_json' e=`expr' if=`if_cl'"' == `"`want'"'
+    }
+end
+_pc39_lit function "y = x^2" 0 "raw=y = x^2 yn=y p= e=x^2 if="
+_pc39_lit scatteri "1 2 3 4" 0 "raw= yn= p=[[1,2],[3,4]] e= if="
+_pc39_lit pci "1 2 3 4 if foreign" 0 "raw= yn= p=[[1,2,3,4]] e= if=if foreign"
+_pc39_lit scatter "mpg weight" 0 "raw= yn= p= e= if="
+_pc39_lit function "" 100
+_pc39_lit function "y =" 111
+// _dash_seg_options: the plot's options parsed into s(), recast() read,
+// and twoway's refusals.
+capture program drop _pc39_opt
+program define _pc39_opt
+    args ptype opts wantrc wantpt wanttarget
+    sreturn clear
+    local xvar weight
+    local yvar mpg
+    local yvarlist mpg
+    local opts_raw : copy local opts
+    local _do_wpre : copy local opts
+    mata: _dash_stg_put("_do_w _do_wpre _psq _rc_kind _seg_weight _seg_wexp _wt_honoured opts_raw ptype xvar yvar yvar1 yvar2 yvarlist _fn_nval _fn_rnorm _fn_rpan _fn_rtyped _rp_gund_out")
+    capture _dash_seg_options
+    assert _rc == `wantrc'
+    if `wantrc' == 0 {
+        mata: _dash_stg_get("_cn_types _fn_nval _fn_rnorm _fn_rpan _fn_rtyped _opts_pre _rc_gen _rc_kind _rc_target _rc_unk _rp_gund_out ptype yvar")
+        assert "`ptype'" == "`wantpt'" & "`_rc_target'" == "`wanttarget'" & "`_rc_unk'" == "0"
+        assert `"`_opts_pre'"' == `"`opts'"' & "`s(mcolor)'" == "red" & "`yvar'" == "mpg"
+    }
+end
+_pc39_opt scatter "mcolor(red)" 0 scatter
+_pc39_opt scatter "mcolor(red) recast(line)" 0 line line
+_pc39_opt scatter "nosuchopt(1)" 198
+_pc39_opt lfit "atobs atobs" 198
+// _dash_seg_stat_sample: bands and by() read, and a statistical layer
+// with no sample refused in twoway's words.
+capture program drop _pc39_ss
+program define _pc39_ss
+    args ptype psif bands wantrc wantzo
+    sreturn clear
+    mata: st_global("s(bands)", st_local("bands"))
+    local yvar mpg
+    local xvar weight
+    local yvarlist mpg
+    local _ps_if : copy local psif
+    if `: length local psif' local _psq `"if `psif'"'
+    mata: _dash_stg_put("ptype _ps_if _ps_in _psq _seg_weight _seg_wexp x1var x2var xvar y1var y2var yvar yvar1 yvar2 yvarlist")
+    capture _dash_seg_stat_sample
+    assert _rc == `wantrc' & "$dash__zo" == "`wantzo'"
+    if `wantrc' == 0 {
+        mata: _dash_stg_get("_ss_bands _ss_by")
+        assert "`_ss_bands'" == "`bands'" & "`_ss_by'" == "$dash__g_by"
+    }
+    global dash__zo ""
+end
+global dash__g_by "foreign"
+_pc39_ss lfit "" 7 0
+global dash__g_by ""
+_pc39_ss lfit "(price > 4000)" "" 0
+_pc39_ss mband "(price > 1e9)" 5 0
+_pc39_ss lpoly "(price > 1e9)" "" 2000 lpoly
+_pc39_ss lfit "(_n == 1)" "" 2001
+_pc39_ss fpfit "(price > 1e9)" "" 198 fpfit
+_pc39_ss mband "(price > 1e9)" "" 198 mband
+// _dash_seg_json: the plot's record, one for each y variable.
+capture program drop _pc39_sj
+program define _pc39_sj
+    args ptype opts yvarlist wantn want
+    sreturn clear
+    _dash_parse_plot_opts , `opts'
+    _dash_plottype_families
+    local _ptype_typed scatter
+    local yvar : word 1 of `yvarlist'
+    local _thisy `yvar'
+    local xvar weight
+    local if_expr "price > 4000"
+    mata: _dash_stg_put("_cn_types _fn_yname _pci_json _pt_contour _pt_imm _pt_pc _pt_range _pt_rangept _pt_univar _ptype_typed _thisy expr if_expr in_expr ptype x1var x2var xvar y1var y2var yvar yvar1 yvar2 yvarlist zvar")
+    _dash_seg_json
+    mata: _dash_stg_get("_nyv if_expr seg_json")
+    assert `_nyv' == `wantn' & `"`if_expr'"' == "price > 4000"
+    assert `"`seg_json'"' == `"`want'"'
+end
+_pc39_sj scatter "mcolor(red)" "mpg" 1 `"{"type":"scatter","yvar":"mpg","xvar":"weight","options":{"mcolor":"red"},"if_expr":"price > 4000","in_expr":""}"'
+_pc39_sj line "" "mpg turn" 2 `"{"type":"line","recast_from":"scatter","yvar":"mpg","xvar":"weight","options":{},"if_expr":"price > 4000","in_expr":""},{"type":"line","recast_from":"scatter","yvar":"turn","xvar":"weight","options":{},"if_expr":"price > 4000","in_expr":"","seg_y":2}"'
+// _dash_seg_fit_points: a fit Stata must compute, written to the string
+// scalar $dash__ftsc names; no scalar named, or nothing asked that needs
+// Stata, writes nothing.
+capture program drop _pc39_fp
+program define _pc39_fp
+    args ptype opts on want
+    sreturn clear
+    _dash_parse_plot_opts , `opts'
+    tempname sc
+    scalar `sc' = ""
+    global dash__ftsc ""
+    if `on' global dash__ftsc `sc'
+    local yvar mpg
+    local xvar weight
+    mata: _dash_stg_put("_psq _seg_weight _ss_by _wx ptype xvar yvar")
+    _dash_seg_fit_points
+    mata: st_local("pc39_fp", strofreal(strpos(st_strscalar(st_local("sc")), "{" + char(34) + "x" + char(34) + ":[1760,3300,4840]," + char(34) + "y" + char(34) + ":[11.0035") == 1 & strpos(st_strscalar(st_local("sc")), char(34) + "nobs" + char(34) + ":74}") > 0))
+    mata: st_local("pc39_fe", strofreal(st_strscalar(st_local("sc")) == ""))
+    assert `pc39_fp' == `want' & `pc39_fe' == !`want'
+    global dash__ftsc ""
+end
+_pc39_fp lfit "estopts(noconstant)" 1 1
+_pc39_fp lfit "estopts(noconstant)" 0 0
+_pc39_fp lfit "" 1 0
+_pc39_fp scatter "" 1 0
+// --- the stages of _dash_plot ---
+// _dash_plot_after_opts: the options after the last plot, each to its
+// _gafter_ local; by() to $dash__g_by, from a plot when the graph has
+// none; an option twoway does not take leaves its code for later.
+capture program drop _pc39_ao
+program define _pc39_ao
+    args gopts seg1 want
+    sreturn clear
+    local n_segs 1
+    local _seg_1 : copy local seg1
+    local gopts_raw : copy local gopts
+    _dash_gk_list
+    mata: _dash_stg_put("n_segs _gk_all gopts_raw _seg_* gk")
+    _dash_plot_after_opts
+    mata: _dash_stg_get("_dash_ignored_acc _do_g _do_gpre _g_names_n _gac_rc _gopts_axraw _gund_acc _pt_gbad gk gopts_raw k _gafter_*")
+    assert `"t=`_gafter_title' by=`_gafter_by' n=`_g_names_n' rc=`_gac_rc' g=$dash__g_by"' == `"`want'"'
+    assert `"`_gopts_axraw'"' == `"`gopts'"'
+    macro drop dash__g_by dash__pnum
+end
+_pc39_ao `"title("T") by(foreign) name(g1)"' "scatter mpg weight" `"t="T" by=foreign n=1 rc=0 g=foreign"'
+_pc39_ao "" "scatter mpg weight, by(rep78)" "t= by= n=0 rc= g=rep78"
+_pc39_ao "foo(1) foo(2)" "scatter mpg weight" "t= by= n=0 rc=198 g="
+// _dash_plot_graph_checks: the _gafter_ values become the g_ ones, and
+// the graph-wide refusals.
+capture program drop _pc39_gc
+program define _pc39_gc
+    args title aspect xover axraw wantrc
+    local n_segs 1
+    local _g_xs 1
+    local _g_ys 1
+    local _g_ompt scatter
+    local _gafter_title : copy local title
+    local _gafter_aspectratio `aspect'
+    local _gafter_xoverhangs `xover'
+    local _gopts_axraw : copy local axraw
+    _dash_gk_list
+    mata: _dash_axreq_clear()
+    mata: _dash_stg_put("n_segs _gk_all _g_omraw _g_ompt _gopts_axraw _g_xs _g_ys _dash_ignored_acc _g_axraw_* _gafter_* g_* k")
+    capture _dash_plot_graph_checks
+    assert _rc == `wantrc'
+    if `wantrc' == 0 {
+        mata: _dash_stg_get("_dash_ignored_acc k g_*")
+        assert `"`g_title'"' == `"`title'"' & "`g_aspectratio'" == ""
+    }
+    mata: _dash_axreq_clear()
+end
+_pc39_gc `""T""' "" "" `"title("T")"' 0
+_pc39_gc "" 1 xoverhangs "aspectratio(1) xoverhangs" 198
+_pc39_gc `""T""' "" "" `"title("T") notitling"' 4018
+_pc39_gc "" "" "" "maxaxes(x)" 198
+// _dash_plot_axis_checks: a line's numlist expanded; an axis option with
+// no plot refused.
+capture program drop _pc39_ax
+program define _pc39_ax
+    args n_segs xline xlabel wantrc want
+    local _g_cvn 0
+    local _g_cvupl 0
+    local g_xline : copy local xline
+    local g_xlabel : copy local xlabel
+    mata: _dash_stg_put("n_segs _g_cvn _g_cvupl g_*")
+    capture _dash_plot_axis_checks
+    assert _rc == `wantrc'
+    if `wantrc' == 0 {
+        mata: _dash_stg_get("g_xline g_yline g_xline2 g_yline2")
+        assert `"`g_xline'"' == `"`want'"' & `"`g_yline'"' == ""
+    }
+end
+_pc39_ax 1 "3000" "" 0 "3000"
+_pc39_ax 1 "1000(1000)3000, lcolor(red)" "1000 2000" 0 "1000 2000 3000, lcolor(red)"
+_pc39_ax 0 "" "1000 2000" 198
+// _dash_plot_t_options: tlabel() and ttitle() become the x axis's.
+capture program drop _pc39_to
+program define _pc39_to
+    local _tx_list " tsline:date:1"
+    local g_tlabel ", format(%tdMon)"
+    local g_ttitle `""when""'
+    mata: _dash_stg_put("_dash_ignored_acc _tx_list g_*")
+    _dash_plot_t_options
+    mata: _dash_stg_get("_dash_ignored_acc g_*")
+    assert `"`g_xlabel'"' == ", format(%tdMon)" & `"`g_xtitle'"' == `""when""'
+    assert `"`g_tlabel'`g_ttitle'"' == "" & "${dash__tf_xlabel}" == ""
+end
+_pc39_to
+// _dash_plot_fn_points: a function's points, for the graph and for each
+// by() panel, in the string scalar handed to it by name.
+capture program drop _pc39_fn
+program define _pc39_fn
+    args by want
+    tempname _fp_sc _fx_raw _ft_acc
+    scalar `_ft_acc' = ""
+    local _fn_m 1
+    local _fn_raw_1 "y = x^2"
+    local _fn_lo_1 0
+    local _fn_hi_1 1
+    local _fn_n_1 5
+    local _fn_k_1 1
+    local _fn_x_1 x
+    local g_by `by'
+    mata: _dash_stg_put("_fn_m _fp_sc _fx_raw _ft_acc _gq_if _gq_in g_by _fn_d_* _fn_hi_* _fn_k_* _fn_lo_* _fn_n_* _fn_raw_* _fn_rp_* _fn_x_*")
+    _dash_plot_fn_points
+    mata: st_local("pc39_fn", st_strscalar(st_local("_fp_sc")))
+    assert `"`pc39_fn'"' == `"`want'"'
+    assert c(k) == 12
+end
+_pc39_fn "" `"{"1":{"x0":0,"dx":0.25,"y":[0,0.0625,0.25,0.5625,1]}}"'
+_pc39_fn foreign `"{"1":{"panels":{"0":{"x0":0,"dx":0.25,"y":[0,0.0625,0.25,0.5625,1]},"1":{"x0":0,"dx":0.25,"y":[0,0.0625,0.25,0.5625,1]}}}}"'
+// _dash_plot_validate: each graph-wide value against its rule, and the
+// scheme record for the registry.
+capture program drop _pc39_va
+program define _pc39_va
+    args xsize xlabel wantrc
+    _dash_option_rules
+    local _g_sch " scatter:1:1:1:.:0"
+    local g_xsize `xsize'
+    local g_xlabel `xlabel'
+    mata: _dash_stg_put("_dash_rules_graph _dash_vnorm _do_g _do_gpre _do_held _g_sch _gac_rc _pt_gbad _veq _vopt _vspec _vval gopts_raw _axb_k* _axb_o* _axb_v* g_*")
+    capture _dash_plot_validate
+    assert _rc == `wantrc'
+    if `wantrc' == 0 {
+        mata: _dash_stg_get("_g_schreg g_*")
+        assert "`_g_schreg'" == "- scatter:1:1:1:.:0" & "`g_xsize'" == "`xsize'" & "`g_xlabel'" == "`xlabel'"
+        assert "$dash__sch_segs" == ""
+    }
+end
+_pc39_va 5 "1000(1000)3000" 0
+_pc39_va 500 "" 198
+// _dash_plot_by_panels: the panels by() draws, counted; none is refused;
+// every column it makes is dropped.
+capture program drop _pc39_bp
+program define _pc39_bp
+    args by gif wantrc wantn
+    local n_segs 1
+    local _at_panels 1
+    local _byq_bd_1 0
+    local _byq_pt_1 scatter
+    local _byq_vv_1 "mpg weight"
+    local g_by `by'
+    local _gq_if : copy local gif
+    mata: _dash_stg_put("_byq_bd_* _byq_if_* _byq_in_* _byq_pt_* _byq_vv_* _byq_wv_* _gq_if _gq_in _zo_gn g_by g_name n_segs _at_panels k")
+    capture _dash_plot_by_panels
+    assert _rc == `wantrc'
+    if `wantrc' == 0 {
+        mata: _dash_stg_get("_at_panels k")
+        assert `_at_panels' == `wantn' & c(k) == 12
+    }
+end
+_pc39_bp "" "" 0 1
+_pc39_bp foreign "" 0 2
+_pc39_bp rep78 "" 0 5
+_pc39_bp "rep78, missing" "" 0 6
+_pc39_bp foreign "price > 1e9" 198
+assert c(k) == 12
+// _dash_plot_saving_name: name() split from its replace, saving() as
+// typed, and a bare replace refused.
+capture program drop _pc39_sn
+program define _pc39_sn
+    args name saving axraw replace wantrc want
+    local n_segs 1
+    local _seg_1 "scatter mpg weight"
+    local g_name : copy local name
+    local g_saving : copy local saving
+    local _gopts_axraw : copy local axraw
+    local g_replace `replace'
+    mata: _dash_stg_put("n_segs _gopts_axraw _dash_ignored_acc _seg_* g_name g_play g_replace g_saving k")
+    capture _dash_plot_saving_name
+    assert _rc == `wantrc'
+    if `wantrc' == 0 {
+        mata: _dash_stg_get("_g_name_text g_name g_saving k")
+        assert `"t=`_g_name_text' n=`g_name' s=`g_saving'"' == `"`want'"'
+    }
+end
+_pc39_sn "g1, replace" "" "name(g1, replace)" "" 0 "t=g1, replace n=g1 s="
+_pc39_sn "" "x.html , replace" `"saving("x.html", replace)"' "" 0 `"t= n= s="x.html", replace"'
+_pc39_sn "" "" "replace" replace 198
+// _dash_plot_gopts_json: the graph-wide options as one JSON object.
+capture program drop _pc39_gj
+program define _pc39_gj
+    args title name want
+    local _at_panels 1
+    local _g_xs 1
+    local _g_ys 1
+    local g_title : copy local title
+    local g_name `name'
+    local plots_json `"{"type":"scatter"}"'
+    _dash_gk_list
+    mata: _dash_stg_put("_at_panels _g_xs _g_ys _gk_all _tx_list _ty_cmd plots_json g_*")
+    _dash_plot_gopts_json
+    mata: _dash_stg_get("gopts_json")
+    assert `"`gopts_json'"' == `"`want'"'
+end
+_pc39_gj `""T""' g1 `"{"title":"\"T\"","name":"g1"}"'
+_pc39_gj "" "" "{}"
+// _dash_plot_route: a named graph goes to the registry, with the command
+// as typed, its frame and its scheme record; the name taken is refused.
+capture program drop _pc39_rt
+program define _pc39_rt
+    args wantrc
+    tempname _fp_sc
+    scalar `_fp_sc' = ""
+    local 0 "scatter mpg weight, name(pc39r)"
+    local _g_name_text "pc39r"
+    local _g_schreg "- scatter:1:1:1:.:0"
+    local graph_json `"{"plots":[{"type":"scatter","yvar":"mpg","xvar":"weight","options":{},"if_expr":"","in_expr":""}],"graph_options":{"name":"pc39r"},"if_expr":"","in_expr":""}"'
+    mata: _dash_stg_put("0 _fp_sc _g_name_text _g_schreg graph_json")
+    capture _dash_plot_route
+    assert _rc == `wantrc'
+    assert "$dash_graph_registry" == "pc39r" & `"$dash_json_pc39r"' == `"`graph_json'"'
+    assert "$dash_spec_pc39r" == "`0'" & "$dash_sch_pc39r" == "`_g_schreg'" & "$dash_frm_pc39r" == "`c(frame)'"
+end
+_pc39_rt 0
+_pc39_rt 198
+quietly dash clear
+assert "$dash_graph_registry" == ""
+// --- the stage of _dash_parse_plot_opts ---
+// _dash_ppo_pending: the options parsed and not drawn yet, named; the
+// rest, with log's width word, is what twoway does not take.
+capture program drop _pc39_pp
+program define _pc39_pp
+    args acolor sort1 logw options wantp wantu
+    local _dash_logw `logw'
+    mata: _dash_stg_put("_dash_logw acolor alcolor alpattern alwidth bmlinestyle options sort1")
+    _dash_ppo_pending
+    mata: _dash_stg_get("_dash_pending _dash_unknown options")
+    assert "`_dash_pending'" == "`wantp'" & "`_dash_unknown'" == "`wantu'" & "`options'" == "`wantu'"
+end
+_pc39_pp red sort "" "" " acolor sort" ""
+_pc39_pp "" "" "logw" "foo(1)" "" "foo(1) logw"
+_pc39_pp "" "" "" "" "" ""
+// --- the stage of _dash_render_immediate ---
+// _dash_imm_vars: the variables the page needs -- the plots', the
+// qualifier's and hover()'s -- and a spec with none.
+capture program drop _pc39_iv
+program define _pc39_iv
+    args spec wantrc wantfree wantvars
+    local _dts_n 0
+    local json_spec : copy local spec
+    local _json_orig : copy local spec
+    mata: _dash_stg_put("_dq_err _dts_n _dts_names _json_orig json_spec")
+    capture _dash_imm_vars
+    assert _rc == `wantrc'
+    if `wantrc' == 0 {
+        mata: _dash_stg_get("_varfree json_spec needed_vars")
+        assert "`_varfree'" == "`wantfree'" & "`needed_vars'" == "`wantvars'"
+    }
+end
+_pc39_iv `"{"plots":[{"type":"scatter","yvar":"mpg","xvar":"weight","options":{},"if_expr":"price > 4000","in_expr":"","qual_col":""}],"graph_options":{"hover":"make"},"if_expr":"","in_expr":"","qual_col":""}"' 0 0 "mpg weight price make"
+_pc39_iv `"{"plots":[{"type":"function","expr":"x^2","yname":"y","options":{},"if_expr":"","in_expr":""}],"graph_options":{},"if_expr":"","in_expr":""}"' 0 1 ""
+_pc39_iv `"{"plots":[{"type":"scatter","yvar":"mpg","xvar":"weight","options":{},"if_expr":"","in_expr":""}],"graph_options":{"hover":"nosuch"},"if_expr":"","in_expr":""}"' 111
+_pc39_iv `"{"plots":[{"type":"scatter","options":{},"if_expr":"","in_expr":""}],"graph_options":{},"if_expr":"","in_expr":""}"' 198
+// --- the stages of _dash_prepare_spec, on a registry real commands make ---
+quietly dash scatter mpg weight, name(a)
+quietly dash histogram price, name(b)
+quietly dash kpi mean(mpg), title("Avg") name(k1) fmt(%9.1f)
+local pc39_qa `"{"plots":[{"type":"scatter","yvar":"mpg","xvar":"weight","options":{},"if_expr":"","in_expr":"","qual_col":""}],"graph_options":{"name":"a"},"if_expr":"","in_expr":"","qual_col":""}"'
+local pc39_qb `"{"plots":[{"type":"histogram","var":"price","options":{},"if_expr":"","in_expr":"","qual_col":""}],"graph_options":{"name":"b"},"if_expr":"","in_expr":"","qual_col":""}"'
+// _dash_spec_vars: each entry's record with its qualifier column, its
+// rows, and the variables the page needs; an entry that is neither a
+// graph nor a KPI is refused.
+capture program drop _pc39_sv
+program define _pc39_sv
+    args registry wantrc qa qb
+    local _dash_fr_multi 0
+    local _dash_rp __dash
+    local cmdname "dash build"
+    forvalues i = 1/3 {
+        local _fof_`i' default
+    }
+    mata: _dash_stg_put("_dash_fr_multi _dash_rp _fof_* _fpx _kqc_* _qg_* cmdname csv registry")
+    capture _dash_spec_vars
+    assert _rc == `wantrc'
+    if `wantrc' == 0 {
+        mata: _dash_stg_get("_at_sum _gn_* _has_kpi _hv_hide _kqc_* _pt_literal _qg_* _rl_sum all_vars gname k ntok_reg")
+        assert "`all_vars'" == " mpg weight price" & "`_gn_1' `_gn_2'" == "74 74" & `_has_kpi' == 1 & `ntok_reg' == 3
+        assert `"`_qg_1'"' == `"`qa'"' & `"`_qg_2'"' == `"`qb'"' & `"`_qg_3'"' == ""
+    }
+end
+_pc39_sv "a b k1" 0 `"`pc39_qa'"' `"`pc39_qb'"'
+_pc39_sv "a pc39none" 198
+// _dash_spec_filter_vars: filter()'s variables, unabbreviated, join the
+// page's; one the data does not hold is refused.
+capture program drop _pc39_fv
+program define _pc39_fv
+    args filter wantrc
+    local _dash_fr_multi 0
+    local _dash_fr_frames default
+    local cmdname "dash build"
+    local registry "a b k1"
+    local ntok_reg 3
+    local all_vars " mpg weight price"
+    local _fvars `filter'
+    mata: _dash_stg_put("_dash_fr_frames _dash_fr_multi _fof_* _fvars _hv_hide all_vars cmdname filter gname k ntok_reg registry")
+    capture _dash_spec_filter_vars
+    assert _rc == `wantrc'
+    if `wantrc' == 0 {
+        mata: _dash_stg_get("all_vars filter gname k")
+        assert "`all_vars'" == "mpg weight price foreign" & "`filter'" == "foreign"
+    }
+end
+_pc39_fv foreign 0
+_pc39_fv for 0
+_pc39_fv nosuch 111
+// _dash_spec_items_json: the graphs with their rows, the KPIs with their
+// values, and the count of each.
+capture program drop _pc39_ij
+program define _pc39_ij
+    args qa qb
+    local cmdname "dash build"
+    local registry "a b k1"
+    local ntok_reg 3
+    local _gn_1 74
+    local _gn_2 74
+    local _qg_1 : copy local qa
+    local _qg_2 : copy local qb
+    mata: _dash_stg_put("_fp_names _gn_* _kqc_* _qg_* cmdname gname ntok_reg registry")
+    _dash_spec_items_json
+    mata: _dash_stg_get("_fp_names graphs_json images_json kpis_json n_graphs n_images n_kpis")
+    assert "`_fp_names'" == "a b" & "`n_graphs' `n_images' `n_kpis'" == "2 0 1"
+    mata: st_local("pc39_g", substr(st_local("qa"), 1, strlen(st_local("qa")) - 1) + "," + char(34) + "n_obs" + char(34) + ":74}, " + substr(st_local("qb"), 1, strlen(st_local("qb")) - 1) + "," + char(34) + "n_obs" + char(34) + ":74}")
+    assert `"`graphs_json'"' == `"`pc39_g'"'
+    mata: st_local("pc39_k", strofreal(strpos(st_local("kpis_json"), "{" + char(34) + "name" + char(34) + ":" + char(34) + "k1" + char(34) + "," + char(34) + "stat" + char(34) + ":" + char(34) + "mean" + char(34) + "," + char(34) + "var" + char(34) + ":" + char(34) + "mpg" + char(34)) == 1 & strpos(st_local("kpis_json"), char(34) + "display" + char(34) + ":" + char(34) + "21.3" + char(34)) > 0))
+    assert `pc39_k' == 1
+end
+_pc39_ij `"`pc39_qa'"' `"`pc39_qb'"'
+// _dash_spec_master_json: the page's spec, the items first and the
+// build's options after.
+capture program drop _pc39_mj
+program define _pc39_mj
+    local _dash_fcols_map "{}"
+    local _dash_fmt_json `"{"mpg":"%8.0g"}"'
+    local _dash_fr_multi 0
+    local _dash_lim_json "{}"
+    local _dash_rp __dash
+    local filter foreign
+    local filterposition top
+    local graphs_json `"{"plots":[]}"'
+    local layout auto
+    local n_images 0
+    local registry "a"
+    local title "D"
+    mata: _dash_stg_put("_dash_bcal_json _dash_brush_json _dash_fcols_map _dash_fmt_json _dash_fr_multi _dash_lim_json _dash_rp _dash_st_json _ds_json _dts_json csv filter filterposition graphs_json images_json kpis_json layout link n_images registry scheme subtitle tabs theme title")
+    _dash_spec_master_json
+    mata: _dash_stg_get("master_json")
+    mata: st_local("pc39_m", strofreal(strpos(st_local("master_json"), subinstr("{'graphs':[{'plots':[]}],'kpis':[],'_dash_prefix':'__dash','build_options':{'layout':'auto','link':'','filter':'foreign',", "'", char(34))) == 1 & strpos(st_local("master_json"), subinstr("'title':'D','subtitle':'','registry':'a','tabs':'','filter_position':'top'", "'", char(34))) > 0 & substr(st_local("master_json"), -1, 1) == "}"))
+    assert `pc39_m' == 1
+end
+_pc39_mj
+// _dash_spec_stack_export: a build from several frames writes its
+// stacked frame -- the formats read, the data file written, and no
+// column left behind in the frame.
+capture program drop _pc39_se
+program define _pc39_se
+    args qa
+    tempfile out
+    capture frame drop pc39stk
+    frame create pc39stk
+    frame pc39stk: quietly sysuse auto, clear
+    local _dash_stk pc39stk
+    local _dash_fcols_map "{}"
+    local _dash_jrc 0
+    local _dts_n 0
+    local _dwx_n 0
+    local _fof_1 default
+    local _qg_1 : copy local qa
+    local _sel_mode 0
+    local all_vars "mpg weight"
+    local datapath "`out'"
+    local ntok_reg 1
+    local registry "a"
+    mata: _dash_stg_put("_dash_bcal_json _dash_date_vars _dash_fcols_map _dash_fmt_json _dash_jrc _dash_qual_vars _dash_sort_vars _dash_split_vars _dash_st_json _dash_stk _dash_tsop_vars _dash_wexp_vars _dts_json _dts_n _dts_obj _dwx_n _fof_* _qg_* _sel_mode all_vars datapath ntok_reg registry")
+    _dash_spec_stack_export
+    mata: _dash_stg_get("_dash_bcal_json _dash_date_vars _dash_fmt_json _dash_jrc _dash_st_json _dts_json")
+    assert `_dash_jrc' == 0 & `"`_dash_fmt_json'"' == `"{"mpg":"%8.0g","weight":"%8.0gc"}"' & "`_dash_date_vars'`_dts_json'" == ""
+    mata: st_local("pc39_d", strofreal(strpos(cat(st_local("out"))[1], subinstr("{'dataFormat':'dash-columns-1','columns':{'mpg':{", "'", char(34))) == 1))
+    assert `pc39_d' == 1
+    frame pc39stk: assert c(k) == 12 & _N == 74
+    frame drop pc39stk
+end
+_pc39_se `"`pc39_qa'"'
+quietly dash clear
+sreturn clear
+program drop _pc39_pt _pc39_vl _pc39_lit _pc39_opt _pc39_ss _pc39_sj _pc39_fp _pc39_ao _pc39_gc _pc39_ax _pc39_to _pc39_fn _pc39_va _pc39_bp _pc39_sn _pc39_gj _pc39_rt _pc39_pp _pc39_iv _pc39_sv _pc39_fv _pc39_ij _pc39_mj _pc39_se
+display "PC-39 PASS: the 24 stages that read a parsed plot, s() or a registry take and give what their long programs hand them, write what they should and refuse with twoway's codes"
 
 // ================================================================
 // PYF-01..02 -- the measured Python floor (WP-30 P1.33)

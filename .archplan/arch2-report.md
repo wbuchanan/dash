@@ -1,6 +1,6 @@
 # ARCH-2 report: the staged Stata side
 
-26nov2026, branch `architecture-consolidation`.  First commit `bdd30d6a`, last code commit `3f8a906a`, tests `33c730af` and the commit that holds this report.  Nothing is merged to `main`.
+26nov2026, branch `architecture-consolidation`.  First commit `bdd30d6a`, last code commit `3f8a906a`, tests `33c730af`, the commit that holds this report, and PC-39 on 27nov2026 (tests only; default certification PASS).  Nothing is merged to `main`.
 
 ## 1. What was done
 
@@ -12,7 +12,7 @@
 | TR-2.3 `sreturn` blocks become loops | yes | Mata `_dash_sret_copy(names, prefix)`, 16 runs; `_dash_varpart_ret()` |
 | TR-2.4 one export run | as ruled on 25nov2026 | `_dash_export_frame` holds the run of the one-line form and of `dash build`.  The per-frame part of a build from several frames (`_dash_frames_one`, `_dash_frames_part`) is a different, shorter thing and stays (`arch2-export-diff.md`); the finish of such a build is the stage `_dash_spec_stack_export`. |
 | TR-2.5 the long programs split into stages | yes | 36 stages in 8 programs (section 2).  `_dash_plot`'s per-segment loop is left whole, as ruled on 26nov2026. |
-| Unit certification for the new programs | partly | PC-33 to PC-37 (the folds and the hand-over), PC-38 (12 stages called on their own).  The other 24 stages read a whole parsed plot or a registry; they are held by their long program's cases (`test/program_coverage_map.py`) and by `test/test_stage_interfaces.py`. |
+| Unit certification for the new programs | yes | PC-33 to PC-37 (the folds and the hand-over), PC-38 (12 stages called on their own) and PC-39 (the other 24, added 27nov2026: each is called with the locals a real command hands it, recorded from a run, and what it gives, writes or refuses is held).  All 36 stages are also held by their long program's cases (`test/program_coverage_map.py`) and by `test/test_stage_interfaces.py`. |
 
 ## 2. The stages
 
@@ -97,6 +97,5 @@ Run on 26nov2026 at `33c730af` plus the three batch-tier test fixes named below.
 ## 8. Left open
 
 - The two counters in `scripts/arch/metrics.py` (section 6) count markers that no longer mean what they did.  Changing them changes the baseline's meaning; left for ARCH-3, with this note.
-- 24 stages have no certification block of their own (section 1).
 - GitNexus's text search did not rebuild (its repair command crashes); graph queries work.
 - Nothing is merged: `git checkout main && git merge --ff-only architecture-consolidation`.
