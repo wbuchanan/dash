@@ -28,7 +28,7 @@ Things found on the way that are not part of a package and are not bugs in what 
 3. **Keep "tested / not checked" as a fixture of record.**  Which front ends a person checked cannot be measured by a test; a fixture row with the date and who checked is the honest form, and the test compares the help with it.
 4. **Guard the rule.**  One test that no file under `test/` opens a path beginning `.ultraplan` would stop the pattern coming back (the two `DROPIN-REMAINING.md` readers would need the same move first).
 
-None of this is done.  It is tests-only work and fits ARCH-6 (test suite tidy), or any time the maintainer asks.
+**Done 27nov2026, but for the measurement.**  Points 1, 3 and 4: the rows the four tests read are copied word for word into `test/fixtures/notebook_trial_facts.json` and `test/fixtures/dropin_remaining_p2.json`, the tests read those, and `test_tracker_accuracy_p16.py::test_no_test_opens_a_planning_file` guards the rule.  Point 2 is not done: the size is still the figure measured on 19nov2026, not measured by a test (it needs a notebook kernel).
 
 ## 2. `_dash_panel_source_rows` depends on renderer order (noted 27nov2026, not confirmed as a bug)
 

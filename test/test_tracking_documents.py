@@ -544,14 +544,9 @@ class TestNoResidualNamesAClosedRow:
     _CITED = re.compile(r"\(P2\.(\d+)\)")
 
     def test_every_cited_row_is_open(self, bugs):
-        rows, section = {}, None
-        for line in _read(".ultraplan/handoff/DROPIN-REMAINING.md"
-                          ).splitlines():
-            if line.startswith("### "):
-                section = line[4:7]
-            m = self._ROW.match(line)
-            if m and section == "P2:":
-                rows[int(m.group(1))] = m.group(2)
+        import json
+        rows = {int(k): v for k, v in json.loads(_read(
+            "test/fixtures/dropin_remaining_p2.json"))["rows"].items()}
         entries, _p = bugs
         bad = []
         for e in entries:

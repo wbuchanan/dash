@@ -191,14 +191,9 @@ class TestRegisters:
             assert gid.rstrip(",") in gaps4, gid
 
     def test_dropin_rows_are_mapped(self):
-        rows, section = {}, None
-        for ln in _read(".ultraplan/handoff/DROPIN-REMAINING.md"
-                        ).splitlines():
-            if ln.startswith("### "):
-                section = ln[4:7]
-            m = re.match(r"^(\d+)\. (.*)$", ln)
-            if m and section == "P2:":
-                rows[int(m.group(1))] = m.group(2)
+        import json
+        rows = {int(k): v for k, v in json.loads(_read(
+            "test/fixtures/dropin_remaining_p2.json"))["rows"].items()}
         gaps4 = _gaps4_tracked()
         for n in (34, 64):
             row = rows[n]
@@ -253,3 +248,19 @@ class TestRejectedNarrative:
 
     def test_written_by_its_script(self):
         assert _narrative(_fixture()) == _narrative(_script_notes())
+
+
+def test_no_test_opens_a_planning_file():
+    """A plan's folder is replaced when the next plan is written, so a
+    test that opens a file under .ultraplan breaks on a step that touches
+    no code (.archplan/FOLLOW-UPS.md, item 1).  Measured facts a test
+    needs are copied into test/fixtures/."""
+    import glob
+    opens = re.compile(r"""(?:_read|open|join)\([^)\n]*["']\.ultraplan""")
+    bad = []
+    for path in sorted(glob.glob(os.path.join(_ROOT, "test", "*.py"))):
+        with open(path, encoding="utf-8") as fh:
+            for n, ln in enumerate(fh, 1):
+                if opens.search(ln) and "opens = re.compile" not in ln:
+                    bad.append("%s:%d" % (os.path.basename(path), n))
+    assert not bad, bad

@@ -38,6 +38,13 @@ def _help():
     return _read("dash.sthlp")
 
 
+def _trial_facts():
+    """The rows of the notebook trial's record the help quotes
+    (test/fixtures/notebook_trial_facts.json)."""
+    import json
+    return json.loads(_read("test", "fixtures", "notebook_trial_facts.json"))
+
+
 def _setup_help():
     return _read("dash_setup.sthlp")
 
@@ -560,8 +567,7 @@ class TestBehaviourClaims:
         """Size and data: about 1.1 times the page, 1.7 MB for a scatter of
         74 points (trial-run.md M6, which measured 1,723,757 bytes a
         frame for a 1,537,490-byte page)."""
-        trial = _read(".ultraplan", "research", "trial-run.md")
-        m6 = [ln for ln in trial.splitlines() if ln.startswith("| M6 |")][0]
+        m6 = _trial_facts()["M6"]
         assert "adds 1,723,757 bytes" in m6 and "about 1.12 times" in m6
         assert round(1723757 / 1e6, 1) == 1.7
         assert "about 1.1 times the page's own size: 1.7 MB for a scatter " \
@@ -574,9 +580,7 @@ class TestFrontEnds:
 
     def test_named(self):
         part = _part("What it is.")
-        trial = _read(".ultraplan", "research", "trial-run.md")
-        m13 = [ln for ln in trial.splitlines() if ln.startswith("| M13 |")][0]
-        m14 = [ln for ln in trial.splitlines() if ln.startswith("| M14 |")][0]
+        m13, m14 = _trial_facts()["M13"], _trial_facts()["M14"]
         assert "Not checked" in m13 and "(not checked)" in m14
         for frag in ("JupyterLab 4 and Notebook 7, both tested",
                      "VS Code is expected to work (not checked)",
