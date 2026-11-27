@@ -412,36 +412,8 @@ class TestScatteriKeys:
         assert legends[0].visible is False
 
 
-class TestKeysAfterAFilterMove:
-    def test_served_keys_survive_a_move(self, tmp_path):
-        spec = _spec([("g1", [plot_for("scatter", yvar="y", xvar="x"),
-                              plot_for("lowess", yvar="y", xvar="x"),
-                              plot_for("rcap", yvar1="y1", yvar2="y2",
-                                       xvar="x")], {})],
-                     filters=[_filter("x", "range")])
-        doc = _served_doc(tmp_path, spec, _write_data(tmp_path), "mv")
-        figs = [m for r in doc.roots for m in r.select({"type": Plot})]
-        before = _summary(figs)
-        assert before["keys"] == sorted(["y", "lowess y x", "y1/y2"])
-        _fire(doc, "x", (4.0, 24.0))
-        assert _summary(figs) == before
-
-
 class TestTheServedCopy:
-    def test_the_app_carries_the_key_names(self, tmp_path):
-        spec = _spec([("g1", [plot_for("scatter", yvar="y", xvar="x")],
-                       {})])
-        sp = str(tmp_path / "spec.json")
-        with open(sp, "w", encoding="utf-8") as fh:
-            json.dump(spec, fh)
-        ap = str(tmp_path / "app.py")
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            dr.ServerAppBuilder(sp, _write_data(tmp_path)).build(ap)
-        mod = load_app(ap, "_sl_copy_app")
-        assert callable(mod._dash_layer_series)
-        assert mod._DASH_FIT_KEYS == dr._DASH_FIT_KEYS
-        assert callable(mod._dash_axis_default_titles)
+    pass
 
 
 # ---------------------------------------------------------------------------
@@ -555,28 +527,6 @@ class TestTitlesMatchTwoway:
             if have != want:
                 bad.append("%s: dash %r, twoway %r" % (pid, have, want))
         assert not bad, "\n".join(bad)
-
-
-class TestTitlesAfterAFilterMove:
-    def test_served_titles_survive_a_move(self, tmp_path):
-        spec = _spec([("g1", [plot_for("scatter", yvar="y", xvar="x"),
-                              plot_for("scatter", yvar="y2", xvar="x")], {}),
-                      ("g2", [plot_for("rcap", yvar1="y1", yvar2="y2",
-                                       xvar="x")], {})],
-                     filters=[_filter("x", "range")])
-        doc = _served_doc(tmp_path, spec, _write_data(tmp_path), "tmv")
-        figs = [m for r in doc.roots for m in r.select({"type": Plot})]
-
-        def titles():
-            return sorted((tuple(str(a.axis_label or "") for a in f.left
-                                 if isinstance(a, Axis)),
-                           tuple(str(a.axis_label or "") for a in f.below
-                                 if isinstance(a, Axis)))
-                          for f in figs)
-        before = titles()
-        assert before == [(("",), ("x",)), (("y1/y2",), ("x",))]
-        _fire(doc, "x", (4.0, 24.0))
-        assert titles() == before
 
 
 class TestTheHelp:

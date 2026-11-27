@@ -329,40 +329,6 @@ class TestColormissing:
         assert "#c0c0c0" in nan, nan
 
 
-class TestAfterAFilterMove:
-    """The served app redraws a layer through the same mapper after a
-    move: the colours of a bare form survive it."""
-
-    def test_colours_survive(self):
-        spec = _spec([plot_for("scatter", {"mcolor": "*.5"}),
-                      plot_for("bar", {"fcolor": "*.7"})],
-                     {"scheme": "s2color", "filter": "foreign"},
-                     {"title": "T, color(*.5)",
-                      "xline": "3000, lcolor(%50)"})
-        doc, _w = _served(spec)
-        fig = [m for root in doc.roots for m in root.references()
-               if type(m).__name__ == "figure"][0]
-        before = _drawn(fig)
-        sel = [m for root in doc.roots for m in root.references()
-               if type(m).__name__ in ("Select", "MultiChoice",
-                                       "MultiSelect")]
-        assert sel, "no filter widget"
-        w = sel[0]
-        opts = [o[0] if isinstance(o, (list, tuple)) else o
-                for o in w.options]
-        w.value = (opts[-1] if type(w).__name__ == "Select"
-                   else [opts[-1]])
-        after = _drawn(fig)
-        # p1 navy*.5; p2's maroon*.7 at the bar's intensity; the heading
-        # dknavy*.5; the xyline colour at half opacity.
-        for fam, pair in (("fill", ("#8da3b7", 1.0)),
-                          ("fill", ("#c18e91", 1.0)),
-                          ("text", ("#8f96a9", 1.0)),
-                          ("stroke", ("#c10534", 0.5))):
-            assert pair in before[fam], (fam, pair, sorted(before[fam]))
-        assert after == before
-
-
 class TestTheHelp:
     def test_the_rule_is_documented(self):
         with open(os.path.join(_HERE, "..", "dash.sthlp"),

@@ -188,21 +188,7 @@ class TestTheCallbackArgs:
 
 class TestTheHelpers:
 
-    def test_filter_applies_and_widgets_for(self):
-        owner = {"g1__by__0": "g1"}
-        assert dr._dash_filter_applies("g2", ["g1"], owner)
-        assert not dr._dash_filter_applies("g1", ["g1"], owner)
-        assert not dr._dash_filter_applies("g1__by__0", ["g1"], owner)
-        assert dr._dash_filter_applies(None, ["g1"], owner, ["g1", "g2"])
-        assert not dr._dash_filter_applies(None, ["g1", "g2"], owner,
-                                           ["g1", "g2"])
-
-        class W:
-            def __init__(self, excl):
-                self._dash_exclude = excl
-        a, b = W(["g1"]), W([])
-        assert dr._dash_widgets_for("g1", [a, b], owner) == [b]
-        assert dr._dash_widgets_for("g2", [a, b], owner) == [a, b]
+    pass
 
 
 _TRUTH = os.path.join(_HERE, "fixtures", "filter_truth.json")

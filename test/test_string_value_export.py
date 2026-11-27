@@ -528,39 +528,6 @@ def _served_frame(sp, dp, tmp_path):
     return src, df, meta
 
 
-@pytest.mark.parametrize("strl", [False, True], ids=["str", "strL"])
-class TestBothRenderersLoadEveryValueExactly:
-
-    def test_saved_and_served(self, tmp_path, strl):
-        dp, msg = _write(tmp_path, _fake_auto(strl=strl), "rowid y g s")
-        assert msg == ""
-        sp = _spec_file(tmp_path)
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            r = dr.DashRenderer(sp, dp)
-        assert list(r.df["s"]) == ADVERSARIAL
-        assert "s" in r.string_vars
-        assert r.variable_labels["s"] == "`\"label\"' $x"
-        src, df, meta = _served_frame(sp, dp, tmp_path)
-        assert list(df["s"]) == ADVERSARIAL
-        assert meta["var_labels"]["s"] == "`\"label\"' $x"
-        assert meta["val_labels"]["g"]["1"] == "\"'one`"
-        # "null" as a string is text, never a missing value.
-        assert r.df["s"][16] == "null" and df["s"][16] == "null"
-        # The app carries the data base64-encoded: no value is source text.
-        assert "alert(1)" not in src and "$HOME" not in src
-
-    def test_missing_numbers_are_missing_in_both(self, tmp_path, strl):
-        dp, _ = _write(tmp_path, _fake_auto(strl=strl), "rowid y g s")
-        sp = _spec_file(tmp_path)
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            r = dr.DashRenderer(sp, dp)
-        _src, df, _meta = _served_frame(sp, dp, tmp_path)
-        for frame in (r.df, df):
-            assert frame["g"].isna().tolist()[:4] == [False, True, True, False]
-
-
 class TestThePageCarriesNoValueAsMarkup:
 
     def test_a_script_end_in_a_value_stays_inside_the_json(self, tmp_path):

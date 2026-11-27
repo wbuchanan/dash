@@ -45,32 +45,6 @@ def test_every_test_starts_with_an_empty_global_document(request):
     assert list(curdoc().roots) == []
 
 
-def test_the_fixture_clears_what_an_imported_app_leaves_behind(tmp_path, auto_df):
-    _exec_generated_app(tmp_path, auto_df)
-    assert curdoc().roots, (
-        "importing a generated app no longer touches curdoc(); the fixture "
-        "may be unnecessary, re-measure before removing it")
-    gen = _clear_bokeh_curdoc.__wrapped__()   # drive the fixture by hand
-    next(gen)                                 # set-up: nothing
-    with pytest.raises(StopIteration):
-        next(gen)                             # tear-down: clear
-    assert list(curdoc().roots) == []
-
-
-def test_the_fixture_clears_an_apps_document_callbacks(tmp_path, auto_df):
-    """WP-30 P1.15c: a by() app attaches its stacked view to curdoc()'s
-    document_ready, and Bokeh copies curdoc()'s callbacks into every
-    document file_html() makes, so a later test's saved page carried the
-    hook; the fixture clears them too."""
-    _exec_generated_app(tmp_path, auto_df, {"by": "foreign"})
-    assert curdoc().callbacks._js_event_callbacks.get("document_ready")
-    gen = _clear_bokeh_curdoc.__wrapped__()
-    next(gen)
-    with pytest.raises(StopIteration):
-        next(gen)
-    assert not curdoc().callbacks._js_event_callbacks.get("document_ready")
-
-
 def test_clearing_is_idempotent_on_an_empty_document():
     gen = _clear_bokeh_curdoc.__wrapped__()
     next(gen)

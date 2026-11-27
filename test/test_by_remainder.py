@@ -533,16 +533,6 @@ class TestEmptiedPanels:
         panels.sort(key=lambda f: panel_label(f))
         return tp, sliders[0], panels
 
-    def test_served_hidden(self):
-        tp, w, panels = self._served()
-        tp._fire(w, 11000.0)
-        assert [f.visible for f in panels] == [False, True]
-
-    def test_served_restored(self):
-        tp, w, panels = self._served()
-        tp._fire(w, 11000.0)
-        tp._fire(w, 3000.0)
-        assert [f.visible for f in panels] == [True, True]
 
     def test_a_hidden_panel_keeps_its_cell(self):
         import test_saved_filter_layers as sl
@@ -571,29 +561,6 @@ class TestTheWiring:
         args = r.filter_callbacks[0].args
         assert json.loads(args["by_panels_json"]) == [[0, [0]], [1, [1]]]
         assert len(args["by_panel_figs"]) == 2
-
-    def test_template_call(self):
-        # WP-32: the template is _generate_app_source_body's; the method
-        # of the old name wraps it (the sourceless renderer's stubs).
-        src = "\n".join(l for l in dr.__dict__["ServerAppBuilder"]
-                        ._generate_app_source_body.__code__.co_consts
-                        if isinstance(l, str))
-        assert "_dash_panel_visibility(_axis_figs, _axis_fmap)" in src
-
-
-def test_panel_visibility_unit():
-    from bokeh.models import ColumnDataSource
-    from bokeh.plotting import figure
-    f = figure()
-    src = ColumnDataSource({"x": [1.0], "y": [2.0]})
-    f.scatter("x", "y", source=src)
-    f._dash_by_panel = True
-    dr._dash_panel_visibility({"a": f}, {"g": [("a", "A")]})
-    assert f.visible is True
-    src.data = {"x": [], "y": []}
-    dr._dash_panel_visibility({"a": f}, {"g": [("a", "A")]})
-    assert f.visible is False
-    assert dr._dash_panel_source_rows(figure()) is None
 
 
 def test_region_options_unit():

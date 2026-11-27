@@ -115,21 +115,6 @@ class TestTokens:
         assert f({"xaxis": ""}, "xaxis") == ["1"]
         assert f({"xaxis": 2}, "xaxis") == ["2"]
 
-    def test_served_copy(self):
-        spec = tp._spec([_both()])
-        _tag, sp, dp = tp._write(spec)
-        with tempfile.TemporaryDirectory() as d:
-            ap = os.path.join(d, "app.py")
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore")
-                dr.ServerAppBuilder(sp, dp).build(ap)
-            with open(ap, encoding="utf-8") as fh:
-                src = fh.read()
-        assert "def _dash_axis_numbers(" in src
-        # Flipped (WP-31 C10c): the tie is _dash_axis_groups', which
-        # generalises _dash_axes_tied to axes 1-9.
-        assert "def _dash_axis_groups(" in src
-
 
 @pytest.mark.parametrize("mode", MODES)
 class TestBothAxes:
@@ -205,17 +190,6 @@ class TestMoves:
         r, _w = tp._standalone(self._spec())
         fig = _figure(list(r._last_layout_root.references()))
         assert fig.extra_y_ranges["y2"].id == fig.y_range.id
-
-    def test_served(self):
-        from bokeh.models import Select
-        doc, _w = tp._served(self._spec())
-        w = [m for m in tp._widgets_of(doc) if isinstance(m, Select)][0]
-        raw = [v for v, lab in w.options if lab == "Foreign"][0]
-        tp._fire(w, raw)
-        fig = _figure([m for root in doc.roots for m in root.references()])
-        assert fig.extra_y_ranges["y2"] is fig.y_range
-        # Foreign rows: mpg 17-30, price 4453-11385; one scale over both.
-        assert fig.y_range.start <= 17.0 and fig.y_range.end >= 11385.0
 
 
 class TestEverySiteReadsTokens:

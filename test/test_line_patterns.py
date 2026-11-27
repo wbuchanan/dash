@@ -118,15 +118,6 @@ class TestNamedPatterns:
             return
         assert _period_matches(list(px), rec["runs_rs"]), (name, px)
 
-    @pytest.mark.parametrize("w", ["vvthin", "medium", "thick", "vthick"])
-    def test_the_pen_width_is_not_the_unit(self, w):
-        assert TRUTH[f"pat.dash_w.{w}"]["runs_rs"] == \
-            TRUTH["pat.dash_w.medium"]["runs_rs"]
-        assert TRUTH["unit_rs_per_number"][w] == pytest.approx(1.0, abs=0.01)
-        for mode in MODES:
-            gs, _ = _lines(mode, [_line(lpattern="dash", lwidth=w)])
-            assert _period_matches(list(gs[0].line_dash),
-                                   TRUTH[f"pat.dash_w.{w}"]["runs_rs"])
 
     def test_the_graph_size_is_not_the_unit(self):
         for k in ("x8y8", "x8y2"):

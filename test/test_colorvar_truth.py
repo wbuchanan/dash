@@ -461,7 +461,6 @@ class TestTheKeyIsDrawnFromTheLayersRows:
         assert probes["empty_layer"]["rc"] == 3001
 
 
-
 # ---------------------------------------------------------------------------
 # WP-33 33-13 (CV-16): the colour key's texts, order and frame, and each
 # plot type's colours, against twoway's exported SVG, in both modes
@@ -878,13 +877,6 @@ class TestTheKeyAgainstTwoway:
                               "colorvar",
                               deliberate=COLORVAR_DELIBERATE) == []
 
-    @pytest.mark.batch
-    @pytest.mark.parametrize("pid", _drawn_params())
-    def test_served(self, pid):
-        assert known_problems(_key_results("served", pid), _rows_of(pid, _KEY),
-                              "colorvar",
-                              deliberate=COLORVAR_DELIBERATE) == []
-
 
 class TestEveryTypeColours:
     """Each drawn element's colour, as twoway colours that plot type: the
@@ -895,13 +887,6 @@ class TestEveryTypeColours:
         assert known_problems(_colour_results("saved", pid),
                               _rows_of(pid, ("colours",)),
                               "colorvar",
-                              deliberate=COLORVAR_DELIBERATE) == []
-
-    @pytest.mark.batch
-    @pytest.mark.parametrize("pid", _drawn_params())
-    def test_served(self, pid):
-        assert known_problems(_colour_results("served", pid),
-                              _rows_of(pid, ("colours",)), "colorvar",
                               deliberate=COLORVAR_DELIBERATE) == []
 
 

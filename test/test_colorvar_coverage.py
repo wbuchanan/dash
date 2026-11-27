@@ -555,13 +555,6 @@ class TestJitterFourTypes:
         assert np.nanmax(np.abs(x1 - x0)) <= bx
         assert np.nanmax(np.abs(y1 - y0)) <= by
 
-    @pytest.mark.parametrize("ptype", JIT_TYPES)
-    def test_seeded(self, tmp, ptype):
-        a = _markers(_fig(tmp, "saved", ptype, _JIT))
-        b = _markers(_fig(tmp, "served", ptype, _JIT))
-        assert len(a) == len(b)
-        for (xa, ya), (xb, yb) in zip(a, b):
-            assert np.allclose(xa, xb) and np.allclose(ya, yb)
 
     @pytest.mark.parametrize("mode", MODES)
     @pytest.mark.parametrize("ptype", JIT_TYPES)

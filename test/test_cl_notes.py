@@ -264,18 +264,6 @@ class TestBesideOtherNotes:
             T["order"]["contour|clpattern+clwidth"]["notes"]), warns
 
 
-class TestBothModes:
-
-    @pytest.mark.parametrize("ptype, opt", (
-        ("area", "clwidth"), ("bar", "clcolor"), ("rcap", "clstyle"),
-        ("contour", "clpattern"), ("contourline", "clwidth")))
-    def test_served_as_saved(self, ptype, opt):
-        _, _, std_w, srv_w = tov._both(
-            [plot_for(ptype, _keys(ptype, opt, "bogus"))])
-        assert tsv._lines(std_w) == tsv._lines(srv_w) == sorted(
-            T["types"]["%s(bogus)|%s" % (opt, ptype)]["notes"])
-
-
 def _glyphs(doc):
     out = []
     for r in doc.select({"type": GlyphRenderer}):
@@ -285,20 +273,6 @@ def _glyphs(doc):
                 "line_color", "line_width", "line_dash", "line_alpha",
                 "fill_color")))
     return sorted(out)
-
-
-class TestNeverDrawn:
-
-    @pytest.mark.parametrize("ptype", ("area", "bar", "rcap", "pcarrow",
-                                       "contour"))
-    def test_the_picture_is_the_plain_one(self, ptype):
-        """twoway draws nothing different for the four off the line types
-        (_dash_fold_cl), and dash draws nothing from the keys."""
-        keys = {"clcolor_unread": "red", "clstyle_unread": "p3",
-                "clwidth_unread": "vthick", "clpattern_unread": "dash"}
-        _, plain, _, _ = tov._both([plot_for(ptype)])
-        _, styled, _, _ = tov._both([plot_for(ptype, keys)])
-        assert _glyphs(styled) == _glyphs(plain)
 
 
 class TestTheAdo:
@@ -406,15 +380,3 @@ class TestContourLineWidths:
         assert widths == ["vthick", "medium"]
 
 
-class TestContourLinesBuild:
-
-    @pytest.mark.parametrize("key", _line_rows(drawn_only=False))
-    def test_twoways_notes_both_modes(self, key):
-        """The figure is built, saved and served, with twoway's notes."""
-        mode = key.split("|")[0]
-        row = T["lines"][key]
-        _, _, std_w, srv_w = tov._both(
-            [plot_for("contourline", _line_opts(row, mode))])
-        assert not [w for w in std_w + srv_w if "failed" in w], std_w
-        assert tsv._lines(std_w) == tsv._lines(srv_w) == sorted(
-            row["notes"]), std_w

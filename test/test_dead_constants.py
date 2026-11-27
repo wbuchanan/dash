@@ -52,11 +52,6 @@ class TestDeadConstants:
     def test_size_map_gone(self):
         assert not hasattr(dr.OptionTranslator, "_SIZE_MAP")
 
-    def test_app_header_has_no_size_map(self):
-        import inspect
-        src = inspect.getsource(dr.ServerAppBuilder)
-        assert "_SIZE_MAP" not in src
-        assert "_SIZE_MAP" not in open(dr.__file__, encoding="utf-8").read()
 
     def test_one_pt_per_unit_constant(self):
         assert not hasattr(dr.SchemeParser, "_GSIZE_NUMERIC_PT_PER_UNIT")

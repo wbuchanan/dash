@@ -210,19 +210,6 @@ class TestTheSixResolveInBothModes:
         assert _unknown(d.warnings) == [], d.warnings
         assert d.fig.border_fill_color == _TWOWAY[name]["bg"]
 
-    @each("name", SIX)
-    def test_unchanged_after_a_filter_move(self, name):
-        spec = _scheme_spec({"scheme": name}, filt="foreign, type(dropdown)")
-        saved = _draw(spec, "standalone")
-        doc, mod, msgs = _served(spec)
-        assert mod._DASH_SCHEME.name == name
-        [fig] = [f for f in doc.select({"type": Plot})
-                 if f.select({"type": Span})]
-        before = _summary(fig)
-        _fire(doc, "foreign", "Foreign")
-        assert _summary(fig) == before
-        assert _summary(saved.fig) == before
-
 
 class TestTheInheritedSchemeIsOneOfTheSix:
     @each("name", SIX)

@@ -399,23 +399,6 @@ class TestAnUnknownNameKeepsTheSchemeDefault:
 
 
 class TestAfterAFilterMove:
-    def test_served_widths_survive_a_move(self):
-        _, filt, action, _ = tp._MOVES[0]
-        spec = tp._spec([plot_for("line", {"lwidth": "thick"})],
-                        {"filter": filt})
-        doc, _ = tp._served(spec)
-
-        def widths():
-            return sorted(r.glyph.line_width for m in doc.roots
-                          for r in m.references()
-                          if type(r).__name__ == "GlyphRenderer"
-                          and type(r.glyph).__name__ == "Line")
-        before = widths()
-        w = [x for x in tp._widgets_of(doc)
-             if type(x).__name__ == action[0]][0]
-        raw = [v for v, lab in w.options if lab == action[1]][0]
-        tp._fire(w, raw)
-        assert widths() == before and before
 
     def test_no_saved_script_writes_a_width(self):
         _, filt, _, _ = tp._MOVES[0]

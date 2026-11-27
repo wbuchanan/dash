@@ -108,19 +108,6 @@ class TestUnreadDirectivesAreRetained:
                              [k for k in _SHIPPED_UNREAD if k in miss])
         assert bad == {}
 
-    def test_the_served_app_carries_them(self, tmp_path, monkeypatch):
-        _user_scheme(tmp_path, monkeypatch, "w33s.scheme", W33S)
-        spec = tp._spec([plot_for("scatter")], {"scheme": "w33s"})
-        sp, dp = tlv._write_inputs(tmp_path, spec)
-        app = os.path.join(str(tmp_path), "app.py")
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            dr.ServerAppBuilder(sp, dp).build(app)
-        with open(app, encoding="utf-8") as fh:
-            [line] = [ln for ln in fh if ln.startswith("_SCHEME_PROPS = ")]
-        props = ast.literal_eval(line.split("=", 1)[1].strip())
-        assert _missing(props, W33S) == {}
-
 
 def _scheme_notes(caught):
     return [str(getattr(w, "message", w)) for w in caught

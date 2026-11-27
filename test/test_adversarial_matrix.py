@@ -108,8 +108,8 @@ SURFACES = {
             "test/test_qualifier_columns.py::TestTakingTheColumnsOut::test_a_users_variable_is_never_read_as_one",
         ],
         "injection": [
-            "test/test_qualifier_columns.py::TestTheColumnsNeverReachTheUser::test_not_in_the_csv_download",
-            "test/test_qualifier_columns.py::TestTheColumnsNeverReachTheUser::test_not_in_a_tooltip",
+            "test/test_qualifier_columns_served.py::TestTheColumnsNeverReachTheUser::test_not_in_the_csv_download",
+            "test/test_qualifier_columns_served.py::TestTheColumnsNeverReachTheUser::test_not_in_a_tooltip",
         ],
         "exhaustion": [
             "test/test_qualifier_columns.py::TestAdversarialQualifierColumns::test_many_columns_are_read_in_linear_time",
@@ -177,7 +177,7 @@ SURFACES = {
         "injection": [
             "test_adversarial.cscript:P20-35",
             "test/test_immediate_values.py::TestScatteriDrawsItsRecords::test_the_label_is_text_not_markup",
-            "test/test_immediate_values.py::TestBothModesDrawTheSame::test_a_scatteri_label_reaches_the_served_page_as_text",
+            "test/test_immediate_values_served.py::TestBothModesDrawTheSame::test_a_scatteri_label_reaches_the_served_page_as_text",
         ],
         "exhaustion": [
             "test_adversarial.cscript:P20-36",
@@ -190,7 +190,7 @@ SURFACES = {
         "bypass": [
             "test/test_security_surface.py::TestIfQualifierLeavesStringLiteralsAlone::test_the_literal_is_unchanged",
             _M + "TestIfQualifierEncodings::test_the_spelling_does_not_get_past_the_whitelist",
-            "test/test_filter_widget_data.py::TestOneWidgetWhateverTheGraphsSelect::test_a_numeric_variable",
+            "test/test_filter_widget_data_served.py::TestOneWidgetWhateverTheGraphsSelect::test_a_numeric_variable",
             "test/test_served_linked_views.py::TestEachServedViewShowsItsOwnRows::test_a_per_layer_qualifier_keeps_its_panel",
             "test_json_escaping.cscript:JSE-11",
             "test_json_escaping.cscript:JSE-12",
@@ -212,7 +212,7 @@ SURFACES = {
         "injection": [
             "test/test_axis_options.py::TestIfQualifierWhitelistIsNotWeakened::test_hostile_expressions_are_rejected",
             "test/test_phase5.py::TestIfExprRceHardening::test_at_poc_payload_blocked_end_to_end",
-            "test/test_server_layer_defects.py::TestAKpiQualifierIsApplied::test_a_kpi_qualifier_cannot_execute",
+            "test/test_server_layer_defects_served.py::TestAKpiQualifierIsApplied::test_a_kpi_qualifier_cannot_execute",
             "test_json_escaping.cscript:JSE-13",
             "test_json_escaping.cscript:JSE-32",
             "test_json_escaping.cscript:JSE-34",
@@ -280,11 +280,11 @@ SURFACES = {
             "test_adversarial.cscript:P20-03",
             "test/test_option_validation.py::TestUserTextIsEchoedThroughDashDisplay::test_the_style_note",
             _TW + "test_an_angle_in_another_scripts_digits_is_not_an_angle",
-            "test/test_help_claims_2.py::TestAStyleOptionGivenEmptyParenthesesIsReported::test_one_note_naming_it_identical_in_both_modes",
-            "test/test_help_claims_5.py::TestAdversarialLabelPlacement::test_a_position_in_another_spelling_is_not_a_position",
-            "test/test_help_claims_5.py::TestAdversarialLabelPlacement::test_a_gap_in_another_spelling_is_not_a_gap",
+            "test/test_help_claims_2_served.py::TestAStyleOptionGivenEmptyParenthesesIsReported::test_one_note_naming_it_identical_in_both_modes",
+            "test/test_help_claims_5_served.py::TestAdversarialLabelPlacement::test_a_position_in_another_spelling_is_not_a_position",
+            "test/test_help_claims_5_served.py::TestAdversarialLabelPlacement::test_a_gap_in_another_spelling_is_not_a_gap",
             "test/test_help_claims_5.py::TestTheClockHelpers::test_the_gap_reader_refuses_what_is_not_a_gap",
-            "test/test_help_claims_7.py::TestAdversarialLegendAxesRegions::test_quotes_that_are_not_a_pair_are_not_stripped",
+            "test/test_help_claims_7_served.py::TestAdversarialLegendAxesRegions::test_quotes_that_are_not_a_pair_are_not_stripped",
         ],
         "injection": [
             "test_adversarial.cscript:P2-81",
@@ -292,22 +292,22 @@ SURFACES = {
             _TW + "test_markup_in_a_value_is_named_as_text_and_never_drawn",
             _TW + "test_a_colour_that_is_code_is_refused_by_the_colour_reader",
             "test/test_help_claims_5.py::TestAdversarialLabelPlacement::test_markup_in_either_option_is_named_as_text",
-            "test/test_help_claims_7.py::TestAdversarialLegendAxesRegions::test_a_hostile_colour_is_refused_not_passed_through",
+            "test/test_help_claims_7_served.py::TestAdversarialLegendAxesRegions::test_a_hostile_colour_is_refused_not_passed_through",
         ],
         "exhaustion": [
-            "test/test_option_validation.py::TestABadStyleValueNeverAborts::test_a_non_finite_size_or_width",
+            "test/test_option_validation_served.py::TestABadStyleValueNeverAborts::test_a_non_finite_size_or_width",
             _M + "TestStyleOptionBounds::test_a_megabyte_colour_is_judged_in_linear_time",
             _TW + "test_a_megabyte_angle_is_judged_at_once",
             _TW + "test_a_non_finite_clwidth_is_named_not_drawn",
-            "test/test_help_claims_5.py::TestAdversarialLabelPlacement::test_a_megabyte_value_is_judged_at_once",
-            "test/test_help_claims_7.py::TestAdversarialLegendAxesRegions::test_a_hundred_thousand_character_colour_is_named_quickly",
+            "test/test_help_claims_5_served.py::TestAdversarialLabelPlacement::test_a_megabyte_value_is_judged_at_once",
+            "test/test_help_claims_7_served.py::TestAdversarialLegendAxesRegions::test_a_hundred_thousand_character_colour_is_named_quickly",
         ],
     },
     # mlabel(varname) and the legend's label() and order() text.
     "text_plot_options": {
         "bypass": [
             "test_adversarial.cscript:P20-04",
-            "test/test_option_validation.py::TestUserTextIsEchoedThroughDashDisplay::test_the_mlabel_extras_warning",
+            "test/test_option_validation_served.py::TestUserTextIsEchoedThroughDashDisplay::test_the_mlabel_extras_warning",
             _TW + "test_a_format_in_another_scripts_digits_is_not_applied",
             "test_json_escaping.cscript:JSE-29",
             "test_twoway_option_parity.cscript:TP-12",
@@ -331,8 +331,8 @@ SURFACES = {
             "test_adversarial.cscript:P20-15",
             "test_json_escaping.cscript:JSE-08",
             "test_json_escaping.cscript:JSE-29",
-            "test/test_help_claims_2.py::TestAnUnknownStyleInsideAStructuredOption::test_one_note_and_twoways_default_in_both_modes",
-            "test/test_help_claims_7.py::TestAdversarialLegendAxesRegions::test_a_direction_word_in_any_spelling_is_not_a_placement",
+            "test/test_help_claims_2_served.py::TestAnUnknownStyleInsideAStructuredOption::test_one_note_and_twoways_default_in_both_modes",
+            "test/test_help_claims_7_served.py::TestAdversarialLegendAxesRegions::test_a_direction_word_in_any_spelling_is_not_a_placement",
             # The renderer's text boxes: text a string or a parenthesis
             # holds is never read as a sub-option (24sep2026).
             _TBX + "test_text_inside_a_string_never_becomes_a_suboption",
@@ -341,14 +341,14 @@ SURFACES = {
             # and values holding the quote, meeting dash's own checks.
             "test_json_escaping.cscript:JSE-47",
             # WP-27: legend(label()) read with the text reader.
-            "test/test_textbox_multiline.py::TestALegendLabelIsReadAsStataReadsIt::test_a_key_number_out_of_range_changes_nothing",
+            "test/test_textbox_multiline_served.py::TestALegendLabelIsReadAsStataReadsIt::test_a_key_number_out_of_range_changes_nothing",
         ],
         "injection": [
             "test_adversarial.cscript:P2-78",
             "test/test_html_output.py::TestXssInHtmlOutput::test_script_tag_in_title_is_escaped",
             "test/test_html_output.py::TestAdversarialPlotOptions::test_xss_in_note_option_escaped",
             "test_json_escaping.cscript:JSE-27",
-            "test/test_help_claims_7.py::TestAdversarialLegendAxesRegions::test_label_text_is_a_label_and_never_read",
+            "test/test_help_claims_7_served.py::TestAdversarialLegendAxesRegions::test_label_text_is_a_label_and_never_read",
             _TBX + "test_macro_smcl_markup_and_python_in_a_string_arrive_as_written",
             "test_json_escaping.cscript:JSE-64",
             # SMCL, markup, Python code and an =exp behind a quote and an
@@ -360,16 +360,16 @@ SURFACES = {
             "test_json_escaping.cscript:JSE-65",
             "test_json_escaping.cscript:JSE-67",
             "test_json_escaping.cscript:JSE-69",
-            "test/test_textbox_multiline.py::TestALegendLabelAdversarial::test_markup_is_the_keys_text_and_never_raw_on_the_page",
+            "test/test_textbox_multiline_served.py::TestALegendLabelAdversarial::test_markup_is_the_keys_text_and_never_raw_on_the_page",
             "test_json_escaping.cscript:JSE-72",
         ],
         "exhaustion": [
             _M + "TestGraphTextBounds::test_a_long_title_is_drawn_once_in_bounded_time",
-            "test/test_help_claims_7.py::TestAdversarialLegendAxesRegions::test_a_ten_thousand_word_legend_is_read_in_bounded_time",
+            "test/test_help_claims_7_served.py::TestAdversarialLegendAxesRegions::test_a_ten_thousand_word_legend_is_read_in_bounded_time",
             _TBX + "test_long_runs_of_quotes_and_apostrophes_are_read_in_bounded_time",
             # A title of 5,000 strings each an apostrophe.
             "test_json_escaping.cscript:JSE-49",
-            "test/test_textbox_multiline.py::TestALegendLabelAdversarial::test_a_long_label_is_read_in_bounded_time",
+            "test/test_textbox_multiline_served.py::TestALegendLabelAdversarial::test_a_long_label_is_read_in_bounded_time",
         ],
     },
     # xlabel() / ylabel(): numlists, a(b)c, #N, value "label" pairs, format().
@@ -377,22 +377,22 @@ SURFACES = {
         "bypass": [
             _M + "TestAxisLabelInjection::test_pre_escaped_markup_is_carried_as_written_not_decoded",
             _M + "TestAxisLabelBounds::test_a_non_finite_endpoint_does_not_raise",
-            "test/test_help_claims_7.py::TestAdversarialLegendAxesRegions::test_tick_positions_are_numbers_only",
+            "test/test_help_claims_7_served.py::TestAdversarialLegendAxesRegions::test_tick_positions_are_numbers_only",
             # WP-27: a number on a date axis is a Stata date; one past Stata's range is named and not drawn.
-            "test/test_served_dates.py::TestANumberOnADateAxisIsAStataDate::test_a_numeric_axis_keeps_its_numbers",
+            "test/test_served_dates_served.py::TestANumberOnADateAxisIsAStataDate::test_a_numeric_axis_keeps_its_numbers",
         ],
         "injection": [
             _M + "TestAxisLabelInjection::test_a_tick_label_cannot_break_out_of_the_formatter_code",
             "test/test_help_claims_8.py::TestTheTickMarkCodeCarriesNoUserText::test_a_hostile_label_in_xtick_reaches_no_model",
             "test/test_help_claims_8.py::TestTheTickMarkCodeCarriesNoUserText::test_the_code_is_the_same_for_any_positions",
-            "test/test_help_claims_7.py::TestAdversarialLegendAxesRegions::test_axis_label_text_is_data_never_code",
+            "test/test_help_claims_7_served.py::TestAdversarialLegendAxesRegions::test_axis_label_text_is_data_never_code",
         ],
         "exhaustion": [
             _M + "TestAxisLabelBounds::test_an_increment_past_the_tick_limit_keeps_the_default_ticks",
             _M + "TestAxisLabelBounds::test_a_huge_count_is_clamped",
             _M + "TestNumericFormatBounds::test_an_axis_format_with_a_billion_decimals_is_bounded",
             "test/test_help_claims_8.py::TestTheTickMarkCodeCarriesNoUserText::test_a_huge_request_is_bounded",
-            "test/test_help_claims_7.py::TestAdversarialLegendAxesRegions::test_a_huge_increment_on_a_second_axis_or_a_tick_is_bounded",
+            "test/test_help_claims_7_served.py::TestAdversarialLegendAxesRegions::test_a_huge_increment_on_a_second_axis_or_a_tick_is_bounded",
             "test/test_served_dates.py::TestANumberOnADateAxisIsAStataDate::test_a_thousand_positions_convert_at_once",
         ],
     },
@@ -411,14 +411,14 @@ SURFACES = {
             "test/test_phase5.py::TestByFacetingSecurity::test_by_import_injection_blocked",
             "test/test_phase5.py::TestByFacetingSecurity::test_by_xss_in_facet_label_is_canvas_text",
             "test/test_help_claims_5.py::TestAdversarialLabelPlacement::test_markup_in_a_title_label_is_carried_as_text",
-            "test/test_server_facets.py::TestAByTextAdversarial::test_markup_and_code_in_a_title_run_nowhere",
+            "test/test_server_facets_served.py::TestAByTextAdversarial::test_markup_and_code_in_a_title_run_nowhere",
             "test_json_escaping.cscript:JSE-71",
         ],
         "exhaustion": [
             "test/test_resource_limits.py::TestByOnAHighCardinalityVariable::test_the_first_groups_in_sort_order_are_kept",
             "test_resource_limits.cscript:RL-06",
             "test/test_resource_limits.py::TestByColsCannotOutgrowThePanels::test_the_saved_page_hands_gridplot_the_panels_alone",
-            "test/test_resource_limits.py::TestByColsCannotOutgrowThePanels::test_the_served_app_hands_gridplot_the_panels_alone",
+            "test/test_resource_limits_served.py::TestByColsCannotOutgrowThePanels::test_the_served_app_hands_gridplot_the_panels_alone",
             "test/test_help_claims_5.py::TestAdversarialLabelPlacement::test_a_huge_label_set_titles_at_once",
             "test/test_help_claims_5.py::TestTheSubOptionSplitterReadsStataQuotes::test_a_megabyte_of_quotes_is_split_at_once",
             "test/test_server_facets.py::TestAByTextAdversarial::test_a_long_text_is_read_in_bounded_time",
@@ -432,7 +432,7 @@ SURFACES = {
             "test_adversarial.cscript:P20-32",
             "test/test_reserved_names.py::TestAdversarialReservedNames::test_bypass_no_spelling_takes_a_panel_s_place",
             "test_registry_collision.cscript:REG-16",
-            "test/test_keyword_names.py::TestLinkAll::test_a_graph_named_all_is_refused_in_both_modes",
+            "test/test_keyword_names_served.py::TestLinkAll::test_a_graph_named_all_is_refused_in_both_modes",
             "test_adversarial.cscript:P20-33",
             "test_registry_collision.cscript:REG-17",
             "test_registry_collision.cscript:REG-18",
@@ -546,10 +546,10 @@ SURFACES = {
             "test_adversarial.cscript:P9-14",
             "test_adversarial.cscript:P4-85",
             "test/test_kpi_security.py::TestKpiColourIsSanitisedOnTheInitialRender::test_color_payload_does_not_reach_the_document",
-            "test/test_server_kpi_card.py::TestTheCardLooksTheSameInBothModes::test_html_in_a_title_is_still_escaped",
+            "test/test_server_kpi_card_served.py::TestTheCardLooksTheSameInBothModes::test_html_in_a_title_is_still_escaped",
             "test/test_kpi_security.py::TestKpiTextIsNeverMarkupOrMaths::test_the_saved_card_and_its_rebuild",
-            "test/test_kpi_security.py::TestKpiTextIsNeverMarkupOrMaths::test_the_served_card_before_and_after_a_filter_moves",
-            "test/test_kpi_security.py::TestKpiTextIsNeverMarkupOrMaths::test_a_hostile_name_stays_inside_its_attribute",
+            "test/test_kpi_security_served.py::TestKpiTextIsNeverMarkupOrMaths::test_the_served_card_before_and_after_a_filter_moves",
+            "test/test_kpi_security_served.py::TestKpiTextIsNeverMarkupOrMaths::test_a_hostile_name_stays_inside_its_attribute",
             "test_json_escaping.cscript:JSE-32",
             "test_help_claims_4.cscript:HC4-06",
         ],
@@ -557,7 +557,7 @@ SURFACES = {
             "test_adversarial.cscript:P19-01",
             "test/test_resource_limits.py::TestTheGraphAndPlotLimits::test_graphs_and_kpis_past_the_limit_are_dropped_in_registry_order",
             _M + "TestNumericFormatBounds::test_a_hand_edited_kpi_format_is_bounded",
-            "test/test_kpi_security.py::TestAKpiFormatCannotBuildAHugeCard::test_both_modes_before_and_after_a_filter_moves",
+            "test/test_kpi_security_served.py::TestAKpiFormatCannotBuildAHugeCard::test_both_modes_before_and_after_a_filter_moves",
             "test_help_claims_4.cscript:HC4-06",
             # A title of 20,000 "'90s" strings and a qualifier literal of
             # 20,000 apostrophes, stored whole in bounded time (24sep2026).
@@ -587,8 +587,8 @@ SURFACES = {
             "test/test_filter_exclude.py::TestTheSavedPageLeavesAnExcludedGraphAlone::test_whatever_order_the_graphs_came_in",
             "test/test_filter_exclude.py::TestTheSavedPageLeavesAnExcludedGraphAlone::test_a_graph_after_a_by_graph_is_left_alone",
             "test/test_filter_exclude.py::TestTheSavedPageLeavesAnExcludedGraphAlone::test_an_excluded_link_group_is_left_alone",
-            "test/test_filter_widget_data.py::TestOneWidgetWhateverTheGraphsSelect::test_a_numeric_variable",
-            "test/test_filter_widget_data.py::TestOneWidgetWhateverTheGraphsSelect::test_a_string_variable_is_refused_by_both",
+            "test/test_filter_widget_data_served.py::TestOneWidgetWhateverTheGraphsSelect::test_a_numeric_variable",
+            "test/test_filter_widget_data_served.py::TestOneWidgetWhateverTheGraphsSelect::test_a_string_variable_is_refused_by_both",
             "test_json_escaping.cscript:JSE-37",
             "test/test_help_claims_3.py::TestAdversarialFilterText::test_bypass_a_label_cannot_add_a_group",
             "test_help_claims_3.cscript:HC3-20",
@@ -606,9 +606,9 @@ SURFACES = {
             "test/test_html_output.py::TestBuildSubtitleInHtml::test_build_subtitle_escaped",
             "test_path_validation.cscript:PV-12",
             _BS + "test_injection_no_spec_text_reaches_the_document",
-            "test/test_help_claims_3.py::TestAdversarialFilterText::test_injection_a_label_cannot_exclude_a_graph",
+            "test/test_help_claims_3_served.py::TestAdversarialFilterText::test_injection_a_label_cannot_exclude_a_graph",
             "test/test_help_claims_3.py::TestAnApostropheInALabelLeavesExcludeAlone::test_saved",
-            "test/test_help_claims_3.py::TestAnApostropheInALabelLeavesExcludeAlone::test_served",
+            "test/test_help_claims_3_served.py::TestAnApostropheInALabelLeavesExcludeAlone::test_served",
             "test_help_claims_3.cscript:HC3-06",
             "test_help_claims_3.cscript:HC3-09",
             # $name, `=exp' and a file-writing function in a title, a
@@ -717,11 +717,11 @@ SURFACES = {
             "test_adversarial.cscript:P4-86",
             "test/test_phase5.py::TestByFacetingSecurity::test_by_xss_in_facet_label_is_canvas_text",
             "test/test_filters.py::TestFilterSecurity::test_filter_values_are_text_and_never_code",
-            "test/test_server.py::test_escape_chars_in_data_do_not_break_syntax",
-            "test/test_marker_label_parity.py::TestAdversarialMarkerLabels::test_markup_in_a_value_label_is_carried_as_text",
+            "test/test_server_served.py::test_escape_chars_in_data_do_not_break_syntax",
+            "test/test_marker_label_parity_served.py::TestAdversarialMarkerLabels::test_markup_in_a_value_label_is_carried_as_text",
             "test_program_coverage.cscript:PC-09",
             "test_program_coverage.cscript:PC-10",
-            "test/test_date_range.py::TestHostileDateValues::test_a_hostile_date_in_the_data_file_is_one_missing_point",
+            "test/test_date_range_served.py::TestHostileDateValues::test_a_hostile_date_in_the_data_file_is_one_missing_point",
             # WP-27: one column reader for both modes.
             "test/test_served_dates.py::TestOneColumnReader::test_a_hostile_format_is_no_date",
             "test/test_saved_filter_layers.py::TestALinkedScatterWithAMissingValue::test_a_hostile_variable_name_is_only_a_column",
@@ -732,7 +732,7 @@ SURFACES = {
             # (P4-3, WP-33 33-15); now taken by both renderers.
             "test_adversarial.cscript:P19-30",
             "test/test_resource_limits.py::TestTheBytesOfTextAreNotLimited::test_a_large_strl_value_is_taken",
-            "test/test_resource_limits.py::TestTheBytesOfTextAreNotLimited::test_the_server_app_builds_past_the_old_cap",
+            "test/test_resource_limits_served.py::TestTheBytesOfTextAreNotLimited::test_the_server_app_builds_past_the_old_cap",
             "test_adversarial.cscript:P19-11",
             "test_resource_limits.cscript:RL-03",
             "test/test_resource_limits.py::TestADropdownOnAContinuousVariable::test_the_widget_lists_at_most_the_limit",
@@ -752,7 +752,7 @@ SURFACES = {
             _M + "TestHostileSpec::test_limits_written_in_other_digits_are_refused",
             _M + "TestHostileSpec::test_an_infinite_point_count_is_clamped_not_raised",
             "test_registry_collision.cscript:REG-28",
-            "test/test_help_claims_4.py::TestAHandEditedStatistic::test_other_digits_are_no_percentile_in_either_mode",
+            "test/test_help_claims_4_served.py::TestAHandEditedStatistic::test_other_digits_are_no_percentile_in_either_mode",
         ],
         "injection": [
             _M + "TestHostileSpec::test_a_nul_inside_a_title_does_not_split_the_escaping",
@@ -761,14 +761,14 @@ SURFACES = {
             # A graph name reaching the save button's file name (WP-21).
             "test/test_toolbar.py::TestTheBootstrapPage::test_only_a_stata_name_reaches_the_page",
             "test/test_toolbar.py::TestSaveFilename::test_anything_else_is_dashboard",
-            "test/test_help_claims_1.py::TestTheFallbackTooltipIsSafe::test_no_field_holds_the_name",
+            "test/test_help_claims_1_served.py::TestTheFallbackTooltipIsSafe::test_no_field_holds_the_name",
         ],
         "exhaustion": [
             _M + "TestHostileSpec::test_a_deeply_nested_spec_fails_before_anything_is_written",
             "test/test_toolbar.py::TestSaveFilename::test_a_huge_name_is_refused_without_being_scanned",
             _M + "TestLayoutGridBound::test_an_oversized_grid_is_drawn_as_auto",
             "test/test_resource_limits.py::TestAnOversizedDatasetIsNotRefused::test_the_saved_renderer_draws_past_the_old_cap",
-            "test/test_help_claims_4.py::TestAHandEditedStatistic::test_a_huge_digit_run_is_cheap_in_both_modes",
+            "test/test_help_claims_4_served.py::TestAHandEditedStatistic::test_a_huge_digit_run_is_cheap_in_both_modes",
         ],
     },
     # A `function y = <expr>' plot: an expression the renderer evaluates.
@@ -779,7 +779,7 @@ SURFACES = {
         ],
         "injection": [
             "test/test_server_function_security.py::TestAKeywordArgumentCannotExecute::test_the_standalone_renderer_does_not_either",
-            "test/test_server_function_security.py::TestAKeywordArgumentCannotExecute::test_the_served_app_does_not_run_a_keyword_payload",
+            "test/test_server_function_security_served.py::TestAKeywordArgumentCannotExecute::test_the_served_app_does_not_run_a_keyword_payload",
         ],
         "exhaustion": [
             "test/test_resource_limits.py::TestAFunctionExpressionAlwaysReturns::test_a_power_tower_does_not_hang",
@@ -826,24 +826,24 @@ SURFACES = {
             _M + "TestWidgetValuesFromTheClient::test_a_select_value_outside_its_options_raises_nothing",
             _M + "TestWidgetValuesFromTheClient::test_a_range_of_nan_or_inf_raises_nothing",
             _M + "TestWidgetValuesFromTheClient::test_out_of_range_selection_indices_are_dropped",
-            "test/test_filter_exclude.py::TestTheServedAppLeavesAnExcludedGraphAlone::test_whatever_order_the_graphs_came_in",
+            "test/test_filter_exclude_served.py::TestTheServedAppLeavesAnExcludedGraphAlone::test_whatever_order_the_graphs_came_in",
             "test/test_served_linked_views.py::TestEachServedViewShowsItsOwnRows::test_after_one_move",
             # T5 (24sep2026): no widget value widens a layer's own
             # if()/in(), and no selection outlives the rows it named.
-            "test/test_served_filter_move.py::TestAdversarialFilterMoves::test_no_widget_value_widens_a_layers_own_rows",
-            "test/test_served_filter_move.py::TestAdversarialFilterMoves::test_a_selection_cannot_outlive_the_rows_it_named",
+            "test/test_served_filter_move_served.py::TestAdversarialFilterMoves::test_no_widget_value_widens_a_layers_own_rows",
+            "test/test_served_filter_move_served.py::TestAdversarialFilterMoves::test_a_selection_cannot_outlive_the_rows_it_named",
             # WP-27: a served date filter never raises on a client's value.
-            "test/test_served_dates.py::TestHostileDateFilterValues::test_an_unreadable_bound_restricts_to_nothing_drawn",
+            "test/test_served_dates_served.py::TestHostileDateFilterValues::test_an_unreadable_bound_restricts_to_nothing_drawn",
         ],
         "injection": [
             _M + "TestWidgetValuesFromTheClient::test_a_value_is_never_evaluated_or_reflected",
-            "test/test_served_filter_move.py::TestAdversarialFilterMoves::test_a_value_is_data_not_a_qualifier",
+            "test/test_served_filter_move_served.py::TestAdversarialFilterMoves::test_a_value_is_data_not_a_qualifier",
         ],
         "exhaustion": [
-            "test/test_served_throttle.py::TestAFloodOfFilterChangesIsThrottled::test_a_thousand_select_changes_run_at_most_burst_recomputes",
-            "test/test_served_throttle.py::TestTheBrushIsThrottled::test_a_thousand_selections_run_at_most_burst_and_the_last_wins",
+            "test/test_served_throttle_served.py::TestAFloodOfFilterChangesIsThrottled::test_a_thousand_select_changes_run_at_most_burst_recomputes",
+            "test/test_served_throttle_served.py::TestTheBrushIsThrottled::test_a_thousand_selections_run_at_most_burst_and_the_last_wins",
             "test/test_served_linked_views.py::TestTheSharedSourceHoldsEveryFilteredRowOnce::test_written_once_per_move",
-            "test/test_served_filter_move.py::TestAdversarialFilterMoves::test_a_move_over_many_rows_is_linear",
+            "test/test_served_filter_move_served.py::TestAdversarialFilterMoves::test_a_move_over_many_rows_is_linear",
         ],
     },
     # The served app's own command line (python app.py --port ...).
@@ -855,7 +855,7 @@ SURFACES = {
         ],
         "injection": [
             _M + "TestServedCliFlags::test_flag_values_are_carried_as_data",
-            "test/test_security_surface.py::TestServeBindsLoopbackByDefault::test_the_generated_app_binds_loopback_by_default",
+            "test/test_security_surface_served.py::TestServeBindsLoopbackByDefault::test_the_generated_app_binds_loopback_by_default",
         ],
         "exhaustion": [
             _M + "TestServedCliFlags::test_a_five_thousand_digit_limit_is_refused_quickly",
@@ -867,9 +867,9 @@ SURFACES = {
     "renderer_cli": {
         "bypass": [
             _M + "TestRendererOutputPath::test_a_hostile_output_path_is_refused",
-            "test/test_help_claims_4.py::TestTheOutputPathRule::test_the_launch_route_never_overwrites_a_file_that_is_not_py",
-            "test/test_help_claims_4.py::TestTheOutputPathRule::test_the_other_checks_hold_on_the_launch_route",
-            "test/test_help_claims_4.py::TestTheOutputPathRule::test_building_a_server_app_still_needs_a_py",
+            "test/test_help_claims_4_served.py::TestTheOutputPathRule::test_the_launch_route_never_overwrites_a_file_that_is_not_py",
+            "test/test_help_claims_4_served.py::TestTheOutputPathRule::test_the_other_checks_hold_on_the_launch_route",
+            "test/test_help_claims_4_served.py::TestTheOutputPathRule::test_building_a_server_app_still_needs_a_py",
         ],
         "injection": [
             _M + "TestRendererOutputPath::test_the_launcher_runs_the_app_without_a_shell",
@@ -885,10 +885,10 @@ SURFACES = {
     # spreadsheet.
     "csv_download": {
         "bypass": [
-            "test/test_export.py::TestTheButtonIsThereWhenAsked::test_the_served_app_has_it_only_with_csv",
-            "test/test_export.py::TestTheFileHoldsTheFilteredRows::test_the_modes_agree_on_every_filter_state",
+            "test/test_export_served.py::TestTheButtonIsThereWhenAsked::test_the_served_app_has_it_only_with_csv",
+            "test/test_export_served.py::TestTheFileHoldsTheFilteredRows::test_the_modes_agree_on_every_filter_state",
             "test_export.cscript:EXP-06",
-            "test/test_help_claims_2.py::TestTheCsvCarriesEveryVariableTheDashboardUses::test_a_served_page_sends_only_what_it_draws",
+            "test/test_help_claims_2_served.py::TestTheCsvCarriesEveryVariableTheDashboardUses::test_a_served_page_sends_only_what_it_draws",
         ],
         "injection": [
             "test/test_export.py::TestTheCsvFormatter::test_a_text_cell_that_a_spreadsheet_would_run_is_defused",
@@ -896,8 +896,8 @@ SURFACES = {
             "test/test_export.py::TestTheCsvFormatter::test_rfc_4180_quoting",
         ],
         "exhaustion": [
-            "test/test_export.py::TestTheServedDownload::test_a_burst_of_clicks_is_held_to_the_bucket",
-            "test/test_help_claims_2.py::TestTheServedDownloadRate::test_the_bucket_with_a_clock",
+            "test/test_export_served.py::TestTheServedDownload::test_a_burst_of_clicks_is_held_to_the_bucket",
+            "test/test_help_claims_2_served.py::TestTheServedDownloadRate::test_the_bucket_with_a_clock",
         ],
     },
     # The served dashboard's per-launch key (WP-29 P0.12a): getting a page,
@@ -1349,14 +1349,6 @@ class TestIfQualifierExhaustion:
         assert "<html" in html.lower()
         assert any("if_expr filter skipped" in m for m in msgs), msgs
 
-    def test_the_served_app_has_the_same_bound(self, served_app):
-        out, msgs, took = self._apply(served_app["_dash_qualified_frame"],
-                                      "!" * 600 + "(mpg > 1)")
-        assert len(out) == len(_DF)
-        assert any("if_expr filter skipped" in m for m in msgs), msgs
-        assert served_app["_validate_if_expr"]("~" * 50000 + "mpg",
-                                               ["mpg"]) is False
-
 
 class TestIfQualifierEncodings:
     """Homoglyph, NUL and look-alike spellings of what the whitelist refuses.
@@ -1530,75 +1522,6 @@ class TestSchemeIncludes:
             assert p._props.get("color heading") != "#5ec2e7", spelling
             assert p._props.get("color foreground") == "black"
 
-    def test_scheme_values_reach_the_served_app_only_as_data(self, tmp_path,
-                                                            monkeypatch):
-        """The scheme travels into the generated app as ``repr`` of its
-        property dict: a value carrying Python, JavaScript or a quote must
-        come out as a string literal and nothing else -- in the source, and
-        when the app runs.
-
-        The source is read token by token, as before.  The app is now also
-        RUN -- imported and a session opened -- in the directory the payload
-        writes its marker to.  Measured 24sep2026: this test asserted the
-        marker absent without ever running the app, and its payload called
-        ``os.system('touch_pwned')``, a command that does not exist, so it
-        could leave no marker even when executed; an app that spliced the
-        carried value into code it runs at import (exec of
-        ``['<value>']``) passed it.  The payload now writes the marker from
-        Python, and the first assertion shows that it does whenever it is
-        executed in the context it is written to break out of.
-        """
-        monkeypatch.chdir(tmp_path)
-        marker = tmp_path / "pwned_marker"
-        payload = "x'];open('pwned_marker','w').close()#"
-        heading = '"</script><script>alert(1)</script>'
-        # The check can see an execution: closed into the list literal it
-        # breaks out of, the payload leaves the marker.
-        exec("_dash_probe = ['" + payload + "']", {})
-        assert marker.exists()
-        marker.unlink()
-        (tmp_path / "hostile.scheme").write_text(
-            "#include s2color\n"
-            "color background %s\n"
-            "color heading %s\n"
-            "color plotregion #abcdef\n" % (payload, heading))
-        spec = make_spec([dict(_SCATTER)])
-        spec["build_options"]["scheme"] = "hostile"
-        src = _app_source(tmp_path, spec)
-        ast.parse(src)
-        code_only = []
-        for tok in tokenize.generate_tokens(io.StringIO(src).readline):
-            if tok.type not in (tokenize.STRING, tokenize.COMMENT):
-                code_only.append(tok.string)
-        code = " ".join(code_only)
-        assert "_SCHEME_PROPS" in code   # the reader sees the code tokens
-        assert "pwned_marker" not in code
-        assert "alert(1)" not in code
-        assert payload in src  # carried, as a literal
-        # Run: the app imported and a session opened, here.
-        ns = _load_app(src, "hostile_scheme")
-        doc = _session(ns)
-        assert not marker.exists(), "a scheme value was executed"
-        # The values reached the running app, as the text written ...
-        props = ns["_DASH_SCHEME"]._props
-        assert props["color background"] == payload
-        # WP-28 GAPS2 D1: SchemeParser._scheme_tokens now reads a directive's
-        # value as Stata's own scheme.class does -- a leading `"' opens a
-        # quoted token, and one left unclosed (as `heading' is here) reads
-        # to the end of the line with the opening quote stripped.  The old
-        # reader never interpreted quotes at all, so it kept the leading
-        # `"' as ordinary text; that was the bug this gap closes, not a
-        # security property, so the value is still data either way (the
-        # assertions above and below, that nothing executes and nothing
-        # reaches the document unescaped, are unchanged and still hold).
-        assert props["color heading"] == heading[1:]
-        # ... and no model of the served document holds either, where a
-        # colour from the same file does reach it (the reader can see it).
-        assert _holding(doc, "#abcdef") == [("figure",
-                                             "background_fill_color")]
-        assert _holding(doc, "pwned_marker") == []
-        assert _holding(doc, "alert(1)") == []
-
 
 # ===========================================================================
 # 7. Axis labels
@@ -1659,10 +1582,6 @@ class TestAxisLabelBounds:
         spec, _msgs, _took = self._parse("#5")
         assert spec["count"] == 5
 
-    def test_both_modes_share_the_bound(self, served_app):
-        spec = served_app["_dash_parse_axis_spec"]("0(0.000001)1000000")
-        assert spec["mode"] == "default" and spec["ticks"] == []
-        assert served_app["_MAX_AXIS_TICKS"] == dr._MAX_AXIS_TICKS
 
     def test_a_saved_render_with_the_increment_completes(self, tmp_path):
         spec = make_spec([dict(_SCATTER)])
@@ -1921,21 +1840,6 @@ class TestLayoutGridBound:
         else:
             assert rows * cols == cells
 
-    def test_both_modes_are_bounded(self, tmp_path):
-        spec = _two_graph_spec("99999 99999")
-        sp, dp = _write_inputs(tmp_path, spec)
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            saved = dr.DashRenderer(sp, dp)
-            served = dr.ServerAppBuilder(sp, dp)
-            t0 = time.monotonic()
-            html = saved.render()
-        assert time.monotonic() - t0 < 30
-        assert "<html" in html.lower()
-        assert saved.master_spec["build_options"]["layout"] == "auto"
-        assert served.spec["build_options"]["layout"] == "auto"
-        assert json.loads(served._spec_str)["build_options"]["layout"] == "auto"
-
 
 class TestALayoutThatCannotBeReadIsReported:
     """layout() was accepted or dropped in silence.  Measured at f2ecdd4 in
@@ -2039,65 +1943,6 @@ class TestALayoutThatCannotBeReadIsReported:
             "bs: g1=12 g9", "bs: g1=12 g9", {"g1"}, "x")
         assert got == "bs: g1=12 g9" and "g9 is not a registered" in problem
 
-    @pytest.mark.parametrize("layout,spec_of,cells", [
-        ("2 0", _two_graph_spec, [(0, 0, "mpg"), (1, 0, "price")]),
-        ("0 3", _three_graph_spec,
-         [(0, 0, "mpg"), (0, 1, "price"), (0, 2, "foreign")]),
-    ])
-    def test_a_zero_in_a_grid_is_one_in_both_modes(self, layout, spec_of,
-                                                   cells, tmp_path):
-        """layout(R C) with a zero in it, read the same way by both modes.
-
-        dash.ado refuses both (its grid form wants each number at least 1),
-        so they reach the renderer only in a spec that did not come through
-        it.  ``_dash_grid_dims`` reads each 0 as 1: layout(2 0) is 2 x 1 and
-        layout(0 3) is 1 x 3.  The served template once read the grid with
-        ``int()``, and a check that its source held the text
-        ``_dash_grid_dims(layout_opt)`` was all that guarded it -- a reading
-        that ignored that call's result passed.  Measured 24sep2026 on such a
-        reading: layout(2 0) served an empty grid, no figure placed, and
-        layout(0 3) fell through to the automatic 2 x 2 (the third figure at
-        row 1, column 0).  layout(0 2) could not tell them apart: the
-        automatic grid of two graphs is 1 x 2.  Each mode's own document is
-        read: the saved page's embedded one, and a served session's."""
-        spec = spec_of(layout)
-        page, _msgs = _render(tmp_path, spec)
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            served = _session(_load_app(_app_source(tmp_path, spec),
-                                        "zero_grid"))
-        assert _grid_cells(_page_document(page)) == cells
-        assert _grid_cells(served) == cells
-
-    @pytest.mark.parametrize("layout", ["nosuch:1,1", "g1:1,1 nosuch:2,2",
-                                        "g1:1,1 junk"])
-    def test_both_modes_draw_the_same_grid(self, layout, tmp_path):
-        spec = _two_graph_spec(layout)
-        sp, dp = _write_inputs(tmp_path, spec)
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            saved = dr.DashRenderer(sp, dp)
-            render_models(saved)
-            src = _app_source(tmp_path, spec)
-        rows, cols = saved._compute_grid(
-            ["g1", "g2"], saved.master_spec["build_options"]["layout"])
-        placed = dr._dash_placement_map(
-            saved.master_spec["build_options"]["layout"], {"g1", "g2"})
-        doc = _session(_load_app(src, "layout_parity"))
-        from bokeh.models import GridPlot
-        grids = list(doc.select({"type": GridPlot}))
-        assert grids, "the served app drew no grid"
-        served_cells = sorted((r, c) for _m, r, c in grids[0].children)
-        # The saved page fills its grid in reading order after placing any
-        # named item: the served app must put the two figures in the same
-        # cells.
-        free = [(r, c) for r in range(rows) for c in range(cols)
-                if (r, c) not in placed.values()]
-        saved_cells = sorted(list(placed.values())
-                             + free[:2 - len(placed)])
-        assert served_cells == saved_cells, (served_cells, saved_cells,
-                                             (rows, cols))
-
 
 class TestARepeatedLayoutNameIsPlacedOnce:
     """Found by WP-21, measured 23sep2026: a name repeated in layout(bs: ...)
@@ -2154,12 +1999,6 @@ class TestARepeatedLayoutNameIsPlacedOnce:
 
         assert _ids_aside(page) == _ids_aside(once)
 
-    def test_the_served_grid_places_it_once(self, tmp_path):
-        from bokeh.models import GridBox
-        src = _app_source(tmp_path, _two_graph_spec("bs: g1=6 g1=6 g2=6"))
-        doc = _session(_load_app(src, "bs_repeat"))
-        cells = [c for gb in doc.select({"type": GridBox}) for c in gb.children]
-        assert len(cells) == 2
 
     @pytest.mark.parametrize("layout,kept", [
         ("bs: g1=6 g1=6 g2=6", "bs: g1=6 g1=6 g2=6"),
@@ -2295,51 +2134,7 @@ def fresh_limiters(served_app, monkeypatch):
 
 class TestHealthEndpoint:
 
-    def test_the_response_reflects_nothing_from_the_request(self,
-                                                            fresh_limiters):
-        ns = fresh_limiters.ns
-        hostile = "<script>alert(1)</script>\r\nX-Injected: 1"
-        status, body = _health(ns, _Req(
-            "10.9.9.9", **{"X-Forwarded-For": hostile, "User-Agent": hostile,
-                           "Host": hostile, "Referer": hostile}))
-        assert status == 200
-        doc = json.loads(body)
-        # Flipped: {"status", "timestamp"} was the whole answer until WP-31
-        # H4 (D-55c) added the load and version fields; none of them comes
-        # from the request, which is what this test holds.
-        assert set(doc) == {"status", "timestamp", "sessions",
-                            "max_sessions", "bokeh", "dash", "uptime_s"}
-        assert doc["status"] == "ok"
-        assert re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ",
-                            doc["timestamp"])
-        assert "script" not in body and "Injected" not in body
-
-    def test_a_rotating_forged_header_does_not_escape_the_limit(
-            self, fresh_limiters):
-        """Untrusted, the header is not the key: 700 requests from one peer,
-        each with a new forged address, are one client held to 600."""
-        ns = fresh_limiters.ns
-        statuses = [_health(ns, _Req("10.7.7.7", **{
-            "X-Forwarded-For": "198.18.%d.%d" % (i // 256, i % 256)}))[0]
-            for i in range(700)]
-        assert statuses.count(200) == ns["_HEALTH_LIMIT_RPM"]
-        assert statuses[-1] == 429
-
-    def test_trusted_rotating_keys_share_the_first_contact_budget(
-            self, fresh_limiters, monkeypatch):
-        """Trusted, each forged address is a new key -- and every new key
-        is charged to ONE first-contact window, so the cycle gets one
-        client's 600: the first 600 answered, the other 900 refused, on a
-        clock that stands still.  This asked only for at most 600 answered
-        and at least 900 refused, so a first-contact window of 300 -- or of
-        none, every trusted client refused -- passed it (24sep2026)."""
-        ns = fresh_limiters.ns
-        monkeypatch.setitem(ns, "_TRUST_FORWARDED_FOR", True)
-        statuses = [_health(ns, _Req("10.7.7.8", **{
-            "X-Forwarded-For": "198.18.%d.%d" % (i // 256, i % 256)}))[0]
-            for i in range(1500)]
-        assert ns["_HEALTH_LIMIT_RPM"] == 600
-        assert statuses == [200] * 600 + [429] * 900
+    pass
 
 
 class _ServerRecorder:
@@ -2544,149 +2339,6 @@ class TestSessionOrigin:
         assert kw["address"] == "127.0.0.1"
         return kw["allow_websocket_origin"]
 
-    def test_the_default_allowlist_is_loopback_on_the_port(self, allowlist):
-        assert sorted(allowlist) == ["127.0.0.1:5006", "localhost:5006"]
-
-    # {P} is the live app's port, {Q} the port after it.
-    @pytest.mark.serve
-    @pytest.mark.parametrize("origin", [
-        "http://evil.example:{P}",
-        "http://localhost:{P}.evil.example",
-        "http://localhost.evil.example:{P}",
-        "http://127.0.0.1.nip.io:{P}",
-        "http://localhost:{Q}",
-        "http://localhost",
-        "http://0.0.0.0:{P}",
-        "http://[::1]:{P}",
-        "null",
-        "http://localhost:{P}@evil.example",
-        "http://evil.example/#localhost:{P}",
-        "http://\u217cocalhost:{P}",          # Roman numeral fifty: a homoglyph
-    ])
-    def test_a_foreign_origin_is_refused(self, live_app, origin):
-        sent = origin.format(P=live_app.port, Q=live_app.port + 1)
-        assert live_app.session(sent) == (403, None), sent
-        # The same handshake from loopback opens a session: the refusal is
-        # the origin check's, not an app that opens none.
-        assert live_app.session(
-            "http://localhost:%d" % live_app.port) == (101, "ACK")
-
-    @pytest.mark.serve
-    @pytest.mark.parametrize("origin", ["http://localhost:{P}",
-                                        "http://127.0.0.1:{P}",
-                                        "http://LOCALHOST:{P}"])
-    def test_loopback_is_accepted(self, live_app, origin):
-        sent = origin.format(P=live_app.port)
-        assert live_app.session(sent) == (101, "ACK"), sent
-
-    def test_an_operator_origin_is_added_literally(self, served_app,
-                                                   monkeypatch):
-        _ServerRecorder.calls = []
-        monkeypatch.setitem(served_app, "Server", _ServerRecorder)
-        served_app["_dash_server_app"](port=5006,
-                                       origins=["dash.example.org:5006"])
-        (kw,) = _ServerRecorder.calls
-        assert "dash.example.org:5006" in kw["allow_websocket_origin"]
-        assert "*" not in kw["allow_websocket_origin"]
-
-    @pytest.mark.serve
-    def test_bokeh_lets_the_environment_replace_it(self, live_app, tmp_path,
-                                                   monkeypatch):
-        """Pinned third-party behaviour (BR-20.3): Bokeh's websocket handler
-        uses BOKEH_ALLOW_WS_ORIGIN, when it is set, INSTEAD of the app's
-        allowlist.  An operator who sets it owns the origin policy.
-
-        What the code promises, read 24sep2026 in bokeh 3.9's
-        ``WSHandler.check_origin``: when the setting is non-empty,
-        ``allowed_hosts = set(settings.allowed_ws_origin())`` replaces
-        ``self.application.websocket_origins`` -- the list the app passed --
-        where Bokeh's own ``bokeh serve`` documentation (the docstring of
-        bokeh/command/subcommands/serve.py) speaks of "additional hosts".
-        So the app is run with the variable naming one origin: that origin
-        opens a session, and loopback -- the app's own allowlist -- is
-        refused.
-        This used to read the setting in the test process and find the
-        word ``allowed_ws_origin`` in Bokeh's source; a Bokeh that extended
-        the allowlist instead, and a launcher that dropped the variable,
-        both passed it (24sep2026)."""
-        from bokeh.settings import settings
-        monkeypatch.setenv("BOKEH_ALLOW_WS_ORIGIN", "a.example:1,b.example:2")
-        assert settings.allowed_ws_origin() == ["a.example:1", "b.example:2"]
-        # Without the variable (the class's app): loopback opens a session
-        # and the origin about to be allowed is refused -- both answers can
-        # be told apart, and the variable is what changes them.
-        assert live_app.session(
-            "http://evil.example:%d" % live_app.port) == (403, None)
-        assert live_app.session(
-            "http://localhost:%d" % live_app.port) == (101, "ACK")
-        _app_source(tmp_path, make_spec([dict(_SCATTER)]))
-        with _LiveApp(os.path.join(str(tmp_path), "app.py"),
-                      {"BOKEH_ALLOW_WS_ORIGIN": "evil.example:{port}"}) as app:
-            p = app.port
-            assert app.session("http://evil.example:%d" % p) == (101, "ACK")
-            assert app.session("http://localhost:%d" % p) == (403, None)
-            # Tornado 6.6 admits a same-origin handshake (its Origin the
-            # Host it was sent to, 127.0.0.1 here) without asking the
-            # handler's check_origin, so no Bokeh list is read for it
-            # (tornado 6.6.0's release notes; GitHub's runner, 15nov2026).
-            # Before 6.6 it is refused like any other origin.
-            import tornado
-            assert app.session("http://127.0.0.1:%d" % p) == (
-                (101, "ACK") if tornado.version_info >= (6, 6)
-                else (403, None))
-            assert app.session("http://evil.example:%d" % (p + 1)) == (
-                403, None)
-            said = _launcher_said(app)
-        # The launcher verifies the variable at start (CLAUDE.md rule 15)
-        # and says what it does, naming what it admits; it used to say
-        # nothing, and the page at the address it printed stayed blank
-        # (24sep2026).  Looked for by its own "dash: " opening: Bokeh's
-        # refusals name the variable and the origin too.  The app without
-        # the variable says nothing of it.
-        note = [ln for ln in said.splitlines()
-                if ln.startswith("dash: BOKEH_ALLOW_WS_ORIGIN")]
-        assert len(note) == 1, said
-        assert "instead of" in note[0], note
-        assert ("evil.example:%d" % p) in note[0], note
-        # Under tornado 6.6 it adds that the link's page still opens, which
-        # the 127.0.0.1 session above shows.
-        same = [ln for ln in said.splitlines()
-                if ln.startswith("dash: tornado ")]
-        assert same == ([dr._DASH_SAME_ORIGIN_NOTE % tornado.version]
-                        if tornado.version_info >= (6, 6) else []), said
-        assert "any web site" not in said, said
-        assert "dash: BOKEH_ALLOW_WS_ORIGIN" not in _launcher_said(live_app)
-
-    @pytest.mark.serve
-    def test_a_star_in_the_environment_is_warned_of(self, tmp_path):
-        """BOKEH_ALLOW_WS_ORIGIN=* admits every origin -- Bokeh's rule, the
-        operator's to choose (above) -- so any web site the user visits
-        while the dashboard runs can open a session with it and read what
-        it draws.  The launcher says so, prominently, at start; it said
-        nothing (measured 24sep2026)."""
-        _app_source(tmp_path, make_spec([dict(_SCATTER)]))
-        with _LiveApp(os.path.join(str(tmp_path), "app.py"),
-                      {"BOKEH_ALLOW_WS_ORIGIN": "*"}) as app:
-            assert app.session("http://attacker.example") == (101, "ACK")
-            said = _launcher_said(app)
-        assert "dash: BOKEH_ALLOW_WS_ORIGIN" in said, said
-        # Flipped (WP-29 P0.12a): the origin check admits every site, but
-        # the dashboard's key still keeps their pages out.
-        assert "the websocket origin check admits every web site" in said, \
-            said
-
-    def test_the_refusal_page_carries_no_request_data(self, fresh_limiters,
-                                                      monkeypatch):
-        ns = fresh_limiters.ns
-        monkeypatch.setitem(ns, "_SESSION_LIMITER", ns["_RateLimiter"](0))
-        marker = "<script>alert('xff')</script>"
-        doc = _session(ns, _Req("10.66.66.66", **{
-            "X-Forwarded-For": marker, "User-Agent": marker}))
-        text = _texts(doc)
-        assert "429" in text
-        assert "10.66.66.66" not in text
-        assert "xff" not in text and "<script" not in text
-
 
 # Bokeh 3.8.0's host matcher, in behaviour (bokeh/server/util.py
 # match_host): it compares only as many dot-separated labels as the pattern
@@ -2755,84 +2407,10 @@ class TestSessionOriginUnderALenientBokeh:
     them.  dash checks origins label for label itself
     (_dash_harden_origin_check), whatever Bokeh it runs under."""
 
-    @pytest.mark.serve
-    @pytest.mark.parametrize("origin", [
-        "http://localhost.evil.example:{P}",
-        "http://127.0.0.1.nip.io:{P}",
-        "http://127.0.0.1.evil.example:{P}",
-        "http://localhost.localhost:{P}",
-    ])
-    def test_a_host_that_begins_with_an_allowed_one_is_refused(
-            self, lenient_live_app, origin):
-        sent = origin.format(P=lenient_live_app.port)
-        assert lenient_live_app.session(sent) == (403, None), sent
-        assert lenient_live_app.session(
-            "http://localhost:%d" % lenient_live_app.port) == (101, "ACK")
-
-    @pytest.mark.serve
-    def test_the_launcher_says_it_checks_origins_itself(self,
-                                                        lenient_live_app):
-        said = _launcher_said(lenient_live_app)
-        assert "checks each websocket origin label for label" in said, said
-
 
 class TestTheStrictHostMatcher:
     """_dash_strict_match_host holds Bokeh 3.9's rules, and
     _dash_harden_origin_check installs it only over a lenient matcher."""
-
-    @pytest.mark.parametrize("host, pattern, want", [
-        # Bokeh 3.9's own documented examples.
-        ("192.168.0.1:80", "192.168.0.1:80", True),
-        ("192.168.0.1:80", "192.168.0.1", True),
-        ("192.168.0.1:80", "192.168.0.1:8080", False),
-        ("192.168.0.1", "192.168.0.2", False),
-        ("192.168.0.1", "192.168.*.*", True),
-        ("alice", "alice", True),
-        ("alice:80", "alice", True),
-        ("alice", "bob", False),
-        ("example.com", "example.com.net", False),
-        ("example.com.bad.com", "example.com", False),
-        ("alice", "*", True),
-        ("alice", "*:*", True),
-        ("alice:80", "*", True),
-        ("alice:80", "*:80", True),
-        ("alice:8080", "*:80", False),
-        # The hosts Bokeh 3.8 admitted.
-        ("localhost.evil.example:5006", "localhost:5006", False),
-        ("127.0.0.1.nip.io:5006", "127.0.0.1:5006", False),
-        ("localhost.:5006", "localhost:5006", False),
-        # Loopback and an IPv6 literal, exactly.
-        ("localhost:5006", "localhost:5006", True),
-        ("127.0.0.1:5006", "127.0.0.1:5006", True),
-        ("[::1]:5006", "[::1]:5006", True),
-        ("[::1]:5007", "[::1]:5006", False),
-    ])
-    def test_a_host_matches_label_for_label(self, host, pattern, want):
-        assert dr._dash_strict_match_host(host, pattern) is want
-
-    def test_a_lenient_matcher_is_replaced(self, monkeypatch):
-        import bokeh.server.util as bokeh_util
-
-        def lenient(host, pattern):
-            return host.split(":")[0].startswith(pattern.split(":")[0])
-
-        monkeypatch.setattr(bokeh_util, "match_host", lenient)
-        assert dr._dash_harden_origin_check() is True
-        assert bokeh_util.match_host is dr._dash_strict_match_host
-        assert not bokeh_util.check_allowlist(
-            "localhost.evil.example:5006", ["localhost:5006"])
-        assert bokeh_util.check_allowlist("localhost:5006",
-                                          ["localhost:5006"])
-
-    def test_a_strict_matcher_is_left_alone(self, monkeypatch):
-        import bokeh.server.util as bokeh_util
-
-        def strict(host, pattern):
-            return dr._dash_strict_match_host(host, pattern)
-
-        monkeypatch.setattr(bokeh_util, "match_host", strict)
-        assert dr._dash_harden_origin_check() is False
-        assert bokeh_util.match_host is strict
 
 
 def _widget(doc, cls):
@@ -2848,94 +2426,9 @@ class TestWidgetValuesFromTheClient:
     (The effect of a nonsense value is confined to the session that sent
     it: an empty frame, or every row.)"""
 
-    def test_a_select_value_outside_its_options_raises_nothing(self,
-                                                               served_app):
-        doc = _session(served_app)
-        sel = _widget(doc, Select)
-        cb = _unthrottled(sel, "value")
-        for v in ("not-an-option", "", "\x00", "9" * 100000, "__all__x"):
-            sel.value = v
-            cb("value", None, v)
-        assert "Mean mpg" in _texts(doc)
-
-    def test_a_range_of_nan_or_inf_raises_nothing(self, served_app):
-        doc = _session(served_app)
-        rs = _widget(doc, RangeSlider)
-        cb = _unthrottled(rs, "value_throttled")
-        for v in ((float("nan"), float("nan")), (float("inf"), float("-inf")),
-                  (float("-inf"), float("inf")), (1e308, -1e308)):
-            rs.value = v
-            cb("value_throttled", None, v)
-        assert "Mean mpg" in _texts(doc)
-
-    def test_out_of_range_selection_indices_are_dropped(self, served_app):
-        doc = _session(served_app)
-        src = next(m.data_source for m in doc.select({"type": object})
-                   if isinstance(getattr(m, "data_source", None),
-                                 ColumnDataSource)
-                   and m.data_source.selected._callbacks.get("indices"))
-        cb = _unthrottled(src.selected, "indices")
-        n = len(src.data["index"])
-        cb("indices", [], [-1, -10 ** 12, 10 ** 12, n, 3])
-        ids = [src.data["index"][3]]
-        want = f"{_DF.loc[ids, 'mpg'].mean():.2f}"
-        assert want in _texts(doc), _texts(doc)
-
-    def test_a_value_is_never_evaluated_or_reflected(self, served_app,
-                                                     tmp_path):
-        doc = _session(served_app)
-        sel = _widget(doc, Select)
-        cb = _unthrottled(sel, "value")
-        mark = tmp_path / "evaluated"
-        for v in ("__import__('os').system('touch %s')" % mark,
-                  "<img src=x onerror=alert(1)>",
-                  "\"; alert(1); //", "{bf:INJ}", "${7*7}"):
-            sel.value = v
-            cb("value", None, v)
-            page = _texts(doc)
-            assert "onerror" not in page and "alert(" not in page
-            assert "{bf:INJ}" not in page and "${7*7}" not in page
-        assert not mark.exists()
-
 
 class TestServedCliFlags:
     """The generated app's launcher flags."""
-
-    @pytest.mark.parametrize("text", [
-        "\u0666\u0660",        # Arabic-Indic 60
-        "\uff16\uff10",        # full-width 60
-        "60\n", "6_0", "0x3c", "+60", "60.0", "1e2", " 60", "",
-    ])
-    def test_a_limit_that_is_not_ascii_digits_is_refused(self, served_app,
-                                                         text):
-        with pytest.raises(argparse.ArgumentTypeError):
-            served_app["_dash_limit_value"](text)
-
-    def test_a_five_thousand_digit_limit_is_refused_quickly(self, served_app):
-        t0 = time.monotonic()
-        with pytest.raises(argparse.ArgumentTypeError) as exc:
-            served_app["_dash_limit_value"]("9" * 5000)
-        assert time.monotonic() - t0 < 1
-        assert len(str(exc.value)) < 200
-
-    def test_flag_values_are_carried_as_data(self, served_app, monkeypatch,
-                                             tmp_path):
-        """--allow-websocket-origin and --address go to Bokeh as data; no
-        flag value is evaluated or handed to a shell."""
-        mark = tmp_path / "flag_evaluated"
-        hostile = "evil.example;touch %s" % mark
-        args = served_app["_dash_arg_parser"]().parse_args(
-            ["--allow-websocket-origin", hostile,
-             "--allow-websocket-origin", "$(touch %s)" % mark,
-             "--address", "127.0.0.1"])
-        _ServerRecorder.calls = []
-        monkeypatch.setitem(served_app, "Server", _ServerRecorder)
-        served_app["_dash_server_app"](port=5006, address=args.address,
-                                       origins=args.origins)
-        (kw,) = _ServerRecorder.calls
-        assert hostile in kw["allow_websocket_origin"]
-        assert kw["address"] == "127.0.0.1"
-        assert not mark.exists()
 
 
 # ===========================================================================
@@ -2958,10 +2451,6 @@ class TestRendererOutputPath:
         with pytest.raises(ValueError):
             dr._validate_output_path(path, "standalone")
 
-    def test_server_mode_wants_a_py_path(self):
-        with pytest.raises(ValueError):
-            dr._validate_output_path("app.html", "server")
-        assert dr._validate_output_path("app.py", "server") == "app.py"
 
     @pytest.mark.parametrize("path", ["out.html", "dir/out.html",
                                       "my..report.html", "a-b.html",
@@ -3004,12 +2493,6 @@ class TestRendererOutputPath:
         dr.main(sp, dp, str(sub / ".." / "escaped.html"))
         assert (tmp_path / "escaped.html").exists()
 
-    def test_the_launch_route_keeps_refusing_a_parent_segment(self):
-        """dash serve's private app path (--launch) still refuses `..`."""
-        with pytest.raises(ValueError):
-            dr._validate_output_path("a/../app.py", "server", launch=True)
-        assert dr._validate_output_path("a/../app.py", "server",
-                                        launch=False) == "a/../app.py"
 
     def test_the_launcher_runs_the_app_without_a_shell(self):
         """``--launch`` starts the generated app with an argv list; no call

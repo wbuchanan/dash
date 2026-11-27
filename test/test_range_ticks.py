@@ -175,16 +175,6 @@ class TestAfterAMove:
         _compare("R13", _truth()["probes"]["R13"]["axes"], figs[0], bad)
         assert not bad, "\n".join(bad)
 
-    def test_saved_equals_served(self):
-        filt, kind, value = da._RANGE
-        for go in ({"yscale": "range(0)"}, {"yscale": "range(100)"},
-                   {"ylabel": "#5", "yscale": "range(100)"},
-                   {"by": "foreign", "yscale": "range(0)"}):
-            spec = da._spec(_SC, go, filt=filt)
-            a = da._axes_of(da._after("saved", spec, kind, value))
-            b = da._axes_of(da._after("served", spec, kind, value))
-            assert da._same_axes(a, b), (go, a, b)
-
 
 class TestTheStamp:
     @pytest.mark.parametrize("mode", _MODES)

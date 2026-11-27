@@ -183,8 +183,6 @@ class TestAfterAMove:
     def test_saved(self):
         self._check("saved")
 
-    def test_served(self):
-        self._check("served")
 
     @staticmethod
     def _check(mode):

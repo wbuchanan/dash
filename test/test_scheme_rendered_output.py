@@ -961,14 +961,6 @@ class TestTheUnitFunctions:
 class TestBothModesAgree:
     """Every scheme, one subtest each, per case."""
 
-    def test_same_profile(self, case, subtests):
-        for scheme in SCHEMES:
-            with subtests.test(scheme=scheme):
-                std = _profile(_page(scheme, case, "standalone"))
-                srv = _profile(_page(scheme, case, "served"))
-                diffs = tp._diff(std, srv)
-                assert not diffs, tp._explain(f"{scheme}/{case}",
-                                              "profiles", diffs)
 
     def test_the_profile_is_not_empty(self, case, subtests):
         for scheme in SCHEMES:

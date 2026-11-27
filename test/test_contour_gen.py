@@ -371,31 +371,6 @@ class TestTheHandOver:
                            for e in g]
         assert tag["kind"] == "fit"
 
-    def test_served_move_refits(self):
-        """Served: a move keeping half the rows draws dash's own fit and
-        the cue; a move back draws the object's polygons, no cue."""
-        spec = tp._spec([_plot("contour", {"contour_gen": _obj("grid40")})],
-                        {"filter": "half, type(dropdown)"})
-        doc = jo._served(spec, _grid_df())
-        [w] = [x for x in tp._widgets_of(doc) if type(x).__name__ == "Select"]
-        first = w.value
-        one = [v for v, lab in w.options if lab == "1"][0]
-        tp._fire(w, one)
-        [fig] = jo._served_figs(doc)
-        [cr] = _crs(fig)
-        fitted = len(cr.fill_renderer.data_source.data["xs"])
-        assert fitted == len(cr.levels) - 1
-        cues = [m for m in doc.models if type(m).__name__ == "Title"
-                and m.text == dr._DASH_STALE_CUE_TEXT]
-        assert [c.visible for c in cues] == [True]
-        tp._fire(w, first)
-        [fig] = jo._served_figs(doc)
-        [cr] = _crs(fig)
-        assert _items_per_band(cr) == _T["grid40"]["polys_per_band"]
-        cues = [m for m in doc.models if type(m).__name__ == "Title"
-                and m.text == dr._DASH_STALE_CUE_TEXT]
-        assert cues and not any(c.visible for c in cues)
-
 
 def _page(ptype, side=20, n=None, opts=None):
     df = _grid_df(side)

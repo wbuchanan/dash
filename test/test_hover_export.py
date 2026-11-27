@@ -248,25 +248,6 @@ class TestNoByteLimit:
         r = _saved(spec, _string_data())
         assert "g1" in r.figures
 
-    def test_the_served_app_counts_it_whatever_the_graph(self):
-        # Flipped: the refusal was wrong because the maintainer removed the
-        # size caps (P4-3); the app is written.
-        spec = tp._spec([tp.plot_for("histogram", var="mpg")], self._BO,
-                        {"hover": "make"})
-        _tag, ap = _app_path(spec, _string_data())
-        assert os.path.exists(ap)
-
-
-class TestTheServedApp:
-
-    def test_the_app_defines_and_calls_the_note(self):
-        spec = tp._spec([tp.plot_for("scatter")], None, {"hover": "rep"})
-        _tag, ap = _app_path(spec, make_data_json(tp._DF))
-        with open(ap, encoding="utf-8") as fh:
-            src = fh.read()
-        assert "def _dash_note_hover_missing(" in src
-        assert src.count("_dash_note_hover_missing(") >= 2
-
 
 def _missing_extra():
     df = pd.DataFrame({"y": [1.0, 2.0, 3.0], "x": [1.0, 2.0, 3.0],
@@ -291,11 +272,6 @@ class TestRowsWithAMissingHoverValueAreKept:
                 data_ = rend.data_source.data
                 rows.append(max(len(v) for v in data_.values()))
         assert rows == [3], rows
-
-    def test_served(self):
-        spec, data = _missing_extra()
-        doc = _served_doc(spec, data)
-        assert drawn_rows(_figures_of(doc)) == [("Scatter", 3)]
 
 
 class TestAnUnlabelledHoverOnlyVariable:

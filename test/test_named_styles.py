@@ -320,24 +320,6 @@ class TestOtherNames:
 
 
 class TestAfterAFilterMove:
-    def test_served_style_survives_a_move(self, tmp_path):
-        import test_served_linked_views as lv
-        spec = lv._spec([lv._graph("g1", plots=[
-            plot_for("scatter", {"pstyle": "p3"})], scheme="stcolor")],
-            [lv._filter("range")], link="")
-        doc = lv._served_doc(tmp_path, spec)
-
-        def look():
-            [r] = [r for r in drawn_renderers(
-                       doc.select({"type": GlyphRenderer}))
-                   if type(r.glyph).__name__ == "Scatter"]
-            return _hex(r.glyph.fill_color), lv._drawn_served(r)
-
-        before = look()
-        lv._fire(doc, "price", (4000.0, 5000.0))
-        after = look()
-        assert before[0] == after[0] == P3
-        assert before[1] != after[1]
 
     def test_no_page_script_writes_a_style(self):
         """Guard (TR-32.13): no saved-page script assigns a glyph style, so

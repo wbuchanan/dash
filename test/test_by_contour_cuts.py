@@ -226,23 +226,6 @@ class TestTheRule:
                                                        1: [7.0]}
         assert dr._dash_by_contour_gen_cuts(None) == {}
 
-    def test_first_zranges(self):
-        """The served move's rule: per zshare, the lowest zpanel with a
-        kept range; an agg with no zshare is not asked."""
-        def agg(share, panel, r):
-            def redraw(frame, zrange=None):
-                return []
-            redraw.zrange = lambda frame: r
-            return {"zshare": share, "zpanel": panel, "redraw": redraw}
-        asked = []
-        aggs = {"a": agg("g|0", 1, [1.0, 2.0]), "b": agg("g|0", 0, None),
-                "c": agg("g|0", 2, [5.0, 6.0]), "d": agg("h|1", 3, [7.0, 8.0]),
-                "e": agg(None, 0, [0.0, 0.0])}
-        got = dr._dash_by_first_zranges(
-            aggs, lambda k: asked.append(k) or k)
-        assert got == {"g|0": [1.0, 2.0], "h|1": [7.0, 8.0]}
-        assert "e" not in asked
-        assert dr._dash_by_first_zranges({}, lambda k: k) == {}
 
     @pytest.mark.parametrize("mode", _MODES)
     def test_no_by_unchanged(self, mode):

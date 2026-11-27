@@ -438,18 +438,6 @@ class TestBothModesNameAnUnlabelledVariable:
         obj = _build(mode, tmp_path, spec, labels={"w": "   "})
         assert _widget_titles(mode, obj) == ["g", "w", "x"]
 
-    def test_the_modes_agree(self, tmp_path):
-        dp = _write_data(tmp_path)
-        spec = _dashboard()
-        saved = _saved(tmp_path, spec, dp)
-        served = _served(tmp_path, spec, dp)
-        a = sorted(_profile("saved", saved), key=_key)
-        b = sorted(_profile("served", served), key=_key)
-        assert len(a) == 5
-        assert a == b
-        assert _widget_titles("saved", saved) == \
-            _widget_titles("served", served) == ["g", "x"]
-
 
 # ---------------------------------------------------------------------------
 # After a filter move
@@ -458,19 +446,6 @@ _JS_TITLE_WRITE = re.compile(r"\.(axis_label|tooltips|title|label)\s*=(?!=)")
 
 
 class TestAfterAFilterMove:
-    def test_served_names_survive_a_move(self, tmp_path):
-        """Flipped (WP-30 P1.16): a y title 'y' was wrong because twoway
-        draws none when the layers' labels differ (series_label_truth.json
-        M08)."""
-        spec = _spec([("g1", [_sc(), _sc("y2")], {"hover": "z"})],
-                     filters=[_filter("x", "range")])
-        doc = _build("served", tmp_path, spec)
-        before = _profile("served", doc)
-        assert before[0]["x"] == ["x"] and before[0]["y"] == [None]
-        assert before[0]["legend"] == ["y", "y2"]
-        _fire(doc, "x", (4.0, 24.0))
-        assert _profile("served", doc) == before
-        assert _widget_titles("served", doc) == ["x"]
 
     def test_the_saved_scripts_never_rewrite_titles(self, tmp_path):
         spec = _spec([("g1", [_sc()], {})], filters=[_filter("x", "range")])
@@ -577,15 +552,7 @@ class TestMalformedLabels:
 # The served copy
 # ---------------------------------------------------------------------------
 class TestTheServedCopy:
-    def test_the_app_defines_the_helpers(self, tmp_path):
-        dp = _write_data(tmp_path)
-        _mod, ap = _app_module(tmp_path, _one([_sc()]), dp)
-        with open(ap, encoding="utf-8") as fh:
-            src = fh.read()
-        for name in ("_dash_var_label", "_dash_clean_var_labels",
-                     "_dash_filter_base_title"):
-            assert f"def {name}(" in src, name
-        assert re.search(r"var_labels = _dash_clean_var_labels\(", src)
+    pass
 
 
 # ---------------------------------------------------------------------------

@@ -119,15 +119,6 @@ def _curve(mode, opts, ptype="lpoly"):
 
 
 class TestBothModes:
-    @pytest.mark.parametrize("mode", ("saved", "served"))
-    def test_degree_five(self, mode):
-        # bwidth() given: the parity frame's ten rows are too few for the
-        # rule of thumb's global fit of degree 8.
-        opts = {"degree": "5", "bwidth": "800"}
-        got = _curve(mode, opts)
-        assert len(got) == 1 and len(got[0]) > 1
-        assert np.isfinite(got[0]).all()
-        assert got == _curve("saved" if mode == "served" else "served", opts)
 
 
     @pytest.mark.parametrize("mode", ("saved", "served"))

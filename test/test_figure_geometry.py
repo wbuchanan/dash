@@ -579,7 +579,6 @@ class TestGraphRegion:
             "calc(-%.4gpx * var(--dash-by-k, 1))" % (9 - 0.7 * u)
 
 
-
 def _region_of(roots):
     """The one graph region box of a page (a model tagged
     ``dash_graph_region``)."""
@@ -997,25 +996,6 @@ class TestSizeUnits:
             assert box[0 if opt == "xsize" else 1] == pytest.approx(got,
                                                                     abs=5e-4)
 
-    @pytest.mark.parametrize("key", ["U_abc", "U_10CMup"])
-    def test_a_word_is_passed_on(self, key):
-        import re
-        import warnings
-        row = _truth()[key]
-        assert row["rc"] == 0 and row["inches"] == [7.5, 4.5], row
-        opt, val = re.search(r"([xy]size)\((.*)\)$", row["command"]).groups()
-        for mode in _MODES:
-            spec = tbk._spec([tbk._graph("g1", _ONE, {opt: val},
-                                         title=False)], scheme="stcolor")
-            roots, notes, _ = tbk._build(mode, spec)
-            figs = [m for r in roots for m in r.references()
-                    if type(m).__name__ == "figure"]
-            # The scheme's size: the graph stretches at its shape.
-            assert figs[0].sizing_mode != "fixed", mode
-            # Flipped (WP-49 LT-25): the note is twoway's graphsize note,
-            # naming the value (noted_option_truth.json lt25 xsize_abc).
-            assert any("named style %s not found in class graphsize" % val
-                       in n for n in notes), (mode, notes)
 
     @pytest.mark.parametrize("key", ["U_abc", "U_10CMup"])
     def test_a_word_is_not_a_size(self, key):

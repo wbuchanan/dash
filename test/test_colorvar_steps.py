@@ -313,34 +313,6 @@ def _cvar_state(models):
 
 class TestTheStepmapRelevel:
 
-    @pytest.mark.parametrize("ptype", ["scatter", "bar"])
-    def test_python_and_js_agree(self, ptype):
-        spec = tp._spec([tp.plot_for(ptype, {"colorvar": "price"})],
-                        {"filter": "foreign, type(dropdown)"})
-        oracle = json.loads(json.dumps(spec))
-        oracle["build_options"]["filter"] = ""
-        for g in oracle["graphs"]:
-            g["if_expr"] = "foreign == 1"
-        r0, _ = tp._standalone(oracle)
-        want = _cvar_state(r0._last_layout_root.references())
-        before, _ = tp._standalone(spec)
-        assert want != _cvar_state(before._last_layout_root.references())
-        # Served (Python twin).
-        doc, _ = tp._served(spec)
-        w = [x for x in tp._widgets_of(doc)
-             if type(x).__name__ == "Select"][0]
-        tp._fire(w, tp._move_widget_value(w, "Select", "Foreign"))
-        assert _cvar_state([m for root in doc.roots
-                            for m in root.references()]) == want
-        # Saved (JS twin, under node).
-        r, _ = tp._standalone(spec)
-        w, cbk = [(w, c) for w, c in zip(r.filter_widgets,
-                                         r.filter_callbacks)
-                  if type(w).__name__ == "Select"][0]
-        session = js_runner.JsSession(r.filter_callbacks)
-        session.set(w, tp._move_widget_value(w, "Select", "Foreign"))
-        session.run(cbk)
-        assert _cvar_state(r._last_layout_root.references()) == want
 
     def test_the_plan_is_a_stepmap(self):
         spec = tp._spec([tp.plot_for("scatter", {"colorvar": "price"})],
@@ -381,14 +353,6 @@ class TestTheBarHelpers:
         # Bins of 1: 0..5 the first level, 15..30 the last.
         assert pal[:5] == ["#a"] * 5 and pal[15:] == ["#d"] * 15
 
-    def test_the_step_bar(self):
-        from bokeh.models import LinearColorMapper
-        b = LinearColorMapper(palette=["#000000"], low=0.0, high=1.0)
-        dr._dash_cvar_step_bar({"bar": b}, ["#0000ff", "#ff0000"], [4.0],
-                               2.0)
-        assert (list(b.palette), b.low, b.high) == (
-            ["#0000ff", "#ff0000"], 2.0, 6.0)
-        dr._dash_cvar_step_bar({}, ["#0000ff"], [1.0], 1.0)
 
     def test_a_log_key_drops_its_non_positive_ticks(self):
         from bokeh.models import FixedTicker

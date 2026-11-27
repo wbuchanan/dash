@@ -152,24 +152,6 @@ class TestTheActions:
             assert a["tabs"] is None
             assert len(a["kpis"]) == 1 and "db-kpi-card" in a["kpis"][0].text
 
-    def test_a_second_call_updates_not_adds(self, tmp_path, mode):
-        grid = gridplot([[tsvg._fig(), tsvg._fig()]])
-        d1, d2 = Div(text="a"), Div(text="b")
-        comp = {"header": ["", ""], "header_ids": [d1.id, ""],
-                "widget_ids": [], "tabs_id": "", "kpi_ids": [],
-                "table_ids": []}
-        dr._dash_name_save(grid, None, composite=comp)
-        dr._dash_name_save(grid, None,
-                           composite=dict(comp, header_ids=[d2.id, ""]))
-        (svg,) = _acts(grid, _SVG)
-        (png,) = _acts(grid, _PNG)
-        for act in (svg, png):
-            assert act.callback.args["header_ids"][0] == d2.id
-        # without composite, a plain grid keeps today's one action
-        plain = gridplot([[tsvg._fig()]])
-        dr._dash_name_save(plain)
-        assert _acts(plain, _PNG) == []
-        assert _acts(plain, _SVG)[0].callback.code == dr._DASH_SVG_SAVE_JS
 
     def test_tab_grids_and_bs_items_get_them(self, tmp_path, mode):
         docs = _MODES[mode](tmp_path, tt._CORPUS["tabs, one graph left over"]())
@@ -622,22 +604,6 @@ class TestTheBundle:
 
 class TestPrint:
 
-    @pytest.mark.parametrize("layout", ["auto", "bs"])
-    def test_stylesheet_and_hook_present_both_modes(self, tmp_path, layout):
-        spec = tt._spec([tt._graph("g1"), tt._graph("g2", [tt._LINE])],
-                        filter="foreign, type(dropdown)", layout=layout)
-        _r, page = tt._saved(tmp_path, spec)
-        assert page.count("beforeprint") == 1
-        assert page.count("@media print") >= 1
-        assert "window.onerror = function" in page  # S52's hook beside it
-        # the page-level rules name layout(bs)'s own markup only
-        assert (".db-container { width: 1000px" in page) == (layout == "bs")
-        doc, _ns, _src = tt._served(tmp_path, spec)
-        cbs = doc.callbacks._js_event_callbacks["document_ready"]
-        # D39 (D-53e): the hook draws each tab with the composite code
-        assert [c.code for c in cbs].count(
-            dr._DASH_COMPOSITE_JS + dr._DASH_PRINT_HOOK_JS) == 1
-        (hook,) = [c for c in cbs if c.name == "dash_print"]
 
     def test_the_css_is_fixed_text(self):
         css = dr._DASH_PRINT_CSS
@@ -648,17 +614,6 @@ class TestPrint:
         assert dr._DASH_PRINT_HIDE_CSS == (
             "@media print { :host { display: none !important; } }")
 
-    def test_toolbars_and_filters_hide(self, tmp_path):
-        spec = tt._spec([tt._graph("g1"), tt._graph("g2", [tt._LINE])],
-                        filter="foreign, type(dropdown)")
-        doc, _ns, _src = tt._served(tmp_path, spec)
-        (g,) = _top_grids(doc.roots)
-        hide = [s for s in g.toolbar.stylesheets
-                if isinstance(s, InlineStyleSheet)
-                and s.css == dr._DASH_PRINT_HIDE_CSS]
-        assert len(hide) == 1
-        (sel,) = [m for m in doc.models if isinstance(m, Select)]
-        assert hide[0] in sel.stylesheets
 
     def test_the_print_models(self):
         fig = figure(tools=dr._DASH_FIGURE_TOOLS)
@@ -787,17 +742,6 @@ class TestInChrome:
             _check_composite(p)
             assert p.violations() == [] and p.js_errors() == []
 
-    def test_served_composite(self, tmp_path):
-        from bokeh.embed import file_html
-        from bokeh.resources import INLINE
-        cb = _cb()
-        src = tt._app_source(tmp_path, _composite_spec(cb), cb._frame(20))
-        doc = tt._session(tt._load_app(src, "composite_served"))
-        page = tsvg._write(file_html(list(doc.roots), INLINE, "served"),
-                           "served.html")
-        with cb._CspProbe(cb._url(page)) as p:
-            _check_composite(p)
-            assert p.js_errors() == [], p.js_errors()
 
     def test_an_open_table_is_drawn_in_the_composite(self):
         """D39 (D-53d): Save as SVG and Save dashboard draw an open data

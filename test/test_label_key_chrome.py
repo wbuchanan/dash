@@ -376,24 +376,6 @@ class TestTheParsersLabelStyle:
 
 class TestAfterAFilterMove:
 
-    def test_the_served_label_and_key_keep_their_style(self, tmp_path):
-        """A served filter move redraws data, never a label's or the key's
-        style: s1rcolor's labels stay #ffff00 at small and the key's labels
-        #ffffff."""
-        spec = tlv._spec(
-            [tlv._graph("g1", [plot_for("scatter", _LABELLED)]),
-             tlv._graph("g2", [plot_for("scatter", {"colorvar": "price"})])],
-            [tlv._filter("dropdown")], link="")
-        spec["build_options"]["scheme"] = "s1rcolor"
-        doc = tlv._served_doc(tmp_path, spec)
-        tlv._fire(doc, "foreign", "1")
-        (ls,) = _mls_select(doc)
-        # Flipped (WP-42 CV-3): the key was a ColorBar; it is a key cell.
-        (cell,) = [p for p in doc.select({"tags": "dash_key_cell"})]
-        bar = _key_chrome(cell)
-        assert (str(ls.text_color).lower(), ls.text_font_size) == \
-            ("#ffff00", "8pt")
-        assert str(bar.major_label_text_color).lower() == "#ffffff"
 
     def test_no_saved_script_writes_label_or_key_style(self):
         """No saved page script writes a LabelSet's or ColorBar's style (nor

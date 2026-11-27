@@ -67,12 +67,3 @@ class TestTheTruthFixture:
             assert rec["rc"] == 0 and rec["written"] is True, (key, rec)
 
 
-class TestTheRendererAcceptsWhatTwowayWrites:
-
-    @pytest.mark.parametrize("key", _S04_KEYS)
-    def test_the_four_s04_characters_pass_the_python_route(self, truth, key):
-        stem = _stem(truth["probes"][key])
-        html = "/tmp/x/%s.html" % stem
-        py = "%s.py" % stem
-        assert dr._validate_output_path(html, "standalone") == html
-        assert dr._validate_output_path(py, "server") == py

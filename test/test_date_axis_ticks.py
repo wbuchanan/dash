@@ -301,29 +301,6 @@ class TestZoom:
         assert _major_ticks(_axis(fig, "x")) == home
 
 
-class TestTheServedCopy:
-    def test_names_and_constant(self, tmp_path):
-        spec = _spec([_L("line", "close", "date")], formats=_FMT,
-                     filters=[_filter("range", "v")])
-        from test_date_range import _write
-        sp, dp = _write(tmp_path, spec, _DF)
-        ap = os.path.join(str(tmp_path), "app.py")
-        dr.ServerAppBuilder(sp, dp).build(ap)
-        with open(ap, encoding="utf-8") as fh:
-            src = fh.read()
-        assert re.search(r"^def _dash_ts_pair\(", src, re.M)
-        assert re.search(r"^_DASH_TSNATSCALE_JS = ", src, re.M)
-        for s in (dr._DASH_AXIS_FINISH_JS, dr._FILTER_JS):
-            assert s.count("function dash_tsnatscale(") == 1
-            assert "__DASH_" not in s and "@@DASH" not in s
-        js = dr._DASH_TSNATSCALE_JS
-        # WP-30 P1.17b: 15,682 -> 16,798 with %td weekly steps on %tw week
-        # starts (dash_ts_day_week).
-        assert len(js) <= 17000
-        for word in ("eval(", "Function(", "document", "window"):
-            assert word not in js, word
-
-
 class TestTheHelp:
     def test_the_rule_is_documented(self):
         with open(os.path.join(_HERE, "..", "dash.sthlp"),

@@ -340,7 +340,6 @@ class TestMergeRule:
         assert dr._dash_key_style_id(plot, band, idx) == want
 
 
-
 def _kd(**o):
     return {"type": "kdensity", "yvar": "mpg", "xvar": "",
             "options": dict({"xaxis": "2"}, **o)}
@@ -1117,23 +1116,6 @@ class TestKeyPainter:
         assert dr._dash_spec_value({"value": "red"}) == "red"
         assert dr._dash_spec_value(field("s")) is None
         assert dr._dash_spec_value({"field": "s"}) is None
-
-    def test_stale_follow_finds_a_painted_item(self):
-        """The served stale cue reaches an item that holds the frozen
-        layer's proxy (_dash_points_stale_follow)."""
-        from bokeh.models import ColumnDataSource, Legend, LegendItem
-        from bokeh.plotting import figure
-        f = figure()
-        src = ColumnDataSource({"x": [1.0], "y": [1.0]})
-        r = f.scatter("x", "y", size=6, source=src)
-        lg = Legend(items=[LegendItem(label="Fit", renderers=[r])])
-        f.add_layout(lg)
-        assert dr._dash_key_painter(f, lg) == 1
-        cue = dr._dash_stale_cue_title()
-        dr._dash_points_stale_follow({("g1", 0): {
-            "frozen": [r], "cue": cue, "fig": f, "stale": True}})
-        assert lg.items[0].label.value == \
-            "Fit" + dr._DASH_STALE_SUFFIX["fit"]
 
 
 def _paint(real_count, size, mk="circle", angle=0.0):

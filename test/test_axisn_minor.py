@@ -213,8 +213,6 @@ class TestTheFarSideAfterAMove:
         assert a and np.allclose(a, k), (a, k)
         assert a != _minor_labels(built, letter, num)
 
-    def test_served_y2(self):
-        self._check("served", _TWO, {"ymlabel2": "##2"}, "y", 2)
 
     @requires_node
     def test_saved_y2(self):

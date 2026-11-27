@@ -284,15 +284,6 @@ class TestTheCardsRender:
                if not hc4._agrees(got.get(hc4._kname(s), ""), _want(sc, s))]
         assert not bad, bad
 
-    @pytest.mark.parametrize("kind", _CARD_KINDS)
-    def test_served_card_text_is_statas(self, tmp_path, truth, kind):
-        stats = _stats_for(kind)
-        ns = hc4._served_app(tmp_path, _wspec(kind, stats), _frame(truth))
-        got = hc4._served_cards(hc4._served_session(ns))
-        sc = truth[kind]["all"]
-        bad = [(s, got.get(hc4._kname(s)), _want(sc, s)) for s in stats
-               if not hc4._agrees(got.get(hc4._kname(s), ""), _want(sc, s))]
-        assert not bad, bad
 
     @pytest.mark.parametrize("mode", ["saved", "served"])
     @pytest.mark.parametrize("kind", _CARD_KINDS)

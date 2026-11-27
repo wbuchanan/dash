@@ -516,19 +516,6 @@ class TestBars:
 
 class TestPrimaryRenderersInBothModes:
 
-    def test_the_served_datarange_is_limited_like_the_saved_one(self,
-                                                                 tmp_path):
-        plots = [_sc(), {"type": "lfit", "yvar": "mpg", "xvar": "weight",
-                         "options": {}}]
-        got = {}
-        for mode in _MODES:
-            fig = _one(mode, tmp_path, {}, plots=plots)
-            # WP-30 P1.3a: a renderer list was wrong because the axis is
-            # now a Range1d over every drawn layer, the same in both modes.
-            got[mode] = (type(fig.x_range).__name__,
-                         tuple(round(v, 9) for v in hull(fig.x_range)))
-        assert got["saved"] == got["served"], got
-        assert got["saved"][0] == "Range1d"
 
     def test_the_parity_profile_records_renderers_and_direction(self,
                                                                 tmp_path):

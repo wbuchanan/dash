@@ -85,20 +85,6 @@ class TestTheBrowserDrawsOneScale:
             assert _xs(after) != _xs(before)
             assert p.js_errors() == []
 
-    def test_served_document_initial_and_after_a_move(self):
-        import test_mode_parity as mp
-        from bokeh.models import RangeSlider
-        spec = tb._spec(tb.SC, {"by": "foreign"}, filt=_SLIDER)
-        doc, _b, _s = tb._served_doc(spec)
-        first = _served_page(doc, "served_before.html")
-        w = [x for x in mp._widgets_of(doc) if isinstance(x, RangeSlider)][0]
-        mp._fire(w, tb._MOVE)
-        second = _served_page(doc, "served_after.html")
-        for page in (first, second):
-            with range_probe.RangeProbe(page) as p:
-                got = p.wait_settled(3)
-                assert len(got) == 2 and len(_ys(got)) == 1, (page, got)
-                assert len(_xs(got)) == 1, (page, got)
 
     def test_yrescale_panels_differ(self):
         page = _saved_page(tb._spec(tb.SC, {"by": "foreign, yrescale"},

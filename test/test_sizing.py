@@ -263,12 +263,6 @@ class TestScaleHoldsAcrossAMove:
         assert s.data["__dash_wsize"] == [3.0, 6.0]
         assert s.data["x"] == [1, 2]
 
-    def test_the_served_redraw_scales_them(self):
-        src = dr.ServerAppBuilder.__dict__
-        text = open(dr.__file__, encoding="utf-8").read()
-        assert "_dash_scale_columns(_out, _dash_scale_factor(_go))" in text
-        assert src  # the builder is the class the line belongs to
-
 
 class TestScaleBounds:
     def test_the_rules(self):

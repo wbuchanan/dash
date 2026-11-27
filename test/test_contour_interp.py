@@ -313,26 +313,6 @@ class TestTheFixture:
         assert truth["interp_abbrev"]["bogus"]["method"] == "none"
 
 
-class TestServedCarries:
-    def test_names_copied(self):
-        lines = dr.ServerAppBuilder._shared_stat_lines()
-        src = "\n".join(lines)
-        tree = ast.parse(src)
-        defined = {n.name for n in tree.body if isinstance(n, ast.FunctionDef)}
-        defined |= {t.id for n in tree.body if isinstance(n, ast.Assign)
-                    for t in n.targets if isinstance(t, ast.Name)}
-        assert set(_NAMES) | set(_CONSTANTS) <= defined
-        # The copied text runs on its own: the constants precede the
-        # defaults that read them.
-        ns = {"np": np, "math": math}
-        exec(compile(src, "<served stat helpers>", "exec"), ns)  # noqa: S102
-        s = ns["_dash_contour_surface"]([1, 3, 1, 2, 3], [1, 1, 3, 2, 3],
-                                        [1, 2, 3, 10, 4])
-        ref = dr._dash_contour_surface([1, 3, 1, 2, 3], [1, 1, 3, 2, 3],
-                                       [1, 2, 3, 10, 4])
-        assert np.array_equal(s["gz"], ref["gz"])
-
-
 class TestNoDependency:
     def test_numpy_only(self):
         for name in _NAMES:

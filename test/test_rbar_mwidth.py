@@ -161,20 +161,6 @@ class TestTheWidthHoldsAcrossAMove:
         d = rect.data_source.data
         assert len(d["__dash_rbar_mid"]) == len(d["__dash_rbar_h"])
 
-    def test_served(self):
-        spec = tp._spec([plot_for("rbar", dict(_MW, msize="large"))],
-                        {"filter": bg._DROPDOWN})
-        r = tsfl._render(tp._spec([plot_for("rbar", dict(_MW,
-                                                         msize="large"))]))
-        [rect] = bg._glyphs(r.figures.values(), "Rect")
-        want = bg._width_value(rect)
-        figs, _ = tp._served_after_move(spec, ("Select", "Foreign"))
-        widths = [g["coords"].get("width") for f in figs
-                  for g in f["glyphs"] if g["type"] == "Rect"]
-        # The profile rounds a value (_num).
-        assert len(widths) == 1 and widths[0][0] == "value", widths
-        assert widths[0][1] == pytest.approx(want, abs=1e-4), widths
-
 
 # ---------------------------------------------------------------------------
 # Without mwidth

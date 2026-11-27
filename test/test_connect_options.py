@@ -592,26 +592,6 @@ class TestTheJsTwin:
                    for cb in r.filter_callbacks)
 
 
-class TestAfterAServedMove:
-
-    def test_moves(self):
-        spec = _moved_spec([p for _, p in _MOVE_CASES])
-        doc, _ = _served_move(spec, _T, ("Select", "Foreign"))
-        fig = _served_figs(doc)[0]
-        lines = [g for g in fig.renderers if isinstance(g.glyph, Line)]
-        bad = []
-        for (name, plot), g in zip(_MOVE_CASES, lines):
-            kept = _kept_rows(_T, plot)
-            st, cm = dr._dash_join_spec(plot["options"])
-            want = _rule_runs(kept["x"].tolist(), kept["y"].tolist(), st, cm)
-            d = g.data_source.data
-            got = _runs(dr._dash_float_values(d["x"]),
-                        dr._dash_float_values(d["y"]))
-            if got != want:
-                bad.append((name, got, want))
-        assert not bad, bad
-
-
 class TestLinkedConnectedMarkers:
     """A linked connected layer with a missing y: its markers take the
     linked view a scatter takes, its cmissing(n) line keeps its break."""
@@ -641,22 +621,6 @@ class TestLinkedConnectedMarkers:
 def _read(name):
     with open(os.path.join(_REPO, name), encoding="utf-8") as fh:
         return fh.read()
-
-
-class TestTheServedCopy:
-
-    def test_the_app_defines_the_names(self):
-        spec = _moved_spec([_pl("line", connect="stairstep")])
-        _, sp, dp = _write(spec, _T)
-        ap = sp.replace(".json", "_app.py")
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            dr.ServerAppBuilder(sp, dp).build(ap)
-        with open(ap, encoding="utf-8") as fh:
-            app = fh.read()
-        for name in ("_dash_join_glyph", "_dash_join_vertices",
-                     "_dash_join_spec", "_dash_join_hide"):
-            assert re.search(r"^def %s\(" % name, app, re.M), name
 
 
 class TestTheAdoText:

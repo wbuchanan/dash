@@ -248,15 +248,6 @@ class TestAnIncludeNoteIsPrintedOncePerBuild:
         assert self._count(first) == (1, 1), first
         assert self._count(second) == (1, 1), second
 
-    def test_the_served_builder_notes_each_include_once(self, wd):
-        import warnings
-        spec, data = self._write(wd, dict(IMMEDIATE, scheme="b2inc"),
-                                 {"scheme": "b2inc"})
-        with warnings.catch_warnings(record=True) as caught:
-            warnings.simplefilter("always")
-            dr.ServerAppBuilder(spec, data).build(str(wd / "app.py"))
-        said = [str(w.message) for w in caught]
-        assert self._count(said) == (1, 1), said
 
     def test_many_graphs_share_one_parse(self, wd, monkeypatch):
         """Adversarial (resource exhaustion): 50 graphs each naming the

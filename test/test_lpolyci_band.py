@@ -513,29 +513,9 @@ class TestSources:
         assert line.glyph.line_color == "#ff0000"
         assert list(line.glyph.line_dash) == [8, 4]
 
-    def test_a_served_refit_that_empties_a_panel_warns_nothing(self, tmp_path):
-        c = _case("a_d0_bw500_pw800")
-        spec = _spec_of(c)
-        spec["graphs"][0]["graph_options"]["by"] = "foreign"
-        spec["graphs"][0]["options"]["by"] = "foreign"
-        spec["build_options"]["filter"] = "foreign, type(dropdown)"
-        doc, _w, _ap = tl._served_doc(tmp_path, spec, _df("auto"))
-        with warnings.catch_warnings(record=True) as caught:
-            warnings.simplefilter("always")
-            tl._move_to(doc, "Foreign")
-        assert not [str(m.message) for m in caught if "redrew" in str(m.message)]
-
 
 class TestServedRefit:
-    def test_a_move_to_foreign_redraws_statas_band(self, tmp_path):
-        c = _case("a_d0_foreign_bw400_pw600")
-        spec = _spec_of(dict(c, cond="1"))
-        spec["build_options"]["filter"] = "foreign, type(dropdown)"
-        doc, _w, _ap = tl._served_doc(tmp_path, spec, _df("auto"))
-        tl._move_to(doc, "Foreign")
-        bx, lo, hi = _band_of(tl._doc_sources(doc))
-        gy = _arr(c["gy"])
-        _check_band(c, bx, lo, hi, lambda j: 1e-8 * max(1.0, abs(gy[j])))
+    pass
 
 
 _HOSTILE = [("pwidth", "abc"), ("pwidth", "-1"), ("pwidth", "nan"),
@@ -570,19 +550,6 @@ class TestHostileValues:
         ref, _ = _drawn(tmp_path, c, mode, {k: ""} if k != "level" else None)
         for p, q in zip(_band_of(ref), (bx, lo, hi)):
             np.testing.assert_allclose(p, q, rtol=1e-12)
-
-    def test_a_bad_spec_value_is_noted_once_across_moves(self, tmp_path):
-        c = _case("a_d1_bw500_pw800")
-        spec = _spec_of(c, {"pwidth": "abc"})
-        spec["build_options"]["filter"] = "foreign, type(dropdown)"
-        doc, built, _ap = tl._served_doc(tmp_path, spec, _df("auto"))
-        notes = [n for n in built if "pwidth" in n]
-        with warnings.catch_warnings(record=True) as caught:
-            warnings.simplefilter("always")
-            for lab in ("Foreign", "Domestic", "Foreign"):
-                tl._move_to(doc, lab)
-        notes += [str(m.message) for m in caught if "pwidth" in str(m.message)]
-        assert len(notes) == 1, notes
 
 
 class TestLegendKey:
@@ -644,19 +611,4 @@ class TestNoVarKey:
 
 
 class TestTheServedAppCarriesTheBandHelpers:
-    def test_names_defined(self, tmp_path):
-        c = _case("a_d1_bw500_pw800")
-        _doc, _w, ap = tl._served_doc(tmp_path, _spec_of(c), _df("auto"))
-        text = open(ap).read()
-        for s in ("def _lpoly_kernel_weights(", "def _lpoly_local_wls(",
-                  "def _lpoly_se(", "def _dash_invnormal(", "_LPOLY_DF_TOL ="):
-            assert s in text, s
-        ns = {"__name__": "_lpci_exec"}
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            exec_app(text, ap, ns)
-        x, y, _ = _sample(c)
-        gx = _arr(c["gx"])
-        a = ns["_lpoly_se"](x, y, gx, 500.0, 800.0, 1, "epanechnikov")
-        b = dr._lpoly_se(x, y, gx, 500.0, 800.0, 1, "epanechnikov")
-        np.testing.assert_array_equal(a, b)
+    pass

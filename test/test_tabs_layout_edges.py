@@ -230,6 +230,9 @@ class TestPerTabLayout:
 class TestSameCell:
     @pytest.mark.parametrize("mode", MODES)
     def test_saved_first(self, mode):
+        self._first(mode)
+
+    def _first(self, mode):
         roots, msgs = _root(mode, _spec(["s1", "s2"], layout="s1:1,1 s2:1,1"))
         cells = _main_grid(roots)
         assert cells.get("s1") == (0, 0), cells
@@ -237,8 +240,6 @@ class TestSameCell:
         # name the layout does not place does.
         assert cells.get("s2") not in (None, (0, 0)), cells
 
-    def test_served_first(self):
-        self.test_saved_first("served")
 
     def test_check_reports(self):
         kept, problem = dr._dash_layout_check("s1:1,1 s2:1,1 s3:1,2",
@@ -250,16 +251,6 @@ class TestSameCell:
 
 
 class TestServedCopy:
-    def test_names(self):
-        """The served app carries _dash_tab_grid beside _dash_parse_tabs."""
-        tag, sp, dp = _write(_spec(["g1"], tabs="A: g1"))
-        ap = os.path.join(_TMP, "app_names_%d.py" % tag)
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            dr.ServerAppBuilder(sp, dp).build(ap)
-        text = open(ap, encoding="utf-8").read()
-        assert "def _dash_parse_tabs(" in text
-        assert "def _dash_tab_grid(" in text
 
     def test_template_call(self):
         """The served tab builder is _dash_tab_panels, which draws each tab

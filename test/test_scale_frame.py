@@ -251,6 +251,3 @@ class TestDashAgainstTwoway:
     def test_the_insets(self, command):
         self._check("saved", command)
 
-    @pytest.mark.parametrize("command", ("A", "B"))
-    def test_the_insets_served(self, command):
-        self._check("served", command)

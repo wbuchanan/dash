@@ -289,20 +289,6 @@ class TestMoves:
         assert got and all(n == n_kept for _k, n in got), got
 
 
-class TestServedCarries:
-
-    def test_constant_copied(self, tmp_path):
-        assert dr._DASH_RANGEPT_TYPES == frozenset({"rpcap", "rpspike"})
-        sp, dp = bg._write(tmp_path, bg._spec([_plot("rpcap")]), _DF)
-        app = os.path.join(str(tmp_path), "app.py")
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            dr.ServerAppBuilder(sp, dp).build(app)
-        with open(app, encoding="utf-8") as fh:
-            src = fh.read()
-        assert re.search(r"^_DASH_RANGEPT_TYPES = ", src, re.M)
-
-
 class TestWeightMeasured:
 
     def test_twoway_sizes_the_markers_and_so_does_dash(self):

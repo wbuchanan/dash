@@ -368,6 +368,13 @@ class _Index:
                     yield (mod.name, None, name)
                 elif name in mod.imports:
                     src, orig = mod.imports[name]
+                    # A name a file imports may itself be imported there
+                    # (a served file takes its helpers from its twin).
+                    for _hop in range(4):
+                        if src in self.mods and orig not in self.mods[src].funcs \
+                                and orig in self.mods[src].imports \
+                                and self.mods[src].imports[orig][1]:
+                            src, orig = self.mods[src].imports[orig]
                     if src in self.mods and orig in self.mods[src].funcs:
                         yield (src, None, orig)
             elif len(d) == 2:
@@ -375,6 +382,13 @@ class _Index:
                 if base in ("self", "cls") and cls:
                     if attr in mod.methods(cls):
                         yield (mod.name, cls, attr)
+                    else:
+                        # A served file's class takes its helpers from the
+                        # class of the saved page's file:
+                        # ``class X(helpers_of(_src.X))`` (split_helpers).
+                        twin = self.helpers_twin(mod, cls)
+                        if twin and attr in self.mods[twin[0]].methods(twin[1]):
+                            yield (twin[0], twin[1], attr)
                 elif base in mod.classes:
                     if attr in mod.methods(base):
                         yield (mod.name, base, attr)
@@ -383,6 +397,20 @@ class _Index:
                     if orig is None and src in self.mods \
                             and attr in self.mods[src].funcs:
                         yield (src, None, attr)
+
+    def helpers_twin(self, mod, cls):
+        """``(module, class)`` the class *cls* of *mod* takes its helpers
+        from through ``helpers_of(<module alias>.<class>)``, or None."""
+        node = mod.classes.get(cls)
+        for base in getattr(node, "bases", ()):
+            if isinstance(base, ast.Call) and list(_dotted(base.func) or ()) == ["helpers_of"] \
+                    and base.args:
+                d = _dotted(base.args[0])
+                if d and len(d) == 2 and d[0] in mod.imports:
+                    src = mod.imports[d[0]][0]
+                    if src in self.mods and d[1] in self.mods[src].classes:
+                        return src, d[1]
+        return None
 
     def verifies(self, nodes, mod, cls):
         return self.verifies_directly(nodes, mod) or any(

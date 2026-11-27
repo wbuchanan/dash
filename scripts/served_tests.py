@@ -32,7 +32,8 @@ calls, in any test module) refers to:
   test reading a dormant function as its oracle, and it stays active.
 
 The files of the ``dash serve`` command itself (``SERVE_COMMAND_FILES``)
-are listed whole.  The list also names, under ``functions``, the functions
+and every ``test_<x>_served.py`` (``SERVED_FILE_END``: the served tests of
+``test_<x>.py``, which keeps the saved page's) are listed whole.  The list also names, under ``functions``, the functions
 of test/function_test_map.py whose named test it suspends
 (``suspended_functions``).
 
@@ -93,6 +94,10 @@ SERVED_MODULES = ("serve_dashboard_app",)
 #: that run an app they read dash.ado's and the help file's text about
 #: the command, which this script cannot tell from any other text check.
 SERVE_COMMAND_FILES = "test_serve_"
+#: The end of a file's name that holds the served application's tests of
+#: the file named without it (split 27nov2026): test_x_served.py beside
+#: test_x.py.  Every test in such a file is served.
+SERVED_FILE_END = "_served.py"
 
 #: Test files that guard the dormant served code and stay active whole:
 #: the architecture record's tests (ruled 25nov2026).
@@ -1327,7 +1332,8 @@ class Scanner:
                     # A dict is a split entry, kept as written.
                     v = forced[node][0] if isinstance(forced[node][0], dict) \
                         else bool(forced[node][0])
-                elif base.startswith(SERVE_COMMAND_FILES):
+                elif base.startswith(SERVE_COMMAND_FILES) \
+                        or base.endswith(SERVED_FILE_END):
                     v = True
                 else:
                     v = self.verdict(module, cls, fn)

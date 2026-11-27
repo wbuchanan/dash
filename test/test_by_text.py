@@ -722,19 +722,7 @@ class TestByLegendClock:
 # Regression tests beyond the fixture's rows
 # ---------------------------------------------------------------------------
 class TestAStringMissingPanel:
-    def test_the_build_time_count_leaves_it_out(self):
-        """The served build counts by(s) as 2 groups (D, F): the "" group
-        is not a panel, so a limit of 2 says nothing."""
-        spec = _spec({"by": "s"})
-        _tag, sp, dp = _write(spec)
-        dr._dash_reset_notes()
-        b = dr.ServerAppBuilder(sp, dp)
-        b.limits = dict(b.limits, by_groups=2)
-        with warnings.catch_warnings(record=True) as caught:
-            warnings.simplefilter("always")
-            b._plan_by_groups()
-        assert not [w for w in caught if "groups" in str(w.message)], \
-            [str(w.message) for w in caught]
+    pass
 
 
 @pytest.mark.parametrize("mode", _MODES)

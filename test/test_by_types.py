@@ -458,11 +458,6 @@ class TestPanelsMatchTwoway:
         """The saved page's panels against twoway's sersets."""
         assert _problems("saved", pid) == []
 
-    @pytest.mark.batch
-    def test_served(self, pid):
-        """The served app's panels against twoway's sersets."""
-        assert _problems("served", pid) == []
-
 
 class TestTheKnownDifferences:
     def test_every_known_difference_is_open(self):

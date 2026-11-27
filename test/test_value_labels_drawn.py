@@ -156,24 +156,6 @@ class TestHoverShowsValueLabels:
                   if type(m).__name__ == "figure"][0]
         return saved, served
 
-    def test_hover_foreign_shows_domestic_and_foreign(self):
-        for fig in self._both({"hover": "foreign"}):
-            rows = _hover_rows(fig)[0]
-            assert "@{__dash_hover_foreign}" in [v for _k, v in rows], rows
-            src = fig.renderers[0].data_source
-            assert src.data["__dash_hover_foreign"][:2] == ["Domestic",
-                                                            "Foreign"]
-
-    def test_the_column_is_on_every_source_the_tooltip_attaches_to(self):
-        for fig in self._both({"hover": "foreign"},
-                              [tp.plot_for("scatter"), tp.plot_for("bar")]):
-            from bokeh.models import HoverTool
-            for t in [t for t in fig.tools if isinstance(t, HoverTool)]:
-                fields = [v for _k, v in t.tooltips]
-                if "@{__dash_hover_foreign}" not in fields:
-                    continue
-                for r in t.renderers:
-                    assert "__dash_hover_foreign" in r.data_source.data
 
     def test_the_saved_snapshot_carries_the_column(self):
         spec = tp._spec([tp.plot_for("scatter")], None, {"hover": "foreign"})
@@ -255,26 +237,6 @@ class TestHoverShowsValueLabels:
                            ("RangeSlider", (4500.0, 11385.0)))
         assert self._aligned(srcs) == [6]
 
-    def test_a_hostile_value_label_is_data(self, tmp_path):
-        bad = "<img src=x onerror=alert(1)>"
-        df, _vl, _n = _rep_frame()
-        vl = {"origin": {"0": bad, "1": "ok"}}
-        for mode in _MODES:
-            fig = _figures(mode, tmp_path, df, [_sc()], {"hover": "foreign"},
-                           value_labels=vl,
-                           label_names={"foreign": "origin"})[0]
-            fields = [v for rows in _hover_rows(fig) for _k, v in rows]
-            assert not [f for f in fields if "{safe}" in f]
-            assert bad in fig.renderers[0].data_source.data[
-                "__dash_hover_foreign"]
-
-    def test_the_parity_cases_with_hover_foreign(self):
-        saved, served = self._both({"hover": "foreign"},
-                                   [tp.plot_for("bar")])
-        assert _hover_rows(saved) == _hover_rows(served)
-        a = saved.renderers[0].data_source.data["__dash_hover_foreign"]
-        b = served.renderers[0].data_source.data["__dash_hover_foreign"]
-        assert list(a) == list(b)
 
     def test_the_row_helper_takes_text_col_last(self):
         assert dr._dash_hover_row(

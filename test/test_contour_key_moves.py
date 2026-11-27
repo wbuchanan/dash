@@ -121,27 +121,7 @@ _FOLLOWING = {
 
 class TestServed:
 
-    @pytest.mark.parametrize("rule", sorted(_FOLLOWING))
-    def test_the_bar_follows_the_move(self, rule):
-        opts, go = _FOLLOWING[rule]
-        _l, filt, action, oracle = sf._MOVES[0]
-        df = cj._page_df()
-        spec = _spec("contour", opts, go, filt)
-        doc, after = hm._served_moved(spec, action, df)
-        kept = hm._kept(spec, oracle, "served", df=df)
-        b, k = _bar(after), _bar(kept)
-        cr, kcr = _contour(after), _contour(kept)
-        nband = len(cr.fill_renderer.data_source.data["xs"])
-        # the bar's level count matches the bands (BokehJS asserts it)
-        assert len(b.levels) == nband + 1
-        assert list(b.levels[1:-1]) == pytest.approx(list(k.levels[1:-1]))
-        assert list(kcr.levels[1:-1]) == list(k.levels[1:-1])
-        e0, e1 = b.levels[0], b.levels[-1]
-        assert list(b.ticker.ticks) == [t for t in k.ticker.ticks
-                                         if e0 <= t <= e1]
-        assert {float(t): v for t, v in b.major_label_overrides.items()} \
-            == {float(t): v for t, v in k.major_label_overrides.items()
-                if e0 <= float(t) <= e1}
+    pass
 
 
 @requires_node
@@ -241,13 +221,6 @@ class TestTheLevelLegendFollows:
         spec = _spec("contourline", {"colorlines": "colorlines"}, None, filt)
         return spec, action, oracle, df
 
-    def test_served(self):
-        spec, action, oracle, df = self._case()
-        _doc, after = hm._served_moved(spec, action, df)
-        kept = hm._kept(spec, oracle, "served", df=df)
-        want = _level_legend(kept)
-        assert want
-        assert _level_legend(after) == want
 
     @requires_node
     def test_saved(self):

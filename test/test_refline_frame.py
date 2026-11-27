@@ -253,18 +253,3 @@ class TestZoomFollows:
         assert got == [[a.y_start, a.y_end]]
 
 
-class TestServedAfterMove:
-    def test_one_callback_per_range(self):
-        """After a served filter move each line range still carries one
-        zoom callback on start and end."""
-        spec = _spec([_sc()], {"scheme": "s2color",
-                               "filter": "foreign, type(dropdown)"}, _go())
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            doc, _ = _served(spec)
-        w = [x for x in _widgets_of(doc)
-             if type(x).__name__ == "Select"][0]
-        _fire(w, [v for v, lab in w.options if lab == "Foreign"][0])
-        (p,) = _plots(doc)
-        st, en = _zoom_cbs(p.y_range)
-        assert len(st) == 1 and len(en) == 1

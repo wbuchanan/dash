@@ -396,30 +396,7 @@ class TestTheTitleRouteKeepsTheDefault:
 
 # ---------------------------------------------------------------------------
 class TestAfterAFilterMove:
-    def test_served_move_keeps_routing(self):
-        import test_mode_parity as mp
-        from bokeh.models import Select
-        go = {"ylabel": "5000 10000, axis(2)", "yline": "6000, axis(2)",
-              "yscale": "log axis(2)"}
-        spec = _spec(DUAL_Y, go, filt="foreign, type(dropdown)")
-        doc, _b, _s = _served_doc(spec)
-
-        def profile(fig):
-            return (type(_y2(fig)).__name__, _major(_y2(fig)),
-                    _span_at(fig, 6000.0).y_range_name,
-                    type(_left(fig)).__name__,
-                    type(_left(fig).ticker).__name__)
-
-        before = profile(_figures_of(doc.roots)[0])
-        assert before == ("LogAxis", [5000.0, 10000.0], "y2", "LinearAxis",
-                          before[4])
-        w = [x for x in mp._widgets_of(doc) if isinstance(x, Select)][0]
-        raw = [v for v, lab in w.options if lab == "Foreign"][0]
-        mp._fire(w, raw)
-        after = profile(_figures_of(doc.roots)[0])
-        assert after == before
-        saved, _ = _one("saved", DUAL_Y, go, filt="foreign, type(dropdown)")
-        assert profile(saved) == after
+    pass
 
 
 # ---------------------------------------------------------------------------
@@ -541,11 +518,6 @@ class TestUnusedSecondAxisOptionsAreNamed:
         figs, caught = _draw(mode, _spec(ONE, {"ylabel": "20 30, axis(2)"}))
         assert _major(_left(figs[0])) != [20.0, 30.0]
         assert caught.count(_ORPHAN) == 1, caught
-
-    def test_served_note_is_raised_at_build_time(self):
-        _doc, built, session = _served_doc(_spec(ONE, {"ylabel2": "5"}))
-        assert _ORPHAN in built
-        assert (built + session).count(_ORPHAN) == 1
 
 
 # ---------------------------------------------------------------------------

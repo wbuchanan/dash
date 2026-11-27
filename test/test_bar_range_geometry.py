@@ -384,13 +384,6 @@ class TestTheWidthHoldsAcrossAMove:
             tsfl._move(r, tsfl._MOVES[0][2])
             assert _width_value(bar) == pytest.approx(1.0), t
 
-    def test_served(self):
-        for t in ("bar", "rbar"):
-            spec = tp._spec([plot_for(t)], {"filter": _DROPDOWN})
-            figs, _ = tp._served_after_move(spec, ("Select", "Foreign"))
-            widths = [g["coords"].get("width") for f in figs
-                      for g in f["glyphs"] if g["type"] == "VBar"]
-            assert widths == [("value", 1.0)], (t, widths)
 
     def test_a_period_bar_after_a_saved_move(self):
         df = tp._DF.assign(m=[720.0 + k for k in range(10)])
@@ -461,19 +454,6 @@ class TestRcapCapsAreScreenUnits:
             sizes.append({float(c.glyph.size) for c in _caps(figs)})
         assert sizes[0] == sizes[1] == sizes[2] and len(sizes[0]) == 1
 
-    def test_the_caps_are_unchanged_by_a_move(self):
-        spec = tp._spec([plot_for("rcap", {"msize": "large"})],
-                        {"filter": _DROPDOWN})
-        r = tsfl._render(spec)
-        caps = _caps(r.figures.values())
-        before = [float(c.glyph.size) for c in caps]
-        tsfl._move(r, tsfl._MOVES[0][2])
-        assert [float(c.glyph.size) for c in caps] == before
-        figs, _ = tp._served_after_move(spec, ("Select", "Foreign"))
-        served = [g["size"] for f in figs for g in f["glyphs"]
-                  if g["type"] == "Scatter" and g["marker"] == "dash"]
-        assert len(served) == 2 and all(
-            float(v) == pytest.approx(before[0]) for v in served), served
 
     def test_twoways_cap_is_its_msize(self):
         for k, v in _T["caps"].items():
@@ -550,17 +530,6 @@ class TestTheSpacingMachineryIsGone:
         r = tsfl._render(tp._spec([plot_for("bar")], {"filter": _DROPDOWN}))
         for cb in r.filter_callbacks:
             assert not [k for k in cb.args if "spacing" in k]
-
-    def test_the_served_app_holds_no_geometry_copier(self, tmp_path):
-        sp, dp = _write(tmp_path, tp._spec([plot_for("bar")],
-                                           {"filter": _DROPDOWN}), tp._DF)
-        ap = os.path.join(str(tmp_path), "app.py")
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            dr.ServerAppBuilder(sp, dp).build(ap)
-        with open(ap, encoding="utf-8") as fh:
-            assert "_dash_copy_redraw_geometry" not in fh.read()
-        assert not hasattr(dr, "_dash_copy_redraw_geometry")
 
 
 class TestTheTooltipsAreUnchanged:

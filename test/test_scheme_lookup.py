@@ -449,27 +449,6 @@ class TestTheGuards:
             g.mkdir()
         assert len(f({"scheme_dirs": [str(g) for g in sixty]})) == 64
 
-    def test_the_directories_never_reach_the_page_or_the_app(self, tmp_path,
-                                                             monkeypatch):
-        import base64
-        import re
-        mark = tmp_path / "zz_s34_dirmark"
-        mark.mkdir()
-        monkeypatch.chdir(tmp_path)
-        spec = tp._spec([plot_for("scatter")],
-                        {"scheme_dirs": [str(mark)]}, {})
-        _r, _w, page = tp._standalone_page(spec)
-        tag, sp, dp = tp._write(spec)
-        ap = os.path.join(tp._TMP, "app_%s.py" % tag)
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            dr.ServerAppBuilder(sp, dp).build(ap)
-        with open(ap, encoding="utf-8") as fh:
-            app = fh.read()
-        blobs = re.findall(r'_SPEC_B64 = "([A-Za-z0-9+/=]*)"', app)
-        app += "".join(base64.b64decode(b).decode("utf-8") for b in blobs)
-        assert "zz_s34_dirmark" not in page
-        assert "zz_s34_dirmark" not in app
 
     def test_a_session_scheme_refused_by_a_guard_says_why(self, ado):
         (ado["outside"] / "x.scheme").write_text(R)
@@ -483,55 +462,6 @@ class TestTheGuards:
         assert name == "s2color"
         assert len(msgs) == 1 and "was found but not read" in msgs[0], msgs
 
-    def test_hostile_directives_are_data(self, ado, monkeypatch):
-        import builtins
-        import subprocess
-        hostile = ("#include s2color\n#delimit ;\nprogram define x\n"
-                   "shell rm -rf /\n`=exec(\"1\")'\npython: import os\n"
-                   "color p1 <script>alert(1)</script>\n"
-                   "color background \"</style><script>\"\n"
-                   + " ".join(["x"] * 10000) + "\n\x00\x00color p2 red\x00\n")
-        (ado["add"] / "scheme-w34h.scheme").write_text(hostile)
-        spec = _spec(ado, {"scheme": "w34h"})
-
-        marks = ("rm -rf", "alert(1)", 'exec("1")', "program define x",
-                 "import os")
-
-        def guard(real):
-            # Imports run exec on their own code objects; only the scheme
-            # file's text reaching one of these is code execution.
-            def call(*a, **k):
-                flat = []
-                for x in a:
-                    flat += list(x) if isinstance(x, (list, tuple)) else [x]
-                text = " ".join(x for x in flat if isinstance(x, str))
-                if any(t in text for t in marks):
-                    raise AssertionError("a scheme file ran code: %r"
-                                         % text[:80])
-                return real(*a, **k)
-            return call
-
-        with monkeypatch.context() as m:
-            for obj, attr in ((subprocess, "Popen"), (os, "system"),
-                              (builtins, "exec"), (builtins, "eval")):
-                m.setattr(obj, attr, guard(getattr(obj, attr)))
-            _r, _w, page = tp._standalone_page(spec)
-            tag, sp, dp = tp._write(spec)
-            ap = os.path.join(tp._TMP, "app_%s.py" % tag)
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore")
-                dr.ServerAppBuilder(sp, dp).build(ap)
-        with open(ap, encoding="utf-8") as fh:
-            app = fh.read()
-        doc, _mod, _msgs = _served_mod(spec)
-        assert "<script>alert" not in page
-        # The app carries the parsed directives as data (S33's D-33d): only
-        # inside the %r literal of a property dict, never in the document
-        # it serves.
-        assert all(ln.startswith(("_SCHEME_PROPS = ",
-                                  "_GRAPH_SCHEME_PROPS = "))
-                   for ln in app.splitlines() if "<script>alert" in ln)
-        assert "<script>alert" not in str(doc.to_json())
 
     def test_hostile_include_names_read_nothing_outside(self, ado,
                                                         monkeypatch):
@@ -735,24 +665,4 @@ class TestPerGraphSchemes:
         assert len(said) == 1 and "was not found for graph g1; using s2color" \
             in said[0], msgs
 
-    def test_the_served_move_keeps_each_graphs_scheme(self):
-        _n, filt, action, oracle = tp._MOVES[0]
-        spec = tp._spec(graphs=_TWO, build_options={"filter": filt})
-        figs, _k = tp._served_after_move(spec, action)
-        saved, _k2 = tp._saved_with_qualifier(spec, oracle)
 
-        def fills(f):
-            return [(g.get("fill_color"), g.get("line_color"))
-                    for g in f["glyphs"]]
-
-        assert len(figs) == len(saved) == 2
-        assert fills(figs[1]) == fills(saved[1]), (fills(figs[1]),
-                                                   fills(saved[1]))
-
-    def test_one_parse_per_name_served(self, tmp_path, monkeypatch):
-        (tmp_path / "b2inc.scheme").write_text("#include nowhere34\n")
-        monkeypatch.chdir(tmp_path)
-        graphs = [("g%d" % i, [plot_for("scatter")], {"scheme": "b2inc"})
-                  for i in (1, 2, 3)]
-        _doc, msgs = tp._served(tp._spec(graphs=graphs))
-        assert len([m for m in msgs if "nowhere34 not found" in m]) == 1, msgs

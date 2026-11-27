@@ -369,18 +369,6 @@ class TestTheMarkerlessTypes:
 class TestAfterAMove:
     _FILT = "foreign, type(dropdown)"
 
-    def test_served(self):
-        """The served app sizes the markers from the rows a move keeps."""
-        doc, _ = tp._served(_wspec("scatter", filt=self._FILT))
-        from bokeh.models import Plot, Select
-        ws = [w for w in tp._widgets_of(doc) if isinstance(w, Select)]
-        raw = [v for v, lab in ws[0].options if lab == "Foreign"]
-        tp._fire(ws[0], raw[0])
-        figs = [m for root in doc.roots for m in root.select({"type": Plot})]
-        (r,) = _markers(figs)
-        kept = tp._DF.loc[tp._DF["foreign"] == 1, "price"]
-        want = _want(_base("served", "scatter"), kept)
-        assert np.allclose(np.sort(_sizes(r)), want)
 
     def test_saved_is_not_marked(self):
         """The saved page rescales the sizes after a move (WP-31 H1), so a
@@ -434,17 +422,6 @@ class TestTheAdoText:
         assert "_seg_wtok" not in ado
         for t in MARKER_TYPES:
             assert dr._DASH_WEIGHT_ACCEPTS[t] == ("aw", "fw", "pw"), t
-
-
-class TestTheServedCopy:
-    def test_name(self, tmp_path):
-        _, sp, dp = tp._write(_wspec("scatter"))
-        ap = os.path.join(str(tmp_path), "app.py")
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            dr.ServerAppBuilder(sp, dp).build(ap)
-        with open(ap, encoding="utf-8") as fh:
-            assert "def _dash_weighted_sizes(" in fh.read()
 
 
 class TestScheme:

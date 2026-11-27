@@ -430,16 +430,6 @@ class TestTheHelpers:
             v_func="return xs;", tags=[dr._DASH_DATE_UNITS_TAG + "td"])}
         assert dr._dash_rows_hull_units(r._dash_rows_hull, "x") == "td"
 
-    def test_rows_source(self):
-        """The served rows source: the layer's variables over every row
-        of the frame, with its labels; none for whole rows."""
-        df = pd.DataFrame({"x": [1.0, 2.0], "y": [1.0, float("nan")],
-                           "z": [0.0, 0.0]}, index=[7, 9])
-        s = dr._dash_rows_source(df, self._PLOT)
-        assert sorted(s.data) == ["index", "x", "y"]
-        assert list(s.data["index"]) == [7, 9]
-        assert dr._dash_rows_source(df.dropna(), self._PLOT) is None
-
 
 class TestTheBarSpan:
     @staticmethod

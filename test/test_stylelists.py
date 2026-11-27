@@ -340,58 +340,7 @@ class TestOneOptionsObjectPerSeries:
             "_dash_plot_opts_to_json")
 
 
-class TestBothModesDrawTwowaysSeries:
-    def test_marker_lists(self):
-        for c in ("T01", "T03"):
-            _check(c)
-
-    def test_padding_and_extras(self):
-        for c in ("T02", "T04"):
-            _check(c)
-
-    def test_shorthands(self):
-        for c in ("T05", "T06", "T07", "T08", "T12", "T13", "T15", "T16",
-                  "T17", "T18"):
-            _check(c)
-
-    def test_quoted_elements(self):
-        for c in ("T11", "T20", "T21", "T22"):
-            _check(c)
-
-    def test_line_lists(self):
-        for c in ("T10", "W30", "W36", "U40"):
-            _check(c)
-
-    def test_single_y_takes_the_first(self):
-        for c in ("T09", "T19", "T26", "T32", "T33"):
-            _check(c)
-
-    def test_no_unrecognised_note(self):
-        for c in ("T01", "T10", "T11", "T09"):
-            for mode, (_f, w) in _both(c).items():
-                assert not [m for m in w if "not a recognised" in m
-                            or "not found in class color" in m], (
-                    c, mode, w)
-
-
 class TestAfterAFilterMove:
-    def test_served_range_move_keeps_each_series_style(self):
-        import test_served_filter_move as sfm
-        spec = mp._spec(_plots("T01"), build_options={
-            "scheme": "s2color", "filter": "weight, type(range)"})
-        doc, _w = mp._served(spec)
-        figs = _figures([m for root in doc.roots for m in root.references()])
-        before = _series(figs[0])
-
-        def rows():
-            return [len(next(iter(r.data_source.data.values())))
-                    for r in drawn_renderers(figs[0])
-                    if isinstance(r, GlyphRenderer)]
-        n0 = rows()
-        sfm._move(doc, "RangeSlider", (2500.0, 4000.0))
-        want = [(c, k, None) for c, k in _twoway("T01")]
-        assert _series(figs[0]) == before == want
-        assert rows() != n0
 
     def test_saved_page_writes_no_glyph_style(self):
         from bokeh.models import CustomJS
@@ -415,17 +364,6 @@ class TestAfterAFilterMove:
             for needle in (".fill_color =", ".line_color =", ".marker =",
                            ".line_dash ="):
                 assert needle not in code
-
-
-class TestByPanels:
-    def test_every_panel_draws_each_series_style(self):
-        both = _both("T01", graph_options={"by": "foreign"})
-        for mode, (figs, _w) in both.items():
-            panels = [f for f in figs if _series(f)]
-            assert len(panels) >= 2, (mode, panels)
-            want = [(c, k, None) for c, k in _twoway("T01")]
-            for f in panels:
-                assert _series(f) == want, mode
 
 
 class TestTheHelpSaysSo:

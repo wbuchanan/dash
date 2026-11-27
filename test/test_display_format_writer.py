@@ -348,15 +348,6 @@ class TestJavaScriptTwin:
                   % (json.dumps(s), json.dumps(plain)))
         assert got == [html.escape(s, quote=True), plain, "", "", "5"]
 
-    def test_every_shipped_script_defines_dash_fmt_once(self):
-        for code in (dr._FILTER_JS, dr._DASH_CSV_SAVED_JS,
-                     dr._DASH_CSV_SERVED_JS):
-            assert code.count("function dash_fmt(") == 1
-        import inspect
-        brush = inspect.getsource(dr.DashRenderer)
-        assert "_DASH_FMT_JS + _helpers + _pctl + _BRUSH_JS" in brush
-        served = inspect.getsource(dr.ServerAppBuilder)
-        assert '"_DASH_FMT_JS"' in served
 
     def test_bounds_under_node(self):
         t0 = time.time()

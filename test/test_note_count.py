@@ -230,15 +230,6 @@ class TestStylelistEachY:
         assert tsv._lines(warns) == sorted(T["stylelist"][key]["notes"]), \
             warns
 
-    @pytest.mark.parametrize("key", (
-        "mcolor|scatter|3|bogus-bogus-bogus", "lwidth|line|2|bogus-...",
-        "lstyle|line|2|bogus-bogus", "msymbol|scatter|3|bogus-...",
-        "pstyle|scatter|2|bogus-bogus"))
-    def test_served_as_saved(self, key):
-        plots, go = _sl_row(key)
-        _, _, std_w, srv_w = tov._both(plots, go)
-        assert tsv._lines(std_w) == tsv._lines(srv_w) == sorted(
-            T["stylelist"][key]["notes"])
 
     def test_the_options_are_dash_ados_stylelists(self):
         """The options whose notes are each y's are the options dash.ado
@@ -298,16 +289,6 @@ class TestTextBoxColours:
         warns = _saved(plots, go)
         assert tsv._lines(warns) == sorted(T[sec][key]["notes"]), warns
 
-    @pytest.mark.parametrize("sec, key", (
-        ("textbox", "title(T,noboxbcolor(bogus))|one"),
-        ("textbox", "xtitle(X,lcolor(bogus))ytitle(Y,lcolor(bogus))|by2"),
-        ("textbox", "subtitle(S,bcolor(bogus))|by2"),
-        ("bytext", "title(T,color(bogus))+title(U,color(bogus))|by2")))
-    def test_served_as_saved(self, sec, key):
-        plots, go = _tb_row(sec, key)
-        _, _, std_w, srv_w = tov._both(plots, go)
-        assert tsv._lines(std_w) == tsv._lines(srv_w) == sorted(
-            T[sec][key]["notes"])
 
     def test_the_counts_are_the_fixture(self):
         """_DASH_TEXTBOX_COLOUR_NOTES holds twoway's count for each text

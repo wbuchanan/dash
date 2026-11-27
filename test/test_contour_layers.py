@@ -377,11 +377,6 @@ def _levels_drawn(figs):
 
 class TestMoves:
 
-    def test_served_refits(self):
-        _label, _f, action, oracle = sf._MOVES[0]
-        after = hm._moved(_move_spec(), action, "served", df=tp._DF)
-        kept = hm._kept(_move_spec(), oracle, "served", df=tp._DF)
-        assert _levels_drawn(after) == _levels_drawn(kept)
 
     def test_saved_is_marked(self, tmp_path):
         """Flipped (WP-31 B4c): the saved page kept the layer frozen and
@@ -551,20 +546,3 @@ class TestTheReaders:
         assert not dr._DASH_CONTOUR_TYPES & dr._DASH_COMPUTED_ONLY_TYPES
 
 
-class TestServedCarries:
-
-    def test_names(self, tmp_path):
-        sp, dp = bg._write(tmp_path, tp._spec([_plot()]), _AUTO)
-        app = os.path.join(str(tmp_path), "app.py")
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            dr.ServerAppBuilder(sp, dp).build(app)
-        with open(app, encoding="utf-8") as fh:
-            src = fh.read()
-        for name in ("_dash_contour_zticks", "_dash_contour_cuts",
-                     "_dash_contour_colours", "_dash_contour_line_style",
-                     "_dash_contour_fill_levels",
-                     "_dash_is_horizontal_opts"):
-            assert "def %s(" % name in src, name
-        for name in ("_DASH_CONTOUR_TYPES", "_DASH_CONTOUR_CAP_NOTE"):
-            assert "\n%s = " % name in src, name

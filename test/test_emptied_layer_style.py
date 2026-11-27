@@ -106,14 +106,6 @@ class TestAnEmptiedLayerKeepsItsStyle:
         assert got[0] == want[0], (t, n)
         assert got[1] == _emptied_keys(t, n, want[1]), (t, n)
 
-    @pytest.mark.parametrize("n", [0, 1, 2])
-    @pytest.mark.parametrize("t", _EMPTIED_LAYERS)
-    def test_served(self, t, n):
-        want = _served_layer(t)
-        got = _served_layer(t, _QUAL[n])
-        assert got[0] == want[0], (t, n)
-        assert got[1] == _emptied_keys(t, n, want[1]), (t, n)
-
 
 def _key_cases():
     d = _truth()

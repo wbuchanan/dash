@@ -794,7 +794,6 @@ _PLAIN_DIGESTS = {
 }
 
 
-
 class TestANonKeyFigureIsUnchanged:
 
     @pytest.mark.parametrize("mode", MODES)
@@ -1467,19 +1466,6 @@ class TestOffDateLiterals:
                         for k, v in r.data_source.data.items()},
                        allow_nan=False)
 
-    def test_the_served_build_names_the_literal_past_the_browser(
-            self, tmp_path):
-        spec = _spec([_L("line", "close", "date"), _si((1300, 1e9))],
-                     formats=_DA_FMT)
-        sp, dp = _write(tmp_path, spec, _DA)
-        with warnings.catch_warnings(record=True) as caught:
-            warnings.simplefilter("always")
-            dr.ServerAppBuilder(sp, dp).build(
-                os.path.join(str(tmp_path), "app.py"), trial=True)
-        got = [str(c.message) for c in caught
-               if "past the dates a browser" in str(c.message)]
-        assert len(got) == 1, got
-
 
 # ---------------------------------------------------------------------------
 # Range and pc layers
@@ -1833,31 +1819,6 @@ class TestADateBesideANumber:
         lo, hi = _da_inner(fig, "x")
         assert -1000 <= lo and hi <= 20000, (lo, hi)
 
-    def test_the_refinish_budget_holds(self):
-        import time
-        from bokeh.models import ColumnDataSource
-        rnd = np.random.default_rng(1)
-        n = 500_000
-        fig = figure()
-        dr._dash_mark_date_axes(fig, None, None)
-        days = rnd.integers(14977, 15340, size=n).astype(float)
-        fig.scatter(x={"field": "date", "transform":
-                       dr._dash_date_transform("td")}, y="y",
-                    source=ColumnDataSource({"date": _ms(days),
-                                             "y": rnd.normal(size=n)}))
-        fig.scatter("obs", "y", source=ColumnDataSource(
-            {"obs": rnd.uniform(1, 12, n), "y": rnd.normal(size=n)}))
-        fig._dash_margin = {"x": 0.0132, "y": 0.022}
-        for ax in (fig.xaxis[0], fig.yaxis[0]):
-            ax.ticker = dr._dash_default_ticker(5)
-        dr._dash_finish_count_ticks(fig)
-        best = 1e9
-        for _ in range(3):
-            t0 = time.perf_counter()
-            dr._dash_refinish_axes({"g": fig}, {})
-            best = min(best, time.perf_counter() - t0)
-        assert dr._dash_range_hull(fig.x_range)[1] < 20000
-        assert best <= 0.2, best
 
     @pytest.mark.parametrize("mode", MODES)
     def test_a_date_bar_beside_a_number(self, tmp_path, mode):

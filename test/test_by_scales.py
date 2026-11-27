@@ -564,23 +564,6 @@ _MOVE = (3291.0, 7075.5)
 
 
 class TestAfterAFilterMove:
-    def test_the_shared_range_spans_the_union_after_a_move_served(self):
-        import test_mode_parity as mp
-        from bokeh.models import RangeSlider
-        doc, _b, _s = _served_doc(_spec(SC, {"by": "foreign"},
-                                        filt="price, type(range)"))
-        w = [x for x in mp._widgets_of(doc) if isinstance(x, RangeSlider)][0]
-        mp._fire(w, _MOVE)
-        figs = _figs_of(doc.roots)
-        assert len(figs) == 2 and _one_object(figs, "y")
-        df = _frame()
-        rows = df[(df.price >= _MOVE[0]) & (df.price <= _MOVE[1])]
-        # WP-30 P1.3a: the kept rows' bare min/max was wrong because the
-        # re-finished shared Range1d spans them and their natscale ticks.
-        # (a by() panel's default count is the scheme's 5 less one)
-        t = dr._dash_natscale_ticks(rows.mpg.min(), rows.mpg.max(), 4)
-        assert _close(_emulated_hull(figs, "y"),
-                      (min(t[0], rows.mpg.min()), max(t[-1], rows.mpg.max())))
 
     def test_the_shared_range_spans_the_union_after_a_move_saved(self):
         from bokeh.models import DataRange1d, Range1d
@@ -645,31 +628,6 @@ class TestSharingStaysInOneGraph:
             _graph("g1", SC, {"by": "foreign"}), _graph("g2", SC)],
             link="g1 g2"))
         self._check(figs, want=(1, 2))
-
-
-# ---------------------------------------------------------------------------
-class TestTheNoteReachesTheUser:
-    _GO = {"by": "foreign, rescale", "yscale": "range(0)",
-           "xscale": "range(0)"}
-
-    def test_one_note_per_letter_in_both_modes(self):
-        got = {}
-        for mode in _MODES:
-            _f, msgs = _draw(mode, _spec(SC, self._GO))
-            got[mode] = sorted(m for m in msgs if "is not applied" in m)
-            assert len(got[mode]) == 2
-        assert got["saved"] == got["served"]
-        for go in ({"yscale": "range(0)"},
-                   {"by": "foreign, rescale"}):
-            for mode in _MODES:
-                _f, msgs = _draw(mode, _spec(SC, go))
-                assert not [m for m in msgs if "is not applied" in m]
-
-    def test_served_build_raises_the_range_note(self):
-        _doc, built, session = _served_doc(_spec(SC, self._GO))
-        notes = [m for m in built if "is not applied" in m]
-        assert len(notes) == 2
-        assert len([m for m in built + session if "is not applied" in m]) == 2
 
 
 # ---------------------------------------------------------------------------

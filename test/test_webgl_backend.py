@@ -142,28 +142,6 @@ class TestTheSwitchCountsDrawnRows:
         spec = _spec([_graph("g1", [_plot("scatter")], by="g")])
         assert _backends(mode, spec, _data()) == ["canvas"] * 5
 
-    def test_a_view_counts_its_kept_rows(self):
-        """A linked graph draws the link group's shared source through its
-        qualifier's view: it counts the rows the view keeps, in both
-        modes; the helper reads a BooleanFilter's True values, an
-        IndexFilter's indices, else the source's row-id column."""
-        from bokeh.models import (BooleanFilter, CDSView,
-                                  ColumnDataSource, IndexFilter)
-        rid = dr._dash_row_id({})
-        src = ColumnDataSource({rid: list(range(30)), "y": [0.0] * 30})
-        assert dr._dash_drawn_rows(src, None, rid) == 30
-        assert dr._dash_drawn_rows(ColumnDataSource({"z": [0.0] * 40})) \
-            == 40
-        assert dr._dash_drawn_rows(src, CDSView(filter=BooleanFilter(
-            booleans=[True, False, True] * 10)), rid) == 20
-        assert dr._dash_drawn_rows(src, CDSView(filter=IndexFilter(
-            indices=[1, 4, 9])), rid) == 3
-        assert dr._dash_drawn_rows(ColumnDataSource({}), None, rid) == 0
-        spec = _spec([_graph("g1", [_plot("scatter")]),
-                      _graph("g2", [_plot("scatter")], in_expr="1/50")],
-                     link="g1 g2")
-        assert _std(spec, _data()) == {"g1": "webgl", "g2": "canvas"}
-        assert _backends("srv", spec, _data()) == ["canvas", "webgl"]
 
     @pytest.mark.parametrize("mode", _MODES)
     def test_a_prefixed_spec_counts_the_same(self, mode):

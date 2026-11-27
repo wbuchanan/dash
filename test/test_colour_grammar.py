@@ -390,10 +390,6 @@ class TestModuleReaders:
         assert _noted(dr._textbox_color, {"color": "#F00"}, None) == (None, [])
         assert dr._textbox_color({"color": "navy*.5"}, None) == "#8da3b7"
 
-    def test_graph_colour(self):
-        out, msgs = _noted(dr._dash_graph_color, "graphregion(color)", "bogus")
-        assert out == "#000000" and len(msgs) == 1, msgs
-        assert _noted(dr._dash_graph_color, "bgcolor", "#F00") == ("", [])
 
     @pytest.mark.parametrize("mode", MODES)
     def test_refline_colour(self, mode):
@@ -649,28 +645,6 @@ class TestBothModes:
 
 
 class TestAfterAFilterMove:
-    def test_the_served_app_redraws_the_same_colours(self, tmp_path,
-                                                     monkeypatch):
-        import test_served_linked_views as lv
-        name = _scheme_file(tmp_path, monkeypatch, "cgmove",
-                            ["color p1 navy*.5"])
-        graphs = [lv._graph("g1", [plot_for("scatter",
-                                            {"mcolor": "navy*.5%50"})]),
-                  lv._graph("g2", [plot_for("scatter")])]
-        spec = lv._spec(graphs, [lv._filter("dropdown")], link="")
-        spec["build_options"]["scheme"] = name
-        doc = lv._served_doc(tmp_path, spec)
-
-        def fills():
-            return sorted({(str(r.glyph.fill_color).lower(),
-                            r.glyph.fill_alpha)
-                           for r in doc.select({"type": GlyphRenderer})
-                           if type(r.glyph).__name__ == "Scatter"})
-
-        before = fills()
-        assert before == [("#8da3b7", 0.5), ("#8da3b7", 1.0)], before
-        lv._fire(doc, "foreign", "1")
-        assert fills() == before
 
     def test_the_saved_page_writes_only_build_colours(self):
         spec = tp._spec([plot_for("scatter")], None, {},

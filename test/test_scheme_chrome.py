@@ -355,23 +355,6 @@ def _chrome_summary(fig):
 
 class TestChromeAfterAMove:
 
-    @pytest.mark.parametrize("scheme", ["s2color", "economist"])
-    def test_the_served_chrome_is_unchanged_after_a_move(self, scheme):
-        spec = _spec(scheme, _FULL)
-        spec["build_options"]["filter"] = "foreign"
-        doc, _ = tp._served(spec)
-        from bokeh.plotting import figure as _f
-        before = [_chrome_summary(f) for root in doc.roots
-                  for f in root.select({"type": _f})]
-        widgets = [w for w in tp._widgets_of(doc)
-                   if type(w).__name__ == "Select"]
-        assert widgets
-        w = widgets[0]
-        tp._fire(w, w.options[-1][0] if isinstance(w.options[-1], tuple)
-                 else w.options[-1])
-        after = [_chrome_summary(f) for root in doc.roots
-                 for f in root.select({"type": _f})]
-        assert before and before == after
 
     def test_no_saved_script_writes_chrome(self):
         from bokeh.models import CustomJS

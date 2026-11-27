@@ -329,21 +329,6 @@ class TestTheLimit:
         assert "reflines=10000,100000" in ado
 
 
-class TestTheServedCopy:
-    def test_the_app_carries_the_helpers(self, tmp_path):
-        spec = _spec([_sc()], {"scheme": "s2color"}, {"xline": "1/3"})
-        from test_mode_parity import _write
-        _, sp, dp = _write(spec)
-        ap = tmp_path / "app.py"
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            dr.ServerAppBuilder(sp, dp).build(str(ap))
-        src = ap.read_text(encoding="utf-8")
-        for name in ("_dash_refline_copies", "_dash_refline_positions",
-                     "_dash_refline_tally"):
-            assert f"def {name}(" in src, name
-
-
 class TestTheHelp:
     def test_the_help_documents_it(self):
         h = open(os.path.join(_ROOT, "dash.sthlp"), encoding="utf-8").read()

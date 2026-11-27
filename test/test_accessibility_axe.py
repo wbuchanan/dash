@@ -112,18 +112,6 @@ class TestAxe:
             v = _violations(p, axe)
         assert v == [], _say(v)
 
-    @pytest.mark.parametrize("spec", sorted(_SPECS))
-    def test_served_pages_have_no_violation(self, spec, axe, tmp_path):
-        tag, sp, dp = _write(_SPECS[spec])
-        ap = str(tmp_path / "app.py")
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            dr.ServerAppBuilder(sp, dp).build(ap)
-        with _Served(ap) as srv:
-            with _CspProbe(srv.url("/app")) as p:
-                v = _violations(p, axe)
-        assert v == [], _say(v)
-
 
 _EXAMPLES = sorted(glob.glob(os.path.join(_ROOT, "examples", "*.html")))
 

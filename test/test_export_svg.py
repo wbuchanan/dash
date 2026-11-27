@@ -254,14 +254,6 @@ class TestNoSvgBackend:
         assert got and got <= {"canvas", "webgl"}, got
 
 
-class TestTheServedCopy:
-
-    def test_the_app_defines_the_names(self, tmp_path):
-        _doc, ns, _src = tt._served(tmp_path, tt._CORPUS["two graphs"]())
-        assert ns["_DASH_SVG_SAVE_JS"] == dr._DASH_SVG_SAVE_JS
-        assert ns["_DASH_SVG_SAVE_ICON"] == dr._DASH_SVG_SAVE_ICON
-
-
 class TestTheBundle:
     """Guard: the three BokehJS calls the action makes are in the shipped
     bundle (on the Bokeh internals list, _DASH_BOKEH_INTERNALS)."""
@@ -377,30 +369,6 @@ class TestInChrome:
             assert (before, after) == (20, min(shown)), (before, after, shown)
             assert p.violations() == [] and p.js_errors() == []
 
-    def test_served_doc_before_and_after_a_move(self, tmp_path):
-        from bokeh.embed import file_html
-        from bokeh.resources import INLINE
-        import test_mode_parity as mp
-        cb = _cb()
-        spec = _marked_spec(cb)
-        src = tt._app_source(tmp_path, spec, cb._frame(20))
-        doc = tt._session(tt._load_app(src, "svg_served"))
-        got = []
-        for step in ("before", "after"):
-            if step == "after":
-                (w,) = [x for x in mp._widgets_of(doc)
-                        if isinstance(x, Select)]
-                mp._fire(w, [v for v, _l in w.options if v != w.value][0])
-            page = _write(file_html(list(doc.roots), INLINE, "served"),
-                          step + ".html")
-            with cb._CspProbe(cb._url(page)) as p:
-                entry, name = _export(p)
-                # Flipped (WP-31 H2x): the whole dashboard on a top-level
-                # grid (A30), as on the saved page.
-                assert name == "dashboard-full.svg"
-                got.append(_marks(entry))
-                assert p.js_errors() == [], p.js_errors()
-        assert got == [20, 10], got
 
     def test_a_webgl_figure_exports_as_vector(self):
         cb = _cb()

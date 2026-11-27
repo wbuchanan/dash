@@ -301,7 +301,7 @@ def test_a_degraded_layer_still_applies_lwidth(name):
     dependency of lowess (until WP-18): on a machine without it EVERY
     lowess layer took this path. The generated server app applied the
     width regardless, which is how
-    ``test_server.py::TestServerLineWidthAllTypes::test_lowess_applies_lwidth``
+    ``test_server_served.py::TestServerLineWidthAllTypes::test_lowess_applies_lwidth``
     caught this the moment lowess started going through the mapper.
     """
     mapper = dr.GlyphMapper()

@@ -619,15 +619,6 @@ class TestAfterAMove:
         assert off <= _TOL, (pid, off)
         _same_strokes(fig, rec, pid)
 
-    @pytest.mark.parametrize("pid", sorted(_SUBSET))
-    def test_served_app(self, pid):
-        rec, spec, df = _move_spec(pid)
-        doc, _ = _served_move(spec, df, ("Select", "Foreign"))
-        [fig] = _served_figs(doc)[:1]
-        off = int((_dash_cover(fig) != _twoway_cover(rec)).sum())
-        assert off <= _TOL, (pid, off)
-        _same_strokes(fig, rec, pid)
-
 
 # ===========================================================================
 # The helpers and their JavaScript twin
@@ -890,13 +881,6 @@ class TestTheZeroAreaSpike:
         rec, spec, df = self._corner_move_spec()
         [fig] = _saved_figs(_saved_move(spec, df, ("Select", "Foreign")))[:1]
         self._check_inside(fig, rec, "R06", "saved")
-
-    def test_a_move_that_makes_the_corner_served(self):
-        """The served app's redraw leaves it out too."""
-        rec, spec, df = self._corner_move_spec()
-        doc, _w = _served_move(spec, df, ("Select", "Foreign"))
-        [fig] = _served_figs(doc)[:1]
-        self._check_inside(fig, rec, "R06", "served")
 
 
 class TestTheClipTwin:

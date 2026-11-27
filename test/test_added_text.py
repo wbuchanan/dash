@@ -489,14 +489,6 @@ class TestFilterMove:
                            for lab in _labels(f))
         assert before == after == [("MV", 3000, 30), ("MW", 2000, 20)]
 
-    def test_labels_survive_served(self):
-        spec = _spec(self._REC, bo={"filter": sfl._MOVES[0][1]})
-        figs, _ = tp._served_after_move(spec, sfl._MOVES[0][2])
-        labs = sorted((a["text"], a["x"], a["y"]) for f in figs
-                      for a in f["annotations"] if a["kind"] == "Label"
-                      and a["text"] in ("MV", "MW"))
-        assert labs == [("MV", 3000, 30), ("MW", 2000, 20)]
-
 
 # ---------------------------------------------------------------------------
 # The spec, the limit, the served copy and the help
@@ -544,20 +536,6 @@ class TestTheLimit:
             _figs(spec, mode)
         err = e.value.__cause__ if mode == "saved" else e.value
         assert type(err).__name__ == "DashLimitError"
-
-
-class TestTheServedCopy:
-    def test_the_app_defines_the_names(self, tmp_path):
-        _, sp, dp = jo._write(_spec([_at(30, 3000, ["x"])]), tp._DF)
-        ap = tmp_path / "app.py"
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            dr.ServerAppBuilder(sp, dp).build(str(ap))
-        src = ap.read_text(encoding="utf-8")
-        for name in ("def _dash_added_text(", "def _dash_added_text_opts(",
-                     "_DASH_ADDED_TEXT_PLACE =", "_DASH_ADDED_TEXT_ORIENT =",
-                     "_DASH_ADDED_TEXT_HONOURED ="):
-            assert name in src, name
 
 
 class TestTheHelp:

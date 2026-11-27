@@ -411,18 +411,6 @@ class TestSecondAxisDefaultTitle:
         assert _right(fig).axis_label_text_font_size == \
             ref.axis_label_text_font_size
 
-    def test_parity_under_ylabel_labsize(self, tmp_path):
-        got = []
-        for mode in MODES:
-            fig, _ = _fig(mode, tmp_path, _DUAL,
-                          {"ylabel": ", labsize(large)"})
-            a = _right(fig)
-            got.append([a.axis_label, a.axis_label_text_font_size,
-                        a.axis_label_text_color,
-                        a.major_label_text_font_size,
-                        a.major_label_text_color])
-        assert got[0] == got[1]
-
 
 _AXIS_PROPS = ("axis_line_color", "axis_line_width",
                "axis_label_text_font_size", "major_label_text_font_size",
@@ -477,18 +465,6 @@ class TestEndToEnd:
                     stack.extend(v)
         assert ("y1", LARGE) in found, found
 
-    def test_served_app_after_a_filter_move(self, tmp_path):
-        spec = _spec(_ONE, {"ytitle": ", size(large)"},
-                     filters=[{"var": "y1", "varname": "y1", "type": "range",
-                               "exclude": [], "label": ""}])
-        doc, _ = _document("served", tmp_path, spec)
-        (fig,) = _figs("served", doc)
-        assert (_y(fig).axis_label,
-                _y(fig).axis_label_text_font_size) == ("y1", LARGE)
-        _fire(doc, "y1", (3.0, 12.0))
-        assert (_y(fig).axis_label,
-                _y(fig).axis_label_text_font_size) == ("y1", LARGE)
-
 
 class TestLinearTime:
     def test_hostile_commas(self):
@@ -507,24 +483,6 @@ class TestLinearTime:
         assert time.perf_counter() - t0 < 2.0
         assert text == ""
         assert not caught, [str(w.message)[:200] for w in caught]
-
-
-class TestTheServedCopy:
-    def test_names(self, tmp_path):
-        sp, dp, ap = _paths(tmp_path, _spec(_DUAL), make_data_json(_DF))
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            dr.ServerAppBuilder(sp, dp).build(ap)
-        with open(ap, encoding="utf-8") as fh:
-            src = fh.read()
-        assert "def _textbox_has_text(" in src
-        assert "def _dash_textbox_or_default(" in src
-        import re as _re
-        assert _re.search(r"_dash_add_secondary_axes\(fig, plots, go, g_df,"
-                          r"\s*_reported_subopts, gname,\s*var_labels, "
-                          # WP-30 P1.23a: date_axes and more may follow.
-                          # WP-32 H3: a session's own scheme copy.
-                          r"(?:_DASH_SCHEME|_dash_cur_scheme\(\))[,)]", src)
 
 
 # ---------------------------------------------------------------------------
@@ -648,51 +606,4 @@ def _axis_of(fig, side):
     return (axes[0].axis_label, axes[0].axis_label_text_font_size,
             axes[0].axis_label_text_color)
 
-
-class TestTheFixtureIsPinned:
-    @pytest.mark.parametrize("pid", sorted(_PINNED))
-    def test_dash_draws_what_twoway_draws(self, pid, tmp_path):
-        plots, go, side, want, rot, style = _PINNED[pid]
-        probe, recs = _records(pid)
-        assert probe["rc"] == 0, probe
-        # (1) the fixture: twoway's drawing of the probe.
-        first = (want or "").split("\n")[0]
-        if want is None:
-            gone = [r for r in recs if r[3] == rot and r[0] == _GONE[pid]]
-            assert not gone, (pid, gone)
-            _c, crecs = _records(probe["control"])
-            assert [r for r in crecs if r[3] == rot and r[0] == _GONE[pid]]
-        else:
-            mine = [r for r in recs if r[0] == first and r[3] == rot]
-            assert mine, (pid, first, recs)
-            if style == "size":
-                crecs = (_records(probe["control"])[1] if probe["control"]
-                         else [])
-                ctl_sizes = [r[1] for r in crecs
-                             if r[0] == first and r[3] == rot]
-                # No control (the lone axis probe): the scheme's default
-                # title size, measured on every other control.
-                base = max(ctl_sizes) if ctl_sizes else 112.56
-                assert max(r[1] for r in mine) > base, (pid, mine, ctl_sizes)
-            if style == "red":
-                assert any(r[2] == "#ff0000" for r in mine), (pid, mine)
-            if "\n" in want:
-                for line in want.split("\n"):
-                    assert any(r[0] == line for r in recs), (pid, line)
-        # (2) dash, both modes.
-        data = make_data_json(_AUTO, variable_labels=_AUTO_LABELS)
-        for mode in MODES:
-            obj, _ = _document(mode, tmp_path, _spec(plots, go), data)
-            figs = _figs(mode, obj)
-            assert figs, (pid, mode)
-            for fig in figs:
-                label, size, colour = _axis_of(fig, side)
-                if want is None:
-                    assert not label, (pid, mode, label)
-                    continue
-                assert label == want, (pid, mode, label)
-                if style == "size":
-                    assert size == LARGE, (pid, mode, size)
-                if style == "red":
-                    assert colour == "#ff0000", (pid, mode, colour)
 

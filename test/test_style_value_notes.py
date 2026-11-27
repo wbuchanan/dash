@@ -155,13 +155,7 @@ class TestEveryType:
 
 class TestBothModes:
 
-    @pytest.mark.parametrize("probe", _OPTIONS)
-    def test_served_as_saved(self, probe):
-        name, value = _opt(probe)
-        ptype = "line" if name == "msize" else "scatter"
-        _, _, std_w, srv_w = tov._both([plot_for(ptype, {name: value})])
-        assert _lines(std_w) == _lines(srv_w) == sorted(
-            T["probes"]["%s|%s" % (probe, ptype)]["notes"])
+    pass
 
 
 class TestTheEntries:

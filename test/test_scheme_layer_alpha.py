@@ -142,21 +142,6 @@ class TestTheCiLineRestyle:
         assert [g.line_alpha for g in lines] == [pytest.approx(want)]
 
 
-class TestAfterAFilterMove:
-    def test_the_served_glyphs_keep_their_opacity(self):
-        spec = tp._spec([plot_for("lfit"), plot_for("rspike"),
-                         plot_for("pcarrow")],
-                        {"scheme": "sttrans",
-                         "filter": "foreign, type(dropdown)"})
-        doc, _ = tp._served(spec)
-        sel = [w for w in tp._widgets_of(doc) if isinstance(w, Select)][0]
-        tp._fire(sel, [v for v, lab in sel.options if lab == "Foreign"][0])
-        figs = [m for m in tp._walk_models(doc)
-                if type(m).__name__ in ("figure", "Figure")]
-        assert figs
-        assert _alphas(figs[0]) == {0.2}
-
-
 class TestOtherSchemesDeclareNothing:
     def test_the_helper(self):
         """``_scheme_alpha_kw`` is empty under every scheme that declares

@@ -120,10 +120,6 @@ class TestAfterAMove:
         rows."""
         self._check("saved")
 
-    def test_served(self):
-        """The served refit ticks x at #4 over the kept rows."""
-        self._check("served")
-
 
 class TestTheHelp:
     def test_the_count_sentence(self):

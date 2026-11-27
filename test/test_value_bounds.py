@@ -156,17 +156,6 @@ class TestRangeBounds:
         assert f({"range": ". ."}, x) == (2.0, 9.0)
         assert f({}, x) == (2.0, 9.0)
 
-    def test_served_copy(self):
-        spec = tp._spec([plot_for("lfit", {"range": ". 4000"})])
-        _tag, sp, dp = tp._write(spec)
-        with tempfile.TemporaryDirectory() as d:
-            ap = os.path.join(d, "app.py")
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore")
-                dr.ServerAppBuilder(sp, dp).build(ap)
-            with open(ap, encoding="utf-8") as fh:
-                assert "def _dash_range_bounds(" in fh.read()
-
 
 class TestFitGrid:
     def test_one_point(self):

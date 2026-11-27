@@ -1,34 +1,244 @@
 {
  "counts": {
-  "files_mixed": 344,
-  "files_whole": 20,
+  "files_mixed": 252,
+  "files_whole": 230,
   "functions_dormant_served": 228,
   "functions_named_test_suspended": 0,
-  "tests_active": 8879,
+  "tests_active": 8881,
   "tests_split": 2284,
   "tests_whole": 2164
  },
  "files": [
+  "test/test_accessibility_axe_served.py",
+  "test/test_accessibility_served.py",
+  "test/test_added_text_served.py",
+  "test/test_adversarial_matrix_served.py",
+  "test/test_app_loader_served.py",
+  "test/test_area_cmissing_served.py",
+  "test/test_arrowheads_served.py",
+  "test/test_axes_three_to_nine_served.py",
+  "test/test_axis2_suboptions_served.py",
+  "test/test_axis_add_served.py",
+  "test/test_axis_extents_served.py",
+  "test/test_axis_format_fallback_served.py",
+  "test/test_axis_rows_p9_served.py",
+  "test/test_axis_titles_p9_served.py",
+  "test/test_axisn_minor_served.py",
+  "test/test_bar_range_geometry_served.py",
+  "test/test_bare_intensity_served.py",
+  "test/test_big_values_served.py",
+  "test/test_binary_data_file_served.py",
+  "test/test_bokeh_document_hygiene_served.py",
+  "test/test_bokeh_internals_served.py",
+  "test/test_bokeh_window_served.py",
   "test/test_bug_regressions.py",
+  "test/test_by_contour_cuts_served.py",
+  "test/test_by_remainder_served.py",
+  "test/test_by_scales_chrome_served.py",
+  "test/test_by_scales_served.py",
+  "test/test_by_text_served.py",
+  "test/test_by_tick_count_served.py",
+  "test/test_by_types_served.py",
+  "test/test_canvas_tex_served.py",
+  "test/test_cl_notes_served.py",
+  "test/test_colorvar_coverage_served.py",
+  "test/test_colorvar_forms_served.py",
+  "test/test_colorvar_key_served.py",
+  "test/test_colorvar_line_levels_served.py",
+  "test/test_colorvar_plegend_served.py",
+  "test/test_colorvar_steps_served.py",
+  "test/test_colorvar_truth_served.py",
+  "test/test_colour_grammar_served.py",
+  "test/test_connect_options_served.py",
+  "test/test_contour_gen_served.py",
+  "test/test_contour_interp_served.py",
+  "test/test_contour_js_served.py",
+  "test/test_contour_key_moves_served.py",
+  "test/test_contour_layers_served.py",
+  "test/test_csp_browser_served.py",
+  "test/test_csp_served.py",
+  "test/test_data_file_numbers_served.py",
+  "test/test_data_table_served.py",
+  "test/test_dataset_size_warning_served.py",
+  "test/test_date_axis_residuals_served.py",
+  "test/test_date_axis_ticks_served.py",
+  "test/test_date_range_served.py",
+  "test/test_date_units_served.py",
+  "test/test_dead_constants_served.py",
+  "test/test_default_axes_served.py",
+  "test/test_dependency_guards_served.py",
+  "test/test_display_format_sites_served.py",
+  "test/test_display_format_writer_served.py",
+  "test/test_dot_rows_served.py",
+  "test/test_dropdown_values_served.py",
+  "test/test_dual_axis_served.py",
+  "test/test_embedded_cells_served.py",
+  "test/test_embedded_rows_served.py",
+  "test/test_emptied_layer_style_served.py",
+  "test/test_export_composite_served.py",
+  "test/test_export_served.py",
+  "test/test_export_svg_served.py",
+  "test/test_extended_missing_served.py",
+  "test/test_fast_defaults_served.py",
+  "test/test_figure_geometry_served.py",
+  "test/test_filter_exclude_served.py",
+  "test/test_filter_exclusion_sets_served.py",
+  "test/test_filter_widget_data_served.py",
+  "test/test_filter_widget_parity_served.py",
+  "test/test_filter_widgets_ext_served.py",
+  "test/test_fit_grid_parity_served.py",
+  "test/test_fit_options_served.py",
+  "test/test_function_audit_served.py",
+  "test/test_graph_frames_served.py",
+  "test/test_graph_text_served.py",
+  "test/test_help_claims_1_served.py",
+  "test/test_help_claims_2_served.py",
+  "test/test_help_claims_3_served.py",
+  "test/test_help_claims_4_served.py",
+  "test/test_help_claims_5_served.py",
+  "test/test_help_claims_6_served.py",
+  "test/test_help_claims_7_served.py",
+  "test/test_help_claims_8_served.py",
+  "test/test_help_claims_9_served.py",
+  "test/test_helper_source_cache_served.py",
+  "test/test_histogram_bin_axis_served.py",
+  "test/test_histogram_edge_rule_served.py",
+  "test/test_horizontal_moves_served.py",
+  "test/test_hover_export_served.py",
+  "test/test_image_panel_served.py",
+  "test/test_immediate_scheme_served.py",
+  "test/test_immediate_values_served.py",
+  "test/test_intensity_blend_served.py",
+  "test/test_jitter_served.py",
+  "test/test_join_order_served.py",
+  "test/test_js_fit_refit_served.py",
+  "test/test_js_runner_served.py",
+  "test/test_kernel_flags_served.py",
+  "test/test_keyword_names_served.py",
+  "test/test_kpi_format_served.py",
+  "test/test_kpi_security_served.py",
+  "test/test_kpi_weights_served.py",
+  "test/test_label_key_chrome_served.py",
+  "test/test_label_sinks_served.py",
+  "test/test_layer_reports_served.py",
+  "test/test_legend_keys_served.py",
+  "test/test_legend_order_served.py",
+  "test/test_legend_place_served.py",
+  "test/test_line_patterns_served.py",
+  "test/test_line_width_units_served.py",
+  "test/test_link_groups_brush_served.py",
+  "test/test_lpoly_degree_served.py",
+  "test/test_lpoly_rot_served.py",
+  "test/test_lpolyci_band_served.py",
+  "test/test_marker_label_parity_served.py",
+  "test/test_mlabvposition_served.py",
+  "test/test_mode_parity_served.py",
+  "test/test_named_styles_served.py",
+  "test/test_note_class_served.py",
+  "test/test_note_count_served.py",
+  "test/test_note_repeat_served.py",
+  "test/test_note_title_served.py",
+  "test/test_notes_p17_served.py",
+  "test/test_option_validation_served.py",
   "test/test_parity_oracles.py",
+  "test/test_pc_immediate_labels_served.py",
+  "test/test_pccapsym_pcarrowi_served.py",
+  "test/test_private_files_served.py",
+  "test/test_qualifier_columns_served.py",
+  "test/test_qualifier_logic_served.py",
+  "test/test_range_ticks_served.py",
+  "test/test_rangept_layers_served.py",
+  "test/test_rarea_gap_served.py",
+  "test/test_rbar_mwidth_served.py",
+  "test/test_recast_range_pc_served.py",
+  "test/test_recast_served.py",
+  "test/test_reference_lines_served.py",
+  "test/test_refline_frame_served.py",
   "test/test_render_cli_port.py",
+  "test/test_reserved_names_served.py",
+  "test/test_resource_limits_served.py",
+  "test/test_responsive_layout_served.py",
+  "test/test_saved_filter_layers_served.py",
+  "test/test_saving_chars_served.py",
+  "test/test_scale_frame_served.py",
+  "test/test_scheme_chrome_served.py",
+  "test/test_scheme_consumption_served.py",
+  "test/test_scheme_fallback_provenance_served.py",
+  "test/test_scheme_layer_alpha_served.py",
+  "test/test_scheme_lookup_served.py",
+  "test/test_scheme_quoted_values_served.py",
+  "test/test_scheme_rendered_output_served.py",
+  "test/test_scheme_resolution_served.py",
+  "test/test_scheme_review_fixes_served.py",
+  "test/test_second_axis_moves_served.py",
+  "test/test_security_surface_served.py",
+  "test/test_selected_rows_served.py",
+  "test/test_series_labels_served.py",
   "test/test_serve_launcher.py",
   "test/test_serve_lifecycle.py",
   "test/test_serve_options.py",
   "test/test_serve_token.py",
+  "test/test_served_bs_layout_served.py",
+  "test/test_served_build_served.py",
+  "test/test_served_dates_served.py",
+  "test/test_served_env_served.py",
+  "test/test_served_filter_move_served.py",
   "test/test_served_linked_views.py",
   "test/test_served_notes.py",
+  "test/test_served_resources_served.py",
+  "test/test_served_throttle_served.py",
+  "test/test_served_worker_served.py",
   "test/test_server_brush.py",
+  "test/test_server_build_options_served.py",
+  "test/test_server_build_returns_served.py",
+  "test/test_server_data_shape_served.py",
+  "test/test_server_dispatch_served.py",
+  "test/test_server_facets_served.py",
   "test/test_server_fixture.py",
+  "test/test_server_function_security_served.py",
   "test/test_server_histogram_bins.py",
+  "test/test_server_kpi_card_served.py",
   "test/test_server_kpi_statistics.py",
+  "test/test_server_layer_defects_served.py",
   "test/test_server_legend.py",
   "test/test_server_link.py",
   "test/test_server_optional_deps.py",
   "test/test_server_rate_limit.py",
+  "test/test_server_scheme_served.py",
+  "test/test_server_served.py",
   "test/test_server_serves.py",
   "test/test_server_statistics.py",
-  "test/test_suboption_warnings.py"
+  "test/test_silent_empty_layers_served.py",
+  "test/test_size_units_served.py",
+  "test/test_sizing_served.py",
+  "test/test_sourceless_renderer_served.py",
+  "test/test_stata_ticks_served.py",
+  "test/test_statistical_helpers_served.py",
+  "test/test_string_plot_variables_served.py",
+  "test/test_string_value_export_served.py",
+  "test/test_style_value_notes_served.py",
+  "test/test_stylelists_served.py",
+  "test/test_subopt_abbrev_served.py",
+  "test/test_suboption_warnings.py",
+  "test/test_tabs_layout_edges_served.py",
+  "test/test_textbox_grammar_served.py",
+  "test/test_textbox_multiline_served.py",
+  "test/test_textbox_no_text_served.py",
+  "test/test_title_escaping_served.py",
+  "test/test_toolbar_served.py",
+  "test/test_ts_operators_served.py",
+  "test/test_twenty_six_schemes_served.py",
+  "test/test_twoway_option_parity_served.py",
+  "test/test_unicode_names_served.py",
+  "test/test_unlabelled_variables_served.py",
+  "test/test_unread_scheme_directives_served.py",
+  "test/test_value_bounds_served.py",
+  "test/test_value_labels_drawn_served.py",
+  "test/test_value_lists_served.py",
+  "test/test_version_floor_served.py",
+  "test/test_webgl_backend_served.py",
+  "test/test_weighted_markers_served.py",
+  "test/test_yaxis_both_served.py"
  ],
  "functions": {
   "dormant_served": [
@@ -265,21 +475,6 @@
  },
  "switch": "DASH_SERVED_TESTS",
  "tests": {
-  "test/test_accessibility.py": {
-   "TestFigureNames::test_role_img_and_title_name_both_modes": true,
-   "TestKpiCards::test_an_untitled_card_is_named_by_its_name": true,
-   "TestKpiCards::test_role_group_and_name_both_modes": true,
-   "TestTabsAndHeader::test_no_tabs_no_hook": true,
-   "TestTabsAndHeader::test_tablist_region_and_status": true,
-   "TestTabsAndHeader::test_the_keys_hook_is_registered_once_both_modes": true,
-   "TestWidgetNames::test_every_filter_type_has_an_aria_label": true,
-   "TestWidgetNames::test_reset_table_toggle_and_table": true,
-   "TestWidgetNames::test_the_slider_handles_are_named_once_both_modes": true,
-   "test_both_modes_carry_the_same_attributes": true
-  },
-  "test/test_accessibility_axe.py": {
-   "TestAxe::test_served_pages_have_no_violation": true
-  },
   "test/test_added_text.py": {
    "TestAgainstTwoway::test_probe": {
     "arg": "mode",
@@ -327,7 +522,6 @@
      "served"
     ]
    },
-   "TestFilterMove::test_labels_survive_served": true,
    "TestLongText::test_a_line_that_is_no_string_is_still_refused": {
     "arg": "mode",
     "other": true,
@@ -378,7 +572,6 @@
      "served"
     ]
    },
-   "TestTheServedCopy::test_the_app_defines_the_names": true,
    "TestTheTextIsDrawn::test_one_point": {
     "arg": "mode",
     "other": true,
@@ -524,60 +717,7 @@
     ]
    }
   },
-  "test/test_adversarial_matrix.py": {
-   "TestALayoutThatCannotBeReadIsReported::test_a_zero_in_a_grid_is_one_in_both_modes": true,
-   "TestALayoutThatCannotBeReadIsReported::test_both_modes_draw_the_same_grid": true,
-   "TestARepeatedLayoutNameIsPlacedOnce::test_the_served_grid_places_it_once": true,
-   "TestAxisLabelBounds::test_both_modes_share_the_bound": true,
-   "TestHealthEndpoint::test_a_rotating_forged_header_does_not_escape_the_limit": true,
-   "TestHealthEndpoint::test_the_response_reflects_nothing_from_the_request": true,
-   "TestHealthEndpoint::test_trusted_rotating_keys_share_the_first_contact_budget": true,
-   "TestIfQualifierExhaustion::test_the_served_app_has_the_same_bound": true,
-   "TestLayoutGridBound::test_both_modes_are_bounded": true,
-   "TestRendererOutputPath::test_server_mode_wants_a_py_path": true,
-   "TestRendererOutputPath::test_the_launch_route_keeps_refusing_a_parent_segment": true,
-   "TestSchemeIncludes::test_scheme_values_reach_the_served_app_only_as_data": true,
-   "TestServedCliFlags::test_a_five_thousand_digit_limit_is_refused_quickly": true,
-   "TestServedCliFlags::test_a_limit_that_is_not_ascii_digits_is_refused": true,
-   "TestServedCliFlags::test_flag_values_are_carried_as_data": true,
-   "TestSessionOrigin::test_a_foreign_origin_is_refused": true,
-   "TestSessionOrigin::test_a_star_in_the_environment_is_warned_of": true,
-   "TestSessionOrigin::test_an_operator_origin_is_added_literally": true,
-   "TestSessionOrigin::test_bokeh_lets_the_environment_replace_it": true,
-   "TestSessionOrigin::test_loopback_is_accepted": true,
-   "TestSessionOrigin::test_the_default_allowlist_is_loopback_on_the_port": true,
-   "TestSessionOrigin::test_the_refusal_page_carries_no_request_data": true,
-   "TestSessionOriginUnderALenientBokeh::test_a_host_that_begins_with_an_allowed_one_is_refused": true,
-   "TestSessionOriginUnderALenientBokeh::test_the_launcher_says_it_checks_origins_itself": true,
-   "TestTheStrictHostMatcher::test_a_host_matches_label_for_label": true,
-   "TestTheStrictHostMatcher::test_a_lenient_matcher_is_replaced": true,
-   "TestTheStrictHostMatcher::test_a_strict_matcher_is_left_alone": true,
-   "TestWidgetValuesFromTheClient::test_a_range_of_nan_or_inf_raises_nothing": true,
-   "TestWidgetValuesFromTheClient::test_a_select_value_outside_its_options_raises_nothing": true,
-   "TestWidgetValuesFromTheClient::test_a_value_is_never_evaluated_or_reflected": true,
-   "TestWidgetValuesFromTheClient::test_out_of_range_selection_indices_are_dropped": true
-  },
-  "test/test_app_loader.py": {
-   "TestASecondAppReusesTheBlocks::test_a_second_spec_compiles_only_what_differs": true,
-   "TestATracebackNamesTheFileAndLine::test_an_error_in_a_late_block": true,
-   "TestTheBlocksAreTheFile::test_every_code_object_equals_the_whole_compile": true,
-   "TestTheBlocksAreTheFile::test_the_blocks_cover_the_text_exactly": true,
-   "TestTheBlocksAreTheFile::test_the_module_is_the_one_exec_module_makes": true,
-   "TestTheBlocksOfAnAwkwardText::test_a_late_annotation_puts_everything_before_it_in_one_block": true,
-   "TestTheBlocksOfAnAwkwardText::test_the_namespace_and_the_code_are_the_whole_compiles": true,
-   "TestTheCachesAreBounded::test_neither_cache_outgrows_its_maximum": true,
-   "TestTheFilenameRewrite::test_a_text_without_a_carriage_return_is_read_as_the_import_reads_it": true,
-   "TestTheImportTimeDrawIsTheCallers::test_a_text_without_the_draw_is_refused": true,
-   "TestTheImportTimeDrawIsTheCallers::test_draw_false_leaves_curdoc_empty_and_the_rest_whole": true,
-   "TestTheTextsCompiledWhole::test_a_bare_carriage_return": true,
-   "TestTheTextsCompiledWhole::test_a_syntax_error_is_the_compilers": true,
-   "TestTheTextsCompiledWhole::test_a_warning_is_raised_on_every_load": true,
-   "TestTheTrialByBlocks::test_other_compiles_and_execs_pass_through": true,
-   "TestTheTrialByBlocks::test_the_trial_notes_and_namespace_are_the_whole_compiles": true
-  },
   "test/test_area_cmissing.py": {
-   "TestAfterAMove::test_served_split": true,
-   "TestAfterAMove::test_the_rarea_outline_follows_a_move": true,
    "TestAreaSplit::test_default_bridges": {
     "arg": "mode",
     "other": true,
@@ -707,8 +847,7 @@
     "served": [
      "served"
     ]
-   },
-   "TestTheServedCopy::test_name": true
+   }
   },
   "test/test_area_outline.py": {
    "TestNodropbaseOnAuto::test_the_fill_ends_at_the_tops": {
@@ -944,10 +1083,6 @@
     ]
    }
   },
-  "test/test_arrowheads.py": {
-   "TestBothModesDrawTheSameHeads::test_same_script_and_args": true,
-   "TestTheHeadHoldsAcrossAMove::test_served": true
-  },
   "test/test_ax15_residual.py": {
    "TestKeyFormats::test_the_variables_format_is_not_the_keys": {
     "arg": "mode",
@@ -1001,7 +1136,6 @@
    }
   },
   "test/test_axes_three_to_nine.py": {
-   "TestCopyLists::test_names": true,
    "TestEachRangeSpansItsLayer::test_hull": {
     "arg": "mode",
     "other": true,
@@ -1094,7 +1228,6 @@
    }
   },
   "test/test_axis2_suboptions.py": {
-   "TestAfterAFilterMove::test_served_move_keeps_routing": true,
    "TestTheFixtureIsPinned::test_dash_draws_on_twoways_axis": {
     "arg": "mode",
     "other": true,
@@ -1274,8 +1407,7 @@
     "served": [
      "served"
     ]
-   },
-   "TestUnusedSecondAxisOptionsAreNamed::test_served_note_is_raised_at_build_time": true
+   }
   },
   "test/test_axis_add.py": {
    "TestAddUnionsWithTheDefault::test_probe": {
@@ -1334,7 +1466,6 @@
      "served"
     ]
    },
-   "TestTheRefinishKeepsIt::test_both_modes_agree": true,
    "TestTheSecondAxis::test_add_is_drawn": {
     "arg": "mode",
     "other": true,
@@ -1517,7 +1648,6 @@
      "served"
     ]
    },
-   "TestPrimaryRenderersInBothModes::test_the_served_datarange_is_limited_like_the_saved_one": true,
    "TestRangeOnlyWidens::test_a_non_number_is_named_once_and_the_axis_left_alone": {
     "arg": "mode",
     "other": true,
@@ -1660,7 +1790,6 @@
    }
   },
   "test/test_axis_format_fallback.py": {
-   "TestAfterAMove::test_formatters_survive_a_move": true,
    "TestAgainstTwoway::test_the_axis_text": {
     "arg": "mode",
     "other": true,
@@ -2236,8 +2365,7 @@
     "served": [
      "served"
     ]
-   },
-   "TestTheHelpers::test_rows_source": true
+   }
   },
   "test/test_axis_scale_look.py": {
    "TestExtend::test_extend_words": {
@@ -2856,7 +2984,6 @@
      "served"
     ]
    },
-   "TestFixedBoxInChrome::test_at_another_width_and_served": true,
    "TestMarginSlot::test_the_slot_is_twoways_move": {
     "arg": "mode",
     "other": true,
@@ -3172,8 +3299,7 @@
     "served": [
      "served"
     ]
-   },
-   "TestTheFarSideAfterAMove::test_served_y2": true
+   }
   },
   "test/test_band_intensity.py": {
    "TestBandIntensity::test_fill_matches_twoway": {
@@ -3288,7 +3414,6 @@
      "served"
     ]
    },
-   "TestRcapCapsAreScreenUnits::test_the_caps_are_unchanged_by_a_move": true,
    "TestRcapCapsAreScreenUnits::test_the_caps_take_the_p_line_colour": {
     "arg": "mode",
     "other": true,
@@ -3379,7 +3504,6 @@
      "served"
     ]
    },
-   "TestTheSpacingMachineryIsGone::test_the_served_app_holds_no_geometry_copier": true,
    "TestTheTooltipsAreUnchanged::test_the_fields": {
     "arg": "mode",
     "other": true,
@@ -3389,8 +3513,7 @@
     "served": [
      "served"
     ]
-   },
-   "TestTheWidthHoldsAcrossAMove::test_served": true
+   }
   },
   "test/test_bare_dash.py": {
    "TestTheEmptyGraph::test_axes_and_no_layer": {
@@ -3425,7 +3548,6 @@
    }
   },
   "test/test_bare_intensity.py": {
-   "TestAfterAFilterMove::test_colours_survive": true,
    "TestEverySite::test_probe": {
     "arg": "mode",
     "other": true,
@@ -3463,31 +3585,7 @@
     "served": [
      "served"
     ]
-   },
-   "TestTheRenderer::test_a_marker_label_position_is_noted_and_drawn_at_12": true
-  },
-  "test/test_binary_data_file.py": {
-   "TestBothLoaders::test_extended_missing_reaches_both_loaders": true,
-   "TestBothLoaders::test_no_observations_keeps_the_variables": true,
-   "TestBothLoaders::test_the_served_app_carries_the_frame_reader": true,
-   "TestBothLoaders::test_the_served_loader_reads_both_layouts_alike": true
-  },
-  "test/test_bokeh_document_hygiene.py": {
-   "test_the_fixture_clears_an_apps_document_callbacks": true,
-   "test_the_fixture_clears_what_an_imported_app_leaves_behind": true
-  },
-  "test/test_bokeh_internals.py": {
-   "TestTheInternalsList::test_the_app_runs_the_guards": true,
-   "TestTheKeyCheckFailsClosed::test_a_changed_token_layout_is_a_named_error": true,
-   "TestTheKeyCheckFailsClosed::test_a_renamed_hook_is_a_named_error": true,
-   "TestTheKeyCheckFailsClosed::test_the_launcher_stops_with_the_message": true,
-   "TestTheOriginCheckFailsClosed::test_a_matcher_the_handler_ignores_is_refused": true,
-   "TestTheOriginCheckFailsClosed::test_a_missing_matcher_is_a_named_error": true,
-   "TestTheOriginCheckFailsClosed::test_bokeh_serve_hardens_the_origin_check": true,
-   "TestTheOriginCheckFailsClosed::test_the_real_bokeh_passes": true,
-   "TestTheTemplateFailsClosed::test_a_template_without_the_blocks_is_refused": true,
-   "TestTheTemplateFailsClosed::test_bokeh_serve_refuses_the_session": true,
-   "TestTheTemplateFailsClosed::test_the_probe_page_is_counted": true
+   }
   },
   "test/test_bokeh_window.py": {
    "TestTheRuntimeCheck::test_above_the_window_is_one_note_and_the_page_is_written": {
@@ -3499,12 +3597,7 @@
     "served": [
      "server"
     ]
-   },
-   "TestTheServedAppChecksAtStart::test_bokeh_serve_notes_once_and_refuses_below_the_floor": true,
-   "TestTheServedAppChecksAtStart::test_dash_serve_prints_the_note_once": true,
-   "TestTheServedAppChecksAtStart::test_python_app_py_above_the_window_notes_once_and_serves": true,
-   "TestTheServedAppChecksAtStart::test_python_app_py_below_the_floor_stops": true,
-   "TestTheServedAppChecksAtStart::test_the_app_carries_the_window": true
+   }
   },
   "test/test_brushed_copies.py": {
    "TestBrushedCopiesFollowTheGlyph::test_a_bars_copies_keep_its_width_after_a_move": {
@@ -4127,7 +4220,6 @@
      "served"
     ]
    },
-   "TestTheRule::test_first_zranges": true,
    "TestTheRule::test_no_by_unchanged": {
     "arg": "mode",
     "other": true,
@@ -4724,8 +4816,6 @@
    }
   },
   "test/test_by_remainder.py": {
-   "TestEmptiedPanels::test_served_hidden": true,
-   "TestEmptiedPanels::test_served_restored": true,
    "TestLabelBox::test_box_colours": {
     "arg": "mode",
     "other": true,
@@ -5029,9 +5119,7 @@
      true,
      false
     ]
-   },
-   "TestTheWiring::test_template_call": true,
-   "test_panel_visibility_unit": true
+   }
   },
   "test/test_by_remainder_browser.py": {
    "test_click_hides_every_panel": {
@@ -5100,7 +5188,6 @@
    }
   },
   "test/test_by_scales.py": {
-   "TestAfterAFilterMove::test_the_shared_range_spans_the_union_after_a_move_served": true,
    "TestPanelsShareOneScale::test_a_linked_by_graph_shares": {
     "arg": "mode",
     "other": true,
@@ -5281,8 +5368,6 @@
      "served"
     ]
    },
-   "TestTheNoteReachesTheUser::test_one_note_per_letter_in_both_modes": true,
-   "TestTheNoteReachesTheUser::test_served_build_raises_the_range_note": true,
    "TestTheSecondAxisIsShared::test_y2_and_x2": {
     "arg": "mode",
     "other": true,
@@ -5294,11 +5379,7 @@
     ]
    }
   },
-  "test/test_by_scales_chrome.py": {
-   "TestTheBrowserDrawsOneScale::test_served_document_initial_and_after_a_move": true
-  },
   "test/test_by_text.py": {
-   "TestAStringMissingPanel::test_the_build_time_count_leaves_it_out": true,
    "TestAfterAFilterMove::test_the_text_is_unchanged": {
     "arg": "mode",
     "other": true,
@@ -5581,7 +5662,6 @@
    }
   },
   "test/test_by_tick_count.py": {
-   "TestAfterAMove::test_served": true,
    "TestAgainstStata::test_rows": {
     "arg": "mode",
     "other": true,
@@ -5592,9 +5672,6 @@
      "served"
     ]
    }
-  },
-  "test/test_by_types.py": {
-   "TestPanelsMatchTwoway::test_served": true
   },
   "test/test_bystyles.py": {
    "TestDrawn::test_as_its_expansion": {
@@ -5649,7 +5726,6 @@
    }
   },
   "test/test_canvas_tex.py": {
-   "TestAfterAFilterMove::test_served_text_is_unchanged_by_a_move": true,
    "TestBothModes::test_a_pair_formed_by_the_panel_join_is_broken": {
     "arg": "mode",
     "other": true,
@@ -5679,9 +5755,7 @@
     "served": [
      "served"
     ]
-   },
-   "TestTheServedApp::test_make_document_runs_the_pass_after_the_panels_and_before_the_widgets": true,
-   "TestTheServedApp::test_the_pass_travels_by_source": true
+   }
   },
   "test/test_ci_band_style.py": {
    "TestBothModes::test_the_band_is_drawn_as_stata_draws_it": {
@@ -5839,11 +5913,6 @@
     ]
    }
   },
-  "test/test_cl_notes.py": {
-   "TestBothModes::test_served_as_saved": true,
-   "TestContourLinesBuild::test_twoways_notes_both_modes": true,
-   "TestNeverDrawn::test_the_picture_is_the_plain_one": true
-  },
   "test/test_colorkeysreverse_bar.py": {
    "TestDashDrawsItSilently::test_the_bar_is_unchanged_and_nothing_is_named": {
     "arg": "mode",
@@ -5999,7 +6068,6 @@
      "served"
     ]
    },
-   "TestJitterFourTypes::test_seeded": true,
    "TestJitterFourTypes::test_spine_unjittered": {
     "arg": "mode",
     "other": true,
@@ -6062,8 +6130,6 @@
      "served"
     ]
    },
-   "TestBothModes::test_both_modes_draw_the_same_bins": true,
-   "TestBothModes::test_both_modes_draw_the_same_minmax_ticks": true,
    "TestOneKeyPerLayer::test_rconnected_draws_one_key": {
     "arg": "mode",
     "other": true,
@@ -6074,10 +6140,6 @@
      "served"
     ]
    },
-   "TestTheBinsPlan::test_each_by_panel_has_its_own": true,
-   "TestTheBinsPlan::test_one_plan_a_layer": true,
-   "TestTheBinsPlan::test_the_rows_of_level_lines": true,
-   "TestTheColourBinsHelpers::test_colour_keys_reads_both_modes": true,
    "TestTheColourFieldName::test_a_user_variable_named_like_the_old_field_is_untouched": {
     "arg": "mode",
     "other": true,
@@ -6137,20 +6199,7 @@
     "served": [
      "served"
     ]
-   },
-   "TestTheKeptColourRows::test_a_continuous_key_reads_the_kept_rows": true,
-   "TestTheKeptColourRows::test_a_plan_carries_its_colour_rows": true,
-   "TestTheKeptColourRows::test_the_served_kept_identities": true,
-   "TestTheKeptColourRows::test_the_values_of_the_rows_kept": true,
-   "TestTheServedRedrawTakesTheKeptRowsBins::test_a_redrawn_copy_takes_the_kept_rows_bins": true,
-   "TestZOptions::test_a_z_option_on_a_discrete_key_is_named_once": true,
-   "TestZOptions::test_an_unknown_z_sub_option_is_named": true,
-   "TestZOptions::test_zlabel_ticks_the_colour_bar": true,
-   "TestZOptions::test_zscale_range_widens_log_switches_reverse_flips": true,
-   "TestZOptions::test_ztitle_suboptions_keep_the_key_title": true,
-   "TestZOptions::test_ztitle_titles_the_colour_bar": true,
-   "TestZOptions::test_ztitle_titles_the_discrete_key": true,
-   "TestZTitleIsData::test_ztitle_text_is_data_not_markup": true
+   }
   },
   "test/test_colorvar_key.py": {
    "TestClegendSuboptions::test_altaxis": {
@@ -6373,7 +6422,6 @@
      "served"
     ]
    },
-   "TestTheKeyAfterAMove::test_twins_agree": true,
    "TestTheKeyAsTwowayDrawsIt::test_the_key_sits_at_twoways_place": {
     "arg": "mode",
     "other": true,
@@ -6404,10 +6452,6 @@
      "served"
     ]
    },
-   "TestTheKeyCellHelpers::test_the_contour_helpers": true,
-   "TestTheKeyCellHelpers::test_the_level_and_bin_relevels": true,
-   "TestTheKeyCellHelpers::test_the_step_relevel": true,
-   "TestTheKeyCellHelpers::test_update": true,
    "TestTheKeyCellInChrome::test_alignment": {
     "arg": "mode",
     "other": true,
@@ -6662,7 +6706,6 @@
    }
   },
   "test/test_colorvar_line_levels.py": {
-   "TestAfterAMove::test_served": true,
    "TestOneLinePerLevel::test_a_continuous_colorvar_too": {
     "arg": "mode",
     "other": true,
@@ -7029,7 +7072,6 @@
    }
   },
   "test/test_colorvar_plegend.py": {
-   "TestAfterAMove::test_twins_agree": true,
    "TestLegendLeavesTheKey::test_cell": {
     "arg": "mode",
     "other": true,
@@ -7100,7 +7142,6 @@
      "served"
     ]
    },
-   "TestTheKeyCellAfterAMove::test_twins_agree": true,
    "TestThePlegendKey::test_probe": {
     "arg": "mode",
     "other": true,
@@ -7185,7 +7226,6 @@
      "served"
     ]
    },
-   "TestTheBarHelpers::test_the_step_bar": true,
    "TestTheKey::test_the_bar_is_stepped_and_holds_zero": {
     "arg": "mode",
     "other": true,
@@ -7215,12 +7255,9 @@
     "served": [
      "served"
     ]
-   },
-   "TestTheStepmapRelevel::test_python_and_js_agree": true
+   }
   },
   "test/test_colorvar_truth.py": {
-   "TestEveryTypeColours::test_served": true,
-   "TestTheKeyAgainstTwoway::test_served": true,
    "TestTheKeyIsDrawnFromTheLayersRows::test_a_connected_layer_with_a_missing_y_counts": {
     "arg": "mode",
     "other": true,
@@ -7325,7 +7362,6 @@
    }
   },
   "test/test_colour_grammar.py": {
-   "TestAfterAFilterMove::test_the_served_app_redraws_the_same_colours": true,
    "TestBothModes::test_a_comma_colour_twoway_draws_is_its_blank_form": {
     "arg": "mode",
     "other": true,
@@ -7406,7 +7442,6 @@
      "served"
     ]
    },
-   "TestModuleReaders::test_graph_colour": true,
    "TestModuleReaders::test_refline_colour": {
     "arg": "mode",
     "other": true,
@@ -7483,7 +7518,6 @@
    }
   },
   "test/test_connect_options.py": {
-   "TestAfterAServedMove::test_moves": true,
    "TestConnectNone::test_no_line_key_kept": {
     "arg": "mode",
     "other": true,
@@ -7513,11 +7547,9 @@
     "served": [
      "served"
     ]
-   },
-   "TestTheServedCopy::test_the_app_defines_the_names": true
+   }
   },
   "test/test_contour_gen.py": {
-   "TestTheHandOver::test_served_move_refits": true,
    "TestTheRenderer::test_a_grid_object_is_drawn": {
     "arg": "mode",
     "other": true,
@@ -7629,13 +7661,6 @@
     ]
    }
   },
-  "test/test_contour_interp.py": {
-   "TestServedCarries::test_names_copied": true
-  },
-  "test/test_contour_js.py": {
-   "TestDateZ::test_a_move_matches_the_served_app_and_the_build": true,
-   "TestDates::test_a_move_matches_the_served_app_and_the_build": true
-  },
   "test/test_contour_key_degenerate.py": {
    "TestTheKey::test_constant_z_unchanged": {
     "arg": "mode",
@@ -7679,7 +7704,6 @@
    }
   },
   "test/test_contour_key_moves.py": {
-   "TestServed::test_the_bar_follows_the_move": true,
    "TestTheLevelLabelsAreText::test_each_label_is_a_value": {
     "arg": "mode",
     "other": true,
@@ -7689,8 +7713,7 @@
     "served": [
      "served"
     ]
-   },
-   "TestTheLevelLegendFollows::test_served": true
+   }
   },
   "test/test_contour_layers.py": {
    "TestContourDraws::test_renderer_levels_and_colours": {
@@ -7733,8 +7756,6 @@
      "served"
     ]
    },
-   "TestMoves::test_served_refits": true,
-   "TestServedCarries::test_names": true,
    "TestTheCap::test_note_and_frozen": {
     "arg": "mode",
     "other": true,
@@ -7788,43 +7809,7 @@
     ]
    }
   },
-  "test/test_csp.py": {
-   "TestBokehServeServes::test_every_script_carries_the_pages_nonce": true,
-   "TestBokehServeServes::test_it_sends_no_security_header": true,
-   "TestBokehServeServes::test_its_scripts_are_same_origin": true,
-   "TestBokehServeServes::test_the_page_carries_the_meta": true,
-   "TestTheEmptyAndRedirectPages::test_the_redirect_page_runs_nothing": true,
-   "TestTheHeaderTransform::test_it_leaves_the_status_and_later_chunks_alone": true,
-   "TestTheHeaderTransform::test_it_replaces_a_value_a_handler_set": true,
-   "TestTheHeaderTransform::test_it_sets_the_four_headers": true,
-   "TestTheHeaderTransform::test_tornados_own_transforms_are_kept": true,
-   "TestTheLauncherServer::test_help_still_works": true,
-   "TestTheLauncherServer::test_it_pins_the_script_and_style_types": true,
-   "TestTheLauncherServer::test_the_transforms_reach_tornado": true,
-   "TestTheMetaWriter::test_every_policy_dash_writes_is_accepted": true,
-   "TestTheNonce::test_a_nonce_is_fresh_and_urlsafe": true,
-   "TestTheNonce::test_the_served_policy_names_the_nonce_and_no_unsafe_inline": true,
-   "TestThePolicyConstants::test_no_policy_admits_another_origin": true,
-   "TestThePythonLauncherServes::test_a_missing_page_carries_the_headers": true,
-   "TestThePythonLauncherServes::test_bokehjs_is_same_origin_and_typed_as_script": true,
-   "TestThePythonLauncherServes::test_every_script_carries_the_pages_nonce": true,
-   "TestThePythonLauncherServes::test_health_carries_the_headers": true,
-   "TestThePythonLauncherServes::test_the_page_carries_the_headers": true,
-   "TestThePythonLauncherServes::test_the_page_carries_the_meta": true,
-   "TestThePythonLauncherServes::test_the_websocket_still_opens": true,
-   "TestTheServedApp::test_a_refused_session_is_served_under_the_policy_too": true,
-   "TestTheServedApp::test_each_document_gets_its_own_nonce": true,
-   "TestTheServedApp::test_make_document_sets_the_template": true,
-   "TestTheServedApp::test_the_helpers_are_the_renderers_own_text": true,
-   "TestTheServedApp::test_the_source_defines_the_policy_constants": true,
-   "TestTheServedTemplate::test_a_bad_nonce_is_refused": true,
-   "TestTheServedTemplate::test_it_is_bokehs_page_plus_the_two_metas": true,
-   "TestTheServedTemplate::test_it_names_its_base_itself": true,
-   "TestTheServedTemplate::test_only_script_elements_get_the_nonce": true,
-   "TestTheServedTemplate::test_the_policy_is_in_the_head_ahead_of_everything": true
-  },
   "test/test_csp_browser.py": {
-   "TestOffDateAxesInTheBrowser::test_served_page": true,
    "TestSaveAsSvgUnderThePolicy::test_the_action_runs_with_no_violation": {
     "arg": "name",
     "other": false,
@@ -7836,46 +7821,7 @@
     "served": [
      "served"
     ]
-   },
-   "TestSavedPageInChrome::test_zero_weights_paint": true,
-   "TestServedPageInChrome::test_a_pan_takes_a_label_out_with_its_point": true,
-   "TestServedPageInChrome::test_a_same_origin_script_without_the_nonce_is_refused": true,
-   "TestServedPageInChrome::test_an_injected_script_and_handler_do_not_run": true,
-   "TestServedPageInChrome::test_back_markers_and_spanning_bars": true,
-   "TestServedPageInChrome::test_custom_markers_paint": true,
-   "TestServedPageInChrome::test_it_renders_filters_and_round_trips": true,
-   "TestServedPageInChrome::test_marker_labels_run_past_the_frame": true,
-   "TestServedPageInChrome::test_zero_weights_paint": true,
-   "TestTheDateTransformUnderTheCsp::test_served_page": true,
-   "TestTheRedirectPageInChrome::test_it_still_forwards": true
-  },
-  "test/test_data_file_numbers.py": {
-   "TestAdversarialNumbers::test_a_million_digit_integer": true,
-   "TestAdversarialNumbers::test_a_numeric_column_holding_the_text_infinity_is_missing": true,
-   "TestBothLoadersReadANumberAsStataHoldsIt::test_the_served_loader": true,
-   "TestTheReader::test_the_served_app_carries_the_reader": true
-  },
-  "test/test_data_table.py": {
-   "TestATableIsDrawn::test_served_cell_is_the_same": true,
-   "TestATableIsDrawn::test_without_the_option_nothing_is_added": true,
-   "TestByGraphs::test_a_linked_by_graph_lists_its_panels_rows": true,
-   "TestByGraphs::test_one_table_under_the_grid_both_modes": true,
-   "TestByGraphs::test_rows_come_from_every_panel": true,
-   "TestByGraphs::test_the_cap_applies_to_the_union": true,
-   "TestByGraphs::test_the_panel_column_leads_with_the_panel_labels": true,
-   "TestTheCap::test_rows_sub_option": true,
-   "TestTheColumns::test_order_and_titles": true,
-   "TestTheTableFollowsAMove::test_served_doc_in_chrome": true,
-   "TestTheText::test_formats_labels_and_missing": true,
-   "TestTheToggle::test_default_folded": true,
-   "TestTheToggle::test_open": true,
-   "TestTheView::test_a_layer_if_table_follows_a_served_move": true,
-   "TestTheView::test_a_linked_table_follows_a_served_move": true,
-   "TestTheView::test_a_qualified_graph_lists_its_first_drawn_rows": true,
-   "TestTheView::test_a_served_move_rewrites_the_table": true
-  },
-  "test/test_dataset_size_warning.py": {
-   "TestTheServedAppReportsItToo::test_the_builder_warns_on_the_same_data": true
+   }
   },
   "test/test_date_axes_p9.py": {
    "TestLogDate::test_every_layer_in_units": {
@@ -8090,7 +8036,6 @@
      "served"
     ]
    },
-   "TestADateBesideANumber::test_the_refinish_budget_holds": true,
    "TestADateBesideANumber::test_xline_on_a_mixed_axis_is_a_stata_value": {
     "arg": "mode",
     "other": true,
@@ -8451,7 +8396,6 @@
      "served"
     ]
    },
-   "TestOffDateLiterals::test_the_served_build_names_the_literal_past_the_browser": true,
    "TestRangeAndPcLayersGetADateAxis::test_a_pc_with_one_date_end_is_mixed": {
     "arg": "mode",
     "other": true,
@@ -8633,8 +8577,7 @@
     "served": [
      "served"
     ]
-   },
-   "TestTheServedCopy::test_names_and_constant": true
+   }
   },
   "test/test_date_format_edges.py": {
    "TestBusinessCalendars::test_tb_ticks": {
@@ -8668,12 +8611,7 @@
     "served": [
      "served"
     ]
-   },
-   "TestHostileDateValues::test_a_hostile_date_in_the_data_file_is_one_missing_point": true,
-   "TestTheServedAppWritesThePlaceholder::test_a_by_panel_of_the_placeholder_is_titled_with_its_date": true,
-   "TestTheServedAppWritesThePlaceholder::test_a_value_past_statas_range_downloads_empty_alone": true,
-   "TestTheServedAppWritesThePlaceholder::test_the_download_writes_the_placeholder": true,
-   "TestTheServedAppWritesThePlaceholder::test_the_marker_labels_write_the_placeholder_as_a_date": true
+   }
   },
   "test/test_date_units.py": {
    "TestAUnivariateDateIsOnX::test_the_axis_reads_the_variables_format": {
@@ -8736,8 +8674,6 @@
      "served"
     ]
    },
-   "TestAfterAFilterMove::test_served_layers_after_a_move": true,
-   "TestAfterAFilterMove::test_served_redraw_uses_the_live_figures_axis": true,
    "TestEveryComputedLayer::test_a_date_layer_on_a_numeric_axis_is_drawn_in_its_units": {
     "arg": "mode",
     "other": true,
@@ -8848,8 +8784,6 @@
      "served"
     ]
    },
-   "TestKpiOfADate::test_first_paint": true,
-   "TestKpiOfADate::test_the_sum_note_names_the_units": true,
    "TestLpolyOnADate::test_explicit_bwidth_draws_statas_curve": {
     "arg": "mode",
     "other": true,
@@ -8911,9 +8845,6 @@
     ]
    }
   },
-  "test/test_dead_constants.py": {
-   "TestDeadConstants::test_app_header_has_no_size_map": true
-  },
   "test/test_default_axes.py": {
    "TestAfterAFilterMove::test_an_explicit_axis_rehulls_its_data": {
     "arg": "mode",
@@ -8935,7 +8866,6 @@
      "served"
     ]
    },
-   "TestAfterAFilterMove::test_saved_equals_served": true,
    "TestAfterAMoveEdgeCases::test_a_build_with_no_rows_draws_the_same_empty_scale": {
     "arg": "mode",
     "other": true,
@@ -9052,7 +8982,6 @@
      "served"
     ]
    },
-   "TestTheRefinishBudget::test_500k_rows_within_0_2_s": true,
    "TestZoomRetick::test_home_restores": {
     "arg": "mode",
     "other": true,
@@ -9073,14 +9002,6 @@
      "served"
     ]
    }
-  },
-  "test/test_dependency_guards.py": {
-   "TestTheGuardKeepsAHealthyImport::test_both_files_parse_at_python_3_7": true,
-   "TestTheServedAppGuardsItsImports::test_the_app_refuses_a_missing_package_in_one_line": true,
-   "TestTheServedAppGuardsItsImports::test_the_app_refuses_a_python_below_the_floor": true,
-   "TestTheServedAppGuardsItsImports::test_the_header_guards_before_any_package_import": true,
-   "TestTheServedAppGuardsItsImports::test_under_bokeh_serve_the_refusal_is_an_import_error": true,
-   "TestTheVersionNote::test_the_app_prints_the_note": true
   },
   "test/test_differences_d81.py": {
    "test_by_legend_pos0_is_drawn_as_without": {
@@ -9145,7 +9066,6 @@
      "served"
     ]
    },
-   "TestDropdown::test_two_values_with_one_formatted_label_select_both": true,
    "TestFacetTitles::test_a_date_panel_is_titled_as_stata_in_both_modes": {
     "arg": "mode",
     "other": true,
@@ -9186,8 +9106,6 @@
      "served"
     ]
    },
-   "TestSliders::test_a_period_column_with_one_value_or_none": true,
-   "TestSliders::test_a_period_move_reaches_a_card_and_a_graph": true,
    "TestSliders::test_numeric_and_td_sliders_carry_a_stata_formatter": {
     "arg": "mode",
     "other": true,
@@ -9208,7 +9126,6 @@
      "served"
     ]
    },
-   "TestSliders::test_the_masks_agree_on_a_period_slider_in_both_modes": true,
    "TestTooltips::test_a_value_labelled_hover_variable_is_not_formatted": {
     "arg": "mode",
     "other": true,
@@ -9239,9 +9156,6 @@
      "served"
     ]
    }
-  },
-  "test/test_display_format_writer.py": {
-   "TestJavaScriptTwin::test_every_shipped_script_defines_dash_fmt_once": true
   },
   "test/test_distribution_odds.py": {
    "TestBaroffset::test_no_offset_is_unchanged": {
@@ -9428,7 +9342,6 @@
    }
   },
   "test/test_dot_rows.py": {
-   "TestAfterAServedMove::test_span_follows_axis": true,
    "TestBrushIgnoresDots::test": {
     "arg": "mode",
     "other": true,
@@ -9578,14 +9491,7 @@
     "served": [
      "served"
     ]
-   },
-   "TestTheServedCopy::test_constant": true
-  },
-  "test/test_dropdown_values.py": {
-   "TestBothModes::test_both_modes_select_the_same_rows": true,
-   "TestOneRule::test_a_hostile_text_value_is_data": true,
-   "TestOneRule::test_node_and_pandas_agree": true,
-   "TestOneRule::test_two_values_sharing_a_label_select_both": true
+   }
   },
   "test/test_dual_axis.py": {
    "TestALoneSecondAxisIsDrawnAsTwowayDrawsIt::test_a_first_axis_layer_keeps_both_axes": {
@@ -9677,8 +9583,7 @@
     "served": [
      "served"
     ]
-   },
-   "TestTheLoneAxisRewrite::test_an_empty_second_title_is_moved_and_removes_the_title": true
+   }
   },
   "test/test_economist_scheme.py": {
    "TestEconomistWidths::test_heads_and_markers": {
@@ -10006,51 +9911,6 @@
     ]
    }
   },
-  "test/test_embedded_cells.py": {
-   "TestBothModes::test_both_modes_build_the_histogram_and_the_scatter": true
-  },
-  "test/test_embedded_rows.py": {
-   "TestABrushCountsTheRowsTheGraphShows::test_a_by_panel_with_a_layer_qualifier_both_modes": true,
-   "TestABrushCountsTheRowsTheGraphShows::test_a_layers_own_in_after_a_move_both_modes": true,
-   "TestABrushCountsTheRowsTheGraphShows::test_a_layers_own_in_cleared_both_modes": true,
-   "TestABrushCountsTheRowsTheGraphShows::test_a_qualified_link_groups_cleared_brush_both_modes": true,
-   "TestAFilterEveryTargetExcludes::test_a_literal_only_dashboard": true,
-   "TestAFilterEveryTargetExcludes::test_widget_state_both_modes": true,
-   "TestAfterAMoveBothModesDrawTheSameRows::test_linked_by_with_a_layer_if": true,
-   "TestAfterAMoveBothModesDrawTheSameRows::test_linked_graph_if_with_a_layer_if": true,
-   "TestAnEmptyReach::test_date_range_both_modes": true,
-   "TestAnEmptyReach::test_range_slider_and_dropdown_both_modes": true,
-   "TestColorvarReadsTheLayersRows::test_no_missing_key_both_modes": true,
-   "TestRelabel::test_a_series_not_indexed_like_the_data_raises": true,
-   "TestRelabel::test_other_values_pass_through": true,
-   "TestRelabel::test_series_dicts_and_lists_are_relabelled_in_order": true,
-   "TestTheCsvContract::test_csv_still_embeds_every_row_both_modes": true,
-   "TestTheFilterTypeFollowsTheReach::test_a_dropdown_within_the_limit_on_its_reach_both_modes": true,
-   "TestTheFilterWidgetSpansItsReach::test_a_label_only_excluded_rows_carry_is_not_listed": true,
-   "TestTheFilterWidgetSpansItsReach::test_an_unqualified_filter_mode_card_spans_every_row": true,
-   "TestTheFilterWidgetSpansItsReach::test_dropdown_values_both_modes": true,
-   "TestTheFilterWidgetSpansItsReach::test_exclude_narrows_the_reach": true,
-   "TestTheFilterWidgetSpansItsReach::test_slider_and_range_bounds_both_modes": true,
-   "TestTheJoinKeyFollowsThePagesRows::test_sort_varlist_under_a_layer_if_both_modes": true,
-   "TestThePageIndex::test_a_non_range_index": true,
-   "TestThePageIndex::test_an_empty_frame": true,
-   "TestThePageIndex::test_every_row_kept_is_the_identity": true,
-   "TestThePageIndex::test_kept_rows_are_ranked_first_in_data_order": true,
-   "TestTheRowsAreTheUnionOfTheQualifiers::test_distinct_row_ids_both_modes": true,
-   "TestTheServedDocumentHoldsOnlySelectedRows::test_no_excluded_value_is_sent": true,
-   "TestTheServedDocumentHoldsOnlySelectedRows::test_none_after_a_filter_move": true,
-   "TestTheServedIndexIsARank::test_a_brush_selection_names_its_observations_both_modes": true,
-   "TestTheServedIndexIsARank::test_a_linked_selection_names_the_same_observations_both_modes": true,
-   "TestTheServedIndexIsARank::test_a_qualified_card_after_a_move_both_modes": true,
-   "TestTheServedIndexIsARank::test_a_row_is_numbered_as_the_saved_page_numbers_it": true,
-   "TestTheServedIndexIsARank::test_csv_makes_the_relabel_the_identity": true,
-   "TestTheServedIndexIsARank::test_every_row_source_carries_an_index": true,
-   "TestTheServedIndexIsARank::test_no_index_label_outside_the_pages_ranks": true,
-   "TestTheServedIndexIsARank::test_none_after_a_filter_move": true
-  },
-  "test/test_emptied_layer_style.py": {
-   "TestAnEmptiedLayerKeepsItsStyle::test_served": true
-  },
   "test/test_empty_layer_titles.py": {
    "TestEmptiedLayers::test_case": {
     "arg": "mode",
@@ -10125,26 +9985,7 @@
     ]
    }
   },
-  "test/test_export.py": {
-   "TestAFilterAtItsFullExtentRestrictsNothing::test_a_widget_whose_bounds_cannot_be_compared_still_filters": true,
-   "TestAFilterAtItsFullExtentRestrictsNothing::test_the_served_mask_keeps_missing_values_at_full_extent": true,
-   "TestTheButtonIsThereWhenAsked::test_a_dashboard_with_no_filter_downloads_every_row": true,
-   "TestTheButtonIsThereWhenAsked::test_the_served_app_has_it_only_with_csv": true,
-   "TestTheFileHoldsTheFilteredRows::test_all_rows_before_any_filter_moves_and_the_modes_agree": true,
-   "TestTheFileHoldsTheFilteredRows::test_the_modes_agree_on_every_filter_state": true,
-   "TestTheFileHoldsTheFilteredRows::test_the_served_app": true,
-   "TestTheHelpers::test_csv_payload": true,
-   "TestTheHelpers::test_frame_filter_mask": true,
-   "TestTheServedDownload::test_a_burst_of_clicks_is_held_to_the_bucket": true,
-   "TestTheServedDownload::test_the_rows_carry_raw_strings_and_epoch_dates": true,
-   "TestTheServedDownload::test_the_rows_travel_in_the_document": true,
-   "TestTheServedDownload::test_the_same_rows_twice_are_two_downloads": true
-  },
   "test/test_export_composite.py": {
-   "TestInChrome::test_served_composite": true,
-   "TestPrint::test_stylesheet_and_hook_present_both_modes": true,
-   "TestPrint::test_toolbars_and_filters_hide": true,
-   "TestTheActions::test_a_second_call_updates_not_adds": true,
    "TestTheActions::test_by_sub_grids_keep_the_grid_alone_svg": {
     "arg": "mode",
     "other": true,
@@ -10227,7 +10068,6 @@
      false
     ]
    },
-   "TestInChrome::test_served_doc_before_and_after_a_move": true,
    "TestNoSvgBackend::test_figures_keep_canvas_or_webgl": {
     "arg": "mode",
     "other": true,
@@ -10243,12 +10083,9 @@
      true,
      false
     ]
-   },
-   "TestTheServedCopy::test_the_app_defines_the_names": true
+   }
   },
   "test/test_extended_missing.py": {
-   "TestAfterAMove::test_served": true,
-   "TestAfterAMove::test_served_redraw_keeps_the_text": true,
    "TestByMissing::test_labelled": {
     "arg": "mode",
     "other": true,
@@ -10269,7 +10106,6 @@
      "served"
     ]
    },
-   "TestFilters::test_move": true,
    "TestFilters::test_options": {
     "arg": "mode",
     "other": true,
@@ -10290,7 +10126,6 @@
      "served"
     ]
    },
-   "TestLabelsAndTooltips::test_served_tooltip_label": true,
    "TestLabelsAndTooltips::test_tooltip_column_is_carried": {
     "arg": "mode",
     "other": true,
@@ -10301,12 +10136,6 @@
      "served"
     ]
    }
-  },
-  "test/test_fast_defaults.py": {
-   "TestThePatchIsOn::test_a_bokeh_that_cannot_be_imported_is_left_alone": true,
-   "TestThePatchIsOn::test_a_bokeh_without_the_methods_is_left_alone": true,
-   "TestThePatchIsOn::test_the_descriptor_is_patched_once": true,
-   "TestTheServedAppCarriesIt::test_the_app_copies_the_function_and_calls_it": true
   },
   "test/test_figure_geometry.py": {
    "TestFxFy::test_by_array": {
@@ -10439,7 +10268,6 @@
      "served"
     ]
    },
-   "TestSizeUnits::test_a_word_is_passed_on": true,
    "TestTheThreeCases::test_aspectratio_alone_shapes_the_plot_region": {
     "arg": "mode",
     "other": true,
@@ -10491,11 +10319,6 @@
     ]
    }
   },
-  "test/test_filter_exclude.py": {
-   "TestBothModesAgree::test_the_rows_after_a_move": true,
-   "TestTheServedAppLeavesAnExcludedGraphAlone::test_an_excluded_link_group_is_left_alone": true,
-   "TestTheServedAppLeavesAnExcludedGraphAlone::test_whatever_order_the_graphs_came_in": true
-  },
   "test/test_filter_exclusion_sets.py": {
    "TestAByPanelFollowsItsOwner::test_a_by_panel_follows_its_owner_across_moves": {
     "arg": "mode",
@@ -10537,7 +10360,6 @@
      "served"
     ]
    },
-   "TestTheHelpers::test_filter_applies_and_widgets_for": true,
    "TestTheOrderOfMoves::test_the_order_of_moves_does_not_matter": {
     "arg": "mode",
     "other": true,
@@ -10549,12 +10371,6 @@
     ]
    }
   },
-  "test/test_filter_widget_data.py": {
-   "TestADashboardOfKpisAlone::test_the_filter_recomputes_the_card_in_both_modes": true,
-   "TestOneWidgetWhateverTheGraphsSelect::test_a_date_variable": true,
-   "TestOneWidgetWhateverTheGraphsSelect::test_a_numeric_variable": true,
-   "TestOneWidgetWhateverTheGraphsSelect::test_a_string_variable_is_refused_by_both": true
-  },
   "test/test_filter_widget_parity.py": {
    "TestAnIntegerSliderStepsByOne::test_a_continuous_variable_still_steps_finely": {
     "arg": "server",
@@ -10565,24 +10381,7 @@
     "served": [
      true
     ]
-   },
-   "TestAnIntegerSliderStepsByOne::test_server": true,
-   "TestTheLabelReachesTheServedWidget::test_dropdown_label": true,
-   "TestTheLabelReachesTheServedWidget::test_range_label": true,
-   "TestTheLabelReachesTheServedWidget::test_slider_label": true,
-   "TestTheLabelReachesTheServedWidget::test_without_a_label_it_still_falls_back_to_the_name": true
-  },
-  "test/test_filter_widgets_ext.py": {
-   "TestDirection::test_rtl_reaches_slider_and_range_in_both_modes": true,
-   "TestMulti::test_options_are_labels_and_values_strings": true,
-   "TestMulti::test_type_multi_builds_a_multichoice_in_both_modes": true,
-   "TestTheResetButton::test_present_when_a_filter_exists_absent_otherwise": true,
-   "TestTheResetButton::test_served_reset_runs_one_move": true,
-   "TestTheServedMask::test_python_agrees_with_the_script": true
-  },
-  "test/test_fit_grid_parity.py": {
-   "TestTheServedFitUsesTheSameGrid::test_n_reaches_the_served_fit": true,
-   "TestTheServedFitUsesTheSameGrid::test_the_two_modes_draw_at_the_same_x": true
+   }
   },
   "test/test_fit_options.py": {
    "TestAtobs::test_the_layer_is_drawn_at_the_observed_x": {
@@ -10605,8 +10404,6 @@
      "served"
     ]
    },
-   "TestEstoptsPoints::test_served_move_back_clears_the_cue": true,
-   "TestEstoptsPoints::test_served_move_keeps_points": true,
    "TestFitplotCiplot::test_ciplot_rcap_draws_caps": {
     "arg": "mode",
     "other": true,
@@ -10656,11 +10453,7 @@
     "served": [
      "served"
     ]
-   },
-   "TestTheServedCopy::test_names_defined": true,
-   "TestTheServedStaleCue::test_follow_marks_a_stale_layer_and_clears_it": true,
-   "TestTheServedStaleCue::test_models_are_none_without_a_points_layer": true,
-   "TestTheServedStaleCue::test_models_give_one_caption_per_figure_and_one_status": true
+   }
   },
   "test/test_format_writer_sharing.py": {
    "TestOneWriterPerQuadruple::test_no_duplicate_models": {
@@ -10685,8 +10478,6 @@
      "served"
     ]
    },
-   "TestAMalformedImmediateRecordIsRefusedServedToo::test_a_control_character_is_not_echoed_raw": true,
-   "TestAMalformedImmediateRecordIsRefusedServedToo::test_both_modes_refuse_it_in_the_same_words": true,
    "TestARangeReadsAsARange::test_a_source_short_of_y2_is_not_a_range": {
     "arg": "mode_ns",
     "other": true,
@@ -10717,19 +10508,6 @@
      "served"
     ]
    },
-   "TestAnUnknownFilterTypeIsNamedInBothModes::test_both_modes_say_so_in_the_same_words": true,
-   "TestAnUnknownFilterTypeIsNamedInBothModes::test_markup_in_the_type_is_not_echoed_raw": true,
-   "TestAnUnknownFilterTypeIsNamedInBothModes::test_no_widget_is_served_for_it": true,
-   "TestColorCutsPutEachPointInItsLabelledBin::test_the_served_scatter_colours_the_same_bins": true,
-   "TestColorLevelsPutEachPointInItsLabelledBin::test_the_served_scatter_colours_the_same_bins": true,
-   "TestQualifierFunctionsSelectStatasRows::test_a_call_inside_the_arguments_runs_in_neither_mode": true,
-   "TestQualifierFunctionsSelectStatasRows::test_a_served_graph_draws_the_rows_inlist_keeps": true,
-   "TestQualifierFunctionsSelectStatasRows::test_an_enormous_inlist_is_refused_not_recursed": true,
-   "TestQualifierFunctionsSelectStatasRows::test_string_arguments_are_data_in_both_modes": true,
-   "TestQualifierFunctionsSelectStatasRows::test_the_served_card_counts_statas_rows": true,
-   "TestTheServedDownloadWritesCalendarDates::test_a_missing_or_absurd_date_is_empty_not_an_error": true,
-   "TestTheServedDownloadWritesCalendarDates::test_a_week_is_counted_from_the_first_of_january": true,
-   "TestTheServedDownloadWritesCalendarDates::test_each_period_is_its_first_day": true,
    "TestTooltipPrecisionFollowsTheSpread::test_a_bins_tooltip_carries_it": {
     "arg": "mode_ns",
     "other": true,
@@ -10985,14 +10763,7 @@
     ]
    }
   },
-  "test/test_graph_frames.py": {
-   "TestTheFramePage::test_a_served_move_filters_each_graph_by_its_own_frame": true,
-   "TestTheFramePage::test_a_split_plotted_variable_keeps_its_rows": true,
-   "TestTheFramePage::test_a_table_writes_each_frames_text": true,
-   "TestTheFramePage::test_the_served_app_keeps_each_frames_metadata": true
-  },
   "test/test_graph_text.py": {
-   "TestAfterAFilterMove::test_a_served_move_keeps_the_translated_column": true,
    "TestAfterAFilterMove::test_canvas_style_survives_a_move": {
     "arg": "mode",
     "other": true,
@@ -11023,10 +10794,6 @@
      "served"
     ]
    },
-   "TestControlCodesAreEscapedAtEverySink::test_expanded_text_is_escaped": true,
-   "TestControlCodesAreEscapedAtEverySink::test_notes_hold_no_control_character": true,
-   "TestControlCodesAreEscapedAtEverySink::test_the_served_app_source_holds_no_raw_control": true,
-   "TestControlCodesAreEscapedAtEverySink::test_the_served_wire_json_is_escaped": true,
    "TestEverySinkBothModes::test_by_panel_labels_and_overall_text_are_translated": {
     "arg": "mode",
     "other": true,
@@ -11097,8 +10864,6 @@
      "served"
     ]
    },
-   "TestMarkerLabels::test_no_markup_no_new_column": true,
-   "TestMarkerLabels::test_the_decision_reads_the_whole_dataset": true,
    "TestMarkerLabels::test_value_labels_are_drawn_translated": {
     "arg": "mode",
     "other": true,
@@ -11108,98 +10873,9 @@
     "served": [
      "served"
     ]
-   },
-   "TestOtherSmclDirectives::test_each_directive": true,
-   "TestTheNote::test_one_note_per_graph_and_kind_naming_no_user_text": true,
-   "TestTheServedApp::test_the_translator_travels_by_source": true
-  },
-  "test/test_help_claims_1.py": {
-   "TestAFilterMoveCountsObservations::test_a_layers_own_in": true,
-   "TestAFilterMoveCountsObservations::test_the_graphs_in": true,
-   "TestEveryFigureHasTooltips::test_served": true,
-   "TestEveryFigureHasTooltips::test_the_modes_word_them_alike": true,
-   "TestServeBlocksUntilCtrlC::test_the_launcher_waits_and_ctrl_c_stops_the_server": true,
-   "TestTheFallbackTooltipIsSafe::test_a_long_or_control_laden_name_is_named_bounded": true,
-   "TestTheFallbackTooltipIsSafe::test_no_field_holds_the_name": true,
-   "TestTheFallbackTooltipIsSafe::test_the_tooltip_is_kept_and_the_column_named": true,
-   "TestTheGraphQualifierReachesEveryLayer::test_an_if_after_the_plot_groups": true,
-   "TestTheGraphQualifierReachesEveryLayer::test_an_in_after_the_plot_groups": true,
-   "TestTooltipsBesideADataLayer::test_a_second_data_layer_names_its_own_variables": true,
-   "TestTooltipsBesideADataLayer::test_one_tooltip_bound_to_the_scatter": true,
-   "test_a_textbox_suboption_dash_lacks_is_named": true,
-   "test_an_option_on_a_plot_type_that_does_not_take_it_is_ignored": true,
-   "test_legend_garbage_is_named_in_both_modes": true
-  },
-  "test/test_help_claims_2.py": {
-   "TestAColourWrittenWithCommasIsRefusedInStata::test_a_hand_written_spec_is_noted_and_drawn_black": true,
-   "TestAStringColorvarIsDrawnAColourPerValue::test_both_modes": true,
-   "TestAStyleOptionGivenEmptyParenthesesIsReported::test_one_note_naming_it_identical_in_both_modes": true,
-   "TestAStyleOptionGivenEmptyParenthesesIsReported::test_the_figure_is_still_drawn": true,
-   "TestAnIfDropsAMissingValue::test_both_modes_leave_the_missing_row_out": true,
-   "TestAnUnknownStyleInsideAStructuredOption::test_a_known_style_is_still_honoured": true,
-   "TestAnUnknownStyleInsideAStructuredOption::test_one_note_and_twoways_default_in_both_modes": true,
-   "TestAnUnknownSubOptionWordIsNamedAndDrawnWithout::test_named_once_in_both_modes": true,
-   "TestLabelsUsedAutomatically::test_a_discrete_colorvar_legend_shows_the_labels": true,
-   "TestLabelsUsedAutomatically::test_a_filter_is_titled_by_its_variable_label_and_lists_labels": true,
-   "TestLabelsUsedAutomatically::test_a_hover_tooltip_shows_the_label": true,
-   "TestLabelsUsedAutomatically::test_an_axis_is_labelled_with_numbers": true,
-   "TestLabelsUsedAutomatically::test_axis_titles_are_the_variable_labels": true,
-   "TestLabelsUsedAutomatically::test_by_panels_are_titled_by_the_value_labels": true,
-   "TestLabelsUsedAutomatically::test_marker_labels_of_a_labelled_variable_are_its_labels": true,
-   "TestOnlyTheFiltersCount::test_the_served_download_ignores_a_brush_and_the_graphs_if": true,
-   "TestSchemeWinsOverTheme::test_both_modes_draw_the_scheme": true,
-   "TestTheCsvButton::test_it_sits_with_the_filters_in_both_modes": true,
-   "TestTheCsvCarriesEveryVariableTheDashboardUses::test_a_served_page_sends_only_what_it_draws": true,
-   "TestTheCsvCarriesEveryVariableTheDashboardUses::test_the_card_variable_is_a_column_of_the_download": true,
-   "TestTheLauncherBehindDashServe::test_it_blocks_and_opens_a_browser_by_default": true,
-   "TestTheLauncherBehindDashServe::test_no_browser_and_a_timeout": true,
-   "TestTheServedDownloadRate::test_the_bucket_with_a_clock": true,
-   "TestTheServedDownloadRate::test_the_served_app_uses_them": true,
-   "TestTitleAndSubtitle::test_both_modes": true,
-   "TestWhatTheServerRecomputes::test_a_histograms_bins_move": true,
-   "TestWhatTheServerRecomputes::test_every_computed_layer_is_recomputed": true
-  },
-  "test/test_help_claims_3.py": {
-   "TestADropdownIsTheTypeWhenNoneIsGiven::test_both_modes": true,
-   "TestAGridTooSmallForItsItemsGrowsRows::test_both_modes": true,
-   "TestAKpiCardCanBeExcluded::test_served": true,
-   "TestAKpiNameInLinkHasNoEffect::test_both_modes": true,
-   "TestAMovedFilterDropsAMissingValue::test_the_served_mask": true,
-   "TestARangeKeepsBothOfItsEnds::test_served": true,
-   "TestASelectionReachesTheLayersThatDrawTheGroupsRows::test_a_marker_layer_draws_the_group_source": true,
-   "TestASelectionReachesTheLayersThatDrawTheGroupsRows::test_any_other_layer_draws_from_its_own": true,
-   "TestASelectionReachesTheLayersThatDrawTheGroupsRows::test_connected_draws_its_line_from_its_own": true,
-   "TestASelectionReachesTheLayersThatDrawTheGroupsRows::test_two_range_layers_draw_it_in_both_modes": true,
-   "TestAdversarialFilterText::test_injection_a_label_cannot_exclude_a_graph": true,
-   "TestAnApostropheInALabelLeavesExcludeAlone::test_served": true,
-   "TestAnExcludedMemberOfALinkGroupIsFilteredWithIt::test_served": true,
-   "TestAnExclusionHoldsAgainstEveryMove::test_served": true,
-   "TestAnExplicitGridDrawsTheCellsItsItemsReach::test_both_modes": true,
-   "TestAnItemThePlacementDoesNotNameTakesAFreeCell::test_both_modes": true,
-   "TestBothModesShowTheLabelAsWritten::test_the_widget_titles": true,
-   "TestItemsFillTheGridInRegistryOrder::test_both_modes": true,
-   "TestLayoutBsGivesEachItemItsOwnToolbar::test_a_by_graph_s_panels_have_theirs_above_them": true,
-   "TestLayoutBsGivesEachItemItsOwnToolbar::test_a_graph_s_toolbar_is_beside_it": true,
-   "TestOneToolbarPerGrid::test_above_the_grid": true,
-   "TestOneToolbarPerGrid::test_each_tool_is_every_figure_s": true,
-   "TestOneToolbarPerGrid::test_the_image_holds_only_the_grid": true,
-   "TestResetAndHover::test_every_figure_has_a_hover_button": true,
-   "TestResetAndHover::test_reset_clears_the_selection_too": true,
-   "TestTabTitles::test_both_modes": true,
-   "TestTabsPastTheLimit::test_both_modes": true,
-   "TestTheAutomaticGridIsOneRuleInBothModes::test_the_app_carries_the_rule_verbatim": true,
-   "TestTheAutomaticGridIsOneRuleInBothModes::test_the_same_grid": true,
-   "TestTheCopiedParserBringsItsHelpers::test_the_app_carries_them": true
+   }
   },
   "test/test_help_claims_4.py": {
-   "TestAFitLineOnAFilterMove::test_the_served_app_draws_it_again_from_the_kept_rows": true,
-   "TestAFractionalPercentileOfTenThousandRows::test_the_served_app_after_each_filter_type": true,
-   "TestAFractionalPercentileOfTenThousandRows::test_the_served_app_opens_on_statas_values": true,
-   "TestAHandEditedStatistic::test_a_huge_digit_run_is_cheap_in_both_modes": true,
-   "TestAHandEditedStatistic::test_other_digits_are_no_percentile_in_either_mode": true,
-   "TestAPercentileOfADateIsADate::test_the_served_app_shows_the_dates_stata_computes": true,
-   "TestAStringVariablesCountAndDistinctCount::test_the_served_app": true,
-   "TestAnyGraphCanBeBrushed::test_the_served_app": true,
    "TestEveryStatisticIsStatas::test_every_card": {
     "arg": "mode",
     "other": true,
@@ -11215,101 +10891,9 @@
      true,
      false
     ]
-   },
-   "TestExcludeLeavesTheCardAlone::test_the_served_app": true,
-   "TestOneRecomputationAtATime::test_the_launcher_asks_for_one_process": true,
-   "TestStataPercentileRule::test_the_served_app_carries_the_same_rule": true,
-   "TestTheCardLayout::test_the_served_app": true,
-   "TestTheLauncherOpensABrowserOnlyWhenAsked::test_show_and_timeout": true,
-   "TestTheLauncherServes::test_a_client_that_sends_no_origin_is_admitted": true,
-   "TestTheLauncherServes::test_a_refused_session_gets_the_refusal_page": true,
-   "TestTheLauncherServes::test_the_page_has_a_mobile_viewport": true,
-   "TestTheModesDifferHere::test_a_brush_dims_unselected_points_alike_when_served": true,
-   "TestTheModesDifferHere::test_a_date_is_a_date_in_both_modes": true,
-   "TestTheModesDifferHere::test_the_saved_slider_recomputes_when_released": true,
-   "TestTheOutputPathRule::test_building_a_server_app_still_needs_a_py": true,
-   "TestTheOutputPathRule::test_the_launch_route_never_overwrites_a_file_that_is_not_py": true,
-   "TestTheOutputPathRule::test_the_launch_route_takes_a_fresh_stata_tempfile": true,
-   "TestTheOutputPathRule::test_the_launch_route_takes_a_py": true,
-   "TestTheOutputPathRule::test_the_other_checks_hold_on_the_launch_route": true,
-   "TestTheRealHandoffServes::test_it_serves_and_stops": true,
-   "TestTheServedAppRedrawsFromTheFilteredRows::test_after_a_filter_move": true,
-   "TestTheUpdateModes::test_the_served_app": true,
-   "TestUnderBokehServe::test_the_session_limits_do_not_hold": true,
-   "TestUnderBokehServe::test_there_is_no_health_route": true
-  },
-  "test/test_help_claims_5.py": {
-   "TestADateVariablesLabels::test_a_missing_date_is_a_dot_in_both_modes": true,
-   "TestADateVariablesLabels::test_a_value_label_on_it_is_read_as_twoway_reads_it": true,
-   "TestADateVariablesLabels::test_are_its_dates_in_both_modes": true,
-   "TestADateVariablesLabels::test_mlabformat_is_named_and_the_dates_kept_in_both_modes": true,
-   "TestAFacetedGraphInALinkGroup::test_a_layer_with_a_source_of_its_own_does_not": true,
-   "TestAFacetedGraphInALinkGroup::test_the_markers_follow_the_selection_in_both_modes": true,
-   "TestAPairedCoordinateObservationWithAMissingPoint::test_in_both_modes": true,
-   "TestAdversarialLabelPlacement::test_a_gap_in_another_spelling_is_not_a_gap": true,
-   "TestAdversarialLabelPlacement::test_a_megabyte_value_is_judged_at_once": true,
-   "TestAdversarialLabelPlacement::test_a_position_in_another_spelling_is_not_a_position": true,
-   "TestEachEndOfARangeIsLabelledOnItsOwn::test_in_both_modes": true,
-   "TestEachEndOfARangeIsLabelledOnItsOwn::test_the_other_range_types_draw_alike_in_both_modes": true,
-   "TestServingBlocksUntilInterrupted::test_the_launch_waits_and_ctrl_c_stops_it": true,
-   "TestTheClockPositionPlacesTheLabelAsTwowayDoes::test_a_position_twoway_does_not_recognise_is_drawn_at_twelve": true,
-   "TestTheClockPositionPlacesTheLabelAsTwowayDoes::test_an_immediate_label_takes_its_own_clock_position": true,
-   "TestTheClockPositionPlacesTheLabelAsTwowayDoes::test_every_label_of_a_two_ended_type_is_placed_alike": true,
-   "TestTheClockPositionPlacesTheLabelAsTwowayDoes::test_mlabgap_is_in_statas_units": true,
-   "TestTheClockPositionPlacesTheLabelAsTwowayDoes::test_mlabgap_widens_the_gap_along_the_clock_direction": true,
-   "TestTheClockPositionPlacesTheLabelAsTwowayDoes::test_the_default_is_three_oclock": true,
-   "TestTheClockPositionPlacesTheLabelAsTwowayDoes::test_the_label_is_anchored_where_twoway_anchors_it": true,
-   "TestTheOtherLabelOptions::test_mlabcolor_colours_the_text": true,
-   "TestTheOtherLabelOptions::test_mlabformat_of_the_helps_example": true,
-   "TestTheOtherLabelOptions::test_mlabsize_takes_a_keyword_or_a_number": true,
-   "TestThePanelArrangement::test_both_modes": true,
-   "TestThePanelTitles::test_a_date_is_titled_alike_in_both_modes": true,
-   "TestThePanelTitles::test_a_display_format_plays_no_part": true,
-   "TestThePanelTitles::test_a_fraction_is_written_without_its_leading_zero": true,
-   "TestThePanelTitles::test_a_string_is_its_own_title": true,
-   "TestThePanelTitles::test_an_unlabelled_value_is_written_as_stata_writes_it": true,
-   "TestThePanelTitles::test_the_graphs_title_leads_each_panels": true,
-   "TestThePanelTitles::test_the_helps_composite_example": true,
-   "TestThePanelTitles::test_value_labels_are_used_whatever_the_display_format": true,
-   "TestTheSizeTheNoteGives::test_a_served_app_takes_up_to_about_twice_that": true,
-   "TestTheSubOptionSplitterReadsStataQuotes::test_in_both_modes": true,
-   "TestTheSubOptionsDashDoesNotImplement::test_a_served_build_names_them_when_the_app_is_built": true,
-   "TestTheSubOptionsDashDoesNotImplement::test_named_and_ignored": true,
-   "TestTheTotalAndMissingPanels::test_the_total_panel_is_one_more_than_the_group_limit": true,
-   "TestTheTotalAndMissingPanels::test_total_with_missing_is_every_observation": true,
-   "TestTheTotalAndMissingPanels::test_total_without_missing_is_the_groups_together": true
+   }
   },
   "test/test_help_claims_6.py": {
-   "TestAPweightIsTheAweightFitWithARobustBand::test_the_band_is_twoways": true,
-   "TestBaseOnTheBarPlots::test_the_base_is_drawn_and_defaults_to_zero": true,
-   "TestDroplineBase::test_the_default_is_zero": true,
-   "TestDroplineBase::test_the_drops_start_at_base": true,
-   "TestFpfitReportsTheSmoothingOptions::test_each_is_named_as_ignored": true,
-   "TestFpfitReportsTheSmoothingOptions::test_the_curve_is_the_plain_curve": true,
-   "TestFpfitciStdp::test_the_band_is_the_default_band": true,
-   "TestHistogramEdges::test_a_constant_variable_is_one_bar": true,
-   "TestHistogramEdges::test_start_does_not_move_discrete_bars": true,
-   "TestInertWeights::test_a_zero_weight_drops_its_row_on_lfit": true,
-   "TestInertWeights::test_the_curve_is_the_unweighted_curve": true,
-   "TestKdensityRangeAndWidth::test_a_high_then_low_range_is_the_same_span": true,
-   "TestKdensityRangeAndWidth::test_the_default_span_is_the_plots_sample": true,
-   "TestKdensityRangeAndWidth::test_width_is_the_bandwidth": true,
-   "TestLowessEdges::test_bwidth_one_is_drawn_as_point_eight": true,
-   "TestLowessEdges::test_logit_clamps_only_past_one_in_ten_thousand": true,
-   "TestLpolyAtEveryDegree::test_degree_three_as_drawn": true,
-   "TestLpolyGrid::test_a_bandwidth_too_narrow_for_any_window_draws_nothing": true,
-   "TestLpolyGrid::test_a_by_panel_keeps_the_fifty_point_grid": true,
-   "TestLpolyGrid::test_a_missing_grid_point_is_skipped_and_the_line_joins": true,
-   "TestLpolyGrid::test_an_if_keeps_the_fifty_point_grid": true,
-   "TestLpolyGrid::test_n_above_the_rows_is_capped_at_them": true,
-   "TestLpolyciBand::test_the_line_and_band_are_statas": true,
-   "TestOptionsTwowayIgnoresAreIgnored::test_n_changes_nothing": true,
-   "TestRangeOnTheFits::test_function_draws_a_high_then_low_range_as_low_then_high": true,
-   "TestRangeOnTheFits::test_lfit_is_drawn_over_the_range_given": true,
-   "TestRangeOnTheFits::test_n_counts_the_points_over_the_range": true,
-   "TestRangeOnTheFits::test_qfit_is_drawn_over_the_range_given": true,
-   "TestRangeOnTheFits::test_the_band_is_drawn_over_the_range_given": true,
-   "TestRangeOnTheFits::test_the_two_numbers_may_come_in_either_order": true,
    "TestTheSessionLevel::test_c_level_is_the_default_level": {
     "arg": "mode",
     "other": true,
@@ -11322,17 +10906,6 @@
    }
   },
   "test/test_help_claims_7.py": {
-   "TestAStringColorvar::test_a_repeated_value_is_one_level": true,
-   "TestAStringColorvar::test_one_colour_per_value": true,
-   "TestAdversarialLegendAxesRegions::test_a_direction_word_in_any_spelling_is_not_a_placement": true,
-   "TestAdversarialLegendAxesRegions::test_a_hostile_colour_is_refused_not_passed_through": true,
-   "TestAdversarialLegendAxesRegions::test_a_huge_increment_on_a_second_axis_or_a_tick_is_bounded": true,
-   "TestAdversarialLegendAxesRegions::test_a_hundred_thousand_character_colour_is_named_quickly": true,
-   "TestAdversarialLegendAxesRegions::test_a_ten_thousand_word_legend_is_read_in_bounded_time": true,
-   "TestAdversarialLegendAxesRegions::test_axis_label_text_is_data_never_code": true,
-   "TestAdversarialLegendAxesRegions::test_label_text_is_a_label_and_never_read": true,
-   "TestAdversarialLegendAxesRegions::test_quotes_that_are_not_a_pair_are_not_stripped": true,
-   "TestAdversarialLegendAxesRegions::test_tick_positions_are_numbers_only": true,
    "TestAlphaOptions::test_malpha_is_the_markers_opacity": {
     "arg": "mode",
     "other": true,
@@ -11975,9 +11548,6 @@
      "served"
     ]
    },
-   "TestAnUnsupportedOptionIsInertWhenServed::test_graph_level": true,
-   "TestAnUnsupportedOptionIsInertWhenServed::test_plot_level": true,
-   "TestAnUnsupportedOptionIsInertWhenServed::test_the_fingerprint_sees_a_live_option": true,
    "TestDashDrawsBokehsMinorTicks::test_the_default_axis_has_minor_ticks": {
     "arg": "mode",
     "other": true,
@@ -12219,29 +11789,7 @@
     ]
    }
   },
-  "test/test_help_claims_9.py": {
-   "TestRecastHorizontalDifference::test_dash_draws_the_transpose": true
-  },
-  "test/test_helper_source_cache.py": {
-   "TestABuildWritesTheSameApp::test_a_reloaded_renderer_writes_its_new_text": true,
-   "TestABuildWritesTheSameApp::test_cold_warm_and_uncached_builds_agree": true,
-   "TestItIsReadAgainWhenItCouldDiffer::test_a_replaced_function_is_read_anew": true,
-   "TestItIsReadAgainWhenItCouldDiffer::test_an_edited_file_is_read_again_for_the_same_object": true,
-   "TestItIsReadOnce::test_a_second_read_does_not_ask_inspect": true,
-   "TestItIsReadOnce::test_a_warm_build_reads_nothing": true,
-   "TestTheConstantScan::test_a_built_app": true,
-   "TestTheConstantScan::test_it_is_the_joined_scan": true,
-   "TestTheCopiedLines::test_a_text_read_anew_is_dedented_anew": true,
-   "TestTheKernelsSlice::test_it_is_the_assignment": true,
-   "TestTheLiteralText::test_a_value_is_checked_once": true,
-   "TestTheLiteralText::test_the_answer": true,
-   "TestTheSplitIsKeptWithItsText::test_a_text_read_anew_is_split_anew": true,
-   "TestTheSplitIsKeptWithItsText::test_the_lines_are_the_texts_and_split_once": true,
-   "TestTheTextIsInspects::test_an_object_with_no_source_file_raises_as_inspect_does": true
-  },
   "test/test_histogram_bin_axis.py": {
-   "TestAfterAMove::test_served_refit": true,
-   "TestTheGridAfterAMove::test_saved_is_served": true,
    "TestTheTickInput::test_hull_keeps_the_edges": {
     "arg": "mode",
     "other": true,
@@ -12252,10 +11800,6 @@
      "served"
     ]
    }
-  },
-  "test/test_histogram_edge_rule.py": {
-   "TestBothModes::test_the_served_app_draws_the_same_2246_bars": true,
-   "TestNlsw88AndCensusRegressions::test_a_missing_value_row_is_dropped_before_counting": true
   },
   "test/test_histogram_scheme_style.py": {
    "TestTheSchemesHistogramStyle::test_the_line_width_is_the_schemes": {
@@ -12362,8 +11906,6 @@
    }
   },
   "test/test_horizontal_moves.py": {
-   "TestAfterASavedMove::test_turned_bars_keep_their_ends_on_the_axis": true,
-   "TestAfterAServedMove::test_a_turned_layer_stays_turned": true,
    "TestAfterAServedMove::test_the_tooltip_survives_a_move": {
     "arg": "mode",
     "other": true,
@@ -12455,14 +11997,7 @@
     "served": [
      "served"
     ]
-   },
-   "TestNoByteLimit::test_the_served_app_counts_it_whatever_the_graph": true,
-   "TestRowsWithAMissingHoverValueAreKept::test_served": true,
-   "TestTheServedApp::test_the_app_defines_and_calls_the_note": true
-  },
-  "test/test_image_panel.py": {
-   "TestNoImage::test_spec_and_page_unchanged": true,
-   "TestTheServedApp::test_same_div": true
+   }
   },
   "test/test_immediate_dashboards.py": {
    "TestADashboardOfImmediateGraphsAloneIsDrawn::test_a_qualifier_is_ignored_as_twoway_ignores_it": {
@@ -12626,18 +12161,7 @@
     ]
    }
   },
-  "test/test_immediate_scheme.py": {
-   "TestAnIncludeNoteIsPrintedOncePerBuild::test_the_served_builder_notes_each_include_once": true
-  },
-  "test/test_immediate_values.py": {
-   "TestBothModesDrawTheSame::test_a_scatteri_label_reaches_the_served_page_as_text": true,
-   "TestBothModesDrawTheSame::test_pcarrowi_with_an_odd_clock_position": true,
-   "TestBothModesDrawTheSame::test_pci_with_labels_clocks_and_a_missing_coordinate": true,
-   "TestBothModesDrawTheSame::test_scatteri_with_labels_clocks_and_a_missing_point": true
-  },
   "test/test_intensity_blend.py": {
-   "TestAfterAFilterMove::test_the_served_app_redraws_the_same_colours": true,
-   "TestBothModesShareTheCode::test_the_served_mapper_has_the_reader": true,
    "TestBrushedFillsKeepTheBlend::test_the_nonselection_copy_has_the_drawn_colour": {
     "arg": "mode",
     "other": true,
@@ -12857,12 +12381,7 @@
     ]
    }
   },
-  "test/test_jitter.py": {
-   "TestEverySeedSiteReadsBothSpellings::test_the_served_app_reads_jitterseed": true
-  },
   "test/test_join_order.py": {
-   "TestAFilterMoveKeepsTheJoinOrder::test_served_app": true,
-   "TestBothModesJoinAsTwowayDoes::test_saved_and_served_match_twoway": true,
    "TestByPanelsJoinInDataOrder::test_by": {
     "arg": "mode",
     "other": true,
@@ -12912,30 +12431,7 @@
     "served": [
      "served"
     ]
-   },
-   "TestTakingTheSortColumnsOut::test_labels_and_formats_lose_the_column": true,
-   "TestTheSortColumnsNeverReachTheUser::test_not_among_a_filters_choices": true,
-   "TestTheSortColumnsNeverReachTheUser::test_not_in_a_note_or_axis": true,
-   "TestTheSortColumnsNeverReachTheUser::test_not_in_a_tooltip": true,
-   "TestTheSortColumnsNeverReachTheUser::test_not_in_the_served_document_at_all": true
-  },
-  "test/test_js_fit_refit.py": {
-   "TestADateFitRefits::test_td_x_round_trips": true,
-   "TestTheExactFitIsMarked::test_a_move_the_rule_of_thumb_survives_marks_nothing": true,
-   "TestTheSavedCiRefits::test_saved_equals_served": true,
-   "TestTheSavedFpRefits::test_saved_equals_served": true,
-   "TestTheSavedLpolyRefits::test_saved_equals_served": true,
-   "TestTheSavedLpolyciRefits::test_saved_equals_served": true,
-   "TestTheSavedMbandRefits::test_a_date_x": true,
-   "TestTheSavedMbandRefits::test_saved_equals_served": true,
-   "TestTheSavedPageRefits::test_saved_equals_served": true
-  },
-  "test/test_js_runner.py": {
-   "TestMaskParity::test_a_dropdown_on_a_small_number_agrees_since_x1": true,
-   "TestMaskParity::test_a_missing_value_fails_every_range_in_both_twins": true,
-   "TestMaskParity::test_a_numeric_range_and_a_slider_agree_in_both_twins": true,
-   "TestMaskParity::test_a_string_dropdown_on_exact_text_agrees": true,
-   "TestMaskParity::test_a_widget_at_its_full_extent_restricts_nothing_in_both_twins": true
+   }
   },
   "test/test_kernel_flags.py": {
    "TestBothModesDrawTheNamedKernel::test_no_two_kernels_draw_the_same_curve": {
@@ -12947,33 +12443,7 @@
     "served": [
      true
     ]
-   },
-   "TestBothModesDrawTheNamedKernel::test_the_served_curve_is_the_standalone_curve": true
-  },
-  "test/test_keyword_names.py": {
-   "TestAKpiIsOneCard::test_a_by_graph_named_like_the_mode_does_not_split_it": true,
-   "TestAKpiIsOneCard::test_an_update_naming_a_by_graph_is_still_one_card": true,
-   "TestAKpiIsOneCard::test_over_a_linked_by_graph_the_card_shows_its_value": true,
-   "TestAPlacementNamingABsGraph::test_it_is_drawn_as_placed_in_both_modes": true,
-   "TestExcludeAByGraph::test_the_served_filter_leaves_its_panels_alone": true,
-   "TestLinkAll::test_a_graph_named_all_is_refused_in_both_modes": true,
-   "TestLinkAll::test_all_links_every_graph_in_both_modes": true,
-   "TestLinkAll::test_names_link_those_graphs_only": true,
-   "TestLinkAll::test_one_rule_reads_it": true
-  },
-  "test/test_kpi_format.py": {
-   "TestAfterABrush::test_the_brushed_card_is_formatted_in_both_modes": true,
-   "TestAfterAMove::test_a_move_that_removes_rows_recomputes_and_formats": true,
-   "TestAfterAMove::test_every_kpi_row_after_a_filter_move_served": true,
-   "TestFirstPaint::test_every_kpi_row_of_the_fixture_served": true,
-   "TestMissing::test_a_missing_statistic_is_a_dot_everywhere": true,
-   "TestRefusedOnACard::test_a_hand_edited_x_format_falls_back_with_one_note": true
-  },
-  "test/test_kpi_security.py": {
-   "TestAKpiFormatCannotBuildAHugeCard::test_an_ordinary_format_is_still_applied": true,
-   "TestAKpiFormatCannotBuildAHugeCard::test_both_modes_before_and_after_a_filter_moves": true,
-   "TestKpiTextIsNeverMarkupOrMaths::test_a_hostile_name_stays_inside_its_attribute": true,
-   "TestKpiTextIsNeverMarkupOrMaths::test_the_served_card_before_and_after_a_filter_moves": true
+   }
   },
   "test/test_kpi_weights.py": {
    "TestTheCardsRender::test_a_brush_keeps_the_weights": {
@@ -12995,11 +12465,9 @@
     "served": [
      "served"
     ]
-   },
-   "TestTheCardsRender::test_served_card_text_is_statas": true
+   }
   },
   "test/test_label_key_chrome.py": {
-   "TestAfterAFilterMove::test_the_served_label_and_key_keep_their_style": true,
    "TestEveryLabelledTypeTakesItsLayersColour::test_the_second_layer": {
     "arg": "mode",
     "other": true,
@@ -13106,7 +12574,6 @@
      false
     ]
    },
-   "TestInventory::test_both_modes_reach_the_same_sinks": true,
    "TestInventory::test_every_carrier_is_a_classified_sink": {
     "arg": "mode",
     "other": true,
@@ -13127,9 +12594,6 @@
      "served"
     ]
    },
-   "TestMultiChoiceLabels::test_multichoice_labels_are_text": true,
-   "TestPages::test_the_served_title_is_the_raw_text": true,
-   "TestServedSource::test_user_text_is_only_ever_inside_a_string_literal": true,
    "TestSliderTitles::test_it_holds_no_tex_and_shows_the_text": {
     "arg": "mode",
     "other": true,
@@ -13280,35 +12744,6 @@
      "served"
     ]
    }
-  },
-  "test/test_layer_reports.py": {
-   "TestAByPanelIsAnsweredAsTwowayAnswersIt::test_a_panel_of_one_observation": true,
-   "TestAByPanelIsAnsweredAsTwowayAnswersIt::test_a_panel_of_two_observations_is_drawn": true,
-   "TestAByPanelIsAnsweredAsTwowayAnswersIt::test_a_panel_the_plot_draws_nothing_in": true,
-   "TestAByPanelIsAnsweredAsTwowayAnswersIt::test_a_weight_not_above_zero_leaves_the_row_out": true,
-   "TestAByPanelIsAnsweredAsTwowayAnswersIt::test_every_panel_left_out_draws_one_empty_panel_and_says_so": true,
-   "TestAByPanelIsAnsweredAsTwowayAnswersIt::test_the_first_plot_that_cannot_draw_decides": true,
-   "TestAByTotalPanelIsAnsweredAsTwowayAnswersIt::test_a_one_observation_total_panel_is_left_out": true,
-   "TestAByTotalPanelIsAnsweredAsTwowayAnswersIt::test_the_total_panel_is_drawn_when_every_group_is_left_out": true,
-   "TestAByTotalPanelIsAnsweredAsTwowayAnswersIt::test_the_total_panel_leaves_out_rows_whose_by_value_is_missing": true,
-   "TestAFitOnTwoObservationsIsDrawnAsTwowayDraws::test_lfitci_on_three_values_is_unchanged": true,
-   "TestAFitOnTwoObservationsIsDrawnAsTwowayDraws::test_one_observation_keeps_twoways_note": true,
-   "TestAFitOnTwoObservationsIsDrawnAsTwowayDraws::test_qfit_reads_n3_as_its_default": true,
-   "TestAFitOnTwoObservationsIsDrawnAsTwowayDraws::test_three_observations_on_two_values": true,
-   "TestAFitOnTwoObservationsIsDrawnAsTwowayDraws::test_two_observations": true,
-   "TestAFitOnTwoObservationsIsDrawnAsTwowayDraws::test_two_values_whose_sum_is_small_fit_the_line": true,
-   "TestAFitOnTwoObservationsIsDrawnAsTwowayDraws::test_which_term_regress_omits": true,
-   "TestAFitWithNothingToFitGivesTwowaysNote::test_a_layer_its_own_if_empties": true,
-   "TestAFitWithNothingToFitGivesTwowaysNote::test_one_observation": true,
-   "TestAFitWithNothingToFitGivesTwowaysNote::test_served_no_observations": true,
-   "TestARangeLayerWithNoSecondY::test_both_modes_word_it_the_same": true,
-   "TestARangeLayerWithNoSecondY::test_the_served_app_names_the_missing_variable": true,
-   "TestASmootherTwowayDrawsInSilenceIsSilent::test_a_constant_x_is_its_one_cross_median": true,
-   "TestASmootherTwowayDrawsInSilenceIsSilent::test_lpoly_whose_smooth_is_missing_everywhere": true,
-   "TestASmootherTwowayDrawsInSilenceIsSilent::test_one_observation": true,
-   "TestASmootherTwowayDrawsInSilenceIsSilent::test_two_or_three_observations": true,
-   "TestAnEmptyDatasetKeepsItsVariables::test_the_served_frame_has_the_variables_as_columns": true,
-   "TestAnEmptyDatasetKeepsItsVariables::test_the_served_scatter_is_silent": true
   },
   "test/test_legend_box.py": {
    "TestBexpandNamed::test_legend": {
@@ -14573,7 +14008,6 @@
      "served"
     ]
    },
-   "TestKeyPainter::test_stale_follow_finds_a_painted_item": true,
    "TestKeyShapes::test_arrow_head": {
     "arg": "mode",
     "other": true,
@@ -14918,7 +14352,6 @@
    }
   },
   "test/test_legend_order.py": {
-   "TestBothModes::test_the_page_and_the_app_agree": true,
    "TestKeysAreNumberedByPlot::test_a_ci_layer_is_two_keys": {
     "arg": "mode",
     "other": true,
@@ -15038,8 +14471,7 @@
     "served": [
      "served"
     ]
-   },
-   "TestTheServedCopy::test_the_names_are_copied": true
+   }
   },
   "test/test_legend_place.py": {
    "TestAllDrawNodraw::test_all_keeps_both_texts": {
@@ -15241,8 +14673,7 @@
     "served": [
      "served"
     ]
-   },
-   "test_cols_inside_by": true
+   }
   },
   "test/test_legend_place_browser.py": {
    "TestHoleInChrome::test_before_and_after": {
@@ -16077,8 +15508,7 @@
     "served": [
      "served"
     ]
-   },
-   "TestNamedPatterns::test_the_pen_width_is_not_the_unit": true
+   }
   },
   "test/test_line_width_edges.py": {
    "TestDrawn::test_tick_and_grid_defaults": {
@@ -16121,7 +15551,6 @@
      "served"
     ]
    },
-   "TestAfterAFilterMove::test_served_widths_survive_a_move": true,
    "TestAnUnknownNameKeepsTheSchemeDefault::test_economist_abc_is_the_schemes_width": {
     "arg": "mode",
     "other": true,
@@ -16233,15 +15662,6 @@
     ]
    }
   },
-  "test/test_link_groups_brush.py": {
-   "TestBinRows::test_served_cb_maps_bins_to_rows": true,
-   "TestBrushFilter::test_nonselection_alpha_is_zero_under_filter_both_modes": true,
-   "TestBrushFilter::test_served_cb_recomputes_every_card": true,
-   "TestBrushFilter::test_the_served_table_view_follows_a_brush": true,
-   "TestIntersection::test_the_served_app_agrees": true,
-   "TestLinkGroups::test_flat_names_are_the_union": true,
-   "TestLinkGroups::test_two_groups_two_sources_served": true
-  },
   "test/test_locale.py": {
    "TestDpComma::test_axis_ticks_both_modes": {
     "arg": "mode",
@@ -16315,7 +15735,6 @@
    }
   },
   "test/test_lpoly_degree.py": {
-   "TestBothModes::test_degree_five": true,
    "TestBothModes::test_lpolyci_degree_five_is_lpolys": {
     "arg": "mode",
     "other": true,
@@ -16357,8 +15776,7 @@
     "served": [
      "served"
     ]
-   },
-   "TestTheServedAppCarriesTheRule::test_the_app_defines_the_new_helpers_and_constants": true
+   }
   },
   "test/test_lpolyci_band.py": {
    "TestFewObservations::test_bwidth_1000_draws_statas_smooth_and_no_band": {
@@ -16371,7 +15789,6 @@
      "served"
     ]
    },
-   "TestHostileValues::test_a_bad_spec_value_is_noted_once_across_moves": true,
    "TestHostileValues::test_hostile_spec_values": {
     "arg": "mode",
     "other": true,
@@ -16392,8 +15809,6 @@
      "served"
     ]
    },
-   "TestServedRefit::test_a_move_to_foreign_redraws_statas_band": true,
-   "TestSources::test_a_served_refit_that_empties_a_panel_warns_nothing": true,
    "TestSources::test_the_band_joins_across_a_missing_ci": {
     "arg": "mode",
     "other": true,
@@ -16443,8 +15858,7 @@
     "served": [
      "served"
     ]
-   },
-   "TestTheServedAppCarriesTheBandHelpers::test_names_defined": true
+   }
   },
   "test/test_margin_overflow.py": {
    "TestBothModes::test_left_border": {
@@ -16649,32 +16063,6 @@
      "served"
     ]
    }
-  },
-  "test/test_marker_label_parity.py": {
-   "TestAdversarialMarkerLabels::test_markup_in_a_value_label_is_carried_as_text": true,
-   "test_a_hand_written_second_name_is_as_silent_as_twoway": true,
-   "test_a_label_variable_named_x_or_y_does_not_move_the_labels": true,
-   "test_a_missing_label_variable_is_named_on_the_new_types": true,
-   "test_a_missing_numeric_label_is_a_dot": true,
-   "test_a_missing_value_labelled_value_is_a_dot": true,
-   "test_a_paired_coordinate_label_goes_with_its_observation": true,
-   "test_a_per_plot_qualifier_labels_only_the_qualified_ends": true,
-   "test_a_served_filter_keeps_the_label_column": true,
-   "test_a_value_labelled_variable_draws_its_labels": true,
-   "test_an_out_of_range_angle_on_an_arrow_is_reported_and_drawn_flat": true,
-   "test_an_unlabelled_value_is_its_number_whatever_the_format": true,
-   "test_each_end_is_labelled_exactly_once": true,
-   "test_each_end_of_a_range_is_labelled_on_its_own": true,
-   "test_jsonio_keys_the_labels_by_variable": true,
-   "test_labels_are_drawn_where_twoway_draws_them": true,
-   "test_mlabformat_does_not_touch_a_value_label": true,
-   "test_mlabformat_writes_a_missing_value_as_a_dot": true,
-   "test_no_label_on_any_type_twoway_leaves_unlabelled": true,
-   "test_the_label_options_reach_every_label": true,
-   "test_the_line_options_leave_every_marker_alone": true,
-   "test_the_lines_still_take_the_line_options": true,
-   "test_the_partition_covers_every_plot_type_once": true,
-   "test_the_second_point_carries_no_label": true
   },
   "test/test_mband_missing.py": {
    "TestAgainstTwoway::test_vertices": {
@@ -17083,7 +16471,6 @@
    }
   },
   "test/test_mlabvposition.py": {
-   "TestAfterAFilterMove::test_served_moves": true,
    "TestEveryLabellingType::test_a_variable_named_like_a_derived_column": {
     "arg": "mode",
     "other": true,
@@ -17124,7 +16511,6 @@
      "served"
     ]
    },
-   "TestTheImmediateTypes::test_scatteri_ignores_it": true,
    "TestTheSavedAndServedPages::test_case": {
     "arg": "mode",
     "other": true,
@@ -17134,33 +16520,9 @@
     "served": [
      "served"
     ]
-   },
-   "TestTheServedCopy::test_the_app_defines_the_names": true
+   }
   },
   "test/test_mode_parity.py": {
-   "TestABrushAfterAMoveAgrees::test_saved_js_agrees_with_served": true,
-   "TestAColourKeyCountsTheKeptRowsMissingXOrY::test_the_oracle_is_twoways_key": true,
-   "TestAColourKeyCountsTheKeptRowsMissingXOrY::test_the_saved_scripts_key_is_the_kept_rows": true,
-   "TestAColourKeyCountsTheKeptRowsMissingXOrY::test_the_served_key_is_the_kept_rows": true,
-   "TestAFilterMoveAgrees::test_same_arrowheads_after_the_move": true,
-   "TestAFilterMoveAgrees::test_same_axes_after_the_move": true,
-   "TestAFilterMoveAgrees::test_same_chrome_after_the_move": true,
-   "TestAFilterMoveAgrees::test_same_extra_ranges_after_the_move": true,
-   "TestAFilterMoveAgrees::test_same_glyphs_after_the_move": true,
-   "TestAFilterMoveAgrees::test_same_labels_after_the_move": true,
-   "TestAFilterMoveAgrees::test_saved_js_agrees_with_served_after_the_move": true,
-   "TestAFilterMoveAgrees::test_the_move_changed_something": true,
-   "TestALayersOwnQualifierAfterAMove::test_the_move_changes_what_the_layer_draws": true,
-   "TestALayersOwnQualifierAfterAMove::test_the_served_app": true,
-   "TestAMissingDropdownMoveAgrees::test_same_glyphs_after_the_move": true,
-   "TestAMissingDropdownMoveAgrees::test_the_move_changed_something": true,
-   "TestASequenceOfMovesAgrees::test_each_move_changed_something": true,
-   "TestASequenceOfMovesAgrees::test_same_figures_after_each_move": true,
-   "TestASequenceOfMovesAgrees::test_saved_js_agrees_with_served_after_each_move": true,
-   "TestAggregateLayersStartFromTheSameNumbers::test_an_explicit_bin_option_agrees_too": true,
-   "TestAggregateLayersStartFromTheSameNumbers::test_histogram_bin_count_agrees": true,
-   "TestAnAliasIsNotAPlotType::test_the_same_note_and_nothing_drawn": true,
-   "TestByPanelsShareInBothModes::test_the_sharing_partition_agrees": true,
    "TestHoverReachesEveryLayerOrIsReported::test_a_hostile_absent_hover_name_is_shown_bounded": {
     "arg": "mode",
     "other": true,
@@ -17221,7 +16583,6 @@
      "served"
     ]
    },
-   "TestHoverReachesEveryLayerOrIsReported::test_a_second_layer_of_other_variables_has_the_same_tooltip": true,
    "TestHoverReachesEveryLayerOrIsReported::test_by_panels_name_a_missing_variable_once": {
     "arg": "mode",
     "other": true,
@@ -17282,22 +16643,6 @@
      "served"
     ]
    },
-   "TestHoverReachesEveryLayerOrIsReported::test_the_tooltip_follows_a_served_filter_move": true,
-   "TestRangeLayersInALinkGroup::test_rspike_and_rconnected_draw_the_groups_source_in_both_modes": true,
-   "TestTheBsCellsCarryOneSetOfClasses::test_each_bs_entry": true,
-   "TestTheBsGridBelow992Agrees::test_same_cells_at_the_narrow_width": true,
-   "TestTheByColourKeyAfterAMove::test_the_key_follows_the_first_panel": true,
-   "TestTheColourKeyTicksAfterAMove::test_the_key_is_ticked_over_the_kept_rows": true,
-   "TestTheCopiedHelpersBringTheirCallees::test_every_global_a_copied_helper_calls_is_defined": true,
-   "TestTheCopiedHelpersBringTheirCallees::test_the_scan_found_the_copied_helpers": true,
-   "TestTheExportsAgree::test_same_composite_png_layout_and_svg": true,
-   "TestTheExportsAgree::test_same_csv_bytes": true,
-   "TestTheLaunchedAppAgrees::test_the_launched_document_is_the_built_one": true,
-   "TestTheRuntimeNotesAgree::test_same_notes_after_the_move": true,
-   "TestTheServedAppHasNoStaleCue::test_no_model_tagged_dash_stale": true,
-   "TestTheServedBuildNamesTheSavedNotes::test_the_trial_names_what_the_saved_build_names": true,
-   "TestTheStaleStatusSkip::test_a_saved_page_with_a_fit_and_a_filter_compares_equal_to_its_served_twin": true,
-   "TestTheTabsEntryBuildsTwoTabs::test_the_served_app_builds_two_tabs": true,
    "TestTheTwoModesAgree::test_same_annotations": true,
    "TestTheTwoModesAgree::test_same_axes": true,
    "TestTheTwoModesAgree::test_same_chrome": true,
@@ -17309,19 +16654,6 @@
    "TestTheTwoModesAgree::test_same_warnings": true,
    "TestTheTwoModesAgree::test_same_widgets": true,
    "TestTheTwoModesAgree::test_the_profile_is_not_empty": true,
-   "TestTheTwoModesAgreeOnAnAdoPathScheme::test_same_annotations": true,
-   "TestTheTwoModesAgreeOnAnAdoPathScheme::test_same_axes": true,
-   "TestTheTwoModesAgreeOnAnAdoPathScheme::test_same_chrome": true,
-   "TestTheTwoModesAgreeOnAnAdoPathScheme::test_same_document_tree": true,
-   "TestTheTwoModesAgreeOnAnAdoPathScheme::test_same_glyphs": true,
-   "TestTheTwoModesAgreeOnAnAdoPathScheme::test_same_kpi_cards": true,
-   "TestTheTwoModesAgreeOnAnAdoPathScheme::test_same_number_of_figures": true,
-   "TestTheTwoModesAgreeOnAnAdoPathScheme::test_same_tools": true,
-   "TestTheTwoModesAgreeOnAnAdoPathScheme::test_same_warnings": true,
-   "TestTheTwoModesAgreeOnAnAdoPathScheme::test_same_widgets": true,
-   "TestTheTwoModesAgreeOnAnAdoPathScheme::test_the_profile_is_not_empty": true,
-   "TestTheTwoModesAgreeOnAnAdoPathScheme::test_the_scheme_was_read": true,
-   "TestTheTwoModesAgreeOnDateUnits::test_the_same_properties_carry_the_same_units": true,
    "TestTheTwoModesAgreeOnDates::test_same_annotations": true,
    "TestTheTwoModesAgreeOnDates::test_same_axes": true,
    "TestTheTwoModesAgreeOnDates::test_same_chrome": true,
@@ -17332,10 +16664,7 @@
    "TestTheTwoModesAgreeOnDates::test_same_tools": true,
    "TestTheTwoModesAgreeOnDates::test_same_warnings": true,
    "TestTheTwoModesAgreeOnDates::test_same_widgets": true,
-   "TestTheTwoModesAgreeOnDates::test_the_profile_is_not_empty": true,
-   "TestTheYLabelAngleEntry::test_both_modes_turn_the_y_labels_vertical": true,
-   "TestTheYLabelAngleEntry::test_the_control_reads_horizontal_without_the_option": true,
-   "test_the_colour_keys_ticks_over_a_range": true
+   "TestTheTwoModesAgreeOnDates::test_the_profile_is_not_empty": true
   },
   "test/test_msangle_mlabstyle.py": {
    "TestLabelStyle::test_bogus": {
@@ -17410,7 +16739,6 @@
      "served"
     ]
    },
-   "TestAfterAFilterMove::test_served_style_survives_a_move": true,
    "TestAstyleBstyle::test_area_astyle_p3": {
     "arg": "mode",
     "other": true,
@@ -17926,20 +17254,7 @@
     ]
    }
   },
-  "test/test_note_class.py": {
-   "TestClassEveryType::test_served_as_saved": true,
-   "TestColourEveryType::test_served_as_saved": true,
-   "TestGraphColour::test_served_as_saved": true
-  },
-  "test/test_note_count.py": {
-   "TestStylelistEachY::test_served_as_saved": true,
-   "TestTextBoxColours::test_served_as_saved": true
-  },
   "test/test_note_repeat.py": {
-   "TestDrawnOrder::test_a_note_once_a_graph": true,
-   "TestDrawnOrder::test_each_by_panel": true,
-   "TestDrawnOrder::test_one_graph": true,
-   "TestDrawnOrder::test_the_plots_before_the_titles": true,
    "TestMsize::test_a_number_past_the_bound_is_dashs_own_note": {
     "arg": "mode",
     "other": true,
@@ -17959,18 +17274,7 @@
     "served": [
      "served"
     ]
-   },
-   "TestMsize::test_served_as_saved": true,
-   "TestParse::test_bys_own_notes_once_and_last": true,
-   "TestParse::test_each_panel_in_turn": true,
-   "TestParse::test_one_graph_prints_no_copy": true,
-   "TestParse::test_twoways_count": true,
-   "TestRepeat::test_served_as_saved": true
-  },
-  "test/test_note_title.py": {
-   "TestBysOwnTitles::test_their_notes_in_order": true,
-   "TestTheAxisTitles::test_once_a_panel_saved_and_served": true,
-   "TestTheOrderLine::test_once_a_panel": true
+   }
   },
   "test/test_noted_drawn.py": {
    "TestContourParts::test_alpattern_and_sort_dash_a_hairline": {
@@ -18327,8 +17631,6 @@
    }
   },
   "test/test_notes_p17.py": {
-   "TestNamedStyleNotes::test_class_worded_note_has_no_prefix": true,
-   "TestNamedStyleNotes::test_the_gsize_note_replaces_dashs_words": true,
    "TestSilentRows::test_each_sub_row_is_silent": {
     "arg": "mode",
     "other": true,
@@ -18361,53 +17663,6 @@
      "served"
     ]
    }
-  },
-  "test/test_option_validation.py": {
-   "TestABadStyleValueNeverAborts::test_a_good_plotregion_lwidth_is_honoured_in_both_modes": true,
-   "TestABadStyleValueNeverAborts::test_a_non_finite_size_or_width": true,
-   "TestABadStyleValueNeverAborts::test_plotregion_lwidth": true,
-   "TestABadValueNoLongerAbortsTheRender::test_dropline_jitter": true,
-   "TestABadValueNoLongerAbortsTheRender::test_fractional_jitterseed": true,
-   "TestABadValueNoLongerAbortsTheRender::test_negative_jitterseed": true,
-   "TestABadValueNoLongerAbortsTheRender::test_scatteri_msize": true,
-   "TestABadValueNoLongerAbortsTheRender::test_scatteri_msymbol": true,
-   "TestAGoodValueIsSilent::test_no_style_note": true,
-   "TestAnUnknownStyleNameIsNamedOnceInBothModes::test_one_note_naming_the_option": true,
-   "TestAnUnknownStyleNameIsNamedOnceInBothModes::test_the_layer_is_still_drawn": true,
-   "TestGraphSizeOptionsAgreeAcrossModes::test_a_word_is_named_once_and_identically": true,
-   "TestGraphSizeOptionsAgreeAcrossModes::test_a_zero_is_named_once": true,
-   "TestGraphSizeOptionsAgreeAcrossModes::test_aspectratio_is_inverted_in_both_modes": true,
-   "TestGraphSizeOptionsAgreeAcrossModes::test_xsize_and_ysize_set_the_same_proportions": true,
-   "TestMlabelWithSeveralNamesUsesTheFirst::test_a_line_plot_draws_no_label_and_says_nothing": true,
-   "TestMlabelWithSeveralNamesUsesTheFirst::test_a_single_name_is_silent": true,
-   "TestMlabelWithSeveralNamesUsesTheFirst::test_labels_come_from_the_first_and_the_rest_are_named": true,
-   "TestMlabelWithSeveralNamesUsesTheFirst::test_three_names_are_all_reported": true,
-   "TestNumericOptionsFromASpec::test_jitter": true,
-   "TestNumericOptionsFromASpec::test_mlabel_naming_a_column_the_data_lacks": true,
-   "TestOneNotePerOptionPerRender::test_a_bad_seed_under_by": true,
-   "TestOneNotePerOptionPerRender::test_connected_lcolor": true,
-   "TestOneNotePerOptionPerRender::test_connected_line_options": true,
-   "TestOneNotePerOptionPerRender::test_every_render_starts_afresh": true,
-   "TestOneNotePerOptionPerRender::test_mlabposition_under_by": true,
-   "TestOneNotePerOptionPerRender::test_rcapsym_mcolor": true,
-   "TestOneNotePerOptionPerRender::test_scatter_mcolor_under_by": true,
-   "TestOneNotePerOptionPerRender::test_the_set_and_the_reset_travel_to_the_served_app": true,
-   "TestOneNotePerOptionPerRender::test_two_layers_with_the_same_mistake_are_one_note": true,
-   "TestTheDefaultIsWhatTheSchemeGives::test_a_bad_clock_position_labels_at_twelve_oclock": true,
-   "TestTheDefaultIsWhatTheSchemeGives::test_a_bad_mcolor_draws_black": true,
-   "TestTheDefaultIsWhatTheSchemeGives::test_a_bad_msize_draws_the_schemes_size": true,
-   "TestTheDefaultIsWhatTheSchemeGives::test_a_bad_msymbol_draws_the_schemes_symbol": true,
-   "TestTheNoteHelper::test_the_helper_travels_to_the_served_app": true,
-   "TestTheRemainingSilentSites::test_a_good_graph_level_colour_is_silent_and_honoured": true,
-   "TestTheRemainingSilentSites::test_a_good_kpi_colour_is_silent": true,
-   "TestTheRemainingSilentSites::test_a_graph_level_colour": true,
-   "TestTheRemainingSilentSites::test_a_kpi_bgcolour_falls_back_to_the_schemes_card": true,
-   "TestTheRemainingSilentSites::test_a_kpi_colour": true,
-   "TestTheRemainingSilentSites::test_a_reference_line_sub_option": true,
-   "TestTheRemainingSilentSites::test_area_color": true,
-   "TestTheRemainingSilentSites::test_bar_color_beside_blcolor": true,
-   "TestTheRemainingSilentSites::test_legend_size": true,
-   "TestUserTextIsEchoedThroughDashDisplay::test_the_mlabel_extras_warning": true
   },
   "test/test_page_load_layouts.py": {
    "test_a_repaint_leaves_nothing_of_the_paint_before_it": {
@@ -18492,7 +17747,6 @@
      "served"
     ]
    },
-   "TestHeadlabel::test_served_move_keeps_the_head": true,
    "TestHeadlabel::test_without_headlabel_the_first_point": {
     "arg": "mode",
     "other": true,
@@ -18544,14 +17798,6 @@
     ]
    }
   },
-  "test/test_pccapsym_pcarrowi.py": {
-   "TestBothModesDrawTheSame::test_pcarrowi_with_labels_and_clock_positions": true,
-   "TestBothModesDrawTheSame::test_pccapsym_with_marker_labels": true,
-   "TestTheServedPcSourceCarriesTheLabel::test_a_label_the_data_lacks_is_ignored": true,
-   "TestTheServedPcSourceCarriesTheLabel::test_a_missing_label_keeps_its_row": true,
-   "TestTheServedPcSourceCarriesTheLabel::test_the_label_column_is_carried": true,
-   "TestTheServedPcSourceCarriesTheLabel::test_without_a_label_nothing_else_changes": true
-  },
   "test/test_pcycle_fraction.py": {
    "TestTheStyles::test_drawn": {
     "arg": "mode",
@@ -18563,82 +17809,6 @@
      "served"
     ]
    }
-  },
-  "test/test_private_files.py": {
-   "TestTheBootstrap::test_a_crlf_translated_frame_runs_nothing": true,
-   "TestTheBootstrap::test_a_damaged_or_short_frame_runs_nothing": true,
-   "TestTheBootstrap::test_a_large_app_is_handed_over_whole": true,
-   "TestTheBootstrap::test_a_traceback_names_the_apps_file_line_and_text": true,
-   "TestTheBootstrap::test_bytes_after_the_frame_are_left_on_stdin": true,
-   "TestTheBootstrap::test_exit_statuses_are_those_of_a_script_run": true,
-   "TestTheBootstrap::test_it_runs_the_text_as_main_with_the_apps_name_and_argv": true,
-   "TestTheBootstrap::test_neither_the_working_folder_nor_the_apps_folder_is_on_sys_path": true,
-   "TestTheLaunchFromTheOpenFile::test_a_child_that_cannot_take_the_app_is_stopped_and_reported": true,
-   "TestTheLaunchFromTheOpenFile::test_a_link_or_fifo_at_the_app_path_is_refused_without_expect": true,
-   "TestTheLaunchFromTheOpenFile::test_a_path_swapped_after_verification_does_not_change_what_runs": true,
-   "TestTheLaunchFromTheOpenFile::test_a_substituted_app_is_not_started": true,
-   "TestTheLaunchFromTheOpenFile::test_a_swap_between_open_and_read_reads_the_original": true,
-   "TestTheLaunchFromTheOpenFile::test_an_app_that_cannot_be_read_is_a_launch_failure": true,
-   "TestTheLaunchFromTheOpenFile::test_another_accounts_app_is_refused": true,
-   "TestTheLaunchFromTheOpenFile::test_main_returns_the_written_apps_identity": true,
-   "TestTheLaunchFromTheOpenFile::test_no_module_beside_the_app_or_in_the_working_folder_is_imported": true,
-   "TestTheLaunchFromTheOpenFile::test_the_child_is_handed_the_verified_bytes_not_the_path": true,
-   "TestTheLaunchFromTheOpenFile::test_the_same_file_rewritten_in_place_is_refused": true,
-   "TestTheLaunchFromTheOpenFile::test_the_written_app_is_started": true,
-   "TestTheNote::test_a_server_app_on_a_disk_without_permissions_is_written_and_noted": true,
-   "TestTheNote::test_the_note_holds_no_data": true,
-   "TestThePrivateClearName::test_a_folder_or_fifo_is_refused": true,
-   "TestThePrivateClearName::test_a_link_is_refused_and_kept": true,
-   "TestThePrivateClearName::test_a_missing_name_is_left_missing": true,
-   "TestThePrivateClearName::test_an_own_regular_file_is_removed": true,
-   "TestThePrivateClearName::test_another_accounts_file_is_refused": true,
-   "TestTheServedAppIsPrivate::test_a_dash_build_server_app_is_0600": true,
-   "TestTheServedAppIsPrivate::test_a_link_at_a_server_app_path_is_refused_and_its_target_kept": true,
-   "TestTheServedAppIsPrivate::test_a_refused_port_leaves_an_existing_server_app_untouched": true,
-   "TestTheServedAppIsPrivate::test_a_user_named_folder_that_others_can_read_is_neither_refused_nor_remoded": true,
-   "TestTheServedAppIsPrivate::test_another_accounts_file_at_a_server_app_path_is_refused": true,
-   "TestTheServedAppIsPrivate::test_main_unlinks_only_when_all_three_paths_share_a_run_dir_under_dash_uid": true,
-   "TestTheServedAppIsPrivate::test_replacing_a_server_app_writes_a_new_0600_file": true,
-   "TestTheServedAppIsPrivate::test_the_launch_route_deletes_spec_and_data_inside_a_run_dir_and_never_elsewhere": true,
-   "TestTheServedAppIsPrivate::test_the_launch_route_writes_the_app_0600": true,
-   "TestTheServedAppWritesNoFile::test_the_generated_app_has_no_file_writing_call": true,
-   "TestWindowsPortability::test_a_reparse_point_is_refused_on_windows": true,
-   "TestWindowsPortability::test_the_verified_read_works_without_O_NOFOLLOW_and_getuid": true
-  },
-  "test/test_qualifier_columns.py": {
-   "TestAServedFilterMoveKeepsALayersColumn::test_before_and_after_the_move": true,
-   "TestAServedFilterMoveKeepsALayersColumn::test_the_graphs_column_survives_a_move_too": true,
-   "TestATotalPanelReadsItsOwnColumn::test_a_served_filter_move_keeps_the_total_column": true,
-   "TestATotalPanelReadsItsOwnColumn::test_a_total_panel_with_rows_when_no_group_has_one": true,
-   "TestATotalPanelReadsItsOwnColumn::test_the_served_app": true,
-   "TestAdversarialQualifierColumns::test_both_modes_refuse_a_bad_name": true,
-   "TestAdversarialQualifierColumns::test_both_modes_refuse_a_value_other_than_0_and_1": true,
-   "TestBothModesSelectByTheColumn::test_a_kpi_reads_its_column_in_both_modes": true,
-   "TestBothModesSelectByTheColumn::test_the_served_app": true,
-   "TestBothModesSelectByTheColumn::test_the_served_app_has_no_translation_to_reach": true,
-   "TestTakingTheColumnsOut::test_the_frame_is_selected_by_index_and_the_text_ignored": true,
-   "TestTheColumnsNeverReachTheUser::test_a_filter_on_a_qualifier_column_draws_no_widget": true,
-   "TestTheColumnsNeverReachTheUser::test_not_among_a_filters_choices": true,
-   "TestTheColumnsNeverReachTheUser::test_not_in_a_note_or_axis": true,
-   "TestTheColumnsNeverReachTheUser::test_not_in_a_tooltip": true,
-   "TestTheColumnsNeverReachTheUser::test_not_in_the_csv_download": true,
-   "TestTheColumnsNeverReachTheUser::test_not_in_the_served_document_at_all": true
-  },
-  "test/test_qualifier_logic.py": {
-   "TestABackslashInALiteralIsText::test_in_both_modes": true,
-   "TestAFilterMoveKeepsTheQualifier::test_a_range_move": true,
-   "TestAKpiSumsStatasRows::test_in_both_modes": true,
-   "TestAMinusBeforeATrueFalseValueIsRefused::test_in_both_modes": true,
-   "TestAMissingIdiomReadsAWholeName::test_in_both_modes": true,
-   "TestATypeMismatchIsRefusedAloud::test_in_both_modes": true,
-   "TestAdversarialLogicalOperators::test_a_lookalike_operator_is_not_read_as_one": true,
-   "TestAdversarialLogicalOperators::test_a_payload_behind_a_not_does_not_run": true,
-   "TestAdversarialLogicalOperators::test_a_qualifier_past_the_bound_is_refused_in_bounded_time": true,
-   "TestAdversarialLogicalOperators::test_redundant_parentheses_cost_nothing": true,
-   "TestAnUnknownVariableIsNamed::test_a_stata_system_value_is_not_called_a_variable": true,
-   "TestAnUnknownVariableIsNamed::test_in_both_modes": true,
-   "TestEachModeDrawsStatasRows::test_the_served_app": true,
-   "TestInvalidSyntaxIsRefusedAloud::test_in_both_modes": true
   },
   "test/test_range_outlines.py": {
    "TestRareaOutline::test_alcolor_wins": {
@@ -18703,7 +17873,6 @@
      "served"
     ]
    },
-   "TestAfterAMove::test_saved_equals_served": true,
    "TestAgainstStata::test_probes": {
     "arg": "mode",
     "other": true,
@@ -18796,7 +17965,6 @@
      "served"
     ]
    },
-   "TestServedCarries::test_constant_copied": true,
    "TestTheReaders::test_axis_names_and_range": {
     "arg": "mode",
     "other": true,
@@ -18819,7 +17987,6 @@
    }
   },
   "test/test_rarea_gap.py": {
-   "TestAfterAMove::test_served_app": true,
    "TestTheClipTwin::test_the_layer_clips_inside_only": {
     "arg": "mode",
     "other": true,
@@ -18870,7 +18037,6 @@
      "served"
     ]
    },
-   "TestTheZeroAreaSpike::test_a_move_that_makes_the_corner_served": true,
    "TestTheZeroAreaSpike::test_center_and_outside_draw_it": {
     "arg": "mode",
     "other": true,
@@ -18973,7 +18139,6 @@
      "served"
     ]
    },
-   "TestTheWidthHoldsAcrossAMove::test_served": true,
    "TestWithoutMwidth::test_msize_is_named": {
     "arg": "mode",
     "other": true,
@@ -19096,7 +18261,6 @@
      "served"
     ]
    },
-   "TestRecastAfterAMove::test_kdensity_area_served": true,
    "TestY2xSpellings::test_abbreviations_fall_back": {
     "arg": "mode",
     "other": true,
@@ -19210,8 +18374,7 @@
     "served": [
      "served"
     ]
-   },
-   "TestUnknownName::test_histogram_notes_and_rspike": true
+   }
   },
   "test/test_reference_lines.py": {
    "TestAfterAFilterMove::test_lines_survive": {
@@ -19309,8 +18472,7 @@
     "served": [
      "served"
     ]
-   },
-   "TestTheServedCopy::test_the_app_carries_the_helpers": true
+   }
   },
   "test/test_refline_extent.py": {
    "TestAfterAFilterMove::test_move": {
@@ -19335,7 +18497,6 @@
    }
   },
   "test/test_refline_frame.py": {
-   "TestServedAfterMove::test_one_callback_per_range": true,
    "TestZoomCallback::test_absent_without_lines": {
     "arg": "mode",
     "other": true,
@@ -19635,50 +18796,7 @@
     ]
    }
   },
-  "test/test_reserved_names.py": {
-   "TestAGraphNamedLikeAPanel::test_the_served_app": true,
-   "TestAGraphNamedLikeAPanel::test_the_two_modes_say_the_same": true,
-   "TestAKpiNamedLikeACard::test_the_served_app": true,
-   "TestAKpiNamedLikeAGraphsPanel::test_the_served_app": true,
-   "TestARepeatedName::test_the_first_is_drawn_in_both_modes": true,
-   "TestTheBootstrapPagesOwnKeys::test_a_graph_named_like_a_filter": true,
-   "TestTheBootstrapPagesOwnKeys::test_a_graph_named_like_the_tab_strip": true,
-   "TestTheDashPrefix::test_a_column_under_the_prefix_is_refused_in_both_modes": true,
-   "TestTheDashPrefix::test_a_name_dash_no_longer_makes_is_drawn_with_its_own_values": true,
-   "TestTheDashPrefix::test_a_qualifier_column_the_spec_names_still_passes": true
-  },
-  "test/test_resource_limits.py": {
-   "TestADropdownOnAContinuousVariable::test_a_served_string_dropdown_lists_its_first_values": true,
-   "TestADropdownOnAContinuousVariable::test_the_served_app_draws_a_range_and_says_so_at_build": true,
-   "TestAnOversizedDatasetIsNotRefused::test_the_server_app_builds_past_the_old_cap": true,
-   "TestByColsCannotOutgrowThePanels::test_a_cols_past_the_panels_draws_one_row_as_it_always_did": true,
-   "TestByColsCannotOutgrowThePanels::test_the_served_app_hands_gridplot_the_panels_alone": true,
-   "TestByOnAHighCardinalityVariable::test_both_modes_draw_the_first_panels": true,
-   "TestByOnAHighCardinalityVariable::test_the_served_count_is_of_the_qualified_rows": true,
-   "TestMbandBandsIsBounded::test_the_two_modes_use_the_same_limit": true,
-   "TestNoSizeCap::test_a_page_past_the_old_caps_is_drawn_in_both_modes": true,
-   "TestTheBoundsThatAlreadyWorkedAreKept::test_the_port_is_refused_in_every_place_it_is_read": true,
-   "TestTheBoundsThatAlreadyWorkedAreKept::test_the_served_app_carries_the_same_values": true,
-   "TestTheBytesOfTextAreNotLimited::test_the_server_app_builds_at_the_limit": true,
-   "TestTheBytesOfTextAreNotLimited::test_the_server_app_builds_past_the_old_cap": true,
-   "TestTheGraphAndPlotLimits::test_both_modes_draw_only_the_graphs_within_the_limit": true,
-   "TestTheHelpersOneByOne::test_the_build_lets_go_of_the_parsed_data": true,
-   "TestTheHelpersOneByOne::test_the_builder_parses_the_data_once": true,
-   "TestTheHelpersOneByOne::test_the_builders_frame_is_the_saved_renderers": true,
-   "TestTheHelpersOneByOne::test_the_by_plan_warns_over_the_limit_only": true,
-   "TestTheServedAppDefinesEveryNameItReads::test_no_function_in_the_app_reads_an_undefined_global": true,
-   "TestTheServedAppHasTheSameBounds::test_a_power_tower_does_not_hang_the_served_app": true,
-   "TestTheTabAndFilterLimits::test_a_second_build_in_one_session_still_names_the_cap": true,
-   "TestTheTabAndFilterLimits::test_both_modes_build_the_filters_within_the_limit": true,
-   "TestTheTabAndFilterLimits::test_both_modes_draw_the_tabs_within_the_limit": true
-  },
   "test/test_responsive_layout.py": {
-   "TestEveryGridIsReflowed::test_served_grids": true,
-   "TestEveryGridIsReflowed::test_the_app_copies_the_helper_and_its_constants": true,
-   "TestServedDocumentsFitInChrome::test_served_document_fits": true,
-   "TestTheProbe::test_with_probe_admits_itself_under_both_policies": true,
-   "TestTheServedBsGridReflowsAsTheSavedOne::test_cards_and_canvases_agree": true,
-   "TestTheServedPageCarriesTheSavedPagesHead::test_viewport_and_policy": true,
    "TestTheSidebarPassesBokehValidation::test_no_validation_warning": {
     "arg": "mode",
     "other": true,
@@ -19701,9 +18819,6 @@
    }
   },
   "test/test_saved_filter_layers.py": {
-   "TestALinkedJitteredScatterServed::test_a_move_keeps_its_rows_where_they_were": true,
-   "TestALinkedJitteredScatterServed::test_it_is_linked_and_draws_what_the_saved_page_draws": true,
-   "TestAnUnlinkedJitteredScatterServed::test_a_move_keeps_its_rows_where_they_were": true,
    "TestTheColourKeyHoldsThroughAMove::test_every_colour_value_is_a_key_level": {
     "arg": "mode",
     "other": true,
@@ -19723,16 +18838,7 @@
     "served": [
      "served"
     ]
-   },
-   "TestTheOptionValueOfADate::test_the_served_mask_still_selects_by_date": true,
-   "TestTheSavedPageAgreesWithTheServedApp::test_a_qualified_layer_in_a_linked_graph": true,
-   "TestTheTruthCheckHelpers::test_layer_rows_reads_both_modes": true
-  },
-  "test/test_saving_chars.py": {
-   "TestTheRendererAcceptsWhatTwowayWrites::test_the_four_s04_characters_pass_the_python_route": true
-  },
-  "test/test_scale_frame.py": {
-   "TestDashAgainstTwoway::test_the_insets_served": true
+   }
   },
   "test/test_scatteri_division.py": {
    "test_the_point_draws_at_one": {
@@ -19767,7 +18873,6 @@
      "served"
     ]
    },
-   "TestChromeAfterAMove::test_the_served_chrome_is_unchanged_after_a_move": true,
    "TestEconomistAxes::test_axis_two_is_left_with_line_and_inward_ticks": {
     "arg": "mode",
     "other": true,
@@ -20039,27 +19144,6 @@
     ]
    }
   },
-  "test/test_scheme_consumption.py": {
-   "TestHistogramSchemeOpacity::test_percent_on_color_histogram": true,
-   "TestNoParsedKeyIsDiscarded::test_a_schemes_area_intensity_and_minor_grid_reach_both_modes": true,
-   "TestNoteIsDrawnInItsTextbox::test_an_explicit_size_and_colour_still_win": true,
-   "TestNoteIsDrawnInItsTextbox::test_both_modes_draw_it": true,
-   "TestSchemeCssActuallyApplies::test_every_selector_matches_a_class_the_served_app_emits": true,
-   "TestThePlotRegionBorderIsTheSchemes::test_both_modes_draw_it": true,
-   "TestThePlotRegionBorderIsTheSchemes::test_plotregion_lcolor_still_wins": true,
-   "TestTheReferenceLineIsTheSchemes::test_an_explicit_suboption_still_wins": true,
-   "TestTheReferenceLineIsTheSchemes::test_both_modes_draw_it": true
-  },
-  "test/test_scheme_fallback_provenance.py": {
-   "TestAServedAppReportsHowItWasBuilt::test_a_healthy_app_carries_no_notice": true,
-   "TestAServedAppReportsHowItWasBuilt::test_an_app_built_on_a_fallback_carries_a_notice": true,
-   "TestAServedAppReportsHowItWasBuilt::test_the_generated_app_still_parses": true,
-   "TestAServedAppReportsHowItWasBuilt::test_the_notice_names_the_scheme_that_was_asked_for": true,
-   "TestAServedAppReportsHowItWasBuilt::test_the_rebuilt_scheme_does_not_misreport_its_provenance": true,
-   "TestAServedAppSaysSoWhenItRuns::test_a_healthy_app_says_nothing_when_it_runs": true,
-   "TestAServedAppSaysSoWhenItRuns::test_an_app_built_on_the_fallback_warns_once_when_it_runs": true,
-   "TestAServedAppSaysSoWhenItRuns::test_the_notice_does_not_say_the_fallback_was_asked_for": true
-  },
   "test/test_scheme_key_readers.py": {
    "TestTextVerticalAlignment::test_a_vertical_text_shifts_across": {
     "arg": "mode",
@@ -20223,7 +19307,6 @@
    }
   },
   "test/test_scheme_layer_alpha.py": {
-   "TestAfterAFilterMove::test_the_served_glyphs_keep_their_opacity": true,
    "TestSttransReachesEveryLayer::test_each_type": {
     "arg": "mode",
     "other": true,
@@ -20504,8 +19587,6 @@
      "served"
     ]
    },
-   "TestPerGraphSchemes::test_one_parse_per_name_served": true,
-   "TestPerGraphSchemes::test_the_served_move_keeps_each_graphs_scheme": true,
    "TestStatasFileName::test_a_graph_level_name_is_found": {
     "arg": "mode",
     "other": true,
@@ -20536,8 +19617,6 @@
      "served"
     ]
    },
-   "TestTheGuards::test_hostile_directives_are_data": true,
-   "TestTheGuards::test_the_directories_never_reach_the_page_or_the_app": true,
    "TestThemeNamesAndFiles::test_a_graph_level_alias_is_the_alias_in_both_modes": {
     "arg": "mode",
     "other": true,
@@ -20588,9 +19667,6 @@
      "served"
     ]
    }
-  },
-  "test/test_scheme_quoted_values.py": {
-   "TestQuotedValuesAreRead::test_both_modes_draw_the_quoted_background_and_p1": true
   },
   "test/test_scheme_ref_gsize.py": {
    "TestHeadingAtTheSchemesReference::test_drawn_in_both_modes": {
@@ -20645,7 +19721,6 @@
      "served"
     ]
    },
-   "TestBothModesAgree::test_same_profile": true,
    "TestNamedLegendPlacements::test_economist_above_in_three_columns": {
     "arg": "mode",
     "other": true,
@@ -20968,9 +20043,6 @@
      "served"
     ]
    },
-   "TestBothModesAgreeOnTheCustomScheme::test_same_chrome_and_same_figure": true,
-   "TestBothModesAgreeOnTheOpacity::test_sttrans": true,
-   "TestBothModesAgreeOnTheOpacity::test_the_served_scheme_carries_the_lists": true,
    "TestEveryOtherSchemeIsUnchanged::test_the_alphas_are_what_they_were": {
     "arg": "mode",
     "other": true,
@@ -21188,8 +20260,7 @@
     "served": [
      "served"
     ]
-   },
-   "test_both_modes_title_a_by_panel_the_same": true
+   }
   },
   "test/test_scheme_symbol_traits.py": {
    "TestDrawnTraits::test_a_user_small_symbol": {
@@ -21324,8 +20395,6 @@
      "served"
     ]
    },
-   "TestTheRangeFollowsAMove::test_x2_served": true,
-   "TestTheRangeFollowsAMove::test_y2_served": true,
    "TestTheRangeFollowsAMove::test_y3": {
     "arg": "mode",
     "other": true,
@@ -21337,24 +20406,7 @@
     ]
    }
   },
-  "test/test_security_surface.py": {
-   "TestAColourNeverBreaksOutOfItsRule::test_the_served_app_returns_the_default_too": true,
-   "TestServeBindsLoopbackByDefault::test_an_operator_can_still_open_it_deliberately": true,
-   "TestServeBindsLoopbackByDefault::test_the_generated_app_binds_loopback_by_default": true,
-   "TestTheFunctionExpressionWhitelist::test_nothing_executes_served": true,
-   "TestTheFunctionExpressionWhitelist::test_the_served_app_refuses_the_same_constructs": true,
-   "TestTheGeneratedAppBindsLoopbackAtRuntime::test_an_empty_address_still_binds_loopback": true,
-   "TestTheGeneratedAppBindsLoopbackAtRuntime::test_an_operator_can_still_open_it_deliberately": true,
-   "TestTheGeneratedAppBindsLoopbackAtRuntime::test_every_server_gets_the_key_check": true,
-   "TestTheGeneratedAppBindsLoopbackAtRuntime::test_no_address_binds_loopback": true,
-   "TestTheIfQualifierWhitelist::test_a_hostile_per_graph_if_does_not_execute_when_served": true
-  },
-  "test/test_selected_rows.py": {
-   "TestTheLpolyGrid::test_a_served_move_keeps_n_obs": true,
-   "TestTheLpolyGrid::test_the_grid_follows_n_obs_in_both_modes": true
-  },
   "test/test_series_labels.py": {
-   "TestKeysAfterAFilterMove::test_served_keys_survive_a_move": true,
    "TestKeysMatchTwoway::test_keys": {
     "arg": "mode",
     "other": true,
@@ -21391,8 +20443,6 @@
      "served"
     ]
    },
-   "TestTheServedCopy::test_the_app_carries_the_key_names": true,
-   "TestTitlesAfterAFilterMove::test_served_titles_survive_a_move": true,
    "TestTitlesMatchTwoway::test_titles": {
     "arg": "mode",
     "other": true,
@@ -21410,132 +20460,7 @@
     ]
    }
   },
-  "test/test_served_bs_layout.py": {
-   "TestAByGraphsCellHonoursCols::test_the_saved_cell_is_the_served_cell": true,
-   "TestALinkedFigureDimsAlike::test_the_served_document": true,
-   "TestALinkedRangeLayerDrawsTheGroupsSource::test_after_a_filter_move": true,
-   "TestALinkedRangeLayerDrawsTheGroupsSource::test_the_helper": true,
-   "TestALinkedRangeLayerDrawsTheGroupsSource::test_the_served_document": true,
-   "TestALinkedRangeLayerDrawsTheGroupsSource::test_the_served_document_with_a_qualifier": true,
-   "TestAdversarialServedBs::test_bypass_only_the_grid_names_are_placed": true,
-   "TestAdversarialServedBs::test_exhaustion_repeats_cannot_grow_the_served_grid": true,
-   "TestAdversarialServedBs::test_injection_no_spec_text_reaches_the_document": true,
-   "TestBsGrid::test_a_figure_keeps_its_own_toolbar": true,
-   "TestBsGrid::test_a_gridbox_of_twelve_equal_columns": true,
-   "TestBsGrid::test_a_name_with_nothing_to_draw_takes_no_columns": true,
-   "TestBsGrid::test_a_repeated_name_keeps_its_first_cell": true,
-   "TestBsGrid::test_a_row_only_repeats_occupy_is_closed_up": true,
-   "TestBsGrid::test_each_name_is_resolved_once": true,
-   "TestBsGrid::test_nothing_to_place_is_an_empty_grid": true,
-   "TestBsGrid::test_repeats_cannot_grow_the_grid": true,
-   "TestBsGridCells::test_a_full_row_is_one_line": true,
-   "TestBsGridCells::test_a_long_row_wraps_more_than_once": true,
-   "TestBsGridCells::test_a_row_past_twelve_wraps": true,
-   "TestBsGridCells::test_an_empty_row_takes_no_line": true,
-   "TestBsGridCells::test_each_bs_row_starts_a_new_line": true,
-   "TestBsGridCells::test_exactly_twelve_does_not_wrap": true,
-   "TestBsGridCells::test_it_places_cells_where_the_saved_markup_does": true,
-   "TestBsGridCells::test_nothing_gives_nothing": true,
-   "TestBsGridCells::test_spans_are_held_to_1_12": true,
-   "TestTheAppCarriesTheBsRules::test_each_bs_helper_is_copied_verbatim": true,
-   "TestTheAppCarriesTheBsRules::test_the_app_reads_bs_with_them": true,
-   "TestTheBsGridStylesheet::test_nothing_of_the_user_reaches_the_classes_or_css": true,
-   "TestTheBsGridStylesheet::test_the_class_helper": true,
-   "TestTheBsGridStylesheet::test_the_css_helper": true,
-   "TestTheBsGridStylesheet::test_the_grid_classes_its_children_and_carries_the_sheet": true,
-   "TestTheBsGridStylesheet::test_the_helpers_it_calls_are_in_the_app": true,
-   "TestTheBsGridStylesheet::test_the_served_cells_carry_the_saved_cells_classes": true,
-   "TestTheSavedBsPagePutsItsFilterBarBelowTheHeader::test_filterposition_left_is_recorded_not_changed": true,
-   "TestTheServedDocument::test_a_bs_problem_is_reported_once_and_the_rest_drawn": true,
-   "TestTheServedDocument::test_a_faceted_graph_is_one_cell": true,
-   "TestTheServedDocument::test_a_line_of_repeats_takes_no_space": true,
-   "TestTheServedDocument::test_a_long_row_wraps_twice": true,
-   "TestTheServedDocument::test_a_name_placed_twice_keeps_its_first_cell": true,
-   "TestTheServedDocument::test_a_row_past_twelve_wraps": true,
-   "TestTheServedDocument::test_auto_bs": true,
-   "TestTheServedDocument::test_auto_bs_leaves_a_tabbed_kpi_card_in_its_tab": true,
-   "TestTheServedDocument::test_auto_bs_reads_each_figures_proportions": true,
-   "TestTheServedDocument::test_every_item_tabbed_leaves_no_grid": true,
-   "TestTheServedDocument::test_figures_keep_their_toolbars_as_on_the_saved_page": true,
-   "TestTheServedDocument::test_filters_title_and_subtitle_keep_their_places": true,
-   "TestTheServedDocument::test_items_the_spec_does_not_name_follow_full_width": true,
-   "TestTheServedDocument::test_kpi_cards_in_the_grid_are_the_cards": true,
-   "TestTheServedDocument::test_rows_and_spans": true,
-   "TestTheServedDocument::test_tabs_and_bs": true,
-   "TestTheServedDocument::test_the_grid_has_twelve_equal_columns": true,
-   "TestTheServedPageDeclaresTheSavedPagesViewport::test_one_viewport_after_the_policy": true,
-   "TestTheServedPageDeclaresTheSavedPagesViewport::test_the_app_carries_the_constant": true,
-   "TestUnderBokehServe::test_the_pulled_document_holds_the_grid": true
-  },
-  "test/test_served_build.py": {
-   "TestABrushMadeWhileAMoveWaitsIsKept::test_kept": true,
-   "TestTheBuildOffTheLoopDrawsTheSameDocument::test_a_failed_build_is_reported_not_raised": true,
-   "TestTheBuildOffTheLoopDrawsTheSameDocument::test_threaded_equals_inline": true,
-   "TestTheLoopAnswersWhileASessionBuilds::test_health_and_a_second_session": true,
-   "TestTheSelectionHelpers::test_a_brush_since_the_plan_is_held_by_label_and_restored": true,
-   "TestTheSelectionHelpers::test_a_source_without_labels_is_not_held": true,
-   "TestTheSelectionHelpers::test_an_unchanged_selection_is_not_held": true,
-   "test_the_launcher_serves_through_the_build_handler": true
-  },
-  "test/test_served_dates.py": {
-   "TestANumberOnADateAxisIsAStataDate::test_a_number_past_statas_range_is_named_and_not_drawn": true,
-   "TestANumberOnADateAxisIsAStataDate::test_a_numeric_axis_keeps_its_numbers": true,
-   "TestANumberOnADateAxisIsAStataDate::test_one_range_value_inside_the_data_changes_nothing": true,
-   "TestANumberOnADateAxisIsAStataDate::test_xlabel_numbers_tick_at_their_dates": true,
-   "TestANumberOnADateAxisIsAStataDate::test_xlabel_text_labels_are_keyed_by_their_dates": true,
-   "TestANumberOnADateAxisIsAStataDate::test_xline_in_every_unit": true,
-   "TestANumberOnADateAxisIsAStataDate::test_xline_on_a_td_axis_is_drawn_at_04jan2001": true,
-   "TestANumberOnADateAxisIsAStataDate::test_xscale_range_in_every_unit": true,
-   "TestANumberOnADateAxisIsAStataDate::test_xscale_range_on_a_td_axis": true,
-   "TestANumberOnADateAxisIsAStataDate::test_xtick_positions_are_dates": true,
-   "TestANumberOnADateAxisIsAStataDate::test_yline_on_a_date_y_axis": true,
-   "TestHostileDateFilterValues::test_a_date_mask_reads_datetime_and_number_bounds_alike": true,
-   "TestHostileDateFilterValues::test_a_range_value_never_raises": true,
-   "TestHostileDateFilterValues::test_an_unreadable_bound_restricts_to_nothing_drawn": true,
-   "TestOneColumnReader::test_the_app_loads_through_the_saved_reader": true,
-   "TestTheServedDateFilter::test_a_dropdown_lists_what_the_saved_one_lists": true,
-   "TestTheServedDateFilter::test_a_dropdown_move_keeps_its_one_date": true,
-   "TestTheServedDateFilter::test_a_missing_date_survives_a_move": true,
-   "TestTheServedDateFilter::test_a_move_on_a_numeric_filter_keeps_the_dates": true,
-   "TestTheServedDateFilter::test_a_range_is_a_date_range_over_every_date": true,
-   "TestTheServedDateFilter::test_a_range_move_keeps_the_dates_inside_it": true,
-   "TestTheServedDateFilter::test_a_redrawn_layer_stays_on_the_date_axis_after_a_move": true,
-   "TestTheServedDateFilter::test_a_slider_is_a_date_slider_over_every_date": true,
-   "TestTheServedDateFilter::test_a_slider_move_keeps_the_dates_from_it": true,
-   "TestTheServedFigureReadsTheDateAsTheSavedOne::test_a_by_graph_over_dates": true,
-   "TestTheServedFigureReadsTheDateAsTheSavedOne::test_a_date_and_a_number_on_one_axis_is_no_date_axis": true,
-   "TestTheServedFigureReadsTheDateAsTheSavedOne::test_a_date_on_the_y_axis": true,
-   "TestTheServedFigureReadsTheDateAsTheSavedOne::test_a_date_past_statas_range_is_one_missing_point": true,
-   "TestTheServedFigureReadsTheDateAsTheSavedOne::test_a_hover_date_on_a_numeric_axis": true,
-   "TestTheServedFigureReadsTheDateAsTheSavedOne::test_every_kind_is_drawn_and_labelled_as_saved": true,
-   "TestTheServedFigureReadsTheDateAsTheSavedOne::test_every_layer_is_drawn_where_the_saved_one_is": true,
-   "TestTheServedFigureReadsTheDateAsTheSavedOne::test_the_line_draws_every_date_the_saved_one_draws": true,
-   "TestTheServedFigureReadsTheDateAsTheSavedOne::test_the_tooltip_writes_the_date": true,
-   "TestTheServedFigureReadsTheDateAsTheSavedOne::test_the_x_axis_is_a_date_axis": true,
-   "TestTheServedFigureReadsTheDateAsTheSavedOne::test_xscale_log_on_a_date_axis_draws_a_log_axis": true,
-   "TestTheServedKpiReadsTheDate::test_a_sum_of_dates_is_named_as_the_saved_page_names_it": true,
-   "TestTheServedKpiReadsTheDate::test_count_of_a_date_is_a_count": true,
-   "TestTheServedKpiReadsTheDate::test_max_and_min_are_dates": true
-  },
-  "test/test_served_env.py": {
-   "TestBokehResources::test_cdn_is_refused_with_exit_2": true,
-   "TestBokehResources::test_server_and_inline_pass": true,
-   "TestBokehResources::test_the_value_is_shown_printable_and_bounded": true,
-   "TestBundleNote::test_dev_prints_once_served": true,
-   "TestHealth::test_fields": true,
-   "TestHealth::test_no_extra_fields": true
-  },
   "test/test_served_filter_move.py": {
-   "TestAClearedBrushCountsTheGraphsRows::test_a_graph_of_every_row_still_reads_every_row": true,
-   "TestAClearedBrushCountsTheGraphsRows::test_both_modes_read_the_graphs_rows": true,
-   "TestASelectionAfterAMove::test_the_brush_itself_changed_the_card": true,
-   "TestASelectionAfterAMove::test_the_card_is_the_saved_pages_and_statas": true,
-   "TestASelectionAfterAMove::test_the_selection_is_cleared": true,
-   "TestAdversarialFilterMoves::test_a_move_over_many_rows_is_linear": true,
-   "TestAdversarialFilterMoves::test_a_selection_cannot_outlive_the_rows_it_named": true,
-   "TestAdversarialFilterMoves::test_a_value_is_data_not_a_qualifier": true,
-   "TestAdversarialFilterMoves::test_no_widget_value_widens_a_layers_own_rows": true,
-   "TestTheRedrawGeometry::test_a_bar_takes_the_redraws_width": true,
    "TestTheRedrawGeometry::test_a_non_finite_or_non_positive_width_is_ignored": {
     "arg": "mode",
     "other": true,
@@ -21565,474 +20490,9 @@
     "served": [
      "served"
     ]
-   },
-   "TestTheRedrawGeometry::test_extra_glyphs_are_zipped_to_the_shorter": true,
-   "TestTheReportedCase::test_the_served_scatter_keeps_its_in_after_the_move": true,
-   "TestTheServedBarAfterAMove::test_the_served_width_is_the_kept_rows_spacing": true,
-   "TestTheTotalPanelAfterAMove::test_each_panels_scatter_holds_statas_rows": true,
-   "TestTheTotalPanelAfterAMove::test_the_total_panels_fit_is_statas": true,
-   "TestTheUnlinkedRefresh::test_a_move_that_keeps_nothing_empties_every_column": true,
-   "TestTheUnlinkedRefresh::test_a_row_the_source_never_held_is_not_added": true,
-   "TestTheUnlinkedRefresh::test_a_source_without_row_labels_takes_the_frames_rows": true,
-   "TestTheUnlinkedRefresh::test_it_writes_the_rows_of_its_own_that_the_move_keeps": true
-  },
-  "test/test_served_resources.py": {
-   "TestEstimatorMemo::test_budget_evicts_lru": true,
-   "TestEstimatorMemo::test_hits_misses_and_bit_equal_results": true,
-   "TestEstimatorMemo::test_method_leaves_the_class_out_of_the_key": true,
-   "TestEstimatorMemo::test_never_in_stata_or_a_trial": true,
-   "TestEstimatorMemo::test_the_app_memoises_and_the_saved_renderer_is_untouched": true,
-   "TestEstimatorMemo::test_the_lock_guards_get_and_put": true,
-   "TestIdleSessionsAreClosed::test_activity_resets_the_clock": true,
-   "TestIdleSessionsAreClosed::test_closed_after_the_lifetime": true,
-   "TestIdleSessionsAreClosed::test_zero_means_never": true,
-   "TestNoMathjax::test_every_other_component_is_present": true,
-   "TestNoMathjax::test_only_a_mathjax_element_is_dropped": true,
-   "TestNoMathjax::test_the_renderers_template_names_none_either": true,
-   "TestNoMathjax::test_the_served_page_names_no_mathjax_script": true,
-   "TestSessionsAreCapped::test_a_closed_session_frees_its_place": true,
-   "TestSessionsAreCapped::test_a_keyless_client_gets_403_not_503": true,
-   "TestSessionsAreCapped::test_bokeh_serve_path_shows_the_busy_text": true,
-   "TestSessionsAreCapped::test_in_process_documents_take_no_slot": true,
-   "TestSessionsAreCapped::test_the_fourth_page_is_busy": true,
-   "TestTheAppsCommandLine::test_app_parser": true,
-   "TestTheAppsCommandLine::test_main_warms_up_first_and_sets_the_server": true,
-   "TestTheDataIsDecodedOncePerProcess::test_a_move_in_one_session_leaves_another_alone": true,
-   "TestTheDataIsDecodedOncePerProcess::test_five_documents_decode_once": true,
-   "TestTheDataIsDecodedOncePerProcess::test_one_entry_only": true,
-   "TestTheDataIsDecodedOncePerProcess::test_shared_arrays_are_read_only": true,
-   "TestTheDataIsDecodedOncePerProcess::test_skipped_in_a_trial_or_in_stata": true,
-   "TestTheDataIsDecodedOncePerProcess::test_two_module_runs_share_it": true,
-   "TestTheHelpers::test_defaults_from_the_environment": true,
-   "TestTheHelpers::test_idle_due": true,
-   "TestTheHelpers::test_the_holder_is_one_per_process": true,
-   "TestTheLauncherFlags::test_launch_app_passes_them": true,
-   "TestTheLauncherFlags::test_renderer_main_accepts_them": true
-  },
-  "test/test_served_throttle.py": {
-   "TestAFloodOfFilterChangesIsThrottled::test_a_client_flood_ends_on_the_last_value_it_sent": true,
-   "TestAFloodOfFilterChangesIsThrottled::test_a_thousand_select_changes_run_at_most_burst_recomputes": true,
-   "TestAnExceptionInTheCallback::test_it_propagates_and_the_next_event_still_runs": true,
-   "TestAnExceptionInTheCallback::test_one_in_the_trailing_call_leaves_the_throttle_usable": true,
-   "TestEveryCallbackGoesThroughTheThrottle::test_every_filter_and_brush_callback_is_a_throttle": true,
-   "TestExplicitSettings::test_an_explicit_burst_overrides_the_default": true,
-   "TestExplicitSettings::test_an_explicit_rate_overrides_the_default": true,
-   "TestExplicitSettings::test_both_together": true,
-   "TestSlidersRecomputeWhenTheDragEnds::test_a_drag_recomputes_once_when_it_ends": true,
-   "TestSlidersRecomputeWhenTheDragEnds::test_a_dropdown_keeps_value": true,
-   "TestSlidersRecomputeWhenTheDragEnds::test_a_slider_is_wired_to_value_throttled_and_not_value": true,
-   "TestTheAppCarriesTheThrottle::test_the_app_defines_the_helper_and_its_constants": true,
-   "TestTheAppCarriesTheThrottle::test_the_helper_is_the_renderers_own_text": true,
-   "TestTheBrushIsThrottled::test_a_thousand_selections_run_at_most_burst_and_the_last_wins": true,
-   "TestTheBurst::test_a_thousand_further_events_add_no_second_schedule": true,
-   "TestTheBurst::test_it_runs_immediately_within_the_burst": true,
-   "TestTheBurst::test_the_delay_counts_a_partly_refilled_token": true,
-   "TestTheBurst::test_the_event_after_the_burst_is_scheduled_once_for_the_next_token": true,
-   "TestTheDefaults::test_a_bucket_that_could_never_hold_a_token_is_refused": true,
-   "TestTheDefaults::test_it_is_a_bokeh_on_change_callback": true,
-   "TestTheDefaults::test_the_clock_defaults_to_time_monotonic": true,
-   "TestTheDefaults::test_the_defaults_are_read_from_the_module_constants": true,
-   "TestTheTrailingCall::test_events_run_immediately_again_once_the_clock_has_advanced": true,
-   "TestTheTrailingCall::test_it_calls_fn_once_with_the_latest_arguments": true,
-   "TestTheTrailingCall::test_it_spends_the_token_it_waited_for": true
-  },
-  "test/test_served_worker.py": {
-   "TestAClosedSessionDropsItsResult::test_closed": true,
-   "TestAsyncEqualsSync::test_corpus": true,
-   "TestBokehThreadRules::test_the_thread_rules": true,
-   "TestOneWorkerPerProcess::test_bokeh_serve_reexecution": true,
-   "TestStaleResultsAreDropped::test_two_moves": true,
-   "TestTheCue::test_a_failed_recompute_clears_it": true,
-   "TestTheCue::test_shown_then_hidden": true,
-   "TestTheLoopAnswersDuringARecompute::test_health_and_a_new_session": true,
-   "TestTheQueue::test_a_failing_job_does_not_stop_the_worker": true,
-   "TestTheQueue::test_forget": true,
-   "TestTheQueue::test_latest_per_session_fifo_across_sessions": true,
-   "TestTheQueue::test_no_lock_is_held_while_a_job_runs": true,
-   "TestTheQueue::test_the_ceiling_refuses": true,
-   "TestTheSharedObjectsOutliveTheirModule::test_rehome": true,
-   "TestTheSharedObjectsOutliveTheirModule::test_the_access_log_filter": true,
-   "TestTheSharedObjectsOutliveTheirModule::test_the_library_lock": true,
-   "TestTheSharedObjectsOutliveTheirModule::test_the_note_hook": true,
-   "TestTheSharedObjectsOutliveTheirModule::test_the_slot_release": true,
-   "TestTheSharedObjectsOutliveTheirModule::test_the_worker": true,
-   "TestTheSharedObjectsOutliveTheirModule::test_the_worker_forget_reads_no_module_name": true,
-   "TestTheTripwires::test_the_worker_draws_with_its_own_mapper_and_scheme": true,
-   "TestTheWarningFilters::test_blocks_serialise": true,
-   "TestTheWarningFilters::test_filters_survive": true,
-   "TestTheWarningFilters::test_library_blocks_serialise_with_dash_own": true,
-   "TestTheWarningFilters::test_no_local_warnings_import": true,
-   "TestTheWarningFilters::test_only_a_serving_process_locks_the_library": true,
-   "TestTheWorkerTouchesOnlyAuditedNames::test_the_walk": true,
-   "TestWhoUsesTheWorker::test_in_process_stays_inline": true,
-   "TestWhoUsesTheWorker::test_the_rule": true
-  },
-  "test/test_server.py": {
-   "TestBug21ExcludeSemantics::test_a_move_skips_only_the_graphs_its_own_widget_excludes": true,
-   "TestBug21ExcludeSemantics::test_excluding_widget_skips_target_graph": true,
-   "TestBug21ExcludeSemantics::test_generated_source_compiles": true,
-   "TestBug22MultiLayerSources::test_filter_callback_updates_all_layer_sources": true,
-   "TestBug22MultiLayerSources::test_filter_cb_iterates_list_of_sources": true,
-   "TestBug22MultiLayerSources::test_generated_source_compiles": true,
-   "TestBug22MultiLayerSources::test_graph_sources_stores_list": true,
-   "TestBug22MultiLayerSources::test_two_layer_graph_make_document": true,
-   "TestByFallbackOnAllMissingFacets::test_server_source_zero_rows_all_missing": true,
-   "TestCLIServeFlagsAccepted::test_main_accepts_server_mode": true,
-   "TestCLIServeFlagsAccepted::test_server_mode_generates_app_file": true,
-   "TestDropdownSentinelCollision::test_server_dropdown_uses_computed_sentinel": true,
-   "TestDropdownSentinelCollision::test_the_served_callback_filters_on_the_widgets_own_sentinel": true,
-   "TestFacetedAggregatePerFacetData::test_a_facets_bars_match_its_own_data": true,
-   "TestFacetedAggregatePerFacetData::test_each_facet_is_binned_from_its_own_rows": true,
-   "TestFacetedAggregatePerFacetData::test_there_are_two_facets_to_compare": true,
-   "TestGraphQualifierPropagation::test_a_top_level_qualifier_draws_only_its_rows_in_both_modes": true,
-   "TestIfExprQuoteHandling::test_a_filter_move_keeps_the_graphs_qualifier_when_served": true,
-   "TestIfExprQuoteHandling::test_a_kpi_sums_the_rows_stata_selects_in_both_modes": true,
-   "TestIfExprQuoteHandling::test_a_literal_cannot_become_code_in_either_mode": true,
-   "TestIfExprQuoteHandling::test_the_served_app_draws_the_rows_stata_selects": true,
-   "TestProxiedRateLimiterBucket::test_health_keys_its_budget_through_the_helper": true,
-   "TestProxiedRateLimiterBucket::test_helper_falls_back_to_remote_ip": true,
-   "TestProxiedRateLimiterBucket::test_helper_prefers_xff_when_the_proxy_is_trusted": true,
-   "TestProxiedRateLimiterBucket::test_helper_returns_zero_ip_when_both_absent": true,
-   "TestProxiedRateLimiterBucket::test_make_document_keys_its_budget_through_the_helper": true,
-   "TestProxiedRateLimiterBucket::test_source_defines_helper": true,
-   "TestQualifierMissingColumnGraceful::test_server_make_document_if_expr_filters_when_col_present": true,
-   "TestQualifierMissingColumnGraceful::test_server_make_document_missing_if_expr_col": true,
-   "TestRateLimiterBoundedMemory::test_empty_entry_deleted_after_timestamps_expire": true,
-   "TestRateLimiterBoundedMemory::test_expired_ip_key_removed_from_store": true,
-   "TestRateLimiterBoundedMemory::test_high_cardinality_ip_churn_store_bounded": true,
-   "TestRateLimiterBoundedMemory::test_rate_limiter_has_max_ips_attribute": true,
-   "TestRateLimiterBoundedMemory::test_rate_limiting_still_works_after_fix": true,
-   "TestRateLimiterEnforcement::test_health_handler_has_prepare_method": true,
-   "TestRateLimiterEnforcement::test_health_handler_prepare_blocks_and_returns_429": true,
-   "TestRateLimiterEnforcement::test_health_handler_prepare_calls_limiter": true,
-   "TestRateLimiterEnforcement::test_make_document_adds_429_div_when_rate_limited": true,
-   "TestRateLimiterEnforcement::test_make_document_proceeds_normally_when_allowed": true,
-   "TestRateLimiterEnforcement::test_make_document_source_contains_limiter_check": true,
-   "TestRateLimiterEnforcement::test_rate_limiter_allows_within_limit": true,
-   "TestRateLimiterEnforcement::test_rate_limiter_blocks_above_limit": true,
-   "TestRateLimiterEnforcement::test_rate_limiter_tracks_ips_independently": true,
-   "TestSeparateRateLimitBuckets::test_BUG_48_1a_session_limiter_defined": true,
-   "TestSeparateRateLimitBuckets::test_BUG_48_1b_health_limiter_defined": true,
-   "TestSeparateRateLimitBuckets::test_BUG_48_1c_health_handler_uses_health_limiter": true,
-   "TestSeparateRateLimitBuckets::test_BUG_48_1d_make_document_uses_session_limiter": true,
-   "TestSeparateRateLimitBuckets::test_BUG_48_1e_session_exhaustion_does_not_block_health": true,
-   "TestServeUniqueAppPath::test_BUG_47_1b_builder_writes_to_arbitrary_path": true,
-   "TestServeUniqueAppPath::test_BUG_47_1c_two_builds_independent_files": true,
-   "TestServeUniqueAppPath::test_BUG_47_1d_no_fixed_serve_app_name_in_generated_source": true,
-   "TestServeUniqueAppPath::test_BUG_47_1e_generated_app_importable_from_unique_path": true,
-   "TestServerAreaOptions::test_area_fcolor_applied": true,
-   "TestServerAreaOptions::test_area_fintensity_blends_the_colour": true,
-   "TestServerAxisAngle::test_angle_make_document_runs": true,
-   "TestServerAxisAngle::test_xlabel_angle_in_server_source": true,
-   "TestServerAxisAngle::test_ylabel_angle_vertical_in_server_source": true,
-   "TestServerBarSpikeParity::test_area_base_option_code_present": true,
-   "TestServerBarSpikeParity::test_bar_barwidth_option_applied": true,
-   "TestServerBarSpikeParity::test_bar_base_option_uses_bottom_param": true,
-   "TestServerBarSpikeParity::test_bar_bfcolor_applied": true,
-   "TestServerBarSpikeParity::test_bar_blcolor_applied": true,
-   "TestServerBarSpikeParity::test_scatter_mfcolor_code_present": true,
-   "TestServerBarSpikeParity::test_spike_base_option_code_present": true,
-   "TestServerByFaceting::test_by_creates_facet_figures": true,
-   "TestServerByFaceting::test_by_doc_has_roots": true,
-   "TestServerByFaceting::test_by_facet_labels_in_source": true,
-   "TestServerByFaceting::test_by_scatter_compiles": true,
-   "TestServerByFaceting::test_by_total_suboption_in_raw_string": true,
-   "TestServerByFaceting::test_by_with_histogram_compiles": true,
-   "TestServerByFaceting::test_facet_group_vals_in_source": true,
-   "TestServerByFaceting::test_filter_callback_uses_facet_group_vals": true,
-   "TestServerByFaceting::test_the_by_total_key_adds_a_total_panel_in_both_modes": true,
-   "TestServerByFacetingRespectsQualifiers::test_an_in_range_narrows_the_facets_in_both_modes": true,
-   "TestServerByFacetingRespectsQualifiers::test_if_expr_limits_facets_to_qualified_groups": true,
-   "TestServerByFacetingRespectsQualifiers::test_in_expr_limits_faceting_row_universe": true,
-   "TestServerByFacetingRespectsQualifiers::test_no_qualifier_produces_all_groups": true,
-   "TestServerByFacetingRespectsQualifiers::test_served_panels_hold_the_qualified_rows_the_saved_ones_hold": true,
-   "TestServerByTotalFullDispatch::test_by_total_bar_produces_renderer": true,
-   "TestServerByTotalFullDispatch::test_by_total_connected_produces_renderer": true,
-   "TestServerByTotalFullDispatch::test_by_total_dot_produces_renderer": true,
-   "TestServerByTotalFullDispatch::test_by_total_scatter_regression": true,
-   "TestServerByTotalFullDispatch::test_by_total_source_in_generated_source": true,
-   "TestServerConnectedOptions::test_connected_mcolor_applied": true,
-   "TestServerConnectedOptions::test_connected_msize_applied": true,
-   "TestServerDispatchConnected::test_connected_in_server_source": true,
-   "TestServerDispatchDot::test_dot_in_server_source": true,
-   "TestServerDispatchDropline::test_dropline_in_server_source": true,
-   "TestServerDispatchLfitci::test_lfitci_in_server_source": true,
-   "TestServerDispatchQfitci::test_qfitci_in_server_source": true,
-   "TestServerDispatchRarea::test_rarea_in_server_source": true,
-   "TestServerDispatchRbar::test_rbar_in_server_source": true,
-   "TestServerDispatchRcap::test_rcap_in_server_source": true,
-   "TestServerDispatchRcapsym::test_rcapsym_in_server_source": true,
-   "TestServerDispatchRconnected::test_rconnected_in_server_source": true,
-   "TestServerDispatchRline::test_rline_in_server_source": true,
-   "TestServerDispatchRspike::test_rspike_in_server_source": true,
-   "TestServerDispatchScatteri::test_scatteri_in_server_source": true,
-   "TestServerDotOptions::test_dot_mcolor_applied": true,
-   "TestServerDotOptions::test_dot_msize_applied": true,
-   "TestServerDropdownDistinctValues::test_generated_callback_checks_dunder_all_sentinel": true,
-   "TestServerDropdownDistinctValues::test_generated_callback_uses_widget_value_directly": true,
-   "TestServerDropdownDistinctValues::test_generated_code_does_not_set_opts_map": true,
-   "TestServerDropdownDistinctValues::test_generated_code_uses_dunder_all_sentinel": true,
-   "TestServerDropdownDistinctValues::test_generated_code_uses_tuple_options": true,
-   "TestServerFilterOrClauses::test_pipe_separated_filter_specs_count": true,
-   "TestServerFilterOrClauses::test_pipe_separated_two_filters_both_appear": true,
-   "TestServerFilterOrClauses::test_semicolon_separated_still_works": true,
-   "TestServerFilterOrClauses::test_single_filter_still_works": true,
-   "TestServerFilterOrClauses::test_three_filters_all_appear": true,
-   "TestServerFilterPreservesDerivedColumns::test_a_derived_column_keeps_each_kept_rows_value_after_a_move": true,
-   "TestServerFilterPreservesDerivedColumns::test_filter_callback_preserves_derived_column_length": true,
-   "TestServerFilterPreservesDerivedColumns::test_generated_callback_handles_index_column": true,
-   "TestServerFilterPreservesDerivedColumns::test_make_document_with_filter_does_not_raise": true,
-   "TestServerFilterReappliesGraphQualifiers::test_a_by_panels_qualifier_holds_after_a_move": true,
-   "TestServerFilterReappliesGraphQualifiers::test_a_graphs_if_holds_after_a_move": true,
-   "TestServerFilterReappliesGraphQualifiers::test_a_graphs_in_counts_observations_after_a_move": true,
-   "TestServerFilterReappliesGraphQualifiers::test_a_qualifier_too_deep_to_parse_does_not_break_a_move": true,
-   "TestServerFilterReappliesGraphQualifiers::test_an_in_bound_too_long_for_int_does_not_break_a_move": true,
-   "TestServerFilterReappliesGraphQualifiers::test_filter_callback_does_not_reintroduce_qualified_out_rows": true,
-   "TestServerFilterReappliesGraphQualifiers::test_make_document_with_qualified_graph_does_not_crash": true,
-   "TestServerFilterReappliesGraphQualifiers::test_the_filter_callback_does_not_run_a_hostile_qualifier": true,
-   "TestServerFitCIBand::test_lfitci_band_has_nonzero_width": true,
-   "TestServerFitCIBand::test_qfitci_band_has_nonzero_width": true,
-   "TestServerFitCIFilterRecompute::test_a_filter_move_leaves_a_pci_segment_where_it_was": true,
-   "TestServerFitCIFilterRecompute::test_lfitci_filter_callback_recomputes": true,
-   "TestServerFitCIFilterRecompute::test_lfitci_registered_in_agg_sources": true,
-   "TestServerFitCIFilterRecompute::test_mband_compute_fn_changes_with_filter": true,
-   "TestServerFitCIFilterRecompute::test_mband_filter_callback_recomputes": true,
-   "TestServerFitCIFilterRecompute::test_mband_registered_in_agg_sources": true,
-   "TestServerFitCIFilterRecompute::test_mspline_compute_fn_changes_with_filter": true,
-   "TestServerFitCIFilterRecompute::test_mspline_filter_callback_recomputes": true,
-   "TestServerFitCIFilterRecompute::test_mspline_registered_in_agg_sources": true,
-   "TestServerFitCIFilterRecompute::test_pcscatter_filter_callback_recomputes": true,
-   "TestServerFitCIFilterRecompute::test_pcscatter_registered_in_agg_sources": true,
-   "TestServerFitCIFilterRecompute::test_qfitci_filter_callback_recomputes": true,
-   "TestServerFitCIFilterRecompute::test_qfitci_registered_in_agg_sources": true,
-   "TestServerFitCIFilterRecompute::test_rscatter_filter_callback_recomputes": true,
-   "TestServerFitCIFilterRecompute::test_rscatter_registered_in_agg_sources": true,
-   "TestServerFunctionConstantExpressions::test_constant_float_renders_glyph": true,
-   "TestServerFunctionConstantExpressions::test_constant_integer_renders_glyph": true,
-   "TestServerFunctionConstantExpressions::test_constant_pi_renders_glyph": true,
-   "TestServerFunctionConstantExpressions::test_generated_source_has_scalar_broadcast": true,
-   "TestServerFunctionConstantExpressions::test_variable_expression_still_renders": true,
-   "TestServerFunctionExpressionOperators::test_function_addition_does_not_raise": true,
-   "TestServerFunctionExpressionOperators::test_function_complex_expr_does_not_raise": true,
-   "TestServerFunctionExpressionOperators::test_function_division_does_not_raise": true,
-   "TestServerFunctionExpressionOperators::test_function_multiplication_does_not_raise": true,
-   "TestServerFunctionExpressionOperators::test_function_power_does_not_raise": true,
-   "TestServerFunctionExpressionOperators::test_function_subtraction_does_not_raise": true,
-   "TestServerFunctionExpressionOperators::test_function_unary_negation_does_not_raise": true,
-   "TestServerFunctionExpressionOperators::test_function_unsafe_call_guard_in_source": true,
-   "TestServerFunctionExpressionOperators::test_function_unsafe_expr_document_still_loads": true,
-   "TestServerFunctionExpressionOperators::test_function_unsafe_name_guard_in_source": true,
-   "TestServerFunctionExpressionOperators::test_the_generated_app_validates_the_expression": true,
-   "TestServerFunctionNClamp::test_a_huge_n_is_clamped": true,
-   "TestServerFunctionNClamp::test_an_ordinary_n_is_honoured": true,
-   "TestServerFunctionNClamp::test_n_below_the_minimum_is_raised_to_two": true,
-   "TestServerGraphOptions::test_aspectratio_in_server_source": true,
-   "TestServerGraphOptions::test_note_code_in_server_source": true,
-   "TestServerGraphOptions::test_xtitle_code_in_server_source": true,
-   "TestServerGraphOptions::test_ytitle_code_in_server_source": true,
-   "TestServerGraphOptionsExtended::test_subtitle_code_in_server_source": true,
-   "TestServerGraphOptionsExtended::test_xlabel_code_in_server_source": true,
-   "TestServerGraphOptionsExtended::test_ylabel_code_in_server_source": true,
-   "TestServerHealthAndRateLimit::test_generated_source_compiles_with_health": true,
-   "TestServerHealthAndRateLimit::test_health_handler_class_in_generated_source": true,
-   "TestServerHealthAndRateLimit::test_health_route_in_main_block": true,
-   "TestServerHealthAndRateLimit::test_rate_limiter_allows_under_limit": true,
-   "TestServerHealthAndRateLimit::test_rate_limiter_blocks_over_limit": true,
-   "TestServerHealthAndRateLimit::test_rate_limiter_class_in_generated_source": true,
-   "TestServerHealthAndRateLimit::test_rate_limiter_constant_configurable": true,
-   "TestServerHealthAndRateLimit::test_rate_limiter_rapid_requests_trigger_limit": true,
-   "TestServerHistogramBinClamp::test_a_bin_count_below_one_is_raised": true,
-   "TestServerHistogramBinClamp::test_a_huge_bin_count_is_clamped": true,
-   "TestServerHistogramBinClamp::test_an_ordinary_bin_count_is_honoured": true,
-   "TestServerHistogramBinClamp::test_the_clamp_is_reported": true,
-   "TestServerHistogramOptions::test_histogram_fcolor_applied": true,
-   "TestServerHistogramOptions::test_histogram_lwidth_applied": true,
-   "TestServerLegendColsRows::test_legend_cols_in_server_source": true,
-   "TestServerLegendColsRows::test_legend_cols_make_document_runs": true,
-   "TestServerLegendColsRows::test_legend_cols_rows_combined_in_server_source": true,
-   "TestServerLegendColsRows::test_legend_rows_in_server_source": true,
-   "TestServerLegendLabelOverrides::test_legend_label_override_in_server": true,
-   "TestServerLegendLabelOverrides::test_legend_off_still_works_in_server": true,
-   "TestServerLinePlotOpts::test_line_lpattern_code_present": true,
-   "TestServerLinePlotOpts::test_line_lwidth_code_present": true,
-   "TestServerLinePlotOpts::test_scatter_msize_code_present": true,
-   "TestServerLinePlotOpts::test_scatter_msymbol_code_present": true,
-   "TestServerLinePlotOpts::test_the_line_option_reaches_the_served_glyph": true,
-   "TestServerLineWidthAllTypes::test_connected_applies_lwidth": true,
-   "TestServerLineWidthAllTypes::test_function_applies_lwidth": true,
-   "TestServerLineWidthAllTypes::test_kdensity_applies_lwidth": true,
-   "TestServerLineWidthAllTypes::test_lfit_applies_lwidth": true,
-   "TestServerLineWidthAllTypes::test_lowess_applies_lwidth": true,
-   "TestServerLineWidthAllTypes::test_mspline_applies_lwidth": true,
-   "TestServerLineWidthAllTypes::test_pcarrow_applies_lwidth": true,
-   "TestServerLineWidthAllTypes::test_pcarrow_lwidth_applies_to_arrow_annotations": true,
-   "TestServerLineWidthAllTypes::test_pcbarrow_applies_lwidth": true,
-   "TestServerLineWidthAllTypes::test_pcbarrow_lwidth_applies_to_arrow_annotations": true,
-   "TestServerLineWidthAllTypes::test_pcspike_applies_lwidth": true,
-   "TestServerLineWidthAllTypes::test_qfit_applies_lwidth": true,
-   "TestServerLineWidthAllTypes::test_rcapsym_applies_lwidth": true,
-   "TestServerLineWidthAllTypes::test_rconnected_applies_lwidth": true,
-   "TestServerLineWidthAllTypes::test_rline_applies_lwidth": true,
-   "TestServerLineWidthAllTypes::test_rspike_applies_lwidth": true,
-   "TestServerLineWidthAllTypes::test_tsline_applies_lwidth": true,
-   "TestServerLineWidthAllTypes::test_tsrline_applies_lwidth": true,
-   "TestServerLogScale::test_both_log_scales_draw_two_log_axes_in_both_modes": true,
-   "TestServerLogScale::test_log_scale_is_conditional_in_generated_code": true,
-   "TestServerLogScale::test_xscale_log_generates_x_axis_type": true,
-   "TestServerLogScale::test_yscale_log_draws_a_log_y_axis_in_both_modes": true,
-   "TestServerLpolyFpfit::test_fpfit_faceted_make_document_runs": true,
-   "TestServerLpolyFpfit::test_fpfit_generates_valid_app": true,
-   "TestServerLpolyFpfit::test_fpfit_make_document_runs": true,
-   "TestServerLpolyFpfit::test_fpfitci_generates_valid_app": true,
-   "TestServerLpolyFpfit::test_lpoly_bwidth_in_generated_source": true,
-   "TestServerLpolyFpfit::test_lpoly_degree_in_generated_source": true,
-   "TestServerLpolyFpfit::test_lpoly_faceted_bwidth_respected": true,
-   "TestServerLpolyFpfit::test_lpoly_faceted_degree_respected": true,
-   "TestServerLpolyFpfit::test_lpoly_faceted_make_document_runs": true,
-   "TestServerLpolyFpfit::test_lpoly_generates_valid_app": true,
-   "TestServerLpolyFpfit::test_lpoly_make_document_runs": true,
-   "TestServerLpolyFpfit::test_lpolyci_generates_valid_app": true,
-   "TestServerMfcolorNamed::test_mfcolor_named_colour_applied": true,
-   "TestServerMfcolorNamed::test_mlabposition_in_server_scatter_source": true,
-   "TestServerMlabel::test_mlabel_in_server_app_source": true,
-   "TestServerMlabel::test_mlabel_produces_label_renderer_in_server": true,
-   "TestServerMlabelNonScatter::test_mlabel_in_connected_produces_labelset": true,
-   "TestServerMlabelNonScatter::test_mlabel_in_dot_produces_labelset": true,
-   "TestServerMlabelNonScatter::test_mlabel_in_dropline_produces_labelset": true,
-   "TestServerMlabelNonScatter::test_mlabel_in_line_draws_no_labelset": true,
-   "TestServerMlabelNonScatter::test_mlabel_in_tsline_draws_no_labelset": true,
-   "TestServerMlabelNonScatter::test_mlabel_on_rbar_draws_no_labelset": true,
-   "TestServerMlabelNonScatter::test_mlabel_on_rline_draws_no_labelset": true,
-   "TestServerMlabelNonScatter::test_mlabel_on_rspike_draws_no_labelset": true,
-   "TestServerMsangle::test_msangle_in_server_source": true,
-   "TestServerMsangle::test_msangle_make_document_runs": true,
-   "TestServerNaNBoundsSlider::test_generated_source_has_finite_guard_range": true,
-   "TestServerNaNBoundsSlider::test_generated_source_has_finite_guard_slider": true,
-   "TestServerNaNBoundsSlider::test_make_document_all_nan_range_no_crash": true,
-   "TestServerNaNBoundsSlider::test_make_document_all_nan_slider_no_crash": true,
-   "TestServerNaNBoundsSlider::test_make_document_finite_range_builds_widget": true,
-   "TestServerNamedColors::test_bgcolor_named_color_in_server_app": true,
-   "TestServerNamedColors::test_lcolor_named_red_translates": true,
-   "TestServerNamedColors::test_mcolor_named_colour_translates": true,
-   "TestServerNewPlotTypes::test_mband_generates_valid_app": true,
-   "TestServerNewPlotTypes::test_mband_make_document_runs": true,
-   "TestServerNewPlotTypes::test_pci_generates_valid_app": true,
-   "TestServerNewPlotTypes::test_pcscatter_generates_valid_app": true,
-   "TestServerNewPlotTypes::test_rscatter_generates_valid_app": true,
-   "TestServerPcarrowPcbarrow::test_pcarrow_generates_arrow_in_server": true,
-   "TestServerPcarrowPcbarrow::test_pcbarrow_generates_arrow_in_server": true,
-   "TestServerPcarrowPcbarrow::test_pcspike_generates_segment_in_server": true,
-   "TestServerPcarrowPcbarrow::test_server_xrange_sets_range": true,
-   "TestServerPcarrowPcbarrow::test_yscale_range_bounds_the_y_axis_in_both_modes": true,
-   "TestServerPerGraphFilter::test_a_blocked_if_expr_leaves_the_data_unfiltered": true,
-   "TestServerPerGraphFilter::test_histogram_respects_in_expr": true,
-   "TestServerPerGraphFilter::test_if_expr_filters_by_condition": true,
-   "TestServerPerGraphFilter::test_in_expr_filters_rows": true,
-   "TestServerPerGraphFilter::test_in_expr_two_graphs_independent": true,
-   "TestServerPerGraphFilter::test_lfit_fits_only_the_rows_in_expr_keeps": true,
-   "TestServerPlotregionGraphregion::test_graphregion_color_in_generated_source": true,
-   "TestServerPlotregionGraphregion::test_plotregion_color_in_generated_source": true,
-   "TestServerPlotregionLwidth::test_plotregion_lwidth_in_generated_source": true,
-   "TestServerRareaOptions::test_rarea_fcolor_applied_functional": true,
-   "TestServerRbarOptions::test_rbar_bfcolor_applied": true,
-   "TestServerRbarOptions::test_rbar_lwidth_applied": true,
-   "TestServerRconnectedMlabel::test_mlabel_on_rconnected_produces_labelset": true,
-   "TestServerRconnectedRcapsymMarkers::test_rcapsym_mcolor_applied_to_markers": true,
-   "TestServerRconnectedRcapsymMarkers::test_rcapsym_msize_applied_to_markers": true,
-   "TestServerRconnectedRcapsymMarkers::test_rconnected_mcolor_applied_to_scatter": true,
-   "TestServerRconnectedRcapsymMarkers::test_rconnected_msize_applied_to_scatter": true,
-   "TestServerScatteriOptions::test_scatteri_mcolor_applied": true,
-   "TestServerSliderStringFallback::test_generated_code_has_numeric_guard_for_range": true,
-   "TestServerSliderStringFallback::test_generated_code_has_numeric_guard_for_slider": true,
-   "TestServerSliderStringFallback::test_generated_server_file_compiles_with_slider_on_string": true,
-   "TestServerSliderStringFallback::test_make_document_with_slider_on_string_does_not_raise": true,
-   "TestServerXlineYline::test_xline_and_yline_both_handled": true,
-   "TestServerXlineYline::test_xline_span_code_generated": true,
-   "TestServerXlineYline::test_yline_span_code_generated": true,
-   "TestServerXscaleYscaleReverse::test_xscale_log_only_uses_runtime_conditional_for_flip": true,
-   "TestServerXscaleYscaleReverse::test_xscale_log_reverse_server_source": true,
-   "TestServerXscaleYscaleReverse::test_xscale_reverse_in_server_source": true,
-   "TestServerXscaleYscaleReverse::test_yscale_reverse_in_server_source": true,
-   "TestTheServerDispatchesThroughTheSharedTable::test_the_dispatch_tables_are_copied_into_the_app": true,
-   "TestTheServerDispatchesThroughTheSharedTable::test_the_swapped_types_call_the_mapper_in_the_app": true,
-   "TestTheServerDispatchesThroughTheSharedTable::test_the_type_categories_are_shared_not_recopied": true,
-   "TestTimeoutUnitConsistency::test_BUG_49_1c_argparse_help_says_minutes": true,
-   "TestTimeoutUnitConsistency::test_BUG_49_1d_runtime_uses_minutes_multiplier": true,
-   "TestUnsafeTokenRegexWordBoundaries::test_the_unsafe_by_words_match_only_whole_words_in_both_modes": true,
-   "TestUnsafeTokenRegexWordBoundaries::test_unsafe_g_allows_evaluate_variable_name": true,
-   "TestUnsafeTokenRegexWordBoundaries::test_unsafe_g_blocks_bare_eval": true,
-   "TestUnsafeTokenRegexWordBoundaries::test_unsafe_g_uses_word_boundary_not_backspace": true,
-   "test_base64_round_trip": true,
-   "test_brush_callback_updates_kpi": true,
-   "test_compute_histogram_structure": true,
-   "test_compute_kdensity_constant_data_returns_empty": true,
-   "test_compute_kpi_mean_and_dcount": true,
-   "test_compute_kpi_sd_uses_ddof1": true,
-   "test_compute_lfit_100_points": true,
-   "test_escape_chars_in_data_do_not_break_syntax": true,
-   "test_filter_callback_recomputes_histogram": true,
-   "test_filter_callback_recomputes_lfit": true,
-   "test_filter_callback_updates_kpi_div": true,
-   "test_generated_contains_main_block": true,
-   "test_generated_contains_make_document": true,
-   "test_generated_contains_server_and_websocket_origin": true,
-   "test_generated_file_compiles": true,
-   "test_make_document_callable": true,
-   "test_xss_title_escaped": true
-  },
-  "test/test_server_build_options.py": {
-   "TestFilterPosition::test_filterposition_left_builds_a_sidebar": true,
-   "TestFilterPosition::test_filterposition_top_does_not": true,
-   "TestLayout::test_a_different_layout_gives_a_different_grid": true,
-   "TestLayout::test_a_malformed_layout_falls_back_to_auto": true,
-   "TestLayout::test_auto_still_squares_the_grid": true,
-   "TestLayout::test_layout_n_by_m_is_honoured": true,
-   "TestSubtitle::test_subtitle_is_escaped": true,
-   "TestSubtitle::test_subtitle_is_rendered": true,
-   "TestTabs::test_a_name_that_is_not_registered_is_dropped": true,
-   "TestTabs::test_no_tabs_option_means_no_tab_strip": true,
-   "TestTabs::test_tabs_produce_a_tab_strip": true,
-   "TestTheAppHeader::test_it_names_how_dash_runs_it": true,
-   "TestTheAppHeader::test_no_size_map_is_emitted": true
-  },
-  "test/test_server_build_returns.py": {
-   "TestBuildingDoesNotLaunch::test_it_returns": true,
-   "TestBuildingDoesNotLaunch::test_it_writes_the_file": true,
-   "TestBuildingDoesNotLaunch::test_no_process_is_left_running": true,
-   "TestBuildingDoesNotLaunch::test_the_file_it_writes_is_valid_python": true
-  },
-  "test/test_server_data_shape.py": {
-   "TestAWrappedPayloadIsUnwrapped::test_a_wrapped_payload_has_the_columns": true,
-   "TestAWrappedPayloadIsUnwrapped::test_a_wrapped_payload_yields_rows": true,
-   "TestAWrappedPayloadIsUnwrapped::test_both_shapes_give_the_same_frame": true,
-   "TestStringVariablesSurvive::test_a_numeric_column_is_still_numeric": true,
-   "TestStringVariablesSurvive::test_a_string_column_is_not_coerced_to_nan": true,
-   "TestStringVariablesSurvive::test_both_loaders_agree": true,
-   "TestStringVariablesSurvive::test_the_legacy_key_still_works": true,
-   "TestVariableLabelsSurviveToo::test_the_label_reaches_the_app": true
-  },
-  "test/test_server_dispatch.py": {
-   "TestTheAppHasNoDispatchOfItsOwn::test_its_own_code_tests_plot_types_only_where_pinned": true,
-   "TestTheAppHasNoDispatchOfItsOwn::test_one_layer_drawer": true,
-   "TestTheAppHasNoDispatchOfItsOwn::test_the_dispatch_is_the_renderers_own_code": true
+   }
   },
   "test/test_server_facets.py": {
-   "TestAByTextAdversarial::test_markup_and_code_in_a_title_run_nowhere": true,
-   "TestAByTextHoldingMacroCharactersFacets::test_a_variable_list_that_is_not_names_is_refused_with_a_note": true,
-   "TestAByTextHoldingMacroCharactersFacets::test_both_modes_draw_the_two_panels": true,
-   "TestAFacetedGraphHonoursItsQualifier::test_a_linked_faceted_graph_honours_it_too": true,
-   "TestAFacetedGraphHonoursItsQualifier::test_an_in_range_is_applied_before_grouping": true,
-   "TestAFacetedGraphHonoursItsQualifier::test_both_modes_facet_the_same_rows": true,
-   "TestAFacetedGraphHonoursItsQualifier::test_the_total_panel_is_the_qualified_total": true,
-   "TestAServedComputedLayerRecomputesWhenAFilterMoves::test_a_faceted_curve_is_recomputed_per_panel": true,
-   "TestAServedComputedLayerRecomputesWhenAFilterMoves::test_a_histogram_is_rebinned": true,
-   "TestAServedComputedLayerRecomputesWhenAFilterMoves::test_a_qualified_layer_stays_qualified_after_a_filter_move": true,
-   "TestAServedComputedLayerRecomputesWhenAFilterMoves::test_the_layer_equals_a_saved_one_on_the_filtered_rows": true,
-   "TestAnUnimplementedBySuboptionIsNamed::test_an_unsafe_by_string_still_facets_nothing": true,
-   "TestAnUnimplementedBySuboptionIsNamed::test_the_served_app_warns_the_same_way": true,
-   "TestEveryTypeFacetsTheSameWayInBothModes::test_a_by_variable_that_does_not_exist_leaves_one_figure": true,
-   "TestEveryTypeFacetsTheSameWayInBothModes::test_a_layered_graph_agrees": true,
-   "TestEveryTypeFacetsTheSameWayInBothModes::test_a_linked_faceted_graph_agrees": true,
    "TestEveryTypeFacetsTheSameWayInBothModes::test_every_panel_draws": {
     "arg": "mode",
     "other": true,
@@ -22048,21 +20508,9 @@
      true,
      false
     ]
-   },
-   "TestEveryTypeFacetsTheSameWayInBothModes::test_marker_labels_and_hover_reach_every_panel": true,
-   "TestEveryTypeFacetsTheSameWayInBothModes::test_the_missing_panel_agrees": true,
-   "TestEveryTypeFacetsTheSameWayInBothModes::test_the_no_glyph_mapper_needle_is_live": true,
-   "TestEveryTypeFacetsTheSameWayInBothModes::test_the_panels_agree": true,
-   "TestEveryTypeFacetsTheSameWayInBothModes::test_the_total_panel_agrees_too": true,
-   "TestEveryTypeFacetsTheSameWayInBothModes::test_two_by_variables_agree": true,
-   "TestTheGeneratedAppHasOneDispatch::test_no_facet_chain_remains": true,
-   "TestTheGeneratedAppHasOneDispatch::test_the_facet_panels_use_the_parsed_column_count": true,
-   "TestTheGeneratedAppHasOneDispatch::test_the_plot_loop_is_written_once": true
+   }
   },
   "test/test_server_function_security.py": {
-   "TestAKeywordArgumentCannotExecute::test_no_call_with_keywords_is_accepted": true,
-   "TestAKeywordArgumentCannotExecute::test_the_emitted_mapper_cannot_evaluate_python": true,
-   "TestAKeywordArgumentCannotExecute::test_the_served_app_does_not_run_a_keyword_payload": true,
    "TestAKeywordArgumentCannotExecute::test_the_verdict_count_sees_an_accepted_expression": {
     "arg": "mode",
     "other": false,
@@ -22072,79 +20520,7 @@
     "served": [
      "served"
     ]
-   },
-   "TestOrdinaryFunctionPlotsStillWork::test_a_plain_expression_still_draws": true
-  },
-  "test/test_server_kpi_card.py": {
-   "TestAPlotOfAVariableAgainstItself::test_scatter_y_y_does_not_crash_the_server_app": true,
-   "TestAStataColourNameMeansStatasColour::test_a_greyscale_name_resolves": true,
-   "TestAStataColourNameMeansStatasColour::test_navy_is_statas_navy_not_css_navy": true,
-   "TestTheCardLooksTheSameInBothModes::test_html_in_a_title_is_still_escaped": true,
-   "TestTheCardLooksTheSameInBothModes::test_the_card_class_is_the_same": true,
-   "TestTheCardLooksTheSameInBothModes::test_the_title_and_subtitle_are_present": true,
-   "TestTheCardLooksTheSameInBothModes::test_the_value_font_size_matches": true,
-   "TestTheServerSanitisesAKpiColour::test_a_bgcolor_payload_is_blocked_too": true,
-   "TestTheServerSanitisesAKpiColour::test_a_css_property_injection_does_not_reach_the_document": true
-  },
-  "test/test_server_layer_defects.py": {
-   "TestAKpiQualifierIsApplied::test_a_kpi_if_is_honoured": true,
-   "TestAKpiQualifierIsApplied::test_a_kpi_in_is_honoured": true,
-   "TestAKpiQualifierIsApplied::test_a_kpi_qualifier_cannot_execute": true,
-   "TestAKpiQualifierIsApplied::test_an_unqualified_kpi_agrees": true,
-   "TestALayerThatDrewNothingSaysSoInBothModes::test_a_layer_that_drew_is_not_reported": true,
-   "TestALayerThatDrewNothingSaysSoInBothModes::test_a_rejected_function_expression_is_reported": true,
-   "TestALayerThatDrewNothingSaysSoInBothModes::test_no_type_is_reported_empty_in_only_one_mode": true,
-   "TestALayerThatDrewNothingSaysSoInBothModes::test_the_report_names_the_layer_that_failed": true,
-   "TestAPerPlotQualifierIsRead::test_a_plot_level_if_selects_rows": true,
-   "TestAPerPlotQualifierIsRead::test_a_plot_level_in_selects_rows": true,
-   "TestAPerPlotQualifierIsRead::test_a_range_layers_qualifier_is_read": true,
-   "TestAPerPlotQualifierIsRead::test_a_second_layers_qualifier_is_not_lost": true,
-   "TestAPerPlotQualifierIsRead::test_an_injection_in_a_plot_qualifier_does_not_execute": true,
-   "TestAPerPlotQualifierIsRead::test_the_qualifier_reaches_every_ordinary_type": true,
-   "TestEveryFigureCarriesTheSameHover::test_an_extra_hover_column_does_not_change_which_rows_are_drawn": true,
-   "TestEveryFigureCarriesTheSameHover::test_hover_adds_its_variable_in_both_modes": true,
-   "TestEveryFigureCarriesTheSameHover::test_hover_reaches_the_served_tooltip": true,
-   "TestEveryFigureCarriesTheSameHover::test_no_figure_carries_two_identical_hovers": true,
-   "TestEveryFigureCarriesTheSameHover::test_the_same_tooltips_in_both_modes": true,
-   "TestEveryFigureCarriesTheSameHover::test_the_types_ac_10_3_names_have_a_tooltip": true,
-   "TestLayoutPlacementMeansOneThing::test_the_generated_app_has_no_second_parser": true,
-   "TestMlabelIsDrawnExactlyAsTheSavedDashboardDrawsIt::test_a_labelled_layer_is_labelled_once": true,
-   "TestMlabelIsDrawnExactlyAsTheSavedDashboardDrawsIt::test_the_generated_app_has_no_second_mlabel_implementation": true,
-   "TestMlabelIsDrawnExactlyAsTheSavedDashboardDrawsIt::test_the_same_labels_in_both_modes": true,
-   "TestTheKpiCardIsFormattedTheSameWay::test_a_format_reads_the_same_in_both_modes": true,
-   "TestTheKpiCardIsFormattedTheSameWay::test_a_variables_own_display_format_is_used": true,
-   "TestTheKpiCardIsFormattedTheSameWay::test_the_c_suffix_groups_and_the_plain_form_does_not": true,
-   "TestTheLegendSaysTheSameThing::test_a_band_and_its_line_are_keyed_separately": true,
-   "TestTheLegendSaysTheSameThing::test_a_scheme_changes_the_key_size_in_both_modes": true,
-   "TestTheLegendSaysTheSameThing::test_the_level_reaches_the_bands_key": true,
-   "TestTheLegendSaysTheSameThing::test_the_same_keys_at_the_same_size": true,
-   "TestTheUnificationKeepsD2Closed::test_a_pc_plot_with_a_repeated_variable_agrees": true,
-   "TestTheUnificationKeepsD2Closed::test_fpfitci_draws_its_band_in_both_modes": true,
-   "TestTheUnificationKeepsD2Closed::test_pci_draws_the_same_segments": true
-  },
-  "test/test_server_scheme.py": {
-   "TestSchemeChrome::test_a_scheme_that_draws_a_grid_draws_it": true,
-   "TestSchemeChrome::test_a_scheme_that_draws_no_grid_draws_no_grid": true,
-   "TestSchemeChrome::test_the_plot_region_takes_the_schemes_colour": true,
-   "TestSchemeColour::test_an_explicit_mcolor_still_wins_over_the_scheme": true,
-   "TestSchemeColour::test_successive_plots_walk_the_scheme_sequence": true,
-   "TestSchemeColour::test_the_scheme_decides_the_glyph_colour": true,
-   "TestSchemeColour::test_the_session_scheme_applies_when_nothing_else_is_asked": true,
-   "TestSchemeColour::test_theme_is_honoured_when_no_scheme_is_given": true,
-   "TestSchemeColour::test_two_schemes_give_two_colours": true,
-   "TestSchemeMarkersAndDashes::test_a_line_takes_the_schemes_dash_pattern": true,
-   "TestSchemeMarkersAndDashes::test_a_second_series_gets_the_second_marker": true,
-   "TestSchemeMarkersAndDashes::test_an_explicit_lpattern_still_wins": true,
-   "TestSchemeMarkersAndDashes::test_an_explicit_msymbol_still_wins": true,
-   "TestSchemeMarkersAndDashes::test_the_marker_comes_from_the_scheme": true,
-   "TestSchemeMarkersAndDashes::test_the_marker_size_comes_from_the_scheme": true
-  },
-  "test/test_silent_empty_layers.py": {
-   "TestAConstantKdensity::test_a_given_bandwidth_draws_the_kernel_peak": true,
-   "TestAConstantKdensity::test_draws_twoways_zeros": true,
-   "TestAConstantXLowess::test_draws_nothing_in_silence": true,
-   "TestAnAllMissingPlainLayer::test_draws_nothing_in_silence": true,
-   "TestAnAllMissingScatter::test_draws_nothing_in_silence": true
+   }
   },
   "test/test_size_reference.py": {
    "TestReference::test_scale_leaves_the_reference": {
@@ -22179,7 +20555,6 @@
      "served"
     ]
    },
-   "TestBothModesAfterAMove::test_sizes_survive_a_move": true,
    "TestEmptyOptionsChangeNothing::test_label_options": {
     "arg": "mode",
     "other": true,
@@ -22376,8 +20751,6 @@
      "served"
     ]
    },
-   "TestStataRatios::test_label_offsets": true,
-   "TestStataRatios::test_sizes": true,
    "TestTheDefaultSizes::test_the_default_marker": {
     "arg": "mode",
     "other": true,
@@ -22529,8 +20902,7 @@
     "served": [
      "served"
     ]
-   },
-   "TestScaleHoldsAcrossAMove::test_the_served_redraw_scales_them": true
+   }
   },
   "test/test_sizing_browser.py": {
    "TestEveryLabelInsideInChrome::test_inside_the_canvas": {
@@ -22726,12 +21098,6 @@
     ]
    }
   },
-  "test/test_sourceless_renderer.py": {
-   "TestASourcelessRendererWritesTheApp::test_a_renderer_with_its_source_writes_text": true,
-   "TestASourcelessRendererWritesTheApp::test_a_stub_names_the_globals_its_code_reads": true,
-   "TestASourcelessRendererWritesTheApp::test_it_runs_only_under_the_python_that_wrote_it": true,
-   "TestASourcelessRendererWritesTheApp::test_the_app_draws_the_same_document": true
-  },
   "test/test_stat_accept.py": {
    "TestTheEmptyFit::test_no_note_for_n_minus_one": {
     "arg": "mode",
@@ -22775,10 +21141,6 @@
      "served"
     ]
    },
-   "TestBuildTicksAskStata::test_colour_keys_keep_the_model_after_a_move": true,
-   "TestBuildTicksAskStata::test_served_colour_keys_match_saved": true,
-   "TestBuildTicksAskStata::test_served_minor_counts_match_saved": true,
-   "TestBuildTicksAskStata::test_served_prepass": true,
    "TestCountTickAndMinmaxMove::test_minmax": {
     "arg": "mode",
     "other": true,
@@ -22869,18 +21231,6 @@
      "served"
     ]
    }
-  },
-  "test/test_statistical_helpers.py": {
-   "TestTheServedAppCarriesEveryName::test_every_listed_name_exists": true,
-   "TestTheServedAppCarriesEveryName::test_every_module_name_glyphmapper_reads_is_defined_in_the_app": true
-  },
-  "test/test_string_plot_variables.py": {
-   "TestAStringPlotVariableIsRefused::test_in_both_modes": true,
-   "test_a_string_in_an_option_is_not_refused": true
-  },
-  "test/test_string_value_export.py": {
-   "TestBothRenderersLoadEveryValueExactly::test_missing_numbers_are_missing_in_both": true,
-   "TestBothRenderersLoadEveryValueExactly::test_saved_and_served": true
   },
   "test/test_stroke_align.py": {
    "TestDots::test_dlalign_sizes": {
@@ -23440,9 +21790,6 @@
     ]
    }
   },
-  "test/test_style_value_notes.py": {
-   "TestBothModes::test_served_as_saved": true
-  },
   "test/test_style_words.py": {
    "TestTheSites::test_case": {
     "arg": "mode",
@@ -23476,17 +21823,6 @@
      "served"
     ]
    }
-  },
-  "test/test_stylelists.py": {
-   "TestAfterAFilterMove::test_served_range_move_keeps_each_series_style": true,
-   "TestBothModesDrawTwowaysSeries::test_line_lists": true,
-   "TestBothModesDrawTwowaysSeries::test_marker_lists": true,
-   "TestBothModesDrawTwowaysSeries::test_no_unrecognised_note": true,
-   "TestBothModesDrawTwowaysSeries::test_padding_and_extras": true,
-   "TestBothModesDrawTwowaysSeries::test_quoted_elements": true,
-   "TestBothModesDrawTwowaysSeries::test_shorthands": true,
-   "TestBothModesDrawTwowaysSeries::test_single_y_takes_the_first": true,
-   "TestByPanels::test_every_panel_draws_each_series_style": true
   },
   "test/test_subopt_abbrev.py": {
    "TestAxisAbbreviations::test_each_spelling_draws_as_the_full_name": {
@@ -23678,8 +22014,7 @@
     "served": [
      "served"
     ]
-   },
-   "TestTheMoveKeepsIt::test_served_after_a_move": true
+   }
   },
   "test/test_subopt_colours.py": {
    "TestSubOptionCommaColours::test_quoted_comma_draws_its_string": {
@@ -23831,9 +22166,7 @@
     "served": [
      "served"
     ]
-   },
-   "TestSameCell::test_served_first": true,
-   "TestServedCopy::test_names": true
+   }
   },
   "test/test_taxis_options.py": {
    "TestAMixedAxis::test_layers": {
@@ -23890,18 +22223,6 @@
    }
   },
   "test/test_textbox_grammar.py": {
-   "TestAbbreviationsAreSubOptions::test_a_full_name_and_an_abbreviation_together": true,
-   "TestAbbreviationsAreSubOptions::test_c_red_is_a_red_title": true,
-   "TestAbbreviationsAreSubOptions::test_every_size_spelling": true,
-   "TestAxisTwoRouting::test_axis_2_titles_the_right_axis": true,
-   "TestAxisTwoRouting::test_lines_and_size_survive_the_route": true,
-   "TestAxisTwoRouting::test_the_route_runs_before_the_lone_rewrite": true,
-   "TestEmptyTitles::test_defaults_stay_when_absent": true,
-   "TestEmptyTitles::test_empty_text_removes_the_title": true,
-   "TestEmptyTitles::test_empty_text_with_a_sub_option": true,
-   "TestEmptyTitles::test_second_axis_empty": true,
-   "TestPrefixSuffix::test_lone_suffix_and_prefix": true,
-   "TestSecondAxisTitleIsATextbox::test_styling_holds_in_either_renderer_order": true,
    "TestSecondAxisTitleIsATextbox::test_text_lines_size_colour": {
     "arg": "mode",
     "other": true,
@@ -23921,25 +22242,9 @@
     "served": [
      "served"
     ]
-   },
-   "TestTheServedCopy::test_the_names_are_copied": true
-  },
-  "test/test_textbox_multiline.py": {
-   "TestALegendLabelAdversarial::test_a_labels_words_are_never_sub_options": true,
-   "TestALegendLabelAdversarial::test_a_long_label_is_read_in_bounded_time": true,
-   "TestALegendLabelAdversarial::test_markup_is_the_keys_text_and_never_raw_on_the_page": true,
-   "TestALegendLabelAdversarial::test_python_and_stata_in_a_label_run_nowhere": true,
-   "TestALegendLabelIsReadAsStataReadsIt::test_a_key_number_out_of_range_changes_nothing": true,
-   "TestALegendLabelIsReadAsStataReadsIt::test_the_key_is_twoways_in_both_modes": true,
-   "TestBothModesDrawTheTextAsTyped::test_an_axis_title_is_the_same_saved_and_served": true,
-   "TestBothModesDrawTheTextAsTyped::test_subtitle_note_and_caption_are_the_same_saved_and_served": true,
-   "TestBothModesDrawTheTextAsTyped::test_the_title_is_the_same_saved_and_served": true,
-   "TestTextboxAdversarial::test_long_runs_of_quotes_and_apostrophes_are_read_in_bounded_time": true,
-   "TestTextboxAdversarial::test_macro_smcl_markup_and_python_in_a_string_arrive_as_written": true,
-   "TestTextboxAdversarial::test_text_inside_a_string_never_becomes_a_suboption": true
+   }
   },
   "test/test_textbox_no_text.py": {
-   "TestEndToEnd::test_served_app_after_a_filter_move": true,
    "TestSecondAxisDefaultTitle::test_default_title": {
     "arg": "mode",
     "other": true,
@@ -23970,7 +22275,6 @@
      "served"
     ]
    },
-   "TestSecondAxisDefaultTitle::test_parity_under_ylabel_labsize": true,
    "TestSecondAxisDefaultTitle::test_scheme_style": {
     "arg": "mode",
     "other": true,
@@ -24091,8 +22395,6 @@
      "served"
     ]
    },
-   "TestTheFixtureIsPinned::test_dash_draws_what_twoway_draws": true,
-   "TestTheServedCopy::test_names": true,
    "TestTrailingComma::test_double_comma": {
     "arg": "mode",
     "other": true,
@@ -24951,8 +23253,6 @@
    }
   },
   "test/test_title_escaping.py": {
-   "TestTheHarnessIsHonest::test_a_plain_subtitle_reaches_the_div_unchanged": true,
-   "TestTheHarnessIsHonest::test_a_plain_tab_title_reaches_the_panel": true,
    "TestTheSubtitleIsAnHtmlSink::test_the_subtitle_div_disables_math": {
     "arg": "mode",
     "other": true,
@@ -24985,7 +23285,6 @@
    }
   },
   "test/test_toolbar.py": {
-   "TestBothModesAgree::test_the_same_toolbars": true,
    "TestTheByPng::test_a_lone_graphs_outline": {
     "arg": "mode",
     "other": true,
@@ -25017,16 +23316,6 @@
      "served"
     ]
    },
-   "TestTheParityGuardSeesAToolbarDrift::test_a_grid_that_saves_under_another_name_differs": true,
-   "TestTheParityGuardSeesAToolbarDrift::test_an_untouched_pair_agrees": true,
-   "TestTheParityGuardSeesAToolbarDrift::test_the_same_tools_in_another_order_differ": true,
-   "TestTheServedApp::test_every_figure_has_the_nine_tools_in_order": true,
-   "TestTheServedApp::test_every_grid_saves_as_dashboard": true,
-   "TestTheServedApp::test_layout_bs_saves_each_graph_under_its_name": true,
-   "TestTheServedApp::test_no_two_figures_share_a_tool": true,
-   "TestTheServedApp::test_tabs_and_a_by_graph_each_save_as_dashboard": true,
-   "TestTheServedApp::test_the_app_reads_the_saved_renderer_s_list": true,
-   "TestTheServedApp::test_the_app_s_copy_of_the_helpers_behaves_as_the_renderer_s": true,
    "TestWhatIsActiveWhenThePageOpens::test_every_toolbar_leaves_the_choice_to_bokeh": {
     "arg": "mode",
     "other": true,
@@ -25036,11 +23325,9 @@
     "served": [
      "served"
     ]
-   },
-   "TestWhatIsActiveWhenThePageOpens::test_wheel_zoom_is_off_until_it_is_clicked": true
+   }
   },
   "test/test_ts_operators.py": {
-   "TestAFilterMoveKeepsTheComputedSeries::test_served": true,
    "TestBothModesMatchTwoway::test_every_probe": {
     "arg": "mode",
     "other": true,
@@ -25051,7 +23338,6 @@
      "served"
     ]
    },
-   "TestTakingTheColumnsIn::test_served_build_refuses_a_bad_map": true,
    "TestTheCsv::test_the_header_is_the_expression": {
     "arg": "mode",
     "other": true,
@@ -25072,7 +23358,6 @@
      "served"
     ]
    },
-   "TestTheServedCopy::test_the_app_defines_the_names": true,
    "TestTheTsColumnNamesNeverReachTheUser::test_case": {
     "arg": "mode",
     "other": true,
@@ -25174,38 +23459,12 @@
     "served": [
      "served"
     ]
-   },
-   "TestTheSixResolveInBothModes::test_unchanged_after_a_filter_move": true
+   }
   },
   "test/test_twoway_option_parity.py": {
-   "TestAdversarialTwowayOptions::test_markup_in_a_value_is_named_as_text_and_never_drawn": true,
-   "test_a_bad_clcolor_is_named_once_in_both_modes": true,
-   "test_a_bad_mlabangle_is_named_and_drawn_horizontal": true,
-   "test_a_format_dash_does_not_reproduce_is_named": true,
-   "test_mlabangle_reaches_every_layer_that_labels": true,
-   "test_mlabangle_rotates_the_labels_in_both_modes": true,
-   "test_mlabformat_changes_nothing_on_a_string_variable": true,
-   "test_mlabformat_changes_nothing_on_a_value_labelled_variable": true,
-   "test_mlabformat_formats_numeric_labels_in_both_modes": true,
-   "test_mlabformat_g_is_honoured_in_both_modes": true,
-   "test_mlabformat_on_a_line_layer_in_both_modes": true,
-   "test_no_mlabangle_draws_horizontal_labels": true,
-   "test_on_a_ci_type_the_band_is_untouched": true,
-   "test_on_connected_the_markers_are_untouched": true,
-   "test_precedence_in_both_modes": true,
-   "test_the_triple_styles_the_line_in_both_modes": true,
-   "test_two_layers_label_one_variable_in_two_formats": true
-  },
-  "test/test_unicode_names.py": {
-   "TestByOnAUnicodeName::test_panels_are_drawn_in_both_modes": true,
-   "TestColorvarOnAUnicodeName::test_colours_are_drawn_in_both_modes": true,
-   "TestFilterOnAUnicodeName::test_a_dropdown_is_built_in_both_modes": true,
-   "TestFilterOnAUnicodeName::test_a_range_widget_is_built_in_both_modes": true,
-   "TestHoverOnAUnicodeName::test_the_tooltip_field_is_kept_in_both_modes": true,
-   "TestTheServedAppCarriesTheCheck::test_the_generated_app_defines_dash_is_stata_name": true
+   "test_mlabformat_g_is_honoured_in_both_modes": true
   },
   "test/test_unlabelled_variables.py": {
-   "TestAfterAFilterMove::test_served_names_survive_a_move": true,
    "TestBothModesNameAnUnlabelledVariable::test_a_colour_key_is_titled_by_name": {
     "arg": "mode",
     "other": true,
@@ -25336,7 +23595,6 @@
      "served"
     ]
    },
-   "TestBothModesNameAnUnlabelledVariable::test_the_modes_agree": true,
    "TestBothModesNameAnUnlabelledVariable::test_tooltip_rows_name_the_variables": {
     "arg": "mode",
     "other": true,
@@ -25366,8 +23624,7 @@
     "served": [
      "served"
     ]
-   },
-   "TestTheServedCopy::test_the_app_defines_the_helpers": true
+   }
   },
   "test/test_unread_scheme_directives.py": {
    "TestNoNoteForUnreadDirectives::test_builds_are_silent": {
@@ -25379,8 +23636,7 @@
     "served": [
      "served"
     ]
-   },
-   "TestUnreadDirectivesAreRetained::test_the_served_app_carries_them": true
+   }
   },
   "test/test_user_field_shadowing.py": {
    "TestUserFieldShadowing::test_hover_x": {
@@ -25447,7 +23703,6 @@
      "served"
     ]
    },
-   "TestRangeBounds::test_served_copy": true,
    "TestRangeVar::test_both_modes": {
     "arg": "mode",
     "other": true,
@@ -25470,10 +23725,6 @@
    }
   },
   "test/test_value_labels_drawn.py": {
-   "TestHoverShowsValueLabels::test_a_hostile_value_label_is_data": true,
-   "TestHoverShowsValueLabels::test_hover_foreign_shows_domestic_and_foreign": true,
-   "TestHoverShowsValueLabels::test_the_column_is_on_every_source_the_tooltip_attaches_to": true,
-   "TestHoverShowsValueLabels::test_the_parity_cases_with_hover_foreign": true,
    "TestValueLabelsOnAxes::test_by_panels_each_carry_the_overrides": {
     "arg": "mode",
     "other": true,
@@ -25536,7 +23787,6 @@
    }
   },
   "test/test_value_lists.py": {
-   "TestAfterAFilterMove::test_served_move_keeps_each_series_value": true,
    "TestBothModesDrawEachSeriesValue::test_each_series_draws_its_own_value": {
     "arg": "mode",
     "other": true,
@@ -25610,13 +23860,6 @@
     ]
    }
   },
-  "test/test_version_floor.py": {
-   "TestTheFloorAdmitsTheServedLauncher::test_the_launch_flags_need_no_newer_python_than_the_floor": true,
-   "TestTheFloorInterpretersBehaveAlike::test_the_child_prints_tracebacks_from_the_handed_over_source": true,
-   "TestTheGeneratedAppEvaluatesNoAnnotationAtImport::test_pep585_and_pep604_annotations_are_deferred": true,
-   "TestTheGeneratedAppEvaluatesNoAnnotationAtImport::test_the_future_import_is_the_first_statement": true,
-   "TestThePythonFloorIsOneNumber::test_the_renderer_and_the_app_hold_the_same_floor": true
-  },
   "test/test_webgl_backend.py": {
    "TestDashedLinesStayOnCanvas::test_a_dashed_scheme_default_is_canvas": {
     "arg": "mode",
@@ -25658,7 +23901,6 @@
      "srv"
     ]
    },
-   "TestTheSwitchCountsDrawnRows::test_a_view_counts_its_kept_rows": true,
    "TestTheSwitchCountsDrawnRows::test_by_panels_count_their_own_rows": {
     "arg": "mode",
     "other": true,
@@ -25733,7 +23975,6 @@
    }
   },
   "test/test_weighted_markers.py": {
-   "TestAfterAMove::test_served": true,
    "TestBadWeights::test_missing": {
     "arg": "mode",
     "other": true,
@@ -25853,8 +24094,7 @@
     "served": [
      "served"
     ]
-   },
-   "TestTheServedCopy::test_name": true
+   }
   },
   "test/test_width_room.py": {
    "TestDashAgainstTwoway::test_the_insets": {
@@ -26003,9 +24243,7 @@
     "served": [
      "served"
     ]
-   },
-   "TestMoves::test_served": true,
-   "TestTokens::test_served_copy": true
+   }
   },
   "test/test_zero_obs.py": {
    "TestAnEmptyContour::test_contourline_no_rows_draws": {

@@ -112,7 +112,6 @@ def _mls_all(objs):
     return objs + mlabel_sets(objs)
 
 
-
 def _run(code, args, cb_obj=None):
     """Run *code* under node with *args*; write what it left in every
     ColumnDataSource, BooleanFilter and Div back into the Python models."""
@@ -1107,34 +1106,6 @@ class TestALinkedJitteredScatterServed:
         return {int(lab[i]) + 1: (float(d[sc.glyph.x][i]),
                                   float(d[sc.glyph.y][i])) for i in rows}
 
-    @pytest.mark.parametrize("qual,obs", [
-        ({}, [1, 2, 5, 6, 7, 8, 9, 10]),
-        ({"in_expr": "2/9"}, [2, 5, 6, 7, 8, 9]),
-    ])
-    def test_it_is_linked_and_draws_what_the_saved_page_draws(self, qual,
-                                                               obs):
-        t = self._T()
-        doc = _served_doc(t._spec(None, qual), _DF_MISSING)
-        sc = self._scatters(doc)
-        assert sc["g1"].data_source is sc["g2"].data_source
-        got = self._points(sc["g1"], self._rows(sc["g1"]))
-        want = t._expected(obs)
-        assert sorted(got) == obs
-        assert all(got[o] == pytest.approx(want[o]) for o in want)
-
-    def test_a_move_keeps_its_rows_where_they_were(self):
-        from test_mode_parity import _fire, _widgets_of
-        t = self._T()
-        doc = _served_doc(t._spec({"filter": _MOVES[0][1]}), _DF_MISSING)
-        g1 = self._scatters(doc)["g1"]
-        before = self._points(g1, self._rows(g1))
-        [w] = [w for w in _widgets_of(doc) if isinstance(w, Select)]
-        _fire(w, [v for v, lab in w.options if lab == "Foreign"][0])
-        g1 = self._scatters(doc)["g1"]
-        after = self._points(g1, self._rows(g1))
-        assert set(after) == {2, 6, 8, 10}
-        assert all(after[o] == pytest.approx(before[o]) for o in after)
-
 
 class TestAnUnlinkedJitteredScatterServed:
     """Without link(), a served filter move keeps a jittered scatter's kept
@@ -1154,20 +1125,6 @@ class TestAnUnlinkedJitteredScatterServed:
     def test_the_spec_is_unlinked(self):
         spec = self._spec({"filter": _MOVES[0][1]})
         assert "link" not in spec.get("build_options", {})
-
-    def test_a_move_keeps_its_rows_where_they_were(self):
-        from test_mode_parity import _fire, _widgets_of
-        doc = _served_doc(self._spec({"filter": _MOVES[0][1]}), _DF_MISSING)
-        g1 = self._S._scatters(doc)["g1"]
-        before = self._S._points(g1, self._S._rows(g1))
-        assert sorted(before) == [1, 2, 5, 6, 7, 8, 9, 10]
-        [w] = [w for w in _widgets_of(doc) if isinstance(w, Select)]
-        _fire(w, [v for v, lab in w.options if lab == "Foreign"][0])
-        g1 = self._S._scatters(doc)["g1"]
-        after = self._S._points(g1, self._S._rows(g1))
-        assert set(after) == {2, 6, 8, 10}
-        assert all(after[o] == pytest.approx(before[o]) for o in after), (
-            {o: (before[o], after[o]) for o in after})
 
 
 # ---------------------------------------------------------------------------
@@ -1227,11 +1184,6 @@ class TestTheOptionValueOfADate:
         assert dr._dash_option_value(v) == float(
             int(v.astype(np.int64)))
 
-    def test_the_served_mask_still_selects_by_date(self):
-        col = pd.Series(pd.to_datetime(["2001-12-31", "2002-01-01", None]))
-        want = dr._dash_option_value(col[1])
-        assert list(dr._dash_dropdown_mask(col, want)) == [False, True,
-                                                           False]
 
     def test_a_number_and_a_string_are_unchanged(self):
         assert dr._dash_option_value(1.0) == 1.0
@@ -1285,32 +1237,10 @@ class TestTheSavedPageAgreesWithTheServedApp:
     """WP-29 P0.15: after a move the saved page draws what the served app
     draws, figure by figure."""
 
-    @pytest.mark.parametrize("layout", ["by", "graph-if"])
-    def test_a_qualified_layer_in_a_linked_graph(self, layout):
-        spec = _linked_layer_if_spec(layout)
-        action = ("RangeSlider", (4500.0, 11385.0))
-        saved = _saved_after_move(spec, action)
-        served = _served_after_move(spec, action)[0]
-        assert len(saved) == len(served), "figure counts differ"
-        for i, (a, b) in enumerate(zip(saved, served)):
-            diffs = _diff(a["glyphs"], b["glyphs"])
-            assert not diffs, _explain(layout, f"figure {i} glyphs, saved "
-                                               f"against served", diffs)
-
 
 class TestTheTruthCheckHelpers:
     """WP-29 P0.15: ``filter_truth_check.layer_rows``, which the Stata
     cases QF-01 and QF-02 read, counts each layer's rows in both modes."""
-
-    def test_layer_rows_reads_both_modes(self):
-        import filter_truth_check as ftc
-        spec = _spec([plot_for("scatter")],
-                     {"filter": "foreign, type(dropdown)"})
-        spec["build_options"]["filters"] = [
-            {"varname": "foreign", "type": "dropdown"}]
-        sp, dp = _write(spec, _DF)
-        assert ftc.layer_rows(sp, dp, [(0, 1.0)]) == {
-            "saved": [[5]], "served": [[5]]}
 
 
 # ---------------------------------------------------------------------------

@@ -253,23 +253,6 @@ class TestRecastAfterAMove:
                   for _, rs in groups for rr in rs]
         assert any(type(rr.glyph).__name__ == "Scatter" for rr in tagged)
 
-    def test_kdensity_area_served(self):
-        """After a dropdown move the served app redraws the recast density
-        over the kept rows, as the un-recast density."""
-        move = tp._MOVES[0]
-        _, filt, action, _ = move
-        out = []
-        for opts in ({"recast": "area"}, {}):
-            spec = tp._spec(plots=[plot_for("kdensity", opts)],
-                            build_options={"filter": filt})
-            doc, _ = jo._served_move(spec, tp._DF, action)
-            fig = jo._served_figs(doc)[0]
-            out.append((_glyphs(fig), _points(fig)))
-        # Flipped (WP-34 PIC-1): the fill, its outline ring and its key
-        # swatch (A-6).
-        assert out[0][0] == ["VArea", "Line", "Quad"] and out[0][1]
-        assert out[0][1] == out[1][1]
-
 
 class TestTheFixture:
 

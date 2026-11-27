@@ -268,7 +268,12 @@ class TestTheBatchTierIsNotCollected:
         found = {n for n in os.listdir(_HERE)
                  if n.startswith("test_") and n.endswith(".py")
                  and C._batch_file(os.path.join(_HERE, n))}
-        assert found == {"test_mode_parity.py"} | set(_RULED_BATCH_FILES)
+        base = {"test_mode_parity.py"} | set(_RULED_BATCH_FILES)
+        # A batch file's served tests are in its _served.py twin, which
+        # carries the same mark (split 27nov2026).
+        twins = {n[:-3] + "_served.py" for n in base
+                 if os.path.isfile(os.path.join(_HERE, n[:-3] + "_served.py"))}
+        assert found == base | twins
 
     def test_the_makefile_runs_it_at_batch_ends_and_release(self):
         with open(os.path.join(_ROOT, "Makefile"), encoding="utf-8") as fh:

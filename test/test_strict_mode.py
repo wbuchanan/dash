@@ -235,13 +235,13 @@ class TestStrictModeOnARun:
 
 _STANDING_SKIP_NODES = (
     "test/test_graph_text.py::TestBounds",
-    "test/test_graph_text.py::TestOtherSmclDirectives::test_each_directive",
+    "test/test_graph_text_served.py::TestOtherSmclDirectives::test_each_directive",
     "test/test_mode_parity.py::TestTheExportsAgree"
     "::test_the_moves_reach_the_exports",
     # D-33-11.b, batch 33.4 gate: parametrised over the graph options dash
     # reports unsupported, a list that is empty today.
-    "test/test_help_claims_8.py::TestAnUnsupportedOptionIsInertWhenServed"
-    "::test_graph_level",
+    "test/test_help_claims_8_served.py"
+    "::TestAnUnsupportedOptionIsInertWhenServed::test_graph_level",
     "test/test_unsupported_report_is_true.py"
     "::test_a_graph_option_reported_unsupported_really_is",
 )

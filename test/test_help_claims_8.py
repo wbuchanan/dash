@@ -1452,31 +1452,6 @@ class TestAnUnsupportedOptionIsInertWhenServed:
     the SAVED page unchanged; the help's "accepted and not honoured" is a
     claim about the served app too, which nothing checked."""
 
-    @pytest.mark.parametrize("opt", sorted(set(_pending_names(
-        "_dash_parse_plot_opts"))))
-    def test_plot_level(self, tmp_path, opt):
-        first, second = _served_pair(tmp_path, opt, "plot")
-        assert first == second, "plot-level %s() changes the served app" % opt
-
-    # Flipped (WP-33 D-33-11.b, batch 33.4 gate): parametrised over the
-    # graph-level pending list, which is empty today, so it only skipped.
-    def test_graph_level(self, tmp_path):
-        for opt in sorted(set(_pending_names("_dash_parse_graph_opts"))):
-            first, second = _served_pair(tmp_path, opt, "graph")
-            assert first == second, (
-                "graph-level %s() changes the served app" % opt)
-
-    def test_the_fingerprint_sees_a_live_option(self, tmp_path):
-        """Guards the guard: mcolor() must change it."""
-        from test_unsupported_report_is_true import _DF as UDF
-        fps = []
-        for col in ("red", "blue"):
-            spec = _one_graph([{"type": "scatter", "yvar": "mpg",
-                                "xvar": "weight",
-                                "options": {"mcolor": col}}])
-            fps.append(_served_fingerprint(tmp_path, spec, UDF, "live" + col))
-        assert fps[0] != fps[1]
-
 
 @pytest.mark.parametrize("mode", _MODES)
 class TestTheUnsupportedProseIsTrue:

@@ -1134,13 +1134,6 @@ class TestFixedBoxInChrome:
                                        plots, side):
         self._check(tmp_path, key, base, go, bgo, plots, side)
 
-    @pytest.mark.parametrize("key,base,go,bgo,plots,side", [
-        r for r in _FIXED if r[0] in ("ax13_box_wh", "ax13_y2box_wh")])
-    def test_at_another_width_and_served(self, tmp_path, key, base, go,
-                                         bgo, plots, side):
-        self._check(tmp_path, key, base, go, bgo, plots, side, width=800)
-        self._check(tmp_path, key, base, go, bgo, plots, side,
-                    served=True)
 
     def _title(self, got, s):
         (t,) = [t for t in got["texts"] if t[0] == s]

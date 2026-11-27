@@ -260,14 +260,6 @@ class TestLabelsAndTooltips:
         assert not any("__dasht_rep78" in f and "{custom}" in f
                        for f in fields)
 
-    def test_served_tooltip_label(self):
-        roots, _n, _o = _build("served", _scatter(), {"hover": "rep78"},
-                               _data(labelled=True))
-        vals = [v for s in _sources(roots)
-                for c in s.data if c.startswith("__dash_hover_rep78")
-                for v in s.data[c]]
-        assert vals.count("Not asked") == 2 and vals.count(".b") == 3
-
 
 def _dropdown(roots):
     from bokeh.models import Select
@@ -290,17 +282,6 @@ class TestFilters:
         assert ("__dashm_rep78=a", ".a") in opts
         assert ("__dashm_rep78=b", ".b") in opts
 
-    def test_move(self):
-        df = pd.DataFrame({"rep78": [1.0, np.nan, np.nan, 3.0, np.nan],
-                           "__dashm_rep78": ["", "a", "", "", "b"]})
-        spec = {"varname": "rep78", "type": "dropdown",
-                "sentinel": "__all__", "numeric": True}
-        js, py = mask_parity(df, [spec], ["__dashm_rep78=a"])
-        assert js == [False, True, False, False, False]
-        assert py == js
-        js, py = mask_parity(df, [spec], ["__dashm_rep78=b"])
-        assert js == py == [False, False, False, False, True]
-
 
 class TestAfterAMove:
     def test_saved(self):
@@ -310,28 +291,6 @@ class TestAfterAMove:
         # so the mask and the tooltip text follow the rows.
         assert any("__dashm_rep78" in s.data and len(s.data["__dashm_rep78"])
                    == 74 for s in _sources(roots))
-
-    def test_served(self):
-        roots, _n, doc = _build("served", _scatter(), {"hover": "rep78"},
-                                _data(), filt="rep78, type(dropdown)")
-        w = _dropdown(roots)
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            w.value = "__dashm_rep78=b"
-        srcs = [s for s in _sources(roots) if "__dashm_rep78" in s.data
-                and "mpg" in s.data and len(s.data["mpg"]) < 74]
-        assert srcs
-        assert set(srcs[0].data["__dashm_rep78"]) == {"b"}
-
-    def test_served_redraw_keeps_the_text(self):
-        # An aggregate layer's served redraw rebuilds its source from the
-        # frame, which carries no derived column; the coded tooltip text
-        # follows its rows from the snapshot (a variable without labels).
-        snap = {"index": [10, 11, 12], "rep78": [3.0, np.nan, np.nan],
-                "__dasht_rep78": ["3", ".a", "."]}
-        new = {"index": [12, 11], "rep78": [np.nan, np.nan]}
-        got = dr._dash_keep_jitter(new, snap)
-        assert got["__dasht_rep78"] == [".", ".a"]
 
 
 class TestHelpers:

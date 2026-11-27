@@ -248,15 +248,7 @@ class TestTheTabTitleIsATextNode:
 # ---------------------------------------------------------------------------
 
 class TestTheHarnessIsHonest:
-    def test_a_plain_subtitle_reaches_the_div_unchanged(self):
-        for mode in _MODES:
-            div = _subtitle_div(_models(mode, _spec(subtitle="Plain sub")))
-            assert "Plain sub" in div.text, mode
 
-    def test_a_plain_tab_title_reaches_the_panel(self):
-        for mode in _MODES:
-            titles = _tab_titles(_models(mode, _spec(tabs="One: g1 / Two: g2")))
-            assert titles == ["One", "Two"], (mode, titles)
 
     def test_every_payload_carries_markup_or_a_delimiter(self):
         # Guards the parametrization: an empty PAYLOADS map would make every

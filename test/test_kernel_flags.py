@@ -164,20 +164,6 @@ class TestTheStandaloneDensityIsTheNamedKernel:
 
 
 class TestBothModesDrawTheNamedKernel:
-    @pytest.mark.parametrize("ptype", ["lpoly", "lpolyci", "kdensity"])
-    @pytest.mark.parametrize("kernel", KERNELS)
-    def test_the_served_curve_is_the_standalone_curve(self, tmp_path, ptype,
-                                                      kernel):
-        sx, sy = _curve(tmp_path, ptype, kernel, served=True)
-        tx, ty = _curve(tmp_path, ptype, kernel, served=False)
-        on = np.interp(sx, tx, ty)
-        worst = float(np.nanmax(np.abs(on - sy)))
-        scale = max(1.0, float(np.nanmax(np.abs(ty))))
-        tol = 0.02 if ptype == "kdensity" else 1e-9
-        assert worst <= tol * scale, (
-            f"{ptype} kernel({kernel}): served differs from standalone by "
-            f"{worst:.3g}"
-        )
 
     @pytest.mark.parametrize("served", [False, True],
                              ids=["standalone", "served"])

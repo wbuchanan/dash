@@ -142,19 +142,11 @@ class TestTheRangeFollowsAMove:
         _close(moved, _oracle(spec, _MOVES[0][3]))
         assert moved != [_extra(f) for f in _figs(_render(spec))]
 
-    def test_y2_served(self):
-        spec = _spec(_Y2, {"filter": _MOVES[0][1]})
-        _close(_served_moved(spec, _MOVES[0][2]),
-               _oracle(spec, _MOVES[0][3]), 1e-5)
 
     def test_x2_saved(self):
         spec = _spec(_X2, {"filter": _RANGE[1]})
         _close(_saved_moved(spec, _RANGE[2]), _oracle(spec, _RANGE[3]))
 
-    def test_x2_served(self):
-        spec = _spec(_X2, {"filter": _RANGE[1]})
-        _close(_served_moved(spec, _RANGE[2]), _oracle(spec, _RANGE[3]),
-               1e-5)
 
     @pytest.mark.parametrize("mode", ["saved", "served"])
     def test_y3(self, mode):

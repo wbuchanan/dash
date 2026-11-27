@@ -24,7 +24,7 @@
 
 **The `__dash` column prefix.** Every column the renderer or the ado creates is named under `__dash`, and a user variable whose name begins `__dash` is refused with r(110) in both modes. Guarded by `test/test_reserved_names.py::TestTheDashPrefix`.
 
-**The served copy lists.** The served app's constants and functions tuples in `dash_render.py` must name every module-level name the served template reads, and every new function is entered in `test/function_test_map.py`. Guarded by `test/test_statistical_helpers.py::TestTheServedAppCarriesEveryName` and `test/test_resource_limits.py::TestTheServedAppDefinesEveryNameItReads`.
+**The served copy lists.** The served app's constants and functions tuples in `dash_render.py` must name every module-level name the served template reads, and every new function is entered in `test/function_test_map.py`. Guarded by `test/test_statistical_helpers_served.py::TestTheServedAppCarriesEveryName` and `test/test_resource_limits.py::TestTheServedAppDefinesEveryNameItReads`.
 
 **The Python/JavaScript twins.** The display-format writer (`_dash_fmt` and its JavaScript twin), the filter mask and the histogram recount each have a Python and a JavaScript implementation pinned against each other under node (read from `DASH_NODE` or `PATH`; the tests skip without node except under `DASH_STRICT`). Guarded by `test/test_display_format_writer.py::TestJavaScriptTwin`, `test/test_js_runner.py::TestMaskParity`, `test/test_dropdown_values.py` (`test_node_and_pandas_agree`) and `test/test_histogram_edge_rule.py::TestTheJavaScriptRecountAgrees`.
 
@@ -52,7 +52,7 @@
 
 **The colour key.** A colour key is drawn from the layer's colour rows and fixed at build; derived colour columns are named `__dash_cvar<k>_<var>`, and a missing colour value is None. Guarded by `test/test_colorvar_truth.py::TestTheKeyIsDrawnFromTheLayersRows` and `test/test_colorvar_forms.py::TestTheColourFieldName`.
 
-**Private files and the verified launch.** Copies live under a private 0700 root (`c(tmpdir)dash-<uid>/run-<pid>-<random>/`) and are written by the 0600 writer; a location that is not private proceeds with one note and is never refused, while the anti-hijack guards (a hard-linked file, another account's file) refuse with r(7102). dash starts its served app only from the bytes it read through a descriptor it opened and verified, never by path. Guarded by `test/test_private_files.py::TestTheDataFileIsPrivate`, `test/test_private_files.py::TestThePrivateRoot`, and `test/test_private_files.py::TestTheLaunchFromTheOpenFile::test_a_path_swapped_after_verification_does_not_change_what_runs`.
+**Private files and the verified launch.** Copies live under a private 0700 root (`c(tmpdir)dash-<uid>/run-<pid>-<random>/`) and are written by the 0600 writer; a location that is not private proceeds with one note and is never refused, while the anti-hijack guards (a hard-linked file, another account's file) refuse with r(7102). dash starts its served app only from the bytes it read through a descriptor it opened and verified, never by path. Guarded by `test/test_private_files.py::TestTheDataFileIsPrivate`, `test/test_private_files.py::TestThePrivateRoot`, and `test/test_private_files_served.py::TestTheLaunchFromTheOpenFile::test_a_path_swapped_after_verification_does_not_change_what_runs`.
 
 **The parent watch.** A served app dies with the Stata session that launched it. Guarded by `test/test_serve_lifecycle.py::TestTheServerDiesWithItsLauncher`.
 
@@ -62,7 +62,7 @@
 
 **by() sharing.** Whether by() panels share a scale is decided by `_dash_share_by_scales` after every panel is built and before `_dash_common_count_ticks`. Guarded by `test/test_by_scales.py::TestTheHelpers::test_share_by_scales_units` and `test/test_by_scales.py::TestPanelsShareOneScale`.
 
-**Build-time served notes.** A note the served app must print is decided at build time, in `ServerAppBuilder._plan_graph_notes` and `ServerAppBuilder._plan_by_groups`, never in a session callback. Guarded by `test/test_axis2_suboptions.py::TestUnusedSecondAxisOptionsAreNamed::test_served_note_is_raised_at_build_time` and `test/test_resource_limits.py::TestTheHelpersOneByOne::test_the_by_plan_warns_over_the_limit_only`.
+**Build-time served notes.** A note the served app must print is decided at build time, in `ServerAppBuilder._plan_graph_notes` and `ServerAppBuilder._plan_by_groups`, never in a session callback. Guarded by `test/test_axis2_suboptions_served.py::TestUnusedSecondAxisOptionsAreNamed::test_served_note_is_raised_at_build_time` and `test/test_resource_limits_served.py::TestTheHelpersOneByOne::test_the_by_plan_warns_over_the_limit_only`.
 
 **The lpoly port and the lpvar key.** lpoly and lpolyci bandwidths come from `_lpoly_rot_detail` (NaN is Stata's missing and draws a zero line), local fits keep `_lpoly_kept_columns`, and the band is `_lpoly_se` with a pinch on rows without degrees of freedom. lpolyci's option key is `lpvar`, never `var`, which `_dash_extract_vars` would read as a variable. Guarded by `test/test_lpolyci_band.py::TestNoVarKey` and `test/test_parser.cscript` LB-41.
 
@@ -76,7 +76,7 @@
 
 **The per-launch key.** The served app admits nothing without its per-launch key (Gate A `_dash_token_auth`, Gate B `_dash_session_token_ok`), keys are compared with `hmac.compare_digest`, and every link is 127.0.0.1. The key is never missing: started without one, the app makes its own (`_dash_server_app`, or `_dash_bokeh_serve_key` under `bokeh serve`) and prints only the path of its 0600 link file; the key line follows the app text on the launch pipe. Stata never prints the key, except a warned, once-only print of the link when no link file can be written anywhere. Guarded by `test/test_serve_token.py::TestTheServedAppRequiresItsToken::test_the_page_without_the_token_is_403`, `test/test_serve_token.py::TestTheSessionGate::test_no_configured_token_makes_one_and_still_refuses`, `test/test_serve_token.py::TestTheLauncherPassesTheToken::test_a_link_that_cannot_be_written_anywhere_is_printed_once_and_served`, and `test/test_serve_launch.cscript` TOK-03.
 
-**Embedded rows.** A page holds a cell only if a layer, a recomputed KPI, a filter or `csv` reads it (`_dash_embed_plan`, one function both modes run); whole-data rules read `self.df`/`df`, never a source. Both modes number the rows they send by rank: the served frame is relabelled by `_dash_page_index` right after the plan, and every served row-keyed map goes through `_dash_relabel`. Guarded by `test/test_embedded_rows.py::TestTheSavedPageHoldsOnlySelectedRows::test_no_excluded_value_is_embedded` and `test/test_embedded_rows.py::TestTheServedIndexIsARank::test_no_index_label_outside_the_pages_ranks`.
+**Embedded rows.** A page holds a cell only if a layer, a recomputed KPI, a filter or `csv` reads it (`_dash_embed_plan`, one function both modes run); whole-data rules read `self.df`/`df`, never a source. Both modes number the rows they send by rank: the served frame is relabelled by `_dash_page_index` right after the plan, and every served row-keyed map goes through `_dash_relabel`. Guarded by `test/test_embedded_rows.py::TestTheSavedPageHoldsOnlySelectedRows::test_no_excluded_value_is_embedded` and `test/test_embedded_rows_served.py::TestTheServedIndexIsARank::test_no_index_label_outside_the_pages_ranks`.
 
 ## Invariants introduced by WP-30
 
@@ -84,7 +84,7 @@
 
 **Stata 19 floor.** Every program in dash.ado and dash_setup.ado opens with `version 19`, except the Stata guards (`_dash_require_stata`, `_dash_stata_ok`, `_dash_setup_stata`: version 13) and the constants (`_dash_statamin`, `_dash_pymin`). The guard is the first statement of `dash` and `dash_setup` (test_version_floor.py::TestTheStataFloor). Guarded by `test/test_version_floor.py::TestTheStataFloor`, `test/test_version_floor.py::TestTheStataFloor::test_dash_setup_names_the_stata_floor_once`.
 
-**Measured Python floor.** The declared Python floor is `_dash_pymin`; every `_BASELINES` entry is a stack both suites pass under and the floor is the lowest of their Pythons (test_version_floor); a new floor is measured by hand with `scripts/floor_matrix.sh` and `make test-floor` (the procedure is the script's header; `make gate` does not re-test it), never assumed. Guarded by `test/test_version_floor.py::TestTheFloorIsTheTestedBaseline::test_the_python_floor_is_the_lowest_baseline_python`, `test/test_version_floor.py::TestTheFloorInterpretersBehaveAlike::test_the_child_prints_tracebacks_from_the_handed_over_source`.
+**Measured Python floor.** The declared Python floor is `_dash_pymin`; every `_BASELINES` entry is a stack both suites pass under and the floor is the lowest of their Pythons (test_version_floor); a new floor is measured by hand with `scripts/floor_matrix.sh` and `make test-floor` (the procedure is the script's header; `make gate` does not re-test it), never assumed. Guarded by `test/test_version_floor.py::TestTheFloorIsTheTestedBaseline::test_the_python_floor_is_the_lowest_baseline_python`, `test/test_version_floor_served.py::TestTheFloorInterpretersBehaveAlike::test_the_child_prints_tracebacks_from_the_handed_over_source`.
 
 **One shipped scheme list.** The shipped scheme list is one list of twenty-six in dash.ado `_dash_shipped_schemes`, `SchemeParser._BUILTIN_NAMES`, the extractor's `SCHEMES`, dash.pkg and dash.sthlp, held equal by `test_scheme_resolution.py::TestTheShippedListIsOneList`; scheme files are generated, never hand-edited". Guarded by `test/test_scheme_resolution.py::TestTheShippedListIsOneList`, `test/test_twenty_six_schemes.py::TestTheSixResolveInBothModes::test_by_build_scheme`.
 
@@ -112,7 +112,7 @@
 
 **Scheme lookup.** A scheme is found by name along the ado-path dash.ado writes as build_options.scheme_dirs, shipped names first; a file is read only when it is a regular file of at most 1,048,576 bytes inside the directory it was found in; scheme files are data and the directories never reach a page or an app". Guarded by `test/test_scheme_lookup.py::TestThemeNamesAndFiles::test_a_graph_level_alias_is_the_alias_in_both_modes`, `test/test_scheme_lookup.py::TestPerGraphSchemes::test_no_one_scheme_warning`.
 
-**Date units on every axis.** A date column stays epoch ms in every source. A layer on an axis that is not a date axis reads it through the one tagged dash_date_units transform per kind, and every Python and JS reader of glyph coordinates converts a field carrying that transform (_dash_spec_units with _dash_date_units, dash_date_units). Guarded by `test/test_date_axis_residuals.py::TestLiteralLayersOnADateAxis`, `test/test_mode_parity.py::TestTheTwoModesAgreeOnDateUnits`.
+**Date units on every axis.** A date column stays epoch ms in every source. A layer on an axis that is not a date axis reads it through the one tagged dash_date_units transform per kind, and every Python and JS reader of glyph coordinates converts a field carrying that transform (_dash_spec_units with _dash_date_units, dash_date_units). Guarded by `test/test_date_axis_residuals.py::TestLiteralLayersOnADateAxis`, `test/test_mode_parity_served.py::TestTheTwoModesAgreeOnDateUnits`.
 
 **Label positions and text box styles.** Per-row label positions live only in `__dash_mlabvpos_*` columns built by `GlyphMapper._mlabel_vpos_columns` from one Stata name; text box styles resolve only through `SchemeParser.textbox_style`'s table. Guarded by `test/test_mlabtextstyle.py::TestTheTable::test_every_name_resolves`, `test/test_mlabtextstyle.py::TestTheLabels::test_style`.
 
@@ -122,7 +122,7 @@
 
 **One join glyph.** Every connecting line is drawn through `_dash_join_glyph` from `_dash_join_vertices`' index pairs; synthetic rows carry a null row id; `dash_join_rebuild` is its saved-page twin. Guarded by `test/test_connect_options.py::TestDrawnAsTwowayDrawsThem::test_every_probe`, `test/test_connect_options.py::TestTheVertices::test_every_rule`.
 
-**The bokeh window.** The bokeh window is declared once (`_DASH_BOKEH_*`; `min_bokeh`/`max_bokeh`), pinned by `TestTheWindowIsDeclaredOnce`; every Bokeh internal dash's security relies on is on `_DASH_BOKEH_INTERNALS` with a guard that fails closed. Guarded by `test/test_bokeh_window.py::TestTheWindowIsDeclaredOnce`, `test/test_bokeh_internals.py::TestTheTemplateFailsClosed::test_a_template_without_the_blocks_is_refused`.
+**The bokeh window.** The bokeh window is declared once (`_DASH_BOKEH_*`; `min_bokeh`/`max_bokeh`), pinned by `TestTheWindowIsDeclaredOnce`; every Bokeh internal dash's security relies on is on `_DASH_BOKEH_INTERNALS` with a guard that fails closed. Guarded by `test/test_bokeh_window.py::TestTheWindowIsDeclaredOnce`, `test/test_bokeh_internals_served.py::TestTheTemplateFailsClosed::test_a_template_without_the_blocks_is_refused`.
 
 **Time-series operators.** An operator expression reaches Stata only after `_dash_tsop_rewrite`'s and `_dash_tsop_gen`'s canonical-form checks, and the renderer reads __dasht columns only through `_dash_tsop_cols_named`. Guarded by `test/test_ts_operators.py::TestTheCsv::test_the_meta_carries_headers`, `test/test_ts_operators.py::TestTheCsv::test_the_header_is_the_expression`.
 
@@ -132,7 +132,7 @@
 
 **recast() decided once.** A recast layer's drawn type is decided only by dash.ado `_dash_recast_opt`; the renderer reads `type` for drawing and `recast_from` first for labels; derived layers draw as a target only through `GlyphMapper._dash_draw_xy_as`. Guarded by `test/test_recast.py::TestTheDrawAsHelper::test_each_target`, `test/test_recast.py::TestDerivedRecast::test_type`.
 
-**Shared served payload.** Served sessions share the decoded payload read-only through `_dash_shared_payload`; a session takes a slot only through `_dash_session_open` and releases it once; nothing in the generated app writes a shared array. Guarded by `test/test_served_resources.py::TestSessionsAreCapped::test_the_fourth_page_is_busy`, `test/test_served_resources.py::TestIdleSessionsAreClosed::test_closed_after_the_lifetime`.
+**Shared served payload.** Served sessions share the decoded payload read-only through `_dash_shared_payload`; a session takes a slot only through `_dash_session_open` and releases it once; nothing in the generated app writes a shared array. Guarded by `test/test_served_resources_served.py::TestSessionsAreCapped::test_the_fourth_page_is_busy`, `test/test_served_resources_served.py::TestIdleSessionsAreClosed::test_closed_after_the_lifetime`.
 
 **Plot-region margin.** A plot-region margin is a per-side frame-fraction pair from `_dash_plot_margin` only; ranges are padded only by `_dash_padded_range` and its JS twin; the inner box is written only by `_dash_inner_box` and `dash_axis_finish`. Guarded by `test/test_region_margins.py::TestTheMarginGrammar::test_form`, `test/test_region_margins.py::TestThePlotMargin::test_probe`.
 
@@ -154,7 +154,7 @@
 
 **Added text.** Added text reaches the renderer only as `added_text` records built by Mata from values read by value; the renderer draws each as a tagged data-unit `Label`, raw until the document pass. Guarded by `test/test_added_text.py::TestTtext::test_it_is_declared`, `test/test_added_text.py::TestTheTables::test_they_are_the_fixtures`.
 
-**Served moves and the worker.** A served move writes models only in its next-tick apply step; the recompute worker reads its mapper and scheme through `_dash_cur_mapper()`/`_dash_cur_scheme()`, and every name it reaches is in `test_served_worker._WORKER_AUDIT`. Guarded by `test/test_served_worker.py::TestTheLoopAnswersDuringARecompute::test_health_and_a_new_session`, `test/test_served_worker.py::TestAsyncEqualsSync::test_corpus`.
+**Served moves and the worker.** A served move writes models only in its next-tick apply step; the recompute worker reads its mapper and scheme through `_dash_cur_mapper()`/`_dash_cur_scheme()`, and every name it reaches is in `test_served_worker._WORKER_AUDIT`. Guarded by `test/test_served_worker_served.py::TestTheLoopAnswersDuringARecompute::test_health_and_a_new_session`, `test/test_served_worker_served.py::TestAsyncEqualsSync::test_corpus`.
 
 <!-- gitnexus:start -->
 # GitNexus — Code Intelligence

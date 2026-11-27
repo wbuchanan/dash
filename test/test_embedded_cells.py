@@ -101,33 +101,6 @@ class TestBothModes:
     _N = 24
     _LIM = {"cells": 22}
 
-    def test_both_modes_build_the_histogram_and_the_scatter(
-            self, monkeypatch):
-        # Flipped: test_the_saved_page_builds_the_histogram_the_served_app_
-        # still_refuses -> test_both_modes_build_the_histogram_and_the_
-        # scatter -- the refusals were wrong because the maintainer removed
-        # the size caps (P4-3).
-        import pandas as pd
-        df = pd.DataFrame({
-            "mpg": [float(i % 7 + 10) for i in range(self._N)],
-            "weight": [float(2000 + 10 * i) for i in range(self._N)],
-        })
-        monkeypatch.setattr(tp, "_DF", df)
-        bo = {"limits": self._LIM}
-
-        hist_spec = tp._spec(
-            plots=[_plot("histogram", var="mpg")], build_options=bo)
-        r, _w = tp._standalone(hist_spec)
-        assert "g1" in r.figures
-
-        scatter_spec = tp._spec(
-            plots=[_plot("scatter", yvar="mpg", xvar="weight")],
-            build_options=bo)
-        r2, _w2 = tp._standalone(scatter_spec)
-        assert "g1" in r2.figures
-
-        assert tp._served(hist_spec) is not None
-
 
 class TestTheTwoLanguagesAgree:
 
