@@ -1,313 +1,313 @@
-family	name	abbrev	stage	kind	star	check
-legend	position	pos	1	a	1	
-legend	ring	ring	1	a	1	
-legend	style	sty	1	a	1	
-legend	order	order	1	a	1	
-legend	showindex	showindex	1	w	1	
-legend	nospan	nospan	1	w	1	
-legend	span	span	1	w	1	
-legend	region	reg	2	r	1	
-legend	nodrawview	nodrawv	3	w	1	
-legend	drawview	drawv	3	w	1	
-legend	all	all	3	w	1	
-legend	styleonly	styleonly	3	w	1	
-legend	holes	hol	3	a	1	NL
-legend	textwidth	textw	3	a	1	
-legend	xoffset	xoffset	3	a	1	R
-legend	yoffset	yoffset	3	a	1	R
-legend	style	sty	3	a	1	
-legend	rows	r	3	a	1	N1
-legend	nocolfirst	nocolf	3	w	1	
-legend	colfirst	colf	3	w	1	
-legend	cols	c	3	a	1	N1
-legend	notextfirst	notextf	3	w	1	
-legend	textfirst	textf	3	w	1	
-legend	nostacked	nostac	3	w	1	
-legend	stacked	stac	3	w	1	
-legend	rowgap	rowg	3	a	1	
-legend	colgap	colg	3	a	1	
-legend	keygap	keyg	3	a	1	
-legend	symplacement	symp	3	a	1	
-legend	symxsize	symx	3	a	1	
-legend	symysize	symy	3	a	1	
-legend	noforcesize	noforces	3	w	1	
-legend	forcesize	forces	3	w	1	
-legend	bmargin	bm	3	a	1	
-legend	bplacement	bplace	3	a	1	
-legend	nobexpand	nobex	3	w	1	
-legend	bexpand	bex	3	w	1	
-legend	width	width	3	a	1	
-legend	height	height	3	a	1	
-legend	nodraw	nodraw	3	w	1	
-legend	draw	draw	3	w	1	
-legend	on	on	3	w	1	
-legend	off	off	3	w	1	
-legend	tstyle	tsty	4	a	1	
-legend	angle	angle	4	a	1	
-legend	size	s	4	a	1	
-legend	color	c	4	a	1	
-legend	justification	j	4	a	1	
-legend	alignment	a	4	a	1	
-legend	margin	m	4	a	1	
-legend	linegap	linegap	4	a	1	
-legend	nobox	nob	4	w	1	
-legend	box	b	4	w	1	
-legend	bmargin	bm	4	a	1	
-legend	placement	place	4	a	1	
-legend	bfcolor	bfc	4	a	1	
-legend	fcolor	fc	4	a	1	
-legend	bcolor	bc	4	a	1	
-legend	blstyle	blst	4	a	1	
-legend	blwidth	blw	4	a	1	
-legend	blcolor	blc	4	a	1	
-legend	blpattern	blp	4	a	1	
-legend	blalign	bla	4	a	1	
-legend	lstyle	lst	4	a	1	
-legend	lwidth	lw	4	a	1	
-legend	lcolor	lc	4	a	1	
-legend	lpattern	lp	4	a	1	
-legend	lalign	la	4	a	1	
-legend	orientation	orient	4	a	1	
-legend	note	note	5	r	1	
-legend	caption	cap	5	r	1	
-legend	subtitle	sub	5	r	1	
-legend	title	t	5	r	1	
-legend	label	lab	6	r	1	
-legend	lastlabel	lastlab	7	r	1	
-axlabel	add	add	1	w	1	
-axlabel	custom	custom	1	w	1	
-axlabel	norescale	norescale	1	w	1	
-axlabel	noticks	notick	2	w	0	
-axlabel	ticks	tick	2	w	0	
-axlabel	nolabels	nolab	2	w	0	
-axlabel	labels	labels	2	w	0	
-axlabel	noshowlabels	noshowlab	2	w	0	
-axlabel	showlabels	showlab	2	w	0	
-axlabel	novaluelabels	noval	2	w	0	
-axlabel	valuelabels	val	2	w	0	
-axlabel	angle	ang	2	a	0	
-axlabel	alternate	alt	2	w	0	
-axlabel	altgap	altgap	2	a	0	
-axlabel	style	sty	2	a	0	
-axlabel	tstyle	tsty	2	a	0	
-axlabel	tlength	tl	2	a	0	
-axlabel	tposition	tp	2	a	0	
-axlabel	labgap	labgap	2	a	0	
-axlabel	tlstyle	tlsty	2	a	0	
-axlabel	tlwidth	tlw	2	a	0	
-axlabel	tlcolor	tlc	2	a	0	
-axlabel	tlpattern	tlp	2	a	0	
-axlabel	labstyle	labsty	2	a	0	
-axlabel	labsize	labs	2	a	0	
-axlabel	labcolor	labc	2	a	0	
-axlabel	labjustification	labj	2	a	0	
-axlabel	labalignment	laba	2	a	0	
-axlabel	nopgmgrid	nopgmgrid	2	w	0	
-axlabel	pgmgrid	pgmgrid	2	w	0	
-axlabel	nogrid	nog	2	w	0	
-axlabel	grid	g	2	w	0	
-axlabel	gstyle	gs	2	a	0	
-axlabel	nogextend	nogex	2	w	0	
-axlabel	gextend	gex	2	w	0	
-axlabel	nogmin	nogmin	2	w	0	
-axlabel	gmin	gmin	2	w	0	
-axlabel	nogmax	nogmax	2	w	0	
-axlabel	gmax	gmax	2	w	0	
-axlabel	glstyle	gls	2	a	0	
-axlabel	glwidth	glw	2	a	0	
-axlabel	glcolor	glc	2	a	0	
-axlabel	glpattern	glp	2	a	0	
-axlabel	format	for	2	a	0	
-axlabel	axis	ax	2	a	0	
-axlabel	labelminlen	labelminlen	2	a	0	I
-axlabel	labelkeepleadingzero	labelkeepleadingzero	2	w	0	
-axlabel	custom	custom	2	w	0	
-axscale	nolog	nolog	1	w	1	
-axscale	log	log	1	w	1	
-axscale	noatanh	noatanh	1	w	1	
-axscale	atanh	atanh	1	w	1	
-axscale	nologit	nologit	1	w	1	
-axscale	logit	logit	1	w	1	
-axscale	nolog1m	nolog1	1	w	1	
-axscale	log1m	log1	1	w	1	
-axscale	alternate	alt	1	w	1	
-axscale	style	sty	1	a	1	
-axscale	titlegap	titleg	1	a	1	
-axscale	outergap	outerg	1	a	1	
-axscale	noline	noli	1	w	1	
-axscale	line	li	1	w	1	
-axscale	noextend	noex	1	w	1	
-axscale	extend	ex	1	w	1	
-axscale	nofextend	nofex	1	w	1	
-axscale	fextend	fex	1	w	1	
-axscale	lstyle	lst	1	a	1	
-axscale	lcolor	lc	1	a	1	
-axscale	lwidth	lw	1	a	1	
-axscale	lpattern	lp	1	a	1	
-axscale	on	on	1	w	1	
-axscale	off	off	1	w	1	
-axscale	nofillspace	nofill	1	w	1	
-axscale	fillspace	fill	1	w	1	
-axscale	ring	ring	1	a	1	R
-axscale	noreverse	norev	1	w	1	
-axscale	reverse	rev	1	w	1	
-axscale	axis	ax	1	a	1	
-axscale	range	r	2	r	1	
-clegend	width	width	1	r	0	
-clegend	height	height	1	r	0	
-clegend	altaxis	altaxis	1	w	0	
-clegend	bmargin	bm	1	r	0	
-clegend	title	ti	1	r	0	
-clegend	subtitle	sub	1	r	0	
-clegend	note	note	1	r	0	
-clegend	caption	cap	1	r	0	
-clegend	region	reg	1	r	0	
-clegend	off	off	1	w	0	
-clegend	on	on	1	w	0	
-clegend	position	pos	1	r	0	
-clegend	ring	ring	1	r	0	
-clegend	bplacement	bplace	1	r	0	
-refline	style	st	1	a	0	
-refline	noextend	noex	1	w	0	
-refline	extend	ex	1	w	0	
-refline	lstyle	lst	1	a	0	
-refline	lcolor	lc	1	a	0	
-refline	lwidth	lw	1	a	0	
-refline	lpattern	lp	1	a	0	
-refline	lalign	la	1	a	0	
-refline	axis	ax	1	a	0	
-title	nospan	nospan	1	w	1	
-title	span	span	1	w	1	
-title	prefix	prefix	1	w	1	
-title	suffix	suffix	1	w	1	
-title	position	pos	1	a	1	
-title	ring	ring	1	a	1	
-title	style	sty	1	a	1	
-title	width	width	2	a	1	
-title	height	height	2	a	1	
-title	noastextbox	noast	2	w	1	
-title	nobexpand	nobex	2	w	1	
-title	astextbox	ast	2	w	1	
-title	bexpand	bex	2	w	1	
-title	tstyle	tsty	3	a	1	
-title	angle	angle	3	a	1	
-title	size	s	3	a	1	
-title	color	c	3	a	1	
-title	justification	j	3	a	1	
-title	alignment	a	3	a	1	
-title	margin	m	3	a	1	
-title	linegap	linegap	3	a	1	
-title	nobox	nob	3	w	1	
-title	box	b	3	w	1	
-title	bmargin	bm	3	a	1	
-title	placement	place	3	a	1	
-title	bfcolor	bfc	3	a	1	
-title	fcolor	fc	3	a	1	
-title	bcolor	bc	3	a	1	
-title	blstyle	blst	3	a	1	
-title	blwidth	blw	3	a	1	
-title	blcolor	blc	3	a	1	
-title	blpattern	blp	3	a	1	
-title	blalign	bla	3	a	1	
-title	lstyle	lst	3	a	1	
-title	lwidth	lw	3	a	1	
-title	lcolor	lc	3	a	1	
-title	lpattern	lp	3	a	1	
-title	lalign	la	3	a	1	
-title	orientation	orient	3	a	1	
-axtitle	prefix	prefix	1	w	1	
-axtitle	suffix	suffix	1	w	1	
-axtitle	axis	ax	1	a	1	
-axtitle	width	width	2	a	1	
-axtitle	height	height	2	a	1	
-axtitle	noastextbox	noast	2	w	1	
-axtitle	nobexpand	nobex	2	w	1	
-axtitle	astextbox	ast	2	w	1	
-axtitle	bexpand	bex	2	w	1	
-axtitle	tstyle	tsty	3	a	1	
-axtitle	angle	angle	3	a	1	
-axtitle	size	s	3	a	1	
-axtitle	color	c	3	a	1	
-axtitle	justification	j	3	a	1	
-axtitle	alignment	a	3	a	1	
-axtitle	margin	m	3	a	1	
-axtitle	linegap	linegap	3	a	1	
-axtitle	nobox	nob	3	w	1	
-axtitle	box	b	3	w	1	
-axtitle	bmargin	bm	3	a	1	
-axtitle	placement	place	3	a	1	
-axtitle	bfcolor	bfc	3	a	1	
-axtitle	fcolor	fc	3	a	1	
-axtitle	bcolor	bc	3	a	1	
-axtitle	blstyle	blst	3	a	1	
-axtitle	blwidth	blw	3	a	1	
-axtitle	blcolor	blc	3	a	1	
-axtitle	blpattern	blp	3	a	1	
-axtitle	blalign	bla	3	a	1	
-axtitle	lstyle	lst	3	a	1	
-axtitle	lwidth	lw	3	a	1	
-axtitle	lcolor	lc	3	a	1	
-axtitle	lpattern	lp	3	a	1	
-axtitle	lalign	la	3	a	1	
-axtitle	orientation	orient	3	a	1	
-textbox	tstyle	tsty	1	a	1	
-textbox	bcolor	bc	1	a	1	
-textbox	orientation	orient	1	a	1	
-textbox	fcolor	fc	1	a	1	
-textbox	size	s	1	a	1	
-textbox	lstyle	lst	1	a	1	
-textbox	color	c	1	a	1	
-textbox	lpattern	lp	1	a	1	
-textbox	justification	j	1	a	1	
-textbox	lwidth	lw	1	a	1	
-textbox	alignment	a	1	a	1	
-textbox	lcolor	lc	1	a	1	
-textbox	margin	m	1	a	1	
-textbox	lalign	la	1	a	1	
-textbox	linegap	linegap	1	a	1	
-textbox	width	width	1	a	1	
-textbox	height	height	1	a	1	
-textbox	bmargin	bm	1	a	1	
-textbox	box	b	1	a	1	
-textbox	nobox	nob	1	a	1	
-textbox	bexpand	bex	1	a	1	
-textbox	placement	place	1	a	1	
-textbox	position	pos	1	a	1	
-textbox	ring	ring	1	a	1	
-textbox	span	span	1	a	1	
-textbox	prefix	prefix	1	a	1	
-textbox	suffix	suffix	1	a	1	
-textbox	axis	ax	1	a	1	
-textbox	angle	angle	1	a	1	
-textbox	bfcolor	bfc	1	a	1	
-textbox	blstyle	blst	1	a	1	
-textbox	blwidth	blw	1	a	1	
-textbox	blcolor	blc	1	a	1	
-textbox	blpattern	blp	1	a	1	
-textbox	blalign	bla	1	a	1	
-textbox	nobexpand	nobex	1	a	1	
-textbox	astextbox	ast	1	a	1	
-textbox	noastextbox	noast	1	a	1	
-textbox	nospan	nospan	1	a	1	
-region	style	sty	1	a	0	
-region	istyle	isty	1	a	0	
-region	lstyle	ls	1	a	0	
-region	ilstyle	ils	1	a	0	
-region	lcolor	lc	1	a	0	
-region	ilcolor	ilc	1	a	0	
-region	lwidth	lw	1	a	0	
-region	ilwidth	ilw	1	a	0	
-region	lpattern	lp	1	a	0	
-region	ilpattern	ilp	1	a	0	
-region	lalign	la	1	a	0	
-region	ilalign	ila	1	a	0	
-region	shadestyle	shades	1	a	0	
-region	ishadestyle	ishades	1	a	0	
-region	fcolor	fc	1	a	0	
-region	ifcolor	ifc	1	a	0	
-region	color	c	1	a	0	
-region	icolor	ic	1	a	0	
-region	intensity	inten	1	a	0	
-region	iintensity	iinten	1	a	0	
-region	margin	m	1	a	0	
-region	marginonly	marginonly	1	w	0	
+family	name	abbrev	stage	kind	star	check	py_sets
+legend	position	pos	1	a	1		_DASH_LEGEND_SUBOPTS:3
+legend	ring	ring	1	a	1		_DASH_LEGEND_SUBOPTS:4
+legend	style	sty	1	a	1		_DASH_LEGEND_SUBOPTS:47
+legend	order	order	1	a	1		_DASH_LEGEND_SUBOPTS:5
+legend	showindex	showindex	1	w	1		_DASH_LEGEND_SUBOPTS:52
+legend	nospan	nospan	1	w	1		_DASH_LEGEND_SUBOPTS:18
+legend	span	span	1	w	1		_DASH_LEGEND_SUBOPTS:17
+legend	region	reg	2	r	1		_DASH_LEGEND_SUBOPTS:15
+legend	nodrawview	nodrawv	3	w	1		
+legend	drawview	drawv	3	w	1		
+legend	all	all	3	w	1		_DASH_LEGEND_SUBOPTS:33
+legend	styleonly	styleonly	3	w	1		
+legend	holes	hol	3	a	1	NL	_DASH_LEGEND_SUBOPTS:11
+legend	textwidth	textw	3	a	1		_DASH_LEGEND_SUBOPTS:23
+legend	xoffset	xoffset	3	a	1	R	_DASH_LEGEND_SUBOPTS:50
+legend	yoffset	yoffset	3	a	1	R	_DASH_LEGEND_SUBOPTS:51
+legend	style	sty	3	a	1		
+legend	rows	r	3	a	1	N1	_DASH_LEGEND_SUBOPTS:9
+legend	nocolfirst	nocolf	3	w	1		_DASH_LEGEND_SUBOPTS:13
+legend	colfirst	colf	3	w	1		_DASH_LEGEND_SUBOPTS:12
+legend	cols	c	3	a	1	N1	_DASH_LEGEND_SUBOPTS:8
+legend	notextfirst	notextf	3	w	1		_DASH_LEGEND_SUBOPTS:54
+legend	textfirst	textf	3	w	1		_DASH_LEGEND_SUBOPTS:53
+legend	nostacked	nostac	3	w	1		_DASH_LEGEND_SUBOPTS:56
+legend	stacked	stac	3	w	1		_DASH_LEGEND_SUBOPTS:55
+legend	rowgap	rowg	3	a	1		_DASH_LEGEND_SUBOPTS:22
+legend	colgap	colg	3	a	1		_DASH_LEGEND_SUBOPTS:31
+legend	keygap	keyg	3	a	1		_DASH_LEGEND_SUBOPTS:21
+legend	symplacement	symp	3	a	1		_DASH_LEGEND_SUBOPTS:57
+legend	symxsize	symx	3	a	1		_DASH_LEGEND_SUBOPTS:19
+legend	symysize	symy	3	a	1		_DASH_LEGEND_SUBOPTS:20
+legend	noforcesize	noforces	3	w	1		_DASH_LEGEND_SUBOPTS:25
+legend	forcesize	forces	3	w	1		_DASH_LEGEND_SUBOPTS:24
+legend	bmargin	bm	3	a	1		_DASH_LEGEND_SUBOPTS:29
+legend	bplacement	bplace	3	a	1		_DASH_LEGEND_SUBOPTS:16
+legend	nobexpand	nobex	3	w	1		_DASH_LEGEND_SUBOPTS:30
+legend	bexpand	bex	3	w	1		
+legend	width	width	3	a	1		_DASH_LEGEND_SUBOPTS:48
+legend	height	height	3	a	1		_DASH_LEGEND_SUBOPTS:49
+legend	nodraw	nodraw	3	w	1		_DASH_LEGEND_SUBOPTS:35
+legend	draw	draw	3	w	1		_DASH_LEGEND_SUBOPTS:34
+legend	on	on	3	w	1		_DASH_LEGEND_SUBOPTS:1
+legend	off	off	3	w	1		_DASH_LEGEND_SUBOPTS:2
+legend	tstyle	tsty	4	a	1		_DASH_LEGEND_SUBOPTS:40
+legend	angle	angle	4	a	1		
+legend	size	s	4	a	1		_DASH_LEGEND_SUBOPTS:10
+legend	color	c	4	a	1		_DASH_LEGEND_SUBOPTS:28
+legend	justification	j	4	a	1		_DASH_LEGEND_SUBOPTS:36
+legend	alignment	a	4	a	1		_DASH_LEGEND_SUBOPTS:37
+legend	margin	m	4	a	1		_DASH_LEGEND_SUBOPTS:38
+legend	linegap	linegap	4	a	1		_DASH_LEGEND_SUBOPTS:39
+legend	nobox	nob	4	w	1		_DASH_LEGEND_SUBOPTS:26
+legend	box	b	4	w	1		_DASH_LEGEND_SUBOPTS:27
+legend	bmargin	bm	4	a	1		
+legend	placement	place	4	a	1		
+legend	bfcolor	bfc	4	a	1		_DASH_LEGEND_SUBOPTS:43
+legend	fcolor	fc	4	a	1		_DASH_LEGEND_SUBOPTS:42
+legend	bcolor	bc	4	a	1		_DASH_LEGEND_SUBOPTS:41
+legend	blstyle	blst	4	a	1		
+legend	blwidth	blw	4	a	1		
+legend	blcolor	blc	4	a	1		
+legend	blpattern	blp	4	a	1		
+legend	blalign	bla	4	a	1		
+legend	lstyle	lst	4	a	1		
+legend	lwidth	lw	4	a	1		_DASH_LEGEND_SUBOPTS:45
+legend	lcolor	lc	4	a	1		_DASH_LEGEND_SUBOPTS:44
+legend	lpattern	lp	4	a	1		_DASH_LEGEND_SUBOPTS:46
+legend	lalign	la	4	a	1		
+legend	orientation	orient	4	a	1		
+legend	note	note	5	r	1		
+legend	caption	cap	5	r	1		
+legend	subtitle	sub	5	r	1		_DASH_LEGEND_SUBOPTS:32
+legend	title	t	5	r	1		_DASH_LEGEND_SUBOPTS:14
+legend	label	lab	6	r	1		_DASH_LEGEND_SUBOPTS:6
+legend	lastlabel	lastlab	7	r	1		_DASH_LEGEND_SUBOPTS:7
+axlabel	add	add	1	w	1		_DASH_AXLABEL_HONOURED:9
+axlabel	custom	custom	1	w	1		_DASH_AXLABEL_HONOURED:33
+axlabel	norescale	norescale	1	w	1		_DASH_AXLABEL_HONOURED:8
+axlabel	noticks	notick	2	w	0		_DASH_AXLABEL_HONOURED:13
+axlabel	ticks	tick	2	w	0		_DASH_AXLABEL_HONOURED:12
+axlabel	nolabels	nolab	2	w	0		_DASH_AXIS_STYLE_LABEL_WORDS:2 _DASH_AXLABEL_HONOURED:11
+axlabel	labels	labels	2	w	0		_DASH_AXIS_STYLE_LABEL_WORDS:1 _DASH_AXLABEL_HONOURED:10
+axlabel	noshowlabels	noshowlab	2	w	0		_DASH_AXLABEL_HONOURED:35
+axlabel	showlabels	showlab	2	w	0		_DASH_AXLABEL_HONOURED:34
+axlabel	novaluelabels	noval	2	w	0		_DASH_AXLABEL_HONOURED:7
+axlabel	valuelabels	val	2	w	0		_DASH_AXLABEL_HONOURED:6
+axlabel	angle	ang	2	a	0		_DASH_AXIS_STYLE_LABEL_WORDS:7 _DASH_AXLABEL_HONOURED:3
+axlabel	alternate	alt	2	w	0		_DASH_AXLABEL_HONOURED:20
+axlabel	altgap	altgap	2	a	0		_DASH_AXLABEL_HONOURED:21
+axlabel	style	sty	2	a	0		_DASH_AXIS_STYLE_ORDER:1 _DASH_AXLABEL_HONOURED:39
+axlabel	tstyle	tsty	2	a	0		_DASH_AXIS_STYLE_ORDER:2 _DASH_AXLABEL_HONOURED:40
+axlabel	tlength	tl	2	a	0		_DASH_AXLABEL_HONOURED:15
+axlabel	tposition	tp	2	a	0		_DASH_AXLABEL_HONOURED:16
+axlabel	labgap	labgap	2	a	0		_DASH_AXIS_STYLE_LABEL_WORDS:3 _DASH_AXLABEL_HONOURED:17
+axlabel	tlstyle	tlsty	2	a	0		_DASH_AXIS_STYLE_ORDER:4 _DASH_AXLABEL_HONOURED:43
+axlabel	tlwidth	tlw	2	a	0		_DASH_AXLABEL_HONOURED:22
+axlabel	tlcolor	tlc	2	a	0		_DASH_AXLABEL_HONOURED:23
+axlabel	tlpattern	tlp	2	a	0		_DASH_AXLABEL_HONOURED:24
+axlabel	labstyle	labsty	2	a	0		_DASH_AXIS_STYLE_ORDER:6 _DASH_AXLABEL_HONOURED:41
+axlabel	labsize	labs	2	a	0		_DASH_AXIS_STYLE_LABEL_WORDS:4 _DASH_AXLABEL_HONOURED:2
+axlabel	labcolor	labc	2	a	0		_DASH_AXIS_STYLE_LABEL_WORDS:5 _DASH_AXLABEL_HONOURED:14
+axlabel	labjustification	labj	2	a	0		_DASH_AXIS_STYLE_LABEL_WORDS:6 _DASH_AXLABEL_HONOURED:18
+axlabel	labalignment	laba	2	a	0		_DASH_AXLABEL_HONOURED:19
+axlabel	nopgmgrid	nopgmgrid	2	w	0		_DASH_AXLABEL_HONOURED:37
+axlabel	pgmgrid	pgmgrid	2	w	0		_DASH_AXLABEL_HONOURED:36
+axlabel	nogrid	nog	2	w	0		_DASH_AXLABEL_HONOURED:5
+axlabel	grid	g	2	w	0		_DASH_AXLABEL_HONOURED:4
+axlabel	gstyle	gs	2	a	0		_DASH_AXIS_STYLE_ORDER:3 _DASH_AXLABEL_HONOURED:42
+axlabel	nogextend	nogex	2	w	0		_DASH_AXLABEL_HONOURED:45
+axlabel	gextend	gex	2	w	0		_DASH_CUSTOM_GRID_KEYS:6 _DASH_AXLABEL_HONOURED:32
+axlabel	nogmin	nogmin	2	w	0		_DASH_AXLABEL_HONOURED:29
+axlabel	gmin	gmin	2	w	0		_DASH_CUSTOM_GRID_KEYS:4 _DASH_AXLABEL_HONOURED:28
+axlabel	nogmax	nogmax	2	w	0		_DASH_AXLABEL_HONOURED:31
+axlabel	gmax	gmax	2	w	0		_DASH_CUSTOM_GRID_KEYS:5 _DASH_AXLABEL_HONOURED:30
+axlabel	glstyle	gls	2	a	0		_DASH_AXIS_STYLE_ORDER:5 _DASH_AXLABEL_HONOURED:44
+axlabel	glwidth	glw	2	a	0		_DASH_CUSTOM_GRID_KEYS:1 _DASH_AXLABEL_HONOURED:25
+axlabel	glcolor	glc	2	a	0		_DASH_CUSTOM_GRID_KEYS:2 _DASH_AXLABEL_HONOURED:26
+axlabel	glpattern	glp	2	a	0		_DASH_CUSTOM_GRID_KEYS:3 _DASH_AXLABEL_HONOURED:27
+axlabel	format	for	2	a	0		_DASH_AXLABEL_HONOURED:1
+axlabel	axis	ax	2	a	0		
+axlabel	labelminlen	labelminlen	2	a	0	I	_DASH_AXLABEL_HONOURED:38
+axlabel	labelkeepleadingzero	labelkeepleadingzero	2	w	0		
+axlabel	custom	custom	2	w	0		
+axscale	nolog	nolog	1	w	1		
+axscale	log	log	1	w	1		_DASH_SCALE_SUBOPTS:1
+axscale	noatanh	noatanh	1	w	1		_DASH_SCALE_SUBOPTS:4
+axscale	atanh	atanh	1	w	1		
+axscale	nologit	nologit	1	w	1		_DASH_SCALE_SUBOPTS:5
+axscale	logit	logit	1	w	1		
+axscale	nolog1m	nolog1	1	w	1		_DASH_SCALE_SUBOPTS:6
+axscale	log1m	log1	1	w	1		
+axscale	alternate	alt	1	w	1		_DASH_SCALE_LOOK_SUBOPTS:8
+axscale	style	sty	1	a	1		
+axscale	titlegap	titleg	1	a	1		_DASH_SCALE_LOOK_SUBOPTS:9
+axscale	outergap	outerg	1	a	1		_DASH_SCALE_LOOK_SUBOPTS:10
+axscale	noline	noli	1	w	1		_DASH_SCALE_LOOK_SUBOPTS:3
+axscale	line	li	1	w	1		_DASH_SCALE_LOOK_SUBOPTS:4
+axscale	noextend	noex	1	w	1		_DASH_SCALE_LOOK_SUBOPTS:11
+axscale	extend	ex	1	w	1		_DASH_SCALE_LOOK_SUBOPTS:12
+axscale	nofextend	nofex	1	w	1		_DASH_SCALE_LOOK_SUBOPTS:13
+axscale	fextend	fex	1	w	1		_DASH_SCALE_LOOK_SUBOPTS:14
+axscale	lstyle	lst	1	a	1		_DASH_SCALE_LOOK_SUBOPTS:15
+axscale	lcolor	lc	1	a	1		_DASH_SCALE_LOOK_SUBOPTS:5
+axscale	lwidth	lw	1	a	1		_DASH_SCALE_LOOK_SUBOPTS:6
+axscale	lpattern	lp	1	a	1		_DASH_SCALE_LOOK_SUBOPTS:7
+axscale	on	on	1	w	1		_DASH_SCALE_LOOK_SUBOPTS:2
+axscale	off	off	1	w	1		_DASH_SCALE_LOOK_SUBOPTS:1
+axscale	nofillspace	nofill	1	w	1		_DASH_SCALE_LOOK_SUBOPTS:17
+axscale	fillspace	fill	1	w	1		_DASH_SCALE_LOOK_SUBOPTS:16
+axscale	ring	ring	1	a	1	R	
+axscale	noreverse	norev	1	w	1		
+axscale	reverse	rev	1	w	1		_DASH_SCALE_SUBOPTS:2
+axscale	axis	ax	1	a	1		
+axscale	range	r	2	r	1		_DASH_SCALE_SUBOPTS:3
+clegend	width	width	1	r	0		
+clegend	height	height	1	r	0		
+clegend	altaxis	altaxis	1	w	0		
+clegend	bmargin	bm	1	r	0		
+clegend	title	ti	1	r	0		
+clegend	subtitle	sub	1	r	0		
+clegend	note	note	1	r	0		
+clegend	caption	cap	1	r	0		
+clegend	region	reg	1	r	0		
+clegend	off	off	1	w	0		
+clegend	on	on	1	w	0		
+clegend	position	pos	1	r	0		
+clegend	ring	ring	1	r	0		
+clegend	bplacement	bplace	1	r	0		
+refline	style	st	1	a	0		_DASH_REFLINE_SUBOPTS:6
+refline	noextend	noex	1	w	0		
+refline	extend	ex	1	w	0		
+refline	lstyle	lst	1	a	0		_DASH_REFLINE_SUBOPTS:4
+refline	lcolor	lc	1	a	0		_DASH_REFLINE_SUBOPTS:1
+refline	lwidth	lw	1	a	0		_DASH_REFLINE_SUBOPTS:3
+refline	lpattern	lp	1	a	0		_DASH_REFLINE_SUBOPTS:2
+refline	lalign	la	1	a	0		_DASH_REFLINE_SUBOPTS:5
+refline	axis	ax	1	a	0		
+title	nospan	nospan	1	w	1		_DASH_TEXTBOX_BOX_HONOURED:4
+title	span	span	1	w	1		_DASH_LEGEND_TITLE_SILENT:6 _DASH_TEXTBOX_BOX_HONOURED:3 _DASH_BY_LABEL_ROW_WORDS:4
+title	prefix	prefix	1	w	1		_DASH_LEGEND_TITLE_SILENT:11
+title	suffix	suffix	1	w	1		_DASH_LEGEND_TITLE_SILENT:12
+title	position	pos	1	a	1		_DASH_LEGEND_TITLE_DRAWN:5 _DASH_TEXTBOX_BOX_HONOURED:1
+title	ring	ring	1	a	1		_DASH_TEXTBOX_BOX_HONOURED:2
+title	style	sty	1	a	1		_DASH_TEXTBOX_BOX_HONOURED:32
+title	width	width	2	a	1		_DASH_LEGEND_TITLE_SILENT:1 _DASH_TEXTBOX_BOX_HONOURED:22 _DASH_BY_LABEL_ROW_WORDS:9
+title	height	height	2	a	1		_DASH_TEXTBOX_BOX_HONOURED:23 _DASH_BY_LABEL_ROW_WORDS:10
+title	noastextbox	noast	2	w	1		
+title	nobexpand	nobex	2	w	1		_DASH_TEXTBOX_BOX_HONOURED:18
+title	astextbox	ast	2	w	1		_DASH_BY_LABEL_BOX_WORDS:7
+title	bexpand	bex	2	w	1		_DASH_LEGEND_TITLE_SILENT:5
+title	tstyle	tsty	3	a	1		_DASH_LEGEND_TITLE_DRAWN:3 _DASH_TEXTBOX_BOX_HONOURED:19
+title	angle	angle	3	a	1		_DASH_LEGEND_TITLE_SILENT:2 _DASH_TEXTBOX_BOX_HONOURED:24
+title	size	s	3	a	1		_DASH_LEGEND_TITLE_DRAWN:1
+title	color	c	3	a	1		_DASH_LEGEND_TITLE_DRAWN:2
+title	justification	j	3	a	1		_DASH_LEGEND_TITLE_DRAWN:4 _DASH_TEXTBOX_BOX_HONOURED:5 _DASH_BY_LABEL_ROW_WORDS:1
+title	alignment	a	3	a	1		_DASH_TEXTBOX_BOX_HONOURED:6 _DASH_BY_LABEL_ROW_WORDS:5
+title	margin	m	3	a	1		_DASH_LEGEND_TITLE_DRAWN:14 _DASH_TEXTBOX_BOX_HONOURED:7 _DASH_BY_LABEL_BOX_WORDS:9
+title	linegap	linegap	3	a	1		_DASH_LEGEND_TITLE_SILENT:3 _DASH_TEXTBOX_BOX_HONOURED:8 _DASH_BY_LABEL_ROW_WORDS:6
+title	nobox	nob	3	w	1		_DASH_LEGEND_TITLE_DRAWN:7 _DASH_TEXTBOX_BOX_HONOURED:10 _DASH_BY_LABEL_BOX_WORDS:6
+title	box	b	3	w	1		_DASH_LEGEND_TITLE_DRAWN:6 _DASH_TEXTBOX_BOX_HONOURED:9 _DASH_BY_LABEL_BOX_WORDS:5
+title	bmargin	bm	3	a	1		_DASH_LEGEND_TITLE_SILENT:4 _DASH_TEXTBOX_BOX_HONOURED:17 _DASH_BY_LABEL_ROW_WORDS:7
+title	placement	place	3	a	1		_DASH_TEXTBOX_BOX_HONOURED:20 _DASH_BY_LABEL_ROW_WORDS:8
+title	bfcolor	bfc	3	a	1		_DASH_LEGEND_TITLE_DRAWN:10 _DASH_TEXTBOX_BOX_HONOURED:12 _DASH_BY_LABEL_BOX_WORDS:2
+title	fcolor	fc	3	a	1		_DASH_LEGEND_TITLE_DRAWN:9 _DASH_TEXTBOX_BOX_HONOURED:13 _DASH_BY_LABEL_BOX_WORDS:1
+title	bcolor	bc	3	a	1		_DASH_LEGEND_TITLE_DRAWN:8 _DASH_TEXTBOX_BOX_HONOURED:11 _DASH_BY_LABEL_BOX_WORDS:3
+title	blstyle	blst	3	a	1		_DASH_TEXTBOX_BOX_HONOURED:26 _DASH_BY_LABEL_BOX_WORDS:8
+title	blwidth	blw	3	a	1		_DASH_LEGEND_TITLE_SILENT:9 _DASH_TEXTBOX_BOX_HONOURED:28
+title	blcolor	blc	3	a	1		_DASH_LEGEND_TITLE_SILENT:8 _DASH_TEXTBOX_BOX_HONOURED:27
+title	blpattern	blp	3	a	1		_DASH_TEXTBOX_BOX_HONOURED:29
+title	blalign	bla	3	a	1		_DASH_TEXTBOX_BOX_HONOURED:30
+title	lstyle	lst	3	a	1		_DASH_LEGEND_TITLE_SILENT:7 _DASH_TEXTBOX_BOX_HONOURED:25
+title	lwidth	lw	3	a	1		_DASH_LEGEND_TITLE_DRAWN:12 _DASH_TEXTBOX_BOX_HONOURED:15 _DASH_BY_LABEL_ROW_WORDS:2
+title	lcolor	lc	3	a	1		_DASH_LEGEND_TITLE_DRAWN:11 _DASH_TEXTBOX_BOX_HONOURED:14 _DASH_BY_LABEL_BOX_WORDS:4
+title	lpattern	lp	3	a	1		_DASH_LEGEND_TITLE_DRAWN:13 _DASH_TEXTBOX_BOX_HONOURED:16 _DASH_BY_LABEL_ROW_WORDS:3
+title	lalign	la	3	a	1		_DASH_LEGEND_TITLE_SILENT:10 _DASH_TEXTBOX_BOX_HONOURED:31
+title	orientation	orient	3	a	1		_DASH_TEXTBOX_BOX_HONOURED:21
+axtitle	prefix	prefix	1	w	1		_DASH_TEXTBOX_HONOURED:3
+axtitle	suffix	suffix	1	w	1		_DASH_TEXTBOX_HONOURED:4
+axtitle	axis	ax	1	a	1		_DASH_TEXTBOX_HONOURED:5
+axtitle	width	width	2	a	1		_DASH_AXTITLE_BOX_WORDS:8
+axtitle	height	height	2	a	1		_DASH_AXTITLE_BOX_WORDS:9
+axtitle	noastextbox	noast	2	w	1		
+axtitle	nobexpand	nobex	2	w	1		
+axtitle	astextbox	ast	2	w	1		
+axtitle	bexpand	bex	2	w	1		
+axtitle	tstyle	tsty	3	a	1		
+axtitle	angle	angle	3	a	1		
+axtitle	size	s	3	a	1		_DASH_TEXTBOX_HONOURED:1
+axtitle	color	c	3	a	1		_DASH_TEXTBOX_HONOURED:2
+axtitle	justification	j	3	a	1		
+axtitle	alignment	a	3	a	1		
+axtitle	margin	m	3	a	1		
+axtitle	linegap	linegap	3	a	1		
+axtitle	nobox	nob	3	w	1		
+axtitle	box	b	3	w	1		_DASH_AXTITLE_BOX_WORDS:1
+axtitle	bmargin	bm	3	a	1		
+axtitle	placement	place	3	a	1		
+axtitle	bfcolor	bfc	3	a	1		_DASH_AXTITLE_BOX_WORDS:3
+axtitle	fcolor	fc	3	a	1		_DASH_AXTITLE_BOX_WORDS:4
+axtitle	bcolor	bc	3	a	1		_DASH_AXTITLE_BOX_WORDS:2
+axtitle	blstyle	blst	3	a	1		
+axtitle	blwidth	blw	3	a	1		
+axtitle	blcolor	blc	3	a	1		
+axtitle	blpattern	blp	3	a	1		
+axtitle	blalign	bla	3	a	1		
+axtitle	lstyle	lst	3	a	1		
+axtitle	lwidth	lw	3	a	1		_DASH_AXTITLE_BOX_WORDS:6
+axtitle	lcolor	lc	3	a	1		_DASH_AXTITLE_BOX_WORDS:5
+axtitle	lpattern	lp	3	a	1		_DASH_AXTITLE_BOX_WORDS:7
+axtitle	lalign	la	3	a	1		
+axtitle	orientation	orient	3	a	1		
+textbox	tstyle	tsty	1	a	1		_DASH_ADDED_TEXT_HONOURED:12
+textbox	bcolor	bc	1	a	1		
+textbox	orientation	orient	1	a	1		_DASH_ADDED_TEXT_HONOURED:4
+textbox	fcolor	fc	1	a	1		_DASH_ADDED_TEXT_HONOURED:7
+textbox	size	s	1	a	1		_DASH_ADDED_TEXT_HONOURED:1
+textbox	lstyle	lst	1	a	1		_DASH_ADDED_TEXT_HONOURED:17
+textbox	color	c	1	a	1		_DASH_ADDED_TEXT_HONOURED:2
+textbox	lpattern	lp	1	a	1		_DASH_ADDED_TEXT_HONOURED:18
+textbox	justification	j	1	a	1		_DASH_ADDED_TEXT_HONOURED:3
+textbox	lwidth	lw	1	a	1		_DASH_ADDED_TEXT_HONOURED:9
+textbox	alignment	a	1	a	1		_DASH_ADDED_TEXT_HONOURED:13
+textbox	lcolor	lc	1	a	1		_DASH_ADDED_TEXT_HONOURED:8
+textbox	margin	m	1	a	1		_DASH_ADDED_TEXT_HONOURED:10
+textbox	lalign	la	1	a	1		_DASH_ADDED_TEXT_HONOURED:19
+textbox	linegap	linegap	1	a	1		_DASH_ADDED_TEXT_HONOURED:16
+textbox	width	width	1	a	1		_DASH_ADDED_TEXT_HONOURED:14
+textbox	height	height	1	a	1		_DASH_ADDED_TEXT_HONOURED:15
+textbox	bmargin	bm	1	a	1		
+textbox	box	b	1	a	1		_DASH_ADDED_TEXT_HONOURED:5
+textbox	nobox	nob	1	a	1		_DASH_ADDED_TEXT_HONOURED:6
+textbox	bexpand	bex	1	a	1		
+textbox	placement	place	1	a	1		_DASH_ADDED_TEXT_HONOURED:11
+textbox	position	pos	1	a	1		
+textbox	ring	ring	1	a	1		
+textbox	span	span	1	a	1		
+textbox	prefix	prefix	1	a	1		
+textbox	suffix	suffix	1	a	1		
+textbox	axis	ax	1	a	1		
+textbox	angle	angle	1	a	1		
+textbox	bfcolor	bfc	1	a	1		
+textbox	blstyle	blst	1	a	1		
+textbox	blwidth	blw	1	a	1		
+textbox	blcolor	blc	1	a	1		
+textbox	blpattern	blp	1	a	1		
+textbox	blalign	bla	1	a	1		
+textbox	nobexpand	nobex	1	a	1		
+textbox	astextbox	ast	1	a	1		
+textbox	noastextbox	noast	1	a	1		
+textbox	nospan	nospan	1	a	1		
+region	style	sty	1	a	0		
+region	istyle	isty	1	a	0		
+region	lstyle	ls	1	a	0		
+region	ilstyle	ils	1	a	0		
+region	lcolor	lc	1	a	0		
+region	ilcolor	ilc	1	a	0		
+region	lwidth	lw	1	a	0		
+region	ilwidth	ilw	1	a	0		
+region	lpattern	lp	1	a	0		
+region	ilpattern	ilp	1	a	0		
+region	lalign	la	1	a	0		
+region	ilalign	ila	1	a	0		
+region	shadestyle	shades	1	a	0		
+region	ishadestyle	ishades	1	a	0		
+region	fcolor	fc	1	a	0		
+region	ifcolor	ifc	1	a	0		
+region	color	c	1	a	0		
+region	icolor	ic	1	a	0		
+region	intensity	inten	1	a	0		
+region	iintensity	iinten	1	a	0		
+region	margin	m	1	a	0		
+region	marginonly	marginonly	1	w	0		

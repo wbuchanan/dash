@@ -30,8 +30,9 @@ OPTION_COLUMNS = (
     "name", "declare", "arg", "plot_syntax", "graph_syntax", "graph_key",
     "plot_return", "graph_return", "json", "p_drop", "stylelist",
     "rule_plot", "rule_graph", "rule_applies", "rule_flag", "rule_value",
-    "rule_onevalue", "dash_only", "repeat", "subopt_family")
-SUBOPTION_COLUMNS = ("family", "name", "abbrev", "stage", "kind", "star", "check")
+    "rule_onevalue", "dash_only", "repeat", "subopt_family", "py_sets")
+SUBOPTION_COLUMNS = ("family", "name", "abbrev", "stage", "kind", "star", "check",
+                     "py_sets")
 TYPE_COLUMNS = ("name", "abbrev", "aliases", "mapper", "families", "py_sets")
 
 
@@ -185,7 +186,7 @@ def suboption_rows(rows, family=None):
     """The rows of ``tables/suboptions.tsv`` as ``_dash_so_rows`` writes
     them: ``[(family, full, minimum, stage, kind, star, check)]``, or one
     family's rows without the family."""
-    out = [tuple(r[c] for c in SUBOPTION_COLUMNS) for r in rows]
+    out = [tuple(r[c] for c in SUBOPTION_COLUMNS[:7]) for r in rows]
     return out if family is None else [t[1:] for t in out if t[0] == family]
 
 
@@ -231,6 +232,7 @@ def families(rows):
 
 
 def python_sets(rows):
-    """The constants of ``dash_render.py`` that list plot types:
-    ``{constant: [types]}``, each in the order the source writes it."""
+    """The constants of ``dash_render.py`` that list the names of a table
+    (plot types, options, or the sub-options of a family): ``{constant:
+    [names]}``, each in the order the source writes it."""
     return _named_lists(rows, "py_sets")

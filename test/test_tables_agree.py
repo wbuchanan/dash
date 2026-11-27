@@ -157,6 +157,31 @@ def test_the_suboption_families_are_the_tables(mata, options):
     assert {k: v for k, v in want.items() if v} == tables.suboption_families(options)
 
 
+# ---------------------------------------------------- the help file
+
+def test_the_helps_plot_types_are_the_tables(plot_types):
+    hand = src.help_plot_types(_read("dash.sthlp"))
+    assert len(hand) == len(set(hand)) == 44
+    assert sorted(hand) == sorted(tables.types(plot_types))
+
+
+def test_the_helps_abbreviations_are_the_tables(options):
+    """dash.sthlp underlines the shortest spelling of sixteen options.
+    Each that the option table declares is underlined at the table's
+    minimum; the rest belong to dash kpi, dash image and dash build."""
+    least = tables.minimums(options)
+    marked = src.help_abbreviations(_read("dash.sthlp"))
+    ours = {(n, a) for n, a in marked if n in least}
+    # name() is underlined nam: dash kpi and dash image declare NAMe(),
+    # where a graph's name() is twoway's NAME (dash.ado, both syntaxes).
+    assert ours - {(n, least[n]) for n, _ in ours} == {("name", "nam")}
+    assert {n for n, _ in ours} == {
+        "saving", "title", "subtitle", "name", "scheme", "colordiscrete",
+        "colorvarminmax", "colorkeysrange", "colorkeysreverse", "coloruseplegend"}
+    assert {n for n, _ in marked} - set(least) == {
+        "fmt", "update", "layout", "brush", "filterposition", "nobrowser"}
+
+
 # ------------------------------------------- sub-options: each twin
 
 def test_the_suboption_table_is_well_formed(suboptions, options):
@@ -191,6 +216,50 @@ def test_the_renderers_clegend_spellings_are_the_tables(renderer, suboptions):
     spelling; both are the table's (BUGS.md, 27nov2026: five were not)."""
     rows = tables.suboption_rows(suboptions, "clegend")
     assert renderer._DASH_CLEGEND_SUBOPTS == {r[0]: r[1] for r in rows}
+
+
+#: Words a renderer constant holds beside the table's names, and why.
+_NOT_OPTIONS = {
+    # twoway's style options dash does not declare: its catch-all takes
+    # them, and a plot naming one still keeps its legend key apart.
+    "_DASH_KEY_STYLE_OPTS": {"aalign", "bcolor", "blwidth", "blpattern", "balign"},
+    # The share the line between by()'s panels and its texts takes: a
+    # part of the layout, not an option.
+    "_DASH_BY_SHRINK_SHARES": {"line"},
+}
+
+
+@pytest.fixture(scope="module")
+def name_lists():
+    return src.python_name_lists(_read("dash_render.py"))
+
+
+def test_the_renderers_option_constants_are_the_tables(name_lists, options):
+    want = tables.python_sets(options)
+    assert len(want) == 8
+    for const, names in want.items():
+        hand = name_lists[const]
+        extra = _NOT_OPTIONS.get(const, set())
+        assert [x for x in hand if x not in extra] == names, const
+        assert set(hand) - set(names) == extra, const
+    # The stylelist options are the same options on both sides (the
+    # renderer writes them in another order).
+    assert sorted(want["_DASH_STYLELIST_NOTE_OPTS"]) == sorted(tables.stylelist_keys(options))
+
+
+def test_the_renderers_suboption_constants_are_the_tables(name_lists, suboptions):
+    """Sixteen constants name the sub-options of one family the renderer
+    draws, takes in silence or orders: each is a column entry on that
+    family's rows."""
+    want = tables.python_sets(suboptions)
+    assert len(want) == 16
+    for const, names in want.items():
+        assert name_lists[const] == names, const
+    by_family = {}
+    for r in suboptions:
+        for e in r["py_sets"].split():
+            by_family.setdefault(e.partition(":")[0], set()).add(r["family"])
+    assert all(len(f) == 1 for f in by_family.values()), by_family
 
 
 # ---------------------------------------- plot types: each hand list
@@ -316,6 +385,16 @@ def test_the_suboption_readers():
                                             {"T": "textbox", "TA": "textbox"})
 
 
+def test_the_help_readers():
+    text = ("{cmd:dash} {cmdab:sav:ing}{cmd:(}x{cmd:)} {cmdab:fmt:}\n{marker plottypes}\n"
+            "{synoptset 22}{...}\n{synoptline}\n"
+            "{synopt:points}{cmd:scatter},\n    {cmd:line}{p_end}\n"
+            "{synopt:time}{cmd:tsline} -- against {cmd:tsset}'s variable{p_end}\n"
+            "{synoptline}\n{cmd:lfit} is prose\n")
+    assert src.help_plot_types(text) == ["scatter", "line", "tsline"]
+    assert src.help_abbreviations(text) == {("saving", "sav"), ("fmt", "fmt")}
+
+
 def test_mapper_types_reads_the_class_alone():
     py = ("x = 1\n\nclass GlyphMapper:\n    def map_line(self):\n        pass\n"
           "    def other(self):\n        pass\n    def map_area(self):\n        pass\n"
@@ -328,7 +407,10 @@ def test_mapper_types_reads_the_class_alone():
 def test_python_type_sets_reads_literal_lists_of_types_only():
     py = ('A = frozenset({"line", "area"})\nB = ("area", "line", "bar")\n'
           'C = frozenset(("bar", "line"))\nD = A | {"bar"}\nE = ("line", "red")\n'
-          'F = ("line",)\nG = ["bar", "area"]\n')
+          'F = ("line",)\nG = ["bar", "area"]\nH = {"bar": 1, "line": 2}\n')
+    assert src.python_name_lists(py) == {
+        "A": ["line", "area"], "B": ["area", "line", "bar"], "C": ["bar", "line"],
+        "E": ["line", "red"], "G": ["bar", "area"], "H": ["bar", "line"]}
     assert src.python_type_sets(py, ["line", "area", "bar"]) == {
         "A": ["line", "area"], "B": ["area", "line", "bar"], "C": ["bar", "line"],
         "G": ["bar", "area"]}

@@ -120,12 +120,13 @@ def mapper_types(py):
     raise ValueError("no GlyphMapper class")
 
 
-def python_type_sets(py, types):
+def python_name_lists(py):
     """The module-level constants of *py* that are a literal collection of
-    two or more plot-type names and nothing else: ``{constant: [names as
-    written]}``.  A ``frozenset({...})``, ``frozenset((...))``, tuple, list
-    or set literal counts; a value built from other names does not."""
-    known, out = set(types), {}
+    two or more strings: ``{constant: [strings as written]}``.  A
+    ``frozenset({...})``, ``frozenset((...))``, tuple, list or set literal
+    counts, and a dict literal by its keys; a value built from other names
+    does not."""
+    out = {}
     for node in ast.parse(py).body:
         if not (isinstance(node, ast.Assign) and len(node.targets) == 1
                 and isinstance(node.targets[0], ast.Name)):
@@ -134,13 +135,27 @@ def python_type_sets(py, types):
         if (isinstance(v, ast.Call) and isinstance(v.func, ast.Name)
                 and v.func.id in ("frozenset", "set", "tuple") and len(v.args) == 1):
             v = v.args[0]
-        if not isinstance(v, (ast.Set, ast.Tuple, ast.List)):
+        if isinstance(v, ast.Dict):
+            elts = v.keys
+        elif isinstance(v, (ast.Set, ast.Tuple, ast.List)):
+            elts = v.elts
+        else:
             continue
-        vals = [e.value for e in v.elts if isinstance(e, ast.Constant)]
-        if len(vals) == len(v.elts) >= 2 and all(isinstance(x, str) and x in known
-                                                 for x in vals):
+        vals = [e.value for e in elts if isinstance(e, ast.Constant)]
+        if len(vals) == len(elts) >= 2 and all(isinstance(x, str) for x in vals):
             out[node.targets[0].id] = vals
     return out
+
+
+def python_type_sets(py, types):
+    """The constants of *py* that list two or more plot-type names and
+    nothing else (a dict is not one): ``{constant: [names as written]}``."""
+    known = set(types)
+    dicts = {n.targets[0].id for n in ast.parse(py).body
+             if isinstance(n, ast.Assign) and isinstance(n.value, ast.Dict)
+             and isinstance(n.targets[0], ast.Name)}
+    return {k: v for k, v in python_name_lists(py).items()
+            if k not in dicts and all(x in known for x in v)}
 
 
 def mata_matrix(mata, head, ncols):
@@ -210,3 +225,22 @@ def suboption_families(mata):
             for name in re.findall(r'"(\w+)"', cond):
                 by_name[name] = fam
     return by_name, by_cat
+
+
+def help_plot_types(sthlp):
+    """The plot types of the help file's table under ``{marker
+    plottypes}``: the ``{cmd:<name>}`` of its rows, between its two
+    ``{synoptline}``, in order.  A row's text after `` -- `` is prose."""
+    i = sthlp.index("{marker plottypes}")
+    a = sthlp.index("{synoptline}", i)
+    b = sthlp.index("{synoptline}", a + 1)
+    out = []
+    for row in sthlp[a:b].split("{synopt:")[1:]:
+        out.extend(re.findall(r"\{cmd:(\w+)\}", row.split(" -- ")[0]))
+    return out
+
+
+def help_abbreviations(sthlp):
+    """Every ``{cmdab:<least>:<rest>}`` of the help file: ``{(full name,
+    its marked shortest spelling)}``."""
+    return {(a + b, a) for a, b in re.findall(r"\{cmdab:(\w*):(\w*)\}", sthlp)}
