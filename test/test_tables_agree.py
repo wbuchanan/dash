@@ -211,6 +211,14 @@ def test_the_renderers_suboption_rows_are_the_tables(renderer, suboptions, famil
     assert rows and rows == tables.suboption_rows(suboptions, family)
 
 
+def test_the_renderers_textbox_spellings_are_the_tables(renderer, suboptions):
+    """The textbox family's twin in the renderer is a name and its
+    shortest spelling, in the table's order."""
+    rows = tables.suboption_rows(suboptions, "textbox")
+    assert len(rows) == 39
+    assert list(renderer._TEXTBOX_SUBOPTS) == [(r[0], r[1]) for r in rows]
+
+
 def test_the_renderers_clegend_spellings_are_the_tables(renderer, suboptions):
     """clegend()'s list in the renderer is a name and its shortest
     spelling; both are the table's (BUGS.md, 27nov2026: five were not)."""
