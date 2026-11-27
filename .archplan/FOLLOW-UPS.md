@@ -29,3 +29,11 @@ Things found on the way that are not part of a package and are not bugs in what 
 4. **Guard the rule.**  One test that no file under `test/` opens a path beginning `.ultraplan` would stop the pattern coming back (the two `DROPIN-REMAINING.md` readers would need the same move first).
 
 None of this is done.  It is tests-only work and fits ARCH-6 (test suite tidy), or any time the maintainer asks.
+
+## 2. `_dash_panel_source_rows` depends on renderer order (noted 27nov2026, not confirmed as a bug)
+
+**What was seen.**  Writing unit tests for the function: a figure with a plain renderer on source S, then a renderer on the same S through a filtered view, then one more source, returns the row count (5).  With the filtered renderer first it returns `None`, which is what its docstring says a source shared through a filtered view gives.  A source already counted is skipped before its view is looked at.
+
+**Why it is not logged as a bug.**  No command was found that draws such a figure, so nothing dash does today is shown to be wrong.  The function decides whether a by() panel is hidden after a move.
+
+**What would settle it.**  Find or rule out a spec that puts one source in a figure both plain and through a filtered view; if one exists, log it in BUGS.md, test first, and look at the view before skipping a seen source.
