@@ -38,6 +38,7 @@
 *!       than one twoway option, dash must land where twoway lands.  See the
 *!       note on "ambiguity" below.
 *!   A8  KPI nam() and upd().
+*!   A9  clegend()'s sub-options in twoway's shortest spellings.
 *!   R1  REGRESSION GUARD: every full option name still works and still lands
 *!       on its own key.
 *!   R2  REGRESSION GUARD: every short form the Mata table accepts today, and
@@ -1544,6 +1545,61 @@ else {
     display as error "  -> MISMATCH.  observed but not in fixture: `d5'"
     display as error "  ->            in fixture but not observed: `d6'"
 }
+
+// ----------------------------------------------------------------
+// A9 — clegend()'s sub-options in twoway's shortest spellings
+//
+// twoway takes clegend(sub() cap() bm() reg() bplace()); the renderer
+// read those five in full only and drew the key without them (BUGS.md,
+// 27nov2026).  Each short spelling must give the page its full spelling
+// gives and, for the four that draw, a page that differs from the one
+// with no sub-option.
+// ----------------------------------------------------------------
+python:
+def _zq_a9():
+    import os, sys
+    from sfi import Macro
+    repo = os.path.abspath("..")
+    if repo not in sys.path:
+        sys.path.insert(0, repo)
+    from scripts.arch import normalise
+    tmp = Macro.getGlobal("ZQA9_DIR")
+    def dig(n):
+        with open(os.path.join(tmp, "zq_a9_%d.html" % n), encoding="utf-8") as fh:
+            return normalise.page_digests(fh.read())
+    base, bad = dig(0), []
+    for k in range(1, 6):
+        full, short = dig(2 * k - 1), dig(2 * k)
+        # bplacement() (pair 5) is taken and moves nothing on this page.
+        if full != short or (k < 5 and short == base):
+            bad.append(str(k))
+    Macro.setGlobal("ZQA9_BAD", " ".join(bad) or "none")
+end
+preserve
+sysuse sandstone, clear
+global ZQA9_DIR "`c(tmpdir)'"
+global ZQA9_BAD "not run"
+local a9rc 0
+local a9i 0
+foreach s in `""' `"subtitle("ZZSUB")"' `"sub("ZZSUB")"' `"caption("ZZCAP")"' `"cap("ZZCAP")"' `"bmargin(large)"' `"bm(large)"' `"region(lcolor(red))"' `"reg(lcolor(red))"' `"bplacement(n)"' `"bplace(n)"' {
+    capture quietly dash clear
+    capture noisily dash contour depth northing easting, clegend(`s') saving("`c(tmpdir)'zq_a9_`a9i'.html", replace)
+    if _rc local a9rc = _rc
+    local ++a9i
+}
+restore
+if `a9rc' == 0 capture noisily python: _zq_a9()
+if `a9rc' != 0 | "${ZQA9_BAD}" != "none" {
+    display as error "A9 FAIL: clegend() short spellings: rc=`a9rc', pairs that differ or draw nothing: ${ZQA9_BAD} " ///
+        "(1 sub, 2 cap, 3 bm, 4 reg, 5 bplace)"
+    local nfail = `nfail' + 1
+    local faillist `"`faillist' A9(clegend)"'
+}
+else display as text "A9 PASS: clegend() reads sub(), cap(), bm(), reg() and bplace() as it reads their full names"
+forvalues a9i = 0/10 {
+    capture erase "`c(tmpdir)'zq_a9_`a9i'.html"
+}
+capture quietly dash clear
 
 display as text ""
 display as text "  A1 rc-failures : `rcfail'"
