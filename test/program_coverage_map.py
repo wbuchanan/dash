@@ -266,7 +266,8 @@ COVERAGE = {
         "_dash_registry_nodraw": ("test_nodraw_honoured.cscript:ND-05",),
         "_dash_dashboard_browser": ("test_serve_browser.cscript:SB-01",
                                     "test_serve_browser.cscript:SB-03",
-                                    "test_serve_browser.cscript:SB-05"),
+                                    "test_serve_browser.cscript:SB-05",
+            "test_program_coverage.cscript:PC-40"),
         # WP-51 NB-3: the notebook decider, asked first in a kernel, and the
         # check of $dash_nbdisplay that runs before both routes.
         "_dash_notebook_wanted": ("test_notebook.cscript:Q5104-1",
@@ -413,7 +414,8 @@ COVERAGE = {
         # Batch-4 fix: a stylelist value twoway's string cannot bind is refused
         "_dash_stylelist_bind": ("test_adversarial.cscript:P20-18b",),
         # WP-30 S12 (P1.27): Drop-in command form and saving() grammar (P1.27, M5/M11)
-        "_dash_display_on": ("test_serve_browser.cscript:SB-31", "test_serve_browser.cscript:SB-32"),
+        "_dash_display_on": ("test_serve_browser.cscript:SB-31", "test_serve_browser.cscript:SB-32",
+            "test_program_coverage.cscript:PC-40"),
         # WP-30 S20 (P1.1b): Per-series value lists (P1.1 part b)
         "_dash_mlabel_list": ("test_varlist_expansion.cscript:PS-05", "test_varlist_expansion.cscript:PS-06", "test_wp31_truth.cscript:U06-02"),
         "_dash_value_list": ("test_varlist_expansion.cscript:PS-08", "test_varlist_expansion.cscript:PS-12"),
@@ -1000,7 +1002,8 @@ COVERAGE = {
         "_dash_filter_excludes": ("test_adversarial.cscript:DL-03b",
                                   "test_help_claims_3.cscript:HC3-20"),
         # WP-30 S04 (P1.29): CSP without 'unsafe-inline'; safe Windows opener (P1.29, M11)
-        "_dash_cmd_metachar": ("test_serve_browser.cscript:SB-21",),
+        "_dash_cmd_metachar": ("test_serve_browser.cscript:SB-21",
+            "test_program_coverage.cscript:PC-40"),
         # WP-30 S06 (P1.26a): One note channel (P1.26 part a)
         "_dash_note": ("test_render_log_clean.cscript:NC-06", "test_render_log_clean.cscript:NC-05"),
         # D80 batch 8: the parse-time notes a by() graph prints once a panel.
@@ -1077,8 +1080,10 @@ COVERAGE = {
         "_dash_stylelist_pick": ("test_varlist_expansion.cscript:SL-03",),
         "_dash_stylelist_probe": ("test_varlist_expansion.cscript:SL-10",),
         # WP-30 S12 (P1.27): Drop-in command form and saving() grammar (P1.27, M5/M11)
-        "_dash_launch_quote": ("test_serve_browser.cscript:SB-37",),
-        "_dash_launch_warn": ("test_serve_browser.cscript:SB-37",),
+        "_dash_launch_quote": ("test_serve_browser.cscript:SB-37",
+            "test_program_coverage.cscript:PC-40"),
+        "_dash_launch_warn": ("test_serve_browser.cscript:SB-37",
+            "test_program_coverage.cscript:PC-40"),
         "_dash_saving_opt_toks": ("test_path_validation.cscript:PV-36",),
         "_dash_saving_parse": ("test_path_validation.cscript:PV-36", "test_path_validation.cscript:PV-37"),
         "_dash_saving_split": ("test_path_validation.cscript:PV-35",),
@@ -1231,20 +1236,5 @@ SUSPENDED_COVERAGE = {
     "dash.ado": {
         "_dash_serve": "the dash serve command: refused before it is "
                        "reached",
-        "_dash_dashboard_browser": "the rule that opens a browser, shared "
-                                   "with dash build: its cases are in "
-                                   "test_serve_browser.cscript, which is "
-                                   "suspended whole",
-        "_dash_display_on": "the display check before a browser opens: its "
-                            "cases are in test_serve_browser.cscript",
-    },
-    "dash_parse.mata": {
-        "_dash_cmd_metachar": "its case is in test_serve_browser.cscript",
-        "_dash_launch_quote": "quotes the launch line dash build, server "
-                              "prints: its case is in "
-                              "test_serve_browser.cscript",
-        "_dash_launch_warn": "warns about the launch line dash build, "
-                             "server prints: its case is in "
-                             "test_serve_browser.cscript",
     },
 }

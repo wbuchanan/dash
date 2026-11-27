@@ -2386,6 +2386,84 @@ program drop _pc39_pt _pc39_vl _pc39_lit _pc39_opt _pc39_ss _pc39_sj _pc39_fp _p
 display "PC-39 PASS: the 24 stages that read a parsed plot, s() or a registry take and give what their long programs hand them, write what they should and refuse with twoway's codes"
 
 // ================================================================
+// PC-40 -- the browser rule and the launch line's helpers, called on
+// their own (ARCH-1 follow-up, 27nov2026)
+//
+// Their cases were all in test_serve_browser.cscript, which is switched
+// off whole while the served application is suspended.  dash build
+// decides by the same rule, so the rule is certified here.
+// ================================================================
+capture noisily {
+    // _dash_display_on given mode graphics seam
+    _dash_display_on "on" "batch" "off" ""
+    assert r(on) == 1
+    _dash_display_on "off" "" "on" "on"
+    assert r(on) == 0
+    _dash_display_on "" "batch" "on" "on"
+    assert r(on) == 1
+    _dash_display_on "" "" "on" "off"
+    assert r(on) == 0
+    _dash_display_on "" "batch" "on" ""
+    assert r(on) == 0
+    _dash_display_on "" "" "off" ""
+    assert r(on) == 0
+    _dash_display_on "" "" "on" "maybe"
+    assert r(on) == 1
+    capture _dash_display_on "maybe" "" "on" ""
+    assert _rc == 198
+
+    // _dash_dashboard_browser [, nobrowser display()]
+    local pc40_nb `"$dash_nobrowser"'
+    local pc40_ds `"$dash__display"'
+    global dash_nobrowser
+    global dash__display
+    quietly dash clear
+    _dash_dashboard_browser, display(on)
+    assert r(open) == 1 & "`r(flag)'" == ""
+    _dash_dashboard_browser, display(on) nobrowser
+    assert r(open) == 0 & "`r(flag)'" == "--no-browser"
+    _dash_dashboard_browser, display(off)
+    assert r(open) == 0 & "`r(flag)'" == "--no-browser"
+    // In batch, with no display() and no seam, no window opens.
+    _dash_dashboard_browser
+    assert r(open) == (c(mode) != "batch" & c(graphics) == "on")
+    global dash__display "on"
+    _dash_dashboard_browser
+    assert r(open) == 1
+    global dash_nobrowser 1
+    _dash_dashboard_browser
+    assert r(open) == 0 & "`r(flag)'" == "--no-browser"
+    global dash_nobrowser
+    // A registered graph's nodraw keeps the window shut.
+    sysuse auto, clear
+    quietly dash scatter mpg weight, name(pc40g) nodraw
+    _dash_dashboard_browser
+    assert r(open) == 0 & "`r(flag)'" == "--no-browser"
+    quietly dash clear
+    _dash_dashboard_browser
+    assert r(open) == 1
+    global dash_nobrowser `"`pc40_nb'"'
+    global dash__display `"`pc40_ds'"'
+
+    // The Mata helpers of the page opener and of the launch line.
+    mata: assert(_dash_cmd_metachar("C:\a b\page (1).html") == 0)
+    mata: assert(_dash_cmd_metachar("a%b") == 37 & _dash_cmd_metachar("a!b") == 33)
+    mata: assert(_dash_cmd_metachar("x^y&z") == 94 & _dash_cmd_metachar("y&z|w") == 38)
+    mata: assert(_dash_cmd_metachar("a|b") == 124 & _dash_cmd_metachar("a<b") == 60)
+    mata: assert(_dash_cmd_metachar("a>b") == 62 & _dash_cmd_metachar("a;b") == 59)
+    mata: assert(_dash_cmd_metachar("") == 0)
+    mata: assert(_dash_launch_quote("/a b/it" + char(39) + "s.py", "MacOSX") == char(39) + "/a b/it" + char(39) + char(92) + char(39) + char(39) + "s.py" + char(39))
+    mata: assert(_dash_launch_quote("/a b/app.py", "Unix") == char(39) + "/a b/app.py" + char(39))
+    mata: assert(_dash_launch_quote("C:\a b\app.py", "Windows") == char(34) + "C:\a b\app.py" + char(34))
+    mata: assert(strpos(_dash_launch_warn("C:\a%b\app.py", "Windows"), "cmd.exe expands % and !") > 0)
+    mata: assert(strpos(_dash_launch_warn("C:\a!b\app.py", "Windows"), "Windows:") > 0)
+    mata: assert(_dash_launch_warn("C:\ab\app.py", "Windows") == "")
+    mata: assert(_dash_launch_warn("/a%b/app.py", "Unix") == "")
+    display "PC-40 PASS: the browser rule opens a window only when nothing forbids it, and the opener's and the launch line's helpers flag and quote a path as documented"
+}
+if _rc _pc_fail PC-40 `=_rc'
+
+// ================================================================
 // PYF-01..02 -- the measured Python floor (WP-30 P1.33)
 // ================================================================
 // ---- PYF-01: venv() from a linked Python 3.12: created, installed,
