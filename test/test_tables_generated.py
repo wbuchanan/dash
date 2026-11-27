@@ -46,7 +46,7 @@ def test_every_block_is_marked_once():
 def test_the_blocks_cover_the_consumers():
     b = gen.blocks()
     assert len(b["dash.ado"]) == 25
-    assert len(b["dash_parse.mata"]) == 13
+    assert len(b["dash_parse.mata"]) == 14
     assert len(b["dash_render.py"]) == 53
     # The renderer's constants written by hand are named, with the reason.
     held = set()
@@ -117,6 +117,18 @@ def test_mata_rows_writes_one_row_a_line():
     assert gen.mata_rows([("a", "b"), ("c", "d")], "t = ") == \
         ['t = ("a", "b" \\', '     "c", "d")']
     assert gen.mata_rows([("a", "b")], "t = t \\ ") == ['t = t \\ ("a", "b")']
+
+
+def test_repeat_lines_write_one_test_a_category():
+    cats = {"p": "F", "title": "T", "note": "T", "by": "B"}
+    assert gen.repeat_lines(cats) == [
+        'if (k == "p") return("F")',
+        'if (anyof(("title", "note"), k)) return("T")',
+        'if (k == "by") return("B")']
+    long = {"opt%02d" % i: "L" for i in range(12)}
+    out = gen.repeat_lines(long)
+    assert out[0].startswith('if (anyof(("opt00", ') and len(out) == 2
+    assert out[-1].endswith('"opt11"), k)) return("L")')
 
 
 def test_type_run_finds_the_longest_run_and_its_separator():

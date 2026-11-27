@@ -100,6 +100,26 @@ def mata_rows(rows, head="", tail=""):
     return out
 
 
+def repeat_lines(cats):
+    """``_dash_rep_cat``'s tests, one category a statement, in the order
+    the categories first stand in the table: *cats* is ``{option:
+    category}`` in row order."""
+    by = {}
+    for name, cat in cats.items():
+        by.setdefault(cat, []).append(name)
+    out = []
+    for cat, names in by.items():
+        if len(names) == 1:
+            out.append('if (k == "%s") return("%s")' % (names[0], cat))
+            continue
+        body = fill(['"%s",' % n for n in names], WIDTH - 24)
+        body[-1] = body[-1].rstrip(",")
+        for i, ln in enumerate(body):
+            out.append(("if (anyof((" if i == 0 else "           ") + ln
+                       + ('), k)) return("%s")' % cat if i == len(body) - 1 else ""))
+    return out
+
+
 # ------------------------------------------------------------------ blocks
 
 def _ado_blocks(opts, types):
@@ -132,6 +152,7 @@ def _mata_blocks(opts, subs, types):
                            for i, ln in enumerate(keys)]
     mins = tables.minimums(opts)
     b["p_keys"] = mata_rows([(k, mins[k]) for k in tables.stylelist_keys(opts)], "t = ")
+    b["repeat"] = repeat_lines(tables.repeat_categories(opts))
     for fam in _families(subs):
         rows = tables.suboption_rows(subs, fam)
         b["suboptions." + fam] = [ln for i in range(0, len(rows), 6)
