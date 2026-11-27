@@ -96,6 +96,8 @@ Run on 26nov2026 at `33c730af` plus the three batch-tier test fixes named below.
 
 ## 8. Left open
 
-- The two counters in `scripts/arch/metrics.py` (section 6) count markers that no longer mean what they did.  Changing them changes the baseline's meaning; left for ARCH-3, with this note.
+- The two counters in `scripts/arch/metrics.py` (section 6) counted markers that no longer meant what they did.  **Fixed 27nov2026**: `graph_option_list_copies` counts statements holding the full list (7 at the baseline, 1 now); `export_run_copies` counts a line each run writes once (3 at the baseline, 2 now: the full run and the per-frame part kept by ruling).  Both were run on the baseline commit to give those baselines.
+- The code-line target stays unmet (10,480 lines against 10,528 at the baseline).  It cannot be met with the stages in place: each stage costs about eight lines and the folds found about 400 duplicated lines, not 1,000 to 1,500.  Meeting it would mean undoing stages, which the longest-program target forbids.
+- The four Python failures of one loaded run (section 7) did not recur in five more whole runs of the suite on 27nov2026; still unexplained.
 - GitNexus's text search did not rebuild (its repair command crashes); graph queries work.
 - Nothing is merged: `git checkout main && git merge --ff-only architecture-consolidation`.

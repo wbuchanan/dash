@@ -8,7 +8,7 @@
 |---|---|---|
 | TR-3.1 tables under `tables/` | yes | `options.tsv` (298 rows), `plot_types.tsv` (44), and a third, `suboptions.tsv` (312), agreed on 27nov2026.  `tables/README.md` describes every column. |
 | TR-3.2 Phase A: the tables describe today's code | yes | `test/test_tables_agree.py` holds 93 lists to the tables. |
-| TR-3.3 Phase B: a generator writes each consumer | yes, for 91 blocks; nine consumers stay by hand (section 3) | `scripts/gen_tables.py` writes between `BEGIN table <id>` and `END table <id>` comment lines: 25 blocks in `dash.ado`, 13 in `dash_parse.mata`, 53 constants of `dash_render.py`. |
+| TR-3.3 Phase B: a generator writes each consumer | yes, for 92 blocks; nine consumers stay by hand (section 3) | `scripts/gen_tables.py` writes between `BEGIN table <id>` and `END table <id>` comment lines: 25 blocks in `dash.ado`, 14 in `dash_parse.mata`, 53 constants of `dash_render.py`. |
 | TR-3.4 drift guard | yes | `test/test_tables_generated.py`: a block or a tagged line that differs from the tables, or loses its markers, fails. |
 | TR-3.5 the hand lists of plot types | yes | 68 named lists in the plot-type table's `lists` column, written on 88 tagged lines and in 13 blocks (section 4). |
 | Task 2 and 5: the edit-site trial, before and after | yes | section 5 |
@@ -30,7 +30,7 @@ All are still held to the tables by `test_tables_agree.py`.
 | Consumer | Why |
 |---|---|
 | `p()`'s drop list (`_dash_p_drops`) | built over five lines, each with its reason beside it |
-| `_dash_rep_cat`, `_dash_so_family` | code with conditions, not lists |
+| `_dash_so_family` | a rule over the repeat categories, not a list |
 | `_dash_dashonly_list` | its rows hold messages the table does not |
 | four dict constants of the renderer | their values are not the tables' |
 | `_DASH_CLEGEND_SUBOPTS` | its order differs from the table's row order; a dict's order may matter, so it was not re-ordered |
@@ -117,7 +117,9 @@ None in this part of the package.  The two found during task 1 (clegend()'s shor
 ## 9. Left open
 
 - The names of the 68 lists and the family of six sub-option constants are my choices.
-- The clegend() fix of task 1 has a Python test and no certification case.
+- The clegend() fix of task 1 now has a certification case (A9 in `test_abbreviations.cscript`, `c65626d5`): each short spelling gives its full spelling's page, and the four that draw differ from the page with no sub-option.
+- `_dash_rep_cat`'s tests are now written from the table (block `repeat`, `bea86a71`; Stata record identical), so nine consumers stay by hand, not ten.  The others were looked at again and stay: p()'s drop list keeps each chunk beside the measurement that shows it; the clegend dict is read first match first, so its order matters; the twin tables share row groups between families.
+- After the two retirements the whole Python suite (22,587 passed), the notebook tier (148), the default certification tier (PASS) and the batch tier (7,040 passed) were run again on 27nov2026.
 - GitNexus's text search still does not build (`analyze` prints the same repair advice); graph queries work.
 - ARCH-2's two counters that read high (`arch2-report.md` section 8) are unchanged.
 - Nothing is merged: `git checkout main && git merge --ff-only architecture-consolidation`.

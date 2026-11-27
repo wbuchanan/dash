@@ -55,7 +55,20 @@ The six first-run failures were edges of the suspension: three pinned counts of 
 - Six programs have no active certification case while suspended (`SUSPENDED_COVERAGE` in `test/program_coverage_map.py`), four of them not served-only; 51 shared Python functions have no active named test (`NAMED_TEST_SUSPENDED`).
 - CI shard weights and the certification shard balance still count suspended files.
 
+### 6a. What was closed on 27nov2026
+
+| Open item | State |
+|---|---|
+| 51 shared Python functions with no active named test | closed (`17ccf72b`): 45 new tests in `test/test_shared_function_tests.py` (108 cases, none reaching the served application), 6 functions pointed at an existing active test; none is left |
+| Six programs with no active certification case | closed for five (PC-40 in `test_program_coverage.cscript`): `_dash_display_on`, `_dash_dashboard_browser`, `_dash_cmd_metachar`, `_dash_launch_quote`, `_dash_launch_warn`.  `_dash_serve` stays without one: the command is refused before it is reached |
+| CI shard weights count suspended files | closed (`60d0f678`): a wholly suspended file is no candidate; weights rewritten from a timed run |
+| Certification shard balance | the table is rewritten from a one-session timed run of 27nov2026.  Suspended scripts keep their place by design (`scripts/cert_shards.py`: their return then moves no other script), so their shards carry that much less while they are off |
+| Tests suspended whole whose saved-page half does not run | **open**, and re-counted: 1,811 tests are suspended whole; 674 of them mention the saved page.  Each compares the two formats or checks one property on both through a helper of its own file, so the saved half cannot be switched on mechanically; it is a rewrite test by test.  Awaiting the maintainer's ruling on whether to do it |
+| `_dash_serve_spec` called as a spec writer by non-served checks | left as it is: those checks run and pass; nothing is wrong with them |
+
 ## 7. Not verified
+
+- A whole suite with `DASH_SERVED_TESTS=1` is still not run, and will not be by an agent: the served tests start local web servers, which the maintainer's standing rule forbids, and his instruction of 27nov2026 leaves server checks out.
 
 - No run with `DASH_SERVED_TESTS=1` of a whole suite.  From Stata the served commands refuse, so the certification blocks under the switch cannot pass until the refusal is lifted; Python samples with the switch on passed (2,224 and 108 tests).
 - Stata's own Python (pytest 8.4, Bokeh 3.8) ran only the record check, not the test suite.
