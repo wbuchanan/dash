@@ -1,0 +1,188 @@
+"""The option table and the plot-type table (ARCH-3, .archplan/PLAN.md).
+
+``tables/options.tsv`` and ``tables/plot_types.tsv`` describe, one row
+each, every option and every plot type dash knows.  This module loads them
+and gives back each list the code writes out by hand today, in the order
+the code writes it: the ``syntax`` declarations, the ``sreturn`` name
+lists, the graph-wide key list, the JSON key list, the rows of
+``_dash_option_rules``, the plot-type families, the abbreviation table and
+the renderer's constants that list plot types.
+
+Phase A (TR-3.2): ``test/test_tables_agree.py`` proves each of those equals
+the hand list in the source.  No product code reads the tables yet.
+
+The files are tab-separated, with one header line.  A cell holding several
+entries separates them by one space.  Where a list's order is not the
+table's row order, the entry carries its place: ``<place>:<value>`` or, for
+a bare membership, just ``<place>``.  A place may have two parts,
+``<list>.<place>``, when a consumer keeps several lists (the ``sreturn``
+runs, the flag groups of ``_dash_option_rules``).
+"""
+import csv
+import os
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TABLES = os.path.join(REPO, "tables")
+
+OPTION_COLUMNS = (
+    "name", "declare", "arg", "plot_syntax", "graph_syntax", "graph_key",
+    "plot_return", "graph_return", "json", "p_drop", "stylelist",
+    "rule_plot", "rule_graph", "rule_applies", "rule_flag", "rule_value",
+    "rule_onevalue")
+TYPE_COLUMNS = ("name", "abbrev", "aliases", "mapper", "families", "py_sets")
+
+
+def load(name, root=TABLES):
+    """The rows of ``tables/<name>.tsv``: a list of ``{column: cell}``."""
+    with open(os.path.join(root, name + ".tsv"), encoding="utf-8", newline="") as fh:
+        return list(csv.DictReader(fh, delimiter="\t", quoting=csv.QUOTE_NONE))
+
+
+def save(name, columns, rows, root=TABLES):
+    """Write *rows* as ``tables/<name>.tsv`` (used to write the tables the
+    first time; afterwards they are edited by hand)."""
+    os.makedirs(root, exist_ok=True)
+    with open(os.path.join(root, name + ".tsv"), "w", encoding="utf-8", newline="") as fh:
+        w = csv.DictWriter(fh, columns, delimiter="\t", quoting=csv.QUOTE_NONE,
+                           lineterminator="\n")
+        w.writeheader()
+        for r in rows:
+            w.writerow({c: r.get(c, "") for c in columns})
+
+
+def _place(text):
+    """``"3"`` -> ``(3,)``; ``"4.12"`` -> ``(4, 12)``."""
+    return tuple(int(p) for p in text.split("."))
+
+
+def _entries(cell):
+    """The entries of a cell as ``[(place, value)]``; a bare place has the
+    value ``""``."""
+    out = []
+    for e in cell.split():
+        place, _, value = e.partition(":")
+        out.append((_place(place), value))
+    return out
+
+
+def _ordered(rows, column):
+    """``[(place, value, row)]`` over every entry of *column*, by place."""
+    out = [(place, value, r) for r in rows for place, value in _entries(r[column])]
+    places = [p for p, _, _ in out]
+    if len(set(places)) != len(places):
+        dup = sorted({p for p in places if places.count(p) > 1})
+        raise ValueError("%s: place used twice: %r" % (column, dup))
+    return sorted(out, key=lambda t: t[0])
+
+
+# ---------------------------------------------------------------- options
+
+def syntax(rows, parser):
+    """The declarations of ``_dash_parse_<parser>_opts``'s ``syntax``, in
+    order: ``[(declare, arg)]`` (*arg* is ``""`` for an option that takes
+    none)."""
+    return [(r["declare"], r["arg"]) for _, _, r in _ordered(rows, parser + "_syntax")]
+
+
+def graph_keys(rows):
+    """``_dash_gk_list``'s keys, in order."""
+    return [r["name"] for _, _, r in _ordered(rows, "graph_key")]
+
+
+def returns(rows, parser):
+    """The ``sreturn`` name lists of a parser: ``{list number: [names]}``."""
+    out = {}
+    for place, _, r in _ordered(rows, parser + "_return"):
+        out.setdefault(place[0], []).append(r["name"])
+    return out
+
+
+def json_keys(rows):
+    """``_dash_plot_opts_to_json``'s key list, in order."""
+    return [r["name"] for _, _, r in _ordered(rows, "json")]
+
+
+def p_drops(rows):
+    """The keys ``p()`` drops from a plot's record, in order."""
+    return [r["name"] for _, _, r in _ordered(rows, "p_drop")]
+
+
+def stylelist_keys(rows):
+    """``_dash_stylelist_keys()``'s words, in order."""
+    return [r["name"] for _, _, r in _ordered(rows, "stylelist")]
+
+
+def rules(rows, section):
+    """The words of one list of ``_dash_option_rules``, in order.
+
+    *section* is ``plot`` or ``graph`` (``<option>=<rule>``), ``applies``
+    or ``onevalue`` (``<option>@<types>``), ``values`` (``<option>``) or
+    ``flags`` (``<option>|<option>...@<types>``, one word a group).
+    """
+    if section in ("plot", "graph"):
+        return ["%s=%s" % (r["name"], v) for _, v, r in _ordered(rows, "rule_" + section)]
+    if section in ("applies", "onevalue"):
+        return ["%s@%s" % (r["name"], v) for _, v, r in _ordered(rows, "rule_" + section)]
+    if section == "values":
+        return [r["name"] for _, _, r in _ordered(rows, "rule_value")]
+    if section == "flags":
+        groups = {}
+        for place, v, r in _ordered(rows, "rule_flag"):
+            g = groups.setdefault(place[0], ([], set()))
+            g[0].append(r["name"])
+            g[1].add(v)
+        out = []
+        for n in sorted(groups):
+            names, types = groups[n]
+            if len(types) != 1:
+                raise ValueError("flag group %d names more than one type list" % n)
+            out.append("|".join(names) + "@" + types.pop())
+        return out
+    raise ValueError(section)
+
+
+# ------------------------------------------------------------- plot types
+
+def types(rows):
+    """The plot types, in the table's order."""
+    return [r["name"] for r in rows]
+
+
+def abbreviations(rows):
+    """``_dash_expand_plottype_str``'s table: ``[(name, minimum)]``."""
+    return [(r["name"], r["abbrev"]) for r in rows]
+
+
+def aliases(rows):
+    """The other spellings of a plot type: ``[(alias, name)]``, by alias."""
+    return sorted((a, r["name"]) for r in rows for a in r["aliases"].split())
+
+
+def mapper_types(rows):
+    """The types ``GlyphMapper`` has a ``map_<name>`` method for, sorted."""
+    return sorted(r["name"] for r in rows if r["mapper"] == "Y")
+
+
+def _named_lists(rows, column):
+    out = {}
+    for r in rows:
+        for e in r[column].split():
+            name, _, place = e.partition(":")
+            out.setdefault(name, []).append((int(place), r["name"]))
+    for name, v in out.items():
+        places = [p for p, _ in v]
+        if len(set(places)) != len(places):
+            raise ValueError("%s %s: place used twice" % (column, name))
+    return {f: [n for _, n in sorted(v)] for f, v in out.items()}
+
+
+def families(rows):
+    """The lists of ``_dash_plottype_families``: ``{family: [types]}``, each
+    in the order the program writes it."""
+    return _named_lists(rows, "families")
+
+
+def python_sets(rows):
+    """The constants of ``dash_render.py`` that list plot types:
+    ``{constant: [types]}``, each in the order the source writes it."""
+    return _named_lists(rows, "py_sets")

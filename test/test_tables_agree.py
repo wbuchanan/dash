@@ -1,0 +1,299 @@
+"""ARCH-3 Phase A (.archplan/PLAN.md TR-3.2): the tables say what the code
+says.
+
+``tables/options.tsv`` and ``tables/plot_types.tsv`` describe every option
+and plot type.  Each test here reads one list the source writes out by
+hand (``table_reads.py``) and holds it equal -- the same words in the same
+order -- to what the table gives for it (``scripts/tables.py``).  Until a
+list is generated from the table (Phase B), this is what keeps the two
+from drifting apart: a change to either side alone fails here.
+"""
+import os
+import sys
+
+import pytest
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_REPO = os.path.dirname(_HERE)
+sys.path.insert(0, _REPO)
+sys.path.insert(0, _HERE)
+
+import ado_reads  # noqa: E402
+import table_reads as src  # noqa: E402
+from scripts import tables  # noqa: E402
+
+
+def _read(name):
+    with open(os.path.join(_REPO, name), encoding="utf-8") as fh:
+        return fh.read()
+
+
+@pytest.fixture(scope="module")
+def ado():
+    return _read("dash.ado")
+
+
+@pytest.fixture(scope="module")
+def mata():
+    return _read("dash_parse.mata")
+
+
+@pytest.fixture(scope="module")
+def options():
+    return tables.load("options")
+
+
+@pytest.fixture(scope="module")
+def plot_types():
+    return tables.load("plot_types")
+
+
+# ------------------------------------------------------------ the tables
+
+def test_the_option_table_is_well_formed(options):
+    assert tuple(options[0]) == tables.OPTION_COLUMNS
+    names = [r["name"] for r in options]
+    assert len(names) == len(set(names)), "an option has two rows"
+    for r in options:
+        # A declaration is the name with its minimum abbreviation in
+        # capitals (noDROPBase: -syntax-'s no-prefix form).
+        assert r["declare"].lower() in ("", r["name"]), r["name"]
+        assert r["arg"] in ("", "string", "string asis"), r["name"]
+        assert bool(r["declare"]) == bool(r["plot_syntax"] or r["graph_syntax"]), r["name"]
+
+
+def test_the_plot_type_table_is_well_formed(plot_types):
+    assert tuple(plot_types[0]) == tables.TYPE_COLUMNS
+    names = [r["name"] for r in plot_types]
+    assert len(names) == len(set(names)), "a plot type has two rows"
+    for r in plot_types:
+        assert r["name"].startswith(r["abbrev"]), r["name"]
+
+
+# ------------------------------------------- options: each hand list
+
+@pytest.mark.parametrize("parser", ["plot", "graph"])
+def test_the_syntax_declarations_are_the_tables(ado, options, parser):
+    assert src.syntax_decls(ado, "_dash_parse_%s_opts" % parser) == \
+        tables.syntax(options, parser)
+
+
+@pytest.mark.parametrize("parser", ["plot", "graph"])
+def test_the_sreturn_lists_are_the_tables(ado, options, parser):
+    hand = src.return_lists(ado, "_dash_parse_%s_opts" % parser)
+    assert hand and hand == tables.returns(options, parser)
+
+
+def test_the_graph_key_list_is_the_tables(ado, options):
+    assert ado_reads.gk_list(ado) == tables.graph_keys(options)
+
+
+def test_the_json_key_list_is_the_tables(ado, options):
+    assert src.local_words(ado, "_dash_plot_opts_to_json", "_oj_all") == \
+        tables.json_keys(options)
+
+
+def test_the_keys_p_drops_are_the_tables(ado, options):
+    assert src.local_words(ado, "_dash_plot_opts_to_json", "_dash_p_drops") == \
+        tables.p_drops(options)
+
+
+def test_the_stylelist_keys_are_the_tables(mata, options):
+    assert src.stylelist_keys(mata) == tables.stylelist_keys(options)
+
+
+@pytest.mark.parametrize("section", ["plot", "graph", "flags", "values",
+                                     "onevalue", "applies"])
+def test_the_option_rules_are_the_tables(ado, options, section):
+    hand = src.rules(ado, section)
+    assert hand and hand == tables.rules(options, section)
+
+
+# ---------------------------------------- plot types: each hand list
+
+def test_the_abbreviation_table_is_the_tables(mata, plot_types):
+    assert src.abbreviations(mata) == tables.abbreviations(plot_types)
+    assert src.aliases(mata) == tables.aliases(plot_types)
+
+
+def test_the_plot_type_families_are_the_tables(ado, plot_types):
+    hand = src.families(ado)
+    assert len(hand) == 10 and hand == tables.families(plot_types)
+
+
+def test_the_mapper_methods_are_the_tables(plot_types):
+    # Every plot type has its own method but pci, a literal type both
+    # render loops draw through map_pci_literal (_dash_pc_dispatch's note).
+    hand = set(src.mapper_types(_read("dash_render.py"))) - {"pci_literal"}
+    assert sorted(hand) == tables.mapper_types(plot_types)
+    assert set(tables.types(plot_types)) - hand == {"pci"}
+
+
+def test_the_renderers_type_constants_are_the_tables(plot_types):
+    hand = src.python_type_sets(_read("dash_render.py"), tables.types(plot_types))
+    assert len(hand) == 34 and hand == tables.python_sets(plot_types)
+
+
+# ------------------------------------------------ the two modules' parts
+
+_ADO = '''program define _t_parse, sclass
+    version 19
+    // a comment
+    syntax [, ///
+        MColor(string asis)  NAME(string) ///
+        noFIT                BOUNDARY ///
+        * ///
+    ]
+    local _sr_1 mcolor name ///
+        fit
+    local _sr_2 `_gk_all' title2
+    local _keys "a b"
+    local _keys "`_keys' c"
+end
+program define _dash_option_rules
+    local plot ///
+        msize=style  n=int,1@lfit|qfit
+    local flags stdp|stdf@lfitci
+end
+program define _dash_plottype_families
+    c_local _pt_univar  "histogram kdensity"
+    c_local _pt_ts      "tsline tsrline"
+end
+'''
+
+_MATA = '''string scalar _dash_expand_plottype_str(string scalar name) {
+    tbl = ("scatter","sc") \\
+        ("mband","mband")
+    if (name == "mbands") return("mband")
+    return("")
+}
+
+string scalar _dash_stylelist_keys()
+{
+    return("mcolor msize " +
+           "connect")
+}
+'''
+
+
+def test_syntax_decls_reads_names_arguments_and_order():
+    assert src.syntax_decls(_ADO, "_t_parse") == [
+        ("MColor", "string asis"), ("NAME", "string"), ("noFIT", ""), ("BOUNDARY", "")]
+
+
+def test_return_lists_reads_the_literal_lists_only():
+    assert src.return_lists(_ADO, "_t_parse") == {1: ["mcolor", "name", "fit"]}
+
+
+def test_local_words_follows_an_appended_list():
+    assert src.local_words(_ADO, "_t_parse", "_keys") == ["a", "b", "c"]
+
+
+def test_rules_and_families_read_their_programs():
+    assert src.rules(_ADO, "plot") == ["msize=style", "n=int,1@lfit|qfit"]
+    assert src.rules(_ADO, "flags") == ["stdp|stdf@lfitci"]
+    assert src.families(_ADO) == {"univar": ["histogram", "kdensity"],
+                                  "ts": ["tsline", "tsrline"]}
+
+
+def test_the_mata_readers():
+    assert src.abbreviations(_MATA) == [("scatter", "sc"), ("mband", "mband")]
+    assert src.aliases(_MATA) == [("mbands", "mband")]
+    assert src.stylelist_keys(_MATA) == ["mcolor", "msize", "connect"]
+
+
+def test_mapper_types_reads_the_class_alone():
+    py = ("x = 1\n\nclass GlyphMapper:\n    def map_line(self):\n        pass\n"
+          "    def other(self):\n        pass\n    def map_area(self):\n        pass\n"
+          "\nclass Later:\n    def map_no(self):\n        pass\n")
+    assert src.mapper_types(py) == ["area", "line"]
+    with pytest.raises(ValueError):
+        src.mapper_types("x = 1\n")
+
+
+def test_python_type_sets_reads_literal_lists_of_types_only():
+    py = ('A = frozenset({"line", "area"})\nB = ("area", "line", "bar")\n'
+          'C = frozenset(("bar", "line"))\nD = A | {"bar"}\nE = ("line", "red")\n'
+          'F = ("line",)\nG = ["bar", "area"]\n')
+    assert src.python_type_sets(py, ["line", "area", "bar"]) == {
+        "A": ["line", "area"], "B": ["area", "line", "bar"], "C": ["bar", "line"],
+        "G": ["bar", "area"]}
+
+
+def _row(**cells):
+    return dict({c: "" for c in tables.OPTION_COLUMNS}, **cells)
+
+
+_ROWS = [
+    _row(name="msize", declare="MSIze", arg="string asis", plot_syntax="2",
+         plot_return="1.2", json="1", rule_plot="1:style", stylelist="2"),
+    _row(name="mcolor", declare="MColor", arg="string asis", plot_syntax="1",
+         plot_return="1.1", json="2", p_drop="1", stylelist="1"),
+    _row(name="n", declare="N", arg="string", plot_syntax="3", plot_return="2.1",
+         rule_plot="3:int 2:int,1@lfit|qfit", rule_applies="1:lfit|qfit",
+         rule_value="1", rule_onevalue="1:rbar"),
+    _row(name="title", declare="TItle", arg="string asis", plot_syntax="4",
+         graph_syntax="1", graph_key="1", graph_return="1.1",
+         rule_graph="1:axislist"),
+    _row(name="stdf", declare="STDF", plot_syntax="6", rule_flag="1.2:lfitci"),
+    _row(name="stdp", declare="STDP", plot_syntax="5", rule_flag="1.1:lfitci"),
+    _row(name="discrete", declare="DISCrete", plot_syntax="7", rule_flag="2.1:histogram"),
+]
+
+
+def test_tables_gives_each_option_list_in_its_own_order():
+    assert tables.syntax(_ROWS, "plot")[:3] == [
+        ("MColor", "string asis"), ("MSIze", "string asis"), ("N", "string")]
+    assert tables.syntax(_ROWS, "graph") == [("TItle", "string asis")]
+    assert tables.graph_keys(_ROWS) == ["title"]
+    assert tables.returns(_ROWS, "plot") == {1: ["mcolor", "msize"], 2: ["n"]}
+    assert tables.returns(_ROWS, "graph") == {1: ["title"]}
+    assert tables.json_keys(_ROWS) == ["msize", "mcolor"]
+    assert tables.p_drops(_ROWS) == ["mcolor"]
+    assert tables.stylelist_keys(_ROWS) == ["mcolor", "msize"]
+
+
+def test_tables_gives_each_rule_list():
+    assert tables.rules(_ROWS, "plot") == ["msize=style", "n=int,1@lfit|qfit", "n=int"]
+    assert tables.rules(_ROWS, "graph") == ["title=axislist"]
+    assert tables.rules(_ROWS, "applies") == ["n@lfit|qfit"]
+    assert tables.rules(_ROWS, "onevalue") == ["n@rbar"]
+    assert tables.rules(_ROWS, "values") == ["n"]
+    assert tables.rules(_ROWS, "flags") == ["stdp|stdf@lfitci", "discrete@histogram"]
+    with pytest.raises(ValueError):
+        tables.rules(_ROWS, "nosuch")
+
+
+def test_tables_refuses_a_place_used_twice_and_a_split_flag_group():
+    twice = [_row(name="a", json="1"), _row(name="b", json="1")]
+    with pytest.raises(ValueError):
+        tables.json_keys(twice)
+    split = [_row(name="a", rule_flag="1.1:x"), _row(name="b", rule_flag="1.2:y")]
+    with pytest.raises(ValueError):
+        tables.rules(split, "flags")
+
+
+def test_tables_gives_each_plot_type_list():
+    rows = [
+        {"name": "scatter", "abbrev": "sc", "aliases": "", "mapper": "Y", "families": "",
+         "py_sets": ""},
+        {"name": "tsrline", "abbrev": "tsrline", "aliases": "", "mapper": "Y",
+         "families": "range:2 ts:1", "py_sets": "_R:1"},
+        {"name": "mband", "abbrev": "mband", "aliases": "mbands", "mapper": "",
+         "families": "", "py_sets": ""},
+        {"name": "rarea", "abbrev": "rarea", "aliases": "", "mapper": "Y",
+         "families": "range:1", "py_sets": "_R:2 _A:1"},
+    ]
+    assert tables.python_sets(rows) == {"_R": ["tsrline", "rarea"], "_A": ["rarea"]}
+    with pytest.raises(ValueError):
+        tables.families([dict(rows[1], families="ts:1"), dict(rows[3], families="ts:1")])
+    assert tables.types(rows) == ["scatter", "tsrline", "mband", "rarea"]
+    assert tables.abbreviations(rows)[0] == ("scatter", "sc")
+    assert tables.aliases(rows) == [("mbands", "mband")]
+    assert tables.mapper_types(rows) == ["rarea", "scatter", "tsrline"]
+    assert tables.families(rows) == {"range": ["rarea", "tsrline"], "ts": ["tsrline"]}
+
+
+def test_save_and_load_keep_a_table(tmp_path):
+    tables.save("options", tables.OPTION_COLUMNS, _ROWS, root=str(tmp_path))
+    assert tables.load("options", root=str(tmp_path)) == _ROWS
