@@ -200,6 +200,17 @@ class TestTheShards:
         assert "test/test_mode_parity.py" not in every     # batch tier
         assert "test/test_ci_shards.py" in every
 
+    def test_a_wholly_suspended_file_weighs_nothing(self, monkeypatch):
+        """ARCH-1 follow-up: a file of the served application that is not
+        collected is no candidate, so no shard carries its weight."""
+        off = C._served_list()["files"]
+        assert off
+        monkeypatch.delenv(C.SERVED_ENV, raising=False)
+        assert not off & set(C._shard_candidates(_cfg()))
+        monkeypatch.setenv(C.SERVED_ENV, "1")
+        every = set(C._shard_candidates(_cfg()))
+        assert any(f in every for f in off)
+
     def test_the_shards_are_balanced(self):
         secs = S.load_seconds()
         every = C._shard_candidates(_cfg())

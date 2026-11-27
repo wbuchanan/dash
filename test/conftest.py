@@ -647,14 +647,18 @@ def _shard_candidates(config):
     "test/test_x.py": the batch tier's only when the run keeps it, which
     --collect-only alone does not decide (it lists the shard a run
     collects).  The notebook tier's files only under DASH_NOTEBOOK=1, so
-    that they never weigh in CI's shard balance (WP-51 D-51-02.b)."""
+    that they never weigh in CI's shard balance (WP-51 D-51-02.b).  A file
+    of the served application that is switched off whole is left out for
+    the same reason, unless DASH_SERVED_TESTS=1 runs it."""
     folder = os.path.join(str(config.rootpath), "test")
     batch = _runs_tier("batch", config.args, config.rootpath,
                        markexpr=config.getoption("markexpr", ""),
                        tier=os.environ.get(TIER_ENV, ""))
     notebook = os.environ.get(NOTEBOOK_ENV) == "1"
+    off = _served_list()["files"] if _served_suspended() else frozenset()
     return sorted("test/" + n for n in os.listdir(folder)
                   if n.startswith("test_") and n.endswith(".py")
+                  and "test/" + n not in off
                   and (batch or not _batch_file(os.path.join(folder, n)))
                   and (notebook
                        or not _notebook_file(os.path.join(folder, n))))
