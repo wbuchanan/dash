@@ -1,299 +1,299 @@
-name	declare	arg	plot_syntax	graph_syntax	graph_key	plot_return	graph_return	json	p_drop	stylelist	rule_plot	rule_graph	rule_applies	rule_flag	rule_value	rule_onevalue
-mcolor	MColor	string asis	1			3.1		1	3	1	48:colour					
-msymbol	Msymbol	string asis	2			3.2		2	4	2						
-msize	MSIze	string asis	3			3.3		3	6	3	1:style					
-msangle	MSAngle	string asis	4			4.5		4	7	4	8:style,-360,360@connected|contour|dot|dropline|pcarrow|pcarrowi|pcbarrow|pccapsym|pcscatter|rcapsym|rconnected|rpcap|rpspike|rscatter|scatter|scatteri 9:style					
-mfcolor	MFColor	string asis	5			4.6		5	8	5	49:colour					
-mlcolor	MLColor	string asis	6			4.7		6	9	6	50:colour					
-mlabel	MLabel	string asis	7			4.8		7		30	41:var				1	
-mlalign	MLALign	string	8			4.14		13								
-mlabcolor	MLABColor	string asis	9			4.9		8	50	9	51:colour					
-mlabsize	MLABSize	string asis	10			4.10		9	51	10	2:style					
-mlabposition	MLABPosition	string asis	11			4.11		10	52	11	10:style					
-mlabgap	MLABGap	string asis	12			4.12		11	53	12	3:style					
-mlabwidth	MLABWidth	string	13			4.13		12	56							
-malpha	MALpha	string	14			4.15		14	14							
-marker	MARKER	string	15			4.16		15	5							
-lcolor	LColor	string asis	16			4.17		16	15	15	52:colour					
-lwidth	LWidth	string asis	17			4.18		17	16	16	4:style,0,10000,u@area|bar|connected|contour|dropline|fpfit|fpfitci|function|histogram|kdensity|lfit|lfitci|line|lowess|lpoly|lpolyci|mband|mspline|pcarrow|pcarrowi|pcbarrow|pccapsym|pci|pcscatter|pcspike|qfit|qfitci|rarea|rbar|rcap|rcapsym|rconnected|rline|rpcap|rpspike|rspike|spike|tsline|tsrline 5:style					
-lpattern	LPattern	string asis	18			4.19		18	17	17						
-lalpha	LALPha	string	19			4.20		19	18							
-fcolor	FColor	string asis	20			4.21		20	38	22	53:colour					
-fintensity	FIntensity	string asis	21			4.22		21	39	23	11:style					
-falpha	FAlpha	string	22			4.23		22	40							
-acolor	AColor	string asis	23			4.24		135	28	26	55:colour					
-alcolor	ALColor	string asis	24			4.25		136	29	27	56:colour					
-alwidth	ALWidth	string asis	25			4.26		137	30	28	46:style,0,10000,u@lfitci|qfitci|lpolyci|fpfitci|area|bar|spike|dropline|histogram|rarea|rbar|rspike|rcap|rcapsym|rline|rconnected|tsrline|pcspike|pcarrow|pcbarrow|pcscatter|pccapsym|pci					
-alpattern	ALPattern	string asis	26			4.27		138	31	29						
-barwidth	BARWidth	string asis	27			4.28		23		33	17:num		12:area|bar|spike|dropline|dot|rbar|histogram		4	1:rbar|histogram|rcap|rspike
-base	BASE	string asis	28			4.29		24		32	16:num		7:area|bar|spike|dropline|dot|function		3	2:rbar|histogram
-blcolor	BLColor	string asis	29			4.30		26	37	25	58:colour					
-bfcolor	BFColor	string asis	30			4.31		27	36	24	57:colour					
-jitter	JITTER	string asis	31			4.32		28		31	12:style				2	
-jseed	JSEed	string	32			4.33		29								
-yaxis	YAXis	string	33			4.34		30			14:axes,1,9					
-xaxis	XAXis	string	34			4.35		31			15:axes,1,9					
-colorvar	COLORVar	string	35			4.36		32			40:var					
-colpalette	COLPALette	string	36			4.37		33								
-colordiscrete	COLORDIScrete		37			4.38		34								
-coloruseplegend	COLORUSEPLEGend		38			4.39		35								
-colornlevels	COLORNlevels	string	39			4.40		36								
-colorcuts	COLORCUTs	string asis	40			4.41		37			39:numlist,1					
-colormissing	COLORMissing	string	41			4.42		38								
-colorlevels	COLORLEVels	string	42			4.43		39			38:int					
-colorvarminmax	COLORVARMINMax		43			4.44		40								
-colorstart	COLORSTart	string	44			4.45		41								
-colorend	COLOREnd	string	45			4.46		42								
-colorrule	COLORRule	string	46			4.47		43								
-colorfillonly	COLORFILLONLY		47			4.48		44								
-colorformissing	COLORFORMISSing	string	48													
-colorkeysrange	COLORKEYSRANge		49			4.49		45								
-colorkeysreverse	COLORKEYSREVerse		50			4.50		46								
-colorallowmultiple	COLORALLOWMULTIPLE		51			4.51		47								
-colorotherlabel	COLOROTHERLABel	string	52			4.52		48								
-clegend	CLEGend	string asis	53	93	14		1.14									
-plegend	PLEGend	string asis	54	94	15		1.15									
-pcycle	PCYCle	string	55	95	16		1.16									
-bwidth	BWIdth	string	56			4.53		49			20:num@lowess 21:num,0@kdensity 22:pos		4:lowess|lpoly|lpolyci|kdensity			
-degree	DEGree	string	57			4.55		50			19:int,0		8:lpoly|lpolyci			
-pstyle	PSTYle	string asis	58			4.56		51	1	34						
-cmissing	CMISSing	string asis	59			4.57		52		48						
-recast	RECAST	string	60			5.1		53								
-connect	Connect	string asis	61			5.3		54		47						
-cmissings	CMISSINGS	string asis	62													
-recastas	RECASTAs	string	63													
-type	TYpe	string	64			5.2										
-bin	BIN	string	65			5.4		55			29:int,1,1000		9:histogram			
-bins	BINS	string	66													
-width	Width	string	67			5.5		56			30:pos		10:kdensity|histogram			
-start	START	string	68			5.6		57			31:num		11:histogram			
-gap	GAP	string	69			7.1		149			33:num					
-baroffset	BAROFFset	string	70			7.2		150			34:num					
-area	AREA	string	71			7.3		151			35:num					
-boundary	BOUNDARY		72			7.4		152								
-droplines	DROPlines	string	73			7.5		153			36:numlist,1					
-nodropbase	noDROPBase		74					154								
-discrete	DISCrete		75			14.1		105						1.1:histogram		
-stdp	STDP		76			14.2		106						3.1:lfitci|qfitci|fpfitci		
-stdf	STDF		77			14.3		107						3.2:lfitci|qfitci|fpfitci		
-stdr	STDR		78			14.4		108						3.3:lfitci|qfitci|fpfitci		
-mean	MEan		79			14.5		109						4.1:lowess		
-noweight	NOWeight		80			14.6		110						4.2:lowess		
-atobs	ATObs		81			15.1		141								
-estopts	ESTopts	string asis	82			15.2		142								
-predopts	PREDopts	string asis	83			15.3		143								
-estcmd	ESTCmd	string asis	84			15.4		144								
-fitplot	FITPlot	string	85			15.5		145								
-ciplot	CIPlot	string	86			15.6		146								
-smoothplot	SMOOTHPlot	string	87			15.7		147								
-nofit	noFIT		88					148								
-adjust	Adjust		89			14.7		111						4.3:lowess		
-logit	LOgit		90			14.8		112						4.4:lowess		
-percent	PERCENT		91			8.1		58						2.4:histogram		
-frequency	FREQuency		92			8.2		59						2.3:histogram		
-density	DENsity		93			8.3		60						2.1:histogram		
-fraction	FRACtion		94			8.4		61						2.2:histogram		
-kernel	Kernel	string	95			8.5		62			23:enum,epanechnikov|epan2|biweight|cosine|gaussian|parzen|rectangle|triangle		1:lpoly|lpolyci|kdensity			
-n	N	string	96			8.6		63			24:int,1,300@mspline 25:int@lfit|qfit|lfitci|qfitci 26:int@fpfitci 27:int,,10000@mband 28:int,1,10000		2:lfit|qfit|lfitci|qfitci|fpfitci|lpoly|lpolyci|mspline|mband|kdensity|function			
-level	LEvel	string	97			8.7		64			18:num@lfitci|qfitci|fpfitci 37:num,10,99.99@lpolyci		3:contour|contourline|lfitci|qfitci|fpfitci|lpolyci			
-bands	BAnds	string	98			8.8		65			32:int,1,200		5:mspline|mband			
-at	AT	string asis	99			8.9		66								
-ciopts	CIOPTS	string asis	100			8.10		67								
-lineopts	LINEOPTS	string asis	101			8.11		68								
-fitopts	FITOPTS	string asis	102			8.12		69								
-color	COLor	string asis	103			8.13		70	2	21	54:colour					
-mlwidth	MLWidth	string asis	104			8.14		71	10	7	6:style,0,10000,u@connected|contour|dot|dropline|pcarrow|pcarrowi|pcbarrow|pccapsym|pcscatter|rcapsym|rconnected|rpcap|rpspike|rscatter|scatter|scatteri 7:style					
-mstyle	MSTyle	string asis	105			8.15		72	12	37						
-lstyle	LStyle	string asis	106			8.16		73	19	35						
-mlstyle	MLStyle	string asis	107			8.17		74	13	38						
-mlpattern	MLPattern	string asis	108			10.15		84	11	8						
-astyle	ASTyle	string asis	109			9.1		76	32	39						
-alstyle	ALstyle	string asis	110			9.2		77	33	40						
-bstyle	BSTyle	string asis	111			9.3		78	34	41						
-blstyle	BLstyle	string asis	112			9.4		79	35	42						
-clstyle	CLStyle	string asis	113			10.13		75	23	36						
-p	P	string	114			10.14		83								
-dstyle	DSTyle	string asis	115			10.1		80	41	43						
-dlstyle	DLstyle	string asis	116			10.2		81	42	44						
-bmlinestyle	BMLinestyle	string asis	117			10.3		82	43	45						
-dotextend	DOTEXtend	string	118			10.4		85					14:area|bar|spike|dropline|dot			
-ndots	NDOTs	string	119			10.5		86					13:area|bar|spike|dropline|dot			
-dsymbol	Dsymbol	string asis	120			10.6		87	44							
-dcolor	DColor	string asis	121			10.7		88	45							
-dfcolor	DFColor	string asis	122			10.8		89	46							
-dsize	DSIze	string asis	123			10.9		90	47							
-dlcolor	DLColor	string asis	124			10.10		91	48							
-dlwidth	DLWidth	string asis	125			10.11		92	49							
-dlalign	DLAlign	string asis	126			10.12		93								
-blabel	BLABEL	string	127			10.16		94								
-horizontal	HORizontal		128			10.17		95								
-vertical	VERTical		129			10.18		96								
-sort	SORT		130			10.19		97								
-range	RAnge	string asis	131			10.21		98			42:range,2,2,m@lfit|qfit|lfitci|qfitci 43:range,2,2		6:lfit|qfit|lfitci|qfitci|kdensity|function			
-colorlist	COLORLIst	string asis	132			10.22		103								
-sort1	SORT1	string	133			10.20										
-clcolor	CLColor	string asis	134			11.1		113	20	18	59:colour					
-clpattern	CLPattern	string asis	135			11.2		114	22	19						
-clwidth	CLWidth	string asis	136			11.3		115	21	20	44:style@scatter 45:style,0,10000,u					
-mlabangle	MLABANGle	string asis	137			11.4		116	54	13	47:style,-360,360@scatter|connected|bar|dot|dropline|rcapsym|rconnected|rscatter|pcscatter|pccapsym|scatteri					
-mlabformat	MLABFormat	string asis	138			11.5		117	55	14						
-mlabtextstyle	MLABTextstyle	string asis	139			12.1		123		46						
-mlabvposition	MLABVposition	string	140					122								
-xoverhangs	XOVERHANGs		141	61	83		1.22									
-yoverhangs	YOVERHANGs		142	62	84		1.23									
-xvarformat	XVARFormat	string	143			12.2		127								
-yvarformat	YVARFormat	string	144			13.4		128								
-jitterseed	JITTERSEED	string	145			10.23		104			13:style					
-title	TItle	string asis	146	1	1		1.1									
-subtitle	SUBtitle	string asis	147	2	2		1.2									
-note	NOTE	string asis	148	3	3		1.3									
-caption	CAPtion	string asis	149	4	4		1.4									
-name	NAME	string	150	5	5		1.5									
-saving	SAVing	string	151	6	6		1.6									
-xtitle	XTitle	string asis	152	7	7		1.7									
-ytitle	YTitle	string asis	153	8	8		1.8									
-xlabel	XLabel	string asis	154	9	9		1.9					10:axislist				
-ylabel	YLabel	string asis	155	10	10		1.10					11:axislist				
-xline	XLIne	string asis	156	11	11		1.11									
-yline	YLIne	string asis	157	12	12		1.12									
-legend	LEGend	string asis	158	13	13		1.13									
-by	BY	string asis	159	14	17		1.17					5:byvarlist				
-xscale	XSCale	string asis	160	15	18		1.18									
-yscale	YSCale	string asis	161	16	19		1.19									
-aspectratio	ASPECTratio	string	162	17	20		1.20					3:num,0				
-scheme	SCHeme	string	163	18	21		1.24					9:scheme				
-plotregion	PLOTRegion	string asis	164	19	22		1.25									
-graphregion	GRAPHRegion	string asis	165	20	23		1.26									
-bgcolor	BGColor	string	166	21	24		1.27									
-plotbgcolor	PLOTBGCOLOR	string	167	22	25		1.28									
-link	LINK	string	168	23	26		1.29									
-filter	FILTer	string asis	169	24	27		1.30									
-ytitle2	YTITLE2	string asis	170	25	28		1.31									
-xtitle2	XTITLE2	string asis	171	26	29		1.32									
-ylabel2	YLABEL2	string asis	172	27	30		1.33					13:axislist				
-xlabel2	XLABEL2	string asis	173	28	31		1.34					12:axislist				
-yscale2	YSCALE2	string asis	174	29	36		1.39									
-xmlabel2	xmlabel2	string asis	175	31	32		1.35					24:axislist				
-ymlabel2	ymlabel2	string asis	176	32	33		1.36					25:axislist				
-xmtick2	xmtick2	string asis	177	33	34		1.37					22:axislist				
-ymtick2	ymtick2	string asis	178	34	35		1.38					23:axislist				
-xscale2	XSCALE2	string asis	179	30	37		1.40									
-xsize	XSIZe	string	180	35	42		2.1					1:graphsize,1,100				
-ysize	YSIZe	string	181	36	43		2.2					2:graphsize,1,100				
-fxsize	FXSIZe	string	182	37	44		2.3					7:optnum				
-fysize	FYSIZe	string	183	38	45		2.4					8:optnum				
-scale	SCALE	string	184	39	46		2.5					6:mult				
-text	TEXT	string asis	185	40	47		2.7									
-xtick	XTICk	string asis	186	43	50		2.9					14:axislist				
-ytick	YTICk	string asis	187	44	51		2.10					15:axislist				
-hover	HOVer	string	188	41	49		2.6					4:varlist				
-ttext	TTEXT	string asis	189	42	48		2.8									
-xmtick	XMTick	string asis	190	45	52		2.11					18:axislist				
-ymtick	YMTick	string asis	191	46	53		2.12					19:axislist				
-xmlabel	XMLabel	string asis	192	47	54		2.13					20:axislist				
-ymlabel	YMLabel	string asis	193	48	55		2.14					21:axislist				
-t1title	T1title	string asis	194	49	68		2.27									
-t2title	T2title	string asis	195	50	69		2.28									
-b1title	B1title	string asis	196	51	70		2.29									
-b2title	B2title	string asis	197	52	71		2.30									
-l1title	L1title	string asis	198	53	72		2.31									
-l2title	L2title	string asis	199	54	73		2.32									
-r1title	R1title	string asis	200	55	74		2.33									
-r2title	R2title	string asis	201	56	75		2.34									
-title2	TITLE2	string	202	57			2.35									
-subtitle2	SUBTITLE2	string	203	58			2.36									
-nodraw	NODRAW		204	59	85		2.43									
-play	PLAY	string	205	60	86		2.44									
-replace	REPLACE		206	63	87		2.45									
-bw	BW	string	207			4.54										
-mlg	MLG	string	208													
-cv	CV	string	209													
-colv	COLV	string	210													
-pbgc	PBGC	string	211	64												
-xla2	XLA2	string asis	212	65												
-xsc2	XSC2	string asis	213	66												
-xti2	XTI2	string asis	214	67												
-yla2	YLA2	string asis	215	68												
-ysc2	YSC2	string asis	216	69												
-yti2	YTI2	string asis	217	70												
-ytick2	ytick2	string asis	218	71	38		1.41					17:axislist				
-xtick2	xtick2	string asis	219	72	39		1.42					16:axislist				
-yline2	yline2	string asis	220	73	40		1.43									
-xline2	xline2	string asis	221	74	41		1.44									
-zlabel	ZLabel	string asis	222	75	76		2.37					26:keyformat				
-ztitle	ZTitle	string asis	223	76	77		2.38									
-zscale	ZSCale	string asis	224	77	78		2.39									
-ztick	ZTICk	string asis	225	78	79		2.40									
-zmlabel	ZMLabel	string asis	226	79	80		2.41									
-zmtick	ZMTick	string asis	227	80	81		2.42									
-tlabel	TLabel	string asis	228	81	56		2.15									
-ttick	TTICk	string asis	229	82	57		2.16									
-tmlabel	TMLabel	string asis	230	83	58		2.17									
-tmtick	TMTick	string asis	231	84	59		2.18									
-tscale	TSCale	string asis	232	85	60		2.19									
-ttitle	TTitle	string asis	233	86	61		2.20									
-tline	TLIne	string asis	234	87	62		2.21									
-tlabel2	TLABEL2	string asis	235	88	63		2.22									
-ttick2	TTICK2	string asis	236	89	64		2.23									
-tline2	TLINE2	string asis	237	90	65		2.24									
-tscale2	TSCALE2	string asis	238	91	66		2.25									
-ttitle2	TTITLE2	string asis	239	92	67		2.26									
-mangle	MANGle	string	240			4.1		124								
-barbsize	BARBSize	string	241			4.2		125								
-headlabel	HEADlabel		242			4.3		126								
-mwidth	MWidth		243			4.4		25								
-table	TABLE			96	88		2.46									
-table2	TABLE2	string asis		97												
-aspectplacement					82		1.21									
-ccuts						6.1		155								
-levels						6.2		156								
-minmax						6.3		157								
-crule						6.4		158								
-scolor						6.5		159								
-ecolor						6.6		160								
-ccolors						6.7		161								
-clabels						6.8		162								
-format						6.9		163								
-interp						6.10		164								
-clwidths						6.11		165								
-clpatterns						6.12		166								
-reversekey						6.13		167								
-outlines						6.14		169								
-colorlines						6.15		168								
-yvarlabel						12.3		129								
-mlabprefix						12.4		131								
-mlabsuffix						12.5		132								
-lalign						12.6		133								
-mlabstyle						12.7		134								
-subchar						12.8										
-xlog						13.1										
-xtransform						13.2										
-xvarlabel						13.3		130								
-range_var								99								
-range_panels								100								
-typesfx								101								
-recast_hi								102								
-clcolor_unread								118	24							
-clpattern_unread								119	26							
-clwidth_unread								120	25							
-clstyle_unread								121	27							
-pwidth								139								
-lpvar								140								
-bmsymbol								170								
-bmcolor								171								
-bmsize								172								
-bmlcolor								173								
-bmlwidth								174								
-bmlalign								175								
-bmlpattern								176								
-mlabalignment								177								
-mlabjustification								178								
-zvarlabel								179								
-bartype								180								
-numkeys								181								
-omit								182								
-omit_n								183								
-noback								184								
-below								185								
-weight								186								
-wexp								187								
+name	declare	arg	plot_syntax	graph_syntax	graph_key	plot_return	graph_return	json	p_drop	stylelist	rule_plot	rule_graph	rule_applies	rule_flag	rule_value	rule_onevalue	dash_only
+mcolor	MColor	string asis	1			3.1		1	3	1	48:colour						
+msymbol	Msymbol	string asis	2			3.2		2	4	2							
+msize	MSIze	string asis	3			3.3		3	6	3	1:style						
+msangle	MSAngle	string asis	4			4.5		4	7	4	8:style,-360,360@connected|contour|dot|dropline|pcarrow|pcarrowi|pcbarrow|pccapsym|pcscatter|rcapsym|rconnected|rpcap|rpspike|rscatter|scatter|scatteri 9:style						
+mfcolor	MFColor	string asis	5			4.6		5	8	5	49:colour						
+mlcolor	MLColor	string asis	6			4.7		6	9	6	50:colour						
+mlabel	MLabel	string asis	7			4.8		7		30	41:var				1		
+mlalign	MLALign	string	8			4.14		13									
+mlabcolor	MLABColor	string asis	9			4.9		8	50	9	51:colour						
+mlabsize	MLABSize	string asis	10			4.10		9	51	10	2:style						
+mlabposition	MLABPosition	string asis	11			4.11		10	52	11	10:style						
+mlabgap	MLABGap	string asis	12			4.12		11	53	12	3:style						
+mlabwidth	MLABWidth	string	13			4.13		12	56								
+malpha	MALpha	string	14			4.15		14	14								27
+marker	MARKER	string	15			4.16		15	5								26
+lcolor	LColor	string asis	16			4.17		16	15	15	52:colour						
+lwidth	LWidth	string asis	17			4.18		17	16	16	4:style,0,10000,u@area|bar|connected|contour|dropline|fpfit|fpfitci|function|histogram|kdensity|lfit|lfitci|line|lowess|lpoly|lpolyci|mband|mspline|pcarrow|pcarrowi|pcbarrow|pccapsym|pci|pcscatter|pcspike|qfit|qfitci|rarea|rbar|rcap|rcapsym|rconnected|rline|rpcap|rpspike|rspike|spike|tsline|tsrline 5:style						
+lpattern	LPattern	string asis	18			4.19		18	17	17							
+lalpha	LALPha	string	19			4.20		19	18								28
+fcolor	FColor	string asis	20			4.21		20	38	22	53:colour						
+fintensity	FIntensity	string asis	21			4.22		21	39	23	11:style						
+falpha	FAlpha	string	22			4.23		22	40								29
+acolor	AColor	string asis	23			4.24		135	28	26	55:colour						
+alcolor	ALColor	string asis	24			4.25		136	29	27	56:colour						
+alwidth	ALWidth	string asis	25			4.26		137	30	28	46:style,0,10000,u@lfitci|qfitci|lpolyci|fpfitci|area|bar|spike|dropline|histogram|rarea|rbar|rspike|rcap|rcapsym|rline|rconnected|tsrline|pcspike|pcarrow|pcbarrow|pcscatter|pccapsym|pci						
+alpattern	ALPattern	string asis	26			4.27		138	31	29							
+barwidth	BARWidth	string asis	27			4.28		23		33	17:num		12:area|bar|spike|dropline|dot|rbar|histogram		4	1:rbar|histogram|rcap|rspike	
+base	BASE	string asis	28			4.29		24		32	16:num		7:area|bar|spike|dropline|dot|function		3	2:rbar|histogram	
+blcolor	BLColor	string asis	29			4.30		26	37	25	58:colour						
+bfcolor	BFColor	string asis	30			4.31		27	36	24	57:colour						
+jitter	JITTER	string asis	31			4.32		28		31	12:style				2		
+jseed	JSEed	string	32			4.33		29									30
+yaxis	YAXis	string	33			4.34		30			14:axes,1,9						
+xaxis	XAXis	string	34			4.35		31			15:axes,1,9						
+colorvar	COLORVar	string	35			4.36		32			40:var						
+colpalette	COLPALette	string	36			4.37		33									38
+colordiscrete	COLORDIScrete		37			4.38		34									
+coloruseplegend	COLORUSEPLEGend		38			4.39		35									
+colornlevels	COLORNlevels	string	39			4.40		36									34
+colorcuts	COLORCUTs	string asis	40			4.41		37			39:numlist,1						
+colormissing	COLORMissing	string	41			4.42		38									35
+colorlevels	COLORLEVels	string	42			4.43		39			38:int						
+colorvarminmax	COLORVARMINMax		43			4.44		40									
+colorstart	COLORSTart	string	44			4.45		41									
+colorend	COLOREnd	string	45			4.46		42									
+colorrule	COLORRule	string	46			4.47		43									
+colorfillonly	COLORFILLONLY		47			4.48		44									
+colorformissing	COLORFORMISSing	string	48														
+colorkeysrange	COLORKEYSRANge		49			4.49		45									
+colorkeysreverse	COLORKEYSREVerse		50			4.50		46									
+colorallowmultiple	COLORALLOWMULTIPLE		51			4.51		47									
+colorotherlabel	COLOROTHERLABel	string	52			4.52		48									
+clegend	CLEGend	string asis	53	93	14		1.14										
+plegend	PLEGend	string asis	54	94	15		1.15										
+pcycle	PCYCle	string	55	95	16		1.16										
+bwidth	BWIdth	string	56			4.53		49			20:num@lowess 21:num,0@kdensity 22:pos		4:lowess|lpoly|lpolyci|kdensity				
+degree	DEGree	string	57			4.55		50			19:int,0		8:lpoly|lpolyci				
+pstyle	PSTYle	string asis	58			4.56		51	1	34							
+cmissing	CMISSing	string asis	59			4.57		52		48							
+recast	RECAST	string	60			5.1		53									
+connect	Connect	string asis	61			5.3		54		47							
+cmissings	CMISSINGS	string asis	62														
+recastas	RECASTAs	string	63														
+type	TYpe	string	64			5.2											
+bin	BIN	string	65			5.4		55			29:int,1,1000		9:histogram				
+bins	BINS	string	66														
+width	Width	string	67			5.5		56			30:pos		10:kdensity|histogram				
+start	START	string	68			5.6		57			31:num		11:histogram				
+gap	GAP	string	69			7.1		149			33:num						
+baroffset	BAROFFset	string	70			7.2		150			34:num						
+area	AREA	string	71			7.3		151			35:num						
+boundary	BOUNDARY		72			7.4		152									
+droplines	DROPlines	string	73			7.5		153			36:numlist,1						
+nodropbase	noDROPBase		74					154									
+discrete	DISCrete		75			14.1		105						1.1:histogram			
+stdp	STDP		76			14.2		106						3.1:lfitci|qfitci|fpfitci			
+stdf	STDF		77			14.3		107						3.2:lfitci|qfitci|fpfitci			
+stdr	STDR		78			14.4		108						3.3:lfitci|qfitci|fpfitci			
+mean	MEan		79			14.5		109						4.1:lowess			
+noweight	NOWeight		80			14.6		110						4.2:lowess			
+atobs	ATObs		81			15.1		141									
+estopts	ESTopts	string asis	82			15.2		142									
+predopts	PREDopts	string asis	83			15.3		143									
+estcmd	ESTCmd	string asis	84			15.4		144									
+fitplot	FITPlot	string	85			15.5		145									
+ciplot	CIPlot	string	86			15.6		146									
+smoothplot	SMOOTHPlot	string	87			15.7		147									
+nofit	noFIT		88					148									
+adjust	Adjust		89			14.7		111						4.3:lowess			
+logit	LOgit		90			14.8		112						4.4:lowess			
+percent	PERCENT		91			8.1		58						2.4:histogram			
+frequency	FREQuency		92			8.2		59						2.3:histogram			
+density	DENsity		93			8.3		60						2.1:histogram			
+fraction	FRACtion		94			8.4		61						2.2:histogram			
+kernel	Kernel	string	95			8.5		62			23:enum,epanechnikov|epan2|biweight|cosine|gaussian|parzen|rectangle|triangle		1:lpoly|lpolyci|kdensity				
+n	N	string	96			8.6		63			24:int,1,300@mspline 25:int@lfit|qfit|lfitci|qfitci 26:int@fpfitci 27:int,,10000@mband 28:int,1,10000		2:lfit|qfit|lfitci|qfitci|fpfitci|lpoly|lpolyci|mspline|mband|kdensity|function				
+level	LEvel	string	97			8.7		64			18:num@lfitci|qfitci|fpfitci 37:num,10,99.99@lpolyci		3:contour|contourline|lfitci|qfitci|fpfitci|lpolyci				
+bands	BAnds	string	98			8.8		65			32:int,1,200		5:mspline|mband				
+at	AT	string asis	99			8.9		66									
+ciopts	CIOPTS	string asis	100			8.10		67									
+lineopts	LINEOPTS	string asis	101			8.11		68									
+fitopts	FITOPTS	string asis	102			8.12		69									
+color	COLor	string asis	103			8.13		70	2	21	54:colour						
+mlwidth	MLWidth	string asis	104			8.14		71	10	7	6:style,0,10000,u@connected|contour|dot|dropline|pcarrow|pcarrowi|pcbarrow|pccapsym|pcscatter|rcapsym|rconnected|rpcap|rpspike|rscatter|scatter|scatteri 7:style						
+mstyle	MSTyle	string asis	105			8.15		72	12	37							
+lstyle	LStyle	string asis	106			8.16		73	19	35							
+mlstyle	MLStyle	string asis	107			8.17		74	13	38							
+mlpattern	MLPattern	string asis	108			10.15		84	11	8							
+astyle	ASTyle	string asis	109			9.1		76	32	39							
+alstyle	ALstyle	string asis	110			9.2		77	33	40							
+bstyle	BSTyle	string asis	111			9.3		78	34	41							
+blstyle	BLstyle	string asis	112			9.4		79	35	42							
+clstyle	CLStyle	string asis	113			10.13		75	23	36							
+p	P	string	114			10.14		83									
+dstyle	DSTyle	string asis	115			10.1		80	41	43							
+dlstyle	DLstyle	string asis	116			10.2		81	42	44							
+bmlinestyle	BMLinestyle	string asis	117			10.3		82	43	45							
+dotextend	DOTEXtend	string	118			10.4		85					14:area|bar|spike|dropline|dot				
+ndots	NDOTs	string	119			10.5		86					13:area|bar|spike|dropline|dot				
+dsymbol	Dsymbol	string asis	120			10.6		87	44								
+dcolor	DColor	string asis	121			10.7		88	45								
+dfcolor	DFColor	string asis	122			10.8		89	46								
+dsize	DSIze	string asis	123			10.9		90	47								
+dlcolor	DLColor	string asis	124			10.10		91	48								
+dlwidth	DLWidth	string asis	125			10.11		92	49								
+dlalign	DLAlign	string asis	126			10.12		93									
+blabel	BLABEL	string	127			10.16		94									
+horizontal	HORizontal		128			10.17		95									
+vertical	VERTical		129			10.18		96									
+sort	SORT		130			10.19		97									
+range	RAnge	string asis	131			10.21		98			42:range,2,2,m@lfit|qfit|lfitci|qfitci 43:range,2,2		6:lfit|qfit|lfitci|qfitci|kdensity|function				
+colorlist	COLORLIst	string asis	132			10.22		103									
+sort1	SORT1	string	133			10.20											
+clcolor	CLColor	string asis	134			11.1		113	20	18	59:colour						
+clpattern	CLPattern	string asis	135			11.2		114	22	19							
+clwidth	CLWidth	string asis	136			11.3		115	21	20	44:style@scatter 45:style,0,10000,u						
+mlabangle	MLABANGle	string asis	137			11.4		116	54	13	47:style,-360,360@scatter|connected|bar|dot|dropline|rcapsym|rconnected|rscatter|pcscatter|pccapsym|scatteri						
+mlabformat	MLABFormat	string asis	138			11.5		117	55	14							
+mlabtextstyle	MLABTextstyle	string asis	139			12.1		123		46							
+mlabvposition	MLABVposition	string	140					122									
+xoverhangs	XOVERHANGs		141	61	83		1.22										
+yoverhangs	YOVERHANGs		142	62	84		1.23										
+xvarformat	XVARFormat	string	143			12.2		127									
+yvarformat	YVARFormat	string	144			13.4		128									
+jitterseed	JITTERSEED	string	145			10.23		104			13:style						
+title	TItle	string asis	146	1	1		1.1										
+subtitle	SUBtitle	string asis	147	2	2		1.2										
+note	NOTE	string asis	148	3	3		1.3										
+caption	CAPtion	string asis	149	4	4		1.4										
+name	NAME	string	150	5	5		1.5										
+saving	SAVing	string	151	6	6		1.6										
+xtitle	XTitle	string asis	152	7	7		1.7										
+ytitle	YTitle	string asis	153	8	8		1.8										
+xlabel	XLabel	string asis	154	9	9		1.9					10:axislist					
+ylabel	YLabel	string asis	155	10	10		1.10					11:axislist					
+xline	XLIne	string asis	156	11	11		1.11										
+yline	YLIne	string asis	157	12	12		1.12										
+legend	LEGend	string asis	158	13	13		1.13										
+by	BY	string asis	159	14	17		1.17					5:byvarlist					
+xscale	XSCale	string asis	160	15	18		1.18										
+yscale	YSCale	string asis	161	16	19		1.19										
+aspectratio	ASPECTratio	string	162	17	20		1.20					3:num,0					
+scheme	SCHeme	string	163	18	21		1.24					9:scheme					
+plotregion	PLOTRegion	string asis	164	19	22		1.25										
+graphregion	GRAPHRegion	string asis	165	20	23		1.26										
+bgcolor	BGColor	string	166	21	24		1.27										
+plotbgcolor	PLOTBGCOLOR	string	167	22	25		1.28										36
+link	LINK	string	168	23	26		1.29										
+filter	FILTer	string asis	169	24	27		1.30										
+ytitle2	YTITLE2	string asis	170	25	28		1.31										1
+xtitle2	XTITLE2	string asis	171	26	29		1.32										4
+ylabel2	YLABEL2	string asis	172	27	30		1.33					13:axislist					2
+xlabel2	XLABEL2	string asis	173	28	31		1.34					12:axislist					5
+yscale2	YSCALE2	string asis	174	29	36		1.39										3
+xmlabel2	xmlabel2	string asis	175	31	32		1.35					24:axislist					20
+ymlabel2	ymlabel2	string asis	176	32	33		1.36					25:axislist					18
+xmtick2	xmtick2	string asis	177	33	34		1.37					22:axislist					19
+ymtick2	ymtick2	string asis	178	34	35		1.38					23:axislist					17
+xscale2	XSCALE2	string asis	179	30	37		1.40										6
+xsize	XSIZe	string	180	35	42		2.1					1:graphsize,1,100					
+ysize	YSIZe	string	181	36	43		2.2					2:graphsize,1,100					
+fxsize	FXSIZe	string	182	37	44		2.3					7:optnum					
+fysize	FYSIZe	string	183	38	45		2.4					8:optnum					
+scale	SCALE	string	184	39	46		2.5					6:mult					
+text	TEXT	string asis	185	40	47		2.7										
+xtick	XTICk	string asis	186	43	50		2.9					14:axislist					
+ytick	YTICk	string asis	187	44	51		2.10					15:axislist					
+hover	HOVer	string	188	41	49		2.6					4:varlist					
+ttext	TTEXT	string asis	189	42	48		2.8										
+xmtick	XMTick	string asis	190	45	52		2.11					18:axislist					
+ymtick	YMTick	string asis	191	46	53		2.12					19:axislist					
+xmlabel	XMLabel	string asis	192	47	54		2.13					20:axislist					
+ymlabel	YMLabel	string asis	193	48	55		2.14					21:axislist					
+t1title	T1title	string asis	194	49	68		2.27										
+t2title	T2title	string asis	195	50	69		2.28										
+b1title	B1title	string asis	196	51	70		2.29										
+b2title	B2title	string asis	197	52	71		2.30										
+l1title	L1title	string asis	198	53	72		2.31										
+l2title	L2title	string asis	199	54	73		2.32										
+r1title	R1title	string asis	200	55	74		2.33										
+r2title	R2title	string asis	201	56	75		2.34										
+title2	TITLE2	string	202	57			2.35										
+subtitle2	SUBTITLE2	string	203	58			2.36										
+nodraw	NODRAW		204	59	85		2.43										
+play	PLAY	string	205	60	86		2.44										
+replace	REPLACE		206	63	87		2.45										
+bw	BW	string	207			4.54											
+mlg	MLG	string	208														31
+cv	CV	string	209														32
+colv	COLV	string	210														33
+pbgc	PBGC	string	211	64													37
+xla2	XLA2	string asis	212	65													11
+xsc2	XSC2	string asis	213	66													12
+xti2	XTI2	string asis	214	67													10
+yla2	YLA2	string asis	215	68													8
+ysc2	YSC2	string asis	216	69													9
+yti2	YTI2	string asis	217	70													7
+ytick2	ytick2	string asis	218	71	38		1.41					17:axislist					13
+xtick2	xtick2	string asis	219	72	39		1.42					16:axislist					14
+yline2	yline2	string asis	220	73	40		1.43										15
+xline2	xline2	string asis	221	74	41		1.44										16
+zlabel	ZLabel	string asis	222	75	76		2.37					26:keyformat					
+ztitle	ZTitle	string asis	223	76	77		2.38										
+zscale	ZSCale	string asis	224	77	78		2.39										
+ztick	ZTICk	string asis	225	78	79		2.40										
+zmlabel	ZMLabel	string asis	226	79	80		2.41										
+zmtick	ZMTick	string asis	227	80	81		2.42										
+tlabel	TLabel	string asis	228	81	56		2.15										
+ttick	TTICk	string asis	229	82	57		2.16										
+tmlabel	TMLabel	string asis	230	83	58		2.17										
+tmtick	TMTick	string asis	231	84	59		2.18										
+tscale	TSCale	string asis	232	85	60		2.19										
+ttitle	TTitle	string asis	233	86	61		2.20										
+tline	TLIne	string asis	234	87	62		2.21										
+tlabel2	TLABEL2	string asis	235	88	63		2.22										21
+ttick2	TTICK2	string asis	236	89	64		2.23										22
+tline2	TLINE2	string asis	237	90	65		2.24										23
+tscale2	TSCALE2	string asis	238	91	66		2.25										24
+ttitle2	TTITLE2	string asis	239	92	67		2.26										25
+mangle	MANGle	string	240			4.1		124									
+barbsize	BARBSize	string	241			4.2		125									
+headlabel	HEADlabel		242			4.3		126									
+mwidth	MWidth		243			4.4		25									
+table	TABLE			96	88		2.46										
+table2	TABLE2	string asis		97													
+aspectplacement					82		1.21										
+ccuts						6.1		155									
+levels						6.2		156									
+minmax						6.3		157									
+crule						6.4		158									
+scolor						6.5		159									
+ecolor						6.6		160									
+ccolors						6.7		161									
+clabels						6.8		162									
+format						6.9		163									
+interp						6.10		164									
+clwidths						6.11		165									
+clpatterns						6.12		166									
+reversekey						6.13		167									
+outlines						6.14		169									
+colorlines						6.15		168									
+yvarlabel						12.3		129									
+mlabprefix						12.4		131									
+mlabsuffix						12.5		132									
+lalign						12.6		133									
+mlabstyle						12.7		134									
+subchar						12.8											
+xlog						13.1											
+xtransform						13.2											
+xvarlabel						13.3		130									
+range_var								99									
+range_panels								100									
+typesfx								101									
+recast_hi								102									
+clcolor_unread								118	24								
+clpattern_unread								119	26								
+clwidth_unread								120	25								
+clstyle_unread								121	27								
+pwidth								139									
+lpvar								140									
+bmsymbol								170									
+bmcolor								171									
+bmsize								172									
+bmlcolor								173									
+bmlwidth								174									
+bmlalign								175									
+bmlpattern								176									
+mlabalignment								177									
+mlabjustification								178									
+zvarlabel								179									
+bartype								180									
+numkeys								181									
+omit								182									
+omit_n								183									
+noback								184									
+below								185									
+weight								186									
+wexp								187									

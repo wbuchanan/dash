@@ -28,7 +28,7 @@ OPTION_COLUMNS = (
     "name", "declare", "arg", "plot_syntax", "graph_syntax", "graph_key",
     "plot_return", "graph_return", "json", "p_drop", "stylelist",
     "rule_plot", "rule_graph", "rule_applies", "rule_flag", "rule_value",
-    "rule_onevalue")
+    "rule_onevalue", "dash_only")
 TYPE_COLUMNS = ("name", "abbrev", "aliases", "mapper", "families", "py_sets")
 
 
@@ -76,6 +76,30 @@ def _ordered(rows, column):
 
 
 # ---------------------------------------------------------------- options
+
+def minimum(declare):
+    """The shortest spelling ``syntax`` takes for a declaration: its
+    leading capitals, in lower case (``MLabel`` -> ``ml``); the whole name
+    when it has none (``xmlabel2``); with the ``no`` of a ``noNAME``
+    declaration kept in front (``noFIT`` -> ``nofit``)."""
+    pre = "no" if declare[:2] == "no" and declare[2:3].isupper() else ""
+    body = declare[len(pre):]
+    n = 0
+    while n < len(body) and (body[n].isupper() or (n and body[n].isdigit()
+                                                   and body[:n].isupper())):
+        n += 1
+    return pre + (body[:n] if n else body).lower()
+
+
+def minimums(rows):
+    """``{option: its shortest spelling}`` for every declared option."""
+    return {r["name"]: minimum(r["declare"]) for r in rows if r["declare"]}
+
+
+def dash_only(rows):
+    """The names of ``_dash_dashonly_list()``'s rows, in order."""
+    return [r["name"] for _, _, r in _ordered(rows, "dash_only")]
+
 
 def syntax(rows, parser):
     """The declarations of ``_dash_parse_<parser>_opts``'s ``syntax``, in

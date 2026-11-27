@@ -109,6 +109,25 @@ def test_the_option_rules_are_the_tables(ado, options, section):
     assert hand and hand == tables.rules(options, section)
 
 
+def test_the_shortest_spellings_are_the_declarations_capitals(mata, options):
+    """Three hand tables repeat an option's shortest spelling; each is the
+    capitals of its declaration (``tables.minimum``)."""
+    least = tables.minimums(options)
+    # _dash_p_key: the stylelist options, in _dash_stylelist_keys()'s order.
+    p_key = src.mata_matrix(mata, "string scalar _dash_p_key(", 2)
+    assert p_key == [(k, least[k]) for k in tables.stylelist_keys(options)]
+    # _dash_dashonly_list(): the words dash takes and twoway does not.
+    only = src.mata_matrix(mata, "string matrix _dash_dashonly_list()", 5)
+    assert [(r[0], r[1]) for r in only] == [(k, least[k]) for k in tables.dash_only(options)]
+    # scripts/gen_twoway_takes_table.py: the declared options it leaves out.
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "_gen_takes", os.path.join(_REPO, "scripts", "gen_twoway_takes_table.py"))
+    gen = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gen)
+    assert gen.DECLARED and gen.DECLARED == {k: least[k] for k in gen.DECLARED}
+
+
 # ---------------------------------------- plot types: each hand list
 
 def test_the_abbreviation_table_is_the_tables(mata, plot_types):
@@ -202,6 +221,14 @@ def test_the_mata_readers():
     assert src.stylelist_keys(_MATA) == ["mcolor", "msize", "connect"]
 
 
+def test_mata_matrix_reads_the_first_literal_alone():
+    text = ('string scalar _f(string scalar tok)\n{\n    if (!L) return("")\n'
+            '    t = ("mcolor", "mc" \\ "use x(a, b)", "m" \\\n         "c", "")\n'
+            '    return("no")\n}\n')
+    assert src.mata_matrix(text, "string scalar _f(", 2) == [
+        ("mcolor", "mc"), ("use x(a, b)", "m"), ("c", "")]
+
+
 def test_mapper_types_reads_the_class_alone():
     py = ("x = 1\n\nclass GlyphMapper:\n    def map_line(self):\n        pass\n"
           "    def other(self):\n        pass\n    def map_area(self):\n        pass\n"
@@ -251,6 +278,19 @@ def test_tables_gives_each_option_list_in_its_own_order():
     assert tables.json_keys(_ROWS) == ["msize", "mcolor"]
     assert tables.p_drops(_ROWS) == ["mcolor"]
     assert tables.stylelist_keys(_ROWS) == ["mcolor", "msize"]
+
+
+def test_minimum_is_the_leading_capitals():
+    for declare, least in [("MLabel", "ml"), ("Msymbol", "m"), ("JITTER", "jitter"),
+                           ("xmlabel2", "xmlabel2"), ("noFIT", "nofit"),
+                           ("noDROPBase", "nodropb"), ("T1title", "t1"),
+                           ("XLA2", "xla2"), ("NOTE", "note"), ("N", "n")]:
+        assert tables.minimum(declare) == least, declare
+    rows = [_row(name="n", declare="N"), _row(name="weight"),
+            _row(name="marker", declare="MARKER", dash_only="2"),
+            _row(name="malpha", declare="MALpha", dash_only="1")]
+    assert tables.minimums(rows) == {"n": "n", "marker": "marker", "malpha": "mal"}
+    assert tables.dash_only(rows) == ["malpha", "marker"]
 
 
 def test_tables_gives_each_rule_list():

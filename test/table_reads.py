@@ -141,3 +141,26 @@ def python_type_sets(py, types):
                                                  for x in vals):
             out[node.targets[0].id] = vals
     return out
+
+
+def mata_matrix(mata, head, ncols):
+    """The rows of the first string matrix literal -- ``("a", "b" \\ ...)``
+    -- in the Mata function whose definition starts with *head*: its
+    quoted strings, in order, *ncols* to a row."""
+    body = _mata_function(mata, head)
+    i = re.search(r'\(\(?"[^"]+",', body).start()
+    depth, j, quoted = 0, i, False
+    while True:
+        c = body[j]
+        if c == '"':
+            quoted = not quoted
+        elif not quoted and c == "(":
+            depth += 1
+        elif not quoted and c == ")":
+            depth -= 1
+            if depth == 0:
+                break
+        j += 1
+    cells = re.findall(r'"([^"]*)"', body[i:j])
+    assert cells and len(cells) % ncols == 0, (head, len(cells))
+    return [tuple(cells[k:k + ncols]) for k in range(0, len(cells), ncols)]
