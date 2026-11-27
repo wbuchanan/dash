@@ -166,17 +166,17 @@ def test_the_helps_plot_types_are_the_tables(plot_types):
 
 
 def test_the_helps_abbreviations_are_the_tables(options):
-    """dash.sthlp underlines the shortest spelling of sixteen options.
+    """dash.sthlp underlines the shortest spelling of fifteen options.
     Each that the option table declares is underlined at the table's
-    minimum; the rest belong to dash kpi, dash image and dash build."""
+    minimum; the rest belong to dash kpi and dash build.  name() is not
+    underlined anywhere: a graph's takes no abbreviation, as in twoway."""
     least = tables.minimums(options)
     marked = src.help_abbreviations(_read("dash.sthlp"))
     ours = {(n, a) for n, a in marked if n in least}
-    # name() is underlined nam: dash kpi and dash image declare NAMe(),
-    # where a graph's name() is twoway's NAME (dash.ado, both syntaxes).
-    assert ours - {(n, least[n]) for n, _ in ours} == {("name", "nam")}
+    assert ours == {(n, least[n]) for n, _ in ours}
+    assert least["name"] == "name"
     assert {n for n, _ in ours} == {
-        "saving", "title", "subtitle", "name", "scheme", "colordiscrete",
+        "saving", "title", "subtitle", "scheme", "colordiscrete",
         "colorvarminmax", "colorkeysrange", "colorkeysreverse", "coloruseplegend"}
     assert {n for n, _ in marked} - set(least) == {
         "fmt", "update", "layout", "brush", "filterposition", "nobrowser"}

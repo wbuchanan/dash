@@ -243,8 +243,12 @@ class TestTheSyntaxDiagram:
 
     def test_the_kpi_diagram_shows_name_with_replace(self):
         kpi = _between(_syntax(), "{ul:KPI card}", "{ul:Build dashboard")
-        assert ("{cmdab:nam:e}{cmd:(}{it:identifier} [{cmd:, replace}]"
+        # name() carries no underline (maintainer, 27nov2026): a graph's
+        # name() takes no abbreviation, as in twoway, so the help marks
+        # none anywhere, though dash kpi's own syntax takes nam().
+        assert ("{cmd:name(}{it:identifier} [{cmd:, replace}]"
                 "{cmd:)}") in kpi
+        assert "{cmdab:nam:e}" not in _help()
 
     def test_the_build_diagrams_name_every_build_option(self):
         """Both directions: every option _dash_build declares (and filter(),

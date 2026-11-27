@@ -84,7 +84,7 @@
 {p 8 17 2}
 {cmd:dash kpi} {it:statistic}{cmd:(}{it:varname}{cmd:)} {ifin} {cmd:,}
 {cmdab:ti:tle}{cmd:(}{it:string}{cmd:)}
-{cmdab:nam:e}{cmd:(}{it:identifier} [{cmd:, replace}]{cmd:)}
+{cmd:name(}{it:identifier} [{cmd:, replace}]{cmd:)}
 [{cmdab:fmt:}{cmd:(}{it:format}{cmd:)}
 {cmdab:sub:title}{cmd:(}{it:string}{cmd:)}
 {cmd:color(}{it:color}{cmd:)}
@@ -3195,7 +3195,7 @@ brush selections change (depending on the {cmd:update()} option).
 {ul:Syntax:}
 {cmd:dash kpi} {it:stat}{cmd:(}{it:varname}{cmd:)} {ifin} {weight} {cmd:,}
 {cmdab:ti:tle}{cmd:(}{it:string}{cmd:)}
-{cmdab:nam:e}{cmd:(}{it:id}{cmd:)}
+{cmd:name(}{it:id}{cmd:)}
 [{it:options}]
 
 {pstd}
@@ -3294,7 +3294,7 @@ meaning; the mean of 2001m1 and 2001m3 is 2001m2.
 {synoptline}
 {synopt:{cmdab:ti:tle}{cmd:(}{it:string}{cmd:)}}required; label displayed
     above the statistic value{p_end}
-{synopt:{cmdab:nam:e}{cmd:(}{it:id}{cmd:)}}required; identifier for
+{synopt:{cmd:name(}{it:id}{cmd:)}}required; identifier for
     placement and filter exclusion{p_end}
 {synopt:{cmdab:fmt:}{cmd:(}{it:format}{cmd:)}}a numeric Stata display
     format such as {cmd:%9.2f} or {cmd:%12.0fc} -- {cmd:%}{it:w.d}{cmd:f},
