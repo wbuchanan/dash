@@ -24,7 +24,6 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, _HERE)
 
 from test_abbreviations import _program_body  # noqa: E402
-import table_reads  # noqa: E402  (ARCH-3: the lists the tables write)
 
 _ROOT = os.path.join(_HERE, "..")
 _ADO = os.path.join(_ROOT, "dash.ado")
@@ -98,25 +97,6 @@ class TestTheParser:
         seg = ado_reads.inlined(_read(_ADO), "_dash_process_segment")
         assert seg.index("_dash_p_apply ") < seg.index(
             "_dash_parse_plot_opts , ")
-
-
-class TestTheKeyTable:
-    def test_minimums_match_the_declarations(self):
-        body = _program_body(_read(_ADO), "_dash_parse_plot_opts")
-        syn = body[body.index("syntax [,"):]
-        decl = {}
-        for m in re.finditer(r"\b([A-Za-z][A-Za-z0-9]*)\((?:string|passthru)",
-                             syn):
-            w = m.group(1)
-            mn = re.match(r"[A-Z0-9]*", w).group(0).lower() or w.lower()
-            decl.setdefault(w.lower(), mn)
-        mata = _read(_MATA)
-        keys = table_reads.stylelist_keys(mata)
-        table = re.findall(r'"([a-z]+)", "([a-z]+)"',
-                           _mata_body(mata, "_dash_p_key"))
-        assert [k for k, _ in table] == keys
-        for full, mn in table:
-            assert decl[full] == mn, (full, mn, decl.get(full))
 
 
 class TestTheTakesTable:

@@ -12,7 +12,7 @@
 | TR-3.4 drift guard | yes | `test/test_tables_generated.py`: a block or a tagged line that differs from the tables, or loses its markers, fails. |
 | TR-3.5 the hand lists of plot types | yes | 68 named lists in the plot-type table's `lists` column, written on 88 tagged lines and in 13 blocks (section 4). |
 | Task 2 and 5: the edit-site trial, before and after | yes | section 5 |
-| Task 5: retirement list | proposed, not acted on | section 7; it needs the maintainer's ruling |
+| Task 5: retirement list | yes | section 7: two tests retired on the maintainer's ruling |
 
 ## 2. How the first generation kept the text
 
@@ -69,7 +69,7 @@ After the row, six tests still fail until the rest of the job is done.  Two are 
 | Hand lists of plot types, old counter | 338 lines | under 30 | 335 | **the counter cannot see it**: it counts a line a table writes like one typed by hand, and counts docstrings and the tables other generators write from measured fixtures |
 | Hand lists of plot types, new counter `plot_type_lists_by_hand` | 156 lines | under 30 | 7 | yes |
 | Other lines naming three or more types (maps from a type to a value, sentences in strings) | 32 | not in the plan | 26 | reported, not a target |
-| Text-pin test cases retired | 0 | 1,300-1,800 (estimate) | 0 | **no**: section 7 |
+| Text-pin test cases retired | 0 | 1,300-1,800 (estimate) | 2 | **no**: section 7 |
 
 The seven lists left are the six lines of the "Supported:" message and one line of `_dash_recast_opt` that names `pcline`, a recast target that is not a plot type.  The new counter was run on the baseline commit `965e20a2` to give its baseline.
 
@@ -99,7 +99,7 @@ The plan estimated 1,300 to 1,800 text-pin test cases to retire.  A read-only su
 | Holds a relation between lists from different columns (declared, so returned, so written; a count) | 39 tests | no: the columns are filled in separately |
 | Compares a list with twoway's measured truth, the help, or behaviour | 14 files, 4 certification checks | never retired (plan section 5) |
 
-**Proposed for retirement (2), for the maintainer's ruling.**  Nothing has been removed.
+**Retired (2), on the maintainer's ruling of 27nov2026.**  Removed with their helpers; afterwards `test_pnum.py` passes and the sub-option section of `test_wp30_truth.cscript` passes in console Stata (SA-12 to SA-14 PASS; the script's other sections were not run again).
 
 | Test | What it guarded | What guards it now |
 |---|---|---|

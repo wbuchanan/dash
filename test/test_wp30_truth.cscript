@@ -1909,23 +1909,6 @@ if inlist("`only'", "", "S09") & `: list posof "S09" in w30_run' {
 // dash_render's tables and _dash_subopt_resolve.  Tokens never pass
 // through a macro.
 mata:
-void _s10_dump(string scalar fam, string scalar path)
-{
-    string matrix t
-    string scalar line
-    real scalar   fh, i, j
-
-    t = _dash_so_rows(fam)
-    if (fileexists(path)) unlink(path)
-    fh = fopen(path, "w")
-    for (i = 1; i <= rows(t); i++) {
-        line = t[i, 1]
-        for (j = 2; j <= 6; j++) line = line + char(9) + t[i, j]
-        fput(fh, line)
-    }
-    fclose(fh)
-}
-
 // Input lines: "C<tab>fam" starts a case, "T<tab>cid<tab>token" adds a
 // token, "E" ends it.  Output, one line per case:
 // rc<tab>at<tab>msg<tab>name<US>name...
@@ -2008,25 +1991,6 @@ def _s10_tabs():
         "axtitle": dr._DASH_AXTITLE_SUBOPT_TABLE,
         "textbox": tuple((f, m, 1, "a", True, "")
                          for f, m in dr._TEXTBOX_SUBOPTS)}
-
-
-def _s10_tables():
-    import os
-    from sfi import Macro
-    dr, tabs = _s10_tabs()
-    work = Macro.getGlobal("S10_WORK")
-    diff, first = 0, ""
-    for fam, t in tabs.items():
-        want = ["\t".join((r[0], r[1], str(r[2]), r[3], "1" if r[4] else "0",
-                           r[5])) for r in t]
-        with open(os.path.join(work, "s10_rows_%s.txt" % fam),
-                  encoding="utf-8") as fh:
-            got = fh.read().splitlines()
-        if got != want:
-            diff += 1
-            first = first or fam
-    Macro.setGlobal("S10_TDIFF", str(diff))
-    Macro.setGlobal("S10_TFIRST", first)
 
 
 def _s10_lists():
@@ -2204,15 +2168,10 @@ local only : env WP30_ONLY
 if inlist("`only'", "", "S10") & `: list posof "S10" in w30_run' {
     display as text "S10 start " c(current_date) " " c(current_time)
 
-    // SA-11: every Mata table equals dash_render's, row for row.
-    foreach fam in legend axlabel axscale refline title axtitle textbox {
-        mata: _s10_dump("`fam'", st_local("w30_work") + "/s10_rows_`fam'.txt")
-    }
+    // SA-11 (every Mata table equals dash_render's, row for row) was
+    // retired on 27nov2026 (ARCH-3): both sides are held to
+    // tables/suboptions.tsv by test/test_tables_agree.py.
     global S10_WORK "`w30_work'"
-    python: _s10_tables()
-    local s10ok = ("${S10_TDIFF}" == "0")
-    _w30_expect SA-11 `s10ok' "Mata and Python tables differ: ${S10_TFIRST}"
-    _w30_done SA-11 "the seven Mata sub-option tables equal dash_render's"
 
     // SA-12: both resolvers give the same names and problem on the probe
     // lists and 500 random ones (seed 30019).
@@ -2267,7 +2226,7 @@ if inlist("`only'", "", "S10") & `: list posof "S10" in w30_run' {
     foreach f in s10_tw.log s10_da.log s10_c1.html s10_labs.html s10_labsize.html s10_xline.html {
         capture erase "`w30_work'/`f'"
     }
-    foreach f in s10_cases.txt s10_mata.txt s10_rows_legend.txt s10_rows_axlabel.txt s10_rows_axscale.txt s10_rows_refline.txt s10_rows_title.txt s10_rows_axtitle.txt s10_rows_textbox.txt {
+    foreach f in s10_cases.txt s10_mata.txt {
         capture erase "`w30_work'/`f'"
     }
     display as text "S10 end " c(current_date) " " c(current_time)
