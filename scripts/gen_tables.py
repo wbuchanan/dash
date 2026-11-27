@@ -13,6 +13,8 @@ them, two kinds of text in ``dash.ado``, ``dash_parse.mata`` and
   The run of plot-type names on the line is the list ``<list>`` of the
   plot-type table's ``lists`` column, written with the separator the line
   already uses (a blank, ``|``, or ``", "`` between quoted names).
+* a block whose id is ``types.<list>``: the same list, as quoted names,
+  where a list is too long for one line.  A file may hold several.
 
 Run with no argument to rewrite the three files; ``--check`` changes
 nothing and exits 1 when a file differs from what the tables give.
@@ -214,7 +216,15 @@ def render(text, name, given=None, lists=None, types=None):
         m = _BEGIN.match(ln)
         if m:
             ind, bid = m.group(1), m.group(3)
-            if bid not in given:
+            if bid.startswith("types."):
+                if bid[6:] not in lists:
+                    raise ValueError("%s: no list %r in the tables" % (name, bid[6:]))
+                body = quoted(lists[bid[6:]])
+                if c == "//":
+                    body[-1] = body[-1].rstrip(",")
+            elif bid in given:
+                body = given[bid]
+            else:
                 raise ValueError("%s: no block %r in the tables" % (name, bid))
             end = "%s%s END table %s" % (ind, c, bid)
             try:
@@ -222,7 +232,7 @@ def render(text, name, given=None, lists=None, types=None):
             except ValueError:
                 raise ValueError("%s: block %r has no END line" % (name, bid))
             out.append(ln)
-            out.extend((ind + g).rstrip() for g in given[bid])
+            out.extend((ind + g).rstrip() for g in body)
             out.append(end)
             seen.add(bid)
             i = j + 1

@@ -1929,8 +1929,8 @@ program define _dash_fold_bw, sclass
     }
     mata: st_local("bw", st_global("s(bw)"))
     if !`: length local bw' exit
-    local bandwidth_types "lpoly lpolyci lowess kdensity"
-    local bar_types       "bar rbar histogram dot spike"
+    local bandwidth_types "lpoly lpolyci lowess kdensity" // types: bandwidth
+    local bar_types       "bar rbar histogram dot spike" // types: bar_types
     if `: list ptype in bandwidth_types' {
         mata: st_local("_fb", strofreal(st_global("s(bwidth)") != ""))
         if `_fb' {
@@ -2037,7 +2037,7 @@ program define _dash_fold_stat_words, sclass
     local _fsw_band "mspline mband"
     if `: list ptype in _fsw_band' & "`_fsw_v'" == "-1" sreturn local bands ""
     mata: st_local("_fsw_v", strtrim(st_global("s(n)")))
-    local _fsw_ntypes "fpfitci lfit qfit lfitci qfitci"
+    local _fsw_ntypes "fpfitci lfit qfit lfitci qfitci" // types: fsw_ntypes
     if `: list ptype in _fsw_ntypes' & `: length local _fsw_v' {
         mata: _fsw_x = strtoreal(st_local("_fsw_v"))
         mata: st_local("_fsw_ni", strofreal(_fsw_x < . & _fsw_x == floor(_fsw_x)))
@@ -2092,7 +2092,7 @@ program define _dash_fold_stat_words, sclass
     mata: _dash_text_args(1, 0, 0)
     mata: st_local("_fsw_ty", strtrim(st_global("s(type)")))
     mata: st_local("_fsw_r", strtrim(st_global("s(recast)")))
-    local _fsw_ci "lfitci qfitci fpfitci lpolyci"
+    local _fsw_ci "lfitci qfitci fpfitci lpolyci" // types: ci_b
     if `: list ptype in _fsw_ci' & `: length local _fsw_ty' & !`: length local _fsw_r' {
         mata: _fsw_u = _dash_opt_tokens(st_local("_dash_txt"))
         mata: st_local("_fsw_k", strofreal(cols(_fsw_u)))
@@ -2175,7 +2175,7 @@ program define _dash_fold_alias, sclass
     mata: _dash_text_args(1, 0, 0)
     local ptype : copy local _dash_a1
     local _fa_rows "msymangle:msyman:msangle:msangle mlabels:mlabels:mlabel:rightmost bcolor:bc:acolor:- bfintensity:bfi:fintensity:fintensity blwidth:blw:alwidth:- blpattern:blp:alpattern:- afcolor:afc:fcolor:fcolor+bfcolor+bcolor afintensity:afi:fintensity:fintensity+bfintensity bsymbol:bs:bmsymbol:- bmsize:bmsi:barbsize:-"
-    local arrow_types "pcarrow pcbarrow pcarrowi"
+    local arrow_types "pcarrow pcbarrow pcarrowi" // types: arrow
     mata: _fa_u = _dash_opt_tokens(st_global("s(_unknown)"))
     mata: st_local("_fa_k", strofreal(cols(_fa_u)))
     mata: _fa_keep = J(1, 0, "")
@@ -2358,7 +2358,7 @@ program define _dash_fold_drawn, sclass
     // labels in the list or none, and not written (D80
     // batch 7; note_repeat_truth.json layout: bogus, t and BOTTOM in
     // vertical_text, bogus, l and Right in horizontal).
-    local _fd_immt scatteri pci pcarrowi
+    local _fd_immt scatteri pci pcarrowi // types: immediate
     local _fd_imm : list ptype in _fd_immt
     // The label layout without labels (D80 batch 1): twoway draws the
     // same picture with it on every type but contour, where any plot
@@ -2399,7 +2399,7 @@ program define _dash_fold_drawn, sclass
     if "`ptype'" == "contourline" local _fd_put "`_fd_put' numkeys"
     local _fd_oam kdensity lpolyci
     if `ny' < 2 & !`: list ptype in _fd_oam' local _fd_put "`_fd_put' omitanymiss"
-    local _fd_ci lfitci qfitci lpolyci fpfitci
+    local _fd_ci lfitci qfitci lpolyci fpfitci // types: ci
     if !`: list ptype in _fd_ci' local _fd_put "`_fd_put' below"
     mata: _fd_keep = J(1, 0, "")
     forvalues _fi = 1/`_fd_k' {
@@ -2534,7 +2534,7 @@ program define _dash_fold_cl, sclass
     // connecting line, drawn when connect() is given, and draws nothing
     // for them without it; they are kept, so the spec records what twoway
     // reads, and the renderer draws no line for them.
-    local cl_types "line connected lfit qfit fpfit lpoly lowess mspline mband kdensity function tsline lfitci qfitci lpolyci fpfitci scatter"
+    local cl_types "line connected lfit qfit fpfit lpoly lowess mspline mband kdensity function tsline lfitci qfitci lpolyci fpfitci scatter" // types: cl_types
     if `: list ptype in cl_types' exit
     // clstyle() styles the connecting line only (WP-30 P1.14a, D-32c).
     // Moved by value: the user's text is never expanded.
@@ -2593,7 +2593,7 @@ program define _dash_fold_mlab, sclass
     // mlabel()" and "invalid syntax" (measured 10nov2026,
     // test/fixtures/immediate_label_truth.json M01-M07).  dash refused
     // mlabel(nosuch) r(111).
-    local mlab_imm     "scatteri pci pcarrowi"
+    local mlab_imm     "scatteri pci pcarrowi" // types: immediate
     if `: list ptype in mlab_unread' | `: list ptype in mlab_imm' {
         mata: _dash_stylelist_locals(st_local("v"), "_fm")
         forvalues j = 1/`_fmn' {
@@ -2661,7 +2661,7 @@ program define _dash_fold_mlabv, sclass
     args ptype pvars
     mata: st_local("v", st_global("s(mlabvposition)"))
     if !`: length local v' exit
-    local mv_unread "histogram function scatteri pci pcarrowi"
+    local mv_unread "histogram function scatteri pci pcarrowi" // types: mv_unread
     if `: list ptype in mv_unread' {
         sreturn local mlabvposition ""
         exit
@@ -2670,9 +2670,9 @@ program define _dash_fold_mlabv, sclass
     if _rc exit _rc
     sreturn local mlabvposition `"`_mv_name'"'
     if "`_mv_name'" == "" exit
-    local mv_range "rarea rbar rcap rcapsym rconnected rline rscatter rspike tsrline rpcap rpspike"
-    local mv_fit   "lfit qfit fpfit lfitci qfitci fpfitci mspline mband"
-    local mv_smooth "lowess lpoly lpolyci kdensity"
+    local mv_range "rarea rbar rcap rcapsym rconnected rline rscatter rspike tsrline rpcap rpspike" // types: mv_range
+    local mv_fit   "lfit qfit fpfit lfitci qfitci fpfitci mspline mband" // types: mv_fit
+    local mv_smooth "lowess lpoly lpolyci kdensity" // types: mv_smooth
     local mv_all : list mv_range | mv_fit
     local mv_all : list mv_all | mv_smooth
     if !`: list ptype in mv_all' exit
@@ -2724,7 +2724,7 @@ end
 program define _dash_fold_mlabr
     version 19
     args ptype pvars
-    local r3 "rarea rbar rcap rcapsym rconnected rline rscatter rspike"
+    local r3 "rarea rbar rcap rcapsym rconnected rline rscatter rspike" // types: r3
     local r4 "rpcap rpspike"
     local rall : list r3 | r4
     if !`: list ptype in rall' exit
@@ -3195,7 +3195,7 @@ end
 program define _dash_cv_drop, sclass
     version 19
     args own drawn
-    local cv_silent "area contour contourline fpfit fpfitci function histogram kdensity lfit lfitci lowess lpoly lpolyci mband mspline pcarrowi pci qfit qfitci rarea scatteri"
+    local cv_silent "area contour contourline fpfit fpfitci function histogram kdensity lfit lfitci lowess lpoly lpolyci mband mspline pcarrowi pci qfit qfitci rarea scatteri" // types: cv_silent
     if !`: list own in cv_silent' & !`: list drawn in cv_silent' exit
     local cv_opts "colorvar colordiscrete colorcuts colpalette colornlevels colormissing colorlevels colorvarminmax"
     local cv_opts "`cv_opts' coloruseplegend colorlist colorstart colorend colorrule colorfillonly"
@@ -3245,7 +3245,7 @@ program define _dash_fold_typed, sclass
     // given is read by value: tested as `"`s(colorvar)'"', a value holding
     // a macro reference would be expanded (test_json_escaping.cscript
     // JSE-69).
-    local cv_multi "scatter line tsline bar connected dot dropline spike"
+    local cv_multi "scatter line tsline bar connected dot dropline spike" // types: cv_multi
     mata: st_local("_ft", strofreal(st_global("s(colorvar)") != ""))
     if `_ft' & `nser' > 1 & `: list vtype in cv_multi' {
         local _cv_view = cond("`vtype'" == "tsline", "line", "`vtype'")
@@ -3294,7 +3294,7 @@ program define _dash_fold_typed, sclass
         // full one, as twoway's zyx2rule reads it (CRA-01).
         if `: length local _crf' sreturn local colorrule : copy local _crf
     }
-    local arrow_types "pcarrow pcbarrow pcarrowi"
+    local arrow_types "pcarrow pcbarrow pcarrowi" // types: arrow
     // A bare sort: twoway joins a connected type's points in the data's
     // order, or in x order under sort (WP-29 P0.1); dash does the same
     // (map_line, map_area, map_rline, map_rarea and the types drawn through
@@ -3303,7 +3303,7 @@ program define _dash_fold_typed, sclass
     // _dash_parse_plot_opts on every type.
     // WP-32: and the marker types, drawn in x order under sort
     // (_dash_sorted_copy).
-    local sort_types "line connected area tsline rline rarea rconnected tsrline scatter bar spike dropline dot rbar rspike rcap rcapsym rscatter rpcap rpspike pcspike pccapsym pcarrow pcbarrow pcscatter"
+    local sort_types "line connected area tsline rline rarea rconnected tsrline scatter bar spike dropline dot rbar rspike rcap rcapsym rscatter rpcap rpspike pcspike pccapsym pcarrow pcbarrow pcscatter" // types: sort_types
     mata: st_local("_ft", strofreal(st_global("s(sort)") != ""))
     if `_ft' & !`: list ptype in sort_types' {
         mata: st_local("_ft", strofreal(strpos(" " + st_global("s(_pending)") + " ", " sort ") > 0))
@@ -3316,7 +3316,7 @@ program define _dash_fold_typed, sclass
     // fills it in pstyle ci"; measured 24sep2026) -- so on lfitci, qfitci,
     // lpolyci and fpfitci they come off the list _dash_parse_plot_opts
     // named them on.  The list holds option names only, never values.
-    local ci_types "lfitci qfitci lpolyci fpfitci"
+    local ci_types "lfitci qfitci lpolyci fpfitci" // types: ci
     if `: list ptype in ci_types' {
         local ci_drawn "acolor alcolor alwidth alpattern"
         mata: st_local("_ftp", st_global("s(_pending)"))
@@ -3335,8 +3335,8 @@ program define _dash_fold_typed, sclass
     // is the line's colour alone, the markers keeping color().  alcolor()
     // is the line's or outline's colour over acolor().  Folded here, so
     // both renderers draw them as the plain options, read by value.
-    local af_fill "area bar rarea rbar histogram"
-    local af_line "spike tsrline rspike rcap rline pcspike pci dropline rconnected rcapsym rpcap rpspike pccapsym pcarrow pcbarrow pcarrowi"
+    local af_fill "area bar rarea rbar histogram" // types: af_fill
+    local af_line "spike tsrline rspike rcap rline pcspike pci dropline rconnected rcapsym rpcap rpspike pccapsym pcarrow pcbarrow pcarrowi" // types: af_line
     if `: list ptype in af_fill' | `: list ptype in af_line' {
         mata: st_local("_fa_ac", strofreal(st_global("s(acolor)") != ""))
         if `_fa_ac' & `: list ptype in af_fill' {
@@ -3467,14 +3467,14 @@ end
 program define _dash_hz_check, sclass
     version 19
     args ptype target kind S T
-    local _hz_htypes area bar spike dropline dot histogram kdensity rarea rbar rspike rcap rcapsym rline rconnected rscatter rpcap rpspike pcspike pcarrow pcbarrow pcscatter pccapsym pci pcarrowi function tsrline contour contourline
-    local _hz_vtypes area bar spike dropline dot histogram rarea rbar rspike rcap rcapsym rline rconnected rscatter rpcap rpspike pcspike pcarrow pcbarrow pcscatter pccapsym pci pcarrowi tsrline contour contourline
-    local _hz_derived lfit qfit lfitci qfitci fpfit fpfitci lowess lpoly lpolyci mband mspline kdensity function histogram scatteri
+    local _hz_htypes area bar spike dropline dot histogram kdensity rarea rbar rspike rcap rcapsym rline rconnected rscatter rpcap rpspike pcspike pcarrow pcbarrow pcscatter pccapsym pci pcarrowi function tsrline contour contourline // types: hz_htypes
+    local _hz_vtypes area bar spike dropline dot histogram rarea rbar rspike rcap rcapsym rline rconnected rscatter rpcap rpspike pcspike pcarrow pcbarrow pcscatter pccapsym pci pcarrowi tsrline contour contourline // types: hz_vtypes
+    local _hz_derived lfit qfit lfitci qfitci fpfit fpfitci lowess lpoly lpolyci mband mspline kdensity function histogram scatteri // types: hz_derived
     if `"`s(horizontal)'`s(vertical)'"' == "" exit
     // The recast word as typed against the canonical target (WP-46 RH-9):
     // _hz_ab, an abbreviated bar-like target; _hz_dok, dot's recast word
     // one twoway takes the flags under.
-    local _hz_bar bar area spike dropline dot
+    local _hz_bar bar area spike dropline dot // types: hz_bar
     local _hz_canon "`target'"
     if inlist("`kind'", "base", "ts", "") local _hz_canon "`ptype'"
     local _hz_ab 0
@@ -3698,14 +3698,14 @@ program define _dash_sort_opt, sclass
     mata: st_local("_so_v", st_global("s(sort1)"))
     capture noisily _dash_sort_names , sort1(`macval(_so_v)')
     if _rc exit 198
-    local _so_six "line connected area rline rarea rconnected"
+    local _so_six "line connected area rline rarea rconnected" // types: sort_joined
     // WP-32: the marker types twoway draws in sort(varlist)'s order, as
     // the renderers draw them (_dash_sorted_copy): their rank is written
     // and sort comes off the pending list, as on the six.
-    local _so_ord "scatter bar spike dropline dot rbar rspike rcap rcapsym rscatter rpcap rpspike pcspike pccapsym pcarrow pcbarrow pcscatter"
+    local _so_ord "scatter bar spike dropline dot rbar rspike rcap rcapsym rscatter rpcap rpspike pcspike pccapsym pcarrow pcbarrow pcscatter" // types: so_ord
     local _so_six `_so_six' `_so_ord'
     local _so_ts "tsline tsrline"
-    local _so_ser "scatter line connected area bar spike dropline dot rarea rbar rspike rcap rcapsym rscatter rline rconnected rpcap rpspike pcspike pcarrow pcbarrow pcscatter pccapsym mband mspline"
+    local _so_ser "scatter line connected area bar spike dropline dot rarea rbar rspike rcap rcapsym rscatter rline rconnected rpcap rpspike pcspike pcarrow pcbarrow pcscatter pccapsym mband mspline" // types: so_ser
     if `: list ptype in _so_ser' {
         // Every token is a name now (namelist), so tokens() splits it
         // whole and each reaches unab as a name.
@@ -3816,7 +3816,7 @@ program define _dash_recast_opt, sclass
     sreturn local type ""
     if `: length local _rc_r' == 0 exit
     mata: st_global("s(_recast_typed)", st_local("_rc_r"))
-    local _rc_ci "lfitci qfitci lpolyci fpfitci"
+    local _rc_ci "lfitci qfitci lpolyci fpfitci" // types: ci
     if `: list ptype in _rc_ci' {
         if "`_rc_word'" == "recast" display as error "recastas() option not allowed"
         else display as error "type() option not allowed"
@@ -3835,15 +3835,15 @@ program define _dash_recast_opt, sclass
     }
     // One value for every y: the word (several words are read below).
     mata: st_local("_rc_v", length(uniqrows(tokens(st_local("_rc_r"))')) == 1 ? tokens(st_local("_rc_r"))[1] : st_local("_rc_r"))
-    local _yx      "scatter line connected area bar spike dropline dot"
-    local _rng     "rarea rbar rspike rcap rline rconnected rcapsym rscatter tsrline"
-    local _pc      "pcspike pccapsym pcarrow pcbarrow pcscatter"
+    local _yx      "scatter line connected area bar spike dropline dot" // types: yx
+    local _rng     "rarea rbar rspike rcap rline rconnected rcapsym rscatter tsrline" // types: rng
+    local _pc      "pcspike pccapsym pcarrow pcbarrow pcscatter" // types: pc_recast
     // rpcap and rpspike are y3xview sources (WP-31 B1): recast() on them
     // finds rpcap or rpspike, else twoway's notes and rpspike
     // (rangept_truth.json recast.*: recast(rspike), (scatter) and (rcap)
     // draw rpspike).
     local _rpt     "rpcap rpspike"
-    local _derived "lfit qfit lowess lpoly fpfit mspline mband kdensity function histogram scatteri"
+    local _derived "lfit qfit lowess lpoly fpfit mspline mband kdensity function histogram scatteri" // types: derived
     // pci and pcarrowi are yxyxview sources (twoway_pci_parse.class): the
     // pc names, drawn by the literal mapper (WP-31 C7).
     local _rc_lit "pci pcarrowi"
@@ -3888,11 +3888,11 @@ program define _dash_recast_opt, sclass
         local _rc_multi 1
         if "`_rc_class'" == "y2xtype" {
             local _rc_flags "rscatter:3 rline:3 rconnected:3"
-            local _rc_full "rarea rbar rspike rcap rline rconnected rcapsym rscatter `_yx'"
+            local _rc_full "rarea rbar rspike rcap rline rconnected rcapsym rscatter `_yx'" // types: range_recast
         }
         else if "`_rc_class'" == "yxyxtype" {
             local _rc_flags "pcarrow:4 pcbarrow:5 pcline:3 pcspike:4 pccapsym:6 pcscatter:4"
-            local _rc_full "pcspike pccapsym pcarrow pcbarrow pcscatter"
+            local _rc_full "pcspike pccapsym pcarrow pcbarrow pcscatter" // types: pc_recast
         }
         else if "`_rc_class'" == "y3xtype" {
             local _rc_flags "rpspike:7 rpcap:5"
@@ -3956,8 +3956,8 @@ program define _dash_recast_opt, sclass
     // -- is drawn in the plain p# style, as the flag's own plot, where the
     // name's full spelling alone draws its own style (D80 batch 8;
     // test/fixtures/recast_flag_truth.json): s(_recast_generic) 1.
-    local _rc_fnames "scatter line connected bar"
-    if "`_rc_class'" == "y2xtype" local _rc_fnames "rscatter rline rconnected"
+    local _rc_fnames "scatter line connected bar" // types: recast_flag_yx
+    if "`_rc_class'" == "y2xtype" local _rc_fnames "rscatter rline rconnected" // types: recast_flag_range
     else if "`_rc_class'" == "yxyxtype" local _rc_fnames "pcarrow pcbarrow pcline pcspike pccapsym pcscatter"
     else if "`_rc_class'" == "y3xtype" local _rc_fnames "rpspike rpcap"
     if "`_rc_name'" != "" & `_rc_multi' {
@@ -4065,7 +4065,7 @@ program define _dash_connect_opt, sclass
     mata: st_local("_cn_c", st_global("s(connect)"))
     mata: st_local("_cn_m", st_global("s(cmissing)"))
     if !`: length local _cn_c' & !`: length local _cn_m' exit
-    local cm_refuse "line connected lfit qfit fpfit lpoly lowess mspline mband kdensity function tsline lfitci qfitci lpolyci fpfitci rline rconnected tsrline"
+    local cm_refuse "line connected lfit qfit fpfit lpoly lowess mspline mband kdensity function tsline lfitci qfitci lpolyci fpfitci rline rconnected tsrline" // types: cm_refuse
     if "`nser'" == "" local nser 1
     foreach kind in connect cmissing {
         mata: st_local("_cn_bad", strofreal(_dash_stylelist_bad(st_global("s(`kind')"))))
@@ -7479,7 +7479,7 @@ program define _dash_seg_varlist
         // Block form: the one-line `if exp command' form expanded the
         // command a second time, so a qualifier holding `=filewrite()'
         // ran (test_parser.cscript P1A-80, TSO-15).
-        local _pt_nots "fpfit fpfitci lowess lpoly lpolyci"
+        local _pt_nots "fpfit fpfitci lowess lpoly lpolyci" // types: pt_nots
         if `: list ptype in _pt_nots' {
             _dash_parse_varpart std `macval(varpart)'
         }
@@ -7669,7 +7669,7 @@ program define _dash_seg_plottype
     if `_pt_wf' {
         local _pt_wnone "contour contourline"
         local _pt_wvar "tsline tsrline"
-        local _pt_wimm "scatteri pci pcarrowi"
+        local _pt_wimm "scatteri pci pcarrowi" // types: immediate
         if `: list ptype in _pt_wnone' {
             display as error "weights not allowed"
             exit 101
@@ -7751,7 +7751,7 @@ program define _dash_seg_stat_sample
     local _pt_fpfam "fpfit fpfitci"
     local _pt_bands "mspline mband"
     local _pt_lpfam "lpoly lpolyci"
-    local _ss_types "histogram lpoly lpolyci lfit lfitci kdensity fpfit fpfitci mspline mband"
+    local _ss_types "histogram lpoly lpolyci lfit lfitci kdensity fpfit fpfitci mspline mband" // types: ss_types
     mata: st_local("_ss_by", st_global("s(g_by)") + st_global("dash__g_by"))
     // Time-series operators (WP-30 P1.7), as twoway refuses them: by()
     // sorts the data on its variables, so an operated plot variable in any
@@ -7768,7 +7768,7 @@ program define _dash_seg_stat_sample
             usubstr(strlower(subinstr(st_local("_ts_first"), ".", "", .)), 1, 32) + " = " + st_local("_ts_first"), "")
         exit 5
     }
-    local _ts_sortx "scatter line connected area bar spike dropline dot mspline mband rarea rbar rspike rcap rline rconnected rcapsym rscatter rpcap rpspike"
+    local _ts_sortx "scatter line connected area bar spike dropline dot mspline mband rarea rbar rspike rcap rline rconnected rcapsym rscatter rpcap rpspike" // types: ts_sortx
     mata: st_local("_ts_sort", strofreal(st_global("s(sort)") != ""))
     if `_ts_sort' & strpos("`xvar'", ".") & `: list ptype in _ts_sortx' {
         display as error "factor-variable and time-series operators not allowed"
@@ -7856,11 +7856,11 @@ program define _dash_seg_weight_checks
     // (yxview.class _draw_weighted_points); the markerless glyph types take
     // a weight and draw nothing different, as twoway does, and say nothing
     // (test/fixtures/weighted_markers_truth.json W01-W10).
-    local _wt_markers "scatter connected dot dropline rscatter rcapsym rconnected pcscatter pccapsym rpcap rpspike"
-    local _wt_honoured "lfit qfit lfitci qfitci lpoly lpolyci fpfit fpfitci histogram kdensity mspline mband `_wt_markers'"
+    local _wt_markers "scatter connected dot dropline rscatter rcapsym rconnected pcscatter pccapsym rpcap rpspike" // types: wt_markers
+    local _wt_honoured "lfit qfit lfitci qfitci lpoly lpolyci fpfit fpfitci histogram kdensity mspline mband `_wt_markers'" // types: wt_honoured
     // The types that refuse a pweight: a list, like every plot-type family,
     // rather than a string inlist() (TR-22.4).
-    local _wt_nopw "kdensity lpoly lpolyci"
+    local _wt_nopw "kdensity lpoly lpolyci" // types: wt_nopw
     if `"`_seg_weight'"' != "" {
         // scatteri, pci and pcarrowi take no weight: twoway refuses an
         // aweight, fweight or pweight there with r(198), "weights not
@@ -7973,10 +7973,10 @@ program define _dash_seg_weight_checks
             }
         }
         local _w_neg ""
-        if "`_seg_weight'" == "fweight" local _w_neg "lpoly lpolyci histogram kdensity"
-        if "`_seg_weight'" == "aweight" local _w_neg "lpoly lpolyci kdensity"
+        if "`_seg_weight'" == "fweight" local _w_neg "lpoly lpolyci histogram kdensity" // types: fweight_negative
+        if "`_seg_weight'" == "aweight" local _w_neg "lpoly lpolyci kdensity" // types: kernel
         if "`_seg_weight'" == "fweight" {
-            local _fw_int "lfit lfitci lpoly lpolyci histogram kdensity"
+            local _fw_int "lfit lfitci lpoly lpolyci histogram kdensity" // types: fw_int
             if `: list ptype in _fw_int' {
                 capture assert `_wx' == floor(`_wx') | missing(`_wx') `macval(_wq)'
                 if _rc {
@@ -8165,7 +8165,7 @@ program define _dash_seg_options
         // (recast_flag_truth.json ref-*).
         local _rc_drawn "`ptype'"
         if "`_rc_kind'" == "literal" local _rc_drawn "`_rc_target'"
-        if "`_rc_gen'" == "1" & inlist("`_rc_kind'", "base", "ts", "", "range2yx", "literal") & inlist("`_rc_drawn'", "bar", "rbar", "pcarrow", "pcbarrow") {
+        if "`_rc_gen'" == "1" & inlist("`_rc_kind'", "base", "ts", "", "range2yx", "literal") & inlist("`_rc_drawn'", "bar", "rbar", "pcarrow", "pcbarrow") { // types: recast_generic_refused
             _dash_recast_s typesfx generic
             local _rg_bars bar rbar
             if `: list ptype in _rg_bars' {
@@ -8249,7 +8249,7 @@ program define _dash_seg_options
         // plot parser's DROPlines() read it (noted_drawn_truth.json
         // AB_dropto_4: twoway draws bar drop(y) as dropto(y)); dropl() ..
         // droplines() stay droplines().
-        local _dt_types area bar spike dropline dot
+        local _dt_types area bar spike dropline dot // types: dt_types
         mata: st_local("_dt_dl", strofreal(strtrim(st_global("s(droplines)")) != ""))
         if `: list ptype in _dt_types' & `_dt_dl' {
             mata: _dt_t = _dash_opt_tokens(st_local("opts_raw"))
@@ -8287,7 +8287,7 @@ program define _dash_seg_options
         // function's base() that is not a number -- twoway prints its
         // sentence and stops at the class's assignment, r(4026) (F04).
         local _c5_types_gap "histogram"
-        local _c5_types_baroffset "area bar spike dropline dot rbar histogram"
+        local _c5_types_baroffset "area bar spike dropline dot rbar histogram" // types: c5_types_baroffset
         local _c5_types_area "kdensity"
         local _c5_types_boundary "kdensity"
         local _c5_types_droplines "function"
@@ -8370,7 +8370,7 @@ program define _dash_seg_options
         // A time-series source recast joins in time order, as tsline's
         // sort(t) (twoway_tsline_parse.class:32; WP-30 P1.8b).
         if "`_rc_kind'" == "ts" | "`_rc_ts'" == "1" {
-            local _so_six "line connected area rline rarea rconnected"
+            local _so_six "line connected area rline rarea rconnected" // types: sort_joined
             if `: list ptype in _so_six' _dash_recast_s sort1 "`xvar'"
         }
         _dash_sort_opt "`_cn_ptype'"
@@ -8638,11 +8638,11 @@ program define _dash_seg_fit_points
     // by twoway's own generator over the plot's sample (_psq) and weight,
     // into the string scalar _dash_plot names in $dash__ftsc.  Last: the
     // generator leaves s() empty, and the JSON above reads it.
-    local _ft_types "lfit qfit lfitci qfitci fpfit fpfitci"
+    local _ft_types "lfit qfit lfitci qfitci fpfit fpfitci" // types: regress
     // A negative n() on lfit, qfit, lfitci and qfitci, and one above the
     // renderers' own 10,000-point grid (WP-35 stat:PT-9): twoway's
     // generator makes the points twoway draws -- none for a negative one.
-    mata: st_local("_ft_on", strofreal(st_global("dash__ftsc") != "" & ((st_global("s(estopts)") + st_global("s(predopts)") + st_global("s(estcmd)")) != "" | ((strtoreal(st_global("s(n)")) < 0 | (strtoreal(st_global("s(n)")) > 10000 & strtoreal(st_global("s(n)")) < .)) & anyof(("lfit", "qfit", "lfitci", "qfitci"), st_local("ptype"))))))
+    mata: st_local("_ft_on", strofreal(st_global("dash__ftsc") != "" & ((st_global("s(estopts)") + st_global("s(predopts)") + st_global("s(estcmd)")) != "" | ((strtoreal(st_global("s(n)")) < 0 | (strtoreal(st_global("s(n)")) > 10000 & strtoreal(st_global("s(n)")) < .)) & anyof(("lfit", "qfit", "lfitci", "qfitci"), st_local("ptype")))))) // types: linear_fit
     // xlog and xtransform() on lfit and lfitci: twoway's generator fits the
     // transformed x (twoway_lfit_parse.class; WP-37 stat:PT-12).  xlog
     // wins.  The text is read by value and handed on through macval().
@@ -8931,7 +8931,7 @@ program define _dash_process_segment, rclass
     // fits, kdensity, histogram, lpoly and function evaluate it.  twoway
     // judges it when it builds the plot's data: after the options, before
     // the weights' values (weighted_markers_truth.json X_*).
-    local _wt_ownparse "lfit qfit lfitci qfitci fpfit fpfitci lpoly lpolyci kdensity histogram lowess function"
+    local _wt_ownparse "lfit qfit lfitci qfitci fpfit fpfitci lpoly lpolyci kdensity histogram lowess function" // types: wt_ownparse
     if `"`_seg_weight'"' != "" & !`: list ptype in _wt_ownparse' & !`: list ptype in _pt_imm' {
         _dash_wexp_yx `macval(_seg_wexp_typed)'
     }
@@ -9046,7 +9046,7 @@ program define _dash_process_segment, rclass
     if inlist("`_rc_kind'", "derived", "literal") local _seg_dt "`_rc_target'"
     local _seg_rs = "`_rc_gen'" == "1" | "`_rc_unk'" == "1" | ///
         (("`_rc_target'" != "" | "`ptype'" != "`_ptype_typed'") & ///
-        inlist("`_ptype_typed'", "lfitci", "qfitci", "fpfitci", "lpolyci", "histogram", "contour", "contourline"))
+        inlist("`_ptype_typed'", "lfitci", "qfitci", "fpfitci", "lpolyci", "histogram", "contour", "contourline")) // types: recast_restyled
     mata: st_local("_seg_pst", strtrim(st_global("s(p)")) != "" ? st_global("s(p)") : st_global("s(pstyle)"))
     mata: st_local("_seg_sch", st_local("_seg_dt") + ":" + st_local("_nyv") + ":" + ///
         subinstr(st_local("_seg_yas"), " ", ",") + ":" + subinstr(st_local("_seg_xas"), " ", ",") + ":" + ///
@@ -11029,7 +11029,7 @@ program define _dash_plot_gopts_json
     // unless its option's format() replaces it.  The literal is converted
     // by S51's gated converter (_dash_tdate_value), never run.
     if `: length local g_ttext' {
-        local _at_num "lfit qfit lfitci qfitci lpoly lpolyci kdensity function scatteri pci pcarrowi"
+        local _at_num "lfit qfit lfitci qfitci lpoly lpolyci kdensity function scatteri pci pcarrowi" // types: at_num
         forvalues a = 1/2 {
             local s2 = cond(`a' == 2, "2", "")
             local _at_f ""
@@ -12562,7 +12562,7 @@ program define _dash_taxis_fold
     // scale and lines in the first of the four that is a %t or %d format
     // (axis.class get_time_format; k05, %-tm g02-g04).  Axis 2 has its own
     // base and takes tlabel2() .. ttitle2(), axis(2)'s routed forms.
-    local _tf_num "lfit qfit lfitci qfitci lpoly lpolyci kdensity function scatteri pci pcarrowi"
+    local _tf_num "lfit qfit lfitci qfitci lpoly lpolyci kdensity function scatteri pci pcarrowi" // types: at_num
     local _tf_unit ""
     // WP-31 C10e: axes 3-9 (and axis 2's tmlabel()/tmtick(), which no
     // dash key holds) come from the graph's axisn record as globals
@@ -13662,21 +13662,21 @@ end
 program define _dash_fit_opts_check, sclass
     version 19
     args ptype
-    local _fo_atobs "lfit qfit lfitci qfitci fpfitci"
-    local _fo_nofit "lfitci qfitci fpfitci lpolyci"
-    local _fo_fitplot "lfitci qfitci fpfitci lpolyci"
-    local _fo_ciplot "lfitci qfitci fpfitci lpolyci"
+    local _fo_atobs "lfit qfit lfitci qfitci fpfitci" // types: atobs
+    local _fo_nofit "lfitci qfitci fpfitci lpolyci" // types: ci_b
+    local _fo_fitplot "lfitci qfitci fpfitci lpolyci" // types: ci_b
+    local _fo_ciplot "lfitci qfitci fpfitci lpolyci" // types: ci_b
     local _fo_smoothplot "lpolyci"
-    local _fo_estopts "lfit qfit lfitci qfitci fpfit fpfitci"
-    local _fo_predopts "lfit qfit lfitci qfitci fpfit fpfitci"
+    local _fo_estopts "lfit qfit lfitci qfitci fpfit fpfitci" // types: regress
+    local _fo_predopts "lfit qfit lfitci qfitci fpfit fpfitci" // types: regress
     local _fo_estcmd "fpfit fpfitci"
     // xlog and xtransform() (WP-37 stat:PT-12): twoway_lfit_parse.class
     // declares them, and qfit's, qfitci's and fpfitci's parsers inherit
     // it; fpfit's does not -- "option xlog not allowed", "option
     // xtransform() not allowed", r(198), as on every other type (measured
     // 29oct2026, test_wp37_truth.cscript Q3704-4).
-    local _fo_xlog "lfit qfit lfitci qfitci fpfitci"
-    local _fo_xtransform "lfit qfit lfitci qfitci fpfitci"
+    local _fo_xlog "lfit qfit lfitci qfitci fpfitci" // types: atobs
+    local _fo_xtransform "lfit qfit lfitci qfitci fpfitci" // types: atobs
     foreach o in atobs nofit fitplot ciplot smoothplot estopts predopts estcmd xlog xtransform {
         mata: st_local("_fo_v", strofreal(st_global("s(" + st_local("o") + ")") != ""))
         if `_fo_v' & !`: list ptype in _fo_`o'' {
@@ -13705,7 +13705,7 @@ program define _dash_fit_opts_check, sclass
         display as error "invalid syntax"
         exit 198
     }
-    local _fo_lf "lfit qfit lfitci qfitci"
+    local _fo_lf "lfit qfit lfitci qfitci" // types: linear_fit
     mata: st_local("_fo_rng", strofreal(strtrim(st_global("s(range)")) != ""))
     if `_fo_rng' & `: list ptype in _fo_lf' {
         mata: st_local("_fo_pr", st_global("s(predopts)"))
@@ -13799,7 +13799,7 @@ program define _dash_fit_points
         local lo : word 1 of `range'
         local hi : word 2 of `range'
     }
-    local _fp_ci "lfitci qfitci fpfitci"
+    local _fp_ci "lfitci qfitci fpfitci" // types: ci_regress
     if !`: list ptype in _fp_ci' local std ""
     else if "`std'" == "" local std stdp
     if "`level'" == "" local level = c(level)
