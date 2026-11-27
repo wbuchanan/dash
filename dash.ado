@@ -1058,10 +1058,9 @@ program define _dash_parse_graph_opts, sclass
         YTITLE2(string asis)      XTITLE2(string asis)      YLABEL2(string asis) ///
         XLABEL2(string asis)      YSCALE2(string asis)      XSCALE2(string asis) ///
         xmlabel2(string asis)     ymlabel2(string asis)     xmtick2(string asis) ///
-        ymtick2(string asis) ///
-        XSIZe(string)             YSIZe(string)             FXSIZe(string) ///
-        FYSIZe(string)            SCALE(string)             TEXT(string asis) ///
-        HOVer(string)             TTEXT(string asis) ///
+        ymtick2(string asis)      XSIZe(string)             YSIZe(string) ///
+        FXSIZe(string)            FYSIZe(string)            SCALE(string) ///
+        TEXT(string asis)         HOVer(string)             TTEXT(string asis) ///
         XTICk(string asis)        YTICk(string asis)        XMTick(string asis) ///
         YMTick(string asis)       XMLabel(string asis)      YMLabel(string asis) ///
         T1title(string asis)      T2title(string asis)      B1title(string asis) ///
@@ -1071,18 +1070,16 @@ program define _dash_parse_graph_opts, sclass
         XOVERHANGs                YOVERHANGs                REPLACE ///
         PBGC(string)              XLA2(string asis)         XSC2(string asis) ///
         XTI2(string asis)         YLA2(string asis)         YSC2(string asis) ///
-        YTI2(string asis) ///
-        ytick2(string asis)       xtick2(string asis)       yline2(string asis) ///
-        xline2(string asis) ///
-        ZLabel(string asis)       ZTitle(string asis)       ZSCale(string asis) ///
-        ZTICk(string asis)        ZMLabel(string asis)      ZMTick(string asis) ///
-        TLabel(string asis)       TTICk(string asis)        TMLabel(string asis) ///
-        TMTick(string asis)       TSCale(string asis)       TTitle(string asis) ///
-        TLIne(string asis) ///
+        YTI2(string asis)         ytick2(string asis)       xtick2(string asis) ///
+        yline2(string asis)       xline2(string asis)       ZLabel(string asis) ///
+        ZTitle(string asis)       ZSCale(string asis)       ZTICk(string asis) ///
+        ZMLabel(string asis)      ZMTick(string asis)       TLabel(string asis) ///
+        TTICk(string asis)        TMLabel(string asis)      TMTick(string asis) ///
+        TSCale(string asis)       TTitle(string asis)       TLIne(string asis) ///
         TLABEL2(string asis)      TTICK2(string asis)       TLINE2(string asis) ///
-        TSCALE2(string asis)      TTITLE2(string asis) ///
-        CLEGend(string asis)      PLEGend(string asis)      PCYCle(string) ///
-        TABLE                     TABLE2(string asis) ///
+        TSCALE2(string asis)      TTITLE2(string asis)      CLEGend(string asis) ///
+        PLEGend(string asis)      PCYCle(string)            TABLE ///
+        TABLE2(string asis) ///
         * ///
     ]
     // WP-31 H2t: table, dash's own, bare or table(rows(#) open), as one
@@ -1163,11 +1160,12 @@ program define _dash_parse_graph_opts, sclass
     // Whatever Stata could not match at all, via the trailing *.
     local _dash_unknown : copy local options
 
-    local _sr_1 title subtitle note caption name saving xtitle ytitle xlabel ylabel xline ///
+    local _sr_1 ///
+        title subtitle note caption name saving xtitle ytitle xlabel ylabel xline ///
         yline legend clegend plegend pcycle by xscale yscale aspectratio ///
-        aspectplacement xoverhangs yoverhangs scheme plotregion graphregion ///
-        bgcolor plotbgcolor link filter ytitle2 xtitle2 ylabel2 xlabel2 xmlabel2 ///
-        ymlabel2 xmtick2 ymtick2 yscale2 xscale2 ytick2 xtick2 yline2 xline2
+        aspectplacement xoverhangs yoverhangs scheme plotregion graphregion bgcolor ///
+        plotbgcolor link filter ytitle2 xtitle2 ylabel2 xlabel2 xmlabel2 ymlabel2 ///
+        xmtick2 ymtick2 yscale2 xscale2 ytick2 xtick2 yline2 xline2
     mata: _dash_sret_copy(st_local("_sr_1"), "")
     // WP-35 DT-15: xsize(()) refused as twoway refuses it (V2; the same
     // rule in _dash_parse_plot_opts).
@@ -1178,11 +1176,12 @@ program define _dash_parse_graph_opts, sclass
             exit 198
         }
     }
-    local _sr_2 xsize ysize fxsize fysize scale hover text ttext xtick ytick xmtick ymtick ///
+    local _sr_2 ///
+        xsize ysize fxsize fysize scale hover text ttext xtick ytick xmtick ymtick ///
         xmlabel ymlabel tlabel ttick tmlabel tmtick tscale ttitle tline tlabel2 ///
         ttick2 tline2 tscale2 ttitle2 t1title t2title b1title b2title l1title ///
-        l2title r1title r2title title2 subtitle2 zlabel ztitle zscale ztick ///
-        zmlabel zmtick nodraw play replace table
+        l2title r1title r2title title2 subtitle2 zlabel ztitle zscale ztick zmlabel ///
+        zmtick nodraw play replace table
     mata: _dash_sret_copy(st_local("_sr_2"), "")
     sreturn local _pending  : copy local _dash_pending
     sreturn local _unknown  : copy local _dash_unknown
@@ -1275,53 +1274,51 @@ program define _dash_parse_plot_opts, sclass
         MColor(string asis)       Msymbol(string asis)      MSIze(string asis) ///
         MSAngle(string asis)      MFColor(string asis)      MLColor(string asis) ///
         MLabel(string asis)       MLALign(string)           MLABColor(string asis) ///
-        MLABSize(string asis) ///
-        MLABPosition(string asis) MLABGap(string asis)      MLABWidth(string) ///
-        MALpha(string)            MARKER(string)            LColor(string asis) ///
-        LWidth(string asis)       LPattern(string asis)     LALPha(string) ///
-        FColor(string asis)       FIntensity(string asis)   FAlpha(string) ///
-        AColor(string asis)       ALColor(string asis)      ALWidth(string asis) ///
-        ALPattern(string asis) ///
-        BARWidth(string asis)     BASE(string asis)         BLColor(string asis) ///
-        BFColor(string asis)      JITTER(string asis)       JSEed(string) ///
-        YAXis(string)             XAXis(string)             COLORVar(string) ///
-        COLPALette(string)        COLORDIScrete             COLORUSEPLEGend ///
-        COLORNlevels(string)      COLORCUTs(string asis)    COLORMissing(string) ///
-        COLORLEVels(string)       COLORVARMINMax ///
-        COLORSTart(string)        COLOREnd(string)          COLORRule(string) ///
-        COLORFILLONLY             COLORFORMISSing(string)   COLORKEYSRANge ///
-        COLORKEYSREVerse          COLORALLOWMULTIPLE        COLOROTHERLABel(string) ///
-        CLEGend(string asis)      PLEGend(string asis)      PCYCle(string) ///
-        BWIdth(string)            DEGree(string)            PSTYle(string asis) ///
-        CMISSing(string asis)     RECAST(string)            Connect(string asis) ///
-        CMISSINGS(string asis)    RECASTAs(string)          TYpe(string) ///
-        BIN(string)               BINS(string)              Width(string) ///
-        START(string) ///
-        GAP(string)               BAROFFset(string)         AREA(string) ///
-        BOUNDARY                  DROPlines(string)         noDROPBase ///
-        DISCrete                  STDP                      STDF ///
-        STDR                      MEan                      NOWeight ///
-        ATObs ESTopts(string asis) PREDopts(string asis) ESTCmd(string asis) ///
-        FITPlot(string) CIPlot(string) SMOOTHPlot(string) noFIT ///
-        Adjust                    LOgit ///
+        MLABSize(string asis)     MLABPosition(string asis)  MLABGap(string asis) ///
+        MLABWidth(string)         MALpha(string)            MARKER(string) ///
+        LColor(string asis)       LWidth(string asis)       LPattern(string asis) ///
+        LALPha(string)            FColor(string asis)       FIntensity(string asis) ///
+        FAlpha(string)            AColor(string asis)       ALColor(string asis) ///
+        ALWidth(string asis)      ALPattern(string asis)    BARWidth(string asis) ///
+        BASE(string asis)         BLColor(string asis)      BFColor(string asis) ///
+        JITTER(string asis)       JSEed(string)             YAXis(string) ///
+        XAXis(string)             COLORVar(string)          COLPALette(string) ///
+        COLORDIScrete             COLORUSEPLEGend           COLORNlevels(string) ///
+        COLORCUTs(string asis)    COLORMissing(string)      COLORLEVels(string) ///
+        COLORVARMINMax            COLORSTart(string)        COLOREnd(string) ///
+        COLORRule(string)         COLORFILLONLY             COLORFORMISSing(string) ///
+        COLORKEYSRANge            COLORKEYSREVerse          COLORALLOWMULTIPLE ///
+        COLOROTHERLABel(string)   CLEGend(string asis)      PLEGend(string asis) ///
+        PCYCle(string)            BWIdth(string)            DEGree(string) ///
+        PSTYle(string asis)       CMISSing(string asis)     RECAST(string) ///
+        Connect(string asis)      CMISSINGS(string asis)    RECASTAs(string) ///
+        TYpe(string)              BIN(string)               BINS(string) ///
+        Width(string)             START(string)             GAP(string) ///
+        BAROFFset(string)         AREA(string)              BOUNDARY ///
+        DROPlines(string)         noDROPBase                DISCrete ///
+        STDP                      STDF                      STDR ///
+        MEan                      NOWeight                  ATObs ///
+        ESTopts(string asis)      PREDopts(string asis)     ESTCmd(string asis) ///
+        FITPlot(string)           CIPlot(string)            SMOOTHPlot(string) ///
+        noFIT                     Adjust                    LOgit ///
         PERCENT                   FREQuency                 DENsity ///
         FRACtion                  Kernel(string)            N(string) ///
         LEvel(string)             BAnds(string)             AT(string asis) ///
         CIOPTS(string asis)       LINEOPTS(string asis)     FITOPTS(string asis) ///
         COLor(string asis)        MLWidth(string asis)      MSTyle(string asis) ///
         LStyle(string asis)       MLStyle(string asis)      MLPattern(string asis) ///
-        ASTyle(string asis) ALstyle(string asis) BSTyle(string asis) BLstyle(string asis) CLStyle(string asis) P(string) ///
+        ASTyle(string asis)       ALstyle(string asis)      BSTyle(string asis) ///
+        BLstyle(string asis)      CLStyle(string asis)      P(string) ///
         DSTyle(string asis)       DLstyle(string asis)      BMLinestyle(string asis) ///
-        DOTEXtend(string) NDOTs(string) Dsymbol(string asis) DColor(string asis) ///
-        DFColor(string asis) DSIze(string asis) DLColor(string asis) ///
-        DLWidth(string asis) DLAlign(string asis) ///
+        DOTEXtend(string)         NDOTs(string)             Dsymbol(string asis) ///
+        DColor(string asis)       DFColor(string asis)      DSIze(string asis) ///
+        DLColor(string asis)      DLWidth(string asis)      DLAlign(string asis) ///
         BLABEL(string)            HORizontal                VERTical ///
         SORT                      RAnge(string asis)        COLORLIst(string asis) ///
         SORT1(string)             CLColor(string asis)      CLPattern(string asis) ///
         CLWidth(string asis)      MLABANGle(string asis)    MLABFormat(string asis) ///
-        MLABTextstyle(string asis) MLABVposition(string)    XOVERHANGs ///
-        YOVERHANGs ///
-        XVARFormat(string)        YVARFormat(string) ///
+        MLABTextstyle(string asis)  MLABVposition(string)     XOVERHANGs ///
+        YOVERHANGs                XVARFormat(string)        YVARFormat(string) ///
         JITTERSEED(string)        TItle(string asis)        SUBtitle(string asis) ///
         NOTE(string asis)         CAPtion(string asis)      NAME(string) ///
         SAVing(string)            XTitle(string asis)       YTitle(string asis) ///
@@ -1333,32 +1330,28 @@ program define _dash_parse_plot_opts, sclass
         FILTer(string asis)       YTITLE2(string asis)      XTITLE2(string asis) ///
         YLABEL2(string asis)      XLABEL2(string asis)      YSCALE2(string asis) ///
         xmlabel2(string asis)     ymlabel2(string asis)     xmtick2(string asis) ///
-        ymtick2(string asis) ///
-        XSCALE2(string asis)      XSIZe(string)             YSIZe(string) ///
-        FXSIZe(string)            FYSIZe(string)            SCALE(string) ///
-        TEXT(string asis)         XTICk(string asis)        YTICk(string asis) ///
-        HOVer(string)             TTEXT(string asis) ///
+        ymtick2(string asis)      XSCALE2(string asis)      XSIZe(string) ///
+        YSIZe(string)             FXSIZe(string)            FYSIZe(string) ///
+        SCALE(string)             TEXT(string asis)         XTICk(string asis) ///
+        YTICk(string asis)        HOVer(string)             TTEXT(string asis) ///
         XMTick(string asis)       YMTick(string asis)       XMLabel(string asis) ///
         YMLabel(string asis)      T1title(string asis)      T2title(string asis) ///
         B1title(string asis)      B2title(string asis)      L1title(string asis) ///
         L2title(string asis)      R1title(string asis)      R2title(string asis) ///
         TITLE2(string)            SUBTITLE2(string)         NODRAW ///
-        PLAY(string)              REPLACE ///
-        BW(string)               MLG(string)               CV(string) ///
-        COLV(string)              PBGC(string)              XLA2(string asis) ///
-        XSC2(string asis)         XTI2(string asis)         YLA2(string asis) ///
-        YSC2(string asis)         YTI2(string asis) ///
-        ytick2(string asis)       xtick2(string asis)       yline2(string asis) ///
-        xline2(string asis) ///
-        ZLabel(string asis)       ZTitle(string asis)       ZSCale(string asis) ///
-        ZTICk(string asis)        ZMLabel(string asis)      ZMTick(string asis) ///
-        TLabel(string asis)       TTICk(string asis)        TMLabel(string asis) ///
-        TMTick(string asis)       TSCale(string asis)       TTitle(string asis) ///
-        TLIne(string asis) ///
+        PLAY(string)              REPLACE                   BW(string) ///
+        MLG(string)               CV(string)                COLV(string) ///
+        PBGC(string)              XLA2(string asis)         XSC2(string asis) ///
+        XTI2(string asis)         YLA2(string asis)         YSC2(string asis) ///
+        YTI2(string asis)         ytick2(string asis)       xtick2(string asis) ///
+        yline2(string asis)       xline2(string asis)       ZLabel(string asis) ///
+        ZTitle(string asis)       ZSCale(string asis)       ZTICk(string asis) ///
+        ZMLabel(string asis)      ZMTick(string asis)       TLabel(string asis) ///
+        TTICk(string asis)        TMLabel(string asis)      TMTick(string asis) ///
+        TSCale(string asis)       TTitle(string asis)       TLIne(string asis) ///
         TLABEL2(string asis)      TTICK2(string asis)       TLINE2(string asis) ///
-        TSCALE2(string asis)      TTITLE2(string asis) ///
-        MANGle(string) BARBSize(string) HEADlabel ///
-        MWidth ///
+        TSCALE2(string asis)      TTITLE2(string asis)      MANGle(string) ///
+        BARBSize(string)          HEADlabel                 MWidth ///
         * ///
     ]
     // The style options of _dash_stylelist_keys() are string asis so a
@@ -1481,19 +1474,21 @@ program define _dash_parse_plot_opts, sclass
     _dash_ppo_pending
     mata: _dash_stg_get("_dash_pending _dash_unknown options")
 
-    local _sr_3 mcolor msymbol msize
+    local _sr_3 ///
+        mcolor msymbol msize
     mata: _dash_sret_copy(st_local("_sr_3"), "")
     // WP-31 C1: the arrowhead's half-angle, barb depth and label place,
     // drawn on pcarrow, pcbarrow and pcarrowi (_dash_fold_typed names them
     // on every other type).
-    local _sr_4 mangle barbsize headlabel mwidth msangle mfcolor mlcolor mlabel mlabcolor ///
-        mlabsize mlabposition mlabgap mlabwidth mlalign malpha marker lcolor ///
-        lwidth lpattern lalpha fcolor fintensity falpha acolor alcolor alwidth ///
-        alpattern barwidth base blcolor bfcolor jitter jseed yaxis xaxis colorvar ///
-        colpalette colordiscrete coloruseplegend colornlevels colorcuts ///
-        colormissing colorlevels colorvarminmax colorstart colorend colorrule ///
-        colorfillonly colorkeysrange colorkeysreverse colorallowmultiple ///
-        colorotherlabel bwidth bw degree pstyle cmissing
+    local _sr_4 ///
+        mangle barbsize headlabel mwidth msangle mfcolor mlcolor mlabel mlabcolor ///
+        mlabsize mlabposition mlabgap mlabwidth mlalign malpha marker lcolor lwidth ///
+        lpattern lalpha fcolor fintensity falpha acolor alcolor alwidth alpattern ///
+        barwidth base blcolor bfcolor jitter jseed yaxis xaxis colorvar colpalette ///
+        colordiscrete coloruseplegend colornlevels colorcuts colormissing ///
+        colorlevels colorvarminmax colorstart colorend colorrule colorfillonly ///
+        colorkeysrange colorkeysreverse colorallowmultiple colorotherlabel bwidth bw ///
+        degree pstyle cmissing
     mata: _dash_sret_copy(st_local("_sr_4"), "")
     // recast() and recastas() are one option to twoway: the rightmost
     // wins; type() is their synonym, read by _dash_recast_opt (P1.8b).
@@ -1502,45 +1497,54 @@ program define _dash_parse_plot_opts, sclass
         if `: length local recast' mata: st_local("_rca_last", strofreal(max((strrpos(st_local("0"), "recasta("), strrpos(st_local("0"), "recastas("))) > strrpos(st_local("0"), "recast(")))
         if `_rca_last' local recast : copy local recastas
     }
-    local _sr_5 recast type connect bin width start
+    local _sr_5 ///
+        recast type connect bin width start
     mata: _dash_sret_copy(st_local("_sr_5"), "")
     // WP-31 C5: histogram gap() and baroffset(), bar baroffset(),
     // kdensity area() and boundary, function droplines(), area
     // nodropbase (syntax's noDROPBase: local dropbase holds "nodropbase").
     // WP-31 B4b: contour's and contourline's options (zyx2view_parse).
-    local _sr_6 ccuts levels minmax crule scolor ecolor ccolors clabels format interp ///
+    local _sr_6 ///
+        ccuts levels minmax crule scolor ecolor ccolors clabels format interp ///
         clwidths clpatterns reversekey outlines colorlines
     mata: _dash_sret_copy(st_local("_sr_6"), "")
     sreturn local _le_typed        : copy local _dash_le_typed
-    local _sr_7 gap baroffset area boundary droplines
+    local _sr_7 ///
+        gap baroffset area boundary droplines
     mata: _dash_sret_copy(st_local("_sr_7"), "")
     sreturn local nodropbase       : copy local dropbase
-    local _sr_8 percent frequency density fraction kernel n level bands at ciopts lineopts ///
+    local _sr_8 ///
+        percent frequency density fraction kernel n level bands at ciopts lineopts ///
         fitopts color mlwidth mstyle lstyle mlstyle
     mata: _dash_sret_copy(st_local("_sr_8"), "")
     // WP-30 P1.14a: the named styles twoway reads (p1-p15 drawn), and p(),
     // twoway's whole-plot style.
-    local _sr_9 astyle alstyle bstyle blstyle
+    local _sr_9 ///
+        astyle alstyle bstyle blstyle
     mata: _dash_sret_copy(st_local("_sr_9"), "")
     // WP-30 P1.14b: kept and named, not drawn (P2.9, P2.8).
-    local _sr_10 dstyle dlstyle bmlinestyle dotextend ndots dsymbol dcolor dfcolor dsize ///
-        dlcolor dlwidth dlalign clstyle p mlpattern blabel horizontal vertical ///
-        sort sort1 range colorlist jitterseed
+    local _sr_10 ///
+        dstyle dlstyle bmlinestyle dotextend ndots dsymbol dcolor dfcolor dsize ///
+        dlcolor dlwidth dlalign clstyle p mlpattern blabel horizontal vertical sort ///
+        sort1 range colorlist jitterseed
     mata: _dash_sret_copy(st_local("_sr_10"), "")
     // WP-22: the honoured F3 options.  The connecting-line triple is kept
     // or dropped by plot type in _dash_fold_cl, once the type is known.
-    local _sr_11 clcolor clpattern clwidth mlabangle mlabformat
+    local _sr_11 ///
+        clcolor clpattern clwidth mlabangle mlabformat
     mata: _dash_sret_copy(st_local("_sr_11"), "")
     // WP-30 P1.24: one variable of clock positions, read row by row
     // (_dash_fold_mlabv checks it as twoway does).
     sreturn local mlabvposition    : copy local mlabvposition
     // WP-30 P1.24: a text box style per y, a style list (S11).
-    local _sr_12 mlabtextstyle xvarformat yvarlabel mlabprefix mlabsuffix lalign mlabstyle ///
+    local _sr_12 ///
+        mlabtextstyle xvarformat yvarlabel mlabprefix mlabsuffix lalign mlabstyle ///
         subchar
     mata: _dash_sret_copy(st_local("_sr_12"), "")
     // WP-37 stat:PT-12: lfit's and lfitci's transformed x, for twoway's
     // generator (_dash_process_segment's fit route).
-    local _sr_13 xlog xtransform xvarlabel yvarformat
+    local _sr_13 ///
+        xlog xtransform xvarlabel yvarformat
     mata: _dash_sret_copy(st_local("_sr_13"), "")
     // The seven statistical sub-options (WP-18): declared with twoway's own
     // minimum abbreviations (twoway_histogram_parse.class DISCrete;
@@ -1550,14 +1554,16 @@ program define _dash_parse_plot_opts, sclass
     // declares Msymbol(), and test_abbreviations.py refuses a prefix two
     // options could claim.  Which type each belongs to is enforced by the
     // flag rules in _dash_option_rules, not here.
-    local _sr_14 discrete stdp stdf stdr mean noweight adjust logit
+    local _sr_14 ///
+        discrete stdp stdf stdr mean noweight adjust logit
     mata: _dash_sret_copy(st_local("_sr_14"), "")
     // WP-31 C4: twoway's fit options (twoway_lfit_parse.class ATObs
     // ESTopts() PREDopts(); twoway_fpfit_parse.class ESTCmd();
     // twoway_lfitci_parse.class FITPlot() CIPlot() noFIT;
     // twoway_lpolyci_parse.class SMOOTHPlot()), each with twoway's
     // minimum.  Which type takes each is _dash_fit_opts_check's.
-    local _sr_15 atobs estopts predopts estcmd fitplot ciplot smoothplot
+    local _sr_15 ///
+        atobs estopts predopts estcmd fitplot ciplot smoothplot
     mata: _dash_sret_copy(st_local("_sr_15"), "")
     sreturn local nofit            : copy local fit
     /* ---- graph-level (returned separately so _dash_plot can accumulate them) ---- */
@@ -4409,26 +4415,65 @@ program define _dash_option_rules
     version 19
     // Plot rules: validated once per segment, after _dash_fold_bw, from s().
     local plot ///
-        msize=style  mlabsize=style  mlabgap=style ///
-        lwidth=style,0,10000,u@area|bar|connected|contour|dropline|fpfit|fpfitci|function|histogram|kdensity|lfit|lfitci|line|lowess|lpoly|lpolyci|mband|mspline|pcarrow|pcarrowi|pcbarrow|pccapsym|pci|pcscatter|pcspike|qfit|qfitci|rarea|rbar|rcap|rcapsym|rconnected|rline|rpcap|rpspike|rspike|spike|tsline|tsrline  lwidth=style ///
-        mlwidth=style,0,10000,u@connected|contour|dot|dropline|pcarrow|pcarrowi|pcbarrow|pccapsym|pcscatter|rcapsym|rconnected|rpcap|rpspike|rscatter|scatter|scatteri  mlwidth=style ///
-        msangle=style,-360,360@connected|contour|dot|dropline|pcarrow|pcarrowi|pcbarrow|pccapsym|pcscatter|rcapsym|rconnected|rpcap|rpspike|rscatter|scatter|scatteri  msangle=style ///
-        mlabposition=style  fintensity=style ///
-        jitter=style  jitterseed=style ///
-        yaxis=axes,1,9  xaxis=axes,1,9 ///
-        base=num  barwidth=num  level=num@lfitci|qfitci|fpfitci ///
-        degree=int,0  bwidth=num@lowess  bwidth=num,0@kdensity  bwidth=pos ///
+        msize=style ///
+        mlabsize=style ///
+        mlabgap=style ///
+        lwidth=style,0,10000,u@area|bar|connected|contour|dropline|fpfit|fpfitci|function|histogram|kdensity|lfit|lfitci|line|lowess|lpoly|lpolyci|mband|mspline|pcarrow|pcarrowi|pcbarrow|pccapsym|pci|pcscatter|pcspike|qfit|qfitci|rarea|rbar|rcap|rcapsym|rconnected|rline|rpcap|rpspike|rspike|spike|tsline|tsrline ///
+        lwidth=style ///
+        mlwidth=style,0,10000,u@connected|contour|dot|dropline|pcarrow|pcarrowi|pcbarrow|pccapsym|pcscatter|rcapsym|rconnected|rpcap|rpspike|rscatter|scatter|scatteri ///
+        mlwidth=style ///
+        msangle=style,-360,360@connected|contour|dot|dropline|pcarrow|pcarrowi|pcbarrow|pccapsym|pcscatter|rcapsym|rconnected|rpcap|rpspike|rscatter|scatter|scatteri ///
+        msangle=style ///
+        mlabposition=style ///
+        fintensity=style ///
+        jitter=style ///
+        jitterseed=style ///
+        yaxis=axes,1,9 ///
+        xaxis=axes,1,9 ///
+        base=num ///
+        barwidth=num ///
+        level=num@lfitci|qfitci|fpfitci ///
+        degree=int,0 ///
+        bwidth=num@lowess ///
+        bwidth=num,0@kdensity ///
+        bwidth=pos ///
         kernel=enum,epanechnikov|epan2|biweight|cosine|gaussian|parzen|rectangle|triangle ///
-        n=int,1,300@mspline  n=int@lfit|qfit|lfitci|qfitci  n=int@fpfitci  n=int,,10000@mband  n=int,1,10000  bin=int,1,1000  width=pos  start=num  bands=int,1,200 ///
-        gap=num  baroffset=num  area=num  droplines=numlist,1 ///
+        n=int,1,300@mspline ///
+        n=int@lfit|qfit|lfitci|qfitci ///
+        n=int@fpfitci ///
+        n=int,,10000@mband ///
+        n=int,1,10000 ///
+        bin=int,1,1000 ///
+        width=pos ///
+        start=num ///
+        bands=int,1,200 ///
+        gap=num ///
+        baroffset=num ///
+        area=num ///
+        droplines=numlist,1 ///
         level=num,10,99.99@lpolyci ///
         colorlevels=int ///
-        colorcuts=numlist,1  colorvar=var  mlabel=var ///
-        range=range,2,2,m@lfit|qfit|lfitci|qfitci  range=range,2,2 ///
-        clwidth=style@scatter  clwidth=style,0,10000,u ///
+        colorcuts=numlist,1 ///
+        colorvar=var ///
+        mlabel=var ///
+        range=range,2,2,m@lfit|qfit|lfitci|qfitci ///
+        range=range,2,2 ///
+        clwidth=style@scatter ///
+        clwidth=style,0,10000,u ///
         alwidth=style,0,10000,u@lfitci|qfitci|lpolyci|fpfitci|area|bar|spike|dropline|histogram|rarea|rbar|rspike|rcap|rcapsym|rline|rconnected|tsrline|pcspike|pcarrow|pcbarrow|pcscatter|pccapsym|pci ///
         mlabangle=style,-360,360@scatter|connected|bar|dot|dropline|rcapsym|rconnected|rscatter|pcscatter|pccapsym|scatteri ///
-        mcolor=colour mfcolor=colour mlcolor=colour mlabcolor=colour lcolor=colour fcolor=colour color=colour acolor=colour alcolor=colour bfcolor=colour blcolor=colour clcolor=colour
+        mcolor=colour ///
+        mfcolor=colour ///
+        mlcolor=colour ///
+        mlabcolor=colour ///
+        lcolor=colour ///
+        fcolor=colour ///
+        color=colour ///
+        acolor=colour ///
+        alcolor=colour ///
+        bfcolor=colour ///
+        blcolor=colour ///
+        clcolor=colour
     // alwidth(), the outline of a ci fit's band, has them too: measured
     // 24sep2026, `twoway lfitci mpg weight, alwidth(-1)' and alwidth(20000)
     // are "gm_linewidth must be between 0.000 and 1.0e+04", r(198), and
@@ -4490,14 +4535,31 @@ program define _dash_option_rules
     // the immediate route, on a registered graph and inside a segment
     // alike, by the same rule `dash build' and `dash serve' apply.
     local graph ///
-        xsize=graphsize,1,100  ysize=graphsize,1,100  aspectratio=num,0  hover=varlist  by=byvarlist ///
-        scale=mult  fxsize=optnum  fysize=optnum ///
+        xsize=graphsize,1,100 ///
+        ysize=graphsize,1,100 ///
+        aspectratio=num,0 ///
+        hover=varlist ///
+        by=byvarlist ///
+        scale=mult ///
+        fxsize=optnum ///
+        fysize=optnum ///
         scheme=scheme ///
-        xlabel=axislist  ylabel=axislist  xlabel2=axislist  ylabel2=axislist ///
-        xtick=axislist  ytick=axislist  xtick2=axislist  ytick2=axislist ///
-        xmtick=axislist  ymtick=axislist ///
-        xmlabel=axislist  ymlabel=axislist ///
-        xmtick2=axislist  ymtick2=axislist  xmlabel2=axislist  ymlabel2=axislist ///
+        xlabel=axislist ///
+        ylabel=axislist ///
+        xlabel2=axislist ///
+        ylabel2=axislist ///
+        xtick=axislist ///
+        ytick=axislist ///
+        xtick2=axislist ///
+        ytick2=axislist ///
+        xmtick=axislist ///
+        ymtick=axislist ///
+        xmlabel=axislist ///
+        ymlabel=axislist ///
+        xmtick2=axislist ///
+        ymtick2=axislist ///
+        xmlabel2=axislist ///
+        ymlabel2=axislist ///
         zlabel=keyformat
     // Flag applicability (WP-18): flag[|flag...]@type[|type...].  A flag
     // written on a type outside its list is refused as twoway refuses it,
@@ -4513,7 +4575,8 @@ program define _dash_option_rules
     // twoway refuses each elsewhere, r(198) "option frequency not
     // allowed" (WP-35 stat:PT-2; stat_refusal_truth.json flag.*).
     local flags ///
-        discrete@histogram  density|fraction|frequency|percent@histogram ///
+        discrete@histogram ///
+        density|fraction|frequency|percent@histogram ///
         stdp|stdf|stdr@lfitci|qfitci|fpfitci ///
         mean|noweight|adjust|logit@lowess
     // Value lists (WP-30 P1.1b): plot rules twoway reads one element per
@@ -6564,38 +6627,30 @@ program define _dash_plot_opts_to_json, rclass
     // Only the keys whose s() is set are walked, in the list's order: an
     // unset one gives an empty value on every branch below and writes
     // nothing (11nov2026: walking all of them was about 5 ms a record).
-    local _oj_all mcolor msymbol msize msangle mfcolor mlcolor mlabel mlabcolor ///
-                   mlabsize mlabposition mlabgap mlabwidth mlalign malpha marker lcolor ///
-                   lwidth lpattern lalpha fcolor fintensity falpha barwidth base mwidth ///
-                   blcolor bfcolor jitter jseed yaxis xaxis colorvar colpalette ///
-                   colordiscrete coloruseplegend colornlevels colorcuts colormissing ///
-                   colorlevels colorvarminmax ///
-                   colorstart colorend colorrule colorfillonly colorkeysrange ///
-                   colorkeysreverse colorallowmultiple colorotherlabel ///
-                   bwidth degree pstyle cmissing recast connect bin width start ///
-                   percent frequency density fraction kernel n level bands at ciopts ///
-                   lineopts fitopts color mlwidth mstyle lstyle mlstyle ///
-                   clstyle astyle alstyle bstyle blstyle dstyle dlstyle bmlinestyle p mlpattern ///
-                   dotextend ndots dsymbol dcolor dfcolor dsize dlcolor dlwidth dlalign ///
-                   blabel horizontal vertical sort range range_var range_panels typesfx recast_hi colorlist jitterseed ///
-                   discrete stdp stdf stdr mean noweight adjust logit ///
-                   clcolor clpattern clwidth mlabangle mlabformat ///
-                   clcolor_unread clpattern_unread clwidth_unread clstyle_unread ///
-                   mlabvposition mlabtextstyle ///
-                   mangle barbsize headlabel ///
-                   xvarformat yvarformat yvarlabel xvarlabel ///
-                   mlabprefix mlabsuffix lalign mlabstyle ///
-                   acolor alcolor alwidth alpattern ///
-                   pwidth lpvar ///
-                   atobs estopts predopts estcmd fitplot ciplot smoothplot nofit ///
-                   gap baroffset area boundary droplines nodropbase ///
-                   ccuts levels minmax crule scolor ecolor ccolors clabels ///
-                   format interp clwidths clpatterns reversekey colorlines ///
-                   outlines ///
-                   bmsymbol bmcolor bmsize bmlcolor bmlwidth bmlalign bmlpattern ///
-                   mlabalignment mlabjustification zvarlabel ///
-                   bartype numkeys omit omit_n noback below ///
-                   weight wexp
+    local _oj_all ///
+        mcolor msymbol msize msangle mfcolor mlcolor mlabel mlabcolor mlabsize ///
+        mlabposition mlabgap mlabwidth mlalign malpha marker lcolor lwidth lpattern ///
+        lalpha fcolor fintensity falpha barwidth base mwidth blcolor bfcolor jitter ///
+        jseed yaxis xaxis colorvar colpalette colordiscrete coloruseplegend ///
+        colornlevels colorcuts colormissing colorlevels colorvarminmax colorstart ///
+        colorend colorrule colorfillonly colorkeysrange colorkeysreverse ///
+        colorallowmultiple colorotherlabel bwidth degree pstyle cmissing recast ///
+        connect bin width start percent frequency density fraction kernel n level ///
+        bands at ciopts lineopts fitopts color mlwidth mstyle lstyle mlstyle clstyle ///
+        astyle alstyle bstyle blstyle dstyle dlstyle bmlinestyle p mlpattern ///
+        dotextend ndots dsymbol dcolor dfcolor dsize dlcolor dlwidth dlalign blabel ///
+        horizontal vertical sort range range_var range_panels typesfx recast_hi ///
+        colorlist jitterseed discrete stdp stdf stdr mean noweight adjust logit ///
+        clcolor clpattern clwidth mlabangle mlabformat clcolor_unread ///
+        clpattern_unread clwidth_unread clstyle_unread mlabvposition mlabtextstyle ///
+        mangle barbsize headlabel xvarformat yvarformat yvarlabel xvarlabel ///
+        mlabprefix mlabsuffix lalign mlabstyle acolor alcolor alwidth alpattern ///
+        pwidth lpvar atobs estopts predopts estcmd fitplot ciplot smoothplot nofit ///
+        gap baroffset area boundary droplines nodropbase ccuts levels minmax crule ///
+        scolor ecolor ccolors clabels format interp clwidths clpatterns reversekey ///
+        colorlines outlines bmsymbol bmcolor bmsize bmlcolor bmlwidth bmlalign ///
+        bmlpattern mlabalignment mlabjustification zvarlabel bartype numkeys omit ///
+        omit_n noback below weight wexp
     mata: st_local("_oj_set", _dash_sset_keys(st_local("_oj_all")))
     foreach key of local _oj_set {
         // Read by value and measured, never copied or compared in quotes: a
@@ -6669,19 +6724,19 @@ end
 // ================================================================
 program define _dash_plottype_families
     version 19
-    c_local _pt_univar  "histogram kdensity"
-    c_local _pt_range   "rarea rbar rspike rcap rline rconnected rcapsym rscatter tsrline"
-    c_local _pt_pc      "pcspike pcarrow pcbarrow pcscatter pccapsym"
-    c_local _pt_rangept "rpcap rpspike"
-    c_local _pt_contour "contour contourline"
-    c_local _pt_literal "scatteri pci pcarrowi function"
-    c_local _pt_imm     "scatteri pci pcarrowi"
-    c_local _pt_ts      "tsline tsrline"
     // The fits and smoothers: one y and one x, as twoway takes them.
     // twoway names the variables when it refuses more for all but the
     // three in _pt_onefit_bare (test_parser.cscript P1A-79).
-    c_local _pt_onefit  "lfit qfit lfitci qfitci fpfit fpfitci mspline mband lowess lpoly lpolyci"
+    c_local _pt_onefit "lfit qfit lfitci qfitci fpfit fpfitci mspline mband lowess lpoly lpolyci"
     c_local _pt_onefit_bare "lowess lpoly lpolyci"
+    c_local _pt_univar "histogram kdensity"
+    c_local _pt_range "rarea rbar rspike rcap rline rconnected rcapsym rscatter tsrline"
+    c_local _pt_pc "pcspike pcarrow pcbarrow pcscatter pccapsym"
+    c_local _pt_literal "scatteri pci pcarrowi function"
+    c_local _pt_imm "scatteri pci pcarrowi"
+    c_local _pt_ts "tsline tsrline"
+    c_local _pt_rangept "rpcap rpspike"
+    c_local _pt_contour "contour contourline"
 end
 
 // ================================================================
@@ -7018,15 +7073,15 @@ end
 program define _dash_gk_list
     version 19
     c_local _gk_all ///
-        title subtitle note caption name saving xtitle ytitle xlabel ylabel xline yline ///
-        legend clegend plegend pcycle by xscale yscale aspectratio scheme plotregion ///
-        graphregion bgcolor plotbgcolor link filter ytitle2 xtitle2 ylabel2 xlabel2 xmlabel2 ///
-        ymlabel2 xmtick2 ymtick2 yscale2 xscale2 ytick2 xtick2 yline2 xline2 xsize ysize ///
-        fxsize fysize scale text ttext hover xtick ytick xmtick ymtick xmlabel ymlabel ///
-        tlabel ttick tmlabel tmtick tscale ttitle tline tlabel2 ttick2 tline2 tscale2 ///
-        ttitle2 t1title t2title b1title b2title l1title l2title r1title r2title zlabel ///
-        ztitle zscale ztick zmlabel zmtick aspectplacement xoverhangs yoverhangs nodraw play ///
-        replace table
+        title subtitle note caption name saving xtitle ytitle xlabel ylabel xline ///
+        yline legend clegend plegend pcycle by xscale yscale aspectratio scheme ///
+        plotregion graphregion bgcolor plotbgcolor link filter ytitle2 xtitle2 ///
+        ylabel2 xlabel2 xmlabel2 ymlabel2 xmtick2 ymtick2 yscale2 xscale2 ytick2 ///
+        xtick2 yline2 xline2 xsize ysize fxsize fysize scale text ttext hover xtick ///
+        ytick xmtick ymtick xmlabel ymlabel tlabel ttick tmlabel tmtick tscale ///
+        ttitle tline tlabel2 ttick2 tline2 tscale2 ttitle2 t1title t2title b1title ///
+        b2title l1title l2title r1title r2title zlabel ztitle zscale ztick zmlabel ///
+        zmtick aspectplacement xoverhangs yoverhangs nodraw play replace table
 end
 
 // ================================================================

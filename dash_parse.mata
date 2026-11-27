@@ -4139,8 +4139,8 @@ string scalar _dash_expand_plottype_str(string scalar name) {
     // weight' and `twoway fn y=x' are rc 0, and dash refused both, r(198),
     // where dash.sthlp says a plot type is "abbreviated as twoway allows"
     // (test_help_claims_1.cscript HC1-07).
-    if (name == "mbands") return("mband")
     if (name == "fn") return("function")
+    if (name == "mbands") return("mband")
 
     // A name is the one row whose full name it begins and whose minimum it
     // reaches: no name reaches two rows, so the first it reaches is the
@@ -8872,9 +8872,9 @@ string scalar _dash_stylelist_keys()
            "mlabcolor mlabsize mlabposition mlabgap mlabangle mlabformat " +
            "lcolor lwidth lpattern clcolor clpattern clwidth color fcolor " +
            "fintensity bfcolor blcolor acolor alcolor alwidth alpattern " +
-           "mlabel jitter base barwidth " +
-           "pstyle lstyle clstyle mstyle mlstyle astyle alstyle bstyle blstyle " +
-           "dstyle dlstyle bmlinestyle mlabtextstyle connect cmissing")
+           "mlabel jitter base barwidth pstyle lstyle clstyle mstyle mlstyle " +
+           "astyle alstyle bstyle blstyle dstyle dlstyle bmlinestyle " +
+           "mlabtextstyle connect cmissing")
 }
 
 // _dash_sset_keys(keys [, pre]) -- the words of keys whose s(<pre><word>)
@@ -11125,23 +11125,54 @@ string scalar _dash_p_key(string scalar tok)
     nm = _dash_rep_optname(tok)
     L  = strlen(nm)
     if (!L) return("")
-    t = ("mcolor", "mc" \ "msymbol", "m" \ "msize", "msi" \
-         "msangle", "msa" \ "mfcolor", "mfc" \ "mlcolor", "mlc" \
-         "mlwidth", "mlw" \ "mlpattern", "mlp" \ "mlabcolor", "mlabc" \
-         "mlabsize", "mlabs" \ "mlabposition", "mlabp" \
-         "mlabgap", "mlabg" \ "mlabangle", "mlabang" \
-         "mlabformat", "mlabf" \ "lcolor", "lc" \ "lwidth", "lw" \
-         "lpattern", "lp" \ "clcolor", "clc" \ "clpattern", "clp" \
-         "clwidth", "clw" \ "color", "col" \ "fcolor", "fc" \
-         "fintensity", "fi" \ "bfcolor", "bfc" \ "blcolor", "blc" \
-         "acolor", "ac" \ "alcolor", "alc" \ "alwidth", "alw" \
-         "alpattern", "alp" \ "mlabel", "ml" \ "jitter", "jitter" \
-         "base", "base" \ "barwidth", "barw" \ "pstyle", "psty" \
-         "lstyle", "ls" \ "clstyle", "cls" \ "mstyle", "mst" \
-         "mlstyle", "mls" \ "astyle", "ast" \ "alstyle", "al" \
-         "bstyle", "bst" \ "blstyle", "bl" \ "dstyle", "dst" \
-         "dlstyle", "dl" \ "bmlinestyle", "bml" \
-         "mlabtextstyle", "mlabt" \ "connect", "c" \ "cmissing", "cmiss")
+    t = ("mcolor", "mc" \
+         "msymbol", "m" \
+         "msize", "msi" \
+         "msangle", "msa" \
+         "mfcolor", "mfc" \
+         "mlcolor", "mlc" \
+         "mlwidth", "mlw" \
+         "mlpattern", "mlp" \
+         "mlabcolor", "mlabc" \
+         "mlabsize", "mlabs" \
+         "mlabposition", "mlabp" \
+         "mlabgap", "mlabg" \
+         "mlabangle", "mlabang" \
+         "mlabformat", "mlabf" \
+         "lcolor", "lc" \
+         "lwidth", "lw" \
+         "lpattern", "lp" \
+         "clcolor", "clc" \
+         "clpattern", "clp" \
+         "clwidth", "clw" \
+         "color", "col" \
+         "fcolor", "fc" \
+         "fintensity", "fi" \
+         "bfcolor", "bfc" \
+         "blcolor", "blc" \
+         "acolor", "ac" \
+         "alcolor", "alc" \
+         "alwidth", "alw" \
+         "alpattern", "alp" \
+         "mlabel", "ml" \
+         "jitter", "jitter" \
+         "base", "base" \
+         "barwidth", "barw" \
+         "pstyle", "psty" \
+         "lstyle", "ls" \
+         "clstyle", "cls" \
+         "mstyle", "mst" \
+         "mlstyle", "mls" \
+         "astyle", "ast" \
+         "alstyle", "al" \
+         "bstyle", "bst" \
+         "blstyle", "bl" \
+         "dstyle", "dst" \
+         "dlstyle", "dl" \
+         "bmlinestyle", "bml" \
+         "mlabtextstyle", "mlabt" \
+         "connect", "c" \
+         "cmissing", "cmiss")
     for (r = 1; r <= rows(t); r++) {
         if (L >= strlen(t[r, 2]) & L <= strlen(t[r, 1]) &
             substr(t[r, 1], 1, L) == nm) return(t[r, 1])
@@ -13437,165 +13468,165 @@ string matrix _dash_so_rows(string scalar fam)
 
     t = J(0, 6, "")
     if (fam == "legend") {
-        t = t \ ("position", "pos", "1", "a", "1", "" \
-                  "ring", "ring", "1", "a", "1", "" \
-                  "style", "sty", "1", "a", "1", "" \
-                  "order", "order", "1", "a", "1", "" \
-                  "showindex", "showindex", "1", "w", "1", "" \
-                  "nospan", "nospan", "1", "w", "1", "")
-        t = t \ ("span", "span", "1", "w", "1", "" \
-                  "region", "reg", "2", "r", "1", "" \
-                  "nodrawview", "nodrawv", "3", "w", "1", "" \
-                  "drawview", "drawv", "3", "w", "1", "" \
-                  "all", "all", "3", "w", "1", "" \
-                  "styleonly", "styleonly", "3", "w", "1", "")
-        t = t \ ("holes", "hol", "3", "a", "1", "NL" \
-                  "textwidth", "textw", "3", "a", "1", "" \
-                  "xoffset", "xoffset", "3", "a", "1", "R" \
-                  "yoffset", "yoffset", "3", "a", "1", "R" \
-                  "style", "sty", "3", "a", "1", "" \
-                  "rows", "r", "3", "a", "1", "N1")
-        t = t \ ("nocolfirst", "nocolf", "3", "w", "1", "" \
-                  "colfirst", "colf", "3", "w", "1", "" \
-                  "cols", "c", "3", "a", "1", "N1" \
-                  "notextfirst", "notextf", "3", "w", "1", "" \
-                  "textfirst", "textf", "3", "w", "1", "" \
-                  "nostacked", "nostac", "3", "w", "1", "")
-        t = t \ ("stacked", "stac", "3", "w", "1", "" \
-                  "rowgap", "rowg", "3", "a", "1", "" \
-                  "colgap", "colg", "3", "a", "1", "" \
-                  "keygap", "keyg", "3", "a", "1", "" \
-                  "symplacement", "symp", "3", "a", "1", "" \
-                  "symxsize", "symx", "3", "a", "1", "")
-        t = t \ ("symysize", "symy", "3", "a", "1", "" \
-                  "noforcesize", "noforces", "3", "w", "1", "" \
-                  "forcesize", "forces", "3", "w", "1", "" \
-                  "bmargin", "bm", "3", "a", "1", "" \
-                  "bplacement", "bplace", "3", "a", "1", "" \
-                  "nobexpand", "nobex", "3", "w", "1", "")
-        t = t \ ("bexpand", "bex", "3", "w", "1", "" \
-                  "width", "width", "3", "a", "1", "" \
-                  "height", "height", "3", "a", "1", "" \
-                  "nodraw", "nodraw", "3", "w", "1", "" \
-                  "draw", "draw", "3", "w", "1", "" \
-                  "on", "on", "3", "w", "1", "")
-        t = t \ ("off", "off", "3", "w", "1", "" \
-                  "tstyle", "tsty", "4", "a", "1", "" \
-                  "angle", "angle", "4", "a", "1", "" \
-                  "size", "s", "4", "a", "1", "" \
-                  "color", "c", "4", "a", "1", "" \
-                  "justification", "j", "4", "a", "1", "")
-        t = t \ ("alignment", "a", "4", "a", "1", "" \
-                  "margin", "m", "4", "a", "1", "" \
-                  "linegap", "linegap", "4", "a", "1", "" \
-                  "nobox", "nob", "4", "w", "1", "" \
-                  "box", "b", "4", "w", "1", "" \
-                  "bmargin", "bm", "4", "a", "1", "")
-        t = t \ ("placement", "place", "4", "a", "1", "" \
-                  "bfcolor", "bfc", "4", "a", "1", "" \
-                  "fcolor", "fc", "4", "a", "1", "" \
-                  "bcolor", "bc", "4", "a", "1", "" \
-                  "blstyle", "blst", "4", "a", "1", "" \
-                  "blwidth", "blw", "4", "a", "1", "")
-        t = t \ ("blcolor", "blc", "4", "a", "1", "" \
-                  "blpattern", "blp", "4", "a", "1", "" \
-                  "blalign", "bla", "4", "a", "1", "" \
-                  "lstyle", "lst", "4", "a", "1", "" \
-                  "lwidth", "lw", "4", "a", "1", "" \
-                  "lcolor", "lc", "4", "a", "1", "")
-        t = t \ ("lpattern", "lp", "4", "a", "1", "" \
-                  "lalign", "la", "4", "a", "1", "" \
-                  "orientation", "orient", "4", "a", "1", "")
         // The edge titles are not legend() options: twoway refuses
         // legend(t1title()) .. legend(b2title()), r(198) (WP-43 LT-13).
-        t = t \ ("note", "note", "5", "r", "1", "")
-        t = t \ ("caption", "cap", "5", "r", "1", "" \
-                  "subtitle", "sub", "5", "r", "1", "" \
-                  "title", "t", "5", "r", "1", "" \
-                  "label", "lab", "6", "r", "1", "" \
-                  "lastlabel", "lastlab", "7", "r", "1", "")
+        t = t \ ("position", "pos", "1", "a", "1", "" \
+                 "ring", "ring", "1", "a", "1", "" \
+                 "style", "sty", "1", "a", "1", "" \
+                 "order", "order", "1", "a", "1", "" \
+                 "showindex", "showindex", "1", "w", "1", "" \
+                 "nospan", "nospan", "1", "w", "1", "")
+        t = t \ ("span", "span", "1", "w", "1", "" \
+                 "region", "reg", "2", "r", "1", "" \
+                 "nodrawview", "nodrawv", "3", "w", "1", "" \
+                 "drawview", "drawv", "3", "w", "1", "" \
+                 "all", "all", "3", "w", "1", "" \
+                 "styleonly", "styleonly", "3", "w", "1", "")
+        t = t \ ("holes", "hol", "3", "a", "1", "NL" \
+                 "textwidth", "textw", "3", "a", "1", "" \
+                 "xoffset", "xoffset", "3", "a", "1", "R" \
+                 "yoffset", "yoffset", "3", "a", "1", "R" \
+                 "style", "sty", "3", "a", "1", "" \
+                 "rows", "r", "3", "a", "1", "N1")
+        t = t \ ("nocolfirst", "nocolf", "3", "w", "1", "" \
+                 "colfirst", "colf", "3", "w", "1", "" \
+                 "cols", "c", "3", "a", "1", "N1" \
+                 "notextfirst", "notextf", "3", "w", "1", "" \
+                 "textfirst", "textf", "3", "w", "1", "" \
+                 "nostacked", "nostac", "3", "w", "1", "")
+        t = t \ ("stacked", "stac", "3", "w", "1", "" \
+                 "rowgap", "rowg", "3", "a", "1", "" \
+                 "colgap", "colg", "3", "a", "1", "" \
+                 "keygap", "keyg", "3", "a", "1", "" \
+                 "symplacement", "symp", "3", "a", "1", "" \
+                 "symxsize", "symx", "3", "a", "1", "")
+        t = t \ ("symysize", "symy", "3", "a", "1", "" \
+                 "noforcesize", "noforces", "3", "w", "1", "" \
+                 "forcesize", "forces", "3", "w", "1", "" \
+                 "bmargin", "bm", "3", "a", "1", "" \
+                 "bplacement", "bplace", "3", "a", "1", "" \
+                 "nobexpand", "nobex", "3", "w", "1", "")
+        t = t \ ("bexpand", "bex", "3", "w", "1", "" \
+                 "width", "width", "3", "a", "1", "" \
+                 "height", "height", "3", "a", "1", "" \
+                 "nodraw", "nodraw", "3", "w", "1", "" \
+                 "draw", "draw", "3", "w", "1", "" \
+                 "on", "on", "3", "w", "1", "")
+        t = t \ ("off", "off", "3", "w", "1", "" \
+                 "tstyle", "tsty", "4", "a", "1", "" \
+                 "angle", "angle", "4", "a", "1", "" \
+                 "size", "s", "4", "a", "1", "" \
+                 "color", "c", "4", "a", "1", "" \
+                 "justification", "j", "4", "a", "1", "")
+        t = t \ ("alignment", "a", "4", "a", "1", "" \
+                 "margin", "m", "4", "a", "1", "" \
+                 "linegap", "linegap", "4", "a", "1", "" \
+                 "nobox", "nob", "4", "w", "1", "" \
+                 "box", "b", "4", "w", "1", "" \
+                 "bmargin", "bm", "4", "a", "1", "")
+        t = t \ ("placement", "place", "4", "a", "1", "" \
+                 "bfcolor", "bfc", "4", "a", "1", "" \
+                 "fcolor", "fc", "4", "a", "1", "" \
+                 "bcolor", "bc", "4", "a", "1", "" \
+                 "blstyle", "blst", "4", "a", "1", "" \
+                 "blwidth", "blw", "4", "a", "1", "")
+        t = t \ ("blcolor", "blc", "4", "a", "1", "" \
+                 "blpattern", "blp", "4", "a", "1", "" \
+                 "blalign", "bla", "4", "a", "1", "" \
+                 "lstyle", "lst", "4", "a", "1", "" \
+                 "lwidth", "lw", "4", "a", "1", "" \
+                 "lcolor", "lc", "4", "a", "1", "")
+        t = t \ ("lpattern", "lp", "4", "a", "1", "" \
+                 "lalign", "la", "4", "a", "1", "" \
+                 "orientation", "orient", "4", "a", "1", "" \
+                 "note", "note", "5", "r", "1", "" \
+                 "caption", "cap", "5", "r", "1", "" \
+                 "subtitle", "sub", "5", "r", "1", "")
+        t = t \ ("title", "t", "5", "r", "1", "" \
+                 "label", "lab", "6", "r", "1", "" \
+                 "lastlabel", "lastlab", "7", "r", "1", "")
     }
     else if (fam == "axlabel") {
         t = t \ ("add", "add", "1", "w", "1", "" \
-                  "custom", "custom", "1", "w", "1", "" \
-                  "norescale", "norescale", "1", "w", "1", "" \
-                  "noticks", "notick", "2", "w", "0", "" \
-                  "ticks", "tick", "2", "w", "0", "" \
-                  "nolabels", "nolab", "2", "w", "0", "")
+                 "custom", "custom", "1", "w", "1", "" \
+                 "norescale", "norescale", "1", "w", "1", "" \
+                 "noticks", "notick", "2", "w", "0", "" \
+                 "ticks", "tick", "2", "w", "0", "" \
+                 "nolabels", "nolab", "2", "w", "0", "")
         t = t \ ("labels", "labels", "2", "w", "0", "" \
-                  "noshowlabels", "noshowlab", "2", "w", "0", "" \
-                  "showlabels", "showlab", "2", "w", "0", "" \
-                  "novaluelabels", "noval", "2", "w", "0", "" \
-                  "valuelabels", "val", "2", "w", "0", "" \
-                  "angle", "ang", "2", "a", "0", "")
+                 "noshowlabels", "noshowlab", "2", "w", "0", "" \
+                 "showlabels", "showlab", "2", "w", "0", "" \
+                 "novaluelabels", "noval", "2", "w", "0", "" \
+                 "valuelabels", "val", "2", "w", "0", "" \
+                 "angle", "ang", "2", "a", "0", "")
         t = t \ ("alternate", "alt", "2", "w", "0", "" \
-                  "altgap", "altgap", "2", "a", "0", "" \
-                  "style", "sty", "2", "a", "0", "" \
-                  "tstyle", "tsty", "2", "a", "0", "" \
-                  "tlength", "tl", "2", "a", "0", "" \
-                  "tposition", "tp", "2", "a", "0", "")
+                 "altgap", "altgap", "2", "a", "0", "" \
+                 "style", "sty", "2", "a", "0", "" \
+                 "tstyle", "tsty", "2", "a", "0", "" \
+                 "tlength", "tl", "2", "a", "0", "" \
+                 "tposition", "tp", "2", "a", "0", "")
         t = t \ ("labgap", "labgap", "2", "a", "0", "" \
-                  "tlstyle", "tlsty", "2", "a", "0", "" \
-                  "tlwidth", "tlw", "2", "a", "0", "" \
-                  "tlcolor", "tlc", "2", "a", "0", "" \
-                  "tlpattern", "tlp", "2", "a", "0", "" \
-                  "labstyle", "labsty", "2", "a", "0", "")
+                 "tlstyle", "tlsty", "2", "a", "0", "" \
+                 "tlwidth", "tlw", "2", "a", "0", "" \
+                 "tlcolor", "tlc", "2", "a", "0", "" \
+                 "tlpattern", "tlp", "2", "a", "0", "" \
+                 "labstyle", "labsty", "2", "a", "0", "")
         t = t \ ("labsize", "labs", "2", "a", "0", "" \
-                  "labcolor", "labc", "2", "a", "0", "" \
-                  "labjustification", "labj", "2", "a", "0", "" \
-                  "labalignment", "laba", "2", "a", "0", "" \
-                  "nopgmgrid", "nopgmgrid", "2", "w", "0", "" \
-                  "pgmgrid", "pgmgrid", "2", "w", "0", "")
+                 "labcolor", "labc", "2", "a", "0", "" \
+                 "labjustification", "labj", "2", "a", "0", "" \
+                 "labalignment", "laba", "2", "a", "0", "" \
+                 "nopgmgrid", "nopgmgrid", "2", "w", "0", "" \
+                 "pgmgrid", "pgmgrid", "2", "w", "0", "")
         t = t \ ("nogrid", "nog", "2", "w", "0", "" \
-                  "grid", "g", "2", "w", "0", "" \
-                  "gstyle", "gs", "2", "a", "0", "" \
-                  "nogextend", "nogex", "2", "w", "0", "" \
-                  "gextend", "gex", "2", "w", "0", "" \
-                  "nogmin", "nogmin", "2", "w", "0", "")
+                 "grid", "g", "2", "w", "0", "" \
+                 "gstyle", "gs", "2", "a", "0", "" \
+                 "nogextend", "nogex", "2", "w", "0", "" \
+                 "gextend", "gex", "2", "w", "0", "" \
+                 "nogmin", "nogmin", "2", "w", "0", "")
         t = t \ ("gmin", "gmin", "2", "w", "0", "" \
-                  "nogmax", "nogmax", "2", "w", "0", "" \
-                  "gmax", "gmax", "2", "w", "0", "" \
-                  "glstyle", "gls", "2", "a", "0", "" \
-                  "glwidth", "glw", "2", "a", "0", "" \
-                  "glcolor", "glc", "2", "a", "0", "")
+                 "nogmax", "nogmax", "2", "w", "0", "" \
+                 "gmax", "gmax", "2", "w", "0", "" \
+                 "glstyle", "gls", "2", "a", "0", "" \
+                 "glwidth", "glw", "2", "a", "0", "" \
+                 "glcolor", "glc", "2", "a", "0", "")
         t = t \ ("glpattern", "glp", "2", "a", "0", "" \
-                  "format", "for", "2", "a", "0", "" \
-                  "axis", "ax", "2", "a", "0", "" \
-                  "labelminlen", "labelminlen", "2", "a", "0", "I" \
-                  "labelkeepleadingzero", "labelkeepleadingzero", "2", "w", "0", "" \
-                  "custom", "custom", "2", "w", "0", "")
+                 "format", "for", "2", "a", "0", "" \
+                 "axis", "ax", "2", "a", "0", "" \
+                 "labelminlen", "labelminlen", "2", "a", "0", "I" \
+                 "labelkeepleadingzero", "labelkeepleadingzero", "2", "w", "0", "" \
+                 "custom", "custom", "2", "w", "0", "")
     }
     else if (fam == "axscale") {
         t = t \ ("nolog", "nolog", "1", "w", "1", "" \
-                  "log", "log", "1", "w", "1", "" \
-                  "noatanh", "noatanh", "1", "w", "1", "" \
-                  "atanh", "atanh", "1", "w", "1", "" \
-                  "nologit", "nologit", "1", "w", "1", "" \
-                  "logit", "logit", "1", "w", "1", "")
+                 "log", "log", "1", "w", "1", "" \
+                 "noatanh", "noatanh", "1", "w", "1", "" \
+                 "atanh", "atanh", "1", "w", "1", "" \
+                 "nologit", "nologit", "1", "w", "1", "" \
+                 "logit", "logit", "1", "w", "1", "")
         t = t \ ("nolog1m", "nolog1", "1", "w", "1", "" \
-                  "log1m", "log1", "1", "w", "1", "" \
-                  "alternate", "alt", "1", "w", "1", "" \
-                  "style", "sty", "1", "a", "1", "" \
-                  "titlegap", "titleg", "1", "a", "1", "" \
-                  "outergap", "outerg", "1", "a", "1", "")
+                 "log1m", "log1", "1", "w", "1", "" \
+                 "alternate", "alt", "1", "w", "1", "" \
+                 "style", "sty", "1", "a", "1", "" \
+                 "titlegap", "titleg", "1", "a", "1", "" \
+                 "outergap", "outerg", "1", "a", "1", "")
         t = t \ ("noline", "noli", "1", "w", "1", "" \
-                  "line", "li", "1", "w", "1", "" \
-                  "noextend", "noex", "1", "w", "1", "" \
-                  "extend", "ex", "1", "w", "1", "" \
-                  "nofextend", "nofex", "1", "w", "1", "" \
-                  "fextend", "fex", "1", "w", "1", "")
+                 "line", "li", "1", "w", "1", "" \
+                 "noextend", "noex", "1", "w", "1", "" \
+                 "extend", "ex", "1", "w", "1", "" \
+                 "nofextend", "nofex", "1", "w", "1", "" \
+                 "fextend", "fex", "1", "w", "1", "")
         t = t \ ("lstyle", "lst", "1", "a", "1", "" \
-                  "lcolor", "lc", "1", "a", "1", "" \
-                  "lwidth", "lw", "1", "a", "1", "" \
-                  "lpattern", "lp", "1", "a", "1", "" \
-                  "on", "on", "1", "w", "1", "" \
-                  "off", "off", "1", "w", "1", "")
+                 "lcolor", "lc", "1", "a", "1", "" \
+                 "lwidth", "lw", "1", "a", "1", "" \
+                 "lpattern", "lp", "1", "a", "1", "" \
+                 "on", "on", "1", "w", "1", "" \
+                 "off", "off", "1", "w", "1", "")
         t = t \ ("nofillspace", "nofill", "1", "w", "1", "" \
-                  "fillspace", "fill", "1", "w", "1", "" \
-                  "ring", "ring", "1", "a", "1", "R" \
-                  "noreverse", "norev", "1", "w", "1", "" \
-                  "reverse", "rev", "1", "w", "1", "" \
-                  "axis", "ax", "1", "a", "1", "")
+                 "fillspace", "fill", "1", "w", "1", "" \
+                 "ring", "ring", "1", "a", "1", "R" \
+                 "noreverse", "norev", "1", "w", "1", "" \
+                 "reverse", "rev", "1", "w", "1", "" \
+                 "axis", "ax", "1", "a", "1", "")
         t = t \ ("range", "r", "2", "r", "1", "")
     }
     else if (fam == "clegend") {
@@ -13603,175 +13634,175 @@ string matrix _dash_so_rows(string scalar fam)
         // (clegend_option.sthlp; measured, colorvar_refusal_truth.json
         // K_cleg_*): t1title() .. r2title() and at() are refused there.
         t = t \ ("width", "width", "1", "r", "0", "" \
-                  "height", "height", "1", "r", "0", "" \
-                  "altaxis", "altaxis", "1", "w", "0", "" \
-                  "bmargin", "bm", "1", "r", "0", "" \
-                  "title", "ti", "1", "r", "0", "" \
-                  "subtitle", "sub", "1", "r", "0", "")
+                 "height", "height", "1", "r", "0", "" \
+                 "altaxis", "altaxis", "1", "w", "0", "" \
+                 "bmargin", "bm", "1", "r", "0", "" \
+                 "title", "ti", "1", "r", "0", "" \
+                 "subtitle", "sub", "1", "r", "0", "")
         t = t \ ("note", "note", "1", "r", "0", "" \
-                  "caption", "cap", "1", "r", "0", "" \
-                  "region", "reg", "1", "r", "0", "" \
-                  "off", "off", "1", "w", "0", "" \
-                  "on", "on", "1", "w", "0", "" \
-                  "position", "pos", "1", "r", "0", "")
+                 "caption", "cap", "1", "r", "0", "" \
+                 "region", "reg", "1", "r", "0", "" \
+                 "off", "off", "1", "w", "0", "" \
+                 "on", "on", "1", "w", "0", "" \
+                 "position", "pos", "1", "r", "0", "")
         t = t \ ("ring", "ring", "1", "r", "0", "" \
-                  "bplacement", "bplace", "1", "r", "0", "")
+                 "bplacement", "bplace", "1", "r", "0", "")
     }
     else if (fam == "refline") {
         t = t \ ("style", "st", "1", "a", "0", "" \
-                  "noextend", "noex", "1", "w", "0", "" \
-                  "extend", "ex", "1", "w", "0", "" \
-                  "lstyle", "lst", "1", "a", "0", "" \
-                  "lcolor", "lc", "1", "a", "0", "" \
-                  "lwidth", "lw", "1", "a", "0", "")
+                 "noextend", "noex", "1", "w", "0", "" \
+                 "extend", "ex", "1", "w", "0", "" \
+                 "lstyle", "lst", "1", "a", "0", "" \
+                 "lcolor", "lc", "1", "a", "0", "" \
+                 "lwidth", "lw", "1", "a", "0", "")
         t = t \ ("lpattern", "lp", "1", "a", "0", "" \
-                  "lalign", "la", "1", "a", "0", "" \
-                  "axis", "ax", "1", "a", "0", "")
+                 "lalign", "la", "1", "a", "0", "" \
+                 "axis", "ax", "1", "a", "0", "")
     }
     else if (fam == "title") {
         t = t \ ("nospan", "nospan", "1", "w", "1", "" \
-                  "span", "span", "1", "w", "1", "" \
-                  "prefix", "prefix", "1", "w", "1", "" \
-                  "suffix", "suffix", "1", "w", "1", "" \
-                  "position", "pos", "1", "a", "1", "" \
-                  "ring", "ring", "1", "a", "1", "")
+                 "span", "span", "1", "w", "1", "" \
+                 "prefix", "prefix", "1", "w", "1", "" \
+                 "suffix", "suffix", "1", "w", "1", "" \
+                 "position", "pos", "1", "a", "1", "" \
+                 "ring", "ring", "1", "a", "1", "")
         t = t \ ("style", "sty", "1", "a", "1", "" \
-                  "width", "width", "2", "a", "1", "" \
-                  "height", "height", "2", "a", "1", "" \
-                  "noastextbox", "noast", "2", "w", "1", "" \
-                  "nobexpand", "nobex", "2", "w", "1", "" \
-                  "astextbox", "ast", "2", "w", "1", "")
+                 "width", "width", "2", "a", "1", "" \
+                 "height", "height", "2", "a", "1", "" \
+                 "noastextbox", "noast", "2", "w", "1", "" \
+                 "nobexpand", "nobex", "2", "w", "1", "" \
+                 "astextbox", "ast", "2", "w", "1", "")
         t = t \ ("bexpand", "bex", "2", "w", "1", "" \
-                  "tstyle", "tsty", "3", "a", "1", "" \
-                  "angle", "angle", "3", "a", "1", "" \
-                  "size", "s", "3", "a", "1", "" \
-                  "color", "c", "3", "a", "1", "" \
-                  "justification", "j", "3", "a", "1", "")
+                 "tstyle", "tsty", "3", "a", "1", "" \
+                 "angle", "angle", "3", "a", "1", "" \
+                 "size", "s", "3", "a", "1", "" \
+                 "color", "c", "3", "a", "1", "" \
+                 "justification", "j", "3", "a", "1", "")
         t = t \ ("alignment", "a", "3", "a", "1", "" \
-                  "margin", "m", "3", "a", "1", "" \
-                  "linegap", "linegap", "3", "a", "1", "" \
-                  "nobox", "nob", "3", "w", "1", "" \
-                  "box", "b", "3", "w", "1", "" \
-                  "bmargin", "bm", "3", "a", "1", "")
+                 "margin", "m", "3", "a", "1", "" \
+                 "linegap", "linegap", "3", "a", "1", "" \
+                 "nobox", "nob", "3", "w", "1", "" \
+                 "box", "b", "3", "w", "1", "" \
+                 "bmargin", "bm", "3", "a", "1", "")
         t = t \ ("placement", "place", "3", "a", "1", "" \
-                  "bfcolor", "bfc", "3", "a", "1", "" \
-                  "fcolor", "fc", "3", "a", "1", "" \
-                  "bcolor", "bc", "3", "a", "1", "" \
-                  "blstyle", "blst", "3", "a", "1", "" \
-                  "blwidth", "blw", "3", "a", "1", "")
+                 "bfcolor", "bfc", "3", "a", "1", "" \
+                 "fcolor", "fc", "3", "a", "1", "" \
+                 "bcolor", "bc", "3", "a", "1", "" \
+                 "blstyle", "blst", "3", "a", "1", "" \
+                 "blwidth", "blw", "3", "a", "1", "")
         t = t \ ("blcolor", "blc", "3", "a", "1", "" \
-                  "blpattern", "blp", "3", "a", "1", "" \
-                  "blalign", "bla", "3", "a", "1", "" \
-                  "lstyle", "lst", "3", "a", "1", "" \
-                  "lwidth", "lw", "3", "a", "1", "" \
-                  "lcolor", "lc", "3", "a", "1", "")
+                 "blpattern", "blp", "3", "a", "1", "" \
+                 "blalign", "bla", "3", "a", "1", "" \
+                 "lstyle", "lst", "3", "a", "1", "" \
+                 "lwidth", "lw", "3", "a", "1", "" \
+                 "lcolor", "lc", "3", "a", "1", "")
         t = t \ ("lpattern", "lp", "3", "a", "1", "" \
-                  "lalign", "la", "3", "a", "1", "" \
-                  "orientation", "orient", "3", "a", "1", "")
+                 "lalign", "la", "3", "a", "1", "" \
+                 "orientation", "orient", "3", "a", "1", "")
     }
     else if (fam == "axtitle") {
         t = t \ ("prefix", "prefix", "1", "w", "1", "" \
-                  "suffix", "suffix", "1", "w", "1", "" \
-                  "axis", "ax", "1", "a", "1", "" \
-                  "width", "width", "2", "a", "1", "" \
-                  "height", "height", "2", "a", "1", "" \
-                  "noastextbox", "noast", "2", "w", "1", "")
+                 "suffix", "suffix", "1", "w", "1", "" \
+                 "axis", "ax", "1", "a", "1", "" \
+                 "width", "width", "2", "a", "1", "" \
+                 "height", "height", "2", "a", "1", "" \
+                 "noastextbox", "noast", "2", "w", "1", "")
         t = t \ ("nobexpand", "nobex", "2", "w", "1", "" \
-                  "astextbox", "ast", "2", "w", "1", "" \
-                  "bexpand", "bex", "2", "w", "1", "" \
-                  "tstyle", "tsty", "3", "a", "1", "" \
-                  "angle", "angle", "3", "a", "1", "" \
-                  "size", "s", "3", "a", "1", "")
+                 "astextbox", "ast", "2", "w", "1", "" \
+                 "bexpand", "bex", "2", "w", "1", "" \
+                 "tstyle", "tsty", "3", "a", "1", "" \
+                 "angle", "angle", "3", "a", "1", "" \
+                 "size", "s", "3", "a", "1", "")
         t = t \ ("color", "c", "3", "a", "1", "" \
-                  "justification", "j", "3", "a", "1", "" \
-                  "alignment", "a", "3", "a", "1", "" \
-                  "margin", "m", "3", "a", "1", "" \
-                  "linegap", "linegap", "3", "a", "1", "" \
-                  "nobox", "nob", "3", "w", "1", "")
+                 "justification", "j", "3", "a", "1", "" \
+                 "alignment", "a", "3", "a", "1", "" \
+                 "margin", "m", "3", "a", "1", "" \
+                 "linegap", "linegap", "3", "a", "1", "" \
+                 "nobox", "nob", "3", "w", "1", "")
         t = t \ ("box", "b", "3", "w", "1", "" \
-                  "bmargin", "bm", "3", "a", "1", "" \
-                  "placement", "place", "3", "a", "1", "" \
-                  "bfcolor", "bfc", "3", "a", "1", "" \
-                  "fcolor", "fc", "3", "a", "1", "" \
-                  "bcolor", "bc", "3", "a", "1", "")
+                 "bmargin", "bm", "3", "a", "1", "" \
+                 "placement", "place", "3", "a", "1", "" \
+                 "bfcolor", "bfc", "3", "a", "1", "" \
+                 "fcolor", "fc", "3", "a", "1", "" \
+                 "bcolor", "bc", "3", "a", "1", "")
         t = t \ ("blstyle", "blst", "3", "a", "1", "" \
-                  "blwidth", "blw", "3", "a", "1", "" \
-                  "blcolor", "blc", "3", "a", "1", "" \
-                  "blpattern", "blp", "3", "a", "1", "" \
-                  "blalign", "bla", "3", "a", "1", "" \
-                  "lstyle", "lst", "3", "a", "1", "")
+                 "blwidth", "blw", "3", "a", "1", "" \
+                 "blcolor", "blc", "3", "a", "1", "" \
+                 "blpattern", "blp", "3", "a", "1", "" \
+                 "blalign", "bla", "3", "a", "1", "" \
+                 "lstyle", "lst", "3", "a", "1", "")
         t = t \ ("lwidth", "lw", "3", "a", "1", "" \
-                  "lcolor", "lc", "3", "a", "1", "" \
-                  "lpattern", "lp", "3", "a", "1", "" \
-                  "lalign", "la", "3", "a", "1", "" \
-                  "orientation", "orient", "3", "a", "1", "")
+                 "lcolor", "lc", "3", "a", "1", "" \
+                 "lpattern", "lp", "3", "a", "1", "" \
+                 "lalign", "la", "3", "a", "1", "" \
+                 "orientation", "orient", "3", "a", "1", "")
     }
     else if (fam == "textbox") {
         t = t \ ("tstyle", "tsty", "1", "a", "1", "" \
-                  "bcolor", "bc", "1", "a", "1", "" \
-                  "orientation", "orient", "1", "a", "1", "" \
-                  "fcolor", "fc", "1", "a", "1", "" \
-                  "size", "s", "1", "a", "1", "" \
-                  "lstyle", "lst", "1", "a", "1", "")
+                 "bcolor", "bc", "1", "a", "1", "" \
+                 "orientation", "orient", "1", "a", "1", "" \
+                 "fcolor", "fc", "1", "a", "1", "" \
+                 "size", "s", "1", "a", "1", "" \
+                 "lstyle", "lst", "1", "a", "1", "")
         t = t \ ("color", "c", "1", "a", "1", "" \
-                  "lpattern", "lp", "1", "a", "1", "" \
-                  "justification", "j", "1", "a", "1", "" \
-                  "lwidth", "lw", "1", "a", "1", "" \
-                  "alignment", "a", "1", "a", "1", "" \
-                  "lcolor", "lc", "1", "a", "1", "")
+                 "lpattern", "lp", "1", "a", "1", "" \
+                 "justification", "j", "1", "a", "1", "" \
+                 "lwidth", "lw", "1", "a", "1", "" \
+                 "alignment", "a", "1", "a", "1", "" \
+                 "lcolor", "lc", "1", "a", "1", "")
         t = t \ ("margin", "m", "1", "a", "1", "" \
-                  "lalign", "la", "1", "a", "1", "" \
-                  "linegap", "linegap", "1", "a", "1", "" \
-                  "width", "width", "1", "a", "1", "" \
-                  "height", "height", "1", "a", "1", "" \
-                  "bmargin", "bm", "1", "a", "1", "")
+                 "lalign", "la", "1", "a", "1", "" \
+                 "linegap", "linegap", "1", "a", "1", "" \
+                 "width", "width", "1", "a", "1", "" \
+                 "height", "height", "1", "a", "1", "" \
+                 "bmargin", "bm", "1", "a", "1", "")
         t = t \ ("box", "b", "1", "a", "1", "" \
-                  "nobox", "nob", "1", "a", "1", "" \
-                  "bexpand", "bex", "1", "a", "1", "" \
-                  "placement", "place", "1", "a", "1", "" \
-                  "position", "pos", "1", "a", "1", "" \
-                  "ring", "ring", "1", "a", "1", "")
+                 "nobox", "nob", "1", "a", "1", "" \
+                 "bexpand", "bex", "1", "a", "1", "" \
+                 "placement", "place", "1", "a", "1", "" \
+                 "position", "pos", "1", "a", "1", "" \
+                 "ring", "ring", "1", "a", "1", "")
         t = t \ ("span", "span", "1", "a", "1", "" \
-                  "prefix", "prefix", "1", "a", "1", "" \
-                  "suffix", "suffix", "1", "a", "1", "" \
-                  "axis", "ax", "1", "a", "1", "" \
-                  "angle", "angle", "1", "a", "1", "" \
-                  "bfcolor", "bfc", "1", "a", "1", "")
+                 "prefix", "prefix", "1", "a", "1", "" \
+                 "suffix", "suffix", "1", "a", "1", "" \
+                 "axis", "ax", "1", "a", "1", "" \
+                 "angle", "angle", "1", "a", "1", "" \
+                 "bfcolor", "bfc", "1", "a", "1", "")
         t = t \ ("blstyle", "blst", "1", "a", "1", "" \
-                  "blwidth", "blw", "1", "a", "1", "" \
-                  "blcolor", "blc", "1", "a", "1", "" \
-                  "blpattern", "blp", "1", "a", "1", "" \
-                  "blalign", "bla", "1", "a", "1", "" \
-                  "nobexpand", "nobex", "1", "a", "1", "")
+                 "blwidth", "blw", "1", "a", "1", "" \
+                 "blcolor", "blc", "1", "a", "1", "" \
+                 "blpattern", "blp", "1", "a", "1", "" \
+                 "blalign", "bla", "1", "a", "1", "" \
+                 "nobexpand", "nobex", "1", "a", "1", "")
         t = t \ ("astextbox", "ast", "1", "a", "1", "" \
-                  "noastextbox", "noast", "1", "a", "1", "" \
-                  "nospan", "nospan", "1", "a", "1", "")
+                 "noastextbox", "noast", "1", "a", "1", "" \
+                 "nospan", "nospan", "1", "a", "1", "")
     }
     if (fam == "region") {
         // _fr_area_parse_and_log.ado:33-43 (WP-30 P1.20a): one unstarred
         // stage, in declaration order; twin of _dash_region_table().
         t = t \ ("style", "sty", "1", "a", "0", "" \
-                  "istyle", "isty", "1", "a", "0", "" \
-                  "lstyle", "ls", "1", "a", "0", "" \
-                  "ilstyle", "ils", "1", "a", "0", "" \
-                  "lcolor", "lc", "1", "a", "0", "" \
-                  "ilcolor", "ilc", "1", "a", "0", "" \
-                  "lwidth", "lw", "1", "a", "0", "" \
-                  "ilwidth", "ilw", "1", "a", "0", "")
-        t = t \ ("lpattern", "lp", "1", "a", "0", "" \
-                  "ilpattern", "ilp", "1", "a", "0", "" \
-                  "lalign", "la", "1", "a", "0", "" \
-                  "ilalign", "ila", "1", "a", "0", "" \
-                  "shadestyle", "shades", "1", "a", "0", "" \
-                  "ishadestyle", "ishades", "1", "a", "0", "" \
-                  "fcolor", "fc", "1", "a", "0", "" \
-                  "ifcolor", "ifc", "1", "a", "0", "")
-        t = t \ ("color", "c", "1", "a", "0", "" \
-                  "icolor", "ic", "1", "a", "0", "" \
-                  "intensity", "inten", "1", "a", "0", "" \
-                  "iintensity", "iinten", "1", "a", "0", "" \
-                  "margin", "m", "1", "a", "0", "" \
-                  "marginonly", "marginonly", "1", "w", "0", "")
+                 "istyle", "isty", "1", "a", "0", "" \
+                 "lstyle", "ls", "1", "a", "0", "" \
+                 "ilstyle", "ils", "1", "a", "0", "" \
+                 "lcolor", "lc", "1", "a", "0", "" \
+                 "ilcolor", "ilc", "1", "a", "0", "")
+        t = t \ ("lwidth", "lw", "1", "a", "0", "" \
+                 "ilwidth", "ilw", "1", "a", "0", "" \
+                 "lpattern", "lp", "1", "a", "0", "" \
+                 "ilpattern", "ilp", "1", "a", "0", "" \
+                 "lalign", "la", "1", "a", "0", "" \
+                 "ilalign", "ila", "1", "a", "0", "")
+        t = t \ ("shadestyle", "shades", "1", "a", "0", "" \
+                 "ishadestyle", "ishades", "1", "a", "0", "" \
+                 "fcolor", "fc", "1", "a", "0", "" \
+                 "ifcolor", "ifc", "1", "a", "0", "" \
+                 "color", "c", "1", "a", "0", "" \
+                 "icolor", "ic", "1", "a", "0", "")
+        t = t \ ("intensity", "inten", "1", "a", "0", "" \
+                 "iintensity", "iinten", "1", "a", "0", "" \
+                 "margin", "m", "1", "a", "0", "" \
+                 "marginonly", "marginonly", "1", "w", "0", "")
     }
     return(t)
 }

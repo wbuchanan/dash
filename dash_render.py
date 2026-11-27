@@ -563,18 +563,24 @@ _DASH_WEIGHT_ACCEPTS = {
     "lowess": (),
 }
 # The layers whose weights twoway accepts and never uses.
-_DASH_WEIGHT_INERT = frozenset({"mspline", "mband"})
+_DASH_WEIGHT_INERT = frozenset({
+    "mspline", "mband",
+})
 # The layers that fit as if `if w > 0' when a weight is negative (measured,
 # the WP-18 review: lfit/qfit/lfitci/qfitci with a negative aw, fw or pw
 # equal the fit without those rows).  On every other weighted layer a
 # negative weight means twoway draws nothing (fpfit, fpfitci: fracpoly
 # cannot fit it) or refuses the command (kdensity, lpoly, lpolyci,
 # histogram: r(402), which dash.ado reproduces).
-_DASH_WEIGHT_NEG_EXCLUDED = frozenset({"lfit", "qfit", "lfitci", "qfitci"})
+_DASH_WEIGHT_NEG_EXCLUDED = frozenset({
+    "lfit", "qfit", "lfitci", "qfitci",
+})
 # The layers that accept the command and draw NOTHING for a non-integer
 # fweight (regress/fracpoly "could not fit model"); the other fweight layers
 # refuse it, r(401), in dash.ado as in twoway.
-_DASH_FW_NONINT_NOTHING = frozenset({"qfit", "qfitci", "fpfit", "fpfitci"})
+_DASH_FW_NONINT_NOTHING = frozenset({
+    "qfit", "qfitci", "fpfit", "fpfitci",
+})
 # Stata's names for the four weight types, keyed by the two-letter form.
 _DASH_WEIGHT_NAMES = {"aw": "aweight", "fw": "fweight", "pw": "pweight",
                       "iw": "iweight"}
@@ -1725,7 +1731,8 @@ def _dash_column_values(col):
 #: fpfit, fpfitci, lowess, mspline, mband and histogram keep the dates).
 _DASH_NUMBER_FIRST_TYPES = frozenset({
     "lfit", "qfit", "lfitci", "qfitci", "kdensity", "lpoly", "lpolyci",
-    "scatteri", "pci", "pcarrowi", "function"})
+    "scatteri", "pci", "pcarrowi", "function",
+})
 
 
 def _dash_figure_date_kind(plots, key, fallback, date_vars, axis_no=1):
@@ -2635,15 +2642,15 @@ _DASH_LIMITS = {
 #: test/test_embedded_cells.py::TestTheTwoLanguagesAgree pins the two
 #: equal.
 _DASH_COMPUTED_ONLY_TYPES = frozenset({
-    "histogram", "kdensity",
-    "lfit", "qfit", "lfitci", "qfitci", "fpfit", "fpfitci",
-    "mspline", "mband", "lowess", "lpoly", "lpolyci",
+    "histogram", "kdensity", "lfit", "qfit", "lfitci", "qfitci", "fpfit",
+    "fpfitci", "mspline", "mband", "lowess", "lpoly", "lpolyci",
 })
 # The computed types the saved page refits in JavaScript (WP-31 F1).
 # The eleven estimators twoway draws (M16 complete); contour/contourline join in WP-31 B4c.
-_DASH_JS_REFIT_TYPES = frozenset({"lfit", "qfit", "lowess", "lfitci", "qfitci",
-                                  "lpoly", "lpolyci", "mband", "mspline",
-                                  "fpfit", "fpfitci"})
+_DASH_JS_REFIT_TYPES = frozenset({
+    "lfit", "qfit", "lowess", "lfitci", "qfitci", "lpoly", "lpolyci", "mband",
+    "mspline", "fpfit", "fpfitci",
+})
 #: WP-31 F1c (D-16.e): the saved page re-smooths a lowess only when N*(2k+1) is at most this; above it the layer is left empty after a move.
 _DASH_LOWESS_JS_MAX_OPS = 2e8
 
@@ -5562,8 +5569,9 @@ def _dash_lone_axis_look(fig, graph_opts, scheme=None):
 
 #: The fit types whose points dash.ado computes in Stata when estopts(),
 #: predopts() or estcmd() is given (WP-31 C4).
-_DASH_FIT_POINT_TYPES = ("lfit", "qfit", "lfitci", "qfitci", "fpfit",
-                         "fpfitci")
+_DASH_FIT_POINT_TYPES = (
+    "lfit", "qfit", "lfitci", "qfitci", "fpfit", "fpfitci",
+)
 
 
 def _dash_attach_function_points(spec):
@@ -31703,13 +31711,13 @@ _DASH_NOTE_PLACE = __import__("threading").local()
 _DASH_STYLELIST_NOTE_OPTS = (
     "acolor", "alcolor", "alpattern", "alstyle", "alwidth", "astyle",
     "barwidth", "base", "bfcolor", "blcolor", "blstyle", "bmlinestyle",
-    "bstyle", "clcolor", "clpattern", "clstyle", "clwidth", "cmissing",
-    "color", "connect", "dlstyle", "dstyle", "fcolor", "fintensity",
-    "jitter", "lcolor", "lpattern", "lstyle", "lwidth", "mcolor",
-    "mfcolor", "mlabangle", "mlabcolor", "mlabel", "mlabformat",
-    "mlabgap", "mlabposition", "mlabsize", "mlabtextstyle", "mlcolor",
-    "mlpattern", "mlstyle", "mlwidth", "msangle", "msize", "mstyle",
-    "msymbol", "pstyle")
+    "bstyle", "clcolor", "clpattern", "clstyle", "clwidth", "cmissing", "color",
+    "connect", "dlstyle", "dstyle", "fcolor", "fintensity", "jitter", "lcolor",
+    "lpattern", "lstyle", "lwidth", "mcolor", "mfcolor", "mlabangle",
+    "mlabcolor", "mlabel", "mlabformat", "mlabgap", "mlabposition", "mlabsize",
+    "mlabtextstyle", "mlcolor", "mlpattern", "mlstyle", "mlwidth", "msangle",
+    "msize", "mstyle", "msymbol", "pstyle",
+)
 
 
 def _dash_note_place(**where):
@@ -42551,42 +42559,53 @@ def _resolve_scheme_name(master_spec: dict,
 
 #: Plot categories that use non-standard JSON variable keys.
 _DASH_RANGE_TYPES = frozenset({
-    "rarea", "rbar", "rspike", "rcap", "rline", "rconnected",
-    "rcapsym", "tsrline", "rscatter",
+    "rarea", "rbar", "rspike", "rcap", "rline", "rconnected", "rcapsym",
+    "tsrline", "rscatter",
 })
-_DASH_UNIVARIATE_TYPES = frozenset({"histogram", "kdensity"})
+_DASH_UNIVARIATE_TYPES = frozenset({
+    "histogram", "kdensity",
+})
 # pcscatter belongs here: it takes four variables, exactly as the other
 # three do.  Left out, it fell through to no branch at all and drew an empty
 # plot region with rc 0 and no warning.  pccapsym (WP-22) takes the same
 # four.
-_DASH_PC_TYPES = frozenset({"pcspike", "pcarrow", "pcbarrow", "pcscatter",
-                            "pccapsym"})
+_DASH_PC_TYPES = frozenset({
+    "pcspike", "pcarrow", "pcbarrow", "pcscatter", "pccapsym",
+})
 #: The range-point types (WP-31 B1): four variables y1 y2 y3 x, a range
 #: from y1 to y2 at x with a marker at y3 (twoway's y3xview), written with
 #: the keys yvar1, yvar2, yvar (y3) and xvar.  Drawn by the range branch
 #: of both build loops, the marker variable riding along.
-_DASH_RANGEPT_TYPES = frozenset({"rpcap", "rpspike"})
+_DASH_RANGEPT_TYPES = frozenset({
+    "rpcap", "rpspike",
+})
 #: The contour types (WP-31 B4b): three variables z y x, written with the
 #: keys zvar, yvar and xvar; drawn by Bokeh's contour renderer over S23's
 #: surface, before the range branch of both build loops.
-_DASH_CONTOUR_TYPES = frozenset({"contour", "contourline"})
+_DASH_CONTOUR_TYPES = frozenset({
+    "contour", "contourline",
+})
 
 #: Plot types that carry no variable names -- an inline coordinate list or
 #: an expression.  Both renderers branch on these by name BEFORE the
 #: dispatch tables, so this is the one place they are listed; the parity
 #: guard derives the full set of plot types from it and the tables.
 #: pcarrowi (WP-22) is pcarrow's immediate form: one record per arrow.
-_DASH_LITERAL_TYPES = frozenset({"scatteri", "pci", "pcarrowi", "function"})
+_DASH_LITERAL_TYPES = frozenset({
+    "scatteri", "pci", "pcarrowi", "function",
+})
 #: The recast() targets a scatteri layer keeps its labels under: the yxview
 #: types twoway draws marker labels on (WP-47 MS-7; measured 10nov2026,
 #: test/fixtures/immediate_label_truth.json S01-S08 -- line, area and spike
 #: draw none).
-_DASH_SCATTERI_LABEL_RECASTS = frozenset({"scatter", "connected", "bar",
-                                          "dropline", "dot"})
+_DASH_SCATTERI_LABEL_RECASTS = frozenset({
+    "scatter", "connected", "bar", "dropline", "dot",
+})
 #: pci's recast() targets that draw its labels: the pc types with marker
 #: labels (R01-R04; plain pci, an immediate pcspike, draws none, R06).
-_DASH_PCI_LABEL_RECASTS = frozenset({"pccapsym", "pcarrow", "pcbarrow",
-                                     "pcscatter"})
+_DASH_PCI_LABEL_RECASTS = frozenset({
+    "pccapsym", "pcarrow", "pcbarrow", "pcscatter",
+})
 
 
 #: Injection patterns a by() VARIABLE LIST may not carry.  One copy: the
@@ -47666,7 +47685,8 @@ def _dash_legend_key_text(legend, calls, words, scheme, colour, *,
 #: LT-15): the text box's style, its place and its box.
 _DASH_LEGEND_TITLE_DRAWN = frozenset({
     "size", "color", "tstyle", "justification", "position", "box", "nobox",
-    "bcolor", "fcolor", "bfcolor", "lcolor", "lwidth", "lpattern", "margin"})
+    "bcolor", "fcolor", "bfcolor", "lcolor", "lwidth", "lpattern", "margin",
+})
 
 #: legend(title()) sub-options taken in silence: twoway's SVG of
 #: legend(title("T", <name>)) is byte for byte its SVG of
@@ -47674,7 +47694,8 @@ _DASH_LEGEND_TITLE_DRAWN = frozenset({
 #: same_as_control, WP-43 LT-15).
 _DASH_LEGEND_TITLE_SILENT = frozenset({
     "width", "angle", "linegap", "bmargin", "bexpand", "span", "lstyle",
-    "blcolor", "blwidth", "lalign", "prefix", "suffix"})
+    "blcolor", "blwidth", "lalign", "prefix", "suffix",
+})
 
 #: position() of the legend's title -> (title_location, where the title
 #: block sits along it), as twoway draws it (legend_title_truth.json
@@ -49448,7 +49469,9 @@ _DASH_AXIS_TITLE_ROOM_RS = 3.47
 #: margin_truth.json LGP3: s2color's medium marker 44 of 2880 units' 100,
 #: 1.53, stcolor's small 1.04).  Any other key is symxsize() wide
 #: (LGP3LINE: a line key 13 under s2color).
-_DASH_MARKER_KEY_TYPES = frozenset({"scatter", "scatteri", "dot"})
+_DASH_MARKER_KEY_TYPES = frozenset({
+    "scatter", "scatteri", "dot",
+})
 
 
 def _dash_legend_clock(raw):
@@ -51284,7 +51307,8 @@ _DASH_STATA_NAME_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,31}\Z")
 #: Plot types whose axis is not their variables' range: Stata's answer
 #: over the variables would never match the drawn range (WP-31 D15).
 _DASH_STATA_TICK_SKIP = frozenset((
-    "histogram", "kdensity", "function", "scatteri", "pci", "pcarrowi"))
+    "histogram", "kdensity", "function", "scatteri", "pci", "pcarrowi",
+))
 
 
 
@@ -51597,8 +51621,9 @@ _DASH_MINOR_RULE_RE = re.compile(r"\A\s*##\s*(\d{1,9})(?=\s|\Z)")
 #: WP-44 AX-5: the parts of a custom option twoway logs nowhere (its
 #: gridstyle edits), as spec keys (_gs_parse_and_log_tickset.ado, "log
 #: the edit").
-_DASH_CUSTOM_GRID_KEYS = ("glwidth", "glcolor", "glpattern", "gmin", "gmax",
-                          "gextend")
+_DASH_CUSTOM_GRID_KEYS = (
+    "glwidth", "glcolor", "glpattern", "gmin", "gmax", "gextend",
+)
 
 
 def _dash_axis_custom(out, tick=False):
@@ -51623,13 +51648,15 @@ def _dash_axis_custom(out, tick=False):
 #: WP-44 AX-14/AX-8: the style sub-options an axis option's text is
 #: expanded for, in the order their sub-options are spliced (a tickset
 #: first, as twoway applies a style before the option's own edits).
-_DASH_AXIS_STYLE_ORDER = ("style", "tstyle", "gstyle", "tlstyle", "glstyle",
-                          "labstyle")
+_DASH_AXIS_STYLE_ORDER = (
+    "style", "tstyle", "gstyle", "tlstyle", "glstyle", "labstyle",
+)
 #: The label look a tick option draws no label for: a style's label edits
 #: are not spliced into xtick()/xmtick() (a typed one is named there).
 _DASH_AXIS_STYLE_LABEL_WORDS = frozenset((
-    "labels", "nolabels", "labgap", "labsize", "labcolor",
-    "labjustification", "angle"))
+    "labels", "nolabels", "labgap", "labsize", "labcolor", "labjustification",
+    "angle",
+))
 #: Text that may name a style sub-option (style() from sty, gstyle() from
 #: gs, glstyle() from gls): only such text is tokenised.
 _DASH_AXIS_STYLE_HINT = re.compile(r"sty|gs|gls")
@@ -56768,25 +56795,27 @@ _DASH_X_COORDS = ("x", "x0", "x1", "x2", "left", "right")
 #: ``vertical`` on (measured: test/fixtures/horizontal_truth.json
 #: ``accept``); dash.ado's ``_dash_hz_check`` holds the same lists.
 _DASH_HORIZONTAL_TYPES = (
-    "area", "bar", "spike", "dropline", "dot", "histogram", "kdensity",
-    "rarea", "rbar", "rspike", "rcap", "rcapsym", "rline", "rconnected",
-    "rscatter", "rpcap", "rpspike", "pcspike", "pcarrow", "pcbarrow",
-    "pcscatter", "pccapsym", "pci", "pcarrowi", "function", "tsrline",
-    "contour", "contourline")
+    "area", "bar", "spike", "dropline", "dot", "histogram", "kdensity", "rarea",
+    "rbar", "rspike", "rcap", "rcapsym", "rline", "rconnected", "rscatter",
+    "rpcap", "rpspike", "pcspike", "pcarrow", "pcbarrow", "pcscatter",
+    "pccapsym", "pci", "pcarrowi", "function", "tsrline", "contour",
+    "contourline",
+)
 _DASH_VERTICAL_TYPES = (
-    "area", "bar", "spike", "dropline", "dot", "histogram",
-    "rarea", "rbar", "rspike", "rcap", "rcapsym", "rline", "rconnected",
-    "rscatter", "rpcap", "rpspike", "pcspike", "pcarrow", "pcbarrow",
-    "pcscatter", "pccapsym", "pci", "pcarrowi", "tsrline",
-    "contour", "contourline")
+    "area", "bar", "spike", "dropline", "dot", "histogram", "rarea", "rbar",
+    "rspike", "rcap", "rcapsym", "rline", "rconnected", "rscatter", "rpcap",
+    "rpspike", "pcspike", "pcarrow", "pcbarrow", "pcscatter", "pccapsym", "pci",
+    "pcarrowi", "tsrline", "contour", "contourline",
+)
 #: Types that keep their own type under recast() and carry the target
 #: (S45): a flag is refused only when both refuse it (E4); scatteri
 #: among them (WP-46 RH-9: scatteri 1 1 2 2, recast(bar) horizontal is
 #: taken and turned).
 _DASH_DERIVED_ORIENT_TYPES = (
-    "lfit", "qfit", "lfitci", "qfitci", "fpfit", "fpfitci", "lowess",
-    "lpoly", "lpolyci", "mband", "mspline", "kdensity", "function",
-    "histogram", "scatteri")
+    "lfit", "qfit", "lfitci", "qfitci", "fpfit", "fpfitci", "lowess", "lpoly",
+    "lpolyci", "mband", "mspline", "kdensity", "function", "histogram",
+    "scatteri",
+)
 #: The range types a layer drawn as a yx type keeps as ``recast_from``
 #: (WP-46 RH-1, D-46-01.b): twoway turns such a layer under
 #: ``horizontal`` only when the target is line, scatter or connected; a
@@ -56795,12 +56824,15 @@ _DASH_DERIVED_ORIENT_TYPES = (
 #: view's own; horizontal_truth.json draw.RH1-*).
 _DASH_RANGE_RECAST_SOURCES = (
     "rarea", "rbar", "rspike", "rcap", "rline", "rconnected", "rcapsym",
-    "rscatter", "tsrline")
+    "rscatter", "tsrline",
+)
 #: The yx targets of such a layer, and those of them twoway turns.
 _DASH_RANGE_RECAST_YX = (
-    "scatter", "line", "connected", "area", "bar", "spike", "dropline",
-    "dot")
-_DASH_RANGE_RECAST_TURNED = ("line", "scatter", "connected")
+    "scatter", "line", "connected", "area", "bar", "spike", "dropline", "dot",
+)
+_DASH_RANGE_RECAST_TURNED = (
+    "line", "scatter", "connected",
+)
 #: Glyph or annotation class -> (turned class, property pairs swapped):
 #: the one property map of ``_dash_transpose_layer``.  A constant; no
 #: property name is read from user input.
@@ -56973,13 +57005,13 @@ def _dash_transpose_layer(fig, renderers, annotations, ptype=""):
 
 
 #: The xscale()/yscale() look sub-options dash draws (WP-30 P1.18a).
+# WP-31 D7: drawn (outergap, noextend, lstyle) or, as measured, the
+# plain graph in twoway too (extend, fextend, fill).
 _DASH_SCALE_LOOK_SUBOPTS = frozenset({
-    "off", "on", "noline", "line", "lcolor", "lwidth", "lpattern",
-    "alternate", "titlegap",
-    # WP-31 D7: drawn (outergap, noextend, lstyle) or, as measured, the
-    # plain graph in twoway too (extend, fextend, fill).
-    "outergap", "noextend", "extend", "nofextend", "fextend", "lstyle",
-    "fillspace", "nofillspace"})
+    "off", "on", "noline", "line", "lcolor", "lwidth", "lpattern", "alternate",
+    "titlegap", "outergap", "noextend", "extend", "nofextend", "fextend",
+    "lstyle", "fillspace", "nofillspace",
+})
 #: yscale2()/xscale2() sub-options _dash_finish_secondary_axes honours.
 _DASH_SCALE2_SUBOPTS = (frozenset({"log", "reverse", "range"})
                         | _DASH_SCALE_LOOK_SUBOPTS)
@@ -57796,14 +57828,19 @@ def _dash_tag_hull_roles(renderers, ptype, options):
 #: (lfit, qfit, lpoly and the ci fits) or over their own curve (mband,
 #: mspline), and the ones whose x it ticks over the layer's rows
 #: (axis_rows_truth.json ax19_*).
-_DASH_ROWS_CC_TYPES = frozenset(("lfit", "qfit", "lpoly", "lfitci", "qfitci",
-                                 "lpolyci", "mband", "mspline"))
-_DASH_ROWS_X_ONLY = frozenset(("lowess", "fpfit", "fpfitci"))
+_DASH_ROWS_CC_TYPES = frozenset((
+    "lfit", "qfit", "lpoly", "lfitci", "qfitci", "lpolyci", "mband", "mspline",
+))
+_DASH_ROWS_X_ONLY = frozenset((
+    "lowess", "fpfit", "fpfitci",
+))
 #: The served rows-hull source's tag: left out of the brush wiring.
 _DASH_ROWS_HULL_TAG = "dash_rows_hull"
 #: The layers that draw no variable of their own on an axis.
-_DASH_ROWS_NONE = frozenset(("histogram", "kdensity", "function", "scatteri",
-                             "pci", "pcarrowi", "contour", "contourline"))
+_DASH_ROWS_NONE = frozenset((
+    "histogram", "kdensity", "function", "scatteri", "pci", "pcarrowi",
+    "contour", "contourline",
+))
 
 
 def _dash_layer_rows_vars(plot):
@@ -65635,10 +65672,11 @@ def _dash_header_models(title_text, subtitle_text, css=""):
 #: _dash_layer_source's extra_cols -- so the mappers can read it.
 #: mlabvposition() names a variable of per-row clock positions (WP-30
 #: P1.24), read by the label applier from the layer's source.
-_DASH_OPT_VAR_KEYS = ("colorvar", "mlabel", "mlabvposition", "wexp",
-                      # WP-46 RH-3: a range source drawn as a yx type's
-                      # second bound (dash.ado's recast_hi).
-                      "recast_hi")
+# WP-46 RH-3: a range source drawn as a yx type's
+# second bound (dash.ado's recast_hi).
+_DASH_OPT_VAR_KEYS = (
+    "colorvar", "mlabel", "mlabvposition", "wexp", "recast_hi",
+)
 #: Plot KEYS that name a dataset column: one tuple for the saved column
 #: lists, the served app and the embed plan (WP-29 P0.11).  The served
 #: placeholder listed five of them, so a paired-coordinate layer's columns
@@ -67405,24 +67443,22 @@ _DASH_AXTITLE_SUBOPT_TABLE = (
     + _dash_so_stage(3, True, _DASH_TBSTYLE_ROWS))
 
 #: The axis-label sub-options the renderer draws.
+# WP-30 P1.18b: add unions the listed values with the default ticks.
+# WP-30 P1.18a: the label and tick look.
+# WP-31 D6: the stylable sub-options.
+# WP-44 AX-8: drawn.
+# WP-44 AX-8/AX-14: drawn (the style names through
+# _dash_axis_styles_expand).
 _DASH_AXLABEL_HONOURED = frozenset({
     "format", "labsize", "angle", "grid", "nogrid", "valuelabels",
-    "novaluelabels", "norescale",
-    # WP-30 P1.18b: add unions the listed values with the default ticks.
-    "add",
-    # WP-30 P1.18a: the label and tick look.
-    "labels", "nolabels", "ticks", "noticks", "labcolor", "tlength",
-    "tposition",
-    # WP-31 D6: the stylable sub-options.
-    "labgap", "labjustification", "labalignment", "alternate", "altgap",
-    "tlwidth", "tlcolor", "tlpattern", "glwidth", "glcolor", "glpattern",
-    "gmin", "nogmin", "gmax", "nogmax", "gextend", "custom",
-    # WP-44 AX-8: drawn.
-    "showlabels", "noshowlabels", "pgmgrid", "nopgmgrid", "labelminlen",
-    # WP-44 AX-8/AX-14: drawn (the style names through
-    # _dash_axis_styles_expand).
-    "style", "tstyle", "labstyle", "gstyle", "tlstyle", "glstyle",
-    "nogextend"})
+    "novaluelabels", "norescale", "add", "labels", "nolabels", "ticks",
+    "noticks", "labcolor", "tlength", "tposition", "labgap", "labjustification",
+    "labalignment", "alternate", "altgap", "tlwidth", "tlcolor", "tlpattern",
+    "glwidth", "glcolor", "glpattern", "gmin", "nogmin", "gmax", "nogmax",
+    "gextend", "custom", "showlabels", "noshowlabels", "pgmgrid", "nopgmgrid",
+    "labelminlen", "style", "tstyle", "labstyle", "gstyle", "tlstyle",
+    "glstyle", "nogextend",
+})
 
 #: WP-49 basic:PT-12: the sub-options of graph options twoway takes and
 #: draws nothing different with, printing no note -- (option, sub-option's
@@ -67575,24 +67611,23 @@ def _dash_subopt_resolve(copies, table):
 #: textfirst, stacked, symplacement(), colgap(), and the legend's own
 #: subtitle(), note() and caption() stay named: Bokeh's legend item is the
 #: key then its text in one row, with no property to swap or stack them.
+# WP-43 LT-5: drawn as twoway draws them.
+# WP-43 LT-3: the key texts' textbox options (_dash_legend_key_text).
+# WP-43 LT-6: the layout sub-options (_dash_legend_layout).
+# WP-43 LT-21: textfirst and stacked (_dash_legend_key_order),
+# symplacement() (_dash_legend_key_boxes).  The legend's own note()
+# and caption() are named, not drawn (ruling D70).
 _DASH_LEGEND_SUBOPTS = frozenset({
-    "on", "off", "position", "ring", "order", "label", "lastlabel",
-    "cols", "rows", "size",
-    "holes", "colfirst", "nocolfirst", "title", "region", "bplacement",
-    "span", "nospan", "symxsize", "symysize", "keygap", "rowgap",
-    "textwidth", "forcesize", "noforcesize", "nobox", "box", "color",
-    "bmargin", "nobexpand", "colgap", "subtitle",
-    # WP-43 LT-5: drawn as twoway draws them.
-    "all", "draw", "nodraw",
-    # WP-43 LT-3: the key texts' textbox options (_dash_legend_key_text).
-    "justification", "alignment", "margin", "linegap", "tstyle", "bcolor",
-    "fcolor", "bfcolor", "lcolor", "lwidth", "lpattern",
-    # WP-43 LT-6: the layout sub-options (_dash_legend_layout).
-    "style", "width", "height", "xoffset", "yoffset", "showindex",
-    # WP-43 LT-21: textfirst and stacked (_dash_legend_key_order),
-    # symplacement() (_dash_legend_key_boxes).  The legend's own note()
-    # and caption() are named, not drawn (ruling D70).
-    "textfirst", "notextfirst", "stacked", "nostacked", "symplacement"})
+    "on", "off", "position", "ring", "order", "label", "lastlabel", "cols",
+    "rows", "size", "holes", "colfirst", "nocolfirst", "title", "region",
+    "bplacement", "span", "nospan", "symxsize", "symysize", "keygap", "rowgap",
+    "textwidth", "forcesize", "noforcesize", "nobox", "box", "color", "bmargin",
+    "nobexpand", "colgap", "subtitle", "all", "draw", "nodraw", "justification",
+    "alignment", "margin", "linegap", "tstyle", "bcolor", "fcolor", "bfcolor",
+    "lcolor", "lwidth", "lpattern", "style", "width", "height", "xoffset",
+    "yoffset", "showindex", "textfirst", "notextfirst", "stacked", "nostacked",
+    "symplacement",
+})
 
 #: legend(label(# text)): the key's number, then its text, read by
 #: _textbox_lines.  The number is bounded so no label can make int() read
@@ -67615,8 +67650,9 @@ def _dash_legend_unsupported(legend_opt):
 
 #: Textbox sub-options the figure title, the axis titles, the subtitle, the
 #: note and the caption honour.
-_DASH_TEXTBOX_HONOURED = frozenset({"size", "color", "prefix", "suffix",
-                                    "axis"})
+_DASH_TEXTBOX_HONOURED = frozenset({
+    "size", "color", "prefix", "suffix", "axis",
+})
 
 #: The further sub-options title(), subtitle(), note() and caption() draw
 #: (WP-31 D3; :func:`_dash_textbox_position`, :func:`_dash_textbox_style`).
@@ -67633,10 +67669,10 @@ _DASH_TEXTBOX_HONOURED = frozenset({"size", "color", "prefix", "suffix",
 _DASH_TEXTBOX_BOX_HONOURED = frozenset({
     "position", "ring", "span", "nospan", "justification", "alignment",
     "margin", "linegap", "box", "nobox", "bcolor", "bfcolor", "fcolor",
-    "lcolor", "lwidth", "lpattern", "bmargin", "nobexpand",
-    "tstyle", "placement", "orientation", "width", "height", "angle",
-    "lstyle", "blstyle", "blcolor", "blwidth", "blpattern", "blalign",
-    "lalign", "style"})
+    "lcolor", "lwidth", "lpattern", "bmargin", "nobexpand", "tstyle",
+    "placement", "orientation", "width", "height", "angle", "lstyle", "blstyle",
+    "blcolor", "blwidth", "blpattern", "blalign", "lalign", "style",
+})
 
 #: WP-44 AX-13: the sub-options an axis title draws -- xtitle(), ytitle()
 #: and the axis-2..9 forms -- beside size(), color(), prefix, suffix and
@@ -67654,7 +67690,8 @@ _DASH_AXTITLE_HONOURED = _DASH_TEXTBOX_HONOURED | frozenset({
 #: the two sizes; margin() takes the same route.
 _DASH_AXTITLE_BOX_WORDS = frozenset({
     "box", "bcolor", "bfcolor", "fcolor", "lcolor", "lwidth", "lpattern",
-    "width", "height"})
+    "width", "height",
+})
 
 
 def _dash_is_axis_title_option(option):
@@ -68559,7 +68596,9 @@ def _dash_textbox_margin_rel(scheme, option):
 _DASH_TITLE_LINE_EXCESS = 0.15
 
 #: The text boxes whose room :func:`_dash_title_standoffs` sets.
-_DASH_TITLE_ROOM_KEYS = ("title", "subtitle", "note", "caption")
+_DASH_TITLE_ROOM_KEYS = (
+    "title", "subtitle", "note", "caption",
+)
 
 
 def _dash_outline_border(fig):
@@ -69371,10 +69410,9 @@ _DASH_ADDED_TEXT_ORIENT = {
 #: draws (dash.ado's _dash_at_canon writes them in full).  Any other name
 #: (a hand-written spec) is named once and not drawn.
 _DASH_ADDED_TEXT_HONOURED = frozenset({
-    "size", "color", "justification", "orientation", "box", "nobox",
-    "fcolor", "lcolor", "lwidth", "margin", "placement", "tstyle",
-    "alignment", "width", "height", "linegap", "lstyle", "lpattern",
-    "lalign",
+    "size", "color", "justification", "orientation", "box", "nobox", "fcolor",
+    "lcolor", "lwidth", "margin", "placement", "tstyle", "alignment", "width",
+    "height", "linegap", "lstyle", "lpattern", "lalign",
 })
 
 #: text()'s vertical alignment as a shift from middle's place, up, in
@@ -70362,13 +70400,14 @@ def _dash_by_label_inside(fig, title, scheme, bo, place, mult=1.0):
 
 #: The textbox words a by() panel label's box draws (WP-31 D10): fill,
 #: outline and box on/off.
-_DASH_BY_LABEL_BOX_WORDS = ("fcolor", "bfcolor", "bcolor", "lcolor", "box",
-                            "nobox",
-                            # WP-31 D10c: the bystyles' label words --
-                            # astextbox (the box twoway draws by default),
-                            # blstyle() the outline's linestyle, margin()
-                            # the box's top and bottom margins.
-                            "astextbox", "blstyle", "margin")
+# WP-31 D10c: the bystyles' label words --
+# astextbox (the box twoway draws by default),
+# blstyle() the outline's linestyle, margin()
+# the box's top and bottom margins.
+_DASH_BY_LABEL_BOX_WORDS = (
+    "fcolor", "bfcolor", "bcolor", "lcolor", "box", "nobox", "astextbox",
+    "blstyle", "margin",
+)
 
 
 #: The subtitle() sub-options a by() panel label draws on its row beside
@@ -70382,9 +70421,10 @@ _DASH_BY_LABEL_BOX_WORDS = ("fcolor", "bfcolor", "bcolor", "lcolor", "box",
 #: turns the text (L14, rotate(-90)) and BokehJS clips a turned Label to
 #: the plot region, so the label row cannot carry it (BUGS.md "A by()
 #: panel label's orientation() is named, not drawn").
-_DASH_BY_LABEL_ROW_WORDS = ("justification", "lwidth", "lpattern", "span",
-                            "alignment", "linegap", "bmargin", "placement",
-                            "width", "height")
+_DASH_BY_LABEL_ROW_WORDS = (
+    "justification", "lwidth", "lpattern", "span", "alignment", "linegap",
+    "bmargin", "placement", "width", "height",
+)
 
 #: alignment()'s shift of a by() panel label's text in its box, a share of
 #: the font, up negative (WP-41 BY-10; by_label_truth.json against L00's
@@ -74772,8 +74812,9 @@ def _dash_by_side_grid(grid, side, nrows, ncols):
 #: WP-44 AX-9: the no forms of the transform words twoway's graph fails
 #: on draw the plain graph, as twoway draws them, so they are taken
 #: silently (the words themselves are refused in dash.ado, ruling D75).
-_DASH_SCALE_SUBOPTS = frozenset({"log", "reverse", "range", "noatanh",
-                                 "nologit", "nolog1m"})
+_DASH_SCALE_SUBOPTS = frozenset({
+    "log", "reverse", "range", "noatanh", "nologit", "nolog1m",
+})
 
 
 def _dash_scale_spec(raw, option="", seen=None, key=""):
@@ -75104,8 +75145,9 @@ def _dash_apply_z_options(fig, key_obj, mapper_obj, zopts, seen, key,
 
 #: xline()/yline() sub-options dash honours (lstyle() and lalign(): WP-30
 #: P1.21a; style(), noextend and extend: WP-30 P1.21b).
-_DASH_REFLINE_SUBOPTS = frozenset({"lcolor", "lpattern", "lwidth", "lstyle",
-                                   "lalign", "style"})
+_DASH_REFLINE_SUBOPTS = frozenset({
+    "lcolor", "lpattern", "lwidth", "lstyle", "lalign", "style",
+})
 
 
 def _dash_reference_lines(fig, graph_opts, seen=None, key="", scheme=None):
@@ -75843,13 +75885,14 @@ def _dash_pc_source(g_df, y1var, x1var, y2var, x2var, label_var="",
 #: The computed fit types: layers whose y series is computed, not a
 #: variable.  Their keys and titles come from ``_dash_layer_series``.
 _DASH_FIT_TYPES = frozenset({
-    "lfit", "qfit", "fpfit", "lpoly", "lowess", "mband", "mspline",
-    "function",
+    "lfit", "qfit", "fpfit", "lpoly", "lowess", "mband", "mspline", "function",
 })
 
 #: Plot types that produce TWO keys from one layer: the band and the line.
 #: Measured: ``twoway lfitci mpg weight`` has keys ["95% CI", "Fitted values"].
-_DASH_CI_TYPES = frozenset({"lfitci", "qfitci", "lpolyci", "fpfitci"})
+_DASH_CI_TYPES = frozenset({
+    "lfitci", "qfitci", "lpolyci", "fpfitci",
+})
 
 #: The fixed line text twoway gives a fit (twoway__lfit_serset.ado and the
 #: mband/mspline parsers; test/fixtures/series_label_truth.json).  fpfit,
@@ -76190,8 +76233,9 @@ def _dash_varlabel_group(plot):
 #: plot (WP-47 MS-3): those titled by their own variables.  A fit's,
 #: kdensity's or histogram's y is a variable twoway makes, and an
 #: immediate or function plot has none.
-_DASH_VARLABEL_OWN_TYPES = frozenset({"scatteri", "pci", "pcarrowi",
-                                      "function"})
+_DASH_VARLABEL_OWN_TYPES = frozenset({
+    "scatteri", "pci", "pcarrowi", "function",
+})
 
 
 def _dash_graph_varlabels(plots):
@@ -76958,8 +77002,8 @@ def _dash_spec_value(v):
 #: line with its head at the right end, pcbarrow at both; rarea a filled
 #: rect the key box's size outlined inside its edge.
 _DASH_KEY_SHAPES = frozenset({
-    "rcap", "rcapsym", "pccapsym", "dropline", "pcarrow", "pcbarrow",
-    "rarea"})
+    "rcap", "rcapsym", "pccapsym", "dropline", "pcarrow", "pcbarrow", "rarea",
+})
 
 #: The line, fill and hatch props a key proxy's Scatter takes.
 _DASH_KEY_PROPS = ("fill_color", "fill_alpha", "line_color", "line_alpha",
@@ -78935,8 +78979,9 @@ src.change.emit();
 #: under sort, price's under sort(price); a pc layer in x2's order).
 _DASH_ORDER_TYPES = frozenset({
     "scatter", "bar", "spike", "dropline", "dot", "rbar", "rspike", "rcap",
-    "rcapsym", "rscatter", "rpcap", "rpspike", "pcspike", "pccapsym",
-    "pcarrow", "pcbarrow", "pcscatter"})
+    "rcapsym", "rscatter", "rpcap", "rpspike", "pcspike", "pccapsym", "pcarrow",
+    "pcbarrow", "pcscatter",
+})
 
 
 def _dash_sorted_copy(source, view, key):
@@ -78971,8 +79016,9 @@ def _dash_sorted_copy(source, view, key):
         return source, view
 
 
-_DASH_JOIN_TYPES = frozenset({"line", "connected", "area", "rline", "rarea",
-                              "rconnected"})
+_DASH_JOIN_TYPES = frozenset({
+    "line", "connected", "area", "rline", "rarea", "rconnected",
+})
 
 
 def _dash_qual_cols_named(spec):
@@ -81013,10 +81059,11 @@ def _dash_report_empty_layer(gname, index, ptype, rows=None, why=""):
 #: segment per row: a row missing any of the layer's variables draws
 #: nothing in twoway (_dash_layer_all_missing).
 _DASH_PLAIN_TYPES = frozenset((
-    "scatter", "line", "connected", "area", "bar", "spike", "dropline",
-    "dot", "tsline", "tsrline", "rarea", "rbar", "rspike", "rcap", "rline",
+    "scatter", "line", "connected", "area", "bar", "spike", "dropline", "dot",
+    "tsline", "tsrline", "rarea", "rbar", "rspike", "rcap", "rline",
     "rconnected", "rcapsym", "rscatter", "rpcap", "rpspike", "pcspike",
-    "pccapsym", "pcarrow", "pcbarrow", "pcscatter"))
+    "pccapsym", "pcarrow", "pcbarrow", "pcscatter",
+))
 _DASH_LAYER_VAR_KEYS = ("yvar", "xvar", "var", "yvar1", "yvar2", "y1var",
                         "x1var", "y2var", "x2var")
 
@@ -82215,8 +82262,9 @@ def _dash_bound_extent(fig, source, view, xvar, options):
 #: scale of what it evaluates"): the fits whose x scale is their estimation
 #: sample's x range whether or not a point is drawn (lowess at the data,
 #: qfit, fpfit, lpoly and lpolyci over it), measured 18oct2026.
-_DASH_EVAL_X_TYPES = frozenset({"lowess", "qfit", "fpfit", "lpoly",
-                                "lpolyci"})
+_DASH_EVAL_X_TYPES = frozenset({
+    "lowess", "qfit", "fpfit", "lpoly", "lpolyci",
+})
 
 
 def _dash_tag_eval_extent(mapper, fig, before, pt, source, view, options,
