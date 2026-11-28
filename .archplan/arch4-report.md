@@ -25,7 +25,7 @@ Branch `architecture-consolidation`.  Tasks 1 and 2 (the function record, the tw
 | Counting rules: minor ticks between majors | `counts.minor` | 2 | done | `98ea4e7c` |
 | Counting rules: the centres of a key's levels | `counts.key` | 1 | done | `98ea4e7c` |
 | Counting rules: closed | | | see below | |
-| Number formats | | | second trial first | |
+| Number formats | | | trial run 28nov2026; see "The number-format trial"; waits for a ruling | |
 | Fits | | | after the format trial | |
 
 ### Dates: proof
@@ -80,6 +80,35 @@ The rest of the family, looked at 28nov2026:
 | `dash_invsym_keep` | stays by hand: the Python copy works in exact fractions on purpose, the script in doubles |
 
 The counting family is closed: six functions in four definitions.
+
+## The number-format trial (28nov2026)
+
+Question: can rules that build and read text have one definition?  The module `scripts.arch.trial4t1.run_fmt` prints the figures.
+
+**The translator** now holds text: `len(s)`, `s[i]`, `s[a:b]`, `s + t`, comparison, `s.startswith(t, i)`, `s.find(t)` and `"c" * n`.  It still refuses to write a number as text (`str()`, `format()`, f-strings): Python and JavaScript spell numbers differently (`1e+21` and `1e21`, `3.0` and `3`).
+
+**Part 1, the text layer: passes.**  Four functions of the writer, each run four ways on the same inputs.
+
+| Function | Inputs | Generated script = today's script | One Python = generated script | One Python = today's Python |
+|---|---|---|---|---|
+| thousands separators (`dash_fmt_group_thousands`) | 3,008 | all | all | all |
+| period and comma exchanged (`dash_fmt_swap_decimal_comma`) | 3,007 | all | all | all |
+| decimals of an `e` format (`dash_fmt_sci_decimals`) | 1,920 | all | all | all |
+| a date picture into its codes (`dash_fmt_tokenize_picture`) | 4,011 | all | all | all |
+
+**Part 2, the digits: correct, and far too slow in Python.**  Every numeric format starts from the exact decimal digits of a double.  Today's Python gets them from `decimal.Decimal`, which is C code; today's script from `BigInt`.  The restricted form has neither, only whole numbers below 2^53 and lists, so the digits have to be worked out one decimal digit at a time (`digits_r.py`).  That gives the right digits on all 2,014 values tried, and takes 177 microseconds a value in Python against 0.5 for Decimal: about 350 times slower.  Today's whole Python writer takes 3 to 6 microseconds a value.  A table column of 100,000 formatted values would go from about half a second to about 18 seconds.
+
+**What this means for the format functions.**
+
+| Part of the writer | Functions | Can it have one definition? |
+|---|---|---|
+| The digits: exact expansion, rounding on the digits | 4 in the script; `Decimal` in Python | No.  Each language keeps its own fast route.  They are small (about 90 lines of script) |
+| Pure text and count helpers: separators, comma swap, `e` decimals, picture tokens, picture width, digit count | about 8 | Yes, as trialled, with no other change |
+| The `f`, `g` and `e` writers and the number entry point (`dash_fmt_f_text`, `dash_fmt_g_text`, `dash_fmt_g_text_explicit`, `dash_fmt_sci_text`, `dash_fmt_number`, about 230 lines of script) | 7 | Only after a rewrite.  Today the Python copies pass `Decimal` values between them and the script copies pass digit text, so they are not two copies of one text.  One definition would have both languages pass digit text: the Python writers are rewritten from Decimal arithmetic to text, the two digit routines stay by hand underneath |
+| The date writer above the calendar (`dash_fmt_date`, `dash_fmt_render_code`) | 2 | Mostly: they pad whole numbers to a width, which needs one more helper in both languages (a whole number as text) |
+| Parsing a format (`dash_fmt_parse`), the hex and byte dumps, the entry points | about 8 | No: regular expressions, bit views, coercion |
+
+**The choice for the maintainer.**  (a) Convert the helpers and the date writer only: about 10 functions, no rewrite, low risk.  (b) Also rewrite the `f`, `g` and `e` writers onto digit text: about 7 more functions and the largest single piece of duplicated logic in the writer, but it re-does the most carefully measured code in the package (every display is tested against Stata's own output), so it needs the full format fixtures and an old-against-new run over millions of values.  (c) Leave the format family as it is: its pairs already agree bit for bit under the registry's test.
 
 ## Measures
 

@@ -34,12 +34,18 @@ parameters.  Inside a function:
                math.ceil, math.trunc, math.isfinite, math.isnan,
                x.append(v), x.copy(), and the module's own functions.
                math.inf and math.nan are the two constants
+  text         a string is read like a list: len(s), s[i], s[a:b] and
+               s[a:] (bounds that are not negative), s + t, comparison,
+               s.startswith(t, i), s.find(t), and "c" * n for a string
+               constant.  Text is built from text only: a number is never
+               written as text here (Python and JavaScript spell numbers
+               differently), so str(), format() and f-strings are refused
 
 Not in the form, on purpose: exp, log, pow and the trigonometric functions
 (their last bits differ between Python's library and a browser's), sum()
 and sorting (an order of operations the text does not show), negative
-indices, slices, strings built from numbers, and anything that touches a
-Bokeh model.
+indices, strings built from numbers, and anything that touches a Bokeh
+model.
 
 `translate(source, names)' returns the JavaScript; `names' maps a Python
 function to the name its JavaScript carries (wls -> dash_wls).  The helpers
@@ -131,9 +137,20 @@ class _Function:
         if isinstance(e, ast.BinOp):
             if isinstance(e.left, ast.List) or isinstance(e.right, ast.List):
                 return self.list_times(e)
+            if isinstance(e.op, ast.Mult) and isinstance(e.left, ast.Constant) \
+                    and isinstance(e.left.value, str):
+                # "c" * n: no copy for n below one, as in Python
+                n = self.arith(e.right)
+                return "%s.repeat(%s > 0 ? %s : 0)" % (
+                    json.dumps(e.left.value), n, n)
             if type(e.op) not in _BIN:
                 _refuse(e, "only + - * are arithmetic here; use div(), "
                            "fdiv() and pmod()")
+            if not isinstance(e.op, ast.Add) and any(
+                    isinstance(x, ast.Constant) and isinstance(x.value, str)
+                    for x in (e.left, e.right)):
+                _refuse(e, "text is repeated as \"c\" * n and joined by +; "
+                           "no other arithmetic on text")
             return "(%s %s %s)" % (self.operand(e.left, e.op, False),
                                    _BIN[type(e.op)],
                                    self.operand(e.right, e.op, True))
@@ -229,7 +246,19 @@ class _Function:
 
     def subscript(self, e):
         if isinstance(e.slice, ast.Slice):
-            _refuse(e, "no slices; copy with x.copy()")
+            sl = e.slice
+            if sl.step is not None or sl.lower is None:
+                _refuse(e, "a slice is x[a:b] or x[a:]")
+            for bound in (sl.lower, sl.upper):
+                if isinstance(bound, ast.UnaryOp) or (
+                        isinstance(bound, ast.Constant)
+                        and isinstance(bound.value, (int, float))
+                        and bound.value < 0):
+                    _refuse(e, "no negative bound in a slice")
+            if sl.upper is None:
+                return "%s.slice(%s)" % (self.expr(e.value), self.arith(sl.lower))
+            return "%s.slice(%s, %s)" % (self.expr(e.value), self.arith(sl.lower),
+                                         self.arith(sl.upper))
         i = e.slice
         if isinstance(i, ast.UnaryOp) or (isinstance(i, ast.Constant)
                                           and isinstance(i.value, (int, float))
@@ -271,7 +300,7 @@ class _Function:
         if isinstance(e, ast.Constant) and isinstance(e.value, bool):
             return self.expr(e)
         if isinstance(e, ast.Call) and isinstance(e.func, ast.Attribute) \
-                and e.func.attr in ("isfinite", "isnan"):
+                and e.func.attr in ("isfinite", "isnan", "startswith"):
             return self.expr(e)
         _refuse(e, "a condition is a comparison, not a bare value")
 
@@ -290,7 +319,13 @@ class _Function:
                 return "%s.push(%s)" % (self.expr(f.value), plain[0])
             if f.attr == "copy" and not args:
                 return "%s.slice()" % self.expr(f.value)
-            _refuse(e, "no method but append and copy")
+            if f.attr == "startswith" and len(args) == 2:
+                return "%s.startsWith(%s, %s)" % (self.expr(f.value), plain[0],
+                                                  plain[1])
+            if f.attr == "find" and len(args) == 1:
+                return "%s.indexOf(%s)" % (self.expr(f.value), plain[0])
+            _refuse(e, "no method but append, copy, startswith(t, i) and "
+                       "find(t)")
         if not isinstance(f, ast.Name):
             _refuse(e, "a call names its function")
         if f.id == "len" and len(args) == 1:

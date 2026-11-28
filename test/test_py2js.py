@@ -194,6 +194,31 @@ class TestWhatItWrites:
                 assert T.canon(T.decode(json.loads(r[0]))) == \
                     T.canon(scope[py_name](*c)), (py_name, c)
 
+    def test_text_is_read_like_a_list(self):
+        js = _js('out = ""\nfor i in range(len(a)):\n    out += a[i]\n'
+                 'if a.startswith(b, 2) and a.find(b) >= 0:\n'
+                 '    out = out + a[1:3] + a[2:] + "0" * (len(b) - 1)\n'
+                 'return out')
+        assert 'out = "";' in js and "out += a[i];" in js
+        assert "if (a.startsWith(b, 2) && (a.indexOf(b) >= 0)) {" in js
+        assert ('out = out + a.slice(1, 3) + a.slice(2) + '
+                '"0".repeat(b.length - 1 > 0 ? b.length - 1 : 0);') in js
+
+    @requires_node
+    def test_text_means_the_same_in_both_languages(self):
+        src = ('def f(a, b):\n    out = ""\n    for i in range(len(a)):\n'
+               '        if a.startswith(b, i):\n            out += "[" + a[i:i + 2] + "]"\n'
+               '        else:\n            out += a[i]\n'
+               '    return out + "|" + a[2:] + "|" + "ab" * (a.find(b) - 1)\n')
+        lib = py2js.translate(src, {"f": "dash_f"}) + 'LIB["dash_f"] = dash_f;\n'
+        scope = {}
+        exec(src, scope)
+        cases = [["abcabc", "bc"], ["", "x"], ["aaa", "a"], ["x,y.z", ","],
+                 ["abc", "zz"], ["ab", ""], ["héllo wörld", "ö"]]
+        got = jsvec.replay_source(lib, {"dash_f": [json.dumps(c) for c in cases]})
+        for c, r in zip(cases, got["dash_f"]):
+            assert json.loads(r[0]) == scope["f"](*c), c
+
     def test_a_docstring_is_dropped(self):
         assert '"""' not in _js('"""what it does"""\nreturn a') \
             and "what it does" not in _js('"""what it does"""\nreturn a')
@@ -211,7 +236,16 @@ class TestWhatItRefuses:
         ("return sum([a, b])", "sum()"),
         ("return sorted([a, b])", "sorted()"),
         ("return a[-1]", "negative index"),
-        ("return a[1:]", "slices"),
+        ("return a[:2]", "x[a:b] or x[a:]"),
+        ("return a[1:5:2]", "x[a:b] or x[a:]"),
+        ("return a[-2:]", "negative bound"),
+        ("return a[1:-1]", "negative bound"),
+        ("return a * \"ab\"", "no other arithmetic on text"),
+        ("return \"ab\" - a", "no other arithmetic on text"),
+        ("return a.startswith(b)", "startswith(t, i)"),
+        ("return a.upper()", "startswith(t, i)"),
+        ("return f\"{a}\"", "JoinedStr"),
+        ("return \"%d\" % a", "div()"),
         ("return a[-b]", "negative index"),
         ("if a:\n    return 1\nreturn 0", "bare value"),
         ("while a:\n    a -= 1\nreturn a", "bare value"),
@@ -230,7 +264,7 @@ class TestWhatItRefuses:
         ("x = y = a\nreturn x", "one target"),
         ("return undefined_name", "not a parameter"),
         ("return a.real", "no attribute"),
-        ("return a.sort()", "append and copy"),
+        ("return a.sort()", "append, copy"),
         ("return min(a, b, 1)", "min()"),
         ("return f(a, b=1)", "keyword"),
         ("return float(a)", "float()"),
@@ -342,6 +376,47 @@ class TestTheTrialSources:
             if len(set(labels)) == len(labels):
                 assert cvar_r.bins(dom, dom, eff, discrete) == [
                     -1 if b is None else labels.index(b) for b in binned]
+
+    @pytest.mark.parametrize("name", ["group_thousands", "swap_decimal_comma",
+                                      "sci_decimals", "tokenize_picture"])
+    def test_the_format_trial_s_text_rules_are_python_s_own(self, record, name):
+        """The number-format trial: each text rule, run as Python, gives
+        today's JavaScript's recorded results and today's Python's."""
+        import dash_render as dr
+        from scripts.arch.trial4t1 import fmt_r, run_fmt
+        key = run_fmt.NAMES[name]
+        for v in record[key]["vectors"]:
+            got = T.canon(getattr(fmt_r, name)(*T.decode(v["args"])))
+            assert got == T.canon(T.decode(v["ret"])), v["args"]
+        for args in run_fmt.text_inputs()[key][:300]:
+            assert T.canon(getattr(fmt_r, name)(*args)) == T.canon(
+                getattr(dr, run_fmt.TODAY_PY[key])(*args)), args
+
+    def test_the_format_trial_s_codes_are_the_writer_s(self):
+        import dash_render as dr
+        from scripts.arch.trial4t1 import fmt_r
+        assert fmt_r.CODES == list(dr._DASH_FMT_CODES)
+
+    @requires_node
+    def test_the_format_trial_s_generated_script_gives_the_recorded_results(
+            self, record):
+        from scripts.arch.trial4t1 import run_fmt
+        lib, _ = trial.generated("fmt_r", run_fmt.NAMES)
+        doc = {"functions": {k: record[k] for k in run_fmt.NAMES.values()}}
+        got = jsvec.replay_source(lib, jsvec.vectors_of(doc))
+        for key in run_fmt.NAMES.values():
+            for v, r in zip(record[key]["vectors"], got[key]):
+                assert json.loads(r[0]) == v["ret"], (key, v["args"])
+
+    def test_the_format_trial_s_digits_are_exact(self):
+        import decimal
+        from scripts.arch.trial4t1 import digits_r, run_fmt
+        for a in run_fmt.digit_values()[:200]:
+            ip, fp = digits_r.exact_digits(a)
+            text = "".join(map(str, ip)) + "." + "".join(map(str, fp or [0]))
+            assert decimal.Decimal(text) == decimal.Decimal(a), a
+        assert digits_r.exact_digits(0.5) == [[0], [5]]
+        assert digits_r.exact_digits(22.0) == [[2, 2], []]
 
     def test_the_trial_s_streams_are_fixed(self):
         a, b = trial.Lcg(5), trial.Lcg(5)
