@@ -57,6 +57,8 @@ BLOCKS = {
                    "_MAX_AXIS_TICKS": "DASH_TS_MAXT"},
         "calls": {"_dash_natscale_ticks": "dash_natscale"},
         "prelude": True},
+    "counts.percentile": {},
+    "counts.cuts": {},
 }
 
 _PY = re.compile(r"^# BEGIN one definition (\S+) \([^\n]*\)\n(.*?)^# END one definition \1\n",

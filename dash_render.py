@@ -16338,6 +16338,90 @@ def _dash_colorvar_step_index(cuts, values):
     return out
 
 
+# BEGIN one definition counts.cuts (the page's JavaScript is generated from this text by scripts/gen_twins.py; restricted form, see scripts/py2js.py)
+def _dash_r_cvar_cuts(lo, hi, given, nlevels, minmax, discrete):
+    """The colour key's cut list over values from *lo* to *hi*
+    (colorvar_options.sthlp): colorlevels(#)'s equally spaced cuts
+    (*nlevels*; one more under colordiscrete, twoway's
+    set_colorcuts_from_levels), else colorcuts()'s (*given*) at or above
+    the minimum, the minimum itself when none is; with the minimum and the
+    maximum under colorvarminmax; sorted, each value once.  Over a single
+    value colorlevels() cuts at that value with its repeats (WP-42 CV-12),
+    the only list here that keeps them."""
+    eff = []
+    cnt = 0
+    if nlevels is not None:
+        cnt = nlevels
+        if discrete is True:
+            cnt += 1
+    if cnt != 0 and hi == lo:
+        for i in range(1, cnt):
+            eff.append(lo)
+        if minmax is True:
+            eff.append(lo)
+            eff.append(hi)
+        return eff
+    if cnt != 0:
+        step = _dash_r_div(hi - lo, cnt)
+        for i in range(1, cnt):
+            eff.append(i * step + lo)
+    elif given is not None:
+        for c in given:
+            if c >= lo:
+                seen = False
+                for e in eff:
+                    if e == c:
+                        seen = True
+                if seen is False:
+                    eff.append(c)
+        if len(eff) == 0:
+            eff.append(lo)
+    if minmax is True:
+        eff.append(lo)
+        eff.append(hi)
+    out = []
+    for c in eff:
+        seen = False
+        for e in out:
+            if e == c:
+                seen = True
+        if seen is True:
+            continue
+        out.append(c)
+        j = len(out) - 1
+        while j > 0 and out[j - 1] > out[j]:
+            t = out[j]
+            out[j] = out[j - 1]
+            out[j - 1] = t
+            j -= 1
+    return out
+
+
+def _dash_r_cvar_bin(v, eff, discrete, lo, hi):
+    """The bin of the value *v* under the cuts *eff* over a domain from
+    *lo* to *hi* (None for a domain with no value): its place among the
+    labels, or -1 -- drawn in the missing colour -- for a missing value, a
+    value outside the domain and, under colordiscrete, a value equal to no
+    cut.  Without colordiscrete a value on a cut is in the bin below."""
+    if len(eff) == 0 or lo is None:
+        return -1
+    if math.isnan(v) or v < lo or v > hi:
+        return -1
+    if discrete is True:
+        i = 0
+        for c in eff:
+            if v == c:
+                return i
+            i += 1
+        return -1
+    b = 0
+    for c in eff:
+        if c < v:
+            b += 1
+    return b
+# END one definition counts.cuts
+
+
 def _dash_colorvar_cuts(col_vals, cuts, levels, minmax, discrete=False):
     """The effective, sorted, de-duplicated colorvar cut list (GAPS2 X2).
 
@@ -16373,29 +16457,11 @@ def _dash_colorvar_cuts(col_vals, cuts, levels, minmax, discrete=False):
     lo_v = float(np.min(finite))
     hi_v = float(np.max(finite))
 
-    if levels is not None:
-        cnt = int(levels) + (1 if discrete else 0)
-        if hi_v == lo_v:
-            # WP-42 CV-12: over one value twoway's cuts are all that value,
-            # at zero width (forvalues over a step of 0; measured,
-            # colorvar_plegend_truth.json I5: colorlevels(3) keys 3 3, every
-            # marker the first colour; I5m adds the minimum and maximum, 3
-            # 3 3 3), kept with their repeats.
-            eff = [lo_v] * (cnt - 1)
-            return eff + [lo_v, hi_v] if minmax else eff
-        edges = np.linspace(lo_v, hi_v, cnt + 1)
-        eff = [float(x) for x in edges[1:-1]]
-    elif cuts is not None:
-        kept = sorted({float(c) for c in cuts if float(c) >= lo_v})
-        eff = kept if kept else [lo_v]
-    else:
-        eff = []
-
-    if minmax:
-        eff = sorted(set(eff) | {lo_v, hi_v})
-    else:
-        eff = sorted(set(eff))
-    return eff
+    # The rule itself is counts.cuts (:func:`_dash_r_cvar_cuts`), which the
+    # saved page's script is generated from.
+    return _dash_r_cvar_cuts(
+        lo_v, hi_v, None if cuts is None else [float(c) for c in cuts],
+        None if levels is None else int(levels), bool(minmax), bool(discrete))
 
 
 def _dash_colorvar_bins(col_vals, cuts, discrete, label_of,
@@ -16450,9 +16516,6 @@ def _dash_colorvar_bins(col_vals, cuts, discrete, label_of,
     else:
         _lo_v = _hi_v = None
 
-    def _outside(v: float) -> bool:
-        return np.isnan(v) or _lo_v is None or v < _lo_v or v > _hi_v
-
     if not cuts:
         return [], [None for _ in rows], bool(len(dom))
 
@@ -16460,12 +16523,8 @@ def _dash_colorvar_bins(col_vals, cuts, discrete, label_of,
         labels = [label_of(c) for c in cuts]
 
         def _assign(v: float) -> "str | None":
-            if _outside(v):
-                return None
-            for c, lab in zip(cuts, labels):
-                if float(v) == c:
-                    return lab
-            return None
+            i = _dash_r_cvar_bin(float(v), cuts, True, _lo_v, _hi_v)
+            return None if i < 0 else labels[i]
 
         binned = [_assign(v) for v in rows]
         has_missing = bool(np.isnan(dom).any()) or any(
@@ -16495,10 +16554,8 @@ def _dash_colorvar_bins(col_vals, cuts, discrete, label_of,
             labels = _interval_labels(lambda v: f"{v:g}")
 
         def _assign(v: float) -> "str | None":
-            if _outside(v):
-                return None
-            idx = int(np.searchsorted(cuts, v, side="left"))
-            return labels[min(idx, n_bins - 1)]
+            i = _dash_r_cvar_bin(float(v), cuts, False, _lo_v, _hi_v)
+            return None if i < 0 else labels[i]
 
         binned = [_assign(v) for v in rows]
         has_missing = bool(np.isnan(dom).any())
@@ -34208,44 +34265,44 @@ def _lpoly_rot_detail(x, y, w=None, degree=0, kernel="epanechnikov") -> dict:
 _KDE_BANDWIDTH_RULE = "silverman-0.9-min-sd-iqr/1.349"
 
 
-def _stata_percentile(sorted_arr: "np.ndarray", p: float) -> float:
-    """Stata's percentile, which is not numpy's.
+# BEGIN one definition counts.percentile (the page's JavaScript is generated from this text by scripts/gen_twins.py; restricted form, see scripts/py2js.py)
+def _dash_r_pctl(xs, p):
+    """Stata's percentile of the ascending values *xs*, which is not
+    numpy's ([R] summarize): with i = n*p/100, the mean of x_(i) and
+    x_(i+1) when i is a whole number and x_(ceil(i)) otherwise; NaN for no
+    value.  numpy interpolates linearly instead, and the difference is not
+    cosmetic: numpy's rule made dash's kernel-density bandwidth differ from
+    Stata's in the third significant figure on auto/mpg.
 
-    [R] summarize: with ``i = n*p/100``, the percentile is
-    ``(x_(i) + x_(i+1))/2`` when *i* is an integer and ``x_(ceil(i))``
-    otherwise.  numpy interpolates linearly instead, and the difference is
-    not cosmetic: using numpy's rule made dash's kernel-density bandwidth
-    differ from Stata's in the third significant figure on auto/mpg.
-
-    "An integer" is Stata's own test, measured against ``_pctile`` on
-    1,643,898 (n, p) cases (test/fixtures/kpi_pctile_truth.json): *i* is
-    ``n*p/100`` in double and counts as an integer when it is within a
-    RELATIVE 1e-15 of one.  The absolute 1e-12 this used before disagreed
-    with Stata on 1,947 one- and two-decimal percentiles at n = 10,000 to
-    1,000,000 -- p81.93 of 1..10000 is 8193.5 in Stata, and 10000*81.93/100
-    is 8193.0000000000018, which 1e-12 called fractional -- and on ulp-wide
-    steps around small integers, which a relative bound tells apart.
-
-    Args:
-        sorted_arr: Observations sorted ascending.
-        p:          Percentile in [0, 100].
-
-    Returns:
-        The percentile value.
-    """
-    n = len(sorted_arr)
+    "A whole number" is Stata's own test, measured against ``_pctile`` on
+    1,643,898 (n, p) cases (test/fixtures/kpi_pctile_truth.json): i is
+    n*p/100 in double and counts as whole when it is within a RELATIVE
+    1e-15 of one.  An absolute 1e-12 disagreed with Stata on 1,947 one- and
+    two-decimal percentiles at n = 10,000 to 1,000,000 -- p81.93 of
+    1..10000 is 8193.5 in Stata, and 10000*81.93/100 is
+    8193.0000000000018, which 1e-12 called fractional -- and on ulp-wide
+    steps around small integers, which a relative bound tells apart."""
+    n = len(xs)
     if n == 0:
-        return float("nan")
-    i = n * p / 100.0
-    if abs(i - round(i)) <= 1e-15 * abs(i):
-        k = int(round(i))
-        if k >= n:
-            return float(sorted_arr[-1])
-        if k <= 0:
-            return float(sorted_arr[0])
-        return float((sorted_arr[k - 1] + sorted_arr[k]) / 2.0)
-    k = int(math.ceil(i))
-    return float(sorted_arr[min(max(k, 1), n) - 1])
+        return math.nan
+    i = _dash_r_div(n * p, 100)
+    r = math.floor(i + 0.5)
+    if abs(i - r) <= 1e-15 * abs(i):
+        if r >= n:
+            return xs[n - 1]
+        if r <= 0:
+            return xs[0]
+        return _dash_r_div(xs[r - 1] + xs[r], 2)
+    k = math.ceil(i)
+    return xs[min(max(k, 1), n) - 1]
+# END one definition counts.percentile
+
+
+def _stata_percentile(sorted_arr: "np.ndarray", p: float) -> float:
+    """Stata's percentile of the ascending *sorted_arr* (*p* in [0, 100]),
+    as a float: :func:`_dash_r_pctl`, the one definition the saved page's
+    ``dash_r_pctl`` is generated from."""
+    return float(_dash_r_pctl(sorted_arr, p))
 
 
 def _stata_weighted_percentile(sorted_arr: "np.ndarray",
@@ -38867,19 +38924,29 @@ dash_apply_kpis(new_data, [], [], ROW_ID);  // superseded below
 // bandwidth is derived from it and the two curves have to coincide.  i is an
 // integer when it is within a RELATIVE 1e-15 of one, as Stata's _pctile
 // decides (measured; see _stata_percentile).  `sorted` must be ascending.
-function dash_pctl(sorted, p) {
-    const n = sorted.length;
-    if (n === 0) return NaN;
-    const i = n * p / 100;
-    const r = Math.round(i);
-    if (Math.abs(i - r) <= 1e-15 * Math.abs(i)) {
-        if (r >= n) return sorted[n - 1];
-        if (r <= 0) return sorted[0];
-        return (sorted[r - 1] + sorted[r]) / 2;
-    }
-    const k = Math.ceil(i);
-    return sorted[Math.min(Math.max(k, 1), n) - 1];
+function dash_pctl(sorted, p) { return dash_r_pctl(sorted, p); }
+// BEGIN generated counts.percentile (by scripts/gen_twins.py from the one definition in dash_render.py; edit that, not this text)
+function dash_r_pctl(xs, p) {
+let n, i, r, k;
+n = xs.length;
+if (n === 0) {
+return NaN;
 }
+i = n * p / 100;
+r = Math.floor(i + 0.5);
+if (Math.abs(i - r) <= 1e-15 * Math.abs(i)) {
+if (r >= n) {
+return xs[n - 1];
+}
+if (r <= 0) {
+return xs[0];
+}
+return (xs[r - 1] + xs[r]) / 2;
+}
+k = Math.ceil(i);
+return xs[(n < (1 > k ? 1 : k) ? n : (1 > k ? 1 : k)) - 1];
+}
+// END generated counts.percentile
 // Stata's WEIGHTED percentile ([R] summarize): with W_j the running sum of
 // the weights of the sorted values and P = p/100 * W, the first j with
 // W_j >= P gives x_j, or the mean of x_j and x_(j+1) when W_j == P exactly.
@@ -55496,6 +55563,105 @@ function dash_cvar_bin_rows(inputs, key, order, cols) {
   for (const rid of rows.keys()) if (!seen.has(rid)) ids.push(rid);
   return [ids, rows];
 }
+// BEGIN generated counts.cuts (by scripts/gen_twins.py from the one definition in dash_render.py; edit that, not this text)
+function dash_r_cvar_cuts(lo, hi, given, nlevels, minmax, discrete) {
+let eff, cnt, i, step, c, seen, e, out, j, t;
+eff = [];
+cnt = 0;
+if (nlevels !== null) {
+cnt = nlevels;
+if (discrete === true) {
+cnt += 1;
+}
+}
+if ((cnt !== 0) && (hi === lo)) {
+for (i = 1; i < cnt; i += 1) {
+eff.push(lo);
+}
+if (minmax === true) {
+eff.push(lo);
+eff.push(hi);
+}
+return eff;
+}
+if (cnt !== 0) {
+step = (hi - lo) / cnt;
+for (i = 1; i < cnt; i += 1) {
+eff.push(i * step + lo);
+}
+} else {
+if (given !== null) {
+for (c of given) {
+if (c >= lo) {
+seen = false;
+for (e of eff) {
+if (e === c) {
+seen = true;
+}
+}
+if (seen === false) {
+eff.push(c);
+}
+}
+}
+if (eff.length === 0) {
+eff.push(lo);
+}
+}
+}
+if (minmax === true) {
+eff.push(lo);
+eff.push(hi);
+}
+out = [];
+for (c of eff) {
+seen = false;
+for (e of out) {
+if (e === c) {
+seen = true;
+}
+}
+if (seen === true) {
+continue;
+}
+out.push(c);
+j = out.length - 1;
+while ((j > 0) && (out[j - 1] > out[j])) {
+t = out[j];
+out[j] = out[j - 1];
+out[j - 1] = t;
+j -= 1;
+}
+}
+return out;
+}
+function dash_r_cvar_bin(v, eff, discrete, lo, hi) {
+let i, c, b;
+if ((eff.length === 0) || (lo === null)) {
+return -1;
+}
+if (Number.isNaN(v) || (v < lo) || (v > hi)) {
+return -1;
+}
+if (discrete === true) {
+i = 0;
+for (c of eff) {
+if (v === c) {
+return i;
+}
+i += 1;
+}
+return -1;
+}
+b = 0;
+for (c of eff) {
+if (c < v) {
+b += 1;
+}
+}
+return b;
+}
+// END generated counts.cuts
 function dash_cvar_relevel_bins(pl, kv) {
   // _dash_cvar_relevel_bins: colorlevels()/colorcuts() binned again over
   // the rows the layer holds (_dash_colorvar_cuts and _dash_colorvar_bins),
@@ -55533,29 +55699,12 @@ function dash_cvar_relevel_bins(pl, kv) {
   }
   if (kv) dom = units(kv);
   const fin = dom.filter((v) => !isNaN(v));
-  let eff = [];
-  if (fin.length) {
-    const lo = Math.min(...fin), hi = Math.max(...fin);
-    // Under colordiscrete one more step (WP-42 CV-2, yxview.class's
-    // set_colorcuts_from_levels): # cuts at the range over # + 1.
-    const cnt = (pl.nlevels !== null && pl.nlevels !== undefined)
-      ? pl.nlevels + (pl.discrete ? 1 : 0) : 0;
-    if (cnt && hi === lo) {
-      // WP-42 CV-12: over one value every cut is that value, repeats kept.
-      for (let i = 1; i < cnt; i++) eff.push(lo);
-      if (pl.minmax) eff = eff.concat([lo, hi]);
-    } else {
-      if (cnt) {
-        const step = (hi - lo) / cnt;
-        for (let i = 1; i < cnt; i++) eff.push(i * step + lo);
-      } else if (pl.cuts) {
-        eff = Array.from(new Set(pl.cuts.filter((c) => c >= lo)));
-        if (!eff.length) eff = [lo];
-      }
-      if (pl.minmax) eff = eff.concat([lo, hi]);
-      eff = Array.from(new Set(eff)).sort((a, b) => a - b);
-    }
-  }
+  // The cuts are counts.cuts (dash_r_cvar_cuts), generated from
+  // _dash_r_cvar_cuts.
+  const eff = fin.length ? dash_r_cvar_cuts(
+    Math.min(...fin), Math.max(...fin), pl.cuts ? Array.from(pl.cuts) : null,
+    (pl.nlevels !== null && pl.nlevels !== undefined) ? pl.nlevels : null,
+    !!pl.minmax, !!pl.discrete) : [];
   const fmtv = (v) => dash_fmt_text(v, pl.fmt || "%8.0gc", null,
                                     pl.dp || "period", null);
   const vlab = (v) => {
@@ -55564,7 +55713,6 @@ function dash_cvar_relevel_bins(pl, kv) {
   };
   const lo_v = fin.length ? Math.min(...fin) : null;
   const hi_v = fin.length ? Math.max(...fin) : null;
-  const outside = (v) => isNaN(v) || lo_v === null || v < lo_v || v > hi_v;
   let labels = [], missing;
   if (!eff.length) {
     missing = dom.length > 0;
@@ -55591,13 +55739,8 @@ function dash_cvar_relevel_bins(pl, kv) {
     missing = dom.some((v) => isNaN(v));
   }
   const bin = (vals) => vals.map((v) => {
-    if (!eff.length || outside(v)) return null;
-    if (pl.discrete) {
-      const i = eff.findIndex((c) => v === c);
-      return i < 0 ? null : labels[i];
-    }
-    const i = eff.filter((c) => c < v).length;
-    return labels[Math.min(i, labels.length - 1)];
+    const i = dash_r_cvar_bin(v, eff, !!pl.discrete, lo_v, hi_v);
+    return i < 0 ? null : labels[i];
   });
   const k = labels.length;
   const pal = (pl.pals || {})[String(k)] || [];
@@ -89021,6 +89164,7 @@ class ServerAppBuilder:
                          "_dash_sci_text", "_dash_f_sci_fallback",
                          "_dash_f_text", "_dash_g_text", "_dash_float32_text",
                          "_dash_r_div", "_dash_r_fdiv", "_dash_r_pmod",
+                         "_dash_r_pctl", "_dash_r_cvar_cuts", "_dash_r_cvar_bin",
                          "_dash_r_ymd", "_dash_r_first_weekday",
                          "_dash_r_calendar",
                          "_dash_fmt_calendar", "_dash_fmt_render_code",

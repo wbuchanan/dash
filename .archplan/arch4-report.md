@@ -20,7 +20,9 @@ Branch `architecture-consolidation`.  Tasks 1 and 2 (the function record, the tw
 | Dates: the calendar of a date | `dates.calendar` | 3 | done | `cd5b4535` |
 | Dates: the date-tick model | `dates.ticks` | 17 | done | `cbae55f0` |
 | Dates: what is left | | | see below | |
-| Counting rules | | | next | |
+| Counting rules: Stata's percentile | `counts.percentile` | 1 | done | this commit |
+| Counting rules: the colour key's cuts and a value's bin | `counts.cuts` | 2 | done | this commit |
+| Counting rules: what is left | | | see below | |
 | Number formats | | | second trial first | |
 | Fits | | | after the format trial | |
 
@@ -53,13 +55,28 @@ One number changed inside Python and is not visible anywhere: `_dash_ts_cost` ad
 | `dash_g12`, `dash_fmt_date`, `dash_fmt_render_code`, `dash_fmt_tokenize_picture` | they build text; they wait for the number-format trial |
 | `dash_tsnatscale`, `dash_ts_axis_ticks` | entry points: coercion, a table read by key, a try and catch |
 
+### Counting rules: proof and what is left
+
+| Check | Result |
+|---|---|
+| Old tree against new, `_stata_percentile`, 40,000 inputs (n from 0 to 10,000) | 0 differ (value and type) |
+| Old tree against new, `dash_pctl`, 12,000 inputs; and the script against Python | 0 differ |
+| Old tree against new, `_dash_colorvar_cuts` and `_dash_colorvar_bins`, 3,700 cases | 0 differ |
+| Old tree against new, `dash_cvar_relevel_bins` on stand-in models, the same 3,700 cases (labels and every row's bin) | 0 differ, no error |
+| Output record, 1,002 entries, both Bokeh versions, callback text masked | identical |
+| Whole Python tier; batch tier | 24,203 passed; 8,210 passed |
+
+A rule is converted only where the Python does not get slower.  The restricted form is plain loops; numpy does the same work on a whole column many times faster.  So these stay as two copies under the registry's test, by design: the weighted percentile (`np.cumsum` and `np.searchsorted`), a card's moments, the histogram's bins and their members, the medians of `mband`.  The colour cuts were converted by keeping the column work (minimum and maximum) outside the definition: the definition takes the two numbers.
+
+Still to look at in this family: `dash_natscale` (the tick rule for a plain number axis, 54 lines, its Python copy under another name), the minor-tick rules, the key's bin centres, `dash_invsym_keep`.
+
 ## Measures
 
 | Measure | At the trial | Now |
 |---|---|---|
-| Pairs still written twice by hand (registry) | 136 | 120 |
-| Pairs of a generated function and its definition | 0 | 22 |
-| Script functions with recorded vectors | 170 of 239 | 175 of 244 |
+| Pairs still written twice by hand (registry) | 136 | 119 |
+| Pairs of a generated function and its definition | 0 | 25 |
+| Script functions with recorded vectors | 170 of 239 | 178 of 247 |
 
 ## Tests touched, and why
 

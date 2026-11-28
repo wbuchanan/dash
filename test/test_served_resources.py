@@ -525,7 +525,11 @@ _SAVED_DIGEST = (
     # text written without indentation or redundant brackets; finish and
     # writer JS text only (the record is identical with callback text
     # masked, under both Pythons).
-    "e02f7234db2cebf8a31b309fb794ad5c990455d2d6e29c3f75fb92fb5bc75866")
+    # old -> new: e02f723 -> 65fa5c3: ARCH-4, the percentile generated from
+    # its one definition (counts.percentile); filter JS text only: the
+    # filter script of a450960d spliced into the new tree gives e02f723;
+    # the same under both Pythons.
+    "65fa5c36df76229616c129687d283dea6b5cbb1e4952cc629de6f516e5e831aa")
 
 
 # ===========================================================================

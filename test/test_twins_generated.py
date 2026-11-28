@@ -404,3 +404,100 @@ class TestTheDateTicks:
         for c, r in zip(cases, got["dash_tsnatscale"]):
             assert T.canon(T.decode(json.loads(r[0]))) == T.canon(
                 dr._dash_tsnatscale_ticks(*c)), c
+
+
+def _count_cases():
+    """Fixed inputs: (ascending values, percentile) and (domain, colorcuts,
+    colorlevels, colorvarminmax, colordiscrete)."""
+    us = _stream(41, 400000)
+    pct, cuts = [], []
+    for i in range(3000):
+        n = [0, 1, 2, 3, 7, 10, 100][i % 7]
+        xs = sorted(round((next(us) - 0.5) * 200, i % 3) for _ in range(n))
+        p = [25, 50, 75, 10, 90, 0, 100, 81.93, 33.3][i % 9]
+        pct.append((xs, p))
+    for i in range(1200):
+        n = int(next(us) * 25)
+        dom = [math.nan if next(us) < 0.1 else
+               (float(int(next(us) * 6)) if i % 2 else (next(us) - 0.5) * 40)
+               for _ in range(n)]
+        if i % 3:
+            cuts.append((dom, None, 1 + int(next(us) * 9), bool(i & 1), bool(i & 2)))
+        else:
+            given = [(next(us) - 0.5) * 50 for _ in range(int(next(us) * 6))]
+            cuts.append((dom, given, None, bool(i & 1), bool(i & 2)))
+    return pct, cuts
+
+
+class TestTheCountingRules:
+    """counts.percentile and counts.cuts: each against values measured in
+    Stata or worked by hand, and against what the hand-written copies gave."""
+
+    def test_the_percentile_is_stata_s(self):
+        """[R] summarize's rule, and the case an absolute tolerance got
+        wrong (p81.93 of 1..10000 is 8193.5 in Stata)."""
+        assert dr._dash_r_pctl([1, 2, 3, 4], 50) == 2.5
+        assert dr._dash_r_pctl([1, 2, 3, 4], 25) == 1.5
+        assert dr._dash_r_pctl([1, 2, 3, 4, 5], 50) == 3
+        assert dr._dash_r_pctl([1, 2, 3, 4, 5], 10) == 1
+        assert dr._dash_r_pctl([7], 99) == 7
+        assert dr._dash_r_pctl([1, 2, 3], 0) == 1
+        assert dr._dash_r_pctl([1, 2, 3], 100) == 3
+        assert dr._dash_r_pctl(list(range(1, 10001)), 81.93) == 8193.5
+        assert math.isnan(dr._dash_r_pctl([], 50))
+
+    def test_the_old_name_gives_a_float(self):
+        import numpy as np
+        got = dr._stata_percentile(np.array([1, 2, 3, 4]), 50)
+        assert got == 2.5 and type(got) is float
+
+    def test_colorlevels_cuts_the_range_evenly(self):
+        """Measured (colorvar_refusal_truth.json L1-L5): z 0..100 with
+        colorlevels(4) under colordiscrete cuts at 20 40 60 80."""
+        assert dr._dash_r_cvar_cuts(0.0, 100.0, None, 4, False, True) == [
+            20.0, 40.0, 60.0, 80.0]
+        assert dr._dash_r_cvar_cuts(0.0, 100.0, None, 4, False, False) == [
+            25.0, 50.0, 75.0]
+        assert dr._dash_r_cvar_cuts(0.0, 100.0, None, 2, True, False) == [
+            0.0, 50.0, 100.0]
+
+    def test_colorcuts_below_the_minimum_are_ignored(self):
+        assert dr._dash_r_cvar_cuts(3.0, 9.0, [9.0, 1.0, 5.0, 5.0], None, False,
+                                    False) == [5.0, 9.0]
+        assert dr._dash_r_cvar_cuts(3.0, 9.0, [1.0, 2.0], None, False, False) == [3.0]
+        assert dr._dash_r_cvar_cuts(3.0, 9.0, [], None, True, False) == [3.0, 9.0]
+        assert dr._dash_r_cvar_cuts(3.0, 9.0, None, None, False, False) == []
+
+    def test_one_value_keeps_its_repeats(self):
+        """WP-42 CV-12 (colorvar_plegend_truth.json I5, I5m)."""
+        assert dr._dash_r_cvar_cuts(3.0, 3.0, None, 3, False, False) == [3.0, 3.0]
+        assert dr._dash_r_cvar_cuts(3.0, 3.0, None, 3, True, False) == [
+            3.0, 3.0, 3.0, 3.0]
+
+    def test_a_value_s_bin(self):
+        eff = [2.0, 4.0]
+        got = [dr._dash_r_cvar_bin(v, eff, False, 1.0, 5.0)
+               for v in (1.0, 2.0, 2.5, 4.0, 4.5, 5.0, 0.5, 5.5, math.nan)]
+        assert got == [0, 0, 1, 1, 2, 2, -1, -1, -1]
+        got = [dr._dash_r_cvar_bin(v, eff, True, 1.0, 5.0)
+               for v in (2.0, 4.0, 3.0, 1.0)]
+        assert got == [0, 1, -1, -1]
+        assert dr._dash_r_cvar_bin(1.0, [], False, 1.0, 5.0) == -1
+        assert dr._dash_r_cvar_bin(1.0, eff, False, None, None) == -1
+
+    def test_the_rules_are_what_they_were(self):
+        """The digest of the old names' results on fixed inputs, taken from
+        the hand-written copies at a450960d, before counts.*."""
+        import hashlib
+        import numpy as np
+        pct, cuts = _count_cases()
+        out = [repr(dr._stata_percentile(np.array(xs), p)) for xs, p in pct]
+        for dom, given, nlevels, minmax, discrete in cuts:
+            arr = np.array(dom, dtype=float)
+            eff = dr._dash_colorvar_cuts(arr, given, nlevels, minmax,
+                                         discrete=discrete)
+            out.append(repr(eff))
+            out.append(repr(dr._dash_colorvar_bins(
+                arr, eff, discrete, lambda v: "L%r" % float(v),
+                number_text=lambda v: "L%r" % float(v))))
+        assert hashlib.sha256("\n".join(out).encode()).hexdigest() == "06b22f8194c44de6f57d1bcdd39ce386830fb9090a66d5a3c62a929808852bff"

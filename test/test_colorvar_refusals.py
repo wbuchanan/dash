@@ -153,26 +153,18 @@ class TestTheRelevelTwins:
     alike, with the colordiscrete step."""
 
     def test_discrete_levels_agree(self):
-        from js_runner import run_js
-        js = dr._DASH_CVAR_RELEVEL_JS
-        m = re.search(r"function dash_cvar_relevel_bins\(pl, kv\) \{", js)
-        assert m, "dash_cvar_relevel_bins is not in _DASH_CVAR_RELEVEL_JS"
-        # The levels rule the JS twin runs, lifted whole from its body
-        # (WP-42 CV-12: the one-value branch beside it).
-        body = js[m.start():]
-        rule = re.search(r"\n(    // Under colordiscrete one more step.*?"
-                         r"\n    \}\n)", body, re.S)
-        assert rule, "the JS levels rule moved"
+        # ARCH-4 (28nov2026): the levels rule is one definition
+        # (counts.cuts); the page runs dash_r_cvar_cuts, generated from
+        # _dash_r_cvar_cuts, which is called here as the page calls it.
+        from scripts.arch import jsvec
+        assert "dash_r_cvar_cuts(" in dr._DASH_CVAR_RELEVEL_JS
         cases = [(True, 0.0, 100.0, 4, False), (False, 0.0, 100.0, 4, False),
                  (False, 3.0, 3.0, 3, False), (False, 3.0, 3.0, 3, True),
                  (True, 3.0, 3.0, 2, False)]
-        script = ("const out = [];\n"
-                  "for (const [disc, lo, hi, n, mm] of %s) {\n"
-                  "  const pl = {nlevels: n, discrete: disc, minmax: mm,"
-                  " cuts: null}; let eff = [];\n" % json.dumps(cases)
-                  + rule.group(1) + "\n  out.push(eff);\n}\n"
-                  "console.log(JSON.stringify(out));\n")
-        js_out = run_js(script)
+        got = jsvec.replay(dr, {"dash_r_cvar_cuts": [
+            json.dumps([lo, hi, None, n, mm, disc])
+            for disc, lo, hi, n, mm in cases]})["dash_r_cvar_cuts"]
+        js_out = [json.loads(r[0]) for r in got]
         z = np.arange(0.0, 101.0, 10.0)
         py = [dr._dash_colorvar_cuts(z if lo != hi else [lo], None, n, mm,
                                      discrete=d)
