@@ -59,6 +59,8 @@ BLOCKS = {
         "prelude": True},
     "counts.percentile": {},
     "counts.cuts": {},
+    "counts.minor": {"extern": {"_MAX_AXIS_TICKS": "DASH_TS_MAXT"}},
+    "counts.key": {},
 }
 
 _PY = re.compile(r"^# BEGIN one definition (\S+) \([^\n]*\)\n(.*?)^# END one definition \1\n",

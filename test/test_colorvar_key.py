@@ -1013,13 +1013,16 @@ class TestTheKeyCellHelpers:
     def test_the_js_twin_leaves_out_the_same_levels(self):
         import re as _re
         from js_runner import run_js
+        from scripts.arch import jsvec
         js = dr._DASH_CVAR_RELEVEL_JS
         fns = []
-        for name in ("dash_key_ends", "dash_key_bin_centres",
-                     "dash_key_cell_data"):
-            m = _re.search(r"\nfunction %s\(.*?\n\}\n" % name, js, _re.S)
+        # ARCH-4: the centres' loop is dash_r_key_centres, generated from
+        # _dash_r_key_centres (counts.key).
+        for name in ("dash_r_key_centres", "dash_key_ends",
+                     "dash_key_bin_centres", "dash_key_cell_data"):
+            m = _re.search(r"\nfunction %s\([^)]*\) \{" % name, js)
             assert m, name
-            fns.append(m.group(0))
+            fns.append(jsvec.function_text(js, m) + "\n")
         cases = [(1000, 2300, [1000, 1500, 2000, 2500], False),
                  (1, 10000, [2000, 4000, 6000, 8000, 10000], True),
                  (5, 9, [2, 4, 6, 8], False)]

@@ -529,7 +529,12 @@ _SAVED_DIGEST = (
     # its one definition (counts.percentile); filter JS text only: the
     # filter script of a450960d spliced into the new tree gives e02f723;
     # the same under both Pythons.
-    "65fa5c36df76229616c129687d283dea6b5cbb1e4952cc629de6f516e5e831aa")
+    # old -> new: 65fa5c3 -> 82e3495: ARCH-4, the minor ticks and the key's
+    # level centres generated from their one definitions (counts.minor,
+    # counts.key); finish and key JS text only: the two script constants
+    # of 51af1f17 spliced into the new tree give 65fa5c3; the same under
+    # both Pythons.
+    "82e3495fa1b8323992286801a18bc2825661433cebf1770ca681acefcd2d77ad")
 
 
 # ===========================================================================

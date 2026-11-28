@@ -501,3 +501,83 @@ class TestTheCountingRules:
                 arr, eff, discrete, lambda v: "L%r" % float(v),
                 number_text=lambda v: "L%r" % float(v))))
         assert hashlib.sha256("\n".join(out).encode()).hexdigest() == "06b22f8194c44de6f57d1bcdd39ce386830fb9090a66d5a3c62a929808852bff"
+
+
+def _minor_cases():
+    """Fixed inputs for the minor ticks and the key's level centres."""
+    us = _stream(271, 200000)
+    between, centres = [], []
+    for i in range(1500):
+        gap = [1.0, 5.0, 10.0, 1000.0, 0.25, 2.5, 0.1][i % 7]
+        rmin = float(int(next(us) * 40) - 20) * gap
+        rmax = rmin + gap * (1 + int(next(us) * 12))
+        lo = rmin - gap * (next(us) * 4 - 1) if i % 5 else None
+        hi = rmax + gap * (next(us) * 4 - 1) if i % 6 else None
+        between.append(((rmin, rmax, gap), 1 + int(next(us) * 10), lo, hi,
+                        bool(i & 1), "log" if i % 4 == 0 else None))
+    for i in range(1500):
+        lo = (next(us) - 0.5) * 100
+        hi = lo if i % 11 == 0 else lo + next(us) * 100
+        cuts = sorted(lo - 20 + next(us) * (hi - lo + 40)
+                      for _ in range(int(next(us) * 7)))
+        log = i % 3 == 0
+        if log:
+            lo, hi = abs(lo) + 1, abs(lo) + 1 + (hi - lo)
+            cuts = [abs(c) + 0.5 for c in cuts]
+        centres.append((lo, hi, cuts, log))
+    return between, centres
+
+
+class TestTheMinorTicksAndTheKey:
+    """counts.minor and counts.key against worked values and against what
+    the hand-written copies gave."""
+
+    def test_evenly_spaced_majors_give_their_gap(self):
+        assert dr._dash_r_even_gap([0.0, 1000.0, 2000.0, 3000.0]) == [
+            0.0, 3000.0, 1000.0]
+        assert dr._dash_r_even_gap([1000.0, 2000.0, 4000.0]) is None
+        assert dr._dash_r_even_gap([5.0]) is None and dr._dash_r_even_gap([]) is None
+        assert dr._dash_r_even_gap([2.0, 2.0, 2.0]) is None
+        assert dr._dash_r_even_gap([0.0, 1.0, 2.0000001]) == [0.0, 2.0000001, 1.0]
+        assert dr._dash_minor_rule([0, 1000, 2000, 3000]) == (0.0, 3000.0, 1000.0)
+
+    def test_minor_ticks_between_majors(self):
+        """Four to a step of 1,000 from 0 to 3,000: every 250."""
+        got = dr._dash_r_minor_between(0.0, 3000.0, 1000.0, 4, 0.0, 3000.0,
+                                       False, False)
+        assert got == [250.0 * i for i in range(13)]
+        # labelled minors leave the majors out
+        got = dr._dash_r_minor_between(0.0, 3000.0, 1000.0, 4, 0.0, 3000.0,
+                                       True, False)
+        assert got == [250.0 * i for i in range(13) if i % 4]
+        # a log axis draws none at or below zero
+        got = dr._dash_r_minor_between(0.0, 20.0, 10.0, 2, -10.0, 20.0, False,
+                                       True)
+        assert got == [5.0, 10.0, 15.0, 20.0]
+        assert dr._dash_r_minor_between(0.0, 1.0, 1.0, 1, 0.0, 1e9, False,
+                                        False) == []
+
+    def test_a_level_s_centre(self):
+        """K3: colorlevels(3) of 1..5 centred at 1.67, 3 and 4.33."""
+        e = [1.0, 1.0 + 4 / 3, 1.0 + 8 / 3, 5.0]
+        got = dr._dash_r_key_centres(1.0, 5.0, e, False)
+        assert [round(v, 2) for v in got] == [1.67, 3.0, 4.33]
+        assert dr._dash_r_key_centres(1.0, 100.0, [1.0, 10.0, 100.0], True) == [
+            math.sqrt(10.0), math.sqrt(1000.0)]
+        # a level the values do not reach, and a level of no width
+        got = dr._dash_r_key_centres(5.0, 9.0, [2.0, 4.0, 6.0, 10.0], False)
+        assert math.isnan(got[0]) and got[1:] == [5.0, 8.0]
+        got = dr._dash_r_key_centres(3.0, 3.0, [3.0, 3.0, 3.0], False)
+        assert all(math.isnan(v) for v in got)
+
+    def test_the_rules_are_what_they_were(self):
+        """The digest of the old names' results on fixed inputs, taken from
+        the hand-written copies at 51af1f17, before counts.minor and
+        counts.key."""
+        import hashlib
+        between, centres = _minor_cases()
+        out = [repr(dr._dash_minor_between(rule, n, lo, hi, lab, kind))
+               for rule, n, lo, hi, lab, kind in between]
+        out += [repr(dr._dash_key_bin_centres(lo, hi, cuts, log=log))
+                for lo, hi, cuts, log in centres]
+        assert hashlib.sha256("\n".join(out).encode()).hexdigest() == "e1954f9acf6184aa3b89dd4b6a851feac0e0fddac666160868ec4db29ad50257"

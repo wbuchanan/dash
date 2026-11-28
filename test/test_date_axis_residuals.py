@@ -792,9 +792,12 @@ _PLAIN_DIGESTS = {
         # (saved) and yaxis2 488fed5a... -> 67da357b....  The served
         # digests are not re-derived while the served application is
         # suspended.
-        "ce3d48810d85d28e2e6eee097d5238c78597954a6583952acea6c2f22da8ac57",
+        # ARCH-4, counts.minor and counts.key (the same proof, against
+        # 51af1f17): ce3d4881... -> 0ade1ffb... and yaxis2 67da357b... ->
+        # 180ac314....
+        "0ade1ffbdd0d4f88a7d465e0fb7240fd7410ec6c7ef7f07017c9e42fb7460819",
     ("saved", "yaxis2"):
-        "67da357beea017f788c24122316dcc2bae602ee327341543554ff280fd2ff961",
+        "180ac314f7a9fc230f72393e6bce995ad5ab533b88f3f6190373c81a31afe467",
     ("served", "plain"):
         "85adaf761c753e411a344c0ecc490bfeb40e7e1752e4a93a848668f09d70c6e5",
     ("served", "yaxis2"):

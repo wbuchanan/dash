@@ -54034,14 +54034,7 @@ function dash_axis_compute(plan, models) {
 // "minor": the FixedTicker the axis's minor code reads, the minor labels'
 // source and the axis's formatter, by model index).  Numbers only.
 function dash_minor_rule(m, extra) {
-    const even = (vs) => {
-        if (vs.length < 2) return null;
-        const gap = vs[1] - vs[0];
-        if (!(isFinite(gap) && gap > 0)) return null;
-        for (let i = 1; i < vs.length; i++)
-            if (Math.abs((vs[i] - vs[i - 1]) - gap) > 1e-6 * gap) return null;
-        return [vs[0], vs[vs.length - 1], gap];
-    };
+    const even = (vs) => dash_r_even_gap(vs);
     const ok = (v) => typeof v === "number" && isFinite(v);
     const vals = Array.from(new Set(Array.from(m || []).filter(ok))).sort((x, y) => x - y);
     let r = even(vals);
@@ -54051,30 +54044,63 @@ function dash_minor_rule(m, extra) {
     }
     return r;
 }
+// BEGIN generated counts.minor (by scripts/gen_twins.py from the one definition in dash_render.py; edit that, not this text)
+function dash_r_even_gap(vs) {
+let gap, i;
+if (vs.length < 2) {
+return null;
+}
+gap = vs[1] - vs[0];
+if (!(Number.isFinite(gap) && (gap > 0))) {
+return null;
+}
+for (i = 1; i < vs.length; i += 1) {
+if (Math.abs(vs[i] - vs[i - 1] - gap) > 1e-06 * gap) {
+return null;
+}
+}
+return [vs[0], vs[vs.length - 1], gap];
+}
+function dash_r_minor_between(rmin, rmax, gap, n, lo, hi, labelled, log) {
+let d, a, b, span, tol, nmaj, out, i, x, k;
+d = gap / n;
+if (!(Number.isFinite(d) && (d > 0))) {
+return [];
+}
+a = rmin - d * Math.floor((rmin - lo) / d);
+b = rmax + d * Math.floor((hi - rmax) / d);
+span = (b + 0.48 * d - a) / d;
+if ((!Number.isFinite(span)) || (span < 0) || (span > DASH_TS_MAXT)) {
+return [];
+}
+tol = (hi - lo) / 10000.0;
+nmaj = Math.floor((rmax - rmin) / gap + 0.5);
+out = [];
+for (i = 0; i < (Math.floor(span) + 1); i += 1) {
+x = a + i * d;
+if (Math.abs(x) < d * 1e-06) {
+x = 0.0;
+}
+if ((log === true) && (x <= 0)) {
+continue;
+}
+if (labelled === true) {
+k = Math.floor((x - rmin) / gap + 0.5);
+if ((k >= 0) && (k <= nmaj) && (Math.abs(x - (rmin + k * gap)) < tol)) {
+continue;
+}
+}
+out.push(x);
+}
+return out;
+}
+// END generated counts.minor
 function dash_minor_between(rule, n, lo, hi, lab, kind) {
     if (!rule || !(n >= 1)) return [];
     const rmin = rule[0], rmax = rule[1], gap = rule[2];
-    const d = gap / n;
-    if (!(isFinite(d) && d > 0)) return [];
     if (typeof lo !== "number" || !isFinite(lo)) lo = rmin;
     if (typeof hi !== "number" || !isFinite(hi)) hi = rmax;
-    const a = rmin - d * Math.floor((rmin - lo) / d);
-    const b = rmax + d * Math.floor((hi - rmax) / d);
-    const span = (b + 0.48 * d - a) / d;
-    if (!isFinite(span) || span < 0 || span > @@DASH_MAX_TICKS@@) return [];
-    const tol = (hi - lo) / 10000.0, nmaj = Math.round((rmax - rmin) / gap);
-    const out = [];
-    for (let i = 0; i <= Math.floor(span); i++) {
-        let x = a + i * d;
-        if (Math.abs(x) < d * 1e-6) x = 0.0;
-        if (kind === "log" && x <= 0) continue;
-        if (lab) {
-            const k = Math.round((x - rmin) / gap);
-            if (k >= 0 && k <= nmaj && Math.abs(x - (rmin + k * gap)) < tol) continue;
-        }
-        out.push(x);
-    }
-    return out;
+    return dash_r_minor_between(rmin, rmax, gap, n, lo, hi, !!lab, kind === "log");
 }
 function dash_minor_place(a, models, lo, hi) {
     const mn = a && a.minor;
@@ -55071,6 +55097,27 @@ function dash_key_range(lo, hi, inset, log) {
   const pad = (hi - lo) * f / (1 - 2 * f);
   return [lo - pad, hi + pad];
 }
+// BEGIN generated counts.key (by scripts/gen_twins.py from the one definition in dash_render.py; edit that, not this text)
+function dash_r_key_centres(lo, hi, edges, geo) {
+let out, last, i, a, b;
+out = [];
+last = edges.length - 2;
+for (i = 0; i < (edges.length - 1); i += 1) {
+a = edges[i];
+b = edges[i + 1];
+if (((i > 0) && (a >= hi)) || ((i < last) && (b < lo)) || ((hi === lo) && (a === b))) {
+out.push(NaN);
+} else {
+if (geo === true) {
+out.push(Math.sqrt(a * b));
+} else {
+out.push((a + b) / 2);
+}
+}
+}
+return out;
+}
+// END generated counts.key
 function dash_key_bin_centres(lo, hi, cuts, ticks, log) {
   // _dash_key_bin_centres: the levels between the axis ends and the cuts.
   const cs = Array.from(cuts || []).map(Number).sort((a, b) => a - b);
@@ -55078,17 +55125,7 @@ function dash_key_bin_centres(lo, hi, cuts, ticks, log) {
   if (e[0] === null) return [];
   const edges = [e[0]].concat(cs, [e[1]]);
   const geo = !!log && edges.every((v) => v > 0);
-  const out = [];
-  const last = edges.length - 2;
-  for (let i = 0; i + 1 < edges.length; i++) {
-    // A level the values lo .. hi do not reach draws no swatch.
-    // Over one value a level of zero width draws none (WP-42 CV-12).
-    out.push((i > 0 && edges[i] >= Number(hi)) || (i < last && edges[i + 1] < Number(lo))
-      || (Number(hi) === Number(lo) && edges[i] === edges[i + 1]) ? NaN
-      : geo ? Math.sqrt(edges[i] * edges[i + 1])
-      : (edges[i] + edges[i + 1]) / 2);
-  }
-  return out;
+  return dash_r_key_centres(Number(lo), Number(hi), edges, geo);
 }
 function dash_key_cell_data(centres, colours, vert, mid, bands, band) {
   // _dash_key_cell_data: the swatch columns.
@@ -56146,6 +56183,54 @@ def _dash_minor_dated(kind):
             and not kind.startswith("su:"))
 
 
+# BEGIN one definition counts.minor (the page's JavaScript is generated from this text by scripts/gen_twins.py; restricted form, see scripts/py2js.py)
+def _dash_r_even_gap(vs):
+    """[first, last, gap] of the ascending values *vs* when they are evenly
+    spaced (each step within 1e-6 of the first), else None: the major
+    ticks a minor rule can count between."""
+    if len(vs) < 2:
+        return None
+    gap = vs[1] - vs[0]
+    if not (math.isfinite(gap) and gap > 0):
+        return None
+    for i in range(1, len(vs)):
+        if abs(vs[i] - vs[i - 1] - gap) > 1e-6 * gap:
+            return None
+    return [vs[0], vs[len(vs) - 1], gap]
+
+
+def _dash_r_minor_between(rmin, rmax, gap, n, lo, hi, labelled, log):
+    """The minor ticks *n* to a major step of *gap* (majors from *rmin* to
+    *rmax*), from the last one at or below *lo* to the last at or below
+    *hi* (with 0.48 of a step's slack at the top): at most
+    ``_MAX_AXIS_TICKS`` of them, none at or below zero on a log axis, and,
+    when the minors are *labelled*, none on a major tick."""
+    d = _dash_r_div(gap, n)
+    if not (math.isfinite(d) and d > 0):
+        return []
+    a = rmin - d * math.floor(_dash_r_div(rmin - lo, d))
+    b = rmax + d * math.floor(_dash_r_div(hi - rmax, d))
+    span = _dash_r_div(b + 0.48 * d - a, d)
+    if not math.isfinite(span) or span < 0 or span > _MAX_AXIS_TICKS:
+        return []
+    tol = _dash_r_div(hi - lo, 10000.0)
+    nmaj = math.floor(_dash_r_div(rmax - rmin, gap) + 0.5)
+    out = []
+    for i in range(math.floor(span) + 1):
+        x = a + i * d
+        if abs(x) < d * 1e-6:
+            x = 0.0
+        if log is True and x <= 0:
+            continue
+        if labelled is True:
+            k = math.floor(_dash_r_div(x - rmin, gap) + 0.5)
+            if k >= 0 and k <= nmaj and abs(x - (rmin + k * gap)) < tol:
+                continue
+        out.append(x)
+    return out
+# END one definition counts.minor
+
+
 def _dash_minor_rule(majors, extra=()):
     """``(min, max, delta)`` of the major ticks *majors* when they are
     evenly spaced, the rule twoway's ``##N`` steps from
@@ -56159,16 +56244,8 @@ def _dash_minor_rule(majors, extra=()):
     option added (*extra*, ``xlabel(#5 2500)``), the rule is read without
     them.  Fewer than two finite ticks give None."""
     def _even(vs):
-        if len(vs) < 2:
-            return None
-        gap = vs[1] - vs[0]
-        if not (math.isfinite(gap) and gap > 0):
-            return None
-        tol = 1e-6 * gap
-        for a, b in zip(vs, vs[1:]):
-            if abs((b - a) - gap) > tol:
-                return None
-        return (vs[0], vs[-1], gap)
+        r = _dash_r_even_gap(vs)
+        return None if r is None else tuple(r)
 
     def _ok(v):
         return (isinstance(v, (int, float)) and not isinstance(v, bool)
@@ -56202,29 +56279,10 @@ def _dash_minor_between(rule, n, lo, hi, labelled=False, kind=None):
         return []
     if n < 1 or not (math.isfinite(gap) and gap > 0):
         return []
-    d = gap / n
     lo = float(lo) if lo is not None and math.isfinite(float(lo)) else rmin
     hi = float(hi) if hi is not None and math.isfinite(float(hi)) else rmax
-    a = rmin - d * math.floor((rmin - lo) / d)
-    b = rmax + d * math.floor((hi - rmax) / d)
-    span = (b + 0.48 * d - a) / d
-    if not math.isfinite(span) or span < 0 or span > _MAX_AXIS_TICKS:
-        return []
-    tol = (hi - lo) / 10000.0
-    nmaj = int(round((rmax - rmin) / gap))
-    out = []
-    for i in range(int(math.floor(span)) + 1):
-        x = a + i * d
-        if abs(x) < d * 1e-6:
-            x = 0.0
-        if kind == "log" and x <= 0:
-            continue
-        if labelled:
-            k = int(round((x - rmin) / gap))
-            if 0 <= k <= nmaj and abs(x - (rmin + k * gap)) < tol:
-                continue
-        out.append(x)
-    return out
+    return _dash_r_minor_between(rmin, rmax, gap, n, lo, hi, bool(labelled),
+                                 kind == "log")
 
 
 def _dash_axis_majors(ax):
@@ -73138,6 +73196,29 @@ def _dash_cvar_keycell_update(kc, lo, hi, centres, colours, ticks, labels,
         return
 
 
+# BEGIN one definition counts.key (the page's JavaScript is generated from this text by scripts/gen_twins.py; restricted form, see scripts/py2js.py)
+def _dash_r_key_centres(lo, hi, edges, geo):
+    """The centre of each level between the ascending *edges* of a key
+    whose values run *lo* to *hi*: the middle of its ends, their geometric
+    mean when *geo* (a log axis).  NaN -- no swatch -- for a level the
+    values do not reach (above *hi* or below *lo*, a value on a cut the
+    level below's) and, over one value, for a level of zero width (WP-42
+    CV-12)."""
+    out = []
+    last = len(edges) - 2
+    for i in range(len(edges) - 1):
+        a = edges[i]
+        b = edges[i + 1]
+        if (i > 0 and a >= hi) or (i < last and b < lo) or (hi == lo and a == b):
+            out.append(math.nan)
+        elif geo is True:
+            out.append(math.sqrt(a * b))
+        else:
+            out.append(_dash_r_div(a + b, 2))
+    return out
+# END one definition counts.key
+
+
 def _dash_key_bin_centres(lo, hi, cuts, ticks=(), log=False):
     """The centres of a binned or stepped key's levels (WP-42 CV-3): the
     bins between the key's axis ends (``_dash_key_ends`` over *lo*, *hi*
@@ -73154,22 +73235,8 @@ def _dash_key_bin_centres(lo, hi, cuts, ticks=(), log=False):
     if zlo is None:
         return []
     edges = [zlo] + sorted(float(c) for c in cuts or []) + [zhi]
-    geo = log and all(e > 0 for e in edges)
-    last = len(edges) - 2
-    out = []
-    one = float(hi) == float(lo)
-    for i, (a, b) in enumerate(zip(edges[:-1], edges[1:])):
-        if (i > 0 and a >= float(hi)) or (i < last and b < float(lo)) \
-                or (one and a == b):
-            # WP-42 CV-12: over one value a level of zero width draws no
-            # swatch either (I5: colorlevels(3) of rep78 == 3, none).
-            out.append(float("nan"))
-        elif geo:
-            # On a log axis a level's middle is its ends' geometric mean.
-            out.append(math.sqrt(a * b))
-        else:
-            out.append((a + b) / 2.0)
-    return out
+    geo = bool(log) and all(e > 0 for e in edges)
+    return _dash_r_key_centres(float(lo), float(hi), edges, geo)
 
 
 def _dash_cvar_keycell_steps(plan, lo, hi, cuts, colours):
@@ -89165,6 +89232,8 @@ class ServerAppBuilder:
                          "_dash_f_text", "_dash_g_text", "_dash_float32_text",
                          "_dash_r_div", "_dash_r_fdiv", "_dash_r_pmod",
                          "_dash_r_pctl", "_dash_r_cvar_cuts", "_dash_r_cvar_bin",
+                         "_dash_r_even_gap", "_dash_r_minor_between",
+                         "_dash_r_key_centres",
                          "_dash_r_ymd", "_dash_r_first_weekday",
                          "_dash_r_calendar",
                          "_dash_fmt_calendar", "_dash_fmt_render_code",

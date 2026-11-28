@@ -22,7 +22,9 @@ Branch `architecture-consolidation`.  Tasks 1 and 2 (the function record, the tw
 | Dates: what is left | | | see below | |
 | Counting rules: Stata's percentile | `counts.percentile` | 1 | done | `618a5ae7` |
 | Counting rules: the colour key's cuts and a value's bin | `counts.cuts` | 2 | done | `618a5ae7` |
-| Counting rules: what is left | | | see below | |
+| Counting rules: minor ticks between majors | `counts.minor` | 2 | done | this commit |
+| Counting rules: the centres of a key's levels | `counts.key` | 1 | done | this commit |
+| Counting rules: closed | | | see below | |
 | Number formats | | | second trial first | |
 | Fits | | | after the format trial | |
 
@@ -68,15 +70,24 @@ One number changed inside Python and is not visible anywhere: `_dash_ts_cost` ad
 
 A rule is converted only where the Python does not get slower.  The restricted form is plain loops; numpy does the same work on a whole column many times faster.  So these stay as two copies under the registry's test, by design: the weighted percentile (`np.cumsum` and `np.searchsorted`), a card's moments, the histogram's bins and their members, the medians of `mband`.  The colour cuts were converted by keeping the column work (minimum and maximum) outside the definition: the definition takes the two numbers.
 
-Still to look at in this family: `dash_natscale` (the tick rule for a plain number axis, 54 lines, its Python copy under another name), the minor-tick rules, the key's bin centres, `dash_invsym_keep`.
+The rest of the family, looked at 28nov2026:
+
+| Rule | Outcome |
+|---|---|
+| Minor ticks (`dash_minor_between`, the even-gap test of `dash_minor_rule`) | converted (`counts.minor`): old against new on 18,000 inputs, 0 differ in either language |
+| The key's level centres (`dash_key_bin_centres`) | converted (`counts.key`): 8,000 inputs, 0 differ |
+| The plain-number tick rule (`dash_natscale`, `_dash_natscale_ticks`) | stays by hand: it takes a base-10 logarithm and a power of ten and writes 15 significant digits, none of which the restricted form holds.  The pair was missing from the registry (the two names differ) and is now in it, bit for bit on its vectors |
+| `dash_invsym_keep` | stays by hand: the Python copy works in exact fractions on purpose, the script in doubles |
+
+The counting family is closed: six functions in four definitions.
 
 ## Measures
 
 | Measure | At the trial | Now |
 |---|---|---|
-| Pairs still written twice by hand (registry) | 136 | 119 |
-| Pairs of a generated function and its definition | 0 | 25 |
-| Script functions with recorded vectors | 170 of 239 | 178 of 247 |
+| Pairs still written twice by hand (registry) | 136 (137 with the tick rule's pair, registered later) | 120 |
+| Pairs of a generated function and its definition | 0 | 28 |
+| Script functions with recorded vectors | 170 of 239 | 181 of 250 |
 
 ## Tests touched, and why
 
