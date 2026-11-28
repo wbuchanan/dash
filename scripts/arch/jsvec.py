@@ -403,7 +403,12 @@ def replay(dr, vectors):
     alone on *vectors* ({key: [argument text, ...]}).  A result is [return
     text] or [return text, arguments afterwards], {"error": ...} when the
     call threw, {"missing": 1} when the library holds no such function."""
-    lib, _ = library(dr)
+    return replay_source(library(dr)[0], vectors)
+
+
+def replay_source(lib, vectors):
+    """replay() over *lib*, JavaScript that fills `LIB' itself: the way a
+    generated function is called on a recorded function's vectors."""
     d = tempfile.mkdtemp(prefix="dash_jsvec_")
     vp, sp = os.path.join(d, "vec.json"), os.path.join(d, "replay.cjs")
     with open(vp, "w", encoding="utf-8") as fh:

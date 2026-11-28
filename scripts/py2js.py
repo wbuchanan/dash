@@ -1,0 +1,432 @@
+"""Write JavaScript from Python in a restricted form (ARCH-4, TR-4.2).
+
+A rule the saved page recomputes after a move exists twice: Python draws
+the page, JavaScript redraws after a move.  This translator lets such a
+rule be written once, in Python, and its JavaScript be generated, so the
+two cannot drift.  It is deliberately small.  It translates only a form in
+which a statement means the same arithmetic, in the same order, in both
+languages, and refuses everything else at build time with the line that
+broke the rule (`Refused'): nothing is translated loosely.
+
+The restricted form
+-------------------
+A module holds constant tables (NAME = a literal of numbers, strings,
+lists and dicts with string keys) and functions with positional
+parameters.  Inside a function:
+
+  statements   assignment to a name, an item (x[i] = ...) or an augmented
+               one (+= -= *=); if / elif / else; for i in range(...) with a
+               literal step; for v in a list; while; break; continue;
+               return; a call on its own line (x.append(v))
+  values       numbers, strings, True, False, None, names, [..] lists,
+               {"key": ..} dicts, x[i], d["key"], [c] * n for a constant c
+  arithmetic   + - * and unary -, left to right as written.  Division is
+               div(a, b): IEEE division, which Python's `/' is not (it
+               raises on a zero divisor).  Floor division and remainder
+               are fdiv(a, b) and pmod(a, b), defined alike in both
+               languages; `/', `//', `%' and `**' are refused
+  comparisons  < <= > >= == != between numbers or between strings;
+               `is None', `is True', `is False' (and `is not'); and / or /
+               not over comparisons.  A flag is tested as `flag is True':
+               a bare value is no condition, since [] is false in Python
+               and true in JavaScript
+  calls        len, abs, min and max of two values, math.sqrt, math.floor,
+               math.ceil, math.trunc, math.isfinite, math.isnan,
+               x.append(v), x.copy(), and the module's own functions.
+               math.inf and math.nan are the two constants
+
+Not in the form, on purpose: exp, log, pow and the trigonometric functions
+(their last bits differ between Python's library and a browser's), sum()
+and sorting (an order of operations the text does not show), negative
+indices, slices, strings built from numbers, and anything that touches a
+Bokeh model.
+
+`translate(source, names)' returns the JavaScript; `names' maps a Python
+function to the name its JavaScript carries (wls -> dash_wls).  The helpers
+div, fdiv and pmod are in `PRELUDE_PY' (imported by the Python source) and
+`PRELUDE_JS'.
+"""
+import ast
+import json
+import math
+
+
+class Refused(Exception):
+    """The source leaves the restricted form; the message names the line."""
+
+
+def div(a, b):
+    """IEEE division: a / b, with a zero divisor giving an infinity or a
+    NaN as JavaScript's `/' does."""
+    try:
+        return a / b
+    except ZeroDivisionError:
+        if a != a or a == 0:
+            return math.nan
+        return math.copysign(math.inf, a) * math.copysign(1.0, b)
+
+
+def fdiv(a, b):
+    """floor(a / b), the quotient of whole numbers below 2**53."""
+    return math.floor(div(a, b))
+
+
+def pmod(a, b):
+    """The remainder of whole numbers that is never negative for b > 0."""
+    return a - b * math.floor(div(a, b))
+
+
+PRELUDE_JS = """\
+function dash_r_fdiv(a, b) { return Math.floor(a / b); }
+function dash_r_pmod(a, b) { return a - b * Math.floor(a / b); }
+"""
+
+_BIN = {ast.Add: "+", ast.Sub: "-", ast.Mult: "*"}
+_CMP = {ast.Lt: "<", ast.LtE: "<=", ast.Gt: ">", ast.GtE: ">=",
+        ast.Eq: "===", ast.NotEq: "!=="}
+_MATH = {"sqrt": "Math.sqrt", "floor": "Math.floor", "ceil": "Math.ceil",
+         "trunc": "Math.trunc", "isfinite": "Number.isFinite",
+         "isnan": "Number.isNaN"}
+_TESTS = (ast.Compare, ast.BoolOp)
+
+
+def _refuse(node, why):
+    raise Refused("line %d: %s" % (getattr(node, "lineno", 0), why))
+
+
+class _Function:
+    """One function's translation; names assigned in it are its locals."""
+
+    def __init__(self, node, names, tables):
+        self.node, self.names, self.tables = node, names, tables
+        a = node.args
+        if a.vararg or a.kwarg or a.kwonlyargs or a.defaults or a.posonlyargs:
+            _refuse(node, "parameters are positional, with no defaults")
+        self.params = [p.arg for p in a.args]
+        self.locals = []
+
+    # -- expressions -------------------------------------------------------
+
+    def expr(self, e):
+        if isinstance(e, ast.Constant):
+            return self.constant(e)
+        if isinstance(e, ast.Name):
+            return self.name(e)
+        if isinstance(e, ast.BinOp):
+            if isinstance(e.left, ast.List) or isinstance(e.right, ast.List):
+                return self.list_times(e)
+            if type(e.op) not in _BIN:
+                _refuse(e, "only + - * are arithmetic here; use div(), "
+                           "fdiv() and pmod()")
+            return "(%s %s %s)" % (self.expr(e.left), _BIN[type(e.op)],
+                                   self.expr(e.right))
+        if isinstance(e, ast.UnaryOp):
+            if isinstance(e.op, ast.USub):
+                return "(-%s)" % self.expr(e.operand)
+            if isinstance(e.op, ast.Not):
+                return "(!%s)" % self.test(e.operand)
+            _refuse(e, "only unary - and not")
+        if isinstance(e, ast.BoolOp):
+            op = " && " if isinstance(e.op, ast.And) else " || "
+            return "(%s)" % op.join(self.test(v) for v in e.values)
+        if isinstance(e, ast.Compare):
+            return self.compare(e)
+        if isinstance(e, ast.IfExp):
+            return "(%s ? %s : %s)" % (self.test(e.test), self.expr(e.body),
+                                       self.expr(e.orelse))
+        if isinstance(e, ast.List):
+            return "[%s]" % ", ".join(self.expr(v) for v in e.elts)
+        if isinstance(e, ast.Dict):
+            parts = []
+            for k, v in zip(e.keys, e.values):
+                if not (isinstance(k, ast.Constant) and isinstance(k.value, str)):
+                    _refuse(e, "a dict's keys are string constants")
+                parts.append("%s: %s" % (json.dumps(k.value), self.expr(v)))
+            return "{%s}" % ", ".join(parts)
+        if isinstance(e, ast.Subscript):
+            return self.subscript(e)
+        if isinstance(e, ast.Attribute):
+            if isinstance(e.value, ast.Name) and e.value.id == "math":
+                if e.attr == "inf":
+                    return "Infinity"
+                if e.attr == "nan":
+                    return "NaN"
+            _refuse(e, "no attribute but math.inf and math.nan")
+        if isinstance(e, ast.Call):
+            return self.call(e)
+        _refuse(e, "%s is not in the restricted form" % type(e).__name__)
+
+    def constant(self, e):
+        v = e.value
+        if v is None:
+            return "null"
+        if v is True:
+            return "true"
+        if v is False:
+            return "false"
+        if isinstance(v, str):
+            return json.dumps(v)
+        if isinstance(v, int):
+            if abs(v) >= 2 ** 53:
+                _refuse(e, "a whole number is below 2**53")
+            return str(v)
+        if isinstance(v, float) and math.isfinite(v):
+            return repr(v)
+        _refuse(e, "a constant is a number, a string, True, False or None")
+
+    def name(self, e):
+        if e.id in self.params or e.id in self.locals or e.id in self.tables:
+            return e.id
+        _refuse(e, "%s is not a parameter, a local or a table" % e.id)
+
+    def subscript(self, e):
+        if isinstance(e.slice, ast.Slice):
+            _refuse(e, "no slices; copy with x.copy()")
+        i = e.slice
+        if isinstance(i, ast.UnaryOp) or (isinstance(i, ast.Constant)
+                                          and isinstance(i.value, (int, float))
+                                          and i.value < 0):
+            _refuse(e, "no negative index")
+        return "%s[%s]" % (self.expr(e.value), self.expr(i))
+
+    def compare(self, e):
+        parts, left = [], e.left
+        for op, right in zip(e.ops, e.comparators):
+            none = isinstance(right, ast.Constant) and right.value is None
+            if isinstance(op, (ast.Is, ast.IsNot)):
+                if not (isinstance(right, ast.Constant)
+                        and (right.value is None
+                             or isinstance(right.value, bool))):
+                    _refuse(e, "`is' compares with None, True or False only")
+                parts.append("(%s %s %s)" % (
+                    self.expr(left), "===" if isinstance(op, ast.Is) else "!==",
+                    self.expr(right)))
+            elif type(op) in _CMP:
+                if none:
+                    _refuse(e, "compare with None by `is'")
+                parts.append("(%s %s %s)" % (self.expr(left), _CMP[type(op)],
+                                             self.expr(right)))
+            else:
+                _refuse(e, "only < <= > >= == != and is None")
+            left = right
+        return parts[0] if len(parts) == 1 else "(%s)" % " && ".join(parts)
+
+    def test(self, e):
+        """An expression used as a condition: a comparison, and/or/not over
+        comparisons, a predicate call or a True/False constant.  A bare
+        value is refused: [] and 0 are false in Python, [] is true in
+        JavaScript."""
+        if isinstance(e, _TESTS):
+            return self.expr(e)
+        if isinstance(e, ast.UnaryOp) and isinstance(e.op, ast.Not):
+            return self.expr(e)
+        if isinstance(e, ast.Constant) and isinstance(e.value, bool):
+            return self.expr(e)
+        if isinstance(e, ast.Call) and isinstance(e.func, ast.Attribute) \
+                and e.func.attr in ("isfinite", "isnan"):
+            return self.expr(e)
+        _refuse(e, "a condition is a comparison, not a bare value")
+
+    def call(self, e):
+        if e.keywords:
+            _refuse(e, "no keyword arguments")
+        args = [self.expr(a) for a in e.args]
+        f = e.func
+        if isinstance(f, ast.Attribute):
+            if isinstance(f.value, ast.Name) and f.value.id == "math":
+                if f.attr in _MATH and len(args) == 1:
+                    return "%s(%s)" % (_MATH[f.attr], args[0])
+                _refuse(e, "math.%s is not in the restricted form" % f.attr)
+            if f.attr == "append" and len(args) == 1:
+                return "%s.push(%s)" % (self.expr(f.value), args[0])
+            if f.attr == "copy" and not args:
+                return "%s.slice()" % self.expr(f.value)
+            _refuse(e, "no method but append and copy")
+        if not isinstance(f, ast.Name):
+            _refuse(e, "a call names its function")
+        if f.id == "len" and len(args) == 1:
+            return "%s.length" % args[0]
+        if f.id == "abs" and len(args) == 1:
+            return "Math.abs(%s)" % args[0]
+        if f.id in ("min", "max") and len(args) == 2:
+            # Python's rule: the first unless the second is strictly beyond.
+            return "(%s %s %s ? %s : %s)" % (args[1], "<" if f.id == "min" else ">",
+                                             args[0], args[1], args[0])
+        if f.id == "div" and len(args) == 2:
+            return "(%s / %s)" % tuple(args)
+        if f.id in ("fdiv", "pmod") and len(args) == 2:
+            return "dash_r_%s(%s, %s)" % (f.id, args[0], args[1])
+        if f.id in self.names:
+            return "%s(%s)" % (self.names[f.id], ", ".join(args))
+        _refuse(e, "%s() is not in the restricted form" % f.id)
+
+    # -- statements --------------------------------------------------------
+
+    def declare(self, target):
+        if target.id not in self.params and target.id not in self.locals:
+            if target.id in self.tables:
+                _refuse(target, "%s is a table; a function does not assign it"
+                        % target.id)
+            self.locals.append(target.id)
+
+    def block(self, stmts, depth):
+        out = []
+        for s in stmts:
+            out.extend(self.stmt(s, depth))
+        return out
+
+    def stmt(self, s, depth):
+        pad = "    " * depth
+        if isinstance(s, ast.Expr):
+            if isinstance(s.value, ast.Constant) and isinstance(s.value.value, str):
+                return []
+            if isinstance(s.value, ast.Call):
+                return [pad + self.expr(s.value) + ";"]
+            _refuse(s, "a statement that is a value does nothing")
+        if isinstance(s, ast.Assign):
+            if len(s.targets) != 1:
+                _refuse(s, "one target to an assignment")
+            t = s.targets[0]
+            if isinstance(t, ast.Name):
+                value = self.expr(s.value)
+                self.declare(t)
+                return ["%s%s = %s;" % (pad, t.id, value)]
+            if isinstance(t, ast.Subscript):
+                return ["%s%s = %s;" % (pad, self.subscript(t), self.expr(s.value))]
+            _refuse(s, "assign to a name or to an item")
+        if isinstance(s, ast.AugAssign):
+            if type(s.op) not in _BIN:
+                _refuse(s, "only += -= *=")
+            t = s.target
+            left = self.name(t) if isinstance(t, ast.Name) else (
+                self.subscript(t) if isinstance(t, ast.Subscript)
+                else _refuse(s, "assign to a name or to an item"))
+            return ["%s%s %s= %s;" % (pad, left, _BIN[type(s.op)],
+                                      self.expr(s.value))]
+        if isinstance(s, ast.If):
+            out = ["%sif (%s) {" % (pad, self.test(s.test))]
+            out += self.block(s.body, depth + 1)
+            if s.orelse:
+                out.append(pad + "} else {")
+                out += self.block(s.orelse, depth + 1)
+            return out + [pad + "}"]
+        if isinstance(s, ast.While):
+            if s.orelse:
+                _refuse(s, "no else on a loop")
+            return (["%swhile (%s) {" % (pad, self.test(s.test))]
+                    + self.block(s.body, depth + 1) + [pad + "}"])
+        if isinstance(s, ast.For):
+            return self.loop(s, depth)
+        if isinstance(s, ast.Return):
+            return [pad + ("return %s;" % self.expr(s.value) if s.value
+                           else "return null;")]
+        if isinstance(s, ast.Break):
+            return [pad + "break;"]
+        if isinstance(s, ast.Continue):
+            return [pad + "continue;"]
+        if isinstance(s, ast.Pass):
+            return []
+        _refuse(s, "%s is not in the restricted form" % type(s).__name__)
+
+    def list_times(self, e):
+        """`[c] * n' for a constant c: a list of n copies.  Any other
+        arithmetic on a list literal is refused (in JavaScript it would
+        give a number)."""
+        if isinstance(e.op, ast.Mult) and isinstance(e.left, ast.List) \
+                and len(e.left.elts) == 1:
+            c = e.left.elts[0]
+            if isinstance(c, ast.Constant) and not isinstance(c.value, str):
+                return "new Array(%s).fill(%s)" % (self.expr(e.right),
+                                                   self.expr(c))
+        _refuse(e, "a list is repeated as [c] * n for a constant c; build "
+                   "other lists in a loop")
+
+    def loop(self, s, depth):
+        pad = "    " * depth
+        if s.orelse or not isinstance(s.target, ast.Name):
+            _refuse(s, "a loop has one name and no else")
+        v = s.target.id
+        it = s.iter
+        if isinstance(it, ast.Call) and isinstance(it.func, ast.Name) \
+                and it.func.id == "range":
+            a = [self.expr(x) for x in it.args]
+            step = 1
+            if len(it.args) == 3:
+                c = it.args[2]
+                neg = isinstance(c, ast.UnaryOp) and isinstance(c.op, ast.USub)
+                c = c.operand if neg else c
+                if not (isinstance(c, ast.Constant) and isinstance(c.value, int)
+                        and c.value > 0):
+                    _refuse(s, "range's step is a literal whole number")
+                step = -c.value if neg else c.value
+            lo, hi = ("0", a[0]) if len(a) == 1 else (a[0], a[1])
+            self.declare(s.target)
+            head = "%sfor (%s = %s; %s %s %s; %s += %d) {" % (
+                pad, v, lo, v, "<" if step > 0 else ">", hi, v, step)
+        else:
+            self.declare(s.target)
+            head = "%sfor (%s of %s) {" % (pad, v, self.expr(it))
+        return [head] + self.block(s.body, depth + 1) + [pad + "}"]
+
+    def text(self):
+        body = self.block(self.node.body, 1)
+        out = ["function %s(%s) {" % (self.names[self.node.name],
+                                      ", ".join(self.params))]
+        if self.locals:
+            out.append("    let %s;" % ", ".join(self.locals))
+        return "\n".join(out + body + ["}"])
+
+
+def _table(node):
+    """A constant table's JavaScript literal."""
+    try:
+        value = ast.literal_eval(node.value)
+    except ValueError:
+        _refuse(node, "a table is a literal")
+
+    def check(v):
+        if isinstance(v, dict):
+            if not all(isinstance(k, str) for k in v):
+                _refuse(node, "a table's keys are strings")
+            for x in v.values():
+                check(x)
+        elif isinstance(v, (list, tuple)):
+            for x in v:
+                check(x)
+        elif not (v is None or isinstance(v, (bool, str))
+                  or (isinstance(v, (int, float)) and math.isfinite(v))):
+            _refuse(node, "a table holds numbers, strings, lists and dicts")
+    check(value)
+    return json.dumps(value)
+
+
+def translate(source, names):
+    """The JavaScript of the restricted-form module *source*.  *names* maps
+    each of its functions to its JavaScript name; a function not in it is
+    refused."""
+    tree = ast.parse(source)
+    tables, parts, funcs = {}, [], []
+    for node in tree.body:
+        if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) \
+                and isinstance(node.value.value, str):
+            continue
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            continue
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 \
+                and isinstance(node.targets[0], ast.Name):
+            name = node.targets[0].id
+            if name != name.upper():
+                _refuse(node, "a table's name is in capitals")
+            tables[name] = _table(node)
+            parts.append("const %s = %s;" % (name, tables[name]))
+        elif isinstance(node, ast.FunctionDef):
+            if node.name not in names:
+                _refuse(node, "%s has no JavaScript name" % node.name)
+            if node.decorator_list:
+                _refuse(node, "no decorators")
+            funcs.append(node)
+        else:
+            _refuse(node, "a module holds tables and functions")
+    for node in funcs:
+        parts.append(_Function(node, names, tables).text())
+    return "\n".join(parts) + "\n"
