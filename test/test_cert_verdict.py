@@ -294,8 +294,11 @@ class TestTheTiers:
                   encoding="utf-8") as fh:
             text = fh.read()
         # The closed work packages' truth scripts: wp29-wp31 (22oct2026),
-        # wp33-wp51 too (22nov2026, make test-all under 5 minutes).
-        assert V.release_scripts(text) == [
+        # wp33-wp51 too (22nov2026, make test-all under 5 minutes); and
+        # the full qualifier script (28nov2026, the maintainer's ruling;
+        # test_qualifier_basic.cscript is the everyday check).
+        # old -> new: the truth scripts -> they and test_qualifier_in_stata
+        assert V.release_scripts(text) == ["test_qualifier_in_stata.cscript"] + [
             "test_wp%02d_truth.cscript" % n for n in
             (29, 30, 31, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46,
              47, 49, 51)]

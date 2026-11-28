@@ -91,102 +91,104 @@ if `"`macval(_dash_pyx)'"' != "" {
 // (scripts/cert_shards.py's split rule); with a shard number it
 // runs every block in that one session.  Unset, the run is every
 // script, in this session.
-// Seconds: eight sessions side by side, 27nov2026 (release tier: one
-// session); test_mata_autoload, which prints no time, 0.5
+// Seconds: eight sessions side by side, 28nov2026 (release tier: one
+// session, 27nov2026; test_qualifier_in_stata 92 s); test_mata_autoload,
+// which prints no time, 0.5
 local _cert_shards ///
-    test_abbreviations.cscript           73.1 0  1 3 4 4 4 4 4 ///
-    test_ado_loads.cscript                0.2 0  2 2 1 3 2 2 3 ///
-    test_adversarial.cscript             27.8 0  1 3 1 3 5 7 8 ///
-    test_alias_semantics.cscript         12.2 0  2 3 2 5 1 6 4 ///
-    test_bug_regressions.cscript         10.1 1  2 1 4 2 4 6 8 ///
-    test_by_suboptions.cscript           49.1 0  2 2 4 5 5 5 5 ///
-    test_caller_version.cscript           0.8 0  1 1 4 5 6 2 6 ///
-    test_ci_band_options.cscript          7.2 0  1 1 2 3 6 6 8 ///
-    test_clear_registry.cscript           0.3 0  1 2 1 1 2 3 5 ///
-    test_conformance.cscript             10.5 0  1 2 3 2 4 7 5 ///
-    test_custom_scheme.cscript           15.4 0  1 3 3 4 5 7 6 ///
-    test_e2e_filters.cscript             11.1 0  1 3 1 4 3 4 3 ///
-    test_e2e_kpi.cscript                  6.0 0  2 2 3 1 1 7 8 ///
-    test_e2e_multi.cscript                4.6 0  2 1 2 3 6 4 4 ///
-    test_e2e_serve.cscript               16.6 1  2 1 4 2 4 6 8 ///
-    test_e2e_single.cscript               7.2 0  2 1 1 5 5 4 3 ///
-    test_echo_text.cscript                2.7 0  1 3 1 2 1 7 7 ///
-    test_env_guards.cscript               8.8 1  2 1 4 2 4 6 8 ///
-    test_examples_run.cscript            24.0 0  2 3 2 3 5 7 6 ///
-    test_export.cscript                   3.0 0  1 3 4 5 1 2 5 ///
-    test_filter_label.cscript             0.9 0  2 1 3 2 5 1 4 ///
-    test_gaps2_truth.cscript             14.5 0  2 2 4 3 3 6 7 ///
-    test_graph_option_scope.cscript       0.5 0  1 1 4 3 5 2 3 ///
-    test_help_claims_1.cscript           12.5 0  1 3 3 1 3 4 3 ///
-    test_help_claims_2.cscript           10.9 0  2 1 2 3 5 5 2 ///
-    test_help_claims_3.cscript            4.6 0  1 3 1 3 4 5 6 ///
-    test_help_claims_4.cscript            0.7 1  2 1 4 2 4 6 8 ///
-    test_help_claims_5.cscript           12.4 0  2 1 4 4 5 5 5 ///
-    test_help_claims_6.cscript            8.0 0  2 2 2 4 3 5 4 ///
-    test_help_claims_7.cscript           12.4 0  1 2 1 3 4 7 6 ///
-    test_help_claims_8.cscript           16.2 0  1 3 3 2 6 6 7 ///
-    test_help_examples.cscript           14.0 0  1 1 2 2 2 2 4 ///
-    test_json_escaping.cscript           20.7 0  1 1 1 4 6 4 5 ///
-    test_mata_autoload.cscript            0.5 0  2 3 2 4 6 6 6 ///
-    test_mata_library_guard.cscript      31.7 0  2 2 2 4 6 7 7 ///
-    test_nodraw_honoured.cscript          0.8 0  2 2 2 4 4 3 2 ///
-    test_notebook.cscript                 0.6 0  1 1 1 5 5 5 4 ///
-    test_option_report_paren.cscript      0.3 0  2 1 3 5 4 5 4 ///
-    test_option_surface.cscript           9.4 0  2 3 4 5 1 3 7 ///
-    test_option_validation.cscript      119.5 0  1 1 1 1 1 1 1 ///
-    test_parser.cscript                  46.7 0  1 1 3 5 6 6 6 ///
-    test_parser_integrity.cscript         1.5 0  2 2 3 1 3 4 5 ///
-    test_path_validation.cscript          6.9 0  1 3 4 2 4 1 2 ///
-    test_program_coverage.cscript        16.1 0  2 1 4 5 4 3 5 ///
-    test_qualifier_in_stata.cscript      92.0 0  2 2 2 2 2 2 2 ///
-    test_qualifier_literals.cscript      11.3 0  1 1 3 2 2 3 7 ///
-    test_registry_collision.cscript       5.7 0  1 2 3 4 2 6 3 ///
-    test_render_locate.cscript            7.7 1  2 1 4 2 4 6 8 ///
-    test_render_log_clean.cscript         2.8 0  2 2 2 1 3 1 2 ///
-    test_resource_limits.cscript          3.7 0  2 1 4 4 5 3 7 ///
-    test_serve_browser.cscript            3.4 1  2 1 4 2 4 6 8 ///
-    test_serve_launch.cscript            25.5 1  2 1 4 2 4 6 8 ///
-    test_serve_options.cscript            2.4 0  2 1 4 5 1 5 1 ///
-    test_served_suspended.cscript         0.4 1  2 1 4 2 4 6 8 ///
-    test_server_build.cscript             2.9 0  1 2 3 4 3 2 5 ///
-    test_setup_honesty.cscript           24.8 0  1 2 3 5 3 5 7 ///
-    test_setup_injection.cscript          0.0 0  2 3 1 4 6 2 5 ///
-    test_setup_python_gate.cscript        0.0 0  2 3 1 4 6 2 5 ///
-    test_setup_version_gate.cscript       0.1 0  1 3 4 3 5 6 3 ///
-    test_statistical_options.cscript     11.3 0  2 2 4 1 6 2 8 ///
-    test_string_values.cscript            9.0 0  1 3 1 1 2 2 6 ///
-    test_suboption_reporting.cscript     20.1 0  2 2 2 1 2 5 8 ///
-    test_textbox_multiline.cscript        0.3 0  1 3 4 2 3 7 2 ///
-    test_theme_escaping.cscript           0.6 0  2 2 3 2 3 1 8 ///
-    test_tokenizer.cscript                0.2 0  1 1 2 1 4 4 6 ///
-    test_twoway_option_parity.cscript    76.4 0  2 3 3 3 3 3 3 ///
-    test_utf8_validation.cscript          0.2 0  2 2 3 5 3 1 8 ///
-    test_varlist_expansion.cscript       12.8 0  2 2 1 5 6 3 8 ///
-    test_wp29_truth.cscript             138.4 1  2 1 4 2 4 6 8 ///
-    test_wp30_truth.cscript             628.1 0  * * * * *1 *1 *3 ///
-    test_wp31_truth.cscript             520.1 0  * *1 *2 *1 *5 *4 *1 ///
-    test_wp33_truth.cscript              61.3 0  2 3 2 4 5 3 5 ///
-    test_wp34_truth.cscript              39.7 0  1 1 4 1 1 2 1 ///
-    test_wp35_truth.cscript              52.9 0  1 2 1 5 2 3 1 ///
-    test_wp36_truth.cscript               2.3 0  2 3 1 4 6 3 3 ///
-    test_wp37_truth.cscript              22.9 0  1 1 4 2 6 7 2 ///
-    test_wp38_truth.cscript               3.4 0  2 2 3 5 3 5 2 ///
-    test_wp40_truth.cscript              26.9 0  2 3 3 3 1 5 3 ///
-    test_wp41_truth.cscript              10.5 0  1 2 2 1 3 2 5 ///
-    test_wp42_truth.cscript              77.6 0  1 1 3 3 5 2 3 ///
-    test_wp43_truth.cscript             146.4 0  1 3 2 1 3 4 6 ///
-    test_wp44_truth.cscript              92.9 0  2 2 1 4 1 5 7 ///
-    test_wp45_truth.cscript              79.4 0  2 3 1 3 2 7 2 ///
-    test_wp46_truth.cscript               6.0 0  1 1 1 4 5 5 1 ///
-    test_wp47_truth.cscript              31.2 0  2 2 2 4 2 7 5 ///
-    test_wp49_truth.cscript             137.8 0  1 2 3 5 6 1 4 ///
-    test_wp51_truth.cscript              16.2 0  2 3 1 3 5 3 7
+    test_abbreviations.cscript           80.9 0  2 3 3 3 3 3 3 ///
+    test_ado_loads.cscript                0.1 0  2 1 2 2 5 1 7 ///
+    test_adversarial.cscript             27.6 0  1 2 4 3 5 7 8 ///
+    test_alias_semantics.cscript         14.3 0  1 3 4 5 3 7 5 ///
+    test_bug_regressions.cscript         13.4 1  2 3 2 4 6 7 7 ///
+    test_by_suboptions.cscript           56.2 0  1 3 4 4 4 4 4 ///
+    test_caller_version.cscript           1.0 0  1 1 3 1 6 4 3 ///
+    test_ci_band_options.cscript          8.8 0  1 1 4 2 1 5 3 ///
+    test_clear_registry.cscript           0.3 0  1 1 1 5 6 1 3 ///
+    test_conformance.cscript             14.1 0  2 1 1 1 2 6 2 ///
+    test_custom_scheme.cscript           20.3 0  2 1 2 4 2 5 4 ///
+    test_e2e_filters.cscript             10.8 0  1 1 3 3 3 7 6 ///
+    test_e2e_kpi.cscript                  1.0 0  2 3 4 2 3 6 3 ///
+    test_e2e_multi.cscript                9.3 0  2 3 1 1 2 2 8 ///
+    test_e2e_serve.cscript               16.6 1  2 3 2 4 6 7 7 ///
+    test_e2e_single.cscript               2.5 0  2 3 2 4 5 5 7 ///
+    test_echo_text.cscript                3.3 0  1 1 4 2 1 7 8 ///
+    test_env_guards.cscript              10.9 1  2 3 2 4 6 7 7 ///
+    test_examples_run.cscript            25.0 0  2 1 4 2 5 4 6 ///
+    test_export.cscript                   3.4 0  2 3 1 1 3 6 5 ///
+    test_filter_label.cscript             0.8 0  2 3 3 5 6 2 2 ///
+    test_gaps2_truth.cscript             17.8 0  1 1 2 1 4 6 4 ///
+    test_graph_option_scope.cscript       0.6 0  2 1 4 4 4 5 4 ///
+    test_help_claims_1.cscript           18.7 0  2 1 4 2 6 3 7 ///
+    test_help_claims_2.cscript           14.5 0  1 1 2 2 4 4 3 ///
+    test_help_claims_3.cscript            6.0 0  1 2 2 5 4 3 2 ///
+    test_help_claims_4.cscript            0.9 1  2 3 2 4 6 7 7 ///
+    test_help_claims_5.cscript           18.3 0  2 3 3 4 3 7 5 ///
+    test_help_claims_6.cscript            9.6 0  2 2 2 1 6 6 4 ///
+    test_help_claims_7.cscript           16.9 0  2 2 4 5 2 2 8 ///
+    test_help_claims_8.cscript           18.6 0  1 2 1 3 5 4 6 ///
+    test_help_examples.cscript           16.1 0  1 3 1 2 6 5 7 ///
+    test_json_escaping.cscript           24.3 0  1 3 1 3 3 7 5 ///
+    test_mata_autoload.cscript            0.5 0  2 2 2 3 5 6 6 ///
+    test_mata_library_guard.cscript      37.2 0  1 1 3 5 6 6 6 ///
+    test_nodraw_honoured.cscript          1.0 0  1 1 2 3 4 1 5 ///
+    test_notebook.cscript                 0.8 0  1 2 1 1 3 3 6 ///
+    test_option_report_paren.cscript      0.3 0  2 2 4 4 4 2 5 ///
+    test_option_surface.cscript          11.1 0  1 3 4 2 5 4 4 ///
+    test_option_validation.cscript      135.7 0  1 1 1 1 1 1 1 ///
+    test_parser.cscript                  49.9 0  2 2 4 5 5 5 5 ///
+    test_parser_integrity.cscript         1.7 0  1 2 1 5 2 4 4 ///
+    test_path_validation.cscript         12.0 0  2 2 2 4 1 5 8 ///
+    test_program_coverage.cscript        22.1 0  1 2 3 5 4 6 8 ///
+    test_qualifier_basic.cscript          4.1 0  1 2 2 4 2 2 6 ///
+    test_qualifier_in_stata.cscript      92.0 0  2 2 3 3 4 2 8 ///
+    test_qualifier_literals.cscript      12.9 0  1 3 3 4 6 2 7 ///
+    test_registry_collision.cscript       5.9 0  1 1 4 4 3 7 5 ///
+    test_render_locate.cscript            6.5 1  2 3 2 4 6 7 7 ///
+    test_render_log_clean.cscript         3.4 0  2 2 3 3 4 3 2 ///
+    test_resource_limits.cscript          4.4 0  2 1 1 5 6 6 6 ///
+    test_serve_browser.cscript            3.4 1  2 3 2 4 6 7 7 ///
+    test_serve_launch.cscript            25.5 1  2 3 2 4 6 7 7 ///
+    test_serve_options.cscript            2.4 0  2 3 4 4 2 4 1 ///
+    test_served_suspended.cscript         0.5 1  2 3 2 4 6 7 7 ///
+    test_server_build.cscript             2.9 0  1 1 2 3 5 3 8 ///
+    test_setup_honesty.cscript           26.5 0  1 2 2 4 6 5 7 ///
+    test_setup_injection.cscript          0.0 0  1 1 3 5 4 3 7 ///
+    test_setup_python_gate.cscript        0.0 0  1 1 3 5 4 3 7 ///
+    test_setup_version_gate.cscript       0.3 0  1 1 1 5 2 5 4 ///
+    test_statistical_options.cscript     16.1 0  2 2 3 3 5 3 6 ///
+    test_string_values.cscript           10.9 0  2 2 1 5 4 3 3 ///
+    test_suboption_reporting.cscript     27.0 0  2 3 3 5 4 6 8 ///
+    test_textbox_multiline.cscript        0.3 0  2 3 4 1 3 7 3 ///
+    test_theme_escaping.cscript           0.6 0  1 3 3 2 2 4 2 ///
+    test_tokenizer.cscript                0.1 0  2 3 2 4 1 2 6 ///
+    test_twoway_option_parity.cscript    92.7 0  2 2 2 2 2 2 2 ///
+    test_utf8_validation.cscript          0.2 0  1 2 3 3 6 3 5 ///
+    test_varlist_expansion.cscript        8.5 0  2 3 3 3 5 4 7 ///
+    test_wp29_truth.cscript             138.4 1  2 3 2 4 6 7 7 ///
+    test_wp30_truth.cscript             628.1 0  * * *2 * *3 *5 *5 ///
+    test_wp31_truth.cscript             520.1 0  * *2 * *2 *1 * *3 ///
+    test_wp33_truth.cscript              61.3 0  2 2 2 1 4 3 1 ///
+    test_wp34_truth.cscript              39.7 0  1 2 1 5 2 2 1 ///
+    test_wp35_truth.cscript              52.9 0  2 3 3 2 3 6 5 ///
+    test_wp36_truth.cscript               2.3 0  1 2 1 2 5 5 8 ///
+    test_wp37_truth.cscript              22.9 0  2 2 2 1 4 2 3 ///
+    test_wp38_truth.cscript               3.4 0  2 1 1 4 4 5 8 ///
+    test_wp40_truth.cscript              26.9 0  2 3 3 4 3 1 8 ///
+    test_wp41_truth.cscript              10.5 0  1 3 1 3 3 4 3 ///
+    test_wp42_truth.cscript              77.6 0  1 1 4 5 1 3 5 ///
+    test_wp43_truth.cscript             146.4 0  1 2 4 2 5 5 2 ///
+    test_wp44_truth.cscript              92.9 0  2 1 3 5 3 1 3 ///
+    test_wp45_truth.cscript              79.4 0  1 3 1 3 1 6 4 ///
+    test_wp46_truth.cscript               6.0 0  2 3 3 5 1 3 1 ///
+    test_wp47_truth.cscript              31.2 0  1 1 4 3 5 1 4 ///
+    test_wp49_truth.cscript             137.8 0  1 1 1 1 2 4 6 ///
+    test_wp51_truth.cscript              16.2 0  1 1 4 2 1 6 4
 // The release tier: the closed work packages' truth scripts,
 // which a default run (make cert, make test-all) leaves out and
 // DASH_CERT_TIER=release or all runs (make cert-release, make
 // cert-all, make gate); their shards are placed on top of the
 // default tier's balance.
-local _cert_release test_wp29_truth.cscript test_wp30_truth.cscript test_wp31_truth.cscript test_wp33_truth.cscript test_wp34_truth.cscript test_wp35_truth.cscript test_wp36_truth.cscript test_wp37_truth.cscript test_wp38_truth.cscript test_wp40_truth.cscript test_wp41_truth.cscript test_wp42_truth.cscript test_wp43_truth.cscript test_wp44_truth.cscript test_wp45_truth.cscript test_wp46_truth.cscript test_wp47_truth.cscript test_wp49_truth.cscript test_wp51_truth.cscript
+local _cert_release test_qualifier_in_stata.cscript test_wp29_truth.cscript test_wp30_truth.cscript test_wp31_truth.cscript test_wp33_truth.cscript test_wp34_truth.cscript test_wp35_truth.cscript test_wp36_truth.cscript test_wp37_truth.cscript test_wp38_truth.cscript test_wp40_truth.cscript test_wp41_truth.cscript test_wp42_truth.cscript test_wp43_truth.cscript test_wp44_truth.cscript test_wp45_truth.cscript test_wp46_truth.cscript test_wp47_truth.cscript test_wp49_truth.cscript test_wp51_truth.cscript
 // The suspended scripts: those wholly about the served
 // application (dash serve; dash build, server), which is
 // suspended (25nov2026).  No tier runs them unless
@@ -199,8 +201,9 @@ local _cert_suspended test_e2e_serve.cscript test_serve_browser.cscript test_ser
 // test/templates/wp_truth_template.cscript, which its _wNN_secs()
 // reads to balance its parts when the shard table stars it (no
 // line: S00 1; a block not listed counts 1 s).
-// Seconds: eight sessions side by side, 27nov2026 (release tier: one
-// session); test_mata_autoload, which prints no time, 0.5
+// Seconds: eight sessions side by side, 28nov2026 (release tier: one
+// session, 27nov2026; test_qualifier_in_stata 92 s); test_mata_autoload,
+// which prints no time, 0.5
 // secs test_wp33_truth.cscript S00 1 S09 50 S10 8 S11 1 S12 1 S13 1
 // secs test_wp34_truth.cscript S00 1 S01 1 S02 1 S03 1 S04 2 S05 2 S06 1 S07 1 S08 1 S09 29
 // secs test_wp35_truth.cscript S00 1 S01 33 S02 3 S03 4 S04 1 S05 1 S06 1 S07 1 S08 7 S09 3
@@ -4088,6 +4091,50 @@ else if `rc' == 0 {
 }
 else {
     display as error "[ FAIL] test_served_suspended.cscript  (rc=`rc')"
+    local n_fail = `n_fail' + 1
+}
+}
+
+// ----------------------------------------------------------------
+// 89. test_qualifier_basic.cscript (28nov2026: the everyday checks of the
+// rows a qualifier selects; the full set, test_qualifier_in_stata.cscript,
+// runs in the release tier)
+// ----------------------------------------------------------------
+local _cert_go : list posof "test_qualifier_basic.cscript" in _cert_run
+if `_cert_go' {
+display as text "[ RUN ] test_qualifier_basic.cscript"
+cd "`testdir'"
+local _cert_c0 = clock(c(current_date) + " " + c(current_time), "DMYhms")
+capture noisily {
+    do "test_qualifier_basic.cscript"
+}
+local rc = _rc
+// Timing (timer 100, started by the script after its clear all; the
+// wall clock survives a script that clears all again).
+capture timer off 100
+quietly timer list 100
+local _cert_t = r(t100)
+local _cert_w = (clock(c(current_date) + " " + c(current_time), "DMYhms") - `_cert_c0') / 1000
+display as text "[ TIME] test_qualifier_basic.cscript timer=" %9.3f `_cert_t' "s wall=" %6.0f `_cert_w' "s"
+local _cert_prof : environment DASH_CERT_PROFILE
+if "`_cert_prof'" != "" {
+    capture profiler off
+    display as text "[PROFILE] test_qualifier_basic.cscript"
+    capture noisily profiler report
+}
+capture file close _all
+capture log close _all
+cd "`dashdir'"
+if `rc' == 222 {
+    display as text "[ SKIP] test_qualifier_basic.cscript  (dependency unavailable)"
+    local n_skip = `n_skip' + 1
+}
+else if `rc' == 0 {
+    display as text "[ PASS] test_qualifier_basic.cscript"
+    local n_pass = `n_pass' + 1
+}
+else {
+    display as error "[ FAIL] test_qualifier_basic.cscript  (rc=`rc')"
     local n_fail = `n_fail' + 1
 }
 }

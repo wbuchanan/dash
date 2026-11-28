@@ -324,7 +324,9 @@ class TestTheChecksReachEveryScript:
         # 85 -> 86: test_notebook.cscript (WP-51 NB-3).
         # 86 -> 87: test_served_suspended.cscript (the served application
         # suspended, 25nov2026).
-        assert len(_CSCRIPTS) == 87, (
+        # 87 -> 88: test_qualifier_basic.cscript (the everyday qualifier
+        # checks, 28nov2026).
+        assert len(_CSCRIPTS) == 88, (
             f"{len(_CSCRIPTS)} .cscript files found in {_HERE}"
         )
 
