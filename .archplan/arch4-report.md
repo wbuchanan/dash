@@ -20,8 +20,8 @@ Branch `architecture-consolidation`.  Tasks 1 and 2 (the function record, the tw
 | Dates: the calendar of a date | `dates.calendar` | 3 | done | `cd5b4535` |
 | Dates: the date-tick model | `dates.ticks` | 17 | done | `cbae55f0` |
 | Dates: what is left | | | see below | |
-| Counting rules: Stata's percentile | `counts.percentile` | 1 | done | this commit |
-| Counting rules: the colour key's cuts and a value's bin | `counts.cuts` | 2 | done | this commit |
+| Counting rules: Stata's percentile | `counts.percentile` | 1 | done | `618a5ae7` |
+| Counting rules: the colour key's cuts and a value's bin | `counts.cuts` | 2 | done | `618a5ae7` |
 | Counting rules: what is left | | | see below | |
 | Number formats | | | second trial first | |
 | Fits | | | after the format trial | |
