@@ -67,7 +67,7 @@ One number changed inside Python and is not visible anywhere: `_dash_ts_cost` ad
 |---|---|---|
 | `test_varlist_expansion.py` and `test_served_resources.py` page digests | re-pinned twice | they pin a page's script text; with the previous script constants spliced into the new tree the old digest comes back |
 | `test_natscale_axes.py`, `test_date_axis_ticks.py`, `test_natscale_js.py` | call `_dash_r_ts_*` / `dash_r_round_half_even` | the hand functions they called are the definition's now; the expected values are unchanged |
-| `test_format_writer_sharing.py::test_help_states_the_size` | the help's "about 40 KB" is accepted within 1 KB | the writer script shrank from 39.8 KB to 39.5 KB; the help is not edited in a consolidation commit (plan rule 8).  **For the maintainer:** the alternative is to change the help to 39 |
+| `test_format_writer_sharing.py::test_help_states_the_size` | deleted (maintainer, 28nov2026) | a test that the help's stated size matches the script's size is not wanted; the help now says each formatter is a small script, with no number |
 | `test_date_axis_ticks_served.py` (dormant) | names `_dash_r_ts_pair`; size bound 17,000 -> 17,100 | the script is 17,013 characters |
 
 ## Not run

@@ -60,15 +60,3 @@ class TestOneWriterPerQuadruple:
         assert ("tick", "%9.2f", "", "", "comma") in cache2
         h = dr._dash_fmt_hover("%9.2f", "", "", cache)
         assert h is not a and ("hover", "%9.2f", "", "", "period") in cache
-
-    def test_help_states_the_size(self):
-        with open(_HELP, encoding="utf-8") as fh:
-            text = re.sub(r"\s+", " ", fh.read())
-        m = re.search(r"one tick formatter and one tooltip formatter of about "
-                      r"(\d+) KB each", text)
-        assert m, "the help no longer states the writer's size"
-        # "about": the stated size is within 1 KB of the writer's own.
-        # ARCH-4 (28nov2026): the writer is 39.5 KB since its calendar is
-        # generated (dates.calendar); it was 39.8 KB, and the help says 40.
-        assert abs(int(m.group(1)) - len(dr._DASH_FMT_JS) / 1024) <= 1
-        assert "share one model between an axis and a tooltip" in text

@@ -4422,10 +4422,10 @@ been tested.
 
 {pstd}
 {ul:Page size.}  Each distinct display format on a page carries one tick
-formatter and one tooltip formatter of about 40 KB each, the writer that
-writes numbers and dates as Stata's {cmd:display} does; the page's script
+formatter and one tooltip formatter, each a small script: the writer that
+writes numbers and dates as Stata's {cmd:display} does.  The page's script
 cannot share one model between an axis and a tooltip, so a page with many
-formats grows by that much for each.
+formats grows a little for each.
 
 {marker limits}
 {title:Resource limits}
