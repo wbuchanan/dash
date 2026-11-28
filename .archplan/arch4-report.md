@@ -25,7 +25,7 @@ Branch `architecture-consolidation`.  Tasks 1 and 2 (the function record, the tw
 | Counting rules: minor ticks between majors | `counts.minor` | 2 | done | `98ea4e7c` |
 | Counting rules: the centres of a key's levels | `counts.key` | 1 | done | `98ea4e7c` |
 | Counting rules: closed | | | see below | |
-| Number formats: text helpers and the date writer | `formats.text` | 8 | done (the maintainer's choice (a), 28nov2026) | this commit |
+| Number formats: text helpers and the date writer | `formats.text` | 8 | done (the maintainer's choice (a), 28nov2026) | `5d84a896` |
 | Number formats: digits, the f, g and e writers, parsing | | | stay by hand (see the trial) | |
 | Fits | | | after the format trial | |
 
