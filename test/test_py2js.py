@@ -65,13 +65,12 @@ class TestWhatItWrites:
 
     def test_a_function_with_its_locals_declared_once(self):
         js = _js("s = a + b\ns = s * 2\nreturn s - 1")
-        assert js == ("function dash_f(a, b) {\n    let s;\n    s = (a + b);\n"
-                      "    s = (s * 2);\n    return (s - 1);\n}\n")
+        assert js == ("function dash_f(a, b) {\nlet s;\ns = a + b;\n"
+                      "s = s * 2;\nreturn s - 1;\n}\n")
 
     def test_division_goes_through_the_helpers(self):
         js = _js("return div(a, b) + fdiv(a, b) + pmod(a, b)")
-        assert "(a / b)" in js and "dash_r_fdiv(a, b)" in js \
-            and "dash_r_pmod(a, b)" in js
+        assert "return a / b + dash_r_fdiv(a, b) + dash_r_pmod(a, b);" in js
 
     def test_comparisons_are_strict(self):
         js = _js("if a == b or a != 1 and not (a < b):\n    return 1\nreturn 0")
@@ -98,7 +97,7 @@ class TestWhatItWrites:
         assert "for (i = 0; i < a; i += 1) {" in js
         assert "for (j = b; j > 0; j += -1) {" in js
         assert "for (v of [1, 2]) {" in js
-        assert "while ((s > 9)) {" in js and "break;" in js and "continue;" in js
+        assert "while (s > 9) {" in js and "break;" in js and "continue;" in js
         assert "let s, i, j, v;" in js
 
     def test_lists_and_dicts(self):
@@ -125,7 +124,7 @@ class TestWhatItWrites:
         assert "(b < a ? b : a)" in js and "(b > a ? b : a)" in js
 
     def test_a_conditional_value(self):
-        assert "((a > b) ? a : b)" in _js("return a if a > b else b")
+        assert "return (a > b) ? a : b;" in _js("return a if a > b else b")
 
     def test_tables_and_the_module_s_own_functions(self):
         src = ('"""doc"""\nimport math\nLIMITS = {"d": [1, 2.5], "s": "x"}\n'
@@ -133,7 +132,67 @@ class TestWhatItWrites:
                "def f(a):\n    return g(a)\n")
         js = py2js.translate(src, {"f": "dash_f", "g": "dash_g"})
         assert js.startswith('const LIMITS = {"d": [1, 2.5], "s": "x"};\n')
-        assert 'return (v + LIMITS["d"][0]);' in js and "return dash_g(a);" in js
+        assert 'return v + LIMITS["d"][0];' in js and "return dash_g(a);" in js
+
+    @pytest.mark.parametrize("python,javascript", [
+        # a product in a sum, and a left operand of the same level, stand bare
+        ("a + b * c", "a + b * c"),
+        ("a * b + c", "a * b + c"),
+        ("a - b + c", "a - b + c"),
+        ("a * b * c", "a * b * c"),
+        ("div(a, b) * c", "a / b * c"),
+        ("a + div(b, c)", "a + b / c"),
+        # the order of the arithmetic is the text's: these keep their brackets
+        ("a + (b + c)", "a + (b + c)"),
+        ("a - (b - c)", "a - (b - c)"),
+        ("a * (b * c)", "a * (b * c)"),
+        ("a * (b + c)", "a * (b + c)"),
+        ("(a + b) * c", "(a + b) * c"),
+        ("a * div(b, c)", "a * (b / c)"),
+        ("div(a, b * c)", "a / (b * c)"),
+        ("div(a, div(b, c))", "a / (b / c)"),
+        ("div(a * b, c)", "a * b / c"),
+        ("div(a + b, c)", "(a + b) / c"),
+        ("a - -b", "a - (-b)"),
+        ("-(a + b)", "-(a + b)"),
+        ("-a * b", "(-a) * b"),
+        # where a comma or a bracket bounds it, a sum needs none of its own
+        ("[a + b, a * b][c + 1]", "[a + b, a * b][c + 1]"),
+        ("abs(a - b)", "Math.abs(a - b)"),
+        ("math.floor(div(a, b) + 0.5) * c", "Math.floor(a / b + 0.5) * c"),
+        ("fdiv(a + 1, 2)", "dash_r_fdiv(a + 1, 2)"),
+        ("max(0.0, a - b)", "a - b > 0.0 ? a - b : 0.0"),
+        ("min(-a, b)", "b < -a ? b : -a"),
+        ("max(a if b > c else c, 1)", "1 > ((b > c) ? a : c) ? 1 : ((b > c) ? a : c)"),
+    ])
+    def test_brackets_keep_the_order_and_nothing_more(self, python, javascript):
+        js = _js("return " + python, params="a, b, c")
+        assert js.splitlines()[1] == "return %s;" % javascript
+
+    @requires_node
+    def test_the_bracket_rule_changes_no_value(self):
+        """Each expression above, evaluated in Python and by the generated
+        JavaScript on numbers chosen so that a wrong grouping shows."""
+        exprs = ["a + b * c", "a - b + c", "a + (b + c)", "a - (b - c)",
+                 "a * (b * c)", "a * b * c", "div(a, b) * c", "a * div(b, c)",
+                 "div(a, b * c)", "div(a, div(b, c))", "div(a * b, c)",
+                 "div(a + b, c)", "a - -b", "-(a + b)", "-a * b",
+                 "max(0.0, a - b)", "min(-a, b)"]
+        src = "".join("def f%d(a, b, c):\n    return %s\n" % (i, e)
+                      for i, e in enumerate(exprs))
+        names = {"f%d" % i: "dash_f%d" % i for i in range(len(exprs))}
+        lib = py2js.PRELUDE_JS + py2js.translate(src, names) + "".join(
+            'LIB["%s"] = %s;\n' % (n, n) for n in names.values())
+        scope = {"div": py2js.div}
+        exec(src, scope)
+        cases = [[0.1, 0.2, 0.3], [1e16, 1.0, -1e16], [3.0, 7.0, 1e-3],
+                 [-2.5, 1e308, 10.0], [1e-320, 3.0, 7.0]]
+        got = jsvec.replay_source(lib, {n: [json.dumps(c) for c in cases]
+                                        for n in names.values()})
+        for py_name, js_name in names.items():
+            for c, r in zip(cases, got[js_name]):
+                assert T.canon(T.decode(json.loads(r[0]))) == \
+                    T.canon(scope[py_name](*c)), (py_name, c)
 
     def test_a_docstring_is_dropped(self):
         assert '"""' not in _js('"""what it does"""\nreturn a') \

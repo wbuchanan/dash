@@ -177,7 +177,7 @@ class TestTheModelIsUnchanged:
         rnd = random.Random(4405)
         xs = [rnd.uniform(-700000, 3000000) for _ in range(200000)]
         xs += [float(v) for v in range(-20, 20)] + [-0.5, -1.5, 7.5]
-        bad = [x for x in xs if dr._dash_ts_pair(x)
+        bad = [x for x in xs if tuple(dr._dash_r_ts_pair(x))
                != tuple({math.floor(x), math.ceil(x)})]
         assert not bad, bad[:5]
 

@@ -520,7 +520,12 @@ _SAVED_DIGEST = (
     # (dash_fmt_calendar) generated from its one definition (dates.calendar);
     # writer JS text only: the output record is identical with callback
     # text masked, under both Pythons.
-    "ed9afc964cc739345030a4fc679573685e71f66bbdd5183274034537b2f21834")
+    # old -> new: ed9afc9 -> e02f723: ARCH-4, the date-tick model's parts
+    # generated from their one definition (dates.ticks), and the generated
+    # text written without indentation or redundant brackets; finish and
+    # writer JS text only (the record is identical with callback text
+    # masked, under both Pythons).
+    "e02f7234db2cebf8a31b309fb794ad5c990455d2d6e29c3f75fb92fb5bc75866")
 
 
 # ===========================================================================

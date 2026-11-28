@@ -311,6 +311,47 @@ class TestBuildAndCompare:
         assert got["dash_twice"] == doc["functions"]["dash_twice"]
         assert "dash_new" in got and "dash_push" not in got
 
+    def test_merge_reads_a_removed_function_s_misses_as_its_removal(self):
+        _, doc, _ = self._doc()
+        new = {"functions": {k: f for k, f in doc["functions"].items()
+                             if k != "dash_push"}}
+        got = jsvec.merge(doc, new, [
+            'dash_push: {"missing": 1}',
+            "dash_push: recorded, no longer in the script"])
+        assert "dash_push" not in got["functions"]
+        with pytest.raises(ValueError):
+            jsvec.merge(doc, new, ['dash_twice: {"missing": 1}'])
+
+    def test_carry_keeps_held_vectors_under_a_changed_key(self):
+        """A name with two texts is keyed by its text; one text edited
+        without changing what it returns keeps its vectors."""
+        dr, doc, outer = self._doc()
+        text = SMALL.replace("return a + b + DASH_T[0];",
+                             "return DASH_T[0] + (a + b);")
+        changed = _fake(_A_JS=text)
+        was = next(k for k in outer
+                   if k not in jsvec.all_functions(changed))
+        held = {"functions": dict(doc["functions"])}
+        held["functions"][was] = dict(held["functions"][was], kind="vectors",
+                                      vectors=[{"args": [5, 2], "ret": 8}])
+        fresh = jsvec.build(changed, {})
+        got, moved = jsvec.carry(held, fresh, changed)
+        assert len(moved) == 1 and moved[0][0] == was
+        assert got["functions"][moved[0][1]]["vectors"] == [
+            {"args": [5, 2], "ret": 8}]
+
+    def test_carry_drops_vectors_the_new_text_does_not_give(self):
+        dr, doc, outer = self._doc()
+        changed = _fake(_A_JS=SMALL.replace("return a + b + DASH_T[0];",
+                                            "return a + b;"))
+        was = next(k for k in outer
+                   if k not in jsvec.all_functions(changed))
+        held = {"functions": dict(doc["functions"])}
+        held["functions"][was] = dict(held["functions"][was], kind="vectors",
+                                      vectors=[{"args": [5, 2], "ret": 8}])
+        got, moved = jsvec.carry(held, jsvec.build(changed, {}), changed)
+        assert moved == []
+
     def test_merge_is_refused_while_a_held_record_does_not_replay(self):
         _, doc, _ = self._doc()
         with pytest.raises(ValueError):

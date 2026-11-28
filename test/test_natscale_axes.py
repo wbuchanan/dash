@@ -177,33 +177,33 @@ class TestDateAxisTicks:
         one month under #6 extends to four ticks (sweep: 601 -> 599..602 at
         #5 is three extra); 600..700 #5 is 600(24)696; 1978..1985 #5 is
         1978(2)1986; the ladder puts 50 years on 2000."""
-        assert dr._dash_ts_tiny(1093, 1094, 6, "m") == [1092.0, 1093.0,
+        assert dr._dash_r_ts_tiny(1093, 1094, 6, "m") == [1092.0, 1093.0,
                                                         1094.0, 1095.0]
-        assert dr._dash_ts_calendar("m", 600, 700, 5) == [
+        assert dr._dash_r_ts_calendar("m", 600, 700, 5) == [
             600.0 + 24 * i for i in range(5)]
-        assert dr._dash_ts_yearly(1978, 1985, 5) == [
+        assert dr._dash_r_ts_yearly(1978, 1985, 5) == [
             1978.0, 1980.0, 1982.0, 1984.0, 1986.0]
-        assert (600.0, 600.0, 480.0) in dr._dash_ts_ladder("m")
-        assert dr._dash_ts_candidates("m", 600, 700, 5, 5)
-        assert dr._dash_ts_cost(600, 700, 5, 24.0, 600.0, 696.0, 5, 0.0,
+        assert [600, 600, 480] in dr._dash_r_ts_ladder("m")
+        assert dr._dash_r_ts_candidates("m", 600, 700, 5, 5)
+        assert dr._dash_r_ts_cost(600, 700, 5, 24.0, 600.0, 696.0, 5, 0.0,
                                 dr._DASH_TS_PARAMS["m"]) is not None
 
     def test_the_calendar_conversions(self):
         """%td 15000 is 25jan2001 (month 492 and 24/31); month 492 starts on
         %td 14976 and in %tw week 2132; %tw 2600 starts on %td 18263."""
-        assert dr._dash_ts_frac_month(15000) == pytest.approx(492 + 24 / 31)
-        assert dr._dash_ts_month_day(492) == 14976.0
-        assert dr._dash_ts_month_week(492) == 2132.0
-        assert dr._dash_ts_week_day(2600) == 18263.0
+        assert dr._dash_r_ts_frac_month(15000) == pytest.approx(492 + 24 / 31)
+        assert dr._dash_r_ts_month_day(492) == 14976.0
+        assert dr._dash_r_ts_month_week(492) == 2132.0
+        assert dr._dash_r_ts_week_day(2600) == 18263.0
         # WP-30 P1.17b: 25jan2001 is in %tw week 2135 (2001w4), which
         # starts on 22jan2001, the first of twoway's weekly ticks over
         # 15000 to 15028 (default_base_truth.json bases.bar_td).
-        assert dr._dash_ts_day_week(15000) == 2135.0
-        assert dr._dash_ts_week_day(2135) == 14997.0
-        assert dr._dash_ts_day_week(18263 + 364) == 2651.0
-        assert dr._dash_ts_month_day(10 ** 7) is None
+        assert dr._dash_r_ts_day_week(15000) == 2135.0
+        assert dr._dash_r_ts_week_day(2135) == 14997.0
+        assert dr._dash_r_ts_day_week(18263 + 364) == 2651.0
+        assert dr._dash_r_ts_month_day(10 ** 7) is None
         # `_tsnatscale 12869 12989 4, d': 1995m4 to 1995m8's first days.
-        assert dr._dash_ts_daily("d", 12869, 12989, 4) == [
+        assert dr._dash_r_ts_daily("d", 12869, 12989, 4) == [
             12874.0, 12904.0, 12935.0, 12965.0, 12996.0]
 
     def test_one_value_is_less_and_plus_one(self):

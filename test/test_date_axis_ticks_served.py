@@ -24,15 +24,16 @@ class TestTheServedCopy:
         dr.ServerAppBuilder(sp, dp).build(ap)
         with open(ap, encoding="utf-8") as fh:
             src = fh.read()
-        assert re.search(r"^def _dash_ts_pair\(", src, re.M)
+        assert re.search(r"^def _dash_r_ts_pair\(", src, re.M)
         assert re.search(r"^_DASH_TSNATSCALE_JS = ", src, re.M)
         for s in (dr._DASH_AXIS_FINISH_JS, dr._FILTER_JS):
             assert s.count("function dash_tsnatscale(") == 1
             assert "__DASH_" not in s and "@@DASH" not in s
         js = dr._DASH_TSNATSCALE_JS
         # WP-30 P1.17b: 15,682 -> 16,798 with %td weekly steps on %tw week
-        # starts (dash_ts_day_week).
-        assert len(js) <= 17000
+        # starts (dash_ts_day_week).  ARCH-4: 16,988 -> 17,013 with the
+        # model's parts generated from their one definition (dates.ticks).
+        assert len(js) <= 17100
         for word in ("eval(", "Function(", "document", "window"):
             assert word not in js, word
 

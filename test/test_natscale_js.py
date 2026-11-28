@@ -279,7 +279,7 @@ class TestJsTsnatscaleEqualsPython:
         xs += [rnd.randint(1, 10 ** 7) + rnd.randint(0, 63) / 64.0
                for _ in range(2500)]
         xs += [12345678901.25, 1234567.890625, -1234567.890625, 0.0]
-        got = _js("for (const x of DATA) out.push([dash_round_half_even(x), "
+        got = _js("for (const x of DATA) out.push([dash_r_round_half_even(x), "
                   "dash_g12(x)]);", xs)
         bad = [(x, g) for x, g in zip(xs, got)
                if g != [round(x), float("%.12g" % x)]]

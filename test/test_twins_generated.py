@@ -253,3 +253,154 @@ class TestTheCalendar:
         out = [json.loads(r[0]) for r in got["dash_fmt_calendar"]]
         assert out[0] == out[0] and out[0] is not None
         assert out[1] == out[4] and out[2] is None and out[3] is None
+
+
+def _tick_ranges():
+    """A fixed list of (lo, hi, n, unit): 300 ranges a unit, of every size."""
+    out = []
+    for u, unit in enumerate("dwmqhy"):
+        lo_l, hi_l = dr._DASH_TS_LIMITS[unit]
+        us = list(_stream(100 + u, 900))
+        for i in range(300):
+            a = lo_l + (hi_l - lo_l) * us[3 * i]
+            width = [(hi_l - lo_l) * us[3 * i + 1], 1 + 30 * us[3 * i + 1],
+                     200 * us[3 * i + 1], 3000 * us[3 * i + 1],
+                     float(int(12 * us[3 * i + 1])), 0.001 + us[3 * i + 1]][i % 6]
+            b = min(hi_l, a + width)
+            if i % 3 == 0:
+                a, b = float(math.floor(a)), float(math.floor(b))
+            out.append((a, b, [5, 3, 10, 2, 7, 1, 25, 4, 6][i % 9], unit))
+    return out
+
+
+class TestTheDateTicks:
+    """dates.ticks: each function against something that is not its own
+    text, and the whole rule against what the hand-written copies gave."""
+
+    EPOCH = datetime.date(1960, 1, 1)
+    UNIX = datetime.date(1970, 1, 1)
+
+    def test_its_tables(self):
+        assert dr._DASH_R_YEARS == [dr._STATA_YEAR_MIN, dr._STATA_YEAR_MAX]
+
+    def test_round_half_even_is_python_s_round(self):
+        for u in _stream(3, 4000):
+            x = (u - 0.5) * 2e6
+            for v in (x, math.floor(x) + 0.5, float(math.floor(x))):
+                got = dr._dash_r_round_half_even(v)
+                assert got == round(v) and type(got) is int, v
+
+    def test_the_pair_is_cpython_s_set_order(self):
+        for u in _stream(5, 4000):
+            x = (u - 0.5) * 6e6
+            assert dr._dash_r_ts_pair(x) == list({math.floor(x), math.ceil(x)})
+        assert dr._dash_r_ts_pair(7.0) == [7]
+        assert dr._dash_r_ts_pair(7.5) == [8, 7]
+        assert dr._dash_r_ts_pair(6.5) == [6, 7]
+
+    def test_the_civil_calendar_is_datetime_s(self):
+        lo, hi = -719162, 2932896          # 0001-01-01 and 9999-12-31
+        for u in list(_stream(7, 4000)) + [0.0, 1.0]:
+            n = math.floor(lo + (hi - lo) * u)
+            d = self.UNIX + datetime.timedelta(days=n)
+            assert dr._dash_r_civil_from_days(n) == [d.year, d.month, d.day]
+            assert dr._dash_r_days_from_civil(d.year, d.month, d.day) == n
+
+    def test_the_next_month_is_datetime_s(self):
+        for y in (100, 1900, 1960, 2000, 2023, 2024, 9998):
+            for m in range(1, 13):
+                want = (datetime.date(y + (m == 12), m % 12 + 1, 1) - self.UNIX).days
+                assert dr._dash_r_ts_next_month(y, m) == want
+
+    def test_days_weeks_and_months_are_datetime_s(self):
+        for u in _stream(9, 3000):
+            td = -679350 + (2936549 + 679350) * u
+            x = self.EPOCH + datetime.timedelta(days=math.floor(td))
+            week = (x.year - 1960) * 52 + min((x.timetuple().tm_yday - 1) // 7, 51)
+            assert dr._dash_r_ts_day_week(td) == week
+            first = datetime.date(x.year, x.month, 1)
+            dim = 31 if (x.year == 9999 and x.month == 12) else (
+                datetime.date(x.year + (x.month == 12), x.month % 12 + 1, 1)
+                - first).days
+            assert dr._dash_r_ts_frac_month(td) == (
+                (x.year - 1960) * 12 + x.month - 1
+                + (x.day - 1 + (td - math.floor(td))) / dim)
+            j = (x.year - 1960) * 12 + x.month - 1
+            assert dr._dash_r_ts_month_day(j) == (first - self.EPOCH).days
+            assert dr._dash_r_ts_month_week(j) == (first.year - 1960) * 52 + min(
+                (first.timetuple().tm_yday - 1) // 7, 51)
+            assert dr._dash_r_ts_week_day(week) == (
+                datetime.date(x.year, 1, 1) - self.EPOCH).days + 7 * (week % 52)
+
+    def test_no_date_is_none(self):
+        assert dr._dash_r_ts_week_day(-200000.0) is None
+        assert dr._dash_r_ts_frac_month(-800000.0) is None
+        assert dr._dash_r_ts_month_day(-30000) is None
+        assert dr._dash_r_ts_month_week(-30000) is None
+        assert dr._dash_r_ts_daily("w", -96720.0, -96700.0, 5) is not None
+        assert dr._dash_tsnatscale_ticks(-96720.0 - 1, -96700.0, 5, "w") is None
+
+    def test_the_ladder(self):
+        got = dr._dash_r_ts_ladder("m")
+        assert got[:4] == [[1, 1.0, 0.0], [2, 1.0, 0.0], [3, 3, 0.0], [6, 6, 0.0]]
+        assert got[4] == [12, 12, 0] and len(got) == 4 + len(dr._DASH_TS_YEARS)
+        fifty = got[4 + dr._DASH_TS_YEARS.index(50)]
+        assert fifty == [600, 600, (-(1960 % 50) * 12) % 600]
+        assert dr._dash_r_ts_ladder("q")[0] == [1, 1.0, 0.0]
+
+    def test_the_cost_is_the_weighted_sum(self):
+        params = dr._DASH_TS_PARAMS["m"]
+        lo, hi, n, d, t0, k = 500.25, 530.5, 5, 6.0, 498.0, 7
+        t1 = t0 + (k - 1) * d
+        r, dk = hi - lo, k - n
+        ulo, wlo = max(0.0, t0 - lo), max(0.0, lo - t0)
+        uhi, whi = max(0.0, hi - t1), max(0.0, t1 - hi)
+        f = [ulo / r, wlo / r, uhi / r, whi / r, max(dk, 0), max(-dk, 0),
+             max(dk - 2, 0), max(-dk - 2, 0), max(dk, 0) / n, max(-dk, 0) / n,
+             1.0, abs(dk), ulo / d, uhi / d, wlo / d, whi / d, 0.0, 0.0]
+        want = 0
+        for wt, x in zip(params[0], f):
+            want += wt * x
+        assert dr._dash_r_ts_cost(lo, hi, n, d, t0, t1, k, 1.0, params) == want
+        assert dr._dash_r_ts_cost(lo, hi, n, d, t0, t1, 1, 0.0, params) is None
+        assert dr._dash_r_ts_cost(lo, hi, n, d, t0, t1, dr._MAX_AXIS_TICKS + 2,
+                                  0.0, params) is None
+        assert dr._dash_r_ts_cost(lo, hi, n, d, t0, t1, n + 99, 0.0, params) is None
+
+    def test_the_candidates_stay_in_their_bounds(self):
+        for lo, hi, n, unit in ((480.0, 720.0, 5, "m"), (100.2, 104.9, 3, "q"),
+                                (0.0, 2000.0, 10, "m"), (80.0, 81.5, 6, "h")):
+            kcap = math.trunc(dr._DASH_TS_PARAMS[unit][1][0])
+            got = dr._dash_r_ts_candidates(unit, lo, hi, n, kcap)
+            assert got
+            kmax = min(dr._MAX_AXIS_TICKS + 1, n + kcap)
+            for d, t0, k, fb in got:
+                assert d > 0 and fb in (0.0, 1.0)
+                assert 2 <= k and (fb == 1.0 or k <= kmax)
+                if fb == 0.0:
+                    assert t0 <= lo or t0 - lo < d
+
+    def test_every_period_of_a_short_range(self):
+        assert dr._dash_r_ts_tiny(500.0, 503.0, 5, "m") == [500, 501, 502, 503]
+        assert dr._dash_r_ts_tiny(500.0, 502.0, 10, "m") == list(range(498, 505))
+        # a quarter axis asked for 4 to 6 ticks is extended to 4 - r more:
+        # r = 1, so 3 more, two of them after the data.
+        assert dr._dash_r_ts_tiny(160.0, 161.0, 5, "q") == [159, 160, 161, 162, 163]
+
+    def test_the_whole_rule_is_what_it_was(self):
+        """1,800 ranges through _dash_tsnatscale_ticks: the digest is the
+        one the hand-written copies gave at cd5b4535, before dates.ticks
+        (the calendar, yearly, daily and short-range branches all run)."""
+        import hashlib
+        text = repr([dr._dash_tsnatscale_ticks(*c) for c in _tick_ranges()])
+        assert hashlib.sha256(text.encode()).hexdigest() == "8854dfd2235932029fa5b4b7226e9c82eb7e9f86e49090d5d6778088900f1063"
+
+    @pytest.mark.skipif(not __import__("shutil").which("node"),
+                        reason="node is not installed")
+    def test_the_page_gives_the_same_ticks(self):
+        cases = _tick_ranges()
+        got = jsvec.replay(dr, {"dash_tsnatscale": [json.dumps(list(c))
+                                                    for c in cases]})
+        for c, r in zip(cases, got["dash_tsnatscale"]):
+            assert T.canon(T.decode(json.loads(r[0]))) == T.canon(
+                dr._dash_tsnatscale_ticks(*c)), c

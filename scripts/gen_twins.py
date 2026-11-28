@@ -22,8 +22,10 @@ exits 1 when the file differs from what its definitions give.
 JavaScript cannot drift from the Python.
 
 A function ``_dash_x`` of a definition is ``dash_x`` in the page.  BLOCKS
-names, per id, the tables the surrounding JavaScript already declares
-(``extern``) and whether the block carries the two helper functions
+names, per id, the tables and numbers the surrounding JavaScript already
+declares (``extern``: names, or Python name to JavaScript name), the
+hand-written functions the definition calls (``calls``: Python name to
+JavaScript name) and whether the block carries the two helper functions
 (``prelude``).
 
 To change such a rule: edit the Python between the markers, run this
@@ -47,6 +49,14 @@ HELPERS = {"_dash_r_div": "div", "_dash_r_fdiv": "fdiv", "_dash_r_pmod": "pmod"}
 
 BLOCKS = {
     "dates.calendar": {"extern": ("_DASH_FMT_RANGE",), "prelude": True},
+    "dates.ticks": {
+        "extern": {"_DASH_TS_PARAMS": "DASH_TS_PARAMS",
+                   "_DASH_TS_PER": "DASH_TS_PER", "_DASH_TS_SUB": "DASH_TS_SUB",
+                   "_DASH_TS_GRIDS": "DASH_TS_GRIDS",
+                   "_DASH_TS_YEARS": "DASH_TS_YEARS",
+                   "_MAX_AXIS_TICKS": "DASH_TS_MAXT"},
+        "calls": {"_dash_natscale_ticks": "dash_natscale"},
+        "prelude": True},
 }
 
 _PY = re.compile(r"^# BEGIN one definition (\S+) \([^\n]*\)\n(.*?)^# END one definition \1\n",
@@ -71,7 +81,9 @@ def js_name(name):
 def generate(block_id, source, blocks=None):
     """The JavaScript of one definition, as the lines between its markers."""
     conf = (BLOCKS if blocks is None else blocks)[block_id]
-    names = {n: js_name(n) for n in re.findall(r"^def (\w+)\(", source, re.M)}
+    names = dict(conf.get("calls", {}))
+    names.update({n: js_name(n)
+                  for n in re.findall(r"^def (\w+)\(", source, re.M)})
     js = py2js.translate(source, names, extern=conf.get("extern", ()),
                          helpers=HELPERS)
     if "\\" in js or '"""' in js:

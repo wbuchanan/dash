@@ -94,12 +94,27 @@ def _refuse(node, why):
     raise Refused("line %d: %s" % (getattr(node, "lineno", 0), why))
 
 
+def _bare(text):
+    """*text* without one pair of brackets that wraps the whole of it."""
+    if not (text.startswith("(") and text.endswith(")")):
+        return text
+    depth = 0
+    for i, c in enumerate(text):
+        if c == "(":
+            depth += 1
+        elif c == ")":
+            depth -= 1
+            if depth == 0 and i < len(text) - 1:
+                return text
+    return text[1:-1]
+
+
 class _Function:
     """One function's translation; names assigned in it are its locals."""
 
-    def __init__(self, node, names, tables, helpers):
+    def __init__(self, node, names, tables, helpers, extern):
         self.node, self.names, self.tables = node, names, tables
-        self.helpers = helpers
+        self.helpers, self.extern = helpers, extern
         a = node.args
         if a.vararg or a.kwarg or a.kwonlyargs or a.defaults or a.posonlyargs:
             _refuse(node, "parameters are positional, with no defaults")
@@ -119,8 +134,9 @@ class _Function:
             if type(e.op) not in _BIN:
                 _refuse(e, "only + - * are arithmetic here; use div(), "
                            "fdiv() and pmod()")
-            return "(%s %s %s)" % (self.expr(e.left), _BIN[type(e.op)],
-                                   self.expr(e.right))
+            return "(%s %s %s)" % (self.operand(e.left, e.op, False),
+                                   _BIN[type(e.op)],
+                                   self.operand(e.right, e.op, True))
         if isinstance(e, ast.UnaryOp):
             if isinstance(e.op, ast.USub):
                 return "(-%s)" % self.expr(e.operand)
@@ -136,13 +152,13 @@ class _Function:
             return "(%s ? %s : %s)" % (self.test(e.test), self.expr(e.body),
                                        self.expr(e.orelse))
         if isinstance(e, ast.List):
-            return "[%s]" % ", ".join(self.expr(v) for v in e.elts)
+            return "[%s]" % ", ".join(self.arith(v) for v in e.elts)
         if isinstance(e, ast.Dict):
             parts = []
             for k, v in zip(e.keys, e.values):
                 if not (isinstance(k, ast.Constant) and isinstance(k.value, str)):
                     _refuse(e, "a dict's keys are string constants")
-                parts.append("%s: %s" % (json.dumps(k.value), self.expr(v)))
+                parts.append("%s: %s" % (json.dumps(k.value), self.arith(v)))
             return "{%s}" % ", ".join(parts)
         if isinstance(e, ast.Subscript):
             return self.subscript(e)
@@ -156,6 +172,35 @@ class _Function:
         if isinstance(e, ast.Call):
             return self.call(e)
         _refuse(e, "%s is not in the restricted form" % type(e).__name__)
+
+    def level(self, e):
+        """2 for a product or a quotient, 1 for a sum or a difference, 0
+        for anything else."""
+        if isinstance(e, ast.BinOp) and not isinstance(e.left, ast.List) \
+                and not isinstance(e.right, ast.List):
+            return 2 if isinstance(e.op, ast.Mult) else 1
+        if isinstance(e, ast.Call) and isinstance(e.func, ast.Name) \
+                and self.helpers.get(e.func.id) == "div":
+            return 2
+        return 0
+
+    def operand(self, e, op, right):
+        """An operand of the arithmetic *op*, without the brackets
+        JavaScript's own grouping makes redundant: a product in a sum, and
+        a left operand of the operator's own level (a - b + c is (a - b) +
+        c).  A right operand of the same level keeps its brackets: the
+        order of the arithmetic is the text's."""
+        text = self.expr(e)
+        mine, parent = self.level(e), 2 if isinstance(op, ast.Mult) else 1
+        if mine > parent or (mine == parent and not right):
+            return _bare(text)
+        return text
+
+    def arith(self, e):
+        """An expression where a comma, a bracket or a comparison bounds
+        it: sums and products need no brackets of their own there."""
+        text = self.expr(e)
+        return _bare(text) if self.level(e) else text
 
     def constant(self, e):
         v = e.value
@@ -176,8 +221,10 @@ class _Function:
         _refuse(e, "a constant is a number, a string, True, False or None")
 
     def name(self, e):
-        if e.id in self.params or e.id in self.locals or e.id in self.tables:
+        if e.id in self.params or e.id in self.locals:
             return e.id
+        if e.id in self.tables:
+            return self.extern.get(e.id, e.id)
         _refuse(e, "%s is not a parameter, a local or a table" % e.id)
 
     def subscript(self, e):
@@ -188,7 +235,7 @@ class _Function:
                                           and isinstance(i.value, (int, float))
                                           and i.value < 0):
             _refuse(e, "no negative index")
-        return "%s[%s]" % (self.expr(e.value), self.expr(i))
+        return "%s[%s]" % (self.expr(e.value), self.arith(i))
 
     def compare(self, e):
         parts, left = [], e.left
@@ -205,8 +252,8 @@ class _Function:
             elif type(op) in _CMP:
                 if none:
                     _refuse(e, "compare with None by `is'")
-                parts.append("(%s %s %s)" % (self.expr(left), _CMP[type(op)],
-                                             self.expr(right)))
+                parts.append("(%s %s %s)" % (self.arith(left), _CMP[type(op)],
+                                             self.arith(right)))
             else:
                 _refuse(e, "only < <= > >= == != and is None")
             left = right
@@ -232,14 +279,15 @@ class _Function:
         if e.keywords:
             _refuse(e, "no keyword arguments")
         args = [self.expr(a) for a in e.args]
+        plain = [self.arith(a) for a in e.args]
         f = e.func
         if isinstance(f, ast.Attribute):
             if isinstance(f.value, ast.Name) and f.value.id == "math":
                 if f.attr in _MATH and len(args) == 1:
-                    return "%s(%s)" % (_MATH[f.attr], args[0])
+                    return "%s(%s)" % (_MATH[f.attr], plain[0])
                 _refuse(e, "math.%s is not in the restricted form" % f.attr)
             if f.attr == "append" and len(args) == 1:
-                return "%s.push(%s)" % (self.expr(f.value), args[0])
+                return "%s.push(%s)" % (self.expr(f.value), plain[0])
             if f.attr == "copy" and not args:
                 return "%s.slice()" % self.expr(f.value)
             _refuse(e, "no method but append and copy")
@@ -248,18 +296,24 @@ class _Function:
         if f.id == "len" and len(args) == 1:
             return "%s.length" % args[0]
         if f.id == "abs" and len(args) == 1:
-            return "Math.abs(%s)" % args[0]
+            return "Math.abs(%s)" % plain[0]
         if f.id in ("min", "max") and len(args) == 2:
             # Python's rule: the first unless the second is strictly beyond.
-            return "(%s %s %s ? %s : %s)" % (args[1], "<" if f.id == "min" else ">",
-                                             args[0], args[1], args[0])
+            # Sums, products and a negation bind tighter than the
+            # comparison and the choice, so they stand bare.
+            a, b = (_bare(t) if self.level(n) or (
+                isinstance(n, ast.UnaryOp) and isinstance(n.op, ast.USub)) else t
+                for n, t in zip(e.args, args))
+            return "(%s %s %s ? %s : %s)" % (b, "<" if f.id == "min" else ">",
+                                             a, b, a)
         helper = self.helpers.get(f.id)
         if helper == "div" and len(args) == 2:
-            return "(%s / %s)" % tuple(args)
+            return "(%s / %s)" % (self.operand(e.args[0], ast.Mult(), False),
+                                  self.operand(e.args[1], ast.Mult(), True))
         if helper in ("fdiv", "pmod") and len(args) == 2:
-            return "dash_r_%s(%s, %s)" % (helper, args[0], args[1])
+            return "dash_r_%s(%s, %s)" % (helper, plain[0], plain[1])
         if f.id in self.names:
-            return "%s(%s)" % (self.names[f.id], ", ".join(args))
+            return "%s(%s)" % (self.names[f.id], ", ".join(plain))
         _refuse(e, "%s() is not in the restricted form" % f.id)
 
     # -- statements --------------------------------------------------------
@@ -278,7 +332,7 @@ class _Function:
         return out
 
     def stmt(self, s, depth):
-        pad = "    " * depth
+        pad = ""
         if isinstance(s, ast.Expr):
             if isinstance(s.value, ast.Constant) and isinstance(s.value.value, str):
                 return []
@@ -290,11 +344,12 @@ class _Function:
                 _refuse(s, "one target to an assignment")
             t = s.targets[0]
             if isinstance(t, ast.Name):
-                value = self.expr(s.value)
+                value = _bare(self.expr(s.value))
                 self.declare(t)
                 return ["%s%s = %s;" % (pad, t.id, value)]
             if isinstance(t, ast.Subscript):
-                return ["%s%s = %s;" % (pad, self.subscript(t), self.expr(s.value))]
+                return ["%s%s = %s;" % (pad, self.subscript(t),
+                                        _bare(self.expr(s.value)))]
             _refuse(s, "assign to a name or to an item")
         if isinstance(s, ast.AugAssign):
             if type(s.op) not in _BIN:
@@ -304,9 +359,9 @@ class _Function:
                 self.subscript(t) if isinstance(t, ast.Subscript)
                 else _refuse(s, "assign to a name or to an item"))
             return ["%s%s %s= %s;" % (pad, left, _BIN[type(s.op)],
-                                      self.expr(s.value))]
+                                      _bare(self.expr(s.value)))]
         if isinstance(s, ast.If):
-            out = ["%sif (%s) {" % (pad, self.test(s.test))]
+            out = ["%sif (%s) {" % (pad, _bare(self.test(s.test)))]
             out += self.block(s.body, depth + 1)
             if s.orelse:
                 out.append(pad + "} else {")
@@ -315,12 +370,12 @@ class _Function:
         if isinstance(s, ast.While):
             if s.orelse:
                 _refuse(s, "no else on a loop")
-            return (["%swhile (%s) {" % (pad, self.test(s.test))]
+            return (["%swhile (%s) {" % (pad, _bare(self.test(s.test)))]
                     + self.block(s.body, depth + 1) + [pad + "}"])
         if isinstance(s, ast.For):
             return self.loop(s, depth)
         if isinstance(s, ast.Return):
-            return [pad + ("return %s;" % self.expr(s.value) if s.value
+            return [pad + ("return %s;" % _bare(self.expr(s.value)) if s.value
                            else "return null;")]
         if isinstance(s, ast.Break):
             return [pad + "break;"]
@@ -344,7 +399,7 @@ class _Function:
                    "other lists in a loop")
 
     def loop(self, s, depth):
-        pad = "    " * depth
+        pad = ""
         if s.orelse or not isinstance(s.target, ast.Name):
             _refuse(s, "a loop has one name and no else")
         v = s.target.id
@@ -375,7 +430,7 @@ class _Function:
         out = ["function %s(%s) {" % (self.names[self.node.name],
                                       ", ".join(self.params))]
         if self.locals:
-            out.append("    let %s;" % ", ".join(self.locals))
+            out.append("let %s;" % ", ".join(self.locals))
         return "\n".join(out + body + ["}"])
 
 
@@ -408,11 +463,14 @@ HELPERS = {"div": "div", "fdiv": "fdiv", "pmod": "pmod"}
 def translate(source, names, extern=(), helpers=None):
     """The JavaScript of the restricted-form module *source*.  *names* maps
     each of its functions to its JavaScript name; a function not in it is
-    refused.  *extern* names tables the JavaScript around the result
-    already declares under the same names: a function may read them, and
-    no text is written for them.  *helpers* maps the names the source
+    refused.  *extern* names tables and numbers the JavaScript around the
+    result already declares: a function may read them, and no text is
+    written for them.  It is a list of names (the same in both languages)
+    or a dict from the Python name to the JavaScript one.  *helpers* maps the names the source
     calls div, fdiv and pmod by (default: those names)."""
     tree = ast.parse(source)
+    extern = dict(extern) if isinstance(extern, dict) \
+        else {n: n for n in extern}
     tables, parts, funcs = {n: None for n in extern}, [], []
     helpers = HELPERS if helpers is None else helpers
     for node in tree.body:
@@ -437,5 +495,5 @@ def translate(source, names, extern=(), helpers=None):
         else:
             _refuse(node, "a module holds tables and functions")
     for node in funcs:
-        parts.append(_Function(node, names, tables, helpers).text())
+        parts.append(_Function(node, names, tables, helpers, extern).text())
     return "\n".join(parts) + "\n"

@@ -89,14 +89,32 @@ class TestTheRegistryIsComplete:
     def test_the_counts(self):
         """The registry's size, so a pair cannot leave it unseen."""
         hows = [e["how"] for e in T.PAIRS.values()]
-        assert len(hows) == 141
+        assert len(hows) == 143
         assert {h: hows.count(h) for h in set(hows)} == {
-            "same": 65, "values": 6, "near": 6, "hand": 64}
+            "same": 69, "values": 6, "near": 5, "hand": 63}
 
     def test_the_pairs_still_written_twice_by_hand(self):
         """ARCH-4's measure: it goes down as families get one definition."""
-        by_hand = [k for k, e in T.PAIRS.items() if not e.get("generated")]
-        assert len(by_hand) == 136
+        by_hand = [k for k, e in T.PAIRS.items()
+                   if not e.get("generated") and not e.get("over")]
+        assert len(by_hand) == 120
+
+    def test_a_wrapper_pair_holds_no_rule(self):
+        """An "over" pair: the script's copy is a few lines that call the
+        generated function, and so is the Python's."""
+        import inspect
+        from scripts import gen_twins
+        lib = jsvec.library(dr)[0]
+        over = {k: e for k, e in T.PAIRS.items() if e.get("over")}
+        assert len(over) == 1
+        for key, e in over.items():
+            assert e["over"] in gen_twins.BLOCKS, key
+            m = jsvec._HEADER.search(lib, lib.index("function %s(" % key))
+            text = jsvec.function_text(lib, m)
+            assert "dash_r_" in text and len(text.splitlines()) <= 6, key
+            src = inspect.getsource(T.resolve(dr, e["py"]))
+            body = src[src.index('"""', src.index('"""') + 3) + 3:]
+            assert "_dash_r_" in body and len(body.strip().splitlines()) <= 6, key
 
 
 @requires_node

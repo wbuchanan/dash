@@ -629,14 +629,45 @@ def merge(old, new, diff):
     ones the script no longer has taken out.  *diff* is compare(old, tree):
     any line that is not an added or a removed function means a held
     record no longer replays, and nothing is merged (ValueError)."""
+    gone = {d.split(": ")[0] for d in diff
+            if d.endswith("recorded, no longer in the script")}
     bad = [d for d in diff if not d.endswith("in the script, not recorded")
-           and not d.endswith("recorded, no longer in the script")]
+           and not d.endswith("recorded, no longer in the script")
+           and not (d.endswith(': {"missing": 1}')
+                    and d[:-len(': {"missing": 1}')] in gone)]
     if bad:
         raise ValueError("held records do not replay: %s" % "; ".join(bad[:5]))
     out = {k: f for k, f in old["functions"].items() if k in new["functions"]}
     for k, f in new["functions"].items():
         out.setdefault(k, f)
     return {"functions": out}
+
+
+def carry(old, new, dr):
+    """*new* with the held vectors of a function whose key changed.  A name
+    declared with more than one text is keyed by its text's digest, so
+    editing one of the texts gives it a new key.  Where exactly one key of
+    a name left the script and exactly one arrived, the held vectors are
+    replayed under the new key and, when every one gives its recorded
+    result, kept there; otherwise *new* is returned as it is for that
+    name.  ({functions}, [(old key, new key)] carried)."""
+    of, nf = old["functions"], dict(new["functions"])
+    moved = []
+    names = {k.split("#")[0] for k in of if "#" in k}
+    for name in sorted(names):
+        left = [k for k in of if k.split("#")[0] == name and k not in nf]
+        came = [k for k in nf if k.split("#")[0] == name and k not in of]
+        if len(left) != 1 or len(came) != 1 or not of[left[0]].get("vectors"):
+            continue
+        held = of[left[0]]["vectors"]
+        got = replay(dr, {came[0]: [json.dumps(v["args"]) for v in held]})[came[0]]
+        same = all(isinstance(r, list) and json.loads(r[0]) == v["ret"]
+                   and (json.loads(r[1]) if len(r) > 1 else None) == v.get("after")
+                   for r, v in zip(got, held))
+        if same:
+            nf[came[0]] = dict(nf[came[0]], kind="vectors", vectors=held)
+            moved.append((left[0], came[0]))
+    return {"functions": nf}, moved
 
 
 def read(path=BASELINE):
@@ -696,6 +727,9 @@ def main(argv=None):
     doc = build(dr, captured, extra, calls)
     if a.what == "add":
         old = read()
+        doc, moved = carry(old, doc, dr)
+        for was, now in moved:
+            print("held vectors of %s kept under %s" % (was, now))
         doc = merge(old, doc, compare(old, dr))
     write(doc)
     return main(["show"])

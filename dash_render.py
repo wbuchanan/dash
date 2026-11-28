@@ -37208,117 +37208,117 @@ function dash_r_pmod(a, b) { return a - b * Math.floor(a / b); }
 const _DASH_R_MS_RANGE = [-58695840000000, 253717919999999];
 const _DASH_R_CUM = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
 function dash_r_ymd(days) {
-    let z, era, doe, yoe, doy, mp, day, month, year, leap, yday;
-    z = (days + 719468);
-    era = dash_r_fdiv(z, 146097);
-    doe = (z - (era * 146097));
-    yoe = dash_r_fdiv((((doe - dash_r_fdiv(doe, 1460)) + dash_r_fdiv(doe, 36524)) - dash_r_fdiv(doe, 146096)), 365);
-    doy = (doe - (((365 * yoe) + dash_r_fdiv(yoe, 4)) - dash_r_fdiv(yoe, 100)));
-    mp = dash_r_fdiv(((5 * doy) + 2), 153);
-    day = ((doy - dash_r_fdiv(((153 * mp) + 2), 5)) + 1);
-    month = (mp + 3);
-    if ((mp >= 10)) {
-        month = (mp - 9);
-    }
-    year = (yoe + (era * 400));
-    if ((month <= 2)) {
-        year += 1;
-    }
-    leap = 0;
-    if (((dash_r_pmod(year, 4) === 0) && ((dash_r_pmod(year, 100) !== 0) || (dash_r_pmod(year, 400) === 0)))) {
-        leap = 1;
-    }
-    yday = (_DASH_R_CUM[(month - 1)] + day);
-    if ((month > 2)) {
-        yday += leap;
-    }
-    return [year, month, day, dash_r_pmod((days + 3), 7), yday];
+let z, era, doe, yoe, doy, mp, day, month, year, leap, yday;
+z = days + 719468;
+era = dash_r_fdiv(z, 146097);
+doe = z - era * 146097;
+yoe = dash_r_fdiv(doe - dash_r_fdiv(doe, 1460) + dash_r_fdiv(doe, 36524) - dash_r_fdiv(doe, 146096), 365);
+doy = doe - (365 * yoe + dash_r_fdiv(yoe, 4) - dash_r_fdiv(yoe, 100));
+mp = dash_r_fdiv(5 * doy + 2, 153);
+day = doy - dash_r_fdiv(153 * mp + 2, 5) + 1;
+month = mp + 3;
+if (mp >= 10) {
+month = mp - 9;
+}
+year = yoe + era * 400;
+if (month <= 2) {
+year += 1;
+}
+leap = 0;
+if ((dash_r_pmod(year, 4) === 0) && ((dash_r_pmod(year, 100) !== 0) || (dash_r_pmod(year, 400) === 0))) {
+leap = 1;
+}
+yday = _DASH_R_CUM[month - 1] + day;
+if (month > 2) {
+yday += leap;
+}
+return [year, month, day, dash_r_pmod(days + 3, 7), yday];
 }
 function dash_r_first_weekday(year, month) {
-    let y, era, yoe, mp, doy, doe;
-    y = year;
-    if ((month <= 2)) {
-        y -= 1;
-    }
-    era = dash_r_fdiv(y, 400);
-    yoe = (y - (era * 400));
-    mp = (month - 3);
-    if ((month <= 2)) {
-        mp = (month + 9);
-    }
-    doy = dash_r_fdiv(((153 * mp) + 2), 5);
-    doe = ((((yoe * 365) + dash_r_fdiv(yoe, 4)) - dash_r_fdiv(yoe, 100)) + doy);
-    return dash_r_pmod(((((era * 146097) + doe) - 719468) + 3), 7);
+let y, era, yoe, mp, doy, doe;
+y = year;
+if (month <= 2) {
+y -= 1;
+}
+era = dash_r_fdiv(y, 400);
+yoe = y - era * 400;
+mp = month - 3;
+if (month <= 2) {
+mp = month + 9;
+}
+doy = dash_r_fdiv(153 * mp + 2, 5);
+doe = yoe * 365 + dash_r_fdiv(yoe, 4) - dash_r_fdiv(yoe, 100) + doy;
+return dash_r_pmod(era * 146097 + doe - 719468 + 3, 7);
 }
 function dash_r_calendar(v, tkind) {
-    let ms, unix, days, p, rest, n, year, month, quarter, half;
-    if ((!Number.isFinite(v))) {
-        return null;
-    }
-    if (((tkind === "c") || (tkind === "C"))) {
-        if ((!((v >= _DASH_R_MS_RANGE[0]) && (v <= _DASH_R_MS_RANGE[1])))) {
-            return null;
-        }
-        ms = Math.floor(v);
-        unix = (ms - 315619200000);
-        days = dash_r_fdiv(unix, 86400000);
-        p = dash_r_ymd(days);
-        rest = (unix - (days * 86400000));
-        return {"year": p[0], "month": p[1], "day": p[2], "hour": dash_r_fdiv(rest, 3600000), "minute": dash_r_fdiv(dash_r_pmod(rest, 3600000), 60000), "second": dash_r_fdiv(dash_r_pmod(rest, 60000), 1000), "ms": dash_r_pmod(ms, 1000), "weekday": p[3], "doy": p[4], "quarter": (dash_r_fdiv((p[1] - 1), 3) + 1), "half": (dash_r_fdiv((p[1] - 1), 6) + 1), "week": null};
-    }
-    if ((tkind === "d")) {
-        if ((!((v >= _DASH_FMT_RANGE["d"][0]) && (v <= _DASH_FMT_RANGE["d"][1])))) {
-            return null;
-        }
-        n = Math.floor(v);
-        p = dash_r_ymd((n - 3653));
-        return {"year": p[0], "month": p[1], "day": p[2], "hour": 0, "minute": 0, "second": 0, "ms": 0, "weekday": p[3], "doy": p[4], "quarter": (dash_r_fdiv((p[1] - 1), 3) + 1), "half": (dash_r_fdiv((p[1] - 1), 6) + 1), "week": (dash_r_pmod(dash_r_fdiv(n, 7), 52) + 1)};
-    }
-    if ((tkind === "w")) {
-        if ((!((v >= _DASH_FMT_RANGE["w"][0]) && (v <= _DASH_FMT_RANGE["w"][1])))) {
-            return null;
-        }
-        n = Math.floor(v);
-        p = dash_r_ymd(((n * 7) - 3653));
-        return {"year": (1960 + dash_r_fdiv(n, 52)), "month": p[1], "day": p[2], "hour": 0, "minute": 0, "second": 0, "ms": 0, "weekday": p[3], "doy": p[4], "quarter": (dash_r_fdiv((p[1] - 1), 3) + 1), "half": (dash_r_fdiv((p[1] - 1), 6) + 1), "week": (dash_r_pmod(n, 52) + 1)};
-    }
-    if ((tkind === "m")) {
-        if ((!((v >= _DASH_FMT_RANGE["m"][0]) && (v <= _DASH_FMT_RANGE["m"][1])))) {
-            return null;
-        }
-        n = Math.floor(v);
-        year = (1960 + dash_r_fdiv(n, 12));
-        month = (dash_r_pmod(n, 12) + 1);
-        return {"year": year, "month": month, "day": 1, "hour": 0, "minute": 0, "second": 0, "ms": 0, "weekday": dash_r_first_weekday(year, month), "doy": null, "quarter": (dash_r_fdiv((month - 1), 3) + 1), "half": (dash_r_fdiv((month - 1), 6) + 1), "week": null};
-    }
-    if ((tkind === "q")) {
-        if ((!((v >= _DASH_FMT_RANGE["q"][0]) && (v <= _DASH_FMT_RANGE["q"][1])))) {
-            return null;
-        }
-        n = Math.floor(v);
-        year = (1960 + dash_r_fdiv(n, 4));
-        quarter = (dash_r_pmod(n, 4) + 1);
-        month = (((quarter - 1) * 3) + 1);
-        return {"year": year, "month": month, "day": 1, "hour": 0, "minute": 0, "second": 0, "ms": 0, "weekday": dash_r_first_weekday(year, month), "doy": null, "quarter": quarter, "half": (dash_r_fdiv((month - 1), 6) + 1), "week": null};
-    }
-    if ((tkind === "h")) {
-        if ((!((v >= _DASH_FMT_RANGE["h"][0]) && (v <= _DASH_FMT_RANGE["h"][1])))) {
-            return null;
-        }
-        n = Math.floor(v);
-        year = (1960 + dash_r_fdiv(n, 2));
-        half = (dash_r_pmod(n, 2) + 1);
-        month = (((half - 1) * 6) + 1);
-        return {"year": year, "month": month, "day": 1, "hour": 0, "minute": 0, "second": 0, "ms": 0, "weekday": dash_r_first_weekday(year, month), "doy": null, "quarter": (dash_r_fdiv((month - 1), 3) + 1), "half": half, "week": null};
-    }
-    if ((tkind === "y")) {
-        if ((!((v >= _DASH_FMT_RANGE["y"][0]) && (v <= _DASH_FMT_RANGE["y"][1])))) {
-            return null;
-        }
-        year = Math.floor(v);
-        return {"year": year, "month": 1, "day": 1, "hour": 0, "minute": 0, "second": 0, "ms": 0, "weekday": dash_r_first_weekday(year, 1), "doy": 1, "quarter": 1, "half": 1, "week": null};
-    }
-    return null;
+let ms, unix, days, p, rest, n, year, month, quarter, half;
+if (!Number.isFinite(v)) {
+return null;
+}
+if ((tkind === "c") || (tkind === "C")) {
+if (!((v >= _DASH_R_MS_RANGE[0]) && (v <= _DASH_R_MS_RANGE[1]))) {
+return null;
+}
+ms = Math.floor(v);
+unix = ms - 315619200000;
+days = dash_r_fdiv(unix, 86400000);
+p = dash_r_ymd(days);
+rest = unix - days * 86400000;
+return {"year": p[0], "month": p[1], "day": p[2], "hour": dash_r_fdiv(rest, 3600000), "minute": dash_r_fdiv(dash_r_pmod(rest, 3600000), 60000), "second": dash_r_fdiv(dash_r_pmod(rest, 60000), 1000), "ms": dash_r_pmod(ms, 1000), "weekday": p[3], "doy": p[4], "quarter": dash_r_fdiv(p[1] - 1, 3) + 1, "half": dash_r_fdiv(p[1] - 1, 6) + 1, "week": null};
+}
+if (tkind === "d") {
+if (!((v >= _DASH_FMT_RANGE["d"][0]) && (v <= _DASH_FMT_RANGE["d"][1]))) {
+return null;
+}
+n = Math.floor(v);
+p = dash_r_ymd(n - 3653);
+return {"year": p[0], "month": p[1], "day": p[2], "hour": 0, "minute": 0, "second": 0, "ms": 0, "weekday": p[3], "doy": p[4], "quarter": dash_r_fdiv(p[1] - 1, 3) + 1, "half": dash_r_fdiv(p[1] - 1, 6) + 1, "week": dash_r_pmod(dash_r_fdiv(n, 7), 52) + 1};
+}
+if (tkind === "w") {
+if (!((v >= _DASH_FMT_RANGE["w"][0]) && (v <= _DASH_FMT_RANGE["w"][1]))) {
+return null;
+}
+n = Math.floor(v);
+p = dash_r_ymd(n * 7 - 3653);
+return {"year": 1960 + dash_r_fdiv(n, 52), "month": p[1], "day": p[2], "hour": 0, "minute": 0, "second": 0, "ms": 0, "weekday": p[3], "doy": p[4], "quarter": dash_r_fdiv(p[1] - 1, 3) + 1, "half": dash_r_fdiv(p[1] - 1, 6) + 1, "week": dash_r_pmod(n, 52) + 1};
+}
+if (tkind === "m") {
+if (!((v >= _DASH_FMT_RANGE["m"][0]) && (v <= _DASH_FMT_RANGE["m"][1]))) {
+return null;
+}
+n = Math.floor(v);
+year = 1960 + dash_r_fdiv(n, 12);
+month = dash_r_pmod(n, 12) + 1;
+return {"year": year, "month": month, "day": 1, "hour": 0, "minute": 0, "second": 0, "ms": 0, "weekday": dash_r_first_weekday(year, month), "doy": null, "quarter": dash_r_fdiv(month - 1, 3) + 1, "half": dash_r_fdiv(month - 1, 6) + 1, "week": null};
+}
+if (tkind === "q") {
+if (!((v >= _DASH_FMT_RANGE["q"][0]) && (v <= _DASH_FMT_RANGE["q"][1]))) {
+return null;
+}
+n = Math.floor(v);
+year = 1960 + dash_r_fdiv(n, 4);
+quarter = dash_r_pmod(n, 4) + 1;
+month = (quarter - 1) * 3 + 1;
+return {"year": year, "month": month, "day": 1, "hour": 0, "minute": 0, "second": 0, "ms": 0, "weekday": dash_r_first_weekday(year, month), "doy": null, "quarter": quarter, "half": dash_r_fdiv(month - 1, 6) + 1, "week": null};
+}
+if (tkind === "h") {
+if (!((v >= _DASH_FMT_RANGE["h"][0]) && (v <= _DASH_FMT_RANGE["h"][1]))) {
+return null;
+}
+n = Math.floor(v);
+year = 1960 + dash_r_fdiv(n, 2);
+half = dash_r_pmod(n, 2) + 1;
+month = (half - 1) * 6 + 1;
+return {"year": year, "month": month, "day": 1, "hour": 0, "minute": 0, "second": 0, "ms": 0, "weekday": dash_r_first_weekday(year, month), "doy": null, "quarter": dash_r_fdiv(month - 1, 3) + 1, "half": half, "week": null};
+}
+if (tkind === "y") {
+if (!((v >= _DASH_FMT_RANGE["y"][0]) && (v <= _DASH_FMT_RANGE["y"][1]))) {
+return null;
+}
+year = Math.floor(v);
+return {"year": year, "month": 1, "day": 1, "hour": 0, "minute": 0, "second": 0, "ms": 0, "weekday": dash_r_first_weekday(year, 1), "doy": 1, "quarter": 1, "half": 1, "week": null};
+}
+return null;
 }
 // END generated dates.calendar
 function dash_fmt_calendar(value, tkind) {
@@ -50391,7 +50391,7 @@ _DASH_TS_LIMITS = {
 #: _dash_tsnatscale_ticks and its parts line for line (dash_tsnatscale),
 #: with _dash_unix_ms_to_unit (dash_ms_to_ts_unit) and one value of
 #: _stata_dates_to_datetime (dash_ts_unit_to_ms).  The same loop order
-#: (_dash_ts_pair, D-44b), round-half-even for round() and %.12g as
+#: (_dash_r_ts_pair, D-44b), round-half-even for round() and %.12g as
 #: dash_g12 (D-44d); integer civil-day arithmetic for every date.  Pure
 #: arithmetic over numbers: no DOM, no eval, no user text.  The @@DASH_TS_*@@
 #: tokens are the Python constants, written in at import by json.dumps,
@@ -50405,12 +50405,454 @@ var DASH_TS_YEARS = @@DASH_TS_YEARS@@;
 var DASH_TS_LIMITS = @@DASH_TS_LIMITS@@;
 var DASH_TS_UNITS = @@DASH_TS_UNITS@@;
 var DASH_TS_MAXT = @@DASH_TS_MAXT@@;
-function dash_round_half_even(x) {
-    const f = Math.floor(x), d = x - f;
-    if (d < 0.5) return f;
-    if (d > 0.5) return f + 1;
-    return (f % 2 === 0) ? f : f + 1;
+// BEGIN generated dates.ticks (by scripts/gen_twins.py from the one definition in dash_render.py; edit that, not this text)
+function dash_r_fdiv(a, b) { return Math.floor(a / b); }
+function dash_r_pmod(a, b) { return a - b * Math.floor(a / b); }
+const _DASH_R_YEARS = [100, 9999];
+function dash_r_round_half_even(x) {
+let f, d;
+f = Math.floor(x);
+d = x - f;
+if (d < 0.5) {
+return f;
 }
+if (d > 0.5) {
+return f + 1;
+}
+if (dash_r_pmod(f, 2) === 0) {
+return f;
+}
+return f + 1;
+}
+function dash_r_ts_pair(x) {
+let a, b;
+a = Math.floor(x);
+b = Math.ceil(x);
+if (a === b) {
+return [a];
+}
+if (dash_r_pmod(b, 8) === 0) {
+return [b, a];
+}
+return [a, b];
+}
+function dash_r_days_from_civil(y, m, d) {
+let yy, mp, era, yoe, doy, doe;
+yy = y;
+mp = m - 3;
+if (m <= 2) {
+yy = y - 1;
+mp = m + 9;
+}
+era = dash_r_fdiv(yy, 400);
+yoe = yy - era * 400;
+doy = dash_r_fdiv(153 * mp + 2, 5) + d - 1;
+doe = yoe * 365 + dash_r_fdiv(yoe, 4) - dash_r_fdiv(yoe, 100) + doy;
+return era * 146097 + doe - 719468;
+}
+function dash_r_civil_from_days(days) {
+let z, era, doe, yoe, doy, mp, d, m, y;
+z = days + 719468;
+era = dash_r_fdiv(z, 146097);
+doe = z - era * 146097;
+yoe = dash_r_fdiv(doe - dash_r_fdiv(doe, 1460) + dash_r_fdiv(doe, 36524) - dash_r_fdiv(doe, 146096), 365);
+doy = doe - (365 * yoe + dash_r_fdiv(yoe, 4) - dash_r_fdiv(yoe, 100));
+mp = dash_r_fdiv(5 * doy + 2, 153);
+d = doy - dash_r_fdiv(153 * mp + 2, 5) + 1;
+m = mp - 9;
+if (mp < 10) {
+m = mp + 3;
+}
+y = yoe + era * 400;
+if (m <= 2) {
+y += 1;
+}
+return [y, m, d];
+}
+function dash_r_ts_next_month(y, m) {
+if (m === 12) {
+return dash_r_days_from_civil(y + 1, 1, 1);
+}
+return dash_r_days_from_civil(y, m + 1, 1);
+}
+function dash_r_ts_ladder(unit) {
+let per, out, s, g, yrs, d, o;
+per = DASH_TS_PER[unit];
+out = [];
+for (s of DASH_TS_SUB[unit]) {
+g = s;
+if (s <= 2) {
+g = 1.0;
+}
+out.push([s, g, 0.0]);
+}
+for (yrs of DASH_TS_YEARS) {
+d = yrs * per;
+o = (-dash_r_pmod(1960, yrs)) * per;
+out.push([d, d, dash_r_pmod(o, d)]);
+}
+return out;
+}
+function dash_r_ts_cost(lo, hi, n, d, t0, t1, k, fb, params) {
+let w, lim, r, ulo, wlo, uhi, whi, dk, f, s, i;
+w = params[0];
+lim = params[1];
+if ((k < 2) || (k > DASH_TS_MAXT + 1)) {
+return null;
+}
+r = hi - lo;
+ulo = t0 - lo > 0.0 ? t0 - lo : 0.0;
+wlo = lo - t0 > 0.0 ? lo - t0 : 0.0;
+uhi = hi - t1 > 0.0 ? hi - t1 : 0.0;
+whi = t1 - hi > 0.0 ? t1 - hi : 0.0;
+dk = k - n;
+f = [ulo / r, wlo / r, uhi / r, whi / r, (0 > dk ? 0 : dk), (0 > -dk ? 0 : -dk), (0 > dk - 2 ? 0 : dk - 2), (0 > (-dk) - 2 ? 0 : (-dk) - 2), (0 > dk ? 0 : dk) / n, (0 > -dk ? 0 : -dk) / n, fb, fb * Math.abs(dk), ulo / d, uhi / d, wlo / d, whi / d, ((k === 2) ? 1.0 : 0.0), ((dk === 0) ? 1.0 : 0.0)];
+if ((fb === 0.0) && ((dk > lim[0]) || (f[12] > lim[1]) || (f[13] > lim[2]) || (f[14] > lim[3]) || (f[15] > lim[4]))) {
+return null;
+}
+s = 0;
+i = 0;
+while ((i < w.length) && (i < f.length)) {
+s += w[i] * f[i];
+i += 1;
+}
+return s;
+}
+function dash_r_ts_candidates(unit, lo, hi, n, kcap) {
+let out, r, kmax, step, d, g, o, fl, starts, t0, fh, m, k, c, ks, seen, e, j, t, base, mult;
+out = [];
+r = hi - lo;
+kmax = n + kcap < DASH_TS_MAXT + 1 ? n + kcap : DASH_TS_MAXT + 1;
+for (step of dash_r_ts_ladder(unit)) {
+d = step[0];
+g = step[1];
+o = step[2];
+if (r / d > kmax + 1) {
+continue;
+}
+fl = Math.floor((lo - o) / g) * g + o;
+starts = [fl];
+if (fl < lo) {
+starts = [fl, fl + g];
+}
+for (t0 of starts) {
+fh = (hi - t0) / d;
+for (m of dash_r_ts_pair(fh)) {
+k = m + 1;
+if ((2 <= k) && (k <= kmax)) {
+out.push([d, t0, k, 0.0]);
+}
+}
+}
+if (d > 4 * r + 1) {
+break;
+}
+}
+c = (lo + hi) / 2.0;
+ks = [];
+for (k = 2; k < ((14 < n + 1 ? 14 : n + 1) + 1); k += 1) {
+ks.push(k);
+}
+for (k = (n - 10 > 2 ? n - 10 : 2); k < (n + 2); k += 1) {
+seen = false;
+for (e of ks) {
+if (e === k) {
+seen = true;
+}
+}
+if (seen === false) {
+ks.push(k);
+j = ks.length - 1;
+while ((j > 0) && (ks[j - 1] > ks[j])) {
+t = ks[j];
+ks[j] = ks[j - 1];
+ks[j - 1] = t;
+j -= 1;
+}
+}
+}
+for (g of DASH_TS_GRIDS[unit]) {
+for (k of ks) {
+base = r / (k - 1) / g;
+for (mult of dash_r_ts_pair(base)) {
+if (mult < 1) {
+continue;
+}
+d = mult * g;
+t0 = Math.floor((c - d * (k - 1) / 2.0) / g + 0.5) * g;
+out.push([d, t0, k, 1.0]);
+}
+}
+}
+return out;
+}
+function dash_r_ts_tiny(lo, hi, n, unit) {
+let r, dd, e, up, start, out, i;
+r = dash_r_round_half_even(hi - lo);
+dd = n - r - 1;
+e = 0;
+if (dd > 0) {
+e = dash_r_fdiv(2 * dd, 3) < 5 ? dash_r_fdiv(2 * dd, 3) : 5;
+}
+if ((unit === "q") && (4 <= n) && (n <= 6)) {
+e = 4 - r > e ? 4 - r : e;
+}
+up = 2 < dash_r_fdiv(e + 1, 2) ? 2 : dash_r_fdiv(e + 1, 2);
+start = Math.floor(lo + 1e-09) - (e - up);
+out = [];
+for (i = 0; i < (r + 1 + e); i += 1) {
+out.push(start + i);
+}
+return out;
+}
+function dash_r_ts_calendar(unit, lo, hi, n) {
+let params, best, cand, d, t0, k, cst, out, i;
+params = DASH_TS_PARAMS[unit];
+best = null;
+for (cand of dash_r_ts_candidates(unit, lo, hi, n, Math.trunc(params[1][0]))) {
+d = cand[0];
+t0 = cand[1];
+k = cand[2];
+cst = dash_r_ts_cost(lo, hi, n, d, t0, t0 + (k - 1) * d, k, cand[3], params);
+if (cst !== null) {
+if (best === null) {
+best = [cst, d, t0, k];
+} else {
+if (cst < best[0] - 1e-12) {
+best = [cst, d, t0, k];
+}
+}
+}
+}
+if (best === null) {
+return [lo, hi];
+}
+out = [];
+for (i = 0; i < best[3]; i += 1) {
+out.push(best[2] + i * best[1]);
+}
+return out;
+}
+function dash_r_ts_yearly(lo, hi, n) {
+let t, a, b, out, v;
+t = dash_natscale(lo, hi, n);
+if (t !== null) {
+if (t.length > 1) {
+if (t[1] - t[0] >= 1 - 1e-09) {
+return t;
+}
+}
+}
+a = Math.ceil(lo - 1e-09);
+b = Math.floor(hi + 1e-09);
+if (b - a >= 1) {
+out = [];
+for (v = a; v < (b + 1); v += 1) {
+out.push(v);
+}
+return out;
+}
+return [Math.floor(lo), Math.ceil(hi)];
+}
+function dash_r_ts_frac_month(td) {
+let fd, c, y, mo, first, dim;
+fd = Math.floor(td);
+c = dash_r_civil_from_days(fd - 3653);
+y = c[0];
+mo = c[1];
+if ((y < 1) || (y > 9999)) {
+return null;
+}
+first = dash_r_days_from_civil(y, mo, 1);
+dim = 31;
+if ((y < 9999) || (mo < 12)) {
+dim = dash_r_ts_next_month(y, mo) - first;
+}
+return (y - 1960) * 12 + mo - 1 + (c[2] - 1 + (td - fd)) / dim;
+}
+function dash_r_ts_month_day(j) {
+let y, mo;
+y = 1960 + dash_r_fdiv(j, 12);
+mo = dash_r_pmod(j, 12) + 1;
+if ((y < _DASH_R_YEARS[0]) || (y > _DASH_R_YEARS[1])) {
+return null;
+}
+return dash_r_days_from_civil(y, mo, 1) + 3653;
+}
+function dash_r_ts_month_week(j) {
+let td, c, yday0;
+td = dash_r_ts_month_day(j);
+if (td === null) {
+return null;
+}
+c = dash_r_civil_from_days(td - 3653);
+yday0 = td - 3653 - dash_r_days_from_civil(c[0], 1, 1);
+return (c[0] - 1960) * 52 + (51 < dash_r_fdiv(yday0, 7) ? 51 : dash_r_fdiv(yday0, 7));
+}
+function dash_r_ts_week_day(w) {
+let y, wk;
+y = 1960 + Math.trunc(Math.floor(w / 52.0));
+wk = Math.trunc(w - (y - 1960) * 52);
+if ((y < 1) || (y > 9999)) {
+return null;
+}
+return dash_r_days_from_civil(y, 1, 1) + 3653 + 7 * wk;
+}
+function dash_r_ts_day_week(td) {
+let fd, c, yday0;
+fd = Math.floor(td);
+c = dash_r_civil_from_days(fd - 3653);
+yday0 = fd - 3653 - dash_r_days_from_civil(c[0], 1, 1);
+return (c[0] - 1960) * 52 + (51 < dash_r_fdiv(yday0, 7) ? 51 : dash_r_fdiv(yday0, 7));
+}
+function dash_r_ts_daily(unit, lo, hi, n) {
+let params, kcap, r, best, own, kmax, d, t0, fh, m, k, cst, better, t, i, w, wh, s, wd, starts, w0, v, by_day, flo, fhi, per_step, d0, d1, cand, ticks, whole, j;
+params = DASH_TS_PARAMS["m"];
+kcap = Math.trunc(params[1][0]);
+r = hi - lo;
+best = null;
+own = [1, 2, 4];
+if (unit === "d") {
+own = [1, 2, 3];
+}
+kmax = n + kcap < DASH_TS_MAXT + 1 ? n + kcap : DASH_TS_MAXT + 1;
+for (d of own) {
+if (r / d > kmax + 1) {
+continue;
+}
+for (t0 of dash_r_ts_pair(lo)) {
+fh = (hi - t0) / d;
+for (m of dash_r_ts_pair(fh)) {
+k = m + 1;
+if ((2 <= k) && (k <= kmax)) {
+cst = dash_r_ts_cost(lo, hi, n, d, t0, t0 + (k - 1) * d, k, 0.0, params);
+if (cst !== null) {
+better = true;
+if (best !== null) {
+better = cst < best[0] - 1e-12;
+}
+if (better === true) {
+t = [];
+for (i = 0; i < k; i += 1) {
+t.push(t0 + i * d);
+}
+best = [cst, t];
+}
+}
+}
+}
+}
+}
+if (unit === "d") {
+w = dash_r_ts_day_week(lo);
+wh = dash_r_ts_day_week(hi);
+for (s of [1, 2, 3]) {
+d = 7.0 * s;
+if (r / d > kmax + 1) {
+continue;
+}
+wd = dash_r_ts_week_day(w);
+if (wd === null) {
+return null;
+}
+starts = [w];
+if (wd < lo) {
+starts = [w, w + 1];
+}
+for (w0 of starts) {
+m = Math.floor((wh - w0) / s);
+for (k of [m + 1, m + 2]) {
+if (!((2 <= k) && (k <= kmax))) {
+continue;
+}
+if (1960 + Math.floor((w0 + (k - 1) * s) / 52.0) > _DASH_R_YEARS[1]) {
+continue;
+}
+t = [];
+for (i = 0; i < k; i += 1) {
+v = dash_r_ts_week_day(w0 + i * s);
+if (v === null) {
+return null;
+}
+t.push(v);
+}
+cst = dash_r_ts_cost(lo, hi, n, d, t[0], t[k - 1], k, 0.0, params);
+if (cst !== null) {
+better = true;
+if (best !== null) {
+better = cst < best[0] - 1e-12;
+}
+if (better === true) {
+best = [cst, t];
+}
+}
+}
+}
+}
+}
+by_day = unit === "d";
+if (by_day === true) {
+flo = dash_r_ts_frac_month(lo);
+fhi = dash_r_ts_frac_month(hi);
+per_step = 30.436875;
+} else {
+d0 = dash_r_ts_week_day(Math.floor(lo));
+d1 = dash_r_ts_week_day(Math.floor(hi));
+if ((d0 === null) || (d1 === null)) {
+return null;
+}
+flo = dash_r_ts_frac_month(d0);
+fhi = dash_r_ts_frac_month(d1);
+per_step = 365.25 / 12.0 / 7.0;
+}
+if ((flo === null) || (fhi === null)) {
+return null;
+}
+if (fhi > flo) {
+for (cand of dash_r_ts_candidates("m", flo, fhi, n, kcap)) {
+d = cand[0];
+t0 = cand[1];
+k = cand[2];
+if (cand[3] !== 0.0) {
+continue;
+}
+ticks = [];
+whole = true;
+for (i = 0; i < k; i += 1) {
+j = dash_r_round_half_even(t0 + i * d);
+v = null;
+if (by_day === true) {
+v = dash_r_ts_month_day(j);
+} else {
+v = dash_r_ts_month_week(j);
+}
+if (v === null) {
+whole = false;
+break;
+}
+ticks.push(v);
+}
+if ((whole === false) || (ticks.length === 0)) {
+continue;
+}
+cst = dash_r_ts_cost(lo, hi, n, d * per_step, ticks[0], ticks[ticks.length - 1], k, 0.0, params);
+if (cst !== null) {
+better = true;
+if (best !== null) {
+better = cst < best[0] - 1e-12;
+}
+if (better === true) {
+best = [cst, ticks];
+}
+}
+}
+}
+if (best === null) {
+return [lo, hi];
+}
+return best[1];
+}
+// END generated dates.ticks
 // float("%.12g" % x): toPrecision(12) rounds an exact tie up, Python to even.
 function dash_g12(x) {
     if (!isFinite(x) || x === 0) return x;
@@ -50422,36 +50864,6 @@ function dash_g12(x) {
     const v = Number(dg.charAt(0) + "." + dg.slice(1, 12) + "e" + t[1]);
     return x < 0 ? -v : v;
 }
-// _dash_ts_pair: CPython's order of {floor(x), ceil(x)}.
-function dash_ts_pair(x) {
-    const a = Math.floor(x), b = Math.ceil(x);
-    if (a === b) return [a];
-    return (((b % 8) + 8) % 8 === 0) ? [b, a] : [a, b];
-}
-// Days after 01jan1970 of a proleptic Gregorian date, and back.
-function dash_days_from_civil(y, m, d) {
-    y -= m <= 2 ? 1 : 0;
-    const era = Math.floor(y / 400);
-    const yoe = y - era * 400;
-    const doy = Math.floor((153 * (m + (m > 2 ? -3 : 9)) + 2) / 5) + d - 1;
-    const doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
-    return era * 146097 + doe - 719468;
-}
-function dash_civil_from_days(z) {
-    z += 719468;
-    const era = Math.floor(z / 146097);
-    const doe = z - era * 146097;
-    const yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524)
-                            - Math.floor(doe / 146096)) / 365);
-    const doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
-    const mp = Math.floor((5 * doy + 2) / 153);
-    const d = doy - Math.floor((153 * mp + 2) / 5) + 1;
-    const m = mp < 10 ? mp + 3 : mp - 9;
-    return [yoe + era * 400 + (m <= 2 ? 1 : 0), m, d];
-}
-function dash_ts_next_month(y, m) {
-    return m === 12 ? dash_days_from_civil(y + 1, 1, 1) : dash_days_from_civil(y, m + 1, 1);
-}
 function dash_ms_to_ts_unit(ms, unit) {
     if (ms === null || ms === undefined || typeof ms === "boolean") return null;
     ms = Number(ms);
@@ -50460,13 +50872,13 @@ function dash_ms_to_ts_unit(ms, unit) {
     if (unit === "d") return (ms - E) / 86400000.0;
     const day = Math.floor(ms / 86400000.0);
     const frac_day = ms / 86400000.0 - day;
-    const c = dash_civil_from_days(day);
+    const c = dash_r_civil_from_days(day);
     const y = c[0], mon = c[1] - 1;
-    const first = dash_days_from_civil(y, c[1], 1);
-    const nxt = dash_ts_next_month(y, c[1]);
+    const first = dash_r_days_from_civil(y, c[1], 1);
+    const nxt = dash_r_ts_next_month(y, c[1]);
     const in_month = (day - first + frac_day) / (nxt - first);
     if (unit === "w") {
-        const jan1 = dash_days_from_civil(y, 1, 1);
+        const jan1 = dash_r_days_from_civil(y, 1, 1);
         return (y - 1960) * 52 + Math.min(51.999, (day - jan1 + frac_day) / 7.0);
     }
     const months = (y - 1960) * 12 + mon + in_month;
@@ -50491,218 +50903,16 @@ function dash_ts_unit_to_ms(v, kind) {
         else return NaN;
         if (isFinite(year) && year >= @@DASH_TS_YMIN@@ && year <= @@DASH_TS_YMAX@@) {
             let days;
-            if (kind === "tm") days = dash_days_from_civil(year, sub + 1, 1);
-            else if (kind === "tq") days = dash_days_from_civil(year, 3 * sub + 1, 1);
-            else if (kind === "th") days = dash_days_from_civil(year, 6 * sub + 1, 1);
-            else if (kind === "tw") days = dash_days_from_civil(year, 1, 1) + 7 * sub;
-            else days = dash_days_from_civil(year, 1, 1);
+            if (kind === "tm") days = dash_r_days_from_civil(year, sub + 1, 1);
+            else if (kind === "tq") days = dash_r_days_from_civil(year, 3 * sub + 1, 1);
+            else if (kind === "th") days = dash_r_days_from_civil(year, 6 * sub + 1, 1);
+            else if (kind === "tw") days = dash_r_days_from_civil(year, 1, 1) + 7 * sub;
+            else days = dash_r_days_from_civil(year, 1, 1);
             ms = (days + 3653) * 86400000.0;
         }
     }
     if (!(isFinite(ms) && ms >= @@DASH_TS_MSMIN@@ && ms <= @@DASH_TS_MSMAX@@)) return NaN;
     return ms + E;
-}
-function dash_ts_ladder(unit) {
-    const per = DASH_TS_PER[unit];
-    const out = [];
-    for (const s of DASH_TS_SUB[unit]) out.push([s, s <= 2 ? 1.0 : s, 0.0]);
-    for (const yrs of DASH_TS_YEARS) {
-        const d = yrs * per, o = (-(1960 % yrs)) * per;
-        out.push([d, d, ((o % d) + d) % d]);
-    }
-    return out;
-}
-function dash_ts_cost(lo, hi, n, d, t0, t1, k, fb, params) {
-    const w = params[0], lim = params[1];
-    if (k < 2 || k > DASH_TS_MAXT + 1) return null;
-    const r = hi - lo;
-    const ulo = Math.max(0.0, t0 - lo), wlo = Math.max(0.0, lo - t0);
-    const uhi = Math.max(0.0, hi - t1), whi = Math.max(0.0, t1 - hi);
-    const dk = k - n;
-    const f = [ulo / r, wlo / r, uhi / r, whi / r,
-               Math.max(dk, 0), Math.max(-dk, 0), Math.max(dk - 2, 0), Math.max(-dk - 2, 0),
-               Math.max(dk, 0) / n, Math.max(-dk, 0) / n,
-               fb, fb * Math.abs(dk),
-               ulo / d, uhi / d, wlo / d, whi / d,
-               k === 2 ? 1.0 : 0.0, dk === 0 ? 1.0 : 0.0];
-    if (fb === 0.0 && (dk > lim[0] || f[12] > lim[1] || f[13] > lim[2] || f[14] > lim[3]
-                       || f[15] > lim[4])) return null;
-    let s = 0;
-    for (let i = 0; i < w.length && i < f.length; i++) s += w[i] * f[i];
-    return s;
-}
-function dash_ts_candidates(unit, lo, hi, n, kcap) {
-    const out = [];
-    const r = hi - lo;
-    const kmax = Math.min(DASH_TS_MAXT + 1, n + kcap);
-    for (const L of dash_ts_ladder(unit)) {
-        const d = L[0], g = L[1], o = L[2];
-        if (r / d > kmax + 1) continue;
-        const fl = Math.floor((lo - o) / g) * g + o;
-        for (const t0 of (fl < lo ? [fl, fl + g] : [fl])) {
-            const fh = (hi - t0) / d;
-            for (const m of dash_ts_pair(fh)) {
-                const k = m + 1;
-                if (2 <= k && k <= kmax) out.push([d, t0, k, 0.0]);
-            }
-        }
-        if (d > 4 * r + 1) break;
-    }
-    const c = (lo + hi) / 2.0;
-    const ks = [];
-    for (let k = 2; k <= Math.min(n + 1, 14); k++) ks.push(k);
-    for (let k = Math.max(2, n - 10); k < n + 2; k++) if (ks.indexOf(k) < 0) ks.push(k);
-    ks.sort((a, b) => a - b);
-    for (const g of DASH_TS_GRIDS[unit]) {
-        for (const k of ks) {
-            const base = r / (k - 1) / g;
-            for (const mult of dash_ts_pair(base)) {
-                if (mult < 1) continue;
-                const d = mult * g;
-                const t0 = Math.floor((c - d * (k - 1) / 2.0) / g + 0.5) * g;
-                out.push([d, t0, k, 1.0]);
-            }
-        }
-    }
-    return out;
-}
-function dash_ts_tiny(lo, hi, n, unit) {
-    const r = dash_round_half_even(hi - lo);
-    const dd = n - r - 1;
-    let e = dd > 0 ? Math.min(5, Math.floor((2 * dd) / 3)) : 0;
-    if (unit === "q" && 4 <= n && n <= 6) e = Math.max(e, 4 - r);
-    const up = Math.min(Math.floor((e + 1) / 2), 2);
-    const start = Math.floor(lo + 1e-9) - (e - up);
-    const out = [];
-    for (let i = 0; i < r + 1 + e; i++) out.push(start + i);
-    return out;
-}
-function dash_ts_calendar(unit, lo, hi, n) {
-    const params = DASH_TS_PARAMS[unit];
-    let best = null;
-    for (const C of dash_ts_candidates(unit, lo, hi, n, Math.trunc(params[1][0]))) {
-        const d = C[0], t0 = C[1], k = C[2], fb = C[3];
-        const cst = dash_ts_cost(lo, hi, n, d, t0, t0 + (k - 1) * d, k, fb, params);
-        if (cst !== null && (best === null || cst < best[0] - 1e-12)) best = [cst, d, t0, k];
-    }
-    if (best === null) return [lo, hi];
-    const out = [];
-    for (let i = 0; i < best[3]; i++) out.push(best[2] + i * best[1]);
-    return out;
-}
-function dash_ts_yearly(lo, hi, n) {
-    const t = dash_natscale(lo, hi, n);
-    if (t !== null && t.length > 1 && t[1] - t[0] >= 1 - 1e-9) return t;
-    const a = Math.ceil(lo - 1e-9), b = Math.floor(hi + 1e-9);
-    if (b - a >= 1) {
-        const out = [];
-        for (let v = a; v <= b; v++) out.push(v);
-        return out;
-    }
-    return [Math.floor(lo), Math.ceil(hi)];
-}
-function dash_ts_frac_month(td) {
-    const fd = Math.floor(td);
-    const c = dash_civil_from_days(fd - 3653);
-    const y = c[0], mo = c[1], dy = c[2];
-    if (y < 1 || y > 9999) throw new RangeError("no date");
-    const first = dash_days_from_civil(y, mo, 1);
-    const dim = (y < 9999 || mo < 12) ? dash_ts_next_month(y, mo) - first : 31;
-    return (y - 1960) * 12 + mo - 1 + (dy - 1 + (td - fd)) / dim;
-}
-function dash_ts_month_day(j) {
-    const y = 1960 + Math.floor(j / 12), mo = ((j % 12) + 12) % 12 + 1;
-    if (y < @@DASH_TS_YMIN@@ || y > @@DASH_TS_YMAX@@) return null;
-    return dash_days_from_civil(y, mo, 1) + 3653;
-}
-function dash_ts_month_week(j) {
-    const td = dash_ts_month_day(j);
-    if (td === null) return null;
-    const c = dash_civil_from_days(td - 3653);
-    const yday0 = td - 3653 - dash_days_from_civil(c[0], 1, 1);
-    return (c[0] - 1960) * 52 + Math.min(Math.floor(yday0 / 7), 51);
-}
-function dash_ts_week_day(w) {
-    const y = 1960 + Math.trunc(Math.floor(w / 52.0));
-    const wk = Math.trunc(w - (y - 1960) * 52);
-    if (y < 1 || y > 9999) throw new RangeError("no date");
-    return dash_days_from_civil(y, 1, 1) + 3653 + 7 * wk;
-}
-function dash_ts_day_week(td) {
-    const fd = Math.floor(td);
-    const c = dash_civil_from_days(fd - 3653);
-    const yday0 = fd - 3653 - dash_days_from_civil(c[0], 1, 1);
-    return (c[0] - 1960) * 52 + Math.min(Math.floor(yday0 / 7), 51);
-}
-function dash_ts_daily(unit, lo, hi, n) {
-    const params = DASH_TS_PARAMS.m;
-    const kcap = Math.trunc(params[1][0]);
-    const r = hi - lo;
-    let best = null;
-    const own = unit === "d" ? [1, 2, 3] : [1, 2, 4];
-    const kmax = Math.min(DASH_TS_MAXT + 1, n + kcap);
-    for (const d of own) {
-        if (r / d > kmax + 1) continue;
-        for (const t0 of dash_ts_pair(lo)) {
-            const fh = (hi - t0) / d;
-            for (const m of dash_ts_pair(fh)) {
-                const k = m + 1;
-                if (2 <= k && k <= kmax) {
-                    const cst = dash_ts_cost(lo, hi, n, d, t0, t0 + (k - 1) * d, k, 0.0, params);
-                    if (cst !== null && (best === null || cst < best[0] - 1e-12)) {
-                        const t = [];
-                        for (let i = 0; i < k; i++) t.push(t0 + i * d);
-                        best = [cst, t];
-                    }
-                }
-            }
-        }
-    }
-    if (unit === "d") {
-        const w = dash_ts_day_week(lo), wh = dash_ts_day_week(hi);
-        for (const s of [1, 2, 3]) {
-            const d = 7.0 * s;
-            if (r / d > kmax + 1) continue;
-            for (const w0 of (dash_ts_week_day(w) < lo ? [w, w + 1] : [w])) {
-                const m = Math.floor((wh - w0) / s);
-                for (const k of [m + 1, m + 2]) {
-                    if (!(2 <= k && k <= kmax)
-                        || 1960 + Math.floor((w0 + (k - 1) * s) / 52.0) > @@DASH_TS_YMAX@@) continue;
-                    const t = [];
-                    for (let i = 0; i < k; i++) t.push(dash_ts_week_day(w0 + i * s));
-                    const cst = dash_ts_cost(lo, hi, n, d, t[0], t[k - 1], k, 0.0, params);
-                    if (cst !== null && (best === null || cst < best[0] - 1e-12)) best = [cst, t];
-                }
-            }
-        }
-    }
-    let flo, fhi, tomap, per_step;
-    if (unit === "d") {
-        flo = dash_ts_frac_month(lo); fhi = dash_ts_frac_month(hi);
-        tomap = dash_ts_month_day; per_step = 30.436875;
-    } else {
-        flo = dash_ts_frac_month(dash_ts_week_day(Math.floor(lo)));
-        fhi = dash_ts_frac_month(dash_ts_week_day(Math.floor(hi)));
-        tomap = dash_ts_month_week; per_step = 365.25 / 12.0 / 7.0;
-    }
-    if (fhi > flo) {
-        for (const C of dash_ts_candidates("m", flo, fhi, n, kcap)) {
-            const d = C[0], t0 = C[1], k = C[2], fb = C[3];
-            if (fb) continue;
-            let ticks = [];
-            for (let i = 0; i < k; i++) {
-                const v = tomap(dash_round_half_even(t0 + i * d));
-                if (v === null) { ticks = null; break; }
-                ticks.push(v);
-            }
-            if (!ticks || !ticks.length) continue;
-            const cst = dash_ts_cost(lo, hi, n, d * per_step, ticks[0], ticks[ticks.length - 1],
-                                     k, 0.0, params);
-            if (cst !== null && (best === null || cst < best[0] - 1e-12)) best = [cst, ticks];
-        }
-    }
-    if (best === null) return [lo, hi];
-    return best[1];
 }
 function dash_tsnatscale(lo, hi, n, unit) {
     lo = Number(lo); hi = Number(hi); n = Math.trunc(Number(n));
@@ -50717,13 +50927,13 @@ function dash_tsnatscale(lo, hi, n, unit) {
     let out;
     try {
         const r = hi - lo;
-        const whole = Math.abs(lo - dash_round_half_even(lo)) < 1e-9
-            && Math.abs(hi - dash_round_half_even(hi)) < 1e-9;
-        if (unit === "y") out = dash_ts_yearly(lo, hi, n);
+        const whole = Math.abs(lo - dash_r_round_half_even(lo)) < 1e-9
+            && Math.abs(hi - dash_r_round_half_even(hi)) < 1e-9;
+        if (unit === "y") out = dash_r_ts_yearly(lo, hi, n);
         else if (r <= n && whole && ("dwm".indexOf(unit) >= 0 || n >= 7
-                 || (unit === "q" && (n >= 5 || r >= 2) && n >= 4))) out = dash_ts_tiny(lo, hi, n, unit);
-        else if (unit === "d" || unit === "w") out = dash_ts_daily(unit, lo, hi, n);
-        else out = dash_ts_calendar(unit, lo, hi, n);
+                 || (unit === "q" && (n >= 5 || r >= 2) && n >= 4))) out = dash_r_ts_tiny(lo, hi, n, unit);
+        else if (unit === "d" || unit === "w") out = dash_r_ts_daily(unit, lo, hi, n);
+        else out = dash_r_ts_calendar(unit, lo, hi, n);
     } catch (err) {
         return null;
     }
@@ -50784,259 +50994,422 @@ def _dash_ts_kind(kind):
         or (kind.startswith("su:") and kind[3:] in _DASH_TS_UNITS))
 
 
-def _dash_ts_pair(x):
+# BEGIN one definition dates.ticks (the page's JavaScript is generated from this text by scripts/gen_twins.py; restricted form, see scripts/py2js.py)
+_DASH_R_YEARS = [100, 9999]
+
+
+def _dash_r_round_half_even(x):
+    """*x* to the nearest whole number, a tie to the even one: Python's
+    round()."""
+    f = math.floor(x)
+    d = x - f
+    if d < 0.5:
+        return f
+    if d > 0.5:
+        return f + 1
+    if _dash_r_pmod(f, 2) == 0:
+        return f
+    return f + 1
+
+
+def _dash_r_ts_pair(x):
     """``math.floor(x)`` and ``math.ceil(x)`` in the order CPython iterates
     the set ``{math.floor(x), math.ceil(x)}`` (WP-30 P1.3b, D-44b).
 
     The model's ties go to the first candidate, so the order the sets were
     iterated in decided ties; it is written out here so the saved page's
-    port (``dash_ts_pair``) can follow it.  CPython orders two consecutive
+    port (``dash_r_ts_pair``) can follow it.  CPython orders two consecutive
     integers ``a, a + 1`` as ``a + 1, a`` exactly when ``(a + 1) & 7 ==
     0`` (measured over every ``a`` in [-3,000,000, 3,000,000], which holds
     every %td value of 0100-9999, ``hash(-1) == -2`` included): an int's
     hash is itself, so only its low three bits place it."""
-    a, b = math.floor(x), math.ceil(x)
+    a = math.floor(x)
+    b = math.ceil(x)
     if a == b:
-        return (a,)
-    return (b, a) if b & 7 == 0 else (a, b)
+        return [a]
+    if _dash_r_pmod(b, 8) == 0:
+        return [b, a]
+    return [a, b]
 
 
-def _dash_ts_ladder(unit):
-    """(step, grid, offset) of each calendar step of *unit* ("m", "q" or
+def _dash_r_days_from_civil(y, m, d):
+    """Days after 01jan1970 of the proleptic Gregorian date y-m-d."""
+    yy = y
+    mp = m - 3
+    if m <= 2:
+        yy = y - 1
+        mp = m + 9
+    era = _dash_r_fdiv(yy, 400)
+    yoe = yy - era * 400
+    doy = _dash_r_fdiv(153 * mp + 2, 5) + d - 1
+    doe = yoe * 365 + _dash_r_fdiv(yoe, 4) - _dash_r_fdiv(yoe, 100) + doy
+    return era * 146097 + doe - 719468
+
+
+def _dash_r_civil_from_days(days):
+    """[year, month, day] of the day *days* after 01jan1970."""
+    z = days + 719468
+    era = _dash_r_fdiv(z, 146097)
+    doe = z - era * 146097
+    yoe = _dash_r_fdiv(doe - _dash_r_fdiv(doe, 1460) + _dash_r_fdiv(doe, 36524)
+                       - _dash_r_fdiv(doe, 146096), 365)
+    doy = doe - (365 * yoe + _dash_r_fdiv(yoe, 4) - _dash_r_fdiv(yoe, 100))
+    mp = _dash_r_fdiv(5 * doy + 2, 153)
+    d = doy - _dash_r_fdiv(153 * mp + 2, 5) + 1
+    m = mp - 9
+    if mp < 10:
+        m = mp + 3
+    y = yoe + era * 400
+    if m <= 2:
+        y += 1
+    return [y, m, d]
+
+
+def _dash_r_ts_next_month(y, m):
+    """The first day of the month after y-m, in days after 01jan1970."""
+    if m == 12:
+        return _dash_r_days_from_civil(y + 1, 1, 1)
+    return _dash_r_days_from_civil(y, m + 1, 1)
+
+
+def _dash_r_ts_ladder(unit):
+    """[step, grid, offset] of each calendar step of *unit* ("m", "q" or
     "h"): the sub-year steps, then whole years on absolute calendar years
     (a 50-year step sits on 2000, 2050, ...)."""
     per = _DASH_TS_PER[unit]
-    out = [(float(s), 1.0 if s <= 2 else float(s), 0.0)
-           for s in _DASH_TS_SUB[unit]]
+    out = []
+    for s in _DASH_TS_SUB[unit]:
+        g = s
+        if s <= 2:
+            g = 1.0
+        out.append([s, g, 0.0])
     for yrs in _DASH_TS_YEARS:
-        d = float(yrs * per)
-        out.append((d, d, float((-(1960 % yrs) * per) % (yrs * per))))
+        d = yrs * per
+        o = (-_dash_r_pmod(1960, yrs)) * per
+        out.append([d, d, _dash_r_pmod(o, d)])
     return out
 
 
-def _dash_ts_cost(lo, hi, n, d, t0, t1, k, fb, params):
+def _dash_r_ts_cost(lo, hi, n, d, t0, t1, k, fb, params):
     """The fitted cost of ticks *t0* to *t1* by *d* (*k* of them) over *lo*
     to *hi*, or None past a limit; *fb* marks a centred fallback."""
-    w, (kcap, sl, sh, wl, wh) = params
+    w = params[0]
+    lim = params[1]
     if k < 2 or k > _MAX_AXIS_TICKS + 1:
         return None
     r = hi - lo
-    ulo, wlo = max(0.0, t0 - lo), max(0.0, lo - t0)
-    uhi, whi = max(0.0, hi - t1), max(0.0, t1 - hi)
+    ulo = max(0.0, t0 - lo)
+    wlo = max(0.0, lo - t0)
+    uhi = max(0.0, hi - t1)
+    whi = max(0.0, t1 - hi)
     dk = k - n
-    f = (ulo / r, wlo / r, uhi / r, whi / r,
+    f = [_dash_r_div(ulo, r), _dash_r_div(wlo, r), _dash_r_div(uhi, r),
+         _dash_r_div(whi, r),
          max(dk, 0), max(-dk, 0), max(dk - 2, 0), max(-dk - 2, 0),
-         max(dk, 0) / n, max(-dk, 0) / n,
+         _dash_r_div(max(dk, 0), n), _dash_r_div(max(-dk, 0), n),
          fb, fb * abs(dk),
-         ulo / d, uhi / d, wlo / d, whi / d,
-         1.0 if k == 2 else 0.0, 1.0 if dk == 0 else 0.0)
-    if fb == 0.0 and (dk > kcap or f[12] > sl or f[13] > sh or f[14] > wl
-                      or f[15] > wh):
+         _dash_r_div(ulo, d), _dash_r_div(uhi, d), _dash_r_div(wlo, d),
+         _dash_r_div(whi, d),
+         1.0 if k == 2 else 0.0, 1.0 if dk == 0 else 0.0]
+    if fb == 0.0 and (dk > lim[0] or f[12] > lim[1] or f[13] > lim[2]
+                      or f[14] > lim[3] or f[15] > lim[4]):
         return None
-    return sum(a * b for a, b in zip(w, f))
+    s = 0
+    i = 0
+    while i < len(w) and i < len(f):
+        s += w[i] * f[i]
+        i += 1
+    return s
 
 
-def _dash_ts_candidates(unit, lo, hi, n, kcap):
-    """(step, first tick, count, fallback) candidates for *unit* ("m", "q"
+def _dash_r_ts_candidates(unit, lo, hi, n, kcap):
+    """[step, first tick, count, fallback] candidates for *unit* ("m", "q"
     or "h"): each calendar step from the grid point at or either side of
     *lo*; and centred fallbacks, 2 to n+1 ticks on a 1, 3 or 6 month grid
     (Stata's odd 9-, 18- and 30-month steps)."""
     out = []
     r = hi - lo
     kmax = min(_MAX_AXIS_TICKS + 1, n + kcap)
-    for d, g, o in _dash_ts_ladder(unit):
-        if r / d > kmax + 1:
+    for step in _dash_r_ts_ladder(unit):
+        d = step[0]
+        g = step[1]
+        o = step[2]
+        if _dash_r_div(r, d) > kmax + 1:
             continue
-        fl = math.floor((lo - o) / g) * g + o
-        for t0 in ((fl, fl + g) if fl < lo else (fl,)):
-            fh = (hi - t0) / d
-            for m in _dash_ts_pair(fh):
-                k = int(m) + 1
-                if 2 <= k <= kmax:
-                    out.append((d, t0, k, 0.0))
+        fl = math.floor(_dash_r_div(lo - o, g)) * g + o
+        starts = [fl]
+        if fl < lo:
+            starts = [fl, fl + g]
+        for t0 in starts:
+            fh = _dash_r_div(hi - t0, d)
+            for m in _dash_r_ts_pair(fh):
+                k = m + 1
+                if 2 <= k and k <= kmax:
+                    out.append([d, t0, k, 0.0])
         if d > 4 * r + 1:
             break
-    c = (lo + hi) / 2.0
-    ks = set(range(2, min(n + 1, 14) + 1)) | set(range(max(2, n - 10),
-                                                       n + 2))
+    c = _dash_r_div(lo + hi, 2.0)
+    ks = []
+    for k in range(2, min(n + 1, 14) + 1):
+        ks.append(k)
+    for k in range(max(2, n - 10), n + 2):
+        seen = False
+        for e in ks:
+            if e == k:
+                seen = True
+        if seen is False:
+            ks.append(k)
+            j = len(ks) - 1
+            while j > 0 and ks[j - 1] > ks[j]:
+                t = ks[j]
+                ks[j] = ks[j - 1]
+                ks[j - 1] = t
+                j -= 1
     for g in _DASH_TS_GRIDS[unit]:
-        for k in sorted(ks):
-            base = r / (k - 1) / g
-            for mult in _dash_ts_pair(base):
+        for k in ks:
+            base = _dash_r_div(_dash_r_div(r, k - 1), g)
+            for mult in _dash_r_ts_pair(base):
                 if mult < 1:
                     continue
                 d = mult * g
-                t0 = math.floor((c - d * (k - 1) / 2.0) / g + 0.5) * g
-                out.append((d, t0, k, 1.0))
+                t0 = math.floor(_dash_r_div(c - _dash_r_div(d * (k - 1), 2.0), g)
+                                + 0.5) * g
+                out.append([d, t0, k, 1.0])
     return out
 
 
-def _dash_ts_tiny(lo, hi, n, unit):
+def _dash_r_ts_tiny(lo, hi, n, unit):
     """A range of at most *n* periods: every period, extended past the data
     toward *n* -- e = min(5, 2(n-r-1)/3) more, at most two after *hi*."""
-    r = int(round(hi - lo))
+    r = _dash_r_round_half_even(hi - lo)
     dd = n - r - 1
-    e = min(5, (2 * dd) // 3) if dd > 0 else 0
-    if unit == "q" and 4 <= n <= 6:
+    e = 0
+    if dd > 0:
+        e = min(5, _dash_r_fdiv(2 * dd, 3))
+    if unit == "q" and 4 <= n and n <= 6:
         e = max(e, 4 - r)
-    up = min((e + 1) // 2, 2)
+    up = min(_dash_r_fdiv(e + 1, 2), 2)
     start = math.floor(lo + 1e-9) - (e - up)
-    return [float(start + i) for i in range(r + 1 + e)]
+    out = []
+    for i in range(r + 1 + e):
+        out.append(start + i)
+    return out
 
 
-def _dash_ts_calendar(unit, lo, hi, n):
+def _dash_r_ts_calendar(unit, lo, hi, n):
     """The least-cost candidate for *unit* ("m", "q" or "h")."""
     params = _DASH_TS_PARAMS[unit]
     best = None
-    for d, t0, k, fb in _dash_ts_candidates(unit, lo, hi, n,
-                                            int(params[1][0])):
-        cst = _dash_ts_cost(lo, hi, n, d, t0, t0 + (k - 1) * d, k, fb, params)
-        if cst is not None and (best is None or cst < best[0] - 1e-12):
-            best = (cst, d, t0, k)
+    for cand in _dash_r_ts_candidates(unit, lo, hi, n,
+                                      math.trunc(params[1][0])):
+        d = cand[0]
+        t0 = cand[1]
+        k = cand[2]
+        cst = _dash_r_ts_cost(lo, hi, n, d, t0, t0 + (k - 1) * d, k, cand[3],
+                              params)
+        if cst is not None:
+            if best is None:
+                best = [cst, d, t0, k]
+            elif cst < best[0] - 1e-12:
+                best = [cst, d, t0, k]
     if best is None:
         return [lo, hi]
-    _, d, t0, k = best
-    return [float(t0 + i * d) for i in range(k)]
+    out = []
+    for i in range(best[3]):
+        out.append(best[2] + i * best[1])
+    return out
 
 
-def _dash_ts_yearly(lo, hi, n):
+def _dash_r_ts_yearly(lo, hi, n):
     """%ty: natscale with the step floored at one year (1,578 of 2,000
     measured ranges are natscale's answer, the rest step 1)."""
     t = _dash_natscale_ticks(lo, hi, n)
-    if t is not None and len(t) > 1 and t[1] - t[0] >= 1 - 1e-9:
-        return t
-    a, b = math.ceil(lo - 1e-9), math.floor(hi + 1e-9)
+    if t is not None:
+        if len(t) > 1:
+            if t[1] - t[0] >= 1 - 1e-9:
+                return t
+    a = math.ceil(lo - 1e-9)
+    b = math.floor(hi + 1e-9)
     if b - a >= 1:
-        return [float(v) for v in range(int(a), int(b) + 1)]
-    return [float(math.floor(lo)), float(math.ceil(hi))]
+        out = []
+        for v in range(a, b + 1):
+            out.append(v)
+        return out
+    return [math.floor(lo), math.ceil(hi)]
 
 
-def _dash_ts_frac_month(td):
-    """A %td day as a %tm month and the fraction of it elapsed."""
-    import datetime
-    base = datetime.date(1960, 1, 1)
-    x = base + datetime.timedelta(days=int(math.floor(td)))
-    first = datetime.date(x.year, x.month, 1)
-    if x.year < 9999 or x.month < 12:
-        dim = (datetime.date(x.year + (x.month == 12), x.month % 12 + 1, 1)
-               - first).days
-    else:
-        dim = 31
-    return ((x.year - 1960) * 12 + x.month - 1
-            + (x.day - 1 + (td - math.floor(td))) / dim)
-
-
-def _dash_ts_month_day(j):
-    """The %td day of %tm month *j*'s first day, or None past 0100-9999."""
-    import datetime
-    y, mo = 1960 + j // 12, j % 12 + 1
-    if y < _STATA_YEAR_MIN or y > _STATA_YEAR_MAX:
+def _dash_r_ts_frac_month(td):
+    """A %td day as a %tm month and the fraction of it elapsed; None for a
+    day outside years 1 to 9999."""
+    fd = math.floor(td)
+    c = _dash_r_civil_from_days(fd - 3653)
+    y = c[0]
+    mo = c[1]
+    if y < 1 or y > 9999:
         return None
-    return float((datetime.date(y, mo, 1) - datetime.date(1960, 1, 1)).days)
+    first = _dash_r_days_from_civil(y, mo, 1)
+    dim = 31
+    if y < 9999 or mo < 12:
+        dim = _dash_r_ts_next_month(y, mo) - first
+    return (y - 1960) * 12 + mo - 1 + _dash_r_div(c[2] - 1 + (td - fd), dim)
 
 
-def _dash_ts_month_week(j):
+def _dash_r_ts_month_day(j):
+    """The %td day of %tm month *j*'s first day, or None past 0100-9999."""
+    y = 1960 + _dash_r_fdiv(j, 12)
+    mo = _dash_r_pmod(j, 12) + 1
+    if y < _DASH_R_YEARS[0] or y > _DASH_R_YEARS[1]:
+        return None
+    return _dash_r_days_from_civil(y, mo, 1) + 3653
+
+
+def _dash_r_ts_month_week(j):
     """The %tw week holding %tm month *j*'s first day, or None."""
-    import datetime
-    td = _dash_ts_month_day(j)
+    td = _dash_r_ts_month_day(j)
     if td is None:
         return None
-    x = datetime.date(1960, 1, 1) + datetime.timedelta(days=int(td))
-    return float((x.year - 1960) * 52
-                 + min((x.timetuple().tm_yday - 1) // 7, 51))
+    c = _dash_r_civil_from_days(td - 3653)
+    yday0 = td - 3653 - _dash_r_days_from_civil(c[0], 1, 1)
+    return (c[0] - 1960) * 52 + min(_dash_r_fdiv(yday0, 7), 51)
 
 
-def _dash_ts_week_day(w):
-    """The %td day of %tw week *w*'s first day."""
-    import datetime
-    y = 1960 + int(math.floor(w / 52.0))
-    wk = int(w - (y - 1960) * 52)
-    return float((datetime.date(y, 1, 1) - datetime.date(1960, 1, 1)).days
-                 + 7 * wk)
+def _dash_r_ts_week_day(w):
+    """The %td day of %tw week *w*'s first day; None for a week outside
+    years 1 to 9999."""
+    y = 1960 + math.trunc(math.floor(_dash_r_div(w, 52.0)))
+    wk = math.trunc(w - (y - 1960) * 52)
+    if y < 1 or y > 9999:
+        return None
+    return _dash_r_days_from_civil(y, 1, 1) + 3653 + 7 * wk
 
 
-def _dash_ts_day_week(td):
+def _dash_r_ts_day_week(td):
     """The %tw week holding %td day *td* (WP-30 P1.17b)."""
-    import datetime
-    x = datetime.date(1960, 1, 1) + datetime.timedelta(
-        days=int(math.floor(td)))
-    return float((x.year - 1960) * 52
-                 + min((x.timetuple().tm_yday - 1) // 7, 51))
+    fd = math.floor(td)
+    c = _dash_r_civil_from_days(fd - 3653)
+    yday0 = fd - 3653 - _dash_r_days_from_civil(c[0], 1, 1)
+    return (c[0] - 1960) * 52 + min(_dash_r_fdiv(yday0, 7), 51)
 
 
-def _dash_ts_daily(unit, lo, hi, n):
+def _dash_r_ts_daily(unit, lo, hi, n):
     """%td and %tw: steps of days (1, 2, 3) or weeks (1, 2, 4) from *lo*;
     on %td, steps of 1, 2 and 3 weeks on %tw week starts (Stata's weeks,
     from 1 January; every weekly answer of the fixture's 190 is one), from
     the week holding *lo* or the next; and the monthly ladder on
     fractional months mapped to the months' first days, under the monthly
-    weights."""
+    weights.  None where a step leaves years 1 to 9999."""
     params = _DASH_TS_PARAMS["m"]
-    kcap = int(params[1][0])
+    kcap = math.trunc(params[1][0])
     r = hi - lo
     best = None
-    own = (1, 2, 3) if unit == "d" else (1, 2, 4)
+    own = [1, 2, 4]
+    if unit == "d":
+        own = [1, 2, 3]
     kmax = min(_MAX_AXIS_TICKS + 1, n + kcap)
     for d in own:
-        d = float(d)
-        if r / d > kmax + 1:
+        if _dash_r_div(r, d) > kmax + 1:
             continue
-        for t0 in _dash_ts_pair(lo):
-            fh = (hi - t0) / d
-            for m in _dash_ts_pair(fh):
-                k = int(m) + 1
-                if 2 <= k <= kmax:
-                    cst = _dash_ts_cost(lo, hi, n, d, t0, t0 + (k - 1) * d,
-                                        k, 0.0, params)
-                    if cst is not None and (best is None
-                                            or cst < best[0] - 1e-12):
-                        best = (cst, [t0 + i * d for i in range(k)])
+        for t0 in _dash_r_ts_pair(lo):
+            fh = _dash_r_div(hi - t0, d)
+            for m in _dash_r_ts_pair(fh):
+                k = m + 1
+                if 2 <= k and k <= kmax:
+                    cst = _dash_r_ts_cost(lo, hi, n, d, t0, t0 + (k - 1) * d,
+                                          k, 0.0, params)
+                    if cst is not None:
+                        better = True
+                        if best is not None:
+                            better = cst < best[0] - 1e-12
+                        if better is True:
+                            t = []
+                            for i in range(k):
+                                t.append(t0 + i * d)
+                            best = [cst, t]
     if unit == "d":
         # WP-30 P1.17b: weekly steps sit on %tw week starts.
-        w, wh = _dash_ts_day_week(lo), _dash_ts_day_week(hi)
-        for s in (1, 2, 3):
+        w = _dash_r_ts_day_week(lo)
+        wh = _dash_r_ts_day_week(hi)
+        for s in [1, 2, 3]:
             d = 7.0 * s
-            if r / d > kmax + 1:
+            if _dash_r_div(r, d) > kmax + 1:
                 continue
-            for w0 in ((w, w + 1) if _dash_ts_week_day(w) < lo else (w,)):
-                m = math.floor((wh - w0) / s)
-                for k in (m + 1, m + 2):
-                    if not 2 <= k <= kmax or 1960 + math.floor(
-                            (w0 + (k - 1) * s) / 52.0) > _STATA_YEAR_MAX:
+            wd = _dash_r_ts_week_day(w)
+            if wd is None:
+                return None
+            starts = [w]
+            if wd < lo:
+                starts = [w, w + 1]
+            for w0 in starts:
+                m = math.floor(_dash_r_div(wh - w0, s))
+                for k in [m + 1, m + 2]:
+                    if not (2 <= k and k <= kmax):
                         continue
-                    ticks = [_dash_ts_week_day(w0 + i * s) for i in range(k)]
-                    cst = _dash_ts_cost(lo, hi, n, d, ticks[0], ticks[-1], k,
-                                        0.0, params)
-                    if cst is not None and (best is None
-                                            or cst < best[0] - 1e-12):
-                        best = (cst, ticks)
-    if unit == "d":
-        flo, fhi = _dash_ts_frac_month(lo), _dash_ts_frac_month(hi)
-        tomap, per_step = _dash_ts_month_day, 30.436875
+                    if 1960 + math.floor(_dash_r_div(w0 + (k - 1) * s, 52.0)) \
+                            > _DASH_R_YEARS[1]:
+                        continue
+                    t = []
+                    for i in range(k):
+                        v = _dash_r_ts_week_day(w0 + i * s)
+                        if v is None:
+                            return None
+                        t.append(v)
+                    cst = _dash_r_ts_cost(lo, hi, n, d, t[0], t[k - 1], k, 0.0,
+                                          params)
+                    if cst is not None:
+                        better = True
+                        if best is not None:
+                            better = cst < best[0] - 1e-12
+                        if better is True:
+                            best = [cst, t]
+    by_day = unit == "d"
+    if by_day is True:
+        flo = _dash_r_ts_frac_month(lo)
+        fhi = _dash_r_ts_frac_month(hi)
+        per_step = 30.436875
     else:
-        flo = _dash_ts_frac_month(_dash_ts_week_day(math.floor(lo)))
-        fhi = _dash_ts_frac_month(_dash_ts_week_day(math.floor(hi)))
-        tomap, per_step = _dash_ts_month_week, 365.25 / 12.0 / 7.0
+        d0 = _dash_r_ts_week_day(math.floor(lo))
+        d1 = _dash_r_ts_week_day(math.floor(hi))
+        if d0 is None or d1 is None:
+            return None
+        flo = _dash_r_ts_frac_month(d0)
+        fhi = _dash_r_ts_frac_month(d1)
+        per_step = _dash_r_div(_dash_r_div(365.25, 12.0), 7.0)
+    if flo is None or fhi is None:
+        return None
     if fhi > flo:
-        for d, t0, k, fb in _dash_ts_candidates("m", flo, fhi, n, kcap):
-            if fb:
+        for cand in _dash_r_ts_candidates("m", flo, fhi, n, kcap):
+            d = cand[0]
+            t0 = cand[1]
+            k = cand[2]
+            if cand[3] != 0.0:
                 continue
             ticks = []
+            whole = True
             for i in range(k):
-                v = tomap(int(round(t0 + i * d)))
+                j = _dash_r_round_half_even(t0 + i * d)
+                v = None
+                if by_day is True:
+                    v = _dash_r_ts_month_day(j)
+                else:
+                    v = _dash_r_ts_month_week(j)
                 if v is None:
-                    ticks = None
+                    whole = False
                     break
                 ticks.append(v)
-            if not ticks:
+            if whole is False or len(ticks) == 0:
                 continue
-            cst = _dash_ts_cost(lo, hi, n, d * per_step, ticks[0], ticks[-1],
-                                k, 0.0, params)
-            if cst is not None and (best is None or cst < best[0] - 1e-12):
-                best = (cst, ticks)
+            cst = _dash_r_ts_cost(lo, hi, n, d * per_step, ticks[0],
+                                  ticks[len(ticks) - 1], k, 0.0, params)
+            if cst is not None:
+                better = True
+                if best is not None:
+                    better = cst < best[0] - 1e-12
+                if better is True:
+                    best = [cst, ticks]
     if best is None:
         return [lo, hi]
-    return [float(v) for v in best[1]]
+    return best[1]
+# END one definition dates.ticks
 
 
 def _dash_tsnatscale_ticks(lo, hi, n, unit):
@@ -51082,15 +51455,15 @@ def _dash_tsnatscale_ticks(lo, hi, n, unit):
         r = hi - lo
         whole = abs(lo - round(lo)) < 1e-9 and abs(hi - round(hi)) < 1e-9
         if unit == "y":
-            out = _dash_ts_yearly(lo, hi, n)
+            out = _dash_r_ts_yearly(lo, hi, n)
         elif r <= n and whole and (
                 unit in "dwm" or n >= 7
                 or (unit == "q" and (n >= 5 or r >= 2) and n >= 4)):
-            out = _dash_ts_tiny(lo, hi, n, unit)
+            out = _dash_r_ts_tiny(lo, hi, n, unit)
         elif unit in ("d", "w"):
-            out = _dash_ts_daily(unit, lo, hi, n)
+            out = _dash_r_ts_daily(unit, lo, hi, n)
         else:
-            out = _dash_ts_calendar(unit, lo, hi, n)
+            out = _dash_r_ts_calendar(unit, lo, hi, n)
     except (ValueError, OverflowError, ZeroDivisionError):
         return None
     if not out or len(out) > _MAX_AXIS_TICKS + 1:
@@ -88301,6 +88674,7 @@ class ServerAppBuilder:
                       # ... natscale's overflow, and the date units whose
                       # #N ticks _tsnatscale gives (BUGS.md, S3).
                       "_DASH_NATSCALE_INT_LIMIT", "_DASH_TS_UNITS",
+                      "_DASH_R_YEARS",
                       "_DASH_TS_PARAMS", "_DASH_TS_PER", "_DASH_TS_SUB",
                       "_DASH_TS_GRIDS", "_DASH_TS_YEARS", "_DASH_TS_LIMITS",
                       # WP-30 P1.3b: the date model's JavaScript port.
@@ -88786,7 +89160,15 @@ class ServerAppBuilder:
                          # WP-34 PIC-1: an area's outline ring.
                          "_dash_area_ring", "_dash_area_ring_write",
                          # WP-30 P1.3b: the date model's explicit order.
-                         "_dash_ts_pair",
+                         "_dash_r_round_half_even", "_dash_r_ts_pair",
+                         "_dash_r_days_from_civil", "_dash_r_civil_from_days",
+                         "_dash_r_ts_next_month", "_dash_r_ts_ladder",
+                         "_dash_r_ts_cost", "_dash_r_ts_candidates",
+                         "_dash_r_ts_tiny", "_dash_r_ts_calendar",
+                         "_dash_r_ts_yearly", "_dash_r_ts_frac_month",
+                         "_dash_r_ts_month_day", "_dash_r_ts_month_week",
+                         "_dash_r_ts_week_day", "_dash_r_ts_day_week",
+                         "_dash_r_ts_daily",
                          # WP-30 P1.20b: plot-region margin and inner box.
                          "_dash_margin_sides", "_dash_margin_pair",
                          "_dash_inner_box", "_dash_ts_kind",
@@ -88808,12 +89190,6 @@ class ServerAppBuilder:
                          # a by() graph's panels.
                          "_dash_unix_ms_to_unit",
                          "_dash_tsnatscale_ticks", "_dash_axis_count_ticks",
-                         "_dash_ts_ladder", "_dash_ts_cost",
-                         "_dash_ts_candidates", "_dash_ts_tiny",
-                         "_dash_ts_calendar", "_dash_ts_yearly",
-                         "_dash_ts_frac_month", "_dash_ts_month_day",
-                         "_dash_ts_month_week", "_dash_ts_week_day",
-                         "_dash_ts_day_week", "_dash_ts_daily",
                          "_dash_count_axes", "_dash_place_count_ticks",
                          "_dash_entry_count_ticks",
                          "_dash_common_count_ticks",

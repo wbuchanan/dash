@@ -117,7 +117,7 @@ def calls():
             for n in (5, 3, 10):
                 out.append(("dash_tsnatscale", [lo, hi, n, unit]))
     for j in (0, 1, 11, 12, 503, 504, 719, -1, -13):
-        out.append(("dash_ts_month_week", [j]))
+        out.append(("dash_r_ts_month_week", [j]))
     for kind in ("td", "tw", "tm", "tq", "th", "ty", "tc"):
         for c in (1325376000000, 1328054400000, 0):
             out.append(("dash_axis_period_ends", [c, kind, 0.5]))
