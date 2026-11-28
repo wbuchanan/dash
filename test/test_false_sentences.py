@@ -31,6 +31,13 @@ import test_tracking_documents as T  # noqa: E402
 _HELP = os.path.join(_ROOT, "dash.sthlp")
 
 
+def xdist_group_of(item):
+    """One worker for the file (conftest reads this name): its reading of every
+    test file (``_on_disk``, about 8 s) then runs once, not once on each
+    worker its tests land on (27nov2026: 69 s of worker time for 26 tests)."""
+    return "false-sentences"
+
+
 def _read(path):
     with open(path, encoding="utf-8") as fh:
         return fh.read()

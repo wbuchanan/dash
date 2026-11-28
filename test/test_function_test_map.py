@@ -72,6 +72,13 @@ pytestmark = pytest.mark.served_guard
 _NODE = re.compile(r"^test/(test_\w+\.py)::(\w+)(?:::(\w+))?$")
 
 
+def xdist_group_of(item):
+    """One worker for the file (conftest reads this name): its module
+    fixtures (the reachable functions, about 8 s) then run once, not once
+    on each worker its tests land on (27nov2026: 35 s for 13 tests)."""
+    return "function-test-map"
+
+
 @pytest.fixture(scope="module")
 def universe():
     """Every function key, dash_render.py's inventory, the template's

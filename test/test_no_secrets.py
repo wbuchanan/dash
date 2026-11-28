@@ -153,6 +153,12 @@ _GALLERY_PATHS = (
     re.compile(r"Licensed to"),
     re.compile(r"Serial number"),
 )
+#: For each of _GALLERY_PATHS, literal texts one of which any match holds.
+_GALLERY_NEEDS = (
+    tuple("/%s/" % w for w in ("Users", "private", "var", "tmp", "home",
+                               "Applications", "Volumes", "opt")),
+    (":\\",), ("file://",), ("~/",), ("Licensed to",), ("Serial number",),
+)
 _B64_URI = re.compile(r"data:[^,;]*;base64,([A-Za-z0-9+/=]{64,})")
 _B64_RUN = re.compile(r"[A-Za-z0-9+/=]{200,}")
 
@@ -200,11 +206,16 @@ def _names():
 
 def _gallery_findings(texts):
     bad = []
-    names = [re.compile(r"(?<!\w)%s(?!\w)" % re.escape(n)) for n in _names()]
+    # Each pattern with the literal texts one of which every match holds:
+    # a text without them is not searched (the gallery is 250 MB; the
+    # look-behind patterns took 23 s of it, 27nov2026).
+    pats = list(zip(_GALLERY_PATHS, _GALLERY_NEEDS))
+    pats += [(re.compile(r"(?<!\w)%s(?!\w)" % re.escape(n)), (n,))
+             for n in _names()]
     email = _email()
     for where, text in texts:
-        for pat in _GALLERY_PATHS + tuple(names):
-            if pat.search(text):
+        for pat, needs in pats:
+            if any(n in text for n in needs) and pat.search(text):
                 bad.append("%s: %s" % (where, pat.pattern))
         if email and email in text:
             bad.append("%s: the maintainer's e-mail address" % where)

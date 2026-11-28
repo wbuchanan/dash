@@ -28,7 +28,7 @@ help:
 	@echo "make test-release  the release tier, the tests marked release, which make test and make test-dev leave out"
 	@echo "make test-batch  the batch tier (test_mode_parity.py and the files test/test_test_tiers.py lists), which make test, make test-dev and make test-all leave out"
 	@echo "make test-notebook  the notebook tier (tests marked notebook or notebook_e2e) under .venv-notebook's Python, one process; refuses a missing environment or one built on another Python (NB_PY=<path> names it from a worktree)"
-	@echo "make test-all  the batch-end suite: pytest's default tier under the development interpreter, the notebook tier less test_notebook_frontends.py, then the certification scripts' default tier, never more than 8 workers at once (PYTEST_WORKERS, default 8; DASH_CERT_SESSIONS, default 8); make release runs what it leaves out"
+	@echo "make test-all  the batch-end suite: pytest's default tier under the development interpreter, the certification scripts' default tier with the notebook tier less test_notebook_frontends.py beside it, never more than 12 workers at once (PYTEST_WORKERS, default 12; DASH_CERT_SESSIONS, default 8); make release runs what it leaves out"
 	@echo "make test-floor  one floor-matrix leg, run by hand (not part of make gate): FLOOR_VENV=<dir> FLOOR_BASELINE=<name>"
 	@echo "make cert      the certification suite, through the console binary, as DASH_CERT_SESSIONS (default 3, 1 to 8) sessions side by side; DASH_CERT_REMEASURE=1 asks twoway again (release)"
 	@echo "make cert-release  the certification suite's release tier alone: the closed work packages' truth scripts (test_wp29_truth to test_wp51_truth), which make cert and make test-all leave out"
@@ -105,10 +105,11 @@ test-notebook:
 	DASH_NOTEBOOK=1 DASH_STRICT=1 DASH_BASELINE=stata "$$py" -m pytest test/ -m "notebook or notebook_e2e" -n 0 -o cache_dir=.pytest_cache_notebook $(subst -p no:cacheprovider,,$(PYTEST_ARGS))
 
 # The batch-end suite in one command: pytest's default tier under the
-# development interpreter, the notebook tier less its front-end check, then
-# the certification scripts' default tier, never
-# on more than eight workers at once (scripts/run_all_tests.sh refuses
-# more).  Run at the end of every batch of work and before a release.
+# development interpreter, then the certification scripts' default tier
+# with the notebook tier less its front-end check beside it, never
+# on more than twelve workers at once (scripts/run_all_tests.sh refuses
+# more; eight until 27nov2026).  Run at the end of every batch of work and
+# before a release.
 test-all:
 	@PYTHON='$(PYTHON)' STATA_BIN='$(STATA_BIN)' sh scripts/run_all_tests.sh
 

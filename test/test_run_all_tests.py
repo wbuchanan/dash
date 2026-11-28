@@ -1,4 +1,4 @@
-"""scripts/run_all_tests.sh: the whole default suite on at most 8 workers."""
+"""scripts/run_all_tests.sh: the whole default suite on at most 12 workers."""
 
 import os
 import subprocess
@@ -17,12 +17,15 @@ def _dry(**env):
 
 
 class TestTheWorkerBudget:
-    def test_the_default_is_eight_pytest_workers_then_eight_sessions(self):
+    def test_the_default_is_twelve_pytest_workers_then_eight_sessions(self):
         # Eight sessions since 11nov2026 (the shard table turns the split
-        # scripts' parts so that eight finish together).
+        # scripts' parts so that eight finish together).  Twelve pytest
+        # workers since 27nov2026 (the maintainer's ruling; the suite took
+        # 464 s against five minutes).
+        # old -> new: "-n 8" -> "-n 12"
         r = _dry()
         assert r.returncode == 0, r.stdout + r.stderr
-        assert "-n 8" in r.stdout
+        assert "-n 12" in r.stdout
         assert "DASH_CERT_SESSIONS=8" in r.stdout
         # Flipped (22nov2026, the suite took 1,255 s against five
         # minutes): the batch tier (test_mode_parity.py and the files
@@ -34,15 +37,23 @@ class TestTheWorkerBudget:
         assert "DASH_TEST_TIER=batch" not in _dry(
             DASH_TEST_TIER="batch").stdout
 
-    def test_more_than_eight_pytest_workers_is_refused_and_runs_nothing(self):
-        r = _dry(PYTEST_WORKERS="9")
+    def test_more_than_twelve_pytest_workers_is_refused_and_runs_nothing(self):
+        r = _dry(PYTEST_WORKERS="13")
         assert r.returncode == 2
-        assert "exceed 8 workers" in r.stdout
+        assert "exceed 12 workers" in r.stdout
         assert "pytest:" not in r.stdout
 
-    def test_eight_exactly_is_allowed(self):
-        r = _dry(PYTEST_WORKERS="8", DASH_CERT_SESSIONS="8")
-        assert r.returncode == 0 and "-n 8" in r.stdout
+    def test_twelve_exactly_is_allowed(self):
+        r = _dry(PYTEST_WORKERS="12", DASH_CERT_SESSIONS="8")
+        assert r.returncode == 0 and "-n 12" in r.stdout
+
+    def test_the_notebook_process_counts_beside_the_sessions(self):
+        """The notebook tier's one process runs beside the certification
+        sessions, so a limit of 8 has room for 7 sessions, not 8."""
+        assert _dry(DASH_MAX_WORKERS="8", PYTEST_WORKERS="8",
+                    DASH_CERT_SESSIONS="8").returncode == 2
+        assert _dry(DASH_MAX_WORKERS="8", PYTEST_WORKERS="8",
+                    DASH_CERT_SESSIONS="7").returncode == 0
 
     def test_more_than_eight_sessions_is_refused(self):
         r = _dry(PYTEST_WORKERS="1", DASH_CERT_SESSIONS="9")
@@ -63,16 +74,21 @@ class TestTheWiring:
 
     def test_the_halves_run_one_after_the_other(self):
         # Side by side, pytest's serve tests and the fixed-port
-        # certification scripts fought over ports (07oct2026).
+        # certification scripts fought over ports (07oct2026).  The one
+        # thing in the background is the notebook tier (27nov2026).
         with open(SCRIPT, encoding="utf-8") as fh:
             sh = fh.read()
-        assert " &\n" not in sh and "wait " not in sh
-        assert sh.index("-m pytest test/") < sh.index("run_cert_suite.sh >")
+        assert sh.count(" &\n") == 1 and sh.count("wait ") == 1
+        pytest_leg = sh.index('"$PYTHON" -m pytest test/')
+        assert sh[pytest_leg:sh.index("\n", pytest_leg)].endswith(" 2>&1")
+        assert pytest_leg < sh.index("run_cert_suite.sh >")
 
-    def test_the_notebook_tier_runs_between_the_halves(self):
+    def test_the_notebook_tier_runs_beside_the_certification_scripts(self):
         """WP-51 TL-1 (PD-51.9): make test-notebook runs after the pytest
-        leg and before the certification scripts, alone, and the run fails
-        when it fails."""
+        leg, and the run fails when it fails.  Since 27nov2026 it runs
+        beside the certification sessions, not before them: it is started
+        in the background before they start and waited for after them.
+        old -> new: alone between the halves -> beside the second half."""
         r = _dry()
         assert r.returncode == 0, r.stdout + r.stderr
         lines = r.stdout.splitlines()
@@ -92,6 +108,9 @@ class TestTheWiring:
         assert sh.index('"$PYTHON" -m pytest test/') < sh.index(leg) \
             < sh.index("run_cert_suite.sh >")
         assert '> "$out/notebook.log" 2>&1' in sh
+        assert sh.index(leg) < sh.index(") &\nnb_pid=$!") \
+            < sh.index("run_cert_suite.sh >") < sh.index('wait "$nb_pid"') \
+            < sh.index('scripts/gate_timing.py "$out"')
         assert sh.rstrip("\n").splitlines()[-1] == \
             '[ "$prc" = 0 ] && [ "$nrc" = 0 ] && [ "$crc" = 0 ]'
 
