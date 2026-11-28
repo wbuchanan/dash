@@ -58671,21 +58671,27 @@ def _dash_dots_plan(dr, letter, name, index, models):
 def _dash_panel_source_rows(fig):
     """The rows *fig*'s own data renderers hold (WP-31 D10): the longest
     column of each renderer's source, summed; a legend swatch
-    (``_dash_is_swatch``) and a source shared through a filtered view (a
-    linked by() graph's panels, whose own rows the view decides) count
-    nothing.  None when the figure has no such renderer."""
-    srcs, seen = [], set()
+    (``_dash_is_swatch``) counts nothing.  None when the figure has no
+    such renderer, and when it holds a source only through a filtered view
+    (a linked by() graph's panels, which share one source: the view decides
+    the panel's rows, not the source).
+
+    A source some layer of the figure draws whole is the figure's own, in
+    whatever order its layers come: a layer with an ``if`` draws the same
+    source through a view, and used to decide the answer when it came
+    first (BUGS.md, 28nov2026)."""
+    srcs, plain = [], set()
     for r in getattr(fig, "renderers", None) or ():
         src = getattr(r, "data_source", None)
-        if src is None or _dash_is_swatch(r) or id(src) in seen:
+        if src is None or _dash_is_swatch(r):
             continue
+        if not any(src is s for s in srcs):
+            srcs.append(src)
         view = getattr(r, "view", None)
-        if view is not None and getattr(view, "filter", None) is not None \
-                and type(view.filter).__name__ != "AllIndices":
-            return None
-        seen.add(id(src))
-        srcs.append(src)
-    if not srcs:
+        if view is None or getattr(view, "filter", None) is None \
+                or type(view.filter).__name__ == "AllIndices":
+            plain.add(id(src))
+    if not srcs or any(id(s) not in plain for s in srcs):
         return None
     rows = 0
     for s in srcs:

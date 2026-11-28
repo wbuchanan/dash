@@ -30,7 +30,7 @@ Things found on the way that are not part of a package and are not bugs in what 
 
 **Done 27nov2026, but for the measurement.**  Points 1, 3 and 4: the rows the four tests read are copied word for word into `test/fixtures/notebook_trial_facts.json` and `test/fixtures/dropin_remaining_p2.json`, the tests read those, and `test_tracker_accuracy_p16.py::test_no_test_opens_a_planning_file` guards the rule.  Point 2 is not done: the size is still the figure measured on 19nov2026, not measured by a test (it needs a notebook kernel).
 
-## 2. `_dash_panel_source_rows` depends on renderer order (noted 27nov2026, not confirmed as a bug)
+## 2. `_dash_panel_source_rows` depends on renderer order (noted 27nov2026; confirmed and fixed 28nov2026)
 
 **What was seen.**  Writing unit tests for the function: a figure with a plain renderer on source S, then a renderer on the same S through a filtered view, then one more source, returns the row count (5).  With the filtered renderer first it returns `None`, which is what its docstring says a source shared through a filtered view gives.  A source already counted is skipped before its view is looked at.
 
@@ -38,6 +38,14 @@ Things found on the way that are not part of a package and are not bugs in what 
 
 **What would settle it.**  Find or rule out a spec that puts one source in a figure both plain and through a filtered view; if one exists, log it in BUGS.md, test first, and look at the view before skipping a seen source.
 
+**Settled 28nov2026: it is a bug, logged and fixed.**  A layer with an `if` draws the panel's source through a filtered view, so `dash (scatter y x if ...) (scatter y x), by(g) filter(...)` is such a spec: the emptied panel stayed on the page with the `if` layer first and was hidden with it second.  BUGS.md, "A by() panel emptied by a filter stayed on the page when its first layer had an if"; test/test_by_panel_layer_order.py.
+
 ## 3. A release-tier test fails on the baseline (found 27nov2026, not diagnosed)
 
 `test/test_scheme_chrome.py::TestHostileChromeKeys::test_an_absurd_tick_length_is_bounded[1e308]` fails under `/opt/homebrew/bin/python3.14`: it expects the tick length bounded to 5.33 and gets 0.0.  It fails the same way on `965e20a2`, before any architecture work, so nothing in this work caused it.  The Python release tier is run only at a release, which is why it went unseen.  **Diagnosed and fixed 27nov2026: the test was stale, dash is right.**  S3 batch 14 (`c8b66b5b`) made dash read a number past Stata's double range as twoway does, as missing, drawn as 0 in silence; this test still expected the default length and a note for `1e308`.  Measured again: under `gsize tick 1e308` twoway draws no tick and prints no note.  The `1e308` case is now its own test expecting no tick and no note; `-5` and `nan` keep the fallback.  One difference is left unfiled: with `1e308` twoway also moves the axis about 3% of the graph's width further out than with `gsize tick 0`, which dash does not copy.
+
+## 4. Three places where the Python and the page script answer differently (found 28nov2026 by the twin registry; examined, none reaches a page)
+
+1. **Thin-plate spline weights** (`_dash_tps_fit`, `dash_tps_fit`).  Python solves by numpy's least squares, the script by an eigen-decomposition, both leaving out directions below 1e-13 of the largest.  The weights differ by up to 1 part in 1,000 on an ill-conditioned system, as weights of such a system may; the surface they give was compared on nine point sets (5 to 74 points, two of them collinear): it differs by at most 1.1e-7 of z's range.  Too small to see (D89).  Closed.
+2. **Weights that sum to zero** (`_dash_weight_norm` raises `ZeroDivisionError`; `dash_weight_norm` returns missing values).  Both copies keep only rows whose weight is above zero before they fit (`_layer_weights`; `dash_fit_rows`), so a sum of zero means no rows, and neither function is called with none.  Not reachable.  Closed.
+3. **A null handed to the format writer** (`dash_fmt(null, ...)` writes `0`, or `01jan1960` under a date format; `_dash_fmt(None, ...)` writes `.`).  The page calls its writer from two places, and both answer `.` for a null before the writer is reached (the card's text in `dash_apply_kpis`; `_DASH_FMT_MODEL_JS` for ticks and tooltips); nothing in the script stores a null in a numeric column.  Not reachable.  Closed, left as it is: the writer's own answer for a null only matters if a third caller is written, and the twin registry's test would then show it.
