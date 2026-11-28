@@ -350,6 +350,8 @@ Note of 25nov2026: the served application is suspended (ARCH-1).  Where this pac
 | JavaScript lines kept by hand | 11,522 | down by 5,000 or more, if the trial succeeds |
 | Test cases retired after approval | 0 | 3,000-4,000 (estimate) |
 
+**Targets as measured (28nov2026, after trial 4-T1 and the date family).**  The targets above were written before any code was run and are not reachable.  The registry holds 136 pairs, not 102; about 95 script functions write Bokeh models directly and cannot be generated, so their pairs stay by hand.  The targets this package is held to are: hand-written pairs from 136 to between 30 and 60 (120 after the date family); every generated function's output identical to the hand-written one's on its recorded vectors and on an old-against-new comparison; the page's script no larger than before.  Hand-kept JavaScript lines fall only where a function is generated: the generated text is about as long as the hand text, so the page does not shrink; one text is maintained where there were two.
+
 **Unchanged-output proof**: L3 bit equality for every function and every move; L2 with code masked (identical); L4 and the browser move tests at close.  Allowed to differ: callback code strings.
 **Test plan**: the registry test; translator unit tests; drift guard; the real-browser move tests unchanged.
 **Risks**

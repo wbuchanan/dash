@@ -70,6 +70,16 @@ One number changed inside Python and is not visible anywhere: `_dash_ts_cost` ad
 | `test_format_writer_sharing.py::test_help_states_the_size` | deleted (maintainer, 28nov2026) | a test that the help's stated size matches the script's size is not wanted; the help now says each formatter is a small script, with no number |
 | `test_date_axis_ticks_served.py` (suspended) and `test_date_axis_residuals.py` | names `_dash_r_ts_pair`; the two script-length limits (17,000 and 3,000 characters) deleted (maintainer, 28nov2026) | a test of a script's size checks nothing about what it computes |
 
+## Checks at 28nov2026, after the date family
+
+| Check | Result |
+|---|---|
+| Batch Python tier | 8,210 passed |
+| Release Python tier | 466 passed, 2 skipped |
+| Notebook tier | 148 passed |
+| Stata certification, everyday tier | PASS |
+| Headless Chrome: 11 date-axis pages from the code before and after, filter moved | same ticks, no script error |
+
 ## Not run
 
 `make test-all` as a whole (the Python tier was run; the notebook tier and the Stata certification were not), the release tiers, the real-browser move tests.  They are due at the package's close.
