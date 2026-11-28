@@ -43,7 +43,7 @@ help:
 	@echo "make gallery   write docs/gallery/ (SVG pairs, corpus.json, one dash page per plot type and an index page) and README.md's gallery block from CORPUS_DIR (run at WP-50's closeout)"
 	@echo "make guide     build the user's guide examples: each docs/guide/examples/*.do in batch Stata, its page beside it, and BUILD.md (Stata; never part of make test)"
 	@echo "make guide-notebook  run the guide's example notebook under pystata and export it to docs/guide/examples (Stata and .venv-notebook; make guide runs it too; never part of make test)"
-	@echo "make arch-check-fast  the output record's every-commit check: the drawn models of a fixed subset of the frozen inputs against the baseline (scripts/arch/record.py; .archplan/PLAN.md 3.1)"
+	@echo "make arch-check-fast  the output record's every-commit check: the drawn models of a fixed subset of the frozen inputs against the baseline (scripts/arch/record.py; .archplan/PLAN.md 3.1), then the page script's functions on their recorded inputs (scripts/arch/jsvec.py)"
 	@echo "make arch-check  the output record in full: every frozen input's drawn models and after-move models under ARCH_PYTHONS, then the Stata units (console Stata, three sessions at most) into ARCH_RUN"
 	@echo "make arch-check-stata  the Stata units alone, into ARCH_RUN (ARCH_GROUP=corpus|help|cert|examples for one group)"
 	@echo "make arch-check-pixels  the corpus pages of ARCH_RUN exported through headless Chrome and compared (after make arch-check or make arch-check-stata)"
@@ -248,6 +248,7 @@ arch-check-fast:
 	@for py in $(ARCH_PYTHONS); do \
 	    "$$py" scripts/arch/record.py check --set fast --jobs $(ARCH_JOBS) || exit 1; \
 	done
+	@set -- $(ARCH_PYTHONS); "$$1" -m scripts.arch.jsvec check
 
 arch-check-stata:
 	@rm -rf "$(ARCH_RUN)"
@@ -257,6 +258,7 @@ arch-check:
 	@for py in $(ARCH_PYTHONS); do \
 	    "$$py" scripts/arch/record.py check --jobs $(ARCH_JOBS) || exit 1; \
 	done
+	@set -- $(ARCH_PYTHONS); "$$1" -m scripts.arch.jsvec check
 	@$(MAKE) --no-print-directory arch-check-stata
 
 arch-check-pixels:

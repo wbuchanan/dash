@@ -120,6 +120,41 @@ def freeze(parity, fix=FIX, repo=REPO, stata=STATA_DIR):
     return len(entries)
 
 
+def append_moves(parity, cases, fix=FIX, repo=REPO, stata=STATA_DIR):
+    """Add move entries to the frozen inputs: *cases* is [(name, spec,
+    move)], a spec as test_mode_parity builds one.  An entry whose id is
+    already frozen is left as it is.  The ids added, in order."""
+    with open(os.path.join(fix, "inputs.json"), encoding="utf-8") as fh:
+        entries = json.load(fh)["entries"]
+    seen, added = {e["id"] for e in entries}, []
+    for name, spec, move in cases:
+        i = entry_id("move", name)
+        if i in seen:
+            continue
+        _, sp, dp = parity._write(spec)
+        with open(sp, encoding="utf-8") as fh:
+            written = json.load(fh)
+        with open(dp, "rb") as fh:
+            data = fh.read()
+        sha = hashlib.sha256(data).hexdigest()[:16]
+        blob = os.path.join(fix, "data", sha + ".json")
+        if not os.path.exists(blob):
+            with open(blob, "wb") as fh:
+                fh.write(data)
+        ext = {}
+        entries.append({"id": i, "group": "move",
+                        "spec": to_placeholders(written, repo, fix, stata, ext),
+                        "data": sha, "move": list(move), "js": True})
+        if ext:
+            raise ValueError("%s names a directory outside the repository" % i)
+        seen.add(i)
+        added.append(i)
+    with open(os.path.join(fix, "inputs.json"), "w", encoding="utf-8") as fh:
+        json.dump({"entries": entries}, fh, sort_keys=True, indent=0)
+        fh.write("\n")
+    return added
+
+
 def load(path=INPUTS):
     """The frozen entries, paths as placeholders."""
     with open(path, encoding="utf-8") as fh:

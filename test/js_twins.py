@@ -1,0 +1,344 @@
+"""The twin registry (ARCH-4, TR-4.1): every function of the saved page's
+script that has a Python counterpart, with its partner.
+
+A saved page recomputes after a move in JavaScript what Python computed when
+the page was drawn, so each such rule is written twice.  `PAIRS' names the
+two copies; test/test_js_twins.py calls the Python copy on the arguments
+recorded for the JavaScript copy (scripts/arch/baseline/jsvec.json, written
+by scripts/arch/jsvec.py from today's script) and requires the recorded
+result, bit for bit.
+
+A pair's entry: {"py": the Python name, "how": how the two are compared}.
+
+    how = "same"    the Python is called with the recorded arguments, in
+                    order, and its result is the recorded result, bit for
+                    bit
+    how = "values"  the same, the script returning an object where the
+                    Python returns the object's values as a tuple
+    how = "near"    the two agree in shape ("shape": same or values) and in
+                    every value to within "rtol", but not bit for bit: the
+                    two hand copies do their arithmetic in different orders.
+                    "rtol" is a bound on today's difference, not a target
+    how = "hand"    the two copies differ in their arguments or in what
+                    they return, or the script's copy has no recorded
+                    vectors ("kind": models, state or uncalled, as
+                    scripts/arch/jsvec.py classifies it).  The pair stays
+                    under the tests named in "tests" (and the after-move
+                    record) until ARCH-4 moves its family
+
+The registry is complete by a rule test_js_twins.py checks: every script
+function with a Python function of its name (`_dash_x', `dash_x' or `_x')
+is in PAIRS, or in NOT_TWINS with the reason.
+"""
+import math
+
+import numpy as np
+
+UNDEFINED = None
+
+
+def decode(v):
+    """A recorded value (jsvec's tagged JSON) as a Python value: undefined
+    and null are None, a typed array a list, an object a dict."""
+    if isinstance(v, list):
+        return [decode(x) for x in v]
+    if isinstance(v, dict):
+        if "$u" in v:
+            return UNDEFINED
+        if "$n" in v:
+            return {"NaN": math.nan, "Infinity": math.inf,
+                    "-Infinity": -math.inf, "-0": -0.0}[v["$n"]]
+        if "$t" in v:
+            return [decode(x) for x in v["$t"][1]]
+        return {k: decode(x) for k, x in v["$o"]}
+    return v
+
+
+def canon(v):
+    """A value in the one form both sides are compared in: a number as the
+    text of its double (so 3 and 3.0 agree, 0.0 and -0.0 do not, and a NaN
+    equals a NaN), a tuple or an array as a list, a dict by key."""
+    if isinstance(v, (bool, np.bool_)):
+        return bool(v)
+    if v is None or isinstance(v, str):
+        return v
+    if isinstance(v, (int, float, np.integer, np.floating)):
+        return ("n", float(v).hex() if math.isfinite(float(v)) else repr(float(v)))
+    if isinstance(v, np.ndarray):
+        return [canon(x) for x in v.tolist()]
+    if isinstance(v, (list, tuple)):
+        return [canon(x) for x in v]
+    if isinstance(v, dict):
+        return {_key(k): canon(x) for k, x in v.items()}
+    raise TypeError("no canonical form for %r" % type(v).__name__)
+
+
+def _key(k):
+    """A dict key in one form: JavaScript's keys are text, so 5000.0 in
+    Python and "5000" in the script are the same key."""
+    try:
+        return float(k).hex()
+    except (TypeError, ValueError):
+        return str(k)
+
+
+def distance(a, b):
+    """The largest relative difference between two canonical values of one
+    shape; None when they differ in anything but a finite number."""
+    if isinstance(a, tuple) and isinstance(b, tuple) and a[:1] == b[:1] == ("n",):
+        if a == b:
+            return 0.0
+        try:
+            x, y = float.fromhex(a[1]), float.fromhex(b[1])
+        except ValueError:
+            return None
+        if not (math.isfinite(x) and math.isfinite(y)):
+            return None
+        return abs(x - y) / max(abs(x), abs(y))
+    if type(a) is not type(b):
+        return None
+    if isinstance(a, list):
+        if len(a) != len(b):
+            return None
+        ds = [distance(x, y) for x, y in zip(a, b)]
+    elif isinstance(a, dict):
+        if set(a) != set(b):
+            return None
+        ds = [distance(a[k], b[k]) for k in a]
+    else:
+        return 0.0 if a == b else None
+    return None if None in ds else max(ds, default=0.0)
+
+
+def compare(how, got, want):
+    """The relative distance between the Python result *got* and the
+    recorded result *want* under *how* (0.0: bit for bit; None: they differ
+    in shape or in something that is not a number).  With "values" an
+    object the script returns is read as its values in order, which is how
+    the Python returns them: a tuple."""
+    g, w = canon(got), canon(want)
+    if how == "values" and isinstance(want, dict):
+        w = [canon(x) for x in want.values()]
+        if len(w) == 1 and not (isinstance(g, list) and len(g) == 1 and g == w):
+            w = w[0]
+    return distance(g, w)
+
+
+def resolve(dr, name):
+    """The Python callable *name*: a module function, or `Class.name'."""
+    obj = dr
+    for part in name.split("."):
+        obj = getattr(obj, part)
+    return obj
+
+
+PAIRS = {
+    "dash_axis_bounds": {"py": "_dash_axis_bounds", "how": "hand", "kind": "models",
+        "tests": ["test_axis_scale_look.py", "test_varlist_expansion.py"]},
+    "dash_axis_hull": {"py": "_dash_axis_hull", "how": "hand", "kind": "models",
+        "tests": []},
+    "dash_axis_minmax_labels": {"py": "_dash_minmax_empty_labels", "how": "hand", "kind": "uncalled",
+        "tests": ["test_axis_scales_p9.py"]},
+    "dash_axis_period_ends": {"py": "_dash_bar_half_ends", "how": "hand", "kind": "vectors",
+        "tests": ["test_axis_rows_p9.py"]},
+    "dash_axis_rows": {"py": "SchemeParser._axis_rows", "how": "hand", "kind": "models",
+        "tests": []},
+    "dash_bar_span": {"py": "_dash_bar_span", "how": "hand", "kind": "models",
+        "tests": ["test_csp_browser.py", "test_noted_options_drawn.py"]},
+    "dash_bcal_td": {"py": "_dash_bcal_td", "how": "same"},
+    "dash_betacf": {"py": "_betacf", "how": "same"},
+    "dash_betainc": {"py": "_betainc", "how": "near", "shape": "same",
+        "rtol": 1e-13},
+    "dash_bin_members": {"py": "_dash_bin_members", "how": "same"},
+    "dash_civil_from_days#afa59c32": {"py": "_dash_civil_from_days", "how": "hand", "kind": "vectors",
+        "tests": ["test_export_composite.py"]},
+    "dash_civil_from_days#f38c2a9e": {"py": "_dash_civil_from_days", "how": "hand", "kind": "vectors",
+        "tests": ["test_export_composite.py"]},
+    "dash_contour_cuts": {"py": "_dash_contour_cuts", "how": "hand", "kind": "vectors",
+        "tests": ["test_contour_key_moves.py"]},
+    "dash_contour_fill_levels": {"py": "_dash_contour_fill_levels", "how": "same"},
+    "dash_contour_grid": {"py": "_dash_contour_grid", "how": "hand", "kind": "vectors",
+        "tests": ["test_contour_js.py"]},
+    "dash_contour_points": {"py": "_dash_contour_points", "how": "values"},
+    "dash_contour_surface": {"py": "_dash_contour_surface", "how": "hand", "kind": "vectors",
+        "tests": ["test_contour_js.py"]},
+    "dash_contourline_legend": {"py": "_dash_contourline_legend_follow", "how": "hand", "kind": "models",
+        "tests": ["test_line_width_units.py", "test_named_styles.py", "test_unlabelled_variables.py"]},
+    "dash_cross_medians": {"py": "GlyphMapper._cross_medians", "how": "hand", "kind": "vectors",
+        "tests": ["test_js_fit_refit.py"]},
+    "dash_cvar_bin_rows": {"py": "_dash_cvar_bin_rows", "how": "hand", "kind": "models",
+        "tests": []},
+    "dash_cvar_drop_nonpositive_ticks": {"py": "_dash_cvar_drop_nonpositive_ticks", "how": "hand", "kind": "uncalled",
+        "tests": []},
+    "dash_cvar_kept": {"py": "_dash_cvar_kept", "how": "hand", "kind": "models",
+        "tests": []},
+    "dash_cvar_key_ticks": {"py": "_dash_cvar_key_ticks", "how": "hand", "kind": "models",
+        "tests": []},
+    "dash_cvar_keycell_bins": {"py": "_dash_cvar_keycell_bins", "how": "hand", "kind": "models",
+        "tests": []},
+    "dash_cvar_keycell_levels": {"py": "_dash_cvar_keycell_levels", "how": "hand", "kind": "models",
+        "tests": []},
+    "dash_cvar_keycell_steps": {"py": "_dash_cvar_keycell_steps", "how": "hand", "kind": "models",
+        "tests": []},
+    "dash_cvar_keycell_update": {"py": "_dash_cvar_keycell_update", "how": "hand", "kind": "models",
+        "tests": []},
+    "dash_cvar_relevel": {"py": "_dash_cvar_relevel", "how": "hand", "kind": "models",
+        "tests": []},
+    "dash_cvar_relevel_bins": {"py": "_dash_cvar_relevel_bins", "how": "hand", "kind": "models",
+        "tests": ["test_colorvar_refusals.py"]},
+    "dash_cvar_relevel_stepmap": {"py": "_dash_cvar_relevel_stepmap", "how": "hand", "kind": "models",
+        "tests": []},
+    "dash_cvar_relevel_steps": {"py": "_dash_cvar_relevel_steps", "how": "hand", "kind": "models",
+        "tests": []},
+    "dash_cvar_step_bar": {"py": "_dash_cvar_step_bar", "how": "hand", "kind": "models",
+        "tests": []},
+    "dash_cvar_ticks": {"py": "_dash_cvar_ticks", "how": "same"},
+    "dash_cvar_to_ms": {"py": "_dash_units_to_axis", "how": "hand", "kind": "vectors",
+        "tests": []},
+    "dash_date_units": {"py": "_dash_date_units", "how": "hand", "kind": "vectors",
+        "tests": ["test_date_axis_residuals.py"]},
+    "dash_days_from_civil": {"py": "_dash_days_from_civil", "how": "same"},
+    "dash_dot_positions": {"py": "GlyphMapper._dot_positions", "how": "hand", "kind": "vectors",
+        "tests": ["test_arch_record.py", "test_marker_fidelity.py", "test_saved_dot_rows.py"]},
+    "dash_fill_dots": {"py": "GlyphMapper._dot_fill", "how": "hand", "kind": "models",
+        "tests": ["test_csp_browser.py", "test_date_axis_residuals.py", "test_dot_rows.py"]},
+    "dash_fill_repin": {"py": "_dash_finish_auto_bases", "how": "hand", "kind": "models",
+        "tests": []},
+    "dash_fill_split_n": {"py": "_dash_fill_split", "how": "hand", "kind": "uncalled",
+        "tests": []},
+    "dash_fill_vertices": {"py": "_dash_fill_vertices", "how": "values"},
+    "dash_fit_grid": {"py": "_fit_grid", "how": "hand", "kind": "vectors",
+        "tests": ["test_fit_options.py", "test_js_fit_refit.py"]},
+    "dash_fitci_se": {"py": "_dash_fitci_se", "how": "hand", "kind": "vectors",
+        "tests": ["test_js_fit_refit.py"]},
+    "dash_float32_text": {"py": "_dash_float32_text", "how": "same"},
+    "dash_fmt": {"py": "_dash_fmt", "how": "same"},
+    "dash_fmt_calendar": {"py": "_dash_fmt_calendar", "how": "same"},
+    "dash_fmt_date": {"py": "_dash_fmt_date", "how": "same"},
+    "dash_fmt_decimal_text": {"py": "_dash_decimal_text", "how": "hand", "kind": "vectors",
+        "tests": []},
+    "dash_fmt_dump": {"py": "_dash_fmt_dump", "how": "same"},
+    "dash_fmt_dump_writes": {"py": "_dash_fmt_dump_writes", "how": "same"},
+    "dash_fmt_f_sci_fallback": {"py": "_dash_f_sci_fallback", "how": "same"},
+    "dash_fmt_f_text": {"py": "_dash_f_text", "how": "same"},
+    "dash_fmt_g_text": {"py": "_dash_g_text", "how": "same"},
+    "dash_fmt_g_text_explicit": {"py": "_dash_g_text_explicit", "how": "same"},
+    "dash_fmt_group_thousands": {"py": "_dash_group_thousands", "how": "same"},
+    "dash_fmt_int_digit_count": {"py": "_dash_int_digit_count", "how": "hand", "kind": "vectors",
+        "tests": []},
+    "dash_fmt_kind": {"py": "_dash_fmt_kind", "how": "same"},
+    "dash_fmt_number": {"py": "_dash_fmt_number", "how": "same"},
+    "dash_fmt_parse": {"py": "_dash_fmt_parse", "how": "same"},
+    "dash_fmt_picture_width": {"py": "_dash_fmt_picture_width", "how": "hand", "kind": "uncalled",
+        "tests": []},
+    "dash_fmt_refusal": {"py": "_dash_fmt_refusal", "how": "same"},
+    "dash_fmt_render_code": {"py": "_dash_fmt_render_code", "how": "same"},
+    "dash_fmt_sci_decimals": {"py": "_dash_sci_decimals", "how": "same"},
+    "dash_fmt_sci_text": {"py": "_dash_sci_text", "how": "same"},
+    "dash_fmt_swap_decimal_comma": {"py": "_dash_swap_decimal_comma", "how": "same"},
+    "dash_fmt_text": {"py": "_dash_fmt_text", "how": "same"},
+    "dash_fmt_tokenize_picture": {"py": "_dash_fmt_tokenize_picture", "how": "same"},
+    "dash_fp_design": {"py": "GlyphMapper._fp_design", "how": "near", "shape": "same",
+        "rtol": 1e-14},
+    "dash_fp_fit": {"py": "GlyphMapper._fp_fit", "how": "hand", "kind": "vectors",
+        "tests": ["test_js_fit_refit.py"]},
+    "dash_fp_grid": {"py": "_fp_grid", "how": "hand", "kind": "vectors",
+        "tests": ["test_js_fit_refit.py"]},
+    "dash_fp_plot_grid": {"py": "GlyphMapper._fp_plot_grid", "how": "hand", "kind": "vectors",
+        "tests": ["test_js_fit_refit.py"]},
+    "dash_fp_prepare": {"py": "GlyphMapper._fp_prepare", "how": "values"},
+    "dash_grid_nogextend": {"py": "_dash_grid_nogextend", "how": "hand", "kind": "models",
+        "tests": ["test_date_axis_residuals.py", "test_served_resources.py", "test_tick_label_options_p9.py"]},
+    "dash_insert_breaks": {"py": "_dash_insert_breaks", "how": "values"},
+    "dash_invnormal": {"py": "_dash_invnormal", "how": "near", "shape": "same",
+        "rtol": 1e-13},
+    "dash_invsym_keep": {"py": "_stata_invsym_keep", "how": "same"},
+    "dash_key_bin_centres": {"py": "_dash_key_bin_centres", "how": "same"},
+    "dash_key_bins_layout": {"py": "_dash_key_bins_layout", "how": "same"},
+    "dash_key_cell_data": {"py": "_dash_key_cell_data", "how": "same"},
+    "dash_key_ends": {"py": "_dash_key_ends", "how": "same"},
+    "dash_key_levels_layout": {"py": "_dash_key_levels_layout", "how": "same"},
+    "dash_key_range": {"py": "_dash_key_range", "how": "same"},
+    "dash_key_ticks_plain": {"py": "_dash_key_ticks", "how": "hand", "kind": "vectors",
+        "tests": []},
+    "dash_kpi_moments": {"py": "DashRenderer._kpi_statistic", "how": "hand", "kind": "vectors",
+        "tests": []},
+    "dash_lowess": {"py": "GlyphMapper._stata_lowess", "how": "values"},
+    "dash_lpoly_fit": {"py": "GlyphMapper._compute_lpoly_fit", "how": "hand", "kind": "state",
+        "tests": ["test_js_fit_refit.py", "test_lpoly_edges.py"]},
+    "dash_lpoly_grid_n": {"py": "GlyphMapper._lpoly_grid_plan", "how": "hand", "kind": "vectors",
+        "tests": []},
+    "dash_lpoly_kept": {"py": "_lpoly_kept_columns", "how": "same"},
+    "dash_lpoly_kw": {"py": "_lpoly_kernel_weights", "how": "hand", "kind": "state",
+        "tests": ["test_js_fit_refit.py"]},
+    "dash_lpoly_local": {"py": "_lpoly_local_wls", "how": "hand", "kind": "vectors",
+        "tests": []},
+    "dash_lpoly_se": {"py": "_lpoly_se", "how": "hand", "kind": "state",
+        "tests": ["test_js_fit_refit.py"]},
+    "dash_lpoly_weights": {"py": "_dash_lpoly_weights", "how": "same"},
+    "dash_mband_default_bands": {"py": "_mband_default_bands", "how": "same"},
+    "dash_mband_sample": {"py": "GlyphMapper._mband_sample", "how": "hand", "kind": "models",
+        "tests": ["test_js_fit_refit.py"]},
+    "dash_minor_between": {"py": "_dash_minor_between", "how": "same"},
+    "dash_minor_rule": {"py": "_dash_minor_rule", "how": "same"},
+    "dash_natural_cubic_spline": {"py": "_natural_cubic_spline", "how": "same"},
+    "dash_pctl": {"py": "_stata_percentile", "how": "same"},
+    "dash_qfit_design": {"py": "_qfit_design", "how": "values"},
+    "dash_rarea_bound_kept": {"py": "_dash_rarea_one_bound", "how": "hand", "kind": "vectors",
+        "tests": ["test_csp_browser.py", "test_rarea_gap.py"]},
+    "dash_rarea_chain_at": {"py": "_dash_rarea_chain_at", "how": "hand", "kind": "uncalled",
+        "tests": []},
+    "dash_rarea_stairs": {"py": "_dash_rarea_stairs", "how": "hand", "kind": "uncalled",
+        "tests": ["test_rarea_gap.py"]},
+    "dash_recast_data": {"py": "GlyphMapper._tag_recast", "how": "hand", "kind": "vectors",
+        "tests": []},
+    "dash_refline_extent": {"py": "_dash_refline_extents", "how": "hand", "kind": "models",
+        "tests": ["test_refline_extent.py", "test_refline_frame.py"]},
+    "dash_rescale_wsizes": {"py": "_dash_rescale_wsizes", "how": "hand", "kind": "models",
+        "tests": ["test_weighted_markers.py"]},
+    "dash_shepard": {"py": "_dash_shepard", "how": "hand", "kind": "vectors",
+        "tests": ["test_contour_js.py"]},
+    "dash_stata_number_of": {"py": "_dash_stata_number_of", "how": "same"},
+    "dash_stata_pick": {"py": "_dash_stata_pick", "how": "hand", "kind": "vectors",
+        "tests": ["test_varlist_expansion.py"]},
+    "dash_stata_value_of": {"py": "_dash_stata_value_of", "how": "same"},
+    "dash_tC_from_tc": {"py": "_dash_tC_from_tc", "how": "hand", "kind": "vectors",
+        "tests": ["test_date_axes_p9.py"]},
+    "dash_t_cdf": {"py": "_t_cdf", "how": "near", "shape": "same",
+        "rtol": 1e-14},
+    "dash_t_ppf": {"py": "_t_ppf", "how": "same"},
+    "dash_tc_from_tC": {"py": "_dash_tc_from_tC", "how": "hand", "kind": "vectors",
+        "tests": ["test_date_axes_p9.py"]},
+    "dash_tps_eval": {"py": "_dash_tps_eval", "how": "hand", "kind": "uncalled",
+        "tests": ["test_contour_js.py"]},
+    "dash_tps_fit": {"py": "_dash_tps_fit", "how": "near", "shape": "values",
+        "rtol": 0.01},
+    "dash_tps_kernel": {"py": "_dash_tps_kernel", "how": "hand", "kind": "vectors",
+        "tests": ["test_contour_js.py"]},
+    "dash_ts_axis_ticks": {"py": "_dash_axis_count_ticks", "how": "hand", "kind": "vectors",
+        "tests": []},
+    "dash_ts_calendar": {"py": "_dash_ts_calendar", "how": "same"},
+    "dash_ts_candidates": {"py": "_dash_ts_candidates", "how": "same"},
+    "dash_ts_cost": {"py": "_dash_ts_cost", "how": "near", "shape": "same",
+        "rtol": 1e-14},
+    "dash_ts_daily": {"py": "_dash_ts_daily", "how": "same"},
+    "dash_ts_day_week": {"py": "_dash_ts_day_week", "how": "same"},
+    "dash_ts_frac_month": {"py": "_dash_ts_frac_month", "how": "same"},
+    "dash_ts_ladder": {"py": "_dash_ts_ladder", "how": "same"},
+    "dash_ts_month_day": {"py": "_dash_ts_month_day", "how": "same"},
+    "dash_ts_month_week": {"py": "_dash_ts_month_week", "how": "same"},
+    "dash_ts_pair": {"py": "_dash_ts_pair", "how": "same"},
+    "dash_ts_tiny": {"py": "_dash_ts_tiny", "how": "same"},
+    "dash_ts_unit_to_ms": {"py": "_stata_dates_to_datetime", "how": "hand", "kind": "vectors",
+        "tests": ["test_data_join_edges.py", "test_natscale_js.py"]},
+    "dash_ts_week_day": {"py": "_dash_ts_week_day", "how": "same"},
+    "dash_ts_yearly": {"py": "_dash_ts_yearly", "how": "same"},
+    "dash_unix_ms_to_unit": {"py": "_dash_unix_ms_to_unit", "how": "same"},
+    "dash_weight_norm": {"py": "_dash_weight_norm", "how": "same"},
+    "dash_weighted_sizes": {"py": "_dash_weighted_sizes", "how": "same"},
+    "dash_wls": {"py": "_dash_wls", "how": "hand", "kind": "vectors",
+        "tests": ["test_arch_record.py", "test_js_fit_refit.py"]},
+    "dash_wpctl": {"py": "_stata_weighted_percentile", "how": "same"},
+}
+
+NOT_TWINS = {}
