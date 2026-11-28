@@ -45,7 +45,8 @@ PY_NOTE = ("(the page's JavaScript is generated from this text by "
            "scripts/gen_twins.py; restricted form, see scripts/py2js.py)")
 JS_NOTE = ("(by scripts/gen_twins.py from the one definition in "
            "dash_render.py; edit that, not this text)")
-HELPERS = {"_dash_r_div": "div", "_dash_r_fdiv": "fdiv", "_dash_r_pmod": "pmod"}
+HELPERS = {"_dash_r_div": "div", "_dash_r_fdiv": "fdiv", "_dash_r_pmod": "pmod",
+           "_dash_r_itext": "itext"}
 
 BLOCKS = {
     "dates.calendar": {"extern": ("_DASH_FMT_RANGE",), "prelude": True},
@@ -61,6 +62,8 @@ BLOCKS = {
     "counts.cuts": {},
     "counts.minor": {"extern": {"_MAX_AXIS_TICKS": "DASH_TS_MAXT"}},
     "counts.key": {},
+    "formats.text": {"extern": ("_DASH_FMT_CODES", "_DASH_FMT_WIDTHS",
+                                "_DASH_FMT_MONTHS", "_DASH_FMT_DAYS")},
 }
 
 _PY = re.compile(r"^# BEGIN one definition (\S+) \([^\n]*\)\n(.*?)^# END one definition \1\n",

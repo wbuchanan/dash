@@ -25,7 +25,8 @@ Branch `architecture-consolidation`.  Tasks 1 and 2 (the function record, the tw
 | Counting rules: minor ticks between majors | `counts.minor` | 2 | done | `98ea4e7c` |
 | Counting rules: the centres of a key's levels | `counts.key` | 1 | done | `98ea4e7c` |
 | Counting rules: closed | | | see below | |
-| Number formats | | | trial run 28nov2026; see "The number-format trial"; waits for a ruling | |
+| Number formats: text helpers and the date writer | `formats.text` | 8 | done (the maintainer's choice (a), 28nov2026) | this commit |
+| Number formats: digits, the f, g and e writers, parsing | | | stay by hand (see the trial) | |
 | Fits | | | after the format trial | |
 
 ### Dates: proof
@@ -110,13 +111,27 @@ Question: can rules that build and read text have one definition?  The module `s
 
 **The choice for the maintainer.**  (a) Convert the helpers and the date writer only: about 10 functions, no rewrite, low risk.  (b) Also rewrite the `f`, `g` and `e` writers onto digit text: about 7 more functions and the largest single piece of duplicated logic in the writer, but it re-does the most carefully measured code in the package (every display is tested against Stata's own output), so it needs the full format fixtures and an old-against-new run over millions of values.  (c) Leave the format family as it is: its pairs already agree bit for bit under the registry's test.
 
+### Number formats: what was converted (choice (a))
+
+The maintainer chose (a) on 28nov2026: the helpers and the date writer, no rewrite of the `f`, `g` and `e` writers.
+
+`formats.text` holds eight functions: thousands separators, the period and comma exchange, an `e` format's decimals, a date picture into its codes, a picture's width, a whole number padded with zeros, the text of one picture code, and a date written in its picture.  Five hand functions are gone from each language (`group_thousands`, `swap_decimal_comma`, `sci_decimals`, `tokenize_picture`, `render_code`); `dash_fmt_date` and `dash_fmt_picture_width` keep only their first lines (which picture, and what to write for a value that is no date).  The translator gained one helper, `itext(n)`, a whole number below 2^53 as text, which both languages spell alike, and `lower()`.
+
+| Check | Result |
+|---|---|
+| The held vectors of the five removed functions, replayed under the new names | all identical |
+| Old tree against new, the whole writer (`_dash_fmt`, `dash_fmt`), 30,492 inputs: every picture code under every date kind, left and right, in and out of range; 23 number formats with period and comma | 0 differ in Python; 0 differ in the script |
+| Python against the script, new tree, the same 30,492 | 0 differ |
+| Output record, 1,002 entries, both Bokeh versions, callback text masked | identical |
+| Whole Python tier; batch tier | 24,284 passed and one failure, a speed test of lowess that passes alone (the machine's load average was 35); 8,210 passed |
+
 ## Measures
 
 | Measure | At the trial | Now |
 |---|---|---|
-| Pairs still written twice by hand (registry) | 136 (137 with the tick rule's pair, registered later) | 120 |
-| Pairs of a generated function and its definition | 0 | 28 |
-| Script functions with recorded vectors | 170 of 239 | 181 of 250 |
+| Pairs still written twice by hand (registry) | 136 (137 with the tick rule's pair, registered later) | 115 |
+| Pairs of a generated function and its definition | 0 | 36 |
+| Script functions with recorded vectors | 170 of 239 | 185 of 253 |
 
 ## Tests touched, and why
 

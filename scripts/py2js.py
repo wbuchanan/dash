@@ -36,10 +36,12 @@ parameters.  Inside a function:
                math.inf and math.nan are the two constants
   text         a string is read like a list: len(s), s[i], s[a:b] and
                s[a:] (bounds that are not negative), s + t, comparison,
-               s.startswith(t, i), s.find(t), and "c" * n for a string
-               constant.  Text is built from text only: a number is never
-               written as text here (Python and JavaScript spell numbers
-               differently), so str(), format() and f-strings are refused
+               s.startswith(t, i), s.find(t), s.lower() (plain letters
+               only) and "c" * n for a string constant.  Text is built
+               from text; the one number written as text is a whole
+               number below 2**53, by itext(n), which both languages
+               spell alike.  str(), format() and f-strings are refused:
+               Python and JavaScript spell other numbers differently
 
 Not in the form, on purpose: exp, log, pow and the trigonometric functions
 (their last bits differ between Python's library and a browser's), sum()
@@ -70,6 +72,11 @@ def div(a, b):
         if a != a or a == 0:
             return math.nan
         return math.copysign(math.inf, a) * math.copysign(1.0, b)
+
+
+def itext(n):
+    """The whole number *n* (below 2**53 in size) as text: 12 is "12"."""
+    return str(int(n))
 
 
 def fdiv(a, b):
@@ -324,8 +331,10 @@ class _Function:
                                                   plain[1])
             if f.attr == "find" and len(args) == 1:
                 return "%s.indexOf(%s)" % (self.expr(f.value), plain[0])
-            _refuse(e, "no method but append, copy, startswith(t, i) and "
-                       "find(t)")
+            if f.attr == "lower" and not args:
+                return "%s.toLowerCase()" % self.expr(f.value)
+            _refuse(e, "no method but append, copy, startswith(t, i), "
+                       "find(t) and lower()")
         if not isinstance(f, ast.Name):
             _refuse(e, "a call names its function")
         if f.id == "len" and len(args) == 1:
@@ -347,6 +356,8 @@ class _Function:
                                   self.operand(e.args[1], ast.Mult(), True))
         if helper in ("fdiv", "pmod") and len(args) == 2:
             return "dash_r_%s(%s, %s)" % (helper, plain[0], plain[1])
+        if helper == "itext" and len(args) == 1:
+            return "String(%s)" % plain[0]
         if f.id in self.names:
             return "%s(%s)" % (self.names[f.id], ", ".join(plain))
         _refuse(e, "%s() is not in the restricted form" % f.id)
@@ -492,7 +503,7 @@ def _table(node):
     return json.dumps(value)
 
 
-HELPERS = {"div": "div", "fdiv": "fdiv", "pmod": "pmod"}
+HELPERS = {"div": "div", "fdiv": "fdiv", "pmod": "pmod", "itext": "itext"}
 
 
 def translate(source, names, extern=(), helpers=None):

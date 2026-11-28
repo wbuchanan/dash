@@ -36894,42 +36894,271 @@ function dash_fmt_int_digit_count(a) {
     return dash_fmt_exact_decimal(Math.floor(a)).int.length;
 }
 
-function dash_fmt_group_thousands(digits) {
-    // _dash_group_thousands
-    var out = [];
-    for (var i = 0; i < digits.length; i++) {
-        var c = digits.charAt(digits.length - 1 - i);
-        if (i && i % 3 === 0) {
-            out.push(",");
-        }
-        out.push(c);
-    }
-    return out.reverse().join("");
+// BEGIN generated formats.text (by scripts/gen_twins.py from the one definition in dash_render.py; edit that, not this text)
+function dash_r_group_thousands(digits) {
+let out, n, i;
+out = "";
+n = digits.length;
+for (i = 0; i < n; i += 1) {
+if ((i > 0) && (dash_r_pmod(n - i, 3) === 0)) {
+out += ",";
 }
-
-function dash_fmt_swap_decimal_comma(text) {
-    // _dash_swap_decimal_comma
-    var out = "";
-    for (var i = 0; i < text.length; i++) {
-        var c = text.charAt(i);
-        out += c === "." ? "," : (c === "," ? "." : c);
-    }
-    return out;
+out += digits[i];
 }
-
-function dash_fmt_sci_decimals(width, expDigits, dec, sigDigits) {
-    // _dash_sci_decimals
-    var base = width - (expDigits === 2 ? 7 : 8);
-    var floor_ = expDigits === 2 ? 1 : 0;
-    if (dec === 0) {
-        return Math.max(base, floor_);
-    }
-    // WP-30 P1.5.7: the floor holds with an explicit dec, and g reads a
-    // digit count below 2 as 2 (%6.2e of 12345 is 1.2e+04).
-    var cap = sigDigits ? Math.max(dec, 2) - 1 : dec;
-    return Math.max(Math.min(cap, base), floor_);
+return out;
 }
-
+function dash_r_swap_decimal_comma(text) {
+let out, i, c;
+out = "";
+for (i = 0; i < text.length; i += 1) {
+c = text[i];
+if (c === ".") {
+out += ",";
+} else {
+if (c === ",") {
+out += ".";
+} else {
+out += c;
+}
+}
+}
+return out;
+}
+function dash_r_sci_decimals(width, exp_digits, dec, sig_digits) {
+let base, floor, cap;
+base = width - 8;
+floor = 0;
+if (exp_digits === 2) {
+base = width - 7;
+floor = 1;
+}
+if (dec === 0) {
+return floor > base ? floor : base;
+}
+cap = dec;
+if (sig_digits === true) {
+cap = (2 > dec ? 2 : dec) - 1;
+}
+return floor > (base < cap ? base : cap) ? floor : (base < cap ? base : cap);
+}
+function dash_r_tokenize_picture(picture) {
+let tokens, i, n, c, matched, code;
+tokens = [];
+i = 0;
+n = picture.length;
+while (i < n) {
+c = picture[i];
+if ((c === "!") && (i + 1 < n)) {
+tokens.push(["lit", picture[i + 1]]);
+i += 2;
+continue;
+}
+if (c === "+") {
+tokens.push(["lit", ""]);
+i += 1;
+continue;
+}
+if (c === "_") {
+tokens.push(["lit", " "]);
+i += 1;
+continue;
+}
+matched = null;
+for (code of _DASH_FMT_CODES) {
+if ((matched === null) && picture.startsWith(code, i)) {
+matched = code;
+}
+}
+if (matched !== null) {
+tokens.push(["code", matched]);
+i += matched.length;
+} else {
+tokens.push(["lit", c]);
+i += 1;
+}
+}
+return tokens;
+}
+function dash_r_picture_width(picture) {
+let width, token;
+width = 0;
+for (token of dash_r_tokenize_picture(picture)) {
+if (token[0] === "code") {
+width += _DASH_FMT_WIDTHS[token[1]];
+} else {
+if (token[1].length > 0) {
+width += 1;
+}
+}
+}
+return width;
+}
+function dash_r_pad(n, width) {
+let text;
+text = String(n);
+while (text.length < width) {
+text = "0" + text;
+}
+return text;
+}
+function dash_r_render_code(code, ctx) {
+let y, mo, w, h, twelve, pm, doy;
+y = ctx["year"];
+mo = ctx["month"];
+if (code === "CC") {
+return dash_r_pad(dash_r_pmod(dash_r_fdiv(y, 100), 100), 2);
+}
+if (code === "cc") {
+return String(dash_r_fdiv(y, 100));
+}
+if (code === "YY") {
+return dash_r_pad(dash_r_pmod(y, 100), 2);
+}
+if (code === "yy") {
+return String(dash_r_pmod(y, 100));
+}
+if (code === "NN") {
+return dash_r_pad(mo, 2);
+}
+if (code === "nn") {
+return String(mo);
+}
+if (code === "DD") {
+return dash_r_pad(ctx["day"], 2);
+}
+if (code === "dd") {
+return String(ctx["day"]);
+}
+if (code === "Month") {
+return _DASH_FMT_MONTHS[mo][0];
+}
+if (code === "month") {
+return _DASH_FMT_MONTHS[mo][0].toLowerCase();
+}
+if (code === "Mon") {
+return _DASH_FMT_MONTHS[mo][1];
+}
+if (code === "mon") {
+return _DASH_FMT_MONTHS[mo][1].toLowerCase();
+}
+if ((code === "Dayname") || (code === "DAYNAME")) {
+return _DASH_FMT_DAYS[ctx["weekday"]][0];
+}
+if (code === "Day") {
+return _DASH_FMT_DAYS[ctx["weekday"]][1];
+}
+if (code === "day") {
+return _DASH_FMT_DAYS[ctx["weekday"]][1].toLowerCase();
+}
+if (code === "Da") {
+return _DASH_FMT_DAYS[ctx["weekday"]][2];
+}
+if (code === "da") {
+return _DASH_FMT_DAYS[ctx["weekday"]][2].toLowerCase();
+}
+if ((code === "WW") || (code === "ww")) {
+w = 0;
+if (ctx["week"] !== null) {
+w = ctx["week"];
+}
+if (code === "WW") {
+return dash_r_pad(w, 2);
+}
+return String(w);
+}
+if ((code === "HH") || (code === "hh") || (code === "Hh") || (code === "hH")) {
+h = ctx["hour"];
+twelve = dash_r_pmod(h, 12);
+if (twelve === 0) {
+twelve = 12;
+}
+if (code === "HH") {
+return dash_r_pad(h, 2);
+}
+if (code === "hH") {
+return String(h);
+}
+if (code === "hh") {
+return dash_r_pad(twelve, 2);
+}
+return String(twelve);
+}
+if (code === "MM") {
+return dash_r_pad(ctx["minute"], 2);
+}
+if (code === "mm") {
+return String(ctx["minute"]);
+}
+if (code === "SS") {
+return dash_r_pad(ctx["second"], 2);
+}
+if (code === "ss") {
+return String(ctx["second"]);
+}
+if (code === ".s") {
+return "." + String(dash_r_fdiv(ctx["ms"], 100));
+}
+if (code === ".ss") {
+return "." + dash_r_pad(dash_r_fdiv(ctx["ms"], 10), 2);
+}
+if (code === ".sss") {
+return "." + dash_r_pad(ctx["ms"], 3);
+}
+if ((code === "am") || (code === "AM") || (code === "a.m.") || (code === "A.M.")) {
+pm = ctx["hour"] >= 12;
+if (code === "am") {
+return (pm === true) ? "pm" : "am";
+}
+if (code === "AM") {
+return (pm === true) ? "PM" : "AM";
+}
+if (code === "a.m.") {
+return (pm === true) ? "p.m." : "a.m.";
+}
+return (pm === true) ? "P.M." : "A.M.";
+}
+if ((code === "JJJ") || (code === "jjj")) {
+doy = 1;
+if (ctx["doy"] !== null) {
+if (ctx["doy"] !== 0) {
+doy = ctx["doy"];
+}
+}
+if (code === "JJJ") {
+return dash_r_pad(doy, 3);
+}
+return String(doy);
+}
+if (code === "h") {
+return String(ctx["half"]);
+}
+if (code === "q") {
+return String(ctx["quarter"]);
+}
+return code;
+}
+function dash_r_date_text(picture, ctx, left) {
+let text, width, token, pad;
+text = "";
+width = 0;
+for (token of dash_r_tokenize_picture(picture)) {
+if (token[0] === "code") {
+text += dash_r_render_code(token[1], ctx);
+width += _DASH_FMT_WIDTHS[token[1]];
+} else {
+text += token[1];
+if (token[1].length > 0) {
+width += 1;
+}
+}
+}
+pad = " ".repeat(width - text.length > 0 ? width - text.length : 0);
+if (left === true) {
+return text + pad;
+}
+return pad + text;
+}
+// END generated formats.text
 function dash_fmt_sci_text(a, exp, decimals, halfEven) {
     // _dash_sci_text
     var mant = dash_fmt_shift_decimal(dash_fmt_exact_decimal(a), exp);
@@ -36954,7 +37183,7 @@ function dash_fmt_f_sci_fallback(a, width, dec) {
     // _dash_f_sci_fallback
     var exp = Math.floor(Math.log10(a));
     var expDigits = Math.abs(exp) >= 100 ? 3 : 2;
-    var decimals = dash_fmt_sci_decimals(width, expDigits, dec, false);
+    var decimals = dash_r_sci_decimals(width, expDigits, dec, false);
     return dash_fmt_sci_text(a, exp, decimals, false);
 }
 
@@ -36966,7 +37195,7 @@ function dash_fmt_f_text(a, dec, width, group, signlen) {
     var plain = dash_fmt_decimal_text(r, dec);
     if (group) {
         var parts = plain.split(".");
-        var grouped = dash_fmt_group_thousands(parts[0])
+        var grouped = dash_r_group_thousands(parts[0])
             + (parts.length > 1 ? "." + parts[1] : "");
         if (grouped.length + signlen <= width) {
             return grouped;
@@ -36997,7 +37226,7 @@ function dash_fmt_g_text_explicit(a, dec, width, group, signlen) {
     var expDigits = Math.abs(exp) >= 100 ? 3 : 2;
     var p = Math.max(dec, 2);
     var pu = Math.max(width, 4) - 2;
-    var sciDec = dash_fmt_sci_decimals(width, expDigits, dec, true);
+    var sciDec = dash_r_sci_decimals(width, expDigits, dec, true);
     var text, r;
     if (a >= 1) {
         var nInt = exp + 1;
@@ -37018,7 +37247,7 @@ function dash_fmt_g_text_explicit(a, dec, width, group, signlen) {
         }
         if (group && nInt2 < pu) {
             var parts = text.split(".");
-            var grouped = dash_fmt_group_thousands(parts[0])
+            var grouped = dash_r_group_thousands(parts[0])
                 + (parts.length > 1 ? "." + parts[1] : "");
             if (grouped.length + signlen <= width) {
                 text = grouped;
@@ -37057,7 +37286,7 @@ function dash_fmt_g_text(a, dec, width, group, signlen) {
         if (dec === 0) {
             var leadingZeros = -exp - 1;
             var sigFixed = Math.max(pUpper - leadingZeros, 0);
-            var sciSig = 1 + dash_fmt_sci_decimals(
+            var sciSig = 1 + dash_r_sci_decimals(
                 width, Math.abs(exp) >= 100 ? 3 : 2, 0, false);
             useSci = sigFixed < sciSig;
         } else {
@@ -37073,7 +37302,7 @@ function dash_fmt_g_text(a, dec, width, group, signlen) {
             } else {
                 decimals = sig - intDigits;
                 if (dec === 0 && decimals === 0) {
-                    var sciSig2 = 1 + dash_fmt_sci_decimals(
+                    var sciSig2 = 1 + dash_r_sci_decimals(
                         width, Math.abs(exp) >= 100 ? 3 : 2, 0, false);
                     useSci = intDigits < sciSig2;
                 }
@@ -37107,7 +37336,7 @@ function dash_fmt_g_text(a, dec, width, group, signlen) {
                     var r2 = dash_fmt_round_digits(ed0, decimalsC, false);
                     var text2 = dash_fmt_decimal_text(r2, decimalsC);
                     var parts2 = text2.split(".");
-                    var grouped2 = dash_fmt_group_thousands(parts2[0])
+                    var grouped2 = dash_r_group_thousands(parts2[0])
                         + (parts2.length > 1 ? "." + parts2[1] : "");
                     if (grouped2.length + signlen <= width) {
                         text = grouped2;
@@ -37124,7 +37353,7 @@ function dash_fmt_g_text(a, dec, width, group, signlen) {
     }
     if (useSci) {
         var expDigits = Math.abs(exp) >= 100 ? 3 : 2;
-        decimals = dash_fmt_sci_decimals(width, expDigits, dec, true);
+        decimals = dash_r_sci_decimals(width, expDigits, dec, true);
         text = dash_fmt_sci_text(a, exp, decimals, false);
     }
     return text;
@@ -37142,7 +37371,7 @@ function dash_fmt_number(parsed, value) {
     if (kind === "e") {
         var exp = a ? Math.floor(Math.log10(a)) : 0;
         var expDigits = Math.abs(exp) >= 100 ? 3 : 2;
-        var decimals = dash_fmt_sci_decimals(width, expDigits, dec, false);
+        var decimals = dash_r_sci_decimals(width, expDigits, dec, false);
         text = dash_fmt_sci_text(a, exp, decimals, false);
     } else if (kind === "f") {
         text = dash_fmt_f_text(a, dec, width, group, signlen);
@@ -37150,7 +37379,7 @@ function dash_fmt_number(parsed, value) {
         text = dash_fmt_g_text(a, dec, width, group, signlen);
     }
     if (comma) {
-        text = dash_fmt_swap_decimal_comma(text);
+        text = dash_r_swap_decimal_comma(text);
     }
     var body = sign + text;
     var padWidth = text.indexOf("e") !== -1 ? Math.max(width, 8) : width;
@@ -37393,129 +37622,11 @@ function dash_fmt_days_from_ymd(year, month, day) {
     return Math.floor(d.getTime() / 86400000);
 }
 
-function dash_fmt_render_code(code, ctx) {
-    // _dash_fmt_render_code
-    var y = ctx.year, mo = ctx.month, d = ctx.day;
-    function pad2(n) { return (n < 10 ? "0" : "") + n; }
-    function pad3(n) { return (n < 10 ? "00" : (n < 100 ? "0" : "")) + n; }
-    if (code === "CC") { return pad2(Math.abs(Math.trunc(y / 100)) % 100); }
-    if (code === "cc") { return String(Math.trunc(y / 100)); }
-    if (code === "YY") { return pad2(((y % 100) + 100) % 100); }
-    if (code === "yy") { return String(((y % 100) + 100) % 100); }
-    if (code === "NN") { return pad2(mo); }
-    if (code === "nn") { return String(mo); }
-    if (code === "DD") { return pad2(d); }
-    if (code === "dd") { return String(d); }
-    if (code === "Month" || code === "month") {
-        var name = _DASH_FMT_MONTHS[mo][0];
-        return code === "Month" ? name : name.toLowerCase();
-    }
-    if (code === "Mon" || code === "mon") {
-        var name2 = _DASH_FMT_MONTHS[mo][1];
-        return code === "Mon" ? name2 : name2.toLowerCase();
-    }
-    if (code === "Dayname" || code === "DAYNAME") {
-        return _DASH_FMT_DAYS[ctx.weekday][0];
-    }
-    if (code === "Day" || code === "day") {
-        var dn = _DASH_FMT_DAYS[ctx.weekday][1];
-        return code === "Day" ? dn : dn.toLowerCase();
-    }
-    if (code === "Da" || code === "da") {
-        var dn2 = _DASH_FMT_DAYS[ctx.weekday][2];
-        return code === "Da" ? dn2 : dn2.toLowerCase();
-    }
-    if (code === "WW" || code === "ww") {
-        var w = ctx.week === null || ctx.week === undefined ? 0 : ctx.week;
-        return code === "WW" ? pad2(w) : String(w);
-    }
-    if (code === "HH" || code === "hh" || code === "Hh" || code === "hH") {
-        var h = ctx.hour;
-        var twelve = h % 12;
-        twelve = twelve === 0 ? 12 : twelve;
-        if (code === "HH") { return pad2(h); }
-        if (code === "hH") { return String(h); }
-        if (code === "hh") { return pad2(twelve); }
-        return String(twelve);
-    }
-    if (code === "MM") { return pad2(ctx.minute); }
-    if (code === "mm") { return String(ctx.minute); }
-    if (code === "SS") { return pad2(ctx.second); }
-    if (code === "ss") { return String(ctx.second); }
-    if (code === ".s") { return "." + String(Math.floor(ctx.ms / 100)); }
-    if (code === ".ss") { return "." + pad2(Math.floor(ctx.ms / 10)); }
-    if (code === ".sss") { return "." + pad3(ctx.ms); }
-    if (code === "am" || code === "AM" || code === "a.m." || code === "A.M.") {
-        var pm = ctx.hour >= 12;
-        if (code === "am") { return pm ? "pm" : "am"; }
-        if (code === "AM") { return pm ? "PM" : "AM"; }
-        if (code === "a.m.") { return pm ? "p.m." : "a.m."; }
-        return pm ? "P.M." : "A.M.";
-    }
-    if (code === "JJJ" || code === "jjj") {
-        var doy = ctx.doy || 1;
-        return code === "JJJ" ? pad3(doy) : String(doy);
-    }
-    if (code === "h") { return String(ctx.half); }
-    if (code === "q") { return String(ctx.quarter); }
-    return code;
-}
-
-function dash_fmt_tokenize_picture(picture) {
-    // _dash_fmt_tokenize_picture
-    var tokens = [];
-    var i = 0, n = picture.length;
-    while (i < n) {
-        if (picture.charAt(i) === "!" && i + 1 < n) {
-            tokens.push(["lit", picture.charAt(i + 1)]);
-            i += 2;
-            continue;
-        }
-        if (picture.charAt(i) === "+") {
-            tokens.push(["lit", ""]);
-            i += 1;
-            continue;
-        }
-        if (picture.charAt(i) === "_") {
-            tokens.push(["lit", " "]);
-            i += 1;
-            continue;
-        }
-        var matched = null;
-        for (var c = 0; c < _DASH_FMT_CODES.length; c++) {
-            var code = _DASH_FMT_CODES[c];
-            if (picture.substr(i, code.length) === code) {
-                matched = code;
-                break;
-            }
-        }
-        if (matched) {
-            tokens.push(["code", matched]);
-            i += matched.length;
-        } else {
-            tokens.push(["lit", picture.charAt(i)]);
-            i += 1;
-        }
-    }
-    return tokens;
-}
-
 function dash_fmt_picture_width(parsed) {
     // _dash_fmt_picture_width
     var tkind = parsed.tkind;
     var picture = parsed.picture || _DASH_FMT_DEFAULT_PICTURE[tkind] || "";
-    var width = 0;
-    var tokens = dash_fmt_tokenize_picture(picture);
-    for (var i = 0; i < tokens.length; i++) {
-        var kind_ = tokens[i][0], val_ = tokens[i][1];
-        if (kind_ === "code") {
-            width += _DASH_FMT_WIDTHS[val_] !== undefined
-                ? _DASH_FMT_WIDTHS[val_] : val_.length;
-        } else {
-            width += val_ ? 1 : 0;
-        }
-    }
-    return width;
+    return dash_r_picture_width(picture);
 }
 
 function dash_fmt_date(parsed, value) {
@@ -37541,21 +37652,7 @@ function dash_fmt_date(parsed, value) {
         var body = sign + text;
         return body.length >= w ? body : body.padStart(w, " ");
     }
-    var tokens = dash_fmt_tokenize_picture(picture);
-    var parts = [], width = 0;
-    for (var i = 0; i < tokens.length; i++) {
-        var kind_ = tokens[i][0], val_ = tokens[i][1];
-        if (kind_ === "code") {
-            parts.push(dash_fmt_render_code(val_, ctx));
-            width += _DASH_FMT_WIDTHS[val_] !== undefined
-                ? _DASH_FMT_WIDTHS[val_] : val_.length;
-        } else {
-            parts.push(val_);
-            width += val_ ? 1 : 0;
-        }
-    }
-    var text = parts.join("");
-    return parsed.left ? text.padEnd(width, " ") : text.padStart(width, " ");
+    return dash_r_date_text(picture, ctx, !!parsed.left);
 }
 
 function dash_unix_ms_to_unit(ms, unit) {
@@ -44322,23 +44419,238 @@ def _dash_stata_round(a, ndigits, half_even=True):
                        context=Context(prec=2400))
 
 
+# BEGIN one definition formats.text (the page's JavaScript is generated from this text by scripts/gen_twins.py; restricted form, see scripts/py2js.py)
+def _dash_r_group_thousands(digits):
+    """*digits* (an integer part, digits only, no sign) with a comma before
+    every third digit from the right: "1234567" is "1,234,567"."""
+    out = ""
+    n = len(digits)
+    for i in range(n):
+        if i > 0 and _dash_r_pmod(n - i, 3) == 0:
+            out += ","
+        out += digits[i]
+    return out
+
+
+def _dash_r_swap_decimal_comma(text):
+    """*text* with its periods and commas exchanged: the ``c`` suffix's
+    decimal comma under ``,`` and ``set dp comma``."""
+    out = ""
+    for i in range(len(text)):
+        c = text[i]
+        if c == ".":
+            out += ","
+        elif c == ",":
+            out += "."
+        else:
+            out += c
+    return out
+
+
+def _dash_r_sci_decimals(width, exp_digits, dec, sig_digits):
+    """The decimals an ``e`` text of *width* writes: what the width leaves
+    after the sign, the leading digit, the period and the exponent (7
+    columns with a two-digit exponent, 8 with three), at least one with a
+    two-digit exponent; with an explicit *dec* no more than that, and under
+    *sig_digits* (g's count of significant digits) a count below 2 is read
+    as 2 (WP-30 P1.5.7: %6.2e of 12345 is 1.2e+04)."""
+    base = width - 8
+    floor = 0
+    if exp_digits == 2:
+        base = width - 7
+        floor = 1
+    if dec == 0:
+        return max(base, floor)
+    cap = dec
+    if sig_digits is True:
+        cap = max(dec, 2) - 1
+    return max(min(cap, base), floor)
+
+
+def _dash_r_tokenize_picture(picture):
+    """A date picture as [kind, text] pairs: ["code", a code of
+    ``_DASH_FMT_CODES``] (the list holds the longer codes first) or
+    ["lit", text] -- ``!c`` is the character c, ``_`` a blank, ``+``
+    nothing, anything else itself."""
+    tokens = []
+    i = 0
+    n = len(picture)
+    while i < n:
+        c = picture[i]
+        if c == "!" and i + 1 < n:
+            tokens.append(["lit", picture[i + 1]])
+            i += 2
+            continue
+        if c == "+":
+            tokens.append(["lit", ""])
+            i += 1
+            continue
+        if c == "_":
+            tokens.append(["lit", " "])
+            i += 1
+            continue
+        matched = None
+        for code in _DASH_FMT_CODES:
+            if matched is None and picture.startswith(code, i):
+                matched = code
+        if matched is not None:
+            tokens.append(["code", matched])
+            i += len(matched)
+        else:
+            tokens.append(["lit", c])
+            i += 1
+    return tokens
+
+
+def _dash_r_picture_width(picture):
+    """The columns a date *picture* fills: each code its own width
+    (``_DASH_FMT_WIDTHS``), each literal one, ``+`` none."""
+    width = 0
+    for token in _dash_r_tokenize_picture(picture):
+        if token[0] == "code":
+            width += _DASH_FMT_WIDTHS[token[1]]
+        elif len(token[1]) > 0:
+            width += 1
+    return width
+
+
+def _dash_r_pad(n, width):
+    """The whole number *n* (not negative) as text, with zeros in front up
+    to *width* characters."""
+    text = _dash_r_itext(n)
+    while len(text) < width:
+        text = "0" + text
+    return text
+
+
+def _dash_r_render_code(code, ctx):
+    """The text of one picture *code* for the calendar *ctx*
+    (:func:`_dash_r_calendar`): CC and cc the century, YY and yy the year
+    in it, NN and nn the month, DD and dd the day, Month/Mon and
+    Dayname/Day/Da the names (lower case for a lower-case code; DAYNAME is
+    written as Dayname, measured in format_truth.json), WW and ww the week,
+    HH/hH the hour of 24 and hh/Hh of 12, MM, SS, .s .ss .sss the parts of
+    a second, am/AM/a.m./A.M., JJJ and jjj the day of the year, h the half
+    and q the quarter.  A code in capitals is padded with zeros."""
+    y = ctx["year"]
+    mo = ctx["month"]
+    if code == "CC":
+        return _dash_r_pad(_dash_r_pmod(_dash_r_fdiv(y, 100), 100), 2)
+    if code == "cc":
+        return _dash_r_itext(_dash_r_fdiv(y, 100))
+    if code == "YY":
+        return _dash_r_pad(_dash_r_pmod(y, 100), 2)
+    if code == "yy":
+        return _dash_r_itext(_dash_r_pmod(y, 100))
+    if code == "NN":
+        return _dash_r_pad(mo, 2)
+    if code == "nn":
+        return _dash_r_itext(mo)
+    if code == "DD":
+        return _dash_r_pad(ctx["day"], 2)
+    if code == "dd":
+        return _dash_r_itext(ctx["day"])
+    if code == "Month":
+        return _DASH_FMT_MONTHS[mo][0]
+    if code == "month":
+        return _DASH_FMT_MONTHS[mo][0].lower()
+    if code == "Mon":
+        return _DASH_FMT_MONTHS[mo][1]
+    if code == "mon":
+        return _DASH_FMT_MONTHS[mo][1].lower()
+    if code == "Dayname" or code == "DAYNAME":
+        return _DASH_FMT_DAYS[ctx["weekday"]][0]
+    if code == "Day":
+        return _DASH_FMT_DAYS[ctx["weekday"]][1]
+    if code == "day":
+        return _DASH_FMT_DAYS[ctx["weekday"]][1].lower()
+    if code == "Da":
+        return _DASH_FMT_DAYS[ctx["weekday"]][2]
+    if code == "da":
+        return _DASH_FMT_DAYS[ctx["weekday"]][2].lower()
+    if code == "WW" or code == "ww":
+        w = 0
+        if ctx["week"] is not None:
+            w = ctx["week"]
+        if code == "WW":
+            return _dash_r_pad(w, 2)
+        return _dash_r_itext(w)
+    if code == "HH" or code == "hh" or code == "Hh" or code == "hH":
+        h = ctx["hour"]
+        twelve = _dash_r_pmod(h, 12)
+        if twelve == 0:
+            twelve = 12
+        if code == "HH":
+            return _dash_r_pad(h, 2)
+        if code == "hH":
+            return _dash_r_itext(h)
+        if code == "hh":
+            return _dash_r_pad(twelve, 2)
+        return _dash_r_itext(twelve)
+    if code == "MM":
+        return _dash_r_pad(ctx["minute"], 2)
+    if code == "mm":
+        return _dash_r_itext(ctx["minute"])
+    if code == "SS":
+        return _dash_r_pad(ctx["second"], 2)
+    if code == "ss":
+        return _dash_r_itext(ctx["second"])
+    if code == ".s":
+        return "." + _dash_r_itext(_dash_r_fdiv(ctx["ms"], 100))
+    if code == ".ss":
+        return "." + _dash_r_pad(_dash_r_fdiv(ctx["ms"], 10), 2)
+    if code == ".sss":
+        return "." + _dash_r_pad(ctx["ms"], 3)
+    if code == "am" or code == "AM" or code == "a.m." or code == "A.M.":
+        pm = ctx["hour"] >= 12
+        if code == "am":
+            return "pm" if pm is True else "am"
+        if code == "AM":
+            return "PM" if pm is True else "AM"
+        if code == "a.m.":
+            return "p.m." if pm is True else "a.m."
+        return "P.M." if pm is True else "A.M."
+    if code == "JJJ" or code == "jjj":
+        doy = 1
+        if ctx["doy"] is not None:
+            if ctx["doy"] != 0:
+                doy = ctx["doy"]
+        if code == "JJJ":
+            return _dash_r_pad(doy, 3)
+        return _dash_r_itext(doy)
+    if code == "h":
+        return _dash_r_itext(ctx["half"])
+    if code == "q":
+        return _dash_r_itext(ctx["quarter"])
+    return code
+
+
+def _dash_r_date_text(picture, ctx, left):
+    """The calendar *ctx* written in *picture*, padded with blanks to the
+    picture's width: on the right when *left*, else on the left."""
+    text = ""
+    width = 0
+    for token in _dash_r_tokenize_picture(picture):
+        if token[0] == "code":
+            text += _dash_r_render_code(token[1], ctx)
+            width += _DASH_FMT_WIDTHS[token[1]]
+        else:
+            text += token[1]
+            if len(token[1]) > 0:
+                width += 1
+    pad = " " * (width - len(text))
+    if left is True:
+        return text + pad
+    return pad + text
+# END one definition formats.text
+
+
 def _dash_int_digit_count(a):
     """The digit count of ``floor(a)`` for ``a >= 1``, else ``0``
     (``a`` is a non-negative float; ``a == 0`` also gives ``0``)."""
     if a < 1:
         return 0
     return len(str(int(math.floor(a))))
-
-
-def _dash_group_thousands(digits):
-    """*digits* (a plain digit string, no sign) with ',' inserted every
-    three digits from the right."""
-    out = []
-    for i, c in enumerate(reversed(digits)):
-        if i and i % 3 == 0:
-            out.append(",")
-        out.append(c)
-    return "".join(reversed(out))
 
 
 def _dash_decimal_text(value, decimals):
@@ -44353,45 +44665,6 @@ def _dash_decimal_text(value, decimals):
         intpart, frac = s, ""
     frac = (frac + "0" * decimals)[:decimals]
     return intpart + ("." + frac if decimals else "")
-
-
-def _dash_swap_decimal_comma(text):
-    """Swap ``.`` and ``,`` in *text* in one pass (the European comma
-    decimal), never as two separate ``str.replace`` calls (which would
-    swap twice)."""
-    return text.translate(str.maketrans(".,", ",."))
-
-
-def _dash_sci_decimals(width, exp_digits, dec, sig_digits=False):
-    """How many mantissa decimals a scientific rendering gets at *width*,
-    given the exponent needs *exp_digits* characters (2 or 3) and the
-    format's own requested decimal count *dec* (0 means "Stata chooses").
-
-    Measured (report W; ``format_truth.json``): the baseline is
-    ``width - 7`` (two-digit exponent) or ``width - 8`` (three-digit), with
-    a floor of 1 (two-digit) or 0 (three-digit) so a very narrow width
-    never goes negative (``%1.0f`` of 1e7 is ``1.0e+07``, one decimal, not
-    minus five).  An explicit *dec* caps it further -- but ``e`` and ``g``
-    read *dec* differently: ``%9.3e``'s ``3`` is mantissa DECIMAL PLACES
-    (``sig_digits=False``, cap is ``dec`` itself: width 10 gives all
-    three, ``6.165e+03``), while ``%12,2gc``'s ``2`` is SIGNIFICANT
-    DIGITS, one of which is the mantissa's leading integer digit, so the
-    cap is ``dec - 1`` (``sig_digits=True``: 5.23e+10 becomes ``5,2e+10``,
-    one decimal, not two).
-
-    The floor holds with an explicit *dec* too, and ``g`` reads a digit
-    count below 2 as 2 (WP-30 P1.5.7; measured 03oct2026 over
-    ``format_truth.json``'s ``narrow_formats``): ``%6.2e`` of 12345 is
-    ``1.2e+04``, ``%3.1f`` of 1234567 is ``1.2e+06`` and ``%6.4g`` of
-    .0001 is ``1.0e-04`` -- one decimal at a width whose baseline is
-    below it, never the bare ``1.e+04``.
-    """
-    base = width - (7 if exp_digits == 2 else 8)
-    floor = 1 if exp_digits == 2 else 0
-    if dec == 0:
-        return max(base, floor)
-    cap = (max(dec, 2) - 1) if sig_digits else dec
-    return max(min(cap, base), floor)
 
 
 def _dash_fmt_number(parsed, value):
@@ -44409,7 +44682,7 @@ def _dash_fmt_number(parsed, value):
     if kind == "e":
         exp = math.floor(math.log10(a)) if a else 0
         exp_digits = 3 if abs(exp) >= 100 else 2
-        decimals = _dash_sci_decimals(width, exp_digits, dec)
+        decimals = _dash_r_sci_decimals(width, exp_digits, dec, False)
         text = _dash_sci_text(a, exp, decimals)
     elif kind == "f":
         text = _dash_f_text(a, dec, width, group, signlen)
@@ -44417,7 +44690,7 @@ def _dash_fmt_number(parsed, value):
         text = _dash_g_text(a, dec, width, group, signlen)
 
     if comma:
-        text = _dash_swap_decimal_comma(text)
+        text = _dash_r_swap_decimal_comma(text)
 
     body = sign + text
     # A scientific fallback pads to a floor of 8, not the (possibly much
@@ -44472,7 +44745,7 @@ def _dash_sci_text(a, exp, decimals, half_even=False):
 def _dash_f_sci_fallback(a, width, dec):
     """The scientific text an ``f``-kind value falls back to when even
     its plain digits do not fit *width*: the same width-driven decimals
-    rule as ``e``'s own (``_dash_sci_decimals`` with ``sig_digits=False``,
+    rule as ``e``'s own (``_dash_r_sci_decimals`` with *sig_digits* False,
     since ``f``'s *dec* is decimal PLACES, not significant digits) --
     measured: ``%1.0f`` of 123456789 is ``1.2e+08`` (dec 0, width-driven,
     one decimal); ``%12.2fc`` of 52313712223 is ``5.23e+10`` (dec 2, its
@@ -44481,7 +44754,7 @@ def _dash_f_sci_fallback(a, width, dec):
     ``%10.4f`` of -12345 is ``-1.235e+04``)."""
     exp = math.floor(math.log10(a))
     exp_digits = 3 if abs(exp) >= 100 else 2
-    decimals = _dash_sci_decimals(width, exp_digits, dec)
+    decimals = _dash_r_sci_decimals(width, exp_digits, dec, False)
     return _dash_sci_text(a, exp, decimals, half_even=False)
 
 
@@ -44497,7 +44770,7 @@ def _dash_f_text(a, dec, width, group, signlen=0):
     plain = _dash_decimal_text(r, dec)
     if group:
         intpart, _, frac = plain.partition(".")
-        grouped = _dash_group_thousands(intpart) + (("." + frac) if frac else "")
+        grouped = _dash_r_group_thousands(intpart) + (("." + frac) if frac else "")
         if len(grouped) + signlen <= width:
             return grouped
     # Measured: `%9.0fc' of -1234567.891 drops the commas rather than
@@ -44527,7 +44800,7 @@ def _dash_g_text_explicit(a, dec, width, group, signlen=0):
     p = max(dec, 2)
     pu = max(width, 4) - 2
 
-    sci_dec = _dash_sci_decimals(width, exp_digits, dec, sig_digits=True)
+    sci_dec = _dash_r_sci_decimals(width, exp_digits, dec, True)
     if a >= 1:
         n_int = exp + 1
         if n_int > pu:
@@ -44548,7 +44821,7 @@ def _dash_g_text_explicit(a, dec, width, group, signlen=0):
             # column (measured: %7.1gc of 12345 is 12345, %8.1gc of
             # -12345 is -12,345, %10.1gc of 1234567 is 1,234,567).
             intpart, _, frac = text.partition(".")
-            grouped = (_dash_group_thousands(intpart)
+            grouped = (_dash_r_group_thousands(intpart)
                        + (("." + frac) if frac else ""))
             if len(grouped) + signlen <= width:
                 text = grouped
@@ -44615,8 +44888,8 @@ def _dash_g_text(a, dec, width, group, signlen=0):
         if dec == 0:
             leading_zeros = -exp - 1
             sig_fixed = max(p_upper - leading_zeros, 0)
-            sci_sig = 1 + _dash_sci_decimals(
-                width, 3 if abs(exp) >= 100 else 2, 0)
+            sci_sig = 1 + _dash_r_sci_decimals(
+                width, 3 if abs(exp) >= 100 else 2, 0, False)
             use_sci = sig_fixed < sci_sig
         else:
             use_sci = exp < -4
@@ -44634,8 +44907,8 @@ def _dash_g_text(a, dec, width, group, signlen=0):
                     # int_digits digits and nothing more (measured:
                     # %3.0g of 3.14159 is 3.1e+00, not "3" -- one digit
                     # loses to scientific's two).
-                    sci_sig = 1 + _dash_sci_decimals(
-                        width, 3 if abs(exp) >= 100 else 2, 0)
+                    sci_sig = 1 + _dash_r_sci_decimals(
+                        width, 3 if abs(exp) >= 100 else 2, 0, False)
                     use_sci = int_digits < sci_sig
         else:
             decimals = p_upper if dec == 0 else dec + (-exp - 1)
@@ -44679,7 +44952,7 @@ def _dash_g_text(a, dec, width, group, signlen=0):
                     r2 = _dash_stata_round(a, decimals_c, half_even=False)
                     text2 = _dash_decimal_text(r2, decimals_c)
                     intpart2, _, frac2 = text2.partition(".")
-                    grouped = (_dash_group_thousands(intpart2)
+                    grouped = (_dash_r_group_thousands(intpart2)
                                + (("." + frac2) if frac2 else ""))
                     if len(grouped) + signlen <= width:
                         text = grouped
@@ -44691,7 +44964,7 @@ def _dash_g_text(a, dec, width, group, signlen=0):
                 text = text[1:]
     if use_sci:
         exp_digits = 3 if abs(exp) >= 100 else 2
-        decimals = _dash_sci_decimals(width, exp_digits, dec, sig_digits=True)
+        decimals = _dash_r_sci_decimals(width, exp_digits, dec, True)
         text = _dash_sci_text(a, exp, decimals)
     return text
 
@@ -44797,6 +45070,12 @@ def _dash_r_div(a, b):
         if a != a or a == 0:
             return math.nan
         return math.copysign(math.inf, a) * math.copysign(1.0, b)
+
+
+def _dash_r_itext(n):
+    """A whole number below 2**53 in size as text, for the one-definition
+    rules: 12 is "12" in both languages (the page writes String(n))."""
+    return str(int(n))
 
 
 def _dash_r_fdiv(a, b):
@@ -44961,124 +45240,6 @@ def _dash_fmt_calendar(value, tkind):
     return _dash_r_calendar(v, tkind)
 
 
-def _dash_fmt_render_code(code, ctx):
-    """One picture code's text, from a calendar context dict (padding is
-    the caller's job, via _DASH_FMT_WIDTHS)."""
-    y, mo, d = ctx["year"], ctx["month"], ctx["day"]
-    if code == "CC":
-        return f"{(y // 100) % 100:02d}"
-    if code == "cc":
-        return str(y // 100)
-    if code == "YY":
-        return f"{y % 100:02d}"
-    if code == "yy":
-        return str(y % 100)
-    if code == "NN":
-        return f"{mo:02d}"
-    if code == "nn":
-        return str(mo)
-    if code == "DD":
-        return f"{d:02d}"
-    if code == "dd":
-        return str(d)
-    if code in ("Month", "month"):
-        name = _DASH_FMT_MONTHS[mo][0]
-        return name if code == "Month" else name.lower()
-    if code in ("Mon", "mon"):
-        name = _DASH_FMT_MONTHS[mo][1]
-        return name if code == "Mon" else name.lower()
-    if code in ("Dayname", "DAYNAME"):
-        # Measured (format_truth.json, %tdDAYNAME): both spell the full
-        # weekday name the SAME way, title case -- "DAYNAME" is not
-        # upper-cased, despite its own spelling.
-        return _DASH_FMT_DAYS[ctx["weekday"]][0]
-    if code in ("Day", "day"):
-        name = _DASH_FMT_DAYS[ctx["weekday"]][1]
-        return name if code == "Day" else name.lower()
-    if code in ("Da", "da"):
-        name = _DASH_FMT_DAYS[ctx["weekday"]][2]
-        return name if code == "Da" else name.lower()
-    if code in ("WW", "ww"):
-        w = ctx["week"] if ctx["week"] is not None else 0
-        return f"{w:02d}" if code == "WW" else str(w)
-    if code in ("HH", "hh", "Hh", "hH"):
-        h = ctx["hour"]
-        twelve = h % 12
-        twelve = 12 if twelve == 0 else twelve
-        if code == "HH":
-            return f"{h:02d}"
-        if code == "hH":
-            return str(h)
-        if code == "hh":
-            return f"{twelve:02d}"
-        return str(twelve)   # "Hh"
-    if code == "MM":
-        return f"{ctx['minute']:02d}"
-    if code == "mm":
-        return str(ctx["minute"])
-    if code == "SS":
-        return f"{ctx['second']:02d}"
-    if code == "ss":
-        return str(ctx["second"])
-    if code == ".s":
-        return "." + str(ctx["ms"] // 100)
-    if code == ".ss":
-        return f".{ctx['ms'] // 10:02d}"
-    if code == ".sss":
-        return f".{ctx['ms']:03d}"
-    if code in ("am", "AM", "a.m.", "A.M."):
-        pm = ctx["hour"] >= 12
-        if code == "am":
-            return "pm" if pm else "am"
-        if code == "AM":
-            return "PM" if pm else "AM"
-        if code == "a.m.":
-            return "p.m." if pm else "a.m."
-        return "P.M." if pm else "A.M."
-    if code in ("JJJ", "jjj"):
-        doy = ctx["doy"] or 1
-        return f"{doy:03d}" if code == "JJJ" else str(doy)
-    if code == "h":
-        return str(ctx["half"])
-    if code == "q":
-        return str(ctx["quarter"])
-    return code
-
-
-def _dash_fmt_tokenize_picture(picture):
-    """*picture* split into a list of tokens: a recognised code name, or a
-    one-character literal (``!x`` -> the literal ``x``, ``+`` -> nothing,
-    ``_`` -> a space (TR-04.3's own list: "_ a space"), any other
-    unrecognised character -> itself)."""
-    tokens = []
-    i, n = 0, len(picture)
-    while i < n:
-        if picture[i] == "!" and i + 1 < n:
-            tokens.append(("lit", picture[i + 1]))
-            i += 2
-            continue
-        if picture[i] == "+":
-            tokens.append(("lit", ""))
-            i += 1
-            continue
-        if picture[i] == "_":
-            tokens.append(("lit", " "))
-            i += 1
-            continue
-        matched = None
-        for code in _DASH_FMT_CODES:
-            if picture.startswith(code, i):
-                matched = code
-                break
-        if matched:
-            tokens.append(("code", matched))
-            i += len(matched)
-        else:
-            tokens.append(("lit", picture[i]))
-            i += 1
-    return tokens
-
-
 #: Stata's missing threshold: a double at or past 2**1023 (its largest
 #: non-missing value is just below) is a missing value (measured, S12).
 _DASH_FMT_MISSING_AT = 2.0 ** 1023
@@ -45123,17 +45284,7 @@ def _dash_fmt_date(parsed, value):
         text = _dash_g_text(abs(v), 0, gw, False, len(sign))
         body = sign + text
         return body.rjust(w)
-    tokens = _dash_fmt_tokenize_picture(picture)
-    parts, width = [], 0
-    for kind_, val_ in tokens:
-        if kind_ == "code":
-            parts.append(_dash_fmt_render_code(val_, ctx))
-            width += _DASH_FMT_WIDTHS.get(val_, len(val_))
-        else:
-            parts.append(val_)
-            width += 1 if val_ else 0
-    text = "".join(parts)
-    return text.ljust(width) if parsed["left"] else text.rjust(width)
+    return _dash_r_date_text(picture, ctx, bool(parsed["left"]))
 
 
 def _dash_fmt_picture_width(parsed):
@@ -45143,11 +45294,7 @@ def _dash_fmt_picture_width(parsed):
     without a real calendar context."""
     tkind = parsed.get("tkind")
     picture = parsed.get("picture") or _DASH_FMT_DEFAULT_PICTURE.get(tkind, "")
-    width = 0
-    for kind_, val_ in _dash_fmt_tokenize_picture(picture):
-        width += (_DASH_FMT_WIDTHS.get(val_, len(val_)) if kind_ == "code"
-                   else (1 if val_ else 0))
-    return width
+    return _dash_r_picture_width(picture)
 
 
 def _dash_stata_value_of(column_value, date_kind):
@@ -89225,19 +89372,22 @@ class ServerAppBuilder:
                          # The Stata display-format writer (WP-28 S04).
                          "_dash_fmt_parse", "_dash_fmt_kind",
                          "_dash_fmt_refusal", "_dash_stata_round",
-                         "_dash_int_digit_count", "_dash_group_thousands",
-                         "_dash_decimal_text", "_dash_swap_decimal_comma",
-                         "_dash_sci_decimals", "_dash_fmt_number",
+                         "_dash_int_digit_count",
+                         "_dash_decimal_text", "_dash_fmt_number",
                          "_dash_sci_text", "_dash_f_sci_fallback",
                          "_dash_f_text", "_dash_g_text", "_dash_float32_text",
                          "_dash_r_div", "_dash_r_fdiv", "_dash_r_pmod",
+                         "_dash_r_itext", "_dash_r_group_thousands",
+                         "_dash_r_swap_decimal_comma", "_dash_r_sci_decimals",
+                         "_dash_r_tokenize_picture", "_dash_r_picture_width",
+                         "_dash_r_pad", "_dash_r_render_code",
+                         "_dash_r_date_text",
                          "_dash_r_pctl", "_dash_r_cvar_cuts", "_dash_r_cvar_bin",
                          "_dash_r_even_gap", "_dash_r_minor_between",
                          "_dash_r_key_centres",
                          "_dash_r_ymd", "_dash_r_first_weekday",
                          "_dash_r_calendar",
-                         "_dash_fmt_calendar", "_dash_fmt_render_code",
-                         "_dash_fmt_tokenize_picture", "_dash_fmt_date",
+                         "_dash_fmt_calendar", "_dash_fmt_date",
                          "_dash_fmt_picture_width", "_dash_stata_value_of",
                          "_dash_fmt", "_dash_bcal_td", "_dash_fmt_writes_number",
                          "_dash_fmt_text", "_dash_fmt_dump_writes",

@@ -24922,67 +24922,6 @@ false,
 }
 ]
 },
-"dash_fmt_group_thousands": {
-"blocks": [
-"_DASH_CSV_SAVED_JS",
-"_DASH_CSV_SERVED_JS",
-"_FILTER_JS"
-],
-"kind": "vectors",
-"params": [
-"digits"
-],
-"vectors": [
-{
-"args": [
-"3000000000000000000000"
-],
-"ret": "3,000,000,000,000,000,000,000"
-},
-{
-"args": [
-"20"
-],
-"ret": "20"
-},
-{
-"args": [
-"14"
-],
-"ret": "14"
-},
-{
-"args": [
-"16"
-],
-"ret": "16"
-},
-{
-"args": [
-"18"
-],
-"ret": "18"
-},
-{
-"args": [
-"123456789012"
-],
-"ret": "123,456,789,012"
-},
-{
-"args": [
-"3800"
-],
-"ret": "3,800"
-},
-{
-"args": [
-"2"
-],
-"ret": "2"
-}
-]
-},
 "dash_fmt_int_digit_count": {
 "blocks": [
 "_DASH_CSV_SAVED_JS",
@@ -25823,9 +25762,371 @@ false
 "_DASH_CSV_SERVED_JS",
 "_FILTER_JS"
 ],
-"kind": "uncalled",
+"kind": "vectors",
 "params": [
 "parsed"
+],
+"vectors": [
+{
+"args": [
+{
+"$o": [
+[
+"kind",
+"t"
+],
+[
+"width",
+null
+],
+[
+"dec",
+null
+],
+[
+"left",
+false
+],
+[
+"zero",
+false
+],
+[
+"group",
+false
+],
+[
+"comma_dec",
+false
+],
+[
+"tkind",
+"q"
+],
+[
+"picture",
+""
+]
+]
+}
+],
+"ret": 6
+},
+{
+"args": [
+{
+"$o": [
+[
+"kind",
+"t"
+],
+[
+"width",
+null
+],
+[
+"dec",
+null
+],
+[
+"left",
+false
+],
+[
+"zero",
+false
+],
+[
+"group",
+false
+],
+[
+"comma_dec",
+false
+],
+[
+"tkind",
+"m"
+],
+[
+"picture",
+""
+]
+]
+}
+],
+"ret": 7
+},
+{
+"args": [
+{
+"$o": [
+[
+"kind",
+"t"
+],
+[
+"width",
+null
+],
+[
+"dec",
+null
+],
+[
+"left",
+false
+],
+[
+"zero",
+false
+],
+[
+"group",
+false
+],
+[
+"comma_dec",
+false
+],
+[
+"tkind",
+"C"
+],
+[
+"picture",
+""
+]
+]
+}
+],
+"ret": 18
+},
+{
+"args": [
+{
+"$o": [
+[
+"kind",
+"t"
+],
+[
+"width",
+null
+],
+[
+"dec",
+null
+],
+[
+"left",
+false
+],
+[
+"zero",
+false
+],
+[
+"group",
+false
+],
+[
+"comma_dec",
+false
+],
+[
+"tkind",
+"d"
+],
+[
+"picture",
+""
+]
+]
+}
+],
+"ret": 9
+},
+{
+"args": [
+{
+"$o": [
+[
+"kind",
+"t"
+],
+[
+"width",
+null
+],
+[
+"dec",
+null
+],
+[
+"left",
+false
+],
+[
+"zero",
+false
+],
+[
+"group",
+false
+],
+[
+"comma_dec",
+false
+],
+[
+"tkind",
+"w"
+],
+[
+"picture",
+""
+]
+]
+}
+],
+"ret": 7
+},
+{
+"args": [
+{
+"$o": [
+[
+"kind",
+"t"
+],
+[
+"width",
+null
+],
+[
+"dec",
+null
+],
+[
+"left",
+true
+],
+[
+"zero",
+false
+],
+[
+"group",
+false
+],
+[
+"comma_dec",
+false
+],
+[
+"tkind",
+"d"
+],
+[
+"picture",
+""
+]
+]
+}
+],
+"ret": 9
+},
+{
+"args": [
+{
+"$o": [
+[
+"kind",
+"t"
+],
+[
+"width",
+null
+],
+[
+"dec",
+null
+],
+[
+"left",
+false
+],
+[
+"zero",
+false
+],
+[
+"group",
+false
+],
+[
+"comma_dec",
+false
+],
+[
+"tkind",
+"c"
+],
+[
+"picture",
+"Hh:MM_am"
+]
+]
+}
+],
+"ret": 8
+},
+{
+"args": [
+{
+"$o": [
+[
+"kind",
+"t"
+],
+[
+"width",
+null
+],
+[
+"dec",
+null
+],
+[
+"left",
+false
+],
+[
+"zero",
+false
+],
+[
+"group",
+false
+],
+[
+"comma_dec",
+false
+],
+[
+"tkind",
+"c"
+],
+[
+"picture",
+""
+]
+]
+}
+],
+"ret": 18
+}
 ]
 },
 "dash_fmt_refusal": {
@@ -25886,484 +26187,6 @@ false
 "%tcHh:MM_am"
 ],
 "ret": null
-}
-]
-},
-"dash_fmt_render_code": {
-"blocks": [
-"_DASH_CSV_SAVED_JS",
-"_DASH_CSV_SERVED_JS",
-"_FILTER_JS"
-],
-"kind": "vectors",
-"params": [
-"code",
-"ctx"
-],
-"vectors": [
-{
-"args": [
-"YY",
-{
-"$o": [
-[
-"year",
-2002
-],
-[
-"month",
-3
-],
-[
-"day",
-1
-],
-[
-"hour",
-0
-],
-[
-"minute",
-0
-],
-[
-"second",
-0
-],
-[
-"ms",
-0
-],
-[
-"weekday",
-4
-],
-[
-"doy",
-60
-],
-[
-"quarter",
-1
-],
-[
-"half",
-1
-],
-[
-"week",
-17
-]
-]
-}
-],
-"ret": "02"
-},
-{
-"args": [
-"CC",
-{
-"$o": [
-[
-"year",
-2020
-],
-[
-"month",
-3
-],
-[
-"day",
-26
-],
-[
-"hour",
-0
-],
-[
-"minute",
-0
-],
-[
-"second",
-0
-],
-[
-"ms",
-0
-],
-[
-"weekday",
-3
-],
-[
-"doy",
-86
-],
-[
-"quarter",
-1
-],
-[
-"half",
-1
-],
-[
-"week",
-23
-]
-]
-}
-],
-"ret": "20"
-},
-{
-"args": [
-"CC",
-{
-"$o": [
-[
-"year",
-2002
-],
-[
-"month",
-1
-],
-[
-"day",
-1
-],
-[
-"hour",
-0
-],
-[
-"minute",
-0
-],
-[
-"second",
-0
-],
-[
-"ms",
-0
-],
-[
-"weekday",
-1
-],
-[
-"doy",
-1
-],
-[
-"quarter",
-1
-],
-[
-"half",
-1
-],
-[
-"week",
-8
-]
-]
-}
-],
-"ret": "20"
-},
-{
-"args": [
-"SS",
-{
-"$o": [
-[
-"year",
-2001
-],
-[
-"month",
-12
-],
-[
-"day",
-31
-],
-[
-"hour",
-12
-],
-[
-"minute",
-1
-],
-[
-"second",
-1
-],
-[
-"ms",
-500
-],
-[
-"weekday",
-0
-],
-[
-"doy",
-365
-],
-[
-"quarter",
-4
-],
-[
-"half",
-2
-],
-[
-"week",
-null
-]
-]
-}
-],
-"ret": "01"
-},
-{
-"args": [
-"CC",
-{
-"$o": [
-[
-"year",
-2024
-],
-[
-"month",
-1
-],
-[
-"day",
-1
-],
-[
-"hour",
-0
-],
-[
-"minute",
-0
-],
-[
-"second",
-0
-],
-[
-"ms",
-0
-],
-[
-"weekday",
-0
-],
-[
-"doy",
-1
-],
-[
-"quarter",
-1
-],
-[
-"half",
-1
-],
-[
-"week",
-null
-]
-]
-}
-],
-"ret": "20"
-},
-{
-"args": [
-"Hh",
-{
-"$o": [
-[
-"year",
-2001
-],
-[
-"month",
-12
-],
-[
-"day",
-31
-],
-[
-"hour",
-0
-],
-[
-"minute",
-0
-],
-[
-"second",
-0
-],
-[
-"ms",
-0
-],
-[
-"weekday",
-0
-],
-[
-"doy",
-365
-],
-[
-"quarter",
-4
-],
-[
-"half",
-2
-],
-[
-"week",
-null
-]
-]
-}
-],
-"ret": "12"
-},
-{
-"args": [
-"YY",
-{
-"$o": [
-[
-"year",
-2019
-],
-[
-"month",
-7
-],
-[
-"day",
-1
-],
-[
-"hour",
-0
-],
-[
-"minute",
-0
-],
-[
-"second",
-0
-],
-[
-"ms",
-0
-],
-[
-"weekday",
-0
-],
-[
-"doy",
-null
-],
-[
-"quarter",
-3
-],
-[
-"half",
-2
-],
-[
-"week",
-null
-]
-]
-}
-],
-"ret": "19"
-},
-{
-"args": [
-"ww",
-{
-"$o": [
-[
-"year",
-1958
-],
-[
-"month",
-1
-],
-[
-"day",
-31
-],
-[
-"hour",
-0
-],
-[
-"minute",
-0
-],
-[
-"second",
-0
-],
-[
-"ms",
-0
-],
-[
-"weekday",
-4
-],
-[
-"doy",
-31
-],
-[
-"quarter",
-1
-],
-[
-"half",
-1
-],
-[
-"week",
-5
-]
-]
-}
-],
-"ret": "5"
 }
 ]
 },
@@ -26619,94 +26442,6 @@ false
 ]
 ]
 }
-}
-]
-},
-"dash_fmt_sci_decimals": {
-"blocks": [
-"_DASH_CSV_SAVED_JS",
-"_DASH_CSV_SERVED_JS",
-"_FILTER_JS"
-],
-"kind": "vectors",
-"params": [
-"width",
-"expDigits",
-"dec",
-"sigDigits"
-],
-"vectors": [
-{
-"args": [
-10,
-2,
-3,
-false
-],
-"ret": 3
-},
-{
-"args": [
-9,
-2,
-0,
-true
-],
-"ret": 2
-},
-{
-"args": [
-3,
-2,
-0,
-true
-],
-"ret": 1
-},
-{
-"args": [
-8,
-2,
-1,
-false
-],
-"ret": 1
-},
-{
-"args": [
-10,
-2,
-0,
-true
-],
-"ret": 3
-},
-{
-"args": [
-9,
-2,
-2,
-false
-],
-"ret": 2
-},
-{
-"args": [
-12,
-2,
-0,
-true
-],
-"ret": 5
-},
-{
-"args": [
-9,
-2,
-0,
-false
-],
-"ret": 2
 }
 ]
 },
@@ -27044,67 +26779,6 @@ false
 }
 ]
 },
-"dash_fmt_swap_decimal_comma": {
-"blocks": [
-"_DASH_CSV_SAVED_JS",
-"_DASH_CSV_SERVED_JS",
-"_FILTER_JS"
-],
-"kind": "vectors",
-"params": [
-"text"
-],
-"vectors": [
-{
-"args": [
-"0.50"
-],
-"ret": "0,50"
-},
-{
-"args": [
-"1.68e+07"
-],
-"ret": "1,68e+07"
-},
-{
-"args": [
-".1"
-],
-"ret": ",1"
-},
-{
-"args": [
-"0.30"
-],
-"ret": "0,30"
-},
-{
-"args": [
-"1.00e+15"
-],
-"ret": "1,00e+15"
-},
-{
-"args": [
-"1.00"
-],
-"ret": "1,00"
-},
-{
-"args": [
-"3.00e+21"
-],
-"ret": "3,00e+21"
-},
-{
-"args": [
-"0.00"
-],
-"ret": "0,00"
-}
-]
-},
 "dash_fmt_text": {
 "blocks": [
 "_DASH_CSV_SAVED_JS",
@@ -27199,291 +26873,6 @@ null,
 null
 ],
 "ret": "4.8"
-}
-]
-},
-"dash_fmt_tokenize_picture": {
-"blocks": [
-"_DASH_CSV_SAVED_JS",
-"_DASH_CSV_SERVED_JS",
-"_FILTER_JS"
-],
-"kind": "vectors",
-"params": [
-"picture"
-],
-"vectors": [
-{
-"args": [
-"CCYY-NN-DD!THH:MM:SS.sss"
-],
-"ret": [
-[
-"code",
-"CC"
-],
-[
-"code",
-"YY"
-],
-[
-"lit",
-"-"
-],
-[
-"code",
-"NN"
-],
-[
-"lit",
-"-"
-],
-[
-"code",
-"DD"
-],
-[
-"lit",
-"T"
-],
-[
-"code",
-"HH"
-],
-[
-"lit",
-":"
-],
-[
-"code",
-"MM"
-],
-[
-"lit",
-":"
-],
-[
-"code",
-"SS"
-],
-[
-"code",
-".sss"
-]
-]
-},
-{
-"args": [
-"NN/DD/YY"
-],
-"ret": [
-[
-"code",
-"NN"
-],
-[
-"lit",
-"/"
-],
-[
-"code",
-"DD"
-],
-[
-"lit",
-"/"
-],
-[
-"code",
-"YY"
-]
-]
-},
-{
-"args": [
-"CCYY!www"
-],
-"ret": [
-[
-"code",
-"CC"
-],
-[
-"code",
-"YY"
-],
-[
-"lit",
-"w"
-],
-[
-"code",
-"ww"
-]
-]
-},
-{
-"args": [
-"Hh:MM_am"
-],
-"ret": [
-[
-"code",
-"Hh"
-],
-[
-"lit",
-":"
-],
-[
-"code",
-"MM"
-],
-[
-"lit",
-" "
-],
-[
-"code",
-"am"
-]
-]
-},
-{
-"args": [
-"CCYY!qq"
-],
-"ret": [
-[
-"code",
-"CC"
-],
-[
-"code",
-"YY"
-],
-[
-"lit",
-"q"
-],
-[
-"code",
-"q"
-]
-]
-},
-{
-"args": [
-"DDmonCCYY_hh:MM:SS.s_AM_a.m._A.M."
-],
-"ret": [
-[
-"code",
-"DD"
-],
-[
-"code",
-"mon"
-],
-[
-"code",
-"CC"
-],
-[
-"code",
-"YY"
-],
-[
-"lit",
-" "
-],
-[
-"code",
-"hh"
-],
-[
-"lit",
-":"
-],
-[
-"code",
-"MM"
-],
-[
-"lit",
-":"
-],
-[
-"code",
-"SS"
-],
-[
-"code",
-".s"
-],
-[
-"lit",
-" "
-],
-[
-"code",
-"AM"
-],
-[
-"lit",
-" "
-],
-[
-"code",
-"a.m."
-],
-[
-"lit",
-" "
-],
-[
-"code",
-"A.M."
-]
-]
-},
-{
-"args": [
-"Month_CCYY"
-],
-"ret": [
-[
-"code",
-"Month"
-],
-[
-"lit",
-" "
-],
-[
-"code",
-"CC"
-],
-[
-"code",
-"YY"
-]
-]
-},
-{
-"args": [
-"CCYY"
-],
-"ret": [
-[
-"code",
-"CC"
-],
-[
-"code",
-"YY"
-]
-]
 }
 ]
 },
@@ -40484,6 +39873,493 @@ false
 }
 ]
 },
+"dash_r_date_text": {
+"blocks": [
+"_DASH_CSV_SAVED_JS",
+"_DASH_CSV_SERVED_JS",
+"_FILTER_JS"
+],
+"kind": "vectors",
+"params": [
+"picture",
+"ctx",
+"left"
+],
+"vectors": [
+{
+"args": [
+"DDmonCCYY",
+{
+"$o": [
+[
+"year",
+2002
+],
+[
+"month",
+1
+],
+[
+"day",
+1
+],
+[
+"hour",
+0
+],
+[
+"minute",
+0
+],
+[
+"second",
+0
+],
+[
+"ms",
+0
+],
+[
+"weekday",
+1
+],
+[
+"doy",
+1
+],
+[
+"quarter",
+1
+],
+[
+"half",
+1
+],
+[
+"week",
+8
+]
+]
+},
+false
+],
+"ret": "01jan2002"
+},
+{
+"args": [
+"DDmonCCYY_hh:MM:SS.s_AM_a.m._A.M.",
+{
+"$o": [
+[
+"year",
+2001
+],
+[
+"month",
+12
+],
+[
+"day",
+31
+],
+[
+"hour",
+12
+],
+[
+"minute",
+1
+],
+[
+"second",
+1
+],
+[
+"ms",
+500
+],
+[
+"weekday",
+0
+],
+[
+"doy",
+365
+],
+[
+"quarter",
+4
+],
+[
+"half",
+2
+],
+[
+"week",
+null
+]
+]
+},
+false
+],
+"ret": "31dec2001 12:01:01.5 PM p.m. P.M."
+},
+{
+"args": [
+"CCYY",
+{
+"$o": [
+[
+"year",
+2024
+],
+[
+"month",
+1
+],
+[
+"day",
+1
+],
+[
+"hour",
+0
+],
+[
+"minute",
+0
+],
+[
+"second",
+0
+],
+[
+"ms",
+0
+],
+[
+"weekday",
+0
+],
+[
+"doy",
+1
+],
+[
+"quarter",
+1
+],
+[
+"half",
+1
+],
+[
+"week",
+null
+]
+]
+},
+false
+],
+"ret": "2024"
+},
+{
+"args": [
+"CCYY!qq",
+{
+"$o": [
+[
+"year",
+1960
+],
+[
+"month",
+1
+],
+[
+"day",
+1
+],
+[
+"hour",
+0
+],
+[
+"minute",
+0
+],
+[
+"second",
+0
+],
+[
+"ms",
+0
+],
+[
+"weekday",
+4
+],
+[
+"doy",
+null
+],
+[
+"quarter",
+1
+],
+[
+"half",
+1
+],
+[
+"week",
+null
+]
+]
+},
+false
+],
+"ret": "1960q1"
+},
+{
+"args": [
+"Month_CCYY",
+{
+"$o": [
+[
+"year",
+2002
+],
+[
+"month",
+1
+],
+[
+"day",
+1
+],
+[
+"hour",
+0
+],
+[
+"minute",
+0
+],
+[
+"second",
+0
+],
+[
+"ms",
+0
+],
+[
+"weekday",
+1
+],
+[
+"doy",
+null
+],
+[
+"quarter",
+1
+],
+[
+"half",
+1
+],
+[
+"week",
+null
+]
+]
+},
+false
+],
+"ret": "  January 2002"
+},
+{
+"args": [
+"DDmonCCYY",
+{
+"$o": [
+[
+"year",
+2020
+],
+[
+"month",
+1
+],
+[
+"day",
+1
+],
+[
+"hour",
+0
+],
+[
+"minute",
+0
+],
+[
+"second",
+0
+],
+[
+"ms",
+0
+],
+[
+"weekday",
+2
+],
+[
+"doy",
+1
+],
+[
+"quarter",
+1
+],
+[
+"half",
+1
+],
+[
+"week",
+11
+]
+]
+},
+false
+],
+"ret": "01jan2020"
+},
+{
+"args": [
+"Dayname,_Month_dd,_CCYY",
+{
+"$o": [
+[
+"year",
+2002
+],
+[
+"month",
+1
+],
+[
+"day",
+2
+],
+[
+"hour",
+0
+],
+[
+"minute",
+0
+],
+[
+"second",
+0
+],
+[
+"ms",
+0
+],
+[
+"weekday",
+2
+],
+[
+"doy",
+2
+],
+[
+"quarter",
+1
+],
+[
+"half",
+1
+],
+[
+"week",
+8
+]
+]
+},
+false
+],
+"ret": "   Wednesday, January 2, 2002"
+},
+{
+"args": [
+"DDmonCCYY",
+{
+"$o": [
+[
+"year",
+1960
+],
+[
+"month",
+1
+],
+[
+"day",
+1
+],
+[
+"hour",
+0
+],
+[
+"minute",
+0
+],
+[
+"second",
+0
+],
+[
+"ms",
+0
+],
+[
+"weekday",
+4
+],
+[
+"doy",
+1
+],
+[
+"quarter",
+1
+],
+[
+"half",
+1
+],
+[
+"week",
+1
+]
+]
+},
+false
+],
+"ret": "01jan1960"
+}
+]
+},
 "dash_r_days_from_civil": {
 "blocks": [
 "_FILTER_JS"
@@ -40726,6 +40602,67 @@ false
 1
 ],
 "ret": 4
+}
+]
+},
+"dash_r_group_thousands": {
+"blocks": [
+"_DASH_CSV_SAVED_JS",
+"_DASH_CSV_SERVED_JS",
+"_FILTER_JS"
+],
+"kind": "vectors",
+"params": [
+"digits"
+],
+"vectors": [
+{
+"args": [
+"3000000000000000000000"
+],
+"ret": "3,000,000,000,000,000,000,000"
+},
+{
+"args": [
+"20"
+],
+"ret": "20"
+},
+{
+"args": [
+"14"
+],
+"ret": "14"
+},
+{
+"args": [
+"16"
+],
+"ret": "16"
+},
+{
+"args": [
+"18"
+],
+"ret": "18"
+},
+{
+"args": [
+"123456789012"
+],
+"ret": "123,456,789,012"
+},
+{
+"args": [
+"3800"
+],
+"ret": "3,800"
+},
+{
+"args": [
+"2"
+],
+"ret": "2"
 }
 ]
 },
@@ -40987,6 +40924,76 @@ false
 }
 ]
 },
+"dash_r_pad": {
+"blocks": [
+"_DASH_CSV_SAVED_JS",
+"_DASH_CSV_SERVED_JS",
+"_FILTER_JS"
+],
+"kind": "vectors",
+"params": [
+"n",
+"width"
+],
+"vectors": [
+{
+"args": [
+26,
+2
+],
+"ret": "26"
+},
+{
+"args": [
+2,
+2
+],
+"ret": "02"
+},
+{
+"args": [
+12,
+2
+],
+"ret": "12"
+},
+{
+"args": [
+1,
+3
+],
+"ret": "001"
+},
+{
+"args": [
+0,
+2
+],
+"ret": "00"
+},
+{
+"args": [
+46,
+2
+],
+"ret": "46"
+},
+{
+"args": [
+28,
+2
+],
+"ret": "28"
+},
+{
+"args": [
+13,
+2
+],
+"ret": "13"
+}
+]
+},
 "dash_r_pctl": {
 "blocks": [
 "_FILTER_JS"
@@ -41073,6 +41080,67 @@ false
 }
 ]
 },
+"dash_r_picture_width": {
+"blocks": [
+"_DASH_CSV_SAVED_JS",
+"_DASH_CSV_SERVED_JS",
+"_FILTER_JS"
+],
+"kind": "vectors",
+"params": [
+"picture"
+],
+"vectors": [
+{
+"args": [
+"CCYY-NN-DD!THH:MM:SS.sss"
+],
+"ret": 23
+},
+{
+"args": [
+"NN/DD/YY"
+],
+"ret": 8
+},
+{
+"args": [
+"CCYY!www"
+],
+"ret": 7
+},
+{
+"args": [
+"Hh:MM_am"
+],
+"ret": 8
+},
+{
+"args": [
+"CCYY!qq"
+],
+"ret": 6
+},
+{
+"args": [
+"DDmonCCYY_hh:MM:SS.s_AM_a.m._A.M."
+],
+"ret": 33
+},
+{
+"args": [
+""
+],
+"ret": 0
+},
+{
+"args": [
+"Month_CCYY"
+],
+"ret": 14
+}
+]
+},
 "dash_r_pmod": {
 "blocks": [
 "_DASH_CSV_SAVED_JS",
@@ -41143,6 +41211,484 @@ false
 }
 ]
 },
+"dash_r_render_code": {
+"blocks": [
+"_DASH_CSV_SAVED_JS",
+"_DASH_CSV_SERVED_JS",
+"_FILTER_JS"
+],
+"kind": "vectors",
+"params": [
+"code",
+"ctx"
+],
+"vectors": [
+{
+"args": [
+"YY",
+{
+"$o": [
+[
+"year",
+2002
+],
+[
+"month",
+3
+],
+[
+"day",
+1
+],
+[
+"hour",
+0
+],
+[
+"minute",
+0
+],
+[
+"second",
+0
+],
+[
+"ms",
+0
+],
+[
+"weekday",
+4
+],
+[
+"doy",
+60
+],
+[
+"quarter",
+1
+],
+[
+"half",
+1
+],
+[
+"week",
+17
+]
+]
+}
+],
+"ret": "02"
+},
+{
+"args": [
+"CC",
+{
+"$o": [
+[
+"year",
+2020
+],
+[
+"month",
+3
+],
+[
+"day",
+26
+],
+[
+"hour",
+0
+],
+[
+"minute",
+0
+],
+[
+"second",
+0
+],
+[
+"ms",
+0
+],
+[
+"weekday",
+3
+],
+[
+"doy",
+86
+],
+[
+"quarter",
+1
+],
+[
+"half",
+1
+],
+[
+"week",
+23
+]
+]
+}
+],
+"ret": "20"
+},
+{
+"args": [
+"CC",
+{
+"$o": [
+[
+"year",
+2002
+],
+[
+"month",
+1
+],
+[
+"day",
+1
+],
+[
+"hour",
+0
+],
+[
+"minute",
+0
+],
+[
+"second",
+0
+],
+[
+"ms",
+0
+],
+[
+"weekday",
+1
+],
+[
+"doy",
+1
+],
+[
+"quarter",
+1
+],
+[
+"half",
+1
+],
+[
+"week",
+8
+]
+]
+}
+],
+"ret": "20"
+},
+{
+"args": [
+"SS",
+{
+"$o": [
+[
+"year",
+2001
+],
+[
+"month",
+12
+],
+[
+"day",
+31
+],
+[
+"hour",
+12
+],
+[
+"minute",
+1
+],
+[
+"second",
+1
+],
+[
+"ms",
+500
+],
+[
+"weekday",
+0
+],
+[
+"doy",
+365
+],
+[
+"quarter",
+4
+],
+[
+"half",
+2
+],
+[
+"week",
+null
+]
+]
+}
+],
+"ret": "01"
+},
+{
+"args": [
+"CC",
+{
+"$o": [
+[
+"year",
+2024
+],
+[
+"month",
+1
+],
+[
+"day",
+1
+],
+[
+"hour",
+0
+],
+[
+"minute",
+0
+],
+[
+"second",
+0
+],
+[
+"ms",
+0
+],
+[
+"weekday",
+0
+],
+[
+"doy",
+1
+],
+[
+"quarter",
+1
+],
+[
+"half",
+1
+],
+[
+"week",
+null
+]
+]
+}
+],
+"ret": "20"
+},
+{
+"args": [
+"Hh",
+{
+"$o": [
+[
+"year",
+2001
+],
+[
+"month",
+12
+],
+[
+"day",
+31
+],
+[
+"hour",
+0
+],
+[
+"minute",
+0
+],
+[
+"second",
+0
+],
+[
+"ms",
+0
+],
+[
+"weekday",
+0
+],
+[
+"doy",
+365
+],
+[
+"quarter",
+4
+],
+[
+"half",
+2
+],
+[
+"week",
+null
+]
+]
+}
+],
+"ret": "12"
+},
+{
+"args": [
+"YY",
+{
+"$o": [
+[
+"year",
+2019
+],
+[
+"month",
+7
+],
+[
+"day",
+1
+],
+[
+"hour",
+0
+],
+[
+"minute",
+0
+],
+[
+"second",
+0
+],
+[
+"ms",
+0
+],
+[
+"weekday",
+0
+],
+[
+"doy",
+null
+],
+[
+"quarter",
+3
+],
+[
+"half",
+2
+],
+[
+"week",
+null
+]
+]
+}
+],
+"ret": "19"
+},
+{
+"args": [
+"ww",
+{
+"$o": [
+[
+"year",
+1958
+],
+[
+"month",
+1
+],
+[
+"day",
+31
+],
+[
+"hour",
+0
+],
+[
+"minute",
+0
+],
+[
+"second",
+0
+],
+[
+"ms",
+0
+],
+[
+"weekday",
+4
+],
+[
+"doy",
+31
+],
+[
+"quarter",
+1
+],
+[
+"half",
+1
+],
+[
+"week",
+5
+]
+]
+}
+],
+"ret": "5"
+}
+]
+},
 "dash_r_round_half_even": {
 "blocks": [
 "_FILTER_JS"
@@ -41199,6 +41745,440 @@ false
 618
 ],
 "ret": 618
+}
+]
+},
+"dash_r_sci_decimals": {
+"blocks": [
+"_DASH_CSV_SAVED_JS",
+"_DASH_CSV_SERVED_JS",
+"_FILTER_JS"
+],
+"kind": "vectors",
+"params": [
+"width",
+"exp_digits",
+"dec",
+"sig_digits"
+],
+"vectors": [
+{
+"args": [
+10,
+2,
+3,
+false
+],
+"ret": 3
+},
+{
+"args": [
+9,
+2,
+0,
+true
+],
+"ret": 2
+},
+{
+"args": [
+3,
+2,
+0,
+true
+],
+"ret": 1
+},
+{
+"args": [
+8,
+2,
+1,
+false
+],
+"ret": 1
+},
+{
+"args": [
+10,
+2,
+0,
+true
+],
+"ret": 3
+},
+{
+"args": [
+9,
+2,
+2,
+false
+],
+"ret": 2
+},
+{
+"args": [
+12,
+2,
+0,
+true
+],
+"ret": 5
+},
+{
+"args": [
+9,
+2,
+0,
+false
+],
+"ret": 2
+}
+]
+},
+"dash_r_swap_decimal_comma": {
+"blocks": [
+"_DASH_CSV_SAVED_JS",
+"_DASH_CSV_SERVED_JS",
+"_FILTER_JS"
+],
+"kind": "vectors",
+"params": [
+"text"
+],
+"vectors": [
+{
+"args": [
+"0.50"
+],
+"ret": "0,50"
+},
+{
+"args": [
+"1.68e+07"
+],
+"ret": "1,68e+07"
+},
+{
+"args": [
+".1"
+],
+"ret": ",1"
+},
+{
+"args": [
+"0.30"
+],
+"ret": "0,30"
+},
+{
+"args": [
+"1.00e+15"
+],
+"ret": "1,00e+15"
+},
+{
+"args": [
+"1.00"
+],
+"ret": "1,00"
+},
+{
+"args": [
+"3.00e+21"
+],
+"ret": "3,00e+21"
+},
+{
+"args": [
+"0.00"
+],
+"ret": "0,00"
+}
+]
+},
+"dash_r_tokenize_picture": {
+"blocks": [
+"_DASH_CSV_SAVED_JS",
+"_DASH_CSV_SERVED_JS",
+"_FILTER_JS"
+],
+"kind": "vectors",
+"params": [
+"picture"
+],
+"vectors": [
+{
+"args": [
+"CCYY-NN-DD!THH:MM:SS.sss"
+],
+"ret": [
+[
+"code",
+"CC"
+],
+[
+"code",
+"YY"
+],
+[
+"lit",
+"-"
+],
+[
+"code",
+"NN"
+],
+[
+"lit",
+"-"
+],
+[
+"code",
+"DD"
+],
+[
+"lit",
+"T"
+],
+[
+"code",
+"HH"
+],
+[
+"lit",
+":"
+],
+[
+"code",
+"MM"
+],
+[
+"lit",
+":"
+],
+[
+"code",
+"SS"
+],
+[
+"code",
+".sss"
+]
+]
+},
+{
+"args": [
+"NN/DD/YY"
+],
+"ret": [
+[
+"code",
+"NN"
+],
+[
+"lit",
+"/"
+],
+[
+"code",
+"DD"
+],
+[
+"lit",
+"/"
+],
+[
+"code",
+"YY"
+]
+]
+},
+{
+"args": [
+"CCYY!www"
+],
+"ret": [
+[
+"code",
+"CC"
+],
+[
+"code",
+"YY"
+],
+[
+"lit",
+"w"
+],
+[
+"code",
+"ww"
+]
+]
+},
+{
+"args": [
+"Hh:MM_am"
+],
+"ret": [
+[
+"code",
+"Hh"
+],
+[
+"lit",
+":"
+],
+[
+"code",
+"MM"
+],
+[
+"lit",
+" "
+],
+[
+"code",
+"am"
+]
+]
+},
+{
+"args": [
+"CCYY!qq"
+],
+"ret": [
+[
+"code",
+"CC"
+],
+[
+"code",
+"YY"
+],
+[
+"lit",
+"q"
+],
+[
+"code",
+"q"
+]
+]
+},
+{
+"args": [
+"DDmonCCYY_hh:MM:SS.s_AM_a.m._A.M."
+],
+"ret": [
+[
+"code",
+"DD"
+],
+[
+"code",
+"mon"
+],
+[
+"code",
+"CC"
+],
+[
+"code",
+"YY"
+],
+[
+"lit",
+" "
+],
+[
+"code",
+"hh"
+],
+[
+"lit",
+":"
+],
+[
+"code",
+"MM"
+],
+[
+"lit",
+":"
+],
+[
+"code",
+"SS"
+],
+[
+"code",
+".s"
+],
+[
+"lit",
+" "
+],
+[
+"code",
+"AM"
+],
+[
+"lit",
+" "
+],
+[
+"code",
+"a.m."
+],
+[
+"lit",
+" "
+],
+[
+"code",
+"A.M."
+]
+]
+},
+{
+"args": [
+"Month_CCYY"
+],
+"ret": [
+[
+"code",
+"Month"
+],
+[
+"lit",
+" "
+],
+[
+"code",
+"CC"
+],
+[
+"code",
+"YY"
+]
+]
+},
+{
+"args": [
+"CCYY"
+],
+"ret": [
+[
+"code",
+"CC"
+],
+[
+"code",
+"YY"
+]
+]
 }
 ]
 },

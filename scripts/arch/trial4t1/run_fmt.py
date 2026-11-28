@@ -20,14 +20,17 @@ from scripts.arch import inputs, jsvec
 from scripts.arch.trial4t1 import digits_r, fmt_r
 from scripts.arch.trial4t1.run import Lcg, generated, results, tally, texts
 
-NAMES = {"group_thousands": "dash_fmt_group_thousands",
-         "swap_decimal_comma": "dash_fmt_swap_decimal_comma",
-         "sci_decimals": "dash_fmt_sci_decimals",
-         "tokenize_picture": "dash_fmt_tokenize_picture"}
-TODAY_PY = {"dash_fmt_group_thousands": "_dash_group_thousands",
-            "dash_fmt_swap_decimal_comma": "_dash_swap_decimal_comma",
-            "dash_fmt_sci_decimals": "_dash_sci_decimals",
-            "dash_fmt_tokenize_picture": "_dash_fmt_tokenize_picture"}
+# The four were converted on 28nov2026 (formats.text): "today's" copies are
+# now the product's one definition and its generated script, which this
+# trial's own source and translation are still compared with.
+NAMES = {"group_thousands": "dash_r_group_thousands",
+         "swap_decimal_comma": "dash_r_swap_decimal_comma",
+         "sci_decimals": "dash_r_sci_decimals",
+         "tokenize_picture": "dash_r_tokenize_picture"}
+TODAY_PY = {"dash_r_group_thousands": "_dash_r_group_thousands",
+            "dash_r_swap_decimal_comma": "_dash_r_swap_decimal_comma",
+            "dash_r_sci_decimals": "_dash_r_sci_decimals",
+            "dash_r_tokenize_picture": "_dash_r_tokenize_picture"}
 
 
 def text_inputs():
@@ -48,10 +51,10 @@ def text_inputs():
     for _ in range(4000):
         pics.append("".join(pieces[rnd.whole(0, len(pieces) - 1)]
                             for _ in range(rnd.whole(0, 9))))
-    return {"dash_fmt_group_thousands": [[d] for d in digits],
-            "dash_fmt_swap_decimal_comma": [[s] for s in swaps],
-            "dash_fmt_sci_decimals": sci,
-            "dash_fmt_tokenize_picture": [[p] for p in pics]}
+    return {"dash_r_group_thousands": [[d] for d in digits],
+            "dash_r_swap_decimal_comma": [[s] for s in swaps],
+            "dash_r_sci_decimals": sci,
+            "dash_r_tokenize_picture": [[p] for p in pics]}
 
 
 def text_layer(dr, T):

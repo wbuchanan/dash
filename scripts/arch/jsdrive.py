@@ -67,6 +67,10 @@ def calls():
         for v in values:
             out.append(("dash_fmt", [v, fmt, None, True, "period", None]))
             out.append(("dash_fmt", [v, fmt, None, False, "period", None]))
+    # a date past Stata's largest double is padded to its picture's width
+    for fmt, _values in _DATES:
+        out.append(("dash_fmt", [1e308, fmt, None, False, "period", None]))
+        out.append(("dash_r_picture_width", [fmt[fmt.index("t") + 2:]]))
     for v in (0, 1, 2, 3, 4, 7, -1, 1.5):
         out.append(("dash_fmt", [v, "%tbcal", None, True, "period", _BCAL]))
         out.append(("dash_fmt", [v, "%tbcal:NN/DD/CCYY", None, True, "period",

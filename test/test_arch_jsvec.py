@@ -311,6 +311,12 @@ class TestBuildAndCompare:
         assert got["dash_twice"] == doc["functions"]["dash_twice"]
         assert "dash_new" in got and "dash_push" not in got
 
+    def test_merge_gives_vectors_to_a_function_held_without_any(self):
+        _, doc, _ = self._doc()
+        held = {"functions": dict(doc["functions"], dash_twice={"kind": "uncalled"})}
+        got = jsvec.merge(held, doc, [])["functions"]
+        assert got["dash_twice"] == doc["functions"]["dash_twice"]
+
     def test_merge_reads_a_removed_function_s_misses_as_its_removal(self):
         _, doc, _ = self._doc()
         new = {"functions": {k: f for k, f in doc["functions"].items()
@@ -383,8 +389,8 @@ class TestTheBaseline:
     def test_what_it_holds(self, doc):
         kinds = [f["kind"] for f in doc["functions"].values()]
         assert {k: kinds.count(k) for k in set(kinds)} == {
-            "vectors": 181, "models": 35, "state": 7, "uncalled": 27}
-        assert sum(len(f.get("vectors", ())) for f in doc["functions"].values()) == 1202
+            "vectors": 185, "models": 35, "state": 7, "uncalled": 26}
+        assert sum(len(f.get("vectors", ())) for f in doc["functions"].values()) == 1234
 
     def test_no_function_holds_more_than_the_fixed_few(self, doc):
         for key, f in doc["functions"].items():
@@ -392,7 +398,7 @@ class TestTheBaseline:
 
     def test_show_and_check_run(self, doc, capsys):
         assert jsvec.main(["show"]) == 0
-        assert "vectors   181" in capsys.readouterr().out
+        assert "vectors   185" in capsys.readouterr().out
 
     @requires_node
     def test_check_is_green_on_this_tree(self, capsys):

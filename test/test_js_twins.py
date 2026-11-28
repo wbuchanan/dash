@@ -89,15 +89,15 @@ class TestTheRegistryIsComplete:
     def test_the_counts(self):
         """The registry's size, so a pair cannot leave it unseen."""
         hows = [e["how"] for e in T.PAIRS.values()]
-        assert len(hows) == 150
+        assert len(hows) == 153
         assert {h: hows.count(h) for h in set(hows)} == {
-            "same": 76, "values": 6, "near": 5, "hand": 63}
+            "same": 80, "values": 6, "near": 5, "hand": 62}
 
     def test_the_pairs_still_written_twice_by_hand(self):
         """ARCH-4's measure: it goes down as families get one definition."""
         by_hand = [k for k, e in T.PAIRS.items()
                    if not e.get("generated") and not e.get("over")]
-        assert len(by_hand) == 120
+        assert len(by_hand) == 115
 
     def test_a_wrapper_pair_holds_no_rule(self):
         """An "over" pair: the script's copy is a few lines that call the

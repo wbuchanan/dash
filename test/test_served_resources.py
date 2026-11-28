@@ -534,7 +534,12 @@ _SAVED_DIGEST = (
     # counts.key); finish and key JS text only: the two script constants
     # of 51af1f17 spliced into the new tree give 65fa5c3; the same under
     # both Pythons.
-    "82e3495fa1b8323992286801a18bc2825661433cebf1770ca681acefcd2d77ad")
+    # old -> new: 82e3495 -> c534e85: ARCH-4, the format writer's text
+    # helpers and its date writer generated from their one definition
+    # (formats.text); writer JS text only: the writer's script constant
+    # of 6dd1ade0 spliced into the new tree gives 82e3495; the same under
+    # both Pythons.
+    "c534e8596620412028abe412062be5c2fb126fb2688173720062c56872b06ccb")
 
 
 # ===========================================================================

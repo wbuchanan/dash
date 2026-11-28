@@ -625,8 +625,9 @@ def compare(doc, dr):
 
 
 def merge(old, new, diff):
-    """The baseline *old* with the functions only *new* holds added and the
-    ones the script no longer has taken out.  *diff* is compare(old, tree):
+    """The baseline *old* with the functions only *new* holds added, the
+    ones the script no longer has taken out, and a function *old* holds
+    without vectors given the vectors *new* has for it.  *diff* is compare(old, tree):
     any line that is not an added or a removed function means a held
     record no longer replays, and nothing is merged (ValueError)."""
     gone = {d.split(": ")[0] for d in diff
@@ -639,7 +640,9 @@ def merge(old, new, diff):
         raise ValueError("held records do not replay: %s" % "; ".join(bad[:5]))
     out = {k: f for k, f in old["functions"].items() if k in new["functions"]}
     for k, f in new["functions"].items():
-        out.setdefault(k, f)
+        # a function held without vectors takes the vectors a new run gives
+        if k not in out or (f.get("vectors") and not out[k].get("vectors")):
+            out[k] = f
     return {"functions": out}
 
 

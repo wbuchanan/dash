@@ -415,10 +415,10 @@ class TestNarrowExplicitDigits:
         assert not out, out
 
     def test_sci_decimals_keep_their_floor(self):
-        assert dr._dash_sci_decimals(6, 2, 2) == 1
-        assert dr._dash_sci_decimals(6, 2, 4, sig_digits=True) == 1
-        assert dr._dash_sci_decimals(9, 3, 4, sig_digits=True) == 1
-        assert dr._dash_sci_decimals(12, 2, 0) == 5
+        assert dr._dash_r_sci_decimals(6, 2, 2, False) == 1
+        assert dr._dash_r_sci_decimals(6, 2, 4, True) == 1
+        assert dr._dash_r_sci_decimals(9, 3, 4, True) == 1
+        assert dr._dash_r_sci_decimals(12, 2, 0, False) == 5
 
 
 class TestNarrowFixture:

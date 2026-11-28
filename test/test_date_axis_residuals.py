@@ -795,9 +795,11 @@ _PLAIN_DIGESTS = {
         # ARCH-4, counts.minor and counts.key (the same proof, against
         # 51af1f17): ce3d4881... -> 0ade1ffb... and yaxis2 67da357b... ->
         # 180ac314....
-        "0ade1ffbdd0d4f88a7d465e0fb7240fd7410ec6c7ef7f07017c9e42fb7460819",
+        # ARCH-4, formats.text (the same proof, against 6dd1ade0):
+        # 0ade1ffb... -> 6319bf08... and yaxis2 180ac314... -> e41d7029....
+        "6319bf08ab619b178016ca74da58f65ecf33726e581a02868907ef86359d4a18",
     ("saved", "yaxis2"):
-        "180ac314f7a9fc230f72393e6bce995ad5ab533b88f3f6190373c81a31afe467",
+        "e41d7029220149b324874d8e873ed25f63ed7a69544c34525609e1c9443f2bce",
     ("served", "plain"):
         "85adaf761c753e411a344c0ecc490bfeb40e7e1752e4a93a848668f09d70c6e5",
     ("served", "yaxis2"):

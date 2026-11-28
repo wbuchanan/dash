@@ -581,3 +581,115 @@ class TestTheMinorTicksAndTheKey:
         out += [repr(dr._dash_key_bin_centres(lo, hi, cuts, log=log))
                 for lo, hi, cuts, log in centres]
         assert hashlib.sha256("\n".join(out).encode()).hexdigest() == "e1954f9acf6184aa3b89dd4b6a851feac0e0fddac666160868ec4db29ad50257"
+
+
+def _format_cases():
+    """Fixed (value, format) pairs: every picture code under every date
+    kind, and the number formats that use the text helpers."""
+    us = _stream(1128, 200000)
+    pictures = ["", "DDmonCCYY", "NN/DD/YY", "Dayname,_Month_dd,_CCYY",
+                "JJJ_jjj", "DAYNAME_Day_day_Da_da_Mon_mon_Month_month",
+                "cc_CC_yy_YY_nn_NN_dd_DD", "CCYY-NN-DD!THH:MM:SS.sss",
+                "hh:MM_am", "Hh:mm:ss_AM", "hH.MM_a.m.", "HH:MM:SS.s_A.M.",
+                "SS.ss", "CCYY!www", "CCYY!WW", "CCYY!qq_h", "+DD+mon+",
+                "!D!D_x-y/z"]
+    out = []
+    for kind in "dwmqhycC":
+        lo, hi = (dr._DASH_FMT_RANGE[kind] if kind in dr._DASH_FMT_RANGE
+                  else dr._DASH_R_MS_RANGE)
+        for pic in pictures:
+            for left in ("", "-"):
+                for v in [lo, hi, 0, lo - 1, 1e300] + [
+                        float(int(lo + (hi - lo) * next(us))) for _ in range(6)]:
+                    out.append((v, "%" + left + "t" + kind + pic))
+    for fmt in ("%12.0gc", "%12.2fc", "%9,2f", "%10.3e", "%6.2e", "%12,0gc",
+                "%9.0g", "%15.0fc"):
+        for v in [0, 1234567.891, -0.5, 1e15, 3.0e21, 99.995] + [
+                (next(us) - 0.3) * 10 ** int(next(us) * 12) for _ in range(40)]:
+            out.append((v, fmt))
+    return out
+
+
+class TestTheFormatText:
+    """formats.text: the writer's text helpers and its date writer, against
+    worked values and against what the hand-written copies gave."""
+
+    def test_its_tables_hold_every_code(self):
+        """A code's width is read straight from the table."""
+        assert set(dr._DASH_FMT_CODES) <= set(dr._DASH_FMT_WIDTHS)
+
+    def test_a_whole_number_as_text(self):
+        assert dr._dash_r_itext(12) == "12" and dr._dash_r_itext(0) == "0"
+        assert dr._dash_r_itext(7.0) == "7"
+        assert dr._dash_r_pad(7, 2) == "07" and dr._dash_r_pad(7, 3) == "007"
+        assert dr._dash_r_pad(123, 2) == "123" and dr._dash_r_pad(0, 2) == "00"
+
+    def test_thousands_separators(self):
+        for digits, want in (("", ""), ("1", "1"), ("123", "123"),
+                             ("1234", "1,234"), ("123456", "123,456"),
+                             ("1234567", "1,234,567")):
+            assert dr._dash_r_group_thousands(digits) == want
+
+    def test_the_decimal_comma(self):
+        assert dr._dash_r_swap_decimal_comma("1,234.50") == "1.234,50"
+        assert dr._dash_r_swap_decimal_comma("-1e+10") == "-1e+10"
+
+    def test_an_e_format_s_decimals(self):
+        """WP-30 P1.5.7: %6.2e of 12345 is 1.2e+04."""
+        assert dr._dash_r_sci_decimals(6, 2, 2, False) == 1
+        assert dr._dash_r_sci_decimals(6, 2, 4, True) == 1
+        assert dr._dash_r_sci_decimals(9, 3, 4, True) == 1
+        assert dr._dash_r_sci_decimals(12, 2, 0, False) == 5
+        assert dr._dash_r_sci_decimals(10, 2, 3, False) == 3
+        assert dr._dash_r_sci_decimals(5, 3, 0, False) == 0
+
+    def test_a_picture_s_codes(self):
+        got = dr._dash_r_tokenize_picture("DDmon!x_CCYY+")
+        assert got == [["code", "DD"], ["code", "mon"], ["lit", "x"],
+                       ["lit", " "], ["code", "CC"], ["code", "YY"], ["lit", ""]]
+        assert dr._dash_r_tokenize_picture("!") == [["lit", "!"]]
+        assert dr._dash_r_tokenize_picture("Monthx") == [["code", "Month"],
+                                                         ["lit", "x"]]
+        assert dr._dash_r_picture_width("DDmonCCYY") == 9
+        # 9 + 1 + 1 + 9 + 1 + 2 + 1 + 1 + 2 + 2, and nothing for the +
+        assert dr._dash_r_picture_width("Dayname,_Month_dd,_CCYY+") == 29
+        assert dr._dash_r_picture_width("") == 0
+
+    def test_each_code_s_text(self):
+        """24jan2001 13:05:09.047, a Wednesday (weekday 2)."""
+        ctx = {"year": 2001, "month": 1, "day": 24, "hour": 13, "minute": 5,
+               "second": 9, "ms": 47, "weekday": 2, "doy": 24, "quarter": 1,
+               "half": 1, "week": 4}
+        want = {"CC": "20", "cc": "20", "YY": "01", "yy": "1", "NN": "01",
+                "nn": "1", "DD": "24", "dd": "24", "Month": "January",
+                "month": "january", "Mon": "Jan", "mon": "jan",
+                "Dayname": "Wednesday", "DAYNAME": "Wednesday", "Day": "Wed",
+                "day": "wed", "Da": "We", "da": "we", "WW": "04", "ww": "4",
+                "HH": "13", "hH": "13", "hh": "01", "Hh": "1", "MM": "05",
+                "mm": "5", "SS": "09", "ss": "9", ".s": ".0", ".ss": ".04",
+                ".sss": ".047", "am": "pm", "AM": "PM", "a.m.": "p.m.",
+                "A.M.": "P.M.", "JJJ": "024", "jjj": "24", "h": "1", "q": "1",
+                "zz": "zz"}
+        assert set(want) - {"zz"} == set(dr._DASH_FMT_CODES)
+        for code, text in want.items():
+            assert dr._dash_r_render_code(code, ctx) == text, code
+        noon = dict(ctx, hour=0, week=None, doy=None)
+        assert dr._dash_r_render_code("hh", noon) == "12"
+        assert dr._dash_r_render_code("am", noon) == "am"
+        assert dr._dash_r_render_code("WW", noon) == "00"
+        assert dr._dash_r_render_code("JJJ", noon) == "001"
+
+    def test_a_date_written_in_its_picture(self):
+        ctx = dr._dash_r_calendar(15341, "d")
+        assert dr._dash_r_date_text("DDmonCCYY", ctx, False) == "01jan2002"
+        assert dr._dash_r_date_text("Dayname", ctx, False) == "  Tuesday"
+        assert dr._dash_r_date_text("Dayname", ctx, True) == "Tuesday  "
+        assert dr._dash_fmt(15341, "%td") == "01jan2002"
+
+    def test_the_writer_is_what_it_was(self):
+        """The digest of _dash_fmt on fixed dates and numbers, taken from
+        the hand-written copies at 6dd1ade0, before formats.text."""
+        import hashlib
+        out = [repr(dr._dash_fmt(v, f)) for v, f in _format_cases()]
+        assert len(out) > 3000
+        assert hashlib.sha256("\n".join(out).encode()).hexdigest() == "61a7ad1e6054045cd0d2b06ba0f1b7bdd33e4442aac53ffa98d4d7be1916938c"
