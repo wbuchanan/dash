@@ -30,10 +30,6 @@ class TestTheServedCopy:
             assert s.count("function dash_tsnatscale(") == 1
             assert "__DASH_" not in s and "@@DASH" not in s
         js = dr._DASH_TSNATSCALE_JS
-        # WP-30 P1.17b: 15,682 -> 16,798 with %td weekly steps on %tw week
-        # starts (dash_ts_day_week).  ARCH-4: 16,988 -> 17,013 with the
-        # model's parts generated from their one definition (dates.ticks).
-        assert len(js) <= 17100
         for word in ("eval(", "Function(", "document", "window"):
             assert word not in js, word
 

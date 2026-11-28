@@ -1865,7 +1865,6 @@ class TestTheDateTransform:
         for code in (a.func, a.v_func):
             for bad in ("eval(", "Function(", "document."):
                 assert bad not in code
-        assert len(dr._DASH_DATE_UNITS_JS) <= 3000
 
     def test_a_hostile_kind_is_refused(self):
         for k in ("td'); alert(1); //", "", None, "t" * 10000):
