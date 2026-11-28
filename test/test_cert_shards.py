@@ -77,9 +77,12 @@ class TestTheRealTable:
     def test_every_shard_is_used_and_the_loads_are_balanced(self):
         # Flipped: the release tier (22oct2026) -- the balance that matters
         # is the default tier's, which make cert and make test-all run; the
-        # release-tier scripts are placed on top of it.
+        # release-tier scripts are placed on top of it.  So are the
+        # suspended scripts (28nov2026): they do not run, and counted as
+        # if they did they left one session of eight half idle.
         rows = S.read_table(_runner())
-        release = set(S.read_release(_runner()))
+        release = set(S.read_release(_runner())) | set(
+            S.read_suspended(_runner()))
         rows = [r for r in rows if r[0] not in release]
         seconds = {r[0]: r[1] for r in rows}
         port = {r[0] for r in rows if r[2]}
@@ -112,7 +115,8 @@ class TestTheRealTable:
         # The batch-end gate runs three sessions: their loads within 5 % of
         # each other, so that none waits long on another.
         rows = S.read_table(_runner())
-        release = set(S.read_release(_runner()))
+        release = set(S.read_release(_runner())) | set(
+            S.read_suspended(_runner()))
         seconds = {r[0]: r[1] for r in rows if r[0] not in release}
         shards = {r[0]: r[3][3] for r in rows if r[0] not in release}
         ld = S.loads(seconds, shards, 3)
@@ -273,8 +277,11 @@ class TestTheRules:
 
     def test_the_suspended_list_reads_back(self):
         # The served application's scripts (25nov2026): named under the
-        # table, and placed like any other, so that switching them back on
-        # changes no row.
+        # table.  Flipped 28nov2026: placed as the release tier's are, on
+        # top of the scripts that run, not like any other -- placed as if
+        # they ran they left one of eight sessions half idle.
+        # old -> new: the table of the same seconds with no suspended
+        # script -> the table that places test_s.cscript after the others.
         seconds = {"test_a.cscript": 3.0, "test_b.cscript": 1.5,
                    "test_s.cscript": 9.0}
         text = (S.render_table(seconds, set(), "a run",
@@ -283,7 +290,14 @@ class TestTheRules:
         assert "local _cert_suspended test_s.cscript" in text
         plain = S.render_table(seconds, set(), "a run")
         assert "_cert_suspended" not in plain
-        assert S.read_table(text) == S.read_table(plain + S.END + "\n")
+        for n in S.COUNTS:
+            assert {r[0]: r[3][n] for r in S.read_table(text)} == S.assign(
+                seconds, set(), n, frozenset(), {"test_s.cscript"})
+        # The scripts that run are balanced as if they were alone.
+        alone = S.assign({"test_a.cscript": 3.0, "test_b.cscript": 1.5},
+                         set(), 2)
+        got = {r[0]: r[3][2] for r in S.read_table(text)}
+        assert {k: got[k] for k in alone} == alone
 
     def test_a_runner_without_one_table_is_refused(self):
         with pytest.raises(ValueError):

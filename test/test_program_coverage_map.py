@@ -38,6 +38,13 @@ _MATA_FILES = ("dash_parse.mata",)
 _SOURCES = _ADO_FILES + _MATA_FILES
 
 
+def xdist_group_of(item):
+    """One worker for the file (conftest reads this name): its module
+    fixtures (every program, every certification script; about 5 s) then
+    run once, not once on each worker its tests land on (28nov2026)."""
+    return "program-coverage-map"
+
+
 def _read(path):
     with open(path, encoding="utf-8") as fh:
         return fh.read()

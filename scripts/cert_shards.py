@@ -62,10 +62,11 @@ The suspended scripts (25nov2026; the ``local _cert_suspended`` line under
 the table, which cert_verdict.suspended_scripts reads) are those wholly
 about the served application, which is suspended: the runner runs them in
 no tier unless DASH_SERVED_TESTS is 1, and says ``[ SUSP]`` for each one it
-leaves out.  They keep their rows, seconds, fixed-port marks and shards,
-placed as if they ran, so that switching them back on changes no row; while
-they are suspended their shards carry that much less.  write, rebalance and
-add keep the line.
+leaves out.  They keep their rows, seconds and fixed-port marks, and are
+placed as the release tier's are, on top of the scripts that run: until
+28nov2026 they were placed as if they ran, and the session that held them
+ran 75 s while the others ran about 125 s.  write, rebalance and add keep
+the line.
 
 Usage:
   python3 scripts/cert_shards.py write <timed run log> [<source>]
@@ -587,14 +588,15 @@ def render_table(seconds, port, source, every=frozenset(),
                  suspended=frozenset()):
     """The block's text for these seconds, fixed-port scripts, scripts
     that split themselves over every shard, release-tier scripts and
-    *suspended* scripts (named in the table's last line, placed like any
-    other); with
+    *suspended* scripts (named in the table's last line, placed with the
+    release tier's, after the scripts that run); with
     *text_of* (a script's name -> its text) the split scripts' parts are
     turned (see the module's docstring; *block_secs*, the runner's block
     seconds, for the template-made ones).  The shards are those of the
     seconds as the table writes them, to a tenth, so that check agrees."""
     seconds = {s: float("%.1f" % v) for s, v in seconds.items()}
-    shards = {n: assign(seconds, port, n, every, release,
+    shards = {n: assign(seconds, port, n, every,
+                        set(release) | set(suspended),
                         None if text_of is None
                         else parts_of(seconds, every, n, text_of,
                                       block_secs))
@@ -744,7 +746,8 @@ def check(runner_text):
             probs += parts_check(text, block_secs.get(s, {}), s)
     text_of = _split_texts(starred)
     for n in COUNTS:
-        want = assign(seconds, marked, n, starred, release,
+        want = assign(seconds, marked, n, starred,
+                      set(release) | set(suspended),
                       None if text_of is None
                       else parts_of(seconds, starred, n, text_of,
                                     block_secs))
