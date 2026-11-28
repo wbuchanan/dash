@@ -14,6 +14,10 @@ return the same values:
               script's text, on the recorded arguments
     check     replay the tree's functions and compare with the baseline
               (scripts/arch/baseline/jsvec.json), bit for bit
+    add       record the functions the baseline does not hold (a generated
+              function that replaced a hand-written one), leaving every
+              record it holds as it is; refused while a held record does
+              not replay
 
 A value is written as JSON with tags for what JSON cannot hold: {"$n": "NaN"
 | "Infinity" | "-Infinity" | "-0"}, {"$u": 1} (undefined), {"$t": [type,
@@ -23,6 +27,7 @@ Bokeh model's stand-in) is not recorded: such a function is exercised by the
 after-move record (L3) instead.
 
     python -m scripts.arch.jsvec record [--jobs N]
+    python -m scripts.arch.jsvec add [--jobs N]
     python -m scripts.arch.jsvec check [--root DIR]
     python -m scripts.arch.jsvec show
 """
@@ -619,6 +624,21 @@ def compare(doc, dr):
     return out
 
 
+def merge(old, new, diff):
+    """The baseline *old* with the functions only *new* holds added and the
+    ones the script no longer has taken out.  *diff* is compare(old, tree):
+    any line that is not an added or a removed function means a held
+    record no longer replays, and nothing is merged (ValueError)."""
+    bad = [d for d in diff if not d.endswith("in the script, not recorded")
+           and not d.endswith("recorded, no longer in the script")]
+    if bad:
+        raise ValueError("held records do not replay: %s" % "; ".join(bad[:5]))
+    out = {k: f for k, f in old["functions"].items() if k in new["functions"]}
+    for k, f in new["functions"].items():
+        out.setdefault(k, f)
+    return {"functions": out}
+
+
 def read(path=BASELINE):
     with open(path, encoding="utf-8") as fh:
         return json.load(fh)
@@ -632,7 +652,7 @@ def write(doc, path=BASELINE):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("what", choices=("record", "check", "show"))
+    ap.add_argument("what", choices=("record", "add", "check", "show"))
     ap.add_argument("--root", default=inputs.REPO)
     ap.add_argument("--jobs", type=int, default=6)
     ap.add_argument("--extra", help="a JSON file of hand-written inputs")
@@ -673,7 +693,11 @@ def main(argv=None):
     for key, one in driven.items():
         captured.setdefault(key, {}).update(one)
         calls[key] = calls.get(key, 0) + dcalls[key]
-    write(build(dr, captured, extra, calls))
+    doc = build(dr, captured, extra, calls)
+    if a.what == "add":
+        old = read()
+        doc = merge(old, doc, compare(old, dr))
+    write(doc)
     return main(["show"])
 
 

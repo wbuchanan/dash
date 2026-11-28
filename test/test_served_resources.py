@@ -516,7 +516,11 @@ _SAVED_DIGEST = (
     # old -> new: 5f8bc99 -> dfaa8f5: S3 batch 17, the series legend drawn
     # opaque (its background_fill_alpha and border_line_alpha 1, twoway's
     # opaque region box); the same under both Pythons.
-    "dfaa8f5ea1674a55b3d14fd3f51cf530f9c47316f66c1670e9cc8d1b541febec")
+    # old -> new: dfaa8f5 -> ed9afc9: ARCH-4, the Stata writer's calendar
+    # (dash_fmt_calendar) generated from its one definition (dates.calendar);
+    # writer JS text only: the output record is identical with callback
+    # text masked, under both Pythons.
+    "ed9afc964cc739345030a4fc679573685e71f66bbdd5183274034537b2f21834")
 
 
 # ===========================================================================

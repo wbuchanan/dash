@@ -26,6 +26,11 @@ A pair's entry: {"py": the Python name, "how": how the two are compared}.
                     under the tests named in "tests" (and the after-move
                     record) until ARCH-4 moves its family
 
+A pair marked "generated": True is no longer two hand copies: its
+JavaScript is written by scripts/gen_twins.py from the Python (ARCH-4,
+TR-4.3; test/test_twins_generated.py).  It stays in the registry so that
+the Python is still held to the recorded results.
+
 The registry is complete by a rule test_js_twins.py checks: every script
 function with a Python function of its name (`_dash_x', `dash_x' or `_x')
 is in PAIRS, or in NOT_TWINS with the reason.
@@ -284,6 +289,11 @@ PAIRS = {
     "dash_natural_cubic_spline": {"py": "_natural_cubic_spline", "how": "same"},
     "dash_pctl": {"py": "_stata_percentile", "how": "same"},
     "dash_qfit_design": {"py": "_qfit_design", "how": "values"},
+    "dash_r_calendar": {"py": "_dash_r_calendar", "how": "same", "generated": True},
+    "dash_r_fdiv": {"py": "_dash_r_fdiv", "how": "same", "generated": True},
+    "dash_r_first_weekday": {"py": "_dash_r_first_weekday", "how": "same", "generated": True},
+    "dash_r_pmod": {"py": "_dash_r_pmod", "how": "same", "generated": True},
+    "dash_r_ymd": {"py": "_dash_r_ymd", "how": "same", "generated": True},
     "dash_rarea_bound_kept": {"py": "_dash_rarea_one_bound", "how": "hand", "kind": "vectors",
         "tests": ["test_csp_browser.py", "test_rarea_gap.py"]},
     "dash_rarea_chain_at": {"py": "_dash_rarea_chain_at", "how": "hand", "kind": "uncalled",

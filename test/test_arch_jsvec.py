@@ -299,6 +299,23 @@ class TestBuildAndCompare:
         assert "dash_push: recorded, no longer in the script" in diff
         assert "dash_put: in the script, not recorded" in diff
 
+    def test_merge_adds_new_functions_and_keeps_held_records(self):
+        _, doc, _ = self._doc()
+        new = {"functions": dict(doc["functions"],
+                                 dash_new={"kind": "vectors", "vectors": []},
+                                 dash_twice={"kind": "state"})}
+        del new["functions"]["dash_push"]
+        got = jsvec.merge(doc, new, [
+            "dash_new: in the script, not recorded",
+            "dash_push: recorded, no longer in the script"])["functions"]
+        assert got["dash_twice"] == doc["functions"]["dash_twice"]
+        assert "dash_new" in got and "dash_push" not in got
+
+    def test_merge_is_refused_while_a_held_record_does_not_replay(self):
+        _, doc, _ = self._doc()
+        with pytest.raises(ValueError):
+            jsvec.merge(doc, doc, ["dash_twice([[1, 2]]): recorded [3, 5], now [3, 4]"])
+
     def test_write_then_read(self, tmp_path):
         _, doc, _ = self._doc()
         path = str(tmp_path / "v.json")
@@ -325,8 +342,8 @@ class TestTheBaseline:
     def test_what_it_holds(self, doc):
         kinds = [f["kind"] for f in doc["functions"].values()]
         assert {k: kinds.count(k) for k in set(kinds)} == {
-            "vectors": 170, "models": 35, "state": 7, "uncalled": 27}
-        assert sum(len(f.get("vectors", ())) for f in doc["functions"].values()) == 1131
+            "vectors": 175, "models": 35, "state": 7, "uncalled": 27}
+        assert sum(len(f.get("vectors", ())) for f in doc["functions"].values()) == 1171
 
     def test_no_function_holds_more_than_the_fixed_few(self, doc):
         for key, f in doc["functions"].items():
@@ -334,7 +351,7 @@ class TestTheBaseline:
 
     def test_show_and_check_run(self, doc, capsys):
         assert jsvec.main(["show"]) == 0
-        assert "vectors   170" in capsys.readouterr().out
+        assert "vectors   175" in capsys.readouterr().out
 
     @requires_node
     def test_check_is_green_on_this_tree(self, capsys):

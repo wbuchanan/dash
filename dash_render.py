@@ -67,7 +67,6 @@ import base64
 import collections
 import contextlib
 import contextvars
-import datetime as _dt
 import errno
 import hashlib
 import html
@@ -37203,135 +37202,128 @@ function dash_fmt_day_of_year(d) {
     return Math.round((d.getTime() - jan1.getTime()) / 86400000) + 1;
 }
 
-function dash_fmt_calendar(value, tkind) {
-    // _dash_fmt_calendar
-    var v = Number(value);
-    if (!isFinite(v)) {
+// BEGIN generated dates.calendar (by scripts/gen_twins.py from the one definition in dash_render.py; edit that, not this text)
+function dash_r_fdiv(a, b) { return Math.floor(a / b); }
+function dash_r_pmod(a, b) { return a - b * Math.floor(a / b); }
+const _DASH_R_MS_RANGE = [-58695840000000, 253717919999999];
+const _DASH_R_CUM = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+function dash_r_ymd(days) {
+    let z, era, doe, yoe, doy, mp, day, month, year, leap, yday;
+    z = (days + 719468);
+    era = dash_r_fdiv(z, 146097);
+    doe = (z - (era * 146097));
+    yoe = dash_r_fdiv((((doe - dash_r_fdiv(doe, 1460)) + dash_r_fdiv(doe, 36524)) - dash_r_fdiv(doe, 146096)), 365);
+    doy = (doe - (((365 * yoe) + dash_r_fdiv(yoe, 4)) - dash_r_fdiv(yoe, 100)));
+    mp = dash_r_fdiv(((5 * doy) + 2), 153);
+    day = ((doy - dash_r_fdiv(((153 * mp) + 2), 5)) + 1);
+    month = (mp + 3);
+    if ((mp >= 10)) {
+        month = (mp - 9);
+    }
+    year = (yoe + (era * 400));
+    if ((month <= 2)) {
+        year += 1;
+    }
+    leap = 0;
+    if (((dash_r_pmod(year, 4) === 0) && ((dash_r_pmod(year, 100) !== 0) || (dash_r_pmod(year, 400) === 0)))) {
+        leap = 1;
+    }
+    yday = (_DASH_R_CUM[(month - 1)] + day);
+    if ((month > 2)) {
+        yday += leap;
+    }
+    return [year, month, day, dash_r_pmod((days + 3), 7), yday];
+}
+function dash_r_first_weekday(year, month) {
+    let y, era, yoe, mp, doy, doe;
+    y = year;
+    if ((month <= 2)) {
+        y -= 1;
+    }
+    era = dash_r_fdiv(y, 400);
+    yoe = (y - (era * 400));
+    mp = (month - 3);
+    if ((month <= 2)) {
+        mp = (month + 9);
+    }
+    doy = dash_r_fdiv(((153 * mp) + 2), 5);
+    doe = ((((yoe * 365) + dash_r_fdiv(yoe, 4)) - dash_r_fdiv(yoe, 100)) + doy);
+    return dash_r_pmod(((((era * 146097) + doe) - 719468) + 3), 7);
+}
+function dash_r_calendar(v, tkind) {
+    let ms, unix, days, p, rest, n, year, month, quarter, half;
+    if ((!Number.isFinite(v))) {
         return null;
     }
-    var STATA_EPOCH_UNIX_DAYS = -315619200000 / 86400000;  // 01jan1960
-
-    if (tkind === "c" || tkind === "C") {
-        var lo = -58695840000000, hi = 253717919999999;
-        if (!(v >= lo && v <= hi)) {
+    if (((tkind === "c") || (tkind === "C"))) {
+        if ((!((v >= _DASH_R_MS_RANGE[0]) && (v <= _DASH_R_MS_RANGE[1])))) {
             return null;
         }
-        var ms = Math.floor(v);
-        var unixMs = ms + (-315619200000);
-        var days = Math.floor(unixMs / 86400000);
-        var ymd = dash_fmt_ymd_from_days(days);
-        var msOfDay = unixMs - days * 86400000;
-        var hour = Math.floor(msOfDay / 3600000);
-        var minute = Math.floor((msOfDay % 3600000) / 60000);
-        var second = Math.floor((msOfDay % 60000) / 1000);
-        var msFrac = ((ms % 1000) + 1000) % 1000;
-        var weekdayMon0 = (ymd.weekdaySun0 + 6) % 7;
-        return {year: ymd.year, month: ymd.month, day: ymd.day,
-                hour: hour, minute: minute, second: second, ms: msFrac,
-                weekday: weekdayMon0, doy: ymd.doy,
-                quarter: Math.floor((ymd.month - 1) / 3) + 1,
-                half: Math.floor((ymd.month - 1) / 6) + 1, week: null};
+        ms = Math.floor(v);
+        unix = (ms - 315619200000);
+        days = dash_r_fdiv(unix, 86400000);
+        p = dash_r_ymd(days);
+        rest = (unix - (days * 86400000));
+        return {"year": p[0], "month": p[1], "day": p[2], "hour": dash_r_fdiv(rest, 3600000), "minute": dash_r_fdiv(dash_r_pmod(rest, 3600000), 60000), "second": dash_r_fdiv(dash_r_pmod(rest, 60000), 1000), "ms": dash_r_pmod(ms, 1000), "weekday": p[3], "doy": p[4], "quarter": (dash_r_fdiv((p[1] - 1), 3) + 1), "half": (dash_r_fdiv((p[1] - 1), 6) + 1), "week": null};
     }
-
-    if (tkind === "d") {
-        var lo = _DASH_FMT_RANGE.d[0], hi = _DASH_FMT_RANGE.d[1];
-        if (!(v >= lo && v <= hi)) {
+    if ((tkind === "d")) {
+        if ((!((v >= _DASH_FMT_RANGE["d"][0]) && (v <= _DASH_FMT_RANGE["d"][1])))) {
             return null;
         }
-        var dayN = Math.floor(v);
-        var ymd = dash_fmt_ymd_from_days(dayN + STATA_EPOCH_UNIX_DAYS);
-        var weekdayMon0 = (ymd.weekdaySun0 + 6) % 7;
-        return {year: ymd.year, month: ymd.month, day: ymd.day,
-                hour: 0, minute: 0, second: 0, ms: 0,
-                weekday: weekdayMon0, doy: ymd.doy,
-                quarter: Math.floor((ymd.month - 1) / 3) + 1,
-                half: Math.floor((ymd.month - 1) / 6) + 1,
-                week: (((Math.floor(dayN / 7) % 52) + 52) % 52) + 1};
+        n = Math.floor(v);
+        p = dash_r_ymd((n - 3653));
+        return {"year": p[0], "month": p[1], "day": p[2], "hour": 0, "minute": 0, "second": 0, "ms": 0, "weekday": p[3], "doy": p[4], "quarter": (dash_r_fdiv((p[1] - 1), 3) + 1), "half": (dash_r_fdiv((p[1] - 1), 6) + 1), "week": (dash_r_pmod(dash_r_fdiv(n, 7), 52) + 1)};
     }
-
-    if (tkind === "w") {
-        var lo = _DASH_FMT_RANGE.w[0], hi = _DASH_FMT_RANGE.w[1];
-        if (!(v >= lo && v <= hi)) {
+    if ((tkind === "w")) {
+        if ((!((v >= _DASH_FMT_RANGE["w"][0]) && (v <= _DASH_FMT_RANGE["w"][1])))) {
             return null;
         }
-        var wk = Math.floor(v);
-        var year = 1960 + Math.floor(wk / 52);
-        var week = (((wk % 52) + 52) % 52) + 1;
-        var ymd = dash_fmt_ymd_from_days(wk * 7 + STATA_EPOCH_UNIX_DAYS);
-        var weekdayMon0 = (ymd.weekdaySun0 + 6) % 7;
-        return {year: year, month: ymd.month, day: ymd.day,
-                hour: 0, minute: 0, second: 0, ms: 0,
-                weekday: weekdayMon0, doy: ymd.doy,
-                quarter: Math.floor((ymd.month - 1) / 3) + 1,
-                half: Math.floor((ymd.month - 1) / 6) + 1, week: week};
+        n = Math.floor(v);
+        p = dash_r_ymd(((n * 7) - 3653));
+        return {"year": (1960 + dash_r_fdiv(n, 52)), "month": p[1], "day": p[2], "hour": 0, "minute": 0, "second": 0, "ms": 0, "weekday": p[3], "doy": p[4], "quarter": (dash_r_fdiv((p[1] - 1), 3) + 1), "half": (dash_r_fdiv((p[1] - 1), 6) + 1), "week": (dash_r_pmod(n, 52) + 1)};
     }
-
-    if (tkind === "m") {
-        var lo = _DASH_FMT_RANGE.m[0], hi = _DASH_FMT_RANGE.m[1];
-        if (!(v >= lo && v <= hi)) {
+    if ((tkind === "m")) {
+        if ((!((v >= _DASH_FMT_RANGE["m"][0]) && (v <= _DASH_FMT_RANGE["m"][1])))) {
             return null;
         }
-        var mo = Math.floor(v);
-        var year = 1960 + Math.floor(mo / 12);
-        var month = (((mo % 12) + 12) % 12) + 1;
-        var weekdayMon0 = (dash_fmt_ymd_from_days(
-            dash_fmt_days_from_ymd(year, month, 1)).weekdaySun0 + 6) % 7;
-        return {year: year, month: month, day: 1,
-                hour: 0, minute: 0, second: 0, ms: 0,
-                weekday: weekdayMon0, doy: null,
-                quarter: Math.floor((month - 1) / 3) + 1,
-                half: Math.floor((month - 1) / 6) + 1, week: null};
+        n = Math.floor(v);
+        year = (1960 + dash_r_fdiv(n, 12));
+        month = (dash_r_pmod(n, 12) + 1);
+        return {"year": year, "month": month, "day": 1, "hour": 0, "minute": 0, "second": 0, "ms": 0, "weekday": dash_r_first_weekday(year, month), "doy": null, "quarter": (dash_r_fdiv((month - 1), 3) + 1), "half": (dash_r_fdiv((month - 1), 6) + 1), "week": null};
     }
-
-    if (tkind === "q") {
-        var lo = _DASH_FMT_RANGE.q[0], hi = _DASH_FMT_RANGE.q[1];
-        if (!(v >= lo && v <= hi)) {
+    if ((tkind === "q")) {
+        if ((!((v >= _DASH_FMT_RANGE["q"][0]) && (v <= _DASH_FMT_RANGE["q"][1])))) {
             return null;
         }
-        var qn = Math.floor(v);
-        var year = 1960 + Math.floor(qn / 4);
-        var quarter = (((qn % 4) + 4) % 4) + 1;
-        var month = (quarter - 1) * 3 + 1;
-        var weekdayMon0 = (dash_fmt_ymd_from_days(
-            dash_fmt_days_from_ymd(year, month, 1)).weekdaySun0 + 6) % 7;
-        return {year: year, month: month, day: 1,
-                hour: 0, minute: 0, second: 0, ms: 0,
-                weekday: weekdayMon0, doy: null, quarter: quarter,
-                half: Math.floor((month - 1) / 6) + 1, week: null};
+        n = Math.floor(v);
+        year = (1960 + dash_r_fdiv(n, 4));
+        quarter = (dash_r_pmod(n, 4) + 1);
+        month = (((quarter - 1) * 3) + 1);
+        return {"year": year, "month": month, "day": 1, "hour": 0, "minute": 0, "second": 0, "ms": 0, "weekday": dash_r_first_weekday(year, month), "doy": null, "quarter": quarter, "half": (dash_r_fdiv((month - 1), 6) + 1), "week": null};
     }
-
-    if (tkind === "h") {
-        var lo = _DASH_FMT_RANGE.h[0], hi = _DASH_FMT_RANGE.h[1];
-        if (!(v >= lo && v <= hi)) {
+    if ((tkind === "h")) {
+        if ((!((v >= _DASH_FMT_RANGE["h"][0]) && (v <= _DASH_FMT_RANGE["h"][1])))) {
             return null;
         }
-        var hn = Math.floor(v);
-        var year = 1960 + Math.floor(hn / 2);
-        var half = (((hn % 2) + 2) % 2) + 1;
-        var month = (half - 1) * 6 + 1;
-        var weekdayMon0 = (dash_fmt_ymd_from_days(
-            dash_fmt_days_from_ymd(year, month, 1)).weekdaySun0 + 6) % 7;
-        return {year: year, month: month, day: 1,
-                hour: 0, minute: 0, second: 0, ms: 0,
-                weekday: weekdayMon0, doy: null,
-                quarter: Math.floor((month - 1) / 3) + 1, half: half,
-                week: null};
+        n = Math.floor(v);
+        year = (1960 + dash_r_fdiv(n, 2));
+        half = (dash_r_pmod(n, 2) + 1);
+        month = (((half - 1) * 6) + 1);
+        return {"year": year, "month": month, "day": 1, "hour": 0, "minute": 0, "second": 0, "ms": 0, "weekday": dash_r_first_weekday(year, month), "doy": null, "quarter": (dash_r_fdiv((month - 1), 3) + 1), "half": half, "week": null};
     }
-
-    if (tkind === "y") {
-        var lo = _DASH_FMT_RANGE.y[0], hi = _DASH_FMT_RANGE.y[1];
-        if (!(v >= lo && v <= hi)) {
+    if ((tkind === "y")) {
+        if ((!((v >= _DASH_FMT_RANGE["y"][0]) && (v <= _DASH_FMT_RANGE["y"][1])))) {
             return null;
         }
-        var year = Math.floor(v);
-        var weekdayMon0 = (dash_fmt_ymd_from_days(
-            dash_fmt_days_from_ymd(year, 1, 1)).weekdaySun0 + 6) % 7;
-        return {year: year, month: 1, day: 1,
-                hour: 0, minute: 0, second: 0, ms: 0,
-                weekday: weekdayMon0, doy: 1, quarter: 1, half: 1,
-                week: null};
+        year = Math.floor(v);
+        return {"year": year, "month": 1, "day": 1, "hour": 0, "minute": 0, "second": 0, "ms": 0, "weekday": dash_r_first_weekday(year, 1), "doy": 1, "quarter": 1, "half": 1, "week": null};
     }
     return null;
+}
+// END generated dates.calendar
+function dash_fmt_calendar(value, tkind) {
+    // _dash_fmt_calendar
+    return dash_r_calendar(Number(value), tkind);
 }
 
 function dash_fmt_days_from_ymd(year, month, day) {
@@ -44729,6 +44721,159 @@ _DASH_FMT_DEFAULT_PICTURE = {
 }
 
 
+def _dash_r_div(a, b):
+    """IEEE division for the one-definition rules: a / b, a zero divisor
+    giving an infinity or a NaN as JavaScript's `/' does."""
+    try:
+        return a / b
+    except ZeroDivisionError:
+        if a != a or a == 0:
+            return math.nan
+        return math.copysign(math.inf, a) * math.copysign(1.0, b)
+
+
+def _dash_r_fdiv(a, b):
+    """floor(a / b) for the one-definition rules: the quotient of whole
+    numbers below 2**53, the page's dash_r_fdiv."""
+    return math.floor(_dash_r_div(a, b))
+
+
+def _dash_r_pmod(a, b):
+    """The remainder of whole numbers that is never negative for b > 0,
+    the page's dash_r_pmod."""
+    return a - b * math.floor(_dash_r_div(a, b))
+
+
+# BEGIN one definition dates.calendar (the page's JavaScript is generated from this text by scripts/gen_twins.py; restricted form, see scripts/py2js.py)
+_DASH_R_MS_RANGE = [-58695840000000, 253717919999999]
+_DASH_R_CUM = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]
+
+
+def _dash_r_ymd(days):
+    """[year, month, day, weekday (0 = Monday), day of the year] of the day
+    *days* after 01jan1970, in the proleptic Gregorian calendar."""
+    z = days + 719468
+    era = _dash_r_fdiv(z, 146097)
+    doe = z - era * 146097
+    yoe = _dash_r_fdiv(doe - _dash_r_fdiv(doe, 1460) + _dash_r_fdiv(doe, 36524) - _dash_r_fdiv(doe, 146096), 365)
+    doy = doe - (365 * yoe + _dash_r_fdiv(yoe, 4) - _dash_r_fdiv(yoe, 100))
+    mp = _dash_r_fdiv(5 * doy + 2, 153)
+    day = doy - _dash_r_fdiv(153 * mp + 2, 5) + 1
+    month = mp + 3
+    if mp >= 10:
+        month = mp - 9
+    year = yoe + era * 400
+    if month <= 2:
+        year += 1
+    leap = 0
+    if _dash_r_pmod(year, 4) == 0 and (_dash_r_pmod(year, 100) != 0 or _dash_r_pmod(year, 400) == 0):
+        leap = 1
+    yday = _DASH_R_CUM[month - 1] + day
+    if month > 2:
+        yday += leap
+    return [year, month, day, _dash_r_pmod(days + 3, 7), yday]
+
+
+def _dash_r_first_weekday(year, month):
+    """The weekday (0 = Monday) of the first of *month* in *year*."""
+    y = year
+    if month <= 2:
+        y -= 1
+    era = _dash_r_fdiv(y, 400)
+    yoe = y - era * 400
+    mp = month - 3
+    if month <= 2:
+        mp = month + 9
+    doy = _dash_r_fdiv(153 * mp + 2, 5)
+    doe = yoe * 365 + _dash_r_fdiv(yoe, 4) - _dash_r_fdiv(yoe, 100) + doy
+    return _dash_r_pmod(era * 146097 + doe - 719468 + 3, 7)
+
+
+def _dash_r_calendar(v, tkind):
+    if not math.isfinite(v):
+        return None
+    if tkind == "c" or tkind == "C":
+        if not (v >= _DASH_R_MS_RANGE[0] and v <= _DASH_R_MS_RANGE[1]):
+            return None
+        ms = math.floor(v)
+        unix = ms - 315619200000
+        days = _dash_r_fdiv(unix, 86400000)
+        p = _dash_r_ymd(days)
+        rest = unix - days * 86400000
+        return {"year": p[0], "month": p[1], "day": p[2],
+                "hour": _dash_r_fdiv(rest, 3600000),
+                "minute": _dash_r_fdiv(_dash_r_pmod(rest, 3600000), 60000),
+                "second": _dash_r_fdiv(_dash_r_pmod(rest, 60000), 1000),
+                "ms": _dash_r_pmod(ms, 1000), "weekday": p[3], "doy": p[4],
+                "quarter": _dash_r_fdiv(p[1] - 1, 3) + 1,
+                "half": _dash_r_fdiv(p[1] - 1, 6) + 1, "week": None}
+    if tkind == "d":
+        if not (v >= _DASH_FMT_RANGE["d"][0] and v <= _DASH_FMT_RANGE["d"][1]):
+            return None
+        n = math.floor(v)
+        p = _dash_r_ymd(n - 3653)
+        return {"year": p[0], "month": p[1], "day": p[2],
+                "hour": 0, "minute": 0, "second": 0, "ms": 0,
+                "weekday": p[3], "doy": p[4],
+                "quarter": _dash_r_fdiv(p[1] - 1, 3) + 1,
+                "half": _dash_r_fdiv(p[1] - 1, 6) + 1,
+                "week": _dash_r_pmod(_dash_r_fdiv(n, 7), 52) + 1}
+    if tkind == "w":
+        if not (v >= _DASH_FMT_RANGE["w"][0] and v <= _DASH_FMT_RANGE["w"][1]):
+            return None
+        n = math.floor(v)
+        p = _dash_r_ymd(n * 7 - 3653)
+        return {"year": 1960 + _dash_r_fdiv(n, 52), "month": p[1], "day": p[2],
+                "hour": 0, "minute": 0, "second": 0, "ms": 0,
+                "weekday": p[3], "doy": p[4],
+                "quarter": _dash_r_fdiv(p[1] - 1, 3) + 1,
+                "half": _dash_r_fdiv(p[1] - 1, 6) + 1, "week": _dash_r_pmod(n, 52) + 1}
+    if tkind == "m":
+        if not (v >= _DASH_FMT_RANGE["m"][0] and v <= _DASH_FMT_RANGE["m"][1]):
+            return None
+        n = math.floor(v)
+        year = 1960 + _dash_r_fdiv(n, 12)
+        month = _dash_r_pmod(n, 12) + 1
+        return {"year": year, "month": month, "day": 1,
+                "hour": 0, "minute": 0, "second": 0, "ms": 0,
+                "weekday": _dash_r_first_weekday(year, month), "doy": None,
+                "quarter": _dash_r_fdiv(month - 1, 3) + 1,
+                "half": _dash_r_fdiv(month - 1, 6) + 1, "week": None}
+    if tkind == "q":
+        if not (v >= _DASH_FMT_RANGE["q"][0] and v <= _DASH_FMT_RANGE["q"][1]):
+            return None
+        n = math.floor(v)
+        year = 1960 + _dash_r_fdiv(n, 4)
+        quarter = _dash_r_pmod(n, 4) + 1
+        month = (quarter - 1) * 3 + 1
+        return {"year": year, "month": month, "day": 1,
+                "hour": 0, "minute": 0, "second": 0, "ms": 0,
+                "weekday": _dash_r_first_weekday(year, month), "doy": None,
+                "quarter": quarter, "half": _dash_r_fdiv(month - 1, 6) + 1,
+                "week": None}
+    if tkind == "h":
+        if not (v >= _DASH_FMT_RANGE["h"][0] and v <= _DASH_FMT_RANGE["h"][1]):
+            return None
+        n = math.floor(v)
+        year = 1960 + _dash_r_fdiv(n, 2)
+        half = _dash_r_pmod(n, 2) + 1
+        month = (half - 1) * 6 + 1
+        return {"year": year, "month": month, "day": 1,
+                "hour": 0, "minute": 0, "second": 0, "ms": 0,
+                "weekday": _dash_r_first_weekday(year, month), "doy": None,
+                "quarter": _dash_r_fdiv(month - 1, 3) + 1, "half": half, "week": None}
+    if tkind == "y":
+        if not (v >= _DASH_FMT_RANGE["y"][0] and v <= _DASH_FMT_RANGE["y"][1]):
+            return None
+        year = math.floor(v)
+        return {"year": year, "month": 1, "day": 1,
+                "hour": 0, "minute": 0, "second": 0, "ms": 0,
+                "weekday": _dash_r_first_weekday(year, 1), "doy": 1, "quarter": 1,
+                "half": 1, "week": None}
+    return None
+# END one definition dates.calendar
+
+
 def _dash_fmt_calendar(value, tkind):
     """*value* (a Stata date/period number of kind *tkind*, one of
     ``c C d h m q t w y``) as a calendar context dict: ``year, month,
@@ -44737,118 +44882,16 @@ def _dash_fmt_calendar(value, tkind):
     number, tw's rule).  ``None`` when *value* is not finite or lies
     outside Stata's range for *tkind* (01jan0100 to 31dec9999).
 
-    The calendar comes from :mod:`datetime`, not ``pandas.Timestamp``:
-    Stata's range runs to year 9999 and down to year 100, both outside
-    pandas' nanosecond datetime64 (1677-2262), but inside Python's own
-    ``date``/``datetime`` (year 1-9999), which use the same proleptic
-    Gregorian calendar Stata does.
+    The calendar is counted out in whole numbers by
+    :func:`_dash_r_calendar`, the one definition the saved page's
+    ``dash_r_calendar`` is generated from (the proleptic Gregorian
+    calendar, as Stata's, over its whole range of years 100 to 9999).
     """
     try:
         v = float(value)
     except (TypeError, ValueError):
         return None
-    if not math.isfinite(v):
-        return None
-    epoch = _dt.date(1960, 1, 1)
-
-    if tkind in ("c", "C"):
-        lo, hi = _STATA_MS_MIN, _STATA_MS_MAX
-        if not lo <= v <= hi:
-            return None
-        ms = int(math.floor(v))
-        base = _dt.datetime(1960, 1, 1)
-        delta = _dt.timedelta(milliseconds=ms)
-        dt_ = base + delta
-        # Milliseconds within the second, always 0-999: Python's modulo
-        # (never negative for a positive divisor) truncates toward the
-        # correct value even for a negative ms (measured: tc -120 is
-        # 23:59:59.880, and -120 % 1000 == 880).
-        ms_frac = ms % 1000
-        return {"year": dt_.year, "month": dt_.month, "day": dt_.day,
-                "hour": dt_.hour, "minute": dt_.minute,
-                "second": dt_.second, "ms": ms_frac,
-                "weekday": dt_.weekday(),
-                "doy": dt_.timetuple().tm_yday,
-                "quarter": (dt_.month - 1) // 3 + 1,
-                "half": (dt_.month - 1) // 6 + 1, "week": None}
-
-    if tkind == "d":
-        lo, hi = _DASH_FMT_RANGE["d"]
-        if not lo <= v <= hi:
-            return None
-        day_n = int(math.floor(v))
-        d = epoch + _dt.timedelta(days=day_n)
-        return {"year": d.year, "month": d.month, "day": d.day,
-                "hour": 0, "minute": 0, "second": 0, "ms": 0,
-                "weekday": d.weekday(), "doy": d.timetuple().tm_yday,
-                "quarter": (d.month - 1) // 3 + 1,
-                "half": (d.month - 1) // 6 + 1,
-                "week": (day_n // 7) % 52 + 1}
-
-    if tkind == "w":
-        lo, hi = _DASH_FMT_RANGE["w"]
-        if not lo <= v <= hi:
-            return None
-        wk = int(math.floor(v))
-        year = 1960 + wk // 52
-        week = wk % 52 + 1
-        d = epoch + _dt.timedelta(days=wk * 7)
-        return {"year": year, "month": d.month, "day": d.day,
-                "hour": 0, "minute": 0, "second": 0, "ms": 0,
-                "weekday": d.weekday(), "doy": d.timetuple().tm_yday,
-                "quarter": (d.month - 1) // 3 + 1,
-                "half": (d.month - 1) // 6 + 1, "week": week}
-
-    if tkind == "m":
-        lo, hi = _DASH_FMT_RANGE["m"]
-        if not lo <= v <= hi:
-            return None
-        mo = int(math.floor(v))
-        year = 1960 + mo // 12
-        month = mo % 12 + 1
-        return {"year": year, "month": month, "day": 1,
-                "hour": 0, "minute": 0, "second": 0, "ms": 0,
-                "weekday": _dt.date(year, month, 1).weekday(), "doy": None,
-                "quarter": (month - 1) // 3 + 1,
-                "half": (month - 1) // 6 + 1, "week": None}
-
-    if tkind == "q":
-        lo, hi = _DASH_FMT_RANGE["q"]
-        if not lo <= v <= hi:
-            return None
-        qn = int(math.floor(v))
-        year = 1960 + qn // 4
-        quarter = qn % 4 + 1
-        month = (quarter - 1) * 3 + 1
-        return {"year": year, "month": month, "day": 1,
-                "hour": 0, "minute": 0, "second": 0, "ms": 0,
-                "weekday": _dt.date(year, month, 1).weekday(), "doy": None,
-                "quarter": quarter, "half": (month - 1) // 6 + 1,
-                "week": None}
-
-    if tkind == "h":
-        lo, hi = _DASH_FMT_RANGE["h"]
-        if not lo <= v <= hi:
-            return None
-        hn = int(math.floor(v))
-        year = 1960 + hn // 2
-        half = hn % 2 + 1
-        month = (half - 1) * 6 + 1
-        return {"year": year, "month": month, "day": 1,
-                "hour": 0, "minute": 0, "second": 0, "ms": 0,
-                "weekday": _dt.date(year, month, 1).weekday(), "doy": None,
-                "quarter": (month - 1) // 3 + 1, "half": half, "week": None}
-
-    if tkind == "y":
-        lo, hi = _DASH_FMT_RANGE["y"]
-        if not lo <= v <= hi:
-            return None
-        year = int(math.floor(v))
-        return {"year": year, "month": 1, "day": 1,
-                "hour": 0, "minute": 0, "second": 0, "ms": 0,
-                "weekday": _dt.date(year, 1, 1).weekday(), "doy": 1,
-                "quarter": 1, "half": 1, "week": None}
-    return None
+    return _dash_r_calendar(v, tkind)
 
 
 def _dash_fmt_render_code(code, ctx):
@@ -88290,7 +88333,7 @@ class ServerAppBuilder:
                       "_DASH_FMT_TB_RE",
                       "_DASH_FMT_X_RE", "_DASH_FMT_H_RE",
                       "_DASH_FMT_DUMP_RE",
-                      "_DASH_FMT_RANGE",
+                      "_DASH_FMT_RANGE", "_DASH_R_MS_RANGE", "_DASH_R_CUM",
                       "_DASH_FMT_FALLBACK_WIDTH", "_DASH_FMT_DEFAULT_PICTURE",
                       "_DASH_CSV_FILENAME",
                       "_DASH_CSV_BUTTON_WIDTH", "_DASH_CSV_RATE",
@@ -88597,6 +88640,9 @@ class ServerAppBuilder:
                          "_dash_sci_decimals", "_dash_fmt_number",
                          "_dash_sci_text", "_dash_f_sci_fallback",
                          "_dash_f_text", "_dash_g_text", "_dash_float32_text",
+                         "_dash_r_div", "_dash_r_fdiv", "_dash_r_pmod",
+                         "_dash_r_ymd", "_dash_r_first_weekday",
+                         "_dash_r_calendar",
                          "_dash_fmt_calendar", "_dash_fmt_render_code",
                          "_dash_fmt_tokenize_picture", "_dash_fmt_date",
                          "_dash_fmt_picture_width", "_dash_stata_value_of",

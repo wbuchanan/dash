@@ -39830,6 +39830,803 @@ null
 }
 ]
 },
+"dash_r_calendar": {
+"blocks": [
+"_DASH_CSV_SAVED_JS",
+"_DASH_CSV_SERVED_JS",
+"_FILTER_JS"
+],
+"kind": "vectors",
+"params": [
+"v",
+"tkind"
+],
+"vectors": [
+{
+"args": [
+1341100799000,
+"C"
+],
+"ret": {
+"$o": [
+[
+"year",
+2002
+],
+[
+"month",
+6
+],
+[
+"day",
+30
+],
+[
+"hour",
+23
+],
+[
+"minute",
+59
+],
+[
+"second",
+59
+],
+[
+"ms",
+0
+],
+[
+"weekday",
+6
+],
+[
+"doy",
+181
+],
+[
+"quarter",
+2
+],
+[
+"half",
+1
+],
+[
+"week",
+null
+]
+]
+}
+},
+{
+"args": [
+1341100800000,
+"C"
+],
+"ret": {
+"$o": [
+[
+"year",
+2002
+],
+[
+"month",
+7
+],
+[
+"day",
+1
+],
+[
+"hour",
+0
+],
+[
+"minute",
+0
+],
+[
+"second",
+0
+],
+[
+"ms",
+0
+],
+[
+"weekday",
+0
+],
+[
+"doy",
+182
+],
+[
+"quarter",
+3
+],
+[
+"half",
+2
+],
+[
+"week",
+null
+]
+]
+}
+},
+{
+"args": [
+119,
+"h"
+],
+"ret": {
+"$o": [
+[
+"year",
+2019
+],
+[
+"month",
+7
+],
+[
+"day",
+1
+],
+[
+"hour",
+0
+],
+[
+"minute",
+0
+],
+[
+"second",
+0
+],
+[
+"ms",
+0
+],
+[
+"weekday",
+0
+],
+[
+"doy",
+null
+],
+[
+"quarter",
+3
+],
+[
+"half",
+2
+],
+[
+"week",
+null
+]
+]
+}
+},
+{
+"args": [
+18321,
+"d"
+],
+"ret": {
+"$o": [
+[
+"year",
+2010
+],
+[
+"month",
+2
+],
+[
+"day",
+28
+],
+[
+"hour",
+0
+],
+[
+"minute",
+0
+],
+[
+"second",
+0
+],
+[
+"ms",
+0
+],
+[
+"weekday",
+6
+],
+[
+"doy",
+59
+],
+[
+"quarter",
+1
+],
+[
+"half",
+1
+],
+[
+"week",
+18
+]
+]
+}
+},
+{
+"args": [
+15341,
+"d"
+],
+"ret": {
+"$o": [
+[
+"year",
+2002
+],
+[
+"month",
+1
+],
+[
+"day",
+1
+],
+[
+"hour",
+0
+],
+[
+"minute",
+0
+],
+[
+"second",
+0
+],
+[
+"ms",
+0
+],
+[
+"weekday",
+1
+],
+[
+"doy",
+1
+],
+[
+"quarter",
+1
+],
+[
+"half",
+1
+],
+[
+"week",
+8
+]
+]
+}
+},
+{
+"args": [
+0,
+"m"
+],
+"ret": {
+"$o": [
+[
+"year",
+1960
+],
+[
+"month",
+1
+],
+[
+"day",
+1
+],
+[
+"hour",
+0
+],
+[
+"minute",
+0
+],
+[
+"second",
+0
+],
+[
+"ms",
+0
+],
+[
+"weekday",
+4
+],
+[
+"doy",
+null
+],
+[
+"quarter",
+1
+],
+[
+"half",
+1
+],
+[
+"week",
+null
+]
+]
+}
+},
+{
+"args": [
+-5000,
+"d"
+],
+"ret": {
+"$o": [
+[
+"year",
+1946
+],
+[
+"month",
+4
+],
+[
+"day",
+24
+],
+[
+"hour",
+0
+],
+[
+"minute",
+0
+],
+[
+"second",
+0
+],
+[
+"ms",
+0
+],
+[
+"weekday",
+2
+],
+[
+"doy",
+114
+],
+[
+"quarter",
+2
+],
+[
+"half",
+1
+],
+[
+"week",
+14
+]
+]
+}
+},
+{
+"args": [
+2200,
+"w"
+],
+"ret": {
+"$o": [
+[
+"year",
+2002
+],
+[
+"month",
+3
+],
+[
+"day",
+1
+],
+[
+"hour",
+0
+],
+[
+"minute",
+0
+],
+[
+"second",
+0
+],
+[
+"ms",
+0
+],
+[
+"weekday",
+4
+],
+[
+"doy",
+60
+],
+[
+"quarter",
+1
+],
+[
+"half",
+1
+],
+[
+"week",
+17
+]
+]
+}
+}
+]
+},
+"dash_r_fdiv": {
+"blocks": [
+"_DASH_CSV_SAVED_JS",
+"_DASH_CSV_SERVED_JS",
+"_FILTER_JS"
+],
+"kind": "vectors",
+"params": [
+"a",
+"b"
+],
+"vectors": [
+{
+"args": [
+1226,
+5
+],
+"ret": 245
+},
+{
+"args": [
+731157,
+146097
+],
+"ret": 5
+},
+{
+"args": [
+612,
+153
+],
+"ret": 4
+},
+{
+"args": [
+2,
+100
+],
+"ret": 0
+},
+{
+"args": [
+3651,
+36524
+],
+"ret": 0
+},
+{
+"args": [
+1787,
+153
+],
+"ret": 11
+},
+{
+"args": [
+1073,
+5
+],
+"ret": 214
+},
+{
+"args": [
+1009800000000,
+86400000
+],
+"ret": 11687
+}
+]
+},
+"dash_r_first_weekday": {
+"blocks": [
+"_DASH_CSV_SAVED_JS",
+"_DASH_CSV_SERVED_JS",
+"_FILTER_JS"
+],
+"kind": "vectors",
+"params": [
+"year",
+"month"
+],
+"vectors": [
+{
+"args": [
+2019,
+12
+],
+"ret": 6
+},
+{
+"args": [
+2002,
+1
+],
+"ret": 1
+},
+{
+"args": [
+2024,
+1
+],
+"ret": 0
+},
+{
+"args": [
+1958,
+12
+],
+"ret": 0
+},
+{
+"args": [
+1958,
+10
+],
+"ret": 2
+},
+{
+"args": [
+2019,
+7
+],
+"ret": 0
+},
+{
+"args": [
+2019,
+10
+],
+"ret": 1
+},
+{
+"args": [
+1960,
+1
+],
+"ret": 4
+}
+]
+},
+"dash_r_pmod": {
+"blocks": [
+"_DASH_CSV_SAVED_JS",
+"_DASH_CSV_SERVED_JS",
+"_FILTER_JS"
+],
+"kind": "vectors",
+"params": [
+"a",
+"b"
+],
+"vectors": [
+{
+"args": [
+-4350,
+7
+],
+"ret": 4
+},
+{
+"args": [
+-683000,
+7
+],
+"ret": 4
+},
+{
+"args": [
+-13,
+12
+],
+"ret": 11
+},
+{
+"args": [
+-97050,
+52
+],
+"ret": 34
+},
+{
+"args": [
+-3651,
+7
+],
+"ret": 3
+},
+{
+"args": [
+11697,
+7
+],
+"ret": 0
+},
+{
+"args": [
+2191,
+52
+],
+"ret": 7
+},
+{
+"args": [
+239,
+4
+],
+"ret": 3
+}
+]
+},
+"dash_r_ymd": {
+"blocks": [
+"_DASH_CSV_SAVED_JS",
+"_DASH_CSV_SERVED_JS",
+"_FILTER_JS"
+],
+"kind": "vectors",
+"params": [
+"days"
+],
+"vectors": [
+{
+"args": [
+-3593
+],
+"ret": [
+1960,
+3,
+1,
+1,
+61
+]
+},
+{
+"args": [
+11747
+],
+"ret": [
+2002,
+3,
+1,
+4,
+60
+]
+},
+{
+"args": [
+11689
+],
+"ret": [
+2002,
+1,
+2,
+2,
+2
+]
+},
+{
+"args": [
+11869
+],
+"ret": [
+2002,
+7,
+1,
+0,
+182
+]
+},
+{
+"args": [
+-3654
+],
+"ret": [
+1959,
+12,
+31,
+3,
+365
+]
+},
+{
+"args": [
+-3653
+],
+"ret": [
+1960,
+1,
+1,
+4,
+1
+]
+},
+{
+"args": [
+11687
+],
+"ret": [
+2001,
+12,
+31,
+0,
+365
+]
+},
+{
+"args": [
+-8653
+],
+"ret": [
+1946,
+4,
+24,
+2,
+114
+]
+}
+]
+},
 "dash_rarea_bound_kept": {
 "blocks": [
 "_FILTER_JS"

@@ -97,8 +97,9 @@ def _refuse(node, why):
 class _Function:
     """One function's translation; names assigned in it are its locals."""
 
-    def __init__(self, node, names, tables):
+    def __init__(self, node, names, tables, helpers):
         self.node, self.names, self.tables = node, names, tables
+        self.helpers = helpers
         a = node.args
         if a.vararg or a.kwarg or a.kwonlyargs or a.defaults or a.posonlyargs:
             _refuse(node, "parameters are positional, with no defaults")
@@ -252,10 +253,11 @@ class _Function:
             # Python's rule: the first unless the second is strictly beyond.
             return "(%s %s %s ? %s : %s)" % (args[1], "<" if f.id == "min" else ">",
                                              args[0], args[1], args[0])
-        if f.id == "div" and len(args) == 2:
+        helper = self.helpers.get(f.id)
+        if helper == "div" and len(args) == 2:
             return "(%s / %s)" % tuple(args)
-        if f.id in ("fdiv", "pmod") and len(args) == 2:
-            return "dash_r_%s(%s, %s)" % (f.id, args[0], args[1])
+        if helper in ("fdiv", "pmod") and len(args) == 2:
+            return "dash_r_%s(%s, %s)" % (helper, args[0], args[1])
         if f.id in self.names:
             return "%s(%s)" % (self.names[f.id], ", ".join(args))
         _refuse(e, "%s() is not in the restricted form" % f.id)
@@ -400,12 +402,19 @@ def _table(node):
     return json.dumps(value)
 
 
-def translate(source, names):
+HELPERS = {"div": "div", "fdiv": "fdiv", "pmod": "pmod"}
+
+
+def translate(source, names, extern=(), helpers=None):
     """The JavaScript of the restricted-form module *source*.  *names* maps
     each of its functions to its JavaScript name; a function not in it is
-    refused."""
+    refused.  *extern* names tables the JavaScript around the result
+    already declares under the same names: a function may read them, and
+    no text is written for them.  *helpers* maps the names the source
+    calls div, fdiv and pmod by (default: those names)."""
     tree = ast.parse(source)
-    tables, parts, funcs = {}, [], []
+    tables, parts, funcs = {n: None for n in extern}, [], []
+    helpers = HELPERS if helpers is None else helpers
     for node in tree.body:
         if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) \
                 and isinstance(node.value.value, str):
@@ -428,5 +437,5 @@ def translate(source, names):
         else:
             _refuse(node, "a module holds tables and functions")
     for node in funcs:
-        parts.append(_Function(node, names, tables).text())
+        parts.append(_Function(node, names, tables, helpers).text())
     return "\n".join(parts) + "\n"

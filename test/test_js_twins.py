@@ -89,9 +89,14 @@ class TestTheRegistryIsComplete:
     def test_the_counts(self):
         """The registry's size, so a pair cannot leave it unseen."""
         hows = [e["how"] for e in T.PAIRS.values()]
-        assert len(hows) == 136
+        assert len(hows) == 141
         assert {h: hows.count(h) for h in set(hows)} == {
-            "same": 60, "values": 6, "near": 6, "hand": 64}
+            "same": 65, "values": 6, "near": 6, "hand": 64}
+
+    def test_the_pairs_still_written_twice_by_hand(self):
+        """ARCH-4's measure: it goes down as families get one definition."""
+        by_hand = [k for k, e in T.PAIRS.items() if not e.get("generated")]
+        assert len(by_hand) == 136
 
 
 @requires_node
