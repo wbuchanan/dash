@@ -784,9 +784,17 @@ _PLAIN_DIGESTS = {
         # 85adaf76... (served); yaxis2 f7db6b5f... -> 488fed5a... and
         # 59887780... -> e8a11ffa...; the same under both
         # Pythons.
-        "f9aa2f344ec967fa02776f23c80d773aae023f8c482c0a7441b907ffcbc2e81d",
+        # ARCH-4 (28nov2026): the Stata writer's calendar and the date-tick
+        # model generated from their one definitions (dates.calendar,
+        # dates.ticks); writer and finish JS text only: the two script
+        # constants of b3606c9f spliced into the new tree give the old
+        # digests; the same under both Pythons: f9aa2f34... -> ce3d4881...
+        # (saved) and yaxis2 488fed5a... -> 67da357b....  The served
+        # digests are not re-derived while the served application is
+        # suspended.
+        "ce3d48810d85d28e2e6eee097d5238c78597954a6583952acea6c2f22da8ac57",
     ("saved", "yaxis2"):
-        "488fed5afd28903c56c3763fe25087703b63b3cde7de027df977fd75b393c115",
+        "67da357beea017f788c24122316dcc2bae602ee327341543554ff280fd2ff961",
     ("served", "plain"):
         "85adaf761c753e411a344c0ecc490bfeb40e7e1752e4a93a848668f09d70c6e5",
     ("served", "yaxis2"):
