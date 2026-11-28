@@ -22,8 +22,8 @@ Branch `architecture-consolidation`.  Tasks 1 and 2 (the function record, the tw
 | Dates: what is left | | | see below | |
 | Counting rules: Stata's percentile | `counts.percentile` | 1 | done | `618a5ae7` |
 | Counting rules: the colour key's cuts and a value's bin | `counts.cuts` | 2 | done | `618a5ae7` |
-| Counting rules: minor ticks between majors | `counts.minor` | 2 | done | this commit |
-| Counting rules: the centres of a key's levels | `counts.key` | 1 | done | this commit |
+| Counting rules: minor ticks between majors | `counts.minor` | 2 | done | `98ea4e7c` |
+| Counting rules: the centres of a key's levels | `counts.key` | 1 | done | `98ea4e7c` |
 | Counting rules: closed | | | see below | |
 | Number formats | | | second trial first | |
 | Fits | | | after the format trial | |
