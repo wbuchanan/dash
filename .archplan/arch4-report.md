@@ -18,7 +18,7 @@ Branch `architecture-consolidation`.  Tasks 1 and 2 (the function record, the tw
 | Family | Definition | Functions in it | State | Commit |
 |---|---|---|---|---|
 | Dates: the calendar of a date | `dates.calendar` | 3 | done | `cd5b4535` |
-| Dates: the date-tick model | `dates.ticks` | 17 | done | this commit |
+| Dates: the date-tick model | `dates.ticks` | 17 | done | `cbae55f0` |
 | Dates: what is left | | | see below | |
 | Counting rules | | | next | |
 | Number formats | | | second trial first | |
