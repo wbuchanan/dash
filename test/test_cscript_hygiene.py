@@ -326,7 +326,8 @@ class TestTheChecksReachEveryScript:
         # suspended, 25nov2026).
         # 87 -> 88: test_qualifier_basic.cscript (the everyday qualifier
         # checks, 28nov2026).
-        assert len(_CSCRIPTS) == 88, (
+        # 88 -> 89: test_option_validation_basic.cscript (28nov2026).
+        assert len(_CSCRIPTS) == 89, (
             f"{len(_CSCRIPTS)} .cscript files found in {_HERE}"
         )
 

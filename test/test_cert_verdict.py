@@ -297,8 +297,11 @@ class TestTheTiers:
         # wp33-wp51 too (22nov2026, make test-all under 5 minutes); and
         # the full qualifier script (28nov2026, the maintainer's ruling;
         # test_qualifier_basic.cscript is the everyday check).
-        # old -> new: the truth scripts -> they and test_qualifier_in_stata
-        assert V.release_scripts(text) == ["test_qualifier_in_stata.cscript"] + [
+        # old -> new: the truth scripts -> they and test_qualifier_in_stata;
+        # and test_option_validation (28nov2026, the same ruling;
+        # test_option_validation_basic.cscript is its everyday check).
+        assert V.release_scripts(text) == ["test_option_validation.cscript",
+                "test_qualifier_in_stata.cscript"] + [
             "test_wp%02d_truth.cscript" % n for n in
             (29, 30, 31, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46,
              47, 49, 51)]

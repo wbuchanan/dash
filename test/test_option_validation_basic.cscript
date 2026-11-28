@@ -1,0 +1,94 @@
+*! test_option_validation_basic.cscript  v1.0
+*! Certification script: the everyday checks of how dash takes an option's
+*! value.
+*!
+*! The full set -- several hundred values, every gated option, twoway's
+*! words for each refusal -- is test_option_validation.cscript, which runs
+*! in the release tier since 28nov2026 (the maintainer's ruling: it took
+*! about 120 s of every run and was the longest script of the eight
+*! sessions).  This script keeps one case of each kind of rule in dash's
+*! option table (`_dash_option_rules' in dash.ado), each copied from the
+*! full script:
+*!
+*!   OV-B1   a style name is accepted                    msize(large)
+*!   OV-B2   a name twoway does not know is passed on     msize(abc)
+*!   OV-B3   a number outside twoway's range is refused   lwidth(-1), r(198)
+*!   OV-B4   an option twoway does not have is refused    jseed(abc), r(198)
+*!   OV-B5   a number-only option refuses a bad number    malpha(150), r(198)
+*!   OV-B6   a whole-number option refuses a fraction     lpoly degree(1.5)
+*!   OV-B7   dash's own limit                             kdensity n(20000)
+*!   OV-B8   an accepted statistical value                histogram bin(12)
+*!   OV-B9   a variable that does not exist, r(111)       hover(nosuchvar)
+*!   OV-B10  a variable abbreviation is written in full   mlabel(mak)
+*!   OV-B11  by()'s variables are written in full         by(for, total)
+*!   OV-B12  a KPI format that is no format is refused    fmt(bogus)
+*!   OV-B13  a KPI format is accepted                     fmt(%9.2f)
+*!
+*! Every probe registers with name(): a refusal is raised before anything
+*! is written, and the normalised value is read from the registry.  No
+*! page is built.
+*!
+*! Usage:  via run_all_cscripts.do (the dash directory must be on the
+*!         ado-path).
+*! Version: 1.0  28nov2026
+
+cscript "dash option validation, everyday checks" adodir ".."
+
+clear all
+// Certification timing: run_all_cscripts.do reads timer 100 when this
+// script ends; with DASH_CERT_PROFILE set it also prints the profile.
+timer clear 100
+timer on 100
+local _cert_prof : environment DASH_CERT_PROFILE
+if "`_cert_prof'" != "" {
+    capture profiler clear
+    profiler on
+}
+set more off
+
+do "cert_helpers.do"
+qui run "../dash_parse.mata"
+qui run "../dash.ado"
+
+global dash_nobrowser 1
+sysuse auto, clear
+
+// The tally (cert_option_validation.do's helpers count into these).
+global ov_nfail    = 0
+global ov_faillist ""
+
+do "cert_option_validation.do"
+
+_ov_case OV-B1 `"dash scatter mpg weight, msize(large) name(ovB1)"' 0 ""
+_ov_case OV-B2 `"dash scatter mpg weight, msize(abc) name(ovB2)"' 0 ""
+_ov_case OV-B3 `"dash line mpg weight, sort lwidth(-1) name(ovB3)"' 198 lwidth
+_ov_case OV-B4 `"dash scatter mpg weight, jitter(5) jseed(abc) name(ovB4)"' 198 jseed
+_ov_case OV-B5 `"dash scatter mpg weight, malpha(150) name(ovB5)"' 198 malpha
+_ov_case OV-B6 `"dash lpoly mpg weight, degree(1.5) name(ovB6)"' 198 degree
+_ov_case OV-B7 `"dash kdensity mpg, n(20000) name(ovB7)"' 198 n
+_ov_case OV-B8 `"dash histogram mpg, bin(12) name(ovB8)"' 0 ""
+_ov_case OV-B9 `"dash scatter mpg weight, hover(nosuchvar) name(ovB9)"' 111 hover
+_ov_case OV-B10 `"dash scatter mpg weight, mlabel(mak) name(ovB10)"' 0 "" `""mlabel":"make""'
+_ov_case OV-B11 `"dash scatter mpg weight, by(for, total) name(ovB11)"' 0 "" `""by":"foreign, total""'
+_ov_case OV-B12 `"dash kpi mean(mpg), name(k) title(T) fmt(bogus)"' 198 fmt
+_ov_case OV-B13 `"dash kpi mean(mpg), name(k) title(T) fmt(%9.2f)"' 0 ""
+
+// Summary
+// ----------------------------------------------------------------
+local nfail    = ${ov_nfail}
+local faillist "${ov_faillist}"
+macro drop ov_nfail ov_faillist
+capture dash clear
+capture erase "`c(tmpdir)'dash_ov.log"
+display as text ""
+display as text "============================================================"
+if `nfail' == 0 {
+    display as text "  test_option_validation_basic: ALL CHECKS PASSED"
+    display as text "============================================================"
+}
+else {
+    display as error "  test_option_validation_basic: `nfail' CHECK(S) FAILED"
+    display as error "  failing:`faillist'"
+    display as text "============================================================"
+    exit 9
+}
