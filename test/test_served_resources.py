@@ -539,7 +539,11 @@ _SAVED_DIGEST = (
     # (formats.text); writer JS text only: the writer's script constant
     # of 6dd1ade0 spliced into the new tree gives 82e3495; the same under
     # both Pythons.
-    "c534e8596620412028abe412062be5c2fb126fb2688173720062c56872b06ccb")
+    # old -> new: c534e85 -> d8a7bfa: ARCH-4, the t distribution generated
+    # from its one definition (fits.tdist); filter JS text only: the
+    # filter script of 6ce204b9 spliced into the new tree gives c534e85;
+    # the same under both Pythons.
+    "d8a7bfaf14f5aad838d929fb82018cdb0f7d9ff8e23d20e4907fcb076594b88d")
 
 
 # ===========================================================================

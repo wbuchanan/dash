@@ -71,7 +71,9 @@ class TestTheDriftGuard:
         marked = {k for k, e in T.PAIRS.items() if e.get("generated")}
         assert marked == made
         for k in marked:
-            assert T.PAIRS[k]["how"] == "same", k
+            # a definition that uses exp or log (libm) agrees across the
+            # two languages closely, not bit for bit
+            assert T.PAIRS[k]["how"] in ("same", "near"), k
             assert T.PAIRS[k]["py"] == "_" + k, k
 
 
@@ -693,3 +695,86 @@ class TestTheFormatText:
         out = [repr(dr._dash_fmt(v, f)) for v, f in _format_cases()]
         assert len(out) > 3000
         assert hashlib.sha256("\n".join(out).encode()).hexdigest() == "61a7ad1e6054045cd0d2b06ba0f1b7bdd33e4442aac53ffa98d4d7be1916938c"
+
+
+class TestTheTDistribution:
+    """fits.tdist: the functions behind a confidence band's t quantile,
+    against closed forms and the standard library, which neither the
+    definition nor its JavaScript uses."""
+
+    def test_its_table_is_lanczos_s(self):
+        assert len(dr._DASH_R_LANCZOS) == 9
+        assert dr._DASH_R_LANCZOS[0] == 0.99999999999980993
+
+    def test_lgamma_is_the_library_s_to_twelve_digits(self):
+        for u in _stream(31, 3000):
+            x = 0.5 + 300 * u
+            want = math.lgamma(x)
+            assert abs(dr._dash_r_lgamma(x) - want) <= 1e-12 * max(abs(want), 1.0), x
+        # whole numbers: the logarithm of a factorial
+        assert dr._dash_r_lgamma(5) == pytest.approx(math.log(24), rel=1e-13)
+        # below one half, by reflection
+        assert dr._dash_r_lgamma(0.25) == pytest.approx(math.lgamma(0.25), rel=1e-12)
+
+    def test_the_incomplete_beta_s_identities(self):
+        """I_x(1, 1) = x; I_x(a, b) = 1 - I_(1-x)(b, a); I_x(a, 1) = x^a."""
+        us = _stream(37, 6000)
+        for _ in range(1500):
+            a, b, x = 0.5 + 20 * next(us), 0.5 + 20 * next(us), next(us)
+            assert dr._dash_r_betainc(1, 1, x) == pytest.approx(x, rel=1e-13)
+            assert dr._dash_r_betainc(a, b, x) == pytest.approx(
+                1 - dr._dash_r_betainc(b, a, 1 - x), abs=1e-13)
+            assert dr._dash_r_betainc(a, 1, x) == pytest.approx(x ** a, rel=1e-12,
+                                                                abs=1e-300)
+        assert dr._dash_r_betainc(2, 3, 0) == 0 and dr._dash_r_betainc(2, 3, 1) == 1
+        # I_x(1, 1) = x (1 - x) cf / 1, so the fraction is 1 / (1 - x)
+        assert dr._dash_r_betacf(1, 1, 0.5) == pytest.approx(2.0, rel=1e-14)
+
+    def test_the_cdf_s_closed_forms(self):
+        """One degree of freedom is the Cauchy distribution; two has the
+        closed form 1/2 + t / (2 sqrt(2 + t^2))."""
+        for u in _stream(41, 2000):
+            t = (u - 0.5) * 40
+            assert dr._dash_r_t_cdf(t, 1) == pytest.approx(
+                0.5 + math.atan(t) / math.pi, abs=1e-13)
+            assert dr._dash_r_t_cdf(t, 2) == pytest.approx(
+                0.5 + t / (2 * math.sqrt(2 + t * t)), abs=1e-13)
+        assert dr._dash_r_t_cdf(0, 7) == 0.5
+
+    def test_the_quantile_s_closed_forms(self):
+        for u in _stream(43, 2000):
+            p = 0.001 + 0.998 * u
+            assert dr._dash_r_t_ppf(p, 1) == pytest.approx(
+                math.tan(math.pi * (p - 0.5)), rel=1e-10, abs=1e-12)
+            assert dr._dash_r_t_ppf(p, 2) == pytest.approx(
+                (2 * p - 1) / math.sqrt(2 * p * (1 - p)), rel=1e-10, abs=1e-12)
+        # Stata: invttail(10, .025) = 2.2281389, invttail(30, .025) = 2.0422725
+        assert dr._dash_r_t_ppf(0.975, 10) == pytest.approx(2.2281388519649385,
+                                                            rel=1e-11)
+        assert dr._dash_r_t_ppf(0.975, 30) == pytest.approx(2.0422724563012373,
+                                                            rel=1e-11)
+        assert dr._dash_r_t_ppf(0.5, 9) == 0
+        # a large sample's quantile is the normal's
+        from statistics import NormalDist
+        assert dr._dash_r_t_ppf(0.975, 1e7) == pytest.approx(
+            NormalDist().inv_cdf(0.975), rel=1e-6)
+
+    def test_the_old_name_checks_what_it_is_given(self):
+        assert dr._t_ppf(0.975, 10) == dr._dash_r_t_ppf(0.975, 10)
+        assert type(dr._t_ppf(0.5, 3)) is float
+        for p, df in ((0, 5), (1, 5), (0.5, 0), (0.5, -1)):
+            with pytest.raises(ValueError):
+                dr._t_ppf(p, df)
+
+    @pytest.mark.skipif(not __import__("shutil").which("node"),
+                        reason="node is not installed")
+    def test_the_page_agrees_to_eleven_digits(self):
+        """The two languages run one text; their exp and log differ in the
+        last bits, so the quantiles agree closely, not bit for bit."""
+        cases = [[0.5 + lev / 200, df] for lev in (90, 95, 99)
+                 for df in (1, 2, 3, 5, 10, 30, 100, 1000)]
+        got = jsvec.replay(dr, {"dash_t_ppf": [json.dumps(c) for c in cases]})
+        for c, r in zip(cases, got["dash_t_ppf"]):
+            assert json.loads(r[0]) == pytest.approx(dr._t_ppf(*c), rel=1e-11), c
+        bad = jsvec.replay(dr, {"dash_t_ppf": ["[0, 5]", "[0.5, 0]"]})["dash_t_ppf"]
+        assert [json.loads(r[0]) for r in bad] == [{"$n": "NaN"}, {"$n": "NaN"}]

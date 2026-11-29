@@ -27,7 +27,8 @@ Branch `architecture-consolidation`.  Tasks 1 and 2 (the function record, the tw
 | Counting rules: closed | | | see below | |
 | Number formats: text helpers and the date writer | `formats.text` | 8 | done (the maintainer's choice (a), 28nov2026) | `5d84a896` |
 | Number formats: digits, the f, g and e writers, parsing | | | stay by hand (see the trial) | |
-| Fits | | | after the format trial | |
+| Fits: the t distribution behind a confidence band | `fits.tdist` | 5 | done | this commit |
+| Fits: everything that works on a whole column | | | stays by hand (measured; see below) | |
 
 ### Dates: proof
 
@@ -125,13 +126,39 @@ The maintainer chose (a) on 28nov2026: the helpers and the date writer, no rewri
 | Output record, 1,002 entries, both Bokeh versions, callback text masked | identical |
 | Whole Python tier; batch tier | 24,284 passed and one failure, a speed test of lowess that passes alone (the machine's load average was 35); 8,210 passed |
 
+### Fits (29nov2026)
+
+**What plain loops cost.**  The restricted form is loops; numpy does a regression on a whole column in compiled code.  Measured on the regression itself (`_dash_wls` against the trial's loop version of the same arithmetic):
+
+| Rows | numpy | plain loops | Slower by |
+|---|---|---|---|
+| 1,000 | 0.0002 s | 0.003 s | 14 times |
+| 10,000 | 0.0009 s | 0.029 s | 34 times |
+| 100,000 | 0.006 s | 0.29 s | 50 times |
+
+So, by the rule this package adopted for the counting rules (a rule is converted only where the Python does not get slower), every fit whose Python works on columns or matrices stays as two copies under the registry's test: the regression and its band (`wls`, `fitci_se`, `qfit_design`), the fractional polynomials, `lowess`, `lpoly` and its bandwidth, the kernels, the median bands, the spline and Shepard surfaces.  That is 25 or so of the family's 30 pairs.  The maintainer's ruling that last digits may change removed the other obstacle, the two languages' different methods; it does not remove this one.
+
+**What was converted: `fits.tdist`.**  The five scalar functions behind a band's t quantile: the logarithm of the gamma function, the incomplete beta function and its continued fraction, the t distribution's CDF and its quantile.  They use `exp`, `log`, `log1p` and `sin`, whose last bits each language's library decides, so the translator takes them only for a definition that asks (`libm`); such a definition's two languages agree closely, not bit for bit, and its registry pairs state a bound.
+
+| Check | Result |
+|---|---|
+| The held vectors of the four removed script functions, under the new names; and of `dash_t_ppf` | all identical |
+| Old tree against new, `dash_t_ppf`, 7,449 inputs | 0 differ: the script gives what it gave |
+| Old tree against new, `_t_ppf`, the same inputs | 2,390 differ in their last digits, the largest relative difference 1.5e-10 (the ruling of 28nov2026) |
+| Python against the script | agree to 1.6e-12 (to 1.5e-10 before) |
+| Against closed forms neither copy uses: the Cauchy and two-degree CDF and quantile, the beta function's identities, `math.lgamma` | within the tests' bounds (1e-10 to 1e-13) |
+| Output record, 1,002 entries, both Bokeh versions, callback text masked | 1 entry differs, in the 15th digit of an axis range: `.archplan/BASELINE-CHANGES.md` row 2 |
+| Whole Python tier; batch tier | 24,305 passed and two failures of time-bounded tests under a load average of 35, each passing alone; 8,210 passed |
+
+`dash_invnormal` stays by hand: Python takes the normal quantile from the standard library's exact routine, the script from a bisection.
+
 ## Measures
 
 | Measure | At the trial | Now |
 |---|---|---|
-| Pairs still written twice by hand (registry) | 136 (137 with the tick rule's pair, registered later) | 115 |
-| Pairs of a generated function and its definition | 0 | 36 |
-| Script functions with recorded vectors | 170 of 239 | 185 of 253 |
+| Pairs still written twice by hand (registry) | 136 (137 with the tick rule's pair, registered later) | 111 |
+| Pairs of a generated function and its definition | 0 | 41 |
+| Script functions with recorded vectors | 170 of 239 | 186 of 254 |
 
 ## Tests touched, and why
 

@@ -25,8 +25,9 @@ A function ``_dash_x`` of a definition is ``dash_x`` in the page.  BLOCKS
 names, per id, the tables and numbers the surrounding JavaScript already
 declares (``extern``: names, or Python name to JavaScript name), the
 hand-written functions the definition calls (``calls``: Python name to
-JavaScript name) and whether the block carries the two helper functions
-(``prelude``).
+JavaScript name), whether the block carries the two helper functions
+(``prelude``) and whether it may use exp, log, log1p and sin (``libm``:
+its two languages then agree closely, not bit for bit).
 
 To change such a rule: edit the Python between the markers, run this
 script, then the function record's check (scripts/arch/jsvec.py) and the
@@ -64,6 +65,7 @@ BLOCKS = {
     "counts.key": {},
     "formats.text": {"extern": ("_DASH_FMT_CODES", "_DASH_FMT_WIDTHS",
                                 "_DASH_FMT_MONTHS", "_DASH_FMT_DAYS")},
+    "fits.tdist": {"libm": True},
 }
 
 _PY = re.compile(r"^# BEGIN one definition (\S+) \([^\n]*\)\n(.*?)^# END one definition \1\n",
@@ -92,7 +94,7 @@ def generate(block_id, source, blocks=None):
     names.update({n: js_name(n)
                   for n in re.findall(r"^def (\w+)\(", source, re.M)})
     js = py2js.translate(source, names, extern=conf.get("extern", ()),
-                         helpers=HELPERS)
+                         helpers=HELPERS, libm=bool(conf.get("libm")))
     if "\\" in js or '"""' in js:
         raise py2js.Refused("%s: the JavaScript holds a backslash or a "
                             "triple quote, which a script constant would "

@@ -68,3 +68,27 @@ The re-taken baseline is the merge of two runs; only the unseeded `jitter()` exa
 | `cert-3b65b5db6a` | `KPI 'zqk1' registered`, rc 0 | `option name() required`, r(198) |
 
 The three were recorded twice and agree.  The other 1,261 units are identical to the baseline (the full Stata check, run before the three were re-taken).  No page changed, so the model and pixel baselines stand.
+
+## 2. 29nov2026: the t quantile has one definition (ARCH-4, fits.tdist)
+
+- **Not a bug fix.**  The maintainer ruled on 28nov2026 that fitted-line numbers may change in insignificant digits so that the fit family can have one definition.  This row lists what changed, as that ruling asks.
+- **Change:** `dash_render.py`: `_betacf`, `_betainc`, `_t_cdf` and the body of `_t_ppf` are replaced by the one definition `fits.tdist` (`_dash_r_lgamma`, `_dash_r_betacf`, `_dash_r_betainc`, `_dash_r_t_cdf`, `_dash_r_t_ppf`), from which the page's script is generated.  The Python used `math.lgamma`; the definition uses the Lanczos approximation the page's script always used, since a browser has no `lgamma`.
+- **What changes in a number:** the Python t quantile, in its last digits.  Old against new on 7,449 (probability, degrees of freedom) pairs: 2,390 differ at all, the largest relative difference 1.5e-10.  The page's script gives exactly what it gave (0 of 7,449 differ).  The two languages now agree to 1.6e-12 where they agreed to 1.5e-10.
+
+### Records that changed
+
+| Check | Result |
+|---|---|
+| Drawn models and after a move, 1,002 entries, Bokeh 3.9 and 3.8, callback text masked | 1,001 identical; 1 differs |
+| The one entry | `move/fpfitci [fw=rep], dropdown`, its drawn models (saved and served), not its after-move models |
+| What differs in it | the y range's two ends, in the 15th and 16th significant digit: end 30.743639871761157 -> 30.743639871761125, start 9.356585038336526 -> 9.356585038336528 |
+
+| Entry | Part | Bokeh | Old digest | New digest |
+|---|---|---|---|---|
+| `move/fpfitci [fw=rep], dropdown` | saved, callback text masked | 3.9 | `92b70ced08ce3557` | `53e362735b4a29e9` |
+| | served, callback text masked | 3.9 | `45ac9c1d546d409b` | `dc59e1ba998b16c4` |
+| | saved, callback text masked | 3.8 | `36b6177b67ed471e` | `2dc81cd23c35291e` |
+| | served, callback text masked | 3.8 | `03c492d23535fd7f` | `92305f366dfe663c` |
+
+The record's canonical form rounds a number before it is digested, which is why the other entries with a confidence band keep their digests although their quantile moved in its last digits.  The model baselines of both Bokeh versions were re-taken after this check.
+

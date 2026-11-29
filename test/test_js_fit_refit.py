@@ -336,7 +336,7 @@ class TestTPpf:
 
     def test_lgamma(self):
         xs = [0.5, 1.0, 1.5, 2.5, 5.0, 10.5, 36.0, 500.5, 5000.0, 5e4]
-        got = _js("%s.map(dash_lgamma)" % json.dumps(xs))
+        got = _js("%s.map(dash_r_lgamma)" % json.dumps(xs))
         for x, g in zip(xs, got):
             assert g == pytest.approx(math.lgamma(x), rel=1e-13, abs=1e-14)
 

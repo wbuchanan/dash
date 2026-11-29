@@ -89,15 +89,15 @@ class TestTheRegistryIsComplete:
     def test_the_counts(self):
         """The registry's size, so a pair cannot leave it unseen."""
         hows = [e["how"] for e in T.PAIRS.values()]
-        assert len(hows) == 153
+        assert len(hows) == 155
         assert {h: hows.count(h) for h in set(hows)} == {
-            "same": 80, "values": 6, "near": 5, "hand": 62}
+            "same": 79, "values": 6, "near": 8, "hand": 62}
 
     def test_the_pairs_still_written_twice_by_hand(self):
         """ARCH-4's measure: it goes down as families get one definition."""
         by_hand = [k for k, e in T.PAIRS.items()
                    if not e.get("generated") and not e.get("over")]
-        assert len(by_hand) == 115
+        assert len(by_hand) == 111
 
     def test_a_wrapper_pair_holds_no_rule(self):
         """An "over" pair: the script's copy is a few lines that call the
@@ -106,7 +106,7 @@ class TestTheRegistryIsComplete:
         from scripts import gen_twins
         lib = jsvec.library(dr)[0]
         over = {k: e for k, e in T.PAIRS.items() if e.get("over")}
-        assert len(over) == 2
+        assert len(over) == 3
         for key, e in over.items():
             assert e["over"] in gen_twins.BLOCKS, key
             m = jsvec._HEADER.search(lib, lib.index("function %s(" % key))

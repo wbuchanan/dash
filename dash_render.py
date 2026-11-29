@@ -31221,64 +31221,116 @@ def _mband_default_bands(n: int) -> int:
                int(math.floor(min(math.sqrt(n), 10.0 * math.log10(n)) + 0.5)))
 
 
-def _betacf(a: float, b: float, x: float) -> float:
-    """Continued fraction for the incomplete beta function (Lentz's method)."""
-    TINY, EPS, ITMAX = 1e-300, 3e-16, 300
-    qab, qap, qam = a + b, a + 1.0, a - 1.0
-    c = 1.0
-    d = 1.0 - qab * x / qap
-    if abs(d) < TINY:
-        d = TINY
-    d = 1.0 / d
+# BEGIN one definition fits.tdist (the page's JavaScript is generated from this text by scripts/gen_twins.py; restricted form, see scripts/py2js.py)
+_DASH_R_LANCZOS = [0.99999999999980993, 676.5203681218851, -1259.1392167224028,
+                   771.32342877765313, -176.61502916214059, 12.507343278686905,
+                   -0.13857109526572012, 9.9843695780195716e-6,
+                   1.5056327351493116e-7]
+
+
+def _dash_r_lgamma(x):
+    """The logarithm of the gamma function at *x*, by Lanczos's
+    approximation (g = 7, nine terms; about 15 digits), with the reflection
+    formula below one half."""
+    if x < 0.5:
+        return math.log(_dash_r_div(math.pi, abs(math.sin(math.pi * x)))) \
+            - _dash_r_lgamma(1 - x)
+    xx = x - 1
+    a = _DASH_R_LANCZOS[0]
+    t = xx + 7.5
+    for i in range(1, 9):
+        a += _dash_r_div(_DASH_R_LANCZOS[i], xx + i)
+    return 0.5 * math.log(2 * math.pi) + (xx + 0.5) * math.log(t) - t + math.log(a)
+
+
+def _dash_r_betacf(a, b, x):
+    """The continued fraction of the incomplete beta function, by Lentz's
+    method (Numerical Recipes 6.4): at most 300 terms, to 3e-16."""
+    qab = a + b
+    qap = a + 1
+    qam = a - 1
+    c = 1
+    d = 1 - _dash_r_div(qab * x, qap)
+    if abs(d) < 1e-300:
+        d = 1e-300
+    d = _dash_r_div(1, d)
     h = d
-    for m in range(1, ITMAX + 1):
+    for m in range(1, 301):
         m2 = 2 * m
-        aa = m * (b - m) * x / ((qam + m2) * (a + m2))
-        d = 1.0 + aa * d
-        if abs(d) < TINY:
-            d = TINY
-        c = 1.0 + aa / c
-        if abs(c) < TINY:
-            c = TINY
-        d = 1.0 / d
+        aa = _dash_r_div(m * (b - m) * x, (qam + m2) * (a + m2))
+        d = 1 + aa * d
+        if abs(d) < 1e-300:
+            d = 1e-300
+        c = 1 + _dash_r_div(aa, c)
+        if abs(c) < 1e-300:
+            c = 1e-300
+        d = _dash_r_div(1, d)
         h *= d * c
-        aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2))
-        d = 1.0 + aa * d
-        if abs(d) < TINY:
-            d = TINY
-        c = 1.0 + aa / c
-        if abs(c) < TINY:
-            c = TINY
-        d = 1.0 / d
+        aa = _dash_r_div(-(a + m) * (qab + m) * x, (a + m2) * (qap + m2))
+        d = 1 + aa * d
+        if abs(d) < 1e-300:
+            d = 1e-300
+        c = 1 + _dash_r_div(aa, c)
+        if abs(c) < 1e-300:
+            c = 1e-300
+        d = _dash_r_div(1, d)
         delta = d * c
         h *= delta
-        if abs(delta - 1.0) < EPS:
+        if abs(delta - 1) < 3e-16:
             break
     return h
 
 
-def _betainc(a: float, b: float, x: float) -> float:
-    """Regularised incomplete beta function I_x(a, b)."""
-    if x <= 0.0:
-        return 0.0
-    if x >= 1.0:
-        return 1.0
-    lbeta = (math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b)
-             + a * math.log(x) + b * math.log1p(-x))
-    front = math.exp(lbeta)
-    if x < (a + 1.0) / (a + b + 2.0):
-        return front * _betacf(a, b, x) / a
-    return 1.0 - math.exp(
-        math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b)
-        + b * math.log1p(-x) + a * math.log(x)
-    ) * _betacf(b, a, 1.0 - x) / b
+def _dash_r_betainc(a, b, x):
+    """The regularised incomplete beta function I_x(a, b), for a and b
+    above zero: 0 at or below x = 0, 1 at or above x = 1."""
+    if x <= 0:
+        return 0
+    if x >= 1:
+        return 1
+    lb = _dash_r_lgamma(a + b) - _dash_r_lgamma(a) - _dash_r_lgamma(b)
+    if x < _dash_r_div(a + 1, a + b + 2):
+        return _dash_r_div(math.exp(lb + a * math.log(x) + b * math.log1p(-x))
+                           * _dash_r_betacf(a, b, x), a)
+    return 1 - _dash_r_div(math.exp(lb + b * math.log1p(-x) + a * math.log(x))
+                           * _dash_r_betacf(b, a, 1 - x), b)
 
 
-def _t_cdf(t: float, df: float) -> float:
-    """CDF of Student's t with *df* degrees of freedom."""
-    xx = df / (df + t * t)
-    p = 0.5 * _betainc(0.5 * df, 0.5, xx)
-    return 1.0 - p if t > 0 else p
+def _dash_r_t_cdf(t, df):
+    """P(T <= t) for Student's t with *df* degrees of freedom."""
+    xx = _dash_r_div(df, df + t * t)
+    p = 0.5 * _dash_r_betainc(0.5 * df, 0.5, xx)
+    if t > 0:
+        return 1 - p
+    return p
+
+
+def _dash_r_t_ppf(p, df):
+    """The quantile t with P(T <= t) = *p* (0 < p < 1) for Student's t with
+    *df* > 0 degrees of freedom: the CDF inverted by bisection, to 1e-13 of
+    the answer."""
+    if abs(p - 0.5) < 1e-15:
+        return 0
+    lo = -1
+    hi = 1
+    while _dash_r_t_cdf(lo, df) > p:
+        lo *= 2
+        if lo < -1e12:
+            break
+    while _dash_r_t_cdf(hi, df) < p:
+        hi *= 2
+        if hi > 1e12:
+            break
+    for i in range(200):
+        mid = 0.5 * (lo + hi)
+        if _dash_r_t_cdf(mid, df) < p:
+            lo = mid
+        else:
+            hi = mid
+        if hi - lo < 1e-13 * max(1, abs(mid)):
+            break
+    return 0.5 * (lo + hi)
+# END one definition fits.tdist
 
 
 def _t_ppf(p: float, df: float) -> float:
@@ -31289,7 +31341,9 @@ def _t_ppf(p: float, df: float) -> float:
     quantile because Stata's twoway qfitci uses an analytic band rather than
     a bootstrap.  Rather than either bolting on a scipy import or accepting a
     band that does not match Stata, the quantile is computed here: the t CDF
-    from the regularised incomplete beta, then inverted by bisection.
+    from the regularised incomplete beta, then inverted by bisection
+    (:func:`_dash_r_t_ppf`, the one definition the saved page's
+    ``dash_r_t_ppf`` is generated from).
 
     Accuracy is checked against scipy in test_statistical_defaults.py
     wherever scipy is installed.
@@ -31305,26 +31359,7 @@ def _t_ppf(p: float, df: float) -> float:
         raise ValueError(f"_t_ppf: p must be in (0, 1), got {p!r}")
     if df <= 0:
         raise ValueError(f"_t_ppf: df must be positive, got {df!r}")
-    if abs(p - 0.5) < 1e-15:
-        return 0.0
-    lo, hi = -1.0, 1.0
-    while _t_cdf(lo, df) > p:
-        lo *= 2.0
-        if lo < -1e12:
-            break
-    while _t_cdf(hi, df) < p:
-        hi *= 2.0
-        if hi > 1e12:
-            break
-    for _ in range(200):
-        mid = 0.5 * (lo + hi)
-        if _t_cdf(mid, df) < p:
-            lo = mid
-        else:
-            hi = mid
-        if hi - lo < 1e-13 * max(1.0, abs(mid)):
-            break
-    return 0.5 * (lo + hi)
+    return float(_dash_r_t_ppf(p, df))
 
 
 def _dash_range_pair(options: dict, layer: str, what: str
@@ -39526,67 +39561,123 @@ function dash_fitci_se(Xg, fit, std) {
 // beta (_betainc; Lentz's continued fraction, _betacf) through lgamma
 // (Lanczos, g = 7, nine terms), inverted by bisection.  NaN for p outside
 // (0, 1) or df <= 0, where Python raises.
-function dash_lgamma(x) {
-    const C = [0.99999999999980993, 676.5203681218851, -1259.1392167224028,
-               771.32342877765313, -176.61502916214059, 12.507343278686905,
-               -0.13857109526572012, 9.9843695780195716e-6,
-               1.5056327351493116e-7];
-    if (x < 0.5) return Math.log(Math.PI / Math.abs(Math.sin(Math.PI * x))) - dash_lgamma(1 - x);
-    x -= 1;
-    let a = C[0];
-    const t = x + 7.5;
-    for (let i = 1; i < 9; i++) a += C[i] / (x + i);
-    return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
+// BEGIN generated fits.tdist (by scripts/gen_twins.py from the one definition in dash_render.py; edit that, not this text)
+const _DASH_R_LANCZOS = [0.9999999999998099, 676.5203681218851, -1259.1392167224028, 771.3234287776531, -176.6150291621406, 12.507343278686905, -0.13857109526572012, 9.984369578019572e-06, 1.5056327351493116e-07];
+function dash_r_lgamma(x) {
+let xx, a, t, i;
+if (x < 0.5) {
+return Math.log(Math.PI / Math.abs(Math.sin(Math.PI * x))) - dash_r_lgamma(1 - x);
 }
-function dash_betacf(a, b, x) {
-    const TINY = 1e-300, EPS = 3e-16, ITMAX = 300;
-    const qab = a + b, qap = a + 1, qam = a - 1;
-    let c = 1, d = 1 - qab * x / qap;
-    if (Math.abs(d) < TINY) d = TINY;
-    d = 1 / d;
-    let h = d;
-    for (let m = 1; m <= ITMAX; m++) {
-        const m2 = 2 * m;
-        let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
-        d = 1 + aa * d; if (Math.abs(d) < TINY) d = TINY;
-        c = 1 + aa / c; if (Math.abs(c) < TINY) c = TINY;
-        d = 1 / d; h *= d * c;
-        aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
-        d = 1 + aa * d; if (Math.abs(d) < TINY) d = TINY;
-        c = 1 + aa / c; if (Math.abs(c) < TINY) c = TINY;
-        d = 1 / d;
-        const delta = d * c;
-        h *= delta;
-        if (Math.abs(delta - 1) < EPS) break;
-    }
-    return h;
+xx = x - 1;
+a = _DASH_R_LANCZOS[0];
+t = xx + 7.5;
+for (i = 1; i < 9; i += 1) {
+a += _DASH_R_LANCZOS[i] / (xx + i);
 }
-function dash_betainc(a, b, x) {
-    if (x <= 0) return 0;
-    if (x >= 1) return 1;
-    const lb = dash_lgamma(a + b) - dash_lgamma(a) - dash_lgamma(b);
-    if (x < (a + 1) / (a + b + 2)) {
-        return Math.exp(lb + a * Math.log(x) + b * Math.log1p(-x)) * dash_betacf(a, b, x) / a;
-    }
-    return 1 - Math.exp(lb + b * Math.log1p(-x) + a * Math.log(x)) * dash_betacf(b, a, 1 - x) / b;
+return 0.5 * Math.log(2 * Math.PI) + (xx + 0.5) * Math.log(t) - t + Math.log(a);
 }
-function dash_t_cdf(t, df) {
-    const xx = df / (df + t * t);
-    const p = 0.5 * dash_betainc(0.5 * df, 0.5, xx);
-    return t > 0 ? 1 - p : p;
+function dash_r_betacf(a, b, x) {
+let qab, qap, qam, c, d, h, m, m2, aa, delta;
+qab = a + b;
+qap = a + 1;
+qam = a - 1;
+c = 1;
+d = 1 - qab * x / qap;
+if (Math.abs(d) < 1e-300) {
+d = 1e-300;
 }
+d = 1 / d;
+h = d;
+for (m = 1; m < 301; m += 1) {
+m2 = 2 * m;
+aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+d = 1 + aa * d;
+if (Math.abs(d) < 1e-300) {
+d = 1e-300;
+}
+c = 1 + aa / c;
+if (Math.abs(c) < 1e-300) {
+c = 1e-300;
+}
+d = 1 / d;
+h *= d * c;
+aa = (-(a + m)) * (qab + m) * x / ((a + m2) * (qap + m2));
+d = 1 + aa * d;
+if (Math.abs(d) < 1e-300) {
+d = 1e-300;
+}
+c = 1 + aa / c;
+if (Math.abs(c) < 1e-300) {
+c = 1e-300;
+}
+d = 1 / d;
+delta = d * c;
+h *= delta;
+if (Math.abs(delta - 1) < 3e-16) {
+break;
+}
+}
+return h;
+}
+function dash_r_betainc(a, b, x) {
+let lb;
+if (x <= 0) {
+return 0;
+}
+if (x >= 1) {
+return 1;
+}
+lb = dash_r_lgamma(a + b) - dash_r_lgamma(a) - dash_r_lgamma(b);
+if (x < (a + 1) / (a + b + 2)) {
+return Math.exp(lb + a * Math.log(x) + b * Math.log1p((-x))) * dash_r_betacf(a, b, x) / a;
+}
+return 1 - Math.exp(lb + b * Math.log1p((-x)) + a * Math.log(x)) * dash_r_betacf(b, a, 1 - x) / b;
+}
+function dash_r_t_cdf(t, df) {
+let xx, p;
+xx = df / (df + t * t);
+p = 0.5 * dash_r_betainc(0.5 * df, 0.5, xx);
+if (t > 0) {
+return 1 - p;
+}
+return p;
+}
+function dash_r_t_ppf(p, df) {
+let lo, hi, i, mid;
+if (Math.abs(p - 0.5) < 1e-15) {
+return 0;
+}
+lo = -1;
+hi = 1;
+while (dash_r_t_cdf(lo, df) > p) {
+lo *= 2;
+if (lo < (-1000000000000.0)) {
+break;
+}
+}
+while (dash_r_t_cdf(hi, df) < p) {
+hi *= 2;
+if (hi > 1000000000000.0) {
+break;
+}
+}
+for (i = 0; i < 200; i += 1) {
+mid = 0.5 * (lo + hi);
+if (dash_r_t_cdf(mid, df) < p) {
+lo = mid;
+} else {
+hi = mid;
+}
+if (hi - lo < 1e-13 * (Math.abs(mid) > 1 ? Math.abs(mid) : 1)) {
+break;
+}
+}
+return 0.5 * (lo + hi);
+}
+// END generated fits.tdist
 function dash_t_ppf(p, df) {
     if (!(p > 0 && p < 1) || !(df > 0)) return NaN;
-    if (Math.abs(p - 0.5) < 1e-15) return 0;
-    let lo = -1, hi = 1;
-    while (dash_t_cdf(lo, df) > p) { lo *= 2; if (lo < -1e12) break; }
-    while (dash_t_cdf(hi, df) < p) { hi *= 2; if (hi > 1e12) break; }
-    for (let i = 0; i < 200; i++) {
-        const mid = 0.5 * (lo + hi);
-        if (dash_t_cdf(mid, df) < p) lo = mid; else hi = mid;
-        if (hi - lo < 1e-13 * Math.max(1, Math.abs(mid))) break;
-    }
-    return 0.5 * (lo + hi);
+    return dash_r_t_ppf(p, df);
 }
 // _qfit_design: the quadratic design on x and the grid xg, centred and
 // scaled (np.mean, and np.std's population sd); an x with exactly two
@@ -40103,7 +40194,7 @@ function dash_lpoly_rot(x, y, w, degree, kernel, out) {
 // x < a + 1, its continued fraction otherwise (EPS 3e-16, 300 terms).
 function dash_gammainc_p(a, x) {
     if (!(x > 0)) return 0;
-    const gln = dash_lgamma(a);
+    const gln = dash_r_lgamma(a);
     if (x < a + 1) {
         let ap = a, sum = 1 / a, del = sum;
         for (let n = 0; n < 300; n++) {
@@ -89037,7 +89128,7 @@ class ServerAppBuilder:
                       # ... natscale's overflow, and the date units whose
                       # #N ticks _tsnatscale gives (BUGS.md, S3).
                       "_DASH_NATSCALE_INT_LIMIT", "_DASH_TS_UNITS",
-                      "_DASH_R_YEARS",
+                      "_DASH_R_YEARS", "_DASH_R_LANCZOS",
                       "_DASH_TS_PARAMS", "_DASH_TS_PER", "_DASH_TS_SUB",
                       "_DASH_TS_GRIDS", "_DASH_TS_YEARS", "_DASH_TS_LIMITS",
                       # WP-30 P1.3b: the date model's JavaScript port.
@@ -89226,8 +89317,7 @@ class ServerAppBuilder:
                          # on the served page, not here.
                          "_tooltip_precision",
                          "_fp_grid",
-                         "_fp_report_unsupported", "_betacf", "_betainc",
-                         "_t_cdf", "_t_ppf",
+                         "_fp_report_unsupported", "_t_ppf",
                          # The shared dispatch.  Copied verbatim, like the
                          # statistical helpers above and for the same reason:
                          # both modes then run the SAME table, so a plot type
@@ -89377,6 +89467,8 @@ class ServerAppBuilder:
                          "_dash_sci_text", "_dash_f_sci_fallback",
                          "_dash_f_text", "_dash_g_text", "_dash_float32_text",
                          "_dash_r_div", "_dash_r_fdiv", "_dash_r_pmod",
+                         "_dash_r_lgamma", "_dash_r_betacf", "_dash_r_betainc",
+                         "_dash_r_t_cdf", "_dash_r_t_ppf",
                          "_dash_r_itext", "_dash_r_group_thousands",
                          "_dash_r_swap_decimal_comma", "_dash_r_sci_decimals",
                          "_dash_r_tokenize_picture", "_dash_r_picture_width",

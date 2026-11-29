@@ -43,8 +43,10 @@ parameters.  Inside a function:
                spell alike.  str(), format() and f-strings are refused:
                Python and JavaScript spell other numbers differently
 
-Not in the form, on purpose: exp, log, pow and the trigonometric functions
-(their last bits differ between Python's library and a browser's), sum()
+Not in the form unless a module asks for them (libm=True): exp, log, log1p
+and sin, whose last bits differ between Python's library and a browser's,
+so a module that uses them agrees across the two languages to about 1e-15,
+not bit for bit.  Not in the form at all, on purpose: pow, sum()
 and sorting (an order of operations the text does not show), negative
 indices, strings built from numbers, and anything that touches a Bokeh
 model.
@@ -100,6 +102,11 @@ _CMP = {ast.Lt: "<", ast.LtE: "<=", ast.Gt: ">", ast.GtE: ">=",
 _MATH = {"sqrt": "Math.sqrt", "floor": "Math.floor", "ceil": "Math.ceil",
          "trunc": "Math.trunc", "isfinite": "Number.isFinite",
          "isnan": "Number.isNaN"}
+#: Functions whose last bits a language's library decides.  A module that
+#: asks for them (translate(..., libm=True)) gives up bit-for-bit agreement
+#: between its Python and its JavaScript: the two then agree to about 1e-15.
+_LIBM = {"exp": "Math.exp", "log": "Math.log", "log1p": "Math.log1p",
+         "sin": "Math.sin"}
 _TESTS = (ast.Compare, ast.BoolOp)
 
 
@@ -125,9 +132,9 @@ def _bare(text):
 class _Function:
     """One function's translation; names assigned in it are its locals."""
 
-    def __init__(self, node, names, tables, helpers, extern):
+    def __init__(self, node, names, tables, helpers, extern, libm=False):
         self.node, self.names, self.tables = node, names, tables
-        self.helpers, self.extern = helpers, extern
+        self.helpers, self.extern, self.libm = helpers, extern, libm
         a = node.args
         if a.vararg or a.kwarg or a.kwonlyargs or a.defaults or a.posonlyargs:
             _refuse(node, "parameters are positional, with no defaults")
@@ -192,6 +199,8 @@ class _Function:
                     return "Infinity"
                 if e.attr == "nan":
                     return "NaN"
+                if e.attr == "pi" and self.libm:
+                    return "Math.PI"
             _refuse(e, "no attribute but math.inf and math.nan")
         if isinstance(e, ast.Call):
             return self.call(e)
@@ -321,6 +330,8 @@ class _Function:
             if isinstance(f.value, ast.Name) and f.value.id == "math":
                 if f.attr in _MATH and len(args) == 1:
                     return "%s(%s)" % (_MATH[f.attr], plain[0])
+                if self.libm and f.attr in _LIBM and len(args) == 1:
+                    return "%s(%s)" % (_LIBM[f.attr], plain[0])
                 _refuse(e, "math.%s is not in the restricted form" % f.attr)
             if f.attr == "append" and len(args) == 1:
                 return "%s.push(%s)" % (self.expr(f.value), plain[0])
@@ -506,14 +517,17 @@ def _table(node):
 HELPERS = {"div": "div", "fdiv": "fdiv", "pmod": "pmod", "itext": "itext"}
 
 
-def translate(source, names, extern=(), helpers=None):
+def translate(source, names, extern=(), helpers=None, libm=False):
     """The JavaScript of the restricted-form module *source*.  *names* maps
     each of its functions to its JavaScript name; a function not in it is
     refused.  *extern* names tables and numbers the JavaScript around the
     result already declares: a function may read them, and no text is
     written for them.  It is a list of names (the same in both languages)
     or a dict from the Python name to the JavaScript one.  *helpers* maps the names the source
-    calls div, fdiv and pmod by (default: those names)."""
+    calls div, fdiv and pmod by (default: those names).  With *libm* the
+    source may call math.exp, math.log, math.log1p and math.sin and read
+    math.pi: functions whose last bits each language's library decides,
+    so the two languages then agree closely, not bit for bit."""
     tree = ast.parse(source)
     extern = dict(extern) if isinstance(extern, dict) \
         else {n: n for n in extern}
@@ -541,5 +555,6 @@ def translate(source, names, extern=(), helpers=None):
         else:
             _refuse(node, "a module holds tables and functions")
     for node in funcs:
-        parts.append(_Function(node, names, tables, helpers, extern).text())
+        parts.append(_Function(node, names, tables, helpers, extern,
+                               libm).text())
     return "\n".join(parts) + "\n"
