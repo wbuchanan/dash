@@ -543,7 +543,12 @@ _SAVED_DIGEST = (
     # from its one definition (fits.tdist); filter JS text only: the
     # filter script of 6ce204b9 spliced into the new tree gives c534e85;
     # the same under both Pythons.
-    "d8a7bfaf14f5aad838d929fb82018cdb0f7d9ff8e23d20e4907fcb076594b88d")
+    # old -> new: d8a7bfa -> 1519083: ARCH-4, the small key, minor-tick,
+    # Stata-table and fit-grid rules generated from their one definitions
+    # (counts.key, counts.minor, fits.helpers); script text only: the three
+    # script constants of 85a79208 spliced into the new tree give d8a7bfa;
+    # the same under both Pythons.
+    "15190837a74b76b9e42c3afe5cf3e308a559949c705fa634691ad30af163e002")
 
 
 # ===========================================================================

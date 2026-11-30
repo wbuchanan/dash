@@ -2134,7 +2134,7 @@ class TestMbandTwin:
         ns = list(range(0, 301)) + [
             int(v["N_xy"]) for v in _MB_TRUTH["mband_default_band_count"]
             .values()]
-        got = _js_batch("dash_mband_default_bands", [[n] for n in ns])
+        got = _js_batch("dash_r_mband_default_bands", [[n] for n in ns])
         assert got == [dr._mband_default_bands(n) for n in ns]
         for v in _MB_TRUTH["mband_default_band_count"].values():
             assert dr._mband_default_bands(int(v["N_xy"])) == int(

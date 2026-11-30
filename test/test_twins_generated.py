@@ -778,3 +778,157 @@ class TestTheTDistribution:
             assert json.loads(r[0]) == pytest.approx(dr._t_ppf(*c), rel=1e-11), c
         bad = jsvec.replay(dr, {"dash_t_ppf": ["[0, 5]", "[0.5, 0]"]})["dash_t_ppf"]
         assert [json.loads(r[0]) for r in bad] == [{"$n": "NaN"}, {"$n": "NaN"}]
+
+
+class TestTheSmallHelpers:
+    """counts.minor, counts.key and fits.helpers (29nov2026): the small
+    rules of the key, the minor ticks, Stata's tick table and the fits'
+    grids, against worked values and against what the hand-written copies
+    gave."""
+
+    def test_sorting_and_unique_values(self):
+        assert dr._dash_r_sorted([3.0, 1.0, 2.0, 1.0]) == [1.0, 1.0, 2.0, 3.0]
+        assert dr._dash_r_sorted([]) == []
+        assert dr._dash_r_unique_sorted([3.0, 1.0, 3.0, 2.0, 1.0]) == [1.0, 2.0, 3.0]
+        for vals in ([5.0, -2.5, 0.0, 5.0, 1e9], [1.0] * 4, [-0.0, 0.0]):
+            assert dr._dash_r_unique_sorted(vals) == sorted(set(vals))
+
+    def test_the_minor_rule(self):
+        """WP-31 D1: an evenly spaced axis gives its rule; one value a label
+        option added (xlabel(#5 2500)) is read past."""
+        assert dr._dash_r_minor_rule([0.0, 1000.0, 2000.0, 3000.0], []) == [
+            0.0, 3000.0, 1000.0]
+        assert dr._dash_r_minor_rule([0.0, 1000.0, 2000.0, 2500.0, 3000.0],
+                                     [2500.0]) == [0.0, 3000.0, 1000.0]
+        assert dr._dash_r_minor_rule([1000.0, 2000.0, 4000.0], []) is None
+        assert dr._dash_r_minor_rule([5.0], []) is None
+
+    def test_stata_s_own_ticks_by_range(self):
+        rows = [[0.0, 10.0, "", [0, 5, 10]], [15341.0, 15371.0, "d", [1, 2]]]
+        assert dr._dash_r_stata_pick(rows, 10.0, 0.0, "") == [0, 5, 10]
+        assert dr._dash_r_stata_pick(rows, 0.0, 10.0 + 1e-9, "") == [0, 5, 10]
+        assert dr._dash_r_stata_pick(rows, 0.0, 10.1, "") is None
+        assert dr._dash_r_stata_pick(rows, 15341.0, 15371.0, "") is None
+        assert dr._dash_r_stata_pick(rows + [[1, 2, 3]], 15341.0, 15371.0,
+                                     "d") == [1, 2]
+        table = [(0.0, 10.0, 5, "", (0, 5, 10)), (0.0, 10.0, 3, "", (0, 10))]
+        assert dr._dash_stata_pick(table, 0, 10, 3, "") == [0, 10]
+
+    def test_the_key_s_ends_and_range(self):
+        assert dr._dash_r_key_ends([3.0, float("nan"), -1.0, 7.0]) == [-1.0, 7.0]
+        assert dr._dash_r_key_ends([float("inf")]) == [None, None]
+        assert dr._dash_key_ends(None, "x", [2, 9]) == (2.0, 9.0)
+        inset = dr._DASH_KEY_AXIS_INSET
+        lo, hi = dr._dash_r_key_range(0.0, 100.0, inset, inset, False, False)
+        assert lo == pytest.approx(-100 * inset / (1 - 2 * inset))
+        assert dr._dash_r_key_range(5.0, 5.0, 0.0, 0.0, False, False) == [4.5, 5.5]
+        assert dr._dash_r_key_range(0.0, 10.0, 0.1, 0.2, True, False) == [
+            pytest.approx(-20 / 7), pytest.approx(10 + 10 / 7)]
+        assert dr._dash_r_key_range(-1.0, 10.0, 0.0, 0.0, False, True) == [1, 10]
+        a, b = dr._dash_r_key_range(1.0, 100.0, 0.0, 0.0, False, True)
+        assert a == pytest.approx(1.0) and b == pytest.approx(100.0)
+        assert dr._dash_key_range(None, 1) == (0.0, 1.0)
+
+    def test_a_key_s_centres_and_swatches(self):
+        """K_cont: price's levels at 2,500, 7,500, 12,500 and 15,453 on an
+        axis from its 0 tick to 15,906."""
+        got = dr._dash_r_key_bin_centres(3291.0, 15906.0, [15000.0, 5000.0, 10000.0],
+                                         0.0, 15906.0, False)
+        assert got == [2500.0, 7500.0, 12500.0, 15453.0]
+        cell = dr._dash_r_key_cell_data([1.0, float("nan"), 3.0], ["a", "b", "c"],
+                                        True, 6.0, [], 0.0, False)
+        assert cell == {"x": [6.0, 6.0], "y": [1.0, 3.0], "c": ["a", "c"],
+                        "l": [0.0, 0.0], "r": [12.0, 12.0], "b": [1.0, 3.0],
+                        "t": [1.0, 3.0]}
+
+    def test_a_key_s_ticks_and_bins(self):
+        pos, txt = dr._dash_r_key_ticks([2.0, 1.0, 2.0, float("nan")],
+                                        [2.0, 1.0, 2.0, float("nan")],
+                                        [None, "one", None, None], "%9.0g", "period")
+        assert (pos, txt) == ([1.0, 2.0], ["one", "2"])
+        lay = dr._dash_r_key_bins_layout([1.0, 5.0, 3.0], [2.0, 4.0], False,
+                                         "%9.0g", "period")
+        assert lay == [1.0, 5.0, [1.5, 3.0, 4.5], [2.0, 4.0], ["2", "4"]]
+        assert dr._dash_r_key_bins_layout([], [2.0], False, "%9.0g",
+                                          "period")[:2] == [None, None]
+
+    def test_the_colour_key_s_ticks(self):
+        assert dr._dash_r_cvar_ticks(0.0, 41.0, "minmax", 5, [], False) == [0.0, 41.0]
+        assert dr._dash_r_cvar_ticks(12.0, 41.0, "auto", 5, [], False) == [
+            10.0, 20.0, 30.0, 40.0]
+        assert dr._dash_r_cvar_ticks(12.0, 41.0, "auto", 5, [], True) == [
+            10.0, 12.0, 20.0, 30.0, 40.0, 41.0]
+        got = dr._dash_r_cvar_ticks(12.0, 41.0, "count", 3, [25.0], False)
+        assert 25.0 in got and got == sorted(set(got))
+
+    def test_contour_cuts_and_levels(self):
+        rule = {"kind": "levels", "n": 4, "minmax": False}
+        assert dr._dash_r_contour_cuts(rule, 0.0, 40.0, None) == [
+            [10.0, 20.0, 30.0], [10.0, 20.0, 30.0]]
+        assert dr._dash_r_contour_cuts({"kind": "count", "n": 5}, 12.0, 41.0,
+                                       None) == [[20.0, 30.0], [10.0, 20.0, 30.0, 40.0]]
+        assert dr._dash_r_contour_cuts({"kind": "ticks", "ticks": [15.0, 25.0],
+                                        "rule": False}, 12.0, 41.0, None) == [
+            [15.0, 25.0], [15.0, 25.0]]
+        assert dr._dash_r_contour_cuts({"kind": "minmax"}, 12.0, 41.0, None) == [
+            [41.0], [12.0, 41.0]]
+        lv = dr._dash_r_contour_fill_levels([20.0, 30.0], [10.0, 40.0], 12.0, 41.0)
+        assert lv[1:3] == [20.0, 30.0] and lv[0] == 10.0 and lv[3] > 41.0
+
+    def test_the_fits_grids(self):
+        """mband: 9 bands on auto (74 rows); lpoly: _N under 50 rows wins,
+        else n() capped at _N."""
+        assert dr._dash_r_mband_default_bands(74) == 9
+        assert dr._dash_r_mband_default_bands(2) == 2
+        assert dr._dash_r_mband_default_bands(0) == 1
+        assert dr._dash_r_lpoly_grid_n(40, 100) == 40
+        assert dr._dash_r_lpoly_grid_n(74, None) == 50
+        assert dr._dash_r_lpoly_grid_n(74, 100) == 74
+        assert dr._dash_r_lpoly_grid_n(500, 37.9) == 37
+        assert dr._dash_r_lpoly_grid_n(500, 1) == 50
+
+    def test_count_ticks_are_the_model_outside_stata(self):
+        assert dr._dash_count_ticks(12.0, 41.0, 5, None) == \
+            dr._dash_natscale_ticks(12.0, 41.0, 5)
+
+    def test_the_rules_are_what_they_were(self):
+        """The digest of the old names' results on fixed inputs, taken from
+        the hand-written copies at 85a79208, before these rules had one
+        definition."""
+        import hashlib
+        assert hashlib.sha256(_small_helper_results(dr).encode()).hexdigest() \
+            == "e2fd75026cf66ec8026595aec4a020416ffe130925bc2c7061075499c2bb0dd2"
+
+
+def _small_helper_results(mod):
+    """The old names' answers on fixed inputs, one line each."""
+    us = _stream(2911, 400000)
+    out = []
+    for i in range(400):
+        lo = (next(us) - 0.4) * 100
+        hi = lo + next(us) * 100
+        tk = [(next(us) - 0.4) * 100 for _ in range(int(next(us) * 4))]
+        cuts = sorted((next(us) - 0.4) * 100 for _ in range(int(next(us) * 5)))
+        out.append(repr(mod._dash_key_ends(lo, hi, tk)))
+        inset = [next(us) * 0.2, next(us) * 0.2] if i % 3 == 0 else next(us) * 0.3
+        out.append(repr(mod._dash_key_range(lo, hi, inset, log=i % 4 == 0)))
+        out.append(repr(mod._dash_key_bin_centres(lo, hi, cuts, tk)))
+        out.append(repr(mod._dash_key_bins_layout(tk + [lo, hi], cuts, i % 2 == 0,
+                                                  "%9.2f")))
+        out.append(repr(mod._dash_key_ticks(tk + cuts, "", "%8.0gc")))
+        out.append(repr(mod._dash_key_cell_data(cuts, ["a", "b", "c", "d"], i % 2 == 0,
+                                                6.0)))
+        spec = [None, {"mode": "minmax"}, {"mode": "count", "n": 3, "extra": tk},
+                {"mode": "auto", "minmax": True}][i % 4]
+        out.append(repr(mod._dash_cvar_ticks(lo, hi, spec)))
+        opts = [{"levels": "4"}, {"ccuts": "1 5 9"}, {}, {"levels": "3",
+                                                          "minmax": "on"}][i % 4]
+        out.append(repr(mod._dash_contour_cuts(opts, lo, hi, {"zlabel": ["", "#3",
+                                                              "minmax"][i % 3]})))
+        if cuts:
+            out.append(repr(mod._dash_contour_fill_levels(cuts, tk, lo, hi)))
+        out.append(repr(mod._mband_default_bands(int(next(us) * 3000))))
+        out.append(repr(mod._dash_minor_rule([lo + 10.0 * k for k in range(i % 6)],
+                                             [lo + 10.0] if i % 3 else [])))
+        out.append(repr(mod._dash_stata_pick([(lo, hi, 5, "", (1, 2))], hi, lo, 5, "")))
+    return "\n".join(out)

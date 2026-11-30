@@ -89,32 +89,35 @@ class TestTheRegistryIsComplete:
     def test_the_counts(self):
         """The registry's size, so a pair cannot leave it unseen."""
         hows = [e["how"] for e in T.PAIRS.values()]
-        assert len(hows) == 155
+        assert len(hows) == 169
         assert {h: hows.count(h) for h in set(hows)} == {
-            "same": 79, "values": 6, "near": 8, "hand": 62}
+            "same": 93, "values": 6, "near": 8, "hand": 62}
 
     def test_the_pairs_still_written_twice_by_hand(self):
         """ARCH-4's measure: it goes down as families get one definition."""
         by_hand = [k for k, e in T.PAIRS.items()
                    if not e.get("generated") and not e.get("over")]
-        assert len(by_hand) == 111
+        assert len(by_hand) == 98
 
     def test_a_wrapper_pair_holds_no_rule(self):
-        """An "over" pair: the script's copy is a few lines that call the
-        generated function, and so is the Python's."""
+        """An "over" pair: both copies call the generated function and the
+        script's is a short wrapper; a Python copy longer than a short
+        wrapper says what else it does ("keeps")."""
         import inspect
         from scripts import gen_twins
         lib = jsvec.library(dr)[0]
         over = {k: e for k, e in T.PAIRS.items() if e.get("over")}
-        assert len(over) == 3
+        assert len(over) == 15
         for key, e in over.items():
             assert e["over"] in gen_twins.BLOCKS, key
             m = jsvec._HEADER.search(lib, lib.index("function %s(" % key))
             text = jsvec.function_text(lib, m)
-            assert "dash_r_" in text and len(text.splitlines()) <= 6, key
+            assert "dash_r_" in text and len(text.splitlines()) <= 12, key
             src = inspect.getsource(T.resolve(dr, e["py"]))
             body = src[src.index('"""', src.index('"""') + 3) + 3:]
-            assert "_dash_r_" in body and len(body.strip().splitlines()) <= 6, key
+            assert "_dash_r_" in body, key
+            if len(body.strip().splitlines()) > 12:
+                assert e.get("keeps"), key
 
 
 @requires_node

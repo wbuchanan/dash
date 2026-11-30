@@ -133,6 +133,15 @@ def calls():
         out.append(("dash_axis_shift", [ms, 13, 0]))
         out.append(("dash_axis_shift", [ms, 0, 3]))
 
+    # Stata's own ticks, picked from a page's table by range (WP-31 D15)
+    rows = [[0.0, 10.0, "", [0, 5, 10]], [15341.0, 15371.0, "d", [15341, 15371]],
+            [1.5, 2.5, "", [1.5, 2, 2.5]], "not a row", [1, 2, 3]]
+    for lo, hi, u in ((0.0, 10.0, ""), (10.0, 0.0, ""), (0.0, 10.0 + 1e-10, ""),
+                      (0.0, 10.1, ""), (15341.0, 15371.0, "d"),
+                      (15341.0, 15371.0, ""), (1.5, 2.5, ""), (3.0, 4.0, "m")):
+        out.append(("dash_stata_pick", [rows, lo, hi, u]))
+    out.append(("dash_stata_pick", [None, 0.0, 1.0, ""]))
+
     # weighted statistics
     v = [14, 17, 21, 23, 28, 30]
     for w in ([1, 1, 1, 1, 1, 1], [3, 1, 2, 5, 1, 4], [0.5, 0.25, 2, 1.5, 1, 0.75],

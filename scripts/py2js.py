@@ -43,10 +43,10 @@ parameters.  Inside a function:
                spell alike.  str(), format() and f-strings are refused:
                Python and JavaScript spell other numbers differently
 
-Not in the form unless a module asks for them (libm=True): exp, log, log1p
-and sin, whose last bits differ between Python's library and a browser's,
+Not in the form unless a module asks for them (libm=True): exp, log, log10,
+log1p, sin and pow, whose last bits differ between Python's library and a browser's,
 so a module that uses them agrees across the two languages to about 1e-15,
-not bit for bit.  Not in the form at all, on purpose: pow, sum()
+not bit for bit.  Not in the form at all, on purpose: sum()
 and sorting (an order of operations the text does not show), negative
 indices, strings built from numbers, and anything that touches a Bokeh
 model.
@@ -105,8 +105,8 @@ _MATH = {"sqrt": "Math.sqrt", "floor": "Math.floor", "ceil": "Math.ceil",
 #: Functions whose last bits a language's library decides.  A module that
 #: asks for them (translate(..., libm=True)) gives up bit-for-bit agreement
 #: between its Python and its JavaScript: the two then agree to about 1e-15.
-_LIBM = {"exp": "Math.exp", "log": "Math.log", "log1p": "Math.log1p",
-         "sin": "Math.sin"}
+_LIBM = {"exp": "Math.exp", "log": "Math.log", "log10": "Math.log10",
+         "log1p": "Math.log1p", "sin": "Math.sin"}
 _TESTS = (ast.Compare, ast.BoolOp)
 
 
@@ -332,6 +332,8 @@ class _Function:
                     return "%s(%s)" % (_MATH[f.attr], plain[0])
                 if self.libm and f.attr in _LIBM and len(args) == 1:
                     return "%s(%s)" % (_LIBM[f.attr], plain[0])
+                if self.libm and f.attr == "pow" and len(args) == 2:
+                    return "Math.pow(%s, %s)" % (plain[0], plain[1])
                 _refuse(e, "math.%s is not in the restricted form" % f.attr)
             if f.attr == "append" and len(args) == 1:
                 return "%s.push(%s)" % (self.expr(f.value), plain[0])
@@ -525,8 +527,8 @@ def translate(source, names, extern=(), helpers=None, libm=False):
     written for them.  It is a list of names (the same in both languages)
     or a dict from the Python name to the JavaScript one.  *helpers* maps the names the source
     calls div, fdiv and pmod by (default: those names).  With *libm* the
-    source may call math.exp, math.log, math.log1p and math.sin and read
-    math.pi: functions whose last bits each language's library decides,
+    source may call math.exp, math.log, math.log10, math.log1p, math.sin
+    and math.pow and read math.pi: functions whose last bits each language's library decides,
     so the two languages then agree closely, not bit for bit."""
     tree = ast.parse(source)
     extern = dict(extern) if isinstance(extern, dict) \

@@ -101,7 +101,8 @@ class TestDpComma:
                         break
                 i += 1
             call = src[m.start():i + 1]
-            if "dp=" in call or "dp)" in call or "no dp:" in line:
+            if "dp=" in call or "dp)" in call or ", dp, " in call \
+                    or "no dp:" in line:
                 continue
             bad.append(line.strip())
         assert not bad, bad

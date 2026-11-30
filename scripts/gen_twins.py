@@ -62,10 +62,16 @@ BLOCKS = {
     "counts.percentile": {},
     "counts.cuts": {},
     "counts.minor": {"extern": {"_MAX_AXIS_TICKS": "DASH_TS_MAXT"}},
-    "counts.key": {},
+    "counts.key": {"libm": True,
+                   "calls": {"_dash_r_sorted": "dash_r_sorted",
+                             "_dash_r_unique_sorted": "dash_r_unique_sorted",
+                             "_dash_count_ticks": "dash_count_ticks",
+                             "_dash_fmt_text": "dash_fmt_text"}},
     "formats.text": {"extern": ("_DASH_FMT_CODES", "_DASH_FMT_WIDTHS",
                                 "_DASH_FMT_MONTHS", "_DASH_FMT_DAYS")},
     "fits.tdist": {"libm": True},
+    "fits.helpers": {"libm": True,
+                     "calls": {"_dash_count_ticks": "dash_count_ticks"}},
 }
 
 _PY = re.compile(r"^# BEGIN one definition (\S+) \([^\n]*\)\n(.*?)^# END one definition \1\n",

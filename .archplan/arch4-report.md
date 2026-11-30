@@ -29,6 +29,7 @@ Branch `architecture-consolidation`.  Tasks 1 and 2 (the function record, the tw
 | Number formats: digits, the f, g and e writers, parsing | | | stay by hand (see the trial) | |
 | Fits: the t distribution behind a confidence band | `fits.tdist` | 5 | done | `5dff3819` |
 | Fits: everything that works on a whole column | | | stays by hand (measured; see below) | |
+| Small helpers: key, minor ticks, Stata's tick table, fit grids | `counts.key`, `counts.minor`, `fits.helpers` (extended or new) | 15 | done (maintainer, 30nov2026) | this commit |
 
 ### Dates: proof
 
@@ -152,13 +153,41 @@ So, by the rule this package adopted for the counting rules (a rule is converted
 
 `dash_invnormal` stays by hand: Python takes the normal quantile from the standard library's exact routine, the script from a bisection.
 
+### Small helpers (30nov2026)
+
+The maintainer asked for the small helpers to be converted.  Thirteen pairs now call one definition; two script functions whose callers already passed the definition's own arguments are gone (`dash_contour_fill_levels`, `dash_mband_default_bands`).
+
+| Pair | Definition | What each copy keeps |
+|---|---|---|
+| `dash_key_ends`, `dash_key_range`, `dash_key_bin_centres`, `dash_key_cell_data`, `dash_key_bins_layout`, `dash_cvar_ticks` | counts.key | how each language reads its arguments and writes its result (a tuple or a list, a dict or an object) |
+| `dash_key_ticks_plain` / `_dash_key_ticks` | counts.key | the Python also places a date's ticks at its milliseconds and writes zlabel()'s own labels; the page's key has neither |
+| `dash_minor_rule`, `dash_minor_between` | counts.minor | argument reading |
+| `dash_stata_pick` | counts.minor | the Python's table rows carry #n and are picked by it first |
+| `dash_contour_cuts` | fits.helpers | the Python reads the rule from the options; for levels() over no finite z it falls back to the z axis's ticks, which the page never asks for |
+| `dash_lpoly_grid_n` / `GlyphMapper._lpoly_grid_plan` | fits.helpers | the Python reads n() and the dataset's _N |
+| `_dash_contour_fill_levels`, `_mband_default_bands` | fits.helpers | the Python keeps its name for its callers; the script's copy is gone |
+
+One deliberate difference is now written down instead of hidden in two copies: a key's and a contour's count ticks are Stata's own when Python asks Stata as it builds the page, the natscale model on the page, which cannot ask Stata (`_dash_count_ticks`, `dash_count_ticks`; a new one-line pair in the registry).
+
+Two helpers stay by hand: `dash_key_levels_layout` keys zlabel()'s labels by the text of a number (`5000.0`), which the two languages spell differently for large values, and `dash_ts_axis_ticks`, whose Python works on date columns and asks Stata.
+
+| Check | Result |
+|---|---|
+| The held vectors of every changed function | all identical |
+| Old tree against new, 13 helpers, 3,000 inputs each, in Python and in the script (39,000 comparisons, NaN, duplicates and signed zeros included) | 0 differ |
+| Degenerate inputs: 150 contour cases (levels() with and without zlabel(), no finite z), missing key ends in both languages | 0 differ, after two wrappers were corrected to keep the old answers |
+| Output record, 1,002 entries, both Bokeh versions, callback text masked | identical |
+| Whole Python tier; batch tier | 24,398 passed; 8,210 passed after one batch test was pointed at the generated band count |
+
+Blast radius: GitNexus rated `_dash_key_ticks` CRITICAL (42 symbols upstream) and `_dash_minor_rule` HIGH (9); the comparison above was sized for that.
+
 ## Measures
 
 | Measure | At the trial | Now |
 |---|---|---|
-| Pairs still written twice by hand (registry) | 136 (137 with the tick rule's pair, registered later) | 111 |
-| Pairs of a generated function and its definition | 0 | 41 |
-| Script functions with recorded vectors | 170 of 239 | 186 of 254 |
+| Pairs still written twice by hand (registry) | 136 (137 with the tick rule's pair, registered later) | 98 |
+| Pairs of a generated function and its definition | 0 | 56 |
+| Script functions with recorded vectors | 170 of 239 | 200 of 268 |
 
 ## Tests touched, and why
 

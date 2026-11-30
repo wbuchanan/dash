@@ -14,7 +14,7 @@ the build's cuts.
 
 Now both modes recompute the cuts with twoway's rule after a move
 (``_dash_contour_cut_rule`` hands the rule to the page's
-``dash_contour_cuts``/``dash_contour_fill_levels``, twins of
+``dash_contour_cuts``/``dash_r_contour_fill_levels``, twins of
 ``_dash_contour_cuts``/``_dash_contour_fill_levels``), colour the bands
 for their new count, and give the colour bar the new cuts and ticks.  The
 bar keeps the span it was built with (``_dash_contour_bar_follow``):
@@ -92,7 +92,7 @@ class TestTheRule:
                                                           hi)])
         got = _js("out(%s.map(([r, lo, hi]) => { const c = "
                   "dash_contour_cuts(r, lo, hi); return [c.cuts, c.ticks, "
-                  "dash_contour_fill_levels(c.cuts, c.ticks, lo, hi)]; }));"
+                  "dash_r_contour_fill_levels(c.cuts, c.ticks, lo, hi)]; }));"
                   % json.dumps(cases))
         for (probe, cuts, ticks, lv), (gc, gt, gl) in zip(want, got):
             assert gc == pytest.approx(cuts, rel=1e-15, abs=0), probe

@@ -16608,7 +16608,7 @@ def _dash_key_ticks(units, kind, fmt, labels=None, dp="period"):
     by the very same floats, which BokehJS needs to match them.
     """
     labels = labels or {}
-    out = {}
+    us, ps, ts = [], [], []
     for u in units or ():
         try:
             u = float(u)
@@ -16616,17 +16616,13 @@ def _dash_key_ticks(units, kind, fmt, labels=None, dp="period"):
             continue
         if not math.isfinite(u):
             continue
-        if kind in _STATA_DATE_KINDS:
-            pos = float(_dash_units_to_axis([u], kind)[0])
-        else:
-            pos = u
-        if not math.isfinite(pos) or pos in out:
-            continue
+        us.append(u)
+        ps.append(float(_dash_units_to_axis([u], kind)[0])
+                  if kind in _STATA_DATE_KINDS else u)
         key = str(float(u))
-        out[pos] = (str(labels[key]) if key in labels
-                    else _dash_fmt_text(u, fmt, dp=dp))
-    positions = sorted(out)
-    return positions, {p: out[p] for p in positions}
+        ts.append(str(labels[key]) if key in labels else None)
+    pos, txt = _dash_r_key_ticks(us, ps, ts, fmt, dp)
+    return pos, {p: t for p, t in zip(pos, txt)}
 
 
 def _dash_hist_measure(renderer):
@@ -24405,10 +24401,7 @@ class GlyphMapper:
                 N = n_sample
         user = _stat_option_float(options, "n", None, layer, lo=1.0,
                                   hi=10000.0)
-        if N < 50:
-            return max(1, N), N, user
-        n = 50 if user is None or user <= 1 else int(user)
-        return max(1, min(n, N)), N, user
+        return _dash_r_lpoly_grid_n(N, user), N, user
 
     def _set_graph_n_obs(self, graph_spec: dict) -> None:
         """Take the graph's _N from its spec's "n_obs" (WP-40 plat:PT-7):
@@ -31213,12 +31206,7 @@ def _mband_default_bands(n: int) -> int:
     Returns:
         The band count, at least 1.
     """
-    if n < 1:
-        return 1
-    # Stata's round() rounds half away from zero; floor(v + .5) is that
-    # for the positive values here (Python's round() is half-to-even).
-    return max(min(n, 2),
-               int(math.floor(min(math.sqrt(n), 10.0 * math.log10(n)) + 0.5)))
+    return _dash_r_mband_default_bands(n)
 
 
 # BEGIN one definition fits.tdist (the page's JavaScript is generated from this text by scripts/gen_twins.py; restricted form, see scripts/py2js.py)
@@ -35246,6 +35234,109 @@ def _dash_contour_surface(x, y, z, interp="thinplatespline",
 # (test/fixtures/contour_truth.json draw.*, line.*; zyx2view_g.class
 # reset_dserset and set_ccuts_from_levels, zyx2style.class).
 
+# BEGIN one definition fits.helpers (the page's JavaScript is generated from this text by scripts/gen_twins.py; restricted form, see scripts/py2js.py)
+def _dash_r_contour_cuts(rule, zmin, zmax, table):
+    """[cuts, ticks] twoway contour draws at (zyx2view_g.class's
+    reset_dserset and set_ccuts_from_levels, WP-31 B4b) by *rule*
+    (:func:`_dash_contour_cut_rule`): ccuts() as given; levels(#)'s # - 1
+    equally spaced cuts over a finite z range, with zmin and zmax under
+    minmax; else the z axis's ticks -- a zlabel() list, its minmax, or the
+    count ticks (Stata's answers in *table*, :func:`_dash_count_ticks`) --
+    less the first and the last when they come from a rule, and [zmax]
+    when that leaves none.  The ticks are the colour key's."""
+    kind = rule["kind"]
+    if kind == "cuts":
+        return [rule["cuts"].copy(), rule["cuts"].copy()]
+    if kind == "levels" and math.isfinite(zmin) and math.isfinite(zmax):
+        d = _dash_r_div(zmax - zmin, rule["n"])
+        cuts = []
+        if rule["minmax"] is True:
+            cuts.append(zmin)
+        for i in range(1, rule["n"]):
+            cuts.append(zmin + i * d)
+        if rule["minmax"] is True:
+            cuts.append(zmax)
+        return [cuts, cuts.copy()]
+    isrule = True
+    ticks = []
+    if kind == "ticks":
+        ticks = rule["ticks"].copy()
+        isrule = rule["rule"] is True
+    elif kind == "minmax":
+        ticks = [zmin, zmax]
+    else:
+        n = 5
+        if kind == "count" or kind == "levels":
+            n = rule["n"]
+        t = _dash_count_ticks(zmin, zmax, n, table)
+        if t is not None:
+            for v in t:
+                ticks.append(v)
+    cuts = []
+    if isrule is True:
+        for i in range(1, len(ticks) - 1):
+            cuts.append(ticks[i])
+    else:
+        cuts = ticks.copy()
+    if len(cuts) == 0:
+        cuts.append(zmax)
+    return [cuts, ticks]
+
+
+def _dash_r_contour_fill_levels(cuts, ticks, zmin, zmax):
+    """The levels Bokeh fills between: [lo] + *cuts* + [hi], *lo* and *hi*
+    the colour key's ends -- twoway's z axis from the lower of zmin and the
+    first tick to the higher of zmax and the last (exported SVG: auto's key
+    runs 10 to 41) -- each strictly outside the cuts and the data, so the
+    outer bands hold every node."""
+    lo = zmin
+    hi = zmax
+    if len(ticks) > 0 and math.isfinite(ticks[0]):
+        lo = min(lo, ticks[0])
+    if len(ticks) > 0 and math.isfinite(ticks[len(ticks) - 1]):
+        hi = max(hi, ticks[len(ticks) - 1])
+    first = cuts[0]
+    last = cuts[len(cuts) - 1]
+    span = max(max(abs(hi - lo), abs(last - first)), 1.0)
+    eps = 1e-9 * span
+    if lo >= min(first, zmin):
+        lo = min(first, zmin) - eps
+    if hi <= max(last, zmax):
+        hi = max(last, zmax) + eps
+    out = [lo]
+    for c in cuts:
+        out.append(c)
+    out.append(hi)
+    return out
+
+
+def _dash_r_mband_default_bands(n):
+    """Stata's default number of median bands for mband and mspline,
+    round(min(10 log10 N, sqrt N)) raised to at least min(N, 2)
+    (_gs_default_bands.ado), 1 for no observation.  Stata's round() is half
+    away from zero: floor(v + .5) for the positive values here."""
+    if n < 1:
+        return 1
+    return max(min(n, 2),
+               math.floor(min(math.sqrt(n), 10 * math.log10(n)) + 0.5))
+
+
+def _dash_r_lpoly_grid_n(n_all, user):
+    """The grid count twoway lpoly and lpolyci draw at, from the dataset's
+    _N (*n_all*) and n() (*user*, None when absent): _N when the dataset
+    has fewer than 50 rows, overriding n() (twoway_lpoly_parse.class:56);
+    else n() -- 50 when absent or at most 1 -- capped at _N
+    (lpoly.ado:283-290)."""
+    if n_all < 50:
+        return max(1, n_all)
+    if user is None or user <= 1:
+        n = 50
+    else:
+        n = math.trunc(user)
+    return max(1, min(n, n_all))
+# END one definition fits.helpers
+
+
 def _dash_contour_zticks(zopts, zmin, zmax, table=None):
     """``(ticks, is_rule)``: the z axis's major ticks twoway cuts at when
     neither ccuts() nor levels() is given.
@@ -35289,29 +35380,14 @@ def _dash_contour_cuts(options, zmin, zmax, zopts=None, table=None):
     Stata's answers for the figure, :func:`_dash_stata_tick_table`; None:
     the model (WP-34 AX-3).
     """
-    opts = options or {}
-    raw = str(opts.get("ccuts", "") or "").strip()
-    if raw:
-        cuts = sorted(float(t) for t in raw.split())
-        return cuts, list(cuts)
-    try:
-        n = int(float(str(opts.get("levels", "") or "").strip()))
-    except ValueError:
-        n = 0
-    if n >= 2 and math.isfinite(zmin) and math.isfinite(zmax):
-        d = (zmax - zmin) / n
-        cuts = [zmin + i * d for i in range(1, n)]
-        if str(opts.get("minmax", "") or "").strip():
-            cuts = [zmin] + cuts + [zmax]
-        return cuts, list(cuts)
-    ticks, rule = _dash_contour_zticks(zopts, zmin, zmax, table=table)
-    if rule:
-        cuts = list(ticks[1:-1]) if len(ticks) > 2 else []
-    else:
-        cuts = list(ticks)
-    if not cuts:
-        cuts = [zmax]
-    return cuts, ticks
+    rule = _dash_contour_cut_rule(options, zopts)
+    if rule["kind"] == "levels" and not (math.isfinite(zmin)
+                                         and math.isfinite(zmax)):
+        # levels() over no finite z falls through to the z axis's ticks;
+        # the page asks only over a finite range.
+        rule = _dash_contour_cut_rule({}, zopts)
+    r = _dash_r_contour_cuts(rule, zmin, zmax, table)
+    return r[0], r[1]
 
 
 def _dash_contour_cut_rule(options, zopts=None):
@@ -35730,15 +35806,8 @@ def _dash_contour_fill_levels(cuts, ticks, zmin, zmax):
     zmin and the first tick to the higher of zmax and the last
     (exported SVG: auto's key runs 10 to 41), each strictly outside the
     cuts and the data so the outer bands hold every node."""
-    lo = min([zmin] + [t for t in ticks[:1] if math.isfinite(t)])
-    hi = max([zmax] + [t for t in ticks[-1:] if math.isfinite(t)])
-    span = max(abs(hi - lo), abs(cuts[-1] - cuts[0]), 1.0)
-    eps = 1e-9 * span
-    if lo >= min(cuts[0], zmin):
-        lo = min(cuts[0], zmin) - eps
-    if hi <= max(cuts[-1], zmax):
-        hi = max(cuts[-1], zmax) + eps
-    return [float(lo)] + [float(c) for c in cuts] + [float(hi)]
+    return [float(v) for v in
+            _dash_r_contour_fill_levels(list(cuts), list(ticks), zmin, zmax)]
 
 
 def _dash_is_horizontal_opts(options):
@@ -39788,11 +39857,8 @@ function dash_linspace(lo, hi, n) {
 // GlyphMapper._lpoly_grid_plan's count: N (every row in memory, fixed at
 // build) when N < 50; else n() (50 when absent or at most 1) capped at N.
 function dash_lpoly_grid_n(nDataset, nUser) {
-    const N = nDataset;
-    if (N < 50) return Math.max(1, N);
-    const n = (nUser === null || nUser === undefined || nUser <= 1)
-        ? 50 : Math.trunc(nUser);
-    return Math.max(1, Math.min(n, N));
+    // GlyphMapper._lpoly_grid_plan's count: dash_r_lpoly_grid_n.
+    return dash_r_lpoly_grid_n(nDataset, nUser === undefined ? null : nUser);
 }
 // _dash_lpoly_weights: aweights scaled to mean 1, fweights raw; null
 // without a weight.
@@ -40358,11 +40424,6 @@ function dash_median(v) {
 }
 // _gs_default_bands.ado: round(min(sqrt N, 10 log10 N)), at least
 // min(N, 2).
-function dash_mband_default_bands(n) {
-    if (n < 1) return 1;
-    return Math.max(Math.min(n, 2),
-                    Math.floor(Math.min(Math.sqrt(n), 10 * Math.log10(n)) + 0.5));
-}
 // What twoway's median bands read beyond the complete rows (WP-31 C6b,
 // GlyphMapper._mband_sample): n, the kept rows with y or x present (the
 // default band count's N), and lo/hi, the x range of the kept rows with
@@ -41054,34 +41115,113 @@ function dash_contourline_legend(rec, cuts, cols, wids) {
   }
   rec.legend.items = pool.slice(0, k).reverse();
 }
+// BEGIN generated fits.helpers (by scripts/gen_twins.py from the one definition in dash_render.py; edit that, not this text)
+function dash_r_contour_cuts(rule, zmin, zmax, table) {
+let kind, d, cuts, i, isrule, ticks, n, t, v;
+kind = rule["kind"];
+if (kind === "cuts") {
+return [rule["cuts"].slice(), rule["cuts"].slice()];
+}
+if ((kind === "levels") && Number.isFinite(zmin) && Number.isFinite(zmax)) {
+d = (zmax - zmin) / rule["n"];
+cuts = [];
+if (rule["minmax"] === true) {
+cuts.push(zmin);
+}
+for (i = 1; i < rule["n"]; i += 1) {
+cuts.push(zmin + i * d);
+}
+if (rule["minmax"] === true) {
+cuts.push(zmax);
+}
+return [cuts, cuts.slice()];
+}
+isrule = true;
+ticks = [];
+if (kind === "ticks") {
+ticks = rule["ticks"].slice();
+isrule = rule["rule"] === true;
+} else {
+if (kind === "minmax") {
+ticks = [zmin, zmax];
+} else {
+n = 5;
+if ((kind === "count") || (kind === "levels")) {
+n = rule["n"];
+}
+t = dash_count_ticks(zmin, zmax, n, table);
+if (t !== null) {
+for (v of t) {
+ticks.push(v);
+}
+}
+}
+}
+cuts = [];
+if (isrule === true) {
+for (i = 1; i < (ticks.length - 1); i += 1) {
+cuts.push(ticks[i]);
+}
+} else {
+cuts = ticks.slice();
+}
+if (cuts.length === 0) {
+cuts.push(zmax);
+}
+return [cuts, ticks];
+}
+function dash_r_contour_fill_levels(cuts, ticks, zmin, zmax) {
+let lo, hi, first, last, span, eps, out, c;
+lo = zmin;
+hi = zmax;
+if ((ticks.length > 0) && Number.isFinite(ticks[0])) {
+lo = ticks[0] < lo ? ticks[0] : lo;
+}
+if ((ticks.length > 0) && Number.isFinite(ticks[ticks.length - 1])) {
+hi = ticks[ticks.length - 1] > hi ? ticks[ticks.length - 1] : hi;
+}
+first = cuts[0];
+last = cuts[cuts.length - 1];
+span = 1.0 > (Math.abs(last - first) > Math.abs(hi - lo) ? Math.abs(last - first) : Math.abs(hi - lo)) ? 1.0 : (Math.abs(last - first) > Math.abs(hi - lo) ? Math.abs(last - first) : Math.abs(hi - lo));
+eps = 1e-09 * span;
+if (lo >= (zmin < first ? zmin : first)) {
+lo = (zmin < first ? zmin : first) - eps;
+}
+if (hi <= (zmax > last ? zmax : last)) {
+hi = (zmax > last ? zmax : last) + eps;
+}
+out = [lo];
+for (c of cuts) {
+out.push(c);
+}
+out.push(hi);
+return out;
+}
+function dash_r_mband_default_bands(n) {
+if (n < 1) {
+return 1;
+}
+return Math.floor((10 * Math.log10(n) < Math.sqrt(n) ? 10 * Math.log10(n) : Math.sqrt(n)) + 0.5) > (2 < n ? 2 : n) ? Math.floor((10 * Math.log10(n) < Math.sqrt(n) ? 10 * Math.log10(n) : Math.sqrt(n)) + 0.5) : (2 < n ? 2 : n);
+}
+function dash_r_lpoly_grid_n(n_all, user) {
+let n;
+if (n_all < 50) {
+return n_all > 1 ? n_all : 1;
+}
+if ((user === null) || (user <= 1)) {
+n = 50;
+} else {
+n = Math.trunc(user);
+}
+return (n_all < n ? n_all : n) > 1 ? (n_all < n ? n_all : n) : 1;
+}
+// END generated fits.helpers
 function dash_contour_cuts(rule, zmin, zmax) {
-    if (rule.kind === "cuts") return {cuts: rule.cuts.slice(), ticks: rule.cuts.slice()};
-    if (rule.kind === "levels" && Number.isFinite(zmin) && Number.isFinite(zmax)) {
-        const d = (zmax - zmin) / rule.n;
-        let cuts = [];
-        for (let i = 1; i < rule.n; i++) cuts.push(zmin + i * d);
-        if (rule.minmax) cuts = [zmin].concat(cuts, [zmax]);
-        return {cuts: cuts, ticks: cuts.slice()};
-    }
-    let ticks, isrule = true;
-    if (rule.kind === "ticks") { ticks = rule.ticks.slice(); isrule = rule.rule; }
-    else if (rule.kind === "minmax") ticks = [zmin, zmax];
-    else ticks = dash_natscale(zmin, zmax, rule.n === undefined ? 5 : rule.n) || [];
-    let cuts = isrule ? (ticks.length > 2 ? ticks.slice(1, -1) : []) : ticks.slice();
-    if (!cuts.length) cuts = [zmax];
-    return {cuts: cuts, ticks: ticks};
+    // _dash_contour_cuts: dash_r_contour_cuts, as {cuts, ticks}.
+    const r = dash_r_contour_cuts(rule, zmin, zmax, null);
+    return {cuts: r[0], ticks: r[1]};
 }
 // [lo, cuts..., hi]: the twin of _dash_contour_fill_levels.
-function dash_contour_fill_levels(cuts, ticks, zmin, zmax) {
-    let lo = zmin, hi = zmax;
-    if (ticks.length && Number.isFinite(ticks[0])) lo = Math.min(lo, ticks[0]);
-    if (ticks.length && Number.isFinite(ticks[ticks.length - 1])) hi = Math.max(hi, ticks[ticks.length - 1]);
-    const span = Math.max(Math.abs(hi - lo), Math.abs(cuts[cuts.length - 1] - cuts[0]), 1);
-    const eps = 1e-9 * span;
-    if (lo >= Math.min(cuts[0], zmin)) lo = Math.min(cuts[0], zmin) - eps;
-    if (hi <= Math.max(cuts[cuts.length - 1], zmax)) hi = Math.max(cuts[cuts.length - 1], zmax) + eps;
-    return [lo].concat(cuts, [hi]);
-}
 function dash_panels_visibility(pairs, sources, figs) {
     for (const p of pairs) {
         const f = figs[p[0]];
@@ -41763,7 +41903,7 @@ for (let ai = 0; ai < agg_configs.length; ai++) {
         // (D-25.a).  No complete row draws nothing.
         const smp = dash_mband_sample(ac, _ac_data, _pick);
         let B = (ac.bands === null || ac.bands === undefined)
-            ? dash_mband_default_bands(smp.n) : ac.bands;
+            ? dash_r_mband_default_bands(smp.n) : ac.bands;
         B = Math.max(1, Math.min(Math.trunc(B), ac.max_bands || 1000));
         const cm = dash_cross_medians(fx, fy, B, smp.lo, smp.hi);
         if (ac.type === 'mband' || cm.kx.length < 3) {
@@ -41913,7 +42053,7 @@ for (let ai = 0; ai < agg_configs.length; ai++) {
             const _ct = dash_contour_cuts(ac.rule, _zmin, _zmax);
             _cuts = _ct.cuts; _ticks = _ct.ticks;
             if (ac.part !== 'line') {
-                const _fl = dash_contour_fill_levels(_cuts, _ticks, _zmin, _zmax);
+                const _fl = dash_r_contour_fill_levels(_cuts, _ticks, _zmin, _zmax);
                 _lo = _fl[0]; _hi = _fl[_fl.length - 1];
             }
         }
@@ -51776,6 +51916,15 @@ def _dash_tsnatscale_ticks(lo, hi, n, unit):
     return [float("%.12g" % v) for v in out]
 
 
+def _dash_count_ticks(lo, hi, n, table):
+    """twoway's ticks for ``#n`` over *lo* to *hi* on a number axis, for the
+    one-definition rules (counts.key, fits.helpers): Stata's own when
+    *table* holds them or Stata is asked as the page is built, else the
+    natscale model (:func:`_dash_axis_count_ticks`).  The page's
+    ``dash_count_ticks`` is the model alone: a page cannot ask Stata."""
+    return _dash_axis_count_ticks(lo, hi, n, None, table=table)
+
+
 def _dash_axis_count_ticks(lo, hi, n, kind=None, table=None):
     """twoway's ticks for ``#n`` on an axis whose layers draw *lo* to *hi*,
     as positions on the Bokeh axis, or None for none.
@@ -51988,16 +52137,9 @@ def _dash_stata_pick(table, lo, hi, n, unit):
         return None
     if not (math.isfinite(lo) and math.isfinite(hi)):
         return None
-    if hi < lo:
-        lo, hi = hi, lo
-    for row in table:
-        r0, r1, rn, ru, ticks = row
-        if rn != n or ru != unit:
-            continue
-        tol = 1e-9 * max(1.0, abs(r1 - r0))
-        if abs(lo - r0) <= tol and abs(hi - r1) <= tol:
-            return list(ticks)
-    return None
+    rows = [[r0, r1, ru, list(ticks)] for r0, r1, rn, ru, ticks in table
+            if rn == n]
+    return _dash_r_stata_pick(rows, lo, hi, unit)
 
 
 def _dash_stata_tick_table(build_options):
@@ -53722,6 +53864,9 @@ function dash_natscale(lo, hi, n) {
     }
     return out;
 }
+// _dash_count_ticks on the page: the natscale model alone (Python also asks
+// Stata for its own answer while it builds the page; the page cannot).
+function dash_count_ticks(lo, hi, n, table) { return dash_natscale(lo, hi, n); }
 function dash_axis_ticks(lo, hi, n, kind, tab) {
     // WP-31 D15: Stata's own answer for a range the plan holds (tab).
     const nat = (a, b) => dash_stata_pick(tab, a, b, "") || dash_natscale(a, b, n);
@@ -54098,15 +54243,9 @@ function dash_fill_dots(a, models, lo, hi) {
 // in unit u ("" natscale), from the plan's [lo, hi, unit, ticks] rows, or
 // null; the twin of _dash_stata_pick.
 function dash_stata_pick(rows, lo, hi, u) {
+    // _dash_stata_pick: dash_r_stata_pick over the table's rows.
     if (!Array.isArray(rows) || !isFinite(lo) || !isFinite(hi)) return null;
-    if (hi < lo) { const t = lo; lo = hi; hi = t; }
-    for (const r of rows) {
-        if (!Array.isArray(r) || r.length !== 4 || r[2] !== u) continue;
-        const tol = 1e-9 * Math.max(1.0, Math.abs(r[1] - r[0]));
-        if (Math.abs(lo - r[0]) <= tol && Math.abs(hi - r[1]) <= tol)
-            return Array.from(r[3]);
-    }
-    return null;
+    return dash_r_stata_pick(rows.filter((r) => Array.isArray(r)), lo, hi, u);
 }
 // WP-31 D15 (D-45c): a placed xtick(#N)'s marks over lo-hi, written to its
 // FixedTicker (tickers) and read by the hull as the held positions.
@@ -54272,15 +54411,10 @@ function dash_axis_compute(plan, models) {
 // "minor": the FixedTicker the axis's minor code reads, the minor labels'
 // source and the axis's formatter, by model index).  Numbers only.
 function dash_minor_rule(m, extra) {
-    const even = (vs) => dash_r_even_gap(vs);
+    // _dash_minor_rule: dash_r_minor_rule over the finite ticks.
     const ok = (v) => typeof v === "number" && isFinite(v);
-    const vals = Array.from(new Set(Array.from(m || []).filter(ok))).sort((x, y) => x - y);
-    let r = even(vals);
-    if (r === null && extra && extra.length) {
-        const ex = new Set(Array.from(extra).filter(ok));
-        r = even(vals.filter((v) => !ex.has(v)));
-    }
-    return r;
+    return dash_r_minor_rule(Array.from(m || []).filter(ok),
+                             Array.from(extra || []).filter(ok));
 }
 // BEGIN generated counts.minor (by scripts/gen_twins.py from the one definition in dash_render.py; edit that, not this text)
 function dash_r_even_gap(vs) {
@@ -54331,6 +54465,77 @@ continue;
 out.push(x);
 }
 return out;
+}
+function dash_r_sorted(values) {
+let out, v, j, t;
+out = [];
+for (v of values) {
+out.push(v);
+j = out.length - 1;
+while ((j > 0) && (out[j - 1] > out[j])) {
+t = out[j];
+out[j] = out[j - 1];
+out[j - 1] = t;
+j -= 1;
+}
+}
+return out;
+}
+function dash_r_unique_sorted(values) {
+let out, v, seen, e;
+out = [];
+for (v of values) {
+seen = false;
+for (e of out) {
+if (e === v) {
+seen = true;
+}
+}
+if (seen === false) {
+out.push(v);
+}
+}
+return dash_r_sorted(out);
+}
+function dash_r_minor_rule(majors, extra) {
+let vals, rule, kept, v, added, x;
+vals = dash_r_unique_sorted(majors);
+rule = dash_r_even_gap(vals);
+if ((rule === null) && (extra.length > 0)) {
+kept = [];
+for (v of vals) {
+added = false;
+for (x of extra) {
+if (x === v) {
+added = true;
+}
+}
+if (added === false) {
+kept.push(v);
+}
+}
+rule = dash_r_even_gap(kept);
+}
+return rule;
+}
+function dash_r_stata_pick(rows, lo, hi, unit) {
+let a, b, r, tol;
+a = lo;
+b = hi;
+if (b < a) {
+a = hi;
+b = lo;
+}
+for (r of rows) {
+if ((r.length !== 4) || (r[2] !== unit)) {
+continue;
+}
+tol = 1e-09 * (Math.abs(r[1] - r[0]) > 1.0 ? Math.abs(r[1] - r[0]) : 1.0);
+if ((Math.abs(a - r[0]) <= tol) && (Math.abs(b - r[1]) <= tol)) {
+return r[3].slice();
+}
+}
+return null;
 }
 // END generated counts.minor
 function dash_minor_between(rule, n, lo, hi, lab, kind) {
@@ -55305,35 +55510,17 @@ function dash_key_get(o, k) {
   return (o instanceof Map) ? o.get(k) : o[k];
 }
 function dash_key_ends(lo, hi, ticks) {
-  // _dash_key_ends: the levels' lo .. hi and every tick, or [null, null].
-  const v = [lo, hi].concat(Array.from(ticks || [])).filter((x) =>
-    x !== null && x !== undefined && Number.isFinite(Number(x))).map(Number);
-  if (!v.length) return [null, null];
-  let a = Infinity, b = -Infinity;
-  for (const x of v) { if (x < a) a = x; if (x > b) b = x; }
-  return [a, b];
+  // _dash_key_ends: dash_r_key_ends over the given values.
+  return dash_r_key_ends([lo, hi].concat(Array.from(ticks || []))
+    .filter((x) => x !== null && x !== undefined).map(Number));
 }
 function dash_key_range(lo, hi, inset, log) {
-  // _dash_key_range: the z range round lo .. hi, twoway's inset each end
-  // (in log space under zscale(log)).
+  // _dash_key_range: dash_r_key_range over finite ends.
   if (lo === null || hi === null || !Number.isFinite(lo)
       || !Number.isFinite(hi)) return log ? [1, 10] : [0, 1];
-  if (log) {
-    if (!(lo > 0 && hi > 0)) return [1, 10];
-    const r = dash_key_range(Math.log10(lo), Math.log10(hi), inset, false);
-    return [Math.pow(10, r[0]), Math.pow(10, r[1])];
-  }
-  if (hi < lo) { const t = lo; lo = hi; hi = t; }
-  if (hi === lo) { lo -= 0.5; hi += 0.5; }
-  if (Array.isArray(inset)) {
-    // _dash_key_range's top and bottom shares (WP-42 CV-15).
-    const it = Number(inset[0]), ib = Number(inset[1]);
-    const span = (hi - lo) / Math.max(1e-9, 1 - it - ib);
-    return [lo - ib * span, hi + it * span];
-  }
-  const f = Number(inset);
-  const pad = (hi - lo) * f / (1 - 2 * f);
-  return [lo - pad, hi + pad];
+  const two = Array.isArray(inset);
+  return dash_r_key_range(lo, hi, Number(two ? inset[0] : inset),
+                          Number(two ? inset[1] : inset), two, !!log);
 }
 // BEGIN generated counts.key (by scripts/gen_twins.py from the one definition in dash_render.py; edit that, not this text)
 function dash_r_key_centres(lo, hi, edges, geo) {
@@ -55355,50 +55542,250 @@ out.push((a + b) / 2);
 }
 return out;
 }
+function dash_r_key_ends(values) {
+let found, lo, hi, v;
+found = false;
+lo = Infinity;
+hi = -Infinity;
+for (v of values) {
+if (Number.isFinite(v)) {
+found = true;
+if (v < lo) {
+lo = v;
+}
+if (v > hi) {
+hi = v;
+}
+}
+}
+if (found === false) {
+return [null, null];
+}
+return [lo, hi];
+}
+function dash_r_key_range(lo, hi, top, bottom, shares, log) {
+let r, a, b, span, pad;
+if (log === true) {
+if (!((lo > 0) && (hi > 0))) {
+return [1, 10];
+}
+r = dash_r_key_range(Math.log10(lo), Math.log10(hi), top, bottom, shares, false);
+return [Math.pow(10, r[0]), Math.pow(10, r[1])];
+}
+a = lo;
+b = hi;
+if (b < a) {
+a = hi;
+b = lo;
+}
+if (b === a) {
+a -= 0.5;
+b += 0.5;
+}
+if (shares === true) {
+span = (b - a) / (1 - top - bottom > 1e-09 ? 1 - top - bottom : 1e-09);
+return [a - bottom * span, b + top * span];
+}
+pad = (b - a) * top / (1 - 2 * top);
+return [a - pad, b + pad];
+}
+function dash_r_key_bin_centres(lo, hi, cuts, zlo, zhi, log) {
+let cs, edges, c, geo, e;
+cs = dash_r_sorted(cuts);
+edges = [zlo];
+for (c of cs) {
+edges.push(c);
+}
+edges.push(zhi);
+geo = log === true;
+for (e of edges) {
+if (!(e > 0)) {
+geo = false;
+}
+}
+return dash_r_key_centres(lo, hi, edges, geo);
+}
+function dash_r_key_cell_data(centres, colours, vert, mid, bands, band, has_band) {
+let n, cs, i, bd, keep, cols, kc, kb, ks, w, c, m, zero, full, lo, hi;
+n = colours.length < centres.length ? colours.length : centres.length;
+cs = [];
+for (i = 0; i < n; i += 1) {
+cs.push(centres[i]);
+}
+bd = [];
+for (i = 0; i < (bands.length < n ? bands.length : n); i += 1) {
+bd.push(bands[i]);
+}
+keep = [];
+for (i = 0; i < n; i += 1) {
+if (!Number.isNaN(cs[i])) {
+keep.push(i);
+}
+}
+cols = [];
+for (i = 0; i < n; i += 1) {
+cols.push(colours[i]);
+}
+if (keep.length < n) {
+kc = [];
+kb = [];
+ks = [];
+for (i of keep) {
+kc.push(colours[i]);
+ks.push(cs[i]);
+if (bd.length === n) {
+kb.push(bd[i]);
+}
+}
+cols = kc;
+bd = kb;
+cs = ks;
+n = cs.length;
+}
+w = 2 * mid;
+if (has_band === true) {
+w = band;
+}
+if (bd.length !== n) {
+bd = [];
+for (c of cs) {
+bd.push([c, c]);
+}
+}
+m = [];
+zero = [];
+full = [];
+lo = [];
+hi = [];
+for (i = 0; i < n; i += 1) {
+m.push(mid);
+zero.push(0.0);
+full.push(w);
+lo.push(bd[i][0]);
+hi.push(bd[i][1]);
+}
+return {"x": ((vert === true) ? m : cs), "y": ((vert === true) ? cs : m), "c": cols, "l": ((vert === true) ? zero : lo), "r": ((vert === true) ? full : hi), "b": ((vert === true) ? lo : zero), "t": ((vert === true) ? hi : full)};
+}
+function dash_r_key_ticks(units, positions, labels, fmt, dp) {
+let pos, txt, i, p, seen, q, t, j, a, b;
+pos = [];
+txt = [];
+for (i = 0; i < units.length; i += 1) {
+p = positions[i];
+if (!Number.isFinite(p)) {
+continue;
+}
+seen = false;
+for (q of pos) {
+if (q === p) {
+seen = true;
+}
+}
+if (seen === true) {
+continue;
+}
+pos.push(p);
+t = labels[i];
+if (t === null) {
+t = dash_fmt_text(units[i], fmt, null, dp, null);
+}
+txt.push(t);
+}
+for (i = 1; i < pos.length; i += 1) {
+j = i;
+while ((j > 0) && (pos[j - 1] > pos[j])) {
+a = pos[j];
+pos[j] = pos[j - 1];
+pos[j - 1] = a;
+b = txt[j];
+txt[j] = txt[j - 1];
+txt[j - 1] = b;
+j -= 1;
+}
+}
+return [pos, txt];
+}
+function dash_r_key_bins_layout(dom, eff, discrete, fmt, dp) {
+let ends, cuts, cs, vals, c, z, nolabels, t;
+ends = dash_r_key_ends(dom);
+cuts = dash_r_sorted(eff);
+if ((ends[0] === null) || (cuts.length === 0)) {
+return [ends[0], ends[1], [], [], []];
+}
+cs = cuts.slice();
+if (discrete !== true) {
+vals = [ends[0], ends[1]];
+for (c of cuts) {
+vals.push(c);
+}
+z = dash_r_key_ends(vals);
+cs = dash_r_key_bin_centres(ends[0], ends[1], cuts, z[0], z[1], false);
+}
+nolabels = new Array(cuts.length).fill(null);
+t = dash_r_key_ticks(cuts, cuts, nolabels, fmt, dp);
+return [ends[0], ends[1], cs, t[0], t[1]];
+}
+function dash_r_cvar_ticks(lo, hi, mode, n, extra, minmax) {
+let vals, t, v, out;
+if (mode === "minmax") {
+return [lo, hi];
+}
+if (mode === "count") {
+vals = [];
+t = dash_count_ticks(lo, hi, n, null);
+if (t !== null) {
+for (v of t) {
+vals.push(v);
+}
+}
+for (v of extra) {
+vals.push(v);
+}
+return dash_r_unique_sorted(vals);
+}
+out = [];
+t = dash_count_ticks(lo, hi, 5, null);
+if (t !== null) {
+for (v of t) {
+out.push(v);
+}
+}
+if (out.length === 0) {
+out.push(lo);
+}
+if (minmax === true) {
+out.push(lo);
+out.push(hi);
+return dash_r_unique_sorted(out);
+}
+return out;
+}
 // END generated counts.key
 function dash_key_bin_centres(lo, hi, cuts, ticks, log) {
-  // _dash_key_bin_centres: the levels between the axis ends and the cuts.
-  const cs = Array.from(cuts || []).map(Number).sort((a, b) => a - b);
-  const e = dash_key_ends(lo, hi, Array.from(ticks || []).concat(cs));
+  // _dash_key_bin_centres: dash_r_key_bin_centres.
+  const cs = Array.from(cuts || []).map(Number);
+  const e = dash_key_ends(lo, hi, Array.from(ticks || []).concat(dash_r_sorted(cs)));
   if (e[0] === null) return [];
-  const edges = [e[0]].concat(cs, [e[1]]);
-  const geo = !!log && edges.every((v) => v > 0);
-  return dash_r_key_centres(Number(lo), Number(hi), edges, geo);
+  return dash_r_key_bin_centres(Number(lo), Number(hi), cs, e[0], e[1], !!log);
 }
 function dash_key_cell_data(centres, colours, vert, mid, bands, band) {
-  // _dash_key_cell_data: the swatch columns.
-  let n = Math.min(centres.length, colours.length);
-  let cs = centres.slice(0, n).map(Number);
-  let bd = Array.from(bands || []).slice(0, n);
-  // A level the values do not reach (NaN, dash_key_bin_centres) draws none.
-  const keep = cs.map((c, i) => i).filter((i) => !Number.isNaN(cs[i]));
-  if (keep.length < n) {
-    colours = keep.map((i) => colours[i]);
-    bd = bd.length === n ? keep.map((i) => bd[i]) : [];
-    cs = keep.map((i) => cs[i]);
-    n = cs.length;
-  }
-  const m = cs.map(() => Number(mid));
-  const w = (band !== null && band !== undefined) ? Number(band) : 2 * Number(mid);
-  if (bd.length !== n) bd = cs.map((c) => [c, c]);
-  const lo = bd.map((p) => Number(p[0])), hi = bd.map((p) => Number(p[1]));
-  const zero = cs.map(() => 0), full = cs.map(() => w);
-  return {x: vert ? m : cs, y: vert ? cs : m, c: colours.slice(0, n).map(String),
-          l: vert ? zero : lo, r: vert ? full : hi,
-          b: vert ? lo : zero, t: vert ? hi : full};
+  // _dash_key_cell_data: dash_r_key_cell_data.
+  const has = band !== null && band !== undefined;
+  return dash_r_key_cell_data(Array.from(centres).map(Number),
+    Array.from(colours).map(String), !!vert, Number(mid),
+    Array.from(bands || []).map((p) => [Number(p[0]), Number(p[1])]),
+    has ? Number(band) : 0, has);
 }
 function dash_key_ticks_plain(units, fmt, dp) {
-  // _dash_key_ticks with no date kind: [positions, {position: text}].
-  const out = new Map();
-  for (const x of Array.from(units || [])) {
-    const u = Number(x);
-    if (x === null || x === undefined || !Number.isFinite(u) || out.has(u)) continue;
-    out.set(u, dash_fmt_text(u, fmt || "%8.0gc", null, dp || "period", null));
-  }
-  const pos = Array.from(out.keys()).sort((a, b) => a - b);
+  // _dash_key_ticks with no date kind: dash_r_key_ticks, as [positions,
+  // {position: text}].
+  const us = Array.from(units || []).filter((x) => x !== null && x !== undefined)
+    .map(Number);
+  const r = dash_r_key_ticks(us, us, us.map(() => null), fmt || "%8.0gc",
+                             dp || "period");
   const ovr = {};
-  for (const q of pos) ovr[String(q)] = out.get(q);
-  return [pos, ovr];
+  r[0].forEach((q, i) => { ovr[String(q)] = r[1][i]; });
+  return [r[0], ovr];
 }
 function dash_cvar_keycell_update(kc, lo, hi, centres, colours, ticks, labels, bands) {
   // _dash_cvar_keycell_update: a key cell's swatches, ticks, labels, axis
@@ -55525,18 +55912,13 @@ function dash_key_levels_layout(kept, posOf, numeric, fmt, dp, zl) {
           cs.slice(), ovr];
 }
 function dash_key_bins_layout(dom, eff, discrete, fmt, dp) {
-  // _dash_key_bins_layout: [lo, hi, centres, positions, labels].
-  const fin = Array.from(dom || []).map(Number).filter((v) => Number.isFinite(v));
-  const cuts = Array.from(eff || []).map(Number).sort((a, b) => a - b);
-  let lo = null, hi = null;
-  for (const v of fin) {
-    if (lo === null || v < lo) lo = v;
-    if (hi === null || v > hi) hi = v;
-  }
-  if (!fin.length || !cuts.length) return [lo, hi, [], [], {}];
-  const cs = discrete ? cuts.slice() : dash_key_bin_centres(lo, hi, cuts, []);
-  const tp = dash_key_ticks_plain(cuts, fmt, dp);
-  return [lo, hi, cs, tp[0], tp[1]];
+  // _dash_key_bins_layout: dash_r_key_bins_layout, its labels an object.
+  const r = dash_r_key_bins_layout(Array.from(dom || []).map(Number),
+    Array.from(eff || []).map(Number), !!discrete, fmt || "%8.0gc",
+    dp || "period");
+  const ovr = {};
+  r[3].forEach((q, i) => { ovr[String(q)] = r[4][i]; });
+  return [r[0], r[1], r[2], r[3], ovr];
 }
 function dash_cvar_keycell_levels(pl, kept, pal) {
   // _dash_cvar_keycell_levels.
@@ -55561,17 +55943,10 @@ function dash_cvar_keycell_bins(pl, dom, eff, pal) {
   dash_cvar_keycell_update(kc, l[0], l[1], l[2], cols, l[3], l[4]);
 }
 function dash_cvar_ticks(lo, hi, ts) {
-  // _dash_cvar_ticks: by the tick spec, in the variable's Stata units.
+  // _dash_cvar_ticks: dash_r_cvar_ticks by the tick spec.
   ts = ts || {mode: "auto"};
-  const uniq = (a) => Array.from(new Set(a)).sort((x, y) => x - y);
-  if (ts.mode === "minmax") return [lo, hi];
-  if (ts.mode === "count") {
-    return uniq((dash_natscale(lo, hi, ts.n) || []).concat(ts.extra || []));
-  }
-  let t = dash_natscale(lo, hi, 5) || [lo];
-  if (!t.length) t = [lo];
-  if (ts.minmax) t = uniq(t.concat([lo, hi]));
-  return t;
+  return dash_r_cvar_ticks(lo, hi, ts.mode, ts.n, Array.from(ts.extra || []),
+                           !!ts.minmax);
 }
 function dash_cvar_to_ms(u, kind) {
   // _dash_units_to_axis, one value: a date kind's Stata units as epoch ms.
@@ -56466,6 +56841,76 @@ def _dash_r_minor_between(rmin, rmax, gap, n, lo, hi, labelled, log):
                 continue
         out.append(x)
     return out
+
+def _dash_r_sorted(values):
+    """*values* in ascending order, equal values in the order given (an
+    insertion sort: the lists here are a key's cuts and an axis's ticks, a
+    few dozen at most)."""
+    out = []
+    for v in values:
+        out.append(v)
+        j = len(out) - 1
+        while j > 0 and out[j - 1] > out[j]:
+            t = out[j]
+            out[j] = out[j - 1]
+            out[j - 1] = t
+            j -= 1
+    return out
+
+
+def _dash_r_unique_sorted(values):
+    """*values* once each (the first of equal ones) in ascending order: the
+    Python's sorted(set(...)) and the script's sort of a Set."""
+    out = []
+    for v in values:
+        seen = False
+        for e in out:
+            if e == v:
+                seen = True
+        if seen is False:
+            out.append(v)
+    return _dash_r_sorted(out)
+
+
+def _dash_r_minor_rule(majors, extra):
+    """[min, max, step] of the major ticks *majors* when they are evenly
+    spaced, the rule twoway's ``##N`` steps from (tickset_g.class
+    suggest_between_ticks), else None (WP-31 D1); when they are uneven only
+    because of values a label option added (*extra*, ``xlabel(#5 2500)``)
+    the rule is read without them.  Both lists hold finite numbers."""
+    vals = _dash_r_unique_sorted(majors)
+    rule = _dash_r_even_gap(vals)
+    if rule is None and len(extra) > 0:
+        kept = []
+        for v in vals:
+            added = False
+            for x in extra:
+                if x == v:
+                    added = True
+            if added is False:
+                kept.append(v)
+        rule = _dash_r_even_gap(kept)
+    return rule
+
+
+def _dash_r_stata_pick(rows, lo, hi, unit):
+    """The ticks Stata's own routine gave over *lo* to *hi* (either order)
+    in *unit* ("" for _natscale), from *rows* of [lo, hi, unit, ticks], or
+    None when no row holds that range: a range matches within 1e-9 of its
+    span, as both ends are the same doubles when the rows are the ones the
+    export summarized (WP-31 D15)."""
+    a = lo
+    b = hi
+    if b < a:
+        a = hi
+        b = lo
+    for r in rows:
+        if len(r) != 4 or r[2] != unit:
+            continue
+        tol = 1e-9 * max(1.0, abs(r[1] - r[0]))
+        if abs(a - r[0]) <= tol and abs(b - r[1]) <= tol:
+            return r[3].copy()
+    return None
 # END one definition counts.minor
 
 
@@ -56481,20 +56926,13 @@ def _dash_minor_rule(majors, extra=()):
     tick).  When the ticks are uneven only because of values a label
     option added (*extra*, ``xlabel(#5 2500)``), the rule is read without
     them.  Fewer than two finite ticks give None."""
-    def _even(vs):
-        r = _dash_r_even_gap(vs)
-        return None if r is None else tuple(r)
-
     def _ok(v):
         return (isinstance(v, (int, float)) and not isinstance(v, bool)
                 and math.isfinite(float(v)))
 
-    vals = sorted({float(v) for v in (majors or ()) if _ok(v)})
-    rule = _even(vals)
-    if rule is None and extra:
-        ex = {float(v) for v in extra if _ok(v)}
-        rule = _even([v for v in vals if v not in ex])
-    return rule
+    rule = _dash_r_minor_rule([float(v) for v in (majors or ()) if _ok(v)],
+                              [float(v) for v in (extra or ()) if _ok(v)])
+    return None if rule is None else tuple(rule)
 
 
 def _dash_minor_between(rule, n, lo, hi, labelled=False, kind=None):
@@ -66879,19 +67317,12 @@ def _dash_key_bins_layout(dom, eff, discrete, fmt, dp="period"):
     fin = []
     for v in dom if dom is not None else ():
         try:
-            f = float(v)
+            fin.append(float(v))
         except (TypeError, ValueError):
             continue
-        if math.isfinite(f):
-            fin.append(f)
-    cuts = sorted(float(c) for c in eff or [])
-    if not fin or not cuts:
-        return (min(fin) if fin else None, max(fin) if fin else None,
-                [], [], {})
-    lo, hi = min(fin), max(fin)
-    cs = list(cuts) if discrete else _dash_key_bin_centres(lo, hi, cuts)
-    pos, ovr = _dash_key_ticks(cuts, "", fmt or "%8.0gc", dp=dp)
-    return lo, hi, cs, pos, ovr
+    r = _dash_r_key_bins_layout(fin, [float(c) for c in eff or []],
+                                bool(discrete), fmt or "%8.0gc", dp)
+    return r[0], r[1], r[2], r[3], {p: t for p, t in zip(r[3], r[4])}
 
 
 def _dash_cvar_keycell_levels(plan, kept, pal):
@@ -66976,15 +67407,10 @@ def _dash_cvar_ticks(lo, hi, spec):
     with its listed values; zlabel(minmax)'s ends."""
     spec = spec or {"mode": "auto"}
     mode = spec.get("mode")
-    if mode == "minmax":
-        return [lo, hi]
-    if mode == "count":
-        return sorted(set(_dash_axis_count_ticks(lo, hi, spec["n"], None)
-                          or []) | set(spec.get("extra") or []))
-    t = list(_dash_axis_count_ticks(lo, hi, 5, None) or [lo])
-    if spec.get("minmax"):
-        t = sorted(set(t) | {lo, hi})
-    return t
+    return _dash_r_cvar_ticks(lo, hi, mode,
+                              spec["n"] if mode == "count" else 5,
+                              list(spec.get("extra") or []),
+                              bool(spec.get("minmax")))
 
 
 def _dash_cvar_key_ticks(plan, lo, hi):
@@ -72998,23 +73424,10 @@ def _dash_key_range(lo, hi, inset=_DASH_KEY_AXIS_INSET, log=False):
         return (1.0, 10.0) if log else (0.0, 1.0)
     if not (math.isfinite(lo) and math.isfinite(hi)):
         return (1.0, 10.0) if log else (0.0, 1.0)
-    if log:
-        if not (lo > 0 and hi > 0):
-            return 1.0, 10.0
-        a, b = _dash_key_range(math.log10(lo), math.log10(hi), inset)
-        return 10.0 ** a, 10.0 ** b
-    if hi < lo:
-        lo, hi = hi, lo
-    if hi == lo:
-        lo, hi = lo - 0.5, hi + 0.5
-    if isinstance(inset, (list, tuple)):
-        # WP-42 CV-15: the top and the bottom share of the frame apart
-        # (clegend()'s bmargin(), subtitle(), note() and caption()).
-        it, ib = float(inset[0]), float(inset[1])
-        span = (hi - lo) / max(1e-9, 1.0 - it - ib)
-        return lo - ib * span, hi + it * span
-    pad = (hi - lo) * inset / (1.0 - 2.0 * inset)
-    return lo - pad, hi + pad
+    two = isinstance(inset, (list, tuple))
+    top, bottom = (float(inset[0]), float(inset[1])) if two else (inset, inset)
+    return tuple(float(v) for v in
+                 _dash_r_key_range(lo, hi, top, bottom, two, bool(log)))
 
 
 def _dash_key_ends(lo, hi, ticks):
@@ -73024,14 +73437,10 @@ def _dash_key_ends(lo, hi, ticks):
     vals = []
     for v in [lo, hi] + list(ticks or []):
         try:
-            f = float(v)
+            vals.append(float(v))
         except (TypeError, ValueError):
             continue
-        if math.isfinite(f):
-            vals.append(f)
-    if not vals:
-        return None, None
-    return min(vals), max(vals)
+    return tuple(_dash_r_key_ends(vals))
 
 
 def _dash_key_cell_extent(cell, band_px):
@@ -73317,28 +73726,10 @@ def _dash_key_cell_data(centres, colours, vert, mid, bands=None, band=None):
     at its centre on the z axis and the band's middle *mid* across it, its
     colour ``c``, and its box (``l``, ``r``, ``b``, ``t``): the level's
     *bands* along the axis (a contour key's), the swatch band across."""
-    n = min(len(centres), len(colours))
-    cs = [float(c) for c in centres][:n]
-    bd = list(bands or [])[:n]
-    # A level the values do not reach (NaN, _dash_key_bin_centres) draws
-    # no swatch.
-    keep = [i for i, c in enumerate(cs) if c == c]
-    if len(keep) < n:
-        colours = [list(colours)[i] for i in keep]
-        bd = [bd[i] for i in keep] if len(bd) == n else []
-        cs = [cs[i] for i in keep]
-        n = len(cs)
-    m = [float(mid)] * n
-    w = float(band) if band is not None else 2.0 * float(mid)
-    if len(bd) != n:
-        bd = [(c, c) for c in cs]
-    lo = [float(a) for a, _b in bd]
-    hi = [float(b) for _a, b in bd]
-    zero, full = [0.0] * n, [w] * n
-    return {"x": m if vert else cs, "y": cs if vert else m,
-            "c": [str(c) for c in colours][:n],
-            "l": zero if vert else lo, "r": full if vert else hi,
-            "b": lo if vert else zero, "t": hi if vert else full}
+    return _dash_r_key_cell_data(
+        [float(c) for c in centres], [str(c) for c in colours], bool(vert),
+        float(mid), [[float(a), float(b)] for a, b in (bands or [])],
+        0.0 if band is None else float(band), band is not None)
 
 
 def _dash_key_cell_reside(cell, side):
@@ -73454,6 +73845,222 @@ def _dash_r_key_centres(lo, hi, edges, geo):
         else:
             out.append(_dash_r_div(a + b, 2))
     return out
+
+def _dash_r_key_ends(values):
+    """[lowest, highest] of the finite *values* -- a key's level ends and
+    its ticks (twoway runs K_cont's axis from its 0 tick to the maximum,
+    15,906; WP-42 CV-3) -- or [None, None] when none is finite."""
+    found = False
+    lo = math.inf
+    hi = -math.inf
+    for v in values:
+        if math.isfinite(v):
+            found = True
+            if v < lo:
+                lo = v
+            if v > hi:
+                hi = v
+    if found is False:
+        return [None, None]
+    return [lo, hi]
+
+
+def _dash_r_key_range(lo, hi, top, bottom, shares, log):
+    """The z range of a key cell whose axis runs from the finite *lo* to
+    *hi*: wider by twoway's inset at each end -- *top* of the whole at each
+    end, or with *shares* the frame's *top* and *bottom* shares apart
+    (clegend()'s bmargin(), subtitle(), note() and caption(), WP-42 CV-15)
+    -- a single value widened by a half each way.  Under zscale(log)
+    (*log*) the inset is taken in log space, of positive ends only (else
+    [1, 10])."""
+    if log is True:
+        if not (lo > 0 and hi > 0):
+            return [1, 10]
+        r = _dash_r_key_range(math.log10(lo), math.log10(hi), top, bottom,
+                              shares, False)
+        return [math.pow(10, r[0]), math.pow(10, r[1])]
+    a = lo
+    b = hi
+    if b < a:
+        a = hi
+        b = lo
+    if b == a:
+        a -= 0.5
+        b += 0.5
+    if shares is True:
+        span = _dash_r_div(b - a, max(1e-9, 1 - top - bottom))
+        return [a - bottom * span, b + top * span]
+    pad = _dash_r_div((b - a) * top, 1 - 2 * top)
+    return [a - pad, b + pad]
+
+
+def _dash_r_key_bin_centres(lo, hi, cuts, zlo, zhi, log):
+    """The centres of a binned or stepped key's levels (WP-42 CV-3): the
+    bins between the key's axis ends *zlo* .. *zhi* (the lowest and highest
+    of the levels' ends, the ticks and the cuts) and the *cuts*, n cuts
+    n + 1 levels; a level the values *lo* .. *hi* do not reach is NaN; on
+    a log axis (*log*) whose edges are all positive each centre is its
+    ends' geometric mean."""
+    cs = _dash_r_sorted(cuts)
+    edges = [zlo]
+    for c in cs:
+        edges.append(c)
+    edges.append(zhi)
+    geo = log is True
+    for e in edges:
+        if not (e > 0):
+            geo = False
+    return _dash_r_key_centres(lo, hi, edges, geo)
+
+
+def _dash_r_key_cell_data(centres, colours, vert, mid, bands, band, has_band):
+    """A key cell's swatch columns (WP-42 CV-3): each level's point (x, y)
+    at its centre on the z axis and the band's middle *mid* across it, its
+    colour ``c``, and its box (``l``, ``r``, ``b``, ``t``): the level's
+    *bands* along the axis (a contour key's), the swatch band across
+    (*band* when *has_band*, else twice *mid*).  A level the values do not
+    reach (a NaN centre) draws no swatch."""
+    n = min(len(centres), len(colours))
+    cs = []
+    for i in range(n):
+        cs.append(centres[i])
+    bd = []
+    for i in range(min(n, len(bands))):
+        bd.append(bands[i])
+    keep = []
+    for i in range(n):
+        if not math.isnan(cs[i]):
+            keep.append(i)
+    cols = []
+    for i in range(n):
+        cols.append(colours[i])
+    if len(keep) < n:
+        kc = []
+        kb = []
+        ks = []
+        for i in keep:
+            kc.append(colours[i])
+            ks.append(cs[i])
+            if len(bd) == n:
+                kb.append(bd[i])
+        cols = kc
+        bd = kb
+        cs = ks
+        n = len(cs)
+    w = 2 * mid
+    if has_band is True:
+        w = band
+    if len(bd) != n:
+        bd = []
+        for c in cs:
+            bd.append([c, c])
+    m = []
+    zero = []
+    full = []
+    lo = []
+    hi = []
+    for i in range(n):
+        m.append(mid)
+        zero.append(0.0)
+        full.append(w)
+        lo.append(bd[i][0])
+        hi.append(bd[i][1])
+    return {"x": m if vert is True else cs, "y": cs if vert is True else m,
+            "c": cols, "l": zero if vert is True else lo,
+            "r": full if vert is True else hi,
+            "b": lo if vert is True else zero,
+            "t": hi if vert is True else full}
+
+
+def _dash_r_key_ticks(units, positions, labels, fmt, dp):
+    """A key's ticks (WP-30 P1.23b) as [positions, texts]: each finite
+    position once (the first of equal ones), in ascending order, its text
+    the label given for it (*labels*, None for none) or else its unit's
+    value written in *fmt* with the decimal mark *dp*."""
+    pos = []
+    txt = []
+    for i in range(len(units)):
+        p = positions[i]
+        if not math.isfinite(p):
+            continue
+        seen = False
+        for q in pos:
+            if q == p:
+                seen = True
+        if seen is True:
+            continue
+        pos.append(p)
+        t = labels[i]
+        if t is None:
+            t = _dash_fmt_text(units[i], fmt, None, dp, None)
+        txt.append(t)
+    for i in range(1, len(pos)):
+        j = i
+        while j > 0 and pos[j - 1] > pos[j]:
+            a = pos[j]
+            pos[j] = pos[j - 1]
+            pos[j - 1] = a
+            b = txt[j]
+            txt[j] = txt[j - 1]
+            txt[j - 1] = b
+            j -= 1
+    return [pos, txt]
+
+
+def _dash_r_key_bins_layout(dom, eff, discrete, fmt, dp):
+    """A binned key (WP-42 CV-3) as [lo, hi, centres, positions, texts]
+    over the domain *dom* (Stata units) cut at *eff*: the axis from the
+    domain's finite minimum to its maximum, ticked and labelled at the cuts
+    in *fmt*; under colordiscrete (*discrete*) each cut a level at its
+    value (K8), else the levels between the cuts (K3, K4).  No level and no
+    tick without a finite value or a cut."""
+    ends = _dash_r_key_ends(dom)
+    cuts = _dash_r_sorted(eff)
+    if ends[0] is None or len(cuts) == 0:
+        return [ends[0], ends[1], [], [], []]
+    cs = cuts.copy()
+    if discrete is not True:
+        vals = [ends[0], ends[1]]
+        for c in cuts:
+            vals.append(c)
+        z = _dash_r_key_ends(vals)
+        cs = _dash_r_key_bin_centres(ends[0], ends[1], cuts, z[0], z[1], False)
+    nolabels = [None] * len(cuts)
+    t = _dash_r_key_ticks(cuts, cuts, nolabels, fmt, dp)
+    return [ends[0], ends[1], cs, t[0], t[1]]
+
+
+def _dash_r_cvar_ticks(lo, hi, mode, n, extra, minmax):
+    """The colour key's ticks over *lo* .. *hi* (the variable's Stata
+    units) by its tick spec: zlabel(minmax)'s ends (*mode* "minmax");
+    zlabel(#N)'s count ticks with its listed values (*mode* "count", *n*,
+    *extra*); else count ticks #5 (the minimum alone when they give none)
+    with the minimum and maximum under colorvarminmax (*minmax*).  The
+    count ticks are Stata's own where Python asks it as it builds the page,
+    the model on the page (:func:`_dash_count_ticks`)."""
+    if mode == "minmax":
+        return [lo, hi]
+    if mode == "count":
+        vals = []
+        t = _dash_count_ticks(lo, hi, n, None)
+        if t is not None:
+            for v in t:
+                vals.append(v)
+        for v in extra:
+            vals.append(v)
+        return _dash_r_unique_sorted(vals)
+    out = []
+    t = _dash_count_ticks(lo, hi, 5, None)
+    if t is not None:
+        for v in t:
+            out.append(v)
+    if len(out) == 0:
+        out.append(lo)
+    if minmax is True:
+        out.append(lo)
+        out.append(hi)
+        return _dash_r_unique_sorted(out)
+    return out
 # END one definition counts.key
 
 
@@ -73469,12 +74076,18 @@ def _dash_key_bin_centres(lo, hi, cuts, ticks=(), log=False):
     1,000 .. 2,300 cut at 1,000 .. 2,500 draws four swatches of five
     colours, the top one unused; decades of 1 .. 10,000 under
     zscale(log), cut at 2,000 .. 10,000, five of six)."""
-    zlo, zhi = _dash_key_ends(lo, hi, list(ticks or []) + list(cuts or []))
+    tk = []
+    for v in ticks or ():
+        try:
+            tk.append(float(v))
+        except (TypeError, ValueError):
+            continue
+    zlo, zhi = _dash_key_ends(lo, hi, tk + list(cuts or []))
     if zlo is None:
         return []
-    edges = [zlo] + sorted(float(c) for c in cuts or []) + [zhi]
-    geo = bool(log) and all(e > 0 for e in edges)
-    return _dash_r_key_centres(float(lo), float(hi), edges, geo)
+    return _dash_r_key_bin_centres(float(lo), float(hi),
+                                   [float(c) for c in cuts or []], zlo, zhi,
+                                   bool(log))
 
 
 def _dash_cvar_keycell_steps(plan, lo, hi, cuts, colours):
@@ -89467,6 +90080,15 @@ class ServerAppBuilder:
                          "_dash_sci_text", "_dash_f_sci_fallback",
                          "_dash_f_text", "_dash_g_text", "_dash_float32_text",
                          "_dash_r_div", "_dash_r_fdiv", "_dash_r_pmod",
+                         "_dash_r_sorted", "_dash_r_unique_sorted",
+                         "_dash_r_minor_rule", "_dash_r_stata_pick",
+                         "_dash_r_key_ends", "_dash_r_key_range",
+                         "_dash_r_key_bin_centres", "_dash_r_key_cell_data",
+                         "_dash_r_key_ticks", "_dash_r_key_bins_layout",
+                         "_dash_r_cvar_ticks", "_dash_r_contour_cuts",
+                         "_dash_r_contour_fill_levels",
+                         "_dash_r_mband_default_bands", "_dash_r_lpoly_grid_n",
+                         "_dash_count_ticks",
                          "_dash_r_lgamma", "_dash_r_betacf", "_dash_r_betainc",
                          "_dash_r_t_cdf", "_dash_r_t_ppf",
                          "_dash_r_itext", "_dash_r_group_thousands",
