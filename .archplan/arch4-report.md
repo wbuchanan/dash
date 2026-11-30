@@ -178,8 +178,14 @@ Two helpers stay by hand: `dash_key_levels_layout` keys zlabel()'s labels by the
 | Degenerate inputs: 150 contour cases (levels() with and without zlabel(), no finite z), missing key ends in both languages | 0 differ, after two wrappers were corrected to keep the old answers |
 | Output record, 1,002 entries, both Bokeh versions, callback text masked | identical |
 | Whole Python tier; batch tier | 24,398 passed; 8,210 passed after one batch test was pointed at the generated band count |
+| `make test-all` at `d3cfaed3` | pytest 24,398 passed, notebook 148 passed, cert PASS; 318 s (pytest 185 s, then cert 133 s with the notebook beside it), over the five-minute target while other builds held the machine's load average at 86 over 15 minutes |
+| Release tier at `d3cfaed3`, run twice | 471 passed, 2 skipped (no examples built; no skimage), 1 failed: `test_carry_cols.py::TestArrays::test_build_is_faster_than_lists`, a timing test (15 ms against 14 ms) under that load; alone it passes 3 of 3 |
 
 Blast radius: GitNexus rated `_dash_key_ticks` CRITICAL (42 symbols upstream) and `_dash_minor_rule` HIGH (9); the comparison above was sized for that.
+
+## What is left: trial 4-T2 (30nov2026)
+
+The 98 pairs still written by hand, why the build needs the drawn values, and three ways to consolidate them, measured: `.archplan/arch4-trial-4T2.md`.
 
 ## Measures
 
