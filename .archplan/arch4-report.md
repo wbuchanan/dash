@@ -29,7 +29,7 @@ Branch `architecture-consolidation`.  Tasks 1 and 2 (the function record, the tw
 | Number formats: digits, the f, g and e writers, parsing | | | stay by hand (see the trial) | |
 | Fits: the t distribution behind a confidence band | `fits.tdist` | 5 | done | `5dff3819` |
 | Fits: everything that works on a whole column | | | stays by hand (measured; see below) | |
-| Small helpers: key, minor ticks, Stata's tick table, fit grids | `counts.key`, `counts.minor`, `fits.helpers` (extended or new) | 15 | done (maintainer, 30nov2026) | this commit |
+| Small helpers: key, minor ticks, Stata's tick table, fit grids | `counts.key`, `counts.minor`, `fits.helpers` (extended or new) | 15 | done (maintainer, 30nov2026) | `d3cfaed3` |
 
 ### Dates: proof
 
