@@ -110,3 +110,5 @@ B, decided by a short trial:
 4. Run `dash_wls` and one fit through it and compare with today's Python.
 
 If it runs inside Stata and moving a 1,000,000-row column takes well under a second, the plan for B goes into PLAN.md in four stages: the engine and its calls; the 66 function pairs; the build running the update script for the 26; dash's setup, help and CI.  If it does not, C.
+
+The trial ran on 30nov2026 (`.archplan/arch4-trial-4T3.md`): it runs inside Stata, moves a million numbers in 0.06 s, and gives node's numbers exactly; whole-column rules need typed-array versions to keep build times.

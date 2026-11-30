@@ -187,6 +187,8 @@ Blast radius: GitNexus rated `_dash_key_ticks` CRITICAL (42 symbols upstream) an
 
 The 98 pairs still written by hand, why the build needs the drawn values, and three ways to consolidate them, measured: `.archplan/arch4-trial-4T2.md`.
 
+Trial 4-T3 ran option B, the page's library in an engine inside Python and inside Stata (mini-racer, approved by the maintainer 30nov2026): `.archplan/arch4-trial-4T3.md`.
+
 ## Measures
 
 | Measure | At the trial | Now |
