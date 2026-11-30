@@ -26,9 +26,9 @@ Inside Stata, a do-file's `python:` block called `trial_engine.run(<trial folder
 | The lfit, lfitci, lowess and lpolyci branches of the page script, 10,000 and 100,000 rows | identical to node's; within 4.4e-13 of Python's draw | within 1.7e-12 of Python's draw (node not run inside Stata) |
 | Every move entry's whole filter script (316), in the engine against node, through `JsSession` with node's process swapped for the engine | 316 identical; a run takes 7 ms (median; node 48 ms with its start-up) | not run |
 
-## 3. Time on whole columns
+## 3. The build's first draw: time
 
-Python: `_dash_wls`, or the layer's whole mapper for a fit.  Engine: the same rule in the page's library, with moving the columns in included (a fit's data goes in as numbers written in the script's text, as the test harness writes them).
+On a page with a filter the page already runs these JavaScript rules after every move, under any option.  Option B changes only the build's first draw, which would take the JavaScript's time instead of today's Python's.  Python: `_dash_wls`, or the layer's whole mapper for a fit.  Engine: the same rule in the page's library, with moving the columns in included (a fit's data goes in as numbers written in the script's text, as the test harness writes them).
 
 | Rule | Rows | Development Python s | engine s | Inside Stata: Python s | engine s |
 |---|---|---|---|---|---|
@@ -43,7 +43,7 @@ Python: `_dash_wls`, or the layer's whole mapper for a fit.  Engine: the same ru
 | lfitci | 100,000 | 0.018 | 0.152 | 0.143 | 0.139 |
 | lpolyci | 100,000 | 0.101 | 0.491 | 0.214 | 0.528 |
 
-The page's rules were written to redraw after a move: a design is an array of small row arrays, and nothing is laid out for speed.  On 100,000 rows and more they take 5 to 20 times numpy's time; on 1,000,000 rows the least squares takes 0.8 to 0.9 s where numpy takes 0.04 to 0.2 s.
+lowess is quicker in the JavaScript than in today's Python.  Least squares, its bands and the local polynomials are slower on many rows: 5 to 10 times numpy's time on 100,000 rows, and on 1,000,000 the least squares takes 0.8 to 0.9 s where numpy takes 0.04 to 0.2 s.  The page already takes that long after every move: its rules were written to redraw (a design is an array of small row arrays), not for speed.
 
 ## 4. What the trial settles
 
@@ -51,7 +51,7 @@ The page's rules were written to redraw after a move: a design is an array of sm
 - **Moving data is not the cost**: 0.06 s for a million numbers in, 0.001 s out.
 - **Two costs remain**, and a plan must meet both:
   1. a call costs about 0.1 ms, so the build must call the library once per layer or column, never once per value;
-  2. the whole-column rules are 5 to 20 times slower than numpy on 100,000 rows and more.  They would be rewritten on typed arrays (`Float64Array`), which also speeds the page after a move.
+  2. on 100,000 rows and more, least squares, its bands and the local polynomials take 5 to 20 times numpy's time, in the build's first draw as already in every redraw; typed-array versions (`Float64Array`) would speed both.  lowess is not among them: its JavaScript is quicker than today's Python.
 - **Not tested**: Windows and Linux (wheels exist; the GitHub runner is Linux), more than 1,000,000 rows (the engine's memory limit), other Stata releases.
 
 ## 5. If option B is adopted
@@ -61,7 +61,7 @@ The plan, with user stories, requirements and a test plan, goes into `.archplan/
 1. **The engine.**  One engine a Python session, the library loaded once, columns moved as binary; dash's setup installs mini-racer; a clear message where it cannot load.
 2. **The 66 function pairs.**  The build calls the library once per layer; the Python halves are deleted; the twin registry and its tests follow.
 3. **The 26 page-update pairs and the 6 uncalled ones.**  The build runs the page's own filter script at the start (4-T2: same picture on all 316; 4-T3: the script runs in the engine), with the test harness's model stand-in moved into the product.
-4. **Speed.**  Typed-array versions of the whole-column rules (least squares, lowess, local polynomials, kernels, fractional polynomials), held to today's build times on 100,000 and 1,000,000 rows.
+4. **Speed.**  Typed-array versions of the rules measured slower than today's build on 100,000 rows and more (least squares and its bands, local polynomials, fractional polynomials), aiming at today's build times; they speed the page's redraws too.
 5. **Help, setup and CI.**  The served code is switched to the library, not removed.
 
 Risks to weigh: every user installs 64 MB more; a machine with no wheel for its platform cannot build pages; the project depends on one maintainer's package (mini-racer, released February 2026).

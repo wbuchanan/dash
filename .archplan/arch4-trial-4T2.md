@@ -44,7 +44,7 @@ Limit: what the script never writes stays as Python drew it.  The trial shows th
 
 ### 3.2 Time to compute
 
-Python: the layer's whole mapper.  Script: the fit's branch of the page script under node (V8, the engine of Chrome and of mini-racer), node's own time without its start-up.  Other work loaded the machine (load average 20 to 60).
+On a page with a filter the script's time is what the page already takes after every move, whatever option is chosen; it bears on the options only through the build's first draw (section 4).  Python: the layer's whole mapper.  Script: the fit's branch of the page script under node (V8, the engine of Chrome and of mini-racer), node's own time without its start-up.  Other work loaded the machine (load average 20 to 60).
 
 | Layer | 10,000 rows: Python s | script s | 100,000 rows: Python s | script s |
 |---|---|---|---|---|
@@ -83,22 +83,34 @@ Every page carries the library and its rows and draws itself when opened; Python
 4. each of the 4,431 tests would have to run the page under node to read a value;
 5. the served application keeps its Python copies (served code is kept), so those pairs stay two.
 
-### B. One library, run by the page and by the build (recommended)
+### B. JavaScript is the one definition (recommended)
 
-The standard set of functions the maintainer describes becomes the one definition of every rule.  Every page that redraws carries it, as now (330 KB, once a page).  The build runs the same library once, in a JavaScript engine inside Python, to get the first draw; it then asks Stata, prints its notes and writes the page as now.  Python keeps no copy of a rule.
+**What it is.**  Each rule is written once, in the JavaScript library the page already carries to redraw after a filter move (330 KB, once a page).  When dash builds a page inside Stata, Python runs that same library in a JavaScript engine embedded in Python (mini-racer) to compute the first draw; it then asks Stata for ticks, prints its notes and writes the page as it does now.  Python's copies of the rules are deleted.
 
-- **Engine.**  mini-racer 0.14.1 (February 2026, ISC licence): V8 as a Python package.  Wheels for macOS (Apple silicon, Intel), Linux (x86-64 and ARM; glibc 2.27 or later, or musl) and Windows (x64, ARM); one wheel serves every Python from 3.10 (dash needs 3.11); 15 to 22 MB.  quickjs, the other embeddable engine on PyPI, is unsuitable: last release 2023, Python up to 3.12, no ARM Linux.
-- **What it would remove.**  The Python half of all 98 pairs: 66 by calling the library's functions; the 26 page-update pairs and the 6 uncalled ones by running the page's own update script at the start, which 3.1 shows already draws the same picture.  The 56 generated pairs could move to the library too, and the translator be retired.
-- **Costs and risks.**
-  1. A new install requirement for every user (dash's setup would install it).  Where the package cannot load, dash cannot build a page.
-  2. Whole-column work 2 to 9 times slower at 100,000 rows (3.2).
-  3. Not yet run inside Stata's own Python process.
-  4. Moving columns into the engine and back costs time, not yet measured.
-  5. The 26 page-update pairs need the test harness's model stand-in (`test/js_runner.py`, `JsSession`) moved into the product.
+**Gain.**
+- No rule is written twice.  The Python half of all 98 pairs goes: 66 replaced by calls into the library; the 26 page-update pairs and the 6 uncalled ones by the build running the page's own filter script once, which 3.1 shows already draws the same picture.  The 56 generated pairs can move into the library as well, and the translator be retired.
+- The first draw and every redraw come from the same code, so they cannot disagree (the five differences of 3.1 go).
+- A rule is fixed in one place, in one language.
 
-### C. Extend the generator to whole-column work
+**Cost.**
+1. Every user installs mini-racer, V8 as a Python package (ISC licence; packages for macOS, Linux and Windows, on Intel and ARM; one package serves every Python from 3.10): an 18.5 MB download, 64 MB on disk (trial 4-T3).  On a platform without its package dash cannot build a page.  The project depends on one maintainer's package.
+2. The build's first draw takes the page's own time for each rule, the time a redraw already takes.  For lowess that is quicker than today's Python (0.26 s against 0.36 s on 10,000 rows); for least squares it is slower on many rows (0.13 s against 0.005 s on 100,000; 4-T3).  The page itself does not change.
+3. Work: an engine module; the Python halves deleted; the build running the page's filter script, with the test harness's model stand-in (`test/js_runner.py`, `JsSession`) moved into the product; the twin tests reshaped.
 
-Python stays the definition; the translator learns a subset of numpy (element-wise arithmetic, sums, masks, sorting) and writes loops for the page.  Nothing new to install, and Python stays fastest.  It leaves the 26 page-update pairs (each needs a shared core and two thin wrappers, as the small helpers got) and the 6 uncalled ones (they need recorded calls first).  Risks: the translator's size, and numpy's order of summation against plain loops (results agree to the last digits, not bit for bit).
+quickjs, the other embeddable engine on PyPI, is unsuitable: last release 2023, Python up to 3.12, no ARM Linux.
+
+### C. Python is the one definition, the JavaScript generated from it
+
+**What it is.**  What ARCH-4 has done for 56 pairs: a rule is written once in a restricted Python, and the translator (`scripts/py2js.py`) writes the page's JavaScript from it.  To finish, the 98 remaining rules would be written that way too.
+
+**Gain.**
+- Nothing new for users to install.
+- The page does not change.
+
+**Cost.**
+1. The restricted Python has no numpy (the translator reads loops), so the build would run the whole-column rules (least squares and its bands, local polynomials, kernels, percentiles, bins, medians) as plain Python loops: least squares on 100,000 rows took 0.29 s against numpy's 0.006 s (fits family, 29nov2026), slower than option B's 0.13 s.  The way round, teaching the translator numpy, is a compiler project of its own.
+2. The 26 page-update pairs and the 6 uncalled ones change the page's models and cannot be translated as they are: each would be split into a shared core and two thin wrappers, so about 32 pairs of wrappers stay written twice.
+3. Work: the translator extended; the column rules rewritten; the page-update rules split.
 
 ## 5. Recommendation
 
@@ -111,4 +123,4 @@ B, decided by a short trial:
 
 If it runs inside Stata and moving a 1,000,000-row column takes well under a second, the plan for B goes into PLAN.md in four stages: the engine and its calls; the 66 function pairs; the build running the update script for the 26; dash's setup, help and CI.  If it does not, C.
 
-The trial ran on 30nov2026 (`.archplan/arch4-trial-4T3.md`): it runs inside Stata, moves a million numbers in 0.06 s, and gives node's numbers exactly; whole-column rules need typed-array versions to keep build times.
+The trial ran on 30nov2026 (`.archplan/arch4-trial-4T3.md`): it runs inside Stata, moves a million numbers in 0.06 s, and gives node's numbers exactly.  On 100,000 rows and more the build's first draw of least squares and local polynomials would take the page's own time, 5 to 20 times numpy's.
