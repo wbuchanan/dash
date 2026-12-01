@@ -303,9 +303,12 @@ class TestSlidersFireOnRelease:
 # ---------------------------------------------------------------------------
 
 def _bar_members(edges, xs, ids):
-    """The served twin, S51's ``_dash_bin_members`` (Stata's bar rule)."""
-    return [list(b) for b in dr._dash_bin_members(
-        edges, [np.nan if x is None else x for x in xs], ids)]
+    """Stata's bar rule as the build runs it: the page's ``dash_bin_members``
+    in the build's engine (S51's rule; one definition since ARCH-4 option
+    B)."""
+    return [list(b) for b in dr._dash_js(
+        "dash_bin_members", edges, [np.nan if x is None else x for x in xs],
+        ids)]
 
 
 @requires_node

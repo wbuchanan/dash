@@ -419,7 +419,8 @@ class TestBinRows:
         xs[5] = np.nan
         edges = np.linspace(np.nanmin(xs), np.nanmax(xs), 9)
         ids = list(range(1000, 1200))
-        got = dr._dash_bin_members(edges, xs, ids)
+        # the page's bar rule, which the build's _dash_hist_bin_rows runs
+        got = dr._dash_js("dash_bin_members", edges, xs, ids)
         fin = xs[np.isfinite(xs)]
         counts = dr.GlyphMapper._histogram_counts(
             fin, None, float(edges[0]), float(edges[1] - edges[0]), 8)
@@ -445,8 +446,26 @@ class TestBinRows:
                                "stringify(dash_bin_members(%s, %s, %s)));"
                                % (json.dumps(edges), json.dumps(xs),
                                   json.dumps(ids)))
-        assert out == dr._dash_bin_members(
-            edges, [np.nan if x is None else x for x in xs], ids)
+        # node (the browser's engine) and the build's engine run the one
+        # text alike
+        assert out == dr._dash_js(
+            "dash_bin_members", edges, [np.nan if x is None else x for x in xs],
+            ids)
+
+    def test_a_weighted_histogram_s_bars_hold_the_rows_it_counts(self):
+        """BUGS.md "A weighted histogram's bars listed rows the histogram
+        does not count": a row with a zero or missing frequency weight is
+        in no bar, as the count leaves it out -- on the first draw, as the
+        page's dash_hist_bin_rows has it after a filter move; a box or
+        lasso on a bar selected those rows until the first move."""
+        df = _DF.assign(w=[1.0, 0.0, 2.0, np.nan] + [1.0] * (_N - 4))
+        g = _graph("g1", "histogram")
+        g["plots"][0]["options"].update(weight="fweight", wexp="w")
+        r = _saved(_spec([g]), df=df)
+        hr = _hist_renderer(r.figures["g1"])
+        members = hr.data_source.data["__dash_bin_rows"]
+        assert sorted(i for b in members for i in b) == [
+            i for i in range(_N) if i not in (1, 3)]
 
     def test_histogram_source_carries_bin_members(self):
         r = _saved(_spec([_graph("g1", "histogram")]))

@@ -26071,11 +26071,29 @@ class GlyphMapper:
             # The served app's sources carry the row labels as 'index'.
             _rid = source.data.get("index")
         if _rid is not None and i1 > i0:
-            _bx = self._masked_rows(source, view, yvar)[0]
+            # The page's own rule over the layer's rows (its recount's),
+            # the weight's rows dropped as the count drops them.
             _bsel = GlyphMapper._view_mask(view, len(_rid))
+            _bxs = _dash_float_values(source.data[yvar])
             _bids = (list(_rid) if _bsel is None
                      else [v for v, k in zip(list(_rid), _bsel) if k])
-            _bin_rows = _dash_bin_members(edges, _bx, _bids)[i0:i1]
+            _bac = {"start": start, "width": h, "bin": int(nb),
+                    "bin_first": int(i0)}
+            _bk = (self.date_vars or {}).get(yvar)
+            if _bk in _STATA_DATE_KINDS:
+                _bac["datekind"] = _bk
+            _bw = None
+            _bwexp = (str(options.get("wexp", "")).strip()
+                      if wtype is not None else "")
+            if _bwexp and _bwexp in source.data:
+                _bw = _dash_float_values(source.data[_bwexp])
+                _bwk = (self.date_vars or {}).get(_bwexp)
+                if _bwk in _STATA_DATE_KINDS:
+                    _bac["wdatekind"] = _bwk
+            if _bsel is not None:
+                _bxs = _bxs[_bsel]
+                _bw = None if _bw is None else _bw[_bsel]
+            _bin_rows = _dash_hist_bin_rows(_bac, _bxs, _bids, _bw, i1 - i0)
 
         def _bin_tag(before):
             # The recast target's renderers whose source holds one row a
@@ -63252,18 +63270,27 @@ def _dash_brush_mode(build_options):
             == "filter" else "highlight")
 
 
-def _dash_bin_members(edges, xs, row_ids):
-    """The row ids each histogram bar counts (WP-31 H2l), by the rule
-    ``GlyphMapper._histogram_counts`` counts them (twoway__histogram_
-    gen.ado:200-203: bar ``floor((x - edges[0]) / h)``, below 0 folded
-    into bar 0, at or past the last edge into the last bar; a missing *x*
-    in no bar): the page's ``dash_bin_members``.  ``nb`` lists of ids, in
+def _dash_hist_bin_rows(ac, xs, row_ids, ws, n_bins):
+    """The row ids each drawn histogram bar counts (WP-31 H2l): the page's
+    ``dash_hist_bin_rows``, the rule its recount uses after a filter move,
+    over the layer's x as the source holds it (*xs*; a date in the
+    source's units) and its weight column *ws* (None without a weight), on
+    the grid *ac* (``start``, ``width``, ``bin``, the first drawn bar
+    ``bin_first``, and ``datekind``/``wdatekind`` where the variable or the
+    weight is a Stata date).  Stata's bar rule (``dash_bin_members``,
+    twoway__histogram_gen.ado:200-203): bar ``floor((x - start) / width)``,
+    below 0 folded into bar 0, at or past the last edge into the last.  A
+    row with a missing x, or a missing or non-positive weight, is in no
+    bar, as the count leaves it out (BUGS.md "A weighted histogram's bars
+    listed rows the histogram does not count").  *n_bins* lists of ids, in
     row order; a whole-number id comes back an int, as the rows hold it."""
     ids = list(row_ids)
     whole = [isinstance(v, (int, np.integer)) for v in ids]
-    out = _dash_js("dash_bin_members", np.asarray(edges, dtype=float),
+    out = _dash_js("dash_hist_bin_rows", dict(ac),
                    np.asarray(xs, dtype=float),
-                   np.arange(len(ids), dtype=float))
+                   np.arange(len(ids), dtype=float),
+                   None if ws is None else np.asarray(ws, dtype=float),
+                   float(n_bins))
     return [[int(ids[int(i)]) if whole[int(i)] else ids[int(i)] for i in b]
             for b in out]
 
@@ -87538,7 +87565,7 @@ class ServerAppBuilder:
                          "_dash_filter_reset_button",
                          # WP-31 H2l: link groups, brush(filter), bin rows.
                          "_dash_link_groups", "_dash_brush_mode",
-                         "_dash_bin_members",
+                         "_dash_hist_bin_rows",
                          # Stata's own #N ticks at build (WP-31 D15).
                          "_dash_stata_pick", "_dash_stata_tick_table",
                          "_dash_stata_num",
