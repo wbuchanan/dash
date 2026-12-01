@@ -618,7 +618,9 @@ _SAVED_DIGEST = (
     # 31dec9999; the same proof against c886e95d.
     # a38f6fd -> adbc0aa: the page writes ##N labels with dash_minor_text; the
     # same proof against b4a1c446.
-    "adbc0aaae325950fcddb5b00d2c07dd8d4dbdf8dc49e7781781cc21778da9cd1")
+    # adbc0aa -> bd65c14: the ##N positions split out as dash_minor_positions;
+    # the same proof against 8869f52b.
+    "bd65c141b07e11985d2c3797aee34f243cb7dce28ea3ea646786bd66ba170cae")
 
 
 # ===========================================================================

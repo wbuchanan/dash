@@ -1874,10 +1874,8 @@ FUNCTIONS = {
  # WP-31 S24 (D1)
  '_dash_apply_minor_ticks': 'test/test_minor_ticks.py::TestMinorTicksAreDrawn::test_explicit_positions',
  '_dash_note_major_between': 'test/test_minor_ticks.py::TestMajorBetweenIsIgnored::test_noted_and_default',
- '_dash_minor_dated': 'test/test_minor_ticks.py::TestBetweenRule::test_a_date_axis_with_uneven_majors_draws_none',
  '_dash_minor_rule': 'test/test_minor_ticks.py::TestTheHelpers::test_rule_of_even_majors',
  '_dash_minor_rule.<locals>._ok': 'test/test_minor_ticks.py::TestTheHelpers::test_rule_of_even_majors',
- '_dash_minor_between': 'test/test_minor_ticks.py::TestTheHelpers::test_between_walks_twoways_rule',
  '_dash_axis_majors': 'test/test_minor_ticks.py::TestBetweenRule::test_between_matches_twoway',
  '_dash_minor_text': 'test/test_minor_ticks.py::TestMinorLabels::test_texts_and_units',
  '_dash_minor_text_spec': 'test/test_minor_ticks.py::TestTheLabelTextAfterAMove::test_a_value_label_is_kept',

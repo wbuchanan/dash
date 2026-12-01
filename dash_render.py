@@ -52708,10 +52708,11 @@ function dash_axis_compute(plan, models) {
     }
     return {tickers: tickers, ranges: ranges, tick_range: tick_range, fills: fills, boxes: boxes, mm: mm};
 }
-// WP-31 D1: twoway's ##N minor positions -- the twins of _dash_minor_rule
-// and _dash_minor_between -- and the step that writes them (the plan's
-// "minor": the FixedTicker the axis's minor code reads, the minor labels'
-// source and the axis's formatter, by model index).  Numbers only.
+// WP-31 D1: twoway's ##N minor positions -- the rule _dash_minor_rule
+// calls, the walk between majors (dash_minor_between) -- and the step that
+// writes them (the plan's "minor": the FixedTicker the axis's minor code
+// reads and the minor labels' source, by model index, and what the labels
+// are written with).
 function dash_minor_rule(m, extra) {
     // _dash_minor_rule: dash_r_minor_rule over the finite ticks.
     const ok = (v) => typeof v === "number" && isFinite(v);
@@ -52863,13 +52864,14 @@ function dash_minor_text(v, t) {
     return dash_fmt_text(val, t.lfmt || t.afmt || "%9.0g", t.storage || null,
                          t.dp || "period", null);
 }
-function dash_minor_place(a, models, lo, hi) {
-    const mn = a && a.minor;
-    if (!mn) return;
-    const tk = (a.mode === "count" && a.ticker >= 0) ? models[a.ticker] : null;
-    const maj = tk ? Array.from(tk.ticks || []) : (mn.maj || []);
-    // A date axis's majors are calendar ticks with no step (as
-    // _dash_minor_dated): ##N draws nothing there.
+// WP-31 D1: an axis's ##N minor positions over lo-hi from its majors maj:
+// [the unlabelled ones (minor.tb), the labelled ones (minor.lb), the two
+// joined in order, each once].  _dash_finish_minor_ticks calls it with the
+// majors the build placed; dash_minor_place with the page's.
+function dash_minor_positions(a, maj, lo, hi) {
+    const mn = a.minor;
+    // A date axis's majors are calendar ticks with no step: ##N draws
+    // nothing there (measured: minor_tick_truth.json m_date_between).
     const dated = typeof a.kind === "string" && a.kind !== "log"
         && a.kind.indexOf("su:") !== 0;
     // WP-31 D1c: majors typed as a list are no rule (mn.list).
@@ -52877,9 +52879,18 @@ function dash_minor_place(a, models, lo, hi) {
     const kind = a.kind === "log" ? "log" : null;
     const pt = mn.tb ? dash_minor_between(rule, mn.tb, lo, hi, false, kind) : [];
     const pl = mn.lb ? dash_minor_between(rule, mn.lb, lo, hi, true, kind) : [];
+    return [pt, pl, Array.from(new Set(pt.concat(pl))).sort((x, y) => x - y)];
+}
+function dash_minor_place(a, models, lo, hi) {
+    const mn = a && a.minor;
+    if (!mn) return;
+    const tk = (a.mode === "count" && a.ticker >= 0) ? models[a.ticker] : null;
+    const maj = tk ? Array.from(tk.ticks || []) : (mn.maj || []);
+    const ps = dash_minor_positions(a, maj, lo, hi);
+    const pl = ps[1];
     const fx = mn.fx >= 0 ? models[mn.fx] : null;
     if (fx) {
-        const t = Array.from(new Set(pt.concat(pl))).sort((x, y) => x - y);
+        const t = ps[2];
         if (!dash_axis_same(Array.from(fx.ticks || []), t)) {
             fx.ticks = t;
             if (fx.change) fx.change.emit();
@@ -55174,16 +55185,6 @@ def _dash_note_major_between(spec):
                         f"dash: {tok} ignored, only allowed for minor ticks")
 
 
-def _dash_minor_dated(kind):
-    """True on a date axis (a Stata date kind, not ``log`` and not a
-    number axis in Stata units, ``su:``), where ``##N`` draws nothing: its
-    majors are tsnatscale's calendar ticks, a list with no step
-    (measured: test/fixtures/minor_tick_truth.json ``m_date_between``;
-    WP-31 D1)."""
-    return (isinstance(kind, str) and kind != "log"
-            and not kind.startswith("su:"))
-
-
 def _dash_minor_rule(majors, extra=()):
     """``(min, max, delta)`` of the major ticks *majors* when they are
     evenly spaced, the rule twoway's ``##N`` steps from
@@ -55204,32 +55205,6 @@ def _dash_minor_rule(majors, extra=()):
                     [float(v) for v in (majors or ()) if _ok(v)],
                     [float(v) for v in (extra or ()) if _ok(v)])
     return None if rule is None else tuple(rule)
-
-
-def _dash_minor_between(rule, n, lo, hi, labelled=False, kind=None):
-    """twoway's ``##N`` positions (WP-31 D1): the step ``delta / n`` of the
-    major *rule* (:func:`_dash_minor_rule`), from the major minimum
-    extended by whole steps down to the scale's minimum *lo* to the major
-    maximum extended up to *hi* -- tickset_g.class suggest_between_ticks
-    -- walked as its draw walks them, ``min(step)(max + .48*step)``, a
-    value within step*1e-6 of 0 drawn at 0.  *labelled* (an xmlabel())
-    skips the positions on a major tick, as twoway's draw does (within
-    1/10000 of the scale); on a log axis (*kind*) a value at or below 0 is
-    dropped.  No rule, n below 1 or more than ``_MAX_AXIS_TICKS``
-    positions give ``[]``."""
-    if rule is None:
-        return []
-    try:
-        n = int(n)
-        rmin, rmax, gap = (float(v) for v in rule)
-    except (TypeError, ValueError, OverflowError):
-        return []
-    if n < 1 or not (math.isfinite(gap) and gap > 0):
-        return []
-    lo = float(lo) if lo is not None and math.isfinite(float(lo)) else rmin
-    hi = float(hi) if hi is not None and math.isfinite(float(hi)) else rmax
-    return _dash_js("dash_minor_between", [rmin, rmax, gap], float(n), lo,
-                    hi, bool(labelled), "log" if kind == "log" else "")
 
 
 def _dash_axis_majors(ax):
@@ -55740,10 +55715,12 @@ def _dash_place_minor_counts(entries):
 
 def _dash_finish_minor_ticks(fig):
     """Place every ``##N`` minor position of *fig*'s axes from the majors
-    just placed and the finished scale (:func:`_dash_minor_rule`,
-    :func:`_dash_minor_between`), into the ticker's FixedTicker ``mfixed``,
-    and rewrite the axis's minor labels: the explicit rows as built, then
-    the between rows in the axis's writer.  Run at the ends of
+    just placed and the finished scale -- the page's own
+    ``dash_minor_positions`` (ARCH-4 option B) -- into the ticker's
+    FixedTicker ``mfixed``, and rewrite the axis's minor labels: the
+    explicit rows as built, then the between rows in the axis's writer
+    (:func:`_dash_minor_text`).  The pool of far-side Labels and the minor
+    code's switch are the build's own.  Run at the ends of
     :func:`_dash_finish_count_ticks` and :func:`_dash_common_count_ticks`
     -- at build and after every served filter move, in both modes; the
     saved page's twin is ``dash_minor_place`` in ``_DASH_AXIS_FINISH_JS``
@@ -55767,18 +55744,15 @@ def _dash_finish_minor_ticks(fig):
             sc = _dash_axis_scale(fig, e["letter"],
                                   e.get("name") or "default")
             lo, hi = sc if sc is not None else (None, None)
-            rule = _dash_minor_rule(_dash_axis_majors(ax),
-                                    getattr(ax, "_dash_extra_ticks", None)
-                                    or ())
-            kind = "log" if e.get("kind") == "log" else None
-            if _dash_minor_dated(e.get("kind")) \
-                    or getattr(ax, "_dash_typed_list", False):
-                rule = None
-            pt = (_dash_minor_between(rule, mn["tb"], lo, hi, False, kind)
-                  if mn["tb"] else [])
-            pl = (_dash_minor_between(rule, mn["lb"], lo, hi, True, kind)
-                  if mn["lb"] else [])
-            new = sorted(set(pt) | set(pl))
+            # the page's own dash_minor_positions over the majors just placed
+            kind = e.get("kind")
+            _pt, pl, new = _dash_js("dash_minor_positions", {
+                "kind": kind if isinstance(kind, str) else None,
+                "extra": list(getattr(ax, "_dash_extra_ticks", None) or ()),
+                "minor": {"tb": int(mn["tb"]), "lb": int(mn["lb"]),
+                          "list": int(bool(getattr(ax, "_dash_typed_list",
+                                                   False)))}},
+                _dash_axis_majors(ax), lo, hi)
             fx = mn["fixed"]
             if [float(v) for v in (fx.ticks or ())] != new:
                 fx.ticks = new
@@ -87269,9 +87243,8 @@ class ServerAppBuilder:
                          "_dash_scale_style_expand",
                          "_dash_label_tokens_first",
                          # WP-31 D1: minor ticks and minor labels.
-                         "_dash_note_major_between", "_dash_minor_dated",
-                         "_dash_minor_rule",
-                         "_dash_minor_between", "_dash_axis_majors",
+                         "_dash_note_major_between",
+                         "_dash_minor_rule", "_dash_axis_majors",
                          "_dash_minor_text", "_dash_minor_text_spec",
                          "_dash_axis_side_of",
                          "_dash_minor_label_model", "_dash_apply_minor_ticks",

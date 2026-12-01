@@ -167,7 +167,11 @@ class TestTheHelpers:
                 ("m_between_foreign", (1500, 3500, 500), 5, False)):
             t = _T[key]
             lo, hi = t["scale"]
-            got = dr._dash_minor_between(rule, n, lo, hi, labelled=lab)
+            # ARCH-4 option B: the page's own dash_minor_between (the
+            # Python wrapper is gone; the build reaches it through
+            # dash_minor_positions).
+            got = dr._dash_js("dash_minor_between", list(rule), n, lo, hi,
+                              lab, None)
             want = t["positions"]
             if lab:
                 want = [v for v in want
@@ -178,7 +182,26 @@ class TestTheHelpers:
             assert _near(got, want), (key, got, want)
 
     def test_no_rule_draws_nothing(self):
-        assert dr._dash_minor_between(None, 5, 0, 10) == []
+        assert dr._dash_js("dash_minor_between", None, 5, 0, 10, False,
+                           None) == []
+
+    def test_the_positions_are_the_pages(self):
+        # ARCH-4 option B: the build's ##N positions are the page's own
+        # dash_minor_positions -- none on a date axis (calendar majors have
+        # no step) or over majors typed as a list, positive ones on a log
+        # axis -- [unlabelled, labelled, both in order].
+        def pos(kind=None, lst=0, tb=2, lb=0, maj=(0.0, 10.0, 20.0)):
+            return dr._dash_js("dash_minor_positions", {
+                "kind": kind, "extra": [],
+                "minor": {"tb": tb, "lb": lb, "list": lst}},
+                list(maj), -5.0, 25.0)
+        assert pos() == [[-5.0, 0.0, 5.0, 10.0, 15.0, 20.0, 25.0], [],
+                         [-5.0, 0.0, 5.0, 10.0, 15.0, 20.0, 25.0]]
+        assert pos(tb=0, lb=2) == [[], [-5.0, 5.0, 15.0, 25.0],
+                                   [-5.0, 5.0, 15.0, 25.0]]
+        assert pos("td") == pos(lst=1) == [[], [], []]
+        assert pos("su:td")[0] == pos()[0]
+        assert pos("log")[0] == [5.0, 10.0, 15.0, 20.0, 25.0]
 
     def test_the_ticker_code_under_node(self):
         code = ("const cb_data = {start: 0, end: 10}; "

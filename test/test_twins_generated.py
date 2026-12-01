@@ -637,7 +637,9 @@ class TestTheMinorTicksAndTheKey:
         counts.key."""
         import hashlib
         between, centres = _minor_cases()
-        out = [repr(dr._dash_minor_between(rule, n, lo, hi, lab, kind))
+        # the page's own dash_minor_between (its Python wrapper is gone)
+        out = [repr(dr._dash_js("dash_minor_between", list(rule), n, lo, hi,
+                                lab, kind))
                for rule, n, lo, hi, lab, kind in between]
         out += [repr(dr._dash_key_bin_centres(lo, hi, cuts, log=log))
                 for lo, hi, cuts, log in centres]
