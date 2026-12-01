@@ -579,7 +579,12 @@ _SAVED_DIGEST = (
     # script text only: the _FILTER_JS of 5eb64ceb spliced into the new
     # tree, the engine started on the new script, gives 5fcd4a7; the same
     # under both Pythons.
-    "ce545303de249c2433245e309b734d603768d34d70622f712ed28c13801cbe10")
+    # old -> new: ce54530 -> 616a3ad: ARCH-4 option B batch 3c (the page's
+    # dash_fill_dots records the ndots it used on its plan entry); script
+    # text only: the _FILTER_JS and _DASH_AXIS_FINISH_JS of 7d534965
+    # spliced into the new tree, the engine started on the new script,
+    # give ce54530; the same under both Pythons.
+    "616a3adf2a3bed9276ce59ee0dcd7e471513d5a8632f82588f58aca65a04a7e4")
 
 
 # ===========================================================================

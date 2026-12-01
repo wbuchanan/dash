@@ -42,6 +42,7 @@ sys.path.insert(0, _HERE)
 sys.path.insert(0, _ROOT)
 
 import dash_render as dr  # noqa: E402
+import page_calls  # noqa: E402
 import test_bar_range_geometry as bg  # noqa: E402
 import test_horizontal_moves as hm  # noqa: E402
 import test_mode_parity as tp  # noqa: E402
@@ -187,7 +188,7 @@ class TestGeometry:
         each point to its device grid)."""
         t = _T[key]
         lo, hi = t["yscale"]
-        pos, rows, nd = dr.GlyphMapper._dot_positions(
+        pos, rows, nd = page_calls.dot_positions(
             lo, hi, _AUTO5["mpg"].to_numpy(), True, t["num_dots"])
         assert nd == t["num_dots"]
         for i in range(len(_AUTO5)):
@@ -201,7 +202,7 @@ class TestGeometry:
         t = _T[key]
         lo, hi = t["yscale"]
         order = np.argsort(_AUTO5["weight"].to_numpy())
-        pos, rows, _ = dr.GlyphMapper._dot_positions(
+        pos, rows, _ = page_calls.dot_positions(
             lo, hi, _AUTO5["mpg"].to_numpy(), False, t["num_dots"])
         runs = [t["dot_runs"][k] for k in sorted(t["dot_runs"], key=float)]
         for i, run in zip(order, runs):
@@ -211,7 +212,7 @@ class TestGeometry:
     @pytest.mark.parametrize("lo,hi,base", [(14, 22, 14), (-5, 10, 0),
                                             (-20, -3, -3)])
     def test_base_rule(self, lo, hi, base):
-        pos, rows, _ = dr.GlyphMapper._dot_positions(lo, hi, [lo, hi], True)
+        pos, rows, _ = page_calls.dot_positions(lo, hi, [lo, hi], True)
         for i in (0, 1):
             run = pos[rows == i]
             assert run[0] == base
@@ -224,12 +225,12 @@ class TestGeometry:
         """twoway's dots under each ndots(): two circles a dot and ten for
         the five markers."""
         want = (_T["probes"][key]["n_circles"] - 10) // 2
-        pos, _, _ = dr.GlyphMapper._dot_positions(
+        pos, _, _ = page_calls.dot_positions(
             14, 22, _AUTO5["mpg"].to_numpy(), True, nd)
         assert len(pos) == want, (key, len(pos), want)
 
     def test_a_missing_value_draws_no_row(self):
-        pos, rows, _ = dr.GlyphMapper._dot_positions(
+        pos, rows, _ = page_calls.dot_positions(
             0, 1, [0.5, np.nan], False)
         assert set(rows.tolist()) == {0}
 
@@ -237,14 +238,14 @@ class TestGeometry:
         # WP-47 PIC-10: under dotextend(yes) twoway draws a missing
         # value's full row (yxview_dot_draw.ado draw_full_dots;
         # marker_fidelity_truth.json R01: 45 rows of 75 dots).
-        pos, rows, _ = dr.GlyphMapper._dot_positions(
+        pos, rows, _ = page_calls.dot_positions(
             0, 1, [0.5, np.nan], True)
         assert set(rows.tolist()) == {0, 1}
         assert list(rows).count(0) == list(rows).count(1)
 
     def test_the_cap(self):
         vals = np.full(100_000, 0.5)
-        pos, _, nd = dr.GlyphMapper._dot_positions(0, 1, vals, True, 75,
+        pos, _, nd = page_calls.dot_positions(0, 1, vals, True, 75,
                                                    limit=2_000_000)
         assert len(pos) <= 2_000_000 and 2 <= nd < 75
         assert dr._DASH_DOTS_MAX == 2_000_000

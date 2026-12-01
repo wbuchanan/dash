@@ -31,6 +31,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.dirname(__file__))
 
 import dash_render as dr  # noqa: E402
+import page_calls  # noqa: E402
 import test_mode_parity as tp  # noqa: E402
 from js_runner import run_js  # noqa: E402
 from test_scheme_resolution import MODES, _draw  # noqa: E402
@@ -771,7 +772,7 @@ class TestDotRows:
         assert dr._dash_dot_extends(None)
 
     def test_python_rule(self):
-        pos, rows, _ = dr.GlyphMapper._dot_positions(
+        pos, rows, _ = page_calls.dot_positions(
             0, 1, [0.5, float("nan")], True, 11)
         assert sorted(set(rows.tolist())) == [0, 1]
         assert list(rows).count(1) == list(rows).count(0) > 0

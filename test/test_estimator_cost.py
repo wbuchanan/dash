@@ -38,6 +38,7 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
+import page_calls  # noqa: E402
 import js_runner  # noqa: E402
 from dash_render import GlyphMapper as GM  # noqa: E402
 
@@ -531,7 +532,7 @@ class TestDotRows:
         vals = np.random.default_rng(18).uniform(10.0, 40.0, 100_000)
         for extend in (True, False):
             t0 = time.perf_counter()
-            pos, rows, nd = GM._dot_positions(10.0, 40.0, vals, extend, 75)
+            pos, rows, nd = page_calls.dot_positions(10.0, 40.0, vals, extend, 75)
             assert time.perf_counter() - t0 < 2.0, extend
             assert nd == 75 and len(pos) == len(rows) > 100_000
 

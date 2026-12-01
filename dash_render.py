@@ -27478,30 +27478,6 @@ class GlyphMapper:
             g.size = max(g.size, 1.0 - lw)
 
     @staticmethod
-    def _dot_positions(lo, hi, vals, extend=True, ndots=75, limit=None):
-        """Where twoway dot draws its dots, along the row (WP-31 B5b;
-        yxview_dot_draw.ado): the page's ``dash_dot_positions``, as
-        ``(positions, rows, ndots used)``, *rows* the index into *vals*
-        each dot belongs to.  The scale is ``[lo, hi]``; the base is 0
-        when the scale holds it, else the end nearer 0; each observation's
-        rows run from the base to *lo* and then to *hi* (*extend*) or to
-        its value (``dotextend(no)``), stepped as Stata's ``forvalues``
-        steps them (dot_truth.json D01, D10); a run more than 10,000 steps
-        long is not drawn; over *limit* dots in all, ndots is lowered
-        until they fit."""
-        try:
-            lo, hi, nd = float(lo), float(hi), float(ndots)
-        except (TypeError, ValueError):
-            return (np.empty(0, dtype=float), np.empty(0, dtype=np.int64),
-                    ndots)
-        pos, rows, used = _dash_js(
-            "dash_dot_positions", lo, hi,
-            np.asarray(vals, dtype=float).ravel(), bool(extend), nd,
-            None if limit is None else float(limit), arrays="numpy")
-        return (np.asarray(pos, dtype=float), np.asarray(rows, dtype=np.int64),
-                used)
-
-    @staticmethod
     def _dot_fill(dr, scale=None, fig=None):
         """Fill the dots renderer *dr*'s source over the scale (WP-31
         B5b, D-18a): *scale*, else *fig*'s finished scale on the axis the
@@ -27510,11 +27486,15 @@ class GlyphMapper:
         never finished keeps.  The observations are the marker's
         (``dr._dash_dots_marker``) through its view, read in the axis's
         units; the axis is the one the dots' ``y`` column is drawn on
-        (``x`` under horizontal).  Writes nothing when the rows are
-        unchanged.  The positions are the layer's variables (map_dot's
-        ``_dash_dots_vars``), not jitter()'s moved columns: twoway jitters
-        the markers and draws the rows on the data (dot_truth.json D31).
-        Returns whether it wrote.  Never raises."""
+        (``x`` under horizontal).  The rows are the page's own
+        ``dash_fill_dots`` (``dash_dot_positions`` over the kept rows),
+        run on stand-ins for the dots' source and the marker's rows;
+        Python reads the marker's rows in the axis's units and finds the
+        scale.  Writes nothing when the rows are unchanged.  The positions
+        are the layer's variables (map_dot's ``_dash_dots_vars``), not
+        jitter()'s moved columns: twoway jitters the markers and draws the
+        rows on the data (dot_truth.json D31).  Returns whether it wrote.
+        Never raises."""
         try:
             m = getattr(dr, "_dash_dots_marker", None)
             spec = None
@@ -27526,7 +27506,6 @@ class GlyphMapper:
                 return False
             along = ("y" if _dash_spec_field(getattr(dr.glyph, "y", None))
                      == "y" else "x")
-            across = "x" if along == "y" else "y"
             mdata = m.data_source.data
             first = next(iter(mdata), None)
             n = len(mdata[first]) if first else 0
@@ -27542,30 +27521,25 @@ class GlyphMapper:
                     if bools is not None:
                         rows = np.flatnonzero(
                             np.asarray(list(bools)[:n], dtype=bool))
-
             raw = getattr(dr, "_dash_dots_vars", None) or {}
-
-            def col(letter):
+            cols = {}
+            for letter in ("x", "y"):
                 v = getattr(m.glyph, letter, None)
                 f = _dash_spec_field(v)
-                # The variable itself, never jitter()'s moved column:
-                # twoway's rows stay on the data (dot_truth.json D31).
                 own = raw.get("along" if letter == along else "across")
                 if isinstance(own, str) and own in mdata:
                     f = own
                 if not f or f not in mdata:
-                    return np.full(len(rows), np.nan)
+                    cols[letter] = np.full(len(rows), np.nan)
+                    continue
                 c = _dash_float_values(mdata[f], coerce=True)[rows]
                 u = _dash_spec_units(v)
-                return _dash_date_units(c, u) if u else c
-
-            vals, pos = col(along), col(across)
-            # WP-47 PIC-10: under dotextend(yes) an observation with its
-            # other coordinate keeps its row whatever its value
-            # (yxview_dot_draw.ado draw_full_dots).
-            keep = (np.isfinite(pos) if bool(spec.get("extend", True))
+                cols[letter] = _dash_date_units(c, u) if u else c
+            vals = cols[along]
+            pos = cols["x" if along == "y" else "y"]
+            extend = bool(spec.get("extend", True))
+            keep = (np.isfinite(pos) if extend
                     else np.isfinite(vals) & np.isfinite(pos))
-            vals, pos, rows = vals[keep], pos[keep], rows[keep]
             if scale is None and fig is not None:
                 name = getattr(dr, along + "_range_name",
                                "default") or "default"
@@ -27573,32 +27547,42 @@ class GlyphMapper:
             if scale is None:
                 inc = (getattr(m, "_dash_axis_include", None)
                        or {}).get(along)
-                ext = [v for v in vals if math.isfinite(v)] + (
+                ext = [v for v in vals[keep] if math.isfinite(v)] + (
                     [float(inc)] if isinstance(
                     inc, (int, float)) and not isinstance(inc, bool)
                     and math.isfinite(float(inc)) else [])
-                if not ext:
-                    scale = None
-                else:
-                    scale = (float(min(ext)), float(max(ext)))
+                scale = (float(min(ext)), float(max(ext))) if ext else None
+            old = dr.data_source.data
+            rid = (_ROW_ID_COLUMN if _ROW_ID_COLUMN in old
+                   and _ROW_ID_COLUMN in mdata else "")
             if scale is None:
-                along_v = np.empty(0)
-                obs = np.empty(0, dtype=np.int64)
+                new = {"x": [], "y": []}
+                if rid:
+                    new[rid] = []
             else:
                 nd = float(spec.get("ndots", 75))
-                along_v, obs, used = GlyphMapper._dot_positions(
-                    scale[0], scale[1], vals, bool(spec.get("extend", True)),
-                    nd, limit=_DASH_DOTS_MAX)
+                mcols = {"along": vals, "across": pos}
+                if rid:
+                    # the row's position, mapped back to its own id below
+                    mcols[rid] = [float(k) for k in range(len(rows))]
+                plan = {"dots": [{"dsrc": 0, "msrc": 1, "along": "along",
+                                  "across": "across", "mfilt": -1.0,
+                                  "extend": extend, "ndots": nd,
+                                  "max": float(_DASH_DOTS_MAX), "rid": rid}]}
+                _r, (plan, mods, _lo, _hi) = _dash_js_after(
+                    "dash_fill_dots", plan,
+                    [DashStandIn(data={}), DashStandIn(data=mcols)],
+                    float(scale[0]), float(scale[1]))
+                used = plan["dots"][0].get("used", nd)
                 if used != nd:
                     _dash_warn_once(
                         ("dot-rows-cap", nd, used),
                         f"(note: dot: more than {_DASH_DOTS_MAX:,} dots; "
                         f"the rows are drawn with ndots({used:g}))")
-            new = {"x": pos[obs].tolist(), "y": along_v.tolist()}
-            old = dr.data_source.data
-            if _ROW_ID_COLUMN in old and _ROW_ID_COLUMN in mdata:
-                ids = list(mdata[_ROW_ID_COLUMN])
-                new[_ROW_ID_COLUMN] = [ids[int(i)] for i in rows[obs]]
+                new = {k: list(v) for k, v in mods[0]["data"].items()}
+                if rid:
+                    ids = list(mdata[rid])
+                    new[rid] = [ids[int(rows[int(k)])] for k in new[rid]]
             if all(k in old and list(old[k]) == v for k, v in new.items()) \
                     and set(old) == set(new):
                 return False
@@ -52191,6 +52175,8 @@ function dash_fill_dots(a, models, lo, hi) {
         const kept = rows.filter((i) => Number.isFinite(num(ac[i])) && (d.extend || Number.isFinite(num(al[i]))));
         const got = dash_dot_positions(lo, hi, kept.map((i) => num(al[i])),
                                        d.extend, d.ndots, d.max);
+        // the ndots the rows were drawn with (the build's note reads it)
+        d.used = got[2];
         const nd = {x: got[1].map((k) => num(ac[kept[k]])), y: got[0]};
         if (d.rid && md[d.rid]) nd[d.rid] = got[1].map((k) => md[d.rid][kept[k]]);
         const old = ds.data || {};
@@ -56909,7 +56895,8 @@ def _dash_finish_auto_bases(fig):
     mapper's provisional value.  Returns the number of columns written.
     Run at the ends of :func:`_dash_finish_count_ticks` and
     :func:`_dash_common_count_ticks`, in both modes and after a served
-    move; the saved page's twin is ``dash_fill_auto_bases``.  An area's
+    move.  The values are the page's own ``dash_fill_auto_bases`` and
+    ``dash_fill_repin``, run on a stand-in for each source.  An area's
     outline ring is rewritten from its fill right after the fill's base
     column (:func:`_dash_area_ring_write`, WP-34 PIC-1).  Never
     raises."""
@@ -56932,17 +56919,33 @@ def _dash_finish_auto_bases(fig):
             if not field or field not in data:
                 continue
             col = data[field]
-            val = min(max(bs["zero"], sc[0]), sc[1])
-            new = np.full(len(col), val, dtype=float)
-            # A split area's zero-height gap vertices keep their height of
-            # 0: the base there is the layer's own y (WP-31 C6,
-            # map_area's _dash_base_pin).
+            # The page's dash_fill_auto_bases (0 clamped into the scale)
+            # and dash_fill_repin (a split area's zero-height gap vertices
+            # keep their height of 0: the base there is the layer's own y,
+            # WP-31 C6, map_area's _dash_base_pin; such a vertex is one
+            # with no row id) on a stand-in for the source.
+            cur = np.asarray(_dash_float_values(col), dtype=float)
+            sd = {field: cur}
+            _r, (_a, (sa,), _lo, _hi) = _dash_js_after(
+                "dash_fill_auto_bases",
+                {"autobase": [{"src": 0.0, "field": field,
+                               "zero": float(bs["zero"])}]},
+                [DashStandIn(data=sd)], float(sc[0]), float(sc[1]))
+            new = np.asarray(sa["data"][field], dtype=float)
             pin = getattr(r, "_dash_base_pin", None)
             if pin and pin[0] in data and len(data[pin[0]]) == len(col):
-                rows = np.asarray(pin[1], dtype=np.int64)
-                new[rows] = _dash_float_values(data[pin[0]])[rows]
-            if np.array_equal(np.asarray(col, dtype=float), new,
-                              equal_nan=True):
+                pinned = set(int(i) for i in pin[1])
+                rid = [None if i in pinned else 0.0 for i in range(len(col))]
+                pc = "__dash_pin" if pin[0] == field else pin[0]
+                sd = {field: new, "__dash_rid": rid,
+                      pc: np.asarray(_dash_float_values(data[pin[0]]),
+                                     dtype=float)}
+                _r, (sb, _spec, _rid) = _dash_js_after(
+                    "dash_fill_repin", DashStandIn(data=sd),
+                    {"repin": True, "pin": pc, "ycols": [field]},
+                    "__dash_rid")
+                new = np.asarray(sb["data"][field], dtype=float)
+            if np.array_equal(cur, new, equal_nan=True):
                 continue
             data[field] = new
             _dash_area_ring_write(r)
@@ -79446,21 +79449,50 @@ def _dash_fill_join(xcol, ycols, pin, style, cmiss, xs, ok, ids,
 def _dash_fill_split(src, xcol, ycols, pin, options):
     """Split a band *src* (a ColumnDataSource drawn as a VArea between
     ``ycols[0]`` and ``ycols[1]``) at its missing points when the layer's
-    cmissing() is n (WP-31 C6): its data rebuilt in place over
-    :func:`_dash_fill_vertices` with each gap's zero-height pair on
-    *pin*.  Nothing happens under cmissing(y) or when every row is
-    present.  Returns True when the data were rebuilt."""
+    cmissing() is n (WP-31 C6): the page's ``dash_fill_split_n`` (the rows
+    present in x and both limits; each gap closed by two zero-height
+    vertices whose limits take *pin*'s value), run on a stand-in for the
+    source's x, limits and pin.  Any other column -- the row id, a hover()
+    variable -- holds its row's value at a row's own vertex and null at a
+    zero-height one (NaN for a float column on a source with no row id),
+    as :func:`_dash_join_glyph` writes a line's synthetic vertices; a
+    column of another length is left out.  Nothing happens under
+    cmissing(y) or when every row is present.  Returns True when the data
+    were rebuilt."""
     if _dash_join_spec(options)[1] != "n":
         return False
     data = src.data
-    ok = np.isfinite(_dash_float_values(data[xcol]))
+    xs = _dash_float_values(data[xcol])
+    n0 = len(xs)
+    ok = np.isfinite(xs)
     for c in ycols[:2]:
         ok &= np.isfinite(_dash_float_values(data[c]))
     if bool(ok.all()):
         return False
-    xi, yi, col = _dash_fill_vertices(data[xcol], ok, "direct", "n")
-    src.data = _dash_fill_rebuild(data, xcol, tuple(ycols), pin, xi, yi,
-                                  col)
+    core = {xcol, pin, *ycols[:2]}
+    nd = {c: np.asarray(_dash_float_values(data[c]), dtype=float)
+          for c in core}
+    nd["__dash_pos"] = np.arange(n0, dtype=float)
+    _r, (after, *_rest) = _dash_js_after(
+        "dash_fill_split_n", DashStandIn(data=nd), xcol, list(ycols[:2]),
+        pin)
+    out = after["data"]
+    pos = [None if p is None else int(p) for p in out["__dash_pos"]]
+    rowid = _ROW_ID_COLUMN in data
+    new = {}
+    for c, vals in data.items():
+        if len(vals) != n0:
+            continue
+        if c == xcol or c in ycols[:2]:
+            new[c] = np.asarray(out[c], dtype=float)
+        elif (not rowid) and np.asarray(vals).dtype.kind == "f":
+            v = np.asarray(vals, dtype=float)
+            new[c] = np.array([np.nan if p is None else v[p] for p in pos],
+                              dtype=float)
+        else:
+            arr = np.asarray(vals, dtype=object)
+            new[c] = [None if p is None else arr[p] for p in pos]
+    src.data = new
     return True
 
 

@@ -1,0 +1,25 @@
+"""The page's rules with the build's old Python types, for tests whose
+Python copy went once the build called the page (ARCH-4 option B)."""
+import os
+import sys
+
+import numpy as np
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+
+import dash_render as dr  # noqa: E402
+
+
+def dot_positions(lo, hi, vals, extend=True, ndots=75, limit=None):
+    """The page's dash_dot_positions as ``(positions, rows, ndots used)``:
+    float positions, the index into *vals* each dot belongs to."""
+    try:
+        lo, hi, nd = float(lo), float(hi), float(ndots)
+    except (TypeError, ValueError):
+        return np.empty(0, dtype=float), np.empty(0, dtype=np.int64), ndots
+    pos, rows, used = dr._dash_js(
+        "dash_dot_positions", lo, hi, np.asarray(vals, dtype=float).ravel(),
+        bool(extend), nd, None if limit is None else float(limit),
+        arrays="numpy")
+    return (np.asarray(pos, dtype=float), np.asarray(rows, dtype=np.int64),
+            used)

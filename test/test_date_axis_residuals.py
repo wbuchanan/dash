@@ -813,12 +813,15 @@ _PLAIN_DIGESTS = {
         # ARCH-4 option B batch 1 (the KPI rule split out of
         # dash_apply_kpis; dash_dot_positions returns the ndots it used),
         # the same proof against fbae9031 with the engine started on the
-        # new script: 9db8fc9d... -> c9aafa75....
-        "c9aafa75e44b0996729090f1386de0a31497c157bff6a8b215b5ffb4b410c5dc",
+        # new script: 9db8fc9d... -> c9aafa75....  Batch 3c (the page's
+        # dash_fill_dots records the ndots it used), the same proof against
+        # 7d534965: c9aafa75... -> 3e8feb55....
+        "3e8feb55261071a2076accc13f6397ff9c8ac4ff1f4ce12cab644256dcda953f",
     ("saved", "yaxis2"):
         # ARCH-4 option B batch 1, the same proof against fbae9031:
-        # 0d7e582f... -> 33ca4736....
-        "33ca4736c045d8bd71a0f988a3ad696e3a0f2eadfd65e833129fd0eba6a087e0",
+        # 0d7e582f... -> 33ca4736....  Batch 3c, the same proof against
+        # 7d534965: 33ca4736... -> 6ba2a5d4....
+        "6ba2a5d45727f26517adae10f443cfa2aa45073e20ed65b34a310656a4bcd998",
     ("served", "plain"):
         "85adaf761c753e411a344c0ecc490bfeb40e7e1752e4a93a848668f09d70c6e5",
     ("served", "yaxis2"):

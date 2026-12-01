@@ -24,6 +24,7 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
+import page_calls  # noqa: E402
 from js_runner import requires_node, run_js  # noqa: E402
 from test_mode_parity import _spec  # noqa: E402
 from test_saved_filter_layers import _MOVES, _move, _render  # noqa: E402
@@ -59,7 +60,7 @@ class TestTheTwin:
                "c[4], c[5]))));\n")
         got = run_js(src)
         for (lo, hi, vals, ext, nd, lim), (pos, rows, used) in zip(_CASES, got):
-            want_pos, want_rows, want_used = dr.GlyphMapper._dot_positions(
+            want_pos, want_rows, want_used = page_calls.dot_positions(
                 lo, hi, vals, ext, nd, limit=lim)
             assert used == want_used, (lo, hi)
             assert np.allclose(pos, want_pos, rtol=0, atol=0), (lo, hi)
