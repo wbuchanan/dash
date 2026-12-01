@@ -15704,6 +15704,73 @@ true
 }
 ]
 },
+"dash_contour_zfirst_of": {
+"blocks": [
+"_FILTER_JS"
+],
+"kind": "vectors",
+"params": [
+"entries"
+],
+"vectors": [
+{
+"args": [
+[]
+],
+"ret": {
+"$o": []
+}
+}
+]
+},
+"dash_contour_zrange": {
+"blocks": [
+"_FILTER_JS"
+],
+"kind": "vectors",
+"params": [
+"cx",
+"cy",
+"cz",
+"xk",
+"yk",
+"zk"
+],
+"vectors": [
+{
+"args": [
+[
+3350,
+1800,
+3100,
+2010,
+2650
+],
+[
+17,
+30,
+19,
+28,
+23
+],
+[
+4749,
+4816,
+4453,
+10372,
+11385
+],
+null,
+null,
+null
+],
+"ret": [
+4453,
+11385
+]
+}
+]
+},
 "dash_contourline_legend": {
 "blocks": [
 "_FILTER_JS"

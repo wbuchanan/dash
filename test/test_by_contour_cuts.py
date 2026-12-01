@@ -319,6 +319,50 @@ class TestTwins:
         assert sorted(got) == ["g1|0"]
         assert got["g1|0"] == pytest.approx(want["g1|0"], rel=1e-12)
 
+    def test_a_date_x_with_no_stata_date_is_left_out(self):
+        """Task 5a: a row whose x is a date with no Stata date (after
+        31dec9999) is no row of the surface, so its z is in no z range --
+        the first draw's (_dash_contour_zrange_of, x read in its Stata
+        units) and, now, the page's after a move (dash_contour_zrange
+        through dash_contour_zfirst), which tested x as stored and so cut
+        over that row's z too."""
+        day = 86_400_000.0
+        epoch = float(dr._STATA_EPOCH_UNIX_MS)
+        x = [epoch + d * day for d in (100.0, 200.0, 300.0, 4_000_000.0)]
+        frame = pd.DataFrame({"weight": x, "mpg": [1.0, 2.0, 3.0, 4.0],
+                              "price": [10.0, 20.0, 30.0, 9999.0]})
+        want = dr._dash_contour_zrange_of(frame, _plot(), {"weight": "td"})
+        assert want == [10.0, 30.0]
+        cfgs = [{"type": "contour", "xvar": "weight", "yvar": "mpg",
+                 "zvar": "price", "use": [], "xdatekind": "td",
+                 "member_ids": None, "zshare": "g1|0", "zpanel": 0}]
+        data = {"weight": x, "mpg": [1.0, 2.0, 3.0, 4.0],
+                "price": [10.0, 20.0, 30.0, 9999.0],
+                dr._ROW_ID_COLUMN: [0, 1, 2, 3]}
+        got = _twin_js(
+            "const DATA = JSON.parse(%s);\n"
+            "function dash_data_for(u) { return DATA; }\n"
+            "out(dash_contour_zfirst(JSON.parse(%s)));"
+            % (json.dumps(json.dumps(data)), json.dumps(json.dumps(cfgs))))
+        assert got == {"g1|0": want}
+        # the rule itself, as the build calls it
+        assert dr._dash_js("dash_contour_zrange", x, [1.0, 2.0, 3.0, 4.0],
+                           [10.0, 20.0, 30.0, 9999.0], "td", None,
+                           None) == [10.0, 30.0]
+
+    def test_the_first_panel_rule(self):
+        """dash_contour_zfirst_of, the rule the served app's
+        _dash_by_first_zranges calls (task 5a): per zshare the range of
+        the lowest zpanel that has one, the first listed on a tie."""
+        got = dr._dash_js("dash_contour_zfirst_of", [
+            {"zshare": "g|0", "zpanel": 2, "r": [1.0, 2.0]},
+            {"zshare": "g|0", "zpanel": 0, "r": None},
+            {"zshare": "g|0", "zpanel": 1, "r": [3.0, 4.0]},
+            {"zshare": "g|0", "zpanel": 1, "r": [5.0, 6.0]},
+            {"zshare": "h|1", "zpanel": 0, "r": None}])
+        assert got == {"g|0": [3.0, 4.0]}
+        assert dr._dash_by_first_zranges({}, None) == {}
+
     def test_stata_units_is_the_branchs(self):
         js = dr._FILTER_JS
         assert "const _su = dash_stata_units;" in js

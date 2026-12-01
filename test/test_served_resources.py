@@ -603,7 +603,9 @@ _SAVED_DIGEST = (
     # as its text; the same proof against 9f8d3507.
     # cb704cb -> 395bd27: ARCH-4 task 5a, the page's dash_axis_place joins
     # through dash_axis_join; the same proof against 6b74433c.
-    "395bd273a7ddd72e496da92d3568df5d454e31261a24ec95a4514d597ed112a9")
+    # 395bd27 -> 7227d9b: the contour z range reads x and y in their Stata
+    # units (dash_contour_zrange); the same proof against e774a1f0.
+    "7227d9b78aae7167d49efde9d55e8313c3266c2f83792e223830e2258b511824")
 
 
 # ===========================================================================

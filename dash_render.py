@@ -7343,7 +7343,10 @@ def _dash_contour_zrange_of(rows, plot, date_vars=None):
     ``GlyphMapper.map_contour`` reads them; None when no row has all
     three, a column is missing or *plot* is not a dict.  *rows* is a
     frame already restricted to the layer's rows.  Never raises.  Both
-    render modes call it; the served app copies it by source.
+    render modes call it; the served app copies it by source.  The rule
+    is the page's ``dash_contour_zrange`` (the one a filter move cuts by),
+    the three columns in one call, each already in the units the surface
+    reads (``_dash_date_units``).
     """
     try:
         if not isinstance(plot, dict):
@@ -7358,11 +7361,7 @@ def _dash_contour_zrange_of(rows, plot, date_vars=None):
             if k in _STATA_DATE_KINDS:
                 c = _dash_date_units(c, k)
             cols.append(np.asarray(c, dtype=float))
-        ok = ~np.isnan(cols[0]) & ~np.isnan(cols[1]) & ~np.isnan(cols[2])
-        if not ok.any():
-            return None
-        z = cols[2][ok]
-        return [float(z.min()), float(z.max())]
+        return _dash_js("dash_contour_zrange", *cols, None, None, None)
     except Exception:
         return None
 
@@ -7485,10 +7484,11 @@ def _dash_by_first_zranges(aggs, frame_of):
     the panel's place and its ``redraw.zrange(frame)`` the range of its
     qualified rows (:func:`_dash_contour_zrange_of`).  *frame_of(key)*:
     the agg's kept frame.  Per zshare the range of the lowest zpanel with
-    a range, as twoway cuts every panel at its first drawn panel's.  The
-    served app copies it by source.
+    a range, as twoway cuts every panel at its first drawn panel's: the
+    page's ``dash_contour_zfirst_of``, in one call.  The served app copies
+    it by source.
     """
-    best = {}
+    entries = []
     for key, agg in (aggs or {}).items():
         share = agg.get("zshare") if isinstance(agg, dict) else None
         if not share:
@@ -7496,13 +7496,10 @@ def _dash_by_first_zranges(aggs, frame_of):
         zr = getattr(agg.get("redraw"), "zrange", None)
         if zr is None:
             continue
-        r = zr(frame_of(key))
-        if r is None:
-            continue
-        p = int(agg.get("zpanel") or 0)
-        if share not in best or p < best[share][0]:
-            best[share] = (p, r)
-    return {k: v[1] for k, v in best.items()}
+        entries.append({"zshare": str(share),
+                        "zpanel": int(agg.get("zpanel") or 0),
+                        "r": zr(frame_of(key))})
+    return _dash_js("dash_contour_zfirst_of", entries) if entries else {}
 
 
 _WEBGL_THRESHOLD = 10_000
@@ -41158,9 +41155,25 @@ function dash_stata_units(col, k) {
         const u = (typeof v === "number" && isFinite(v)) ? dash_stata_value_of(v, k) : null;
         return u === null ? NaN : u; }) : col;
 }
-// WP-41 BY-28: the z range of a contour config's kept rows, exactly as
-// the contour branch's kept-range loop reads them (x and y finite as
-// stored, z finite in its Stata units).
+// WP-41 BY-28: the z range a contour layer cuts over -- z's least and
+// greatest over the rows whose x, y and z are all finite, each read in
+// its Stata units (xk, yk, zk: a date's kind, dash_stata_units; a value
+// with no Stata date is dropped, as the surface drops it) -- or null when
+// no row has all three.  The first draw's _dash_contour_zrange_of calls
+// it (GlyphMapper.map_contour's rows), as dash_contour_kept_zrange and
+// the contour branch do after a move.
+function dash_contour_zrange(cx, cy, cz, xk, yk, zk) {
+    const ux = dash_stata_units(cx, xk), uy = dash_stata_units(cy, yk);
+    const uz = dash_stata_units(cz, zk);
+    let lo = Infinity, hi = -Infinity;
+    for (let i = 0; i < uz.length; i++) {
+        if (!Number.isFinite(ux[i]) || !Number.isFinite(uy[i]) || !Number.isFinite(uz[i])) continue;
+        if (uz[i] < lo) lo = uz[i];
+        if (uz[i] > hi) hi = uz[i];
+    }
+    return lo <= hi ? [lo, hi] : null;
+}
+// The z range of a contour config's kept rows (dash_contour_zrange).
 function dash_contour_kept_zrange(ac) {
     const d = dash_data_for(ac.use);
     let keep = null;
@@ -41172,29 +41185,33 @@ function dash_contour_kept_zrange(ac) {
     const pick = (c) => (keep === null || !c) ? c : keep.map(i => c[i]);
     const cx = pick(d[ac.xvar]), cy = pick(d[ac.yvar]), cz0 = pick(d[ac.zvar]);
     if (!cx || !cy || !cz0) return null;
-    const cz = dash_stata_units(cz0, ac.zdatekind);
-    let lo = Infinity, hi = -Infinity;
-    for (let i = 0; i < cz.length; i++) {
-        if (!Number.isFinite(cx[i]) || !Number.isFinite(cy[i]) || !Number.isFinite(cz[i])) continue;
-        if (cz[i] < lo) lo = cz[i];
-        if (cz[i] > hi) hi = cz[i];
-    }
-    return lo <= hi ? [lo, hi] : null;
+    return dash_contour_zrange(cx, cy, cz0, ac.xdatekind, ac.ydatekind,
+                               ac.zdatekind);
 }
 // Under by() twoway cuts every panel at its first panel's cuts: per
-// zshare, the range of the config with the lowest zpanel keeping rows.
-function dash_contour_zfirst(configs) {
+// zshare, the range r of the entry ({zshare, zpanel, r}, in order) with
+// the lowest zpanel keeping rows (r not null), the first on a tie.  The
+// served app's _dash_by_first_zranges calls it.
+function dash_contour_zfirst_of(entries) {
     const best = {};
-    for (const ac of configs) {
-        if (!ac || !ac.zshare || (ac.type !== 'contour' && ac.type !== 'contourline')) continue;
-        const r = dash_contour_kept_zrange(ac);
-        if (r === null) continue;
-        const b = best[ac.zshare];
-        if (b === undefined || ac.zpanel < b.p) best[ac.zshare] = {p: ac.zpanel, r: r};
+    for (const e of entries) {
+        if (e.r === null) continue;
+        const b = best[e.zshare];
+        if (b === undefined || e.zpanel < b.p) best[e.zshare] = {p: e.zpanel, r: e.r};
     }
     const out = {};
     for (const k of Object.keys(best)) out[k] = best[k].r;
     return out;
+}
+// dash_contour_zfirst_of over the contour configs' kept ranges.
+function dash_contour_zfirst(configs) {
+    const entries = [];
+    for (const ac of configs) {
+        if (!ac || !ac.zshare || (ac.type !== 'contour' && ac.type !== 'contourline')) continue;
+        entries.push({zshare: ac.zshare, zpanel: ac.zpanel,
+                      r: dash_contour_kept_zrange(ac)});
+    }
+    return dash_contour_zfirst_of(entries);
 }
 // agg_sources is a Bokeh model list (plain JS object references).
 // agg_configs is parsed from the JSON string arg.
@@ -41915,7 +41932,8 @@ for (let ai = 0; ai < agg_configs.length; ai++) {
             }
             if (_nk === _sn) { _cg_back(); continue; }
         }
-        let S = dash_contour_surface(_su(_cx, ac.xdatekind), _su(_cy, ac.ydatekind), _zu, ac.interp, ac.cap);
+        const _ux = _su(_cx, ac.xdatekind), _uy = _su(_cy, ac.ydatekind);
+        let S = dash_contour_surface(_ux, _uy, _zu, ac.interp, ac.cap);
         if (S === null) {
             if (_sn !== null) _cg_back();
             continue;
@@ -41928,14 +41946,10 @@ for (let ai = 0; ai < agg_configs.length; ai++) {
             for (let iy = 0; iy < S.ny; iy++) for (let ix = 0; ix < S.nx; ix++) tz[ix * S.ny + iy] = S.gz[iy * S.nx + ix];
             S = {gx: S.gy, gy: S.gx, gz: tz, nx: S.ny, ny: S.nx, n: S.n, note: S.note};
         }
-        // The kept rows' z range, over the rows with x, y and z.
-        let _zmin = Infinity, _zmax = -Infinity;
-        for (let i = 0; i < _zu.length; i++) {
-            const a = _cx[i], b = _cy[i], c = _zu[i];
-            if (!Number.isFinite(a) || !Number.isFinite(b) || !Number.isFinite(c)) continue;
-            if (c < _zmin) _zmin = c;
-            if (c > _zmax) _zmax = c;
-        }
+        // The kept rows' z range, over the rows with x, y and z, each in
+        // its Stata units (the surface's rows).
+        const _zr = dash_contour_zrange(_ux, _uy, _zu, null, null, null);
+        let _zmin = _zr ? _zr[0] : Infinity, _zmax = _zr ? _zr[1] : -Infinity;
         // WP-41 BY-28: a by() panel is cut over its first panel's kept
         // range (dash_contour_zfirst), as twoway cuts every panel.
         if (ac.zshare && _dash_zfirst[ac.zshare]) { _zmin = _dash_zfirst[ac.zshare][0]; _zmax = _dash_zfirst[ac.zshare][1]; }
