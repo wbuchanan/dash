@@ -40501,8 +40501,9 @@ function dash_symeig(A) {
             e[i] = scale * g; h -= f * g; d[i - 1] = f - g;
             for (let j = 0; j < i; j++) e[j] = 0;
             for (let j = 0; j < i; j++) {
-                f = d[j]; V[i][j] = f; g = e[j] + V[j][j] * f;
-                for (let k = j + 1; k <= i - 1; k++) { g += V[j][k] * d[k]; e[k] += V[j][k] * f; }
+                const Vj = V[j];
+                f = d[j]; V[i][j] = f; g = e[j] + Vj[j] * f;
+                for (let k = j + 1; k <= i - 1; k++) { g += Vj[k] * d[k]; e[k] += Vj[k] * f; }
                 e[j] = g;
             }
             f = 0;
@@ -40510,9 +40511,10 @@ function dash_symeig(A) {
             const hh = f / (h + h);
             for (let j = 0; j < i; j++) e[j] -= hh * d[j];
             for (let j = 0; j < i; j++) {
+                const Vj = V[j];
                 f = d[j]; g = e[j];
-                for (let k = j; k <= i - 1; k++) V[j][k] -= (f * e[k] + g * d[k]);
-                d[j] = V[j][i - 1]; V[j][i] = 0;
+                for (let k = j; k <= i - 1; k++) Vj[k] -= (f * e[k] + g * d[k]);
+                d[j] = Vj[i - 1]; Vj[i] = 0;
             }
         }
         d[i] = h;
@@ -40522,10 +40524,12 @@ function dash_symeig(A) {
         const h = d[i + 1];
         if (h !== 0) {
             for (let k = 0; k <= i; k++) d[k] = V[i + 1][k] / h;
+            const Vi = V[i + 1];
             for (let j = 0; j <= i; j++) {
+                const Vj = V[j];
                 let g = 0;
-                for (let k = 0; k <= i; k++) g += V[i + 1][k] * V[j][k];
-                for (let k = 0; k <= i; k++) V[j][k] -= g * d[k];
+                for (let k = 0; k <= i; k++) g += Vi[k] * Vj[k];
+                for (let k = 0; k <= i; k++) Vj[k] -= g * d[k];
             }
         }
         for (let k = 0; k <= i; k++) V[i + 1][k] = 0;
@@ -40563,10 +40567,11 @@ function dash_symeig(A) {
                     e[i + 1] = s * r; s = e[i] / r; c = p / r;
                     p = c * d[i] - s * g;
                     d[i + 1] = h + s * (c * g + s * d[i]);
+                    const Va = V[i + 1], Vb = V[i];
                     for (let k = 0; k < n; k++) {
-                        h = V[i + 1][k];
-                        V[i + 1][k] = s * V[i][k] + c * h;
-                        V[i][k] = c * V[i][k] - s * h;
+                        h = Va[k];
+                        Va[k] = s * Vb[k] + c * h;
+                        Vb[k] = c * Vb[k] - s * h;
                     }
                 }
                 p = -s * s2 * c3 * el1 * e[l] / dl1;

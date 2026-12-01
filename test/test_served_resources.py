@@ -590,8 +590,10 @@ _SAVED_DIGEST = (
     # (the generated blocks' markers leave the page's text); the same proof
     # against bcd914ec.  b42e514 -> 5f655c1: the percentile's rule split
     # (dash_pctl_at, dash_pctl_of) and dot's count by binary search; the
-    # same proof against fe14573c.
-    "5f655c1a1f8f8e17ba439df67d1f589410760d48a2e385936790a6af7f6b6186")
+    # same proof against fe14573c.  5f655c1 -> 5c8da0e: the contour
+    # solve's dash_symeig reads each row once per inner loop (the same
+    # arithmetic); the same proof against dae8c452.
+    "5c8da0e383344d6742540d6ae5356b41c941b9a385917540ef9e6290b4490e13")
 
 
 # ===========================================================================

@@ -1,3 +1,9 @@
+- [x] Title: The contour surface's solve read each matrix row afresh for every element
+  - File Names and Line Numbers: dash_render.py dash_symeig (the page's thin-plate spline solve)
+  - Description: Found 01dec2026 timing contour on 100,000 rows: the thin-plate spline's solve on its 1,000 sampled points took 5.4 s in the page's dash_symeig, where numpy's took about 0.1 s before option B (the build 0.56 s).  Its inner loops looked up V[i][k] and V[j][k] through the outer array at every element.
+  - Suggested fix: Read each row once per inner loop: the same operations in the same order.
+  - Resolution: Fixed 01dec2026, in part.  Each inner loop of the reduction, the accumulation and the QL rotations reads its rows once; the arithmetic is unchanged, so the surface is bit for bit as before.  Measured: the solve 5.4 s to 3.4 s.  The rest of the gap is the eigenvector accumulation itself, about 10 n^3 operations in JavaScript against LAPACK's; closing it changes the arithmetic, a question for the maintainer.  Correct behaviour: unchanged surface; no twoway measurement applies.  Pinned by the record's contour entries and dash_symeig's recorded vectors (scripts/arch/baseline/jsvec.json).
+
 - [x] Title: dot handed its row positions to the page value by value and mapped its row ids twice per dot
   - File Names and Line Numbers: dash_render.py GlyphMapper._dot_fill
   - Description: Found 01dec2026 profiling dot on 100,000 rows (1.45 s against 0.69 s before option B): the positions the page maps back to row ids went as a Python list encoded one value at a time (100,000 calls of the encoder), and each of the 2,000,000 dots' ids was picked with two int() conversions in a Python loop.
