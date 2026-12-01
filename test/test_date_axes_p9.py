@@ -405,7 +405,8 @@ class TestTcTicks:
         tC = [p[0] for p in pairs]
         tc = [p[1] for p in pairs]
         assert [_Cofc(v) for v in tc] == tC
-        assert list(dr._dash_tC_from_tc(tc)) == tC
+        # the page's dash_tC_from_tc, its Python copy gone (ARCH-4 option B)
+        assert dr._dash_js_map("dash_tC_from_tc", tc) == tC
         assert list(dr._dash_tc_from_tC(tC)) == tc
         inside = list(_LOC["leap.inside"])
         assert list(dr._dash_tc_from_tC([p[0] for p in inside])) == [

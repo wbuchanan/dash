@@ -1,9 +1,9 @@
 """WP-30 S44 (P1.3b): default %td-%ty date axes take twoway's calendar ticks.
 
 twoway ticks a date axis with no label rule as ``#5`` by _tsnatscale over
-the data; dash models _tsnatscale (``_dash_tsnatscale_ticks``) and its
-saved page runs a JavaScript port of the model (``_DASH_TSNATSCALE_JS``,
-proved equal in test_natscale_js.py).  Here: every default date axis,
+the data; dash models _tsnatscale in the page's own script
+(``dash_tsnatscale`` in ``_DASH_TSNATSCALE_JS``), which the build runs too
+(ARCH-4 option B).  Here: every default date axis,
 second date axis, date beside a number and by() date graph of
 test/fixtures/date_axes_truth.json (scripts/extract_date_axes_truth.do)
 in both modes, at build and after a filter move, and on zoom.  The data
@@ -177,7 +177,7 @@ class TestTheModelIsUnchanged:
         rnd = random.Random(4405)
         xs = [rnd.uniform(-700000, 3000000) for _ in range(200000)]
         xs += [float(v) for v in range(-20, 20)] + [-0.5, -1.5, 7.5]
-        bad = [x for x in xs if tuple(dr._dash_r_ts_pair(x))
+        bad = [x for x in xs if tuple(dr._dash_js("dash_r_ts_pair", x))
                != tuple({math.floor(x), math.ceil(x)})]
         assert not bad, bad[:5]
 

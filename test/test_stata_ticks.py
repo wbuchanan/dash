@@ -860,14 +860,26 @@ class TestTheOracle:
         assert dr._DASH_STATA_ORACLE["on"] is False
 
     def test_the_funnel_order(self, oracle):
+        # The table's row, then Stata asked (its answer kept in the graph's
+        # own list), then the model: the page's rule run with Stata's
+        # answers (ARCH-4 option B, _dash_js_stata).
         tab = [(1.0, 9.0, 5, "", (2.0, 4.0))]
-        assert dr._dash_stata_or_model(tab, 1.0, 9.0, 5, "") == [2.0, 4.0]
+        assert dr._dash_count_ticks(1.0, 9.0, 5, tab) == [2.0, 4.0]
         mine = []
-        assert dr._dash_stata_or_model(mine, 1.0, 7.0, 5, "") == [1.0, 7.0]
+        assert dr._dash_count_ticks(1.0, 7.0, 5, mine) == [1.0, 7.0]
         assert mine == [(1.0, 7.0, 5, "", (1.0, 7.0))]
         _oracle_reset(False)
-        assert dr._dash_stata_or_model(None, 1.0, 7.0, 5, "") == \
+        assert dr._dash_count_ticks(1.0, 7.0, 5, None) == \
             dr._dash_natscale_ticks(1.0, 7.0, 5)
+
+    @pytest.mark.parametrize("kind", [None, "log"])
+    def test_an_axis_asks_stata_through_the_page_s_rule(self, oracle, kind):
+        # The page's dash_axis_ticks reaches natscale over the range; the
+        # build answers it with Stata's own ticks and keeps them.
+        mine = []
+        assert dr._dash_axis_count_ticks(1.0, 7.0, 5, kind,
+                                         table=mine) == [1.0, 7.0]
+        assert mine == [(1.0, 7.0, 5, "", (1.0, 7.0))]
 
 
 def _quiet():

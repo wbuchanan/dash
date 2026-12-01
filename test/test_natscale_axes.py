@@ -133,7 +133,7 @@ def _ts_agreement(unit, rows):
     ok = tot = 0
     for u, lo, hi, n, mn, mx, step, lst in _ts_cases(unit, rows):
         tot += 1
-        ok += _same(dr._dash_tsnatscale_ticks(lo, hi, n, unit),
+        ok += _same(dr._dash_js("dash_tsnatscale", lo, hi, n, unit),
                     _expand(mn, mx, step, lst))
     return ok, tot
 
@@ -168,7 +168,7 @@ class TestDateAxisTicks:
         for kind, lo, hi, n, mn, mx, step, lst in _T["date_graph"]:
             if kind == "c":
                 continue
-            ok += _same(dr._dash_tsnatscale_ticks(lo, hi, n, kind),
+            ok += _same(dr._dash_js("dash_tsnatscale", lo, hi, n, kind),
                         _expand(mn, mx, step, lst))
         assert ok >= 163, ok
 
@@ -177,39 +177,39 @@ class TestDateAxisTicks:
         one month under #6 extends to four ticks (sweep: 601 -> 599..602 at
         #5 is three extra); 600..700 #5 is 600(24)696; 1978..1985 #5 is
         1978(2)1986; the ladder puts 50 years on 2000."""
-        assert dr._dash_r_ts_tiny(1093, 1094, 6, "m") == [1092.0, 1093.0,
+        assert dr._dash_js("dash_r_ts_tiny", 1093, 1094, 6, "m") == [1092.0, 1093.0,
                                                         1094.0, 1095.0]
-        assert dr._dash_r_ts_calendar("m", 600, 700, 5) == [
+        assert dr._dash_js("dash_r_ts_calendar", "m", 600, 700, 5) == [
             600.0 + 24 * i for i in range(5)]
-        assert dr._dash_r_ts_yearly(1978, 1985, 5) == [
+        assert dr._dash_js("dash_r_ts_yearly", 1978, 1985, 5) == [
             1978.0, 1980.0, 1982.0, 1984.0, 1986.0]
-        assert [600, 600, 480] in dr._dash_r_ts_ladder("m")
-        assert dr._dash_r_ts_candidates("m", 600, 700, 5, 5)
-        assert dr._dash_r_ts_cost(600, 700, 5, 24.0, 600.0, 696.0, 5, 0.0,
+        assert [600, 600, 480] in dr._dash_js("dash_r_ts_ladder", "m")
+        assert dr._dash_js("dash_r_ts_candidates", "m", 600, 700, 5, 5)
+        assert dr._dash_js("dash_r_ts_cost", 600, 700, 5, 24.0, 600.0, 696.0, 5, 0.0,
                                 dr._DASH_TS_PARAMS["m"]) is not None
 
     def test_the_calendar_conversions(self):
         """%td 15000 is 25jan2001 (month 492 and 24/31); month 492 starts on
         %td 14976 and in %tw week 2132; %tw 2600 starts on %td 18263."""
-        assert dr._dash_r_ts_frac_month(15000) == pytest.approx(492 + 24 / 31)
-        assert dr._dash_r_ts_month_day(492) == 14976.0
-        assert dr._dash_r_ts_month_week(492) == 2132.0
-        assert dr._dash_r_ts_week_day(2600) == 18263.0
+        assert dr._dash_js("dash_r_ts_frac_month", 15000) == pytest.approx(492 + 24 / 31)
+        assert dr._dash_js("dash_r_ts_month_day", 492) == 14976.0
+        assert dr._dash_js("dash_r_ts_month_week", 492) == 2132.0
+        assert dr._dash_js("dash_r_ts_week_day", 2600) == 18263.0
         # WP-30 P1.17b: 25jan2001 is in %tw week 2135 (2001w4), which
         # starts on 22jan2001, the first of twoway's weekly ticks over
         # 15000 to 15028 (default_base_truth.json bases.bar_td).
-        assert dr._dash_r_ts_day_week(15000) == 2135.0
-        assert dr._dash_r_ts_week_day(2135) == 14997.0
-        assert dr._dash_r_ts_day_week(18263 + 364) == 2651.0
-        assert dr._dash_r_ts_month_day(10 ** 7) is None
+        assert dr._dash_js("dash_r_ts_day_week", 15000) == 2135.0
+        assert dr._dash_js("dash_r_ts_week_day", 2135) == 14997.0
+        assert dr._dash_js("dash_r_ts_day_week", 18263 + 364) == 2651.0
+        assert dr._dash_js("dash_r_ts_month_day", 10 ** 7) is None
         # `_tsnatscale 12869 12989 4, d': 1995m4 to 1995m8's first days.
-        assert dr._dash_r_ts_daily("d", 12869, 12989, 4) == [
+        assert dr._dash_js("dash_r_ts_daily", "d", 12869, 12989, 4) == [
             12874.0, 12904.0, 12935.0, 12965.0, 12996.0]
 
     def test_one_value_is_less_and_plus_one(self):
         """tickset_g.class set_ticks answers one value before _tsnatscale
         is asked: that value less and plus one."""
-        assert dr._dash_tsnatscale_ticks(600, 600, 5, "m") == [599.0, 601.0]
+        assert dr._dash_js("dash_tsnatscale", 600, 600, 5, "m") == [599.0, 601.0]
 
     def test_tc_is_natscale_over_statas_milliseconds(self):
         """%tc takes natscale (ff "c" is not a tsnatscale unit): 36 of the
@@ -235,14 +235,14 @@ class TestDateAxisTicks:
         got = dr._dash_axis_count_ticks(
             15000 * 86400000.0 + _EPOCH, 16000 * 86400000.0 + _EPOCH, 5,
             "td")
-        days = dr._dash_tsnatscale_ticks(15000, 16000, 5, "d")
+        days = dr._dash_js("dash_tsnatscale", 15000, 16000, 5, "d")
         assert got == [d * 86400000.0 + _EPOCH for d in days]
         def _ms(vals, kind):
             return [float(v) for v in dr._stata_dates_to_datetime(
                 pd.Series(vals, dtype="float64"), kind).astype("int64")]
         lo, hi = _ms([1978, 1985], "ty")
         y = dr._dash_axis_count_ticks(lo, hi, 5, "ty")
-        assert y == _ms(dr._dash_tsnatscale_ticks(1978, 1985, 5, "y"), "ty")
+        assert y == _ms(dr._dash_js("dash_tsnatscale", 1978, 1985, 5, "y"), "ty")
 
 
 class TestAdversarial:
@@ -252,7 +252,7 @@ class TestAdversarial:
                 "y": 2000}[unit]
         t0 = time.perf_counter()
         for n in (10 ** 9, 2001, 0, -5):
-            got = dr._dash_tsnatscale_ticks(base, base + 5000, n, unit)
+            got = dr._dash_js("dash_tsnatscale", base, base + 5000, n, unit)
             assert got is None or len(got) <= dr._MAX_AXIS_TICKS + 1
         assert time.perf_counter() - t0 < 2.0
 
@@ -261,7 +261,7 @@ class TestAdversarial:
                                        (-1e308, 1e308), ("x", 1), (None, 2),
                                        (5, 5), (7, 3)])
     def test_hostile_ranges(self, unit, lo, hi):
-        got = dr._dash_tsnatscale_ticks(lo, hi, 5, unit)
+        got = dr._dash_js("dash_tsnatscale", lo, hi, 5, unit)
         assert got is None or (all(map(math.isfinite, got))
                                and len(got) <= dr._MAX_AXIS_TICKS + 1)
 
@@ -440,7 +440,7 @@ class TestBothModesTickLogAndDateAxes:
                         {"xlabel": "#10"}, formats={"t": "%td"})
         ax = _axis(figs[0].below)
         assert type(ax).__name__ == "DatetimeAxis"
-        days = dr._dash_tsnatscale_ticks(15000, 16000, 10, "d")
+        days = dr._dash_js("dash_tsnatscale", 15000, 16000, 10, "d")
         assert _ticks(ax) == [d * 86400000.0 + _EPOCH for d in days]
 
     def test_tm_axis(self, mode, tmp_path):
@@ -448,7 +448,7 @@ class TestBothModesTickLogAndDateAxes:
                            "y": np.arange(101.0)})
         figs = _figures(mode, tmp_path, df, [_sc("y", "t")],
                         {"xlabel": "#5"}, formats={"t": "%tm"})
-        months = dr._dash_tsnatscale_ticks(600, 700, 5, "m")
+        months = dr._dash_js("dash_tsnatscale", 600, 700, 5, "m")
         want = dr._stata_dates_to_datetime(pd.Series(months), "tm") \
             .astype("int64").tolist()
         assert _ticks(_axis(figs[0].below)) == [float(v) for v in want]

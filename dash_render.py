@@ -473,6 +473,33 @@ globalThis.dashjs_call = function (name, text) {
   const f = dashjs_fn(name);
   return JSON.stringify(dashjs_enc(f.apply(null, dashjs_dec(JSON.parse(text)))));
 };
+let dashjs_rows = null;
+let dashjs_asked = [];
+function dashjs_stata(lo, hi, n, unit) {
+  // _dash_js_stata's call only: a row [lo, hi, n, unit, ticks] of Stata's
+  // own answers picked by the page's own rule, else the range asked of
+  // Python (which may ask Stata) and the model's answer meanwhile.
+  if (dashjs_rows === null) return null;
+  lo = Number(lo); hi = Number(hi); n = Math.trunc(Number(n));
+  if (!isFinite(lo) || !isFinite(hi) || !isFinite(n)) return null;
+  const rows = [];
+  for (const r of dashjs_rows) if (r[2] === n) rows.push([r[0], r[1], r[3], r[4]]);
+  const got = LIB.dash_r_stata_pick(rows, lo, hi, unit);
+  if (got) return got;
+  dashjs_asked.push([lo, hi, n, unit]);
+  return null;
+}
+globalThis.dashjs_call_stata = function (name, text, rows) {
+  const f = dashjs_fn(name);
+  dashjs_rows = JSON.parse(rows);
+  dashjs_asked = [];
+  try {
+    const out = f.apply(null, dashjs_dec(JSON.parse(text)));
+    return JSON.stringify({r: dashjs_enc(out), a: dashjs_asked});
+  } finally {
+    dashjs_rows = null;
+  }
+};
 globalThis.dashjs_map = function (name, text) {
   const f = dashjs_fn(name);
   const a = dashjs_dec(JSON.parse(text));
@@ -660,10 +687,11 @@ def _dash_js_dec(v, arrays="list"):
     return v
 
 
-def _dash_js_run(entry, name, args):
+def _dash_js_run(entry, name, args, rows=None):
     """The engine's JSON text for one call of the page's *name* through
-    the glue's *entry* ("dashjs_call" or "dashjs_map"); a JavaScript
-    exception is raised as DashJsError.  The call is one eval of a line
+    the glue's *entry* ("dashjs_call", "dashjs_map", or "dashjs_call_stata"
+    with Stata's answers *rows*); a JavaScript exception is raised as
+    DashJsError.  The call is one eval of a line
     that holds the arguments as text: one crossing to the engine (about 90
     µs), where calling a function object costs several (measured
     01dec2026)."""
@@ -671,8 +699,10 @@ def _dash_js_run(entry, name, args):
     text = json.dumps([_dash_js_enc(a) for a in args], separators=(",", ":"),
                       allow_nan=False)
     try:
-        out = st["call"]("%s(%s,%s)" % (entry, json.dumps(name),
-                                         json.dumps(text)))
+        out = st["call"]("%s(%s,%s%s)" % (
+            entry, json.dumps(name), json.dumps(text),
+            "" if rows is None else "," + json.dumps(json.dumps(
+                rows, separators=(",", ":"), allow_nan=False))))
     except st["exc"] as e:
         msg = " ".join(str(e).split())[:500]
         raise DashJsError("dash: the page's %s failed in the engine: %s"
@@ -693,6 +723,44 @@ def _dash_js_map(name, column, *args, arrays="list"):
     in column]."""
     return _dash_js_dec(json.loads(_dash_js_run(
         "dashjs_map", name, (column,) + args), parse_int=float), arrays)
+
+
+#: How many times _dash_js_stata runs a rule with the answers Stata gave
+#: for the ranges the run before asked about.
+_DASH_JS_STATA_RUNS = 4
+
+
+def _dash_js_stata(table, name, *args, arrays="list"):
+    """_dash_js for a rule that ticks an axis, with Stata's own answers:
+    while it runs, the page's natscale and tsnatscale take Stata's ticks
+    for a range the build holds -- a row of *table*
+    (:func:`_dash_stata_tick_table`'s ``(lo, hi, n, unit, ticks)``) or the
+    answer Stata gives when asked as the page is built
+    (:func:`_dash_stata_oracle_kept`, which keeps it in *table* when that
+    is a list) -- and their model for any other, as Python's tick funnel
+    took them (WP-31 D15, WP-34 AX-3).  A range no row held is asked of
+    Stata after the run, and the rule run again with the answers, until
+    none is new.  A page holds no such rows: its natscale is the model."""
+    rows = []
+    for r in table or ():
+        try:
+            rows.append([float(r[0]), float(r[1]), int(r[2]), str(r[3]),
+                         [float(t) for t in r[4]]])
+        except (TypeError, ValueError, IndexError, OverflowError):
+            continue
+    for _ in range(_DASH_JS_STATA_RUNS):
+        res = json.loads(_dash_js_run("dashjs_call_stata", name, args, rows),
+                         parse_int=float)
+        new = []
+        for lo, hi, n, unit in res["a"]:
+            got = _dash_stata_oracle_kept(table, lo, hi, int(n), unit)
+            if got:
+                new.append([float(lo), float(hi), int(n), unit,
+                            [float(t) for t in got]])
+        if not new:
+            break
+        rows += new
+    return _dash_js_dec(res["r"], arrays)
 
 
 def _dash_js_memo(name, *args):
@@ -1338,23 +1406,6 @@ def _dash_tc_from_tC(values):
     with np.errstate(invalid="ignore"):
         k = np.searchsorted(shifted, v, side="right")
     out = v - 1000.0 * k
-    bad = ~np.isfinite(v)
-    out[bad] = v[bad]
-    return out
-
-
-def _dash_tC_from_tc(values):
-    """%tC values of %tc milliseconds, as Stata's Cofc() gives them (WP-44
-    DG-6): one second added per leap second whose instant
-    (:data:`_STATA_LEAP_SECONDS_TC_MS`) is at or before the value -- the
-    inverse of :func:`_dash_tc_from_tC` everywhere but inside a leap
-    second (fixture leap.roundtrip, leap.after_midnight).  NaN and
-    infinities stay as they are."""
-    v = np.asarray(values, dtype=float)
-    table = np.asarray(_STATA_LEAP_SECONDS_TC_MS, dtype=float)
-    with np.errstate(invalid="ignore"):
-        k = np.searchsorted(table, v, side="right")
-    out = v + 1000.0 * k
     bad = ~np.isfinite(v)
     out[bad] = v[bad]
     return out
@@ -44816,18 +44867,6 @@ def _dash_r_div(a, b):
         return math.copysign(math.inf, a) * math.copysign(1.0, b)
 
 
-def _dash_r_fdiv(a, b):
-    """floor(a / b) for the one-definition rules: the quotient of whole
-    numbers below 2**53, the page's dash_r_fdiv."""
-    return math.floor(_dash_r_div(a, b))
-
-
-def _dash_r_pmod(a, b):
-    """The remainder of whole numbers that is never negative for b > 0,
-    the page's dash_r_pmod."""
-    return a - b * math.floor(_dash_r_div(a, b))
-
-
 def _dash_stata_value_of(column_value, date_kind):
     """*column_value* (epoch milliseconds -- a float, or anything
     ``float()`` accepts, as a rendered page's ColumnDataSource and a saved
@@ -49947,7 +49986,6 @@ var DASH_TS_YEARS = @@DASH_TS_YEARS@@;
 var DASH_TS_LIMITS = @@DASH_TS_LIMITS@@;
 var DASH_TS_UNITS = @@DASH_TS_UNITS@@;
 var DASH_TS_MAXT = @@DASH_TS_MAXT@@;
-// BEGIN generated dates.ticks (by scripts/gen_twins.py from the one definition in dash_render.py; edit that, not this text)
 function dash_r_fdiv(a, b) { return Math.floor(a / b); }
 function dash_r_pmod(a, b) { return a - b * Math.floor(a / b); }
 const _DASH_R_YEARS = [100, 9999];
@@ -50394,7 +50432,6 @@ return [lo, hi];
 }
 return best[1];
 }
-// END generated dates.ticks
 // float("%.12g" % x): toPrecision(12) rounds an exact tie up, Python to even.
 function dash_g12(x) {
     if (!isFinite(x) || x === 0) return x;
@@ -50457,6 +50494,12 @@ function dash_ts_unit_to_ms(v, kind) {
     return ms + E;
 }
 function dash_tsnatscale(lo, hi, n, unit) {
+    // ARCH-4 option B: while the build draws (never in a page), Stata's
+    // own answer for this range where the build holds one.
+    if (typeof dashjs_stata === "function") {
+        const s = dashjs_stata(lo, hi, n, unit);
+        if (s) return s;
+    }
     lo = Number(lo); hi = Number(hi); n = Math.trunc(Number(n));
     if (!isFinite(lo) || !isFinite(hi) || !isFinite(n)
             || !Object.prototype.hasOwnProperty.call(DASH_TS_LIMITS, unit)) return null;
@@ -50536,559 +50579,37 @@ def _dash_ts_kind(kind):
         or (kind.startswith("su:") and kind[3:] in _DASH_TS_UNITS))
 
 
-# BEGIN one definition dates.ticks (the page's JavaScript is generated from this text by scripts/gen_twins.py; restricted form, see scripts/py2js.py)
-_DASH_R_YEARS = [100, 9999]
-
-
-def _dash_r_round_half_even(x):
-    """*x* to the nearest whole number, a tie to the even one: Python's
-    round()."""
-    f = math.floor(x)
-    d = x - f
-    if d < 0.5:
-        return f
-    if d > 0.5:
-        return f + 1
-    if _dash_r_pmod(f, 2) == 0:
-        return f
-    return f + 1
-
-
-def _dash_r_ts_pair(x):
-    """``math.floor(x)`` and ``math.ceil(x)`` in the order CPython iterates
-    the set ``{math.floor(x), math.ceil(x)}`` (WP-30 P1.3b, D-44b).
-
-    The model's ties go to the first candidate, so the order the sets were
-    iterated in decided ties; it is written out here so the saved page's
-    port (``dash_r_ts_pair``) can follow it.  CPython orders two consecutive
-    integers ``a, a + 1`` as ``a + 1, a`` exactly when ``(a + 1) & 7 ==
-    0`` (measured over every ``a`` in [-3,000,000, 3,000,000], which holds
-    every %td value of 0100-9999, ``hash(-1) == -2`` included): an int's
-    hash is itself, so only its low three bits place it."""
-    a = math.floor(x)
-    b = math.ceil(x)
-    if a == b:
-        return [a]
-    if _dash_r_pmod(b, 8) == 0:
-        return [b, a]
-    return [a, b]
-
-
-def _dash_r_days_from_civil(y, m, d):
-    """Days after 01jan1970 of the proleptic Gregorian date y-m-d."""
-    yy = y
-    mp = m - 3
-    if m <= 2:
-        yy = y - 1
-        mp = m + 9
-    era = _dash_r_fdiv(yy, 400)
-    yoe = yy - era * 400
-    doy = _dash_r_fdiv(153 * mp + 2, 5) + d - 1
-    doe = yoe * 365 + _dash_r_fdiv(yoe, 4) - _dash_r_fdiv(yoe, 100) + doy
-    return era * 146097 + doe - 719468
-
-
-def _dash_r_civil_from_days(days):
-    """[year, month, day] of the day *days* after 01jan1970."""
-    z = days + 719468
-    era = _dash_r_fdiv(z, 146097)
-    doe = z - era * 146097
-    yoe = _dash_r_fdiv(doe - _dash_r_fdiv(doe, 1460) + _dash_r_fdiv(doe, 36524)
-                       - _dash_r_fdiv(doe, 146096), 365)
-    doy = doe - (365 * yoe + _dash_r_fdiv(yoe, 4) - _dash_r_fdiv(yoe, 100))
-    mp = _dash_r_fdiv(5 * doy + 2, 153)
-    d = doy - _dash_r_fdiv(153 * mp + 2, 5) + 1
-    m = mp - 9
-    if mp < 10:
-        m = mp + 3
-    y = yoe + era * 400
-    if m <= 2:
-        y += 1
-    return [y, m, d]
-
-
-def _dash_r_ts_next_month(y, m):
-    """The first day of the month after y-m, in days after 01jan1970."""
-    if m == 12:
-        return _dash_r_days_from_civil(y + 1, 1, 1)
-    return _dash_r_days_from_civil(y, m + 1, 1)
-
-
-def _dash_r_ts_ladder(unit):
-    """[step, grid, offset] of each calendar step of *unit* ("m", "q" or
-    "h"): the sub-year steps, then whole years on absolute calendar years
-    (a 50-year step sits on 2000, 2050, ...)."""
-    per = _DASH_TS_PER[unit]
-    out = []
-    for s in _DASH_TS_SUB[unit]:
-        g = s
-        if s <= 2:
-            g = 1.0
-        out.append([s, g, 0.0])
-    for yrs in _DASH_TS_YEARS:
-        d = yrs * per
-        o = (-_dash_r_pmod(1960, yrs)) * per
-        out.append([d, d, _dash_r_pmod(o, d)])
-    return out
-
-
-def _dash_r_ts_cost(lo, hi, n, d, t0, t1, k, fb, params):
-    """The fitted cost of ticks *t0* to *t1* by *d* (*k* of them) over *lo*
-    to *hi*, or None past a limit; *fb* marks a centred fallback."""
-    w = params[0]
-    lim = params[1]
-    if k < 2 or k > _MAX_AXIS_TICKS + 1:
-        return None
-    r = hi - lo
-    ulo = max(0.0, t0 - lo)
-    wlo = max(0.0, lo - t0)
-    uhi = max(0.0, hi - t1)
-    whi = max(0.0, t1 - hi)
-    dk = k - n
-    f = [_dash_r_div(ulo, r), _dash_r_div(wlo, r), _dash_r_div(uhi, r),
-         _dash_r_div(whi, r),
-         max(dk, 0), max(-dk, 0), max(dk - 2, 0), max(-dk - 2, 0),
-         _dash_r_div(max(dk, 0), n), _dash_r_div(max(-dk, 0), n),
-         fb, fb * abs(dk),
-         _dash_r_div(ulo, d), _dash_r_div(uhi, d), _dash_r_div(wlo, d),
-         _dash_r_div(whi, d),
-         1.0 if k == 2 else 0.0, 1.0 if dk == 0 else 0.0]
-    if fb == 0.0 and (dk > lim[0] or f[12] > lim[1] or f[13] > lim[2]
-                      or f[14] > lim[3] or f[15] > lim[4]):
-        return None
-    s = 0
-    i = 0
-    while i < len(w) and i < len(f):
-        s += w[i] * f[i]
-        i += 1
-    return s
-
-
-def _dash_r_ts_candidates(unit, lo, hi, n, kcap):
-    """[step, first tick, count, fallback] candidates for *unit* ("m", "q"
-    or "h"): each calendar step from the grid point at or either side of
-    *lo*; and centred fallbacks, 2 to n+1 ticks on a 1, 3 or 6 month grid
-    (Stata's odd 9-, 18- and 30-month steps)."""
-    out = []
-    r = hi - lo
-    kmax = min(_MAX_AXIS_TICKS + 1, n + kcap)
-    for step in _dash_r_ts_ladder(unit):
-        d = step[0]
-        g = step[1]
-        o = step[2]
-        if _dash_r_div(r, d) > kmax + 1:
-            continue
-        fl = math.floor(_dash_r_div(lo - o, g)) * g + o
-        starts = [fl]
-        if fl < lo:
-            starts = [fl, fl + g]
-        for t0 in starts:
-            fh = _dash_r_div(hi - t0, d)
-            for m in _dash_r_ts_pair(fh):
-                k = m + 1
-                if 2 <= k and k <= kmax:
-                    out.append([d, t0, k, 0.0])
-        if d > 4 * r + 1:
-            break
-    c = _dash_r_div(lo + hi, 2.0)
-    ks = []
-    for k in range(2, min(n + 1, 14) + 1):
-        ks.append(k)
-    for k in range(max(2, n - 10), n + 2):
-        seen = False
-        for e in ks:
-            if e == k:
-                seen = True
-        if seen is False:
-            ks.append(k)
-            j = len(ks) - 1
-            while j > 0 and ks[j - 1] > ks[j]:
-                t = ks[j]
-                ks[j] = ks[j - 1]
-                ks[j - 1] = t
-                j -= 1
-    for g in _DASH_TS_GRIDS[unit]:
-        for k in ks:
-            base = _dash_r_div(_dash_r_div(r, k - 1), g)
-            for mult in _dash_r_ts_pair(base):
-                if mult < 1:
-                    continue
-                d = mult * g
-                t0 = math.floor(_dash_r_div(c - _dash_r_div(d * (k - 1), 2.0), g)
-                                + 0.5) * g
-                out.append([d, t0, k, 1.0])
-    return out
-
-
-def _dash_r_ts_tiny(lo, hi, n, unit):
-    """A range of at most *n* periods: every period, extended past the data
-    toward *n* -- e = min(5, 2(n-r-1)/3) more, at most two after *hi*."""
-    r = _dash_r_round_half_even(hi - lo)
-    dd = n - r - 1
-    e = 0
-    if dd > 0:
-        e = min(5, _dash_r_fdiv(2 * dd, 3))
-    if unit == "q" and 4 <= n and n <= 6:
-        e = max(e, 4 - r)
-    up = min(_dash_r_fdiv(e + 1, 2), 2)
-    start = math.floor(lo + 1e-9) - (e - up)
-    out = []
-    for i in range(r + 1 + e):
-        out.append(start + i)
-    return out
-
-
-def _dash_r_ts_calendar(unit, lo, hi, n):
-    """The least-cost candidate for *unit* ("m", "q" or "h")."""
-    params = _DASH_TS_PARAMS[unit]
-    best = None
-    for cand in _dash_r_ts_candidates(unit, lo, hi, n,
-                                      math.trunc(params[1][0])):
-        d = cand[0]
-        t0 = cand[1]
-        k = cand[2]
-        cst = _dash_r_ts_cost(lo, hi, n, d, t0, t0 + (k - 1) * d, k, cand[3],
-                              params)
-        if cst is not None:
-            if best is None:
-                best = [cst, d, t0, k]
-            elif cst < best[0] - 1e-12:
-                best = [cst, d, t0, k]
-    if best is None:
-        return [lo, hi]
-    out = []
-    for i in range(best[3]):
-        out.append(best[2] + i * best[1])
-    return out
-
-
-def _dash_r_ts_yearly(lo, hi, n):
-    """%ty: natscale with the step floored at one year (1,578 of 2,000
-    measured ranges are natscale's answer, the rest step 1)."""
-    t = _dash_natscale_ticks(lo, hi, n)
-    if t is not None:
-        if len(t) > 1:
-            if t[1] - t[0] >= 1 - 1e-9:
-                return t
-    a = math.ceil(lo - 1e-9)
-    b = math.floor(hi + 1e-9)
-    if b - a >= 1:
-        out = []
-        for v in range(a, b + 1):
-            out.append(v)
-        return out
-    return [math.floor(lo), math.ceil(hi)]
-
-
-def _dash_r_ts_frac_month(td):
-    """A %td day as a %tm month and the fraction of it elapsed; None for a
-    day outside years 1 to 9999."""
-    fd = math.floor(td)
-    c = _dash_r_civil_from_days(fd - 3653)
-    y = c[0]
-    mo = c[1]
-    if y < 1 or y > 9999:
-        return None
-    first = _dash_r_days_from_civil(y, mo, 1)
-    dim = 31
-    if y < 9999 or mo < 12:
-        dim = _dash_r_ts_next_month(y, mo) - first
-    return (y - 1960) * 12 + mo - 1 + _dash_r_div(c[2] - 1 + (td - fd), dim)
-
-
-def _dash_r_ts_month_day(j):
-    """The %td day of %tm month *j*'s first day, or None past 0100-9999."""
-    y = 1960 + _dash_r_fdiv(j, 12)
-    mo = _dash_r_pmod(j, 12) + 1
-    if y < _DASH_R_YEARS[0] or y > _DASH_R_YEARS[1]:
-        return None
-    return _dash_r_days_from_civil(y, mo, 1) + 3653
-
-
-def _dash_r_ts_month_week(j):
-    """The %tw week holding %tm month *j*'s first day, or None."""
-    td = _dash_r_ts_month_day(j)
-    if td is None:
-        return None
-    c = _dash_r_civil_from_days(td - 3653)
-    yday0 = td - 3653 - _dash_r_days_from_civil(c[0], 1, 1)
-    return (c[0] - 1960) * 52 + min(_dash_r_fdiv(yday0, 7), 51)
-
-
-def _dash_r_ts_week_day(w):
-    """The %td day of %tw week *w*'s first day; None for a week outside
-    years 1 to 9999."""
-    y = 1960 + math.trunc(math.floor(_dash_r_div(w, 52.0)))
-    wk = math.trunc(w - (y - 1960) * 52)
-    if y < 1 or y > 9999:
-        return None
-    return _dash_r_days_from_civil(y, 1, 1) + 3653 + 7 * wk
-
-
-def _dash_r_ts_day_week(td):
-    """The %tw week holding %td day *td* (WP-30 P1.17b)."""
-    fd = math.floor(td)
-    c = _dash_r_civil_from_days(fd - 3653)
-    yday0 = fd - 3653 - _dash_r_days_from_civil(c[0], 1, 1)
-    return (c[0] - 1960) * 52 + min(_dash_r_fdiv(yday0, 7), 51)
-
-
-def _dash_r_ts_daily(unit, lo, hi, n):
-    """%td and %tw: steps of days (1, 2, 3) or weeks (1, 2, 4) from *lo*;
-    on %td, steps of 1, 2 and 3 weeks on %tw week starts (Stata's weeks,
-    from 1 January; every weekly answer of the fixture's 190 is one), from
-    the week holding *lo* or the next; and the monthly ladder on
-    fractional months mapped to the months' first days, under the monthly
-    weights.  None where a step leaves years 1 to 9999."""
-    params = _DASH_TS_PARAMS["m"]
-    kcap = math.trunc(params[1][0])
-    r = hi - lo
-    best = None
-    own = [1, 2, 4]
-    if unit == "d":
-        own = [1, 2, 3]
-    kmax = min(_MAX_AXIS_TICKS + 1, n + kcap)
-    for d in own:
-        if _dash_r_div(r, d) > kmax + 1:
-            continue
-        for t0 in _dash_r_ts_pair(lo):
-            fh = _dash_r_div(hi - t0, d)
-            for m in _dash_r_ts_pair(fh):
-                k = m + 1
-                if 2 <= k and k <= kmax:
-                    cst = _dash_r_ts_cost(lo, hi, n, d, t0, t0 + (k - 1) * d,
-                                          k, 0.0, params)
-                    if cst is not None:
-                        better = True
-                        if best is not None:
-                            better = cst < best[0] - 1e-12
-                        if better is True:
-                            t = []
-                            for i in range(k):
-                                t.append(t0 + i * d)
-                            best = [cst, t]
-    if unit == "d":
-        # WP-30 P1.17b: weekly steps sit on %tw week starts.
-        w = _dash_r_ts_day_week(lo)
-        wh = _dash_r_ts_day_week(hi)
-        for s in [1, 2, 3]:
-            d = 7.0 * s
-            if _dash_r_div(r, d) > kmax + 1:
-                continue
-            wd = _dash_r_ts_week_day(w)
-            if wd is None:
-                return None
-            starts = [w]
-            if wd < lo:
-                starts = [w, w + 1]
-            for w0 in starts:
-                m = math.floor(_dash_r_div(wh - w0, s))
-                for k in [m + 1, m + 2]:
-                    if not (2 <= k and k <= kmax):
-                        continue
-                    if 1960 + math.floor(_dash_r_div(w0 + (k - 1) * s, 52.0)) \
-                            > _DASH_R_YEARS[1]:
-                        continue
-                    t = []
-                    for i in range(k):
-                        v = _dash_r_ts_week_day(w0 + i * s)
-                        if v is None:
-                            return None
-                        t.append(v)
-                    cst = _dash_r_ts_cost(lo, hi, n, d, t[0], t[k - 1], k, 0.0,
-                                          params)
-                    if cst is not None:
-                        better = True
-                        if best is not None:
-                            better = cst < best[0] - 1e-12
-                        if better is True:
-                            best = [cst, t]
-    by_day = unit == "d"
-    if by_day is True:
-        flo = _dash_r_ts_frac_month(lo)
-        fhi = _dash_r_ts_frac_month(hi)
-        per_step = 30.436875
-    else:
-        d0 = _dash_r_ts_week_day(math.floor(lo))
-        d1 = _dash_r_ts_week_day(math.floor(hi))
-        if d0 is None or d1 is None:
-            return None
-        flo = _dash_r_ts_frac_month(d0)
-        fhi = _dash_r_ts_frac_month(d1)
-        per_step = _dash_r_div(_dash_r_div(365.25, 12.0), 7.0)
-    if flo is None or fhi is None:
-        return None
-    if fhi > flo:
-        for cand in _dash_r_ts_candidates("m", flo, fhi, n, kcap):
-            d = cand[0]
-            t0 = cand[1]
-            k = cand[2]
-            if cand[3] != 0.0:
-                continue
-            ticks = []
-            whole = True
-            for i in range(k):
-                j = _dash_r_round_half_even(t0 + i * d)
-                v = None
-                if by_day is True:
-                    v = _dash_r_ts_month_day(j)
-                else:
-                    v = _dash_r_ts_month_week(j)
-                if v is None:
-                    whole = False
-                    break
-                ticks.append(v)
-            if whole is False or len(ticks) == 0:
-                continue
-            cst = _dash_r_ts_cost(lo, hi, n, d * per_step, ticks[0],
-                                  ticks[len(ticks) - 1], k, 0.0, params)
-            if cst is not None:
-                better = True
-                if best is not None:
-                    better = cst < best[0] - 1e-12
-                if better is True:
-                    best = [cst, ticks]
-    if best is None:
-        return [lo, hi]
-    return best[1]
-# END one definition dates.ticks
-
-
-def _dash_tsnatscale_ticks(lo, hi, n, unit):
-    """The ticks _tsnatscale gives for ``#n`` over *lo* to *hi* in a Stata
-    date *unit* ("d", "w", "m", "q", "h" or "y"), in that unit's values;
-    None for no rule.
-
-    _tsnatscale is compiled and undocumented, so this is a model fitted to
-    12,000 of its answers (test/fixtures/natscale_axes_truth.json; the
-    graph twoway draws is _tsnatscale's answer over the data in all 280
-    graphs measured).  Its structure: a range of at most *n* periods gets
-    every period, extended toward *n*; otherwise the least-cost candidate
-    among calendar steps (1, 2, 3, 6 months, then 1, 2, 5, 10, 20, 50 ...
-    years on absolute calendar years; %td and %tw also steps of days or
-    weeks) and centred fallbacks, the cost weighing the data left uncovered
-    and the axis past the data at each end and the count's distance from
-    *n*; %ty is natscale with the step floored at a year.  Exact agreement
-    with Stata over 2,000 random ranges each: %td 58%, %tw 58%, %tm 65%,
-    %tq 60%, %th 66%, %ty 98% (held-out halves within two points of the
-    fitted ones); a miss differs in step or in an end tick.  Pure
-    arithmetic, bounded: at most ``_MAX_AXIS_TICKS + 1`` ticks.
-    """
-    try:
-        lo, hi, n = float(lo), float(hi), int(n)
-    except (TypeError, ValueError, OverflowError):
-        return None
-    if not (math.isfinite(lo) and math.isfinite(hi)) or \
-            unit not in _DASH_TS_LIMITS:
-        return None
-    n = max(1, min(n, _MAX_AXIS_TICKS))
-    if hi < lo:
-        lo, hi = hi, lo
-    a, b = _DASH_TS_LIMITS[unit]
-    if lo < a or hi > b:
-        return None
-    # tickset_g.class set_ticks: one value is that value less and plus
-    # one, and #1 the ends, before _tsnatscale is asked.
-    if hi == lo:
-        return [lo - 1.0, lo + 1.0]
-    if n == 1:
-        return [lo, hi]
-    try:
-        r = hi - lo
-        whole = abs(lo - round(lo)) < 1e-9 and abs(hi - round(hi)) < 1e-9
-        if unit == "y":
-            out = _dash_r_ts_yearly(lo, hi, n)
-        elif r <= n and whole and (
-                unit in "dwm" or n >= 7
-                or (unit == "q" and (n >= 5 or r >= 2) and n >= 4)):
-            out = _dash_r_ts_tiny(lo, hi, n, unit)
-        elif unit in ("d", "w"):
-            out = _dash_r_ts_daily(unit, lo, hi, n)
-        else:
-            out = _dash_r_ts_calendar(unit, lo, hi, n)
-    except (ValueError, OverflowError, ZeroDivisionError):
-        return None
-    if not out or len(out) > _MAX_AXIS_TICKS + 1:
-        return None
-    return [float("%.12g" % v) for v in out]
-
-
 def _dash_count_ticks(lo, hi, n, table):
-    """twoway's ticks for ``#n`` over *lo* to *hi* on a number axis, for the
-    one-definition rules (counts.key, fits.helpers): Stata's own when
-    *table* holds them or Stata is asked as the page is built, else the
-    natscale model (:func:`_dash_axis_count_ticks`).  The page's
-    ``dash_count_ticks`` is the model alone: a page cannot ask Stata."""
-    return _dash_axis_count_ticks(lo, hi, n, None, table=table)
+    """twoway's ticks for ``#n`` over *lo* to *hi* on a number axis: the
+    page's ``dash_count_ticks`` (the natscale model), with Stata's own
+    answer for a range *table* holds or Stata gives as the page is built
+    (:func:`_dash_js_stata`)."""
+    return _dash_js_stata(table, "dash_count_ticks", lo, hi, n, None)
 
 
 def _dash_axis_count_ticks(lo, hi, n, kind=None, table=None):
     """twoway's ticks for ``#n`` on an axis whose layers draw *lo* to *hi*,
-    as positions on the Bokeh axis, or None for none.
-
-    *kind* is None for a linear axis (natscale over the data), "log" for a
-    log axis -- twoway's tickset keeps .trans 0 there, so the rule is the
-    same linear natscale, less the ticks a log axis cannot draw (measured:
-    `yscale(log) ylabel(#5)' over 3291-15906 is 0(5000)15000, twoway's 0
-    off the axis) -- or a Stata date kind, whose positions are epoch
-    milliseconds: %tc and %tC take natscale over Stata's milliseconds, the
-    rest _tsnatscale in the variable's own unit (tickset_g.class
-    set_ticks).  A kind ``"su:<k>"`` (WP-30 P1.3b, D-44c) is an axis
-    that draws a date of kind *k* beside a number in Stata units: its
-    positions are those units, ticked by _tsnatscale directly (``"su:"``
-    with no date kind is linear).  Anything else is read as linear.
-
-    WP-31 D15: *table* (:func:`_dash_stata_tick_table`) holds the answers
-    Stata's own ``_natscale``/``_tsnatscale`` gave when the graph was
-    exported, keyed by range, count and unit; a range it holds takes
-    Stata's ticks (:func:`_dash_stata_pick`), any other the model.
-    """
-    # WP-31 D15: Stata's own answer for this range, when the spec carries
-    # it (*table*, from _dash_stata_tick_table), else the model.
-    if isinstance(kind, str) and kind.startswith("su:"):
-        su = _DASH_TS_UNITS.get(kind[3:])
-        if su is None:
-            return _dash_stata_or_model(table, lo, hi, n, "")
-        # Past 0100-9999 the values are no dates: natscale, as linear.
-        return (_dash_stata_or_model(table, lo, hi, n, su)
-                or _dash_stata_or_model(table, lo, hi, n, ""))
-    if kind == "log":
-        t = _dash_stata_or_model(table, lo, hi, n, "")
-        t = [v for v in (t or ()) if v > 0]
-        return t or None
-    if kind in ("tc", "tC"):
-        try:
-            a = float(lo) - _STATA_EPOCH_UNIX_MS
-            b = float(hi) - _STATA_EPOCH_UNIX_MS
-        except (TypeError, ValueError, OverflowError):
-            return None
-        if kind == "tC":
-            # WP-44 DG-6: twoway ticks a %tC axis over its raw values and
-            # places each tick at the instant it denotes.
-            a, b = (float(x) for x in _dash_tC_from_tc([a, b]))
-            t = _dash_stata_or_model(table, a, b, n, "")
-            return ([float(v) + _STATA_EPOCH_UNIX_MS
-                     for v in _dash_tc_from_tC(t)] if t else None)
-        t = _dash_stata_or_model(table, a, b, n, "")
-        return [v + _STATA_EPOCH_UNIX_MS for v in t] if t else None
-    unit = _DASH_TS_UNITS.get(kind) if isinstance(kind, str) else None
-    if unit is None:
-        return _dash_stata_or_model(table, lo, hi, n, "")
-    a = _dash_unix_ms_to_unit(lo, unit)
-    b = _dash_unix_ms_to_unit(hi, unit)
-    if a is None or b is None:
-        # An axis reaching past Stata's dates (WP-30 P1.23a, D-35k).
-        return _dash_off_date_ticks(lo, hi, n, kind, table=table)
-    t = _dash_stata_or_model(table, a, b, n, unit)
-    if not t:
-        return None
-    with warnings.catch_warnings():
-        # A tick past 31dec9999 is no date: it is dropped, not counted.
-        warnings.simplefilter("ignore")
-        stamps = _stata_dates_to_datetime(pd.Series(t, dtype="float64"),
-                                          kind)
-    out = [float(v) for v in stamps.dropna().astype("int64").tolist()]
-    return out or None
+    as positions on the Bokeh axis, or None for none: the page's
+    ``dash_axis_ticks`` (natscale over the data for a linear axis, less the
+    ticks a log axis cannot draw for "log"; %tc and %tC natscale over
+    Stata's milliseconds; a date kind _tsnatscale in the variable's own
+    unit; ``"su:<k>"`` a date beside a number in Stata units), with
+    Stata's own answers for a range *table* holds or Stata gives as the
+    page is built (:func:`_dash_js_stata`; WP-31 D15, WP-34 AX-3).  A kind
+    the rule does not know is read as linear.  An axis reaching past
+    Stata's dates takes :func:`_dash_off_date_ticks` (WP-30 P1.23a,
+    D-35k), which the page holds as the build drew them."""
+    if not (isinstance(kind, str) and (
+            kind in ("log", "tc", "tC") or kind in _DASH_TS_UNITS
+            or kind.startswith("su:"))):
+        kind = None
+    t = _dash_js_stata(table, "dash_axis_ticks", lo, hi, n, kind, None)
+    if t is None and kind in _DASH_TS_UNITS:
+        unit = _DASH_TS_UNITS[kind]
+        if _dash_unix_ms_to_unit(lo, unit) is None \
+                or _dash_unix_ms_to_unit(hi, unit) is None:
+            return _dash_off_date_ticks(lo, hi, n, kind, table=table)
+    return t
 
 
 #: WP-31 D15: the most entries a spec's ``stata_ticks`` table may hold, the
@@ -51175,24 +50696,6 @@ def _dash_stata_oracle(lo, hi, n, unit):
     if ticks:
         st["rows"].append([lo, hi, n, unit, list(ticks)])
     return ticks
-
-
-def _dash_stata_or_model(table, lo, hi, n, unit):
-    """Stata's ticks for ``#n`` over *lo* to *hi* in *unit*, from three
-    sources in order: *table* (:func:`_dash_stata_pick`, the export's rows
-    and the graph's own answers), else Stata asked as the page is built
-    (:func:`_dash_stata_oracle`, WP-34 AX-3; its answer is kept in *table*
-    when *table* is a list, the asking graph's own), else the model's:
-    natscale for unit "", the _tsnatscale model for a date unit (WP-31
-    D15)."""
-    got = _dash_stata_pick(table, lo, hi, n, unit)
-    if got:
-        return got
-    got = _dash_stata_oracle_kept(table, lo, hi, n, unit)
-    if got:
-        return got
-    return (_dash_natscale_ticks(lo, hi, n) if unit == ""
-            else _dash_tsnatscale_ticks(lo, hi, n, unit))
 
 
 def _dash_stata_oracle_kept(table, lo, hi, n, unit):
@@ -52906,6 +52409,12 @@ function dash_axis_unit_of(units, f) {
 function dash_axis_min(vs) { let m = Infinity; for (const v of vs) if (v < m) m = v; return m; }
 function dash_axis_max(vs) { let m = -Infinity; for (const v of vs) if (v > m) m = v; return m; }
 function dash_natscale(lo, hi, n) {
+    // ARCH-4 option B: while the build draws (never in a page), Stata's
+    // own answer for this range where the build holds one.
+    if (typeof dashjs_stata === "function") {
+        const s = dashjs_stata(lo, hi, n, "");
+        if (s) return s;
+    }
     lo = Number(lo); hi = Number(hi); n = Math.trunc(Number(n));
     if (!isFinite(lo) || !isFinite(hi) || !isFinite(n)) return null;
     n = Math.max(1, Math.min(n, @@DASH_MAX_TICKS@@));
@@ -88755,7 +88264,7 @@ class ServerAppBuilder:
                       # ... natscale's overflow, and the date units whose
                       # #N ticks _tsnatscale gives (BUGS.md, S3).
                       "_DASH_NATSCALE_INT_LIMIT", "_DASH_TS_UNITS",
-                      "_DASH_R_YEARS", "_DASH_R_LANCZOS",
+                      "_DASH_R_LANCZOS",
                       "_DASH_TS_PARAMS", "_DASH_TS_PER", "_DASH_TS_SUB",
                       "_DASH_TS_GRIDS", "_DASH_TS_YEARS", "_DASH_TS_LIMITS",
                       # WP-30 P1.3b: the date model's JavaScript port.
@@ -89089,7 +88598,7 @@ class ServerAppBuilder:
                          # The Stata display-format writer (WP-28 S04).
                          "_dash_fmt_parse", "_dash_fmt_kind",
                          "_dash_fmt_refusal",
-                         "_dash_r_div", "_dash_r_fdiv", "_dash_r_pmod",
+                         "_dash_r_div",
                          "_dash_r_sorted", "_dash_r_unique_sorted",
                          "_dash_r_minor_rule", "_dash_r_stata_pick",
                          "_dash_r_key_ends", "_dash_r_key_range",
@@ -89243,15 +88752,6 @@ class ServerAppBuilder:
                          # WP-34 PIC-1: an area's outline ring.
                          "_dash_area_ring", "_dash_area_ring_write",
                          # WP-30 P1.3b: the date model's explicit order.
-                         "_dash_r_round_half_even", "_dash_r_ts_pair",
-                         "_dash_r_days_from_civil", "_dash_r_civil_from_days",
-                         "_dash_r_ts_next_month", "_dash_r_ts_ladder",
-                         "_dash_r_ts_cost", "_dash_r_ts_candidates",
-                         "_dash_r_ts_tiny", "_dash_r_ts_calendar",
-                         "_dash_r_ts_yearly", "_dash_r_ts_frac_month",
-                         "_dash_r_ts_month_day", "_dash_r_ts_month_week",
-                         "_dash_r_ts_week_day", "_dash_r_ts_day_week",
-                         "_dash_r_ts_daily",
                          # WP-30 P1.20b: plot-region margin and inner box.
                          "_dash_margin_sides", "_dash_margin_pair",
                          "_dash_inner_box", "_dash_ts_kind",
@@ -89272,7 +88772,7 @@ class ServerAppBuilder:
                          # ... on log and date axes, and on one scale over
                          # a by() graph's panels.
                          "_dash_unix_ms_to_unit",
-                         "_dash_tsnatscale_ticks", "_dash_axis_count_ticks",
+                         "_dash_axis_count_ticks",
                          "_dash_count_axes", "_dash_place_count_ticks",
                          "_dash_entry_count_ticks",
                          "_dash_common_count_ticks",
@@ -89536,7 +89036,7 @@ class ServerAppBuilder:
                          "_dash_bin_members",
                          # Stata's own #N ticks at build (WP-31 D15).
                          "_dash_stata_pick", "_dash_stata_tick_table",
-                         "_dash_stata_or_model", "_dash_stata_num",
+                         "_dash_stata_num",
                          "_dash_stata_oracle", "_dash_stata_oracle_kept",
                          "_dash_stata_ticks_of",
                          # D1d: the outer axes' minor-label pool.
@@ -89559,7 +89059,7 @@ class ServerAppBuilder:
                          "_dash_with_codes",
                          # %tC through Stata's leap seconds and the graph
                          # set font faces (WP-31 G2).
-                         "_dash_tc_from_tC", "_dash_tC_from_tc",
+                         "_dash_tc_from_tC",
                          "_dash_build_dp",
                          "_dash_gt_fonts_of", "_dash_page_fonts",
                          "_dash_dp_fmt", "_dash_cache_dp",
@@ -89912,13 +89412,14 @@ class ServerAppBuilder:
         out += ["_DASH_JS = %r" % ({k: ({} if k == "memo" else None)
                                     for k in _DASH_JS},),
                 "_DASH_JS_MEMO_MAX = %d" % _DASH_JS_MEMO_MAX,
+                "_DASH_JS_STATA_RUNS = %d" % _DASH_JS_STATA_RUNS,
                 "_DASH_JS_GLUE = %r" % (_DASH_JS_GLUE,),
                 "_DASH_JS_LIBRARY_Z = %r" % (_dash_js_library_z(),), "", ""]
         out += _dash_copied_lines(DashJsError) + ["", ""]
         for _fn in (_dash_js_library_text, _dash_js_engine, _dash_js_close,
                     _dash_js_number_text, _dash_js_key, _dash_js_enc,
                     _dash_js_dec, _dash_js_run, _dash_js, _dash_js_map,
-                    _dash_js_memo,
+                    _dash_js_memo, _dash_js_stata,
                     _dash_fmt_value, _dash_fmt_arg, _dash_fmt_texts,
                     _dash_stata_values_of, _dash_stata_date_texts,
                     _stat_option_float,

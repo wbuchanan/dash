@@ -220,7 +220,7 @@ class TestJsTsnatscaleEqualsPython:
         assert len(cases) == 12000 + 15711 + 280
         bad = _mismatches(cases, _ts_js(cases),
                           lambda lo, hi, n, u:
-                          dr._dash_tsnatscale_ticks(lo, hi, n, u))
+                          dr._dash_js("dash_tsnatscale", lo, hi, n, u))
         assert not bad, (len(bad), bad[:5])
 
     def test_random_ranges(self):
@@ -229,7 +229,7 @@ class TestJsTsnatscaleEqualsPython:
                  for c in _ts_ranges(rnd, u, 2000)]
         bad = _mismatches(cases, _ts_js(cases),
                           lambda lo, hi, n, u:
-                          dr._dash_tsnatscale_ticks(lo, hi, n, u))
+                          dr._dash_js("dash_tsnatscale", lo, hi, n, u))
         assert not bad, (len(bad), bad[:5])
 
     def test_the_calendar(self):

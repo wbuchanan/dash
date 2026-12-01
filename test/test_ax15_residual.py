@@ -190,7 +190,7 @@ class TestTheOracle:
 
     def test_the_kept_answer(self, monkeypatch):
         """_dash_stata_oracle_kept: Stata's answer, appended to a list
-        table as _dash_stata_or_model appends it; None with the oracle
+        table as the tick funnel (_dash_js_stata) appends it; None with the oracle
         off, and a table that is no list is left alone."""
         import test_stata_ticks as tst
         monkeypatch.setitem(sys.modules, "sfi",

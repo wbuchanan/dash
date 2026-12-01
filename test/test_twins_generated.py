@@ -39,7 +39,7 @@ _js = dr._dash_js
 def _js_table(name):
     """A table the page's script declares (``const NAME = [...]``)."""
     m = re.search(r"const %s = (\[[^\]]*\]);" % re.escape(name),
-                  dr._DASH_FMT_JS)
+                  dr._dash_js_library_text())
     return json.loads(m.group(1))
 
 SMALL = '''x = 1
@@ -81,7 +81,6 @@ class TestTheDriftGuard:
             for line in source.splitlines():
                 if line.startswith("def "):
                     made.add(gen_twins.js_name(line[4:line.index("(")]))
-        made |= {"dash_r_fdiv", "dash_r_pmod"}
         marked = {k for k, e in T.PAIRS.items() if e.get("generated")}
         assert marked == made
         for k in marked:
@@ -154,20 +153,20 @@ class TestTheSharedHelpers:
         assert math.isnan(dr._dash_r_div(math.nan, 0))
 
     def test_fdiv_floors(self):
-        assert dr._dash_r_fdiv(7, 2) == 3 and dr._dash_r_fdiv(-7, 2) == -4
-        assert isinstance(dr._dash_r_fdiv(7, 2), int)
+        # the page's own (its Python copy went with the last block that
+        # used it, ARCH-4 option B)
+        assert _js("dash_r_fdiv", 7, 2) == 3 and _js("dash_r_fdiv", -7, 2) == -4
 
     def test_pmod_is_never_negative(self):
-        assert dr._dash_r_pmod(7, 5) == 2 and dr._dash_r_pmod(-7, 5) == 3
-        assert dr._dash_r_pmod(-120, 1000) == 880
-        assert isinstance(dr._dash_r_pmod(-7, 5), int)
+        assert _js("dash_r_pmod", 7, 5) == 2 and _js("dash_r_pmod", -7, 5) == 3
+        assert _js("dash_r_pmod", -120, 1000) == 880
 
     def test_they_are_the_translator_s_own(self):
         for a, b in ((7, 2), (-7, 2), (0, 5), (-120, 1000), (1, 0), (0, 0)):
             assert T.canon(dr._dash_r_div(a, b)) == T.canon(py2js.div(a, b))
         for a, b in ((7, 2), (-7, 2), (0, 5), (-120, 1000)):
-            assert dr._dash_r_fdiv(a, b) == py2js.fdiv(a, b)
-            assert dr._dash_r_pmod(a, b) == py2js.pmod(a, b)
+            assert _js("dash_r_fdiv", a, b) == py2js.fdiv(a, b)
+            assert _js("dash_r_pmod", a, b) == py2js.pmod(a, b)
 
 
 def _stream(seed, n):
@@ -291,72 +290,72 @@ class TestTheDateTicks:
     UNIX = datetime.date(1970, 1, 1)
 
     def test_its_tables(self):
-        assert dr._DASH_R_YEARS == [dr._STATA_YEAR_MIN, dr._STATA_YEAR_MAX]
+        assert _js_table("_DASH_R_YEARS") == [dr._STATA_YEAR_MIN, dr._STATA_YEAR_MAX]
 
     def test_round_half_even_is_python_s_round(self):
         for u in _stream(3, 4000):
             x = (u - 0.5) * 2e6
             for v in (x, math.floor(x) + 0.5, float(math.floor(x))):
-                got = dr._dash_r_round_half_even(v)
-                assert got == round(v) and type(got) is int, v
+                got = dr._dash_js("dash_r_round_half_even", v)
+                assert got == round(v), v
 
     def test_the_pair_is_cpython_s_set_order(self):
         for u in _stream(5, 4000):
             x = (u - 0.5) * 6e6
-            assert dr._dash_r_ts_pair(x) == list({math.floor(x), math.ceil(x)})
-        assert dr._dash_r_ts_pair(7.0) == [7]
-        assert dr._dash_r_ts_pair(7.5) == [8, 7]
-        assert dr._dash_r_ts_pair(6.5) == [6, 7]
+            assert dr._dash_js("dash_r_ts_pair", x) == list({math.floor(x), math.ceil(x)})
+        assert dr._dash_js("dash_r_ts_pair", 7.0) == [7]
+        assert dr._dash_js("dash_r_ts_pair", 7.5) == [8, 7]
+        assert dr._dash_js("dash_r_ts_pair", 6.5) == [6, 7]
 
     def test_the_civil_calendar_is_datetime_s(self):
         lo, hi = -719162, 2932896          # 0001-01-01 and 9999-12-31
         for u in list(_stream(7, 4000)) + [0.0, 1.0]:
             n = math.floor(lo + (hi - lo) * u)
             d = self.UNIX + datetime.timedelta(days=n)
-            assert dr._dash_r_civil_from_days(n) == [d.year, d.month, d.day]
-            assert dr._dash_r_days_from_civil(d.year, d.month, d.day) == n
+            assert dr._dash_js("dash_r_civil_from_days", n) == [d.year, d.month, d.day]
+            assert dr._dash_js("dash_r_days_from_civil", d.year, d.month, d.day) == n
 
     def test_the_next_month_is_datetime_s(self):
         for y in (100, 1900, 1960, 2000, 2023, 2024, 9998):
             for m in range(1, 13):
                 want = (datetime.date(y + (m == 12), m % 12 + 1, 1) - self.UNIX).days
-                assert dr._dash_r_ts_next_month(y, m) == want
+                assert dr._dash_js("dash_r_ts_next_month", y, m) == want
 
     def test_days_weeks_and_months_are_datetime_s(self):
         for u in _stream(9, 3000):
             td = -679350 + (2936549 + 679350) * u
             x = self.EPOCH + datetime.timedelta(days=math.floor(td))
             week = (x.year - 1960) * 52 + min((x.timetuple().tm_yday - 1) // 7, 51)
-            assert dr._dash_r_ts_day_week(td) == week
+            assert dr._dash_js("dash_r_ts_day_week", td) == week
             first = datetime.date(x.year, x.month, 1)
             dim = 31 if (x.year == 9999 and x.month == 12) else (
                 datetime.date(x.year + (x.month == 12), x.month % 12 + 1, 1)
                 - first).days
-            assert dr._dash_r_ts_frac_month(td) == (
+            assert dr._dash_js("dash_r_ts_frac_month", td) == (
                 (x.year - 1960) * 12 + x.month - 1
                 + (x.day - 1 + (td - math.floor(td))) / dim)
             j = (x.year - 1960) * 12 + x.month - 1
-            assert dr._dash_r_ts_month_day(j) == (first - self.EPOCH).days
-            assert dr._dash_r_ts_month_week(j) == (first.year - 1960) * 52 + min(
+            assert dr._dash_js("dash_r_ts_month_day", j) == (first - self.EPOCH).days
+            assert dr._dash_js("dash_r_ts_month_week", j) == (first.year - 1960) * 52 + min(
                 (first.timetuple().tm_yday - 1) // 7, 51)
-            assert dr._dash_r_ts_week_day(week) == (
+            assert dr._dash_js("dash_r_ts_week_day", week) == (
                 datetime.date(x.year, 1, 1) - self.EPOCH).days + 7 * (week % 52)
 
     def test_no_date_is_none(self):
-        assert dr._dash_r_ts_week_day(-200000.0) is None
-        assert dr._dash_r_ts_frac_month(-800000.0) is None
-        assert dr._dash_r_ts_month_day(-30000) is None
-        assert dr._dash_r_ts_month_week(-30000) is None
-        assert dr._dash_r_ts_daily("w", -96720.0, -96700.0, 5) is not None
-        assert dr._dash_tsnatscale_ticks(-96720.0 - 1, -96700.0, 5, "w") is None
+        assert dr._dash_js("dash_r_ts_week_day", -200000.0) is None
+        assert dr._dash_js("dash_r_ts_frac_month", -800000.0) is None
+        assert dr._dash_js("dash_r_ts_month_day", -30000) is None
+        assert dr._dash_js("dash_r_ts_month_week", -30000) is None
+        assert dr._dash_js("dash_r_ts_daily", "w", -96720.0, -96700.0, 5) is not None
+        assert dr._dash_js("dash_tsnatscale", -96720.0 - 1, -96700.0, 5, "w") is None
 
     def test_the_ladder(self):
-        got = dr._dash_r_ts_ladder("m")
+        got = dr._dash_js("dash_r_ts_ladder", "m")
         assert got[:4] == [[1, 1.0, 0.0], [2, 1.0, 0.0], [3, 3, 0.0], [6, 6, 0.0]]
         assert got[4] == [12, 12, 0] and len(got) == 4 + len(dr._DASH_TS_YEARS)
         fifty = got[4 + dr._DASH_TS_YEARS.index(50)]
         assert fifty == [600, 600, (-(1960 % 50) * 12) % 600]
-        assert dr._dash_r_ts_ladder("q")[0] == [1, 1.0, 0.0]
+        assert dr._dash_js("dash_r_ts_ladder", "q")[0] == [1, 1.0, 0.0]
 
     def test_the_cost_is_the_weighted_sum(self):
         params = dr._DASH_TS_PARAMS["m"]
@@ -371,17 +370,17 @@ class TestTheDateTicks:
         want = 0
         for wt, x in zip(params[0], f):
             want += wt * x
-        assert dr._dash_r_ts_cost(lo, hi, n, d, t0, t1, k, 1.0, params) == want
-        assert dr._dash_r_ts_cost(lo, hi, n, d, t0, t1, 1, 0.0, params) is None
-        assert dr._dash_r_ts_cost(lo, hi, n, d, t0, t1, dr._MAX_AXIS_TICKS + 2,
+        assert dr._dash_js("dash_r_ts_cost", lo, hi, n, d, t0, t1, k, 1.0, params) == want
+        assert dr._dash_js("dash_r_ts_cost", lo, hi, n, d, t0, t1, 1, 0.0, params) is None
+        assert dr._dash_js("dash_r_ts_cost", lo, hi, n, d, t0, t1, dr._MAX_AXIS_TICKS + 2,
                                   0.0, params) is None
-        assert dr._dash_r_ts_cost(lo, hi, n, d, t0, t1, n + 99, 0.0, params) is None
+        assert dr._dash_js("dash_r_ts_cost", lo, hi, n, d, t0, t1, n + 99, 0.0, params) is None
 
     def test_the_candidates_stay_in_their_bounds(self):
         for lo, hi, n, unit in ((480.0, 720.0, 5, "m"), (100.2, 104.9, 3, "q"),
                                 (0.0, 2000.0, 10, "m"), (80.0, 81.5, 6, "h")):
             kcap = math.trunc(dr._DASH_TS_PARAMS[unit][1][0])
-            got = dr._dash_r_ts_candidates(unit, lo, hi, n, kcap)
+            got = dr._dash_js("dash_r_ts_candidates", unit, lo, hi, n, kcap)
             assert got
             kmax = min(dr._MAX_AXIS_TICKS + 1, n + kcap)
             for d, t0, k, fb in got:
@@ -391,18 +390,18 @@ class TestTheDateTicks:
                     assert t0 <= lo or t0 - lo < d
 
     def test_every_period_of_a_short_range(self):
-        assert dr._dash_r_ts_tiny(500.0, 503.0, 5, "m") == [500, 501, 502, 503]
-        assert dr._dash_r_ts_tiny(500.0, 502.0, 10, "m") == list(range(498, 505))
+        assert dr._dash_js("dash_r_ts_tiny", 500.0, 503.0, 5, "m") == [500, 501, 502, 503]
+        assert dr._dash_js("dash_r_ts_tiny", 500.0, 502.0, 10, "m") == list(range(498, 505))
         # a quarter axis asked for 4 to 6 ticks is extended to 4 - r more:
         # r = 1, so 3 more, two of them after the data.
-        assert dr._dash_r_ts_tiny(160.0, 161.0, 5, "q") == [159, 160, 161, 162, 163]
+        assert dr._dash_js("dash_r_ts_tiny", 160.0, 161.0, 5, "q") == [159, 160, 161, 162, 163]
 
     def test_the_whole_rule_is_what_it_was(self):
         """1,800 ranges through _dash_tsnatscale_ticks: the digest is the
         one the hand-written copies gave at cd5b4535, before dates.ticks
         (the calendar, yearly, daily and short-range branches all run)."""
         import hashlib
-        text = repr([dr._dash_tsnatscale_ticks(*c) for c in _tick_ranges()])
+        text = repr([dr._dash_js("dash_tsnatscale", *c) for c in _tick_ranges()])
         assert hashlib.sha256(text.encode()).hexdigest() == "8854dfd2235932029fa5b4b7226e9c82eb7e9f86e49090d5d6778088900f1063"
 
     @pytest.mark.skipif(not __import__("shutil").which("node"),
@@ -413,7 +412,7 @@ class TestTheDateTicks:
                                                     for c in cases]})
         for c, r in zip(cases, got["dash_tsnatscale"]):
             assert T.canon(T.decode(json.loads(r[0]))) == T.canon(
-                dr._dash_tsnatscale_ticks(*c)), c
+                dr._dash_js("dash_tsnatscale", *c)), c
 
 
 def _count_cases():

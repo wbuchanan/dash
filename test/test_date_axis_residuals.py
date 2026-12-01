@@ -806,9 +806,13 @@ _PLAIN_DIGESTS = {
         # markers dropped from the writer's script; the same proof, against
         # 7bc17f9d): ee61deee... -> e06304c7... and yaxis2 ece5f574... ->
         # 1437c9d4....
-        "e06304c747762a9ccfadbf12a4fcdb4ca4108d2a0a01c4eb79ca682ff4d0488d",
+        # ARCH-4 option B, the axis tick rule from the page's own with
+        # Stata's answers (a build-only hook in the page's natscale models)
+        # and dates.ticks retired (the same proof, against b7c6e0a9):
+        # e06304c7... -> 9db8fc9d... and yaxis2 1437c9d4... -> 0d7e582f....
+        "9db8fc9d5cd55cb4f41ee6fe535a35061a157726874d8f167dd6735d36077d94",
     ("saved", "yaxis2"):
-        "1437c9d41f7156e948b574526e8607ad97fff10b9e0960cbd60a9662de6dcd21",
+        "0d7e582fc4e18bfbe16bb05caac33872f83d655028cabc4581e4b70a45928f7d",
     ("served", "plain"):
         "85adaf761c753e411a344c0ecc490bfeb40e7e1752e4a93a848668f09d70c6e5",
     ("served", "yaxis2"):

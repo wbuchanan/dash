@@ -378,7 +378,7 @@ class TestPanelsShareOneScale:
         # as ylabels(#4); at #4 the model ticks yearly to 01jan2003, the
         # span twoway draws (c23 curmin 14610, curmax 15706).
         c23 = _probe("c23")["panels"][0]["x"]
-        t = dr._dash_tsnatscale_ticks(c23["min"], c23["max"], 4, "d")
+        t = dr._dash_js("dash_tsnatscale", c23["min"], c23["max"], 4, "d")
         assert t[0] == c23["curmin"]
         assert _close(days, (min(t[0], c23["min"]), max(t[-1], c23["max"])))
         assert _close(days, (c23["curmin"], c23["curmax"]))

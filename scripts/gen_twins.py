@@ -50,14 +50,6 @@ HELPERS = {"_dash_r_div": "div", "_dash_r_fdiv": "fdiv", "_dash_r_pmod": "pmod",
            "_dash_r_itext": "itext"}
 
 BLOCKS = {
-    "dates.ticks": {
-        "extern": {"_DASH_TS_PARAMS": "DASH_TS_PARAMS",
-                   "_DASH_TS_PER": "DASH_TS_PER", "_DASH_TS_SUB": "DASH_TS_SUB",
-                   "_DASH_TS_GRIDS": "DASH_TS_GRIDS",
-                   "_DASH_TS_YEARS": "DASH_TS_YEARS",
-                   "_MAX_AXIS_TICKS": "DASH_TS_MAXT"},
-        "calls": {"_dash_natscale_ticks": "dash_natscale"},
-        "prelude": True},
     "counts.percentile": {},
     "counts.cuts": {},
     "counts.minor": {"extern": {"_MAX_AXIS_TICKS": "DASH_TS_MAXT"}},

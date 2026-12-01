@@ -372,3 +372,43 @@ class TestTheFormatWriterInTheEngine:
         got = dr._dash_stata_date_texts(vals, fmt)
         assert got == [".", "True", "."] + want + ["text", "."]
         assert [dr._dash_stata_date_text(v, fmt) for v in vals] == got
+
+
+class TestStataAnswersDuringTheBuild:
+    """_dash_js_stata (ARCH-4 option B): while the build runs a rule that
+    ticks an axis, the page's natscale takes Stata's own answer for a range
+    the build holds, and asks Python about the others, as the tick funnel
+    did (WP-31 D15, WP-34 AX-3)."""
+
+    def test_a_row_of_the_table_is_stata_s_answer(self):
+        tab = [(1.0, 9.0, 5, "", (2.0, 4.0))]
+        assert dr._dash_js_stata(tab, "dash_natscale", 1.0, 9.0, 5) == [2.0, 4.0]
+        # a row for another count is not this range's answer
+        tab = [(1.0, 9.0, 4, "", (2.0, 4.0))]
+        assert dr._dash_js_stata(tab, "dash_natscale", 1.0, 9.0, 5) == \
+            dr._dash_natscale_ticks(1.0, 9.0, 5)
+
+    def test_a_range_no_row_holds_is_asked_and_the_rule_runs_again(
+            self, monkeypatch):
+        asked = []
+
+        def oracle(table, lo, hi, n, unit):
+            asked.append((lo, hi, n, unit))
+            return [3.0, 6.0] if (lo, hi) == (1.0, 7.0) else None
+        monkeypatch.setattr(dr, "_dash_stata_oracle_kept", oracle)
+        assert dr._dash_js_stata(None, "dash_natscale", 1.0, 7.0, 5) == [3.0, 6.0]
+        assert asked == [(1.0, 7.0, 5, "")]
+        # a date unit is asked in that unit, the range the rule reaches
+        asked.clear()
+        dr._dash_js_stata(None, "dash_tsnatscale", 500.0, 520.0, 5, "m")
+        assert asked == [(500.0, 520.0, 5, "m")]
+
+    def test_the_answers_hold_for_that_call_alone(self):
+        tab = [(1.0, 9.0, 5, "", (2.0, 4.0))]
+        dr._dash_js_stata(tab, "dash_natscale", 1.0, 9.0, 5)
+        assert dr._dash_js("dash_natscale", 1.0, 9.0, 5) == \
+            dr._dash_natscale_ticks(1.0, 9.0, 5)
+
+    def test_no_page_block_defines_the_hook(self):
+        for text in dr._dash_js_blocks(dr).values():
+            assert "function dashjs_stata" not in text

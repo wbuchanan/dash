@@ -553,7 +553,12 @@ _SAVED_DIGEST = (
     # retired (their generated markers dropped from the writer's script);
     # script text only: the five script constants of 7bc17f9d spliced into
     # the new tree give 1519083; the same under both Pythons.
-    "f54d9d3bc442650498a32a1abb4fbee4f11d9388a7678ec3d049635d8225368e")
+    # old -> new: f54d9d3 -> 63274dc: ARCH-4 option B, the axis tick rule from the page's
+    # dash_axis_ticks with Stata's answers through a build-only hook in
+    # the page's two natscale models, and dates.ticks retired; script text
+    # only: the three script constants of b7c6e0a9 spliced into the new
+    # tree give f54d9d3; the same under both Pythons.
+    "63274dcce4b5ab7b4537814d58759cc4731934e5ffb5db9d2c7b7f351cdbafc5")
 
 
 # ===========================================================================
