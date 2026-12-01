@@ -821,8 +821,10 @@ _PLAIN_DIGESTS = {
         # b7aa9640....  The percentile's split and dot's binary search,
         # against fe14573c: b7aa9640... -> da335530....  The composite
         # export reads a multi filter's label as its text, against
-        # 9f8d3507: da335530... -> a8966cec....
-        "a8966cec73fbc17f2816d29716faac9a210aebdc2e52341fc5e1ed3bf85d4e9b",
+        # 9f8d3507: da335530... -> a8966cec....  ARCH-4 task 5a, the page's
+        # dash_axis_place joins through dash_axis_join, against 6b74433c:
+        # a8966cec... -> 25109b3a....
+        "25109b3a4cd5a09c1d1182ca00879fda8f0bf413dff8db7aad6a79ed3e5430bc",
     ("saved", "yaxis2"):
         # ARCH-4 option B batch 1, the same proof against fbae9031:
         # 0d7e582f... -> 33ca4736....  Batch 3c, the same proof against
@@ -830,8 +832,9 @@ _PLAIN_DIGESTS = {
         # 6ba2a5d4... -> 83b6fc24....  The percentile's split and dot's
         # binary search, against fe14573c: 83b6fc24... -> 8f05654d....
         # The composite export's multi filter label, against 9f8d3507:
-        # 8f05654d... -> 733c6cb5....
-        "733c6cb5da402ca84c107c720fb6814e4548851be135f9687595c9f225e27e9f",
+        # 8f05654d... -> 733c6cb5....  ARCH-4 task 5a's dash_axis_join,
+        # against 6b74433c: 733c6cb5... -> a8fa01aa....
+        "a8fa01aa761d2b617fd08027c75d41915dd0393a4fb079993250bb0db506a849",
     ("served", "plain"):
         "85adaf761c753e411a344c0ecc490bfeb40e7e1752e4a93a848668f09d70c6e5",
     ("served", "yaxis2"):

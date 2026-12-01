@@ -93,11 +93,11 @@ class TestTheRegistryIsComplete:
     def test_the_counts(self):
         """The registry's size, so a pair cannot leave it unseen."""
         hows = [e["how"] for e in T.PAIRS.values()]
-        assert len(hows) == 172
+        assert len(hows) == 176
         assert {h: hows.count(h) for h in set(hows)} == {
-            "same": 93, "values": 6, "near": 8, "hand": 65}
+            "same": 94, "values": 6, "near": 8, "hand": 68}
         routes = [e.get("route") for e in T.PAIRS.values()]
-        assert routes.count("engine") == 172
+        assert routes.count("engine") == 176
 
     def test_the_pairs_still_written_twice_by_hand(self):
         """ARCH-4's measure: it goes down as families get one definition."""

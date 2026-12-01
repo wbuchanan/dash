@@ -519,6 +519,51 @@ class TestTheHelpers:
             assert dr._dash_layer_extent(fig.renderers, "y_range_name",
                                          "default", kind) == want
 
+    def test_layer_extent_is_the_pages_dash_axis_extent(self):
+        # ARCH-4 option B: the reader is the page's own dash_axis_extent
+        # over the layers _dash_axis_layers lists, handed by
+        # _dash_axis_columns only the columns they name, as numbers (numeric
+        # text read as Python reads it), led by the source's row count; a
+        # view's rows (an index or a boolean filter); an explicit base()
+        # alone under "base"; a histogram's span columns alone under "hull"
+        # (the page's dash_axis_hull).
+        from bokeh.models import (BooleanFilter, CDSView, ColumnDataSource,
+                                  IndexFilter)
+        from bokeh.plotting import figure
+        fig = figure()
+        src = ColumnDataSource({"id": [1, 2, 3, 4],
+                                "x": [1.0, 2.0, 3.0, 4.0],
+                                "y": ["5", "-2", None, "40"],
+                                "b": [0.5, 0.5, 0.5, 0.5]})
+        r = fig.vbar(x="x", top="y", bottom="b", width=1, source=src,
+                     view=CDSView(filter=IndexFilter([0, 1, 2])))
+        r._dash_base = ("bottom",)
+        index, models = {}, []
+        layers = dr._dash_axis_layers(fig.renderers, "y", "default", None,
+                                      index, models, static=False)[0]
+        cols = dr._dash_axis_columns(models, layers, ())
+        assert list(cols[0]["data"]) == ["\x00n", "y", "b"]
+        assert cols[0]["data"]["\x00n"] == {"length": 4}
+        assert list(cols[1]["indices"]) == [0.0, 1.0, 2.0]
+        ext = lambda *a, **k: dr._dash_layer_extent(  # noqa: E731
+            fig.renderers, "y_range_name", "default", *a, **k)
+        assert ext() == (-2.0, 5.0)
+        assert ext("log") == (5.0, 5.0)
+        assert ext(role="base") == (0.5, 0.5)
+        assert ext(role="hull") is None
+        assert dr._dash_js("dash_axis_extent", {"kind": None,
+                                                "layers": layers},
+                           cols, False) == [-2.0, 5.0]
+        r.view = CDSView(filter=BooleanFilter([False, True, True, True]))
+        assert ext() == (-2.0, 40.0)
+        r.view = CDSView(filter=BooleanFilter([False, False, True, False]))
+        assert ext() is None
+        r._dash_tick_fields = {"y": ("y",)}
+        r._dash_span_fields = {"y": ("b", "x")}
+        r.view = CDSView()
+        assert ext(role="hull") == (0.5, 4.0)
+        assert ext("log", role="hull") == (0.5, 4.0)
+
     def test_a_typed_layer_stays_off_a_date_axis(self):
         """Flipped (WP-30 P1.23a): a literal layer on a date axis is placed
         in date units, so it counts in the axis's hull like any other; the

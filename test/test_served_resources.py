@@ -601,7 +601,9 @@ _SAVED_DIGEST = (
     # Python's (dash_cvar_pyg); the same proof against d1dbf5d1.
     # cbf52c6 -> cb704cb: the composite export reads a multi filter's label
     # as its text; the same proof against 9f8d3507.
-    "cb704cb73866bed95a2d19c94142166ecb94ac799026aca524d0ecd5e0347623")
+    # cb704cb -> 395bd27: ARCH-4 task 5a, the page's dash_axis_place joins
+    # through dash_axis_join; the same proof against 6b74433c.
+    "395bd273a7ddd72e496da92d3568df5d454e31261a24ec95a4514d597ed112a9")
 
 
 # ===========================================================================

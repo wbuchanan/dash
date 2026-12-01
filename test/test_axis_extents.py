@@ -586,6 +586,42 @@ class TestTheHelpers:
         assert [rng.start, rng.end] == dr._dash_js(
             "dash_axis_pad", ms(at), ms(at), kind, False, [0.0, 0.0])
 
+    def test_entry_ticks_of_a_log_axis_of_dates_are_the_pages(self):
+        # ARCH-4 option B: a log axis of dates is ticked on their calendar
+        # in Stata units, less the ticks at or below 0 -- the page's own
+        # dash_axis_ticks_of, its tkind leading.
+        e = {"kind": "log", "tkind": "su:td"}
+        got = dr._dash_entry_count_ticks(e, -40.0, 900.0, 5)
+        assert got == dr._dash_js("dash_axis_ticks_of", e, -40.0, 900.0, 5,
+                                  None)
+        assert got and min(got) > 0
+        assert dr._dash_entry_count_ticks(e, -40.0, -1.0, 5) is None
+
+    def test_a_count_rule_joins_the_listed_values(self):
+        # ARCH-4 option B: "#5 50 'fifty'" draws the #N ticks and the
+        # listed values, each once and in order -- the page's own
+        # dash_axis_join; no tick and no value leaves what the axis held.
+        join = lambda extra, t, cur=None: dr._dash_js(  # noqa: E731
+            "dash_axis_join", {"extra": extra}, t, cur)
+        assert join([50.0, 10.0], [10.0, 20.0, 30.0]) == [10.0, 20.0, 30.0,
+                                                           50.0]
+        assert join([5.0], None) == [5.0]
+        assert join([], None, [1.0]) == [1.0]
+        assert join([], [2.0, 4.0]) == [2.0, 4.0]
+        from bokeh.models import BasicTicker
+        from bokeh.plotting import figure
+        fig = figure()
+        ax = fig.yaxis[0]
+        ax.ticker = BasicTicker(desired_num_ticks=5,
+                                tags=[dr._DASH_COUNT_TAG + "5"])
+        ax._dash_extra_ticks = [50.0]
+        ax._dash_extra_norescale = True
+        e = {"ax": ax, "t": ax.ticker, "base": ax.ticker, "every": None,
+             "kind": None}
+        dr._dash_place_count_ticks(e, 12.0, 41.0)
+        assert list(ax.ticker.ticks) == [10.0, 20.0, 30.0, 40.0, 50.0]
+        assert ax._dash_hull_count_ticks == [10.0, 20.0, 30.0, 40.0]
+
     def test_range_reversed(self):
         from bokeh.models import DataRange1d, Range1d
         assert dr._dash_range_reversed(Range1d(start=5, end=1)) is True

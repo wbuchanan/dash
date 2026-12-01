@@ -52529,7 +52529,14 @@ function dash_axis_every(a, lo, hi, tickers, tick_range) {
 }
 function dash_axis_place(a, lo, hi, cur) {
     if (a.mode !== "count" || a.hold) return cur;
-    let t = dash_axis_ticks_of(a, lo, hi, a.n, a.stata);
+    return dash_axis_join(a, dash_axis_ticks_of(a, lo, hi, a.n, a.stata), cur);
+}
+// US-14.4 (B1, WP-28 S14): an axis's #N ticks t joined with the values its
+// list names (a.extra), each once, in order; under add's norescale (a.xnr,
+// WP-30 P1.18b) the list keeps t as dash_base, which the hull reads; cur
+// when nothing is placed.  _dash_place_count_ticks calls it with the ticks
+// the build placed (an axis past Stata's dates holds its own).
+function dash_axis_join(a, t, cur) {
     if (a.extra.length) {
         const b = t || [];
         t = Array.from(new Set(b.concat(a.extra))).sort((x, y) => x - y);
@@ -57260,143 +57267,85 @@ def _dash_layer_extent(renderers, range_attr, name, kind=None, role="data"):
     midpoints, not the bar edges, are the tick input; its
     ``_dash_span_fields`` columns (the scale's span) are read alone with
     *role* ``"hull"``, which reads nothing else.
+
+    ARCH-4 option B: the rule is the page's own ``dash_axis_extent`` (the
+    ``"base"`` role its base reading) over the layers
+    :func:`_dash_axis_layers` lists for the axis -- a rows hull read
+    through its source, never as the ends a page with no filter carries --
+    and, for ``"hull"``, the page's ``dash_axis_hull`` over the span
+    columns and the rows hulls' bars alone.  Python hands it the columns
+    those name, as numbers (:func:`_dash_axis_columns`).
     """
-    fields = _DASH_Y_COORDS if range_attr == "y_range_name" else _DASH_X_COORDS
-    lo = hi = None
-    for r in renderers or ():
-        g = getattr(r, "glyph", None)
-        src = getattr(r, "data_source", None)
-        if g is None or src is None or _dash_is_swatch(r):
-            continue
-        # WP-44 AX-19: each variable over the layer's own rows, a row its
-        # partner misses included (a dot layer's too).
-        if role == "data" and getattr(r, range_attr, "default") == name:
-            col = _dash_rows_hull_values(r, range_attr[0], kind)
-            if col.size:
-                a, b = float(col.min()), float(col.max())
-                lo = a if lo is None else min(lo, a)
-                hi = b if hi is None else max(hi, b)
-        # D80 batch 2: a bar's half bar each side of every row of its rows
-        # hull, a row whose y is missing included (the hull only).
-        if role == "hull" and getattr(r, range_attr, "default") == name:
-            for v in _dash_rows_hull_bar_ends(r, range_attr[0], kind):
-                lo = v if lo is None else min(lo, v)
-                hi = v if hi is None else max(hi, v)
-        # WP-31 B5b: dot's rows are drawn from the scale, not part of it.
-        if "dash_dots" in (getattr(r, "tags", None) or ()):
-            continue
-        if getattr(r, range_attr, "default") != name:
-            continue
-        based = tuple(getattr(r, "_dash_base", None) or ())
-        data = src.data
-        first = next(iter(data), None)
-        n = len(data[first]) if first else 0
-        tick = (getattr(r, "_dash_tick_fields", None) or {}).get(
-            range_attr[0])
-        if role == "hull":
-            tick = (getattr(r, "_dash_span_fields", None) or {}).get(
-                range_attr[0])
-            if not tick:
-                continue
-        if role == "base":
-            # WP-31 B5a: a base() that is no glyph property (dot's), read
-            # as an explicit bar base() is, on a layer with rows.
-            inc = (getattr(r, "_dash_axis_include", None) or {}).get(
-                range_attr[0])
-            if isinstance(inc, (int, float)) and not isinstance(inc, bool) \
-                    and math.isfinite(float(inc)) and n \
-                    and (kind != "log" or float(inc) > 0):
-                lo = float(inc) if lo is None else min(lo, float(inc))
-                hi = float(inc) if hi is None else max(hi, float(inc))
-            if not based:
-                continue
-            skip = ()
+    letter = range_attr[0]
+    index, models = {}, []
+    layers, _bars, _ab, _dots, _x, hbars = _dash_axis_layers(
+        renderers, letter, name, kind, index, models, static=False)
+    kind = kind if isinstance(kind, str) else None
+    if role == "hull":
+        layers = [dict(L, fields=[], consts=[], bfields=[], bconsts=[])
+                  for L in layers if L["hfields"]]
+        if not layers and not hbars:
+            return None
+        got = _dash_js("dash_axis_hull", {
+            "kind": kind, "explicit": [], "mode": "none", "xnr": False,
+            "held": [], "layers": layers, "bars": hbars}, [], None, None,
+            _dash_axis_columns(models, layers, hbars), [])
+    else:
+        base = role == "base"
+        f, c = ("bfields", "bconsts") if base else ("fields", "consts")
+        if not any(L[f] or L[c] for L in layers):
+            return None
+        got = _dash_js("dash_axis_extent", {"kind": kind, "layers": layers},
+                       _dash_axis_columns(models, layers, ()), base)
+    return None if got is None else (float(got[0]), float(got[1]))
+
+
+def _dash_axis_columns(models, layers, bars):
+    """*models* (the sources and view filters :func:`_dash_axis_layers`
+    lists) as the page's axis functions read them, with only the columns
+    *layers* and *bars* name: a source's ``data``, each column as numbers
+    (:func:`_dash_float_values`, numeric text read as Python reads it),
+    led by its row count where the page reads one (the length of a
+    source's first column); an IndexFilter's ``indices``; a
+    BooleanFilter's ``booleans`` as 1 and 0.  A model nothing names is an
+    empty object."""
+    need = {}
+    for L in layers:
+        for k in ("fields", "bfields", "hfields"):
+            for fld in L.get(k) or ():
+                need.setdefault(int(L["src"]), []).append(fld)
+    for B in bars:
+        for k in ("cf", "wf"):
+            if k in B:
+                need.setdefault(int(B["src"]), []).append(B[k])
+    filts = {int(x["filt"]): x["fk"] for x in list(layers) + list(bars)
+             if x.get("fk")}
+    out = []
+    for i, m in enumerate(models):
+        if i in need or any(int(x["src"]) == i
+                            for x in list(layers) + list(bars)):
+            data = m.data
+            first = next(iter(data), None)
+            # the page reads a source's rows as its first column's length
+            cols = {"\x00n": {"length": len(data[first])
+                               if first is not None else 0}}
+            for fld in need.get(i, ()):
+                if fld in data and fld not in cols:
+                    cols[fld] = np.asarray(_dash_float_values(
+                        data[fld], coerce=True), dtype=float)
+            out.append({"data": cols})
+        elif filts.get(i) == "idx":
+            idx = _dash_prop(m, "indices")
+            out.append({"indices": None if idx is None else
+                        np.asarray(list(idx), dtype=float)})
+        elif filts.get(i) == "bool":
+            b = _dash_prop(m, "booleans")
+            out.append({"booleans": None if b is None else
+                        np.asarray(list(b), dtype=bool).astype(float)})
         else:
-            skip = _dash_auto_base_props(r, range_attr[0]) + based
-        filt = getattr(getattr(r, "view", None), "filter", None)
-        rows = None
-        if filt is not None:
-            idx = _dash_prop(filt, "indices")
-            if idx is None:
-                bools = _dash_prop(filt, "booleans")
-                if bools is not None:
-                    rows = np.flatnonzero(
-                        np.asarray(list(bools)[:n], dtype=bool))
-            else:
-                rows = np.asarray(list(idx), dtype=np.int64)
-                rows = rows[(rows >= 0) & (rows < n)]
-        props = g.properties()
-        # WP-34 AX-4: the tick (or span) columns in place of the glyph's.
-        reads = (fields if role == "base" or not tick
-                 else tuple((None, str(t)) for t in tick))
-        for attr in reads:
-            if isinstance(attr, tuple):
-                v = attr[1]
-            else:
-                if attr not in props or attr in skip:
-                    continue
-                if role == "base" and attr not in based:
-                    continue
-                v = getattr(g, attr)
-            field = (v if isinstance(v, str)
-                     else v.get("field") if isinstance(v, dict)
-                     else getattr(v, "field", None))
-            if field:
-                if field not in data:
-                    continue
-                col = _dash_float_values(data[field], coerce=True)
-                if rows is not None:
-                    col = col[rows[rows < len(col)]]
-                _u = _dash_spec_units(v)
-                if _u:
-                    # Drawn through dash's date transform (WP-30 P1.23a).
-                    col = _dash_date_units(col, _u)
-            else:
-                const = (v if isinstance(v, (int, float))
-                         and not isinstance(v, bool)
-                         else v.get("value") if isinstance(v, dict)
-                         else getattr(v, "value", None))
-                if not isinstance(const, (int, float)) \
-                        or isinstance(const, bool) or not n:
-                    continue
-                col = np.asarray([float(const)])
-            col = col[np.isfinite(col)]
-            if kind == "log":
-                col = col[col > 0]
-            if not col.size:
-                continue
-            a, b = float(col.min()), float(col.max())
-            lo = a if lo is None else min(lo, a)
-            hi = b if hi is None else max(hi, b)
-        if role == "hull":
-            continue
-        # WP-32: what the layer evaluates, drawn or not.
-        if role != "base":
-            ev = [v for v in _dash_eval_values(r, range_attr[0])
-                  if kind != "log" or v > 0]
-            if ev:
-                lo = min(ev) if lo is None else min(lo, min(ev))
-                hi = max(ev) if hi is None else max(hi, max(ev))
-        # WP-31 C2: the columns a glyph draws between without naming them
-        # as a coordinate -- an mwidth rbar's y1 and y2, its Rect naming
-        # the centre -- in the variable's own units, through the view.
-        extra = () if role == "base" else (
-            (getattr(r, "_dash_hull_fields", None) or {}).get(
-                range_attr[0], ()))
-        for field in extra:
-            if field not in data:
-                continue
-            col = _dash_float_values(data[field], coerce=True)
-            if rows is not None:
-                col = col[rows[rows < len(col)]]
-            col = col[np.isfinite(col)]
-            if kind == "log":
-                col = col[col > 0]
-            if col.size:
-                a, b = float(col.min()), float(col.max())
-                lo = a if lo is None else min(lo, a)
-                hi = b if hi is None else max(hi, b)
-    return None if lo is None else (lo, hi)
+            out.append({})
+    return out
+
 
 
 def _dash_tag_hull_roles(renderers, ptype, options):
@@ -57823,6 +57772,239 @@ def _dash_panel_visibility(figures, facet_map):
                 f.visible = vis
 
 
+def _dash_axis_layers(renderers, letter, name, kind, index, models,
+                      static=True):
+    """What the layers of *renderers* on axis *letter* of range *name*
+    put on that axis, as the axis plan holds it (WP-30 P1.3a; the page's
+    ``dash_axis_extent`` and ``dash_axis_hull`` read it):
+    ``(layers, bars, autobase, dots, explicit, hbars)`` -- each layer's
+    source, view filter, coordinate fields, numbers, base() fields and
+    numbers, date units and span fields; each bar's centre and size; the
+    default bases; the dot layers (:func:`_dash_dots_plan`); the values a
+    *static* rows hull's bars put in the hull (*static* False: such a rows
+    hull is read through its source as any other); and the bars of the rows
+    hulls, also among *bars*.  Models are added to *models* through
+    *index* (``{id(model): position}``), once each.  Numbers, letters,
+    kinds and column names only."""
+    from bokeh.models import BooleanFilter, IndexFilter
+    range_attr = letter + "_range_name"
+    fields = (_DASH_Y_COORDS if letter == "y"
+              else _DASH_X_COORDS)
+    layers, bars, autobase, dots = [], [], [], []
+    explicit, hbars = [], []
+    for r in renderers or ():
+        g = getattr(r, "glyph", None)
+        src = getattr(r, "data_source", None)
+        if g is None or src is None or _dash_is_swatch(r):
+            continue
+        # WP-44 AX-19: each variable over the layer's own
+        # rows, through the layer's view (a dot layer's too).
+        _rh = getattr(r, "_dash_rows_hull", None)
+        if isinstance(_rh, dict) and _rh.get(letter) \
+                and getattr(r, range_attr, "default") == name \
+                and static and _rh.get("static"):
+            # No filter: the rows never move; the ends.
+            _hv = _dash_rows_hull_values(r, letter)
+            _ri = index.get(id(src))
+            if _ri is None:
+                _ri = index[id(src)] = len(models)
+                models.append(src)
+            if _hv.size:
+                layers.append({"src": _ri, "filt": -1, "fk": "",
+                               "fields": [],
+                               "consts": [float(_hv.min()),
+                                          float(_hv.max())],
+                               "bfields": [], "bconsts": [],
+                               "units": [], "hfields": []})
+            # D80 batch 2: a bar's half bar, the hull only.
+            explicit += _dash_rows_hull_bar_ends(r, letter, kind)
+        elif isinstance(_rh, dict) and _rh.get(letter) \
+                and getattr(r, range_attr, "default") == name \
+                and _rh.get("source") is not None:
+            _hs = _rh["source"]
+            hi_ = index.get(id(_hs))
+            if hi_ is None:
+                hi_ = index[id(_hs)] = len(models)
+                models.append(_hs)
+            _hf = getattr(_rh.get("view"), "filter", None)
+            _hk = ("idx" if isinstance(_hf, IndexFilter) else
+                   "bool" if isinstance(_hf, BooleanFilter)
+                   else "")
+            _hfi = -1
+            if _hk:
+                _hfi = index.get(id(_hf))
+                if _hfi is None:
+                    _hfi = index[id(_hf)] = len(models)
+                    models.append(_hf)
+            _hfl = [str(v) for v in _rh[letter]
+                    if v in _hs.data]
+            _hu = [[v, _dash_rows_hull_units(_rh, v)]
+                   for v in _hfl
+                   if _dash_rows_hull_units(_rh, v)]
+            if _hfl:
+                layers.append({"src": hi_, "filt": _hfi,
+                               "fk": _hk, "fields": _hfl,
+                               "consts": [], "bfields": [],
+                               "bconsts": [], "units": _hu,
+                               "hfields": []})
+            # D80 batch 2: a bar's half bar each side of every
+            # row the rows' view keeps (dash_axis_hull's bars).
+            _half = (_rh.get("half") or {}).get(letter)
+            for _hb in (_hfl if _half else ()):
+                _bb = {"src": hi_, "filt": _hfi, "fk": _hk,
+                       "cf": _hb}
+                if _half[1] is None:
+                    _bb["wv"] = 2.0 * float(_half[0])
+                    if _dash_rows_hull_units(_rh, _hb):
+                        _bb["cunits"] = _dash_rows_hull_units(
+                            _rh, _hb)
+                else:
+                    # A period axis: each row's period, its
+                    # ends placed by dash_axis_period_ends.
+                    _bb.update(wv=0.0, pk=str(_half[1]),
+                               pd=float(_half[0]))
+                bars.append(_bb)
+                hbars.append(_bb)
+        # WP-31 B5b: dot's rows are drawn from the scale;
+        # WP-31 B5c: the page rebuilds them over it.
+        if "dash_dots" in (getattr(r, "tags", None) or ()):
+            _d = _dash_dots_plan(r, letter, name, index, models)
+            if _d is not None:
+                dots.append(_d)
+            continue
+        if getattr(r, range_attr, "default") != name:
+            continue
+        filt = getattr(getattr(r, "view", None), "filter", None)
+        fk_ = ("idx" if isinstance(filt, IndexFilter) else
+               "bool" if isinstance(filt, BooleanFilter) else "")
+        si = index.get(id(src))
+        if si is None:
+            si = index[id(src)] = len(models)
+            models.append(src)
+        fi = -1
+        if fk_:
+            fi = index.get(id(filt))
+            if fi is None:
+                fi = index[id(filt)] = len(models)
+                models.append(filt)
+        gname = type(g).__name__
+        # A bar recast() reached through its flags: no half
+        # bar on its scale (D80 batch 8, _dash_axis_hull).
+        if gname == ("VBar" if letter == "x" else "HBar") \
+                and not getattr(r, "_dash_bar_nohalf", False):
+            bar = {"src": si, "filt": fi, "fk": fk_}
+            for key, prop in (("c", "x" if letter == "x"
+                               else "y"),
+                              ("w", "width" if letter == "x"
+                               else "height")):
+                v = getattr(g, prop)
+                fld = (v if isinstance(v, str)
+                       else v.get("field") if isinstance(v, dict)
+                       else getattr(v, "field", None))
+                if fld:
+                    bar[key + "f"] = str(fld)
+                    if key == "c":
+                        # WP-30 P1.23a: a centre drawn through
+                        # dash's date transform.
+                        bar["cunits"] = _dash_spec_units(v)
+                else:
+                    c = (v if isinstance(v, (int, float))
+                         and not isinstance(v, bool)
+                         else v.get("value") if isinstance(v,
+                                                           dict)
+                         else getattr(v, "value", None))
+                    if isinstance(c, (int, float)) \
+                            and not isinstance(c, bool) \
+                            and math.isfinite(float(c)):
+                        bar[key + "v"] = float(c)
+            if ("cf" in bar or "cv" in bar) \
+                    and ("wf" in bar or "wv" in bar):
+                bars.append(bar)
+        based = tuple(getattr(r, "_dash_base", None) or ())
+        skip = _dash_auto_base_props(r, letter)
+        if skip:
+            # The default base's column, filled after the
+            # finish (dash_fill_auto_bases; WP-30 P1.17b).
+            v = getattr(g, skip[0])
+            fld = (v if isinstance(v, str)
+                   else v.get("field") if isinstance(v, dict)
+                   else getattr(v, "field", None))
+            if fld and fld in src.data:
+                autobase.append({
+                    "src": si, "field": str(fld),
+                    "zero": _dash_base_spec(r)["zero"]})
+        props = g.properties()
+        lf, lc, bf, bc, units, hf = [], [], [], [], [], []
+        # WP-34 AX-4: a histogram's tick input is its
+        # midpoint column, its span columns join the hull
+        # only (hfields, dash_axis_hull).
+        _tick = (getattr(r, "_dash_tick_fields", None)
+                 or {}).get(letter)
+        if _tick:
+            lf += [str(t) for t in _tick if t in src.data]
+            hf += [str(t) for t in (getattr(
+                r, "_dash_span_fields", None) or {}).get(
+                    letter, ()) if t in src.data]
+        for attr in fields:
+            if attr not in props or attr in skip:
+                continue
+            if _tick and attr not in based:
+                continue
+            v = getattr(g, attr)
+            fld = (v if isinstance(v, str)
+                   else v.get("field") if isinstance(v, dict)
+                   else getattr(v, "field", None))
+            if fld:
+                if fld in src.data:
+                    (bf if attr in based else lf).append(str(fld))
+                    _u = _dash_spec_units(v)
+                    if _u:
+                        # [field, kind] pairs, never an object
+                        # keyed by a name (WP-30 P1.23a).
+                        units.append([str(fld), _u])
+                continue
+            c = (v if isinstance(v, (int, float))
+                 and not isinstance(v, bool)
+                 else v.get("value") if isinstance(v, dict)
+                 else getattr(v, "value", None))
+            if isinstance(c, (int, float)) \
+                    and not isinstance(c, bool) \
+                    and math.isfinite(float(c)):
+                (bc if attr in based else lc).append(float(c))
+        # WP-31 C2: an mwidth rbar's y1 and y2 (Rect: centre).
+        for fld in (getattr(r, "_dash_hull_fields", None)
+                    or {}).get(letter, ()):
+            if fld in src.data and str(fld) not in lf:
+                lf.append(str(fld))
+        # WP-31 B5a: dot's base(), a base the page reads as
+        # bar's explicit base (bconsts).
+        _inc = (getattr(r, "_dash_axis_include", None)
+                or {}).get(letter)
+        if isinstance(_inc, (int, float)) \
+                and not isinstance(_inc, bool) \
+                and math.isfinite(float(_inc)):
+            bc.append(float(_inc))
+        if lf or lc or bf or bc or hf:
+            layers.append({"src": si, "filt": fi, "fk": fk_,
+                           "fields": lf, "consts": lc,
+                           "bfields": bf, "bconsts": bc,
+                           "units": units, "hfields": hf})
+        # WP-32: what the layer evaluates, drawn or not, on a
+        # source of its own the page's refit writes.
+        _ev = getattr(r, "_dash_eval_extent", None)
+        if isinstance(_ev, dict) and _ev.get("letter") == letter:
+            _es = _ev["source"]
+            ei = index.get(id(_es))
+            if ei is None:
+                ei = index[id(_es)] = len(models)
+                models.append(_es)
+            layers.append({"src": ei, "filt": -1, "fk": "",
+                           "fields": ["v"], "consts": [],
+                           "bfields": [], "bconsts": [],
+                           "units": [], "hfields": []})
+    return layers, bars, autobase, dots, explicit, hbars
+
+
 def _dash_axis_plan(figures, facet_map, zoom=True):
     """``(plan_json, models)``: the data the saved page's re-finish and both
     modes' zoom code read (WP-30 P1.3a, TR-21.10).
@@ -57844,8 +58026,7 @@ def _dash_axis_plan(figures, facet_map, zoom=True):
     is attached to ``start`` and ``end`` of every planned Range1d of a
     counted axis, so a zoom or pan re-ticks it by natscale, and of every
     range a reference line spans, so its ends follow (WP-31 D12)."""
-    from bokeh.models import (BooleanFilter, CustomJS, CustomJSTicker,
-                              FixedTicker, IndexFilter, Range1d)
+    from bokeh.models import CustomJS, CustomJSTicker, FixedTicker, Range1d
     from bokeh.models.axes import ContinuousAxis  # noqa: F401  # kept: a lint pass removes no import (S60 baseline)
     figs = dict(figures or {})
     models, index = [], {}
@@ -57902,7 +58083,6 @@ def _dash_axis_plan(figures, facet_map, zoom=True):
                 ax, letter, name, kind = (e["ax"], e["letter"],
                                           e.get("name", "default"),
                                           e.get("kind"))
-                range_attr = letter + "_range_name"
                 rng = (getattr(f, letter + "_range") if name == "default"
                        else getattr(f, "extra_%s_ranges" % letter).get(name))
                 t = ax.ticker
@@ -57939,218 +58119,9 @@ def _dash_axis_plan(figures, facet_map, zoom=True):
                     if ti is None:
                         ti = index[id(base)] = len(models)
                         models.append(base)
-                fields = (_DASH_Y_COORDS if letter == "y"
-                          else _DASH_X_COORDS)
-                layers, bars, autobase, dots = [], [], [], []
-                for r in f.renderers:
-                    g = getattr(r, "glyph", None)
-                    src = getattr(r, "data_source", None)
-                    if g is None or src is None or _dash_is_swatch(r):
-                        continue
-                    # WP-44 AX-19: each variable over the layer's own
-                    # rows, through the layer's view (a dot layer's too).
-                    _rh = getattr(r, "_dash_rows_hull", None)
-                    if isinstance(_rh, dict) and _rh.get(letter) \
-                            and getattr(r, range_attr, "default") == name \
-                            and _rh.get("static"):
-                        # No filter: the rows never move; the ends.
-                        _hv = _dash_rows_hull_values(r, letter)
-                        _ri = index.get(id(src))
-                        if _ri is None:
-                            _ri = index[id(src)] = len(models)
-                            models.append(src)
-                        if _hv.size:
-                            layers.append({"src": _ri, "filt": -1, "fk": "",
-                                           "fields": [],
-                                           "consts": [float(_hv.min()),
-                                                      float(_hv.max())],
-                                           "bfields": [], "bconsts": [],
-                                           "units": [], "hfields": []})
-                        # D80 batch 2: a bar's half bar, the hull only.
-                        explicit += _dash_rows_hull_bar_ends(r, letter, kind)
-                    elif isinstance(_rh, dict) and _rh.get(letter) \
-                            and getattr(r, range_attr, "default") == name \
-                            and _rh.get("source") is not None:
-                        _hs = _rh["source"]
-                        hi_ = index.get(id(_hs))
-                        if hi_ is None:
-                            hi_ = index[id(_hs)] = len(models)
-                            models.append(_hs)
-                        _hf = getattr(_rh.get("view"), "filter", None)
-                        _hk = ("idx" if isinstance(_hf, IndexFilter) else
-                               "bool" if isinstance(_hf, BooleanFilter)
-                               else "")
-                        _hfi = -1
-                        if _hk:
-                            _hfi = index.get(id(_hf))
-                            if _hfi is None:
-                                _hfi = index[id(_hf)] = len(models)
-                                models.append(_hf)
-                        _hfl = [str(v) for v in _rh[letter]
-                                if v in _hs.data]
-                        _hu = [[v, _dash_rows_hull_units(_rh, v)]
-                               for v in _hfl
-                               if _dash_rows_hull_units(_rh, v)]
-                        if _hfl:
-                            layers.append({"src": hi_, "filt": _hfi,
-                                           "fk": _hk, "fields": _hfl,
-                                           "consts": [], "bfields": [],
-                                           "bconsts": [], "units": _hu,
-                                           "hfields": []})
-                        # D80 batch 2: a bar's half bar each side of every
-                        # row the rows' view keeps (dash_axis_hull's bars).
-                        _half = (_rh.get("half") or {}).get(letter)
-                        for _hb in (_hfl if _half else ()):
-                            _bb = {"src": hi_, "filt": _hfi, "fk": _hk,
-                                   "cf": _hb}
-                            if _half[1] is None:
-                                _bb["wv"] = 2.0 * float(_half[0])
-                                if _dash_rows_hull_units(_rh, _hb):
-                                    _bb["cunits"] = _dash_rows_hull_units(
-                                        _rh, _hb)
-                            else:
-                                # A period axis: each row's period, its
-                                # ends placed by dash_axis_period_ends.
-                                _bb.update(wv=0.0, pk=str(_half[1]),
-                                           pd=float(_half[0]))
-                            bars.append(_bb)
-                    # WP-31 B5b: dot's rows are drawn from the scale;
-                    # WP-31 B5c: the page rebuilds them over it.
-                    if "dash_dots" in (getattr(r, "tags", None) or ()):
-                        _d = _dash_dots_plan(r, letter, name, index, models)
-                        if _d is not None:
-                            dots.append(_d)
-                        continue
-                    if getattr(r, range_attr, "default") != name:
-                        continue
-                    filt = getattr(getattr(r, "view", None), "filter", None)
-                    fk_ = ("idx" if isinstance(filt, IndexFilter) else
-                           "bool" if isinstance(filt, BooleanFilter) else "")
-                    si = index.get(id(src))
-                    if si is None:
-                        si = index[id(src)] = len(models)
-                        models.append(src)
-                    fi = -1
-                    if fk_:
-                        fi = index.get(id(filt))
-                        if fi is None:
-                            fi = index[id(filt)] = len(models)
-                            models.append(filt)
-                    gname = type(g).__name__
-                    # A bar recast() reached through its flags: no half
-                    # bar on its scale (D80 batch 8, _dash_axis_hull).
-                    if gname == ("VBar" if letter == "x" else "HBar") \
-                            and not getattr(r, "_dash_bar_nohalf", False):
-                        bar = {"src": si, "filt": fi, "fk": fk_}
-                        for key, prop in (("c", "x" if letter == "x"
-                                           else "y"),
-                                          ("w", "width" if letter == "x"
-                                           else "height")):
-                            v = getattr(g, prop)
-                            fld = (v if isinstance(v, str)
-                                   else v.get("field") if isinstance(v, dict)
-                                   else getattr(v, "field", None))
-                            if fld:
-                                bar[key + "f"] = str(fld)
-                                if key == "c":
-                                    # WP-30 P1.23a: a centre drawn through
-                                    # dash's date transform.
-                                    bar["cunits"] = _dash_spec_units(v)
-                            else:
-                                c = (v if isinstance(v, (int, float))
-                                     and not isinstance(v, bool)
-                                     else v.get("value") if isinstance(v,
-                                                                       dict)
-                                     else getattr(v, "value", None))
-                                if isinstance(c, (int, float)) \
-                                        and not isinstance(c, bool) \
-                                        and math.isfinite(float(c)):
-                                    bar[key + "v"] = float(c)
-                        if ("cf" in bar or "cv" in bar) \
-                                and ("wf" in bar or "wv" in bar):
-                            bars.append(bar)
-                    based = tuple(getattr(r, "_dash_base", None) or ())
-                    skip = _dash_auto_base_props(r, letter)
-                    if skip:
-                        # The default base's column, filled after the
-                        # finish (dash_fill_auto_bases; WP-30 P1.17b).
-                        v = getattr(g, skip[0])
-                        fld = (v if isinstance(v, str)
-                               else v.get("field") if isinstance(v, dict)
-                               else getattr(v, "field", None))
-                        if fld and fld in src.data:
-                            autobase.append({
-                                "src": si, "field": str(fld),
-                                "zero": _dash_base_spec(r)["zero"]})
-                    props = g.properties()
-                    lf, lc, bf, bc, units, hf = [], [], [], [], [], []
-                    # WP-34 AX-4: a histogram's tick input is its
-                    # midpoint column, its span columns join the hull
-                    # only (hfields, dash_axis_hull).
-                    _tick = (getattr(r, "_dash_tick_fields", None)
-                             or {}).get(letter)
-                    if _tick:
-                        lf += [str(t) for t in _tick if t in src.data]
-                        hf += [str(t) for t in (getattr(
-                            r, "_dash_span_fields", None) or {}).get(
-                                letter, ()) if t in src.data]
-                    for attr in fields:
-                        if attr not in props or attr in skip:
-                            continue
-                        if _tick and attr not in based:
-                            continue
-                        v = getattr(g, attr)
-                        fld = (v if isinstance(v, str)
-                               else v.get("field") if isinstance(v, dict)
-                               else getattr(v, "field", None))
-                        if fld:
-                            if fld in src.data:
-                                (bf if attr in based else lf).append(str(fld))
-                                _u = _dash_spec_units(v)
-                                if _u:
-                                    # [field, kind] pairs, never an object
-                                    # keyed by a name (WP-30 P1.23a).
-                                    units.append([str(fld), _u])
-                            continue
-                        c = (v if isinstance(v, (int, float))
-                             and not isinstance(v, bool)
-                             else v.get("value") if isinstance(v, dict)
-                             else getattr(v, "value", None))
-                        if isinstance(c, (int, float)) \
-                                and not isinstance(c, bool) \
-                                and math.isfinite(float(c)):
-                            (bc if attr in based else lc).append(float(c))
-                    # WP-31 C2: an mwidth rbar's y1 and y2 (Rect: centre).
-                    for fld in (getattr(r, "_dash_hull_fields", None)
-                                or {}).get(letter, ()):
-                        if fld in src.data and str(fld) not in lf:
-                            lf.append(str(fld))
-                    # WP-31 B5a: dot's base(), a base the page reads as
-                    # bar's explicit base (bconsts).
-                    _inc = (getattr(r, "_dash_axis_include", None)
-                            or {}).get(letter)
-                    if isinstance(_inc, (int, float)) \
-                            and not isinstance(_inc, bool) \
-                            and math.isfinite(float(_inc)):
-                        bc.append(float(_inc))
-                    if lf or lc or bf or bc or hf:
-                        layers.append({"src": si, "filt": fi, "fk": fk_,
-                                       "fields": lf, "consts": lc,
-                                       "bfields": bf, "bconsts": bc,
-                                       "units": units, "hfields": hf})
-                    # WP-32: what the layer evaluates, drawn or not, on a
-                    # source of its own the page's refit writes.
-                    _ev = getattr(r, "_dash_eval_extent", None)
-                    if isinstance(_ev, dict) and _ev.get("letter") == letter:
-                        _es = _ev["source"]
-                        ei = index.get(id(_es))
-                        if ei is None:
-                            ei = index[id(_es)] = len(models)
-                            models.append(_es)
-                        layers.append({"src": ei, "filt": -1, "fk": "",
-                                       "fields": ["v"], "consts": [],
-                                       "bfields": [], "bconsts": [],
-                                       "units": [], "hfields": []})
+                layers, bars, autobase, dots, _rhx, _hb = _dash_axis_layers(
+                    f.renderers, letter, name, kind, index, models)
+                explicit += _rhx
                 ok = (lambda v: isinstance(v, (int, float))
                       and not isinstance(v, bool)
                       and math.isfinite(float(v)))
@@ -58820,16 +58791,19 @@ def _dash_count_axes(fig, every_axis=False, refinish=False):
 
 
 def _dash_entry_count_ticks(e, lo, hi, n, table=None):
-    """:func:`_dash_axis_count_ticks` for the counted axis entry *e*
-    (:func:`_dash_count_axes`): by its kind, or a log axis of dates by its
-    ``tkind`` (``"su:<k>"``, the date's calendar in Stata units), less the
-    ticks a log axis cannot draw (WP-44 AX-18)."""
+    """The ticks of the counted axis entry *e* (:func:`_dash_count_axes`):
+    the page's own ``dash_axis_ticks_of`` (ARCH-4 option B) -- by its kind,
+    or a log axis of dates by its ``tkind`` (``"su:<k>"``, the date's
+    calendar in Stata units), less the ticks a log axis cannot draw (WP-44
+    AX-18).  With no ``tkind`` that is the page's ``dash_axis_ticks``,
+    which :func:`_dash_axis_count_ticks` calls (an axis past Stata's dates
+    taking :func:`_dash_off_date_ticks`, which the page holds)."""
     tk = e.get("tkind")
     if not tk:
         return _dash_axis_count_ticks(lo, hi, n, e.get("kind"), table=table)
-    t = [v for v in (_dash_axis_count_ticks(lo, hi, n, tk, table=table)
-                     or ()) if v > 0]
-    return t or None
+    return _dash_js_stata(table, "dash_axis_ticks_of",
+                          {"kind": e.get("kind"), "tkind": str(tk)},
+                          lo, hi, n, None)
 
 
 def _dash_place_count_ticks(e, lo, hi, common=False):
@@ -58858,18 +58832,17 @@ def _dash_place_count_ticks(e, lo, hi, common=False):
                if every is not None and not held else None)
     # US-14.4 (B1, WP-28 S14): a rule may precede a labelled list --
     # "#5 50 'fifty'" -- and twoway draws both; _dash_apply_axis_spec left
-    # the explicit values on the axis object, unioned in here once the
-    # count ticks are known.
+    # the explicit values on the axis object, joined here once the count
+    # ticks are known, by the page's own dash_axis_join.
     _extra = getattr(ax, "_dash_extra_ticks", None)
     if _extra and base is not None and not held:
         # WP-30 P1.18b: add's norescale keeps its values out of the hull
         # (_dash_axis_hull reads these ticks in place of the union).
         if getattr(ax, "_dash_extra_norescale", False):
             ax._dash_hull_count_ticks = [float(v) for v in (t_base or [])]
-        if t_base:
-            t_base = sorted(set(t_base) | set(_extra))
-        else:
-            t_base = sorted(set(_extra))
+        t_base = _dash_js("dash_axis_join",
+                          {"extra": [float(v) for v in _extra]},
+                          [float(v) for v in t_base or ()], None)
     if base is not None and t_base:
         vals = [float(v) for v in t_base]
         if isinstance(base, FixedTicker):
@@ -58943,21 +58916,12 @@ def _dash_margin_pair(margin):
     """*margin* as ``(start, end)`` frame fractions (WP-30 P1.20b, D-47a):
     a number f is ``(f, f)``; each side is clamped to [-0.45, 0.45] and the
     two to a sum of at most 0.9 (D-47b).  None, or anything not finite,
-    is None (the legacy 5% rule)."""
-    if margin is None:
-        return None
-    try:
-        pair = ((float(margin[0]), float(margin[1]))
-                if isinstance(margin, (list, tuple)) else
-                (float(margin), float(margin)))
-    except (TypeError, ValueError, IndexError, OverflowError):
-        return None
-    if not all(math.isfinite(v) for v in pair):
-        return None
-    a, b = (max(-0.45, min(0.45, v)) for v in pair)
-    if a + b > 0.9:
-        a, b = a * 0.9 / (a + b), b * 0.9 / (a + b)
-    return a, b
+    is None (the legacy 5% rule).  The page's own
+    ``dash_axis_margin_pair`` (ARCH-4 option B), as a tuple."""
+    f = _dash_js_memo("dash_axis_margin_pair",
+                      list(margin) if isinstance(margin, (list, tuple))
+                      else margin)
+    return None if f is None else (f[0], f[1])
 
 
 def _dash_range_hull(rng, kind=None, margin=None):
@@ -87239,6 +87203,7 @@ class ServerAppBuilder:
                          "_dash_legend_clock",
                          "_dash_by_numticks",
                          "_dash_axis_plan", "_dash_layer_extent",
+                         "_dash_axis_layers", "_dash_axis_columns",
                          "_dash_has", "_dash_prop",
                          "_dash_tag_hull_roles", "_dash_refinish_axes",
                          # WP-44 AX-19: each variable over its layer's rows.
