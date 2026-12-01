@@ -85,6 +85,22 @@ class TestTheLibrary:
         monkeypatch.setattr(dr, "_DASH_JS_LIBRARY_Z", small, raising=False)
         assert dr._dash_js_library_text() == "LIB.x = 1;"
 
+    def test_a_table_the_page_parses_from_json_is_in_it(self):
+        # lpoly's kernel supports and rule-of-thumb constants are spliced
+        # into the page as JSON.parse('...') from the Python tables; a
+        # rule that reads them must find them in the build too.
+        assert dr._dash_js_is_table("const _DASH_T = JSON.parse('{\"a\": 1}');")
+        assert not dr._dash_js_is_table("const _DASH_T = JSON.parse(text);")
+        assert not dr._dash_js_is_table("const t = JSON.parse('[1]');")
+        lib = dr._dash_js_library(dr)[0]
+        assert "const _DASH_LPOLY_SUPPORT = JSON.parse(" in lib
+        # Stata's epanechnikov: 0.75 (1 - z^2/5) / sqrt(5) inside its
+        # support, |z| < sqrt(5), read from the table
+        r5 = math.sqrt(5.0)
+        assert dr._dash_js("dash_lpoly_kw", [0.0, 2.0, 3.0], 0.0, 1.0,
+                           "epanechnikov") == pytest.approx(
+            [0.75 / r5, 0.75 * (1 - 4.0 / 5) / r5, 0.0], rel=1e-15)
+
     def test_the_engines_glue_is_not_in_any_page_block(self):
         for text in dr._dash_js_blocks(dr).values():
             assert "dashjs_call" not in text and "dashjs_enc" not in text

@@ -205,6 +205,8 @@ _DASH_JS_JOIN = re.compile(r"\s*(else|catch|finally)\b")
 _DASH_JS_PRE = frozenset("(,=:[!&|?{};+-*%<>~^\n")
 _DASH_JS_PRE_WORDS = ("return", "typeof", "case", "in", "of")
 _DASH_JS_CONST = re.compile(r"(var|const|let)\s+([A-Za-z_]\w*)\s*=\s*(.)", re.S)
+#: A table parsed from a JSON string literal: JSON.parse('...').
+_DASH_JS_JSON_TABLE = re.compile(r"JSON\.parse\(\s*'")
 
 
 def _dash_js_skip(src, i):
@@ -358,10 +360,15 @@ def _dash_js_shared_names(blks):
 
 def _dash_js_is_table(chunk):
     """Whether *chunk* declares a constant table: an upper-case name set to
-    a literal."""
-    m = _DASH_JS_CONST.match(_dash_js_bare(chunk))
-    return bool(m) and m.group(2) == m.group(2).upper() \
-        and m.group(3) in "[{(/\"'-0123456789"
+    a literal, or to ``JSON.parse`` of a string literal (a table the build
+    splices in from Python, as lpoly's kernel supports and rule-of-thumb
+    constants are)."""
+    bare = _dash_js_bare(chunk)
+    m = _DASH_JS_CONST.match(bare)
+    if not (m and m.group(2) == m.group(2).upper()):
+        return False
+    return (m.group(3) in "[{(/\"'-0123456789"
+            or bool(_DASH_JS_JSON_TABLE.match(bare, m.start(3))))
 
 
 def _dash_js_scope(text, shared, index):
