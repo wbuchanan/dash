@@ -482,7 +482,7 @@ class TestTheCountingRules:
 
     def test_the_old_name_gives_a_float(self):
         import numpy as np
-        got = dr._stata_percentile(np.array([1, 2, 3, 4]), 50)
+        got = dr._dash_js("dash_pctl", np.array([1, 2, 3, 4]), 50)
         assert got == 2.5 and type(got) is float
 
     def test_colorlevels_cuts_the_range_evenly(self):
@@ -525,7 +525,8 @@ class TestTheCountingRules:
         import hashlib
         import numpy as np
         pct, cuts = _count_cases()
-        out = [repr(dr._stata_percentile(np.array(xs), p)) for xs, p in pct]
+        out = [repr(dr._dash_js("dash_pctl", np.array(xs, dtype=float), p))
+               for xs, p in pct]
         for dom, given, nlevels, minmax, discrete in cuts:
             arr = np.array(dom, dtype=float)
             eff = dr._dash_colorvar_cuts(arr, given, nlevels, minmax,

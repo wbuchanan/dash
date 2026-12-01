@@ -640,7 +640,7 @@ class TestMapHistogram:
     def test_histogram_default_bins(self, fig, cds, gm):
         """P1B-52: default bin count is Stata's: min(sqrt(N), 10*log10(N)),
         truncated -- 8 for the fixture's 74 observations, as Stata draws 8
-        for auto's mpg (_stata_bin_count; test/fixtures/stat_truth.json).
+        for auto's mpg (dash_hist_bin_count; test/fixtures/stat_truth.json).
         "5 <= n_bins <= 50" passed the rule rounded (9) as well."""
         renderer = gm.map_histogram(fig, cds, "mpg", {})
         n_bins = len(renderer.data_source.data["top"])

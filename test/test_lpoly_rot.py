@@ -354,12 +354,14 @@ class TestRotConstants:
     def test_support_is_strict(self):
         L, m = dr._LPOLY_ROT_GRID["rectangle"]
         z = np.linspace(-L, L, m)
-        # the same quadrature with |z| <= 1 counted
+        # the same quadrature with |z| <= 1 counted: the rectangle's height
+        # (its value at 0) at every point of the closed support, since the
+        # kernel itself -- the page's dash_kernel -- is 0 at |z| = 1
         support, kfn = dr._KERNELS["rectangle"]
         hq = z[1] - z[0]
         wq = np.full(m, hq)
         wq[0] = wq[-1] = hq / 2
-        f = np.where(np.abs(z) <= support, kfn(z), 0.0)
+        f = np.where(np.abs(z) <= support, kfn(np.zeros_like(z)), 0.0)
         mu = [float(np.sum(wq * z ** j * f)) for j in range(5)]
         e = np.linalg.solve(np.array([[mu[0], mu[1]], [mu[1], mu[2]]]),
                             [1.0, 0.0])

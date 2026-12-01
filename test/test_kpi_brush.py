@@ -199,7 +199,7 @@ class TestTheArithmeticIsNotDuplicated:
         both = dash_render._FILTER_JS + dash_render._BRUSH_JS
         assert both.count(marker) == 1, (
             f"{marker!r} appears {both.count(marker)} times across the two "
-            f"JS constants; a second copy will drift from _stata_percentile"
+            f"JS constants; a second copy will drift from the build's rule"
         )
 
 

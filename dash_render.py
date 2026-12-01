@@ -24427,7 +24427,9 @@ class GlyphMapper:
     ) -> list:
         """Add an OLS linear fit line to *fig*.
 
-        Computes ``y = a + b*x`` using ``numpy.polyfit``.
+        Computes ``y = a + b*x`` by the page's own rule (``dash_lfit_line``
+        through :func:`_dash_lfit_line`), so the first draw and the page
+        after a move draw the same line.
 
         Args:
             fig:     Bokeh Figure object.
@@ -24481,19 +24483,15 @@ class GlyphMapper:
                 self._tag_fit(r, source, view, _cfg)
             return self._mark_insufficient(r) if len(x) == 1 else r
 
-        # numpy's `w' multiplies the UNSQUARED residual, so the regression
-        # weight w -- aweight, fweight or pweight, whose point estimates all
+        # The line is the page's (dash_lfit_line): no spread in x and the
+        # fit is the constant, the (weighted) mean of y -- regress omits x
+        # and every point of twoway's line is at (x, mean), measured
+        # 24sep2026 --; else least squares on [1, x - mean], the weight w
+        # -- aweight, fweight or pweight, whose point estimates all
         # coincide (measured: b = -.0062661022 on auto [w=rep78] for every
-        # type) -- is passed as sqrt(w).
-        if float(np.ptp(x)) == 0.0:
-            # No spread in x: regress omits it and the fit is the constant,
-            # the (weighted) mean of y -- every point of twoway's line is at
-            # (x, mean), measured 24sep2026.  np.polyfit's answer here is a
-            # minimum-norm line with a slope, and numpy warned "Polyfit may
-            # be poorly conditioned" into the user's log.
-            coeffs = np.array([0.0, float(np.average(y, weights=w))])
-        else:
-            coeffs = np.polyfit(x, y, 1, w=None if w is None else np.sqrt(w))
+        # type) -- as regress uses it.  np.polyfit drew it before, a
+        # second definition the page's line after a move differed from in
+        # the last digits.
         # _fit_grid is Stata's rule -- n() points, 100 by default, over the
         # OBSERVED range.  This used to be 200 points over a range padded
         # 10% at each end, so lfit and lfitci drew the same fit at different
@@ -24507,7 +24505,12 @@ class GlyphMapper:
         # (recast_truth.json D-lfit-scatter; WP-30 P1.8b).  _lf_opts is
         # set above, before the empty-layer return.
         x_fit = _fit_grid(x, _lf_opts, "lfit")
-        y_fit = np.polyval(coeffs, x_fit)
+        y_fit = _dash_lfit_line(x, y, w, _wt, x_fit)
+        if y_fit is None:
+            # No usable column (the page writes the line empty).
+            r = self._empty_fit_line(fig, "x", "y", options, color_idx, yvar)
+            return (r if options.get("recast")
+                    else self._tag_fit(r, source, view, _cfg))
         # WP-29 P0.8: computed in Stata units, drawn where the figure's
         # axes draw the variables (_on_axis); a point with no date there
         # is dropped with one note.
@@ -25173,7 +25176,7 @@ class GlyphMapper:
                                                        kernel)
         if x_grid is None:
             n_grid = max(1, int(min(len(x), 50) if n_grid is None else n_grid))
-            x_grid = np.linspace(x.min(), x.max(), n_grid)
+            x_grid = _dash_linspace(x.min(), x.max(), n_grid)
         else:
             x_grid = np.asarray(x_grid, dtype=float)
         y_fit = _dash_js("dash_lpoly_fit", x, y, float(bwidth), int(degree),
@@ -25324,7 +25327,7 @@ class GlyphMapper:
             # Stata's r(bwidth) is missing or 0 (x of 0 and 1 only, a
             # constant x, quadcross overflow): twoway draws y = 0 at every
             # grid point, in silence.
-            x_grid = np.linspace(float(x.min()), float(x.max()), n_grid)
+            x_grid = _dash_linspace(float(x.min()), float(x.max()), n_grid)
             y_fit = np.zeros(n_grid)
         else:
             x_grid, y_fit = self._compute_lpoly_fit(
@@ -25523,7 +25526,7 @@ class GlyphMapper:
         if not np.isfinite(h):
             # Stata's r(bwidth) is missing: twoway draws the smooth as y = 0
             # at every grid point, and no band.
-            xg = np.linspace(float(x.min()), float(x.max()), n_grid)
+            xg = _dash_linspace(float(x.min()), float(x.max()), n_grid)
             _xd, _ox = _on(xg, xvar, "x")
             _yd, _oy = _on(np.zeros(n_grid), yvar, "y")
             _xd, _yd = self._drop_off_dates("lpolyci", "point(s)", _ox | _oy,
@@ -26453,13 +26456,14 @@ class GlyphMapper:
         bin(27)).  The discrete grid already used this rule; this makes
         the continuous grid match it.
 
+        The count is the page's ``dash_hist_counts`` (ARCH-4 option B), the
+        rule the saved page recounts with after a move, one crossing.
+
         Precondition: *arr* (and *w*, when given) must be finite.  The
         caller drops missing rows through ``_layer_weights`` ->
         ``_masked`` (dash_render.py's own joint-NaN mask) before the count
-        ever runs; a NaN reaching ``np.floor``/``astype(np.int64)`` would
-        become an undefined integer index and ``np.bincount`` would raise
-        an opaque error or silently miscount, so this is enforced rather
-        than assumed.
+        ever runs; a value that is not finite has no bar, so this is
+        enforced rather than assumed.
 
         Args:
             arr:   Finite observations being binned.
@@ -26482,9 +26486,9 @@ class GlyphMapper:
                 raise ValueError(
                     "_histogram_counts: w must be finite; the caller drops "
                     "missing rows through _layer_weights before counting")
-        idx = np.floor((arr - start) / width)
-        idx = np.clip(idx, 0, nb - 1).astype(np.int64)
-        return np.bincount(idx, weights=w, minlength=nb).astype(float)
+        return np.asarray(_dash_js("dash_hist_counts", arr, w, float(start),
+                                   float(width), int(nb), arrays="numpy"),
+                          dtype=float)
 
     @staticmethod
     def _histogram_grid(
@@ -26493,12 +26497,17 @@ class GlyphMapper:
     ) -> "tuple[np.ndarray, str]":
         """Resolve Stata's histogram bin grid and y-axis family.
 
+        The grid is the page's ``dash_hist_grid`` (ARCH-4 option B), the
+        rule the saved page rebins with after a move, one crossing; Python
+        reads the options and says what it drops or caps (build-only
+        notes).
+
         Stata's precedence ([R] histogram): ``width()`` and ``start()``
         together define the grid explicitly; ``bin()`` instead sets a count
         over the observed range; with neither, the count comes from the data
-        via :func:`_stata_bin_count` -- of the SUM of the frequency weights
-        when there are any (twoway__histogram_gen.ado:73: ``sum v [fw]``,
-        ``r(N)``).
+        (the page's ``dash_hist_bin_count``, trunc(min(sqrt N, 10 log10
+        N))) -- of the SUM of the frequency weights when there are any
+        (twoway__histogram_gen.ado:73: ``sum v [fw]``, ``r(N)``).
 
         ``discrete`` (twoway__histogram_gen.ado:144-164) is its own grid:
         every distinct value is a bar of width ``width()``, or the smallest
@@ -26516,7 +26525,7 @@ class GlyphMapper:
         the grid to keep the top observation.
 
         Args:
-            arr:     Finite observations being binned.
+            arr:     Finite observations being binned (at least one).
             options: Translated plot-level options.
             w:       Frequency weights aligned with *arr*, or None.
 
@@ -26525,11 +26534,6 @@ class GlyphMapper:
             ``"fraction"``, ``"frequency"`` or ``"percent"``.
         """
         _MAX_BINS = 1000
-        n = len(arr)
-        n_w = int(round(float(np.sum(w)))) if w is not None else n
-        a_min = float(arr.min()) if n else 0.0
-        a_max = float(arr.max()) if n else 1.0
-
         width = _stat_option_float(options, "width", None, "histogram", lo=0.0)
         if width is not None and width <= 0.0:
             warnings.warn(
@@ -26539,7 +26543,9 @@ class GlyphMapper:
             )
             width = None
 
-        if str(options.get("discrete", "") or "").strip():
+        discrete = bool(str(options.get("discrete", "") or "").strip())
+        start = requested = None
+        if discrete:
             if str(options.get("bin", "") or "").strip():
                 warnings.warn(
                     "dash: histogram options discrete and bin() may not be "
@@ -26547,79 +26553,38 @@ class GlyphMapper:
                     "bin() is ignored and each distinct value is its own bar.",
                     UserWarning, stacklevel=2,
                 )
-            if width is None:
-                distinct = np.unique(arr) if n else np.array([0.0])
-                gaps = np.diff(distinct)
-                gaps = gaps[gaps > 0]
-                width = float(gaps.min()) if len(gaps) else 1.0
-            lo = a_min - width / 2.0
-            # A denormal width -- width(1e-310) -- makes the count overflow
-            # to inf, and int(inf) raised OverflowError, which took the whole
-            # build down: too many bins, capped as any count past the limit
-            # (the page after a move did so).
-            _count = (a_max - lo) / width + 0.5
-            n_bins = max(1, int(_count)) if math.isfinite(_count) else None
-            if n_bins is None or n_bins > _MAX_BINS:
-                warnings.warn(
-                    f"dash: histogram discrete needs "
-                    f"{'too many' if n_bins is None else n_bins} bins, more "
-                    f"than the {_MAX_BINS} limit; using {_MAX_BINS} bins.",
-                    UserWarning, stacklevel=2,
-                )
-                n_bins = _MAX_BINS
-                width = (a_max - lo) / n_bins
-            edges = lo + width * np.arange(n_bins + 1, dtype=float)
-            return edges, _dash_histogram_ymode(options)
-
-        start = _stat_option_float(options, "start", None, "histogram")
-        if start is None:
-            start = a_min
-
-        if n and a_max == a_min and width is None:
-            # twoway__histogram_gen.ado:98-100: every value equal and no
-            # width() makes the width 1 -- one bar from the value, whatever
-            # bin() says.  dash spread three bars of width |v|/3.
-            width = 1.0
-        span = a_max - start
-        if span <= 0.0:
-            span = 0.0 if width is not None else (abs(a_max) or 1.0)
-
-        if width is not None:
-            # A denormal width -- width(1e-310) -- makes span/width overflow
-            # to inf, and math.ceil(inf) raises OverflowError, which took the
-            # whole dashboard down rather than this one histogram.
-            _ratio = span / width if width else float("inf")
-            if not math.isfinite(_ratio) or _ratio > _MAX_BINS:
-                warnings.warn(
-                    f"dash: histogram option width({options.get('width')}) "
-                    f"would need more than {_MAX_BINS} bins; deriving the "
-                    f"width from the data instead.",
-                    UserWarning, stacklevel=2,
-                )
-                width = None
-                n_bins = _stata_bin_count(n_w)
-            else:
-                n_bins = int(math.ceil(_ratio))
         else:
-            requested = _stat_option_float(options, "bin", None, "histogram", lo=1.0)
-            n_bins = int(requested) if requested is not None else _stata_bin_count(n_w)
-
-        n_bins = max(1, n_bins)
-        if n_bins > _MAX_BINS:
-            # Kept from the original: an enormous bin() is a resource-exhaustion
-            # vector.  Now reported rather than applied silently.
+            start = _stat_option_float(options, "start", None, "histogram")
+            if width is None:
+                requested = _stat_option_float(options, "bin", None,
+                                               "histogram", lo=1.0)
+        # A denormal width -- width(1e-310) -- makes the span over it
+        # overflow to inf: the page's rule drops such a width (or, for
+        # discrete, caps the bars) rather than fail, which took the whole
+        # dashboard down rather than this one histogram.
+        g = _dash_js("dash_hist_grid", np.asarray(arr, dtype=float),
+                     None if w is None else np.asarray(w, dtype=float),
+                     discrete, width, start, requested)
+        if g["dropped"]:
             warnings.warn(
-                f"dash: histogram bin count {n_bins} exceeds the {_MAX_BINS} "
-                f"limit; using {_MAX_BINS} bins.",
+                f"dash: histogram option width({options.get('width')}) "
+                f"would need more than {_MAX_BINS} bins; deriving the "
+                f"width from the data instead.",
                 UserWarning, stacklevel=2,
             )
-            n_bins = _MAX_BINS
-            width = None
-
-        if width is None:
-            width = span / n_bins
-
-        edges = start + width * np.arange(n_bins + 1, dtype=float)
+        over = g["over"]
+        if over is not None:
+            over = int(over) if math.isfinite(over) else "too many"
+            # Kept from the original: an enormous bin() is a
+            # resource-exhaustion vector.  Reported rather than applied
+            # silently.
+            warnings.warn(
+                f"dash: histogram discrete needs {over} bins, more than "
+                f"the {_MAX_BINS} limit; using {_MAX_BINS} bins." if discrete
+                else f"dash: histogram bin count {over} exceeds the "
+                     f"{_MAX_BINS} limit; using {_MAX_BINS} bins.",
+                UserWarning, stacklevel=2,
+            )
         # The last edge is start + width*n_bins -- Stata's r(max) -- whether
         # or not it lands exactly on the sample maximum in floating point.
         # No extra edge is appended: _histogram_counts (WP-28 C2) folds a
@@ -26631,8 +26596,8 @@ class GlyphMapper:
         # 74-observation fixture's bin(6)/bin(12) -- but the fold-and-clamp
         # count makes that unnecessary: the last bar simply claims anything
         # at or past this edge.)
-
-        return edges, _dash_histogram_ymode(options)
+        return (np.asarray(g["edges"], dtype=float),
+                _dash_histogram_ymode(options))
 
     def map_kdensity(
         self,
@@ -26762,8 +26727,9 @@ class GlyphMapper:
                                     lo=0.0) if "area" in options else 1.0
         if _karea is None or not _karea > 0.0:
             _karea = 1.0
-        x_range = np.linspace(_lo, _hi,
-                              int(n_pts))
+        # The page's grid (dash_linspace, numpy's linspace rule), as the
+        # saved page regrids after a move.
+        x_range = _dash_linspace(_lo, _hi, int(n_pts))
         # omitanymiss (WP-47 basic:PT-11): twoway's serset holds the grid
         # beside the data's own variables, and leaves out the rows past the
         # data's last, so the curve is drawn at the grid's first min(n(),
@@ -26775,8 +26741,9 @@ class GlyphMapper:
             x_range = x_range[:_kkeep]
         # WP-31 H6: the page redraws a grid the user did not give.
         _kgrid_n = int(n_pts) if _rng is None else None
-        density = (np.zeros(len(x_range)) if _bw_none
-                   else _kde_curve(arr, x_range, bw, kernel, w) * float(_karea))
+        # The page's density (dash_kde_density): 0 at every point when bw
+        # is 0, the rule's bandwidth on data that do not vary.
+        density = _kde_curve(arr, x_range, bw, kernel, w) * float(_karea)
 
         # WP-29 P0.8: the grid, range() and the bandwidth are in the
         # variable's Stata units; the curve is drawn where the figure's x
@@ -31149,9 +31116,7 @@ class GlyphMapper:
             # bands(1) plots (5.5, 30.5) alone, bands(2) its two knots).
             x_grid, y_grid = kx, ky
         else:
-            x_grid = np.concatenate(
-                [np.linspace(kx[i], kx[i + 1], n_between + 2)[:-1]
-                 for i in range(len(kx) - 1)] + [kx[-1:]])
+            x_grid = _dash_mspline_grid(kx, n_between)
             y_grid = _natural_cubic_spline(kx, ky, x_grid)
 
         # WP-29 P0.8: computed in Stata units, drawn where the figure's
@@ -34096,23 +34061,35 @@ def _stat_option_float(
 
 # Stata's kernel definitions ([R] kdensity).  z = (x - x_i) / h.  Each entry
 # is (support half-width, callable); outside the support the weight is zero.
+# The callable is the page's dash_kernel, the one definition of the eight
+# (ARCH-4 option B), through _dash_kernel: it is zero outside the strict
+# support itself (|z| < support), a test the callers here also make.
 # epanechnikov is Stata's DEFAULT -- dash previously always used gaussian, via
 # scipy's gaussian_kde, which could not express any other kernel.
 _KERNELS: dict = {
-    "epanechnikov": (math.sqrt(5.0),
-                     lambda z: 0.75 * (1.0 - z * z / 5.0) / math.sqrt(5.0)),
-    "epan2":        (1.0, lambda z: 0.75 * (1.0 - z * z)),
-    "biweight":     (1.0, lambda z: (15.0 / 16.0) * (1.0 - z * z) ** 2),
-    "cosine":       (0.5, lambda z: 1.0 + np.cos(2.0 * np.pi * z)),
-    "gaussian":     (np.inf,
-                     lambda z: np.exp(-0.5 * z * z) / math.sqrt(2.0 * math.pi)),
-    "rectangle":    (1.0, lambda z: np.full_like(z, 0.5)),
-    "triangle":     (1.0, lambda z: 1.0 - np.abs(z)),
-    "parzen":       (1.0, lambda z: np.where(
-                        np.abs(z) <= 0.5,
-                        (4.0 / 3.0) - 8.0 * z * z + 8.0 * np.abs(z) ** 3,
-                        (8.0 / 3.0) * (1.0 - np.abs(z)) ** 3)),
+    "epanechnikov": (math.sqrt(5.0), lambda z: _dash_kernel("epanechnikov", z)),
+    "epan2":        (1.0, lambda z: _dash_kernel("epan2", z)),
+    "biweight":     (1.0, lambda z: _dash_kernel("biweight", z)),
+    "cosine":       (0.5, lambda z: _dash_kernel("cosine", z)),
+    "gaussian":     (np.inf, lambda z: _dash_kernel("gaussian", z)),
+    "rectangle":    (1.0, lambda z: _dash_kernel("rectangle", z)),
+    "triangle":     (1.0, lambda z: _dash_kernel("triangle", z)),
+    "parzen":       (1.0, lambda z: _dash_kernel("parzen", z)),
 }
+
+
+def _dash_kernel(name, z) -> "np.ndarray":
+    """Stata's kernel *name* ([R] kdensity) at *z* (a number or an array),
+    zero outside its strict support: the page's ``dash_kernel``, read
+    through ``dash_lpoly_kw`` at x0 = 0 and h = 1 (``(z - 0) / 1`` is *z*
+    itself), one crossing.  An unknown name is epanechnikov, as on the
+    page.  A float array of *z*'s shape."""
+    zz = np.asarray(z, dtype=float)
+    # the page's "dash_kernel" itself returns a function, which cannot
+    # cross: dash_lpoly_kw evaluates it over the array
+    out = np.asarray(_dash_js("dash_lpoly_kw", zz.reshape(-1), 0.0, 1.0,
+                              str(name), arrays="numpy"), dtype=float)
+    return out.reshape(zz.shape)
 
 
 def _lpoly_rot_constant(kernel: str, pe: int) -> float:
@@ -34511,37 +34488,13 @@ def _lpoly_rot_detail(x, y, w=None, degree=0, kernel="epanechnikov") -> dict:
 _KDE_BANDWIDTH_RULE = "silverman-0.9-min-sd-iqr/1.349"
 
 
-def _stata_percentile(sorted_arr: "np.ndarray", p: float) -> float:
-    """Stata's percentile of the ascending *sorted_arr* (*p* in [0, 100]),
-    as a float: the page's own rule (ARCH-4 option B), which names the
-    order statistics to take (``dash_pctl_at``, remembered for the
-    process) and combines the two values it is handed (``dash_pctl_of``),
-    so only those cross to the engine, not the column."""
-    n = len(sorted_arr)
-    at = _dash_js_memo("dash_pctl_at", float(n), float(p))
-    if at is None:
-        return math.nan
-    a, b = int(at[0]), int(at[1])
-    return float(_dash_js("dash_pctl_of", float(sorted_arr[a]),
-                          float(sorted_arr[b]), a == b))
-
-
-def _stata_weighted_percentile(sorted_arr: "np.ndarray",
-                               sorted_w: "np.ndarray", p: float) -> float:
-    """Stata's weighted percentile ([R] summarize, Methods and formulas):
-    the page's ``dash_wpctl``.  With unit weights this is
-    :func:`_stata_percentile`."""
-    return float(_dash_js("dash_wpctl", np.asarray(sorted_arr, dtype=float),
-                          np.asarray(sorted_w, dtype=float), float(p)))
-
-
 def _stata_kde_bandwidth(arr: "np.ndarray", w: "np.ndarray | None" = None,
                          wtype: "str | None" = None) -> float:
     """Stata's default kernel-density bandwidth.
 
     [R] kdensity: ``w = 0.9 * m * n^(-1/5)`` where
     ``m = min(sd, interquartile range / 1.349)``, with the IQR taken under
-    STATA's percentile definition (see :func:`_stata_percentile`).
+    STATA's percentile definition (the page's ``dash_pctl``).
 
     Verified exact to ten decimal places against Stata: ``kdensity mpg`` on
     ``sysuse auto`` returns r(bwidth) = 1.9746142001, and so does this.
@@ -34554,7 +34507,9 @@ def _stata_kde_bandwidth(arr: "np.ndarray", w: "np.ndarray | None" = None,
 
     dash previously used scipy's Scott factor on the initial render while the
     filter callback used this rule, so the curve jumped the first time any
-    filter was touched even when no rows were removed.  One rule, both paths.
+    filter was touched even when no rows were removed.  One rule, both
+    paths: the page's ``dash_kde_bandwidth`` (ARCH-4 option B), one
+    crossing.
 
     Args:
         arr:   Finite observations.
@@ -34562,48 +34517,28 @@ def _stata_kde_bandwidth(arr: "np.ndarray", w: "np.ndarray | None" = None,
         wtype: ``"aw"`` or ``"fw"`` when *w* is given.
 
     Returns:
-        The bandwidth in data units; 0.0 when it is not computable.
+        The bandwidth in data units; 0.0 when it is not computable (fewer
+        than two observations, a weighted N of at most 1, every value
+        equal).
     """
     arr = np.asarray(arr, dtype=float)
-    n = len(arr)
-    if n < 2:
+    if len(arr) < 2:
         return 0.0
-    if w is None:
-        sd = float(np.std(arr, ddof=1))
-        srt = np.sort(arr)
-        iqr = _stata_percentile(srt, 75) - _stata_percentile(srt, 25)
-        n_eff = float(n)
-    else:
-        ww = np.asarray(w, dtype=float)
-        n_eff = float(ww.sum()) if wtype == "fw" else float(n)
-        if n_eff <= 1:
-            return 0.0
-        mu = float(np.dot(ww, arr)) / float(ww.sum())
-        # Stata's weighted variance: sum w (x-mu)^2 / (n_eff - 1) with the
-        # weights scaled to sum to n_eff.
-        var = float(np.dot(ww, (arr - mu) ** 2)) * (n_eff / float(ww.sum())) \
-            / (n_eff - 1.0)
-        sd = math.sqrt(max(var, 0.0))
-        order = np.argsort(arr, kind="stable")
-        srt, sw = arr[order], ww[order]
-        iqr = (_stata_weighted_percentile(srt, sw, 75)
-               - _stata_weighted_percentile(srt, sw, 25))
-    m = min(sd, iqr / 1.349) if iqr > 0 else sd
-    if m <= 0:
-        m = sd
-    if m <= 0:
-        return 0.0
-    return 0.9 * m * n_eff ** (-0.2)
+    h = _dash_js("dash_kde_bandwidth", arr,
+                 None if w is None else np.asarray(w, dtype=float), wtype)
+    return 0.0 if h is None else float(h)
 
 
 def _kde_curve(
     arr: "np.ndarray", grid: "np.ndarray", h: float, kernel: str,
     w: "np.ndarray | None" = None,
 ) -> "np.ndarray":
-    """Evaluate a kernel density estimate on *grid*.
+    """Evaluate a kernel density estimate on *grid*: the page's
+    ``dash_kde_density`` (ARCH-4 option B), one crossing.
 
     ``f(x) = sum_i w_i K((x - x_i)/h) / (sum_i w_i * h)`` (kdensity.ado
-    _KDE); unit weights when *w* is None.
+    _KDE); unit weights when *w* is None; 0 at every point when *h* is not
+    above 0.
 
     Args:
         arr:    Finite observations.
@@ -34615,24 +34550,11 @@ def _kde_curve(
     Returns:
         Density values, one per grid point.
     """
-    support, kfn = _KERNELS[kernel]
-    arr = np.asarray(arr, dtype=float)
-    ww = None if w is None else np.asarray(w, dtype=float)
-    total = float(len(arr)) if ww is None else float(ww.sum())
-    out = np.empty(len(grid), dtype=float)
-    for i, x0 in enumerate(grid):
-        z = (x0 - arr) / h
-        if np.isfinite(support):
-            inside = np.abs(z) < support
-            k = np.zeros_like(z)
-            if inside.any():
-                k[inside] = kfn(z[inside])
-        else:
-            k = kfn(z)
-        if ww is not None:
-            k = k * ww
-        out[i] = k.sum() / (total * h)
-    return out
+    return np.asarray(_dash_js(
+        "dash_kde_density", np.asarray(arr, dtype=float),
+        np.asarray(grid, dtype=float), float(h), kernel,
+        None if w is None else np.asarray(w, dtype=float),
+        arrays="numpy"), dtype=float)
 
 
 def _histogram_heights(
@@ -34665,26 +34587,6 @@ def _histogram_heights(
     widths = np.diff(np.asarray(edges, dtype=float))
     widths[widths == 0] = 1.0
     return counts / (total * widths)
-
-
-def _stata_bin_count(n: int) -> int:
-    """Stata's default number of histogram bins for *n* observations.
-
-    ``k = min(sqrt(n), 10*ln(n)/ln(10))``, TRUNCATED.  Verified against Stata
-    on two datasets: auto/mpg (n=74) gives 8, nlsw88/wage (n=2246) gives 33 --
-    both of which round UP to 9 and 34, so the rule truncates rather than
-    rounds.  See test/fixtures/stat_truth.json.
-
-    Args:
-        n: Number of non-missing observations.
-
-    Returns:
-        The bin count, at least 1.
-    """
-    if n < 1:
-        return 1
-    k = min(math.sqrt(n), 10.0 * math.log(n) / math.log(10.0))
-    return max(1, int(k))
 
 
 def _dash_weight_spec(options) -> "tuple[str | None, str]":
@@ -34820,6 +34722,21 @@ def _dash_wls(X: "np.ndarray", y: "np.ndarray",
     return fit
 
 
+def _dash_lfit_line(x: "np.ndarray", y: "np.ndarray",
+                    w: "np.ndarray | None", wtype: "str | None",
+                    xg: "np.ndarray") -> "np.ndarray | None":
+    """lfit's line at the grid *xg* from the rows *x*, *y* and weights *w*
+    (or None; *wtype* as regress reads it): the page's ``dash_lfit_line``
+    (an x with no spread is the weighted mean of y; else least squares on
+    [1, x - mean]).  A float array as long as *xg*, or None when no column
+    is usable."""
+    r = _dash_js("dash_lfit_line", np.asarray(x, dtype=float),
+                 np.asarray(y, dtype=float),
+                 None if w is None else np.asarray(w, dtype=float), wtype,
+                 np.asarray(xg, dtype=float), arrays="numpy")
+    return None if r is None else np.asarray(r, dtype=float)
+
+
 def _qfit_design(x: "np.ndarray", x_fit: "np.ndarray"
                  ) -> "tuple[np.ndarray, np.ndarray]":
     """qfit's design ``[1, z, z^2]`` for the data and the grid, z centred
@@ -34863,6 +34780,25 @@ def _natural_cubic_spline(kx: "np.ndarray", ky: "np.ndarray",
         "dash_natural_cubic_spline", np.asarray(kx, dtype=float),
         np.asarray(ky, dtype=float), np.asarray(xg, dtype=float),
         arrays="numpy"), dtype=float)
+
+
+def _dash_mspline_grid(kx: "np.ndarray", nb) -> "np.ndarray":
+    """mspline's points over the knots *kx*: each knot and *nb* points
+    strictly between it and the next, as np.linspace(a, b, nb + 2)[:-1]
+    places them, then the last knot: the page's ``dash_mspline_grid``.  A
+    float array."""
+    return np.asarray(_dash_js("dash_mspline_grid",
+                               np.asarray(kx, dtype=float), float(nb),
+                               arrays="numpy"), dtype=float)
+
+
+def _dash_linspace(lo, hi, n) -> "np.ndarray":
+    """*n* points from *lo* to *hi* as numpy's linspace places them (i *
+    step + lo, the last point exactly *hi*; *lo* alone for one point): the
+    page's ``dash_linspace``, the grid kdensity, lpoly and lpolyci draw
+    on.  A float array."""
+    return np.asarray(_dash_js("dash_linspace", float(lo), float(hi),
+                               float(n), arrays="numpy"), dtype=float)
 
 
 # ---- twoway contour's surface (WP-31 B4a) ----------------------------------
@@ -38631,7 +38567,7 @@ if (!_srcs.includes(source) && !(excluded_sources || []).includes(source)) {
 //
 // ONE function on purpose.  It carries Stata's percentile rule, the
 // date-valued-statistic branch and the %9.0g general format, all of which
-// have to agree with _stata_percentile() and _effective_kpi_fmt() in Python.
+// have to agree with the build's first draw (_effective_kpi_fmt in Python).
 // A second copy for the brush path would drift from this one, which is the
 // failure test_kpi_values.py exists to catch.
 //
@@ -38698,10 +38634,11 @@ dash_apply_kpis(new_data, [], [], ROW_ID);  // superseded below
 // --- Recompute aggregate plots (histogram, kdensity) ---
 // STATA's percentile ([R] summarize), not numpy's: with i = n*p/100 the
 // percentile is (x_(i)+x_(i+1))/2 for integer i and x_(ceil(i)) otherwise.
-// This must stay identical to _stata_percentile() in Python, because the KDE
-// bandwidth is derived from it and the two curves have to coincide.  i is an
-// integer when it is within a RELATIVE 1e-15 of one, as Stata's _pctile
-// decides (measured; see _stata_percentile).  `sorted` must be ascending.
+// The KDE bandwidth is derived from it (dash_kde_bandwidth, which the build
+// runs too), so the first curve and the curve after a move coincide.  i is
+// an integer when it is within a RELATIVE 1e-15 of one, as Stata's _pctile
+// decides (measured, test/fixtures/kpi_pctile_truth.json).  `sorted` must
+// be ascending.
 function dash_pctl(sorted, p) { return dash_r_pctl(sorted, p); }
 // Stata's percentile of n ascending values ([R] summarize): the order
 // statistics it takes, [a, b] (0-based): x_a when a === b, else the mean
@@ -38742,8 +38679,8 @@ return dash_pctl_of(xs[at[0]], xs[at[1]], at[0] === at[1]);
 // Stata's WEIGHTED percentile ([R] summarize): with W_j the running sum of
 // the weights of the sorted values and P = p/100 * W, the first j with
 // W_j >= P gives x_j, or the mean of x_j and x_(j+1) when W_j == P exactly.
-// Mirrors _stata_weighted_percentile() in Python; with unit weights it is
-// dash_pctl.  `sorted' and `w' are aligned and sorted by value.
+// The weighted KDE bandwidth's (dash_kde_bandwidth); with unit weights it
+// is dash_pctl.  `sorted' and `w' are aligned and sorted by value.
 function dash_wpctl(sorted, w, p) {
     const n = sorted.length;
     if (n === 0) return NaN;
@@ -38850,8 +38787,8 @@ function dash_kpi_value(vals, ws, wkind, stat, weighted) {
             result = _m2 > 0 ? (mo.s4 / mo.bigW) / (_m2 * _m2) : NaN;
         } else {
             // median, p50, p25, p75 and any other pNN.  dash_pctl is
-            // STATA's percentile rule, the same one _stata_percentile
-            // implements in Python -- p25/p75 used to have no branch at all
+            // STATA's percentile rule, the one the build's first draw
+            // calls too -- p25/p75 used to have no branch at all
             // here and fell through to result = 0 on the first filter move,
             // and a rule that merely looked reasonable would disagree with
             // the initial render.  A weighted card sorts its pairs and
@@ -38955,7 +38892,9 @@ function dash_kpi_card(k, text) {
     );
 }
 
-// Stata's kernels ([R] kdensity), mirroring _KERNELS in dash_render.py.
+// Stata's kernels ([R] kdensity), the one definition: _KERNELS in
+// dash_render.py calls it (_dash_kernel), as kdensity's first draw does
+// (dash_kde_density).  Zero outside the strict support (|z| < support).
 // (Below dash_wpctl and dash_kpi_moments, so the brush callback's slice
 // from dash_pctl to this line carries what a weighted KPI card takes;
 // WP-31 H2k.)
@@ -38984,6 +38923,115 @@ function dash_kernel(name) {
         default:  // epanechnikov -- Stata's default
             return z => (Math.abs(z) < S5 ? 0.75 * (1 - z * z / 5) / S5 : 0);
     }
+}
+// Stata's default kernel-density bandwidth (DASH_KDE_RULE:
+// silverman-0.9-min-sd-iqr/1.349; [R] kdensity): 0.9 m N^-0.2, m =
+// min(sd, IQR/1.349) -- the sd where the IQR is 0, and the sd again where
+// that m is not above 0 --, the IQR by Stata's percentiles.  A weighted
+// layer (w, the kept rows' weights) takes the weighted sd and Stata's
+// weighted percentiles, N the weight total for an fweight and the row
+// count for an aweight (kdensity.ado:184-201: summarize x [w], detail);
+// null when that N is at most 1.  Measured against Stata on auto/mpg:
+// r(bwidth) 1.9746142001, [fw=rep78] 1.5671661, [aw=price] 1.9746142.
+// The kdensity branch's rule; GlyphMapper.map_kdensity draws first with it
+// (_stata_kde_bandwidth).
+function dash_kde_bandwidth(vals, wv, wtype) {
+    const n = vals.length;
+    const wsum = wv ? wv.reduce((a, b) => a + b, 0) : n;
+    const neff = (wv && wtype === 'fw') ? wsum : n;
+    let h;
+    if (wv) {
+        if (!(neff > 1)) return null;
+        let mu = 0;
+        for (let i = 0; i < n; i++) mu += wv[i] * vals[i];
+        mu /= wsum;
+        let ss = 0;
+        for (let i = 0; i < n; i++) ss += wv[i] * (vals[i] - mu) * (vals[i] - mu);
+        const sd = Math.sqrt(ss * (neff / wsum) / (neff - 1));
+        const order = vals.map((v, i) => i).sort((a, b) => vals[a] - vals[b]);
+        const sx = order.map(i => vals[i]);
+        const sw = order.map(i => wv[i]);
+        const iqr = dash_wpctl(sx, sw, 75) - dash_wpctl(sx, sw, 25);
+        let m = iqr > 0 ? Math.min(sd, iqr / 1.349) : sd;
+        if (!(m > 0)) m = sd;
+        h = 0.9 * m * Math.pow(neff, -0.2);
+    } else {
+        const mu = vals.reduce((a, b) => a + b, 0) / n;
+        const variance = vals.reduce((a, b) => a + (b - mu) * (b - mu), 0) / (n - 1);
+        const sd = Math.sqrt(variance);
+        // Ascending, as a typed array sorts numbers (the comparator sort's
+        // order; only a 0 and a -0 may change places, which neither
+        // percentile's value nor the IQR's test can tell apart), faster.
+        const sorted = Float64Array.from(vals).sort();
+        const q1 = dash_pctl(sorted, 25);
+        const q3 = dash_pctl(sorted, 75);
+        const iqr = q3 - q1;
+        let m = iqr > 0 ? Math.min(sd, iqr / 1.349) : sd;
+        if (!(m > 0)) m = sd;
+        h = 0.9 * m * Math.pow(n, -0.2);
+    }
+    return h;
+}
+// The kernel density at each point x of grid, sum w K((x - x_i)/h) /
+// (sum w * h) (kdensity.ado _KDE), unit weights when w is null (sum w is
+// then the count), K dash_kernel's kernel; 0 at every point when h is not
+// above 0 -- every value equal, where twoway draws its grid at a density
+// of 0 (EC-05, WP-32).  The kdensity branch's density; GlyphMapper.
+// map_kdensity draws first with it (_kde_curve).
+// Speed, the sum's terms and their order unchanged: a term past the
+// kernel's support is 0, as dash_kernel gives it there, without the call;
+// and a term depends on the row's value alone, so where the values repeat
+// (at most half the rows distinct) each distinct value's term is worked
+// out once a point and the terms are added row by row in the rows' order;
+// typed arrays throughout.
+function dash_kde_density(vals, grid, h, kernel, w) {
+    const n = vals.length;
+    const wsum = w ? w.reduce((a, b) => a + b, 0) : n;
+    const _hzero = !(h > 0);
+    if (_hzero) h = 0;
+    const kfn = dash_kernel(kernel || 'epanechnikov');
+    if (_hzero) return grid.map(() => 0);
+    const sup = Object.prototype.hasOwnProperty.call(_DASH_LPOLY_SUPPORT, kernel)
+        ? _DASH_LPOLY_SUPPORT[kernel] : _DASH_LPOLY_SUPPORT.epanechnikov;
+    const wv = w ? Float64Array.from(w) : null;
+    const at = new Map(), u = [], row = new Int32Array(n);
+    for (let i = 0; i < n && u.length * 2 <= n; i++) {
+        let k = at.get(vals[i]);
+        if (k === undefined) { k = u.length; at.set(vals[i], k); u.push(vals[i]); }
+        row[i] = k;
+    }
+    if (u.length * 2 > n) {
+        const v = Float64Array.from(vals);
+        return grid.map(x => {
+            let s = 0;
+            if (wv) {
+                for (let i = 0; i < n; i++) {
+                    const z = (x - v[i]) / h;
+                    s += wv[i] * ((sup !== null && Math.abs(z) >= sup) ? 0 : kfn(z));
+                }
+                return s / (wsum * h);
+            }
+            for (let i = 0; i < n; i++) {
+                const z = (x - v[i]) / h;
+                s += (sup !== null && Math.abs(z) >= sup) ? 0 : kfn(z);
+            }
+            return s / (n * h);
+        });
+    }
+    const nu = u.length, uv = Float64Array.from(u), term = new Float64Array(nu);
+    return grid.map(x => {
+        for (let k = 0; k < nu; k++) {
+            const z = (x - uv[k]) / h;
+            term[k] = (sup !== null && Math.abs(z) >= sup) ? 0 : kfn(z);
+        }
+        let s = 0;
+        if (wv) {
+            for (let i = 0; i < n; i++) s += wv[i] * term[row[i]];
+            return s / (wsum * h);
+        }
+        for (let i = 0; i < n; i++) s += term[row[i]];
+        return s / (n * h);
+    });
 }
 // ---- WP-31 H1 (DECISIONS A23, A28): the saved move's twins ----
 // _dash_bin_members (S51's text, verbatim): Stata's bar rule, as
@@ -39028,6 +39076,125 @@ function dash_hist_bin_rows(ac, xc, rid, wc, n_bins) {
     const grid = [];
     for (let k = 0; k <= n_grid; k++) grid.push(ac.start + k * ac.width);
     return dash_bin_members(grid, xs, ids).slice(first, first + n_bins);
+}
+// A histogram's or a kdensity's kept values after a move, {vals, wts}:
+// with a weight column wc, PAIRS, a row kept only when its value and its
+// weight are numbers (each read in its Stata units under ac.datekind and
+// ac.wdatekind, a value with no Stata date dropped with its row) and the
+// weight is above 0; without one, the values that are numbers (in Stata
+// units under ac.datekind) and wts null.  The rows GlyphMapper.
+// _layer_weights keeps for the first draw (through _layer_units).
+function dash_agg_rows(ac, raw_col, wc) {
+    let vals, wts = null;
+    if (wc) {
+        vals = []; wts = [];
+        for (let i = 0; i < raw_col.length; i++) {
+            let v = raw_col[i], w = wc[i];
+            if (v === null || v === undefined || isNaN(v)) continue;
+            if (w === null || w === undefined || isNaN(w)) continue;
+            // WP-29 P0.8: a date (and a date weight) in its Stata units,
+            // as the Python mapper reads it; a value with no Stata date is
+            // dropped with its row.  After the null tests: Number(null) is
+            // 0, a 1960 date.
+            if (ac.datekind) {
+                v = dash_stata_value_of(v, ac.datekind);
+                if (v === null) continue;
+            }
+            if (ac.wdatekind) {
+                w = dash_stata_value_of(w, ac.wdatekind);
+                if (w === null) continue;
+            }
+            if (!(w > 0)) continue;
+            vals.push(v); wts.push(w);
+        }
+    } else {
+        vals = raw_col.filter(v => v !== null && v !== undefined && !isNaN(v));
+        if (ac.datekind) {
+            vals = vals.map(v => dash_stata_value_of(v, ac.datekind))
+                       .filter(v => v !== null);
+        }
+    }
+    return {vals: vals, wts: wts};
+}
+// Stata's default bar count for N observations (the frequency weights'
+// sum): trunc(min(sqrt N, 10 log10 N)), 1 when N < 1 (measured: auto/mpg,
+// N 74, gives 8 and nlsw88/wage, N 2246, 33, both truncated;
+// test/fixtures/stat_truth.json).
+function dash_hist_bin_count(nw) {
+    return nw < 1 ? 1 : Math.max(1, Math.trunc(Math.min(Math.sqrt(nw), 10 * Math.log(nw) / Math.log(10))));
+}
+// twoway's histogram grid over the kept values (vals, and their frequency
+// weights wts or null; twoway__histogram_gen.ado): discrete, each distinct
+// value a bar of width or the smallest spacing (1 for one value), from min
+// - width/2, int((max - start)/width + .5) bars; else from start or the
+// minimum, width() bars to the maximum, or bin (else dash_hist_bin_count
+// of the weights' sum, rounded) bars over it; one bar of width 1 when
+// every value is equal and no width is given; at most 1000 bars (a width
+// that needs more is dropped).  width, start, bin: the options' numbers or
+// null.  {start, width, bin, edges, over: the bar count the cap cut, or
+// null; dropped: whether width was dropped}; the edges start + width * k.
+// The histogram branch's rebin; GlyphMapper._histogram_grid draws first
+// with it.
+function dash_hist_grid(vals, wts, discrete, width, start, bin) {
+    let glo = Infinity, ghi = -Infinity;
+    for (const v of vals) { if (v < glo) glo = v; if (v > ghi) ghi = v; }
+    let nw = vals.length;
+    if (wts) { let t = 0; for (const x of wts) t += x; nw = Math.round(t); }
+    let gw = (typeof width === 'number') ? width : null;
+    let gs, nb, over = null, dropped = false;
+    if (discrete) {
+        if (gw === null) {
+            const u = Array.from(new Set(vals)).sort((a, b) => a - b);
+            let m = Infinity;
+            for (let k = 1; k < u.length; k++) { const d = u[k] - u[k - 1]; if (d > 0 && d < m) m = d; }
+            gw = isFinite(m) ? m : 1;
+        }
+        gs = glo - gw / 2;
+        nb = Math.max(1, Math.trunc((ghi - gs) / gw + 0.5));
+        if (nb > 1000) { over = nb; nb = 1000; gw = (ghi - gs) / nb; }
+    } else {
+        gs = (typeof start === 'number') ? start : glo;
+        if (ghi === glo && gw === null) gw = 1;
+        let span = ghi - gs;
+        if (span <= 0) span = gw !== null ? 0 : (Math.abs(ghi) || 1);
+        if (gw !== null) {
+            const r = gw ? span / gw : Infinity;
+            if (!isFinite(r) || r > 1000) { gw = null; nb = dash_hist_bin_count(nw); dropped = true; }
+            else nb = Math.ceil(r);
+        } else {
+            nb = (typeof bin === 'number') ? Math.trunc(bin) : dash_hist_bin_count(nw);
+        }
+        nb = Math.max(1, nb);
+        if (nb > 1000) { over = nb; nb = 1000; gw = null; }
+        if (gw === null) gw = span / nb;
+    }
+    const ge = [];
+    for (let k = 0; k <= nb; k++) ge.push(gs + gw * k);
+    return {start: gs, width: gw, bin: nb, edges: ge, over: over, dropped: dropped};
+}
+// Each bar's count over n_grid bars of width from start: value v is bar
+// floor((v - start)/width), an index below 0 folded into bar 0 and one at
+// or past the last edge into the last bar (twoway__histogram_gen.ado:
+// 200-203, for the discrete grid and the continuous one alike), counted
+// its frequency weight's times (wts, or 1 each when null); every count 0
+// when width is not above 0.  The histogram branch's count;
+// GlyphMapper._histogram_counts draws first with it.
+function dash_hist_counts(vals, wts, start, width, n_grid) {
+    const counts = new Array(n_grid).fill(0);
+    if (width > 0) {
+        for (let vi = 0; vi < vals.length; vi++) {
+            const v = vals[vi];
+            // An fweight counts its observation that many times; the
+            // density then divides by the weight total, as Stata's
+            // `tabulate midbin [fw]' does.
+            const wv = wts ? wts[vi] : 1;
+            let b = Math.floor((v - start) / width);
+            if (b < 0) b = 0;
+            if (b > n_grid - 1) b = n_grid - 1;
+            counts[b] += wv;
+        }
+    }
+    return counts;
 }
 // _dash_weighted_sizes (WP-31 C9): marker i at base * scale * sqrt(w_i),
 // scale = 1.5 / sqrt(w_min), cut to cap / sqrt(w_max) when
@@ -39299,11 +39466,21 @@ function dash_solve(A, b) {
 // to its own relative precision, which the rank cut below needs.
 function dash_svd(A) {
     const n = A.length, k = n ? A[0].length : 0;
-    const U = [], V = [];
+    const U = [];
     for (let j = 0; j < k; j++) {
         const c = new Float64Array(n);
         for (let i = 0; i < n; i++) c[i] = A[i][j];
         U.push(c);
+    }
+    return dash_svd_cols(U, n);
+}
+// dash_svd of the matrix whose k columns of n values are U (typed arrays,
+// rotated in place): the build's least squares hands its columns over
+// without making a row of each observation (dash_wls).
+function dash_svd_cols(U, n) {
+    const k = U.length;
+    const V = [];
+    for (let j = 0; j < k; j++) {
         const v = new Float64Array(k);
         v[j] = 1;
         V.push(v);
@@ -39336,9 +39513,20 @@ function dash_svd(A) {
         }
         if (!rotated) break;
     }
-    const S = U.map((c) => { let s = 0; for (const v of c) s += v * v; return Math.sqrt(s); });
+    // indexed loops (the same sums and quotients, in the same order, into
+    // arrays of the columns' own kind): faster than map with a callback
+    const S = U.map((c) => {
+        let s = 0;
+        for (let i = 0; i < c.length; i++) s += c[i] * c[i];
+        return Math.sqrt(s);
+    });
     const ord = S.map((_, j) => j).sort((a, b) => S[b] - S[a] || a - b);
-    return {U: ord.map((j) => S[j] > 0 ? U[j].map((v) => v / S[j]) : U[j]),
+    const unit = (c, d) => {
+        const o = new c.constructor(c.length);
+        for (let i = 0; i < c.length; i++) o[i] = c[i] / d;
+        return o;
+    };
+    return {U: ord.map((j) => S[j] > 0 ? unit(U[j], S[j]) : U[j]),
             S: ord.map((j) => S[j]), V: ord.map((j) => V[j])};
 }
 // regress y X [w], as Stata reports it (D-10.c; _dash_wls's rules): X is
@@ -39364,9 +39552,11 @@ function dash_wls(X, y, w, wtype) {
     const sw = ww.map(Math.sqrt);
     const keep = [], Q = [];
     for (let j = 0; j < k; j++) {
-        const v = X.map((r, i) => r[j] * sw[i]);
+        // typed arrays, the same sums in the same order
+        const v = new Float64Array(n);
+        for (let i = 0; i < n; i++) v[i] = X[i][j] * sw[i];
         let nv0 = 0;
-        for (const e of v) nv0 += e * e;
+        for (let i = 0; i < n; i++) nv0 += v[i] * v[i];
         nv0 = Math.sqrt(nv0);
         if (!(nv0 > 0) || !isFinite(nv0)) continue;
         for (let pass = 0; pass < 2; pass++) {
@@ -39377,14 +39567,32 @@ function dash_wls(X, y, w, wtype) {
             }
         }
         let nv = 0;
-        for (const e of v) nv += e * e;
+        for (let i = 0; i < n; i++) nv += v[i] * v[i];
         nv = Math.sqrt(nv);
-        if (nv > 1e-12 * nv0) { keep.push(j); Q.push(v.map(e => e / nv)); }
+        if (nv > 1e-12 * nv0) {
+            keep.push(j);
+            const q = new Float64Array(n);
+            for (let i = 0; i < n; i++) q[i] = v[i] / nv;
+            Q.push(q);
+        }
     }
     if (!keep.length) return null;
     const kk = keep.length;
-    const Xk = X.map(r => keep.map(j => r[j]));
-    const raw = dash_svd(Xk.map((r, i) => r.map(v => v * sw[i]))).S;
+    // The kept columns, each a typed array (Xk[m][i] is row i's value of
+    // column keep[m]), and the weighted design handed to the SVD as its
+    // columns: the arithmetic of rows [x_i] scaled by sw[i], without an
+    // array a row.
+    const Xk = keep.map((j) => {
+        const c = new Float64Array(n);
+        for (let i = 0; i < n; i++) c[i] = X[i][j];
+        return c;
+    });
+    const scaled = (C) => C.map((c) => {
+        const s = new Float64Array(n);
+        for (let i = 0; i < n; i++) s[i] = c[i] * sw[i];
+        return s;
+    });
+    const raw = dash_svd_cols(scaled(Xk), n).S;
     const cut = 2.220446049250313e-16 * Math.max(n, kk) * raw[0];
     let rk = 0;
     for (const v of raw) if (v > cut) rk++;
@@ -39397,29 +39605,37 @@ function dash_wls(X, y, w, wtype) {
         const consts = [];
         for (let j = 0; j < kk; j++) {
             let lo = Infinity, hi = -Infinity;
-            for (const r of Xk) { if (r[j] < lo) lo = r[j]; if (r[j] > hi) hi = r[j]; }
+            const xj = Xk[j];
+            for (let i = 0; i < n; i++) { if (xj[i] < lo) lo = xj[i]; if (xj[i] > hi) hi = xj[i]; }
             if (hi - lo === 0) consts.push(j);
         }
         for (let j = 0; j < kk; j++) {
             if (consts.indexOf(j) >= 0) continue;
+            const xj = Xk[j];
             let mu = 0;
             if (consts.length) {
-                for (let i = 0; i < n; i++) mu += ww[i] * Xk[i][j];
+                for (let i = 0; i < n; i++) mu += ww[i] * xj[i];
                 mu /= W;
             }
             let ss = 0;
-            for (let i = 0; i < n; i++) ss += ww[i] * (Xk[i][j] - mu) * (Xk[i][j] - mu);
+            for (let i = 0; i < n; i++) ss += ww[i] * (xj[i] - mu) * (xj[i] - mu);
             const sd = Math.sqrt(ss / W) || 1;
             if (consts.length) T[consts[0]][j] = -mu / sd;
             T[j][j] = 1 / sd;
         }
-        Z = Xk.map(r => {
-            const z = new Array(kk).fill(0);
-            for (let c = 0; c < kk; c++) for (let m = 0; m < kk; m++) z[c] += r[m] * T[m][c];
-            return z;
-        });
+        // Z = Xk T, a column of Z for each column of T (row i's z[c] the
+        // sum over m of x_im T[m][c], added from 0 in m's order).
+        Z = [];
+        for (let c = 0; c < kk; c++) Z.push(new Float64Array(n));
+        for (let i = 0; i < n; i++) {
+            for (let c = 0; c < kk; c++) {
+                let z = 0;
+                for (let m = 0; m < kk; m++) z += Xk[m][i] * T[m][c];
+                Z[c][i] = z;
+            }
+        }
     }
-    const sv = dash_svd(Z.map((r, i) => r.map(v => v * sw[i])));
+    const sv = dash_svd_cols(scaled(Z), n);
     const U = sv.U.slice(0, rk), S = sv.S.slice(0, rk), V = sv.V.slice(0, rk);
     const bz = new Array(kk).fill(0);
     for (let a = 0; a < rk; a++) {
@@ -39439,7 +39655,7 @@ function dash_wls(X, y, w, wtype) {
     let rss = 0;
     for (let i = 0; i < n; i++) {
         let p = 0;
-        for (let c = 0; c < kk; c++) p += Z[i][c] * bz[c];
+        for (let c = 0; c < kk; c++) p += Z[c][i] * bz[c];
         resid[i] = y[i] - p;
         rss += ww[i] * resid[i] * resid[i];
     }
@@ -39467,6 +39683,26 @@ function dash_wls(X, y, w, wtype) {
     }
     return {beta: beta, keep: keep, T: T, basis: basis, meat: meat,
             resid: resid, rss: rss, N: W, df: df, s2: s2, rank: rk};
+}
+// lfit's line at the grid xg from the kept rows x, y and weights w (or
+// null; wtype as regress reads it): an x with no spread is the (weighted)
+// mean of y at every point -- regress omits x and twoway draws the
+// constant (measured 24sep2026) --; else least squares on [1, x - mean]
+// (dash_wls), the mean weighted as regress normalises the weights.  null
+// when no column is usable.  The lfit branch's line; GlyphMapper.map_lfit
+// draws first with it (_dash_lfit_line).
+function dash_lfit_line(x, y, w, wtype, xg) {
+    const n = x.length;
+    let lo = Infinity, hi = -Infinity;
+    for (const v of x) { if (v < lo) lo = v; if (v > hi) hi = v; }
+    if (hi - lo === 0) {
+        const m = dash_wmean(y, w || new Array(n).fill(1));
+        return xg.map(() => m);
+    }
+    const mu = dash_wmean(x, dash_weight_norm(w, wtype, n));
+    const fit = dash_wls(x.map(v => [1, v - mu]), y, w, wtype);
+    if (fit === null) return null;
+    return xg.map(v => fit.beta[0] + fit.beta[1] * (v - mu));
 }
 // _dash_fitci_se at the grid design Xg (rows [1, xg, ...]): stdp =
 // sqrt(z0' V z0) with V in the fit's SVD form (z0 the kept columns, through
@@ -39811,7 +40047,8 @@ function dash_lowess(x, y, bw, mean, noweight) {
 // are spliced from _LPOLY_ROT_CONSTANTS and _KERNELS, never transcribed.
 const _DASH_LPOLY_ROT_C = JSON.parse('__DASH_LPOLY_ROT_CONSTANTS__');
 const _DASH_LPOLY_SUPPORT = JSON.parse('__DASH_LPOLY_SUPPORT__');
-// np.linspace(lo, hi, n): i * step + lo, the last point exactly hi.
+// np.linspace(lo, hi, n): i * step + lo, the last point exactly hi.  The
+// grid kdensity, lpoly and lpolyci draw on (_dash_linspace).
 function dash_linspace(lo, hi, n) {
     const k = Math.max(1, Math.trunc(n));
     if (k === 1) return [lo];
@@ -39820,6 +40057,21 @@ function dash_linspace(lo, hi, n) {
     for (let i = 0; i < k; i++) o[i] = i * step + lo;
     o[k - 1] = hi;
     return o;
+}
+// mspline's points (twoway_mspline_parse.class:73-77): from each knot of
+// kx to the next, the knot and nb points strictly between, a + k (b -
+// a)/(nb + 1) as np.linspace(a, b, nb + 2)[:-1] places them; then the
+// last knot.  The mspline branch's grid; GlyphMapper.map_mspline draws
+// first with it (_dash_mspline_grid).
+function dash_mspline_grid(kx, nb) {
+    const xg = [];
+    for (let i = 0; i < kx.length - 1; i++) {
+        // np.linspace(a, b, nb + 2)[:-1]: a + k (b - a) / (nb + 1).
+        const a = kx[i], b = kx[i + 1], step = (b - a) / (nb + 1);
+        for (let k = 0; k < nb + 1; k++) xg.push(a + k * step);
+    }
+    xg.push(kx[kx.length - 1]);
+    return xg;
 }
 // GlyphMapper._lpoly_grid_plan's count: N (every row in memory, fixed at
 // build) when N < 50; else n() (50 when absent or at most 1) capped at N.
@@ -41649,86 +41901,21 @@ for (let ai = 0; ai < agg_configs.length; ai++) {
     // weights are then kept as PAIRS, a row surviving only when both are
     // finite and the weight is positive -- the same joint drop the Python
     // mapper applies.  An unweighted layer carries no wvar and keeps the
-    // original filter.
-    let vals, wts = null;
-    if (ac.wvar && _ac_data[ac.wvar]) {
-        const wcol = _pick(_ac_data[ac.wvar]);
-        vals = []; wts = [];
-        for (let i = 0; i < raw_col.length; i++) {
-            let v = raw_col[i], w = wcol[i];
-            if (v === null || v === undefined || isNaN(v)) continue;
-            if (w === null || w === undefined || isNaN(w)) continue;
-            // WP-29 P0.8: a date (and a date weight) in its Stata units,
-            // as the Python mapper reads it; a value with no Stata date is
-            // dropped with its row.  After the null tests: Number(null) is
-            // 0, a 1960 date.
-            if (ac.datekind) {
-                v = dash_stata_value_of(v, ac.datekind);
-                if (v === null) continue;
-            }
-            if (ac.wdatekind) {
-                w = dash_stata_value_of(w, ac.wdatekind);
-                if (w === null) continue;
-            }
-            if (!(w > 0)) continue;
-            vals.push(v); wts.push(w);
-        }
-    } else {
-        vals = raw_col.filter(v => v !== null && v !== undefined && !isNaN(v));
-        if (ac.datekind) {
-            vals = vals.map(v => dash_stata_value_of(v, ac.datekind))
-                       .filter(v => v !== null);
-        }
-    }
+    // original filter (dash_agg_rows).
+    const _kept = dash_agg_rows(ac, raw_col,
+        (ac.wvar && _ac_data[ac.wvar]) ? _pick(_ac_data[ac.wvar]) : null);
+    const vals = _kept.vals, wts = _kept.wts;
 
     // WP-31 C16: a recast layer's source as it stood (its base columns).
     const _prev = ac.recast_cols ? src.data : null;
     if (ac.type === 'histogram' && ac.rebin === true && vals.length) {
-        // WP-31 H6: twoway's grid over the kept rows, GlyphMapper.
-        // _histogram_grid's rule: discrete, each distinct value a bar of
-        // width() or the smallest spacing, from min - width/2; else from
-        // start() or the minimum, width() bars to the maximum, or bin()
-        // (else _stata_bin_count of the frequency-weight sum,
-        // int(min(sqrt N, 10 log10 N))) bars over it; one bar of width 1
-        // when every value is equal and no width() is given; at most 1000
-        // bars.  Written into this run's parsed config, which the branch
-        // below reads.
-        let glo = Infinity, ghi = -Infinity;
-        for (const v of vals) { if (v < glo) glo = v; if (v > ghi) ghi = v; }
-        let nw = vals.length;
-        if (wts) { let t = 0; for (const x of wts) t += x; nw = Math.round(t); }
-        const _cnt = () => nw < 1 ? 1 : Math.max(1, Math.trunc(Math.min(Math.sqrt(nw), 10 * Math.log(nw) / Math.log(10))));
-        let gw = (typeof ac.grid_width === 'number') ? ac.grid_width : null;
-        let gs, nb;
-        if (ac.discrete) {
-            if (gw === null) {
-                const u = Array.from(new Set(vals)).sort((a, b) => a - b);
-                let m = Infinity;
-                for (let k = 1; k < u.length; k++) { const d = u[k] - u[k - 1]; if (d > 0 && d < m) m = d; }
-                gw = isFinite(m) ? m : 1;
-            }
-            gs = glo - gw / 2;
-            nb = Math.max(1, Math.trunc((ghi - gs) / gw + 0.5));
-            if (nb > 1000) { nb = 1000; gw = (ghi - gs) / nb; }
-        } else {
-            gs = (typeof ac.grid_start === 'number') ? ac.grid_start : glo;
-            if (ghi === glo && gw === null) gw = 1;
-            let span = ghi - gs;
-            if (span <= 0) span = gw !== null ? 0 : (Math.abs(ghi) || 1);
-            if (gw !== null) {
-                const r = gw ? span / gw : Infinity;
-                if (!isFinite(r) || r > 1000) { gw = null; nb = _cnt(); }
-                else nb = Math.ceil(r);
-            } else {
-                nb = (typeof ac.grid_bin === 'number') ? Math.trunc(ac.grid_bin) : _cnt();
-            }
-            nb = Math.max(1, nb);
-            if (nb > 1000) { nb = 1000; gw = null; }
-            if (gw === null) gw = span / nb;
-        }
-        const ge = [];
-        for (let k = 0; k <= nb; k++) ge.push(gs + gw * k);
-        ac.start = gs; ac.width = gw; ac.bin = nb; ac.bin_edges = ge;
+        // WP-31 H6: twoway's grid over the kept rows (dash_hist_grid, as
+        // GlyphMapper._histogram_grid draws it first), under width(),
+        // start(), bin() and discrete as the build read them.  Written
+        // into this run's parsed config, which the branch below reads.
+        const _g = dash_hist_grid(vals, wts, ac.discrete, ac.grid_width,
+                                  ac.grid_start, ac.grid_bin);
+        ac.start = _g.start; ac.width = _g.width; ac.bin = _g.bin; ac.bin_edges = _g.edges;
     }
     if (ac.type === 'histogram') {
         const edges = ac.bin_edges;
@@ -41816,31 +42003,17 @@ for (let ai = 0; ai < agg_configs.length; ai++) {
             src.change.emit();
             continue;
         }
-        const counts = new Array(n_grid).fill(0);
-        // twoway__histogram_gen.ado:200-203, as the Python count
-        // (GlyphMapper._histogram_counts, WP-28 C2): every value is bar
-        // floor((v - start)/width), an index below 0 folded into bar 0
-        // and one at or past the last edge folded into the last bar --
-        // for the discrete grid and the continuous one alike.  ac.start/
-        // ac.width/ac.bin are the SAME numbers Python counted with, so
-        // this never rebuilds a width from bin_edges (an edges-derived
-        // width can differ from ac.width by an ULP and move a value
-        // across a bar).
-        if (ac.width > 0) {
-            for (let vi = 0; vi < vals.length; vi++) {
-                const v = vals[vi];
-                // An fweight counts its observation that many times; the
-                // density then divides by the weight total, as Stata's
-                // `tabulate midbin [fw]' does.
-                const wv = wts ? wts[vi] : 1;
-                let b = Math.floor((v - ac.start) / ac.width);
-                if (b < 0) b = 0;
-                if (b > n_grid - 1) b = n_grid - 1;
-                counts[b] += wv;
-            }
-        }
-        // else: the page never generates a config with a non-positive
-        // width; leave every count at zero rather than derive one.
+        // twoway__histogram_gen.ado:200-203, the count the build draws
+        // first with (dash_hist_counts; GlyphMapper._histogram_counts,
+        // WP-28 C2): every value is bar floor((v - start)/width), an index
+        // below 0 folded into bar 0 and one at or past the last edge
+        // folded into the last bar -- for the discrete grid and the
+        // continuous one alike.  ac.start/ac.width/ac.bin are the SAME
+        // numbers Python counted with, so this never rebuilds a width from
+        // bin_edges (an edges-derived width can differ from ac.width by an
+        // ULP and move a value across a bar).  The page never generates a
+        // config with a non-positive width; every count stays 0 there.
+        const counts = dash_hist_counts(vals, wts, ac.start, ac.width, n_grid);
         src.data = _hspan({
             top:   dash_scale(counts),
             left:  _hl,
@@ -41868,89 +42041,48 @@ for (let ai = 0; ai < agg_configs.length; ai++) {
             continue;
         }
         // DASH_KDE_RULE: silverman-0.9-min-sd-iqr/1.349
-        // This MUST stay identical to _stata_kde_bandwidth() in Python
-        // ([R] kdensity: w = 0.9 * m * n^(-1/5), m = min(sd, IQR/1.349)).
-        // When the two disagreed, touching any filter moved the curve even
+        // The bandwidth is dash_kde_bandwidth's, the rule the build draws
+        // first with (_stata_kde_bandwidth; [R] kdensity: w = 0.9 * m *
+        // n^(-1/5), m = min(sd, IQR/1.349)).  When the two were written
+        // twice and disagreed, touching any filter moved the curve even
         // though no rows had been removed.
         // A weighted layer: the weights paired with vals (see the top of
         // the loop).  The bandwidth then uses the weighted sd and Stata's
         // weighted percentiles with N = the weight total for an fweight
         // and the row count for an aweight (kdensity.ado:184-201), and the
         // density is sum w K / (sum w * h).  `wts' exists only when ac.wvar
-        // does; the unweighted arithmetic below is untouched.
+        // does.
         const wv = ac.wvar ? wts : null;
-        const wsum = wv ? wv.reduce((a, b) => a + b, 0) : n;
-        const neff = (wv && ac.wtype === 'fw') ? wsum : n;
         let h;
         if (ac.bw_fixed !== null && ac.bw_fixed !== undefined) {
             h = ac.bw_fixed;          // explicit bwidth() stays fixed
-        } else if (wv) {
-            if (!(neff > 1)) {
+        } else {
+            h = dash_kde_bandwidth(vals, wv, ac.wtype);
+            if (h === null) {
                 src.data = { x: [], y: [] };
                 src.change.emit();
                 continue;
             }
-            let mu = 0;
-            for (let i = 0; i < n; i++) mu += wv[i] * vals[i];
-            mu /= wsum;
-            let ss = 0;
-            for (let i = 0; i < n; i++) ss += wv[i] * (vals[i] - mu) * (vals[i] - mu);
-            const sd = Math.sqrt(ss * (neff / wsum) / (neff - 1));
-            const order = vals.map((v, i) => i).sort((a, b) => vals[a] - vals[b]);
-            const sx = order.map(i => vals[i]);
-            const sw = order.map(i => wv[i]);
-            const iqr = dash_wpctl(sx, sw, 75) - dash_wpctl(sx, sw, 25);
-            let m = iqr > 0 ? Math.min(sd, iqr / 1.349) : sd;
-            if (!(m > 0)) m = sd;
-            h = 0.9 * m * Math.pow(neff, -0.2);
-        } else {
-            const mu = vals.reduce((a, b) => a + b, 0) / n;
-            const variance = vals.reduce((a, b) => a + (b - mu) * (b - mu), 0) / (n - 1);
-            const sd = Math.sqrt(variance);
-            const sorted = vals.slice().sort((a, b) => a - b);
-            const q1 = dash_pctl(sorted, 25);
-            const q3 = dash_pctl(sorted, 75);
-            const iqr = q3 - q1;
-            let m = iqr > 0 ? Math.min(sd, iqr / 1.349) : sd;
-            if (!(m > 0)) m = sd;
-            h = 0.9 * m * Math.pow(n, -0.2);
         }
         // Every surviving value equal: the rule's bandwidth is 0, and
         // twoway draws its grid at a density of 0 (map_kdensity, EC-05,
         // WP-32), where the page cleared the curve.
         const _hzero = !(h > 0);
         if (_hzero) h = 0;
-        const kfn = dash_kernel(ac.kernel || 'epanechnikov');
         let xs = ac.x_grid;
         if (ac.regrid === true && ac.n >= 1) {
-            // WP-31 H6: the kept rows' grid (map_kdensity's linspace).
+            // WP-31 H6: the kept rows' grid (map_kdensity's, dash_linspace).
             let glo = Infinity, ghi = -Infinity;
             for (const v of vals) { if (v < glo) glo = v; if (v > ghi) ghi = v; }
             if (ac.boundary) { glo -= h; ghi += h; }
-            const gn = Math.floor(ac.n);
-            if (gn === 1) xs = [glo];
-            else {
-                const step = (ghi - glo) / (gn - 1);
-                xs = [];
-                for (let i = 0; i < gn; i++) xs.push(i * step + glo);
-                xs[gn - 1] = ghi;
-            }
+            xs = dash_linspace(glo, ghi, Math.floor(ac.n));
             // WP-47 basic:PT-11: omitanymiss draws the grid's first
             // points (_dash_kde_omit_keep).
             if (typeof ac.keep_first === 'number') xs = xs.slice(0, ac.keep_first);
         }
         // WP-29 P0.8: evaluated at the unit grid, drawn at x_grid.
         const xe = ac.x_eval || xs;
-        const ys = xe.map(x => {
-            if (_hzero) return 0;
-            let s = 0;
-            if (wv) {
-                for (let i = 0; i < n; i++) s += wv[i] * kfn((x - vals[i]) / h);
-                return s / (wsum * h);
-            }
-            for (const xi of vals) s += kfn((x - xi) / h);
-            return s / (n * h);
-        });
+        const ys = dash_kde_density(vals, xe, h, ac.kernel, wv);
         // area() (WP-31 C5, S12's key) scales the density; 1 without it.
         const _area = (ac.area === undefined || ac.area === null) ? 1 : ac.area;
         if (_area !== 1) for (let i = 0; i < ys.length; i++) ys[i] *= _area;
@@ -41966,23 +42098,14 @@ for (let ai = 0; ai < agg_configs.length; ai++) {
         src.change.emit();
     } else if (ac.type === 'lfit') {
         // WP-31 F1a: map_lfit on the kept rows -- fewer than two draw
-        // nothing; an x with no spread is the (weighted) mean of y; else
-        // least squares on [1, x - mean], on _fit_grid's points.
+        // nothing; else dash_lfit_line (an x with no spread is the
+        // (weighted) mean of y; else least squares on [1, x - mean]), on
+        // _fit_grid's points.
         const n = fx.length;
         if (n < 2) { dash_fit_write(src, ac, [], [], null); continue; }
         const xg = dash_fit_grid(fx, ac.n, ac.range, ac.atobs);
-        let lo = Infinity, hi = -Infinity;
-        for (const v of fx) { if (v < lo) lo = v; if (v > hi) hi = v; }
-        let yg;
-        if (hi - lo === 0) {
-            const m = dash_wmean(fy, fw || new Array(n).fill(1));
-            yg = xg.map(() => m);
-        } else {
-            const mu = dash_wmean(fx, dash_weight_norm(fw, ac.wtype, n));
-            const fit = dash_wls(fx.map(v => [1, v - mu]), fy, fw, ac.wtype);
-            if (fit === null) { dash_fit_write(src, ac, [], [], null); continue; }
-            yg = xg.map(v => fit.beta[0] + fit.beta[1] * (v - mu));
-        }
+        const yg = dash_lfit_line(fx, fy, fw, ac.wtype, xg);
+        if (yg === null) { dash_fit_write(src, ac, [], [], null); continue; }
         dash_fit_write(src, ac, xg, yg, null);
     } else if (ac.type === 'qfit') {
         // WP-31 F1a: map_qfit on the kept rows (_qfit_design, _dash_wls).
@@ -42191,13 +42314,7 @@ for (let ai = 0; ai < agg_configs.length; ai++) {
             continue;
         }
         const nb = Math.max(1, Math.min(300, Math.trunc(ac.n_between || 10)));
-        const xg = [];
-        for (let i = 0; i < cm.kx.length - 1; i++) {
-            // np.linspace(a, b, nb + 2)[:-1]: a + k (b - a) / (nb + 1).
-            const a = cm.kx[i], b = cm.kx[i + 1], step = (b - a) / (nb + 1);
-            for (let k = 0; k < nb + 1; k++) xg.push(a + k * step);
-        }
-        xg.push(cm.kx[cm.kx.length - 1]);
+        const xg = dash_mspline_grid(cm.kx, nb);
         dash_fit_write(src, ac, xg, dash_natural_cubic_spline(cm.kx, cm.ky, xg), null);
     } else if (ac.type === 'fpfit' || ac.type === 'fpfitci') {
         // WP-31 F1g: map_fpfit and map_fpfitci on the kept rows -- fewer
@@ -42535,7 +42652,7 @@ if (typeof stale_configs_json !== "undefined") {
 # The arithmetic is NOT repeated here.  dash_apply_kpis() is defined in
 # _FILTER_JS and carries Stata's percentile rule, the date-valued-statistic
 # branch and the %9.0g general format; a second copy would drift from
-# _stata_percentile() in Python.  The two constants are concatenated at
+# the one the build calls.  The two constants are concatenated at
 # wiring time so the function is in scope.
 _BRUSH_JS = """
 // `brush_source' is the source the user brushed; cb_obj is its Selection.
@@ -88390,9 +88507,10 @@ class ServerAppBuilder:
                     # jitter still read the seed).
                     _resolve_level, _dash_session_level,
                     _dash_histogram_ymode, _resolve_seed, _jitter_seed,
-                    _stata_percentile, _stata_weighted_percentile,
                     _stata_kde_bandwidth, _kde_curve,
-                    _mband_default_bands, _stata_bin_count,
+                    # _KERNELS' entries call the page's kernel.
+                    _dash_kernel,
+                    _mband_default_bands,
                     _histogram_heights,
                     # WP-18: the weight readers, the one weighted least
                     # squares the fitted lines' bands are built from, the
@@ -88415,6 +88533,9 @@ class ServerAppBuilder:
                     _dash_invnormal,
                     _dash_wls, _dash_fitci_std,
                     _dash_fitci_se, _natural_cubic_spline,
+                    # lfit's line, mspline's points and the grids of
+                    # kdensity, lpoly and lpolyci: the page's own rules.
+                    _dash_lfit_line, _dash_mspline_grid, _dash_linspace,
                     # WP-31 B4a: twoway contour's surface (grid, duplicate
                     # rule, thin-plate spline, Shepard, the cap); S26's
                     # mappers call it in both renderers.

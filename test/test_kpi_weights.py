@@ -171,8 +171,8 @@ class TestWeightedStatistics:
         ones = pd.Series(1.0, index=col.index)
         srt = np.sort(col.to_numpy(float))
         for p in range(1, 100):
-            assert (dr._stata_weighted_percentile(srt, np.ones(len(srt)), p)
-                    == dr._stata_percentile(srt, p)), p
+            assert (dr._dash_js("dash_wpctl", srt, np.ones(len(srt)), float(p))
+                    == dr._dash_js("dash_pctl", srt, float(p))), p
         for stat in _ALL:
             assert dr.DashRenderer._kpi_statistic(
                 col, stat, weights=ones, kind="fweight") == pytest.approx(

@@ -25,12 +25,12 @@ pytestmark = pytest.mark.batch
 
 class TestStataPercentileRule(helpers_of(_src.TestStataPercentileRule)):
     def test_the_served_app_carries_the_same_rule(self, tmp_path, truth):
-        """The app copies _stata_percentile by source; run its copy, which
-        hands the values to the page's rule in the app's engine (ARCH-4
-        option B), on real arrays where n is small."""
+        """The app carries the page's library: run its dash_pctl in the
+        app's engine (ARCH-4 option B), on real arrays where n is
+        small."""
         spec = _kpi_spec("price", "none", ["p97.5"])
         ns = _served_app(tmp_path, spec, _auto(truth))
-        fn = ns["_stata_percentile"]
+        fn = (lambda a, p: ns["_dash_js"]("dash_pctl", a, p))
         small = [c for c in truth["rule_cases"] if c[0] <= 2000][:300]
         assert len(small) >= 100
         bad = [(n, p, w) for n, p, w in small
@@ -136,7 +136,7 @@ class TestAnyGraphCanBeBrushed(helpers_of(_src.TestAnyGraphCanBeBrushed)):
             warnings.simplefilter("ignore")
             srcs[0].selected.indices = list(range(20))
         got = _served_cards(doc)["kb"]
-        want = dr._stata_percentile(
+        want = dr._dash_js("dash_pctl",
             np.sort(df["price"].to_numpy()[labels]), 97.5)
         assert _agrees(got, want), (got, want)
 

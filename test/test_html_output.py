@@ -1951,7 +1951,7 @@ class TestOutputBackendAndVisualMarkers:
         html = _render_to_html(spec, data)
         bars = _only_layer(html, "Quad")
         # y is 1..20.  Stata's default bin count, min(sqrt(N), 10*log10(N))
-        # truncated (dash_render.py _stata_bin_count, checked against Stata
+        # truncated (the page's dash_hist_bin_count, checked against Stata
         # there), is 4, and its default height is the density: numpy's
         # histogram of the same four bins.  '"top"' was looked for in the
         # page text, where BokehJS spells it 67 times.

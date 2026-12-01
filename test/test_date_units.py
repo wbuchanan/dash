@@ -899,21 +899,13 @@ def _run_node(script):
 class TestTheJsUnits:
 
     def test_the_pair_loop_converts_and_drops_out_of_range(self):
-        js = dr._FILTER_JS
-        lo = js.index("    let vals, wts = null;")
-        hi = js.index("    if (ac.type === 'histogram') {")
+        # The callback's pair loop is the page's dash_agg_rows (ARCH-4
+        # task 5a), run here in the build's engine.
         raw = [ms_td(14977), 1e18, ms_td(15000), ms_td(15010), None]
         wts = [ms_td(14980), ms_td(14985), None, ms_td(14995), ms_td(14999)]
-        script = (dr._DASH_FMT_JS
-                  + "\nconst ac = " + json.dumps(
-                      {"type": "histogram", "datekind": "td", "wvar": "w",
-                       "wdatekind": "td"})
-                  + ";\nconst _ac_data = " + json.dumps({"w": wts})
-                  + ";\nconst raw_col = " + json.dumps(raw)
-                  + ";\nconst _pick = c => c;\n"
-                  + "for (let _i = 0; _i < 1; _i++) {\n" + js[lo:hi]
-                  + "\nprocess.stdout.write(JSON.stringify({vals, wts}));\n}")
-        out = _run_node(script)
+        out = dr._dash_js("dash_agg_rows",
+                          {"type": "histogram", "datekind": "td", "wvar": "w",
+                           "wdatekind": "td"}, raw, wts)
         assert np.allclose(out["vals"], [14977.0, 15010.0]), out
         assert np.allclose(out["wts"], [14980.0, 14995.0]), out
 

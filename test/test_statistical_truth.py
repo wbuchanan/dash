@@ -132,7 +132,9 @@ class TestHistogramAgainstStata:
             if not var_is_y:
                 continue          # only the y column is checked in
             y, _ = datasets[ds]
-            got = dash_render._stata_bin_count(len(y))
+            # The rule is the page's alone (ARCH-4 option B): the build's
+            # grid reaches it through dash_hist_grid.
+            got = int(dash_render._dash_js("dash_hist_bin_count", len(y)))
             assert got == rec["stata_bin"], (
                 f"{key}: dash gives {got} bins, Stata gives "
                 f"{rec['stata_bin']} (cmd: {rec['cmd']})"
@@ -147,7 +149,8 @@ class TestHistogramAgainstStata:
     def test_the_rule_reproduces_every_recorded_bin_count(self, truth):
         """Check the FORMULA against all 8 probes, not just the two datasets."""
         for key, rec in truth["histogram_bin_rule_check"].items():
-            assert dash_render._stata_bin_count(rec["N"]) == rec["stata_bin"], key
+            assert dash_render._dash_js("dash_hist_bin_count", rec["N"]) \
+                == rec["stata_bin"], key
 
     def test_default_histogram_is_a_density(self, truth, datasets, mapper):
         """Stata: "density scales the bars so the sum of their areas is 1"."""

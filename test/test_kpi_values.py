@@ -23,8 +23,8 @@ Stata's percentile.** Stata uses Hyndman-Fan **type 2** — ``j = N*p/100``;
 integer ``j`` gives ``(x_j + x_{j+1})/2``, otherwise ``x_ceil(j)``. pandas
 defaults to type 7 and disagrees: p75 of ``mpg`` is **25** in Stata and
 **24.75** in pandas. ``dash_render`` already contains the correct
-implementation — ``_stata_percentile()`` — and the KPI paths simply never call
-it.
+implementation (now the page's ``dash_pctl``, which the build calls too) and
+the KPI paths simply never called it.
 
 Every expected value here comes from ``test/fixtures/kpi_truth.json``, measured
 in Stata with the command recorded beside it.
@@ -224,7 +224,7 @@ class TestPercentileKpisUseStatasRule:
     def test_the_two_rules_genuinely_disagree(self, truth, auto):
         """Guard against this test passing vacuously."""
         v = auto["mpg"].to_numpy(float)
-        stata = dash_render._stata_percentile(np.sort(v), 75)
+        stata = dash_render._dash_js("dash_pctl", np.sort(v), 75.0)
         pandas_ = float(pd.Series(v).quantile(0.75))
         assert stata != pytest.approx(pandas_), (
             "the two percentile rules agree on this data, so it cannot "

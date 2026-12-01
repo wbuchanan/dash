@@ -629,7 +629,9 @@ _SAVED_DIGEST = (
     # 0b2f540 -> deb9e66: the outer band levels one definition
     # (dash_contour_outer_levels), the build's packed cuts; the same proof
     # against 97a42352.
-    "deb9e66a3d60b2801cd53c8b964b5e57ba7e47b0b8621ed6409a62fee80e3449")
+    # deb9e66 -> 2d373c0: lfit, the histogram's grid and counts, the kernel
+    # density and the fit grids from the page; the same proof against 73581fc1.
+    "2d373c09c4a8f912fb2e2c66ce12f852e98bf84550bb71609c4b7a5aa83f5c0e")
 
 
 # ===========================================================================

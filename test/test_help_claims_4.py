@@ -343,10 +343,9 @@ class TestStataPercentileRule:
         assert len(bad) >= 1900, len(bad)
 
     def test_python_takes_statas_order_statistic(self, truth):
-        # ARCH-4 option B: the build's _stata_percentile hands the sorted
-        # values to the page's dash_pctl in its engine.  The rule is run
-        # there on x = 1..n without the array (a proxy, n up to 20
-        # million), and the Python name on real arrays where n is small.
+        # ARCH-4 option B: the rule is the page's dash_pctl, run in the
+        # build's engine on x = 1..n without the array (a proxy, n up to
+        # 20 million), and on real arrays where n is small.
         cases = [[n, p, float(w)] for n, p, w in truth["rule_cases"]]
         ctx = dr._dash_js_engine()["ctx"]
         bad = json.loads(ctx.eval(
@@ -364,7 +363,7 @@ class TestStataPercentileRule:
         small = [c for c in truth["rule_cases"] if c[0] <= 2000][:300]
         assert len(small) >= 100
         for n, p, want in small:
-            got = dr._stata_percentile(np.arange(1.0, n + 1.0), float(p))
+            got = dr._dash_js("dash_pctl", np.arange(1.0, n + 1.0), float(p))
             assert got == float(want), (n, p, want, got)
 
     def test_the_saved_pages_javascript_takes_statas_order_statistic(
@@ -986,7 +985,7 @@ class TestAnyGraphCanBeBrushed:
         rows = [int(i) for i in src.data[dr._ROW_ID_COLUMN]]
         picked = list(range(20))
         got = _saved_brush(r, "g2", picked)["kb"]
-        want = dr._stata_percentile(
+        want = dr._dash_js("dash_pctl",
             np.sort(df["price"].to_numpy()[[rows[i] for i in picked]]),
             97.5)
         assert _agrees(got, want), (got, want)

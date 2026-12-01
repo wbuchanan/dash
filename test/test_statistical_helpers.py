@@ -319,8 +319,21 @@ class TestNaturalCubicSpline:
 
 
 # ======================================================================
-# _stata_weighted_percentile / _stata_kde_bandwidth
+# the weighted percentile (dash_wpctl) / _stata_kde_bandwidth
 # ======================================================================
+def _pctl(a, p):
+    """Stata's percentile of the ascending *a*: the page's dash_pctl, run in
+    the build's engine (the build's own _stata_percentile went when the
+    kernel density's bandwidth became the page's, ARCH-4 task 5a)."""
+    return dr._dash_js("dash_pctl", np.asarray(a, dtype=float), float(p))
+
+
+def _wpctl(a, w, p):
+    """Stata's weighted percentile: the page's dash_wpctl."""
+    return dr._dash_js("dash_wpctl", np.asarray(a, dtype=float),
+                       np.asarray(w, dtype=float), float(p))
+
+
 class TestWeightedPercentile:
     PS = (1, 5, 10, 25, 50, 75, 90, 95, 99)
 
@@ -328,8 +341,8 @@ class TestWeightedPercentile:
     def test_unit_weights_are_statas_unweighted_percentile(self, n):
         a = np.sort(_RNG.integers(0, 6, n).astype(float))   # ties on purpose
         for p in self.PS:
-            assert dr._stata_weighted_percentile(a, np.ones(n), p) == \
-                dr._stata_percentile(a, p), (n, p)
+            assert _wpctl(a, np.ones(n), p) == \
+                _pctl(a, p), (n, p)
 
     @pytest.mark.parametrize("seed", range(6))
     def test_integer_weights_are_the_replicated_percentile(self, seed):
@@ -338,13 +351,13 @@ class TestWeightedPercentile:
         w = rng.integers(1, 5, 9).astype(float)
         rep = np.repeat(a, w.astype(int))
         for p in self.PS:
-            assert dr._stata_weighted_percentile(a, w, p) == \
-                dr._stata_percentile(rep, p), (seed, p)
+            assert _wpctl(a, w, p) == \
+                _pctl(rep, p), (seed, p)
 
     def test_an_exact_boundary_averages_the_neighbours(self):
         a = np.array([1.0, 2.0, 3.0, 4.0])
-        assert dr._stata_weighted_percentile(a, np.ones(4), 50) == 2.5
-        assert dr._stata_weighted_percentile(a, np.array([1.0, 1.0, 2.0, 1.0]), 50) == 3.0
+        assert _wpctl(a, np.ones(4), 50) == 2.5
+        assert _wpctl(a, np.array([1.0, 1.0, 2.0, 1.0]), 50) == 3.0
 
     def test_a_tie_the_float_running_sum_misses_is_still_a_tie(self):
         # The WP-18 review, 23sep2026: `summarize x [aw=w], detail' gives
@@ -357,12 +370,12 @@ class TestWeightedPercentile:
         # first filter move.
         x = np.array([1, 2, 3, 4, 5, 6, 7, 8, 30, 60], dtype=float)
         w = np.array([.15, .7, .15, .35, .2, .1, .35, .7, .35, .35])
-        assert dr._stata_weighted_percentile(x, w, 25) == 2.5
+        assert _wpctl(x, w, 25) == 2.5
         assert dr._stata_kde_bandwidth(x, w, "aw") == pytest.approx(2.3152252, rel=1e-7)
 
     def test_nothing_to_rank_is_missing(self):
-        assert math.isnan(dr._stata_weighted_percentile(np.array([]), np.array([]), 50))
-        assert math.isnan(dr._stata_weighted_percentile(np.array([1.0]),
+        assert math.isnan(_wpctl(np.array([]), np.array([]), 50))
+        assert math.isnan(_wpctl(np.array([1.0]),
                                                         np.array([0.0]), 50))
 
 
@@ -380,8 +393,8 @@ class TestKdeBandwidth:
         n = len(self.x)
         mu = float(w @ self.x) / w.sum()
         sd = math.sqrt(float(w @ (self.x - mu) ** 2) * n / w.sum() / (n - 1))
-        iqr = (dr._stata_weighted_percentile(self.x, w, 75)
-               - dr._stata_weighted_percentile(self.x, w, 25))
+        iqr = (_wpctl(self.x, w, 75)
+               - _wpctl(self.x, w, 25))
         want = 0.9 * min(sd, iqr / 1.349) * n ** -0.2
         assert dr._stata_kde_bandwidth(self.x, w, "aw") == pytest.approx(want, rel=1e-12)
         assert dr._stata_kde_bandwidth(self.x, 3.0 * w, "aw") == \

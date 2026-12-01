@@ -130,4 +130,4 @@ class TestEveryObservationIsCounted:
 
     def test_the_default_rule_is_unaffected(self):
         edges, _ = _grid({})
-        assert len(edges) - 1 == dr._stata_bin_count(len(_M))
+        assert len(edges) - 1 == dr._dash_js("dash_hist_bin_count", len(_M))

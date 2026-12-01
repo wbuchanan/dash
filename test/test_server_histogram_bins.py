@@ -1,7 +1,7 @@
 """The two modes disagreed about how many bars a histogram has.
 
 The standalone renderer derives the bin count from the data with Stata's own
-rule (``_stata_bin_count``: ``k = min(sqrt(n), 10*ln(n)/ln(10))``, truncated,
+rule (the page's ``dash_hist_bin_count``: ``k = min(sqrt(n), 10*ln(n)/ln(10))``, truncated,
 verified against Stata on auto/mpg and nlsw88/wage). The generated server app
 used a literal::
 
@@ -76,14 +76,15 @@ def _hist_widths(tmp_path, options=None, data=None):
 
 class TestTheServerUsesStatasBinRule:
     def test_auto_mpg_gets_statas_eight_bins(self, tmp_path):
-        assert _hist_widths(tmp_path) == dr._stata_bin_count(len(_MPG)) == 8
+        assert _hist_widths(tmp_path) == dr._dash_js(
+            "dash_hist_bin_count", len(_MPG)) == 8
 
     def test_an_explicit_bin_option_still_wins(self, tmp_path):
         assert _hist_widths(tmp_path, {"bin": "12"}) == 12
 
     def test_a_different_n_gives_a_different_count(self, tmp_path):
         small = _hist_widths(tmp_path, data=_MPG[:10])
-        assert small == dr._stata_bin_count(10)
+        assert small == dr._dash_js("dash_hist_bin_count", 10)
         assert small != 8
 
     def test_the_two_modes_now_agree(self, tmp_path):
