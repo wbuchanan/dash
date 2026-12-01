@@ -402,6 +402,7 @@ GENERATORS = {
     "intensity_truth.json": "scripts/extract_intensity_truth.do",
     "join_order_truth.json": "scripts/extract_join_order_truth.do",
     "kde_hist_fn_truth.json": "scripts/extract_kde_hist_fn_truth.do",
+    "kdensity_bandwidth_truth.json": "scripts/extract_kdensity_bandwidth_truth.do",
     "key_text_truth.json": "scripts/extract_key_text_truth.do",
     "kpi_pctile_truth.json": "scripts/extract_kpi_pctile_truth.do",
     "kpi_truth.json": "scripts/extract_kpi_truth.do",

@@ -696,11 +696,16 @@ class TestKpiCardMayNarrow:
         assert "min-width:160px" not in card
 
     def test_js_rebuild_card(self):
-        # The filter callback rebuilds the card from a JS template, which
-        # must keep the Python card's markup (test_scheme_review_fixes).
+        # The filter callback rebuilds the card with the page's
+        # dash_kpi_card, the template the build's first card calls too
+        # (ARCH-4 task 5a; test_scheme_review_fixes diffs the two): the
+        # markup is held once, in that function.
         src = open(dr.__file__, encoding="utf-8").read()
         assert "min-width:160px" not in src
-        assert src.count("min-width:min(160px,100%)\">") == 2
+        assert src.count("min-width:min(160px,100%)\">") == 1
+        js = dr._FILTER_JS
+        lo = js.index("function dash_kpi_card(")
+        assert "min-width:min(160px,100%)\">" in js[lo:js.index("\n}\n", lo)]
 
     def test_rendered_card(self):
         page = _saved_page(_spec([_graph("s1", [_sc("mpg", "weight")])],

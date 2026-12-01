@@ -139,7 +139,7 @@ def live_counts(rel):
     return counts
 
 
-FROZEN = {  # frozen at 9523a448 (WP-50 50-03-01); rebased onto f11d6c86, one count moved; tests the S3 batches added (by_layout, by_text, graph_text, js_fit_refit, scheme_consumption) counted 21nov2026; the served tests' counts moved with them to the _served.py files 27nov2026; the served tests' counts moved with them to the _served.py files 27nov2026; the served tests' counts moved with them to the _served.py files 27nov2026; the served tests' counts moved with them to the _served.py files 27nov2026; the saved-page halves of the two-format tests added 27nov2026
+FROZEN = {  # frozen at 9523a448 (WP-50 50-03-01); rebased onto f11d6c86, one count moved; tests the S3 batches added (by_layout, by_text, graph_text, js_fit_refit, scheme_consumption) counted 21nov2026; the served tests' counts moved with them to the _served.py files 27nov2026; the served tests' counts moved with them to the _served.py files 27nov2026; the served tests' counts moved with them to the _served.py files 27nov2026; the served tests' counts moved with them to the _served.py files 27nov2026; the saved-page halves of the two-format tests added 27nov2026; tests ARCH-4 task 5a added (date_axis_residuals, default_axes, server_layer_defects, by_remainder, js_fit_refit) counted 01dec2026
  'test/test_axis_format_fallback.py': {'TestAdversarial::test_format_text_never_reaches_code': 1,
                                        'TestAfterAMove::test_formatters_survive_a_move': 1,
                                        'TestAgainstTwoway::test_the_axis_text': 15,
@@ -307,6 +307,8 @@ FROZEN = {  # frozen at 9523a448 (WP-50 50-03-01); rebased onto f11d6c86, one co
                                'TestTheFollowUp::test_fixture': 1,
                                'TestTheFollowUp::test_outer_graphregion_draws_nothing': 2,
                                'TestTheFollowUp::test_ring0_sits_inside_the_titles': 2,
+                               'TestThePanelRule::test_rows_and_visibility': 6,
+                               'TestThePanelRule::test_the_page_applies_the_rule': 1,
                                'TestTheWiring::test_builder_defaults': 1,
                                'TestTheWiring::test_js_position': 1,
                                'test_compass_unit': 1,
@@ -429,6 +431,7 @@ FROZEN = {  # frozen at 9523a448 (WP-50 50-03-01); rebased onto f11d6c86, one co
                                       'TestNonDateFiguresAreUnchanged::test_a_date_axis_layer_carries_no_transform': 2,
                                       'TestNonDateFiguresAreUnchanged::test_no_transform_and_the_same_axes': 2,
                                       'TestOffDateLiterals::test_a_literal_past_the_browser_is_left_out_with_one_note': 2,
+                                      'TestOffDateLiterals::test_a_period_straddling_the_browser_s_limit_is_drawn': 1,
                                       'TestOffDateLiterals::test_drawn_after_a_filter_move': 2,
                                       'TestOffDateLiterals::test_drawn_in_both_modes': 2,
                                       'TestOffDateLiterals::test_it_equals_the_stata_rule_inside_stata_dates': 1,
@@ -494,6 +497,7 @@ FROZEN = {  # frozen at 9523a448 (WP-50 50-03-01); rebased onto f11d6c86, one co
                                'TestTheHelpers::test_axis_plan_shape': 1,
                                'TestTheHelpers::test_hull_roles': 1,
                                'TestTheHelpers::test_layer_extent_equals_the_python_reader': 1,
+                               'TestTheHelpers::test_layer_extent_is_the_pages_dash_axis_extent': 1,
                                'TestTheHelpers::test_padded_range_takes_a_margin': 1,
                                'TestTheHelpers::test_range_hull_inverts_any_margin': 1,
                                'TestTheHelpers::test_refinish_axes_is_idempotent': 1,
@@ -1504,6 +1508,8 @@ FROZEN = {  # frozen at 9523a448 (WP-50 50-03-01); rebased onto f11d6c86, one co
                                'TestCiConfig::test_qfitci_config_keys': 1,
                                'TestCiConfig::test_std_none_for_aw_stdf': 1,
                                'TestCiConfig::test_the_band_renderer_is_not_tagged': 1,
+                               'TestCiOutline::test_columns_of_other_lengths_have_no_outline': 3,
+                               'TestCiOutline::test_the_first_draw_s_outline_is_the_page_s': 1,
                                'TestCiStaleKind::test_lfitci_and_qfitci_are_refit': 1,
                                'TestCiWrite::test_rows': 1,
                                'TestFitGrid::test_a_constant_x': 1,
@@ -1600,6 +1606,8 @@ FROZEN = {  # frozen at 9523a448 (WP-50 50-03-01); rebased onto f11d6c86, one co
                                'TestMbandTwin::test_the_sample': 1,
                                'TestMsplineBranch::test_matches_python': 10,
                                'TestMsplineBranch::test_two_knots_are_the_knots': 1,
+                               'TestOnAxis::test_positions_and_off_marks': 9,
+                               'TestOnAxis::test_the_first_draw_marks_what_a_move_drops': 1,
                                'TestPartnerKeys::test_atobs_grid': 1,
                                'TestPartnerKeys::test_histogram_gap_and_offset': 2,
                                'TestPartnerKeys::test_histogram_without_keys_unchanged': 2,
@@ -2828,6 +2836,7 @@ FROZEN = {  # frozen at 9523a448 (WP-50 50-03-01); rebased onto f11d6c86, one co
                                        'TestTheLegendKeyRule::test_an_immediate_layer_is_keyed_as_twoway_keys_it': 1,
                                        'TestTheLegendKeyRule::test_the_level_reaches_the_band_key': 1,
                                        'TestTheLegendSaysTheSameThing::test_the_level_reaches_the_bands_key': 1,
+                                       'TestTheMaskedIndex::test_an_infinity_drops_its_row': 1,
                                        'TestTheMaskedIndex::test_it_drops_the_rows_masked_drops': 1,
                                        'TestTheMaskedIndex::test_it_keeps_the_original_order': 1,
                                        'TestTheMaskedIndex::test_join_order_selects_the_masked_rows': 1,

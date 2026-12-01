@@ -1054,14 +1054,16 @@ class TestTheDateHelpers:
         filtered card's year with getUTCFullYear(), 100."""
         # WP-28 section 11 (GAPS2 E1): the card is Stata's display of its
         # %t picture, written by dash_fmt_text; it read 01 Jan 0100,
-        # 0100, Jan 0100 and 01 Jan 0100 00:00:00.
+        # 0100, Jan 0100 and 01 Jan 0100 00:00:00.  The callback's text is
+        # the page's dash_kpi_text (ARCH-4 task 5a), which the build's
+        # first card calls too.
         js = dr._FILTER_JS
         from test_export import _run_js
-        start = js.index("        let text;")
-        end = js.index("        // Rebuild the complete Div HTML", start)
-        body = js[start:end]
+        assert "dash_kpi_text(result, k.fmt, k.datekind, k.storage)" in js
+        lo = js.index("function dash_kpi_text(")
+        fn = js[lo:js.index("\n}\n", lo) + 3]
         got = _run_js(
-            dr._DASH_FMT_JS +
+            dr._DASH_FMT_JS + fn +
             "const out = {};\n"
             "for (const kind of ['td', 'ty', 'tm', 'tc']) {\n"
             "  const k = {datekind: kind, fmt: '%' + kind};\n"
@@ -1069,8 +1071,8 @@ class TestTheDateHelpers:
             # its Stata value, 01jan0100 in each kind; it was epoch ms.
             "  const result = {td: -679350, ty: 100, tm: -22320,"
             " tc: -58695840000000}[kind];\n"
-            + body +
-            "  out[kind] = text;\n}\n"
+            "  out[kind] = dash_kpi_text(result, k.fmt, k.datekind,"
+            " k.storage);\n}\n"
             "process.stdout.write(JSON.stringify(out));\n")
         assert got == {"td": "01jan0100", "ty": "0100", "tm": "0100m1",
                        "tc": "01jan0100 00:00:00"}

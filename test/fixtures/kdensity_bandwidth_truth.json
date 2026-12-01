@@ -1,5 +1,12 @@
 {
-"source": "Stata 19 (StataNow, macOS, console batch), measured 01dec2026: summarize x [w], detail (r(N), r(sd), r(p25), r(p75)) and kdensity x [w], nograph (r(bwidth)), every double as float.hex",
+"_meta": {
+"stata_version": "19.5",
+"born_date": "04 Nov 2026",
+"extracted": " 1 Dec 2026",
+"source": "scripts/extract_kdensity_bandwidth_truth.do",
+"dash_commit": "aac2f05989c4f256f9fb907dda9d8cb0bd147f01",
+"method": "the first 40 of 1,500 datasets from set seed 20261201 (2 to 6 values each), unweighted, [aw=wa] and [fw=wf]: summarize x [w], detail (r(N), r(sd), r(p25), r(p75)) and kdensity x [w], nograph (r(bwidth)); every double written %21x in Stata and as float.hex here"
+},
 "cases": [
 {
 "k": 1,
