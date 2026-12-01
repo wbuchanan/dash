@@ -161,7 +161,7 @@ def _assert_lowess_same(x, y, bw, opts, exact):
         # ARCH-4 option B: the lowess drawn is the page's own (dash_lowess),
         # whose sums run in another order than the old loop's; a fitted
         # number may change in its last digits (the maintainer's ruling of
-        # 28nov2026), within 1e-9 of the data's size (PLAN.md, BR-B2).
+        # 28nov2026), within 1e-9 of the data's size (.archplan/PLAN.md, BR-B2).
         # Measured 01dec2026: at most 4.1e-12 of the size.
         size = max(1.0, float(np.max(np.abs(y), initial=0.0)))
         diff = float(np.max(np.abs(s0[ok] - s1[ok]), initial=0.0))
