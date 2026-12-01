@@ -268,6 +268,29 @@ The lpoly band's larger relative differences (up to 0.8) are round-off against r
 - Two are slower: the contour surface's thin-plate solve at 1,000 points takes 5.65 s in the page against numpy's 0.10 s, and dot's positions over 7.5 million dots 0.83 s against 0.05 s.
 - A served colour move now sends each plan's models to the engine and back (the colour rows, the level lines' sources, the key's items); not yet timed on large data.
 - `_stata_percentile` hands the whole sorted column to the page (E4): the kernel bandwidth's two percentiles take 0.24 s on 1,000,000 rows and 2.3 s on 7,500,000, where Python indexed two values.  The cost is the column's crossing (base64 doubles, then a JavaScript array), not the rule; `_stata_weighted_percentile` already paid it.  Candidates: one call for both percentiles, or a typed array the engine does not copy.
+- Done (`5bc833f6`): a call's arguments are written into the engine's line as an array literal, read once, where a JSON string of them was read twice.  One call with 7,500,000 doubles cost 0.94 s (0.09 s base64, 0.33 s encoding the text twice in Python, 0.51 s in the engine, of which the rule took 0.16 s); the two percentiles now take 1.38 s together (2.32 s before), and 0.16 s on 1,000,000 values (0.24 s).  What is left of a large column's cost is the base64 text and the engine's copy of it into a JavaScript array.
+
+### 01dec2026: large data and Stata sessions after the fixes
+
+The maintainer asked (01dec2026) that the work not be called complete until graphs are produced to the standard they were before option B.  Measured on 100,000 generated rows of auto's variables, 50 record specs, the tree before option B (`7bc17f9d`) and the branch timed one after the other:
+
+| Build | Before option B | Morning of 01dec2026 | After the fixes |
+|---|---|---|---|
+| All 50 together | 56.3 s | 89.3 s | 49.4 s |
+| lowess, noweight logit adjust | 9.71 s | 27.19 s | 0.40 s |
+| lowess (tricube) | 26.16 s | 25.58 s | 24.09 s |
+| contour, contourline, contour ccuts | 0.56-0.58 s | 5.49-5.70 s | 1.24-1.36 s |
+| dot | 0.68 s | 1.65 s | 1.05 s |
+| qfit, qfitci | 0.32 s | 0.69-0.73 s | 0.56-0.64 s |
+| fpfit, fpfitci | 0.32-0.34 s | 0.60-0.64 s | 0.59-0.60 s |
+| lfitci | 0.36 s | 0.47 s | 0.54 s |
+| Median of the 50 ratios | | | 1.03 |
+
+The fixes, each with its BUGS.md entry: a result's numeric rows cross back as one block and its large arrays as the engine's own buffers (`22106a14`); dot's ids by numpy (`1055261c`); the thin-plate solve without the eigenvectors (`55b236d3`, then `dash_symsolve`, `1e1b357d`, the maintainer's choice); lowess under noweight with sliding double-double sums (`e59710ed`, the maintainer's ruling); one engine for every build of a Stata session (`5743342a`: each build runs in a new `__main__`, and a `dash scatter` took 0.40-0.57 s against 0.106 s before option B; now 0.106-0.119 s).  The certification tier fell from 163 s to 116 s with that last fix.
+
+Still slower than before option B: the contour family (about 0.7 s more, the solve itself, in JavaScript against LAPACK), the least-squares fits and their bands (0.2-0.3 s more: `dash_wls` takes 0.14 s on 100,000 rows of three columns, its rows held as arrays), dot (0.37 s more: its rows cross back as three columns of two million values).  The least-squares fits are within BR-B5's twice (qfit at its edge, 2.02).  What would close more: the typed-array rewrites this task names (`dash_wls`, `dash_fp_fit`, `dash_lpoly_se`), bit for bit; for the contour, nothing short of numpy at build.
+
+The gate: 318 s before option B (30nov2026, pytest 178 s, cert 133 s); 358 s on the morning of 01dec2026; 341 s after the fixes under a load average of 39 to 62 from another project's test binary (pytest 219 s of which worker time grew in every file by about the same factor, cert 116 s).  Test files that swept a page rule one value a crossing were batched (`c44a367e`: 90 s of worker time to 7 s).
 
 ## Retirement list (proposed to the maintainer at ARCH-4's close)
 
