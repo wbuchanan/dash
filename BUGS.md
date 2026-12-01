@@ -8,7 +8,7 @@
   - File Names and Line Numbers: dash_render.py _dash_contour_bar_follow (served app only), _dash_ckey (the served redraw's key)
   - Description: Found 01dec2026 in ARCH-4 task 5a (the served-only copies' conversion).  After a filter move the served app's contour key takes its ticks from the served redraw, which falls back to #5 ticks in %9.0gc and ignores a graph's zlabel() (its rule and its format).  Measured over 8 key rules x 2 moves against a first draw of the kept rows: the saved page's own rule matched in 16 of 16, the served redraw's ticks in 9 (every case with a graph zlabel() was wrong).  The served app is suspended (25nov2026), so no user reaches it; the saved page is right.  Reproduction: the session's scratch c5a/conv/served/probe_ticks.py.
   - Suggested fix: Hand the page's dash_contour_key_follow the rule's ticks and the key's format (kfmt), which _dash_ckey does not carry today.
-  - Resolution: Open; the served app is suspended.
+  - Resolution: Not fixed: it stays open because the served application is suspended (25nov2026), so no user reaches it, and served work waits until the maintainer brings the application back (.archplan/served-revival.md). Graded S3 (ARCH-4): fidelity -- after a filter move only, in the suspended served app, a contour key under a graph zlabel() is ticked #5 in %9.0gc; the saved page's key is right.
 
 - [x] Title: A function missing everywhere drew nothing with a note
   - File Names and Line Numbers: dash_render.py _dash_join_glyph (a connected line's first draw)

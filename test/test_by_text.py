@@ -840,7 +840,10 @@ class TestAfterAFilterMove:
                        if isinstance(m, CustomJS)
                        and m.code not in (dr._DASH_SPAN_JS,
                                           dr._DASH_WIDTH_SCALE_JS)]:
-                assert "dash_by_" not in cb.code
+                # A page name, dash_by_*: every callback now carries the
+                # page's library (ARCH-4), whose comments may name a Python
+                # caller, _dash_by_*.
+                assert not re.search(r"\bdash_by_", cb.code)
                 for v in dict(cb.args).values():
                     vals = v if isinstance(v, (list, tuple)) else [v]
                     assert not {id(x) for x in vals} & held

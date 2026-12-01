@@ -589,9 +589,11 @@ class TestNoOpenEntryBlocksARelease:
     capability that fails visibly, S3 fidelity, hygiene, coverage or
     documentation drift -- and none is S1 or S2.  An entry opened later is
     graded when it is written, and one graded S1 or S2 stops the release.
+    The package is a work package (WP-NN) or, for an entry the
+    architecture plan's work opened, its package (ARCH-N).
     """
 
-    _GRADE = re.compile(r"\bGraded (S[1-3]) \(WP-\d{2}\): \S")
+    _GRADE = re.compile(r"\bGraded (S[1-3]) \((?:WP-\d{2}|ARCH-\d)\): \S")
 
     def test_every_open_entry_is_graded_once(self, bugs):
         entries, _p = bugs
@@ -630,7 +632,9 @@ class TestNoOpenEntryBlocksARelease:
             "output.\n")
         res = entries[0]["fields"]["Resolution"]
         assert self._GRADE.findall(res) == ["S1"]
+        assert self._GRADE.findall("Graded S3 (ARCH-4): x") == ["S3"]
         assert self._GRADE.findall("Graded S3: no package") == []
+        assert self._GRADE.findall("Graded S3 (ARCH-44): x") == []
 
 
 # ===========================================================================
