@@ -547,6 +547,100 @@ class TestTheBranch:
 
 
 # ---------------------------------------------------------------------------
+# The build cuts with the page's cutter (ARCH-4 option B, task 5a)
+# ---------------------------------------------------------------------------
+
+def _surface_of(df):
+    s = dr._dash_contour_surface(df["x"].to_numpy(float), df["y"].to_numpy(float),
+                                 df["z"].to_numpy(float), None)
+    return {"gx": np.asarray(s["gx"], float), "gy": np.asarray(s["gy"], float),
+            "gz": np.asarray(s["gz"], float).ravel(),
+            "nx": int(len(s["gx"])), "ny": int(len(s["gy"]))}
+
+
+def _same_arrays(a, b):
+    """Nested lists of arrays, equal value for value (bit for bit)."""
+    if isinstance(a, (list, tuple)):
+        return isinstance(b, (list, tuple)) and len(a) == len(b) and all(
+            _same_arrays(x, y) for x, y in zip(a, b))
+    return np.array_equal(np.asarray(a, float), np.asarray(b, float), equal_nan=True)
+
+
+class TestTheBuildCutsWithThePage:
+    """The build drew contourpy's polygons and lines, the page after a move
+    its own cutter's (one picture, two definitions); now the build draws
+    the page's: dash_contour_bands_packed (on dash_contour_outer_levels)
+    and dash_contour_lines_packed, through _dash_contour_page_cut."""
+
+    def test_bands_are_the_pages(self):
+        df = _frame()
+        cr = _mapped("contour", df, {"ccuts": "0.2 0.9 1.5"})
+        data = cr.fill_renderer.data_source.data
+        S = _surface_of(df)
+        cfg = cr._dash_contour_config
+        lv = [cfg["lo"]] + list(cfg["cuts"]) + [cfg["hi"]]
+        fl = dr._dash_js("dash_contour_outer_levels", lv, S["gz"])
+        assert list(data["lower_levels"]) == fl[:-1]
+        assert list(data["upper_levels"]) == fl[1:]
+        want = dr._dash_js("dash_contour_bands", S, fl, arrays="numpy")
+        assert _same_arrays(list(data["xs"]), want["xs"])
+        assert _same_arrays(list(data["ys"]), want["ys"])
+        # each band one polygon of its rings (the page's layout), or none
+        assert all(len(b) <= 1 for b in data["xs"])
+
+    def test_lines_are_the_pages(self):
+        df = _frame()
+        cr = _mapped("contourline", df, {"ccuts": "0.2 0.9 1.5"})
+        data = cr.line_renderer.data_source.data
+        want = dr._dash_js("dash_contour_lines", _surface_of(df), [0.2, 0.9, 1.5],
+                           arrays="numpy")
+        assert list(data["levels"]) == [0.2, 0.9, 1.5]
+        assert _same_arrays(list(data["xs"]), want["xs"])
+        assert _same_arrays(list(data["ys"]), want["ys"])
+
+    def test_boundary_lines_are_the_pages(self):
+        from bokeh.models import ColumnDataSource
+        from bokeh.plotting import figure
+        df = _frame()
+        fig = figure()
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            out = dr.GlyphMapper().map_contour(
+                fig, ColumnDataSource(df), "y", "x",
+                {"ccuts": "0.2 0.9 1.5", "alpattern": "dash"}, zvar="z")
+        [lr] = [r for r in out if "dash_contour_lines" in (r.tags or [])]
+        data = lr.line_renderer.data_source.data
+        want = dr._dash_js("dash_contour_lines", _surface_of(df), [0.2, 0.9, 1.5],
+                           arrays="numpy")
+        assert _same_arrays(list(data["xs"]), want["xs"])
+
+    def test_packed_cuts_unpack_to_the_cutters(self):
+        """_dash_contour_page_cut's unpacking of dash_contour_bands_packed
+        and dash_contour_lines_packed gives the cutter's own nesting."""
+        S = _surface_of(_frame())
+        gz = S["gz"].reshape(S["ny"], S["nx"])
+        lv = [-1.0, 0.2, 0.9, 1.5, 3.0]
+        cd, fl = dr._dash_contour_page_cut(S["gx"], S["gy"], gz, lv, True)
+        assert fl == dr._dash_js("dash_contour_outer_levels", lv, S["gz"])
+        want = dr._dash_js("dash_contour_bands", S, fl, arrays="numpy")
+        assert _same_arrays(cd.fill_data.xs, want["xs"]) and cd.line_data is None
+        cd, lv2 = dr._dash_contour_page_cut(S["gx"], S["gy"], gz, lv[1:-1], False)
+        want = dr._dash_js("dash_contour_lines", S, lv[1:-1], arrays="numpy")
+        assert lv2 == lv[1:-1] and _same_arrays(cd.line_data.ys, want["ys"])
+
+    def test_outer_levels(self):
+        """map_contour's rule, one definition: the ends move 1e-9 of the
+        span past the surface's least and greatest finite node, and only
+        outward."""
+        f = lambda lv, gz: dr._dash_js("dash_contour_outer_levels", lv, gz)  # noqa: E731
+        lv = [0.0, 1.0, 2.0, 10.0]
+        assert f(lv, [float("nan"), 3.0]) == lv
+        assert f(lv, [float("nan")] * 3) == lv
+        assert f(lv, [-5.0, 12.0, float("nan")]) == [
+            -5.0 - 1e-9 * (10.0 - 0.0), 1.0, 2.0, 12.0 + 1e-9 * (10.0 - 0.0)]
+
+
+# ---------------------------------------------------------------------------
 # The page
 # ---------------------------------------------------------------------------
 

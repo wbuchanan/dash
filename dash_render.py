@@ -28460,8 +28460,10 @@ class GlyphMapper:
         The surface is S23's (:func:`_dash_contour_surface`, interp()
         read as twoway reads it); the cuts, colours and key are twoway's
         (:func:`_dash_contour_cuts`, :func:`_dash_contour_colours`,
-        :func:`_dash_contour_fill_levels`).  Drawn by Bokeh's contour
-        renderer: ``#cuts + 1`` bands, no outline (twoway's
+        :func:`_dash_contour_fill_levels`).  Cut by the page's own cutter
+        (:func:`_dash_contour_page_cut`, the one the saved page re-cuts
+        with after a move; ARCH-4 option B task 5a) and drawn by Bokeh's
+        contour renderer: ``#cuts + 1`` bands, no outline (twoway's
         ``gm_linewidth .001``); under ``horizontal`` the surface is drawn
         turned here (the transposer turns glyphs, and a contour renderer
         has none).  The colour key is a ContourColorBar over twoway's z
@@ -28605,16 +28607,26 @@ class GlyphMapper:
             gx = np.array([0.0, 1.0])
             gy = np.array([0.0, 1.0])
             gz = np.full((2, 2), np.nan)
+        # ARCH-4 option B, task 5a: a surface is cut by the page's own
+        # cutter (_dash_contour_page_cut), the one the saved page re-cuts
+        # with after a move; the renderer is made over a grid of no node,
+        # as for Stata's polygons, and given the cut.
+        cut_here = drawable and cg is None
+        _cg = ((np.array([0.0, 1.0]), np.array([0.0, 1.0]),
+                np.full((2, 2), np.nan)) if cut_here else (gx, gy, gz))
         if lines_only:
             lcol, lwid = _dash_contour_line_style(options, colours, len(cuts))
             T = OptionTranslator
-            cr = fig.contour(x=gx, y=gy, z=gz,
-                             levels=[float(c) for c in cuts
-                                     if math.isfinite(c)] or [0.5],
+            _lv = [float(c) for c in cuts if math.isfinite(c)] or [0.5]
+            _cut = (_dash_contour_page_cut(gx, gy, gz, _lv, False)[0]
+                    if cut_here else None)
+            cr = fig.contour(x=_cg[0], y=_cg[1], z=_cg[2], levels=_lv,
                              line_color=lcol,
                              line_width=[T.translate_lwidth(w) for w in lwid])
             _band_cols = {k: list(v) for k, v in
                           cr.line_renderer.data_source.data.items()}
+            if _cut is not None:
+                cr.set_data(_cut)
             if cg is not None:
                 # WP-37 TR-13: Stata's lines, cut i's runs in item i.
                 from bokeh.plotting.contour import ContourData, LineData
@@ -28632,22 +28644,19 @@ class GlyphMapper:
             lv = [0.0, 1.0] if _no_rows else \
                 _dash_contour_fill_levels(cuts, ticks, zc_min, zc_max)
             lo, hi = lv[0], lv[-1]
-            # The outer bands hold every node: a spline overshoots the
-            # data's range, and twoway fills below the first cut and above
-            # the last whatever the value.  The key keeps the z axis's
-            # ends (lv).
-            fin = np.asarray(gz, dtype=float)
-            fin = fin[np.isfinite(fin)]
-            fl = list(lv)
-            if fin.size:
-                fl[0] = min(fl[0], float(fin.min()) - 1e-9 * (hi - lo))
-                fl[-1] = max(fl[-1], float(fin.max()) + 1e-9 * (hi - lo))
-            cr = fig.contour(x=gx, y=gy, z=gz, levels=fl,
+            # The outer bands hold every node (the page's
+            # dash_contour_outer_levels, one definition); the key keeps the
+            # z axis's ends (lv).  A grid of no node keeps lv.
+            _cut, fl = (_dash_contour_page_cut(gx, gy, gz, lv, True)
+                        if cut_here else (None, list(lv)))
+            cr = fig.contour(x=_cg[0], y=_cg[1], z=_cg[2], levels=fl,
                              fill_color=(list(colours)[:1] if _no_rows
                                          else list(colours)))
             _parts = _dash_contour_parts(options)
             _band_cols = {k: list(v) for k, v in
                           cr.fill_renderer.data_source.data.items()}
+            if _cut is not None:
+                cr.set_data(_cut)
             if cg is not None:
                 self._contour_gen_fill(cr, cg_runs, fl, _cg_xy)
         cr._dash_contour_sources = [cr.fill_renderer.data_source,
@@ -28784,7 +28793,18 @@ class GlyphMapper:
                 # numbers as a pattern per level.
                 kw["line_dash"] = [list(parts["dash"])] * max(len(
                     kw["levels"]), 1)
+            # ARCH-4 option B, task 5a: a surface with a node is cut by the
+            # page's cutter, as map_contour's bands are (a grid of no node:
+            # nothing drawn, or Stata's lines below).
+            _cut = None
+            if np.isfinite(np.asarray(gz, dtype=float)).any():
+                _cut = _dash_contour_page_cut(gx, gy, gz, kw["levels"],
+                                              False)[0]
+                kw.update(x=np.array([0.0, 1.0]), y=np.array([0.0, 1.0]),
+                          z=np.full((2, 2), np.nan))
             lr = fig.contour(**kw)
+            if _cut is not None:
+                lr.set_data(_cut)
             lr._dash_contour_sources = [lr.fill_renderer.data_source,
                                         lr.line_renderer.data_source]
             lr.tags = ["dash_contour_lines"]
@@ -35414,6 +35434,40 @@ def _dash_contour_fill_levels(cuts, ticks, zmin, zmax):
                      zmin, zmax)]
 
 
+def _dash_contour_page_cut(gx, gy, gz, levels, fill):
+    """The surface (*gx*, *gy*, *gz* (len(gy), len(gx))) cut by the page's
+    own cutter (ARCH-4 option B, task 5a): with *fill*, contour's bands
+    between the outer levels of *levels* (``dash_contour_bands_packed``:
+    ``dash_contour_outer_levels`` then ``dash_contour_bands``), else the
+    lines at *levels* (``dash_contour_lines_packed``).  Returns
+    ``(ContourData, levels drawn)`` in the layout the saved page writes
+    after a move: a band is one polygon holding its rings, filled even-odd,
+    or no polygon; a level's line its runs joined by a NaN."""
+    from bokeh.plotting.contour import ContourData, FillData, LineData
+    gz = np.asarray(gz, dtype=float)
+    S = {"gx": np.asarray(gx, dtype=float), "gy": np.asarray(gy, dtype=float),
+         "gz": gz.ravel(), "nx": int(gz.shape[1]), "ny": int(gz.shape[0])}
+    lv = [float(v) for v in levels]
+    name = "dash_contour_bands_packed" if fill else "dash_contour_lines_packed"
+    r = _dash_js(name, S, lv, arrays="numpy")
+    ends = np.cumsum(np.asarray(r["len"], dtype=int))[:-1]
+    xs, ys = np.split(r["x"], ends), np.split(r["y"], ends)
+    # the levels as arrays, as Bokeh's contour_data hands them on
+    if not fill:
+        return ContourData(fill_data=None, line_data=LineData(
+            xs=xs, ys=ys, levels=np.asarray(lv, dtype=float))), lv
+    fl = [float(v) for v in r["levels"]]
+    bx, by, k = [], [], 0
+    for n in np.asarray(r["rings"], dtype=int):
+        bx.append([xs[k:k + n]] if n else [])
+        by.append([ys[k:k + n]] if n else [])
+        k += n
+    fa = np.asarray(fl, dtype=float)
+    return ContourData(fill_data=FillData(
+        xs=bx, ys=by, lower_levels=fa[:-1], upper_levels=fa[1:]),
+        line_data=None), fl
+
+
 def _dash_is_horizontal_opts(options):
     """``horizontal`` given (and not ``vertical``) in a layer's options."""
     opts = options or {}
@@ -40705,8 +40759,9 @@ function dash_insert_breaks(xs, cols, gaps) {
 // Twins of _dash_contour_points, _dash_tps_kernel, _dash_tps_fit,
 // _dash_tps_eval, _dash_shepard, _dash_contour_grid and
 // _dash_contour_surface (S23), and a cutter whose level sets are those
-// contourpy draws for the Python side (Bokeh's contour_data); pinned by
-// test/test_contour_js.py.
+// contourpy draws (Bokeh's contour_data; the same pixels on every record
+// entry), which the build draws with too since ARCH-4 option B task 5a
+// (_dash_contour_page_cut); pinned by test/test_contour_js.py.
 // The distinct (y, x) points, finite x, y and z, sorted by y then x; a
 // repeated pair keeps its smallest z.
 function dash_contour_points(x, y, z) {
@@ -41222,6 +41277,71 @@ function dash_contour_bands(S, levels) {
         xs.push(rx.length ? [rx] : []); ys.push(ry.length ? [ry] : []);
     }
     return {xs: xs, ys: ys, lower_levels: levels.slice(0, -1), upper_levels: levels.slice(1)};
+}
+// The outer bands' levels (map_contour's rule, one definition: the
+// build's through dash_contour_bands_packed and the page's after a move,
+// ARCH-4 option B task 5a): the fill levels lv ([lo, cuts..., hi]) with
+// the first lowered and the last raised to hold every finite node of the
+// surface gz, 1e-9 of hi - lo past its least and greatest (a spline
+// overshoots the data's range, and twoway fills below the first cut and
+// above the last whatever the value; the key keeps lv's ends).
+function dash_contour_outer_levels(lv, gz) {
+    const out = Array.from(lv);
+    const lo = out[0], hi = out[out.length - 1];
+    let zlo = Infinity, zhi = -Infinity;
+    for (let i = 0; i < gz.length; i++) {
+        const v = gz[i];
+        if (Number.isFinite(v)) { if (v < zlo) zlo = v; if (v > zhi) zhi = v; }
+    }
+    if (zlo <= zhi) {
+        out[0] = Math.min(out[0], zlo - 1e-9 * (hi - lo));
+        out[out.length - 1] = Math.max(out[out.length - 1], zhi + 1e-9 * (hi - lo));
+    }
+    return out;
+}
+// The build's filled bands (GlyphMapper.map_contour, through
+// _dash_contour_page_cut; ARCH-4 option B task 5a): dash_contour_bands on
+// the outer levels of lv (dash_contour_outer_levels), packed for the
+// crossing -- every ring's x and y one after another (x, y), each ring's
+// length (len), each band's ring count (rings; 0 for a band with no
+// polygon) -- and the levels.
+function dash_contour_bands_packed(S, lv) {
+    const fl = dash_contour_outer_levels(lv, S.gz);
+    const B = dash_contour_bands(S, fl);
+    let nv = 0, nr = 0;
+    for (const b of B.xs) if (b.length) for (const r of b[0]) { nv += r.length; nr++; }
+    const x = new Float64Array(nv), y = new Float64Array(nv);
+    const len = new Float64Array(nr), rings = new Float64Array(B.xs.length);
+    let k = 0, j = 0;
+    for (let i = 0; i < B.xs.length; i++) {
+        if (!B.xs[i].length) continue;
+        const rx = B.xs[i][0], ry = B.ys[i][0];
+        rings[i] = rx.length;
+        for (let t = 0; t < rx.length; t++) {
+            x.set(rx[t], k); y.set(ry[t], k);
+            k += rx[t].length;
+            len[j++] = rx[t].length;
+        }
+    }
+    return {x: x, y: y, len: len, rings: rings, levels: fl};
+}
+// The build's lines (GlyphMapper.map_contour's contourline and
+// _contour_parts' boundary lines, through _dash_contour_page_cut):
+// dash_contour_lines packed for the crossing -- every level's line (its
+// runs joined by a NaN) one after another (x, y) and each one's length
+// (len).
+function dash_contour_lines_packed(S, levels) {
+    const L = dash_contour_lines(S, levels);
+    let nv = 0;
+    for (const v of L.xs) nv += v.length;
+    const x = new Float64Array(nv), y = new Float64Array(nv), len = new Float64Array(L.xs.length);
+    let k = 0;
+    for (let i = 0; i < L.xs.length; i++) {
+        x.set(L.xs[i], k); y.set(L.ys[i], k);
+        k += L.xs[i].length;
+        len[i] = L.xs[i].length;
+    }
+    return {x: x, y: y, len: len};
 }
 // twoway's cuts over the kept rows' z range (WP-31 B4d): the twin of
 // _dash_contour_cuts on the rule _dash_contour_cut_rule reads from the
@@ -42220,14 +42340,9 @@ for (let ai = 0; ai < agg_configs.length; ai++) {
             if (_lg) dash_contourline_legend(_lg, _cuts, _cd.line_color, _cd.line_width);
         } else {
             // The outer bands hold every node: their levels reach past
-            // the surface's least and greatest node (map_contour's rule).
-            const lv = [_lo].concat(_cuts, [_hi]);
-            let zlo = Infinity, zhi = -Infinity;
-            for (const v of S.gz) if (Number.isFinite(v)) { if (v < zlo) zlo = v; if (v > zhi) zhi = v; }
-            if (zlo <= zhi) {
-                lv[0] = Math.min(lv[0], zlo - 1e-9 * (_hi - _lo));
-                lv[lv.length - 1] = Math.max(lv[lv.length - 1], zhi + 1e-9 * (_hi - _lo));
-            }
+            // the surface's least and greatest node (map_contour's rule,
+            // one definition: dash_contour_outer_levels).
+            const lv = dash_contour_outer_levels([_lo].concat(_cuts, [_hi]), S.gz);
             const B = dash_contour_bands(S, lv);
             _cd.xs = B.xs; _cd.ys = B.ys;
             _cd.lower_levels = B.lower_levels; _cd.upper_levels = B.upper_levels;
@@ -88317,6 +88432,9 @@ class ServerAppBuilder:
                     # S3 batch 5: a colour list extended as twoway does.
                     _dash_colorlist_count, _dash_colorlist_extend,
                     _dash_contour_fill_levels, _dash_is_horizontal_opts,
+                    # ARCH-4 option B task 5a: the page's cutter draws
+                    # contour's bands and lines.
+                    _dash_contour_page_cut,
                     # WP-32: contour's boundary lines.
                     _dash_contour_parts,
                     # qfit's and qfitci's shared design (the WP-18 review).

@@ -1114,6 +1114,7 @@ FUNCTIONS = {
  '_dash_colorlist_extend': 'test/test_colorlist_quoted.py::test_contour_ccolors_extend_as_colorlist',
  '_dash_contour_line_style': 'test/test_contour_layers.py::TestLines::test_each_probe',
  '_dash_contour_fill_levels': 'test/test_contour_layers.py::TestContourDraws::test_renderer_levels_and_colours',
+ '_dash_contour_page_cut': 'test/test_contour_js.py::TestTheBuildCutsWithThePage::test_packed_cuts_unpack_to_the_cutters',
  '_dash_is_horizontal_opts': 'test/test_contour_layers.py::TestHorizontal::test_swapped',
  '_parse_axis_angle': 'test/test_graph_options.py::TestParseAxisAngle::test_angle_horizontal',
  '_parse_scale_range': 'test/test_varlist_expansion.py::test_tsline_without_x_variable_reports_tsset',
