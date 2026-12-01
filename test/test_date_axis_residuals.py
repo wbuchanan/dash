@@ -824,8 +824,9 @@ _PLAIN_DIGESTS = {
         # 9f8d3507: da335530... -> a8966cec....  ARCH-4 task 5a, the page's
         # dash_axis_place joins through dash_axis_join, against 6b74433c:
         # a8966cec... -> 25109b3a....  Task 5a's light rules, against
-        # 437a3bad: 25109b3a... -> c145051a....
-        "c145051a1d3ff315b496458105e0b920c7324ca76f0ffe460c1700de1e10b4d5",
+        # 437a3bad: 25109b3a... -> c145051a....  dash_stata_value_of's
+        # last day, against c886e95d: c145051a... -> fc05ec20....
+        "fc05ec200d7ddb4ebb56ce50a1fbfe1b28e3a2a90095ad4798bac533b0ed087b",
     ("saved", "yaxis2"):
         # ARCH-4 option B batch 1, the same proof against fbae9031:
         # 0d7e582f... -> 33ca4736....  Batch 3c, the same proof against
@@ -836,7 +837,9 @@ _PLAIN_DIGESTS = {
         # 8f05654d... -> 733c6cb5....  ARCH-4 task 5a's dash_axis_join,
         # against 6b74433c: 733c6cb5... -> a8fa01aa....  Task 5a's light
         # rules, against 437a3bad: a8fa01aa... -> ac7cc9cd....
-        "ac7cc9cd54f75ca9d8a68dec513787a3a593d76566a0e0d4c55510e9ef569304",
+        # dash_stata_value_of's last day, against c886e95d: ac7cc9cd... ->
+        # e635607e....
+        "e635607ebc761f1f86382cfa12a79102658c1ac563c477c018e59f95576f6fe9",
     ("served", "plain"):
         "85adaf761c753e411a344c0ecc490bfeb40e7e1752e4a93a848668f09d70c6e5",
     ("served", "yaxis2"):

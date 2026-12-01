@@ -37306,9 +37306,12 @@ function dash_stata_value_of(columnValue, dateKind) {
         return (v >= -58695840000000 && v <= 253717919999999) ? v : null;
     }
     if (dateKind === "td") {
+        // a day's time of day is still that day: 31dec9999 at noon,
+        // 2936549.5, is a date, as dash_date_units reads it
         var v2 = (ms - STATA_EPOCH_UNIX_MS) / 86400000.0;
         var r = _DASH_FMT_RANGE.d;
-        return (v2 >= r[0] && v2 <= r[1]) ? v2 : null;
+        var d2 = Math.floor(v2);
+        return (d2 >= r[0] && d2 <= r[1]) ? v2 : null;
     }
     var unitMap = {tw: "w", tm: "m", tq: "q", th: "h", ty: "y"};
     var unit = unitMap[dateKind];

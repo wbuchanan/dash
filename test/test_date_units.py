@@ -310,6 +310,32 @@ class TestTheUnitHelpers:
         col = dr._stata_dates_to_datetime(pd.Series([14977.0]), "td")
         assert list(dr._dash_date_units(col, "zz")) == [ms_td(14977.0)]
 
+    def test_the_page_s_two_readings_of_a_date_agree(self):
+        # The page reads a date's Stata value twice: dash_date_units (the
+        # build's _dash_date_units, a layer's columns) and
+        # dash_stata_value_of (a filter move's kept rows, the KPI card, the
+        # contour's z range).  One answer for every value: NaN where the
+        # one is null.  31dec9999 at noon, %td 2936549.5, is a date (Stata
+        # displays it 31dec9999); dash_stata_value_of dropped it.
+        E = float(dr._STATA_EPOCH_UNIX_MS)
+        lo, hi = dr._DASH_FMT_RANGE["d"]
+        days = [lo - 1, lo - 0.5, lo, lo + 0.25, 0, 14977.5, hi - 0.5, hi,
+                hi + 0.5, hi + 0.999, hi + 1, hi + 1.5]
+        ms = [E + d * 86400000.0 for d in days]
+        ms += [E + dr._STATA_MS_MIN - 1, E + dr._STATA_MS_MIN,
+               E + dr._STATA_MS_MAX, E + dr._STATA_MS_MAX + 1]
+        ms = np.array(ms)
+        for kind in ("td", "tc", "tw", "tm", "tq", "th", "ty"):
+            a = dr._dash_js_map("dash_stata_value_of", ms, kind)
+            b = dr._dash_js_map("dash_date_units", ms, kind)
+            a = [math.nan if v is None else v for v in a]
+            same = [(x == y) or (x != x and y != y) for x, y in zip(a, b)]
+            assert all(same), (kind, [(m, x, y) for m, x, y, s
+                                      in zip(ms, a, b, same) if not s])
+        noon = dr._dash_js("dash_stata_value_of", E + (hi + 0.5) * 86400000.0,
+                           "td")
+        assert noon == hi + 0.5
+
     def test_units_to_axis_places_whole_and_fractional_periods(self):
         got = dr._dash_units_to_axis(np.array([492.0, 492.5, 493.0]), "tm")
         want = [_ts_ms(pd.Timestamp(s)) for s in

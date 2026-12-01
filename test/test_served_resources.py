@@ -614,7 +614,9 @@ _SAVED_DIGEST = (
     # the CI outline, the off-axis test, the save stem; one copy of each
     # date rule, the civil calendar in _DASH_CIVIL_JS); the same proof
     # against 437a3bad.
-    "d1dcd97e65e9c82ef58e1c91f78d6c6d85775750c3ec8d1d5a733a5d75a7b62d")
+    # d1dcd97 -> a38f6fd: dash_stata_value_of keeps a %td time of day on
+    # 31dec9999; the same proof against c886e95d.
+    "a38f6fd13645a55d53d9572b661ef3717bd98fe7c164f5a4343c8cda925c4cdf")
 
 
 # ===========================================================================
