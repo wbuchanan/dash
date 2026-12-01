@@ -82,6 +82,21 @@ class TestCanon:
         assert normalise.digest(normalise.canon(doc("a()", 1), mask_code=True)) != \
             normalise.digest(normalise.canon(doc("a()", 2), mask_code=True))
 
+    def test_mask_code_hides_a_transforms_functions(self):
+        # a CustomJSTransform's func and v_func are script text too: the
+        # date transform's carry the page's calendar (ARCH-4 task 5a), and
+        # a change to that text alone is a change of code, as a callback's
+        def doc(func, arg):
+            return [_model("CustomJSTransform", "p1", func=func,
+                           v_func="v" + func, args={"n": arg})]
+        masked = [normalise.digest(normalise.canon(doc(f, 1), mask_code=True))
+                  for f in ("a()", "b()")]
+        assert masked[0] == masked[1]
+        assert normalise.digest(normalise.canon(doc("a()", 1))) != \
+            normalise.digest(normalise.canon(doc("b()", 1)))
+        assert normalise.digest(normalise.canon(doc("a()", 1), mask_code=True)) != \
+            normalise.digest(normalise.canon(doc("a()", 2), mask_code=True))
+
     def test_a_set_is_compared_as_a_set(self):
         def doc(entries):
             return [_model("A", "p1", s={"type": "set", "entries": entries})]

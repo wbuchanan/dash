@@ -90,7 +90,8 @@ def flatten(roots, mask_code=False):
         if isinstance(o, str):
             if o in ids:
                 return {"@": o}  # an id held as a plain value
-            if mask_code and key == "code":
+            # a callback's body, and a CustomJSTransform's func and v_func
+            if mask_code and key in ("code", "func", "v_func"):
                 return CODE
             return gunzip(o)
         return o
