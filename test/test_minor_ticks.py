@@ -434,6 +434,54 @@ class TestAfterAMove:
         assert _near([r[0] for r in _label_rows(f, "x")], want)
 
 
+class TestTheLabelTextAfterAMove:
+    """Task 5a's bugs (a) and (b): after a move the saved page wrote a ##N
+    label through a formatter's doFormat, where the first draw wrote it as
+    twoway does -- in the document's decimal mark (a label's format() model
+    was made with no document, so a period) and with its value label under
+    valuelabel.  Both now write the page's dash_minor_text."""
+
+    def _rows(self, plots, go, dp=None):
+        spec = tda._spec(plots, go, filt=tda._DROP[0], formats=_FORMATS)
+        if dp:
+            spec["build_options"]["dp"] = dp
+        first = _label_rows(tda._figs("saved", spec)[0], "x")
+        after = _label_rows(tda._after("saved", spec, tda._DROP[1],
+                                       tda._DROP[2])[0], "x")
+        return first, after
+
+    def test_a_label_format_keeps_the_documents_decimal_mark(self):
+        first, after = self._rows(_SC, {"xlabel": "2000(1000)5000",
+                                        "xmlabel": "##2, format(%9.1f)"},
+                                  dp="comma")
+        assert first == [(2500.0, "2500,0"), (3500.0, "3500,0"),
+                         (4500.0, "4500,0")]
+        assert after == first
+
+    def test_a_value_label_is_kept(self):
+        first, after = self._rows([P("scatter", "mpg", "foreign")],
+                                  {"xlabel": "-1(2)3",
+                                   "xmlabel": "##2, valuelabel"})
+        assert first == [(0.0, "Domestic"), (2.0, "2")]
+        assert after == first
+
+    def test_a_zoom_writes_them_too(self):
+        # The zoom code carries the page's format writer when it writes
+        # ##N labels, so they read as the first draw writes them.
+        spec = tda._spec(_SC, {"ymlabel": "##2, format(%9.1f)"},
+                         formats=_FORMATS)
+        spec["build_options"]["dp"] = "comma"
+        f = tda._saved(spec).figures["g1"]
+        rng = f.y_range
+        rng.start, rng.end = 20.0, 30.0
+        cb = tda._zoom_cb(rng)
+        assert "function dash_fmt_text(" in cb.code
+        js_runner.JsSession([cb]).run(cb, cb_obj=rng)
+        rows = _label_rows(f, "y")
+        assert rows and all(t == dr._dash_fmt_text(p, "%9.1f", dp="comma")
+                            and "," in t for p, t in rows), rows
+
+
 class TestZoom:
     @pytest.mark.parametrize("mode", _MODES)
     def test_between_follows_a_zoom(self, mode):

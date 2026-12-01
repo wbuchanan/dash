@@ -68,19 +68,30 @@ class TestTheFixtures:
 
 
 class TestTheFormatAfterAMove:
+    # Flipped (task 5a, bug a): the plan named a formatter model ("fm")
+    # whose doFormat the page wrote with; that was wrong because a label's
+    # format() model was made with no document (its decimal mark a period)
+    # and no formatter knows the value labels.  The plan now carries what
+    # the page's dash_minor_text writes with ("text").
     def test_the_page_writes_in_the_format(self):
         r = _saved({"xlabel": "0(1000)5000",
                     "xmlabel": "##2, format(%9.2f)"})
-        a, models = _minor_entry(r)
-        assert a is not None and a["minor"]["fm"] >= 0
-        fm = models[a["minor"]["fm"]]
-        assert dict(fm.args)["fmt"] == "%9.2f"
+        a, _models = _minor_entry(r)
+        assert a is not None and "fm" not in a["minor"]
+        t = a["minor"]["text"]
+        assert t["lfmt"] == "%9.2f"
+        assert dr._dash_js("dash_minor_text", 2500.0, t) == \
+            dr._dash_fmt_text(2500.0, "%9.2f") == "2500.00"
 
     def test_without_a_format_the_axis_writer(self):
         r = _saved({"xlabel": "0(1000)5000", "xmlabel": "##2"})
-        a, models = _minor_entry(r)
+        a, _models = _minor_entry(r)
         f = list(r.figures.values())[0]
-        assert models[a["minor"]["fm"]] is tda._axis(f, "x").formatter
+        t = a["minor"]["text"]
+        w = dict(tda._axis(f, "x").formatter.args)
+        assert t["lfmt"] is None and t["afmt"] == w["fmt"]
+        assert dr._dash_js("dash_minor_text", 2500.0, t) == \
+            dr._dash_fmt_text(2500.0, w["fmt"], dp=w["dp"])
 
 
 class TestATypedList:

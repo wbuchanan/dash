@@ -616,7 +616,9 @@ _SAVED_DIGEST = (
     # against 437a3bad.
     # d1dcd97 -> a38f6fd: dash_stata_value_of keeps a %td time of day on
     # 31dec9999; the same proof against c886e95d.
-    "a38f6fd13645a55d53d9572b661ef3717bd98fe7c164f5a4343c8cda925c4cdf")
+    # a38f6fd -> adbc0aa: the page writes ##N labels with dash_minor_text; the
+    # same proof against b4a1c446.
+    "adbc0aaae325950fcddb5b00d2c07dd8d4dbdf8dc49e7781781cc21778da9cd1")
 
 
 # ===========================================================================

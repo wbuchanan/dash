@@ -52845,6 +52845,24 @@ function dash_minor_between(rule, n, lo, hi, lab, kind) {
     if (typeof hi !== "number" || !isFinite(hi)) hi = rmax;
     return dash_r_minor_between(rmin, rmax, gap, n, lo, hi, !!lab, kind === "log");
 }
+// WP-31 D1 (D-24.e): the text twoway writes at a minor position v -- its
+// value label under valuelabel (t.vl: [code, text, exact] pairs, a code
+// meeting v exactly, else at 15 significant digits, as Python's "%.15g"
+// names a code), else v in the label's format() (t.lfmt), the axis
+// writer's (t.afmt) or %9.0g, a date read back through the writer's kind,
+// written by the page's writer with its storage type and the document's
+// decimal mark (t.dp).  _dash_minor_text calls it for an axis's positions
+// at once; dash_minor_place writes the labels with it.
+function dash_minor_text(v, t) {
+    if (t.valuelabel && t.vl && t.vl.length) {
+        const r = Number(Number(v).toPrecision(15));
+        for (const p of t.vl) if (p[2] ? v === p[0] : r === p[0]) return String(p[1]);
+    }
+    const val = t.kind ? dash_stata_value_of(v, t.kind) : v;
+    if (val === null || val === undefined) return ".";
+    return dash_fmt_text(val, t.lfmt || t.afmt || "%9.0g", t.storage || null,
+                         t.dp || "period", null);
+}
 function dash_minor_place(a, models, lo, hi) {
     const mn = a && a.minor;
     if (!mn) return;
@@ -52867,7 +52885,6 @@ function dash_minor_place(a, models, lo, hi) {
             if (fx.change) fx.change.emit();
         }
     }
-    const f = mn.fm >= 0 ? models[mn.fm] : null;
     // WP-31 D1b: a far-side or outer axis's pool of Labels, re-placed
     // as _dash_finish_minor_ticks re-places it.
     if (Array.isArray(mn.far) && mn.far.length
@@ -52877,10 +52894,7 @@ function dash_minor_place(a, models, lo, hi) {
             if (!lab) continue;
             const attrs = {};
             if (i < pl.length) {
-                let s = String(pl[i]);
-                try {
-                    if (f && typeof f.doFormat === "function") s = String(f.doFormat([pl[i]], {loc: 0})[0]);
-                } catch (err) { s = String(pl[i]); }
+                const s = dash_minor_text(pl[i], mn.text);
                 if (lab[mn.which] !== pl[i]) attrs[mn.which] = pl[i];
                 if (lab.text !== s) attrs.text = s;
                 if (lab.visible !== true) attrs.visible = true;
@@ -52896,12 +52910,8 @@ function dash_minor_place(a, models, lo, hi) {
     const pos = Array.from(src.data.pos || []).slice(0, mn.nfix);
     const text = Array.from(src.data.text || []).slice(0, mn.nfix);
     for (const v of pl) {
-        let s = String(v);
-        try {
-            if (f && typeof f.doFormat === "function") s = String(f.doFormat([v], {loc: 0})[0]);
-        } catch (err) { s = String(v); }
         pos.push(v);
-        text.push(s);
+        text.push(dash_minor_text(v, mn.text));
     }
     const old = src.data;
     if (dash_axis_same(Array.from(old.pos || []), pos)
@@ -55234,30 +55244,60 @@ def _dash_axis_majors(ax):
     return []
 
 
-def _dash_minor_text(ax, v, spec=None, value_labels=None):
-    """The text twoway writes at minor position *v* of axis *ax*: the value
-    label (with ``valuelabel``), else *v* in the label option's
-    ``format()`` or the axis's own writer's format (its formatter's
-    ``fmt``, a date read back from epoch milliseconds through its
-    ``kind``), else %9.0g (WP-31 D1, D-24.e)."""
+def _dash_minor_text(ax, vs, spec=None, value_labels=None):
+    """The texts twoway writes at minor positions *vs* of axis *ax*: the
+    value label (with ``valuelabel``), else the position in the label
+    option's ``format()`` or the axis's own writer's format (its
+    formatter's ``fmt``, a date read back from epoch milliseconds through
+    its ``kind``), else %9.0g (WP-31 D1, D-24.e).  The page's own
+    ``dash_minor_text`` (ARCH-4 option B), one crossing for the positions,
+    over what :func:`_dash_minor_text_spec` hands it; a list of texts."""
+    vs = [float(v) for v in vs]
+    if not vs:
+        return []
+    return [str(t) for t in _dash_js_map(
+        "dash_minor_text", np.asarray(vs, dtype=float),
+        _dash_minor_text_spec(ax, spec, value_labels))]
+
+
+def _dash_minor_text_spec(ax, spec=None, value_labels=None):
+    """What the page's ``dash_minor_text`` reads to write axis *ax*'s minor
+    labels (the plan's ``minor.text``): the label option *spec*'s
+    ``valuelabel`` and ``format()``; the axis writer's format, date kind,
+    storage type and decimal mark (its formatter's args, the document's
+    mark; a period when the axis has no writer of its own); and the value
+    labels *value_labels* (``{code: text}``) as ``[code, text, exact]``
+    pairs -- a code given as a number met exactly, then one given as the
+    text Python writes a number in (``"%.15g"``, :func:`_fmt_num`) met at
+    15 significant digits; a text no number writes is never met.  Numbers
+    and texts only."""
     spec = spec or {}
-    if spec.get("valuelabel") and value_labels:
-        keys = [v, float(v), _fmt_num(v)]
-        for k in keys:
-            if k in value_labels:
-                return str(value_labels[k])
     f = getattr(ax, "formatter", None)
     args = dict(getattr(f, "args", None) or {}) if f is not None else {}
-    fmt = spec.get("format") or args.get("fmt") or "%9.0g"
-    kind = str(args.get("kind") or "")
-    val = _dash_stata_value_of(v, kind) if kind else v
-    if val is None:
-        return "."
-    try:
-        return _dash_fmt_text(val, fmt, storage=args.get("storage") or None,
-                              dp=args.get("dp", "period"))
-    except Exception:  # noqa: BLE001 -- a format the writer refuses
-        return _fmt_num(v)
+    exact, near = [], []
+    if spec.get("valuelabel"):
+        for k, t in dict(value_labels or {}).items():
+            if isinstance(k, (int, float, np.integer, np.floating)) \
+                    and not isinstance(k, (bool, np.bool_)):
+                if math.isfinite(float(k)):
+                    exact.append([float(k), str(t), 1])
+                continue
+            try:
+                x = float(k) if isinstance(k, str) else None
+            except ValueError:
+                x = None
+            # (a position is a finite number: no other code meets one)
+            if x is not None and math.isfinite(x) and _fmt_num(x) == k:
+                near.append([x, str(t), 0])
+    lfmt, afmt = spec.get("format"), args.get("fmt")
+    storage, dp = args.get("storage"), args.get("dp", "period")
+    return {"valuelabel": bool(spec.get("valuelabel")), "vl": exact + near,
+            "lfmt": lfmt if isinstance(lfmt, str) else None,
+            "afmt": afmt if isinstance(afmt, str) else None,
+            "kind": str(args.get("kind") or ""),
+            "storage": storage if isinstance(storage, str) and storage
+            else None,
+            "dp": dp if isinstance(dp, str) else "period"}
 
 
 def _dash_axis_side_of(fig, ax):
@@ -55644,8 +55684,9 @@ def _dash_apply_minor_ticks(fig, axes, grids, which, axis_no, mtick_raw,
             else:
                 angle = math.radians(float(look.get("tick_angle", 0.0)
                                            or 0.0))
-            texts = [t if t is not None else _dash_minor_text(
-                ax, p, lspec, value_labels) for p, t in rows]
+            _wr = iter(_dash_minor_text(
+                ax, [p for p, t in rows if t is None], lspec, value_labels))
+            texts = [t if t is not None else next(_wr) for p, t in rows]
             side = _dash_axis_side_of(fig, ax)
             # WP-31 D1b: an axis outside another on its side labels on its
             # own edge, not the frame's.
@@ -55657,14 +55698,6 @@ def _dash_apply_minor_ticks(fig, axes, grids, which, axis_no, mtick_raw,
                        "rows": list(zip([p for p, _t in rows], texts)),
                        "look": (look, size, color, angle, side),
                        "anchor": anchor})
-            if lspec.get("format"):
-                # WP-31 D1c: the saved page writes the after-move labels in
-                # the label's own format(), as _dash_minor_text does here.
-                _fa = dict(getattr(getattr(ax, "formatter", None), "args",
-                                   None) or {})
-                mn["fmt_model"] = _dash_fmt_tick_formatter(
-                    str(lspec["format"]), str(_fa.get("kind") or ""),
-                    str(_fa.get("storage") or ""), None)
         else:
             mn["lb"] = 0
         ax._dash_minor = mn
@@ -55699,8 +55732,8 @@ def _dash_place_minor_counts(entries):
                 getattr(ax, "_dash_every_extra", None) or []) + pos
             if role == "label" and mn.get("look") is not None:
                 look, size, color, angle, side = mn["look"]
-                rows = [(p, _dash_minor_text(ax, p, mn["lspec"],
-                                             mn["vlabels"])) for p in pos]
+                rows = list(zip(pos, _dash_minor_text(ax, pos, mn["lspec"],
+                                                      mn["vlabels"])))
                 mn["rows"] = list(mn["rows"]) + rows
         mn["every"] = []
 
@@ -55750,9 +55783,12 @@ def _dash_finish_minor_ticks(fig):
             if [float(v) for v in (fx.ticks or ())] != new:
                 fx.ticks = new
         src = mn.get("src")
+        # the between rows' texts, the page's dash_minor_text in one call
+        txts = (_dash_minor_text(ax, pl, mn["lspec"], mn["vlabels"])
+                if pl and (src is not None or mn.get("look") is not None)
+                else [])
         if src is not None:
-            allr = rows + [(p, _dash_minor_text(ax, p, mn["lspec"],
-                                                mn["vlabels"])) for p in pl]
+            allr = rows + list(zip(pl, txts))
             data = {"pos": [float(p) for p, _t in allr],
                     "text": [str(t) for _p, t in allr]}
             cur = dict(src.data)
@@ -55788,8 +55824,7 @@ def _dash_finish_minor_ticks(fig):
             attr = "x" if mn["which"] == "x" else "y"
             for i, m in enumerate(pool):
                 if i < len(pl):
-                    txt = _dash_minor_text(ax, pl[i], mn["lspec"],
-                                           mn["vlabels"])
+                    txt = txts[i]
                     if getattr(m, attr) != float(pl[i]):
                         setattr(m, attr, float(pl[i]))
                     if m.text != txt:
@@ -58077,11 +58112,15 @@ def _dash_axis_plan(figures, facet_map, zoom=True):
     values the ticks are placed over), ``reverse``, ``margin``, ``range``
     and ``ticker`` (model indexes, -1 for none), ``layers`` (source,
     filter, coordinate fields and numbers) and ``bars``.  Only numbers,
-    letters, kinds and column names: no user text, never code.  With
-    *zoom*, ONE CustomJS (``_DASH_AXIS_FINISH_JS + _DASH_AXIS_ZOOM_JS``)
-    is attached to ``start`` and ``end`` of every planned Range1d of a
-    counted axis, so a zoom or pan re-ticks it by natscale, and of every
-    range a reference line spans, so its ends follow (WP-31 D12)."""
+    letters, kinds and column names, never code; the one user text is
+    what a ##N label is written with (``minor.text``: its formats and the
+    value labels' texts, :func:`_dash_minor_text_spec`), data the page
+    writes as text.  With *zoom*, ONE CustomJS (``_DASH_AXIS_FINISH_JS +
+    _DASH_AXIS_ZOOM_JS``, after the format writer ``_DASH_FMT_JS`` when a
+    zoom writes ##N labels) is attached to ``start`` and ``end`` of every
+    planned Range1d of a counted axis, so a zoom or pan re-ticks it by
+    natscale, and of every range a reference line spans, so its ends
+    follow (WP-31 D12)."""
     from bokeh.models import CustomJS, CustomJSTicker, FixedTicker, Range1d
     from bokeh.models.axes import ContinuousAxis  # noqa: F401  # kept: a lint pass removes no import (S60 baseline)
     figs = dict(figures or {})
@@ -58289,19 +58328,15 @@ def _dash_axis_plan(figures, facet_map, zoom=True):
                 if _ng:
                     ent["nogx"] = _ng
                 # WP-31 D1: the ##N minor ticks and labels the page places
-                # again (dash_minor_place): numbers and model indexes only.
+                # again (dash_minor_place): numbers and model indexes, and
+                # what its labels are written with (dash_minor_text: the
+                # formats, the decimal mark and the value labels' texts,
+                # data the page reads, never code).
                 mn = getattr(ax, "_dash_minor", None)
                 if mn and (mn.get("tb") or mn.get("lb")):
                     idx = {}
                     for nm_, mdl in (("fx", mn.get("fixed")),
-                                     ("src", mn.get("src")),
-                                     # WP-31 D1c: the label's own
-                                     # format(), else the axis writer.
-                                     ("fm", (mn.get("fmt_model")
-                                             or getattr(ax, "formatter",
-                                                        None))
-                                      if mn.get("src") is not None
-                                      or mn.get("pool") else None)):
+                                     ("src", mn.get("src"))):
                         if mdl is None:
                             idx[nm_] = -1
                             continue
@@ -58322,13 +58357,17 @@ def _dash_axis_plan(figures, facet_map, zoom=True):
                         "far": far, "which": str(mn.get("which") or ""),
                         "tb": int(mn.get("tb") or 0),
                         "lb": int(mn.get("lb") or 0),
-                        "fx": idx["fx"], "src": idx["src"], "fm": idx["fm"],
+                        "fx": idx["fx"], "src": idx["src"],
                         "nfix": len(mn.get("rows") or []),
                         "list": int(bool(getattr(ax, "_dash_typed_list",
                                                  False))),
                         "maj": (None if mode == "count" else
                                 [float(v) for v in _dash_axis_majors(ax)
                                  if ok(v)])}
+                    if mn.get("lb"):
+                        # what its ##N labels are written with
+                        ent["minor"]["text"] = _dash_minor_text_spec(
+                            ax, mn.get("lspec"), mn.get("vlabels"))
                 axes.append(ent)
                 if zoom and mode == "count" and ri >= 0 \
                         and rng not in zoom_ranges:
@@ -58353,8 +58392,13 @@ def _dash_axis_plan(figures, facet_map, zoom=True):
         plan.append(pg)
     plan_json = json.dumps(plan, allow_nan=False, separators=(",", ":"))
     if zoom and zoom_ranges:
+        # The page's format writer goes with the zoom code only when a zoom
+        # writes ##N labels (dash_minor_text), so no other page grows.
+        labs = any((a.get("minor") or {}).get("lb") for g in plan
+                   for p in g["panels"] for a in p["axes"])
         cb = CustomJS(args={"plan_json": plan_json, "models": models},
-                      code=_DASH_AXIS_FINISH_JS + _DASH_AXIS_ZOOM_JS)
+                      code=(_DASH_FMT_JS if labs else "")
+                      + _DASH_AXIS_FINISH_JS + _DASH_AXIS_ZOOM_JS)
         for rng in zoom_ranges:
             old = getattr(rng, "_dash_zoom_cb", None)
             for attr in ("start", "end"):
@@ -87228,7 +87272,8 @@ class ServerAppBuilder:
                          "_dash_note_major_between", "_dash_minor_dated",
                          "_dash_minor_rule",
                          "_dash_minor_between", "_dash_axis_majors",
-                         "_dash_minor_text", "_dash_axis_side_of",
+                         "_dash_minor_text", "_dash_minor_text_spec",
+                         "_dash_axis_side_of",
                          "_dash_minor_label_model", "_dash_apply_minor_ticks",
                          "_dash_place_minor_counts",
                          "_dash_finish_minor_ticks",

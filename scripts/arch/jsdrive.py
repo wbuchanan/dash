@@ -143,6 +143,22 @@ def calls():
                                ([1.5, 2.5, 3.5], 0.25, [None, 9], 5)):
         out.append(("dash_cvar_bar_palette", [pal, cuts, step, zr, nb]))
 
+    # a ##N minor label's text (dash_minor_text, WP-31 D1): a value label
+    # met exactly or at 15 digits, the label's format() under the comma,
+    # the axis writer's format and storage, a date read through its kind
+    vl = [[1.0, "Domestic", 1], [2.5, "two and a half", 1],
+          [0.30000000000000004, "near", 0]]
+    for v, t in ((1.0, obj(valuelabel=True, vl=vl)),
+                 (2.5, obj(valuelabel=True, vl=vl, lfmt="%9.1f")),
+                 (0.1 + 0.2, obj(valuelabel=True, vl=vl)),
+                 (3.0, obj(valuelabel=True, vl=vl)),
+                 (2500.0, obj(lfmt="%9.1f", dp="comma")),
+                 (2500.0, obj(afmt="%9.0gc", storage="float")),
+                 (1e-7, obj()),
+                 (1325376000000, obj(kind="td", afmt="%td")),
+                 (1325376000000, obj(kind="tm", afmt="%tm", dp="comma"))):
+        out.append(("dash_minor_text", [v, t]))
+
     # Stata's own ticks, picked from a page's table by range (WP-31 D15)
     rows = [[0.0, 10.0, "", [0, 5, 10]], [15341.0, 15371.0, "d", [15341, 15371]],
             [1.5, 2.5, "", [1.5, 2, 2.5]], "not a row", [1, 2, 3]]

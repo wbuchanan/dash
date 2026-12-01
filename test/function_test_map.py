@@ -1880,6 +1880,7 @@ FUNCTIONS = {
  '_dash_minor_between': 'test/test_minor_ticks.py::TestTheHelpers::test_between_walks_twoways_rule',
  '_dash_axis_majors': 'test/test_minor_ticks.py::TestBetweenRule::test_between_matches_twoway',
  '_dash_minor_text': 'test/test_minor_ticks.py::TestMinorLabels::test_texts_and_units',
+ '_dash_minor_text_spec': 'test/test_minor_ticks.py::TestTheLabelTextAfterAMove::test_a_value_label_is_kept',
  '_dash_axis_side_of': 'test/test_minor_ticks.py::TestAxisTwo::test_labels_use_frame_nodes',
  '_dash_minor_label_model': 'test/test_minor_ticks.py::TestMinorLabels::test_texts_and_units',
  '_dash_place_minor_counts': 'test/test_minor_ticks.py::TestMinorTicksAreDrawn::test_rule_forms',

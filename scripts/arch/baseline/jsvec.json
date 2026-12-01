@@ -44295,6 +44295,225 @@ null
 }
 ]
 },
+"dash_minor_text": {
+"blocks": [
+"_FILTER_JS"
+],
+"kind": "vectors",
+"params": [
+"v",
+"t"
+],
+"vectors": [
+{
+"args": [
+2500,
+{
+"$o": [
+[
+"lfmt",
+"%9.1f"
+],
+[
+"dp",
+"comma"
+]
+]
+}
+],
+"ret": "2500,0"
+},
+{
+"args": [
+1e-07,
+{
+"$o": []
+}
+],
+"ret": "1.00e-07"
+},
+{
+"args": [
+0.30000000000000004,
+{
+"$o": [
+[
+"valuelabel",
+true
+],
+[
+"vl",
+[
+[
+1,
+"Domestic",
+1
+],
+[
+2.5,
+"two and a half",
+1
+],
+[
+0.30000000000000004,
+"near",
+0
+]
+]
+]
+]
+}
+],
+"ret": ".3"
+},
+{
+"args": [
+3,
+{
+"$o": [
+[
+"valuelabel",
+true
+],
+[
+"vl",
+[
+[
+1,
+"Domestic",
+1
+],
+[
+2.5,
+"two and a half",
+1
+],
+[
+0.30000000000000004,
+"near",
+0
+]
+]
+]
+]
+}
+],
+"ret": "3"
+},
+{
+"args": [
+1325376000000,
+{
+"$o": [
+[
+"kind",
+"tm"
+],
+[
+"afmt",
+"%tm"
+],
+[
+"dp",
+"comma"
+]
+]
+}
+],
+"ret": "2012m1"
+},
+{
+"args": [
+2500,
+{
+"$o": [
+[
+"afmt",
+"%9.0gc"
+],
+[
+"storage",
+"float"
+]
+]
+}
+],
+"ret": "2,500"
+},
+{
+"args": [
+1,
+{
+"$o": [
+[
+"valuelabel",
+true
+],
+[
+"vl",
+[
+[
+1,
+"Domestic",
+1
+],
+[
+2.5,
+"two and a half",
+1
+],
+[
+0.30000000000000004,
+"near",
+0
+]
+]
+]
+]
+}
+],
+"ret": "Domestic"
+},
+{
+"args": [
+2.5,
+{
+"$o": [
+[
+"valuelabel",
+true
+],
+[
+"vl",
+[
+[
+1,
+"Domestic",
+1
+],
+[
+2.5,
+"two and a half",
+1
+],
+[
+0.30000000000000004,
+"near",
+0
+]
+]
+],
+[
+"lfmt",
+"%9.1f"
+]
+]
+}
+],
+"ret": "two and a half"
+}
+]
+},
 "dash_ms_to_ts_unit": {
 "blocks": [
 "_FILTER_JS"
