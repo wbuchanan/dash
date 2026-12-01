@@ -27,10 +27,6 @@ NAMES = {"group_thousands": "dash_r_group_thousands",
          "swap_decimal_comma": "dash_r_swap_decimal_comma",
          "sci_decimals": "dash_r_sci_decimals",
          "tokenize_picture": "dash_r_tokenize_picture"}
-TODAY_PY = {"dash_r_group_thousands": "_dash_r_group_thousands",
-            "dash_r_swap_decimal_comma": "_dash_r_swap_decimal_comma",
-            "dash_r_sci_decimals": "_dash_r_sci_decimals",
-            "dash_r_tokenize_picture": "_dash_r_tokenize_picture"}
 
 
 def text_inputs():
@@ -67,7 +63,9 @@ def text_layer(dr, T):
     for key, cases in vec.items():
         a, b = results(today[key]), results(gen[key])
         native = [T.canon(own[key](*c)) for c in cases]
-        old = [T.canon(getattr(dr, TODAY_PY[key])(*c)) for c in cases]
+        # today's rule is the page's own, called in the engine (ARCH-4
+        # option B: the generated Python definition is gone)
+        old = [T.canon(dr._dash_js(key, *c)) for c in cases]
         rows.append({"function": key, "inputs": len(cases),
                      "js-gen vs js-today": tally(b, a, T),
                      "py-gen vs js-gen": tally(native, b, T),

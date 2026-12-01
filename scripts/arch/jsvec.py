@@ -35,7 +35,6 @@ import argparse
 import hashlib
 import json
 import os
-import re
 import subprocess
 import sys
 import tempfile
@@ -50,131 +49,56 @@ KEEP = 8
 MAX_ARGS = 6000
 MAX_RET = 20000
 
-_HEADER = re.compile(r"function (dash_\w+)\s*\(([^)]*)\)\s*\{")
-_LEAD = re.compile(r"^(\s*(//[^\n]*\n|/\*.*?\*/))*\s*", re.S)
-#: A statement that ends at its closing brace, and what continues one.
-_BLOCK = re.compile(r"(function\s+\w+|if\b|for\b|while\b|switch\b|do\b|try\b|\{)")
-_JOIN = re.compile(r"\s*(else|catch|finally)\b")
-_PRE = set("(,=:[!&|?{};+-*%<>~^\n")
-_PRE_WORDS = ("return", "typeof", "case", "in", "of")
+def _product():
+    """The product module on the path (dash_render): its JavaScript reader
+    and library builder are the ones this record uses, moved into the
+    product when the build began to run the page's library (ARCH-4, option
+    B).  Imported at the first use, so that a run on another tree (`check
+    --root') imports that tree's module first."""
+    import dash_render
+    return dash_render
+
+
+def __getattr__(name):
+    if name == "_HEADER":
+        return _product()._DASH_JS_HEADER
+    raise AttributeError(name)
 
 
 # ---------------------------------------------------------------------------
-# Reading JavaScript text
+# Reading JavaScript text (dash_render's _dash_js_* functions)
 # ---------------------------------------------------------------------------
 
 def skip(src, i):
     """The index after the string, template, comment or regular expression
     that starts at *i*; *i* itself when none starts there."""
-    c = src[i]
-    if c in "\"'":
-        j = i + 1
-        while src[j] != c:
-            j += 2 if src[j] == "\\" else 1
-        return j + 1
-    if c == "`":
-        j = i + 1
-        while src[j] != "`":
-            if src[j] == "\\":
-                j += 2
-            elif src.startswith("${", j):
-                j = match(src, j + 1)
-            else:
-                j += 1
-        return j + 1
-    if src.startswith("//", i):
-        j = src.find("\n", i)
-        return len(src) if j < 0 else j
-    if src.startswith("/*", i):
-        return src.index("*/", i) + 2
-    if c == "/":
-        k = i - 1
-        while k >= 0 and src[k] in " \t":
-            k -= 1
-        prev = src[k] if k >= 0 else "\n"
-        word = re.search(r"(\w+)$", src[:k + 1][-12:])
-        if prev in _PRE or (word and word.group(1) in _PRE_WORDS):
-            j, cls = i + 1, False
-            while True:
-                ch = src[j]
-                if ch == "\\":
-                    j += 2
-                    continue
-                if ch == "\n":
-                    return i
-                if ch == "[":
-                    cls = True
-                elif ch == "]":
-                    cls = False
-                elif ch == "/" and not cls:
-                    return j + 1
-                j += 1
-    return i
+    return _product()._dash_js_skip(src, i)
 
 
 def match(src, i):
     """The index after the bracket that closes the one at *i*."""
-    depth = 0
-    while True:
-        j = skip(src, i)
-        if j != i:
-            i = j
-            continue
-        c = src[i]
-        if c in "({[":
-            depth += 1
-        elif c in ")}]":
-            depth -= 1
-            if depth == 0:
-                return i + 1
-        i += 1
+    return _product()._dash_js_match(src, i)
 
 
 def bare(chunk):
     """*chunk* without the comments and blank space before it."""
-    return _LEAD.sub("", chunk)
+    return _product()._dash_js_bare(chunk)
 
 
 def top_level(src):
-    """The statements of *src* at its own level, in order: a function
-    declaration ends at its closing brace, anything else at its `;'."""
-    out, i, start, n = [], 0, 0, len(src)
-    while i < n:
-        j = skip(src, i)
-        if j != i:
-            i = j
-            continue
-        c = src[i]
-        if c in "({[":
-            i = match(src, i)
-            head = bare(src[start:i])
-            if c == "{" and _BLOCK.match(head) and not _JOIN.match(src[i:]) \
-                    and not (head.startswith("do") and
-                             re.match(r"\s*while\b", src[i:])):
-                out.append(src[start:i].strip())
-                start = i
-            continue
-        if c == ";":
-            out.append(src[start:i + 1].strip())
-            start = i + 1
-        i += 1
-    tail = src[start:].strip()
-    if tail:
-        out.append(tail)
-    return [o for o in out if bare(o)]
+    """The statements of *src* at its own level, in order."""
+    return _product()._dash_js_top_level(src)
 
 
 def function_text(src, m):
     """The whole declaration whose header *m* (a _HEADER match) found."""
-    return src[m.start():match(src, m.end() - 1)]
+    return _product()._dash_js_function_text(src, m)
 
 
 def key_of(name, text, shared):
     """A function's key: its name, with the digest of its text when the
     name is declared with more than one text (*shared*)."""
-    if name not in shared:
-        return name
-    return "%s#%s" % (name, hashlib.sha1(text.encode()).hexdigest()[:8])
+    return _product()._dash_js_key_of(name, text, shared)
 
 
 # ---------------------------------------------------------------------------
@@ -183,83 +107,30 @@ def key_of(name, text, shared):
 
 def blocks(dr):
     """{constant name: text} of the JavaScript blocks of *dr* that are not
-    part of another block: the filter script whole, and the blocks no part
-    of it holds."""
-    every = {k: v for k, v in vars(dr).items()
-             if k.startswith("_") and k.endswith("_JS") and isinstance(v, str)
-             and _HEADER.search(v)}
-    out = {}
-    for k in sorted(every, key=lambda k: (-len(every[k]), k)):
-        if not any(every[k] in v for v in out.values()):
-            out[k] = every[k]
-    return out
+    part of another block."""
+    return _product()._dash_js_blocks(dr)
 
 
 def declared(text):
     """{name: set of declaration texts} over every `function dash_x(' in
     *text*, nested ones too."""
-    out = {}
-    for m in _HEADER.finditer(text):
-        out.setdefault(m.group(1), set()).add(function_text(text, m))
-    return out
+    return _product()._dash_js_declared(text)
 
 
 def shared_names(blks):
     """The names declared with more than one text across *blks*."""
-    seen = {}
-    for text in blks.values():
-        for name, texts in declared(text).items():
-            seen.setdefault(name, set()).update(texts)
-    return {n for n, t in seen.items() if len(t) > 1}
-
-
-_CONST = re.compile(r"(var|const|let)\s+([A-Za-z_]\w*)\s*=\s*(.)", re.S)
+    return _product()._dash_js_shared_names(blks)
 
 
 def _is_table(chunk):
-    """Whether *chunk* declares a constant table: an upper-case name set to
-    a literal."""
-    m = _CONST.match(bare(chunk))
-    return bool(m) and m.group(2) == m.group(2).upper() \
-        and m.group(3) in "[{(/\"'-0123456789"
-
-
-def _scope(text, shared, index):
-    """JavaScript for one scope of the library: the scope's function
-    declarations and constant tables, each function put in LIB under its
-    key, a `try {' block's own declarations in a nested block."""
-    lines, names = [], []
-    for chunk in top_level(text):
-        head = bare(chunk)
-        if head.startswith("function"):
-            m = _HEADER.match(head)
-            if not m:
-                continue
-            key = key_of(m.group(1), function_text(head, m), shared)
-            index[key] = [p.strip() for p in m.group(2).split(",") if p.strip()]
-            lines.append(head)
-            names.append((key, m.group(1)))
-        elif _is_table(chunk):
-            lines.append(head)
-        elif re.match(r"try\s*\{", head):
-            j = head.index("{")
-            inner = head[j + 1:match(head, j) - 1]
-            lines.append("{\n" + _scope(inner, shared, index) + "\n}")
-    for key, name in names:
-        lines.append("LIB[%s] = %s;" % (json.dumps(key), name))
-    return "\n".join(lines)
+    """Whether *chunk* declares a constant table."""
+    return _product()._dash_js_is_table(chunk)
 
 
 def library(dr):
     """(JavaScript that fills `LIB' with every function that can be called
-    alone, {key: parameter names})."""
-    blks = blocks(dr)
-    shared = shared_names(blks)
-    index, parts = {}, []
-    for name in sorted(blks):
-        parts.append("// %s\n(function () {\n%s\n})();"
-                     % (name, _scope(blks[name], shared, index)))
-    return "\n".join(parts), index
+    alone, {key: parameter names}): the library the build itself runs."""
+    return _product()._dash_js_library(dr)
 
 
 def all_functions(dr):
@@ -361,7 +232,7 @@ def instrument(code, shared, path, cap=400):
     the function's own body, and the recorder's text in front.  The vectors
     are written to *path* when node exits."""
     out, last = [], 0
-    for m in _HEADER.finditer(code):
+    for m in _product()._DASH_JS_HEADER.finditer(code):
         key = key_of(m.group(1), function_text(code, m), shared)
         out.append(code[last:m.start()])
         out.append("function %s() { return __rec(%s, %s__o, this, arguments); }\n"

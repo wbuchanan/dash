@@ -353,7 +353,10 @@ class TestTheTrialSources:
                              ("q", (-5, 239)), ("h", (119,)), ("y", (100, 9999)),
                              ("d", (3000000, math.nan)), ("x", (1,))):
             for v in values:
-                assert cal_r.calendar(v, kind) == dr._dash_fmt_calendar(v, kind)
+                # the page's dash_fmt_calendar (its Python wrapper is gone,
+                # ARCH-4 option B): the numbers it gives are doubles
+                assert T.canon(cal_r.calendar(v, kind)) == T.canon(
+                    dr._dash_js("dash_fmt_calendar", v, kind))
 
     def test_the_cuts_and_bins_are_python_s_own(self):
         import numpy as np
@@ -388,9 +391,11 @@ class TestTheTrialSources:
         for v in record[key]["vectors"]:
             got = T.canon(getattr(fmt_r, name)(*T.decode(v["args"])))
             assert got == T.canon(T.decode(v["ret"])), v["args"]
+        # today's rule is the page's own (ARCH-4 option B: its generated
+        # Python definition is gone), called in the engine
         for args in run_fmt.text_inputs()[key][:300]:
             assert T.canon(getattr(fmt_r, name)(*args)) == T.canon(
-                getattr(dr, run_fmt.TODAY_PY[key])(*args)), args
+                dr._dash_js(key, *args)), args
 
     def test_the_format_trial_s_codes_are_the_writer_s(self):
         import dash_render as dr

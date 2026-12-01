@@ -279,7 +279,8 @@ class TestKeyFormats:
                                  go={"zlabel": ", format(%s)" % fmt})
         ticks, _ov = dar._bar(root)
         assert dar._bar_texts(root) == [
-            dr._dash_fmt_dump(fmt, t) for t in ticks]
+            dr._dash_js("dash_fmt_dump", fmt, float(t), "period")
+            for t in ticks]
         if key:
             assert dar._bar_texts(root) == _labels(key, "right")
         assert dar._znotes(w) == []

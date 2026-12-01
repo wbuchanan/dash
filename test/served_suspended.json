@@ -1,12 +1,12 @@
 {
  "counts": {
-  "files_mixed": 252,
+  "files_mixed": 253,
   "files_whole": 364,
-  "functions_dormant_served": 229,
+  "functions_dormant_served": 230,
   "functions_named_test_suspended": 0,
-  "tests_active": 9666,
+  "tests_active": 9703,
   "tests_split": 2284,
-  "tests_whole": 4450
+  "tests_whole": 4451
  },
  "files": [
   "test/test_accessibility_axe_served.py",
@@ -445,6 +445,7 @@
    "_dash_harden_origin_check",
    "_dash_idle_due",
    "_dash_install_access_log_redaction",
+   "_dash_js_library_z",
    "_dash_keep_jitter",
    "_dash_kernels_lines",
    "_dash_launch_app",
@@ -12567,6 +12568,9 @@
      "served"
     ]
    }
+  },
+  "test/test_js_engine.py": {
+   "TestTheLibrary::test_a_generated_app_carries_it_compressed": true
   },
   "test/test_kernel_flags.py": {
    "TestBothModesDrawTheNamedKernel::test_no_two_kernels_draw_the_same_curve": {

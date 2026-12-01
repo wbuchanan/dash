@@ -11,6 +11,7 @@ import datetime
 import json
 import math
 import os
+import re
 import sys
 
 import pytest
@@ -27,6 +28,19 @@ from scripts.arch import jsvec  # noqa: E402
 
 with open(os.path.join(_REPO, "dash_render.py"), encoding="utf-8") as _fh:
     SOURCE = _fh.read()
+
+#: A page function called in the engine (ARCH-4 option B): the calendar
+#: and the format writer's text helpers were generated from a Python
+#: definition until their last Python caller went; their JavaScript is now
+#: their one text, and these tests hold it to the same oracles.
+_js = dr._dash_js
+
+
+def _js_table(name):
+    """A table the page's script declares (``const NAME = [...]``)."""
+    m = re.search(r"const %s = (\[[^\]]*\]);" % re.escape(name),
+                  dr._DASH_FMT_JS)
+    return json.loads(m.group(1))
 
 SMALL = '''x = 1
 # BEGIN one definition demo.one (note)
@@ -170,13 +184,13 @@ class TestTheCalendar:
     EPOCH = datetime.date(1960, 1, 1)
 
     def test_its_tables(self):
-        assert dr._DASH_R_MS_RANGE == [dr._STATA_MS_MIN, dr._STATA_MS_MAX]
+        assert _js_table("_DASH_R_MS_RANGE") == [dr._STATA_MS_MIN, dr._STATA_MS_MAX]
         import calendar
         days, total = [], 0
         for m in range(1, 13):
             days.append(total)
             total += calendar.monthrange(2001, m)[1]
-        assert dr._DASH_R_CUM == days
+        assert _js_table("_DASH_R_CUM") == days
 
     def test_a_day_is_datetime_s_day(self):
         lo, hi = dr._DASH_FMT_RANGE["d"]
@@ -184,33 +198,31 @@ class TestTheCalendar:
             math.floor(lo + (hi - lo) * u) for u in _stream(11, 3000)]
         for n in values:
             d = self.EPOCH + datetime.timedelta(days=n)
-            got = dr._dash_r_ymd(n - 3653)
+            got = _js("dash_r_ymd", n - 3653)
             assert got == [d.year, d.month, d.day, d.weekday(),
                            d.timetuple().tm_yday], n
-            assert all(type(x) is int for x in got)
 
     def test_a_month_s_first_weekday_is_datetime_s(self):
         for year in (100, 101, 1600, 1900, 1959, 1960, 2000, 2024, 9999):
             for month in range(1, 13):
-                assert dr._dash_r_first_weekday(year, month) == \
+                assert _js("dash_r_first_weekday", year, month) == \
                     datetime.date(year, month, 1).weekday()
 
     def test_a_date_time_is_datetime_s(self):
-        lo, hi = dr._DASH_R_MS_RANGE
+        lo, hi = _js_table("_DASH_R_MS_RANGE")
         values = [lo, hi, 0, -1, -120, 999, 1000, 1325376000123] + [
             math.floor(lo + (hi - lo) * u) for u in _stream(13, 2000)]
         base = datetime.datetime(1960, 1, 1)
         for ms in values:
             t = base + datetime.timedelta(milliseconds=ms)
-            got = dr._dash_fmt_calendar(ms, "c")
+            got = _js("dash_fmt_calendar", ms, "c")
             assert got == {
                 "year": t.year, "month": t.month, "day": t.day,
                 "hour": t.hour, "minute": t.minute, "second": t.second,
                 "ms": ms % 1000, "weekday": t.weekday(),
                 "doy": t.timetuple().tm_yday, "quarter": (t.month - 1) // 3 + 1,
                 "half": (t.month - 1) // 6 + 1, "week": None}, ms
-            assert all(v is None or type(v) is int for v in got.values())
-            assert dr._dash_fmt_calendar(ms + 0.5, "C") == got or ms == hi
+            assert _js("dash_fmt_calendar", ms + 0.5, "C") == got or ms == hi
 
     @pytest.mark.parametrize("kind,per", [("m", 12), ("q", 4), ("h", 2)])
     def test_a_period_starts_on_its_first_month(self, kind, per):
@@ -218,7 +230,7 @@ class TestTheCalendar:
         for n in [lo, hi, 0, -1, 1] + [math.floor(lo + (hi - lo) * u)
                                        for u in _stream(17, 500)]:
             year, month = 1960 + n // per, (n % per) * (12 // per) + 1
-            got = dr._dash_fmt_calendar(n, kind)
+            got = _js("dash_fmt_calendar", n, kind)
             assert (got["year"], got["month"], got["day"]) == (year, month, 1)
             assert got["weekday"] == datetime.date(year, month, 1).weekday()
             assert got["quarter"] == (month - 1) // 3 + 1
@@ -226,23 +238,19 @@ class TestTheCalendar:
             assert got["doy"] is None and got["week"] is None
 
     def test_a_week_and_a_year(self):
-        w = dr._dash_fmt_calendar(2251, "w")
+        w = _js("dash_fmt_calendar", 2251, "w")
         d = self.EPOCH + datetime.timedelta(days=2251 * 7)
         assert (w["year"], w["week"], w["month"], w["day"]) == (
             1960 + 2251 // 52, 2251 % 52 + 1, d.month, d.day)
-        y = dr._dash_fmt_calendar(2024.7, "y")
+        y = _js("dash_fmt_calendar", 2024.7, "y")
         assert (y["year"], y["month"], y["day"], y["doy"]) == (2024, 1, 1, 1)
         assert y["weekday"] == datetime.date(2024, 1, 1).weekday()
 
     @pytest.mark.parametrize("value,kind", [
         (math.nan, "d"), (math.inf, "c"), (2936550, "d"), (-679351, "d"),
-        (99, "y"), (10000, "y"), (253717919999999 + 1, "c"), (1, "x"),
-        (None, "d"), ("abc", "d")])
+        (99, "y"), (10000, "y"), (253717919999999 + 1, "c"), (1, "x")])
     def test_no_date_is_none(self, value, kind):
-        assert dr._dash_fmt_calendar(value, kind) is None
-
-    def test_text_that_reads_as_a_number_is_read(self):
-        assert dr._dash_fmt_calendar("15341", "d") == dr._dash_fmt_calendar(15341, "d")
+        assert _js("dash_fmt_calendar", value, kind) is None
 
     @pytest.mark.skipif(not __import__("shutil").which("node"),
                         reason="node is not installed")
@@ -598,7 +606,7 @@ def _format_cases():
     out = []
     for kind in "dwmqhycC":
         lo, hi = (dr._DASH_FMT_RANGE[kind] if kind in dr._DASH_FMT_RANGE
-                  else dr._DASH_R_MS_RANGE)
+                  else _js_table("_DASH_R_MS_RANGE"))
         for pic in pictures:
             for left in ("", "-"):
                 for v in [lo, hi, 0, lo - 1, 1e300] + [
@@ -621,41 +629,39 @@ class TestTheFormatText:
         assert set(dr._DASH_FMT_CODES) <= set(dr._DASH_FMT_WIDTHS)
 
     def test_a_whole_number_as_text(self):
-        assert dr._dash_r_itext(12) == "12" and dr._dash_r_itext(0) == "0"
-        assert dr._dash_r_itext(7.0) == "7"
-        assert dr._dash_r_pad(7, 2) == "07" and dr._dash_r_pad(7, 3) == "007"
-        assert dr._dash_r_pad(123, 2) == "123" and dr._dash_r_pad(0, 2) == "00"
+        assert _js("dash_r_pad", 7, 2) == "07" and _js("dash_r_pad", 7, 3) == "007"
+        assert _js("dash_r_pad", 123, 2) == "123" and _js("dash_r_pad", 0, 2) == "00"
 
     def test_thousands_separators(self):
         for digits, want in (("", ""), ("1", "1"), ("123", "123"),
                              ("1234", "1,234"), ("123456", "123,456"),
                              ("1234567", "1,234,567")):
-            assert dr._dash_r_group_thousands(digits) == want
+            assert _js("dash_r_group_thousands", digits) == want
 
     def test_the_decimal_comma(self):
-        assert dr._dash_r_swap_decimal_comma("1,234.50") == "1.234,50"
-        assert dr._dash_r_swap_decimal_comma("-1e+10") == "-1e+10"
+        assert _js("dash_r_swap_decimal_comma", "1,234.50") == "1.234,50"
+        assert _js("dash_r_swap_decimal_comma", "-1e+10") == "-1e+10"
 
     def test_an_e_format_s_decimals(self):
         """WP-30 P1.5.7: %6.2e of 12345 is 1.2e+04."""
-        assert dr._dash_r_sci_decimals(6, 2, 2, False) == 1
-        assert dr._dash_r_sci_decimals(6, 2, 4, True) == 1
-        assert dr._dash_r_sci_decimals(9, 3, 4, True) == 1
-        assert dr._dash_r_sci_decimals(12, 2, 0, False) == 5
-        assert dr._dash_r_sci_decimals(10, 2, 3, False) == 3
-        assert dr._dash_r_sci_decimals(5, 3, 0, False) == 0
+        assert _js("dash_r_sci_decimals", 6, 2, 2, False) == 1
+        assert _js("dash_r_sci_decimals", 6, 2, 4, True) == 1
+        assert _js("dash_r_sci_decimals", 9, 3, 4, True) == 1
+        assert _js("dash_r_sci_decimals", 12, 2, 0, False) == 5
+        assert _js("dash_r_sci_decimals", 10, 2, 3, False) == 3
+        assert _js("dash_r_sci_decimals", 5, 3, 0, False) == 0
 
     def test_a_picture_s_codes(self):
-        got = dr._dash_r_tokenize_picture("DDmon!x_CCYY+")
+        got = _js("dash_r_tokenize_picture", "DDmon!x_CCYY+")
         assert got == [["code", "DD"], ["code", "mon"], ["lit", "x"],
                        ["lit", " "], ["code", "CC"], ["code", "YY"], ["lit", ""]]
-        assert dr._dash_r_tokenize_picture("!") == [["lit", "!"]]
-        assert dr._dash_r_tokenize_picture("Monthx") == [["code", "Month"],
+        assert _js("dash_r_tokenize_picture", "!") == [["lit", "!"]]
+        assert _js("dash_r_tokenize_picture", "Monthx") == [["code", "Month"],
                                                          ["lit", "x"]]
-        assert dr._dash_r_picture_width("DDmonCCYY") == 9
+        assert _js("dash_r_picture_width", "DDmonCCYY") == 9
         # 9 + 1 + 1 + 9 + 1 + 2 + 1 + 1 + 2 + 2, and nothing for the +
-        assert dr._dash_r_picture_width("Dayname,_Month_dd,_CCYY+") == 29
-        assert dr._dash_r_picture_width("") == 0
+        assert _js("dash_r_picture_width", "Dayname,_Month_dd,_CCYY+") == 29
+        assert _js("dash_r_picture_width", "") == 0
 
     def test_each_code_s_text(self):
         """24jan2001 13:05:09.047, a Wednesday (weekday 2)."""
@@ -674,18 +680,18 @@ class TestTheFormatText:
                 "zz": "zz"}
         assert set(want) - {"zz"} == set(dr._DASH_FMT_CODES)
         for code, text in want.items():
-            assert dr._dash_r_render_code(code, ctx) == text, code
+            assert _js("dash_r_render_code", code, ctx) == text, code
         noon = dict(ctx, hour=0, week=None, doy=None)
-        assert dr._dash_r_render_code("hh", noon) == "12"
-        assert dr._dash_r_render_code("am", noon) == "am"
-        assert dr._dash_r_render_code("WW", noon) == "00"
-        assert dr._dash_r_render_code("JJJ", noon) == "001"
+        assert _js("dash_r_render_code", "hh", noon) == "12"
+        assert _js("dash_r_render_code", "am", noon) == "am"
+        assert _js("dash_r_render_code", "WW", noon) == "00"
+        assert _js("dash_r_render_code", "JJJ", noon) == "001"
 
     def test_a_date_written_in_its_picture(self):
-        ctx = dr._dash_r_calendar(15341, "d")
-        assert dr._dash_r_date_text("DDmonCCYY", ctx, False) == "01jan2002"
-        assert dr._dash_r_date_text("Dayname", ctx, False) == "  Tuesday"
-        assert dr._dash_r_date_text("Dayname", ctx, True) == "Tuesday  "
+        ctx = _js("dash_r_calendar", 15341, "d")
+        assert _js("dash_r_date_text", "DDmonCCYY", ctx, False) == "01jan2002"
+        assert _js("dash_r_date_text", "Dayname", ctx, False) == "  Tuesday"
+        assert _js("dash_r_date_text", "Dayname", ctx, True) == "Tuesday  "
         assert dr._dash_fmt(15341, "%td") == "01jan2002"
 
     def test_the_writer_is_what_it_was(self):

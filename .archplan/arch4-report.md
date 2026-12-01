@@ -189,6 +189,28 @@ The 98 pairs still written by hand, why the build needs the drawn values, and th
 
 Trial 4-T3 ran option B, the page's library in an engine inside Python and inside Stata (mini-racer, approved by the maintainer 30nov2026): `.archplan/arch4-trial-4T3.md`.
 
+## Option B: the page's library is the one definition (from 01dec2026)
+
+The maintainer chose option B on 01dec2026; the plan is `.archplan/PLAN.md`, "ARCH-4, option B".
+
+### The engine (task 1)
+
+mini-racer 0.14.1 was installed from the wheel downloaded for trial 4-T3 (pip's `--no-index`, from that folder): into Anaconda's Python 3.13 (Stata's; `.venv-notebook` reads its packages) and Homebrew's 3.14 (with `--break-system-packages`, as bokeh and numpy are installed there).  Nothing new was downloaded.
+
+`dash_render.py` gains the section "The page's library in the build": the reader of JavaScript text that cuts the library from the page's script blocks (moved from `scripts/arch/jsvec.py`, which now calls it), the engine's glue, the codec and the calls `_dash_js`, `_dash_js_map` (a column in one call) and `_dash_js_memo` (a call with numbers and texts only, remembered for the process).  Unit tests: `test/test_js_engine.py`.
+
+Measured while building it:
+- A call costs 0.085 to 0.10 ms: mini-racer runs V8 on its own thread, and the public `eval` with the arguments written into the line is one crossing; calling a function object costs several (0.13 to 0.14 ms).  Python's own format call costs 3 microseconds, so a column is formatted in one call (`_dash_fmt_texts`, `_dash_stata_values_of`, `_dash_stata_date_texts`), never value by value.
+- Under Python 3.13 a process that used the engine waited for ever at exit: mini-racer's clean-up ran after Python had frozen its thread.  The engine is closed by an `atexit` handler; `test_js_engine.py` runs a fresh process to hold it.
+- mini-racer's first import raises a DeprecationWarning under Python 3.14 (its ctypes structures); the engine imports it with that warning silenced, so no build's notes change.
+- The generated server app carries the engine and the library's text, compressed (about 95 KB): it imports nothing from the package.
+
+### Formats, values and dates (task 2, first part)
+
+The Python copy of the Stata format writer is gone: `_dash_fmt`, `_dash_fmt_text`, `_dash_fmt_parse`, `_dash_fmt_kind`, `_dash_fmt_refusal`, `_dash_fmt_dump_writes`, `_dash_stata_value_of`, `_dash_stata_number_of` and `_dash_unix_ms_to_unit` call the page's functions; fifteen Python functions with no caller left are deleted (the f, g and e writers, the date writer, the dump writer, the business-calendar day, the float32 text, the rounding helper), and `_dash_civil_from_days`.  The generated blocks formats.text and dates.calendar lost their last Python caller and are retired: their restricted Python is deleted and their JavaScript is now the page's own text.  The per-row callers (marker labels, `mlabformat()` columns, value-code text, the data table, dropdown labels) send a column in one call.
+
+Proof: each converted function against the old Python on the real calls of the 1,002 record entries, types held (an int is not a float): identical.  The page digests that hold script text changed by the dropped generated-block markers alone (the old script constants spliced in give the old digests).  The record (L2, callback code masked) is identical under both Bokeh versions; the function vectors (L3) replay unchanged.
+
 ## Measures
 
 | Measure | At the trial | Now |

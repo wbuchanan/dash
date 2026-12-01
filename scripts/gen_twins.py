@@ -50,7 +50,6 @@ HELPERS = {"_dash_r_div": "div", "_dash_r_fdiv": "fdiv", "_dash_r_pmod": "pmod",
            "_dash_r_itext": "itext"}
 
 BLOCKS = {
-    "dates.calendar": {"extern": ("_DASH_FMT_RANGE",), "prelude": True},
     "dates.ticks": {
         "extern": {"_DASH_TS_PARAMS": "DASH_TS_PARAMS",
                    "_DASH_TS_PER": "DASH_TS_PER", "_DASH_TS_SUB": "DASH_TS_SUB",
@@ -67,8 +66,6 @@ BLOCKS = {
                              "_dash_r_unique_sorted": "dash_r_unique_sorted",
                              "_dash_count_ticks": "dash_count_ticks",
                              "_dash_fmt_text": "dash_fmt_text"}},
-    "formats.text": {"extern": ("_DASH_FMT_CODES", "_DASH_FMT_WIDTHS",
-                                "_DASH_FMT_MONTHS", "_DASH_FMT_DAYS")},
     "fits.tdist": {"libm": True},
     "fits.helpers": {"libm": True,
                      "calls": {"_dash_count_ticks": "dash_count_ticks"}},

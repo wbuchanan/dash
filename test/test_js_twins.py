@@ -28,7 +28,8 @@ from scripts.arch import jsvec  # noqa: E402
 with open(jsvec.BASELINE, encoding="utf-8") as _fh:
     RECORD = json.load(_fh)["functions"]
 
-_CASES = [(key, i) for key, e in sorted(T.PAIRS.items()) if e["how"] != "hand"
+_CASES = [(key, i) for key, e in sorted(T.PAIRS.items())
+          if e["how"] != "hand" and e["py"] is not None
           for i in range(len(RECORD[key]["vectors"]))]
 
 
@@ -65,7 +66,10 @@ class TestTheRegistryIsComplete:
 
     def test_every_python_partner_exists(self):
         for key, e in T.PAIRS.items():
-            assert callable(T.resolve(dr, e["py"])), key
+            if e["py"] is not None:
+                assert callable(T.resolve(dr, e["py"])), key
+            else:
+                assert e.get("route") == "engine", key
 
     def test_a_compared_pair_has_vectors(self):
         for key, e in T.PAIRS.items():
@@ -92,12 +96,15 @@ class TestTheRegistryIsComplete:
         assert len(hows) == 169
         assert {h: hows.count(h) for h in set(hows)} == {
             "same": 93, "values": 6, "near": 8, "hand": 62}
+        routes = [e.get("route") for e in T.PAIRS.values()]
+        assert routes.count("engine") == 35
 
     def test_the_pairs_still_written_twice_by_hand(self):
         """ARCH-4's measure: it goes down as families get one definition."""
         by_hand = [k for k, e in T.PAIRS.items()
-                   if not e.get("generated") and not e.get("over")]
-        assert len(by_hand) == 98
+                   if not e.get("generated") and not e.get("over")
+                   and e.get("route") != "engine"]
+        assert len(by_hand) == 75
 
     def test_a_wrapper_pair_holds_no_rule(self):
         """An "over" pair: both copies call the generated function and the
@@ -106,8 +113,9 @@ class TestTheRegistryIsComplete:
         import inspect
         from scripts import gen_twins
         lib = jsvec.library(dr)[0]
-        over = {k: e for k, e in T.PAIRS.items() if e.get("over")}
-        assert len(over) == 15
+        over = {k: e for k, e in T.PAIRS.items()
+                if e.get("over") and e.get("route") != "engine"}
+        assert len(over) == 14
         for key, e in over.items():
             assert e["over"] in gen_twins.BLOCKS, key
             m = jsvec._HEADER.search(lib, lib.index("function %s(" % key))
@@ -118,6 +126,42 @@ class TestTheRegistryIsComplete:
             assert "_dash_r_" in body, key
             if len(body.strip().splitlines()) > 12:
                 assert e.get("keeps"), key
+
+
+class TestTheEnginePairs:
+    """ARCH-4 option B (TR-B4): a pair whose rule is the page's JavaScript
+    alone.  Its Python name, where callers keep one, calls its partner
+    through the engine and holds no rule of its own; a Python copy coming
+    back would fail here."""
+
+    def _engine(self):
+        return {k: e for k, e in T.PAIRS.items() if e.get("route") == "engine"}
+
+    def test_a_python_name_calls_its_partner_in_the_engine(self):
+        import inspect
+        import re
+        for key, e in self._engine().items():
+            if e["py"] is None:
+                continue
+            src = inspect.getsource(T.resolve(dr, e["py"]))
+            body = src[src.index('"""', src.index('"""') + 3) + 3:]
+            assert '"%s"' % key in body and re.search(
+                r"_dash_js(_memo|_map)?\(", body), key
+            code = [ln for ln in body.splitlines()
+                    if ln.strip() and not ln.strip().startswith("#")]
+            assert len(code) <= 12, (key, len(code))
+
+    def test_a_pair_with_no_python_name_has_no_python_function(self):
+        names = {n.name for n in ast.walk(ast.parse(open(
+            os.path.join(_REPO, "dash_render.py"), encoding="utf-8").read()))
+            if isinstance(n, ast.FunctionDef)}
+        for key, e in self._engine().items():
+            if e["py"] is None:
+                assert not ({"_" + key, key, "_" + key[5:]} & names), key
+
+    def test_a_generated_pair_is_not_an_engine_pair(self):
+        for key, e in self._engine().items():
+            assert not e.get("generated"), key
 
 
 @requires_node

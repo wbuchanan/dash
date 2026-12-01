@@ -80,7 +80,7 @@ import stat
 import tempfile
 import time
 import warnings
-from decimal import ROUND_HALF_EVEN, ROUND_HALF_UP, Context, Decimal
+from decimal import Decimal
 from typing import Any
 
 #: The oldest Python dash runs under (WP-30 P1.32).  dash_setup.ado's
@@ -179,6 +179,540 @@ try:
     from bokeh.resources import CDN, INLINE  # noqa: F401 — CDN kept for server mode
 except Exception as _dash_e:
     _dash_dep_fail("bokeh", _dash_e)
+
+
+# ---------------------------------------------------------------------------
+# The page's library in the build (ARCH-4, option B; .archplan/PLAN.md)
+# ---------------------------------------------------------------------------
+# A saved page recomputes after a move, in its own JavaScript, what the
+# build drew first.  Each such rule is written once, in that JavaScript, and
+# the build computes the first draw with it through a JavaScript engine
+# embedded in Python (mini-racer: V8, the engine of Chrome), so the first
+# draw and every redraw come from one text.  The engine holds the page's
+# functions, cut from the script blocks of this module by _dash_js_library;
+# there is one engine a process, made at the first call and kept across
+# dash commands in a Stata session.  A call crosses to the engine's own
+# thread and costs about 0.1 ms whatever it computes (measured 01dec2026),
+# so the build calls a rule per job (a layer, an axis, a column), and
+# _dash_js_memo remembers calls made with numbers and texts only.
+
+_DASH_JS_HEADER = re.compile(r"function (dash_\w+)\s*\(([^)]*)\)\s*\{")
+_DASH_JS_LEAD = re.compile(r"^(\s*(//[^\n]*\n|/\*.*?\*/))*\s*", re.S)
+#: A statement that ends at its closing brace, and what continues one.
+_DASH_JS_BLOCK = re.compile(
+    r"(function\s+\w+|if\b|for\b|while\b|switch\b|do\b|try\b|\{)")
+_DASH_JS_JOIN = re.compile(r"\s*(else|catch|finally)\b")
+_DASH_JS_PRE = frozenset("(,=:[!&|?{};+-*%<>~^\n")
+_DASH_JS_PRE_WORDS = ("return", "typeof", "case", "in", "of")
+_DASH_JS_CONST = re.compile(r"(var|const|let)\s+([A-Za-z_]\w*)\s*=\s*(.)", re.S)
+
+
+def _dash_js_skip(src, i):
+    """The index after the string, template, comment or regular expression
+    that starts at *i* of JavaScript text *src*; *i* itself when none
+    starts there."""
+    c = src[i]
+    if c in "\"'":
+        j = i + 1
+        while src[j] != c:
+            j += 2 if src[j] == "\\" else 1
+        return j + 1
+    if c == "`":
+        j = i + 1
+        while src[j] != "`":
+            if src[j] == "\\":
+                j += 2
+            elif src.startswith("${", j):
+                j = _dash_js_match(src, j + 1)
+            else:
+                j += 1
+        return j + 1
+    if src.startswith("//", i):
+        j = src.find("\n", i)
+        return len(src) if j < 0 else j
+    if src.startswith("/*", i):
+        return src.index("*/", i) + 2
+    if c == "/":
+        k = i - 1
+        while k >= 0 and src[k] in " \t":
+            k -= 1
+        prev = src[k] if k >= 0 else "\n"
+        word = re.search(r"(\w+)$", src[:k + 1][-12:])
+        if prev in _DASH_JS_PRE or (word and word.group(1) in _DASH_JS_PRE_WORDS):
+            j, cls = i + 1, False
+            while True:
+                ch = src[j]
+                if ch == "\\":
+                    j += 2
+                    continue
+                if ch == "\n":
+                    return i
+                if ch == "[":
+                    cls = True
+                elif ch == "]":
+                    cls = False
+                elif ch == "/" and not cls:
+                    return j + 1
+                j += 1
+    return i
+
+
+def _dash_js_match(src, i):
+    """The index after the bracket that closes the one at *i*."""
+    depth = 0
+    while True:
+        j = _dash_js_skip(src, i)
+        if j != i:
+            i = j
+            continue
+        c = src[i]
+        if c in "({[":
+            depth += 1
+        elif c in ")}]":
+            depth -= 1
+            if depth == 0:
+                return i + 1
+        i += 1
+
+
+def _dash_js_bare(chunk):
+    """*chunk* without the comments and blank space before it."""
+    return _DASH_JS_LEAD.sub("", chunk)
+
+
+def _dash_js_top_level(src):
+    """The statements of *src* at its own level, in order: a function
+    declaration ends at its closing brace, anything else at its `;'."""
+    out, i, start, n = [], 0, 0, len(src)
+    while i < n:
+        j = _dash_js_skip(src, i)
+        if j != i:
+            i = j
+            continue
+        c = src[i]
+        if c in "({[":
+            i = _dash_js_match(src, i)
+            head = _dash_js_bare(src[start:i])
+            if c == "{" and _DASH_JS_BLOCK.match(head) \
+                    and not _DASH_JS_JOIN.match(src[i:]) \
+                    and not (head.startswith("do") and
+                             re.match(r"\s*while\b", src[i:])):
+                out.append(src[start:i].strip())
+                start = i
+            continue
+        if c == ";":
+            out.append(src[start:i + 1].strip())
+            start = i + 1
+        i += 1
+    tail = src[start:].strip()
+    if tail:
+        out.append(tail)
+    return [o for o in out if _dash_js_bare(o)]
+
+
+def _dash_js_function_text(src, m):
+    """The whole declaration whose header *m* (a _DASH_JS_HEADER match)
+    found in *src*."""
+    return src[m.start():_dash_js_match(src, m.end() - 1)]
+
+
+def _dash_js_key_of(name, text, shared):
+    """A function's key in the library: its name, with the digest of its
+    text when the name is declared with more than one text (*shared*)."""
+    if name not in shared:
+        return name
+    return "%s#%s" % (name, hashlib.sha1(text.encode()).hexdigest()[:8])
+
+
+def _dash_js_blocks(ns):
+    """{constant name: text} of the JavaScript blocks of the module *ns*
+    that are not part of another block: the filter script whole, and the
+    blocks no part of it holds."""
+    every = {k: v for k, v in vars(ns).items()
+             if k.startswith("_") and k.endswith("_JS") and isinstance(v, str)
+             and _DASH_JS_HEADER.search(v)}
+    out = {}
+    for k in sorted(every, key=lambda k: (-len(every[k]), k)):
+        if not any(every[k] in v for v in out.values()):
+            out[k] = every[k]
+    return out
+
+
+def _dash_js_declared(text):
+    """{name: set of declaration texts} over every `function dash_x(' in
+    *text*, nested ones too."""
+    out = {}
+    for m in _DASH_JS_HEADER.finditer(text):
+        out.setdefault(m.group(1), set()).add(_dash_js_function_text(text, m))
+    return out
+
+
+def _dash_js_shared_names(blks):
+    """The names declared with more than one text across *blks*."""
+    seen = {}
+    for text in blks.values():
+        for name, texts in _dash_js_declared(text).items():
+            seen.setdefault(name, set()).update(texts)
+    return {n for n, t in seen.items() if len(t) > 1}
+
+
+def _dash_js_is_table(chunk):
+    """Whether *chunk* declares a constant table: an upper-case name set to
+    a literal."""
+    m = _DASH_JS_CONST.match(_dash_js_bare(chunk))
+    return bool(m) and m.group(2) == m.group(2).upper() \
+        and m.group(3) in "[{(/\"'-0123456789"
+
+
+def _dash_js_scope(text, shared, index):
+    """JavaScript for one scope of the library: the scope's function
+    declarations and constant tables, each function put in LIB under its
+    key, a `try {' block's own declarations in a nested block."""
+    lines, names = [], []
+    for chunk in _dash_js_top_level(text):
+        head = _dash_js_bare(chunk)
+        if head.startswith("function"):
+            m = _DASH_JS_HEADER.match(head)
+            if not m:
+                continue
+            key = _dash_js_key_of(m.group(1), _dash_js_function_text(head, m),
+                                  shared)
+            index[key] = [p.strip() for p in m.group(2).split(",")
+                          if p.strip()]
+            lines.append(head)
+            names.append((key, m.group(1)))
+        elif _dash_js_is_table(chunk):
+            lines.append(head)
+        elif re.match(r"try\s*\{", head):
+            j = head.index("{")
+            inner = head[j + 1:_dash_js_match(head, j) - 1]
+            lines.append("{\n" + _dash_js_scope(inner, shared, index) + "\n}")
+    for key, name in names:
+        lines.append("LIB[%s] = %s;" % (json.dumps(key), name))
+    return "\n".join(lines)
+
+
+def _dash_js_library(ns):
+    """(JavaScript that fills `LIB' with every function of the module *ns*'s
+    page script that can be called alone, {key: parameter names}).  Each
+    block is cut into its function declarations and constant tables, in
+    the block's own order and scope, so a function sees the tables and the
+    other functions its block gives it in the page."""
+    blks = _dash_js_blocks(ns)
+    shared = _dash_js_shared_names(blks)
+    index, parts = {}, []
+    for name in sorted(blks):
+        parts.append("// %s\n(function () {\n%s\n})();"
+                     % (name, _dash_js_scope(blks[name], shared, index)))
+    return "\n".join(parts), index
+
+
+#: The engine's own glue, loaded after the library and never put in a page:
+#: the codec for what JSON cannot hold (NaN, the infinities, -0, undefined,
+#: numeric arrays as base64 doubles, objects as key-value lists, so that a
+#: key named __proto__ stays a key) and the two entries Python calls.
+_DASH_JS_GLUE = r"""
+const DASHJS_N = {"NaN": NaN, "Infinity": Infinity, "-Infinity": -Infinity,
+                  "-0": -0};
+function dashjs_doubles(b64) {
+  return new Float64Array(Uint8Array.fromBase64(b64).buffer);
+}
+function dashjs_dec(v) {
+  if (v === null || typeof v !== "object") return v;
+  if (Array.isArray(v)) {
+    const out = new Array(v.length);
+    for (let i = 0; i < v.length; i++) out[i] = dashjs_dec(v[i]);
+    return out;
+  }
+  if ("$n" in v) return DASHJS_N[v.$n];
+  if ("$b" in v) return Array.from(dashjs_doubles(v.$b));
+  if ("$o" in v) return Object.fromEntries(v.$o.map((kv) => [kv[0], dashjs_dec(kv[1])]));
+  throw new Error("an argument the engine cannot read");
+}
+function dashjs_b64(a) {
+  return new Uint8Array(Float64Array.from(a).buffer).toBase64();
+}
+function dashjs_enc(v) {
+  if (v === null || typeof v === "string" || typeof v === "boolean") return v;
+  if (v === undefined) return {"$u": 1};
+  if (typeof v === "number") {
+    if (Number.isNaN(v)) return {"$n": "NaN"};
+    if (v === Infinity) return {"$n": "Infinity"};
+    if (v === -Infinity) return {"$n": "-Infinity"};
+    if (Object.is(v, -0)) return {"$n": "-0"};
+    return v;
+  }
+  if (ArrayBuffer.isView(v) && !(v instanceof DataView))
+    return {"$t": [v.constructor.name, dashjs_b64(v)]};
+  if (Array.isArray(v)) {
+    let nums = v.length >= 8;
+    for (let i = 0; nums && i < v.length; i++)
+      if (typeof v[i] !== "number") nums = false;
+    if (nums) return {"$b": dashjs_b64(v)};
+    const out = new Array(v.length);
+    for (let i = 0; i < v.length; i++) out[i] = dashjs_enc(v[i]);
+    return out;
+  }
+  if (v instanceof Map)
+    return {"$m": Array.from(v, (kv) => [dashjs_enc(kv[0]), dashjs_enc(kv[1])])};
+  if (typeof v === "object") {
+    const p = Object.getPrototypeOf(v);
+    if (p !== Object.prototype && p !== null)
+      throw new Error("a result the engine cannot return");
+    return {"$o": Object.keys(v).map((k) => [k, dashjs_enc(v[k])])};
+  }
+  throw new Error("a result the engine cannot return");
+}
+function dashjs_fn(name) {
+  const f = Object.prototype.hasOwnProperty.call(LIB, name) ? LIB[name] : undefined;
+  if (typeof f !== "function")
+    throw new Error("no function " + name + " in the page's library");
+  return f;
+}
+globalThis.dashjs_call = function (name, text) {
+  const f = dashjs_fn(name);
+  return JSON.stringify(dashjs_enc(f.apply(null, dashjs_dec(JSON.parse(text)))));
+};
+globalThis.dashjs_map = function (name, text) {
+  const f = dashjs_fn(name);
+  const a = dashjs_dec(JSON.parse(text));
+  const col = a[0], rest = a.slice(1), out = new Array(col.length);
+  for (let i = 0; i < col.length; i++) out[i] = f(col[i], ...rest);
+  return JSON.stringify(dashjs_enc(out));
+};
+"""
+
+
+class DashJsError(ValueError):
+    """An exception the page's library raised in the engine, raised in
+    Python naming the function (ARCH-4, option B)."""
+
+
+#: The process's engine: its context, the context's eval, the exception
+#: class a script error raises, and the memo of small calls.
+_DASH_JS = {"ctx": None, "call": None, "pid": None, "exc": None, "memo": {}}
+#: Calls _dash_js_memo remembers before it starts afresh.
+_DASH_JS_MEMO_MAX = 4096
+
+
+def _dash_js_library_text():
+    """The library the engine loads: a generated server app's own copy
+    (_DASH_JS_LIBRARY_Z, written into the app, which imports nothing from
+    the package), else cut from this module's script blocks."""
+    import sys
+    z = globals().get("_DASH_JS_LIBRARY_Z")
+    if z:
+        import zlib
+        return zlib.decompress(base64.b64decode(z)).decode("utf-8")
+    return _dash_js_library(sys.modules[__name__])[0]
+
+
+def _dash_js_library_z():
+    """The library text compressed, as a generated server app carries it
+    (base64 of zlib)."""
+    import zlib
+    return base64.b64encode(zlib.compress(
+        _dash_js_library_text().encode("utf-8"), 9)).decode("ascii")
+
+
+def _dash_js_engine():
+    """The process's engine with the page's library loaded, made at the
+    first call.  Without mini-racer it stops in one line naming dash_setup
+    (_dash_dep_fail).  It is closed at exit (an atexit handler): left to
+    the interpreter's last clean-up, its thread is frozen first and Python
+    3.13 waits on it for ever (measured 01dec2026).  A process forked from
+    one that started the engine has no engine thread, so it is refused."""
+    import atexit
+    st = _DASH_JS
+    if st["ctx"] is not None:
+        if st["pid"] != os.getpid():
+            raise RuntimeError("dash: the JavaScript engine does not survive "
+                               "a fork; start a new Python process")
+        return st
+    try:
+        # mini-racer's ctypes structures raise a DeprecationWarning under
+        # Python 3.14 when the package is first imported: not dash's, and
+        # not to reach a build's notes.
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", DeprecationWarning)
+            from py_mini_racer import JSEvalException, MiniRacer
+    except Exception as e:
+        _dash_dep_fail("mini-racer", e)
+    lib = _dash_js_library_text()
+    ctx = MiniRacer()
+    try:
+        ctx.eval("const LIB = {};\n" + lib + "\n" + _DASH_JS_GLUE)
+    except Exception:
+        ctx.close()
+        raise
+    st.update(ctx=ctx, call=ctx.eval, pid=os.getpid(), exc=JSEvalException)
+    atexit.register(_dash_js_close)
+    return st
+
+
+def _dash_js_close():
+    """Close the process's engine (at exit, and in tests); the next call
+    makes a new one."""
+    st = _DASH_JS
+    ctx = st["ctx"]
+    st.update(ctx=None, call=None, pid=None, exc=None)
+    st["memo"].clear()
+    if ctx is not None:
+        ctx.close()
+
+
+def _dash_js_number_text(f):
+    """The text JavaScript writes for the double *f* (String(f)): the
+    shortest digits that give *f* back, which Python's repr also finds,
+    placed by Number.prototype.toString's rules."""
+    if f != f:
+        return "NaN"
+    if f in (math.inf, -math.inf):
+        return "Infinity" if f > 0 else "-Infinity"
+    if f == 0:
+        return "0"
+    sign = "-" if f < 0 else ""
+    t = Decimal(repr(abs(f))).as_tuple()
+    n = len(t.digits) + t.exponent
+    digits = "".join(map(str, t.digits)).rstrip("0") or "0"
+    k = len(digits)
+    if k <= n <= 21:
+        return sign + digits + "0" * (n - k)
+    if 0 < n <= 21:
+        return sign + digits[:n] + "." + digits[n:]
+    if -6 < n <= 0:
+        return sign + "0." + "0" * (-n) + digits
+    e = n - 1
+    return (sign + digits[0] + ("." + digits[1:] if k > 1 else "") + "e"
+            + ("+" if e >= 0 else "-") + str(abs(e)))
+
+
+def _dash_js_key(k):
+    """A dict key as JavaScript holds an object's key: text, a number
+    written as String(number) writes it."""
+    if isinstance(k, str):
+        return k
+    if isinstance(k, (bool, np.bool_)):
+        return "true" if k else "false"
+    if isinstance(k, (int, np.integer)):
+        return str(int(k))
+    if isinstance(k, (float, np.floating)):
+        return _dash_js_number_text(float(k))
+    raise TypeError("dash: a %s key cannot be passed to the page's library"
+                    % type(k).__name__)
+
+
+def _dash_js_enc(v):
+    """*v* as the engine's JSON: a number JSON cannot hold as a tag; a 1-D
+    numeric array as base64 little-endian doubles (the script receives a
+    plain array); a dict as its key and value pairs."""
+    if v is None or isinstance(v, str):
+        return v
+    if isinstance(v, (bool, np.bool_)):
+        return bool(v)
+    if isinstance(v, (int, np.integer)):
+        v = int(v)
+        return v if -2 ** 53 <= v <= 2 ** 53 else _dash_js_enc(float(v))
+    if isinstance(v, (float, np.floating)):
+        f = float(v)
+        if f != f:
+            return {"$n": "NaN"}
+        if f in (math.inf, -math.inf):
+            return {"$n": "Infinity" if f > 0 else "-Infinity"}
+        if f == 0.0 and math.copysign(1.0, f) < 0:
+            return {"$n": "-0"}
+        return f
+    if isinstance(v, np.ndarray):
+        if v.ndim == 1 and v.dtype.kind in "fiub":
+            return {"$b": base64.b64encode(np.ascontiguousarray(
+                v, dtype="<f8").tobytes()).decode("ascii")}
+        return [_dash_js_enc(x) for x in v.tolist()]
+    if isinstance(v, (list, tuple)):
+        return [_dash_js_enc(x) for x in v]
+    if isinstance(v, dict):
+        return {"$o": [[_dash_js_key(k), _dash_js_enc(x)] for k, x in v.items()]}
+    raise TypeError("dash: a %s cannot be passed to the page's library"
+                    % type(v).__name__)
+
+
+def _dash_js_dec(v, arrays="list"):
+    """The engine's JSON as Python: a number as a float (JavaScript has no
+    integers), undefined as None, an object as a dict, a Map as a dict, a
+    numeric array as a list of floats, or with *arrays* "numpy" as a numpy
+    array."""
+    if isinstance(v, list):
+        return [_dash_js_dec(x, arrays) for x in v]
+    if isinstance(v, dict):
+        if "$n" in v:
+            return {"NaN": math.nan, "Infinity": math.inf,
+                    "-Infinity": -math.inf, "-0": -0.0}[v["$n"]]
+        if "$u" in v:
+            return None
+        if "$b" in v or "$t" in v:
+            raw = np.frombuffer(base64.b64decode(v["$b"] if "$b" in v
+                                                 else v["$t"][1]), dtype="<f8")
+            return raw.copy() if arrays == "numpy" else raw.tolist()
+        if "$o" in v:
+            return {k: _dash_js_dec(x, arrays) for k, x in v["$o"]}
+        if "$m" in v:
+            return {_dash_js_dec(k, arrays): _dash_js_dec(x, arrays)
+                    for k, x in v["$m"]}
+    return v
+
+
+def _dash_js_run(entry, name, args):
+    """The engine's JSON text for one call of the page's *name* through
+    the glue's *entry* ("dashjs_call" or "dashjs_map"); a JavaScript
+    exception is raised as DashJsError.  The call is one eval of a line
+    that holds the arguments as text: one crossing to the engine (about 90
+    µs), where calling a function object costs several (measured
+    01dec2026)."""
+    st = _dash_js_engine()
+    text = json.dumps([_dash_js_enc(a) for a in args], separators=(",", ":"),
+                      allow_nan=False)
+    try:
+        out = st["call"]("%s(%s,%s)" % (entry, json.dumps(name),
+                                         json.dumps(text)))
+    except st["exc"] as e:
+        msg = " ".join(str(e).split())[:500]
+        raise DashJsError("dash: the page's %s failed in the engine: %s"
+                          % (name, msg)) from None
+    return out
+
+
+def _dash_js(name, *args, arrays="list"):
+    """Call the page's function *name* in the engine with *args* and return
+    its result as Python (_dash_js_dec); one crossing to the engine."""
+    return _dash_js_dec(json.loads(_dash_js_run("dashjs_call", name, args),
+                                   parse_int=float), arrays)
+
+
+def _dash_js_map(name, column, *args, arrays="list"):
+    """The page's per-value function *name* applied to each value of
+    *column* (with *args* after it), in one crossing: [name(v, *args) for v
+    in column]."""
+    return _dash_js_dec(json.loads(_dash_js_run(
+        "dashjs_map", name, (column,) + args), parse_int=float), arrays)
+
+
+def _dash_js_memo(name, *args):
+    """_dash_js, remembered for the process when every argument is None, a
+    bool, a number or a text (the result is kept as the engine's text and
+    read afresh on each use, so a caller that changes it changes nothing
+    here); otherwise a plain call."""
+    small = (type(None), bool, int, float, str, np.bool_, np.integer,
+             np.floating)
+    if not all(isinstance(a, small) for a in args):
+        return _dash_js(name, *args)
+    key = (name,) + tuple((type(a).__name__, repr(a)) for a in args)
+    memo = _DASH_JS["memo"]
+    text = memo.get(key)
+    if text is None:
+        text = _dash_js_run("dashjs_call", name, args)
+        if len(memo) >= _DASH_JS_MEMO_MAX:
+            memo.clear()
+        memo[key] = text
+    return _dash_js_dec(json.loads(text, parse_int=float))
 
 
 def _dash_fast_defaults():
@@ -684,7 +1218,6 @@ _LPOLY_ROT_CONSTANTS = {
 }
 
 
-
 # ======================================================================
 # Stata display formats
 # ======================================================================
@@ -756,7 +1289,6 @@ def _tooltip_precision(values) -> str:
     # Aim for roughly four significant figures across the visible range.
     decimals = int(min(6, max(0, 4 - math.floor(math.log10(spread)) - 1)))
     return "0" if decimals == 0 else "0." + "0" * decimals
-
 
 
 def _stata_date_kind(fmt: "str | None") -> "str | None":
@@ -1155,22 +1687,6 @@ def _dash_days_from_civil(y, m, d):
     return era * 146097 + doe - 719468
 
 
-def _dash_civil_from_days(z):
-    """``(y, m, d)``: the proleptic-Gregorian date of *z* days since
-    1970-01-01, the inverse of :func:`_dash_days_from_civil` (numpy int64,
-    vectorised; WP-30 P1.23a)."""
-    z = np.asarray(z, dtype=np.int64) + 719468
-    era = z // 146097
-    doe = z - era * 146097
-    yoe = (doe - doe // 1460 + doe // 36524 - doe // 146096) // 365
-    doy = doe - (365 * yoe + yoe // 4 - yoe // 100)
-    mp = (5 * doy + 2) // 153
-    d = doy - (153 * mp + 2) // 5 + 1
-    m = np.where(mp < 10, mp + 3, mp - 9)
-    y = yoe + era * 400 + (m <= 2)
-    return y, m, d
-
-
 def _dash_period_start_days(f, kind):
     """Days since 1970-01-01 of the start of whole period *f* (int64) of a
     period *kind*; the year of each is bounded by the caller."""
@@ -1235,36 +1751,18 @@ def _dash_literal_to_ms(values, kind):
 
 
 def _dash_stata_number_of(ms, kind):
-    """The Stata number of *kind* at epoch-ms position *ms*: the scalar
-    inverse of :func:`_dash_literal_to_ms` (a period floored, a ``%td``
-    fraction kept), for every position a browser can draw.  Inside
-    Stata's dates it equals ``_dash_stata_value_of``.  None for a value
-    that is not finite, past ``_DASH_JS_MS_LIMIT``, or a kind outside the
-    fixed set (WP-30 P1.23a).  Never raises."""
+    """The Stata number of *kind* at epoch-ms position *ms*: the page's
+    ``dash_stata_number_of``, the scalar inverse of
+    :func:`_dash_literal_to_ms` (a period floored, a ``%td`` fraction
+    kept), for every position a browser can draw.  None for a value that
+    is not finite, past ``_DASH_JS_MS_LIMIT``, or a kind outside the fixed
+    set (WP-30 P1.23a).  Never raises."""
     try:
         x = float(ms)
     except (TypeError, ValueError, OverflowError):
         return None
-    if (not math.isfinite(x) or abs(x) > _DASH_JS_MS_LIMIT
-            or kind not in _STATA_DATE_KINDS):
-        return None
-    E = float(_STATA_EPOCH_UNIX_MS)
-    if kind == "td":
-        return (x - E) / 86_400_000.0
-    if kind in ("tc", "tC"):
-        return x - E
-    day = int(math.floor(x / 86_400_000.0))
-    y, m, _d = (int(t) for t in _dash_civil_from_days(day))
-    if kind == "ty":
-        return float(y)
-    if kind == "tm":
-        return float((y - 1960) * 12 + m - 1)
-    if kind == "tq":
-        return float((y - 1960) * 4 + (m - 1) // 3)
-    if kind == "th":
-        return float((y - 1960) * 2 + (m - 1) // 6)
-    jan1 = int(_dash_days_from_civil(y, 1, 1))
-    return float((y - 1960) * 52 + min(51, (day - jan1) // 7))
+    return _dash_js_memo("dash_stata_number_of", x,
+                         kind if isinstance(kind, str) else None)
 
 
 #: The tag of dash's one date-units transform per kind (WP-30 P1.23a).
@@ -20429,13 +20927,14 @@ class GlyphMapper:
                     # Back to Stata's numbers, which the labels are keyed
                     # by, as _dash_stata_date_text reads the column: a
                     # number is in the format's unit, a datetime is
-                    # converted.
+                    # converted (the column's in one call).
+                    _num = (int, float, np.integer, np.floating)
+                    _svs = _dash_stata_values_of(
+                        [math.nan if isinstance(v, _num)
+                         else _dash_json_value(v) for v in raw], _kind)
                     rendered = ["." if m else self._mlabel_value_text(
-                        float(v) if isinstance(v, (int, float, np.integer,
-                                                   np.floating))
-                        else _dash_stata_value_of(_dash_json_value(v),
-                                                  _kind), _vlabels)
-                        for v, m in zip(raw, _miss)]
+                        float(v) if isinstance(v, _num) else sv, _vlabels)
+                        for v, sv, m in zip(raw, _svs, _miss)]
                 elif _vlabels:
                     rendered = [self._mlabel_value_text(v, _vlabels)
                                 for v in raw]
@@ -20444,17 +20943,16 @@ class GlyphMapper:
                     # a custom picture as written.
                     _dfmt = _dash_date_fmt(
                         getattr(self, "formats", {}).get(mlabel_var), _kind)
-                    rendered = ["." if m else _dash_stata_date_text(v, _dfmt)
-                                for v, m in zip(raw, _miss)]
+                    rendered = ["." if m else t for t, m in zip(
+                        _dash_stata_date_texts(raw, _dfmt), _miss)]
                 else:
                     # Stata's display text (GAPS2 G6): a float-stored 0.1
                     # is .1, never 0.10000000149011612; no format at all
                     # is Stata's %9.0g.
-                    rendered = ["." if m else
-                                _dash_fmt_text(v, _numfmt or "%9.0g", _st,
-                                               dp=getattr(self, "dp",
-                                                          "period"))
-                                for v, m in zip(raw, _miss)]
+                    rendered = ["." if m else t for t, m in zip(
+                        _dash_fmt_texts(raw, _numfmt or "%9.0g", _st,
+                                        dp=getattr(self, "dp", "period")),
+                        _miss)]
                 # An extended missing value is labelled .a, or its value
                 # label, as twoway labels it (WP-31 G1).
                 _cc = source.data.get(_DASH_CODE_PREFIX + str(mlabel_var))
@@ -20942,9 +21440,9 @@ class GlyphMapper:
         if col not in source.data:
             raw = list(source.data[values_col or var])
             _st = getattr(self, "storage_types", {}).get(var)
-            source.data[col] = ["." if m else _dash_fmt_text(
-                v, fmt, _st, dp=getattr(self, "dp", "period"))
-                                for v, m in zip(raw, _miss)]
+            source.data[col] = ["." if m else t for t, m in zip(
+                _dash_fmt_texts(raw, fmt, _st,
+                                dp=getattr(self, "dp", "period")), _miss)]
         return col
 
     def _mlabel_value_labels(self, var: str) -> "dict[str, str]":
@@ -31118,7 +31616,6 @@ class GlyphMapper:
         return added[0] if added else None
 
 
-
 # ---------------------------------------------------------------------------
 # CSS color sanitizer — used to harden KPI color/bgcolor before they are
 # embedded in inline style attributes within the filter callback HTML.
@@ -32506,7 +33003,6 @@ def _dash_figure_aspect(graph_opts, scheme_x=None, scheme_y=None):
     # region inside a figure of the scheme's shape (_dash_frame_slack),
     # not the figure; it is read here only to name a bad value.
     return None
-
 
 
 def _dash_scale_factor(graph_opts):
@@ -36998,7 +37494,6 @@ function dash_fmt_int_digit_count(a) {
     return dash_fmt_exact_decimal(Math.floor(a)).int.length;
 }
 
-// BEGIN generated formats.text (by scripts/gen_twins.py from the one definition in dash_render.py; edit that, not this text)
 function dash_r_group_thousands(digits) {
 let out, n, i;
 out = "";
@@ -37262,7 +37757,6 @@ return text + pad;
 }
 return pad + text;
 }
-// END generated formats.text
 function dash_fmt_sci_text(a, exp, decimals, halfEven) {
     // _dash_sci_text
     var mant = dash_fmt_shift_decimal(dash_fmt_exact_decimal(a), exp);
@@ -37592,7 +38086,6 @@ function dash_fmt_day_of_year(d) {
     return Math.round((d.getTime() - jan1.getTime()) / 86400000) + 1;
 }
 
-// BEGIN generated dates.calendar (by scripts/gen_twins.py from the one definition in dash_render.py; edit that, not this text)
 function dash_r_fdiv(a, b) { return Math.floor(a / b); }
 function dash_r_pmod(a, b) { return a - b * Math.floor(a / b); }
 const _DASH_R_MS_RANGE = [-58695840000000, 253717919999999];
@@ -37710,7 +38203,6 @@ return {"year": year, "month": 1, "day": 1, "hour": 0, "minute": 0, "second": 0,
 }
 return null;
 }
-// END generated dates.calendar
 function dash_fmt_calendar(value, tkind) {
     // _dash_fmt_calendar
     return dash_r_calendar(Number(value), tkind);
@@ -44481,23 +44973,43 @@ def _dash_stata_date_text(value, fmt):
     -- where Stata writes ``02jan2001`` and ``2000m1``.  A bare kind
     (``"td"``) is read as its default format.
     """
+    return _dash_stata_date_texts([value], fmt)[0]
+
+
+def _dash_stata_date_texts(values, fmt):
+    """``[_dash_stata_date_text(v, fmt) for v in values]``: the engine is
+    called once for the column's numbers, and once more for its dates'
+    Stata values."""
     fmt = str(fmt or "")
     if fmt and not fmt.startswith("%"):
         fmt = "%" + fmt
     kind = _stata_date_kind(fmt) or "td"
-    if value is None:
-        return "."
-    if isinstance(value, bool):
-        return str(value)
-    if GlyphMapper._mlabel_missing(value):
-        return "."
-    if isinstance(value, (int, float, np.integer, np.floating)):
-        return _dash_fmt_text(float(value), fmt)  # no dp: a %t picture
-    ms = _dash_json_value(value)
-    if not isinstance(ms, float):
-        return str(value)
-    return _dash_fmt_text(_dash_stata_value_of(ms, kind), fmt)  # no dp: a %t picture
-
+    out, nums, at, ms = [], [], [], []
+    for i, value in enumerate(values):
+        if value is None:
+            out.append(".")
+        elif isinstance(value, bool):
+            out.append(str(value))
+        elif GlyphMapper._mlabel_missing(value):
+            out.append(".")
+        elif isinstance(value, (int, float, np.integer, np.floating)):
+            out.append(None)
+            nums.append((i, float(value)))
+        else:
+            v = _dash_json_value(value)
+            if isinstance(v, float):
+                out.append(None)
+                at.append(i)
+                ms.append(v)
+            else:
+                out.append(str(value))
+    if ms:
+        nums += list(zip(at, _dash_stata_values_of(ms, kind)))
+    if nums:
+        for (i, _), t in zip(nums, _dash_fmt_texts([v for _, v in nums],
+                                                   fmt)):  # no dp: a %t picture
+            out[i] = t
+    return out
 
 # ===========================================================================
 # One implementation, two callers
@@ -44535,86 +45047,41 @@ _DASH_FMT_H_RE = re.compile(r"^%-?\d*[HL]$")
 
 
 def _dash_fmt_parse(fmt):
-    """Split a Stata display format into its pieces, or ``None``.
+    """Split a Stata display format into its pieces, or ``None``: the page's
+    ``dash_fmt_parse`` (one definition, ARCH-4 option B), its width and
+    decimals as Python's ints.
 
-    Numeric grammar: ``%[-][0]w[.,]d(f|g|e)[c]``, ``1 <= w <= 2045``,
-    ``d < w``, each digit string at most four characters (WP-20's bounds,
-    kept exactly).  Date grammar: ``%[-]t[cCdhmqwy]`` then an optional
-    custom picture.  ``%[-]NNx`` is the hexadecimal dump, ``%[-]NN[HL]``
-    the IEEE byte dump -- both refused, never written (DISCOVERY Q6).
-
-    Args:
-        fmt: A Stata format string, as ``st_varformat`` or a user's
-             ``fmt()`` supplies it.
-
-    Returns:
-        A dict with keys ``kind`` (``"f"|"g"|"e"|"t"|"x"|"H"``), ``width``,
-        ``dec``, ``left``, ``zero``, ``group``, ``comma_dec``, ``tkind``,
-        ``picture``; or ``None`` when *fmt* is not a format this module
-        recognises at all (still written, in %9.0g, by the caller).
-    """
+    Returns a dict with keys ``kind`` (``"f"|"g"|"e"|"t"|"x"|"H"``),
+    ``width``, ``dec``, ``left``, ``zero``, ``group``, ``comma_dec``,
+    ``tkind``, ``picture`` (and ``bcal`` for ``%tb``); or ``None`` when
+    *fmt* is not a format dash recognises at all (still written, in %9.0g,
+    by the caller)."""
     if not fmt or not isinstance(fmt, str):
         return None
-    fmt = fmt.strip()
-    if not fmt.isascii() or len(fmt) > 60:
-        return None
-    m = _DASH_FMT_NUM_RE.fullmatch(fmt)
-    if m:
-        if len(m.group(3)) > 4 or len(m.group(5)) > 4:
-            return None
-        width, dec = int(m.group(3)), int(m.group(5))
-        if not 1 <= width <= 2045 or dec >= width:
-            return None
-        return {"kind": m.group(6), "width": width, "dec": dec,
-                "left": bool(m.group(1)), "zero": bool(m.group(2)),
-                "group": bool(m.group(7)), "comma_dec": m.group(4) == ",",
-                "tkind": None, "picture": None}
-    # %d is %td's old name (help datetime; WP-31 G7, measured: display %d
-    # 20000 is 04oct2014, %dCCYY-NN-DD 2014-10-04).
-    m = _DASH_FMT_DATE_RE.fullmatch(re.sub(r"^%(-?)d", r"%\1td", fmt,
-                                           count=1))
-    if m:
-        return {"kind": "t", "width": None, "dec": None,
-                "left": bool(m.group(1)), "zero": False, "group": False,
-                "comma_dec": False, "tkind": m.group(2),
-                "picture": m.group(3)}
-    m = _DASH_FMT_TB_RE.fullmatch(fmt)
-    if m:
-        return {"kind": "t", "width": None, "dec": None, "left": False,
-                "zero": False, "group": False, "comma_dec": False,
-                "tkind": "b", "picture": m.group(2) or "",
-                "bcal": m.group(1)}
-    if _DASH_FMT_X_RE.fullmatch(fmt):
-        return {"kind": "x", "width": None, "dec": None, "left": False,
-                "zero": False, "group": False, "comma_dec": False,
-                "tkind": None, "picture": None}
-    if _DASH_FMT_H_RE.fullmatch(fmt):
-        return {"kind": "H", "width": None, "dec": None, "left": False,
-                "zero": False, "group": False, "comma_dec": False,
-                "tkind": None, "picture": None}
-    return None
+    parsed = _dash_js_memo("dash_fmt_parse", fmt)
+    if parsed:
+        for k in ("width", "dec"):
+            if parsed.get(k) is not None:
+                parsed[k] = int(parsed[k])
+    return parsed
 
 
 def _dash_fmt_kind(fmt):
-    """``"f"|"g"|"e"|"t"|"x"|"H"``, or ``None`` for a format this module
-    does not recognise at all."""
-    parsed = _dash_fmt_parse(fmt)
-    return parsed["kind"] if parsed else None
+    """``"f"|"g"|"e"|"t"|"x"|"H"``, or ``None`` for a format dash does not
+    recognise at all: the page's ``dash_fmt_kind``."""
+    if not fmt or not isinstance(fmt, str):
+        return None
+    return _dash_js_memo("dash_fmt_kind", fmt)
 
 
 def _dash_fmt_refusal(fmt):
-    """Why the dashboard cannot write *fmt*, or ``None`` when it can
-    (kinds f, g, e, t).  The text names the format so a caller can echo
-    it (dash.ado's TR-04.7, and BR-04.5's one-per-variable note)."""
-    kind = _dash_fmt_kind(fmt)
-    if kind == "x":
-        return f"{fmt} is a hexadecimal display format the dashboard cannot write"
-    if kind == "H":
-        return (f"{fmt} is an IEEE byte-dump display format the dashboard "
-                f"cannot write")
-    if kind is None:
-        return f"{fmt} is not a display format dash writes"
-    return None
+    """Why the dashboard cannot write *fmt*, or ``None`` when it can (kinds
+    f, g, e, t): the page's ``dash_fmt_refusal``.  The text names the
+    format so a caller can echo it (dash.ado's TR-04.7, and BR-04.5's
+    one-per-variable note); anything not a text is named as Python writes
+    it."""
+    return _dash_js_memo("dash_fmt_refusal",
+                         fmt if isinstance(fmt, str) else str(fmt))
 
 
 #: A double's magnitude needs at most about 309 integer digits plus up to
@@ -44622,609 +45089,6 @@ def _dash_fmt_refusal(fmt):
 #: raises InvalidOperation quantizing that, so each rounding builds a
 #: Context(prec=2400) of its own (built in place, not a module constant:
 #: the served app copies constants by repr, which a Context has not got).
-
-
-def _dash_stata_round(a, ndigits, half_even=True):
-    """*a* (a non-negative float) rounded to *ndigits* decimal places the
-    way Stata's ``display`` rounds.
-
-    ``f`` and ``g``'s own auto (``%w.0g``) mode round half TO EVEN, on
-    the value's exact double bits (measured: ``%9.0f`` of both 20.5 and
-    -0.5 rounds to the even neighbour, 20 and 0, not 21 and -1; ``%9.0g``
-    of 1234567.5 is 1234568, also even) -- the same rule Python's own
-    ``round()`` uses.  ``g`` with an EXPLICIT decimal count rounds half
-    AWAY FROM ZERO instead (measured: ``%9.2g``/``%12,2gc`` of 20.5 is
-    21, the odd neighbour); a caller in that one case passes
-    ``half_even=False``.  *a* may already be a :class:`~decimal.Decimal`
-    (an exact-arithmetic intermediate, e.g. a scientific mantissa
-    computed by :func:`_dash_sci_text`) -- it is used as is, never
-    round-tripped through ``float()`` and back.  Returns a
-    :class:`~decimal.Decimal`.
-    """
-    d = a if isinstance(a, Decimal) else Decimal(float(a))
-    if ndigits < 0:
-        ndigits = 0
-    quant = Decimal(1).scaleb(-ndigits)
-    rounding = ROUND_HALF_EVEN if half_even else ROUND_HALF_UP
-    return d.quantize(quant, rounding=rounding,
-                       context=Context(prec=2400))
-
-
-# BEGIN one definition formats.text (the page's JavaScript is generated from this text by scripts/gen_twins.py; restricted form, see scripts/py2js.py)
-def _dash_r_group_thousands(digits):
-    """*digits* (an integer part, digits only, no sign) with a comma before
-    every third digit from the right: "1234567" is "1,234,567"."""
-    out = ""
-    n = len(digits)
-    for i in range(n):
-        if i > 0 and _dash_r_pmod(n - i, 3) == 0:
-            out += ","
-        out += digits[i]
-    return out
-
-
-def _dash_r_swap_decimal_comma(text):
-    """*text* with its periods and commas exchanged: the ``c`` suffix's
-    decimal comma under ``,`` and ``set dp comma``."""
-    out = ""
-    for i in range(len(text)):
-        c = text[i]
-        if c == ".":
-            out += ","
-        elif c == ",":
-            out += "."
-        else:
-            out += c
-    return out
-
-
-def _dash_r_sci_decimals(width, exp_digits, dec, sig_digits):
-    """The decimals an ``e`` text of *width* writes: what the width leaves
-    after the sign, the leading digit, the period and the exponent (7
-    columns with a two-digit exponent, 8 with three), at least one with a
-    two-digit exponent; with an explicit *dec* no more than that, and under
-    *sig_digits* (g's count of significant digits) a count below 2 is read
-    as 2 (WP-30 P1.5.7: %6.2e of 12345 is 1.2e+04)."""
-    base = width - 8
-    floor = 0
-    if exp_digits == 2:
-        base = width - 7
-        floor = 1
-    if dec == 0:
-        return max(base, floor)
-    cap = dec
-    if sig_digits is True:
-        cap = max(dec, 2) - 1
-    return max(min(cap, base), floor)
-
-
-def _dash_r_tokenize_picture(picture):
-    """A date picture as [kind, text] pairs: ["code", a code of
-    ``_DASH_FMT_CODES``] (the list holds the longer codes first) or
-    ["lit", text] -- ``!c`` is the character c, ``_`` a blank, ``+``
-    nothing, anything else itself."""
-    tokens = []
-    i = 0
-    n = len(picture)
-    while i < n:
-        c = picture[i]
-        if c == "!" and i + 1 < n:
-            tokens.append(["lit", picture[i + 1]])
-            i += 2
-            continue
-        if c == "+":
-            tokens.append(["lit", ""])
-            i += 1
-            continue
-        if c == "_":
-            tokens.append(["lit", " "])
-            i += 1
-            continue
-        matched = None
-        for code in _DASH_FMT_CODES:
-            if matched is None and picture.startswith(code, i):
-                matched = code
-        if matched is not None:
-            tokens.append(["code", matched])
-            i += len(matched)
-        else:
-            tokens.append(["lit", c])
-            i += 1
-    return tokens
-
-
-def _dash_r_picture_width(picture):
-    """The columns a date *picture* fills: each code its own width
-    (``_DASH_FMT_WIDTHS``), each literal one, ``+`` none."""
-    width = 0
-    for token in _dash_r_tokenize_picture(picture):
-        if token[0] == "code":
-            width += _DASH_FMT_WIDTHS[token[1]]
-        elif len(token[1]) > 0:
-            width += 1
-    return width
-
-
-def _dash_r_pad(n, width):
-    """The whole number *n* (not negative) as text, with zeros in front up
-    to *width* characters."""
-    text = _dash_r_itext(n)
-    while len(text) < width:
-        text = "0" + text
-    return text
-
-
-def _dash_r_render_code(code, ctx):
-    """The text of one picture *code* for the calendar *ctx*
-    (:func:`_dash_r_calendar`): CC and cc the century, YY and yy the year
-    in it, NN and nn the month, DD and dd the day, Month/Mon and
-    Dayname/Day/Da the names (lower case for a lower-case code; DAYNAME is
-    written as Dayname, measured in format_truth.json), WW and ww the week,
-    HH/hH the hour of 24 and hh/Hh of 12, MM, SS, .s .ss .sss the parts of
-    a second, am/AM/a.m./A.M., JJJ and jjj the day of the year, h the half
-    and q the quarter.  A code in capitals is padded with zeros."""
-    y = ctx["year"]
-    mo = ctx["month"]
-    if code == "CC":
-        return _dash_r_pad(_dash_r_pmod(_dash_r_fdiv(y, 100), 100), 2)
-    if code == "cc":
-        return _dash_r_itext(_dash_r_fdiv(y, 100))
-    if code == "YY":
-        return _dash_r_pad(_dash_r_pmod(y, 100), 2)
-    if code == "yy":
-        return _dash_r_itext(_dash_r_pmod(y, 100))
-    if code == "NN":
-        return _dash_r_pad(mo, 2)
-    if code == "nn":
-        return _dash_r_itext(mo)
-    if code == "DD":
-        return _dash_r_pad(ctx["day"], 2)
-    if code == "dd":
-        return _dash_r_itext(ctx["day"])
-    if code == "Month":
-        return _DASH_FMT_MONTHS[mo][0]
-    if code == "month":
-        return _DASH_FMT_MONTHS[mo][0].lower()
-    if code == "Mon":
-        return _DASH_FMT_MONTHS[mo][1]
-    if code == "mon":
-        return _DASH_FMT_MONTHS[mo][1].lower()
-    if code == "Dayname" or code == "DAYNAME":
-        return _DASH_FMT_DAYS[ctx["weekday"]][0]
-    if code == "Day":
-        return _DASH_FMT_DAYS[ctx["weekday"]][1]
-    if code == "day":
-        return _DASH_FMT_DAYS[ctx["weekday"]][1].lower()
-    if code == "Da":
-        return _DASH_FMT_DAYS[ctx["weekday"]][2]
-    if code == "da":
-        return _DASH_FMT_DAYS[ctx["weekday"]][2].lower()
-    if code == "WW" or code == "ww":
-        w = 0
-        if ctx["week"] is not None:
-            w = ctx["week"]
-        if code == "WW":
-            return _dash_r_pad(w, 2)
-        return _dash_r_itext(w)
-    if code == "HH" or code == "hh" or code == "Hh" or code == "hH":
-        h = ctx["hour"]
-        twelve = _dash_r_pmod(h, 12)
-        if twelve == 0:
-            twelve = 12
-        if code == "HH":
-            return _dash_r_pad(h, 2)
-        if code == "hH":
-            return _dash_r_itext(h)
-        if code == "hh":
-            return _dash_r_pad(twelve, 2)
-        return _dash_r_itext(twelve)
-    if code == "MM":
-        return _dash_r_pad(ctx["minute"], 2)
-    if code == "mm":
-        return _dash_r_itext(ctx["minute"])
-    if code == "SS":
-        return _dash_r_pad(ctx["second"], 2)
-    if code == "ss":
-        return _dash_r_itext(ctx["second"])
-    if code == ".s":
-        return "." + _dash_r_itext(_dash_r_fdiv(ctx["ms"], 100))
-    if code == ".ss":
-        return "." + _dash_r_pad(_dash_r_fdiv(ctx["ms"], 10), 2)
-    if code == ".sss":
-        return "." + _dash_r_pad(ctx["ms"], 3)
-    if code == "am" or code == "AM" or code == "a.m." or code == "A.M.":
-        pm = ctx["hour"] >= 12
-        if code == "am":
-            return "pm" if pm is True else "am"
-        if code == "AM":
-            return "PM" if pm is True else "AM"
-        if code == "a.m.":
-            return "p.m." if pm is True else "a.m."
-        return "P.M." if pm is True else "A.M."
-    if code == "JJJ" or code == "jjj":
-        doy = 1
-        if ctx["doy"] is not None:
-            if ctx["doy"] != 0:
-                doy = ctx["doy"]
-        if code == "JJJ":
-            return _dash_r_pad(doy, 3)
-        return _dash_r_itext(doy)
-    if code == "h":
-        return _dash_r_itext(ctx["half"])
-    if code == "q":
-        return _dash_r_itext(ctx["quarter"])
-    return code
-
-
-def _dash_r_date_text(picture, ctx, left):
-    """The calendar *ctx* written in *picture*, padded with blanks to the
-    picture's width: on the right when *left*, else on the left."""
-    text = ""
-    width = 0
-    for token in _dash_r_tokenize_picture(picture):
-        if token[0] == "code":
-            text += _dash_r_render_code(token[1], ctx)
-            width += _DASH_FMT_WIDTHS[token[1]]
-        else:
-            text += token[1]
-            if len(token[1]) > 0:
-                width += 1
-    pad = " " * (width - len(text))
-    if left is True:
-        return text + pad
-    return pad + text
-# END one definition formats.text
-
-
-def _dash_int_digit_count(a):
-    """The digit count of ``floor(a)`` for ``a >= 1``, else ``0``
-    (``a`` is a non-negative float; ``a == 0`` also gives ``0``)."""
-    if a < 1:
-        return 0
-    return len(str(int(math.floor(a))))
-
-
-def _dash_decimal_text(value, decimals):
-    """*value* (a non-negative :class:`~decimal.Decimal`, already rounded
-    to *decimals* places) as plain fixed text, always showing exactly
-    *decimals* digits after the point (``decimals == 0`` omits the
-    point)."""
-    s = format(value, "f")
-    if "." in s:
-        intpart, frac = s.split(".", 1)
-    else:
-        intpart, frac = s, ""
-    frac = (frac + "0" * decimals)[:decimals]
-    return intpart + ("." + frac if decimals else "")
-
-
-def _dash_fmt_number(parsed, value):
-    """*value* (a finite float) written the way Stata's ``display``
-    writes it under *parsed* (a numeric ``_dash_fmt_parse`` result).  No
-    ``str(x)``, no ``format(x, "g")``, no locale: every digit is placed by
-    hand (TR-04.2)."""
-    width, dec, kind, comma = (parsed["width"], parsed["dec"],
-                                parsed["kind"], parsed["comma_dec"])
-    group, zero, left = parsed["group"], parsed["zero"], parsed["left"]
-    sign = "-" if value < 0 else ""
-    a = abs(value)
-
-    signlen = len(sign)
-    if kind == "e":
-        exp = math.floor(math.log10(a)) if a else 0
-        exp_digits = 3 if abs(exp) >= 100 else 2
-        decimals = _dash_r_sci_decimals(width, exp_digits, dec, False)
-        text = _dash_sci_text(a, exp, decimals)
-    elif kind == "f":
-        text = _dash_f_text(a, dec, width, group, signlen)
-    else:  # g
-        text = _dash_g_text(a, dec, width, group, signlen)
-
-    if comma:
-        text = _dash_r_swap_decimal_comma(text)
-
-    body = sign + text
-    # A scientific fallback pads to a floor of 8, not the (possibly much
-    # narrower) requested width -- measured: %1.0f of 123456789 is
-    # " 1.2e+08" (one leading space, width 8), not the unpadded 7
-    # characters width 1 alone would give.
-    pad_width = max(width, 8) if "e" in text else width
-    if kind == "g" and dec > 0 and "e" not in text:
-        # WP-30 P1.5.7: an explicit-digit g's fixed text sits in at least
-        # four columns (%3.1g of .123 is " .12", %3.2g of 0 is "   0").
-        pad_width = max(width, 4)
-    if left:
-        # Left-aligned text is padded to the width only, never to the
-        # scientific floor (measured: %-6.4g of .00001 is "1.0e-05").
-        pad_width = max(width, 4) if kind == "g" and dec > 0 else width
-    if zero and kind == "f" and "e" not in text and len(body) < width:
-        # The 0 flag is honoured only with f (format.sthlp:84-88): zeros
-        # are inserted between the sign and the digits, never before it,
-        # and never when the value fell back to scientific (measured:
-        # %09.2f of 1e7 is " 1.00e+07", space-padded, not zero-padded).
-        body = sign + "0" * (width - len(body)) + text
-        return body if left else body.rjust(width)
-    return body.ljust(pad_width) if left else body.rjust(pad_width)
-
-
-def _dash_sci_text(a, exp, decimals, half_even=False):
-    """The mantissa+exponent text for *a* (positive) at *exp* (its base-10
-    exponent) and *decimals* mantissa decimals, e.g. ``"1.23e+06"``.  The
-    decimal point is always shown, even at zero decimals (``"1.e+100"``,
-    measured).  *half_even* is ``False`` (Stata's ``e``/``g`` round ties
-    away from zero) unless the caller is ``f``'s scientific fallback,
-    which keeps ``f``'s own half-to-even rule.
-
-    The mantissa is computed in exact decimal arithmetic
-    (``Decimal(a) / Decimal(10) ** exp``), never float division: ``20.5
-    / 10.0`` is not exactly 2.05 in binary (it rounds down to
-    2.0499999999999998), and rounding THAT to one decimal gives 2.0,
-    not Stata's 2.1 (measured: %3.0g of 20.5 is 2.1e+01)."""
-    mant = (Decimal(a) / (Decimal(10) ** exp)).quantize(
-        Decimal(1).scaleb(-40), context=Context(prec=2400))
-    r = _dash_stata_round(mant, decimals, half_even=half_even)
-    if r >= 10:
-        r = r / 10
-        exp += 1
-    mant_text = _dash_decimal_text(r, decimals)
-    if decimals == 0 and "." not in mant_text:
-        mant_text += "."
-    exp_digits = 3 if abs(exp) >= 100 else 2
-    return f"{mant_text}e{'+' if exp >= 0 else '-'}{abs(exp):0{exp_digits}d}"
-
-
-def _dash_f_sci_fallback(a, width, dec):
-    """The scientific text an ``f``-kind value falls back to when even
-    its plain digits do not fit *width*: the same width-driven decimals
-    rule as ``e``'s own (``_dash_r_sci_decimals`` with *sig_digits* False,
-    since ``f``'s *dec* is decimal PLACES, not significant digits) --
-    measured: ``%1.0f`` of 123456789 is ``1.2e+08`` (dec 0, width-driven,
-    one decimal); ``%12.2fc`` of 52313712223 is ``5.23e+10`` (dec 2, its
-    own two decimals, not the width-driven five).  Its mantissa rounds
-    ties away from zero, as ``e`` does (WP-30 P1.5.7, measured:
-    ``%10.4f`` of -12345 is ``-1.235e+04``)."""
-    exp = math.floor(math.log10(a))
-    exp_digits = 3 if abs(exp) >= 100 else 2
-    decimals = _dash_r_sci_decimals(width, exp_digits, dec, False)
-    return _dash_sci_text(a, exp, decimals, half_even=False)
-
-
-def _dash_f_text(a, dec, width, group, signlen=0):
-    """The ``f``/``fc`` text for non-negative *a* (TR-04.2): exactly *dec*
-    decimals, comma-grouped when *group* and it fits, plain when it does
-    not, scientific when even the plain digits overflow.  ``f`` never
-    strips trailing zeros (unlike ``g``).  *signlen* (0 or 1) is added to
-    every "does it fit" check: a negative value's sign counts against the
-    width too (measured: %1.0f of -12345678 is -1.2e+07, scientific,
-    while the same 8 digits positive print in full)."""
-    r = _dash_stata_round(a, dec)
-    plain = _dash_decimal_text(r, dec)
-    if group:
-        intpart, _, frac = plain.partition(".")
-        grouped = _dash_r_group_thousands(intpart) + (("." + frac) if frac else "")
-        if len(grouped) + signlen <= width:
-            return grouped
-    # Measured: `%9.0fc' of -1234567.891 drops the commas rather than
-    # overflowing to scientific (report B); the effective cap widens to
-    # accommodate a narrow requested width (measured floor 8: %1.0f and
-    # %2.0f of an 8-digit integer still print it in full).
-    if len(plain) + signlen <= max(width, 8):
-        return plain
-    return _dash_f_sci_fallback(a, width, dec)
-
-
-def _dash_g_text_explicit(a, dec, width, group, signlen=0):
-    """``_dash_g_text``'s explicit-digit path (``dec > 0``; WP-30
-    P1.5.7): the rule its docstring states, measured over
-    ``format_truth.json``'s ``narrow_formats``.  Rounds the exact binary
-    value half away from zero (``%10.4g`` of 0.000012345 is
-    ``.00001234``)."""
-    if a == 0:
-        return "0"
-    exp = math.floor(math.log10(a))
-    # log10 can land one off at an exact power of ten's neighbour.
-    if Decimal(a) < Decimal(10) ** exp:
-        exp -= 1
-    elif Decimal(a) >= Decimal(10) ** (exp + 1):
-        exp += 1
-    exp_digits = 3 if abs(exp) >= 100 else 2
-    p = max(dec, 2)
-    pu = max(width, 4) - 2
-
-    sci_dec = _dash_r_sci_decimals(width, exp_digits, dec, True)
-    if a >= 1:
-        n_int = exp + 1
-        if n_int > pu:
-            return _dash_sci_text(a, exp, sci_dec)
-        top = max(p, n_int)
-        decimals = min(top - n_int, pu - n_int)
-        r = _dash_stata_round(a, decimals, half_even=False)
-        n_int2 = _dash_int_digit_count(float(r))
-        if n_int2 > n_int and (n_int2 > top or n_int2 > pu):
-            exp_carry = n_int2 - 1
-            ed2 = 3 if abs(exp_carry) >= 100 else 2
-            return _dash_sci_text(a, exp, 1 if ed2 == 2 else 0)
-        text = _dash_decimal_text(r, decimals)
-        if "." in text:
-            text = text.rstrip("0").rstrip(".")
-        if group and _dash_int_digit_count(float(r)) < pu:
-            # Grouped only when the digits leave the width budget a
-            # column (measured: %7.1gc of 12345 is 12345, %8.1gc of
-            # -12345 is -12,345, %10.1gc of 1234567 is 1,234,567).
-            intpart, _, frac = text.partition(".")
-            grouped = (_dash_r_group_thousands(intpart)
-                       + (("." + frac) if frac else ""))
-            if len(grouped) + signlen <= width:
-                text = grouped
-        return text
-    lz = -exp - 1
-    fs = min(p, pu - lz)
-    if exp < -5 or fs < 1 + sci_dec:
-        return _dash_sci_text(a, exp, sci_dec)
-    r = _dash_stata_round(a, lz + fs, half_even=False)
-    text = _dash_decimal_text(r, lz + fs)
-    if "." in text:
-        text = text.rstrip("0").rstrip(".")
-    if text.startswith("0."):
-        text = text[1:]
-    return text or "0"
-
-
-def _dash_g_text(a, dec, width, group, signlen=0):
-    """The ``g``/``gc`` text for positive *a* (TR-04.2): Stata's own
-    default format.  ``dec == 0`` is "Stata chooses" (format.sthlp:
-    292-325): up to ``width - 2`` significant digits, trailing zeros and
-    a value's leading ``0`` before the point stripped.  ``dec > 0`` shows
-    ``max(dec, integer digits)`` significant digits.  ``g`` rounds ties
-    away from zero (measured: ``%9.2g``, ``%4.0g`` and ``%12,2gc`` of
-    20.5 are all 21, never the even-rounded 20 that ``%9.0f`` gives the
-    same tie -- ``f`` is the one kind that rounds half to even).
-
-    Scientific when the integer part alone needs more than ``width - 2``
-    digits.  Below 1, auto (``dec == 0``) and explicit *dec* disagree on
-    WHEN: auto compares how many significant digits each form would
-    actually show -- fixed's shrink as leading zeros eat the ``width - 2``
-    decimal budget, scientific's stay width-driven -- and switches when
-    fixed would show fewer (measured: at ``%6.0g``, 0.000123456's fixed
-    form keeps 1 digit against scientific's 2, so it goes scientific,
-    while ``%9.0g``'s wider budget keeps 4 against scientific's 3 and
-    stays fixed).  An explicit *dec* instead uses the plain, width-
-    independent ``%g`` threshold, exponent under -4 (measured:
-    0.0000029394 goes scientific under ``%12,2gc``, 0.000123456 does
-    not, at the SAME width).
-
-    An explicit *dec* follows Stata's measured rule instead (WP-30
-    P1.5.7; every row of ``format_truth.json``'s ``narrow_formats``):
-    ``P = max(dec, 2)`` digits, an effective width ``we = max(width, 4)``
-    and ``pu = we - 2``.  At or above 1, with ``I`` integer digits,
-    scientific when ``I > pu``, else ``min(max(P, I) - I, pu - I)``
-    decimals, and a rounding carry past ``max(P, I)`` or ``pu`` digits
-    goes scientific with the floor's decimals (``%10.3g`` of 999.96 is
-    ``1.0e+03``).  Below 1, ``fs = min(P, pu - leading zeros)`` digits,
-    scientific when the exponent is under -5 or ``fs`` falls short of
-    scientific's own digits (``%6.4g`` of .0001 is ``1.0e-04``,
-    ``%12.2g`` of .00001 is ``.00001``, ``%10.1g`` of 1.23 is ``1.2``).
-    Zero writes ``0``."""
-    if dec > 0:
-        return _dash_g_text_explicit(a, dec, width, group, signlen)
-    exp = 0 if a == 0 else math.floor(math.log10(a))
-    # Zero has no digits of its own; treated as needing exactly one (as
-    # if it were any other single-digit number) so the same narrow-width
-    # scientific check applies to it (measured: %3.0g of 0 is 0.0e+00).
-    int_digits = 1 if a == 0 else max(exp + 1, 0)
-    p_upper = width - 2
-
-    use_sci = int_digits > p_upper
-    if not use_sci and int_digits == 0:
-        if dec == 0:
-            leading_zeros = -exp - 1
-            sig_fixed = max(p_upper - leading_zeros, 0)
-            sci_sig = 1 + _dash_r_sci_decimals(
-                width, 3 if abs(exp) >= 100 else 2, 0, False)
-            use_sci = sig_fixed < sci_sig
-        else:
-            use_sci = exp < -4
-    if not use_sci:
-        if int_digits >= 1:
-            sig = (p_upper if dec == 0 else max(dec, int_digits))
-            if sig > p_upper:
-                use_sci = True
-            else:
-                decimals = sig - int_digits
-                if dec == 0 and decimals == 0:
-                    # The integer part alone used up the whole budget:
-                    # the same sig-fig-vs-scientific comparison as the
-                    # below-1 case, since fixed form would show exactly
-                    # int_digits digits and nothing more (measured:
-                    # %3.0g of 3.14159 is 3.1e+00, not "3" -- one digit
-                    # loses to scientific's two).
-                    sci_sig = 1 + _dash_r_sci_decimals(
-                        width, 3 if abs(exp) >= 100 else 2, 0, False)
-                    use_sci = int_digits < sci_sig
-        else:
-            decimals = p_upper if dec == 0 else dec + (-exp - 1)
-        if not use_sci:
-            r = _dash_stata_round(a, decimals, half_even=False)
-            # A rounding carry can grow the integer part (999.6 at 0
-            # decimals becomes 1000): one correction pass.
-            new_digits = _dash_int_digit_count(float(r))
-            if new_digits > int_digits and int_digits >= 1:
-                int_digits = new_digits
-                sig = (p_upper if dec == 0 else max(dec, int_digits))
-                decimals = max(sig - int_digits, 0)
-                r = _dash_stata_round(a, decimals, half_even=False)
-            text = _dash_decimal_text(r, decimals)
-            if group and int_digits >= 1:
-                n_commas = (int_digits - 1) // 3
-                if dec == 0:
-                    # Auto: the comma reduces the sig-fig budget by the
-                    # commas it will insert (measured: %8.0gc of
-                    # 6165.2567 is 6,165.3, one decimal, not two -- the
-                    # comma "costs" a digit); if there is not enough
-                    # budget to spare even one, grouping is skipped
-                    # entirely, not clamped to zero decimals (measured:
-                    # %10.0gc of 1e7 stays "10000000", ungrouped, while
-                    # %12.0gc of the same value groups it -- width 10's
-                    # decimals is already 0 and needs 2 commas' worth of
-                    # spare budget it does not have; width 12's decimals
-                    # is 2, exactly covering both).
-                    decimals_c = decimals - n_commas
-                    grouping_ok = decimals_c >= 0
-                else:
-                    # An explicit *dec* does not shrink its own decimals
-                    # for the comma: the grouped text is tried as is and
-                    # kept only if it fits the width (measured: %12,2gc
-                    # of 6165.2567 is 6.165 -- decimals stayed 0, not
-                    # negative -- and of 1e7 is 10.000.000, both fitting
-                    # width 12 without any reduction).
-                    decimals_c = decimals
-                    grouping_ok = True
-                if grouping_ok:
-                    r2 = _dash_stata_round(a, decimals_c, half_even=False)
-                    text2 = _dash_decimal_text(r2, decimals_c)
-                    intpart2, _, frac2 = text2.partition(".")
-                    grouped = (_dash_r_group_thousands(intpart2)
-                               + (("." + frac2) if frac2 else ""))
-                    if len(grouped) + signlen <= width:
-                        text = grouped
-            # g strips trailing zeros (and the point they leave bare);
-            # e and f never do.
-            if "." in text:
-                text = text.rstrip("0").rstrip(".")
-            if int_digits == 0 and text.startswith("0."):
-                text = text[1:]
-    if use_sci:
-        exp_digits = 3 if abs(exp) >= 100 else 2
-        decimals = _dash_r_sci_decimals(width, exp_digits, dec, True)
-        text = _dash_sci_text(a, exp, decimals)
-    return text
-
-
-def _dash_float32_text(value):
-    """The shortest decimal text that reads back as the same float32 as
-    *value*, JavaScript-style exponent (``1e-7``, not ``1.0e-07``).  Used
-    only for the twin-agreement tests (report W §2): dash never writes a
-    variable's raw stored value to the page, only its display-formatted
-    text."""
-    v = float(np.float32(value))
-    if v == 0:
-        return "-0" if math.copysign(1.0, v) < 0 else "0"
-    for prec in range(1, 18):
-        s = repr(float(f"%.{prec}g" % v))
-        if float(np.float32(float(s))) == v:
-            break
-    else:
-        s = repr(v)
-    text = f"%.{prec}g" % v
-    if "e" in text:
-        mant, exp = text.split("e")
-        if "." in mant:
-            mant = mant.rstrip("0").rstrip(".")
-        exp_i = int(exp)
-        text = f"{mant}e{'+' if exp_i >= 0 else '-'}{abs(exp_i)}"
-    elif "." in text:
-        text = text.rstrip("0").rstrip(".")
-    return text
 
 
 # ---- The date writer -------------------------------------------------------
@@ -45303,12 +45167,6 @@ def _dash_r_div(a, b):
         return math.copysign(math.inf, a) * math.copysign(1.0, b)
 
 
-def _dash_r_itext(n):
-    """A whole number below 2**53 in size as text, for the one-definition
-    rules: 12 is "12" in both languages (the page writes String(n))."""
-    return str(int(n))
-
-
 def _dash_r_fdiv(a, b):
     """floor(a / b) for the one-definition rules: the quotient of whole
     numbers below 2**53, the page's dash_r_fdiv."""
@@ -45321,246 +45179,26 @@ def _dash_r_pmod(a, b):
     return a - b * math.floor(_dash_r_div(a, b))
 
 
-# BEGIN one definition dates.calendar (the page's JavaScript is generated from this text by scripts/gen_twins.py; restricted form, see scripts/py2js.py)
-_DASH_R_MS_RANGE = [-58695840000000, 253717919999999]
-_DASH_R_CUM = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]
-
-
-def _dash_r_ymd(days):
-    """[year, month, day, weekday (0 = Monday), day of the year] of the day
-    *days* after 01jan1970, in the proleptic Gregorian calendar."""
-    z = days + 719468
-    era = _dash_r_fdiv(z, 146097)
-    doe = z - era * 146097
-    yoe = _dash_r_fdiv(doe - _dash_r_fdiv(doe, 1460) + _dash_r_fdiv(doe, 36524) - _dash_r_fdiv(doe, 146096), 365)
-    doy = doe - (365 * yoe + _dash_r_fdiv(yoe, 4) - _dash_r_fdiv(yoe, 100))
-    mp = _dash_r_fdiv(5 * doy + 2, 153)
-    day = doy - _dash_r_fdiv(153 * mp + 2, 5) + 1
-    month = mp + 3
-    if mp >= 10:
-        month = mp - 9
-    year = yoe + era * 400
-    if month <= 2:
-        year += 1
-    leap = 0
-    if _dash_r_pmod(year, 4) == 0 and (_dash_r_pmod(year, 100) != 0 or _dash_r_pmod(year, 400) == 0):
-        leap = 1
-    yday = _DASH_R_CUM[month - 1] + day
-    if month > 2:
-        yday += leap
-    return [year, month, day, _dash_r_pmod(days + 3, 7), yday]
-
-
-def _dash_r_first_weekday(year, month):
-    """The weekday (0 = Monday) of the first of *month* in *year*."""
-    y = year
-    if month <= 2:
-        y -= 1
-    era = _dash_r_fdiv(y, 400)
-    yoe = y - era * 400
-    mp = month - 3
-    if month <= 2:
-        mp = month + 9
-    doy = _dash_r_fdiv(153 * mp + 2, 5)
-    doe = yoe * 365 + _dash_r_fdiv(yoe, 4) - _dash_r_fdiv(yoe, 100) + doy
-    return _dash_r_pmod(era * 146097 + doe - 719468 + 3, 7)
-
-
-def _dash_r_calendar(v, tkind):
-    if not math.isfinite(v):
-        return None
-    if tkind == "c" or tkind == "C":
-        if not (v >= _DASH_R_MS_RANGE[0] and v <= _DASH_R_MS_RANGE[1]):
-            return None
-        ms = math.floor(v)
-        unix = ms - 315619200000
-        days = _dash_r_fdiv(unix, 86400000)
-        p = _dash_r_ymd(days)
-        rest = unix - days * 86400000
-        return {"year": p[0], "month": p[1], "day": p[2],
-                "hour": _dash_r_fdiv(rest, 3600000),
-                "minute": _dash_r_fdiv(_dash_r_pmod(rest, 3600000), 60000),
-                "second": _dash_r_fdiv(_dash_r_pmod(rest, 60000), 1000),
-                "ms": _dash_r_pmod(ms, 1000), "weekday": p[3], "doy": p[4],
-                "quarter": _dash_r_fdiv(p[1] - 1, 3) + 1,
-                "half": _dash_r_fdiv(p[1] - 1, 6) + 1, "week": None}
-    if tkind == "d":
-        if not (v >= _DASH_FMT_RANGE["d"][0] and v <= _DASH_FMT_RANGE["d"][1]):
-            return None
-        n = math.floor(v)
-        p = _dash_r_ymd(n - 3653)
-        return {"year": p[0], "month": p[1], "day": p[2],
-                "hour": 0, "minute": 0, "second": 0, "ms": 0,
-                "weekday": p[3], "doy": p[4],
-                "quarter": _dash_r_fdiv(p[1] - 1, 3) + 1,
-                "half": _dash_r_fdiv(p[1] - 1, 6) + 1,
-                "week": _dash_r_pmod(_dash_r_fdiv(n, 7), 52) + 1}
-    if tkind == "w":
-        if not (v >= _DASH_FMT_RANGE["w"][0] and v <= _DASH_FMT_RANGE["w"][1]):
-            return None
-        n = math.floor(v)
-        p = _dash_r_ymd(n * 7 - 3653)
-        return {"year": 1960 + _dash_r_fdiv(n, 52), "month": p[1], "day": p[2],
-                "hour": 0, "minute": 0, "second": 0, "ms": 0,
-                "weekday": p[3], "doy": p[4],
-                "quarter": _dash_r_fdiv(p[1] - 1, 3) + 1,
-                "half": _dash_r_fdiv(p[1] - 1, 6) + 1, "week": _dash_r_pmod(n, 52) + 1}
-    if tkind == "m":
-        if not (v >= _DASH_FMT_RANGE["m"][0] and v <= _DASH_FMT_RANGE["m"][1]):
-            return None
-        n = math.floor(v)
-        year = 1960 + _dash_r_fdiv(n, 12)
-        month = _dash_r_pmod(n, 12) + 1
-        return {"year": year, "month": month, "day": 1,
-                "hour": 0, "minute": 0, "second": 0, "ms": 0,
-                "weekday": _dash_r_first_weekday(year, month), "doy": None,
-                "quarter": _dash_r_fdiv(month - 1, 3) + 1,
-                "half": _dash_r_fdiv(month - 1, 6) + 1, "week": None}
-    if tkind == "q":
-        if not (v >= _DASH_FMT_RANGE["q"][0] and v <= _DASH_FMT_RANGE["q"][1]):
-            return None
-        n = math.floor(v)
-        year = 1960 + _dash_r_fdiv(n, 4)
-        quarter = _dash_r_pmod(n, 4) + 1
-        month = (quarter - 1) * 3 + 1
-        return {"year": year, "month": month, "day": 1,
-                "hour": 0, "minute": 0, "second": 0, "ms": 0,
-                "weekday": _dash_r_first_weekday(year, month), "doy": None,
-                "quarter": quarter, "half": _dash_r_fdiv(month - 1, 6) + 1,
-                "week": None}
-    if tkind == "h":
-        if not (v >= _DASH_FMT_RANGE["h"][0] and v <= _DASH_FMT_RANGE["h"][1]):
-            return None
-        n = math.floor(v)
-        year = 1960 + _dash_r_fdiv(n, 2)
-        half = _dash_r_pmod(n, 2) + 1
-        month = (half - 1) * 6 + 1
-        return {"year": year, "month": month, "day": 1,
-                "hour": 0, "minute": 0, "second": 0, "ms": 0,
-                "weekday": _dash_r_first_weekday(year, month), "doy": None,
-                "quarter": _dash_r_fdiv(month - 1, 3) + 1, "half": half, "week": None}
-    if tkind == "y":
-        if not (v >= _DASH_FMT_RANGE["y"][0] and v <= _DASH_FMT_RANGE["y"][1]):
-            return None
-        year = math.floor(v)
-        return {"year": year, "month": 1, "day": 1,
-                "hour": 0, "minute": 0, "second": 0, "ms": 0,
-                "weekday": _dash_r_first_weekday(year, 1), "doy": 1, "quarter": 1,
-                "half": 1, "week": None}
-    return None
-# END one definition dates.calendar
-
-
-def _dash_fmt_calendar(value, tkind):
-    """*value* (a Stata date/period number of kind *tkind*, one of
-    ``c C d h m q t w y``) as a calendar context dict: ``year, month,
-    day, hour, minute, second, ms, weekday`` (0=Monday), ``doy``
-    (day-of-year), ``quarter``, ``half``, ``week`` (this kind's own week
-    number, tw's rule).  ``None`` when *value* is not finite or lies
-    outside Stata's range for *tkind* (01jan0100 to 31dec9999).
-
-    The calendar is counted out in whole numbers by
-    :func:`_dash_r_calendar`, the one definition the saved page's
-    ``dash_r_calendar`` is generated from (the proleptic Gregorian
-    calendar, as Stata's, over its whole range of years 100 to 9999).
-    """
-    try:
-        v = float(value)
-    except (TypeError, ValueError):
-        return None
-    return _dash_r_calendar(v, tkind)
-
-
-#: Stata's missing threshold: a double at or past 2**1023 (its largest
-#: non-missing value is just below) is a missing value (measured, S12).
-_DASH_FMT_MISSING_AT = 2.0 ** 1023
-
-
-def _dash_fmt_date(parsed, value):
-    """*value* (a Stata date/period number) written under *parsed* (a
-    ``kind == "t"`` ``_dash_fmt_parse`` result): the picture's own default
-    when none is given, else the custom one, right-aligned (or left, for
-    ``%-t``) to the picture's own maximum width.  A value outside the
-    kind's range prints the bare number in the kind's default width
-    (%9.0g's own auto rule, TR-04.3)."""
-    tkind = parsed["tkind"]
-    kind_key = {"c": "c", "C": "C", "d": "d", "w": "w", "m": "m",
-                "q": "q", "h": "h", "y": "y"}[tkind]
-    ctx = _dash_fmt_calendar(value, tkind)
-    picture = parsed["picture"] or _DASH_FMT_DEFAULT_PICTURE[kind_key]
-    if ctx is None:
-        try:
-            v = float(value)
-        except (TypeError, ValueError):
-            return "."
-        if not math.isfinite(v):
-            return "."
-        w = _DASH_FMT_FALLBACK_WIDTH[kind_key]
-        # At or past Stata's largest double, 2**1023, a value is missing:
-        # measured in StataMP 19 (30sep2026), `display %td 1e308' is
-        # "      .z_" and `display %td -1e308' is "        .", each padded
-        # to the picture's width.
-        if abs(v) >= _DASH_FMT_MISSING_AT:
-            mtext = ".z_" if v > 0 else "."
-            mw = _dash_fmt_picture_width(parsed)
-            return mtext.ljust(mw) if parsed["left"] else mtext.rjust(mw)
-        # Not through _dash_fmt_number: its scientific fallback pads to a
-        # floor of 8 (a numeric FORMAT's own %w.0g convention), but a
-        # date's own bare-number fallback does not (measured: %th of
-        # 2936549 is "2.9e+06", 7 characters, unpadded at width 6).  A
-        # clock writes %12.0g's digits in its 18 columns (measured: %tc of
-        # 1e15 is "       1.00000e+15").
-        gw = 12 if kind_key in ("c", "C") else w
-        sign = "-" if v < 0 else ""
-        text = _dash_g_text(abs(v), 0, gw, False, len(sign))
-        body = sign + text
-        return body.rjust(w)
-    return _dash_r_date_text(picture, ctx, bool(parsed["left"]))
-
-
-def _dash_fmt_picture_width(parsed):
-    """The maximum width a date/period ``parsed`` result's picture
-    renders to -- value-independent (every token's own reserved column
-    count, _DASH_FMT_WIDTHS), so a missing value can be padded to it
-    without a real calendar context."""
-    tkind = parsed.get("tkind")
-    picture = parsed.get("picture") or _DASH_FMT_DEFAULT_PICTURE.get(tkind, "")
-    return _dash_r_picture_width(picture)
-
-
 def _dash_stata_value_of(column_value, date_kind):
     """*column_value* (epoch milliseconds -- a float, or anything
-    ``float()`` accepts, as a rendered page's ColumnDataSource and a
-    saved dataframe both hold a date) back to the Stata value of
-    *date_kind* (``td tc tC tw tm tq th ty``): the inverse
-    ``_dash_unix_ms_to_unit``/the loader's own date conversion take.
+    ``float()`` accepts, as a rendered page's ColumnDataSource and a saved
+    dataframe both hold a date) back to the Stata value of *date_kind*
+    (``td tc tC tw tm tq th ty``): the page's ``dash_stata_value_of``.
     ``None`` for a value that is missing, not finite, or outside Stata's
     range."""
-    try:
-        ms = float(column_value)
-    except (TypeError, ValueError):
-        return None
+    ms = _dash_fmt_value(column_value)
     if not math.isfinite(ms):
         return None
-    if date_kind in ("tc", "tC"):
-        v = ms - _STATA_EPOCH_UNIX_MS
-        lo, hi = _STATA_MS_MIN, _STATA_MS_MAX
-        return v if lo <= v <= hi else None
-    if date_kind == "td":
-        v = (ms - _STATA_EPOCH_UNIX_MS) / 86_400_000.0
-        lo, hi = _DASH_FMT_RANGE["d"]
-        return v if lo <= v <= hi else None
-    unit = {"tw": "w", "tm": "m", "tq": "q", "th": "h",
-            "ty": "y"}.get(date_kind)
-    if unit is None:
-        return None
-    u = _dash_unix_ms_to_unit(ms, {"w": "w", "m": "m", "q": "q",
-                                    "h": "h", "y": "y"}[unit])
-    if u is None:
-        return None
-    v = math.floor(u)
-    lo, hi = _DASH_FMT_RANGE[unit]
-    return float(v) if lo <= v <= hi else None
+    return _dash_js_memo("dash_stata_value_of", ms, date_kind)
+
+
+def _dash_stata_values_of(values, date_kind):
+    """``[_dash_stata_value_of(v, date_kind) for v in values]`` in one call
+    to the engine: a column's Stata values."""
+    vals = np.array([_dash_fmt_value(v) for v in values], dtype=float)
+    if not len(vals):
+        return []
+    return _dash_js_map("dash_stata_value_of", vals, date_kind)
 
 
 def _dash_fmt(value, fmt, storage=None, strip=False, dp="period",
@@ -45568,72 +45206,18 @@ def _dash_fmt(value, fmt, storage=None, strip=False, dp="period",
     """*value* (a Stata numeric value -- for a ``%t`` format, the Stata
     date/period NUMBER itself, never epoch milliseconds) written exactly
     as Stata's ``display %fmt (value)`` writes it, right-aligned to the
-    format's own width (a date to its picture's maximum width; ``%-``
-    left-aligns).  ``None``/``NaN`` is a missing value: ``"."``, padded.
-
-    ``storage="float"`` widens *value* to the double a float actually
-    holds (measured, task 04-06: ``%12.0g``/``%20.0g`` of a float 0.1
-    show the WIDENED double's digits, e.g. ``.10000000149011612`` at
-    ``%20.0g`` -- not the shortest float32 text -- so this is a one-line
-    ``float(np.float32(value))`` before writing, never
-    :func:`_dash_float32_text`, which exists only for the twin-agreement
-    tests).  A format ``_dash_fmt_kind`` cannot place (``None``, ``"x"``,
-    ``"H"``) is written in ``%9.0g`` instead -- never raises; naming the
-    refusal is the caller's job through :func:`_dash_fmt_refusal`.
-
-    *dp* is the page's ``set dp`` (``build_options["dp"]``, WP-31 G2):
-    under ``"comma"`` a numeric format's decimal point is a comma and its
-    thousands separator a period, as ``display`` writes them; a date
-    picture is unchanged.
-
-    A ``%tb<cal>[:picture]`` format (WP-31 G7) reads *bcal*, the
-    calendar's table ``{"min": k0, "td": [%td of k0, ...]}`` dash.ado
-    embedded at registration: a value is written as its business day's
-    ``%td`` date in the picture (``%tbu46 5.5`` is 08jan2024), and one
-    outside the calendar, or with no table, as the bare number in
-    ``%9.0g`` (``%tbu46 22`` is ``       22``), as Stata writes them.
-    """
-    try:
-        v = float(value)
-    except (TypeError, ValueError):
-        v = float("nan")
-    if storage == "float" and math.isfinite(v):
-        with warnings.catch_warnings():
-            # A value beyond float32's range casts to +/-inf (numpy warns);
-            # Stata's own float() makes such a value missing, measured
-            # (format_truth.json: float(1e100) under %9.0g is ".").  A
-            # value below float32's smallest subnormal casts to 0, which
-            # is what Stata's float() gives too (float(1e-100) is "0").
-            warnings.simplefilter("ignore", RuntimeWarning)
-            v = float(np.float32(v))
-        if not math.isfinite(v):
-            v = float("nan")
-    parsed = _dash_fmt_parse(fmt)
-    if parsed and parsed.get("tkind") == "b":
-        td = _dash_bcal_td(v, bcal)
-        if td is None:
-            return _dash_fmt(v, "%9.0g", strip=strip, dp=dp)
-        return _dash_fmt(td, "%td" + parsed["picture"], strip=strip, dp=dp)
-    dump = _dash_fmt_dump(fmt, v, dp)
-    if dump is not None:
-        return dump.strip() if strip else dump
-    kind = parsed["kind"] if parsed else None
-    if kind in (None, "x", "H"):
-        parsed = {"kind": "g", "width": 9, "dec": 0, "left": False,
-                  "zero": False, "group": False, "comma_dec": False}
-        kind = "g"
-    if dp == "comma" and kind in ("f", "g", "e"):
-        parsed = dict(parsed, comma_dec=True)
-    if not math.isfinite(v):
-        width = (_dash_fmt_picture_width(parsed) if kind == "t"
-                  else parsed["width"])
-        text = "."
-        result = text.ljust(width) if parsed["left"] else text.rjust(width)
-    elif kind == "t":
-        result = _dash_fmt_date(parsed, v)
-    else:
-        result = _dash_fmt_number(parsed, v)
-    return result.strip() if strip else result
+    format's own width: the page's ``dash_fmt`` (one definition, ARCH-4
+    option B).  ``None``/``NaN`` is a missing value, ``"."``, padded;
+    ``storage="float"`` widens *value* to the double a float holds; a
+    format dash cannot place is written in ``%9.0g`` (naming the refusal
+    is the caller's job, :func:`_dash_fmt_refusal`); *dp* is the page's
+    ``set dp``; *bcal* is a ``%tb`` format's calendar table ``{"min": k0,
+    "td": [...]}`` (WP-31 G7)."""
+    args = ("dash_fmt", _dash_fmt_value(value), _dash_fmt_arg(fmt), storage,
+            bool(strip), dp)
+    if bcal is None:
+        return _dash_js_memo(*args, None)
+    return _dash_js(*args, bcal)
 
 
 #: WP-44 AX-15: the dump and string formats twoway accepts on a number
@@ -45643,58 +45227,12 @@ _DASH_FMT_DUMP_RE = re.compile(r"^%(-)?(\d{1,4})([xHLs])$")
 
 
 def _dash_fmt_dump_writes(fmt):
-    """True when *fmt* is a hexadecimal, IEEE-byte or string format
-    :func:`_dash_fmt_dump` writes as Stata does (WP-44 AX-15)."""
-    m = _DASH_FMT_DUMP_RE.fullmatch(fmt.strip()) \
-        if isinstance(fmt, str) else None
-    if not m:
+    """True when *fmt* is a hexadecimal, IEEE-byte or string format the
+    page writes as Stata does (WP-44 AX-15): the page's
+    ``dash_fmt_dump_writes``."""
+    if not isinstance(fmt, str):
         return False
-    w, ch = int(m.group(2)), m.group(3)
-    return ((ch == "x" and w == 21) or (ch in "HL" and w in (16, 8))
-            or (ch == "s" and 1 <= w <= 2045))
-
-
-def _dash_fmt_dump(fmt, v, dp="period"):
-    """*v* written in a hexadecimal, IEEE-byte or string format as
-    Stata's ``display`` and twoway's axis labels write it, or ``None``
-    when *fmt* is none of them (WP-44 AX-15; measured:
-    test/fixtures/tick_style_truth.json ``ax15_fmt_*``, ``ax15_fmtl_*``).
-
-    ``%21x`` is the double in hexadecimal, ``+1.4000000000000X+003`` for
-    10: the sign, the lead bit (0 for zero and a subnormal), 13 hex digits
-    and the unbiased exponent in three hex digits (``-3ff`` for zero and
-    a subnormal).  ``%16H`` is the double's eight bytes high first and
-    ``%8H`` the float's four (10 is ``41200000``); ``%16L``/``%8L`` low
-    byte first.  Their left-aligned forms write ``%-W.(W-7)e``
-    (``%-21x`` is ``%-21.14e``, ``%-16H`` ``%-16.9e``).  ``%#s`` and
-    ``%-#s`` on a number write ``%10.0g`` without its padding, whatever
-    the width (``33.3333333`` is ``33.333333``).  A missing value is
-    Stata's ``.``, whose double is 2^1023."""
-    if not _dash_fmt_dump_writes(fmt):
-        return None
-    m = _DASH_FMT_DUMP_RE.fullmatch(fmt.strip())
-    left, w, ch = bool(m.group(1)), int(m.group(2)), m.group(3)
-    if ch == "s":
-        return _dash_fmt(v, "%10.0g", strip=True, dp=dp)
-    if left:
-        return _dash_fmt(v, "%%-%d.%de" % (w, w - 7), dp=dp)
-    if not math.isfinite(v):
-        v = 2.0 ** 1023
-    if ch == "x":
-        bits = int.from_bytes(np.array([v], dtype=">f8").tobytes(), "big")
-        sign = "-" if bits >> 63 else "+"
-        exp = (bits >> 52) & 0x7FF
-        frac = bits & ((1 << 52) - 1)
-        e = -0x3FF if exp == 0 else exp - 1023
-        return "%s%d.%013xX%s%03x" % (sign, 0 if exp == 0 else 1, frac,
-                                      "-" if e < 0 else "+", abs(e))
-    order = ">" if ch == "H" else "<"
-    with warnings.catch_warnings():
-        # Past float's range the float is infinite, as Stata's is (1e300
-        # is 7f800000).
-        warnings.simplefilter("ignore", RuntimeWarning)
-        raw = np.array([v], dtype=order + ("f8" if w == 16 else "f4"))
-    return raw.tobytes().hex()
+    return _dash_js_memo("dash_fmt_dump_writes", fmt)
 
 
 def _dash_fmt_writes_number(fmt):
@@ -45708,30 +45246,42 @@ def _dash_fmt_writes_number(fmt):
             or bool(_DASH_FMT_TB_RE.fullmatch(fmt)))
 
 
-def _dash_bcal_td(v, table):
-    """The %td day of business day *v* in a calendar *table*
-    (``{"min": k0, "td": [...]}``, WP-31 G7), or None when *v* is missing
-    or outside it, or the table is not one; *v*'s fraction is dropped, as
-    ``dofb()`` drops it."""
-    try:
-        k0 = int(table["min"])
-        td = table["td"]
-        if not (isinstance(td, list) and math.isfinite(v)):
-            return None
-        i = int(math.floor(v)) - k0
-        if 0 <= i < len(td) and td[i] is not None:
-            return float(td[i])
-    except (TypeError, ValueError, KeyError, OverflowError):
-        pass
-    return None
-
-
 def _dash_fmt_text(value, fmt, storage=None, dp="period", bcal=None):
-    """:func:`_dash_fmt` with its padding stripped -- the page-facing
-    form every card, label, tooltip and axis tick uses.  ``"."`` for a
-    missing value; *dp* the page's decimal mark."""
-    return _dash_fmt(value, fmt, storage=storage, strip=True, dp=dp,
-                     bcal=bcal)
+    """:func:`_dash_fmt` with its padding stripped -- the page-facing form
+    every card, label, tooltip and axis tick uses: the page's
+    ``dash_fmt_text``.  ``"."`` for a missing value; *dp* the page's
+    decimal mark."""
+    args = ("dash_fmt_text", _dash_fmt_value(value), _dash_fmt_arg(fmt),
+            storage, dp)
+    if bcal is None:
+        return _dash_js_memo(*args, None)
+    return _dash_js(*args, bcal)
+
+
+def _dash_fmt_value(value):
+    """*value* as the double a format writes: Python's ``float()`` of it,
+    NaN (a missing value) when it has none.  Python's own reading, kept
+    in Python: the page's ``Number()`` reads text otherwise (``"0x10"``)."""
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return math.nan
+
+
+def _dash_fmt_arg(fmt):
+    """*fmt* as the page's format functions take it: a text, or null for
+    anything else (which they write in %9.0g)."""
+    return fmt if isinstance(fmt, str) else None
+
+
+def _dash_fmt_texts(values, fmt, storage=None, dp="period", bcal=None):
+    """``[_dash_fmt_text(v, fmt, storage, dp, bcal) for v in values]`` in one
+    call to the engine: a column's labels."""
+    vals = np.array([_dash_fmt_value(v) for v in values], dtype=float)
+    if not len(vals):
+        return []
+    return _dash_js_map("dash_fmt_text", vals, _dash_fmt_arg(fmt), storage,
+                        dp, bcal)
 
 
 #: The body of every page-side Stata formatter (WP-28 S12, GAPS2 E3/G6):
@@ -50755,36 +50305,13 @@ _DASH_TS_UNITS = {"td": "d", "tw": "w", "tm": "m", "tq": "q", "th": "h",
 def _dash_unix_ms_to_unit(ms, unit):
     """The value of epoch milliseconds *ms* in a Stata date *unit* ("d",
     "w", "m", "q", "h" or "y"), with the fraction of the period elapsed;
-    None outside Stata's dates."""
+    None outside Stata's dates: the page's ``dash_unix_ms_to_unit``."""
     try:
         ms = float(ms)
     except (TypeError, ValueError, OverflowError):
         return None
-    if not (math.isfinite(ms) and _STATA_MS_MIN + _STATA_EPOCH_UNIX_MS
-            <= ms <= _STATA_MS_MAX + _STATA_EPOCH_UNIX_MS):
-        return None
-    if unit == "d":
-        return (ms - _STATA_EPOCH_UNIX_MS) / 86_400_000.0
-    day = math.floor(ms / 86_400_000.0)
-    frac_day = ms / 86_400_000.0 - day
-    d64 = np.datetime64(int(day), "D")
-    m64 = d64.astype("datetime64[M]")
-    y = int(m64.astype("datetime64[Y]").astype(np.int64)) + 1970
-    mon = int(m64.astype(np.int64)) - (y - 1970) * 12       # 0..11
-    first = int(m64.astype("datetime64[D]").astype(np.int64))
-    nxt = int((m64 + 1).astype("datetime64[D]").astype(np.int64))
-    in_month = (day - first + frac_day) / float(nxt - first)
-    if unit == "w":
-        jan1 = int(np.datetime64(y - 1970, "Y").astype("datetime64[D]")
-                   .astype(np.int64))
-        return (y - 1960) * 52 + min(51.999, (day - jan1 + frac_day) / 7.0)
-    months = (y - 1960) * 12 + mon + in_month
-    per = {"m": 1, "q": 3, "h": 6, "y": 12}.get(unit)
-    if per is None:
-        return None
-    if unit == "y":
-        return 1960 + months / 12.0
-    return months / per
+    return _dash_js_memo("dash_unix_ms_to_unit", ms,
+                         unit if isinstance(unit, str) else None)
 
 
 #: _tsnatscale's model (_dash_tsnatscale_ticks): per unit, 18 cost weights
@@ -52230,8 +51757,6 @@ _DASH_STATA_TICK_SKIP = frozenset((
     "histogram", "kdensity", "function", "scatteri", "pci", "pcarrowi",
     # END table _DASH_STATA_TICK_SKIP
 ))
-
-
 
 
 def _dash_stata_tick_requests(graphs, formats, frame_cols=None):
@@ -62980,21 +62505,28 @@ def _dash_dropdown_options(series, column, varname, vlabels, fmt, storage,
     _nfmt = (fmt if _dash_fmt_kind(fmt) in ("f", "g", "e")
              else "%9.0g")
 
-    def _label(rv):
+    # Every number's text in one call (a date's in its own format, no dp:
+    # a %t picture; another's in the variable's display format, GAPS2 E3,
+    # G6: %8.0gc's 4,099, a float-stored 0.1's .1).
+    _flt = [rv for rv in raw_values if isinstance(rv, float)]
+    if is_date:
+        _ftexts = iter(_dash_fmt_texts(
+            _dash_stata_values_of(_flt, date_kind or "td"), _dfmt))
+    else:
+        _ftexts = iter(_dash_fmt_texts(_flt, _nfmt, storage or None,
+                                       dp=_dash_cache_dp(fmt_cache)))
+
+    def _label(rv, text):
         if rv in vlabels:
             return _dash_graph_text_plain(vlabels[rv])
         if isinstance(rv, float):
             if is_date:
-                return _dash_fmt_text(  # no dp: a %t picture
-                    _dash_stata_value_of(rv, date_kind or "td"), _dfmt)
+                return text
             if rv.is_integer():
                 k = str(int(rv))
                 if k in vlabels:
                     return _dash_graph_text_plain(vlabels[k])
-            # The variable's display text (GAPS2 E3, G6): %8.0gc's
-            # 4,099, a float-stored 0.1's .1.
-            return _dash_fmt_text(rv, _nfmt, storage or None,
-                                  dp=_dash_cache_dp(fmt_cache))
+            return text
         return rv
 
     # DISCOVERY Q26: values sharing one display text are ONE entry --
@@ -63002,7 +62534,8 @@ def _dash_dropdown_options(series, column, varname, vlabels, fmt, storage,
     # selects every member (S17's groups; this forms them by label).
     by_label = {}
     for rv in raw_values:
-        by_label.setdefault(str(_label(rv)), []).append(rv)
+        text = next(_ftexts) if isinstance(rv, float) else None
+        by_label.setdefault(str(_label(rv, text)), []).append(rv)
 
     # The option label is raw: BokehJS builds each option as
     # `option({value: label}, label)', a text node, so escaping it only
@@ -67189,7 +66722,6 @@ def _dash_cvar_relevel(plan, kept=None):
             fig.renderers = new
 
 
-
 def _dash_key_levels_layout(kept, pos_of, numeric, fmt, dp="period",
                             zl=None):
     """A key of the layer's own levels (WP-42 CV-3): ``(lo, hi, centres,
@@ -67954,8 +67486,6 @@ def _dash_cvar_plans(models):
     return out
 
 
-
-
 def _dash_mlabel_names(options):
     """``(first, extras)`` from a layer's mlabel() option.
 
@@ -68590,7 +68120,6 @@ def _dash_session_level(build_options, default=_DEFAULT_LEVEL):
             UserWarning, stacklevel=2)
         return float(default)
     return val
-
 
 
 # ---- Sub-options: honour, or name ------------------------------------------
@@ -78986,13 +78515,14 @@ def _dash_add_code_text(source, var, fmt="", storage="", vlabels=None,
         return col
     fmt = fmt if _dash_fmt_kind(fmt) in ("f", "g", "e") else "%9.0g"
     out = []
-    for v, c in zip(data[src_col], data[codes_col]):
+    texts = _dash_fmt_texts(list(data[src_col]), fmt, storage or None, dp=dp)
+    for v, c, t in zip(data[src_col], data[codes_col], texts):
         if isinstance(c, str) and c:
             out.append(_dash_code_text(c, vlabels))
         elif GlyphMapper._mlabel_missing(v):
             out.append(".")
         else:
-            out.append(_dash_fmt_text(v, fmt, storage or None, dp=dp))
+            out.append(t)
     data[col] = out
     return col
 
@@ -79835,21 +79365,22 @@ def _dash_table_text_frame(df, variables, formats, storage_types,
             continue
         kind = str(date_vars.get(var) or "") or "td"
         tmap = {}
-        for v in pd.unique(num.dropna().to_numpy()):
-            v = float(v)
-            if is_dt:
-                sv = _dash_stata_value_of(v, kind)
-                tmap[v] = ("." if sv is None else
-                           _dash_fmt_text(sv, _dash_date_fmt(fmt, kind),
-                                          dp=dp, bcal=bcal))
-                continue
-            lab = vmap.get(str(int(v))) if (vmap and v.is_integer()) else None
-            if lab is None and vmap:
-                lab = vmap.get(str(v))
-            tmap[v] = (_dash_graph_text_plain(lab) if lab is not None else
-                       _dash_fmt_text(v, fmt or "%9.0g",
-                                      storage_types.get(var) or None,
-                                      dp=dp, bcal=bcal))
+        uniq = [float(v) for v in pd.unique(num.dropna().to_numpy())]
+        if is_dt:
+            svs = _dash_stata_values_of(uniq, kind)
+            for v, sv, t in zip(uniq, svs, _dash_fmt_texts(
+                    svs, _dash_date_fmt(fmt, kind), dp=dp, bcal=bcal)):
+                tmap[v] = "." if sv is None else t
+        else:
+            for v, t in zip(uniq, _dash_fmt_texts(
+                    uniq, fmt or "%9.0g", storage_types.get(var) or None,
+                    dp=dp, bcal=bcal)):
+                lab = (vmap.get(str(int(v))) if (vmap and v.is_integer())
+                       else None)
+                if lab is None and vmap:
+                    lab = vmap.get(str(v))
+                tmap[v] = (_dash_graph_text_plain(lab) if lab is not None
+                           else t)
         text = num.map(tmap).astype(object)
         miss = text.isna()
         text[miss] = "."
@@ -87417,7 +86948,6 @@ class DashRenderer:
                 getattr(self, "_reported_subopts", None), _nm)
 
 
-
     def _build_kpi_html(self, kpis: list) -> None:
         """Phase 4 of render(): build KPI Div widgets and store in self.kpi_divs.
 
@@ -89768,13 +89298,13 @@ class ServerAppBuilder:
                       "_DASH_CSV_SERVED_JS",
                       # The Stata display-format writer's JS twin and the
                       # tables the Python writer reads (WP-28 S04).
-                      "_DASH_FMT_JS", "_DASH_FMT_MODEL_JS", "_DASH_FMT_MISSING_AT", "_DASH_FMT_CODES", "_DASH_FMT_WIDTHS",
+                      "_DASH_FMT_JS", "_DASH_FMT_MODEL_JS", "_DASH_FMT_CODES", "_DASH_FMT_WIDTHS",
                       "_DASH_FMT_MONTHS", "_DASH_FMT_DAYS",
                       "_DASH_FMT_NUM_RE", "_DASH_FMT_DATE_RE",
                       "_DASH_FMT_TB_RE",
                       "_DASH_FMT_X_RE", "_DASH_FMT_H_RE",
                       "_DASH_FMT_DUMP_RE",
-                      "_DASH_FMT_RANGE", "_DASH_R_MS_RANGE", "_DASH_R_CUM",
+                      "_DASH_FMT_RANGE",
                       "_DASH_FMT_FALLBACK_WIDTH", "_DASH_FMT_DEFAULT_PICTURE",
                       "_DASH_CSV_FILENAME",
                       "_DASH_CSV_BUTTON_WIDTH", "_DASH_CSV_RATE",
@@ -89917,7 +89447,7 @@ class ServerAppBuilder:
                          "_dash_layer_axis_names", "_dash_date_transform",
                          "_dash_spec_units", "_dash_spec_field",
                          "_dash_layer_in_axis_units", "_dash_axis_unit_format",
-                         "_dash_days_from_civil", "_dash_civil_from_days",
+                         "_dash_days_from_civil",
                          "_dash_period_start_days", "_dash_literal_to_ms",
                          "_dash_stata_number_of", "_dash_off_date_ticks",
                          "_dash_finish_off_date_axes",
@@ -90074,11 +89604,7 @@ class ServerAppBuilder:
                          "_dash_by_frame_grid", "_dash_by_chrome_figures",
                          # The Stata display-format writer (WP-28 S04).
                          "_dash_fmt_parse", "_dash_fmt_kind",
-                         "_dash_fmt_refusal", "_dash_stata_round",
-                         "_dash_int_digit_count",
-                         "_dash_decimal_text", "_dash_fmt_number",
-                         "_dash_sci_text", "_dash_f_sci_fallback",
-                         "_dash_f_text", "_dash_g_text", "_dash_float32_text",
+                         "_dash_fmt_refusal",
                          "_dash_r_div", "_dash_r_fdiv", "_dash_r_pmod",
                          "_dash_r_sorted", "_dash_r_unique_sorted",
                          "_dash_r_minor_rule", "_dash_r_stata_pick",
@@ -90091,24 +89617,14 @@ class ServerAppBuilder:
                          "_dash_count_ticks",
                          "_dash_r_lgamma", "_dash_r_betacf", "_dash_r_betainc",
                          "_dash_r_t_cdf", "_dash_r_t_ppf",
-                         "_dash_r_itext", "_dash_r_group_thousands",
-                         "_dash_r_swap_decimal_comma", "_dash_r_sci_decimals",
-                         "_dash_r_tokenize_picture", "_dash_r_picture_width",
-                         "_dash_r_pad", "_dash_r_render_code",
-                         "_dash_r_date_text",
                          "_dash_r_pctl", "_dash_r_cvar_cuts", "_dash_r_cvar_bin",
                          "_dash_r_even_gap", "_dash_r_minor_between",
                          "_dash_r_key_centres",
-                         "_dash_r_ymd", "_dash_r_first_weekday",
-                         "_dash_r_calendar",
-                         "_dash_fmt_calendar", "_dash_fmt_date",
-                         "_dash_fmt_picture_width", "_dash_stata_value_of",
-                         "_dash_fmt", "_dash_bcal_td", "_dash_fmt_writes_number",
+                         "_dash_stata_value_of",
+                         "_dash_fmt", "_dash_fmt_writes_number",
                          "_dash_fmt_text", "_dash_fmt_dump_writes",
-                         "_dash_fmt_dump",
                          # Explicit-digit g and axis formats from the
                          # plots (WP-30 P1.5, P1.5.7).
-                         "_dash_g_text_explicit",
                          "_dash_axis_format_text", "_dash_layer_tick_format",
                          "_dash_axis_tick_formats",
                          "_dash_format_layer_of", "_dash_axis_format_layer",
@@ -90905,7 +90421,23 @@ class ServerAppBuilder:
                 "_DASH_CONTOUR_CAP_NOTE = %r" % (_DASH_CONTOUR_CAP_NOTE,),
                 "", ""]
 
-        for _fn in (_stat_option_float,
+        # ARCH-4 option B: the page's library and the engine that runs it,
+        # for the copied functions that call the page's rules.  The app
+        # imports nothing from the package, so the library's text is
+        # written in, compressed.
+        out += ["_DASH_JS = %r" % ({k: ({} if k == "memo" else None)
+                                    for k in _DASH_JS},),
+                "_DASH_JS_MEMO_MAX = %d" % _DASH_JS_MEMO_MAX,
+                "_DASH_JS_GLUE = %r" % (_DASH_JS_GLUE,),
+                "_DASH_JS_LIBRARY_Z = %r" % (_dash_js_library_z(),), "", ""]
+        out += _dash_copied_lines(DashJsError) + ["", ""]
+        for _fn in (_dash_js_library_text, _dash_js_engine, _dash_js_close,
+                    _dash_js_number_text, _dash_js_key, _dash_js_enc,
+                    _dash_js_dec, _dash_js_run, _dash_js, _dash_js_map,
+                    _dash_js_memo,
+                    _dash_fmt_value, _dash_fmt_arg, _dash_fmt_texts,
+                    _dash_stata_values_of, _dash_stata_date_texts,
+                    _stat_option_float,
                     # The style note: GlyphMapper and OptionTranslator are
                     # copied by source and call it by name.  With it the
                     # once-per-render set's helpers, and the graph-level

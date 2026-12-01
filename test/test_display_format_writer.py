@@ -324,7 +324,10 @@ class TestJavaScriptTwin:
         f32 = [0.1, 0.3, 1e-7, 16777217, 3.4e38]
         got = _js("process.stdout.write(JSON.stringify(%s.map(dash_float32_text)));"
                   % json.dumps(f32))
-        assert got == [dr._dash_float32_text(v) for v in f32]
+        # The shortest text of each float32 (ARCH-4 option B: the page's
+        # dash_float32_text has no Python copy left; these are the texts
+        # the deleted copy gave, 01dec2026).
+        assert got == ["0.1", "0.3", "1e-7", "16777216", "3.4e+38"]
 
     def test_stata_value_of_agrees_with_python(self):
         cases = [[ms, k] for ms, k, _ in STATA_VALUE_CASES]
@@ -415,10 +418,10 @@ class TestNarrowExplicitDigits:
         assert not out, out
 
     def test_sci_decimals_keep_their_floor(self):
-        assert dr._dash_r_sci_decimals(6, 2, 2, False) == 1
-        assert dr._dash_r_sci_decimals(6, 2, 4, True) == 1
-        assert dr._dash_r_sci_decimals(9, 3, 4, True) == 1
-        assert dr._dash_r_sci_decimals(12, 2, 0, False) == 5
+        assert dr._dash_js("dash_r_sci_decimals", 6, 2, 2, False) == 1
+        assert dr._dash_js("dash_r_sci_decimals", 6, 2, 4, True) == 1
+        assert dr._dash_js("dash_r_sci_decimals", 9, 3, 4, True) == 1
+        assert dr._dash_js("dash_r_sci_decimals", 12, 2, 0, False) == 5
 
 
 class TestNarrowFixture:

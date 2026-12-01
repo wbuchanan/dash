@@ -548,7 +548,12 @@ _SAVED_DIGEST = (
     # (counts.key, counts.minor, fits.helpers); script text only: the three
     # script constants of 85a79208 spliced into the new tree give d8a7bfa;
     # the same under both Pythons.
-    "15190837a74b76b9e42c3afe5cf3e308a559949c705fa634691ad30af163e002")
+    # old -> new: 1519083 -> f54d9d3: ARCH-4 option B, the format writer's
+    # Python copy gone and the formats.text and dates.calendar blocks
+    # retired (their generated markers dropped from the writer's script);
+    # script text only: the five script constants of 7bc17f9d spliced into
+    # the new tree give 1519083; the same under both Pythons.
+    "f54d9d3bc442650498a32a1abb4fbee4f11d9388a7678ec3d049635d8225368e")
 
 
 # ===========================================================================

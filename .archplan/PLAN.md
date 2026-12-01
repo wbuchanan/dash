@@ -359,6 +359,71 @@ Note of 25nov2026: the served application is suspended (ARCH-1).  Where this pac
 - A translator is new code to maintain.  Mitigation: it handles only the restricted form; anything outside it is refused at build time, not translated loosely.
 - **Stop rule**: if trial 4-T1 fails on all three pairs, the package ends after task 1 (registry and single test only).
 
+#### ARCH-4, option B: the page's library is the one definition (chosen 01dec2026)
+
+The maintainer chose option B on 01dec2026 ("Implement option B"), after trials 4-T2 and 4-T3 (`.archplan/arch4-trial-4T2.md`, `.archplan/arch4-trial-4T3.md`).  It replaces task 3's route for every pair still written by hand: a rule the page recomputes after a move is written once, in the saved page's JavaScript, and the build computes the first draw by calling that JavaScript through an engine embedded in Python (mini-racer, V8).  Python keeps only what the page cannot do: asking Stata for its ticks, reading options and the dataset, printing notes, and writing the Bokeh models.
+
+**Measured before planning (01dec2026, scripts in the session's scratch folder).**
+- A call from Python into the engine costs 0.10 to 0.17 ms whatever it computes (the engine runs on a thread of its own and every call crosses to it); today's Python format call costs 3 µs.  So the build calls the library per job (a layer's fit, an axis, a column), never per value, and a call whose arguments are only numbers, texts, booleans or None is remembered for the process (most such calls are format and option checks that repeat).
+- Over the record's 1,002 saved builds, counting only calls made from Python (a rule called by another rule stays inside the engine) and remembering repeated small calls: median 9 calls a build, 90th percentile 22, most 141 (`corpus/by() date panels`, 40 axes, six finishing calls an axis).  At 0.12 ms a call: +2% of build time at the median, +9% at most; the guard entry `corpus/everything at once`, 38 calls, +2.7%.
+- Building the library text from the page's script blocks takes 0.19 s once per Python process; starting the engine 25 ms (48 ms inside Stata, trial 4-T3).
+- 31 Python halves are not called by any saved build in the record: the colour relevel family and others the served application calls after a move, and formats and dates no record entry reaches.
+
+**User stories**
+- US-B1 As a developer, I change a rule the page recomputes after a move in one place, the page's JavaScript, and the next build draws with it.
+- US-B2 As a user, dash draws what it draws today: Stata's own ticks, the same notes in Stata, pages without a filter as small as today; a filter move behaves as today.
+- US-B3 As a user setting up dash, `dash_setup` installs mini-racer with dash's other packages; where it is missing, dash names it and points to `dash_setup`, as it does for bokeh.
+- US-B4 As the maintainer, I can read in the twin registry that no rule is written twice, and a test fails if a Python copy of a converted rule comes back.
+
+**Business requirements**
+- BR-B1 Every pair of the twin registry ends as an engine pair: the rule is the page's JavaScript; the Python name, where callers keep it, converts arguments, calls the engine and converts the result.  No hand-written Python copy of a page rule remains, the served code's included.
+- BR-B2 The drawn model (L2, callback code masked) equals the baseline, except entries whose numbers change in their last digits because the JavaScript computes in another order than numpy (ruling of 28nov2026 for fitted lines): every changed number within 1e-9 of the largest magnitude in its column, each changed entry listed in `.archplan/BASELINE-CHANGES.md`.  Stated before the work, from trial 4-T2 section 3.1: the four filled contours (each band the same area, written as an outline with a hole) and the weighted degree-3 lpolyci (`[aw=price]`, agreement to about 7 significant digits) may change beyond that bound; each is shown as an image pair before its baseline row is written.  Anything else beyond the bound stops the task.
+- BR-B3 Behaviour after a move (L3: the 316 move entries and every function's recorded vectors) is unchanged.  Where the page's script is restructured (a rule split from the code that writes models, typed arrays for speed), every recorded output and every move is bit for bit as before.
+- BR-B4 The saved page stays self-contained; its script grows by no more than the split functions' headers (the engine's own glue never goes into a page).
+- BR-B5 Build time: the guard entry's warm build and `dash scatter` in Stata each within 5% of the baseline (0.168 s, 0.106 s); the first build in a process, which starts the engine, measured and reported apart.  Large data: after task 6, least squares, its bands and the local polynomials on 100,000 rows within twice today's build time (trial 4-T3: 5 to 20 times).
+- BR-B6 User-visible text changes only where option B needs it: the package in `dash_setup`'s list and its help, the missing-package message, a CHANGELOG line.  This is the one exception to rule 8 of section 4, and it comes with the maintainer's choice of B.
+- BR-B7 The served application (suspended) is switched to the engine, not removed; its suite (`DASH_SERVED_TESTS=1`) passes; the generated app's size stays within the 5% guard.
+
+**Technical requirements**
+- TR-B1 The engine, in `dash_render.py` (section "The page's library in the build"): `_dash_js(name, *args)` makes one call; `_dash_js_memo(name, *args)` remembers calls whose arguments are numbers, texts, booleans or None (at most 4,096 a process); one V8 context a process, made at the first call and kept across dash commands in a Stata session; arguments go as one JSON text, with tags for NaN, ±Infinity, -0 and undefined, numeric arrays as base64 little-endian doubles; results come back the same way; a JavaScript exception is raised as `DashJsError` (a `ValueError`) naming the function.  Without mini-racer the call raises `ImportError` with dash's message.
+- TR-B2 The library: `_dash_js_library()` builds the text from the page's own blocks with the scanner now in `scripts/arch/jsvec.py`, moved into the product (jsvec then imports it): each block's top-level functions and constant tables, put in `LIB` under their names; a name declared in two blocks must have one text (refused otherwise); then the engine's glue (`__dash_call`, `__dash_map`, the codec), which no page carries.
+- TR-B3 Routes, by registry kind:
+  - E1 (40 pairs compared on recorded calls, 15 wrappers marked "over"): the Python body becomes the engine call, the result converted to what Python's callers take (a tuple where the pair is "values", int where Python returned int).
+  - E2 (26 "vectors" pairs): an adapter from Python's arguments to the script's (a column through `__dash_map` where the script works per value), and the result back.  Python-only work named in "keeps" (Stata's ticks, options, `_N`) stays in Python.
+  - E3 (23 "models", 3 "state", 6 "uncalled"): the page's function is split into a rule that returns values and the code that writes the page's models; the page calls both, the build calls the rule through the engine and writes the Bokeh models.  A "state" function takes its state as arguments.
+  - E4 (the 56 generated pairs): a generated function whose Python form has no Python caller after E1 to E3 moves into the library as plain JavaScript and its restricted Python is deleted; `scripts/py2js.py`, `scripts/gen_twins.py` and their drift guard retire when no generated block is left.
+- TR-B4 Registry: each converted entry gains `"route": "engine"`; `test/test_js_twins.py` still calls the Python name on the recorded arguments; a new guard, `test/test_js_engine_routes.py`, checks that each engine pair's Python function calls its partner through the engine and holds no loop and no numpy arithmetic.
+- TR-B5 Speed: typed-array (`Float64Array`) versions of `dash_wls`, `dash_fitci_se`, the local polynomial and fractional polynomial rules, their recorded outputs and moves bit for bit as before (L3), timed on 10,000, 100,000 and 1,000,000 rows by script (no timing pins in tests).
+- TR-B6 Dependency: `dash_setup.ado` installs mini-racer (window `>=0.14,<0.15`); `dash_requirements.txt` regenerated by `scripts/make_requirements_lock.py`; `_dash_require_deps` checks `py_mini_racer`; `test/requirements-dev.txt`, `requirements-stata.txt` and the CI workflow name it; the development Pythons and `.venv-notebook` get mini-racer 0.14.1 from the wheel downloaded for trial 4-T3.
+- TR-B7 Served: the generated app carries the engine code and the library text (compressed), and its copies of converted functions call the engine.
+
+**Tasks** (each a group of commits; every commit: impact, detect-changes, `make arch-check-fast`, the tests of what it touched)
+1. mini-racer in the development Pythons; the engine, its codec and library; their unit tests; `scripts/arch/jsvec.py` on the product's scanner.
+2. E1, family by family: formats (15), values and dates (`dash_stata_value_of`, `dash_stata_number_of`, `dash_unix_ms_to_unit`, `dash_bcal_td`, `dash_float32_text`), counting (`dash_bin_members`, `dash_natscale`, `dash_count_ticks`, `dash_key_levels_layout`, `dash_weighted_sizes`, `dash_weight_norm`, `dash_wpctl`), fits (`dash_lowess`, `dash_fp_design`, `dash_fp_prepare`, `dash_qfit_design`, `dash_natural_cubic_spline`, `dash_invsym_keep`, `dash_lpoly_kept`, `dash_lpoly_weights`, `dash_invnormal`, `dash_insert_breaks`, `dash_fill_vertices`, `dash_contour_points`, `dash_tps_fit`), then the 15 wrappers.
+3. E2: the 26 vector pairs.
+4. E3: the 32 model, state and uncalled pairs.
+5. E4: the generated definitions; the translator retired.
+6. Speed (TR-B5), and one call per axis for the finishing rules if the by() builds still add more than 5%.
+7. Served switch (TR-B7); `dash_setup`, the lock, the probe, help, CHANGELOG, CI (TR-B6).
+8. Close: full record (L1 to L3, both Pythons), `arch-check-pixels`, test-all, the batch and release tiers, cert-release, the served suite, the browser move tests, guard metrics; the report `.archplan/arch4-report.md`; the retirement list for the maintainer's approval.
+
+**Test plan**
+- Engine: codec round trips (NaN, ±Infinity, -0, None, undefined, nested lists and objects, a million doubles); a throwing function raises `DashJsError` naming it; an unknown name is refused; the memo calls once for repeated arguments and never for arrays; one context a process; the library holds every page function with its block's text, and a name with two texts is refused.
+- Per pair: the registry test (recorded arguments through the Python name), each Python name's existing unit tests unchanged, and the record's L2 over all 1,002 entries under both Pythons at the end of each task.
+- The route guard (TR-B4).
+- Speed: L3 identical; times measured by script and reported.
+- Stata: the default certification tier per task; a certification case that a build without mini-racer stops with dash's message.
+- Served: the `DASH_SERVED_TESTS=1` suite at close.
+
+**Unchanged-output proof**: L2 identical with code masked, apart from the entries BR-B2 names; L3 bit for bit; L4 and the browser move tests at close.  **Allowed to differ** (stated now, before the work): callback code strings; the numbers BR-B2 bounds and the five entries it names; the page script's text where a rule is split or typed.
+
+**Risks**
+- Per-call cost: remembered calls and per-job calls keep it inside the guard (measured above).  A task that takes the guard entry over 5% stops and is reported.
+- A number changed beyond BR-B2's bound: stop and report.
+- Python callers that rely on Python's result types (int against float, numpy array against list, an exception type): the adapters convert; the full Python suite finds the rest.
+- A platform without a mini-racer wheel cannot build pages; dash depends on one maintainer's package (both accepted with option B).
+- A process forked after the engine starts loses the engine's thread: dash does not fork; the record tool and the tests use spawned processes.
+
 ---
 
 ### ARCH-5: plot mappers by family

@@ -394,8 +394,9 @@ class TestZlabelOnAColourKey:
         # key_cv21x); dash wrote %9.0g and named it.
         root, w, _o = _build(tmp_path, mode, [_sc("date")], _KEY,
                              go={"zlabel": ", format(%21x)"})
-        assert _bar_texts(root) == [dr._dash_fmt_dump("%21x", v) for v in
-                                    (15000, 15100, 15200, 15300, 15400)]
+        assert _bar_texts(root) == [
+            dr._dash_js("dash_fmt_dump", "%21x", float(v), "period")
+            for v in (15000, 15100, 15200, 15300, 15400)]
         assert not [x for x in w if "format(%21x)" in x]
 
 
@@ -800,9 +801,14 @@ _PLAIN_DIGESTS = {
         # ARCH-4, counts.key, counts.minor and fits.helpers (the same
         # proof, against 85a79208): 6319bf08... -> ee61deee... and yaxis2
         # e41d7029... -> ece5f574....
-        "ee61deee85620af76f227566e38616613747b0ff04a452dfdd6c13011e8e18ae",
+        # ARCH-4 option B, the format writer's Python copy gone and the
+        # formats.text and dates.calendar blocks retired (their generated
+        # markers dropped from the writer's script; the same proof, against
+        # 7bc17f9d): ee61deee... -> e06304c7... and yaxis2 ece5f574... ->
+        # 1437c9d4....
+        "e06304c747762a9ccfadbf12a4fcdb4ca4108d2a0a01c4eb79ca682ff4d0488d",
     ("saved", "yaxis2"):
-        "ece5f574934e7777c292a313cbfcf534a8a194993280c5ec52939a3d35b3ca11",
+        "1437c9d41f7156e948b574526e8607ad97fff10b9e0960cbd60a9662de6dcd21",
     ("served", "plain"):
         "85adaf761c753e411a344c0ecc490bfeb40e7e1752e4a93a848668f09d70c6e5",
     ("served", "yaxis2"):
@@ -1285,7 +1291,7 @@ class TestOffDateLiterals:
     def test_the_civil_calendar_round_trips(self):
         years = (list(range(-1000, -989)) + list(range(-1, 102))
                  + [1959, 1960, 1961, 9998, 9999, 10000, 10001, 275759])
-        bad = []
+        rows = []
         for y in years:
             for m in range(1, 13):
                 for d in (1, None):
@@ -1298,9 +1304,13 @@ class TestOffDateLiterals:
                         z_want = _np_ms(y, m, 1) // 86400000
                         dd = 1
                     z = int(dr._dash_days_from_civil(y, m, dd))
-                    back = tuple(int(t) for t in dr._dash_civil_from_days(z))
-                    if z != z_want or back != (y, m, dd):
-                        bad.append((y, m, dd, z, z_want, back))
+                    rows.append((y, m, dd, z, z_want))
+        # The way back is the page's dash_civil_from_days (ARCH-4 option
+        # B: its Python copy is gone), all the days in one call.
+        backs = dr._dash_js_map("dash_civil_from_days",
+                                [float(r[3]) for r in rows])
+        bad = [r + (b,) for r, b in zip(rows, backs)
+               if r[3] != r[4] or tuple(int(t) for t in b) != r[:3]]
         assert not bad, bad[:10]
 
     def test_the_number_reader(self):

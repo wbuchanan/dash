@@ -224,13 +224,16 @@ class TestTheText:
         assert rows["weight"][0] == "2,930"
 
     def test_formats_each_distinct_value_once(self):
+        # The column's distinct values, in one call to the page's writer
+        # (ARCH-4 option B: _dash_fmt_texts).
         df = pd.DataFrame({"x": [1.5, 1.5, 2.5, np.nan] * 50})
-        with mock.patch.object(dr, "_dash_fmt_text",
-                               wraps=dr._dash_fmt_text) as fmt:
+        with mock.patch.object(dr, "_dash_fmt_texts",
+                               wraps=dr._dash_fmt_texts) as fmt:
             cols = dr._dash_table_text_frame(
                 df, ["x", "missing_var"], {"x": "%9.2f"}, {}, {}, {}, {},
                 {})
-        assert fmt.call_count == 2
+        assert fmt.call_count == 1 and list(fmt.call_args.args[0]) == [
+            1.5, 2.5]
         assert cols == [("x", "x")]
         assert list(df["__dash_tbl_x"][:4]) == ["1.50", "1.50", "2.50", "."]
 
@@ -245,8 +248,8 @@ class TestTheText:
         # %tb format writes a day off its calendar as %9.0g, S43's comma).
         df = pd.DataFrame({"d": pd.to_datetime(["2002-01-03"]),
                            "x": [1.5]})
-        with mock.patch.object(dr, "_dash_fmt_text",
-                               wraps=dr._dash_fmt_text) as fmt:
+        with mock.patch.object(dr, "_dash_fmt_texts",
+                               wraps=dr._dash_fmt_texts) as fmt:
             dr._dash_table_text_frame(df, ["d", "x"], {"d": "%td"}, {}, {},
                                       {}, {}, {"d": "td"}, dp="comma")
         assert [c.kwargs.get("dp") for c in fmt.call_args_list] == \
