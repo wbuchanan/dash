@@ -426,6 +426,29 @@ const DASHJS_N = {"NaN": NaN, "Infinity": Infinity, "-Infinity": -Infinity,
 function dashjs_doubles(b64) {
   return new Float64Array(Uint8Array.fromBase64(b64).buffer);
 }
+// A typed array's numbers as a plain array, in one pass (Array.from took
+// seven times as long on a column of a million doubles, measured
+// 01dec2026).
+function dashjs_list(f) {
+  const out = new Array(f.length);
+  for (let i = 0; i < f.length; i++) out[i] = f[i];
+  return out;
+}
+// A call's numeric arrays of DASHJS_BIG_MIN numbers or more cross in one
+// buffer of the engine's that Python writes the doubles into (dashjs_in)
+// before the call, not as base64 text: "$X" [offset, length] is an array
+// of it, "$Y" [offset, rows, columns] a block of rows.  The call's
+// arguments read, the buffer is let go.
+let DASHJS_IN = null;
+globalThis.dashjs_in = function (n) {
+  DASHJS_IN = new ArrayBuffer(8 * n);
+  return DASHJS_IN;
+};
+function dashjs_rows_of(a, r, c) {
+  const out = new Array(r);
+  for (let i = 0; i < r; i++) out[i] = dashjs_list(a.subarray(i * c, (i + 1) * c));
+  return out;
+}
 function dashjs_dec(v) {
   if (v === null || typeof v !== "object") return v;
   if (Array.isArray(v)) {
@@ -434,13 +457,12 @@ function dashjs_dec(v) {
     return out;
   }
   if ("$n" in v) return DASHJS_N[v.$n];
-  if ("$b" in v) return Array.from(dashjs_doubles(v.$b));
-  if ("$r" in v) {
-    const a = dashjs_doubles(v.$r[0]), r = v.$r[1], c = v.$r[2];
-    const out = new Array(r);
-    for (let i = 0; i < r; i++) out[i] = Array.from(a.subarray(i * c, (i + 1) * c));
-    return out;
-  }
+  if ("$b" in v) return dashjs_list(dashjs_doubles(v.$b));
+  if ("$X" in v) return dashjs_list(new Float64Array(DASHJS_IN, v.$X[0] * 8, v.$X[1]));
+  if ("$r" in v) return dashjs_rows_of(dashjs_doubles(v.$r[0]), v.$r[1], v.$r[2]);
+  if ("$Y" in v)
+    return dashjs_rows_of(new Float64Array(DASHJS_IN, v.$Y[0] * 8, v.$Y[1] * v.$Y[2]),
+                          v.$Y[1], v.$Y[2]);
   if ("$o" in v) return Object.fromEntries(v.$o.map((kv) => [kv[0], dashjs_dec(kv[1])]));
   if ("$K" in v) return DASHJS_REFS[v.$K];
   if ("$s" in v) return dashjs_standin(v.$s, v.$k, v.$d);
@@ -472,7 +494,9 @@ function dashjs_args(text) {
   DASHJS_COLS = new WeakMap(); DASHJS_BIG = [];
   // the arguments arrive as an array literal the engine has already read
   // (Python writes the JSON into the line), or as JSON text
-  return dashjs_dec(typeof text === "string" ? JSON.parse(text) : text);
+  const args = dashjs_dec(typeof text === "string" ? JSON.parse(text) : text);
+  DASHJS_IN = null;
+  return args;
 }
 // A stand-in for one of the page's objects: its properties, set by the
 // page's setv() or by assignment, and a change signal that does nothing
@@ -543,6 +567,22 @@ function dashjs_enc(v) {
     }
     const blk = dashjs_block(v);
     if (blk !== null) return blk;
+    // numbers with nulls among them (a column's missing values): their
+    // doubles (NaN at a null) and the nulls' places, each as an array is
+    // sent ("$z"), where one tag a value cost Python a call each
+    if (v.length >= 8) {
+      let holes = null, ok = true;
+      for (let i = 0; ok && i < v.length; i++) {
+        const x = v[i];
+        if (x === null) (holes || (holes = [])).push(i);
+        else if (typeof x !== "number") ok = false;
+      }
+      if (ok && holes !== null) {
+        const d = new Float64Array(v.length);
+        for (let i = 0; i < v.length; i++) d[i] = v[i] === null ? NaN : v[i];
+        return {"$z": [dashjs_enc(d), dashjs_enc(holes)]};
+      }
+    }
     const out = new Array(v.length);
     for (let i = 0; i < v.length; i++) out[i] = dashjs_enc(v[i]);
     return out;
@@ -839,11 +879,51 @@ def _dash_js_key(k):
                     % type(k).__name__)
 
 
-def _dash_js_enc(v, refs=None):
+#: A call's numeric arrays of this many numbers or more cross to the engine
+#: in one buffer of the engine's that Python writes the doubles into
+#: (:class:`_DashJsIn`), not as base64 text in the call's line: a column of
+#: 100,000 doubles crossed in 0.5 ms where its text took 5 ms (measured
+#: 01dec2026).  The glue's DASHJS_BIG_MIN, the same bound the other way.
+_DASH_JS_IN_MIN = 4096
+
+
+class _DashJsIn:
+    """The large numeric arrays of one call (:func:`_dash_js_enc`), each at
+    its offset, in doubles, in the one engine buffer they cross in."""
+
+    def __init__(self):
+        self.parts, self.n = [], 0
+
+    def put(self, a):
+        """Keep *a* (as little-endian doubles) for the buffer; its offset."""
+        a = np.ascontiguousarray(a, dtype="<f8").reshape(-1)
+        off = self.n
+        self.parts.append((off, a))
+        self.n += int(a.size)
+        return off
+
+    def write(self, st):
+        """Have the engine make the buffer (the glue's dashjs_in) and copy
+        each array into it; the call that follows reads them ("$X", "$Y")
+        and lets the buffer go.  Under the engine's lock: Python's view of
+        the buffer is released before the call."""
+        mv = st["call"]("dashjs_in(%d)" % self.n)
+        try:
+            buf = np.frombuffer(mv, dtype="<f8")
+            for off, a in self.parts:
+                buf[off:off + a.size] = a
+            del buf
+        finally:
+            mv.release()
+
+
+def _dash_js_enc(v, refs=None, ins=None):
     """*v* as the engine's JSON: a number JSON cannot hold as a tag; a 1-D
     numeric array as base64 little-endian doubles (the script receives a
     plain array), a 2-D one as one block of them (the script receives an
-    array of row arrays); a dict as its key and value pairs.  With *refs*
+    array of row arrays) -- with *ins* (:class:`_DashJsIn`) one of
+    :data:`_DASH_JS_IN_MIN` numbers or more as its place in the call's
+    buffer; a dict as its key and value pairs.  With *refs*
     (:class:`_DashJsRefs`) a stand-in met again goes by its number."""
     if v is None or isinstance(v, str):
         return v
@@ -863,34 +943,40 @@ def _dash_js_enc(v, refs=None):
         return f
     if isinstance(v, np.ndarray):
         if v.ndim == 1 and v.dtype.kind in "fiub":
+            if ins is not None and v.size >= _DASH_JS_IN_MIN:
+                return {"$X": [ins.put(v), int(v.size)]}
             return {"$b": base64.b64encode(np.ascontiguousarray(
                 v, dtype="<f8").tobytes()).decode("ascii")}
         if v.ndim == 2 and v.dtype.kind in "fiub":
             # a matrix as its rows (a design): one block of doubles
+            if ins is not None and v.size >= _DASH_JS_IN_MIN:
+                return {"$Y": [ins.put(v), int(v.shape[0]),
+                               int(v.shape[1])]}
             return {"$r": [base64.b64encode(np.ascontiguousarray(
                 v, dtype="<f8").tobytes()).decode("ascii"),
                 int(v.shape[0]), int(v.shape[1])]}
-        return [_dash_js_enc(x, refs) for x in v.tolist()]
+        return [_dash_js_enc(x, refs, ins) for x in v.tolist()]
     if isinstance(v, (list, tuple)):
-        return [_dash_js_enc(x, refs) for x in v]
+        return [_dash_js_enc(x, refs, ins) for x in v]
     if v is DASH_JS_IDENTITY:
         return {"$f": "identity"}
     if isinstance(v, (set, frozenset)):
-        return {"$e": [_dash_js_enc(x, refs) for x in sorted(v, key=repr)]}
+        return {"$e": [_dash_js_enc(x, refs, ins)
+                       for x in sorted(v, key=repr)]}
     if isinstance(v, DashStandIn):
         if refs is None:
-            return {"$s": [[_dash_js_key(k), _dash_js_enc(x)]
+            return {"$s": [[_dash_js_key(k), _dash_js_enc(x, None, ins)]
                            for k, x in v.items()]}
         n, first = refs.ref(v)
         if not first:
             return {"$K": n}
-        out = {"$s": [[_dash_js_key(k), _dash_js_enc(x, refs)]
+        out = {"$s": [[_dash_js_key(k), _dash_js_enc(x, refs, ins)]
                       for k, x in v.items()], "$k": n}
         if getattr(v, "columns", False):
             out["$d"] = 1   # a source's data: its columns come back by name
         return out
     if isinstance(v, dict):
-        return {"$o": [[_dash_js_key(k), _dash_js_enc(x, refs)]
+        return {"$o": [[_dash_js_key(k), _dash_js_enc(x, refs, ins)]
                        for k, x in v.items()]}
     raise TypeError("dash: a %s cannot be passed to the page's library"
                     % type(v).__name__)
@@ -943,6 +1029,15 @@ def _dash_js_dec(v, arrays="list", refs=None, bufs=()):
         if "$B" in v:
             a = bufs[int(v["$B"])]
             return a.copy() if arrays == "numpy" else a.tolist()
+        if "$z" in v:
+            # numbers with nulls among them: a list, None at each null, as
+            # the values one at a time gave it
+            out = np.asarray(_dash_js_dec(v["$z"][0], "numpy", refs, bufs),
+                             dtype=float).tolist()
+            for i in np.asarray(_dash_js_dec(v["$z"][1], "numpy", refs,
+                                             bufs), dtype=float).tolist():
+                out[int(i)] = None
+            return out
         if "$r" in v:
             b64, r, c = v["$r"]
             return _dash_js_rows(np.frombuffer(
@@ -983,7 +1078,8 @@ def _dash_js_run(entry, name, args, rows=None, refs=None):
     # objects are key-value lists, so no literal key is __proto__), where
     # a JSON string of it was read twice (TR-B5, measured 01dec2026: a
     # column of 7.5 million doubles crossed in 0.94 s, now in less).
-    text = json.dumps([_dash_js_enc(a, refs) for a in args],
+    ins = _DashJsIn()
+    text = json.dumps([_dash_js_enc(a, refs, ins) for a in args],
                       separators=(",", ":"), allow_nan=False)
     line = "%s(%s,%s%s)" % (
         entry, json.dumps(name), text,
@@ -991,6 +1087,8 @@ def _dash_js_run(entry, name, args, rows=None, refs=None):
             rows, separators=(",", ":"), allow_nan=False))
     try:
         with _DASH_JS_LOCK:
+            if ins.n:
+                ins.write(st)
             out = st["call"](line)
             if '"$B"' in out or '"$R"' in out:
                 out = _DashJsText(out)
@@ -87843,6 +87941,7 @@ class ServerAppBuilder:
                 "_DASH_JS_HEAP_MB = %d" % _DASH_JS_HEAP_MB,
                 "_DASH_JS_HARD_LIMIT = %d" % _DASH_JS_HARD_LIMIT,
                 "_DASH_JS_STATA_RUNS = %d" % _DASH_JS_STATA_RUNS,
+                "_DASH_JS_IN_MIN = %d" % _DASH_JS_IN_MIN,
                 "_DASH_JS_GLUE = %r" % (_DASH_JS_GLUE,),
                 "_DASH_JS_LIBRARY_Z = %r" % (_dash_js_library_z(),), "", "",
                 # The app's own reader: it carries the library compressed
@@ -87854,6 +87953,7 @@ class ServerAppBuilder:
         out += _dash_copied_lines(DashStandIn) + ["", ""]
         out += _dash_copied_lines(_DashJsRefs) + ["", ""]
         out += _dash_copied_lines(_DashJsText) + ["", ""]
+        out += _dash_copied_lines(_DashJsIn) + ["", ""]
         out += ["DASH_JS_IDENTITY = object()",
                 "_DASH_STANDIN_PROPS = %r" % (_DASH_STANDIN_PROPS,), "", ""]
         for _fn in (_dash_js_library_unz, _dash_js_engine, _dash_js_start,

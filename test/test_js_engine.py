@@ -414,6 +414,64 @@ class TestTheCodec:
         finally:
             st["ctx"].eval("delete LIB.__dash_test_big; 0")
 
+    def test_a_large_argument_crosses_in_the_engine_s_buffer(self, ident):
+        # A column of 100,000 doubles took 5 ms to cross as base64 text in
+        # the call's line, ten builds' worth of axis, row and grid rules on
+        # a large layer.  An array of 4,096 numbers or more now crosses in
+        # one buffer of the engine's that Python writes the doubles into
+        # ($X; a block of rows $Y): the same values, and the engine lets
+        # the buffer go once the call has read them.
+        a = np.random.default_rng(4).normal(size=5000)
+        a[[1, 2, 3]] = [np.nan, -0.0, -np.inf]
+        m = np.arange(6000.0).reshape(2000, 3) / 7
+        ins = dr._DashJsIn()
+        assert dr._dash_js_enc([a, m, a[:10]], None, ins) == [
+            {"$X": [0, 5000]}, {"$Y": [5000, 2000, 3]},
+            {"$b": dr._dash_js_enc(a[:10])["$b"]}]
+        assert ins.n == 11000
+        got = dr._dash_js(ident, {"a": a, "m": m, "n": [a, 2.0]},
+                          arrays="numpy")
+        assert got["a"].tobytes() == a.tobytes()
+        assert got["n"][0].tobytes() == a.tobytes() and got["n"][1] == 2.0
+        assert np.array(got["m"]).tobytes() == m.tobytes()
+        assert dr._dash_js_engine()["call"]("DASHJS_IN === null") is True
+        # a stand-in's columns cross the same way
+        st = dr.DashStandIn(x=a)
+        out, after = dr._dash_js_after(ident, st, arrays="numpy")
+        assert out is st and st["x"].tobytes() == a.tobytes()
+
+    def test_numbers_with_nulls_come_back_as_a_list(self):
+        # A column the page fills with nulls where a row has no value came
+        # back one tagged value at a time, a Python call for each (80 ms
+        # of a 122 ms call on 100,000 rows).  It now comes back as its
+        # doubles and the nulls' places ($z): the same list, None at each
+        # null, NaN, minus zero and infinity kept.
+        st = dr._dash_js_engine()
+        st["ctx"].eval(
+            "LIB.__dash_test_holes = function (n) {"
+            " const a = Array.from({length: n}, (_, i) => i / 7);"
+            " a[1] = NaN; a[2] = -0; a[3] = Infinity; a[4] = null;"
+            " a[n - 1] = null; return [a, [null, null, null, null, null,"
+            " null, null, null], [1, null, 'x', 2, 3, 4, 5, 6, 7]];"
+            " }; 0")
+        try:
+            for n in (10, 5000):
+                want = [i / 7 for i in range(n)]
+                want[1], want[2], want[3] = math.nan, -0.0, math.inf
+                want[4] = want[n - 1] = None
+                text = dr._dash_js_run("dashjs_call", "__dash_test_holes",
+                                       [float(n)])
+                assert '"$z"' in text
+                for arrays in ("list", "numpy"):
+                    got = dr._dash_js("__dash_test_holes", float(n),
+                                      arrays=arrays)
+                    assert type(got[0]) is list and _same(got[0], want)
+                    assert got[1] == [None] * 8
+                    assert got[2] == [1.0, None, "x", 2.0, 3.0, 4.0, 5.0,
+                                      6.0, 7.0]
+        finally:
+            st["ctx"].eval("delete LIB.__dash_test_holes; 0")
+
     def test_dec_reads_each_tag(self):
         assert dr._dash_js_dec({"$n": "-0"}).hex() == (-0.0).hex()
         assert dr._dash_js_dec({"$u": 1}) is None
