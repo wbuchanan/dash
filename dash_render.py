@@ -82810,6 +82810,13 @@ class DashRenderer:
                 return m
             d = v - m
             if s in ("skewness", "kurtosis"):
+                # Over one row Stata gives neither (kpi_pctile_truth.json
+                # scope "one"), as the page's dash_apply_kpis does: with a
+                # weight the mean carried the weight's rounding and
+                # m3/m2^1.5 read 1 or -1 (BUGS.md, "A weighted KPI's
+                # skewness and kurtosis over one row read 1 or -1").
+                if n < 2:
+                    return float("nan")
                 m2 = float((wn * d ** 2).sum() / big_w)
                 if not m2 > 0:
                     return float("nan")
