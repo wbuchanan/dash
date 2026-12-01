@@ -17437,8 +17437,9 @@ def _dash_colorvar_cuts(col_vals, cuts, levels, minmax, discrete=False):
         bool(discrete))
 
 
-def _dash_colorvar_bins(col_vals, cuts, discrete, label_of,
-                        closed_ends=False, number_text=None, bin_values=None):
+def _dash_colorvar_bins(col_vals, cuts, discrete, fmt="%8.0gc",
+                        closed_ends=False, dp="period", vlabels=None,
+                        bin_values=None):
     """Bin colorvar values into label groups (GAPS2 X2; WP-29 P0.16).
 
     *col_vals* is the DOMAIN: the layer's colour rows, the observations
@@ -17464,7 +17465,8 @@ def _dash_colorvar_bins(col_vals, cuts, discrete, label_of,
     colorlevels(), :119-121, :131-134): "the values in numlist will be the
     levels. Any values that are not included in these levels will be
     grouped with missing values and displayed in gray" -- each value is
-    its own label when it equals a cut exactly, else None.
+    its own label when it equals a cut exactly, else None; a level's label
+    is its value label in *vlabels* (``{code: text}``), else its number.
 
     A binned entry is None -- drawn in the mapper's ``nan_color``, never
     a factor -- for a missing value, for a value below the domain's finite
@@ -17475,11 +17477,16 @@ def _dash_colorvar_bins(col_vals, cuts, discrete, label_of,
     Returns ``(labels, binned, has_missing)``; ``labels`` is ``[]`` when
     *cuts* is empty, and then every row bins to None.
 
-    *number_text* writes an interval boundary: the caller's writer,
-    twoway's %8.0gc or zlabel()'s format(), of a value in the variable's
-    Stata units (WP-30 P1.23b); Python's
-    ``:g`` when None, and whenever the format would give two boundaries
-    one text -- a label is a bin's identity, so two bins never share one.
+    An interval boundary is written in *fmt* (twoway's %8.0gc or
+    zlabel()'s format(), *dp* the decimal mark) of a value in the
+    variable's Stata units (WP-30 P1.23b), and in Python's ``%g``
+    whenever the format would give two boundaries one text -- a label is
+    a bin's identity, so two bins never share one.
+
+    The labels and *has_missing* are the page's ``dash_cvar_bin_key``, the
+    rule a filter move levels the key again by (``dash_cvar_relevel_bins``),
+    in one call; each row's bin the page's ``dash_r_cvar_bin``, the column
+    in one call.
     """
     dom = np.asarray(col_vals, dtype=float)
     rows = dom if bin_values is None else np.asarray(bin_values, dtype=float)
@@ -17488,47 +17495,17 @@ def _dash_colorvar_bins(col_vals, cuts, discrete, label_of,
         _lo_v, _hi_v = float(np.min(finite)), float(np.max(finite))
     else:
         _lo_v = _hi_v = None
-
-    if not cuts:
-        return [], [None for _ in rows], bool(len(dom))
-
-    # Each row's bin: the page's dash_r_cvar_bin, the column in one call.
-    idx = _dash_js_map("dash_r_cvar_bin", np.asarray(rows, dtype=float),
-                       [float(c) for c in cuts], bool(discrete), _lo_v, _hi_v)
-
-    if discrete:
-        labels = [label_of(c) for c in cuts]
-        binned = [None if i < 0 else labels[int(i)] for i in idx]
-        has_missing = bool(np.isnan(dom).any()) or any(
-            not any(float(v) == c for c in cuts) for v in finite)
-    else:
-        n_bins = len(cuts) + 1
-
-        def _interval_labels(nt):
-            out = []
-            for i in range(n_bins):
-                lo_b = cuts[i - 1] if i > 0 else None
-                hi_b = cuts[i]     if i < len(cuts) else None
-                if closed_ends:
-                    lo_b = _lo_v if lo_b is None else lo_b
-                    hi_b = _hi_v if hi_b is None else hi_b
-                    out.append(f"{nt(lo_b)}–{nt(hi_b)}")
-                elif lo_b is None:
-                    out.append(f"≤{nt(hi_b)}")
-                elif hi_b is None:
-                    out.append(f">{nt(lo_b)}")
-                else:
-                    out.append(f"{nt(lo_b)}–{nt(hi_b)}")
-            return out
-
-        labels = _interval_labels(number_text or (lambda v: f"{v:g}"))
-        if len(set(labels)) < len(labels):
-            labels = _interval_labels(lambda v: f"{v:g}")
-
-        binned = [None if i < 0 else labels[int(i)] for i in idx]
-        has_missing = bool(np.isnan(dom).any())
-
-    return labels, binned, has_missing
+    eff = [float(c) for c in (cuts or [])]
+    labels, has_missing = _dash_js(
+        "dash_cvar_bin_key", dom, eff, bool(discrete), bool(closed_ends),
+        _lo_v, _hi_v, fmt, dp,
+        {str(k): str(v) for k, v in (vlabels or {}).items()})
+    if not eff:
+        return [], [None for _ in rows], bool(has_missing)
+    idx = _dash_js_map("dash_r_cvar_bin", rows, eff, bool(discrete), _lo_v,
+                       _hi_v)
+    binned = [None if i < 0 else labels[int(i)] for i in idx]
+    return labels, binned, bool(has_missing)
 
 
 def _dash_key_format(zopts):
@@ -19780,25 +19757,11 @@ class GlyphMapper:
         # AX-12, Z_date).
         self._colorvar_key_kind = _cv_kind
         _key_fmt, _key_bad = _dash_key_format(self.z_options)
-        _num_text = (lambda v: _dash_fmt_text(v, _key_fmt,
-                                              dp=getattr(self, "dp",
-                                                         "period")))
-
-        def _vlookup(v: float) -> str:
-            """Return the Stata value label for v if defined, else the
-            number in the variable's display format.
-
-            Stata value labels are keyed on the integer code as a string
-            (e.g. "0" → "Domestic").
-            """
-            try:
-                if float(v).is_integer():
-                    key = str(int(v))
-                else:
-                    key = f"{v:g}"
-            except (TypeError, ValueError):
-                key = str(v)
-            return vlabels.get(key, _num_text(v))
+        _key_dp = getattr(self, "dp", "period")
+        # A level's text is its Stata value label, keyed on the code as
+        # text ("0" -> "Domestic"), else its number in _key_fmt: the page's
+        # dash_cvar_level_text, a list in one call.
+        _vl_text = {str(k): str(v) for k, v in (vlabels or {}).items()}
 
         # Parse colornlevels (must be an integer >= 2); colorlevels() is
         # Stata's own spelling of the same arithmetic and wins when both
@@ -19913,8 +19876,8 @@ class GlyphMapper:
                     # TestColorLevelsPutEachPointInItsLabelledBin).
                     _closed = cuts is None and not minmax
                     labels, binned, has_missing = _dash_colorvar_bins(
-                        dom_units, eff_cuts, force_discrete, _vlookup,
-                        closed_ends=_closed, number_text=_num_text,
+                        dom_units, eff_cuts, force_discrete, _key_fmt,
+                        closed_ends=_closed, dp=_key_dp, vlabels=_vl_text,
                         bin_values=col_units)
                     if force_discrete:
                         _lev_vals = dict(zip(labels, eff_cuts))
@@ -19926,12 +19889,12 @@ class GlyphMapper:
                     # WP-30 P1.23b: the levels in Stata units.
                     non_nan = [v for v in dom_units if not np.isnan(v)]
                     unique_sorted = sorted(set(non_nan))
-                    val_label = {v: _vlookup(v) for v in unique_sorted}
-                    if len(set(val_label.values())) < len(val_label):
-                        # Two values the format writes alike keep their
-                        # own keys: each is its own colour (S12).
-                        _num_text = (lambda v: f"{v:g}")
-                        val_label = {v: _vlookup(v) for v in unique_sorted}
+                    # Two values the format writes alike keep their own
+                    # keys: each is its own colour (S12).
+                    val_label = dict(zip(unique_sorted, _dash_js(
+                        "dash_cvar_level_texts",
+                        np.asarray(unique_sorted, dtype=float), _key_fmt,
+                        _key_dp, _vl_text, True)))
                     labels = [val_label[v] for v in unique_sorted]
                     _lev_vals = dict(zip(labels, unique_sorted))
                     # A row outside the domain's levels is None too.
@@ -20046,24 +20009,23 @@ class GlyphMapper:
                      or "%9.0g")
             _pvl = bool(_dash_key_zlabel(self.z_options,
                                          vlabels).get("valuelabel"))
-
-            def _ptext(factor):
-                if not _use_plegend or factor not in _lev_vals:
-                    return factor
-                v = float(_lev_vals[factor])
-                if _pvl:
-                    k = str(int(v)) if v.is_integer() else f"{v:g}"
-                    if k in (vlabels or {}):
-                        return str(vlabels[k])
-                return _dash_fmt_text(v, _pfmt,
-                                      dp=getattr(self, "dp", "period"))
+            # Each level's text: the page's dash_cvar_level_text (the
+            # rule its plot legend is written by after a move), in one call.
+            _ptexts = {}
+            if _use_plegend and add_key:
+                _pfac = [f for f in non_missing_factors if f in _lev_vals]
+                _ptexts = dict(zip(_pfac, _dash_js(
+                    "dash_cvar_level_texts",
+                    np.asarray([float(_lev_vals[f]) for f in _pfac],
+                               dtype=float),
+                    _pfmt, _key_dp, _vl_text if _pvl else {}, False)))
 
             legend_items = []
             for factor, color in (zip(non_missing_factors, pal_colors)
                                   if add_key else ()):
                 _r = _swatch(color, f"{_DASH_SWATCH_PREFIX}{factor}")
-                legend_items.append(LegendItem(label=_ptext(factor),
-                                               renderers=[_r]))
+                legend_items.append(LegendItem(
+                    label=_ptexts.get(factor, factor), renderers=[_r]))
             _miss_item = None
             if has_missing and add_key:
                 # A model name, never a factor.  twoway's plot legend names
@@ -54641,6 +54603,71 @@ b += 1;
 }
 return b;
 }
+function dash_cvar_level_text(v, nt, vlabels) {
+  // A level's text in the colour key: its value label (vlabels), keyed as
+  // the build keys one -- an integer's digits, else Python's "%g"
+  // (dash_cvar_pyg) -- else nt(v), the number written.  Stata's value
+  // labels (WP-29 P0.16) and coloruseplegend's level texts (WP-42 CV-4).
+  const k = Number.isInteger(v) ? String(v) : dash_cvar_pyg(v);
+  return (vlabels && k in vlabels) ? vlabels[k] : nt(v);
+}
+function dash_cvar_level_texts(vals, fmt, dp, vlabels, distinct) {
+  // dash_cvar_level_text of each of vals, the number in fmt; under
+  // distinct, when two of the texts are one, every number in Python's
+  // "%g" instead, so each level keeps a text of its own (S12).  The first
+  // draw's colordiscrete levels (distinct) and coloruseplegend texts,
+  // which the page keeps after a move: GlyphMapper._apply_colorvar calls
+  // it, each list in one call.
+  const all = (nt) => Array.from(vals || []).map(
+    (v) => dash_cvar_level_text(v, nt, vlabels));
+  let out = all((v) => dash_fmt_text(v, fmt, null, dp || "period", null));
+  if (distinct && new Set(out).size < out.length) out = all(dash_cvar_pyg);
+  return out;
+}
+function dash_cvar_bin_key(dom, eff, discrete, closed, lo_v, hi_v, fmt, dp,
+                           vlabels) {
+  // colorlevels()/colorcuts()'s key over dom, the colour rows' values in
+  // Stata units (NaN missing), cut at eff (dash_r_cvar_cuts): [labels,
+  // missing].  Under discrete each cut is a level (dash_cvar_level_text);
+  // else a label per interval -- (-inf, c0], (c0, c1], ..., (ck, +inf),
+  // under closed the outer two bounded by lo_v and hi_v, the finite
+  // values' least and greatest -- each bound in fmt (twoway's %8.0gc, or
+  // zlabel()'s format()), and in Python's "%g" (dash_cvar_pyg) where fmt
+  // writes two labels alike: a label is a bin's identity
+  // (colorvar_options.sthlp:111-134).  missing: whether the key holds a
+  // "(missing)" entry -- a missing value; under discrete a value equal to
+  // no cut; with no cut, any row.  _dash_colorvar_bins calls it on the
+  // first draw, dash_cvar_relevel_bins after a move.
+  const fmtv = (v) => dash_fmt_text(v, fmt || "%8.0gc", null,
+                                    dp || "period", null);
+  let labels = [], missing;
+  if (!eff.length) {
+    missing = dom.length > 0;
+  } else if (discrete) {
+    const fin = dom.filter((v) => !isNaN(v));
+    labels = eff.map((v) => dash_cvar_level_text(v, fmtv, vlabels));
+    missing = dom.some((v) => isNaN(v)) || fin.some((v) => !eff.includes(v));
+  } else {
+    const nb = eff.length + 1;
+    const make = (nt) => {
+      const out = [];
+      for (let i = 0; i < nb; i++) {
+        let a = i > 0 ? eff[i - 1] : null, b = i < eff.length ? eff[i] : null;
+        if (closed) {
+          a = a === null ? lo_v : a; b = b === null ? hi_v : b;
+          out.push(nt(a) + "–" + nt(b));
+        } else if (a === null) out.push("≤" + nt(b));
+        else if (b === null) out.push(">" + nt(a));
+        else out.push(nt(a) + "–" + nt(b));
+      }
+      return out;
+    };
+    labels = make(fmtv);
+    if (new Set(labels).size < labels.length) labels = make(dash_cvar_pyg);
+    missing = dom.some((v) => isNaN(v));
+  }
+  return [labels, missing];
+}
 function dash_cvar_relevel_bins(pl, kv) {
   // _dash_cvar_relevel_bins: colorlevels()/colorcuts() binned again over
   // the rows the layer holds (_dash_colorvar_cuts and _dash_colorvar_bins),
@@ -54684,39 +54711,11 @@ function dash_cvar_relevel_bins(pl, kv) {
     Math.min(...fin), Math.max(...fin), pl.cuts ? Array.from(pl.cuts) : null,
     (pl.nlevels !== null && pl.nlevels !== undefined) ? pl.nlevels : null,
     !!pl.minmax, !!pl.discrete) : [];
-  const fmtv = (v) => dash_fmt_text(v, pl.fmt || "%8.0gc", null,
-                                    pl.dp || "period", null);
-  const vlab = (v) => {
-    const k = Number.isInteger(v) ? String(v) : dash_cvar_pyg(v);
-    return (pl.vlabels && k in pl.vlabels) ? pl.vlabels[k] : fmtv(v);
-  };
   const lo_v = fin.length ? Math.min(...fin) : null;
   const hi_v = fin.length ? Math.max(...fin) : null;
-  let labels = [], missing;
-  if (!eff.length) {
-    missing = dom.length > 0;
-  } else if (pl.discrete) {
-    labels = eff.map(vlab);
-    missing = dom.some((v) => isNaN(v)) || fin.some((v) => !eff.includes(v));
-  } else {
-    const nb = eff.length + 1;
-    const make = (nt) => {
-      const out = [];
-      for (let i = 0; i < nb; i++) {
-        let a = i > 0 ? eff[i - 1] : null, b = i < eff.length ? eff[i] : null;
-        if (pl.closed) {
-          a = a === null ? lo_v : a; b = b === null ? hi_v : b;
-          out.push(nt(a) + "–" + nt(b));
-        } else if (a === null) out.push("≤" + nt(b));
-        else if (b === null) out.push(">" + nt(a));
-        else out.push(nt(a) + "–" + nt(b));
-      }
-      return out;
-    };
-    labels = make(fmtv);
-    if (new Set(labels).size < labels.length) labels = make(dash_cvar_pyg);
-    missing = dom.some((v) => isNaN(v));
-  }
+  const [labels, missing] = dash_cvar_bin_key(
+    dom, eff, !!pl.discrete, !!pl.closed, lo_v, hi_v, pl.fmt, pl.dp,
+    pl.vlabels);
   const bin = (vals) => vals.map((v) => {
     const i = dash_r_cvar_bin(v, eff, !!pl.discrete, lo_v, hi_v);
     return i < 0 ? null : labels[i];
@@ -54788,12 +54787,10 @@ function dash_cvar_relevel_bins(pl, kv) {
       // format, or its value label under zlabel(, valuelabel).
       let lab = labels[j];
       if (pl.ptext && j < eff.length) {
-        const v = eff[j];
-        const vk = Number.isInteger(v) ? String(v) : dash_cvar_pyg(v);
-        const vl = pl.ptext.vl || {};
-        lab = (vk in vl) ? vl[vk]
-          : dash_fmt_text(v, pl.ptext.fmt || "%9.0g", null,
-                          pl.dp || "period", null);
+        lab = dash_cvar_level_text(
+          eff[j], (v) => dash_fmt_text(v, pl.ptext.fmt || "%9.0g", null,
+                                       pl.dp || "period", null),
+          pl.ptext.vl || {});
       }
       it.label = {value: lab};
       const rr = (it.renderers || [])[0];

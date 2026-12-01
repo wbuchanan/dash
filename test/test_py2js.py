@@ -383,8 +383,7 @@ class TestTheTrialSources:
             assert eff == dr._dash_colorvar_cuts(arr, given, nlevels, minmax,
                                                  discrete=discrete)
             labels, binned, _ = dr._dash_colorvar_bins(
-                arr, eff, discrete, lambda v: "L%r" % float(v),
-                number_text=lambda v: "L%r" % float(v))
+                arr, eff, discrete, "%8.0gc")
             if len(set(labels)) == len(labels):
                 assert cvar_r.bins(dom, dom, eff, discrete) == [
                     -1 if b is None else labels.index(b) for b in binned]

@@ -607,7 +607,10 @@ _SAVED_DIGEST = (
     # units (dash_contour_zrange); the same proof against e774a1f0.
     # 7227d9b -> 45b2e88: the KPI card's text, card and kept values split
     # out of dash_apply_kpis; the same proof against 71d0baf2.
-    "45b2e887c2f466bc4563035d7f5768afb12215f74f0227d31e060d10217cd4a1")
+    # 45b2e88 -> 71696ed: the colour key's labels split out of
+    # dash_cvar_relevel_bins (dash_cvar_bin_key, dash_cvar_level_texts);
+    # the same proof against 30ab89c7.
+    "71696ed3634d164e75fef742d9ed21595242bb77218fae894299221876bed318")
 
 
 # ===========================================================================

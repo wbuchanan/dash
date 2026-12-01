@@ -531,10 +531,37 @@ class TestTheCountingRules:
             eff = dr._dash_colorvar_cuts(arr, given, nlevels, minmax,
                                          discrete=discrete)
             out.append(repr(eff))
-            out.append(repr(dr._dash_colorvar_bins(
-                arr, eff, discrete, lambda v: "L%r" % float(v),
-                number_text=lambda v: "L%r" % float(v))))
+            out.append(repr(_tagged_bins(arr, eff, discrete)))
         assert hashlib.sha256("\n".join(out).encode()).hexdigest() == "06b22f8194c44de6f57d1bcdd39ce386830fb9090a66d5a3c62a929808852bff"
+
+
+def _tagged_bins(arr, eff, discrete):
+    """``_dash_colorvar_bins``' result as the hand-written copy at a450960d
+    gave it with every number tagged ``L%r``: its labels are the page's
+    dash_cvar_bin_key now, which writes numbers in a format, so the tags
+    are rebuilt here around the page's bins (dash_r_cvar_bin) and its
+    missing flag (the wrapper's), each label as that copy composed it."""
+    import numpy as np
+    labels, _b, has_missing = dr._dash_colorvar_bins(arr, eff, discrete)
+    if not eff:
+        return [], [None for _ in arr], has_missing
+    tag = lambda v: "L%r" % float(v)  # noqa: E731
+    if discrete:
+        tags = [tag(c) for c in eff]
+    else:
+        def _make(nt):
+            return (["\u2264" + nt(eff[0])]
+                    + [nt(a) + "\u2013" + nt(b) for a, b in zip(eff, eff[1:])]
+                    + [">" + nt(eff[-1])])
+        tags = _make(tag)
+        if len(set(tags)) < len(tags):
+            tags = _make(lambda v: f"{v:g}")
+    assert len(tags) == len(labels)
+    fin = arr[~np.isnan(arr)]
+    lo, hi = (float(fin.min()), float(fin.max())) if len(fin) else (None, None)
+    idx = dr._dash_js_map("dash_r_cvar_bin", arr, [float(c) for c in eff],
+                          bool(discrete), lo, hi)
+    return tags, [None if i < 0 else tags[int(i)] for i in idx], has_missing
 
 
 def _minor_cases():

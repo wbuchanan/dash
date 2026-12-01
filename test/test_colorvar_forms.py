@@ -251,14 +251,14 @@ class TestTheBinHelper:
         vals = np.array([1.0, 2.0, 2.0, 3.0, np.nan])
 
         labels, binned, has_missing = dr._dash_colorvar_bins(
-            vals, [2.0], False, lambda v: f"{v:g}")
+            vals, [2.0], False, "%8.0gc")
         assert labels == [f"{_LE}2", ">2"]
         # WP-29 P0.16: the missing sentinel is None / the colour column is named under __dash_cvar.
         assert binned == [f"{_LE}2", f"{_LE}2", f"{_LE}2", ">2", None]
         assert has_missing
 
         labels2, binned2, has_missing2 = dr._dash_colorvar_bins(
-            vals, [2.0], True, lambda v: f"{v:g}")
+            vals, [2.0], True, "%8.0gc")
         assert labels2 == ["2"]
         assert binned2 == [None, "2", "2", None, None]
         assert has_missing2
@@ -266,13 +266,13 @@ class TestTheBinHelper:
     def test_a_value_on_a_cut_is_in_the_bin_below(self):
         vals = np.array([2.0])
         _labels, binned, _hm = dr._dash_colorvar_bins(
-            vals, [2.0, 4.0], False, lambda v: f"{v:g}")
+            vals, [2.0, 4.0], False, "%8.0gc")
         assert binned == [f"{_LE}2"]
 
     def test_empty_cuts_bins_every_value_as_missing(self):
         vals = np.array([1.0, 2.0, np.nan])
         labels, binned, has_missing = dr._dash_colorvar_bins(
-            vals, [], False, lambda v: f"{v:g}")
+            vals, [], False, "%8.0gc")
         assert labels == []
         # WP-29 P0.16: the missing sentinel is None / the colour column is named under __dash_cvar.
         assert binned == [None, None, None]
@@ -646,42 +646,41 @@ class TestTheBinHelperOverADomain:
 
     def test_labels_come_from_the_domain(self):
         labels, _b, _m = dr._dash_colorvar_bins(
-            np.array([0.0, 10.0]), [5.0], False, str, closed_ends=True,
+            np.array([0.0, 10.0]), [5.0], False, "%8.0gc", closed_ends=True,
             bin_values=np.array([2.0, 8.0]))
         assert labels == [f"0{_DASH}5", f"5{_DASH}10"]
 
     def test_one_bin_per_bin_value(self):
         _l, binned, _m = dr._dash_colorvar_bins(
-            np.array([0.0, 10.0]), [5.0], False, str,
+            np.array([0.0, 10.0]), [5.0], False, "%8.0gc",
             bin_values=np.array([1.0, 6.0, 9.0, 5.0]))
         assert binned == [f"{_LE}5", ">5", ">5", f"{_LE}5"]
 
     def test_has_missing_comes_from_the_domain_only(self):
         _l, binned, has_missing = dr._dash_colorvar_bins(
-            np.array([0.0, 10.0]), [5.0], False, str,
+            np.array([0.0, 10.0]), [5.0], False, "%8.0gc",
             bin_values=np.array([1.0, np.nan]))
         assert binned == [f"{_LE}5", None]
         assert has_missing is False
         _l, _b, has_missing = dr._dash_colorvar_bins(
-            np.array([0.0, np.nan, 10.0]), [5.0], False, str,
+            np.array([0.0, np.nan, 10.0]), [5.0], False, "%8.0gc",
             bin_values=np.array([1.0]))
         assert has_missing is True
         _l, _b, has_missing = dr._dash_colorvar_bins(
-            np.array([1.0, 2.0]), [2.0], True, str,
+            np.array([1.0, 2.0]), [2.0], True, "%8.0gc",
             bin_values=np.array([2.0]))
         assert has_missing is True   # the domain's 1 equals no cut
 
     def test_a_value_outside_the_domain_is_none(self):
         labels, binned, _m = dr._dash_colorvar_bins(
-            np.array([4.0, 10.0]), [7.0], False, str, closed_ends=True,
+            np.array([4.0, 10.0]), [7.0], False, "%8.0gc", closed_ends=True,
             bin_values=np.array([1.0, 5.0, 9.0, 12.0]))
         assert labels == [f"4{_DASH}7", f"7{_DASH}10"]
         assert binned == [None, f"4{_DASH}7", f"7{_DASH}10", None]
 
     def test_without_bin_values_the_domain_is_binned(self):
         labels, binned, has_missing = dr._dash_colorvar_bins(
-            np.array([1.0, 2.0, 2.0, 3.0, np.nan]), [2.0], False,
-            lambda v: f"{v:g}")
+            np.array([1.0, 2.0, 2.0, 3.0, np.nan]), [2.0], False, "%8.0gc")
         assert labels == [f"{_LE}2", ">2"]
         assert binned == [f"{_LE}2", f"{_LE}2", f"{_LE}2", ">2", None]
         assert has_missing
@@ -1059,8 +1058,9 @@ class TestTheKeptColourRows:
 class TestTheKeysG:
     """The page's dash_cvar_pyg writes a colour key's labels where a filter
     move levels the key again and the display format's labels collide, and
-    the value-label keys it looks up; the first draw writes both with
-    Python's ``:g`` (_dash_colorvar_bins, _vlookup, _ptext).  BUGS.md "The
+    the value-label keys it looks up; the first draw wrote both with
+    Python's ``:g`` (and calls the page's rule since task 5a,
+    TestTheKeyLabelsAreThePages).  BUGS.md "The
     colour key's labels after a filter move were not Python's %g": the
     page chose fixed or exponent form before rounding (999999.5 gave
     "1000000", 9.9999995e-05 a malformed "10e-05") and rounded an exact tie
@@ -1082,3 +1082,67 @@ class TestTheKeysG:
         got = page_calls.each("dash_cvar_pyg", [(v,) for v in vals])
         bad = [(v, g, f"{v:g}") for v, g in zip(vals, got) if g != f"{v:g}"]
         assert not bad, (len(bad), bad[:5])
+
+
+class TestTheKeyLabelsAreThePages:
+    """ARCH-4 option B, task 5a: the first draw's colour-key labels are the
+    page's rule -- dash_cvar_bin_key for colorcuts()/colorlevels(),
+    dash_cvar_level_texts for colordiscrete's own levels and
+    coloruseplegend's texts -- the rule a filter move writes them by
+    (dash_cvar_relevel_bins), each list in one call."""
+
+    def test_bounds_a_format_writes_alike_are_written_in_g(self):
+        # %6.0f writes the two middle bins "1-1": every bound in %g
+        labels, binned, missing = dr._dash_colorvar_bins(
+            np.array([1.0, 2.0, np.nan]), [1.1, 1.2, 1.3], False, "%6.0f")
+        assert labels == [f"{_LE}1.1", f"1.1{_DASH}1.2", f"1.2{_DASH}1.3",
+                          ">1.3"]
+        assert binned == [f"{_LE}1.1", ">1.3", None] and missing is True
+        assert dr._dash_js("dash_cvar_bin_key", [1.0, 2.0, float("nan")],
+                           [1.1, 1.2, 1.3], False, False, 1.0, 2.0, "%6.0f",
+                           "period", {}) == [labels, True]
+        # bounds the format tells apart keep it
+        labels, _b, _m = dr._dash_colorvar_bins(
+            np.array([1.0, 2.0]), [1.25, 1.5], False, "%6.0f")
+        assert labels == [f"{_LE}1", f"1{_DASH}2", ">2"]
+
+    def test_the_format_and_the_decimal_mark_write_the_bounds(self):
+        labels, _b, _m = dr._dash_colorvar_bins(
+            np.array([0.0, 10.0]), [2.5], False, "%9.2f", closed_ends=True,
+            dp="comma")
+        assert labels == [f"0,00{_DASH}2,50", f"2,50{_DASH}10,00"]
+
+    def test_a_level_s_value_label_is_keyed_as_python_keys_it(self):
+        vl = {"2.5": "Half", "1e-05": "Tiny", "3": "Three"}
+        labels, binned, missing = dr._dash_colorvar_bins(
+            np.array([2.5, 1e-05, 3.0, 4.0]), [1e-05, 2.5, 3.0, 4.0], True,
+            "%8.0gc", vlabels=vl)
+        assert labels == ["Tiny", "Half", "Three", "4"]
+        assert binned == ["Half", "Tiny", "Three", "4"] and missing is False
+
+    def test_a_value_equal_to_no_level_is_missing(self):
+        _l, binned, missing = dr._dash_colorvar_bins(
+            np.array([1.0, 2.0]), [2.0], True, "%8.0gc")
+        assert binned == [None, "2"] and missing is True
+
+    def test_own_levels_keep_texts_of_their_own(self):
+        got = dr._dash_js("dash_cvar_level_texts", [1.2, 1.4], "%6.0f",
+                          "period", {}, True)
+        assert got == ["1.2", "1.4"]
+        assert dr._dash_js("dash_cvar_level_texts", [1.2, 1.4], "%6.0f",
+                           "period", {}, False) == ["1", "1"]
+        assert dr._dash_js("dash_cvar_level_texts", [0.1, 2.0], "%9.1f",
+                           "comma", {"0.1": "Tenth"}, True) == ["Tenth", "2,0"]
+
+    def test_a_colordiscrete_key_built_writes_alike_values_in_g(self):
+        gm = dr.GlyphMapper(dr.OptionTranslator(), dr.SchemeParser("s2color"))
+        gm.z_options = {"zlabel": ", format(%6.0f)"}
+        src = ColumnDataSource({"v": [1.2, 1.4, 1.2, 7.0],
+                                "y": [1.0] * 4})
+        fig = figure()
+        rend = fig.scatter(x="v", y="y", source=src)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            gm._apply_colorvar(fig, rend, src, {
+                "colorvar": "v", "colordiscrete": "colordiscrete"})
+        assert list(cb.colour_mapper(rend).factors) == ["1.2", "1.4", "7"]
