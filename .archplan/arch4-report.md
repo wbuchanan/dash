@@ -292,6 +292,47 @@ Still slower than before option B: the contour family (about 0.7 s more, the sol
 
 The gate: 318 s before option B (30nov2026, pytest 178 s, cert 133 s); 358 s on the morning of 01dec2026; 341 s after the fixes under a load average of 39 to 62 from another project's test binary (pytest 219 s of which worker time grew in every file by about the same factor, cert 116 s).  Test files that swept a page rule one value a crossing were batched (`c44a367e`: 90 s of worker time to 7 s).
 
+## Task 5a: completeness (01dec2026)
+
+The registry pairs a page function with Python by name, so a copy under another name was never seen.  Read through, both ways: the 102 page functions with no registered partner, each against dash_render.py (groups A axis/dates/formats, B fits/contour/maths, C page plumbing); and the 31 Python functions the page's comments name, none of which calls the page (group D).  Line-by-line tables: the session's scratch `c5a/result_{A,B,C,D}.md`.  Of the 102: 27 have a Python copy, whole (22) or in part (5); 14 re-implement a library routine the Python side takes from its library; 28 the build reaches through the engine already; 33 are page-only, two of them dead code (`dash_solve`, `dash_fp_rss`).  Of the 31 Python functions: 15 copies, 9 partial, 6 only exchange a format with the page, 1 a wrapper.
+
+### Rules held twice, one row a rule
+
+| Rule | Build (Python) | Page | First draw | Work over every row |
+|---|---|---|---|---|
+| Least squares for lfit | `map_lfit` (`np.polyfit`, `np.average`) | `dash_wls` | yes | yes |
+| Histogram grid, bar count, counts | `_histogram_grid`, `_stata_bin_count`, `_histogram_counts` | the callback's rebin block (no named function), `dash_bin_members` | yes | yes |
+| Kernel density bandwidth | `_stata_kde_bandwidth` | the callback's `DASH_KDE_RULE` block | yes | yes |
+| The eight kernels | `_KERNELS` (with `_kde_curve`) | `dash_kernel` | yes | yes |
+| A layer's kept rows and weights | `_layer_weights`, `_masked` | `dash_fit_rows`, the histogram/kdensity row loop | yes | yes |
+| connect()/cmissing() lines | `_dash_join_vertices`, `_dash_join_glyph` (columns) | `dash_join_rebuild` | yes | yes |
+| area/rarea fills, columns | `_dash_fill_rebuild` | `dash_fill_rebuild_kept` | yes | yes |
+| cmissing(n) gap points | `_cmiss_gap_x` | `dash_lw_gap_x`, `dash_fp_gap_x` | yes | yes |
+| An axis's extent | `_dash_layer_extent` | `dash_axis_extent` | yes | yes |
+| Contour's kept z range | `_dash_contour_zrange_of` | `dash_contour_kept_zrange` | yes | yes |
+| Weighted markers' drawn rows | `_weight_markers` (part) | `dash_rescale_wsizes` | yes | yes |
+| Axis finishing chain (tick input, hull, padding, empty forms, by() sharing) | `_dash_finish_count_ticks`, `_dash_hull_ranges`, `_dash_common_count_ticks`, `_dash_empty_range`, `_dash_empty_ticks` | `dash_axis_compute`, `dash_axis_finish` | yes | no |
+| Axis helpers | `_dash_margin_pair`, `_dash_padded_range`, `_dash_entry_count_ticks`, `_dash_place_count_ticks` | `dash_axis_margin_pair`, `dash_axis_pad`, `dash_axis_ticks_of`, `dash_axis_place`, `dash_axis_every` | yes | no |
+| Minor ##N placement | `_dash_finish_minor_ticks`, `_dash_minor_dated` | `dash_minor_place` | yes | no |
+| Period starts, days from a date | `_dash_period_start_days`, `_dash_days_from_civil` | `dash_axis_period_start`, `dash_r_days_from_civil` | yes | no |
+| KPI card text and markup | `_dash_format_kpi_value`, `_dash_kpi_card_html` | `dash_apply_kpis` | yes | no |
+| Colour key labels | `_dash_colorvar_bins` (Python `%g`) | `dash_cvar_relevel_bins` (`dash_cvar_pyg`) | yes | no |
+| Stepped key bar | `_dash_cvar_bar_palette` | `dash_cvar_step_bar` | yes | no |
+| The band's t | `_dash_ci_t` | inline in the fit branches | yes | no |
+| Smaller pieces | `_ci_band_glyphs` (outline), `_drop_off_dates`/`_on_axis` (drop), `_dash_save_filename` (stem) | the fit band block, `dash_fit_write`, `dash_composite_save` | yes | no |
+| lpoly's rule-of-thumb bandwidth | `_lpoly_rot_detail` (exact fractions, Stata's round-off) | `dash_lpoly_rot` (floating point; NaN on an exact fit, so the build's stands) | yes | yes; differ by design |
+| Contour lines and bands | contourpy, through Bokeh | the page's cutter (`dash_contour_segments` .. `bands`) | yes | yes; a library against its re-implementation |
+| Served app only (suspended) | `_dash_frame_filter_mask`, `_dash_dropdown_mask`, `_dash_panel_visibility`, `_dash_by_first_zranges`, `_dash_contour_bar_follow` | `dash_filter_mask`, `dash_panels_visibility`, `dash_contour_zfirst`, the contour key update | no | mixed |
+
+The page also holds three rules twice itself: a date's axis position (`dash_axis_value_of` and `dash_cvar_to_ms`), a time in a date unit (`dash_ms_to_ts_unit` and `dash_unix_ms_to_unit`), days from a date (`dash_r_days_from_civil`, `dash_fmt_days_from_ymd`, an inline copy).  Six Python functions only exchange a format with the page (no rule): `_dash_contour_cut_rule`, `_dash_contour_interp`, `_dash_fill_join`, `_dash_kde_omit_keep`, `_effective_kpi_fmt`, `_tag_recast`.
+
+### Bugs the read-through found (to fix before any conversion)
+
+- The colour key's labels after a filter move: the page's `%g` (`dash_cvar_pyg`) differs from Python's, which wrote them first: 999999.5 is "1000000" on the page and "1e+06" in Python; 9.9999995e-05 is a malformed "10e-05"; 123456.5 rounds half up to "123457", where Python's half-even gives "123456" (run in the engine and in Python).
+- The composite export shows a multi filter's selected label HTML-escaped: `_dash_multi_label` escapes it for Choices.js, and `dash_widget_value_text` passes it on as text ("A & B" would read "A &amp; B"; from the code, not yet run in a browser).
+- A weighted histogram's bars list rows with a missing or non-positive weight on the first draw (`map_histogram` reads x alone through `_masked_rows`), so a box or lasso selects rows twoway does not count until the first filter move; the page's `dash_hist_bin_rows` drops them (from the code).
+- Suspected, not shown: an xtick(#N) axis marked `hold` gets its every-ticks placed by the page's `dash_axis_every`, which `_dash_place_count_ticks` skips.
+
 ## Retirement list (proposed to the maintainer at ARCH-4's close)
 
 Nothing below is removed before the maintainer approves the list (PLAN.md section 5); until then each item stays and its tests stay green.
