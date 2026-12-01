@@ -631,7 +631,9 @@ _SAVED_DIGEST = (
     # against 97a42352.
     # deb9e66 -> 2d373c0: lfit, the histogram's grid and counts, the kernel
     # density and the fit grids from the page; the same proof against 73581fc1.
-    "2d373c09c4a8f912fb2e2c66ce12f852e98bf84550bb71609c4b7a5aa83f5c0e")
+    # 2d373c0 -> 14c582b: kdensity's bandwidth in Stata's arithmetic
+    # (dash_stata_detail, dash_g18); the same proof against dcdfcdae.
+    "14c582b10003e9765e348a2bdc8591cec43ca969f9ecdad06215a1156998c9df")
 
 
 # ===========================================================================

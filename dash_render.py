@@ -38934,43 +38934,108 @@ function dash_kernel(name) {
 // null when that N is at most 1.  Measured against Stata on auto/mpg:
 // r(bwidth) 1.9746142001, [fw=rep78] 1.5671661, [aw=price] 1.9746142.
 // The kdensity branch's rule; GlyphMapper.map_kdensity draws first with it
-// (_stata_kde_bandwidth).
+// (_stata_kde_bandwidth).  The arithmetic is Stata's, measured against
+// Stata 19 on 1,500 datasets (01dec2026): the sd is summarize, detail's
+// (dash_stata_detail); the width passes through kdensity.ado's local
+// macros (lines 195-200), each holding the %18.0g text of its number
+// (dash_g18); 0.9*`w'/(r(N)^.20) is 0.9 * (w / N^.2), Stata's / binding
+// before its *, and N^.2 is exp(.2 * log(N)) -- here V8's exp and log,
+// not the system's Stata calls, which differ in the last digit for a few
+// N (about 3 widths in 100, 4.6e-15 at most).  On a variable whose values
+// are all equal the sd is round-off, and Stata's decides between its
+// spike and the flat 0.
 function dash_kde_bandwidth(vals, wv, wtype) {
     const n = vals.length;
-    const wsum = wv ? wv.reduce((a, b) => a + b, 0) : n;
-    const neff = (wv && wtype === 'fw') ? wsum : n;
-    let h;
+    const st = dash_stata_detail(vals, wv, wv ? wtype : null);
+    if (!(st.N > 1)) return null;
+    let iqr;
     if (wv) {
-        if (!(neff > 1)) return null;
-        let mu = 0;
-        for (let i = 0; i < n; i++) mu += wv[i] * vals[i];
-        mu /= wsum;
-        let ss = 0;
-        for (let i = 0; i < n; i++) ss += wv[i] * (vals[i] - mu) * (vals[i] - mu);
-        const sd = Math.sqrt(ss * (neff / wsum) / (neff - 1));
         const order = vals.map((v, i) => i).sort((a, b) => vals[a] - vals[b]);
         const sx = order.map(i => vals[i]);
         const sw = order.map(i => wv[i]);
-        const iqr = dash_wpctl(sx, sw, 75) - dash_wpctl(sx, sw, 25);
-        let m = iqr > 0 ? Math.min(sd, iqr / 1.349) : sd;
-        if (!(m > 0)) m = sd;
-        h = 0.9 * m * Math.pow(neff, -0.2);
+        iqr = dash_wpctl(sx, sw, 75) - dash_wpctl(sx, sw, 25);
     } else {
-        const mu = vals.reduce((a, b) => a + b, 0) / n;
-        const variance = vals.reduce((a, b) => a + (b - mu) * (b - mu), 0) / (n - 1);
-        const sd = Math.sqrt(variance);
         // Ascending, as a typed array sorts numbers (the comparator sort's
         // order; only a 0 and a -0 may change places, which neither
         // percentile's value nor the IQR's test can tell apart), faster.
         const sorted = Float64Array.from(vals).sort();
-        const q1 = dash_pctl(sorted, 25);
-        const q3 = dash_pctl(sorted, 75);
-        const iqr = q3 - q1;
-        let m = iqr > 0 ? Math.min(sd, iqr / 1.349) : sd;
-        if (!(m > 0)) m = sd;
-        h = 0.9 * m * Math.pow(n, -0.2);
+        iqr = dash_pctl(sorted, 75) - dash_pctl(sorted, 25);
     }
-    return h;
+    let s = dash_g18(Math.min(st.sd, iqr / 1.349));
+    if (!(s > 0)) s = dash_g18(st.sd);
+    return dash_g18(0.9 * (s / Math.exp(0.2 * Math.log(st.N))));
+}
+// A sum as summarize adds it: each term (a double, already rounded) into
+// a double-double accumulator, the total rounded once.  Stata's quad
+// accumulator gives the same on any data whose terms lie within 2^100 of
+// each other (measured against Stata 19 on 1,500 datasets, 01dec2026).
+function dash_qsum(t) {
+    let hi = 0, lo = 0;
+    for (let i = 0; i < t.length; i++) {
+        const x = t[i], s = hi + x, bp = s - hi;
+        lo += (hi - (s - bp)) + (x - bp);
+        hi = s;
+    }
+    return hi + lo;
+}
+// summarize x [w], detail as Stata 19 computes it (w null: unweighted;
+// wtype "aw" or "fw"): W = sum w, the mean sum(w x) / W, m2 = sum((w d) d)
+// / W with d = x - mean, the variance m2 * (n / (n - 1)) for an aweight
+// and m2 * (W / (W - 1)) otherwise, every sum dash_qsum's; N is W for an
+// fweight, else the row count.  {N, W, mean, v, sd}, each bit for bit
+// Stata's r(N), r(sum_w), r(mean), r(Var), r(sd) on 1,500 datasets
+// (01dec2026).  Plain summarize's variance brackets w (d d) instead.
+function dash_stata_detail(x, w, wtype) {
+    const n = x.length;
+    const t = new Float64Array(n);
+    let W = n;
+    if (w) {
+        for (let i = 0; i < n; i++) t[i] = w[i];
+        W = dash_qsum(t);
+    }
+    for (let i = 0; i < n; i++) t[i] = w ? w[i] * x[i] : x[i];
+    const mean = dash_qsum(t) / W;
+    for (let i = 0; i < n; i++) {
+        const d = x[i] - mean;
+        t[i] = (w ? w[i] * d : d) * d;
+    }
+    const m2 = dash_qsum(t) / W;
+    const v = m2 * (wtype === 'aw' ? n / (n - 1) : W / (W - 1));
+    return {N: wtype === 'fw' ? W : n, W: W, mean: mean, v: v, sd: Math.sqrt(v)};
+}
+// The number a Stata local macro holds after `local m = v`: the text
+// string(v, "%18.0g") read back.  The value's 19 significant digits,
+// correctly rounded, are rounded half up to 16 in fixed form (a decimal
+// exponent from -5 to 15; 16 decimals at most) or to 12 in exponent form
+// (11 when the exponent has three digits).  Matched Stata's own text on
+// 30,084 values (01dec2026).
+function dash_g18(v) {
+    if (v === 0 || !isFinite(v)) return v;
+    const sg = v < 0 ? '-' : '';
+    const [mt, et] = Math.abs(v).toExponential(18).split('e');
+    const g = mt.replace('.', '');
+    const X = Number(et);
+    const r = (k) => {
+        const d = g.slice(0, k).split('').map(Number);
+        let ex = X;
+        if (g[k] >= '5') {
+            let i = k - 1;
+            while (i >= 0 && d[i] === 9) d[i--] = 0;
+            if (i < 0) { d.unshift(1); d.pop(); ex++; } else d[i]++;
+        }
+        return [d.join(''), ex];
+    };
+    let text;
+    if (X >= -5 && X <= 15) {
+        const [d, ex] = r(X >= 0 ? 16 : 17 + X);
+        text = ex >= 0 ? d.slice(0, ex + 1) + '.' + d.slice(ex + 1)
+            : '.' + '0'.repeat(-ex - 1) + d;
+    } else {
+        const [d, ex] = r(Math.abs(X) < 100 ? 12 : 11);
+        text = d[0] + '.' + d.slice(1) + 'e' + (ex < 0 ? '-' : '+')
+            + String(Math.abs(ex)).padStart(2, '0');
+    }
+    return Number(sg + text);
 }
 // The kernel density at each point x of grid, sum w K((x - x_i)/h) /
 // (sum w * h) (kdensity.ado _KDE), unit weights when w is null (sum w is

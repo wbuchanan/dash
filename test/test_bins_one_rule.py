@@ -231,6 +231,68 @@ class TestKernels:
             pytest.approx(1 / math.sqrt(2 * math.pi), rel=1e-15)
 
 
+class TestTheBandwidthIsStatas:
+    """kdensity's default bandwidth as Stata 19 computes it, on 120 small
+    datasets (test/fixtures/kdensity_bandwidth_truth.json: unweighted,
+    aweighted and fweighted, among them every value equal; summarize x
+    [w], detail and kdensity's r(bwidth), measured 01dec2026): the sd is
+    summarize's (every sum in its quad accumulator, rounded once), the
+    width passes through kdensity.ado's local macros (the %18.0g text a
+    local keeps) and N^.2 is exp(.2 * log(N)).  The page's Math.exp and
+    Math.log are V8's, not the system's that Stata calls, and differ in
+    the last digit for a few N."""
+
+    @pytest.fixture(scope="class")
+    def cases(self):
+        import json
+        with open(os.path.join(_HERE, "fixtures",
+                               "kdensity_bandwidth_truth.json")) as fh:
+            doc = json.load(fh)
+        out = []
+        for c in doc["cases"]:
+            x = np.array([float.fromhex(v) for v in c["x"]])
+            w = None if c["w"] is None else np.array(
+                [float.fromhex(v) for v in c["w"]])
+            wt = {"u": None, "a": "aw", "f": "fw"}[c["type"]]
+            out.append((c, x, w, wt))
+        return out
+
+    def test_the_sd_is_summarizes(self, cases):
+        bad = []
+        for c, x, w, wt in cases:
+            st = dr._dash_js("dash_stata_detail", x, w, wt)
+            if (st["sd"], st["N"]) != (float.fromhex(c["sd"]),
+                                       float.fromhex(c["N"])):
+                bad.append((c["k"], c["type"], st["sd"], c["sd"]))
+        assert not bad, bad
+
+    def test_the_bandwidth_is_statas(self, cases):
+        bad, exact = [], 0
+        for c, x, w, wt in cases:
+            got = dr._stata_kde_bandwidth(x, w, wt)
+            want = float.fromhex(c["bwidth"])
+            exact += got == want
+            if not (got == want or abs(got - want) <= 5e-15 * abs(want)):
+                bad.append((c["k"], c["type"], got, want))
+        assert not bad, bad
+        # V8's exp and log differ from the system's for a few N only
+        assert exact >= 0.9 * len(cases)
+
+    def test_g18_is_the_text_a_local_keeps(self):
+        # string(v, "%18.0g"): fixed form, 16 significant digits and 16
+        # decimals at most, for a decimal exponent from -5 to 15, else 12
+        # significant digits in exponent form; rounded half up from the
+        # value's 19 correctly rounded digits (values checked against
+        # Stata's own text, measured 01dec2026)
+        g = lambda v: dr._dash_js("dash_g18", v)  # noqa: E731
+        assert g(0.0) == 0.0
+        assert g(1.9746142001234567) == 1.974614200123457
+        assert g(1 / 3) == 0.3333333333333333
+        assert g(2.0 / 3e-17) == float("6.66666666667e+16")
+        assert g(1.7e-17) == 1.7e-17
+        assert g(-0.000123456789012345678) == -0.0001234567890123
+
+
 class TestKdeBandwidth:
     def test_the_wrapper_is_the_page_function(self):
         rng = np.random.default_rng(9)
@@ -241,21 +303,23 @@ class TestKdeBandwidth:
             want = dr._dash_js("dash_kde_bandwidth", x, ww, wt)
             assert got == want
 
-    def test_every_value_equal_is_the_pages_round_off(self):
-        """Behaviour change: on a variable whose values are all equal, an
-        aweight's sd is round-off, not 0, and np.dot (the build's before)
-        and the page's sequential sums round apart: the first draw is now
-        the page's, as after a move.  4 x 22 [aw]: the build's bandwidth
-        was 2.8e-15 (a spike of 1e14) where the page's is 0 (the flat 0
-        twoway draws for a constant); 4 x 0.1 [aw]: the build's was 0 where
-        the page's is 1.1e-17 (BUGS: both rules spike on round-off)."""
+    def test_every_value_equal_is_statas_round_off(self):
+        """On a variable whose values are all equal the sd is round-off,
+        and Stata's own (summarize's quad sums) decides between a spike and
+        twoway's flat 0.  Flipped: the page's sequential sums gave 0 for
+        4 x 22 [aw] and 1.1e-17 for 4 x 0.1 [aw]; Stata 19 gives (measured
+        01dec2026, kdensity's r(bwidth)) 2.8e-15 and 0, and 1.2e-17 for
+        3 x 0.1 unweighted (BUGS.md "kdensity's bandwidth was not Stata's
+        on a constant variable")."""
         x22 = np.full(4, 22.0)
         w22 = np.array([2.68, 2.81, 1.14, 1.76])
-        assert dr._stata_kde_bandwidth(x22, w22, "aw") == 0.0
+        assert dr._stata_kde_bandwidth(x22, w22, "aw") == \
+            float.fromhex("0x1.933eec00f52b1p-49")
         x01 = np.full(4, 0.1)
         w01 = np.array([1.21, 2.99, 2.94, 2.09])
-        assert dr._stata_kde_bandwidth(x01, w01, "aw") == \
-            dr._dash_js("dash_kde_bandwidth", x01, w01, "aw") > 0
+        assert dr._stata_kde_bandwidth(x01, w01, "aw") == 0.0
+        assert dr._stata_kde_bandwidth(np.full(3, 0.1)) == \
+            float.fromhex("0x1.c50984e1bf7d4p-57")
 
     def test_fewer_than_two_and_no_spread_give_zero(self):
         assert dr._stata_kde_bandwidth(np.array([3.0])) == 0.0
@@ -270,15 +334,12 @@ class TestKdeBandwidth:
             x[::7] = -0.0
             h = dr._dash_js("dash_kde_bandwidth", x, None, None)
             ref = _js("""(function (vals) {
-                const n = vals.length;
-                const mu = vals.reduce((a, b) => a + b, 0) / n;
-                const variance = vals.reduce((a, b) => a + (b - mu) * (b - mu), 0) / (n - 1);
-                const sd = Math.sqrt(variance);
+                const st = LIB.dash_stata_detail(vals, null, null);
                 const sorted = vals.slice().sort((a, b) => a - b);
                 const iqr = LIB.dash_pctl(sorted, 75) - LIB.dash_pctl(sorted, 25);
-                let m = iqr > 0 ? Math.min(sd, iqr / 1.349) : sd;
-                if (!(m > 0)) m = sd;
-                return 0.9 * m * Math.pow(n, -0.2);
+                let s = LIB.dash_g18(Math.min(st.sd, iqr / 1.349));
+                if (!(s > 0)) s = LIB.dash_g18(st.sd);
+                return LIB.dash_g18(0.9 * (s / Math.exp(0.2 * Math.log(st.N))));
             })([%s])""" % ",".join(repr(float(v)) for v in x))
             assert h == ref
 
