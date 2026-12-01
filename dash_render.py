@@ -1395,20 +1395,12 @@ _STATA_LEAP_SECONDS_TC_MS: tuple = (
 
 def _dash_tc_from_tC(values):
     """%tc milliseconds of %tC values, as Stata's cofC() gives them (WP-31
-    G2): one second subtracted per leap second at or before the instant.
-    A value inside a leap second maps as cofC maps it, past the instant
-    (fixture leap.inside).  NaN and infinities stay as they are."""
-    v = np.asarray(values, dtype=float)
-    table = np.asarray(_STATA_LEAP_SECONDS_TC_MS, dtype=float)
-    # The k-th leap second (from 0) is counted once the %tC value reaches
-    # its instant plus the k + 1 seconds before and including it.
-    shifted = table + 1000.0 * np.arange(1, len(table) + 1)
-    with np.errstate(invalid="ignore"):
-        k = np.searchsorted(shifted, v, side="right")
-    out = v - 1000.0 * k
-    bad = ~np.isfinite(v)
-    out[bad] = v[bad]
-    return out
+    G2): the page's ``dash_tc_from_tC``, a column in one call (one second
+    subtracted per leap second at or before the instant; NaN and the
+    infinities stay as they are).  A float64 array."""
+    return np.asarray(_dash_js_map("dash_tc_from_tC",
+                                   np.asarray(values, dtype=float).ravel(),
+                                   arrays="numpy"), dtype=float)
 
 
 #: WP-44 DG-6: the page's twins of :func:`_dash_tc_from_tC` and
@@ -1633,37 +1625,26 @@ def _dash_float_values(col, coerce: bool = False) -> "np.ndarray":
 
 
 def _dash_date_units(column, kind):
-    """A date column (datetimes, or epoch milliseconds) in its Stata units.
-
-    twoway computes every layer from a date in the variable's own units --
-    days for ``%td`` (the time of day kept as a fraction), milliseconds
-    after 01jan1960 for ``%tc``/``%tC``, and period numbers for ``%tw``,
-    ``%tm``, ``%tq``, ``%th`` and ``%ty`` -- where dash holds the column in
-    epoch milliseconds, the unit its axis is drawn in (WP-29 P0.8).  A
-    period kind is read by ``_dash_period_values``, exact at period starts.
-    Any other *kind* leaves the milliseconds unchanged.  A missing value, or
-    one outside Stata's dates (01jan0100 to 31dec9999), is NaN.  Measured
-    round trip: %td 14977.5 -> 978436800000 ms -> 14977.5.  Never raises.
-
-    Returns:
-        A float64 array.
-    """
+    """A date column (datetimes, or epoch milliseconds) in its Stata units:
+    the page's ``dash_date_units``, a column in one call.  twoway computes
+    every layer from a date in the variable's own units -- days for ``%td``
+    (the time of day kept as a fraction), milliseconds after 01jan1960 for
+    ``%tc``/``%tC``, and period numbers for ``%tw``, ``%tm``, ``%tq``,
+    ``%th`` and ``%ty`` -- where dash holds the column in epoch
+    milliseconds, the unit its axis is drawn in (WP-29 P0.8).  Any other
+    *kind* leaves the milliseconds unchanged.  A missing value, or one
+    outside Stata's dates (01jan0100 to 31dec9999), is NaN.  Returns a
+    float64 array."""
     ms = _dash_float_values(column, coerce=True)
-    lo = _STATA_MS_MIN + _STATA_EPOCH_UNIX_MS
-    hi = _STATA_MS_MAX + _STATA_EPOCH_UNIX_MS
-    with np.errstate(all="ignore"):
-        ok = np.isfinite(ms) & (ms >= lo) & (ms <= hi)
-        if kind == "td":
-            out = (ms - _STATA_EPOCH_UNIX_MS) / 86_400_000.0
-        elif kind in ("tc", "tC"):
-            out = ms - _STATA_EPOCH_UNIX_MS
-        elif kind in ("tw", "tm", "tq", "th", "ty"):
-            out = _dash_period_values(ms, kind)
-        else:
-            return ms
-    out = np.asarray(out, dtype=float).copy()
-    out[~ok] = np.nan
-    return out
+    if kind not in _DASH_DATE_UNIT_KINDS:
+        return ms
+    return np.asarray(_dash_js_map("dash_date_units",
+                                   np.asarray(ms, dtype=float), kind,
+                                   arrays="numpy"), dtype=float)
+
+
+#: The kinds whose units _dash_date_units reads (the page's dash_date_units).
+_DASH_DATE_UNIT_KINDS = ("td", "tc", "tC", "tw", "tm", "tq", "th", "ty")
 
 
 def _dash_units_to_axis(values, kind):
@@ -45140,38 +45121,14 @@ def _dash_date_axis_formatter(fmt, storage, cache):
 
 def _dash_period_values(column, unit):
     """A %tw/%tm/%tq/%th/%ty column (datetimes, or epoch milliseconds) as
-    Stata's period numbers, NaN for a missing value: the vectorised
-    :func:`_dash_stata_value_of`, which a period slider and both filter
-    masks compare in."""
-    ms = _dash_float_values(column, coerce=True)
-    out = np.full(len(ms), np.nan)
-    lo = _STATA_MS_MIN + _STATA_EPOCH_UNIX_MS
-    hi = _STATA_MS_MAX + _STATA_EPOCH_UNIX_MS
-    with np.errstate(invalid="ignore"):
-        ok = np.isfinite(ms) & (ms >= lo) & (ms <= hi)
-    if not ok.any():
-        return out
-    day = np.floor(ms[ok] / 86_400_000.0).astype(np.int64)
-    d64 = day.astype("datetime64[D]")
-    m64 = d64.astype("datetime64[M]")
-    y = m64.astype("datetime64[Y]").astype(np.int64) + 1970
-    mon = m64.astype(np.int64) - (y - 1970) * 12
-    if unit == "tw":
-        jan1 = (m64.astype("datetime64[Y]").astype("datetime64[D]")
-                .astype(np.int64))
-        v = (y - 1960) * 52 + np.minimum(51, (day - jan1) // 7)
-    elif unit == "tm":
-        v = (y - 1960) * 12 + mon
-    elif unit == "tq":
-        v = (y - 1960) * 4 + mon // 3
-    elif unit == "th":
-        v = (y - 1960) * 2 + mon // 6
-    elif unit == "ty":
-        v = y
-    else:
-        return out
-    out[ok] = v.astype(float)
-    return out
+    Stata's period numbers, NaN for a missing value or another unit: the
+    page's ``dash_date_units`` on a period kind, which a period slider and
+    both filter masks compare in."""
+    ms = np.asarray(_dash_float_values(column, coerce=True), dtype=float)
+    if unit not in ("tw", "tm", "tq", "th", "ty"):
+        return np.full(len(ms), np.nan)
+    return np.asarray(_dash_js_map("dash_date_units", ms, unit,
+                                   arrays="numpy"), dtype=float)
 
 
 # ---- The legend -----------------------------------------------------------
