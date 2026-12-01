@@ -28,6 +28,7 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
+import page_calls  # noqa: E402
 import js_runner  # noqa: E402
 import test_default_axes as tda  # noqa: E402
 from test_axisn_minor import _minor_labels  # noqa: E402
@@ -76,25 +77,41 @@ def _figs(tmp_path, mode, df=_DF, filt="zv", move=None):
 class TestThePoolSize:
     def test_bound_holds_over_any_scale(self):
         """No scale the axis can take (natscale's majors over any range,
-        its margin either side) places more ##N labels than the pool."""
+        its margin either side) places more ##N labels than the pool.
+        The page's rules run over the 20,000 scales in three crossings to
+        the engine (page_calls.each; one a call took 40 s), and the
+        build's own names give the same rules on a sample of them."""
         rnd = random.Random(45)
+        cases = []
         for _ in range(20000):
             n = rnd.choice([1, 2, 3, 5, 8, 12, 20, 30])
             N = rnd.choice([2, 3, 5, 10, 20, 50])
             lo = rnd.uniform(-1000, 1000)
             hi = lo + 10 ** rnd.uniform(-2, 5)
-            m = dr._dash_natscale_ticks(lo, hi, n)
-            if not m or len(m) < 2:
+            cases.append((n, N, lo, hi, rnd.uniform(0.0, 0.3)))
+        majors = page_calls.each("dash_natscale", [
+            (lo, hi, float(n)) for n, _N, lo, hi, _f in cases])
+        keep = [(c, m) for c, m in zip(cases, majors) if m and len(m) >= 2]
+        rules = page_calls.each("dash_minor_rule", [(m, []) for _c, m in keep])
+        args, want = [], []
+        for ((n, N, lo, hi, f), m), rule in zip(keep, rules):
+            if rule is None:
                 continue
-            f = rnd.uniform(0.0, 0.3)
             pad = f / (1 - 2 * f)
             s0, s1 = min(m[0], lo), max(m[-1], hi)
             span = s1 - s0
-            got = len(dr._dash_minor_between(
-                dr._dash_minor_rule(m, ()), N, s0 - pad * span,
-                s1 + pad * span, True, None))
-            assert got <= dr._dash_minor_pool_size(0, N, n, (f, f)), \
-                (n, N, lo, hi, f, got)
+            args.append((list(rule), float(N), s0 - pad * span,
+                         s1 + pad * span, True, ""))
+            want.append(dr._dash_minor_pool_size(0, N, n, (f, f)))
+        got = page_calls.each("dash_minor_between", args)
+        bad = [(a, len(g), w) for a, g, w in zip(args, got, want)
+               if len(g) > w]
+        assert not bad, (len(bad), bad[:3])
+        assert len(args) > 15000
+        for ((n, N, lo, hi, f), m), rule in list(zip(keep, rules))[:300]:
+            assert dr._dash_natscale_ticks(lo, hi, n) == m
+            assert dr._dash_minor_rule(m, ()) == (
+                None if rule is None else tuple(rule))
 
     def test_without_a_count(self):
         """An axis with no #N keeps S35's size; the tick cap bounds all."""

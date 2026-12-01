@@ -203,11 +203,11 @@ class TestTheCalendar:
         lo, hi = dr._DASH_FMT_RANGE["d"]
         values = [lo, hi, 0, -1, 59, 60, 365, 366, 14609, 14610] + [
             math.floor(lo + (hi - lo) * u) for u in _stream(11, 3000)]
-        for n in values:
+        got = page_calls.each("dash_r_ymd", [(n - 3653,) for n in values])
+        for n, g in zip(values, got):
             d = self.EPOCH + datetime.timedelta(days=n)
-            got = _js("dash_r_ymd", n - 3653)
-            assert got == [d.year, d.month, d.day, d.weekday(),
-                           d.timetuple().tm_yday], n
+            assert g == [d.year, d.month, d.day, d.weekday(),
+                         d.timetuple().tm_yday], n
 
     def test_a_month_s_first_weekday_is_datetime_s(self):
         for year in (100, 101, 1600, 1900, 1959, 1960, 2000, 2024, 9999):
@@ -220,16 +220,18 @@ class TestTheCalendar:
         values = [lo, hi, 0, -1, -120, 999, 1000, 1325376000123] + [
             math.floor(lo + (hi - lo) * u) for u in _stream(13, 2000)]
         base = datetime.datetime(1960, 1, 1)
-        for ms in values:
+        got = page_calls.each("dash_fmt_calendar", [(ms, "c") for ms in values])
+        got_c = page_calls.each("dash_fmt_calendar",
+                                [(ms + 0.5, "C") for ms in values])
+        for ms, g, gc in zip(values, got, got_c):
             t = base + datetime.timedelta(milliseconds=ms)
-            got = _js("dash_fmt_calendar", ms, "c")
-            assert got == {
+            assert g == {
                 "year": t.year, "month": t.month, "day": t.day,
                 "hour": t.hour, "minute": t.minute, "second": t.second,
                 "ms": ms % 1000, "weekday": t.weekday(),
                 "doy": t.timetuple().tm_yday, "quarter": (t.month - 1) // 3 + 1,
                 "half": (t.month - 1) // 6 + 1, "week": None}, ms
-            assert _js("dash_fmt_calendar", ms + 0.5, "C") == got or ms == hi
+            assert gc == g or ms == hi
 
     @pytest.mark.parametrize("kind,per", [("m", 12), ("q", 4), ("h", 2)])
     def test_a_period_starts_on_its_first_month(self, kind, per):
@@ -301,27 +303,35 @@ class TestTheDateTicks:
         assert _js_table("_DASH_R_YEARS") == [dr._STATA_YEAR_MIN, dr._STATA_YEAR_MAX]
 
     def test_round_half_even_is_python_s_round(self):
+        vs = []
         for u in _stream(3, 4000):
             x = (u - 0.5) * 2e6
-            for v in (x, math.floor(x) + 0.5, float(math.floor(x))):
-                got = dr._dash_js("dash_r_round_half_even", v)
-                assert got == round(v), v
+            vs += [x, math.floor(x) + 0.5, float(math.floor(x))]
+        got = page_calls.each("dash_r_round_half_even", [(v,) for v in vs])
+        bad = [(v, g) for v, g in zip(vs, got) if g != round(v)]
+        assert not bad, bad[:5]
 
     def test_the_pair_is_cpython_s_set_order(self):
-        for u in _stream(5, 4000):
-            x = (u - 0.5) * 6e6
-            assert dr._dash_js("dash_r_ts_pair", x) == list({math.floor(x), math.ceil(x)})
+        xs = [(u - 0.5) * 6e6 for u in _stream(5, 4000)]
+        got = page_calls.each("dash_r_ts_pair", [(x,) for x in xs])
+        bad = [(x, g) for x, g in zip(xs, got)
+               if g != list({math.floor(x), math.ceil(x)})]
+        assert not bad, bad[:5]
         assert dr._dash_js("dash_r_ts_pair", 7.0) == [7]
         assert dr._dash_js("dash_r_ts_pair", 7.5) == [8, 7]
         assert dr._dash_js("dash_r_ts_pair", 6.5) == [6, 7]
 
     def test_the_civil_calendar_is_datetime_s(self):
         lo, hi = -719162, 2932896          # 0001-01-01 and 9999-12-31
-        for u in list(_stream(7, 4000)) + [0.0, 1.0]:
-            n = math.floor(lo + (hi - lo) * u)
-            d = self.UNIX + datetime.timedelta(days=n)
-            assert dr._dash_js("dash_r_civil_from_days", n) == [d.year, d.month, d.day]
-            assert dr._dash_js("dash_r_days_from_civil", d.year, d.month, d.day) == n
+        ns = [math.floor(lo + (hi - lo) * u)
+              for u in list(_stream(7, 4000)) + [0.0, 1.0]]
+        ds = [self.UNIX + datetime.timedelta(days=n) for n in ns]
+        civ = page_calls.each("dash_r_civil_from_days", [(n,) for n in ns])
+        back = page_calls.each("dash_r_days_from_civil",
+                               [(d.year, d.month, d.day) for d in ds])
+        bad = [n for n, d, c, b in zip(ns, ds, civ, back)
+               if c != [d.year, d.month, d.day] or b != n]
+        assert not bad, bad[:5]
 
     def test_the_next_month_is_datetime_s(self):
         for y in (100, 1900, 1960, 2000, 2023, 2024, 9998):
@@ -330,24 +340,31 @@ class TestTheDateTicks:
                 assert dr._dash_js("dash_r_ts_next_month", y, m) == want
 
     def test_days_weeks_and_months_are_datetime_s(self):
+        # (argument, want) for each rule; each rule crosses once
+        rows = {k: [] for k in ("day_week", "frac_month", "month_day",
+                                "month_week", "week_day")}
         for u in _stream(9, 3000):
             td = -679350 + (2936549 + 679350) * u
             x = self.EPOCH + datetime.timedelta(days=math.floor(td))
             week = (x.year - 1960) * 52 + min((x.timetuple().tm_yday - 1) // 7, 51)
-            assert dr._dash_js("dash_r_ts_day_week", td) == week
+            rows["day_week"].append((td, week))
             first = datetime.date(x.year, x.month, 1)
             dim = 31 if (x.year == 9999 and x.month == 12) else (
                 datetime.date(x.year + (x.month == 12), x.month % 12 + 1, 1)
                 - first).days
-            assert dr._dash_js("dash_r_ts_frac_month", td) == (
+            rows["frac_month"].append((td, (
                 (x.year - 1960) * 12 + x.month - 1
-                + (x.day - 1 + (td - math.floor(td))) / dim)
+                + (x.day - 1 + (td - math.floor(td))) / dim)))
             j = (x.year - 1960) * 12 + x.month - 1
-            assert dr._dash_js("dash_r_ts_month_day", j) == (first - self.EPOCH).days
-            assert dr._dash_js("dash_r_ts_month_week", j) == (first.year - 1960) * 52 + min(
-                (first.timetuple().tm_yday - 1) // 7, 51)
-            assert dr._dash_js("dash_r_ts_week_day", week) == (
-                datetime.date(x.year, 1, 1) - self.EPOCH).days + 7 * (week % 52)
+            rows["month_day"].append((j, (first - self.EPOCH).days))
+            rows["month_week"].append((j, (first.year - 1960) * 52 + min(
+                (first.timetuple().tm_yday - 1) // 7, 51)))
+            rows["week_day"].append((week, (
+                datetime.date(x.year, 1, 1) - self.EPOCH).days + 7 * (week % 52)))
+        for name, pairs in rows.items():
+            got = page_calls.each("dash_r_ts_" + name, [(a,) for a, _w in pairs])
+            bad = [(a, g, w) for (a, w), g in zip(pairs, got) if g != w]
+            assert not bad, (name, bad[:3])
 
     def test_no_date_is_none(self):
         assert dr._dash_js("dash_r_ts_week_day", -200000.0) is None
@@ -721,10 +738,11 @@ class TestTheTDistribution:
         assert lanczos[0] == 0.99999999999980993
 
     def test_lgamma_is_the_library_s_to_twelve_digits(self):
-        for u in _stream(31, 3000):
-            x = 0.5 + 300 * u
-            want = math.lgamma(x)
-            assert abs(_r("lgamma", x) - want) <= 1e-12 * max(abs(want), 1.0), x
+        xs = [0.5 + 300 * u for u in _stream(31, 3000)]
+        got = page_calls.each("dash_r_lgamma", [(x,) for x in xs])
+        bad = [x for x, g in zip(xs, got)
+               if not abs(g - math.lgamma(x)) <= 1e-12 * max(abs(math.lgamma(x)), 1.0)]
+        assert not bad, bad[:5]
         # whole numbers: the logarithm of a factorial
         assert _r("lgamma", 5) == pytest.approx(math.log(24), rel=1e-13)
         # below one half, by reflection
@@ -733,13 +751,16 @@ class TestTheTDistribution:
     def test_the_incomplete_beta_s_identities(self):
         """I_x(1, 1) = x; I_x(a, b) = 1 - I_(1-x)(b, a); I_x(a, 1) = x^a."""
         us = _stream(37, 6000)
-        for _ in range(1500):
-            a, b, x = 0.5 + 20 * next(us), 0.5 + 20 * next(us), next(us)
-            assert _r("betainc", 1, 1, x) == pytest.approx(x, rel=1e-13)
-            assert _r("betainc", a, b, x) == pytest.approx(
-                1 - _r("betainc", b, a, 1 - x), abs=1e-13)
-            assert _r("betainc", a, 1, x) == pytest.approx(x ** a, rel=1e-12,
-                                                                abs=1e-300)
+        abx = [(0.5 + 20 * next(us), 0.5 + 20 * next(us), next(us))
+               for _ in range(1500)]
+        one = page_calls.each("dash_r_betainc", [(1, 1, x) for _a, _b, x in abx])
+        fwd = page_calls.each("dash_r_betainc", [(a, b, x) for a, b, x in abx])
+        rev = page_calls.each("dash_r_betainc", [(b, a, 1 - x) for a, b, x in abx])
+        pw = page_calls.each("dash_r_betainc", [(a, 1, x) for a, _b, x in abx])
+        for (a, b, x), o, f, r, p in zip(abx, one, fwd, rev, pw):
+            assert o == pytest.approx(x, rel=1e-13)
+            assert f == pytest.approx(1 - r, abs=1e-13)
+            assert p == pytest.approx(x ** a, rel=1e-12, abs=1e-300)
         assert _r("betainc", 2, 3, 0) == 0 and _r("betainc", 2, 3, 1) == 1
         # I_x(1, 1) = x (1 - x) cf / 1, so the fraction is 1 / (1 - x)
         assert _r("betacf", 1, 1, 0.5) == pytest.approx(2.0, rel=1e-14)
@@ -747,20 +768,23 @@ class TestTheTDistribution:
     def test_the_cdf_s_closed_forms(self):
         """One degree of freedom is the Cauchy distribution; two has the
         closed form 1/2 + t / (2 sqrt(2 + t^2))."""
-        for u in _stream(41, 2000):
-            t = (u - 0.5) * 40
-            assert _r("t_cdf", t, 1) == pytest.approx(
-                0.5 + math.atan(t) / math.pi, abs=1e-13)
-            assert _r("t_cdf", t, 2) == pytest.approx(
+        ts = [(u - 0.5) * 40 for u in _stream(41, 2000)]
+        one = page_calls.each("dash_r_t_cdf", [(t, 1) for t in ts])
+        two = page_calls.each("dash_r_t_cdf", [(t, 2) for t in ts])
+        for t, c1, c2 in zip(ts, one, two):
+            assert c1 == pytest.approx(0.5 + math.atan(t) / math.pi, abs=1e-13)
+            assert c2 == pytest.approx(
                 0.5 + t / (2 * math.sqrt(2 + t * t)), abs=1e-13)
         assert _r("t_cdf", 0, 7) == 0.5
 
     def test_the_quantile_s_closed_forms(self):
-        for u in _stream(43, 2000):
-            p = 0.001 + 0.998 * u
-            assert _r("t_ppf", p, 1) == pytest.approx(
+        ps = [0.001 + 0.998 * u for u in _stream(43, 2000)]
+        one = page_calls.each("dash_r_t_ppf", [(p, 1) for p in ps])
+        two = page_calls.each("dash_r_t_ppf", [(p, 2) for p in ps])
+        for p, q1, q2 in zip(ps, one, two):
+            assert q1 == pytest.approx(
                 math.tan(math.pi * (p - 0.5)), rel=1e-10, abs=1e-12)
-            assert _r("t_ppf", p, 2) == pytest.approx(
+            assert q2 == pytest.approx(
                 (2 * p - 1) / math.sqrt(2 * p * (1 - p)), rel=1e-10, abs=1e-12)
         # Stata: invttail(10, .025) = 2.2281389, invttail(30, .025) = 2.0422725
         assert _r("t_ppf", 0.975, 10) == pytest.approx(2.2281388519649385,

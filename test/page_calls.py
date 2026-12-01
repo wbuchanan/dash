@@ -10,6 +10,17 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 import dash_render as dr  # noqa: E402
 
 
+def each(name, cases):
+    """The page's function *name* over the argument lists *cases* in one
+    crossing to the build's engine: ``[name(*c) for c in cases]``, each
+    result as ``_dash_js`` gives it.  A test that sweeps a rule over
+    thousands of values crossed once a value before (about 0.5 ms each)."""
+    dr._dash_js_engine()["ctx"].eval(
+        "LIB.__dash_test_each = function (name, cases) {"
+        " const f = LIB[name]; return cases.map((c) => f(...c)); }; 0")
+    return dr._dash_js("__dash_test_each", name, [list(c) for c in cases])
+
+
 def count_ticks(lo, hi, n, table=None):
     """twoway's ticks for ``#n`` over *lo* .. *hi* on a number axis: the
     page's ``dash_count_ticks`` (the natscale model), with Stata's own
