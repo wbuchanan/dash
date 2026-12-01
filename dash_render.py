@@ -456,7 +456,9 @@ let DASHJS_COLS = new WeakMap();
 function dashjs_args(text) {
   DASHJS_REFS = []; DASHJS_SREF = new WeakMap(); DASHJS_SEEN = new Set();
   DASHJS_COLS = new WeakMap();
-  return dashjs_dec(JSON.parse(text));
+  // the arguments arrive as an array literal the engine has already read
+  // (Python writes the JSON into the line), or as JSON text
+  return dashjs_dec(typeof text === "string" ? JSON.parse(text) : text);
 }
 // A stand-in for one of the page's objects: its properties, set by the
 // page's setv() or by assignment, and a change signal that does nothing
@@ -550,7 +552,7 @@ function dashjs_stata(lo, hi, n, unit) {
 }
 globalThis.dashjs_call_stata = function (name, text, rows) {
   const f = dashjs_fn(name);
-  dashjs_rows = JSON.parse(rows);
+  dashjs_rows = typeof rows === "string" ? JSON.parse(rows) : rows;
   dashjs_asked = [];
   try {
     const out = f.apply(null, dashjs_args(text));
@@ -847,13 +849,18 @@ def _dash_js_run(entry, name, args, rows=None, refs=None):
     µs), where calling a function object costs several (measured
     01dec2026)."""
     st = _dash_js_engine()
+    # The arguments' JSON is written into the line as an array literal: the
+    # engine reads it once (JSON is a JavaScript expression; the codec's
+    # objects are key-value lists, so no literal key is __proto__), where
+    # a JSON string of it was read twice (TR-B5, measured 01dec2026: a
+    # column of 7.5 million doubles crossed in 0.94 s, now in less).
     text = json.dumps([_dash_js_enc(a, refs) for a in args],
                       separators=(",", ":"), allow_nan=False)
     try:
         out = st["call"]("%s(%s,%s%s)" % (
-            entry, json.dumps(name), json.dumps(text),
-            "" if rows is None else "," + json.dumps(json.dumps(
-                rows, separators=(",", ":"), allow_nan=False))))
+            entry, json.dumps(name), text,
+            "" if rows is None else "," + json.dumps(
+                rows, separators=(",", ":"), allow_nan=False)))
     except st["exc"] as e:
         msg = " ".join(str(e).split())[:500]
         raise DashJsError("dash: the page's %s failed in the engine: %s"
