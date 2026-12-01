@@ -1,9 +1,6 @@
 # dash_requirements.txt -- the Python packages dash_setup installs, pinned by
 # version and sha256 hash (pip install --require-hashes; WP-32, I3).
-# Written by scripts/make_requirements_lock.py on 19oct2026; do not edit by hand.
-# 01dec2026: mini-racer's entry added from that day's run of the script (ARCH-4
-# option B); every other pin is 19oct2026's, as tested (that run also moved
-# python-dateutil to 4.0.0 and tornado to 6.6.1, which no suite has run).
+# Written by scripts/make_requirements_lock.py on 19oct2026 (mini-racer, 01dec2026); do not edit by hand.
 # Regenerate: python3 scripts/make_requirements_lock.py (network access to PyPI).
 # requirements: packaging bokeh>=3.8,<3.10 numpy>=2.3,<2.5 pandas>=2.3,<3.1 mini-racer>=0.14,<0.15
 # pythons: 3.11 3.12 3.13 3.14

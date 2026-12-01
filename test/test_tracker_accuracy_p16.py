@@ -48,8 +48,8 @@ class TestSetupHelp:
         h = _flat(_read("dash_setup.sthlp"))
         item = _between(h, "{opt venv(path)} sets up", "{phang2}")
         assert "at their minimums" not in item, item
-        assert ("installs packaging, bokeh, numpy and pandas from the "
-                "hash-pinned lock (see {help dash_setup##lock:The "
+        assert ("installs packaging, bokeh, numpy, pandas and mini-racer "
+                "from the hash-pinned lock (see {help dash_setup##lock:The "
                 "hash-pinned lock}) into it;") in item, item
         # The lock section the sentence links says venv()'s install is
         # the lock's too.
@@ -65,14 +65,14 @@ class TestSetupHelp:
         item = _between(dash, "{phang2}{ul:Python packages, required}",
                         "{phang2}{ul:Python packages, optional}")
         assert "Only bokeh has a ceiling" not in item, item
-        assert ("bokeh, numpy and pandas have ceilings (see {helpb "
-                "dash_setup}); only bokeh's is reported.") in item, item
+        assert ("bokeh, numpy, pandas and mini-racer have ceilings (see "
+                "{helpb dash_setup}); only bokeh's is reported.") in item, item
         # The lock's own requirements line carries the same three windows.
         req = [ln for ln in _read("dash_requirements.txt").splitlines()
                if ln.startswith("# requirements:")]
         assert len(req) == 1, req
         for spec in ("bokeh>=3.8,<3.10", "numpy>=2.3,<2.5",
-                     "pandas>=2.3,<3.1"):
+                     "pandas>=2.3,<3.1", "mini-racer>=0.14,<0.15"):
             assert spec in req[0], (spec, req[0])
 
 

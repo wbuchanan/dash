@@ -38,7 +38,7 @@ Beyond the graphs, a dashboard can carry:
 - Stata 19 or later; tested on StataNow 19.5 (MP), macOS arm64.
   Measured on MP only; Stata 19.0, Stata/BE and Stata/SE have not been run.
   It is run from the console; Windows, Linux, Intel macOS and Stata's graphical interface have not been run.
-- Python 3.11+, bokeh>=3.8,<3.10, numpy>=2.3, pandas>=2.3.
+- Python 3.11+, bokeh>=3.8,<3.10, numpy>=2.3, pandas>=2.3, mini-racer>=0.14.
 
 ## Installation
 

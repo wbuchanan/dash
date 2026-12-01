@@ -1,17 +1,5 @@
 # Changelog
 
-## Unreleased
-
-### Changed behaviour (may need your setup changed)
-
-- dash now needs the Python package mini-racer (0.14 or later, before
-  0.15). It runs the page's own JavaScript rules -- an axis's ticks, a
-  fitted line, a contour -- while dash builds a page, so the page as first
-  drawn and the page after a filter move use one definition of each rule.
-  Run `dash_setup` once after updating: it installs mini-racer from the
-  hash-pinned lock. Without it every dash command but `dash clear` stops
-  with r(198), naming mini-racer and `dash_setup`. (ARCH-4)
-
 ## 0.1.0, 19nov2026
 
 Changes since the 2.0 of 27mar2026 (renumbered 0.1.0 in every shipped file, as dash.pkg declares; `adoupdate` compares the Distribution-Date, now 20261119). Items marked with a work package number
@@ -982,6 +970,13 @@ and now matches Stata.
   itself because bokeh 3.9 no longer requires it. (WP-25, WP-28)
 - scipy and statsmodels are no longer needed (WP-18), and neither is
   jsonio: dash writes its data from Stata's own Python (WP-27).
+- mini-racer >= 0.14 (before 0.15) is required (01dec2026; ARCH-4): it runs
+  the page's own JavaScript rules -- an axis's ticks, a fitted line, a
+  contour -- while dash builds a page, so the page as first drawn and the
+  page after a filter move use one definition of each rule. Run
+  `dash_setup` once after updating: it installs mini-racer from the
+  hash-pinned lock. Without it every dash command but `dash clear` stops
+  with r(198), naming mini-racer and `dash_setup`.
 - The declared minimums are the tested ones -- Python 3.11 (3.13 until WP-30, P1.33), bokeh 3.8,
   numpy 2.3, pandas 2.3 -- everywhere they appear; `dash_setup` refuses
   anything below them, printing the exact `pip install` command for the

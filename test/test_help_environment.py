@@ -182,9 +182,10 @@ class TestTheDependencies:
 
     def test_no_upgrade(self):
         item = _packages_item()
+        # ARCH-4 option B: mini-racer, which runs the page's rules
         assert item.startswith("{phang2}{ul:Python packages, required} -- "
-                               "bokeh>=3.8,<3.10, numpy>=2.3, pandas>=2.3."), \
-            item
+                               "bokeh>=3.8,<3.10, numpy>=2.3, pandas>=2.3, "
+                               "mini-racer>=0.14 ("), item
         assert ("{helpb dash_setup} reports a numpy or pandas older than "
                 "its minimum and does not upgrade it.") in item, item
         h = _help()
@@ -203,10 +204,10 @@ class TestTheDependencies:
         assert "linked to Stata" not in item, item
 
     def test_readme_agrees(self):
-        assert ("Python 3.11+, bokeh>=3.8,<3.10, numpy>=2.3, pandas>=2.3."
-                in _readme_requirements())
+        assert ("Python 3.11+, bokeh>=3.8,<3.10, numpy>=2.3, pandas>=2.3, "
+                "mini-racer>=0.14." in _readme_requirements())
         assert ("Requires: Python 3.11+, bokeh>=3.8,<3.10, numpy>=2.3, "
-                "pandas>=2.3." in _pkg_description())
+                "pandas>=2.3, mini-racer>=0.14." in _pkg_description())
 
 
 def _lock_paragraph():

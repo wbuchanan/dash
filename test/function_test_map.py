@@ -52,6 +52,7 @@ FUNCTIONS = {
  '_dash_js_library': 'test/test_js_engine.py::TestTheLibrary::test_it_holds_every_page_function_with_its_blocks_text',
  '_dash_js_engine': 'test/test_js_engine.py::TestTheEngineInAProcess::test_one_engine_a_process',
  '_dash_js_start': 'test/test_js_engine.py::TestTheEngineIsShared::test_two_threads_share_one_engine',
+ '_dash_js_shared': 'test/test_js_engine.py::TestTheEngineInAProcess::test_a_new_run_of_the_file_reuses_the_engine',
  '_dash_js_close': 'test/test_js_engine.py::TestTheEngineInAProcess::test_close_then_a_call_makes_a_new_one',
  '_dash_js_number_text': 'test/test_js_engine.py::TestNumberText::test_it_is_what_javascript_writes',
  '_dash_js_key': 'test/test_js_engine.py::TestNumberText::test_a_key_is_its_text',

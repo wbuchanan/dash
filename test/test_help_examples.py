@@ -597,9 +597,10 @@ class TestTheShownCommands:
         assert [len(s.lines) for s in pip] == [1, 1, 1, 1, 1]
         # Flipped (WP-30 P1.30): the help installs bokeh inside the
         # verified window.  Flipped (WP-32 I3): numpy and pandas carry
-        # their ceilings too.
+        # their ceilings too.  Flipped (ARCH-4 option B): mini-racer.
         assert pip[0].text == ('"/path/to/python3" -m pip install '
-                               '"bokeh>=3.8,<3.10" "numpy>=2.3,<2.5" "pandas>=2.3,<3.1"')
+                               '"bokeh>=3.8,<3.10" "numpy>=2.3,<2.5" "pandas>=2.3,<3.1" '
+                               '"mini-racer>=0.14,<0.15"')
 
     def test_each_passes_the_check_its_pin_names(self, shown, pins, groups):
         kind = {text: value for k, value, text in pins if k == "shown"}

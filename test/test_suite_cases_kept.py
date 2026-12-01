@@ -1272,7 +1272,7 @@ FROZEN = {  # frozen at 9523a448 (WP-50 50-03-01); rebased onto f11d6c86, one co
                                 'TestNoLayerNeedsScipyOrStatsmodels::test_nothing_asks_for_them_when_they_are_unimportable': 1,
                                 'TestTheDependenciesAreOneList::test_dash_exports_the_data_itself_not_with_jsonio': 1,
                                 'TestTheDependenciesAreOneList::test_every_file_states_the_same_minimums': 1,
-                                'TestTheDependenciesAreOneList::test_setup_checks_exactly_three_packages': 1,
+                                'TestTheDependenciesAreOneList::test_setup_checks_exactly_four_packages': 1,
                                 'TestTheDependenciesAreOneList::test_the_help_does_not_say_setup_installs_python': 1,
                                 'TestTheDependenciesAreOneList::test_the_three_are_imported_by_the_renderer_at_module_scope': 1,
                                 'TestThePackageDescription::test_a_saved_dashboard_loads_nothing_from_elsewhere': 1,
