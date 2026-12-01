@@ -95,6 +95,296 @@ class TestLfitLine:
             assert np.max(np.abs(got - old)) <= 1e-9 * np.max(np.abs(old))
 
 
+# The page's least squares before its row passes went into kernels
+# (dash_svd_cols, dash_wls and dash_lfit_line at dcdfcdae, ARCH-4 option B
+# task 5a), verbatim but for their names: the oracle the kernels are held
+# to, bit for bit.  Each is a plain loop a pass, one function holding them
+# all; the page's library supplies dash_weight_norm and dash_wmean.
+_PLAIN_LS_JS = r"""
+function plain_svd_cols(U, n) {
+    const k = U.length;
+    const V = [];
+    for (let j = 0; j < k; j++) {
+        const v = new Float64Array(k);
+        v[j] = 1;
+        V.push(v);
+    }
+    const eps = 2.220446049250313e-16;
+    for (let sweep = 0; sweep < 100; sweep++) {
+        let rotated = false;
+        for (let p = 0; p < k - 1; p++) {
+            for (let q = p + 1; q < k; q++) {
+                const up = U[p], uq = U[q];
+                let a = 0, b = 0, c = 0;
+                for (let i = 0; i < n; i++) {
+                    a += up[i] * up[i]; b += uq[i] * uq[i]; c += up[i] * uq[i];
+                }
+                if (!(a > 0) || !(b > 0) || Math.abs(c) <= eps * Math.sqrt(a * b)) continue;
+                rotated = true;
+                const zeta = (b - a) / (2 * c);
+                const t = (zeta >= 0 ? 1 : -1) / (Math.abs(zeta) + Math.hypot(1, zeta));
+                const cs = 1 / Math.sqrt(1 + t * t), sn = cs * t;
+                for (let i = 0; i < n; i++) {
+                    const x = up[i], y = uq[i];
+                    up[i] = cs * x - sn * y; uq[i] = sn * x + cs * y;
+                }
+                const vp = V[p], vq = V[q];
+                for (let i = 0; i < k; i++) {
+                    const x = vp[i], y = vq[i];
+                    vp[i] = cs * x - sn * y; vq[i] = sn * x + cs * y;
+                }
+            }
+        }
+        if (!rotated) break;
+    }
+    const S = U.map((c) => {
+        let s = 0;
+        for (let i = 0; i < c.length; i++) s += c[i] * c[i];
+        return Math.sqrt(s);
+    });
+    const ord = S.map((_, j) => j).sort((a, b) => S[b] - S[a] || a - b);
+    const unit = (c, d) => {
+        const o = new c.constructor(c.length);
+        for (let i = 0; i < c.length; i++) o[i] = c[i] / d;
+        return o;
+    };
+    return {U: ord.map((j) => S[j] > 0 ? unit(U[j], S[j]) : U[j]),
+            S: ord.map((j) => S[j]), V: ord.map((j) => V[j])};
+}
+function plain_wls(X, y, w, wtype) {
+    const n = X.length;
+    if (!n) return null;
+    const k = X[0].length;
+    const ww = LIB.dash_weight_norm(w, wtype, n);
+    const sw = ww.map(Math.sqrt);
+    const keep = [], Q = [];
+    for (let j = 0; j < k; j++) {
+        const v = new Float64Array(n);
+        for (let i = 0; i < n; i++) v[i] = X[i][j] * sw[i];
+        let nv0 = 0;
+        for (let i = 0; i < n; i++) nv0 += v[i] * v[i];
+        nv0 = Math.sqrt(nv0);
+        if (!(nv0 > 0) || !isFinite(nv0)) continue;
+        for (let pass = 0; pass < 2; pass++) {
+            for (const q of Q) {
+                let d = 0;
+                for (let i = 0; i < n; i++) d += q[i] * v[i];
+                for (let i = 0; i < n; i++) v[i] -= d * q[i];
+            }
+        }
+        let nv = 0;
+        for (let i = 0; i < n; i++) nv += v[i] * v[i];
+        nv = Math.sqrt(nv);
+        if (nv > 1e-12 * nv0) {
+            keep.push(j);
+            const q = new Float64Array(n);
+            for (let i = 0; i < n; i++) q[i] = v[i] / nv;
+            Q.push(q);
+        }
+    }
+    if (!keep.length) return null;
+    const kk = keep.length;
+    const Xk = keep.map((j) => {
+        const c = new Float64Array(n);
+        for (let i = 0; i < n; i++) c[i] = X[i][j];
+        return c;
+    });
+    const scaled = (C) => C.map((c) => {
+        const s = new Float64Array(n);
+        for (let i = 0; i < n; i++) s[i] = c[i] * sw[i];
+        return s;
+    });
+    const raw = plain_svd_cols(scaled(Xk), n).S;
+    const cut = 2.220446049250313e-16 * Math.max(n, kk) * raw[0];
+    let rk = 0;
+    for (const v of raw) if (v > cut) rk++;
+    let W = 0;
+    for (const v of ww) W += v;
+    let T = null, Z = Xk;
+    if (rk === kk) {
+        T = [];
+        for (let i = 0; i < kk; i++) { T.push(new Array(kk).fill(0)); T[i][i] = 1; }
+        const consts = [];
+        for (let j = 0; j < kk; j++) {
+            let lo = Infinity, hi = -Infinity;
+            const xj = Xk[j];
+            for (let i = 0; i < n; i++) { if (xj[i] < lo) lo = xj[i]; if (xj[i] > hi) hi = xj[i]; }
+            if (hi - lo === 0) consts.push(j);
+        }
+        for (let j = 0; j < kk; j++) {
+            if (consts.indexOf(j) >= 0) continue;
+            const xj = Xk[j];
+            let mu = 0;
+            if (consts.length) {
+                for (let i = 0; i < n; i++) mu += ww[i] * xj[i];
+                mu /= W;
+            }
+            let ss = 0;
+            for (let i = 0; i < n; i++) ss += ww[i] * (xj[i] - mu) * (xj[i] - mu);
+            const sd = Math.sqrt(ss / W) || 1;
+            if (consts.length) T[consts[0]][j] = -mu / sd;
+            T[j][j] = 1 / sd;
+        }
+        Z = [];
+        for (let c = 0; c < kk; c++) Z.push(new Float64Array(n));
+        for (let i = 0; i < n; i++) {
+            for (let c = 0; c < kk; c++) {
+                let z = 0;
+                for (let m = 0; m < kk; m++) z += Xk[m][i] * T[m][c];
+                Z[c][i] = z;
+            }
+        }
+    }
+    const sv = plain_svd_cols(scaled(Z), n);
+    const U = sv.U.slice(0, rk), S = sv.S.slice(0, rk), V = sv.V.slice(0, rk);
+    const bz = new Array(kk).fill(0);
+    for (let a = 0; a < rk; a++) {
+        let d = 0;
+        for (let i = 0; i < n; i++) d += U[a][i] * y[i] * sw[i];
+        const f = d / S[a];
+        for (let c = 0; c < kk; c++) bz[c] += V[a][c] * f;
+    }
+    const beta = new Array(k).fill(0);
+    for (let m = 0; m < kk; m++) {
+        let v = 0;
+        if (T === null) v = bz[m];
+        else for (let c = 0; c < kk; c++) v += T[m][c] * bz[c];
+        beta[keep[m]] = v;
+    }
+    const resid = new Array(n);
+    let rss = 0;
+    for (let i = 0; i < n; i++) {
+        let p = 0;
+        for (let c = 0; c < kk; c++) p += Z[c][i] * bz[c];
+        resid[i] = y[i] - p;
+        rss += ww[i] * resid[i] * resid[i];
+    }
+    const df = W - rk;
+    const s2 = df > 0 ? rss / df : NaN;
+    const basis = [];
+    for (let c = 0; c < kk; c++) {
+        const row = new Array(rk);
+        for (let a = 0; a < rk; a++) row[a] = V[a][c] / S[a];
+        basis.push(row);
+    }
+    let meat = null;
+    if (wtype === "pw") {
+        const fac = n / Math.max(n - rk, 1);
+        meat = [];
+        for (let a = 0; a < rk; a++) {
+            const row = new Array(rk).fill(0);
+            for (let b = 0; b < rk; b++) {
+                let v = 0;
+                for (let i = 0; i < n; i++) v += U[a][i] * ww[i] * resid[i] * resid[i] * U[b][i];
+                row[b] = v * fac;
+            }
+            meat.push(row);
+        }
+    }
+    return {beta: beta, keep: keep, T: T, basis: basis, meat: meat,
+            resid: resid, rss: rss, N: W, df: df, s2: s2, rank: rk};
+}
+function plain_lfit_line(x, y, w, wtype, xg) {
+    const n = x.length;
+    let lo = Infinity, hi = -Infinity;
+    for (const v of x) { if (v < lo) lo = v; if (v > hi) hi = v; }
+    if (hi - lo === 0) {
+        const m = LIB.dash_wmean(y, w || new Array(n).fill(1));
+        return xg.map(() => m);
+    }
+    const mu = LIB.dash_wmean(x, LIB.dash_weight_norm(w, wtype, n));
+    const fit = plain_wls(x.map(v => [1, v - mu]), y, w, wtype);
+    if (fit === null) return null;
+    return xg.map(v => fit.beta[0] + fit.beta[1] * (v - mu));
+}
+"""
+
+# 240 designs, seeded: x of eight kinds (car weights, normal, hourly %tc,
+# %td, no spread, two values, 1e-9 scale, integers), weights none, aw, fw,
+# pw, iw and aw with zeros, designs [1, x - mean], [1, x/1e8, (x/1e8)^2]
+# (the rank cut), [1, x, 2x], [1, x, x^2], [x], [0, x], [1, x, 1], one
+# with a NaN, five columns; n from 2 to 300 and one of 20,000.  Each call
+# is made on fresh arguments for each side, and the arguments after it
+# (dash_svd_cols rotates its columns) are compared too.
+_LS_CASES_JS = r"""
+function same(a, b) {
+    if (typeof a === "number" || typeof b === "number") return Object.is(a, b);
+    if (a === null || b === null || a === undefined || b === undefined) return a === b;
+    if (ArrayBuffer.isView(a) || ArrayBuffer.isView(b)) {
+        if (!ArrayBuffer.isView(a) || !ArrayBuffer.isView(b)
+                || a.constructor !== b.constructor || a.length !== b.length) return false;
+        for (let i = 0; i < a.length; i++) if (!Object.is(a[i], b[i])) return false;
+        return true;
+    }
+    if (Array.isArray(a) !== Array.isArray(b)) return false;
+    if (Array.isArray(a)) {
+        if (a.length !== b.length) return false;
+        for (let i = 0; i < a.length; i++) if (!same(a[i], b[i])) return false;
+        return true;
+    }
+    if (typeof a === "object") {
+        const ka = Object.keys(a), kb = Object.keys(b);
+        return ka.join() === kb.join() && ka.every((k) => same(a[k], b[k]));
+    }
+    return a === b;
+}
+let st = 20261201;
+const rnd = () => {
+    st = (st + 0x6D2B79F5) >>> 0;
+    let t = st;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+const norm = () => Math.sqrt(-2 * Math.log(rnd() || 1e-12)) * Math.cos(2 * Math.PI * rnd());
+const XS = [() => Math.round(1760 + 3080 * rnd()), () => norm(),
+            () => 1.6e12 + 3600000 * Math.floor(rnd() * 72),
+            () => 15000 + Math.floor(rnd() * 8000), () => 42.5,
+            (i) => (i % 2 ? 5 : 7), () => 1e-9 * norm(),
+            () => Math.floor(rnd() * 100) - 50];
+const WS = [[null, null], ["aw", () => 3291 + Math.round(12000 * rnd())],
+            ["fw", () => 1 + Math.floor(rnd() * 5)], ["pw", () => 0.01 + rnd()],
+            ["iw", () => 0.01 + rnd()], ["aw", () => (rnd() < 0.3 ? 0 : 0.5 + rnd())]];
+const DS = [(v, mu) => [1, v - mu], (v) => [1, v / 1e8, (v / 1e8) * (v / 1e8)],
+            (v) => [1, v, 2 * v], (v) => [1, v, v * v], (v) => [v], (v) => [0, v],
+            (v) => [1, v, 1], (v, mu, i) => [1, v, i === 0 ? NaN : Math.sin(v)],
+            (v) => [1, v, Math.sin(v), Math.cos(3 * v), Math.abs(v)]];
+const bad = [];
+let calls = 0;
+function check(name, f, g, args) {
+    const a = args(), b = args();
+    const ra = f.apply(null, a), rb = g.apply(null, b);
+    calls++;
+    if (!same(ra, rb) || !same(a, b)) bad.push(name + ", call " + calls);
+}
+for (let t = 0; t < 240; t++) {
+    const n = t === 0 ? 20000 : (t < 8 ? 2 + t : 2 + Math.floor(rnd() * 300));
+    const fx = XS[t % XS.length], wk = WS[Math.floor(t / 8) % WS.length];
+    const x = [], y = [], w = wk[1] ? [] : null;
+    for (let i = 0; i < n; i++) x.push(fx(i));
+    for (let i = 0; i < n; i++) {
+        y.push(3 + 0.002 * (x[i] % 1000) + norm());
+        if (w) w.push(wk[1]());
+    }
+    let mu = 0;
+    for (const v of x) mu += v;
+    mu /= n;
+    const des = DS[t % DS.length];
+    const X = x.map((v, i) => des(v, mu, i));
+    const xg = [x[0], (x[0] + x[n - 1]) / 2, x[n - 1]];
+    check("dash_wls", LIB.dash_wls, plain_wls, () => [X, y, w, wk[0]]);
+    check("dash_lfit_line", LIB.dash_lfit_line, plain_lfit_line,
+          () => [x, y, w, wk[0], xg]);
+    check("dash_svd_cols", LIB.dash_svd_cols, plain_svd_cols, () => {
+        const C = [];
+        for (let j = 0; j < X[0].length; j++) C.push(Float64Array.from(X, (r) => r[j]));
+        return [C, n];
+    });
+}
+return JSON.stringify({calls: calls, bad: bad.slice(0, 5)});
+"""
+
+
 class TestTheLeastSquaresColumns:
     def test_dash_wls_on_columns_is_the_rows_arithmetic(self):
         """dash_wls hands dash_svd_cols its weighted columns where it made
@@ -113,6 +403,48 @@ class TestTheLeastSquaresColumns:
             assert len(rows[k]) == len(cols[k]) == 3
             for a, b in zip(rows[k], cols[k]):
                 assert _same(a, b), k
+
+    def test_the_kernels_are_the_plain_loops(self):
+        """dash_wls, dash_lfit_line and dash_svd_cols run their passes over
+        the rows in small kernels (dash_wls_cols, dash_svd_rot, dash_ls_*,
+        dash_svd_*): a Jacobi pair's sums taken in the pass that rotates,
+        the norms from the sweep that rotates nothing, each projection
+        taken off in the pass that takes the next dot product, the line's
+        fit asked for beta alone.  Every value they return, and the columns
+        dash_svd_cols leaves rotated, are the plain loops' (_PLAIN_LS_JS,
+        the code before), bit for bit, on _LS_CASES_JS's 240 designs."""
+        import json
+        got = json.loads(_js("(() => {" + _PLAIN_LS_JS + _LS_CASES_JS + "})()"))
+        assert got["calls"] == 720 and got["bad"] == [], got
+
+    def test_the_line_asks_the_fit_for_beta_alone(self):
+        """dash_lfit_line asks dash_wls_cols for beta alone (full false):
+        no resid, rss, basis or meat is computed, and beta is the one the
+        whole fit gives."""
+        import json
+        got = json.loads(_js(r"""(() => {
+            const n = 500, x = new Float64Array(n), y = [], w = [];
+            for (let i = 0; i < n; i++) {
+                x[i] = 1760 + (i * 7919) % 3080;
+                y.push(40 - 0.006 * x[i] + ((i * 31) % 7) - 3);
+                w.push(1 + (i % 5));
+            }
+            const one = new Float64Array(n).fill(1), out = [];
+            for (const wt of [null, "aw", "pw"]) {
+                const ww = LIB.dash_weight_norm(wt ? w : null, wt, n);
+                const a = LIB.dash_wls_cols([one, x], n, y, ww, wt, false);
+                const b = LIB.dash_wls_cols([one, x], n, y, ww, wt, true);
+                out.push([Object.keys(a), Object.keys(b),
+                          Object.is(a.beta[0], b.beta[0])
+                          && Object.is(a.beta[1], b.beta[1])]);
+            }
+            return JSON.stringify(out);
+        })()"""))
+        assert len(got) == 3
+        for keys, whole, same_beta in got:
+            assert keys == ["beta"] and same_beta
+            assert whole == ["beta", "keep", "T", "basis", "meat", "resid",
+                             "rss", "N", "df", "s2", "rank"]
 
 
 # ---------------------------------------------------------------------------

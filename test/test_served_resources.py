@@ -635,7 +635,9 @@ _SAVED_DIGEST = (
     # (dash_stata_detail, dash_g18); the same proof against dcdfcdae.
     # 14c582b -> c445a55: lpoly's rule-of-thumb bandwidth exact on the page
     # (dash_lpoly_rot_detail); the same proof against 3cb59af8.
-    "c445a55d9f7547fffa6cc350b5a33cb70e9643557ad1de8db77bd97823c19289")
+    # c445a55 -> 0801af0: the page's least squares in small one-loop functions,
+    # the same bits; the same proof against 018d7bde.
+    "0801af06f6e6a1450294f7c75d53aed129836ea6c826a88a93646428602b0932")
 
 
 # ===========================================================================

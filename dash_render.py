@@ -39337,10 +39337,55 @@ function dash_svd(A) {
     }
     return dash_svd_cols(U, n);
 }
-// dash_svd of the matrix whose k columns of n values are U (typed arrays,
-// rotated in place): the build's least squares hands its columns over
-// without making a row of each observation (dash_wls).
-function dash_svd_cols(U, n) {
+// The kernels of the page's least squares (dash_svd_rot, dash_wls_cols,
+// dash_lfit_line): each one loop over the rows, small, so that the engine
+// compiles it once and every fit after reuses it (one function holding
+// every loop was compiled again at each loop, measured 01dec2026: 45 ms
+// for lfit's first fit on 100,000 rows, 4 ms once compiled).  Each takes
+// its sums from 0 in row order, as the loops they came from did.
+//
+// A Jacobi pair's three sums into out: [sum up^2, sum uq^2, sum up uq].
+function dash_svd_sums(up, uq, n, out) {
+    let a = 0, b = 0, c = 0;
+    for (let i = 0; i < n; i++) {
+        const e = up[i], f = uq[i];
+        a += e * e; b += f * f; c += e * f;
+    }
+    out[0] = a; out[1] = b; out[2] = c;
+}
+// A Jacobi rotation of the rows of the columns up and uq by (cs, sn).
+function dash_svd_turn(up, uq, cs, sn, n) {
+    for (let i = 0; i < n; i++) {
+        const x = up[i], y = uq[i];
+        up[i] = cs * x - sn * y; uq[i] = sn * x + cs * y;
+    }
+}
+// dash_svd_turn with the next pair's (wp, wq) three sums into out, each
+// row's terms taken after that row is rotated: the sums dash_svd_sums
+// gives on the rotated columns.
+function dash_svd_turn_sums(up, uq, cs, sn, n, wp, wq, out) {
+    let a = 0, b = 0, c = 0;
+    for (let i = 0; i < n; i++) {
+        const x = up[i], y = uq[i];
+        up[i] = cs * x - sn * y; uq[i] = sn * x + cs * y;
+        const e = wp[i], f = wq[i];
+        a += e * e; b += f * f; c += e * f;
+    }
+    out[0] = a; out[1] = b; out[2] = c;
+}
+// dash_svd_cols's rotations (one-sided Jacobi, Hestenes): the k columns of
+// n values U (typed arrays) rotated in place, a pair at a time, until a
+// sweep finds every pair orthogonal to eps of its norms (at most 100
+// sweeps), V the same rotations of the identity.  A pair's three sums are
+// taken in one pass, and after a rotation in the pass that rotates (the
+// same sums of the same values, in the same order); the sweep that rotates
+// nothing has summed each column's squares, so its norms are not summed
+// again.  {S: the singular values (the columns' norms), largest first, V:
+// V's columns in that order, ord: U's columns in that order}; U's columns
+// are left unscaled (dash_svd_cols scales them to unit length,
+// dash_wls_cols reads them as they are).  Page-only: the build reaches it
+// through dash_wls and dash_lfit_line (_dash_wls, _dash_lfit_line).
+function dash_svd_rot(U, n) {
     const k = U.length;
     const V = [];
     for (let j = 0; j < k; j++) {
@@ -39349,23 +39394,32 @@ function dash_svd_cols(U, n) {
         V.push(v);
     }
     const eps = 2.220446049250313e-16;
+    // each column's sum of squares as the last pair that read it summed it
+    const sq = new Float64Array(k), abc = new Float64Array(3);
+    let ready = false, quiet = false;
     for (let sweep = 0; sweep < 100; sweep++) {
         let rotated = false;
         for (let p = 0; p < k - 1; p++) {
             for (let q = p + 1; q < k; q++) {
                 const up = U[p], uq = U[q];
-                let a = 0, b = 0, c = 0;
-                for (let i = 0; i < n; i++) {
-                    a += up[i] * up[i]; b += uq[i] * uq[i]; c += up[i] * uq[i];
-                }
+                if (!ready) dash_svd_sums(up, uq, n, abc);
+                ready = false;
+                const a = abc[0], b = abc[1], c = abc[2];
+                sq[p] = a; sq[q] = b;
                 if (!(a > 0) || !(b > 0) || Math.abs(c) <= eps * Math.sqrt(a * b)) continue;
                 rotated = true;
                 const zeta = (b - a) / (2 * c);
                 const t = (zeta >= 0 ? 1 : -1) / (Math.abs(zeta) + Math.hypot(1, zeta));
                 const cs = 1 / Math.sqrt(1 + t * t), sn = cs * t;
-                for (let i = 0; i < n; i++) {
-                    const x = up[i], y = uq[i];
-                    up[i] = cs * x - sn * y; uq[i] = sn * x + cs * y;
+                // the pair after this one: (p, q + 1), (p + 1, p + 2), or
+                // the next sweep's (0, 1) -- none after the last sweep
+                let np = p, nq = q + 1;
+                if (nq >= k) { np = p + 1; nq = p + 2; }
+                if (nq >= k) { np = sweep < 99 ? 0 : -1; nq = 1; }
+                if (np < 0) dash_svd_turn(up, uq, cs, sn, n);
+                else {
+                    dash_svd_turn_sums(up, uq, cs, sn, n, U[np], U[nq], abc);
+                    ready = true;
                 }
                 const vp = V[p], vq = V[q];
                 for (let i = 0; i < k; i++) {
@@ -39374,23 +39428,35 @@ function dash_svd_cols(U, n) {
                 }
             }
         }
-        if (!rotated) break;
+        if (!rotated) { quiet = true; break; }
     }
-    // indexed loops (the same sums and quotients, in the same order, into
-    // arrays of the columns' own kind): faster than map with a callback
-    const S = U.map((c) => {
-        let s = 0;
-        for (let i = 0; i < c.length; i++) s += c[i] * c[i];
-        return Math.sqrt(s);
-    });
-    const ord = S.map((_, j) => j).sort((a, b) => S[b] - S[a] || a - b);
-    const unit = (c, d) => {
-        const o = new c.constructor(c.length);
-        for (let i = 0; i < c.length; i++) o[i] = c[i] / d;
-        return o;
-    };
-    return {U: ord.map((j) => S[j] > 0 ? unit(U[j], S[j]) : U[j]),
-            S: ord.map((j) => S[j]), V: ord.map((j) => V[j])};
+    // the norms: the quiet sweep's sums (every column of length n), else
+    // each column's squares summed over its own length
+    let summed = quiet && k > 1;
+    for (let j = 0; summed && j < k; j++) if (U[j].length !== n) summed = false;
+    const S = new Array(k);
+    for (let j = 0; j < k; j++) {
+        const col = U[j];
+        S[j] = Math.sqrt(summed ? sq[j] : dash_ls_dot(col, col, col.length));
+    }
+    const ord = S.map((_, j) => j).sort((x, y) => S[y] - S[x] || x - y);
+    return {S: ord.map((j) => S[j]), V: ord.map((j) => V[j]), ord: ord};
+}
+// dash_svd of the matrix whose k columns of n values are U (typed arrays,
+// rotated in place, dash_svd_rot): {U: the columns largest first, each
+// scaled to unit length where its singular value is not 0, S, V}.
+function dash_svd_cols(U, n) {
+    const r = dash_svd_rot(U, n);
+    const S = r.S, ord = r.ord, out = [];
+    for (let m = 0; m < ord.length; m++) {
+        const col = U[ord[m]], d = S[m];
+        if (d > 0) {
+            const o = new col.constructor(col.length);
+            for (let i = 0; i < col.length; i++) o[i] = col[i] / d;
+            out.push(o);
+        } else out.push(col);
+    }
+    return {U: out, S: S, V: r.V};
 }
 // regress y X [w], as Stata reports it (D-10.c; _dash_wls's rules): X is
 // an array of rows [1, x1, ...] with its constant column, the weights
@@ -39406,105 +39472,246 @@ function dash_svd_cols(U, n) {
 // Returns {beta (length k), keep, T (null below full rank), basis (V
 // S^-1, kept columns x rank), meat (pweights: the HC1 sandwich's middle on
 // the SVD's U, else null), resid, rss, N, df, s2, rank}, or null when no
-// column is usable.
+// column is usable.  The rows' columns are made once and fitted by
+// dash_wls_cols.
 function dash_wls(X, y, w, wtype) {
     const n = X.length;
     if (!n) return null;
     const k = X[0].length;
-    const ww = dash_weight_norm(w, wtype, n);
-    const sw = ww.map(Math.sqrt);
-    const keep = [], Q = [];
-    for (let j = 0; j < k; j++) {
-        // typed arrays, the same sums in the same order
-        const v = new Float64Array(n);
-        for (let i = 0; i < n; i++) v[i] = X[i][j] * sw[i];
-        let nv0 = 0;
-        for (let i = 0; i < n; i++) nv0 += v[i] * v[i];
-        nv0 = Math.sqrt(nv0);
-        if (!(nv0 > 0) || !isFinite(nv0)) continue;
-        for (let pass = 0; pass < 2; pass++) {
-            for (const q of Q) {
-                let d = 0;
-                for (let i = 0; i < n; i++) d += q[i] * v[i];
-                for (let i = 0; i < n; i++) v[i] -= d * q[i];
-            }
+    const C = [];
+    for (let j = 0; j < k; j++) C.push(new Float64Array(n));
+    for (let i = 0; i < n; i++) {
+        const r = X[i];
+        for (let j = 0; j < k; j++) C[j][i] = r[j];
+    }
+    return dash_wls_cols(C, n, y, dash_weight_norm(w, wtype, n), wtype, true);
+}
+// dash_wls_cols's weights: wv[i] the weight ww[i] as a number and sw[i]
+// its square root (ww.map(Math.sqrt)) for i < n; returns their sum, added
+// in ww's order over all of ww (W).
+function dash_ls_weights(ww, n, wv, sw) {
+    let W = 0;
+    for (let i = 0; i < n; i++) {
+        const v = ww[i];
+        wv[i] = v; sw[i] = Math.sqrt(v);
+        W += v;
+    }
+    if (ww.length !== n) {
+        W = 0;
+        for (const v of ww) W += v;
+    }
+    return W;
+}
+// A design column's weighted copy: v[i] and sc[i] = c[i] * sw[i]; returns
+// the sum of their squares.
+function dash_ls_scale(c, sw, n, v, sc) {
+    let s = 0;
+    for (let i = 0; i < n; i++) {
+        const t = c[i] * sw[i];
+        v[i] = t; sc[i] = t;
+        s += t * t;
+    }
+    return s;
+}
+// The sum of q[i] * v[i] over the first n rows.
+function dash_ls_dot(q, v, n) {
+    let d = 0;
+    for (let i = 0; i < n; i++) d += q[i] * v[i];
+    return d;
+}
+// A Gram-Schmidt step, v[i] -= d * q[i], with the next step's dot product
+// sum q2[i] * v[i] (each row's after its step) returned.
+function dash_ls_sub_dot(v, d, q, q2, n) {
+    let s = 0;
+    for (let i = 0; i < n; i++) {
+        v[i] -= d * q[i];
+        s += q2[i] * v[i];
+    }
+    return s;
+}
+// The last Gram-Schmidt step, v[i] -= d * q[i], with v's sum of squares
+// after it returned.
+function dash_ls_sub_sq(v, d, q, n) {
+    let s = 0;
+    for (let i = 0; i < n; i++) {
+        v[i] -= d * q[i];
+        s += v[i] * v[i];
+    }
+    return s;
+}
+// v[i] = v[i] / d: a kept column's unit vector.
+function dash_ls_unit(v, d, n) {
+    for (let i = 0; i < n; i++) v[i] = v[i] / d;
+}
+// The greatest less the least of the first n values (by < and >, so a
+// NaN is passed over): 0 for a constant column.
+function dash_ls_spread(x, n) {
+    let lo = Infinity, hi = -Infinity;
+    for (let i = 0; i < n; i++) {
+        const v = x[i];
+        if (v < lo) lo = v;
+        if (v > hi) hi = v;
+    }
+    return hi - lo;
+}
+// The weighted sum of a column, sum wv[i] * x[i].
+function dash_ls_wsum(wv, x, n) {
+    let s = 0;
+    for (let i = 0; i < n; i++) s += wv[i] * x[i];
+    return s;
+}
+// The weighted sum of squares about mu, sum wv[i] * (x[i] - mu)^2.
+function dash_ls_wss(wv, x, mu, n) {
+    let s = 0;
+    for (let i = 0; i < n; i++) {
+        const e = x[i] - mu;
+        s += wv[i] * e * e;
+    }
+    return s;
+}
+// Z = Xk T at full rank, row by row (row i's z[c] the sum over m of
+// x_im T[m][c], added from 0 in m's order; tf holds T[m][c] at m * kk + c):
+// into Z's columns (where Z is not null) and into B's, z * sw[i].
+function dash_ls_design(Xk, tf, kk, sw, n, Z, B) {
+    const xr = new Float64Array(kk);
+    for (let i = 0; i < n; i++) {
+        for (let m = 0; m < kk; m++) xr[m] = Xk[m][i];
+        const s = sw[i];
+        for (let c = 0; c < kk; c++) {
+            let z = 0;
+            for (let m = 0; m < kk; m++) z += xr[m] * tf[m * kk + c];
+            if (Z !== null) Z[c][i] = z;
+            B[c][i] = z * s;
         }
-        let nv = 0;
-        for (let i = 0; i < n; i++) nv += v[i] * v[i];
-        nv = Math.sqrt(nv);
+    }
+}
+// dz[a] = sum U[a][i] * y[i] * sw[i] for a < rk, U[a] the unit column
+// uc[a] / S[a] (uc[a] itself where S[a] is 0), as dash_svd_cols writes it.
+function dash_ls_uty(uc, S, rk, y, sw, n, dz) {
+    for (let i = 0; i < n; i++) {
+        const yi = y[i], s = sw[i];
+        for (let a = 0; a < rk; a++) {
+            const sa = S[a], u = sa > 0 ? uc[a][i] / sa : uc[a][i];
+            dz[a] += u * yi * s;
+        }
+    }
+}
+// The residuals y[i] - sum Z[c][i] bz[c] into resid; returns rss, the
+// sum of wv[i] * resid[i]^2.
+function dash_ls_resid(Z, bz, kk, y, wv, n, resid) {
+    let rss = 0;
+    for (let i = 0; i < n; i++) {
+        let p = 0;
+        for (let c = 0; c < kk; c++) p += Z[c][i] * bz[c];
+        const e = y[i] - p;
+        resid[i] = e;
+        rss += wv[i] * e * e;
+    }
+    return rss;
+}
+// The HC1 sandwich's middle (pweights) before its factor: mt[a * rk + b] =
+// sum U[a][i] * wv[i] * resid[i]^2 * U[b][i], U as dash_ls_uty reads it.
+function dash_ls_meat(uc, S, rk, wv, resid, n, mt) {
+    const u = new Float64Array(rk);
+    for (let i = 0; i < n; i++) {
+        const wi = wv[i], e = resid[i];
+        for (let a = 0; a < rk; a++) {
+            const sa = S[a];
+            u[a] = sa > 0 ? uc[a][i] / sa : uc[a][i];
+        }
+        for (let a = 0; a < rk; a++) {
+            const t = u[a] * wi * e * e;
+            for (let b = 0; b < rk; b++) mt[a * rk + b] += t * u[b];
+        }
+    }
+}
+// dash_wls on the design's k columns C (typed arrays of n values; Xk[m][i]
+// is row i's value of column keep[m]) and the weights ww as regress uses
+// them (dash_weight_norm's): the same fit, bit for bit, every sum and
+// quotient in the same order, without an array a row, each pass over the
+// rows a kernel above.  A column's first pass also keeps it scaled for the
+// singular values; a projection is taken off in the pass that takes the
+// next one's dot product; the last column's unit vector, unused, is not
+// made; below full rank the second SVD is the first (the same matrix);
+// U's unit columns are read as dash_svd_cols writes them, not made.  With
+// full false the fit is {beta} alone (resid, rss, basis and meat are not
+// computed): dash_lfit_line's line.  Page-only: the build reaches it
+// through dash_wls and dash_lfit_line (_dash_wls, _dash_lfit_line).
+function dash_wls_cols(C, n, y, ww, wtype, full) {
+    if (!n) return null;
+    const k = C.length;
+    const wv = new Float64Array(n), sw = new Float64Array(n);
+    const W = dash_ls_weights(ww, n, wv, sw);
+    const keep = [], Q = [], A = [];
+    for (let j = 0; j < k; j++) {
+        const v = new Float64Array(n), sc = new Float64Array(n);
+        const nv0 = Math.sqrt(dash_ls_scale(C[j], sw, n, v, sc));
+        if (!(nv0 > 0) || !isFinite(nv0)) continue;
+        // twice over the kept columns' unit vectors, in order (with none
+        // the column is unchanged and its norm is nv0)
+        let nv = nv0;
+        const m = Q.length;
+        if (m) {
+            let q = Q[0], d = dash_ls_dot(q, v, n);
+            for (let s = 1; s < 2 * m; s++) {
+                const q2 = Q[s % m];
+                d = dash_ls_sub_dot(v, d, q, q2, n);
+                q = q2;
+            }
+            nv = Math.sqrt(dash_ls_sub_sq(v, d, q, n));
+        }
         if (nv > 1e-12 * nv0) {
             keep.push(j);
-            const q = new Float64Array(n);
-            for (let i = 0; i < n; i++) q[i] = v[i] / nv;
-            Q.push(q);
+            A.push(sc);
+            if (j < k - 1) {
+                dash_ls_unit(v, nv, n);
+                Q.push(v);
+            }
         }
     }
     if (!keep.length) return null;
     const kk = keep.length;
-    // The kept columns, each a typed array (Xk[m][i] is row i's value of
-    // column keep[m]), and the weighted design handed to the SVD as its
-    // columns: the arithmetic of rows [x_i] scaled by sw[i], without an
-    // array a row.
-    const Xk = keep.map((j) => {
-        const c = new Float64Array(n);
-        for (let i = 0; i < n; i++) c[i] = X[i][j];
-        return c;
-    });
-    const scaled = (C) => C.map((c) => {
-        const s = new Float64Array(n);
-        for (let i = 0; i < n; i++) s[i] = c[i] * sw[i];
-        return s;
-    });
-    const raw = dash_svd_cols(scaled(Xk), n).S;
+    const Xk = [];
+    for (let m = 0; m < kk; m++) Xk.push(C[keep[m]]);
+    // the weighted design's singular values (A: its kept columns scaled)
+    const r1 = dash_svd_rot(A, n);
+    const raw = r1.S;
     const cut = 2.220446049250313e-16 * Math.max(n, kk) * raw[0];
     let rk = 0;
     for (const v of raw) if (v > cut) rk++;
-    let W = 0;
-    for (const v of ww) W += v;
-    let T = null, Z = Xk;
+    let T = null, Z = Xk, B = A, r2 = r1;
     if (rk === kk) {
         T = [];
         for (let i = 0; i < kk; i++) { T.push(new Array(kk).fill(0)); T[i][i] = 1; }
         const consts = [];
-        for (let j = 0; j < kk; j++) {
-            let lo = Infinity, hi = -Infinity;
-            const xj = Xk[j];
-            for (let i = 0; i < n; i++) { if (xj[i] < lo) lo = xj[i]; if (xj[i] > hi) hi = xj[i]; }
-            if (hi - lo === 0) consts.push(j);
-        }
+        for (let j = 0; j < kk; j++) if (dash_ls_spread(Xk[j], n) === 0) consts.push(j);
         for (let j = 0; j < kk; j++) {
             if (consts.indexOf(j) >= 0) continue;
-            const xj = Xk[j];
             let mu = 0;
-            if (consts.length) {
-                for (let i = 0; i < n; i++) mu += ww[i] * xj[i];
-                mu /= W;
-            }
-            let ss = 0;
-            for (let i = 0; i < n; i++) ss += ww[i] * (xj[i] - mu) * (xj[i] - mu);
-            const sd = Math.sqrt(ss / W) || 1;
+            if (consts.length) mu = dash_ls_wsum(wv, Xk[j], n) / W;
+            const sd = Math.sqrt(dash_ls_wss(wv, Xk[j], mu, n) / W) || 1;
             if (consts.length) T[consts[0]][j] = -mu / sd;
             T[j][j] = 1 / sd;
         }
-        // Z = Xk T, a column of Z for each column of T (row i's z[c] the
-        // sum over m of x_im T[m][c], added from 0 in m's order).
-        Z = [];
-        for (let c = 0; c < kk; c++) Z.push(new Float64Array(n));
-        for (let i = 0; i < n; i++) {
-            for (let c = 0; c < kk; c++) {
-                let z = 0;
-                for (let m = 0; m < kk; m++) z += Xk[m][i] * T[m][c];
-                Z[c][i] = z;
-            }
+        // Z = Xk T (kept for resid) and B, its rows scaled by sw, for the SVD
+        const tf = new Float64Array(kk * kk);
+        for (let m = 0; m < kk; m++) for (let c = 0; c < kk; c++) tf[m * kk + c] = T[m][c];
+        Z = full ? [] : null; B = [];
+        for (let c = 0; c < kk; c++) {
+            if (full) Z.push(new Float64Array(n));
+            B.push(new Float64Array(n));
         }
+        dash_ls_design(Xk, tf, kk, sw, n, Z, B);
+        r2 = dash_svd_rot(B, n);
     }
-    const sv = dash_svd_cols(scaled(Z), n);
-    const U = sv.U.slice(0, rk), S = sv.S.slice(0, rk), V = sv.V.slice(0, rk);
+    // U's column a, unit length where S[a] > 0: B[ord[a]] / S[a]
+    const S = r2.S, V = r2.V, uc = [];
+    for (let a = 0; a < rk; a++) uc.push(B[r2.ord[a]]);
+    const dz = new Float64Array(rk);
+    dash_ls_uty(uc, S, rk, y, sw, n, dz);
     const bz = new Array(kk).fill(0);
     for (let a = 0; a < rk; a++) {
-        let d = 0;
-        for (let i = 0; i < n; i++) d += U[a][i] * y[i] * sw[i];
-        const f = d / S[a];
+        const f = dz[a] / S[a];
         for (let c = 0; c < kk; c++) bz[c] += V[a][c] * f;
     }
     const beta = new Array(k).fill(0);
@@ -39514,14 +39721,9 @@ function dash_wls(X, y, w, wtype) {
         else for (let c = 0; c < kk; c++) v += T[m][c] * bz[c];
         beta[keep[m]] = v;
     }
+    if (!full) return {beta: beta};
     const resid = new Array(n);
-    let rss = 0;
-    for (let i = 0; i < n; i++) {
-        let p = 0;
-        for (let c = 0; c < kk; c++) p += Z[c][i] * bz[c];
-        resid[i] = y[i] - p;
-        rss += ww[i] * resid[i] * resid[i];
-    }
+    const rss = dash_ls_resid(Z, bz, kk, y, wv, n, resid);
     const df = W - rk;
     const s2 = df > 0 ? rss / df : NaN;
     const basis = [];
@@ -39533,14 +39735,12 @@ function dash_wls(X, y, w, wtype) {
     let meat = null;
     if (wtype === "pw") {
         const fac = n / Math.max(n - rk, 1);
+        const mt = new Float64Array(rk * rk);
+        dash_ls_meat(uc, S, rk, wv, resid, n, mt);
         meat = [];
         for (let a = 0; a < rk; a++) {
             const row = new Array(rk).fill(0);
-            for (let b = 0; b < rk; b++) {
-                let v = 0;
-                for (let i = 0; i < n; i++) v += U[a][i] * ww[i] * resid[i] * resid[i] * U[b][i];
-                row[b] = v * fac;
-            }
+            for (let b = 0; b < rk; b++) row[b] = mt[a * rk + b] * fac;
             meat.push(row);
         }
     }
@@ -39553,19 +39753,27 @@ function dash_wls(X, y, w, wtype) {
 // constant (measured 24sep2026) --; else least squares on [1, x - mean]
 // (dash_wls), the mean weighted as regress normalises the weights.  null
 // when no column is usable.  The lfit branch's line; GlyphMapper.map_lfit
-// draws first with it (_dash_lfit_line).
+// draws first with it (_dash_lfit_line).  The design's two columns go to
+// dash_wls_cols as columns, with the weights normalised once, and only
+// beta is asked of it.
 function dash_lfit_line(x, y, w, wtype, xg) {
     const n = x.length;
-    let lo = Infinity, hi = -Infinity;
-    for (const v of x) { if (v < lo) lo = v; if (v > hi) hi = v; }
-    if (hi - lo === 0) {
+    if (dash_ls_spread(x, n) === 0) {
         const m = dash_wmean(y, w || new Array(n).fill(1));
         return xg.map(() => m);
     }
-    const mu = dash_wmean(x, dash_weight_norm(w, wtype, n));
-    const fit = dash_wls(x.map(v => [1, v - mu]), y, w, wtype);
+    const ww = dash_weight_norm(w, wtype, n);
+    const mu = dash_wmean(x, ww);
+    const xc = new Float64Array(n);
+    dash_ls_centre(x, mu, n, xc);
+    const fit = dash_wls_cols([new Float64Array(n).fill(1), xc], n, y, ww,
+                              wtype, false);
     if (fit === null) return null;
     return xg.map(v => fit.beta[0] + fit.beta[1] * (v - mu));
+}
+// dash_lfit_line's centred column, xc[i] = x[i] - mu.
+function dash_ls_centre(x, mu, n, xc) {
+    for (let i = 0; i < n; i++) xc[i] = x[i] - mu;
 }
 // _dash_fitci_se at the grid design Xg (rows [1, xg, ...]): stdp =
 // sqrt(z0' V z0) with V in the fit's SVD form (z0 the kept columns, through
