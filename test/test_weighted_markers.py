@@ -63,6 +63,14 @@ def _read(name):
         return fh.read()
 
 
+def _page_sizes(w, base, max_mult=10.0):
+    """The page's dash_weighted_sizes (the rule's one definition, which
+    _weight_markers runs through dash_rescale_wsizes): a float array."""
+    return np.asarray(dr._dash_js(
+        "dash_weighted_sizes", np.asarray(w, dtype=float).reshape(-1),
+        float(base), float(max_mult), arrays="numpy"), dtype=float)
+
+
 def _rule(w, cap=10.0):
     """twoway's multiplier, written out here independently of the
     renderer: scale = 1.5/sqrt(min), else max/sqrt(max)."""
@@ -118,29 +126,54 @@ class TestTheFixture:
 # ---------------------------------------------------------------------------
 class TestTheRule:
     def test_arithmetic(self):
-        got = dr._dash_weighted_sizes([1.0, 4.0, 9.0], 10.0)
+        got = _page_sizes([1.0, 4.0, 9.0], 10.0)
         assert np.allclose(got, [15.0, 30.0, 45.0])
 
     def test_cap(self):
-        got = dr._dash_weighted_sizes([1.0, 10000.0], 1.0)
+        got = _page_sizes([1.0, 10000.0], 1.0)
         assert np.allclose(got, [0.1, 10.0])
-        got = dr._dash_weighted_sizes([1.0, 10000.0], 1.0, max_mult=5.0)
+        got = _page_sizes([1.0, 10000.0], 1.0, max_mult=5.0)
         assert np.allclose(got, [0.05, 5.0])
 
     def test_missing(self):
-        got = dr._dash_weighted_sizes([np.nan, 4.0, 9.0], 1.0)
+        got = _page_sizes([np.nan, 4.0, 9.0], 1.0)
         assert np.allclose(got, [0.0, 1.5, 2.25])
 
     def test_zero_and_negative(self):
-        got = dr._dash_weighted_sizes([0.0, 4.0, 100.0], 1.0)
+        got = _page_sizes([0.0, 4.0, 100.0], 1.0)
         assert np.allclose(got, [0.0, 2.0, 10.0])
-        got = dr._dash_weighted_sizes([-1.0, 4.0, 100.0], 1.0)
+        got = _page_sizes([-1.0, 4.0, 100.0], 1.0)
         assert np.isnan(got[0]) and np.allclose(got[1:], [2.0, 10.0])
 
     def test_no_positive_weight_draws_nothing(self):
         for w in ([0.0, 0.0], [np.nan, np.nan], [-1.0, -2.0], []):
-            got = dr._dash_weighted_sizes(w, 1.0)
+            got = _page_sizes(w, 1.0)
             assert len(got) == len(w) and np.isnan(got).all()
+
+    def test_the_drawn_rows_are_the_page_s(self):
+        """_weight_markers sizes the rows the renderer draws -- finite x
+        and y, inside its view -- and leaves the others NaN, by the page's
+        dash_rescale_wsizes (ARCH-4 5a); a field that is not numeric drops
+        no row."""
+        from bokeh.models import BooleanFilter, CDSView, ColumnDataSource
+        from bokeh.plotting import figure
+        m = dr.GlyphMapper(dr.SchemeParser())
+        for yv, want in (
+                ([1.0, np.nan, 3.0, 4.0, np.inf], [12.0, None, 36.0, None,
+                                                   None]),
+                (["a", "b", "c", "d", "e"], [12.0, 24.0, 36.0, None,
+                                             60.0])):
+            src = ColumnDataSource({"x": [1.0, 2.0, 3.0, 4.0, 5.0],
+                                    "y": yv,
+                                    "w": [1.0, 4.0, 9.0, 16.0, 25.0]})
+            r = figure().scatter(x="x", y="y", source=src, size=8)
+            r.view = CDSView(filter=BooleanFilter(
+                [True, True, True, False, True]))
+            m._weight_markers(r, {"weight": "aweight", "wexp": "w"},
+                              "scatter")
+            got = [None if v != v else float(v)
+                   for v in src.data[dr._DASH_RP + "_wsize"]]
+            assert got == want, (yv, got)
 
     @pytest.mark.parametrize("probe,col,ref", [
         ("W01", "price", "R_med"), ("W02_pw", "price", "R_med"),
@@ -157,7 +190,7 @@ class TestTheRule:
                 "wmis": np.where(np.arange(8) == 0, np.nan, price),
                 "wneg": np.where(np.arange(8) == 0, -1.0, price)}
         base = _FIX[ref]["radii"][0]
-        got = dr._dash_weighted_sizes(cols[col], base)
+        got = _page_sizes(cols[col], base)
         drawn = [g for g in got if not np.isnan(g)]
         radii = _FIX[probe]["radii"]
         assert len(drawn) == len(radii)

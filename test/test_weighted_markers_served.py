@@ -36,7 +36,8 @@ class TestTheServedCopy:
             warnings.simplefilter("ignore")
             dr.ServerAppBuilder(sp, dp).build(ap)
         with open(ap, encoding="utf-8") as fh:
-            assert "def _dash_weighted_sizes(" in fh.read()
+            # The sizes are the page's (dash_rescale_wsizes, ARCH-4 5a).
+            assert "def _dash_rescale_wsizes(" in fh.read()
 
 
 class TestBadWeights(helpers_of(_src.TestBadWeights)):

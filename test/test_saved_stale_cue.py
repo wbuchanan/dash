@@ -833,6 +833,13 @@ class TestTheWeightColumn:
         assert st(neg, "aw", "lfit") is None
         assert st(np.array([1.0, 1.5]), "fw", "qfit") == "nonint"
         assert st(np.array([1.0, 2.0]), "aw", "qfit") is None
+        # With the layer's columns (the page's dash_kept_rows, ARCH-4 5a):
+        # the state of the rows the joint drop keeps -- the negative
+        # weight's row has no x, so it leaves the sample first.
+        assert st(neg, "aw", "fpfit",
+                  cols=[np.array([1.0, np.nan, 3.0])]) is None
+        assert st(neg, "aw", "fpfit",
+                  cols=[np.array([1.0, 2.0, 3.0])]) == "negative"
 
     _REFUSALS = [
         ("missing", "lfit", {"weight": "aweight", "wexp": "zz"}, None,

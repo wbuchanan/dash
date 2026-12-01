@@ -23441,7 +23441,24 @@ class GlyphMapper:
             ms after 01jan1960 or periods, as twoway computes from it --
             BEFORE the joint NaN mask, so a value that has no Stata date
             drops its whole row and no estimator sees a NaN (WP-29 P0.8).
+            The joint drop is the page's ``dash_kept_rows`` (a value
+            that is not a finite number drops its row).
         """
+        cols = GlyphMapper._layer_read(source, view, varnames, units)
+        if not cols:
+            return ()
+        r = _dash_js("dash_kept_rows", cols, [None] * len(cols), None, None,
+                     None, None, arrays="numpy")
+        return tuple(np.asarray(c, dtype=float) for c in r["cols"])
+
+    @staticmethod
+    def _layer_read(source: ColumnDataSource, view, varnames,
+                    units=None) -> list:
+        """*varnames*' columns as ``_masked`` hands them to the page's
+        ``dash_kept_rows``: float arrays (a date in epoch milliseconds, or
+        with *units*, ``{name: Stata date kind}``, in its Stata units --
+        NaN where it has none, :func:`_dash_date_units`) over the rows
+        *view* selects, missing values kept."""
         cols = [_dash_float_values(source.data[v]) for v in varnames]
         if units:
             for _i, _v in enumerate(varnames):
@@ -23449,15 +23466,10 @@ class GlyphMapper:
                 if _k in _STATA_DATE_KINDS:
                     cols[_i] = _dash_date_units(cols[_i], _k)
         n = len(cols[0]) if cols else 0
-
         sel = GlyphMapper._view_mask(view, n)
         if sel is not None:
             cols = [c[sel] for c in cols]
-
-        finite = ~np.isnan(cols[0])
-        for c in cols[1:]:
-            finite &= ~np.isnan(c)
-        return tuple(c[finite] for c in cols)
+        return cols
 
     #: WP-31 C9: the types whose markers twoway sizes by the weight
     #: (yxview.class _draw_weighted_points; weighted_markers_truth.json
@@ -23475,8 +23487,9 @@ class GlyphMapper:
 
         After ``_apply_marker_opts``: the glyph's size -- the scheme's,
         msize()'s and the symbol's factor -- is the size twoway's
-        ``scale * sqrt(w)`` multiplies (``_dash_weighted_sizes``), over
-        the rows the renderer draws (finite x and y, inside its view), so
+        ``scale * sqrt(w)`` multiplies (the page's
+        ``dash_weighted_sizes``), over the rows the renderer draws (finite
+        x and y, inside its view), so
         a served move, which redraws the layer from the kept rows, rescales
         it as twoway would.  The sizes go into a column of the renderer's
         own source and the glyph reads it as a field.  Nothing changes
@@ -23512,21 +23525,30 @@ class GlyphMapper:
         except (TypeError, ValueError):
             return
         n = len(w)
-        drawn = np.ones(n, dtype=bool)
+        # The rows drawn -- finite x and y fields, inside the view -- and
+        # their sizes, NaN elsewhere: the page's dash_rescale_wsizes on a
+        # stand-in of the source (a field that is not numeric is not
+        # read, so it drops no row).
+        _sd = {"s": [], "w": w}
         for k in ("x", "y"):
             f = getattr(glyph, k, None)
             if isinstance(f, str) and f in src.data:
                 try:
-                    drawn &= np.isfinite(_dash_float_values(src.data[f]))
+                    _sd[k] = _dash_float_values(src.data[f])
                 except (TypeError, ValueError):
                     pass
         sel = self._view_mask(getattr(renderer, "view", None), n)
         if sel is not None and len(sel) == n:
-            drawn &= sel
-        sizes = np.full(n, np.nan)
-        sizes[drawn] = _dash_weighted_sizes(
-            w[drawn], float(base),
-            getattr(self.scheme, "max_wted_symsize", 10.0))
+            _sd["i"] = np.asarray(sel, dtype=bool)
+        _sd = DashStandIn(_sd)
+        _sd.model, _sd.sent, _sd.columns = None, dict(_sd), True
+        _r, (_after,) = _dash_js_after("dash_rescale_wsizes", DashStandIn(
+            data=_sd, tags=["dash_wsize=s|w|%s|%s|%r|%r|%s" % (
+                "x" if "x" in _sd else "", "y" if "y" in _sd else "",
+                float(base), float(getattr(self.scheme, "max_wted_symsize",
+                                           10.0)),
+                "i" if "i" in _sd else "")]), arrays="numpy")
+        sizes = np.asarray(_after["data"]["s"], dtype=float)
         col, k = _DASH_RP + "_wsize", 1
         while col in src.data:
             k += 1
@@ -23593,17 +23615,18 @@ class GlyphMapper:
         return wtype, wexp, None
 
     @staticmethod
-    def _layer_weight_values_state(w, wtype, layer: str) -> "str | None":
+    def _layer_weight_values_state(w, wtype, layer: str,
+                                   cols=()) -> "str | None":
         """``"negative"`` when a weight is negative on a layer that then
         draws nothing, else ``"nonint"`` for a non-integer fweight, else
         None -- the order ``_layer_weights`` checks them in (WP-29
-        P0.17)."""
-        w = np.asarray(w, dtype=float)
-        if (w < 0).any() and layer not in _DASH_WEIGHT_NEG_EXCLUDED:
-            return "negative"
-        if wtype == "fw" and np.any(w != np.floor(w)):
-            return "nonint"
-        return None
+        P0.17): the page's ``dash_kept_rows`` over the weights *w* of the
+        rows the joint drop keeps -- with *cols* (the layer's columns as
+        ``_layer_read`` gives them), the rows every one of them has."""
+        return _dash_js("dash_kept_rows", list(cols), [None] * len(cols),
+                        np.asarray(w, dtype=float).reshape(-1), None,
+                        "drop" if layer in _DASH_WEIGHT_NEG_EXCLUDED
+                        else "empty", wtype)["state"]
 
     @staticmethod
     def _layer_weights(source: ColumnDataSource, view, options, layer: str,
@@ -23679,26 +23702,28 @@ class GlyphMapper:
             # so does dash (WP-31 A5b; DISCOVERY Q36).
             return (*GlyphMapper._masked(source, view, *varnames,
                                           units=units), None, None)
-        cols = GlyphMapper._masked(source, view, *varnames, wexp,
-                                   units=units)
-        w = cols[-1]
-        nothing = tuple(c[:0] for c in cols)
-        # A weight's VALUES, as twoway treats them on this layer.  dash.ado
-        # refuses the commands twoway refuses; what reaches here is
-        # twoway's own "accepted, draws nothing", or a hand-written spec.
-        state = GlyphMapper._layer_weight_values_state(w, wtype, layer)
-        neg = w < 0
-        if state == "negative":
+        cols = GlyphMapper._layer_read(source, view, (*varnames, wexp),
+                                       units)
+        # A weight's VALUES, as twoway treats them on this layer: the
+        # page's dash_kept_rows.  dash.ado refuses the commands twoway
+        # refuses; what reaches here is twoway's own "accepted, draws
+        # nothing", or a hand-written spec.
+        r = _dash_js("dash_kept_rows", cols[:-1], [None] * len(varnames),
+                     cols[-1], None,
+                     "drop" if layer in _DASH_WEIGHT_NEG_EXCLUDED
+                     else "empty", wtype, arrays="numpy")
+        kept = [np.asarray(c, dtype=float) for c in r["cols"]]
+        w = np.asarray(r["w"], dtype=float)
+        if r["state"] == "negative":
             why = ("fracpoly cannot fit it, and twoway draws nothing"
                    if layer in ("fpfit", "fpfitci")
                    else "twoway refuses it, negative weights encountered, "
                         "r(402)")
             _dash_warn_once(
                 ("weight-negative", layer, wexp),
-                f"dash: {layer} {clause}: {int(neg.sum())} negative "
+                f"dash: {layer} {clause}: {int(r['neg'])} negative "
                 f"weight(s) -- {why}; dash draws nothing for this layer.")
-            return (*nothing[:-1], nothing[-1], wtype)
-        if state == "nonint":
+        elif r["state"] == "nonint":
             why = ("regress and fracpoly cannot use non-integer frequency "
                    "weights, and twoway draws nothing"
                    if layer in _DASH_FW_NONINT_NOTHING
@@ -23708,22 +23733,17 @@ class GlyphMapper:
                 ("weight-nonint", layer, wexp),
                 f"dash: {layer} {clause}: {why}; dash draws nothing for "
                 f"this layer.")
-            return (*nothing[:-1], nothing[-1], wtype)
-        pos = w > 0
-        if not pos.all():
+        elif 0 < len(w) < int(r["rows"]):
             # No weight above zero (WP-31 A5b): twoway says only that the
             # fit could not be computed (_mark_unfit) or, on kdensity and
             # histogram, nothing at all (weighted_markers_truth.json
             # A5b_*), so the count is not named.
-            if pos.any():
-                _dash_warn_once(
-                    ("weight-nonpositive", layer, wexp),
-                    f"dash: {layer} {clause}: {int((~pos).sum())} "
-                    f"observation(s) with a zero or negative weight are "
-                    f"excluded, as twoway excludes them.")
-            cols = tuple(c[pos] for c in cols)
-            w = cols[-1]
-        return (*cols[:-1], w, wtype)
+            _dash_warn_once(
+                ("weight-nonpositive", layer, wexp),
+                f"dash: {layer} {clause}: {int(r['rows']) - len(w)} "
+                f"observation(s) with a zero or negative weight are "
+                f"excluded, as twoway excludes them.")
+        return (*kept, w, wtype)
 
     def _layer_units(self, source: ColumnDataSource, view, options,
                      layer: str, *varnames: str) -> tuple:
@@ -23754,15 +23774,16 @@ class GlyphMapper:
         the sample and leave these missing, so twoway's line breaks there
         (area_cmissing_truth.json E01, E06).  *distinct*: fpfit's rule,
         one point per distinct x, missing only where no row at that x has
-        a y.  Empty unless the layer's cmissing() is n."""
+        a y.  Empty unless the layer's cmissing() is n.  The page's
+        ``dash_fp_gap_x`` (*distinct*) or ``dash_lw_gap_x``, over the rows
+        :meth:`_masked_rows` reads (dates already in their Stata units)."""
         if _dash_join_spec(options)[1] != "n":
             return np.asarray([], dtype=float)
         xs, ys = self._masked_rows(source, view, xvar, yvar)
-        gx = xs[np.isfinite(xs) & ~np.isfinite(ys)]
-        if distinct:
-            have = xs[np.isfinite(xs) & np.isfinite(ys)]
-            gx = np.setdiff1d(np.unique(gx), have)
-        return np.sort(gx)
+        return np.asarray(_dash_js(
+            "dash_fp_gap_x" if distinct else "dash_lw_gap_x",
+            {"xvar": "x", "yvar": "y"}, {"x": xs, "y": ys},
+            DASH_JS_IDENTITY, arrays="numpy"), dtype=float)
 
     def _masked_rows(self, source, view, *varnames):
         """*varnames*' float columns over the rows *view* selects, a date
@@ -34693,16 +34714,6 @@ def _dash_rescale_wsizes(source) -> None:
         source.data[col] = np.asarray(after["data"][col], dtype=float)
 
 
-def _dash_weighted_sizes(w, base, max_mult=10.0) -> "np.ndarray":
-    """The marker sizes twoway draws for weights *w* (WP-31 C9): the page's
-    ``dash_weighted_sizes`` (yxview.class ``_draw_weighted_points``, from
-    twoway's SVG, test/fixtures/weighted_markers_truth.json).  A float
-    array as long as *w*."""
-    return np.asarray(_dash_js(
-        "dash_weighted_sizes", np.asarray(w, dtype=float).reshape(-1),
-        float(base), float(max_mult), arrays="numpy"), dtype=float)
-
-
 def _dash_weight_norm(w: "np.ndarray | None", wtype: "str | None",
                       n: int) -> "np.ndarray":
     """Weights as ``regress`` uses them (aweights and pweights scaled to sum
@@ -37975,17 +37986,33 @@ function dash_bar_span(nd, spec, rowId, keep) {
 }
 function dash_join_rebuild(nd, spec, rowId) {
     const xc = spec.x, yc = spec.y;
-    const st = ["direct", "ascending", "stairstep", "stepstair", "none"]
-        .indexOf(spec.style) >= 0 ? spec.style : "direct";
-    const cm = spec.cmiss === "n" ? "n" : "y";
     const X = nd[xc] || [], Y = nd[yc] || [];
     const n = Math.min(X.length, Y.length);
-    const xs = new Array(n), ys = new Array(n), fin = new Array(n);
+    const xs = new Array(n), ys = new Array(n);
     for (let i = 0; i < n; i++) {
         xs[i] = (X[i] === null || X[i] === undefined) ? NaN : Number(X[i]);
         ys[i] = (Y[i] === null || Y[i] === undefined) ? NaN : Number(Y[i]);
-        fin[i] = isFinite(xs[i]) && isFinite(ys[i]);
     }
+    const v = dash_join_vertices(xs, ys, spec.style, spec.cmiss);
+    return dash_join_columns(nd, xc, yc, xs, ys, v.xi, v.yi, rowId);
+}
+// connect() and cmissing()'s vertices (WP-30 P1.8a; dash_join_rebuild's
+// vertex loop, and _dash_join_glyph's on the first draw, through
+// dash_join_rebuild): for points xs, ys (numbers, NaN missing) in join
+// order, the row each vertex takes its x from and the row it takes its y
+// from, -1 in both for a break.  A row not finite in x or y is left out
+// under cmissing "y" (bridged) and kept as itself under "n" (its own NaN
+// breaks the line); between finite neighbours a, b ascending inserts a
+// break where x drops, stairstep the corner (b, a) and stepstair (a, b);
+// a style outside the five names is direct, and none joins as direct.
+// twoway's connectstyles, measured: test/fixtures/connect_truth.json.
+function dash_join_vertices(xs, ys, style, cmiss) {
+    const st = ["direct", "ascending", "stairstep", "stepstair", "none"]
+        .indexOf(style) >= 0 ? style : "direct";
+    const cm = cmiss === "n" ? "n" : "y";
+    const n = Math.min(xs.length, ys.length);
+    const fin = new Array(n);
+    for (let i = 0; i < n; i++) fin[i] = isFinite(xs[i]) && isFinite(ys[i]);
     const xi = [], yi = [];
     let prev = -1;
     for (let b = 0; b < n; b++) {
@@ -38003,6 +38030,17 @@ function dash_join_rebuild(nd, spec, rowId) {
         }
         xi.push(b); yi.push(b);
     }
+    return {xi: xi, yi: yi};
+}
+// A joined line's columns over its vertices (dash_join_rebuild's column
+// loop; _dash_join_glyph's on the first draw, through dash_join_rebuild):
+// the x column (xc) from each vertex's x row of xs, the y column (yc) from
+// its y row of ys, NaN at a break; every other column of nd from the
+// vertex's row where an observation owns it -- its x row and y row are
+// one row; on a source with no row identity (rowId null), its y row -- and
+// null elsewhere, so a synthetic vertex never enters a keep set, a brush
+// or a KPI.
+function dash_join_columns(nd, xc, yc, xs, ys, xi, yi, rowId) {
     const out = {};
     for (const col of Object.keys(nd)) {
         dash_own_col(out, col);
@@ -38082,10 +38120,22 @@ function dash_fill_rebuild_kept(od, spec, rowId, keep) {
     const xfin = xs.map(v => isFinite(v));
     const st = (spec.style === "stairstep" || spec.style === "stepstair") ? spec.style : "direct";
     const vt = dash_fill_vertices(xfin, ok, st, spec.cmiss === "n" ? "n" : "y");
-    const yc = spec.ycols || [], pin = spec.pin;
     // rarea's outline under cmissing(n) (WP-37 DG-5, spec.brk): the
     // zero-height pairs are breaks, NaN in spec.ycols, not the pin.
-    const brk = spec.brk === true;
+    return dash_fill_columns(od, cols, spec.x, xs, rows, vt, spec.ycols || [],
+                             spec.pin, spec.brk === true);
+}
+// A filled layer's columns over its vertices (WP-31 C6; the column loop of
+// dash_fill_rebuild_kept, and _dash_fill_rebuild's on the first draw):
+// vt is dash_fill_vertices' {xi, yi, col} over the joined rows, rows[r]
+// the row r's values are at in od's columns (-1 for a row od does not
+// hold), xs the joined rows' x.  The x column (xc) takes each vertex's x
+// row's x; each column of yc its y row's value or, at a zero-height
+// vertex (col), the pin column's (NaN under brk); every other column of
+// cols its row's value where an observation owns the vertex (x row = y
+// row, not zero-height), null elsewhere.  twoway measured:
+// test/fixtures/area_cmissing_truth.json.
+function dash_fill_columns(od, cols, xc, xs, rows, vt, yc, pin, brk) {
     const out = {};
     for (const c of cols) {
         dash_own_col(out, c);
@@ -38093,7 +38143,7 @@ function dash_fill_rebuild_kept(od, spec, rowId, keep) {
         const isy = yc.indexOf(c) >= 0;
         for (let k = 0; k < vt.xi.length; k++) {
             const xr = vt.xi[k], yr = vt.yi[k], z = vt.col[k];
-            if (c === spec.x) o.push(xs[xr]);
+            if (c === xc) o.push(xs[xr]);
             else if (isy) o.push(z ? (brk ? NaN : od[pin][rows[yr]]) : src[rows[yr]]);
             else o.push((xr === yr && !z) ? src[rows[yr]] : null);
         }
@@ -38963,12 +39013,16 @@ function dash_rescale_wsizes(src) {
             || !Object.prototype.hasOwnProperty.call(d, wexp)) continue;
         const W = d[wexp], n = W.length;
         const num = (v) => (v === null || v === undefined) ? NaN : Number(v);
+        // The x and y fields the source holds, looked up once, not at
+        // every row (ARCH-4 5a: the build runs this over every row).
+        const fs = [];
+        for (const f of [xf, yf]) {
+            if (f && Object.prototype.hasOwnProperty.call(d, f)) fs.push(d[f]);
+        }
         const idx = [];
         for (let i = 0; i < n; i++) {
             let ok = !inc || inc[i] === true || inc[i] === 1;
-            for (const f of [xf, yf]) {
-                if (f && Object.prototype.hasOwnProperty.call(d, f) && !isFinite(num(d[f][i]))) ok = false;
-            }
+            for (let j = 0; j < fs.length; j++) if (!isFinite(num(fs[j][i]))) ok = false;
             if (ok) idx.push(i);
         }
         const sz = dash_weighted_sizes(idx.map(i => num(W[i])), base, cap);
@@ -38997,27 +39051,59 @@ function dash_fit_rows(ac, data, pick) {
     if (!xc || !yc) return null;
     const wc = ac.wvar ? pick(data[ac.wvar]) : null;
     if (ac.wvar && !wc) return null;
+    const r = dash_kept_rows([xc, yc], [ac.xdatekind, ac.ydatekind], wc,
+                             ac.wdatekind, ac.wneg, ac.wtype);
+    return {x: r.cols[0], y: r.cols[1], w: r.w};
+}
+// A layer's kept rows and weights (WP-29 P0.8, P0.17; GlyphMapper._masked,
+// _layer_weights and _layer_weight_values_state call it, dash_fit_rows is
+// its form for a fit's x and y): cols, one column per variable over the
+// rows the layer counts, and its weight's column wc (or null).  A row
+// survives only when each of its values, the weight's too, is a finite
+// number and, read in its Stata units (kinds[k], wkind:
+// dash_stata_value_of), a date that has one -- the joint drop, as
+// marksample drops a row.  Then the weight's rules, in their order: a
+// negative weight empties the layer when wneg is "empty" (twoway refuses
+// it, r(402), or fracpoly cannot fit it), a non-integer fweight (wtype
+// "fw") empties it (regress cannot use it), and a weight of zero or below
+// leaves the sample with its row, as regress, fracpoly and the smoothers
+// leave it.  Returns {cols, w (null without a weight), state ("negative",
+// "nonint", or null when the layer is not emptied), rows (the rows the
+// joint drop kept), neg (their negative weights)}.  Measured on twoway:
+// weighted_markers_truth.json, the WP-18 review (_DASH_WEIGHT_NEG_EXCLUDED).
+function dash_kept_rows(cols, kinds, wc, wkind, wneg, wtype) {
+    const m = cols.length, n = m ? cols[0].length : (wc ? wc.length : 0);
     const fin = (v) => typeof v === "number" && isFinite(v);
-    const x = [], y = [], w = [];
-    for (let i = 0; i < xc.length; i++) {
-        let xv = xc[i], yv = yc[i], wv = wc ? wc[i] : 1;
-        if (!fin(xv) || !fin(yv) || !fin(wv)) continue;
-        if (ac.xdatekind) { xv = dash_stata_value_of(xv, ac.xdatekind); if (xv === null) continue; }
-        if (ac.ydatekind) { yv = dash_stata_value_of(yv, ac.ydatekind); if (yv === null) continue; }
-        if (wc && ac.wdatekind) { wv = dash_stata_value_of(wv, ac.wdatekind); if (wv === null) continue; }
-        x.push(xv); y.push(yv); w.push(wv);
+    const kept = [], w = [], row = new Array(m);
+    for (let k = 0; k < m; k++) kept.push([]);
+    for (let i = 0; i < n; i++) {
+        let ok = true;
+        for (let k = 0; k < m; k++) if (!fin(cols[k][i])) { ok = false; break; }
+        let wv = wc ? wc[i] : 1;
+        if (!ok || !fin(wv)) continue;
+        for (let k = 0; k < m; k++) {
+            let v = cols[k][i];
+            if (kinds[k]) { v = dash_stata_value_of(v, kinds[k]); if (v === null) { ok = false; break; } }
+            row[k] = v;
+        }
+        if (!ok) continue;
+        if (wc && wkind) { wv = dash_stata_value_of(wv, wkind); if (wv === null) continue; }
+        for (let k = 0; k < m; k++) kept[k].push(row[k]);
+        w.push(wv);
     }
-    if (!wc) return {x: x, y: y, w: null};
-    let neg = false, frac = false;
-    for (const v of w) { if (v < 0) neg = true; if (v !== Math.floor(v)) frac = true; }
-    if ((neg && ac.wneg === "empty") || (frac && ac.wtype === "fw")) {
-        return {x: [], y: [], w: []};
+    if (!wc) return {cols: kept, w: null, state: null, rows: w.length, neg: 0};
+    let neg = 0, frac = false;
+    for (const v of w) { if (v < 0) neg++; if (v !== Math.floor(v)) frac = true; }
+    const state = (neg && wneg === "empty") ? "negative"
+        : ((frac && wtype === "fw") ? "nonint" : null);
+    if (state !== null) {
+        return {cols: kept.map(() => []), w: [], state: state, rows: w.length, neg: neg};
     }
-    const kx = [], ky = [], kw = [];
+    const out = kept.map(() => []), kw = [];
     for (let i = 0; i < w.length; i++) {
-        if (w[i] > 0) { kx.push(x[i]); ky.push(y[i]); kw.push(w[i]); }
+        if (w[i] > 0) { for (let k = 0; k < m; k++) out[k].push(kept[k][i]); kw.push(w[i]); }
     }
-    return {x: kx, y: ky, w: kw};
+    return {cols: out, w: kw, state: null, rows: w.length, neg: neg};
 }
 // Weights as regress uses them (_dash_weight_norm): aweights and
 // pweights scaled to sum to n, fweights raw, unit weights when none.
@@ -78606,44 +78692,13 @@ def _dash_join_vertices(xs, ys, style, cmiss):
     stepstair (j, j+1) between finite neighbours (after the ascending
     check).  *style* outside the five names is direct; *cmiss* other than
     "n" is "y"; none gives the rows as direct does (its line is hidden by
-    _dash_join_glyph).  O(n); at most 3n - 2 vertices.
+    _dash_join_glyph).  O(n); at most 3n - 2 vertices.  The page's
+    ``dash_join_vertices``.
     """
-    x = np.asarray(xs, dtype=float)
-    y = np.asarray(ys, dtype=float)
-    n = min(len(x), len(y))
-    x, y = x[:n], y[:n]
-    style = style if style in ("direct", "ascending", "stairstep",
-                               "stepstair", "none") else "direct"
-    finite = np.isfinite(x) & np.isfinite(y)
-    rows = np.arange(n, dtype=np.int64)
-    if cmiss != "n":
-        rows = rows[finite]
-    if style in ("direct", "none") or len(rows) < 2:
-        return rows.copy(), rows.copy()
-    a = rows[:-1]
-    b = rows[1:]
-    both = finite[a] & finite[b]
-    drop = both & (x[b] < x[a]) if style == "ascending" else \
-        np.zeros(len(a), dtype=bool)
-    # Per gap between rows a and b: what goes in before b.
-    if style == "ascending":
-        ins_x = np.where(drop, -1, -2)
-        ins_y = ins_x.copy()
-    elif style == "stairstep":
-        ins_x = np.where(both, b, -2)
-        ins_y = np.where(both, a, -2)
-    else:
-        ins_x = np.where(both, a, -2)
-        ins_y = np.where(both, b, -2)
-    m = len(rows)
-    out_x = np.empty(2 * m - 1, dtype=np.int64)
-    out_y = np.empty(2 * m - 1, dtype=np.int64)
-    out_x[0::2] = rows
-    out_y[0::2] = rows
-    out_x[1::2] = ins_x
-    out_y[1::2] = ins_y
-    keep = out_x != -2
-    return out_x[keep], out_y[keep]
+    r = _dash_js("dash_join_vertices", np.asarray(xs, dtype=float),
+                 np.asarray(ys, dtype=float), style, cmiss, arrays="numpy")
+    return (np.asarray(r["xi"], dtype=np.int64),
+            np.asarray(r["yi"], dtype=np.int64))
 
 
 def _dash_join_glyph(mapper, fig, options, line_kwargs, role="line",
@@ -78674,16 +78729,18 @@ def _dash_join_glyph(mapper, fig, options, line_kwargs, role="line",
             ys = _dash_float_values(data[ycol])
         except (TypeError, ValueError):
             xs = ys = None
-        # A line with no finite point draws nothing whatever its style:
-        # its rows are left as they are (a function that is missing
-        # everywhere keeps its points, every y missing).
-        _fin = (np.isfinite(xs) & np.isfinite(ys)) if xs is not None \
-            and len(xs) == len(ys) else None
-        if _fin is not None and bool(_fin.any()) and not (
+        # Points all finite, joined direct under cmissing(y): the page's
+        # rebuild is the rows as they are, and the line is left as built.
+        if xs is not None and len(xs) == len(ys) and not (
                 style in ("direct", "none") and cmiss == "y"
-                and bool(_fin.all())):
+                and bool(np.all(np.isfinite(xs) & np.isfinite(ys)))):
             xi, yi = _dash_join_vertices(xs, ys, style, cmiss)
             rowid = _ROW_ID_COLUMN in data
+            # The columns over the page's vertices: the twin of the page's
+            # dash_join_columns, held to it by test_connect_options.py
+            # (TestTheJoinGlyph::test_the_columns_are_the_page_s_rebuild).
+            # Through the engine a column holding nulls comes back one
+            # value at a time, over the build's time budget (ARCH-4 5a).
             new = {}
             for col, vals in data.items():
                 n0 = len(vals)
@@ -81960,13 +82017,16 @@ class DashRenderer:
             if why is None:
                 units = dict(getattr(self.mapper, "date_vars", None)
                              or {}) or None
-                cols = GlyphMapper._masked(source, view, *varnames, wexp,
-                                           units=units)
+                # One call into the page: the weight's state over the rows
+                # the joint drop keeps (dash_kept_rows).
+                cols = GlyphMapper._layer_read(source, view,
+                                               (*varnames, wexp), units)
                 state = GlyphMapper._layer_weight_values_state(
-                    cols[-1], wtype, ptype)
+                    cols[-1], wtype, ptype, cols=cols[:-1])
                 wvar, wrule = wexp, ("any" if state else "positive")
             else:
-                GlyphMapper._masked(source, view, *varnames)
+                # Read only, so a column that cannot be read is refused.
+                GlyphMapper._layer_read(source, view, varnames)
                 wvar = wrule = None
             rows = GlyphMapper._agg_member_ids(source, view)
         except (KeyError, TypeError, ValueError):
@@ -87659,7 +87719,7 @@ class ServerAppBuilder:
                          # axes 3-9 of dates (WP-31 C10e).
                          "_dash_extra_date_axes",
                          # weighted marker sizes (WP-31 C9).
-                         "_dash_weighted_sizes", "_dash_rescale_wsizes",
+                         "_dash_rescale_wsizes",
                          # colorvar()'s colour rule, clegend() and
                          # pcycle() (WP-31 C8b).
                          "_dash_colorrule_parse", "_dash_colour_intensity",

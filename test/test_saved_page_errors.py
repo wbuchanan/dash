@@ -490,8 +490,10 @@ class TestWeightedSizesTwin:
               "? 'nan' : v))));\n")
         out = run_js(js)
         for w, got in zip(self._CASES, out):
-            want = dr._dash_weighted_sizes(
-                [np.nan if v is None else v for v in w], 6.5, 10.0)
+            want = dr._dash_js(
+                "dash_weighted_sizes",
+                np.asarray([np.nan if v is None else v for v in w],
+                           dtype=float), 6.5, 10.0)
             for g, e in zip(got, want):
                 if np.isnan(e):
                     assert g == "nan"

@@ -507,6 +507,36 @@ class TestTheHelper:
         assert list(new[_RID]) == [7, None, None, 9]
         assert list(new["name"]) == ["a", None, None, "c"]
 
+    @pytest.mark.parametrize("style", ["direct", "stairstep", "stepstair"])
+    @pytest.mark.parametrize("cmiss", ["n", "y"])
+    def test_the_first_draw_is_the_page_s_rebuild(self, style, cmiss):
+        """_dash_fill_rebuild is held to its twin, the page's
+        dash_fill_columns (ARCH-4 5a): the copy it builds is what the
+        page's dash_fill_rebuild_kept rebuilds from it when a move keeps
+        every row."""
+        xs = [1.0, 2.0, 3.0, np.nan, 5.0, 6.0, 7.0]
+        lo = [1.0, np.nan, 3.0, 4.0, 5.0, 6.0, np.nan]
+        hi = [2.0, 3.0, 4.0, 5.0, np.nan, 7.0, 8.0]
+        ids = [10, 11, 12, 13, 14, 15, 16]
+        data = {"x": xs, "lo": lo, "hi": hi, _RID: ids,
+                "name": list("abcdefg")}
+        ok = (np.isfinite(xs) & np.isfinite(lo) & np.isfinite(hi))
+        xi, yi, col = dr._dash_fill_vertices(xs, ok, style, cmiss)
+        new = dr._dash_fill_rebuild(data, "x", ("lo", "hi"), "lo", xi, yi,
+                                    col)
+        spec = dr._dash_fill_join("x", ("lo", "hi"), "lo", style, cmiss, xs,
+                                  ok, ids)
+        od = {k: (np.asarray(v, dtype=float) if k in ("x", "lo", "hi")
+                  else list(v)) for k, v in new.items()}
+        page = dr._dash_js("dash_fill_rebuild_kept", od, spec, _RID,
+                           set(ids))
+        for k, v in new.items():
+            got = [None if (isinstance(a, float) and a != a) else a
+                   for a in list(v)]
+            want = [None if (isinstance(a, float) and a != a) else a
+                    for a in page[k]]
+            assert got == want, (k, got, want)
+
 
     def test_insert_breaks(self):
         """_dash_insert_breaks: a NaN point after the points at or below
@@ -555,7 +585,8 @@ class TestTheHelper:
     def test_gap_x(self):
         """GlyphMapper._cmiss_gap_x: the rows with an x and no y under
         cmissing(n) (fpfit's distinct rule drops an x some row has a y
-        at); empty under cmissing(y)."""
+        at); empty under cmissing(y).  The page's dash_lw_gap_x and
+        dash_fp_gap_x (ARCH-4 5a)."""
         from bokeh.models import ColumnDataSource
         src = ColumnDataSource({"x": [1.0, 2.0, 2.0, 3.0, np.nan],
                                 "y": [1.0, np.nan, 5.0, np.nan, np.nan]})

@@ -258,6 +258,68 @@ class TestTheVertices:
 
 class TestTheJoinGlyph:
 
+    def test_a_line_with_no_finite_point_is_the_page_s_rebuild(self):
+        """Behaviour change (ARCH-4 5a, 01dec2026): the first draw rebuilds
+        a line with no finite point as the page's dash_join_rebuild does
+        after a move -- emptied under cmissing(y), its rows kept under
+        cmissing(n) -- where the build left it as built; nothing is drawn
+        either way."""
+        from bokeh.plotting import figure
+        mapper = dr.GlyphMapper(dr.SchemeParser())
+        for cmiss, want in (("y", []), ("n", [1.0, 2.0, 3.0])):
+            src = dr.ColumnDataSource({"x": [1.0, 2.0, 3.0],
+                                       "y": [np.nan] * 3,
+                                       dr._ROW_ID_COLUMN: [0, 1, 2]})
+            dr._dash_join_glyph(mapper, figure(), {"cmissing": cmiss},
+                                dict(x="x", y="y", source=src), role="line")
+            assert list(src.data["x"]) == want, cmiss
+            assert src._dash_join["cmiss"] == cmiss
+
+    def test_the_columns_are_the_page_s_rebuild(self):
+        """Every column of a joined line is the page's dash_join_rebuild
+        over the same rows: the vertices are the page's dash_join_vertices,
+        and the build's column rebuild is held to dash_join_columns, its
+        twin (ARCH-4 5a); on a source with no row identity a float column
+        holds NaN where the page holds null."""
+        from bokeh.plotting import figure
+        mapper = dr.GlyphMapper(dr.SchemeParser())
+        rnd = random.Random(5)
+        bad = []
+        for _ in range(60):
+            n = rnd.randint(0, 9)
+            xs = [rnd.choice([np.nan, 1.0, 2.0, 3.0, 5.0]) for _ in range(n)]
+            ys = [rnd.choice([np.nan, 10.0, 20.0]) for _ in range(n)]
+            st = rnd.choice(["direct", "ascending", "stairstep", "stepstair",
+                             "none"])
+            cm = rnd.choice(["y", "n"])
+            rowid = rnd.random() < 0.5
+            data = {"x": xs, "y": ys, "name": ["r%d" % i for i in range(n)],
+                    "v": [float(i) for i in range(n)]}
+            if rowid:
+                data[dr._ROW_ID_COLUMN] = list(range(100, 100 + n))
+            src = dr.ColumnDataSource(dict(data))
+            dr._dash_join_glyph(mapper, figure(),
+                                {"connect": st, "cmissing": cm},
+                                dict(x="x", y="y", source=src), role="line")
+            want = dr._dash_js(
+                "dash_join_rebuild",
+                {k: (np.asarray(v, dtype=float) if k in ("x", "y", "v")
+                     else v) for k, v in data.items()},
+                {"x": "x", "y": "y", "style": st, "cmiss": cm},
+                dr._ROW_ID_COLUMN if rowid else None)
+            for k, w in want.items():
+                got = list(src.data[k])
+                if not rowid and k == "v":
+                    w = [np.nan if v is None else v for v in w]
+                same = len(got) == len(w) and all(
+                    (a is None and b is None) or (
+                        a is not None and b is not None and (
+                            a == b or (a != a and b != b)))
+                    for a, b in zip(got, w))
+                if not same:
+                    bad.append((xs, ys, st, cm, rowid, k, got, w))
+        assert not bad, bad[:2]
+
     def test_each_style(self):
         from bokeh.plotting import figure
         mapper = dr.GlyphMapper(dr.SchemeParser())

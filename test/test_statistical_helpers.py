@@ -468,6 +468,49 @@ class TestLayerWeights:
                                     "lfit", "x", "y")
         assert out[-2] is None and out[-1] is None
 
+    def test_a_value_that_is_not_finite_drops_its_row(self):
+        """The joint drop is the page's dash_kept_rows (5a, 01dec2026): a
+        row with a value that is not a finite number leaves the sample,
+        an infinity as a NaN does; _masked dropped only NaN.  The data
+        loader reads an infinity as missing, so no build met one."""
+        src = ColumnDataSource({"x": [1.0, np.inf, 3.0, 4.0],
+                                "y": [1.0, 2.0, -np.inf, np.nan]})
+        x, y = GM._masked(src, None, "x", "y")
+        assert list(x) == [1.0] and list(y) == [1.0]
+        # What the page is handed: every row, missing values kept.
+        xr, yr = GM._layer_read(src, None, ("x", "y"))
+        assert list(xr) == [1.0, np.inf, 3.0, 4.0]
+        assert list(yr[:3]) == [1.0, 2.0, -np.inf] and np.isnan(yr[3])
+        with pytest.raises((TypeError, ValueError)):
+            GM._masked(ColumnDataSource({"s": ["a", "b"]}), None, "s")
+
+    @pytest.mark.parametrize("layer,wtype,w", [
+        ("lfit", "aw", [1.0, 2.0, np.nan, 4.0, 0.0, -3.0]),
+        ("fpfit", "aw", [1.0, 2.0, 1.0, 4.0, -1.0, 3.0]),
+        ("qfit", "fw", [1.0, 2.5, 1.0, 4.0, 1.0, 3.0]),
+        ("lfit", "fw", [2.0, 2.0, 1.0, 4.0, 0.0, 3.0]),
+    ], ids=["drop", "negative", "nonint", "zero"])
+    def test_the_rows_are_the_page_s_fit_rows(self, layer, wtype, w):
+        """The build's kept rows and weights are the page's dash_fit_rows
+        over the same columns: one rule (ARCH-4 5a)."""
+        src = self._src()
+        src.data["w"] = w
+        dr._dash_reset_notes()
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            x, y, kw, wt = GM._layer_weights(
+                src, None, {"weight": wtype, "wexp": "w"}, layer, "x", "y")
+        ac = {"xvar": "x", "yvar": "y", "wvar": "w", "wtype": wtype,
+              "wneg": ("drop" if layer in dr._DASH_WEIGHT_NEG_EXCLUDED
+                       else "empty")}
+        page = dr._dash_js("dash_fit_rows", ac,
+                           {k: np.asarray(v, dtype=float)
+                            for k, v in src.data.items()},
+                           dr.DASH_JS_IDENTITY)
+        assert wt == wtype
+        assert [list(x), list(y), list(kw)] == [page["x"], page["y"],
+                                                page["w"]]
+
 
 # ======================================================================
 # GlyphMapper._stata_lowess
