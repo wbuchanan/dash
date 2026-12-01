@@ -465,6 +465,20 @@ class TestTheEngineInAProcess:
         dr._dash_js("dash_fmt_kind", "%9.0g")
         assert dr._dash_js_engine()["ctx"] is a
 
+    def test_a_call_too_large_for_the_engine_is_a_dash_error(self):
+        # BUGS.md "A page rule too large for the engine ended the whole
+        # process": the call stops at the engine's limit with a dash error
+        # and the next call has a new engine
+        old = dr._dash_js_engine()["ctx"]
+        old.set_hard_memory_limit(64 * 2 ** 20)
+        with pytest.raises(dr.DashJsError, match="more memory than the "
+                                                 "engine allows"):
+            dr._dash_js("dash_dot_positions", 0.0, 1.0,
+                        np.zeros(3_000_000), True, 75.0, None)
+        assert dr._DASH_JS["ctx"] is None
+        assert dr._dash_js("dash_fmt_kind", "%9.0g") == "g"
+        assert dr._DASH_JS["ctx"] is not old
+
     def test_close_then_a_call_makes_a_new_one(self):
         old = dr._dash_js_engine()["ctx"]
         dr._dash_js_close()

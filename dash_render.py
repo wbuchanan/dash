@@ -626,6 +626,14 @@ _DASH_JS = {"ctx": None, "call": None, "pid": None, "exc": None, "memo": {}}
 _DASH_JS_LOCK = threading.RLock()
 #: Calls _dash_js_memo remembers before it starts afresh.
 _DASH_JS_MEMO_MAX = 4096
+#: The engine's heap ceiling (V8's old space, MB) and the limit at which a
+#: call is stopped with an error dash reports (bytes).  V8's own ceiling,
+#: about 1.5 GB by default, ends the whole process when a page function
+#: outgrows it (measured 01dec2026: dot's rows over 7.5 million values);
+#: the stop comes first, so a call too large for the engine fails as a
+#: dash error, never as a crash.
+_DASH_JS_HEAP_MB = 4096
+_DASH_JS_HARD_LIMIT = 3584 * 2 ** 20
 
 
 def _dash_js_library_text():
@@ -684,11 +692,21 @@ def _dash_js_start(st, atexit):
         # not to reach a build's notes.
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", DeprecationWarning)
-            from py_mini_racer import JSEvalException, MiniRacer
+            from py_mini_racer import (JSEvalException, MiniRacer,
+                                       init_mini_racer)
     except Exception as e:
         _dash_dep_fail("mini-racer", e)
+    try:
+        # V8's flags are read once, before its first isolate: when another
+        # caller started V8 first, its flags stand.
+        init_mini_racer(flags=("--single-threaded", "--max-old-space-size=%d"
+                               % _DASH_JS_HEAP_MB),
+                        ignore_duplicate_init=True)
+    except Exception:  # noqa: BLE001 -- V8 already started: its flags stand
+        pass
     lib = _dash_js_library_text()
     ctx = MiniRacer()
+    ctx.set_hard_memory_limit(_DASH_JS_HARD_LIMIT)
     try:
         ctx.eval("const LIB = {};\n" + lib + "\n" + _DASH_JS_GLUE)
     except Exception:
@@ -880,6 +898,14 @@ def _dash_js_run(entry, name, args, rows=None, refs=None):
         with _DASH_JS_LOCK:
             out = st["call"](line)
     except st["exc"] as e:
+        if type(e).__name__ == "JSOOMException":
+            # the engine stopped the call at its memory limit: a new one
+            # for the next call, and a message that says why
+            _dash_js_close()
+            raise DashJsError(
+                "dash: the page's %s needed more memory than the engine "
+                "allows (%d MB): the data are too large for it"
+                % (name, _DASH_JS_HARD_LIMIT // 2 ** 20)) from None
         msg = " ".join(str(e).split())[:500]
         raise DashJsError("dash: the page's %s failed in the engine: %s"
                           % (name, msg)) from None
@@ -87620,6 +87646,8 @@ class ServerAppBuilder:
         out += ["_DASH_JS = %r" % ({k: ({} if k == "memo" else None)
                                     for k in _DASH_JS},),
                 "_DASH_JS_MEMO_MAX = %d" % _DASH_JS_MEMO_MAX,
+                "_DASH_JS_HEAP_MB = %d" % _DASH_JS_HEAP_MB,
+                "_DASH_JS_HARD_LIMIT = %d" % _DASH_JS_HARD_LIMIT,
                 "_DASH_JS_STATA_RUNS = %d" % _DASH_JS_STATA_RUNS,
                 "_DASH_JS_GLUE = %r" % (_DASH_JS_GLUE,),
                 "_DASH_JS_LIBRARY_Z = %r" % (_dash_js_library_z(),), "", "",
