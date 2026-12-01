@@ -551,6 +551,41 @@ class TestTheHelpers:
         assert (rng.start > rng.end) is reverse
         assert _approx(dr._dash_range_hull(rng, kind), (lo, hi), rel=1e-9)
 
+    @pytest.mark.parametrize("year", [1500, 2000, 2400])
+    @pytest.mark.parametrize("kind,months,days", [
+        ("tw", 0, 7), ("tm", 1, 0), ("tq", 3, 0), ("th", 6, 0),
+        ("ty", 12, 0)])
+    def test_a_one_value_period_hull_is_widened_by_one_period(
+            self, year, kind, months, days):
+        # ARCH-4 option B: the ends are the page's dash_axis_pad, which
+        # widens a one-value hull on a %tw-%ty axis by one whole period in
+        # every year (dash_axis_shift).  Flipped: one day each side outside
+        # pandas' years 1677-2262 (the build's pandas DateOffset raised
+        # there) was wrong because the rule is one period and the page
+        # after a move widened such an axis by one period.
+        import datetime as _dt
+        ep = _dt.datetime(1970, 1, 1)
+
+        def ms(d):
+            return (d - ep) / _dt.timedelta(milliseconds=1)
+
+        at = _dt.datetime(year, 3, 31, 6)
+        if days:
+            want = (ms(at) - days * _DAY, ms(at) + days * _DAY)
+        else:
+            def shift(k):
+                m = at.month - 1 + k
+                y, mo = at.year + m // 12, m % 12 + 1
+                last = ((_dt.date(y + mo // 12, mo % 12 + 1, 1)
+                         - _dt.date(y, mo, 1)).days)
+                return ms(at.replace(year=y, month=mo,
+                                     day=min(at.day, last)))
+            want = (shift(-months), shift(months))
+        rng = dr._dash_padded_range(ms(at), ms(at), kind, margin=(0.0, 0.0))
+        assert (rng.start, rng.end) == want
+        assert [rng.start, rng.end] == dr._dash_js(
+            "dash_axis_pad", ms(at), ms(at), kind, False, [0.0, 0.0])
+
     def test_range_reversed(self):
         from bokeh.models import DataRange1d, Range1d
         assert dr._dash_range_reversed(Range1d(start=5, end=1)) is True

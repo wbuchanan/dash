@@ -58919,53 +58919,21 @@ def _dash_padded_range(lo, hi, kind=None, reverse=False, margin=None):
     old rule, kept for a hand-built range.  A degenerate hull (``lo ==
     hi``) is first widened by one unit: a decade on a log axis, one day on
     a ``%td``/``%tc``/``%tC`` axis, one period on a ``%tw``/``%tm``/
-    ``%tq``/``%th``/``%ty`` axis (the axis is epoch milliseconds), else 1.
-    With *reverse* the high end comes first (``start > end``): a Range1d
-    has no ``flipped``.  The result's ``reset_start``/``reset_end`` are its
-    ends, so Reset returns to them, and it carries ``_dash_margin_f`` (f,
-    or None for the old rule), which :func:`_dash_range_hull` inverts.
+    ``%tq``/``%th``/``%ty`` axis (the axis is epoch milliseconds; whole
+    periods in every year the page's dates hold), else 1.  With *reverse*
+    the high end comes first (``start > end``): a Range1d has no
+    ``flipped``.  The ends are the page's own ``dash_axis_pad`` (ARCH-4
+    option B).  The result's ``reset_start``/``reset_end`` are its ends,
+    so Reset returns to them, and it carries ``_dash_margin_f`` (f, or
+    None for the old rule), which :func:`_dash_range_hull` inverts.
     """
     from bokeh.models import Range1d
-    lo, hi = float(lo), float(hi)
-    if lo > hi:
-        lo, hi = hi, lo
-    f = _dash_margin_pair(margin)
-    if f is None:
-        fs = fe = 0.05
-    else:
-        whole = 1.0 - f[0] - f[1]
-        fs, fe = f[0] / whole, f[1] / whole
-    # The start side is the left (bottom) one: on a reversed axis it pads
-    # the high end (D-47a).
-    plo, phi = (fe, fs) if reverse else (fs, fe)
-    if kind == "log":
-        a, b = math.log10(lo), math.log10(hi)
-        if a == b:
-            a, b = a - 1.0, b + 1.0
-        s, e = 10 ** (a - plo * (b - a)), 10 ** (b + phi * (b - a))
-    else:
-        if lo == hi:
-            step = {"tw": {"weeks": 1}, "tm": {"months": 1},
-                    "tq": {"months": 3}, "th": {"months": 6},
-                    "ty": {"years": 1}}.get(kind)
-            widened = None
-            if step is not None:
-                try:
-                    t = pd.Timestamp(lo, unit="ms")
-                    off = pd.DateOffset(**step)
-                    widened = (float((t - off).value) / 1e6,
-                               float((t + off).value) / 1e6)
-                except (ValueError, OverflowError, TypeError):
-                    widened = None
-            if widened is None:
-                one = (86_400_000.0 if kind and not str(kind).startswith(
-                    "su:") else 1.0)
-                widened = (lo - one, hi + one)
-            lo, hi = widened
-        s, e = lo - plo * (hi - lo), hi + phi * (hi - lo)
-    if reverse:
-        s, e = e, s
+    s, e = _dash_js("dash_axis_pad", float(lo), float(hi),
+                    kind if isinstance(kind, str) else None, bool(reverse),
+                    list(margin) if isinstance(margin, (list, tuple))
+                    else margin)
     rng = Range1d(start=s, end=e, reset_start=s, reset_end=e)
+    f = _dash_margin_pair(margin)
     rng._dash_margin_f = (None if f is None else f[0] if f[0] == f[1]
                           and not isinstance(margin, (list, tuple)) else f)
     return rng
