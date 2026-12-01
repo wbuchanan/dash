@@ -185,7 +185,7 @@ PAIRS = {
         "tests": ["test_line_width_units.py", "test_named_styles.py", "test_unlabelled_variables.py"]},
     "dash_count_ticks": {"py": "_dash_count_ticks", "route": "engine", "how": "same",
         "keeps": "the Python asks Stata for its own ticks while it builds the page; the page has the natscale model alone"},
-    "dash_cross_medians": {"py": "GlyphMapper._cross_medians", "how": "hand", "kind": "vectors",
+    "dash_cross_medians": {"py": "GlyphMapper._cross_medians", "route": "engine", "how": "hand", "kind": "vectors",
         "tests": ["test_js_fit_refit.py"]},
     "dash_cvar_bin_rows": {"py": "_dash_cvar_bin_rows", "how": "hand", "kind": "models",
         "tests": []},

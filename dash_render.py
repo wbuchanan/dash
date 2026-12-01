@@ -30815,63 +30815,26 @@ class GlyphMapper:
     def _cross_medians(x: "np.ndarray", y: "np.ndarray", n_bands: int,
                        span: "tuple | None" = None
                        ) -> "tuple[np.ndarray, np.ndarray]":
-        """The cross medians of *n_bands* equal-width x bands.
-
-        What ``mband`` plots and what ``mspline`` splines through
-        (_gs_default_bands.ado, serset create_xmedians): the observed x
-        range cut into *n_bands* bands of equal WIDTH -- not equal count --
-        the last one closed on the right, and for every NON-EMPTY band the
-        median x and the median y of the observations inside it.  With
-        unevenly spread x the band's midpoint can sit where there is no
-        data at all, which is why the median x is plotted.  Reproduces the
-        plotted sersets of bands(5)/bands(20) on four datasets point for
-        point (fixture mband) and every mspline knot set (mspline_knots).
-
-        Returns:
-            ``(kx, ky)``, one entry per non-empty band; empty when there is
-            no observation.  An x that does not vary -- one observation, or
-            every x equal -- is one band, its cross median the one point
-            (x, median y): twoway mspline and mband plot that serset, in
-            silence (measured 24sep2026: y = 2 at x = 1 gives (2, 1); y =
-            2 4 6 at x = 5 gives (4, 5)).  dash returned no knot, drew
-            nothing and said so.
-
-            *span* is ``(min, max)`` of the x range the bands cut, when it
-            is not the complete rows' own: twoway cuts the range of every
-            observation that has an x, a row with y missing included
-            (WP-31 C6b, :meth:`_mband_sample`).
-        """
-        x = np.asarray(x, dtype=float)
-        y = np.asarray(y, dtype=float)
-        if len(x) == 0:
-            return np.array([]), np.array([])
-        if span is None:
-            x_min, x_max = float(x.min()), float(x.max())
-        else:
-            x_min, x_max = float(span[0]), float(span[1])
-        if x_max == x_min:
-            return np.array([x_min]), np.array([float(np.median(y))])
-        n_bands = max(1, int(n_bands))
-        # The band of an observation is floor((x - min) * B / range), the
-        # top band closed on the right -- an observation ON an edge belongs
-        # to the band above it.  Comparing against np.linspace's edges put
-        # it below whenever the edge was not exactly representable: on
-        # x = 0, .1, ..., 1 with bands(10) the edge at .3 is
-        # 0.30000000000000004, and dash drew 8 knots where Stata draws 10;
-        # on 200 values rounded to hundredths, bands(20) moved 6 of the 20
-        # knots (the WP-18 review; test_statistical_helpers.py
-        # TestCrossMediansAgainstStata).  This rule reproduces those and
-        # every fixture mband record.
-        band = np.floor((x - x_min) * n_bands / (x_max - x_min))
-        band = np.minimum(band, n_bands - 1).astype(np.int64)
-        kx: "list[float]" = []
-        ky: "list[float]" = []
-        for i in range(n_bands):
-            in_band = band == i
-            if in_band.any():
-                kx.append(float(np.median(x[in_band])))
-                ky.append(float(np.median(y[in_band])))
-        return np.asarray(kx), np.asarray(ky)
+        """The cross medians of *n_bands* equal-width x bands: the page's
+        ``dash_cross_medians``.  What ``mband`` plots and ``mspline``
+        splines through (_gs_default_bands.ado, serset create_xmedians):
+        the observed x range cut into bands of equal WIDTH, an observation
+        on an edge in the band above, the last band closed on the right,
+        and for every non-empty band the median x and the median y of the
+        observations inside it (fixtures mband and mspline_knots, point for
+        point).  An x that does not vary is one band, its cross median the
+        one point (x, median y), as twoway plots it (measured 24sep2026).
+        *span* is ``(min, max)`` of the range the bands cut when it is not
+        the complete rows' own: twoway cuts the range of every observation
+        with an x (WP-31 C6b, :meth:`_mband_sample`).  ``(kx, ky)``, float
+        arrays, one entry per non-empty band; empty with no observation."""
+        lo, hi = ((None, None) if span is None
+                  else (float(span[0]), float(span[1])))
+        r = _dash_js("dash_cross_medians", np.asarray(x, dtype=float),
+                     np.asarray(y, dtype=float), n_bands, lo, hi,
+                     arrays="numpy")
+        return (np.asarray(r["kx"], dtype=float),
+                np.asarray(r["ky"], dtype=float))
 
     def map_mband(
         self,
