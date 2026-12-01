@@ -1119,11 +1119,6 @@ FUNCTIONS = {
  '_natural_cubic_spline': 'test/test_statistical_helpers.py::TestNaturalCubicSpline::test_collinear_knots_give_the_line',
  # WP-31 S23 (B4a): twoway contour's surface
  '_dash_contour_points': 'test/test_contour_interp.py::TestTheGridRule::test_duplicates_keep_the_smallest_z',
- '_dash_tps_kernel': 'test/test_contour_interp.py::TestTps::test_the_kernel_is_r2_log_r',
- '_dash_tps_fit': 'test/test_contour_interp.py::TestTps::test_exact_at_the_data',
- '_dash_tps_eval': 'test/test_contour_interp.py::TestTps::test_exact_at_the_data',
- '_dash_shepard': 'test/test_contour_interp.py::TestShepard::test_exact_at_the_data',
- '_dash_contour_grid': 'test/test_contour_interp.py::TestTheGridRule::test_axes_are_the_distinct_values',
  '_dash_contour_fallback_grid': 'test/test_contour_interp.py::TestTheCap::test_above_the_cap_is_a_100_grid',
  '_dash_contour_interp': 'test/test_contour_interp.py::TestDegenerate::test_unknown_interp',
  '_dash_contour_surface': 'test/test_contour_interp.py::TestAgainstTheFixture::test_node_levels_match_twoways_nodes',

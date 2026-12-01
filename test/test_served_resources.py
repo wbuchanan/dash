@@ -574,7 +574,12 @@ _SAVED_DIGEST = (
     # returns the ndots it used); script text only: the _FILTER_JS and
     # _DASH_AXIS_FINISH_JS of fbae9031 spliced into the new tree, the engine
     # started on the new script, give f38c212; the same under both Pythons.
-    "5fcd4a7f6b393c7bc5975ab9a27f2b7321af86b7bb2e83cf7fbf5732549c01d2")
+    # old -> new: 5fcd4a7 -> ce54530: ARCH-4 option B batch 2 (the contour
+    # surface's grid values moved into dash_contour_values, the same loops);
+    # script text only: the _FILTER_JS of 5eb64ceb spliced into the new
+    # tree, the engine started on the new script, gives 5fcd4a7; the same
+    # under both Pythons.
+    "ce545303de249c2433245e309b734d603768d34d70622f712ed28c13801cbe10")
 
 
 # ===========================================================================

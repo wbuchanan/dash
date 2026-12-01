@@ -34516,98 +34516,6 @@ def _dash_contour_points(x, y, z):
             np.asarray(r["z"], dtype=float))
 
 
-def _dash_tps_kernel(d2):
-    """Stata's thin-plate kernel r^2 log r, from squared distances *d2*.
-
-    Measured: twoway's spline is the thin-plate one, zero at r = 0; the
-    kernel r gives other values off the data (0.57 at a node of the
-    fixture's five-point case).
-    """
-    d2 = np.asarray(d2, dtype=float)
-    pos = d2 > 0
-    return np.where(pos, 0.5 * d2 * np.log(np.where(pos, d2, 1.0)), 0.0)
-
-
-def _dash_tps_fit(x, y, z):
-    """Weights of Stata's thin-plate spline through (x, y, z).
-
-    Kernel r^2 log r with the trend 1 + x + y: the (n+3)-square system
-    ``[[K, P], [P', 0]] [w; a] = [z; 0]``, solved as twoway solves it --
-    rank-revealing, a direction whose singular value is below 1e-13 of
-    the largest left out (minimum norm).  Measured on auto (mpg on weight
-    and length, condition 2.5e17): twoway's nodes match this solve and
-    Mata's qrsolve()/svsolve() to 1e-7, and differ from an LU solve
-    (lusolve(), numpy.linalg.solve) by 0.08.  On a well-conditioned
-    system the two are the same.
-
-    Returns:
-        ``(w, note)``: the n + 3 weights (the trend's three last) and
-        ``""``, or ``"singular"`` when a direction was left out
-        (collinear points; twoway still draws the surface).
-    """
-    x, y, z = (np.asarray(a, dtype=float).ravel() for a in (x, y, z))
-    n = x.size
-    K = _dash_tps_kernel((x[:, None] - x[None, :]) ** 2
-                         + (y[:, None] - y[None, :]) ** 2)
-    P = np.column_stack([np.ones(n), x, y])
-    A = np.zeros((n + 3, n + 3))
-    A[:n, :n] = K
-    A[:n, n:] = P
-    A[n:, :n] = P.T
-    rhs = np.concatenate([z, np.zeros(3)])
-    w, _res, rank, _sv = np.linalg.lstsq(A, rhs, rcond=1e-13)
-    return w, ("" if rank == n + 3 else "singular")
-
-
-def _dash_tps_eval(w, x, y, gx, gy):
-    """The spline of weights *w* on the points (x, y), at (gx, gy).
-
-    Evaluated in 4096-node chunks (memory chunk x n).  *gx*, *gy* may be
-    of any shape; the result is flat.
-    """
-    x, y = np.asarray(x, dtype=float).ravel(), np.asarray(y, dtype=float).ravel()
-    w = np.asarray(w, dtype=float)
-    n = x.size
-    gx = np.asarray(gx, dtype=float).ravel()
-    gy = np.asarray(gy, dtype=float).ravel()
-    out = np.empty(gx.size)
-    for s in range(0, gx.size, 4096):
-        cx, cy = gx[s:s + 4096], gy[s:s + 4096]
-        K = _dash_tps_kernel((cx[:, None] - x[None, :]) ** 2
-                             + (cy[:, None] - y[None, :]) ** 2)
-        out[s:s + 4096] = K @ w[:n] + w[n] + w[n + 1] * cx + w[n + 2] * cy
-    return out
-
-
-def _dash_shepard(x, y, z, gx, gy):
-    """Stata's Shepard interpolation at (gx, gy): the 1/d^2-weighted mean.
-
-    Every point weighs in; a node on a data point takes that point's z.
-    Chunked as _dash_tps_eval; the result is flat.
-    """
-    x, y, z = (np.asarray(a, dtype=float).ravel() for a in (x, y, z))
-    gx = np.asarray(gx, dtype=float).ravel()
-    gy = np.asarray(gy, dtype=float).ravel()
-    out = np.empty(gx.size)
-    for s in range(0, gx.size, 4096):
-        d2 = ((gx[s:s + 4096, None] - x[None, :]) ** 2
-              + (gy[s:s + 4096, None] - y[None, :]) ** 2)
-        hit = d2 == 0
-        wgt = np.where(hit, 0.0, 1.0 / np.where(hit, 1.0, d2))
-        anyhit = hit.any(axis=1)
-        tot = wgt.sum(axis=1)
-        val = (wgt @ z) / np.where(anyhit, 1.0, tot)
-        val[anyhit] = z[hit.argmax(axis=1)[anyhit]]
-        out[s:s + 4096] = val
-    return out
-
-
-def _dash_contour_grid(x, y):
-    """twoway's grid: the sorted distinct x and the sorted distinct y."""
-    return (np.unique(np.asarray(x, dtype=float)),
-            np.unique(np.asarray(y, dtype=float)))
-
-
 def _dash_contour_fallback_grid(x, y, n=_DASH_CONTOUR_FALLBACK_N):
     """A bounded *n* x *n* grid over the data's range (decision D4), for a
     layer over _DASH_CONTOUR_EXACT_MAX distinct points."""
@@ -34635,59 +34543,47 @@ def _dash_contour_interp(word):
 
 def _dash_contour_surface(x, y, z, interp="thinplatespline",
                           exact_max=_DASH_CONTOUR_EXACT_MAX):
-    """The surface twoway contour draws from (x, y, z).
+    """The surface twoway contour draws from (x, y, z): the page's
+    ``dash_contour_surface`` -- rows with a missing x, y or z left out, a
+    repeated (y, x) keeping its smallest z; twoway's grid, the sorted
+    distinct x and y; Shepard's mean, the thin-plate spline (solved as
+    twoway solves it, rank-revealing: auto's mpg on weight and length,
+    condition 2.5e17, matches twoway's nodes to 1e-7) or nothing; observed
+    nodes keep their own z.  Python keeps the cap: above *exact_max*
+    distinct points a seeded subsample of that many is fitted and
+    evaluated on the bounded fallback grid (``_dash_contour_fallback_grid``)
+    by the page's ``dash_contour_values``.
 
-    Args:
-        x, y, z: The data; rows with a missing x, y or z are left out and
-            a repeated (y, x) keeps its smallest z.
-        interp: The interp() word, read as _dash_contour_interp reads it.
-        exact_max: The most distinct points fitted exactly on twoway's
-            grid; above it a seeded subsample of *exact_max* points is
-            fitted and evaluated on the bounded fallback grid.
-
-    Returns:
-        A dict: ``gx`` (nx,), ``gy`` (ny,), ``gz`` (ny, nx) with NaN where
-        nothing is drawn, ``n_unique``, ``capped``, ``interp`` (the
-        canonical word), ``zmin``/``zmax`` over the observed z and
-        ``note`` -- ``""``, ``"singular"`` (collinear points, least
-        squares) or ``"degenerate"`` (fewer than three points: twoway
-        draws nothing).  Observed nodes keep their own z.
-    """
+    Returns a dict: ``gx`` (nx,), ``gy`` (ny,), ``gz`` (ny, nx) with NaN
+    where nothing is drawn, ``n_unique``, ``capped``, ``interp`` (the
+    canonical word), ``zmin``/``zmax`` over the observed z and ``note`` --
+    ``""``, ``"singular"`` (collinear points, least squares) or
+    ``"degenerate"`` (fewer than three points: twoway draws nothing)."""
     interp = _dash_contour_interp(interp)
     px, py, pz = _dash_contour_points(x, y, z)
     n = int(px.size)
-    out = {"n_unique": n, "capped": False, "interp": interp, "note": "",
-           "zmin": float(pz.min()) if n else float("nan"),
+    out = {"n_unique": n, "capped": n > exact_max, "interp": interp,
+           "note": "", "zmin": float(pz.min()) if n else float("nan"),
            "zmax": float(pz.max()) if n else float("nan")}
-    if n < 3:
-        gx, gy = _dash_contour_grid(px, py)
-        out.update(gx=gx, gy=gy, gz=np.full((gy.size, gx.size), np.nan),
-                   note="degenerate")
-        return out
     if n > exact_max:
         rng = np.random.default_rng(20261010)
         pick = np.sort(rng.choice(n, int(exact_max), replace=False))
-        fx, fy, fz = px[pick], py[pick], pz[pick]
         gx, gy = _dash_contour_fallback_grid(px, py)
-        out["capped"] = True
+        r = _dash_js("dash_contour_values", px[pick], py[pick], pz[pick], gx,
+                     gy, interp, arrays="numpy")
     else:
-        fx, fy, fz = px, py, pz
-        gx, gy = _dash_contour_grid(px, py)
-    GX, GY = np.meshgrid(gx, gy)                 # shape (ny, nx)
-    if interp == "none":
-        gz = np.full(GX.shape, np.nan)
-    elif interp == "shepard":
-        gz = _dash_shepard(fx, fy, fz, GX, GY).reshape(GX.shape)
-    else:
-        w, note = _dash_tps_fit(fx, fy, fz)
-        out["note"] = note
-        gz = _dash_tps_eval(w, fx, fy, GX, GY).reshape(GX.shape)
-    if not out["capped"]:
-        # Observed nodes keep their own z: exact under every method, and
-        # the only values interp(none) draws.  The fallback grid's nodes
-        # are not the data's.
-        gz[np.searchsorted(gy, py), np.searchsorted(gx, px)] = pz
-    out.update(gx=gx, gy=gy, gz=gz)
+        r = _dash_js("dash_contour_surface", np.asarray(x, dtype=float),
+                     np.asarray(y, dtype=float), np.asarray(z, dtype=float),
+                     interp, int(exact_max), arrays="numpy")
+        if r is not None:
+            gx, gy = r["gx"], r["gy"]
+    if r is None:
+        raise DashJsError("dash: the thin-plate spline's solve failed")
+    gx = np.asarray(gx, dtype=float)
+    gy = np.asarray(gy, dtype=float)
+    out["note"] = r["note"]
+    out.update(gx=gx, gy=gy,
+               gz=np.asarray(r["gz"], dtype=float).reshape(gy.size, gx.size))
     return out
 
 
@@ -40521,6 +40417,39 @@ function dash_shepard(x, y, z, gx, gy) {
 function dash_contour_grid(v) {
     return Array.from(new Set(v)).sort((a, b) => a - b);
 }
+// The surface's values on the grid (gx, gy) from the points (px, py, pz):
+// Shepard's 1/d^2-weighted mean, the thin-plate spline (with its note), or
+// nothing (interp none); row-major, gz[iy*nx + ix], NaN where nothing is
+// drawn.  null when the spline's solve fails.  dash_contour_surface's own;
+// the build calls it on its capped sample and fallback grid (ARCH-4
+// option B).
+function dash_contour_values(px, py, pz, gx, gy, interp) {
+    const n = px.length, nx = gx.length, ny = gy.length;
+    const gz = new Float64Array(nx * ny).fill(NaN);
+    let note = "";
+    if (interp === "shepard") {
+        for (let iy = 0; iy < ny; iy++) for (let ix = 0; ix < nx; ix++) {
+            gz[iy * nx + ix] = dash_shepard(px, py, pz, gx[ix], gy[iy]);
+        }
+    } else if (interp !== "none") {
+        const fit = dash_tps_fit(px, py, pz);
+        if (fit === null) return null;
+        note = fit.note;
+        // dash_tps_eval at every node, inlined over typed arrays (the
+        // same sums in the same order): up to 10^9 kernel terms.
+        const w = Float64Array.from(fit.w), X = Float64Array.from(px), Y = Float64Array.from(py);
+        for (let iy = 0; iy < ny; iy++) for (let ix = 0; ix < nx; ix++) {
+            const u = gx[ix], v = gy[iy];
+            let s = w[n] + w[n + 1] * u + w[n + 2] * v;
+            for (let i = 0; i < n; i++) {
+                const dx = u - X[i], dy = v - Y[i], d2 = dx * dx + dy * dy;
+                if (d2 > 0) s += w[i] * (0.5 * d2 * Math.log(d2));
+            }
+            gz[iy * nx + ix] = s;
+        }
+    }
+    return {gz: gz, note: note};
+}
 // The surface twoway contour draws from (x, y, z) with interp() read as
 // _dash_contour_interp reads it (ac.interp is already the full word):
 // {gx, gy, gz (row-major, gz[iy*nx + ix], NaN where nothing is drawn),
@@ -40532,33 +40461,16 @@ function dash_contour_surface(x, y, z, interp, cap) {
     if (n > cap) return null;
     const gx = dash_contour_grid(p.x), gy = dash_contour_grid(p.y);
     const nx = gx.length, ny = gy.length;
-    const gz = new Float64Array(nx * ny).fill(NaN);
-    const S = {gx: gx, gy: gy, gz: gz, nx: nx, ny: ny, n: n, note: ""};
-    if (n < 3) { S.note = "degenerate"; return S; }
-    if (interp === "shepard") {
-        for (let iy = 0; iy < ny; iy++) for (let ix = 0; ix < nx; ix++) {
-            gz[iy * nx + ix] = dash_shepard(p.x, p.y, p.z, gx[ix], gy[iy]);
-        }
-    } else if (interp !== "none") {
-        const fit = dash_tps_fit(p.x, p.y, p.z);
-        if (fit === null) return null;
-        S.note = fit.note;
-        // dash_tps_eval at every node, inlined over typed arrays (the
-        // same sums in the same order): up to 10^9 kernel terms.
-        const w = Float64Array.from(fit.w), X = Float64Array.from(p.x), Y = Float64Array.from(p.y);
-        for (let iy = 0; iy < ny; iy++) for (let ix = 0; ix < nx; ix++) {
-            const u = gx[ix], v = gy[iy];
-            let s = w[n] + w[n + 1] * u + w[n + 2] * v;
-            for (let i = 0; i < n; i++) {
-                const dx = u - X[i], dy = v - Y[i], d2 = dx * dx + dy * dy;
-                if (d2 > 0) s += w[i] * (0.5 * d2 * Math.log(d2));
-            }
-            gz[iy * nx + ix] = s;
-        }
+    if (n < 3) {
+        return {gx: gx, gy: gy, gz: new Float64Array(nx * ny).fill(NaN),
+                nx: nx, ny: ny, n: n, note: "degenerate"};
     }
+    const vals = dash_contour_values(p.x, p.y, p.z, gx, gy, interp);
+    if (vals === null) return null;
+    const gz = vals.gz;
     const xi = new Map(gx.map((v, i) => [v, i])), yi = new Map(gy.map((v, i) => [v, i]));
     for (let i = 0; i < n; i++) gz[yi.get(p.y[i]) * nx + xi.get(p.x[i])] = p.z[i];
-    return S;
+    return {gx: gx, gy: gy, gz: gz, nx: nx, ny: ny, n: n, note: vals.note};
 }
 // The segments of the region z >= c, each [x0, y0, x1, y1] with the
 // region on its left.  A cell with four finite corners is a quad; one
@@ -88712,8 +88624,7 @@ class ServerAppBuilder:
                     # WP-31 B4a: twoway contour's surface (grid, duplicate
                     # rule, thin-plate spline, Shepard, the cap); S26's
                     # mappers call it in both renderers.
-                    _dash_contour_points, _dash_tps_kernel, _dash_tps_fit,
-                    _dash_tps_eval, _dash_shepard, _dash_contour_grid,
+                    _dash_contour_points,
                     _dash_contour_fallback_grid, _dash_contour_interp,
                     _dash_contour_surface,
                     # WP-31 B4b: the cuts, colours, lines and key ends

@@ -44,6 +44,40 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
 import js_runner  # noqa: E402
+
+
+# The contour rules are the page's (ARCH-4 option B): the Python names
+# below stand in for the deleted Python copies, calling the page's own
+# functions through the engine.
+def _tps_fit(x, y, z):
+    f = dr._dash_js("dash_tps_fit", *(np.asarray(a, dtype=float).ravel()
+                                      for a in (x, y, z)))
+    return np.asarray(f["w"], dtype=float), f["note"]
+
+
+def _tps_eval(w, x, y, gx, gy):
+    x, y = (np.asarray(a, dtype=float).ravel() for a in (x, y))
+    return np.array([dr._dash_js("dash_tps_eval", np.asarray(w, dtype=float),
+                                 x, y, float(a), float(b))
+                     for a, b in zip(np.ravel(gx), np.ravel(gy))])
+
+
+def _tps_kernel(d2):
+    return np.array([dr._dash_js("dash_tps_kernel", float(v))
+                     for v in np.ravel(d2)]).reshape(np.shape(d2))
+
+
+def _shepard(x, y, z, gx, gy):
+    x, y, z = (np.asarray(a, dtype=float).ravel() for a in (x, y, z))
+    return np.array([dr._dash_js("dash_shepard", x, y, z, float(a), float(b))
+                     for a, b in zip(np.ravel(gx), np.ravel(gy))])
+
+
+def _contour_grid(x, y):
+    return (np.asarray(dr._dash_js("dash_contour_grid",
+                                   np.asarray(x, dtype=float)), dtype=float),
+            np.asarray(dr._dash_js("dash_contour_grid",
+                                   np.asarray(y, dtype=float)), dtype=float))
 from js_runner import requires_node, run_js  # noqa: E402
 import test_horizontal_moves as hm  # noqa: E402
 import test_mode_parity as tp  # noqa: E402
@@ -189,7 +223,7 @@ class TestTwins:
         p = _js("out(dash_contour_points(%s, %s, %s));" % (_f(x), _f(y), _f(z)))
         assert (p["x"], p["y"], p["z"]) == (px.tolist(), py.tolist(),
                                             pz.tolist())
-        gx, gy = dr._dash_contour_grid(x, y)
+        gx, gy = _contour_grid(x, y)
         g = _js("out([dash_contour_grid(%s), dash_contour_grid(%s)]);"
                 % (_f(x), _f(y)))
         assert g == [gx.tolist(), gy.tolist()]
@@ -197,15 +231,15 @@ class TestTwins:
     def test_kernel_eval_and_shepard(self):
         d2 = [0.0, 1e-12, 0.25, 1.0, 7.5, 3e8]
         k = _js("out(%s.map(dash_tps_kernel));" % _f(d2))
-        np.testing.assert_allclose(k, dr._dash_tps_kernel(d2), rtol=1e-14,
+        np.testing.assert_allclose(k, _tps_kernel(d2), rtol=1e-14,
                                    atol=0)
         x, y, z = _rows("synthetic")
-        w, _note = dr._dash_tps_fit(x, y, z)
+        w, _note = _tps_fit(x, y, z)
         gx, gy = [0.3, 1.7, -2.2], [0.1, 2.9, 0.4]
         e = _js("const w = %s; out([%s].map((u, i) => dash_tps_eval(w, %s, %s,"
                 " u, %s[i])));" % (_f(w), ",".join(map(str, gx)), _f(x), _f(y),
                                    _f(gy)))
-        np.testing.assert_allclose(e, dr._dash_tps_eval(w, x, y, gx, gy),
+        np.testing.assert_allclose(e, _tps_eval(w, x, y, gx, gy),
                                    rtol=1e-12)
         s = _js("out([dash_shepard(%s, %s, %s, 0.3, 0.1), "
                 "dash_shepard(%s, %s, %s, %r, %r)]);"
@@ -213,20 +247,20 @@ class TestTwins:
                    float(y[3])))
         assert s[1] == z[3]
         assert s[0] == pytest.approx(
-            dr._dash_shepard(x, y, z, [0.3], [0.1])[0], rel=1e-14)
+            _shepard(x, y, z, [0.3], [0.1])[0], rel=1e-14)
 
     def test_tps_singular(self):
         # Three collinear points: the trend's columns are dependent, the
         # minimum-norm solve leaves a direction out, as numpy's does.
         x, y, z = [0.0, 1.0, 2.0], [0.0, 1.0, 2.0], [1.0, 3.0, 2.0]
-        want, note = dr._dash_tps_fit(x, y, z)
+        want, note = _tps_fit(x, y, z)
         got = _js("out(dash_tps_fit(%s, %s, %s));" % (_f(x), _f(y), _f(z)))
         assert note == got["note"] == "singular"
         np.testing.assert_allclose(got["w"], want, rtol=1e-9, atol=1e-12)
         # The fixture's smallest system, well conditioned.
         x, y, z = _rows("manual5")
         px, py, pz = dr._dash_contour_points(x, y, z)
-        want, note = dr._dash_tps_fit(px, py, pz)
+        want, note = _tps_fit(px, py, pz)
         got = _js("out(dash_tps_fit(%s, %s, %s));" % (_f(px), _f(py), _f(pz)))
         assert got["note"] == note
         np.testing.assert_allclose(got["w"], want, rtol=1e-12, atol=1e-12)

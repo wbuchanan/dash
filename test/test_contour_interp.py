@@ -25,10 +25,43 @@ import pytest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import dash_render as dr  # noqa: E402
 
+
+# The contour rules are the page's (ARCH-4 option B): the Python names
+# below stand in for the deleted Python copies, calling the page's own
+# functions through the engine.
+def _tps_fit(x, y, z):
+    f = dr._dash_js("dash_tps_fit", *(np.asarray(a, dtype=float).ravel()
+                                      for a in (x, y, z)))
+    return np.asarray(f["w"], dtype=float), f["note"]
+
+
+def _tps_eval(w, x, y, gx, gy):
+    x, y = (np.asarray(a, dtype=float).ravel() for a in (x, y))
+    return np.array([dr._dash_js("dash_tps_eval", np.asarray(w, dtype=float),
+                                 x, y, float(a), float(b))
+                     for a, b in zip(np.ravel(gx), np.ravel(gy))])
+
+
+def _tps_kernel(d2):
+    return np.array([dr._dash_js("dash_tps_kernel", float(v))
+                     for v in np.ravel(d2)]).reshape(np.shape(d2))
+
+
+def _shepard(x, y, z, gx, gy):
+    x, y, z = (np.asarray(a, dtype=float).ravel() for a in (x, y, z))
+    return np.array([dr._dash_js("dash_shepard", x, y, z, float(a), float(b))
+                     for a, b in zip(np.ravel(gx), np.ravel(gy))])
+
+
+def _contour_grid(x, y):
+    return (np.asarray(dr._dash_js("dash_contour_grid",
+                                   np.asarray(x, dtype=float)), dtype=float),
+            np.asarray(dr._dash_js("dash_contour_grid",
+                                   np.asarray(y, dtype=float)), dtype=float))
+
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _FIXTURE = os.path.join(_HERE, "fixtures", "contour_truth.json")
-_NAMES = ("_dash_contour_points", "_dash_tps_fit", "_dash_tps_eval",
-          "_dash_shepard", "_dash_contour_grid", "_dash_contour_fallback_grid",
+_NAMES = ("_dash_contour_points", "_dash_contour_fallback_grid",
           "_dash_contour_interp", "_dash_contour_surface")
 _CONSTANTS = ("_DASH_CONTOUR_EXACT_MAX", "_DASH_CONTOUR_FALLBACK_N",
               "_DASH_CONTOUR_INTERPS")
@@ -83,7 +116,7 @@ class TestTheGridRule:
         assert list(zip(px, py, pz)) == [(1, 1, 1), (2, 1, 2), (1, 2, 3), (2, 2, 4)]
 
     def test_axes_are_the_distinct_values(self):
-        gx, gy = dr._dash_contour_grid([3, 1, 3, 2], [5, 5, 4, 4])
+        gx, gy = _contour_grid([3, 1, 3, 2], [5, 5, 4, 4])
         assert list(gx) == [1, 2, 3] and list(gy) == [4, 5]
 
 
@@ -94,17 +127,17 @@ class TestTps:
     @pytest.mark.parametrize("ds", ["auto", "synthetic"])
     def test_exact_at_the_data(self, truth, ds):
         x, y, z = _twoways_input(truth["cases"][ds]["thinplatespline"])
-        w, note = dr._dash_tps_fit(x, y, z)
+        w, note = _tps_fit(x, y, z)
         # auto's system has condition 2.5e17: twoway's rank-revealing solve
         # leaves one direction out, and the fit is exact to 1e-7 there.
         assert note == ("singular" if ds == "auto" else "")
         tol = _tolerance(note)
-        got = dr._dash_tps_eval(w, x, y, x, y)
+        got = _tps_eval(w, x, y, x, y)
         assert np.allclose(got, z, rtol=tol, atol=tol * np.ptp(z))
 
     def test_a_plane_is_the_trend(self):
         x, y, _ = _scatter(30)
-        w, _note = dr._dash_tps_fit(x, y, 2 + 3 * x - y)
+        w, _note = _tps_fit(x, y, 2 + 3 * x - y)
         assert np.allclose(w[:30], 0, atol=1e-9)
         assert np.allclose(w[30:], (2, 3, -1), atol=1e-9)
 
@@ -113,12 +146,12 @@ class TestTps:
         # five points of the fixture's `words' case is 4.243974703476991;
         # the r kernel the plan transcribed gives 3.6747.
         x, y, z = [1, 3, 1, 2, 3], [1, 1, 3, 2, 3], [1, 2, 3, 10, 4]
-        w, _ = dr._dash_tps_fit(x, y, z)
-        assert dr._dash_tps_eval(w, x, y, [2.0], [1.0])[0] == pytest.approx(
+        w, _ = _tps_fit(x, y, z)
+        assert _tps_eval(w, x, y, [2.0], [1.0])[0] == pytest.approx(
             4.243974703476991, rel=1e-13)
 
     def test_collinear_points_fall_back_to_least_squares(self):
-        w, note = dr._dash_tps_fit([1, 1, 1, 1], [1, 2, 3, 4], [1, 2, 3, 4])
+        w, note = _tps_fit([1, 1, 1, 1], [1, 2, 3, 4], [1, 2, 3, 4])
         assert note == "singular" and np.all(np.isfinite(w))
 
 
@@ -128,15 +161,15 @@ class TestTps:
 class TestShepard:
     def test_exact_at_the_data(self):
         x, y, z = _scatter(25)
-        assert np.array_equal(dr._dash_shepard(x, y, z, x, y), z)
+        assert np.array_equal(_shepard(x, y, z, x, y), z)
 
     def test_midpoint_of_two(self):
-        got = dr._dash_shepard([0, 2], [0, 0], [1, 5], [1.0], [0.0])
+        got = _shepard([0, 2], [0, 0], [1, 5], [1.0], [0.0])
         assert got[0] == pytest.approx(3.0)
 
     def test_measured_value(self):
         x, y, z = [1, 3, 1, 2, 3], [1, 1, 3, 2, 3], [1, 2, 3, 10, 4]
-        assert dr._dash_shepard(x, y, z, [2.0], [1.0])[0] == pytest.approx(
+        assert _shepard(x, y, z, [2.0], [1.0])[0] == pytest.approx(
             4.2352941176470589, rel=1e-13)
 
 
@@ -222,7 +255,7 @@ class TestAgainstTheFixture:
     def test_node_levels_match_twoways_nodes(self, truth, ds, interp):
         case = truth["cases"][ds][interp]
         x, y, z = _twoways_input(case)
-        gx, gy = dr._dash_contour_grid(x, y)
+        gx, gy = _contour_grid(x, y)
         iy, ix, hm = _nodes_of(case, gx, gy)
         # Under thin-plate and Shepard twoway keeps one z of a duplicate
         # (y, x) in an order that follows the sort seed (fixture `dupseed'),
@@ -255,7 +288,7 @@ class TestAgainstTheFixture:
     @pytest.mark.parametrize("ds", ["auto", "synthetic", "manual5"])
     def test_grid_edges_are_the_midpoints(self, truth, ds):
         inp = truth["cases"][ds]["thinplatespline"]["input"]
-        gx, gy = dr._dash_contour_grid(inp["x"], inp["y"])
+        gx, gy = _contour_grid(inp["x"], inp["y"])
         for axis, g in (("x", gx), ("y", gy)):
             edges = np.concatenate([[g[0]], (g[1:] + g[:-1]) / 2, [g[-1]]])
             assert np.allclose(edges, truth["grid"][ds][axis], rtol=1e-12)
@@ -288,8 +321,8 @@ class TestAgainstScipyFormula:
         ref = interp.RBFInterpolator(np.column_stack([x, y]), z,
                                      kernel="thin_plate_spline", degree=1)
         want = ref(np.column_stack([gx.ravel(), gy.ravel()]))
-        w, _ = dr._dash_tps_fit(x, y, z)
-        assert np.allclose(dr._dash_tps_eval(w, x, y, gx, gy), want,
+        w, _ = _tps_fit(x, y, z)
+        assert np.allclose(_tps_eval(w, x, y, gx, gy), want,
                            rtol=1e-10, atol=1e-10)
 
 
