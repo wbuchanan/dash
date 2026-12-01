@@ -610,7 +610,11 @@ _SAVED_DIGEST = (
     # 45b2e88 -> 71696ed: the colour key's labels split out of
     # dash_cvar_relevel_bins (dash_cvar_bin_key, dash_cvar_level_texts);
     # the same proof against 30ab89c7.
-    "71696ed3634d164e75fef742d9ed21595242bb77218fae894299221876bed318")
+    # 71696ed -> d1dcd97: task 5a's light rules (dash_ci_t, the bar palette,
+    # the CI outline, the off-axis test, the save stem; one copy of each
+    # date rule, the civil calendar in _DASH_CIVIL_JS); the same proof
+    # against 437a3bad.
+    "d1dcd97e65e9c82ef58e1c91f78d6c6d85775750c3ec8d1d5a733a5d75a7b62d")
 
 
 # ===========================================================================

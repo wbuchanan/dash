@@ -270,6 +270,72 @@ class TestAxisValueOf:
                    "dash_axis_value_of(NaN, null)]") == [3.5, None]
 
 
+class TestOnAxis:
+    """ARCH-4 task 5a: a computed layer's column on its axis is the page's
+    dash_on_axis -- each value's position (dash_axis_value_of, the page's
+    one definition of a date's axis position) and the off mark
+    dash_fit_write drops a point by -- and GlyphMapper._on_axis calls it,
+    so the first draw drops the points a move drops.  In the engine."""
+
+    @pytest.mark.parametrize("kind", _KINDS + [None])
+    def test_positions_and_off_marks(self, kind):
+        base = {"ty": 2000.0, "tc": 1.3e12, "tC": 1.3e12}.get(kind, 500.0)
+        vals = [base + d for d in (-3, -0.5, 0, 0.25, 0.5, 1, 51.5)]
+        vals += [1e9, -1e9, 99.0, 9999.5, 10000.0, 1e15, -1e15,
+                 float("nan"), float("inf"), float("-inf")]
+        drawn, off = dr._dash_js("dash_on_axis", vals, kind, len(vals))
+        each = [dr._dash_js("dash_axis_value_of", v, kind) for v in vals]
+        np.testing.assert_array_equal(drawn, each)
+        want = [1.0 if math.isfinite(v) and not math.isfinite(d) else 0.0
+                for v, d in zip(vals, each)]
+        assert off == want
+        if kind is None:
+            # the values as they are; one that is not finite is NaN
+            np.testing.assert_array_equal(
+                drawn, [v if math.isfinite(v) else np.nan for v in vals])
+            assert not any(off)
+        else:
+            assert sum(off) >= 2      # 1e15 and -1e15 have no date
+
+    def test_the_first_draw_marks_what_a_move_drops(self):
+        vals = np.array([14000.0, 3e6, float("nan"), -1e6, 15000.5])
+        gm = _gm({"d": "td"})
+        drawn, off = gm._on_axis(figure(), vals, "d", "x")
+        page, poff = dr._dash_js("dash_on_axis", vals, "td", len(vals))
+        np.testing.assert_array_equal(drawn, page)
+        assert off.tolist() == [bool(o) for o in poff] \
+            == [False, True, False, True, False]
+        # a variable that is no date is drawn as it is, nothing off
+        same, none = gm._on_axis(figure(), vals, "x", "x")
+        np.testing.assert_array_equal(same, vals)
+        assert not none.any()
+
+
+class TestCiOutline:
+    """ARCH-4 task 5a: a CI band's outline (x, x reversed, the first x; lo,
+    hi reversed, the first lo) is the page's dash_ci_outline, which
+    GlyphMapper._ci_band_glyphs calls on the first draw and the page's
+    outline block after a move."""
+
+    def test_the_first_draw_s_outline_is_the_page_s(self):
+        x, lo, hi = [1.0, 2.0, 3.5], [0.5, float("nan"), 1.0], [2.0, 3.0, 4.0]
+        src = ColumnDataSource({"x": x, "lo": lo, "hi": hi})
+        _band, outline = dr.GlyphMapper()._ci_band_glyphs(
+            figure(), src, "x", "lo", "hi", {})
+        ox, oy = dr._dash_js("dash_ci_outline", x, lo, hi)
+        assert outline.data_source.data["x_ci_outline"] == ox \
+            == [1.0, 2.0, 3.5, 3.5, 2.0, 1.0, 1.0]
+        np.testing.assert_array_equal(outline.data_source.data["y_ci_outline"],
+                                      oy)
+        np.testing.assert_array_equal(oy, [0.5, np.nan, 1.0, 4.0, 3.0, 2.0,
+                                           0.5])
+
+    @pytest.mark.parametrize("cols", [([], [], []), ([1.0, 2.0], [0.0], [1.0, 2.0]),
+                                      ([1.0], [0.0], [])])
+    def test_columns_of_other_lengths_have_no_outline(self, cols):
+        assert dr._dash_js("dash_ci_outline", *cols) == [[], []]
+
+
 def _designs():
     mpg = [22.0, 17.0, 22.0, 20.0, 15.0, 18.0, 26.0, 20.0]
     w = [3.0, 3.0, 4.0, 2.0, 5.0, 3.0, 4.0, 1.0]
@@ -332,7 +398,8 @@ class TestTPpf:
         # At df 1e4 both twins difference lgamma near 5000, whose last bit
         # is 7e-12: they agree to 2e-11 there, to 1e-15 below.
         rel = 1e-10 if df >= 1e4 else 1e-12
-        assert got == pytest.approx(dr._t_ppf(p, df), rel=rel)
+        assert got == pytest.approx(
+            dr._dash_js("dash_t_ppf", float(p), float(df)), rel=rel)
 
     def test_lgamma(self):
         xs = [0.5, 1.0, 1.5, 2.5, 5.0, 10.5, 36.0, 500.5, 5000.0, 5e4]

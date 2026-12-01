@@ -753,6 +753,13 @@ class TestMband:
 # The scipy-free Student-t quantile
 # ======================================================================
 
+def _t_quantile(p, df):
+    """The page's t quantile, dash_t_ppf, in the build's engine: the one
+    the band's t (dash_ci_t, _dash_ci_t) reads (ARCH-4 task 5a: the
+    Python name _t_ppf, which only tests still called, is gone)."""
+    return dash_render._dash_js("dash_t_ppf", float(p), float(df))
+
+
 class TestStudentTQuantile:
     """map_qfitci must match Stata AND keep working without scipy.
 
@@ -765,37 +772,36 @@ class TestStudentTQuantile:
     @pytest.mark.parametrize("p", [0.55, 0.9, 0.95, 0.975, 0.99, 0.995, 0.9995])
     def test_matches_scipy(self, df, p):
         stats = pytest.importorskip("scipy.stats")
-        got = dash_render._t_ppf(p, df)
+        got = _t_quantile(p, df)
         want = float(stats.t.ppf(p, df))
         assert got == pytest.approx(want, rel=1e-9)
 
     def test_symmetry(self):
         for df in (1, 4, 37, 500):
             for p in (0.6, 0.9, 0.99):
-                assert dash_render._t_ppf(p, df) == pytest.approx(
-                    -dash_render._t_ppf(1 - p, df), rel=1e-9)
+                assert _t_quantile(p, df) == pytest.approx(
+                    -_t_quantile(1 - p, df), rel=1e-9)
 
     def test_median_is_zero(self):
-        assert dash_render._t_ppf(0.5, 9) == pytest.approx(0.0, abs=1e-12)
+        assert _t_quantile(0.5, 9) == pytest.approx(0.0, abs=1e-12)
 
     def test_monotone_in_p(self):
-        vals = [dash_render._t_ppf(p, 12)
+        vals = [_t_quantile(p, 12)
                 for p in (0.51, 0.6, 0.75, 0.9, 0.95, 0.99, 0.999)]
         assert all(b > a for a, b in zip(vals, vals[1:]))
 
     @pytest.mark.parametrize("bad", [0.0, 1.0, -0.1, 1.5])
     def test_rejects_probabilities_outside_the_open_unit_interval(self, bad):
-        with pytest.raises(ValueError):
-            dash_render._t_ppf(bad, 10)
+        # no quantile: NaN, the page's answer (the band is then left out)
+        assert math.isnan(_t_quantile(bad, 10))
 
     @pytest.mark.parametrize("bad_df", [0, -1, -0.5])
     def test_rejects_non_positive_degrees_of_freedom(self, bad_df):
-        with pytest.raises(ValueError):
-            dash_render._t_ppf(0.975, bad_df)
+        assert math.isnan(_t_quantile(0.975, bad_df))
 
     def test_large_df_approaches_the_normal(self):
         # z_{0.975} = 1.959963985
-        assert dash_render._t_ppf(0.975, 10_000_000) == pytest.approx(
+        assert _t_quantile(0.975, 10_000_000) == pytest.approx(
             1.959963985, rel=1e-6)
 
 

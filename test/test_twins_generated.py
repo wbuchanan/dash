@@ -825,11 +825,14 @@ class TestTheTDistribution:
             NormalDist().inv_cdf(0.975), rel=1e-6)
 
     def test_the_old_name_checks_what_it_is_given(self):
-        assert dr._t_ppf(0.975, 10) == _r("t_ppf", 0.975, 10)
-        assert type(dr._t_ppf(0.5, 3)) is float
+        # The old name _t_ppf is gone (ARCH-4 task 5a: only tests called
+        # it); the build reads the page's dash_t_ppf, which checks what it
+        # is given and answers NaN outside its domain.
+        page = lambda p, df: dr._dash_js("dash_t_ppf", float(p), float(df))  # noqa: E731
+        assert page(0.975, 10) == _r("t_ppf", 0.975, 10)
+        assert type(page(0.5, 3)) is float
         for p, df in ((0, 5), (1, 5), (0.5, 0), (0.5, -1)):
-            with pytest.raises(ValueError):
-                dr._t_ppf(p, df)
+            assert math.isnan(page(p, df))
 
     @pytest.mark.skipif(not __import__("shutil").which("node"),
                         reason="node is not installed")
@@ -840,7 +843,8 @@ class TestTheTDistribution:
                  for df in (1, 2, 3, 5, 10, 30, 100, 1000)]
         got = jsvec.replay(dr, {"dash_t_ppf": [json.dumps(c) for c in cases]})
         for c, r in zip(cases, got["dash_t_ppf"]):
-            assert json.loads(r[0]) == pytest.approx(dr._t_ppf(*c), rel=1e-11), c
+            assert json.loads(r[0]) == pytest.approx(
+                dr._dash_js("dash_t_ppf", *c), rel=1e-11), c
         bad = jsvec.replay(dr, {"dash_t_ppf": ["[0, 5]", "[0.5, 0]"]})["dash_t_ppf"]
         assert [json.loads(r[0]) for r in bad] == [{"$n": "NaN"}, {"$n": "NaN"}]
 

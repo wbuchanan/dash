@@ -76,7 +76,8 @@ class TestTheServedApp(helpers_of(_src.TestTheServedApp)):
         assert "tools=_DASH_FIGURE_TOOLS" in src
         assert ns["_DASH_FIGURE_TOOLS"] == dr._DASH_FIGURE_TOOLS
         assert ns["_DASH_SAVE_NAME"] == dr._DASH_SAVE_NAME
-        assert ns["_DASH_SAVE_NAME_RE"].pattern == dr._DASH_SAVE_NAME_RE.pattern
+        # the stem rule is the page's dash_save_stem, through the engine
+        assert "_DASH_SAVE_NAME_RE" not in ns
 
     def test_the_app_s_copy_of_the_helpers_behaves_as_the_renderer_s(
             self, tmp_path):

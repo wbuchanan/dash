@@ -106,7 +106,6 @@ def calls():
             out.append(("dash_csv_date", [ms, kind]))
             out.append(("dash_stata_number_of", [ms, kind]))
             out.append(("dash_stata_value_of", [ms, kind]))
-            out.append(("dash_unix_ms_to_unit", [ms, kind[1:]]))
             out.append(("dash_ms_to_ts_unit", [ms, kind[1:]]))
 
     # time-axis ticks
@@ -132,6 +131,17 @@ def calls():
         out.append(("dash_axis_shift", [ms, 1, 0]))
         out.append(("dash_axis_shift", [ms, 13, 0]))
         out.append(("dash_axis_shift", [ms, 0, 3]))
+
+    # a stepped colour key's bar (dash_cvar_step_bar's rule, WP-42 CV-8):
+    # within the cuts' axis range, a zscale(range()) end beyond it, both
+    # ends beyond it, an end inside it, and the bins given
+    pal = ["#2d2c7d", "#3d71a4", "#5aaa9c", "#e2c34b"]
+    for cuts, step, zr, nb in (([10, 20, 30], 5, None, None),
+                               ([10, 20, 30], 5, [0, None], None),
+                               ([10, 20, 30], 5, [-20, 70], 16),
+                               ([10, 20, 30], 5, [12, 28], 8),
+                               ([1.5, 2.5, 3.5], 0.25, [None, 9], 5)):
+        out.append(("dash_cvar_bar_palette", [pal, cuts, step, zr, nb]))
 
     # Stata's own ticks, picked from a page's table by range (WP-31 D15)
     rows = [[0.0, 10.0, "", [0, 5, 10]], [15341.0, 15371.0, "d", [15341, 15371]],

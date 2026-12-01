@@ -291,6 +291,33 @@ class TestLevel:
         assert dr._dash_ci_t(-1.0, 10) < 0.0
         assert abs(dr._dash_ci_t(95.0, 10) - 2.2281388519649) < 1e-9
 
+    def test_the_band_t_is_one_rule_with_the_fit_branches_old_form(self):
+        """ARCH-4 task 5a: the page's dash_ci_t, which _dash_ci_t and the
+        lfitci, qfitci and fpfitci branches call, gives what the branches'
+        inline form gave, bit for bit: (df >= 1) ? dash_t_ppf(0.5 +
+        level/200, df) : NaN -- dash_t_ppf(0.5, df) is exactly 0, as
+        dash_ci_t's level(0) is."""
+        levels = [-250.0, -200.0, -100.0, -1.0, -1e-13, 0.0, 1e-13, 5.0,
+                  50.0, 90.0, 95.0, 99.0, 99.99, 100.0, 150.0, 200.0,
+                  float("nan"), float("inf"), float("-inf")]
+        dfs = [-1.0, 0.0, 0.5, 0.999, 1.0, 1.5, 2.0, 3.0, 10.0, 17.0,
+               1e3, 1e9, float("nan"), float("inf")]
+        bad = []
+        for lv in levels:
+            for df in dfs:
+                inline = (dr._dash_js("dash_t_ppf", 0.5 + lv / 200.0, df)
+                          if df >= 1 else float("nan"))
+                got = dr._dash_js("dash_ci_t", lv, df)
+                wrap = dr._dash_ci_t(lv, df)
+                for v in (got, wrap):
+                    if not ((np.isnan(v) and np.isnan(inline))
+                            or (np.float64(v).tobytes()
+                                == np.float64(inline).tobytes())):
+                        bad.append((lv, df, v, inline))
+        assert not bad, bad[:5]
+        assert "dash_ci_t(ac.level, fit.df)" in dr._FILTER_JS
+        assert "dash_t_ppf(0.5 + ac.level / 200" not in dr._FILTER_JS
+
     def test_lpolyci_keeps_twoways_bound(self):
         with warnings.catch_warnings(record=True):
             warnings.simplefilter("always")

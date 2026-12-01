@@ -2194,7 +2194,7 @@ _DASH_DATE_UNIT_KINDS = ("td", "tc", "tC", "tw", "tm", "tq", "th", "ty")
 
 def _dash_units_to_axis(values, kind):
     """Stata values of a date *kind* (fractions allowed) as epoch ms: the
-    page's ``dash_cvar_to_ms``, a column in one call.  The inverse of
+    page's ``dash_axis_value_of``, a column in one call.  The inverse of
     :func:`_dash_date_units`, for the positions a computed layer draws on a
     date axis: ``%td`` days times 86,400,000 after 01jan1960, ``%tc``/``%tC``
     milliseconds after 01jan1960, and a period kind placed at its period's
@@ -2210,7 +2210,7 @@ def _dash_units_to_axis(values, kind):
     v = np.atleast_1d(v).astype(float)
     if kind not in _DASH_DATE_UNIT_KINDS:
         return np.full(v.shape, np.nan)
-    return np.asarray(_dash_js_map("dash_cvar_to_ms", v.ravel(), kind,
+    return np.asarray(_dash_js_map("dash_axis_value_of", v.ravel(), kind,
                                    arrays="numpy"),
                       dtype=float).reshape(v.shape)
 
@@ -2218,36 +2218,6 @@ def _dash_units_to_axis(values, kind):
 #: is an Invalid Date): years -271821 to 275760.  Below 2**53, so every
 #: whole millisecond within it is exact in a double (WP-30 P1.23a).
 _DASH_JS_MS_LIMIT = 8_640_000_000_000_000
-
-
-def _dash_days_from_civil(y, m, d):
-    """Days since 1970-01-01 of the proleptic-Gregorian date *y*-*m*-*d*
-    (astronomical years: year 0 is 1 BC), by integer era arithmetic that
-    holds every integer year -- no ``datetime``, pandas or ``datetime64``
-    year range in the way (WP-30 P1.23a).  Vectorised over numpy int64;
-    the caller bounds ``|y| <= 300000``."""
-    y = np.asarray(y, dtype=np.int64)
-    m = np.asarray(m, dtype=np.int64)
-    d = np.asarray(d, dtype=np.int64)
-    y = y - (m <= 2)
-    era = y // 400
-    yoe = y - era * 400
-    doy = (153 * np.where(m > 2, m - 3, m + 9) + 2) // 5 + d - 1
-    doe = yoe * 365 + yoe // 4 - yoe // 100 + doy
-    return era * 146097 + doe - 719468
-
-
-def _dash_period_start_days(f, kind):
-    """Days since 1970-01-01 of the start of whole period *f* (int64) of a
-    period *kind*; the year of each is bounded by the caller."""
-    if kind == "ty":
-        return _dash_days_from_civil(f, 1, 1)
-    per = {"tm": 12, "tq": 4, "th": 2, "tw": 52}[kind]
-    y = 1960 + f // per
-    k = f % per
-    if kind == "tw":
-        return _dash_days_from_civil(y, 1, 1) + 7 * k
-    return _dash_days_from_civil(y, k * (12 // per) + 1, 1)
 
 
 def _dash_literal_to_ms(values, kind):
@@ -2261,7 +2231,10 @@ def _dash_literal_to_ms(values, kind):
     exactly; outside them (01jan0100 to 31dec9999) it keeps going, as
     twoway draws ``scatteri 1300 99999999``.  NaN for a missing or text
     value, an unknown kind, or a result that is not finite or past
-    ``_DASH_JS_MS_LIMIT``.  Never raises and never warns.
+    ``_DASH_JS_MS_LIMIT``.  Never raises and never warns.  The values are
+    read here; the rule is the page's ``dash_literal_to_ms``, a column in
+    one call (ARCH-4 task 5a: its period starts are the page's civil
+    calendar, ``dash_period_start_days``).
 
     Returns:
         A float64 array.
@@ -2272,32 +2245,11 @@ def _dash_literal_to_ms(values, kind):
         v = np.asarray(pd.to_numeric(pd.Series(list(values), dtype=object),
                                      errors="coerce"), dtype=float)
     v = np.atleast_1d(v).astype(float)
-    E = float(_STATA_EPOCH_UNIX_MS)
-    out = np.full(v.shape, np.nan)
-    with warnings.catch_warnings(), np.errstate(all="ignore"):
-        warnings.simplefilter("ignore")
-        fin = np.isfinite(v)
-        if kind == "td":
-            out = v * 86_400_000.0 + E
-        elif kind in ("tc", "tC"):
-            out = v + E
-        elif kind in ("tw", "tm", "tq", "th", "ty"):
-            per = {"tm": 12.0, "tq": 4.0, "th": 2.0, "tw": 52.0,
-                   "ty": 1.0}[kind]
-            year = (1960.0 + np.floor(v / per)) if kind != "ty" else v
-            sane = fin & (np.abs(year) <= 300_000)
-            f = np.where(sane, np.floor(v), 0.0).astype(np.int64)
-            a = _dash_period_start_days(f, kind).astype(float) * 86_400_000.0
-            b = (_dash_period_start_days(f + 1, kind).astype(float)
-                 * 86_400_000.0)
-            fv = f.astype(float)
-            out = np.where(v == fv, a, a + (v - fv) * (b - a))
-            out = np.where(sane, out, np.nan)
-        else:
-            return out
-        out = np.asarray(out, dtype=float).copy()
-        out[~(np.isfinite(out) & (np.abs(out) <= _DASH_JS_MS_LIMIT))] = np.nan
-    return out
+    if kind not in ("td", "tc", "tC", "tw", "tm", "tq", "th", "ty"):
+        return np.full(v.shape, np.nan)
+    return np.asarray(_dash_js_map("dash_literal_to_ms", v.ravel(), kind,
+                                   arrays="numpy"),
+                      dtype=float).reshape(v.shape)
 
 
 def _dash_stata_number_of(ms, kind):
@@ -18428,14 +18380,11 @@ class GlyphMapper:
                         else 1.0 if _fa is None else float(_fa)),
         )
         data = source.data
-        xs = list(data.get(x_col, []))
-        lo = list(data.get(lo_col, []))
-        hi = list(data.get(hi_col, []))
-        if xs and len(lo) == len(xs) and len(hi) == len(xs):
-            ox = xs + xs[::-1] + xs[:1]
-            oy = lo + hi[::-1] + lo[:1]
-        else:
-            ox, oy = [], []
+        # The outline polygon is the page's dash_ci_outline, which its
+        # outline block calls after a move (ARCH-4 option B).
+        ox, oy = _dash_js("dash_ci_outline", list(data.get(x_col, [])),
+                          list(data.get(lo_col, [])),
+                          list(data.get(hi_col, [])))
         _la = st.get("line_alpha")
         outline_r = fig.patch(
             x="x_ci_outline", y="y_ci_outline",
@@ -23942,17 +23891,19 @@ class GlyphMapper:
         (lfit close date)``.  An unmarked figure (a mapper used on its own)
         converts by the variable's kind.  *off* marks a finite value that
         has no date on the axis (outside 01jan0100 to 31dec9999); it is NaN
-        in *drawn*.
+        in *drawn*.  Both are the page's ``dash_on_axis`` over the
+        column, the positions and the off test its ``dash_fit_write``
+        drops a point by after a move (ARCH-4 option B).
         """
         vals = np.asarray(values, dtype=float)
         none = np.zeros(vals.shape, dtype=bool)
         kind = self._unit_kind(fig, var, axis, options)
         if not kind:
             return vals, none
-        drawn = _dash_units_to_axis(vals, kind)
-        with np.errstate(invalid="ignore"):
-            off = np.isfinite(vals) & ~np.isfinite(drawn)
-        return drawn, off
+        drawn, off = _dash_js("dash_on_axis", vals.ravel(), kind,
+                              int(vals.size), arrays="numpy")
+        return (np.asarray(drawn, dtype=float).reshape(vals.shape),
+                np.asarray(off, dtype=float).reshape(vals.shape) != 0)
 
     def _literal_on_axis(self, fig, values, axis, options=None):
         """``(drawn, off)``: a literal layer's numbers (scatteri, pci,
@@ -31598,34 +31549,6 @@ def _mband_default_bands(n: int) -> int:
     return int(_dash_js("dash_r_mband_default_bands", float(n)))
 
 
-def _t_ppf(p: float, df: float) -> float:
-    """Inverse CDF of Student's t, WITHOUT scipy.
-
-    ``map_qfitci`` is required to work with scipy unavailable
-    (test_dependency_guards.TestQfitciNeedsNoScipy), and it now needs a t
-    quantile because Stata's twoway qfitci uses an analytic band rather than
-    a bootstrap.  Rather than either bolting on a scipy import or accepting a
-    band that does not match Stata, the quantile is computed here: the t CDF
-    from the regularised incomplete beta, then inverted by bisection: the
-    page's own ``dash_t_ppf`` (ARCH-4 option B), which ``_t_ppf`` calls.
-
-    Accuracy is checked against scipy in test_statistical_defaults.py
-    wherever scipy is installed.
-
-    Args:
-        p:  Probability in (0, 1).
-        df: Degrees of freedom, > 0.
-
-    Returns:
-        The quantile t such that P(T <= t) = p.
-    """
-    if not (0.0 < p < 1.0):
-        raise ValueError(f"_t_ppf: p must be in (0, 1), got {p!r}")
-    if df <= 0:
-        raise ValueError(f"_t_ppf: df must be positive, got {df!r}")
-    return float(_dash_js("dash_t_ppf", float(p), float(df)))
-
-
 def _dash_range_pair(options: dict, layer: str, what: str
                      ) -> "tuple[float, float] | None":
     """``range(# #)`` as two finite numbers, low first, or None.
@@ -31845,15 +31768,12 @@ def _dash_ci_t(level: float, df: float) -> float:
     band at ``invttail(df, (1 - level/100)/2)``: 0 at level(0), a band
     turned inside out below it, and missing -- no band, the fit alone --
     at 100 or above, where the tail probability is not inside (0, 1).
-    That is ``_t_ppf(0.5 + level/200, df)`` where the probability is inside
-    (0, 1), and NaN elsewhere or with no residual degrees of freedom.
+    That is the t quantile at 0.5 + level/200 where the probability is
+    inside (0, 1), and NaN elsewhere or with no residual degrees of
+    freedom: the page's ``dash_ci_t``, which its fit branches call after a
+    move (ARCH-4 option B).
     """
-    p = 0.5 + float(level) / 200.0
-    if not (df >= 1 and 0.0 < p < 1.0):
-        return float("nan")
-    if p == 0.5:
-        return 0.0
-    return _t_ppf(p, df=df)
+    return float(_dash_js_memo("dash_ci_t", float(level), float(df)))
 
 
 def _resolve_seed(options: dict, default: int = 42) -> int:
@@ -36365,6 +36285,91 @@ def _dash_frame_filter_mask(df, widgets):
 #: _FILTER_JS and _DASH_CSV_SAVED_JS carry it), _DASH_CSV_SERVED_JS, and
 #: the brush wiring -- never to _DASH_CSV_JS itself, which would define
 #: dash_fmt twice.
+#: The page's civil calendar (ARCH-4 task 5a: one definition): days since
+#: 1970-01-01 of a proleptic-Gregorian y-m-d and back, by integer era
+#: arithmetic that holds every integer year (no Date object), the first
+#: of the next month, and epoch ms in a Stata date unit with the fraction
+#: of the period elapsed (None outside Stata's dates).  The date writers
+#: (_DASH_FMT_JS, shipped alone in every formatter) and the date ticks
+#: (_DASH_TSNATSCALE_JS, shipped alone in the zoom code) both need it, so
+#: this one text is written into each; _FILTER_JS, which holds both,
+#: declares it twice, the same text, as it does dash_r_fdiv.  It reads
+#: dash_r_fdiv, which each of them declares.  _dash_unix_ms_to_unit calls
+#: dash_ms_to_ts_unit; the period starts of dash_axis_value_of and
+#: dash_period_start_days are dash_r_days_from_civil's.
+_DASH_CIVIL_JS = r"""function dash_r_days_from_civil(y, m, d) {
+let yy, mp, era, yoe, doy, doe;
+yy = y;
+mp = m - 3;
+if (m <= 2) {
+yy = y - 1;
+mp = m + 9;
+}
+era = dash_r_fdiv(yy, 400);
+yoe = yy - era * 400;
+doy = dash_r_fdiv(153 * mp + 2, 5) + d - 1;
+doe = yoe * 365 + dash_r_fdiv(yoe, 4) - dash_r_fdiv(yoe, 100) + doy;
+return era * 146097 + doe - 719468;
+}
+function dash_r_civil_from_days(days) {
+let z, era, doe, yoe, doy, mp, d, m, y;
+z = days + 719468;
+era = dash_r_fdiv(z, 146097);
+doe = z - era * 146097;
+yoe = dash_r_fdiv(doe - dash_r_fdiv(doe, 1460) + dash_r_fdiv(doe, 36524) - dash_r_fdiv(doe, 146096), 365);
+doy = doe - (365 * yoe + dash_r_fdiv(yoe, 4) - dash_r_fdiv(yoe, 100));
+mp = dash_r_fdiv(5 * doy + 2, 153);
+d = doy - dash_r_fdiv(153 * mp + 2, 5) + 1;
+m = mp - 9;
+if (mp < 10) {
+m = mp + 3;
+}
+y = yoe + era * 400;
+if (m <= 2) {
+y += 1;
+}
+return [y, m, d];
+}
+function dash_r_ts_next_month(y, m) {
+if (m === 12) {
+return dash_r_days_from_civil(y + 1, 1, 1);
+}
+return dash_r_days_from_civil(y, m + 1, 1);
+}
+// Epoch ms in a Stata date unit ("d", "w", "m", "q", "h" or "y"), with
+// the fraction of the current period elapsed; null outside Stata's dates
+// (01jan0100 to 31dec9999), for a value that is not a number, and for an
+// unknown unit.  _dash_unix_ms_to_unit calls it; dash_stata_value_of and
+// the date ticks (dash_ts_axis_ticks) too.
+function dash_ms_to_ts_unit(ms, unit) {
+    if (ms === null || ms === undefined || typeof ms === "boolean") return null;
+    ms = Number(ms);
+    const E = @@DASH_TS_EPOCH@@;
+    if (!(isFinite(ms) && @@DASH_TS_MSMIN@@ + E <= ms && ms <= @@DASH_TS_MSMAX@@ + E)) return null;
+    if (unit === "d") return (ms - E) / 86400000.0;
+    const day = Math.floor(ms / 86400000.0);
+    const frac_day = ms / 86400000.0 - day;
+    const c = dash_r_civil_from_days(day);
+    const y = c[0], mon = c[1] - 1;
+    const first = dash_r_days_from_civil(y, c[1], 1);
+    const nxt = dash_r_ts_next_month(y, c[1]);
+    const in_month = (day - first + frac_day) / (nxt - first);
+    if (unit === "w") {
+        const jan1 = dash_r_days_from_civil(y, 1, 1);
+        return (y - 1960) * 52 + Math.min(51.999, (day - jan1 + frac_day) / 7.0);
+    }
+    const months = (y - 1960) * 12 + mon + in_month;
+    const per = {m: 1, q: 3, h: 6, y: 12}[unit];
+    if (per === undefined) return null;
+    if (unit === "y") return 1960 + months / 12.0;
+    return months / per;
+}
+"""
+for _tok, _val in (("@@DASH_TS_EPOCH@@", _STATA_EPOCH_UNIX_MS),
+                   ("@@DASH_TS_MSMIN@@", _STATA_MS_MIN),
+                   ("@@DASH_TS_MSMAX@@", _STATA_MS_MAX)):
+    _DASH_CIVIL_JS = _DASH_CIVIL_JS.replace(_tok, "(%s)" % json.dumps(_val))
+del _tok, _val
 _DASH_FMT_JS = """
 // ===========================================================================
 // The Stata display-format writer (WP-28 S04).  Python original:
@@ -37135,24 +37140,6 @@ var _DASH_FMT_DEFAULT_PICTURE = {
     d: "DDmonCCYY", c: "DDmonCCYY_HH:MM:SS", C: "DDmonCCYY_HH:MM:SS",
     w: "CCYY!www", m: "CCYY!mnn", q: "CCYY!qq", h: "CCYY!hh", y: "CCYY"};
 
-// A day-count since the Unix epoch (1970-01-01) to y/m/d, proleptic
-// Gregorian -- setUTCFullYear, never new Date(y, ...): years 0-99 are
-// remapped to 1900-1999 by the Date CONSTRUCTOR, but not by
-// setUTCFullYear (measured: %td -679350, year 0100, must not become 2000).
-function dash_fmt_ymd_from_days(daysSinceUnixEpoch) {
-    var d = new Date(0);
-    d.setUTCFullYear(1970, 0, 1 + daysSinceUnixEpoch);
-    return {year: d.getUTCFullYear(), month: d.getUTCMonth() + 1,
-            day: d.getUTCDate(), weekdaySun0: d.getUTCDay(),
-            doy: dash_fmt_day_of_year(d)};
-}
-
-function dash_fmt_day_of_year(d) {
-    var jan1 = new Date(0);
-    jan1.setUTCFullYear(d.getUTCFullYear(), 0, 1);
-    return Math.round((d.getTime() - jan1.getTime()) / 86400000) + 1;
-}
-
 function dash_r_fdiv(a, b) { return Math.floor(a / b); }
 function dash_r_pmod(a, b) { return a - b * Math.floor(a / b); }
 const _DASH_R_MS_RANGE = [-58695840000000, 253717919999999];
@@ -37275,16 +37262,7 @@ function dash_fmt_calendar(value, tkind) {
     return dash_r_calendar(Number(value), tkind);
 }
 
-function dash_fmt_days_from_ymd(year, month, day) {
-    // The inverse of dash_fmt_ymd_from_days's UTC construction, in days
-    // since the Unix epoch (needed only to recover a weekday for a
-    // period's first day -- setUTCFullYear on a zero Date, never `new
-    // Date(year, ...)`, so years 0-99 are not remapped).
-    var d = new Date(0);
-    d.setUTCFullYear(year, month - 1, day);
-    return Math.floor(d.getTime() / 86400000);
-}
-
+""" + _DASH_CIVIL_JS + """
 function dash_fmt_picture_width(parsed) {
     // _dash_fmt_picture_width
     var tkind = parsed.tkind;
@@ -37318,42 +37296,6 @@ function dash_fmt_date(parsed, value) {
     return dash_r_date_text(picture, ctx, !!parsed.left);
 }
 
-function dash_unix_ms_to_unit(ms, unit) {
-    // _dash_unix_ms_to_unit's twin: months-since-1960 plus the fraction
-    // of the current period elapsed, using the same UTC calendar helpers
-    // as dash_fmt_calendar (no numpy in JS, so the month boundaries are
-    // read from dash_fmt_days_from_ymd instead of datetime64).
-    if (!isFinite(ms)) { return null; }
-    var STATA_MS_MIN = -58695840000000, STATA_MS_MAX = 253717919999999;
-    var STATA_EPOCH_UNIX_MS = -315619200000;
-    if (!(ms >= STATA_MS_MIN + STATA_EPOCH_UNIX_MS
-          && ms <= STATA_MS_MAX + STATA_EPOCH_UNIX_MS)) {
-        return null;
-    }
-    if (unit === "d") {
-        return (ms - STATA_EPOCH_UNIX_MS) / 86400000.0;
-    }
-    var day = Math.floor(ms / 86400000.0);
-    var fracDay = ms / 86400000.0 - day;
-    var ymd = dash_fmt_ymd_from_days(day);
-    var y = ymd.year, mon = ymd.month - 1;  // 0-based
-    var firstOfMonth = dash_fmt_days_from_ymd(y, mon + 1, 1);
-    var nextMonth = (mon === 11) ? dash_fmt_days_from_ymd(y + 1, 1, 1)
-                                  : dash_fmt_days_from_ymd(y, mon + 2, 1);
-    if (unit === "w") {
-        var jan1 = dash_fmt_days_from_ymd(y, 1, 1);
-        return (y - 1960) * 52 + Math.min(51.999, (day - jan1 + fracDay) / 7.0);
-    }
-    var inMonth = (day - firstOfMonth + fracDay) / (nextMonth - firstOfMonth);
-    var months = (y - 1960) * 12 + mon + inMonth;
-    var per = {m: 1, q: 3, h: 6, y: 12}[unit];
-    if (per === undefined) { return null; }
-    if (unit === "y") {
-        return 1960 + months / 12.0;
-    }
-    return months / per;
-}
-
 function dash_stata_value_of(columnValue, dateKind) {
     // _dash_stata_value_of
     var ms = Number(columnValue);
@@ -37371,7 +37313,7 @@ function dash_stata_value_of(columnValue, dateKind) {
     var unitMap = {tw: "w", tm: "m", tq: "q", th: "h", ty: "y"};
     var unit = unitMap[dateKind];
     if (!unit) { return null; }
-    var u = dash_unix_ms_to_unit(ms, unit);
+    var u = dash_ms_to_ts_unit(ms, unit);
     if (u === null || u === undefined || !isFinite(u)) { return null; }
     var vfloor = Math.floor(u);
     var range = _DASH_FMT_RANGE[unit];
@@ -39016,21 +38958,16 @@ function dash_fit_grid(x, n, range, atobs) {
 // axis (a period kind at its period's start, a fraction of a period
 // linearly toward the next one's); the value itself when kind is null (a
 // date sharing a numeric axis, _on_axis); NaN when not a number, outside
-// Stata's dates (01jan0100 to 31dec9999), or of an unknown kind.
+// Stata's dates (01jan0100 to 31dec9999), or of an unknown kind.  The
+// page's one definition of a date's axis position (ARCH-4 task 5a):
+// _dash_units_to_axis calls it, and dash_on_axis, dash_fit_write and
+// the colour key's ticks (dash_cvar_key_ticks).
 function dash_axis_value_of(v, kind) {
     if (!(typeof v === "number" && isFinite(v))) return NaN;
     if (!kind) return v;
     const E = -315619200000, LO = -58695840000000, HI = 253717919999999;
-    const civil = (y, m) => {
-        // Days after 01jan1970 of the first of month m (1-12) of year y,
-        // proleptic Gregorian (era arithmetic; no Date object).
-        const yy = m <= 2 ? y - 1 : y;
-        const era = Math.floor(yy / 400);
-        const yoe = yy - era * 400;
-        const doy = Math.floor((153 * (m + (m > 2 ? -3 : 9)) + 2) / 5);
-        const doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
-        return era * 146097 + doe - 719468;
-    };
+    // Days after 01jan1970 of the first of month m (1-12) of year y.
+    const civil = (y, m) => dash_r_days_from_civil(y, m, 1);
     const per = {tw: 52, tm: 12, tq: 4, th: 2, ty: 0};
     let out;
     if (kind === "td") out = v * 86400000 + E;
@@ -39056,6 +38993,22 @@ function dash_axis_value_of(v, kind) {
         out = (v === f) ? a : a + (v - f) * (start(f + 1) - a);
     } else return NaN;
     return (isFinite(out) && out >= LO + E && out <= HI + E) ? out : NaN;
+}
+// The first n of a computed layer's values (Stata units) placed on an
+// axis of date kind `kind` (null: an axis that is no date axis), as
+// [drawn, off]: each value's position (dash_axis_value_of), and 1 where a
+// finite value has no position there (a date outside Stata's dates),
+// else 0.  dash_fit_write drops a point any of whose values is off, as
+// GlyphMapper._on_axis marks them for _drop_off_dates on the first draw
+// (whose note is the build's own).
+function dash_on_axis(vals, kind, n) {
+    const drawn = new Array(n), off = new Array(n);
+    for (let i = 0; i < n; i++) {
+        const v = vals[i], d = dash_axis_value_of(v, kind);
+        drawn[i] = d;
+        off[i] = (isFinite(v) && !isFinite(d)) ? 1 : 0;
+    }
+    return [drawn, off];
 }
 // The weighted mean, np.average(v, weights=w).
 function dash_wmean(v, w) {
@@ -39299,10 +39252,10 @@ function dash_fitci_se(Xg, fit, std) {
         return Math.sqrt(stdp2);
     });
 }
-// Student's t quantile as _t_ppf computes it: the regularised incomplete
-// beta (_betainc; Lentz's continued fraction, _betacf) through lgamma
-// (Lanczos, g = 7, nine terms), inverted by bisection.  NaN for p outside
-// (0, 1) or df <= 0, where Python raises.
+// Student's t quantile, the one the build reads through dash_ci_t
+// (_dash_ci_t): the regularised incomplete beta (_betainc; Lentz's
+// continued fraction, _betacf) through lgamma (Lanczos, g = 7, nine
+// terms), inverted by bisection.  NaN for p outside (0, 1) or df <= 0.
 const _DASH_R_LANCZOS = [0.9999999999998099, 676.5203681218851, -1259.1392167224028, 771.3234287776531, -176.6150291621406, 12.507343278686905, -0.13857109526572012, 9.984369578019572e-06, 1.5056327351493116e-07];
 function dash_r_lgamma(x) {
 let xx, a, t, i;
@@ -39419,6 +39372,18 @@ function dash_t_ppf(p, df) {
     if (!(p > 0 && p < 1) || !(df > 0)) return NaN;
     return dash_r_t_ppf(p, df);
 }
+// The t a confidence band at level is drawn with, as twoway lfitci,
+// qfitci and fpfitci draw it (any level(), WP-31 C10a; measured,
+// test/fixtures/value_bounds_truth.json level.*): invttail(df, (1 -
+// level/100)/2), the t quantile at p = 0.5 + level/200; 0 at level(0);
+// NaN -- no band, the fit alone -- with df < 1 or p outside (0, 1).
+// _dash_ci_t calls it; the fit branches below too.
+function dash_ci_t(level, df) {
+    const p = 0.5 + level / 200;
+    if (!(df >= 1 && p > 0 && p < 1)) return NaN;
+    if (p === 0.5) return 0;
+    return dash_t_ppf(p, df);
+}
 // _qfit_design: the quadratic design on x and the grid xg, centred and
 // scaled (np.mean, and np.std's population sd); an x with exactly two
 // values a and b keeps x^2 when |a + b| > 1 and x otherwise, as regress
@@ -39440,7 +39405,7 @@ function dash_qfit_design(x, xg) {
 }
 // A fit's output written to its source: xs and ys (and the extra
 // columns in more, a band's) are Stata values, placed on the axes with
-// dash_axis_value_of (ac.xaxiskind, ac.yaxiskind); a point a finite value
+// dash_on_axis (ac.xaxiskind, ac.yaxiskind); a point a finite value
 // of which has no date on its axis is dropped, as _drop_off_dates drops
 // it.  ac.cols names the columns, x then y then the extras; a stair or
 // stepped join is rebuilt as the build drew it.  Empty arrays clear the
@@ -39450,12 +39415,13 @@ function dash_fit_write(src, ac, xs, ys, more) {
     const out = {};
     for (const c of names) dash_own_col(out, c);
     const extra = more || [];
-    for (let i = 0; i < xs.length; i++) {
-        const vals = [[xs[i], ac.xaxiskind], [ys[i], ac.yaxiskind]]
-            .concat(extra.map(col => [col[i], ac.yaxiskind]));
-        const drawn = vals.map(p => dash_axis_value_of(p[0], p[1]));
-        if (drawn.some((d, j) => isFinite(vals[j][0]) && !isFinite(d))) continue;
-        for (let j = 0; j < drawn.length; j++) out[names[j]].push(drawn[j]);
+    const n = xs.length;
+    const placed = [dash_on_axis(xs, ac.xaxiskind, n),
+                    dash_on_axis(ys, ac.yaxiskind, n)]
+        .concat(extra.map(col => dash_on_axis(col, ac.yaxiskind, n)));
+    for (let i = 0; i < n; i++) {
+        if (placed.some(p => p[1][i])) continue;
+        for (let j = 0; j < placed.length; j++) out[names[j]].push(placed[j][0][i]);
     }
     src.data = ac.join
         ? dash_join_rebuild(out, {x: names[0], y: names[1],
@@ -41667,7 +41633,7 @@ for (let ai = 0; ai < agg_configs.length; ai++) {
             return s;
         });
         const se = dash_fitci_se(Xg, fit, ac.std);
-        const t = (fit.df >= 1) ? dash_t_ppf(0.5 + ac.level / 200, fit.df) : NaN;
+        const t = dash_ci_t(ac.level, fit.df);
         dash_fit_write(src, ac, xg, yg, [yg.map((v, i) => v - t * se[i]),
                                          yg.map((v, i) => v + t * se[i])]);
     } else if (ac.type === 'lpoly') {
@@ -41822,7 +41788,7 @@ for (let ai = 0; ai < agg_configs.length; ai++) {
         let lo = null, hi = null;
         if (isci) {
             const se = dash_fitci_se(Xg, fit, "stdp");
-            const t = (fit.df >= 1) ? dash_t_ppf(0.5 + ac.level / 200, fit.df) : NaN;
+            const t = dash_ci_t(ac.level, fit.df);
             lo = yg.map((v, i) => v - t * se[i]);
             hi = yg.map((v, i) => v + t * se[i]);
         }
@@ -41998,6 +41964,19 @@ for (let ai = 0; ai < agg_configs.length; ai++) {
     // DASH_FIT_BRANCHES_END
     }
 }
+// A CI band's outline (WP-31 H6): [x, y] of the closed polygon round the
+// band, ends included -- x, then x reversed, then the first x; lo, then
+// hi reversed, then the first lo -- or two empty lists unless the three
+// columns are of one length.  GlyphMapper._ci_band_glyphs calls it on
+// the first draw, the outline block below after a move.
+function dash_ci_outline(xs, lo, hi) {
+    let ox = [], oy = [];
+    if (xs.length && lo.length === xs.length && hi.length === xs.length) {
+        ox = xs.concat(xs.slice().reverse(), xs.slice(0, 1));
+        oy = lo.concat(hi.slice().reverse(), lo.slice(0, 1));
+    }
+    return [ox, oy];
+}
 // WP-31 H6: each CI band's outline (a closed Patch round the band, ends
 // included, on a source of its own) redrawn from the band source the refit
 // above wrote, as _ci_band_glyphs builds it.  Column names arrive as data
@@ -42013,12 +41992,8 @@ if (typeof ci_outlines !== "undefined" && ci_outlines) {
         const xs = own(kx) ? Array.from(src.data[kx]) : [];
         const lo = own(klo) ? Array.from(src.data[klo]) : [];
         const hi = own(khi) ? Array.from(src.data[khi]) : [];
-        let ox = [], oy = [];
-        if (xs.length && lo.length === xs.length && hi.length === xs.length) {
-            ox = xs.concat(xs.slice().reverse(), xs.slice(0, 1));
-            oy = lo.concat(hi.slice().reverse(), lo.slice(0, 1));
-        }
-        osrc.data = {x_ci_outline: ox, y_ci_outline: oy};
+        const o = dash_ci_outline(xs, lo, hi);
+        osrc.data = {x_ci_outline: o[0], y_ci_outline: o[1]};
         osrc.change.emit();
     }
 }
@@ -49559,12 +49534,14 @@ _DASH_TS_UNITS = {"td": "d", "tw": "w", "tm": "m", "tq": "q", "th": "h",
 def _dash_unix_ms_to_unit(ms, unit):
     """The value of epoch milliseconds *ms* in a Stata date *unit* ("d",
     "w", "m", "q", "h" or "y"), with the fraction of the period elapsed;
-    None outside Stata's dates: the page's ``dash_unix_ms_to_unit``."""
+    None outside Stata's dates: the page's ``dash_ms_to_ts_unit`` (one
+    definition with its date ticks and its dash_stata_value_of, ARCH-4
+    task 5a)."""
     try:
         ms = float(ms)
     except (TypeError, ValueError, OverflowError):
         return None
-    return _dash_js_memo("dash_unix_ms_to_unit", ms,
+    return _dash_js_memo("dash_ms_to_ts_unit", ms,
                          unit if isinstance(unit, str) else None)
 
 
@@ -49661,46 +49638,7 @@ return [b, a];
 }
 return [a, b];
 }
-function dash_r_days_from_civil(y, m, d) {
-let yy, mp, era, yoe, doy, doe;
-yy = y;
-mp = m - 3;
-if (m <= 2) {
-yy = y - 1;
-mp = m + 9;
-}
-era = dash_r_fdiv(yy, 400);
-yoe = yy - era * 400;
-doy = dash_r_fdiv(153 * mp + 2, 5) + d - 1;
-doe = yoe * 365 + dash_r_fdiv(yoe, 4) - dash_r_fdiv(yoe, 100) + doy;
-return era * 146097 + doe - 719468;
-}
-function dash_r_civil_from_days(days) {
-let z, era, doe, yoe, doy, mp, d, m, y;
-z = days + 719468;
-era = dash_r_fdiv(z, 146097);
-doe = z - era * 146097;
-yoe = dash_r_fdiv(doe - dash_r_fdiv(doe, 1460) + dash_r_fdiv(doe, 36524) - dash_r_fdiv(doe, 146096), 365);
-doy = doe - (365 * yoe + dash_r_fdiv(yoe, 4) - dash_r_fdiv(yoe, 100));
-mp = dash_r_fdiv(5 * doy + 2, 153);
-d = doy - dash_r_fdiv(153 * mp + 2, 5) + 1;
-m = mp - 9;
-if (mp < 10) {
-m = mp + 3;
-}
-y = yoe + era * 400;
-if (m <= 2) {
-y += 1;
-}
-return [y, m, d];
-}
-function dash_r_ts_next_month(y, m) {
-if (m === 12) {
-return dash_r_days_from_civil(y + 1, 1, 1);
-}
-return dash_r_days_from_civil(y, m + 1, 1);
-}
-function dash_r_ts_ladder(unit) {
+""" + _DASH_CIVIL_JS + r"""function dash_r_ts_ladder(unit) {
 let per, out, s, g, yrs, d, o;
 per = DASH_TS_PER[unit];
 out = [];
@@ -50087,29 +50025,6 @@ function dash_g12(x) {
     if (Number(dg.charAt(11)) % 2 === 1) return c;
     const v = Number(dg.charAt(0) + "." + dg.slice(1, 12) + "e" + t[1]);
     return x < 0 ? -v : v;
-}
-function dash_ms_to_ts_unit(ms, unit) {
-    if (ms === null || ms === undefined || typeof ms === "boolean") return null;
-    ms = Number(ms);
-    const E = @@DASH_TS_EPOCH@@;
-    if (!(isFinite(ms) && @@DASH_TS_MSMIN@@ + E <= ms && ms <= @@DASH_TS_MSMAX@@ + E)) return null;
-    if (unit === "d") return (ms - E) / 86400000.0;
-    const day = Math.floor(ms / 86400000.0);
-    const frac_day = ms / 86400000.0 - day;
-    const c = dash_r_civil_from_days(day);
-    const y = c[0], mon = c[1] - 1;
-    const first = dash_r_days_from_civil(y, c[1], 1);
-    const nxt = dash_r_ts_next_month(y, c[1]);
-    const in_month = (day - first + frac_day) / (nxt - first);
-    if (unit === "w") {
-        const jan1 = dash_r_days_from_civil(y, 1, 1);
-        return (y - 1960) * 52 + Math.min(51.999, (day - jan1 + frac_day) / 7.0);
-    }
-    const months = (y - 1960) * 12 + mon + in_month;
-    const per = {m: 1, q: 3, h: 6, y: 12}[unit];
-    if (per === undefined) return null;
-    if (unit === "y") return 1960 + months / 12.0;
-    return months / per;
 }
 // One value of _stata_dates_to_datetime, as epoch ms; NaN for no date.
 function dash_ts_unit_to_ms(v, kind) {
@@ -52193,20 +52108,49 @@ function dash_axis_extent(a, models, base, every) {
     }
     return lo === null ? null : [lo, hi];
 }
+// Days since 1970-01-01 of the start of whole period p of a period kind
+// (%tw-%ty: Jan 1 + 7k of its year, the first of its month, quarter or
+// half, Jan 1), by civil-calendar arithmetic (dash_r_days_from_civil)
+// that holds every integer year; NaN for any other kind.  The period
+// starts of dash_axis_period_start and dash_literal_to_ms.
+function dash_period_start_days(p, kind) {
+    if (kind === "ty") return dash_r_days_from_civil(p, 1, 1);
+    const per = kind === "tm" ? 12 : kind === "tq" ? 4 : kind === "th" ? 2
+        : kind === "tw" ? 52 : 0;
+    if (!per) return NaN;
+    const y = 1960 + Math.floor(p / per), k = p - (y - 1960) * per;
+    if (kind === "tw") return dash_r_days_from_civil(y, 1, 1) + 7 * k;
+    return dash_r_days_from_civil(y, k * (12 / per) + 1, 1);
+}
 // D80 batch 2: period p of a period kind (%tw-%ty) as epoch ms, its start
-// (_dash_units_to_axis's twin); NaN for any other kind.
+// (_dash_units_to_axis's twin); NaN for any other kind, and past the
+// 8.64e15 ms a JavaScript Date holds (years -271821 to 275760).
 function dash_axis_period_start(p, kind) {
-    const d = new Date(0);
-    if (kind === "ty") { d.setUTCFullYear(p, 0, 1); return d.getTime(); }
-    if (kind === "tw") {
-        const y = Math.floor(p / 52);
-        d.setUTCFullYear(1960 + y, 0, 1 + 7 * (p - 52 * y));
-        return d.getTime();
-    }
-    const per = kind === "tm" ? 1 : kind === "tq" ? 3 : kind === "th" ? 6 : NaN;
-    const mo = p * per, y = Math.floor(mo / 12);
-    d.setUTCFullYear(1960 + y, mo - 12 * y, 1);
-    return d.getTime();
+    const ms = dash_period_start_days(p, kind) * 86400000;
+    return Math.abs(ms) <= 8640000000000000 ? ms : NaN;
+}
+// _dash_literal_to_ms, one value: a literal coordinate's (scatteri, pci,
+// pcarrowi, text, base(), an off-date tick) Stata value of a date kind
+// as epoch ms, for every year a browser can draw (WP-30 P1.23a, A77):
+// %td days times 86,400,000 and %tc/%tC milliseconds after 01jan1960, a
+// period kind at its period's start (dash_period_start_days), a fraction
+// linearly toward the next one's; outside Stata's dates too, as twoway
+// draws scatteri 1300 99999999.  NaN for an unknown kind, or a position
+// that is not finite or past 8.64e15 ms.  The page never moves a
+// literal: the build alone calls it.
+function dash_literal_to_ms(v, kind) {
+    const E = -315619200000;
+    let out;
+    if (kind === "td") out = v * 86400000 + E;
+    else if (kind === "tc" || kind === "tC") out = v + E;
+    else if (kind === "tw" || kind === "tm" || kind === "tq" || kind === "th"
+             || kind === "ty") {
+        const f = Math.floor(v);
+        const a = dash_period_start_days(f, kind) * 86400000;
+        const b = dash_period_start_days(f + 1, kind) * 86400000;
+        out = (v === f) ? a : a + (v - f) * (b - a);
+    } else return NaN;
+    return (isFinite(out) && Math.abs(out) <= 8640000000000000) ? out : NaN;
 }
 // A bar on a period axis drawn at epoch ms c: its period's ends d periods
 // each side, a fraction placed linearly within its period, as
@@ -54201,21 +54145,6 @@ function dash_cvar_ticks(lo, hi, ts) {
   return dash_r_cvar_ticks(lo, hi, ts.mode, ts.n, Array.from(ts.extra || []),
                            !!ts.minmax);
 }
-function dash_cvar_to_ms(u, kind) {
-  // _dash_units_to_axis, one value: a date kind's Stata units as epoch ms;
-  // NaN outside Stata's dates, 01jan0100 to 31dec9999, where there is no
-  // date to draw (dash_date_units' own range).
-  const E = dash_ts_unit_to_ms(0, "td");
-  let ms;
-  if (kind === "td") ms = u * 86400000 + E;
-  else if (kind === "tc" || kind === "tC") ms = u + E;
-  else {
-    const f = Math.floor(u);
-    const a = dash_ts_unit_to_ms(f, kind), b = dash_ts_unit_to_ms(f + 1, kind);
-    ms = u === f ? a : a + (u - f) * (b - a);
-  }
-  return Number.isNaN(dash_date_units(ms, "tc")) ? NaN : ms;
-}
 function dash_cvar_key_ticks(pl, lo, hi) {
   // _dash_cvar_key_ticks: the bar ticked over lo .. hi (column units).
   const bar = pl.cbar;
@@ -54236,7 +54165,7 @@ function dash_cvar_key_ticks(pl, lo, hi) {
   const out = new Map();
   for (const u of t) {
     if (!isFinite(u)) continue;
-    const pos = kind ? dash_cvar_to_ms(u, kind) : u;
+    const pos = kind ? dash_axis_value_of(u, kind) : u;
     if (!isFinite(pos) || out.has(pos)) continue;
     const k = pykey(u);
     out.set(pos, (k in lab) ? String(lab[k])
@@ -54347,13 +54276,25 @@ function dash_cvar_relevel_steps(pl, dom) {
 }
 function dash_cvar_step_bar(pl, colours, cuts, step) {
   // _dash_cvar_step_bar: a stepped key's own bar mapper over the axis
-  // range exactly (WP-42 CV-8).
-  // _dash_cvar_bar_palette: a zscale(range()) end beyond the axis range
-  // stretches the end levels to it, the bar then in equal bins.
+  // range exactly (WP-42 CV-8), its levels from dash_cvar_bar_palette.
   const b = pl.bar;
   if (!b) return;
+  const got = dash_cvar_bar_palette(colours, cuts, step, pl.zrange, pl.bins);
+  b.palette = got[0];
+  b.low = got[1];
+  b.high = got[2];
+}
+// [palette, low, high] of a stepped key's bar (WP-42 CV-8): the level
+// colours over twoway's axis range, cuts[0] - step .. cuts[last] + step;
+// a zscale(range()) end beyond it (zrange, [low or null, high or null])
+// moves that end out, and the bar is then drawn in nb equal bins (1024
+// when nb is not given, the build's _DASH_LOG_STEP_BINS), each in the
+// level of its centre (a centre on a cut in the level below), so the end
+// levels stretch to it.  _dash_cvar_bar_palette calls it on the first
+// draw, dash_cvar_step_bar after a move.
+function dash_cvar_bar_palette(colours, cuts, step, zrange, nb) {
   let blo = cuts[0] - step, bhi = cuts[cuts.length - 1] + step;
-  const zr = pl.zrange || [null, null];
+  const zr = zrange || [null, null];
   let wide = false;
   if (zr[0] !== null && zr[0] !== undefined && zr[0] < blo) {
     blo = Number(zr[0]); wide = true;
@@ -54363,16 +54304,14 @@ function dash_cvar_step_bar(pl, colours, cuts, step) {
   }
   let pal = colours.slice();
   if (wide && bhi > blo) {
-    const nb = pl.bins || 1024;
+    const n = nb || 1024;
     pal = [];
-    for (let k = 0; k < nb; k++) {
-      const c = blo + (bhi - blo) * (k + 0.5) / nb;
+    for (let k = 0; k < n; k++) {
+      const c = blo + (bhi - blo) * (k + 0.5) / n;
       pal.push(colours[cuts.filter((x) => x < c).length]);
     }
   }
-  b.palette = pal;
-  b.low = blo;
-  b.high = bhi;
+  return [pal, blo, bhi];
 }
 function dash_cvar_drop_nonpositive_ticks(bar) {
   // _dash_cvar_drop_nonpositive_ticks: a log key keeps its positive ticks.
@@ -62053,13 +61992,12 @@ _DASH_FIGURE_TOOLS = ("pan,wheel_zoom,box_zoom,box_select,lasso_select,"
                       "undo,redo,reset,save")
 
 #: The name the save button gives the PNG of a grid: dashboard.png.  The
-#: browser adds the extension from the image's type.
+#: browser adds the extension from the image's type.  A Stata name may
+#: name the PNG of one layout(bs) item instead (the page's
+#: dash_save_stem: dash.ado admits at most 22 characters for a graph; 32
+#: is Stata's own ceiling for a name, and anything else falls back to
+#: this).
 _DASH_SAVE_NAME = "dashboard"
-
-#: A Stata name, which is what may name the PNG of one layout(bs) item.
-#: dash.ado admits at most 22 characters for a graph; 32 is Stata's own
-#: ceiling for a name, and anything else falls back to _DASH_SAVE_NAME.
-_DASH_SAVE_NAME_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,31}")
 
 #: The Save as SVG action's callback (WP-30 P1.28b; M8, register P1.28.2,
 #: research p1-28 section 3).  ``_dash_name_save`` puts it beside every save
@@ -62449,9 +62387,16 @@ function dash_composite_download(blob, filename) {
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
+// The file stem a save writes: name when it is a Stata name (a letter or
+// _, then at most 31 letters, digits or _), "dashboard" otherwise.
+// _dash_save_filename calls it for every save button's file name;
+// dash_composite_save for the whole dashboard's.
+function dash_save_stem(name) {
+  return (typeof name === "string"
+          && /^[A-Za-z_][A-Za-z0-9_]{0,31}$/.test(name)) ? name : "dashboard";
+}
 function dash_composite_save(kind, grid, name, m) {
-  const stem = (typeof name === "string"
-                && /^[A-Za-z_][A-Za-z0-9_]{0,31}$/.test(name)) ? name : "dashboard";
+  const stem = dash_save_stem(name);
   const say = () => window.alert("dash: this browser could not write an image "
     + "of the whole dashboard; use the save button for a PNG of the graphs.");
   try {
@@ -62600,10 +62545,12 @@ def _dash_save_filename(name=None):
     also what every grid is saved as.  The name reaches the page only as a
     Bokeh model property, and the browser uses it as the download's file
     name; holding it to a Stata name keeps a hand-built spec from putting a
-    path separator, a control character or a very long string there.
+    path separator, a control character or a very long string there.  The
+    rule is the page's ``dash_save_stem``, which its whole-dashboard save
+    (``dash_composite_save``) calls too (ARCH-4 option B).
     """
-    s = name if isinstance(name, str) else ""
-    return s if _DASH_SAVE_NAME_RE.fullmatch(s) else _DASH_SAVE_NAME
+    return str(_dash_js("dash_save_stem",
+                        name if isinstance(name, str) else None))
 
 
 #: The page's one toolbar (the maintainer's ruling of 01nov2026, DECISIONS
@@ -65459,22 +65406,17 @@ def _dash_cvar_bar_palette(colours, cuts, step, zrange=None, nb=None):
     level colours over twoway's axis range, cuts[0] - step .. cuts[-1] +
     step; a zscale(range()) end beyond it (*zrange*, ``[low or None,
     high or None]``) moves that end out, and the bar is then drawn in
-    *nb* equal bins, each in the level of its centre (a centre on a cut
-    in the level below), so the end levels stretch to it."""
-    blo, bhi = cuts[0] - step, cuts[-1] + step
-    zlo, zhi = (list(zrange) + [None, None])[:2] if zrange else (None, None)
-    wide = False
-    if zlo is not None and zlo < blo:
-        blo, wide = float(zlo), True
-    if zhi is not None and zhi > bhi:
-        bhi, wide = float(zhi), True
-    if not wide or not bhi > blo:
-        return list(colours), blo, bhi
-    nb = int(nb or _DASH_LOG_STEP_BINS)
-    pal = [colours[sum(1 for c in cuts
-                       if c < blo + (bhi - blo) * (k + 0.5) / nb)]
-           for k in range(nb)]
-    return pal, blo, bhi
+    *nb* equal bins (``_DASH_LOG_STEP_BINS`` when not given), each in the
+    level of its centre (a centre on a cut in the level below), so the end
+    levels stretch to it: the page's ``dash_cvar_bar_palette``, which its
+    ``dash_cvar_step_bar`` calls after a move (ARCH-4 option B)."""
+    zr = (list(zrange) + [None, None])[:2] if zrange else [None, None]
+    pal, blo, bhi = _dash_js(
+        "dash_cvar_bar_palette", list(colours),
+        np.asarray(cuts, dtype=float), float(step),
+        [None if z is None else float(z) for z in zr],
+        int(nb or _DASH_LOG_STEP_BINS))
+    return list(pal), float(blo), float(bhi)
 
 
 def _dash_cvar_drop_nonpositive_ticks(cbar):
@@ -86821,7 +86763,6 @@ class ServerAppBuilder:
                       # block and by _dash_save_filename, and the SVG
                       # action beside it (WP-30 P1.28b).
                       "_DASH_FIGURE_TOOLS", "_DASH_SAVE_NAME",
-                      "_DASH_SAVE_NAME_RE",
                       "_DASH_SVG_SAVE_JS", "_DASH_SVG_SAVE_ICON",
                       "_DASH_KEY_PNG_SAVE_JS",
                       "_DASH_TOOLBAR_OVERLAY_CSS", "_DASH_WIDTH_SCALE_JS",
@@ -86943,8 +86884,7 @@ class ServerAppBuilder:
                          "_dash_layer_axis_names", "_dash_date_transform",
                          "_dash_spec_units", "_dash_spec_field",
                          "_dash_layer_in_axis_units", "_dash_axis_unit_format",
-                         "_dash_days_from_civil",
-                         "_dash_period_start_days", "_dash_literal_to_ms",
+                         "_dash_literal_to_ms",
                          "_dash_stata_number_of", "_dash_off_date_ticks",
                          "_dash_finish_off_date_axes",
                          "_dash_note_not_dates", "_dash_date_axis_spec",
@@ -86956,7 +86896,7 @@ class ServerAppBuilder:
                          # on the served page, not here.
                          "_tooltip_precision",
                          "_fp_grid",
-                         "_fp_report_unsupported", "_t_ppf",
+                         "_fp_report_unsupported",
                          # The shared dispatch.  Copied verbatim, like the
                          # statistical helpers above and for the same reason:
                          # both modes then run the SAME table, so a plot type

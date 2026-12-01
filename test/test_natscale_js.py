@@ -259,7 +259,7 @@ class TestJsTsnatscaleEqualsPython:
                                          for u in units])
         pairs = [[m, u] for m in stamps[::3] for u in units]
         bad = [(c, g) for c, g, w in zip(
-            pairs, to_unit, _engine("dash_unix_ms_to_unit", pairs))
+            pairs, to_unit, _engine("dash_ms_to_ts_unit", pairs))
             if w != g]
         # and the build's name, which reads the same function
         assert all(dr._dash_unix_ms_to_unit(*c) == g

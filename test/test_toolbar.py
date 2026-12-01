@@ -285,6 +285,17 @@ class TestSaveFilename:
     def test_a_value_that_is_not_text_is_dashboard(self, name):
         assert dr._dash_save_filename(name) == "dashboard"
 
+    @pytest.mark.parametrize("name", [
+        "g1", "_", "a" * 32, "a" * 33, "1g", "g1\n", "\ng1", "../g1",
+        "gé", "", None, 7, "dashboard"])
+    def test_one_rule_with_the_whole_dashboard_save(self, name):
+        """ARCH-4 task 5a: the stem is the page's dash_save_stem, which
+        _dash_save_filename calls and the page's dash_composite_save
+        calls for the whole dashboard's file: one rule, one answer."""
+        page = dr._dash_js("dash_save_stem", name)
+        assert dr._dash_save_filename(name) == page
+        assert "const stem = dash_save_stem(name);" in dr._DASH_COMPOSITE_JS
+
     def test_a_huge_name_is_refused_without_being_scanned(self):
         """The pattern is bounded at 32 characters and has no nested
         repetition, so a megabyte of name costs what 33 characters do."""

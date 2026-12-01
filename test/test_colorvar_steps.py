@@ -375,6 +375,23 @@ class TestTheBarHelpers:
         # Bins of 1: 0..5 the first level, 15..30 the last.
         assert pal[:5] == ["#a"] * 5 and pal[15:] == ["#d"] * 15
 
+    @pytest.mark.parametrize("zr,nb", [
+        (None, None), ([None, 30.0], 30), ([-7.5, None], None),
+        ([-7.5, 40.0], 64), ([None, 20.0], 16), ([25.0, -3.0], None)])
+    def test_the_page_s_bar_after_a_move_is_the_first_draw_s(self, zr, nb):
+        """ARCH-4 task 5a: one rule, the page's dash_cvar_bar_palette.  The
+        first draw's _dash_cvar_bar_palette calls it, and the page's
+        dash_cvar_step_bar writes what it returns on the key's bar after a
+        move: the same palette, low and high for every zrange and bin
+        count."""
+        cols = ["#a", "#b", "#c", "#d"]
+        cuts, step = [5.0, 10.0, 15.0], 5.0
+        want = dr._dash_cvar_bar_palette(cols, cuts, step, zr, nb)
+        bar = dr.DashStandIn(palette=[], low=0.0, high=1.0)
+        pl = dr.DashStandIn(bar=bar, zrange=zr, bins=nb or 1024)
+        dr._dash_js_after("dash_cvar_step_bar", pl, cols, cuts, step)
+        assert (bar["palette"], bar["low"], bar["high"]) == want
+
 
     def test_a_log_key_drops_its_non_positive_ticks(self):
         from bokeh.models import FixedTicker

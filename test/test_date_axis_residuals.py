@@ -823,8 +823,9 @@ _PLAIN_DIGESTS = {
         # export reads a multi filter's label as its text, against
         # 9f8d3507: da335530... -> a8966cec....  ARCH-4 task 5a, the page's
         # dash_axis_place joins through dash_axis_join, against 6b74433c:
-        # a8966cec... -> 25109b3a....
-        "25109b3a4cd5a09c1d1182ca00879fda8f0bf413dff8db7aad6a79ed3e5430bc",
+        # a8966cec... -> 25109b3a....  Task 5a's light rules, against
+        # 437a3bad: 25109b3a... -> c145051a....
+        "c145051a1d3ff315b496458105e0b920c7324ca76f0ffe460c1700de1e10b4d5",
     ("saved", "yaxis2"):
         # ARCH-4 option B batch 1, the same proof against fbae9031:
         # 0d7e582f... -> 33ca4736....  Batch 3c, the same proof against
@@ -833,8 +834,9 @@ _PLAIN_DIGESTS = {
         # binary search, against fe14573c: 83b6fc24... -> 8f05654d....
         # The composite export's multi filter label, against 9f8d3507:
         # 8f05654d... -> 733c6cb5....  ARCH-4 task 5a's dash_axis_join,
-        # against 6b74433c: 733c6cb5... -> a8fa01aa....
-        "a8fa01aa761d2b617fd08027c75d41915dd0393a4fb079993250bb0db506a849",
+        # against 6b74433c: 733c6cb5... -> a8fa01aa....  Task 5a's light
+        # rules, against 437a3bad: a8fa01aa... -> ac7cc9cd....
+        "ac7cc9cd54f75ca9d8a68dec513787a3a593d76566a0e0d4c55510e9ef569304",
     ("served", "plain"):
         "85adaf761c753e411a344c0ecc490bfeb40e7e1752e4a93a848668f09d70c6e5",
     ("served", "yaxis2"):
@@ -1314,6 +1316,48 @@ class TestOffDateLiterals:
                     bad.append(kind)
         assert not bad, bad
 
+    def test_a_period_straddling_the_browser_s_limit_is_drawn(self):
+        """ARCH-4 task 5a: a literal is placed by the page's
+        dash_literal_to_ms, whose period starts are civil-calendar
+        arithmetic for every year (dash_period_start_days), not a
+        JavaScript Date, which has no start past 8.64e15 ms: a fraction of
+        a period that begins or ends past the browser's dates and lands
+        inside them is drawn where it falls, as the Python rule drew it
+        before.  The oracle: datetime's calendar moved by whole 400-year
+        cycles (146,097 days each)."""
+        import datetime
+
+        def days(y, m, d=1):
+            k = (y - 2000) // 400
+            return (datetime.date(y - 400 * k, m, d).toordinal()
+                    - datetime.date(1970, 1, 1).toordinal() + 146097 * k)
+
+        cases = [  # kind, period, fraction, its start, the next start
+            ("ty", 275760, 0.5, (275760, 1), (275761, 1)),
+            ("tm", (275760 - 1960) * 12 + 8, 0.25, (275760, 9), (275760, 10)),
+            ("tq", (275760 - 1960) * 4 + 2, 0.5, (275760, 7), (275760, 10)),
+            ("th", (275760 - 1960) * 2 + 1, 0.25, (275760, 7), (275761, 1)),
+            ("ty", -271821, 0.5, (-271821, 1), (-271820, 1)),
+            ("tm", (-271821 - 1960) * 12 + 3, 0.75, (-271821, 4),
+             (-271821, 5)),
+        ]
+        bad = []
+        for kind, p, frac, a, b in cases:
+            a_ms = days(*a) * 86400000.0
+            b_ms = days(*b) * 86400000.0
+            want = a_ms + frac * (b_ms - a_ms)
+            assert abs(want) <= 8.64e15
+            got = float(dr._dash_literal_to_ms([p + frac], kind)[0])
+            if got != want:
+                bad.append((kind, p + frac, got, want))
+        # %tw 36 of 275760 starts 9sep, the next 16sep, past the last date
+        w = (275760 - 1960) * 52 + 36
+        a_ms = (days(275760, 1) + 252) * 86400000.0
+        want = a_ms + 0.5 * (7 * 86400000.0)
+        if float(dr._dash_literal_to_ms([w + 0.5], "tw")[0]) != want:
+            bad.append(("tw", w + 0.5))
+        assert not bad, bad
+
     def test_the_civil_calendar_round_trips(self):
         years = (list(range(-1000, -989)) + list(range(-1, 102))
                  + [1959, 1960, 1961, 9998, 9999, 10000, 10001, 275759])
@@ -1329,8 +1373,19 @@ class TestOffDateLiterals:
                     else:
                         z_want = _np_ms(y, m, 1) // 86400000
                         dd = 1
-                    z = int(dr._dash_days_from_civil(y, m, dd))
-                    rows.append((y, m, dd, z, z_want))
+                    rows.append((y, m, dd, None, z_want))
+        # The way there is the page's dash_r_days_from_civil (ARCH-4 task
+        # 5a: its Python copy _dash_days_from_civil is gone), the years of
+        # one (month, day) in one call.
+        days = {}
+        for y, m, dd, _z, _w in rows:
+            days.setdefault((m, dd), []).append(y)
+        got = {}
+        for (m, dd), ys in days.items():
+            for y, z in zip(ys, dr._dash_js_map(
+                    "dash_r_days_from_civil", [float(y) for y in ys], m, dd)):
+                got[(y, m, dd)] = int(z)
+        rows = [(y, m, dd, got[(y, m, dd)], w) for y, m, dd, _z, w in rows]
         # The way back is the page's dash_civil_from_days (ARCH-4 option
         # B: its Python copy is gone), all the days in one call.
         backs = dr._dash_js_map("dash_civil_from_days",
