@@ -211,6 +211,11 @@ The Python copy of the Stata format writer is gone: `_dash_fmt`, `_dash_fmt_text
 
 Proof: each converted function against the old Python on the real calls of the 1,002 record entries, types held (an int is not a float): identical.  The page digests that hold script text changed by the dropped generated-block markers alone (the old script constants spliced in give the old digests).  The record (L2, callback code masked) is identical under both Bokeh versions; the function vectors (L3) replay unchanged.
 
+## For the speed task (TR-B5)
+
+- The engine starts once per process, at the first rule a build runs: about 0.23 s, of which 0.19 s builds the library's text from the page's script blocks (measured 01dec2026; the cold first lowess call on 6,000 rows took 0.326 s, the rule itself 0.09 s).  In a Stata session the first `dash` command that draws a computed layer pays it.  The served app already carries the text built once (`_DASH_JS_LIBRARY_Z`); the package could do the same.
+- Timed alone (median of five), the page's rules have not been slower than the Python they replaced where measured: lowess 0.091 s against numpy's 0.141 s on 6,000 rows and equal on 10,000.
+
 ## Retirement list (proposed to the maintainer at ARCH-4's close)
 
 Nothing below is removed before the maintainer approves the list (PLAN.md section 5); until then each item stays and its tests stay green.

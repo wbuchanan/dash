@@ -301,6 +301,15 @@ class TestTheCostIsBounded:
     """Generous bounds: they catch the old cost coming back, not a slow
     machine."""
 
+    @pytest.fixture(autouse=True)
+    def _engine_started(self):
+        # The rules run in the page's library, started once per process:
+        # about 0.23 s, 0.19 s of it building the library's text (measured
+        # 01dec2026).  A cost test times the rule, not that start, whichever
+        # test runs first (BUGS.md, "The lowess cost test timed the page's
+        # library starting when it ran first in its process").
+        dr._dash_js("dash_wmean", [1.0], [1.0])
+
     def test_lowess_is_several_times_faster_than_the_old_loop(self):
         # The old loop's cost was measured here, on macOS: libm's pow and
         # BLAS's thread pool.  GitHub's Linux runner ran it in 0.15 s and
@@ -315,7 +324,8 @@ class TestTheCostIsBounded:
         t0 = time.perf_counter()
         GM._stata_lowess(x, y)
         t_new = time.perf_counter() - t0
-        # Measured about 4.7x; 2x leaves room for a loaded machine.
+        # Measured about 4.7x (the numpy loop, 24sep2026) and 5.6x (the
+        # page's dash_lowess, 01dec2026); 2x leaves room for a loaded machine.
         assert t_new * 2.0 < t_old, (t_new, t_old)
 
     def test_lowess_on_ten_thousand_rows(self):
