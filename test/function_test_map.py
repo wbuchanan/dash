@@ -941,7 +941,7 @@ FUNCTIONS = {
  '_dash_qualified_frame': 'test/test_server_layer_defects.py::TestTheQualifierReader::test_a_malformed_in_is_ignored_rather_than_raising',
  '_dash_qualified_frame.<locals>._bound': 'test/test_adversarial_matrix.py::TestIfQualifierExhaustion::test_an_in_range_too_long_for_int_is_read_not_raised',
  '_dash_range_pair': 'test/test_help_claims_6.py::TestTheFitRangeIsReadSafely::test_an_unreadable_range_draws_the_observed_range',
- '_dash_range_bounds': 'test/test_value_bounds.py::TestRangeBounds::test_each_form',
+ '_dash_range_arg': 'test/test_value_bounds.py::TestRangeBounds::test_what_the_page_reads',
  '_dash_axis_numbers': 'test/test_yaxis_both.py::TestTokens::test_each_form',
  # WP-31 S09 (C10c): axes three to nine
  '_dash_axis_nos': 'test/test_axes_three_to_nine.py::TestTheAccessors::test_axis_nos',

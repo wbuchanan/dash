@@ -426,6 +426,12 @@ function dashjs_dec(v) {
   }
   if ("$n" in v) return DASHJS_N[v.$n];
   if ("$b" in v) return Array.from(dashjs_doubles(v.$b));
+  if ("$r" in v) {
+    const a = dashjs_doubles(v.$r[0]), r = v.$r[1], c = v.$r[2];
+    const out = new Array(r);
+    for (let i = 0; i < r; i++) out[i] = Array.from(a.subarray(i * c, (i + 1) * c));
+    return out;
+  }
   if ("$o" in v) return Object.fromEntries(v.$o.map((kv) => [kv[0], dashjs_dec(kv[1])]));
   throw new Error("an argument the engine cannot read");
 }
@@ -632,7 +638,8 @@ def _dash_js_key(k):
 def _dash_js_enc(v):
     """*v* as the engine's JSON: a number JSON cannot hold as a tag; a 1-D
     numeric array as base64 little-endian doubles (the script receives a
-    plain array); a dict as its key and value pairs."""
+    plain array), a 2-D one as one block of them (the script receives an
+    array of row arrays); a dict as its key and value pairs."""
     if v is None or isinstance(v, str):
         return v
     if isinstance(v, (bool, np.bool_)):
@@ -653,6 +660,11 @@ def _dash_js_enc(v):
         if v.ndim == 1 and v.dtype.kind in "fiub":
             return {"$b": base64.b64encode(np.ascontiguousarray(
                 v, dtype="<f8").tobytes()).decode("ascii")}
+        if v.ndim == 2 and v.dtype.kind in "fiub":
+            # a matrix as its rows (a design): one block of doubles
+            return {"$r": [base64.b64encode(np.ascontiguousarray(
+                v, dtype="<f8").tobytes()).decode("ascii"),
+                int(v.shape[0]), int(v.shape[1])]}
         return [_dash_js_enc(x) for x in v.tolist()]
     if isinstance(v, (list, tuple)):
         return [_dash_js_enc(x) for x in v]
@@ -23272,7 +23284,7 @@ class GlyphMapper:
         """``(n, range)``: what :func:`_fit_grid` reads from *options*, for
         the saved page's refit (WP-31 F1a).  *n* is the point count it uses;
         *range* is ``[lo, hi]`` as written, either one None for a ``.`` (the
-        data's own bound, ``_dash_range_bounds``), or None for no range()
+        data's own bound), or None for no range()
         or one that cannot be read (the observed range).  Silent: the
         mapper has already named what it cannot read."""
         with warnings.catch_warnings():
@@ -25334,44 +25346,17 @@ class GlyphMapper:
 
     @staticmethod
     def _fp_plot_grid(x_all: "np.ndarray", y_all: "np.ndarray",
-                      x_est: "np.ndarray", y_est: "np.ndarray") -> "np.ndarray":
-        """The x values a weighted fpfit is drawn at, as Stata selects them.
-
-        twoway__fpfit_serset.ado keeps every row the plot's if/in admits,
-        fits fracpoly on the rows with a usable weight, then runs ``sort x
-        y; keep if x != x[_n-1]`` over ALL the kept rows and predicts with
-        ``fracpred``, which predicts ``if e(sample)`` only (fracpred.ado:32).
-        So a distinct x whose lowest-y row is one the weight excluded gets a
-        missing prediction and is omitted from the serset, even when another
-        row at that x was in the estimation sample.  Measured on nlsw88
-        ``[aw=hours]``: 1543 plotted points where the estimation sample has
-        1544 distinct x values (ttl_exp 16.31: the hours-missing row has the
-        smaller wage and sorts first).  Unweighted, the two samples are the
-        same rows and this is :func:`_fp_grid`.
-
-        Args:
-            x_all, y_all: The plot's rows (x and y non-missing).
-            x_est, y_est: The estimation sample (usable weight).
-
-        Returns:
-            Sorted distinct x values of the plot's rows whose first row in
-            (x, y) order is in the estimation sample.
-        """
-        if len(x_all) == len(x_est):
-            return _fp_grid(x_est)
-        o = np.lexsort((y_all, x_all))
-        ux, first = np.unique(x_all[o], return_index=True)
-        ymin_all = y_all[o][first]
-        oe = np.lexsort((y_est, x_est))
-        uxe, firste = np.unique(x_est[oe], return_index=True)
-        ymin_est = y_est[oe][firste]
-        pos = np.searchsorted(uxe, ux)
-        pos = np.minimum(pos, max(len(uxe) - 1, 0))
-        keep = (len(uxe) > 0) & (uxe[pos] == ux) & (ymin_est[pos] == ymin_all)
-        grid = ux[keep]
-        if len(grid) > _FP_GRID_MAX:
-            return np.linspace(float(grid[0]), float(grid[-1]), _FP_GRID_MAX)
-        return grid.astype(float)
+                      x_est: "np.ndarray", y_est: "np.ndarray"
+                      ) -> "np.ndarray":
+        """The x a weighted fpfit is drawn at (D-28.c): the page's
+        ``dash_fp_plot_grid``, the distinct x of all plot rows whose first
+        row in (x, y) order is in the estimation sample (fracpred predicts
+        only there).  A float array."""
+        return np.asarray(_dash_js(
+            "dash_fp_plot_grid", np.asarray(x_all, dtype=float),
+            np.asarray(y_all, dtype=float), np.asarray(x_est, dtype=float),
+            np.asarray(y_est, dtype=float), _FP_GRID_MAX, arrays="numpy"),
+            dtype=float)
 
     @classmethod
     def _predict_fp2(cls, x_grid: "np.ndarray", fit: dict) -> "np.ndarray":
@@ -31752,121 +31737,65 @@ def _dash_fit_points_of(options, n_cap=100_000):
 
 def _fit_grid(x: "np.ndarray", options: dict,
               layer: str = "fit") -> "np.ndarray":
-    """The x values a fitted line is drawn at, as Stata chooses them.
-
-    ``x_i = min + (i-1)*(max-min)/(n-1)`` for i = 1..n, with ``n()``
-    defaulting to 100 and min/max the OBSERVED range
-    (ado/base/_/_gs_x_create.ado) -- or the two numbers of ``range(# #)``,
-    which twoway lfit, qfit, lfitci and qfitci draw over instead, beyond
-    the data where the range is wider (twoway_lfit_parse.class: Range(),
-    passed to _gs_x_create as min() and max()).  Measured 23sep2026:
-    ``twoway lfit mpg weight, range(1000 6000)`` plots x = 1000, 3500,
-    6000.  dash read n() here and never range(), so the option was
-    accepted and the line drawn over the observed range in silence.
-
-    Args:
-        x:       Cleaned x observations.
-        options: Translated plot-level options; ``n()`` overrides the count
-                 and ``range()`` the span.
-        layer:   The plot type, for the note on an unreadable range().
-
-    Returns:
-        The evaluation grid.
-    """
-    # atobs (WP-31 C4): twoway evaluates the fit at every observation of
-    # the sample (twoway__lfit_serset.ado: no _gs_x_create grid), sorted by
-    # x, duplicates included (fit_options_truth.json F01); each distinct x
-    # once draws the same line.  n() and range() are not read (dash.ado
-    # refuses atobs with range(), as twoway does).
-    if str((options or {}).get("atobs", "") or "").strip():
-        xa = np.asarray(x, dtype=float)
-        return np.unique(xa[np.isfinite(xa)])
-    # n(1) is twoway's (WP-31 C10a): one point, at the low end, which a
-    # line cannot draw -- twoway's one point is missing and draws nothing.
+    """The x values a fitted line is drawn at, as Stata chooses them: the
+    page's ``dash_fit_grid`` (``n()`` points, 100 by default, from the
+    observed minimum to the maximum, or over ``range(# #)``, a ``.`` the
+    data's own bound; twoway lfit, qfit, lfitci and qfitci; measured
+    23sep2026: ``range(1000 6000)`` plots x = 1000, 3500, 6000; with
+    atobs, WP-31 C4, every distinct observed x).  Python reads the
+    options: n() (:func:`_stat_option_float`, named when unreadable),
+    range() (:func:`_dash_range_arg`) and atobs."""
+    atobs = bool(str((options or {}).get("atobs", "") or "").strip())
     n_pts = int(_stat_option_float(options, "n", float(_FIT_GRID), "fit",
                                    lo=1.0, hi=10000.0) or _FIT_GRID)
-    lo, hi = _dash_range_bounds(options, x, layer,
-                                "drawing over the observed range of x")
-    # An x with no spread is a grid of one value, n() times: twoway lfit
-    # of mpg on a constant weight puts every point at (2500, 24.5)
-    # (measured 24sep2026).  This widened it to [x, x+1], and the fit was
-    # drawn as a sloped segment along a range no observation reaches.
-    return np.linspace(lo, hi, n_pts)
-
-
-def _dash_range_bounds(options: dict, x: "np.ndarray", layer: str = "fit",
-                       what: str = "drawing over the observed range of x"
-                       ) -> "tuple[float, float]":
-    """The span lfit, qfit, lfitci and qfitci draw over, low first.
-
-    twoway reads ``Range(numlist min=2 max=2 missingok)``: a ``.`` stands
-    for the data's own bound, so ``range(. 4000)`` draws from the observed
-    minimum to 4000 and ``range(1000 .)`` from 1000 to the observed maximum
-    (WP-31 C10a; measured, test/fixtures/value_bounds_truth.json
-    range.dot_hi and range.dot_lo).  The two numbers come in either order.
-    No range(), or one that cannot be read (only a hand-written spec gets
-    one: dash.ado refuses it), is the observed range, the latter named
-    once.  NaN in *x* is ignored; never raises.
-    """
+    rng = None if atobs else _dash_range_arg(
+        options, x, layer, "drawing over the observed range of x")
     xa = np.asarray(x, dtype=float)
-    xa = xa[np.isfinite(xa)]
-    dlo = float(np.min(xa)) if xa.size else 0.0
-    dhi = float(np.max(xa)) if xa.size else 0.0
+    return np.asarray(_dash_js("dash_fit_grid", xa[np.isfinite(xa)], n_pts,
+                               rng, atobs, arrays="numpy"), dtype=float)
+
+
+def _dash_range_arg(options: dict, x: "np.ndarray", layer: str = "fit",
+                    what: str = "drawing over the observed range of x"):
+    """range() as the page's ``dash_fit_grid`` takes it: ``[lo, hi]``, a
+    ``.`` None (the data's own bound, WP-31 C10a; measured,
+    test/fixtures/value_bounds_truth.json range.dot_hi and range.dot_lo),
+    or None for no range().  One that cannot be read as two numbers (only a
+    hand-written spec gets one: dash.ado refuses it) is named once and is
+    no range; so is one that spans no finite width."""
     raw = str((options or {}).get("range", "") or "").strip()
     if not raw:
-        return dlo, dhi
+        return None
     parts = raw.split()
     vals = None
     if len(parts) == 2:
         try:
-            a = dlo if parts[0] == "." else float(parts[0])
-            b = dhi if parts[1] == "." else float(parts[1])
-            if math.isfinite(a) and math.isfinite(b) \
-                    and math.isfinite(max(a, b) - min(a, b)):
-                vals = (min(a, b), max(a, b))
+            vals = [None if p == "." else float(p) for p in parts]
         except (TypeError, ValueError):
+            vals = None
+    if vals is not None:
+        xa = np.asarray(x, dtype=float)
+        xa = xa[np.isfinite(xa)]
+        ends = (float(np.min(xa)) if xa.size else 0.0,
+                float(np.max(xa)) if xa.size else 0.0)
+        a, b = (ends[i] if v is None else v for i, v in enumerate(vals))
+        if not (math.isfinite(a) and math.isfinite(b)
+                and math.isfinite(max(a, b) - min(a, b))):
             vals = None
     if vals is None:
         warnings.warn(
             f"dash: {layer} range({raw[:40]}) is not two numbers; "
             f"{what}.", UserWarning, stacklevel=3)
-        return dlo, dhi
     return vals
 
 
 def _fp_grid(x: "np.ndarray") -> "np.ndarray":
-    """The x values a fractional-polynomial fit is evaluated at.
-
-    Stata's ``twoway fpfit`` and ``fpfitci`` use NO grid: both evaluate at the
-    distinct observed x values, so the number of points is data-dependent and
-    the two overlay exactly.  dash used a 200-point linspace for fpfit and a
-    150-point one for fpfitci, both truncated to the 1st-99th percentile and
-    each computing that truncation slightly differently -- so the band and the
-    line it belonged to did not lie on top of each other, and both ends of the
-    fit were cut off.
-
-    Every distinct x, positive or not: fracpoly shifts a covariate whose
-    minimum is not positive (frac_xo.ado:81-98, see GlyphMapper._fp_prepare)
-    rather than dropping observations, and twoway__fpfit_serset.ado:20-21
-    predicts at every distinct x of the estimation sample.  dash used to
-    drop x <= 0 here.
-
-    Args:
-        x: Cleaned x observations.
-
-    Returns:
-        Sorted distinct x values, capped at _FP_GRID_MAX points.
-    """
-    pos = np.unique(np.asarray(x, dtype=float))
-    if len(pos) == 0:
-        return np.array([1e-6, 1.0])
-    if len(pos) == 1:
-        return np.array([float(pos[0])])
-    if len(pos) > _FP_GRID_MAX:
-        # Resource guard against a line of a million points.  Fall back to
-        # an even grid across the same range.
-        return np.linspace(float(pos[0]), float(pos[-1]), _FP_GRID_MAX)
-    return pos.astype(float)
+    """The x values a fractional-polynomial fit is evaluated at: the page's
+    ``dash_fp_grid``, every distinct observed x (twoway fpfit and fpfitci
+    use no grid; twoway__fpfit_serset.ado:20-21), an even grid of
+    ``_FP_GRID_MAX`` points above that many.  A float array."""
+    return np.asarray(_dash_js("dash_fp_grid", np.asarray(x, dtype=float),
+                               _FP_GRID_MAX, arrays="numpy"), dtype=float)
 
 
 def _fp_report_unsupported(options: dict, layer: str) -> None:
@@ -89364,7 +89293,7 @@ class ServerAppBuilder:
                     _fit_grid,
                     # WP-31 C10a: range(. #) on the fits, and the t of a
                     # confidence level twoway draws at any value.
-                    _dash_range_bounds, _dash_ci_t,
+                    _dash_range_arg, _dash_ci_t,
                     # range(# #), read the one way for the fitted lines'
                     # grid and for kdensity's span (WP-23).
                     _dash_range_pair,

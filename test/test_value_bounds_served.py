@@ -23,7 +23,7 @@ class TestRangeBounds(helpers_of(_src.TestRangeBounds)):
                 warnings.simplefilter("ignore")
                 dr.ServerAppBuilder(sp, dp).build(ap)
             with open(ap, encoding="utf-8") as fh:
-                assert "def _dash_range_bounds(" in fh.read()
+                assert "def _dash_range_arg(" in fh.read()
 
 
 class TestKdensityZero(helpers_of(_src.TestKdensityZero)):

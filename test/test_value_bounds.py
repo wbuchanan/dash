@@ -147,14 +147,25 @@ class TestTheTokens:
 
 class TestRangeBounds:
     def test_each_form(self):
+        # range() as the grid reads it (the page's dash_fit_grid), its ends
+        # the grid's first and last points
         x = np.array([np.nan, 2.0, 5.0, 9.0, np.nan])
-        f = dr._dash_range_bounds
-        assert f({"range": "1 10"}, x) == (1.0, 10.0)
-        assert f({"range": "10 1"}, x) == (1.0, 10.0)
-        assert f({"range": ". 10"}, x) == (2.0, 10.0)
-        assert f({"range": "1 ."}, x) == (1.0, 9.0)
-        assert f({"range": ". ."}, x) == (2.0, 9.0)
-        assert f({}, x) == (2.0, 9.0)
+
+        def f(o):
+            g = dr._fit_grid(x, dict(o, n="2"), "lfit")
+            return (float(g[0]), float(g[-1]))
+        assert f({"range": "1 10"}) == (1.0, 10.0)
+        assert f({"range": "10 1"}) == (1.0, 10.0)
+        assert f({"range": ". 10"}) == (2.0, 10.0)
+        assert f({"range": "1 ."}) == (1.0, 9.0)
+        assert f({"range": ". ."}) == (2.0, 9.0)
+        assert f({}) == (2.0, 9.0)
+
+    def test_what_the_page_reads(self):
+        x = np.array([2.0, 9.0])
+        assert dr._dash_range_arg({"range": ". 10"}, x) == [None, 10.0]
+        assert dr._dash_range_arg({"range": "10 1"}, x) == [10.0, 1.0]
+        assert dr._dash_range_arg({}, x) is None
 
 
 class TestFitGrid:

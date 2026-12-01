@@ -97,14 +97,14 @@ class TestTheRegistryIsComplete:
         assert {h: hows.count(h) for h in set(hows)} == {
             "same": 93, "values": 6, "near": 8, "hand": 63}
         routes = [e.get("route") for e in T.PAIRS.values()]
-        assert routes.count("engine") == 79
+        assert routes.count("engine") == 82
 
     def test_the_pairs_still_written_twice_by_hand(self):
         """ARCH-4's measure: it goes down as families get one definition."""
         by_hand = [k for k, e in T.PAIRS.items()
                    if not e.get("generated") and not e.get("over")
                    and e.get("route") != "engine"]
-        assert len(by_hand) == 51
+        assert len(by_hand) == 48
 
     def test_a_wrapper_pair_holds_no_rule(self):
         """An "over" pair: both copies call the generated function and the
