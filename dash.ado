@@ -436,12 +436,15 @@ program define _dash_require_deps
     }
     local _dd_miss ""
     local _dd_chk ""
+    // Each package is looked for by the module it is imported as and
+    // named as pip installs it: mini-racer (ARCH-4 option B, which runs
+    // the page's own rules while a page is built) is py_mini_racer.
     // WP-31 I3: Stata's Python has "" first on sys.path, so a bokeh.py,
     // numpy.py or pandas.py in the working directory was found first; the
     // probe and the renderer's imports run without the working directory,
     // and sys.path is put back.  Captured, as every python: line here is.
     capture python: import sys, os; _dash_sp = list(sys.path); sys.path[:] = [p for p in sys.path if p not in ("", os.getcwd())]
-    capture python: import sys, importlib.util; from sfi import Macro as _dash_M; _dash_M.setLocal("_dd_miss", " ".join(m for m in ("numpy", "pandas", "bokeh") if sys.modules.get(m) is None and importlib.util.find_spec(m) is None)); _dash_M.setLocal("_dd_chk", "1")
+    capture python: import sys, importlib.util; from sfi import Macro as _dash_M; _dash_M.setLocal("_dd_miss", " ".join(p for m, p in (("numpy", "numpy"), ("pandas", "pandas"), ("bokeh", "bokeh"), ("py_mini_racer", "mini-racer")) if sys.modules.get(m) is None and importlib.util.find_spec(m) is None)); _dash_M.setLocal("_dd_chk", "1")
     capture python: import sys; sys.path[:] = _dash_sp
     if "`_dd_chk'" == "1" & "`_dd_miss'" != "" {
         local _dd_list = subinstr("`_dd_miss'", " ", ", ", .)

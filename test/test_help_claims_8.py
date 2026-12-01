@@ -1667,9 +1667,15 @@ class TestTheUnsupportedSectionSaysWhatTwowayDoes:
 # 5. Dependencies, dash_setup.sthlp, dash.pkg and stata.toc
 # ===========================================================================
 
+#: A package's windows are set under its name, but for mini-racer, whose
+#: name a Stata local cannot hold: {window name: package name}.
+_WINDOW_NAMES = {"miniracer": "mini-racer"}
+
+
 def _setup_minimums():
     src = _read(_SETUP_ADO)
-    mins = dict(re.findall(r'^\s*local min_(\w+)\s+"([\d.]+)"', src, re.M))
+    mins = {_WINDOW_NAMES.get(k, k): v for k, v in re.findall(
+        r'^\s*local min_(\w+)\s+"([\d.]+)"', src, re.M)}
     py = re.search(r'return local pymin "([\d.]+)"', src).group(1)
     pkgs = re.search(r'^\s*local pkg_list "([^"]*)"', src, re.M).group(1)
     return py, mins, pkgs.split()
@@ -1677,9 +1683,10 @@ def _setup_minimums():
 
 class TestTheDependenciesAreOneList:
 
-    def test_setup_checks_exactly_three_packages(self):
+    def test_setup_checks_exactly_four_packages(self):
+        # ARCH-4 option B: mini-racer runs the page's rules in the build
         _py, mins, pkgs = _setup_minimums()
-        assert pkgs == ["bokeh", "numpy", "pandas"]
+        assert pkgs == ["bokeh", "numpy", "pandas", "mini-racer"]
         assert set(mins) == set(pkgs)
 
     # test_neither_package_is_named_in_setups_code stood here.  It looked for

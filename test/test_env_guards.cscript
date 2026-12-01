@@ -1210,7 +1210,11 @@ sysuse auto, clear
 capture dash clear
 quietly dash scatter mpg weight, name(e31g)
 tempfile e31
-foreach pkg in numpy pandas bokeh {
+// mini-racer (ARCH-4 option B) is imported as py_mini_racer and named
+// as pip installs it.
+foreach pkg in numpy pandas bokeh py_mini_racer {
+    local e31n "`pkg'"
+    if "`pkg'" == "py_mini_racer" local e31n "mini-racer"
     foreach sfx in "_i.html" ".html" ".py" {
         capture erase "`e31'_`pkg'`sfx'"
     }
@@ -1243,7 +1247,7 @@ foreach pkg in numpy pandas bokeh {
         if _rc == 0 local e31w_`pkg' = `e31w_`pkg'' + 1
     }
     local e31s1_`pkg' ""
-    foreach nd in "`pkg'" "dash_setup" "`c(python_exec)'" "not installed" "Traceback" "starting Bokeh Server" {
+    foreach nd in "`e31n'" "dash_setup" "`c(python_exec)'" "not installed" "Traceback" "starting Bokeh Server" {
         cert_log_has "`lg'", needle(`"`nd'"') lower
         local _e31h = r(found)
         local e31s1_`pkg' "`e31s1_`pkg'' `_e31h'"
@@ -1429,7 +1433,7 @@ capture erase "`lg39'"
 display "ENV-39 measured: rc `e39rc' said `e39said' clean `e39c'"
 
 // The asserts, in id order.
-foreach pkg in numpy pandas bokeh {
+foreach pkg in numpy pandas bokeh py_mini_racer {
     assert `e31i_`pkg'' == 198 & `e31r_`pkg'' == 198 & `e31b_`pkg'' == 198
     // The served application is suspended (25nov2026): its two routes are run only under DASH_SERVED_TESTS=1.
     if "$DASH_SERVED_TESTS" == "1" assert `e31s_`pkg'' == 198 & `e31v_`pkg'' == 198
@@ -1438,7 +1442,7 @@ foreach pkg in numpy pandas bokeh {
     assert "`e31c_`pkg''" == "1"
 }
 // The served application is suspended (25nov2026): the whole case passes only under DASH_SERVED_TESTS=1.
-if "$DASH_SERVED_TESTS" == "1" display "ENV-31 PASS: with numpy, pandas or bokeh missing every route stops r(198) naming the package, the Python and dash_setup, writing and announcing nothing"
+if "$DASH_SERVED_TESTS" == "1" display "ENV-31 PASS: with numpy, pandas, bokeh or mini-racer missing every route stops r(198) naming the package, the Python and dash_setup, writing and announcing nothing"
 else display as text "ENV-31 passed in part: its served half is suspended, not run (DASH_SERVED_TESTS=1 runs it)"
 assert `e32rc' == 198 & `e32w' == 0
 assert "`e32s'" == " 1 1 1 0"

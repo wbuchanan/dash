@@ -58,7 +58,9 @@ def _entry(name, version, marker="", n=1):
 
 
 # Flipped (WP-32, I3 follow-up): numpy and pandas carry a ceiling too.
-_SPECS = ["packaging", "bokeh>=3.8,<3.10", "numpy>=2.3,<2.5", "pandas>=2.3,<3.1"]
+# ARCH-4 option B: mini-racer, which runs the page's rules in the build.
+_SPECS = ["packaging", "bokeh>=3.8,<3.10", "numpy>=2.3,<2.5", "pandas>=2.3,<3.1",
+          "mini-racer>=0.14,<0.15"]
 
 
 # ===========================================================================
@@ -103,7 +105,8 @@ class TestTheCommittedLock:
         tested = gen.tested_pins([_read(os.path.join(ROOT, "test", n)) for n in
                                   ("requirements-stata.txt", "requirements-dev.txt")])
         assert tested == {"bokeh": "3.9.0", "numpy": "2.4.3",
-                          "pandas": "3.0.1", "packaging": "26.3"}
+                          "pandas": "3.0.1", "packaging": "26.3",
+                          "mini-racer": "0.14.1"}
         entries = lib.read_lock(_read(LOCK))
         for name, version in tested.items():
             got = {e["version"] for e in entries if e["name"] == name}
@@ -323,10 +326,14 @@ class TestTheGenerator:
         text = ('    local min_bokeh       "3.8"\n    local max_bokeh  "3.10"\n'
                 '    local min_numpy "2.3"\n    local max_numpy "2.5"\n'
                 '    local min_pandas "2.4"\n    local max_pandas "3.1"\n'
+                '    local min_miniracer "0.14"\n    local max_miniracer "0.15"\n'
                 'program define _dash_pymin, rclass\n    return local pymin "3.11"\nend\n')
         assert gen.ado_requirements(text) == (
-            ["packaging", "bokeh>=3.8,<3.10", "numpy>=2.3,<2.5", "pandas>=2.4,<3.1"],
+            ["packaging", "bokeh>=3.8,<3.10", "numpy>=2.3,<2.5", "pandas>=2.4,<3.1",
+             "mini-racer>=0.14,<0.15"],
             "3.11")
+        with pytest.raises(ValueError):
+            gen.ado_requirements(text.replace("max_miniracer", "max_minirace"))
         with pytest.raises(ValueError):
             gen.ado_requirements(text.replace("min_numpy", "min_nump"))
 

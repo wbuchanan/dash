@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Changed behaviour (may need your setup changed)
+
+- dash now needs the Python package mini-racer (0.14 or later, before
+  0.15). It runs the page's own JavaScript rules -- an axis's ticks, a
+  fitted line, a contour -- while dash builds a page, so the page as first
+  drawn and the page after a filter move use one definition of each rule.
+  Run `dash_setup` once after updating: it installs mini-racer from the
+  hash-pinned lock. Without it every dash command but `dash clear` stops
+  with r(198), naming mini-racer and `dash_setup`. (ARCH-4)
+
 ## 0.1.0, 19nov2026
 
 Changes since the 2.0 of 27mar2026 (renumbered 0.1.0 in every shipped file, as dash.pkg declares; `adoupdate` compares the Distribution-Date, now 20261119). Items marked with a work package number

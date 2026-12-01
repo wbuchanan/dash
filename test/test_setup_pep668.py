@@ -562,7 +562,8 @@ class TestCreateVenv:
         assert "python3-venv" in why
 
 
-MINS = {"python": "3.13", "packaging": "", "bokeh": "3.8", "numpy": "2.3", "pandas": "2.3"}
+MINS = {"python": "3.13", "packaging": "", "bokeh": "3.8", "numpy": "2.3", "pandas": "2.3",
+        "mini-racer": "0.14"}
 # WP-30 P1.33: the Python minimum is dash_setup.ado's own floor, never a copy.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_version_floor import _setup_ado_floor  # noqa: E402
@@ -578,7 +579,8 @@ class TestVerifyIn:
         mins = dict(MINS, python="%d.%d" % sys.version_info[:2])
         got = lib.verify_in(vpy, RENDER, mins, sys.version_info)
         assert got["ok"] is False
-        assert got["packages"] == {"packaging": "", "bokeh": "", "numpy": "", "pandas": ""}
+        assert got["packages"] == {"packaging": "", "bokeh": "", "numpy": "", "pandas": "",
+                                   "mini-racer": ""}
 
     def test_a_venv_seeing_the_packages_passes_versions_and_schemes(self, lib, tmp_path):
         """The pass path of the packages and schemes, under any interpreter:
@@ -591,7 +593,8 @@ class TestVerifyIn:
         got = lib.verify_in(vpy, RENDER, mins, sys.version_info)
         assert got["ok"] is True, got
         assert got["schemes"] is True
-        assert all(got["packages"][n] for n in ("packaging", "bokeh", "numpy", "pandas"))
+        assert all(got["packages"][n] for n in ("packaging", "bokeh", "numpy", "pandas",
+                                                 "mini-racer"))
 
     def test_the_python_minimum_is_dash_setups_floor(self):
         assert MINS["python"] == _setup_ado_floor()[0]
@@ -880,7 +883,8 @@ class TestStataEntryPoints:
         absp = os.path.join(os.path.realpath(str(tmp_path)), "env")
         assert loc["venv_ok"] == "1"
         # WP-30 P1.30: _dash_setup_venv passes bokeh's ceiling as maxb.
-        loc.update(pymin="3.13", minb="3.8", minn="2.3", minp="2.3", maxb="3.10")
+        loc.update(pymin="3.13", minb="3.8", minn="2.3", minp="2.3", maxb="3.10",
+                   minm="0.14", maxm="0.15")
         lib.stata_venv()
         vpy = os.path.join(absp, "bin", "python")
         assert loc["venv_step"] == ""
@@ -1005,7 +1009,8 @@ class TestTheBokehWindow:
                 _fake_venv_run(["venv", absp])
             lib._PENDING["venv"] = (absp, state, [])
             fake_sfi["local"].update(pymin="3.11", minb="3.8", minn="2.3",
-                                     minp="2.3", maxb="3.10")
+                                     minp="2.3", maxb="3.10", minm="0.14",
+                                     maxm="0.15")
             lib.stata_venv()
             assert fake_sfi["local"]["venv_step"] == "", capsys.readouterr()
             pip = [a for a in seen if "pip" in a]

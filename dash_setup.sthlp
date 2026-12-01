@@ -129,7 +129,7 @@ the packages {cmd:dash} needs, for a Python that refuses {cmd:pip}
 installs.  {it:path} may be relative to the working directory and may start
 with {cmd:~}.  {cmd:dash_setup} creates the environment with the linked
 Python's {cmd:venv} module, or reuses one already at {it:path}; installs
-packaging, bokeh, numpy and pandas from the hash-pinned lock (see
+packaging, bokeh, numpy, pandas and mini-racer from the hash-pinned lock (see
 {help dash_setup##lock:The hash-pinned lock}) into it; checks their versions, and that {cmd:dash}'s
 schemes can be read, inside it; and prints
 the command that links Stata to it, such as
@@ -251,13 +251,16 @@ instructions on linking Python.
 
 {pstd}{ul:Python packages (minimum versions)}
 
-{pstd}Three are required.  {cmd:dash}'s renderer imports all three when it
-starts, so without any of them {cmd:dash} cannot draw anything at all:
+{pstd}Four are required.  {cmd:dash}'s renderer imports bokeh, numpy and
+pandas when it starts, and runs the page's own rules -- an axis's ticks, a
+fitted line, a contour -- in mini-racer while it builds a page, so without
+any of them {cmd:dash} cannot draw anything at all:
 
 {synoptset 20 tabbed}{...}
 {synopt:{opt bokeh}}3.8 or later, before 3.10{p_end}
 {synopt:{opt numpy}}2.3 or later{p_end}
 {synopt:{opt pandas}}2.3 or later{p_end}
+{synopt:{opt mini-racer}}0.14 or later{p_end}
 {synoptline}
 
 {pstd}Nothing else is needed.  Earlier versions listed {cmd:scipy} and
@@ -271,7 +274,8 @@ above, because the version comparisons use it.
 {pstd}These minimums are what {cmd:dash}'s own test suites run under:
 bokeh 3.8.0, numpy 2.3.5 and pandas 2.3.3 under Python 3.11, 3.12 and 3.13,
 and bokeh 3.9, numpy 2.4 and pandas 3.0 under 3.11 and 3.14 (measured
-07oct2026); nothing older is tested.  bokeh before 3.6 lacks
+07oct2026), and mini-racer 0.14.1 under each; nothing older is tested.
+bokeh before 3.6 lacks
 {cmd:CustomJSTicker}, which every {cmd:dash} render imports, and
 {cmd:pandas} is required by {cmd:dash} itself: bokeh 3.9 no longer
 installs it.  A package below its minimum is not upgraded for you;
@@ -295,6 +299,9 @@ after the newest version {cmd:dash}'s test suites run under (numpy 2.4.3
 and pandas 3.0.1), and the hash-pinned lock pins those versions, with
 bokeh 3.9.0.  A numpy or pandas at or above its ceiling that you already
 have is left as it is and not reported; only bokeh's ceiling is reported.
+{cmd:mini-racer} is installed as {cmd:mini-racer>=0.14,<0.15}, the lock
+pinning 0.14.1, the version the suites run under, and an installed
+mini-racer at or above 0.15 is treated the same way.
 
 {pstd}Missing packages are installed automatically.  If automatic
 installation fails (e.g., in a restricted network environment), install
@@ -302,7 +309,7 @@ manually.  The command {cmd:dash_setup} prints names the Python Stata
 runs ({cmd:c(python_exec)}, or the one Stata found), quoted for your system; in a terminal it
 reads like this, with that path in place of {it:/path/to/python3}:
 
-{phang2}{cmd:"/path/to/python3" -m pip install "bokeh>=3.8,<3.10" "numpy>=2.3,<2.5" "pandas>=2.3,<3.1"}
+{phang2}{cmd:"/path/to/python3" -m pip install "bokeh>=3.8,<3.10" "numpy>=2.3,<2.5" "pandas>=2.3,<3.1" "mini-racer>=0.14,<0.15"}
 
 {pstd}That line installs by version, not by hash.  For the hash-checked
 install {cmd:dash_setup} runs, name the lock instead (it installs every

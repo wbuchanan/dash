@@ -98,10 +98,12 @@ VERIFY_CODE = (
     "    except Exception:\n"
     "        _V = None\n"
     "    _bad = []\n"
-    "    for _n in ('packaging', 'bokeh', 'numpy', 'pandas'):\n"
+    "    for _n, _m in (('packaging', 'packaging'), ('bokeh', 'bokeh'),\n"
+    "                   ('numpy', 'numpy'), ('pandas', 'pandas'),\n"
+    "                   ('mini-racer', 'py_mini_racer')):\n"
     "        _v = ''\n"
     "        try:\n"
-    "            importlib.import_module(_n)\n"
+    "            importlib.import_module(_m)\n"
     "            _v = _md.version(_n)\n"
     "        except Exception:\n"
     "            _v = ''\n"
@@ -1237,7 +1239,9 @@ def stata_venv():
                 "pandas": sfi.Macro.getLocal("minp"),
                 "bokeh_ceil": sfi.Macro.getLocal("maxb"),
                 "numpy_ceil": sfi.Macro.getLocal("maxn"),
-                "pandas_ceil": sfi.Macro.getLocal("maxp")}
+                "pandas_ceil": sfi.Macro.getLocal("maxp"),
+                "mini-racer": sfi.Macro.getLocal("minm"),
+                "mini-racer_ceil": sfi.Macro.getLocal("maxm")}
         pend = _PENDING.pop("venv", None)
         exe, raw = _linked()
         res["venv_base"] = exe or raw
@@ -1283,7 +1287,8 @@ def stata_venv():
                         pre = verify_in(vpy, render_py, mins, d["version"])
                         have = (pre.get("packages") or {}).get("bokeh", "")
                     had = pre.get("packages") or {}
-                    print("  installing packaging, bokeh, numpy and pandas into it...")
+                    print("  installing packaging, bokeh, numpy, pandas and "
+                          "mini-racer into it...")
                     # From the hash-pinned lock (WP-32, I3).
                     rc, out, err = lock_install(
                         vpy, ["packaging",
@@ -1291,7 +1296,11 @@ def stata_venv():
                               window_requirement("numpy", had.get("numpy", ""),
                                                  mins["numpy"], mins["numpy_ceil"]),
                               window_requirement("pandas", had.get("pandas", ""),
-                                                 mins["pandas"], mins["pandas_ceil"])],
+                                                 mins["pandas"], mins["pandas_ceil"]),
+                              window_requirement("mini-racer",
+                                                 had.get("mini-racer", ""),
+                                                 mins["mini-racer"],
+                                                 mins["mini-racer_ceil"])],
                         d["version"])
                     print(out[-500:])
                     print(err[-200:])

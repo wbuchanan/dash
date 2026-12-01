@@ -88,9 +88,13 @@ class TestTheFloorIsTheTestedBaseline:
         cb = re.search(r'local\s+max_bokeh\s+"([^"]+)"',
                        _read("dash_setup.ado")).group(1)
 
+        # ARCH-4 option B: mini-racer, which runs the page's rules in the
+        # build, is the last requirement.
+        mr = re.search(r'local\s+min_miniracer\s+"([^"]+)"',
+                       _read("dash_setup.ado")).group(1)
         pkg = _read("dash.pkg")
-        assert ("Requires: Python %s+, bokeh>=%s,<%s, numpy>=%s, pandas>=%s."
-                % (py, bo, cb, nu, pa)) in pkg, pkg
+        assert ("Requires: Python %s+, bokeh>=%s,<%s, numpy>=%s, pandas>=%s, "
+                "mini-racer>=%s." % (py, bo, cb, nu, pa, mr)) in pkg, pkg
 
         # Flipped (WP-30 P1.32): the literal "Python <FLOOR>+" in dash.ado
         # was the one place dash.ado stated the floor; it is now the

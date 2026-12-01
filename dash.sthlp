@@ -8919,10 +8919,12 @@ yourself -- Stata finds it, or uses the one {cmd:python set exec} names:
     Python 3.11, so nothing older is supported.
 
 {phang2}{ul:Python packages, required} -- bokeh>=3.8,<3.10, numpy>=2.3,
-    pandas>=2.3.  {cmd:dash} was verified on bokeh 3.8 and 3.9 (any patch
+    pandas>=2.3, mini-racer>=0.14 (the JavaScript engine in which {cmd:dash}
+    runs the page's own rules while it builds a page: its axes' ticks and
+    every computed layer).  {cmd:dash} was verified on bokeh 3.8 and 3.9 (any patch
     release of either); under a newer bokeh it draws and prints a note, and
     under one older than 3.8 it stops and names {helpb dash_setup}.  bokeh,
-    numpy and pandas have ceilings (see {helpb dash_setup}); only bokeh's
+    numpy, pandas and mini-racer have ceilings (see {helpb dash_setup}); only bokeh's
     is reported.  {helpb dash_setup} reports a numpy or pandas
     older than its minimum and does not upgrade it.
 
@@ -8952,8 +8954,8 @@ yourself -- Stata finds it, or uses the one {cmd:python set exec} names:
 Before it starts, every {cmd:dash} command but {cmd:dash clear} checks that
 the Python Stata uses starts (the one {cmd:c(python_exec)} names, or, with
 none set, the one Stata finds by itself; a first call that fails is tried
-once more), that it is Python 3.11 or later, and that numpy, pandas
-and bokeh are installed and import.  If not, it stops with r(198) and one
+once more), that it is Python 3.11 or later, and that numpy, pandas,
+bokeh and mini-racer are installed and import.  If not, it stops with r(198) and one
 message naming what is missing, the Python it looked in and
 {helpb dash_setup}, and writes nothing; a registration such as
 {cmd:dash scatter mpg weight, name(g1)} is refused the same way.  numpy or

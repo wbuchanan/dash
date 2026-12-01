@@ -4,8 +4,9 @@
 *! Dependencies checked:
 *!   - Python (via c(python_exec); its version, read from sys.version,
 *!     is checked against the minimum)
-*!   - Python packages: bokeh, numpy, pandas (all required; no plot type
-*!                      needs scipy or statsmodels, see section 3)
+*!   - Python packages: bokeh, numpy, pandas, mini-racer (all required;
+*!                      no plot type needs scipy or statsmodels, see
+*!                      section 3)
 *!   - dash's own files: dash_render.py, dash_setup_lib.py (which runs
 *!     every pip and venv step; WP-29 P0.19) and the shipped schemes
 *!   (No Stata package: dash writes its data from Python and has not used
@@ -147,6 +148,14 @@ program define dash_setup, rclass
     local max_numpy       "2.5"
     local min_pandas      "2.3"
     local max_pandas      "3.1"
+    // mini-racer runs the page's own JavaScript rules while dash builds a
+    // page (ARCH-4 option B): every computed layer -- a fitted line, a
+    // contour, an axis's ticks -- is drawn by them, so it is required as
+    // bokeh is.  Its module is py_mini_racer, and a Stata name holds no
+    // hyphen, so its windows are miniracer's.  The window dash was
+    // verified on: 0.14 (test/requirements-dev.txt).
+    local min_miniracer   "0.14"
+    local max_miniracer   "0.15"
 
     // ----------------------------------------------------------------
     // 1. Check Python availability
@@ -285,7 +294,7 @@ program define dash_setup, rclass
                 items(`"`fail_items'"') warnitems(`"`warn_items'"') ///
                 installed(`"`installed_now'"')
         }
-        _dash_setup_venv "`c_pymin'" "`min_bokeh'" "`min_numpy'" "`min_pandas'" "`max_bokeh'" "`max_numpy'" "`max_pandas'"
+        _dash_setup_venv "`c_pymin'" "`min_bokeh'" "`min_numpy'" "`min_pandas'" "`max_bokeh'" "`max_numpy'" "`max_pandas'" "`min_miniracer'" "`max_miniracer'"
         local v_step "`r(step)'"
         local v_linked "`r(linked)'"
         local v_py `"`r(venv_python)'"'
@@ -314,7 +323,7 @@ program define dash_setup, rclass
     // Is anything missing?  Only then is the linked Python inspected
     // before step 2 (a run with everything present starts no process).
     local _need 0
-    foreach m in packaging bokeh numpy pandas {
+    foreach m in packaging bokeh numpy pandas py_mini_racer {
         python: import sys, os; _dash_sp = list(sys.path); sys.path[:] = [p for p in sys.path if p not in ("", os.getcwd())]
         capture python: import `m'
         local _imp_rc = _rc
@@ -426,13 +435,23 @@ program define dash_setup, rclass
     // kdensity in S07, the rest in WP-18, which measured each against
     // Stata's own plotted points.  Nothing imports either any more, so
     // setup neither installs nor checks them.  Their minimums are set at
-    // the top of this program.
-    local pkg_list "bokeh numpy pandas"
+    // the top of this program.  mini-racer (ARCH-4 option B) runs the
+    // page's own rules while a page is built, so it is required too.
+    local pkg_list "bokeh numpy pandas mini-racer"
 
     foreach pkg of local pkg_list {
+        // The module the package is imported as, and the name its windows
+        // are set under: mini-racer's module is py_mini_racer, and a Stata
+        // name holds no hyphen.
+        local _mod "`pkg'"
+        local _key "`pkg'"
+        if "`pkg'" == "mini-racer" {
+            local _mod "py_mini_racer"
+            local _key "miniracer"
+        }
         // Try importing the package; if it fails, pip-install it
         python: import sys, os; _dash_sp = list(sys.path); sys.path[:] = [p for p in sys.path if p not in ("", os.getcwd())]
-        capture python: import `pkg'
+        capture python: import `_mod'
         local _imp_rc = _rc
         python: import sys; sys.path[:] = _dash_sp
         if `_imp_rc' != 0 {
@@ -441,11 +460,11 @@ program define dash_setup, rclass
             // chosen; the command itself was a bare name, so a fresh
             // install could land below the minimum dash requires and then
             // be reported as being below it.
-            local _spec "`pkg'>=`min_`pkg''"
+            local _spec "`pkg'>=`min_`_key''"
             // WP-30 P1.30: bokeh's ceiling, and since WP-32 (I3) numpy's
             // and pandas'.  This runs only when the import failed, so
             // nothing installed is replaced.
-            local _spec "`_spec',<`max_`pkg''"
+            local _spec "`_spec',<`max_`_key''"
             if "`det_managed'" == "1" | "`det_pip'" == "0" {
                 display as text "  `pkg' ............. {err}missing{txt}"
                 if `guide_shown' == 0 {
@@ -494,7 +513,7 @@ program define dash_setup, rclass
             python: import importlib; importlib.invalidate_caches()
             // Re-check after install
             python: import sys, os; _dash_sp = list(sys.path); sys.path[:] = [p for p in sys.path if p not in ("", os.getcwd())]
-            capture python: import `pkg'
+            capture python: import `_mod'
             local _imp_rc = _rc
             python: import sys; sys.path[:] = _dash_sp
             if `_imp_rc' != 0 {
@@ -503,8 +522,8 @@ program define dash_setup, rclass
                 }
                 else {
                     display as error "  Failed to install `pkg'. Please install manually:"
-                    local _maxv "`max_`pkg''"
-                    _dash_pip_command "`pkg'" "`min_`pkg''" manual "`_maxv'"
+                    local _maxv "`max_`_key''"
+                    _dash_pip_command "`pkg'" "`min_`_key''" manual "`_maxv'"
                     local hint_cmd `"`r(cmd)'"'
                     return local hint_cmd `"`hint_cmd'"'
                     local fail_items `"`fail_items' `pkg' (could not install)"'
@@ -520,7 +539,7 @@ program define dash_setup, rclass
         }
 
         // Retrieve installed version and compare to minimum
-        local minver "`min_`pkg''"
+        local minver "`min_`_key''"
         local maxver ""
         if "`pkg'" == "bokeh" local maxver "`max_bokeh'"
         local pkgver ""
@@ -1339,7 +1358,7 @@ end
 // ================================================================
 program define _dash_setup_venv, rclass
     version 19
-    args pymin minb minn minp maxb maxn maxp
+    args pymin minb minn minp maxb maxn maxp minm maxm
     local venv_step "internal"
     python: import sys; sys.modules["_dash_setup_lib"].stata_venv()
     return local step "`venv_step'"

@@ -414,7 +414,7 @@ local _hon_live 1
 // session can fail under the runner whatever it asks: warm up, ask, and ask
 // once more before concluding a module is missing.
 capture python: pass
-foreach m in packaging bokeh numpy pandas {
+foreach m in packaging bokeh numpy pandas py_mini_racer {
     capture python: import `m'
     if _rc capture python: import `m'
     if _rc local _hon_live 0
@@ -473,7 +473,7 @@ end
 // the cases below would measure the recorder rather than the command.
 // (A program cannot be defined inside braces, hence the early exit.)
 if !`_hon_live' {
-    display "HON-19..28 SKIP: packaging, bokeh, numpy and pandas must all be present to run dash_setup without installing"
+    display "HON-19..28 SKIP: packaging, bokeh, numpy, pandas and mini-racer must all be present to run dash_setup without installing"
     foreach p in _hon_summary _hon_gate _hon_files _hon_run_setup _hon_reload _hon_has {
         capture program drop `p'
     }

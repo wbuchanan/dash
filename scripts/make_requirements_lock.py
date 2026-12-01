@@ -8,13 +8,15 @@ Usage (from the repository root; needs network access to PyPI):
     python3 scripts/make_requirements_lock.py [--out dash_requirements.txt]
 
 Regenerate it at each release, and whenever dash_setup.ado's windows
-(min_bokeh, max_bokeh, min_numpy, max_numpy, min_pandas, max_pandas),
+(min_bokeh, max_bokeh, min_numpy, max_numpy, min_pandas, max_pandas,
+min_miniracer, max_miniracer),
 _dash_pymin or the suites' pins (test/requirements-dev.txt,
 test/requirements-stata.txt) change; commit the file it writes.  Nothing
 is installed.
 
 1. The requirements are read from dash_setup.ado -- packaging,
    bokeh>=min_bokeh,<max_bokeh, numpy>=min_numpy,<max_numpy,
+   mini-racer>=min_miniracer,<max_miniracer,
    pandas>=min_pandas,<max_pandas -- and the Pythons from _dash_pymin up to
    PYTHONS' last.  Each of the four is pinned to the newest version the
    suites run under (:func:`tested_pins`; the maintainer's ruling of
@@ -63,6 +65,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 #: The Pythons the lock covers: _dash_pymin's to the newest released.
 PYTHONS = ("3.11", "3.12", "3.13", "3.14")
 
+#: A glibc 2.28 system's manylinux tags, newest first (%s the machine):
+#: pip takes --platform tags as given and widens none of them, so every
+#: glibc a wheel may name is listed -- mini-racer 0.14 names 2.27 alone,
+#: which a list of 2.28 and 2.17 missed (BUGS.md "The lock's Linux
+#: targets skipped the glibc versions between 2.17 and 2.28").
+_MANYLINUX = (["manylinux_2_%d_%%s" % m for m in range(28, 16, -1)]
+              + ["manylinux2014_%s"])
+
 #: The platforms the lock covers: (name, pip --platform tags, marker env).
 PLATFORMS = (
     ("macos-arm64",
@@ -77,13 +87,11 @@ PLATFORMS = (
      {"sys_platform": "darwin", "platform_system": "Darwin",
       "platform_machine": "x86_64", "os_name": "posix"}),
     ("linux-x86_64",
-     ["manylinux_2_28_x86_64", "manylinux_2_17_x86_64",
-      "manylinux2014_x86_64"],
+     [t % "x86_64" for t in _MANYLINUX],
      {"sys_platform": "linux", "platform_system": "Linux",
       "platform_machine": "x86_64", "os_name": "posix"}),
     ("linux-aarch64",
-     ["manylinux_2_28_aarch64", "manylinux_2_17_aarch64",
-      "manylinux2014_aarch64"],
+     [t % "aarch64" for t in _MANYLINUX],
      {"sys_platform": "linux", "platform_system": "Linux",
       "platform_machine": "aarch64", "os_name": "posix"}),
     ("windows-amd64", ["win_amd64"],
@@ -109,7 +117,8 @@ def ado_requirements(ado_text):
     """
     got = {}
     for key in ("min_bokeh", "max_bokeh", "min_numpy", "max_numpy",
-                "min_pandas", "max_pandas"):
+                "min_pandas", "max_pandas", "min_miniracer",
+                "max_miniracer"):
         m = re.search(r'^\s*local %s\s+"([0-9.]+)"' % key, ado_text, re.M)
         if not m:
             raise ValueError("dash_setup.ado sets no %s" % key)
@@ -120,12 +129,14 @@ def ado_requirements(ado_text):
         raise ValueError("dash_setup.ado's _dash_pymin returns no pymin")
     return (["packaging", "bokeh>=%s,<%s" % (got["min_bokeh"], got["max_bokeh"]),
              "numpy>=%s,<%s" % (got["min_numpy"], got["max_numpy"]),
-             "pandas>=%s,<%s" % (got["min_pandas"], got["max_pandas"])],
+             "pandas>=%s,<%s" % (got["min_pandas"], got["max_pandas"]),
+             "mini-racer>=%s,<%s" % (got["min_miniracer"],
+                                     got["max_miniracer"])],
             m.group(1))
 
 
 #: The packages whose tested version the lock pins.
-TESTED = ("packaging", "bokeh", "numpy", "pandas")
+TESTED = ("packaging", "bokeh", "numpy", "pandas", "mini-racer")
 
 #: The suites' pin files, read by :func:`tested_pins`.
 PIN_FILES = ("test/requirements-stata.txt", "test/requirements-dev.txt")
