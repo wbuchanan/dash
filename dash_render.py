@@ -28171,22 +28171,26 @@ class GlyphMapper:
                                   "across": "across", "mfilt": -1.0,
                                   "extend": extend, "ndots": nd,
                                   "max": float(_DASH_DOTS_MAX), "rid": rid}]}
+                # the dots' columns come back as arrays (millions of
+                # values on large data), each made a list once below
                 _r, (plan, mods, _lo, _hi) = _dash_js_after(
                     "dash_fill_dots", plan,
                     [DashStandIn(data={}), DashStandIn(data=mcols)],
-                    float(scale[0]), float(scale[1]))
+                    float(scale[0]), float(scale[1]), arrays="numpy")
                 used = plan["dots"][0].get("used", nd)
                 if used != nd:
                     _dash_warn_once(
                         ("dot-rows-cap", nd, used),
                         f"(note: dot: more than {_DASH_DOTS_MAX:,} dots; "
                         f"the rows are drawn with ndots({used:g}))")
-                new = {k: list(v) for k, v in mods[0]["data"].items()}
+                got = mods[0]["data"]
+                new = {k: (v.tolist() if isinstance(v, np.ndarray)
+                           else list(v)) for k, v in got.items() if k != rid}
                 if rid:
                     # each dot's row id, its kept row's own object
                     ids = np.fromiter(mdata[rid], dtype=object,
                                       count=len(mdata[rid]))
-                    new[rid] = ids[rows[np.asarray(new[rid], dtype=np.int64)]
+                    new[rid] = ids[rows[np.asarray(got[rid], dtype=np.int64)]
                                    ].tolist()
             if all(k in old and list(old[k]) == v for k, v in new.items()) \
                     and set(old) == set(new):
@@ -34641,7 +34645,11 @@ def _dash_wls(X: "np.ndarray", y: "np.ndarray",
     ``s2``, ``rank`` and the basis ``keep``, ``T``, ``basis``, ``meat``
     :func:`_dash_fitci_se` reads the band from.  Raises
     ``numpy.linalg.LinAlgError`` when no column is usable."""
-    fit = _dash_js("dash_wls", np.asarray(X, dtype=float),
+    X = np.asarray(X, dtype=float)
+    # the design crosses as its columns (TR-B5): one buffer a column, where
+    # a row each was an array the engine made
+    fit = _dash_js("dash_wls", {"cols": list(np.ascontiguousarray(X.T)),
+                                "n": float(len(X))} if X.ndim == 2 else X,
                    np.asarray(y, dtype=float),
                    None if w is None else np.asarray(w, dtype=float), wtype,
                    arrays="numpy")
@@ -34675,8 +34683,11 @@ def _qfit_design(x: "np.ndarray", x_fit: "np.ndarray"
     and scaled as twoway's (a centred line where z^2 is collinear): the
     page's ``dash_qfit_design``.  ``(X, Xg)``, float arrays."""
     r = _dash_js("dash_qfit_design", np.asarray(x, dtype=float),
-                 np.asarray(x_fit, dtype=float))
-    return np.asarray(r["X"], dtype=float), np.asarray(r["Xg"], dtype=float)
+                 np.asarray(x_fit, dtype=float), True, arrays="numpy")
+    # X comes back as its columns (TR-B5)
+    cols = [np.asarray(c, dtype=float) for c in r["X"]["cols"]]
+    X = np.column_stack(cols) if len(cols[0]) else np.asarray([], dtype=float)
+    return X, np.asarray(r["Xg"], dtype=float)
 
 
 def _dash_fitci_std(options) -> str:
@@ -39545,8 +39556,14 @@ function dash_svd_cols(U, n) {
 // S^-1, kept columns x rank), meat (pweights: the HC1 sandwich's middle on
 // the SVD's U, else null), resid, rss, N, df, s2, rank}, or null when no
 // column is usable.  The rows' columns are made once and fitted by
-// dash_wls_cols.
+// dash_wls_cols; X may be {cols, n}, its n rows' columns (TR-B5).
 function dash_wls(X, y, w, wtype) {
+    if (X && !Array.isArray(X) && Array.isArray(X.cols)) {
+        const m = X.n;
+        if (!m) return null;
+        return dash_wls_cols(X.cols.map(c => Float64Array.from(c)), m, y,
+                             dash_weight_norm(w, wtype, m), wtype, true);
+    }
     const n = X.length;
     if (!n) return null;
     const k = X[0].length;
@@ -40012,21 +40029,34 @@ function dash_ci_t(level, df) {
 // _qfit_design: the quadratic design on x and the grid xg, centred and
 // scaled (np.mean, and np.std's population sd); an x with exactly two
 // values a and b keeps x^2 when |a + b| > 1 and x otherwise, as regress
-// omits the other.  Returns {X, Xg}.
-function dash_qfit_design(x, xg) {
+// omits the other.  Returns {X, Xg}; with cols, X is {cols, n}: its n
+// rows' columns, as dash_wls takes them (TR-B5: the build's design
+// crosses to it and back as columns).
+function dash_qfit_design(x, xg, cols) {
     const mean = (v) => { let s = 0; for (const e of v) s += e; return s / v.length; };
     const sdev = (v, mu) => { let s = 0; for (const e of v) s += (e - mu) * (e - mu); return Math.sqrt(s / v.length); };
-    const vals = Array.from(new Set(x)).sort((a, b) => a - b);
+    // x's distinct values, read only as far as a third (TR-B5)
+    const vals = [];
+    for (let i = 0; i < x.length && vals.length < 3; i++) {
+        const v = x[i];
+        let seen = false;
+        for (const d of vals) if (d === v || (d !== d && v !== v)) seen = true;
+        if (!seen) vals.push(v);
+    }
+    vals.sort((a, b) => a - b);
     if (vals.length === 2 && Math.abs(vals[0] + vals[1]) > 1) {
         const s = Math.max(Math.abs(vals[0]), Math.abs(vals[1])) || 1;
         const q = x.map(v => (v / s) ** 2), qg = xg.map(v => (v / s) ** 2);
         const qmu = mean(q), qsd = sdev(q, qmu) || 1;
-        return {X: q.map(v => [1, (v - qmu) / qsd]),
+        return {X: cols ? {cols: [q.map(() => 1), q.map(v => (v - qmu) / qsd)], n: q.length}
+                        : q.map(v => [1, (v - qmu) / qsd]),
                 Xg: qg.map(v => [1, (v - qmu) / qsd])};
     }
     const mu = mean(x), sd = sdev(x, mu) || 1;
     const z = x.map(v => (v - mu) / sd), zg = xg.map(v => (v - mu) / sd);
-    return {X: z.map(v => [1, v, v * v]), Xg: zg.map(v => [1, v, v * v])};
+    return {X: cols ? {cols: [z.map(() => 1), z, z.map(v => v * v)], n: z.length}
+                    : z.map(v => [1, v, v * v]),
+            Xg: zg.map(v => [1, v, v * v])};
 }
 // A fit's output written to its source: xs and ys (and the extra
 // columns in more, a band's) are Stata values, placed on the axes with
@@ -40227,12 +40257,48 @@ function dash_lpoly_grid_n(nDataset, nUser) {
 function dash_lpoly_weights(w, wtype) {
     return w ? dash_weight_norm(w, wtype, w.length) : null;
 }
+// The rows a local fit at x0 can weight, in the data's order, written to
+// buf (an Int32Array as long as x) and returned as its filled part
+// (TR-B5): every row whose x - x0 is within the kernel's support times
+// |h|, widened by a part in 1e9 so that no row dash_lpoly_kw weights is
+// left out; every row for the gaussian, or where h is not a number.  A
+// row left out has the weight 0, which adds nothing to a count or to a
+// sum of finite terms.  A buf that is no typed array is not written: a
+// new one is.
+function dash_lpoly_rows(x, x0, h, kernel, buf) {
+    const k = (kernel in _DASH_LPOLY_SUPPORT) ? kernel : 'epanechnikov';
+    const sup = _DASH_LPOLY_SUPPORT[k], n = x.length;
+    if (!ArrayBuffer.isView(buf)) buf = new Int32Array(n);
+    let r = sup === null ? Infinity : sup * Math.abs(h);
+    r += r * 1e-9;
+    let c = 0;
+    if (!(r < Infinity)) {
+        for (let i = 0; i < n; i++) buf[i] = i;
+        c = n;
+    } else {
+        for (let i = 0; i < n; i++) {
+            const d = x[i] - x0;
+            if (d >= -r && d <= r) buf[c++] = i;
+        }
+    }
+    return buf.subarray(0, c);
+}
 // _lpoly_kernel_weights: K((x - x0)/h), zero outside the kernel's strict
-// support (|z| < support; the gaussian's is infinite).
-function dash_lpoly_kw(x, x0, h, kernel) {
+// support (|z| < support; the gaussian's is infinite).  Written into out
+// where the caller hands one (a typed array it uses again for each grid
+// point, TR-B5), else a new array; with rows (dash_lpoly_rows) only those
+// rows are written.
+function dash_lpoly_kw(x, x0, h, kernel, out, rows) {
     const k = (kernel in _DASH_LPOLY_SUPPORT) ? kernel : 'epanechnikov';
     const kfn = dash_kernel(k), sup = _DASH_LPOLY_SUPPORT[k];
-    const out = new Array(x.length);
+    if (out === undefined) out = new Array(x.length);
+    if (rows !== undefined) {
+        for (let t = 0; t < rows.length; t++) {
+            const i = rows[t], z = (x[i] - x0) / h;
+            out[i] = (sup !== null && !(Math.abs(z) < sup)) ? 0 : kfn(z);
+        }
+        return out;
+    }
     for (let i = 0; i < x.length; i++) {
         const z = (x[i] - x0) / h;
         out[i] = (sup !== null && !(Math.abs(z) < sup)) ? 0 : kfn(z);
@@ -40307,43 +40373,76 @@ function dash_lpoly_kept(G) {
 // columns dash_lpoly_kept keeps of the raw window's Gram, in powers of
 // (x - x0)/h, by QR.  {pos, Z, Ainv ((Z'KZ)^-1), beta, K}, or null when no row
 // has weight, the intercept is not kept, or anything is singular or not
-// finite.
-function dash_lpoly_local(x, y, kw, x0, h, degree) {
-    const pos = [];
-    for (let i = 0; i < kw.length; i++) if (kw[i] > @@DASH_LPOLY_EPS@@) pos.push(i);
+// finite.  With rows (dash_lpoly_rows: the callers that fit at every grid
+// point, TR-B5) kw is read at those rows only and the same numbers are
+// held in typed arrays: pos an Int32Array and Z one Float64Array, row r's
+// value for kept column a at r * K.length + a.
+function dash_lpoly_local(x, y, kw, x0, h, degree, rows) {
+    const flat = rows !== undefined;
+    let pos = [];
+    if (flat) {
+        let m = 0;
+        for (let t = 0; t < rows.length; t++) if (kw[rows[t]] > @@DASH_LPOLY_EPS@@) m++;
+        pos = new Int32Array(m);
+        m = 0;
+        for (let t = 0; t < rows.length; t++) {
+            const i = rows[t];
+            if (kw[i] > @@DASH_LPOLY_EPS@@) pos[m++] = i;
+        }
+    } else {
+        for (let i = 0; i < kw.length; i++) if (kw[i] > @@DASH_LPOLY_EPS@@) pos.push(i);
+    }
     if (pos.length < 1) return null;
     const p = degree + 1;
-    const G = [];
-    for (let a = 0; a < p; a++) G.push(new Array(p).fill(0));
-    const pw = new Array(p);
-    for (const i of pos) {
-        const d = x[i] - x0;
+    // the Gram matrix, each entry summed in the rows' order (held flat
+    // while it is summed)
+    const Gf = new Float64Array(p * p);
+    const pw = new Float64Array(p);
+    for (let r = 0; r < pos.length; r++) {
+        const i = pos[r];
+        const d = x[i] - x0, kwi = kw[i];
         pw[0] = 1;
         for (let a = 1; a < p; a++) pw[a] = pw[a - 1] * d;
         for (let a = 0; a < p; a++) {
-            for (let b = 0; b < p; b++) G[a][b] += pw[a] * kw[i] * pw[b];
+            const t = pw[a] * kwi;
+            for (let b = 0; b < p; b++) Gf[a * p + b] += t * pw[b];
         }
+    }
+    const G = [];
+    for (let a = 0; a < p; a++) {
+        G.push(new Array(p));
+        for (let b = 0; b < p; b++) G[a][b] = Gf[a * p + b];
     }
     for (const r of G) for (const v of r) if (!isFinite(v)) return null;
     const K = dash_lpoly_kept(G);
     if (K.indexOf(0) < 0) return null;
     const q = K.length;
-    const Z = new Array(pos.length);
+    const Z = flat ? new Float64Array(pos.length * q) : new Array(pos.length);
     const cols = [];
-    for (let a = 0; a < q; a++) cols.push(new Array(pos.length));
-    const rhs = new Array(pos.length);
+    for (let a = 0; a < q; a++) {
+        cols.push(flat ? new Float64Array(pos.length) : new Array(pos.length));
+    }
+    const rhs = flat ? new Float64Array(pos.length) : new Array(pos.length);
     for (let r = 0; r < pos.length; r++) {
         const i = pos[r], d = (x[i] - x0) / h, sk = Math.sqrt(kw[i]);
         pw[0] = 1;
         for (let a = 1; a < p; a++) pw[a] = pw[a - 1] * d;
-        const zr = K.map(c => pw[c]);
-        Z[r] = zr;
-        for (let a = 0; a < q; a++) cols[a][r] = sk * zr[a];
+        if (flat) {
+            for (let a = 0; a < q; a++) {
+                const z = pw[K[a]];
+                Z[r * q + a] = z;
+                cols[a][r] = sk * z;
+            }
+        } else {
+            const zr = K.map(c => pw[c]);
+            Z[r] = zr;
+            for (let a = 0; a < q; a++) cols[a][r] = sk * zr[a];
+        }
         rhs[r] = sk * y[i];
     }
     // The weighted least squares by QR (sqrt(K w) times the design), and
     // (Z'KZ)^-1 = R^-1 R^-T from its triangular factor.
-    const ls = dash_lstsq(cols, rhs);
+    const ls = dash_lstsq(cols, rhs, flat);
     if (ls === null) return null;
     const beta = ls.b, R = ls.R;
     const Ri = [];
@@ -40372,18 +40471,28 @@ function dash_lpoly_local(x, y, kw, x0, h, degree) {
 // have a positive weight (kernel times w); degree 0 the weighted mean;
 // else the local fit's intercept.
 function dash_lpoly_fit(x, y, h, degree, kernel, w, xg) {
+    const n = x.length;
+    const kw = new Float64Array(n), buf = new Int32Array(n);
+    // a row of weight 0 adds nothing to the sums below only where every y
+    // and weight is finite: else every row is read (h not a number)
+    let fin = true;
+    for (let i = 0; i < n && fin; i++) {
+        if (!isFinite(y[i]) || (w && !isFinite(w[i]))) fin = false;
+    }
     return xg.map(x0 => {
-        const kw = dash_lpoly_kw(x, x0, h, kernel);
-        if (w) for (let i = 0; i < kw.length; i++) kw[i] *= w[i];
+        const rows = dash_lpoly_rows(x, x0, fin ? h : NaN, kernel, buf);
+        dash_lpoly_kw(x, x0, h, kernel, kw, rows);
+        if (w) for (let t = 0; t < rows.length; t++) kw[rows[t]] *= w[rows[t]];
         let cnt = 0, sw = 0, sy = 0;
-        for (let i = 0; i < kw.length; i++) {
+        for (let t = 0; t < rows.length; t++) {
+            const i = rows[t];
             if (kw[i] > @@DASH_LPOLY_EPS@@) cnt++;
             sw += kw[i];
             sy += kw[i] * y[i];
         }
         if (cnt < 2) return NaN;
         if (degree === 0) return sy / sw;
-        const m = dash_lpoly_local(x, y, kw, x0, h, degree);
+        const m = dash_lpoly_local(x, y, kw, x0, h, degree, rows);
         return m === null ? NaN : m.beta[0];
     });
 }
@@ -40420,9 +40529,10 @@ function dash_polyval(a, z) {
 // and R the triangular factor (X'X = R'R); null when a column is a
 // combination of the earlier ones (a zero diagonal of R) or anything is
 // not finite.
-function dash_lstsq(cols, y) {
+function dash_lstsq(cols, y, own) {
     const q = cols.length, n = y.length;
-    const A = cols.map(c => c.slice()), r = y.slice();
+    // own: the caller's columns are its scratch, worked on in place
+    const A = own ? cols : cols.map(c => c.slice()), r = own ? y : y.slice();
     const R = [];
     for (let t = 0; t < q; t++) R.push(new Array(q).fill(0));
     for (let t = 0; t < q; t++) {
@@ -41106,59 +41216,82 @@ function dash_invnormal(p) {
 // weight sum: the band pinches, D4).
 function dash_lpoly_se(x, y, xg, h, hp, degree, kernel, w, varv) {
     const n = x.length;
-    const ow = w ? w : new Array(n).fill(1);
+    const ow = w ? w : new Float64Array(n).fill(1);
     const zlim = Math.sqrt(Number.MAX_VALUE);
     const ok = (h > 0 && hp > 0 && isFinite(h) && isFinite(hp));
+    // the four weight columns, written at each grid point's own rows
+    // (dash_lpoly_rows, TR-B5)
+    const kh = new Float64Array(n), kw = new Float64Array(n);
+    const kph = new Float64Array(n), kpw = new Float64Array(n);
+    const bh = new Int32Array(n), bp = new Int32Array(n);
+    // the farthest x from a grid point is the least or the greatest
+    let xmin = Infinity, xmax = -Infinity;
+    for (let i = 0; i < n; i++) {
+        if (x[i] < xmin) xmin = x[i];
+        if (x[i] > xmax) xmax = x[i];
+    }
     return xg.map(x0 => {
         if (!ok) return NaN;
-        let dmax = 0;
-        for (const v of x) { const d = Math.abs(v - x0); if (d > dmax) dmax = d; }
+        const dmax = xmin <= xmax ? Math.max(Math.abs(xmin - x0), Math.abs(xmax - x0)) : 0;
         if (!(dmax / h <= zlim && dmax / hp <= zlim)) return NaN;
-        const kh = dash_lpoly_kw(x, x0, h, kernel);
-        const kw = new Array(n);
+        const rh = dash_lpoly_rows(x, x0, h, kernel, bh);
+        dash_lpoly_kw(x, x0, h, kernel, kh, rh);
         let c1 = 0;
-        for (let i = 0; i < n; i++) { kw[i] = kh[i] * ow[i]; if (kw[i] > 0) c1++; }
+        for (let t = 0; t < rh.length; t++) {
+            const i = rh[t];
+            kw[i] = kh[i] * ow[i];
+            if (kw[i] > 0) c1++;
+        }
         if (c1 < 2) return NaN;
-        const kph = dash_lpoly_kw(x, x0, hp, kernel);
-        const kpw = new Array(n);
+        const rp = dash_lpoly_rows(x, x0, hp, kernel, bp);
+        dash_lpoly_kw(x, x0, hp, kernel, kph, rp);
         let c2 = 0;
-        for (let i = 0; i < n; i++) { kpw[i] = kph[i] * ow[i]; if (kpw[i] > 0) c2++; }
+        for (let t = 0; t < rp.length; t++) {
+            const i = rp[t];
+            kpw[i] = kph[i] * ow[i];
+            if (kpw[i] > 0) c2++;
+        }
         if (c2 < 2) return NaN;
-        const m = dash_lpoly_local(x, y, kw, x0, h, degree);
+        const m = dash_lpoly_local(x, y, kw, x0, h, degree, rh);
         if (m === null) return NaN;
         const q = m.K.length;
         // V00 = e0' Ainv B Ainv e0 = sum_ab Ainv[0][a] B[a][b] Ainv[b][0].
-        const B = [];
-        for (let a = 0; a < q; a++) B.push(new Array(q).fill(0));
-        for (let r = 0; r < m.pos.length; r++) {
-            const i = m.pos[r], u = kh[i] * kw[i], z = m.Z[r];
-            for (let a = 0; a < q; a++) for (let b = 0; b < q; b++) B[a][b] += u * z[a] * z[b];
+        const B = new Float64Array(q * q), mz = m.Z, mpos = m.pos;
+        for (let r = 0; r < mpos.length; r++) {
+            const i = mpos[r], u = kh[i] * kw[i], o = r * q;
+            for (let a = 0; a < q; a++) {
+                const t = u * mz[o + a];
+                for (let b = 0; b < q; b++) B[a * q + b] += t * mz[o + b];
+            }
         }
         let V00 = 0;
-        for (let a = 0; a < q; a++) for (let b = 0; b < q; b++) V00 += m.Ainv[0][a] * B[a][b] * m.Ainv[b][0];
+        for (let a = 0; a < q; a++) for (let b = 0; b < q; b++) V00 += m.Ainv[0][a] * B[a * q + b] * m.Ainv[b][0];
         let s2;
         if (varv !== null && varv !== undefined) {
             s2 = varv;
         } else {
-            const p = dash_lpoly_local(x, y, kpw, x0, hp, degree + 2);
+            const p = dash_lpoly_local(x, y, kpw, x0, hp, degree + 2, rp);
             if (p === null) return NaN;
             const qs = p.K.length;
-            const Bs = [];
-            for (let a = 0; a < qs; a++) Bs.push(new Array(qs).fill(0));
+            const Bs = new Float64Array(qs * qs), z = p.Z, ppos = p.pos;
+            const pb = Float64Array.from(p.beta);
             let num = 0, tot = 0;
-            for (let r = 0; r < p.pos.length; r++) {
-                const i = p.pos[r], z = p.Z[r];
+            for (let r = 0; r < ppos.length; r++) {
+                const i = ppos[r], o = r * qs;
                 let fit = 0;
-                for (let a = 0; a < qs; a++) fit += z[a] * p.beta[a];
+                for (let a = 0; a < qs; a++) fit += z[o + a] * pb[a];
                 const res = y[i] - fit;
                 num += kpw[i] * res * res;
                 tot += kpw[i];
                 const u = kph[i] * kpw[i];
-                for (let a = 0; a < qs; a++) for (let b = 0; b < qs; b++) Bs[a][b] += u * z[a] * z[b];
+                for (let a = 0; a < qs; a++) {
+                    const t = u * z[o + a];
+                    for (let b = 0; b < qs; b++) Bs[a * qs + b] += t * z[o + b];
+                }
             }
             // tr(As Bs) = sum_ab As[a][b] Bs[b][a].
             let tr = 0;
-            for (let a = 0; a < qs; a++) for (let b = 0; b < qs; b++) tr += p.Ainv[a][b] * Bs[b][a];
+            for (let a = 0; a < qs; a++) for (let b = 0; b < qs; b++) tr += p.Ainv[a][b] * Bs[b * qs + a];
             const den = tot - tr;
             if (!(den > 1e-10 * tot)) return 0;
             s2 = Math.max(num / den, 0);
@@ -41210,7 +41343,15 @@ function dash_fill_split_n(src, xc, ycols, pin) {
 // Stata's median (summarize, detail): the middle order statistic, the
 // mean of the two middle ones on an even count.
 function dash_median(v) {
-    const s = v.slice().sort((a, b) => a - b);
+    // sorted as numbers (a typed array's own sort, TR-B5) where every
+    // value is one and none is -0, whose place among zeros that sort and
+    // the comparison's would not share
+    let plain = true;
+    for (let i = 0; i < v.length && plain; i++) {
+        const e = v[i];
+        if (typeof e !== "number" || e !== e || (e === 0 && 1 / e < 0)) plain = false;
+    }
+    const s = plain ? Float64Array.from(v).sort() : v.slice().sort((a, b) => a - b);
     const m = s.length;
     if (!m) return NaN;
     return (m % 2) ? s[(m - 1) / 2] : (s[m / 2 - 1] + s[m / 2]) / 2;
@@ -41430,7 +41571,8 @@ function dash_fp_screen(xx, y, w, wtype, powers) {
         tss += (ww === null ? yc[i] : ww[i] * yc[i]) * yc[i];
     }
     if (!(isFinite(tss) && tss > 0)) return pairs;
-    const lnx = Array.from(xx, Math.log);
+    const lnx = new Float64Array(n);
+    for (let i = 0; i < n; i++) lnx[i] = Math.log(xx[i]);
     const epsRank = 1e3 * 2.220446049250313e-16 * Math.max(n, 3);
     const sqW = Math.sqrt(W);
     // {mean, centred column, weighted centred column, centred square norm,
@@ -41449,7 +41591,23 @@ function dash_fp_screen(xx, y, w, wtype, powers) {
         }
         return {m: m, hc: hc, whc: whc, cc: cc, raw: raw, g: g};
     };
-    const power = (p) => p === 0 ? lnx : Array.from(xx, v => Math.pow(v, p));
+    // each power's column made once (TR-B5)
+    const pows = new Map();
+    const power = (p) => {
+        if (p === 0) return lnx;
+        let h = pows.get(p);
+        if (h === undefined) {
+            h = new Float64Array(n);
+            for (let i = 0; i < n; i++) h[i] = Math.pow(xx[i], p);
+            pows.set(p, h);
+        }
+        return h;
+    };
+    const timesLn = (h) => {
+        const o = new Float64Array(n);
+        for (let i = 0; i < n; i++) o[i] = h[i] * lnx[i];
+        return o;
+    };
     const base = new Map();
     for (const p of powers) base.set(p, column(power(p)));
     // vouch[q]: kept whatever its rss; rss[q]: the screened rss, else NaN
@@ -41459,7 +41617,7 @@ function dash_fp_screen(xx, y, w, wtype, powers) {
         const p1 = pairs[q][0], p2 = pairs[q][1];
         const a = base.get(p1);
         if (a === null) { vouch[q] = true; continue; }
-        const b = (p1 === p2) ? column(power(p1).map((v, i) => v * lnx[i])) : base.get(p2);
+        const b = (p1 === p2) ? column(timesLn(power(p1))) : base.get(p2);
         if (b === null) { vouch[q] = true; continue; }
         let cab = 0;
         for (let i = 0; i < n; i++) cab += a.whc[i] * b.hc[i];
@@ -41506,12 +41664,25 @@ function dash_fp_fit(x, y, w, wtype, powers) {
     if (!n || !(ymax - ymin > 0)) return null;
     const pr = dash_fp_prepare(x);
     if (!(pr.scale > 0)) return null;
-    const xx = Array.from(x, v => (v + pr.shift) / pr.scale);
+    const m = x.length;
+    const xx = new Float64Array(m);
+    for (let i = 0; i < m; i++) xx[i] = (x[i] + pr.shift) / pr.scale;
     let best = null;
     for (const [p1, p2] of dash_fp_screen(xx, y, w, wtype, powers)) {
-        const X = dash_fp_design(xx, p1, p2);
-        if (!X.every(r => isFinite(r[1]) && isFinite(r[2]))) continue;
-        const fit = dash_wls(X, y, w, wtype);
+        // dash_fp_design's columns [1, h1, h2], fitted as dash_wls fits
+        // its rows (TR-B5: the columns are made here, not rows first)
+        const h1 = new Float64Array(m), h2 = new Float64Array(m);
+        let fin = true;
+        for (let i = 0; i < m && fin; i++) {
+            const v = xx[i], l = Math.log(v);
+            const a = p1 === 0 ? l : Math.pow(v, p1);
+            const b = (p1 === p2) ? a * l : (p2 === 0 ? l : Math.pow(v, p2));
+            h1[i] = a; h2[i] = b;
+            if (!isFinite(a) || !isFinite(b)) fin = false;
+        }
+        if (!fin || !m) continue;
+        const fit = dash_wls_cols([new Float64Array(m).fill(1), h1, h2], m, y,
+                                  dash_weight_norm(w, wtype, m), wtype, true);
         if (fit === null || !isFinite(fit.rss)) continue;
         if (best === null || fit.rss < best.rss) {
             best = Object.assign(fit, {p1: p1, p2: p2, shift: pr.shift, scale: pr.scale});

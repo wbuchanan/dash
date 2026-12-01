@@ -535,6 +535,7 @@ PAIRS = {
     "dash_weight_norm": {"py": "_dash_weight_norm", "route": "engine", "how": "same"},
     "dash_weighted_sizes": {"py": None, "route": "engine", "how": "same"},
     "dash_wls": {"py": "_dash_wls", "route": "engine", "how": "hand", "kind": "vectors",
+        "keeps": "Python hands the design over as its columns and gives the fit's arrays their types",
         "tests": ["test_arch_record.py", "test_js_fit_refit.py"]},
     "dash_wpctl": {"py": None, "route": "engine", "how": "same"},
 }

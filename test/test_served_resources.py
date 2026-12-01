@@ -649,7 +649,10 @@ _SAVED_DIGEST = (
     # 2818008 -> 35911c7: the line and fill rebuilds' page rules split out
     # (dash_join_line, dash_fill_rebuild, dash_rarea_stairs_columns); the same
     # proof against c3f9613e.
-    "35911c724934bb645254b9076d303aab6abd1b61b2fd75acf67fa7c48ff7c445")
+    # 35911c7 -> c73fffc: TR-B5: lpoly's and fpfit's rules on typed arrays, the
+    # design's columns, the median's sort (script text only); the same proof
+    # against aa3cee08.
+    "c73fffc34e96f8e437aa18576e6c37f1dbae1a6b4f43fb5b60355c76bb6d56e7")
 
 
 # ===========================================================================

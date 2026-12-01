@@ -391,7 +391,7 @@ Nothing below is removed before the maintainer approves the list (PLAN.md sectio
 | Pairs whose rule is the page's alone, the build calling it in the engine | 0 | 222 of 222 |
 | Wrapper pairs over a generated function | 0 | 0 (13 before E4) |
 | Pairs of a generated function and its definition | 0 | 0 (26 before E4) |
-| Script functions with recorded vectors | 170 of 239 | 277 of 369 |
+| Script functions with recorded vectors | 170 of 239 | 278 of 370 |
 
 ## Tests touched, and why
 
