@@ -333,6 +333,40 @@ The page also holds three rules twice itself: a date's axis position (`dash_axis
 - A weighted histogram's bars list rows with a missing or non-positive weight on the first draw (`map_histogram` reads x alone through `_masked_rows`), so a box or lasso selects rows twoway does not count until the first filter move; the page's `dash_hist_bin_rows` drops them (from the code).
 - Suspected, not shown: an xtick(#N) axis marked `hold` gets its every-ticks placed by the page's `dash_axis_every`, which `_dash_place_count_ticks` skips.
 
+### Conversions (01dec2026)
+
+Every rule the read-through found held twice is now one definition, the page's, which the build calls in the engine; the maintainer chose every copy (01dec2026).  Agents converted them in two rounds, each in a worktree of its own; each diff was merged with the output record, the page functions' record and the page digests checked, a commit a rule family:
+
+| Rule | Commit |
+|---|---|
+| An axis's margin pair, padded range, a log date axis's ticks, the #N join and an axis's extent | `6b74433c`, `e774a1f0` |
+| The ##N minor labels' text and positions | `8869f52b`, `26703002` |
+| Five of the axis finishing rules, then the finishing flow itself (`dash_axis_group`) | `c4d07e1b`, `0e6c71fb` |
+| Contour's z range and first panel | `71d0baf2` |
+| The KPI card's text, markup and kept values | `30ab89c7` |
+| The colour key's labels | `437a3bad` |
+| The band's t, the stepped key bar, the CI outline, the off-axis test, the save stem, a literal's period start; the page's own three date duplicates | `c886e95d` |
+| The civil calendar and the save stem, each written once in the page | `f9f6dc83` |
+| A layer's kept rows, gap points and weighted rows | `86b4c22b` |
+| Lines' and fills' column rebuilds, rarea's stairs | `7ba5f5e4` |
+| lfit, the histogram's grid and counts, the kernel density and the fit grids | `dcdfcdae` |
+| lpoly's rule-of-thumb bandwidth, exact on the page | `8c01e14d` |
+| Contour's lines and bands from the page's cutter | `97a42352`, `6726d2ea` |
+| The served app's filter mask, panel visibility and contour key | `0173febe` |
+
+Speed work the conversions needed: the engine's columns cross in its own buffer (`b4a1c446`: 0.43 ms for 100,000 doubles where base64 text took 5.3 ms); the page's least squares in small one-loop functions (`ee343717`: lfit within 6% of its time before its conversion, the other fits faster than then); the page's contour cutter 12 to 20 times faster (`97a42352`).
+
+Bugs found on the way, each fixed in its own commit with its BUGS.md entry and a test: a one-value period axis outside pandas' years (`6b74433c`); contour's z range after a move (`71d0baf2`); a KPI date statistic under set dp comma (`30ab89c7`); a %td time of day on 31dec9999 (`819b4953`); the ##N labels after a move, format() and valuelabel (`8869f52b`); a discrete histogram with width(1e-310) (`73581fc1`); a histogram's count on a bar's edge (`018d7bde`); kdensity's bandwidth in Stata's own arithmetic, measured on 1,500 datasets (`3cb59af8`); an axis's xmtick(#N) positions on a re-finish (`c67c17d9`); a rarea's stair at x = 0 (`c3f9613e`); and a regression of this work, a function missing everywhere writing "drew nothing" (`93cfdefd`).  Two of the engine and the record: large columns crossed as text (`b4a1c446`); the record's mask left a transform's script as data (`2b71fb14`).  One left open: the suspended served app's contour key after a move ignores a graph zlabel().
+
+The record: both model baselines re-taken at `7ba5f5e4` (BASELINE-CHANGES.md section 11).  141 entries' drawn numbers moved, each family measured at its commit: lpoly's two round-off bands 1.37e-8 of their scale (accepted), every other change 7.2e-14 or less, contour's polygons a new layout drawn to the same pixels; 43 entries move only through the record's mask.
+
+Speed against the tree before option B (`7bc17f9d`), 50 builds on 100,000 rows, medians of three: 49.0 s against 56.5 s.  Still slower than then: contour (about 2.4 times; the thin-plate solve in JavaScript, the maintainer's choice of 01dec2026), dot (1.5), fpfit and fpfitci (1.4), lpolyci (1.3), qfit (1.2).
+
+Left:
+- `_dash_count_axes` still works out each axis's extent, which the build has not read since the finishing flow became the page's: redundant work, within the speed bound; removing it leaves `_dash_layer_extent` to tests alone.
+- The KPI card's mean, sd and variance take the page's sums, not summarize's quad sums (`dash_qsum`): their last digits may differ from Stata's.
+- An engine call makes 4 + k evaluations for k large results; under load each can wait.
+
 ## Retirement list (proposed to the maintainer at ARCH-4's close)
 
 Nothing below is removed before the maintainer approves the list (PLAN.md section 5); until then each item stays and its tests stay green.
@@ -349,10 +383,10 @@ Nothing below is removed before the maintainer approves the list (PLAN.md sectio
 | Measure | At the trial | Now |
 |---|---|---|
 | Pairs still written twice by hand (registry) | 136 (137 with the tick rule's pair, registered later) | 0 |
-| Pairs whose rule is the page's alone, the build calling it in the engine | 0 | 170 of 170 |
+| Pairs whose rule is the page's alone, the build calling it in the engine | 0 | 222 of 222 |
 | Wrapper pairs over a generated function | 0 | 0 (13 before E4) |
 | Pairs of a generated function and its definition | 0 | 0 (26 before E4) |
-| Script functions with recorded vectors | 170 of 239 | 204 of 273 |
+| Script functions with recorded vectors | 170 of 239 | 277 of 369 |
 
 ## Tests touched, and why
 
