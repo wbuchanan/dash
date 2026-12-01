@@ -45,6 +45,80 @@ class TestTheServedMask(helpers_of(_src.TestTheServedMask)):
         spec, value, want = _MASK_CASES[case]
         assert _py_mask(spec, value) == want
 
+    def test_a_nan_in_a_text_column_is_a_missing_text(self):
+        """The served mask is the page's dash_filter_mask, run through
+        dash_filter_mask_bits on what the saved page holds: a float NaN or
+        None in a text column is a missing text, "" -- kept by "(missing)",
+        never by the value "nan" -- as the saved page reads its null."""
+        import math
+
+        class W:
+            _dash_var, _dash_ftype, _dash_sentinel = "s", "dropdown", "__all__"
+            _dash_missing = "__missing__"
+
+            def __init__(self, value):
+                self.value = value
+
+        df = pd.DataFrame({"s": ["a", math.nan, None, "", "nan", "NaN"]})
+        orig = {"s": ["a", None, None, "", "nan", "NaN"]}
+        spec = {"varname": "s", "type": "dropdown", "sentinel": "__all__",
+                "missing_sentinel": "__missing__", "numeric": False}
+        for value, want in (("nan", [0, 0, 0, 0, 1, 0]),
+                            ("NaN", [0, 0, 0, 0, 0, 1]),
+                            ("__missing__", [0, 1, 1, 1, 0, 0]),
+                            ("a", [1, 0, 0, 0, 0, 0])):
+            got = dr._dash_frame_filter_mask(df, [W(value)]).tolist()
+            page = dr._dash_js("dash_filter_mask", orig, [spec],
+                               [{"value": value}], None)
+            assert got == [bool(x) for x in want] == page, value
+
+    def test_a_column_named_like_an_object_key_is_data(self):
+        """Stata names __proto__ and constructor are columns like any
+        other on their way to the page (dash_filter_mask_bits)."""
+        class W:
+            _dash_sentinel = "__all__"
+
+            def __init__(self, var, kind, value):
+                self._dash_var, self._dash_ftype, self.value = var, kind, value
+
+        df = pd.DataFrame({"__proto__": ["a", "b", "a"],
+                           "constructor": [1.0, 2.0, 3.0]})
+        got = dr._dash_frame_filter_mask(df, [W("__proto__", "dropdown", "a")])
+        assert got.tolist() == [True, False, True]
+        got = dr._dash_frame_filter_mask(df, [
+            W("__proto__", "dropdown", "a"),
+            W("constructor", "range", (2.0, 3.0))])
+        assert got.tolist() == [False, False, True]
+
+    @pytest.mark.parametrize("unit", ["tw", "tm", "tq", "th", "ty"])
+    def test_a_period_range_compares_stata_periods(self, unit):
+        """A period range's column is read in Stata's periods by the page's
+        dash_stata_value_of, the build's _dash_period_values
+        (dash_date_units) giving the same periods: the edges of Stata's
+        dates (01jan0100, 31dec9999, its noon), the epoch, a time of day,
+        past the range and missing."""
+        import numpy as np
+        days = ["0100-01-01", "0100-12-31", "1959-12-31", "1960-01-01",
+                "1960-01-07", "1960-01-08", "1999-12-31", "2000-01-01",
+                "2000-07-01", "9999-01-01", "9999-12-31"]
+        ms = list(pd.to_datetime(days).values.astype("datetime64[ms]")
+                  .astype(np.int64).astype(float))
+        ms += [ms[-1] + 43_200_000.0, ms[3] + 1.0, ms[-1] + 86_400_000.0,
+               ms[0] - 1.0, float("nan")]
+        per = dr._dash_period_values(np.array(ms), unit)
+        fin = per[np.isfinite(per)]
+        lo, hi = float(np.percentile(fin, 25)), float(np.percentile(fin, 90))
+
+        class W:
+            _dash_var, _dash_ftype, _dash_unit = "d", "range", unit
+            value, start, end = (lo, hi), float(fin.min()), float(fin.max())
+
+        got = dr._dash_frame_filter_mask(pd.DataFrame({"d": ms}), [W()])
+        with np.errstate(invalid="ignore"):
+            want = (per >= lo) & (per <= hi)
+        assert got.tolist() == want.tolist()
+        assert 0 < int(want.sum()) < len(ms)
+
 
 class TestDirection(helpers_of(_src.TestDirection)):
     def test_rtl_reaches_slider_and_range_in_both_modes(self, tmp_path):

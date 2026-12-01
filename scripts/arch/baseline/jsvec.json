@@ -43541,6 +43541,29 @@ true,
 "ac"
 ]
 },
+"dash_contour_key_follow": {
+"blocks": [
+"_FILTER_JS"
+],
+"kind": "models",
+"params": [
+"kb",
+"cuts",
+"ticks",
+"labels",
+"fills"
+]
+},
+"dash_contour_key_labels": {
+"blocks": [
+"_FILTER_JS"
+],
+"kind": "models",
+"params": [
+"labels",
+"kt"
+]
+},
 "dash_contour_lines": {
 "blocks": [
 "_FILTER_JS"
@@ -81531,6 +81554,20 @@ false,
 true
 ]
 }
+]
+},
+"dash_filter_mask_bits": {
+"blocks": [
+"_DASH_CSV_SAVED_JS",
+"_FILTER_JS"
+],
+"kind": "uncalled",
+"params": [
+"orig",
+"filter_specs",
+"all_widgets",
+"use",
+"texts"
 ]
 },
 "dash_fit_grid": {
@@ -142666,6 +142703,252 @@ null,
 "ret": {
 "$u": 1
 }
+}
+]
+},
+"dash_panel_rows": {
+"blocks": [
+"_FILTER_JS"
+],
+"kind": "vectors",
+"params": [
+"lens"
+],
+"vectors": [
+{
+"args": [
+[
+[
+4,
+4,
+4,
+4,
+4
+]
+]
+],
+"ret": 4
+},
+{
+"args": [
+[
+[
+1,
+1,
+1,
+1,
+1
+]
+]
+],
+"ret": 1
+},
+{
+"args": [
+[
+[
+2,
+2,
+2,
+2,
+2
+],
+[
+8,
+8
+]
+]
+],
+"ret": 10
+},
+{
+"args": [
+[
+[
+3,
+3,
+3,
+3,
+3
+]
+]
+],
+"ret": 3
+},
+{
+"args": [
+[
+[
+2,
+2,
+2,
+2
+]
+]
+],
+"ret": 2
+},
+{
+"args": [
+[
+[
+1,
+1,
+1,
+1,
+1,
+1
+]
+]
+],
+"ret": 1
+},
+{
+"args": [
+[
+[
+3,
+3,
+3,
+3
+]
+]
+],
+"ret": 3
+},
+{
+"args": [
+[
+[
+100,
+100
+]
+]
+],
+"ret": 100
+}
+]
+},
+"dash_panel_visible": {
+"blocks": [
+"_FILTER_JS"
+],
+"kind": "vectors",
+"params": [
+"lens"
+],
+"vectors": [
+{
+"args": [
+[
+[
+4,
+4,
+4,
+4,
+4
+]
+]
+],
+"ret": true
+},
+{
+"args": [
+[
+[
+1,
+1,
+1,
+1,
+1
+]
+]
+],
+"ret": true
+},
+{
+"args": [
+[
+[
+2,
+2,
+2,
+2,
+2
+],
+[
+8,
+8
+]
+]
+],
+"ret": true
+},
+{
+"args": [
+[
+[
+3,
+3,
+3,
+3,
+3
+]
+]
+],
+"ret": true
+},
+{
+"args": [
+[
+[
+2,
+2,
+2,
+2
+]
+]
+],
+"ret": true
+},
+{
+"args": [
+[
+[
+1,
+1,
+1,
+1,
+1,
+1
+]
+]
+],
+"ret": true
+},
+{
+"args": [
+[
+[
+3,
+3,
+3,
+3
+]
+]
+],
+"ret": true
+},
+{
+"args": [
+[
+[
+100,
+100
+]
+]
+],
+"ret": true
 }
 ]
 },

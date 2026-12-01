@@ -34,18 +34,26 @@ class TestOneRule(helpers_of(_src.TestOneRule)):
 
     def test_two_values_sharing_a_label_select_both(self):
         # mask_parity's synthetic Select carries no _dash_groups (S03's
-        # helper is groups-agnostic); the pandas side of THIS rule is
-        # exercised directly through _dash_dropdown_mask (per test/js_
-        # runner.py's own note: wrap a missing accessor in a test-local
-        # helper rather than editing a section this one does not own).
+        # helper is groups-agnostic); the served side of THIS rule is
+        # exercised directly through _dash_frame_filter_mask with a widget
+        # that carries them (per test/js_runner.py's own note: wrap a
+        # missing accessor in a test-local helper rather than editing a
+        # section this one does not own).
+        class W:
+            _dash_var, _dash_ftype, _dash_sentinel = None, "dropdown", "__all__"
+
+            def __init__(self, var, value, groups):
+                self._dash_var, self.value = var, value
+                self._dash_groups = groups
+
         x = pd.DataFrame({"x": [1.2, 1.4, 2.0]})
         groups = [[1.2, 1.4], [2.0]]
         spec = {"varname": "x", "type": "dropdown", "sentinel": "__all__",
                 "numeric": True, "groups": groups}
         js_mask, _ = mask_parity(x, [spec], [1.2])
         assert js_mask == [True, True, False]
-        py_direct = dr._dash_dropdown_mask(
-            x["x"], 1.2, {1.2: (1.2, 1.4), 2.0: (2.0,)})
+        py_direct = dr._dash_frame_filter_mask(
+            x, [W("x", 1.2, {1.2: (1.2, 1.4), 2.0: (2.0,)})])
         assert py_direct.tolist() == [True, True, False]
 
         y = pd.DataFrame({
@@ -55,10 +63,10 @@ class TestOneRule(helpers_of(_src.TestOneRule)):
                  "numeric": True, "groups": ygroups}
         js_mask, _ = mask_parity(y, [yspec], [float(np.float32(0.1))])
         assert js_mask == [True, True, False]
-        py_direct = dr._dash_dropdown_mask(
-            y["y"], float(np.float32(0.1)),
+        py_direct = dr._dash_frame_filter_mask(y, [W(
+            "y", float(np.float32(0.1)),
             {float(np.float32(0.1)): (float(np.float32(0.1)), 0.1000000015),
-             0.5: (0.5,)})
+             0.5: (0.5,)})])
         assert py_direct.tolist() == [True, True, False]
 
     def test_a_hostile_text_value_is_data(self):

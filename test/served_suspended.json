@@ -2,11 +2,11 @@
  "counts": {
   "files_mixed": 252,
   "files_whole": 365,
-  "functions_dormant_served": 218,
+  "functions_dormant_served": 214,
   "functions_named_test_suspended": 0,
-  "tests_active": 9832,
+  "tests_active": 9835,
   "tests_split": 2284,
-  "tests_whole": 4455
+  "tests_whole": 4458
  },
  "files": [
   "test/test_accessibility_axe_served.py",
@@ -416,10 +416,8 @@
    "_dash_csp_served",
    "_dash_csv_payload",
    "_dash_cvar_kept_ids",
-   "_dash_cvar_keycell_update",
    "_dash_cvar_relevel",
    "_dash_drop_mathjax",
-   "_dash_dropdown_mask",
    "_dash_env_token",
    "_dash_event_throttle",
    "_dash_event_throttle.<locals>._on_change",
@@ -427,7 +425,6 @@
    "_dash_event_throttle.<locals>._trailing",
    "_dash_fast_defaults",
    "_dash_frame_filter_mask",
-   "_dash_frame_filter_mask.<locals>._at_full_extent",
    "_dash_hand_over",
    "_dash_harden_origin_check",
    "_dash_idle_due",
@@ -451,7 +448,6 @@
    "_dash_memo_wrap.<locals>._memo",
    "_dash_memo_wrap.<locals>._nbytes",
    "_dash_memo_wrap.<locals>._thawed",
-   "_dash_missing_mask",
    "_dash_new_nonce",
    "_dash_new_token",
    "_dash_nonce_scripts",

@@ -71,8 +71,13 @@ class TestTheOptionValueOfADate(helpers_of(_src.TestTheOptionValueOfADate)):
     def test_the_served_mask_still_selects_by_date(self):
         col = pd.Series(pd.to_datetime(["2001-12-31", "2002-01-01", None]))
         want = dr._dash_option_value(col[1])
-        assert list(dr._dash_dropdown_mask(col, want)) == [False, True,
-                                                           False]
+
+        class W:
+            _dash_var, _dash_ftype, _dash_sentinel = "d", "dropdown", "__all__"
+            value = want
+
+        assert list(dr._dash_frame_filter_mask(pd.DataFrame({"d": col}),
+                                               [W()])) == [False, True, False]
 
 
 class TestTheSavedPageAgreesWithTheServedApp(helpers_of(_src.TestTheSavedPageAgreesWithTheServedApp)):

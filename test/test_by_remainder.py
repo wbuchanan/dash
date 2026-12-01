@@ -546,6 +546,26 @@ class TestEmptiedPanels:
         assert [len(g.children) for g in grids] == before
 
 
+class TestThePanelRule:
+    """One rule for a by() panel's rows and whether it is shown (WP-31
+    D10): the page's dash_panel_rows (each own source's longest column,
+    summed) and dash_panel_visible (above 0), which the page's
+    dash_panels_visibility applies after a move and the build's
+    _dash_panel_source_rows and the served _dash_panel_visibility call."""
+
+    @pytest.mark.parametrize("lens,rows", [
+        ([], 0), ([[]], 0), ([[0, 0]], 0), ([[3, 2]], 3),
+        ([[3, 2], [0], [5, 5, 1]], 8), ([[0], [1]], 1)])
+    def test_rows_and_visibility(self, lens, rows):
+        assert dr._dash_js("dash_panel_rows", lens) == rows
+        assert dr._dash_js("dash_panel_visible", lens) is (rows > 0)
+
+    def test_the_page_applies_the_rule(self):
+        js = dr._FILTER_JS
+        i = js.index("function dash_panels_visibility")
+        assert "dash_panel_visible(lens)" in js[i:js.index("\n}\n", i)]
+
+
 class TestTheWiring:
     def test_js_position(self):
         js = dr._FILTER_JS

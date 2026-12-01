@@ -66,14 +66,15 @@ class TestTheKeyCellHelpers(helpers_of(_src.TestTheKeyCellHelpers)):
     def test_update(self):
         c = self._cell()
         kc = c._dash_keycell
-        dr._dash_cvar_keycell_update(kc, 2.0, 4.0, [2.0, 3.0, 4.0],
-                                     ["a", "b", "c"], [2.0, 4.0],
-                                     {2.0: "2", 4.0: "4"})
+        dr._dash_js_on_models("dash_cvar_keycell_update", kc, 2.0, 4.0,
+                              [2.0, 3.0, 4.0], ["a", "b", "c"], [2.0, 4.0],
+                              {2.0: "2", 4.0: "4"}, None)
         assert list(kc["src"].data["y"]) == [2.0, 3.0, 4.0]
         assert c._dash_key_axis.bounds == (2.0, 4.0)
         assert list(kc["ticker"].ticks) == [2.0, 4.0]
         assert kc["range"].start < 2.0 < 4.0 < kc["range"].end
-        dr._dash_cvar_keycell_update(None, 0, 1, [], [], [], {})
+        dr._dash_js_on_models("dash_cvar_keycell_update", None, 0, 1, [],
+                              [], [], {}, None)
 
     def test_the_level_and_bin_relevels(self):
         c = self._cell()

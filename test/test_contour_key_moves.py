@@ -170,6 +170,44 @@ class TestSaved:
         assert list(a["line_width"]) == list(k["line_width"])
 
 
+#: Rules whose key ticks come from a zlabel() option (cut rule "count" or
+#: "ticks"), each with a format: the saved page's key after a move.
+_ZLABEL_KEYS = {
+    "zlabel8": ({}, {"zlabel": "#8"}),
+    "zlabel3_fmt": ({}, {"zlabel": "#3, format(%9.2f)"}),
+    "zlabel_list": ({}, {"zlabel": "15(5)35"}),
+}
+
+
+@requires_node
+class TestTheKeyTicksAreTwoways:
+    """The key's ticks and labels after a move are the page's rule
+    (dash_contour_key_follow, handed the rule's ticks between the bands'
+    ends in the key's format, or the key's own under ccuts() or a zlabel()
+    list): those of a first draw of the kept rows, within the key's ends,
+    for every move and rule (measured 01dec2026 for the default, levels(4),
+    levels(4) minmax, ccuts() and the zlabel() rules here)."""
+
+    @pytest.mark.parametrize("move", [0, 1])
+    @pytest.mark.parametrize("rule", sorted(_ZLABEL_KEYS))
+    def test_the_saved_key_is_a_first_draw_of_the_kept_rows(self, rule,
+                                                             move):
+        opts, go = _ZLABEL_KEYS[rule]
+        _l, filt, action, oracle = sf._MOVES[move]
+        df = cj._page_df()
+        spec = _spec("contour", opts, go, filt)
+        _r, after = hm._saved_moved(spec, action, df)
+        kept = hm._kept(spec, oracle, "saved", df=df)
+        b, kb = _bar(after), _bar(kept)
+        e0, e1 = float(b.levels[0]), float(b.levels[-1])
+        assert [float(t) for t in b.ticker.ticks] == [
+            float(t) for t in kb.ticker.ticks if e0 <= float(t) <= e1]
+        assert {float(t): str(v) for t, v in
+                b.major_label_overrides.items()} == {
+            float(t): str(v) for t, v in kb.major_label_overrides.items()
+            if e0 <= float(t) <= e1}
+
+
 def _level_legend(figs):
     """contourline's level legend (WP-42 LT-22): each drawn item's (label,
     line colour, line width), highest level first."""

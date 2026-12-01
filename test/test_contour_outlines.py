@@ -214,7 +214,9 @@ def test_contourline_draws_the_same_lines(mode, opt):
 
 
 def test_the_bar_follow_resizes_the_key_lines():
-    """After a move the outlined key strokes every level it now has."""
+    """After a move the outlined key strokes every level it now has (the
+    page's dash_contour_key_follow, on the key cell's models and on a
+    ContourColorBar's stand-in)."""
     from bokeh.plotting import figure
     plot, df = _layer("fit", {"outlines": "outlines"})
     fig, _ = _draw("std", plot, df)

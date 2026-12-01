@@ -34991,55 +34991,48 @@ def _dash_contourline_legend_follow(rec, cuts, colours, widths):
 
 
 def _dash_contour_bar_follow(bar, levels, ticks, overrides, colours=None):
-    """Give a drawn contour colour bar the cuts and ticks a filter move's
+    """Give a drawn contour colour key the cuts and ticks a filter move's
     redraw computed (WP-31 B4d): *levels* the redrawn renderer's
-    ``[lo, cuts..., hi]``, *ticks* and *overrides* its bar's.
-
-    The bar keeps its own two ends: BokehJS sizes a contour colour bar's
-    range once, from the levels it is first drawn with, so the cuts are
-    held inside them, and only the ticks between them are kept.  The
-    level count always becomes the bands' count plus one, which BokehJS
-    requires to paint the bar, and an outlined key's line renderer one
-    line per level.
-
-    WP-42 CV-3: a key cell's record (*bar* a dict, ``_dash_key_cell``) is
-    redrawn the same way: a box a band between its two ends ``e``, in the
-    redraw's band *colours*, ticked at the ticks between the ends.
+    ``[lo, cuts..., hi]``, *ticks* and *overrides* its key's, *colours*
+    its bands'.  The page's own ``dash_contour_key_follow`` (ARCH-4 option
+    B): the key keeps its own two ends, the cuts held inside them, and
+    takes the ticks between them; a key cell's record (*bar* a dict,
+    WP-42 CV-3) is redrawn on its models (:func:`_dash_js_on_models`); a
+    ContourColorBar on a stand-in, whose levels (as many as the bands plus
+    one, which BokehJS requires to paint the bar), ticks, labels and
+    outline lines (one a level, WP-37 TR-13a) are written back here.
     """
     from bokeh.models import FixedTicker
+    cuts = [float(v) for v in list(levels)[1:-1]]
+    tk = [float(t) for t in (ticks or [])]
+    lab = {float(k): v for k, v in dict(overrides or {}).items()}
+    cols = list(colours or [])
     if isinstance(bar, dict):
-        e0, e1 = (float(v) for v in bar.get("e") or (0.0, 1.0))
-        inner = [min(max(float(v), e0), e1) for v in list(levels)[1:-1]]
-        lv = [e0] + inner + [e1]
-        keep = [float(t) for t in (ticks or []) if e0 <= float(t) <= e1]
-        ovr = {float(k): v for k, v in dict(overrides or {}).items()
-               if float(k) in keep}
-        cols = list(colours or [])
-        if len(cols) != len(lv) - 1:
-            cols = list((bar["src"].data.get("c") or ["#808080"]))
-            cols = (cols + [cols[-1]] * len(lv))[:len(lv) - 1]
-        bands = list(zip(lv[:-1], lv[1:]))
-        _dash_cvar_keycell_update(bar, e0, e1,
-                                  [(a + b) / 2.0 for a, b in bands], cols,
-                                  keep, ovr, bands=bands)
+        _dash_js_on_models("dash_contour_key_follow", bar, cuts, tk, lab, cols)
         return
-    e0, e1 = float(bar.levels[0]), float(bar.levels[-1])
-    inner = [min(max(float(v), e0), e1) for v in list(levels)[1:-1]]
-    bar.levels = [e0] + inner + [e1]
-    keep = [float(t) for t in (ticks or []) if e0 <= float(t) <= e1]
+    lr = getattr(bar, "line_renderer", None)
+    lines = (DashStandIn(tags=list(lr.tags or []), data_source=DashStandIn())
+             if lr is not None and lr.data_source is not None else None)
+    now = (list(bar.ticker.ticks or [])
+           if isinstance(bar.ticker, FixedTicker) else [])
+    _r, (after, *_rest) = _dash_js_after(
+        "dash_contour_key_follow",
+        DashStandIn(levels=[float(v) for v in bar.levels],
+                    ticker=DashStandIn(ticks=[float(t) for t in now]),
+                    major_label_overrides={
+                        float(k): v for k, v in
+                        dict(bar.major_label_overrides or {}).items()},
+                    line_renderer=lines), cuts, tk, lab, cols)
+    bar.levels = [float(v) for v in after["levels"]]
+    keep = [float(t) for t in after["ticker"]["ticks"]]
     if isinstance(bar.ticker, FixedTicker):
         bar.ticker.ticks = keep
     else:
         bar.ticker = FixedTicker(ticks=keep)
     bar.major_label_overrides = {
-        float(k): v for k, v in dict(overrides or {}).items()
-        if float(k) in keep}
-    # An outlined key (WP-37 TR-13a) strokes one line per level.
-    lr = getattr(bar, "line_renderer", None)
-    if lr is not None and "dash_contour_keylines" in (lr.tags or []):
-        n = len(bar.levels)
-        lr.data_source.data = {"xs": [[] for _ in range(n)],
-                               "ys": [[] for _ in range(n)]}
+        float(k): v for k, v in dict(after["major_label_overrides"]).items()}
+    if lines is not None and "data" in after["line_renderer"]["data_source"]:
+        lr.data_source.data = dict(after["line_renderer"]["data_source"]["data"])
 
 
 def _dash_colorlist_count(words):
@@ -36196,107 +36189,106 @@ def _dash_csv_payload(frame, meta):
     return out
 
 
-def _dash_missing_mask(column):
-    """The rows a "(missing)" option keeps (WP-31 H2f): a number's NaN, a
-    string's ``""`` (and a stray None or NaN, which
-    ``_dash_dropdown_values`` folds into it) -- ``dash_filter_mask``'s
-    ``ismiss``."""
-    series = pd.Series(column)
-    if _dash_filter_numeric(series):
-        return series.isna().to_numpy(dtype=bool)
-    return np.array([v is None or (isinstance(v, float) and math.isnan(v))
-                     or v == "" for v in series.tolist()], dtype=bool)
-
-
 def _dash_frame_filter_mask(df, widgets):
-    """The served filters' row mask over *df*, from each widget's value.
+    """The served filters' row mask over *df*, from each widget's value: a
+    boolean Series on *df*'s index.
 
     The served recompute's own rule, shared with the download so a file
-    holds the rows the dashboard shows: a dropdown matches through
-    ``_dash_dropdown_mask`` (GAPS2 X1: a number as a number, an entry's
-    ``_dash_groups`` keeping every value that shares its display label,
-    text exactly otherwise) unless it is at its sentinel; a range keeps
-    ``lo <= x <= hi`` and a slider ``x >= value``, and a missing value fails
-    both, as it fails the saved page's ``dash_filter_mask`` -- except that a
-    range at its full extent, or a slider at its start, restricts nothing, as
-    a dropdown at its sentinel restricts nothing.  A widget without
-    ``_dash_var`` (the download button) is skipped.
+    holds the rows the dashboard shows, and the saved page's: the page's
+    ``dash_filter_mask`` (ARCH-4 option B), run in the engine through
+    ``dash_filter_mask_bits`` on what the saved page would hold -- the
+    widgets' columns, a spec and a value for each widget.  A column a
+    dropdown or multi compares as numbers (:func:`_dash_filter_numeric`)
+    goes as floats, a date as epoch milliseconds, a missing value NaN; any
+    other such column as text, a None or float NaN in it as None (missing,
+    as the page reads ``""``); a column only ranges and sliders read as
+    ``pd.to_numeric`` reads it; an extended missing code column as its
+    letters.  A range's or slider's value goes as numbers
+    (:func:`_dash_widget_number`), a bound that is not a number as unknown,
+    so the widget filters.  A widget without ``_dash_var`` (the download
+    button), or naming a column *df* lacks, is not handed over.
     """
-    def _at_full_extent(w, lo, hi=None):
-        # A range at [start, end], or a slider at its start, restricts
-        # nothing -- a missing value included -- as a dropdown at its
-        # sentinel restricts nothing.  Bounds that cannot be compared leave
-        # the widget filtering.
-        try:
-            start, end = getattr(w, "start", None), getattr(w, "end", None)
-            if start is None:
-                return False
-            if hi is None:
-                return bool(lo <= start)
-            return end is not None and bool(lo <= start and hi >= end)
-        except (TypeError, ValueError):
-            return False
-
-    mask = pd.Series([True] * len(df), index=df.index)
-    for w in widgets:
-        wvar = getattr(w, "_dash_var", None)
-        if wvar is None or wvar not in df.columns:
-            continue
+    ws = [w for w in widgets
+          if getattr(w, "_dash_var", None) is not None
+          and getattr(w, "_dash_var") in df.columns]
+    if not ws:
+        return pd.Series(np.ones(len(df), dtype=bool), index=df.index)
+    num_types = (int, float, np.integer, np.floating)
+    cols, texts, specs, values = {}, {}, [], []
+    for w in ws:
+        wvar = w._dash_var
         kind = getattr(w, "_dash_ftype", "")
-        _w_missing = getattr(w, "_dash_missing", None)
-        if kind == "multi":
-            # WP-31 H2f: any of the chosen values, each by the dropdown's
-            # rule; "(missing)" the missing rows; none chosen, every row.
-            vals = list(w.value or [])
-            if not vals:
-                continue
-            _mv = getattr(w, "_dash_multi_values", None) or {}
-            _codes = df.get(_DASH_CODE_PREFIX + str(wvar))
-            keep = np.zeros(len(df), dtype=bool)
-            for v in vals:
-                if _w_missing is not None and v == _w_missing:
-                    keep |= _dash_missing_mask(df[wvar])
+        if str(wvar) not in cols:
+            col = df[wvar]
+            listed = [o for o in ws if o._dash_var == wvar and getattr(
+                o, "_dash_ftype", "") in ("dropdown", "multi")]
+            if _dash_filter_numeric(col) or not listed:
+                cols[str(wvar)] = _dash_float_values(col, coerce=True)
+            else:
+                # Text as its distinct texts and each row's place among
+                # them (dash_filter_mask_bits' texts), -1 a missing value.
+                if pd.api.types.infer_dtype(col, skipna=False) == "string":
+                    at, uniq = pd.factorize(col.to_numpy(dtype=object))
                 else:
-                    keep |= _dash_dropdown_mask(
-                        df[wvar], _mv.get(v, v),
-                        getattr(w, "_dash_groups", None), _codes)
-            mask &= keep
-        elif kind == "dropdown":
-            # The widget's own sentinel: '__all__' grows an underscore when
-            # the data holds that literal value (BUG-37).
-            _w_sentinel = getattr(w, "_dash_sentinel", "__all__")
-            if _w_missing is not None and w.value == _w_missing:
-                mask &= _dash_missing_mask(df[wvar])
-            elif w.value != _w_sentinel:
-                mask &= _dash_dropdown_mask(
-                    df[wvar], w.value, getattr(w, "_dash_groups", None),
-                    df.get(_DASH_CODE_PREFIX + str(wvar)))
-        elif kind == "range":
+                    at, uniq = pd.factorize(np.asarray([
+                        None if v is None or (isinstance(v, float) and v != v)
+                        else (v if type(v) is str else str(v))
+                        for v in col.tolist()], dtype=object))
+                cols[str(wvar)] = at.astype(float)
+                texts[str(wvar)] = [str(u) for u in uniq]
+            # The extended missing codes, when a chosen value may name one.
+            code = _DASH_CODE_PREFIX + str(wvar)
+            if code in df.columns and any(
+                    isinstance(v, str) and v.startswith(_DASH_CODE_PREFIX)
+                    for o in listed
+                    for v in (list(getattr(o, "value", None) or [])
+                              if getattr(o, "_dash_ftype", "") == "multi"
+                              else [getattr(o, "value", None)])):
+                at, uniq = pd.factorize(np.asarray(
+                    [v if isinstance(v, str) else None
+                     for v in df[code].tolist()], dtype=object))
+                cols[code] = at.astype(float)
+                texts[code] = [str(u) for u in uniq]
+        spec = {"varname": str(wvar), "type": kind,
+                "sentinel": getattr(w, "_dash_sentinel", "__all__"),
+                "code_prefix": _DASH_CODE_PREFIX}
+        if getattr(w, "_dash_unit", ""):
+            spec["unit"] = w._dash_unit
+        if getattr(w, "_dash_missing", None) is not None:
+            spec["missing_sentinel"] = w._dash_missing
+        if kind == "multi":
+            spec["multi_values"] = dict(
+                getattr(w, "_dash_multi_values", None) or {})
+        if kind in ("dropdown", "multi"):
+            spec["numeric"] = _dash_filter_numeric(df[wvar])
+            groups = getattr(w, "_dash_groups", None)
+            if groups:
+                spec["groups"] = [list(m) for m in groups.values()]
+        specs.append(spec)
+        val = getattr(w, "value", None)
+        if kind == "range":
             try:
-                lo, hi = w.value
+                lo, hi = val
             except (TypeError, ValueError):
                 lo = hi = math.nan
-            # Numbers, a date as epoch milliseconds: a client sets the
-            # value, and a date column is compared in its own unit.
-            lo, hi = _dash_widget_number(lo), _dash_widget_number(hi)
-            if _at_full_extent(w, lo, hi):
-                continue
-            col = _dash_float_values(df[wvar], coerce=True)
-            # A period slider's value is Stata's period number (WP-28 S12).
-            if getattr(w, "_dash_unit", ""):
-                col = _dash_period_values(col, w._dash_unit)
-            with np.errstate(invalid="ignore"):
-                mask &= (col >= lo) & (col <= hi)
+            val = [_dash_widget_number(lo), _dash_widget_number(hi)]
         elif kind == "slider":
-            v = _dash_widget_number(w.value)
-            if _at_full_extent(w, v):
-                continue
-            col = _dash_float_values(df[wvar], coerce=True)
-            if getattr(w, "_dash_unit", ""):
-                col = _dash_period_values(col, w._dash_unit)
-            with np.errstate(invalid="ignore"):
-                mask &= (col >= v)
-    return mask
+            val = _dash_widget_number(val)
+        elif kind in ("dropdown", "multi"):
+            # a value as a number on a numeric column, else its text
+            keep = (str,) + (num_types if spec["numeric"] else ())
+            vs = [v if isinstance(v, keep) else str(v)
+                  for v in (list(val or []) if kind == "multi" else [val])]
+            val = vs if kind == "multi" else vs[0]
+        one = {"value": val}
+        if kind in ("range", "slider"):
+            for end in ("start", "end"):
+                b = getattr(w, end, None)
+                one[end] = b if isinstance(b, num_types) else None
+        values.append(one)
+    bits = _dash_js("dash_filter_mask_bits", cols, specs, values, None,
+                    texts, arrays="numpy")
+    return pd.Series(np.asarray(bits, dtype=float) != 0, index=df.index)
 
 
 #: The Stata display-format writer's JavaScript twin (WP-28 S04): every
@@ -37511,8 +37503,8 @@ dash_csv_download(dash_csv_text(data, data, rows, meta), meta.filename);
 # null, as 0, so range(-1, 10) kept every missing row and range(5, 10)
 # dropped it, and the two modes' KPI cards disagreed (test_export.py).
 _DASH_FILTER_MASK_JS = _DASH_FMT_JS + _DASH_JS_ERROR_JS + """
-// The ONE rule a dropdown value is compared by, shared with
-// _dash_dropdown_mask in Python and pinned by
+// The ONE rule a dropdown value is compared by, the served app's too
+// (_dash_frame_filter_mask runs it, through dash_filter_mask_bits), pinned by
 // test/test_dropdown_values.py::TestOneRule::test_node_and_pandas_agree and
 // ::test_two_values_sharing_a_label_select_both (GAPS2 X1): a numeric or
 // datetime column's spec carries spec.numeric, and a value is a NUMBER,
@@ -37663,6 +37655,25 @@ function dash_filter_mask(orig, filter_specs, all_widgets, use) {
         }
     }
     return active;
+}
+// The served app's row mask (_dash_frame_filter_mask, which passes the
+// widgets' columns, specs and values as the saved page holds them): a
+// text column comes as its distinct texts (texts[name]) and each row's
+// place among them in orig[name] (-1 for a missing value, null), and the
+// rows go back as 1 (kept) and 0, a typed array, so that 100,000 rows
+// cross in one buffer each way, not one value at a time.  The page itself
+// calls dash_filter_mask.
+function dash_filter_mask_bits(orig, filter_specs, all_widgets, use, texts) {
+    const cols = Object.fromEntries(Object.entries(orig));
+    for (const k of Object.keys(texts || {})) {
+        const t = texts[k], at = orig[k], col = new Array(at.length);
+        for (let i = 0; i < at.length; i++) col[i] = at[i] < 0 ? null : t[at[i]];
+        cols[k] = col;
+    }
+    const active = dash_filter_mask(cols, filter_specs, all_widgets, use);
+    const out = new Uint8Array(active.length);
+    for (let i = 0; i < active.length; i++) if (active[i]) out[i] = 1;
+    return out;
 }
 """
 
@@ -42220,23 +42231,102 @@ function dash_contour_cuts(rule, zmin, zmax) {
     return {cuts: r[0], ticks: r[1]};
 }
 // [lo, cuts..., hi]: the twin of _dash_contour_fill_levels.
+// The rows a by() panel's own sources hold (WP-31 D10): each source's
+// longest column, summed; lens holds each source's column lengths.  The
+// build's _dash_panel_source_rows calls it.
+function dash_panel_rows(lens) {
+    let rows = 0;
+    for (const cl of lens) {
+        let n = 0;
+        for (const m of cl) {
+            n = Math.max(n, m);
+        }
+        rows += n;
+    }
+    return rows;
+}
+// A by() panel is shown while its own sources hold a row, and hidden when
+// a move leaves them none (WP-31 D10, D-36.i): dash_panels_visibility's
+// rule, and the served app's _dash_panel_visibility's.
+function dash_panel_visible(lens) {
+    return dash_panel_rows(lens) > 0;
+}
 function dash_panels_visibility(pairs, sources, figs) {
     for (const p of pairs) {
         const f = figs[p[0]];
         if (!f) continue;
-        let rows = 0;
+        const lens = [];
         for (const si of p[1]) {
             const s = sources[si];
             if (!s || !s.data) continue;
-            let n = 0;
+            const cl = [];
             for (const k of Object.keys(s.data)) {
-                n = Math.max(n, (s.data[k] || []).length);
+                cl.push((s.data[k] || []).length);
             }
-            rows += n;
+            lens.push(cl);
         }
-        const vis = rows > 0;
+        const vis = dash_panel_visible(lens);
         if (f.visible !== vis) f.visible = vis;
     }
+}
+// WP-31 B4d: a contour's colour key after a move -- the key cell's record
+// (WP-42 CV-3: kb.src, kb.e) or its ContourColorBar (kb.levels) -- for
+// bands cut at cuts: the cuts held inside the key's own two ends, which
+// BokehJS sized it with, as many levels as bands plus one, the bands'
+// colours fills (else the key's own), and, unless ticks is null, the
+// ticks between the ends, labelled from labels ({tick: text}, a Map or
+// an object), which stay otherwise.  The callback's contour branch hands
+// it the rule's ticks; the served app's _dash_contour_bar_follow its
+// redraw's, on stand-ins.
+function dash_contour_key_follow(kb, cuts, ticks, labels, fills) {
+    if (kb && kb.src && Array.isArray(kb.e) && typeof dash_cvar_keycell_update === "function") {
+        // WP-42 CV-3: the key cell: a box a band between its two ends, in
+        // the bands' colours, ticked between the ends.
+        const e0 = Number(kb.e[0]), e1 = Number(kb.e[1]);
+        const _lv = [e0].concat(cuts.map(c => Math.min(Math.max(c, e0), e1)), [e1]);
+        const _bd = [];
+        for (let i = 0; i + 1 < _lv.length; i++) _bd.push([_lv[i], _lv[i + 1]]);
+        let _cl = Array.isArray(fills) ? fills.slice() : [];
+        if (_cl.length !== _bd.length) {
+            const _c0 = Array.from(kb.src.data.c || ["#808080"]);
+            _cl = _bd.map((_b, i) => _c0[Math.min(i, _c0.length - 1)]);
+        }
+        let _kt = Array.from(kb.ticker.ticks || []).map(Number);
+        let _kl = kb.axis.major_label_overrides;
+        if (ticks !== null) {
+            _kt = ticks.filter(t => t >= e0 && t <= e1);
+            _kl = dash_contour_key_labels(labels, _kt);
+        }
+        dash_cvar_keycell_update(kb, e0, e1, _bd.map(b => (b[0] + b[1]) / 2), _cl, _kt, _kl, _bd);
+    } else if (kb && kb.levels && kb.levels.length >= 2) {
+        const e0 = kb.levels[0], e1 = kb.levels[kb.levels.length - 1];
+        kb.levels = [e0].concat(cuts.map(c => Math.min(Math.max(c, e0), e1)), [e1]);
+        // An outlined key (WP-37 TR-13a): one line per level.
+        const _kl = kb.line_renderer;
+        if (_kl && Array.isArray(_kl.tags) && _kl.tags.indexOf('dash_contour_keylines') >= 0 && _kl.data_source) {
+            const _kn = kb.levels.length;
+            _kl.data_source.data = {xs: Array.from({length: _kn}, () => []), ys: Array.from({length: _kn}, () => [])};
+        }
+        if (ticks !== null) {
+            const _kt = ticks.filter(t => t >= e0 && t <= e1);
+            if (kb.ticker) kb.ticker.ticks = _kt;
+            kb.major_label_overrides = dash_contour_key_labels(labels, _kt);
+        }
+    }
+}
+// The labels ({tick: text}, a Map or an object keyed by the tick's text)
+// of the ticks kt that have one, a Map in kt's order
+// (dash_contour_key_follow).
+function dash_contour_key_labels(labels, kt) {
+    const out = new Map();
+    for (const t of kt) {
+        if (labels instanceof Map) {
+            if (labels.has(t)) out.set(t, labels.get(t));
+        } else if (labels && Object.prototype.hasOwnProperty.call(labels, String(t))) {
+            out.set(t, labels[String(t)]);
+        }
+    }
+    return out;
 }
 // DASH_FIT_HELPERS_END
 // WP-31 C16: a recast histogram's or kdensity's own source, rebuilt from
@@ -42954,47 +43044,18 @@ for (let ai = 0; ai < agg_configs.length; ai++) {
             const B = dash_contour_bands(S, lv);
             _cd.xs = B.xs; _cd.ys = B.ys;
             _cd.lower_levels = B.lower_levels; _cd.upper_levels = B.upper_levels;
-            // The colour key: the new cuts inside the span BokehJS sized
-            // it with (it sizes a contour colour bar once), as many
-            // levels as bands plus one, and the new ticks in the key's
-            // format (_dash_contour_bar_follow on the served side).
+            // The colour key (dash_contour_key_follow): the new cuts, and
+            // the rule's new ticks between the bands' ends in the key's
+            // format, unless the rule is ccuts() or a zlabel() list, whose
+            // ticks stay.
             const _kb = (typeof contour_keys !== "undefined" && contour_keys && ac.key !== undefined)
                 ? contour_keys[ac.key] : null;
-            if (_kb && _kb.src && Array.isArray(_kb.e) && typeof dash_cvar_keycell_update === "function") {
-                // WP-42 CV-3: the key cell (_dash_contour_bar_follow on the
-                // served side): a box a band between its two ends, in the
-                // bands' colours, ticked between the ends.
-                const e0 = Number(_kb.e[0]), e1 = Number(_kb.e[1]);
-                const _lv = [e0].concat(_cuts.map(c => Math.min(Math.max(c, e0), e1)), [e1]);
-                const _bd = [];
-                for (let i = 0; i + 1 < _lv.length; i++) _bd.push([_lv[i], _lv[i + 1]]);
-                let _cl = Array.isArray(_cd.fill_color) ? _cd.fill_color.slice() : [];
-                if (_cl.length !== _bd.length) {
-                    const _c0 = Array.from(_kb.src.data.c || ["#808080"]);
-                    _cl = _bd.map((_b, i) => _c0[Math.min(i, _c0.length - 1)]);
-                }
-                let _kt = Array.from(_kb.ticker.ticks || []).map(Number);
-                let _kl = _kb.axis.major_label_overrides;
-                if (_ticks !== null && ac.rule.kind !== 'cuts' && ac.rule.kind !== 'ticks') {
-                    _kt = _ticks.filter(t => t >= e0 && t <= e1 && t >= _lo && t <= _hi);
-                    _kl = new Map(_kt.map(t => [t, dash_fmt_text(t, ac.kfmt)]));
-                }
-                dash_cvar_keycell_update(_kb, e0, e1, _bd.map(b => (b[0] + b[1]) / 2), _cl, _kt, _kl, _bd);
-            } else if (_kb && _kb.levels && _kb.levels.length >= 2) {
-                const e0 = _kb.levels[0], e1 = _kb.levels[_kb.levels.length - 1];
-                _kb.levels = [e0].concat(_cuts.map(c => Math.min(Math.max(c, e0), e1)), [e1]);
-                // An outlined key (WP-37 TR-13a): one line per level.
-                const _kl = _kb.line_renderer;
-                if (_kl && Array.isArray(_kl.tags) && _kl.tags.indexOf('dash_contour_keylines') >= 0 && _kl.data_source) {
-                    const _kn = _kb.levels.length;
-                    _kl.data_source.data = {xs: Array.from({length: _kn}, () => []), ys: Array.from({length: _kn}, () => [])};
-                }
-                if (_ticks !== null && ac.rule.kind !== 'cuts' && ac.rule.kind !== 'ticks') {
-                    const _kt = _ticks.filter(t => t >= e0 && t <= e1 && t >= _lo && t <= _hi);
-                    if (_kb.ticker) _kb.ticker.ticks = _kt;
-                    _kb.major_label_overrides = new Map(_kt.map(t => [t, dash_fmt_text(t, ac.kfmt)]));
-                }
+            let _nt = null, _nl = null;
+            if (_ticks !== null && ac.rule.kind !== 'cuts' && ac.rule.kind !== 'ticks') {
+                _nt = _ticks.filter(t => t >= _lo && t <= _hi);
+                _nl = new Map(_nt.map(t => [t, dash_fmt_text(t, ac.kfmt)]));
             }
+            dash_contour_key_follow(_kb, _cuts, _nt, _nl, _cd.fill_color);
         }
         src.data = _cd;
         src.change.emit();
@@ -55129,8 +55190,8 @@ function dash_key_ticks_plain(units, fmt, dp) {
   return [r[0], ovr];
 }
 function dash_cvar_keycell_update(kc, lo, hi, centres, colours, ticks, labels, bands) {
-  // _dash_cvar_keycell_update: a key cell's swatches, ticks, labels, axis
-  // line and range after a move (WP-42 CV-3).
+  // A key cell's swatches, ticks, labels, axis line and range after a
+  // move (WP-42 CV-3).
   if (!kc) return;
   try {
     const log = !!dash_key_get(kc, "log");
@@ -58771,13 +58832,13 @@ def _dash_dots_plan(dr, letter, name, index, models):
         return None
 
 
-def _dash_panel_source_rows(fig):
-    """The rows *fig*'s own data renderers hold (WP-31 D10): the longest
-    column of each renderer's source, summed; a legend swatch
-    (``_dash_is_swatch``) counts nothing.  None when the figure has no
-    such renderer, and when it holds a source only through a filtered view
-    (a linked by() graph's panels, which share one source: the view decides
-    the panel's rows, not the source).
+def _dash_panel_source_lens(fig):
+    """The column lengths of each source *fig*'s own data renderers draw
+    (WP-31 D10), a list for each source, in the order the renderers first
+    name it; a legend swatch (``_dash_is_swatch``) counts nothing.  None
+    when the figure has no such renderer, and when it holds a source only
+    through a filtered view (a linked by() graph's panels, which share one
+    source: the view decides the panel's rows, not the source).
 
     A source some layer of the figure draws whole is the figure's own, in
     whatever order its layers come: a layer with an ``if`` draws the same
@@ -58796,32 +58857,45 @@ def _dash_panel_source_rows(fig):
             plain.add(id(src))
     if not srcs or any(id(s) not in plain for s in srcs):
         return None
-    rows = 0
-    for s in srcs:
-        d = getattr(s, "data", None) or {}
-        rows += max((len(v) for v in d.values()), default=0)
-    return rows
+    return [[len(v) for v in (getattr(s, "data", None) or {}).values()]
+            for s in srcs]
+
+
+def _dash_panel_source_rows(fig):
+    """The rows *fig*'s own data renderers hold (WP-31 D10), or None
+    (:func:`_dash_panel_source_lens`): the page's ``dash_panel_rows``, the
+    longest column of each source, summed."""
+    lens = _dash_panel_source_lens(fig)
+    if lens is None:
+        return None
+    return int(_dash_js("dash_panel_rows", lens))
 
 
 def _dash_panel_visibility(figures, facet_map):
     """Hide a by() panel whose every own source kept no row after a served
-    move, show it when rows return (WP-31 D10, D-36.i), as the saved
-    page's ``dash_panels_visibility`` does; the grid keeps the panel's
-    cell.  Idempotent; a figure not stamped ``_dash_by_panel`` is left
-    alone."""
+    move, show it when rows return (WP-31 D10, D-36.i), by the saved
+    page's own rule, ``dash_panel_visible`` (the rule its
+    ``dash_panels_visibility`` applies), over the panel's own sources
+    (:func:`_dash_panel_source_lens`); the grid keeps the panel's cell.
+    Idempotent; a figure not stamped ``_dash_by_panel`` is left alone.
+    Every panel's answer comes in one crossing (:func:`_dash_js_map`)."""
     figs = dict(figures or {})
+    todo = []
     for _g, items in (facet_map or {}).items():
         for item in items or ():
             fk = item[0] if isinstance(item, (list, tuple)) else item
             f = figs.get(fk)
             if f is None or not getattr(f, "_dash_by_panel", False):
                 continue
-            rows = _dash_panel_source_rows(f)
-            if rows is None:
-                continue
-            vis = rows > 0
-            if bool(f.visible) != vis:
-                f.visible = vis
+            lens = _dash_panel_source_lens(f)
+            if lens is not None:
+                todo.append((f, lens))
+    if not todo:
+        return
+    shown = _dash_js_map("dash_panel_visible", [lens for _f, lens in todo])
+    for (f, _lens), vis in zip(todo, shown):
+        if bool(f.visible) != bool(vis):
+            f.visible = bool(vis)
 
 
 def _dash_axis_layers(renderers, letter, name, kind, index, models,
@@ -60760,9 +60834,10 @@ def _dash_option_value(v):
     A date's value is its epoch MILLISECONDS, the value the saved page's
     snapshot carries (``_dash_json_value``); any other number -- an
     ``int``, a ``float``, a numpy scalar -- is ``float(v)``, compared as a
-    NUMBER in both twins (``_dash_dropdown_mask``, ``dash_filter_mask``'s
-    ``spec.numeric`` branch): ECMAScript writes ``5e-05`` as
-    ``"0.00005"`` and Python writes ``"5e-05"``, so no string comparison
+    NUMBER by ``dash_filter_mask``'s ``spec.numeric`` branch, in both
+    modes (the served app's through :func:`_dash_frame_filter_mask`):
+    ECMAScript writes ``5e-05`` as ``"0.00005"`` and Python writes
+    ``"5e-05"``, so no string comparison
     of the two could ever agree for every value.  Anything else -- a
     string -- keeps its EXACT text, with no integer rewriting: '01',
     '1.0' and ' 2' are three different values, and 'nan', 'None' and
@@ -62043,7 +62118,7 @@ def _dash_filter_numeric(column):
     """Whether *column* compares as NUMBERS in a dropdown (GAPS2 X1): its
     type is numeric or datetime, the one test both twins share for whether
     a dropdown value is a float or an exact text
-    (:func:`_dash_dropdown_values`, :func:`_dash_dropdown_mask`,
+    (:func:`_dash_dropdown_values`, :func:`_dash_frame_filter_mask`,
     ``_DASH_FILTER_MASK_JS``'s ``spec.numeric``).
     """
     series = pd.Series(column)
@@ -62360,48 +62435,6 @@ def _dash_filter_widget(ftype, varname, column, title, value_labels=None,
     w._dash_is_date = is_date
     w._dash_initial = w.value
     return _dash_aria(w, _dash_graph_text_plain(title), role="group"), None
-
-
-def _dash_dropdown_mask(column, value, groups=None, codes=None):
-    """The rows a dropdown set to *value* keeps: the Python twin of
-    ``_DASH_FILTER_MASK_JS``'s dropdown branch (GAPS2 X1).
-
-    The ONE rule, shared by both twins and pinned by
-    ``test/test_dropdown_values.py::TestOneRule::test_node_and_pandas_agree``
-    and ``::test_two_values_sharing_a_label_select_both``: a numeric or
-    datetime column (:func:`_dash_filter_numeric`) compares NUMBERS as
-    numbers -- *value* read as a float, a date's own epoch milliseconds --
-    and every member of *groups*' entry for it (several distinct values
-    that display under one format label, DISCOVERY Q26) keeps its rows
-    too; a missing number never matches.  Any other column compares its
-    EXACT text: 'nan', 'None', 'NaT', '01' and '1' are different values,
-    exactly as they are listed.
-
-    An extended missing value's option, ``"__dashm_<var>=a"`` (WP-31 G1),
-    keeps the rows whose code column *codes* holds that letter.
-    """
-    if (isinstance(value, str) and value.startswith(_DASH_CODE_PREFIX)
-            and "=" in value):
-        letter = value.rsplit("=", 1)[1]
-        if codes is None:
-            return np.zeros(len(column), dtype=bool)
-        return np.asarray(list(codes), dtype=object) == letter
-    if _dash_filter_numeric(pd.Series(column)):
-        try:
-            want = float(value)
-        except (TypeError, ValueError):
-            return np.zeros(len(column), dtype=bool)
-        if not math.isfinite(want):
-            return np.zeros(len(column), dtype=bool)
-        members = (groups or {}).get(want, (want,))
-        col = _dash_float_values(column, coerce=True)
-        with np.errstate(invalid="ignore"):
-            return np.isin(col, list(members))
-    want = str(value)
-    return np.array(
-        ["" if v is None or (isinstance(v, float) and math.isnan(v))
-         else str(v) for v in column],
-        dtype=object) == want
 
 
 # How often a served session may recompute.  A filter move reruns every
@@ -72050,7 +72083,7 @@ def _dash_key_cell(spec):
     numeric (``_dash_key_cell_extent``); its length and frame borders are
     its figure's, set where it is wrapped with it and followed by
     ``_DASH_KEY_CELL_JS``.  The relevel plan's ``keycell`` record is
-    ``cell._dash_keycell`` (``_dash_cvar_keycell_update``).  Room is left
+    ``cell._dash_keycell`` (the page's ``dash_cvar_keycell_update``).  Room is left
     for zlabel()/zscale()/clegend() sub-options (``reverse``, ``log``,
     ``minor``, ``title_above``) without a new structure."""
     from bokeh.models import (ColumnDataSource, FixedTicker, GlyphRenderer,
@@ -72308,29 +72341,6 @@ def _dash_key_cell_reside(cell, side):
         rec.update(new._dash_keycell)
         new._dash_keycell = rec
     return new
-
-
-def _dash_cvar_keycell_update(kc, lo, hi, centres, colours, ticks, labels,
-                              bands=None):
-    """Redraw a key cell (its ``_dash_keycell`` record *kc*) after a filter
-    move (WP-42 CV-3, D-42-03.d): the swatches at *centres* in *colours*,
-    the axis ticked at *ticks* and labelled *labels* (``{position:
-    text}``), its line and range over *lo* .. *hi* and the ticks; *bands*
-    are a contour key's levels along the axis.  A log key (zscale(log))
-    keeps its positive ticks.  The page's own ``dash_cvar_keycell_update``
-    (ARCH-4 option B), run on the record's models
-    (:func:`_dash_js_on_models`); never raises, and a model is written
-    only when its value changes."""
-    if not isinstance(kc, dict):
-        return
-    try:
-        _dash_js_on_models("dash_cvar_keycell_update", kc, lo, hi,
-                           list(centres or []), list(colours or []),
-                           list(ticks or []), dict(labels or {}),
-                           None if bands is None else
-                           [list(b) for b in bands])
-    except (DashJsError, TypeError, ValueError, KeyError, AttributeError):
-        return
 
 
 def _dash_key_bin_centres(lo, hi, cuts, ticks=(), log=False):
@@ -85866,8 +85876,8 @@ class DashRenderer:
         # spec also carries "numeric" (compare as a number, not text) and,
         # on a numeric column, "groups" -- [[value, member, ...], ...],
         # each entry opening with the value the widget carries for it
-        # (DISCOVERY Q26) -- so the saved script's dash_filter_mask
-        # matches the served _dash_dropdown_mask exactly.
+        # (DISCOVERY Q26) -- as the served _dash_frame_filter_mask hands
+        # the same dash_filter_mask its specs.
         _filter_specs: list = []
         for _fc, _w in zip(built_filter_specs, self.filter_widgets):
             _entry = {
@@ -87989,8 +87999,6 @@ class ServerAppBuilder:
                          "_dash_csv_wanted", "_dash_json_value",
                          "_dash_csv_text_value", "_dash_csv_meta",
                          "_dash_csv_payload", "_dash_frame_filter_mask",
-                         # WP-31 H2f: the "(missing)" option's rows.
-                         "_dash_missing_mask",
                          # hover() names absent from the data (WP-29 P0.10).
                          "_dash_note_hover_missing",
                          "_stata_dates_to_datetime",
@@ -88161,7 +88169,8 @@ class ServerAppBuilder:
                          # D80 batch 2: a bar's half bar over its rows.
                          "_dash_bar_half_ends", "_dash_rows_hull_bar_ends",
                          # WP-31 D10: an emptied by() panel is hidden.
-                         "_dash_panel_source_rows", "_dash_panel_visibility",
+                         "_dash_panel_source_lens", "_dash_panel_source_rows",
+                         "_dash_panel_visibility",
                          # WP-30 P1.17b: twoway's default base.
                          "_dash_base_spec", "_dash_auto_base_props",
                          "_dash_axis_scale", "_dash_finish_auto_bases",
@@ -88213,7 +88222,7 @@ class ServerAppBuilder:
                          "_dash_filter_title",
                          "_dash_filter_base_title",
                          "_dash_finite_column",
-                         "_dash_filter_widget", "_dash_dropdown_mask",
+                         "_dash_filter_widget",
                          # The token bucket make_document wraps every filter
                          # and brush callback in.
                          "_dash_event_throttle",
@@ -88500,7 +88509,6 @@ class ServerAppBuilder:
                          # WP-42 CV-3: the axis-style colour key cell.
                          "_dash_key_range", "_dash_key_ends",
                          "_dash_key_cell_extent", "_dash_key_cell",
-                         "_dash_cvar_keycell_update",
                          "_dash_key_bin_centres",
                          "_dash_key_levels_layout", "_dash_key_bins_layout",
                          "_dash_key_zlabel", "_dash_key_zextras",

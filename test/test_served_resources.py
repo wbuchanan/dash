@@ -643,7 +643,10 @@ _SAVED_DIGEST = (
     # the same proof against 2b71fb14.
     # 3e908e6 -> 2e44942: dash_axis_every keeps the xmtick(#N) positions placed
     # once (mheld); the same proof against 0e6c71fb.
-    "2e449429086c95508408849a277639a59ad786b86ddc00ddbb1347f1597b2b6d")
+    # 2e44942 -> 2818008: the served copies' rules split out
+    # (dash_filter_mask_bits, dash_panel_visible, dash_contour_key_follow); the
+    # same proof against c67c17d9.
+    "2818008ac4cb086b1b3f5d46cbe9be069c8b819202e5594dfb7fbf17fffa206d")
 
 
 # ===========================================================================
