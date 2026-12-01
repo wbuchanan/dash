@@ -106,6 +106,33 @@ class TestTheLibrary:
             assert "dashjs_call" not in text and "dashjs_enc" not in text
 
 
+class TestStandIns:
+    """A page function run on stand-ins for the page objects it sets: the
+    build runs the page's own function and copies back what it set
+    (ARCH-4 option B)."""
+
+    def test_the_function_sets_the_stand_in(self):
+        S = dr.DashStandIn
+        out, after = dr._dash_js_after(
+            "dash_axis_bounds", {"noext": 0, "noext_ticks": 1},
+            [S(bounds=None), S(ticks=[0.0, 10.0, 20.0, 30.0, 40.0])], 5.0, 35.0)
+        assert out is None
+        assert after[1][0] == {"bounds": [10.0, 30.0]}
+        assert after[1][1] == {"ticks": [0.0, 10.0, 20.0, 30.0, 40.0]}
+
+    def test_setv_and_the_change_signal_stay_in_the_engine(self):
+        # the page's setv sets the property, its change signal does nothing,
+        # and neither comes back
+        S = dr.DashStandIn
+        _out, after = dr._dash_js_after(
+            "dash_rescale_wsizes", S(data={"x": [1.0]}))
+        assert set(after[0]) <= {"data"}
+
+    def test_a_stand_in_is_an_object_to_the_page(self):
+        assert dr._dash_js_enc(dr.DashStandIn(a=1.0)) == {"$s": [["a", 1.0]]}
+        assert dr._dash_js_enc({"a": 1.0}) == {"$o": [["a", 1.0]]}
+
+
 class TestTheCodec:
 
     @pytest.mark.parametrize("value", [
@@ -148,8 +175,11 @@ class TestTheCodec:
         assert got == {"5000": "a", "0.5": "b", "2": "c", "true": "d"}
 
     def test_what_has_no_javascript_form_is_refused(self):
-        with pytest.raises(TypeError, match="set"):
-            dr._dash_js_enc({1, 2})
+        with pytest.raises(TypeError, match="complex"):
+            dr._dash_js_enc(1 + 2j)
+        # a set is the page's Set, the identity a function x -> x
+        assert dr._dash_js_enc({2.0, 1.0}) == {"$e": [1.0, 2.0]}
+        assert dr._dash_js_enc(dr.DASH_JS_IDENTITY) == {"$f": "identity"}
         with pytest.raises(TypeError, match="object"):
             dr._dash_js_key(object())
 

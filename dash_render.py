@@ -440,7 +440,22 @@ function dashjs_dec(v) {
     return out;
   }
   if ("$o" in v) return Object.fromEntries(v.$o.map((kv) => [kv[0], dashjs_dec(kv[1])]));
+  if ("$s" in v) return dashjs_standin(v.$s);
+  if ("$e" in v) return new Set(v.$e.map(dashjs_dec));
+  if ("$f" in v && v.$f === "identity") return (x) => x;
   throw new Error("an argument the engine cannot read");
+}
+// A stand-in for one of the page's objects: its properties, set by the
+// page's setv() or by assignment, and a change signal that does nothing
+// (the build redraws nothing); neither method goes back to Python.
+function dashjs_standin(kvs) {
+  const o = Object.fromEntries(kvs.map((kv) => [kv[0], dashjs_dec(kv[1])]));
+  Object.defineProperty(o, "setv", {value: function (props) {
+    Object.assign(this, props);
+  }, enumerable: false});
+  Object.defineProperty(o, "change", {value: {emit: function () {}},
+                                      enumerable: false});
+  return o;
 }
 function dashjs_b64(a) {
   return new Uint8Array(Float64Array.from(a).buffer).toBase64();
@@ -513,6 +528,12 @@ globalThis.dashjs_call_stata = function (name, text, rows) {
     dashjs_rows = null;
   }
 };
+globalThis.dashjs_call_after = function (name, text) {
+  const f = dashjs_fn(name);
+  const a = dashjs_dec(JSON.parse(text));
+  const out = f.apply(null, a);
+  return JSON.stringify([dashjs_enc(out), dashjs_enc(a)]);
+};
 globalThis.dashjs_map = function (name, text) {
   const f = dashjs_fn(name);
   const a = dashjs_dec(JSON.parse(text));
@@ -521,6 +542,19 @@ globalThis.dashjs_map = function (name, text) {
   return JSON.stringify(dashjs_enc(out));
 };
 """
+
+
+#: The function x -> x, for a page function that picks a column's rows
+#: (``pick``) where the build hands it the rows already picked.
+DASH_JS_IDENTITY = object()
+
+
+class DashStandIn(dict):
+    """A stand-in for one of the page's objects (an axis, a ticker, a data
+    source), passed to :func:`_dash_js_after`: the properties the page's
+    function reads, in a dict, which the function may set (by assignment
+    or the page's ``setv``).  So the build runs the page's own function
+    and copies what it set onto its own Bokeh object (ARCH-4 option B)."""
 
 
 class DashJsError(ValueError):
@@ -675,6 +709,12 @@ def _dash_js_enc(v):
         return [_dash_js_enc(x) for x in v.tolist()]
     if isinstance(v, (list, tuple)):
         return [_dash_js_enc(x) for x in v]
+    if v is DASH_JS_IDENTITY:
+        return {"$f": "identity"}
+    if isinstance(v, (set, frozenset)):
+        return {"$e": [_dash_js_enc(x) for x in sorted(v, key=repr)]}
+    if isinstance(v, DashStandIn):
+        return {"$s": [[_dash_js_key(k), _dash_js_enc(x)] for k, x in v.items()]}
     if isinstance(v, dict):
         return {"$o": [[_dash_js_key(k), _dash_js_enc(x)] for k, x in v.items()]}
     raise TypeError("dash: a %s cannot be passed to the page's library"
@@ -734,6 +774,16 @@ def _dash_js(name, *args, arrays="list"):
     its result as Python (_dash_js_dec); one crossing to the engine."""
     return _dash_js_dec(json.loads(_dash_js_run("dashjs_call", name, args),
                                    parse_int=float), arrays)
+
+
+def _dash_js_after(name, *args, arrays="list"):
+    """Call the page's function *name* in the engine with *args* -- among
+    them :class:`DashStandIn` objects for the page objects it sets -- and
+    return ``(result, args)``: its result and its arguments as it left
+    them (a stand-in comes back as a dict of its properties)."""
+    out, after = _dash_js_dec(json.loads(_dash_js_run(
+        "dashjs_call_after", name, args), parse_int=float), arrays)
+    return out, after
 
 
 def _dash_js_map(name, column, *args, arrays="list"):
@@ -30627,22 +30677,20 @@ class GlyphMapper:
     @staticmethod
     def _mband_sample(x: "np.ndarray", y: "np.ndarray") -> tuple:
         """``(n, span)``: what twoway's median bands read from a layer's
-        rows beyond the complete ones (WP-31 C6b), *x* and *y* with their
-        missing values kept (:meth:`_masked_rows`).  *n* is the serset's N,
-        on which _gs_default_bands.ado computes the default band count: the
-        rows in which y or x is present (a row with both missing is not in
-        it).  *span* is ``(min, max)`` of the rows that have an x, the
-        range the bands cut; None when no row has one.  Measured
-        14oct2026 (test/test_mband_missing.py): with mpg missing in 10/12
-        of auto twoway mband draws nine bands, not the eight of the 71
-        complete rows (area_cmissing_truth.json E04, E05)."""
-        x = np.asarray(x, dtype=float)
-        y = np.asarray(y, dtype=float)
-        fx = np.isfinite(x)
-        n = int((fx | np.isfinite(y)).sum())
-        if not fx.any():
-            return n, None
-        return n, (float(x[fx].min()), float(x[fx].max()))
+        rows beyond the complete ones (WP-31 C6b): the page's
+        ``dash_mband_sample`` on *x* and *y* with their missing values kept
+        (:meth:`_masked_rows`).  *n* is the serset's N, on which
+        _gs_default_bands.ado computes the default band count: the rows in
+        which y or x is present.  *span* is ``(min, max)`` of the rows
+        that have an x, the range the bands cut; None when no row has one.
+        Measured 14oct2026 (test/test_mband_missing.py): with mpg missing
+        in 10/12 of auto twoway mband draws nine bands, not the eight of
+        the 71 complete rows (area_cmissing_truth.json E04, E05)."""
+        r = _dash_js("dash_mband_sample", {"xvar": "x", "yvar": "y"},
+                     {"x": np.asarray(x, dtype=float),
+                      "y": np.asarray(y, dtype=float)}, DASH_JS_IDENTITY)
+        span = None if r["lo"] is None else (float(r["lo"]), float(r["hi"]))
+        return int(r["n"]), span
 
     @staticmethod
     def _cross_medians(x: "np.ndarray", y: "np.ndarray", n_bands: int,
@@ -34331,35 +34379,34 @@ def _dash_rescale_wsizes(source) -> None:
     """Rescale the weighted marker sizes of *source* from the rows it now
     holds (WP-31 C9): after a served filter move has written the kept rows
     into it, each size column ``GlyphMapper._weight_markers`` made is
-    recomputed by ``_dash_weighted_sizes`` over the rows its renderer draws
-    -- finite x and y, inside its view -- so the smallest and largest kept
-    weights set the scale, as twoway's would.  A source without such a
-    column is left alone; nothing raises."""
+    recomputed over the rows its renderer draws -- finite x and y, inside
+    its view -- so the smallest and largest kept weights set the scale, as
+    twoway's would: the page's ``dash_rescale_wsizes``, run on a stand-in
+    for the source whose inclusion column is the renderer's view.  A
+    source without such a column is left alone; nothing raises."""
     for renderer, col, wexp, base, cap in list(
             getattr(source, "_dash_wsize_specs", None) or []):
         data = source.data
         if col not in data or wexp not in data:
             continue
+        glyph = getattr(renderer, "glyph", None)
+        fx, fy = (f if isinstance(f, str) and f in data else ""
+                  for f in (getattr(glyph, "x", None), getattr(glyph, "y", None)))
+        n = len(data[wexp])
+        sel = GlyphMapper._view_mask(getattr(renderer, "view", None), n)
+        inc = "__dash_inc"
         try:
-            w = _dash_float_values(data[wexp])
+            cols = {k: np.asarray(_dash_float_values(data[k]), dtype=float)
+                    for k in {col, wexp, fx, fy} if k}
         except (TypeError, ValueError):
             continue
-        n = len(w)
-        drawn = np.ones(n, dtype=bool)
-        glyph = getattr(renderer, "glyph", None)
-        for k in ("x", "y"):
-            f = getattr(glyph, k, None)
-            if isinstance(f, str) and f in data:
-                try:
-                    drawn &= np.isfinite(_dash_float_values(data[f]))
-                except (TypeError, ValueError):
-                    pass
-        sel = GlyphMapper._view_mask(getattr(renderer, "view", None), n)
-        if sel is not None and len(sel) == n:
-            drawn &= sel
-        sizes = np.full(n, np.nan)
-        sizes[drawn] = _dash_weighted_sizes(w[drawn], base, cap)
-        source.data[col] = sizes
+        cols[inc] = ([bool(v) for v in sel] if sel is not None
+                     and len(sel) == n else [True] * n)
+        tag = "dash_wsize=%s|%s|%s|%s|%r|%r|%s" % (col, wexp, fx, fy,
+                                                   float(base), float(cap), inc)
+        _r, (after,) = _dash_js_after("dash_rescale_wsizes",
+                                      DashStandIn(data=cols, tags=[tag]))
+        source.data[col] = np.asarray(after["data"][col], dtype=float)
 
 
 def _dash_weighted_sizes(w, base, max_mult=10.0) -> "np.ndarray":
@@ -59079,8 +59126,8 @@ def _dash_minmax_empty_labels(entries):
     when first finished (``_dash_mm_base``, :func:`_dash_minmax_base`).
     Run after the hull, which the empty labels do not widen.  A shared
     by() letter (``skip``), a held entry and an axis whose labels are not
-    all text at numbers are left alone.  The twin is
-    ``dash_axis_minmax_labels``."""
+    all text at numbers are left alone.  The labels are the page's own
+    ``dash_axis_minmax_labels``, run on a stand-in for the axis."""
     for e in entries:
         base, ax = e.get("base"), e.get("ax")
         if base is None or ax is None or e.get("skip") or e.get("hold") \
@@ -59091,12 +59138,22 @@ def _dash_minmax_empty_labels(entries):
             ax._dash_mm_base = _dash_minmax_base(ax)
         if ax._dash_mm_base is False:
             continue
-        want = dict(ax._dash_mm_base)
-        if e.get("tick_lo") is None:
-            ends = _dash_empty_minmax_ends(e.get("kind"))
+        empty = e.get("tick_lo") is None
+        ends = _dash_empty_minmax_ends(e.get("kind")) if empty else {}
+        if empty:
             base.ticks = sorted(ends)
-            want.update(ends)
-        if dict(ax.major_label_overrides or {}) != want:
+        # the page's dash_axis_minmax_labels on a stand-in for the axis
+        cur = dict(ax.major_label_overrides or {})
+        _r, (_a, mods, _e) = _dash_js_after(
+            "dash_axis_minmax_labels",
+            {"mm": {"ax": 0, "base": [[float(k), v] for k, v in
+                                       ax._dash_mm_base.items()],
+                    "ends": [[float(k), v] for k, v in ends.items()]}},
+            [DashStandIn(major_label_overrides=cur)], empty)
+        # a Map comes back with number keys, an unchanged object with text
+        want = {float(k): v for k, v in
+                (mods[0]["major_label_overrides"] or {}).items()}
+        if want != {float(k): v for k, v in cur.items()}:
             ax.major_label_overrides = want
 
 
@@ -59224,8 +59281,8 @@ def _dash_grid_nogextend(fig, entries=None):
     gridlines run from the x data minimum, 1760, to the last x tick, 5000,
     not to the plot region's edges), through ``Grid.cross_bounds``, in
     data units (WP-44 AX-14).  Run after every finish in both modes; the
-    saved page's twin is ``dash_grid_nogextend`` in
-    ``_DASH_AXIS_FINISH_JS``."""
+    bounds are the page's own ``dash_grid_nogextend``, run on stand-ins
+    for the grids."""
     margins = getattr(fig, "_dash_margin", None) or {}
     for e in (entries if entries is not None
               else getattr(fig, "_dash_hull_axes", None) or ()):
@@ -59243,8 +59300,14 @@ def _dash_grid_nogextend(fig, entries=None):
             continue
         if not (math.isfinite(lo) and math.isfinite(hi)):
             continue
-        for g in grids:
-            g.cross_bounds = (min(lo, hi), max(lo, hi))
+        # the page's dash_grid_nogextend on stand-ins for the grids
+        _r, (_a, mods, _lo, _hi) = _dash_js_after(
+            "dash_grid_nogextend", {"nogx": list(range(len(grids)))},
+            [DashStandIn(cross_bounds=None) for _g in grids],
+            float(lo), float(hi))
+        for g, m in zip(grids, mods):
+            if m["cross_bounds"] is not None:
+                g.cross_bounds = tuple(m["cross_bounds"])
 
 
 def _dash_axis_major_ticks(ax):
@@ -59267,8 +59330,9 @@ def _dash_axis_bounds(fig, entries=None):
     """Bound an axis tagged ``noextend`` to its first and last tick within
     its scale (measured: test/fixtures/axis_look_truth.json
     ``sc_noextend``), in the axis's data units (WP-31 D7).  Run after
-    every finish in both modes; the saved page's twin is
-    ``dash_axis_bounds`` in ``_DASH_AXIS_FINISH_JS``."""
+    every finish in both modes.  The bounds are the page's own
+    ``dash_axis_bounds``, run on stand-ins for the axis and its ticker;
+    Python finds the axis, its scale and its ticks."""
     margins = getattr(fig, "_dash_margin", None) or {}
     for e in (entries if entries is not None
               else getattr(fig, "_dash_hull_axes", None) or ()):
@@ -59286,11 +59350,15 @@ def _dash_axis_bounds(fig, entries=None):
             continue
         if not (math.isfinite(lo) and math.isfinite(hi)):
             continue
-        ticks = _dash_axis_major_ticks(ax)
-        a, b = min(lo, hi), max(lo, hi)
-        ticks = [t for t in (ticks or ()) if a - 1e-9 * (b - a) <= t
-                 <= b + 1e-9 * (b - a)]
-        ax.bounds = ((min(ticks), max(ticks)) if ticks else "auto")
+        # the page's dash_axis_bounds on stand-ins for the axis and its
+        # ticker (ARCH-4 option B)
+        _r, (_a, mods, _lo, _hi) = _dash_js_after(
+            "dash_axis_bounds", {"noext": 0, "noext_ticks": 1},
+            [DashStandIn(bounds=None), DashStandIn(
+                ticks=[float(t) for t in _dash_axis_major_ticks(ax) or ()])],
+            float(lo), float(hi))
+        b = mods[0]["bounds"]
+        ax.bounds = tuple(b) if isinstance(b, list) else b
 
 
 def _dash_common_count_ticks(figs, letters=("x", "y")):
@@ -74975,8 +75043,9 @@ def _dash_refline_extents(fig):
     The start end is the low one: Bokeh draws ``start`` at the bottom or
     left.  A range no finisher padded is left as it is.  Idempotent; reads
     no data.  Called where every range is final: ``_dash_axis_plan``
-    (both modes, at build) and ``_dash_refinish_axes`` (served moves); the
-    saved page's twin is ``dash_refline_extent``."""
+    (both modes, at build) and ``_dash_refinish_axes`` (served moves).
+    The ends are the page's own ``dash_refline_extent``, run on stand-ins
+    for the arrow and the range."""
     for arrow, letter, low, high in getattr(fig, "_dash_refline_arrows",
                                             ()):
         rng = fig.y_range if letter == "y" else fig.x_range
@@ -74987,20 +75056,20 @@ def _dash_refline_extents(fig):
             == "LogScale"
         try:
             s, e = float(rng.start), float(rng.end)
-            if log:
-                s, e = math.log10(s), math.log10(e)
         except (TypeError, ValueError):
             continue
-        lo = s if low else s + f[0] * (e - s)
-        hi = e if high else e - f[1] * (e - s)
-        if log:
-            lo, hi = 10 ** lo, 10 ** hi
-        if not (math.isfinite(lo) and math.isfinite(hi)):
-            continue
-        if letter == "y":
-            arrow.y_start, arrow.y_end = lo, hi
-        else:
-            arrow.x_start, arrow.x_end = lo, hi
+        # the page's dash_refline_extent on stand-ins for the line's arrow
+        # and its range (ARCH-4 option B)
+        ends = ("y_start", "y_end") if letter == "y" else ("x_start", "x_end")
+        _r, (_p, mods) = _dash_js_after(
+            "dash_refline_extent",
+            {"lines": [{"arrow": 0, "range": 1, "letter": letter,
+                        "kind": "log" if log else "", "low": bool(low),
+                        "high": bool(high), "margin": [float(f[0]), float(f[1])]}]},
+            [DashStandIn({k: None for k in ends}), DashStandIn(start=s, end=e)])
+        if mods[0][ends[0]] is not None:
+            setattr(arrow, ends[0], mods[0][ends[0]])
+            setattr(arrow, ends[1], mods[0][ends[1]])
 
 
 #: filter() widget types dash builds.
@@ -76237,34 +76306,24 @@ def _dash_legend_keys(plot_renderers, var_labels=None, default_level=None):
 
 def _dash_bar_span(xs, ys, mode):
     """``(centres, widths)`` of bartype(spanning) or bartype(obs) bars over
-    rows *xs*, *ys* in their order (WP-47 basic:PT-11).
-
-    spanning (noted_drawn_truth.json BT01, BT03-BT05, BT12): each row's bar
-    runs from its x to the next row's x, in the rows' order, unsorted; the
-    last row, a row whose x or y is missing, and one whose next row's x is
-    missing draw none (NaN).  A row missing both x and y is no row
-    (twoway's serset leaves it out).  obs (BT13): every bar is centred on
-    its x and (max - min) / (n - 1) wide over the n rows with x and y; one
-    row draws none.  The saved page's twin is ``dash_bar_span``."""
+    rows *xs*, *ys* in their order (WP-47 basic:PT-11): the page's
+    ``dash_bar_span``.  spanning (noted_drawn_truth.json BT01, BT03-BT05,
+    BT12): each row's bar runs from its x to the next row's x, in the rows'
+    order, unsorted; the last row, a row whose x or y is missing, and one
+    whose next row's x is missing draw none (NaN).  A row missing both x
+    and y is no row (twoway's serset leaves it out).  obs (BT13): every bar
+    is centred on its x and (max - min) / (n - 1) wide over the n rows with
+    x and y; one row draws none.  Python leaves the rows missing both out,
+    as the build writes the page's own rows."""
     xs = np.asarray(xs, dtype=float)
     ys = np.asarray(ys, dtype=float)
-    n = len(xs)
-    c = np.full(n, np.nan)
-    w = np.full(n, np.nan)
-    if mode == "obs":
-        ok = np.isfinite(xs) & np.isfinite(ys)
-        k = int(ok.sum())
-        if k >= 2:
-            wd = (float(xs[ok].max()) - float(xs[ok].min())) / (k - 1)
-            c[ok] = xs[ok]
-            w[ok] = wd
-        return c, w
-    seq = [i for i in range(n) if not (np.isnan(xs[i]) and np.isnan(ys[i]))]
-    for a, b in zip(seq, seq[1:]):
-        if np.isfinite(xs[a]) and np.isfinite(xs[b]) and np.isfinite(ys[a]):
-            c[a] = (xs[a] + xs[b]) / 2.0
-            w[a] = abs(xs[b] - xs[a])
-    return c, w
+    ids = [float(i) for i in range(len(xs))
+           if not (np.isnan(xs[i]) and np.isnan(ys[i]))]
+    sel = [int(i) for i in ids]
+    nd = _dash_js("dash_bar_span", {"r": [float(i) for i in range(len(xs))]},
+                  {"ids": ids, "xs": xs[sel], "ys": ys[sel], "mode": mode,
+                   "c": "c", "w": "w"}, "r", set(ids), arrays="numpy")
+    return (np.asarray(nd["c"], dtype=float), np.asarray(nd["w"], dtype=float))
 
 
 def _dash_kde_omit_keep(options, n, rows):
@@ -88536,9 +88595,12 @@ class ServerAppBuilder:
                 "_DASH_JS_GLUE = %r" % (_DASH_JS_GLUE,),
                 "_DASH_JS_LIBRARY_Z = %r" % (_dash_js_library_z(),), "", ""]
         out += _dash_copied_lines(DashJsError) + ["", ""]
+        out += _dash_copied_lines(DashStandIn) + ["", ""]
+        out += ["DASH_JS_IDENTITY = object()", "", ""]
         for _fn in (_dash_js_library_text, _dash_js_engine, _dash_js_close,
                     _dash_js_number_text, _dash_js_key, _dash_js_enc,
                     _dash_js_dec, _dash_js_run, _dash_js, _dash_js_map,
+                    _dash_js_after,
                     _dash_js_memo, _dash_js_stata,
                     _dash_fmt_value, _dash_fmt_arg, _dash_fmt_texts,
                     _dash_stata_values_of, _dash_stata_date_texts,

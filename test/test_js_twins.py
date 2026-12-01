@@ -97,14 +97,14 @@ class TestTheRegistryIsComplete:
         assert {h: hows.count(h) for h in set(hows)} == {
             "same": 93, "values": 6, "near": 8, "hand": 65}
         routes = [e.get("route") for e in T.PAIRS.values()]
-        assert routes.count("engine") == 104
+        assert routes.count("engine") == 111
 
     def test_the_pairs_still_written_twice_by_hand(self):
         """ARCH-4's measure: it goes down as families get one definition."""
         by_hand = [k for k, e in T.PAIRS.items()
                    if not e.get("generated") and not e.get("over")
                    and e.get("route") != "engine"]
-        assert len(by_hand) == 28
+        assert len(by_hand) == 21
 
     def test_a_wrapper_pair_holds_no_rule(self):
         """An "over" pair: both copies call the generated function and the
@@ -146,7 +146,7 @@ class TestTheEnginePairs:
             src = inspect.getsource(T.resolve(dr, e["py"]))
             body = src[src.index('"""', src.index('"""') + 3) + 3:]
             assert '"%s"' % key in body and re.search(
-                r"_dash_js(_memo|_map|_stata)?\(", body), key
+                r"_dash_js(_memo|_map|_stata|_after)?\(", body), key
             code = [ln for ln in body.splitlines()
                     if ln.strip() and not ln.strip().startswith("#")]
             if len(code) > 12:

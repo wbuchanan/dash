@@ -57,6 +57,7 @@ FUNCTIONS = {
  '_dash_js_dec': 'test/test_js_engine.py::TestTheCodec::test_dec_reads_each_tag',
  '_dash_js_run': 'test/test_js_engine.py::TestCalls::test_an_exception_in_the_script_names_the_function',
  '_dash_js': 'test/test_js_engine.py::TestCalls::test_a_page_function_answers_as_the_page_would',
+ '_dash_js_after': 'test/test_js_engine.py::TestStandIns::test_the_function_sets_the_stand_in',
  '_dash_js_map': 'test/test_js_engine.py::TestCalls::test_a_column_goes_through_in_one_call',
  '_dash_js_memo': 'test/test_js_engine.py::TestTheMemo::test_a_repeated_small_call_crosses_once',
  'GlyphMapper._drop_off_dates': 'test/test_date_units.py::TestOutOfRange::test_out_of_range_edges_never_reach_the_page_json',
