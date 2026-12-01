@@ -1,3 +1,9 @@
+- [x] Title: dot handed its row positions to the page value by value and mapped its row ids twice per dot
+  - File Names and Line Numbers: dash_render.py GlyphMapper._dot_fill
+  - Description: Found 01dec2026 profiling dot on 100,000 rows (1.45 s against 0.69 s before option B): the positions the page maps back to row ids went as a Python list encoded one value at a time (100,000 calls of the encoder), and each of the 2,000,000 dots' ids was picked with two int() conversions in a Python loop.
+  - Suggested fix: Send the positions as one array; pick the ids with numpy.
+  - Resolution: Fixed 01dec2026.  The positions go as one float array (np.arange), and the ids are picked from an object array of the marker's own ids (np.fromiter), so each dot keeps its row's own id object, of the type it had.  The rows are bit for bit as before.  Correct behaviour: unchanged rows; no twoway measurement applies.  Pinned by the dot row tests (test_dot_rows.py, test_saved_dot_rows.py) and the record's dot entries, which hold the rows.
+
 - [x] Title: A page function's large results crossed back to Python as text, one number at a time for rows
   - File Names and Line Numbers: dash_render.py _DASH_JS_GLUE (dashjs_enc, dashjs_block, dashjs_keep), _dash_js_dec, _dash_js_rows, _dash_js_big, _dash_js_run, _DashJsText (ARCH-4 option B's engine)
   - Description: Found 01dec2026 timing builds on 100,000 rows against the code before option B (7bc17f9d): qfit took 0.67 s against 0.33 s and dot 1.45 s against 0.69 s.  A result's rows (qfit's design, 100,000 rows of three numbers) came back as 400,000 JSON values that Python decoded one by one (0.2 s), and every large numeric array came back as base64 text inside the JSON: dot's rows, 2,000,000 values a column, were 64 MB of text a call that Python parsed (0.28 s) and decoded (0.23 s).

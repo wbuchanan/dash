@@ -27975,7 +27975,8 @@ class GlyphMapper:
                 mcols = {"along": vals, "across": pos}
                 if rid:
                     # the row's position, mapped back to its own id below
-                    mcols[rid] = [float(k) for k in range(len(rows))]
+                    # (one array, where a list went value by value)
+                    mcols[rid] = np.arange(len(rows), dtype=float)
                 plan = {"dots": [{"dsrc": 0, "msrc": 1, "along": "along",
                                   "across": "across", "mfilt": -1.0,
                                   "extend": extend, "ndots": nd,
@@ -27992,8 +27993,11 @@ class GlyphMapper:
                         f"the rows are drawn with ndots({used:g}))")
                 new = {k: list(v) for k, v in mods[0]["data"].items()}
                 if rid:
-                    ids = list(mdata[rid])
-                    new[rid] = [ids[int(rows[int(k)])] for k in new[rid]]
+                    # each dot's row id, its kept row's own object
+                    ids = np.fromiter(mdata[rid], dtype=object,
+                                      count=len(mdata[rid]))
+                    new[rid] = ids[rows[np.asarray(new[rid], dtype=np.int64)]
+                                   ].tolist()
             if all(k in old and list(old[k]) == v for k, v in new.items()) \
                     and set(old) == set(new):
                 return False
