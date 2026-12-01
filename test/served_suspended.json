@@ -2,11 +2,11 @@
  "counts": {
   "files_mixed": 252,
   "files_whole": 365,
-  "functions_dormant_served": 217,
+  "functions_dormant_served": 218,
   "functions_named_test_suspended": 0,
-  "tests_active": 9815,
+  "tests_active": 9818,
   "tests_split": 2284,
-  "tests_whole": 4454
+  "tests_whole": 4455
  },
  "files": [
   "test/test_accessibility_axe_served.py",
@@ -523,6 +523,7 @@
    "_dash_widgets_for",
    "_dash_write_link",
    "_dash_ws_payload",
+   "_lpoly_rot_constant",
    "app:_DashBuildHandler.modify_document",
    "app:_DashBuildHandler.on_session_created",
    "app:_DashBuildHandler.on_session_created.<locals>._build",
@@ -15892,6 +15893,7 @@
      "served"
     ]
    },
+   "TestRotConstants::test_table_is_statas_trapezoid_quadrature": true,
    "TestRotDegenerate::test_x_of_zeros_and_ones_draws_a_line_at_zero": {
     "arg": "mode",
     "other": true,

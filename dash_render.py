@@ -25112,7 +25112,8 @@ class GlyphMapper:
         (Stata's own float64 arithmetic on raw powers is inexact there:
         1.6e-5 on uslifeexp years), 1e-4 on four degree-2 rows of x offset
         by 1e3-6e4.  Where the global fit is exact, Stata's h is round-off
-        and ``_lpoly_rot_float`` emulates it; documented divergences: D1
+        and the page's ``dash_lpoly_rot_float`` emulates it; documented
+        divergences: D1
         (y exactly linear in x, degree 0), D2 (y equal to x, degree 0/1),
         D3 (mpg*1e-150, degree 2).
 
@@ -34245,15 +34246,6 @@ _LPOLY_ROT_CONSTANTS.update({
 })
 
 
-def _stata_invsym_keep(G, order=(), rel=1e-9, floor=1e-19) -> "list":
-    """The columns ``invsym()`` keeps of the symmetric matrix *G* (Stata's
-    sweep with its relative tolerance; *order* the columns swept first):
-    the page's ``dash_invsym_keep``.  Sorted column indices."""
-    return [int(i) for i in _dash_js(
-        "dash_invsym_keep", [[float(v) for v in row] for row in G],
-        [int(k) for k in order], float(rel), float(floor))]
-
-
 def _lpoly_kept_columns(G) -> "list":
     """The columns lpoly's local regression keeps of its cross-product
     matrix *G* (its pivot rule, invsym's where that fails): the page's
@@ -34262,226 +34254,24 @@ def _lpoly_kept_columns(G) -> "list":
         "dash_lpoly_kept", [[float(v) for v in row] for row in G])]
 
 
-def _lpoly_rot_float(x, y, w, pe, l, u, C) -> float:
-    """lpoly's rule of thumb in Stata's own float64 arithmetic (SD-2).
-
-    Where the global fit of degree pe+3 is exact (y constant, an exact
-    polynomial in x, or no more points than coefficients), Stata's h is
-    the round-off of its double arithmetic, not a property of the data.
-    This emulates it: raw powers, exactly rounded sums of the Gram,
-    invsym's sweep in float (largest current pivot, ties to the lowest
-    index, a column dropped below 1e-9 of its diagonal or 1e-19), the
-    coefficients, the residual variance and the integral of the squared
-    (pe+1)th derivative over [l, u] in raw x.  NaN when the integral is not
-    positive or h is not finite.  It reproduces Stata's DRAWN outcome on
-    the measured exact-fit rows except D1/D2 (section 11 Evidence).
-
-    h is round-off here, so every step's rounding is fixed: the powers are
-    products (not libm's or SIMD's pow), the sums math.fsum, b = -A g
-    exact rounded once, and X b summed column by column.  A @ g went
-    through the BLAS numpy was built on, and h moved with it: 137.6 on
-    Accelerate, 75.1 on OpenBLAS (GitHub's Linux runner, 15nov2026),
-    which drew 46 of Stata's 50 grid points.
-    """
-    from fractions import Fraction
-    d = int(pe) + 3
-    cols = [np.ones_like(x)]
-    for _ in range(d):
-        cols.append(cols[-1] * x)
-    G = np.array([[math.fsum(w * cols[i] * cols[j]) for j in range(d + 1)]
-                  for i in range(d + 1)])
-    g = np.array([math.fsum(w * cols[i] * y) for i in range(d + 1)])
-    A = G.copy()
-    d0 = np.diag(G).copy()
-    remaining = list(range(d + 1))
-    while remaining:
-        k = max(remaining, key=lambda c: (A[c, c], -c))
-        piv = A[k, k]
-        remaining.remove(k)
-        if not (piv > 0 and piv >= 1e-9 * d0[k] and piv >= 1e-19):
-            A[k, :] = 0.0
-            A[:, k] = 0.0
-            continue
-        col = A[:, k].copy()
-        row = A[k, :].copy()
-        A -= np.outer(col, row) / piv
-        A[k, :] = row / piv
-        A[:, k] = col / piv
-        A[k, k] = -1.0 / piv
-    gF = [Fraction(float(v)) for v in g]
-    b = np.array([float(-sum(Fraction(float(A[i, j])) * gF[j]
-                             for j in range(d + 1)))
-                  for i in range(d + 1)])
-    fit = np.zeros_like(y)
-    for k in range(d + 1):
-        fit = fit + cols[k] * b[k]
-    r = y - fit
-    W = math.fsum(w)
-    s2 = math.fsum(w * r * r) / W
-    P = np.polynomial.polynomial
-    Dc = P.polyder(b, int(pe) + 1)
-    m = len(Dc)
-    sq = np.array([math.fsum(Dc[i] * Dc[k - i]
-                             for i in range(max(0, k - m + 1), min(k, m - 1) + 1))
-                   for k in range(2 * m - 1)])
-    Pi = P.polyint(sq)
-    I = float(P.polyval(u, Pi) - P.polyval(l, Pi))
-    if not I > 0:
-        return float("nan")
-    h = C * (s2 * (u - l) / (W * I)) ** (1.0 / (2 * int(pe) + 3))
-    return float(h) if (np.isfinite(h) and h > 0) else float("nan")
-
-
 def _lpoly_rot_detail(x, y, w=None, degree=0, kernel="epanechnikov") -> dict:
-    """lpoly's default bandwidth, r(bwidth), as Stata computes it.
-
-    Returns ``{"h": float, "route": "exact"|"float"|"missing", "kept":
-    list}``.  ``h`` is NaN (route "missing") exactly where Stata's
-    r(bwidth) is missing or 0, and the caller then draws a line at 0, as
-    twoway does.  The rule (lpoly.ado:305-311 and its compiled Mata,
-    reverse-engineered and verified on the fixture's 785 rows):
-    ``h = C(K, pe) * [s2 (u - l) / (W int_l^u m^(pe+1)(x)^2 dx)]
-    ^(1/(2pe+3))`` with pe the degree if odd, else the degree + 1; ``m``
-    the weighted fit of degree pe+3 in RAW powers of x with invsym's
-    columns (``_stata_invsym_keep``); ``s2 = sum w r^2 / W``; ``W = sum w``;
-    ``l, u`` 5% in from each end of x's range; ``C`` from
-    ``_LPOLY_ROT_CONSTANTS``.  NaN where quadcross would overflow
-    (``sum w|x|^k`` for k <= 2(pe+3) or ``sum w|x|^k|y|`` for k <= pe+3
-    beyond DBL_MAX, in logs), where x is constant, where the derivative
-    squared underflows, or where anything is not finite.  An exact global
-    fit (``s2 <= 1e-24 var_w(y)``) takes ``_lpoly_rot_float``.  Never
-    raises, never warns.
+    """lpoly's default bandwidth, r(bwidth), as Stata computes it: the
+    page's rule ``dash_lpoly_rot_detail`` (ARCH-4 option B, task 5a: the
+    global fit solved exactly, Stata's round-off emulated on an exact fit),
+    called in the engine.  Returns ``{"h": float, "route":
+    "exact"|"float"|"missing", "kept": list}``; ``h`` is NaN (route
+    "missing") exactly where Stata's r(bwidth) is missing or 0, and the
+    caller then draws a line at 0, as twoway does.  Never raises on data.
     """
-    nan = float("nan")
-    out = {"h": nan, "route": "missing", "kept": []}
     try:
-        with np.errstate(all="ignore"):
-            x = np.asarray(x, dtype=float).ravel()
-            y = np.asarray(y, dtype=float).ravel()
-            n = x.size
-            w = (np.ones(n) if w is None
-                 else np.asarray(w, dtype=float).ravel())
-            degree = int(degree)
-            pe = degree if degree % 2 else degree + 1
-            if (n < 2 or y.size != n or w.size != n or degree < 0
-                    or (kernel, pe) not in _LPOLY_ROT_CONSTANTS):
-                return out
-            if not (np.isfinite(x).all() and np.isfinite(y).all()
-                    and np.isfinite(w).all()):
-                return out
-            d = pe + 3
-            mn = float(x.min())
-            mx = float(x.max())
-            if not mx > mn:
-                return out
-            rng = mx - mn
-            l = mn + 0.05 * rng
-            u = mx - 0.05 * rng
-            # Stata's quadcross overflow, in log10 (review A3).
-            lmax = math.log10(np.finfo(float).max)
-
-            def _lse(v):
-                if v.size == 0:
-                    return -np.inf
-                top = float(np.max(v))
-                return top + math.log10(float(np.sum(10.0 ** (v - top))))
-
-            pw = w > 0
-            lw = np.log10(w[pw])
-            ax = np.abs(x[pw])
-            ay = np.abs(y[pw])
-            nzx = ax > 0
-            nzy = ay > 0
-            both = nzx & nzy
-            lx = np.log10(np.where(nzx, ax, 1.0))
-            ly = np.log10(np.where(nzy, ay, 1.0))
-            if _lse(lw) > lmax:
-                return out
-            for k in range(1, 2 * d + 1):
-                if _lse(lw[nzx] + k * lx[nzx]) > lmax:
-                    return out
-            for k in range(0, d + 1):
-                sel = nzy if k == 0 else both
-                if _lse(lw[sel] + k * lx[sel] + ly[sel]) > lmax:
-                    return out
-            W = float(np.sum(w))
-            ybar = float(np.sum(w * y)) / W
-            vy = float(np.sum(w * (y - ybar) ** 2)) / W
-            ycon = bool(y.max() == y.min())
-            if not np.isfinite(vy) or (vy < np.finfo(float).tiny
-                                       and not ycon):
-                return out
-            from fractions import Fraction
-            c = (mn + mx) / 2.0
-            s = (mx - mn) / 2.0
-            z = (x - c) / s
-            V = np.vander(z, d + 1, increasing=True)
-            Gz = (V * w[:, None]).T @ V
-            gz = (V * w[:, None]).T @ y
-            cF = Fraction(c)
-            sF = Fraction(s)
-            # raw x^k = sum_j comb(k, j) c^(k-j) s^j z^j: X_raw = V T, so
-            # the raw Gram quadcross builds is T' Gz T.
-            T = [[Fraction(math.comb(k, j)) * cF ** (k - j) * sF ** j
-                  if j <= k else Fraction(0) for k in range(d + 1)]
-                 for j in range(d + 1)]
-            GzF = [[Fraction(float(v)) for v in row] for row in Gz]
-            gzF = [Fraction(float(v)) for v in gz]
-            GT = [[sum(GzF[i][m] * T[m][k] for m in range(d + 1))
-                   for k in range(d + 1)] for i in range(d + 1)]
-            G = [[sum(T[m][i] * GT[m][k] for m in range(d + 1))
-                  for k in range(d + 1)] for i in range(d + 1)]
-            g = [sum(T[m][i] * gzF[m] for m in range(d + 1))
-                 for i in range(d + 1)]
-            K = _stata_invsym_keep(G)
-            out["kept"] = K
-            if not K:
-                return out
-            # Gauss-Jordan on Fractions, partial pivoting by |value|.
-            M = [[G[i][j] for j in K] + [g[i]] for i in K]
-            q = len(K)
-            for col in range(q):
-                p = max(range(col, q), key=lambda r: abs(M[r][col]))
-                if M[p][col] == 0:
-                    return out
-                M[col], M[p] = M[p], M[col]
-                pv = M[col][col]
-                M[col] = [v / pv for v in M[col]]
-                for r in range(q):
-                    if r != col and M[r][col] != 0:
-                        fct = M[r][col]
-                        M[r] = [a - fct * b for a, b in zip(M[r], M[col])]
-            bK = [M[i][q] for i in range(q)]
-            a = [sum(T[j][K[t]] * bK[t] for t in range(q))
-                 for j in range(d + 1)]
-            af = np.array([float(v) for v in a])
-            r = y - V @ af
-            s2 = float(np.sum(w * r * r)) / W
-            P = np.polynomial.polynomial
-            D = P.polyder(af, pe + 1) / s ** (pe + 1)
-            Pi = P.polyint(P.polymul(D, D))
-            zl = (l - c) / s
-            zu = (u - c) / s
-            I = s * float(P.polyval(zu, Pi) - P.polyval(zl, Pi))
-            dmax2 = float(np.max(P.polyval(np.linspace(zl, zu, 201), D) ** 2))
-            C = _LPOLY_ROT_CONSTANTS.get((kernel, pe))
-            if C is None:
-                C = _lpoly_rot_constant(kernel, pe)
-            if ycon or s2 <= 1e-24 * vy:
-                h = _lpoly_rot_float(x, y, w, pe, l, u, C)
-                out["route"] = "float"
-                out["h"] = h if (np.isfinite(h) and h > 0) else nan
-                return out
-            if (not (np.isfinite(s2) and np.isfinite(I))
-                    or not dmax2 >= np.finfo(float).tiny or not I > 0):
-                return out
-            h = C * (s2 * (u - l) / (W * I)) ** (1.0 / (2 * pe + 3))
-            if np.isfinite(h) and h > 0:
-                out["h"] = float(h)
-                out["route"] = "exact"
-            return out
-    except (ArithmeticError, ValueError, np.linalg.LinAlgError):
-        return {"h": nan, "route": "missing", "kept": out.get("kept", [])}
+        x = np.asarray(x, dtype=float).ravel()
+        y = np.asarray(y, dtype=float).ravel()
+        w = None if w is None else np.asarray(w, dtype=float).ravel()
+        r = _dash_js("dash_lpoly_rot_detail", x, y, w, int(degree), str(kernel))
+    except (ArithmeticError, ValueError):
+        return {"h": float("nan"), "route": "missing", "kept": []}
+    return {"h": float(r["h"]), "route": str(r["route"]),
+            "kept": [int(k) for k in r["kept"]]}
 
 # Named in the JavaScript too, so the two implementations cannot drift apart
 # without the test that compares them noticing.  See DASH_KDE_RULE in _FILTER_JS.
@@ -40161,7 +39951,8 @@ function dash_lpoly_kw(x, x0, h, kernel) {
     }
     return out;
 }
-// invsym's sweep (_stata_invsym_keep), in float: the columns in order
+// invsym's sweep (lpoly's global fit, dash_lpoly_rot_detail; the build's
+// _stata_invsym_keep until ARCH-4 option B's task 5a), in float: the columns in order
 // first, then the largest current pivot (ties to the lowest index); a
 // pivot not positive, below rel of its column's original diagonal or
 // below floor is dropped.  The kept indices, sorted.
@@ -40378,165 +40169,595 @@ function dash_lstsq(cols, y) {
     }
     return {b: b, R: R};
 }
-// lpoly's rule-of-thumb bandwidth (_lpoly_rot_detail; D-19.a):
-// h = C (s2 (u - l) / (W I))^(1/(2pe+3)), pe the degree if odd else the
-// degree + 1, the weighted global fit of degree d = pe+3 solved in float
-// on the centred and scaled z = (x - c)/s (c the midrange, s the
-// half-range), s2 its weighted mean squared residual, I the integral of
-// its squared (pe+1)th derivative over l..u, 5% in from the ends of x.
-// NaN -- the caller draws y = 0 -- where Stata's r(bwidth) is missing
-// (quadcross overflow, a constant x, an underflowing derivative), and
-// where Python's twin does not take its exact route: fewer distinct x than
-// d+1 or a raw-power column invsym would drop (Python fits the columns
-// Stata keeps), or an exact global fit (s2 <= 1e-24 var(y): Stata's h is
-// its round-off, which Python emulates).  An exact global fit also sets
-// out.exact (out optional): the caller keeps the build's smooth and the
-// layer is marked (WP-31 C11b), since no float emulation of that
-// round-off agrees across platforms.
-function dash_lpoly_rot(x, y, w, degree, kernel, out) {
-    const n = x.length;
-    if (n < 2 || y.length !== n || (w && w.length !== n)) return NaN;
-    const ww = w ? w : new Array(n).fill(1);
-    degree = Math.trunc(degree);
-    const pe = (degree % 2) ? degree : degree + 1;
-    if (degree < 0 || !((kernel + "|" + pe) in _DASH_LPOLY_ROT_C)) return NaN;
-    for (let i = 0; i < n; i++) {
-        if (!isFinite(x[i]) || !isFinite(y[i]) || !isFinite(ww[i])) return NaN;
+// ---- Exact sums of doubles (ARCH-4 option B, task 5a: lpoly's rule of
+// thumb, dash_lpoly_rot_detail).  A long accumulator: chunk b counts
+// units of 2^(32 b - 1074), each chunk a double holding an integer, and a
+// double adds its 53-bit integer significand as at most three 32-bit
+// pieces read from its bits, so a chunk stays an exact integer below 2^53
+// for 2^20 additions between carries (dash_xacc_carry).  The sum is exact
+// in any order; dash_xacc_round rounds it once, to nearest, ties to even:
+// math.fsum's result wherever math.fsum does not overflow.
+const _DASH_XA_N = 70;
+// A scratch double and its two 32-bit words (low first), to read a
+// double's bits.
+function dash_xa_scratch() {
+    const f = new Float64Array(1);
+    return {f: f, u: new Uint32Array(f.buffer)};
+}
+// A new accumulator: its chunks, the additions since the last carry, the
+// IEEE sum of any infinite or NaN term (0 while there is none), and its
+// scratch double.
+function dash_xacc() {
+    return {b: new Float64Array(_DASH_XA_N), n: 0, sp: 0, x: dash_xa_scratch()};
+}
+// Add the finite double v to the chunks B[o .. o + _DASH_XA_N - 1] (X a
+// scratch double, dash_xa_scratch).
+function dash_xacc_put(B, o, v, X) {
+    const F = X.f, U = X.u;
+    F[0] = v;
+    const hi = U[1], lo = U[0];
+    const ex = (hi >>> 20) & 2047;
+    const mh = ex ? ((hi & 1048575) | 1048576) : (hi & 1048575);
+    const p = ex ? ex - 1 : 0, b = o + (p >>> 5), r = p & 31;
+    // no branch on the sign or the shift (a mispredicted one cost twice
+    // the time at degree 5); a shift by 32 is one by 0 in JavaScript, so
+    // the parts it would give are masked out where r is 0
+    const sg = 1 - 2 * (hi >>> 31), m = r === 0 ? 0 : 1;
+    const c0 = (lo << r) >>> 0;
+    const c1 = ((mh << r) | ((lo >>> (32 - r)) * m)) >>> 0;
+    const c2 = (mh >>> (32 - r)) * m;
+    B[b] += sg * c0; B[b + 1] += sg * c1; B[b + 2] += sg * c2;
+}
+// Carry each chunk's excess over 2^32 into the next (exact: integers
+// below 2^53 divided by a power of two).
+function dash_xacc_carry_at(B, o) {
+    for (let i = o; i < o + _DASH_XA_N - 1; i++) {
+        const c = Math.floor(B[i] / 4294967296);
+        if (c !== 0) { B[i] -= c * 4294967296; B[i + 1] += c; }
     }
-    const d = pe + 3;
-    let mn = Infinity, mx = -Infinity;
-    for (const v of x) { if (v < mn) mn = v; if (v > mx) mx = v; }
-    if (!(mx > mn)) return NaN;
-    const rng = mx - mn, l = mn + 0.05 * rng, u = mx - 0.05 * rng;
-    // quadcross's overflow (sum w|x|^k, k <= 2d; sum w|x|^k|y|, k <= d),
-    // in log10, as Python's _lse.
-    const lmax = Math.log10(Number.MAX_VALUE);
-    const lse = (vs) => {
-        if (!vs.length) return -Infinity;
-        let top = -Infinity;
-        for (const v of vs) if (v > top) top = v;
-        let s = 0;
-        for (const v of vs) s += Math.pow(10, v - top);
-        return top + Math.log10(s);
-    };
-    const lw = [], lx = [], ly = [], nzx = [], nzy = [];
+}
+function dash_xacc_carry(A) {
+    dash_xacc_carry_at(A.b, 0);
+    A.n = 0;
+}
+// Add the double v exactly.
+function dash_xacc_add(A, v) {
+    if (!(v - v === 0)) { A.sp += v; return; }
+    dash_xacc_put(A.b, 0, v, A.x);
+    if (++A.n >= 1048576) dash_xacc_carry(A);
+}
+// Add a b exactly: Dekker's product p + e = a b (no FMA), exact while |a|
+// and |b| are below 2^995 (a larger one is scaled by 2^-64 and the parts
+// back by 2^64) and a b is not below 2^-969, where e's last bits fall
+// under 2^-1074.
+function dash_xacc_prod_at(B, o, a, b, X) {
+    let s = 1;
+    if (!(Math.abs(a) < 6e299)) { a *= 5.421010862427522e-20; s *= 18446744073709551616; }
+    if (!(Math.abs(b) < 6e299)) { b *= 5.421010862427522e-20; s *= 18446744073709551616; }
+    const p = a * b;
+    const ca = 134217729 * a, ah = ca - (ca - a), al = a - ah;
+    const cb = 134217729 * b, bh = cb - (cb - b), bl = b - bh;
+    const e = ((ah * bh - p) + ah * bl + al * bh) + al * bl;
+    dash_xacc_put(B, o, p * s, X);
+    dash_xacc_put(B, o, e * s, X);
+}
+function dash_xacc_addprod(A, a, b) {
+    const p = a * b;
+    if (!(p - p === 0)) { A.sp += p; return; }
+    dash_xacc_prod_at(A.b, 0, a, b, A.x);
+    A.n += 2;
+    if (A.n >= 1048576) dash_xacc_carry(A);
+}
+// The sum in chunks B[o ..] as {m, e}: exactly m 2^e, m a BigInt.
+function dash_xacc_exact_at(B, o) {
+    let lo = 0, hi = _DASH_XA_N - 1;
+    while (lo <= hi && B[o + lo] === 0) lo++;
+    while (hi >= lo && B[o + hi] === 0) hi--;
+    let m = 0n;
+    for (let i = hi; i >= lo; i--) m = (m << 32n) + BigInt(B[o + i]);
+    return {m: m, e: 32 * lo - 1074};
+}
+// The accumulator's sum rounded once, to nearest, ties to even (its
+// infinite or NaN terms' IEEE sum where it had any).
+function dash_xacc_round(A) {
+    if (A.sp !== 0) return A.sp;
+    const X = dash_xacc_exact_at(A.b, 0);
+    return dash_dyadic_double(X.m, X.e);
+}
+// math.fsum: the exact sum of the doubles in a, rounded once.
+function dash_fsum(a) {
+    const A = dash_xacc();
+    for (let i = 0; i < a.length; i++) dash_xacc_add(A, a[i]);
+    return dash_xacc_round(A);
+}
+// numpy's sum of a float64 array (np.add.reduce, measured bit for bit):
+// 0 plus its pairwise sum -- under 8 values one after another; up to 128
+// in 8 running sums, combined ((r0+r1)+(r2+r3))+((r4+r5)+(r6+r7)), then
+// the rest one after another; above, the two halves, split at a multiple
+// of 8.
+function dash_np_pairwise(a, lo, n) {
+    if (n < 8) {
+        let res = 0;
+        for (let i = 0; i < n; i++) res += a[lo + i];
+        return res;
+    }
+    if (n <= 128) {
+        let r0 = a[lo], r1 = a[lo + 1], r2 = a[lo + 2], r3 = a[lo + 3];
+        let r4 = a[lo + 4], r5 = a[lo + 5], r6 = a[lo + 6], r7 = a[lo + 7];
+        const end = n - (n % 8);
+        let i = 8;
+        for (; i < end; i += 8) {
+            r0 += a[lo + i]; r1 += a[lo + i + 1]; r2 += a[lo + i + 2]; r3 += a[lo + i + 3];
+            r4 += a[lo + i + 4]; r5 += a[lo + i + 5]; r6 += a[lo + i + 6]; r7 += a[lo + i + 7];
+        }
+        let res = ((r0 + r1) + (r2 + r3)) + ((r4 + r5) + (r6 + r7));
+        for (; i < n; i++) res += a[lo + i];
+        return res;
+    }
+    let n2 = Math.floor(n / 2);
+    n2 -= n2 % 8;
+    return dash_np_pairwise(a, lo, n2) + dash_np_pairwise(a, lo + n2, n - n2);
+}
+function dash_np_sum(a) {
+    return 0 + dash_np_pairwise(a, 0, a.length);
+}
+// The finite double v as {m, e}: exactly m 2^e, m a BigInt.
+function dash_double_dyadic(v) {
+    if (v === 0) return {m: 0n, e: 0};
+    const X = dash_xa_scratch();
+    X.f[0] = v;
+    const hi = X.u[1], lo = X.u[0];
+    const ex = (hi >>> 20) & 2047;
+    const mh = ex ? ((hi & 1048575) | 1048576) : (hi & 1048575);
+    const m = BigInt(mh) * 4294967296n + BigInt(lo);
+    return {m: (hi >>> 31) ? -m : m, e: ex ? ex - 1075 : -1074};
+}
+// x 2^k, by factors that are themselves doubles (exact wherever the
+// result is representable).
+function dash_ldexp(x, k) {
+    while (k > 1000) { x *= 2 ** 1000; k -= 1000; }
+    while (k < -1000) { x *= 2 ** -1000; k += 1000; }
+    return x * 2 ** k;
+}
+// m 2^e (m a BigInt) rounded to the nearest double, ties to even;
+// +/-Infinity beyond the largest.
+function dash_dyadic_double(m, e) {
+    if (m === 0n) return 0;
+    const neg = m < 0n;
+    if (neg) m = -m;
+    const top = m.toString(2).length - 1 + e;
+    if (top > 1023) return neg ? -Infinity : Infinity;
+    const low = Math.max(top - 52, -1074);
+    let q;
+    if (low <= e) q = m << BigInt(e - low);
+    else {
+        const sh = BigInt(low - e);
+        q = m >> sh;
+        const rem = m - (q << sh), half = 1n << (sh - 1n);
+        if (rem > half || (rem === half && (q & 1n) === 1n)) q += 1n;
+    }
+    const v = dash_ldexp(Number(q), low);
+    return neg ? -v : v;
+}
+// (num / den) 2^e (BigInts, den > 0) rounded to the nearest double, ties
+// to even: a quotient of at least 55 bits and its remainder as a sticky
+// bit (Python's float of a Fraction).
+function dash_ratio_double(num, den, e) {
+    if (num === 0n) return 0;
+    const neg = num < 0n;
+    if (neg) num = -num;
+    const k = 55 + den.toString(2).length - num.toString(2).length;
+    let a = num, b = den;
+    if (k > 0) a = a << BigInt(k);
+    else if (k < 0) b = b << BigInt(-k);
+    const q = a / b, r = a - q * b;
+    const v = dash_dyadic_double((q << 1n) | (r === 0n ? 0n : 1n), e - k - 1);
+    return neg ? -v : v;
+}
+// Fraction-free (Bareiss) elimination of the q x (q+1) augmented matrix
+// of BigInts M (changed in place), rows swapped to a nonzero pivot: the
+// solution x_i = X[i] / det exactly, or null where the q x q part is
+// singular.  Any exact elimination gives the one solution, so this is
+// Python's Gauss-Jordan on Fractions to the last bit.
+function dash_bareiss_solve(M, q) {
+    let prev = 1n;
+    for (let k = 0; k < q; k++) {
+        let p = k;
+        while (p < q && M[p][k] === 0n) p++;
+        if (p === q) return null;
+        if (p !== k) { const t = M[p]; M[p] = M[k]; M[k] = t; }
+        const pk = M[k][k];
+        for (let i = k + 1; i < q; i++) {
+            const f = M[i][k];
+            for (let j = k + 1; j <= q; j++) M[i][j] = (M[i][j] * pk - f * M[k][j]) / prev;
+            M[i][k] = 0n;
+        }
+        prev = pk;
+    }
+    const det = M[q - 1][q - 1];
+    const X = new Array(q);
+    for (let i = q - 1; i >= 0; i--) {
+        let acc = det * M[i][q];
+        for (let j = i + 1; j < q; j++) acc -= M[i][j] * X[j];
+        X[i] = acc / M[i][i];
+    }
+    return {X: X, det: det};
+}
+// lpoly's quadcross overflow (Stata's missing r(bwidth)): over the rows of
+// positive weight, sum w|x|^k (k <= 2d), or sum w|x|^k|y| (k <= d; the
+// rows with nonzero y, and nonzero x from k = 1), beyond DBL_MAX, in log10
+// as _lse took it (log-sum-exp from the largest term).  A bound from the
+// largest w, |x| and |y| settles it without a pass per power unless it is
+// within 1e-9 of DBL_MAX's log.
+function dash_lpoly_rot_overflow(x, y, w, d) {
+    const n = x.length, lmax = Math.log10(Number.MAX_VALUE);
+    let cnt = 0, mw = 0, mx = 0, my = 0;
     for (let i = 0; i < n; i++) {
-        if (!(ww[i] > 0)) continue;
+        const wi = w ? w[i] : 1;
+        if (!(wi > 0)) continue;
+        cnt++;
+        if (wi > mw) mw = wi;
         const ax = Math.abs(x[i]), ay = Math.abs(y[i]);
-        lw.push(Math.log10(ww[i]));
-        nzx.push(ax > 0); nzy.push(ay > 0);
-        lx.push(ax > 0 ? Math.log10(ax) : 0);
-        ly.push(ay > 0 ? Math.log10(ay) : 0);
+        if (ax > mx) mx = ax;
+        if (ay > my) my = ay;
     }
-    if (lse(lw) > lmax) return NaN;
+    if (cnt === 0) return false;
+    const lc = Math.log10(cnt), lw = Math.log10(mw), cut = lmax - 1e-9;
+    const lx = mx > 0 ? Math.log10(mx) : -Infinity, ly = my > 0 ? Math.log10(my) : -Infinity;
+    let near = lw + lc > cut || lw + ly + lc > cut;
+    for (let k = 1; k <= 2 * d && !near; k++) if (lw + k * lx + lc > cut) near = true;
+    for (let k = 1; k <= d && !near; k++) if (lw + k * lx + ly + lc > cut) near = true;
+    if (!near) return false;
+    const LW = [], LX = [], LY = [], NX = [], NY = [];
+    for (let i = 0; i < n; i++) {
+        const wi = w ? w[i] : 1;
+        if (!(wi > 0)) continue;
+        const ax = Math.abs(x[i]), ay = Math.abs(y[i]);
+        LW.push(Math.log10(wi));
+        NX.push(ax > 0); NY.push(ay > 0);
+        LX.push(Math.log10(ax > 0 ? ax : 1));
+        LY.push(Math.log10(ay > 0 ? ay : 1));
+    }
+    const lse = (v) => {
+        if (!v.length) return -Infinity;
+        let top = -Infinity;
+        for (const t of v) if (t > top) top = t;
+        const e = new Float64Array(v.length);
+        for (let i = 0; i < v.length; i++) e[i] = Math.pow(10, v[i] - top);
+        return top + Math.log10(dash_np_sum(e));
+    };
+    if (lse(LW) > lmax) return true;
     for (let k = 1; k <= 2 * d; k++) {
         const t = [];
-        for (let i = 0; i < lw.length; i++) if (nzx[i]) t.push(lw[i] + k * lx[i]);
-        if (lse(t) > lmax) return NaN;
+        for (let i = 0; i < LW.length; i++) if (NX[i]) t.push(LW[i] + k * LX[i]);
+        if (lse(t) > lmax) return true;
     }
     for (let k = 0; k <= d; k++) {
         const t = [];
-        for (let i = 0; i < lw.length; i++) {
-            if (k === 0 ? nzy[i] : (nzx[i] && nzy[i])) t.push(lw[i] + k * lx[i] + ly[i]);
+        for (let i = 0; i < LW.length; i++) {
+            if (k === 0 ? NY[i] : (NX[i] && NY[i])) t.push(LW[i] + k * LX[i] + LY[i]);
         }
-        if (lse(t) > lmax) return NaN;
+        if (lse(t) > lmax) return true;
     }
-    let W = 0, swy = 0;
-    for (let i = 0; i < n; i++) { W += ww[i]; swy += ww[i] * y[i]; }
-    const ybar = swy / W;
-    let vy = 0, ymin = Infinity, ymax = -Infinity;
+    return false;
+}
+// lpoly's rule of thumb where the global fit is exact (y constant, an
+// exact polynomial in x, or no more points than coefficients): Stata's h
+// is then the round-off of its own double arithmetic, which this
+// emulates (SD-2; D-19.a; the build's rule until ARCH-4 option B's task
+// 5a, _lpoly_rot_float): raw powers by products, exactly rounded sums of
+// the Gram (dash_fsum), invsym's sweep in float (largest current pivot,
+// ties to the lowest index, a column dropped below 1e-9 of its diagonal
+// or 1e-19), b = -A g exact and rounded once, X b summed column by
+// column, the residual variance, and the integral of the squared
+// (pe+1)th derivative over [l, u] in raw x.  NaN where the integral is
+// not positive or h is not finite.  Every step's rounding is fixed, so h
+// is the same on every machine (the build's BLAS moved it: 137.6 on
+// Accelerate, 75.1 on OpenBLAS, 15nov2026).
+function dash_lpoly_rot_float(x, y, w, pe, l, u, C) {
+    const n = x.length, d = pe + 3, q1 = d + 1;
+    const cols = [new Float64Array(n).fill(1)];
+    for (let k = 1; k <= d; k++) {
+        const c = new Float64Array(n), p = cols[k - 1];
+        for (let i = 0; i < n; i++) c[i] = p[i] * x[i];
+        cols.push(c);
+    }
+    const t = new Float64Array(n);
+    const A = [], g = new Array(q1);
+    for (let i = 0; i < q1; i++) {
+        A.push(new Array(q1));
+        for (let j = 0; j < q1; j++) {
+            for (let r = 0; r < n; r++) t[r] = ((w ? w[r] : 1) * cols[i][r]) * cols[j][r];
+            A[i][j] = dash_fsum(t);
+        }
+        for (let r = 0; r < n; r++) t[r] = ((w ? w[r] : 1) * cols[i][r]) * y[r];
+        g[i] = dash_fsum(t);
+    }
+    const d0 = A.map((row, i) => row[i]);
+    let rem = [];
+    for (let i = 0; i < q1; i++) rem.push(i);
+    while (rem.length) {
+        let k = rem[0];
+        for (const c of rem) if (A[c][c] > A[k][k]) k = c;
+        const piv = A[k][k];
+        rem = rem.filter(c => c !== k);
+        if (!(piv > 0 && piv >= 1e-9 * d0[k] && piv >= 1e-19)) {
+            for (let j = 0; j < q1; j++) { A[k][j] = 0; A[j][k] = 0; }
+            continue;
+        }
+        const col = A.map(row => row[k]), row = A[k].slice();
+        for (let i = 0; i < q1; i++) for (let j = 0; j < q1; j++) A[i][j] -= (col[i] * row[j]) / piv;
+        for (let j = 0; j < q1; j++) A[k][j] = row[j] / piv;
+        for (let i = 0; i < q1; i++) A[i][k] = col[i] / piv;
+        A[k][k] = -1 / piv;
+    }
+    const b = new Array(q1);
+    for (let i = 0; i < q1; i++) {
+        const S = dash_xacc();
+        for (let j = 0; j < q1; j++) dash_xacc_addprod(S, A[i][j], g[j]);
+        const v = dash_xacc_round(S);
+        b[i] = v === 0 ? 0 : -v;
+    }
+    const fit = new Float64Array(n);
+    for (let k = 0; k < q1; k++) for (let r = 0; r < n; r++) fit[r] = fit[r] + cols[k][r] * b[k];
+    for (let r = 0; r < n; r++) t[r] = w ? w[r] : 1;
+    const W = dash_fsum(t);
+    for (let r = 0; r < n; r++) {
+        const e = y[r] - fit[r];
+        t[r] = ((w ? w[r] : 1) * e) * e;
+    }
+    const s2 = dash_fsum(t) / W;
+    const Dc = dash_polyder(b, pe + 1), m = Dc.length;
+    const sq = [];
+    for (let k = 0; k < 2 * m - 1; k++) {
+        const terms = [];
+        for (let i = Math.max(0, k - m + 1); i <= Math.min(k, m - 1); i++) terms.push(Dc[i] * Dc[k - i]);
+        sq.push(dash_fsum(terms));
+    }
+    const Pi = dash_polyint(sq);
+    const I = dash_polyval(Pi, u) - dash_polyval(Pi, l);
+    if (!(I > 0)) return NaN;
+    const h = C * Math.pow(s2 * (u - l) / (W * I), 1 / (2 * pe + 3));
+    return (Number.isFinite(h) && h > 0) ? h : NaN;
+}
+// The exact sums of lpoly's global fit (dash_lpoly_rot_detail): over the
+// rows, with z = (x - c)/s and its powers as numpy forms them (successive
+// products, then times w), sum (w z^j) z^k in accumulator j (d+1) + k
+// (the upper half, k >= j, without weights) and sum (w z^j) y in
+// accumulator (d+1)^2 + j, each a run of _DASH_XA_N chunks of B: Dekker's
+// products of the row's split values (dash_xacc_prod_at's, which takes a
+// row whose w or y is beyond 2^995), both parts put in exactly.
+function dash_lpoly_rot_gram(x, y, w, c, s, d, sym) {
+    const n = x.length, q1 = d + 1, XN = _DASH_XA_N, nG = q1 * q1;
+    const B = new Float64Array((nG + q1) * XN), XS = dash_xa_scratch();
+    const V = new Float64Array(q1), Vh = new Float64Array(q1), Vl = new Float64Array(q1);
+    const Aw = new Float64Array(q1), Ah = new Float64Array(q1), Al = new Float64Array(q1);
     for (let i = 0; i < n; i++) {
-        vy += ww[i] * (y[i] - ybar) * (y[i] - ybar);
-        if (y[i] < ymin) ymin = y[i];
-        if (y[i] > ymax) ymax = y[i];
+        const z = (x[i] - c) / s, wi = w[i], yi = y[i];
+        V[0] = 1;
+        for (let k = 1; k <= d; k++) V[k] = V[k - 1] * z;
+        if (!(Math.abs(wi) < 6e299 && Math.abs(yi) < 6e299)) {
+            for (let j = 0; j <= d; j++) {
+                const a = V[j] * wi;
+                for (let k = sym ? j : 0; k <= d; k++) dash_xacc_prod_at(B, (j * q1 + k) * XN, a, V[k], XS);
+                dash_xacc_prod_at(B, (nG + j) * XN, a, yi, XS);
+            }
+        } else {
+            for (let k = 0; k <= d; k++) {
+                const v = V[k], cv = 134217729 * v, vh = cv - (cv - v);
+                Vh[k] = vh; Vl[k] = v - vh;
+                const a = v * wi, ca = 134217729 * a, ah = ca - (ca - a);
+                Aw[k] = a; Ah[k] = ah; Al[k] = a - ah;
+            }
+            const cy = 134217729 * yi, yh = cy - (cy - yi), yl = yi - yh;
+            for (let j = 0; j <= d; j++) {
+                const a = Aw[j], ah = Ah[j], al = Al[j];
+                for (let k = sym ? j : 0; k <= d; k++) {
+                    const bb = V[k], bh = Vh[k], bl = Vl[k], p = a * bb;
+                    const o = (j * q1 + k) * XN;
+                    dash_xacc_put(B, o, p, XS);
+                    dash_xacc_put(B, o, ((ah * bh - p) + ah * bl + al * bh) + al * bl, XS);
+                }
+                const p = a * yi, o = (nG + j) * XN;
+                dash_xacc_put(B, o, p, XS);
+                dash_xacc_put(B, o, ((ah * yh - p) + ah * yl + al * yh) + al * yl, XS);
+            }
+        }
+        if ((i & 262143) === 262143) for (let a = 0; a < nG + q1; a++) dash_xacc_carry_at(B, a * XN);
     }
-    vy /= W;
-    const ycon = ymax === ymin;
-    if (!isFinite(vy) || (vy < 2.2250738585072014e-308 && !ycon)) return NaN;
-    // The raw-power Gram quadcross builds, sum w x^(i+j), swept as invsym
-    // sweeps it (largest pivot first, 1e-9 of its diagonal, 1e-19): the
-    // global fit is made on the raw columns K it keeps, as Stata's is.
-    // Python decides K exactly; this sweep is in float (D-19.a).
-    const xpw = new Array(2 * d + 1);
-    const Graw = [];
-    for (let a = 0; a <= d; a++) Graw.push(new Array(d + 1).fill(0));
-    const mom = new Array(2 * d + 1).fill(0);
+    for (let a = 0; a < nG + q1; a++) dash_xacc_carry_at(B, a * XN);
+    return B;
+}
+// lpoly's default bandwidth, r(bwidth), as Stata computes it (WP-29 P0.7,
+// D-19.a), the build's rule (_lpoly_rot_detail and so
+// GlyphMapper._default_lpoly_bwidth call it, ARCH-4 option B task 5a) and
+// the page's after a move (dash_lpoly_rot).  {h, route, kept}: h NaN and
+// route "missing" exactly where Stata's r(bwidth) is missing or 0 (the
+// caller draws y = 0 there, as twoway does); route "exact" or "float";
+// kept the raw-power columns invsym keeps.  lpoly.ado:305-311 and its
+// compiled Mata (reverse-engineered on the fixture's 785 rows):
+// h = C(K, pe) [s2 (u - l) / (W int_l^u m^(pe+1)(x)^2 dx)]^(1/(2pe+3)),
+// pe the degree if odd, else the degree + 1; m the weighted fit of degree
+// d = pe+3 in raw powers of x on the columns invsym keeps; s2 = sum w r^2
+// / W; W = sum w; l, u 5% in from each end of x's range; C from
+// _LPOLY_ROT_CONSTANTS.  NaN where quadcross would overflow
+// (dash_lpoly_rot_overflow), where x is constant, where the squared
+// derivative underflows, or where anything is not finite.
+// The fit is made exactly: on z = (x - c)/s (c the midrange, s the
+// half-range) and its powers as numpy forms them (successive products,
+// times w), the Gram and X'y are summed exactly (dash_xacc), turned to
+// raw powers exactly (x^k = sum_j comb(k, j) c^(k-j) s^j z^j), the kept
+// columns chosen by invsym's sweep (dash_invsym_keep) on that Gram
+// rounded to doubles, and solved exactly (dash_bareiss_solve); the
+// coefficients are rounded once.  W, the mean and variance of y and s2
+// are numpy's sums (dash_np_sum); the residual's X a, the derivative's
+// square and the polynomial steps are numpy's in a fixed order.  (Before
+// task 5a the build summed the Gram and X a with the BLAS numpy was built
+// on, so its last digits followed the machine.)  An exact global fit
+// (s2 <= 1e-24 var_w(y)) takes Stata's round-off, dash_lpoly_rot_float.
+function dash_lpoly_rot_detail(x, y, w, degree, kernel) {
+    const out = {h: NaN, route: "missing", kept: []};
+    const n = x.length;
+    degree = Math.trunc(degree);
+    const pe = (degree % 2) ? degree : degree + 1;
+    if (n < 2 || y.length !== n || (w && w.length !== n) || degree < 0
+            || !((kernel + "|" + pe) in _DASH_LPOLY_ROT_C)) return out;
     for (let i = 0; i < n; i++) {
-        xpw[0] = ww[i];
-        for (let k = 1; k <= 2 * d; k++) xpw[k] = xpw[k - 1] * x[i];
-        for (let k = 0; k <= 2 * d; k++) mom[k] += xpw[k];
+        if (!Number.isFinite(x[i]) || !Number.isFinite(y[i])
+                || (w && !Number.isFinite(w[i]))) return out;
     }
-    for (let a = 0; a <= d; a++) for (let b = 0; b <= d; b++) Graw[a][b] = mom[a + b];
-    const K = dash_invsym_keep(Graw, [], 1e-9, 1e-19);
-    if (!K.length) return NaN;
-    // The kept columns x^k = sum_j comb(k, j) c^(k-j) s^j z^j in the
-    // centred and scaled z = (x - c)/s, each scaled to unit length; the
-    // weighted least squares on them by Householder QR (dash_lstsq), its
-    // coefficients a in powers of z.
+    const d = pe + 3, q1 = d + 1;
+    let mn = Infinity, mx = -Infinity;
+    for (let i = 0; i < n; i++) { const v = x[i]; if (v < mn) mn = v; if (v > mx) mx = v; }
+    if (!(mx > mn)) return out;
+    const rng = mx - mn, l = mn + 0.05 * rng, u = mx - 0.05 * rng;
+    if (dash_lpoly_rot_overflow(x, y, w, d)) return out;
+    // typed columns, w of ones where none is given (numpy's np.ones)
+    const sym = !w;
+    x = Float64Array.from(x);
+    y = Float64Array.from(y);
+    w = w ? Float64Array.from(w) : new Float64Array(n).fill(1);
+    const t = new Float64Array(n);
+    const W = dash_np_sum(w);
+    for (let i = 0; i < n; i++) t[i] = w[i] * y[i];
+    const ybar = dash_np_sum(t) / W;
+    let ylo = Infinity, yhi = -Infinity;
+    for (let i = 0; i < n; i++) {
+        const e = y[i] - ybar;
+        t[i] = w[i] * (e * e);
+        if (y[i] < ylo) ylo = y[i];
+        if (y[i] > yhi) yhi = y[i];
+    }
+    const vy = dash_np_sum(t) / W;
+    const ycon = yhi === ylo;
+    if (!Number.isFinite(vy) || (vy < 2.2250738585072014e-308 && !ycon)) return out;
     const c = (mn + mx) / 2, s = (mx - mn) / 2;
-    const B = K.map(k => {
-        const col = new Array(d + 1).fill(0);
-        let cb = 1;
-        for (let j = 0; j <= k; j++) {
-            if (j > 0) cb = cb * (k - j + 1) / j;
-            col[j] = cb * Math.pow(c, k - j) * Math.pow(s, j);
+    const XN = _DASH_XA_N, nG = q1 * q1;
+    const B = dash_lpoly_rot_gram(x, y, w, c, s, d, sym);
+    // a product beyond the largest double (Python's Fraction of it raised)
+    for (let i = 0; i < B.length; i++) if (!Number.isFinite(B[i])) return out;
+    // To integers over one power of two each: Gz, gz and T (T[j][k] =
+    // comb(k, j) c^(k-j) s^j, j <= k, so x^k = sum_j T[j][k] z^j).
+    const common = (vals) => {
+        let e = Infinity;
+        for (const v of vals) if (v.m !== 0n && v.e < e) e = v.e;
+        if (e === Infinity) e = 0;
+        return {m: vals.map(v => v.m === 0n ? 0n : v.m << BigInt(v.e - e)), e: e};
+    };
+    const gzx = [], Gzx = [];
+    for (let j = 0; j < q1; j++) {
+        gzx.push(dash_xacc_exact_at(B, (nG + j) * XN));
+        for (let k = 0; k < q1; k++) {
+            Gzx.push(!sym || k >= j ? dash_xacc_exact_at(B, (j * q1 + k) * XN)
+                                 : dash_xacc_exact_at(B, (k * q1 + j) * XN));
         }
-        let nrm = 0;
-        for (const v of col) nrm += v * v;
-        nrm = Math.sqrt(nrm);
-        return col.map(v => v / nrm);
-    });
+    }
+    const Gz = common(Gzx), gz = common(gzx);
+    const cd = dash_double_dyadic(c), sd = dash_double_dyadic(s);
+    const comb = [[1n]];
+    for (let k = 1; k <= d; k++) {
+        const r = [1n];
+        for (let j = 1; j < k; j++) r.push(comb[k - 1][j - 1] + comb[k - 1][j]);
+        r.push(1n);
+        comb.push(r);
+    }
+    const Tx = [];
+    for (let j = 0; j < q1; j++) {
+        for (let k = 0; k < q1; k++) {
+            Tx.push(j > k ? {m: 0n, e: 0}
+                    : {m: comb[k][j] * cd.m ** BigInt(k - j) * sd.m ** BigInt(j),
+                       e: cd.e * (k - j) + sd.e * j});
+        }
+    }
+    const T = common(Tx);
+    const Ti = (j, k) => T.m[j * q1 + k];
+    // G = T' Gz T and g = T' gz: integers over 2^(2 eT + eG) and 2^(eT + eg)
+    const GT = [];
+    for (let i = 0; i < q1; i++) {
+        const r = new Array(q1);
+        for (let k = 0; k < q1; k++) {
+            let acc = 0n;
+            for (let m = 0; m <= k; m++) acc += Gz.m[i * q1 + m] * Ti(m, k);
+            r[k] = acc;
+        }
+        GT.push(r);
+    }
+    const G = [], g = new Array(q1);
+    for (let i = 0; i < q1; i++) {
+        const r = new Array(q1);
+        for (let k = 0; k < q1; k++) {
+            let acc = 0n;
+            for (let m = 0; m <= i; m++) acc += Ti(m, i) * GT[m][k];
+            r[k] = acc;
+        }
+        G.push(r);
+        let acc = 0n;
+        for (let m = 0; m <= i; m++) acc += Ti(m, i) * gz.m[m];
+        g[i] = acc;
+    }
+    const eG = 2 * T.e + Gz.e, eg = T.e + gz.e;
+    const Gf = G.map(r => r.map(v => dash_dyadic_double(v, eG)));
+    for (const r of Gf) for (const v of r) if (!Number.isFinite(v)) return out;
+    const K = dash_invsym_keep(Gf, [], 1e-9, 1e-19);
+    out.kept = K;
+    if (!K.length) return out;
     const q = K.length;
-    const cols = [];
-    for (let t = 0; t < q; t++) cols.push(new Array(n));
-    const rhs = new Array(n);
-    const zp = new Array(d + 1);
+    const sol = dash_bareiss_solve(K.map(i => K.map(j => G[i][j]).concat([g[i]])), q);
+    if (sol === null) return out;
+    let det = sol.det, X = sol.X;
+    if (det < 0n) { det = -det; X = X.map(v => -v); }
+    // a_j = sum_t T[j][K_t] X_t / det, over 2^(eT + eg - eG)
+    const af = new Array(q1);
+    for (let j = 0; j < q1; j++) {
+        let acc = 0n;
+        for (let t2 = 0; t2 < q; t2++) acc += Ti(j, K[t2]) * X[t2];
+        af[j] = dash_ratio_double(acc, det, T.e + eg - eG);
+        if (!Number.isFinite(af[j])) return out;
+    }
     for (let i = 0; i < n; i++) {
-        const z = (x[i] - c) / s, sw = Math.sqrt(ww[i]);
-        zp[0] = 1;
-        for (let j = 1; j <= d; j++) zp[j] = zp[j - 1] * z;
-        for (let t = 0; t < q; t++) {
-            let v = 0;
-            for (let j = 0; j <= d; j++) v += zp[j] * B[t][j];
-            cols[t][i] = sw * v;
-        }
-        rhs[i] = sw * y[i];
+        const z = (x[i] - c) / s;
+        let zp = 1, dot = af[0];
+        for (let k = 1; k <= d; k++) { zp = zp * z; dot += zp * af[k]; }
+        const r = y[i] - dot;
+        t[i] = (w[i] * r) * r;
     }
-    const ls = dash_lstsq(cols, rhs);
-    if (ls === null) return NaN;
-    const bK = ls.b;
-    const a = new Array(d + 1).fill(0);
-    for (let t = 0; t < q; t++) for (let j = 0; j <= d; j++) a[j] += B[t][j] * bK[t];
-    let s2 = 0;
-    for (let i = 0; i < n; i++) {
-        const r = y[i] - dash_polyval(a, (x[i] - c) / s);
-        s2 += ww[i] * r * r;
-    }
-    s2 /= W;
-    // An exact global fit -- y constant, or a residual at round-off
-    // (Python's s2 <= 1e-24 var(y) is in exact arithmetic; float QR
-    // leaves about 1e-26 y^2, so 1e-20 here): Stata's h is its
-    // round-off, which Python emulates and this does not (D-19.a).
-    if (ycon || s2 <= 1e-20 * vy) {
-        if (out) out.exact = true;
-        return NaN;
-    }
+    const s2 = dash_np_sum(t) / W;
     const sp = Math.pow(s, pe + 1);
-    const D = dash_polyder(a, pe + 1).map(v => v / sp);
+    const D = dash_polyder(af, pe + 1).map(v => v / sp);
     const Pi = dash_polyint(dash_polymul(D, D));
     const zl = (l - c) / s, zu = (u - c) / s;
     const I = s * (dash_polyval(Pi, zu) - dash_polyval(Pi, zl));
-    let dmax2 = 0;
-    for (let k = 0; k <= 200; k++) {
-        const v = dash_polyval(D, zl + (zu - zl) * k / 200);
-        if (v * v > dmax2) dmax2 = v * v;
+    let dmax2 = -Infinity;
+    for (const zg of dash_linspace(zl, zu, 201)) {
+        const v = dash_polyval(D, zg), v2 = v * v;
+        if (v2 !== v2) { dmax2 = NaN; break; }
+        if (v2 > dmax2) dmax2 = v2;
     }
-    if (!(isFinite(s2) && isFinite(I)) || !(dmax2 >= 2.2250738585072014e-308)
-            || !(I > 0)) return NaN;
     const C = _DASH_LPOLY_ROT_C[kernel + "|" + pe];
-    if (C === undefined) return NaN;
+    if (ycon || s2 <= 1e-24 * vy) {
+        const h = dash_lpoly_rot_float(x, y, w, pe, l, u, C);
+        out.route = "float";
+        out.h = (Number.isFinite(h) && h > 0) ? h : NaN;
+        return out;
+    }
+    if (!(Number.isFinite(s2) && Number.isFinite(I))
+            || !(dmax2 >= 2.2250738585072014e-308) || !(I > 0)) return out;
     const h = C * Math.pow(s2 * (u - l) / (W * I), 1 / (2 * pe + 3));
-    return (isFinite(h) && h > 0) ? h : NaN;
+    if (Number.isFinite(h) && h > 0) { out.h = h; out.route = "exact"; }
+    return out;
+}
+// The page's rule of thumb after a move (WP-31 F1d): dash_lpoly_rot_detail's
+// h; out (optional) takes its route and kept columns, and out.exact where
+// the global fit is exact (route "float"): there the caller keeps the
+// build's smooth and marks the layer (WP-31 C11b).
+function dash_lpoly_rot(x, y, w, degree, kernel, out) {
+    const r = dash_lpoly_rot_detail(x, y, w, degree, kernel);
+    if (out) {
+        out.route = r.route;
+        out.kept = r.kept;
+        if (r.route === "float") out.exact = true;
+    }
+    return r.h;
 }
 // ---- WP-31 F1e (S22): lpolyci, the normal quantile and [R] lpoly eq. 4's
 // standard error, on S19's local fits.
@@ -88588,8 +88809,8 @@ class ServerAppBuilder:
                     # WP-29 P0.7: lpoly's rule-of-thumb bandwidth and the
                     # local fit's kept columns; the served recompute after
                     # every filter move calls them.
-                    _lpoly_rot_constant, _stata_invsym_keep,
-                    _lpoly_rot_detail, _lpoly_rot_float,
+                    _lpoly_rot_constant,
+                    _lpoly_rot_detail,
                     _lpoly_kept_columns,
                     # WP-29 P0.9: lpolyci's analytic band (eq. 4) -- the
                     # kernel weights, the local fits on Part C's columns,

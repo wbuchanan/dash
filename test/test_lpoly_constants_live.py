@@ -69,14 +69,23 @@ class TestTheComment:
         d = pd.read_csv(_AUTO)
         x = d["weight"].to_numpy(float)
         y = d["mpg"].to_numpy(float)
-        table = _Reads(dr._LPOLY_ROT_CONSTANTS)
-        monkeypatch.setattr(dr, "_LPOLY_ROT_CONSTANTS", table)
         lo, hi = _degree_bound()
+        # Flipped (ARCH-4 option B, task 5a): the rule is the page's
+        # (dash_lpoly_rot_detail), which reads the table as spliced into
+        # the page, so a read of the Python dict is not seen.  Each row is
+        # shown read instead by h / C: the global fit does not depend on
+        # the kernel, so at one pe every kernel's h over its own row's C is
+        # the same number -- a row not read, or another row read, breaks it.
+        terms = {}
         for kernel, pe in sorted(dr._LPOLY_ROT_CONSTANTS):
             degree = pe - 1
             assert lo <= degree <= hi, (kernel, pe, "beyond degree()'s rule")
             h = dr.GlyphMapper._default_lpoly_bwidth(x, y, None, degree,
                                                      kernel)
             assert h == h and h > 0, (kernel, pe, h)
-        assert sorted(table.reads) == sorted(dr._LPOLY_ROT_CONSTANTS)
-        assert set(table.reads.values()) == {1}
+            terms.setdefault(pe, []).append(
+                h / dr._LPOLY_ROT_CONSTANTS[(kernel, pe)])
+        assert sorted(terms) == sorted({pe for _k, pe in dr._LPOLY_ROT_CONSTANTS})
+        for pe, t in terms.items():
+            assert len(t) == len(_Reads(dr._LPOLY_ROT_CONSTANTS)) // len(terms)
+            assert max(t) / min(t) - 1 <= 1e-15, (pe, t)

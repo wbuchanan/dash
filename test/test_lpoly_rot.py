@@ -23,6 +23,7 @@ raw powers up to x^6, where dash's exact rule agrees with an all-Fraction
 computation from the data to 1e-14.
 """
 import math
+from fractions import Fraction
 import importlib.util
 import itertools
 import json
@@ -124,6 +125,15 @@ def _rot(x, y, w=None, degree=0, kernel="epanechnikov"):
         return f(x, y, w, degree, kernel)
     except TypeError:
         return f(x, y, w)
+
+
+def _invsym_keep(G, order=()):
+    """invsym's kept columns of *G*: the page's dash_invsym_keep, which the
+    rule of thumb's global fit calls (the build's _stata_invsym_keep
+    until ARCH-4 option B's task 5a)."""
+    return [int(i) for i in dr._dash_js(
+        "dash_invsym_keep", [[float(v) for v in row] for row in G],
+        [int(k) for k in order], 1e-9, 1e-19)]
 
 
 def _need_s05():
@@ -288,14 +298,14 @@ class TestStataInvsym:
         # Mata, 01oct2026: diagonal(invsym(G)) :!= 0 is 01, 11, 10, 11 for
         # these four (the largest pivot is swept first, so in the unscaled
         # pair the SECOND column is kept and the first dropped).
-        f = dr._stata_invsym_keep
+        f = _invsym_keep
         assert f([[1.0, 1.0], [1.0, 1.0 + 9.9e-10]]) == [1]
         assert f([[1.0, 1.0], [1.0, 1.0 + 1e-9]]) == [0, 1]
         assert f([[1e6, 1e3], [1e3, 1.0 + 9.9e-10]]) == [0]
         assert f([[1e6, 1e3], [1e3, 1.0 + 1e-9]]) == [0, 1]
 
     def test_an_absolute_pivot_below_1e_19_is_dropped(self):
-        f = dr._stata_invsym_keep
+        f = _invsym_keep
         assert f([[1e-19]]) == [0]
         assert f([[float(np.nextafter(1e-19, 0.0))]]) == []
         assert f([[1e10, 0.0], [0.0, 5e-20]]) == [0]
@@ -303,9 +313,9 @@ class TestStataInvsym:
 
     def test_the_largest_current_pivot_is_swept_first(self):
         V = np.array([[0.0, 9.0, 10.0], [2.0, 1.0, 0.0], [2e-6, 0.0, 0.0]])
-        assert dr._stata_invsym_keep(V.T @ V) == [0, 2]
+        assert _invsym_keep(V.T @ V) == [0, 2]
         # an exact tie keeps the first column
-        assert dr._stata_invsym_keep([[1.0, 1.0], [1.0, 1.0]]) == [0]
+        assert _invsym_keep([[1.0, 1.0], [1.0, 1.0]]) == [0]
 
     def test_the_order_argument_sweeps_those_columns_first(self):
         # A two-point window off-centre (x0 not between the points'
@@ -314,12 +324,12 @@ class TestStataInvsym:
         d = np.array([-100.0, 300.0])
         X = np.vander(d, 3, increasing=True)
         G = X.T @ X
-        assert dr._stata_invsym_keep(G, order=(0,)) == [0, 2]
+        assert _invsym_keep(G, order=(0,)) == [0, 2]
         # Without the order invsym sweeps d^2 first.  On d = (-100, 100)
         # Mata's invsym(X'X) keeps {d, d^2} (diagonal pattern 011).
         d = np.array([-100.0, 100.0])
         X = np.vander(d, 3, increasing=True)
-        assert dr._stata_invsym_keep(X.T @ X) == [1, 2]
+        assert _invsym_keep(X.T @ X) == [1, 2]
 
 
 class TestRotConstants:
@@ -614,6 +624,68 @@ class TestRotDegenerate:
             h = f(x, y, None, 3, "biweight")
             assert time.perf_counter() - t0 < 1.0
             assert np.isfinite(h)
+
+
+class TestTheRuleIsThePages:
+    """ARCH-4 option B, task 5a: the rule of thumb has one definition, the
+    page's dash_lpoly_rot_detail; the build calls it in the engine
+    (_lpoly_rot_detail) and the page after a move (dash_lpoly_rot).  Its
+    global fit is solved exactly from sums made exactly, so h no longer
+    follows the BLAS numpy was built on."""
+
+    def test_numpys_sum_bit_for_bit(self):
+        rng = np.random.default_rng(11)
+        for n in (0, 1, 7, 8, 9, 127, 128, 129, 1000, 8193, 100000):
+            a = rng.normal(size=n) * 10.0 ** rng.integers(-5, 6, n)
+            assert dr._dash_js("dash_np_sum", a) == float(np.sum(a)), n
+
+    def test_exact_sums_rounded_once(self):
+        rng = np.random.default_rng(12)
+        cases = [[1.0, 2.0 ** -53], [1.0, 2.0 ** -53, 2.0 ** -106],
+                 [1.0 + 2.0 ** -52, 2.0 ** -53], [1e308, -1e308, 1e-300],
+                 [5e-324, 5e-324, -1e-323], [0.1] * 10, [-0.0, -0.0],
+                 [2.0 ** 1023, 2.0 ** 1023, -2.0 ** 1023]]
+        for _ in range(200):
+            n = int(rng.integers(1, 60))
+            cases.append(list(rng.normal(size=n)
+                              * 10.0 ** rng.integers(-300, 300, n)))
+        for c in cases:
+            want = float(sum(Fraction(v) for v in c))
+            assert dr._dash_js("dash_fsum", c) == want, c
+
+    def test_the_rows_order_does_not_move_h(self):
+        """Exact sums: any order of the rows gives the same h, bit for bit."""
+        rng = np.random.default_rng(13)
+        for deg, ker, wt in ((0, "epanechnikov", False), (3, "biweight", True),
+                             (5, "gaussian", False)):
+            x = rng.uniform(1760, 4840, 300)
+            y = 40 - x / 200 + rng.normal(0, 3, 300)
+            w = rng.uniform(0.5, 2, 300) if wt else None
+            p = rng.permutation(300)
+            a = dr._lpoly_rot_detail(x, y, w, deg, ker)
+            b = dr._lpoly_rot_detail(x[p], y[p], None if w is None else w[p],
+                                     deg, ker)
+            assert a["route"] == b["route"] == "exact"
+            assert a["h"] == b["h"] and a["kept"] == b["kept"]
+
+    def test_the_page_after_a_move_takes_the_builds_h(self):
+        """dash_lpoly_rot, the page's call after a move, is the build's h
+        bit for bit; on an exact global fit it marks the layer (out.exact,
+        WP-31 C11b) and still returns Stata's round-off h."""
+        for rid in ("auto-mpg-weight--biweight-d2-n74",
+                    "auto-mpg-weight-aw.price-epanechnikov-d0-n59",
+                    "auto-ycon-weight--epanechnikov-d0-n74"):
+            r = _row(rid)
+            x, y, w = _sample(r)
+            d = dr._lpoly_rot_detail(x, y, w, r["degree"], r["kernel"])
+            h, after = dr._dash_js_after(
+                "dash_lpoly_rot", np.asarray(x, float), np.asarray(y, float),
+                None if w is None else np.asarray(w, float), r["degree"],
+                r["kernel"], dr.DashStandIn())
+            assert h == d["h"] and after[5]["route"] == d["route"], rid
+            exact = rid.startswith("auto-ycon")
+            assert (d["route"] == "float") == exact, rid
+            assert after[5].get("exact", False) is exact, rid
 
 
 class TestMapLpolyUsesTheRule:

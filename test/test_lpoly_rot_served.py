@@ -19,8 +19,8 @@ class TestTheServedAppCarriesTheRule:
     def test_the_app_defines_the_new_helpers_and_constants(self, tmp_path):
         _doc, _w, ap = _served_doc(tmp_path, _spec([_plot()]), _auto_df())
         text = open(ap).read()
-        for s in ("def _stata_invsym_keep(", "def _lpoly_rot_constant(",
-                  "def _lpoly_rot_detail(", "def _lpoly_rot_float(",
+        for s in ("def _lpoly_rot_constant(",
+                  "def _lpoly_rot_detail(",
                   "def _lpoly_kept_columns(", "_LPOLY_ROT_GRID =",
                   "_LPOLY_ROT_CONSTANTS ="):
             assert s in text, s

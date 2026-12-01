@@ -1373,9 +1373,13 @@ _ROT_BY_ID = {r["id"]: r for r in _LPT["rows"]}
 #: round-off; the page drew y = 0 there, and since WP-31 C11b keeps the
 #: build and marks the layer (TestTheRotFlagsAnExactFit: every one is
 #: flagged; a port of the round-off could not be shown to agree across
-#: platforms, so the count stays).  The 737 others agree to 1e-6
+#: platforms, so the count stayed).  The 737 others agreed to 1e-6
 #: (1.8e-10 at most), the rows whose raw columns invsym cuts among them.
-_ROT_DIVERGENT_COUNT = 48
+#: Flipped (ARCH-4 option B, task 5a): the rule has one definition, the
+#: page's dash_lpoly_rot_detail, which the build calls and which emulates
+#: the round-off in fixed-order arithmetic, so no row diverges; the 48
+#: exact-fit rows are still flagged (TestTheRotFlagsAnExactFit).
+_ROT_DIVERGENT_COUNT = 0
 
 
 @requires_node

@@ -633,7 +633,9 @@ _SAVED_DIGEST = (
     # density and the fit grids from the page; the same proof against 73581fc1.
     # 2d373c0 -> 14c582b: kdensity's bandwidth in Stata's arithmetic
     # (dash_stata_detail, dash_g18); the same proof against dcdfcdae.
-    "14c582b10003e9765e348a2bdc8591cec43ca969f9ecdad06215a1156998c9df")
+    # 14c582b -> c445a55: lpoly's rule-of-thumb bandwidth exact on the page
+    # (dash_lpoly_rot_detail); the same proof against 3cb59af8.
+    "c445a55d9f7547fffa6cc350b5a33cb70e9643557ad1de8db77bd97823c19289")
 
 
 # ===========================================================================
