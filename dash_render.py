@@ -34826,35 +34826,11 @@ def _stata_percentile(sorted_arr: "np.ndarray", p: float) -> float:
 
 def _stata_weighted_percentile(sorted_arr: "np.ndarray",
                                sorted_w: "np.ndarray", p: float) -> float:
-    """Stata's weighted percentile ([R] summarize, Methods and formulas).
-
-    With ``W_j`` the running sum of the weights of the sorted values and
-    ``P = p/100 * W``: the first j with ``W_j >= P`` gives ``x_(j)``, or the
-    mean of ``x_(j)`` and ``x_(j+1)`` when ``W_j == P`` exactly.  With unit
-    weights this is :func:`_stata_percentile`.
-    """
-    n = len(sorted_arr)
-    if n == 0:
-        return float("nan")
-    cum = np.cumsum(np.asarray(sorted_w, dtype=float))
-    total = float(cum[-1])
-    if total <= 0:
-        return float("nan")
-    P = total * p / 100.0
-    # The tie test needs the same tolerance on BOTH sides: a running sum
-    # that should equal P can land a hair below it in binary (weights .15
-    # and .7 sum to just under .85), and a search for the first W_j >= P
-    # then skips the tie.  That put p25 at 3.0 where Stata's is 2.5 and
-    # moved kdensity's bandwidth 9% (the WP-18 review); the page's
-    # dash_wpctl already had this rule, so the curve also jumped on the
-    # first filter move.
-    tol = 1e-12 * max(total, 1.0)
-    j = int(np.searchsorted(cum, P - tol, side="left"))
-    if j >= n:
-        return float(sorted_arr[-1])
-    if abs(float(cum[j]) - P) <= tol and j + 1 < n:
-        return float((sorted_arr[j] + sorted_arr[j + 1]) / 2.0)
-    return float(sorted_arr[j])
+    """Stata's weighted percentile ([R] summarize, Methods and formulas):
+    the page's ``dash_wpctl``.  With unit weights this is
+    :func:`_stata_percentile`."""
+    return float(_dash_js("dash_wpctl", np.asarray(sorted_arr, dtype=float),
+                          np.asarray(sorted_w, dtype=float), float(p)))
 
 
 def _stata_kde_bandwidth(arr: "np.ndarray", w: "np.ndarray | None" = None,
@@ -35063,49 +35039,23 @@ def _dash_rescale_wsizes(source) -> None:
 
 
 def _dash_weighted_sizes(w, base, max_mult=10.0) -> "np.ndarray":
-    """The marker sizes twoway draws for weights *w* (WP-31 C9).
-
-    yxview.class ``_draw_weighted_points``, measured from twoway's SVG
-    (test/fixtures/weighted_markers_truth.json): marker i is drawn at
-    ``scale * sqrt(w_i)`` times the marker's own size *base* (msize()
-    included), where ``scale = 1.5 / sqrt(w_min)``, cut to ``max_mult /
-    sqrt(w_max)`` when ``scale * sqrt(w_max)`` would pass *max_mult* (the
-    scheme's ``max_wted_symsize``, 10).  A weight at or below zero anywhere
-    leaves ``1.5 / sqrt(w_min)`` missing in Stata, so the cut's scale is the
-    one used.  A missing weight's marker is drawn at size 0, a negative
-    one's is not drawn (NaN, which BokehJS skips); with no weight above
-    zero twoway draws nothing (it stops, r(198)) and every entry is NaN.
-
-    Returns:
-        A float array as long as *w*.
-    """
-    w = np.asarray(w, dtype=float).reshape(-1)
-    out = np.full(len(w), np.nan)
-    fin = w[np.isfinite(w)]
-    if fin.size == 0 or not fin.max() > 0:
-        return out
-    wmin, wmax = float(fin.min()), float(fin.max())
-    scale = 1.5 / math.sqrt(wmin) if wmin > 0 else math.inf
-    if scale * math.sqrt(wmax) > max_mult:
-        scale = max_mult / math.sqrt(wmax)
-    with np.errstate(invalid="ignore"):
-        ok = np.isfinite(w) & (w >= 0)
-    out[ok] = float(base) * scale * np.sqrt(w[ok])
-    out[~np.isfinite(w)] = 0.0
-    return out
+    """The marker sizes twoway draws for weights *w* (WP-31 C9): the page's
+    ``dash_weighted_sizes`` (yxview.class ``_draw_weighted_points``, from
+    twoway's SVG, test/fixtures/weighted_markers_truth.json).  A float
+    array as long as *w*."""
+    return np.asarray(_dash_js(
+        "dash_weighted_sizes", np.asarray(w, dtype=float).reshape(-1),
+        float(base), float(max_mult), arrays="numpy"), dtype=float)
 
 
 def _dash_weight_norm(w: "np.ndarray | None", wtype: "str | None",
                       n: int) -> "np.ndarray":
-    """Weights as ``regress`` uses them: aweights and pweights scaled to sum
-    to the observation count, fweights raw (so their sum is N).  Unit
-    weights when there are none."""
-    if w is None:
-        return np.ones(n, dtype=float)
-    ww = np.asarray(w, dtype=float)
-    if wtype == "fw":
-        return ww
-    return ww * (len(ww) / float(ww.sum()))
+    """Weights as ``regress`` uses them (aweights and pweights scaled to sum
+    to the observation count, fweights raw, unit weights when there are
+    none): the page's ``dash_weight_norm``.  A float array."""
+    return np.asarray(_dash_js(
+        "dash_weight_norm", None if w is None else np.asarray(w, dtype=float),
+        wtype, int(n), arrays="numpy"), dtype=float)
 
 
 def _dash_lpoly_weights(w: "np.ndarray | None", wtype: "str | None"
@@ -49287,97 +49237,18 @@ _DASH_BY_GMETRIC = (3.0, 0.3, 1.0)
 
 
 def _dash_natscale_ticks(lo, hi, n):
-    """The ticks twoway draws for ``#n`` over data running *lo* to *hi*.
-
-    BUGS.md "ylabel(#N) and xlabel(#N) ticks fall where Bokeh puts them,
-    not where twoway does": dash handed #N to Bokeh as desired_num_ticks,
-    and ``ylabel(#5)`` on auto's mpg drew 15(5)40 where twoway draws
-    10(10)40.  twoway's rule is tickset_g.class's ``set_ticks``: the
-    builtin ``natscale`` over the axis's data minimum and maximum (the
-    graph's own record equals ``_natscale min max N`` in all 264 axes
-    measured), ticks from its minimum in steps of 1, 2 or 5 times a power
-    of ten; ``#1`` is the minimum and the maximum; a range of one value
-    gets that value less and plus one.  natscale is compiled and
-    undocumented, so this is a model of it fitted to Stata's own answers
-    (test/fixtures/natscale_truth.json): of all the candidate steps and
-    end ticks, the one of least cost under the ``_DASH_NATSCALE_*`` terms.
-    It agrees with 261 of the 264 drawn axes and 98.3% of 2,878 random
-    ranges; where it differs, it is one tick more or fewer at an end.
-    Where natscale's 32-bit step count overflows (data far from zero on a
-    narrow range: 1e9 to 1e9+1) twoway draws the data's ends less and
-    plus one, as here (72 of 72 measured cases).
-
-    Returns a list of at most ``_MAX_AXIS_TICKS + 1`` floats, or None for
-    a non-finite range or count.  Pure arithmetic: nothing here reads text.
-    """
+    """The ticks twoway draws for ``#n`` over data running *lo* to *hi*:
+    the page's ``dash_natscale``, a model of Stata's compiled ``natscale``
+    fitted to Stata's own answers (test/fixtures/natscale_truth.json; 261
+    of the 264 drawn axes, 98.3% of 2,878 random ranges; BUGS.md "ylabel(#N)
+    and xlabel(#N) ticks fall where Bokeh puts them").  The range and count
+    are read as Python reads them.  A list of at most ``_MAX_AXIS_TICKS +
+    1`` floats, or None for a non-finite range or count."""
     try:
         lo, hi, n = float(lo), float(hi), int(n)
     except (TypeError, ValueError, OverflowError):
         return None
-    if not (math.isfinite(lo) and math.isfinite(hi)):
-        return None
-    n = max(1, min(n, _MAX_AXIS_TICKS))
-    if hi < lo:
-        lo, hi = hi, lo
-    if hi == lo:
-        return [lo - 1.0, lo + 1.0]
-    if n == 1:
-        return [lo, hi]
-    rng = hi - lo
-    if not math.isfinite(rng) or rng <= 0:
-        return [lo, hi]
-    tol = 1e-9
-    best = None
-    z_lo = math.floor(math.log10(rng / (n + 2))) - 1
-    z_hi = math.ceil(math.log10(rng)) + 1
-    for z in range(z_lo, z_hi + 1):
-        try:
-            # WP-44 DG-13: a span near the largest double asks for a power
-            # of ten past it; that candidate is skipped, never raised.
-            p10 = 10.0 ** z
-        except OverflowError:
-            continue
-        for m in (1, 2, 5):
-            d = m * p10
-            if not math.isfinite(d) or d <= 0:
-                continue
-            fl, fh = lo / d, hi / d
-            if not (math.isfinite(fl) and math.isfinite(fh)):
-                continue
-            for j0 in sorted({math.floor(fl + tol), math.ceil(fl - tol)}):
-                for j1 in sorted({math.floor(fh + tol), math.ceil(fh - tol)}):
-                    k = j1 - j0 + 1
-                    if k < 2 or k > n + 1:
-                        continue
-                    t0, t1 = j0 * d, j1 * d
-                    ulo, uhi = max(0.0, t0 - lo), max(0.0, hi - t1)
-                    if max(ulo, uhi) >= _DASH_NATSCALE_SIDE * d:
-                        continue
-                    if k == 2 and ulo + uhi > tol * rng:
-                        continue
-                    wide = max(0.0, lo - t0) + max(0.0, t1 - hi)
-                    cost = ((_DASH_NATSCALE_UNCOVERED * (ulo + uhi) + wide)
-                            / rng + _DASH_NATSCALE_DENSITY * abs(k - n) / n)
-                    if best is None or cost < best[0] - 1e-12:
-                        best = (cost, j0, j1, m, z)
-    if best is None:
-        return [lo, hi]
-    _, j0, j1, m, z = best
-    # natscale counts in 32-bit steps: past 2^31 steps of the power of ten
-    # below its step from zero it overflows ("natscale fooled",
-    # tickset_g.class), and twoway draws the data's ends less and plus
-    # one -- `ylabel(#3)' over 1e9 and 1e9+1 is 999999999 and 1000000002
-    # (72 cases measured 24sep2026, test/fixtures/natscale_axes_truth.json).
-    _p = 10.0 ** z
-    if _p > 0 and max(abs(lo), abs(hi)) >= _DASH_NATSCALE_INT_LIMIT * _p:
-        return [lo - 1.0, hi + 1.0]
-    scale = 10.0 ** z if z >= 0 else None
-    out = []
-    for j in range(j0, j1 + 1):
-        # j*m/10**-z, not j*m*0.1**-z: 3*0.1 is 0.30000000000000004.
-        v = j * m * scale if scale is not None else j * m / 10.0 ** (-z)
-        out.append(float("%.15g" % v))
-    return out
+    return _dash_js_memo("dash_natscale", lo, hi, n)
 
 
 def _dash_count_ticker(count):
@@ -64541,41 +64412,18 @@ def _dash_brush_mode(build_options):
 
 def _dash_bin_members(edges, xs, row_ids):
     """The row ids each histogram bar counts (WP-31 H2l), by the rule
-    ``GlyphMapper._histogram_counts`` counts them -- twoway__histogram_
-    gen.ado:200-203: bar ``floor((x - edges[0]) / h)``, an index below 0
-    folded into bar 0 and one at or past the last edge into the last bar
-    -- so a selection on bar j reaches exactly the rows its height counts.
-    A missing *x* is in no bar.
-
-    Args:
-        edges:   The grid's ``nb + 1`` equally spaced edges (Stata units).
-        xs:      Each row's value, aligned with *row_ids*.
-        row_ids: Each row's ``__dash_row__``.
-
-    Returns:
-        ``nb`` lists of ids, in row order.
-    """
-    e = np.asarray(edges, dtype=float)
-    nb = int(len(e) - 1)
-    if nb < 1:
-        return []
-    out = [[] for _ in range(nb)]
-    start = float(e[0])
-    h = (float(e[-1]) - start) / nb
-    x = np.asarray(xs, dtype=float)
-    ok = np.isfinite(x)
-    if not h > 0:
-        idx = np.zeros(len(x), dtype=np.int64)
-    else:
-        with np.errstate(invalid="ignore"):
-            idx = np.floor((np.where(ok, x, start) - start) / h)
-        idx = np.clip(idx, 0, nb - 1).astype(np.int64)
-    for i, (keep, b) in enumerate(zip(ok, idx)):
-        if keep:
-            v = row_ids[i]
-            out[int(b)].append(int(v) if isinstance(v, (int, np.integer))
-                               else v)
-    return out
+    ``GlyphMapper._histogram_counts`` counts them (twoway__histogram_
+    gen.ado:200-203: bar ``floor((x - edges[0]) / h)``, below 0 folded
+    into bar 0, at or past the last edge into the last bar; a missing *x*
+    in no bar): the page's ``dash_bin_members``.  ``nb`` lists of ids, in
+    row order; a whole-number id comes back an int, as the rows hold it."""
+    ids = list(row_ids)
+    whole = [isinstance(v, (int, np.integer)) for v in ids]
+    out = _dash_js("dash_bin_members", np.asarray(edges, dtype=float),
+                   np.asarray(xs, dtype=float),
+                   np.arange(len(ids), dtype=float))
+    return [[int(ids[int(i)]) if whole[int(i)] else ids[int(i)] for i in b]
+            for b in out]
 
 
 def _dash_excluded(key, excluded, owner_of):

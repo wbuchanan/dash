@@ -165,7 +165,7 @@ PAIRS = {
     "dash_bar_span": {"py": "_dash_bar_span", "how": "hand", "kind": "models",
         "tests": ["test_csp_browser.py", "test_noted_options_drawn.py"]},
     "dash_bcal_td": {"py": None, "route": "engine", "how": "same"},
-    "dash_bin_members": {"py": "_dash_bin_members", "how": "same"},
+    "dash_bin_members": {"py": "_dash_bin_members", "route": "engine", "how": "same"},
     "dash_civil_from_days": {"py": None, "route": "engine", "how": "hand", "kind": "vectors",
         "tests": ["test_export_composite.py"]},
     "dash_contour_cuts": {"py": "_dash_contour_cuts", "how": "hand", "kind": "vectors",
@@ -304,7 +304,7 @@ PAIRS = {
         "keeps": "the Python reads the rule's numbers and the count with int() and float(), as Stata's values may be text"},
     "dash_minor_rule": {"py": "_dash_minor_rule", "how": "same",
         "over": "counts.minor"},
-    "dash_natscale": {"py": "_dash_natscale_ticks", "how": "same"},
+    "dash_natscale": {"py": "_dash_natscale_ticks", "route": "engine", "how": "same"},
     "dash_natural_cubic_spline": {"py": "_natural_cubic_spline", "how": "same"},
     "dash_pctl": {"py": "_stata_percentile", "how": "same",
         "over": "counts.percentile"},
@@ -406,11 +406,11 @@ PAIRS = {
     "dash_ts_unit_to_ms": {"py": "_stata_dates_to_datetime", "how": "hand", "kind": "vectors",
         "tests": ["test_data_join_edges.py", "test_natscale_js.py"]},
     "dash_unix_ms_to_unit": {"py": "_dash_unix_ms_to_unit", "route": "engine", "how": "same"},
-    "dash_weight_norm": {"py": "_dash_weight_norm", "how": "same"},
-    "dash_weighted_sizes": {"py": "_dash_weighted_sizes", "how": "same"},
+    "dash_weight_norm": {"py": "_dash_weight_norm", "route": "engine", "how": "same"},
+    "dash_weighted_sizes": {"py": "_dash_weighted_sizes", "route": "engine", "how": "same"},
     "dash_wls": {"py": "_dash_wls", "how": "hand", "kind": "vectors",
         "tests": ["test_arch_record.py", "test_js_fit_refit.py"]},
-    "dash_wpctl": {"py": "_stata_weighted_percentile", "how": "same"},
+    "dash_wpctl": {"py": "_stata_weighted_percentile", "route": "engine", "how": "same"},
 }
 
 NOT_TWINS = {}
