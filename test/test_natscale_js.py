@@ -36,6 +36,15 @@ def _js(body, data):
     return js_runner.run_js(src)
 
 
+def _engine(fn, cases):
+    """The page's *fn* over the argument lists *cases* in the build's
+    engine (dash_render's), in one call: what the build gets for each."""
+    ctx = dr._dash_js_engine()["ctx"]
+    return json.loads(ctx.eval(
+        "(function () { const f = LIB.%s; return JSON.stringify(%s.map("
+        "(c) => f(...c))); })()" % (fn, json.dumps(cases))))
+
+
 def _mismatches(cases, got, want_fn):
     bad = []
     for c, g in zip(cases, got):
@@ -218,18 +227,18 @@ class TestJsTsnatscaleEqualsPython:
                  ("tsnatscale", "tsnatscale_sweeps", "date_graph")
                  for r in t[part]]
         assert len(cases) == 12000 + 15711 + 280
-        bad = _mismatches(cases, _ts_js(cases),
-                          lambda lo, hi, n, u:
-                          dr._dash_js("dash_tsnatscale", lo, hi, n, u))
+        bad = [(c, g, w) for c, g, w in zip(
+            cases, _ts_js(cases), _engine("dash_tsnatscale", cases))
+            if g != w]
         assert not bad, (len(bad), bad[:5])
 
     def test_random_ranges(self):
         rnd = random.Random(4401)
         cases = [c for u in ("d", "w", "m", "q", "h", "y")
                  for c in _ts_ranges(rnd, u, 2000)]
-        bad = _mismatches(cases, _ts_js(cases),
-                          lambda lo, hi, n, u:
-                          dr._dash_js("dash_tsnatscale", lo, hi, n, u))
+        bad = [(c, g, w) for c, g, w in zip(
+            cases, _ts_js(cases), _engine("dash_tsnatscale", cases))
+            if g != w]
         assert not bad, (len(bad), bad[:5])
 
     def test_the_calendar(self):
@@ -248,9 +257,13 @@ class TestJsTsnatscaleEqualsPython:
         to_unit = _js("for (const c of DATA) out.push(dash_ms_to_ts_unit("
                       "c[0], c[1]));", [(m, u) for m in stamps[::3]
                                          for u in units])
-        bad = [(c, g) for c, g in zip(((m, u) for m in stamps[::3]
-                                       for u in units), to_unit)
-               if dr._dash_unix_ms_to_unit(*c) != g]
+        pairs = [[m, u] for m in stamps[::3] for u in units]
+        bad = [(c, g) for c, g, w in zip(
+            pairs, to_unit, _engine("dash_unix_ms_to_unit", pairs))
+            if w != g]
+        # and the build's name, which reads the same function
+        assert all(dr._dash_unix_ms_to_unit(*c) == g
+                   for c, g in list(zip(pairs, to_unit))[::97])
         kinds = ("td", "tw", "tm", "tq", "th", "ty")
         vals = {k: [rnd.uniform(*dr._DASH_TS_LIMITS[u]) for _ in range(2000)]
                 + list(dr._DASH_TS_LIMITS[u])
