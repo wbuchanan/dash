@@ -428,6 +428,36 @@ class TestTheMemo:
         assert len(dr._DASH_JS["memo"]) == 1
 
 
+class TestTheEngineIsShared:
+    """The served app computes a move on a worker thread while its loop
+    may build a session: the engine starts once and its calls are made
+    one at a time (_DASH_JS_LOCK)."""
+
+    def test_two_threads_share_one_engine(self):
+        import threading
+        dr._dash_js_close()
+        made, errors = [], []
+
+        def work(k):
+            try:
+                st = dr._dash_js_engine()
+                made.append(id(st["ctx"]))
+                for i in range(200):
+                    got = dr._dash_js("dash_fmt_text", float(k * 1000 + i),
+                                      "%9.0g")
+                    if got != str(k * 1000 + i):
+                        errors.append((k, i, got))
+            except Exception as e:  # noqa: BLE001
+                errors.append(repr(e))
+
+        threads = [threading.Thread(target=work, args=(k,)) for k in (1, 2)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        assert errors == [] and len(set(made)) == 1
+
+
 class TestTheEngineInAProcess:
 
     def test_one_engine_a_process(self):

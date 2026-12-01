@@ -44,6 +44,12 @@ The audit of every name the worker reaches (``_WORKER_AUDIT``; verdicts):
 | ``_fmt_cache`` | GIL-atomic get/set of equal transforms |
 | ``_DASH_STATE.memo`` | every get and put under ``memo_lock`` (S46) |
 | ``warnings`` | ``_DashWarnings``: dash's catch_warnings blocks serialised |
+| ``_DASH_JS`` (ARCH-4 option B: the engine that runs the page's own
+  rules, its context and memo) | its start, every call and its close
+  under ``_DASH_JS_LOCK``, one thread at a time; the memo's get and put
+  GIL-atomic, of equal results |
+| ``_DASH_JS_LOCK`` | the engine's lock |
+| ``DASH_JS_IDENTITY`` | a marker object, never written |
 | ``_STORAGE_TYPES``, ``_format_kpi``, ``_dash_kpi_card``, live sources,
   ``curdoc`` | never: the apply step, on the loop |
 """
@@ -106,6 +112,9 @@ _WORKER_AUDIT = {
     # WP-47 basic:PT-4: a redrawn bar layer's outline reads the edge names
     # of each rectangle glyph -- a module constant, read and never written.
     "_DASH_STROKE_RECT_SPECS",
+    # ARCH-4 option B: the engine that runs the page's own rules, its lock
+    # and the identity marker the codec sends.
+    "_DASH_JS", "_DASH_JS_LOCK", "DASH_JS_IDENTITY",
 }
 
 

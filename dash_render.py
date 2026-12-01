@@ -78,6 +78,7 @@ import secrets
 import shutil
 import stat
 import tempfile
+import threading
 import time
 import warnings
 from decimal import Decimal
@@ -619,6 +620,10 @@ class DashJsError(ValueError):
 #: The process's engine: its context, the context's eval, the exception
 #: class a script error raises, and the memo of small calls.
 _DASH_JS = {"ctx": None, "call": None, "pid": None, "exc": None, "memo": {}}
+#: Serialises the engine's start and every call into it: the served app
+#: computes a move on a worker thread while its loop may build a session,
+#: and one engine context is entered by one thread at a time.
+_DASH_JS_LOCK = threading.RLock()
 #: Calls _dash_js_memo remembers before it starts afresh.
 _DASH_JS_MEMO_MAX = 4096
 
@@ -663,6 +668,16 @@ def _dash_js_engine():
             raise RuntimeError("dash: the JavaScript engine does not survive "
                                "a fork; start a new Python process")
         return st
+    with _DASH_JS_LOCK:
+        if st["ctx"] is not None:
+            return _dash_js_engine()
+        return _dash_js_start(st, atexit)
+
+
+def _dash_js_start(st, atexit):
+    """Start the engine into *st* (:data:`_DASH_JS`), under the engine's
+    lock: mini-racer, the page's library, the glue, and the handler that
+    closes it at exit (:func:`_dash_js_engine`)."""
     try:
         # mini-racer's ctypes structures raise a DeprecationWarning under
         # Python 3.14 when the package is first imported: not dash's, and
@@ -688,11 +703,12 @@ def _dash_js_close():
     """Close the process's engine (at exit, and in tests); the next call
     makes a new one."""
     st = _DASH_JS
-    ctx = st["ctx"]
-    st.update(ctx=None, call=None, pid=None, exc=None)
-    st["memo"].clear()
-    if ctx is not None:
-        ctx.close()
+    with _DASH_JS_LOCK:
+        ctx = st["ctx"]
+        st.update(ctx=None, call=None, pid=None, exc=None)
+        st["memo"].clear()
+        if ctx is not None:
+            ctx.close()
 
 
 def _dash_js_number_text(f):
@@ -856,11 +872,13 @@ def _dash_js_run(entry, name, args, rows=None, refs=None):
     # column of 7.5 million doubles crossed in 0.94 s, now in less).
     text = json.dumps([_dash_js_enc(a, refs) for a in args],
                       separators=(",", ":"), allow_nan=False)
+    line = "%s(%s,%s%s)" % (
+        entry, json.dumps(name), text,
+        "" if rows is None else "," + json.dumps(
+            rows, separators=(",", ":"), allow_nan=False))
     try:
-        out = st["call"]("%s(%s,%s%s)" % (
-            entry, json.dumps(name), text,
-            "" if rows is None else "," + json.dumps(
-                rows, separators=(",", ":"), allow_nan=False)))
+        with _DASH_JS_LOCK:
+            out = st["call"](line)
     except st["exc"] as e:
         msg = " ".join(str(e).split())[:500]
         raise DashJsError("dash: the page's %s failed in the engine: %s"
@@ -87570,6 +87588,7 @@ class ServerAppBuilder:
         # for the copied functions that call the page's rules.  The app
         # imports nothing from the package, so the library's text is
         # written in, compressed.
+        out += ["_DASH_JS_LOCK = __import__('threading').RLock()"]
         out += ["_DASH_JS = %r" % ({k: ({} if k == "memo" else None)
                                     for k in _DASH_JS},),
                 "_DASH_JS_MEMO_MAX = %d" % _DASH_JS_MEMO_MAX,
@@ -87586,7 +87605,8 @@ class ServerAppBuilder:
         out += _dash_copied_lines(_DashJsRefs) + ["", ""]
         out += ["DASH_JS_IDENTITY = object()",
                 "_DASH_STANDIN_PROPS = %r" % (_DASH_STANDIN_PROPS,), "", ""]
-        for _fn in (_dash_js_library_unz, _dash_js_engine, _dash_js_close,
+        for _fn in (_dash_js_library_unz, _dash_js_engine, _dash_js_start,
+                    _dash_js_close,
                     _dash_js_number_text, _dash_js_key, _dash_js_enc,
                     _dash_js_dec, _dash_js_run, _dash_js, _dash_js_map,
                     _dash_js_after, _dash_standin_of, _dash_standin_same,
