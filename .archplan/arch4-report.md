@@ -211,6 +211,43 @@ The Python copy of the Stata format writer is gone: `_dash_fmt`, `_dash_fmt_text
 
 Proof: each converted function against the old Python on the real calls of the 1,002 record entries, types held (an int is not a float): identical.  The page digests that hold script text changed by the dropped generated-block markers alone (the old script constants spliced in give the old digests).  The record (L2, callback code masked) is identical under both Bokeh versions; the function vectors (L3) replay unchanged.
 
+### Counting, ticks, dates, grids, fits (task 2, continued; to 01dec2026)
+
+| Commit | What calls the page's own functions now |
+|---|---|
+| `b7c6e0a9` | twelve fit helpers: lowess, the fp prepare and design, the qfit design, the natural spline, invsym's kept columns, lpoly's kept columns and weights, invnormal, line breaks, fill vertices, contour points |
+| `e94e611d` | the axis tick rule (`dash_axis_ticks`, `dash_count_ticks`), with Stata's own ticks answered during the build through a hook the page never runs |
+| `eb202727`, `6ee606cd` | a date column's Stata units, period numbers and %tC; date positions and the data loader's period starts |
+| `a43071f5` | the fit grids (`_fit_grid`, `_fp_grid`, the weighted fp plot grid) |
+| `a2861633` | least squares, the band's standard error and the fp search (`_dash_wls`, `_dash_fitci_se`, `GlyphMapper._fp_fit`); `_fp_screen` and `_fp_prepare` deleted |
+| `af3817ce` | the cross medians of mband and mspline |
+
+Proof, each time: old against new on the record's real calls and on generated edge cases, types held; the output record under both Bokeh versions (callback text masked), every change measured against BR-B2 (`BASELINE-CHANGES.md` rows 4 to 6: at most 5.3e-14).
+
+### Bugs the comparison found (fixed in commits of their own)
+
+| BUGS.md entry | Copy at fault | Commit |
+|---|---|---|
+| The page's dash_cvar_to_ms placed a %td or %tc value outside Stata's dates on the axis | page | `0a3a7961` |
+| The page's least squares kept every column of a nearly collinear design and solved the normal equations, off Stata's df and band (and its fp search ranked pairs by a full-rank rss) | page | `5cdb7e4e` |
+| The lowess cost test timed the page's library starting when it ran first in its process | test | `3ba0d813` |
+| The Python's bar half-ends cut a period bar's half at Stata's first and last periods | Python | `7d722d26` |
+| A weighted KPI's skewness and kurtosis over one row read 1 or -1 | Python | `4844095a` |
+
+Also fixed in the engine itself: its library left out the tables the page parses from JSON (lpoly's kernel supports and rule-of-thumb constants), `b9367ad6`.
+
+### Waiting on a ruling: numbers past BR-B2 on badly conditioned data
+
+Three families give numbers that differ from the old Python by more than BR-B2's 1e-9 where the problem is badly conditioned.  Both answers are equally accurate there: the difference is the order the page's arithmetic is done in (JavaScript loops, QR, a Jacobi SVD) against numpy's (LAPACK, pairwise sums).
+
+| Family | Largest change | Where |
+|---|---|---|
+| The contour surface (`_dash_tps_fit`) | 3.3e-8 of the scale in first draws, 2.9e-7 in the served state after a move | record entries with contour |
+| lpoly's local fit | 2.2e-9 of the fit's range | one record entry: gaussian, degree 3, 10 rows, aweights |
+| KPI skewness | 2.6e-7 of the value | generated data whose mean is a million times its spread; no recorded page |
+
+The lpoly band's larger relative differences (up to 0.8) are round-off against round-off: in those windows both copies' standard error is itself rounding noise (largest 7.7e-15 and 4.1e-6).  On the band's real values the copies agree to 7.7e-14.
+
 ## For the speed task (TR-B5)
 
 - The engine starts once per process, at the first rule a build runs: about 0.23 s, of which 0.19 s builds the library's text from the page's script blocks (measured 01dec2026; the cold first lowess call on 6,000 rows took 0.326 s, the rule itself 0.09 s).  In a Stata session the first `dash` command that draws a computed layer pays it.  The served app already carries the text built once (`_DASH_JS_LIBRARY_Z`); the package could do the same.
@@ -230,9 +267,9 @@ Nothing below is removed before the maintainer approves the list (PLAN.md sectio
 
 | Measure | At the trial | Now |
 |---|---|---|
-| Pairs still written twice by hand (registry) | 136 (137 with the tick rule's pair, registered later) | 98 |
+| Pairs still written twice by hand (registry) | 136 (137 with the tick rule's pair, registered later) | 43 |
 | Pairs of a generated function and its definition | 0 | 56 |
-| Script functions with recorded vectors | 170 of 239 | 200 of 268 |
+| Script functions with recorded vectors | 170 of 239 | 202 of 270 |
 
 ## Tests touched, and why
 
