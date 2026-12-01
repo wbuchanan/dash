@@ -2368,10 +2368,138 @@ def _dash_stata_number_of(ms, kind):
 #: The tag of dash's one date-units transform per kind (WP-30 P1.23a).
 _DASH_DATE_UNITS_TAG = "dash_date_units:"
 
+#: The page's civil calendar (ARCH-4 task 5a: one definition): days since
+#: 1970-01-01 of a proleptic-Gregorian y-m-d and back, by integer era
+#: arithmetic that holds every integer year (no Date object), the first
+#: of the next month, epoch ms in a Stata date unit with the fraction of
+#: the period elapsed (None outside Stata's dates), the Stata period a
+#: day falls in and the first day of a period; with the floor division
+#: and modulus they and their callers read (dash_r_fdiv, dash_r_pmod).
+#: Every script that reads a date holds this one text: the date units
+#: (_DASH_DATE_UNITS_JS, shipped alone in every date column's transform,
+#: and first in _DASH_AXIS_FINISH_JS, whose date ticks and period starts
+#: read it) and the date writers (_DASH_FMT_JS, shipped alone in every
+#: formatter).  _FILTER_JS, which holds both, declares it twice, the same
+#: text, once outside its try block and once inside.
+#: _dash_unix_ms_to_unit calls dash_ms_to_ts_unit.
+_DASH_CIVIL_JS = r"""function dash_r_fdiv(a, b) { return Math.floor(a / b); }
+function dash_r_pmod(a, b) { return a - b * Math.floor(a / b); }
+function dash_r_days_from_civil(y, m, d) {
+let yy, mp, era, yoe, doy, doe;
+yy = y;
+mp = m - 3;
+if (m <= 2) {
+yy = y - 1;
+mp = m + 9;
+}
+era = dash_r_fdiv(yy, 400);
+yoe = yy - era * 400;
+doy = dash_r_fdiv(153 * mp + 2, 5) + d - 1;
+doe = yoe * 365 + dash_r_fdiv(yoe, 4) - dash_r_fdiv(yoe, 100) + doy;
+return era * 146097 + doe - 719468;
+}
+function dash_r_civil_from_days(days) {
+let z, era, doe, yoe, doy, mp, d, m, y;
+z = days + 719468;
+era = dash_r_fdiv(z, 146097);
+doe = z - era * 146097;
+yoe = dash_r_fdiv(doe - dash_r_fdiv(doe, 1460) + dash_r_fdiv(doe, 36524) - dash_r_fdiv(doe, 146096), 365);
+doy = doe - (365 * yoe + dash_r_fdiv(yoe, 4) - dash_r_fdiv(yoe, 100));
+mp = dash_r_fdiv(5 * doy + 2, 153);
+d = doy - dash_r_fdiv(153 * mp + 2, 5) + 1;
+m = mp - 9;
+if (mp < 10) {
+m = mp + 3;
+}
+y = yoe + era * 400;
+if (m <= 2) {
+y += 1;
+}
+return [y, m, d];
+}
+function dash_r_ts_next_month(y, m) {
+if (m === 12) {
+return dash_r_days_from_civil(y + 1, 1, 1);
+}
+return dash_r_days_from_civil(y, m + 1, 1);
+}
+// Epoch ms in a Stata date unit ("d", "w", "m", "q", "h" or "y"), with
+// the fraction of the current period elapsed; null outside Stata's dates
+// (01jan0100 to 31dec9999), for a value that is not a number, and for an
+// unknown unit.  _dash_unix_ms_to_unit calls it; dash_stata_value_of and
+// the date ticks (dash_ts_axis_ticks) too.
+function dash_ms_to_ts_unit(ms, unit) {
+    if (ms === null || ms === undefined || typeof ms === "boolean") return null;
+    ms = Number(ms);
+    const E = @@DASH_TS_EPOCH@@;
+    if (!(isFinite(ms) && @@DASH_TS_MSMIN@@ + E <= ms && ms <= @@DASH_TS_MSMAX@@ + E)) return null;
+    if (unit === "d") return (ms - E) / 86400000.0;
+    const day = Math.floor(ms / 86400000.0);
+    const frac_day = ms / 86400000.0 - day;
+    const c = dash_r_civil_from_days(day);
+    const y = c[0], mon = c[1] - 1;
+    const first = dash_r_days_from_civil(y, c[1], 1);
+    const nxt = dash_r_ts_next_month(y, c[1]);
+    const in_month = (day - first + frac_day) / (nxt - first);
+    if (unit === "w") {
+        const jan1 = dash_r_days_from_civil(y, 1, 1);
+        return (y - 1960) * 52 + Math.min(51.999, (day - jan1 + frac_day) / 7.0);
+    }
+    const months = (y - 1960) * 12 + mon + in_month;
+    const per = {m: 1, q: 3, h: 6, y: 12}[unit];
+    if (per === undefined) return null;
+    if (unit === "y") return 1960 + months / 12.0;
+    return months / per;
+}
+// The Stata period of a period kind (%tw-%ty) that day z (days since
+// 1970-01-01) falls in: its year for %ty, else the number of its month,
+// quarter, half or week since 1960's first (week 52 of a year holds its
+// last 8 or 9 days); null for any other kind.  Whole days only, by the
+// civil calendar above.  The periods of dash_date_units (the build's
+// _dash_date_units) and dash_stata_number_of (_dash_stata_number_of), and
+// the date ticks' week of a day (dash_r_ts_day_week, dash_r_ts_month_week).
+function dash_period_of_day(z, kind) {
+    const c = dash_r_civil_from_days(z);
+    const y = c[0], m = c[1];
+    if (kind === "ty") return y;
+    if (kind === "tm") return (y - 1960) * 12 + m - 1;
+    if (kind === "tq") return (y - 1960) * 4 + Math.floor((m - 1) / 3);
+    if (kind === "th") return (y - 1960) * 2 + Math.floor((m - 1) / 6);
+    if (kind === "tw") {
+        return (y - 1960) * 52
+            + Math.min(51, Math.floor((z - dash_r_days_from_civil(y, 1, 1)) / 7));
+    }
+    return null;
+}
+// Days since 1970-01-01 of the start of whole period p of a period kind
+// (%tw-%ty: Jan 1 + 7k of its year, the first of its month, quarter or
+// half, Jan 1), by civil-calendar arithmetic (dash_r_days_from_civil)
+// that holds every integer year; NaN for any other kind.  The page's one
+// rule for a period's start (ARCH-4 task 5a): the period starts of
+// dash_axis_period_start, dash_literal_to_ms, dash_axis_value_of, the
+// date ticks' (dash_ts_unit_to_ms, dash_r_ts_month_day).
+function dash_period_start_days(p, kind) {
+    if (kind === "ty") return dash_r_days_from_civil(p, 1, 1);
+    const per = kind === "tm" ? 12 : kind === "tq" ? 4 : kind === "th" ? 2
+        : kind === "tw" ? 52 : 0;
+    if (!per) return NaN;
+    const y = 1960 + Math.floor(p / per), k = p - (y - 1960) * per;
+    if (kind === "tw") return dash_r_days_from_civil(y, 1, 1) + 7 * k;
+    return dash_r_days_from_civil(y, k * (12 / per) + 1, 1);
+}
+"""
+for _tok, _val in (("@@DASH_TS_EPOCH@@", _STATA_EPOCH_UNIX_MS),
+                   ("@@DASH_TS_MSMIN@@", _STATA_MS_MIN),
+                   ("@@DASH_TS_MSMAX@@", _STATA_MS_MAX)):
+    _DASH_CIVIL_JS = _DASH_CIVIL_JS.replace(_tok, "(%s)" % json.dumps(_val))
+del _tok, _val
+
 #: The page-side twin of ``_dash_date_units``: epoch ms to a date kind's
-#: Stata units (a period floored), NaN outside Stata's dates.  Fixed code;
-#: the kind is data in args.  No Date object (WP-30 P1.23a, TR-35.8).
-_DASH_DATE_UNITS_JS = """
+#: Stata units (a period floored, dash_period_of_day), NaN outside Stata's
+#: dates.  Fixed code after the civil calendar (_DASH_CIVIL_JS), which it
+#: carries into every date column's transform; the kind is data in args.
+#: No Date object (WP-30 P1.23a, TR-35.8).
+_DASH_DATE_UNITS_JS = _DASH_CIVIL_JS + """
 function dash_date_units(v, kind) {
     var E = @EPOCH@;
     var ms = Number(v);
@@ -2379,29 +2507,8 @@ function dash_date_units(v, kind) {
         || ms > @MS_MAX@ + E) { return NaN; }
     if (kind === "td") { return (ms - E) / 86400000; }
     if (kind === "tc" || kind === "tC") { return ms - E; }
-    var day = Math.floor(ms / 86400000);
-    var z = day + 719468;
-    var era = Math.floor(z / 146097);
-    var doe = z - era * 146097;
-    var yoe = Math.floor((doe - Math.floor(doe / 1460)
-        + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
-    var doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
-    var mp = Math.floor((5 * doy + 2) / 153);
-    var m = mp < 10 ? mp + 3 : mp - 9;
-    var y = yoe + era * 400 + (m <= 2 ? 1 : 0);
-    if (kind === "ty") { return y; }
-    if (kind === "tm") { return (y - 1960) * 12 + m - 1; }
-    if (kind === "tq") { return (y - 1960) * 4 + Math.floor((m - 1) / 3); }
-    if (kind === "th") { return (y - 1960) * 2 + Math.floor((m - 1) / 6); }
-    if (kind === "tw") {
-        var y0 = y - 1;
-        var e0 = Math.floor(y0 / 400);
-        var o0 = y0 - e0 * 400;
-        var jan1 = e0 * 146097 + o0 * 365 + Math.floor(o0 / 4)
-            - Math.floor(o0 / 100) + 306 - 719468;
-        return (y - 1960) * 52 + Math.min(51, Math.floor((day - jan1) / 7));
-    }
-    return ms;
+    var p = dash_period_of_day(Math.floor(ms / 86400000), kind);
+    return p === null ? ms : p;
 }
 """.replace("@EPOCH@", repr(float(_STATA_EPOCH_UNIX_MS))).replace(
     "@MS_MIN@", repr(float(_STATA_MS_MIN))).replace(
@@ -36187,91 +36294,6 @@ def _dash_frame_filter_mask(df, widgets):
 #: _FILTER_JS and _DASH_CSV_SAVED_JS carry it), _DASH_CSV_SERVED_JS, and
 #: the brush wiring -- never to _DASH_CSV_JS itself, which would define
 #: dash_fmt twice.
-#: The page's civil calendar (ARCH-4 task 5a: one definition): days since
-#: 1970-01-01 of a proleptic-Gregorian y-m-d and back, by integer era
-#: arithmetic that holds every integer year (no Date object), the first
-#: of the next month, and epoch ms in a Stata date unit with the fraction
-#: of the period elapsed (None outside Stata's dates).  The date writers
-#: (_DASH_FMT_JS, shipped alone in every formatter) and the date ticks
-#: (_DASH_TSNATSCALE_JS, shipped alone in the zoom code) both need it, so
-#: this one text is written into each; _FILTER_JS, which holds both,
-#: declares it twice, the same text, as it does dash_r_fdiv.  It reads
-#: dash_r_fdiv, which each of them declares.  _dash_unix_ms_to_unit calls
-#: dash_ms_to_ts_unit; the period starts of dash_axis_value_of and
-#: dash_period_start_days are dash_r_days_from_civil's.
-_DASH_CIVIL_JS = r"""function dash_r_days_from_civil(y, m, d) {
-let yy, mp, era, yoe, doy, doe;
-yy = y;
-mp = m - 3;
-if (m <= 2) {
-yy = y - 1;
-mp = m + 9;
-}
-era = dash_r_fdiv(yy, 400);
-yoe = yy - era * 400;
-doy = dash_r_fdiv(153 * mp + 2, 5) + d - 1;
-doe = yoe * 365 + dash_r_fdiv(yoe, 4) - dash_r_fdiv(yoe, 100) + doy;
-return era * 146097 + doe - 719468;
-}
-function dash_r_civil_from_days(days) {
-let z, era, doe, yoe, doy, mp, d, m, y;
-z = days + 719468;
-era = dash_r_fdiv(z, 146097);
-doe = z - era * 146097;
-yoe = dash_r_fdiv(doe - dash_r_fdiv(doe, 1460) + dash_r_fdiv(doe, 36524) - dash_r_fdiv(doe, 146096), 365);
-doy = doe - (365 * yoe + dash_r_fdiv(yoe, 4) - dash_r_fdiv(yoe, 100));
-mp = dash_r_fdiv(5 * doy + 2, 153);
-d = doy - dash_r_fdiv(153 * mp + 2, 5) + 1;
-m = mp - 9;
-if (mp < 10) {
-m = mp + 3;
-}
-y = yoe + era * 400;
-if (m <= 2) {
-y += 1;
-}
-return [y, m, d];
-}
-function dash_r_ts_next_month(y, m) {
-if (m === 12) {
-return dash_r_days_from_civil(y + 1, 1, 1);
-}
-return dash_r_days_from_civil(y, m + 1, 1);
-}
-// Epoch ms in a Stata date unit ("d", "w", "m", "q", "h" or "y"), with
-// the fraction of the current period elapsed; null outside Stata's dates
-// (01jan0100 to 31dec9999), for a value that is not a number, and for an
-// unknown unit.  _dash_unix_ms_to_unit calls it; dash_stata_value_of and
-// the date ticks (dash_ts_axis_ticks) too.
-function dash_ms_to_ts_unit(ms, unit) {
-    if (ms === null || ms === undefined || typeof ms === "boolean") return null;
-    ms = Number(ms);
-    const E = @@DASH_TS_EPOCH@@;
-    if (!(isFinite(ms) && @@DASH_TS_MSMIN@@ + E <= ms && ms <= @@DASH_TS_MSMAX@@ + E)) return null;
-    if (unit === "d") return (ms - E) / 86400000.0;
-    const day = Math.floor(ms / 86400000.0);
-    const frac_day = ms / 86400000.0 - day;
-    const c = dash_r_civil_from_days(day);
-    const y = c[0], mon = c[1] - 1;
-    const first = dash_r_days_from_civil(y, c[1], 1);
-    const nxt = dash_r_ts_next_month(y, c[1]);
-    const in_month = (day - first + frac_day) / (nxt - first);
-    if (unit === "w") {
-        const jan1 = dash_r_days_from_civil(y, 1, 1);
-        return (y - 1960) * 52 + Math.min(51.999, (day - jan1 + frac_day) / 7.0);
-    }
-    const months = (y - 1960) * 12 + mon + in_month;
-    const per = {m: 1, q: 3, h: 6, y: 12}[unit];
-    if (per === undefined) return null;
-    if (unit === "y") return 1960 + months / 12.0;
-    return months / per;
-}
-"""
-for _tok, _val in (("@@DASH_TS_EPOCH@@", _STATA_EPOCH_UNIX_MS),
-                   ("@@DASH_TS_MSMIN@@", _STATA_MS_MIN),
-                   ("@@DASH_TS_MSMAX@@", _STATA_MS_MAX)):
-    _DASH_CIVIL_JS = _DASH_CIVIL_JS.replace(_tok, "(%s)" % json.dumps(_val))
-del _tok, _val
 _DASH_FMT_JS = """
 // ===========================================================================
 // The Stata display-format writer (WP-28 S04).  Python original:
@@ -37042,27 +37064,17 @@ var _DASH_FMT_DEFAULT_PICTURE = {
     d: "DDmonCCYY", c: "DDmonCCYY_HH:MM:SS", C: "DDmonCCYY_HH:MM:SS",
     w: "CCYY!www", m: "CCYY!mnn", q: "CCYY!qq", h: "CCYY!hh", y: "CCYY"};
 
-function dash_r_fdiv(a, b) { return Math.floor(a / b); }
-function dash_r_pmod(a, b) { return a - b * Math.floor(a / b); }
 const _DASH_R_MS_RANGE = [-58695840000000, 253717919999999];
 const _DASH_R_CUM = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+// [year, month, day, weekday (0 Sunday), day of the year] of a day (days
+// since 1970-01-01): its date by the civil calendar (dash_r_civil_from_days,
+// _DASH_CIVIL_JS below), for the date writer's calendar (dash_r_calendar).
 function dash_r_ymd(days) {
-let z, era, doe, yoe, doy, mp, day, month, year, leap, yday;
-z = days + 719468;
-era = dash_r_fdiv(z, 146097);
-doe = z - era * 146097;
-yoe = dash_r_fdiv(doe - dash_r_fdiv(doe, 1460) + dash_r_fdiv(doe, 36524) - dash_r_fdiv(doe, 146096), 365);
-doy = doe - (365 * yoe + dash_r_fdiv(yoe, 4) - dash_r_fdiv(yoe, 100));
-mp = dash_r_fdiv(5 * doy + 2, 153);
-day = doy - dash_r_fdiv(153 * mp + 2, 5) + 1;
-month = mp + 3;
-if (mp >= 10) {
-month = mp - 9;
-}
-year = yoe + era * 400;
-if (month <= 2) {
-year += 1;
-}
+let c, day, month, year, leap, yday;
+c = dash_r_civil_from_days(days);
+year = c[0];
+month = c[1];
+day = c[2];
 leap = 0;
 if ((dash_r_pmod(year, 4) === 0) && ((dash_r_pmod(year, 100) !== 0) || (dash_r_pmod(year, 400) === 0))) {
 leap = 1;
@@ -37073,21 +37085,10 @@ yday += leap;
 }
 return [year, month, day, dash_r_pmod(days + 3, 7), yday];
 }
+// The weekday (0 Sunday) of the first of month (1-12) of year: its day
+// by the civil calendar (dash_r_days_from_civil), as dash_r_ymd's.
 function dash_r_first_weekday(year, month) {
-let y, era, yoe, mp, doy, doe;
-y = year;
-if (month <= 2) {
-y -= 1;
-}
-era = dash_r_fdiv(y, 400);
-yoe = y - era * 400;
-mp = month - 3;
-if (month <= 2) {
-mp = month + 9;
-}
-doy = dash_r_fdiv(153 * mp + 2, 5);
-doe = yoe * 365 + dash_r_fdiv(yoe, 4) - dash_r_fdiv(yoe, 100) + doy;
-return dash_r_pmod(era * 146097 + doe - 719468 + 3, 7);
+return dash_r_pmod(dash_r_days_from_civil(year, month, 1) + 3, 7);
 }
 function dash_r_calendar(v, tkind) {
 let ms, unix, days, p, rest, n, year, month, quarter, half;
@@ -37328,45 +37329,16 @@ function dash_html_escape(s) {
         .replace(/'/g, "&#x27;");
 }
 
-function dash_civil_from_days(z) {
-    // _dash_civil_from_days: [y, m, d] of z days after 1970-01-01, by
-    // integer era arithmetic (no Date object; every integer year).
-    z = z + 719468;
-    var era = Math.floor(z / 146097);
-    var doe = z - era * 146097;
-    var yoe = Math.floor((doe - Math.floor(doe / 1460)
-        + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
-    var doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
-    var mp = Math.floor((5 * doy + 2) / 153);
-    var d = doy - Math.floor((153 * mp + 2) / 5) + 1;
-    var m = mp < 10 ? mp + 3 : mp - 9;
-    return [yoe + era * 400 + (m <= 2 ? 1 : 0), m, d];
-}
-
 function dash_stata_number_of(ms, kind) {
     // _dash_stata_number_of: the Stata number of kind at a position, for
-    // every position a browser can draw; null past it.
+    // every position a browser can draw; null past it.  A period kind's is
+    // the period of its day (dash_period_of_day, _DASH_CIVIL_JS).
     var x = Number(ms);
     if (!isFinite(x) || Math.abs(x) > 8640000000000000) { return null; }
     var E = -315619200000;
     if (kind === "td") { return (x - E) / 86400000.0; }
     if (kind === "tc" || kind === "tC") { return x - E; }
-    var day = Math.floor(x / 86400000.0);
-    var c = dash_civil_from_days(day);
-    var y = c[0], m = c[1];
-    if (kind === "ty") { return y; }
-    if (kind === "tm") { return (y - 1960) * 12 + m - 1; }
-    if (kind === "tq") { return (y - 1960) * 4 + Math.floor((m - 1) / 3); }
-    if (kind === "th") { return (y - 1960) * 2 + Math.floor((m - 1) / 6); }
-    if (kind === "tw") {
-        var y0 = y - 1;
-        var e0 = Math.floor(y0 / 400);
-        var o0 = y0 - e0 * 400;
-        var jan1 = e0 * 146097 + o0 * 365 + Math.floor(o0 / 4)
-            - Math.floor(o0 / 100) + 306 - 719468;
-        return (y - 1960) * 52 + Math.min(51, Math.floor((day - jan1) / 7));
-    }
-    return null;
+    return dash_period_of_day(Math.floor(x / 86400000.0), kind);
 }
 """
 
@@ -37397,7 +37369,7 @@ function dash_report_js_error(e, d) {
 #: (WP-31 H1), declared outside its try block so its catch sees them.
 _DASH_JS_REPORT_JS = (
     _DASH_FMT_JS[_DASH_FMT_JS.index("function dash_html_escape("):
-                 _DASH_FMT_JS.index("function dash_civil_from_days(")]
+                 _DASH_FMT_JS.index("function dash_stata_number_of(")]
     + _DASH_JS_ERROR_JS)
 
 
@@ -39242,26 +39214,17 @@ function dash_axis_value_of(v, kind) {
     if (!(typeof v === "number" && isFinite(v))) return NaN;
     if (!kind) return v;
     const E = -315619200000, LO = -58695840000000, HI = 253717919999999;
-    // Days after 01jan1970 of the first of month m (1-12) of year y.
-    const civil = (y, m) => dash_r_days_from_civil(y, m, 1);
-    const per = {tw: 52, tm: 12, tq: 4, th: 2, ty: 0};
     let out;
     if (kind === "td") out = v * 86400000 + E;
     else if (kind === "tc" || kind === "tC") out = v + E;
-    else if (kind in per) {
+    else if (kind === "tw" || kind === "tm" || kind === "tq" || kind === "th"
+             || kind === "ty") {
         if (!(Math.abs(v) < 1e7)) return NaN;
+        // Whole period u at its first day (dash_period_start_days); none
+        // outside Stata's dates, a bound that holds the first day of every
+        // period of the years 100 to 9999 and of no other.
         const start = (u) => {
-            const p = per[kind];
-            const year = p ? 1960 + Math.floor(u / p) : u;
-            const sub = p ? u - (year - 1960) * p : 0;
-            if (!(year >= 100 && year <= 9999)) return NaN;
-            let days;
-            if (kind === "tm") days = civil(year, sub + 1);
-            else if (kind === "tq") days = civil(year, 3 * sub + 1);
-            else if (kind === "th") days = civil(year, 6 * sub + 1);
-            else if (kind === "tw") days = civil(year, 1) + 7 * sub;
-            else days = civil(year, 1);
-            const ms = days * 86400000 - E;
+            const ms = dash_period_start_days(u, kind) * 86400000 - E;
             return (ms >= LO && ms <= HI) ? ms + E : NaN;
         };
         const f = Math.floor(v);
@@ -50651,7 +50614,10 @@ _DASH_TS_LIMITS = {
 #: dash_g12 (D-44d); integer civil-day arithmetic for every date.  Pure
 #: arithmetic over numbers: no DOM, no eval, no user text.  The @@DASH_TS_*@@
 #: tokens are the Python constants, written in at import by json.dumps,
-#: so no weight is typed twice.  Prepended to _DASH_AXIS_FINISH_JS.
+#: so no weight is typed twice.  Prepended to _DASH_AXIS_FINISH_JS, after
+#: _DASH_DATE_UNITS_JS, whose civil calendar (_DASH_CIVIL_JS, with
+#: dash_r_fdiv, dash_r_pmod and the period starts, dash_period_start_days)
+#: it reads; never shipped alone.
 _DASH_TSNATSCALE_JS = r"""
 var DASH_TS_PARAMS = @@DASH_TS_PARAMS@@;
 var DASH_TS_PER = @@DASH_TS_PER@@;
@@ -50661,8 +50627,6 @@ var DASH_TS_YEARS = @@DASH_TS_YEARS@@;
 var DASH_TS_LIMITS = @@DASH_TS_LIMITS@@;
 var DASH_TS_UNITS = @@DASH_TS_UNITS@@;
 var DASH_TS_MAXT = @@DASH_TS_MAXT@@;
-function dash_r_fdiv(a, b) { return Math.floor(a / b); }
-function dash_r_pmod(a, b) { return a - b * Math.floor(a / b); }
 const _DASH_R_YEARS = [100, 9999];
 function dash_r_round_half_even(x) {
 let f, d;
@@ -50691,7 +50655,7 @@ return [b, a];
 }
 return [a, b];
 }
-""" + _DASH_CIVIL_JS + r"""function dash_r_ts_ladder(unit) {
+function dash_r_ts_ladder(unit) {
 let per, out, s, g, yrs, d, o;
 per = DASH_TS_PER[unit];
 out = [];
@@ -50886,24 +50850,25 @@ dim = dash_r_ts_next_month(y, mo) - first;
 }
 return (y - 1960) * 12 + mo - 1 + (c[2] - 1 + (td - fd)) / dim;
 }
+// The %td day of month j's first (dash_period_start_days); null outside
+// Stata's years.
 function dash_r_ts_month_day(j) {
-let y, mo;
+let y;
 y = 1960 + dash_r_fdiv(j, 12);
-mo = dash_r_pmod(j, 12) + 1;
 if ((y < _DASH_R_YEARS[0]) || (y > _DASH_R_YEARS[1])) {
 return null;
 }
-return dash_r_days_from_civil(y, mo, 1) + 3653;
+return dash_period_start_days(j, "tm") + 3653;
 }
+// The %tw week of month j's first (dash_period_of_day); null outside
+// Stata's years.
 function dash_r_ts_month_week(j) {
-let td, c, yday0;
+let td;
 td = dash_r_ts_month_day(j);
 if (td === null) {
 return null;
 }
-c = dash_r_civil_from_days(td - 3653);
-yday0 = td - 3653 - dash_r_days_from_civil(c[0], 1, 1);
-return (c[0] - 1960) * 52 + (51 < dash_r_fdiv(yday0, 7) ? 51 : dash_r_fdiv(yday0, 7));
+return dash_period_of_day(td - 3653, "tw");
 }
 function dash_r_ts_week_day(w) {
 let y, wk;
@@ -50914,12 +50879,9 @@ return null;
 }
 return dash_r_days_from_civil(y, 1, 1) + 3653 + 7 * wk;
 }
+// The %tw week a %td day falls in (dash_period_of_day).
 function dash_r_ts_day_week(td) {
-let fd, c, yday0;
-fd = Math.floor(td);
-c = dash_r_civil_from_days(fd - 3653);
-yday0 = fd - 3653 - dash_r_days_from_civil(c[0], 1, 1);
-return (c[0] - 1960) * 52 + (51 < dash_r_fdiv(yday0, 7) ? 51 : dash_r_fdiv(yday0, 7));
+return dash_period_of_day(Math.floor(td) - 3653, "tw");
 }
 function dash_r_ts_daily(unit, lo, hi, n) {
 let params, kcap, r, best, own, kmax, d, t0, fh, m, k, cst, better, t, i, w, wh, s, wd, starts, w0, v, by_day, flo, fhi, per_step, d0, d1, cand, ticks, whole, j;
@@ -51079,30 +51041,21 @@ function dash_g12(x) {
     const v = Number(dg.charAt(0) + "." + dg.slice(1, 12) + "e" + t[1]);
     return x < 0 ? -v : v;
 }
-// One value of _stata_dates_to_datetime, as epoch ms; NaN for no date.
+// One value of _stata_dates_to_datetime, as epoch ms; NaN for no date: a
+// %td day's milliseconds floored; a period kind's (%tw-%ty) whole period
+// at its first day (dash_period_start_days).  Stata's dates bound both:
+// the bound holds the first day of every period of the years 100 to 9999
+// and of no other.
 function dash_ts_unit_to_ms(v, kind) {
     v = Number(v);
     const E = @@DASH_TS_EPOCH@@;
-    let ms = NaN;
+    let ms;
     if (kind === "td") {
         ms = Math.floor(v * 86400000.0);
-    } else {
-        const per = {tw: 52, tm: 12, tq: 4, th: 2}[kind];
-        const idx = Math.floor(v);
-        let year, sub;
-        if (kind === "ty") { year = idx; sub = 0; }
-        else if (per) { year = 1960.0 + Math.floor(idx / per); sub = idx - (year - 1960.0) * per; }
-        else return NaN;
-        if (isFinite(year) && year >= @@DASH_TS_YMIN@@ && year <= @@DASH_TS_YMAX@@) {
-            let days;
-            if (kind === "tm") days = dash_r_days_from_civil(year, sub + 1, 1);
-            else if (kind === "tq") days = dash_r_days_from_civil(year, 3 * sub + 1, 1);
-            else if (kind === "th") days = dash_r_days_from_civil(year, 6 * sub + 1, 1);
-            else if (kind === "tw") days = dash_r_days_from_civil(year, 1, 1) + 7 * sub;
-            else days = dash_r_days_from_civil(year, 1, 1);
-            ms = (days + 3653) * 86400000.0;
-        }
-    }
+    } else if (kind === "tw" || kind === "tm" || kind === "tq" || kind === "th"
+               || kind === "ty") {
+        ms = (dash_period_start_days(Math.floor(v), kind) + 3653) * 86400000.0;
+    } else return NaN;
     if (!(isFinite(ms) && ms >= @@DASH_TS_MSMIN@@ && ms <= @@DASH_TS_MSMAX@@)) return NaN;
     return ms + E;
 }
@@ -51174,8 +51127,6 @@ for _tok, _val in (("@@DASH_TS_PARAMS@@", _DASH_TS_PARAMS),
                    ("@@DASH_TS_LIMITS@@", _DASH_TS_LIMITS),
                    ("@@DASH_TS_UNITS@@", _DASH_TS_UNITS),
                    ("@@DASH_TS_MAXT@@", _MAX_AXIS_TICKS),
-                   ("@@DASH_TS_YMIN@@", _STATA_YEAR_MIN),
-                   ("@@DASH_TS_YMAX@@", _STATA_YEAR_MAX),
                    ("@@DASH_TS_MSMIN@@", _STATA_MS_MIN),
                    ("@@DASH_TS_MSMAX@@", _STATA_MS_MAX),
                    ("@@DASH_TS_EPOCH@@", _STATA_EPOCH_UNIX_MS)):
@@ -53160,20 +53111,6 @@ function dash_axis_extent(a, models, base, every) {
         if (n) for (const c of (base ? L.bconsts : L.consts)) take(dash_axis_num(c));
     }
     return lo === null ? null : [lo, hi];
-}
-// Days since 1970-01-01 of the start of whole period p of a period kind
-// (%tw-%ty: Jan 1 + 7k of its year, the first of its month, quarter or
-// half, Jan 1), by civil-calendar arithmetic (dash_r_days_from_civil)
-// that holds every integer year; NaN for any other kind.  The period
-// starts of dash_axis_period_start and dash_literal_to_ms.
-function dash_period_start_days(p, kind) {
-    if (kind === "ty") return dash_r_days_from_civil(p, 1, 1);
-    const per = kind === "tm" ? 12 : kind === "tq" ? 4 : kind === "th" ? 2
-        : kind === "tw" ? 52 : 0;
-    if (!per) return NaN;
-    const y = 1960 + Math.floor(p / per), k = p - (y - 1960) * per;
-    if (kind === "tw") return dash_r_days_from_civil(y, 1, 1) + 7 * k;
-    return dash_r_days_from_civil(y, k * (12 / per) + 1, 1);
 }
 // D80 batch 2: period p of a period kind (%tw-%ty) as epoch ms, its start
 // (_dash_units_to_axis's twin); NaN for any other kind, and past the
@@ -63114,6 +63051,25 @@ _DASH_FIGURE_TOOLS = ("pan,wheel_zoom,box_zoom,box_select,lasso_select,"
 #: this).
 _DASH_SAVE_NAME = "dashboard"
 
+#: The file stem every save writes (ARCH-4 task 5a: one definition): the
+#: page's dash_save_stem, written into each script that saves -- the Save
+#: as SVG action (_DASH_SVG_SAVE_JS), a key cell's PNG save
+#: (_DASH_KEY_PNG_SAVE_JS) and the whole dashboard's (_DASH_COMPOSITE_JS)
+#: -- and run by the build for every save button's name
+#: (_dash_save_filename).  The Save as SVG action of a top-level grid,
+#: _DASH_COMPOSITE_JS + _DASH_SVG_SAVE_JS, declares it twice, the same
+#: text.
+_DASH_SAVE_STEM_JS = r"""// The file stem a save writes: name when it is a Stata name (a letter or
+// _, then at most 31 letters, digits or _), "dashboard" otherwise.
+// _dash_save_filename calls it for every save button's file name; the
+// Save as SVG action, a key cell's PNG save and dash_composite_save for
+// the files they write.
+function dash_save_stem(name) {
+  return (typeof name === "string"
+          && /^[A-Za-z_][A-Za-z0-9_]{0,31}$/.test(name)) ? name : "dashboard";
+}
+"""
+
 #: The Save as SVG action's callback (WP-30 P1.28b; M8, register P1.28.2,
 #: research p1-28 section 3).  ``_dash_name_save`` puts it beside every save
 #: button.  It asks BokehJS for a vector SVG of the model whose toolbar
@@ -63121,17 +63077,17 @@ _DASH_SAVE_NAME = "dashboard"
 #: or one layout(bs) item, as the PNG save writes) and downloads it as
 #: ``<name>.svg``, from what is on screen.  A figure drawn with an SVG
 #: backend instead breaks the grid's PNG save (BokehJS drawImage TypeError,
-#: bokeh 3.8.0 and 3.9.0).  The stem is held to a Stata name again here; no
-#: page data reaches the code.  A Bokeh that cannot export says so once.
+#: bokeh 3.8.0 and 3.9.0).  The stem is held to a Stata name again here
+#: (dash_save_stem, _DASH_SAVE_STEM_JS, before the code); no page data
+#: reaches the code.  A Bokeh that cannot export says so once.
 #: The three BokehJS calls are on _DASH_BOKEH_INTERNALS.
-_DASH_SVG_SAVE_JS = r"""
+_DASH_SVG_SAVE_JS = _DASH_SAVE_STEM_JS + r"""
 if (typeof header !== "undefined" && header !== null) {
   dash_composite_save("svg", grid, name, dash_composite_models(grid, header,
     header_ids, widget_ids, tabs_id, kpi_ids, table_ids));
   return;
 }
-const stem = (typeof name === "string"
-              && /^[A-Za-z_][A-Za-z0-9_]{0,31}$/.test(name)) ? name : "dashboard";
+const stem = dash_save_stem(name);
 const say = () => window.alert("dash: this browser could not write an SVG "
   + "of these figures; use the save button for a PNG.");
 try {
@@ -63183,7 +63139,7 @@ _DASH_SVG_SAVE_ICON = "data:image/svg+xml;base64," + base64.b64encode(
 #: The calls into BokehJS are on _DASH_BOKEH_INTERNALS.
 _DASH_COMPOSITE_JS = (
     _DASH_FMT_JS[_DASH_FMT_JS.index("function dash_html_escape("):
-                 _DASH_FMT_JS.index("function dash_civil_from_days(")]
+                 _DASH_FMT_JS.index("function dash_stata_number_of(")]
     + r"""
 const DASH_COMPOSITE_FONTS = ["bold 20px sans-serif", "14px sans-serif",
   "bold 14px sans-serif", "13px sans-serif", "bold 36px sans-serif",
@@ -63502,15 +63458,7 @@ function dash_composite_download(blob, filename) {
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
-// The file stem a save writes: name when it is a Stata name (a letter or
-// _, then at most 31 letters, digits or _), "dashboard" otherwise.
-// _dash_save_filename calls it for every save button's file name;
-// dash_composite_save for the whole dashboard's.
-function dash_save_stem(name) {
-  return (typeof name === "string"
-          && /^[A-Za-z_][A-Za-z0-9_]{0,31}$/.test(name)) ? name : "dashboard";
-}
-function dash_composite_save(kind, grid, name, m) {
+""" + _DASH_SAVE_STEM_JS + r"""function dash_composite_save(kind, grid, name, m) {
   const stem = dash_save_stem(name);
   const say = () => window.alert("dash: this browser could not write an image "
     + "of the whole dashboard; use the save button for a PNG of the graphs.");
@@ -63661,8 +63609,9 @@ def _dash_save_filename(name=None):
     Bokeh model property, and the browser uses it as the download's file
     name; holding it to a Stata name keeps a hand-built spec from putting a
     path separator, a control character or a very long string there.  The
-    rule is the page's ``dash_save_stem``, which its whole-dashboard save
-    (``dash_composite_save``) calls too (ARCH-4 option B).
+    rule is the page's ``dash_save_stem`` (``_DASH_SAVE_STEM_JS``), which
+    its Save as SVG action, a key cell's PNG save and its whole-dashboard
+    save (``dash_composite_save``) call too (ARCH-4 option B, task 5a).
     """
     return str(_dash_js("dash_save_stem",
                         name if isinstance(name, str) else None))
@@ -63878,10 +63827,10 @@ def _dash_name_save(model, name=None, composite=None):
 
 
 #: WP-42 CV-3: the save button of a figure with a colour key cell -- the
-#: key row as one PNG, named as the SaveTool's file.
-_DASH_KEY_PNG_SAVE_JS = r"""
-const stem = (typeof name === "string"
-              && /^[A-Za-z_][A-Za-z0-9_]{0,31}$/.test(name)) ? name : "dashboard";
+#: key row as one PNG, named as the SaveTool's file (dash_save_stem,
+#: _DASH_SAVE_STEM_JS, before the code).
+_DASH_KEY_PNG_SAVE_JS = _DASH_SAVE_STEM_JS + r"""
+const stem = dash_save_stem(name);
 try {
   const view = Bokeh.index.find_one(grid);
   if (view == null) { return; }

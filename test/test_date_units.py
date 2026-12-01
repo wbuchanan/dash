@@ -336,6 +336,157 @@ class TestTheUnitHelpers:
                            "td")
         assert noon == hi + 0.5
 
+    def test_the_period_of_a_day_is_one_rule(self):
+        # ARCH-4 task 5a: the period a day falls in is the page's
+        # dash_period_of_day, which dash_date_units (the build's
+        # _dash_date_units) and dash_stata_number_of
+        # (_dash_stata_number_of) call; a year's week 52 holds its last 8
+        # or 9 days.
+        import datetime as _dt
+
+        def day(y, m, d):
+            return float((_dt.date(y, m, d) - _dt.date(1970, 1, 1)).days)
+        kinds = ("ty", "tm", "tq", "th", "tw")
+        assert [dr._dash_js("dash_period_of_day", day(2001, 1, 1), k)
+                for k in kinds] == [2001.0, 492.0, 164.0, 82.0, 2132.0]
+        for when, week in (((2000, 12, 22), 2130.0), ((2000, 12, 23), 2131.0),
+                           ((2000, 12, 31), 2131.0), ((2001, 12, 24), 2183.0),
+                           ((100, 1, 1), (100 - 1960) * 52.0),
+                           ((9999, 12, 31), (9999 - 1960) * 52.0 + 51)):
+            assert dr._dash_js("dash_period_of_day", day(*when), "tw") == week
+        for k in ("td", "tc", "tC", "xx", None):
+            assert dr._dash_js("dash_period_of_day", day(2001, 1, 1), k) is None
+        # Every day of Stata's first and last years and of 1999-2001, read
+        # at noon by both readers, is its day's period.
+        days = np.concatenate([np.arange(day(100, 1, 1), day(101, 1, 1)),
+                               np.arange(day(1999, 1, 1), day(2002, 1, 1)),
+                               np.arange(day(9999, 1, 1), day(9999, 12, 31) + 1)])
+        ms = days * 86400000.0 + 43200000.0
+        for k in kinds:
+            want = dr._dash_js_map("dash_period_of_day", days, k)
+            assert dr._dash_js_map("dash_date_units", ms, k) == want, k
+            assert dr._dash_js_map("dash_stata_number_of", ms, k) == want, k
+
+    def test_a_period_starts_where_one_rule_says(self):
+        # ARCH-4 task 5a: a whole period's first day is the page's
+        # dash_period_start_days, which the date ticks
+        # (dash_ts_unit_to_ms), a computed layer's position
+        # (dash_axis_value_of, the build's _dash_units_to_axis) and a
+        # literal coordinate (dash_literal_to_ms) call: every period of
+        # Stata's years, and none past them for the first two.
+        for kind, unit in (("tw", "w"), ("tm", "m"), ("tq", "q"),
+                           ("th", "h"), ("ty", "y")):
+            lo, hi = dr._DASH_TS_LIMITS[unit]
+            p = np.arange(lo - 3, hi + 4, dtype=float)
+            start = np.asarray(dr._dash_js_map(
+                "dash_period_start_days", p, kind), dtype=float) * 86400000.0
+            want = np.where((p >= lo) & (p <= hi), start, np.nan)
+            ticks = np.asarray(dr._dash_js_map("dash_ts_unit_to_ms", p, kind),
+                               dtype=float)
+            assert np.array_equal(ticks, want, equal_nan=True), kind
+            assert np.array_equal(dr._dash_units_to_axis(p, kind), want,
+                                  equal_nan=True), kind
+            assert np.array_equal(dr._dash_literal_to_ms(p, kind), start), kind
+
+    def test_the_civil_calendar_is_written_once(self):
+        # ARCH-4 task 5a: one text of the civil calendar, _DASH_CIVIL_JS,
+        # written into every script that reads a date (the date units, and
+        # through them the axis finish, and the date writer): no other copy
+        # of its era arithmetic (719468, the days from 0000-03-01 to
+        # 1970-01-01) in any script.
+        civ = dr._DASH_CIVIL_JS
+        n = civ.count("719468")
+        assert n >= 2
+        for name, js in vars(dr).items():
+            if name.startswith("_") and name.endswith("_JS") \
+                    and isinstance(js, str):
+                assert js.count("719468") == n * js.count(civ), name
+                # a day's period and a period's first day: there alone
+                for rule in ("function dash_period_of_day(",
+                             "function dash_period_start_days("):
+                    assert js.count(rule) == js.count(civ), (name, rule)
+        for js in (dr._DASH_DATE_UNITS_JS, dr._DASH_AXIS_FINISH_JS,
+                   dr._DASH_FMT_JS):
+            assert js.count(civ) == 1
+        assert dr._FILTER_JS.count(civ) == 2
+        assert "function dash_civil_from_days(" not in dr._FILTER_JS
+
+    @js_runner.requires_node
+    def test_every_script_that_reads_a_date_runs_alone(self):
+        # ARCH-4 task 5a: the civil calendar is written into every script
+        # that reads a date, so each, alone in a fresh engine and under
+        # strict mode, gives the build's answers: a date column's
+        # transform and a formatter (run as BokehJS runs them), and the
+        # zoom code with and without the writer, both CSV downloads and
+        # the filter callback (each compiled whole, its own functions
+        # loaded as the build loads a block).
+        E = float(dr._STATA_EPOCH_UNIX_MS)
+        ms = [E + d * 86400000.0 + 3600000.0
+              for d in (-679350, -1, 0, 14977, 15340, 2936549, 2936550)]
+        kinds = ["td", "tc", "tw", "tm", "tq", "th", "ty"]
+        fmt = "%tdDayname_DD_mon_CCYY"
+        alone = {"zoom": dr._DASH_AXIS_FINISH_JS + dr._DASH_AXIS_ZOOM_JS,
+                 "zoom_fmt": (dr._DASH_FMT_JS + dr._DASH_AXIS_FINISH_JS
+                              + dr._DASH_AXIS_ZOOM_JS),
+                 "csv_saved": dr._DASH_CSV_SAVED_JS,
+                 "csv_served": dr._DASH_CSV_SERVED_JS,
+                 "filter": dr._FILTER_JS}
+        rows = [[k, v, dr._dash_js_scope(v, set(), {})]
+                for k, v in alone.items()]
+        src = r"""
+'use strict';
+const ms = %s, kinds = %s, out = {};
+const strict = (args, code) => new Function(...args, "'use strict';\n" + code);
+const vf = strict(["kind", "xs"], %s);
+out.transform = kinds.map((k) => Array.from(vf(k, ms)));
+const ff = strict(["fmt", "kind", "storage", "dp", "bcal", "tick"], %s);
+out.formatter = ms.map((t) => ff(%s, "td", "", "period", null, t));
+for (const [name, code, lib] of %s) {
+  strict(["cb_obj", "cb_data"], code);
+  const LIB = {};
+  (new Function("LIB", lib))(LIB);
+  const o = out[name] = {};
+  if (LIB.dash_date_units)
+    o.units = kinds.map((k) => ms.map((m) => LIB.dash_date_units(m, k)));
+  if (LIB.dash_stata_number_of)
+    o.number = kinds.map((k) => ms.map((m) => LIB.dash_stata_number_of(m, k)));
+  if (LIB.dash_ts_axis_ticks)
+    o.ticks = LIB.dash_ts_axis_ticks(ms[2], ms[4], 5, "td", null);
+}
+console.log(JSON.stringify(out));
+""" % (json.dumps(ms), json.dumps(kinds),
+       json.dumps(dr._dash_date_transform("tw").v_func),
+       json.dumps(dr._dash_fmt_tick_formatter(fmt, "td", "", None).code),
+       json.dumps(fmt), json.dumps(rows))
+        got = js_runner.run_js(src)
+
+        def plain(vs):
+            return [None if (v is None or v != v) else v for v in vs]
+        units = [plain(dr._dash_js_map("dash_date_units", ms, k))
+                 for k in kinds]
+        number = [[dr._dash_stata_number_of(m, k) for m in ms] for k in kinds]
+        assert got["transform"] == units
+        text = []
+        for t in ms:
+            # the formatter's model: the date's value, else (past Stata's
+            # dates) its number
+            v = dr._dash_js("dash_stata_value_of", t, "td")
+            if v is None:
+                v = dr._dash_stata_number_of(t, "td")
+            text.append(dr._dash_js("dash_fmt_text", v, fmt, "", "period", None))
+        assert got["formatter"] == text
+        assert "Tuesday 02 jan 2001" in text
+        ticks = dr._dash_js("dash_ts_axis_ticks", ms[2], ms[4], 5, "td", None)
+        for name in alone:
+            o = got[name]
+            assert ("units" in o) == ("zoom" in name or name == "filter"), name
+            assert ("number" in o) == (name != "zoom"), name
+            if "units" in o:
+                assert o["units"] == units, name
+                assert o["ticks"] == ticks, name
+            if "number" in o:
+                assert o["number"] == number, name
+
     def test_units_to_axis_places_whole_and_fractional_periods(self):
         got = dr._dash_units_to_axis(np.array([492.0, 492.5, 493.0]), "tm")
         want = [_ts_ms(pd.Timestamp(s)) for s in

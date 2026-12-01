@@ -390,7 +390,7 @@ class TestTheBaseline:
         kinds = [f["kind"] for f in doc["functions"].values()]
         assert {k: kinds.count(k) for k in set(kinds)} == {
             "vectors": 273, "models": 42, "state": 9, "uncalled": 35}
-        assert sum(len(f.get("vectors", ())) for f in doc["functions"].values()) == 1793
+        assert sum(len(f.get("vectors", ())) for f in doc["functions"].values()) == 1797
 
     def test_no_function_holds_more_than_the_fixed_few(self, doc):
         for key, f in doc["functions"].items():

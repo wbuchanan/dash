@@ -637,7 +637,9 @@ _SAVED_DIGEST = (
     # (dash_lpoly_rot_detail); the same proof against 3cb59af8.
     # c445a55 -> 0801af0: the page's least squares in small one-loop functions,
     # the same bits; the same proof against 018d7bde.
-    "0801af06f6e6a1450294f7c75d53aed129836ea6c826a88a93646428602b0932")
+    # 0801af0 -> c0fe13d: the civil calendar and the save stem written once
+    # (_DASH_CIVIL_JS, _DASH_SAVE_STEM_JS); the same proof against ee343717.
+    "c0fe13d7831c63b608cfb2e39a7a5ee77eadb588ec318c43a8d71c903f376035")
 
 
 # ===========================================================================

@@ -158,6 +158,34 @@ const f = new Function("grid", "name", %s);
         want = [dr._dash_save_filename(n) + ".svg" for n in names]
         assert got == want, list(zip(names, got, want))
 
+    @js_runner.requires_node
+    def test_a_key_cells_png_save_writes_the_same_stem(self):
+        """ARCH-4 task 5a: a key cell's PNG save carries the one definition
+        of the stem (_DASH_SAVE_STEM_JS), as the Save as SVG action does:
+        alone, under strict mode, it writes the file the build names."""
+        names = ["a/b", "a" * 32, "a" * 33, 5, "g1", "_x", "", None, "é",
+                 "a b", "1g"]
+        src = r"""
+const out = [];
+globalThis.document = {
+  createElement: () => ({style: {}, remove() {},
+                         click() { out.push(this.download); }}),
+  body: {appendChild() {}}};
+globalThis.Bokeh = {index: {find_one: () => ({export: () => ({
+  to_blob: () => Promise.resolve({})})})}};
+URL.createObjectURL = () => "blob:x";
+URL.revokeObjectURL = () => {};
+const f = new Function("grid", "name", "'use strict';\n" + %s);
+(async () => {
+  for (const n of %s) { f({}, n); await new Promise(r => setImmediate(r)); }
+  console.log(JSON.stringify(out));
+  process.exit(0);
+})();
+""" % (json.dumps(dr._DASH_KEY_PNG_SAVE_JS), json.dumps(names))
+        got = js_runner.run_js(src)
+        want = [dr._dash_save_filename(n) + ".png" for n in names]
+        assert got == want, list(zip(names, got, want))
+
 
 # ---------------------------------------------------------------------------
 # Every toolbar of both modes

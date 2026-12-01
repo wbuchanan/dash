@@ -273,9 +273,12 @@ class TestTheConstants:
         assert 'export("png")' in dr._DASH_COMPOSITE_JS
         assert "toBlob" in dr._DASH_COMPOSITE_JS
         assert "function dash_html_escape(" in dr._DASH_COMPOSITE_JS
-        # the grid-alone path of the SVG action is unchanged below the branch
-        assert dr._DASH_SVG_SAVE_JS.lstrip().startswith(
-            'if (typeof header !== "undefined" && header !== null)')
+        # the grid-alone path of the SVG action is unchanged below the branch,
+        # its first statement after the save stem's one definition (ARCH-4
+        # task 5a: dash_save_stem, declared first)
+        assert dr._DASH_SVG_SAVE_JS.startswith(dr._DASH_SAVE_STEM_JS)
+        assert dr._DASH_SVG_SAVE_JS[len(dr._DASH_SAVE_STEM_JS):].lstrip(
+            ).startswith('if (typeof header !== "undefined" && header !== null)')
 
     def test_the_icon_is_a_small_data_uri(self):
         import base64
@@ -371,7 +374,7 @@ console.log(JSON.stringify(dash_text_of_html(
             assert ent not in dr._DASH_COMPOSITE_JS.replace(
                 dr._DASH_FMT_JS[dr._DASH_FMT_JS.index(
                     "function dash_html_escape("):dr._DASH_FMT_JS.index(
-                    "function dash_civil_from_days(")], ""), ent
+                    "function dash_stata_number_of(")], ""), ent
 
 
 @js_runner.requires_node

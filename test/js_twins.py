@@ -218,8 +218,6 @@ PAIRS = {
     "dash_hist_grid": {"py": "GlyphMapper._histogram_grid", "route": "engine", "how": "hand", "kind": "vectors",
         "tests": ["test_bins_one_rule.py"],
         "keeps": "Python reads width(), start(), bin() and discrete from the options and names a width or a bin count it drops or caps (build-only notes)"},
-    "dash_civil_from_days": {"py": None, "route": "engine", "how": "hand", "kind": "vectors",
-        "tests": ["test_export_composite.py"]},
     "dash_contour_bands_packed": {"py": "_dash_contour_page_cut", "route": "engine", "how": "hand", "kind": "uncalled",
         "tests": ["test_contour_js.py"],
         "keeps": "the Python unpacks the rings into Bokeh's FillData, one polygon of rings a band"},

@@ -296,6 +296,20 @@ class TestSaveFilename:
         assert dr._dash_save_filename(name) == page
         assert "const stem = dash_save_stem(name);" in dr._DASH_COMPOSITE_JS
 
+    def test_every_save_holds_the_one_stem(self):
+        """ARCH-4 task 5a: the stem has one definition, _DASH_SAVE_STEM_JS,
+        written into every script that saves -- the Save as SVG action, a
+        key cell's PNG save and the whole dashboard's -- and each calls it:
+        no copy of its pattern is left in any of them."""
+        pat = "/^[A-Za-z_][A-Za-z0-9_]{0,31}$/"
+        assert dr._DASH_SAVE_STEM_JS.count(pat) == 1
+        for js in (dr._DASH_SVG_SAVE_JS, dr._DASH_KEY_PNG_SAVE_JS,
+                   dr._DASH_COMPOSITE_JS):
+            assert js.count(dr._DASH_SAVE_STEM_JS) == 1
+            assert js.count(pat) == 1
+            # its declaration and the one call
+            assert js.count("dash_save_stem(name)") == 2
+
     def test_a_huge_name_is_refused_without_being_scanned(self):
         """The pattern is bounded at 32 characters and has no nested
         repetition, so a megabyte of name costs what 33 characters do."""

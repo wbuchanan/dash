@@ -832,7 +832,9 @@ _PLAIN_DIGESTS = {
         # 647b0670... -> 7b1e83ac....
         # five finishing rules split out of dash_axis_compute, against 26703002:
         # 7b1e83ac... -> c396c5a3....
-        "c396c5a3ce60b51331644cdc07ce5553602d0c0d8cad81e7896fe3b3f5bb4979",
+        # the civil calendar and the save stem written once (_DASH_CIVIL_JS,
+        # _DASH_SAVE_STEM_JS), against ee343717: c396c5a3... -> c6a8faff....
+        "c6a8faff088e82f98d4503a7186eb07b8f4ea2b6d9d3e11280da1f073d24c8eb",
     ("saved", "yaxis2"):
         # ARCH-4 option B batch 1, the same proof against fbae9031:
         # 0d7e582f... -> 33ca4736....  Batch 3c, the same proof against
@@ -851,7 +853,9 @@ _PLAIN_DIGESTS = {
         # 68e137d8... -> 8826881c....
         # five finishing rules split out of dash_axis_compute, against 26703002:
         # 8826881c... -> 6941db37....
-        "6941db3758fa8eea071af386bcab0626f736b519548e5658e8055d56e3a29c76",
+        # the civil calendar and the save stem written once (_DASH_CIVIL_JS,
+        # _DASH_SAVE_STEM_JS), against ee343717: 6941db37... -> 117380dd....
+        "117380dda75e4803351ff1753d1865e9ed121c3e79b8a242865b8aa8ff2ef75b",
     ("served", "plain"):
         "85adaf761c753e411a344c0ecc490bfeb40e7e1752e4a93a848668f09d70c6e5",
     ("served", "yaxis2"):
@@ -1401,9 +1405,10 @@ class TestOffDateLiterals:
                     "dash_r_days_from_civil", [float(y) for y in ys], m, dd)):
                 got[(y, m, dd)] = int(z)
         rows = [(y, m, dd, got[(y, m, dd)], w) for y, m, dd, _z, w in rows]
-        # The way back is the page's dash_civil_from_days (ARCH-4 option
-        # B: its Python copy is gone), all the days in one call.
-        backs = dr._dash_js_map("dash_civil_from_days",
+        # The way back is the page's dash_r_civil_from_days (ARCH-4 option
+        # B: its Python copy is gone; task 5a: the formatter's second copy,
+        # dash_civil_from_days, too), all the days in one call.
+        backs = dr._dash_js_map("dash_r_civil_from_days",
                                 [float(r[3]) for r in rows])
         bad = [r + (b,) for r, b in zip(rows, backs)
                if r[3] != r[4] or tuple(int(t) for t in b) != r[:3]]
