@@ -818,14 +818,16 @@ _PLAIN_DIGESTS = {
         # dash_fill_dots records the ndots it used), the same proof against
         # 7d534965: c9aafa75... -> 3e8feb55....  E4 (the generated blocks'
         # markers leave the page's text), against bcd914ec: 3e8feb55... ->
-        # b7aa9640....
-        "b7aa9640b7707f2b3593db54578be6dcb92a42c8a268c4fccd24075e9c8759f9",
+        # b7aa9640....  The percentile's split and dot's binary search,
+        # against fe14573c: b7aa9640... -> da335530....
+        "da33553096cf9cf17aa2badbd24acd29556254b827348e125ecd535a47293fdd",
     ("saved", "yaxis2"):
         # ARCH-4 option B batch 1, the same proof against fbae9031:
         # 0d7e582f... -> 33ca4736....  Batch 3c, the same proof against
         # 7d534965: 33ca4736... -> 6ba2a5d4....  E4, against bcd914ec:
-        # 6ba2a5d4... -> 83b6fc24....
-        "83b6fc242b44537fb7a835c7597e789568815dbf1fadcc5e7160a78aa72df924",
+        # 6ba2a5d4... -> 83b6fc24....  The percentile's split and dot's
+        # binary search, against fe14573c: 83b6fc24... -> 8f05654d....
+        "8f05654d75a78c33e9417545622db0088f217a22784cacb3f45b5f2963bda79c",
     ("served", "plain"):
         "85adaf761c753e411a344c0ecc490bfeb40e7e1752e4a93a848668f09d70c6e5",
     ("served", "yaxis2"):

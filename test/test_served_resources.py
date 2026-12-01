@@ -588,8 +588,10 @@ _SAVED_DIGEST = (
     # dash_cvar_relevel take the kept identities a caller holds); the same
     # proof against 82f6e855.  6df22a8 -> b42e514: ARCH-4 option B, E4
     # (the generated blocks' markers leave the page's text); the same proof
-    # against bcd914ec.
-    "b42e51407afce394003cf573d6488a77789d13b1133fceb58e7bae516f6261d7")
+    # against bcd914ec.  b42e514 -> 5f655c1: the percentile's rule split
+    # (dash_pctl_at, dash_pctl_of) and dot's count by binary search; the
+    # same proof against fe14573c.
+    "5f655c1a1f8f8e17ba439df67d1f589410760d48a2e385936790a6af7f6b6186")
 
 
 # ===========================================================================

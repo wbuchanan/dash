@@ -313,7 +313,7 @@ PAIRS = {
     "dash_minor_rule": {"py": "_dash_minor_rule", "route": "engine", "how": "same"},
     "dash_natscale": {"py": "_dash_natscale_ticks", "route": "engine", "how": "same"},
     "dash_natural_cubic_spline": {"py": "_natural_cubic_spline", "route": "engine", "how": "same"},
-    "dash_pctl": {"py": "_stata_percentile", "route": "engine", "how": "same"},
+    "dash_pctl": {"py": None, "route": "engine", "how": "same"},
     "dash_qfit_design": {"py": "_qfit_design", "route": "engine", "how": "values"},
     "dash_r_betacf": {"py": None, "route": "engine", "how": "same"},
     "dash_r_betainc": {"py": None, "route": "engine", "how": "near", "shape": "same",

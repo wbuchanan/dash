@@ -34320,10 +34320,17 @@ _KDE_BANDWIDTH_RULE = "silverman-0.9-min-sd-iqr/1.349"
 
 def _stata_percentile(sorted_arr: "np.ndarray", p: float) -> float:
     """Stata's percentile of the ascending *sorted_arr* (*p* in [0, 100]),
-    as a float: the page's own ``dash_pctl`` (ARCH-4 option B), which the
-    sorted values are handed to."""
-    return float(_dash_js("dash_pctl", np.asarray(sorted_arr, dtype=float),
-                          float(p)))
+    as a float: the page's own rule (ARCH-4 option B), which names the
+    order statistics to take (``dash_pctl_at``, remembered for the
+    process) and combines the two values it is handed (``dash_pctl_of``),
+    so only those cross to the engine, not the column."""
+    n = len(sorted_arr)
+    at = _dash_js_memo("dash_pctl_at", float(n), float(p))
+    if at is None:
+        return math.nan
+    a, b = int(at[0]), int(at[1])
+    return float(_dash_js("dash_pctl_of", float(sorted_arr[a]),
+                          float(sorted_arr[b]), a == b))
 
 
 def _stata_weighted_percentile(sorted_arr: "np.ndarray",
@@ -38489,25 +38496,41 @@ dash_apply_kpis(new_data, [], [], ROW_ID);  // superseded below
 // integer when it is within a RELATIVE 1e-15 of one, as Stata's _pctile
 // decides (measured; see _stata_percentile).  `sorted` must be ascending.
 function dash_pctl(sorted, p) { return dash_r_pctl(sorted, p); }
-function dash_r_pctl(xs, p) {
-let n, i, r, k;
-n = xs.length;
+// Stata's percentile of n ascending values ([R] summarize): the order
+// statistics it takes, [a, b] (0-based): x_a when a === b, else the mean
+// of x_a and x_b (dash_pctl_of); null for no value.  i = n*p/100 counts
+// as whole within a RELATIVE 1e-15 of one, as Stata's _pctile decides
+// (measured on 1,643,898 cases, test/fixtures/kpi_pctile_truth.json).
+function dash_pctl_at(n, p) {
+let i, r, k, m;
 if (n === 0) {
-return NaN;
+return null;
 }
 i = n * p / 100;
 r = Math.floor(i + 0.5);
 if (Math.abs(i - r) <= 1e-15 * Math.abs(i)) {
 if (r >= n) {
-return xs[n - 1];
+return [n - 1, n - 1];
 }
 if (r <= 0) {
-return xs[0];
+return [0, 0];
 }
-return (xs[r - 1] + xs[r]) / 2;
+return [r - 1, r];
 }
 k = Math.ceil(i);
-return xs[(n < (1 > k ? 1 : k) ? n : (1 > k ? 1 : k)) - 1];
+m = (n < (1 > k ? 1 : k) ? n : (1 > k ? 1 : k)) - 1;
+return [m, m];
+}
+// The percentile from the order statistics dash_pctl_at names.
+function dash_pctl_of(a, b, same) {
+return same ? a : (a + b) / 2;
+}
+function dash_r_pctl(xs, p) {
+const at = dash_pctl_at(xs.length, p);
+if (at === null) {
+return NaN;
+}
+return dash_pctl_of(xs[at[0]], xs[at[1]], at[0] === at[1]);
 }
 // Stata's WEIGHTED percentile ([R] summarize): with W_j the running sum of
 // the weights of the sorted values and P = p/100 * W, the first j with
@@ -52133,10 +52156,15 @@ function dash_dot_positions(lo, hi, vals, extend, ndots, max) {
                 if (sign === 1) up = seq; else down = seq;
                 for (let i = 0; i < ends.length; i++) {
                     if (!ok[i] || ((ends[i] >= base) !== (sign === 1))) continue;
-                    let c = 0;
-                    if (sign === 1) { while (c < seq.length && seq[c] <= ends[i]) c++; }
-                    else { while (c < seq.length && seq[c] >= ends[i]) c++; }
-                    counts[i] = c;
+                    // the dots of seq up to ends[i]: seq is monotonic, so a
+                    // binary search finds the walk's count
+                    let lo = 0, hi = seq.length;
+                    while (lo < hi) {
+                        const m = (lo + hi) >> 1;
+                        if (sign === 1 ? seq[m] <= ends[i] : seq[m] >= ends[i]) lo = m + 1;
+                        else hi = m;
+                    }
+                    counts[i] = lo;
                 }
             }
         } else {
