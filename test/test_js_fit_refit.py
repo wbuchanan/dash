@@ -2496,7 +2496,8 @@ class TestFpTwin:
         else:
             x = _fp_xy(case)[0]
         got = _js("dash_fp_prepare(" + js_runner._floats(x) + ")")
-        shift, scale = dr.GlyphMapper._fp_prepare(x)
+        pr = dr._dash_js("dash_fp_prepare", np.asarray(x, dtype=float))
+        shift, scale = pr["shift"], pr["scale"]
         assert got["shift"] == pytest.approx(shift, rel=1e-15, abs=0)
         assert got["scale"] == scale
 

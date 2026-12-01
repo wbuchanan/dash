@@ -25134,18 +25134,10 @@ class GlyphMapper:
     # _fp_transform (one power of x, NaN where x <= 0) and _fit_fp2 (the
     # powers and coefficients of _fp_fit, or a flat line at the mean of y
     # when no model fits) stood here.  Only tests called them: fpfit and
-    # fpfitci build the design with _fp_design on the x _fp_prepare has
+    # fpfitci build the design with _fp_design on the x dash_fp_prepare has
     # made positive, and draw NOTHING when _fp_fit finds no model -- the
     # flat line was a fallback no render ever drew.  Deleted by WP-26
     # (24sep2026); their tests are _fp_design's, _fp_fit's and map_fpfit's.
-
-    @staticmethod
-    def _fp_prepare(x: "np.ndarray") -> "tuple[float, float]":
-        """fracpoly's shift and scale for *x* (``fracpoly``'s
-        ``_fp_prepare``): the page's ``dash_fp_prepare``.  ``(shift,
-        scale)``."""
-        r = _dash_js("dash_fp_prepare", np.asarray(x, dtype=float))
-        return float(r["shift"]), float(r["scale"])
 
     @classmethod
     def _fp_design(cls, xx: "np.ndarray", p1: float, p2: float
@@ -25157,140 +25149,6 @@ class GlyphMapper:
                                    np.asarray(xx, dtype=float), float(p1),
                                    float(p2)), dtype=float)
 
-    # _fp_screen's bounds: a pair is fitted in full when its screened rss
-    # is within _FP_SCREEN_MARGIN of the centred total sum of squares of
-    # the smallest, or when its 2x2 correlation matrix is conditioned worse
-    # than _FP_SCREEN_COND (the screen's error is then not small enough to
-    # rule it out).
-    _FP_SCREEN_MARGIN = 1e-9
-    _FP_SCREEN_COND = 1e6
-
-    @classmethod
-    def _fp_screen(cls, xx: "np.ndarray", y: "np.ndarray",
-                   w: "np.ndarray | None" = None,
-                   wtype: "str | None" = None) -> "set":
-        """The power pairs of :meth:`_fp_fit`'s search that could win it.
-
-        The search fitted all 36 pairs with :func:`_dash_wls` -- a Gram-
-        Schmidt pass and two SVDs of the n x 3 design each -- 2 to 7 s at
-        1e6 rows, repeated on every served filter move (BUGS.md, "lowess
-        and fpfit cost more than they need to on large data").  Here each
-        pair's residual sum of squares is found from its centred 2x2 normal
-        equations: every power column is built once (as ``_fp_design``
-        builds it), centred, and crossed with the other and with y, one
-        pass each.  Where the screen vouches for a pair (below), its rss
-        was within 2.7e-12 of the centred total sum of squares (TSS) of the
-        full fit's on every pair of 120 probe datasets (20 to 3,000 rows,
-        weighted and not; x uniform, lognormal, 1e4 + U(0,1), in (0.001,
-        0.01) and rounded to ten values; y noisy or an exact FP curve;
-        24sep2026), so a pair whose screened rss exceeds the smallest by
-        more than ``_FP_SCREEN_MARGIN`` x TSS -- 1e-9, some 400 times that
-        -- cannot have the smallest full rss.  On 1e5 and 1e6 rows one pair
-        is then fitted in full, where 1e-7 left eight.
-
-        A pair is returned -- fitted in full, as before -- when it is within
-        that margin, or when the screen cannot vouch for it: a column that
-        is not finite (the full search skips it itself), a quantity that
-        overflows, a column whose centred norm is under 1e-6 of its own
-        (the full fit's Gram-Schmidt may omit it), a condition number over
-        the bound, or a raw design whose singular-value ratio is within
-        1000x of the full fit's rank cutoff.  Degenerate data is fitted in
-        full, as slowly as it was; nothing is ruled out that could win.
-
-        Returns:
-            The set of ``(p1, p2)`` pairs to fit in full.
-        """
-        powers = cls._FP_POWERS
-        pairs = [(p1, p2) for i, p1 in enumerate(powers) for p2 in powers[i:]]
-        every = set(pairs)
-        n = len(xx)
-        with np.errstate(all="ignore"):
-            # Every sum is numpy's own pairwise sum, never np.dot: a dot
-            # goes to OpenBLAS's thread pool, which on a loaded machine
-            # costs a hundred times the arithmetic (see _stata_lowess).
-            ww = None if w is None else _dash_weight_norm(w, wtype, n)
-
-            def _wsum(v):
-                # sum of w * v, on a scratch copy when weighted
-                return float(v.sum() if ww is None else (ww * v).sum())
-
-            W = float(n) if ww is None else float(ww.sum())
-            if not (np.isfinite(W) and W > 0.0) or (
-                    ww is not None and not np.all(np.isfinite(ww))):
-                return every
-            ybar = _wsum(y) / W
-            yc = y - ybar
-            wyc = yc if ww is None else ww * yc
-            tss = float((wyc * yc).sum())
-            if not (np.isfinite(tss) and tss > 0.0):
-                return every
-            lnx = np.log(xx)
-            eps_rank = 1e3 * np.finfo(float).eps * max(n, 3)
-            sqW = math.sqrt(W)
-
-            def _column(h):
-                # (mean, centred column, weighted centred column, centred
-                # square norm, raw square norm, cross with y), or None when
-                # the column is not finite -- the full search skips it.
-                if not np.all(np.isfinite(h)):
-                    return None
-                m = _wsum(h) / W
-                hc = h - m
-                whc = hc if ww is None else ww * hc
-                return (m, hc, whc, float((whc * hc).sum()),
-                        _wsum(h * h), float((whc * yc).sum()))
-
-            base = {p: _column(lnx if p == 0.0 else np.power(xx, p))
-                    for p in powers}
-            screened = {}
-            vouch = set()
-            for p1, p2 in pairs:
-                a = base[p1]
-                if a is None:
-                    vouch.add((p1, p2))
-                    continue
-                if p1 == p2:
-                    h1 = lnx if p1 == 0.0 else np.power(xx, p1)
-                    b = _column(h1 * lnx)
-                else:
-                    b = base[p2]
-                if b is None:
-                    vouch.add((p1, p2))
-                    continue
-                ma, _hca, wha, caa, rawa, ga = a
-                mb, hcb, _whb, cbb, rawb, gb = b
-                cab = float((wha * hcb).sum())
-                vals = (ma, mb, caa, cbb, rawa, rawb, ga, gb, cab)
-                if (not all(math.isfinite(v) for v in vals)
-                        or not (caa > 1e-12 * rawa and cbb > 1e-12 * rawb)):
-                    vouch.add((p1, p2))
-                    continue
-                r = cab / math.sqrt(caa * cbb)
-                one_r2 = 1.0 - r * r
-                if (not math.isfinite(r) or abs(r) >= 1.0
-                        or (1.0 + abs(r)) / (1.0 - abs(r)) > cls._FP_SCREEN_COND
-                        or cbb * one_r2 <= 1e-12 * rawb):
-                    vouch.add((p1, p2))
-                    continue
-                R = np.array([[sqW, sqW * ma, sqW * mb],
-                              [0.0, math.sqrt(caa), cab / math.sqrt(caa)],
-                              [0.0, 0.0, math.sqrt(cbb * one_r2)]])
-                sv = np.linalg.svd(R, compute_uv=False)
-                if not (sv[-1] > eps_rank * sv[0]):
-                    vouch.add((p1, p2))
-                    continue
-                g1 = ga / math.sqrt(caa)
-                g2 = gb / math.sqrt(cbb)
-                rss = tss - (g1 * g1 - 2.0 * r * g1 * g2 + g2 * g2) / one_r2
-                if not math.isfinite(rss):
-                    vouch.add((p1, p2))
-                    continue
-                screened[(p1, p2)] = rss
-        if not screened:
-            return every
-        cut = min(screened.values()) + cls._FP_SCREEN_MARGIN * tss
-        return vouch | {pq for pq, v in screened.items() if v <= cut}
-
     @classmethod
     def _fp_fit(
         cls,
@@ -25299,50 +25157,27 @@ class GlyphMapper:
         w: "np.ndarray | None" = None,
         wtype: "str | None" = None,
     ) -> "dict | None":
-        """``fracpoly regress y x [w]`` with degree 2: the 36 power pairs
-        ``p1 <= p2`` from ``_FP_POWERS`` (repeats included), the one with
-        the smallest (weighted) residual sum of squares, on the shifted and
-        scaled x of :meth:`_fp_prepare` (frac_154.ado:286-340; deviance is
-        monotone in RSS at fixed N).
-
-        Returns:
-            None when no model can be fitted, else a dict with ``p1``,
-            ``p2``, ``shift``, ``scale`` and the :func:`_dash_wls` fit
-            (``beta``, ``df``, ``cov``, ``s2`` ...) of the winning design.
-        """
-        x = np.asarray(x, dtype=float)
-        y = np.asarray(y, dtype=float)
-        # A constant y: fracpoly's null model has rss 0, deviance -1e30, and
-        # no model can beat it -- r(498), twoway draws nothing (the WP-18
-        # review).  dash drew a flat line.
-        if len(y) == 0 or not (float(np.ptp(y)) > 0.0):
+        """``fracpoly regress y x [w]`` with degree 2: the page's
+        ``dash_fp_fit``.  Of the 36 power pairs ``p1 <= p2`` of
+        ``_FP_POWERS`` (repeats included), those the page's screen cannot
+        rule out are fitted by :func:`_dash_wls`'s rules on the shifted and
+        scaled x of the page's ``dash_fp_prepare``, and the smallest weighted residual
+        sum of squares wins, the first in search order on a tie
+        (frac_154.ado:286-340; deviance is monotone in RSS at fixed N).
+        None when no model can be fitted (a constant y: r(498), twoway
+        draws nothing), else the winning fit with ``p1``, ``p2``,
+        ``shift`` and ``scale``."""
+        fit = _dash_js("dash_fp_fit", np.asarray(x, dtype=float),
+                       np.asarray(y, dtype=float),
+                       None if w is None else np.asarray(w, dtype=float),
+                       wtype, list(cls._FP_POWERS), arrays="numpy")
+        if fit is None:
             return None
-        shift, scale = cls._fp_prepare(x)
-        if not (scale > 0.0):
-            return None
-        xx = (x + shift) / scale
-        # Only the pairs that could have the smallest rss are fitted in
-        # full (_fp_screen); the rest provably lose, so the winner, and so
-        # every drawn value, is the one the full search picks.
-        candidates = cls._fp_screen(xx, y, w, wtype)
-        best = None
-        for i, p1 in enumerate(cls._FP_POWERS):
-            for p2 in cls._FP_POWERS[i:]:
-                if (p1, p2) not in candidates:
-                    continue
-                X = cls._fp_design(xx, p1, p2)
-                if not np.all(np.isfinite(X)):
-                    continue
-                try:
-                    fit = _dash_wls(X, y, w, wtype)
-                except np.linalg.LinAlgError:
-                    continue
-                if not np.isfinite(fit["rss"]):
-                    continue
-                if best is None or fit["rss"] < best["rss"]:
-                    best = dict(fit, p1=float(p1), p2=float(p2),
-                                shift=shift, scale=scale)
-        return best
+        fit["beta"] = np.asarray(fit["beta"], dtype=float)
+        fit["resid"] = np.asarray(fit["resid"], dtype=float)
+        fit["keep"] = [int(i) for i in fit["keep"]]
+        fit["rank"] = int(fit["rank"])
+        return fit
 
     @staticmethod
     def _fp_plot_grid(x_all: "np.ndarray", y_all: "np.ndarray",
@@ -25417,7 +25252,7 @@ class GlyphMapper:
                                    options)
         # Two observations are enough for twoway fpfit (auto in 1/2 draws
         # 22 and 17; three collapsed rows with fweights, df 15, draw a
-        # fit).  dash wanted four.  _fp_prepare refuses one distinct x.
+        # fit).  dash wanted four.  dash_fp_prepare refuses one distinct x.
         fit = self._fp_fit(x, y, w, wtype) if len(x) >= 2 else None
         if fit is None:
             # An empty layer is still the user's layer: its own style and
@@ -34905,109 +34740,32 @@ def _dash_invnormal(p) -> float:
 def _dash_wls(X: "np.ndarray", y: "np.ndarray",
               w: "np.ndarray | None" = None,
               wtype: "str | None" = None) -> dict:
-    """``regress y X [w]`` as Stata reports it, for the fitted lines' bands.
-
-    Weighted least squares on the design *X* (with its constant column),
-    the weights normalised by :func:`_dash_weight_norm`: ``N`` is their
-    sum (the observation count for aw/pw, the frequency total for fw),
-    ``df = N - rank``, ``s2 = sum w e^2 / df``.  For pweights the
-    covariance is the HC1 sandwich Stata's robust VCE uses (measured on
-    auto [pw=rep78]: stdp 1.2286585 at x=1760, where the model-based value
-    is .8380293).
-
-    A column that adds nothing to the columns BEFORE it is omitted, its
-    coefficient 0 -- regress drops the later of a collinear pair (which of
-    x and x^2 qfitci keeps on an x with two values is twoway's own rule,
-    applied by :func:`_qfit_design`), with df N - 2.  The
-    remaining fit and its covariance are held in SVD form, with lstsq's
-    rank cutoff, because ``s2 * inv(X'WX)`` squares the condition number:
-    on a date-time x (a large offset against its range) the band came out
-    at 0.09 to 1.2 times Stata's half-width, and on the singular design of
-    a two-valued x with the wrong df and zero width (the WP-18 review).
-    :func:`_dash_fitci_se` evaluates the band in that basis.
-
-    Returns:
-        ``beta, resid, rss, N, df, s2, cov`` (``cov`` on *X*, zero rows and
-        columns for an omitted one) and the basis ``keep``, ``basis``,
-        ``meat`` the band is computed from.  Raises
-        ``numpy.linalg.LinAlgError`` when no column is usable.
-    """
-    X = np.asarray(X, dtype=float)
-    y = np.asarray(y, dtype=float)
-    n, k = X.shape
-    ww = _dash_weight_norm(w, wtype, n)
-    sw = np.sqrt(ww)
-    Xw = X * sw[:, None]
-    yw = y * sw
-    # Exact collinearity, in column order (twice-orthogonalised Gram-
-    # Schmidt): a column whose residual on the earlier kept ones is below
-    # 1e-12 of its own norm is omitted.  Near-collinearity is left to the
-    # SVD cutoff below, which is what lstsq did.
-    keep: "list[int]" = []
-    Q = np.zeros((n, 0))
-    for j in range(k):
-        v = Xw[:, j].copy()
-        nv0 = float(np.linalg.norm(v))
-        if not (nv0 > 0.0) or not np.isfinite(nv0):
-            continue
-        for _ in range(2):
-            v = v - Q @ (Q.T @ v)
-        nv = float(np.linalg.norm(v))
-        if nv > 1e-12 * nv0:
-            keep.append(j)
-            Q = np.column_stack([Q, v / nv])
-    if not keep:
+    """``regress y X [w]`` as Stata reports it, for the fitted lines and
+    their bands: the page's ``dash_wls``.  The weights are normalised as
+    regress uses them (``N`` their sum, ``df = N - rank``, ``s2 = sum w e^2
+    / df``); a column that adds nothing to the columns before it is
+    omitted, its coefficient 0 (regress drops the later of a collinear
+    pair); the rank is lstsq's on the raw design, which reproduces regress
+    where it drops a nearly collinear term (5-minute %tc data, df N - 2);
+    at full rank the arithmetic runs on a centred and scaled copy of the
+    column space, as a date-time x needs; the fit is held in SVD form, and
+    for pweights with the HC1 sandwich of Stata's robust VCE (auto
+    [pw=rep78]: stdp 1.2286585 at x=1760, the model-based value .8380293).
+    Returns ``beta`` and ``resid`` (float arrays), ``rss``, ``N``, ``df``,
+    ``s2``, ``rank`` and the basis ``keep``, ``T``, ``basis``, ``meat``
+    :func:`_dash_fitci_se` reads the band from.  Raises
+    ``numpy.linalg.LinAlgError`` when no column is usable."""
+    fit = _dash_js("dash_wls", np.asarray(X, dtype=float),
+                   np.asarray(y, dtype=float),
+                   None if w is None else np.asarray(w, dtype=float), wtype,
+                   arrays="numpy")
+    if fit is None:
         raise np.linalg.LinAlgError("no usable column in the design")
-    Xk = X[:, keep]
-    kk = len(keep)
-    # The RANK is lstsq's, on the raw design: that is the decision which
-    # reproduced Stata where its regress drops a nearly collinear term (5-
-    # minute %tc data, df N - 2 -- the WP-18 review).  When the raw design
-    # is full rank the ARITHMETIC runs on a centred and scaled copy of the
-    # same column space, Z = X T -- predictions and their variances are
-    # invariant to T -- because on a date-time x even the SVD of the raw
-    # design loses the band: x0' V S^-1 cancels (30% off an exact
-    # reparameterisation, hourly milliseconds with powers 1 and 2).
-    s_raw = np.linalg.svd(Xk * sw[:, None], compute_uv=False)
-    r = int((s_raw > np.finfo(float).eps * max(n, kk) * s_raw[0]).sum())
-    T = None
-    if r == kk:
-        const = [j for j in range(kk) if float(np.ptp(Xk[:, j])) == 0.0]
-        T = np.eye(kk)
-        W = float(ww.sum())
-        for j in range(kk):
-            if j in const:
-                continue
-            col = Xk[:, j]
-            mu = float(np.dot(ww, col)) / W if const else 0.0
-            sd = math.sqrt(float(np.dot(ww, (col - mu) ** 2)) / W) or 1.0
-            if const:
-                T[const[0], j] = -mu / sd
-            T[j, j] = 1.0 / sd
-        Z = Xk @ T
-    else:
-        Z = Xk
-    U, S, Vt = np.linalg.svd(Z * sw[:, None], full_matrices=False)
-    U, S, Vt = U[:, :r], S[:r], Vt[:r]
-    bz = Vt.T @ ((U.T @ yw) / S)
-    beta = np.zeros(k)
-    beta[keep] = bz if T is None else T @ bz
-    resid = y - (Z @ bz)
-    rss = float(np.dot(ww, resid * resid))
-    N = float(ww.sum())
-    df = N - r
-    s2 = rss / df if df > 0 else float("nan")
-    basis = Vt.T / S                           # z0' basis = z0' V S^-1
-    meat = None
-    if wtype == "pw":
-        meat = (U * (ww * resid * resid)[:, None]).T @ U * (n / max(n - r, 1))
-    cov_z = (s2 * (basis @ basis.T) if meat is None
-             else basis @ meat @ basis.T)
-    cov = np.zeros((k, k))
-    cov[np.ix_(keep, keep)] = cov_z if T is None else T @ cov_z @ T.T
-    return {"beta": beta, "resid": resid, "rss": rss, "N": N, "df": df,
-            "s2": s2, "cov": cov, "rank": r, "keep": keep, "T": T,
-            "basis": basis, "meat": meat}
+    fit["beta"] = np.asarray(fit["beta"], dtype=float)
+    fit["resid"] = np.asarray(fit["resid"], dtype=float)
+    fit["keep"] = [int(i) for i in fit["keep"]]
+    fit["rank"] = int(fit["rank"])
+    return fit
 
 
 def _qfit_design(x: "np.ndarray", x_fit: "np.ndarray"
@@ -35032,35 +34790,16 @@ def _dash_fitci_std(options) -> str:
 
 def _dash_fitci_se(Xg: "np.ndarray", fit: dict, std: str) -> "np.ndarray":
     """The standard error a fitted line's band is built from, at the grid
-    design *Xg*: ``stdp = sqrt(x0' V x0)``; ``stdf = sqrt(stdp^2 + s^2)``;
-    ``stdr = sqrt(s^2 - stdp^2)``, missing where that is negative (Stata
-    gives missing; it cannot happen inside the observed range).  Measured
-    on auto at x=1760: stdp .76500711, stdf 3.522953 = sqrt(stdp^2 +
-    3.4388896^2), stdr 3.3527192 = sqrt(3.4388896^2 - stdp^2)."""
-    if "basis" in fit:
-        # The basis _dash_wls keeps: x0' V x0 without forming V on X, whose
-        # entries cancel catastrophically when X is ill conditioned.
-        zg = np.asarray(Xg, dtype=float)[:, fit["keep"]]
-        if fit.get("T") is not None:
-            zg = zg @ fit["T"]                  # centre and scale first
-        a = zg @ fit["basis"]
-        if fit.get("meat") is None:
-            var_fit = fit["s2"] * np.einsum("gi,gi->g", a, a)
-        else:
-            var_fit = np.einsum("gi,ij,gj->g", a, fit["meat"], a)
-    else:
-        var_fit = np.einsum("ij,jk,ik->i", Xg, fit["cov"], Xg)
-    stdp2 = np.maximum(var_fit, 0.0)
-    if std == "none":
-        # A band twoway refuses (stdf/stdr after weighted or robust
-        # estimation): no band at all.
-        return np.full(len(stdp2), np.nan)
-    if std == "stdf":
-        return np.sqrt(stdp2 + fit["s2"])
-    if std == "stdr":
-        d = fit["s2"] - stdp2
-        return np.where(d >= 0, np.sqrt(np.maximum(d, 0.0)), np.nan)
-    return np.sqrt(stdp2)
+    design *Xg*, from a fit of :func:`_dash_wls`: the page's
+    ``dash_fitci_se`` (``stdp = sqrt(x0' V x0)``, in the fit's SVD form;
+    ``stdf = sqrt(stdp^2 + s^2)``; ``stdr = sqrt(s^2 - stdp^2)``, missing
+    where that is negative, as Stata gives it; "none", a band twoway
+    refuses, missing everywhere).  Measured on auto at x=1760: stdp
+    .76500711, stdf 3.522953, stdr 3.3527192.  A float array."""
+    return np.asarray(_dash_js(
+        "dash_fitci_se", np.asarray(Xg, dtype=float),
+        {k: fit[k] for k in ("keep", "T", "basis", "meat", "s2", "rank")},
+        std, arrays="numpy"), dtype=float)
 
 
 def _natural_cubic_spline(kx: "np.ndarray", ky: "np.ndarray",

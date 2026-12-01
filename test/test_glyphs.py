@@ -2897,7 +2897,7 @@ class TestLpolyFpfit:
     # The four below called _fit_fp2 and _fp_transform, which only tests
     # called; WP-26 deleted both (24sep2026).  fpfit and fpfitci fit with
     # _fp_fit and build each power's column with _fp_design, on the x
-    # _fp_prepare has made positive, so the same inputs are asked of those,
+    # dash_fp_prepare has made positive, so the same inputs are asked of those,
     # with the same expected values -- except the last, whose NaN was an
     # answer for a path no fit takes; it asserts what fracpoly does instead.
 
@@ -2930,7 +2930,9 @@ class TestLpolyFpfit:
         times each) generates its powers of X = (x+2), e(fp_shft) 2 and
         e(fp_sfac) 1 -- so -1, 0 and 1 reach the power as 1, 2 and 3."""
         x = np.array([-1.0, 0.0, 1.0])
-        shift, scale = GlyphMapper._fp_prepare(x)
+        import dash_render
+        pr = dash_render._dash_js("dash_fp_prepare", x)
+        shift, scale = pr["shift"], pr["scale"]
         assert (shift, scale) == (2.0, 1.0)
         xx = (x + shift) / scale
         r = GlyphMapper._fp_design(xx, 0.5, 1.0)[:, 1]

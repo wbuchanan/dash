@@ -29,6 +29,19 @@ _RNG = np.random.default_rng(20260923)
 # ======================================================================
 # _dash_weight_spec -- the (type, variable) a plot's options carry
 # ======================================================================
+
+def _quad(X, C):
+    """diag(X C X'): each row's variance under the covariance *C*."""
+    X = np.asarray(X, dtype=float)
+    return np.einsum("ij,jk,ik->i", X, C, X)
+
+
+def _var_at(fit, X):
+    """The variance a fit of _dash_wls gives each row of *X*: its band's
+    stdp squared (the page's fit is held in SVD form, with no covariance
+    matrix; ARCH-4 option B)."""
+    return dr._dash_fitci_se(X, fit, "stdp") ** 2
+
 class TestWeightSpec:
     def test_no_clause_is_unweighted(self):
         assert dr._dash_weight_spec({}) == (None, "")
@@ -97,8 +110,8 @@ class TestWls:
         np.testing.assert_allclose(fit["beta"], beta, rtol=1e-12)
         assert fit["N"] == self.n and fit["df"] == self.n - 2
         assert fit["s2"] == pytest.approx(s2, rel=1e-12)
-        np.testing.assert_allclose(fit["cov"], s2 * np.linalg.inv(self.X.T @ self.X),
-                                   rtol=1e-10)
+        np.testing.assert_allclose(_var_at(fit, self.X), _quad(
+            self.X, s2 * np.linalg.inv(self.X.T @ self.X)), rtol=1e-10)
 
     def test_a_frequency_weight_is_the_replicated_regression(self):
         rep = np.repeat(np.arange(self.n), self.fw.astype(int))
@@ -109,7 +122,8 @@ class TestWls:
         assert got["df"] == pytest.approx(len(rep) - 2)
         np.testing.assert_allclose(got["beta"], want["beta"], rtol=1e-10)
         assert got["s2"] == pytest.approx(want["s2"], rel=1e-10)
-        np.testing.assert_allclose(got["cov"], want["cov"], rtol=1e-9)
+        np.testing.assert_allclose(_var_at(got, self.X), _var_at(want, self.X),
+                                   rtol=1e-9)
 
     def test_an_analytic_weight_is_scale_free_with_n_minus_k_df(self):
         got = dr._dash_wls(self.X, self.y, self.aw, "aw")
@@ -123,7 +137,8 @@ class TestWls:
         assert got["N"] == pytest.approx(self.n) and got["df"] == pytest.approx(self.n - 2)
         assert got["s2"] == pytest.approx(s2, rel=1e-10)
         np.testing.assert_allclose(scaled["beta"], got["beta"], rtol=1e-10)
-        np.testing.assert_allclose(scaled["cov"], got["cov"], rtol=1e-9)
+        np.testing.assert_allclose(_var_at(scaled, self.X), _var_at(got, self.X),
+                                   rtol=1e-9)
 
     def test_a_pweight_gives_the_aweight_line_with_the_hc1_sandwich(self):
         got = dr._dash_wls(self.X, self.y, self.aw, "pw")
@@ -133,8 +148,9 @@ class TestWls:
         A = np.linalg.inv(self.X.T @ (self.X * self.aw[:, None]))
         u = self.X * (self.aw * e)[:, None]
         hc1 = A @ (u.T @ u) @ A * self.n / (self.n - 2)
-        np.testing.assert_allclose(got["cov"], hc1, rtol=1e-9)
-        assert not np.allclose(got["cov"], aw["cov"])
+        np.testing.assert_allclose(_var_at(got, self.X), _quad(self.X, hc1),
+                                   rtol=1e-9)
+        assert not np.allclose(_var_at(got, self.X), _var_at(aw, self.X))
 
     def test_a_collinear_column_is_omitted_as_regress_omits_it(self):
         # regress drops the later of a collinear pair and fits the rest,
@@ -224,8 +240,11 @@ class TestFitciStandardErrors:
         assert dr._dash_fitci_std({"stdf": "stdf"}) == "stdf"
         assert dr._dash_fitci_std({"stdr": "stdr"}) == "stdr"
 
-    # x0' V x0 at the three rows below is 2, 4 and 14; s^2 is 4.
-    FIT = {"cov": np.array([[2.0, 0.5], [0.5, 1.0]]), "s2": 4.0}
+    # x0' V x0 at the three rows below is 2, 4 and 14; s^2 is 4.  V is
+    # given in the form the page's fit holds it: an identity basis with V as
+    # the sandwich's middle (every product exact).
+    FIT = {"keep": [0, 1], "T": None, "basis": np.eye(2),
+           "meat": np.array([[2.0, 0.5], [0.5, 1.0]]), "s2": 4.0, "rank": 2}
     XG = np.array([[1.0, 0.0], [1.0, 1.0], [1.0, 3.0]])
 
     def test_stdp_is_the_prediction_standard_error(self):
@@ -551,22 +570,29 @@ class TestFpDesign:
                                    rtol=1e-15)
 
 
+def _fp_prepare(x):
+    """fracpoly's (shift, scale) for *x*: the page's dash_fp_prepare (ARCH-4
+    option B: the fp search is the page's, which prepares x itself)."""
+    r = dr._dash_js("dash_fp_prepare", np.asarray(x, dtype=float))
+    return float(r["shift"]), float(r["scale"])
+
+
 class TestFpPrepare:
     def test_positive_x_is_only_scaled_by_its_range(self):
-        assert GM._fp_prepare(np.array([1000.0, 1500.0, 2234.0])) == (0.0, 1000.0)
-        assert GM._fp_prepare(np.array([1.0, 3.0, 9.0])) == (0.0, 1.0)
-        shift, scale = GM._fp_prepare(np.array([0.10, 0.12, 0.15]))
+        assert _fp_prepare(np.array([1000.0, 1500.0, 2234.0])) == (0.0, 1000.0)
+        assert _fp_prepare(np.array([1.0, 3.0, 9.0])) == (0.0, 1.0)
+        shift, scale = _fp_prepare(np.array([0.10, 0.12, 0.15]))
         assert shift == 0.0 and scale == pytest.approx(0.1, rel=1e-15)
 
     def test_a_non_positive_minimum_is_shifted_past_zero(self):
         # sorted spacings 2, 1, 2 -> smallest positive 1 -> shift 1 - (-3)
-        shift, scale = GM._fp_prepare(np.array([2.0, -3.0, 0.0, -1.0]))
+        shift, scale = _fp_prepare(np.array([2.0, -3.0, 0.0, -1.0]))
         assert shift == 4.0
         assert scale == 1.0          # shifted range 5: 10^int(log10 5) = 1
 
     def test_a_constant_x_cannot_be_fitted(self):
-        assert GM._fp_prepare(np.array([2.0, 2.0]))[1] == 0.0
-        assert GM._fp_prepare(np.array([-1.0, -1.0])) == (0.0, 0.0)
+        assert _fp_prepare(np.array([2.0, 2.0]))[1] == 0.0
+        assert _fp_prepare(np.array([-1.0, -1.0])) == (0.0, 0.0)
 
 
 class TestFpFitAndPrediction:
@@ -600,8 +626,11 @@ class TestFpFitAndPrediction:
         fit = GM._fp_fit(self.x, y)
         xg = np.array([0.7, 2.0, 5.5])
         Xg = GM._fp_design((xg + fit["shift"]) / fit["scale"], fit["p1"], fit["p2"])
-        want = np.sqrt(np.diag(Xg @ fit["cov"] @ Xg.T))
-        np.testing.assert_allclose(GM._fp_stdp(xg, fit), want, rtol=1e-12)
+        # the covariance the fit describes: s2 inv(X'X) on its own design
+        X = GM._fp_design((self.x + fit["shift"]) / fit["scale"], fit["p1"],
+                          fit["p2"])
+        want = np.sqrt(_quad(Xg, fit["s2"] * np.linalg.inv(X.T @ X)))
+        np.testing.assert_allclose(GM._fp_stdp(xg, fit), want, rtol=1e-9)
         assert fit["df"] == len(self.x) - 3
 
     def test_no_model_for_a_constant_x(self):

@@ -249,3 +249,306 @@ The callback text of every page that carries the format writer changed in the co
 |  | saved after, callback text masked | 3.9 | `a1dab931dc947cee` | `81880b37b391725f` |
 
 The model baselines of both Bokeh versions were re-taken after this check.
+
+## 6. 01dec2026: least squares, the band and the fp search are the page's (ARCH-4 option B)
+
+- **Not a bug fix.**  The maintainer chose option B on 01dec2026 and ruled on 28nov2026 that fitted-line numbers may change in insignificant digits; PLAN.md's BR-B2 bounds a changed number at 1e-9 of the largest magnitude in its column.
+- **Change:** `dash_render.py`: `_dash_wls`, `_dash_fitci_se` and `GlyphMapper._fp_fit` call the page's `dash_wls`, `dash_fitci_se` and `dash_fp_fit`; `GlyphMapper._fp_screen` (with `_FP_SCREEN_MARGIN` and `_FP_SCREEN_COND`) and `GlyphMapper._fp_prepare` are deleted, no code that runs reaching them (the page's search screens and prepares x itself).  A fit no longer carries `cov`: the band is read from its SVD form, as before.
+- **What changes in a number:** old against new on the record's real calls: least squares to 1.2e-15 (fitted values) and 4.4e-14 (band), the fp search's curve to 1.2e-15 and band to 3.1e-15, with the same powers, df and rank.
+
+### Records that changed
+
+| Check | Result |
+|---|---|
+| Drawn models and after a move, 1,002 entries, Bokeh 3.9 and 3.8, callback text masked | 946 identical; the same 56 differ under both, in their first draws (saved and served) and, for 30, the served after-move state |
+| The largest change in any drawn number of those 56 (each entry drawn by the old tree and the new, its documents in canonical form with the callback text masked, every model paired by type and shape) | 5.3e-14, a range end against itself; in a data source 5.6e-15 |
+| The page's functions on their recorded inputs | identical (the page's script did not change) |
+
+| Entry | Part | Bokeh | Old digest | New digest |
+|---|---|---|---|---|
+| `corpus/bartype numkeys below noback zvarlabel (WP-47 basic:PT-11)` (largest change 7.2e-16) | saved, callback text masked | 3.8 | `87b265a7625bf4bd` | `e76886dddf1c608d` |
+|  | saved, callback text masked | 3.9 | `f19ed9cdba72631d` | `81ca93ccf9073b97` |
+|  | served, callback text masked | 3.8 | `159fd44ad12020a9` | `c7baa42841e11db9` |
+|  | served, callback text masked | 3.9 | `3260d8d1f7aca8df` | `8967285d38c102b1` |
+| `corpus/fpfit` (largest change 8.6e-16) | saved, callback text masked | 3.8 | `c5371343062410d2` | `10eeec4e6273cc91` |
+|  | saved, callback text masked | 3.9 | `91deceef680ea098` | `1189b8fbc860a1ad` |
+|  | served, callback text masked | 3.8 | `c5371343062410d2` | `10eeec4e6273cc91` |
+|  | served, callback text masked | 3.9 | `91deceef680ea098` | `1189b8fbc860a1ad` |
+| `corpus/fpfitci` (largest change 9.2e-16) | saved, callback text masked | 3.8 | `a1a9b8525da355b3` | `d99779f455ef97e4` |
+|  | saved, callback text masked | 3.9 | `2a496c7fc3d44390` | `d766be8869477482` |
+|  | served, callback text masked | 3.8 | `a1a9b8525da355b3` | `d99779f455ef97e4` |
+|  | served, callback text masked | 3.9 | `2a496c7fc3d44390` | `d766be8869477482` |
+| `corpus/fpfitci at level(90)` (largest change 1.0e-15) | saved, callback text masked | 3.8 | `4270202f5fff6b65` | `526ba7f57c32bdc6` |
+|  | saved, callback text masked | 3.9 | `3e7554b06af694d5` | `0762872cfb461c7f` |
+|  | served, callback text masked | 3.8 | `4270202f5fff6b65` | `526ba7f57c32bdc6` |
+|  | served, callback text masked | 3.9 | `3e7554b06af694d5` | `0762872cfb461c7f` |
+| `corpus/legend(order(1 "Group 2" 3 "Three"))` (largest change 2.4e-16) | saved, callback text masked | 3.8 | `8593460bc9caf147` | `99b46810eb527477` |
+|  | saved, callback text masked | 3.9 | `ccef9063f0598e89` | `e2cb13c2692b44dd` |
+|  | served, callback text masked | 3.8 | `b2580f5c779b8657` | `74c8277b5a8b7085` |
+|  | served, callback text masked | 3.9 | `b135e245269ff522` | `75cd0c37e6a33424` |
+| `corpus/lfitci` (largest change 7.2e-16) | saved, callback text masked | 3.8 | `06135723c12f1a9d` | `3fb3231ca8c35d3d` |
+|  | saved, callback text masked | 3.9 | `40909875d605fab2` | `1aba665b220ae8a2` |
+|  | served, callback text masked | 3.8 | `06135723c12f1a9d` | `3fb3231ca8c35d3d` |
+|  | served, callback text masked | 3.9 | `40909875d605fab2` | `1aba665b220ae8a2` |
+| `corpus/lfitci at level(90)` (largest change 7.1e-16) | saved, callback text masked | 3.8 | `0abfbf6b53416621` | `fc3fe0e279080630` |
+|  | saved, callback text masked | 3.9 | `78938b424a18c2cb` | `044761b7d8720206` |
+|  | served, callback text masked | 3.8 | `0abfbf6b53416621` | `fc3fe0e279080630` |
+|  | served, callback text masked | 3.9 | `78938b424a18c2cb` | `044761b7d8720206` |
+| `corpus/lfitci ciplot(bar) (WP-46 RH-3)` (largest change 3.2e-16) | saved, callback text masked | 3.8 | `74cfaf9722a415d2` | `f9559524b5f99988` |
+|  | saved, callback text masked | 3.9 | `10e3a69b39d4f405` | `2090de19f5609d72` |
+|  | served, callback text masked | 3.8 | `74cfaf9722a415d2` | `f9559524b5f99988` |
+|  | served, callback text masked | 3.9 | `10e3a69b39d4f405` | `2090de19f5609d72` |
+| `corpus/lfitci fitplot(scatter) ciplot(rcap) (WP-31 C4)` (largest change 3.2e-16) | saved, callback text masked | 3.8 | `bcaacf2c10071c1b` | `f73aaed3e3cbff71` |
+|  | saved, callback text masked | 3.9 | `8144b22d2ed77759` | `f300b01db51ea5e0` |
+|  | served, callback text masked | 3.8 | `bcaacf2c10071c1b` | `f73aaed3e3cbff71` |
+|  | served, callback text masked | 3.9 | `8144b22d2ed77759` | `f300b01db51ea5e0` |
+| `corpus/lfitci nofit (WP-31 C4)` (largest change 7.2e-16) | saved, callback text masked | 3.8 | `cad87db71a7c8f97` | `778f61cced20bfd2` |
+|  | saved, callback text masked | 3.9 | `25fe3bd324e2daf4` | `19700a2839891ac2` |
+|  | served, callback text masked | 3.8 | `cad87db71a7c8f97` | `778f61cced20bfd2` |
+|  | served, callback text masked | 3.9 | `25fe3bd324e2daf4` | `19700a2839891ac2` |
+| `corpus/lfitci nofit then scatter` (largest change 7.2e-16) | saved, callback text masked | 3.8 | `793e1a15fcb74821` | `fcfec71684a1167d` |
+|  | saved, callback text masked | 3.9 | `d2983d85dd0aa4e6` | `e46e2e8947bf334a` |
+|  | served, callback text masked | 3.8 | `19ef8d71405e3ede` | `707f41e4502881a5` |
+|  | served, callback text masked | 3.9 | `48c06e6d41ff8f9c` | `fc53ed7713092253` |
+| `corpus/lfitci under by()` (largest change 6.0e-16) | saved, callback text masked | 3.8 | `7af2fbaf7d4e545b` | `52a4ae1553e8ee5b` |
+|  | saved, callback text masked | 3.9 | `8e4f35e4f2e3f4d3` | `5d17328386b19b7f` |
+|  | served, callback text masked | 3.8 | `7af2fbaf7d4e545b` | `52a4ae1553e8ee5b` |
+|  | served, callback text masked | 3.9 | `8e4f35e4f2e3f4d3` | `5d17328386b19b7f` |
+| `corpus/lfitci with a per-plot level` (largest change 6.9e-16) | saved, callback text masked | 3.8 | `188cb2e1cd2274ea` | `03953b39fed095eb` |
+|  | saved, callback text masked | 3.9 | `16fe9a797fe0cf4e` | `1c670f16c698cebd` |
+|  | served, callback text masked | 3.8 | `188cb2e1cd2274ea` | `03953b39fed095eb` |
+|  | served, callback text masked | 3.9 | `16fe9a797fe0cf4e` | `1c670f16c698cebd` |
+| `corpus/lfitci, clcolor` (largest change 7.2e-16) | saved, callback text masked | 3.8 | `fde54ff4c67c73fe` | `89288a757b7fec3e` |
+|  | saved, callback text masked | 3.9 | `41f105eaf7ff71fc` | `ed296d99fa131efa` |
+|  | served, callback text masked | 3.8 | `fde54ff4c67c73fe` | `89288a757b7fec3e` |
+|  | served, callback text masked | 3.9 | `41f105eaf7ff71fc` | `ed296d99fa131efa` |
+| `corpus/lfitci, fintensity(150)` (largest change 7.2e-16) | saved, callback text masked | 3.8 | `90f76b7645c5b4e7` | `492ebb918a1c8a67` |
+|  | saved, callback text masked | 3.9 | `1ccdff20468252b4` | `6c74083ce6886f3c` |
+|  | served, callback text masked | 3.8 | `90f76b7645c5b4e7` | `492ebb918a1c8a67` |
+|  | served, callback text masked | 3.9 | `1ccdff20468252b4` | `6c74083ce6886f3c` |
+| `corpus/lfitci, stdf` (largest change 8.4e-16) | saved, callback text masked | 3.8 | `1a6f296b06e081cd` | `bd6c9ca81cc153ee` |
+|  | saved, callback text masked | 3.9 | `1f8d4d5ad4e06b04` | `aa10b166cd99795a` |
+|  | served, callback text masked | 3.8 | `1a6f296b06e081cd` | `bd6c9ca81cc153ee` |
+|  | served, callback text masked | 3.9 | `1f8d4d5ad4e06b04` | `aa10b166cd99795a` |
+| `corpus/named styles on a ci fit` (largest change 7.2e-16) | saved, callback text masked | 3.8 | `f9e7e9bba82b56ce` | `f3331209f70078bd` |
+|  | saved, callback text masked | 3.9 | `5a8874702dcabf3c` | `02112bb30e7bb7da` |
+|  | served, callback text masked | 3.8 | `f9e7e9bba82b56ce` | `f3331209f70078bd` |
+|  | served, callback text masked | 3.9 | `5a8874702dcabf3c` | `02112bb30e7bb7da` |
+| `corpus/qfit` (largest change 2.4e-16) | saved, callback text masked | 3.8 | `9e1559ff74cf2dab` | `e02a27e5a1974c2a` |
+|  | saved, callback text masked | 3.9 | `ceb001fd2886dc9a` | `2b137846c4c2ad5e` |
+|  | served, callback text masked | 3.8 | `9e1559ff74cf2dab` | `e02a27e5a1974c2a` |
+|  | served, callback text masked | 3.9 | `ceb001fd2886dc9a` | `2b137846c4c2ad5e` |
+| `corpus/qfitci` (largest change 7.3e-16) | saved, callback text masked | 3.8 | `6dc389b28a5e1ae2` | `371b897ec7037153` |
+|  | saved, callback text masked | 3.9 | `1c8585c1dccf6cd2` | `2eff26ab52f68b14` |
+|  | served, callback text masked | 3.8 | `6dc389b28a5e1ae2` | `371b897ec7037153` |
+|  | served, callback text masked | 3.9 | `1c8585c1dccf6cd2` | `2eff26ab52f68b14` |
+| `corpus/qfitci at level(90)` (largest change 6.6e-16) | saved, callback text masked | 3.8 | `30c2464cf1effbc7` | `5b4c3c06158bec8c` |
+|  | saved, callback text masked | 3.9 | `0d02643138516b24` | `589ae5b817058f97` |
+|  | served, callback text masked | 3.8 | `30c2464cf1effbc7` | `5b4c3c06158bec8c` |
+|  | served, callback text masked | 3.9 | `0d02643138516b24` | `589ae5b817058f97` |
+| `corpus/qfitci, stdr` (largest change 6.6e-16) | saved, callback text masked | 3.8 | `d4297973ebccd545` | `b8bcc0dfd2fed92c` |
+|  | saved, callback text masked | 3.9 | `e083cf9993414bcf` | `8752880dec3a2015` |
+|  | served, callback text masked | 3.8 | `d4297973ebccd545` | `b8bcc0dfd2fed92c` |
+|  | served, callback text masked | 3.9 | `e083cf9993414bcf` | `8752880dec3a2015` |
+| `corpus/vvvthin and none` (largest change 7.2e-16) | saved, callback text masked | 3.8 | `56fe96ef87e60024` | `e58a0a3a43d9e9ef` |
+|  | saved, callback text masked | 3.9 | `96e5eb967d55806a` | `48c50b3a1bc533ab` |
+|  | served, callback text masked | 3.8 | `79954c02d93056b8` | `0dd992c1cdc950ea` |
+|  | served, callback text masked | 3.9 | `67f041b52a27c90c` | `8ac1e1c4bb358ad5` |
+| `move/arch4 weights: fpfit [aw=price], slider` (largest change 6.1e-15) | saved, callback text masked | 3.8 | `189456af9d1b931c` | `c8350d5c1113e97a` |
+|  | saved, callback text masked | 3.9 | `4b13da940d8fd050` | `e63fdccf79c20557` |
+|  | served after, callback text masked | 3.8 | `37c0a07d89fb2d5e` | `f6a933e6ec9799b8` |
+|  | served after, callback text masked | 3.9 | `4d55e2a3022d2371` | `ec9abaab62f27c36` |
+|  | served, callback text masked | 3.8 | `e058fe0cea36dd59` | `c5d85c84ec244212` |
+|  | served, callback text masked | 3.9 | `1322eef6d48ea815` | `b9641688ce6b5bf9` |
+| `move/arch4 weights: lfitci [fw=rep], range` (largest change 8.2e-16) | saved, callback text masked | 3.8 | `3a38cd75dfd2d6c7` | `462c8f851d1aa240` |
+|  | saved, callback text masked | 3.9 | `16af60b47f4721c7` | `c5f4a4f4462a1c79` |
+|  | served after, callback text masked | 3.8 | `ac539500e216fb79` | `121d1c22ca741cbf` |
+|  | served after, callback text masked | 3.9 | `3e8e687247782437` | `2c2da415b3b0e060` |
+|  | served, callback text masked | 3.8 | `ef1f71137ecacc60` | `d29234ce7bbb0729` |
+|  | served, callback text masked | 3.9 | `d986a02cb084ab93` | `07b4e3355dd7aa10` |
+| `move/arch4 weights: qfitci [aw=price], range` (largest change 7.6e-16) | saved, callback text masked | 3.8 | `97095b6414f9c55f` | `ba8204ca42193197` |
+|  | saved, callback text masked | 3.9 | `dafff674a3b1b8cb` | `13daeea7781db3b0` |
+|  | served after, callback text masked | 3.8 | `d8b404e9e77e4f6f` | `1d76f6cbce4c347b` |
+|  | served after, callback text masked | 3.9 | `6fef75731409c7a8` | `30c889cdcaa37ed8` |
+|  | served, callback text masked | 3.8 | `b69f41a455e157e0` | `3f699750253e7b81` |
+|  | served, callback text masked | 3.9 | `ae21e0083716ad63` | `d77caaa54ae29878` |
+| `move/fpfit [aw=weight] (plot grid rule), slider` (largest change 2.1e-15) | saved, callback text masked | 3.8 | `f708ad3cf2d2baa1` | `fd097471b07a1798` |
+|  | saved, callback text masked | 3.9 | `b3d33ea3c746ae98` | `1b07627736fa9ad6` |
+|  | served after, callback text masked | 3.8 | `3104337b43b06d22` | `35b4aeea246479bb` |
+|  | served after, callback text masked | 3.9 | `cd54c6af06f01e72` | `d776f6e11a1ce84a` |
+|  | served, callback text masked | 3.8 | `4209ad49d9658c41` | `c76f6b37a94bb49c` |
+|  | served, callback text masked | 3.9 | `9884d144cc0cbe0b` | `e18cef9e7e822a04` |
+| `move/fpfit emptied, slider to 10000` (largest change 8.6e-16) | saved, callback text masked | 3.8 | `778ed09a959745fb` | `3ceb5c83ffa4fac8` |
+|  | saved, callback text masked | 3.9 | `ac1dfe2a81c756ad` | `f9e43a87fe663834` |
+|  | served after, callback text masked | 3.8 | `5e0c2299589846ba` | `e47a97278d2f75dc` |
+|  | served after, callback text masked | 3.9 | `5e0c2299589846ba` | `e47a97278d2f75dc` |
+|  | served, callback text masked | 3.8 | `7720e6a4cae7139a` | `ce09b424b5f0a590` |
+|  | served, callback text masked | 3.9 | `af74c5b18d069fe0` | `1c14fad1a481d3ec` |
+| `move/fpfit emptied, slider to 11385` (largest change 8.6e-16) | saved, callback text masked | 3.8 | `778ed09a959745fb` | `3ceb5c83ffa4fac8` |
+|  | saved, callback text masked | 3.9 | `ac1dfe2a81c756ad` | `f9e43a87fe663834` |
+|  | served, callback text masked | 3.8 | `7720e6a4cae7139a` | `ce09b424b5f0a590` |
+|  | served, callback text masked | 3.9 | `af74c5b18d069fe0` | `1c14fad1a481d3ec` |
+| `move/fpfit with its own if emptied, slider to 10000` (largest change 5.2e-16) | saved, callback text masked | 3.8 | `f7c44ae26c6de5de` | `ac8f1efb9cf564fe` |
+|  | saved, callback text masked | 3.9 | `7d872a55e37a53e2` | `209a24efa49c38a6` |
+|  | served, callback text masked | 3.8 | `ae9eb0e6b4cae9a9` | `7c88bc871895e5c7` |
+|  | served, callback text masked | 3.9 | `97a6ac7030112132` | `e2483bf8fc72fd4c` |
+| `move/fpfit, dropdown` (largest change 8.6e-16) | saved, callback text masked | 3.8 | `741613df5c0bc45e` | `51917632f25e304c` |
+|  | saved, callback text masked | 3.9 | `5bc5b82e1543ce46` | `7de9054b5362aaff` |
+|  | served after, callback text masked | 3.8 | `1aed9156c230ee5f` | `a2c5529535006321` |
+|  | served after, callback text masked | 3.9 | `18fbd7121ef1ca46` | `ddb6f6d91e4b119e` |
+|  | served, callback text masked | 3.8 | `db9dd67314565f34` | `66098878bae36202` |
+|  | served, callback text masked | 3.9 | `6cde9d67d5a0bc3e` | `3e9f6a11db1e27a3` |
+| `move/fpfit, dropdown to Foreign` (largest change 8.6e-16) | saved, callback text masked | 3.8 | `27c1f41a8666c8b0` | `fd56babc979103b4` |
+|  | saved, callback text masked | 3.9 | `9ba4b4b12ce1eabb` | `ebc2bd21724f85fc` |
+|  | served after, callback text masked | 3.8 | `5aa6ef12ecc249bf` | `325f911f36975e2e` |
+|  | served after, callback text masked | 3.9 | `31de5d43853a54bc` | `732f0c2a6c5be249` |
+|  | served, callback text masked | 3.8 | `01d216919a471533` | `33d9cbfbcda98c2b` |
+|  | served, callback text masked | 3.9 | `4f2fb36c6467f302` | `257f0eefaac12b1a` |
+| `move/fpfit, range to 4500-11385` (largest change 8.6e-16) | saved, callback text masked | 3.8 | `4da4a33ca4d0836a` | `6031cf2e0abb11ce` |
+|  | saved, callback text masked | 3.9 | `1a97fcf09741a8d1` | `02bb271319e671de` |
+|  | served after, callback text masked | 3.8 | `6a97a8972911b731` | `0002efc0a42d8178` |
+|  | served after, callback text masked | 3.9 | `bc9b7007ca33d117` | `cffcb7bdffa643ee` |
+|  | served, callback text masked | 3.8 | `94060825ecab6a11` | `5d73caf2713ae0d7` |
+|  | served, callback text masked | 3.9 | `d3a0a4061b7571e2` | `2553f4244a0f3aa7` |
+| `move/fpfit, slider to 4500` (largest change 8.6e-16) | saved, callback text masked | 3.8 | `778ed09a959745fb` | `3ceb5c83ffa4fac8` |
+|  | saved, callback text masked | 3.9 | `ac1dfe2a81c756ad` | `f9e43a87fe663834` |
+|  | served after, callback text masked | 3.8 | `963296c3bb4362f3` | `82542fe59fb8d3f8` |
+|  | served after, callback text masked | 3.9 | `b55b01dc6b37d0c7` | `c085c887a55fdb47` |
+|  | served, callback text masked | 3.8 | `7720e6a4cae7139a` | `ce09b424b5f0a590` |
+|  | served, callback text masked | 3.9 | `af74c5b18d069fe0` | `1c14fad1a481d3ec` |
+| `move/fpfitci [fw=rep], dropdown` (largest change 6.3e-16) | saved, callback text masked | 3.8 | `2dc81cd23c35291e` | `316c0d855e14d11d` |
+|  | saved, callback text masked | 3.9 | `53e362735b4a29e9` | `fe1b6093d6787cec` |
+|  | served after, callback text masked | 3.8 | `0a20fe33c84b478f` | `c127cce578c3028b` |
+|  | served after, callback text masked | 3.9 | `572596601fab1aa8` | `4130def8d60c59e3` |
+|  | served, callback text masked | 3.8 | `92305f366dfe663c` | `e8713035d0875392` |
+|  | served, callback text masked | 3.9 | `dc59e1ba998b16c4` | `65eee5edbbf9da7a` |
+| `move/fpfitci level(90), range` (largest change 1.0e-15) | saved, callback text masked | 3.8 | `6a77c1a22a1f663f` | `dcd6c336d513d9e5` |
+|  | saved, callback text masked | 3.9 | `bed51801235063e1` | `1ca504df1b2b8df7` |
+|  | served after, callback text masked | 3.8 | `3bb8cd9f136424b0` | `38b6bd04fb87a8c6` |
+|  | served after, callback text masked | 3.9 | `d9352d218ef0ba37` | `7b201bac24432c8c` |
+|  | served, callback text masked | 3.8 | `ef9ad1be17930925` | `3d863b34c3100615` |
+|  | served, callback text masked | 3.9 | `9e1906297bd62a64` | `d5af16cc5bab2643` |
+| `move/fpfitci, dropdown to Foreign` (largest change 9.2e-16) | saved, callback text masked | 3.8 | `0601b6fe16ab77c5` | `1d095e2c728a673e` |
+|  | saved, callback text masked | 3.9 | `b2be3aa75febc635` | `a1b7d4f83f795ed0` |
+|  | served after, callback text masked | 3.8 | `62a0b291e595ed33` | `59e981f444bfcb40` |
+|  | served after, callback text masked | 3.9 | `be370e4a480331af` | `5a0ce211899d3b80` |
+|  | served, callback text masked | 3.8 | `441be81fdafe9169` | `b38f921cd571cd33` |
+|  | served, callback text masked | 3.9 | `e5299aab8628f2f3` | `12dd240de872fbd0` |
+| `move/fpfitci, range to 4500-11385` (largest change 9.2e-16) | saved, callback text masked | 3.8 | `ead2c5af51c1aaa1` | `470cb07847b26bc8` |
+|  | saved, callback text masked | 3.9 | `b983c1c71580936d` | `6c8c39800819d62d` |
+|  | served after, callback text masked | 3.8 | `8fd71a89192b3f6c` | `14e0569c8d103463` |
+|  | served after, callback text masked | 3.9 | `40881ebff4caeefb` | `0e7c9ff2d2dd57d4` |
+|  | served, callback text masked | 3.8 | `97d674b79e3c0397` | `48d7e73b81d8969b` |
+|  | served, callback text masked | 3.9 | `5c27ac56f5d605d0` | `1657ec5dfbc7b488` |
+| `move/fpfitci, slider to 4500` (largest change 9.2e-16) | saved, callback text masked | 3.8 | `5a5663a95069b87a` | `ecf7992691eacb45` |
+|  | saved, callback text masked | 3.9 | `d26b066fb6791469` | `a2990b964ddd9ae9` |
+|  | served after, callback text masked | 3.8 | `24a4bf065a070b21` | `eee40c62a779d437` |
+|  | served after, callback text masked | 3.9 | `30b95296d93588a6` | `f8f7115018057e05` |
+|  | served, callback text masked | 3.8 | `41e87d2ebaf6b7a5` | `6d96212175718a0f` |
+|  | served, callback text masked | 3.9 | `bc0ab415c9d4aaf6` | `82e41cd2f378fc0d` |
+| `move/lfitci [fw=rep], dropdown` (largest change 1.0e-15) | saved, callback text masked | 3.8 | `c42c1ffc177219a6` | `8f92567baa20b719` |
+|  | saved, callback text masked | 3.9 | `a81d2c2765230eb0` | `e9c963d92a66a185` |
+|  | served after, callback text masked | 3.8 | `568619c79f41b45b` | `cd539e7614d808b5` |
+|  | served after, callback text masked | 3.9 | `1b13fc99ebd504f2` | `70f24eb11c9d1859` |
+|  | served, callback text masked | 3.8 | `f70b57a4d40ea8e0` | `3e8a4af498263522` |
+|  | served, callback text masked | 3.9 | `cce98ac5ffabbe40` | `9450b0bbd1d39277` |
+| `move/lfitci stdf, slider` (largest change 9.7e-16) | saved, callback text masked | 3.8 | `ddde1a4f738bda43` | `23cbcb11167cb144` |
+|  | saved, callback text masked | 3.9 | `c58f59a772c55f17` | `c778b00bb9d8881a` |
+|  | served after, callback text masked | 3.8 | `72e9bf63ad2d609e` | `3fb357a627048ec1` |
+|  | served after, callback text masked | 3.9 | `6ad46fb3b59173f3` | `eda4410ae5bac987` |
+|  | served, callback text masked | 3.8 | `df970b0b0348ddf8` | `7c788021a098f533` |
+|  | served, callback text masked | 3.9 | `80d896ca4537b458` | `468c760bb0d8737b` |
+| `move/lfitci, dropdown` (largest change 7.2e-16) | saved, callback text masked | 3.8 | `9c4816a68e496282` | `27af45db362ce93c` |
+|  | saved, callback text masked | 3.9 | `d8770ad943a05abe` | `b3d33cd0fc91e1af` |
+|  | served after, callback text masked | 3.8 | `a621a1e7e38c4cf6` | `65c1da9287dd1758` |
+|  | served after, callback text masked | 3.9 | `d3e34bbe183063e1` | `7ede3ae49bc03e87` |
+|  | served, callback text masked | 3.8 | `8d533e0dc6fa7781` | `108dc394c4501e92` |
+|  | served, callback text masked | 3.9 | `be7192cb5edbc624` | `2a74c431058a9dc9` |
+| `move/lfitci, dropdown to Foreign` (largest change 7.2e-16) | saved, callback text masked | 3.8 | `44c73d3d243e601c` | `b2e9f8c500eadf90` |
+|  | saved, callback text masked | 3.9 | `79de5da73e192032` | `e4e4fcf50aae7569` |
+|  | served after, callback text masked | 3.8 | `9734ffc3db96ff05` | `1e5d581130564d83` |
+|  | served after, callback text masked | 3.9 | `9372402c6cfe2c07` | `66e53fc50f53f32a` |
+|  | served, callback text masked | 3.8 | `20f9f4affb20eb2b` | `53737eac8dff7666` |
+|  | served, callback text masked | 3.9 | `a10405531157b631` | `c10193c4981859be` |
+| `move/lfitci, range to 4500-11385` (largest change 7.9e-16) | saved, callback text masked | 3.8 | `1a3a5f3de3b351d0` | `91f76605c2a1c8a7` |
+|  | saved, callback text masked | 3.9 | `cde12ff9ba8a5f5b` | `827f496adf08a042` |
+|  | served after, callback text masked | 3.8 | `b74b6f5cbe707740` | `42c94646840a4631` |
+|  | served after, callback text masked | 3.9 | `4cf466227561be4f` | `6b8549b5ca9ee918` |
+|  | served, callback text masked | 3.8 | `05f3bb30d9b6ec44` | `e48b489a0dfc462a` |
+|  | served, callback text masked | 3.9 | `474117aed797e5bc` | `abd472ea49c25c2c` |
+| `move/lfitci, slider to 4500` (largest change 7.9e-16) | saved, callback text masked | 3.8 | `8ebdfeb84440e64a` | `e772e28320b1a3a9` |
+|  | saved, callback text masked | 3.9 | `f8eab776ae898afe` | `6f8b164b8fa26fc7` |
+|  | served after, callback text masked | 3.8 | `501f468566944d71` | `3db20f01c9de112a` |
+|  | served after, callback text masked | 3.9 | `725e0272629a3b60` | `31a25827479c65aa` |
+|  | served, callback text masked | 3.8 | `795195f70524b98e` | `fa61046499fcb37e` |
+|  | served, callback text masked | 3.9 | `5bb5f00ff885f0d7` | `39bee519d3d8b752` |
+| `move/qfit emptied, slider to 10000` (largest change 2.4e-16) | saved, callback text masked | 3.8 | `6c09f8f44aef9736` | `ef55f89fe93a234a` |
+|  | saved, callback text masked | 3.9 | `1f83938f3286357c` | `7adc78e9656ea520` |
+|  | served after, callback text masked | 3.8 | `bec5b12e3470d10f` | `794388e9b4a57d7c` |
+|  | served after, callback text masked | 3.9 | `ab6c23d19bb34ab6` | `e31b3df3807d9213` |
+|  | served, callback text masked | 3.8 | `414e8b1167cc2f53` | `a2b6155d44814dba` |
+|  | served, callback text masked | 3.9 | `6abc9a04482181ac` | `632d1f7e6462602b` |
+| `move/qfit emptied, slider to 11385` (largest change 2.4e-16) | saved, callback text masked | 3.8 | `6c09f8f44aef9736` | `ef55f89fe93a234a` |
+|  | saved, callback text masked | 3.9 | `1f83938f3286357c` | `7adc78e9656ea520` |
+|  | served, callback text masked | 3.8 | `414e8b1167cc2f53` | `a2b6155d44814dba` |
+|  | served, callback text masked | 3.9 | `6abc9a04482181ac` | `632d1f7e6462602b` |
+| `move/qfit with its own if emptied, slider to 10000` (largest change 4.2e-16) | saved, callback text masked | 3.8 | `85db884d24d615cc` | `850308fa186a6b01` |
+|  | saved, callback text masked | 3.9 | `852aa9af4860da2e` | `458c87049f914355` |
+|  | served, callback text masked | 3.8 | `17be86f68717b7bb` | `709dc9a746b51553` |
+|  | served, callback text masked | 3.9 | `e48c7cb503dd04ad` | `4a09e7938dc05bcf` |
+| `move/qfit with range(1500 5500) n(7), dropdown` (largest change 5.3e-14) | saved, callback text masked | 3.8 | `72d6d81b50986d77` | `c0332fce578fcef1` |
+|  | saved, callback text masked | 3.9 | `ceb076959bc426ad` | `34c4f203a08673b5` |
+|  | served after, callback text masked | 3.8 | `190efe582e0d7fe8` | `f4266e719fcb8a94` |
+|  | served after, callback text masked | 3.9 | `642d85586afc0161` | `f192b5b221977ca4` |
+|  | served, callback text masked | 3.8 | `6f149958f6dfa9b6` | `fba812f8e2c477dd` |
+|  | served, callback text masked | 3.9 | `09b7d5a4912ac582` | `37867f4ed96d7432` |
+| `move/qfit, dropdown to Foreign` (largest change 3.6e-16) | saved, callback text masked | 3.8 | `0fed6f320126752d` | `6f1a83dc7d5738df` |
+|  | saved, callback text masked | 3.9 | `8840d28e742d0219` | `661b383d09ad330f` |
+|  | served after, callback text masked | 3.8 | `20b6df1cfe4c0576` | `830fc5e6f26e14e8` |
+|  | served after, callback text masked | 3.9 | `36815935d1608285` | `1dbc48d587d287e9` |
+|  | served, callback text masked | 3.8 | `26dc03c277dfbbe1` | `1d12a3e266c6dc29` |
+|  | served, callback text masked | 3.9 | `d695efe7cd1a8d64` | `7c59b51ec097c18b` |
+| `move/qfit, range` (largest change 3.6e-16) | saved, callback text masked | 3.8 | `0d231a43fc5a752b` | `cec512285aac89df` |
+|  | saved, callback text masked | 3.9 | `0e1275defe0e3a2a` | `1401067a47da1542` |
+|  | served after, callback text masked | 3.8 | `6dd65fafd5eacf3e` | `6420d4d25d12db76` |
+|  | served after, callback text masked | 3.9 | `b6b2a806f1b94c4f` | `b5de80419f5d3604` |
+|  | served, callback text masked | 3.8 | `935d66f108a2174a` | `0fefecd43e210e4a` |
+|  | served, callback text masked | 3.9 | `8a123286fedc660c` | `e89cc370ec84bd05` |
+| `move/qfit, range to 4500-11385` (largest change 3.6e-16) | saved, callback text masked | 3.8 | `9fe7b9e327473de9` | `ce3bc19c46a045a3` |
+|  | saved, callback text masked | 3.9 | `79bef1752ca92e52` | `417c6f89a2b60e84` |
+|  | served after, callback text masked | 3.8 | `010cdf183a5efc43` | `c64cf71459271dd6` |
+|  | served after, callback text masked | 3.9 | `212dc3254595897f` | `7d98a5db93e6bc7d` |
+|  | served, callback text masked | 3.8 | `7c6978fc03f005a3` | `1bd4ac77cd5ebb04` |
+|  | served, callback text masked | 3.9 | `7ee70594d50e104e` | `95c0370e9d5d940c` |
+| `move/qfit, slider to 4500` (largest change 3.6e-16) | saved, callback text masked | 3.8 | `6c09f8f44aef9736` | `ef55f89fe93a234a` |
+|  | saved, callback text masked | 3.9 | `1f83938f3286357c` | `7adc78e9656ea520` |
+|  | served after, callback text masked | 3.8 | `483bf269838aafe2` | `da3180c32fdf45ec` |
+|  | served after, callback text masked | 3.9 | `54cc9f4b902e0539` | `e452dd3b5e860a08` |
+|  | served, callback text masked | 3.8 | `414e8b1167cc2f53` | `a2b6155d44814dba` |
+|  | served, callback text masked | 3.9 | `6abc9a04482181ac` | `632d1f7e6462602b` |
+| `move/qfitci level(90), range` (largest change 8.8e-16) | saved, callback text masked | 3.8 | `2e66bb61c9ab2083` | `154fc761745704b6` |
+|  | saved, callback text masked | 3.9 | `729a20a5e1a56dd5` | `07c08b5a5807e118` |
+|  | served after, callback text masked | 3.8 | `55e9d6bcfe30b3c8` | `3271e32b71608754` |
+|  | served after, callback text masked | 3.9 | `95603f139960a698` | `71edfdb98c4c50ac` |
+|  | served, callback text masked | 3.8 | `7447370345708c19` | `5921a5949002c70d` |
+|  | served, callback text masked | 3.9 | `76f9dc23746676d0` | `98311d2a2aa1a146` |
+| `move/qfitci, dropdown to Foreign` (largest change 7.3e-16) | saved, callback text masked | 3.8 | `29c83671cad40eb7` | `4eace1d8d69b190b` |
+|  | saved, callback text masked | 3.9 | `c6aa2c072ddf61b0` | `71baf7af47e6d94d` |
+|  | served after, callback text masked | 3.8 | `47752e2e5201b579` | `1015cab350c26642` |
+|  | served after, callback text masked | 3.9 | `2ecdd8dac75d3cd3` | `4a993f0c22346750` |
+|  | served, callback text masked | 3.8 | `09322da6505338a5` | `8b8c640d1c363728` |
+|  | served, callback text masked | 3.9 | `df3a88d7376c393c` | `9bfcaf3ef81968f1` |
+| `move/qfitci, range to 4500-11385` (largest change 9.8e-16) | saved, callback text masked | 3.8 | `8183009d907fc43a` | `5b28d81ce7d2bed8` |
+|  | saved, callback text masked | 3.9 | `a695229e8e8aa8d4` | `3c93c2b7cc587b07` |
+|  | served after, callback text masked | 3.8 | `2f737cfe9b693db7` | `ec314a44c846cc59` |
+|  | served after, callback text masked | 3.9 | `1220320cb0997ced` | `6ce1b2f8e4ff1e18` |
+|  | served, callback text masked | 3.8 | `48f32e61e58d0751` | `bd1b4620faf0990a` |
+|  | served, callback text masked | 3.9 | `83616122656856a8` | `68fd82521164f3af` |
+| `move/qfitci, slider to 4500` (largest change 9.8e-16) | saved, callback text masked | 3.8 | `abbf7d5e8bafd117` | `738d5e13d32cd6da` |
+|  | saved, callback text masked | 3.9 | `303df73126642e69` | `cabc71ae8111224a` |
+|  | served after, callback text masked | 3.8 | `7317f1c8a027a736` | `4a9b1744a49be81a` |
+|  | served after, callback text masked | 3.9 | `675c6596f926440b` | `744ee90c9447d91f` |
+|  | served, callback text masked | 3.8 | `886c0b0b59c03e6f` | `dcf3cc51770fa8d9` |
+|  | served, callback text masked | 3.9 | `6f764be694ffad4f` | `0246f21bbcc7d225` |
+
+The model baselines of both Bokeh versions were re-taken after this check.

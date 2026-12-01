@@ -2572,8 +2572,10 @@ class TestServerLpolyFpfit(helpers_of(_src.TestServerLpolyFpfit)):
         source = _build_app(dr_module, auto_df, spec)
         compile(source, "<generated>", "exec")
         # _fp_fit is the fit map_fpfit runs.  This named _fit_fp2, a
-        # test-only wrapper of it that WP-26 deleted (24sep2026).
-        assert "def _fp_fit(" in source and "def _fp_prepare(" in source
+        # test-only wrapper of it that WP-26 deleted (24sep2026); and
+        # _fp_prepare, gone since the fp search is the page's (ARCH-4
+        # option B), which prepares x itself.
+        assert "def _fp_fit(" in source and "def _fp_prepare(" not in source
         assert "_compute_fpfit" not in source
 
     def test_fpfitci_generates_valid_app(self, dr_module, auto_df):

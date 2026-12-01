@@ -81,12 +81,20 @@ def _old_lowess(x, y, bw=0.8, mean=False, noweight=False):
     return xs, out
 
 
+def _page_screen(xx, y):
+    """The fp search's screen, the page's dash_fp_screen (ARCH-4 option B:
+    the Python's _fp_screen is gone): the pairs it keeps, as a set."""
+    return {tuple(p) for p in dr._dash_js("dash_fp_screen", xx, y, None, None,
+                                          list(GM._FP_POWERS))}
+
+
 def _old_fp_fit(x, y, w=None, wtype=None):
     x = np.asarray(x, dtype=float)
     y = np.asarray(y, dtype=float)
     if len(y) == 0 or not (float(np.ptp(y)) > 0.0):
         return None
-    shift, scale = GM._fp_prepare(x)
+    pr = dr._dash_js("dash_fp_prepare", x)
+    shift, scale = pr["shift"], pr["scale"]
     if not (scale > 0.0):
         return None
     xx = (x + shift) / scale
@@ -263,10 +271,10 @@ class TestFpfitFitsWhatItFitted:
 
     def test_the_screen_keeps_the_winner(self):
         x, y = _RANDOM["n1000_s4"]
-        shift, scale = GM._fp_prepare(x)
-        xx = (x + shift) / scale
+        pr = dr._dash_js("dash_fp_prepare", x)
+        xx = (x + pr["shift"]) / pr["scale"]
         fit = _old_fp_fit(x, y)
-        cand = GM._fp_screen(xx, y)
+        cand = _page_screen(xx, y)
         assert (fit["p1"], fit["p2"]) in cand
         # It rules pairs out, or it saves nothing.
         assert len(cand) < 36
@@ -275,9 +283,9 @@ class TestFpfitFitsWhatItFitted:
         """A column that is not finite, or y with no spread, leaves every
         pair to the full search."""
         xx = np.array([1.0, 2.0, 3.0, 4.0])
-        assert len(GM._fp_screen(xx, np.ones(4))) == 36
-        got = GM._fp_screen(np.array([0.0, 1.0, 2.0, 3.0]),
-                            np.array([1.0, 3.0, 2.0, 5.0]))
+        assert len(_page_screen(xx, np.ones(4))) == 36
+        got = _page_screen(np.array([0.0, 1.0, 2.0, 3.0]),
+                           np.array([1.0, 3.0, 2.0, 5.0]))
         # ln 0 and 0^-p are not finite: every pair holding a power <= 0 is
         # left to the full search, which skips it itself.
         assert {(p1, p2) for p1, p2 in got if p1 <= 0.0} == {

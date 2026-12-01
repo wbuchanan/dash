@@ -1,12 +1,12 @@
 {
  "counts": {
-  "files_mixed": 253,
+  "files_mixed": 254,
   "files_whole": 364,
-  "functions_dormant_served": 230,
+  "functions_dormant_served": 231,
   "functions_named_test_suspended": 0,
-  "tests_active": 9716,
+  "tests_active": 9713,
   "tests_split": 2284,
-  "tests_whole": 4451
+  "tests_whole": 4454
  },
  "files": [
   "test/test_accessibility_axe_served.py",
@@ -532,6 +532,7 @@
    "_dash_view_positions",
    "_dash_watch_parent",
    "_dash_watch_parent.<locals>._watch",
+   "_dash_weight_norm",
    "_dash_widget_number",
    "_dash_widgets_for",
    "_dash_write_link",
@@ -21348,6 +21349,11 @@
      "served"
     ]
    }
+  },
+  "test/test_statistical_helpers.py": {
+   "TestWeightNormalisation::test_a_frequency_weight_is_left_raw": true,
+   "TestWeightNormalisation::test_an_analytic_weight_sums_to_the_observation_count": true,
+   "TestWeightNormalisation::test_no_weight_is_unit_weights": true
   },
   "test/test_stroke_align.py": {
    "TestDots::test_dlalign_sizes": {

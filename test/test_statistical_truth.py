@@ -1010,12 +1010,10 @@ class TestFpfitShift:
                                                     key):
         rec = truth["fpfit_shift"][key]
         y, x = _fp_shift_data(truth, datasets, key)
-        prep = getattr(GlyphMapper, "_fp_prepare", None) or getattr(
-            dash_render, "_fp_prepare", None)
-        assert prep is not None, (
-            "no _fp_prepare(x) -> (shift, scale) on GlyphMapper or the module")
-        out = prep(np.asarray(x, dtype=float))
-        shift, scale = float(out[0]), float(out[1])
+        # the page's dash_fp_prepare: the fp search is the page's (ARCH-4
+        # option B), and it prepares x itself
+        out = dash_render._dash_js("dash_fp_prepare", np.asarray(x, dtype=float))
+        shift, scale = float(out["shift"]), float(out["scale"])
         assert shift == pytest.approx(rec["fp_shft"], rel=1e-12), (
             f"{key}: shift {shift} vs e(fp_shft) {rec['fp_shft']}")
         assert scale == pytest.approx(rec["fp_sfac"], rel=1e-12), (
