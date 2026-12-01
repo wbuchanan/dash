@@ -24,7 +24,9 @@ class TestTheServedCopy:
         dr.ServerAppBuilder(sp, dp).build(ap)
         with open(ap, encoding="utf-8") as fh:
             src = fh.read()
-        assert re.search(r"^def _dash_r_ts_pair\(", src, re.M)
+        # the app's date ticks are the page's own rules, which it runs in
+        # the engine on its copy of the page's library (ARCH-4 option B)
+        assert re.search(r"^_DASH_JS_LIBRARY_Z = ", src, re.M)
         assert re.search(r"^_DASH_TSNATSCALE_JS = ", src, re.M)
         for s in (dr._DASH_AXIS_FINISH_JS, dr._FILTER_JS):
             assert s.count("function dash_tsnatscale(") == 1

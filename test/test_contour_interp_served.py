@@ -21,8 +21,21 @@ class TestServedCarries:
                     for t in n.targets if isinstance(t, ast.Name)}
         assert set(_NAMES) | set(_CONSTANTS) <= defined
         # The copied text runs on its own: the constants precede the
-        # defaults that read them.
-        ns = {"np": np, "math": math}
+        # defaults that read them.  Since the build runs the page's rules
+        # in an engine (ARCH-4 option B) the text carries the engine too,
+        # which reads the modules the app imports.
+        import atexit
+        import base64
+        import hashlib
+        import json
+        import os
+        import re
+        import warnings
+        import zlib
+        from decimal import Decimal
+        ns = {"np": np, "math": math, "atexit": atexit, "base64": base64,
+              "hashlib": hashlib, "json": json, "os": os, "re": re,
+              "warnings": warnings, "zlib": zlib, "Decimal": Decimal}
         exec(compile(src, "<served stat helpers>", "exec"), ns)  # noqa: S102
         s = ns["_dash_contour_surface"]([1, 3, 1, 2, 3], [1, 1, 3, 2, 3],
                                         [1, 2, 3, 10, 4])
