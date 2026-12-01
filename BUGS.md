@@ -1,3 +1,15 @@
+- [x] Title: A rarea's stair at x = 0 was left out on the first draw
+  - File Names and Line Numbers: dash_render.py _dash_fill_vertices (the build's call of the page's dash_fill_vertices)
+  - Description: Found 01dec2026 by ARCH-4 task 5a's fill conversion (round 2).  Under connect(stairstep) or connect(stepstair) with cmissing(n), the page's dash_fill_vertices reads, per row, whether its x is finite; the build handed it the x values themselves, so a row at x = 0 read as one with no x, and the stair's corner there was left out of the first draw: x -1 0 1 2 with lo 1 2 . 4 drew the corners -1 0 2 2 where the page after a move draws -1 0 0 0 2 2, as twoway does.
+  - Suggested fix: Hand the page the flags it reads.
+  - Resolution: Fixed 01dec2026.  _dash_fill_vertices passes whether each row's x is finite.  The record's 24 area and rarea entries are unchanged (none has a stair at x = 0).  Correct behaviour: the corner at every row whose x is a number, 0 included.  Pinned by test_area_cmissing.py TestTheHelper::test_a_row_at_x_zero_keeps_its_stair.
+
+- [ ] Title: The served app's contour key after a move ignored a graph zlabel()
+  - File Names and Line Numbers: dash_render.py _dash_contour_bar_follow (served app only), _dash_ckey (the served redraw's key)
+  - Description: Found 01dec2026 in ARCH-4 task 5a (the served-only copies' conversion).  After a filter move the served app's contour key takes its ticks from the served redraw, which falls back to #5 ticks in %9.0gc and ignores a graph's zlabel() (its rule and its format).  Measured over 8 key rules x 2 moves against a first draw of the kept rows: the saved page's own rule matched in 16 of 16, the served redraw's ticks in 9 (every case with a graph zlabel() was wrong).  The served app is suspended (25nov2026), so no user reaches it; the saved page is right.  Reproduction: the session's scratch c5a/conv/served/probe_ticks.py.
+  - Suggested fix: Hand the page's dash_contour_key_follow the rule's ticks and the key's format (kfmt), which _dash_ckey does not carry today.
+  - Resolution: Open; the served app is suspended.
+
 - [x] Title: A function missing everywhere drew nothing with a note
   - File Names and Line Numbers: dash_render.py _dash_join_glyph (a connected line's first draw)
   - Description: Found 01dec2026 checking the served app's tests after ARCH-4 task 5a's row conversion (86b4c22b).  A line with no finite point draws nothing; twoway draws `function 9^9^9^9' (which overflows to missing everywhere) as nothing and says nothing, and dash kept such a line's rows as built, every y missing, so the layer counted as drawn and no note was written.  The conversion rebuilt such a line as the page's dash_join_rebuild does after a move, emptying it under cmissing(y), and the build then wrote "dash: ... (function) drew nothing." where twoway is silent, in the saved build and the served app alike.

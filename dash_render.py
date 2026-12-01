@@ -79568,7 +79568,10 @@ def _dash_fill_vertices(xs, ok, style="direct", cmiss="y"):
     measured in test/fixtures/area_cmissing_truth.json).  Returns ``(xi,
     yi, col)``: per vertex the row its x and its y(s) come from, and
     whether it is a zero-height vertex no observation owns."""
-    r = _dash_js("dash_fill_vertices", np.asarray(xs, dtype=float),
+    # the page reads whether each row's x is finite, not the x itself (an
+    # x of 0 read as none, and a stair's corner there was left out)
+    r = _dash_js("dash_fill_vertices",
+                 [bool(v) for v in np.isfinite(np.asarray(xs, dtype=float))],
                  [bool(v) for v in ok], style, cmiss)
     return (np.asarray(r["xi"], dtype=np.int64),
             np.asarray(r["yi"], dtype=np.int64),

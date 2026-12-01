@@ -507,6 +507,33 @@ class TestTheHelper:
         assert list(new[_RID]) == [7, None, None, 9]
         assert list(new["name"]) == ["a", None, None, "c"]
 
+    def test_a_row_at_x_zero_keeps_its_stair(self):
+        """BUGS.md "A rarea's stair at x = 0 was left out on the first
+        draw": under connect(stairstep) cmissing(n) a row at x = 0 draws
+        the stair's corner there, as the page draws it after a move; the
+        build handed the page's vertex walk (dash_fill_vertices, which
+        reads whether each row's x is finite) the x values themselves, and
+        0 read as an x the row has none of."""
+        from bokeh.plotting import figure
+        src = dr.ColumnDataSource({
+            "x": np.array([-1.0, 0.0, 1.0, 2.0]),
+            "lo": np.array([1.0, 2.0, np.nan, 4.0]),
+            "hi": np.array([5.0, 6.0, 7.0, 8.0]),
+            _RID: np.array([10.0, 11.0, 12.0, 13.0])})
+        rs = dr.GlyphMapper(dr.SchemeParser()).map_rarea(
+            figure(), src, "lo", "hi", "x",
+            {"connect": "stairstep", "cmissing": "n"})
+        d = rs[0].data_source.data
+        assert list(d["x"]) == [-1.0, 0.0, 0.0, 0.0, 2.0, 2.0]
+        assert list(d["hi"]) == [5.0, 5.0, 6.0, 2.0, 4.0, 8.0]
+        od = {k: (np.asarray(dr._dash_float_values(v)) if k != _RID else
+                  list(v)) for k, v in d.items()}
+        page = dr._dash_js("dash_fill_rebuild_kept", od,
+                           rs[0].data_source._dash_join, _RID,
+                           {10, 11, 12, 13})
+        assert list(page["x"]) == list(d["x"])
+        assert list(page["hi"]) == list(d["hi"])
+
     @pytest.mark.parametrize("style", ["direct", "stairstep", "stepstair"])
     @pytest.mark.parametrize("cmiss", ["n", "y"])
     def test_the_first_draw_is_the_page_s_rebuild(self, style, cmiss):
