@@ -211,6 +211,16 @@ The Python copy of the Stata format writer is gone: `_dash_fmt`, `_dash_fmt_text
 
 Proof: each converted function against the old Python on the real calls of the 1,002 record entries, types held (an int is not a float): identical.  The page digests that hold script text changed by the dropped generated-block markers alone (the old script constants spliced in give the old digests).  The record (L2, callback code masked) is identical under both Bokeh versions; the function vectors (L3) replay unchanged.
 
+## Retirement list (proposed to the maintainer at ARCH-4's close)
+
+Nothing below is removed before the maintainer approves the list (PLAN.md section 5); until then each item stays and its tests stay green.
+
+| Item | Why it can go | What still protects the user |
+|---|---|---|
+| The page's `dash_solve`; `test_js_fit_refit.py::TestSolve` (2 tests); its jsvec vectors | No caller since the page's least squares took `_dash_wls`'s rules (BUGS.md, "The page's least squares kept every column of a nearly collinear design", 01dec2026) | `test_page_least_squares.py`; `test_js_fit_refit.py::TestWlsTwin` |
+| The page's `dash_fp_rss`; `test_js_fit_refit.py::TestFpTwin::test_exact_rss` (3 cases); its jsvec vectors | No caller since the page's fp search took `_fp_screen`'s rule (same entry) | `test_page_least_squares.py::TestThePageSFpScreen`; the fp edge tests against Stata |
+| Trial 4-T1's fit pair: `scripts/arch/trial4t1/fit_r.py`, `fit_record.json` and the fit cases of `test_py2js.py::TestTheTrialSources` | They hold the trial's sources to the page's least squares as it was before that fix; they retire with the translator at E4 | The trial's report (`arch4-trial-4T1.md`) |
+
 ## Measures
 
 | Measure | At the trial | Now |

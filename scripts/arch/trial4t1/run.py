@@ -24,6 +24,11 @@ from scripts import py2js
 from scripts.arch import inputs, jsvec
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+#: The fit pair's recorded vectors as the trial ran: fit_r mirrors that
+#: JavaScript; the page's least squares has since taken the Python's rules
+#: (BUGS.md, "The page's least squares kept every column of a nearly
+#: collinear design"), so js-today no longer equals it.
+FIT_RECORD = os.path.join(HERE, "fit_record.json")
 
 
 class Lcg:
@@ -297,7 +302,8 @@ def run():
     dr = jsvec._import(inputs.REPO)
     import js_twins as T
     from scripts.arch.trial4t1 import cal_r, fit_r
-    doc = jsvec.read()["functions"]
+    doc = dict(jsvec.read()["functions"],
+               **jsvec.read(FIT_RECORD)["functions"])
     report = []
 
     def pair(title, module, names, pyfuncs, vectors, py_today):

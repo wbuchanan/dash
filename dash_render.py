@@ -39497,6 +39497,9 @@ function dash_wmean(v, w) {
 }
 // A k x k linear system A x = b by Gaussian elimination with partial
 // pivoting; null when it is singular or the solution is not finite.
+// No caller since dash_wls took _dash_wls's rules (BUGS.md, "The page's
+// least squares kept every column of a nearly collinear design"): on
+// ARCH-4's retirement list.
 function dash_solve(A, b) {
     const k = b.length;
     const M = A.map((row, i) => row.slice().concat([b[i]]));
@@ -39522,16 +39525,70 @@ function dash_solve(A, b) {
     }
     return x;
 }
-// regress y X [w], as _dash_wls reports it (D-10.c): X is an array of
-// rows [1, x1, ...] with its constant column.  A column whose residual on
-// the earlier kept ones is below 1e-12 of its own norm is omitted, its
-// coefficient 0 (twice-orthogonalised Gram-Schmidt, in column order); the
-// kept columns are centred and scaled through T (Z = X T); the normal
-// equations Z'WZ b = Z'Wy are solved by dash_solve.  _dash_wls's
-// near-singular rank cut is not ported: a system dash_solve cannot solve
-// is no fit.  Returns {beta (length k), keep, T, Ainv ((Z'WZ)^-1), resid,
-// rss, N, df, s2, rank, meat (pweights: the HC1 sandwich's middle on Z,
-// else null)}, or null.
+// One-sided Jacobi SVD (Hestenes) of an n x k matrix given as rows, for
+// the few columns of a fitted line's design: {U: k columns of n values
+// (unit length where the singular value is not 0), S: the k singular
+// values, largest first, V: k columns of k}.  Each singular value is found
+// to its own relative precision, which the rank cut below needs.
+function dash_svd(A) {
+    const n = A.length, k = n ? A[0].length : 0;
+    const U = [], V = [];
+    for (let j = 0; j < k; j++) {
+        const c = new Float64Array(n);
+        for (let i = 0; i < n; i++) c[i] = A[i][j];
+        U.push(c);
+        const v = new Float64Array(k);
+        v[j] = 1;
+        V.push(v);
+    }
+    const eps = 2.220446049250313e-16;
+    for (let sweep = 0; sweep < 100; sweep++) {
+        let rotated = false;
+        for (let p = 0; p < k - 1; p++) {
+            for (let q = p + 1; q < k; q++) {
+                const up = U[p], uq = U[q];
+                let a = 0, b = 0, c = 0;
+                for (let i = 0; i < n; i++) {
+                    a += up[i] * up[i]; b += uq[i] * uq[i]; c += up[i] * uq[i];
+                }
+                if (!(a > 0) || !(b > 0) || Math.abs(c) <= eps * Math.sqrt(a * b)) continue;
+                rotated = true;
+                const zeta = (b - a) / (2 * c);
+                const t = (zeta >= 0 ? 1 : -1) / (Math.abs(zeta) + Math.hypot(1, zeta));
+                const cs = 1 / Math.sqrt(1 + t * t), sn = cs * t;
+                for (let i = 0; i < n; i++) {
+                    const x = up[i], y = uq[i];
+                    up[i] = cs * x - sn * y; uq[i] = sn * x + cs * y;
+                }
+                const vp = V[p], vq = V[q];
+                for (let i = 0; i < k; i++) {
+                    const x = vp[i], y = vq[i];
+                    vp[i] = cs * x - sn * y; vq[i] = sn * x + cs * y;
+                }
+            }
+        }
+        if (!rotated) break;
+    }
+    const S = U.map((c) => { let s = 0; for (const v of c) s += v * v; return Math.sqrt(s); });
+    const ord = S.map((_, j) => j).sort((a, b) => S[b] - S[a] || a - b);
+    return {U: ord.map((j) => S[j] > 0 ? U[j].map((v) => v / S[j]) : U[j]),
+            S: ord.map((j) => S[j]), V: ord.map((j) => V[j])};
+}
+// regress y X [w], as Stata reports it (D-10.c; _dash_wls's rules): X is
+// an array of rows [1, x1, ...] with its constant column, the weights
+// normalised as regress uses them.  A column whose residual on the earlier
+// kept ones is below 1e-12 of its own norm is omitted, its coefficient 0
+// (twice-orthogonalised Gram-Schmidt, in column order).  The rank is the
+// raw design's, cut as lstsq cuts it (a singular value above eps *
+// max(n, k) of the largest): where regress drops a nearly collinear term
+// (hourly %tc data, df N - 2; BUGS.md "The page's least squares kept every
+// column of a nearly collinear design").  At full rank the arithmetic runs
+// on a centred and scaled copy of the column space (Z = X T), as a
+// date-time x needs; the fit and its covariance are held in SVD form.
+// Returns {beta (length k), keep, T (null below full rank), basis (V
+// S^-1, kept columns x rank), meat (pweights: the HC1 sandwich's middle on
+// the SVD's U, else null), resid, rss, N, df, s2, rank}, or null when no
+// column is usable.
 function dash_wls(X, y, w, wtype) {
     const n = X.length;
     if (!n) return null;
@@ -39560,105 +39617,117 @@ function dash_wls(X, y, w, wtype) {
     if (!keep.length) return null;
     const kk = keep.length;
     const Xk = X.map(r => keep.map(j => r[j]));
+    const raw = dash_svd(Xk.map((r, i) => r.map(v => v * sw[i]))).S;
+    const cut = 2.220446049250313e-16 * Math.max(n, kk) * raw[0];
+    let rk = 0;
+    for (const v of raw) if (v > cut) rk++;
     let W = 0;
     for (const v of ww) W += v;
-    const T = [];
-    for (let i = 0; i < kk; i++) { T.push(new Array(kk).fill(0)); T[i][i] = 1; }
-    const consts = [];
-    for (let j = 0; j < kk; j++) {
-        let lo = Infinity, hi = -Infinity;
-        for (const r of Xk) { if (r[j] < lo) lo = r[j]; if (r[j] > hi) hi = r[j]; }
-        if (hi - lo === 0) consts.push(j);
-    }
-    for (let j = 0; j < kk; j++) {
-        if (consts.indexOf(j) >= 0) continue;
-        let mu = 0;
-        if (consts.length) {
-            for (let i = 0; i < n; i++) mu += ww[i] * Xk[i][j];
-            mu /= W;
+    let T = null, Z = Xk;
+    if (rk === kk) {
+        T = [];
+        for (let i = 0; i < kk; i++) { T.push(new Array(kk).fill(0)); T[i][i] = 1; }
+        const consts = [];
+        for (let j = 0; j < kk; j++) {
+            let lo = Infinity, hi = -Infinity;
+            for (const r of Xk) { if (r[j] < lo) lo = r[j]; if (r[j] > hi) hi = r[j]; }
+            if (hi - lo === 0) consts.push(j);
         }
-        let ss = 0;
-        for (let i = 0; i < n; i++) ss += ww[i] * (Xk[i][j] - mu) * (Xk[i][j] - mu);
-        const sd = Math.sqrt(ss / W) || 1;
-        if (consts.length) T[consts[0]][j] = -mu / sd;
-        T[j][j] = 1 / sd;
-    }
-    const Z = Xk.map(r => {
-        const z = new Array(kk).fill(0);
-        for (let c = 0; c < kk; c++) for (let m = 0; m < kk; m++) z[c] += r[m] * T[m][c];
-        return z;
-    });
-    const A = [], g = new Array(kk).fill(0);
-    for (let a = 0; a < kk; a++) A.push(new Array(kk).fill(0));
-    for (let i = 0; i < n; i++) {
-        const zi = Z[i], wi = ww[i];
-        for (let a = 0; a < kk; a++) {
-            g[a] += wi * zi[a] * y[i];
-            for (let b = 0; b < kk; b++) A[a][b] += wi * zi[a] * zi[b];
+        for (let j = 0; j < kk; j++) {
+            if (consts.indexOf(j) >= 0) continue;
+            let mu = 0;
+            if (consts.length) {
+                for (let i = 0; i < n; i++) mu += ww[i] * Xk[i][j];
+                mu /= W;
+            }
+            let ss = 0;
+            for (let i = 0; i < n; i++) ss += ww[i] * (Xk[i][j] - mu) * (Xk[i][j] - mu);
+            const sd = Math.sqrt(ss / W) || 1;
+            if (consts.length) T[consts[0]][j] = -mu / sd;
+            T[j][j] = 1 / sd;
         }
+        Z = Xk.map(r => {
+            const z = new Array(kk).fill(0);
+            for (let c = 0; c < kk; c++) for (let m = 0; m < kk; m++) z[c] += r[m] * T[m][c];
+            return z;
+        });
     }
-    const bz = dash_solve(A, g);
-    if (bz === null) return null;
-    const Ainv = [];
-    for (let c = 0; c < kk; c++) {
-        const e = new Array(kk).fill(0);
-        e[c] = 1;
-        const col = dash_solve(A, e);
-        if (col === null) return null;
-        Ainv.push(col);
+    const sv = dash_svd(Z.map((r, i) => r.map(v => v * sw[i])));
+    const U = sv.U.slice(0, rk), S = sv.S.slice(0, rk), V = sv.V.slice(0, rk);
+    const bz = new Array(kk).fill(0);
+    for (let a = 0; a < rk; a++) {
+        let d = 0;
+        for (let i = 0; i < n; i++) d += U[a][i] * y[i] * sw[i];
+        const f = d / S[a];
+        for (let c = 0; c < kk; c++) bz[c] += V[a][c] * f;
+    }
+    const beta = new Array(k).fill(0);
+    for (let m = 0; m < kk; m++) {
+        let v = 0;
+        if (T === null) v = bz[m];
+        else for (let c = 0; c < kk; c++) v += T[m][c] * bz[c];
+        beta[keep[m]] = v;
     }
     const resid = new Array(n);
     let rss = 0;
     for (let i = 0; i < n; i++) {
         let p = 0;
-        for (let a = 0; a < kk; a++) p += Z[i][a] * bz[a];
+        for (let c = 0; c < kk; c++) p += Z[i][c] * bz[c];
         resid[i] = y[i] - p;
         rss += ww[i] * resid[i] * resid[i];
     }
-    const beta = new Array(k).fill(0);
-    for (let m = 0; m < kk; m++) {
-        let s = 0;
-        for (let c = 0; c < kk; c++) s += T[m][c] * bz[c];
-        beta[keep[m]] = s;
-    }
-    const df = W - kk;
+    const df = W - rk;
     const s2 = df > 0 ? rss / df : NaN;
+    const basis = [];
+    for (let c = 0; c < kk; c++) {
+        const row = new Array(rk);
+        for (let a = 0; a < rk; a++) row[a] = V[a][c] / S[a];
+        basis.push(row);
+    }
     let meat = null;
     if (wtype === "pw") {
+        const fac = n / Math.max(n - rk, 1);
         meat = [];
-        for (let a = 0; a < kk; a++) meat.push(new Array(kk).fill(0));
-        const fac = n / Math.max(n - kk, 1);
-        for (let i = 0; i < n; i++) {
-            const u = ww[i] * ww[i] * resid[i] * resid[i] * fac;
-            for (let a = 0; a < kk; a++) for (let b = 0; b < kk; b++) meat[a][b] += u * Z[i][a] * Z[i][b];
+        for (let a = 0; a < rk; a++) {
+            const row = new Array(rk).fill(0);
+            for (let b = 0; b < rk; b++) {
+                let v = 0;
+                for (let i = 0; i < n; i++) v += U[a][i] * ww[i] * resid[i] * resid[i] * U[b][i];
+                row[b] = v * fac;
+            }
+            meat.push(row);
         }
     }
-    return {beta: beta, keep: keep, T: T, Ainv: Ainv, resid: resid, rss: rss,
-            N: W, df: df, s2: s2, rank: kk, meat: meat};
+    return {beta: beta, keep: keep, T: T, basis: basis, meat: meat,
+            resid: resid, rss: rss, N: W, df: df, s2: s2, rank: rk};
 }
 // _dash_fitci_se at the grid design Xg (rows [1, xg, ...]): stdp =
-// sqrt(z0' V z0) on the T basis, V = s2 Ainv (pweights: Ainv meat Ainv);
-// stdf = sqrt(stdp^2 + s2); stdr = sqrt(s2 - stdp^2), NaN below 0; "none"
-// is NaN everywhere.
+// sqrt(z0' V z0) with V in the fit's SVD form (z0 the kept columns, through
+// T at full rank; a = z0' basis; V z0 z0 = s2 a'a, or a' meat a for
+// pweights); stdf = sqrt(stdp^2 + s2); stdr = sqrt(s2 - stdp^2), NaN below
+// 0; "none" is NaN everywhere.
 function dash_fitci_se(Xg, fit, std) {
-    const kk = fit.keep.length;
+    const kk = fit.keep.length, rk = fit.rank;
     return Xg.map(r => {
         const zk = fit.keep.map(j => r[j]);
-        const z = new Array(kk).fill(0);
-        for (let c = 0; c < kk; c++) for (let m = 0; m < kk; m++) z[c] += zk[m] * fit.T[m][c];
+        let z = zk;
+        if (fit.T !== null && fit.T !== undefined) {
+            z = new Array(kk).fill(0);
+            for (let c = 0; c < kk; c++) for (let m = 0; m < kk; m++) z[c] += zk[m] * fit.T[m][c];
+        }
+        const a = new Array(rk).fill(0);
+        for (let c = 0; c < kk; c++) for (let b = 0; b < rk; b++) a[b] += z[c] * fit.basis[c][b];
         let v = 0;
-        if (fit.meat === null) {
-            for (let a = 0; a < kk; a++) for (let b = 0; b < kk; b++) v += z[a] * fit.Ainv[a][b] * z[b];
+        if (fit.meat === null || fit.meat === undefined) {
+            for (let b = 0; b < rk; b++) v += a[b] * a[b];
             v *= fit.s2;
         } else {
-            const az = new Array(kk).fill(0);
-            for (let a = 0; a < kk; a++) for (let b = 0; b < kk; b++) az[a] += fit.Ainv[a][b] * z[b];
-            for (let a = 0; a < kk; a++) for (let b = 0; b < kk; b++) v += az[a] * fit.meat[a][b] * az[b];
+            for (let b = 0; b < rk; b++) for (let c = 0; c < rk; c++) v += a[b] * fit.meat[b][c] * a[c];
         }
         const stdp2 = Math.max(v, 0);
         if (std === "none") return NaN;
         if (std === "stdf") return Math.sqrt(stdp2 + fit.s2);
-        if (std === "stdr") { const d = fit.s2 - stdp2; return d >= 0 ? Math.sqrt(d) : NaN; }
+        if (std === "stdr") { const d = fit.s2 - stdp2; return d >= 0 ? Math.sqrt(Math.max(d, 0)) : NaN; }
         return Math.sqrt(stdp2);
     });
 }
@@ -40551,8 +40620,8 @@ function dash_natural_cubic_spline(kx, ky, xg) {
 }
 // ---- fpfit / fpfitci (WP-31 F1g): fracpoly regress y x, degree 2, as
 // GlyphMapper._fp_prepare, _fp_design, _fp_fit, _fp_grid and
-// _fp_plot_grid compute it.  The search fits all 36 pairs in full: Python's
-// _fp_screen only skips pairs that provably lose (D-28.a).
+// _fp_plot_grid compute it.  The search fits in full only the pairs
+// dash_fp_screen cannot rule out (D-28.a).
 // _fp_prepare: {shift, scale}; x_used = (x + shift) / scale.  When
 // min(x) <= 0 the shift is the smallest positive spacing minus min(x);
 // the scale is 10^(sign(log10 s) int(|log10 s|)), s the shifted range;
@@ -40592,7 +40661,9 @@ function dash_fp_design(xx, p1, p2) {
 // 1e-12 of its own norm is left out); y enters centred on its weighted
 // mean (sw: the square roots of dash_weight_norm's weights), which the
 // constant column makes exact and which keeps the sum accurate to the
-// centred total.  NaN when no column is kept.
+// centred total.  NaN when no column is kept.  No caller since the search
+// took _fp_screen's rule (BUGS.md, "The page's least squares kept every
+// column of a nearly collinear design"): on ARCH-4's retirement list.
 function dash_fp_rss(h1, h2, sw, yc) {
     const n = yc.length;
     const Q = [];
@@ -40628,71 +40699,138 @@ function dash_fp_rss(h1, h2, sw, yc) {
     for (let i = 0; i < n; i++) rss += r[i] * r[i];
     return rss;
 }
-// _fp_fit: every pair p1 <= p2 of powers, the smallest weighted rss of
-// dash_wls kept (the first pair in search order on a tie, D-28.b); a
-// design with a value that is not finite, or a pair dash_wls cannot fit,
-// is skipped.  null when y is constant, x does not vary or no pair fits.
-// Each power's column (and ln x) is built once.  dash_wls is run on the
-// pairs whose exact rss (dash_fp_rss) is within 1e-9 of the centred total
-// sum of squares of the smallest -- _fp_screen's margin, on the exact rss
-// rather than its 2x2 approximation -- and on the rest only if none of
-// those fits: the full search's winner, at a tenth of its cost (D-28.a's
-// follow-up: the full search took 1.7 s of M10's 2 s at 1e5 rows).
-function dash_fp_fit(x, y, w, wtype, powers) {
-    const n = x.length;
-    if (n < 2) return null;
-    let ymin = Infinity, ymax = -Infinity;
-    for (const v of y) { if (v < ymin) ymin = v; if (v > ymax) ymax = v; }
-    if (!(ymax - ymin > 0)) return null;
-    const pr = dash_fp_prepare(x);
-    if (!(pr.scale > 0)) return null;
-    const xx = x.map(v => (v + pr.shift) / pr.scale);
-    const lnx = xx.map(Math.log);
-    const col = new Map();
-    for (const p of powers) col.set(p, (p === 0) ? lnx : xx.map(v => Math.pow(v, p)));
-    const ww = dash_weight_norm(w, wtype, n);
-    const sw = new Float64Array(n);
-    let W = 0, my = 0;
-    for (let i = 0; i < n; i++) { sw[i] = Math.sqrt(ww[i]); W += ww[i]; my += ww[i] * y[i]; }
-    my /= W;
-    const yc = new Float64Array(n);
-    let tss = 0;
-    for (let i = 0; i < n; i++) { yc[i] = (y[i] - my) * sw[i]; tss += yc[i] * yc[i]; }
+// _fp_screen: the power pairs [p1, p2] of dash_fp_fit's search that could
+// win it, in search order.  Each pair's residual sum of squares is found from its
+// centred 2x2 normal equations: every power column is built once, centred,
+// and crossed with the other and with y.  A pair is kept when its screened
+// rss is within 1e-9 of the centred total sum of squares (TSS) of the
+// smallest (some 400 times the screen's largest error on 120 probe
+// datasets, 24sep2026), or when the screen cannot vouch for it: a column
+// that is not finite (the search skips it itself), a quantity that
+// overflows, a column whose centred norm is under 1e-6 of its own (dash_wls
+// may omit it), a 2x2 correlation conditioned worse than 1e6, or a design
+// whose singular-value ratio is within 1000x of dash_wls's rank cut (where
+// dash_wls drops a column, its rss is not the screen's).  Every pair when
+// the weights, y or TSS cannot be screened.
+function dash_fp_screen(xx, y, w, wtype, powers) {
+    const n = xx.length;
     const pairs = [];
     for (let i = 0; i < powers.length; i++) {
-        for (let j = i; j < powers.length; j++) {
-            const p1 = powers[i], p2 = powers[j];
-            const h1 = col.get(p1);
-            const h2 = (p1 === p2) ? h1.map((v, k) => v * lnx[k]) : col.get(p2);
-            let ok = true;
-            for (let k = 0; k < n && ok; k++) if (!isFinite(h1[k]) || !isFinite(h2[k])) ok = false;
-            if (!ok) continue;
-            pairs.push({p1: p1, p2: p2, h1: h1, h2: h2, rss: dash_fp_rss(h1, h2, sw, yc)});
+        for (let j = i; j < powers.length; j++) pairs.push([powers[i], powers[j]]);
+    }
+    const ww = (w === null || w === undefined) ? null : dash_weight_norm(w, wtype, n);
+    const wsum = (v) => {
+        let s = 0;
+        if (ww === null) for (let i = 0; i < n; i++) s += v[i];
+        else for (let i = 0; i < n; i++) s += ww[i] * v[i];
+        return s;
+    };
+    let W = n;
+    if (ww !== null) {
+        W = 0;
+        for (let i = 0; i < n; i++) {
+            if (!isFinite(ww[i])) return pairs;
+            W += ww[i];
         }
     }
-    let min = Infinity;
-    for (const q of pairs) if (q.rss < min) min = q.rss;
-    const cut = min + 1e-9 * tss;
-    const full = (q) => {
-        const X = new Array(n);
-        for (let k = 0; k < n; k++) X[k] = [1, q.h1[k], q.h2[k]];
-        return dash_wls(X, y, w, wtype);
-    };
-    let best = null;
-    for (const near of [true, false]) {
-        for (const q of pairs) {
-            if (near !== (isFinite(cut) && q.rss <= cut)) continue;
-            const fit = full(q);
-            if (fit === null || !isFinite(fit.rss)) continue;
-            if (best === null || fit.rss < best.rss) {
-                best = Object.assign(fit, {p1: q.p1, p2: q.p2, shift: pr.shift, scale: pr.scale});
-            }
+    if (!(isFinite(W) && W > 0)) return pairs;
+    const ybar = wsum(y) / W;
+    const yc = new Float64Array(n);
+    let tss = 0;
+    for (let i = 0; i < n; i++) {
+        yc[i] = y[i] - ybar;
+        tss += (ww === null ? yc[i] : ww[i] * yc[i]) * yc[i];
+    }
+    if (!(isFinite(tss) && tss > 0)) return pairs;
+    const lnx = Array.from(xx, Math.log);
+    const epsRank = 1e3 * 2.220446049250313e-16 * Math.max(n, 3);
+    const sqW = Math.sqrt(W);
+    // {mean, centred column, weighted centred column, centred square norm,
+    // raw square norm, cross with y}, or null when not finite
+    const column = (h) => {
+        for (let i = 0; i < n; i++) if (!isFinite(h[i])) return null;
+        const m = wsum(h) / W;
+        const hc = new Float64Array(n), whc = new Float64Array(n);
+        let cc = 0, raw = 0, g = 0;
+        for (let i = 0; i < n; i++) {
+            hc[i] = h[i] - m;
+            whc[i] = ww === null ? hc[i] : ww[i] * hc[i];
+            cc += whc[i] * hc[i];
+            raw += ww === null ? h[i] * h[i] : ww[i] * (h[i] * h[i]);
+            g += whc[i] * yc[i];
         }
-        if (best !== null) break;
+        return {m: m, hc: hc, whc: whc, cc: cc, raw: raw, g: g};
+    };
+    const power = (p) => p === 0 ? lnx : Array.from(xx, v => Math.pow(v, p));
+    const base = new Map();
+    for (const p of powers) base.set(p, column(power(p)));
+    // vouch[q]: kept whatever its rss; rss[q]: the screened rss, else NaN
+    const vouch = pairs.map(() => false), rss = pairs.map(() => NaN);
+    let screened = false;
+    for (let q = 0; q < pairs.length; q++) {
+        const p1 = pairs[q][0], p2 = pairs[q][1];
+        const a = base.get(p1);
+        if (a === null) { vouch[q] = true; continue; }
+        const b = (p1 === p2) ? column(power(p1).map((v, i) => v * lnx[i])) : base.get(p2);
+        if (b === null) { vouch[q] = true; continue; }
+        let cab = 0;
+        for (let i = 0; i < n; i++) cab += a.whc[i] * b.hc[i];
+        if (![a.m, b.m, a.cc, b.cc, a.raw, b.raw, a.g, b.g, cab].every(isFinite)
+                || !(a.cc > 1e-12 * a.raw && b.cc > 1e-12 * b.raw)) {
+            vouch[q] = true;
+            continue;
+        }
+        const r = cab / Math.sqrt(a.cc * b.cc);
+        const one_r2 = 1 - r * r;
+        if (!isFinite(r) || Math.abs(r) >= 1
+                || (1 + Math.abs(r)) / (1 - Math.abs(r)) > 1e6
+                || b.cc * one_r2 <= 1e-12 * b.raw) {
+            vouch[q] = true;
+            continue;
+        }
+        const sv = dash_svd([[sqW, sqW * a.m, sqW * b.m],
+                             [0, Math.sqrt(a.cc), cab / Math.sqrt(a.cc)],
+                             [0, 0, Math.sqrt(b.cc * one_r2)]]).S;
+        if (!(sv[2] > epsRank * sv[0])) { vouch[q] = true; continue; }
+        const g1 = a.g / Math.sqrt(a.cc), g2 = b.g / Math.sqrt(b.cc);
+        const e = tss - (g1 * g1 - 2 * r * g1 * g2 + g2 * g2) / one_r2;
+        if (!isFinite(e)) { vouch[q] = true; continue; }
+        rss[q] = e;
+        screened = true;
+    }
+    if (!screened) return pairs;
+    let min = Infinity;
+    for (const v of rss) if (v < min) min = v;
+    const cut = min + 1e-9 * tss;
+    return pairs.filter((p, q) => vouch[q] || rss[q] <= cut);
+}
+// _fp_fit: fracpoly regress y x [w] with degree 2 (frac_154.ado:286-340):
+// of the pairs p1 <= p2 of powers that dash_fp_screen keeps, the one with
+// the smallest weighted rss of dash_wls (the first in search order on a
+// tie, D-28.b); a design with a value that is not finite, or a pair
+// dash_wls cannot fit, is skipped.  null when y is constant (fracpoly's
+// r(498): twoway draws nothing), x does not vary or no pair fits; else
+// the winning dash_wls fit with p1, p2, shift and scale.
+function dash_fp_fit(x, y, w, wtype, powers) {
+    const n = y.length;
+    let ymin = Infinity, ymax = -Infinity;
+    for (const v of y) { if (v < ymin) ymin = v; if (v > ymax) ymax = v; }
+    if (!n || !(ymax - ymin > 0)) return null;
+    const pr = dash_fp_prepare(x);
+    if (!(pr.scale > 0)) return null;
+    const xx = Array.from(x, v => (v + pr.shift) / pr.scale);
+    let best = null;
+    for (const [p1, p2] of dash_fp_screen(xx, y, w, wtype, powers)) {
+        const X = dash_fp_design(xx, p1, p2);
+        if (!X.every(r => isFinite(r[1]) && isFinite(r[2]))) continue;
+        const fit = dash_wls(X, y, w, wtype);
+        if (fit === null || !isFinite(fit.rss)) continue;
+        if (best === null || fit.rss < best.rss) {
+            best = Object.assign(fit, {p1: p1, p2: p2, shift: pr.shift, scale: pr.scale});
+        }
     }
     return best;
 }
-// _fp_grid: the sorted distinct x; an even grid of maxGrid points above
 // that many.
 function dash_fp_grid(x, maxGrid) {
     const u = Float64Array.from(new Set(x)).sort();

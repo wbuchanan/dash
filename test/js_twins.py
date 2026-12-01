@@ -258,6 +258,8 @@ PAIRS = {
         "rtol": 1e-14},
     "dash_fp_fit": {"py": "GlyphMapper._fp_fit", "how": "hand", "kind": "vectors",
         "tests": ["test_js_fit_refit.py"]},
+    "dash_fp_screen": {"py": "GlyphMapper._fp_screen", "how": "hand", "kind": "vectors",
+        "tests": ["test_page_least_squares.py"]},
     "dash_fp_grid": {"py": "_fp_grid", "route": "engine", "how": "hand", "kind": "vectors",
         "tests": ["test_js_fit_refit.py"]},
     "dash_fp_plot_grid": {"py": "GlyphMapper._fp_plot_grid", "route": "engine", "how": "hand", "kind": "vectors",

@@ -954,9 +954,9 @@ class TestCiBranch:
 
     @pytest.mark.parametrize("ptype", ["lfitci", "qfitci"])
     def test_nearly_collinear_design(self, ptype):
-        # D-13.c: a 5-minute %tc x (1.9e12 + 300000 i).  _dash_wls's rank
-        # cut on the raw design and dash_wls's Gram-Schmidt keep the same
-        # columns on the centred, scaled design: line and band agree.
+        # D-13.c: a 5-minute %tc x (1.9e12 + 300000 i).  dash_wls takes
+        # _dash_wls's rank cut on the raw design and its centred, scaled
+        # column space: line and band agree.
         _ci_case(ptype, _FRAME.assign(x=1.9e12 + 300000.0 * np.arange(30)),
                  {})
 

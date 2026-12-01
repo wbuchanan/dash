@@ -143,3 +143,109 @@ The record's canonical form rounds a number before it is digested, which is why 
 |  | served, callback text masked | 3.9 | `e17c3d126233905b` | `e3dc412457238dd2` |
 
 The callback text of every page that carries the format writer changed in the commit before this one (`da11a102`: the generated-block markers of formats.text and dates.calendar dropped); the record was identical with callback text masked, and the `full` digests were not re-taken then.  Both model baselines are re-taken now, from the full runs above, so the `full` digests take that change too.
+
+## 5. 01dec2026: the page's least squares takes the Python's rules
+
+- **BUGS.md entry:** "The page's least squares kept every column of a nearly collinear design and solved the normal equations, off Stata's df and band" (closed).
+- **Fix:** `dash_render.py`, the page's script (`_FILTER_JS`): `dash_wls` and `dash_fitci_se` take `_dash_wls`'s and `_dash_fitci_se`'s rules with a one-sided Jacobi SVD (`dash_svd`, new); the fp search fits the pairs `dash_fp_screen` (new, `_fp_screen`'s rule) keeps.  Only the page's refit after a move changes; the build's first draw is the Python's, as before.
+- **Tests written first:** `test/test_page_least_squares.py` (12 tests; 3 failed before the fix: the df, the band and tc2's curve; the 6 screen tests name a function the page did not have).
+
+### Records that changed
+
+| Check | Result |
+|---|---|
+| Drawn models and after a move, 1,002 entries, Bokeh 3.9 and 3.8, callback text masked | 959 identical; the same 43 differ under both, each in its saved page's after-move models alone |
+| The largest change in any drawn number of those 43 (each entry drawn by the old tree and the new, its documents in canonical form with the callback text masked, every model paired by type and shape) | 2.5e-14, in a data source (a number in a list against itself, a typed array's against its largest magnitude); a range end's 1.7e-14 |
+| The page's functions on their recorded inputs (`scripts/arch/jsvec.py`) | `dash_wls` and `dash_fp_fit`: their held inputs kept, their results re-taken (a fit is now held in SVD form: `basis` and `meat` where `Ainv` was); `dash_fitci_se`: its 8 vectors re-taken from a new run (its input is such a fit); `dash_svd` and `dash_fp_screen` added; every other record unchanged |
+| Trial 4-T1's fit pair (`test_py2js.py`) | held to the vectors the trial recorded, now in `scripts/arch/trial4t1/fit_record.json` |
+
+| Entry | Part | Bokeh | Old digest | New digest |
+|---|---|---|---|---|
+| `move/P1.23a: a date second axis with a fit after a range move` (largest change 4.8e-16) | saved after, callback text masked | 3.8 | `0145b95b2b9e0cb3` | `4bd01e07e15f7271` |
+|  | saved after, callback text masked | 3.9 | `0145b95b2b9e0cb3` | `4bd01e07e15f7271` |
+| `move/WP-30 P1.15c: two layers under by(), range` (largest change 3.8e-16) | saved after, callback text masked | 3.8 | `e140ab59ccdb5a88` | `098737bf04d1a4c8` |
+|  | saved after, callback text masked | 3.9 | `e140ab59ccdb5a88` | `098737bf04d1a4c8` |
+| `move/a linked pair, dropdown` (largest change 1.8e-16) | saved after, callback text masked | 3.8 | `5ff6b642870d48a1` | `bfc856c37caaab33` |
+|  | saved after, callback text masked | 3.9 | `5ff6b642870d48a1` | `bfc856c37caaab33` |
+| `move/arch4 weights: fpfit [aw=price], slider` (largest change 3.6e-15) | saved after, callback text masked | 3.8 | `c139cd8463f2e167` | `7770144629ffca91` |
+|  | saved after, callback text masked | 3.9 | `c139cd8463f2e167` | `7770144629ffca91` |
+| `move/arch4 weights: lfit [aw=price], dropdown` (largest change 4.1e-16) | saved after, callback text masked | 3.8 | `e7f89feb925a7ed0` | `dc19dd74c198ec6b` |
+|  | saved after, callback text masked | 3.9 | `e7f89feb925a7ed0` | `dc19dd74c198ec6b` |
+| `move/arch4 weights: lfitci [fw=rep], range` (largest change 6.2e-16) | saved after, callback text masked | 3.8 | `6b9404456e524d74` | `494672e9e875e61d` |
+|  | saved after, callback text masked | 3.9 | `6b9404456e524d74` | `494672e9e875e61d` |
+| `move/arch4 weights: qfitci [aw=price], range` (largest change 9.2e-16) | saved after, callback text masked | 3.8 | `6ca003ed885519df` | `e854d6579b700a3b` |
+|  | saved after, callback text masked | 3.9 | `6ca003ed885519df` | `e854d6579b700a3b` |
+| `move/default axes after a range move` (largest change 3.0e-16) | saved after, callback text masked | 3.8 | `5875165382101437` | `c901af562ae4d132` |
+|  | saved after, callback text masked | 3.9 | `5875165382101437` | `c901af562ae4d132` |
+| `move/fpfit [aw=weight] (plot grid rule), slider` (largest change 1.6e-15) | saved after, callback text masked | 3.8 | `969a44d88e4119f7` | `21c8f220c77ac804` |
+|  | saved after, callback text masked | 3.9 | `969a44d88e4119f7` | `21c8f220c77ac804` |
+| `move/fpfit, dropdown` (largest change 4.7e-16) | saved after, callback text masked | 3.8 | `160a910a1c4d958c` | `065dc769f1647b42` |
+|  | saved after, callback text masked | 3.9 | `160a910a1c4d958c` | `065dc769f1647b42` |
+| `move/fpfit, dropdown to Foreign` (largest change 4.7e-16) | saved after, callback text masked | 3.8 | `1e4670a939d7b4c7` | `996b1ecc11dbb800` |
+|  | saved after, callback text masked | 3.9 | `1e4670a939d7b4c7` | `996b1ecc11dbb800` |
+| `move/fpfit, range to 4500-11385` (largest change 7.0e-15) | saved after, callback text masked | 3.8 | `2db91984d0c3b1bb` | `34965e411e8eb6d4` |
+|  | saved after, callback text masked | 3.9 | `2db91984d0c3b1bb` | `34965e411e8eb6d4` |
+| `move/fpfit, slider to 4500` (largest change 7.0e-15) | saved after, callback text masked | 3.8 | `14c9628b2961c908` | `8a116467db2a68d5` |
+|  | saved after, callback text masked | 3.9 | `14c9628b2961c908` | `8a116467db2a68d5` |
+| `move/fpfitci [fw=rep], dropdown` (largest change 1.1e-15) | saved after, callback text masked | 3.8 | `57fe9f6d83114190` | `e904c04ab85bac55` |
+|  | saved after, callback text masked | 3.9 | `57fe9f6d83114190` | `e904c04ab85bac55` |
+| `move/fpfitci level(90), range` (largest change 7.9e-15) | saved after, callback text masked | 3.8 | `699f9ddc1a68ef95` | `55701c0169fcec7b` |
+|  | saved after, callback text masked | 3.9 | `699f9ddc1a68ef95` | `55701c0169fcec7b` |
+| `move/fpfitci, dropdown to Foreign` (largest change 8.7e-16) | saved after, callback text masked | 3.8 | `39b24cd2c8c423f4` | `8a47dd7fa97a0866` |
+|  | saved after, callback text masked | 3.9 | `39b24cd2c8c423f4` | `8a47dd7fa97a0866` |
+| `move/fpfitci, range to 4500-11385` (largest change 8.2e-15) | saved after, callback text masked | 3.8 | `2480b15d84ca39ca` | `2fbf3dc39f13e489` |
+|  | saved after, callback text masked | 3.9 | `2480b15d84ca39ca` | `2fbf3dc39f13e489` |
+| `move/fpfitci, slider to 4500` (largest change 8.2e-15) | saved after, callback text masked | 3.8 | `fa4fc683595ce2cd` | `15c3fcb90e228546` |
+|  | saved after, callback text masked | 3.9 | `fa4fc683595ce2cd` | `15c3fcb90e228546` |
+| `move/legend(box margin(small)) with an lfit after a dropdown move (WP-43 LT-3)` (largest change 1.8e-16) | saved after, callback text masked | 3.8 | `1f7aa5cc5a4580bb` | `c6c46775d0c321a2` |
+|  | saved after, callback text masked | 3.9 | `1f7aa5cc5a4580bb` | `c6c46775d0c321a2` |
+| `move/legend(holes(1) cols(1)) with an lfit after a dropdown move (WP-43 LT-17)` (largest change 1.8e-16) | saved after, callback text masked | 3.8 | `8c258554584699a8` | `2cb481475383e77a` |
+|  | saved after, callback text masked | 3.9 | `8c258554584699a8` | `2cb481475383e77a` |
+| `move/lfit [aw=weight], slider` (largest change 9.4e-16) | saved after, callback text masked | 3.8 | `b24193921ba9afdf` | `8c30f14e32de6541` |
+|  | saved after, callback text masked | 3.9 | `b24193921ba9afdf` | `8c30f14e32de6541` |
+| `move/lfit emptied, slider to 10000` (largest change 3.9e-16) | saved after, callback text masked | 3.8 | `24ed762715e2f602` | `8574ec1ecc83e61d` |
+|  | saved after, callback text masked | 3.9 | `24ed762715e2f602` | `8574ec1ecc83e61d` |
+| `move/lfit on a date x, range` (largest change 3.2e-16) | saved after, callback text masked | 3.8 | `1264faf5575cd9ba` | `91ff53bb8a3164e1` |
+|  | saved after, callback text masked | 3.9 | `1264faf5575cd9ba` | `91ff53bb8a3164e1` |
+| `move/lfit under by(), range` (largest change 3.8e-16) | saved after, callback text masked | 3.8 | `6444be0fa9706445` | `1551f38b3867737a` |
+|  | saved after, callback text masked | 3.9 | `6444be0fa9706445` | `1551f38b3867737a` |
+| `move/lfit, dropdown` (largest change 1.8e-16) | saved after, callback text masked | 3.8 | `0aab344f8915ccab` | `785c8503a4b8548e` |
+|  | saved after, callback text masked | 3.9 | `0aab344f8915ccab` | `785c8503a4b8548e` |
+| `move/lfit, dropdown to Foreign` (largest change 1.8e-16) | saved after, callback text masked | 3.8 | `59bf3c533cd29460` | `ef21b6f7adeddd89` |
+|  | saved after, callback text masked | 3.9 | `59bf3c533cd29460` | `ef21b6f7adeddd89` |
+| `move/lfit, range to 4500-11385` (largest change 3.0e-16) | saved after, callback text masked | 3.8 | `f61c7eecb985c95f` | `fdbf12d6a7fbdc80` |
+|  | saved after, callback text masked | 3.9 | `f61c7eecb985c95f` | `fdbf12d6a7fbdc80` |
+| `move/lfit, slider to 4500` (largest change 3.0e-16) | saved after, callback text masked | 3.8 | `3861d48f4ed7281d` | `3d94900607da68d1` |
+|  | saved after, callback text masked | 3.9 | `3861d48f4ed7281d` | `3d94900607da68d1` |
+| `move/lfitci stdf, slider` (largest change 3.9e-16) | saved after, callback text masked | 3.8 | `cd3e9b14d2557cd9` | `cdb321266c10b561` |
+|  | saved after, callback text masked | 3.9 | `cd3e9b14d2557cd9` | `cdb321266c10b561` |
+| `move/lfitci, dropdown` (largest change 3.4e-16) | saved after, callback text masked | 3.8 | `bc6971dfdfb63ce3` | `9e1a5201ff10971e` |
+|  | saved after, callback text masked | 3.9 | `bc6971dfdfb63ce3` | `9e1a5201ff10971e` |
+| `move/lfitci, dropdown to Foreign` (largest change 3.4e-16) | saved after, callback text masked | 3.8 | `fe605aad9991eed8` | `abb3f219ca7747a7` |
+|  | saved after, callback text masked | 3.9 | `fe605aad9991eed8` | `abb3f219ca7747a7` |
+| `move/lfitci, range to 4500-11385` (largest change 4.4e-16) | saved after, callback text masked | 3.8 | `e3bfa43d4eeb8827` | `0a0aeb18eee34d38` |
+|  | saved after, callback text masked | 3.9 | `e3bfa43d4eeb8827` | `0a0aeb18eee34d38` |
+| `move/lfitci, slider to 4500` (largest change 4.4e-16) | saved after, callback text masked | 3.8 | `4d665dfa7a00dbfe` | `b1923baf87857d23` |
+|  | saved after, callback text masked | 3.9 | `4d665dfa7a00dbfe` | `b1923baf87857d23` |
+| `move/qfit emptied, slider to 10000` (largest change 4.1e-16) | saved after, callback text masked | 3.8 | `378d2286ab05413d` | `ab4ea8f03386c3a4` |
+|  | saved after, callback text masked | 3.9 | `378d2286ab05413d` | `ab4ea8f03386c3a4` |
+| `move/qfit with range(1500 5500) n(7), dropdown` (largest change 2.5e-14) | saved after, callback text masked | 3.8 | `f4bbf02f5f2b7aec` | `399e403ce01cb099` |
+|  | saved after, callback text masked | 3.9 | `f4bbf02f5f2b7aec` | `399e403ce01cb099` |
+| `move/qfit, dropdown to Foreign` (largest change 2.7e-16) | saved after, callback text masked | 3.8 | `ffa72c9a9a3f8144` | `d13b0ed22712c7f3` |
+|  | saved after, callback text masked | 3.9 | `ffa72c9a9a3f8144` | `d13b0ed22712c7f3` |
+| `move/qfit, range` (largest change 2.9e-16) | saved after, callback text masked | 3.8 | `3da400bd5c18f82a` | `772615078527bee1` |
+|  | saved after, callback text masked | 3.9 | `3da400bd5c18f82a` | `772615078527bee1` |
+| `move/qfit, range to 4500-11385` (largest change 2.9e-16) | saved after, callback text masked | 3.8 | `658e9b36a3ab3ee6` | `71b3ccbcbb1884a6` |
+|  | saved after, callback text masked | 3.9 | `658e9b36a3ab3ee6` | `71b3ccbcbb1884a6` |
+| `move/qfit, slider to 4500` (largest change 2.9e-16) | saved after, callback text masked | 3.8 | `a2ad9a21b07020d8` | `37a48270dfb17dbf` |
+|  | saved after, callback text masked | 3.9 | `a2ad9a21b07020d8` | `37a48270dfb17dbf` |
+| `move/qfitci level(90), range` (largest change 5.8e-16) | saved after, callback text masked | 3.8 | `54b816aad3132b75` | `4d84344a738ab343` |
+|  | saved after, callback text masked | 3.9 | `54b816aad3132b75` | `4d84344a738ab343` |
+| `move/qfitci, dropdown to Foreign` (largest change 4.0e-16) | saved after, callback text masked | 3.8 | `d980cb804c823c2c` | `a3c834fcf4e1e3e4` |
+|  | saved after, callback text masked | 3.9 | `d980cb804c823c2c` | `a3c834fcf4e1e3e4` |
+| `move/qfitci, range to 4500-11385` (largest change 7.6e-16) | saved after, callback text masked | 3.8 | `d897ec925dd4662e` | `522195b1c5a0e8d6` |
+|  | saved after, callback text masked | 3.9 | `d897ec925dd4662e` | `522195b1c5a0e8d6` |
+| `move/qfitci, slider to 4500` (largest change 7.6e-16) | saved after, callback text masked | 3.8 | `a1dab931dc947cee` | `81880b37b391725f` |
+|  | saved after, callback text masked | 3.9 | `a1dab931dc947cee` | `81880b37b391725f` |
+
+The model baselines of both Bokeh versions were re-taken after this check.

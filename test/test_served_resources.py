@@ -563,7 +563,13 @@ _SAVED_DIGEST = (
     # colour key's date position NaN past Stata's dates); script text
     # only: the two script constants of eb202727 spliced into the new tree
     # give 63274dc; the same under both Pythons.
-    "8f4dafa98edfd7ca1070c6f602c264b5463fc9c6efdd7b59093f77c2896bc4b0")
+    # old -> new: 8f4dafa -> f38c212: BUGS.md "The page's least squares
+    # kept every column of a nearly collinear design" (dash_wls and
+    # dash_fitci_se on _dash_wls's rules with dash_svd, the fp search on
+    # _fp_screen's, dash_fp_screen); script text only: the _FILTER_JS of
+    # a43071f5 spliced into the new tree gives 8f4dafa; the same under
+    # both Pythons.
+    "f38c212ff51d9f17c39695c6edf56f716fd94f5eb3b35182de56fd662593ff18")
 
 
 # ===========================================================================

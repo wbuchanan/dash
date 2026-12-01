@@ -306,7 +306,11 @@ class TestWhatItRefuses:
 
 class TestTheTrialSources:
     """Trial 4-T1: each source, run as Python, gives today's JavaScript's
-    recorded results; its generated JavaScript does too (under node)."""
+    recorded results; its generated JavaScript does too (under node).  The
+    fit pair is held to the JavaScript it was written from, as the trial
+    recorded it (scripts/arch/trial4t1/fit_record.json): the page's least
+    squares has since taken the Python's rules (BUGS.md, "The page's least
+    squares kept every column of a nearly collinear design")."""
 
     FIT = {"weight_norm": "dash_weight_norm", "solve": "dash_solve",
            "wls": "dash_wls"}
@@ -315,24 +319,29 @@ class TestTheTrialSources:
     def record(self):
         return jsvec.read()["functions"]
 
+    @pytest.fixture(scope="class")
+    def fit_record(self):
+        return jsvec.read(trial.FIT_RECORD)["functions"]
+
     @pytest.mark.parametrize("key,fn", [
         ("dash_wls", fit_r.wls), ("dash_solve", fit_r.solve),
         ("dash_weight_norm", fit_r.weight_norm),
         ("dash_fmt_calendar", cal_r.calendar)])
-    def test_the_python_gives_the_recorded_result(self, record, key, fn):
-        vectors = record[key]["vectors"]
+    def test_the_python_gives_the_recorded_result(self, record, fit_record,
+                                                   key, fn):
+        vectors = (fit_record if key in self.FIT.values() else record)[key]["vectors"]
         assert vectors
         for v in vectors:
             got = T.canon(fn(*T.decode(v["args"])))
             assert got == T.canon(T.decode(v["ret"])), v["args"]
 
     @requires_node
-    def test_the_generated_fit_gives_the_recorded_results(self, record):
+    def test_the_generated_fit_gives_the_recorded_results(self, fit_record):
         lib, js = trial.generated("fit_r", self.FIT)
-        doc = {"functions": {k: record[k] for k in self.FIT.values()}}
+        doc = {"functions": {k: fit_record[k] for k in self.FIT.values()}}
         got = jsvec.replay_source(lib, jsvec.vectors_of(doc))
         for key in self.FIT.values():
-            for v, r in zip(record[key]["vectors"], got[key]):
+            for v, r in zip(fit_record[key]["vectors"], got[key]):
                 assert json.loads(r[0]) == v["ret"], (key, v["args"])
 
     @requires_node
