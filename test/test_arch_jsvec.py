@@ -389,8 +389,8 @@ class TestTheBaseline:
     def test_what_it_holds(self, doc):
         kinds = [f["kind"] for f in doc["functions"].values()]
         assert {k: kinds.count(k) for k in set(kinds)} == {
-            "vectors": 224, "models": 36, "state": 7, "uncalled": 31}
-        assert sum(len(f.get("vectors", ())) for f in doc["functions"].values()) == 1462
+            "vectors": 228, "models": 37, "state": 7, "uncalled": 31}
+        assert sum(len(f.get("vectors", ())) for f in doc["functions"].values()) == 1487
 
     def test_no_function_holds_more_than_the_fixed_few(self, doc):
         for key, f in doc["functions"].items():
@@ -398,7 +398,7 @@ class TestTheBaseline:
 
     def test_show_and_check_run(self, doc, capsys):
         assert jsvec.main(["show"]) == 0
-        assert "vectors   224" in capsys.readouterr().out
+        assert "vectors   228" in capsys.readouterr().out
 
     @requires_node
     def test_check_is_green_on_this_tree(self, capsys):

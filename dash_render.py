@@ -40958,6 +40958,159 @@ function dash_contour_surface(x, y, z, interp, cap) {
     for (let i = 0; i < n; i++) gz[yi.get(p.y[i]) * nx + xi.get(p.x[i])] = p.z[i];
     return {gx: gx, gy: gy, gz: gz, nx: nx, ny: ny, n: n, note: vals.note};
 }
+// The cutter's tables for the surface S, made once and kept on it (not
+// enumerable): each node's finiteness; each cell's validity (three or
+// four finite corners: a quad, or contourpy's corner-mask triangle), the
+// least and greatest of its finite corners (a level crosses the cell only
+// between them), and whether it has an edge no other valid cell shares (a
+// triangle's diagonal always), as dash_contour_segments reads them; the
+// grid as typed copies.
+function dash_contour_prep(S) {
+    // kept while S still holds the same grid and values (the page swaps
+    // S.gx for axis values before it cuts)
+    const K = S._dash_cut;
+    if (K !== undefined && K.of[0] === S.gx && K.of[1] === S.gy && K.of[2] === S.gz
+            && K.of[3] === S.nx && K.of[4] === S.ny) return K;
+    const nx = S.nx, ny = S.ny, gz = S.gz, N = nx * ny;
+    const cx = Math.max(nx - 1, 0), cy = Math.max(ny - 1, 0);
+    const z = new Float64Array(N), fin = new Uint8Array(N);
+    for (let q = 0; q < N; q++) {
+        const v = gz[q];
+        z[q] = v;
+        fin[q] = Number.isFinite(v) ? 1 : 0;
+    }
+    const ok = new Uint8Array(cx * cy), bd = new Uint8Array(cx * cy);
+    const lo = new Float64Array(cx * cy), hi = new Float64Array(cx * cy);
+    for (let iy = 0; iy < cy; iy++) for (let ix = 0; ix < cx; ix++) {
+        const ci = iy * cx + ix, q = iy * nx + ix;
+        if (fin[q] + fin[q + 1] + fin[q + nx + 1] + fin[q + nx] < 3) continue;
+        ok[ci] = 1;
+        let a = Infinity, b = -Infinity, v = 0;
+        if (fin[q] === 1) { v = z[q]; if (v < a) a = v; if (v > b) b = v; }
+        if (fin[q + 1] === 1) { v = z[q + 1]; if (v < a) a = v; if (v > b) b = v; }
+        if (fin[q + nx + 1] === 1) { v = z[q + nx + 1]; if (v < a) a = v; if (v > b) b = v; }
+        if (fin[q + nx] === 1) { v = z[q + nx]; if (v < a) a = v; if (v > b) b = v; }
+        lo[ci] = a; hi[ci] = b;
+    }
+    const okAt = (ix, iy) => ix >= 0 && iy >= 0 && ix < cx && iy < cy && ok[iy * cx + ix] === 1;
+    for (let iy = 0; iy < cy; iy++) for (let ix = 0; ix < cx; ix++) {
+        const ci = iy * cx + ix;
+        if (ok[ci] === 0) continue;
+        const q = iy * nx + ix;
+        const full = fin[q] & fin[q + 1] & fin[q + nx + 1] & fin[q + nx];
+        // an unshared edge: a triangle's diagonal, or a side with no valid
+        // cell across it (okAt below, above, right, left)
+        bd[ci] = (full === 0 || iy === 0 || ok[ci - cx] === 0 || iy === cy - 1
+                  || ok[ci + cx] === 0 || ix === cx - 1 || ok[ci + 1] === 0
+                  || ix === 0 || ok[ci - 1] === 0) ? 1 : 0;
+    }
+    // runs of 16 cells of a row: their least and greatest corner, and
+    // whether any of them has an unshared edge
+    const nb = Math.ceil(cx / 16);
+    const blo = new Float64Array(nb * cy).fill(Infinity);
+    const bhi = new Float64Array(nb * cy).fill(-Infinity), bbd = new Uint8Array(nb * cy);
+    for (let iy = 0; iy < cy; iy++) for (let ix = 0; ix < cx; ix++) {
+        const ci = iy * cx + ix, bi = iy * nb + (ix >> 4);
+        if (ok[ci] === 0) continue;
+        if (lo[ci] < blo[bi]) blo[bi] = lo[ci];
+        if (hi[ci] > bhi[bi]) bhi[bi] = hi[ci];
+        if (bd[ci] === 1) bbd[bi] = 1;
+    }
+    const P = {z: z, fin: fin, ok: ok, bd: bd, lo: lo, hi: hi, cx: cx, cy: cy, okAt: okAt,
+               nb: nb, blo: blo, bhi: bhi, bbd: bbd,
+               gx: Float64Array.from(S.gx), gy: Float64Array.from(S.gy),
+               of: [S.gx, S.gy, S.gz, S.nx, S.ny]};
+    Object.defineProperty(S, "_dash_cut", {value: P, enumerable: false,
+                                           writable: true, configurable: true});
+    return P;
+}
+// A growable buffer of segments, four doubles each (x0, y0, x1, y1).
+function dash_contour_buf() {
+    return {s: new Float64Array(1024), n: 0};
+}
+function dash_contour_put(G, x0, y0, x1, y1) {
+    if (4 * G.n + 4 > G.s.length) {
+        const t = new Float64Array(G.s.length * 2);
+        t.set(G.s);
+        G.s = t;
+    }
+    const s = G.s, k = 4 * G.n;
+    s[k] = x0; s[k + 1] = y0; s[k + 2] = x1; s[k + 3] = y1;
+    G.n++;
+}
+// dash_contour_segments' segments of z >= c into the buffer G, in its
+// order (cells row by row; in a cell its boundary pieces edge by edge, then
+// its contour pieces), bit for bit.  A cell is worked only where the level
+// lies between its least and greatest corner, or (with the boundary) where
+// it has an unshared edge; nothing is allocated per cell.
+function dash_contour_cut(S, c, with_boundary, G) {
+    const P = dash_contour_prep(S);
+    const gx = P.gx, gy = P.gy, z = P.z, nx = S.nx, fin = P.fin, ok = P.ok;
+    const bd = P.bd, lo = P.lo, hi = P.hi, cx = P.cx, cy = P.cy, okAt = P.okAt;
+    const nb = P.nb, blo = P.blo, bhi = P.bhi, bbd = P.bbd;
+    G.n = 0;
+    // a cell's finite corners in its walk (node index, its column and row)
+    const vs = new Int32Array(4), vx = new Int32Array(4), vy = new Int32Array(4);
+    const ek = new Int32Array(4), ex = new Float64Array(4), ey = new Float64Array(4);
+    for (let iy = 0; iy < cy; iy++) for (let bk = 0; bk < nb; bk++) {
+        const bi = iy * nb + bk;
+        // a run of cells every finite corner of which is on one side of c
+        if ((bhi[bi] < c || blo[bi] >= c) && !(with_boundary && bbd[bi] === 1)) continue;
+        const xe = Math.min(16 * bk + 16, cx);
+        for (let ix = 16 * bk; ix < xe; ix++) {
+        const ci = iy * cx + ix;
+        if (ok[ci] === 0) continue;
+        // no crossing where every finite corner is on one side of c
+        if ((hi[ci] < c || lo[ci] >= c) && !(with_boundary && bd[ci] === 1)) continue;
+        const q00 = iy * nx + ix;
+        let m = 0;
+        if (fin[q00] === 1) { vs[m] = q00; vx[m] = ix; vy[m] = iy; m++; }
+        if (fin[q00 + 1] === 1) { vs[m] = q00 + 1; vx[m] = ix + 1; vy[m] = iy; m++; }
+        if (fin[q00 + nx + 1] === 1) { vs[m] = q00 + nx + 1; vx[m] = ix + 1; vy[m] = iy + 1; m++; }
+        if (fin[q00 + nx] === 1) { vs[m] = q00 + nx; vx[m] = ix; vy[m] = iy + 1; m++; }
+        let ne = 0, mean = 0;
+        for (let i = 0; i < m; i++) {
+            const i2 = i + 1 === m ? 0 : i + 1;
+            const a = vs[i], b = vs[i2], za = z[a], zb = z[b];
+            mean += za;
+            const ha = za >= c, hb = zb >= c;
+            let X0 = 0, X1 = 0;
+            if (ha !== hb) {
+                // the crossing, from the edge's nodes in index order
+                const lo2 = a < b, zp = lo2 ? za : zb, t = (c - zp) / ((lo2 ? zb : za) - zp);
+                const Ax = gx[lo2 ? vx[i] : vx[i2]], Ay = gy[lo2 ? vy[i] : vy[i2]];
+                const Bx = gx[lo2 ? vx[i2] : vx[i]], By = gy[lo2 ? vy[i2] : vy[i]];
+                if (t === 0) { X0 = Ax; X1 = Ay; }
+                else if (t === 1) { X0 = Bx; X1 = By; }
+                else { X0 = Ax + t * (Bx - Ax); X1 = Ay + t * (By - Ay); }
+                ek[ne] = ha ? 1 : 0; ex[ne] = X0; ey[ne] = X1; ne++;
+            }
+            if (!with_boundary || bd[ci] === 0) continue;
+            const axi = vx[i], ayi = vy[i], bxi = vx[i2], byi = vy[i2];
+            const da = axi !== bxi, db = ayi !== byi;
+            let shared = false;
+            if (da && !db) shared = okAt(ix, ayi === iy ? iy - 1 : iy + 1);
+            else if (db && !da) shared = okAt(axi === ix ? ix - 1 : ix + 1, iy);
+            if (shared) continue;
+            if (ha && hb) dash_contour_put(G, gx[axi], gy[ayi], gx[bxi], gy[byi]);
+            else if (ha) dash_contour_put(G, gx[axi], gy[ayi], X0, X1);
+            else if (hb) dash_contour_put(G, X0, X1, gx[bxi], gy[byi]);
+        }
+        if (ne === 2) {
+            if (ek[0] === 1) dash_contour_put(G, ex[0], ey[0], ex[1], ey[1]);
+            else dash_contour_put(G, ex[1], ey[1], ex[0], ey[0]);
+        } else if (ne === 4) {
+            const joined = mean / m >= c;
+            for (let i = 0; i < 4; i++) {
+                if (ek[i] !== 1) continue;
+                const j = (i + (joined ? 1 : 3)) % 4;
+                dash_contour_put(G, ex[i], ey[i], ex[j], ey[j]);
+            }
+        }
+        }
+    }
+    return G;
+}
 // The segments of the region z >= c, each [x0, y0, x1, y1] with the
 // region on its left.  A cell with four finite corners is a quad; one
 // with three is the triangle of those three, as contourpy's corner mask
@@ -40968,112 +41121,84 @@ function dash_contour_surface(x, y, z, interp, cap) {
 // adds the region's share of the domain's boundary (an edge no other
 // valid cell shares, or a triangle's diagonal), run anticlockwise.  A
 // crossing is computed from its edge's two nodes in index order, so the
-// two cells sharing an edge get the same vertex bit for bit.
+// two cells sharing an edge get the same vertex bit for bit.  (The cut is
+// dash_contour_cut's, into a buffer; this lists its segments.)
 function dash_contour_segments(S, c, with_boundary) {
-    const gx = S.gx, gy = S.gy, gz = S.gz, nx = S.nx, ny = S.ny;
-    const cellOk = (ix, iy) => {
-        if (ix < 0 || iy < 0 || ix >= nx - 1 || iy >= ny - 1) return false;
-        let k = 0;
-        if (Number.isFinite(gz[iy * nx + ix])) k++;
-        if (Number.isFinite(gz[iy * nx + ix + 1])) k++;
-        if (Number.isFinite(gz[(iy + 1) * nx + ix + 1])) k++;
-        if (Number.isFinite(gz[(iy + 1) * nx + ix])) k++;
-        return k >= 3;
-    };
-    const pt = (q) => [gx[q % nx], gy[Math.floor(q / nx)]];
-    const cross = (a, b) => {
-        if (a > b) { const t = a; a = b; b = t; }
-        const za = gz[a], zb = gz[b], t = (c - za) / (zb - za);
-        const A = pt(a), B = pt(b);
-        if (t === 0) return A;
-        if (t === 1) return B;
-        return [A[0] + t * (B[0] - A[0]), A[1] + t * (B[1] - A[1])];
-    };
-    const segs = [];
-    const put = (P, Q) => segs.push([P[0], P[1], Q[0], Q[1]]);
-    for (let iy = 0; iy < ny - 1; iy++) for (let ix = 0; ix < nx - 1; ix++) {
-        if (!cellOk(ix, iy)) continue;
-        const q00 = iy * nx + ix, q10 = q00 + 1, q11 = q00 + nx + 1, q01 = q00 + nx;
-        const vs = [q00, q10, q11, q01].filter(q => Number.isFinite(gz[q]));
-        const m = vs.length;
-        const ev = [];                         // [kind, point]: 1 exit, 0 entry
-        let mean = 0;
-        for (let i = 0; i < m; i++) {
-            const a = vs[i], b = vs[(i + 1) % m];
-            mean += gz[a];
-            const ha = gz[a] >= c, hb = gz[b] >= c;
-            const X = (ha !== hb) ? cross(a, b) : null;
-            if (X !== null) ev.push([ha ? 1 : 0, X]);
-            if (!with_boundary) continue;
-            // a grid edge is shared when the cell across it is valid
-            const da = a % nx !== b % nx, db = Math.floor(a / nx) !== Math.floor(b / nx);
-            let shared = false;
-            if (da && !db) shared = cellOk(ix, Math.floor(a / nx) === iy ? iy - 1 : iy + 1);
-            else if (db && !da) shared = cellOk(a % nx === ix ? ix - 1 : ix + 1, iy);
-            if (shared) continue;
-            if (ha && hb) put(pt(a), pt(b));
-            else if (ha) put(pt(a), X);
-            else if (hb) put(X, pt(b));
-        }
-        if (ev.length === 2) {
-            if (ev[0][0] === 1) put(ev[0][1], ev[1][1]); else put(ev[1][1], ev[0][1]);
-        } else if (ev.length === 4) {
-            const joined = mean / m >= c;
-            for (let i = 0; i < 4; i++) {
-                if (ev[i][0] !== 1) continue;
-                put(ev[i][1], ev[(i + (joined ? 1 : 3)) % 4][1]);
-            }
+    const G = dash_contour_cut(S, c, with_boundary, dash_contour_buf());
+    const segs = new Array(G.n), s = G.s;
+    for (let i = 0; i < G.n; i++) segs[i] = [s[4 * i], s[4 * i + 1], s[4 * i + 2], s[4 * i + 3]];
+    return segs;
+}
+// The buffer's paths, as dash_contour_link makes them: a vertex is its
+// coordinates (two equal doubles are one vertex, 0 and -0 alike, as their
+// text was one key), numbered through a hash table of the doubles' bits.
+function dash_contour_paths(G) {
+    const n = G.n, s = G.s;
+    let cap = 16;
+    while (cap < 4 * n) cap *= 2;
+    const KX = new Float64Array(cap), KY = new Float64Array(cap);
+    const KI = new Int32Array(cap).fill(-1), ids = new Int32Array(2 * n);
+    const F = new Float64Array(2), U = new Uint32Array(F.buffer);
+    let nv = 0;
+    for (let e = 0; e < 2 * n; e++) {
+        const x = s[2 * e] + 0, y = s[2 * e + 1] + 0;
+        F[0] = x; F[1] = y;
+        let h = Math.imul(U[0] ^ U[1], 0x9E3779B1) ^ Math.imul(U[2] ^ U[3], 0x85EBCA77);
+        h = (h ^ (h >>> 15) ^ (h >>> 27)) & (cap - 1);
+        for (;;) {
+            const k = KI[h];
+            if (k < 0) { KX[h] = x; KY[h] = y; KI[h] = nv; ids[e] = nv++; break; }
+            if (KX[h] === x && KY[h] === y) { ids[e] = k; break; }
+            h = (h + 1) & (cap - 1);
         }
     }
-    return segs;
+    const first = new Int32Array(nv).fill(-1), next = new Int32Array(n);
+    const hasIn = new Uint8Array(nv), used = new Uint8Array(n);
+    for (let i = n - 1; i >= 0; i--) { const v = ids[2 * i]; next[i] = first[v]; first[v] = i; }
+    for (let i = 0; i < n; i++) hasIn[ids[2 * i + 1]] = 1;
+    const paths = [];
+    const walk = (i0) => {
+        const xs = [s[4 * i0]], ys = [s[4 * i0 + 1]];
+        const k0 = ids[2 * i0];
+        let cur = i0;
+        for (;;) {
+            used[cur] = 1;
+            xs.push(s[4 * cur + 2]); ys.push(s[4 * cur + 3]);
+            const k = ids[2 * cur + 1];
+            if (k === k0) break;
+            let j = first[k];
+            while (j >= 0 && used[j] === 1) j = next[j];
+            first[k] = j;
+            if (j < 0) break;
+            cur = j;
+        }
+        paths.push({xs: xs, ys: ys,
+                    closed: xs[0] === xs[xs.length - 1] && ys[0] === ys[ys.length - 1]});
+    };
+    for (let i = 0; i < n; i++) if (!used[i] && !hasIn[ids[2 * i]]) walk(i);
+    for (let i = 0; i < n; i++) if (!used[i]) walk(i);
+    return paths;
 }
 // Link segments into paths, each {xs, ys, closed}: an open path from a
 // vertex no segment ends at, then the closed ones.  A closed path repeats
 // its first vertex last.
 function dash_contour_link(segs) {
-    const key = (x, y) => x + "," + y;
-    const out = new Map(), ins = new Set();
-    segs.forEach((s, i) => {
-        const k = key(s[0], s[1]);
-        if (!out.has(k)) out.set(k, []);
-        out.get(k).push(i);
-        ins.add(key(s[2], s[3]));
-    });
-    const used = new Uint8Array(segs.length), paths = [];
-    const walk = (i0) => {
-        const xs = [segs[i0][0]], ys = [segs[i0][1]];
-        const k0 = key(segs[i0][0], segs[i0][1]);
-        let cur = i0;
-        for (;;) {
-            used[cur] = 1;
-            const s = segs[cur];
-            xs.push(s[2]); ys.push(s[3]);
-            const k = key(s[2], s[3]);
-            if (k === k0) break;
-            const nxt = (out.get(k) || []).find(j => !used[j]);
-            if (nxt === undefined) break;
-            cur = nxt;
-        }
-        paths.push({xs: xs, ys: ys,
-                    closed: xs[0] === xs[xs.length - 1] && ys[0] === ys[ys.length - 1]});
-    };
-    for (let i = 0; i < segs.length; i++) {
-        if (!used[i] && !ins.has(key(segs[i][0], segs[i][1]))) walk(i);
-    }
-    for (let i = 0; i < segs.length; i++) if (!used[i]) walk(i);
-    return paths;
+    const G = dash_contour_buf();
+    for (const sg of segs) dash_contour_put(G, sg[0], sg[1], sg[2], sg[3]);
+    return dash_contour_paths(G);
 }
 // The closed rings of the region z >= c (the domain's for c = -Infinity).
 function dash_contour_rings(S, c) {
-    return dash_contour_link(dash_contour_segments(S, c, true)).filter(p => p.closed);
+    return dash_contour_paths(dash_contour_cut(S, c, true, dash_contour_buf()))
+        .filter(p => p.closed);
 }
 // MultiLine data as Bokeh's contour_data writes it: one entry per level,
 // its lines joined with a NaN between them.
 function dash_contour_lines(S, levels) {
-    const xs = [], ys = [];
+    const xs = [], ys = [], G = dash_contour_buf();
     for (const c of levels) {
         const lx = [], ly = [];
-        for (const p of dash_contour_link(dash_contour_segments(S, c, false))) {
+        for (const p of dash_contour_paths(dash_contour_cut(S, c, false, G))) {
             if (lx.length) { lx.push(NaN); ly.push(NaN); }
             for (let i = 0; i < p.xs.length; i++) { lx.push(p.xs[i]); ly.push(p.ys[i]); }
         }
@@ -41086,7 +41211,9 @@ function dash_contour_lines(S, levels) {
 // rings of z >= levels[i] and those of z >= levels[i+1] reversed, drawn
 // even-odd as Bokeh draws a polygon; an empty band has no polygon.
 function dash_contour_bands(S, levels) {
-    const R = levels.map(c => dash_contour_rings(S, c));
+    const G = dash_contour_buf();
+    const R = levels.map(c => dash_contour_paths(dash_contour_cut(S, c, true, G))
+        .filter(p => p.closed));
     const xs = [], ys = [];
     for (let i = 0; i < levels.length - 1; i++) {
         const rx = [], ry = [];

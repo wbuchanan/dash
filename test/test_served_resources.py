@@ -624,7 +624,9 @@ _SAVED_DIGEST = (
     # the same proof against 26703002.
     # b263e99 -> 8846e75: a layer's kept rows (dash_kept_rows), the join and fill
     # splits; the same proof against c4d07e1b.
-    "8846e759ae17291687ee0540fb96ddd0ec3db595fe6a5c209711dc0621484801")
+    # 8846e75 -> 0b2f540: the page's contour cutter sped up, the same output; the
+    # same proof against 86b4c22b.
+    "0b2f54031b952580b16b807bfff2c4dbd2d419b2803d718c86d37f547a5bfc71")
 
 
 # ===========================================================================
