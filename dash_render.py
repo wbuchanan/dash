@@ -24572,121 +24572,15 @@ class GlyphMapper:
     def _stata_lowess(x: "np.ndarray", y: "np.ndarray", bw: float = 0.8,
                       mean: bool = False, noweight: bool = False
                       ) -> "tuple[np.ndarray, np.ndarray]":
-        """Stata's lowess ([R] lowess, Methods and formulas), one value per
-        observation at its own position in the x-sorted sample.
-
-        Sort by x, STABLY: tied x keep the dataset order, and each tied
-        observation gets its own window and its own value (measured: Stata
-        differs across tie members in 6 of auto's 10 tie groups).  With
-        ``k = int((N*bw - 0.5)/2)`` the window of observation i is the
-        positions ``max(0, i-k) .. min(N-1, i+k)`` -- symmetric by INDEX,
-        truncated at the ends, not the k nearest by distance.  Inside it
-        ``Delta = 1.0001 * max |x_j - x_i|`` and the tricube weight is
-        ``(1 - (|x_j - x_i| / Delta)^3)^3`` (``noweight``: every weight 1).
-        The smoothed value is the weighted least-squares line through the
-        window evaluated at x_i, or the weighted mean with ``mean``.  No
-        robustness iterations.  Reproduces every full-resolution fixture
-        curve (auto/census/nlsw88/sp500 x default/mean/noweight) to
-        1.5e-10 absolute.
-
-        Args:
-            x, y:     Cleaned paired arrays in dataset order.
-            bw:       The bandwidth, a fraction of the sample in (0, 1).
-            mean:     Running mean instead of running line.
-            noweight: Unit weights instead of tricube.
-
-        Returns:
-            ``(x_sorted, smooth)``, both of length N; the running line is
-            NaN where its window has no x spread, as Stata's is missing.
-        """
-        # lowess.ado:75-78: a bandwidth outside (0, 1) is .8 (WP-31 C10a).
-        if not (0.0 < bw < 1.0):
-            bw = 0.8
-        order = np.argsort(x, kind="stable")
-        xs = np.asarray(x, dtype=float)[order]
-        ys = np.asarray(y, dtype=float)[order]
-        n = len(xs)
-        k = int((n * bw - 0.5) / 2.0)
-        out = np.empty(n)
-        # The cost (BUGS.md, "lowess and fpfit cost more than they need to
-        # on large data"): the definition is O(N x window) and stays so, but
-        # each window ran two elementwise ``** 3`` -- libm pow(), about 13 ns
-        # an element -- allocated a fresh array for every intermediate, and
-        # summed through ``np.dot``, which hands every window to OpenBLAS's
-        # thread pool: 0.2 ms for an 80,000-element dot on an idle machine
-        # and 124 ms on a loaded one (measured 24sep2026, where a plain sum
-        # of the same products took 0.4 ms).  Now the cubes are two
-        # multiplications, the work arrays are allocated once, every sum is
-        # numpy's own pairwise sum on this thread, and Delta is read from
-        # the window's ends -- xs is sorted, so max |x_j - x_i| is at one
-        # end, the same float as the full scan.  A drawn value moves by
-        # under 1e-12 of its size (test_estimator_cost.py holds it to the
-        # old loop).  A window whose x are all equal (Delta 0) has no line,
-        # and is missing directly, as Stata's is; the old loop reached the
-        # same answer through a slope of 0/0.
-        L = min(n, 2 * k + 1) if n else 0
-        buf_d = np.empty(L)
-        buf_w = np.empty(L)
-        buf_t = np.empty(L)
-        for i in range(n):
-            lo, hi = max(0, i - k), min(n - 1, i + k)
-            m = hi - lo + 1
-            xi = xs[lo:hi + 1]
-            yi = ys[lo:hi + 1]
-            c = xs[i]
-            delta = 1.0001 * max(c - xs[lo], xs[hi] - c)
-            unit = noweight or delta == 0.0
-            t = buf_t[:m]
-            if unit:
-                w = None
-                sw = float(m)
-                ym = float(yi.sum()) / sw
-            else:
-                w = buf_w[:m]
-                d = buf_d[:m]
-                np.subtract(xi, c, out=d)
-                np.abs(d, out=d)
-                np.divide(d, delta, out=t)
-                np.multiply(t, t, out=w)          # (d/Delta)^3
-                np.multiply(w, t, out=w)
-                np.subtract(1.0, w, out=t)        # (1 - (d/Delta)^3)^3
-                np.multiply(t, t, out=w)
-                np.multiply(w, t, out=w)
-                sw = float(w.sum())
-                np.multiply(w, yi, out=t)
-                ym = float(t.sum()) / sw
-            if mean:
-                out[i] = ym
-                continue
-            if delta == 0.0:
-                # Every x in the window equal (or k = 0): a line has no
-                # slope, and Stata's running line is MISSING there --
-                # measured on twenty rows with ten tied at x = 1, bwidth(.2),
-                # and on nlsw88 wage on grade, 495 of 2244 missing.  dash
-                # drew the window's mean.  The running mean is defined.
-                out[i] = np.nan
-                continue
-            if unit:
-                xm = float(xi.sum()) / sw
-            else:
-                np.multiply(w, xi, out=t)
-                xm = float(t.sum()) / sw
-            dx = buf_d[:m]
-            np.subtract(xi, xm, out=dx)
-            np.multiply(dx, dx, out=t)
-            if not unit:
-                np.multiply(t, w, out=t)
-            sxx = float(t.sum())
-            if sxx <= 0.0:
-                out[i] = np.nan
-                continue
-            np.subtract(yi, ym, out=t)
-            np.multiply(t, dx, out=t)
-            if not unit:
-                np.multiply(t, w, out=t)
-            b = float(t.sum()) / sxx
-            out[i] = ym + b * (c - xm)
-        return xs, out
+        """Stata's lowess: the page's ``dash_lowess`` (tricube weights over
+        the bw nearest rows each side, a weighted line or with *mean* a
+        weighted mean, unweighted with *noweight*; lowess.ado).  Returns
+        ``(xs, fitted)``, float arrays in x order."""
+        r = _dash_js("dash_lowess", np.asarray(x, dtype=float),
+                     np.asarray(y, dtype=float), float(bw), bool(mean),
+                     bool(noweight), arrays="numpy")
+        return (np.asarray(r["xs"], dtype=float),
+                np.asarray(r["ys"], dtype=float))
 
     # ------------------------------------------------------------------
     # Local polynomial smoother (lpoly / lpolyci)
@@ -25269,57 +25163,21 @@ class GlyphMapper:
 
     @staticmethod
     def _fp_prepare(x: "np.ndarray") -> "tuple[float, float]":
-        """fracpoly's origin shift and scaling of x (frac_xo.ado:81-106).
-
-        When ``min(x) <= 0`` the covariate is shifted by the smallest
-        positive spacing of its sorted values minus its minimum, so every
-        value is positive.  Then, on EVERY fit, shifted or not, x is divided
-        by ``10^(sign(log10 s) * int(|log10 s|))`` with ``s`` the range of
-        the (shifted) x.  Predictions are invariant to the scale; the
-        power selection is not numerically -- on census (pop up to 2.4e7)
-        the unscaled design for powers (1, 3) has a condition number of
-        3.6e21 and the search picked (0, .5) where Stata picks (1, 3).
-        Reported by fracpoly as e(fp_shft) and e(fp_sfac); the fixture's
-        fpfit_shift_rule_check confirms the rule on both shifted probes.
-
-        Returns:
-            ``(shift, scale)``; ``x_used = (x + shift) / scale``.
-        """
-        x = np.asarray(x, dtype=float)
-        xmin = float(x.min())
-        shift = 0.0
-        if xmin <= 0.0:
-            d = np.diff(np.sort(x))
-            d = d[d > 0]
-            if len(d) == 0:
-                return 0.0, 0.0            # every x equal: no fit possible
-            shift = float(d.min()) - xmin
-        xx = x + shift
-        s = float(xx.max() - xx.min())
-        if not (s > 0.0):
-            return shift, 0.0
-        l10 = math.log10(s)
-        scale = 10.0 ** (float(np.sign(l10)) * int(abs(l10)))
-        return shift, scale
+        """fracpoly's shift and scale for *x* (``fracpoly``'s
+        ``_fp_prepare``): the page's ``dash_fp_prepare``.  ``(shift,
+        scale)``."""
+        r = _dash_js("dash_fp_prepare", np.asarray(x, dtype=float))
+        return float(r["shift"]), float(r["scale"])
 
     @classmethod
-    def _fp_design(cls, xx: "np.ndarray", p1: float, p2: float) -> "np.ndarray":
-        """The degree-2 FP design [1, h1, h2] on prepared (positive) x.
-
-        fracgen.ado:161-212: ``h1 = x^p1`` (``ln x`` when p1 == 0) and, for
-        a repeated power (p1 == p2), ``h2 = h1 * ln x`` -- so ``x^p ln x``,
-        or ``ln^2 x`` when p == 0.  dash built ``[1, z, z]`` for a repeated
-        pair, a rank-2 design whose minimum-norm solution is the degree-1
-        fit, so no repeated pair could ever win the search; Stata picks a
-        repeated pair on auto (-2, -2) and nlsw88 (2, 2).
-        """
-        lnx = np.log(xx)
-        h1 = lnx if p1 == 0.0 else np.power(xx, p1)
-        if p1 == p2:
-            h2 = h1 * lnx
-        else:
-            h2 = lnx if p2 == 0.0 else np.power(xx, p2)
-        return np.column_stack([np.ones_like(xx), h1, h2])
+    def _fp_design(cls, xx: "np.ndarray", p1: float, p2: float
+                   ) -> "np.ndarray":
+        """The design ``[1, x^(p1), x^(p2)]`` of a degree-2 fractional
+        polynomial (a repeated power multiplied by ln x): the page's
+        ``dash_fp_design``.  A float array, one row an observation."""
+        return np.asarray(_dash_js("dash_fp_design",
+                                   np.asarray(xx, dtype=float), float(p1),
+                                   float(p2)), dtype=float)
 
     # _fp_screen's bounds: a pair is fitted in full when its screened rss
     # is within _FP_SCREEN_MARGIN of the centred total sum of squares of
@@ -34481,81 +34339,21 @@ _LPOLY_ROT_CONSTANTS.update({
 })
 
 
-def _stata_invsym_keep(G, order=(), rel=1e-9, floor=1e-19) -> list:
-    """The columns Mata's ``invsym(G)`` keeps, decided in exact arithmetic.
-
-    invsym sweeps the column with the largest CURRENT pivot first (ties to
-    the lowest index; measured in Mata 01oct2026: invsym((1,1\\1,1+9.9e-10))
-    keeps column 2, (1e6,1e3\\1e3,1+9.9e-10) keeps column 1, (1,1\\1,1)
-    keeps column 1) and drops a column whose pivot is below ``rel`` (1e-9)
-    of that column's own original diagonal, or below the absolute ``floor``
-    1e-19 (measured: [[1,1],[1,1+e]] keeps both columns at e=1e-9 and one
-    at 9.9e-10, at any scale; invsym(1e-19) is kept and the next double
-    below dropped; diag(1e10, 5e-20) drops column 2).  ``order`` names
-    columns to sweep first, in that order (the local fit sweeps its
-    intercept first).  G's entries are taken as the doubles Stata holds;
-    the tolerances are the exact values of the doubles given.  Returns the
-    kept column indices, sorted.  No assert, no module-level Fraction:
-    the served app copies this function by source.
-    """
-    from fractions import Fraction
-    S = [[Fraction(float(v)) for v in row] for row in G]
-    n = len(S)
-    d0 = [S[i][i] for i in range(n)]
-    relF, floorF = Fraction(float(rel)), Fraction(float(floor))
-    remaining = list(range(n))
-    kept = []
-
-    def sweep(k):
-        piv = S[k][k]
-        remaining.remove(k)
-        if piv > 0 and piv >= relF * d0[k] and piv >= floorF:
-            kept.append(k)
-            for i in remaining:
-                if S[i][k] == 0:
-                    continue
-                q = S[i][k] / piv
-                for j in remaining:
-                    S[i][j] -= q * S[k][j]
-
-    for k in order:
-        if isinstance(k, int) and 0 <= k < n and k in remaining:
-            sweep(k)
-    while remaining:
-        sweep(max(remaining, key=lambda c: (S[c][c], -c)))
-    return sorted(kept)
+def _stata_invsym_keep(G, order=(), rel=1e-9, floor=1e-19) -> "list":
+    """The columns ``invsym()`` keeps of the symmetric matrix *G* (Stata's
+    sweep with its relative tolerance; *order* the columns swept first):
+    the page's ``dash_invsym_keep``.  Sorted column indices."""
+    return [int(i) for i in _dash_js(
+        "dash_invsym_keep", [[float(v) for v in row] for row in G],
+        [int(k) for k in order], float(rel), float(floor))]
 
 
-def _lpoly_kept_columns(G) -> list:
-    """The columns of a local lpoly window's Gram that Stata's fit keeps.
-
-    Part C (WP-29 P0.7): lpoly's local fit inverts its window's raw design
-    with invsym, intercept first, so a window whose powers of (x - x0) are
-    nearly collinear keeps the intercept and the powers invsym keeps.  A
-    float sweep (intercept first, then the largest pivot) that finds every
-    pivot at least 1e-6 of its diagonal and 1e-16 keeps every column, and
-    the caller keeps np.polyfit there (933 of 1191 windows on the truth
-    sets; the existing pins do not move).  Otherwise the kept set is
-    ``_stata_invsym_keep(G, order=(0,))``: on foreign==1 biweight degree(2)
-    at bw 287.78 that is {1, d^2} where a two-point window has no d, and
-    the curve equals Stata's to 1.8e-12 where dash was 8.857 mpg off.
-    """
-    A = np.array(G, dtype=float)
-    n = A.shape[0]
-    d0 = np.diag(A).copy()
-    remaining = list(range(n))
-    k = 0
-    with np.errstate(all="ignore"):
-        while remaining:
-            piv = A[k, k]
-            if not (piv >= 1e-6 * d0[k] and piv >= 1e-16):
-                return _stata_invsym_keep(G, order=(0,))
-            remaining.remove(k)
-            for i in remaining:
-                A[i, :] -= A[i, k] / piv * A[k, :]
-            if remaining:
-                k = max(remaining, key=lambda c: (A[c, c], -c))
-    return list(range(n))
+def _lpoly_kept_columns(G) -> "list":
+    """The columns lpoly's local regression keeps of its cross-product
+    matrix *G* (its pivot rule, invsym's where that fails): the page's
+    ``dash_lpoly_kept``.  Column indices."""
+    return [int(i) for i in _dash_js(
+        "dash_lpoly_kept", [[float(v) for v in row] for row in G])]
 
 
 def _lpoly_rot_float(x, y, w, pe, l, u, C) -> float:
@@ -35061,13 +34859,13 @@ def _dash_weight_norm(w: "np.ndarray | None", wtype: "str | None",
 def _dash_lpoly_weights(w: "np.ndarray | None", wtype: "str | None"
                         ) -> "np.ndarray | None":
     """Weights as ``lpoly`` uses them (lpoly.ado:295-303): aweights
-    normalised to mean 1, fweights raw."""
+    normalised to mean 1, fweights raw: the page's ``dash_lpoly_weights``.
+    None for no weights."""
     if w is None:
         return None
-    ww = np.asarray(w, dtype=float)
-    if wtype == "fw":
-        return ww
-    return ww * (len(ww) / float(ww.sum()))
+    return np.asarray(_dash_js("dash_lpoly_weights",
+                               np.asarray(w, dtype=float), wtype,
+                               arrays="numpy"), dtype=float)
 
 #: lpolyci's pinch rule (WP-29 P0.9, D4): a pilot window whose residual
 #: degrees of freedom are at most this fraction of its weight sum has none.
@@ -35204,10 +35002,9 @@ def _lpoly_se(x, y, x_grid, h, hp, degree, kernel, w=None,
 
 
 def _dash_invnormal(p) -> float:
-    """Stata's invnormal(p): the standard normal quantile.  At .975 it is
-    1.959963984540054, as Stata's."""
-    from statistics import NormalDist
-    return NormalDist().inv_cdf(float(p))
+    """Stata's invnormal(p), the standard normal quantile: the page's
+    ``dash_invnormal``."""
+    return float(_dash_js_memo("dash_invnormal", float(p)))
 
 
 def _dash_wls(X: "np.ndarray", y: "np.ndarray",
@@ -35320,51 +35117,12 @@ def _dash_wls(X: "np.ndarray", y: "np.ndarray",
 
 def _qfit_design(x: "np.ndarray", x_fit: "np.ndarray"
                  ) -> "tuple[np.ndarray, np.ndarray]":
-    """The quadratic design of qfit and qfitci, on *x* and the grid.
-
-    CENTRED AND SCALED before any Gram matrix is formed: on raw x the
-    columns are 1, ~3e3 and ~1e7 (condition number ~2.6e16), where the
-    pseudo-inverse discarded a real singular value and the band came out
-    about half as wide as Stata's.  A reparameterisation of the same
-    column space, so every prediction and its variance are unchanged.
-
-    An x with exactly TWO values a and b cannot carry x and x^2 beside the
-    constant: regress omits one, and which one decides the curve drawn
-    between them.  Measured 24sep2026 on 22 samples (regress y x x2, and
-    twoway qfit/qfitci's plotted serset): x is omitted when |a + b| > 1 --
-    the centred x^2 is (a + b) times the centred x, so it is then the
-    larger -- and x^2 otherwise, ties included: x = 1 3 draws 1.625 +
-    .375 x^2, x = -1 2 the line, x = -5 6 the line and x = -5 6.2 the
-    parabola; the same with any number of observations on the two values.
-    The design is then the constant and the kept term, centred and
-    scaled.  dash always kept x -- the centred x^2 of two values is a
-    constant -- and drew the line where twoway draws the parabola.
-    """
-    x = np.asarray(x, dtype=float)
-    xg = np.asarray(x_fit, dtype=float)
-    vals = np.unique(x[np.isfinite(x)])
-    if len(vals) == 2:
-        a, b = float(vals[0]), float(vals[1])
-        if abs(a + b) > 1.0:
-            # x omitted: the constant and x^2, centred and scaled.  The
-            # square is formed after dividing by the larger magnitude, so an
-            # x near 1e155 does not overflow; a common factor leaves every
-            # prediction unchanged.
-            s = max(abs(a), abs(b)) or 1.0
-            q = (x / s) ** 2
-            qg = (xg / s) ** 2
-            qmu = float(np.mean(q))
-            qsd = float(np.std(q)) or 1.0
-            q = (q - qmu) / qsd
-            qg = (qg - qmu) / qsd
-            return (np.column_stack([np.ones_like(q), q]),
-                    np.column_stack([np.ones_like(qg), qg]))
-    mu = float(np.mean(x))
-    sd = float(np.std(x)) or 1.0
-    z = (x - mu) / sd
-    zg = (xg - mu) / sd
-    return (np.column_stack([np.ones_like(z), z, z * z]),
-            np.column_stack([np.ones_like(zg), zg, zg * zg]))
+    """qfit's design ``[1, z, z^2]`` for the data and the grid, z centred
+    and scaled as twoway's (a centred line where z^2 is collinear): the
+    page's ``dash_qfit_design``.  ``(X, Xg)``, float arrays."""
+    r = _dash_js("dash_qfit_design", np.asarray(x, dtype=float),
+                 np.asarray(x_fit, dtype=float))
+    return np.asarray(r["X"], dtype=float), np.asarray(r["Xg"], dtype=float)
 
 
 def _dash_fitci_std(options) -> str:
@@ -35412,57 +35170,13 @@ def _dash_fitci_se(Xg: "np.ndarray", fit: dict, std: str) -> "np.ndarray":
 
 def _natural_cubic_spline(kx: "np.ndarray", ky: "np.ndarray",
                           xg: "np.ndarray") -> "np.ndarray":
-    """The natural cubic spline through the knots ``(kx, ky)`` at *xg*.
-
-    Second derivatives zero at both ends; the interior ones solve the
-    tridiagonal system ``h_{i-1} M_{i-1} + 2(h_{i-1}+h_i) M_i + h_i M_{i+1}
-    = 6[(y_{i+1}-y_i)/h_i - (y_i-y_{i-1})/h_{i-1}]`` (Thomas algorithm).
-    Two knots degenerate to the chord.  This is the boundary condition
-    that reproduces Stata's mspline sersets (see GlyphMapper.map_mspline);
-    numpy only, so mspline no longer needs scipy.
-
-    Args:
-        kx: Strictly increasing knot x values.
-        ky: Knot y values.
-        xg: Points to evaluate at, within ``[kx[0], kx[-1]]``.
-
-    Returns:
-        The spline's values at *xg*.
-    """
-    kx = np.asarray(kx, dtype=float)
-    ky = np.asarray(ky, dtype=float)
-    xg = np.asarray(xg, dtype=float)
-    K = len(kx)
-    if K < 2:
-        return np.full(len(xg), ky[0] if K else np.nan)
-    h = np.diff(kx)
-    M = np.zeros(K)
-    if K > 2:
-        slope = np.diff(ky) / h
-        rhs = 6.0 * np.diff(slope)                 # K-2 equations
-        a = h[:-1].copy()                          # sub-diagonal
-        b = 2.0 * (h[:-1] + h[1:])                 # diagonal
-        c = h[1:].copy()                           # super-diagonal
-        m = K - 2
-        # Thomas algorithm, in place.
-        for i in range(1, m):
-            f = a[i] / b[i - 1]
-            b[i] -= f * c[i - 1]
-            rhs[i] -= f * rhs[i - 1]
-        sol = np.zeros(m)
-        sol[-1] = rhs[-1] / b[-1]
-        for i in range(m - 2, -1, -1):
-            sol[i] = (rhs[i] - c[i] * sol[i + 1]) / b[i]
-        M[1:-1] = sol
-    seg = np.clip(np.searchsorted(kx, xg, side="right") - 1, 0, K - 2)
-    x0, x1 = kx[seg], kx[seg + 1]
-    y0, y1 = ky[seg], ky[seg + 1]
-    m0, m1 = M[seg], M[seg + 1]
-    hh = x1 - x0
-    t = x1 - xg
-    u = xg - x0
-    return (m0 * t ** 3 / (6.0 * hh) + m1 * u ** 3 / (6.0 * hh)
-            + (y0 / hh - m0 * hh / 6.0) * t + (y1 / hh - m1 * hh / 6.0) * u)
+    """The natural cubic spline through knots (*kx*, *ky*) at *xg*
+    (mspline's, as twoway draws it): the page's
+    ``dash_natural_cubic_spline``.  A float array as long as *xg*."""
+    return np.asarray(_dash_js(
+        "dash_natural_cubic_spline", np.asarray(kx, dtype=float),
+        np.asarray(ky, dtype=float), np.asarray(xg, dtype=float),
+        arrays="numpy"), dtype=float)
 
 
 # ---- twoway contour's surface (WP-31 B4a) ----------------------------------
@@ -35473,29 +35187,14 @@ def _natural_cubic_spline(kx: "np.ndarray", ky: "np.ndarray",
 # Every surface is a dict of D-23d's keys; see _dash_contour_surface.
 
 def _dash_contour_points(x, y, z):
-    """De-duplicated finite (x, y, z): one row per distinct (y, x) pair.
-
-    The smallest z of a repeated pair is kept, as twoway's help documents
-    and as its interp(none) does (measured; its thin-plate and Shepard
-    paths keep one of them in an order that follows the sort seed).  Rows
-    come back sorted by (y, x).
-
-    Args:
-        x, y, z: The data, any array-likes of one length.
-
-    Returns:
-        ``(x, y, z)`` float arrays of the distinct points.
-    """
-    x, y, z = (np.asarray(a, dtype=float).ravel() for a in (x, y, z))
-    keep = np.isfinite(x) & np.isfinite(y) & np.isfinite(z)
-    x, y, z = x[keep], y[keep], z[keep]
-    if x.size == 0:
-        return x, y, z
-    order = np.lexsort((z, x, y))          # by y, then x, then z ascending
-    x, y, z = x[order], y[order], z[order]
-    first = np.ones(x.size, dtype=bool)
-    first[1:] = (x[1:] != x[:-1]) | (y[1:] != y[:-1])
-    return x[first], y[first], z[first]
+    """The contour's points: rows with a finite x, y and z, one per (x, y)
+    -- the first -- as twoway keeps them: the page's
+    ``dash_contour_points``.  ``(x, y, z)`` float arrays."""
+    r = _dash_js("dash_contour_points", np.asarray(x, dtype=float),
+                 np.asarray(y, dtype=float), np.asarray(z, dtype=float),
+                 arrays="numpy")
+    return (np.asarray(r["x"], dtype=float), np.asarray(r["y"], dtype=float),
+            np.asarray(r["z"], dtype=float))
 
 
 def _dash_tps_kernel(d2):
@@ -80720,75 +80419,16 @@ def _dash_join_glyph(mapper, fig, options, line_kwargs, role="line",
 
 def _dash_fill_vertices(xs, ok, style="direct", cmiss="y"):
     """The vertices of a filled layer (area, rarea, a ci band) for rows
-    *xs* in join order, *ok* marking the rows present in x and every y.
-
-    Returns ``(xi, yi, col)``: per vertex the row its x and its y(s) come
-    from, and whether it is a zero-height vertex no observation owns
-    (WP-31 C6, section 14 D-14a).  Measured on twoway
-    (test/fixtures/area_cmissing_truth.json):
-
-    * cmissing(y) joins the present rows (a missing row is passed over);
-    * cmissing(n) closes the polygon at the last present row before a gap
-      and opens a new one at the first after it (A01, R02): drawn as one
-      vertex list, the gap is a pair of zero-height vertices -- *col* --
-      at the run's end and the next run's start, so nothing is filled
-      between them; missing rows before the first or after the last
-      present row are dropped;
-    * rarea's stairstep inserts ``(x[b], y[a])`` after a present row a
-      whenever the next row b has an x, present or not (towards a missing
-      b only when a present row follows), and stepstair
-      ``(x[a], y[b])`` before a present row b whenever a has an x (R01,
-      R03; a line's stairs pass a missing row over instead).
-
-    *style* outside stairstep/stepstair is direct (area ignores
-    connect(): A03 draws A00's polygon).  O(n).
-    """
-    x = np.asarray(xs, dtype=float)
-    ok = np.asarray(ok, dtype=bool)
-    n = min(len(x), len(ok))
-    xfin = np.isfinite(x[:n])
-    out_x, out_y, out_c = [], [], []
-    gap = False
-
-    def emit(a, b):
-        nonlocal gap
-        if gap and out_x:
-            # The run before ends, the run after starts: two zero-height
-            # vertices, each at its own row.
-            out_x.extend((out_x[-1], a))
-            out_y.extend((out_y[-1], b))
-            out_c.extend((True, True))
-        gap = False
-        out_x.append(a)
-        out_y.append(b)
-        out_c.append(False)
-
-    prev = -1
-    pending = None
-    for b in range(n):
-        if prev >= 0:
-            a = prev
-            if style == "stairstep" and ok[a] and xfin[b]:
-                if ok[b]:
-                    emit(b, a)
-                else:
-                    # The corner towards a missing row is drawn only when
-                    # a present row follows it (R01: 3900, not 4330).
-                    pending = (b, a)
-            elif style == "stepstair" and ok[b] and xfin[a]:
-                emit(a, b)
-        if ok[b]:
-            if pending is not None:
-                emit(*pending)
-                pending = None
-            emit(b, b)
-        elif cmiss == "n":
-            gap = True
-            pending = None
-        prev = b
-    return (np.asarray(out_x, dtype=np.int64),
-            np.asarray(out_y, dtype=np.int64),
-            np.asarray(out_c, dtype=bool))
+    *xs* in join order, *ok* marking the rows present in x and every y:
+    the page's ``dash_fill_vertices`` (WP-31 C6, section 14 D-14a; twoway
+    measured in test/fixtures/area_cmissing_truth.json).  Returns ``(xi,
+    yi, col)``: per vertex the row its x and its y(s) come from, and
+    whether it is a zero-height vertex no observation owns."""
+    r = _dash_js("dash_fill_vertices", np.asarray(xs, dtype=float),
+                 [bool(v) for v in ok], style, cmiss)
+    return (np.asarray(r["xi"], dtype=np.int64),
+            np.asarray(r["yi"], dtype=np.int64),
+            np.asarray(r["col"], dtype=bool))
 
 
 def _dash_fill_rebuild(data, xcol, ycols, pin, xi, yi, col):
@@ -80953,19 +80593,15 @@ def _dash_fill_split(src, xcol, ycols, pin, options):
 
 
 def _dash_insert_breaks(xs, cols, gap_x):
-    """*xs* (ascending) and its parallel *cols* with a missing point at
-    each of *gap_x*: x the gap's, every column NaN, placed after the
-    points at or below it (WP-31 C6; an estimator's own missing points,
-    _cmiss_gap_x).  Returns ``(xs, cols)`` as float arrays; unchanged when
-    *gap_x* is empty."""
-    xs = np.asarray(xs, dtype=float)
-    cols = [np.asarray(c, dtype=float) for c in cols]
-    g = np.asarray(gap_x, dtype=float)
-    if not len(g):
-        return xs, cols
-    at = np.searchsorted(xs, g, side="right")
-    return (np.insert(xs, at, g),
-            [np.insert(c, at, np.nan) for c in cols])
+    """*xs* and each of *cols* with a break row inserted for each of
+    *gap_x* (x the gap's, every column NaN), placed after the points at or
+    below it (WP-31 C6): the page's ``dash_insert_breaks``.  Returns ``(xs,
+    cols)`` as float arrays; unchanged when *gap_x* is empty."""
+    r = _dash_js("dash_insert_breaks", np.asarray(xs, dtype=float),
+                 [np.asarray(c, dtype=float) for c in cols],
+                 np.asarray(gap_x, dtype=float), arrays="numpy")
+    return (np.asarray(r["xs"], dtype=float),
+            [np.asarray(c, dtype=float) for c in r["cols"]])
 
 
 def _dash_join_hide(r, options):

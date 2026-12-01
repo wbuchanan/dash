@@ -92,3 +92,54 @@ The three were recorded twice and agree.  The other 1,261 units are identical to
 
 The record's canonical form rounds a number before it is digested, which is why the other entries with a confidence band keep their digests although their quantile moved in its last digits.  The model baselines of both Bokeh versions were re-taken after this check.
 
+## 4. 01dec2026: the fit helpers are the page's own (ARCH-4 option B)
+
+- **Not a bug fix.**  The maintainer chose option B on 01dec2026: a rule the page recomputes after a move is written once, in the page's JavaScript, and the build calls it through an engine embedded in Python.  The maintainer ruled on 28nov2026 that fitted-line numbers may change in insignificant digits; PLAN.md's BR-B2 bounds a changed number at 1e-9 of the largest magnitude in its column.
+- **Change:** `dash_render.py`: `_stata_lowess`, `_fp_prepare`, `_fp_design`, `_qfit_design`, `_natural_cubic_spline`, `_stata_invsym_keep`, `_lpoly_kept_columns`, `_dash_lpoly_weights`, `_dash_invnormal`, `_dash_insert_breaks`, `_dash_fill_vertices` and `_dash_contour_points` call the page's own functions (`dash_lowess` ... `dash_contour_points`).  The thin-plate spline's solve (`_dash_tps_fit`) is not converted: the page's solver and numpy's least squares differ by up to 2.2e-7 of the largest weight, which moves `corpus/contour by() shared cuts` by 3.3e-8 of its scale, past BR-B2's bound; it awaits the maintainer's ruling.
+- **What changes in a number:** old against new on the real calls of the 1,002 record entries: every function within 1e-9 (lowess at most 4.8e-17, the fp design 7.4e-17, invnormal 2.6e-15).
+
+### Records that changed
+
+| Check | Result |
+|---|---|
+| Drawn models and after a move, 1,002 entries, Bokeh 3.9 and 3.8, callback text masked | 991 identical under 3.9 (992 under 3.8); the rest differ in their last digits |
+| The largest change in any drawn number of those entries, relative to the largest magnitude in its column (each entry drawn by the old tree and the new, every model paired) | 4.4e-15 |
+
+| Entry | Part | Bokeh | Old digest | New digest |
+|---|---|---|---|---|
+| `move/arch4 weights: fpfit [aw=price], slider` (largest change 4.4e-15) | served after, callback text masked | 3.8 | `72d38c3339243b19` | `37c0a07d89fb2d5e` |
+|  | served after, callback text masked | 3.9 | `7c0574902ab31fc3` | `4d55e2a3022d2371` |
+| `move/fpfit [aw=weight] (plot grid rule), slider` (largest change 7.1e-16) | saved, callback text masked | 3.8 | `e276a61fdf591f31` | `f708ad3cf2d2baa1` |
+|  | served, callback text masked | 3.8 | `93e58e201418b3a5` | `4209ad49d9658c41` |
+|  | served after, callback text masked | 3.8 | `1e90c15ce4cb45e7` | `3104337b43b06d22` |
+|  | saved, callback text masked | 3.9 | `501abfd74fcc1aea` | `b3d33ea3c746ae98` |
+|  | served, callback text masked | 3.9 | `a86e568fb54ac6a8` | `9884d144cc0cbe0b` |
+|  | served after, callback text masked | 3.9 | `c64533eeb9fc9244` | `cd54c6af06f01e72` |
+| `move/fpfit with its own if emptied, slider to 10000` (largest change 4.3e-16) | saved, callback text masked | 3.8 | `eb973166e62b75af` | `f7c44ae26c6de5de` |
+|  | served, callback text masked | 3.8 | `d0d04d1674fbd31d` | `ae9eb0e6b4cae9a9` |
+|  | saved, callback text masked | 3.9 | `95245aa75af2a29b` | `7d872a55e37a53e2` |
+|  | served, callback text masked | 3.9 | `7202361ccf2391cf` | `97a6ac7030112132` |
+| `move/fpfit, range to 4500-11385` (largest change 4.8e-16) | served after, callback text masked | 3.8 | `8ea706f5d2289dcf` | `6a97a8972911b731` |
+|  | served after, callback text masked | 3.9 | `e5c8b847d571e4d3` | `bc9b7007ca33d117` |
+| `move/fpfit, slider to 4500` (largest change 4.8e-16) | served after, callback text masked | 3.8 | `5b7968cb7c8a159a` | `963296c3bb4362f3` |
+|  | served after, callback text masked | 3.9 | `69915959e2c88238` | `b55b01dc6b37d0c7` |
+| `move/fpfitci level(90), range` (largest change 6.2e-16) | served after, callback text masked | 3.8 | `a902e33af6f2a625` | `3bb8cd9f136424b0` |
+|  | served after, callback text masked | 3.9 | `f12efdb8a7ca68c0` | `d9352d218ef0ba37` |
+| `move/fpfitci, range to 4500-11385` (largest change 6.3e-16) | served after, callback text masked | 3.8 | `4c1c73e159e4e2e3` | `8fd71a89192b3f6c` |
+|  | served after, callback text masked | 3.9 | `a4367dd41878d67f` | `40881ebff4caeefb` |
+| `move/fpfitci, slider to 4500` (largest change 6.3e-16) | served after, callback text masked | 3.8 | `35095e6ee6bbc170` | `24a4bf065a070b21` |
+|  | served after, callback text masked | 3.9 | `a31b420c9045aa66` | `30b95296d93588a6` |
+| `move/lowess logit on a 0/1 y, dropdown` (largest change 1.0e-16) | saved, callback text masked | 3.8 | `a135031f6a92bd53` | `d71f25a80f9850fa` |
+|  | served, callback text masked | 3.8 | `7a9d47ee03f1bc92` | `66f3fab65286bfa1` |
+|  | saved, callback text masked | 3.9 | `a135031f6a92bd53` | `d71f25a80f9850fa` |
+|  | served, callback text masked | 3.9 | `7a9d47ee03f1bc92` | `66f3fab65286bfa1` |
+| `move/lpolyci degree(1) bwidth(400) pwidth(600) level(90), range` (largest change 1.2e-16) | saved, callback text masked | 3.8 | `b4f62873260df5d9` | `010c98a6fec42e49` |
+|  | served, callback text masked | 3.8 | `049a1adac609bb38` | `a830069f19ee0619` |
+|  | served after, callback text masked | 3.8 | `bf3f4a237c6a2f1c` | `07f2d3caabe45bb1` |
+|  | saved, callback text masked | 3.9 | `b77bbaf9465de033` | `6aca84db9e855fa6` |
+|  | served, callback text masked | 3.9 | `feb7d086be814bfd` | `c01e46cb6d7b1ca9` |
+|  | served after, callback text masked | 3.9 | `43a25085e520c5cf` | `b50fb82ede95e4fb` |
+| `move/lpolyci var(4) [aw=weight], slider` (largest change 2.2e-16) | saved, callback text masked | 3.9 | `285f4777817d5a64` | `e563e06db95f2da9` |
+|  | served, callback text masked | 3.9 | `e17c3d126233905b` | `e3dc412457238dd2` |
+
+The callback text of every page that carries the format writer changed in the commit before this one (`da11a102`: the generated-block markers of formats.text and dates.calendar dropped); the record was identical with callback text masked, and the `full` digests were not re-taken then.  Both model baselines are re-taken now, from the full runs above, so the `full` digests take that change too.

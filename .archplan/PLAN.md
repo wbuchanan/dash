@@ -403,6 +403,7 @@ The maintainer chose option B on 01dec2026 ("Implement option B"), after trials 
 3. E2: the 26 vector pairs.
 4. E3: the 32 model, state and uncalled pairs.
 5. E4: the generated definitions; the translator retired.
+5a. Completeness (found 01dec2026): the registry pairs functions by name, so a Python copy under another name was never registered.  A name scan of the 99 page functions with no registered partner finds candidates (`dash_filter_mask` and `_dash_frame_filter_mask`, `dash_contour_lines` and `_dash_contour_gen_lines`, `dash_kernel` and `_KERNELS`, `dash_lpoly_rot` and `_lpoly_rot_*`, `dash_minor_place` and `_dash_place_minor_counts`, `dash_tsnatscale` and `_dash_tsnatscale_ticks`, `dash_csv_text`, `dash_ids_for`, the axis helpers); each of the 99 is read against the Python, and a copy found is registered and converted by the routes above.
 6. Speed (TR-B5), and one call per axis for the finishing rules if the by() builds still add more than 5%.
 7. Served switch (TR-B7); `dash_setup`, the lock, the probe, help, CHANGELOG, CI (TR-B6).
 8. Close: full record (L1 to L3, both Pythons), `arch-check-pixels`, test-all, the batch and release tiers, cert-release, the served suite, the browser move tests, guard metrics; the report `.archplan/arch4-report.md`; the retirement list for the maintainer's approval.

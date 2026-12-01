@@ -1220,7 +1220,6 @@ FUNCTIONS = {
  '_stata_if_to_pandas.<locals>._inlist': 'test/test_shared_function_tests.py::TestQualifierFunctions::test_inlist_keeps_the_rows_equal_to_any_value',
  '_stata_if_to_pandas.<locals>._inrange': 'test/test_shared_function_tests.py::TestQualifierFunctions::test_inrange_keeps_the_closed_interval',
  '_stata_invsym_keep': 'test/test_lpoly_rot.py::TestStataInvsym::test_a_pivot_below_1e9_of_its_own_diagonal_is_dropped',
- '_stata_invsym_keep.<locals>.sweep': 'test/test_lpoly_rot.py::TestStataInvsym::test_the_largest_current_pivot_is_swept_first',
  '_stata_kde_bandwidth': 'test/test_statistical_helpers.py::TestKdeBandwidth::test_an_analytic_weight_uses_weighted_moments_and_n_observations',
  '_stata_logic_to_pandas': 'test/test_qualifier_logic.py::TestTheTranslation::test_the_query_selects_statas_rows',
  '_stata_percentile': 'test/test_help_claims_4.py::TestStataPercentileRule::test_python_takes_statas_order_statistic',
@@ -1704,7 +1703,6 @@ FUNCTIONS = {
  # WP-30 S40 (P1.8a): connect() and cmissing() (P1.8 part a)
  '_dash_join_glyph': 'test/test_connect_options.py::TestTheJoinGlyph::test_each_style',
  '_dash_fill_vertices': 'test/test_area_cmissing.py::TestTheHelper::test_rows',
- '_dash_fill_vertices.<locals>.emit': 'test/test_area_cmissing.py::TestTheHelper::test_rows',
  '_dash_fill_rebuild': 'test/test_area_cmissing.py::TestTheHelper::test_rebuild',
  '_dash_fill_split': 'test/test_area_cmissing.py::TestTheHelper::test_fill_split',
  '_dash_fill_join': 'test/test_saved_page_errors.py::TestTheGapHelpers::test_join_record',
