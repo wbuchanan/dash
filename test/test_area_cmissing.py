@@ -536,6 +536,22 @@ class TestTheHelper:
         assert not dr._dash_fill_split(full, "x", ("lo", "hi"), "lo",
                                        {"cmissing": "n"})
 
+    def test_fill_split_carries_a_band_s_line_column(self):
+        """A fit band's split takes its line column with its limits (BUGS.md
+        "A fit band split under cmissing(n) lost its line's value at the
+        gap"): at each zero-height vertex the line, like the limits, takes
+        the pin's value, as the page's dash_fill_split_n writes every
+        column it is handed with the limits."""
+        from bokeh.models import ColumnDataSource
+        src = ColumnDataSource({"x": [1.0, 2.0, 3.0],
+                                "lo": [1.0, np.nan, 3.0],
+                                "hi": [2.0, np.nan, 4.0],
+                                "fit": [1.5, 2.5, 3.5]})
+        assert dr._dash_fill_split(src, "x", ("lo", "hi", "fit"), "lo",
+                                   {"cmissing": "n"})
+        assert list(src.data["x"]) == [1.0, 1.0, 3.0, 3.0]
+        assert list(src.data["fit"]) == [1.5, 1.0, 3.0, 3.5]
+
     def test_gap_x(self):
         """GlyphMapper._cmiss_gap_x: the rows with an x and no y under
         cmissing(n) (fpfit's distinct rule drops an x some row has a y

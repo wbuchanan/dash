@@ -79151,8 +79151,9 @@ def _dash_fill_split(src, xcol, ycols, pin, options):
     ``ycols[0]`` and ``ycols[1]``) at its missing points when the layer's
     cmissing() is n (WP-31 C6): the page's ``dash_fill_split_n`` (the rows
     present in x and both limits; each gap closed by two zero-height
-    vertices whose limits take *pin*'s value), run on a stand-in for the
-    source's x, limits and pin.  Any other column -- the row id, a hover()
+    vertices whose limits -- and any further column of *ycols*, a fit
+    band's line -- take *pin*'s value), run on a stand-in for the source's
+    x, *ycols* and pin.  Any other column -- the row id, a hover()
     variable -- holds its row's value at a row's own vertex and null at a
     zero-height one (NaN for a float column on a source with no row id),
     as :func:`_dash_join_glyph` writes a line's synthetic vertices; a
@@ -79169,13 +79170,12 @@ def _dash_fill_split(src, xcol, ycols, pin, options):
         ok &= np.isfinite(_dash_float_values(data[c]))
     if bool(ok.all()):
         return False
-    core = {xcol, pin, *ycols[:2]}
+    core = {xcol, pin, *ycols}
     nd = {c: np.asarray(_dash_float_values(data[c]), dtype=float)
           for c in core}
     nd["__dash_pos"] = np.arange(n0, dtype=float)
     _r, (after, *_rest) = _dash_js_after(
-        "dash_fill_split_n", DashStandIn(data=nd), xcol, list(ycols[:2]),
-        pin)
+        "dash_fill_split_n", DashStandIn(data=nd), xcol, list(ycols), pin)
     out = after["data"]
     pos = [None if p is None else int(p) for p in out["__dash_pos"]]
     rowid = _ROW_ID_COLUMN in data
@@ -79183,7 +79183,7 @@ def _dash_fill_split(src, xcol, ycols, pin, options):
     for c, vals in data.items():
         if len(vals) != n0:
             continue
-        if c == xcol or c in ycols[:2]:
+        if c == xcol or c in ycols:
             new[c] = np.asarray(out[c], dtype=float)
         elif (not rowid) and np.asarray(vals).dtype.kind == "f":
             v = np.asarray(vals, dtype=float)
