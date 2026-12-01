@@ -26553,12 +26553,17 @@ class GlyphMapper:
                 gaps = gaps[gaps > 0]
                 width = float(gaps.min()) if len(gaps) else 1.0
             lo = a_min - width / 2.0
-            n_bins = int((a_max - lo) / width + 0.5)
-            n_bins = max(1, n_bins)
-            if n_bins > _MAX_BINS:
+            # A denormal width -- width(1e-310) -- makes the count overflow
+            # to inf, and int(inf) raised OverflowError, which took the whole
+            # build down: too many bins, capped as any count past the limit
+            # (the page after a move did so).
+            _count = (a_max - lo) / width + 0.5
+            n_bins = max(1, int(_count)) if math.isfinite(_count) else None
+            if n_bins is None or n_bins > _MAX_BINS:
                 warnings.warn(
-                    f"dash: histogram discrete needs {n_bins} bins, more than "
-                    f"the {_MAX_BINS} limit; using {_MAX_BINS} bins.",
+                    f"dash: histogram discrete needs "
+                    f"{'too many' if n_bins is None else n_bins} bins, more "
+                    f"than the {_MAX_BINS} limit; using {_MAX_BINS} bins.",
                     UserWarning, stacklevel=2,
                 )
                 n_bins = _MAX_BINS

@@ -1,3 +1,9 @@
+- [x] Title: A discrete histogram with width(1e-310) stopped the build
+  - File Names and Line Numbers: dash_render.py GlyphMapper._histogram_grid (the discrete grid's bar count)
+  - Description: Found 01dec2026 in ARCH-4 task 5a (the histogram grid's conversion).  Under discrete, a denormal width such as width(1e-310) made the bar count (a_max - lo) / width overflow to infinity, and int() raised OverflowError, so the whole build stopped; the page after a filter move capped the count at 1,000 bars with its note, as for any count past the limit.
+  - Suggested fix: Count an infinite bar count as past the limit: cap it at 1,000 bars and say so.
+  - Resolution: Fixed 01dec2026.  _histogram_grid's discrete branch reads a bar count that is not finite as too many bars: 1,000 bars over the data's span with the note "discrete needs too many bins, more than the 1000 limit".  Correct behaviour: the build draws, as the page after a move does; not measured against twoway (whose own discrete width is the data's smallest gap).  Pinned by test_glyphs.py TestMapHistogram::test_a_denormal_discrete_width_is_capped_not_raised.
+
 - [x] Title: After a filter move the page wrote ##N labels in format() without set dp comma
   - File Names and Line Numbers: dash_render.py dash_minor_place (_DASH_AXIS_FINISH_JS), _dash_apply_minor_ticks (the label format()'s formatter model)
   - Description: Found 01dec2026 in ARCH-4 task 5a (minor ##N placement's conversion).  xmlabel(##N, format(%9.1f)) under `set dp comma`: the first draw wrote "2,5" (_dash_minor_text, the document's decimal mark), as twoway writes it, but after a filter move the page wrote the labels with the label format()'s own formatter model, which was made with no document cache and so carried a period: "2.5".  (From the code: a %tb format there would also have lost its calendar.)

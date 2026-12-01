@@ -617,6 +617,19 @@ class TestMapLfitci:
 # P1B-52 — histogram produces quad renderer with correct number of bins
 # ----------------------------------------------------------------
 class TestMapHistogram:
+    def test_a_denormal_discrete_width_is_capped_not_raised(self):
+        """width(1e-310) under discrete overflowed the bar count to inf and
+        int() raised OverflowError, which took the whole build down; the
+        page after a move caps it at 1000 bars with the note, as any count
+        past the limit."""
+        arr = np.array([1.0, 2.0, 3.0])
+        with pytest.warns(UserWarning, match="discrete needs too many bins"):
+            edges, _ = GlyphMapper._histogram_grid(
+                arr, {"discrete": "1", "width": "1e-310"})
+        assert len(edges) == 1001
+        assert edges[0] == pytest.approx(1.0) and \
+            edges[-1] == pytest.approx(3.0)
+
     def test_histogram_produces_quad(self, fig, cds, gm):
         """P1B-52: histogram produces a Quad renderer."""
         from bokeh.models.glyphs import Quad
