@@ -7362,6 +7362,17 @@ _NONSELECTION_ALPHA = 0.15
 # enough; a string key would cost real bytes in a file already over a
 # megabyte.
 _ROW_ID_COLUMN = _DASH_RP + "_row__"
+
+#: The columns a stand-in for a page object carries for the page's own
+#: function and nothing draws (ARCH-4 option B): a row's position, its
+#: row id, the pin's values, a row's place in the join order, whether a
+#: renderer's view keeps the row.  Formed from the prefix, as every column
+#: dash makes, so that no user's column is ever taken for one.
+_DASH_SI_POS = _DASH_RP + "_si_pos"
+_DASH_SI_RID = _DASH_RP + "_si_rid"
+_DASH_SI_PIN = _DASH_RP + "_si_pin"
+_DASH_SI_ORDER = _DASH_RP + "_si_order"
+_DASH_SI_INC = _DASH_RP + "_si_inc"
 # G1 (WP-28): every column a renderer makes up is named "__dash_<what>" --
 # a trailing "__" is kept only on the two legacy row-id names above and
 # below -- so a user's own variable of any other name (however dash-ish it
@@ -34495,7 +34506,7 @@ def _dash_rescale_wsizes(source) -> None:
                   for f in (getattr(glyph, "x", None), getattr(glyph, "y", None)))
         n = len(data[wexp])
         sel = GlyphMapper._view_mask(getattr(renderer, "view", None), n)
-        inc = "__dash_inc"
+        inc = _DASH_SI_INC
         try:
             cols = {k: np.asarray(_dash_float_values(data[k]), dtype=float)
                     for k in {col, wexp, fx, fy} if k}
@@ -56815,14 +56826,14 @@ def _dash_finish_auto_bases(fig):
             if pin and pin[0] in data and len(data[pin[0]]) == len(col):
                 pinned = set(int(i) for i in pin[1])
                 rid = [None if i in pinned else 0.0 for i in range(len(col))]
-                pc = "__dash_pin" if pin[0] == field else pin[0]
-                sd = {field: new, "__dash_rid": rid,
+                pc = _DASH_SI_PIN if pin[0] == field else pin[0]
+                sd = {field: new, _DASH_SI_RID: rid,
                       pc: np.asarray(_dash_float_values(data[pin[0]]),
                                      dtype=float)}
                 _r, (sb, _spec, _rid) = _dash_js_after(
                     "dash_fill_repin", DashStandIn(data=sd),
                     {"repin": True, "pin": pc, "ycols": [field]},
-                    "__dash_rid")
+                    _DASH_SI_RID)
                 new = np.asarray(sb["data"][field], dtype=float)
             if np.array_equal(cur, new, equal_nan=True):
                 continue
@@ -78456,11 +78467,11 @@ def _dash_fill_split(src, xcol, ycols, pin, options):
     core = {xcol, pin, *ycols}
     nd = {c: np.asarray(_dash_float_values(data[c]), dtype=float)
           for c in core}
-    nd["__dash_pos"] = np.arange(n0, dtype=float)
+    nd[_DASH_SI_POS] = np.arange(n0, dtype=float)
     _r, (after, *_rest) = _dash_js_after(
         "dash_fill_split_n", DashStandIn(data=nd), xcol, list(ycols), pin)
     out = after["data"]
-    pos = [None if p is None else int(p) for p in out["__dash_pos"]]
+    pos = [None if p is None else int(p) for p in out[_DASH_SI_POS]]
     rowid = _ROW_ID_COLUMN in data
     new = {}
     for c, vals in data.items():
@@ -78623,12 +78634,12 @@ def _dash_rarea_one_bound(cols, order, xvar, y1var, y2var):
     nd = {k: np.asarray(v, dtype=float) for k, v in cols.items()}
     for c in _DASH_RAREA_OUTLINE_COLS:
         nd[c] = np.full(n, np.nan)
-    nd["__dash_order"] = np.asarray(order, dtype=float)
+    nd[_DASH_SI_ORDER] = np.asarray(order, dtype=float)
     out = _dash_js("dash_rarea_bound_kept", nd,
                    {"x": xvar, "y1": y1var, "y2": y2var, "raw": [],
-                    "oc": list(_DASH_RAREA_OUTLINE_COLS)}, "__dash_order",
+                    "oc": list(_DASH_RAREA_OUTLINE_COLS)}, _DASH_SI_ORDER,
                    arrays="numpy")
-    kept = np.asarray(out.pop("__dash_order"), dtype=float)
+    kept = np.asarray(out.pop(_DASH_SI_ORDER), dtype=float)
     return ({k: np.asarray(v, dtype=float) for k, v in out.items()},
             kept.astype(np.asarray(order).dtype))
 
@@ -86110,6 +86121,10 @@ class ServerAppBuilder:
                       # out as re.compile(pattern, flags) below.
                       "_DASH_UNSAFE_BY", "_DASH_BY_SUPPORTED",
                       "_NONSELECTION_ALPHA", "_ROW_ID_COLUMN",
+                      # The columns a stand-in for a page object carries
+                      # for the page's own functions (ARCH-4 option B).
+                      "_DASH_SI_POS", "_DASH_SI_RID", "_DASH_SI_PIN",
+                      "_DASH_SI_ORDER", "_DASH_SI_INC",
                       # GlyphMapper._dot_fill's cap on a dot layer's dots
                       # (WP-31 B5b).
                       "_DASH_DOTS_MAX",
