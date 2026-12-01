@@ -781,3 +781,132 @@ The model baselines of both Bokeh versions were re-taken after this check.
 |  | saved, callback text masked | 3.9 | `f88bada56c380f6f` | `e3e3a705c7f4f69b` |
 |  | served, callback text masked | 3.8 | `effe658e6d37b930` | `1bcb2a03ce44d6d6` |
 |  | served, callback text masked | 3.9 | `effe658e6d37b930` | `1bcb2a03ce44d6d6` |
+
+## 10. 01dec2026: the contour solve applies its rotations to vectors (the maintainer's choice of 01dec2026)
+
+- **BUGS.md entry:** "The contour surface's solve formed every eigenvector" (closed).
+- **Fix:** `dash_render.py`: `dash_symsolve(A, b)` replaces `dash_symeig(A)`; `dash_tps_fit` calls it.  The same Householder reduction and QL iteration, so the eigenvalues and the directions left out are bit for bit as before; the reflections and the iteration's rotations are applied to vectors alone, never to the matrix of eigenvectors.
+- **Within BR-B2's bound (1e-9)** on the record.  The maintainer chose this solve over numpy at build (01dec2026), told it changes the surface: on a 1,000-point sample from 100,000 rows the surface moved by up to 5.5e-8 of its z range, the spread any two solvers of this system show (condition about 1e17); no record entry is that large.
+- **Speed:** the solve on 1,000 points, 3.43 s to 0.78 s; contour on 100,000 rows, 3.9 s to about 1.3 s (0.56 s before option B).
+
+### Records that changed
+
+| Check | Result |
+|---|---|
+| Drawn models and after a move, 1,002 entries, Bokeh 3.9 and 3.8, callback text masked | 981 identical; the same 21 contour entries differ under both |
+| The largest change in any drawn number (canonical form, callback text masked) | 1.4e-11, a ColumnDataSource column after a move |
+| The page's functions on their recorded inputs | `dash_symeig` taken out and `dash_symsolve` recorded (2 vectors, captured from the record's runs); six vectors of `dash_contour_surface`, `dash_contour_values` and `dash_tps_fit` re-taken (largest change 6.8e-12 of the largest value); counts unchanged (206 functions with vectors, 1,358 vectors) |
+| The saved-page digest holding script text | re-pinned: the old script constants spliced into the new tree give the old digest under both Pythons |
+
+Both model baselines are written from this tree's full record (every entry's full digest holds the page's script); the digests with callback text masked change only in these 21 entries.
+
+| Entry | Part | Bokeh | Old digest | New digest |
+|---|---|---|---|---|
+| `corpus/LT-22 CL_cl: contourline colorlines level legend` (largest change 1.3e-12) | saved, callback text masked | 3.8 | `f1675cbfe136674a` | `de8d91427480c163` |
+|  | saved, callback text masked | 3.9 | `f1675cbfe136674a` | `de8d91427480c163` |
+|  | served, callback text masked | 3.8 | `f1675cbfe136674a` | `de8d91427480c163` |
+|  | served, callback text masked | 3.9 | `f1675cbfe136674a` | `de8d91427480c163` |
+| `corpus/TR-13a: contourline outlines` (largest change 1.3e-12) | saved, callback text masked | 3.8 | `82e81467c52937f1` | `9f3290ac1cf1b9d7` |
+|  | saved, callback text masked | 3.9 | `82e81467c52937f1` | `9f3290ac1cf1b9d7` |
+|  | served, callback text masked | 3.8 | `82e81467c52937f1` | `9f3290ac1cf1b9d7` |
+|  | served, callback text masked | 3.9 | `82e81467c52937f1` | `9f3290ac1cf1b9d7` |
+| `corpus/contour` (largest change 4.0e-12) | saved, callback text masked | 3.8 | `9bf200a834fd01f4` | `444afb3012658228` |
+|  | saved, callback text masked | 3.9 | `9bf200a834fd01f4` | `444afb3012658228` |
+|  | served, callback text masked | 3.8 | `9bf200a834fd01f4` | `444afb3012658228` |
+|  | served, callback text masked | 3.9 | `9bf200a834fd01f4` | `444afb3012658228` |
+| `corpus/contour alpattern(dash)` (largest change 4.0e-12) | saved, callback text masked | 3.8 | `eb868f390e208a16` | `b8403e94d7b7043f` |
+|  | saved, callback text masked | 3.9 | `eb868f390e208a16` | `b8403e94d7b7043f` |
+|  | served, callback text masked | 3.8 | `eb868f390e208a16` | `b8403e94d7b7043f` |
+|  | served, callback text masked | 3.9 | `eb868f390e208a16` | `b8403e94d7b7043f` |
+| `corpus/contour by() shared cuts` (largest change 1.0e-11) | saved, callback text masked | 3.8 | `7a6c0b20d435964b` | `addf0b33de7ec512` |
+|  | saved, callback text masked | 3.9 | `7a6c0b20d435964b` | `addf0b33de7ec512` |
+|  | served, callback text masked | 3.8 | `7a6c0b20d435964b` | `addf0b33de7ec512` |
+|  | served, callback text masked | 3.9 | `7a6c0b20d435964b` | `addf0b33de7ec512` |
+| `corpus/contour ccuts` (largest change 4.0e-12) | saved, callback text masked | 3.8 | `e16291284e4563d0` | `c6bae78e26fc6187` |
+|  | saved, callback text masked | 3.9 | `e16291284e4563d0` | `c6bae78e26fc6187` |
+|  | served, callback text masked | 3.8 | `e16291284e4563d0` | `c6bae78e26fc6187` |
+|  | served, callback text masked | 3.9 | `e16291284e4563d0` | `c6bae78e26fc6187` |
+| `corpus/contour crule(linear)` (largest change 4.0e-12) | saved, callback text masked | 3.8 | `d843d89628384a59` | `0427924fa13ebd01` |
+|  | saved, callback text masked | 3.9 | `d843d89628384a59` | `0427924fa13ebd01` |
+|  | served, callback text masked | 3.8 | `d843d89628384a59` | `0427924fa13ebd01` |
+|  | served, callback text masked | 3.9 | `d843d89628384a59` | `0427924fa13ebd01` |
+| `corpus/contour horizontal` (largest change 4.0e-12) | saved, callback text masked | 3.8 | `1e0d785b1b56e3ca` | `680640a261b9b6b7` |
+|  | saved, callback text masked | 3.9 | `1e0d785b1b56e3ca` | `680640a261b9b6b7` |
+|  | served, callback text masked | 3.8 | `1e0d785b1b56e3ca` | `680640a261b9b6b7` |
+|  | served, callback text masked | 3.9 | `1e0d785b1b56e3ca` | `680640a261b9b6b7` |
+| `corpus/contour key stata ticks` (largest change 4.0e-12) | saved, callback text masked | 3.8 | `d28f1d8b68814a9d` | `3fdfdcdd0f280651` |
+|  | saved, callback text masked | 3.9 | `d28f1d8b68814a9d` | `3fdfdcdd0f280651` |
+|  | served, callback text masked | 3.8 | `d28f1d8b68814a9d` | `3fdfdcdd0f280651` |
+|  | served, callback text masked | 3.9 | `d28f1d8b68814a9d` | `3fdfdcdd0f280651` |
+| `corpus/contour outlines` (largest change 4.0e-12) | saved, callback text masked | 3.8 | `c6a880309c74328c` | `85186d4b6de46e08` |
+|  | saved, callback text masked | 3.9 | `c6a880309c74328c` | `85186d4b6de46e08` |
+|  | served, callback text masked | 3.8 | `c6a880309c74328c` | `85186d4b6de46e08` |
+|  | served, callback text masked | 3.9 | `c6a880309c74328c` | `85186d4b6de46e08` |
+| `corpus/contour sort` (largest change 4.0e-12) | saved, callback text masked | 3.8 | `eb868f390e208a16` | `b8403e94d7b7043f` |
+|  | saved, callback text masked | 3.9 | `eb868f390e208a16` | `b8403e94d7b7043f` |
+|  | served, callback text masked | 3.8 | `eb868f390e208a16` | `b8403e94d7b7043f` |
+|  | served, callback text masked | 3.9 | `eb868f390e208a16` | `b8403e94d7b7043f` |
+| `corpus/contour zvarlabel (WP-47 basic:PT-11)` (largest change 4.0e-12) | saved, callback text masked | 3.8 | `97835ff51223cc87` | `963baa73be1c7c8f` |
+|  | saved, callback text masked | 3.9 | `97835ff51223cc87` | `963baa73be1c7c8f` |
+|  | served, callback text masked | 3.8 | `97835ff51223cc87` | `963baa73be1c7c8f` |
+|  | served, callback text masked | 3.9 | `97835ff51223cc87` | `963baa73be1c7c8f` |
+| `corpus/contourline` (largest change 1.3e-12) | saved, callback text masked | 3.8 | `82e81467c52937f1` | `9f3290ac1cf1b9d7` |
+|  | saved, callback text masked | 3.9 | `82e81467c52937f1` | `9f3290ac1cf1b9d7` |
+|  | served, callback text masked | 3.8 | `82e81467c52937f1` | `9f3290ac1cf1b9d7` |
+|  | served, callback text masked | 3.9 | `82e81467c52937f1` | `9f3290ac1cf1b9d7` |
+| `corpus/contourline colorlines` (largest change 1.3e-12) | saved, callback text masked | 3.8 | `dea8e8cb6f05e88d` | `bc0b4cfab72b3b80` |
+|  | saved, callback text masked | 3.9 | `dea8e8cb6f05e88d` | `bc0b4cfab72b3b80` |
+|  | served, callback text masked | 3.8 | `dea8e8cb6f05e88d` | `bc0b4cfab72b3b80` |
+|  | served, callback text masked | 3.9 | `dea8e8cb6f05e88d` | `bc0b4cfab72b3b80` |
+| `move/LT-22 contourline colorlines, dropdown to Foreign` (largest change 3.8e-12) | saved after, callback text masked | 3.8 | `19ce452310b77282` | `d512392dc2fcf330` |
+|  | saved after, callback text masked | 3.9 | `19ce452310b77282` | `d512392dc2fcf330` |
+|  | saved, callback text masked | 3.8 | `3947258e7c5b54bb` | `679b5691d7376adc` |
+|  | saved, callback text masked | 3.9 | `3947258e7c5b54bb` | `679b5691d7376adc` |
+|  | served after, callback text masked | 3.8 | `5edc2f73df2f038a` | `222c3406608502d5` |
+|  | served after, callback text masked | 3.9 | `5edc2f73df2f038a` | `222c3406608502d5` |
+|  | served, callback text masked | 3.8 | `f2e8c6ea487e628d` | `3e4748734cbdc935` |
+|  | served, callback text masked | 3.9 | `f2e8c6ea487e628d` | `3e4748734cbdc935` |
+| `move/TR-13: contour from Stata's polygons, dropdown to Foreign` (largest change 1.4e-11) | saved after, callback text masked | 3.8 | `2284b495e733b32d` | `48d261b71611d7ba` |
+|  | saved after, callback text masked | 3.9 | `2284b495e733b32d` | `48d261b71611d7ba` |
+|  | served after, callback text masked | 3.8 | `0b0e1fdc16d9b350` | `28ffe88d7ef7a40d` |
+|  | served after, callback text masked | 3.9 | `0b0e1fdc16d9b350` | `28ffe88d7ef7a40d` |
+| `move/TR-13a: contour outlines, dropdown to Foreign` (largest change 1.4e-11) | saved after, callback text masked | 3.8 | `45f7f73dd9675f13` | `23f4ed49814d9fb4` |
+|  | saved after, callback text masked | 3.9 | `45f7f73dd9675f13` | `23f4ed49814d9fb4` |
+|  | saved, callback text masked | 3.8 | `c284cc214a5f5818` | `7411a56938192e84` |
+|  | saved, callback text masked | 3.9 | `c284cc214a5f5818` | `7411a56938192e84` |
+|  | served after, callback text masked | 3.8 | `f8d3827fae58de78` | `65b8dca9b6066f4d` |
+|  | served after, callback text masked | 3.9 | `f8d3827fae58de78` | `65b8dca9b6066f4d` |
+|  | served, callback text masked | 3.8 | `a2f9bfa7b14ce0f8` | `983c69a18db1093d` |
+|  | served, callback text masked | 3.9 | `a2f9bfa7b14ce0f8` | `983c69a18db1093d` |
+| `move/contour alpattern after a move` (largest change 1.4e-11) | saved after, callback text masked | 3.8 | `40f8bf37eebc6892` | `5a876f0c1eb2f679` |
+|  | saved after, callback text masked | 3.9 | `40f8bf37eebc6892` | `5a876f0c1eb2f679` |
+|  | saved, callback text masked | 3.8 | `77fc02ca4e88089d` | `78d36f320bec55d2` |
+|  | saved, callback text masked | 3.9 | `77fc02ca4e88089d` | `78d36f320bec55d2` |
+|  | served after, callback text masked | 3.8 | `29b619605c67fc7a` | `2728e4667503cdd8` |
+|  | served after, callback text masked | 3.9 | `29b619605c67fc7a` | `2728e4667503cdd8` |
+|  | served, callback text masked | 3.8 | `9473dca04252ff44` | `2cfd78b93853758d` |
+|  | served, callback text masked | 3.9 | `9473dca04252ff44` | `2cfd78b93853758d` |
+| `move/contour outlines after a move` (largest change 1.4e-11) | saved after, callback text masked | 3.8 | `45f7f73dd9675f13` | `23f4ed49814d9fb4` |
+|  | saved after, callback text masked | 3.9 | `45f7f73dd9675f13` | `23f4ed49814d9fb4` |
+|  | saved, callback text masked | 3.8 | `c284cc214a5f5818` | `7411a56938192e84` |
+|  | saved, callback text masked | 3.9 | `c284cc214a5f5818` | `7411a56938192e84` |
+|  | served after, callback text masked | 3.8 | `f8d3827fae58de78` | `65b8dca9b6066f4d` |
+|  | served after, callback text masked | 3.9 | `f8d3827fae58de78` | `65b8dca9b6066f4d` |
+|  | served, callback text masked | 3.8 | `a2f9bfa7b14ce0f8` | `983c69a18db1093d` |
+|  | served, callback text masked | 3.9 | `a2f9bfa7b14ce0f8` | `983c69a18db1093d` |
+| `move/contour, dropdown to Foreign` (largest change 1.4e-11) | saved after, callback text masked | 3.8 | `b264bc805f3d8ca7` | `c9664132d1bcc9cc` |
+|  | saved after, callback text masked | 3.9 | `b264bc805f3d8ca7` | `c9664132d1bcc9cc` |
+|  | saved, callback text masked | 3.8 | `661109e7c4265e12` | `811a3f8cdd12ff1b` |
+|  | saved, callback text masked | 3.9 | `661109e7c4265e12` | `811a3f8cdd12ff1b` |
+|  | served after, callback text masked | 3.8 | `2d79dfe321e3e31f` | `6452fe3c499285f5` |
+|  | served after, callback text masked | 3.9 | `2d79dfe321e3e31f` | `6452fe3c499285f5` |
+|  | served, callback text masked | 3.8 | `00cc314250d354e6` | `ed9a5000cc325647` |
+|  | served, callback text masked | 3.9 | `00cc314250d354e6` | `ed9a5000cc325647` |
+| `move/contourline, dropdown to Foreign` (largest change 3.9e-12) | saved after, callback text masked | 3.8 | `69e0801c1edf6c44` | `f4e1a2130c5e9735` |
+|  | saved after, callback text masked | 3.9 | `69e0801c1edf6c44` | `f4e1a2130c5e9735` |
+|  | saved, callback text masked | 3.8 | `d3127d67828043ab` | `7c86bc4762376c9b` |
+|  | saved, callback text masked | 3.9 | `d3127d67828043ab` | `7c86bc4762376c9b` |
+|  | served after, callback text masked | 3.8 | `9b7278706e8801be` | `09beb13d6c88eb7d` |
+|  | served after, callback text masked | 3.9 | `9b7278706e8801be` | `09beb13d6c88eb7d` |
+|  | served, callback text masked | 3.8 | `1aeb4fdd99b0d4d6` | `3ecfcb402d4b7088` |
+|  | served, callback text masked | 3.9 | `1aeb4fdd99b0d4d6` | `3ecfcb402d4b7088` |

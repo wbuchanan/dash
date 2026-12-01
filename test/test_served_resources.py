@@ -595,7 +595,10 @@ _SAVED_DIGEST = (
     # arithmetic); the same proof against dae8c452.  5c8da0e -> 64f1f2f:
     # lowess under noweight slides its window sums in double-double (the
     # maintainer's ruling of 01dec2026); the same proof against e4af9371.
-    "64f1f2f6ebac60189af1f6debcbb72f9e9d72d2f61c4ed32a0b1cf0f2b9968dd")
+    # 64f1f2f -> 87bc60a: the thin-plate solve applies its rotations to
+    # vectors alone (dash_symsolve for dash_symeig); the same proof against
+    # e59710ed.
+    "87bc60ab4262d4a4612b0ad35b77ecbb442876196317e755110c420e27c34938")
 
 
 # ===========================================================================

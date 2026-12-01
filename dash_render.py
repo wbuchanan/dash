@@ -40564,12 +40564,21 @@ function dash_contour_points(x, y, z) {
 function dash_tps_kernel(d2) {
     return d2 > 0 ? 0.5 * d2 * Math.log(d2) : 0;
 }
-// The eigenvalues d and eigenvectors (columns of V) of the symmetric
-// matrix A (an array of rows): Householder tridiagonalisation and the
-// implicit QL iteration (the EISPACK tred2/tql2 pair).
-function dash_symeig(A) {
+// The minimum-norm least-squares solution w of A w = b for the symmetric
+// matrix A (an array of rows), as dash_tps_fit solves its system: by A's
+// eigen-decomposition, a direction whose eigenvalue is at most 1e-13 of
+// the largest in size left out.  The eigenvectors are never formed:
+// A = Q T Q' by Householder reflections (the EISPACK tred2 reduction),
+// T = Z D Z' by the implicit QL iteration (tql2), and w = Q Z D+ Z' Q' b
+// applies the reflections and the iteration's rotations to vectors alone.
+// The eigenvalues, and so which directions are left out, are tred2/tql2's
+// to the bit; forming the eigenvectors cost about four times the rest
+// (1,000 points: 3.4 s, now 0.8 s; BUGS.md "The contour surface's solve
+// formed every eigenvector").  {w, dropped}: dropped when a direction was
+// left out; null when the iteration does not converge.
+function dash_symsolve(A, b) {
     const n = A.length;
-    const V = A.map(r => Float64Array.from(r));   // V[j] is eigenvector j (A is symmetric)
+    const V = A.map(r => Float64Array.from(r));
     const d = new Float64Array(n), e = new Float64Array(n);
     for (let j = 0; j < n; j++) d[j] = V[j][n - 1];
     for (let i = n - 1; i > 0; i--) {
@@ -40603,26 +40612,26 @@ function dash_symeig(A) {
         }
         d[i] = h;
     }
-    for (let i = 0; i < n - 1; i++) {
-        V[i][n - 1] = V[i][i]; V[i][i] = 1;
-        const h = d[i + 1];
-        if (h !== 0) {
-            for (let k = 0; k <= i; k++) d[k] = V[i + 1][k] / h;
-            const Vi = V[i + 1];
-            for (let j = 0; j <= i; j++) {
-                const Vj = V[j];
-                let g = 0;
-                for (let k = 0; k <= i; k++) g += Vi[k] * Vj[k];
-                for (let k = 0; k <= i; k++) Vj[k] -= g * d[k];
-            }
-        }
-        for (let k = 0; k <= i; k++) V[i + 1][k] = 0;
-    }
-    for (let j = 0; j < n; j++) { d[j] = V[j][n - 1]; V[j][n - 1] = 0; }
-    V[n - 1][n - 1] = 1;
+    // P_i = I - u u' / h_i, u = V[i][0..i-1] and h_i = d[i] (none where
+    // h_i is 0); T's diagonal is V's, its off-diagonal e shifted down one
+    const hs = Float64Array.from(d);
+    for (let j = 0; j < n; j++) d[j] = V[j][j];
     e[0] = 0;
     for (let i = 1; i < n; i++) e[i - 1] = e[i];
     e[n - 1] = 0;
+    const reflect = (i, v) => {
+        const h = hs[i];
+        if (h === 0) return;
+        const u = V[i];
+        let g = 0;
+        for (let k = 0; k < i; k++) g += u[k] * v[k];
+        g /= h;
+        for (let k = 0; k < i; k++) v[k] -= g * u[k];
+    };
+    // v = Q' b: P_{n-1} first
+    const v = Float64Array.from(b);
+    for (let i = n - 1; i > 0; i--) reflect(i, v);
+    const ri = [], rc = [], rs = [];
     let f = 0, tst1 = 0;
     const eps = Math.pow(2, -52);
     for (let l = 0; l < n; l++) {
@@ -40651,12 +40660,11 @@ function dash_symeig(A) {
                     e[i + 1] = s * r; s = e[i] / r; c = p / r;
                     p = c * d[i] - s * g;
                     d[i + 1] = h + s * (c * g + s * d[i]);
-                    const Va = V[i + 1], Vb = V[i];
-                    for (let k = 0; k < n; k++) {
-                        h = Va[k];
-                        Va[k] = s * Vb[k] + c * h;
-                        Vb[k] = c * Vb[k] - s * h;
-                    }
+                    // the rotation, kept and applied to v alone
+                    ri.push(i); rc.push(c); rs.push(s);
+                    const t = v[i + 1];
+                    v[i + 1] = s * v[i] + c * t;
+                    v[i] = c * v[i] - s * t;
                 }
                 p = -s * s2 * c3 * el1 * e[l] / dl1;
                 e[l] = s * p; d[l] = c * p;
@@ -40664,7 +40672,22 @@ function dash_symeig(A) {
         }
         d[l] = d[l] + f; e[l] = 0;
     }
-    return {d: d, V: V};
+    // v = Z' Q' b; scaled by D+, then w = Q Z v: the rotations
+    // transposed, the last first, then P_1 first
+    let smax = 0;
+    for (let j = 0; j < n; j++) smax = Math.max(smax, Math.abs(d[j]));
+    let dropped = false;
+    for (let j = 0; j < n; j++) {
+        if (!(Math.abs(d[j]) > 1e-13 * smax)) { dropped = true; v[j] = 0; }
+        else v[j] /= d[j];
+    }
+    for (let q = ri.length - 1; q >= 0; q--) {
+        const i = ri[q], c = rc[q], s = rs[q], a = v[i], t = v[i + 1];
+        v[i] = c * a + s * t;
+        v[i + 1] = c * t - s * a;
+    }
+    for (let i = 1; i < n; i++) reflect(i, v);
+    return {w: v, dropped: dropped};
 }
 // Weights of Stata's thin-plate spline through (x, y, z): the
 // (n+3)-square system [[K, P], [P', 0]] [w; a] = [z; 0], K the kernel and
@@ -40684,24 +40707,13 @@ function dash_tps_fit(x, y, z) {
         A[i][n] = 1; A[i][n + 1] = x[i]; A[i][n + 2] = y[i];
         A[n][i] = 1; A[n + 1][i] = x[i]; A[n + 2][i] = y[i];
     }
-    const E = dash_symeig(A);
-    if (E === null) return null;
     const b = new Float64Array(k);
     for (let i = 0; i < n; i++) b[i] = z[i];
-    let smax = 0;
-    for (let j = 0; j < k; j++) smax = Math.max(smax, Math.abs(E.d[j]));
-    const w = new Float64Array(k);
-    let dropped = false;
-    for (let j = 0; j < k; j++) {
-        if (!(Math.abs(E.d[j]) > 1e-13 * smax)) { dropped = true; continue; }
-        let s = 0;
-        const v = E.V[j];
-        for (let i = 0; i < k; i++) s += v[i] * b[i];
-        s /= E.d[j];
-        for (let i = 0; i < k; i++) w[i] += s * v[i];
-    }
+    const S = dash_symsolve(A, b);
+    if (S === null) return null;
+    const w = S.w;
     for (let i = 0; i < k; i++) if (!Number.isFinite(w[i])) return null;
-    return {w: Array.from(w), note: dropped ? "singular" : ""};
+    return {w: Array.from(w), note: S.dropped ? "singular" : ""};
 }
 // The spline of weights w on the points (x, y), at one node (gx, gy).
 function dash_tps_eval(w, x, y, gx, gy) {

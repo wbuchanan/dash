@@ -13,7 +13,7 @@ app redrew them from the kept rows; ``_FILTER_JS`` held no contouring code
 ``dash_tps_eval``, ``dash_shepard``, ``dash_contour_grid``,
 ``dash_contour_surface``; the thin-plate system solved minimum-norm as
 ``_dash_tps_fit``'s rank-revealing least squares, through the symmetric
-eigensolver ``dash_symeig``) and a cutter (``dash_contour_segments``,
+solver ``dash_symsolve``) and a cutter (``dash_contour_segments``,
 ``dash_contour_link``, ``dash_contour_rings``, ``dash_contour_lines``,
 ``dash_contour_bands``) whose level sets are contourpy's, which Bokeh's
 ``contour_data`` draws on the Python side; and a contour/contourline
