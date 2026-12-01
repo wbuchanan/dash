@@ -33,6 +33,7 @@ import dash_render as dr  # noqa: E402
 import test_mode_parity as tp  # noqa: E402
 from conftest import make_spec, make_data_json, exec_app  # noqa: E402
 import colour_bins as cb  # noqa: E402
+import page_calls  # noqa: E402
 
 _LE, _DASH = chr(0x2264), chr(0x2013)   # ASCII source, whatever the editor
 
@@ -1053,3 +1054,31 @@ class TestTheKeptColourRows:
         assert sorted(rows["v"]) == sorted(tp._MISSING_X_DF["mpg"])
 
 
+
+
+class TestTheKeysG:
+    """The page's dash_cvar_pyg writes a colour key's labels where a filter
+    move levels the key again and the display format's labels collide, and
+    the value-label keys it looks up; the first draw writes both with
+    Python's ``:g`` (_dash_colorvar_bins, _vlookup, _ptext).  BUGS.md "The
+    colour key's labels after a filter move were not Python's %g": the
+    page chose fixed or exponent form before rounding (999999.5 gave
+    "1000000", 9.9999995e-05 a malformed "10e-05") and rounded an exact tie
+    away from zero (123456.5 gave "123457", Python's "123456")."""
+
+    def test_it_is_python_s_g(self):
+        rng = np.random.default_rng(7)
+        vals = [999999.5, 9.9999995e-05, 123456.5, 0.5, 0.0, -0.0, 1e-05,
+                99999.95, 0.000123456789, -2.5e-07, 1e16, 123.4565, 0.1 + 0.2,
+                float("nan"), float("inf"), -float("inf"), 5e-324, 1.7e308]
+        # exact ties at the seventh digit, either side of an even digit
+        vals += [float(k) + 0.5 for k in range(123450, 123470)]
+        vals += [-(float(k) + 0.5) for k in range(100000, 100010)]
+        # each decade's rounding edge and its neighbours
+        for e in range(-12, 13):
+            x = 9.999995 * 10.0 ** e
+            vals += [x, float(np.nextafter(x, 0)), float(np.nextafter(x, np.inf))]
+        vals += list(rng.normal(0, 1, 4000) * 10.0 ** rng.integers(-12, 14, 4000))
+        got = page_calls.each("dash_cvar_pyg", [(v,) for v in vals])
+        bad = [(v, g, f"{v:g}") for v, g in zip(vals, got) if g != f"{v:g}"]
+        assert not bad, (len(bad), bad[:5])

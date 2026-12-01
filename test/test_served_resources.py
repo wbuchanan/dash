@@ -597,8 +597,9 @@ _SAVED_DIGEST = (
     # maintainer's ruling of 01dec2026); the same proof against e4af9371.
     # 64f1f2f -> 87bc60a: the thin-plate solve applies its rotations to
     # vectors alone (dash_symsolve for dash_symeig); the same proof against
-    # e59710ed.
-    "87bc60ab4262d4a4612b0ad35b77ecbb442876196317e755110c420e27c34938")
+    # e59710ed.  87bc60a -> cbf52c6: the colour key's %g on the page is
+    # Python's (dash_cvar_pyg); the same proof against d1dbf5d1.
+    "cbf52c6d7aa9d52f87709a5c14448e736cf8ea1356381d3d03a9c18c20d527c7")
 
 
 # ===========================================================================

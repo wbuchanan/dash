@@ -54438,15 +54438,49 @@ function dash_cvar_relevel_stepmap(pl, dom) {
   }
 }
 function dash_cvar_pyg(v) {
-  // Python's "%g" of a number (six significant digits, no trailing zeros).
-  if (!isFinite(v)) return String(v);
-  if (v === 0) return "0";
-  const e = Math.floor(Math.log10(Math.abs(v)));
-  if (e < -4 || e >= 6) {
-    let m = (v / Math.pow(10, e)).toPrecision(6).replace(/\.?0+$/, "");
-    return m + "e" + (e < 0 ? "-" : "+") + String(Math.abs(e)).padStart(2, "0");
+  // Python's "%g" of a number, as C's printf writes it (the first draw's
+  // labels and value-label keys are Python's ":g"): six significant digits
+  // of the double's exact value (dash_fmt_exact_decimal), rounded half to
+  // even; fixed form when the rounded exponent x has -4 <= x < 6, else
+  // exponent form with a sign and two digits at least; trailing zeros and
+  // a bare point dropped; "nan", "inf" and "-0" as Python writes them.
+  // toPrecision rounds a tie away from zero, and the form was chosen before
+  // rounding (BUGS.md "The colour key's labels after a filter move were not
+  // Python's %g").
+  if (v !== v) return "nan";
+  if (v === Infinity) return "inf";
+  if (v === -Infinity) return "-inf";
+  const sign = (v < 0 || Object.is(v, -0)) ? "-" : "";
+  if (v === 0) return sign + "0";
+  const ed = dash_fmt_exact_decimal(Math.abs(v));
+  let digits, x;
+  if (ed.int !== "0") {
+    digits = ed.int + ed.frac;
+    x = ed.int.length - 1;
+  } else {
+    const lead = ed.frac.length - ed.frac.replace(/^0+/, "").length;
+    digits = ed.frac.slice(lead);
+    x = -lead - 1;
   }
-  return String(Number(Number(v).toPrecision(6)));
+  let head = digits.slice(0, 6);
+  while (head.length < 6) head += "0";
+  const rest = digits.slice(6);
+  const r0 = rest.length ? rest.charCodeAt(0) - 48 : 0;
+  if (r0 > 5 || (r0 === 5 && (/[1-9]/.test(rest.slice(1))
+                              || (head.charCodeAt(5) - 48) % 2 === 1))) {
+    head = String(Number(head) + 1);
+    if (head.length > 6) { head = head.slice(0, 6); x += 1; }
+  }
+  let out;
+  if (x >= -4 && x < 6) {
+    out = x >= 0 ? head.slice(0, x + 1) + "." + head.slice(x + 1)
+                 : "0." + "0".repeat(-x - 1) + head;
+    out = out.replace(/0+$/, "").replace(/\.$/, "");
+  } else {
+    out = (head[0] + "." + head.slice(1)).replace(/0+$/, "").replace(/\.$/, "")
+      + "e" + (x < 0 ? "-" : "+") + (Math.abs(x) < 10 ? "0" : "") + String(Math.abs(x));
+  }
+  return sign + out;
 }
 function dash_cvar_bin_rows(inputs, key, order, cols) {
   // _dash_cvar_bin_rows: a line's level lines' rows by identity, in the
