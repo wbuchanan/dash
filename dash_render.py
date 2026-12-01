@@ -56824,8 +56824,21 @@ def _dash_finish_auto_bases(fig):
             new = np.asarray(sa["data"][field], dtype=float)
             pin = getattr(r, "_dash_base_pin", None)
             if pin and pin[0] in data and len(data[pin[0]]) == len(col):
-                pinned = set(int(i) for i in pin[1])
-                rid = [None if i in pinned else 0.0 for i in range(len(col))]
+                # The split's zero-height vertices are the rows with no row
+                # id, as the page's dash_fill_repin reads them: the build's
+                # __dash_row__, the served app's index.  The positions map_area
+                # recorded name the build's rows, stale once a served move
+                # rebuilds them; they serve a source with no row id.
+                ridc = next((c for c in (_ROW_ID_COLUMN, "index")
+                             if c in data and len(data[c]) == len(col)), None)
+                if ridc is not None:
+                    rid = [None if not math.isfinite(v) else 0.0 for v in
+                           _dash_float_values(data[ridc], coerce=True)]
+                else:
+                    pinned = {int(i) for i in pin[1]
+                              if 0 <= int(i) < len(col)}
+                    rid = [None if i in pinned else 0.0
+                           for i in range(len(col))]
                 pc = _DASH_SI_PIN if pin[0] == field else pin[0]
                 sd = {field: new, _DASH_SI_RID: rid,
                       pc: np.asarray(_dash_float_values(data[pin[0]]),

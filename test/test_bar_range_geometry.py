@@ -891,6 +891,33 @@ class TestTheFill:
         assert dr._dash_axis_scale(self._fig((math.nan, 1.0))[0], "y",
                                    "default") is None
 
+    def test_a_vertex_with_no_row_id_keeps_the_layer_s_y(self):
+        # BUGS.md "A split area lost its gaps after a served move": the
+        # zero-height vertices are the rows with no row id, as the page's
+        # dash_fill_repin reads them; the pin rows the build recorded name
+        # positions in the build's rows, stale once a move rebuilds them.
+        fig = bk_figure()
+        src = ColumnDataSource({"x": [1.0, 2.0, 2.0, 3.0],
+                                "y": [5.0, 6.0, 6.0, 7.0],
+                                "b": [0.0, 0.0, 6.0, 0.0],
+                                "index": [0.0, 1.0, math.nan, 3.0]})
+        r = fig.varea(x="x", y1="b", y2="y", source=src)
+        dr.GlyphMapper._tag_base(r, "y1", True, 0.0)
+        r._dash_base_pin = ("y", np.array([11, 12]))
+        fig._dash_hull_entries = [{"key": ("default", "y"), "letter": "y",
+                                   "name": "default", "kind": None,
+                                   "lo": 4.0, "hi": 8.0}]
+        assert dr._dash_finish_auto_bases(fig) == 1
+        assert list(src.data["b"]) == [4.0, 4.0, 6.0, 4.0]
+        # with no row id column, the recorded rows that lie in the source
+        src2 = ColumnDataSource({"x": [1.0, 2.0, 2.0], "y": [5.0, 6.0, 6.0],
+                                 "b": [0.0, 0.0, 0.0]})
+        r2 = fig.varea(x="x", y1="b", y2="y", source=src2)
+        dr.GlyphMapper._tag_base(r2, "y1", True, 0.0)
+        r2._dash_base_pin = ("y", np.array([1, 9]))
+        dr._dash_finish_auto_bases(fig)
+        assert list(src2.data["b"]) == [4.0, 6.0, 4.0]
+
     def test_clamps_zero_into_the_scale(self):
         for sc, want in (((10.0, 14.0), 10.0), ((-14.0, -10.0), -10.0),
                          ((-5.0, 5.0), 0.0)):
