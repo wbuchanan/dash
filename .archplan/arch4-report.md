@@ -226,7 +226,8 @@ Proof: each converted function against the old Python on the real calls of the 1
 | `5dbbc8f7` | batch 3a, on stand-ins for the page's objects: the axis bounds, the grid's nogextend, the reference lines' ends, the empty minmax labels, the median-band sample, the bar span, the weighted marker sizes |
 | `7d534965` | batch 3b: the contour-line legend, rarea's one-bound rows; two registry pairs found to be no twins |
 | `82f6e855` | batch 3c: dot's rows, the cmissing(n) band split, the default bases |
-| batch 4 | the axis hull; the served colour keys' relevel (thirteen pairs) through `_dash_js_on_models`, which runs a page function on the build's Bokeh models |
+| `ee62b723` | batch 4: the axis hull; the served colour keys' relevel (thirteen pairs) through `_dash_js_on_models`, which runs a page function on the build's Bokeh models |
+| E4 | the six generated blocks are the page's own JavaScript; their 27 Python definitions are gone and the thirteen wrapper names call the page (`BASELINE-CHANGES.md` row 9: one log key's axis start moved 1.0e-15) |
 
 Proof, each time: old against new on the record's real calls and on generated edge cases, types held; the output record under both Bokeh versions (callback text masked), every change measured against BR-B2 (`BASELINE-CHANGES.md` rows 4 to 8).  From batch 3 on the page's function runs unchanged on stand-ins, so its own record (L3) holds by construction, and the output record decides: batches 3a to 4 left all 1,002 entries identical under both Bokeh versions.
 
@@ -266,6 +267,7 @@ The lpoly band's larger relative differences (up to 0.8) are round-off against r
 - Timed alone (median of five), the page's rules have not been slower than the Python they replaced where measured: lowess 0.091 s against numpy's 0.141 s on 6,000 rows and equal on 10,000.
 - Two are slower: the contour surface's thin-plate solve at 1,000 points takes 5.65 s in the page against numpy's 0.10 s, and dot's positions over 7.5 million dots 0.83 s against 0.05 s.
 - A served colour move now sends each plan's models to the engine and back (the colour rows, the level lines' sources, the key's items); not yet timed on large data.
+- `_stata_percentile` hands the whole sorted column to the page (E4): the kernel bandwidth's two percentiles take 0.24 s on 1,000,000 rows and 2.3 s on 7,500,000, where Python indexed two values.  The cost is the column's crossing (base64 doubles, then a JavaScript array), not the rule; `_stata_weighted_percentile` already paid it.  Candidates: one call for both percentiles, or a typed array the engine does not copy.
 
 ## Retirement list (proposed to the maintainer at ARCH-4's close)
 
@@ -276,15 +278,16 @@ Nothing below is removed before the maintainer approves the list (PLAN.md sectio
 | The page's `dash_solve`; `test_js_fit_refit.py::TestSolve` (2 tests); its jsvec vectors | No caller since the page's least squares took `_dash_wls`'s rules (BUGS.md, "The page's least squares kept every column of a nearly collinear design", 01dec2026) | `test_page_least_squares.py`; `test_js_fit_refit.py::TestWlsTwin` |
 | The page's `dash_fp_rss`; `test_js_fit_refit.py::TestFpTwin::test_exact_rss` (3 cases); its jsvec vectors | No caller since the page's fp search took `_fp_screen`'s rule (same entry) | `test_page_least_squares.py::TestThePageSFpScreen`; the fp edge tests against Stata |
 | Trial 4-T1's fit pair: `scripts/arch/trial4t1/fit_r.py`, `fit_record.json` and the fit cases of `test_py2js.py::TestTheTrialSources` | They hold the trial's sources to the page's least squares as it was before that fix; they retire with the translator at E4 | The trial's report (`arch4-trial-4T1.md`) |
+| The translator: `scripts/py2js.py`, `scripts/gen_twins.py` (its `BLOCKS` is empty since E4), `test/test_py2js.py`, and `test_twins_generated.py`'s TestTheDriftGuard, TestTheGenerator and TestTheSharedHelpers | No block is generated any more: every rule it wrote is the page's own text, which the build runs | The page functions' record (`jsvec`), the registry's engine pairs, and `test_twins_generated.py`'s rule tests, which now call the page's functions |
 
 ## Measures
 
 | Measure | At the trial | Now |
 |---|---|---|
 | Pairs still written twice by hand (registry) | 136 (137 with the tick rule's pair, registered later) | 0 |
-| Pairs whose Python name runs the page's function in the engine | 0 | 131 of 170 |
-| Wrapper pairs over a generated function (E4) | 0 | 13 |
-| Pairs of a generated function and its definition | 0 | 26 |
+| Pairs whose rule is the page's alone, the build calling it in the engine | 0 | 170 of 170 |
+| Wrapper pairs over a generated function | 0 | 0 (13 before E4) |
+| Pairs of a generated function and its definition | 0 | 0 (26 before E4) |
 | Script functions with recorded vectors | 170 of 239 | 204 of 273 |
 
 ## Tests touched, and why

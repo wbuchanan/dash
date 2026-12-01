@@ -32,6 +32,7 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
+import page_calls  # noqa: E402
 import js_runner  # noqa: E402
 import test_default_axes as tda  # noqa: E402
 from test_by_scales import _major_ticks  # noqa: E402
@@ -864,12 +865,12 @@ class TestTheOracle:
         # own list), then the model: the page's rule run with Stata's
         # answers (ARCH-4 option B, _dash_js_stata).
         tab = [(1.0, 9.0, 5, "", (2.0, 4.0))]
-        assert dr._dash_count_ticks(1.0, 9.0, 5, tab) == [2.0, 4.0]
+        assert page_calls.count_ticks(1.0, 9.0, 5, tab) == [2.0, 4.0]
         mine = []
-        assert dr._dash_count_ticks(1.0, 7.0, 5, mine) == [1.0, 7.0]
+        assert page_calls.count_ticks(1.0, 7.0, 5, mine) == [1.0, 7.0]
         assert mine == [(1.0, 7.0, 5, "", (1.0, 7.0))]
         _oracle_reset(False)
-        assert dr._dash_count_ticks(1.0, 7.0, 5, None) == \
+        assert page_calls.count_ticks(1.0, 7.0, 5, None) == \
             dr._dash_natscale_ticks(1.0, 7.0, 5)
 
     @pytest.mark.parametrize("kind", [None, "log"])

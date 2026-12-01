@@ -17213,90 +17213,6 @@ def _dash_colorvar_step_index(cuts, values):
     return out
 
 
-# BEGIN one definition counts.cuts (the page's JavaScript is generated from this text by scripts/gen_twins.py; restricted form, see scripts/py2js.py)
-def _dash_r_cvar_cuts(lo, hi, given, nlevels, minmax, discrete):
-    """The colour key's cut list over values from *lo* to *hi*
-    (colorvar_options.sthlp): colorlevels(#)'s equally spaced cuts
-    (*nlevels*; one more under colordiscrete, twoway's
-    set_colorcuts_from_levels), else colorcuts()'s (*given*) at or above
-    the minimum, the minimum itself when none is; with the minimum and the
-    maximum under colorvarminmax; sorted, each value once.  Over a single
-    value colorlevels() cuts at that value with its repeats (WP-42 CV-12),
-    the only list here that keeps them."""
-    eff = []
-    cnt = 0
-    if nlevels is not None:
-        cnt = nlevels
-        if discrete is True:
-            cnt += 1
-    if cnt != 0 and hi == lo:
-        for i in range(1, cnt):
-            eff.append(lo)
-        if minmax is True:
-            eff.append(lo)
-            eff.append(hi)
-        return eff
-    if cnt != 0:
-        step = _dash_r_div(hi - lo, cnt)
-        for i in range(1, cnt):
-            eff.append(i * step + lo)
-    elif given is not None:
-        for c in given:
-            if c >= lo:
-                seen = False
-                for e in eff:
-                    if e == c:
-                        seen = True
-                if seen is False:
-                    eff.append(c)
-        if len(eff) == 0:
-            eff.append(lo)
-    if minmax is True:
-        eff.append(lo)
-        eff.append(hi)
-    out = []
-    for c in eff:
-        seen = False
-        for e in out:
-            if e == c:
-                seen = True
-        if seen is True:
-            continue
-        out.append(c)
-        j = len(out) - 1
-        while j > 0 and out[j - 1] > out[j]:
-            t = out[j]
-            out[j] = out[j - 1]
-            out[j - 1] = t
-            j -= 1
-    return out
-
-
-def _dash_r_cvar_bin(v, eff, discrete, lo, hi):
-    """The bin of the value *v* under the cuts *eff* over a domain from
-    *lo* to *hi* (None for a domain with no value): its place among the
-    labels, or -1 -- drawn in the missing colour -- for a missing value, a
-    value outside the domain and, under colordiscrete, a value equal to no
-    cut.  Without colordiscrete a value on a cut is in the bin below."""
-    if len(eff) == 0 or lo is None:
-        return -1
-    if math.isnan(v) or v < lo or v > hi:
-        return -1
-    if discrete is True:
-        i = 0
-        for c in eff:
-            if v == c:
-                return i
-            i += 1
-        return -1
-    b = 0
-    for c in eff:
-        if c < v:
-            b += 1
-    return b
-# END one definition counts.cuts
-
-
 def _dash_colorvar_cuts(col_vals, cuts, levels, minmax, discrete=False):
     """The effective, sorted, de-duplicated colorvar cut list (GAPS2 X2).
 
@@ -17332,11 +17248,12 @@ def _dash_colorvar_cuts(col_vals, cuts, levels, minmax, discrete=False):
     lo_v = float(np.min(finite))
     hi_v = float(np.max(finite))
 
-    # The rule itself is counts.cuts (:func:`_dash_r_cvar_cuts`), which the
-    # saved page's script is generated from.
-    return _dash_r_cvar_cuts(
-        lo_v, hi_v, None if cuts is None else [float(c) for c in cuts],
-        None if levels is None else int(levels), bool(minmax), bool(discrete))
+    # The rule itself is the page's dash_r_cvar_cuts (ARCH-4 option B).
+    return _dash_js(
+        "dash_r_cvar_cuts", lo_v, hi_v,
+        None if cuts is None else [float(c) for c in cuts],
+        None if levels is None else float(int(levels)), bool(minmax),
+        bool(discrete))
 
 
 def _dash_colorvar_bins(col_vals, cuts, discrete, label_of,
@@ -17394,14 +17311,13 @@ def _dash_colorvar_bins(col_vals, cuts, discrete, label_of,
     if not cuts:
         return [], [None for _ in rows], bool(len(dom))
 
+    # Each row's bin: the page's dash_r_cvar_bin, the column in one call.
+    idx = _dash_js_map("dash_r_cvar_bin", np.asarray(rows, dtype=float),
+                       [float(c) for c in cuts], bool(discrete), _lo_v, _hi_v)
+
     if discrete:
         labels = [label_of(c) for c in cuts]
-
-        def _assign(v: float) -> "str | None":
-            i = _dash_r_cvar_bin(float(v), cuts, True, _lo_v, _hi_v)
-            return None if i < 0 else labels[i]
-
-        binned = [_assign(v) for v in rows]
+        binned = [None if i < 0 else labels[int(i)] for i in idx]
         has_missing = bool(np.isnan(dom).any()) or any(
             not any(float(v) == c for c in cuts) for v in finite)
     else:
@@ -17428,11 +17344,7 @@ def _dash_colorvar_bins(col_vals, cuts, discrete, label_of,
         if len(set(labels)) < len(labels):
             labels = _interval_labels(lambda v: f"{v:g}")
 
-        def _assign(v: float) -> "str | None":
-            i = _dash_r_cvar_bin(float(v), cuts, False, _lo_v, _hi_v)
-            return None if i < 0 else labels[i]
-
-        binned = [_assign(v) for v in rows]
+        binned = [None if i < 0 else labels[int(i)] for i in idx]
         has_missing = bool(np.isnan(dom).any())
 
     return labels, binned, has_missing
@@ -17496,7 +17408,7 @@ def _dash_key_ticks(units, kind, fmt, labels=None, dp="period"):
                   if kind in _STATA_DATE_KINDS else u)
         key = str(float(u))
         ts.append(str(labels[key]) if key in labels else None)
-    pos, txt = _dash_r_key_ticks(us, ps, ts, fmt, dp)
+    pos, txt = _dash_js("dash_r_key_ticks", us, ps, ts, fmt, dp)
     return pos, {p: t for p, t in zip(pos, txt)}
 
 
@@ -25088,7 +25000,8 @@ class GlyphMapper:
                 N = n_sample
         user = _stat_option_float(options, "n", None, layer, lo=1.0,
                                   hi=10000.0)
-        return _dash_r_lpoly_grid_n(N, user), N, user
+        return int(_dash_js("dash_lpoly_grid_n", float(N),
+                            None if user is None else float(user))), N, user
 
     def _set_graph_n_obs(self, graph_spec: dict) -> None:
         """Take the graph's _N from its spec's "n_obs" (WP-40 plat:PT-7):
@@ -31517,119 +31430,7 @@ def _mband_default_bands(n: int) -> int:
     Returns:
         The band count, at least 1.
     """
-    return _dash_r_mband_default_bands(n)
-
-
-# BEGIN one definition fits.tdist (the page's JavaScript is generated from this text by scripts/gen_twins.py; restricted form, see scripts/py2js.py)
-_DASH_R_LANCZOS = [0.99999999999980993, 676.5203681218851, -1259.1392167224028,
-                   771.32342877765313, -176.61502916214059, 12.507343278686905,
-                   -0.13857109526572012, 9.9843695780195716e-6,
-                   1.5056327351493116e-7]
-
-
-def _dash_r_lgamma(x):
-    """The logarithm of the gamma function at *x*, by Lanczos's
-    approximation (g = 7, nine terms; about 15 digits), with the reflection
-    formula below one half."""
-    if x < 0.5:
-        return math.log(_dash_r_div(math.pi, abs(math.sin(math.pi * x)))) \
-            - _dash_r_lgamma(1 - x)
-    xx = x - 1
-    a = _DASH_R_LANCZOS[0]
-    t = xx + 7.5
-    for i in range(1, 9):
-        a += _dash_r_div(_DASH_R_LANCZOS[i], xx + i)
-    return 0.5 * math.log(2 * math.pi) + (xx + 0.5) * math.log(t) - t + math.log(a)
-
-
-def _dash_r_betacf(a, b, x):
-    """The continued fraction of the incomplete beta function, by Lentz's
-    method (Numerical Recipes 6.4): at most 300 terms, to 3e-16."""
-    qab = a + b
-    qap = a + 1
-    qam = a - 1
-    c = 1
-    d = 1 - _dash_r_div(qab * x, qap)
-    if abs(d) < 1e-300:
-        d = 1e-300
-    d = _dash_r_div(1, d)
-    h = d
-    for m in range(1, 301):
-        m2 = 2 * m
-        aa = _dash_r_div(m * (b - m) * x, (qam + m2) * (a + m2))
-        d = 1 + aa * d
-        if abs(d) < 1e-300:
-            d = 1e-300
-        c = 1 + _dash_r_div(aa, c)
-        if abs(c) < 1e-300:
-            c = 1e-300
-        d = _dash_r_div(1, d)
-        h *= d * c
-        aa = _dash_r_div(-(a + m) * (qab + m) * x, (a + m2) * (qap + m2))
-        d = 1 + aa * d
-        if abs(d) < 1e-300:
-            d = 1e-300
-        c = 1 + _dash_r_div(aa, c)
-        if abs(c) < 1e-300:
-            c = 1e-300
-        d = _dash_r_div(1, d)
-        delta = d * c
-        h *= delta
-        if abs(delta - 1) < 3e-16:
-            break
-    return h
-
-
-def _dash_r_betainc(a, b, x):
-    """The regularised incomplete beta function I_x(a, b), for a and b
-    above zero: 0 at or below x = 0, 1 at or above x = 1."""
-    if x <= 0:
-        return 0
-    if x >= 1:
-        return 1
-    lb = _dash_r_lgamma(a + b) - _dash_r_lgamma(a) - _dash_r_lgamma(b)
-    if x < _dash_r_div(a + 1, a + b + 2):
-        return _dash_r_div(math.exp(lb + a * math.log(x) + b * math.log1p(-x))
-                           * _dash_r_betacf(a, b, x), a)
-    return 1 - _dash_r_div(math.exp(lb + b * math.log1p(-x) + a * math.log(x))
-                           * _dash_r_betacf(b, a, 1 - x), b)
-
-
-def _dash_r_t_cdf(t, df):
-    """P(T <= t) for Student's t with *df* degrees of freedom."""
-    xx = _dash_r_div(df, df + t * t)
-    p = 0.5 * _dash_r_betainc(0.5 * df, 0.5, xx)
-    if t > 0:
-        return 1 - p
-    return p
-
-
-def _dash_r_t_ppf(p, df):
-    """The quantile t with P(T <= t) = *p* (0 < p < 1) for Student's t with
-    *df* > 0 degrees of freedom: the CDF inverted by bisection, to 1e-13 of
-    the answer."""
-    if abs(p - 0.5) < 1e-15:
-        return 0
-    lo = -1
-    hi = 1
-    while _dash_r_t_cdf(lo, df) > p:
-        lo *= 2
-        if lo < -1e12:
-            break
-    while _dash_r_t_cdf(hi, df) < p:
-        hi *= 2
-        if hi > 1e12:
-            break
-    for i in range(200):
-        mid = 0.5 * (lo + hi)
-        if _dash_r_t_cdf(mid, df) < p:
-            lo = mid
-        else:
-            hi = mid
-        if hi - lo < 1e-13 * max(1, abs(mid)):
-            break
-    return 0.5 * (lo + hi)
-# END one definition fits.tdist
+    return int(_dash_js("dash_r_mband_default_bands", float(n)))
 
 
 def _t_ppf(p: float, df: float) -> float:
@@ -31640,9 +31441,8 @@ def _t_ppf(p: float, df: float) -> float:
     quantile because Stata's twoway qfitci uses an analytic band rather than
     a bootstrap.  Rather than either bolting on a scipy import or accepting a
     band that does not match Stata, the quantile is computed here: the t CDF
-    from the regularised incomplete beta, then inverted by bisection
-    (:func:`_dash_r_t_ppf`, the one definition the saved page's
-    ``dash_r_t_ppf`` is generated from).
+    from the regularised incomplete beta, then inverted by bisection: the
+    page's own ``dash_t_ppf`` (ARCH-4 option B), which ``_t_ppf`` calls.
 
     Accuracy is checked against scipy in test_statistical_defaults.py
     wherever scipy is installed.
@@ -31658,7 +31458,7 @@ def _t_ppf(p: float, df: float) -> float:
         raise ValueError(f"_t_ppf: p must be in (0, 1), got {p!r}")
     if df <= 0:
         raise ValueError(f"_t_ppf: df must be positive, got {df!r}")
-    return float(_dash_r_t_ppf(p, df))
+    return float(_dash_js("dash_t_ppf", float(p), float(df)))
 
 
 def _dash_range_pair(options: dict, layer: str, what: str
@@ -34482,44 +34282,12 @@ def _lpoly_rot_detail(x, y, w=None, degree=0, kernel="epanechnikov") -> dict:
 _KDE_BANDWIDTH_RULE = "silverman-0.9-min-sd-iqr/1.349"
 
 
-# BEGIN one definition counts.percentile (the page's JavaScript is generated from this text by scripts/gen_twins.py; restricted form, see scripts/py2js.py)
-def _dash_r_pctl(xs, p):
-    """Stata's percentile of the ascending values *xs*, which is not
-    numpy's ([R] summarize): with i = n*p/100, the mean of x_(i) and
-    x_(i+1) when i is a whole number and x_(ceil(i)) otherwise; NaN for no
-    value.  numpy interpolates linearly instead, and the difference is not
-    cosmetic: numpy's rule made dash's kernel-density bandwidth differ from
-    Stata's in the third significant figure on auto/mpg.
-
-    "A whole number" is Stata's own test, measured against ``_pctile`` on
-    1,643,898 (n, p) cases (test/fixtures/kpi_pctile_truth.json): i is
-    n*p/100 in double and counts as whole when it is within a RELATIVE
-    1e-15 of one.  An absolute 1e-12 disagreed with Stata on 1,947 one- and
-    two-decimal percentiles at n = 10,000 to 1,000,000 -- p81.93 of
-    1..10000 is 8193.5 in Stata, and 10000*81.93/100 is
-    8193.0000000000018, which 1e-12 called fractional -- and on ulp-wide
-    steps around small integers, which a relative bound tells apart."""
-    n = len(xs)
-    if n == 0:
-        return math.nan
-    i = _dash_r_div(n * p, 100)
-    r = math.floor(i + 0.5)
-    if abs(i - r) <= 1e-15 * abs(i):
-        if r >= n:
-            return xs[n - 1]
-        if r <= 0:
-            return xs[0]
-        return _dash_r_div(xs[r - 1] + xs[r], 2)
-    k = math.ceil(i)
-    return xs[min(max(k, 1), n) - 1]
-# END one definition counts.percentile
-
-
 def _stata_percentile(sorted_arr: "np.ndarray", p: float) -> float:
     """Stata's percentile of the ascending *sorted_arr* (*p* in [0, 100]),
-    as a float: :func:`_dash_r_pctl`, the one definition the saved page's
-    ``dash_r_pctl`` is generated from."""
-    return float(_dash_r_pctl(sorted_arr, p))
+    as a float: the page's own ``dash_pctl`` (ARCH-4 option B), which the
+    sorted values are handed to."""
+    return float(_dash_js("dash_pctl", np.asarray(sorted_arr, dtype=float),
+                          float(p)))
 
 
 def _stata_weighted_percentile(sorted_arr: "np.ndarray",
@@ -34967,109 +34735,6 @@ def _dash_contour_surface(x, y, z, interp="thinplatespline",
 # (test/fixtures/contour_truth.json draw.*, line.*; zyx2view_g.class
 # reset_dserset and set_ccuts_from_levels, zyx2style.class).
 
-# BEGIN one definition fits.helpers (the page's JavaScript is generated from this text by scripts/gen_twins.py; restricted form, see scripts/py2js.py)
-def _dash_r_contour_cuts(rule, zmin, zmax, table):
-    """[cuts, ticks] twoway contour draws at (zyx2view_g.class's
-    reset_dserset and set_ccuts_from_levels, WP-31 B4b) by *rule*
-    (:func:`_dash_contour_cut_rule`): ccuts() as given; levels(#)'s # - 1
-    equally spaced cuts over a finite z range, with zmin and zmax under
-    minmax; else the z axis's ticks -- a zlabel() list, its minmax, or the
-    count ticks (Stata's answers in *table*, :func:`_dash_count_ticks`) --
-    less the first and the last when they come from a rule, and [zmax]
-    when that leaves none.  The ticks are the colour key's."""
-    kind = rule["kind"]
-    if kind == "cuts":
-        return [rule["cuts"].copy(), rule["cuts"].copy()]
-    if kind == "levels" and math.isfinite(zmin) and math.isfinite(zmax):
-        d = _dash_r_div(zmax - zmin, rule["n"])
-        cuts = []
-        if rule["minmax"] is True:
-            cuts.append(zmin)
-        for i in range(1, rule["n"]):
-            cuts.append(zmin + i * d)
-        if rule["minmax"] is True:
-            cuts.append(zmax)
-        return [cuts, cuts.copy()]
-    isrule = True
-    ticks = []
-    if kind == "ticks":
-        ticks = rule["ticks"].copy()
-        isrule = rule["rule"] is True
-    elif kind == "minmax":
-        ticks = [zmin, zmax]
-    else:
-        n = 5
-        if kind == "count" or kind == "levels":
-            n = rule["n"]
-        t = _dash_count_ticks(zmin, zmax, n, table)
-        if t is not None:
-            for v in t:
-                ticks.append(v)
-    cuts = []
-    if isrule is True:
-        for i in range(1, len(ticks) - 1):
-            cuts.append(ticks[i])
-    else:
-        cuts = ticks.copy()
-    if len(cuts) == 0:
-        cuts.append(zmax)
-    return [cuts, ticks]
-
-
-def _dash_r_contour_fill_levels(cuts, ticks, zmin, zmax):
-    """The levels Bokeh fills between: [lo] + *cuts* + [hi], *lo* and *hi*
-    the colour key's ends -- twoway's z axis from the lower of zmin and the
-    first tick to the higher of zmax and the last (exported SVG: auto's key
-    runs 10 to 41) -- each strictly outside the cuts and the data, so the
-    outer bands hold every node."""
-    lo = zmin
-    hi = zmax
-    if len(ticks) > 0 and math.isfinite(ticks[0]):
-        lo = min(lo, ticks[0])
-    if len(ticks) > 0 and math.isfinite(ticks[len(ticks) - 1]):
-        hi = max(hi, ticks[len(ticks) - 1])
-    first = cuts[0]
-    last = cuts[len(cuts) - 1]
-    span = max(max(abs(hi - lo), abs(last - first)), 1.0)
-    eps = 1e-9 * span
-    if lo >= min(first, zmin):
-        lo = min(first, zmin) - eps
-    if hi <= max(last, zmax):
-        hi = max(last, zmax) + eps
-    out = [lo]
-    for c in cuts:
-        out.append(c)
-    out.append(hi)
-    return out
-
-
-def _dash_r_mband_default_bands(n):
-    """Stata's default number of median bands for mband and mspline,
-    round(min(10 log10 N, sqrt N)) raised to at least min(N, 2)
-    (_gs_default_bands.ado), 1 for no observation.  Stata's round() is half
-    away from zero: floor(v + .5) for the positive values here."""
-    if n < 1:
-        return 1
-    return max(min(n, 2),
-               math.floor(min(math.sqrt(n), 10 * math.log10(n)) + 0.5))
-
-
-def _dash_r_lpoly_grid_n(n_all, user):
-    """The grid count twoway lpoly and lpolyci draw at, from the dataset's
-    _N (*n_all*) and n() (*user*, None when absent): _N when the dataset
-    has fewer than 50 rows, overriding n() (twoway_lpoly_parse.class:56);
-    else n() -- 50 when absent or at most 1 -- capped at _N
-    (lpoly.ado:283-290)."""
-    if n_all < 50:
-        return max(1, n_all)
-    if user is None or user <= 1:
-        n = 50
-    else:
-        n = math.trunc(user)
-    return max(1, min(n, n_all))
-# END one definition fits.helpers
-
-
 def _dash_contour_zticks(zopts, zmin, zmax, table=None):
     """``(ticks, is_rule)``: the z axis's major ticks twoway cuts at when
     neither ccuts() nor levels() is given.
@@ -35119,8 +34784,8 @@ def _dash_contour_cuts(options, zmin, zmax, zopts=None, table=None):
         # levels() over no finite z falls through to the z axis's ticks;
         # the page asks only over a finite range.
         rule = _dash_contour_cut_rule({}, zopts)
-    r = _dash_r_contour_cuts(rule, zmin, zmax, table)
-    return r[0], r[1]
+    r = _dash_js_stata(table, "dash_contour_cuts", rule, zmin, zmax)
+    return r["cuts"], r["ticks"]
 
 
 def _dash_contour_cut_rule(options, zopts=None):
@@ -35544,7 +35209,8 @@ def _dash_contour_fill_levels(cuts, ticks, zmin, zmax):
     (exported SVG: auto's key runs 10 to 41), each strictly outside the
     cuts and the data so the outer bands hold every node."""
     return [float(v) for v in
-            _dash_r_contour_fill_levels(list(cuts), list(ticks), zmin, zmax)]
+            _dash_js("dash_r_contour_fill_levels", list(cuts), list(ticks),
+                     zmin, zmax)]
 
 
 def _dash_is_horizontal_opts(options):
@@ -38787,7 +38453,6 @@ dash_apply_kpis(new_data, [], [], ROW_ID);  // superseded below
 // integer when it is within a RELATIVE 1e-15 of one, as Stata's _pctile
 // decides (measured; see _stata_percentile).  `sorted` must be ascending.
 function dash_pctl(sorted, p) { return dash_r_pctl(sorted, p); }
-// BEGIN generated counts.percentile (by scripts/gen_twins.py from the one definition in dash_render.py; edit that, not this text)
 function dash_r_pctl(xs, p) {
 let n, i, r, k;
 n = xs.length;
@@ -38808,7 +38473,6 @@ return (xs[r - 1] + xs[r]) / 2;
 k = Math.ceil(i);
 return xs[(n < (1 > k ? 1 : k) ? n : (1 > k ? 1 : k)) - 1];
 }
-// END generated counts.percentile
 // Stata's WEIGHTED percentile ([R] summarize): with W_j the running sum of
 // the weights of the sorted values and P = p/100 * W, the first j with
 // W_j >= P gives x_j, or the mean of x_j and x_(j+1) when W_j == P exactly.
@@ -39446,7 +39110,6 @@ function dash_fitci_se(Xg, fit, std) {
 // beta (_betainc; Lentz's continued fraction, _betacf) through lgamma
 // (Lanczos, g = 7, nine terms), inverted by bisection.  NaN for p outside
 // (0, 1) or df <= 0, where Python raises.
-// BEGIN generated fits.tdist (by scripts/gen_twins.py from the one definition in dash_render.py; edit that, not this text)
 const _DASH_R_LANCZOS = [0.9999999999998099, 676.5203681218851, -1259.1392167224028, 771.3234287776531, -176.6150291621406, 12.507343278686905, -0.13857109526572012, 9.984369578019572e-06, 1.5056327351493116e-07];
 function dash_r_lgamma(x) {
 let xx, a, t, i;
@@ -39559,7 +39222,6 @@ break;
 }
 return 0.5 * (lo + hi);
 }
-// END generated fits.tdist
 function dash_t_ppf(p, df) {
     if (!(p > 0 && p < 1) || !(df > 0)) return NaN;
     return dash_r_t_ppf(p, df);
@@ -41016,7 +40678,6 @@ function dash_contourline_legend(rec, cuts, cols, wids) {
   }
   rec.legend.items = pool.slice(0, k).reverse();
 }
-// BEGIN generated fits.helpers (by scripts/gen_twins.py from the one definition in dash_render.py; edit that, not this text)
 function dash_r_contour_cuts(rule, zmin, zmax, table) {
 let kind, d, cuts, i, isrule, ticks, n, t, v;
 kind = rule["kind"];
@@ -41116,7 +40777,6 @@ n = Math.trunc(user);
 }
 return (n_all < n ? n_all : n) > 1 ? (n_all < n ? n_all : n) : 1;
 }
-// END generated fits.helpers
 function dash_contour_cuts(rule, zmin, zmax) {
     // _dash_contour_cuts: dash_r_contour_cuts, as {cuts, ticks}.
     const r = dash_r_contour_cuts(rule, zmin, zmax, null);
@@ -44563,17 +44223,6 @@ _DASH_FMT_DEFAULT_PICTURE = {
     "w": "CCYY!www", "m": "CCYY!mnn", "q": "CCYY!qq", "h": "CCYY!hh",
     "y": "CCYY",
 }
-
-
-def _dash_r_div(a, b):
-    """IEEE division for the one-definition rules: a / b, a zero divisor
-    giving an infinity or a NaN as JavaScript's `/' does."""
-    try:
-        return a / b
-    except ZeroDivisionError:
-        if a != a or a == 0:
-            return math.nan
-        return math.copysign(math.inf, a) * math.copysign(1.0, b)
 
 
 def _dash_stata_value_of(column_value, date_kind):
@@ -50264,14 +49913,6 @@ def _dash_ts_kind(kind):
         or (kind.startswith("su:") and kind[3:] in _DASH_TS_UNITS))
 
 
-def _dash_count_ticks(lo, hi, n, table):
-    """twoway's ticks for ``#n`` over *lo* to *hi* on a number axis: the
-    page's ``dash_count_ticks`` (the natscale model), with Stata's own
-    answer for a range *table* holds or Stata gives as the page is built
-    (:func:`_dash_js_stata`)."""
-    return _dash_js_stata(table, "dash_count_ticks", lo, hi, n, None)
-
-
 def _dash_axis_count_ticks(lo, hi, n, kind=None, table=None):
     """twoway's ticks for ``#n`` on an axis whose layers draw *lo* to *hi*,
     as positions on the Bokeh axis, or None for none: the page's
@@ -50424,7 +50065,7 @@ def _dash_stata_pick(table, lo, hi, n, unit):
         return None
     rows = [[r0, r1, ru, list(ticks)] for r0, r1, rn, ru, ticks in table
             if rn == n]
-    return _dash_r_stata_pick(rows, lo, hi, unit)
+    return _dash_js("dash_stata_pick", rows, lo, hi, unit)
 
 
 def _dash_stata_tick_table(build_options):
@@ -52709,7 +52350,6 @@ function dash_minor_rule(m, extra) {
     return dash_r_minor_rule(Array.from(m || []).filter(ok),
                              Array.from(extra || []).filter(ok));
 }
-// BEGIN generated counts.minor (by scripts/gen_twins.py from the one definition in dash_render.py; edit that, not this text)
 function dash_r_even_gap(vs) {
 let gap, i;
 if (vs.length < 2) {
@@ -52830,7 +52470,6 @@ return r[3].slice();
 }
 return null;
 }
-// END generated counts.minor
 function dash_minor_between(rule, n, lo, hi, lab, kind) {
     if (!rule || !(n >= 1)) return [];
     const rmin = rule[0], rmax = rule[1], gap = rule[2];
@@ -53815,7 +53454,6 @@ function dash_key_range(lo, hi, inset, log) {
   return dash_r_key_range(lo, hi, Number(two ? inset[0] : inset),
                           Number(two ? inset[1] : inset), two, !!log);
 }
-// BEGIN generated counts.key (by scripts/gen_twins.py from the one definition in dash_render.py; edit that, not this text)
 function dash_r_key_centres(lo, hi, edges, geo) {
 let out, last, i, a, b;
 out = [];
@@ -54053,7 +53691,6 @@ return dash_r_unique_sorted(out);
 }
 return out;
 }
-// END generated counts.key
 function dash_key_bin_centres(lo, hi, cuts, ticks, log) {
   // _dash_key_bin_centres: dash_r_key_bin_centres.
   const cs = Array.from(cuts || []).map(Number);
@@ -54512,7 +54149,6 @@ function dash_cvar_bin_rows(inputs, key, order, cols) {
   for (const rid of rows.keys()) if (!seen.has(rid)) ids.push(rid);
   return [ids, rows];
 }
-// BEGIN generated counts.cuts (by scripts/gen_twins.py from the one definition in dash_render.py; edit that, not this text)
 function dash_r_cvar_cuts(lo, hi, given, nlevels, minmax, discrete) {
 let eff, cnt, i, step, c, seen, e, out, j, t;
 eff = [];
@@ -54610,7 +54246,6 @@ b += 1;
 }
 return b;
 }
-// END generated counts.cuts
 function dash_cvar_relevel_bins(pl, kv) {
   // _dash_cvar_relevel_bins: colorlevels()/colorcuts() binned again over
   // the rows the layer holds (_dash_colorvar_cuts and _dash_colorvar_bins),
@@ -55107,124 +54742,6 @@ def _dash_minor_dated(kind):
             and not kind.startswith("su:"))
 
 
-# BEGIN one definition counts.minor (the page's JavaScript is generated from this text by scripts/gen_twins.py; restricted form, see scripts/py2js.py)
-def _dash_r_even_gap(vs):
-    """[first, last, gap] of the ascending values *vs* when they are evenly
-    spaced (each step within 1e-6 of the first), else None: the major
-    ticks a minor rule can count between."""
-    if len(vs) < 2:
-        return None
-    gap = vs[1] - vs[0]
-    if not (math.isfinite(gap) and gap > 0):
-        return None
-    for i in range(1, len(vs)):
-        if abs(vs[i] - vs[i - 1] - gap) > 1e-6 * gap:
-            return None
-    return [vs[0], vs[len(vs) - 1], gap]
-
-
-def _dash_r_minor_between(rmin, rmax, gap, n, lo, hi, labelled, log):
-    """The minor ticks *n* to a major step of *gap* (majors from *rmin* to
-    *rmax*), from the last one at or below *lo* to the last at or below
-    *hi* (with 0.48 of a step's slack at the top): at most
-    ``_MAX_AXIS_TICKS`` of them, none at or below zero on a log axis, and,
-    when the minors are *labelled*, none on a major tick."""
-    d = _dash_r_div(gap, n)
-    if not (math.isfinite(d) and d > 0):
-        return []
-    a = rmin - d * math.floor(_dash_r_div(rmin - lo, d))
-    b = rmax + d * math.floor(_dash_r_div(hi - rmax, d))
-    span = _dash_r_div(b + 0.48 * d - a, d)
-    if not math.isfinite(span) or span < 0 or span > _MAX_AXIS_TICKS:
-        return []
-    tol = _dash_r_div(hi - lo, 10000.0)
-    nmaj = math.floor(_dash_r_div(rmax - rmin, gap) + 0.5)
-    out = []
-    for i in range(math.floor(span) + 1):
-        x = a + i * d
-        if abs(x) < d * 1e-6:
-            x = 0.0
-        if log is True and x <= 0:
-            continue
-        if labelled is True:
-            k = math.floor(_dash_r_div(x - rmin, gap) + 0.5)
-            if k >= 0 and k <= nmaj and abs(x - (rmin + k * gap)) < tol:
-                continue
-        out.append(x)
-    return out
-
-def _dash_r_sorted(values):
-    """*values* in ascending order, equal values in the order given (an
-    insertion sort: the lists here are a key's cuts and an axis's ticks, a
-    few dozen at most)."""
-    out = []
-    for v in values:
-        out.append(v)
-        j = len(out) - 1
-        while j > 0 and out[j - 1] > out[j]:
-            t = out[j]
-            out[j] = out[j - 1]
-            out[j - 1] = t
-            j -= 1
-    return out
-
-
-def _dash_r_unique_sorted(values):
-    """*values* once each (the first of equal ones) in ascending order: the
-    Python's sorted(set(...)) and the script's sort of a Set."""
-    out = []
-    for v in values:
-        seen = False
-        for e in out:
-            if e == v:
-                seen = True
-        if seen is False:
-            out.append(v)
-    return _dash_r_sorted(out)
-
-
-def _dash_r_minor_rule(majors, extra):
-    """[min, max, step] of the major ticks *majors* when they are evenly
-    spaced, the rule twoway's ``##N`` steps from (tickset_g.class
-    suggest_between_ticks), else None (WP-31 D1); when they are uneven only
-    because of values a label option added (*extra*, ``xlabel(#5 2500)``)
-    the rule is read without them.  Both lists hold finite numbers."""
-    vals = _dash_r_unique_sorted(majors)
-    rule = _dash_r_even_gap(vals)
-    if rule is None and len(extra) > 0:
-        kept = []
-        for v in vals:
-            added = False
-            for x in extra:
-                if x == v:
-                    added = True
-            if added is False:
-                kept.append(v)
-        rule = _dash_r_even_gap(kept)
-    return rule
-
-
-def _dash_r_stata_pick(rows, lo, hi, unit):
-    """The ticks Stata's own routine gave over *lo* to *hi* (either order)
-    in *unit* ("" for _natscale), from *rows* of [lo, hi, unit, ticks], or
-    None when no row holds that range: a range matches within 1e-9 of its
-    span, as both ends are the same doubles when the rows are the ones the
-    export summarized (WP-31 D15)."""
-    a = lo
-    b = hi
-    if b < a:
-        a = hi
-        b = lo
-    for r in rows:
-        if len(r) != 4 or r[2] != unit:
-            continue
-        tol = 1e-9 * max(1.0, abs(r[1] - r[0]))
-        if abs(a - r[0]) <= tol and abs(b - r[1]) <= tol:
-            return r[3].copy()
-    return None
-# END one definition counts.minor
-
-
 def _dash_minor_rule(majors, extra=()):
     """``(min, max, delta)`` of the major ticks *majors* when they are
     evenly spaced, the rule twoway's ``##N`` steps from
@@ -55241,8 +54758,9 @@ def _dash_minor_rule(majors, extra=()):
         return (isinstance(v, (int, float)) and not isinstance(v, bool)
                 and math.isfinite(float(v)))
 
-    rule = _dash_r_minor_rule([float(v) for v in (majors or ()) if _ok(v)],
-                              [float(v) for v in (extra or ()) if _ok(v)])
+    rule = _dash_js("dash_minor_rule",
+                    [float(v) for v in (majors or ()) if _ok(v)],
+                    [float(v) for v in (extra or ()) if _ok(v)])
     return None if rule is None else tuple(rule)
 
 
@@ -55268,8 +54786,8 @@ def _dash_minor_between(rule, n, lo, hi, labelled=False, kind=None):
         return []
     lo = float(lo) if lo is not None and math.isfinite(float(lo)) else rmin
     hi = float(hi) if hi is not None and math.isfinite(float(hi)) else rmax
-    return _dash_r_minor_between(rmin, rmax, gap, n, lo, hi, bool(labelled),
-                                 kind == "log")
+    return _dash_js("dash_minor_between", [rmin, rmax, gap], float(n), lo,
+                    hi, bool(labelled), "log" if kind == "log" else "")
 
 
 def _dash_axis_majors(ax):
@@ -65548,9 +65066,9 @@ def _dash_key_bins_layout(dom, eff, discrete, fmt, dp="period"):
             fin.append(float(v))
         except (TypeError, ValueError):
             continue
-    r = _dash_r_key_bins_layout(fin, [float(c) for c in eff or []],
-                                bool(discrete), fmt or "%8.0gc", dp)
-    return r[0], r[1], r[2], r[3], {p: t for p, t in zip(r[3], r[4])}
+    r = _dash_js("dash_key_bins_layout", fin, [float(c) for c in eff or []],
+                 bool(discrete), fmt or "%8.0gc", dp)
+    return r[0], r[1], r[2], r[3], {p: r[4][_dash_js_key(p)] for p in r[3]}
 
 
 #: The lines a continuous colorvar() line keeps for its levels after a
@@ -71161,10 +70679,10 @@ def _dash_key_range(lo, hi, inset=_DASH_KEY_AXIS_INSET, log=False):
         return (1.0, 10.0) if log else (0.0, 1.0)
     if not (math.isfinite(lo) and math.isfinite(hi)):
         return (1.0, 10.0) if log else (0.0, 1.0)
-    two = isinstance(inset, (list, tuple))
-    top, bottom = (float(inset[0]), float(inset[1])) if two else (inset, inset)
+    if isinstance(inset, (list, tuple)):
+        inset = [float(inset[0]), float(inset[1])]
     return tuple(float(v) for v in
-                 _dash_r_key_range(lo, hi, top, bottom, two, bool(log)))
+                 _dash_js("dash_key_range", lo, hi, inset, bool(log)))
 
 
 def _dash_key_ends(lo, hi, ticks):
@@ -71177,7 +70695,8 @@ def _dash_key_ends(lo, hi, ticks):
             vals.append(float(v))
         except (TypeError, ValueError):
             continue
-    return tuple(_dash_r_key_ends(vals))
+    # the page's dash_key_ends over the values that read as numbers
+    return tuple(_dash_js("dash_key_ends", None, None, vals))
 
 
 def _dash_key_cell_extent(cell, band_px):
@@ -71463,10 +70982,10 @@ def _dash_key_cell_data(centres, colours, vert, mid, bands=None, band=None):
     at its centre on the z axis and the band's middle *mid* across it, its
     colour ``c``, and its box (``l``, ``r``, ``b``, ``t``): the level's
     *bands* along the axis (a contour key's), the swatch band across."""
-    return _dash_r_key_cell_data(
-        [float(c) for c in centres], [str(c) for c in colours], bool(vert),
-        float(mid), [[float(a), float(b)] for a, b in (bands or [])],
-        0.0 if band is None else float(band), band is not None)
+    return _dash_js("dash_key_cell_data", [float(c) for c in centres],
+                    [str(c) for c in colours], bool(vert), float(mid),
+                    [[float(a), float(b)] for a, b in (bands or [])],
+                    None if band is None else float(band))
 
 
 def _dash_key_cell_reside(cell, side):
@@ -71510,245 +71029,6 @@ def _dash_cvar_keycell_update(kc, lo, hi, centres, colours, ticks, labels,
         return
 
 
-# BEGIN one definition counts.key (the page's JavaScript is generated from this text by scripts/gen_twins.py; restricted form, see scripts/py2js.py)
-def _dash_r_key_centres(lo, hi, edges, geo):
-    """The centre of each level between the ascending *edges* of a key
-    whose values run *lo* to *hi*: the middle of its ends, their geometric
-    mean when *geo* (a log axis).  NaN -- no swatch -- for a level the
-    values do not reach (above *hi* or below *lo*, a value on a cut the
-    level below's) and, over one value, for a level of zero width (WP-42
-    CV-12)."""
-    out = []
-    last = len(edges) - 2
-    for i in range(len(edges) - 1):
-        a = edges[i]
-        b = edges[i + 1]
-        if (i > 0 and a >= hi) or (i < last and b < lo) or (hi == lo and a == b):
-            out.append(math.nan)
-        elif geo is True:
-            out.append(math.sqrt(a * b))
-        else:
-            out.append(_dash_r_div(a + b, 2))
-    return out
-
-def _dash_r_key_ends(values):
-    """[lowest, highest] of the finite *values* -- a key's level ends and
-    its ticks (twoway runs K_cont's axis from its 0 tick to the maximum,
-    15,906; WP-42 CV-3) -- or [None, None] when none is finite."""
-    found = False
-    lo = math.inf
-    hi = -math.inf
-    for v in values:
-        if math.isfinite(v):
-            found = True
-            if v < lo:
-                lo = v
-            if v > hi:
-                hi = v
-    if found is False:
-        return [None, None]
-    return [lo, hi]
-
-
-def _dash_r_key_range(lo, hi, top, bottom, shares, log):
-    """The z range of a key cell whose axis runs from the finite *lo* to
-    *hi*: wider by twoway's inset at each end -- *top* of the whole at each
-    end, or with *shares* the frame's *top* and *bottom* shares apart
-    (clegend()'s bmargin(), subtitle(), note() and caption(), WP-42 CV-15)
-    -- a single value widened by a half each way.  Under zscale(log)
-    (*log*) the inset is taken in log space, of positive ends only (else
-    [1, 10])."""
-    if log is True:
-        if not (lo > 0 and hi > 0):
-            return [1, 10]
-        r = _dash_r_key_range(math.log10(lo), math.log10(hi), top, bottom,
-                              shares, False)
-        return [math.pow(10, r[0]), math.pow(10, r[1])]
-    a = lo
-    b = hi
-    if b < a:
-        a = hi
-        b = lo
-    if b == a:
-        a -= 0.5
-        b += 0.5
-    if shares is True:
-        span = _dash_r_div(b - a, max(1e-9, 1 - top - bottom))
-        return [a - bottom * span, b + top * span]
-    pad = _dash_r_div((b - a) * top, 1 - 2 * top)
-    return [a - pad, b + pad]
-
-
-def _dash_r_key_bin_centres(lo, hi, cuts, zlo, zhi, log):
-    """The centres of a binned or stepped key's levels (WP-42 CV-3): the
-    bins between the key's axis ends *zlo* .. *zhi* (the lowest and highest
-    of the levels' ends, the ticks and the cuts) and the *cuts*, n cuts
-    n + 1 levels; a level the values *lo* .. *hi* do not reach is NaN; on
-    a log axis (*log*) whose edges are all positive each centre is its
-    ends' geometric mean."""
-    cs = _dash_r_sorted(cuts)
-    edges = [zlo]
-    for c in cs:
-        edges.append(c)
-    edges.append(zhi)
-    geo = log is True
-    for e in edges:
-        if not (e > 0):
-            geo = False
-    return _dash_r_key_centres(lo, hi, edges, geo)
-
-
-def _dash_r_key_cell_data(centres, colours, vert, mid, bands, band, has_band):
-    """A key cell's swatch columns (WP-42 CV-3): each level's point (x, y)
-    at its centre on the z axis and the band's middle *mid* across it, its
-    colour ``c``, and its box (``l``, ``r``, ``b``, ``t``): the level's
-    *bands* along the axis (a contour key's), the swatch band across
-    (*band* when *has_band*, else twice *mid*).  A level the values do not
-    reach (a NaN centre) draws no swatch."""
-    n = min(len(centres), len(colours))
-    cs = []
-    for i in range(n):
-        cs.append(centres[i])
-    bd = []
-    for i in range(min(n, len(bands))):
-        bd.append(bands[i])
-    keep = []
-    for i in range(n):
-        if not math.isnan(cs[i]):
-            keep.append(i)
-    cols = []
-    for i in range(n):
-        cols.append(colours[i])
-    if len(keep) < n:
-        kc = []
-        kb = []
-        ks = []
-        for i in keep:
-            kc.append(colours[i])
-            ks.append(cs[i])
-            if len(bd) == n:
-                kb.append(bd[i])
-        cols = kc
-        bd = kb
-        cs = ks
-        n = len(cs)
-    w = 2 * mid
-    if has_band is True:
-        w = band
-    if len(bd) != n:
-        bd = []
-        for c in cs:
-            bd.append([c, c])
-    m = []
-    zero = []
-    full = []
-    lo = []
-    hi = []
-    for i in range(n):
-        m.append(mid)
-        zero.append(0.0)
-        full.append(w)
-        lo.append(bd[i][0])
-        hi.append(bd[i][1])
-    return {"x": m if vert is True else cs, "y": cs if vert is True else m,
-            "c": cols, "l": zero if vert is True else lo,
-            "r": full if vert is True else hi,
-            "b": lo if vert is True else zero,
-            "t": hi if vert is True else full}
-
-
-def _dash_r_key_ticks(units, positions, labels, fmt, dp):
-    """A key's ticks (WP-30 P1.23b) as [positions, texts]: each finite
-    position once (the first of equal ones), in ascending order, its text
-    the label given for it (*labels*, None for none) or else its unit's
-    value written in *fmt* with the decimal mark *dp*."""
-    pos = []
-    txt = []
-    for i in range(len(units)):
-        p = positions[i]
-        if not math.isfinite(p):
-            continue
-        seen = False
-        for q in pos:
-            if q == p:
-                seen = True
-        if seen is True:
-            continue
-        pos.append(p)
-        t = labels[i]
-        if t is None:
-            t = _dash_fmt_text(units[i], fmt, None, dp, None)
-        txt.append(t)
-    for i in range(1, len(pos)):
-        j = i
-        while j > 0 and pos[j - 1] > pos[j]:
-            a = pos[j]
-            pos[j] = pos[j - 1]
-            pos[j - 1] = a
-            b = txt[j]
-            txt[j] = txt[j - 1]
-            txt[j - 1] = b
-            j -= 1
-    return [pos, txt]
-
-
-def _dash_r_key_bins_layout(dom, eff, discrete, fmt, dp):
-    """A binned key (WP-42 CV-3) as [lo, hi, centres, positions, texts]
-    over the domain *dom* (Stata units) cut at *eff*: the axis from the
-    domain's finite minimum to its maximum, ticked and labelled at the cuts
-    in *fmt*; under colordiscrete (*discrete*) each cut a level at its
-    value (K8), else the levels between the cuts (K3, K4).  No level and no
-    tick without a finite value or a cut."""
-    ends = _dash_r_key_ends(dom)
-    cuts = _dash_r_sorted(eff)
-    if ends[0] is None or len(cuts) == 0:
-        return [ends[0], ends[1], [], [], []]
-    cs = cuts.copy()
-    if discrete is not True:
-        vals = [ends[0], ends[1]]
-        for c in cuts:
-            vals.append(c)
-        z = _dash_r_key_ends(vals)
-        cs = _dash_r_key_bin_centres(ends[0], ends[1], cuts, z[0], z[1], False)
-    nolabels = [None] * len(cuts)
-    t = _dash_r_key_ticks(cuts, cuts, nolabels, fmt, dp)
-    return [ends[0], ends[1], cs, t[0], t[1]]
-
-
-def _dash_r_cvar_ticks(lo, hi, mode, n, extra, minmax):
-    """The colour key's ticks over *lo* .. *hi* (the variable's Stata
-    units) by its tick spec: zlabel(minmax)'s ends (*mode* "minmax");
-    zlabel(#N)'s count ticks with its listed values (*mode* "count", *n*,
-    *extra*); else count ticks #5 (the minimum alone when they give none)
-    with the minimum and maximum under colorvarminmax (*minmax*).  The
-    count ticks are Stata's own where Python asks it as it builds the page,
-    the model on the page (:func:`_dash_count_ticks`)."""
-    if mode == "minmax":
-        return [lo, hi]
-    if mode == "count":
-        vals = []
-        t = _dash_count_ticks(lo, hi, n, None)
-        if t is not None:
-            for v in t:
-                vals.append(v)
-        for v in extra:
-            vals.append(v)
-        return _dash_r_unique_sorted(vals)
-    out = []
-    t = _dash_count_ticks(lo, hi, 5, None)
-    if t is not None:
-        for v in t:
-            out.append(v)
-    if len(out) == 0:
-        out.append(lo)
-    if minmax is True:
-        out.append(lo)
-        out.append(hi)
-        return _dash_r_unique_sorted(out)
-    return out
-# END one definition counts.key
-
-
 def _dash_key_bin_centres(lo, hi, cuts, ticks=(), log=False):
     """The centres of a binned or stepped key's levels (WP-42 CV-3): the
     bins between the key's axis ends (``_dash_key_ends`` over *lo*, *hi*
@@ -71767,12 +71047,8 @@ def _dash_key_bin_centres(lo, hi, cuts, ticks=(), log=False):
             tk.append(float(v))
         except (TypeError, ValueError):
             continue
-    zlo, zhi = _dash_key_ends(lo, hi, tk + list(cuts or []))
-    if zlo is None:
-        return []
-    return _dash_r_key_bin_centres(float(lo), float(hi),
-                                   [float(c) for c in cuts or []], zlo, zhi,
-                                   bool(log))
+    return _dash_js("dash_key_bin_centres", lo, hi,
+                    [float(c) for c in cuts or []], tk, bool(log))
 
 
 def _dash_by_keys(figs, opts, scheme):
@@ -87135,7 +86411,6 @@ class ServerAppBuilder:
                       # ... natscale's overflow, and the date units whose
                       # #N ticks _tsnatscale gives (BUGS.md, S3).
                       "_DASH_NATSCALE_INT_LIMIT", "_DASH_TS_UNITS",
-                      "_DASH_R_LANCZOS",
                       "_DASH_TS_PARAMS", "_DASH_TS_PER", "_DASH_TS_SUB",
                       "_DASH_TS_GRIDS", "_DASH_TS_YEARS", "_DASH_TS_LIMITS",
                       # WP-30 P1.3b: the date model's JavaScript port.
@@ -87469,21 +86744,6 @@ class ServerAppBuilder:
                          # The Stata display-format writer (WP-28 S04).
                          "_dash_fmt_parse", "_dash_fmt_kind",
                          "_dash_fmt_refusal",
-                         "_dash_r_div",
-                         "_dash_r_sorted", "_dash_r_unique_sorted",
-                         "_dash_r_minor_rule", "_dash_r_stata_pick",
-                         "_dash_r_key_ends", "_dash_r_key_range",
-                         "_dash_r_key_bin_centres", "_dash_r_key_cell_data",
-                         "_dash_r_key_ticks", "_dash_r_key_bins_layout",
-                         "_dash_r_cvar_ticks", "_dash_r_contour_cuts",
-                         "_dash_r_contour_fill_levels",
-                         "_dash_r_mband_default_bands", "_dash_r_lpoly_grid_n",
-                         "_dash_count_ticks",
-                         "_dash_r_lgamma", "_dash_r_betacf", "_dash_r_betainc",
-                         "_dash_r_t_cdf", "_dash_r_t_ppf",
-                         "_dash_r_pctl", "_dash_r_cvar_cuts", "_dash_r_cvar_bin",
-                         "_dash_r_even_gap", "_dash_r_minor_between",
-                         "_dash_r_key_centres",
                          "_dash_stata_value_of",
                          "_dash_fmt", "_dash_fmt_writes_number",
                          "_dash_fmt_text", "_dash_fmt_dump_writes",

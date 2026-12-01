@@ -88,34 +88,6 @@ FUNCTIONS = {
  '_dash_empty_frame': 'test/test_layer_reports.py::TestAnEmptyDatasetKeepsItsVariables::test_the_saved_frame_has_the_variables_as_columns',
  '_dash_finite_numeric': 'test/test_shared_function_tests.py::TestNumbersAsANoteWritesThem::test_finite_numeric_reads_text_and_infinities_as_missing',
  '_dash_fmt': 'test/test_display_format_writer.py::TestPythonWriter::test_every_numeric_display_matches_stata_exactly',
- '_dash_r_cvar_bin': 'test/test_twins_generated.py::TestTheCountingRules::test_a_value_s_bin',
- '_dash_r_cvar_cuts': 'test/test_twins_generated.py::TestTheCountingRules::test_colorlevels_cuts_the_range_evenly',
- '_dash_r_key_centres': 'test/test_twins_generated.py::TestTheMinorTicksAndTheKey::test_a_level_s_centre',
- '_dash_r_lgamma': 'test/test_twins_generated.py::TestTheTDistribution::test_lgamma_is_the_library_s_to_twelve_digits',
- '_dash_r_minor_between': 'test/test_twins_generated.py::TestTheMinorTicksAndTheKey::test_minor_ticks_between_majors',
- '_dash_r_pctl': 'test/test_twins_generated.py::TestTheCountingRules::test_the_percentile_is_stata_s',
- '_dash_r_t_cdf': 'test/test_twins_generated.py::TestTheTDistribution::test_the_cdf_s_closed_forms',
- '_dash_r_t_ppf': 'test/test_twins_generated.py::TestTheTDistribution::test_the_quantile_s_closed_forms',
- '_dash_r_betacf': 'test/test_twins_generated.py::TestTheTDistribution::test_the_incomplete_beta_s_identities',
- '_dash_r_betainc': 'test/test_twins_generated.py::TestTheTDistribution::test_the_incomplete_beta_s_identities',
- '_dash_r_sorted': 'test/test_twins_generated.py::TestTheSmallHelpers::test_sorting_and_unique_values',
- '_dash_r_unique_sorted': 'test/test_twins_generated.py::TestTheSmallHelpers::test_sorting_and_unique_values',
- '_dash_r_minor_rule': 'test/test_twins_generated.py::TestTheSmallHelpers::test_the_minor_rule',
- '_dash_r_stata_pick': 'test/test_twins_generated.py::TestTheSmallHelpers::test_stata_s_own_ticks_by_range',
- '_dash_r_key_ends': 'test/test_twins_generated.py::TestTheSmallHelpers::test_the_key_s_ends_and_range',
- '_dash_r_key_range': 'test/test_twins_generated.py::TestTheSmallHelpers::test_the_key_s_ends_and_range',
- '_dash_r_key_bin_centres': 'test/test_twins_generated.py::TestTheSmallHelpers::test_a_key_s_centres_and_swatches',
- '_dash_r_key_cell_data': 'test/test_twins_generated.py::TestTheSmallHelpers::test_a_key_s_centres_and_swatches',
- '_dash_r_key_ticks': 'test/test_twins_generated.py::TestTheSmallHelpers::test_a_key_s_ticks_and_bins',
- '_dash_r_key_bins_layout': 'test/test_twins_generated.py::TestTheSmallHelpers::test_a_key_s_ticks_and_bins',
- '_dash_r_cvar_ticks': 'test/test_twins_generated.py::TestTheSmallHelpers::test_the_colour_key_s_ticks',
- '_dash_r_contour_cuts': 'test/test_twins_generated.py::TestTheSmallHelpers::test_contour_cuts_and_levels',
- '_dash_r_contour_fill_levels': 'test/test_twins_generated.py::TestTheSmallHelpers::test_contour_cuts_and_levels',
- '_dash_r_mband_default_bands': 'test/test_twins_generated.py::TestTheSmallHelpers::test_the_fits_grids',
- '_dash_r_lpoly_grid_n': 'test/test_twins_generated.py::TestTheSmallHelpers::test_the_fits_grids',
- '_dash_count_ticks': 'test/test_twins_generated.py::TestTheSmallHelpers::test_count_ticks_are_the_model_outside_stata',
- '_dash_r_div': 'test/test_twins_generated.py::TestTheSharedHelpers::test_div_is_ieee_division',
- '_dash_r_even_gap': 'test/test_twins_generated.py::TestTheMinorTicksAndTheKey::test_evenly_spaced_majors_give_their_gap',
  '_dash_fmt_kind': 'test/test_display_format_writer.py::TestParser::test_kinds',
  '_dash_fmt_parse': 'test/test_display_format_writer.py::TestParser::test_kinds',
  '_dash_fmt_refusal': 'test/test_display_format_writer.py::TestParser::test_refusal_messages',
@@ -778,7 +750,6 @@ FUNCTIONS = {
  'GlyphMapper._apply_colorvar.<locals>._swatch': 'test/test_colorvar_options.py::TestKeys::test_range',
  '_dash_colorvar_bins': 'test/test_colorvar_forms.py::TestTheBinHelperOverADomain::test_a_value_outside_the_domain_is_none',
  '_dash_colorvar_bins.<locals>._interval_labels': 'test/test_display_format_sites.py::TestColorvarLabels::test_number_labels_use_the_variables_format',
- '_dash_colorvar_bins.<locals>._assign': 'test/test_colorvar_forms.py::TestTheBinHelper::test_a_value_on_a_cut_is_in_the_bin_below',
  '_dash_colorvar_cuts': 'test/test_colorvar_forms.py::TestTheCutHelper::test_the_helper_drops_cuts_below_the_minimum',
  '_dash_colorvar_step_index': 'test/test_colorvar_line_levels.py::test_a_continuous_colorvar_is_split_at_twoways_levels',
  '_dash_colorvar_domain': 'test/test_colorvar_forms.py::TestTheColourDomain::test_rows_with_a_missing_y_are_kept',
@@ -1937,12 +1908,6 @@ DEAD = {}
 #: runs) -- and pointed their tests at the production functions.  Each kept
 #: one has its test in FUNCTIONS too.
 TEST_ONLY = {
-    "_dash_r_cvar_ticks": (
-        "ARCH-4 option B keeps it under WP-26's seam rule: the one "
-        "definition scripts/gen_twins.py "
-        "writes into the page's dash_r_cvar_ticks (counts.key); the served "
-        "colour keys run the page's since, so no Python calls it; it goes "
-        "when the generated blocks become plain JavaScript (E4)."),
     "_rarea_closing_edges": (
         "S3 batch 6 keeps it under WP-26's seam rule: the pure Python twin of "
         "_DASH_CLOSING_EDGE_JS's unmoved edges, which the page computes in "

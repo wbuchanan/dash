@@ -11,7 +11,7 @@ import test_help_claims_4 as _src
 from split_helpers import helpers_of
 from test_help_claims_4 import (  # noqa: F401
     Div, TEST_TOKEN, _AGG_CASES, _AGG_FILTERS, _AGG_MOVE, _BIG_FILTERS,
-    _BIG_MOVES, _DATE_STATS, _HERE, _Identity, _MOVES, _SEQ,
+    _BIG_MOVES, _DATE_STATS, _HERE, _MOVES, _SEQ,
     _agg_renderers, _agg_spec, _agrees, _as_page_date, _auto, _big_df,
     _big_spec, _big_want, _cards, _date_df, _date_spec, _free_port,
     _kname, _kpi_spec, _load_app, _modes_spec, _pair_spec, _saved,
@@ -25,12 +25,16 @@ pytestmark = pytest.mark.batch
 
 class TestStataPercentileRule(helpers_of(_src.TestStataPercentileRule)):
     def test_the_served_app_carries_the_same_rule(self, tmp_path, truth):
-        """The app copies _stata_percentile by source; run its copy."""
+        """The app copies _stata_percentile by source; run its copy, which
+        hands the values to the page's rule in the app's engine (ARCH-4
+        option B), on real arrays where n is small."""
         spec = _kpi_spec("price", "none", ["p97.5"])
         ns = _served_app(tmp_path, spec, _auto(truth))
         fn = ns["_stata_percentile"]
-        bad = [(n, p, w) for n, p, w in truth["rule_cases"]
-               if fn(_Identity(n), float(p)) != float(w)]
+        small = [c for c in truth["rule_cases"] if c[0] <= 2000][:300]
+        assert len(small) >= 100
+        bad = [(n, p, w) for n, p, w in small
+               if fn(np.arange(1.0, n + 1.0), float(p)) != float(w)]
         assert not bad, bad[:8]
 
 

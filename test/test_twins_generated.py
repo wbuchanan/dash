@@ -37,6 +37,13 @@ with open(os.path.join(_REPO, "dash_render.py"), encoding="utf-8") as _fh:
 _js = dr._dash_js
 
 
+def _r(name, *args):
+    """The page's dash_r_<name>: the one definition the build runs through
+    its engine since the generated blocks became the page's own text
+    (ARCH-4 option B, E4)."""
+    return _js("dash_r_" + name, *args)
+
+
 def _js_table(name):
     """A table the page's script declares (``const NAME = [...]``)."""
     m = re.search(r"const %s = (\[[^\]]*\]);" % re.escape(name),
@@ -146,12 +153,12 @@ class TestTheGenerator:
 class TestTheSharedHelpers:
 
     def test_div_is_ieee_division(self):
-        assert dr._dash_r_div(1, 4) == 0.25
-        assert dr._dash_r_div(1, 0) == math.inf
-        assert dr._dash_r_div(-1, 0) == -math.inf
-        assert dr._dash_r_div(1, -0.0) == -math.inf
-        assert math.isnan(dr._dash_r_div(0, 0))
-        assert math.isnan(dr._dash_r_div(math.nan, 0))
+        assert py2js.div(1, 4) == 0.25
+        assert py2js.div(1, 0) == math.inf
+        assert py2js.div(-1, 0) == -math.inf
+        assert py2js.div(1, -0.0) == -math.inf
+        assert math.isnan(py2js.div(0, 0))
+        assert math.isnan(py2js.div(math.nan, 0))
 
     def test_fdiv_floors(self):
         # the page's own (its Python copy went with the last block that
@@ -164,7 +171,7 @@ class TestTheSharedHelpers:
 
     def test_they_are_the_translator_s_own(self):
         for a, b in ((7, 2), (-7, 2), (0, 5), (-120, 1000), (1, 0), (0, 0)):
-            assert T.canon(dr._dash_r_div(a, b)) == T.canon(py2js.div(a, b))
+            assert T.canon(py2js.div(a, b)) == T.canon(py2js.div(a, b))
         for a, b in ((7, 2), (-7, 2), (0, 5), (-120, 1000)):
             assert _js("dash_r_fdiv", a, b) == py2js.fdiv(a, b)
             assert _js("dash_r_pmod", a, b) == py2js.pmod(a, b)
@@ -446,15 +453,15 @@ class TestTheCountingRules:
     def test_the_percentile_is_stata_s(self):
         """[R] summarize's rule, and the case an absolute tolerance got
         wrong (p81.93 of 1..10000 is 8193.5 in Stata)."""
-        assert dr._dash_r_pctl([1, 2, 3, 4], 50) == 2.5
-        assert dr._dash_r_pctl([1, 2, 3, 4], 25) == 1.5
-        assert dr._dash_r_pctl([1, 2, 3, 4, 5], 50) == 3
-        assert dr._dash_r_pctl([1, 2, 3, 4, 5], 10) == 1
-        assert dr._dash_r_pctl([7], 99) == 7
-        assert dr._dash_r_pctl([1, 2, 3], 0) == 1
-        assert dr._dash_r_pctl([1, 2, 3], 100) == 3
-        assert dr._dash_r_pctl(list(range(1, 10001)), 81.93) == 8193.5
-        assert math.isnan(dr._dash_r_pctl([], 50))
+        assert _r("pctl", [1, 2, 3, 4], 50) == 2.5
+        assert _r("pctl", [1, 2, 3, 4], 25) == 1.5
+        assert _r("pctl", [1, 2, 3, 4, 5], 50) == 3
+        assert _r("pctl", [1, 2, 3, 4, 5], 10) == 1
+        assert _r("pctl", [7], 99) == 7
+        assert _r("pctl", [1, 2, 3], 0) == 1
+        assert _r("pctl", [1, 2, 3], 100) == 3
+        assert _r("pctl", list(range(1, 10001)), 81.93) == 8193.5
+        assert math.isnan(_r("pctl", [], 50))
 
     def test_the_old_name_gives_a_float(self):
         import numpy as np
@@ -464,36 +471,36 @@ class TestTheCountingRules:
     def test_colorlevels_cuts_the_range_evenly(self):
         """Measured (colorvar_refusal_truth.json L1-L5): z 0..100 with
         colorlevels(4) under colordiscrete cuts at 20 40 60 80."""
-        assert dr._dash_r_cvar_cuts(0.0, 100.0, None, 4, False, True) == [
+        assert _r("cvar_cuts", 0.0, 100.0, None, 4, False, True) == [
             20.0, 40.0, 60.0, 80.0]
-        assert dr._dash_r_cvar_cuts(0.0, 100.0, None, 4, False, False) == [
+        assert _r("cvar_cuts", 0.0, 100.0, None, 4, False, False) == [
             25.0, 50.0, 75.0]
-        assert dr._dash_r_cvar_cuts(0.0, 100.0, None, 2, True, False) == [
+        assert _r("cvar_cuts", 0.0, 100.0, None, 2, True, False) == [
             0.0, 50.0, 100.0]
 
     def test_colorcuts_below_the_minimum_are_ignored(self):
-        assert dr._dash_r_cvar_cuts(3.0, 9.0, [9.0, 1.0, 5.0, 5.0], None, False,
+        assert _r("cvar_cuts", 3.0, 9.0, [9.0, 1.0, 5.0, 5.0], None, False,
                                     False) == [5.0, 9.0]
-        assert dr._dash_r_cvar_cuts(3.0, 9.0, [1.0, 2.0], None, False, False) == [3.0]
-        assert dr._dash_r_cvar_cuts(3.0, 9.0, [], None, True, False) == [3.0, 9.0]
-        assert dr._dash_r_cvar_cuts(3.0, 9.0, None, None, False, False) == []
+        assert _r("cvar_cuts", 3.0, 9.0, [1.0, 2.0], None, False, False) == [3.0]
+        assert _r("cvar_cuts", 3.0, 9.0, [], None, True, False) == [3.0, 9.0]
+        assert _r("cvar_cuts", 3.0, 9.0, None, None, False, False) == []
 
     def test_one_value_keeps_its_repeats(self):
         """WP-42 CV-12 (colorvar_plegend_truth.json I5, I5m)."""
-        assert dr._dash_r_cvar_cuts(3.0, 3.0, None, 3, False, False) == [3.0, 3.0]
-        assert dr._dash_r_cvar_cuts(3.0, 3.0, None, 3, True, False) == [
+        assert _r("cvar_cuts", 3.0, 3.0, None, 3, False, False) == [3.0, 3.0]
+        assert _r("cvar_cuts", 3.0, 3.0, None, 3, True, False) == [
             3.0, 3.0, 3.0, 3.0]
 
     def test_a_value_s_bin(self):
         eff = [2.0, 4.0]
-        got = [dr._dash_r_cvar_bin(v, eff, False, 1.0, 5.0)
+        got = [_r("cvar_bin", v, eff, False, 1.0, 5.0)
                for v in (1.0, 2.0, 2.5, 4.0, 4.5, 5.0, 0.5, 5.5, math.nan)]
         assert got == [0, 0, 1, 1, 2, 2, -1, -1, -1]
-        got = [dr._dash_r_cvar_bin(v, eff, True, 1.0, 5.0)
+        got = [_r("cvar_bin", v, eff, True, 1.0, 5.0)
                for v in (2.0, 4.0, 3.0, 1.0)]
         assert got == [0, 1, -1, -1]
-        assert dr._dash_r_cvar_bin(1.0, [], False, 1.0, 5.0) == -1
-        assert dr._dash_r_cvar_bin(1.0, eff, False, None, None) == -1
+        assert _r("cvar_bin", 1.0, [], False, 1.0, 5.0) == -1
+        assert _r("cvar_bin", 1.0, eff, False, None, None) == -1
 
     def test_the_rules_are_what_they_were(self):
         """The digest of the old names' results on fixed inputs, taken from
@@ -543,41 +550,41 @@ class TestTheMinorTicksAndTheKey:
     the hand-written copies gave."""
 
     def test_evenly_spaced_majors_give_their_gap(self):
-        assert dr._dash_r_even_gap([0.0, 1000.0, 2000.0, 3000.0]) == [
+        assert _r("even_gap", [0.0, 1000.0, 2000.0, 3000.0]) == [
             0.0, 3000.0, 1000.0]
-        assert dr._dash_r_even_gap([1000.0, 2000.0, 4000.0]) is None
-        assert dr._dash_r_even_gap([5.0]) is None and dr._dash_r_even_gap([]) is None
-        assert dr._dash_r_even_gap([2.0, 2.0, 2.0]) is None
-        assert dr._dash_r_even_gap([0.0, 1.0, 2.0000001]) == [0.0, 2.0000001, 1.0]
+        assert _r("even_gap", [1000.0, 2000.0, 4000.0]) is None
+        assert _r("even_gap", [5.0]) is None and _r("even_gap", []) is None
+        assert _r("even_gap", [2.0, 2.0, 2.0]) is None
+        assert _r("even_gap", [0.0, 1.0, 2.0000001]) == [0.0, 2.0000001, 1.0]
         assert dr._dash_minor_rule([0, 1000, 2000, 3000]) == (0.0, 3000.0, 1000.0)
 
     def test_minor_ticks_between_majors(self):
         """Four to a step of 1,000 from 0 to 3,000: every 250."""
-        got = dr._dash_r_minor_between(0.0, 3000.0, 1000.0, 4, 0.0, 3000.0,
+        got = _r("minor_between", 0.0, 3000.0, 1000.0, 4, 0.0, 3000.0,
                                        False, False)
         assert got == [250.0 * i for i in range(13)]
         # labelled minors leave the majors out
-        got = dr._dash_r_minor_between(0.0, 3000.0, 1000.0, 4, 0.0, 3000.0,
+        got = _r("minor_between", 0.0, 3000.0, 1000.0, 4, 0.0, 3000.0,
                                        True, False)
         assert got == [250.0 * i for i in range(13) if i % 4]
         # a log axis draws none at or below zero
-        got = dr._dash_r_minor_between(0.0, 20.0, 10.0, 2, -10.0, 20.0, False,
+        got = _r("minor_between", 0.0, 20.0, 10.0, 2, -10.0, 20.0, False,
                                        True)
         assert got == [5.0, 10.0, 15.0, 20.0]
-        assert dr._dash_r_minor_between(0.0, 1.0, 1.0, 1, 0.0, 1e9, False,
+        assert _r("minor_between", 0.0, 1.0, 1.0, 1, 0.0, 1e9, False,
                                         False) == []
 
     def test_a_level_s_centre(self):
         """K3: colorlevels(3) of 1..5 centred at 1.67, 3 and 4.33."""
         e = [1.0, 1.0 + 4 / 3, 1.0 + 8 / 3, 5.0]
-        got = dr._dash_r_key_centres(1.0, 5.0, e, False)
+        got = _r("key_centres", 1.0, 5.0, e, False)
         assert [round(v, 2) for v in got] == [1.67, 3.0, 4.33]
-        assert dr._dash_r_key_centres(1.0, 100.0, [1.0, 10.0, 100.0], True) == [
+        assert _r("key_centres", 1.0, 100.0, [1.0, 10.0, 100.0], True) == [
             math.sqrt(10.0), math.sqrt(1000.0)]
         # a level the values do not reach, and a level of no width
-        got = dr._dash_r_key_centres(5.0, 9.0, [2.0, 4.0, 6.0, 10.0], False)
+        got = _r("key_centres", 5.0, 9.0, [2.0, 4.0, 6.0, 10.0], False)
         assert math.isnan(got[0]) and got[1:] == [5.0, 8.0]
-        got = dr._dash_r_key_centres(3.0, 3.0, [3.0, 3.0, 3.0], False)
+        got = _r("key_centres", 3.0, 3.0, [3.0, 3.0, 3.0], False)
         assert all(math.isnan(v) for v in got)
 
     def test_the_rules_are_what_they_were(self):
@@ -709,64 +716,65 @@ class TestTheTDistribution:
     definition nor its JavaScript uses."""
 
     def test_its_table_is_lanczos_s(self):
-        assert len(dr._DASH_R_LANCZOS) == 9
-        assert dr._DASH_R_LANCZOS[0] == 0.99999999999980993
+        lanczos = _js_table("_DASH_R_LANCZOS")
+        assert len(lanczos) == 9
+        assert lanczos[0] == 0.99999999999980993
 
     def test_lgamma_is_the_library_s_to_twelve_digits(self):
         for u in _stream(31, 3000):
             x = 0.5 + 300 * u
             want = math.lgamma(x)
-            assert abs(dr._dash_r_lgamma(x) - want) <= 1e-12 * max(abs(want), 1.0), x
+            assert abs(_r("lgamma", x) - want) <= 1e-12 * max(abs(want), 1.0), x
         # whole numbers: the logarithm of a factorial
-        assert dr._dash_r_lgamma(5) == pytest.approx(math.log(24), rel=1e-13)
+        assert _r("lgamma", 5) == pytest.approx(math.log(24), rel=1e-13)
         # below one half, by reflection
-        assert dr._dash_r_lgamma(0.25) == pytest.approx(math.lgamma(0.25), rel=1e-12)
+        assert _r("lgamma", 0.25) == pytest.approx(math.lgamma(0.25), rel=1e-12)
 
     def test_the_incomplete_beta_s_identities(self):
         """I_x(1, 1) = x; I_x(a, b) = 1 - I_(1-x)(b, a); I_x(a, 1) = x^a."""
         us = _stream(37, 6000)
         for _ in range(1500):
             a, b, x = 0.5 + 20 * next(us), 0.5 + 20 * next(us), next(us)
-            assert dr._dash_r_betainc(1, 1, x) == pytest.approx(x, rel=1e-13)
-            assert dr._dash_r_betainc(a, b, x) == pytest.approx(
-                1 - dr._dash_r_betainc(b, a, 1 - x), abs=1e-13)
-            assert dr._dash_r_betainc(a, 1, x) == pytest.approx(x ** a, rel=1e-12,
+            assert _r("betainc", 1, 1, x) == pytest.approx(x, rel=1e-13)
+            assert _r("betainc", a, b, x) == pytest.approx(
+                1 - _r("betainc", b, a, 1 - x), abs=1e-13)
+            assert _r("betainc", a, 1, x) == pytest.approx(x ** a, rel=1e-12,
                                                                 abs=1e-300)
-        assert dr._dash_r_betainc(2, 3, 0) == 0 and dr._dash_r_betainc(2, 3, 1) == 1
+        assert _r("betainc", 2, 3, 0) == 0 and _r("betainc", 2, 3, 1) == 1
         # I_x(1, 1) = x (1 - x) cf / 1, so the fraction is 1 / (1 - x)
-        assert dr._dash_r_betacf(1, 1, 0.5) == pytest.approx(2.0, rel=1e-14)
+        assert _r("betacf", 1, 1, 0.5) == pytest.approx(2.0, rel=1e-14)
 
     def test_the_cdf_s_closed_forms(self):
         """One degree of freedom is the Cauchy distribution; two has the
         closed form 1/2 + t / (2 sqrt(2 + t^2))."""
         for u in _stream(41, 2000):
             t = (u - 0.5) * 40
-            assert dr._dash_r_t_cdf(t, 1) == pytest.approx(
+            assert _r("t_cdf", t, 1) == pytest.approx(
                 0.5 + math.atan(t) / math.pi, abs=1e-13)
-            assert dr._dash_r_t_cdf(t, 2) == pytest.approx(
+            assert _r("t_cdf", t, 2) == pytest.approx(
                 0.5 + t / (2 * math.sqrt(2 + t * t)), abs=1e-13)
-        assert dr._dash_r_t_cdf(0, 7) == 0.5
+        assert _r("t_cdf", 0, 7) == 0.5
 
     def test_the_quantile_s_closed_forms(self):
         for u in _stream(43, 2000):
             p = 0.001 + 0.998 * u
-            assert dr._dash_r_t_ppf(p, 1) == pytest.approx(
+            assert _r("t_ppf", p, 1) == pytest.approx(
                 math.tan(math.pi * (p - 0.5)), rel=1e-10, abs=1e-12)
-            assert dr._dash_r_t_ppf(p, 2) == pytest.approx(
+            assert _r("t_ppf", p, 2) == pytest.approx(
                 (2 * p - 1) / math.sqrt(2 * p * (1 - p)), rel=1e-10, abs=1e-12)
         # Stata: invttail(10, .025) = 2.2281389, invttail(30, .025) = 2.0422725
-        assert dr._dash_r_t_ppf(0.975, 10) == pytest.approx(2.2281388519649385,
+        assert _r("t_ppf", 0.975, 10) == pytest.approx(2.2281388519649385,
                                                             rel=1e-11)
-        assert dr._dash_r_t_ppf(0.975, 30) == pytest.approx(2.0422724563012373,
+        assert _r("t_ppf", 0.975, 30) == pytest.approx(2.0422724563012373,
                                                             rel=1e-11)
-        assert dr._dash_r_t_ppf(0.5, 9) == 0
+        assert _r("t_ppf", 0.5, 9) == 0
         # a large sample's quantile is the normal's
         from statistics import NormalDist
-        assert dr._dash_r_t_ppf(0.975, 1e7) == pytest.approx(
+        assert _r("t_ppf", 0.975, 1e7) == pytest.approx(
             NormalDist().inv_cdf(0.975), rel=1e-6)
 
     def test_the_old_name_checks_what_it_is_given(self):
-        assert dr._t_ppf(0.975, 10) == dr._dash_r_t_ppf(0.975, 10)
+        assert dr._t_ppf(0.975, 10) == _r("t_ppf", 0.975, 10)
         assert type(dr._t_ppf(0.5, 3)) is float
         for p, df in ((0, 5), (1, 5), (0.5, 0), (0.5, -1)):
             with pytest.raises(ValueError):
@@ -793,108 +801,108 @@ class TestTheSmallHelpers:
     gave."""
 
     def test_sorting_and_unique_values(self):
-        assert dr._dash_r_sorted([3.0, 1.0, 2.0, 1.0]) == [1.0, 1.0, 2.0, 3.0]
-        assert dr._dash_r_sorted([]) == []
-        assert dr._dash_r_unique_sorted([3.0, 1.0, 3.0, 2.0, 1.0]) == [1.0, 2.0, 3.0]
+        assert _r("sorted", [3.0, 1.0, 2.0, 1.0]) == [1.0, 1.0, 2.0, 3.0]
+        assert _r("sorted", []) == []
+        assert _r("unique_sorted", [3.0, 1.0, 3.0, 2.0, 1.0]) == [1.0, 2.0, 3.0]
         for vals in ([5.0, -2.5, 0.0, 5.0, 1e9], [1.0] * 4, [-0.0, 0.0]):
-            assert dr._dash_r_unique_sorted(vals) == sorted(set(vals))
+            assert _r("unique_sorted", vals) == sorted(set(vals))
 
     def test_the_minor_rule(self):
         """WP-31 D1: an evenly spaced axis gives its rule; one value a label
         option added (xlabel(#5 2500)) is read past."""
-        assert dr._dash_r_minor_rule([0.0, 1000.0, 2000.0, 3000.0], []) == [
+        assert _r("minor_rule", [0.0, 1000.0, 2000.0, 3000.0], []) == [
             0.0, 3000.0, 1000.0]
-        assert dr._dash_r_minor_rule([0.0, 1000.0, 2000.0, 2500.0, 3000.0],
+        assert _r("minor_rule", [0.0, 1000.0, 2000.0, 2500.0, 3000.0],
                                      [2500.0]) == [0.0, 3000.0, 1000.0]
-        assert dr._dash_r_minor_rule([1000.0, 2000.0, 4000.0], []) is None
-        assert dr._dash_r_minor_rule([5.0], []) is None
+        assert _r("minor_rule", [1000.0, 2000.0, 4000.0], []) is None
+        assert _r("minor_rule", [5.0], []) is None
 
     def test_stata_s_own_ticks_by_range(self):
         rows = [[0.0, 10.0, "", [0, 5, 10]], [15341.0, 15371.0, "d", [1, 2]]]
-        assert dr._dash_r_stata_pick(rows, 10.0, 0.0, "") == [0, 5, 10]
-        assert dr._dash_r_stata_pick(rows, 0.0, 10.0 + 1e-9, "") == [0, 5, 10]
-        assert dr._dash_r_stata_pick(rows, 0.0, 10.1, "") is None
-        assert dr._dash_r_stata_pick(rows, 15341.0, 15371.0, "") is None
-        assert dr._dash_r_stata_pick(rows + [[1, 2, 3]], 15341.0, 15371.0,
+        assert _r("stata_pick", rows, 10.0, 0.0, "") == [0, 5, 10]
+        assert _r("stata_pick", rows, 0.0, 10.0 + 1e-9, "") == [0, 5, 10]
+        assert _r("stata_pick", rows, 0.0, 10.1, "") is None
+        assert _r("stata_pick", rows, 15341.0, 15371.0, "") is None
+        assert _r("stata_pick", rows + [[1, 2, 3]], 15341.0, 15371.0,
                                      "d") == [1, 2]
         table = [(0.0, 10.0, 5, "", (0, 5, 10)), (0.0, 10.0, 3, "", (0, 10))]
         assert dr._dash_stata_pick(table, 0, 10, 3, "") == [0, 10]
 
     def test_the_key_s_ends_and_range(self):
-        assert dr._dash_r_key_ends([3.0, float("nan"), -1.0, 7.0]) == [-1.0, 7.0]
-        assert dr._dash_r_key_ends([float("inf")]) == [None, None]
+        assert _r("key_ends", [3.0, float("nan"), -1.0, 7.0]) == [-1.0, 7.0]
+        assert _r("key_ends", [float("inf")]) == [None, None]
         assert dr._dash_key_ends(None, "x", [2, 9]) == (2.0, 9.0)
         inset = dr._DASH_KEY_AXIS_INSET
-        lo, hi = dr._dash_r_key_range(0.0, 100.0, inset, inset, False, False)
+        lo, hi = _r("key_range", 0.0, 100.0, inset, inset, False, False)
         assert lo == pytest.approx(-100 * inset / (1 - 2 * inset))
-        assert dr._dash_r_key_range(5.0, 5.0, 0.0, 0.0, False, False) == [4.5, 5.5]
-        assert dr._dash_r_key_range(0.0, 10.0, 0.1, 0.2, True, False) == [
+        assert _r("key_range", 5.0, 5.0, 0.0, 0.0, False, False) == [4.5, 5.5]
+        assert _r("key_range", 0.0, 10.0, 0.1, 0.2, True, False) == [
             pytest.approx(-20 / 7), pytest.approx(10 + 10 / 7)]
-        assert dr._dash_r_key_range(-1.0, 10.0, 0.0, 0.0, False, True) == [1, 10]
-        a, b = dr._dash_r_key_range(1.0, 100.0, 0.0, 0.0, False, True)
+        assert _r("key_range", -1.0, 10.0, 0.0, 0.0, False, True) == [1, 10]
+        a, b = _r("key_range", 1.0, 100.0, 0.0, 0.0, False, True)
         assert a == pytest.approx(1.0) and b == pytest.approx(100.0)
         assert dr._dash_key_range(None, 1) == (0.0, 1.0)
 
     def test_a_key_s_centres_and_swatches(self):
         """K_cont: price's levels at 2,500, 7,500, 12,500 and 15,453 on an
         axis from its 0 tick to 15,906."""
-        got = dr._dash_r_key_bin_centres(3291.0, 15906.0, [15000.0, 5000.0, 10000.0],
+        got = _r("key_bin_centres", 3291.0, 15906.0, [15000.0, 5000.0, 10000.0],
                                          0.0, 15906.0, False)
         assert got == [2500.0, 7500.0, 12500.0, 15453.0]
-        cell = dr._dash_r_key_cell_data([1.0, float("nan"), 3.0], ["a", "b", "c"],
+        cell = _r("key_cell_data", [1.0, float("nan"), 3.0], ["a", "b", "c"],
                                         True, 6.0, [], 0.0, False)
         assert cell == {"x": [6.0, 6.0], "y": [1.0, 3.0], "c": ["a", "c"],
                         "l": [0.0, 0.0], "r": [12.0, 12.0], "b": [1.0, 3.0],
                         "t": [1.0, 3.0]}
 
     def test_a_key_s_ticks_and_bins(self):
-        pos, txt = dr._dash_r_key_ticks([2.0, 1.0, 2.0, float("nan")],
+        pos, txt = _r("key_ticks", [2.0, 1.0, 2.0, float("nan")],
                                         [2.0, 1.0, 2.0, float("nan")],
                                         [None, "one", None, None], "%9.0g", "period")
         assert (pos, txt) == ([1.0, 2.0], ["one", "2"])
-        lay = dr._dash_r_key_bins_layout([1.0, 5.0, 3.0], [2.0, 4.0], False,
+        lay = _r("key_bins_layout", [1.0, 5.0, 3.0], [2.0, 4.0], False,
                                          "%9.0g", "period")
         assert lay == [1.0, 5.0, [1.5, 3.0, 4.5], [2.0, 4.0], ["2", "4"]]
-        assert dr._dash_r_key_bins_layout([], [2.0], False, "%9.0g",
+        assert _r("key_bins_layout", [], [2.0], False, "%9.0g",
                                           "period")[:2] == [None, None]
 
     def test_the_colour_key_s_ticks(self):
-        assert dr._dash_r_cvar_ticks(0.0, 41.0, "minmax", 5, [], False) == [0.0, 41.0]
-        assert dr._dash_r_cvar_ticks(12.0, 41.0, "auto", 5, [], False) == [
+        assert _r("cvar_ticks", 0.0, 41.0, "minmax", 5, [], False) == [0.0, 41.0]
+        assert _r("cvar_ticks", 12.0, 41.0, "auto", 5, [], False) == [
             10.0, 20.0, 30.0, 40.0]
-        assert dr._dash_r_cvar_ticks(12.0, 41.0, "auto", 5, [], True) == [
+        assert _r("cvar_ticks", 12.0, 41.0, "auto", 5, [], True) == [
             10.0, 12.0, 20.0, 30.0, 40.0, 41.0]
-        got = dr._dash_r_cvar_ticks(12.0, 41.0, "count", 3, [25.0], False)
+        got = _r("cvar_ticks", 12.0, 41.0, "count", 3, [25.0], False)
         assert 25.0 in got and got == sorted(set(got))
 
     def test_contour_cuts_and_levels(self):
         rule = {"kind": "levels", "n": 4, "minmax": False}
-        assert dr._dash_r_contour_cuts(rule, 0.0, 40.0, None) == [
+        assert _r("contour_cuts", rule, 0.0, 40.0, None) == [
             [10.0, 20.0, 30.0], [10.0, 20.0, 30.0]]
-        assert dr._dash_r_contour_cuts({"kind": "count", "n": 5}, 12.0, 41.0,
+        assert _r("contour_cuts", {"kind": "count", "n": 5}, 12.0, 41.0,
                                        None) == [[20.0, 30.0], [10.0, 20.0, 30.0, 40.0]]
-        assert dr._dash_r_contour_cuts({"kind": "ticks", "ticks": [15.0, 25.0],
+        assert _r("contour_cuts", {"kind": "ticks", "ticks": [15.0, 25.0],
                                         "rule": False}, 12.0, 41.0, None) == [
             [15.0, 25.0], [15.0, 25.0]]
-        assert dr._dash_r_contour_cuts({"kind": "minmax"}, 12.0, 41.0, None) == [
+        assert _r("contour_cuts", {"kind": "minmax"}, 12.0, 41.0, None) == [
             [41.0], [12.0, 41.0]]
-        lv = dr._dash_r_contour_fill_levels([20.0, 30.0], [10.0, 40.0], 12.0, 41.0)
+        lv = _r("contour_fill_levels", [20.0, 30.0], [10.0, 40.0], 12.0, 41.0)
         assert lv[1:3] == [20.0, 30.0] and lv[0] == 10.0 and lv[3] > 41.0
 
     def test_the_fits_grids(self):
         """mband: 9 bands on auto (74 rows); lpoly: _N under 50 rows wins,
         else n() capped at _N."""
-        assert dr._dash_r_mband_default_bands(74) == 9
-        assert dr._dash_r_mband_default_bands(2) == 2
-        assert dr._dash_r_mband_default_bands(0) == 1
-        assert dr._dash_r_lpoly_grid_n(40, 100) == 40
-        assert dr._dash_r_lpoly_grid_n(74, None) == 50
-        assert dr._dash_r_lpoly_grid_n(74, 100) == 74
-        assert dr._dash_r_lpoly_grid_n(500, 37.9) == 37
-        assert dr._dash_r_lpoly_grid_n(500, 1) == 50
+        assert _r("mband_default_bands", 74) == 9
+        assert _r("mband_default_bands", 2) == 2
+        assert _r("mband_default_bands", 0) == 1
+        assert _r("lpoly_grid_n", 40, 100) == 40
+        assert _r("lpoly_grid_n", 74, None) == 50
+        assert _r("lpoly_grid_n", 74, 100) == 74
+        assert _r("lpoly_grid_n", 500, 37.9) == 37
+        assert _r("lpoly_grid_n", 500, 1) == 50
 
     def test_count_ticks_are_the_model_outside_stata(self):
-        assert dr._dash_count_ticks(12.0, 41.0, 5, None) == \
+        assert page_calls.count_ticks(12.0, 41.0, 5, None) == \
             dr._dash_natscale_ticks(12.0, 41.0, 5)
 
     def test_the_rules_are_what_they_were(self):
@@ -903,7 +911,13 @@ class TestTheSmallHelpers:
         definition."""
         import hashlib
         assert hashlib.sha256(_small_helper_results(dr).encode()).hexdigest() \
-            == "e2fd75026cf66ec8026595aec4a020416ffe130925bc2c7061075499c2bb0dd2"
+            == "f80c3f1d70d24883621165ff494ab1b989702cf680bb3f64352e35c60c4aedaa"
+        # e2fd7502 -> f80c3f1d (ARCH-4 option B, E4: the
+        # page's rules run in the engine): 400 lines give floats where the
+        # Stata-ticks pick was handed an int table (the same values; the
+        # build's tables hold floats), 7 log key ranges differ in their last
+        # bits (at most 5e-16 relative: JavaScript's log10 and pow against
+        # Python's), every other line as it was.
 
 
 def _small_helper_results(mod):

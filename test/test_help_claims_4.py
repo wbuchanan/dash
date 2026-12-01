@@ -323,22 +323,6 @@ def _served_brush(ns, indices):
 # 1. Stata's percentile rule, one order statistic at a time
 # ===========================================================================
 
-class _Identity:
-    """x = 1..n without the array: _stata_percentile only indexes it."""
-
-    def __init__(self, n):
-        self.n = n
-
-    def __len__(self):
-        return self.n
-
-    def __getitem__(self, i):
-        if i < 0:
-            i += self.n
-        assert 0 <= i < self.n
-        return float(i + 1)
-
-
 def _old_rule(n, p):
     """The rule both renderers used before WP-23: an ABSOLUTE 1e-12."""
     i = n * p / 100.0
@@ -359,14 +343,29 @@ class TestStataPercentileRule:
         assert len(bad) >= 1900, len(bad)
 
     def test_python_takes_statas_order_statistic(self, truth):
-        bad = []
-        for n, p, want in truth["rule_cases"]:
-            got = dr._stata_percentile(_Identity(n), float(p))
-            if got != float(want):
-                bad.append((n, p, want, got))
+        # ARCH-4 option B: the build's _stata_percentile hands the sorted
+        # values to the page's dash_pctl in its engine.  The rule is run
+        # there on x = 1..n without the array (a proxy, n up to 20
+        # million), and the Python name on real arrays where n is small.
+        cases = [[n, p, float(w)] for n, p, w in truth["rule_cases"]]
+        ctx = dr._dash_js_engine()["ctx"]
+        bad = json.loads(ctx.eval(
+            "(function () { const C = " + json.dumps(cases) + ";"
+            " const bad = [];"
+            " for (const [n, p, want] of C) {"
+            "  const x = new Proxy({}, {get: (t, k) => k === 'length' ?"
+            " n : Number(k) + 1});"
+            "  const got = LIB.dash_pctl(x, parseFloat(p));"
+            "  if (got !== want) bad.push([n, p, want, got]); }"
+            " return JSON.stringify(bad); })()"))
         assert not bad, (
             "%d of %d cases differ from Stata's _pctile, e.g. %s"
-            % (len(bad), len(truth["rule_cases"]), bad[:8]))
+            % (len(bad), len(cases), bad[:8]))
+        small = [c for c in truth["rule_cases"] if c[0] <= 2000][:300]
+        assert len(small) >= 100
+        for n, p, want in small:
+            got = dr._stata_percentile(np.arange(1.0, n + 1.0), float(p))
+            assert got == float(want), (n, p, want, got)
 
     def test_the_saved_pages_javascript_takes_statas_order_statistic(
             self, truth):

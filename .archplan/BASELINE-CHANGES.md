@@ -758,3 +758,26 @@ The model baselines of both Bokeh versions were re-taken after this check.
 |  | served, callback text masked | 3.9 | `f63ff470d7e8c5d2` | `1aeb4fdd99b0d4d6` |
 
 The model baselines of both Bokeh versions were re-taken after this check.
+
+## 9. 01dec2026: the generated blocks are the page's own (ARCH-4 option B, E4)
+
+- **Not a bug fix.**  Within BR-B2's bound (1e-9); no ruling needed.
+- **Change:** `dash_render.py`: the six blocks scripts/gen_twins.py generated (counts.percentile, counts.cuts, counts.minor, counts.key, fits.tdist, fits.helpers) are the page's own JavaScript, their markers gone; their Python definitions (27 functions, `_dash_r_div` among them) are deleted and the Python names callers keep (`_stata_percentile`, `_t_ppf`, `_dash_colorvar_cuts`, `_dash_colorvar_bins`, the key's `_dash_key_*`, the minor-tick rules, `_dash_stata_pick`, `_dash_contour_cuts`, `_dash_contour_fill_levels`, `_mband_default_bands`, `GlyphMapper._lpoly_grid_plan`) run the page's functions in the engine.
+- **Why a number moved:** two of the blocks use exp, log and pow (their "libm" mark: the two languages agreed closely, not bit for bit).  The build now takes the page's answer: one log colour key's z axis starts at 3529.84708843206 where Python's log10 gave 3529.8470884320636.
+- **Speed (for TR-B5):** `_stata_percentile` hands the sorted column to the page: the kernel bandwidth's two percentiles take 0.24 s on 1,000,000 rows and 2.3 s on 7,500,000 (microseconds before).
+
+### Records that changed
+
+| Check | Result |
+|---|---|
+| Drawn models and after a move, 1,002 entries, Bokeh 3.9 and 3.8, callback text masked | 1,001 identical; `corpus/colorvar() zscale(log)` differs under both, first draws saved and served |
+| The largest change in any drawn number (canonical form, callback text masked) | 1.0e-15, one Range1d's start (the key cell's z axis) |
+| The page's functions on their recorded inputs | identical |
+| Three page digests holding script text | re-pinned: the old script constants spliced into the new tree give the old digests under both Pythons |
+
+| Entry | Part | Bokeh | Old digest | New digest |
+|---|---|---|---|---|
+| `corpus/colorvar() zscale(log)` (largest change 1.0e-15) | saved, callback text masked | 3.8 | `f88bada56c380f6f` | `e3e3a705c7f4f69b` |
+|  | saved, callback text masked | 3.9 | `f88bada56c380f6f` | `e3e3a705c7f4f69b` |
+|  | served, callback text masked | 3.8 | `effe658e6d37b930` | `1bcb2a03ce44d6d6` |
+|  | served, callback text masked | 3.9 | `effe658e6d37b930` | `1bcb2a03ce44d6d6` |

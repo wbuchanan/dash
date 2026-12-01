@@ -97,7 +97,7 @@ class TestTheRegistryIsComplete:
         assert {h: hows.count(h) for h in set(hows)} == {
             "same": 93, "values": 6, "near": 8, "hand": 63}
         routes = [e.get("route") for e in T.PAIRS.values()]
-        assert routes.count("engine") == 131
+        assert routes.count("engine") == 170
 
     def test_the_pairs_still_written_twice_by_hand(self):
         """ARCH-4's measure: it goes down as families get one definition."""
@@ -115,7 +115,7 @@ class TestTheRegistryIsComplete:
         lib = jsvec.library(dr)[0]
         over = {k: e for k, e in T.PAIRS.items()
                 if e.get("over") and e.get("route") != "engine"}
-        assert len(over) == 13
+        assert len(over) == 0
         for key, e in over.items():
             assert e["over"] in gen_twins.BLOCKS, key
             m = jsvec._HEADER.search(lib, lib.index("function %s(" % key))

@@ -586,8 +586,10 @@ _SAVED_DIGEST = (
     # give ce54530; the same under both Pythons.  616a3ad -> 6df22a8:
     # ARCH-4 option B batch 4 (the page's dash_cvar_kept and
     # dash_cvar_relevel take the kept identities a caller holds); the same
-    # proof against 82f6e855.
-    "6df22a818a2638a104a37f6b2c694d0254a4c822e9480ff014257675287a370e")
+    # proof against 82f6e855.  6df22a8 -> b42e514: ARCH-4 option B, E4
+    # (the generated blocks' markers leave the page's text); the same proof
+    # against bcd914ec.
+    "b42e51407afce394003cf573d6488a77789d13b1133fceb58e7bae516f6261d7")
 
 
 # ===========================================================================

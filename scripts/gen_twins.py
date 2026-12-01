@@ -49,19 +49,12 @@ JS_NOTE = ("(by scripts/gen_twins.py from the one definition in "
 HELPERS = {"_dash_r_div": "div", "_dash_r_fdiv": "fdiv", "_dash_r_pmod": "pmod",
            "_dash_r_itext": "itext"}
 
-BLOCKS = {
-    "counts.percentile": {},
-    "counts.cuts": {},
-    "counts.minor": {"extern": {"_MAX_AXIS_TICKS": "DASH_TS_MAXT"}},
-    "counts.key": {"libm": True,
-                   "calls": {"_dash_r_sorted": "dash_r_sorted",
-                             "_dash_r_unique_sorted": "dash_r_unique_sorted",
-                             "_dash_count_ticks": "dash_count_ticks",
-                             "_dash_fmt_text": "dash_fmt_text"}},
-    "fits.tdist": {"libm": True},
-    "fits.helpers": {"libm": True,
-                     "calls": {"_dash_count_ticks": "dash_count_ticks"}},
-}
+#: No block is left: ARCH-4 option B made each generated block the page's
+#: own JavaScript (counts.*, fits.*: E4, 01dec2026; formats.text and
+#: dates.calendar before), which the build runs through its engine.  The
+#: generator and scripts/py2js.py stay until the maintainer approves their
+#: retirement (.archplan/arch4-report.md, retirement list).
+BLOCKS = {}
 
 _PY = re.compile(r"^# BEGIN one definition (\S+) \([^\n]*\)\n(.*?)^# END one definition \1\n",
                  re.S | re.M)

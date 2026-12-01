@@ -816,13 +816,16 @@ _PLAIN_DIGESTS = {
         # the same proof against fbae9031 with the engine started on the
         # new script: 9db8fc9d... -> c9aafa75....  Batch 3c (the page's
         # dash_fill_dots records the ndots it used), the same proof against
-        # 7d534965: c9aafa75... -> 3e8feb55....
-        "3e8feb55261071a2076accc13f6397ff9c8ac4ff1f4ce12cab644256dcda953f",
+        # 7d534965: c9aafa75... -> 3e8feb55....  E4 (the generated blocks'
+        # markers leave the page's text), against bcd914ec: 3e8feb55... ->
+        # b7aa9640....
+        "b7aa9640b7707f2b3593db54578be6dcb92a42c8a268c4fccd24075e9c8759f9",
     ("saved", "yaxis2"):
         # ARCH-4 option B batch 1, the same proof against fbae9031:
         # 0d7e582f... -> 33ca4736....  Batch 3c, the same proof against
-        # 7d534965: 33ca4736... -> 6ba2a5d4....
-        "6ba2a5d45727f26517adae10f443cfa2aa45073e20ed65b34a310656a4bcd998",
+        # 7d534965: 33ca4736... -> 6ba2a5d4....  E4, against bcd914ec:
+        # 6ba2a5d4... -> 83b6fc24....
+        "83b6fc242b44537fb7a835c7597e789568815dbf1fadcc5e7160a78aa72df924",
     ("served", "plain"):
         "85adaf761c753e411a344c0ecc490bfeb40e7e1752e4a93a848668f09d70c6e5",
     ("served", "yaxis2"):

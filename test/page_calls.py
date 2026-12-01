@@ -10,6 +10,14 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 import dash_render as dr  # noqa: E402
 
 
+def count_ticks(lo, hi, n, table=None):
+    """twoway's ticks for ``#n`` over *lo* .. *hi* on a number axis: the
+    page's ``dash_count_ticks`` (the natscale model), with Stata's own
+    answer for a range *table* holds or Stata gives as the page is built
+    (``_dash_js_stata``)."""
+    return dr._dash_js_stata(table, "dash_count_ticks", lo, hi, n, None)
+
+
 def cvar_ticks(lo, hi, spec=None):
     """The page's colour-key ticks over *lo* .. *hi* by the tick *spec*
     (``dash_cvar_ticks``: natscale #5, zlabel(#N)'s count with its
