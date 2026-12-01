@@ -362,6 +362,11 @@ The record: both model baselines re-taken at `7ba5f5e4` (BASELINE-CHANGES.md sec
 
 Speed against the tree before option B (`7bc17f9d`), 50 builds on 100,000 rows, medians of three: 49.0 s against 56.5 s.  Still slower than then: contour (about 2.4 times; the thin-plate solve in JavaScript, the maintainer's choice of 01dec2026), dot (1.5), fpfit and fpfitci (1.4), lpolyci (1.3), qfit (1.2).
 
+Tests after the conversions (01dec2026), none failing in what dash draws:
+- make test-all at `aac2f059`: notebook tier 148 passed, cert PASS, Python 24,245 passed and 10 failed, all stale tests (the bandwidth fixture had no generator or `_meta`, two tests sliced the KPI callback's old body, five counts of added tests); fixed in `28892f82`.
+- Batch tier: 8,231 passed and 3 failed (a by() text check tripped by a comment naming a Python caller; the open served entry ungraded); fixed in `310242b5`.
+- The whole suite with the served tests on (`DASH_SERVED_TESTS=1`, 12 processes, 13 min 21 s): 30,301 passed and 2 failed.  The test-integrity reader missed a served file's module-level test reuses (BUGS.md, fixed in `16f8fc39`); `test_legend_order.py`'s 100,000-token parse timing failed under the load and passes alone.
+
 Left:
 - `_dash_count_axes` still works out each axis's extent, which the build has not read since the finishing flow became the page's: redundant work, within the speed bound; removing it leaves `_dash_layer_extent` to tests alone.
 - The KPI card's mean, sd and variance take the page's sums, not summarize's quad sums (`dash_qsum`): their last digits may differ from Stata's.
