@@ -198,6 +198,27 @@ class TestLowessDrawsWhatItDrew:
             _assert_lowess_same(x, y, bw, _VARIANTS[variant],
                                 exact=False)
 
+    @pytest.mark.parametrize("variant", ["noweight", "mean_noweight"])
+    def test_unit_weights_on_awkward_data(self, variant):
+        # BUGS.md "lowess with noweight took three times as long as before
+        # option B": the page's sums slide in double-double under
+        # noweight.  On x far from zero beside its spread (times in
+        # milliseconds a minute apart), on y far from zero, and on tied
+        # whole numbers, they draw what the old loop drew within the
+        # ruling's bound.
+        rng = np.random.default_rng(31)
+        cases = [
+            (1.7e12 + rng.integers(0, 600000, 3000).astype(float),
+             rng.normal(5e3, 50, 3000)),
+            (rng.normal(0, 1, 5000), 1e9 + rng.normal(0, 1, 5000)),
+            (np.round(rng.normal(30, 5, 4000)),
+             np.round(rng.normal(30, 5, 4000))),
+        ]
+        for x, y in cases:
+            for bw in (0.8, 0.3, 0.05):
+                _assert_lowess_same(x, y, bw, _VARIANTS[variant],
+                                    exact=False)
+
     def test_a_constant_x_and_one_observation(self):
         for x, y in ((np.full(7, 2.0), np.arange(7.0)),
                      (np.array([1.0]), np.array([4.0])),
@@ -328,6 +349,15 @@ class TestTheCostIsBounded:
         # Measured about 4.7x (the numpy loop, 24sep2026) and 5.6x (the
         # page's dash_lowess, 01dec2026); 2x leaves room for a loaded machine.
         assert t_new * 2.0 < t_old, (t_new, t_old)
+
+    def test_lowess_noweight_on_a_hundred_thousand_rows(self):
+        # The page's loop over every window took 21 s here (BUGS.md "lowess
+        # with noweight took three times as long as before option B"); the
+        # sliding sums take 0.3 s.
+        x, y = _random(100000, 24)
+        t0 = time.perf_counter()
+        GM._stata_lowess(x, y, noweight=True)
+        assert time.perf_counter() - t0 < 5.0
 
     def test_lowess_on_ten_thousand_rows(self):
         x, y = _random(10000, 22)

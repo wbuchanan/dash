@@ -592,8 +592,10 @@ _SAVED_DIGEST = (
     # (dash_pctl_at, dash_pctl_of) and dot's count by binary search; the
     # same proof against fe14573c.  5f655c1 -> 5c8da0e: the contour
     # solve's dash_symeig reads each row once per inner loop (the same
-    # arithmetic); the same proof against dae8c452.
-    "5c8da0e383344d6742540d6ae5356b41c941b9a385917540ef9e6290b4490e13")
+    # arithmetic); the same proof against dae8c452.  5c8da0e -> 64f1f2f:
+    # lowess under noweight slides its window sums in double-double (the
+    # maintainer's ruling of 01dec2026); the same proof against e4af9371.
+    "64f1f2f6ebac60189af1f6debcbb72f9e9d72d2f61c4ed32a0b1cf0f2b9968dd")
 
 
 # ===========================================================================

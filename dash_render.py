@@ -39461,6 +39461,18 @@ function dash_fit_write(src, ac, xs, ys, more) {
 // (the weighted mean under mean), NaN where the window's x do not vary.
 // A bandwidth outside (0, 1) is .8 (lowess.ado:75-78).  Returns {xs, ys}
 // of length N.
+//
+// Under noweight every weight is 1, so a window's sums -- of x, y, x^2 and
+// xy -- slide: the row that enters is added and the one that leaves is
+// taken away, so each point costs the same whatever its window's width
+// (O(N); the loop over every window is O(N x window): 100,000 rows took
+// 21 s, BUGS.md "lowess with noweight ... slower than before option B").
+// The sums are held in double-double, two doubles each (Dekker's exact
+// sum and product), about 32 digits, so the line's sxx = Sxx - Sx^2/m
+// and sxy = Sxy - Sx Sy/m do not lose the digits a double's would.
+// Where sxx is under 1e-9 of the largest Sxx the sums have held (a
+// window's x nearly all equal beside the data's spread), or a sum is not
+// finite, the window is summed directly as before.
 function dash_lowess(x, y, bw, mean, noweight) {
     if (!(bw > 0 && bw < 1)) bw = 0.8;
     const n = x.length;
@@ -39469,10 +39481,82 @@ function dash_lowess(x, y, bw, mean, noweight) {
     const k = Math.trunc((n * bw - 0.5) / 2);
     const out = new Array(n);
     const w = new Array(Math.min(n, 2 * k + 1));
+    // the sliding sums (noweight): [hi, lo] of Sx, Sy, Sxx, Sxy, the
+    // window they hold (wlo..whi), and the largest Sxx they have held
+    const acc = new Float64Array(8);
+    let wlo = 0, whi = -1, big = 0;
+    // acc[j..j+1] += a + b (b the smaller part); exact sums (TwoSum)
+    const put = (j, a, b) => {
+        const h = acc[j], l = acc[j + 1];
+        let s = h + a, v = s - h, e = (h - (s - v)) + (a - v);
+        let t = l + b, u = t - l, f = (l - (t - u)) + (b - u);
+        e += t;
+        let g = s + e;
+        e -= g - s;
+        e += f;
+        s = g + e;
+        acc[j] = s; acc[j + 1] = e - (s - g);
+    };
+    // the row r's x, y, x^2 and xy, added (sg 1) or taken away (sg -1);
+    // a product is exact as p + q (Dekker's split)
+    const row = (r, sg) => {
+        const a = xs[r], b = ys[r];
+        const ca = 134217729 * a, ah = ca - (ca - a), al = a - ah;
+        const cb = 134217729 * b, bh = cb - (cb - b), bl = b - bh;
+        const p = a * a, q = ((ah * ah - p) + 2 * ah * al) + al * al;
+        const p2 = a * b, q2 = ((ah * bh - p2) + ah * bl + al * bh) + al * bl;
+        put(0, sg * a, 0); put(2, sg * b, 0);
+        put(4, sg * p, sg * q); put(6, sg * p2, sg * q2);
+        if (acc[4] > big) big = acc[4];
+    };
+    // the quotient of acc[j] by m in double-double, as [hi, lo]
+    const quo = (j, m) => {
+        const h = acc[j], l = acc[j + 1];
+        const q1 = h / m;
+        const cq = 134217729 * q1, qh = cq - (cq - q1), ql = q1 - qh;
+        const cm = 134217729 * m, mh = cm - (cm - m), ml = m - mh;
+        const p = q1 * m, pe = ((qh * mh - p) + qh * ml + ql * mh) + ql * ml;
+        const r = (((h - p) - pe) + l) / m;
+        const g = q1 + r;
+        return [g, r - (g - q1)];
+    };
+    // acc[j] - acc[i] * q in double-double, rounded to a double
+    const less = (j, i, q) => {
+        const ah = acc[i], al = acc[i + 1], qh = q[0], ql = q[1];
+        const ca = 134217729 * ah, a1 = ca - (ca - ah), a2 = ah - a1;
+        const cq = 134217729 * qh, q1 = cq - (cq - qh), q2 = qh - q1;
+        const p = ah * qh;
+        let e = ((a1 * q1 - p) + a1 * q2 + a2 * q1) + a2 * q2;
+        e += ah * ql + al * qh;
+        const ph = p + e, pl = e - (ph - p);
+        // acc[j] - (ph + pl)
+        const h = acc[j], l = acc[j + 1];
+        let s = h - ph, v = s - h, f = (h - (s - v)) + (-ph - v);
+        let t = l - pl, u = t - l, g = (l - (t - u)) + (-pl - u);
+        f += t;
+        const s2 = s + f;
+        return s2 + ((f - (s2 - s)) + g);
+    };
     for (let i = 0; i < n; i++) {
         const lo = Math.max(0, i - k), hi = Math.min(n - 1, i + k);
         const c = xs[i];
         const delta = 1.0001 * Math.max(c - xs[lo], xs[hi] - c);
+        if (noweight) {
+            while (whi < hi) row(++whi, 1);
+            while (wlo < lo) row(wlo++, -1);
+            const m = hi - lo + 1;
+            const qy = quo(2, m), ym = qy[0] + qy[1];
+            if (Number.isFinite(ym)) {
+                if (mean) { out[i] = ym; continue; }
+                if (delta === 0) { out[i] = NaN; continue; }
+                const qx = quo(0, m), xm = qx[0] + qx[1];
+                const sxx = less(4, 0, qx), sxy = less(6, 2, qx);
+                if (sxx > 1e-9 * big && Number.isFinite(sxy)) {
+                    out[i] = ym + (sxy / sxx) * (c - xm);
+                    continue;
+                }
+            }
+        }
         const unit = noweight || delta === 0;
         let sw = 0, sy = 0, sx = 0;
         for (let j = lo; j <= hi; j++) {
