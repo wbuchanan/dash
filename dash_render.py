@@ -658,13 +658,41 @@ class DashJsError(ValueError):
     Python naming the function (ARCH-4, option B)."""
 
 
+def _dash_js_shared():
+    """``(state, lock)`` of the engine for this file, kept on the
+    interpreter (``sys._dash_js_held``, by the file's real path, size and
+    modification time), so that every run of the same file in a process
+    shares one engine.  Stata runs each build in a new ``__main__``
+    (dash.ado's _dash_run_renderer, so that nothing a run leaves at module
+    level reaches the next), and an engine kept in each run's own
+    namespace was started again for every dash command: 0.23 s, 0.19 s of
+    it building the library (BUGS.md "Every dash command in Stata started
+    the page's engine afresh").  A changed file has its own; a file with
+    no path keeps its own state in its namespace, as before."""
+    import sys
+    state = {"ctx": None, "call": None, "pid": None, "exc": None,
+             "memo": {}}
+    lock = threading.RLock()
+    try:
+        path = os.path.realpath(__file__)
+        st = os.stat(path)
+    except (NameError, OSError, TypeError, ValueError):
+        return state, lock
+    held = getattr(sys, "_dash_js_held", None)
+    if not isinstance(held, dict):
+        held = {}
+        sys._dash_js_held = held
+    return held.setdefault((path, st.st_size, st.st_mtime_ns),
+                           (state, lock))
+
+
 #: The process's engine: its context, the context's eval, the exception
-#: class a script error raises, and the memo of small calls.
-_DASH_JS = {"ctx": None, "call": None, "pid": None, "exc": None, "memo": {}}
-#: Serialises the engine's start and every call into it: the served app
-#: computes a move on a worker thread while its loop may build a session,
-#: and one engine context is entered by one thread at a time.
-_DASH_JS_LOCK = threading.RLock()
+#: class a script error raises, and the memo of small calls; and the lock
+#: that serialises the engine's start and every call into it (the served
+#: app computes a move on a worker thread while its loop may build a
+#: session, and one engine context is entered by one thread at a time).
+#: Both are the ones every run of this file shares (_dash_js_shared).
+_DASH_JS, _DASH_JS_LOCK = _dash_js_shared()
 #: Calls _dash_js_memo remembers before it starts afresh.
 _DASH_JS_MEMO_MAX = 4096
 #: The engine's heap ceiling (V8's old space, MB) and the limit at which a

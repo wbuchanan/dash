@@ -580,6 +580,27 @@ class TestTheEngineInAProcess:
         assert dr._dash_js("dash_fmt_kind", "%9.0g") == "g"
         assert dr._DASH_JS["ctx"] is not old
 
+    def test_a_new_run_of_the_file_reuses_the_engine(self, tmp_path):
+        # BUGS.md "Every dash command in Stata started the page's engine
+        # afresh": Stata runs each build in a new __main__ (dash.ado's
+        # _dash_run_renderer), and an engine kept in each run's namespace
+        # was started again, 0.23 s, for every dash command.  It is kept on
+        # the interpreter by the file's path, size and modification time:
+        # another run of the same file reuses it; another file has its own.
+        import runpy
+        import shutil
+        dr._dash_js("dash_wmean", [1.0], [1.0])
+        ctx = dr._DASH_JS["ctx"]
+        again = runpy.run_path(dr.__file__, run_name="_dash_second_run")
+        assert again["_DASH_JS"] is dr._DASH_JS
+        assert again["_DASH_JS_LOCK"] is dr._DASH_JS_LOCK
+        assert again["_dash_js"]("dash_wmean", [2.0], [1.0]) == 2.0
+        assert dr._DASH_JS["ctx"] is ctx
+        other = tmp_path / "dash_render.py"
+        shutil.copyfile(dr.__file__, other)
+        own = runpy.run_path(str(other), run_name="_dash_other_file")
+        assert own["_DASH_JS"] is not dr._DASH_JS
+
     def test_close_then_a_call_makes_a_new_one(self):
         old = dr._dash_js_engine()["ctx"]
         dr._dash_js_close()
