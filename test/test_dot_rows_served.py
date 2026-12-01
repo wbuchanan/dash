@@ -39,7 +39,12 @@ class TestTheServedCopy:
         with open(app, encoding="utf-8") as fh:
             src = fh.read()
         assert re.search(r"^_DASH_DOTS_MAX = 2000000$", src, re.M)
-        assert "def _dot_positions" in src and "def dots_style" in src
+        # the rows are the page's own dash_fill_dots (ARCH-4 option B),
+        # which _dot_fill runs in the app's engine on its copy of the
+        # page's library
+        assert "def _dot_fill" in src and "def dots_style" in src
+        assert '"dash_fill_dots"' in src
+        assert re.search(r"^_DASH_JS_LIBRARY_Z = ", src, re.M)
 
 
 class TestBrushIgnoresDots(helpers_of(_src.TestBrushIgnoresDots)):

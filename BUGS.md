@@ -1,3 +1,9 @@
+- [x] Title: The served dot test still asked for the Python dot positions
+  - File Names and Line Numbers: test/test_dot_rows_served.py TestTheServedCopy::test_constant
+  - Description: Found 01dec2026 by the served suite.  ARCH-4 option B batch 3c (82f6e855) made GlyphMapper._dot_fill run the page's dash_fill_dots and removed GlyphMapper._dot_positions, which had no caller left; the served test still required "def _dot_positions" in the generated app.  The app draws dot's rows as the page does; the test was stale.
+  - Suggested fix: Ask for what the app runs now: _dot_fill, the page's dash_fill_dots and the app's copy of the page's library.
+  - Resolution: Fixed 01dec2026.  The test checks the constant, `def _dot_fill`, the call to "dash_fill_dots" and `_DASH_JS_LIBRARY_Z` in the generated app.  Correct behaviour is the app's own (dot's rows from the page's rule).  The test passes with DASH_SERVED_TESTS=1.
+
 - [x] Title: The served worker thread entered the page's engine with no lock
   - File Names and Line Numbers: dash_render.py _dash_js_engine, _dash_js_run, _dash_js_close (ARCH-4 option B's engine, since da11a102)
   - Description: Found 01dec2026 by the served suite (test_served_worker_served.py TestTheWorkerTouchesOnlyAuditedNames::test_the_walk).  The served app computes a filter move on a worker thread while its loop may build a new session; since the build runs the page's rules in an engine, the worker reaches the engine's state (_DASH_JS: its context and memo), which nothing guarded: two threads could start two engines at once or enter one context together.  The audit of every shared name the worker reaches had no verdict for it.
