@@ -605,7 +605,9 @@ _SAVED_DIGEST = (
     # through dash_axis_join; the same proof against 6b74433c.
     # 395bd27 -> 7227d9b: the contour z range reads x and y in their Stata
     # units (dash_contour_zrange); the same proof against e774a1f0.
-    "7227d9b78aae7167d49efde9d55e8313c3266c2f83792e223830e2258b511824")
+    # 7227d9b -> 45b2e88: the KPI card's text, card and kept values split
+    # out of dash_apply_kpis; the same proof against 71d0baf2.
+    "45b2e887c2f466bc4563035d7f5768afb12215f74f0227d31e060d10217cd4a1")
 
 
 # ===========================================================================

@@ -635,11 +635,13 @@ class TestHostileSchemeValues:
 # ---------------------------------------------------------------------------
 
 def _kpi_template_js():
-    """The ``kpi_div.text = (...)`` expression of the shipped callback."""
+    """The ``return (...)`` expression of the shipped callback's card
+    template, ``dash_kpi_card`` (which ``dash_apply_kpis`` assigns to
+    ``kpi_div.text``, and the build's ``_dash_kpi_card_html`` calls)."""
     js = dr._FILTER_JS
-    lo = js.index("kpi_div.text = (")
+    lo = js.index("return (", js.index("function dash_kpi_card("))
     hi = js.index(");", lo)
-    return js[lo + len("kpi_div.text = "):hi + 1]
+    return js[lo + len("return "):hi + 1]
 
 
 def _card_via_python(cfg, fmt):

@@ -384,6 +384,79 @@ class TestConfig:
         assert s.count("dash_apply_kpis(new_data,") == 1
 
 
+class TestTheCardIsThePages:
+    """ARCH-4 option B, task 5a: the first card's text, markup and kept
+    values are the page's rules -- dash_kpi_text, dash_kpi_card and
+    dash_kpi_of (dash_kpi_kept, then dash_kpi_value) -- the ones
+    dash_apply_kpis rewrites a card by after a move."""
+
+    def test_a_date_valued_statistic_in_a_number_format_takes_the_comma(self):
+        """Under set dp comma a date-valued statistic of a date written in
+        a number format (an explicit fmt(), or %9.0g) wrote a period on
+        the first draw (Python's text gave the writer no decimal mark),
+        where the page after a move, handed the format as %w,d
+        (_dash_dp_fmt), and Stata's display write a comma."""
+        got = dr._dash_format_kpi_value(15340.5, "%9.2f", "d", "mean",
+                                        {"d": "td"}, None, "comma")
+        assert got == "15340,50"
+        assert got == dr._dash_js("dash_kpi_text", 15340.5, "%9,2f", "td",
+                                  "")
+        assert dr._dash_format_kpi_value(15340.5, "%9.0g", "d", "max",
+                                         {"d": "td"}, None, "comma") \
+            == "15340,5"
+        # a %t picture is unchanged by the mark
+        assert dr._dash_format_kpi_value(15340.0, "%td", "d", "max",
+                                         {"d": "td"}, None, "comma") \
+            == "31dec2001"
+
+    def test_the_text(self):
+        assert dr._dash_js("dash_kpi_text", float("nan"), "%9.2f", "",
+                           "") == "."
+        assert dr._dash_js("dash_kpi_text", None, "%9.2f", "", "") == "."
+        assert dr._dash_format_kpi_value(1234.5678, "%9.2f", "x", "mean",
+                                         None, None, "comma") == "1234,57"
+        assert dr._dash_format_kpi_value(16777217.0, "%12.0f", "x", "mean",
+                                         None, "float") == "16777216"
+
+    def test_the_card(self):
+        k = {"bgcolor": "", "text_color": "#000000", "title": "T &amp; U",
+             "name_html": "k1", "color": "#ff0000", "subtitle": ""}
+        got = dr._dash_js("dash_kpi_card", k, "<1>")
+        assert got == dr._dash_kpi_card_html("T & U", "<1>", "", "red", "",
+                                             "k1", None)
+        assert '<div id="kpi_val_k1" style="font-size:36px; font-weight:' \
+               'bold; color:#ff0000;">&lt;1&gt;</div>' in got
+        assert "background:" not in got
+
+    def test_the_kept_values(self):
+        # a missing or zero weight drops its row; a string count keeps the
+        # strings that are not ""; a date in its Stata days
+        assert dr._dash_js("dash_kpi_of", [1.0, 2.0, 3.0, 4.0],
+                           [1.0, 0.0, float("nan"), 2.0], None, None, "sum",
+                           "", "fweight") == 9.0
+        assert dr._dash_js("dash_kpi_of", ["a", "", "b", None], None, None,
+                           None, "count", "", "") == 2.0
+        assert dr._dash_js("dash_kpi_of", [1.0, 2.0, 3.0], None,
+                           {2.0}, [1.0, 2.0, 3.0], "max", "", "") == 2.0
+        ms = [float(dr._STATA_EPOCH_UNIX_MS) + d * 86_400_000.0
+              for d in (10.0, 20.0)]
+        assert dr._dash_js("dash_kpi_of", ms, None, None, None, "mean",
+                           "td", "") == 15.0
+        s = pd.Series([3.0, 1.0, 2.0], index=[7, 8, 9])
+        w = pd.Series([1.0, 0.0, 1.0, 5.0], index=[9, 8, 7, 1])
+        assert dr.DashRenderer._kpi_statistic(s, "sum", weights=w,
+                                              kind="fweight") == 5.0
+
+    def test_a_string_is_no_number_but_for_a_count(self):
+        """The page's rule: a statistic but count and dcount keeps no
+        string (dash kpi refuses a string variable for those); Python read
+        text that looks like a number as one, a value the page never
+        gave after a move."""
+        s = pd.Series(["1.5", "2", ""], dtype=object)
+        assert math.isnan(dr.DashRenderer._kpi_statistic(s, "mean"))
+        assert dr.DashRenderer._kpi_statistic(s, "count") == 2.0
+
+
 def test_the_node_tests_ran(saved_moved):
     """The after-move cases run under node.  This asks for their fixture
     itself, so it proves node ran whichever worker it lands on; a machine

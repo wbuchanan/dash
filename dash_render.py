@@ -35916,36 +35916,24 @@ def _dash_kpi_card_html(title, value, subtitle, color, bgcolor, name,
                                 a spec-JSON caller with no scheme.
 
     Returns:
-        The card's HTML.
+        The card's HTML: the page's ``dash_kpi_card`` (the markup a move
+        rebuilds), handed what ``DashRenderer._kpi_callback_config`` hands
+        the page.  min(): a card narrows below 160px in a narrower cell
+        (TR-27.2).
     """
     text_color = _sanitize_css_color(
         getattr(scheme, "text_color", "") or "#000000", "#000000")
     # Sanitised, not merely escaped -- see _resolve_kpi_color.  These are
     # interpolated into a style attribute, where html.escape does not stop
-    # a CSS property injection.
+    # a CSS property injection.  No default bgcolor: an absent (or
+    # refused) bgcolor() leaves the class rule to colour the card.
     _c = _resolve_kpi_color(color, text_color, "color")
-    # No default: an absent (or refused) bgcolor() leaves the class rule
-    # to colour the card.
     _bg = _resolve_kpi_color(bgcolor, "", "bgcolor")
-    _t = html.escape(title or "")
-    _s = html.escape(subtitle or "")
-    _v = html.escape(str(value))
-    _n = html.escape(name or "kpi")
-    _bg_decl = f"background:{_bg}; " if _bg else ""
-    return (
-        f'<div class="db-kpi-card" style="{_bg_decl}border-radius:8px; '
-        f'padding:20px; text-align:center; min-height:110px; '
-        # min(): a card narrows below 160px in a narrower cell (TR-27.2).
-        # Last, so the JS twin's template holds no ");" before its end.
-        f'min-width:min(160px,100%)">'
-        f'<div style="font-size:13px; color:{text_color}; '
-        f'margin-bottom:6px;">{_t}</div>'
-        f'<div id="kpi_val_{_n}" style="font-size:36px; font-weight:bold; '
-        f'color:{_c};">{_v}</div>'
-        f'<div style="font-size:11px; color:{text_color}; '
-        f'margin-top:4px;">{_s}</div>'
-        f'</div>'
-    )
+    return _dash_js("dash_kpi_card", {
+        "bgcolor": _bg, "text_color": text_color,
+        "title": html.escape(title or ""),
+        "name_html": html.escape(name or "kpi"), "color": _c,
+        "subtitle": html.escape(subtitle or "")}, str(value))
 
 
 def _resolve_kpi_color(val: str, default: str, option: str = "") -> str:
@@ -38556,75 +38544,13 @@ function dash_apply_kpis(data_obj, kpi_config, kpi_divs, ROW_ID) {
         // unconditional one the first time any widget moves.
         const qset = k.has_qual ? new Set(k.qual_ids || []) : null;
         const rids = data_obj[ROW_ID];
-        // A string variable's missing value is "", and a string is no
-        // number: count and dcount keep the strings that are not "", every
-        // other statistic numbers only (dash kpi refuses a string variable
-        // for those).  isNaN() dropped EVERY string, so count(make) read 0
-        // from the first filter move on.
-        const _cnt = (k.stat === 'count' || k.stat === 'dcount');
-        // The kept values and their weights, pair by pair: a row with a
-        // missing or zero weight is dropped, as summarize drops it.
-        const vals = [];
-        const ws = [];
-        for (let qi = 0; qi < col.length; qi++) {
-            if (qset && !(rids && qset.has(rids[qi]))) continue;
-            let v = col[qi];
-            if (v === null || v === undefined) continue;
-            if (typeof v === 'string' ? !(_cnt && v !== '') : isNaN(v)) continue;
-            // WP-29 P0.20: a date in its Stata values, as summarize takes
-            // every statistic but count and dcount; a value with no Stata
-            // date is dropped (after the null test: Number(null) is 0).
-            if (k.unitkind) {
-                v = dash_stata_value_of(v, k.unitkind);
-                if (v === null) continue;
-            }
-            let w = 1;
-            if (wcol) {
-                w = wcol[qi];
-                if (w === null || w === undefined || typeof w !== 'number' ||
-                        !isFinite(w) || w === 0) continue;
-            }
-            vals.push(v);
-            ws.push(w);
-        }
-
-        // The statistic over the kept rows: dash_kpi_value, the rule the
-        // build's DashRenderer._kpi_statistic calls (ARCH-4 option B).
-        const result = dash_kpi_value(vals, ws, wkind, k.stat, !!wcol);
-        let text;
-        if (result === null || result === undefined ||
-                Number.isNaN(result)) {
-            // A missing statistic, as Stata displays one.
-            text = '.';
-        } else if (k.datekind) {
-            // Already a Stata date (WP-29 P0.20): written in its picture.
-            text = dash_fmt_text(result, k.fmt);
-        } else {
-            // Stata's display of the effective format (WP-28, GAPS2 E1):
-            // the text _dash_format_kpi_value wrote as the page opened.
-            text = dash_fmt_text(result, k.fmt, k.storage);
-        }
-
-        // Rebuild the complete Div HTML and assign to the Bokeh model property.
-        // Using template literals here is fine — the JS is embedded via CustomJS
-        // args (never interpolated from user input).
-        // The same markup _dash_kpi_card_html builds: the scheme's card
-        // colours are the .db-kpi-card rule on the Div, so no background
-        // is written unless the KPI has an explicit bgcolor().  The value
-        // div keeps its id (the name travels HTML-escaped as name_html):
-        // the rebuild used to drop it, so the card changed shape on the
-        // first filter move.  test_scheme_review_fixes diffs this
-        // template against the Python card.
-        kpi_div.text = (
-            '<div class="db-kpi-card" style="' +
-            (k.bgcolor ? 'background:' + k.bgcolor + '; ' : '') +
-            'border-radius:8px; padding:20px; ' +
-            'text-align:center; min-height:110px; min-width:min(160px,100%)">' +
-            '<div style="font-size:13px; color:' + k.text_color + '; margin-bottom:6px;">' + k.title + '</div>' +
-            '<div id="kpi_val_' + k.name_html + '" style="font-size:36px; font-weight:bold; color:' + k.color + ';">' + dash_html_escape(text) + '</div>' +
-            '<div style="font-size:11px; color:' + k.text_color + '; margin-top:4px;">' + k.subtitle + '</div>' +
-            '</div>'
-        );
+        // The statistic over the kept rows (dash_kpi_of), its text and the
+        // complete Div HTML, assigned to the Bokeh model property: the
+        // rules the build's first card is written by.
+        const result = dash_kpi_of(col, wcol, qset, rids, k.stat, k.unitkind,
+                                   wkind);
+        kpi_div.text = dash_kpi_card(
+            k, dash_kpi_text(result, k.fmt, k.datekind, k.storage));
     }
 }
 
@@ -38834,6 +38760,85 @@ function dash_kpi_value(vals, ws, wkind, stat, weighted) {
     }
 
     return result;
+}
+
+// (Below dash_kpi_value, so the brush callback's slice from dash_pctl
+// carries the card's rules too.)
+// A card's statistic over a column (WP-31 H2k): the values kept, pair by
+// pair with their weights (dash_kpi_kept), then dash_kpi_value.  The
+// build's DashRenderer._kpi_statistic calls it (ARCH-4 option B).
+function dash_kpi_of(col, wcol, qset, rids, stat, unitkind, wkind) {
+    const [vals, ws] = dash_kpi_kept(col, wcol, qset, rids, stat, unitkind);
+    return dash_kpi_value(vals, ws, wkind, stat, !!wcol);
+}
+// The values a card's statistic is taken of and their weights, pair by
+// pair, as summarize keeps them: rows outside qset (the card's own if/in,
+// by identity in rids) and missing values are dropped; a string
+// variable's missing value is "", and a string is no number: count and
+// dcount keep the strings that are not "", every other statistic numbers
+// only (dash kpi refuses a string variable for those) -- isNaN() dropped
+// EVERY string, so count(make) read 0 from the first filter move on; a
+// date is read in its Stata values under unitkind (WP-29 P0.20: summarize
+// takes every statistic but count and dcount of them), a value with no
+// Stata date dropped (after the null test: Number(null) is 0); a row
+// with a missing or zero weight is dropped.  [vals, ws].
+function dash_kpi_kept(col, wcol, qset, rids, stat, unitkind) {
+    const _cnt = (stat === 'count' || stat === 'dcount');
+    const vals = [];
+    const ws = [];
+    for (let qi = 0; qi < col.length; qi++) {
+        if (qset && !(rids && qset.has(rids[qi]))) continue;
+        let v = col[qi];
+        if (v === null || v === undefined) continue;
+        if (typeof v === 'string' ? !(_cnt && v !== '') : isNaN(v)) continue;
+        if (unitkind) {
+            v = dash_stata_value_of(v, unitkind);
+            if (v === null) continue;
+        }
+        let w = 1;
+        if (wcol) {
+            w = wcol[qi];
+            if (w === null || w === undefined || typeof w !== 'number' ||
+                    !isFinite(w) || w === 0) continue;
+        }
+        vals.push(v);
+        ws.push(w);
+    }
+    return [vals, ws];
+}
+// A card's text (_dash_format_kpi_value on the first draw): a missing
+// statistic is ".", as Stata displays one; a date-valued statistic of a
+// date (datekind, WP-29 P0.20), already a Stata date, is written in its
+// picture; anything else in the effective format with its storage type
+// (WP-28, GAPS2 E1; the decimal comma travels in fmt, _dash_dp_fmt).
+function dash_kpi_text(result, fmt, datekind, storage) {
+    if (result === null || result === undefined ||
+            Number.isNaN(result)) {
+        return '.';
+    } else if (datekind) {
+        return dash_fmt_text(result, fmt);
+    }
+    return dash_fmt_text(result, fmt, storage);
+}
+// A card's markup (_dash_kpi_card_html on the first draw): the scheme's
+// card colours are the .db-kpi-card rule on the Div, so no background is
+// written unless the KPI has an explicit bgcolor().  The value div keeps
+// its id (the name travels HTML-escaped as name_html): the rebuild used
+// to drop it, so the card changed shape on the first filter move.  k's
+// title and subtitle arrive escaped and its colours sanitised; the text
+// is escaped here.  test_scheme_review_fixes diffs this template against
+// the card the build writes.
+function dash_kpi_card(k, text) {
+    return (
+        '<div class="db-kpi-card" style="' +
+        (k.bgcolor ? 'background:' + k.bgcolor + '; ' : '') +
+        'border-radius:8px; padding:20px; ' +
+        'text-align:center; min-height:110px; min-width:min(160px,100%)">' +
+        '<div style="font-size:13px; color:' + k.text_color + '; margin-bottom:6px;">' + k.title + '</div>' +
+        '<div id="kpi_val_' + k.name_html + '" style="font-size:36px; font-weight:bold; color:' + k.color + ';">' + dash_html_escape(text) + '</div>' +
+        '<div style="font-size:11px; color:' + k.text_color + '; margin-top:4px;">' + k.subtitle + '</div>' +
+        '</div>'
+    );
 }
 
 // Stata's kernels ([R] kdensity), mirroring _KERNELS in dash_render.py.
@@ -74986,19 +74991,20 @@ def _dash_format_kpi_value(value, fmt_str, varname="", stat="",
         storage:   The variable's storage type (``"float"`` widens).
 
     Returns:
-        The card's text.
+        The card's text: the page's ``dash_kpi_text``, given what the
+        page's kpi_config gives it (``DashRenderer._kpi_callback_config``):
+        the decimal comma inside the format (``_dash_dp_fmt``), the date
+        kind only for a date-valued statistic.
     """
     fmt = str(fmt_str or "").strip() or "%9.0g"
     try:
         v = float(value)
     except (TypeError, ValueError):
         return "."
-    if math.isnan(v):
-        return "."
     kind = (date_vars or {}).get(varname)
-    if kind and _dash_kpi_date_valued(stat):
-        return _dash_fmt_text(v, fmt)  # no dp: a %t picture
-    return _dash_fmt_text(v, fmt, storage, dp=_dash_page_dp(dp))
+    return _dash_js("dash_kpi_text", v, _dash_dp_fmt(fmt, _dash_page_dp(dp)),
+                    kind if kind and _dash_kpi_date_valued(stat) else "",
+                    storage)
 
 
 def _dash_placement_map(layout_opt, valid_names=None):
@@ -81621,7 +81627,8 @@ class DashRenderer:
     def _kpi_statistic(col: "pd.Series", stat: str, weights=None,
                        kind: str = "") -> float:
         """Compute one KPI statistic the way Stata computes it: the page's
-        ``dash_kpi_value``, over the column's kept values.
+        ``dash_kpi_of`` -- the values it keeps (``dash_kpi_kept``, the rule
+        a move keeps them by) and ``dash_kpi_value`` over them.
 
         Stata's percentile is Hyndman-Fan type 2 (p75 of ``mpg`` in
         ``sysuse auto`` is 25, where pandas' default gives 24.75); variance
@@ -81652,30 +81659,32 @@ class DashRenderer:
             ValueError: for an unknown statistic.
         """
         s = str(stat).lower().strip()
-        if not pd.api.types.is_numeric_dtype(col):
-            # A Stata string variable -- held as pandas' string dtype or as
-            # objects -- whose missing value is "", which dropna() keeps.
-            col = col[[not (isinstance(v, str) and v == "") for v in col]]
+        numeric = pd.api.types.is_numeric_dtype(col)
         if weights is None:
-            w = np.ones(len(col))
+            w = None
         elif isinstance(weights, pd.Series):
             w = pd.to_numeric(weights.reindex(col.index),
                               errors="coerce").to_numpy(dtype=float)
         else:
             w = np.asarray(weights, dtype=float)
-        keep = np.isfinite(w) & (w != 0)
-        if not keep.all():
-            col = col[keep]
-            w = w[keep]
         if len(col) and s not in _DASH_KPI_RULE_STATS \
                 and _dash_kpi_pctile(s) is None:
             raise ValueError(f"Unknown KPI statistic: '{stat}'")
-        vals = (list(col) if s in ("count", "dcount")
-                and not pd.api.types.is_numeric_dtype(col)
-                else col.to_numpy(dtype=float))
-        return float(_dash_js("dash_kpi_value", vals, w,
-                              str(kind or "") if weights is not None else "",
-                              s, weights is not None))
+        if numeric:
+            vals = col.to_numpy(dtype=float)
+        else:
+            # A Stata string variable -- held as pandas' string dtype or
+            # as objects -- whose missing value is "", which dropna()
+            # keeps: the page's rule drops it, and every string for a
+            # statistic but count and dcount (dash kpi refuses a string
+            # variable for those).
+            vals = [None if v is None or (isinstance(v, float)
+                                          and math.isnan(v)) else v
+                    for v in col]
+        # The values kept and their weights, pair by pair, and the
+        # statistic over them: the page's dash_kpi_of, in one call.
+        return float(_dash_js("dash_kpi_of", vals, w, None, None, s, "",
+                              str(kind or "") if weights is not None else ""))
 
     def _compute_kpi_stat_on_df(
         self, df: "pd.DataFrame", stat: str, varname: str,

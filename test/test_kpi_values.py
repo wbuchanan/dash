@@ -363,9 +363,11 @@ class TestKpisUnderFiltering:
                      js.index("// agg_sources is a Bokeh model list")]
         # The statistic is the page's dash_kpi_value, which the card's
         # recompute calls (ARCH-4 option B moved it out of
-        # dash_apply_kpis, the build calls it too).
+        # dash_apply_kpis, the build calls it too), through dash_kpi_of
+        # since task 5a.
         assert "function dash_kpi_value(" in helpers
-        assert "dash_kpi_value(vals, ws, wkind, k.stat, !!wcol)" in js
+        assert "dash_kpi_value(vals, ws, wkind, stat, !!wcol)" in js
+        assert "dash_kpi_of(col, wcol, qset, rids, k.stat, k.unitkind," in js
         harness = (
             helpers
             + "\nconst vals = " + json.dumps([float(v) for v in values]) + ";"
@@ -450,9 +452,13 @@ class TestKpisUnderFiltering:
         if node is None:
             pytest.skip("node is not installed")
         js = dash_render._FILTER_JS
-        lo = js.index("        let text;")
-        hi = js.index("        // Rebuild the complete Div HTML", lo)
-        block = js[lo:hi]
+        # The branch is the page's dash_kpi_text since task 5a, which the
+        # callback calls on the card's config.
+        assert "dash_kpi_text(result, k.fmt, k.datekind, k.storage)" in js
+        lo = js.index("function dash_kpi_text(")
+        hi = js.index("\n}\n", lo) + 3
+        block = (js[lo:hi] + "\nconst text = dash_kpi_text(result, k.fmt, "
+                 "k.datekind, k.storage);\n")
         # The writer the branch calls is Stata's own format writer,
         # dash_fmt_text (WP-28 section 11, GAPS2 E1; it replaced
         # dash_numfmt), which the page prepends to its callbacks.
@@ -740,7 +746,7 @@ class TestQualifiedKpiUnderFiltering:
         # The KPI recompute now lives in dash_apply_kpis(), whose parameter
         # is `data_obj' so the brush path can pass the selected rows.
         lo = js.index("    const col = data_obj[k.varname];")
-        hi = js.index("    let text;", lo)
+        hi = js.index("        kpi_div.text = dash_kpi_card(", lo)
         block = js[lo:hi]
         payload = {
             "__dash_row__": [int(r) for r, _ in rows],
