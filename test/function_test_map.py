@@ -57,6 +57,8 @@ FUNCTIONS = {
  '_dash_js_key': 'test/test_js_engine.py::TestNumberText::test_a_key_is_its_text',
  '_dash_js_enc': 'test/test_js_engine.py::TestTheCodec::test_a_value_comes_back_as_it_went',
  '_dash_js_dec': 'test/test_js_engine.py::TestTheCodec::test_dec_reads_each_tag',
+ '_dash_js_rows': 'test/test_js_engine.py::TestTheCodec::test_the_scripts_rows_come_back_as_one_block',
+ '_dash_js_big': 'test/test_js_engine.py::TestTheCodec::test_a_large_result_comes_back_as_binary',
  '_DashJsRefs.__init__': 'test/test_js_engine.py::TestStandIns::test_a_stand_in_passed_twice_is_one_object',
  '_DashJsRefs.ref': 'test/test_js_engine.py::TestStandIns::test_a_stand_in_passed_twice_is_one_object',
  '_dash_js_on_models': 'test/test_js_engine.py::TestStandIns::test_the_page_relevels_the_build_s_models',

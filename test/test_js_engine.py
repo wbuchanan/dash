@@ -328,6 +328,92 @@ class TestTheCodec:
         finally:
             st["ctx"].eval("delete LIB.__dash_test_kinds; 0")
 
+    def test_the_scripts_rows_come_back_as_one_block(self):
+        # BUGS.md "A page function's rows came back one number at a time":
+        # qfit's design, 100,000 rows of three numbers, crossed as 400,000
+        # JSON values decoded one by one (0.2 s), where Python's matrices
+        # go to the page as one block of doubles.  Eight or more numeric
+        # rows of one length now come back as one block ($r), in the types
+        # a row at a time gave: lists of floats, and under arrays="numpy"
+        # a numpy array for each row of eight or more.
+        st = dr._dash_js_engine()
+        st["ctx"].eval(
+            "LIB.__dash_test_rows = function (n, c, odd) { const o = [];"
+            " for (let i = 0; i < n; i++) { const r = [];"
+            "  for (let j = 0; j < c; j++) r.push(i * 10 + j + 0.5);"
+            "  o.push(r); }"
+            " if (n > 3) { o[1][0] = NaN; o[2][0] = -0; o[3][0] = Infinity; }"
+            " if (odd === 1) o[5].push(1); if (odd === 2) o[5][0] = 'x';"
+            " return o; }; 0")
+        try:
+            def run(*args):
+                return dr._dash_js_run("dashjs_call", "__dash_test_rows",
+                                       list(args))
+            want = [[i * 10 + j + 0.5 for j in range(3)] for i in range(9)]
+            want[1][0], want[2][0], want[3][0] = math.nan, -0.0, math.inf
+            assert '"$r"' in run(9.0, 3.0, 0.0)
+            got = dr._dash_js("__dash_test_rows", 9.0, 3.0, 0.0)
+            assert _same(got, want) and got[2][0].hex() == (-0.0).hex()
+            assert all(type(r) is list for r in got)
+            wide = dr._dash_js("__dash_test_rows", 9.0, 8.0, 0.0,
+                               arrays="numpy")
+            assert all(isinstance(r, np.ndarray) and r.shape == (8,)
+                       for r in wide)
+            assert wide[4].tolist() == [40.5 + j for j in range(8)]
+            narrow = dr._dash_js("__dash_test_rows", 9.0, 3.0, 0.0,
+                                 arrays="numpy")
+            assert _same(narrow, want)
+            assert all(type(r) is list for r in narrow)
+            # fewer than eight rows, rows of two lengths, a row with a
+            # text: a row at a time, as before
+            for args in ((3.0, 3.0, 0.0), (9.0, 3.0, 1.0), (9.0, 3.0, 2.0)):
+                assert '"$r"' not in run(*args)
+            odd = dr._dash_js("__dash_test_rows", 9.0, 3.0, 2.0)
+            assert odd[5][0] == "x" and odd[6] == [60.5, 61.5, 62.5]
+        finally:
+            st["ctx"].eval("delete LIB.__dash_test_rows; 0")
+
+    def test_a_large_result_comes_back_as_binary(self):
+        # BUGS.md "A large result crossed back as base64 text": dot's rows,
+        # 2,000,000 values a column, came back as 64 MB of base64 in JSON
+        # that Python parsed and decoded (0.5 s of a 100,000-row build).
+        # An array of 4,096 numbers or more now comes back as the engine's
+        # own buffer, copied out after the call ($B; rows as one block,
+        # $R): the same doubles, in the same types, and the engine keeps
+        # none of them after.
+        st = dr._dash_js_engine()
+        st["ctx"].eval(
+            "LIB.__dash_test_big = function (n, c) {"
+            " const a = Array.from({length: n}, (_, i) => i / 7);"
+            " a[1] = NaN; a[2] = -0; a[3] = -Infinity;"
+            " const rows = [];"
+            " for (let i = 0; i < n; i++) rows.push([i, i / 3, -i].slice(0, c));"
+            " return {a: a, t: Float64Array.from(a), rows: rows, small: [1, 2]};"
+            " }; 0")
+        try:
+            want = [i / 7 for i in range(5000)]
+            want[1], want[2], want[3] = math.nan, -0.0, -math.inf
+            text = dr._dash_js_run("dashjs_call", "__dash_test_big",
+                                   [5000.0, 3.0])
+            assert '"$B"' in text and '"$R"' in text and '"$b"' not in text
+            got = dr._dash_js("__dash_test_big", 5000.0, 3.0)
+            assert _same(got["a"], want) and _same(got["t"], want)
+            assert _same(got["small"], [1.0, 2.0])
+            assert got["rows"][7] == [7.0, 7 / 3, -7.0]
+            assert all(type(r) is list for r in got["rows"])
+            num = dr._dash_js("__dash_test_big", 5000.0, 3.0, arrays="numpy")
+            assert isinstance(num["a"], np.ndarray)
+            assert num["a"].tobytes() == np.array(want).tobytes()
+            assert num["a"].flags.writeable
+            assert all(type(r) is list for r in num["rows"])
+            assert st["call"]("DASHJS_BIG.length") == 0
+            # under 4,096 numbers: base64 text as before
+            small = dr._dash_js_run("dashjs_call", "__dash_test_big",
+                                    [100.0, 3.0])
+            assert '"$B"' not in small and '"$R"' not in small
+        finally:
+            st["ctx"].eval("delete LIB.__dash_test_big; 0")
+
     def test_dec_reads_each_tag(self):
         assert dr._dash_js_dec({"$n": "-0"}).hex() == (-0.0).hex()
         assert dr._dash_js_dec({"$u": 1}) is None
@@ -420,6 +506,21 @@ class TestTheMemo:
         out = dr._dash_js_memo("dash_fmt_parse", "%9.2f")
         out["mutated"] = True
         assert "mutated" not in dr._dash_js_memo("dash_fmt_parse", "%9.2f")
+
+    def test_a_remembered_large_result_is_read_afresh(self, counted):
+        # the memo keeps the text and the arrays it names; each use gets
+        # its own copy, so a caller that changes one changes nothing kept
+        st = dr._dash_js_engine()
+        st["ctx"].eval(
+            "LIB.__dash_test_grid = function (n) {"
+            " return Array.from({length: n}, (_, i) => i * 0.5); }; 0")
+        try:
+            first = dr._dash_js_memo("__dash_test_grid", 6000.0)
+            first[0] = 99.0
+            again = dr._dash_js_memo("__dash_test_grid", 6000.0)
+            assert again[:3] == [0.0, 0.5, 1.0] and len(again) == 6000
+        finally:
+            st["ctx"].eval("delete LIB.__dash_test_grid; 0")
 
     def test_a_full_memo_starts_afresh(self, counted, monkeypatch):
         monkeypatch.setattr(dr, "_DASH_JS_MEMO_MAX", 2)
