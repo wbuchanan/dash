@@ -54510,13 +54510,19 @@ function dash_cvar_ticks(lo, hi, ts) {
                            !!ts.minmax);
 }
 function dash_cvar_to_ms(u, kind) {
-  // _dash_units_to_axis, one value: a date kind's Stata units as epoch ms.
+  // _dash_units_to_axis, one value: a date kind's Stata units as epoch ms;
+  // NaN outside Stata's dates, 01jan0100 to 31dec9999, where there is no
+  // date to draw (dash_date_units' own range).
   const E = dash_ts_unit_to_ms(0, "td");
-  if (kind === "td") return u * 86400000 + E;
-  if (kind === "tc" || kind === "tC") return u + E;
-  const f = Math.floor(u);
-  const a = dash_ts_unit_to_ms(f, kind), b = dash_ts_unit_to_ms(f + 1, kind);
-  return u === f ? a : a + (u - f) * (b - a);
+  let ms;
+  if (kind === "td") ms = u * 86400000 + E;
+  else if (kind === "tc" || kind === "tC") ms = u + E;
+  else {
+    const f = Math.floor(u);
+    const a = dash_ts_unit_to_ms(f, kind), b = dash_ts_unit_to_ms(f + 1, kind);
+    ms = u === f ? a : a + (u - f) * (b - a);
+  }
+  return Number.isNaN(dash_date_units(ms, "tc")) ? NaN : ms;
 }
 function dash_cvar_key_ticks(pl, lo, hi) {
   // _dash_cvar_key_ticks: the bar ticked over lo .. hi (column units).

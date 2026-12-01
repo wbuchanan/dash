@@ -558,7 +558,12 @@ _SAVED_DIGEST = (
     # the page's two natscale models, and dates.ticks retired; script text
     # only: the three script constants of b7c6e0a9 spliced into the new
     # tree give f54d9d3; the same under both Pythons.
-    "63274dcce4b5ab7b4537814d58759cc4731934e5ffb5db9d2c7b7f351cdbafc5")
+    # old -> new: 63274dc -> 8f4dafa: BUGS.md "The page's dash_cvar_to_ms
+    # placed a %td or %tc value outside Stata's dates on the axis" (the
+    # colour key's date position NaN past Stata's dates); script text
+    # only: the two script constants of eb202727 spliced into the new tree
+    # give 63274dc; the same under both Pythons.
+    "8f4dafa98edfd7ca1070c6f602c264b5463fc9c6efdd7b59093f77c2896bc4b0")
 
 
 # ===========================================================================
