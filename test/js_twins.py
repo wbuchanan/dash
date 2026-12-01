@@ -166,8 +166,6 @@ PAIRS = {
     "dash_axis_period_ends": {"py": "_dash_bar_half_ends", "route": "engine", "how": "hand", "kind": "vectors",
         "tests": ["test_axis_rows_p9.py", "test_bar_half_ends_range.py"],
         "keeps": "Python takes a column and returns the low and high ends as two arrays; a bar in axis units keeps its arithmetic, x -+ d, as the page's hull does inline"},
-    "dash_axis_rows": {"py": "SchemeParser._axis_rows", "how": "hand", "kind": "models",
-        "tests": []},
     "dash_bar_span": {"py": "_dash_bar_span", "route": "engine",
         "keeps": "Python leaves out the rows missing both x and y, as the build writes the page's rows", "how": "hand", "kind": "models",
         "tests": ["test_csp_browser.py", "test_noted_options_drawn.py"]},
@@ -185,7 +183,8 @@ PAIRS = {
     "dash_contour_surface": {"py": "_dash_contour_surface", "route": "engine",
         "keeps": "Python keeps the cap: above its most distinct points a seeded subsample (numpy's generator) on the bounded fallback grid, valued by the page's dash_contour_values", "how": "hand", "kind": "vectors",
         "tests": ["test_contour_js.py"]},
-    "dash_contourline_legend": {"py": "_dash_contourline_legend_follow", "how": "hand", "kind": "models",
+    "dash_contourline_legend": {"py": "_dash_contourline_legend_follow", "route": "engine",
+        "keeps": "Python builds stand-ins for the legend and its items and copies back each item's label, line colour and width and the legend's items", "how": "hand", "kind": "models",
         "tests": ["test_line_width_units.py", "test_named_styles.py", "test_unlabelled_variables.py"]},
     "dash_count_ticks": {"py": "_dash_count_ticks", "route": "engine", "how": "same",
         "keeps": "the Python asks Stata for its own ticks while it builds the page; the page has the natscale model alone"},
@@ -385,14 +384,12 @@ PAIRS = {
     "dash_r_ts_yearly": {"py": None, "route": "engine", "how": "same"},
     "dash_r_unique_sorted": {"py": "_dash_r_unique_sorted", "how": "same", "generated": True},
     "dash_r_ymd": {"py": None, "route": "engine", "how": "same"},
-    "dash_rarea_bound_kept": {"py": "_dash_rarea_one_bound", "how": "hand", "kind": "vectors",
+    "dash_rarea_bound_kept": {"py": "_dash_rarea_one_bound", "route": "engine", "how": "hand", "kind": "vectors",
         "tests": ["test_csp_browser.py", "test_rarea_gap.py"]},
     "dash_rarea_chain_at": {"py": None, "route": "engine", "how": "hand", "kind": "uncalled",
         "tests": []},
     "dash_rarea_stairs": {"py": "_dash_rarea_stairs", "route": "engine", "how": "hand", "kind": "uncalled",
         "tests": ["test_rarea_gap.py"]},
-    "dash_recast_data": {"py": "GlyphMapper._tag_recast", "how": "hand", "kind": "vectors",
-        "tests": []},
     "dash_refline_extent": {"py": "_dash_refline_extents", "route": "engine",
         "keeps": "Python finds each line's arrow, its range, the range's margin and whether the axis is a log one", "how": "hand", "kind": "models",
         "tests": ["test_refline_extent.py", "test_refline_frame.py"]},
@@ -432,4 +429,14 @@ PAIRS = {
     "dash_wpctl": {"py": "_stata_weighted_percentile", "route": "engine", "how": "same"},
 }
 
-NOT_TWINS = {}
+NOT_TWINS = {
+    # A script function whose Python namesake holds no copy of its rule
+    # (ARCH-4 option B, 01dec2026): the reason for each.
+    "dash_axis_rows": "the page's rows a filter keeps (its indices or "
+                      "booleans); SchemeParser._axis_rows reads a scheme's "
+                      "style rows: a shared name, no shared rule",
+    "dash_recast_data": "the page rebuilds a recast layer's data by each "
+                        "column's role after a move; GlyphMapper._tag_recast "
+                        "reads those roles off the built columns for it: two "
+                        "halves of one exchange, no rule written twice",
+}

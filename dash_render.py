@@ -34872,37 +34872,41 @@ def _dash_contourline_legend_follow(rec, cuts, colours, widths):
     the lines' *colours* and *widths* (px): one key a cut, highest first,
     labelled by clabels() else the cut in the record's format, from the
     record's pool (WP-42 LT-22: after a filter move twoway keys the levels
-    it draws over the kept rows).  The page's twin is
-    ``dash_contourline_legend``.  Never raises; a model is written only
-    when its value changes."""
+    it draws over the kept rows).  The page's own
+    ``dash_contourline_legend``, run on stand-ins for the legend and its
+    items; Python copies back each item's label, line colour and width and
+    the legend's items.  Never raises; a model is written only when its
+    value changes."""
     try:
         pool = list(rec["pool"])
-        k = min(len(cuts), len(pool))
-        labs = list(rec.get("labs") or [])
-        for i in range(k):
-            text = labs[i] if i < len(labs) else _dash_fmt_text(
-                float(cuts[i]), rec.get("fmt") or "%9.0g",
-                dp=rec.get("dp") or "period")
-            it = pool[i]
-            cur = it.label
-            cur = getattr(cur, "value", cur if not isinstance(cur, dict)
-                          else cur.get("value"))
-            if cur != text:
-                # A bare string set on a built item is a field (Bokeh).
-                it.label = {"value": text}
-            g = it.renderers[0].glyph
-            if colours:
-                c = colours[min(i, len(colours) - 1)]
-                if g.line_color != c:
-                    g.line_color = c
-            if widths:
-                w = float(widths[min(i, len(widths) - 1)])
-                if g.line_width != w:
-                    g.line_width = w
-        items = list(reversed(pool[:k]))
         lg = rec["legend"]
-        if list(lg.items) != items:
-            lg.items = items
+        items = [DashStandIn(
+            i=float(i), label=getattr(it.label, "value", it.label
+                                      if not isinstance(it.label, dict)
+                                      else it.label.get("value")),
+            renderers=[{"glyph": DashStandIn(
+                line_color=it.renderers[0].glyph.line_color,
+                line_width=float(it.renderers[0].glyph.line_width))}])
+            for i, it in enumerate(pool)]
+        _r, (after, *_rest) = _dash_js_after(
+            "dash_contourline_legend",
+            DashStandIn(legend=DashStandIn(items=[]), pool=items,
+                        labs=list(rec.get("labs") or []),
+                        fmt=rec.get("fmt") or "%9.0g",
+                        dp=rec.get("dp") or "period"),
+            [float(c) for c in cuts], list(colours or []),
+            [float(w) for w in widths or []])
+        for it, b in zip(pool, after["pool"]):
+            if isinstance(b["label"], dict):
+                it.label = {"value": b["label"]["value"]}
+            g, gb = it.renderers[0].glyph, b["renderers"][0]["glyph"]
+            if g.line_color != gb["line_color"]:
+                g.line_color = gb["line_color"]
+            if g.line_width != gb["line_width"]:
+                g.line_width = gb["line_width"]
+        new = [pool[int(x["i"])] for x in after["legend"]["items"]]
+        if list(lg.items) != new:
+            lg.items = new
     except (KeyError, AttributeError, TypeError, ValueError, IndexError):
         return
 
@@ -79584,78 +79588,34 @@ def _dash_join_key(source, sort_keys, col):
 
 def _dash_rarea_one_bound(cols, order, xvar, y1var, y2var):
     """rarea's rows with one bound missing, as twoway's polygon draws them
-    (WP-31 G6; WP-47 PIC-17).
+    (WP-31 G6; WP-47 PIC-17): the page's ``dash_rarea_bound_kept``.
 
     twoway's rarea polygon (test/fixtures/rarea_gap_truth.json) spans the
     rows, in join order, from the first to the last that has x and the
     first bound *y1var*: it runs forward along y1 through every such row
     that has it and back along *y2var* through every one that has it, and
     closes straight from y1's last point to the last y2 point and from the
-    first y2 point to y1's first point (G04, G15, G17: a y2 missing at an
-    end of the span; a y2 point outside the span is left out).  A VArea
-    needs both bounds at each x, so a row missing one takes the point the
-    polygon's edge passes at its x: the straight line between that
-    bound's neighbours in the join order, y1's end points standing in for
-    y2 at an end of the span that has none (a row the line passes outside
-    its neighbours' x, unsorted, adds a spike of no area).  Rows outside
-    the span, and rows missing x or both bounds, are left out.  *cols*
-    hold the columns in join order and *order* the row indices; returns
-    both, filtered.  _FILTER_JS's dash_rarea_bound_kept is the twin.
-
+    first y2 point to y1's first point (G04, G15, G17).  A row missing one
+    bound takes the point the polygon's edge passes at its x: the straight
+    line between that bound's neighbours in the join order, y1's end
+    points standing in for y2 at an end of the span that has none.  Rows
+    outside the span, and rows missing x or both bounds, are left out.
     D80 batch 6: the result also holds _DASH_RAREA_OUTLINE_COLS, each
-    bound's outline over its own points -- y1's rows, y2's rows and the
-    stand-ins -- where a row whose bound was filled repeats the bound's
-    point before it, so an unsorted outline draws no spike (G08, G21).
-    """
-    x = np.asarray(cols[xvar], dtype=float)
-    out = {k: np.asarray(v, dtype=float).copy() for k, v in cols.items()}
-    y1 = out[y1var]
-    y2 = out[y2var]
-    fin = np.isfinite(x)
-    keep = np.zeros(len(x), dtype=bool)
-    h1 = np.flatnonzero(fin & np.isfinite(y1))
-    oc = [np.full(len(x), np.nan) for _ in range(4)]
-    if len(h1):
-        a, b = int(h1[0]), int(h1[-1])
-        keep[a:b + 1] = (fin & (np.isfinite(y1) | np.isfinite(y2)))[a:b + 1]
-        h2 = [i for i in range(a, b + 1) if fin[i] and np.isfinite(y2[i])]
-        px = [x[i] for i in h2]
-        py = [y2[i] for i in h2]
-        pos = list(h2)
-        if not h2 or h2[0] != a:
-            pos, px, py = [a] + pos, [x[a]] + px, [y1[a]] + py
-        if not h2 or h2[-1] != b:
-            pos, px, py = pos + [b], px + [x[b]], py + [y1[b]]
-        for yb, cp, cx, cy in ((y1, list(h1), [x[i] for i in h1],
-                                [y1[i] for i in h1]), (y2, pos, px, py)):
-            cp = np.asarray(cp, dtype=np.int64)
-            for i in np.flatnonzero(keep & ~np.isfinite(yb)):
-                j = int(np.searchsorted(cp, i))
-                if j < len(cp) and cp[j] == i:
-                    yb[i] = cy[j]
-                    continue
-                xa, ya, xc, yc = cx[j - 1], cy[j - 1], cx[j], cy[j]
-                yb[i] = ya if xc == xa else (
-                    ya + (x[i] - xa) * (yc - ya) / (xc - xa))
-        # Each bound's outline: its chain's point at a row the chain has,
-        # else the chain's point before it.
-        for (ox, oy), cp, cx, cy in (((oc[0], oc[1]), list(h1),
-                                      [x[i] for i in h1],
-                                      [y1[i] for i in h1]),
-                                     ((oc[2], oc[3]), pos, px, py)):
-            at = {}
-            for k, i in enumerate(cp):
-                at.setdefault(int(i), k)
-            last = None
-            for i in np.flatnonzero(keep):
-                k = at.get(int(i))
-                if k is not None:
-                    last = (cx[k], cy[k])
-                if last is not None:
-                    ox[i], oy[i] = last
-    out.update(zip(_DASH_RAREA_OUTLINE_COLS, oc))
-    return ({k: v[keep] for k, v in out.items()},
-            np.asarray(order)[keep])
+    bound's outline over its own points (G08, G21).  *cols* hold the
+    columns in join order and *order* the row indices; returns both,
+    filtered, the columns as float arrays."""
+    n = len(np.asarray(cols[xvar]))
+    nd = {k: np.asarray(v, dtype=float) for k, v in cols.items()}
+    for c in _DASH_RAREA_OUTLINE_COLS:
+        nd[c] = np.full(n, np.nan)
+    nd["__dash_order"] = np.asarray(order, dtype=float)
+    out = _dash_js("dash_rarea_bound_kept", nd,
+                   {"x": xvar, "y1": y1var, "y2": y2var, "raw": [],
+                    "oc": list(_DASH_RAREA_OUTLINE_COLS)}, "__dash_order",
+                   arrays="numpy")
+    kept = np.asarray(out.pop("__dash_order"), dtype=float)
+    return ({k: np.asarray(v, dtype=float) for k, v in out.items()},
+            kept.astype(np.asarray(order).dtype))
 
 
 def _dash_rarea_stairs(x, y1, y2, style, clip=False):
