@@ -1496,71 +1496,32 @@ def _stata_dates_to_datetime(values: "pd.Series", kind: str,
         # milliseconds, so a %tC value is cofC()'s first.
         raw = _dash_tc_from_tC(raw)
 
-    def _from_parts(year, month):
-        # Days after 01jan1960 of the first day of each (year, month): the
-        # months after 1970m1 read as numpy months, whose first days numpy
-        # counts in days after 01jan1970 on the proleptic Gregorian
-        # calendar Stata uses.  Every year here is already within
-        # 100..9999, so nothing can overflow.
-        months = ((np.asarray(year, dtype=np.int64) - 1970) * 12
-                  + (np.asarray(month, dtype=np.int64) - 1))
-        days_1970 = months.astype("datetime64[M]").astype(
-            "datetime64[D]").astype(np.int64)
-        return days_1970 - _STATA_EPOCH_UNIX_MS // 86_400_000
-
-    # Milliseconds after 01jan1960, NaN where there is no date.  numpy's
-    # own warnings for NaN, an infinity or 1e300 are the mask's business.
+    # Milliseconds after 01jan1960, NaN where there is no date.  A %td
+    # value and a period's start are the page's dash_ts_unit_to_ms (epoch
+    # milliseconds, a column in one call); numpy's own warnings for NaN, an
+    # infinity or 1e300 are the mask's business.
     ms = np.full(n, np.nan)
-    per_year = {"tw": 52, "tm": 12, "tq": 4, "th": 2}
     with np.errstate(invalid="ignore", over="ignore"):
         if kind in ("tc", "tC"):
             ms = np.floor(raw)
-        elif kind == "td":
-            ms = np.floor(raw * 86_400_000.0)
-        elif kind == "ty" or kind in per_year:
-            def _period_ms(idx):
-                out_ms = np.full(n, np.nan)
-                if kind == "ty":
-                    year, sub = idx, np.zeros(n)
-                else:
-                    year = 1960.0 + np.floor(idx / per_year[kind])
-                    sub = idx - (year - 1960.0) * per_year[kind]
-                fits = (np.isfinite(year) & (year >= _STATA_YEAR_MIN)
-                        & (year <= _STATA_YEAR_MAX))
-                if fits.any():
-                    y = year[fits].astype(np.int64)
-                    s = sub[fits].astype(np.int64)
-                    if kind == "tm":
-                        days = _from_parts(y, s + 1)
-                    elif kind == "tq":
-                        days = _from_parts(y, 3 * s + 1)
-                    elif kind == "th":
-                        days = _from_parts(y, 6 * s + 1)
-                    elif kind == "tw":
-                        # Stata's weeks restart every year: week 52 is the
-                        # last one, and week 0 of a year is 1 January.
-                        # They are not 7-day offsets from a single epoch.
-                        days = _from_parts(y, np.ones_like(y)) + 7 * s
-                    else:
-                        days = _from_parts(y, np.ones_like(y))
-                    out_ms[fits] = days * 86_400_000.0
-                return out_ms
-            idx = np.floor(raw)
-            ms = _period_ms(idx)
-            # A fraction of a period is drawn where twoway draws it,
-            # linearly between its period's start and the next (WP-31 G6,
-            # measured: %tm 745.5 halfway between 2022m2 and 2022m3); the
-            # display still names the period that holds it.
-            frac = raw - idx
-            part = (np.isfinite(ms) & np.isfinite(frac) & (frac > 0)
-                    & bool(fractions))
-            if part.any():
-                nxt = _period_ms(idx + 1.0)
-                part &= np.isfinite(nxt)
-                ms[part] = np.floor(ms[part] + frac[part]
-                                    * (nxt[part] - ms[part]))
-    # The range test is the one Stata applies, 01jan0100 00:00:00.000 to
-    # 31dec9999 23:59:59.999.  An unknown kind leaves every value NaN.
+        elif kind == "td" or kind in ("tw", "tm", "tq", "th", "ty"):
+            def _start_ms(v):
+                return np.asarray(_dash_js_map(
+                    "dash_ts_unit_to_ms", v, kind, arrays="numpy"),
+                    dtype=float) - _STATA_EPOCH_UNIX_MS
+            idx = raw if kind == "td" else np.floor(raw)
+            ms = _start_ms(idx)
+            if kind != "td" and fractions:
+                # The data loader's columns (WP-31 G6): a period's fraction
+                # placed linearly between its start and the next, floored
+                # to the millisecond, where twoway draws it.
+                frac = raw - idx
+                part = np.isfinite(ms) & np.isfinite(frac) & (frac > 0)
+                if part.any():
+                    nxt = _start_ms(idx + 1.0)
+                    part &= np.isfinite(nxt)
+                    ms[part] = np.floor(ms[part] + frac[part]
+                                        * (nxt[part] - ms[part]))
     ok = np.isfinite(ms) & (ms >= _STATA_MS_MIN) & (ms <= _STATA_MS_MAX)
     unix_ms = np.zeros(n, dtype=np.int64)
     unix_ms[ok] = ms[ok].astype(np.int64) + _STATA_EPOCH_UNIX_MS
@@ -1648,53 +1609,26 @@ _DASH_DATE_UNIT_KINDS = ("td", "tc", "tC", "tw", "tm", "tq", "th", "ty")
 
 
 def _dash_units_to_axis(values, kind):
-    """Stata values of a date *kind* (fractions allowed) as epoch ms.
-
-    The inverse of :func:`_dash_date_units`, for the positions a computed
-    layer draws on a date axis: ``%td`` days times 86,400,000 after
-    01jan1960, ``%tc``/``%tC`` milliseconds after 01jan1960, and a period
-    kind placed at its period's start, a fraction of a period linearly
-    between that start and the next (``%tm`` 492.5 is 2001-01-16 12:00).
-    NaN where the value is missing, not a number, or outside Stata's dates,
-    and for an unknown kind.  Every warning raised inside is silenced, and
-    nothing raises.
-
-    Returns:
-        A float64 array.
-    """
+    """Stata values of a date *kind* (fractions allowed) as epoch ms: the
+    page's ``dash_cvar_to_ms``, a column in one call.  The inverse of
+    :func:`_dash_date_units`, for the positions a computed layer draws on a
+    date axis: ``%td`` days times 86,400,000 after 01jan1960, ``%tc``/``%tC``
+    milliseconds after 01jan1960, and a period kind placed at its period's
+    start, a fraction of a period linearly between that start and the next
+    (``%tm`` 492.5 is 2001-01-16 12:00).  NaN where the value is missing,
+    not a number, or outside Stata's dates, and for an unknown kind.
+    Returns a float64 array."""
     try:
         v = np.asarray(values, dtype=float)
     except (TypeError, ValueError):
         v = np.asarray(pd.to_numeric(pd.Series(list(values), dtype=object),
                                      errors="coerce"), dtype=float)
     v = np.atleast_1d(v).astype(float)
-    E = float(_STATA_EPOCH_UNIX_MS)
-    out = np.full(v.shape, np.nan)
-    with warnings.catch_warnings(), np.errstate(all="ignore"):
-        warnings.simplefilter("ignore")
-        fin = np.isfinite(v)
-        if kind == "td":
-            out = v * 86_400_000.0 + E
-        elif kind in ("tc", "tC"):
-            out = v + E
-        elif kind in ("tw", "tm", "tq", "th", "ty") and fin.any():
-            # Bound the period numbers first: one far past Stata's range
-            # must not reach the calendar arithmetic.
-            sane = fin & (np.abs(v) < 1e7)
-            f = np.where(sane, np.floor(v), 0.0)
-            a = _dash_float_values(_stata_dates_to_datetime(
-                pd.Series(f, dtype="float64"), kind), coerce=True)
-            b = _dash_float_values(_stata_dates_to_datetime(
-                pd.Series(f + 1.0, dtype="float64"), kind), coerce=True)
-            out = np.where(v == f, a, a + (v - f) * (b - a))
-            out = np.where(sane, out, np.nan)
-        else:
-            return out
-        out = np.asarray(out, dtype=float)
-        bad = ~(np.isfinite(out) & fin
-                & (out >= _STATA_MS_MIN + E) & (out <= _STATA_MS_MAX + E))
-        out[bad] = np.nan
-    return out
+    if kind not in _DASH_DATE_UNIT_KINDS:
+        return np.full(v.shape, np.nan)
+    return np.asarray(_dash_js_map("dash_cvar_to_ms", v.ravel(), kind,
+                                   arrays="numpy"),
+                      dtype=float).reshape(v.shape)
 
 #: The largest |epoch ms| a JavaScript Date holds (``new Date(8.64e15 + 1)``
 #: is an Invalid Date): years -271821 to 275760.  Below 2**53, so every

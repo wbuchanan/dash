@@ -97,14 +97,14 @@ class TestTheRegistryIsComplete:
         assert {h: hows.count(h) for h in set(hows)} == {
             "same": 93, "values": 6, "near": 8, "hand": 63}
         routes = [e.get("route") for e in T.PAIRS.values()]
-        assert routes.count("engine") == 77
+        assert routes.count("engine") == 79
 
     def test_the_pairs_still_written_twice_by_hand(self):
         """ARCH-4's measure: it goes down as families get one definition."""
         by_hand = [k for k, e in T.PAIRS.items()
                    if not e.get("generated") and not e.get("over")
                    and e.get("route") != "engine"]
-        assert len(by_hand) == 53
+        assert len(by_hand) == 51
 
     def test_a_wrapper_pair_holds_no_rule(self):
         """An "over" pair: both copies call the generated function and the
@@ -149,7 +149,9 @@ class TestTheEnginePairs:
                 r"_dash_js(_memo|_map|_stata)?\(", body), key
             code = [ln for ln in body.splitlines()
                     if ln.strip() and not ln.strip().startswith("#")]
-            assert len(code) <= 12, (key, len(code))
+            if len(code) > 12:
+                # Python-only work around the call, named in the registry
+                assert e.get("keeps"), (key, len(code))
 
     def test_a_pair_with_no_python_name_has_no_python_function(self):
         names = {n.name for n in ast.walk(ast.parse(open(
