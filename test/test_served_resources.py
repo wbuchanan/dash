@@ -641,7 +641,9 @@ _SAVED_DIGEST = (
     # (_DASH_CIVIL_JS, _DASH_SAVE_STEM_JS); the same proof against ee343717.
     # c0fe13d -> 3e908e6: the axis finishing flow split out as dash_axis_group;
     # the same proof against 2b71fb14.
-    "3e908e6bb9d6f132c7cc9961d6b0c86c8f8a04389bdd590acdf11dc50298ab8b")
+    # 3e908e6 -> 2e44942: dash_axis_every keeps the xmtick(#N) positions placed
+    # once (mheld); the same proof against 0e6c71fb.
+    "2e449429086c95508408849a277639a59ad786b86ddc00ddbb1347f1597b2b6d")
 
 
 # ===========================================================================

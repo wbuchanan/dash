@@ -836,7 +836,9 @@ _PLAIN_DIGESTS = {
         # _DASH_SAVE_STEM_JS), against ee343717: c396c5a3... -> c6a8faff....
         # the axis finishing flow split out as dash_axis_group, against
         # 2b71fb14: c6a8faff... -> 4f579d6f....
-        "4f579d6f414a292a8c2c263766b99fe6cfb469f170d27bb6860532d47ee4a230",
+        # dash_axis_every keeps the xmtick(#N) positions placed once (mheld),
+        # against 0e6c71fb: 4f579d6f... -> 5fc1a7ab....
+        "5fc1a7ab950de1c744d5c807092f183ac08beb738adfd41a45c42def6f026802",
     ("saved", "yaxis2"):
         # ARCH-4 option B batch 1, the same proof against fbae9031:
         # 0d7e582f... -> 33ca4736....  Batch 3c, the same proof against
@@ -859,7 +861,9 @@ _PLAIN_DIGESTS = {
         # _DASH_SAVE_STEM_JS), against ee343717: 6941db37... -> 117380dd....
         # the axis finishing flow split out as dash_axis_group, against
         # 2b71fb14: 117380dd... -> 3d9c9fa8....
-        "3d9c9fa88a2bf8098057e354fe48f942c30765b2bc15d0ec72f51c56b522e280",
+        # dash_axis_every keeps the xmtick(#N) positions placed once (mheld),
+        # against 0e6c71fb: 3d9c9fa8... -> 768e9b74....
+        "768e9b7449c01358457f308140550678441c6270670ca580dd4783651a0cbe37",
     ("served", "plain"):
         # Stale from cd5b4535 (28nov2026, the writer's calendar generated
         # from one definition: page text, re-pinned for the saved page then;
@@ -868,12 +872,16 @@ _PLAIN_DIGESTS = {
         # engine script text only: the served splice proof (648f88f0's
         # script constants spliced in, the engine's library kept new) gives
         # a3838eb0 under both Pythons.
-        "a75c19999910315050abe73fac6aa47d6522704642f8f4109c23ee68c6bd8037",
+        # dash_axis_every keeps the xmtick(#N) positions placed once (mheld),
+        # against 0e6c71fb: a75c1999... -> ddf12913....
+        "ddf12913d6897998d5ef6f4f4fbb83ab700571288e94f6374a7bb13af0c5c660",
     ("served", "yaxis2"):
         # Stale from cd5b4535 as the plain case above: e8a11ffa... ->
         # 5563ea88... at 648f88f0; task 5a, the same served splice proof:
         # 5563ea88... -> c92f6f9c....
-        "c92f6f9c809469adf8a74a7401c37b9563222a955320ce51f551083901b69ad5",
+        # dash_axis_every keeps the xmtick(#N) positions placed once (mheld),
+        # against 0e6c71fb: c92f6f9c... -> 15ea4901....
+        "15ea4901e51adede353e6ed9e1c5890d519127272d90793c177a312f715772d3",
 }
 
 

@@ -53473,7 +53473,9 @@ function dash_axis_every(a, lo, hi, tickers, tick_range) {
     if (!ev || typeof ev.t !== "number" || ev.t < 0 || lo === null) return;
     const t = dash_axis_ticks_of(a, lo, hi, ev.n, ev.stata);
     if (!t || !t.length) return;
-    a.held = t;
+    // the marks join the xmtick(#N)/xmlabel(#N) positions a first finish
+    // placed once (a.mheld, WP-31 D1), which stay in the hull
+    a.held = (a.mheld || []).concat(t);
     tickers[ev.t] = t;
     tick_range[ev.t] = a.range;
 }
@@ -59182,6 +59184,12 @@ def _dash_axis_plan_entry(f, e, index, models, build=False):
     mn = getattr(ax, "_dash_minor", None)
     if build and mn and mn.get("every"):
         ent["mevery"] = [int(n) for _role, n in mn["every"]]
+    # ... and the positions they were placed at, which a re-finish keeps
+    # beside the xtick(#N) marks it re-places (dash_axis_every)
+    mheld = [float(v) for v in (getattr(ax, "_dash_minor_held", None)
+                                or ()) if ok(v)]
+    if mheld:
+        ent["mheld"] = mheld
     return ent, rng, mode, base, t, ri
 
 
@@ -59957,6 +59965,10 @@ def _dash_write_count_ticks(e, s, ent, tickers):
             mt.args = a
         ax._dash_every_extra = list(
             getattr(ax, "_dash_every_extra", None) or []) + pos
+        # held apart too: a re-finish re-places the xtick(#N) marks and
+        # keeps these (the plan's mheld, dash_axis_every)
+        ax._dash_minor_held = list(
+            getattr(ax, "_dash_minor_held", None) or []) + pos
         if role == "label" and mn.get("look") is not None:
             rows = list(zip(pos, _dash_minor_text(ax, pos, mn["lspec"],
                                                   mn["vlabels"])))

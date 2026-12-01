@@ -680,6 +680,25 @@ class TestTheHelpers:
         h0 = [x for x in figs[0]._dash_hull_entries if x["letter"] == "x"]
         assert h0[0]["lo"] == 1500.0
 
+    def test_a_refinish_keeps_the_xmtick_positions_beside_xtick_marks(
+            self, tmp_path):
+        # BUGS.md "After a move an axis with xtick(#N) dropped its
+        # xmtick(#N) positions from its scale": the xmtick(#N) positions a
+        # first finish places once widen the scale (WP-31 D1); the page's
+        # re-finish re-placed the xtick(#N) marks (dash_axis_every) and
+        # with them overwrote every held position, so with no row moved
+        # the x range shrank (1433-5067 to 1698-5062 on auto-like data).
+        figs = _figures("saved", tmp_path, _auto(), [_sc()],
+                        {"xtick": "#3", "xmtick": "#7"})
+        f = figs[0]
+        first = (f.x_range.start, f.x_range.end)
+        k = "g1"
+        plan_json, models = dr._dash_axis_plan({k: f}, {}, zoom=False)
+        tg = dr._dash_js_on_models("dash_axis_compute",
+                                   json.loads(plan_json), models)
+        again = tg["ranges"][str(models.index(f.x_range))]
+        assert tuple(again) == first
+
     def test_an_axis_past_stata_dates_takes_the_builds_ticks(self):
         # ARCH-4 option B: while the build runs the page's tick rule
         # (_dash_js_stata), a date axis past Stata's dates, where the page's
