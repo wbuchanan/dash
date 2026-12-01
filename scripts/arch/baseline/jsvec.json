@@ -4404,6 +4404,19 @@ false
 "models"
 ]
 },
+"dash_axis_group": {
+"blocks": [
+"_FILTER_JS"
+],
+"kind": "models",
+"params": [
+"grp",
+"models",
+"refin",
+"tickers",
+"tick_range"
+]
+},
 "dash_axis_hull": {
 "blocks": [
 "_FILTER_JS"

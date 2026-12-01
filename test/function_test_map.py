@@ -630,9 +630,9 @@ FUNCTIONS = {
  '_dash_count_of': 'test/test_natscale.py::TestAdversarial::test_the_tag_round_trips',
  '_dash_finish_count_ticks': 'test/test_natscale.py::TestBothModesDrawTwowaysTicks::test_the_reported_case',
  '_dash_count_axes': 'test/test_natscale_axes.py::TestBothModesTickLogAndDateAxes::test_log_axis',
- '_dash_place_count_ticks': 'test/test_natscale.py::TestBothModesDrawTwowaysTicks::test_the_reported_case',
+ '_dash_write_count_ticks': 'test/test_natscale.py::TestBothModesDrawTwowaysTicks::test_the_reported_case',
+ '_dash_axis_finish_run': 'test/test_axis_extents.py::TestTheHelpers::test_the_finish_writes_the_pages_dash_axis_group',
  # WP-28 B2: the extent after the layers.
- '_dash_axis_hull': 'test/test_axis_extents.py::TestTheHelpers::test_axis_hull_returns_none_without_an_explicit_value',
  '_dash_hull_ranges': 'test/test_axis_extents.py::TestTheHelpers::test_hull_ranges_empties_an_axis_without_a_hull',
  '_dash_empty_range': 'test/test_axis_extents.py::TestTheHelpers::test_hull_ranges_empties_an_axis_without_a_hull',
  '_dash_empty_ticks': 'test/test_default_axes.py::TestAfterAMoveEdgeCases::test_a_build_with_no_rows_draws_the_same_empty_scale',
@@ -766,7 +766,7 @@ FUNCTIONS = {
  '_dash_axis_format_layer': 'test/test_date_axes_p9.py::TestNumberFirst::test_each_type',
  '_dash_log_date': 'test/test_date_axes_p9.py::TestLogDate::test_log_with_date_labels',
  '_dash_unmark_date_axis': 'test/test_date_axes_p9.py::TestLogDate::test_second_axis_log',
- '_dash_entry_count_ticks': 'test/test_date_axes_p9.py::TestLogDate::test_move',
+ '_dash_off_date_answer': 'test/test_axis_extents.py::TestTheHelpers::test_an_axis_past_stata_dates_takes_the_builds_ticks',
  '_dash_kpi_column': 'test/test_date_units.py::TestKpiOfADate::test_a_missing_kind_is_refused',
  '_dash_load_columns': 'test/test_served_dates.py::TestOneColumnReader::test_the_reader_converts_dates_and_numbers',
  '_dash_mark_date_axes': 'test/test_date_units.py::TestTheUnitHelpers::test_on_axis_follows_the_figures_axis',
@@ -1409,6 +1409,7 @@ FUNCTIONS = {
  '_dash_axis_default_titles.<locals>._regions': 'test/test_axis_titles_p9.py::TestTheRegionRule::test_each_probe',
  # WP-30 S21 (P1.3a): natscale ticker and twoway margin on non-date axes (P1.3 part a, M1)
  '_dash_axis_plan': 'test/test_default_axes.py::TestTheHelpers::test_axis_plan_shape',
+ '_dash_axis_plan_entry': 'test/test_axis_extents.py::TestTheHelpers::test_axis_hull_spans_each_bar_over_its_view',
  '_dash_by_numticks': 'test/test_default_axes.py::TestTheHelpers::test_the_by_tick_count',
  '_dash_default_ticker': 'test/test_default_axes.py::TestTheHelpers::test_the_default_ticker_is_a_tagged_fixed_ticker',
  '_dash_layer_extent': 'test/test_default_axes.py::TestTheHelpers::test_layer_extent_equals_the_python_reader',
@@ -1880,7 +1881,6 @@ FUNCTIONS = {
  '_dash_minor_text_spec': 'test/test_minor_ticks.py::TestTheLabelTextAfterAMove::test_a_value_label_is_kept',
  '_dash_axis_side_of': 'test/test_minor_ticks.py::TestAxisTwo::test_labels_use_frame_nodes',
  '_dash_minor_label_model': 'test/test_minor_ticks.py::TestMinorLabels::test_texts_and_units',
- '_dash_place_minor_counts': 'test/test_minor_ticks.py::TestMinorTicksAreDrawn::test_rule_forms',
  '_dash_finish_minor_ticks': 'test/test_minor_ticks.py::TestAfterAMove::test_between_follows_the_majors',
 }
 

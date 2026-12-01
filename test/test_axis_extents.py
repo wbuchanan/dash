@@ -145,6 +145,27 @@ def _is(rng, name):
     return type(rng).__name__ == name
 
 
+def _page_hull(fig, e, ticks=(), span=()):
+    """The page's dash_axis_hull for axis entry *e* of *fig* over the
+    build's plan of it (_dash_axis_plan_entry; ARCH-4 option B: the build
+    reaches the hull through the page's dash_axis_group): the axis's
+    explicit values, *e*'s data and bases, the placed *ticks*, a
+    histogram's *span* and each bar over its view; None when nothing is
+    finite."""
+    index, models = {}, []
+    a = dr._dash_axis_plan_entry(fig, e, index, models, build=True)[0]
+    plain = dr._dash_axis_columns(models, a["layers"], a["bars"])
+    if span:
+        a["layers"].append({"src": len(plain), "filt": -1, "fk": "",
+                            "fields": [], "consts": [], "bfields": [],
+                            "bconsts": [], "units": [], "hfields": ["s"]})
+        plain.append({"data": {"s": [float(v) for v in span]}})
+    h = dr._dash_js("dash_axis_hull", a, [float(v) for v in ticks],
+                    e.get("lo"), e.get("hi"), plain,
+                    [float(v) for v in e.get("bases") or ()])
+    return None if h is None else tuple(h)
+
+
 def _approx(pair, want, rel=1e-6, abs_=1e-6):
     return pair == pytest.approx(want, rel=rel, abs=abs_)
 
@@ -590,12 +611,93 @@ class TestTheHelpers:
         # ARCH-4 option B: a log axis of dates is ticked on their calendar
         # in Stata units, less the ticks at or below 0 -- the page's own
         # dash_axis_ticks_of, its tkind leading.
+        # The build reaches it through dash_axis_group with Stata's answers
+        # (_dash_js_stata).
         e = {"kind": "log", "tkind": "su:td"}
-        got = dr._dash_entry_count_ticks(e, -40.0, 900.0, 5)
+        got = dr._dash_js_stata(None, "dash_axis_ticks_of", e, -40.0, 900.0,
+                                5, None)
         assert got == dr._dash_js("dash_axis_ticks_of", e, -40.0, 900.0, 5,
                                   None)
         assert got and min(got) > 0
-        assert dr._dash_entry_count_ticks(e, -40.0, -1.0, 5) is None
+        assert dr._dash_js_stata(None, "dash_axis_ticks_of", e, -40.0, -1.0,
+                                 5, None) is None
+
+    def test_the_finish_writes_the_pages_dash_axis_group(self):
+        # ARCH-4 option B: the build's finish is the page's own flow,
+        # dash_axis_group over the build's plan of the axes (a #N
+        # placeholder that is no FixedTicker yet counts; a DataRange1d is a
+        # range); Python writes what it gives: the #N ticks, and the padded
+        # hull of each range in place of the build's DataRange1d.
+        from bokeh.models import BasicTicker
+        from bokeh.plotting import figure
+        fig = figure()
+        fig.scatter([1760.0, 4840.0], [12.0, 41.0])
+        fig._dash_margin = {"x": 0.0, "y": 0.05}
+        fig.yaxis[0].ticker = BasicTicker(desired_num_ticks=5,
+                                          tags=[dr._DASH_COUNT_TAG + "5"])
+        es = dr._dash_count_axes(fig, every_axis=True)
+        index, models = {}, []
+        plan = [dr._dash_axis_plan_entry(fig, e, index, models,
+                                         build=True)[0] for e in es]
+        assert [a["mode"] for a in plan if a["letter"] == "y"] == ["count"]
+        plain = dr._dash_axis_columns(
+            models, [L for a in plan for L in a["layers"]],
+            [B for a in plan for B in a["bars"]])
+        got = dr._dash_js("dash_axis_group",
+                          {"share": [], "panels": [{"axes": plan}]}, plain,
+                          False, {}, {})
+        dr._dash_finish_count_ticks(fig)
+        iy = [i for i, e in enumerate(es) if e["letter"] == "y"][0]
+        assert list(fig.yaxis[0].ticker.ticks) == \
+            got["st"][0][iy]["ticks"] == [10.0, 20.0, 30.0, 40.0]
+        assert len(got["hulls"]) == 2
+        for h in got["hulls"]:
+            letter = es[int(h["at"][0][1])]["letter"]
+            rng = fig.y_range if letter == "y" else fig.x_range
+            assert _is(rng, "Range1d")
+            assert [rng.start, rng.end] == h["se"]
+        assert sorted((x["letter"], x["lo"], x["hi"])
+                      for x in fig._dash_hull_entries) == [
+            ("x", 1760.0, 4840.0), ("y", 10.0, 41.0)]
+
+    def test_a_rescaled_panel_keeps_its_xmtick_positions_in_its_hull(
+            self, tmp_path):
+        # ARCH-4 option B: a by() graph's common step runs the page's flow
+        # over the panels; a panel's own (rescaled) letter keeps the
+        # xtick(#N) marks its own finish placed, so the xmtick(#N)
+        # positions placed with them still widen its scale (WP-31 D1), as
+        # before the conversion (a re-placing of the marks dropped them).
+        df = _auto()
+        df.loc[df["foreign"] == 1.0, "weight"] = df["weight"] * 0.5
+        figs = _figures("saved", tmp_path, df, [_sc()],
+                        {"by": "foreign, xrescale", "xtick": "#3",
+                         "xmtick": "#7"})
+        assert len(figs) == 2
+        for f in figs:
+            mx = dict(f.xaxis[0].ticker.args)["mextra"]
+            h = [x for x in f._dash_hull_entries if x["letter"] == "x"][0]
+            assert h["lo"] <= min(mx) and h["hi"] >= max(mx)
+        h0 = [x for x in figs[0]._dash_hull_entries if x["letter"] == "x"]
+        assert h0[0]["lo"] == 1500.0
+
+    def test_an_axis_past_stata_dates_takes_the_builds_ticks(self):
+        # ARCH-4 option B: while the build runs the page's tick rule
+        # (_dash_js_stata), a date axis past Stata's dates, where the page's
+        # dash_axis_ticks gives none, takes the build's off-date ticks
+        # (_dash_off_date_answer, _dash_off_date_ticks); a page holds them.
+        E = float(dr._STATA_EPOCH_UNIX_MS)
+        lo, hi = 14977 * 86400000.0 + E, 100000000 * 86400000.0 + E
+        want = dr._dash_off_date_ticks(lo, hi, 5, "td")
+        assert want
+        assert dr._dash_off_date_answer(lo, hi, 5, "td") == want
+        assert dr._dash_js_stata(None, "dash_axis_ticks", lo, hi, 5, "td",
+                                 None) == want
+        # the page alone gives none there
+        assert dr._dash_js("dash_axis_ticks", lo, hi, 5, "td", None) is None
+        # within Stata's dates, or on an axis of no date kind: no answer
+        assert dr._dash_off_date_answer(E, E + 86400000.0 * 30, 5,
+                                        "td") is None
+        assert dr._dash_off_date_answer(lo, hi, 5, "su:td") is None
 
     def test_a_count_rule_joins_the_listed_values(self):
         # ARCH-4 option B: "#5 50 'fifty'" draws the #N ticks and the
@@ -608,19 +710,26 @@ class TestTheHelpers:
         assert join([5.0], None) == [5.0]
         assert join([], None, [1.0]) == [1.0]
         assert join([], [2.0, 4.0]) == [2.0, 4.0]
+        # The build's finish (the page's dash_axis_group): the #N ticks
+        # joined with the listed value; under add's norescale the hull
+        # reads the ticks without it (WP-30 P1.18b).
         from bokeh.models import BasicTicker
         from bokeh.plotting import figure
         fig = figure()
+        fig.scatter([1.0, 2.0], [12.0, 41.0])
         ax = fig.yaxis[0]
         ax.ticker = BasicTicker(desired_num_ticks=5,
                                 tags=[dr._DASH_COUNT_TAG + "5"])
         ax._dash_extra_ticks = [50.0]
         ax._dash_extra_norescale = True
-        e = {"ax": ax, "t": ax.ticker, "base": ax.ticker, "every": None,
-             "kind": None}
-        dr._dash_place_count_ticks(e, 12.0, 41.0)
+        dr._dash_finish_count_ticks(fig)
         assert list(ax.ticker.ticks) == [10.0, 20.0, 30.0, 40.0, 50.0]
-        assert ax._dash_hull_count_ticks == [10.0, 20.0, 30.0, 40.0]
+        assert [(h["lo"], h["hi"]) for h in fig._dash_hull_entries
+                if h["letter"] == "y"] == [(10.0, 41.0)]
+        ax._dash_extra_norescale = False
+        dr._dash_finish_count_ticks(fig)
+        assert [(h["lo"], h["hi"]) for h in fig._dash_hull_entries
+                if h["letter"] == "y"] == [(10.0, 50.0)]
 
     def test_the_finishing_rules_are_the_pages(self):
         # ARCH-4 option B: the finish's rules are the page's own -- the
@@ -670,16 +779,17 @@ class TestTheHelpers:
                                                               tmp_path):
         # WP-30 P1.3a: None was wrong because every axis has a hull (its
         # data and ticks); None is left for an axis where nothing is finite.
+        # ARCH-4 option B: the page's dash_axis_hull, which the build
+        # reaches through dash_axis_group: each axis's hull is drawn.
         fig = _one("saved", tmp_path, {"ylabel": "#5"})
         entries = dr._dash_count_axes(fig, every_axis=True)
         assert entries
-        assert all(dr._dash_axis_hull(fig, e) is not None for e in entries)
-        for e in entries:
-            e.update(lo=None, hi=None, base=None)
-            e["ax"] = type("A", (), {"ticker": None})()
-            e["pool"] = []
-        assert [dr._dash_axis_hull(fig, e) for e in entries] == \
-            [None] * len(entries)
+        assert sorted(h["key"] for h in fig._dash_hull_entries) == sorted(
+            (e.get("name", "default"), e["letter"]) for e in entries)
+        a = {"kind": None, "explicit": [], "mode": "none", "xnr": False,
+             "held": [], "layers": [], "bars": []}
+        assert dr._dash_js("dash_axis_hull", a, [], None, None, [],
+                           []) is None
 
     def test_axis_hull_spans_each_bar_over_its_view(self):
         # ARCH-4 option B: the page's dash_axis_hull reads each bar's centre
@@ -699,14 +809,16 @@ class TestTheHelpers:
         r2.view = CDSView(filter=BooleanFilter([False, True]))
         r3 = fig.vbar(x=60.0, top="y", width=1.0, source=s2)
         r3.view = CDSView(filter=BooleanFilter([False, False]))
-        r4 = fig.vbar(x="gone", top="y", width=1.0, source=s2)
+        fig.vbar(x="gone", top="y", width=1.0, source=s2)
         e = {"ax": fig.xaxis[0], "kind": None, "letter": "x",
              "name": "default", "lo": None, "hi": None, "bases": [],
-             "span": [], "pool": [r1, r2, r3, r4], "base": None}
-        assert dr._dash_axis_hull(fig, e) == (0.0, 30.25)
+             "key": ("below", 0), "base": None, "every": None}
+        assert _page_hull(fig, e) == (0.0, 30.25)
         r3.view = CDSView(filter=BooleanFilter([True, False]))
-        assert dr._dash_axis_hull(fig, e) == (0.0, 60.5)
-        assert dr._dash_axis_hull(fig, dict(e, pool=[r4])) is None
+        assert _page_hull(fig, e) == (0.0, 60.5)
+        lone = figure()
+        lone.vbar(x="gone", top="y", width=1.0, source=s2)
+        assert _page_hull(lone, dict(e, ax=lone.xaxis[0])) is None
 
     def test_axis_hull_reads_its_values_on_a_log_axis(self):
         # ARCH-4 option B: label positions, the data, a histogram's span,
@@ -718,20 +830,22 @@ class TestTheHelpers:
         fig = figure()
         s = ColumnDataSource({"x": [1.0, 5.0], "w": [2.0, 4.0],
                               "y": [1.0, 1.0]})
-        r = fig.vbar(x="x", top="y", width="w", source=s)
+        fig.vbar(x="x", top="y", width="w", source=s)
         ax = fig.xaxis[0]
         ax._dash_hull_ticks = [-1.0, 100.0]
         e = {"ax": ax, "kind": "log", "letter": "x", "name": "default",
-             "lo": -5.0, "hi": 3.0, "bases": [0.0], "span": [0.5, 40.0],
-             "pool": [r], "base": None}
-        assert dr._dash_axis_hull(fig, e) == (0.5, 100.0)
-        ax.ticker = FixedTicker(ticks=[0.1, 50.0])
+             "lo": -5.0, "hi": 3.0, "bases": [0.0], "key": ("below", 0),
+             "base": None, "every": None}
+        span = [0.5, 40.0]
+        assert _page_hull(fig, e, span=span) == (0.5, 100.0)
+        ax.ticker = FixedTicker(ticks=[0.1, 50.0],
+                                tags=[dr._DASH_COUNT_TAG + "5"])
         e["base"] = ax.ticker
-        assert dr._dash_axis_hull(fig, e) == (0.1, 100.0)
-        ax._dash_extra_norescale = True
-        ax._dash_hull_count_ticks = [1.0, 2.0]
-        assert dr._dash_axis_hull(fig, e) == (0.5, 100.0)
-        assert dr._dash_axis_hull(fig, dict(e, kind=None)) == (-5.0, 100.0)
+        assert _page_hull(fig, e, ax.ticker.ticks, span) == (0.1, 100.0)
+        # add's norescale (the placed ticks without the added values) is
+        # test_a_count_rule_joins_the_listed_values's.
+        assert _page_hull(fig, dict(e, kind=None), ax.ticker.ticks,
+                          span) == (-5.0, 100.0)
 
     def test_limit_ranges_to_primary(self):
         from bokeh.models import ColumnDataSource, DataRange1d
@@ -755,19 +869,26 @@ class TestTheHelpers:
         # finite was wrong because twoway draws an empty scale and the
         # saved page cannot swap a range object after a move: the axis
         # takes the fixed empty extent as a Range1d.
+        # ARCH-4 option B: the page's dash_axis_group gives the empty form
+        # (dash_axis_empty), which _dash_hull_ranges writes.
         from bokeh.models import DataRange1d
-        fig = _one("saved", tmp_path, {})
-        es = dr._dash_count_axes(fig, every_axis=True)
-        for e in es:
-            e.update(lo=None, hi=None, base=None, pool=[])
-            e["ax"] = type("A", (), {"ticker": None})()
+        from bokeh.plotting import figure
+        fig = figure()
+        fig.scatter([float("nan")], [float("nan")])
         fig.y_range = DataRange1d()
         fig.x_range = DataRange1d()
-        dr._dash_hull_ranges(fig, es)
-        assert _is(fig.y_range, "Range1d")
+        dr._dash_finish_count_ticks(fig)
+        assert _is(fig.y_range, "Range1d") and _is(fig.x_range, "Range1d")
         assert (fig.y_range.start, fig.y_range.end) == \
             dr._DASH_EMPTY_SCALE["linear"]
         assert fig._dash_hull_entries == []
+        # the writer alone: a DataRange1d takes the empty form given
+        fig.y_range = DataRange1d()
+        es = [e for e in fig._dash_hull_axes if e["letter"] == "y"]
+        dr._dash_hull_ranges(fig, [(("default", "y"), es, {
+            "lo": None, "hi": None, "se": [1.0, 0.0]})])
+        assert (fig.y_range.start, fig.y_range.end) == (1.0, 0.0)
+        assert all(e["rng"] is fig.y_range for e in es)
 
 
 # ---------------------------------------------------------------------------

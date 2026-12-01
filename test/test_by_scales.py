@@ -692,10 +692,11 @@ class TestTheHelpers:
         # with made, _dash_hull_ranges gives one object
         figs = self._figs({"by": "foreign, yrescale", "xscale": "range(0)"})
         made = {}
+        hull = {"lo": 0.0, "hi": 5000.0, "se": [-250.0, 5250.0]}
         for f in figs:
             es = [e for e in f._dash_hull_axes if e["letter"] == "x"]
-            dr._dash_hull_ranges(f, es, common={("default", "x"): (0, 5000)},
-                                 made=made)
+            dr._dash_hull_ranges(f, [(("default", "x"), es, hull)],
+                                 common=True, made=made)
         assert figs[0].x_range is figs[1].x_range
         assert isinstance(figs[0].x_range, Range1d)
 

@@ -632,6 +632,19 @@ function dashjs_stata(lo, hi, n, unit) {
   dashjs_asked.push([lo, hi, n, unit]);
   return null;
 }
+function dashjs_off_date(lo, hi, n, kind) {
+  // _dash_js_stata's call only: the ticks the build gives a date axis
+  // past Stata's dates, a row [lo, hi, n, "off:" + kind, ticks] Python
+  // answered (_dash_off_date_answer), else the range asked of Python.
+  if (dashjs_rows === null || typeof kind !== "string") return null;
+  const u = "off:" + kind;
+  n = Math.trunc(Number(n));
+  for (const r of dashjs_rows)
+    if (r[3] === u && r[2] === n && r[0] === lo && r[1] === hi)
+      return r[4].length ? r[4].slice() : null;
+  dashjs_asked.push([lo, hi, n, u]);
+  return null;
+}
 globalThis.dashjs_call_stata = function (name, text, rows) {
   const f = dashjs_fn(name);
   dashjs_rows = typeof rows === "string" ? JSON.parse(rows) : rows;
@@ -1421,7 +1434,9 @@ def _dash_js_stata(table, name, *args, arrays="list"):
     is a list) -- and their model for any other, as Python's tick funnel
     took them (WP-31 D15, WP-34 AX-3).  A range no row held is asked of
     Stata after the run, and the rule run again with the answers, until
-    none is new.  A page holds no such rows: its natscale is the model."""
+    none is new.  A page holds no such rows: its natscale is the model.
+    A date axis past Stata's dates is ticked as the build ticks it
+    (:func:`_dash_off_date_answer`), asked of Python as Stata is."""
     rows = []
     for r in table or ():
         try:
@@ -1434,6 +1449,12 @@ def _dash_js_stata(table, name, *args, arrays="list"):
         res = json.loads(text, parse_int=float)
         new = []
         for lo, hi, n, unit in res["a"]:
+            if unit.startswith("off:"):
+                # a date axis past Stata's dates: the build's own ticks
+                got = _dash_off_date_answer(lo, hi, int(n), unit[4:], table)
+                new.append([float(lo), float(hi), int(n), unit,
+                            [float(t) for t in got or ()]])
+                continue
             got = _dash_stata_oracle_kept(table, lo, hi, int(n), unit)
             if got:
                 new.append([float(lo), float(hi), int(n), unit,
@@ -49638,7 +49659,7 @@ def _dash_default_ticker(count):
     """The placeholder a DEFAULT axis carries (WP-30 P1.3a): a FixedTicker
     with no ticks and no minor ticks, tagged as a ``#count`` placeholder
     (:func:`_dash_count_of` reads it) and as a default.  Its ticks are
-    written in place by :func:`_dash_place_count_ticks` -- twoway's
+    written in place by :func:`_dash_write_count_ticks` -- twoway's
     natscale ticks over every drawn layer -- at build and after every
     filter move.  *count* is clamped to 1.._MAX_AXIS_TICKS."""
     from bokeh.models.tickers import FixedTicker
@@ -51154,18 +51175,28 @@ def _dash_axis_count_ticks(lo, hi, n, kind=None, table=None):
     page is built (:func:`_dash_js_stata`; WP-31 D15, WP-34 AX-3).  A kind
     the rule does not know is read as linear.  An axis reaching past
     Stata's dates takes :func:`_dash_off_date_ticks` (WP-30 P1.23a,
-    D-35k), which the page holds as the build drew them."""
+    D-35k; asked of Python through :func:`_dash_off_date_answer`), which
+    the page holds as the build drew them."""
     if not (isinstance(kind, str) and (
             kind in ("log", "tc", "tC") or kind in _DASH_TS_UNITS
             or kind.startswith("su:"))):
         kind = None
-    t = _dash_js_stata(table, "dash_axis_ticks", lo, hi, n, kind, None)
-    if t is None and kind in _DASH_TS_UNITS:
-        unit = _DASH_TS_UNITS[kind]
-        if _dash_unix_ms_to_unit(lo, unit) is None \
-                or _dash_unix_ms_to_unit(hi, unit) is None:
-            return _dash_off_date_ticks(lo, hi, n, kind, table=table)
-    return t
+    return _dash_js_stata(table, "dash_axis_ticks", lo, hi, n, kind, None)
+
+
+def _dash_off_date_answer(lo, hi, n, kind, table=None):
+    """The build's ticks for ``#n`` over *lo* to *hi* (epoch ms) on a date
+    axis of *kind* the page's rule gave none (its ``dash_axis_ticks``
+    asks while :func:`_dash_js_stata` runs it): :func:`_dash_off_date_ticks`
+    when an end lies past Stata's dates (WP-30 P1.23a, D-35k), else None
+    (no tick, as the page)."""
+    if kind not in _DASH_TS_UNITS:
+        return None
+    unit = _DASH_TS_UNITS[kind]
+    if _dash_unix_ms_to_unit(lo, unit) is None \
+            or _dash_unix_ms_to_unit(hi, unit) is None:
+        return _dash_off_date_ticks(lo, hi, n, kind, table=table)
+    return None
 
 
 #: WP-31 D15: the most entries a spec's ``stata_ticks`` table may hold, the
@@ -52146,7 +52177,7 @@ def _dash_apply_axis_spec(axis_obj, grid_obj, spec, values=None,
     label_json = None
 
     # WP-28 B2: the positions this spec asks the axis to span, read by the
-    # hull after the layers (_dash_axis_hull) -- an explicit list, or the
+    # hull after the layers (dash_axis_hull) -- an explicit list, or the
     # list after a #N rule -- unless norescale, which draws them without
     # widening the axis.  Underscore attributes: never serialised.
     if spec.get("norescale"):
@@ -52224,7 +52255,7 @@ def _dash_apply_axis_spec(axis_obj, grid_obj, spec, values=None,
         axis_obj.ticker = _dash_count_ticker(spec["count"])
         if spec["ticks"]:
             # US-14.4 (B1): a rule may precede a labelled list -- "#5 50
-            # 'fifty'" -- and both are drawn; _dash_place_count_ticks
+            # 'fifty'" -- and both are drawn; dash_axis_join
             # unions this into the FixedTicker it writes once the layers
             # are drawn.
             axis_obj._dash_extra_ticks = list(spec["ticks"])
@@ -52351,7 +52382,7 @@ def _dash_axis_add(axis_obj, spec, numticks=None, overrides=None):
     40 25 on auto's mpg; test/fixtures/axis_add_truth.json), where dash
     drew 25 alone.  The values ride as ``_dash_extra_ticks``, the list a
     ``#N`` rule before values already uses (E2): the finishers
-    (:func:`_dash_place_count_ticks`, :func:`_dash_axis_plan` and the
+    (:func:`_dash_axis_finish_run`, :func:`_dash_axis_plan` and the
     re-finish JS) union it with the ticks they place, at build and after
     every move.  The axis's default placeholder (S21's, S44's on a date
     axis) is kept; any other ticker on a continuous axis becomes a default
@@ -53044,6 +53075,10 @@ function dash_axis_ticks(lo, hi, n, kind, tab) {
         return t ? t.map((v) => v + (@@DASH_EPOCH@@)) : null;
     }
     const ts = dash_ts_axis_ticks(lo, hi, n, kind, tab);
+    // ARCH-4 option B: while the build draws (never in a page), the ticks
+    // it gives an axis past Stata's dates (_dash_off_date_ticks; a page
+    // holds them).
+    if (ts === null && typeof dashjs_off_date === "function") return dashjs_off_date(lo, hi, n, kind);
     if (ts !== undefined) return ts;
     if (kind) return null;
     return nat(lo, hi);
@@ -53449,8 +53484,7 @@ function dash_axis_place(a, lo, hi, cur) {
 // US-14.4 (B1, WP-28 S14): an axis's #N ticks t joined with the values its
 // list names (a.extra), each once, in order; under add's norescale (a.xnr,
 // WP-30 P1.18b) the list keeps t as dash_base, which the hull reads; cur
-// when nothing is placed.  _dash_place_count_ticks calls it with the ticks
-// the build placed (an axis past Stata's dates holds its own).
+// when nothing is placed.  dash_axis_place calls it.
 function dash_axis_join(a, t, cur) {
     if (a.extra.length) {
         const b = t || [];
@@ -53466,7 +53500,7 @@ const DASH_EMPTY_SCALE = @@DASH_EMPTY_SCALE@@;
 // a default date axis (WP-30 P1.3b, measured 08oct2026) and a default axis
 // outside by() (WP-34 AX-1, axis_truth b2_range_*) are ticked over their
 // data alone.  [null, null] when nothing is drawn and no value is given.
-// _dash_finish_count_ticks calls it.
+// dash_axis_group calls it.
 function dash_axis_tick_input(a, lo, hi, tx) {
     if (a.kind === "log" && lo !== null) {
         if (tx) { lo = tx[0]; hi = tx[1]; }
@@ -53488,7 +53522,7 @@ function dash_axis_tick_input(a, lo, hi, tx) {
 // both panels): the range a by() graph's panels are ticked over on a
 // shared axis, the least and greatest of their tick ranges (tlo, thi,
 // one per panel axis); null with fewer than two or none drawn.
-// _dash_common_count_ticks calls it.
+// dash_axis_group calls it.
 function dash_axis_by_ticks(tlo, thi) {
     const los = tlo.filter((v) => v !== null);
     const his = thi.filter((v) => v !== null);
@@ -53499,7 +53533,7 @@ function dash_axis_by_ticks(tlo, thi) {
 // letter -- every panel's hull and data (by(foreign) yscale(range(0)):
 // both panels 0 to 41) -- or null when no panel has a hull, or, on a
 // re-finish (refin; a page's finish always is one), none draws data (the
-// panels keep their ranges).  _dash_common_count_ticks calls it.
+// panels keep their ranges).  dash_axis_group calls it.
 function dash_axis_by_hull(hulls, data, refin) {
     if (!hulls.length || (refin && !data.length)) return null;
     return [dash_axis_min(hulls.map((h) => h[0]).concat(data)),
@@ -53507,128 +53541,180 @@ function dash_axis_by_hull(hulls, data, refin) {
 }
 // WP-28 B2, WP-30 P1.3a: one range's hull from its axes' hulls hs (each
 // [low, high]; an axis tied to another reads the same range): the least
-// low and the greatest high.  _dash_hull_ranges calls it.
+// low and the greatest high.  dash_axis_group calls it.
 function dash_axis_span(hs) {
     return [dash_axis_min(hs.map((h) => h[0])), dash_axis_max(hs.map((h) => h[1]))];
 }
 // WP-32: the empty form of a range whose layers draw nothing (twoway's
 // empty scale): DASH_EMPTY_SCALE's ends for the axis's kind, high to low
-// when the range runs reversed (rv).  _dash_empty_range calls it.
+// when the range runs reversed (rv).  dash_axis_group calls it.
 function dash_axis_empty(kind, rv) {
     const ee = DASH_EMPTY_SCALE[kind === "log" ? "log" : "linear"];
     return rv ? [ee[1], ee[0]] : [ee[0], ee[1]];
+}
+// WP-30 P1.3a, WP-29 P0.2: the axis finishing flow over one graph (grp: a
+// by() graph's panels and the letters they share, else one figure's):
+// each axis's extent and tick input, its #N ticks (dash_axis_place) and
+// xtick(#N) marks (dash_axis_every, written to tickers and tick_range),
+// none where nothing is drawn (WP-32); a by() graph's shared ticks over
+// every panel; the xmtick(#N)/xmlabel(#N) positions a first finish places
+// once (a.mevery, their counts, which only the build's plan holds: over
+// the tick input, the data on an axis with no #N; they join the hull as
+// held positions, WP-31 D1); then each range's hull -- a panel's axes on
+// one range (dash_axis_span, the empty form when none has one), a shared
+// letter's one hull over every panel (dash_axis_by_hull; refin: a
+// re-finish, as a page's finish always is) -- padded (dash_axis_pad).
+// Returns {st: each panel's axis states, hulls: one a range drawn or
+// emptied ({at: its axes' [panel, axis] places, lo, hi, null when
+// emptied, range, se: its [start, end], shared}), tickers}.
+// dash_axis_compute calls it, and the build's finish
+// (_dash_axis_finish_run) on its own plan.
+function dash_axis_group(grp, models, refin, tickers, tick_range) {
+    const panels = grp.panels;
+    // A page's figure alone shares nothing; the build's re-finish of one
+    // by() panel leaves its shared letters to the panels' common step.
+    const share = grp.share || [];
+    const st = [];
+    for (const p of panels) {
+        const row = [];
+        for (const a of p.axes) {
+            const ext = dash_axis_extent(a, models);
+            const bx = dash_axis_extent(a, models, true);
+            const s = {a: a, lo: ext ? ext[0] : null, hi: ext ? ext[1] : null,
+                       bases: bx ? bx : []};
+            // WP-44 AX-11: a log axis ticked over every finite value.
+            const tx = (a.kind === "log" && s.lo !== null)
+                ? dash_axis_extent(a, models, false, true) : null;
+            const ti = dash_axis_tick_input(a, s.lo, s.hi, tx);
+            const lo = ti[0], hi = ti[1];
+            s.tlo = lo; s.thi = hi;
+            const tk = a.ticker >= 0 ? models[a.ticker] : null;
+            s.ticks = (tk && tk.ticks) ? Array.from(tk.ticks) : [];
+            s.shared = share.includes(a.letter);
+            if (lo !== null && !s.shared) {
+                s.ticks = dash_axis_place(a, lo, hi, s.ticks);
+                dash_axis_every(a, lo, hi, tickers, tick_range);
+            } else if (lo === null && !s.shared && a.mode === "count" && !a.hold) {
+                // WP-32: nothing drawn, no tick (_dash_empty_ticks).
+                s.ticks = [];
+                s.none = true;
+                if (a.mm) s.mmEmpty = true;
+            }
+            row.push(s);
+        }
+        st.push(row);
+    }
+    if (panels.length > 1) {
+        const byKey = {};
+        for (const row of st) for (const s of row) {
+            // WP-31 D15: an xtick(#N) beside no count label is shared too.
+            if ((s.a.mode !== "count" && !s.a.every) || !share.includes(s.a.letter)) continue;
+            (byKey[s.a.key] = byKey[s.a.key] || []).push(s);
+        }
+        for (const es of Object.values(byKey)) {
+            const bt = dash_axis_by_ticks(es.map((s) => s.tlo), es.map((s) => s.thi));
+            if (bt === null) continue;
+            const lo = bt[0], hi = bt[1];
+            for (const s of es) {
+                s.ticks = dash_axis_place(s.a, lo, hi, s.ticks);
+                dash_axis_every(s.a, lo, hi, tickers, tick_range);
+                s.byt = true;
+            }
+        }
+    }
+    for (const row of st) for (const s of row) {
+        if (!s.a.mevery) continue;
+        const ct = s.a.mode === "count" || !!s.a.every;
+        const lo = ct ? s.tlo : s.lo, hi = ct ? s.thi : s.hi;
+        if (lo === null || hi === null) continue;
+        s.mpos = s.a.mevery.map((n) => dash_axis_ticks_of(s.a, lo, hi, n, null) || []);
+        for (const t of s.mpos) s.a.held = s.a.held.concat(t);
+    }
+    const hulls = [];
+    for (let ri0 = 0; ri0 < st.length; ri0++) {
+        const row = st[ri0];
+        const groups = {};
+        for (let i = 0; i < row.length; i++) {
+            const k = row[i].a.name + "\u0000" + row[i].a.letter;
+            (groups[k] = groups[k] || []).push(i);
+        }
+        for (const ix of Object.values(groups)) {
+            const es = ix.map((i) => row[i]);
+            if (es.some((s) => s.shared)) continue;
+            const hs = es.map((s) => dash_axis_hull(s.a, s.ticks, s.lo, s.hi, models, s.bases))
+                .filter((h) => h !== null);
+            const a0 = es[0].a;
+            const at = ix.map((i) => [ri0, i]);
+            if (!hs.length) {
+                // WP-32: the empty form (_dash_empty_range).
+                if (a0.range >= 0) {
+                    const rr = models[a0.range];
+                    hulls.push({at: at, lo: null, hi: null, range: a0.range, shared: false,
+                                se: dash_axis_empty(a0.kind, a0.reverse || (rr && rr.start > rr.end))});
+                }
+                continue;
+            }
+            const hsp = dash_axis_span(hs);
+            const hlo = hsp[0], hhi = hsp[1];
+            hulls.push({at: at, lo: hlo, hi: hhi, range: a0.range, shared: false,
+                        se: a0.range < 0 ? null : dash_axis_pad(hlo, hhi, a0.kind, a0.reverse, a0.margin)});
+        }
+    }
+    if (share.length) {
+        const byHull = {};
+        for (let pi = 0; pi < st.length; pi++) for (let i = 0; i < st[pi].length; i++) {
+            const s = st[pi][i];
+            if (!share.includes(s.a.letter)) continue;
+            const k = s.a.name + "\u0000" + s.a.letter;
+            const per = (byHull[k] = byHull[k] || {order: [], at: {}});
+            if (!(pi in per.at)) { per.at[pi] = []; per.order.push(pi); }
+            per.at[pi].push(i);
+        }
+        for (const per of Object.values(byHull)) {
+            if (per.order.length < 2) continue;
+            const hs = [], data = [], at = [];
+            for (const pi of per.order) for (const i of per.at[pi]) {
+                const s = st[pi][i];
+                const h = dash_axis_hull(s.a, s.ticks, s.lo, s.hi, models, s.bases);
+                if (h !== null) hs.push(h);
+                for (const v of [s.lo, s.hi]) if (v !== null) data.push(v);
+                at.push([pi, i]);
+            }
+            const bh = dash_axis_by_hull(hs, data, refin);
+            if (bh === null) continue;
+            const lo = bh[0], hi = bh[1];
+            const a0 = st[at[0][0]][at[0][1]].a;
+            hulls.push({at: at, lo: lo, hi: hi, range: a0.range, shared: true,
+                        se: a0.range < 0 ? null : dash_axis_pad(lo, hi, a0.kind, a0.reverse, a0.margin)});
+        }
+    }
+    return {st: st, hulls: hulls, tickers: tickers};
 }
 function dash_axis_compute(plan, models) {
     const tickers = {}, ranges = {}, tick_range = {}, fills = [], boxes = [], mm = [];
     for (const grp of plan) {
         const panels = grp.panels;
-        const share = (panels.length > 1) ? (grp.share || []) : [];
-        const st = [];
-        for (const p of panels) {
-            const row = [];
-            for (const a of p.axes) {
-                const ext = dash_axis_extent(a, models);
-                const bx = dash_axis_extent(a, models, true);
-                const s = {a: a, lo: ext ? ext[0] : null, hi: ext ? ext[1] : null,
-                           bases: bx ? bx : []};
-                // WP-44 AX-11: a log axis ticked over every finite value.
-                const tx = (a.kind === "log" && s.lo !== null)
-                    ? dash_axis_extent(a, models, false, true) : null;
-                const ti = dash_axis_tick_input(a, s.lo, s.hi, tx);
-                const lo = ti[0], hi = ti[1];
-                s.tlo = lo; s.thi = hi;
-                const tk = a.ticker >= 0 ? models[a.ticker] : null;
-                s.ticks = (tk && tk.ticks) ? Array.from(tk.ticks) : [];
-                s.shared = share.includes(a.letter);
-                if (lo !== null && !s.shared) {
-                    s.ticks = dash_axis_place(a, lo, hi, s.ticks);
-                    dash_axis_every(a, lo, hi, tickers, tick_range);
-                } else if (lo === null && !s.shared && a.mode === "count" && !a.hold) {
-                    // WP-32: nothing drawn, no tick (_dash_empty_ticks).
-                    s.ticks = [];
-                    if (a.mm) s.mmEmpty = true;
-                }
-                row.push(s);
+        // A page's finish runs after a move: a re-finish.
+        const g = dash_axis_group(grp, models, true, tickers, tick_range);
+        const st = g.st;
+        for (const h of g.hulls) {
+            if (h.lo === null) {
+                // WP-32: the empty form (_dash_empty_range).
+                ranges[h.range] = h.se;
+                continue;
             }
-            st.push(row);
-        }
-        if (panels.length > 1) {
-            const byKey = {};
-            for (const row of st) for (const s of row) {
-                // WP-31 D15: an xtick(#N) beside no count label is shared too.
-                if ((s.a.mode !== "count" && !s.a.every) || !share.includes(s.a.letter)) continue;
-                (byKey[s.a.key] = byKey[s.a.key] || []).push(s);
+            for (const pa of h.at) fills.push([st[pa[0]][pa[1]].a, h.lo, h.hi]);
+            // WP-30 P1.20b: each panel's inner box, by its first axis.
+            let pp = -1;
+            for (const pa of h.at) {
+                if (pa[0] === pp) continue;
+                pp = pa[0];
+                const bx = (typeof panels[pp].box === "number") ? panels[pp].box : -1;
+                const a1 = st[pa[0]][pa[1]].a;
+                if (bx >= 0 && a1.name === "default") boxes.push([bx, a1.letter, h.lo, h.hi]);
             }
-            for (const es of Object.values(byKey)) {
-                const bt = dash_axis_by_ticks(es.map((s) => s.tlo), es.map((s) => s.thi));
-                if (bt === null) continue;
-                const lo = bt[0], hi = bt[1];
-                for (const s of es) {
-                    s.ticks = dash_axis_place(s.a, lo, hi, s.ticks);
-                    dash_axis_every(s.a, lo, hi, tickers, tick_range);
-                }
-            }
-        }
-        for (let ri0 = 0; ri0 < st.length; ri0++) {
-            const row = st[ri0];
-            const bx0 = (typeof panels[ri0].box === "number") ? panels[ri0].box : -1;
-            const groups = {};
-            for (const s of row) {
-                const k = s.a.name + "\u0000" + s.a.letter;
-                (groups[k] = groups[k] || []).push(s);
-            }
-            for (const es of Object.values(groups)) {
-                if (es.some((s) => s.shared)) continue;
-                const hs = es.map((s) => dash_axis_hull(s.a, s.ticks, s.lo, s.hi, models, s.bases))
-                    .filter((h) => h !== null);
-                const a0 = es[0].a;
-                if (!hs.length) {
-                    // WP-32: the empty form (_dash_empty_range).
-                    if (a0.range >= 0) {
-                        const rr = models[a0.range];
-                        ranges[a0.range] = dash_axis_empty(
-                            a0.kind, a0.reverse || (rr && rr.start > rr.end));
-                    }
-                    continue;
-                }
-                const hsp = dash_axis_span(hs);
-                const hlo = hsp[0], hhi = hsp[1];
-                for (const s of es) fills.push([s.a, hlo, hhi]);
-                if (bx0 >= 0 && a0.name === "default") boxes.push([bx0, a0.letter, hlo, hhi]);
-                if (a0.range < 0) continue;
-                ranges[a0.range] = dash_axis_pad(hlo, hhi, a0.kind, a0.reverse, a0.margin);
-            }
-        }
-        if (share.length) {
-            const byHull = {};
-            for (let pi = 0; pi < st.length; pi++) for (const s of st[pi]) {
-                if (!share.includes(s.a.letter)) continue;
-                const k = s.a.name + "\u0000" + s.a.letter;
-                const per = (byHull[k] = byHull[k] || {order: [], at: {}});
-                if (!(pi in per.at)) { per.at[pi] = []; per.order.push(pi); }
-                per.at[pi].push(s);
-            }
-            for (const per of Object.values(byHull)) {
-                if (per.order.length < 2) continue;
-                const hulls = [], data = [];
-                for (const pi of per.order) for (const s of per.at[pi]) {
-                    const h = dash_axis_hull(s.a, s.ticks, s.lo, s.hi, models, s.bases);
-                    if (h !== null) hulls.push(h);
-                    for (const v of [s.lo, s.hi]) if (v !== null) data.push(v);
-                }
-                // A page's finish runs after a move: a re-finish.
-                const bh = dash_axis_by_hull(hulls, data, true);
-                if (bh === null) continue;
-                const lo = bh[0], hi = bh[1];
-                const a0 = per.at[per.order[0]][0].a;
-                for (const pi of per.order) for (const s of per.at[pi]) fills.push([s.a, lo, hi]);
-                for (const pi of per.order) {
-                    const bxp = (typeof panels[pi].box === "number") ? panels[pi].box : -1;
-                    if (bxp >= 0 && per.at[pi][0].a.name === "default") boxes.push([bxp, per.at[pi][0].a.letter, lo, hi]);
-                }
-                if (a0.range < 0) continue;
-                ranges[a0.range] = dash_axis_pad(lo, hi, a0.kind, a0.reverse, a0.margin);
-            }
+            if (h.range < 0) continue;
+            ranges[h.range] = h.se;
         }
         for (const row of st) for (const s of row) {
             if (s.a.mode === "count" && s.a.ticker >= 0) {
@@ -56050,7 +56136,7 @@ def _dash_apply_tick_option(axes, grids, raw, option, values=None, seen=None,
                                    minor_code=minor)
         # WP-28 B2: a tick position widens the axis as a label's does,
         # unless norescale (axis_label_options.sthlp:344-350); read by
-        # _dash_axis_hull once the layers are drawn.
+        # dash_axis_hull once the layers are drawn.
         if spec.get("norescale"):
             ax._dash_tick_norescale = True
         if mode == "explicit":
@@ -56612,41 +56698,6 @@ def _dash_apply_minor_ticks(fig, axes, grids, which, axis_no, mtick_raw,
         ax._dash_minor = mn
 
 
-def _dash_place_minor_counts(entries):
-    """Place each axis's xmtick(#N)/xmlabel(#N) positions once, over the
-    data its layers draw (natscale, :func:`_dash_axis_count_ticks`), before
-    the hull, so they widen the scale as xtick(#N)'s do; held after a
-    filter move (D-21e).  Run by :func:`_dash_finish_count_ticks` (WP-31
-    D1)."""
-    from bokeh.models import CustomJSTicker
-    for e in entries or ():
-        ax = e["ax"]
-        mn = getattr(ax, "_dash_minor", None)
-        if not mn or not mn.get("every"):
-            continue
-        lo = e.get("tick_lo", e.get("lo"))
-        hi = e.get("tick_hi", e.get("hi"))
-        if lo is None or hi is None:
-            continue
-        t = ax.ticker
-        for role, n in mn["every"]:
-            # WP-34 AX-3: the axis entry's Stata table, as its majors.
-            pos = [float(v) for v in (_dash_entry_count_ticks(
-                e, lo, hi, n, e.get("stata")) or [])]
-            if isinstance(t, CustomJSTicker):
-                a = dict(t.args or {})
-                a["mextra"] = sorted(set(list(a.get("mextra") or []) + pos))
-                t.args = a
-            ax._dash_every_extra = list(
-                getattr(ax, "_dash_every_extra", None) or []) + pos
-            if role == "label" and mn.get("look") is not None:
-                look, size, color, angle, side = mn["look"]
-                rows = list(zip(pos, _dash_minor_text(ax, pos, mn["lspec"],
-                                                      mn["vlabels"])))
-                mn["rows"] = list(mn["rows"]) + rows
-        mn["every"] = []
-
-
 def _dash_finish_minor_ticks(fig):
     """Place every ``##N`` minor position of *fig*'s axes from the majors
     just placed and the finished scale -- the page's own
@@ -56669,7 +56720,7 @@ def _dash_finish_minor_ticks(fig):
         t = ax.ticker
         if isinstance(t, CustomJSTicker) and "mfixed" in dict(t.args or {}) \
                 and t.minor_code not in (_DASH_MTICK_JS, _DASH_MTICK_OWN_JS):
-            # _dash_place_count_ticks set xtick(#N)'s code; the slot is
+            # _dash_write_count_ticks set xtick(#N)'s code; the slot is
             # shared (D-24.a).
             t.minor_code = _DASH_MTICK_JS
         rows = list(mn.get("rows") or [])
@@ -58888,7 +58939,7 @@ def _dash_axis_layers(renderers, letter, name, kind, index, models,
                 models.append(filt)
         gname = type(g).__name__
         # A bar recast() reached through its flags: no half
-        # bar on its scale (D80 batch 8, _dash_axis_hull).
+        # bar on its scale (D80 batch 8, dash_axis_hull).
         if gname == ("VBar" if letter == "x" else "HBar") \
                 and not getattr(r, "_dash_bar_nohalf", False):
             bar = {"src": si, "filt": fi, "fk": fk_}
@@ -59004,6 +59055,136 @@ def _dash_axis_layers(renderers, letter, name, kind, index, models,
     return layers, bars, autobase, dots, explicit, hbars
 
 
+def _dash_axis_plan_entry(f, e, index, models, build=False):
+    """``(entry, range, mode, base, ticker, range index)``: the axis plan's
+    entry (:func:`_dash_axis_plan`) for :func:`_dash_count_axes` entry *e*
+    of figure *f*, the models it names added to *models* through *index*
+    (``{id(model): position}``).  With *build*, the plan the build's own
+    finish runs the page's ``dash_axis_group`` on
+    (:func:`_dash_axis_finish_run`, ARCH-4 option B): a ``#N`` placeholder
+    that is no FixedTicker yet counts (its ticker a model too), every
+    range is a model (a DataRange1d's empty form or hull replaces it), an
+    xtick(#N) not placed yet has its count (``every.t`` a slot of its own;
+    none on a held axis, which keeps its marks), the xmtick(#N)/xmlabel(#N)
+    counts a finish places once are ``mevery``, ``hold`` is the entry's,
+    and a rows hull is read through its source."""
+    from bokeh.models import CustomJSTicker, FixedTicker, Range1d
+    margins = getattr(f, "_dash_margin", None) or {}
+    scale_vals = getattr(f, "_dash_scale_values", None) or {}
+    scale_vals2 = getattr(f, "_dash_scale_values2", None) or {}
+    ax, letter, name, kind = (e["ax"], e["letter"],
+                              e.get("name", "default"),
+                              e.get("kind"))
+    rng = (getattr(f, letter + "_range") if name == "default"
+           else getattr(f, "extra_%s_ranges" % letter).get(name))
+    t = ax.ticker
+    base = t if _dash_count_of(t) is not None else (
+        dict(t.args or {}).get("base")
+        if isinstance(t, CustomJSTicker) else None)
+    mode = ("count" if (build or isinstance(base, FixedTicker))
+            and _dash_count_of(base) is not None else "none")
+    explicit = []
+    if not getattr(ax, "_dash_norescale", False):
+        explicit += list(getattr(ax, "_dash_hull_ticks", None)
+                         or [])
+    if not getattr(ax, "_dash_tick_norescale", False):
+        explicit += list(getattr(ax, "_dash_hull_tick_extra",
+                                 None) or [])
+    scale = list((scale_vals.get(letter, []) if name == "default"
+                  else scale_vals2.get(name, [])) or [])
+    explicit += scale
+    if name == "default":
+        rev = bool((getattr(f, "_dash_scale_reverse", None)
+                    or {}).get(letter))
+    else:
+        rev = bool((getattr(f, "_dash_scale_reverse2", None)
+                    or {}).get(name))
+    rev = rev or _dash_range_reversed(rng)
+    ri = ti = -1
+    if isinstance(rng, Range1d) or (build and rng is not None):
+        ri = index.get(id(rng))
+        if ri is None:
+            ri = index[id(rng)] = len(models)
+            models.append(rng)
+    if mode == "count":
+        ti = index.get(id(base))
+        if ti is None:
+            ti = index[id(base)] = len(models)
+            models.append(base)
+    layers, bars, autobase, dots, _rhx, _hb = _dash_axis_layers(
+        f.renderers, letter, name, kind, index, models, static=not build)
+    explicit += _rhx
+    ok = (lambda v: isinstance(v, (int, float))
+          and not isinstance(v, bool)
+          and math.isfinite(float(v)))
+    ent = {
+        "letter": letter, "name": str(name),
+        "kind": kind if isinstance(kind, str) else None,
+        "key": "%s:%d" % e["key"], "mode": mode,
+        "dflt": bool(mode == "count" and _DASH_DEFAULT_TAG in (
+            getattr(base, "tags", None) or ())),
+        # WP-34 AX-1: the graph has by() (the finish's join).
+        "byg": bool(getattr(f, "_dash_by_graph", False)),
+        "n": int(_dash_count_of(base) or 0) if mode == "count"
+        else 0,
+        "hold": (bool(e.get("hold")) if build else
+                 bool(base is not None
+                      and not isinstance(base, FixedTicker))),
+        "held": [float(v) for v in (getattr(
+            ax, "_dash_every_extra", None) or ()) if ok(v)],
+        "explicit": [float(v) for v in explicit if ok(v)],
+        "extra": [float(v) for v in (getattr(
+            ax, "_dash_extra_ticks", None) or ()) if ok(v)],
+        # WP-30 P1.18b: add's norescale (extra out of the hull).
+        "xnr": bool(getattr(ax, "_dash_extra_norescale",
+                            False)),
+        "scale": [float(v) for v in scale if ok(v)],
+        "reverse": bool(rev),
+        "margin": (list(_dash_margin_pair(margins[letter]))
+                   if letter in margins and _dash_margin_pair(
+                       margins[letter]) is not None else None),
+        "range": ri, "ticker": ti,
+        "layers": layers, "bars": bars, "autobase": autobase,
+        "dots": dots}
+    # WP-31 D15: Stata's answers for this count, as [lo, hi,
+    # unit, ticks] (numbers and unit letters); only when the
+    # spec carries any, so a page without them is unchanged.
+    _st = [[r[0], r[1], r[3], list(r[4])]
+           for r in (e.get("stata") or ())
+           if mode == "count" and r[2] == int(
+               _dash_count_of(base) or 0)]
+    if _st:
+        ent["stata"] = _st
+    # WP-31 D15 (D-45c): a placed xtick(#N)'s FixedTicker (efix),
+    # its count and Stata's answers for that count; the page
+    # places it again after every move (dash_axis_every).
+    _fx = (dict(t.args or {}).get("efix")
+           if isinstance(t, CustomJSTicker) else None)
+    _en = _dash_count_of(e.get("every") if build else
+                         getattr(t, "_dash_every_base", None))
+    if _en and (isinstance(_fx, FixedTicker) or build) \
+            and not (build and e.get("hold")):
+        fi_ = index.get(id(_fx)) if isinstance(_fx, FixedTicker) else None
+        if fi_ is None:
+            # the build's slot for a FixedTicker not made yet
+            fi_ = len(models)
+            if isinstance(_fx, FixedTicker):
+                index[id(_fx)] = fi_
+            models.append(_fx if isinstance(_fx, FixedTicker) else None)
+        ent["every"] = {"t": fi_, "n": int(_en), "stata": [
+            [r[0], r[1], r[3], list(r[4])]
+            for r in (e.get("stata") or ()) if r[2] == int(_en)]}
+    # WP-44 AX-18: a log axis of dates' calendar (absent on
+    # any other axis).
+    if isinstance(e.get("tkind"), str):
+        ent["tkind"] = e["tkind"]
+    # WP-31 D1: the build's xmtick(#N)/xmlabel(#N) counts, placed once.
+    mn = getattr(ax, "_dash_minor", None)
+    if build and mn and mn.get("every"):
+        ent["mevery"] = [int(n) for _role, n in mn["every"]]
+    return ent, rng, mode, base, t, ri
+
+
 def _dash_axis_plan(figures, facet_map, zoom=True):
     """``(plan_json, models)``: the data the saved page's re-finish and both
     modes' zoom code read (WP-30 P1.3a, TR-21.10).
@@ -59078,111 +59259,16 @@ def _dash_axis_plan(figures, facet_map, zoom=True):
                         == "LogScale" else None),
                     "margin": [float(fm[0]), float(fm[1])],
                     "low": int(bool(low)), "high": int(bool(high))})
-            margins = getattr(f, "_dash_margin", None) or {}
-            scale_vals = getattr(f, "_dash_scale_values", None) or {}
-            scale_vals2 = getattr(f, "_dash_scale_values2", None) or {}
             axes = []
             for e in getattr(f, "_dash_hull_axes", None) or ():
                 ax, letter, name, kind = (e["ax"], e["letter"],
                                           e.get("name", "default"),
                                           e.get("kind"))
-                rng = (getattr(f, letter + "_range") if name == "default"
-                       else getattr(f, "extra_%s_ranges" % letter).get(name))
-                t = ax.ticker
-                base = t if _dash_count_of(t) is not None else (
-                    dict(t.args or {}).get("base")
-                    if isinstance(t, CustomJSTicker) else None)
-                mode = ("count" if isinstance(base, FixedTicker)
-                        and _dash_count_of(base) is not None else "none")
-                explicit = []
-                if not getattr(ax, "_dash_norescale", False):
-                    explicit += list(getattr(ax, "_dash_hull_ticks", None)
-                                     or [])
-                if not getattr(ax, "_dash_tick_norescale", False):
-                    explicit += list(getattr(ax, "_dash_hull_tick_extra",
-                                             None) or [])
-                scale = list((scale_vals.get(letter, []) if name == "default"
-                              else scale_vals2.get(name, [])) or [])
-                explicit += scale
-                if name == "default":
-                    rev = bool((getattr(f, "_dash_scale_reverse", None)
-                                or {}).get(letter))
-                else:
-                    rev = bool((getattr(f, "_dash_scale_reverse2", None)
-                                or {}).get(name))
-                rev = rev or _dash_range_reversed(rng)
-                ri = ti = -1
-                if isinstance(rng, Range1d):
-                    ri = index.get(id(rng))
-                    if ri is None:
-                        ri = index[id(rng)] = len(models)
-                        models.append(rng)
-                if mode == "count":
-                    ti = index.get(id(base))
-                    if ti is None:
-                        ti = index[id(base)] = len(models)
-                        models.append(base)
-                layers, bars, autobase, dots, _rhx, _hb = _dash_axis_layers(
-                    f.renderers, letter, name, kind, index, models)
-                explicit += _rhx
+                ent, rng, mode, base, t, ri = _dash_axis_plan_entry(
+                    f, e, index, models)
                 ok = (lambda v: isinstance(v, (int, float))
                       and not isinstance(v, bool)
                       and math.isfinite(float(v)))
-                ent = {
-                    "letter": letter, "name": str(name),
-                    "kind": kind if isinstance(kind, str) else None,
-                    "key": "%s:%d" % e["key"], "mode": mode,
-                    "dflt": bool(mode == "count" and _DASH_DEFAULT_TAG in (
-                        getattr(base, "tags", None) or ())),
-                    # WP-34 AX-1: the graph has by() (the finish's join).
-                    "byg": bool(getattr(f, "_dash_by_graph", False)),
-                    "n": int(_dash_count_of(base) or 0) if mode == "count"
-                    else 0,
-                    "hold": bool(base is not None
-                                 and not isinstance(base, FixedTicker)),
-                    "held": [float(v) for v in (getattr(
-                        ax, "_dash_every_extra", None) or ()) if ok(v)],
-                    "explicit": [float(v) for v in explicit if ok(v)],
-                    "extra": [float(v) for v in (getattr(
-                        ax, "_dash_extra_ticks", None) or ()) if ok(v)],
-                    # WP-30 P1.18b: add's norescale (extra out of the hull).
-                    "xnr": bool(getattr(ax, "_dash_extra_norescale",
-                                        False)),
-                    "scale": [float(v) for v in scale if ok(v)],
-                    "reverse": bool(rev),
-                    "margin": (list(_dash_margin_pair(margins[letter]))
-                               if letter in margins and _dash_margin_pair(
-                                   margins[letter]) is not None else None),
-                    "range": ri, "ticker": ti,
-                    "layers": layers, "bars": bars, "autobase": autobase,
-                    "dots": dots}
-                # WP-31 D15: Stata's answers for this count, as [lo, hi,
-                # unit, ticks] (numbers and unit letters); only when the
-                # spec carries any, so a page without them is unchanged.
-                _st = [[r[0], r[1], r[3], list(r[4])]
-                       for r in (e.get("stata") or ())
-                       if mode == "count" and r[2] == int(
-                           _dash_count_of(base) or 0)]
-                if _st:
-                    ent["stata"] = _st
-                # WP-31 D15 (D-45c): a placed xtick(#N)'s FixedTicker (efix),
-                # its count and Stata's answers for that count; the page
-                # places it again after every move (dash_axis_every).
-                _fx = (dict(t.args or {}).get("efix")
-                       if isinstance(t, CustomJSTicker) else None)
-                _en = _dash_count_of(getattr(t, "_dash_every_base", None))
-                if isinstance(_fx, FixedTicker) and _en:
-                    fi_ = index.get(id(_fx))
-                    if fi_ is None:
-                        fi_ = index[id(_fx)] = len(models)
-                        models.append(_fx)
-                    ent["every"] = {"t": fi_, "n": int(_en), "stata": [
-                        [r[0], r[1], r[3], list(r[4])]
-                        for r in (e.get("stata") or ()) if r[2] == int(_en)]}
-                # WP-44 AX-18: a log axis of dates' calendar (absent on
-                # any other axis).
-                if isinstance(e.get("tkind"), str):
-                    ent["tkind"] = e["tkind"]
                 # D80 batch 2: a minmax axis's labels on an empty scale,
                 # [position, label] pairs, and the axis that writes them
                 # (dash_axis_minmax_labels; absent on any other axis).
@@ -59798,80 +59884,52 @@ def _dash_count_axes(fig, every_axis=False, refinish=False):
     return out
 
 
-def _dash_entry_count_ticks(e, lo, hi, n, table=None):
-    """The ticks of the counted axis entry *e* (:func:`_dash_count_axes`):
-    the page's own ``dash_axis_ticks_of`` (ARCH-4 option B) -- by its kind,
-    or a log axis of dates by its ``tkind`` (``"su:<k>"``, the date's
-    calendar in Stata units), less the ticks a log axis cannot draw (WP-44
-    AX-18).  With no ``tkind`` that is the page's ``dash_axis_ticks``,
-    which :func:`_dash_axis_count_ticks` calls (an axis past Stata's dates
-    taking :func:`_dash_off_date_ticks`, which the page holds)."""
-    tk = e.get("tkind")
-    if not tk:
-        return _dash_axis_count_ticks(lo, hi, n, e.get("kind"), table=table)
-    return _dash_js_stata(table, "dash_axis_ticks_of",
-                          {"kind": e.get("kind"), "tkind": str(tk)},
-                          lo, hi, n, None)
+def _dash_write_count_ticks(e, s, ent, tickers):
+    """Write on the axis of entry *e* (from :func:`_dash_count_axes`) the
+    ticks the page's ``dash_axis_group`` placed: its state *s* and plan
+    entry *ent* (:func:`_dash_axis_plan_entry`), *tickers* the xtick(#N)
+    marks by model slot (ARCH-4 option B; the build's model writes alone).
 
-
-def _dash_place_count_ticks(e, lo, hi, common=False):
-    """Give the axis of entry *e* (from :func:`_dash_count_axes`) twoway's
-    ticks over *lo* to *hi*.
-
-    WP-30 P1.3a: ticks only.  A FixedTicker placeholder (a default axis's,
-    or one placed before) is written IN PLACE, so a re-finish after a
-    filter move updates the object the page, the zoom callback and a by()
-    graph's panels hold; a ``#N`` BasicTicker placeholder becomes a
-    FixedTicker that keeps its tags, so a re-finish still sees it as
-    counted.  The range is no longer pinned at the outermost tick: the
-    ticks join the hull (:func:`_dash_axis_hull`), padded by twoway's
-    margin.  *common* (a by() graph's union) no longer changes anything
-    here; it is kept for its callers.  An entry marked ``hold`` keeps its
-    ticks."""
-    from bokeh.models import FixedTicker
+    WP-30 P1.3a: a FixedTicker placeholder (a default axis's, or one
+    placed before) is written IN PLACE, so a re-finish after a filter move
+    updates the object the page, the zoom callback and a by() graph's
+    panels hold; a ``#N`` BasicTicker placeholder becomes a FixedTicker
+    that keeps its tags, so a re-finish still sees it as counted; an axis
+    whose layers draw nothing is left with no tick (WP-32,
+    :func:`_dash_empty_ticks`); no tick placed leaves what it held.  An
+    entry marked ``hold`` keeps its ticks.  WP-31 D15 (D-45c): xtick(#N)'s
+    marks sit in a FixedTicker tagged dash_count_tick:N (``efix``), which a
+    re-finish -- and the saved page's ``dash_axis_every`` -- writes in
+    place, as twoway re-places them over the rows kept; they widen the
+    scale.  WP-31 D1: the xmtick(#N)/xmlabel(#N) positions placed once
+    (``s.mpos``) join the ticker's ``mextra`` and the held positions, an
+    xmlabel(#N)'s labels the axis's minor rows; held after a move."""
+    from bokeh.models import CustomJSTicker, FixedTicker
     ax, t, base, every = e["ax"], e["t"], e["base"], e["every"]
-    held = bool(e.get("hold"))
-    # WP-31 D15: Stata's own ticks where the range is one the export
-    # summarized (the figure's stata table), else the model.
-    tab = e.get("stata")
-    t_base = (_dash_entry_count_ticks(e, lo, hi, _dash_count_of(base), tab)
-              if base is not None and not held else None)
-    t_every = (_dash_entry_count_ticks(e, lo, hi, _dash_count_of(every), tab)
-               if every is not None and not held else None)
-    # US-14.4 (B1, WP-28 S14): a rule may precede a labelled list --
-    # "#5 50 'fifty'" -- and twoway draws both; _dash_apply_axis_spec left
-    # the explicit values on the axis object, joined here once the count
-    # ticks are known, by the page's own dash_axis_join.
-    _extra = getattr(ax, "_dash_extra_ticks", None)
-    if _extra and base is not None and not held:
-        # WP-30 P1.18b: add's norescale keeps its values out of the hull
-        # (_dash_axis_hull reads these ticks in place of the union).
-        if getattr(ax, "_dash_extra_norescale", False):
-            ax._dash_hull_count_ticks = [float(v) for v in (t_base or [])]
-        t_base = _dash_js("dash_axis_join",
-                          {"extra": [float(v) for v in _extra]},
-                          [float(v) for v in t_base or ()], None)
-    if base is not None and t_base:
-        vals = [float(v) for v in t_base]
-        if isinstance(base, FixedTicker):
-            if [float(v) for v in base.ticks] != vals:
-                base.ticks = vals
-        else:
-            fixed = FixedTicker(ticks=vals, minor_ticks=[],
-                                tags=list(getattr(base, "tags", None) or []))
-            if base is t:
-                ax.ticker = fixed
-                e["t"] = fixed
+    if base is not None and not e.get("hold"):
+        if s.get("none"):
+            # WP-32: nothing drawn, no tick (twoway's empty scale).
+            _dash_empty_ticks(e)
+        elif s.get("ticks"):
+            vals = [float(v) for v in s["ticks"]]
+            if isinstance(base, FixedTicker):
+                if [float(v) for v in base.ticks] != vals:
+                    base.ticks = vals
             else:
-                t.args = dict(t.args, base=fixed)
-            e["base"] = fixed
-    if every is not None and t_every:
-        vals = [float(v) for v in t_every]
+                fixed = FixedTicker(ticks=vals, minor_ticks=[],
+                                    tags=list(getattr(base, "tags", None)
+                                              or []))
+                if base is t:
+                    ax.ticker = fixed
+                    e["t"] = fixed
+                else:
+                    t.args = dict(t.args, base=fixed)
+                e["base"] = fixed
+    ev = ent.get("every")
+    got = tickers.get(str(int(ev["t"]))) if ev else None
+    if every is not None and got:
+        vals = [float(v) for v in got]
         a = {k: v for k, v in dict(t.args).items() if k != "every"}
-        # WP-31 D15 (D-45c): xtick(#N)'s marks sit in a FixedTicker tagged
-        # dash_count_tick:N (efix), which a re-finish after a filter move
-        # -- and the saved page's twin -- writes in place, as twoway
-        # re-places them over the rows kept; they widen the scale.
         fx = a.get("efix")
         if isinstance(fx, FixedTicker):
             if [float(v) for v in fx.ticks] != vals:
@@ -59887,6 +59945,23 @@ def _dash_place_count_ticks(e, lo, hi, common=False):
             t.minor_code = _DASH_TICK_EFIX_JS
         t._dash_every_base = every
         ax._dash_every_extra = list(vals)
+    mn = getattr(ax, "_dash_minor", None)
+    if s.get("mpos") is None or not mn or not mn.get("every"):
+        return
+    mt = ax.ticker
+    for (role, _n), p in zip(mn["every"], s["mpos"]):
+        pos = [float(v) for v in p]
+        if isinstance(mt, CustomJSTicker):
+            a = dict(mt.args or {})
+            a["mextra"] = sorted(set(list(a.get("mextra") or []) + pos))
+            mt.args = a
+        ax._dash_every_extra = list(
+            getattr(ax, "_dash_every_extra", None) or []) + pos
+        if role == "label" and mn.get("look") is not None:
+            rows = list(zip(pos, _dash_minor_text(ax, pos, mn["lspec"],
+                                                  mn["vlabels"])))
+            mn["rows"] = list(mn["rows"]) + rows
+    mn["every"] = []
 
 
 def _dash_padded_range(lo, hi, kind=None, reverse=False, margin=None):
@@ -59974,211 +60049,58 @@ def _dash_range_reversed(rng):
     return False
 
 
-def _dash_axis_hull(fig, e):
-    """``(low, high)`` twoway's scale spans on the axis of entry *e* (from
-    :func:`_dash_count_axes`), or None when nothing on it is finite.
-
-    twoway's axis is the hull of what its layers draw, every label and
-    tick position it places -- unless the option says ``norescale``
-    (axis_label_options.sthlp:344-350) -- and every ``range()`` value
-    (axis_scale_options.sthlp:144-148, 336-341: range() "never narrows").
-    The explicit values are the axis's label positions
-    (``_dash_hull_ticks``, from :func:`_dash_apply_axis_spec`), its
-    xtick()/ytick() positions (``_dash_hull_tick_extra``) and the range()
-    values (``fig._dash_scale_values`` on the figure's own range,
-    ``fig._dash_scale_values2`` on a second one).  WP-30 P1.3a: every
-    axis has a hull -- those, the data the entry's layers draw (``lo``/
-    ``hi``), a histogram's span (``span``, WP-34 AX-4), a bar's full width
-    (a VBar's ``x`` plus or minus half its width on x, an HBar's ``y``
-    plus or minus half its height on y, over its view's rows) and the
-    ``#N`` or default ticks placed on the axis.  On a log axis no value
-    at or below 0 counts.
-
-    The hull is the page's own ``dash_axis_hull`` (ARCH-4 option B), run
-    on the axis's plan entry and stand-ins for the bars' sources and
-    views; Python finds the explicit values, the placed ticks (under
-    add's norescale the placed ticks without the added values, WP-30
-    P1.18b) and each bar's columns.
-    """
-    from bokeh.models import CustomJSTicker, FixedTicker
-    ax, kind = e["ax"], e.get("kind")
-
-    # A value the page reads: a number (the page leaves out a non-finite
-    # one, and one at or below 0 on a log axis).
-    num = (lambda v: isinstance(v, (int, float))
-           and not isinstance(v, bool))
-
-    name = e.get("name", "default")
-    explicit = []
-    if not getattr(ax, "_dash_norescale", False):
-        explicit += list(getattr(ax, "_dash_hull_ticks", None) or [])
-    if not getattr(ax, "_dash_tick_norescale", False):
-        explicit += list(getattr(ax, "_dash_hull_tick_extra", None) or [])
-    if name == "default":
-        explicit += list((getattr(fig, "_dash_scale_values", None)
-                          or {}).get(e.get("letter"), []))
-    else:
-        explicit += list((getattr(fig, "_dash_scale_values2", None)
-                          or {}).get(name, []))
-    # The #N ticks twoway places over the widened scale reach the axis.
-    placed = None
-    t = ax.ticker
-    if e.get("base") is not None:
-        fixed = t if isinstance(t, FixedTicker) else (
-            dict(t.args or {}).get("base")
-            if isinstance(t, CustomJSTicker) else None)
-        if isinstance(fixed, FixedTicker):
-            placed = fixed.ticks
-            if getattr(ax, "_dash_extra_norescale", False) and getattr(
-                    ax, "_dash_hull_count_ticks", None) is not None:
-                # WP-30 P1.18b: add norescale -- the placed ticks without
-                # the added values (twoway a07: 50 drawn, axis 10-41).
-                placed = ax._dash_hull_count_ticks
-    models, layers, bars = [], [], []
-    span = [float(v) for v in e.get("span") or () if num(v)]
-    if span:
-        # WP-34 AX-4: a histogram's span joins the hull, not the tick
-        # input (the page's span columns, hfields).
-        layers.append({"src": 0.0, "filt": -1.0, "fk": "", "units": [],
-                       "hfields": ["s"]})
-        models.append({"data": {"s": span}})
-    # Each bar's centre and size columns (or constants) over its view.
-    letter = e.get("letter")
-    glyph_name, centre, size = (("VBar", "x", "width") if letter == "x"
-                                else ("HBar", "y", "height"))
-    range_attr = "x_range_name" if letter == "x" else "y_range_name"
-    for r in e.get("pool") or ():
-        g = getattr(r, "glyph", None)
-        src = getattr(r, "data_source", None)
-        if type(g).__name__ != glyph_name or src is None \
-                or _dash_is_swatch(r) \
-                or getattr(r, "_dash_bar_nohalf", False):
-            # A bar recast() reached through its flags spans its centres
-            # alone (D80 batch 8): its layer fields carry them.
-            continue
-        if getattr(r, range_attr, "default") != name:
-            continue
-        data = src.data
-        first = next(iter(data), None)
-        bar, cols = {"src": float(len(models)), "filt": -1.0, "fk": ""}, {}
-        for key, prop in (("c", centre), ("w", size)):
-            v = getattr(g, prop)
-            field = (v if isinstance(v, str)
-                     else v.get("field") if isinstance(v, dict)
-                     else getattr(v, "field", None))
-            if field:
-                if field not in data:
-                    break
-                cols[key] = np.asarray(
-                    _dash_float_values(data[field], coerce=True), dtype=float)
-                bar[key + "f"] = key
-                _u = _dash_spec_units(v) if key == "c" else None
-                if _u:
-                    # Drawn through dash's date transform (WP-30 P1.23a).
-                    bar["cunits"] = _u
-                continue
-            const = (v if num(v) else v.get("value") if isinstance(v, dict)
-                     else getattr(v, "value", None))
-            if not num(const) or not math.isfinite(float(const)):
-                break
-            bar[key + "v"] = float(const)
-        else:
-            if not cols:
-                # Constants alone: the page reads the source's row count.
-                cols["n"] = np.zeros(len(data[first]) if first else 0)
-            models.append({"data": cols})
-            filt = getattr(getattr(r, "view", None), "filter", None)
-            idx = _dash_prop(filt, "indices") if filt is not None else None
-            bools = (_dash_prop(filt, "booleans")
-                     if filt is not None and idx is None else None)
-            if idx is not None:
-                bar.update(filt=float(len(models)), fk="idx")
-                models.append({"indices": [float(i) for i in idx]})
-            elif bools is not None:
-                bar.update(filt=float(len(models)), fk="bool")
-                models.append({"booleans": [bool(b) for b in bools]})
-            bars.append(bar)
-    a = {"kind": kind if isinstance(kind, str) else None,
-         "explicit": [float(v) for v in explicit if num(v)],
-         "mode": "count" if placed is not None else "none", "xnr": False,
-         "held": [float(v) for v in (getattr(ax, "_dash_every_extra", None)
-                                     or ()) if num(v)],
-         "layers": layers, "bars": bars}
-    lo, hi = (float(e[k]) if num(e.get(k)) else None for k in ("lo", "hi"))
-    h = _dash_js("dash_axis_hull", a,
-                 [float(v) for v in placed or () if num(v)], lo, hi, models,
-                 [float(v) for v in e.get("bases") or () if num(v)])
-    return None if h is None else (float(h[0]), float(h[1]))
-
-
-def _dash_hull_ranges(fig, entries, common=None, made=None):
-    """Give each of *fig*'s axes with a hull a padded Range1d over it.
-
-    *entries* are :func:`_dash_count_axes` entries (``every_axis=True``),
-    grouped by range: the figure's x and y and every second range
-    (``y2``/``x2``; WP-30 P1.3a).  The hull is :func:`_dash_axis_hull`'s
-    over the entries on that range -- or, with *common* (``{(name,
-    letter): (lo, hi)}``, a by() graph's one hull), that value -- padded by
-    :func:`_dash_padded_range` with the figure's margin
-    (``fig._dash_margin[letter]``, :func:`_dash_plot_margin`), reversed
-    when ``reverse`` was asked for (``fig._dash_scale_reverse``, or
-    ``fig._dash_scale_reverse2`` on a second range) or the range already
-    ran high to low.  A range that is already a Range1d is written IN
-    PLACE (start, end and the Reset extent), so a re-finish after a filter
-    move updates the object the page and its callbacks hold; *made* maps a
-    by() hull key to the one object the panels share.  An axis with no
-    hull keeps its range, and on a re-finish so does one whose kept rows
-    draw nothing, or whose letter the by() graph shares (``skip``; the
-    common step ranges it).  Each entry's ``rng`` follows the range; the
-    hulls drawn are recorded as ``fig._dash_hull_entries`` (``key``,
-    ``letter``, ``name``, ``kind``, ``lo``, ``hi``).  Returns that list.
-    """
+def _dash_hull_ranges(fig, recs, common=False, made=None):
+    """Write on *fig*'s ranges the hulls the page's ``dash_axis_group``
+    gave them (:func:`_dash_axis_finish_run`; ARCH-4 option B, the build's
+    model writes alone).  *recs* are ``((name, letter), entries, hull)``
+    in key order: the figure's x and y and every second range
+    (``y2``/``x2``; WP-30 P1.3a), ``hull`` the page's record -- its
+    unpadded ``lo``/``hi`` and padded ends ``se`` (twoway's plot-region
+    margin, reversed when asked or when the range ran high to low), or no
+    ``lo`` for the empty form (:func:`_dash_empty_range`).  A range that
+    is already a Range1d is written IN PLACE (start, end and the Reset
+    extent), so a re-finish after a filter move updates the object the
+    page and its callbacks hold; any other is replaced by a Range1d over
+    them, which every axis tied to it follows.  With *common* (a by()
+    graph's shared letter), *made* maps the key to the one object the
+    panels share.  Each entry's ``rng`` follows the range; the hulls
+    drawn are recorded as ``fig._dash_hull_entries`` (``key``,
+    ``letter``, ``name``, ``kind``, ``lo``, ``hi``) -- with *common*, in
+    place of those of its keys.  Returns those drawn."""
     from bokeh.models import Range1d
-    groups = {}
-    for e in entries or ():
-        groups.setdefault((e.get("name", "default"), e["letter"]),
-                          []).append(e)
     margins = getattr(fig, "_dash_margin", None) or {}
     done = []
-    for hkey, es in sorted(groups.items()):
+    for hkey, es, h in recs:
         name, letter = hkey
-        if common is not None:
-            if hkey not in common:
-                continue
-            lo, hi = common[hkey]
-        else:
-            if any(e.get("skip") for e in es):
-                continue
-            hs = [h for h in (_dash_axis_hull(fig, e) for e in es)
-                  if h is not None]
-            if not hs:
-                _dash_empty_range(fig, name, letter, es)
-                continue
-            # the page's own dash_axis_span over the axes' hulls
-            lo, hi = _dash_js("dash_axis_span", [list(h) for h in hs])
+        if h["lo"] is None:
+            # WP-32: nothing drawn, the empty form.
+            _dash_empty_range(fig, name, letter, es, h["se"])
+            continue
+        lo, hi = h["lo"], h["hi"]
+        start, end = float(h["se"][0]), float(h["se"][1])
         if name == "default":
             cur = getattr(fig, letter + "_range")
-            rev = bool((getattr(fig, "_dash_scale_reverse", None)
-                        or {}).get(letter))
         else:
             cur = getattr(fig, "extra_%s_ranges" % letter).get(name)
-            rev = bool((getattr(fig, "_dash_scale_reverse2", None)
-                        or {}).get(name))
-        rev = rev or _dash_range_reversed(cur)
-        kind = es[0].get("kind")
-        new = _dash_padded_range(lo, hi, kind, rev, margin=margins.get(letter))
-        if made is not None and common is not None and hkey in made:
+        # the margin the range was padded with (_dash_range_hull reads it)
+        margin = margins.get(letter)
+        f = _dash_margin_pair(margin)
+        mf = (None if f is None else f[0] if f[0] == f[1]
+              and not isinstance(margin, (list, tuple)) else f)
+        if made is not None and common and hkey in made:
             obj = made[hkey]
         elif isinstance(cur, Range1d):
             obj = cur
-            for k, v in (("reset_start", new.start), ("reset_end", new.end),
-                         ("start", new.start), ("end", new.end)):
+            for k, v in (("reset_start", start), ("reset_end", end),
+                         ("start", start), ("end", end)):
                 if getattr(obj, k) != v:
                     setattr(obj, k, v)
-            obj._dash_margin_f = new._dash_margin_f
+            obj._dash_margin_f = mf
         else:
-            obj = new
-        if made is not None and common is not None:
+            obj = Range1d(start=start, end=end, reset_start=start,
+                          reset_end=end)
+            obj._dash_margin_f = mf
+        if made is not None and common:
             made[hkey] = obj
         if name == "default":
             if getattr(fig, letter + "_range") is not obj:
@@ -60199,12 +60121,14 @@ def _dash_hull_ranges(fig, entries, common=None, made=None):
         for e in es:
             e["rng"] = obj
         done.append({"key": hkey, "letter": letter, "name": name,
-                     "kind": kind, "lo": float(lo), "hi": float(hi)})
-    if common is None:
+                     "kind": es[0].get("kind"), "lo": float(lo),
+                     "hi": float(hi)})
+    if not common:
         fig._dash_hull_entries = done
     else:
+        keys = {k for k, _es, _h in recs}
         keep = [h for h in (getattr(fig, "_dash_hull_entries", None) or [])
-                if h["key"] not in common]
+                if h["key"] not in keys]
         fig._dash_hull_entries = keep + done
     # WP-47 basic:PT-4: the aligned outlines redraw on the finished ranges.
     _dash_stroke_rehook(fig)
@@ -60212,32 +60136,23 @@ def _dash_hull_ranges(fig, entries, common=None, made=None):
     return done
 
 
-def _dash_empty_range(fig, name, letter, es):
+def _dash_empty_range(fig, name, letter, es, se):
     """Give *fig*'s range *name* on *letter*, whose entries *es* draw
-    nothing, the empty form :data:`_DASH_EMPTY_SCALE` holds for its kind
-    (WP-32): a Range1d written IN PLACE (start, end and the Reset extent),
-    high to low when the range is reversed; a DataRange1d (the build's) is
+    nothing, the empty form *se* the page's ``dash_axis_group`` gave it
+    (``dash_axis_empty``: :data:`_DASH_EMPTY_SCALE` for its kind, high to
+    low when the range is reversed; WP-32): a Range1d written IN PLACE
+    (start, end and the Reset extent); a DataRange1d (the build's) is
     replaced by one, and every axis tied to it follows.  A range of any
     other type (a factor range) is left alone.  Each entry's ``rng``
-    follows the range.  The twin is the empty branch of the saved page's
-    ``dash_axis_compute``."""
+    follows the range."""
     from bokeh.models import DataRange1d, Range1d
     if name == "default":
         cur = getattr(fig, letter + "_range")
-        rev = bool((getattr(fig, "_dash_scale_reverse", None)
-                    or {}).get(letter))
     else:
         cur = getattr(fig, "extra_%s_ranges" % letter).get(name)
-        rev = bool((getattr(fig, "_dash_scale_reverse2", None)
-                    or {}).get(name))
-    if not isinstance(cur, (Range1d, DataRange1d)):
+    if not isinstance(cur, (Range1d, DataRange1d)) or not se:
         return None
-    rev = rev or _dash_range_reversed(cur)
-    # the page's own dash_axis_empty: the empty form for the kind
-    kind = es[0].get("kind") if es else None
-    start, end = _dash_js_memo("dash_axis_empty",
-                               kind if isinstance(kind, str) else None,
-                               bool(rev))
+    start, end = float(se[0]), float(se[1])
     if isinstance(cur, Range1d):
         obj = cur
         for k, v in (("reset_start", start), ("reset_end", end),
@@ -60374,6 +60289,116 @@ def _dash_minmax_base(ax):
     return out
 
 
+def _dash_axis_finish_run(figs, share=(), refin=False):
+    """Run the page's axis finishing flow, ``dash_axis_group``, over
+    *figs* -- one figure, or a by() graph's panels sharing the letters
+    *share* (a lone panel's shared letters are left to the panels' common
+    step); *refin* a re-finish after a filter move -- on the build's plan
+    of their axes (:func:`_dash_axis_plan_entry` with *build*), with
+    Stata's answers and the off-date ticks (:func:`_dash_js_stata`), and
+    write what it gives on the models, the build's alone (ARCH-4 option
+    B): each axis's ticks (:func:`_dash_write_count_ticks`), one ticker per
+    axis a by() graph's panels share, each range's hull or empty form
+    (:func:`_dash_hull_ranges`) and one range object per shared letter
+    (:func:`_dash_share_repoint`).  A counted entry takes its tick range
+    (``tick_lo``, ``tick_hi``).  Figures never finished are left out."""
+    from bokeh.models import CustomJSTicker, FixedTicker, Range1d
+    figs = [f for f in figs or () if hasattr(f, "_dash_hull_axes")]
+    if not figs:
+        return
+    share = tuple(str(c) for c in share or ())
+    # A by() graph's common step: a panel's own (rescaled) letter keeps the
+    # xtick(#N) marks its own finish placed, the held positions with them.
+    own = len(figs) > 1 and bool(share)
+    index, models, panels = {}, [], []
+    for f in figs:
+        panels.append({"axes": [
+            _dash_axis_plan_entry(
+                f, dict(e, every=None) if own and e["letter"] not in share
+                else e, index, models, build=True)[0]
+            for e in f._dash_hull_axes or ()]})
+    pa = [a for p in panels for a in p["axes"]]
+    plain = _dash_axis_columns(models, [L for a in pa for L in a["layers"]],
+                               [B for a in pa for B in a["bars"]])
+    num = (int, float, np.integer, np.floating)
+    for i, m in enumerate(models):
+        if isinstance(m, FixedTicker):
+            plain[i] = {"ticks": [float(v) for v in m.ticks or ()]}
+        elif isinstance(m, Range1d):
+            plain[i] = {k: float(getattr(m, k)) for k in ("start", "end")
+                        if isinstance(getattr(m, k), num)
+                        and not isinstance(getattr(m, k), bool)}
+    table = next((getattr(f, "_dash_stata_ticks", None) for f in figs
+                  if getattr(f, "_dash_stata_ticks", None) is not None),
+                 None)
+    res = _dash_js_stata(table, "dash_axis_group",
+                         {"share": list(share), "panels": panels}, plain,
+                         bool(refin), {}, {})
+    st, recs, ticks = res["st"], res["hulls"], res["tickers"] or {}
+    for pi, f in enumerate(figs):
+        for i, e in enumerate(f._dash_hull_axes or ()):
+            if e["base"] is not None or e["every"] is not None:
+                e["tick_lo"], e["tick_hi"] = st[pi][i]["tlo"], \
+                    st[pi][i]["thi"]
+            _dash_write_count_ticks(e, st[pi][i], panels[pi]["axes"][i],
+                                    ticks)
+    # The panels carry ONE ticker per shared axis, as they share one
+    # range: a re-finish writes it once, not once per panel (100 panels
+    # re-laid out a hundred times in a browser otherwise).
+    groups: dict = {}
+    for pi, f in enumerate(figs):
+        for i, e in enumerate(f._dash_hull_axes or ()):
+            if st[pi][i].get("byt"):
+                groups.setdefault(e["key"], []).append(e)
+    for es in groups.values():
+        first = es[0]["base"]
+        if not isinstance(first, FixedTicker):
+            continue
+        for e in es[1:]:
+            b, t = e["base"], e["t"]
+            if b is first or not isinstance(b, FixedTicker) \
+                    or list(b.tags or []) != list(first.tags or []):
+                continue
+            if b is t:
+                e["ax"].ticker = first
+                e["t"] = first
+            elif isinstance(t, CustomJSTicker):
+                t.args = dict(t.args, base=first)
+            e["base"] = first
+    # Each panel's own ranges (a by() graph's rescaled letters), by key.
+    for pi, f in enumerate(figs):
+        es_all = f._dash_hull_axes or ()
+        mine = []
+        for h in recs:
+            if h["shared"] or int(h["at"][0][0]) != pi:
+                continue
+            es = [es_all[int(j)] for _p, j in h["at"]]
+            mine.append(((es[0].get("name", "default"), es[0]["letter"]),
+                         es, h))
+        if len(figs) < 2 or any(e["letter"] not in share for e in es_all):
+            _dash_hull_ranges(f, sorted(mine, key=lambda r: r[0]))
+    # A shared letter's one range over every panel, by key.
+    shared = []
+    for h in recs:
+        if not h["shared"]:
+            continue
+        p0, i0 = (int(v) for v in h["at"][0])
+        e0 = figs[p0]._dash_hull_axes[i0]
+        shared.append(((e0.get("name", "default"), e0["letter"]), h))
+    for hkey, h in sorted(shared, key=lambda r: r[0]):
+        made: dict = {}
+        per: dict = {}
+        for p, j in h["at"]:
+            per.setdefault(int(p), []).append(
+                figs[int(p)]._dash_hull_axes[int(j)])
+        for p, es in per.items():
+            _dash_hull_ranges(figs[p], [(hkey, es, h)], common=True,
+                              made=made)
+        if hkey in made:
+            _dash_share_repoint([figs[p] for p in per], hkey[1], hkey[0],
+                                made[hkey])
+
+
 def _dash_finish_count_ticks(fig, refinish=False, skip=()):
     """Put twoway's ``#N`` ticks on every axis that asked for them, then
     give every axis its extent.
@@ -60381,20 +60406,23 @@ def _dash_finish_count_ticks(fig, refinish=False, skip=()):
     Called once every layer is drawn and the ranges are restricted, in
     both modes.  An axis whose ticker (or whose xtick()/ytick() positions)
     is a placeholder from :func:`_dash_count_ticker` or
-    :func:`_dash_default_ticker` gets the ticks
-    :func:`_dash_axis_count_ticks` gives over the values the layers on its
-    range draw joined with its range() values -- twoway places ``#N`` over
-    the widened scale -- natscale on a linear or log axis, _tsnatscale on a
-    date axis.  An axis with no finite value keeps its placeholder.
+    :func:`_dash_default_ticker` gets twoway's ticks over the values the
+    layers on its range draw joined with its range() values -- twoway
+    places ``#N`` over the widened scale -- natscale on a linear or log
+    axis, _tsnatscale on a date axis.  An axis with no finite value keeps
+    no tick.
 
-    Then the extent (WP-28 B2, WP-30 P1.3a; :func:`_dash_hull_ranges`):
-    every axis spans the hull of its layers, its ticks, its label and tick
-    positions (unless ``norescale``) and its range() values, padded by
-    twoway's plot-region margin.  The order is the design: ticks over data
-    and range() values first, the hull last.  The entries are kept on the
-    figure (``_dash_count_entries``, the counted axes; ``_dash_hull_axes``,
-    every axis), so a by() graph's panels can be ticked and ranged again
-    over all their data (:func:`_dash_common_count_ticks`).
+    Then the extent (WP-28 B2, WP-30 P1.3a): every axis spans the hull of
+    its layers, its ticks, its label and tick positions (unless
+    ``norescale``) and its range() values, padded by twoway's plot-region
+    margin.  The order is the design: ticks over data and range() values
+    first, the xmtick(#N) positions, the hull last.  The flow is the
+    page's own ``dash_axis_group`` (ARCH-4 option B,
+    :func:`_dash_axis_finish_run`); Python writes the models.  The entries
+    are kept on the figure (``_dash_count_entries``, the counted axes;
+    ``_dash_hull_axes``, every axis), so a by() graph's panels can be
+    ticked and ranged again over all their data
+    (:func:`_dash_common_count_ticks`).
 
     With *refinish* (after a filter move, :func:`_dash_refinish_axes`)
     the same chain runs over the rows the move kept, updating the ticks
@@ -60411,35 +60439,9 @@ def _dash_finish_count_ticks(fig, refinish=False, skip=()):
                if e["base"] is not None or e["every"] is not None]
     fig._dash_count_entries = counted
     fig._dash_hull_axes = entries
-    scale_vals = getattr(fig, "_dash_scale_values", None) or {}
-    scale_vals2 = getattr(fig, "_dash_scale_values2", None) or {}
-    for e in counted:
-        # The tick input: the page's own dash_axis_tick_input over the
-        # data (a log axis's every finite value, WP-44 AX-11) and the
-        # range() values, which a default axis outside by() and a default
-        # date axis leave out (WP-34 AX-1, WP-30 P1.3b).
-        extra = (list(scale_vals.get(e["letter"], []))
-                 if e["name"] == "default"
-                 else list(scale_vals2.get(e["name"], [])))
-        kind = e["kind"]
-        lo, hi = _dash_js("dash_axis_tick_input", {
-            "kind": kind if isinstance(kind, str) else None,
-            "dflt": bool(e.get("default")),
-            "byg": bool(getattr(fig, "_dash_by_graph", False)),
-            "scale": [float(v) for v in extra
-                      if isinstance(v, (int, float, np.integer, np.floating))
-                      and not isinstance(v, (bool, np.bool_))
-                      and math.isfinite(float(v))]},
-            e["lo"], e["hi"], e.get("tin"))
-        e["tick_lo"], e["tick_hi"] = lo, hi
-        if lo is not None and not e.get("skip"):
-            _dash_place_count_ticks(e, lo, hi)
-        elif not e.get("skip"):
-            # WP-32: nothing drawn, no tick (twoway's empty scale).
-            _dash_empty_ticks(e)
-    # WP-31 D1: xmtick(#N)/xmlabel(#N) positions widen the scale.
-    _dash_place_minor_counts(entries)
-    _dash_hull_ranges(fig, entries)
+    # Ticks over the data and range() values, the xmtick(#N) positions
+    # (WP-31 D1), then the hull: the page's dash_axis_group.
+    _dash_axis_finish_run([fig], skip, refinish)
     # D80 batch 2: an emptied minmax axis's labels, after its hull.
     _dash_minmax_empty_labels(counted)
     # Each default base at twoway's clamp, from the scale just made
@@ -60575,83 +60577,18 @@ def _dash_common_count_ticks(figs, letters=("x", "y")):
     Called in both modes once every panel of the graph is drawn, through
     :func:`_dash_share_by_scales`, and after every filter move through
     :func:`_dash_refinish_axes`.  *letters* are the axes the panels share
-    (a rescaled one is ticked and hulled per panel, WP-29 P0.2).
+    (a rescaled one is ticked and hulled per panel, WP-29 P0.2).  The flow
+    is the page's own ``dash_axis_group`` over the panels
+    (:func:`_dash_axis_finish_run`, ARCH-4 option B); Python writes the
+    models.
     """
-    from bokeh.models import CustomJSTicker, FixedTicker
-    groups: dict = {}
-    for f in figs or ():
-        for e in getattr(f, "_dash_count_entries", None) or ():
-            if e.get("letter") in letters:
-                groups.setdefault(e["key"], []).append(e)
-    for es in groups.values():
-        # the page's own dash_axis_by_ticks over every panel's tick range
-        bt = _dash_js("dash_axis_by_ticks",
-                      [e.get("tick_lo", e["lo"]) for e in es],
-                      [e.get("tick_hi", e["hi"]) for e in es])
-        if bt is None:
-            continue
-        lo, hi = bt
-        for e in es:
-            _dash_place_count_ticks(e, lo, hi, common=True)
-        # The panels carry ONE ticker per shared axis, as they share one
-        # range: a re-finish writes it once, not once per panel (100
-        # panels re-laid out a hundred times in a browser otherwise).
-        first = es[0]["base"]
-        if isinstance(first, FixedTicker):
-            for e in es[1:]:
-                b, t = e["base"], e["t"]
-                if b is first or not isinstance(b, FixedTicker) \
-                        or list(b.tags or []) != list(first.tags or []):
-                    continue
-                if b is t:
-                    e["ax"].ticker = first
-                    e["t"] = first
-                elif isinstance(t, CustomJSTicker):
-                    t.args = dict(t.args, base=first)
-                e["base"] = first
-    # A rescaled letter spans each panel's own hull, over those ticks.
-    for f in figs or ():
-        own = [e for e in getattr(f, "_dash_hull_axes", None) or ()
-               if e.get("letter") not in letters]
-        for e in own:
-            e.pop("skip", None)
-        if own:
-            _dash_hull_ranges(f, own)
-    panels: dict = {}
-    for f in figs or ():
-        for e in getattr(f, "_dash_hull_axes", None) or ():
-            if e.get("letter") not in letters:
-                continue
-            per = panels.setdefault((e.get("name", "default"), e["letter"]),
-                                    {})
-            per.setdefault(id(f), (f, []))[1].append(e)
-    for hkey, per in sorted(panels.items()):
-        if len(per) < 2:
-            continue
-        hulls, data, refin = [], [], False
-        for f, es in per.values():
-            for e in es:
-                refin = refin or bool(e.get("refinish"))
-                h = _dash_axis_hull(f, e)
-                if h is not None:
-                    hulls.append(h)
-                data += [v for v in (e["lo"], e["hi"]) if v is not None]
-        # the page's own dash_axis_by_hull: the panels' hulls and data, or
-        # none (no hull; on a re-finish, no data)
-        bh = _dash_js("dash_axis_by_hull", [list(h) for h in hulls],
-                      [float(v) for v in data], refin)
-        if bh is None:
-            continue
-        lo, hi = bh
-        made: dict = {}
-        for f, es in per.values():
-            _dash_hull_ranges(f, es, common={hkey: (lo, hi)}, made=made)
-        if hkey in made:
-            _dash_share_repoint([f for f, _ in per.values()], hkey[1],
-                                hkey[0], made[hkey])
+    figs = list(figs or ())
+    refin = any(e.get("refinish") for f in figs
+                for e in getattr(f, "_dash_hull_axes", None) or ())
+    _dash_axis_finish_run(figs, letters, refin)
     # The panels' default bases from the common scale (WP-30 P1.17b), and
     # their ##N minor ticks from the common majors (WP-31 D1).
-    for f in figs or ():
+    for f in figs:
         _dash_finish_auto_bases(f)
         _dash_finish_minor_ticks(f)
         _dash_axis_bounds(f)
@@ -88167,7 +88104,6 @@ class ServerAppBuilder:
                          "_dash_minor_text", "_dash_minor_text_spec",
                          "_dash_axis_side_of",
                          "_dash_minor_label_model", "_dash_apply_minor_ticks",
-                         "_dash_place_minor_counts",
                          "_dash_finish_minor_ticks",
                          "_dash_apply_axis_options",
                          # WP-44 MS-12: a lone second axis's own look.
@@ -88200,7 +88136,8 @@ class ServerAppBuilder:
                          # S3 batch 17: the legend's clock, both readers.
                          "_dash_legend_clock",
                          "_dash_by_numticks",
-                         "_dash_axis_plan", "_dash_layer_extent",
+                         "_dash_axis_plan_entry", "_dash_axis_plan",
+                         "_dash_layer_extent",
                          "_dash_axis_layers", "_dash_axis_columns",
                          "_dash_has", "_dash_prop",
                          "_dash_tag_hull_roles", "_dash_refinish_axes",
@@ -88227,7 +88164,7 @@ class ServerAppBuilder:
                          # WP-28 B2: the extent after the layers, the
                          # scale sub-option names and the shared
                          # primary-renderers limit.
-                         "_dash_scale_name", "_dash_axis_hull",
+                         "_dash_scale_name",
                          "_dash_padded_range", "_dash_range_hull",
                          "_dash_range_reversed", "_dash_hull_ranges",
                          # WP-32: an axis whose layers draw nothing.
@@ -88239,9 +88176,9 @@ class ServerAppBuilder:
                          # ... on log and date axes, and on one scale over
                          # a by() graph's panels.
                          "_dash_unix_ms_to_unit",
-                         "_dash_axis_count_ticks",
-                         "_dash_count_axes", "_dash_place_count_ticks",
-                         "_dash_entry_count_ticks",
+                         "_dash_axis_count_ticks", "_dash_off_date_answer",
+                         "_dash_count_axes", "_dash_write_count_ticks",
+                         "_dash_axis_finish_run",
                          "_dash_common_count_ticks",
                          "_dash_share_by_scales", "_dash_share_repoint",
                          # The filter widgets and the rows they select.

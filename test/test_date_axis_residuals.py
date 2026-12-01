@@ -834,7 +834,9 @@ _PLAIN_DIGESTS = {
         # 7b1e83ac... -> c396c5a3....
         # the civil calendar and the save stem written once (_DASH_CIVIL_JS,
         # _DASH_SAVE_STEM_JS), against ee343717: c396c5a3... -> c6a8faff....
-        "c6a8faff088e82f98d4503a7186eb07b8f4ea2b6d9d3e11280da1f073d24c8eb",
+        # the axis finishing flow split out as dash_axis_group, against
+        # 2b71fb14: c6a8faff... -> 4f579d6f....
+        "4f579d6f414a292a8c2c263766b99fe6cfb469f170d27bb6860532d47ee4a230",
     ("saved", "yaxis2"):
         # ARCH-4 option B batch 1, the same proof against fbae9031:
         # 0d7e582f... -> 33ca4736....  Batch 3c, the same proof against
@@ -855,11 +857,23 @@ _PLAIN_DIGESTS = {
         # 8826881c... -> 6941db37....
         # the civil calendar and the save stem written once (_DASH_CIVIL_JS,
         # _DASH_SAVE_STEM_JS), against ee343717: 6941db37... -> 117380dd....
-        "117380dda75e4803351ff1753d1865e9ed121c3e79b8a242865b8aa8ff2ef75b",
+        # the axis finishing flow split out as dash_axis_group, against
+        # 2b71fb14: 117380dd... -> 3d9c9fa8....
+        "3d9c9fa88a2bf8098057e354fe48f942c30765b2bc15d0ec72f51c56b522e280",
     ("served", "plain"):
-        "85adaf761c753e411a344c0ecc490bfeb40e7e1752e4a93a848668f09d70c6e5",
+        # Stale from cd5b4535 (28nov2026, the writer's calendar generated
+        # from one definition: page text, re-pinned for the saved page then;
+        # the served tests were already suspended): 85adaf76... ->
+        # a3838eb0... at 648f88f0.  ARCH-4 task 5a's changes are page and
+        # engine script text only: the served splice proof (648f88f0's
+        # script constants spliced in, the engine's library kept new) gives
+        # a3838eb0 under both Pythons.
+        "a75c19999910315050abe73fac6aa47d6522704642f8f4109c23ee68c6bd8037",
     ("served", "yaxis2"):
-        "e8a11ffaca68734e2766732281859778cf3b5e6ca00281d34003b3e05118034c",
+        # Stale from cd5b4535 as the plain case above: e8a11ffa... ->
+        # 5563ea88... at 648f88f0; task 5a, the same served splice proof:
+        # 5563ea88... -> c92f6f9c....
+        "c92f6f9c809469adf8a74a7401c37b9563222a955320ce51f551083901b69ad5",
 }
 
 
