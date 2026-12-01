@@ -622,6 +622,43 @@ class TestTheHelpers:
         assert list(ax.ticker.ticks) == [10.0, 20.0, 30.0, 40.0, 50.0]
         assert ax._dash_hull_count_ticks == [10.0, 20.0, 30.0, 40.0]
 
+    def test_the_finishing_rules_are_the_pages(self):
+        # ARCH-4 option B: the finish's rules are the page's own -- the
+        # tick input (dash_axis_tick_input), a by() graph's tick range and
+        # hull (dash_axis_by_ticks, dash_axis_by_hull), one range's hull
+        # (dash_axis_span) and the empty form (dash_axis_empty).
+        js = dr._dash_js
+        a = {"kind": None, "dflt": False, "byg": False,
+             "scale": [0.0, 100.0]}
+        assert js("dash_axis_tick_input", a, 12.0, 41.0, None) == [0.0, 100.0]
+        # a default axis outside by(), and a default date axis, read their
+        # data alone (WP-34 AX-1, WP-30 P1.3b)
+        assert js("dash_axis_tick_input", dict(a, dflt=True), 12.0, 41.0,
+                  None) == [12.0, 41.0]
+        assert js("dash_axis_tick_input", dict(a, dflt=True, byg=True), 12.0,
+                  41.0, None) == [0.0, 100.0]
+        assert js("dash_axis_tick_input", dict(a, kind="td", dflt=True,
+                                               byg=True), 12.0, 41.0,
+                  None) == [12.0, 41.0]
+        # a log axis: every finite value, the positive range() values
+        assert js("dash_axis_tick_input", dict(a, kind="log",
+                                               scale=[0.5, -1.0]),
+                  12.0, 41.0, [-5.0, 41.0]) == [-5.0, 41.0]
+        assert js("dash_axis_tick_input", dict(a, scale=[]), None, None,
+                  None) == [None, None]
+        assert js("dash_axis_by_ticks", [12.0, None, 14.0],
+                  [40.0, None, 41.0]) == [12.0, 41.0]
+        assert js("dash_axis_by_ticks", [12.0], [40.0]) is None
+        assert js("dash_axis_by_ticks", [None, None], [None, None]) is None
+        hulls = [[1.0, 5.0], [2.0, 6.0]]
+        assert js("dash_axis_by_hull", hulls, [], False) == [1.0, 6.0]
+        assert js("dash_axis_by_hull", hulls, [], True) is None
+        assert js("dash_axis_by_hull", hulls, [0.0, 7.0], True) == [0.0, 7.0]
+        assert js("dash_axis_by_hull", [], [0.0], False) is None
+        assert js("dash_axis_span", hulls) == [1.0, 6.0]
+        assert js("dash_axis_empty", "log", False) == [1.0, 10.0]
+        assert js("dash_axis_empty", None, True) == [1.0, 0.0]
+
     def test_range_reversed(self):
         from bokeh.models import DataRange1d, Range1d
         assert dr._dash_range_reversed(Range1d(start=5, end=1)) is True

@@ -830,7 +830,9 @@ _PLAIN_DIGESTS = {
         # fc05ec20... -> 647b0670....
         # the ##N positions split out as dash_minor_positions, against 8869f52b:
         # 647b0670... -> 7b1e83ac....
-        "7b1e83ac34ea16f8e85d8d4a647d5dc0d5a12949e60d666df4b227f7273be46f",
+        # five finishing rules split out of dash_axis_compute, against 26703002:
+        # 7b1e83ac... -> c396c5a3....
+        "c396c5a3ce60b51331644cdc07ce5553602d0c0d8cad81e7896fe3b3f5bb4979",
     ("saved", "yaxis2"):
         # ARCH-4 option B batch 1, the same proof against fbae9031:
         # 0d7e582f... -> 33ca4736....  Batch 3c, the same proof against
@@ -847,7 +849,9 @@ _PLAIN_DIGESTS = {
         # e635607e... -> 68e137d8....
         # the ##N positions split out as dash_minor_positions, against 8869f52b:
         # 68e137d8... -> 8826881c....
-        "8826881c386c01bd3c51594e59d134d657909422d7b5ef5af608cce50d41f9f0",
+        # five finishing rules split out of dash_axis_compute, against 26703002:
+        # 8826881c... -> 6941db37....
+        "6941db3758fa8eea071af386bcab0626f736b519548e5658e8055d56e3a29c76",
     ("served", "plain"):
         "85adaf761c753e411a344c0ecc490bfeb40e7e1752e4a93a848668f09d70c6e5",
     ("served", "yaxis2"):

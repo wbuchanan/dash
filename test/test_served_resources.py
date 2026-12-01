@@ -620,7 +620,9 @@ _SAVED_DIGEST = (
     # same proof against b4a1c446.
     # adbc0aa -> bd65c14: the ##N positions split out as dash_minor_positions;
     # the same proof against 8869f52b.
-    "bd65c141b07e11985d2c3797aee34f243cb7dce28ea3ea646786bd66ba170cae")
+    # bd65c14 -> b263e99: five finishing rules split out of dash_axis_compute;
+    # the same proof against 26703002.
+    "b263e99bd0c3e0ca723e12ed43adef4018dbae3bdeb0b0fb393650d5247c28a3")
 
 
 # ===========================================================================

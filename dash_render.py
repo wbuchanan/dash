@@ -52571,6 +52571,64 @@ function dash_axis_join(a, t, cur) {
     return (t && t.length) ? t : cur;
 }
 const DASH_EMPTY_SCALE = @@DASH_EMPTY_SCALE@@;
+// The range an axis's #N ticks are placed over: its data lo-hi -- on a
+// log axis every finite value it draws, tx (WP-44 AX-11) -- joined with
+// its range() values (a.scale; positive ones on a log axis), except that
+// a default date axis (WP-30 P1.3b, measured 08oct2026) and a default axis
+// outside by() (WP-34 AX-1, axis_truth b2_range_*) are ticked over their
+// data alone.  [null, null] when nothing is drawn and no value is given.
+// _dash_finish_count_ticks calls it.
+function dash_axis_tick_input(a, lo, hi, tx) {
+    if (a.kind === "log" && lo !== null) {
+        if (tx) { lo = tx[0]; hi = tx[1]; }
+    }
+    // A default date axis is ticked over its data alone (P1.3b).
+    const tsd = a.dflt && typeof a.kind === "string"
+        && (Object.prototype.hasOwnProperty.call(DASH_TS_UNITS, a.kind)
+            || (a.kind.indexOf("su:") === 0
+                && Object.prototype.hasOwnProperty.call(DASH_TS_UNITS, a.kind.slice(3))));
+    // WP-34 AX-1: a default axis outside by() is ticked over its data alone.
+    const sc = (tsd || (a.dflt && !a.byg)) ? [] : a.scale.filter((v) => a.kind !== "log" || v > 0);
+    if (sc.length) {
+        lo = dash_axis_min(sc.concat(lo !== null ? [lo] : []));
+        hi = dash_axis_max(sc.concat(hi !== null ? [hi] : []));
+    }
+    return [lo, hi];
+}
+// WP-29 P0.2 (measured 24sep2026: by(foreign) ylabel(#5) draws 10(10)40 on
+// both panels): the range a by() graph's panels are ticked over on a
+// shared axis, the least and greatest of their tick ranges (tlo, thi,
+// one per panel axis); null with fewer than two or none drawn.
+// _dash_common_count_ticks calls it.
+function dash_axis_by_ticks(tlo, thi) {
+    const los = tlo.filter((v) => v !== null);
+    const his = thi.filter((v) => v !== null);
+    if (!los.length || !his.length || tlo.length < 2) return null;
+    return [dash_axis_min(los), dash_axis_max(his)];
+}
+// WP-29 P0.2, WP-30 P1.3a: one hull over a by() graph's panels on a shared
+// letter -- every panel's hull and data (by(foreign) yscale(range(0)):
+// both panels 0 to 41) -- or null when no panel has a hull, or, on a
+// re-finish (refin; a page's finish always is one), none draws data (the
+// panels keep their ranges).  _dash_common_count_ticks calls it.
+function dash_axis_by_hull(hulls, data, refin) {
+    if (!hulls.length || (refin && !data.length)) return null;
+    return [dash_axis_min(hulls.map((h) => h[0]).concat(data)),
+            dash_axis_max(hulls.map((h) => h[1]).concat(data))];
+}
+// WP-28 B2, WP-30 P1.3a: one range's hull from its axes' hulls hs (each
+// [low, high]; an axis tied to another reads the same range): the least
+// low and the greatest high.  _dash_hull_ranges calls it.
+function dash_axis_span(hs) {
+    return [dash_axis_min(hs.map((h) => h[0])), dash_axis_max(hs.map((h) => h[1]))];
+}
+// WP-32: the empty form of a range whose layers draw nothing (twoway's
+// empty scale): DASH_EMPTY_SCALE's ends for the axis's kind, high to low
+// when the range runs reversed (rv).  _dash_empty_range calls it.
+function dash_axis_empty(kind, rv) {
+    const ee = DASH_EMPTY_SCALE[kind === "log" ? "log" : "linear"];
+    return rv ? [ee[1], ee[0]] : [ee[0], ee[1]];
+}
 function dash_axis_compute(plan, models) {
     const tickers = {}, ranges = {}, tick_range = {}, fills = [], boxes = [], mm = [];
     for (const grp of plan) {
@@ -52584,23 +52642,11 @@ function dash_axis_compute(plan, models) {
                 const bx = dash_axis_extent(a, models, true);
                 const s = {a: a, lo: ext ? ext[0] : null, hi: ext ? ext[1] : null,
                            bases: bx ? bx : []};
-                let lo = s.lo, hi = s.hi;
                 // WP-44 AX-11: a log axis ticked over every finite value.
-                if (a.kind === "log" && lo !== null) {
-                    const tx = dash_axis_extent(a, models, false, true);
-                    if (tx) { lo = tx[0]; hi = tx[1]; }
-                }
-                // A default date axis is ticked over its data alone (P1.3b).
-                const tsd = a.dflt && typeof a.kind === "string"
-                    && (Object.prototype.hasOwnProperty.call(DASH_TS_UNITS, a.kind)
-                        || (a.kind.indexOf("su:") === 0
-                            && Object.prototype.hasOwnProperty.call(DASH_TS_UNITS, a.kind.slice(3))));
-                // WP-34 AX-1: a default axis outside by() is ticked over its data alone.
-                const sc = (tsd || (a.dflt && !a.byg)) ? [] : a.scale.filter((v) => a.kind !== "log" || v > 0);
-                if (sc.length) {
-                    lo = dash_axis_min(sc.concat(lo !== null ? [lo] : []));
-                    hi = dash_axis_max(sc.concat(hi !== null ? [hi] : []));
-                }
+                const tx = (a.kind === "log" && s.lo !== null)
+                    ? dash_axis_extent(a, models, false, true) : null;
+                const ti = dash_axis_tick_input(a, s.lo, s.hi, tx);
+                const lo = ti[0], hi = ti[1];
                 s.tlo = lo; s.thi = hi;
                 const tk = a.ticker >= 0 ? models[a.ticker] : null;
                 s.ticks = (tk && tk.ticks) ? Array.from(tk.ticks) : [];
@@ -52625,10 +52671,9 @@ function dash_axis_compute(plan, models) {
                 (byKey[s.a.key] = byKey[s.a.key] || []).push(s);
             }
             for (const es of Object.values(byKey)) {
-                const los = es.map((s) => s.tlo).filter((v) => v !== null);
-                const his = es.map((s) => s.thi).filter((v) => v !== null);
-                if (!los.length || !his.length || es.length < 2) continue;
-                const lo = dash_axis_min(los), hi = dash_axis_max(his);
+                const bt = dash_axis_by_ticks(es.map((s) => s.tlo), es.map((s) => s.thi));
+                if (bt === null) continue;
+                const lo = bt[0], hi = bt[1];
                 for (const s of es) {
                     s.ticks = dash_axis_place(s.a, lo, hi, s.ticks);
                     dash_axis_every(s.a, lo, hi, tickers, tick_range);
@@ -52651,15 +52696,14 @@ function dash_axis_compute(plan, models) {
                 if (!hs.length) {
                     // WP-32: the empty form (_dash_empty_range).
                     if (a0.range >= 0) {
-                        const ee = DASH_EMPTY_SCALE[a0.kind === "log" ? "log" : "linear"];
                         const rr = models[a0.range];
-                        const rv = a0.reverse || (rr && rr.start > rr.end);
-                        ranges[a0.range] = rv ? [ee[1], ee[0]] : [ee[0], ee[1]];
+                        ranges[a0.range] = dash_axis_empty(
+                            a0.kind, a0.reverse || (rr && rr.start > rr.end));
                     }
                     continue;
                 }
-                const hlo = dash_axis_min(hs.map((h) => h[0]));
-                const hhi = dash_axis_max(hs.map((h) => h[1]));
+                const hsp = dash_axis_span(hs);
+                const hlo = hsp[0], hhi = hsp[1];
                 for (const s of es) fills.push([s.a, hlo, hhi]);
                 if (bx0 >= 0 && a0.name === "default") boxes.push([bx0, a0.letter, hlo, hhi]);
                 if (a0.range < 0) continue;
@@ -52683,9 +52727,10 @@ function dash_axis_compute(plan, models) {
                     if (h !== null) hulls.push(h);
                     for (const v of [s.lo, s.hi]) if (v !== null) data.push(v);
                 }
-                if (!hulls.length || !data.length) continue;
-                const lo = dash_axis_min(hulls.map((h) => h[0]).concat(data));
-                const hi = dash_axis_max(hulls.map((h) => h[1]).concat(data));
+                // A page's finish runs after a move: a re-finish.
+                const bh = dash_axis_by_hull(hulls, data, true);
+                if (bh === null) continue;
+                const lo = bh[0], hi = bh[1];
                 const a0 = per.at[per.order[0]][0].a;
                 for (const pi of per.order) for (const s of per.at[pi]) fills.push([s.a, lo, hi]);
                 for (const pi of per.order) {
@@ -59220,7 +59265,8 @@ def _dash_hull_ranges(fig, entries, common=None, made=None):
             if not hs:
                 _dash_empty_range(fig, name, letter, es)
                 continue
-            lo, hi = min(h[0] for h in hs), max(h[1] for h in hs)
+            # the page's own dash_axis_span over the axes' hulls
+            lo, hi = _dash_js("dash_axis_span", [list(h) for h in hs])
         if name == "default":
             cur = getattr(fig, letter + "_range")
             rev = bool((getattr(fig, "_dash_scale_reverse", None)
@@ -59298,9 +59344,11 @@ def _dash_empty_range(fig, name, letter, es):
     if not isinstance(cur, (Range1d, DataRange1d)):
         return None
     rev = rev or _dash_range_reversed(cur)
-    lo, hi = _DASH_EMPTY_SCALE[
-        "log" if es and es[0].get("kind") == "log" else "linear"]
-    start, end = (hi, lo) if rev else (lo, hi)
+    # the page's own dash_axis_empty: the empty form for the kind
+    kind = es[0].get("kind") if es else None
+    start, end = _dash_js_memo("dash_axis_empty",
+                               kind if isinstance(kind, str) else None,
+                               bool(rev))
     if isinstance(cur, Range1d):
         obj = cur
         for k, v in (("reset_start", start), ("reset_end", end),
@@ -59477,30 +59525,23 @@ def _dash_finish_count_ticks(fig, refinish=False, skip=()):
     scale_vals = getattr(fig, "_dash_scale_values", None) or {}
     scale_vals2 = getattr(fig, "_dash_scale_values2", None) or {}
     for e in counted:
-        lo, hi = e["lo"], e["hi"]
-        if e["kind"] == "log" and e.get("tin") and lo is not None:
-            # WP-44 AX-11: every finite value is the log axis's tick input.
-            lo, hi = e["tin"]
+        # The tick input: the page's own dash_axis_tick_input over the
+        # data (a log axis's every finite value, WP-44 AX-11) and the
+        # range() values, which a default axis outside by() and a default
+        # date axis leave out (WP-34 AX-1, WP-30 P1.3b).
         extra = (list(scale_vals.get(e["letter"], []))
                  if e["name"] == "default"
                  else list(scale_vals2.get(e["name"], [])))
-        if e["kind"] == "log":
-            extra = [v for v in extra if v > 0]
-        # WP-34 AX-1: a default axis is ticked over its data alone; range()
-        # widens only its scale (axis_truth b2_range_*: yscale(range(0))
-        # labels 10(10)40 over 0-41); under #N or by() the range joins the
-        # ticks (b2_hash5_range100, b2_by_range0).
-        if e.get("default") and (_dash_ts_kind(e["kind"]) or not getattr(
-                fig, "_dash_by_graph", False)):
-            # WP-30 P1.3b (measured 08oct2026): a default date axis is
-            # ticked over its data alone; range() widens only its scale
-            # (`yscale(range(14900 15500) axis(2))' over 15007-15370 keeps
-            # 14976(quarterly)15341 on 14900-15500; under #5 the range
-            # joins the ticks, 14884-15522).
-            extra = []
-        if extra:
-            lo = min(extra + ([lo] if lo is not None else []))
-            hi = max(extra + ([hi] if hi is not None else []))
+        kind = e["kind"]
+        lo, hi = _dash_js("dash_axis_tick_input", {
+            "kind": kind if isinstance(kind, str) else None,
+            "dflt": bool(e.get("default")),
+            "byg": bool(getattr(fig, "_dash_by_graph", False)),
+            "scale": [float(v) for v in extra
+                      if isinstance(v, (int, float, np.integer, np.floating))
+                      and not isinstance(v, (bool, np.bool_))
+                      and math.isfinite(float(v))]},
+            e["lo"], e["hi"], e.get("tin"))
         e["tick_lo"], e["tick_hi"] = lo, hi
         if lo is not None and not e.get("skip"):
             _dash_place_count_ticks(e, lo, hi)
@@ -59654,13 +59695,13 @@ def _dash_common_count_ticks(figs, letters=("x", "y")):
             if e.get("letter") in letters:
                 groups.setdefault(e["key"], []).append(e)
     for es in groups.values():
-        los = [e.get("tick_lo", e["lo"]) for e in es
-               if e.get("tick_lo", e["lo"]) is not None]
-        his = [e.get("tick_hi", e["hi"]) for e in es
-               if e.get("tick_hi", e["hi"]) is not None]
-        if not los or not his or len(es) < 2:
+        # the page's own dash_axis_by_ticks over every panel's tick range
+        bt = _dash_js("dash_axis_by_ticks",
+                      [e.get("tick_lo", e["lo"]) for e in es],
+                      [e.get("tick_hi", e["hi"]) for e in es])
+        if bt is None:
             continue
-        lo, hi = min(los), max(his)
+        lo, hi = bt
         for e in es:
             _dash_place_count_ticks(e, lo, hi, common=True)
         # The panels carry ONE ticker per shared axis, as they share one
@@ -59706,10 +59747,13 @@ def _dash_common_count_ticks(figs, letters=("x", "y")):
                 if h is not None:
                     hulls.append(h)
                 data += [v for v in (e["lo"], e["hi"]) if v is not None]
-        if not hulls or (refin and not data):
+        # the page's own dash_axis_by_hull: the panels' hulls and data, or
+        # none (no hull; on a re-finish, no data)
+        bh = _dash_js("dash_axis_by_hull", [list(h) for h in hulls],
+                      [float(v) for v in data], refin)
+        if bh is None:
             continue
-        lo = min([h[0] for h in hulls] + data)
-        hi = max([h[1] for h in hulls] + data)
+        lo, hi = bh
         made: dict = {}
         for f, es in per.values():
             _dash_hull_ranges(f, es, common={hkey: (lo, hi)}, made=made)
