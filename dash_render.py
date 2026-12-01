@@ -79503,11 +79503,18 @@ def _dash_join_glyph(mapper, fig, options, line_kwargs, role="line",
             ys = _dash_float_values(data[ycol])
         except (TypeError, ValueError):
             xs = ys = None
-        # Points all finite, joined direct under cmissing(y): the page's
-        # rebuild is the rows as they are, and the line is left as built.
-        if xs is not None and len(xs) == len(ys) and not (
+        # A line with no finite point draws nothing whatever its style: its
+        # rows are left as they are, so a function missing everywhere keeps
+        # its points, every y missing, and twoway's silence holds (no
+        # "drew nothing" note; the page after a move may empty such a
+        # line, which draws the same nothing).  Points all finite, joined
+        # direct under cmissing(y): the page's rebuild is the rows as they
+        # are, and the line is left as built.
+        _fin = (np.isfinite(xs) & np.isfinite(ys)) if xs is not None \
+            and len(xs) == len(ys) else None
+        if _fin is not None and bool(_fin.any()) and not (
                 style in ("direct", "none") and cmiss == "y"
-                and bool(np.all(np.isfinite(xs) & np.isfinite(ys)))):
+                and bool(_fin.all())):
             xi, yi = _dash_join_vertices(xs, ys, style, cmiss)
             rowid = _ROW_ID_COLUMN in data
             # The columns over the page's vertices: the twin of the page's

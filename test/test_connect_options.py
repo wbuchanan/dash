@@ -258,22 +258,24 @@ class TestTheVertices:
 
 class TestTheJoinGlyph:
 
-    def test_a_line_with_no_finite_point_is_the_page_s_rebuild(self):
-        """Behaviour change (ARCH-4 5a, 01dec2026): the first draw rebuilds
-        a line with no finite point as the page's dash_join_rebuild does
-        after a move -- emptied under cmissing(y), its rows kept under
-        cmissing(n) -- where the build left it as built; nothing is drawn
-        either way."""
+    def test_a_line_with_no_finite_point_is_left_as_built(self):
+        """A line with no finite point draws nothing whatever its style, and
+        keeps its rows as built: a function missing everywhere keeps its
+        points, every y missing, so the layer drew something and nothing is
+        said, twoway's own answer (test_resource_limits.py's power towers).
+        Flipped back: the task 5a conversion emptied such a line under
+        cmissing(y), as the page's dash_join_rebuild does after a move, and
+        the build then wrote "drew nothing" (BUGS.md "A function missing
+        everywhere drew nothing with a note")."""
         from bokeh.plotting import figure
         mapper = dr.GlyphMapper(dr.SchemeParser())
-        for cmiss, want in (("y", []), ("n", [1.0, 2.0, 3.0])):
+        for cmiss in ("y", "n"):
             src = dr.ColumnDataSource({"x": [1.0, 2.0, 3.0],
                                        "y": [np.nan] * 3,
                                        dr._ROW_ID_COLUMN: [0, 1, 2]})
             dr._dash_join_glyph(mapper, figure(), {"cmissing": cmiss},
                                 dict(x="x", y="y", source=src), role="line")
-            assert list(src.data["x"]) == want, cmiss
-            assert src._dash_join["cmiss"] == cmiss
+            assert list(src.data["x"]) == [1.0, 2.0, 3.0], cmiss
 
     def test_the_columns_are_the_page_s_rebuild(self):
         """Every column of a joined line is the page's dash_join_rebuild
@@ -301,6 +303,13 @@ class TestTheJoinGlyph:
             dr._dash_join_glyph(mapper, figure(),
                                 {"connect": st, "cmissing": cm},
                                 dict(x="x", y="y", source=src), role="line")
+            if not any(a == a and b == b for a, b in zip(xs, ys)):
+                # no finite point: left as built (twoway's silent nothing)
+                if list(src.data["x"]) != xs and not (
+                        all(a != a for a in xs) and all(
+                            a != a for a in src.data["x"])):
+                    bad.append((xs, ys, st, cm, rowid, "x", src.data["x"]))
+                continue
             want = dr._dash_js(
                 "dash_join_rebuild",
                 {k: (np.asarray(v, dtype=float) if k in ("x", "y", "v")
