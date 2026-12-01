@@ -31,6 +31,7 @@ fncov_mutate.py --map.
 FUNCTIONS = {
  '_dash_js_stata': 'test/test_js_engine.py::TestStataAnswersDuringTheBuild::test_a_range_no_row_holds_is_asked_and_the_rule_runs_again',
  '_dash_js_library_text': 'test/test_js_engine.py::TestTheLibrary::test_the_text_the_engine_loads_is_the_library',
+ '_dash_js_library_unz': 'test/test_js_engine.py::TestTheLibrary::test_a_compressed_copy_reads_back',
  '_dash_js_library_z': 'test/test_js_engine.py::TestTheLibrary::test_a_generated_app_carries_it_compressed',
  '_dash_fmt_value': 'test/test_js_engine.py::TestTheFormatWriterInTheEngine::test_a_value_is_read_as_python_reads_it',
  '_dash_fmt_arg': 'test/test_js_engine.py::TestTheFormatWriterInTheEngine::test_a_format_that_is_no_text_goes_as_null',
@@ -1211,6 +1212,7 @@ FUNCTIONS = {
  '_validate_output_path': 'test/test_adversarial_matrix.py::TestRendererOutputPath::test_a_hostile_output_path_is_refused',
  '_whole_number_step': 'test/test_filter_widget_data.py::TestTheRangeableTest::test_it_is_the_test_the_builder_both_modes_run_applies',
  '_with_color_alias': 'test/test_marker_label_parity.py::TestTheApplierLeavesTheOutlineToTheMarkerOptions::test_the_line_options_are_not_read',
+ 'app:_dash_js_library_text': 'test/test_js_engine_served.py::TestTheAppsLibrary::test_the_app_reads_its_own_copy',
  'app:_HealthHandler.get': 'test/test_served_env_served.py::TestHealth::test_fields',
  'app:_HealthHandler.prepare': 'test/test_server_served.py::TestRateLimiterEnforcement::test_health_handler_prepare_blocks_and_returns_429',
  'app:_RateLimiter.__init__': 'test/test_server_rate_limit.py::TestTheCapIsNotAnEvictionPrimitive::test_eviction_drops_no_live_key',

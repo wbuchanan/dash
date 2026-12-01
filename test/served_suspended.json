@@ -1,12 +1,12 @@
 {
  "counts": {
   "files_mixed": 254,
-  "files_whole": 364,
-  "functions_dormant_served": 216,
+  "files_whole": 365,
+  "functions_dormant_served": 217,
   "functions_named_test_suspended": 0,
-  "tests_active": 9729,
+  "tests_active": 9730,
   "tests_split": 2284,
-  "tests_whole": 4453
+  "tests_whole": 4454
  },
  "files": [
   "test/test_accessibility_axe_served.py",
@@ -172,6 +172,7 @@
   "test/test_internal_column_names_served.py",
   "test/test_jitter_served.py",
   "test/test_join_order_served.py",
+  "test/test_js_engine_served.py",
   "test/test_js_fit_refit_served.py",
   "test/test_js_runner_served.py",
   "test/test_kernel_flags_served.py",
@@ -552,6 +553,7 @@
    "app:_dash_cur_mapper",
    "app:_dash_cur_scheme",
    "app:_dash_current_loop",
+   "app:_dash_js_library_text",
    "app:_dash_limit_value",
    "app:_dash_lock_library_warnings",
    "app:_dash_plan_mapper",

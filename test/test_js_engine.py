@@ -85,6 +85,15 @@ class TestTheLibrary:
         monkeypatch.setattr(dr, "_DASH_JS_LIBRARY_Z", small, raising=False)
         assert dr._dash_js_library_text() == "LIB.x = 1;"
 
+    def test_a_compressed_copy_reads_back(self):
+        # what a generated app's reader decompresses (BUGS.md "The served
+        # app's copy of the engine named a function the app does not
+        # carry")
+        import base64
+        import zlib
+        z = base64.b64encode(zlib.compress(b"LIB.y = 2;")).decode()
+        assert dr._dash_js_library_unz(z) == "LIB.y = 2;"
+
     def test_a_table_the_page_parses_from_json_is_in_it(self):
         # lpoly's kernel supports and rule-of-thumb constants are spliced
         # into the page as JSON.parse('...') from the Python tables; a

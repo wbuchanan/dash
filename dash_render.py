@@ -628,9 +628,15 @@ def _dash_js_library_text():
     import sys
     z = globals().get("_DASH_JS_LIBRARY_Z")
     if z:
-        import zlib
-        return zlib.decompress(base64.b64decode(z)).decode("utf-8")
+        return _dash_js_library_unz(z)
     return _dash_js_library(sys.modules[__name__])[0]
+
+
+def _dash_js_library_unz(z):
+    """The library's text from its compressed copy *z* (base64 of zlib), as
+    a generated server app carries it (:func:`_dash_js_library_z`)."""
+    import zlib
+    return zlib.decompress(base64.b64decode(z)).decode("utf-8")
 
 
 def _dash_js_library_z():
@@ -88274,13 +88280,18 @@ class ServerAppBuilder:
                 "_DASH_JS_MEMO_MAX = %d" % _DASH_JS_MEMO_MAX,
                 "_DASH_JS_STATA_RUNS = %d" % _DASH_JS_STATA_RUNS,
                 "_DASH_JS_GLUE = %r" % (_DASH_JS_GLUE,),
-                "_DASH_JS_LIBRARY_Z = %r" % (_dash_js_library_z(),), "", ""]
+                "_DASH_JS_LIBRARY_Z = %r" % (_dash_js_library_z(),), "", "",
+                # The app's own reader: it carries the library compressed
+                # and nothing to cut it from (the package's reader does).
+                "def _dash_js_library_text():",
+                '    """The page\'s library: the app\'s own compressed copy."""',
+                "    return _dash_js_library_unz(_DASH_JS_LIBRARY_Z)", "", ""]
         out += _dash_copied_lines(DashJsError) + ["", ""]
         out += _dash_copied_lines(DashStandIn) + ["", ""]
         out += _dash_copied_lines(_DashJsRefs) + ["", ""]
         out += ["DASH_JS_IDENTITY = object()",
                 "_DASH_STANDIN_PROPS = %r" % (_DASH_STANDIN_PROPS,), "", ""]
-        for _fn in (_dash_js_library_text, _dash_js_engine, _dash_js_close,
+        for _fn in (_dash_js_library_unz, _dash_js_engine, _dash_js_close,
                     _dash_js_number_text, _dash_js_key, _dash_js_enc,
                     _dash_js_dec, _dash_js_run, _dash_js, _dash_js_map,
                     _dash_js_after, _dash_standin_of, _dash_standin_same,
