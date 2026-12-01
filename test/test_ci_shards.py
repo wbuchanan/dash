@@ -99,7 +99,10 @@ class TestTheTable:
         timed default run deselects) weigh its median; past a tenth of
         the files the shards stop balancing on measured seconds."""
         secs = S.load_seconds()
-        every = C._shard_candidates(_cfg())
+        # the default tier's files: a run with DASH_SERVED_TESTS=1 also
+        # collects the served application's files, which CI does not run
+        off = C._served_list()["files"]
+        every = [f for f in C._shard_candidates(_cfg()) if f not in off]
         missing = [f for f in every if f not in secs]
         assert len(missing) <= 0.1 * len(every), missing
         assert all(v >= 0 for v in secs.values())

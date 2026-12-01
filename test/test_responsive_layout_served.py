@@ -140,7 +140,10 @@ class TestEveryGridIsReflowed(helpers_of(_src.TestEveryGridIsReflowed)):
         assert "def _dash_reflow(" in src
         assert "_DASH_MIN_COLUMN_PX = 240" in src
         assert "_DASH_BS_STACK_BELOW_PX = 768" in src
-        assert "_dash_reflow(gridplot(grid_rows" in src
+        # the grid's tools in a fixed order since 09de8eee (BUGS.md, "A
+        # page lists some of its models in an order that differs from one
+        # run to the next")
+        assert "_dash_reflow(_dash_tool_order(gridplot(grid_rows" in src
         assert "_dash_reflow(row(filter_widgets" in src
 
 

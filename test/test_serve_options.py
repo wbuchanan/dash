@@ -254,5 +254,7 @@ class TestTheHardcodedMasterJsonIsGone:
                                          _stata_code(_program_body(src, n))))
         # _dash_render_immediate has its own single-graph spec with no
         # registry, no KPIs and no filters; it is a different document.
-        assert assemblers == ["_dash_prepare_spec",
-                              "_dash_render_immediate"], assemblers
+        # _dash_prepare_spec writes the spec's text through its stage
+        # _dash_spec_master_json since ARCH-2 (30c44df4).
+        assert assemblers == ["_dash_render_immediate",
+                              "_dash_spec_master_json"], assemblers

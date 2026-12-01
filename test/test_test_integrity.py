@@ -677,6 +677,18 @@ class TestTheSuiteCanFail:
                 parts = qual.split("::")
                 seen.add((name, parts[-2] if len(parts) > 1 else "",
                           parts[-1]))
+            # A test a served file reuses from its twin by assignment
+            # (``test_x = _src.TestX.test_x``, split_helpers) is the
+            # twin's function, read and checked where it is defined.
+            for node in ast.walk(suite["mods"][name].tree):
+                if isinstance(node, ast.ClassDef):
+                    for st in node.body:
+                        if isinstance(st, ast.Assign) \
+                                and len(st.targets) == 1 \
+                                and isinstance(st.targets[0], ast.Name) \
+                                and st.targets[0].id.startswith(
+                                    _TEST_FUNC_PREFIX):
+                            seen.add((name, node.name, st.targets[0].id))
         collected = set()
         for item in request.session.items:
             path = str(getattr(item, "path", None)
