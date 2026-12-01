@@ -46,8 +46,9 @@ class TestTheServedCopy:
             dr.ServerAppBuilder(sp, dp).build(ap)
         with open(ap, encoding="utf-8") as fh:
             app = fh.read()
-        for name in ("_dash_join_glyph", "_dash_join_vertices",
-                     "_dash_join_spec", "_dash_join_hide"):
+        for name in ("_dash_join_glyph", "_dash_vertex_rows",
+                     "_dash_vertex_columns", "_dash_join_spec",
+                     "_dash_join_hide"):
             assert re.search(r"^def %s\(" % name, app, re.M), name
 
 

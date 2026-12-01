@@ -646,7 +646,10 @@ _SAVED_DIGEST = (
     # 2e44942 -> 2818008: the served copies' rules split out
     # (dash_filter_mask_bits, dash_panel_visible, dash_contour_key_follow); the
     # same proof against c67c17d9.
-    "2818008ac4cb086b1b3f5d46cbe9be069c8b819202e5594dfb7fbf17fffa206d")
+    # 2818008 -> 35911c7: the line and fill rebuilds' page rules split out
+    # (dash_join_line, dash_fill_rebuild, dash_rarea_stairs_columns); the same
+    # proof against c3f9613e.
+    "35911c724934bb645254b9076d303aab6abd1b61b2fd75acf67fa7c48ff7c445")
 
 
 # ===========================================================================

@@ -448,8 +448,9 @@ class TestTheGapHelpers:
 
     @requires_node
     def test_the_vertex_twin_matches_python(self):
-        """dash_fill_vertices is _dash_fill_vertices, every style and
-        cmissing, rows missing a bound with and without an x."""
+        """dash_fill_vertices under node is the engine's, which the build
+        runs (_dash_fill_rebuild), every style and cmissing, rows missing a
+        bound with and without an x."""
         rng = np.random.default_rng(14)
         cases = []
         for _ in range(40):
@@ -465,8 +466,10 @@ class TestTheGapHelpers:
               + "process.stdout.write(JSON.stringify(C.map(c => "
               "dash_fill_vertices(c[0], c[1], c[2], c[3]))));\n")
         for (xfin, ok, st, cm), got in zip(cases, run_js(js)):
-            xs = [1.0 if f else np.nan for f in xfin]
-            xi, yi, col = dr._dash_fill_vertices(xs, ok, st, cm)
+            r = dr._dash_js("dash_fill_vertices", xfin, ok, st, cm)
+            xi, yi, col = (np.asarray(r["xi"], dtype=np.int64),
+                           np.asarray(r["yi"], dtype=np.int64),
+                           np.asarray(r["col"], dtype=bool))
             assert (got["xi"], got["yi"], got["col"]) == (
                 list(xi), list(yi), list(col)), (xfin, ok, st, cm)
 

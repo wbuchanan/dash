@@ -22,8 +22,9 @@ there (StataNow 19.5, 11nov2026):
   G19, S01-S14; D80 batch 6) step each bound through its own rows, y1
   over every row, y2 over y1's span, a stairstep corner towards a row
   past y2's last drawn too (S04, S12); dash draws them as one VArea over
-  both chains grouped by the row whose x they stand at
-  (_dash_rarea_stairs; after a move _FILTER_JS's dash_rarea_stairs_kept).
+  both chains grouped by the row whose x they stand at (the page's
+  dash_rarea_stairs_columns, through _dash_rarea_stairs_columns; after a
+  move _FILTER_JS's dash_rarea_stairs_kept).
 * an unsorted layer's outline is drawn over each bound's own points
   (_DASH_RAREA_OUTLINE_COLS), so a filled vertex outside its neighbours'
   x strokes no spike (G08, G21, S09).
@@ -719,14 +720,14 @@ process.stdout.write(JSON.stringify(%s.map(c => f(out[c]))));
     @requires_node
     @pytest.mark.parametrize("pid", _STAIRS)
     def test_the_stairs_twin(self, pid):
-        """D80 batch 6: _FILTER_JS's dash_rarea_stairs over a probe's
-        rows equals _dash_rarea_stairs."""
+        """D80 batch 6: _FILTER_JS's dash_rarea_stairs under node over a
+        probe's rows equals the engine's, which the build runs."""
         rec, df = _probe_frame(pid)
         if not rec["shuffle"] and "sort" in rec["cmd"]:
             df = df.sort_values("x", kind="stable")
         st = "stepstair" if "stepstair" in rec["cmd"] else "stairstep"
         cols = [df[c].tolist() for c in ("x", "lo", "hi")]
-        want, owner = dr._dash_rarea_stairs(*cols, st)
+        want, owner = _stairs(cols, st)
         got = run_js(fit_helpers_js() + (
                 "const f = (c) => c.map(v => (typeof v === 'number' && "
                 "isNaN(v)) ? null : v);\n"
@@ -744,6 +745,69 @@ process.stdout.write(JSON.stringify(%s.map(c => f(out[c]))));
         assert got[3] == [int(v) for v in owner], pid
         for c, g in zip(dr._DASH_RAREA_OUTLINE_COLS, got[4:]):
             assert g == pytest.approx(list(want[c])), (pid, c)
+
+    @pytest.mark.parametrize("pid", _STAIRS)
+    def test_the_stairs_columns_are_the_page_s(self, pid):
+        """_dash_rarea_stairs_columns: the page's dash_rarea_stairs_columns
+        over every row (ARCH-4 5a) -- the columns are dash_rarea_stairs'
+        merge, and each vertex's row is the source position of the row
+        whose own vertex it is, where the build mapped dash_rarea_stairs'
+        owners to positions itself, and the saved page finds the row by
+        its identity (dash_rarea_stairs_kept)."""
+        rec, df = _probe_frame(pid)
+        st = "stepstair" if "stepstair" in rec["cmd"] else "stairstep"
+        cols = {c: df[c].to_numpy(dtype=float) for c in ("x", "lo", "hi")}
+        order = np.arange(len(df))[::-1] + 100
+        oc = list(dr._DASH_RAREA_OUTLINE_COLS)
+        got, rows = dr._dash_rarea_stairs_columns(cols, order, "x", "lo",
+                                                  "hi", st, oc=oc)
+        want, owner = _stairs([cols[c] for c in ("x", "lo", "hi")], st)
+        assert list(got) == ["x", "lo", "hi"] + oc
+        for k, w in (("x", "x"), ("lo", "y1"), ("hi", "y2")):
+            assert np.array_equal(got[k], want[w], equal_nan=True), (pid, k)
+        for c in oc:
+            assert np.array_equal(got[c], want[c], equal_nan=True), (pid, c)
+        assert list(rows) == [int(order[o]) if o >= 0 else -1
+                              for o in owner], pid
+        plain, _r = dr._dash_rarea_stairs_columns(cols, order, "x", "lo",
+                                                  "hi", st)
+        assert list(plain) == ["x", "lo", "hi"]
+
+    def test_a_bound_that_is_the_x_variable_is_the_page_s(self):
+        """Behaviour change (ARCH-4 5a), a degenerate layer: a rarea whose
+        first bound is its x variable, under connect(stairstep), draws that
+        one column first as the page writes it after a move -- each
+        vertex's x, the x precedence of dash_rarea_stairs_columns -- where
+        the first draw wrote the bound's stepped values.  twoway draws a
+        corner at the next row's x and the bound's last value, which one
+        column cannot hold either way."""
+        from bokeh.plotting import figure
+        rid = dr._ROW_ID_COLUMN
+        src = dr.ColumnDataSource({"x": np.array([1.0, 2.0, 3.0, 4.0]),
+                                   "hi": np.array([5.0, 7.0, 6.0, 8.0]),
+                                   rid: np.array([0.0, 1.0, 2.0, 3.0])})
+        rs = dr.GlyphMapper(dr.SchemeParser()).map_rarea(
+            figure(), src, "x", "hi", "x", {"connect": "stairstep"})
+        d = rs[0].data_source.data
+        assert list(d["x"]) == [1.0, 2.0, 2.0, 3.0, 3.0, 4.0, 4.0]
+        od = {k: [None if v is None or v != v else float(v) for v in d[k]]
+              for k in d}
+        page = dr._dash_js("dash_rarea_stairs_kept", od,
+                           rs[0].data_source._dash_join, rid, {0, 1, 2, 3})
+        assert list(page["x"]) == list(d["x"])
+
+
+def _stairs(cols, style, clip=False):
+    """The page's dash_rarea_stairs over rows *cols* (x, y1, y2 in join
+    order): ``({"x", "y1", "y2", outline columns: float arrays}, owner)``,
+    owner per vertex the row whose own vertex it is, or -1."""
+    r = dr._dash_js("dash_rarea_stairs",
+                    *[np.asarray(c, dtype=float) for c in cols], style,
+                    bool(clip), arrays="numpy")
+    out = {k: np.asarray(r[k], dtype=float) for k in ("x", "y1", "y2")}
+    for k, v in zip(dr._DASH_RAREA_OUTLINE_COLS, r["o"]):
+        out[k] = np.asarray(v, dtype=float)
+    return out, np.asarray(r["owner"], dtype=np.int64)
 
 
 # ===========================================================================
@@ -888,9 +952,9 @@ class TestTheClipTwin:
     @requires_node
     @pytest.mark.parametrize("pid", _OP_R)
     def test_the_stairs_twin_clips(self, pid):
-        """D80 batch 12: _FILTER_JS's dash_rarea_stairs with clip equals
-        _dash_rarea_stairs with clip=True, and clip moves only the first
-        bound's outline at the corner before y1's first row."""
+        """D80 batch 12: _FILTER_JS's dash_rarea_stairs with clip under
+        node equals the engine's, which the build runs, and clip moves only
+        the first bound's outline at the corner before y1's first row."""
         rec, df = _op_frame(pid)
         if rec["data"] != "rs":
             df = df.sort_values("x", kind="stable")
@@ -898,8 +962,8 @@ class TestTheClipTwin:
         if "horizontal" in rec["cmd"]:
             st = {"stairstep": "stepstair", "stepstair": "stairstep"}[st]
         cols = [df[c].tolist() for c in ("x", "lo", "hi")]
-        want, owner = dr._dash_rarea_stairs(*cols, st, clip=True)
-        plain, _o = dr._dash_rarea_stairs(*cols, st)
+        want, owner = _stairs(cols, st, clip=True)
+        plain, _o = _stairs(cols, st)
         oc = dr._DASH_RAREA_OUTLINE_COLS
         for k in ("x", "y1", "y2") + oc[2:]:
             assert np.array_equal(want[k], plain[k], equal_nan=True), k

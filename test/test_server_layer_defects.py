@@ -1057,6 +1057,24 @@ class TestTheMaskedIndex:
         idx = dr.GlyphMapper._masked_index(self._src(), None, "x")
         assert list(idx) == [0, 2, 3]
 
+    def test_an_infinity_drops_its_row(self):
+        """Behaviour change (ARCH-4 5a): the joint drop is the page's
+        dash_kept_rows, as _masked's -- a value that is not a finite number
+        drops its row, an infinity too, where only NaN dropped it (no
+        infinity reaches a layer from Stata: the loader reads it as
+        missing).  The rows are the ones _masked keeps."""
+        import numpy as np
+        from bokeh.models import ColumnDataSource
+        src = ColumnDataSource({"x": [1.0, np.inf, 3.0, 4.0, -np.inf],
+                                "y": [1.0, 2.0, np.nan, np.inf, 5.0]})
+        idx = dr.GlyphMapper._masked_index(src, None, "x", "y")
+        assert list(idx) == [0]
+        assert idx.dtype == np.arange(1).dtype
+        x, y = dr.GlyphMapper._masked(src, None, "x", "y")
+        assert list(x) == [1.0] and list(y) == [1.0]
+        assert list(dr.GlyphMapper._masked_index(src, None, "x")) == [0, 2,
+                                                                      3]
+
     # Flipped (WP-29 P0.1): _masked_order, the drawn rows in x order, is
     # gone -- twoway joins in the data's order unless sort is given -- and
     # these two hold _join_order under sort to what it pinned.

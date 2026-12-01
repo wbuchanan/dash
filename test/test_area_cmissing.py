@@ -470,50 +470,68 @@ class TestTheHelper:
             assert "nan" not in pinned and got.count("nan") == 4
 
     def test_rows(self):
-        """_dash_fill_vertices: the present rows in order, a zero-height
-        pair at each gap, leading and trailing missing rows dropped."""
+        """The page's dash_fill_vertices, which _dash_fill_rebuild runs:
+        the present rows in order, a zero-height pair at each gap, leading
+        and trailing missing rows dropped."""
         xs = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0]
         ok = [False, True, False, True, True, False]
-        xi, yi, col = dr._dash_fill_vertices(xs, ok, "direct", "n")
+
+        def vertices(style, cmiss):
+            r = dr._dash_js("dash_fill_vertices",
+                            [bool(v) for v in np.isfinite(xs)], ok, style,
+                            cmiss)
+            return (np.asarray(r["xi"], dtype=np.int64),
+                    np.asarray(r["yi"], dtype=np.int64),
+                    np.asarray(r["col"], dtype=bool))
+        xi, yi, col = vertices("direct", "n")
         assert list(xi) == [1, 1, 3, 3, 4]
         assert list(yi) == [1, 1, 3, 3, 4]
         assert list(col) == [False, True, True, False, False]
-        xi, yi, col = dr._dash_fill_vertices(xs, ok, "direct", "y")
+        xi, yi, col = vertices("direct", "y")
         assert list(xi) == [1, 3, 4] and not col.any()
         # stairstep: the corner after a present row, even when the next
         # row is missing (twoway's rarea, R01).
-        xi, yi, col = dr._dash_fill_vertices(xs, ok, "stairstep", "y")
+        xi, yi, col = vertices("stairstep", "y")
         assert list(zip(xi, yi)) == [(1, 1), (2, 1), (3, 3), (4, 3), (4, 4)]
-        xi, yi, col = dr._dash_fill_vertices(xs, ok, "stepstair", "y")
+        xi, yi, col = vertices("stepstair", "y")
         assert list(zip(xi, yi)) == [(0, 1), (1, 1), (2, 3), (3, 3), (3, 4),
                                      (4, 4)]
 
     def test_rebuild(self):
-        """_dash_fill_rebuild: x from each vertex's x row, the y columns
+        """_dash_fill_rebuild, the page's dash_fill_rebuild (its vertices,
+        then dash_fill_columns and dash_fill_owners): x from each vertex's
+        x row, the y columns
         from its y row or, at a zero-height vertex, the pin column; the row
         id and every carried column null where no observation owns the
-        vertex."""
+        vertex; the rows say which row owns each vertex."""
         data = {"x": [1.0, 2.0, 3.0], "lo": [10.0, np.nan, 30.0],
                 "hi": [11.0, np.nan, 31.0], _RID: [7, 8, 9],
                 "name": ["a", "b", "c"]}
-        xi = np.array([0, 0, 2, 2])
-        yi = np.array([0, 0, 2, 2])
-        col = np.array([False, True, True, False])
-        new = dr._dash_fill_rebuild(data, "x", ("lo", "hi"), "lo", xi, yi,
-                                    col)
+        new, rows = dr._dash_fill_rebuild(data, "x", ("lo", "hi"), "lo",
+                                          "direct", "n", [True, False, True])
+        assert list(new) == ["x", "lo", "hi", _RID, "name"]
         assert list(new["x"]) == [1.0, 1.0, 3.0, 3.0]
         assert list(new["lo"]) == [10.0, 10.0, 30.0, 30.0]
         assert list(new["hi"]) == [11.0, 10.0, 30.0, 31.0]
         assert list(new[_RID]) == [7, None, None, 9]
         assert list(new["name"]) == ["a", None, None, "c"]
+        assert list(rows) == [0, -1, -1, 2]
+        # brk (a rarea outline under cmissing(n)): NaN at the pair.
+        new, rows = dr._dash_fill_rebuild(data, "x", ("lo", "hi"), "lo",
+                                          "direct", "n", [True, False, True],
+                                          brk=True)
+        assert list(rows) == [0, -1, -1, 2]
+        assert np.array_equal(new["hi"], [11.0, np.nan, np.nan, 31.0],
+                              equal_nan=True)
+        assert np.array_equal(new["lo"], [10.0, np.nan, np.nan, 30.0],
+                              equal_nan=True)
 
     def test_a_row_at_x_zero_keeps_its_stair(self):
-        """BUGS.md "A rarea's stair at x = 0 was left out on the first
-        draw": under connect(stairstep) cmissing(n) a row at x = 0 draws
-        the stair's corner there, as the page draws it after a move; the
-        build handed the page's vertex walk (dash_fill_vertices, which
-        reads whether each row's x is finite) the x values themselves, and
-        0 read as an x the row has none of."""
+        """Behaviour change (ARCH-4 5a): a rarea under connect(stairstep)
+        cmissing(n) with a row at x = 0 draws the stair's corner there on
+        the first draw, as the page draws it after any move: the build read
+        x = 0 as an x it has none of (it handed the page's vertex walk the
+        x values where it reads whether each is finite)."""
         from bokeh.plotting import figure
         src = dr.ColumnDataSource({
             "x": np.array([-1.0, 0.0, 1.0, 2.0]),
@@ -537,10 +555,9 @@ class TestTheHelper:
     @pytest.mark.parametrize("style", ["direct", "stairstep", "stepstair"])
     @pytest.mark.parametrize("cmiss", ["n", "y"])
     def test_the_first_draw_is_the_page_s_rebuild(self, style, cmiss):
-        """_dash_fill_rebuild is held to its twin, the page's
-        dash_fill_columns (ARCH-4 5a): the copy it builds is what the
-        page's dash_fill_rebuild_kept rebuilds from it when a move keeps
-        every row."""
+        """_dash_fill_rebuild runs the page's dash_fill_rebuild (ARCH-4
+        5a): the copy it builds is what the page's dash_fill_rebuild_kept
+        rebuilds from it when a move keeps every row."""
         xs = [1.0, 2.0, 3.0, np.nan, 5.0, 6.0, 7.0]
         lo = [1.0, np.nan, 3.0, 4.0, 5.0, 6.0, np.nan]
         hi = [2.0, 3.0, 4.0, 5.0, np.nan, 7.0, 8.0]
@@ -548,9 +565,8 @@ class TestTheHelper:
         data = {"x": xs, "lo": lo, "hi": hi, _RID: ids,
                 "name": list("abcdefg")}
         ok = (np.isfinite(xs) & np.isfinite(lo) & np.isfinite(hi))
-        xi, yi, col = dr._dash_fill_vertices(xs, ok, style, cmiss)
-        new = dr._dash_fill_rebuild(data, "x", ("lo", "hi"), "lo", xi, yi,
-                                    col)
+        new, _rows = dr._dash_fill_rebuild(data, "x", ("lo", "hi"), "lo",
+                                           style, cmiss, ok)
         spec = dr._dash_fill_join("x", ("lo", "hi"), "lo", style, cmiss, xs,
                                   ok, ids)
         od = {k: (np.asarray(v, dtype=float) if k in ("x", "lo", "hi")

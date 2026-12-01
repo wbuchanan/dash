@@ -208,8 +208,18 @@ class TestTheFixture:
 # The vertex rule and the glyph helper
 # ===========================================================================
 
+def _vertices(xs, ys, style, cmiss):
+    """The page's dash_join_vertices, as int arrays: per vertex the row its
+    x and its y come from, -1 in both for a break."""
+    r = dr._dash_js("dash_join_vertices", np.asarray(xs, dtype=float),
+                    np.asarray(ys, dtype=float), style, cmiss,
+                    arrays="numpy")
+    return (np.asarray(r["xi"], dtype=np.int64),
+            np.asarray(r["yi"], dtype=np.int64))
+
+
 def _rule_runs(xs, ys, style, cmiss):
-    xi, yi = dr._dash_join_vertices(xs, ys, style, cmiss)
+    xi, yi = _vertices(xs, ys, style, cmiss)
     xs, ys = np.asarray(xs, float), np.asarray(ys, float)
     vx = np.where(xi >= 0, xs[np.clip(xi, 0, None)], np.nan)
     vy = np.where(yi >= 0, ys[np.clip(yi, 0, None)], np.nan)
@@ -241,16 +251,14 @@ class TestTheVertices:
                 bad.append((pid, got, want))
         # none gives the rows (the glyph hides them); an unknown style is
         # direct; at most 3n - 2 vertices.
-        xi, yi = dr._dash_join_vertices(tx, ty, "none", "y")
+        xi, yi = _vertices(tx, ty, "none", "y")
         if list(xi) != [0, 1, 3, 4, 6, 7] or list(yi) != list(xi):
             bad.append(("none", list(xi)))
-        if [list(a) for a in dr._dash_join_vertices(tx, ty, "Bogus", "x")] \
-                != [list(a) for a in dr._dash_join_vertices(tx, ty, "direct",
-                                                            "y")]:
+        if [list(a) for a in _vertices(tx, ty, "Bogus", "x")] \
+                != [list(a) for a in _vertices(tx, ty, "direct", "y")]:
             bad.append("unknown style or cmissing")
         n = 1000
-        xi, _ = dr._dash_join_vertices(np.arange(n), np.arange(n),
-                                       "stairstep", "y")
+        xi, _ = _vertices(np.arange(n), np.arange(n), "stairstep", "y")
         if len(xi) != 2 * n - 1 or len(xi) > 3 * n - 2:
             bad.append(("bound", len(xi)))
         assert not bad, bad
@@ -279,10 +287,12 @@ class TestTheJoinGlyph:
 
     def test_the_columns_are_the_page_s_rebuild(self):
         """Every column of a joined line is the page's dash_join_rebuild
-        over the same rows: the vertices are the page's dash_join_vertices,
-        and the build's column rebuild is held to dash_join_columns, its
-        twin (ARCH-4 5a); on a source with no row identity a float column
-        holds NaN where the page holds null."""
+        over the same rows: the build runs the page's dash_join_line (the
+        vertices, x, y and the row each vertex is carried by) and carries
+        every other column by that row, as dash_join_columns writes them
+        after a move (ARCH-4 5a); on a source with no row identity a float
+        column holds NaN, a float array's null, where the page holds
+        null."""
         from bokeh.plotting import figure
         mapper = dr.GlyphMapper(dr.SchemeParser())
         rnd = random.Random(5)
@@ -328,6 +338,62 @@ class TestTheJoinGlyph:
                 if not same:
                     bad.append((xs, ys, st, cm, rowid, k, got, w))
         assert not bad, bad[:2]
+
+    def test_the_vertex_rows(self):
+        """_dash_vertex_rows: the page's column of row positions, null at
+        a vertex no row owns, as an int array with -1 there."""
+        got = dr._dash_vertex_rows([0.0, None, 2.0, None, 5.0])
+        assert got.dtype == np.int64
+        assert list(got) == [0, -1, 2, -1, 5]
+        assert list(dr._dash_vertex_rows(np.array([3.0, 1.0]))) == [3, 1]
+        assert len(dr._dash_vertex_rows([])) == 0
+
+    def test_the_carried_columns_keep_their_types(self):
+        """_dash_vertex_columns: each column at each vertex takes the value
+        of the row named, None where none is (-1); integers stay integers
+        and text stays text, in a list; on a source with no row id a float
+        column stays a float array, NaN there; a row past a column's end
+        holds none, as the page reads it (ARCH-4 5a)."""
+        data = {"x": np.array([1.0, 2.0, 3.0]),
+                "index": np.array([0, 1, 2], dtype=np.int64),
+                "v": np.array([10.0, 20.0, 30.0]),
+                "name": ["a", "b", "c"], "short": [7.0]}
+        rows = np.array([0, -1, 2, 1])
+        got = dr._dash_vertex_columns(data, ("x",), rows, True)
+        assert list(got) == ["index", "v", "name", "short"]
+        assert got["index"] == [0, None, 2, 1]
+        assert all(type(v) is int for v in got["index"] if v is not None)
+        assert got["v"] == [10.0, None, 30.0, 20.0]
+        assert got["name"] == ["a", None, "c", "b"]
+        assert got["short"] == [7.0, None, None, None]
+        got = dr._dash_vertex_columns(data, ("x",), rows, False)
+        assert isinstance(got["v"], np.ndarray) and got["v"].dtype == float
+        assert np.array_equal(got["v"], [10.0, np.nan, 30.0, 20.0],
+                              equal_nan=True)
+        assert np.array_equal(got["short"], [7.0, np.nan, np.nan, np.nan],
+                              equal_nan=True)
+        assert got["name"] == ["a", None, "c", "b"]
+        empty = dr._dash_vertex_columns({"v": []}, (), np.array([-1]), True)
+        assert empty == {"v": [None]}
+
+    def test_a_column_of_another_length_is_the_page_s(self):
+        """Settled (ARCH-4 5a, data only): a column of another length is
+        rebuilt as the page rebuilds every column -- the row's value where
+        the column has the row, null past its end -- where the build left
+        it out; nothing draws it."""
+        from bokeh.plotting import figure
+        mapper = dr.GlyphMapper(dr.SchemeParser())
+        with warnings.catch_warnings():
+            # Bokeh's own warning about the lengths, which is the case here
+            warnings.simplefilter("ignore")
+            src = dr.ColumnDataSource({"x": [1.0, 2.0, 3.0],
+                                       "y": [5.0, 6.0, 7.0],
+                                       "extra": [1.0, 2.0],
+                                       dr._ROW_ID_COLUMN: [0.0, 1.0, 2.0]})
+        dr._dash_join_glyph(mapper, figure(), {"connect": "stairstep"},
+                            dict(x="x", y="y", source=src), role="line")
+        assert list(src.data["extra"]) == [1.0, None, 2.0, None, None]
+        assert list(src.data["x"]) == [1.0, 2.0, 2.0, 3.0, 3.0]
 
     def test_each_style(self):
         from bokeh.plotting import figure
@@ -515,7 +581,7 @@ def _moved_spec(plots):
 
 def _kept_rows(df, plot):
     """The rows a Foreign move keeps, in the plot's join order (data order;
-    x order under sort), as _dash_join_vertices is given them."""
+    x order under sort), as dash_join_vertices is given them."""
     d = df[df["foreign"] == 1]
     if (plot["options"] or {}).get("sort") == "sort":
         d = d.iloc[np.argsort(np.where(np.isnan(d["x"]), np.inf, d["x"]),
@@ -642,7 +708,7 @@ class TestTheJsTwin:
         for (xs, ys, st, cm), (gx, gy, gid) in zip(cases, got):
             fx = np.array([np.nan if v is None else v for v in xs], float)
             fy = np.array([np.nan if v is None else v for v in ys], float)
-            xi, yi = dr._dash_join_vertices(fx, fy, st, cm)
+            xi, yi = _vertices(fx, fy, st, cm)
             wx = [None if a < 0 or np.isnan(fx[a]) else fx[a] for a in xi]
             wy = [None if b < 0 or np.isnan(fy[b]) else fy[b] for b in yi]
             wid = [int(a) if a >= 0 and a == b else None

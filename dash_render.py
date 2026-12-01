@@ -7722,7 +7722,7 @@ _DASH_SI_INC = _DASH_RP + "_si_inc"
 # named __dash_hover_{var}.  test_internal_column_names.py guards it.
 _DASH_PC_ROW_COLUMN = _DASH_RP + "_pc_row__"
 #: D80 batch 6: an unsorted rarea's outline columns (each bound's x and y
-#: over its own rows; _dash_rarea_one_bound, _dash_rarea_stairs).
+#: over its own rows; _dash_rarea_one_bound, _dash_rarea_stairs_columns).
 _DASH_RAREA_OUTLINE_COLS = tuple(_DASH_RP + "_rarea_" + _k
                                  for _k in ("ox1", "oy1", "ox2", "oy2"))
 _DASH_MLABEL_PREFIX = _DASH_RP + "_mlabel_"
@@ -22789,12 +22789,13 @@ class GlyphMapper:
         _ok = np.isfinite(x_arr) & np.isfinite(y_arr)
         _nodrop = bool(str(options.get("nodropbase", "") or "").strip())
         if _cmiss_n and not _nodrop and not bool(_ok.all()):
-            _xi, _yi, _col = _dash_fill_vertices(x_arr, _ok, "direct", "n")
             _gap_rid = area_source.data.get(_ROW_ID_COLUMN)
-            area_source.data = _dash_fill_rebuild(
-                area_source.data, xvar, (_y1_col, yvar), yvar, _xi, _yi,
-                _col)
-            _pin_rows = np.flatnonzero(_col)
+            area_source.data, _own = _dash_fill_rebuild(
+                area_source.data, xvar, (_y1_col, yvar), yvar, "direct", "n",
+                _ok)
+            # The zero-height pairs are the vertices no row owns, as the
+            # page's dash_fill_repin finds them (by a null row id).
+            _pin_rows = np.flatnonzero(_own < 0)
             # The saved page re-splits it after a move (WP-31 H1).
             if _gap_rid is not None:
                 area_source._dash_join = _dash_fill_join(
@@ -24378,6 +24379,10 @@ class GlyphMapper:
         rather than arrays, so a caller can carry a NON-NUMERIC column --
         an mlabel, or a variable ``hover()`` names -- through the same
         selection; ``_masked`` coerces everything to float and cannot.
+        The joint drop is the page's ``dash_kept_rows``, as ``_masked``'s
+        (a value that is not a finite number drops its row): the rows'
+        positions go in as one more column, which a row keeps exactly when
+        the drop keeps the row.
         """
         cols = [_dash_float_values(source.data[v]) for v in varnames]
         n = len(cols[0]) if cols else 0
@@ -24389,10 +24394,10 @@ class GlyphMapper:
             idx = idx[sel]
 
         if cols:
-            finite = ~np.isnan(cols[0])
-            for c in cols[1:]:
-                finite &= ~np.isnan(c)
-            idx = idx[finite]
+            r = _dash_js("dash_kept_rows", cols + [idx.astype(float)],
+                         [None] * (len(cols) + 1), None, None, None, None,
+                         arrays="numpy")
+            idx = np.asarray(r["cols"][-1], dtype=float).astype(idx.dtype)
         return idx
 
     @staticmethod
@@ -27029,14 +27034,14 @@ class GlyphMapper:
         # Masked and rebuilt in the join order rather than reordered in
         # place, because the source is shared.  connect() and cmissing(n)
         # (WP-31 C6): the rows missing x or a bound stay in the join order
-        # and both bounds are drawn through _dash_fill_vertices -- stairs
+        # and both bounds are drawn through _dash_fill_rebuild -- stairs
         # and twoway's split at each gap (area_cmissing_truth.json R01,
         # R02, R03); connect(none) draws the band as direct (R04).
         _style, _cmiss = _dash_join_spec(options)
         # D80 batch 6: under the default cmissing(y) the stairs step each
         # bound through its own rows (rarea_gap_truth.json G12, G19,
-        # S01-S14; _dash_rarea_stairs), so only cmissing(n) expands both
-        # bounds over the rows that have both.
+        # S01-S14; _dash_rarea_stairs_columns), so only cmissing(n)
+        # expands both bounds over the rows that have both.
         _stairs = _cmiss != "n" and _style in ("stairstep", "stepstair")
         _expand = _cmiss == "n"
         # An unsorted layer's outline is drawn over each bound's own
@@ -27050,7 +27055,7 @@ class GlyphMapper:
         # that twoway's inside alignment clips away (outline_path_truth.json
         # R00-R06) and center and outside draw: an inside layer's outlines
         # read their own columns, sorted or not, which leave it out
-        # (_dash_rarea_stairs' clip), as after any move.
+        # (_dash_rarea_stairs_columns' clip), as after any move.
         _clip = False
         if _stairs:
             _sty = _style
@@ -27089,10 +27094,8 @@ class GlyphMapper:
             if _dash_is_horizontal_opts(options):
                 _style = {"stairstep": "stepstair",
                           "stepstair": "stairstep"}[_style]
-            _st, _owner = _dash_rarea_stairs(_cols[xvar], _cols[y1var],
-                                             _cols[y2var], _style,
-                                             clip=_clip)
             _jo = np.asarray(_ord, dtype=np.int64)
+            _oc = list(_DASH_RAREA_OUTLINE_COLS) if _own_ol else None
             _rid0 = (list(source.data[_ROW_ID_COLUMN])
                      if _ROW_ID_COLUMN in source.data else None)
             if _rid0 is not None:
@@ -27104,18 +27107,16 @@ class GlyphMapper:
                     "kind": "rarea_stairs", "x": str(xvar),
                     "y1": str(y1var), "y2": str(y2var),
                     "style": str(_style),
-                    "oc": list(_DASH_RAREA_OUTLINE_COLS) if _own_ol
-                    else None,
+                    "oc": _oc,
                     "clip": bool(_clip),
                     "rows": [[int(_rid0[int(_jo[i])]), _fv(_cols[xvar][i]),
                               _fv(_cols[y1var][i]), _fv(_cols[y2var][i])]
                              for i in range(len(_jo))]}
-            _cols = {xvar: _st["x"], y1var: _st["y1"], y2var: _st["y2"]}
-            if _own_ol:
-                _cols.update({c: _st[c] for c in _DASH_RAREA_OUTLINE_COLS})
-            _owned = _owner >= 0
-            _ord = np.where(_owned, _jo[np.where(_owned, _owner, 0)]
-                            if len(_jo) else 0, -1)
+            # The stairs over every row and, per vertex, the source row
+            # whose own vertex it is (-1 for none): the page's merge, as
+            # dash_rarea_stairs_kept draws the rows a move keeps.
+            _cols, _ord = _dash_rarea_stairs_columns(
+                _cols, _jo, xvar, y1var, y2var, _style, clip=_clip, oc=_oc)
         elif not _expand:
             _cols, _ord = _dash_rarea_one_bound(_cols, _ord, xvar, y1var,
                                                 y2var)
@@ -27144,7 +27145,8 @@ class GlyphMapper:
         # ride along in the same order: each point is an observation.
         if _stairs:
             # A vertex no row owns (a corner, a filled bound) carries no
-            # row's values, as _dash_fill_rebuild writes them.
+            # row's values, null where the page writes null
+            # (dash_rarea_stairs_columns).
             _own_v = np.asarray(_ord) >= 0
             _sel = np.where(_own_v, _ord, 0).astype(np.int64)
             _cd = self._carry_cols(source, dict(_cols), _sel)
@@ -27170,13 +27172,13 @@ class GlyphMapper:
         if _expand:
             _ok = (np.isfinite(_cols[xvar]) & np.isfinite(_cols[y1var])
                    & np.isfinite(_cols[y2var]))
-            _xi, _yi, _col = _dash_fill_vertices(_cols[xvar], _ok, _style,
-                                                 _cmiss)
-            _gap_rid = source.data.get(_ROW_ID_COLUMN)
+            # The rows in join order, before the fill's vertices replace
+            # them: the outlines below are drawn from them too.
+            _jd = source.data
+            _gap_rid = _jd.get(_ROW_ID_COLUMN)
             # A gap's zero-height pair sits on the lower bound.
-            source.data = _dash_fill_rebuild(source.data, xvar,
-                                             (y1var, y2var), y1var, _xi,
-                                             _yi, _col)
+            source.data = _dash_fill_rebuild(_jd, xvar, (y1var, y2var),
+                                             y1var, _style, _cmiss, _ok)[0]
             # The saved page redraws its stairs and gaps from the kept rows
             # after a move (WP-31 H1).
             if _gap_rid is not None:
@@ -27249,25 +27251,29 @@ class GlyphMapper:
             if str(options.get(_src, "") or "").strip():
                 _lo[_dst] = options[_src]
         _outlines = []
-        _fd = source.data
+        _ob = None
+        if _expand and _cmiss == "n":
+            # cmissing(n) (WP-37 DG-5): twoway strokes each polygon on its
+            # own (area_cmissing_truth.json R02, R03), so each bound is a
+            # source of its own over the fill's vertices, stair corners
+            # included, missing at each gap's zero-height pair -- the
+            # outline breaks where the fill does and a lone row is one
+            # vertex, drawn as nothing: both bounds from the page's fill
+            # rebuild over the same rows under brk (NaN at those pairs),
+            # as the saved page rebuilds each after a move from its
+            # _dash_join record (_FILTER_JS's dash_fill_rebuild_kept).
+            _ob = _dash_fill_rebuild(
+                {_k: _jd[_k] for _k in (xvar, y1var, y2var)}, xvar,
+                (y1var, y2var), y1var, _style, _cmiss, _ok, brk=True)[0]
+            _fd = source.data
         for _bi, _yb in enumerate((y1var, y2var)):
             _osrc = source
             _lx, _ly = xvar, _yb
             if _own_ol:
                 _lx, _ly = _DASH_RAREA_OUTLINE_COLS[2 * _bi:2 * _bi + 2]
-            if _expand and _cmiss == "n":
-                # cmissing(n) (WP-37 DG-5): twoway strokes each polygon
-                # on its own (area_cmissing_truth.json R02, R03), so each
-                # bound is a source of its own over the fill's vertices,
-                # stair corners included, missing at each gap's
-                # zero-height pair -- the outline breaks where the fill
-                # does and a lone row is one vertex, drawn as nothing.
-                # The saved page rebuilds it after a move from its
-                # _dash_join record (brk: _FILTER_JS's
-                # dash_fill_rebuild_kept writes NaN at those pairs).
-                _od = {xvar: _dash_float_values(_fd[xvar]),
-                       _yb: np.where(_col, np.nan,
-                                     _dash_float_values(_fd[_yb]))}
+            if _ob is not None:
+                # The fill's x and row ids, the bound under brk.
+                _od = {xvar: _dash_float_values(_fd[xvar]), _yb: _ob[_yb]}
                 if _ROW_ID_COLUMN in _fd:
                     _od[_ROW_ID_COLUMN] = list(_fd[_ROW_ID_COLUMN])
                 _osrc = ColumnDataSource(_od)
@@ -37734,8 +37740,8 @@ function dash_own_col(o, col) {
 }
 
 // connect() and cmissing() after a move (WP-30 P1.8a): the kept rows of a
-// line, in join order, rebuilt into the vertices twoway draws -- the twin
-// of dash_render.py's _dash_join_vertices.  spec is {x, y, style, cmiss}
+// line, in join order, rebuilt into the vertices twoway draws -- as the
+// build's _dash_join_glyph draws every row.  spec is {x, y, style, cmiss}
 // as _dash_join_glyph recorded it; a JSON null in x or y is NaN (a JSON
 // snapshot holds a missing value as null, and null * k + b is a finite
 // 0), so a cmissing(n) break stays a break.  Every column is rebuilt:
@@ -37790,18 +37796,41 @@ function dash_join_rebuild(nd, spec, rowId) {
         xs[i] = (X[i] === null || X[i] === undefined) ? NaN : Number(X[i]);
         ys[i] = (Y[i] === null || Y[i] === undefined) ? NaN : Number(Y[i]);
     }
-    const v = dash_join_vertices(xs, ys, spec.style, spec.cmiss);
-    return dash_join_columns(nd, xc, yc, xs, ys, v.xi, v.yi, rowId);
+    return dash_join_columns(nd, xc, yc,
+                             dash_join_line(xs, ys, spec.style, spec.cmiss, rowId));
 }
-// connect() and cmissing()'s vertices (WP-30 P1.8a; dash_join_rebuild's
-// vertex loop, and _dash_join_glyph's on the first draw, through
-// dash_join_rebuild): for points xs, ys (numbers, NaN missing) in join
-// order, the row each vertex takes its x from and the row it takes its y
-// from, -1 in both for a break.  A row not finite in x or y is left out
-// under cmissing "y" (bridged) and kept as itself under "n" (its own NaN
-// breaks the line); between finite neighbours a, b ascending inserts a
-// break where x drops, stairstep the corner (b, a) and stepstair (a, b);
-// a style outside the five names is direct, and none joins as direct.
+// connect() and cmissing()'s line over its points (WP-30 P1.8a;
+// dash_join_rebuild's after a move, and the build's first draw of every
+// row through _dash_join_glyph, which carries every other column by own):
+// for points xs, ys (numbers, NaN missing) in join order, the vertices
+// twoway draws (dash_join_vertices) as x and y -- x from each vertex's x
+// row, y from its y row, NaN at a break -- and own, the row every other
+// column takes its value from at each vertex: the row of an observation
+// that owns it (its x row and y row are one row; on a source with no row
+// identity, rowId null, its y row), or -1 for a stair's corner or a break,
+// where those columns hold null, so a synthetic vertex never enters a keep
+// set, a brush or a KPI.  twoway measured: test/fixtures/connect_truth.json.
+function dash_join_line(xs, ys, style, cmiss, rowId) {
+    const v = dash_join_vertices(xs, ys, style, cmiss);
+    const xi = v.xi, yi = v.yi, n = xi.length;
+    const x = new Array(n), y = new Array(n), own = new Array(n);
+    for (let k = 0; k < n; k++) {
+        const a = xi[k], b = yi[k];
+        x[k] = a >= 0 ? xs[a] : NaN;
+        y[k] = b >= 0 ? ys[b] : NaN;
+        own[k] = (rowId === null ? b >= 0 : (a >= 0 && a === b)) ? b : -1;
+    }
+    return {x: x, y: y, own: own};
+}
+// connect() and cmissing()'s vertices (WP-30 P1.8a; dash_join_line's
+// vertex walk, after a move and on the build's first draw): for points
+// xs, ys (numbers, NaN missing) in join order, the row each vertex takes
+// its x from and the row it takes its y from, -1 in both for a break.  A
+// row not finite in x or y is left out under cmissing "y" (bridged) and
+// kept as itself under "n" (its own NaN breaks the line); between finite
+// neighbours a, b ascending inserts a break where x drops, stairstep the
+// corner (b, a) and stepstair (a, b); a style outside the five names is
+// direct, and none joins as direct.
 // twoway's connectstyles, measured: test/fixtures/connect_truth.json.
 function dash_join_vertices(xs, ys, style, cmiss) {
     const st = ["direct", "ascending", "stairstep", "stepstair", "none"]
@@ -37830,32 +37859,28 @@ function dash_join_vertices(xs, ys, style, cmiss) {
     return {xi: xi, yi: yi};
 }
 // A joined line's columns over its vertices (dash_join_rebuild's column
-// loop; _dash_join_glyph's on the first draw, through dash_join_rebuild):
-// the x column (xc) from each vertex's x row of xs, the y column (yc) from
-// its y row of ys, NaN at a break; every other column of nd from the
-// vertex's row where an observation owns it -- its x row and y row are
-// one row; on a source with no row identity (rowId null), its y row -- and
-// null elsewhere, so a synthetic vertex never enters a keep set, a brush
-// or a KPI.
-function dash_join_columns(nd, xc, yc, xs, ys, xi, yi, rowId) {
+// loop): ln is dash_join_line's line; the x column (xc) is ln.x, the y
+// column (yc) ln.y, and every other column of nd takes the value of the
+// row ln.own names at each vertex, null where it names none.
+function dash_join_columns(nd, xc, yc, ln) {
     const out = {};
+    const own = ln.own, n = own.length;
     for (const col of Object.keys(nd)) {
         dash_own_col(out, col);
-        const v = nd[col];
         const o = out[col];
-        for (let k = 0; k < xi.length; k++) {
-            const a = xi[k], b = yi[k];
-            if (col === xc) o.push(a >= 0 ? xs[a] : NaN);
-            else if (col === yc) o.push(b >= 0 ? ys[b] : NaN);
-            else if (rowId === null) o.push(b >= 0 ? v[b] : null);
-            else o.push((a >= 0 && a === b) ? v[b] : null);
+        if (col === xc || col === yc) {
+            const s = col === xc ? ln.x : ln.y;
+            for (let k = 0; k < n; k++) o.push(s[k]);
+        } else {
+            const v = nd[col];
+            for (let k = 0; k < n; k++) { const r = own[k]; o.push(r >= 0 ? v[r] : null); }
         }
     }
     return out;
 }
 
-// An area's or rarea's fill after a move (WP-31 H1, DECISIONS A23): the
-// twin of _dash_fill_vertices and _dash_fill_rebuild over the kept rows.
+// An area's or rarea's fill after a move (WP-31 H1, DECISIONS A23):
+// dash_fill_rebuild over the kept rows, as the build draws every row.
 // od is the copy as built (each drawn row's own vertex carries its row
 // id; a corner or a zero-height vertex carries none); spec is
 // _dash_fill_join's record: every row's id in join order (spec.order) and
@@ -37914,35 +37939,71 @@ function dash_fill_rebuild_kept(od, spec, rowId, keep) {
             rows.push(-1); ok.push(false); xs.push(missx.get(id));
         }
     }
+    return dash_fill_rebuild(od, cols, spec, rows, xs, ok).data;
+}
+// A filled layer (area, rarea, an outline of rarea) over its rows in join
+// order (WP-31 C6; dash_fill_rebuild_kept's after a move, and the build's
+// first draw of every row through _dash_fill_rebuild, map_area and
+// map_rarea): xs the rows' x, ok whether each is present in x and every
+// spec.ycols, rows[r] where row r's values are in od's columns (-1 for a
+// row od does not hold).  The rows are joined by spec.style (stairstep,
+// stepstair, else direct) and spec.cmiss (dash_fill_vertices; an x is
+// present when it is a finite number) and cols are written over the
+// vertices (dash_fill_columns): each vertex no row owns -- a corner, a
+// zero-height one -- takes null in a column other than x and spec.ycols.
+// Returns {data: the columns, own: per vertex the row whose own vertex it
+// is, or -1 (dash_fill_owners), by which the build carries the columns it
+// does not hand over}.  twoway measured: test/fixtures/area_cmissing_truth.json.
+function dash_fill_rebuild(od, cols, spec, rows, xs, ok) {
     const xfin = xs.map(v => isFinite(v));
     const st = (spec.style === "stairstep" || spec.style === "stepstair") ? spec.style : "direct";
     const vt = dash_fill_vertices(xfin, ok, st, spec.cmiss === "n" ? "n" : "y");
     // rarea's outline under cmissing(n) (WP-37 DG-5, spec.brk): the
     // zero-height pairs are breaks, NaN in spec.ycols, not the pin.
-    return dash_fill_columns(od, cols, spec.x, xs, rows, vt, spec.ycols || [],
-                             spec.pin, spec.brk === true);
+    return {data: dash_fill_columns(od, cols, spec.x, xs, rows, vt,
+                                    spec.ycols || [], spec.pin, spec.brk === true),
+            own: dash_fill_owners(vt)};
+}
+// A filled layer's owners (WP-31 C6; dash_fill_columns' after a move, and
+// dash_fill_rebuild's for the build's _dash_fill_rebuild, which carries
+// the columns it keeps by them): per vertex of vt, dash_fill_vertices'
+// {xi, yi, col}, the joined row whose own vertex it is -- an observation
+// owns a vertex whose x row and y row are one row and that is not
+// zero-height -- or -1 for a stair's corner or a zero-height vertex.
+// twoway measured: test/fixtures/area_cmissing_truth.json.
+function dash_fill_owners(vt) {
+    const xi = vt.xi, yi = vt.yi, zc = vt.col, n = xi.length, own = new Array(n);
+    for (let k = 0; k < n; k++) own[k] = (xi[k] === yi[k] && !zc[k]) ? yi[k] : -1;
+    return own;
 }
 // A filled layer's columns over its vertices (WP-31 C6; the column loop of
-// dash_fill_rebuild_kept, and _dash_fill_rebuild's on the first draw):
+// dash_fill_rebuild, after a move and on the build's first draw):
 // vt is dash_fill_vertices' {xi, yi, col} over the joined rows, rows[r]
 // the row r's values are at in od's columns (-1 for a row od does not
 // hold), xs the joined rows' x.  The x column (xc) takes each vertex's x
 // row's x; each column of yc its y row's value or, at a zero-height
 // vertex (col), the pin column's (NaN under brk); every other column of
-// cols its row's value where an observation owns the vertex (x row = y
-// row, not zero-height), null elsewhere.  twoway measured:
+// cols its row's value where an observation owns the vertex
+// (dash_fill_owners), null elsewhere.  twoway measured:
 // test/fixtures/area_cmissing_truth.json.
 function dash_fill_columns(od, cols, xc, xs, rows, vt, yc, pin, brk) {
     const out = {};
+    // Each column's kind is read once, not at each vertex (ARCH-4 5a: the
+    // build runs this over every row).
+    const xi = vt.xi, yi = vt.yi, zc = vt.col, n = xi.length, pv = od[pin];
+    let own = null;
     for (const c of cols) {
         dash_own_col(out, c);
         const o = out[c], src = od[c];
-        const isy = yc.indexOf(c) >= 0;
-        for (let k = 0; k < vt.xi.length; k++) {
-            const xr = vt.xi[k], yr = vt.yi[k], z = vt.col[k];
-            if (c === xc) o.push(xs[xr]);
-            else if (isy) o.push(z ? (brk ? NaN : od[pin][rows[yr]]) : src[rows[yr]]);
-            else o.push((xr === yr && !z) ? src[rows[yr]] : null);
+        if (c === xc) {
+            for (let k = 0; k < n; k++) o.push(xs[xi[k]]);
+        } else if (yc.indexOf(c) >= 0) {
+            for (let k = 0; k < n; k++) {
+                o.push(zc[k] ? (brk ? NaN : pv[rows[yi[k]]]) : src[rows[yi[k]]]);
+            }
+        } else {
+            if (own === null) own = dash_fill_owners(vt);
+            for (let k = 0; k < n; k++) { const r = own[k]; o.push(r >= 0 ? src[rows[r]] : null); }
         }
     }
     return out;
@@ -38019,14 +38080,15 @@ function dash_rarea_bound_kept(nd, spec, rowId) {
     return out;
 }
 
-// rarea's stairs under cmissing(y) after a move (D80 batch 6), the twin of
-// _dash_rarea_stairs over the kept rows: spec.rows holds every row in join
-// order as [id, x, y1, y2] (null for missing); the kept ones are merged
-// again into one VArea's vertices, each bound stepped through its own rows
-// (dash_fill_vertices), y2 over the span of rows with x and y1.  od is the
-// copy as built; each column of it is rebuilt: x, spec.y1, spec.y2 and
-// spec.oc (each bound's outline over its own chain) from the merge, every
-// other column from the row whose own vertex it is (by row id), else null.
+// rarea's stairs under cmissing(y) after a move (D80 batch 6),
+// dash_rarea_stairs_columns over the kept rows: spec.rows holds every row
+// in join order as [id, x, y1, y2] (null for missing); the kept ones are
+// merged again into one VArea's vertices, each bound stepped through its
+// own rows (dash_fill_vertices), y2 over the span of rows with x and y1.
+// od is the copy as built; each column of it is rebuilt: x, spec.y1,
+// spec.y2 and spec.oc (each bound's outline over its own chain) from the
+// merge, every other column from the row whose own vertex it is (found in
+// od by its row id), else null.
 // spec.clip (D80 batch 12): the outline is aligned inside, so a stepstair
 // corner before y1's first row strokes nothing (dash_rarea_stairs' clip).
 // Hoisted.
@@ -38102,11 +38164,26 @@ function dash_rarea_stairs_kept(od, spec, rowId, keep) {
     for (let i = 0; i < vid.length; i++) {
         if (vid[i] !== null && vid[i] !== undefined && !at.has(vid[i])) at.set(vid[i], i);
     }
-    const ids = [], xs = [], a = [], b = [];
+    const ids = [], rows = [], xs = [], a = [], b = [];
     for (const r of (spec.rows || [])) {
         if (!keep.has(r[0])) continue;
-        ids.push(r[0]); xs.push(num(r[1])); a.push(num(r[2])); b.push(num(r[3]));
+        ids.push(r[0]); rows.push(at.has(r[0]) ? at.get(r[0]) : -1);
+        xs.push(num(r[1])); a.push(num(r[2])); b.push(num(r[3]));
     }
+    return dash_rarea_stairs_columns(od, spec, rowId, ids, rows, xs, a, b);
+}
+// rarea's stairs under cmissing(y) over its rows in join order (D80 batch
+// 6; dash_rarea_stairs_kept's after a move, and the build's first draw of
+// every row through _dash_rarea_stairs_columns, map_rarea): ids[r] row r's
+// identity, rows[r] where its values are in od's columns (-1 for a row od
+// does not hold), xs, a, b its x, y1 and y2 (NaN for missing).  The rows
+// are merged into one VArea's vertices by spec.style and spec.clip
+// (dash_rarea_stairs) and each column of od is written over them: x,
+// spec.y1, spec.y2 and spec.oc from the merge, the row identity column
+// (rowId) the identity of the row whose own vertex it is, every other
+// column that row's value, null at a vertex no row owns.  twoway measured:
+// test/fixtures/rarea_gap_truth.json G12, G19, S01-S14.
+function dash_rarea_stairs_columns(od, spec, rowId, ids, rows, xs, a, b) {
     const st = spec.style === "stepstair" ? "stepstair" : "stairstep";
     const res = dash_rarea_stairs(xs, a, b, st, !!spec.clip);
     const oc = spec.oc || [];
@@ -38122,7 +38199,7 @@ function dash_rarea_stairs_kept(od, spec, rowId, keep) {
             else if (c === spec.y2) o.push(res.y2[v]);
             else if (k >= 0) o.push(res.o[k][v]);
             else if (c === rowId) o.push(w >= 0 ? ids[w] : null);
-            else o.push(w >= 0 && at.has(ids[w]) ? src[at.get(ids[w])] : null);
+            else o.push(w >= 0 && rows[w] >= 0 ? src[rows[w]] : null);
         }
     }
     return out;
@@ -79454,25 +79531,45 @@ def _dash_join_spec(options):
     return style, cmiss
 
 
-def _dash_join_vertices(xs, ys, style, cmiss):
-    """The vertices twoway draws for points *xs*, *ys* in join order.
+def _dash_vertex_rows(pos):
+    """The row each vertex of a rebuilt layer takes its values from, as the
+    page's rebuild writes it in a column of the rows' positions (numbers,
+    null at a vertex no row owns): an int64 array, -1 at each null."""
+    p = np.asarray(pos, dtype=float)
+    return np.where(np.isnan(p), -1, p).astype(np.int64)
 
-    Returns ``(xi, yi)``, two int64 arrays naming, per output vertex, the
-    input row its x and its y come from; -1 in both is a break (NaN).  A
-    row non-finite in x or y is left out under cmissing "y" (bridged) and
-    kept under "n", as itself (j, j): its own NaN breaks the line, and it
-    keeps its row id, so a saved move keeps the break.  ascending inserts a break between finite
-    neighbours j, j+1 where x[j+1] < x[j]; stairstep inserts (j+1, j) and
-    stepstair (j, j+1) between finite neighbours (after the ascending
-    check).  *style* outside the five names is direct; *cmiss* other than
-    "n" is "y"; none gives the rows as direct does (its line is hidden by
-    _dash_join_glyph).  O(n); at most 3n - 2 vertices.  The page's
-    ``dash_join_vertices``.
-    """
-    r = _dash_js("dash_join_vertices", np.asarray(xs, dtype=float),
-                 np.asarray(ys, dtype=float), style, cmiss, arrays="numpy")
-    return (np.asarray(r["xi"], dtype=np.int64),
-            np.asarray(r["yi"], dtype=np.int64))
+
+def _dash_vertex_columns(data, skip, rows, rowid):
+    """The columns of *data* but those in *skip* over a rebuilt layer's
+    vertices (connect() lines, area and rarea fills; ARCH-4 5a): at each
+    vertex the value of the row *rows* names (:func:`_dash_vertex_rows`;
+    -1 where the page's rebuild writes null, no row owning the vertex), a
+    row past a column's end holding none, as the page reads it.  Each
+    column keeps its type: a list, None where it takes no row's value --
+    or, on a source with no row id (*rowid* false), a float column a float
+    array, NaN there, a float array's null.  Returns {name: column} in
+    *data*'s order; *data* is not changed."""
+    rows = np.asarray(rows, dtype=np.int64)
+    out = {}
+    for c, vals in data.items():
+        if c in skip:
+            continue
+        n0 = len(vals)
+        own = (rows >= 0) & (rows < n0)
+        at = np.where(own, rows, 0)
+        if not rowid and np.asarray(vals).dtype.kind == "f":
+            fv = np.asarray(vals, dtype=float)
+            out[c] = (np.where(own, fv[at], np.nan) if n0
+                      else np.full(len(rows), np.nan))
+            continue
+        arr = np.asarray(vals, dtype=object)
+        if n0 == 0 or arr.ndim != 1:
+            out[c] = [arr[i] if o else None for i, o in zip(at, own)]
+            continue
+        pick = arr[at]
+        pick[~own] = None
+        out[c] = pick.tolist()
+    return out
 
 
 def _dash_join_glyph(mapper, fig, options, line_kwargs, role="line",
@@ -79482,15 +79579,18 @@ def _dash_join_glyph(mapper, fig, options, line_kwargs, role="line",
     *line_kwargs* are what ``fig.line`` took before (x, y and source among
     them).  With direct and cmissing(y) over finite points the call is
     exactly ``fig.line(**line_kwargs)``; otherwise the source's data are
-    replaced in place by _dash_join_vertices' vertices (the source object
-    is kept, so the served redraw pairs it as before): the x column takes
-    each vertex's x row, every other column its y row; on a source that
-    carries the row id a vertex no observation owns holds null there and
-    in every carried column, and the source records ``_dash_join`` for the
-    saved page's rebuild.  ``mapper._apply_line_opts(r, options, role)``
-    is applied (when *role* is not False); a none line is then hidden --
-    alpha 0 in every state -- and left out of the hover tool.  *hover* is
-    ``(yvar, xvar)`` to add the layer's hover tool on this renderer.
+    replaced in place by the page's ``dash_join_line`` over its rows (the
+    source object is kept, so the served redraw pairs it as before): the
+    vertices twoway draws (``dash_join_vertices``), the x column from each
+    vertex's x row and the y column from its y row, every other column
+    from the row that owns the vertex -- on a source that carries the row
+    id a vertex no observation owns holds null there and in every carried
+    column (:func:`_dash_vertex_columns`) -- and the source records
+    ``_dash_join`` for the saved page's rebuild (``dash_join_rebuild``).
+    ``mapper._apply_line_opts(r, options, role)`` is applied (when *role*
+    is not False); a none line is then hidden -- alpha 0 in every state --
+    and left out of the hover tool.  *hover* is ``(yvar, xvar)`` to add the
+    layer's hover tool on this renderer.
     """
     style, cmiss = _dash_join_spec(options)
     src = line_kwargs.get("source")
@@ -79515,36 +79615,18 @@ def _dash_join_glyph(mapper, fig, options, line_kwargs, role="line",
         if _fin is not None and bool(_fin.any()) and not (
                 style in ("direct", "none") and cmiss == "y"
                 and bool(_fin.all())):
-            xi, yi = _dash_join_vertices(xs, ys, style, cmiss)
             rowid = _ROW_ID_COLUMN in data
-            # The columns over the page's vertices: the twin of the page's
-            # dash_join_columns, held to it by test_connect_options.py
-            # (TestTheJoinGlyph::test_the_columns_are_the_page_s_rebuild).
-            # Through the engine a column holding nulls comes back one
-            # value at a time, over the build's time budget (ARCH-4 5a).
-            new = {}
-            for col, vals in data.items():
-                n0 = len(vals)
-                if col == xcol:
-                    new[col] = np.where(xi >= 0, xs[np.clip(xi, 0, None)],
-                                        np.nan) if n0 else xs
-                    continue
-                if col == ycol:
-                    new[col] = np.where(yi >= 0, ys[np.clip(yi, 0, None)],
-                                        np.nan) if n0 else ys
-                    continue
-                own = (xi == yi) & (xi >= 0) if rowid else (yi >= 0)
-                arr = np.asarray(vals, dtype=object) if n0 else \
-                    np.asarray([], dtype=object)
-                if n0 != len(xs):
-                    continue
-                if (not rowid) and np.asarray(vals).dtype.kind == "f":
-                    fv = np.asarray(vals, dtype=float)
-                    new[col] = np.where(own, fv[np.clip(yi, 0, None)], np.nan)
-                    continue
-                pick = arr[np.clip(yi, 0, None)] if len(arr) else arr
-                new[col] = [v if o else None for v, o in zip(pick, own)]
-            src.data = new
+            # The page's line over every row (ARCH-4 5a; its
+            # dash_join_rebuild after a move): x and y over the vertices,
+            # and the row every other column is carried by at each one.
+            ln = _dash_js("dash_join_line", xs, ys, style, cmiss,
+                          _ROW_ID_COLUMN if rowid else None, arrays="numpy")
+            other = _dash_vertex_columns(
+                data, (xcol, ycol), _dash_vertex_rows(ln["own"]), rowid)
+            src.data = {c: (np.asarray(ln["x"], dtype=float) if c == xcol
+                            else np.asarray(ln["y"], dtype=float)
+                            if c == ycol else other[c])
+                        for c in data}
             if rowid:
                 src._dash_join = {"x": xcol, "y": ycol, "style": style,
                                   "cmiss": cmiss}
@@ -79561,61 +79643,37 @@ def _dash_join_glyph(mapper, fig, options, line_kwargs, role="line",
     return r
 
 
-def _dash_fill_vertices(xs, ok, style="direct", cmiss="y"):
-    """The vertices of a filled layer (area, rarea, a ci band) for rows
-    *xs* in join order, *ok* marking the rows present in x and every y:
-    the page's ``dash_fill_vertices`` (WP-31 C6, section 14 D-14a; twoway
-    measured in test/fixtures/area_cmissing_truth.json).  Returns ``(xi,
-    yi, col)``: per vertex the row its x and its y(s) come from, and
-    whether it is a zero-height vertex no observation owns."""
-    # the page reads whether each row's x is finite, not the x itself (an
-    # x of 0 read as none, and a stair's corner there was left out)
-    r = _dash_js("dash_fill_vertices",
-                 [bool(v) for v in np.isfinite(np.asarray(xs, dtype=float))],
-                 [bool(v) for v in ok], style, cmiss)
-    return (np.asarray(r["xi"], dtype=np.int64),
-            np.asarray(r["yi"], dtype=np.int64),
-            np.asarray(r["col"], dtype=bool))
-
-
-def _dash_fill_rebuild(data, xcol, ycols, pin, xi, yi, col):
-    """A filled layer's columns rebuilt over :func:`_dash_fill_vertices`'
-    vertices (WP-31 C6).
+def _dash_fill_rebuild(data, xcol, ycols, pin, style, cmiss, ok, brk=False):
+    """A filled layer's columns rebuilt over the vertices twoway draws
+    (WP-31 C6): the page's ``dash_fill_rebuild`` over the rows *data*
+    holds in join order, *ok* marking those present in x and every column
+    of *ycols*, joined by the connect() *style* and cmissing() *cmiss*
+    (twoway measured in test/fixtures/area_cmissing_truth.json).
 
     *xcol* is taken from each vertex's x row and every column of *ycols*
-    from its y row, except at a zero-height vertex (*col*), where each
-    takes the *pin* column's value of that row, so the vertex has no
-    height.  Any other column -- the row id, a hover() variable -- holds
-    its row's value where an observation owns the vertex (x row = y row,
-    not zero-height) and null elsewhere (NaN for a float column on a
-    source with no row id), as :func:`_dash_join_glyph` writes a line's
-    synthetic vertices.  A column of another length is left out.  Returns
-    the new data dict; *data* is not changed.
+    from its y row, except at a zero-height vertex, where each takes the
+    *pin* column's value of that row, so the vertex has no height -- or,
+    with *brk* (a rarea outline under cmissing(n), WP-37 DG-5), NaN, a
+    break.  Any other column -- the row id, a hover() variable -- holds
+    its row's value where an observation owns the vertex and null
+    elsewhere (:func:`_dash_vertex_columns`).  Returns ``(data, rows)``:
+    the new data dict and, per vertex, the row of *data* whose own vertex
+    it is, -1 for a corner or a zero-height vertex; *data* is not changed.
     """
-    xi = np.asarray(xi, dtype=np.int64)
-    yi = np.asarray(yi, dtype=np.int64)
-    col = np.asarray(col, dtype=bool)
     xs = _dash_float_values(data[xcol])
-    n0 = len(xs)
-    rowid = _ROW_ID_COLUMN in data
-    own = (xi == yi) & ~col
-    pinv = _dash_float_values(data[pin])[yi]
-    new = {}
-    for c, vals in data.items():
-        if len(vals) != n0:
-            continue
-        if c == xcol:
-            new[c] = xs[xi]
-            continue
-        if c in ycols:
-            new[c] = np.where(col, pinv, _dash_float_values(vals)[yi])
-            continue
-        if (not rowid) and np.asarray(vals).dtype.kind == "f":
-            new[c] = np.where(own, np.asarray(vals, dtype=float)[yi], np.nan)
-            continue
-        arr = np.asarray(vals, dtype=object)
-        new[c] = [v if o else None for v, o in zip(arr[yi], own)]
-    return new
+    od = {c: _dash_float_values(data[c])
+          for c in dict.fromkeys([xcol, pin, *ycols])}
+    r = _dash_js("dash_fill_rebuild", od, list(dict.fromkeys([xcol, *ycols])),
+                 {"x": xcol, "ycols": list(ycols), "pin": pin,
+                  "style": style, "cmiss": cmiss, "brk": bool(brk)},
+                 np.arange(len(xs), dtype=float), xs,
+                 np.asarray(ok, dtype=bool), arrays="numpy")
+    rows = _dash_vertex_rows(r["own"])
+    other = _dash_vertex_columns(data, (xcol, *ycols), rows,
+                                 _ROW_ID_COLUMN in data)
+    return ({c: (np.asarray(r["data"][c], dtype=float)
+                 if c == xcol or c in ycols else other[c]) for c in data},
+            rows)
 
 
 def _dash_area_ring(xs, y1s, y2s, breaks=None, drop=True):
@@ -79696,8 +79754,8 @@ def _dash_fill_join(xcol, ycols, pin, style, cmiss, xs, ok, ids,
                     repin=False):
     """A filled copy's ``_dash_join`` record for the saved page's rebuild
     after a move (WP-31 H1, DECISIONS A23): what _FILTER_JS's
-    ``dash_fill_rebuild_kept`` needs to redraw :func:`_dash_fill_vertices`
-    and :func:`_dash_fill_rebuild` over the kept rows -- the columns (x
+    ``dash_fill_rebuild_kept`` needs to redraw :func:`_dash_fill_rebuild`
+    over the kept rows -- the columns (x
     *xcol*; *ycols*, which take the *pin* column's value at a zero-height
     vertex), the connect() *style* and cmissing() *cmiss*, every row's id
     in join order (*ids*, parallel to *xs* and *ok*) and, for each row not
@@ -79922,25 +79980,37 @@ def _dash_rarea_one_bound(cols, order, xvar, y1var, y2var):
             kept.astype(np.asarray(order).dtype))
 
 
-def _dash_rarea_stairs(x, y1, y2, style, clip=False):
+def _dash_rarea_stairs_columns(cols, order, xvar, y1var, y2var, style,
+                               clip=False, oc=None):
     """rarea's polygon under connect(stairstep) or connect(stepstair) and
     the default cmissing(y), as one VArea's vertices: the page's
-    ``dash_rarea_stairs`` (D80 batch 6; test/fixtures/rarea_gap_truth.json
-    G12, G19, S01-S14: each bound stepped through its own rows, the second
-    over the span of the first's rows, a group missing one bound's vertex
-    taking the point that bound's chain passes there).  *x*, *y1*, *y2*
-    are the rows in join order; *clip* (D80 batch 12) leaves out a
-    stepstair corner before y1's first row.  Returns ``(cols, owner)``:
-    ``cols`` maps "x", "y1", "y2" and the four _DASH_RAREA_OUTLINE_COLS to
-    float arrays; ``owner`` is, per vertex, the row whose own vertex it
-    is, or -1."""
-    r = _dash_js("dash_rarea_stairs", np.asarray(x, dtype=float),
-                 np.asarray(y1, dtype=float), np.asarray(y2, dtype=float),
-                 style, bool(clip), arrays="numpy")
-    cols = {k: np.asarray(r[k], dtype=float) for k in ("x", "y1", "y2")}
-    for k, v in zip(_DASH_RAREA_OUTLINE_COLS, r["o"]):
-        cols[k] = np.asarray(v, dtype=float)
-    return cols, np.asarray(r["owner"], dtype=np.int64)
+    ``dash_rarea_stairs_columns`` over every row, as its
+    ``dash_rarea_stairs_kept`` merges the rows a move keeps (D80 batch 6;
+    test/fixtures/rarea_gap_truth.json G12, G19, S01-S14: each bound
+    stepped through its own rows, the second over the span of the first's
+    rows, a group missing one bound's vertex taking the point that bound's
+    chain passes there).  *cols* hold *xvar*, *y1var* and *y2var* over the
+    rows in join order and *order* each row's position in the source;
+    *clip* (D80 batch 12) leaves out a stepstair corner before y1's first
+    row; *oc* names the outline columns to write (_DASH_RAREA_OUTLINE_COLS,
+    each bound's outline over its own points) or is None.  Returns
+    ``(cols, rows)``: *xvar*, *y1var*, *y2var* and *oc* over the vertices
+    as float arrays, and per vertex the source position of the row whose
+    own vertex it is, or -1."""
+    x = np.asarray(cols[xvar], dtype=float)
+    od = {xvar: x, y1var: np.asarray(cols[y1var], dtype=float),
+          y2var: np.asarray(cols[y2var], dtype=float)}
+    for c in (oc or ()):
+        od[c] = np.full(len(x), np.nan)
+    pos = np.asarray(order, dtype=float)
+    od[_DASH_SI_POS] = pos
+    out = _dash_js("dash_rarea_stairs_columns", od,
+                   {"x": xvar, "y1": y1var, "y2": y2var, "style": style,
+                    "oc": list(oc) if oc else None, "clip": bool(clip)},
+                   _DASH_SI_POS, pos, np.arange(len(x), dtype=float), x,
+                   od[y1var], od[y2var], arrays="numpy")
+    rows = _dash_vertex_rows(out.pop(_DASH_SI_POS))
+    return {k: np.asarray(v, dtype=float) for k, v in out.items()}, rows
 
 
 def _dash_fn_panel_spec(g, idx):
@@ -87869,7 +87939,8 @@ class ServerAppBuilder:
                          "_dash_join_key", "_dash_sort_col_of",
                          "_dash_sorted_copy",
                          "_dash_sort_cols_named", "_dash_take_sort_columns",
-                         "_dash_join_glyph", "_dash_join_vertices",
+                         "_dash_join_glyph", "_dash_vertex_rows",
+                         "_dash_vertex_columns",
                          "_dash_join_spec", "_dash_join_hide",
                          # WP-47 PIC-10: dotextend(yes) keeps a missing y's row.
                          "_dash_dot_extends",
@@ -88483,7 +88554,7 @@ class ServerAppBuilder:
                          "_dash_contour_panel_spec",
                          "_dash_rarea_one_bound",
                          # D80 batch 6: rarea's stairs under cmissing(y).
-                         "_dash_rarea_stairs",
+                         "_dash_rarea_stairs_columns",
                          # extended missing values .a-.z (WP-31 G1).
                          "_dash_attach_missing_codes", "_dash_code_text",
                          "_dash_add_code_text", "_dash_label_key",
@@ -88530,7 +88601,6 @@ class ServerAppBuilder:
                          "_dash_clegend_px", "_dash_clegend_size",
                          # a filled layer's vertices under cmissing(n) and
                          # rarea's connect() (WP-31 C6).
-                         "_dash_fill_vertices",
                          "_dash_fill_rebuild",
                          "_dash_insert_breaks",
                          "_dash_fill_split",

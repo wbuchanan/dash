@@ -73,7 +73,8 @@ class TestAfterAMove(helpers_of(_src.TestAfterAMove)):
 class TestTheServedCopy:
 
     def test_name(self):
-        """The served app carries both helpers (R2's functions tuple)."""
+        """The served app carries the fill's helpers (R2's functions
+        tuple)."""
         spec = tp._spec(graphs=[("g1", [_area(cmissing="n")], {}, {})])
         _, sp, dp = _write(spec, _auto(20))
         ap = sp.replace(".json", "_app.py")
@@ -82,7 +83,8 @@ class TestTheServedCopy:
             dr.ServerAppBuilder(sp, dp).build(ap)
         with open(ap, encoding="utf-8") as fh:
             app = fh.read()
-        for n in ("_dash_fill_vertices", "_dash_fill_rebuild"):
+        for n in ("_dash_fill_rebuild", "_dash_vertex_rows",
+                  "_dash_vertex_columns"):
             assert re.search(r"^def %s\(" % n, app, re.M), n
 
 
