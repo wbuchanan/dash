@@ -57605,23 +57605,20 @@ def _dash_bar_half_ends(values, half):
     """``(low, high)`` arrays: the ends half a bar and |baroffset()| bars
     each side of each of *values* (axis units) span, as twoway's bar scale
     runs (yxview.class minmax_range: ``x -+ bar_size/2 +
-    |offset*bar_size|``; D80 batch 2).  *half* is
+    |offset*bar_size|``, unclipped; D80 batch 2).  *half* is
     :meth:`GlyphMapper._bar_half`'s ``(d, kind)``: *d* axis units with
     *kind* None, or periods of a period *kind*, each value read as its
-    period and its ends placed as :meth:`GlyphMapper._bar_offset_span`
-    places them.  NaN where a value is missing."""
+    period and its ends placed by the page's ``dash_axis_period_ends`` (a
+    fraction of a period linearly within it; past Stata's first or last
+    period too, BUGS.md "The Python's bar half-ends cut a period bar's half
+    at Stata's first and last periods").  NaN where a value is missing."""
     v = np.asarray(_dash_float_values(values, coerce=True), dtype=float)
     d, pk = half
+    if pk in ("tw", "tm", "tq", "th", "ty"):
+        ends = _dash_js_map("dash_axis_period_ends", v, pk, float(d))
+        return (np.array([e[0] if e else np.nan for e in ends], dtype=float),
+                np.array([e[1] if e else np.nan for e in ends], dtype=float))
     with np.errstate(all="ignore"):
-        if pk in ("tw", "tm", "tq", "th", "ty"):
-            u = np.asarray(_dash_date_units(v, pk), dtype=float)
-            ulo, uhi = _dash_date_units(
-                np.array([_STATA_MS_MIN, _STATA_MS_MAX], dtype=float)
-                + _STATA_EPOCH_UNIX_MS, pk)
-            return (np.asarray(_dash_units_to_axis(
-                        np.clip(u - d, ulo, uhi), pk), dtype=float),
-                    np.asarray(_dash_units_to_axis(
-                        np.clip(u + d, ulo, uhi), pk), dtype=float))
         return v - float(d), v + float(d)
 
 
