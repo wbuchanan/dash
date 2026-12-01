@@ -509,6 +509,24 @@ def _test_functions(mod):
     return out
 
 
+def _reused_tests(tree):
+    """``{(class name or "", test name)}`` for each test a served file
+    reuses from its twin by assignment (split_helpers): ``test_x =
+    _src.TestX.test_x`` in a class, ``test_x = _src.test_x`` at module
+    level.  Each is the twin's function, read and checked where it is
+    defined."""
+    out = set()
+    scopes = [("", tree.body)] + [(n.name, n.body) for n in ast.walk(tree)
+                                  if isinstance(n, ast.ClassDef)]
+    for scope, body in scopes:
+        for st in body:
+            if isinstance(st, ast.Assign) and len(st.targets) == 1 \
+                    and isinstance(st.targets[0], ast.Name) \
+                    and st.targets[0].id.startswith(_TEST_FUNC_PREFIX):
+                out.add((scope, st.targets[0].id))
+    return out
+
+
 def analyse(mods, test_modules):
     """Every violation in *test_modules* (names), resolving helpers across
     every module in *mods*.  The allowlist is not applied here."""
@@ -677,18 +695,8 @@ class TestTheSuiteCanFail:
                 parts = qual.split("::")
                 seen.add((name, parts[-2] if len(parts) > 1 else "",
                           parts[-1]))
-            # A test a served file reuses from its twin by assignment
-            # (``test_x = _src.TestX.test_x``, split_helpers) is the
-            # twin's function, read and checked where it is defined.
-            for node in ast.walk(suite["mods"][name].tree):
-                if isinstance(node, ast.ClassDef):
-                    for st in node.body:
-                        if isinstance(st, ast.Assign) \
-                                and len(st.targets) == 1 \
-                                and isinstance(st.targets[0], ast.Name) \
-                                and st.targets[0].id.startswith(
-                                    _TEST_FUNC_PREFIX):
-                            seen.add((name, node.name, st.targets[0].id))
+            for cls, fn in _reused_tests(suite["mods"][name].tree):
+                seen.add((name, cls, fn))
         collected = set()
         for item in request.session.items:
             path = str(getattr(item, "path", None)
@@ -706,6 +714,22 @@ class TestTheSuiteCanFail:
         assert not missed, (
             "pytest collected tests the reader did not enumerate: %r"
             % missed[:20])
+
+    def test_the_reused_tests_are_read(self):
+        """A served file reuses its twin's tests by assignment in a class
+        and at module level alike; the guard above, which runs over the
+        served files only with DASH_SERVED_TESTS=1, missed the 55 module-
+        level ones (BUGS.md "The test-integrity reader missed a served
+        file's tests reused at module level")."""
+        tree = ast.parse(
+            "import test_x as _src\n"
+            "class TestA(helpers_of(_src.TestA)):\n"
+            "    test_a = _src.TestA.test_a\n"
+            "    _helper = _src.TestA._helper\n"
+            "test_b = _src.test_b\n"
+            "_c = _src.test_c\n"
+            "test_d, test_e = _src.test_d, _src.test_e\n")
+        assert _reused_tests(tree) == {("TestA", "test_a"), ("", "test_b")}
 
     def test_the_suite_it_reads_is_the_real_one(self, suite):
         """Guards the guard: an empty scan passes every rule."""
