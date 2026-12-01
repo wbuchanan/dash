@@ -62192,15 +62192,25 @@ function dash_composite_number(x) {
 function dash_widget_value_text(w) {
   const v = w.value;
   if (Array.isArray(w.options)) {
-    const lab = (val) => {
+    // A multi filter's labels (its value a list) reach Choices.js
+    // HTML-escaped (_dash_multi_label: &, < and > as entities), so its
+    // text is the label decoded; a dropdown's label is plain text (BUGS.md
+    // "The composite export showed a multi filter's selected label
+    // HTML-escaped").
+    const lab = (val, escaped) => {
       for (const o of w.options) {
         const ov = Array.isArray(o) ? o[0] : o;
-        if (String(ov) === String(val)) return String(Array.isArray(o) ? o[1] : o);
+        if (String(ov) !== String(val)) continue;
+        const t = String(Array.isArray(o) ? o[1] : o);
+        // one pass over the page's entity table, each entity once
+        return (escaped && Array.isArray(o))
+          ? t.replace(/&(amp|lt|gt);/g, (e, name) => DASH_COMPOSITE_ENTITIES[name])
+          : t;
       }
       return String(val);
     };
-    if (Array.isArray(v)) return v.length ? v.map(lab).join(", ") : "(all)";
-    return v == null ? "" : lab(v);
+    if (Array.isArray(v)) return v.length ? v.map((x) => lab(x, true)).join(", ") : "(all)";
+    return v == null ? "" : lab(v, false);
   }
   const date = /Date/.test(String(w.type || ""));
   const one = (x) => (date && isFinite(Number(x)))

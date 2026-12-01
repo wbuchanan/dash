@@ -599,7 +599,9 @@ _SAVED_DIGEST = (
     # vectors alone (dash_symsolve for dash_symeig); the same proof against
     # e59710ed.  87bc60a -> cbf52c6: the colour key's %g on the page is
     # Python's (dash_cvar_pyg); the same proof against d1dbf5d1.
-    "cbf52c6d7aa9d52f87709a5c14448e736cf8ea1356381d3d03a9c18c20d527c7")
+    # cbf52c6 -> cb704cb: the composite export reads a multi filter's label
+    # as its text; the same proof against 9f8d3507.
+    "cb704cb73866bed95a2d19c94142166ecb94ac799026aca524d0ecd5e0347623")
 
 
 # ===========================================================================

@@ -873,3 +873,23 @@ class TestInChrome:
                           "'.db-container').getBoundingClientRect().width))"
                           ) != 1000
             assert p.violations() == [] and p.js_errors() == []
+
+
+class TestAMultiFilterInTheExport:
+    """BUGS.md "The composite export showed a multi filter's selected label
+    HTML-escaped": a MultiChoice's labels reach Choices.js escaped
+    (_dash_multi_label), and the export's caption wrote them as they were
+    stored, so "A & B" read "A &amp; B" in the picture."""
+
+    def test_the_label_reads_as_its_text(self):
+        labels = {"a": "A & B", "b": "<x> 'y'", "c": "plain"}
+        multi = {"type": "MultiChoice", "value": ["a", "b", "c"],
+                 "options": [[k, dr._dash_multi_label(t)]
+                             for k, t in labels.items()]}
+        assert (dr._dash_js("dash_widget_value_text", multi)
+                == "A & B, <x> 'y', plain")
+        # a dropdown's label is a text node, never escaped: it stays as
+        # written, entity-like text included
+        drop = {"type": "Select", "value": "a",
+                "options": [["a", "A &amp; B"]]}
+        assert dr._dash_js("dash_widget_value_text", drop) == "A &amp; B"
