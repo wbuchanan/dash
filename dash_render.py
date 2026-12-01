@@ -26046,17 +26046,19 @@ class GlyphMapper:
                 fig, ColumnDataSource({"top": [], "left": [], "right": []}),
                 options, color_idx, yvar)))
 
-        edges, ymode = self._histogram_grid(arr, options, w)
+        edges, ymode, start, h = self._histogram_grid(arr, options, w,
+                                                      detail=True)
         discrete = bool(str(options.get("discrete", "") or "").strip())
         # twoway__histogram_gen.ado:200-203: every observation is bar
         # floor((v - start)/h), an index below 0 folded into bar 0 and one
         # at or past the last edge folded into the last bar.  This is
         # Stata's rule for BOTH the discrete and the continuous grid --
         # np.histogram's half-open/closed bin edges silently dropped a
-        # value that landed a few ULPs above edges[-1] (WP-28 C2).
+        # value that landed a few ULPs above edges[-1] (WP-28 C2).  h is
+        # the grid's own width, as twoway's and the page's recount: one
+        # taken back from the edges, (last edge - start)/bars, is an ulp
+        # off on some grids and moved a value lying on an edge.
         nb = len(edges) - 1
-        start = float(edges[0])
-        h = (float(edges[-1]) - start) / nb
         counts = self._histogram_counts(arr, w, start, h, nb)
         tops = _histogram_heights(counts, edges, ymode)
 
@@ -26494,8 +26496,8 @@ class GlyphMapper:
     @staticmethod
     def _histogram_grid(
         arr: "np.ndarray", options: "dict[str, str]",
-        w: "np.ndarray | None" = None,
-    ) -> "tuple[np.ndarray, str]":
+        w: "np.ndarray | None" = None, detail: bool = False,
+    ) -> "tuple":
         """Resolve Stata's histogram bin grid and y-axis family.
 
         The grid is the page's ``dash_hist_grid`` (ARCH-4 option B), the
@@ -26597,6 +26599,12 @@ class GlyphMapper:
         # 74-observation fixture's bin(6)/bin(12) -- but the fold-and-clamp
         # count makes that unnecessary: the last bar simply claims anything
         # at or past this edge.)
+        if detail:
+            # the grid's own start and width, which twoway counts with
+            # (floor((v - start)/h)), not one taken back from the edges
+            return (np.asarray(g["edges"], dtype=float),
+                    _dash_histogram_ymode(options), float(g["start"]),
+                    float(g["width"]))
         return (np.asarray(g["edges"], dtype=float),
                 _dash_histogram_ymode(options))
 

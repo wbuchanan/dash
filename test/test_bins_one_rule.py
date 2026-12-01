@@ -188,6 +188,30 @@ class TestHistogramCounts:
         got = dr._dash_js("dash_hist_counts", [1.0, 2.0], None, 0.0, 0.0, 3)
         assert got == [0.0, 0.0, 0.0]
 
+    @pytest.mark.parametrize("width,start", [(0.05, 0.1), (0.01, 0.25),
+                                             (0.01, 1.0), (0.1, 0.0)])
+    def test_the_first_draw_counts_with_the_grids_own_width(self, width,
+                                                            start):
+        """twoway counts floor((v - start)/h) with h width() as given
+        (twoway__histogram_gen.ado:200-203), and the page after a move
+        re-grids with the rule's own width (dash_hist_grid).  The first
+        draw counted with a width taken back from the drawn edges, (last
+        edge - start)/bars, an ulp off on some grids, which moved a value
+        lying on an edge into the next bar at the first filter move: under
+        width(0.05) start(0.1) the bars read 1 1 1 1 2 at first and
+        1 1 2 0 2 after a move."""
+        x = start + width * np.arange(0, 38)
+        opts = {"width": repr(width), "start": repr(start)}
+        r = dr.GlyphMapper().map_histogram(
+            figure(), ColumnDataSource({"v": x}), "v",
+            dict(opts, frequency="1"))
+        g = dr._dash_js("dash_hist_grid", x, None, False, width, start, None)
+        want = dr._dash_js("dash_hist_counts", x, None, g["start"],
+                           g["width"], g["bin"])
+        assert list(r.data_source.data["top"]) == want
+        stata = np.clip(np.floor((x - start) / width), 0, len(want) - 1)
+        assert want == [float((stata == k).sum()) for k in range(len(want))]
+
 
 class TestAggRows:
     """dash_agg_rows: the kept values of a histogram or kdensity layer
