@@ -1,3 +1,9 @@
+- [x] Title: The percentile's duplicate guard counted its own two halves as copies
+  - File Names and Line Numbers: test/test_kpi_brush.py TestTheArithmeticIsNotDuplicated::test_the_statistic_is_defined_exactly_once
+  - Description: Found 01dec2026 by the batch-end gate after 84d6aa84 split the page's percentile rule into dash_pctl_at and dash_pctl_of: the guard counted the text "function dash_pctl" across _FILTER_JS and _BRUSH_JS, which those two names also contain, and failed with three where each function is defined once.
+  - Suggested fix: Count each function by its whole name.
+  - Resolution: Fixed 01dec2026.  The guard counts "function dash_pctl(", "function dash_pctl_at(", "function dash_pctl_of(" and "function dash_r_pctl(" (and 'skewness' as before), each once.  No product change.  Pinned by the guard itself.
+
 - [x] Title: The contour surface's solve read each matrix row afresh for every element
   - File Names and Line Numbers: dash_render.py dash_symeig (the page's thin-plate spline solve)
   - Description: Found 01dec2026 timing contour on 100,000 rows: the thin-plate spline's solve on its 1,000 sampled points took 5.4 s in the page's dash_symeig, where numpy's took about 0.1 s before option B (the build 0.56 s).  Its inner loops looked up V[i][k] and V[j][k] through the outer array at every element.

@@ -188,7 +188,13 @@ class TestTheArithmeticIsNotDuplicated:
         assert "dash_apply_kpis" in dash_render._FILTER_JS
         assert "dash_apply_kpis" in dash_render._BRUSH_JS
 
-    @pytest.mark.parametrize("marker", ["function dash_pctl", "'skewness'"])
+    # Each piece of the percentile rule by its whole name: "function
+    # dash_pctl" alone also matched dash_pctl_at and dash_pctl_of, the
+    # rule's two halves since 84d6aa84 (BUGS.md "The percentile's
+    # duplicate guard counted its own two halves as copies").
+    @pytest.mark.parametrize("marker", [
+        "function dash_pctl(", "function dash_pctl_at(",
+        "function dash_pctl_of(", "function dash_r_pctl(", "'skewness'"])
     def test_the_statistic_is_defined_exactly_once(self, marker):
         both = dash_render._FILTER_JS + dash_render._BRUSH_JS
         assert both.count(marker) == 1, (
