@@ -20,3 +20,15 @@ class TestTheAppsLibrary:
         assert "_dash_js_library_unz(_DASH_JS_LIBRARY_Z)" in body
         assert "_dash_js_library(" not in body
         assert "def _dash_js_library_unz(" in text
+
+    def test_a_generated_app_carries_it_compressed(self, monkeypatch):
+        import base64
+        import zlib
+        z = dr._dash_js_library_z()
+        assert zlib.decompress(base64.b64decode(z)).decode() == \
+            dr._dash_js_library_text()
+        assert len(z) < len(dr._dash_js_library_text()) / 2
+        # an app reads its own copy, not the page's blocks
+        small = base64.b64encode(zlib.compress(b"LIB.x = 1;")).decode()
+        monkeypatch.setattr(dr, "_DASH_JS_LIBRARY_Z", small, raising=False)
+        assert dr._dash_js_library_text() == "LIB.x = 1;"

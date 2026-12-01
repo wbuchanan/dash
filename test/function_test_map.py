@@ -32,7 +32,7 @@ FUNCTIONS = {
  '_dash_js_stata': 'test/test_js_engine.py::TestStataAnswersDuringTheBuild::test_a_range_no_row_holds_is_asked_and_the_rule_runs_again',
  '_dash_js_library_text': 'test/test_js_engine.py::TestTheLibrary::test_the_text_the_engine_loads_is_the_library',
  '_dash_js_library_unz': 'test/test_js_engine.py::TestTheLibrary::test_a_compressed_copy_reads_back',
- '_dash_js_library_z': 'test/test_js_engine.py::TestTheLibrary::test_a_generated_app_carries_it_compressed',
+ '_dash_js_library_z': 'test/test_js_engine_served.py::TestTheAppsLibrary::test_a_generated_app_carries_it_compressed',
  '_dash_fmt_value': 'test/test_js_engine.py::TestTheFormatWriterInTheEngine::test_a_value_is_read_as_python_reads_it',
  '_dash_fmt_arg': 'test/test_js_engine.py::TestTheFormatWriterInTheEngine::test_a_format_that_is_no_text_goes_as_null',
  '_dash_fmt_texts': 'test/test_js_engine.py::TestTheFormatWriterInTheEngine::test_a_column_is_written_as_each_value_is',

@@ -73,18 +73,6 @@ class TestTheLibrary:
     def test_the_text_the_engine_loads_is_the_library(self):
         assert dr._dash_js_library_text() == dr._dash_js_library(dr)[0]
 
-    def test_a_generated_app_carries_it_compressed(self, monkeypatch):
-        import base64
-        import zlib
-        z = dr._dash_js_library_z()
-        assert zlib.decompress(base64.b64decode(z)).decode() == \
-            dr._dash_js_library_text()
-        assert len(z) < len(dr._dash_js_library_text()) / 2
-        # an app reads its own copy, not the page's blocks
-        small = base64.b64encode(zlib.compress(b"LIB.x = 1;")).decode()
-        monkeypatch.setattr(dr, "_DASH_JS_LIBRARY_Z", small, raising=False)
-        assert dr._dash_js_library_text() == "LIB.x = 1;"
-
     def test_a_compressed_copy_reads_back(self):
         # what a generated app's reader decompresses (BUGS.md "The served
         # app's copy of the engine named a function the app does not

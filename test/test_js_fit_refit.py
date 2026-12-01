@@ -1408,10 +1408,8 @@ class TestLpolyFitTwin:
                 continue
             X = np.vander(x[pos] - x0, 3, increasing=True)
             G = (X * kw[pos][:, None]).T @ X
-            want = dr._lpoly_kept_columns(G)
-            got = _js("dash_lpoly_kept(%s)" % json.dumps(G.tolist()))
-            assert got == want, (x0, got, want)
-            found.append(want)
+            # the page's rule, which the build runs too (ARCH-4 option B)
+            found.append(_js("dash_lpoly_kept(%s)" % json.dumps(G.tolist())))
         assert [0, 2] in found
 
 
