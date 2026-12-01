@@ -282,7 +282,8 @@ class TestTheVarianceRule:
         gx = _arr(c["gx"])
         se = dr._lpoly_se(x, y, gx, 500.0, 800.0, 0, "epanechnikov", None, 1.0)
         for i, x0 in enumerate(gx):
-            k = dr._lpoly_kernel_weights(x, x0, 500.0, "epanechnikov")
+            k = np.asarray(dr._dash_js("dash_lpoly_kw", x, x0, 500.0,
+                                       "epanechnikov"))
             if (k > 0).sum() < 2:
                 continue
             assert se[i] ** 2 == pytest.approx(np.sum(k * k) / np.sum(k) ** 2,
@@ -422,16 +423,29 @@ class TestNoBootstrap:
         for p, q in zip(_band_of(a), _band_of(b)):
             assert np.array_equal(p, q)
 
-    def test_two_local_fits_per_grid_point(self, tmp_path, monkeypatch):
-        calls = []
-        real = dr._lpoly_local_wls
-
-        def spy(*a, **k):
-            calls.append(1)
-            return real(*a, **k)
-        monkeypatch.setattr(dr, "_lpoly_local_wls", spy)
-        _drawn(tmp_path, _case("a_d1_bw500_pw800"), "saved")
-        assert 0 < len(calls) <= 2 * 50
+    def test_two_local_fits_per_grid_point(self, monkeypatch):
+        # The band's local fits run in the page's dash_lpoly_se (ARCH-4
+        # option B): counted there, through a library whose
+        # dash_lpoly_local counts its calls.
+        head = "function dash_lpoly_local("
+        text = dr._dash_js_library_text()
+        assert text.count(head) == 1
+        counted = text.replace(head, (
+            "function dash_lpoly_local(...a) { globalThis.DASH_FITS = "
+            "(globalThis.DASH_FITS || 0) + 1; "
+            "return dash_lpoly_local_counted(...a); }\n"
+            "function dash_lpoly_local_counted("), 1)
+        c = _case("a_d1_bw500_pw800")
+        x, y, w = _sample(c)
+        gx = _arr(c["gx"])
+        dr._dash_js_close()
+        monkeypatch.setattr(dr, "_dash_js_library_text", lambda: counted)
+        try:
+            dr._lpoly_se(x, y, gx, 500.0, 800.0, 1, "epanechnikov", w, None)
+            n = dr._dash_js_engine()["ctx"].eval("globalThis.DASH_FITS || 0")
+        finally:
+            dr._dash_js_close()
+        assert 0 < n <= 2 * len(gx)
 
 
 class TestFewObservations:

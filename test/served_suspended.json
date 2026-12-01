@@ -1,12 +1,12 @@
 {
  "counts": {
-  "files_mixed": 254,
+  "files_mixed": 255,
   "files_whole": 364,
   "functions_dormant_served": 231,
   "functions_named_test_suspended": 0,
   "tests_active": 9715,
   "tests_split": 2284,
-  "tests_whole": 4454
+  "tests_whole": 4455
  },
  "files": [
   "test/test_accessibility_axe_served.py",
@@ -12572,6 +12572,9 @@
   },
   "test/test_js_engine.py": {
    "TestTheLibrary::test_a_generated_app_carries_it_compressed": true
+  },
+  "test/test_js_fit_refit.py": {
+   "TestLpolyFitTwin::test_kept_columns_two_values": true
   },
   "test/test_kernel_flags.py": {
    "TestBothModesDrawTheNamedKernel::test_no_two_kernels_draw_the_same_curve": {

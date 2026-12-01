@@ -96,8 +96,9 @@ class TestLpolyThreshold:
         # it, at any bandwidth.
         for bw in (1.0, 50.0, 400.0):
             xg = np.linspace(_X.min(), _X.max(), 50)
-            pos = [int((dr._lpoly_kernel_weights(_X, x0, bw, "biweight")
-                        > 0).sum()) >= 2 for x0 in xg]
+            pos = [int((np.asarray(dr._dash_js("dash_lpoly_kw", _X, x0, bw,
+                                               "biweight")) > 0).sum()) >= 2
+                   for x0 in xg]
             _, yf = dr.GlyphMapper._compute_lpoly_fit(
                 _X, _Y, bwidth=bw, degree=0, kernel="biweight", x_grid=xg)
             assert _finite(yf) == pos
@@ -123,7 +124,9 @@ class TestLpolyThreshold:
         loop = src[src.index('for _tok, _val in (("@@DASH_MAX_TICKS@@"'):
                    src.index("del _tok, _val")]
         assert "_LPOLY_WEIGHT_EPS" not in loop
-        assert src.count("pos = kw > _LPOLY_WEIGHT_EPS") == 2
+        # the threshold is applied in the page's lpoly rules alone, which
+        # the build calls (ARCH-4 option B)
+        assert "pos = kw > _LPOLY_WEIGHT_EPS" not in src
         assert "@@DASH_LPOLY_EPS@@" not in dr._FILTER_JS
 
 

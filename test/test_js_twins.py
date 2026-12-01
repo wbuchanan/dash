@@ -93,18 +93,18 @@ class TestTheRegistryIsComplete:
     def test_the_counts(self):
         """The registry's size, so a pair cannot leave it unseen."""
         hows = [e["how"] for e in T.PAIRS.values()]
-        assert len(hows) == 171
+        assert len(hows) == 172
         assert {h: hows.count(h) for h in set(hows)} == {
-            "same": 93, "values": 6, "near": 8, "hand": 64}
+            "same": 93, "values": 6, "near": 8, "hand": 65}
         routes = [e.get("route") for e in T.PAIRS.values()]
-        assert routes.count("engine") == 88
+        assert routes.count("engine") == 98
 
     def test_the_pairs_still_written_twice_by_hand(self):
         """ARCH-4's measure: it goes down as families get one definition."""
         by_hand = [k for k, e in T.PAIRS.items()
                    if not e.get("generated") and not e.get("over")
                    and e.get("route") != "engine"]
-        assert len(by_hand) == 43
+        assert len(by_hand) == 34
 
     def test_a_wrapper_pair_holds_no_rule(self):
         """An "over" pair: both copies call the generated function and the

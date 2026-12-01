@@ -552,3 +552,87 @@ The model baselines of both Bokeh versions were re-taken after this check.
 |  | served, callback text masked | 3.9 | `6f764be694ffad4f` | `0246f21bbcc7d225` |
 
 The model baselines of both Bokeh versions were re-taken after this check.
+
+## 7. 01dec2026: lpoly, the KPI statistic, rarea's stairs, the key levels layout and the dot positions are the page's (ARCH-4 option B, batch 1)
+
+- **Not a bug fix.**  Option B (maintainer, 01dec2026), BR-B2's bound and its exception stated before the work: "the weighted degree-3 lpolyci (`[aw=price]`, agreement to about 7 significant digits) may change beyond that bound; each is shown as an image pair before its baseline row is written".
+- **Change:** `dash_render.py`: `GlyphMapper._compute_lpoly_fit`, `_lpoly_se`, `DashRenderer._kpi_statistic`, `_dash_rarea_stairs`, `_dash_key_levels_layout` and `GlyphMapper._dot_positions` call the page's `dash_lpoly_fit`, `dash_lpoly_se`, `dash_kpi_value`, `dash_rarea_stairs`, `dash_key_levels_layout` and `dash_dot_positions`; `_lpoly_kernel_weights`, `_lpoly_local_wls`, `_LPOLY_DF_TOL` and `_dash_rarea_chain_at` are deleted (no caller left).  The page's script: the KPI statistic moves out of `dash_apply_kpis` into `dash_kpi_value` (the same code); `dash_dot_positions` also returns the ndots it used (the build's note reads it).  The help's lpoly round-off sentence says "at most 2e-14" where it said 1e-14 (the page's local fit: 1.04e-14 on the measured cases).
+- **What changes in a number:** old against new on the record's real calls: the KPI statistic, the dot positions and the key levels layout identical (the layout's labels kept in tick order); lpoly's fit within 2.2e-9 (the named entry), its band's standard error equal where it is a number and rounding noise against rounding noise where the band pinches (largest |se| 7.7e-15 and 4.1e-6).
+
+### Records that changed
+
+| Check | Result |
+|---|---|
+| Drawn models and after a move, 1,002 entries, Bokeh 3.9 and 3.8, callback text masked | 989 identical; the same 13 differ under both, all lpoly and lpolyci entries: their first draws (saved and served), and 4 saved and 2 served after-move states |
+| The largest change in any drawn number of those 13 (canonical form, callback text masked, every model paired by type and shape) | 1.7e-7 in the two weighted degree-3 gaussian lpolyci entries (BR-B2's named exception); every other entry at most 1.4e-11 (a range end against itself), data at most 1.5e-14 |
+| Image pairs of the named exception (old and new page through headless Chrome, 1000 x 700) | `move/arch4 weights: lpolyci gaussian degree(3) [aw=price], dropdown` and `corpus/lpolyci, kernel(gaussian) degree(3) aweight`: 0 pixels differ (`.archplan/pairs/`) |
+| The page's functions on their recorded inputs | `dash_dot_positions`: its held inputs kept, results re-taken (a third value, the ndots used); `dash_kpi_value` added (7 vectors); every other record unchanged |
+
+| Entry | Part | Bokeh | Old digest | New digest |
+|---|---|---|---|---|
+| `corpus/lpoly degree(5) (WP-31 C10b)` (largest change 1.4e-11) | saved, callback text masked | 3.8 | `586a4c100d06bbaf` | `6711791b3487abed` |
+|  | saved, callback text masked | 3.9 | `0c10af6baf7cc8c2` | `6711791b3487abed` |
+|  | served, callback text masked | 3.8 | `586a4c100d06bbaf` | `6711791b3487abed` |
+|  | served, callback text masked | 3.9 | `0c10af6baf7cc8c2` | `6711791b3487abed` |
+| `corpus/lpoly kernel(gaussian) degree(1) (WP-31 C3)` (largest change 1.2e-12) | saved, callback text masked | 3.8 | `e69561f62264a5a3` | `a647acd4cfee129b` |
+|  | saved, callback text masked | 3.9 | `894223f05422c43b` | `9c3759a9e1df5cbb` |
+|  | served, callback text masked | 3.8 | `e69561f62264a5a3` | `a647acd4cfee129b` |
+|  | served, callback text masked | 3.9 | `894223f05422c43b` | `9c3759a9e1df5cbb` |
+| `corpus/lpoly, bwidth and degree` (largest change 1.2e-15) | saved, callback text masked | 3.8 | `8da8e6da10489e23` | `e9148ba731b436a7` |
+|  | saved, callback text masked | 3.9 | `8b0f8ba64e1b2036` | `e9148ba731b436a7` |
+|  | served, callback text masked | 3.8 | `8da8e6da10489e23` | `e9148ba731b436a7` |
+|  | served, callback text masked | 3.9 | `8b0f8ba64e1b2036` | `e9148ba731b436a7` |
+| `corpus/lpoly, kernel(biweight) degree(2)` (largest change 1.5e-14) | saved, callback text masked | 3.8 | `330d4e5d4137f097` | `5f2ac3a6af9f75e2` |
+|  | saved, callback text masked | 3.9 | `ae66eadb2f68431a` | `e8f1ea884ea1f423` |
+|  | served, callback text masked | 3.8 | `330d4e5d4137f097` | `5f2ac3a6af9f75e2` |
+|  | served, callback text masked | 3.9 | `ae66eadb2f68431a` | `e8f1ea884ea1f423` |
+| `corpus/lpolyci, kernel(gaussian) degree(3) aweight` (largest change 1.7e-07) | saved, callback text masked | 3.8 | `e401ff594afb503d` | `0c9723e18ed5f5ac` |
+|  | saved, callback text masked | 3.9 | `cd8b362447376d64` | `3c20ff7b0820af4f` |
+|  | served, callback text masked | 3.8 | `e401ff594afb503d` | `0c9723e18ed5f5ac` |
+|  | served, callback text masked | 3.9 | `cd8b362447376d64` | `3c20ff7b0820af4f` |
+| `corpus/selected rows: lpoly under an if` (largest change 1.5e-16) | saved, callback text masked | 3.8 | `fd36d4a9047afe03` | `6d828f0cfe0024fb` |
+|  | saved, callback text masked | 3.9 | `06185baa06975188` | `6d828f0cfe0024fb` |
+|  | served, callback text masked | 3.8 | `fd36d4a9047afe03` | `6d828f0cfe0024fb` |
+|  | served, callback text masked | 3.9 | `06185baa06975188` | `6d828f0cfe0024fb` |
+| `date/an lpoly over a date, bwidth() in days` (largest change 1.7e-16) | saved, callback text masked | 3.8 | `e8e4ea0096509b59` | `f2487fb082c10f6c` |
+|  | saved, callback text masked | 3.9 | `4f28204fb6ff4864` | `f2487fb082c10f6c` |
+|  | served, callback text masked | 3.8 | `1761e533b5c572dc` | `cd3593295ff05666` |
+|  | served, callback text masked | 3.9 | `57ab89dc6ad637fd` | `cd3593295ff05666` |
+| `move/arch4 weights: lpolyci gaussian degree(3) [aw=price], dropdown` (largest change 1.7e-07) | saved after, callback text masked | 3.8 | `8ae8e4e1be3892a4` | `6f21b5921a2405b5` |
+|  | saved after, callback text masked | 3.9 | `2ec4bff21530fa1e` | `a19d18de23ae5ea3` |
+|  | saved, callback text masked | 3.8 | `7f28a5bace13924e` | `498a6d7584586353` |
+|  | saved, callback text masked | 3.9 | `eb3f02baaf5d88c5` | `8c67fe96ab46e54c` |
+|  | served, callback text masked | 3.8 | `6275000da241b828` | `a5bedeb37c9bf340` |
+|  | served, callback text masked | 3.9 | `878f52bac4bfdf50` | `38cf077da03c1a25` |
+| `move/lpoly biweight degree 2, dropdown` (largest change 1.5e-14) | saved after, callback text masked | 3.8 | `17d440230160caf7` | `4109bd067bcbeca0` |
+|  | saved after, callback text masked | 3.9 | `7a436319eaae886a` | `1aca3acde202a857` |
+|  | saved, callback text masked | 3.8 | `acef866b99848b92` | `604f9e9e99391932` |
+|  | saved, callback text masked | 3.9 | `d880a14d7690995e` | `c7929ac826092647` |
+|  | served, callback text masked | 3.8 | `f9f6f210585f8d6a` | `26722d92b198df89` |
+|  | served, callback text masked | 3.9 | `396d88ea43139e57` | `020505e41f0536f1` |
+| `move/lpoly biweight degree(3) [aw=weight], slider` (largest change 8.4e-15) | saved after, callback text masked | 3.8 | `d863de55c51ae7f6` | `e4adb6683dc24a6f` |
+|  | saved after, callback text masked | 3.9 | `17dd93e4952f5759` | `7d124c006a6b8bda` |
+|  | saved, callback text masked | 3.8 | `2b42c3f957d51260` | `b79c88f78e3b7936` |
+|  | saved, callback text masked | 3.9 | `996cfb799811d1a4` | `c0de56e51c422526` |
+|  | served, callback text masked | 3.8 | `18247596f7e1f286` | `ca562a7641ace5cc` |
+|  | served, callback text masked | 3.9 | `f1c1a14ab0cb8f03` | `6167c77a4bb4bd27` |
+| `move/lpoly degree(1) bwidth(400) n(20), range` (largest change 1.2e-15) | saved, callback text masked | 3.8 | `013d957251b57e70` | `06efb7461fc6b0d0` |
+|  | saved, callback text masked | 3.9 | `bc179592b5469737` | `06efb7461fc6b0d0` |
+|  | served after, callback text masked | 3.8 | `b7d04fbcf432b8a2` | `d41dba102add4ff4` |
+|  | served after, callback text masked | 3.9 | `c14c711b46d4d00f` | `d41dba102add4ff4` |
+|  | served, callback text masked | 3.8 | `ee1145a9a25a57e6` | `0585d7b74873f44b` |
+|  | served, callback text masked | 3.9 | `e664e77e7def6681` | `0585d7b74873f44b` |
+| `move/lpolyci cosine [fw=rep], dropdown` (largest change 5.9e-16) | saved after, callback text masked | 3.8 | `12e864208b5f8866` | `e32bbb3acfe241f5` |
+|  | saved after, callback text masked | 3.9 | `de9fbf9340861744` | `b699a8ea6221ad85` |
+|  | saved, callback text masked | 3.8 | `a35b6d5596d5d807` | `8f7bd5940ab2446a` |
+|  | saved, callback text masked | 3.9 | `0ac40145b8402376` | `a551860ff8695f41` |
+|  | served, callback text masked | 3.8 | `930f6f2584fbb4fc` | `eaf741fbef495c85` |
+|  | served, callback text masked | 3.9 | `3166f2d5f518d46c` | `25094512d69acb41` |
+| `move/lpolyci degree(1) bwidth(400) pwidth(600) level(90), range` (largest change 7.4e-15) | saved, callback text masked | 3.8 | `010c98a6fec42e49` | `cac4601f56d4e8fb` |
+|  | saved, callback text masked | 3.9 | `6aca84db9e855fa6` | `cac4601f56d4e8fb` |
+|  | served after, callback text masked | 3.8 | `07f2d3caabe45bb1` | `359e42d5ccf80769` |
+|  | served after, callback text masked | 3.9 | `b50fb82ede95e4fb` | `359e42d5ccf80769` |
+|  | served, callback text masked | 3.8 | `a830069f19ee0619` | `c2360462c6be3e6c` |
+|  | served, callback text masked | 3.9 | `c01e46cb6d7b1ca9` | `c2360462c6be3e6c` |
+
+The model baselines of both Bokeh versions were re-taken after this check.

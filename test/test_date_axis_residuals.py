@@ -810,9 +810,15 @@ _PLAIN_DIGESTS = {
         # Stata's answers (a build-only hook in the page's natscale models)
         # and dates.ticks retired (the same proof, against b7c6e0a9):
         # e06304c7... -> 9db8fc9d... and yaxis2 1437c9d4... -> 0d7e582f....
-        "9db8fc9d5cd55cb4f41ee6fe535a35061a157726874d8f167dd6735d36077d94",
+        # ARCH-4 option B batch 1 (the KPI rule split out of
+        # dash_apply_kpis; dash_dot_positions returns the ndots it used),
+        # the same proof against fbae9031 with the engine started on the
+        # new script: 9db8fc9d... -> c9aafa75....
+        "c9aafa75e44b0996729090f1386de0a31497c157bff6a8b215b5ffb4b410c5dc",
     ("saved", "yaxis2"):
-        "0d7e582fc4e18bfbe16bb05caac33872f83d655028cabc4581e4b70a45928f7d",
+        # ARCH-4 option B batch 1, the same proof against fbae9031:
+        # 0d7e582f... -> 33ca4736....
+        "33ca4736c045d8bd71a0f988a3ad696e3a0f2eadfd65e833129fd0eba6a087e0",
     ("served", "plain"):
         "85adaf761c753e411a344c0ecc490bfeb40e7e1752e4a93a848668f09d70c6e5",
     ("served", "yaxis2"):

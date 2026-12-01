@@ -24637,115 +24637,33 @@ class GlyphMapper:
         w: "np.ndarray | None" = None,
         x_grid: "np.ndarray | None" = None,
     ) -> "tuple[np.ndarray, np.ndarray]":
-        """Kernel-weighted local polynomial regression, as ``lpoly`` does it.
-
-        Nadaraya-Watson (degree=0) or a local polynomial fit of the given
-        degree at each grid point, with the kernel weight ``K_i`` times the
-        observation weight ``w_i`` (lpoly.ado:295-311).
-
-        Args:
-            x, y:    Cleaned (no NaN) paired arrays.
-            bwidth:  Bandwidth **in the units of x**, as Stata's ``bwidth()``
-                     means it.  ``None`` derives one from the data.
-            degree:  Polynomial degree (0 = kernel smoother, 1 = local linear,
-                     2 = local quadratic).
-            n_grid:  Number of evaluation points on the x-grid; ``None`` is
-                     Stata's default ``min(N, 50)`` (lpoly.ado:283-292).
-            kernel:  A key of :data:`_KERNELS`; Stata's default is
-                     epanechnikov.
-            w:       Observation weights as lpoly uses them -- aweights
-                     normalised to mean 1, fweights raw -- or None.
-            x_grid:  Points to evaluate at, overriding *n_grid* -- the
-                     bootstrap evaluates every resample on the point
-                     estimate's own grid.
-
-        Returns:
-            ``(x_grid, y_fit)`` -- 1-D arrays of length *n_grid*.  ``y_fit``
-            is NaN at a grid point where fewer than two observations have a
-            positive kernel weight: Stata returns missing there (measured on
-            auto at bwidth 5/20/40, degree 0 and 1), and dash used to draw a
-            point wherever ONE observation had weight, producing spikes to
-            single observations that Stata suppresses.
-        """
-        x_min, x_max = x.min(), x.max()
+        """Kernel-weighted local polynomial regression, as ``lpoly`` does it:
+        the page's ``dash_lpoly_fit`` at each grid point (Nadaraya-Watson
+        at degree 0, else the intercept of the local fit on the columns
+        Stata's invsym keeps; the kernel weight times the observation
+        weight, lpoly.ado:295-311; missing where fewer than two
+        observations have a positive weight, as Stata's is).  Python reads
+        the bandwidth -- *bwidth* in x's units as Stata's ``bwidth()``, or
+        the rule of thumb (:meth:`_default_lpoly_bwidth`) -- and the grid:
+        *x_grid*, or *n_grid* points (``min(N, 50)`` by default,
+        lpoly.ado:283-292) from the observed minimum to the maximum.
+        *w* holds lpoly's observation weights (aweights normalised to mean
+        1, fweights raw) or None.  Returns ``(x_grid, y_fit)``."""
+        x = np.asarray(x, dtype=float)
+        y = np.asarray(y, dtype=float)
         if bwidth is None or not (bwidth > 0):
             bwidth = GlyphMapper._default_lpoly_bwidth(x, y, w, degree,
                                                        kernel)
-        # Stata's bwidth() is an absolute bandwidth in data units.  dash used
-        # to clamp it to [0.01, 1.0] and multiply by the x-range, so bwidth(5)
-        # on a variable spanning thousands became the whole dataset -- the
-        # exact opposite of the narrow window the user asked for.
-        h = float(bwidth)
         if x_grid is None:
-            if n_grid is None:
-                n_grid = min(len(x), 50)
-            n_grid = max(1, int(n_grid))
-            x_grid = np.linspace(x_min, x_max, n_grid)
+            n_grid = max(1, int(min(len(x), 50) if n_grid is None else n_grid))
+            x_grid = np.linspace(x.min(), x.max(), n_grid)
         else:
             x_grid = np.asarray(x_grid, dtype=float)
-            n_grid = len(x_grid)
-
-        y_fit = np.empty(n_grid)
-        ow = None if w is None else np.asarray(w, dtype=float)
-
-        for i, x0 in enumerate(x_grid):
-            kw = _lpoly_kernel_weights(x, x0, h, kernel)
-            if ow is not None:
-                kw = kw * ow
-            pos = kw > _LPOLY_WEIGHT_EPS
-            if int(pos.sum()) < 2:
-                y_fit[i] = np.nan
-                continue
-            w_sum = kw.sum()
-            if degree == 0:
-                y_fit[i] = np.dot(kw, y) / w_sum
-                continue
-            # Part C (WP-29 P0.7): Stata's local fit inverts the window's raw
-            # design with invsym, intercept first, so a window whose powers
-            # of (x - x0) are nearly collinear keeps the intercept and the
-            # powers invsym keeps (_lpoly_kept_columns).  This replaced a
-            # `min(degree, distinct - 1)' reduction that was right for one
-            # distinct value (lpoly price rep78, degree(1) bwidth(.3): the
-            # group mean) and wrong for two at degree 2: foreign==1
-            # biweight degree(2) at Stata's bw 287.78 keeps {1, d^2}, and
-            # dash was 8.857 mpg off Stata's curve there (now 1.8e-12).
-            # A well-conditioned window keeps np.polyfit, whose answer the
-            # existing pins hold (TestLpolyDegreeAgainstStata, 4.9e-10).
-            xp = x[pos]
-            kp = kw[pos]
-            dd = xp - x0
-            X = np.vander(dd, degree + 1, increasing=True)
-            with np.errstate(all="ignore"):
-                G = (X * kp[:, None]).T @ X
-            if not np.isfinite(G).all():
-                y_fit[i] = np.nan
-                continue
-            K = _lpoly_kept_columns(G)
-            if len(K) == degree + 1:
-                # numpy's `w' multiplies the UNSQUARED residual, so the
-                # local least squares wants sqrt(K*w).  Passing K itself
-                # minimised sum K^2 r^2 and put degree(1) 2.8% off Stata's
-                # curve at Stata's own bandwidth; with sqrt(K) it is exact
-                # to 1.3e-15 (fixture auto:degree1).
-                try:
-                    coeffs = np.polyfit(xp, y[pos], deg=degree,
-                                        w=np.sqrt(kp))
-                    y_fit[i] = np.polyval(coeffs, x0)
-                except (np.linalg.LinAlgError, ValueError):
-                    y_fit[i] = np.dot(kw, y) / w_sum
-            elif 0 not in K:
-                # Only where sum K*w < 1e-19; not measured against Stata.
-                y_fit[i] = np.nan
-            else:
-                g = (X * kp[:, None]).T @ y[pos]
-                try:
-                    with np.errstate(all="ignore"):
-                        b = np.linalg.solve(G[np.ix_(K, K)], g[K])
-                    y_fit[i] = float(b[0]) if np.isfinite(b[0]) else np.nan
-                except np.linalg.LinAlgError:
-                    y_fit[i] = np.nan
-
-        return x_grid, y_fit
+        y_fit = _dash_js("dash_lpoly_fit", x, y, float(bwidth), int(degree),
+                         kernel, None if w is None
+                         else np.asarray(w, dtype=float), x_grid,
+                         arrays="numpy")
+        return x_grid, np.asarray(y_fit, dtype=float)
 
     def _lpoly_grid_plan(self, options: "dict[str, str]", layer: str,
                          n_sample: int) -> "tuple[int, int, float | None]":
@@ -27512,118 +27430,26 @@ class GlyphMapper:
     @staticmethod
     def _dot_positions(lo, hi, vals, extend=True, ndots=75, limit=None):
         """Where twoway dot draws its dots, along the row (WP-31 B5b;
-        yxview_dot_draw.ado), as ``(positions, rows, ndots used)``:
-        *rows* the index into *vals* each dot belongs to.
-
-        The scale is ``[lo, hi]``; the base is 0 when the scale holds it,
-        else the end nearer 0; ``delta = (hi - lo) / (ndots - 1)``.  Each
-        observation's rows run from the base to *lo* and then to *hi*
-        (*extend*) or to its value (``dotextend(no)``), as Stata's
-        ``forvalues x = base(step)end`` steps them: the step added to the
-        last dot until it passes the end, so round-off may leave the end
-        itself out (measured: 74 distinct dots over 14..22 at ndots 75, 75
-        over 14..50; dot_truth.json D01, D10).  A run more than 10,000
-        steps long is not drawn; ndots(1) draws none; a step of 0 none; a
-        negative one only the base's own dot.  Under dotextend(no) a
-        missing value draws no row; under dotextend(yes) every
-        observation with its other coordinate draws its full row
-        (yxview_dot_draw.ado draw_full_dots; WP-47 PIC-10,
-        marker_fidelity_truth.json R01).  Over *limit* dots in all, ndots
-        is lowered until they fit.
-        Vectorised: one step sequence each way, every run a prefix of it."""
-        empty = (np.empty(0, dtype=float), np.empty(0, dtype=np.int64), ndots)
+        yxview_dot_draw.ado): the page's ``dash_dot_positions``, as
+        ``(positions, rows, ndots used)``, *rows* the index into *vals*
+        each dot belongs to.  The scale is ``[lo, hi]``; the base is 0
+        when the scale holds it, else the end nearer 0; each observation's
+        rows run from the base to *lo* and then to *hi* (*extend*) or to
+        its value (``dotextend(no)``), stepped as Stata's ``forvalues``
+        steps them (dot_truth.json D01, D10); a run more than 10,000 steps
+        long is not drawn; over *limit* dots in all, ndots is lowered
+        until they fit."""
         try:
             lo, hi, nd = float(lo), float(hi), float(ndots)
         except (TypeError, ValueError):
-            return empty
-        if not (math.isfinite(lo) and math.isfinite(hi)
-                and math.isfinite(nd)):
-            return empty
-        if lo > hi:
-            lo, hi = hi, lo
-        vals = np.asarray(vals, dtype=float).ravel()
-        n = len(vals)
-        if extend:
-            # WP-47 PIC-10: a row for every observation, its value or not.
-            ends = np.tile(np.array([lo, hi]), n)
-            rows = np.repeat(np.arange(n, dtype=np.int64), 2)
-        else:
-            ends = vals.copy()
-            rows = np.arange(n, dtype=np.int64)
-        base = 0.0 if lo <= 0.0 <= hi else (hi if hi < 0.0 else lo)
-
-        def build(nd):
-            if nd == 1.0:
-                return None
-            delta = (hi - lo) / (nd - 1.0)
-            if not math.isfinite(delta) or delta == 0.0:
-                return None
-            fin = np.isfinite(ends)
-            with np.errstate(invalid="ignore", divide="ignore"):
-                ok = fin & ~(np.abs(ends - base) / delta > 10000.0)
-            up_end = ends >= base
-            counts = np.zeros(len(ends), dtype=np.int64)
-            up = down = np.empty(0)
-            if delta > 0:
-                for sign in (1, -1):
-                    sel = ok & (up_end if sign == 1 else ~up_end)
-                    if not sel.any():
-                        continue
-                    far = ends[sel].max() if sign == 1 else ends[sel].min()
-                    seq = []
-                    x = base
-                    if sign == 1:
-                        while x <= far:
-                            seq.append(x)
-                            x += delta
-                    else:
-                        while x >= far:
-                            seq.append(x)
-                            x -= delta
-                    seq = np.asarray(seq, dtype=float)
-                    if sign == 1:
-                        up = seq
-                        counts[sel] = np.searchsorted(seq, ends[sel],
-                                                      side="right")
-                    else:
-                        down = seq
-                        counts[sel] = np.searchsorted(-seq, -ends[sel],
-                                                      side="right")
-            else:
-                # A negative step reaches nothing but the base itself.
-                up = np.array([base])
-                counts[ok & (ends == base)] = 1
-            return counts, up, down, up_end
-
-        got = build(nd)
-        if got is None:
-            return empty
-        counts = got[0]
-        total = int(counts.sum())
-        if limit is not None and total > int(limit) and nd > 2:
-            nd2 = max(2.0, math.floor((nd - 1.0) * float(limit) / total))
-            while True:
-                got = build(nd2)
-                if got is None or int(got[0].sum()) <= int(limit) \
-                        or nd2 <= 2.0:
-                    break
-                nd2 = max(2.0, math.floor(nd2 * 0.9))
-            if got is None:
-                return empty
-            nd = nd2
-        counts, up, down, up_end = got
-        total = int(counts.sum())
-        if not total:
-            return np.empty(0, dtype=float), np.empty(0, dtype=np.int64), nd
-        starts = np.repeat(np.cumsum(counts) - counts, counts)
-        k = np.arange(total, dtype=np.int64) - starts
-        is_up = np.repeat(up_end, counts)
-        pos = np.empty(total, dtype=float)
-        if is_up.any():
-            pos[is_up] = up[k[is_up]]
-        if (~is_up).any():
-            pos[~is_up] = down[k[~is_up]]
-        return pos, np.repeat(rows, counts), nd
+            return (np.empty(0, dtype=float), np.empty(0, dtype=np.int64),
+                    ndots)
+        pos, rows, used = _dash_js(
+            "dash_dot_positions", lo, hi,
+            np.asarray(vals, dtype=float).ravel(), bool(extend), nd,
+            None if limit is None else float(limit), arrays="numpy")
+        return (np.asarray(pos, dtype=float), np.asarray(rows, dtype=np.int64),
+                used)
 
     @staticmethod
     def _dot_fill(dr, scale=None, fig=None):
@@ -34567,138 +34393,27 @@ def _dash_lpoly_weights(w: "np.ndarray | None", wtype: "str | None"
                                np.asarray(w, dtype=float), wtype,
                                arrays="numpy"), dtype=float)
 
-#: lpolyci's pinch rule (WP-29 P0.9, D4): a pilot window whose residual
-#: degrees of freedom are at most this fraction of its weight sum has none.
-_LPOLY_DF_TOL = 1e-10
-
-
-def _lpoly_kernel_weights(x, x0, h, kernel) -> "np.ndarray":
-    """lpoly's kernel weights K((x - x0)/h) at one grid point.
-
-    The kernel's support is strict (|z| < support; the gaussian's is
-    infinite).  ``_compute_lpoly_fit`` and ``_lpoly_se`` share it, so the
-    smooth and its standard error weigh a window identically.
-    """
-    support, kfn = _KERNELS.get(kernel, _KERNELS["epanechnikov"])
-    z = (np.asarray(x, dtype=float) - x0) / h
-    if np.isfinite(support):
-        kw = np.zeros_like(z)
-        inside = np.abs(z) < support
-        if inside.any():
-            kw[inside] = kfn(z[inside])
-        return kw
-    return kfn(z)
-
-
-def _lpoly_local_wls(x, y, kw, x0, h, degree):
-    """lpoly's local weighted least squares at x0, on the columns Stata keeps.
-
-    Returns ``(pos, Z, Ainv, beta)``: the rows with positive weight, the
-    design in powers of (x - x0)/h restricted to ``_lpoly_kept_columns`` of
-    the raw window's Gram (Part C; the intercept, the residuals and the
-    trace are invariant to column scaling), ``(Z'KZ)^-1`` and the
-    coefficients.  None when no row has weight, the intercept is not kept,
-    or anything is singular or not finite.
-    """
-    try:
-        with np.errstate(all="ignore"):
-            pos = kw > _LPOLY_WEIGHT_EPS
-            if int(pos.sum()) < 1:
-                return None
-            xp = x[pos]
-            kp = kw[pos]
-            dd = xp - x0
-            X = np.vander(dd, degree + 1, increasing=True)
-            G = (X * kp[:, None]).T @ X
-            if not np.isfinite(G).all():
-                return None
-            K = _lpoly_kept_columns(G)
-            if 0 not in K:
-                return None
-            Z = np.vander(dd / h, degree + 1, increasing=True)[:, K]
-            A = (Z * kp[:, None]).T @ Z
-            Ainv = np.linalg.inv(A)
-            beta = Ainv @ (Z.T @ (kp * y[pos]))
-            if not (np.isfinite(Ainv).all() and np.isfinite(beta).all()):
-                return None
-            return pos, Z, Ainv, beta
-    except (np.linalg.LinAlgError, ValueError):
-        return None
-
-
 def _lpoly_se(x, y, x_grid, h, hp, degree, kernel, w=None,
               var=None) -> "np.ndarray":
-    """lpoly's standard error of the smooth at each grid point.
-
-    [R] lpoly eq. 4, verified to round-off against ``lpoly, ci se()``
-    (test/fixtures/lpolyci_truth.json): ``se^2 = [(X'WX)^-1 X'W2X
-    (X'WX)^-1]_00 * sigma^2(x0)`` with W = diag(K_h w), W2 = diag(K_h^2 w),
-    and sigma^2 from a local fit of degree p+2 at the pilot bandwidth *hp*:
-    ``sum K_hp w r^2 / (sum K_hp w - tr[(Z'K_hp wZ)^-1 Z' diag(K_hp^2 w) Z])``;
-    ``var`` replaces sigma^2.  NaN where fewer than two observations have a
-    positive main or pilot weight (Stata's se is missing there, under
-    var() too).  A pilot window with no residual degrees of freedom
-    (denominator at most ``_LPOLY_DF_TOL`` of its weight sum) gives se 0:
-    the band pinches, where Stata's value is round-off, often missing
-    (documented divergence D4).  Never raises; never a non-finite se but
-    NaN.
-    """
-    x = np.asarray(x, dtype=float)
-    y = np.asarray(y, dtype=float)
-    x_grid = np.asarray(x_grid, dtype=float)
-    out = np.full(len(x_grid), np.nan)
+    """lpoly's standard error of the smooth at each grid point: the page's
+    ``dash_lpoly_se`` ([R] lpoly eq. 4, verified to round-off against
+    ``lpoly, ci se()``, test/fixtures/lpolyci_truth.json: the sandwich of
+    the local fit at *h*, times sigma^2 from a local fit of degree p+2 at
+    the pilot width *hp*, or *var*).  Missing where fewer than two
+    observations have a positive main or pilot weight, where *h* or *hp*
+    is not a positive number, or where the scaled distance squares past
+    DBL_MAX, as Stata's is; 0 where the pilot has no residual degrees of
+    freedom (the band pinches, D4).  A float array."""
+    xg = np.asarray(x_grid, dtype=float)
     try:
-        h = float(h)
-        hp = float(hp)
+        h, hp = float(h), float(hp)
     except (TypeError, ValueError):
-        return out
-    if not (np.isfinite(h) and h > 0 and np.isfinite(hp) and hp > 0):
-        return out
-    ow = np.ones(len(x)) if w is None else np.asarray(w, dtype=float)
-    with np.errstate(all="ignore"):
-        for i, x0 in enumerate(x_grid):
-            # Stata's se is missing where the scaled distance squares past
-            # DBL_MAX (measured on auto at x0 = 2200, bwidth(500): pwidth()
-            # of 2.7e-151 and below give se missing, 2.8e-151 and above the
-            # se; this test trips from 1.97e-151, so a narrow window of
-            # pilot widths still differs).  An overflow, never a value.
-            dmax = float(np.max(np.abs(x - x0))) if len(x) else 0.0
-            zlim = math.sqrt(np.finfo(float).max)
-            if not (dmax / h <= zlim and dmax / hp <= zlim):
-                continue
-            kh = _lpoly_kernel_weights(x, x0, h, kernel)
-            kw = kh * ow
-            if int((kw > 0).sum()) < 2:
-                continue
-            kph = _lpoly_kernel_weights(x, x0, hp, kernel)
-            kpw = kph * ow
-            if int((kpw > 0).sum()) < 2:
-                continue
-            m = _lpoly_local_wls(x, y, kw, x0, h, degree)
-            if m is None:
-                continue
-            pos, Z, Ainv, _b = m
-            B = (Z * (kh[pos] * kw[pos])[:, None]).T @ Z
-            V00 = float((Ainv @ B @ Ainv)[0, 0])
-            if var is not None:
-                s2 = float(var)
-            else:
-                p = _lpoly_local_wls(x, y, kpw, x0, hp, degree + 2)
-                if p is None:
-                    continue
-                ppos, Zs, As, bs = p
-                r = y[ppos] - Zs @ bs
-                num = float(np.sum(kpw[ppos] * r * r))
-                Bs = (Zs * (kph[ppos] * kpw[ppos])[:, None]).T @ Zs
-                tot = float(np.sum(kpw[ppos]))
-                den = tot - float(np.trace(As @ Bs))
-                if not den > _LPOLY_DF_TOL * tot:
-                    out[i] = 0.0
-                    continue
-                s2 = max(num / den, 0.0)
-            se = math.sqrt(max(V00, 0.0) * s2) if np.isfinite(V00 * s2) else np.nan
-            out[i] = se if np.isfinite(se) else np.nan
-    return out
+        return np.full(len(xg), np.nan)
+    return np.asarray(_dash_js(
+        "dash_lpoly_se", np.asarray(x, dtype=float),
+        np.asarray(y, dtype=float), xg, h, hp, int(degree), kernel,
+        None if w is None else np.asarray(w, dtype=float),
+        None if var is None else float(var), arrays="numpy"), dtype=float)
 
 
 def _dash_invnormal(p) -> float:
@@ -38724,81 +38439,9 @@ function dash_apply_kpis(data_obj, kpi_config, kpi_divs, ROW_ID) {
             ws.push(w);
         }
 
-        // Stata's answers on few rows: the count, distinct count and sum of
-        // no rows are 0 and every other statistic is missing, and sd, var,
-        // cv and skewness of one row are missing too.  This started at 0 and
-        // printed "0" for all of them, where Stata and the served app print
-        // "." (test_help_claims_4.py, scopes empty and one).
-        let result = NaN;
-        const stat = k.stat;
-        // summarize's r(N): an fweight's sum, else the observations kept.
-        const _wsum = ws.reduce((a, b) => a + b, 0);
-        if (stat === 'count') {
-            result = wkind === 'fweight' ? _wsum : vals.length;
-        } else if (stat === 'dcount') {
-            result = new Set(vals.map(String)).size;
-        } else if (stat === 'sum') {
-            // Weight times value under the raw weights, as r(sum) is.
-            let _sum = 0;
-            for (let i = 0; i < vals.length; i++) _sum += ws[i] * vals[i];
-            result = _sum;
-        } else if (vals.length > 0) {
-            const mo = dash_kpi_moments(vals, ws, wkind);
-            const _var = (vals.length > 1 && mo.bigW > 1)
-                ? mo.s2 / (mo.bigW - 1) : NaN;
-            const _sd = _var >= 0 ? Math.sqrt(_var) : NaN;
-            const _m2 = mo.s2 / mo.bigW;
-            if (stat === 'mean') {
-                result = mo.mean;
-            } else if (stat === 'min') {
-                // Iterative reduction avoids RangeError: Maximum call stack
-                // size exceeded that spread-based Math.min would hit on large arrays.
-                result = vals.reduce((a, b) => a < b ? a : b, vals[0]);
-            } else if (stat === 'max') {
-                result = vals.reduce((a, b) => a > b ? a : b, vals[0]);
-            } else if (stat === 'range') {
-                result = vals.reduce((a, b) => a > b ? a : b, vals[0])
-                         - vals.reduce((a, b) => a < b ? a : b, vals[0]);
-            } else if (stat === 'sd') {
-                result = _sd;
-            } else if (stat === 'var') {
-                result = _var;
-            } else if (stat === 'cv') {
-                result = mo.mean ? _sd / mo.mean : NaN;
-            } else if (stat === 'semean') {
-                // tabstat's se(mean), r(sd)/sqrt(r(N)).
-                result = _sd / Math.sqrt(wkind === 'fweight' ? _wsum : vals.length);
-            } else if (stat === 'skewness' && vals.length > 1) {
-                // Stata's biased m3 / m2^1.5, matching the Python side.
-                result = _m2 > 0 ? (mo.s3 / mo.bigW) / Math.pow(_m2, 1.5) : NaN;
-            } else if (stat === 'kurtosis' && vals.length > 1) {
-                // Stata's m4 / m2^2, summarize, detail's r(kurtosis).
-                result = _m2 > 0 ? (mo.s4 / mo.bigW) / (_m2 * _m2) : NaN;
-            } else {
-                // median, p50, p25, p75 and any other pNN.  dash_pctl is
-                // STATA's percentile rule, the same one _stata_percentile
-                // implements in Python -- p25/p75 used to have no branch at all
-                // here and fell through to result = 0 on the first filter move,
-                // and a rule that merely looked reasonable would disagree with
-                // the initial render.  A weighted card sorts its pairs and
-                // takes the weighted rule, dash_wpctl (WP-31 H2k).
-                const ord = vals.map((v, i) => i);
-                ord.sort((a, b) => vals[a] - vals[b] || a - b);
-                const s = ord.map(i => vals[i]);
-                const sw = ord.map(i => ws[i]);
-                const pc = wcol ? (p => dash_wpctl(s, sw, p))
-                                : (p => dash_pctl(s, p));
-                if (stat === 'median') {
-                    result = pc(50);
-                } else if (stat === 'iqr') {
-                    result = pc(75) - pc(25);
-                } else {
-                    const mp = /^p(\\d{1,2}(?:\\.\\d+)?)$/.exec(stat);
-                    if (mp) result = pc(parseFloat(mp[1]));
-                }
-            }
-        }
-
+        // The statistic over the kept rows: dash_kpi_value, the rule the
+        // build's DashRenderer._kpi_statistic calls (ARCH-4 option B).
+        const result = dash_kpi_value(vals, ws, wkind, k.stat, !!wcol);
         let text;
         if (result === null || result === undefined ||
                 Number.isNaN(result)) {
@@ -38942,6 +38585,92 @@ function dash_kpi_moments(vals, ws, kind) {
         s4 += w * d * d * d * d;
     }
     return {n: n, tot: tot, bigW: bigW, mean: mean, s2: s2, s3: s3, s4: s4};
+}
+// summarize's (tabstat's) statistic stat over a card's kept values vals
+// and their weights ws (unit weights when the card has none; a string is
+// kept for count and dcount alone), as the card shows it (WP-31 H2k,
+// kpi_weights_truth.json): count is r(N), an fweight's sum or else the
+// observations kept; dcount the distinct values; sum the weighted sum
+// under the raw weights; every other statistic missing over no rows; the
+// moments through dash_kpi_moments; percentiles by Stata's rule, the
+// weighted rule (dash_wpctl) when weighted.  NaN for a statistic it does
+// not know.
+function dash_kpi_value(vals, ws, wkind, stat, weighted) {
+    // Stata's answers on few rows: the count, distinct count and sum of
+    // no rows are 0 and every other statistic is missing, and sd, var,
+    // cv and skewness of one row are missing too.  This started at 0 and
+    // printed "0" for all of them, where Stata and the served app print
+    // "." (test_help_claims_4.py, scopes empty and one).
+    let result = NaN;
+    // summarize's r(N): an fweight's sum, else the observations kept.
+    const _wsum = ws.reduce((a, b) => a + b, 0);
+    if (stat === 'count') {
+        result = wkind === 'fweight' ? _wsum : vals.length;
+    } else if (stat === 'dcount') {
+        result = new Set(vals.map(String)).size;
+    } else if (stat === 'sum') {
+        // Weight times value under the raw weights, as r(sum) is.
+        let _sum = 0;
+        for (let i = 0; i < vals.length; i++) _sum += ws[i] * vals[i];
+        result = _sum;
+    } else if (vals.length > 0) {
+        const mo = dash_kpi_moments(vals, ws, wkind);
+        const _var = (vals.length > 1 && mo.bigW > 1)
+            ? mo.s2 / (mo.bigW - 1) : NaN;
+        const _sd = _var >= 0 ? Math.sqrt(_var) : NaN;
+        const _m2 = mo.s2 / mo.bigW;
+        if (stat === 'mean') {
+            result = mo.mean;
+        } else if (stat === 'min') {
+            // Iterative reduction avoids RangeError: Maximum call stack
+            // size exceeded that spread-based Math.min would hit on large arrays.
+            result = vals.reduce((a, b) => a < b ? a : b, vals[0]);
+        } else if (stat === 'max') {
+            result = vals.reduce((a, b) => a > b ? a : b, vals[0]);
+        } else if (stat === 'range') {
+            result = vals.reduce((a, b) => a > b ? a : b, vals[0])
+                     - vals.reduce((a, b) => a < b ? a : b, vals[0]);
+        } else if (stat === 'sd') {
+            result = _sd;
+        } else if (stat === 'var') {
+            result = _var;
+        } else if (stat === 'cv') {
+            result = mo.mean ? _sd / mo.mean : NaN;
+        } else if (stat === 'semean') {
+            // tabstat's se(mean), r(sd)/sqrt(r(N)).
+            result = _sd / Math.sqrt(wkind === 'fweight' ? _wsum : vals.length);
+        } else if (stat === 'skewness' && vals.length > 1) {
+            // Stata's biased m3 / m2^1.5, matching the Python side.
+            result = _m2 > 0 ? (mo.s3 / mo.bigW) / Math.pow(_m2, 1.5) : NaN;
+        } else if (stat === 'kurtosis' && vals.length > 1) {
+            // Stata's m4 / m2^2, summarize, detail's r(kurtosis).
+            result = _m2 > 0 ? (mo.s4 / mo.bigW) / (_m2 * _m2) : NaN;
+        } else {
+            // median, p50, p25, p75 and any other pNN.  dash_pctl is
+            // STATA's percentile rule, the same one _stata_percentile
+            // implements in Python -- p25/p75 used to have no branch at all
+            // here and fell through to result = 0 on the first filter move,
+            // and a rule that merely looked reasonable would disagree with
+            // the initial render.  A weighted card sorts its pairs and
+            // takes the weighted rule, dash_wpctl (WP-31 H2k).
+            const ord = vals.map((v, i) => i);
+            ord.sort((a, b) => vals[a] - vals[b] || a - b);
+            const s = ord.map(i => vals[i]);
+            const sw = ord.map(i => ws[i]);
+            const pc = weighted ? (p => dash_wpctl(s, sw, p))
+                            : (p => dash_pctl(s, p));
+            if (stat === 'median') {
+                result = pc(50);
+            } else if (stat === 'iqr') {
+                result = pc(75) - pc(25);
+            } else {
+                const mp = /^p(\\d{1,2}(?:\\.\\d+)?)$/.exec(stat);
+                if (mp) result = pc(parseFloat(mp[1]));
+            }
+        }
+    }
+
+    return result;
 }
 
 // Stata's kernels ([R] kdensity), mirroring _KERNELS in dash_render.py.
@@ -52401,9 +52130,10 @@ function dash_fill_auto_bases(a, models, lo, hi) {
 // when the scale holds it, else the end nearer 0) to each end (lo and hi;
 // the value under dotextend(no)), stepping as Stata's forvalues steps;
 // a run of more than 10,000 steps is not drawn; over max dots in all,
-// ndots is lowered until they fit.  Returns [positions, end of each].
+// ndots is lowered until they fit.  Returns [positions, the value each
+// belongs to, the ndots used].
 function dash_dot_positions(lo, hi, vals, extend, ndots, max) {
-    if (![lo, hi, ndots].every(Number.isFinite)) return [[], []];
+    if (![lo, hi, ndots].every(Number.isFinite)) return [[], [], ndots];
     if (lo > hi) { const t = lo; lo = hi; hi = t; }
     const ends = [], erow = [];
     for (let i = 0; i < vals.length; i++) {
@@ -52451,7 +52181,7 @@ function dash_dot_positions(lo, hi, vals, extend, ndots, max) {
     };
     let nd = ndots;
     let got = build(nd);
-    if (got === null) return [[], []];
+    if (got === null) return [[], [], ndots];
     const sum = (c) => c.reduce((s, v) => s + v, 0);
     let total = sum(got[0]);
     if (Number.isFinite(max) && total > max && nd > 2) {
@@ -52461,14 +52191,15 @@ function dash_dot_positions(lo, hi, vals, extend, ndots, max) {
             if (got === null || sum(got[0]) <= max || nd2 <= 2) break;
             nd2 = Math.max(2, Math.floor(nd2 * 0.9));
         }
-        if (got === null) return [[], []];
+        if (got === null) return [[], [], ndots];
+        nd = nd2;
     }
     const pos = [], rows = [];
     for (let i = 0; i < ends.length; i++) {
         const seq = (ends[i] >= base) ? got[1] : got[2];
         for (let k = 0; k < got[0][i]; k++) { pos.push(seq[k]); rows.push(erow[i]); }
     }
-    return [pos, rows];
+    return [pos, rows, nd];
 }
 // WP-31 B5c: each dot layer the plan names (dash_dots_plan in Python) is
 // refilled from its marker's kept rows over the axis's finished, unpadded
@@ -65450,45 +65181,25 @@ def _dash_cvar_relevel(plan, kept=None):
 
 def _dash_key_levels_layout(kept, pos_of, numeric, fmt, dp="period",
                             zl=None):
-    """A key of the layer's own levels (WP-42 CV-3): ``(lo, hi, centres,
-    positions, labels)`` for the *kept* levels -- each at its value
-    (*pos_of*, a level's text to its number) and the axis ticked by
-    natscale #5 over them in *fmt* when *numeric* (K1: rep78's 1..5
-    ticked 1 2 3 4 5; K2: foreign's 0 and 1 ticked 0 .2 .4 .6 .8 1), a
-    string's levels at 1..k labelled with their texts.  *zl* (WP-42
-    CV-15, ``_dash_key_zlabel``) is zlabel() on the key: its list
+    """A key of the layer's own levels (WP-42 CV-3): the page's
+    ``dash_key_levels_layout``, ``(lo, hi, centres, positions, labels)``
+    for the *kept* levels -- each at its value (*pos_of*, a level's text
+    to its number) and the axis ticked by natscale #5 over them in *fmt*
+    when *numeric*, with Stata's own ticks where the build has them (K1:
+    rep78's 1..5 ticked 1 2 3 4 5; K2: foreign's 0 and 1 ticked 0 .2 .4
+    .6 .8 1), a string's levels at 1..k labelled with their texts.  *zl*
+    (WP-42 CV-15, ``_dash_key_zlabel``) is zlabel() on the key: its list
     (C24: zlabel(1 3 5) ticks 1 3 5) or #N, its own labels, and
-    valuelabel, which writes a tick's value label where it has one (K7:
-    Domestic and Foreign at 0 and 1, .2 .. .8 as numbers)."""
-    zl = zl or {}
-    if numeric:
-        cs = [float(pos_of[lv]) for lv in kept if lv in pos_of]
-        if cs:
-            lo, hi = min(cs), max(cs)
-            if zl.get("mode") == "explicit":
-                t = [float(v) for v in zl.get("ticks") or []]
-            elif zl.get("mode") == "count" and zl.get("count"):
-                t = sorted(set(_dash_axis_count_ticks(
-                    lo, hi, int(zl["count"]), None) or [])
-                    | {float(v) for v in zl.get("ticks") or []})
-            else:
-                t = list(_dash_axis_count_ticks(lo, hi, 5, None) or [lo])
-        else:
-            lo = hi = None
-            t = []
-        pos, ovr = _dash_key_ticks(t, "", fmt or "%8.0gc",
-                                   zl.get("labels") or None, dp=dp)
-        vl = zl.get("vlabels") if zl.get("valuelabel") else None
-        if vl:
-            for p in list(ovr):
-                k = str(int(p)) if float(p).is_integer() else None
-                if k is not None and k in vl and str(float(p)) not in (
-                        zl.get("labels") or {}):
-                    ovr[p] = str(vl[k])
-        return lo, hi, cs, pos, ovr
-    cs = [float(i + 1) for i in range(len(kept))]
-    lo, hi = (1.0, float(len(kept))) if kept else (None, None)
-    return lo, hi, cs, list(cs), {c: str(lv) for c, lv in zip(cs, kept)}
+    valuelabel (K7: Domestic and Foreign at 0 and 1)."""
+    lo, hi, cs, pos, ovr = _dash_js_stata(
+        None, "dash_key_levels_layout", list(kept), dict(pos_of),
+        bool(numeric), fmt, dp, zl or {})
+    pos = [float(p) for p in pos]
+    # a JavaScript object lists integer keys first: the labels in tick order
+    labels = {float(k): v for k, v in ovr.items()}
+    ordered = {p: labels[p] for p in pos if p in labels}
+    ordered.update(labels)
+    return lo, hi, [float(c) for c in cs], pos, ordered
 
 
 def _dash_key_zlabel(zopts, vlabels=None):
@@ -75837,6 +75548,13 @@ _DASH_DATE_VALUED_STATS = frozenset({"mean", "min", "max", "median", "p50",
                                      "p25", "p75"})
 
 
+#: The KPI statistics the page's dash_kpi_value knows by name; a pNN is
+#: read by :func:`_dash_kpi_pctile`.
+_DASH_KPI_RULE_STATS = ("count", "dcount", "sum", "min", "max", "range",
+                        "mean", "sd", "var", "cv", "skewness", "kurtosis",
+                        "semean", "iqr", "median")
+
+
 def _dash_kpi_pctile(stat):
     """The percentile a KPI statistic asks for, or None when it is none.
 
@@ -79969,137 +79687,25 @@ def _dash_rarea_one_bound(cols, order, xvar, y1var, y2var):
             np.asarray(order)[keep])
 
 
-def _dash_rarea_chain_at(chain, g, xg):
-    """The y of *chain* -- ``(group, x, y, ...)`` vertices in group order --
-    at a group *g* it has no vertex in: on the straight line from its last
-    vertex before *g* to its first after, at x *xg* (the first's y when
-    their x are equal).  D80 batch 6, :func:`_dash_rarea_stairs`."""
-    j = int(np.searchsorted([v[0] for v in chain], g))
-    xa, ya = chain[j - 1][1], chain[j - 1][2]
-    xc, yc = chain[j][1], chain[j][2]
-    return ya if xc == xa else ya + (xg - xa) * (yc - ya) / (xc - xa)
-
-
 def _dash_rarea_stairs(x, y1, y2, style, clip=False):
     """rarea's polygon under connect(stairstep) or connect(stepstair) and
-    the default cmissing(y), as one VArea's vertices (D80 batch 6).
-
-    Measured on twoway (test/fixtures/rarea_gap_truth.json G12, G19,
-    S01-S14): each bound is stepped through its own rows, as
-    :func:`_dash_fill_vertices` steps a band -- the first bound *y1* over
-    every row in join order (a stepstair corner may stand at the x of the
-    row before its first, S13), the second *y2* over the span from the
-    first to the last row with x and y1, where a stairstep corner towards
-    a row past y2's last is drawn too (S04, S12); a y2 point outside the
-    span is left out.  The polygon runs forward along y1's chain and back
-    along y2's and closes from y2's first point to y1's first own point
-    and from y1's last point to y2's last.  A VArea needs both bounds at
-    each vertex, so the vertices are grouped by the row whose x they
-    stand at (join order); a group missing one bound's vertex takes the
-    point that bound's chain passes there (the straight line between its
-    neighbours), before y2's chain starts y1's own (the polygon traces
-    back along y1), and the shorter group repeats its last vertex (its
-    first, where y2's chain holds y1's first point there).
-
-    *x*, *y1*, *y2* are the rows in join order.  Returns ``(cols, owner)``:
-    ``cols`` maps "x", "y1", "y2" and the four _DASH_RAREA_OUTLINE_COLS
-    (each bound's outline over its own chain, repeating the chain's point
-    before a vertex it has none at) to float arrays; ``owner`` is, per
-    vertex, the row (position in the join order) whose own vertex it is,
-    or -1.  _FILTER_JS's dash_rarea_stairs_kept is the twin.
-
-    D80 batch 12: a stepstair corner before y1's first row stands at the
-    row before it, and twoway's polygon runs out to it and straight back
-    (outline_path_truth.json R00-R06), a spike of no area whose stroke
-    the inside alignment clips away (R00, R01) and center and outside draw
-    (R02, R03).  With *clip* (the layer's outline is aligned inside) the
-    first bound's outline at that corner repeats y1's first own point, so
-    neither it nor the closing edge to the second bound strokes it; the
-    fill keeps the corner (no area).
-    """
-    x = np.asarray(x, dtype=float)
-    y1 = np.asarray(y1, dtype=float)
-    y2 = np.asarray(y2, dtype=float)
-    n = min(len(x), len(y1), len(y2))
-    x, y1, y2 = x[:n], y1[:n], y2[:n]
-    xf = np.isfinite(x)
-    ok1 = xf & np.isfinite(y1)
-    ok2 = xf & np.isfinite(y2)
-    h1 = np.flatnonzero(ok1)
-    keys = ("x", "y1", "y2") + _DASH_RAREA_OUTLINE_COLS
-    if not len(h1):
-        return ({k: np.zeros(0) for k in keys}, np.zeros(0, dtype=np.int64))
-    s, e = int(h1[0]), int(h1[-1])
-    xi, yi, _c = _dash_fill_vertices(x, ok1, style, "y")
-    A = [(int(a), x[a], y1[b], int(a) if a == b else -1)
-         for a, b in zip(xi, yi)]
-    bx, by, _c = _dash_fill_vertices(x[s:e + 1], ok2[s:e + 1], style, "y")
-    B = [(int(a) + s, x[a + s], y2[b + s], int(a) + s if a == b else -1)
-         for a, b in zip(bx, by)]
-    h2 = np.flatnonzero(ok2[s:e + 1]) + s
-    if style == "stairstep" and len(h2):
-        t = int(h2[-1])
-        if t < e and xf[t + 1]:
-            B.append((t + 1, x[t + 1], y2[t], -1))
-    pre = (not B) or B[0][0] != s or A[0][0] < s
-    if pre:
-        B = [(s, x[s], y1[s], -1)] + B
-    if B[-1][0] != A[-1][0]:
-        B.append((A[-1][0], A[-1][1], A[-1][2], -1))
-    ag, bg = {}, {}
-    for k, v in enumerate(A):
-        ag.setdefault(v[0], []).append(k)
-    for k, v in enumerate(B):
-        bg.setdefault(v[0], []).append(k)
-    b0 = B[0][0]
-    cols = {k: [] for k in keys}
-    owner = []
-    la = lb = None
-    for g in sorted(set(ag) | set(bg)):
-        ka, kb = ag.get(g, []), bg.get(g, [])
-        av = ([A[k][2] for k in ka] if ka
-              else [_dash_rarea_chain_at(A, g, x[g])])
-        if kb:
-            bv = [B[k][2] for k in kb]
-        elif g < b0:
-            bv = list(av)
-        else:
-            bv = [_dash_rarea_chain_at(B, g, x[g])]
-        m = max(len(av), len(bv))
-        front = g == s and pre and len(av) < m
-        shift = m - len(av) if front else 0
-        if len(av) < m:
-            av = ([av[0]] * shift + av) if front else (
-                av + [av[-1]] * (m - len(av)))
-        if len(bv) < m:
-            bv = bv + [bv[-1]] * (m - len(bv))
-        own = -1
-        for j, k in enumerate(ka):
-            if A[k][3] == g:
-                own = j + shift
-                break
-        if own < 0:
-            for j, k in enumerate(kb):
-                if B[k][3] == g:
-                    own = j
-                    break
-        for k in range(m):
-            cols["x"].append(x[g])
-            cols["y1"].append(av[k])
-            cols["y2"].append(bv[k])
-            owner.append(g if k == own else -1)
-            pa = (((x[s], y1[s]) if clip and g < s else (x[g], av[k]))
-                  if ka else la)
-            pb = ((x[g], bv[k]) if kb
-                  else (B[0][1], B[0][2]) if g < b0 else lb)
-            for c, v in zip(_DASH_RAREA_OUTLINE_COLS, pa + pb):
-                cols[c].append(v)
-        if ka:
-            la = (x[s], y1[s]) if clip and g < s else (x[g], av[-1])
-        if kb:
-            lb = (x[g], bv[-1])
-    return ({k: np.asarray(v, dtype=float) for k, v in cols.items()},
-            np.asarray(owner, dtype=np.int64))
+    the default cmissing(y), as one VArea's vertices: the page's
+    ``dash_rarea_stairs`` (D80 batch 6; test/fixtures/rarea_gap_truth.json
+    G12, G19, S01-S14: each bound stepped through its own rows, the second
+    over the span of the first's rows, a group missing one bound's vertex
+    taking the point that bound's chain passes there).  *x*, *y1*, *y2*
+    are the rows in join order; *clip* (D80 batch 12) leaves out a
+    stepstair corner before y1's first row.  Returns ``(cols, owner)``:
+    ``cols`` maps "x", "y1", "y2" and the four _DASH_RAREA_OUTLINE_COLS to
+    float arrays; ``owner`` is, per vertex, the row whose own vertex it
+    is, or -1."""
+    r = _dash_js("dash_rarea_stairs", np.asarray(x, dtype=float),
+                 np.asarray(y1, dtype=float), np.asarray(y2, dtype=float),
+                 style, bool(clip), arrays="numpy")
+    cols = {k: np.asarray(r[k], dtype=float) for k in ("x", "y1", "y2")}
+    for k, v in zip(_DASH_RAREA_OUTLINE_COLS, r["o"]):
+        cols[k] = np.asarray(v, dtype=float)
+    return cols, np.asarray(r["owner"], dtype=np.int64)
 
 
 def _dash_fn_panel_spec(g, idx):
@@ -82728,33 +82334,24 @@ class DashRenderer:
     @staticmethod
     def _kpi_statistic(col: "pd.Series", stat: str, weights=None,
                        kind: str = "") -> float:
-        """Compute one KPI statistic the way Stata computes it.
+        """Compute one KPI statistic the way Stata computes it: the page's
+        ``dash_kpi_value``, over the column's kept values.
 
-        Two places computed these and both used pandas' defaults.  The
-        percentile rule is the one that matters: Stata uses Hyndman-Fan
-        **type 2** -- ``j = N*p/100``; an integer ``j`` gives
-        ``(x_j + x_{j+1})/2``, otherwise ``x_ceil(j)`` -- and pandas defaults
-        to type 7.  They disagree on real data: p75 of ``mpg`` in
-        ``sysuse auto`` is 25 in Stata and 24.75 in pandas.  The correct
-        implementation already existed in this module as
-        ``_stata_percentile``; the KPI paths simply never called it.
-
-        Variance and standard deviation use N-1, and skewness and kurtosis
-        are the biased m3/m2^1.5 and m4/m2^2, all matching Stata.
-
-        WP-31 H2k: *weights* (aligned with *col* by index when a Series,
-        else by position) and *kind* -- ``aweight``, ``fweight`` or
-        ``iweight`` -- give ``summarize [<kind>=w]``'s answer, measured in
+        Stata's percentile is Hyndman-Fan type 2 (p75 of ``mpg`` in
+        ``sysuse auto`` is 25, where pandas' default gives 24.75); variance
+        and standard deviation use N-1; skewness and kurtosis are the
+        biased m3/m2^1.5 and m4/m2^2.  WP-31 H2k: *weights* (aligned with
+        *col* by index when a Series, else by position) and *kind* --
+        ``aweight``, ``fweight`` or ``iweight`` -- give ``summarize
+        [<kind>=w]``'s answer, measured in
         test/fixtures/kpi_weights_truth.json: a row with a missing or zero
-        weight is dropped; the mean and the moments are weighted; the
-        variance divides by W - 1, where W is the sum of the weights, an
-        aweight's first scaled to sum to the observation count; ``count``
-        is r(N), the sum of the weights for an fweight and the observation
-        count otherwise; ``sum`` is the sum of weight times value under the
-        raw weights; ``semean`` is sd/sqrt(r(N)), tabstat's se(mean);
-        percentiles take the weighted rule
-        (:func:`_stata_weighted_percentile`); ``dcount`` ignores the
-        weights.  No weight is the unit weight, one body for both.
+        weight is dropped; the mean and the moments are weighted, an
+        aweight scaled to sum to the observation count; ``count`` is r(N);
+        ``sum`` is weight times value under the raw weights; ``semean`` is
+        sd/sqrt(r(N)); percentiles take the weighted rule; ``dcount``
+        ignores the weights.  Python reads the column: a string
+        variable's missing value "" is no value, and the weights are lined
+        up with the rows.
 
         Args:
             col:     The column, already reduced to non-missing values.
@@ -82772,8 +82369,6 @@ class DashRenderer:
         if not pd.api.types.is_numeric_dtype(col):
             # A Stata string variable -- held as pandas' string dtype or as
             # objects -- whose missing value is "", which dropna() keeps.
-            # count(make) with three makes blank read 74 where Stata counts
-            # 71, and dcount counted "" as a value.
             col = col[[not (isinstance(v, str) and v == "") for v in col]]
         if weights is None:
             w = np.ones(len(col))
@@ -82786,79 +82381,15 @@ class DashRenderer:
         if not keep.all():
             col = col[keep]
             w = w[keep]
-        n = len(col)
-        wkind = str(kind or "") if weights is not None else ""
-        if s == "count":
-            return float(w.sum()) if wkind == "fweight" else float(n)
-        if s == "dcount":
-            return float(col.nunique())
-        if s == "sum":
-            # Before the empty check: Stata's summarize gives r(sum) = 0 over
-            # no observations, and this gave missing (measured, test/
-            # fixtures/kpi_pctile_truth.json scope `empty').
-            return float((w * col.to_numpy(dtype=float)).sum()) if n else 0.0
-        if n == 0:
-            return float("nan")
-        v = col.to_numpy(dtype=float)
-        if s == "min":
-            return float(v.min())
-        if s == "max":
-            return float(v.max())
-        if s == "range":
-            return float(v.max() - v.min())
-        if s in ("mean", "sd", "var", "cv", "skewness", "kurtosis",
-                 "semean"):
-            tot = float(w.sum())
-            # An aweight is scaled to sum to the observation count.
-            wn = w * (n / tot) if wkind == "aweight" else w
-            big_w = float(n) if wkind == "aweight" else tot
-            m = float((wn * v).sum() / big_w)
-            if s == "mean":
-                return m
-            d = v - m
-            if s in ("skewness", "kurtosis"):
-                # Over one row Stata gives neither (kpi_pctile_truth.json
-                # scope "one"), as the page's dash_apply_kpis does: with a
-                # weight the mean carried the weight's rounding and
-                # m3/m2^1.5 read 1 or -1 (BUGS.md, "A weighted KPI's
-                # skewness and kurtosis over one row read 1 or -1").
-                if n < 2:
-                    return float("nan")
-                m2 = float((wn * d ** 2).sum() / big_w)
-                if not m2 > 0:
-                    return float("nan")
-                if s == "skewness":
-                    return float((wn * d ** 3).sum() / big_w / m2 ** 1.5)
-                return float((wn * d ** 4).sum() / big_w / m2 ** 2)
-            if n < 2 or not big_w > 1:
-                return float("nan")
-            var = float((wn * d ** 2).sum() / (big_w - 1))
-            if s == "var":
-                return var
-            sd = math.sqrt(var) if var >= 0 else float("nan")
-            if s == "sd":
-                return sd
-            if s == "semean":
-                r_n = tot if wkind == "fweight" else float(n)
-                return float(sd / math.sqrt(r_n))
-            return float(sd / m) if m else float("nan")
-
-        order = np.argsort(v, kind="stable")
-        srt = v[order]
-        # The weighted rule, or with no weight Stata's own percentile.
-        sw = None if weights is None else w[order]
-        if s == "iqr":
-            ps = (75.0, 25.0)
-        elif s in ("median", "p50"):
-            ps = (50.0,)
-        else:
-            _p = _dash_kpi_pctile(s)
-            if _p is None:
-                raise ValueError(f"Unknown KPI statistic: '{stat}'")
-            ps = (_p,)
-        got = [_stata_percentile(srt, p) if sw is None
-               else _stata_weighted_percentile(srt, sw, p) for p in ps]
-        return float(got[0] - got[1]) if s == "iqr" else float(got[0])
+        if len(col) and s not in _DASH_KPI_RULE_STATS \
+                and _dash_kpi_pctile(s) is None:
+            raise ValueError(f"Unknown KPI statistic: '{stat}'")
+        vals = (list(col) if s in ("count", "dcount")
+                and not pd.api.types.is_numeric_dtype(col)
+                else col.to_numpy(dtype=float))
+        return float(_dash_js("dash_kpi_value", vals, w,
+                              str(kind or "") if weights is not None else "",
+                              s, weights is not None))
 
     def _compute_kpi_stat_on_df(
         self, df: "pd.DataFrame", stat: str, varname: str,
@@ -88729,7 +88260,7 @@ class ServerAppBuilder:
                          "_dash_contour_panel_spec",
                          "_dash_rarea_one_bound",
                          # D80 batch 6: rarea's stairs under cmissing(y).
-                         "_dash_rarea_stairs", "_dash_rarea_chain_at",
+                         "_dash_rarea_stairs",
                          # extended missing values .a-.z (WP-31 G1).
                          "_dash_attach_missing_codes", "_dash_code_text",
                          "_dash_add_code_text", "_dash_label_key",
@@ -89048,8 +88579,8 @@ class ServerAppBuilder:
         out += ["", ""]
 
         out += ["_FIT_GRID = %d" % _FIT_GRID, "",
-                # WP-31 C11: lpoly's weight threshold, read by
-                # _compute_lpoly_fit and _lpoly_local_wls below.
+                # WP-31 C11: lpoly's weight threshold (the page's
+                # lpoly rules read their own spliced copy).
                 "_LPOLY_WEIGHT_EPS = %r" % (_LPOLY_WEIGHT_EPS,), "",
                 # WP-31 D35: lpoly's fitted-degree bound.
                 "_LPOLY_DEGREE_FIT_MAX = %d" % _LPOLY_DEGREE_FIT_MAX, "",
@@ -89174,7 +88705,7 @@ class ServerAppBuilder:
                     # WP-29 P0.9: lpolyci's analytic band (eq. 4) -- the
                     # kernel weights, the local fits on Part C's columns,
                     # the standard error and Stata's invnormal.
-                    _lpoly_kernel_weights, _lpoly_local_wls, _lpoly_se,
+                    _lpoly_se,
                     _dash_invnormal,
                     _dash_wls, _dash_fitci_std,
                     _dash_fitci_se, _natural_cubic_spline,

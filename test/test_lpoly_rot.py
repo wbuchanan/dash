@@ -766,15 +766,24 @@ class TestLocalFitRank:
             else:
                 assert dr._lpoly_kept_columns(G) == [0, 2]
         assert full == 46
-        calls = []
-        real = np.polyfit
-
-        def spy(*a, **k):
-            calls.append(1)
-            return real(*a, **k)
-        monkeypatch.setattr(dr.np, "polyfit", spy)
-        dr.GlyphMapper._compute_lpoly_fit(x, y, bwidth=h, degree=2,
-                                          kernel="biweight", n_grid=50)
-        assert len(calls) == full
+        # The page's local fit (ARCH-4 option B) gives the least-squares
+        # answer np.polyfit gives on every window that keeps all three
+        # columns -- the answer the pins against Stata hold
+        # (TestLpolyDegreeAgainstStata).
+        _, yf = dr.GlyphMapper._compute_lpoly_fit(x, y, bwidth=h, degree=2,
+                                                  kernel="biweight",
+                                                  x_grid=grid)
+        checked = 0
+        for i, x0 in enumerate(grid):
+            z = (x - x0) / h
+            kw = np.where(np.abs(z) < support, kfn(z), 0.0)
+            pos = kw > 0
+            if len(set(x[pos])) < 3:
+                continue
+            want = np.polyval(np.polyfit(x[pos], y[pos], deg=2,
+                                         w=np.sqrt(kw[pos])), x0)
+            assert yf[i] == pytest.approx(want, rel=1e-10), x0
+            checked += 1
+        assert checked == full
 
 

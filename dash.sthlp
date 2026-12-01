@@ -5565,7 +5565,7 @@ less does not count toward lpoly's two-observation rule, as in Stata, so
 Stata's 3 points.  Where Stata's result is decided by its own round-off
 ({cmd:lpoly ylin weight, degree(0)} with ylin = 2*weight+1, y = weight at
 degree 0 and 1, a variable near 1e-150 at {cmd:degree(2)}, drawn as
-Stata's line at y = 0), dash's exact arithmetic differs by at most 1e-14
+Stata's line at y = 0), dash's exact arithmetic differs by at most 2e-14
 relative.  As {cmd:twoway} does, {cmd:dash} counts the sample before it
 reads the options -- one observation is "insufficient observations",
 r(2001), whatever {cmd:pwidth()} says -- and refuses {cmd:bwidth()},

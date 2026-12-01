@@ -569,7 +569,12 @@ _SAVED_DIGEST = (
     # _fp_screen's, dash_fp_screen); script text only: the _FILTER_JS of
     # a43071f5 spliced into the new tree gives 8f4dafa; the same under
     # both Pythons.
-    "f38c212ff51d9f17c39695c6edf56f716fd94f5eb3b35182de56fd662593ff18")
+    # old -> new: f38c212 -> 5fcd4a7: ARCH-4 option B batch 1 (the KPI rule
+    # split out of dash_apply_kpis as dash_kpi_value; dash_dot_positions
+    # returns the ndots it used); script text only: the _FILTER_JS and
+    # _DASH_AXIS_FINISH_JS of fbae9031 spliced into the new tree, the engine
+    # started on the new script, give f38c212; the same under both Pythons.
+    "5fcd4a7f6b393c7bc5975ab9a27f2b7321af86b7bb2e83cf7fbf5732549c01d2")
 
 
 # ===========================================================================

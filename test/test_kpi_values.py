@@ -253,8 +253,14 @@ class TestPercentileKpisUseStatasRule:
                 f"{fn.__name__} still uses pandas' quantile, which is "
                 f"Hyndman-Fan type 7; Stata uses type 2"
             )
-        assert "_stata_percentile" in inspect.getsource(
+        # the statistic is the page's dash_kpi_value (ARCH-4 option B),
+        # whose percentile is dash_pctl, Stata's rule
+        assert "dash_kpi_value" in inspect.getsource(
             DashRenderer._kpi_statistic)
+        js = dash_render._FILTER_JS
+        rule = js[js.index("function dash_kpi_value("):]
+        rule = rule[:rule.index("\n}\n")]
+        assert "dash_pctl(s, p)" in rule and "quantile" not in rule
 
     def test_median_agrees_with_stata(self, truth, auto):
         want = _stat(truth, "all", "median")
@@ -355,9 +361,11 @@ class TestKpisUnderFiltering:
         js = dash_render._FILTER_JS
         helpers = js[js.index("function dash_pctl"):
                      js.index("// agg_sources is a Bokeh model list")]
-        lo = js.index("    if (stat === 'count') {")
-        hi = js.index("    let text;", lo)
-        block = js[lo:hi]
+        # The statistic is the page's dash_kpi_value, which the card's
+        # recompute calls (ARCH-4 option B moved it out of
+        # dash_apply_kpis, the build calls it too).
+        assert "function dash_kpi_value(" in helpers
+        assert "dash_kpi_value(vals, ws, wkind, k.stat, !!wcol)" in js
         harness = (
             helpers
             + "\nconst vals = " + json.dumps([float(v) for v in values]) + ";"
@@ -366,7 +374,7 @@ class TestKpisUnderFiltering:
             # an unweighted card's are ones.
             + "\nconst ws = vals.map(() => 1);"
             + "\nconst wcol = null;\nconst wkind = '';"
-            + "\nlet result = 0;\n" + block
+            + "\nconst result = dash_kpi_value(vals, ws, wkind, stat, !!wcol);"
             + "\nprocess.stdout.write(JSON.stringify(result));"
         )
         with tempfile.NamedTemporaryFile("w", suffix=".mjs",

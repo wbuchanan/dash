@@ -72,8 +72,9 @@ class TestTheServedAppCarriesTheBandHelpers(helpers_of(_src.TestTheServedAppCarr
         c = _case("a_d1_bw500_pw800")
         _doc, _w, ap = tl._served_doc(tmp_path, _spec_of(c), _df("auto"))
         text = open(ap).read()
-        for s in ("def _lpoly_kernel_weights(", "def _lpoly_local_wls(",
-                  "def _lpoly_se(", "def _dash_invnormal(", "_LPOLY_DF_TOL ="):
+        # the band's rules are the page's (ARCH-4 option B): the app
+        # carries their callers and the engine
+        for s in ("def _lpoly_se(", "def _dash_invnormal(", "def _dash_js("):
             assert s in text, s
         ns = {"__name__": "_lpci_exec"}
         with warnings.catch_warnings():

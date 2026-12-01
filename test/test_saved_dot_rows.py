@@ -58,9 +58,10 @@ class TestTheTwin:
                "c[0], c[1], c[2].map((v) => v === null ? NaN : v), c[3], "
                "c[4], c[5]))));\n")
         got = run_js(src)
-        for (lo, hi, vals, ext, nd, lim), (pos, rows) in zip(_CASES, got):
-            want_pos, want_rows, _ = dr.GlyphMapper._dot_positions(
+        for (lo, hi, vals, ext, nd, lim), (pos, rows, used) in zip(_CASES, got):
+            want_pos, want_rows, want_used = dr.GlyphMapper._dot_positions(
                 lo, hi, vals, ext, nd, limit=lim)
+            assert used == want_used, (lo, hi)
             assert np.allclose(pos, want_pos, rtol=0, atol=0), (lo, hi)
             assert list(rows) == [int(r) for r in want_rows], (lo, hi)
 

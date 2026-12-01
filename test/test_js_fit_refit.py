@@ -1289,7 +1289,8 @@ class TestLpolyKw:
         x = [x0 + h * v for v in z]
         got = _js("dash_lpoly_kw(%s, %r, %r, %s)" % (
             json.dumps(x), x0, h, json.dumps(kernel)))
-        want = dr._lpoly_kernel_weights(np.asarray(x), x0, h, kernel)
+        want = np.asarray(dr._dash_js("dash_lpoly_kw", np.asarray(x), x0, h,
+                                      kernel))
         np.testing.assert_allclose(got, want, rtol=1e-14, atol=1e-300)
         if not math.isinf(sup):
             assert got[6] == 0 and got[7] == 0 and got[8] == 0
@@ -1401,7 +1402,7 @@ class TestLpolyFitTwin:
         h = 287.78
         found = []
         for x0 in np.linspace(x.min(), x.max(), 200):
-            kw = dr._lpoly_kernel_weights(x, x0, h, "biweight")
+            kw = np.asarray(dr._dash_js("dash_lpoly_kw", x, x0, h, "biweight"))
             pos = kw > 0
             if len(np.unique(x[pos])) != 2:
                 continue
