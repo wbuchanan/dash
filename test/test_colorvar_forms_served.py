@@ -320,19 +320,22 @@ class TestTheBinsPlan(helpers_of(_src.TestTheBinsPlan)):
     def test_the_rows_of_level_lines(self):
         a = ColumnDataSource({"index": [2, 0], "v": [20.0, 0.0]})
         b = ColumnDataSource({"index": [1], "v": [10.0]})
-        ids, rows = dr._dash_cvar_bin_rows([a, b], "index", ["0", "1", "9"],
-                                           ["index", "v"])
+        ids, rows = dr._dash_js_on_models(
+            "dash_cvar_bin_rows", [a, b], "index", ["0", "1", "9"],
+            ["index", "v"])
         assert ids == ["0", "1", "2"]
-        assert rows["2"] == {"index": 2, "v": 20.0}
+        assert rows["2"] == {"index": 2.0, "v": 20.0}
 
 
 class TestTheKeptColourRows(helpers_of(_src.TestTheKeptColourRows)):
     def test_the_values_of_the_rows_kept(self):
         plan = {"rows": ColumnDataSource({"id": [1, 2, 3],
                                           "v": [30.0, None, 14.0]})}
-        assert dr._dash_cvar_kept(plan, {1, 3}) == [30.0, 14.0]
-        assert dr._dash_cvar_kept(plan, None) is None
-        assert dr._dash_cvar_kept({}, {1}) is None
+        kept = lambda pl, keep: dr._dash_js_on_models(  # noqa: E731
+            "dash_cvar_kept", pl, keep)
+        assert kept(plan, {1, 3}) == [30.0, 14.0]
+        assert kept(plan, False) is None
+        assert kept({}, {1}) is None
 
     def test_the_served_kept_identities(self):
         frame = pd.DataFrame({"mpg": [1.0, 2.0, 3.0]}, index=[5, 6, 7])

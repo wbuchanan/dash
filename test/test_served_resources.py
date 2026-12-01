@@ -583,8 +583,11 @@ _SAVED_DIGEST = (
     # dash_fill_dots records the ndots it used on its plan entry); script
     # text only: the _FILTER_JS and _DASH_AXIS_FINISH_JS of 7d534965
     # spliced into the new tree, the engine started on the new script,
-    # give ce54530; the same under both Pythons.
-    "616a3adf2a3bed9276ce59ee0dcd7e471513d5a8632f82588f58aca65a04a7e4")
+    # give ce54530; the same under both Pythons.  616a3ad -> 6df22a8:
+    # ARCH-4 option B batch 4 (the page's dash_cvar_kept and
+    # dash_cvar_relevel take the kept identities a caller holds); the same
+    # proof against 82f6e855.
+    "6df22a818a2638a104a37f6b2c694d0254a4c822e9480ff014257675287a370e")
 
 
 # ===========================================================================

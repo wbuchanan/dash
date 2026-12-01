@@ -50,11 +50,12 @@ class TestTheBarHelpers(helpers_of(_src.TestTheBarHelpers)):
     def test_the_step_bar(self):
         from bokeh.models import LinearColorMapper
         b = LinearColorMapper(palette=["#000000"], low=0.0, high=1.0)
-        dr._dash_cvar_step_bar({"bar": b}, ["#0000ff", "#ff0000"], [4.0],
-                               2.0)
+        dr._dash_js_on_models("dash_cvar_step_bar", {"bar": b},
+                              ["#0000ff", "#ff0000"], [4.0], 2.0)
         assert (list(b.palette), b.low, b.high) == (
             ["#0000ff", "#ff0000"], 2.0, 6.0)
-        dr._dash_cvar_step_bar({}, ["#0000ff"], [1.0], 1.0)
+        dr._dash_js_on_models("dash_cvar_step_bar", {}, ["#0000ff"], [1.0],
+                              1.0)
 
     # Parametrized over both formats: written in test_colorvar_steps.py, whose rows here are
     # the served application's (conftest._served_twin_rows).

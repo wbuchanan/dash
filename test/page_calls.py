@@ -10,6 +10,13 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 import dash_render as dr  # noqa: E402
 
 
+def cvar_ticks(lo, hi, spec=None):
+    """The page's colour-key ticks over *lo* .. *hi* by the tick *spec*
+    (``dash_cvar_ticks``: natscale #5, zlabel(#N)'s count with its
+    listed values, or zlabel(minmax)'s ends)."""
+    return dr._dash_js("dash_cvar_ticks", float(lo), float(hi), spec)
+
+
 def dot_positions(lo, hi, vals, extend=True, ndots=75, limit=None):
     """The page's dash_dot_positions as ``(positions, rows, ndots used)``:
     float positions, the index into *vals* each dot belongs to."""

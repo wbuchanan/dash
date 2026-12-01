@@ -25,6 +25,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(_HERE, ".."))
 
 import dash_render as dr  # noqa: E402
+import page_calls  # noqa: E402
 
 sys.path.insert(0, _HERE)
 import colour_bins as cb  # noqa: E402
@@ -238,7 +239,7 @@ def _stepped_bar(lo, hi):
     """WP-42 CV-8: (low, high) of the stepped key's bar over a layer's
     rows *lo* .. *hi*: the key's ticks (natscale #5), the cuts those at or
     above *lo*, one step beyond the first and the last."""
-    t = dr._dash_cvar_ticks(lo, hi, {"mode": "auto"})
+    t = page_calls.cvar_ticks(lo, hi, {"mode": "auto"})
     cuts = [x for x in t if x >= lo] or [lo]
     step = ((cuts[-1] - cuts[0]) / (len(cuts) - 1) if len(cuts) > 1
             else max(abs(hi - cuts[0]), abs(cuts[0] - lo), 1.0))
@@ -250,7 +251,7 @@ def _key_axis(lo, hi):
     layer's rows *lo* .. *hi*: from the lower of the minimum and the
     first tick (natscale #5) to the higher of the maximum and the last,
     as twoway runs it (colorvar_key_truth.json K_cont: 0 to 15,906)."""
-    t = dr._dash_cvar_ticks(lo, hi, {"mode": "auto"})
+    t = page_calls.cvar_ticks(lo, hi, {"mode": "auto"})
     return (min([lo] + t), max([hi] + t))
 
 

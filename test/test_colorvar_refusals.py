@@ -174,11 +174,12 @@ class TestTheRelevelTwins:
         assert py[2:] == [[3.0, 3.0], [3.0, 3.0, 3.0, 3.0], [3.0, 3.0]]
         assert py[0] == [20.0, 40.0, 60.0, 80.0]
 
-    def test_the_served_twin_passes_the_flag(self):
+    def test_the_relevel_passes_the_flag(self):
+        # ARCH-4 option B: the served app runs the page's own relevel
         src = _read("dash_render.py")
-        start = src.index("def _dash_cvar_relevel_bins(")
-        body = src[start:src.index("\ndef ", start + 10)]
-        assert 'discrete=bool(plan.get("discrete"))' in body
+        start = src.index("function dash_cvar_relevel_bins(")
+        body = src[start:src.index("\nfunction ", start + 10)]
+        assert "!!pl.minmax, !!pl.discrete)" in body
 
 
 class TestTheHelp:

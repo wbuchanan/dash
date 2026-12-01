@@ -327,8 +327,8 @@ class TestTheStepmapRelevel:
         assert plan["cbar"] is plan["keycell"]["axis"]
         # The Python twin over the foreign cars' prices: one swatch a
         # level, the axis's low end at or below the first tick.
-        dr._dash_cvar_relevel_stepmap(plan, [4749.0, 4816.0, 4453.0,
-                                             10372.0, 11385.0])
+        dr._dash_js_on_models("dash_cvar_relevel_stepmap", plan,
+                              [4749.0, 4816.0, 4453.0, 10372.0, 11385.0])
         src = plan["keycell"]["src"]
         # A level no price reaches draws no swatch, as twoway's (measured
         # 03nov2026): the levels from the lowest to the one holding the

@@ -80,11 +80,13 @@ class TestTheKeyCellHelpers(helpers_of(_src.TestTheKeyCellHelpers)):
         plan = {"keycell": dict(c._dash_keycell, pos={"1": 1.0, "3": 3.0},
                                 numeric=True, fmt="%8.0gc", dp="period")}
         plan["keycell"]["src"] = c._dash_keycell["src"]
-        dr._dash_cvar_keycell_levels(plan, ["1", "3"], ["#a", "#b"])
+        dr._dash_js_on_models("dash_cvar_keycell_levels", plan, ["1", "3"],
+                              ["#a", "#b"])
         assert list(c._dash_keycell["src"].data["y"]) == [1.0, 3.0]
         plan = {"keycell": c._dash_keycell, "discrete": False,
                 "fmt": "%8.0gc"}
-        dr._dash_cvar_keycell_bins(plan, [1.0, 5.0], [3.0], ["#a", "#b"])
+        dr._dash_js_on_models("dash_cvar_keycell_bins", plan, [1.0, 5.0],
+                              [3.0], ["#a", "#b"])
         assert list(c._dash_keycell["src"].data["y"]) == [2.0, 4.0]
 
     def test_the_step_relevel(self):
@@ -93,8 +95,8 @@ class TestTheKeyCellHelpers(helpers_of(_src.TestTheKeyCellHelpers)):
         ax.ticker.ticks = [0.0, 5000.0]
         ax.major_label_overrides = {0.0: "0", 5000.0: "5,000"}
         plan = {"keycell": c._dash_keycell, "cbar": ax, "zrange": None}
-        dr._dash_cvar_keycell_steps(plan, 3000.0, 6000.0, [5000.0],
-                                    ["#a", "#b"])
+        dr._dash_js_on_models("dash_cvar_keycell_steps", plan, 3000.0,
+                              6000.0, [5000.0], ["#a", "#b"])
         assert list(c._dash_keycell["src"].data["y"]) == [2500.0, 5500.0]
         assert ax.bounds == (0.0, 6000.0)
 

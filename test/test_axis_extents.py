@@ -573,6 +573,58 @@ class TestTheHelpers:
         assert [dr._dash_axis_hull(fig, e) for e in entries] == \
             [None] * len(entries)
 
+    def test_axis_hull_spans_each_bar_over_its_view(self):
+        # ARCH-4 option B: the page's dash_axis_hull reads each bar's centre
+        # and width over the rows its view keeps (an index or a boolean
+        # filter), a constant width or centre for every kept row; a bar
+        # whose column is missing draws none.
+        from bokeh.models import (BooleanFilter, CDSView, ColumnDataSource,
+                                  IndexFilter)
+        from bokeh.plotting import figure
+        fig = figure()
+        s = ColumnDataSource({"x": [1.0, 5.0, 9.0], "w": [2.0, 4.0, 6.0],
+                              "y": [1.0, 1.0, 1.0]})
+        r1 = fig.vbar(x="x", top="y", width="w", source=s)
+        r1.view = CDSView(filter=IndexFilter([0, 1]))
+        s2 = ColumnDataSource({"x": [20.0, 30.0], "y": [1.0, 1.0]})
+        r2 = fig.vbar(x="x", top="y", width=0.5, source=s2)
+        r2.view = CDSView(filter=BooleanFilter([False, True]))
+        r3 = fig.vbar(x=60.0, top="y", width=1.0, source=s2)
+        r3.view = CDSView(filter=BooleanFilter([False, False]))
+        r4 = fig.vbar(x="gone", top="y", width=1.0, source=s2)
+        e = {"ax": fig.xaxis[0], "kind": None, "letter": "x",
+             "name": "default", "lo": None, "hi": None, "bases": [],
+             "span": [], "pool": [r1, r2, r3, r4], "base": None}
+        assert dr._dash_axis_hull(fig, e) == (0.0, 30.25)
+        r3.view = CDSView(filter=BooleanFilter([True, False]))
+        assert dr._dash_axis_hull(fig, e) == (0.0, 60.5)
+        assert dr._dash_axis_hull(fig, dict(e, pool=[r4])) is None
+
+    def test_axis_hull_reads_its_values_on_a_log_axis(self):
+        # ARCH-4 option B: label positions, the data, a histogram's span,
+        # the placed #N ticks (under add's norescale the ticks without the
+        # added values) and a bar's ends join the hull; on a log axis no
+        # value at or below 0 does.
+        from bokeh.models import ColumnDataSource, FixedTicker
+        from bokeh.plotting import figure
+        fig = figure()
+        s = ColumnDataSource({"x": [1.0, 5.0], "w": [2.0, 4.0],
+                              "y": [1.0, 1.0]})
+        r = fig.vbar(x="x", top="y", width="w", source=s)
+        ax = fig.xaxis[0]
+        ax._dash_hull_ticks = [-1.0, 100.0]
+        e = {"ax": ax, "kind": "log", "letter": "x", "name": "default",
+             "lo": -5.0, "hi": 3.0, "bases": [0.0], "span": [0.5, 40.0],
+             "pool": [r], "base": None}
+        assert dr._dash_axis_hull(fig, e) == (0.5, 100.0)
+        ax.ticker = FixedTicker(ticks=[0.1, 50.0])
+        e["base"] = ax.ticker
+        assert dr._dash_axis_hull(fig, e) == (0.1, 100.0)
+        ax._dash_extra_norescale = True
+        ax._dash_hull_count_ticks = [1.0, 2.0]
+        assert dr._dash_axis_hull(fig, e) == (0.5, 100.0)
+        assert dr._dash_axis_hull(fig, dict(e, kind=None)) == (-5.0, 100.0)
+
     def test_limit_ranges_to_primary(self):
         from bokeh.models import ColumnDataSource, DataRange1d
         from bokeh.plotting import figure

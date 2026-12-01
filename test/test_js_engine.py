@@ -128,6 +128,138 @@ class TestStandIns:
             "dash_rescale_wsizes", S(data={"x": [1.0]}))
         assert set(after[0]) <= {"data"}
 
+    def test_a_stand_in_passed_twice_is_one_object(self):
+        S = dr.DashStandIn
+        refs = dr._DashJsRefs()
+        s = S(a=1.0)
+        assert dr._dash_js_enc([s, s], refs) == [
+            {"$s": [["a", 1.0]], "$k": 0}, {"$K": 0}]
+        assert refs.ref(s) == (0, False) and refs.items == [s]
+        # the page sets it once and it comes back as itself
+        b = S(palette=[], low=0.0, high=1.0)
+        _out, after = dr._dash_js_after(
+            "dash_cvar_step_bar", {"bar": b, "zrange": None},
+            ["#0000ff", "#ff0000"], [4.0], 2.0)
+        assert after[0]["bar"] is b
+        assert b == {"palette": ["#0000ff", "#ff0000"], "low": 2.0,
+                     "high": 6.0}
+
+    def test_a_model_goes_as_a_stand_in_of_its_properties(self):
+        from bokeh.models import ColumnDataSource, LinearColorMapper
+        from bokeh.plotting import figure
+        fig = figure()
+        src = ColumnDataSource({"x": np.array([0, 86400000],
+                                              dtype="datetime64[ms]"),
+                                "y": [1.0, 2.0]})
+        r = fig.scatter("x", "y", source=src)
+        m = LinearColorMapper(palette=["#000000"], low=0.0, high=1.0)
+        made = {}
+        got = dr._dash_standin_of({"r": r, "m": m, "f": fig, "again": m},
+                                  made)
+        assert got["m"] is got["again"] and got["m"].model is m
+        assert got["m"]["low"] == 0.0 and got["m"]["palette"] == ["#000000"]
+        # the data is a stand-in of its own; a date column in epoch ms
+        d = got["r"]["data_source"]["data"]
+        assert isinstance(d, dr.DashStandIn)
+        assert list(d["x"]) == [0.0, 86400000.0]
+        # a figure's renderers go bare unless met elsewhere: this one is
+        assert got["f"]["renderers"][0] is got["r"]
+        # a value spec as {"value"}; anything else as a bare stand-in
+        assert dr._dash_standin_of(dr._dash_standin_of, {}) == {}
+
+    def test_same_compares_values_not_containers(self):
+        same = dr._dash_standin_same
+        assert same(np.array([1.0, np.nan]), [1.0, math.nan])
+        assert same([None, "a"], [None, "a"])
+        assert not same([1.0], [1.0, 2.0])
+        assert same({"a": [1, 2]}, {"a": np.array([1.0, 2.0])})
+        assert not same(dr.DashStandIn(), dr.DashStandIn())
+        assert same(2, 2.0) and not same("a", "b")
+
+    def test_stand_ins_come_back_as_their_models(self):
+        from bokeh.models import Range1d
+        rng = Range1d(start=0, end=1)
+        st = dr._dash_standin_of(rng, {})
+        assert dr._dash_standin_models([st, {"k": st}, np.array([1.0])]) \
+            == [rng, {"k": rng}, [1.0]]
+        bare = dr.DashStandIn(a=1.0)
+        assert dr._dash_standin_models(bare) == {"a": 1.0}
+
+    def test_what_the_page_set_goes_back_in_the_model_s_types(self):
+        from bokeh.models import ColumnDataSource, FixedTicker, LinearAxis
+        ax = LinearAxis(ticker=FixedTicker(ticks=[0.0, 5.0]),
+                        major_label_overrides={0.0: "0", 5.0: "5"})
+        src = ColumnDataSource({"id": np.array([3, 4]), "v": [1.0, 2.0]})
+        made = {}
+        sa = dr._dash_standin_of(ax, made)
+        ss = dr._dash_standin_of(src, made)
+        # as the page leaves them: new labels, bounds, rows
+        sa["major_label_overrides"] = {"5": "five", "10": "10"}
+        sa["bounds"] = [0.0, 10.0]
+        ss["data"] = {"id": [4.0], "v": [2.0]}
+        dr._dash_standin_back(sa)
+        dr._dash_standin_back(ss, {"id"})
+        assert ax.major_label_overrides == {5.0: "five", 10.0: "10"}
+        assert ax.bounds == (0.0, 10.0)
+        assert src.data["id"] == [4] and isinstance(src.data["id"][0], int)
+        # a value it left as it was is not written again
+        before = ax.ticker
+        dr._dash_standin_back(made[id(ax.ticker)])
+        assert ax.ticker is before and list(before.ticks) == [0.0, 5.0]
+
+    def test_a_column_the_page_passes_on_stays_the_model_s_own(self):
+        # the page's key cell writes its text source anew with
+        # Object.assign: the column it passes on comes back as the very
+        # column the model holds, the one it made as a list
+        from bokeh.models import (ColumnDataSource, FixedTicker, LinearAxis,
+                                  Range1d)
+        texts = ColumnDataSource({"x": np.array([1.0]), "y": [0.0],
+                                  "text": ["t"]})
+        x = texts.data["x"]
+        tk = FixedTicker(ticks=[0.0, 10.0])
+        kc = {"src": ColumnDataSource({"y": []}), "ticker": tk,
+              "axis": LinearAxis(ticker=tk), "range": Range1d(0, 1),
+              "texts": [[texts, 0.5]], "mid": 12.0, "vert": True,
+              "inset": float(dr._DASH_KEY_AXIS_INSET)}
+        dr._dash_js_on_models("dash_cvar_keycell_update", kc, 0.0, 10.0,
+                              [5.0], ["#ff0000"], [0.0, 10.0],
+                              {0.0: "0", 10.0: "10"})
+        assert texts.data["x"] is x
+        rng = kc["range"]
+        assert texts.data["y"] == [rng.start + 0.5 * (rng.end - rng.start)]
+        assert isinstance(texts.data["y"], list)
+
+    def test_the_page_relevels_the_build_s_models(self):
+        # the page's own discrete relevel on the build's models: the mapper
+        # keeps the levels the rows hold, the legend their items (the same
+        # objects), each swatch its colour, the figure only their swatches
+        from bokeh.models import (CategoricalColorMapper, ColumnDataSource,
+                                  Legend, LegendItem)
+        from bokeh.plotting import figure
+        fig = figure()
+        src = ColumnDataSource({"c": ["a", "c", "a"], "y": [1.0, 2.0, 3.0]})
+        r = fig.scatter("y", "y", source=src)
+        sw = [fig.scatter([0.0], [0.0], fill_color="#999999",
+                          line_color="#999999") for _ in range(3)]
+        items = [LegendItem(label=k, renderers=[w]) for k, w in
+                 zip("abc", sw)]
+        lg = Legend(items=list(items))
+        m = CategoricalColorMapper(factors=["a", "b", "c"],
+                                   palette=["#aaaaaa", "#bbbbbb", "#cccccc"])
+        plan = {"renderer": r, "field": "c", "kind": "levels",
+                "levels": ["a", "b", "c"], "mapper": m,
+                "pals": {"2": ["#111111", "#222222"],
+                         "3": ["#111111", "#222222", "#333333"]},
+                "keys": [{"items": items, "legend": lg, "fig": fig,
+                          "anchor": r, "miss": None}]}
+        dr._dash_js_on_models("dash_cvar_relevel", [plan], False)
+        assert list(m.factors) == ["a", "c"]
+        assert list(m.palette) == ["#111111", "#222222"]
+        assert lg.items == [items[0], items[2]]
+        assert sw[2].glyph.fill_color == "#222222"
+        assert sw[1] not in fig.renderers and sw[0] in fig.renderers
+        assert fig.renderers.index(sw[0]) == fig.renderers.index(r) + 1
+
     def test_a_stand_in_is_an_object_to_the_page(self):
         assert dr._dash_js_enc(dr.DashStandIn(a=1.0)) == {"$s": [["a", 1.0]]}
         assert dr._dash_js_enc({"a": 1.0}) == {"$o": [["a", 1.0]]}

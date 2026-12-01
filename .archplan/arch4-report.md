@@ -221,8 +221,18 @@ Proof: each converted function against the old Python on the real calls of the 1
 | `a43071f5` | the fit grids (`_fit_grid`, `_fp_grid`, the weighted fp plot grid) |
 | `a2861633` | least squares, the band's standard error and the fp search (`_dash_wls`, `_dash_fitci_se`, `GlyphMapper._fp_fit`); `_fp_screen` and `_fp_prepare` deleted |
 | `af3817ce` | the cross medians of mband and mspline |
+| `5eb64ceb` | batch 1: lpoly's fit and band, the KPI statistic, rarea's stairs, the bar half-ends, the key levels' layout, the dot positions |
+| `964ecb60` | batch 2: the contour surface (thin-plate spline and Shepard) |
+| `5dbbc8f7` | batch 3a, on stand-ins for the page's objects: the axis bounds, the grid's nogextend, the reference lines' ends, the empty minmax labels, the median-band sample, the bar span, the weighted marker sizes |
+| `7d534965` | batch 3b: the contour-line legend, rarea's one-bound rows; two registry pairs found to be no twins |
+| `82f6e855` | batch 3c: dot's rows, the cmissing(n) band split, the default bases |
+| batch 4 | the axis hull; the served colour keys' relevel (thirteen pairs) through `_dash_js_on_models`, which runs a page function on the build's Bokeh models |
 
-Proof, each time: old against new on the record's real calls and on generated edge cases, types held; the output record under both Bokeh versions (callback text masked), every change measured against BR-B2 (`BASELINE-CHANGES.md` rows 4 to 6: at most 5.3e-14).
+Proof, each time: old against new on the record's real calls and on generated edge cases, types held; the output record under both Bokeh versions (callback text masked), every change measured against BR-B2 (`BASELINE-CHANGES.md` rows 4 to 8).  From batch 3 on the page's function runs unchanged on stand-ins, so its own record (L3) holds by construction, and the output record decides: batches 3a to 4 left all 1,002 entries identical under both Bokeh versions.
+
+### How a Python name runs the page's rule on the build's objects (batches 3 and 4)
+
+A page function that sets properties on the page's objects runs in the engine on stand-ins: a `DashStandIn` holds the properties the function reads, the function sets them by assignment or `setv`, and the build copies back what it set.  A stand-in is one object to the page however often a call passes it and comes back as itself, so a function that reorders a figure's renderers or a legend's items hands back the build's own objects.  `_dash_js_on_models` makes the stand-ins from the build's Bokeh models (the properties in `_DASH_STANDIN_PROPS`) and writes back only what changed, in the model's own types: a label keeps the key the model held, labels go in their positions' order (a JavaScript object puts whole-number keys first), bounds go as a pair, data the page wrote anew goes as lists with whole numbers kept whole, and a column the page passed on unchanged stays the model's own object.  Those last rules were set by the record: before them, eight served colour moves differed from the old Python in a label map's order and in lists against arrays, with the same values.
 
 ### Bugs the comparison found (fixed in commits of their own)
 
@@ -236,7 +246,9 @@ Proof, each time: old against new on the record's real calls and on generated ed
 
 Also fixed in the engine itself: its library left out the tables the page parses from JSON (lpoly's kernel supports and rule-of-thumb constants), `b9367ad6`.
 
-### Waiting on a ruling: numbers past BR-B2 on badly conditioned data
+### Numbers past BR-B2 on badly conditioned data (ruled 01dec2026)
+
+The maintainer allowed the contour surface's change on 01dec2026 (`BASELINE-CHANGES.md` row 8, with image pairs).  The lpoly entry is the weighted degree-3 lpolyci BR-B2 already names; the KPI case is on generated data, and no recorded page changed.
 
 Three families give numbers that differ from the old Python by more than BR-B2's 1e-9 where the problem is badly conditioned.  Both answers are equally accurate there: the difference is the order the page's arithmetic is done in (JavaScript loops, QR, a Jacobi SVD) against numpy's (LAPACK, pairwise sums).
 
@@ -252,6 +264,8 @@ The lpoly band's larger relative differences (up to 0.8) are round-off against r
 
 - The engine starts once per process, at the first rule a build runs: about 0.23 s, of which 0.19 s builds the library's text from the page's script blocks (measured 01dec2026; the cold first lowess call on 6,000 rows took 0.326 s, the rule itself 0.09 s).  In a Stata session the first `dash` command that draws a computed layer pays it.  The served app already carries the text built once (`_DASH_JS_LIBRARY_Z`); the package could do the same.
 - Timed alone (median of five), the page's rules have not been slower than the Python they replaced where measured: lowess 0.091 s against numpy's 0.141 s on 6,000 rows and equal on 10,000.
+- Two are slower: the contour surface's thin-plate solve at 1,000 points takes 5.65 s in the page against numpy's 0.10 s, and dot's positions over 7.5 million dots 0.83 s against 0.05 s.
+- A served colour move now sends each plan's models to the engine and back (the colour rows, the level lines' sources, the key's items); not yet timed on large data.
 
 ## Retirement list (proposed to the maintainer at ARCH-4's close)
 
@@ -267,9 +281,11 @@ Nothing below is removed before the maintainer approves the list (PLAN.md sectio
 
 | Measure | At the trial | Now |
 |---|---|---|
-| Pairs still written twice by hand (registry) | 136 (137 with the tick rule's pair, registered later) | 43 |
-| Pairs of a generated function and its definition | 0 | 56 |
-| Script functions with recorded vectors | 170 of 239 | 202 of 270 |
+| Pairs still written twice by hand (registry) | 136 (137 with the tick rule's pair, registered later) | 0 |
+| Pairs whose Python name runs the page's function in the engine | 0 | 131 of 170 |
+| Wrapper pairs over a generated function (E4) | 0 | 13 |
+| Pairs of a generated function and its definition | 0 | 26 |
+| Script functions with recorded vectors | 170 of 239 | 204 of 273 |
 
 ## Tests touched, and why
 

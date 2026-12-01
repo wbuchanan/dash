@@ -15613,6 +15613,16 @@ null,
 ],
 "kind": "models",
 "params": [
+"pl",
+"keep"
+]
+},
+"dash_cvar_kept_ids": {
+"blocks": [
+"_FILTER_JS"
+],
+"kind": "models",
+"params": [
 "pl"
 ]
 },
@@ -15720,7 +15730,8 @@ null,
 ],
 "kind": "models",
 "params": [
-"plans"
+"plans",
+"keep"
 ]
 },
 "dash_cvar_relevel_bins": {

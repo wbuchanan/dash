@@ -49,6 +49,7 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
+import page_calls  # noqa: E402
 from js_runner import JsSession  # noqa: E402
 from conftest import make_data_json, load_app  # noqa: E402
 from test_mode_parity import (_DF, _LABEL_NAMES, _VALUE_LABELS,  # noqa: E402
@@ -1362,7 +1363,7 @@ class TestTheColourKeyHoldsThroughAMove:
             # gradient over the kept range; twoway bins at its z ticks
             # (CV-8): the levels are cut again at the key's ticks over the
             # kept rows, one step beyond the end cuts.
-            t = dr._dash_cvar_ticks(lo, hi, {"mode": "auto"})
+            t = page_calls.cvar_ticks(lo, hi, {"mode": "auto"})
             cuts = [x for x in t if x >= lo] or [lo]
             step = ((cuts[-1] - cuts[0]) / (len(cuts) - 1) if len(cuts) > 1
                     else max(abs(hi - cuts[0]), abs(cuts[0] - lo), 1.0))

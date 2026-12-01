@@ -52,6 +52,7 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
+import page_calls  # noqa: E402
 import colour_bins as cb  # noqa: E402
 from conftest import exec_app  # noqa: E402
 from conftest import drawn_renderers  # noqa: E402
@@ -290,7 +291,7 @@ class TestADateColourKeyIsInStataUnits:
         (rend,) = cb.colour_renderers(root)
         days = [float(v) for v in dr._dash_date_units(
             cb.colour_values(rend), "td") if math.isfinite(v)]
-        want = [dr._dash_fmt_text(t, "%8.0gc") for t in dr._dash_cvar_ticks(
+        want = [dr._dash_fmt_text(t, "%8.0gc") for t in page_calls.cvar_ticks(
             min(days), max(days), {"mode": "auto"})]
         assert _bar_texts(root) == want
         assert want != ["15,000", "15,100", "15,200", "15,300", "15,400"]

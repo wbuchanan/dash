@@ -440,21 +440,42 @@ function dashjs_dec(v) {
     return out;
   }
   if ("$o" in v) return Object.fromEntries(v.$o.map((kv) => [kv[0], dashjs_dec(kv[1])]));
-  if ("$s" in v) return dashjs_standin(v.$s);
+  if ("$K" in v) return DASHJS_REFS[v.$K];
+  if ("$s" in v) return dashjs_standin(v.$s, v.$k, v.$d);
   if ("$e" in v) return new Set(v.$e.map(dashjs_dec));
   if ("$f" in v && v.$f === "identity") return (x) => x;
   throw new Error("an argument the engine cannot read");
 }
+// The stand-ins one call passes, by their number k ($k where a stand-in
+// is first met, $K where it is met again), and the ones its result has
+// written (a stand-in comes back once in full, then by its number).
+// A source's data ($d) has its columns known by where they came from, so
+// a column the function passes on comes back as that column ($C).
+let DASHJS_REFS = [], DASHJS_SREF = new WeakMap(), DASHJS_SEEN = new Set();
+let DASHJS_COLS = new WeakMap();
+function dashjs_args(text) {
+  DASHJS_REFS = []; DASHJS_SREF = new WeakMap(); DASHJS_SEEN = new Set();
+  DASHJS_COLS = new WeakMap();
+  return dashjs_dec(JSON.parse(text));
+}
 // A stand-in for one of the page's objects: its properties, set by the
 // page's setv() or by assignment, and a change signal that does nothing
 // (the build redraws nothing); neither method goes back to Python.
-function dashjs_standin(kvs) {
-  const o = Object.fromEntries(kvs.map((kv) => [kv[0], dashjs_dec(kv[1])]));
+function dashjs_standin(kvs, k, cols) {
+  const o = {};
   Object.defineProperty(o, "setv", {value: function (props) {
     Object.assign(this, props);
   }, enumerable: false});
   Object.defineProperty(o, "change", {value: {emit: function () {}},
                                       enumerable: false});
+  if (k !== undefined) { DASHJS_REFS[k] = o; DASHJS_SREF.set(o, k); }
+  for (const kv of kvs) {
+    const val = dashjs_dec(kv[1]);
+    Object.defineProperty(o, kv[0], {value: val, writable: true,
+                                     enumerable: true, configurable: true});
+    if (cols && k !== undefined && val !== null && typeof val === "object")
+      DASHJS_COLS.set(val, [k, kv[0]]);
+  }
   return o;
 }
 function dashjs_b64(a) {
@@ -470,6 +491,7 @@ function dashjs_enc(v) {
     if (Object.is(v, -0)) return {"$n": "-0"};
     return v;
   }
+  if (DASHJS_COLS.has(v)) return {"$C": DASHJS_COLS.get(v)};
   if (ArrayBuffer.isView(v) && !(v instanceof DataView))
     return {"$t": [v.constructor.name, dashjs_b64(v)]};
   if (Array.isArray(v)) {
@@ -483,7 +505,16 @@ function dashjs_enc(v) {
   }
   if (v instanceof Map)
     return {"$m": Array.from(v, (kv) => [dashjs_enc(kv[0]), dashjs_enc(kv[1])])};
+  if (v instanceof Set) return {"$e": Array.from(v, (x) => dashjs_enc(x))};
+  // a function handed in (the identity) comes back as nothing
+  if (typeof v === "function") return {"$u": 1};
   if (typeof v === "object") {
+    if (DASHJS_SREF.has(v)) {
+      const k = DASHJS_SREF.get(v);
+      if (DASHJS_SEEN.has(v)) return {"$S": [k, null]};
+      DASHJS_SEEN.add(v);
+      return {"$S": [k, Object.keys(v).map((n) => [n, dashjs_enc(v[n])])]};
+    }
     const p = Object.getPrototypeOf(v);
     if (p !== Object.prototype && p !== null)
       throw new Error("a result the engine cannot return");
@@ -499,7 +530,7 @@ function dashjs_fn(name) {
 }
 globalThis.dashjs_call = function (name, text) {
   const f = dashjs_fn(name);
-  return JSON.stringify(dashjs_enc(f.apply(null, dashjs_dec(JSON.parse(text)))));
+  return JSON.stringify(dashjs_enc(f.apply(null, dashjs_args(text))));
 };
 let dashjs_rows = null;
 let dashjs_asked = [];
@@ -522,7 +553,7 @@ globalThis.dashjs_call_stata = function (name, text, rows) {
   dashjs_rows = JSON.parse(rows);
   dashjs_asked = [];
   try {
-    const out = f.apply(null, dashjs_dec(JSON.parse(text)));
+    const out = f.apply(null, dashjs_args(text));
     return JSON.stringify({r: dashjs_enc(out), a: dashjs_asked});
   } finally {
     dashjs_rows = null;
@@ -530,13 +561,13 @@ globalThis.dashjs_call_stata = function (name, text, rows) {
 };
 globalThis.dashjs_call_after = function (name, text) {
   const f = dashjs_fn(name);
-  const a = dashjs_dec(JSON.parse(text));
+  const a = dashjs_args(text);
   const out = f.apply(null, a);
   return JSON.stringify([dashjs_enc(out), dashjs_enc(a)]);
 };
 globalThis.dashjs_map = function (name, text) {
   const f = dashjs_fn(name);
-  const a = dashjs_dec(JSON.parse(text));
+  const a = dashjs_args(text);
   const col = a[0], rest = a.slice(1), out = new Array(col.length);
   for (let i = 0; i < col.length; i++) out[i] = f(col[i], ...rest);
   return JSON.stringify(dashjs_enc(out));
@@ -554,7 +585,28 @@ class DashStandIn(dict):
     source), passed to :func:`_dash_js_after`: the properties the page's
     function reads, in a dict, which the function may set (by assignment
     or the page's ``setv``).  So the build runs the page's own function
-    and copies what it set onto its own Bokeh object (ARCH-4 option B)."""
+    and copies what it set onto its own Bokeh object (ARCH-4 option B).
+    One stand-in is one object to the page however often a call passes
+    it, and comes back as itself, holding what the function left in it."""
+
+
+class _DashJsRefs:
+    """The stand-ins one :func:`_dash_js_after` call passes, numbered in
+    the order the codec meets them: each goes to the engine in full once
+    and by its number after that, and comes back as itself."""
+
+    def __init__(self):
+        self.items, self.at = [], {}
+
+    def ref(self, s):
+        """``(number, first)``: stand-in *s*'s number in the call, and
+        whether this is the first time the call meets it."""
+        n = self.at.get(id(s))
+        if n is not None:
+            return n, False
+        n = self.at[id(s)] = len(self.items)
+        self.items.append(s)
+        return n, True
 
 
 class DashJsError(ValueError):
@@ -676,11 +728,12 @@ def _dash_js_key(k):
                     % type(k).__name__)
 
 
-def _dash_js_enc(v):
+def _dash_js_enc(v, refs=None):
     """*v* as the engine's JSON: a number JSON cannot hold as a tag; a 1-D
     numeric array as base64 little-endian doubles (the script receives a
     plain array), a 2-D one as one block of them (the script receives an
-    array of row arrays); a dict as its key and value pairs."""
+    array of row arrays); a dict as its key and value pairs.  With *refs*
+    (:class:`_DashJsRefs`) a stand-in met again goes by its number."""
     if v is None or isinstance(v, str):
         return v
     if isinstance(v, (bool, np.bool_)):
@@ -706,29 +759,54 @@ def _dash_js_enc(v):
             return {"$r": [base64.b64encode(np.ascontiguousarray(
                 v, dtype="<f8").tobytes()).decode("ascii"),
                 int(v.shape[0]), int(v.shape[1])]}
-        return [_dash_js_enc(x) for x in v.tolist()]
+        return [_dash_js_enc(x, refs) for x in v.tolist()]
     if isinstance(v, (list, tuple)):
-        return [_dash_js_enc(x) for x in v]
+        return [_dash_js_enc(x, refs) for x in v]
     if v is DASH_JS_IDENTITY:
         return {"$f": "identity"}
     if isinstance(v, (set, frozenset)):
-        return {"$e": [_dash_js_enc(x) for x in sorted(v, key=repr)]}
+        return {"$e": [_dash_js_enc(x, refs) for x in sorted(v, key=repr)]}
     if isinstance(v, DashStandIn):
-        return {"$s": [[_dash_js_key(k), _dash_js_enc(x)] for k, x in v.items()]}
+        if refs is None:
+            return {"$s": [[_dash_js_key(k), _dash_js_enc(x)]
+                           for k, x in v.items()]}
+        n, first = refs.ref(v)
+        if not first:
+            return {"$K": n}
+        out = {"$s": [[_dash_js_key(k), _dash_js_enc(x, refs)]
+                      for k, x in v.items()], "$k": n}
+        if getattr(v, "columns", False):
+            out["$d"] = 1   # a source's data: its columns come back by name
+        return out
     if isinstance(v, dict):
-        return {"$o": [[_dash_js_key(k), _dash_js_enc(x)] for k, x in v.items()]}
+        return {"$o": [[_dash_js_key(k), _dash_js_enc(x, refs)]
+                       for k, x in v.items()]}
     raise TypeError("dash: a %s cannot be passed to the page's library"
                     % type(v).__name__)
 
 
-def _dash_js_dec(v, arrays="list"):
+def _dash_js_dec(v, arrays="list", refs=None):
     """The engine's JSON as Python: a number as a float (JavaScript has no
     integers), undefined as None, an object as a dict, a Map as a dict, a
     numeric array as a list of floats, or with *arrays* "numpy" as a numpy
-    array."""
+    array; a stand-in of *refs* (:class:`_DashJsRefs`) as itself, holding
+    the properties the call left in it."""
     if isinstance(v, list):
-        return [_dash_js_dec(x, arrays) for x in v]
+        return [_dash_js_dec(x, arrays, refs) for x in v]
     if isinstance(v, dict):
+        if "$C" in v:
+            # a column of a source's data, passed on unchanged: the very
+            # object that was sent
+            n, name = v["$C"]
+            return refs.items[int(n)].sent[name]
+        if "$S" in v:
+            n, kvs = v["$S"]
+            st = refs.items[int(n)]
+            if kvs is not None:
+                new = {k: _dash_js_dec(x, arrays, refs) for k, x in kvs}
+                st.clear()
+                st.update(new)
+            return st
         if "$n" in v:
             return {"NaN": math.nan, "Infinity": math.inf,
                     "-Infinity": -math.inf, "-0": -0.0}[v["$n"]]
@@ -739,24 +817,32 @@ def _dash_js_dec(v, arrays="list"):
                                                  else v["$t"][1]), dtype="<f8")
             return raw.copy() if arrays == "numpy" else raw.tolist()
         if "$o" in v:
-            return {k: _dash_js_dec(x, arrays) for k, x in v["$o"]}
+            return {k: _dash_js_dec(x, arrays, refs) for k, x in v["$o"]}
         if "$m" in v:
-            return {_dash_js_dec(k, arrays): _dash_js_dec(x, arrays)
+            return {_dash_js_dec(k, arrays, refs): _dash_js_dec(x, arrays,
+                                                                refs)
                     for k, x in v["$m"]}
+        if "$e" in v:
+            items = [_dash_js_dec(x, arrays, refs) for x in v["$e"]]
+            try:
+                return set(items)
+            except TypeError:
+                return items
     return v
 
 
-def _dash_js_run(entry, name, args, rows=None):
+def _dash_js_run(entry, name, args, rows=None, refs=None):
     """The engine's JSON text for one call of the page's *name* through
     the glue's *entry* ("dashjs_call", "dashjs_map", or "dashjs_call_stata"
-    with Stata's answers *rows*); a JavaScript exception is raised as
+    with Stata's answers *rows*; *refs* numbers the stand-ins of a
+    "dashjs_call_after"); a JavaScript exception is raised as
     DashJsError.  The call is one eval of a line
     that holds the arguments as text: one crossing to the engine (about 90
     µs), where calling a function object costs several (measured
     01dec2026)."""
     st = _dash_js_engine()
-    text = json.dumps([_dash_js_enc(a) for a in args], separators=(",", ":"),
-                      allow_nan=False)
+    text = json.dumps([_dash_js_enc(a, refs) for a in args],
+                      separators=(",", ":"), allow_nan=False)
     try:
         out = st["call"]("%s(%s,%s%s)" % (
             entry, json.dumps(name), json.dumps(text),
@@ -780,10 +866,260 @@ def _dash_js_after(name, *args, arrays="list"):
     """Call the page's function *name* in the engine with *args* -- among
     them :class:`DashStandIn` objects for the page objects it sets -- and
     return ``(result, args)``: its result and its arguments as it left
-    them (a stand-in comes back as a dict of its properties)."""
+    them.  A stand-in is one object to the function however often it is
+    passed, and comes back as itself, holding the properties the function
+    left in it."""
+    refs = _DashJsRefs()
     out, after = _dash_js_dec(json.loads(_dash_js_run(
-        "dashjs_call_after", name, args), parse_int=float), arrays)
+        "dashjs_call_after", name, args, None, refs), parse_int=float),
+        arrays, refs)
     return out, after
+
+
+#: The properties of a Bokeh model :func:`_dash_js_on_models` hands a page
+#: function (each where the model has it): what the page's functions that
+#: run on the build's models read and set -- a renderer's glyph and source,
+#: a source's data, a glyph's colours, a legend's and an item's entries, a
+#: figure's renderers, a colour mapper's levels, a bar's or an axis's
+#: ticks, labels and bounds, a range's ends.  A Label's ``y`` goes too.
+_DASH_STANDIN_PROPS = ("data_source", "glyph", "data", "line_color",
+                       "fill_color", "items", "renderers", "label",
+                       "factors", "palette", "low", "high", "ticker",
+                       "major_label_overrides", "ticks", "bounds", "start",
+                       "end")
+
+
+def _dash_standin_of(v, made, deep=True):
+    """*v* with each Bokeh model in it (in dicts, lists and the models'
+    own properties) a :class:`DashStandIn` of its
+    :data:`_DASH_STANDIN_PROPS`, one for each model however often it is
+    met (*made*: ``{id(model): stand-in}``; the stand-in's ``model`` is
+    its model, ``sent`` what it held when made).  A figure's renderers go
+    as bare stand-ins (*deep* False: the page orders them), unless met
+    elsewhere.  A source's data is a stand-in too, so the call can tell a
+    replaced one; a date column goes as epoch milliseconds; a value spec
+    as ``{"value"}`` or ``{"field"}``; anything else the engine cannot
+    hold as a bare stand-in that comes back as itself."""
+    from bokeh.model import Model
+    from bokeh.models import LegendItem
+    from bokeh.core.property.vectorization import Field, Value
+    if isinstance(v, Model):
+        st = made.get(id(v))
+        if st is None:
+            st = made[id(v)] = DashStandIn()
+            st.model, st.deep, st.sent = v, False, {}
+        if deep and not st.deep:
+            st.deep = True
+            props = v.properties()
+            for p in _DASH_STANDIN_PROPS:
+                if p not in props:
+                    continue
+                if p == "data":
+                    d = DashStandIn((c, _dash_standin_of(col, made))
+                                    for c, col in dict(v.data).items())
+                    d.model, d.sent, d.columns = None, dict(d), True
+                    st[p] = d
+                    continue
+                try:
+                    val = getattr(v, p)
+                except ValueError:
+                    continue        # a property with no value set
+                st[p] = _dash_standin_of(
+                    val, made,
+                    deep=p != "renderers" or isinstance(v, LegendItem))
+            y = getattr(v, "y", None) if "y" in props else None
+            if isinstance(y, (int, float)) and not isinstance(y, bool):
+                st["y"] = float(y)
+            st.sent = dict(st)
+        return st
+    if isinstance(v, DashStandIn):
+        return v
+    if isinstance(v, dict):
+        return {k: _dash_standin_of(x, made, deep) for k, x in v.items()}
+    if isinstance(v, (list, tuple)):
+        return [_dash_standin_of(x, made, deep) for x in v]
+    if isinstance(v, (set, frozenset)):
+        return set(v)
+    if isinstance(v, np.ndarray):
+        if v.dtype.kind in "Mm":
+            return _dash_float_values(v, coerce=True)
+        return v
+    if isinstance(v, Value):
+        return {"value": _dash_standin_of(v.value, made)}
+    if isinstance(v, Field):
+        return {"field": v.field}
+    if v is None or isinstance(v, (str, bool, int, float, np.bool_,
+                                   np.integer, np.floating)):
+        return v
+    if isinstance(v, np.datetime64) or (hasattr(v, "year")
+                                        and hasattr(v, "month")):
+        # a date or a time: epoch milliseconds, as a date column goes
+        return float(_dash_float_values([v], coerce=True)[0])
+    bare = DashStandIn()
+    bare.model, bare.deep, bare.sent = None, False, {}
+    return bare
+
+
+def _dash_standin_same(a, b):
+    """Whether two values of a stand-in's property hold the same thing: a
+    stand-in only itself; arrays and lists element by element (NaN and
+    None each matching itself); dicts by key; numbers by value."""
+    if a is b:
+        return True
+    if isinstance(a, DashStandIn) or isinstance(b, DashStandIn):
+        return False
+    seq = (list, tuple, np.ndarray)
+    if isinstance(a, seq) and isinstance(b, seq):
+        if len(a) != len(b):
+            return False
+        try:
+            fa = np.asarray(a, dtype=float)
+            fb = np.asarray(b, dtype=float)
+            if (np.asarray(a).dtype.kind in "fiub"
+                    and np.asarray(b).dtype.kind in "fiub"):
+                return bool(np.array_equal(fa, fb, equal_nan=True))
+        except (TypeError, ValueError):
+            pass
+        return all(_dash_standin_same(x, y) for x, y in zip(a, b))
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(
+            _dash_standin_same(a[k], b[k]) for k in a)
+    num = (int, float, np.integer, np.floating)
+    if isinstance(a, num) and isinstance(b, num) \
+            and not isinstance(a, (bool, np.bool_)) \
+            and not isinstance(b, (bool, np.bool_)):
+        return float(a) == float(b) or (a != a and b != b)
+    try:
+        return bool(a == b)
+    except (TypeError, ValueError):
+        return False
+
+
+def _dash_standin_models(v):
+    """A value a page function returned or set, its stand-ins back as their
+    models (a stand-in of no model as a dict) and its arrays as lists."""
+    if isinstance(v, DashStandIn):
+        m = getattr(v, "model", None)
+        return m if m is not None else {
+            k: _dash_standin_models(x) for k, x in v.items()}
+    if isinstance(v, dict):
+        return {k: _dash_standin_models(x) for k, x in v.items()}
+    if isinstance(v, (list, tuple)):
+        return [_dash_standin_models(x) for x in v]
+    if isinstance(v, np.ndarray):
+        return v.tolist()
+    return v
+
+
+def _dash_standin_back(st, ints=()):
+    """Set on stand-in *st*'s model what the page's function set on *st*:
+    each property whose value it changed, when the model's value differs
+    (a model is written only when its value changes).  Stand-ins go back
+    as their models; a label of numbers keeps the key the model held for
+    it, else takes the number, the labels in their positions' order;
+    bounds go as a pair, a label text as a value; data the page wrote anew
+    goes whole and a column it changed in place alone, as lists, whole
+    numbers staying whole in a column of *ints* or one that held them."""
+    from bokeh.core.property.vectorization import value as _bkv
+    m = getattr(st, "model", None)
+    if m is None or not st.deep:
+        return
+    for p, sent in st.sent.items():
+        new = st.get(p)
+        if p == "data":
+            cur, new, own = m.data, new or {}, sent.sent
+            if new is sent:
+                # the page changed the data in place: what it changed
+                changed = {c: v for c, v in new.items()
+                           if v is not own.get(c) and (
+                               c not in own
+                               or not _dash_standin_same(v, own[c]))}
+                if not changed and set(new) == set(own):
+                    continue
+            else:
+                # the page wrote new data: the model takes it whole, a
+                # column it passed on unchanged staying the model's own
+                changed = {c: v for c, v in new.items()
+                           if v is not own.get(c)}
+            cols = {}
+            for c, v in changed.items():
+                vals = _dash_standin_models(v)
+                was = cur.get(c)
+                if isinstance(was, np.ndarray):
+                    whole = c in ints or was.dtype.kind in "iu"
+                else:
+                    whole = c in ints or (bool(was) and all(
+                        isinstance(x, (int, np.integer))
+                        and not isinstance(x, (bool, np.bool_))
+                        for x in was if x is not None))
+                if whole:
+                    vals = [int(x) if isinstance(x, float) and x.is_integer()
+                            else x for x in vals]
+                cols[c] = vals
+            # the whole data at once, so no column is ever of another
+            # length than the rest
+            m.data = {c: cols[c] if c in cols else cur[c] for c in new}
+            continue
+        if _dash_standin_same(new, sent):
+            continue
+        val = _dash_standin_models(new)
+        cur = getattr(m, p)
+        if p == "major_label_overrides" and isinstance(val, dict):
+            keys = {_dash_js_key(k): k for k in dict(cur or {})}
+            out = {}
+            for k, t in val.items():
+                if k in keys:
+                    out[keys[k]] = t
+                    continue
+                try:
+                    out[float(k)] = t
+                except ValueError:
+                    out[k] = t
+            if all(isinstance(k, (int, float)) and not isinstance(k, bool)
+                   for k in out):
+                # positions in order (a page object puts whole numbers
+                # first)
+                out = dict(sorted(out.items()))
+            val = out
+        elif p == "bounds" and isinstance(val, list):
+            val = tuple(val)
+        elif p == "label" and isinstance(val, dict) and "value" in val:
+            if str(getattr(cur, "value", cur)) == str(val["value"]):
+                continue
+            val = _bkv(val["value"])
+        if p in ("items", "renderers"):
+            if [id(x) for x in cur or ()] != [id(x) for x in val]:
+                setattr(m, p, val)
+        elif not _dash_standin_same(cur, val):
+            setattr(m, p, val)
+
+
+def _dash_js_on_models(name, *args):
+    """Call the page's function *name* on *args*, in which the build's
+    Bokeh models stand (in dicts and lists, at any depth): each model goes
+    as a stand-in (:func:`_dash_standin_of`), and what the function set on
+    it is set on the model (:func:`_dash_standin_back`; a model is written
+    only when its value changes).  So a Python name runs the page's own
+    rule on the build's objects (ARCH-4 option B).  Returns the function's
+    result, its stand-ins as their models."""
+    made = {}
+    conv = [_dash_standin_of(a, made) for a in args]
+    ints = set()
+    for st in made.values():
+        d = st.get("data") if isinstance(st.get("data"), DashStandIn) else {}
+        for c, col in (d or {}).items():
+            if isinstance(col, np.ndarray):
+                if col.dtype.kind in "iu" and col.size:
+                    ints.add(c)
+            elif isinstance(col, list) and col and all(
+                    isinstance(x, (int, np.integer))
+                    and not isinstance(x, (bool, np.bool_))
+                    for x in col if x is not None):
+                ints.add(c)
+    out, _after = _dash_js_after(name, *conv, arrays="numpy")
+    for st in list(made.values()):
+        _dash_standin_back(st, ints)
+    return _dash_standin_models(out)
 
 
 def _dash_js_map(name, column, *args, arrays="list"):
@@ -54459,14 +54795,27 @@ function dash_cvar_relevel_bins(pl, kv) {
     fig.renderers = rest.slice(0, at).concat(swKeep, rest.slice(at));
   }
 }
-function dash_cvar_kept(pl) {
-  // _dash_cvar_kept: the colour values of the plan's colour rows (pl.rows,
-  // the build's domain, a row with a missing x or y included) whose
-  // identity the move keeps under the filters that apply to the layer's
-  // source (its derived copy's or its graph source's use); null without
-  // rows, or outside a filter callback.
+function dash_cvar_kept(pl, keep) {
+  // The colour values of the plan's colour rows (pl.rows, the build's
+  // domain, a row with a missing x or y included) whose identity the move
+  // keeps: keep (a Set) when the caller holds it (the served app; false
+  // when it holds none), else the identities the filters that apply to
+  // the layer's source keep (its derived copy's or its graph source's
+  // use); null without rows or kept identities, or outside a filter
+  // callback.
   const rw = pl.rows;
-  if (!rw || !rw.data || typeof dash_ids_for !== "function") return null;
+  if (!rw || !rw.data || keep === false) return null;
+  if (keep === null || keep === undefined) keep = dash_cvar_kept_ids(pl);
+  if (keep === null) return null;
+  const ids = rw.data.id || [], vs = rw.data.v || [];
+  const out = [];
+  for (let i = 0; i < ids.length; i++) if (keep.has(ids[i])) out.push(vs[i]);
+  return out;
+}
+function dash_cvar_kept_ids(pl) {
+  // The identities the move keeps under the filters that apply to the
+  // plan's layer; null outside a filter callback.
+  if (typeof dash_ids_for !== "function") return null;
   const cands = [];
   if (pl.renderer && pl.renderer.data_source) cands.push(pl.renderer.data_source);
   for (const s of pl.inputs || []) cands.push(s);
@@ -54480,17 +54829,16 @@ function dash_cvar_kept(pl) {
     const gi = gs.indexOf(s);
     if (gi >= 0) { use = _graph_use[gi]; break; }
   }
-  const keep = dash_ids_for(use);
-  const ids = rw.data.id || [], vs = rw.data.v || [];
-  const out = [];
-  for (let i = 0; i < ids.length; i++) if (keep.has(ids[i])) out.push(vs[i]);
-  return out;
+  return dash_ids_for(use);
 }
-function dash_cvar_relevel(plans) {
+function dash_cvar_relevel(plans, keep) {
+  // keep: the identities the move keeps, when the caller holds them (the
+  // served app's _dash_cvar_relevel; false when it holds none); else the
+  // page's filters give them.
   const none = (v) => v === null || v === undefined
     || (typeof v === "number" && isNaN(v));
   for (const pl of plans || []) {
-    const kv = dash_cvar_kept(pl);
+    const kv = dash_cvar_kept(pl, keep);
     if (pl.kind === "steps") { dash_cvar_relevel_steps(pl, kv); continue; }
     if (pl.kind === "stepmap") { dash_cvar_relevel_stepmap(pl, kv); continue; }
     if (pl.kind === "bins") { dash_cvar_relevel_bins(pl, kv); continue; }
@@ -58794,18 +59142,25 @@ def _dash_axis_hull(fig, e):
     values (``fig._dash_scale_values`` on the figure's own range,
     ``fig._dash_scale_values2`` on a second one).  WP-30 P1.3a: every
     axis has a hull -- those, the data the entry's layers draw (``lo``/
-    ``hi``), a bar's full width (a VBar's ``x`` plus or minus half its
-    width on x, an HBar's ``y`` plus or minus half its height on y) and
-    the ``#N`` or default ticks placed on the axis.  On a log axis no
-    value at or below 0 counts.
+    ``hi``), a histogram's span (``span``, WP-34 AX-4), a bar's full width
+    (a VBar's ``x`` plus or minus half its width on x, an HBar's ``y``
+    plus or minus half its height on y, over its view's rows) and the
+    ``#N`` or default ticks placed on the axis.  On a log axis no value
+    at or below 0 counts.
+
+    The hull is the page's own ``dash_axis_hull`` (ARCH-4 option B), run
+    on the axis's plan entry and stand-ins for the bars' sources and
+    views; Python finds the explicit values, the placed ticks (under
+    add's norescale the placed ticks without the added values, WP-30
+    P1.18b) and each bar's columns.
     """
     from bokeh.models import CustomJSTicker, FixedTicker
     ax, kind = e["ax"], e.get("kind")
 
-    # A value counts when it is a finite number (positive on a log axis).
-    ok = (lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)
-          and math.isfinite(float(v))
-          and (float(v) > 0 if kind == "log" else True))
+    # A value the page reads: a number (the page leaves out a non-finite
+    # one, and one at or below 0 on a log axis).
+    num = (lambda v: isinstance(v, (int, float))
+           and not isinstance(v, bool))
 
     name = e.get("name", "default")
     explicit = []
@@ -58819,30 +59174,29 @@ def _dash_axis_hull(fig, e):
     else:
         explicit += list((getattr(fig, "_dash_scale_values2", None)
                           or {}).get(name, []))
-    vals = [float(v) for v in explicit if ok(v)]
-    vals += [float(v) for v in (e.get("lo"), e.get("hi"))
-             if v is not None and ok(v)]
-    vals += [float(v) for v in e.get("bases") or () if ok(v)]
-    # WP-34 AX-4: a histogram's span -- its midpoints plus or minus half a
-    # bar and |baroffset()| bars -- joins the hull, not the tick input.
-    vals += [float(v) for v in e.get("span") or () if ok(v)]
     # The #N ticks twoway places over the widened scale reach the axis.
+    placed = None
     t = ax.ticker
     if e.get("base") is not None:
         fixed = t if isinstance(t, FixedTicker) else (
             dict(t.args or {}).get("base")
             if isinstance(t, CustomJSTicker) else None)
         if isinstance(fixed, FixedTicker):
-            _placed = fixed.ticks
+            placed = fixed.ticks
             if getattr(ax, "_dash_extra_norescale", False) and getattr(
                     ax, "_dash_hull_count_ticks", None) is not None:
                 # WP-30 P1.18b: add norescale -- the placed ticks without
                 # the added values (twoway a07: 50 drawn, axis 10-41).
-                _placed = ax._dash_hull_count_ticks
-            vals += [float(v) for v in _placed if ok(v)]
-    vals += [float(v) for v in (getattr(ax, "_dash_every_extra", None)
-                                or ()) if ok(v)]
-    # A bar's outer half-width, read with numpy over the view's rows.
+                placed = ax._dash_hull_count_ticks
+    models, layers, bars = [], [], []
+    span = [float(v) for v in e.get("span") or () if num(v)]
+    if span:
+        # WP-34 AX-4: a histogram's span joins the hull, not the tick
+        # input (the page's span columns, hfields).
+        layers.append({"src": 0.0, "filt": -1.0, "fk": "", "units": [],
+                       "hfields": ["s"]})
+        models.append({"data": {"s": span}})
+    # Each bar's centre and size columns (or constants) over its view.
     letter = e.get("letter")
     glyph_name, centre, size = (("VBar", "x", "width") if letter == "x"
                                 else ("HBar", "y", "height"))
@@ -58860,22 +59214,8 @@ def _dash_axis_hull(fig, e):
             continue
         data = src.data
         first = next(iter(data), None)
-        n = len(data[first]) if first else 0
-        filt = getattr(getattr(r, "view", None), "filter", None)
-        rows = None
-        if filt is not None:
-            idx = _dash_prop(filt, "indices")
-            if idx is None:
-                bools = _dash_prop(filt, "booleans")
-                if bools is not None:
-                    rows = np.flatnonzero(
-                        np.asarray(list(bools)[:n], dtype=bool))
-            else:
-                rows = np.asarray(list(idx), dtype=np.int64)
-                rows = rows[(rows >= 0) & (rows < n)]
-        nrows = n if rows is None else len(rows)
-        got = []
-        for prop in (centre, size):
+        bar, cols = {"src": float(len(models)), "filt": -1.0, "fk": ""}, {}
+        for key, prop in (("c", centre), ("w", size)):
             v = getattr(g, prop)
             field = (v if isinstance(v, str)
                      else v.get("field") if isinstance(v, dict)
@@ -58883,38 +59223,46 @@ def _dash_axis_hull(fig, e):
             if field:
                 if field not in data:
                     break
-                col = _dash_float_values(data[field], coerce=True)
-                if rows is not None:
-                    col = col[rows[rows < len(col)]]
-                _u = _dash_spec_units(v)
+                cols[key] = np.asarray(
+                    _dash_float_values(data[field], coerce=True), dtype=float)
+                bar[key + "f"] = key
+                _u = _dash_spec_units(v) if key == "c" else None
                 if _u:
                     # Drawn through dash's date transform (WP-30 P1.23a).
-                    col = _dash_date_units(col, _u)
-                got.append(col)
+                    bar["cunits"] = _u
                 continue
-            const = (v if isinstance(v, (int, float))
-                     and not isinstance(v, bool)
-                     else v.get("value") if isinstance(v, dict)
+            const = (v if num(v) else v.get("value") if isinstance(v, dict)
                      else getattr(v, "value", None))
-            if not isinstance(const, (int, float)) or isinstance(const,
-                                                                 bool):
+            if not num(const) or not math.isfinite(float(const)):
                 break
-            got.append(np.full(nrows, float(const)))
-        if len(got) != 2:
-            continue
-        m = min(len(got[0]), len(got[1]))
-        cs, ws = got[0][:m], got[1][:m]
-        keep = np.isfinite(cs) & np.isfinite(ws)
-        ends = np.concatenate([cs[keep] - ws[keep] / 2.0,
-                               cs[keep] + ws[keep] / 2.0])
-        ends = ends[np.isfinite(ends)]
-        if kind == "log":
-            ends = ends[ends > 0]
-        if ends.size:
-            vals += [float(ends.min()), float(ends.max())]
-    if not vals:
-        return None
-    return min(vals), max(vals)
+            bar[key + "v"] = float(const)
+        else:
+            if not cols:
+                # Constants alone: the page reads the source's row count.
+                cols["n"] = np.zeros(len(data[first]) if first else 0)
+            models.append({"data": cols})
+            filt = getattr(getattr(r, "view", None), "filter", None)
+            idx = _dash_prop(filt, "indices") if filt is not None else None
+            bools = (_dash_prop(filt, "booleans")
+                     if filt is not None and idx is None else None)
+            if idx is not None:
+                bar.update(filt=float(len(models)), fk="idx")
+                models.append({"indices": [float(i) for i in idx]})
+            elif bools is not None:
+                bar.update(filt=float(len(models)), fk="bool")
+                models.append({"booleans": [bool(b) for b in bools]})
+            bars.append(bar)
+    a = {"kind": kind if isinstance(kind, str) else None,
+         "explicit": [float(v) for v in explicit if num(v)],
+         "mode": "count" if placed is not None else "none", "xnr": False,
+         "held": [float(v) for v in (getattr(ax, "_dash_every_extra", None)
+                                     or ()) if num(v)],
+         "layers": layers, "bars": bars}
+    lo, hi = (float(e[k]) if num(e.get(k)) else None for k in ("lo", "hi"))
+    h = _dash_js("dash_axis_hull", a,
+                 [float(v) for v in placed or () if num(v)], lo, hi, models,
+                 [float(v) for v in e.get("bases") or () if num(v)])
+    return None if h is None else (float(h[0]), float(h[1]))
 
 
 def _dash_hull_ranges(fig, entries, common=None, made=None):
@@ -65059,111 +65407,29 @@ _DASH_SWATCH_PREFIX = "_clegend_"
 
 
 def _dash_cvar_relevel(plan, kept=None):
-    """Level a colour layer of its own levels (colordiscrete, a string)
-    again over the rows its source now holds, as twoway levels the rows it
-    draws (BUGS.md "A colordiscrete key and its colours keep the build's
-    levels after a filter move"; measured 19oct2026: ``if rep78==3`` draws
-    one level in the first colour, ``if rep78>=4`` the levels 4 and 5 in
-    the first two, each by() panel its own, by()'s key the first
-    panel's).  *plan* is the layer's ``_dash_cvar``: the build's levels
-    in order, the palette of each count of levels, the mapper, and each
-    key it draws -- its legend, one item a level, the missing entry and
-    the plot whose renderers hold the items' swatches.  The kept levels
-    are the build's levels the colour column still holds; the mapper takes
-    them and the first k colours; each key keeps their items (reversed
-    under colorkeysreverse), recoloured, its missing entry while a row is
-    missing, and only their swatches.  The served app's twin of
-    ``dash_cvar_relevel`` in :data:`_DASH_CVAR_RELEVEL_JS`; never raises.
+    """Level a colour layer again over the rows its source now holds, as
+    twoway levels the rows it draws (BUGS.md "A colordiscrete key and its
+    colours keep the build's levels after a filter move"; measured
+    19oct2026: ``if rep78==3`` draws one level in the first colour, ``if
+    rep78>=4`` the levels 4 and 5 in the first two, each by() panel its
+    own, by()'s key the first panel's).  *plan* is the layer's
+    ``_dash_cvar``: the build's levels in order, the palette of each count
+    of levels, the mapper, and each key it draws -- its legend, one item a
+    level, the missing entry and the plot whose renderers hold the items'
+    swatches -- or, for a continuous or binned key, its ticks, cuts, level
+    lines and key cell.  *kept* is the set of row identities the move
+    keeps for the layer (:func:`_dash_cvar_kept_ids`): every kind then
+    reads the colour values of the plan's colour rows it keeps (rows with
+    a missing x or y included, as twoway counts them), else the rows its
+    source holds.
 
-    *kept* is the set of row identities the move keeps for the layer
-    (:func:`_dash_cvar_kept_ids`): every kind then reads the colour values
-    of the plan's colour rows it keeps (``plan["rows"]``, the build's
-    domain, rows with a missing x or y included, as twoway counts them;
-    BUGS.md "After a filter move a colour key leaves out the kept rows
-    whose x or y is missing"), else the rows its source holds."""
-    kv = _dash_cvar_kept(plan, kept)
+    The rule is the page's own ``dash_cvar_relevel`` (ARCH-4 option B),
+    run on the plan's models (:func:`_dash_js_on_models`); never raises."""
     try:
-        r = plan["renderer"]
-        col = list((r.data_source.data or {}).get(plan["field"], [])) \
-            if kv is None else list(kv)
-    except (KeyError, AttributeError, TypeError):
+        _dash_js_on_models("dash_cvar_relevel", [plan],
+                           False if kept is None else set(kept))
+    except (DashJsError, TypeError, ValueError, KeyError, AttributeError):
         return
-    def _none(v):
-        return v is None or (isinstance(v, float) and v != v)
-    if plan.get("kind") == "range":
-        # A continuous key: the kept rows' range, as the build takes its
-        # rows' (a range of one value widened by 1).
-        vals = [float(v) for v in _dash_float_values(col, coerce=True)
-                if math.isfinite(v)]
-        m = plan.get("mapper")
-        if not vals or m is None:
-            return
-        lo, hi = min(vals), max(vals)
-        _dash_cvar_key_ticks(plan, lo, hi)
-        if lo == hi:
-            hi = lo + 1.0
-        if m.low != lo:
-            m.low = lo
-        if m.high != hi:
-            m.high = hi
-        return
-    if plan.get("kind") == "steps":
-        _dash_cvar_relevel_steps(plan, kv)
-        return
-    if plan.get("kind") == "stepmap":
-        _dash_cvar_relevel_stepmap(plan, kv)
-        return
-    if plan.get("kind") == "bins":
-        _dash_cvar_relevel_bins(plan, kv)
-        return
-    present = {str(v) for v in col if not _none(v)}
-    levels = list(plan.get("levels") or [])
-    kept = [lv for lv in levels if lv in present]
-    pal = list((plan.get("pals") or {}).get(str(len(kept)), []))
-    m = plan.get("mapper")
-    if m is not None:
-        if list(m.factors) != kept:
-            m.factors = kept
-        if list(m.palette) != pal:
-            m.palette = pal
-    missing = any(_none(v) for v in col)
-    _dash_cvar_keycell_levels(plan, kept, pal)
-    for ks in plan.get("keys") or []:
-        items = list(ks.get("items") or [])
-        if len(items) != len(levels):
-            continue
-        keep = [items[levels.index(lv)] for lv in kept]
-        for j, it in enumerate(keep):
-            for rr in list(it.renderers or [])[:1]:
-                g = getattr(rr, "glyph", None)
-                for prop in ("fill_color", "line_color"):
-                    if g is not None and prop in g.properties() \
-                            and getattr(g, prop) != pal[j]:
-                        setattr(g, prop, pal[j])
-        # WP-42 CV-4: the plot legend's levels highest first.
-        order = list(reversed(keep)) if plan.get("desc") else list(keep)
-        miss = ks.get("miss")
-        if miss is not None and missing:
-            order.append(miss)
-        lg = ks.get("legend")
-        if lg is not None and list(lg.items) != order:
-            lg.items = order
-        fig = ks.get("fig")
-        if fig is None:
-            continue
-        sw_all = [rr for it in items + ([miss] if miss is not None else [])
-                  for rr in list(it.renderers or [])[:1]]
-        sw_keep = [rr for it in keep + ([miss] if miss is not None
-                                        and missing else [])
-                   for rr in list(it.renderers or [])[:1]]
-        ids = {id(x) for x in sw_all}
-        rest = [x for x in fig.renderers if id(x) not in ids]
-        anchor = ks.get("anchor")
-        at = next((i + 1 for i, x in enumerate(rest) if x is anchor),
-                  len(rest))
-        new = rest[:at] + sw_keep + rest[at:]
-        if [id(x) for x in fig.renderers] != [id(x) for x in new]:
-            fig.renderers = new
 
 
 def _dash_key_levels_layout(kept, pos_of, numeric, fmt, dp="period",
@@ -65281,46 +65547,6 @@ def _dash_key_bins_layout(dom, eff, discrete, fmt, dp="period"):
     return r[0], r[1], r[2], r[3], {p: t for p, t in zip(r[3], r[4])}
 
 
-def _dash_cvar_keycell_levels(plan, kept, pal):
-    """A key cell of the layer's own levels after a move (WP-42 CV-3,
-    ``_dash_key_levels_layout`` over the *kept* levels, in *pal*).  Never
-    raises."""
-    kc = plan.get("keycell")
-    if not isinstance(kc, dict):
-        return
-    try:
-        lo, hi, cs, pos, ovr = _dash_key_levels_layout(
-            kept, kc.get("pos") or {}, kc.get("numeric"), kc.get("fmt"),
-            kc.get("dp") or "period", kc.get("zl"))
-    except (KeyError, TypeError, ValueError):
-        return
-    cols = list(pal)[:len(cs)]
-    if plan.get("rev"):
-        # colorkeysreverse: the discrete key's colours reversed.
-        cols.reverse()
-    _dash_cvar_keycell_update(kc, lo, hi, cs, cols, pos, ovr)
-
-
-def _dash_cvar_keycell_bins(plan, dom, eff, pal):
-    """A binned key cell after a move (WP-42 CV-3,
-    ``_dash_key_bins_layout`` over the kept rows *dom* cut at *eff*, in
-    *pal*).  Never raises."""
-    kc = plan.get("keycell")
-    if not isinstance(kc, dict):
-        return
-    try:
-        lo, hi, cs, pos, ovr = _dash_key_bins_layout(
-            dom, eff, plan.get("discrete"), plan.get("fmt"),
-            plan.get("dp") or "period")
-    except (TypeError, ValueError):
-        return
-    cols = list(pal)[:len(cs)]
-    if plan.get("rev") and plan.get("discrete"):
-        # colorkeysreverse: a discrete key's colours reversed (a binned
-        # one's not, C8e).
-        cols.reverse()
-    _dash_cvar_keycell_update(kc, lo, hi, cs, cols, pos, ovr)
-
 #: The lines a continuous colorvar() line keeps for its levels after a
 #: move: natscale #5 gives at most 6 cuts, so 7 levels, and the missing one.
 _DASH_CVAR_LINE_POOL = 8
@@ -65355,155 +65581,6 @@ def _dash_cvar_tick_spec(zopts, kind, minmax):
             "kind": kind or ""}
 
 
-def _dash_cvar_ticks(lo, hi, spec):
-    """The colour key's ticks over *lo* .. *hi* (the variable's Stata
-    units) by *spec* (:func:`_dash_cvar_tick_spec`), as the build ticks
-    it: natscale #5 (the minimum alone when it gives none) with the
-    minimum and maximum under colorvarminmax; zlabel(#N)'s natscale #N
-    with its listed values; zlabel(minmax)'s ends."""
-    spec = spec or {"mode": "auto"}
-    mode = spec.get("mode")
-    return _dash_r_cvar_ticks(lo, hi, mode,
-                              spec["n"] if mode == "count" else 5,
-                              list(spec.get("extra") or []),
-                              bool(spec.get("minmax")))
-
-
-def _dash_cvar_key_ticks(plan, lo, hi):
-    """Tick *plan*'s colour bar over *lo* .. *hi* (the kept rows' range, in
-    the colour column's units) as the build does: in the variable's Stata
-    units for a date, by the plan's tick spec, written in its format or
-    zlabel()'s labels (:func:`_dash_key_ticks`).  Returns the ticks'
-    positions on the bar, sorted; the bar's own where its ticks do not
-    move."""
-    bar = plan.get("cbar")
-    ts = plan.get("tick")
-    if bar is None:
-        return []
-    if ts is None:
-        return sorted(float(t) for t in (bar.ticker.ticks or []))
-    kind = ts.get("kind") or ""
-    if kind:
-        u = _dash_date_units([lo, hi], kind)
-        ulo, uhi = float(u[0]), float(u[1])
-        if not (math.isfinite(ulo) and math.isfinite(uhi)):
-            return sorted(float(t) for t in (bar.ticker.ticks or []))
-    else:
-        ulo, uhi = lo, hi
-    t = _dash_cvar_ticks(ulo, uhi, ts)
-    pos, ovr = _dash_key_ticks(t, kind, plan.get("fmt") or "%8.0gc",
-                               ts.get("labels") or None,
-                               dp=plan.get("dp") or "period")
-    if list(bar.ticker.ticks or []) != list(pos):
-        bar.ticker.ticks = list(pos)
-    if dict(bar.major_label_overrides or {}) != dict(ovr):
-        bar.major_label_overrides = dict(ovr)
-    return sorted(pos)
-
-
-def _dash_cvar_relevel_steps(plan, dom=None):
-    """A continuous colorvar() line's levels cut again over the rows a
-    move keeps (BUGS.md "A continuous colour key's labels and a line's
-    colour levels keep the build's after a filter move"; measured
-    19oct2026: twoway ticks the key 15(5)40 over the foreign cars and
-    draws their line in those levels).  The kept rows are the union of the
-    build's level lines (each rewritten by the move), in the line's join
-    order; the key is ticked over their range, the cuts are its ticks from
-    the minimum up, each row's level is the number of cuts below it (-1
-    missing), and the pool's first lines take the missing level and every
-    level present, in order, in their colours; the bar's stepped mapper
-    takes the new colours and bins.  *dom* (the kept colour rows'
-    values, :func:`_dash_cvar_kept`) sets the range the key is ticked and
-    the levels cut over, rows with a missing x or y included; None reads
-    the lines' rows.  Never raises."""
-    try:
-        inputs = list(plan["inputs"])
-        cols = list(inputs[0].data.keys())
-        field = plan["field"]
-    except (KeyError, IndexError, AttributeError, TypeError):
-        return
-    rows = {}
-    key = plan.get("key") or _ROW_ID_COLUMN
-    for src in inputs:
-        d = {c: list(v) for c, v in src.data.items()}
-        ids = d.get(key, [])
-        for i, rid in enumerate(ids):
-            rows[str(rid)] = {c: d[c][i] for c in cols
-                              if c in d and i < len(d[c])}
-    order = [rid for rid in plan.get("order") or [] if rid in rows]
-    seen = set(order)
-    order += [rid for rid in rows if rid not in seen]
-
-    vals = [float(v) if math.isfinite(v) else None for v in
-            _dash_float_values([rows[rid].get(field) for rid in order],
-                               coerce=True)]
-    fin = [v for v in vals if v is not None]
-    if dom is not None:
-        fin = [float(v) for v in _dash_float_values(list(dom), coerce=True)
-               if math.isfinite(v)]
-    if not fin:
-        return
-    lo, hi = min(fin), max(fin)
-    ticks = _dash_cvar_key_ticks(plan, lo, hi)
-    cuts = [t for t in ticks if t >= lo] or [lo]
-    colours = (plan.get("cols") or {}).get(str(len(cuts) + 1))
-    pool = list(plan.get("pool") or [])
-    if not colours:
-        return
-    _dash_cvar_keycell_steps(plan, lo, hi, cuts, colours)
-    idx = [-1 if v is None else sum(1 for c in cuts if c < v) for v in vals]
-    # The levels of the colour rows (the domain's when given, each a line
-    # even when no drawn row is in it, as the build draws them).
-    levels = [-1] + sorted({k for k in idx if k >= 0} if dom is None else
-                           {sum(1 for c in cuts if c < v) for v in fin})
-    if len(levels) > len(pool):
-        return
-    for j, lev in enumerate(levels):
-        r = pool[j]
-        r.data_source.data = {c: [rows[rid].get(c) for rid, k in
-                                  zip(order, idx) if k == lev] for c in cols}
-        colour = colours[lev] if lev >= 0 else plan.get("missing")
-        if r.glyph.line_color != colour:
-            r.glyph.line_color = colour
-    fig = plan.get("fig")
-    if fig is not None:
-        ids = {id(x) for x in pool}
-        cur = list(fig.renderers)
-        at = next((i for i, x in enumerate(cur) if id(x) in ids), len(cur))
-        rest = [x for x in cur if id(x) not in ids]
-        at = min(at, len(rest))
-        new = rest[:at] + pool[:len(levels)] + rest[at:]
-        if [id(x) for x in new] != [id(x) for x in cur]:
-            fig.renderers = new
-    m = plan.get("mapper")
-    if m is not None and plan.get("log"):
-        # zscale(log): the bar drawn in its bins, each in the level its
-        # centre falls in (_colorvar_stepped_mapper), over the kept range.
-        lo_l, hi_l = lo, (hi if hi > lo else lo + 1.0)
-        if lo_l > 0 and hi_l > lo_l:
-            nb = int(plan.get("bins") or _DASH_LOG_STEP_BINS)
-            ratio = math.log(hi_l / lo_l)
-            pal = [colours[sum(1 for c in cuts
-                               if c < lo_l * math.exp(ratio * (k + 0.5)
-                                                      / nb))]
-                   for k in range(nb)]
-            if list(m.palette) != pal:
-                m.palette = pal
-            m.low = lo_l
-            m.high = hi_l
-    elif m is not None:
-        if len(cuts) > 1:
-            step = (cuts[-1] - cuts[0]) / (len(cuts) - 1)
-        else:
-            step = max(abs(hi - cuts[0]), abs(cuts[0] - lo), 1.0)
-        eps = step * 1e-9
-        if list(m.palette) != list(colours):
-            m.palette = list(colours)
-        m.low = cuts[0] - step + eps
-        m.high = cuts[-1] + step + eps
-        _dash_cvar_step_bar(plan, colours, cuts, step)
-
-
 def _dash_cvar_bar_palette(colours, cuts, step, zrange=None, nb=None):
     """WP-42 CV-8: ``(palette, low, high)`` of a stepped key's bar: the
     level colours over twoway's axis range, cuts[0] - step .. cuts[-1] +
@@ -65527,104 +65604,15 @@ def _dash_cvar_bar_palette(colours, cuts, step, zrange=None, nb=None):
     return pal, blo, bhi
 
 
-def _dash_cvar_step_bar(plan, colours, cuts, step):
-    """WP-42 CV-8: a stepped key's own bar mapper (``plan["bar"]``) takes
-    :func:`_dash_cvar_bar_palette`'s colours and range, as
-    ``_colorvar_stepped_mapper`` builds it.  The served twin of
-    ``dash_cvar_step_bar``."""
-    b = plan.get("bar")
-    if b is None:
-        return
-    pal, blo, bhi = _dash_cvar_bar_palette(colours, cuts, step,
-                                           plan.get("zrange"),
-                                           plan.get("bins"))
-    if list(b.palette) != pal:
-        b.palette = pal
-    b.low = blo
-    b.high = bhi
-
-
 def _dash_cvar_drop_nonpositive_ticks(cbar):
     """A log colour key's bar keeps only its positive ticks (and their
-    labels), as twoway's log key axis draws (WP-42 CV-8).  The served twin
-    of ``dash_cvar_drop_nonpositive_ticks``; never raises."""
+    labels), as twoway's log key axis draws (WP-42 CV-8): the page's own
+    ``dash_cvar_drop_nonpositive_ticks`` (ARCH-4 option B), run on the
+    bar (:func:`_dash_js_on_models`); never raises."""
     try:
-        ticks = list(cbar.ticker.ticks or [])
-        keep = [t for t in ticks if float(t) > 0]
-        if keep != ticks:
-            cbar.ticker.ticks = keep
-            ovr = dict(cbar.major_label_overrides or {})
-            cbar.major_label_overrides = {k: v for k, v in ovr.items()
-                                          if float(k) > 0}
-    except (AttributeError, TypeError, ValueError):
+        _dash_js_on_models("dash_cvar_drop_nonpositive_ticks", cbar)
+    except (DashJsError, TypeError, ValueError, KeyError, AttributeError):
         return
-
-
-def _dash_cvar_relevel_stepmap(plan, dom=None):
-    """WP-42 CV-8: a continuous colorvar() layer that is not a line, cut
-    again in twoway's levels over the rows a move keeps: the key is ticked
-    over the kept range, the cuts are its ticks from the minimum up, n
-    cuts n + 1 colours of the plan's rule; the glyphs' mapper takes the
-    colours over bins moved up by a billionth of a step (a value on a cut
-    takes the level below), the bar's own mapper over the axis range
-    exactly; under zscale(log) the glyphs' log mapper takes the level of
-    each bin's centre.  *dom* is the kept colour rows' values
-    (:func:`_dash_cvar_kept`), else the renderer's column.  The served
-    twin of ``dash_cvar_relevel_stepmap``; never raises."""
-    try:
-        if dom is None:
-            dom = list((plan["renderer"].data_source.data or {}).get(
-                plan["field"], []))
-        vals = [float(v) for v in _dash_float_values(list(dom), coerce=True)
-                if math.isfinite(v)]
-        if not vals:
-            return
-        lo, hi = min(vals), max(vals)
-        ticks = _dash_cvar_key_ticks(plan, lo, hi)
-        cuts = [t for t in ticks if t >= lo] or [lo]
-        colours = (plan.get("cols") or {}).get(str(len(cuts) + 1))
-        m = plan.get("mapper")
-        if not colours or m is None:
-            return
-        _dash_cvar_keycell_steps(plan, lo, hi, cuts, colours)
-        if plan.get("log"):
-            if plan.get("cbar") is not None:
-                _dash_cvar_drop_nonpositive_ticks(plan["cbar"])
-            lo_l, hi_l = lo, (hi if hi > lo else lo + 1.0)
-            if lo_l > 0 and hi_l > lo_l:
-                nb = int(plan.get("bins") or _DASH_LOG_STEP_BINS)
-                ratio = math.log(hi_l / lo_l)
-                pal = [colours[sum(1 for c in cuts
-                                   if c < lo_l * math.exp(ratio * (k + 0.5)
-                                                          / nb))]
-                       for k in range(nb)]
-                if list(m.palette) != pal:
-                    m.palette = pal
-                m.low = lo_l
-                m.high = hi_l
-            return
-        if len(cuts) > 1:
-            step = (cuts[-1] - cuts[0]) / (len(cuts) - 1)
-        else:
-            step = max(abs(hi - cuts[0]), abs(cuts[0] - lo), 1.0)
-        eps = step * 1e-9
-        if list(m.palette) != list(colours):
-            m.palette = list(colours)
-        m.low = cuts[0] - step + eps
-        m.high = cuts[-1] + step + eps
-        _dash_cvar_step_bar(plan, colours, cuts, step)
-    except (KeyError, AttributeError, TypeError, ValueError,
-            IndexError, OverflowError):
-        return
-
-
-def _dash_cvar_bin_label(v, plan):
-    """A colordiscrete bin's text: the value's label, else the number in
-    the key's format (the build's ``_vlookup``)."""
-    key = str(int(v)) if float(v).is_integer() else f"{v:g}"
-    return (plan.get("vlabels") or {}).get(
-        key, _dash_fmt_text(v, plan.get("fmt") or "%8.0gc",
-                            dp=plan.get("dp") or "period"))
 
 
 def _dash_cvar_bins_layer(renderers):
@@ -65699,201 +65687,6 @@ def _dash_cvar_bins_layer(renderers):
         host._dash_cvar = plan
     except (KeyError, IndexError, AttributeError, TypeError):
         return
-
-
-def _dash_cvar_bin_rows(inputs, key, order, cols):
-    """The rows of a line's level lines *inputs*, by identity *key*, in
-    the join *order* (rows *order* lacks after it): ``(ids, rows)``."""
-    rows = {}
-    for src in inputs:
-        d = {c: list(v) for c, v in src.data.items()}
-        ids = d.get(key, [])
-        for i, rid in enumerate(ids):
-            rows[str(rid)] = {c: d[c][i] for c in cols
-                              if c in d and i < len(d[c])}
-    ids = [rid for rid in order or [] if rid in rows]
-    seen = set(ids)
-    ids += [rid for rid in rows if rid not in seen]
-    return ids, rows
-
-
-def _dash_cvar_relevel_bins(plan, kv=None):
-    """colorlevels()/colorcuts() binned again over the rows the layer
-    holds after a move (BUGS.md "colorlevels() and colorcuts() keep the
-    build's bins after a filter move"): the cuts of
-    :func:`_dash_colorvar_cuts` over the kept values (the keyed source's,
-    or the layer's lines' rows), the bins and labels of
-    :func:`_dash_colorvar_bins` written into the colour column of the
-    keyed source and of each copy, the mappers' factors and their colours,
-    each line's level lines split again by bin (the missing level first,
-    then one a bin, the rest taken off the figure), and each key's items
-    relabelled, recoloured and shown as many as there are bins.  *kv* (the
-    kept colour rows' values, :func:`_dash_cvar_kept`) is the domain the
-    cuts and the key are made over, rows with a missing x or y and rows a
-    view hides from the source included; None reads the source or the
-    lines.  The served app's twin of ``dash_cvar_relevel_bins``; never
-    raises."""
-    try:
-        var = plan["var"]
-        field = plan["field"]
-        lines = []
-        for ln in plan.get("lines") or []:
-            inputs = list(ln["inputs"])
-            cols = list(inputs[0].data.keys())
-            ids, rows = _dash_cvar_bin_rows(inputs, ln.get("key")
-                                            or _ROW_ID_COLUMN,
-                                            ln.get("order"), cols)
-            lines.append((ln, cols, ids, rows))
-
-        def _units(raw):
-            v = _dash_float_values(list(raw), coerce=True)
-            return _dash_date_units(v, plan["date"]) if plan.get("date") \
-                else v
-        if plan.get("dom") == "lines":
-            if not lines:
-                return
-            seen, dom = set(), []
-            for _ln, _c, ids, rows in lines:
-                for rid in ids:
-                    if rid not in seen:
-                        seen.add(rid)
-                        dom.append(rows[rid].get(var))
-            dom = _units(dom)
-            src = None
-        else:
-            src = plan["renderer"].data_source
-            dom = _units(src.data[var])
-        if kv is not None:
-            dom = _units(kv)
-    except (KeyError, IndexError, AttributeError, TypeError, ValueError):
-        return
-    eff = _dash_colorvar_cuts(dom, plan.get("cuts"), plan.get("nlevels"),
-                              plan.get("minmax"),
-                              discrete=bool(plan.get("discrete")))
-
-    def _bins(values):
-        return _dash_colorvar_bins(
-            dom, eff, plan.get("discrete"),
-            lambda v: _dash_cvar_bin_label(v, plan),
-            closed_ends=plan.get("closed"),
-            number_text=lambda v: _dash_fmt_text(
-                v, plan.get("fmt") or "%8.0gc",
-                dp=plan.get("dp") or "period"),
-            bin_values=values)
-    labels, binned, has_missing = _bins(dom)
-    k = len(labels)
-    pal = list((plan.get("pals") or {}).get(str(k), []))
-    if k and len(pal) != k:
-        return
-    _dash_cvar_keycell_bins(plan, dom, eff, pal)
-    if src is not None:
-        if kv is not None:
-            try:
-                binned = _bins(_units(src.data[var]))[1]
-            except (KeyError, TypeError, ValueError):
-                return
-        src.data[field] = list(binned)
-    for m in [plan.get("mapper")] + [c.get("mapper")
-                                     for c in plan.get("copies") or []]:
-        if m is not None:
-            if list(m.factors) != labels:
-                m.factors = list(labels)
-            if list(m.palette) != pal:
-                m.palette = pal
-    for c in plan.get("copies") or []:
-        try:
-            c["source"].data[c["field"]] = list(
-                _bins(_units(c["source"].data[var]))[1])
-        except (KeyError, AttributeError, TypeError, ValueError):
-            continue
-    # A level line's colour columns (its own, and the ones its rows
-    # carry from the layer's other ends) take the new bins.
-    bin_cols = {field} | {c.get("field") for c in plan.get("copies") or []} \
-        | {ln.get("field") for ln, _c, _i, _r in lines}
-    for ln, cols, ids, rows in lines:
-        pool = list(ln.get("pool") or [])
-        if k + 1 > len(pool):
-            continue
-        labs = _bins(_units([rows[rid].get(var) for rid in ids]))[1]
-        lev = [labels.index(lb) if lb in labels else -1 for lb in labs]
-        for j in range(k + 1):
-            r = pool[j]
-            d = {c: [lb for lb, e in zip(labs, lev) if e == j - 1]
-                 if c in bin_cols else
-                 [rows[rid].get(c) for rid, e in zip(ids, lev) if e == j - 1]
-                 for c in cols}
-            r.data_source.data = d
-            colour = pal[j - 1] if j > 0 else ln.get("missing")
-            if colour is not None and r.glyph.line_color != colour:
-                r.glyph.line_color = colour
-        fig = ln.get("fig")
-        if fig is not None:
-            ids_p = {id(x) for x in pool}
-            cur = list(fig.renderers)
-            at = next((i for i, x in enumerate(cur) if id(x) in ids_p),
-                      len(cur))
-            rest = [x for x in cur if id(x) not in ids_p]
-            at = min(at, len(rest))
-            new = rest[:at] + pool[:k + 1] + rest[at:]
-            if [id(x) for x in new] != [id(x) for x in cur]:
-                fig.renderers = new
-    from bokeh.core.property.vectorization import value as _bkv
-    for ks in plan.get("keys") or []:
-        items = list(ks.get("items") or [])
-        if k > len(items):
-            continue
-        keep = items[:k]
-        for j, it in enumerate(keep):
-            lab = labels[j]
-            pt = plan.get("ptext")
-            if pt and j < len(eff):
-                # WP-42 CV-4: the plot legend writes a level in the
-                # variable's format, or its value label under
-                # zlabel(, valuelabel).
-                v = float(eff[j])
-                vk = str(int(v)) if v.is_integer() else f"{v:g}"
-                lab = (str(pt["vl"][vk]) if vk in (pt.get("vl") or {})
-                       else _dash_fmt_text(v, pt.get("fmt") or "%9.0g",
-                                           dp=plan.get("dp") or "period"))
-            if str(getattr(it.label, "value", it.label)) != lab:
-                it.label = _bkv(lab)
-            for rr in list(it.renderers or [])[:1]:
-                g = getattr(rr, "glyph", None)
-                for prop in ("fill_color", "line_color"):
-                    if g is not None and prop in g.properties() \
-                            and getattr(g, prop) != pal[j]:
-                        setattr(g, prop, pal[j])
-        # WP-42 CV-4: the plot legend's levels highest first.
-        order = list(reversed(keep)) if plan.get("desc") else list(keep)
-        miss = ks.get("miss")
-        if miss is not None and has_missing:
-            order.append(miss)
-        lg = ks.get("legend")
-        if lg is not None and list(lg.items) != order:
-            lg.items = order
-        fig = ks.get("fig")
-        if fig is None:
-            continue
-        sw_all = [rr for it in items + ([miss] if miss is not None else [])
-                  for rr in list(it.renderers or [])[:1]]
-        sw_keep = [rr for it in keep + ([miss] if miss is not None
-                                        and has_missing else [])
-                   for rr in list(it.renderers or [])[:1]]
-        ids_s = {id(x) for x in sw_all}
-        cur = list(fig.renderers)
-        # The swatches where the key's first one is, else after the
-        # anchor, else last.
-        first = next((i for i, x in enumerate(cur) if id(x) in ids_s), None)
-        rest = [x for x in cur if id(x) not in ids_s]
-        if first is not None:
-            at = sum(1 for x in cur[:first] if id(x) not in ids_s)
-        else:
-            anchor = ks.get("anchor")
-            at = next((i + 1 for i, x in enumerate(rest) if x is anchor),
-                      len(rest))
-        new = rest[:at] + sw_keep + rest[at:]
-        if [id(x) for x in cur] != [id(x) for x in new]:
-            fig.renderers = new
 
 
 def _dash_cvar_plans(models):
@@ -66044,21 +65837,6 @@ def _dash_colorvar_domain_ids(columns, mask=None):
     if sel.shape != (len(ids),):
         return None
     return [i for i, keep in zip(ids, sel) if keep]
-
-
-def _dash_cvar_kept(plan, kept):
-    """The colour values of *plan*'s colour rows (its ``rows`` source,
-    ``{"id", "v"}``) whose identity is in *kept*, in their order; None when
-    the plan carries no rows or *kept* is None (the relevel then reads the
-    rows its source holds)."""
-    rows = plan.get("rows") if isinstance(plan, dict) else None
-    if rows is None or kept is None:
-        return None
-    try:
-        d = rows.data
-        return [v for i, v in zip(d["id"], d["v"]) if i in kept]
-    except (KeyError, AttributeError, TypeError):
-        return None
 
 
 def _dash_cvar_kept_ids(plan, masks, frame):
@@ -71708,73 +71486,21 @@ def _dash_cvar_keycell_update(kc, lo, hi, centres, colours, ticks, labels,
     """Redraw a key cell (its ``_dash_keycell`` record *kc*) after a filter
     move (WP-42 CV-3, D-42-03.d): the swatches at *centres* in *colours*,
     the axis ticked at *ticks* and labelled *labels* (``{position:
-    text}``), its line and range over *lo* .. *hi* and the ticks
-    (``_dash_key_ends``, ``_dash_key_range``).  The page's twin is
-    ``dash_cvar_keycell_update`` in :data:`_DASH_CVAR_RELEVEL_JS` (a
-    contour's refit: ``dash_contour_keycell``).  *bands* are a contour
-    key's levels along the axis.  A log key (zscale(log)) keeps its
-    positive ticks.  Never raises; a model is written only when its value
-    changes."""
+    text}``), its line and range over *lo* .. *hi* and the ticks; *bands*
+    are a contour key's levels along the axis.  A log key (zscale(log))
+    keeps its positive ticks.  The page's own ``dash_cvar_keycell_update``
+    (ARCH-4 option B), run on the record's models
+    (:func:`_dash_js_on_models`); never raises, and a model is written
+    only when its value changes."""
     if not isinstance(kc, dict):
         return
     try:
-        log = bool(kc.get("log"))
-        centres = [float(c) for c in centres or []]
-        colours = [str(c) for c in colours or []][:len(centres)]
-        centres = centres[:len(colours)]
-        lab = {float(k): str(v) for k, v in (labels or {}).items()
-               if not log or float(k) > 0}
-        tk = sorted(lab) if lab else sorted(
-            float(t) for t in ticks or [] if not log or float(t) > 0)
-        # ztick()'s unlabelled ticks and every z tick option's reach
-        # (WP-42 AX-12) stay through a move.
-        zx = kc.get("zx") or {}
-        zt = [float(v) for v in zx.get("zt") or [] if not log or v > 0]
-        if zt:
-            if not lab:
-                lab = {t: _dash_fmt_text(t, "%8.0gc",
-                                         dp=kc.get("dp") or "period")
-                       for t in tk}
-            for v in zt:
-                lab.setdefault(v, "")
-            tk = sorted(lab)
-        zlo, zhi = _dash_key_ends(lo, hi, tk + [
-            float(v) for v in zx.get("ends") or [] if not log or v > 0])
-        src, axis, rng = kc["src"], kc["axis"], kc["range"]
-        new = _dash_key_cell_data(centres, colours, bool(kc.get("vert")),
-                                  float(kc.get("mid", 12.0)), bands,
-                                  kc.get("band"))
-        if {k: list(v) for k, v in src.data.items()} != new:
-            src.data = new
-        if list(kc["ticker"].ticks or []) != tk:
-            kc["ticker"].ticks = tk
-        if dict(axis.major_label_overrides or {}) != lab:
-            axis.major_label_overrides = lab
-        b = (zlo, zhi) if zlo is not None else (0.0, 1.0)
-        if axis.bounds != b:
-            axis.bounds = b
-        tl = kc.get("title")
-        if tl is not None:
-            ty = (math.sqrt(b[0] * b[1]) if log and b[0] > 0 and b[1] > 0
-                  else (b[0] + b[1]) / 2.0)
-            if tl.y != ty:
-                tl.y = ty
-        rlo, rhi = _dash_key_range(zlo, zhi, kc.get("inset",
-                                                    _DASH_KEY_AXIS_INSET),
-                                   log=log)
-        if kc.get("reverse"):
-            rlo, rhi = rhi, rlo
-        if rng.start != rlo:
-            rng.start = rlo
-        if rng.end != rhi:
-            rng.end = rhi
-        # clegend()'s subtitle(), note() and caption() keep their place in
-        # the frame (a share of it from its foot).
-        for src, frac in kc.get("texts") or []:
-            y = rlo + float(frac) * (rhi - rlo)
-            if list(src.data.get("y", [])) != [y]:
-                src.data = dict(src.data, y=[y])
-    except (KeyError, AttributeError, TypeError, ValueError, IndexError):
+        _dash_js_on_models("dash_cvar_keycell_update", kc, lo, hi,
+                           list(centres or []), list(colours or []),
+                           list(ticks or []), dict(labels or {}),
+                           None if bands is None else
+                           [list(b) for b in bands])
+    except (DashJsError, TypeError, ValueError, KeyError, AttributeError):
         return
 
 
@@ -72041,38 +71767,6 @@ def _dash_key_bin_centres(lo, hi, cuts, ticks=(), log=False):
     return _dash_r_key_bin_centres(float(lo), float(hi),
                                    [float(c) for c in cuts or []], zlo, zhi,
                                    bool(log))
-
-
-def _dash_cvar_keycell_steps(plan, lo, hi, cuts, colours):
-    """A stepped key cell after a move (WP-42 CV-3): the plan's bar's
-    ticks and labels, its levels between them (``_dash_key_bin_centres``)
-    in *colours*.  Never raises."""
-    kc = plan.get("keycell")
-    bar = plan.get("cbar")
-    if not isinstance(kc, dict) or bar is None:
-        return
-    try:
-        pos = sorted(float(t) for t in (bar.ticker.ticks or []))
-        ovr = {float(k): str(v) for k, v in
-               dict(bar.major_label_overrides or {}).items()}
-    except (AttributeError, TypeError, ValueError):
-        return
-    if kc.get("log"):
-        pos = [t for t in pos if t > 0]
-        ovr = {k: v for k, v in ovr.items() if k > 0}
-    zr = plan.get("zrange") or [None, None]
-    if zr[0] is not None:
-        lo = min(lo, float(zr[0]))
-    if zr[1] is not None:
-        hi = max(hi, float(zr[1]))
-    _dash_cvar_keycell_update(kc, lo, hi,
-                              _dash_key_bin_centres(
-                                  lo, hi, cuts, pos + [
-                                      float(v) for v in
-                                      (kc.get("zx") or {}).get("ends")
-                                      or []],
-                                  log=kc.get("log")),
-                              colours, pos, ovr)
 
 
 def _dash_by_keys(figs, opts, scheme):
@@ -88087,14 +87781,10 @@ class ServerAppBuilder:
                          "_dash_by_clock_side", "_dash_by_legend_cell",
                          "_dash_by_key_share", "_dash_by_indiv_sides",
                          "_dash_cvar_relevel", "_dash_cvar_plans",
-                         "_dash_cvar_ticks", "_dash_cvar_key_ticks",
-                         "_dash_cvar_tick_spec", "_dash_cvar_bin_label",
-                         "_dash_cvar_bins_layer", "_dash_cvar_bin_rows",
-                         "_dash_cvar_relevel_bins",
-                         "_dash_cvar_relevel_steps", "_dash_cvar_kept",
-                         "_dash_cvar_bar_palette", "_dash_cvar_step_bar",
+                         "_dash_cvar_tick_spec",
+                         "_dash_cvar_bins_layer",
+                         "_dash_cvar_bar_palette",
                          "_dash_cvar_drop_nonpositive_ticks",
-                         "_dash_cvar_relevel_stepmap",
                          "_dash_cvar_kept_ids",
                          "_dash_by_fit_hook",
                          "_dash_by_keys", "_dash_by_layout_options",
@@ -88260,12 +87950,11 @@ class ServerAppBuilder:
                          "_dash_key_range", "_dash_key_ends",
                          "_dash_key_cell_extent", "_dash_key_cell",
                          "_dash_cvar_keycell_update",
-                         "_dash_key_bin_centres", "_dash_cvar_keycell_steps",
+                         "_dash_key_bin_centres",
                          "_dash_key_levels_layout", "_dash_key_bins_layout",
                          "_dash_key_zlabel", "_dash_key_zextras",
                          "_dash_key_zx_ends",
-                         "_dash_cvar_keycell_levels",
-                         "_dash_cvar_keycell_bins", "_dash_key_wrap",
+                         "_dash_key_wrap",
                          "_dash_key_hold_shape", "_dash_key_scale_entries",
                          "_dash_key_below_fit", "_dash_key_suboptions",
                          "_dash_key_cell_data", "_dash_key_cell_reside",
@@ -88588,11 +88277,15 @@ class ServerAppBuilder:
                 "_DASH_JS_LIBRARY_Z = %r" % (_dash_js_library_z(),), "", ""]
         out += _dash_copied_lines(DashJsError) + ["", ""]
         out += _dash_copied_lines(DashStandIn) + ["", ""]
-        out += ["DASH_JS_IDENTITY = object()", "", ""]
+        out += _dash_copied_lines(_DashJsRefs) + ["", ""]
+        out += ["DASH_JS_IDENTITY = object()",
+                "_DASH_STANDIN_PROPS = %r" % (_DASH_STANDIN_PROPS,), "", ""]
         for _fn in (_dash_js_library_text, _dash_js_engine, _dash_js_close,
                     _dash_js_number_text, _dash_js_key, _dash_js_enc,
                     _dash_js_dec, _dash_js_run, _dash_js, _dash_js_map,
-                    _dash_js_after,
+                    _dash_js_after, _dash_standin_of, _dash_standin_same,
+                    _dash_standin_models, _dash_standin_back,
+                    _dash_js_on_models,
                     _dash_js_memo, _dash_js_stata,
                     _dash_fmt_value, _dash_fmt_arg, _dash_fmt_texts,
                     _dash_stata_values_of, _dash_stata_date_texts,

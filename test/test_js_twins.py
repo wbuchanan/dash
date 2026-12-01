@@ -97,14 +97,14 @@ class TestTheRegistryIsComplete:
         assert {h: hows.count(h) for h in set(hows)} == {
             "same": 93, "values": 6, "near": 8, "hand": 63}
         routes = [e.get("route") for e in T.PAIRS.values()]
-        assert routes.count("engine") == 116
+        assert routes.count("engine") == 131
 
     def test_the_pairs_still_written_twice_by_hand(self):
         """ARCH-4's measure: it goes down as families get one definition."""
         by_hand = [k for k, e in T.PAIRS.items()
                    if not e.get("generated") and not e.get("over")
                    and e.get("route") != "engine"]
-        assert len(by_hand) == 14
+        assert len(by_hand) == 0
 
     def test_a_wrapper_pair_holds_no_rule(self):
         """An "over" pair: both copies call the generated function and the
@@ -115,7 +115,7 @@ class TestTheRegistryIsComplete:
         lib = jsvec.library(dr)[0]
         over = {k: e for k, e in T.PAIRS.items()
                 if e.get("over") and e.get("route") != "engine"}
-        assert len(over) == 14
+        assert len(over) == 13
         for key, e in over.items():
             assert e["over"] in gen_twins.BLOCKS, key
             m = jsvec._HEADER.search(lib, lib.index("function %s(" % key))
@@ -146,7 +146,7 @@ class TestTheEnginePairs:
             src = inspect.getsource(T.resolve(dr, e["py"]))
             body = src[src.index('"""', src.index('"""') + 3) + 3:]
             assert '"%s"' % key in body and re.search(
-                r"_dash_js(_memo|_map|_stata|_after)?\(", body), key
+                r"_dash_js(_memo|_map|_stata|_after|_on_models)?\(", body), key
             code = [ln for ln in body.splitlines()
                     if ln.strip() and not ln.strip().startswith("#")]
             if len(code) > 12:

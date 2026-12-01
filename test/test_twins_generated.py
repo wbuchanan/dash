@@ -22,6 +22,7 @@ sys.path.insert(0, _REPO)
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
+import page_calls  # noqa: E402
 import js_twins as T  # noqa: E402
 from scripts import gen_twins, py2js  # noqa: E402
 from scripts.arch import jsvec  # noqa: E402
@@ -925,7 +926,7 @@ def _small_helper_results(mod):
                                                 6.0)))
         spec = [None, {"mode": "minmax"}, {"mode": "count", "n": 3, "extra": tk},
                 {"mode": "auto", "minmax": True}][i % 4]
-        out.append(repr(mod._dash_cvar_ticks(lo, hi, spec)))
+        out.append(repr(page_calls.cvar_ticks(lo, hi, spec)))
         opts = [{"levels": "4"}, {"ccuts": "1 5 9"}, {}, {"levels": "3",
                                                           "minmax": "on"}][i % 4]
         out.append(repr(mod._dash_contour_cuts(opts, lo, hi, {"zlabel": ["", "#3",

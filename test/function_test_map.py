@@ -55,6 +55,13 @@ FUNCTIONS = {
  '_dash_js_key': 'test/test_js_engine.py::TestNumberText::test_a_key_is_its_text',
  '_dash_js_enc': 'test/test_js_engine.py::TestTheCodec::test_a_value_comes_back_as_it_went',
  '_dash_js_dec': 'test/test_js_engine.py::TestTheCodec::test_dec_reads_each_tag',
+ '_DashJsRefs.__init__': 'test/test_js_engine.py::TestStandIns::test_a_stand_in_passed_twice_is_one_object',
+ '_DashJsRefs.ref': 'test/test_js_engine.py::TestStandIns::test_a_stand_in_passed_twice_is_one_object',
+ '_dash_js_on_models': 'test/test_js_engine.py::TestStandIns::test_the_page_relevels_the_build_s_models',
+ '_dash_standin_of': 'test/test_js_engine.py::TestStandIns::test_a_model_goes_as_a_stand_in_of_its_properties',
+ '_dash_standin_same': 'test/test_js_engine.py::TestStandIns::test_same_compares_values_not_containers',
+ '_dash_standin_models': 'test/test_js_engine.py::TestStandIns::test_stand_ins_come_back_as_their_models',
+ '_dash_standin_back': 'test/test_js_engine.py::TestStandIns::test_what_the_page_set_goes_back_in_the_model_s_types',
  '_dash_js_run': 'test/test_js_engine.py::TestCalls::test_an_exception_in_the_script_names_the_function',
  '_dash_js': 'test/test_js_engine.py::TestCalls::test_a_page_function_answers_as_the_page_would',
  '_dash_js_after': 'test/test_js_engine.py::TestStandIns::test_the_function_sets_the_stand_in',
@@ -1785,15 +1792,9 @@ FUNCTIONS = {
  '_dash_by_fit_hook': 'test/test_by_axes_keys.py::test_the_graph_keeps_its_size',
  '_dash_cvar_relevel': 'test/test_mode_parity_served.py::TestTheByColourKeyAfterAMove::test_the_key_follows_the_first_panel',
  'GlyphMapper._apply_colorvar.<locals>._cof': 'test/test_shared_function_tests.py::TestColorvarPlans::test_a_plan_holds_the_colours_of_each_number_of_levels',
- '_dash_cvar_key_ticks': 'test/test_mode_parity_served.py::TestTheColourKeyTicksAfterAMove::test_the_key_is_ticked_over_the_kept_rows',
- '_dash_cvar_relevel_steps': 'test/test_mode_parity_served.py::TestTheColourKeyTicksAfterAMove::test_the_key_is_ticked_over_the_kept_rows',
- '_dash_cvar_relevel_stepmap': 'test/test_colorvar_steps_served.py::TestTheStepmapRelevel::test_python_and_js_agree',
  '_dash_clegend_px': 'test/test_colorvar_steps.py::TestTheKeyWidth::test_the_width_helper',
  '_dash_contour_band_colours': 'test/test_shared_function_tests.py::TestContourKeys::test_contour_band_colours_are_one_a_band_lowest_first',
  '_dash_contour_key_state': 'test/test_colorvar_key_served.py::TestTheKeyCellHelpers::test_the_contour_helpers',
- '_dash_cvar_keycell_bins': 'test/test_colorvar_key_served.py::TestTheKeyCellHelpers::test_the_level_and_bin_relevels',
- '_dash_cvar_keycell_levels': 'test/test_colorvar_key_served.py::TestTheKeyCellHelpers::test_the_level_and_bin_relevels',
- '_dash_cvar_keycell_steps': 'test/test_colorvar_key_served.py::TestTheKeyCellHelpers::test_the_step_relevel',
  '_dash_cvar_keycell_update': 'test/test_colorvar_key_served.py::TestTheKeyCellHelpers::test_update',
  '_dash_key_bin_centres': 'test/test_colorvar_key.py::TestTheKeyCellHelpers::test_bin_centres',
  '_dash_key_bins_layout': 'test/test_colorvar_key.py::TestTheKeyCellHelpers::test_bins_layout',
@@ -1817,22 +1818,13 @@ FUNCTIONS = {
  '_dash_key_wrap': 'test/test_colorvar_key.py::TestTheLayoutIsUnchanged::test_the_cell_has_a_width',
  '_dash_clegend_size': 'test/test_colorvar_steps.py::TestTheSizeHelper::test_the_size_helper',
  '_dash_cvar_bar_palette': 'test/test_colorvar_steps.py::TestTheBarHelpers::test_the_bar_palette',
- '_dash_cvar_step_bar': 'test/test_colorvar_steps_served.py::TestTheBarHelpers::test_the_step_bar',
  '_dash_cvar_drop_nonpositive_ticks': 'test/test_colorvar_steps.py::TestTheBarHelpers::test_a_log_key_drops_its_non_positive_ticks',
  '_dash_cvar_tick_spec': 'test/test_shared_function_tests.py::TestTheKeysTicksAfterAMove::test_cvar_tick_spec_names_how_the_key_is_ticked',
- '_dash_cvar_bin_label': 'test/test_mode_parity_served.py::TestAFilterMoveAgrees::test_saved_js_agrees_with_served_after_the_move',
- '_dash_cvar_relevel_bins': 'test/test_mode_parity_served.py::TestAFilterMoveAgrees::test_same_glyphs_after_the_move',
- '_dash_cvar_relevel_bins.<locals>._bins': 'test/test_colorvar_forms_served.py::TestTheServedRedrawTakesTheKeptRowsBins::test_a_redrawn_copy_takes_the_kept_rows_bins',
- '_dash_cvar_relevel_bins.<locals>._units': 'test/test_date_axis_residuals.py::TestADateColourKeyIsInStataUnits::test_the_key_is_ticked_over_the_kept_days',
  '_dash_cvar_bins_layer': 'test/test_colorvar_forms.py::TestTheBinsPlan::test_a_layer_through_a_view_keeps_its_bins',
- '_dash_cvar_bin_rows': 'test/test_colorvar_forms_served.py::TestTheBinsPlan::test_the_rows_of_level_lines',
  '_dash_colorvar_domain_ids': 'test/test_colorvar_forms.py::TestTheKeptColourRows::test_the_identities_of_a_frame_and_a_source',
- '_dash_cvar_kept': 'test/test_colorvar_forms_served.py::TestTheKeptColourRows::test_the_values_of_the_rows_kept',
  '_dash_cvar_kept_ids': 'test/test_colorvar_forms_served.py::TestTheKeptColourRows::test_the_served_kept_identities',
  'GlyphMapper._colorvar_bins_lines': 'test/test_shared_function_tests.py::TestColorvarPlans::test_colorvar_bins_lines_tags_the_first_level_line',
- '_dash_cvar_ticks': 'test/test_mode_parity_served.py::test_the_colour_keys_ticks_over_a_range',
  '_dash_cvar_plans': 'test/test_colorvar_steps.py::TestTheStepmapRelevel::test_the_plan_is_a_stepmap',
- '_dash_cvar_relevel.<locals>._none': 'test/test_mode_parity_served.py::TestTheByColourKeyAfterAMove::test_the_key_follows_the_first_panel',
  '_dash_by_apply_regions': 'test/test_by_remainder.py::TestRegions::test_each_panel',
  '_dash_by_label_inside': 'test/test_by_label_position.py::TestThePlace::test_ring0',
  '_dash_by_compass_location': 'test/test_by_remainder.py::test_compass_unit',
@@ -1943,6 +1935,12 @@ DEAD = {}
 #: runs) -- and pointed their tests at the production functions.  Each kept
 #: one has its test in FUNCTIONS too.
 TEST_ONLY = {
+    "_dash_r_cvar_ticks": (
+        "ARCH-4 option B keeps it under WP-26's seam rule: the one "
+        "definition scripts/gen_twins.py "
+        "writes into the page's dash_r_cvar_ticks (counts.key); the served "
+        "colour keys run the page's since, so no Python calls it; it goes "
+        "when the generated blocks become plain JavaScript (E4)."),
     "_rarea_closing_edges": (
         "S3 batch 6 keeps it under WP-26's seam rule: the pure Python twin of "
         "_DASH_CLOSING_EDGE_JS's unmoved edges, which the page computes in "

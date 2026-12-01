@@ -11,6 +11,7 @@ import test_mode_parity as _src
 from test_mode_parity import (  # noqa: F401
     DATE_CORPUS, pytest)
 from split_helpers import helpers_of
+import page_calls  # noqa: E402
 from test_mode_parity import (  # noqa: F401
     ADO_SCHEME_CORPUS, CORPUS, HoverTool, MOVE_CORPUS, Select,
     _ADO_BACKGROUND, _AXES_FOUND_AFTER_MOVE, _Agree, _BRUSH_MOVES,
@@ -823,19 +824,19 @@ class TestTheColourKeyTicksAfterAMove(helpers_of(_src.TestTheColourKeyTicksAfter
 
 
 def test_the_colour_keys_ticks_over_a_range():
-    """_dash_cvar_ticks: natscale #5 over the range, as the build ticks the
+    """The page's dash_cvar_ticks: natscale #5 over the range, as the build ticks the
     key (mpg 16-25: 16(2)26), with the minimum and maximum added under
     colorvarminmax."""
-    assert dr._dash_cvar_ticks(16.0, 25.0, {"mode": "auto"}) == [
+    assert page_calls.cvar_ticks(16.0, 25.0, {"mode": "auto"}) == [
         16.0, 18.0, 20.0, 22.0, 24.0, 26.0]
-    assert dr._dash_cvar_ticks(16.0, 25.0, {"mode": "auto",
+    assert page_calls.cvar_ticks(16.0, 25.0, {"mode": "auto",
                                             "minmax": True}) == [
         16.0, 18.0, 20.0, 22.0, 24.0, 25.0, 26.0]
     # zlabel(#3) and zlabel(minmax) (measured 19oct2026: #3 over mpg 12-24
     # is 10(5)25; minmax 12 24).
-    assert dr._dash_cvar_ticks(12.0, 24.0, {"mode": "count", "n": 3}) == [
+    assert page_calls.cvar_ticks(12.0, 24.0, {"mode": "count", "n": 3}) == [
         10.0, 15.0, 20.0, 25.0]
-    assert dr._dash_cvar_ticks(12.0, 24.0, {"mode": "minmax"}) == [12.0,
+    assert page_calls.cvar_ticks(12.0, 24.0, {"mode": "minmax"}) == [12.0,
                                                                    24.0]
 
 
