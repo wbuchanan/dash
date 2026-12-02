@@ -13,7 +13,7 @@
 | TR-5.2 every exception in a table in the skeleton's docstring, with its test | yes | the docstrings of `_map_fit`, `_map_fitci`, `_map_pc_arrow`, `_map_range_point`; `test/test_fit_family.py` |
 | TR-5.3 low-overlap mappers left alone | yes | `map_contour`, `map_histogram`, `map_function`, `map_bar`, `map_area`, `map_rarea`, `map_kdensity` and the rest are untouched |
 | Tasks: gate L2 with code strings after each family | yes | the output record, 1,002 entries, identical under Bokeh 3.9 and 3.8 after each of the four commits, callback code included |
-| Tasks: mapper unit tests reduced to per-family tests plus a row a type, on approval | not done: for the maintainer (section 5) | |
+| Tasks: mapper unit tests reduced to per-family tests plus a row a type, on approval | yes, approved 02dec2026 | 66 test functions removed (section 5; the list is `.archplan/arch5-test-reduction.md`) |
 
 17 of the 44 types are now a row: 7 fits, 3 fits with interval, 2 arrows, 2 range-point types, and tsline, tsrline and contourline (another type with one argument fixed, `_variant_mapper`).
 
@@ -55,7 +55,7 @@ Guard metrics (`.archplan/arch_metrics-arch5.json`, against `arch_metrics-arch4.
 
 - New: `test/test_fit_family.py` (the mappers a row makes; each skeleton per type; recast(); every row's exceptions; the shared readers).
 - Changed readers: `test/table_reads.py` (`mapper_types`) and `scripts/arch/metrics.py` (`plot_types`) count a mapper a row makes; `test_statistical_truth.py` and `test_comments_true.py` read lowess's default and qfitci's note from their compute functions.
-- No test was removed.  **For the maintainer:** the plan's task "mapper unit tests reduced to per-family tests plus one row per type, on approval" is not done.  The candidates are listed in `.archplan/arch5-test-reduction.md`: 66 test functions in `test_glyphs.py` and `test_phase4_plots.py`, awaiting approval.
+- Reduced on the maintainer's approval (02dec2026): the 66 per-type test functions listed in `.archplan/arch5-test-reduction.md` are removed from `test_glyphs.py` and `test_phase4_plots.py`.  `test_fit_family.py` gained what covers them: the line and the one renderer of a fit, the band's glyph and the three renderers of an interval, and `TestWhatEveryFitTakes` (lcolor() and the legend entry, over the ten fit rows).  Before the removal each covered behaviour was broken in `dash_render.py` in turn (the arrow row, tsline's and tsrline's order, a fit's legend, lcolor() and renderer count, an interval's legend, lcolor() and band) and the covering test failed each time; the arrow test compared the row with itself and was tightened first.  The 589 direct calls of section 2 were counted before this.
 
 ## 6. Checks at the close
 

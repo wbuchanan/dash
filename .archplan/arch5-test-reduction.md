@@ -1,6 +1,6 @@
 # ARCH-5: per-type mapper tests that can be reduced
 
-02dec2026.  A list for approval; no test has been changed.  66 test functions in two files, in seven groups.  Each is a per-type test of something a family skeleton now does once.  `F` is `test/test_fit_family.py`; `G` is `test/test_glyphs.py`; `P` is `test/test_phase4_plots.py`.
+02dec2026.  Approved and carried out the same day (all seven groups); the text below is the list as it was approved.  66 test functions in two files, in seven groups.  Each is a per-type test of something a family skeleton now does once.  `F` is `test/test_fit_family.py`; `G` is `test/test_glyphs.py`; `P` is `test/test_phase4_plots.py`.
 
 Effect if all are approved: 66 functions out, 2 parametrized tests in (20 cases), 4 assertions added to `F`; about 430 lines; no measurable change in run time.  The gain is less text to keep, not speed.
 

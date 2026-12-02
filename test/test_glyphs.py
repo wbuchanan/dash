@@ -537,11 +537,6 @@ class TestMapLfit:
                 f"lfit: at x={xi}, expected y={expected:.4f}, got y={yi:.4f}"
             )
 
-    def test_lfit_produces_line_renderer(self, fig, cds, gm):
-        from bokeh.models.glyphs import Line
-        renderer = gm.map_lfit(fig, cds, "mpg", "weight", {})
-        assert isinstance(renderer.glyph, Line)
-
     def test_lfit_spans_the_observed_range_and_no_further_lf01(self, fig, cds, gm):
         """LF-01: lfit spans the observed x range, as Stata's does.
 
@@ -597,20 +592,6 @@ class TestMapLfit:
         # and the straight-line fit part by 2.87 mpg (measured 24sep2026),
         # so a degree-1 fit cannot pass the check above.
         assert np.max(np.abs(quad - line)) > 1.0
-
-
-# ----------------------------------------------------------------
-# P1B-51 — lfitci produces both line renderer and varea renderer
-# ----------------------------------------------------------------
-class TestMapLfitci:
-    def test_lfitci_produces_line_and_varea(self, fig, cds, gm):
-        """P1B-51: lfitci produces a Line renderer and a VArea renderer."""
-        from bokeh.models.glyphs import Line, VArea
-        renderers = gm.map_lfitci(fig, cds, "mpg", "weight", {})
-        assert len(renderers) == 2
-        glyph_types = {type(r.glyph) for r in renderers}
-        assert Line in glyph_types, "lfitci must include a Line glyph"
-        assert VArea in glyph_types, "lfitci must include a VArea (CI band) glyph"
 
 
 # ----------------------------------------------------------------
@@ -1491,50 +1472,8 @@ def std_cds_small():
     return ColumnDataSource(df)
 
 
-class TestMapQfitci:
-    """Unit tests for map_qfitci."""
-
-    def test_qfitci_returns_two_renderers(self, fig, fit_cds, gm):
-        """map_qfitci returns [line_renderer, band_renderer]."""
-        result = gm.map_qfitci(fig, fit_cds, "y", "x", {})
-        assert len(result) == 2
-
-    def test_qfitci_line_renderer_is_line(self, fig, fit_cds, gm):
-        """First renderer is a Line glyph."""
-        from bokeh.models.glyphs import Line
-        result = gm.map_qfitci(fig, fit_cds, "y", "x", {})
-        assert isinstance(result[0].glyph, Line)
-
-    def test_qfitci_band_renderer_is_varea(self, fig, fit_cds, gm):
-        """Second renderer is a VArea glyph (confidence band)."""
-        from bokeh.models.glyphs import VArea
-        result = gm.map_qfitci(fig, fit_cds, "y", "x", {})
-        assert isinstance(result[1].glyph, VArea)
-
-    def test_qfitci_lcolor_applied_to_line(self, fig, fit_cds, gm):
-        """lcolor option must be applied to the fit line."""
-        result = gm.map_qfitci(fig, fit_cds, "y", "x", {"lcolor": "magenta"})
-        assert result[0].glyph.line_color == "#ff00ff"
-
-
 class TestMapLowess:
     """Unit tests for map_lowess."""
-
-    def test_lowess_returns_renderer(self, fig, cds, gm):
-        """map_lowess returns a single GlyphRenderer."""
-        r = gm.map_lowess(fig, cds, "mpg", "weight", {})
-        assert isinstance(r, GlyphRenderer)
-
-    def test_lowess_line_glyph(self, fig, cds, gm):
-        """Lowess renderer is a Line glyph."""
-        from bokeh.models.glyphs import Line
-        r = gm.map_lowess(fig, cds, "mpg", "weight", {})
-        assert isinstance(r.glyph, Line)
-
-    def test_lowess_lcolor_applied(self, fig, cds, gm):
-        """lcolor option applied to lowess line."""
-        r = gm.map_lowess(fig, cds, "mpg", "weight", {"lcolor": "red"})
-        assert r.glyph.line_color == "#ff0000"
 
     def test_lowess_source_sorted_by_x(self, fig, cds, gm):
         """Lowess source data is sorted by x."""
@@ -1745,11 +1684,6 @@ class TestMapPcarrow:
         })
         return ColumnDataSource(df)
 
-    def test_pcarrow_returns_result(self, fig, pc_cds, gm):
-        """map_pcarrow returns at least one renderer or annotation."""
-        r = gm.map_pcarrow(fig, pc_cds, "y1", "x1", "y2", "x2", {})
-        assert r is not None
-
     def test_pcarrow_lwidth_applied(self, fig, pc_cds, gm):
         """lwidth(thick)=3.072 applied to segment renderer via _apply_line_opts."""
         renderers = gm.map_pcarrow(fig, pc_cds, "y1", "x1", "y2", "x2",
@@ -1757,14 +1691,6 @@ class TestMapPcarrow:
         seg = renderers[0]
         assert abs(seg.glyph.line_width - 3.072) < 0.01, \
             "map_pcarrow must apply lwidth(thick)=3.072 to segment"
-
-    def test_pcarrow_lcolor_applied(self, fig, pc_cds, gm):
-        """lcolor option applied to segment renderer."""
-        renderers = gm.map_pcarrow(fig, pc_cds, "y1", "x1", "y2", "x2",
-                                   {"lcolor": "red"})
-        seg = renderers[0]
-        assert seg.glyph.line_color == "#ff0000", \
-            "map_pcarrow must apply lcolor to segment"
 
     def test_pcarrow_lwidth_applies_to_arrow_annotations(self, fig, pc_cds, gm):
         """lwidth(thick) widens the shaft only; the head keeps the scheme's
@@ -1779,103 +1705,8 @@ class TestMapPcarrow:
         assert head.glyph.line_width == gm.scheme.plot_line_width(0, "arrowline")
 
 
-class TestMapPcbarrow:
-    """Unit tests for map_pcbarrow."""
-
-    @pytest.fixture
-    def pc_cds(self):
-        df = pd.DataFrame({
-            "y1": [1.0, 2.0, 3.0],
-            "x1": [1.0, 2.0, 3.0],
-            "y2": [2.0, 3.0, 4.0],
-            "x2": [2.0, 3.0, 4.0],
-        })
-        return ColumnDataSource(df)
-
-    def test_pcbarrow_returns_result(self, fig, pc_cds, gm):
-        """map_pcbarrow returns at least one renderer or annotation."""
-        r = gm.map_pcbarrow(fig, pc_cds, "y1", "x1", "y2", "x2", {})
-        assert r is not None
-
-    def test_pcbarrow_lwidth_applied(self, fig, pc_cds, gm):
-        """lwidth(thick)=3.072 applied to segment renderer via _apply_line_opts."""
-        renderers = gm.map_pcbarrow(fig, pc_cds, "y1", "x1", "y2", "x2",
-                                    {"lwidth": "thick"})
-        seg = renderers[0]
-        assert abs(seg.glyph.line_width - 3.072) < 0.01, \
-            "map_pcbarrow must apply lwidth(thick)=3.072 to segment"
-
-    def test_pcbarrow_lcolor_applied(self, fig, pc_cds, gm):
-        """lcolor option applied to segment renderer."""
-        renderers = gm.map_pcbarrow(fig, pc_cds, "y1", "x1", "y2", "x2",
-                                    {"lcolor": "red"})
-        seg = renderers[0]
-        assert seg.glyph.line_color == "#ff0000", \
-            "map_pcbarrow must apply lcolor to segment"
-
-    def test_pcbarrow_lwidth_applies_to_arrow_annotations(self, fig, pc_cds, gm):
-        """lwidth(thick) widens the shaft only; the heads keep the scheme's
-        arrow line width (Flipped, WP-31 C1, as pcarrow's above)."""
-        gm.map_pcbarrow(fig, pc_cds, "y1", "x1", "y2", "x2", {"lwidth": "thick"})
-        [head] = [r for r in drawn_renderers(fig) if "dash-arrowhead" in r.tags]
-        assert head.glyph.line_width == gm.scheme.plot_line_width(0, "arrowline")
-
-
-class TestMapTsline:
-    """Unit tests for map_tsline."""
-
-    def test_tsline_returns_renderer(self, fig, cds, gm):
-        """map_tsline returns a GlyphRenderer."""
-        r = gm.map_tsline(fig, cds, "mpg", "weight", {})
-        assert isinstance(r, GlyphRenderer)
-
-    def test_tsline_line_glyph(self, fig, cds, gm):
-        """map_tsline produces a Line glyph."""
-        from bokeh.models.glyphs import Line
-        r = gm.map_tsline(fig, cds, "mpg", "weight", {})
-        assert isinstance(r.glyph, Line)
-
-    def test_tsline_lcolor_applied(self, fig, cds, gm):
-        """lcolor option applied via tsline."""
-        r = gm.map_tsline(fig, cds, "mpg", "weight", {"lcolor": "magenta"})
-        assert r.glyph.line_color == "#ff00ff"
-
-
-class TestMapTsrline:
-    """Unit tests for map_tsrline."""
-
-    def test_tsrline_returns_list(self, fig, std_cds_small, gm):
-        """map_tsrline returns a list of renderers."""
-        result = gm.map_tsrline(fig, std_cds_small, "lo", "hi", "x", {})
-        assert isinstance(result, list)
-
-    def test_tsrline_has_lines(self, fig, std_cds_small, gm):
-        """map_tsrline includes Line glyphs."""
-        from bokeh.models.glyphs import Line
-        result = gm.map_tsrline(fig, std_cds_small, "lo", "hi", "x", {})
-        lines = [r for r in result if isinstance(r.glyph, Line)]
-        # One line per boundary, through lo and through hi, as map_rline
-        # draws them (measured 24sep2026).  `>= 1' passed on one boundary
-        # alone.
-        assert len(lines) == 2
-        assert sorted(r.glyph.y for r in lines) == ["hi", "lo"]
-
-
 class TestMapMspline:
     """Unit tests for map_mspline. map_mspline returns a list."""
-
-    def test_mspline_returns_list(self, fig, cds, gm):
-        """map_mspline returns a list with one GlyphRenderer."""
-        result = gm.map_mspline(fig, cds, "mpg", "weight", {})
-        assert isinstance(result, list)
-        assert len(result) == 1
-        assert isinstance(result[0], GlyphRenderer)
-
-    def test_mspline_line_glyph(self, fig, cds, gm):
-        """map_mspline produces a Line glyph."""
-        from bokeh.models.glyphs import Line
-        result = gm.map_mspline(fig, cds, "mpg", "weight", {})
-        assert isinstance(result[0].glyph, Line)
 
     def test_mspline_draws_n_points_between_adjacent_knots(self, fig, cds, gm):
         """twoway mspline: (K-1)*n + K points, n() = 10 by default.
@@ -1899,11 +1730,6 @@ class TestMapMspline:
         assert k == 9
         assert n_output == (k - 1) * 10 + k, (
             f"{k} knots: expected {(k - 1) * 10 + k} points, got {n_output}")
-
-    def test_mspline_lcolor_applied(self, fig, cds, gm):
-        """lcolor option applied to mspline."""
-        result = gm.map_mspline(fig, cds, "mpg", "weight", {"lcolor": "red"})
-        assert result[0].glyph.line_color == "#ff0000"
 
     def test_mspline_handles_duplicate_x(self, fig, gm):
         """Tied x values are ordinary observations of a cross-median band.
@@ -2000,31 +1826,6 @@ class TestLegendLabelCoverage:
         gm.map_spike(fig, cds, "mpg", "weight", {})
         assert "mpg" in _legend_items(fig)
 
-    def test_lfit_legend(self, fig, cds, gm):
-        """map_lfit must create a legend entry for yvar."""
-        gm.map_lfit(fig, cds, "mpg", "weight", {})
-        assert "mpg" in _legend_items(fig)
-
-    def test_qfit_legend(self, fig, cds, gm):
-        """map_qfit must create a legend entry for yvar."""
-        gm.map_qfit(fig, cds, "mpg", "weight", {})
-        assert "mpg" in _legend_items(fig)
-
-    def test_lfitci_legend(self, fig, cds, gm):
-        """map_lfitci must create a legend entry for yvar."""
-        gm.map_lfitci(fig, cds, "mpg", "weight", {})
-        assert "mpg" in _legend_items(fig)
-
-    def test_qfitci_legend(self, fig, cds, gm):
-        """map_qfitci must create a legend entry for yvar."""
-        gm.map_qfitci(fig, cds, "mpg", "weight", {})
-        assert "mpg" in _legend_items(fig)
-
-    def test_lowess_legend(self, fig, cds, gm):
-        """map_lowess must create a legend entry for yvar."""
-        gm.map_lowess(fig, cds, "mpg", "weight", {})
-        assert "mpg" in _legend_items(fig)
-
     def test_histogram_legend(self, fig, cds, gm):
         """map_histogram must create a legend entry for yvar."""
         gm.map_histogram(fig, cds, "mpg", {})
@@ -2079,16 +1880,6 @@ class TestLegendLabelCoverage:
         """map_pcarrow must create a legend entry for y1var."""
         gm.map_pcarrow(fig, self._pc_cds(), "y1", "x1", "y2", "x2", {})
         assert "y1" in _legend_items(fig)
-
-    def test_pcbarrow_legend(self, fig, gm):
-        """map_pcbarrow must create a legend entry for y1var."""
-        gm.map_pcbarrow(fig, self._pc_cds(), "y1", "x1", "y2", "x2", {})
-        assert "y1" in _legend_items(fig)
-
-    def test_mspline_legend(self, fig, cds, gm):
-        """map_mspline must create a legend entry for yvar."""
-        gm.map_mspline(fig, cds, "mpg", "weight", {})
-        assert "mpg" in _legend_items(fig)
 
     def test_function_legend(self, fig, gm):
         """map_function must create a legend entry.
@@ -2530,18 +2321,6 @@ class TestNewPlotTypes:
         # row 2: both valid → 5 valid points across both sides
         assert len(scatter_rs[0].data_source.data["x"]) == 5
 
-    def test_map_mband_adds_line_renderer(self, fig, xy_cds):
-        """map_mband() adds a line renderer."""
-        from bokeh.models.glyphs import Line
-        gm = GlyphMapper(OptionTranslator())
-        gm.map_mband(fig, xy_cds, "y", "x", {})
-        line_rs = [r for r in drawn_renderers(fig)
-                   if isinstance(r, GlyphRenderer) and isinstance(r.glyph, Line)]
-        # One line through the cross medians, and nothing else drawn:
-        # ">= 1" passed it drawn twice.
-        assert len(line_rs) == 1 and fig.renderers == line_rs
-        assert (line_rs[0].glyph.x, line_rs[0].glyph.y) == ("x_mb", "y_mb")
-
     def test_map_mband_fewer_points_than_raw(self, fig, xy_cds):
         """map_mband() produces ≤ n_raw data points (band aggregation)."""
         from bokeh.models.glyphs import Line
@@ -2809,38 +2588,6 @@ class TestLpolyFpfit:
         y = 2.0 * x + np.random.randn(n)
         return ColumnDataSource({"x": x.tolist(), "y": y.tolist()})
 
-    def test_map_lpoly_returns_renderer(self, fig, xy_src):
-        gm = GlyphMapper()
-        r = gm.map_lpoly(fig, xy_src, "y", "x", {})
-        assert isinstance(r, GlyphRenderer)
-
-    def test_map_lpoly_adds_one_renderer(self, fig, xy_src):
-        gm = GlyphMapper()
-        before = len(fig.renderers)
-        gm.map_lpoly(fig, xy_src, "y", "x", {})
-        assert len(fig.renderers) == before + 1
-
-    def test_map_lpoly_bwidth_option(self, fig, xy_src):
-        gm = GlyphMapper()
-        r = gm.map_lpoly(fig, xy_src, "y", "x", {"bwidth": "0.3"})
-        assert isinstance(r, GlyphRenderer)
-
-    def test_map_lpoly_degree_1(self, fig, xy_src):
-        gm = GlyphMapper()
-        r = gm.map_lpoly(fig, xy_src, "y", "x", {"degree": "1"})
-        assert isinstance(r, GlyphRenderer)
-
-    def test_map_lpoly_empty_data(self, fig):
-        gm = GlyphMapper()
-        tiny = ColumnDataSource({"x": [1.0], "y": [2.0]})
-        r = gm.map_lpoly(fig, tiny, "y", "x", {})
-        assert isinstance(r, GlyphRenderer)
-
-    def test_map_lpoly_line_color(self, fig, xy_src):
-        gm = GlyphMapper()
-        r = gm.map_lpoly(fig, xy_src, "y", "x", {"lcolor": "red"})
-        assert r.glyph.line_color == "#ff0000"
-
     def test_map_lpolyci_returns_list(self, fig, xy_src):
         gm = GlyphMapper()
         result = gm.map_lpolyci(fig, xy_src, "y", "x", {})
@@ -2858,46 +2605,6 @@ class TestLpolyFpfit:
         gm = GlyphMapper()
         tiny = ColumnDataSource({"x": [1.0, 2.0], "y": [1.0, 2.0]})
         result = gm.map_lpolyci(fig, tiny, "y", "x", {})
-        assert len(result) == 2
-
-    def test_map_fpfit_returns_renderer(self, fig, xy_src):
-        gm = GlyphMapper()
-        r = gm.map_fpfit(fig, xy_src, "y", "x", {})
-        assert isinstance(r, GlyphRenderer)
-
-    def test_map_fpfit_adds_one_renderer(self, fig, xy_src):
-        gm = GlyphMapper()
-        before = len(fig.renderers)
-        gm.map_fpfit(fig, xy_src, "y", "x", {})
-        assert len(fig.renderers) == before + 1
-
-    def test_map_fpfit_empty_data(self, fig):
-        gm = GlyphMapper()
-        tiny = ColumnDataSource({"x": [1.0, 2.0, 3.0], "y": [1.0, 2.0, 3.0]})
-        r = gm.map_fpfit(fig, tiny, "y", "x", {})
-        assert isinstance(r, GlyphRenderer)
-
-    def test_map_fpfit_line_color(self, fig, xy_src):
-        gm = GlyphMapper()
-        r = gm.map_fpfit(fig, xy_src, "y", "x", {"lcolor": "magenta"})
-        assert r.glyph.line_color == "#ff00ff"
-
-    def test_map_fpfitci_returns_list(self, fig, xy_src):
-        gm = GlyphMapper()
-        result = gm.map_fpfitci(fig, xy_src, "y", "x", {})
-        assert isinstance(result, list) and len(result) == 2
-
-    def test_map_fpfitci_adds_three_renderers(self, fig, xy_src):
-        gm = GlyphMapper()
-        before = len(fig.renderers)
-        gm.map_fpfitci(fig, xy_src, "y", "x", {})
-        # The band, its outline and the line.
-        assert len(fig.renderers) == before + 3
-
-    def test_map_fpfitci_empty_data(self, fig):
-        gm = GlyphMapper()
-        tiny = ColumnDataSource({"x": [1.0, 2.0], "y": [1.0, 2.0]})
-        result = gm.map_fpfitci(fig, tiny, "y", "x", {})
         assert len(result) == 2
 
     def test_compute_lpoly_fit_shape(self):
@@ -3266,20 +2973,6 @@ class TestLowessConstantX:
         from dash_render import GlyphMapper, SchemeParser, OptionTranslator
         scheme = SchemeParser("s2color")
         return GlyphMapper(OptionTranslator(), scheme)
-
-    def test_constant_x_returns_renderer(self):
-        """BUG-4a: constant-x lowess must return a renderer without exception."""
-        from bokeh.plotting import figure as bk_figure
-        from bokeh.models import ColumnDataSource
-        fig = bk_figure()
-        gm = self._make_gm()
-        src = ColumnDataSource({
-            "x": [5.0, 5.0, 5.0, 5.0, 5.0],
-            "y": [10.0, 12.0, 11.0, 13.0, 9.0],
-        })
-        result = gm.map_lowess(fig, src, "y", "x", {})
-        # Must not raise and must return a renderer
-        assert result is not None
 
     def test_constant_x_produces_empty_line(self):
         """BUG-4b: constant-x lowess must produce an empty (no-data) line."""

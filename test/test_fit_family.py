@@ -73,9 +73,15 @@ class TestTheFitMappers:
     def test_the_skeleton_draws_the_line_in_the_row_s_columns(self, gm,
                                                               ptype):
         row = dr.GlyphMapper._FIT_ROWS[ptype]
-        got = _draw(gm, ptype, _src())
+        fig = figure()
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            got = getattr(gm, "map_" + ptype)(fig, _src(), "y1", "x1", {})
         assert isinstance(got, list) == bool(row.get("listed"))
         r = _one(got)
+        # one line, and nothing else drawn
+        assert type(r.glyph).__name__ == "Line"
+        assert fig.renderers == [r]
         data = r.data_source.data
         assert list(data) == list(row["cols"])
         assert len(data[row["cols"][0]]) >= 2
@@ -196,10 +202,17 @@ class TestTheIntervalMappers:
             self, gm, ptype):
         row = dr.GlyphMapper._FITCI_ROWS[ptype]
         xc, yc = row["cols"]
-        got = _draw(gm, ptype, _src())
+        fig = figure()
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            got = getattr(gm, "map_" + ptype)(fig, _src(), "y1", "x1", {})
         assert len(got) == 2
         line = next(r for r in got if type(r.glyph).__name__ == "Line")
         band = next(r for r in got if r is not line)
+        assert type(band.glyph).__name__ == "VArea"
+        # the band, its outline and the line
+        assert len(fig.renderers) == 3
+        assert {id(r) for r in got} <= {id(r) for r in fig.renderers}
         data = line.data_source.data
         assert list(data) == [xc, yc, "y_lower", "y_upper"]
         assert isinstance(data[xc], list) == bool(row.get("tolist"))
@@ -209,6 +222,32 @@ class TestTheIntervalMappers:
         # no gap: the band reads the line's source
         assert band.data_source is line.data_source
         assert line._dash_agg_config["type"] == ptype
+
+
+class TestWhatEveryFitTakes:
+    """What the skeletons do for every fit, with an interval or without."""
+
+    @staticmethod
+    def _line(got):
+        rs = got if isinstance(got, list) else [got]
+        return next(r for r in rs if type(r.glyph).__name__ == "Line")
+
+    @pytest.mark.parametrize("ptype", FITS + FITCIS)
+    def test_lcolor_is_the_line_s(self, gm, ptype):
+        line = self._line(_draw(gm, ptype, _src(), {"lcolor": "magenta"}))
+        assert line.glyph.line_color == "#ff00ff"
+        plain = self._line(_draw(gm, ptype, _src()))
+        assert plain.glyph.line_color != "#ff00ff"
+
+    @pytest.mark.parametrize("ptype", FITS + FITCIS)
+    def test_the_legend_names_the_y_variable(self, gm, ptype):
+        fig = figure()
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            getattr(gm, "map_" + ptype)(fig, _src(), "y1", "x1", {})
+        labels = [getattr(i.label, "value", i.label)
+                  for leg in fig.legend for i in leg.items]
+        assert "y1" in labels
 
 
 class TestTheIntervalRows:
@@ -291,7 +330,7 @@ class TestTheArrowRows:
         from bokeh.models import CustomJS
         src = ColumnDataSource({"y1": [1.0, 2.0], "x1": [1.0, 2.0],
                                 "y2": [3.0, 5.0], "x2": [4.0, 6.0]})
-        for ptype, ends in dr.GlyphMapper._PC_ARROW_ROWS.items():
+        for ptype, ends in (("pcarrow", 1), ("pcbarrow", 2)):
             fig = figure()
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")

@@ -134,22 +134,6 @@ class TestMapPcspike:
 # P4-08  pcarrow returns a list with one Segment GlyphRenderer
 # ================================================================
 class TestMapPcarrow:
-    def test_pcarrow_returns_list(self, fig, pc_cds, gm):
-        """P4-08: map_pcarrow returns a list."""
-        result = gm.map_pcarrow(fig, pc_cds, "y1", "x1", "y2", "x2", {})
-        assert isinstance(result, list)
-
-    def test_pcarrow_contains_glyph_renderer(self, fig, pc_cds, gm):
-        """P4-09: map_pcarrow list contains at least one GlyphRenderer (segment)."""
-        result = gm.map_pcarrow(fig, pc_cds, "y1", "x1", "y2", "x2", {})
-        assert len(result) >= 1
-        assert isinstance(result[0], GlyphRenderer)
-
-    def test_pcarrow_segment_glyph(self, fig, pc_cds, gm):
-        """P4-10: The returned renderer uses a Segment glyph (the arrow shaft)."""
-        from bokeh.models.glyphs import Segment
-        result = gm.map_pcarrow(fig, pc_cds, "y1", "x1", "y2", "x2", {})
-        assert isinstance(result[0].glyph, Segment)
 
     def test_pcarrow_adds_arrow_layouts(self, fig, pc_cds, gm):
         """P4-11: map_pcarrow adds ONE head glyph, drawing a head on each
@@ -223,25 +207,6 @@ def _heads_drawn(fig):
 # P4-15  pcbarrow returns a list with one Segment GlyphRenderer
 # ================================================================
 class TestMapPcbarrow:
-    def test_pcbarrow_returns_list(self, fig, pc_cds, gm):
-        """P4-15: map_pcbarrow returns a list."""
-        result = gm.map_pcbarrow(fig, pc_cds, "y1", "x1", "y2", "x2", {})
-        assert isinstance(result, list)
-
-    def test_pcbarrow_contains_segment(self, fig, pc_cds, gm):
-        """P4-16: map_pcbarrow list contains a Segment GlyphRenderer."""
-        from bokeh.models.glyphs import Segment
-        result = gm.map_pcbarrow(fig, pc_cds, "y1", "x1", "y2", "x2", {})
-        assert isinstance(result[0].glyph, Segment)
-
-    def test_pcbarrow_adds_arrow_layouts(self, fig, pc_cds, gm):
-        """P4-17: map_pcbarrow adds one head glyph (Flipped, WP-31 C1: an
-        Arrow annotation before)."""
-        from bokeh.models import Arrow
-        gm.map_pcbarrow(fig, pc_cds, "y1", "x1", "y2", "x2", {})
-        assert not fig.select({"type": Arrow})
-        assert len(_head_glyphs(fig)) == 1
-        assert _heads_drawn(fig) == len(pc_cds.data["x1"])
 
     def test_pcbarrow_uses_normal_head_on_both_ends(self, fig, pc_cds, gm):
         """P4-18: pcbarrow draws twoway's head at both ends: open strokes by
@@ -266,142 +231,10 @@ class TestMapPcbarrow:
         assert r.glyph.fill_color == gm.scheme.default_color(0, "scatter")
         assert r.glyph.fill_color not in ("black", "#000000")
 
-    def test_pcbarrow_drops_nan_rows(self, fig, gm):
-        """P4-19: map_pcbarrow drops NaN rows before rendering."""
-        from bokeh.models import Arrow
-        df = pd.DataFrame({
-            "x1": [1.0, 2.0, float("nan")],
-            "y1": [1.0, 2.0, 3.0],
-            "x2": [4.0, 5.0, 6.0],
-            "y2": [4.0, 5.0, 6.0],
-        })
-        cds = ColumnDataSource(df)
-        tfig = figure()
-        gm.map_pcbarrow(tfig, cds, "y1", "x1", "y2", "x2", {})
-        assert len(_head_glyphs(tfig)) == 1
-        assert _heads_drawn(tfig) == 2
-
-    def test_pcbarrow_differs_from_pcarrow_head_type(self, fig, pc_cds, gm):
-        """P4-20: pcarrow and pcbarrow draw the same open head by default;
-        pcbarrow's at both endpoints, pcarrow's at the end only.
-
-        Flipped (WP-31 C1): pcarrow OpenHead against pcbarrow NormalHead
-        was wrong because twoway draws one head form on both (two open
-        strokes by default), pcbarrow at each end."""
-        from bokeh.models import CustomJS, MultiLine
-        tfig1 = figure()
-        tfig2 = figure()
-        gm.map_pcarrow(tfig1, pc_cds, "y1", "x1", "y2", "x2", {})
-        gm.map_pcbarrow(tfig2, pc_cds, "y1", "x1", "y2", "x2", {})
-        ends = []
-        for f in (tfig1, tfig2):
-            [r] = _head_glyphs(f)
-            assert isinstance(r.glyph, MultiLine)
-            [cb] = [m for m in f.references() if isinstance(m, CustomJS)
-                    and m.name == "dash_arrow_head"]
-            ends.append(cb.args["ends"])
-        assert ends == [1, 2]
-
-
-# ================================================================
-# P4-21  tsline delegates to map_line
-# ================================================================
-class TestMapTsline:
-    def test_tsline_returns_glyph_renderer(self, fig, ts_cds, gm):
-        """P4-21: map_tsline returns a GlyphRenderer."""
-        result = gm.map_tsline(fig, ts_cds, "yval", "t", {})
-        assert isinstance(result, GlyphRenderer)
-
-    def test_tsline_produces_line_glyph(self, fig, ts_cds, gm):
-        """P4-22: map_tsline produces a Line glyph (not scatter or bar)."""
-        from bokeh.models.glyphs import Line
-        result = gm.map_tsline(fig, ts_cds, "yval", "t", {})
-        assert isinstance(result.glyph, Line), (
-            f"Expected Line glyph, got {type(result.glyph).__name__}"
-        )
-
-    def test_tsline_matches_map_line_output(self, fig, ts_cds, gm):
-        """P4-23: map_tsline and map_line produce the same glyph type."""
-        from bokeh.models.glyphs import Line
-        fig2 = figure()
-        r1 = gm.map_tsline(fig, ts_cds, "yval", "t", {})
-        r2 = gm.map_line(fig2, ts_cds, "yval", "t", {})
-        assert isinstance(r1.glyph, Line)
-        assert isinstance(r2.glyph, Line)
-
-    def test_tsline_lcolor_option_applied(self, fig, ts_cds, gm):
-        """P4-24: lcolor option is propagated through tsline to the Line glyph."""
-        result = gm.map_tsline(fig, ts_cds, "yval", "t", {"lcolor": "maroon"})
-        assert result.glyph.line_color == "#90353b"
-
-    def test_tsline_sorts_by_x(self, gm):
-        """P4-25: tsline sorts by x (time) axis before rendering."""
-        from bokeh.models.glyphs import Line
-        # Create shuffled time series
-        rng = np.random.default_rng(1)
-        t = np.arange(10, dtype=float)
-        y = np.sin(t)
-        idx = rng.permutation(10)
-        df = pd.DataFrame({"t": t[idx], "y": y[idx]})
-        cds = ColumnDataSource(df)
-        tfig = figure()
-        r = gm.map_tsline(tfig, cds, "y", "t", {})
-        assert isinstance(r.glyph, Line)
-        # Source data should be sorted by t
-        src_t = list(r.data_source.data["t"])
-        assert src_t == sorted(src_t)
-
-
-# ================================================================
-# P4-26  tsrline delegates to map_rline
-# ================================================================
-class TestMapTsrline:
-    def test_tsrline_returns_list(self, fig, ts_cds, gm):
-        """P4-26: map_tsrline returns a list."""
-        result = gm.map_tsrline(fig, ts_cds, "y1", "y2", "t", {})
-        assert isinstance(result, list)
-
-    def test_tsrline_returns_two_renderers(self, fig, ts_cds, gm):
-        """P4-27: map_tsrline returns two Line renderers (lower + upper)."""
-        result = gm.map_tsrline(fig, ts_cds, "y1", "y2", "t", {})
-        assert len(result) == 2
-
-    def test_tsrline_both_are_line_glyphs(self, fig, ts_cds, gm):
-        """P4-28: Both renderers returned by tsrline are Line glyphs."""
-        from bokeh.models.glyphs import Line
-        result = gm.map_tsrline(fig, ts_cds, "y1", "y2", "t", {})
-        for r in result:
-            assert isinstance(r.glyph, Line)
-
-    def test_tsrline_matches_rline_output_count(self, fig, ts_cds, gm):
-        """P4-29: tsrline and rline return the same number of renderers."""
-        fig2 = figure()
-        r_ts = gm.map_tsrline(fig, ts_cds, "y1", "y2", "t", {})
-        r_rl = gm.map_rline(fig2, ts_cds, "y1", "y2", "t", {})
-        assert len(r_ts) == len(r_rl)
-
-    def test_tsrline_lcolor_propagates_to_renderers(self, fig, ts_cds, gm):
-        """P4-30: lcolor option is propagated to both line renderers."""
-        result = gm.map_tsrline(fig, ts_cds, "y1", "y2", "t", {"lcolor": "red"})
-        for r in result:
-            assert r.glyph.line_color == "#ff0000"
-
-
 # ================================================================
 # P4-31  mspline produces a smooth cubic spline line
 # ================================================================
 class TestMapMspline:
-    def test_mspline_returns_list(self, fig, ts_cds, gm):
-        """P4-31: map_mspline returns a list."""
-        result = gm.map_mspline(fig, ts_cds, "yval", "t", {})
-        assert isinstance(result, list)
-
-    def test_mspline_contains_line_renderer(self, fig, ts_cds, gm):
-        """P4-32: map_mspline list contains a Line GlyphRenderer."""
-        from bokeh.models.glyphs import Line
-        result = gm.map_mspline(fig, ts_cds, "yval", "t", {})
-        assert len(result) >= 1
-        assert isinstance(result[0].glyph, Line)
 
     # twoway mspline (WP-18) is the cross medians of bands() equal-width
     # x bands joined by a natural cubic spline, drawn at the K knots plus
@@ -529,11 +362,6 @@ class TestMapMspline:
         result = gm.map_mspline(fig, ts_cds, "yval", "t", {})
         expected_color = gm.scheme.default_color(0, "line")
         assert result[0].glyph.line_color == expected_color
-
-    def test_mspline_lcolor_option_applied(self, fig, ts_cds, gm):
-        """P4-38: lcolor option overrides the default spline color."""
-        result = gm.map_mspline(fig, ts_cds, "yval", "t", {"lcolor": "magenta"})
-        assert result[0].glyph.line_color == "#ff00ff"
 
     def test_mspline_is_the_natural_spline_through_the_cross_medians(self, gm):
         """P4-39: the curve is the natural cubic spline through the knots.
