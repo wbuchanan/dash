@@ -270,3 +270,129 @@ class TestTheIntervalRows:
         assert band.data_source is not line.data_source
         assert (line._dash_agg_config["role"],
                 band._dash_agg_config["role"]) == ("line", "band")
+
+
+# ---------------------------------------------------------------------------
+# The paired-coordinate arrows
+# ---------------------------------------------------------------------------
+
+class TestTheArrowRows:
+
+    def test_the_factory_binds_the_type(self):
+        m = dr.GlyphMapper._pc_arrow_mapper("pcbarrow", "A summary.")
+        assert (m.__name__, m.__qualname__) == (
+            "map_pcbarrow", "GlyphMapper.map_pcbarrow")
+        assert m.__doc__.startswith("A summary.")
+        assert dr.GlyphMapper._PC_ARROW_ROWS == {"pcarrow": 1, "pcbarrow": 2}
+        assert {"pcarrow", "pcbarrow"} <= set(dr._dash_plot_type_names())
+
+    def test_the_heads(self, gm):
+        """The one thing a row decides: a head at the end, or at both."""
+        from bokeh.models import CustomJS
+        src = ColumnDataSource({"y1": [1.0, 2.0], "x1": [1.0, 2.0],
+                                "y2": [3.0, 5.0], "x2": [4.0, 6.0]})
+        for ptype, ends in dr.GlyphMapper._PC_ARROW_ROWS.items():
+            fig = figure()
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                (seg,) = getattr(gm, "map_" + ptype)(
+                    fig, src, "y1", "x1", "y2", "x2", {})
+            assert type(seg.glyph).__name__ == "Segment"
+            assert seg.glyph.line_color == gm.scheme.default_color(0, ptype)
+            got = [m.args["ends"] for m in fig.references()
+                   if isinstance(m, CustomJS) and "ends" in dict(m.args)]
+            assert got and set(got) == {ends}, (ptype, got)
+
+
+# ---------------------------------------------------------------------------
+# The range-point types
+# ---------------------------------------------------------------------------
+
+class TestTheRangePointRows:
+
+    def test_the_factory_binds_the_type_and_its_range(self, gm):
+        seen = []
+
+        def base(self, fig, source, y1var, y2var, xvar, options, view=None,
+                 color_idx=0):
+            seen.append((y1var, y2var, xvar, color_idx))
+            return ["the range"]
+        m = dr.GlyphMapper._range_point_mapper("rpcap", base, "A summary.")
+        assert (m.__name__, m.__qualname__) == (
+            "map_rpcap", "GlyphMapper.map_rpcap")
+        assert m.__doc__.startswith("A summary.")
+        src = ColumnDataSource({"lo": [1.0], "hi": [2.0], "x1": [1.0],
+                                "mid": [1.5]})
+        got = m(gm, figure(), src, "lo", "hi", "x1", {}, color_idx=3,
+                y3var="mid")
+        assert got[0] == "the range" and len(got) == 2
+        assert seen == [("lo", "hi", "x1", 3)]
+
+    def test_the_range_then_the_marker(self, gm):
+        """The one thing a type decides is its range: rcap's spine and
+        two caps, or rspike's spike; then the marker at y3."""
+        src = ColumnDataSource({"lo": [1.0, 2.0], "hi": [3.0, 5.0],
+                                "x1": [1.0, 2.0], "mid": [2.0, 3.0]})
+        for ptype, kinds in (("rpcap", ["Segment", "Scatter", "Scatter",
+                                        "Scatter"]),
+                             ("rpspike", ["Segment", "Scatter"])):
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                got = getattr(gm, "map_" + ptype)(
+                    figure(), src, "lo", "hi", "x1", {}, y3var="mid")
+            assert [type(r.glyph).__name__ for r in got] == kinds, ptype
+            assert got[-1].glyph.y == "mid"
+            assert ptype in dr._dash_plot_type_names()
+
+
+# ---------------------------------------------------------------------------
+# A type that is another's with an argument fixed
+# ---------------------------------------------------------------------------
+
+class TestTheVariantRows:
+
+    def test_the_factory_fixes_the_argument(self, gm):
+        seen = []
+
+        def base(self, fig, source, a, b=0, **kw):
+            seen.append((a, b, kw))
+            return "drawn"
+        m = dr.GlyphMapper._variant_mapper("tsline", base, "The doc.",
+                                           by_x=True)
+        assert (m.__name__, m.__qualname__, m.__doc__) == (
+            "map_tsline", "GlyphMapper.map_tsline", "The doc.")
+        assert m(gm, "fig", "source", 1, b=2, view=None) == "drawn"
+        # the fixed argument wins over one the caller gives
+        m(gm, "fig", "source", 1, by_x=False)
+        assert seen == [(1, 2, {"view": None, "by_x": True}),
+                        (1, 0, {"by_x": True})]
+
+    def test_each_variant_is_its_base_with_the_argument(self, gm):
+        """tsline and tsrline join in time order whatever the data's
+        order; contourline draws lines and no band."""
+        src = ColumnDataSource({"t": [3.0, 1.0, 2.0], "y1": [30.0, 10.0, 20.0],
+                                "y2": [31.0, 11.0, 21.0]})
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            ts = gm.map_tsline(figure(), src, "y1", "t", {})
+            plain = gm.map_line(figure(), src, "y1", "t", {"sort": ""})
+            lo, hi = gm.map_tsrline(figure(), src, "y1", "y2", "t", {})
+        assert list(ts.data_source.data["t"]) == [1.0, 2.0, 3.0]
+        assert list(plain.data_source.data["t"]) == [3.0, 1.0, 2.0]
+        assert list(lo.data_source.data["t"]) == [1.0, 2.0, 3.0]
+        assert list(hi.data_source.data["y2"]) == [11.0, 21.0, 31.0]
+        for t in ("tsline", "tsrline", "contourline"):
+            assert t in dr._dash_plot_type_names()
+        g = np.arange(5.0)
+        xs, ys = np.meshgrid(g, g)
+        csrc = ColumnDataSource({"x1": xs.ravel(), "y1": ys.ravel(),
+                                 "z": (xs * ys).ravel()})
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            lines = gm.map_contourline(figure(), csrc, "y1", "x1", {},
+                                       zvar="z")
+            both = gm.map_contour(figure(), csrc, "y1", "x1", {}, zvar="z")
+        fills = lambda rs: next(  # noqa: E731
+            r for r in rs if type(r).__name__ == "ContourRenderer"
+        ).fill_renderer.data_source.data.get("xs")
+        assert not fills(lines) and len(fills(both)) > 0

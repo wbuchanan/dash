@@ -28474,59 +28474,50 @@ class GlyphMapper:
                                 radius_px=self._mlabel_radius_px(options, self.scheme.default_marker_size(color_idx)), color_idx=color_idx, layer_vars=((y1var, y2var), xvar))
         return [spine, bot_dot, top_dot]
 
-    def map_rpcap(
-        self,
-        fig: Any,
-        source: ColumnDataSource,
-        y1var: str,
-        y2var: str,
-        xvar: str,
-        options: dict[str, str],
-        view=None,
-        color_idx: int = 0,
-        y3var: str = "",
-    ) -> list:
-        """rpcap (WP-31 B1): map_rcap's spike and caps from *y1var* to
-        *y2var* at *xvar*, then the layer's marker at *y3var*.
+    def _map_range_point(self, base, fig, source, y1var, y2var, xvar,
+                         options, view=None, color_idx=0, y3var=""):
+        """A range-point layer (WP-31 B1), the skeleton of rpcap and rpspike
+        (ARCH-5): the range *base* draws from *y1var* to *y2var* at *xvar*
+        (``map_rcap``'s spike and caps, or ``map_rspike``'s spike), then
+        the layer's marker at *y3var*.
 
-        twoway draws the spike, a cap ``marker.size`` wide at each end and
-        then the y3 points in the layer's marker style
-        (``yxview_rpcap_draw.ado``), so msize() sizes caps and marker
-        together; colorvar() colours all of them under one key.
+        twoway draws the range and then the y3 points in the layer's
+        marker style (``yxview_rpcap_draw.ado``,
+        ``yxview_rpspike_draw.ado``), so msize() sizes rpcap's caps and
+        its marker together; colorvar() colours all of them under one key
+        (the marker draws none of its own).  The one thing a type decides
+        is its range (test_fit_family.py::TestTheRangePointRows::
+        test_the_range_then_the_marker).
 
         Returns:
-            ``[spine, bottom_cap, top_cap, marker]``.
+            The range's renderers, then the marker.
         """
-        rs = self.map_rcap(fig, source, y1var, y2var, xvar, options,
-                           view=view, color_idx=color_idx)
+        rs = base(self, fig, source, y1var, y2var, xvar, options, view=view,
+                  color_idx=color_idx)
         pt = self.map_scatter(fig, source, y3var, xvar, options, view=view,
                               color_idx=color_idx, colorvar_key=False)
         return list(rs or []) + ([pt] if pt is not None else [])
 
-    def map_rpspike(
-        self,
-        fig: Any,
-        source: ColumnDataSource,
-        y1var: str,
-        y2var: str,
-        xvar: str,
-        options: dict[str, str],
-        view=None,
-        color_idx: int = 0,
-        y3var: str = "",
-    ) -> list:
-        """rpspike (WP-31 B1): map_rspike's spike from *y1var* to *y2var*
-        at *xvar*, then the layer's marker at *y3var*
-        (``yxview_rpspike_draw.ado``).
+    def _range_point_mapper(ptype, base, summary):  # noqa: N805 -- called in the class body
+        """The mapper of range-point type *ptype*, ``map_<ptype>``:
+        :meth:`_map_range_point` over the range mapper *base*."""
+        def mapper(self, fig, source, y1var, y2var, xvar, options, view=None,
+                   color_idx=0, y3var=""):
+            return self._map_range_point(base, fig, source, y1var, y2var,
+                                         xvar, options, view, color_idx,
+                                         y3var)
+        mapper.__name__ = "map_" + ptype
+        mapper.__qualname__ = "GlyphMapper.map_" + ptype
+        mapper.__doc__ = summary + (
+            "\n\n        Drawn by :meth:`_map_range_point`.\n\n"
+            "        Returns:\n            The range's renderers, then "
+            "the marker at *y3var*.\n        ")
+        return mapper
 
-        Returns:
-            ``[spike, marker]``.
-        """
-        rs = self.map_rspike(fig, source, y1var, y2var, xvar, options,
-                             view=view, color_idx=color_idx)
-        pt = self.map_scatter(fig, source, y3var, xvar, options, view=view,
-                              color_idx=color_idx, colorvar_key=False)
-        return list(rs or []) + ([pt] if pt is not None else [])
+    map_rpcap = _range_point_mapper(
+        "rpcap", map_rcap, "rpcap: map_rcap's spike and caps, then a marker.")
+    map_rpspike = _range_point_mapper(
+        "rpspike", map_rspike, "rpspike: map_rspike's spike, then a marker.")
 
     def map_contour(
         self,
@@ -29164,23 +29155,6 @@ class GlyphMapper:
         if kc is not None:
             kc["e"] = [0.0, 1.0]
             cr._dash_contour_bar = kc
-
-    def map_contourline(
-        self,
-        fig: Any,
-        source: ColumnDataSource,
-        yvar: str,
-        xvar: str,
-        options: dict[str, str],
-        view=None,
-        color_idx: int = 0,
-        zvar: str = "",
-    ) -> list:
-        """contourline (WP-31 B4b): twoway's lines at the cuts
-        (:meth:`map_contour` with *lines_only*)."""
-        return self.map_contour(fig, source, yvar, xvar, options, view=view,
-                                color_idx=color_idx, zvar=zvar,
-                                lines_only=True)
 
     def map_scatteri(
         self,
@@ -30403,24 +30377,20 @@ class GlyphMapper:
         # page is assembled, on the ranges the finished figure holds.
         return r, heads
 
-    def map_pcarrow(
-        self,
-        fig: Any,
-        source: ColumnDataSource,
-        y1var: str,
-        x1var: str,
-        y2var: str,
-        x2var: str,
-        options: dict[str, str],
-        view=None,
-        color_idx: int = 0,
-    ) -> list:
-        """Add paired-coordinate arrow glyphs (segments + arrowheads) to *fig*.
+    def _map_pc_arrow(self, ptype, fig, source, y1var, x1var, y2var,
+                      x2var, options, view=None, color_idx=0):
+        """Add paired-coordinate arrows of type *ptype* to *fig*: the
+        skeleton of the rows of :data:`_PC_ARROW_ROWS` (ARCH-5).
 
         Each observation draws a shaft from (x1var, y1var) to (x2var,
-        y2var) and twoway's head at the second point (WP-31 C1:
-        ``_add_custom_heads``, ``_gr_arrowhead``'s geometry from msize(),
-        mangle() and barbsize(), coloured from the marker options).
+        y2var) and twoway's head at the second point, or at both for a
+        row of two ends (WP-31 C1: ``_add_custom_heads``,
+        ``_gr_arrowhead``'s geometry from msize(), mangle() and
+        barbsize(), coloured from the marker options).  The scheme's
+        colour and opacity are the type's own (``default_color(i,
+        ptype)``).  The one thing a row decides is the number of heads:
+        pcarrow 1, pcbarrow 2 (test_fit_family.py::TestTheArrowRows::
+        test_the_heads).
 
         Args:
             fig:     Bokeh Figure object.
@@ -30435,7 +30405,7 @@ class GlyphMapper:
             List with the segment GlyphRenderer (the head glyph is drawn
             beside it, over its own source).
         """
-        options = self._pc_mlabangle_drop(options, "pcarrow")
+        options = self._pc_mlabangle_drop(options, ptype)
         # Masked by the layer's own view BEFORE the rows are dropped.  The
         # view's BooleanFilter is sized to the CALLER's source; the source
         # built below is shorter once rows with missing values go, and Bokeh
@@ -30457,13 +30427,13 @@ class GlyphMapper:
         # here as well put lcolor(*.5) on the shaft twice (WP-31 C1:
         # #c6d1db where twoway draws #8da3b7; the head, at *.5 once, had
         # hidden it in test_bare_intensity.py P17).
-        color = self.scheme.default_color(color_idx, "pcarrow")
+        color = self.scheme.default_color(color_idx, ptype)
         _pca_alpha = None
 
         _pca_seg_kwargs: dict = dict(x0=x1var, y0=y1var, x1=x2var, y1=y2var,
                                       source=pc_source, line_color=color, line_width=self.scheme.plot_line_width(color_idx, "other"),
                                       legend_label=y1var,
-                                      **self._scheme_alpha_kw(color_idx, "pcarrow"))
+                                      **self._scheme_alpha_kw(color_idx, ptype))
         if _pca_alpha is not None:
             _pca_seg_kwargs["line_alpha"] = _pca_alpha
         # No view here: pc_source already holds only the selected rows.
@@ -30487,7 +30457,8 @@ class GlyphMapper:
         # literal coordinates stayed behind after a move).  One glyph
         # however many rows (WP-22: one model per row was quadratic).
         self._add_custom_heads(
-            fig, pc_source, y1var, x1var, y2var, x2var, ends=1,
+            fig, pc_source, y1var, x1var, y2var, x2var,
+            ends=self._PC_ARROW_ROWS[ptype],
             barb_px=self._arrow_barb(
                 options, self._arrow_back_px(options, color_idx)),
             angle=self._arrow_angle(options),
@@ -30495,11 +30466,11 @@ class GlyphMapper:
             # the shaft's alone (measured 13oct2026: under lcolor(red)
             # lwidth(thick) the heads stay the series colour at 0.3 rs).
             line=self._arrow_head_line(
-                options, self.scheme.default_color(color_idx, "pcarrow"),
+                options, self.scheme.default_color(color_idx, ptype),
                 arrow_lw, color_idx),
             fill=self._arrow_head_fill(
                 options, self.scheme.default_color(color_idx, "scatter")),
-            line_alpha=self._scheme_alpha_kw(color_idx, "pcarrow").get(
+            line_alpha=self._scheme_alpha_kw(color_idx, ptype).get(
                 "line_alpha", 1.0),
             colour=seg.glyph.line_color,
             head_px=_hpx)
@@ -30518,112 +30489,35 @@ class GlyphMapper:
                                 color_idx=color_idx, layer_vars=((y1var,), x1var))
         return [seg]
 
-    def map_pcbarrow(
-        self,
-        fig: Any,
-        source: ColumnDataSource,
-        y1var: str,
-        x1var: str,
-        y2var: str,
-        x2var: str,
-        options: dict[str, str],
-        view=None,
-        color_idx: int = 0,
-    ) -> list:
-        """Add paired-coordinate bidirectional arrow glyphs to *fig*.
 
-        Each observation draws a shaft from (x1var, y1var) to (x2var,
-        y2var) and twoway's head at both points (WP-31 C1: open strokes in
-        the series colour by default; NormalHead filled them black).
+    #: A paired-coordinate arrow type's row: the ends that carry a head.
+    _PC_ARROW_ROWS = {"pcarrow": 1, "pcbarrow": 2}
 
-        Args:
-            fig:     Bokeh Figure object.
-            source:  Shared ColumnDataSource.
-            y1var:   Name of the start y variable.
-            x1var:   Name of the start x variable.
-            y2var:   Name of the end y variable.
-            x2var:   Name of the end x variable.
-            options: Translated plot-level options dict.
+    def _pc_arrow_mapper(ptype, summary):  # noqa: N805 -- called in the class body
+        """The mapper of arrow type *ptype*, ``map_<ptype>``:
+        :meth:`_map_pc_arrow` on its row."""
+        def mapper(self, fig, source, y1var, x1var, y2var, x2var, options,
+                   view=None, color_idx=0):
+            return self._map_pc_arrow(ptype, fig, source, y1var, x1var,
+                                      y2var, x2var, options, view, color_idx)
+        mapper.__name__ = "map_" + ptype
+        mapper.__qualname__ = "GlyphMapper.map_" + ptype
+        mapper.__doc__ = (
+            summary + "\n\n        Drawn by :meth:`_map_pc_arrow`.\n\n"
+            "        Args:\n"
+            "            fig:     Bokeh Figure object.\n"
+            "            source:  Shared ColumnDataSource.\n"
+            "            y1var, x1var: The arrow's start.\n"
+            "            y2var, x2var: The arrow's end.\n"
+            "            options: Translated plot-level options dict.\n\n"
+            "        Returns:\n            ``[segment]``; the heads are "
+            "the figure's own renderers.\n        ")
+        return mapper
 
-        Returns:
-            List with the segment GlyphRenderer (the head glyph is drawn
-            beside it, over its own source).
-        """
-        options = self._pc_mlabangle_drop(options, "pcbarrow")
-        # Masked by the layer's own view BEFORE the rows are dropped.  The
-        # view's BooleanFilter is sized to the CALLER's source; the source
-        # built below is shorter once rows with missing values go, and Bokeh
-        # applies a mask by position -- so attaching the view to the rebuilt
-        # source selected the wrong observations.
-        # The head's size, one number for the head and the label gap
-        # (WP-31 C1), carried per row in the shaft's source.
-        _hpx = self._arrow_head_px(options, color_idx)
-        clean = self._pc_clean_with_label(source, y1var, x1var, y2var, x2var,
-                                          options, view, head_px=_hpx)
-        # hover()'s variables ride along; clean's index is the source row.
-        pc_source = ColumnDataSource(self._carry_cols(
-            source, dict(ColumnDataSource(clean).data),
-            clean.index.to_numpy()))
-
-        # The shaft is built in the series colour; _apply_line_opts below
-        # applies lcolor()/color() to it once (a bare *#/%# on that colour,
-        # %# kept, an unknown name black and noted, P1.13b).  Applying it
-        # here as well put lcolor(*.5) on the shaft twice (WP-31 C1:
-        # #c6d1db where twoway draws #8da3b7; the head, at *.5 once, had
-        # hidden it in test_bare_intensity.py P17).
-        color = self.scheme.default_color(color_idx, "pcbarrow")
-        _pcb_alpha = None
-
-        _pcb_seg_kwargs: dict = dict(x0=x1var, y0=y1var, x1=x2var, y1=y2var,
-                                      source=pc_source, line_color=color, line_width=self.scheme.plot_line_width(color_idx, "other"),
-                                      legend_label=y1var,
-                                      **self._scheme_alpha_kw(color_idx, "pcbarrow"))
-        if _pcb_alpha is not None:
-            _pcb_seg_kwargs["line_alpha"] = _pcb_alpha
-        # No view here: pc_source already holds only the selected rows.
-        seg = fig.segment(**_pcb_seg_kwargs)
-        # The shaft takes a named style first (WP-30 P1.14a, D-32e); the
-        # head keeps its colour (P2.8).
-        self._style_restyle(seg, options, ("aline",))
-        self._apply_line_opts(seg, options, role="aline")
-        # colorvar() (WP-31 C8a): each shaft, and its head below.
-        self._colorvar_layer(fig, [(seg, pc_source)], options)
-
-        # The shaft's width, after its options (the head's stroke falls
-        # back on it when the scheme sets no arrow width).
-        arrow_lw = seg.glyph.line_width
-
-        self._add_custom_heads(
-            fig, pc_source, y1var, x1var, y2var, x2var, ends=2,
-            barb_px=self._arrow_barb(
-                options, self._arrow_back_px(options, color_idx)),
-            angle=self._arrow_angle(options),
-            # The head is markerstyle p#arrow: lcolor() and lwidth() are
-            # the shaft's alone (measured 13oct2026: under lcolor(red)
-            # lwidth(thick) the heads stay the series colour at 0.3 rs).
-            line=self._arrow_head_line(
-                options, self.scheme.default_color(color_idx, "pcbarrow"),
-                arrow_lw, color_idx),
-            fill=self._arrow_head_fill(
-                options, self.scheme.default_color(color_idx, "scatter")),
-            line_alpha=self._scheme_alpha_kw(color_idx, "pcbarrow").get(
-                "line_alpha", 1.0),
-            colour=seg.glyph.line_color,
-            head_px=_hpx)
-
-        # Labels at the first point, (x1, y1), as twoway labels pcbarrow
-        # without headlabel (measured, ten labels, all at the first point).
-        # dash drew no pcbarrow label at all.
-        # headlabel puts them at the second point, (x2, y2) (WP-31 C1;
-        # measured, five labels, all at the head).  The gap reads the
-        # head's size.
-        _at_head = bool(str(options.get("headlabel", "") or "").strip())
-        self._apply_mlabel_opts(fig, pc_source, options,
-                                x2var if _at_head else x1var,
-                                y2var if _at_head else y1var,
-                                radius_px=self._mlabel_radius_px(options, _hpx),
-                                color_idx=color_idx, layer_vars=((y1var,), x1var))
-        return [seg]
+    map_pcarrow = _pc_arrow_mapper(
+        "pcarrow", "Add paired-coordinate arrows, a head at the end.")
+    map_pcbarrow = _pc_arrow_mapper(
+        "pcbarrow", "Add paired-coordinate arrows, a head at each end.")
 
     def map_pccapsym(
         self,
@@ -30954,65 +30848,33 @@ class GlyphMapper:
                 radius_px=self._mlabel_radius_px(options, self.scheme.default_marker_size(color_idx)), color_idx=color_idx)
         return out
 
-    def map_tsline(
-        self,
-        fig: Any,
-        source: ColumnDataSource,
-        yvar: str,
-        xvar: str,
-        options: dict[str, str],
-        view=None,
-        color_idx: int = 0,
-    ) -> list:
-        """Add a time-series line glyph to *fig*.
+    def _variant_mapper(ptype, base, summary, **fixed):  # noqa: N805 -- called in the class body
+        """The mapper of a type that is another's with an argument fixed
+        (ARCH-5): ``map_<ptype>`` calls *base* with what it is given and
+        *fixed*.  *summary* is its docstring."""
+        def mapper(self, fig, source, *args, **kwargs):
+            return base(self, fig, source, *args, **dict(kwargs, **fixed))
+        mapper.__name__ = "map_" + ptype
+        mapper.__qualname__ = "GlyphMapper.map_" + ptype
+        mapper.__doc__ = summary
+        return mapper
 
-        Drawn by ``map_line`` in time order, whatever option is given:
-        twoway's tsline marks sort and sort() "ignored" and sorts on the
-        time variable (twoway_tsline_parse.class:21-32).
-
-        Args:
-            fig:     Bokeh Figure object.
-            source:  Shared ColumnDataSource.
-            yvar:    Name of the y variable.
-            xvar:    Name of the x (time) variable.
-            options: Translated plot-level options dict.
-
-        Returns:
-            The result of ``map_line``.
-        """
-        return self.map_line(fig, source, yvar, xvar, options, view=view,
-                             color_idx=color_idx, by_x=True)
-
-    def map_tsrline(
-        self,
-        fig: Any,
-        source: ColumnDataSource,
-        y1var: str,
-        y2var: str,
-        xvar: str,
-        options: dict[str, str],
-        view=None,
-        color_idx: int = 0,
-    ) -> list:
-        """Add time-series range lines to *fig*.
-
-        Drawn by ``map_rline`` in time order, whatever option is given:
-        twoway's tsrline marks sort and sort() "ignored" and sorts on the
-        time variable (twoway_tsline_parse.class:21-32).
-
-        Args:
-            fig:    Bokeh Figure object.
-            source: Shared ColumnDataSource.
-            y1var:  Lower boundary variable.
-            y2var:  Upper boundary variable.
-            xvar:   x (time) axis variable.
-            options: Translated plot-level options dict.
-
-        Returns:
-            The result of ``map_rline``.
-        """
-        return self.map_rline(fig, source, y1var, y2var, xvar, options,
-                              view=view, color_idx=color_idx, by_x=True)
+    #: tsline and tsrline: map_line and map_rline in time order, whatever
+    #: option is given -- twoway's tsline marks sort and sort() "ignored"
+    #: and sorts on the time variable (twoway_tsline_parse.class:21-32).
+    map_tsline = _variant_mapper(
+        "tsline", map_line,
+        "Add a time-series line to *fig*: :meth:`map_line` in time order.",
+        by_x=True)
+    map_tsrline = _variant_mapper(
+        "tsrline", map_rline,
+        "Add time-series range lines to *fig*: :meth:`map_rline` in time "
+        "order.", by_x=True)
+    #: contourline (WP-31 B4b): twoway's lines at the cuts.
+    map_contourline = _variant_mapper(
+        "contourline", map_contour,
+        "contourline: :meth:`map_contour`'s lines at the cuts, no bands.",
+        lines_only=True)
 
     def map_rscatter(
         self,
