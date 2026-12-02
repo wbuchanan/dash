@@ -43578,6 +43578,57 @@ def _whole_number_step(arr: "np.ndarray", span: float) -> float:
     return float(span) / 100.0 or 1.0
 
 
+def _dash_filter_callback(source):
+    """The saved page's filter callback: the filter script (``_FILTER_JS``)
+    with its arguments' placeholders, which :meth:`DashRenderer.render`
+    fills once every filter widget is built.
+
+    A page holds ONE, which every filter widget hangs on its own event (a
+    dropdown's and a multi's ``value``, a slider's and a range's
+    ``value_throttled``): the script reads every widget's current value
+    and redraws each graph, card and copy from the filters its own list
+    names, whichever widget moved (GAPS2 E2), so the callbacks were the
+    same in all but their model, and Bokeh wrote the script once for each
+    (ARCH-4's close: four filters carried four copies).  *source* is the
+    page's primary source, the one the script writes when no graph owns
+    it."""
+    return CustomJS(
+        args={
+            "source":            source,
+            # JSON strings (not dicts/lists) so Bokeh 3.x serialises them
+            # as plain JS strings, not Map objects.  Parsed via
+            # JSON.parse() inside _FILTER_JS.  orig_source is a MODEL, not
+            # a string, so the dataset is written into the document once.
+            "orig_source":       ColumnDataSource(),
+            "all_widgets":       [],
+            "filter_specs_json": "[]",
+            "kpi_config_json":   "[]",
+            # KPI Div model objects -- updated via model property, not DOM
+            "kpi_divs":          [],
+            # Aggregate sources (histogram, kdensity) to recompute on filter
+            "agg_sources":       [],
+            "agg_configs_json":  "[]",
+            # Every graph source a filter reaches, and each one's original
+            # data (parallel to all_graph_sources), so _FILTER_JS rebuilds
+            # each source from its own column schema.
+            "all_graph_sources": [],
+            "all_graph_sources_orig": [],
+            # The graph sources a filter's exclude() protects, which the
+            # fallback to `source' must not write.
+            "excluded_sources":  [],
+            # The copies mappers build (a sorted line, an area, a scatter
+            # without its missing rows) and their snapshots.
+            "derived_sources":   [],
+            "derived_sources_orig": [],
+            # WP-30 P1.3a: the axis plan and its models, for the re-finish
+            # at the end of _FILTER_JS (render() step 5b).
+            "axis_plans_json":   "[]",
+            "axis_models":       [],
+        },
+        code=_FILTER_JS,
+    )
+
+
 class FilterBuilder:
     """Builds Bokeh filter widgets with secure, parameterized CustomJS callbacks.
 
@@ -43609,6 +43660,7 @@ class FilterBuilder:
         fmt_cache: "dict | None" = None,
         date_kind: str = "",
         _ftype: str = "dropdown",
+        callback: "CustomJS | None" = None,
     ) -> "tuple[Select, CustomJS]":
         """Build a categorical dropdown filter widget with CustomJS callback.
 
@@ -43627,6 +43679,9 @@ class FilterBuilder:
             all_figure_names: Ignored; kept for API compatibility.
             figure_renderer_map: Ignored; kept for API compatibility.
             kpi_divs: Ignored; kept for API compatibility.
+            callback: The page's filter callback, which the widget hangs on
+                      its ``value``; without it a new one
+                      (:func:`_dash_filter_callback`).
 
         Returns:
             A ``(Select widget, CustomJS callback)`` tuple.
@@ -43652,46 +43707,8 @@ class FilterBuilder:
             vlabels, date_kind=date_kind, max_options=max_options, fmt=fmt,
             storage=storage, fmt_cache=fmt_cache)
 
-        callback = CustomJS(
-            args={
-                "source":            source,
-                # JSON strings (not dicts/lists) so Bokeh 3.x serialises
-                # them as plain JS strings, not Map objects.  Parsed via
-                # JSON.parse() inside _FILTER_JS.  orig_source is a MODEL,
-                # not a string: it is shared by every callback so the dataset
-                # is written into the document once.
-                "orig_source":       ColumnDataSource(),  # populated by DashRenderer.render()
-                "all_widgets":       [],    # populated by DashRenderer.render()
-                "filter_specs_json": "[]",  # populated by DashRenderer.render()
-                "kpi_config_json":   "[]",  # populated by DashRenderer.render()
-                # KPI Div model objects — updated via model property, not DOM
-                "kpi_divs":          [],    # populated by DashRenderer.render()
-                # Aggregate sources (histogram, kdensity) to recompute on filter
-                "agg_sources":       [],    # populated by DashRenderer.render()
-                "agg_configs_json":  "[]",  # populated by DashRenderer.render()
-                # All non-excluded graph sources — populated by DashRenderer.render()
-                # so _FILTER_JS can update every graph in an unlinked dashboard
-                "all_graph_sources": [],              # populated by DashRenderer.render()
-                # Per-source original data snapshots (indexed parallel to
-                # all_graph_sources) so _FILTER_JS can rebuild filtered data
-                # for each source using its own column schema.  Prevents
-                # unlinked graphs with different columns from being corrupted
-                # when a single new_data payload is broadcast to all sources.
-                "all_graph_sources_orig": [],   # populated by DashRenderer.render()
-                # The graph sources this filter's exclude() protects, which
-                # the fallback to `source' must not write.
-                "excluded_sources":  [],    # populated by DashRenderer.render()
-                # The copies mappers build (a sorted line, an area, a
-                # scatter without its missing rows) and their snapshots.
-                "derived_sources":   [],    # populated by DashRenderer.render()
-                "derived_sources_orig": [], # populated by DashRenderer.render()
-                # WP-30 P1.3a: the axis plan and its models, for the
-                # re-finish at the end of _FILTER_JS (render() step 5b).
-                "axis_plans_json":   "[]",
-                "axis_models":       [],
-            },
-            code=_FILTER_JS,
-        )
+        if callback is None:
+            callback = _dash_filter_callback(source)
         widget.js_on_change("value", callback)
         return widget, callback
 
@@ -43722,12 +43739,15 @@ class FilterBuilder:
         storage: str = "",
         fmt_cache: "dict | None" = None,
         direction: str = "ltr",
+        callback: "CustomJS | None" = None,
     ) -> "tuple[Slider, CustomJS]":
         """Build a numeric threshold slider filter widget.
 
         Shows rows where ``varname >= slider.value``.  Callback args are
         populated by :meth:`DashRenderer.render`.  The callback fires on
         release (``value_throttled``), as the served app's does (WP-31 H1).
+        *callback* is the page's filter callback, else a new one
+        (:func:`_dash_filter_callback`).
 
         Returns:
             A ``(Slider widget, CustomJS callback)`` tuple.
@@ -43745,33 +43765,12 @@ class FilterBuilder:
             widget = Slider(title=_dash_filter_title(label, safe_var, "slider"),
                             start=0, end=1, value=0, step=1, disabled=True)
         if getattr(widget, "disabled", False):
-            callback = CustomJS(args={}, code="")
-            return widget, callback
+            # A greyed-out widget hangs no callback (the page's one is
+            # left to the widgets that filter).
+            return widget, CustomJS(args={}, code="")
 
-        callback = CustomJS(
-            args={
-                "source":            source,
-                "orig_source":       ColumnDataSource(),
-                "all_widgets":       [],
-                "filter_specs_json": "[]",
-                "kpi_config_json":   "[]",
-                "kpi_divs":          [],
-                "agg_sources":       [],
-                "agg_configs_json":  "[]",
-                "all_graph_sources": [],              # populated by DashRenderer.render()
-                "all_graph_sources_orig": [],   # populated by DashRenderer.render()
-                "excluded_sources":  [],        # populated by DashRenderer.render()
-                # The copies mappers build (a sorted line, an area, a
-                # scatter without its missing rows) and their snapshots.
-                "derived_sources":   [],    # populated by DashRenderer.render()
-                "derived_sources_orig": [], # populated by DashRenderer.render()
-                # WP-30 P1.3a: the axis plan and its models, for the
-                # re-finish at the end of _FILTER_JS (render() step 5b).
-                "axis_plans_json":   "[]",
-                "axis_models":       [],
-            },
-            code=_FILTER_JS,
-        )
+        if callback is None:
+            callback = _dash_filter_callback(source)
         # WP-31 H1: on release, as the served app's slider fires.
         widget.js_on_change("value_throttled", callback)
         return widget, callback
@@ -43790,13 +43789,15 @@ class FilterBuilder:
         storage: str = "",
         fmt_cache: "dict | None" = None,
         direction: str = "ltr",
+        callback: "CustomJS | None" = None,
     ) -> "tuple[RangeSlider, CustomJS]":
         """Build a numeric range filter widget.
 
         Shows rows where ``varname >= start AND varname <= end``.  Callback
         args are populated by :meth:`DashRenderer.render`.
         The callback fires on release (``value_throttled``), as the served
-        app's does (WP-31 H1).
+        app's does (WP-31 H1).  *callback* is the page's filter callback,
+        else a new one (:func:`_dash_filter_callback`).
 
         Returns:
             A ``(RangeSlider widget, CustomJS callback)`` tuple.
@@ -43815,33 +43816,12 @@ class FilterBuilder:
                                  start=0, end=1, value=(0, 1), step=1,
                                  disabled=True)
         if getattr(widget, "disabled", False):
-            callback = CustomJS(args={}, code="")
-            return widget, callback
+            # A greyed-out widget hangs no callback (the page's one is
+            # left to the widgets that filter).
+            return widget, CustomJS(args={}, code="")
 
-        callback = CustomJS(
-            args={
-                "source":            source,
-                "orig_source":       ColumnDataSource(),
-                "all_widgets":       [],
-                "filter_specs_json": "[]",
-                "kpi_config_json":   "[]",
-                "kpi_divs":          [],
-                "agg_sources":       [],
-                "agg_configs_json":  "[]",
-                "all_graph_sources": [],              # populated by DashRenderer.render()
-                "all_graph_sources_orig": [],   # populated by DashRenderer.render()
-                "excluded_sources":  [],        # populated by DashRenderer.render()
-                # The copies mappers build (a sorted line, an area, a
-                # scatter without its missing rows) and their snapshots.
-                "derived_sources":   [],    # populated by DashRenderer.render()
-                "derived_sources_orig": [], # populated by DashRenderer.render()
-                # WP-30 P1.3a: the axis plan and its models, for the
-                # re-finish at the end of _FILTER_JS (render() step 5b).
-                "axis_plans_json":   "[]",
-                "axis_models":       [],
-            },
-            code=_FILTER_JS,
-        )
+        if callback is None:
+            callback = _dash_filter_callback(source)
         # WP-31 H1: on release, as the served app's slider fires.
         widget.js_on_change("value_throttled", callback)
         return widget, callback
@@ -82504,6 +82484,9 @@ class DashRenderer:
         self.kpi_divs: dict[str, Div] = {}               # name → Div
         self.image_divs: dict[str, Div] = {}             # name → Div
         self.filter_widgets: list = []
+        # One entry a widget, in the same order: the page's one filter
+        # callback (_dash_filter_callback), or an empty one for a widget
+        # drawn greyed out.
         self.filter_callbacks: list = []
         # WP-31 H1: the error status Div, when the page has a filter.
         self.error_status_div = None
@@ -86009,6 +85992,10 @@ class DashRenderer:
         # The rows each filter reaches, aligned with filters_cfg (the plan
         # was computed from this list; WP-29 P0.11).
         _frows = (getattr(self, "_embed", None) or {}).get("filter_rows", [])
+        # The page's one filter callback (_dash_filter_callback), made by
+        # the first widget that filters and hung by every other on its own
+        # event; a greyed-out widget hangs none.
+        _shared_cb = None
         for _fi, fc in enumerate(filters_cfg):
             fvar    = fc.get("varname", "")
             ftype   = fc.get("type", "dropdown")
@@ -86066,6 +86053,7 @@ class DashRenderer:
                     storage=getattr(self, "storage_types", {}).get(fvar, ""),
                     fmt_cache=getattr(self, "_fmt_models", None),
                     date_kind=getattr(self, "date_vars", {}).get(fvar, ""),
+                    callback=_shared_cb,
                 )
             elif ftype in ("slider", "range"):
                 # A range or slider needs a numeric or date variable: a
@@ -86091,10 +86079,13 @@ class DashRenderer:
                     storage=getattr(self, "storage_types", {}).get(fvar, ""),
                     fmt_cache=getattr(self, "_fmt_models", None),
                     direction=fc.get("direction") or "ltr",
+                    callback=_shared_cb,
                 )
             else:
                 _dash_warn_filter_type(fvar, ftype)
                 continue
+            if _shared_cb is None and cb.code == _FILTER_JS:
+                _shared_cb = cb
 
             filter_row_widgets.append(widget)
             self.filter_widgets.append(widget)
@@ -86386,7 +86377,9 @@ class DashRenderer:
         # the target and the whole filter set, never of which widget moved
         # (GAPS2 E2).
         _der_use_json_all = json.dumps(_der_use_all)
-        for _cb in self.filter_callbacks:
+        # Each callback once: the widgets share the page's one.
+        _filter_cbs = list({id(c): c for c in self.filter_callbacks}.values())
+        for _cb in _filter_cbs:
             _cb.args["orig_source"]       = _orig_snapshot
             _cb.args["all_widgets"]       = list(self.filter_widgets)
             _cb.args["filter_specs_json"] = json.dumps(_filter_specs)
@@ -87007,7 +87000,7 @@ class DashRenderer:
         # move (BUGS.md "A colordiscrete key and its colours keep the
         # build's levels after a filter move").
         _cvar_plans = _dash_cvar_plans(list(self.figures.values()))
-        for _cb in self.filter_callbacks:
+        for _cb in list({id(c): c for c in self.filter_callbacks}.values()):
             _cb.args["axis_plans_json"] = _plan
             _cb.args["axis_models"] = _models
             if _cvar_plans:

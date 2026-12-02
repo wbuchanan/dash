@@ -1111,14 +1111,16 @@ class TestFilterCallbackNoBooleanFilterClass:
         models = _document_models(page)
         scripts = [m for m in _named(models, "CustomJS")
                    if m["attributes"]["code"] == _FILTER_JS]
-        assert len(scripts) == 3, len(scripts)
+        # Flipped (ARCH-4's close): the three widgets share the page's one
+        # filter callback, where each held a copy of the script.
+        assert len(scripts) == 1, len(scripts)
         snapshots = {_args(s)["orig_source"]["id"] for s in scripts}
         assert len(snapshots) == 1, (
-            "the page's three filter scripts read %d snapshots" % len(snapshots))
+            "the page's filter script reads %d snapshots" % len(snapshots))
         data = dict(models[snapshots.pop()]["attributes"]["data"]["entries"])
         assert data["__dash_row__"] == list(range(n)), data
         assert data["mpg"] == [18.0 + i for i in range(n)], data
-        # The reader finds models by name -- the three scripts above -- and
+        # The reader finds models by name -- the script above -- and
         # finds no IndexFilter anywhere in the document.
         assert _named(models, "IndexFilter") == []
 
@@ -1853,3 +1855,106 @@ class TestTheFilterReadsTheWholeDataset:
         assert len(orig["__dash_row__"]) == 10
         assert sorted(orig["__dash_row__"]) == list(range(10))
         assert "price" in orig and "mpg" in orig
+
+
+# ================================================================
+# ARCH-4's close: one filter callback a page
+# ================================================================
+# Every filter widget held a callback of its own, each carrying the whole
+# filter script, and since GAPS2 E2 every one of them was handed the same
+# lists: a saved page carried the script once a filter (four filters, four
+# copies).  The widgets now share one callback.
+
+def _filter_page(auto_df, filter_raw, names=("s1", "s2")):
+    """A saved page of scatter graphs *names* and the ``filter()`` string
+    dash.ado writes: ``(renderer, the document's models)``."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from conftest import make_data_json
+    graphs = [{"plots": [{"type": "scatter", "yvar": "mpg", "xvar": "weight",
+                          "options": {}}],
+               "graph_options": {"name": n, "title": n},
+               "if_expr": "", "in_expr": ""} for n in names]
+    spec = {"graphs": graphs, "kpis": [], "build_options": {
+        "layout": "auto", "link": "", "theme": "", "title": "",
+        "subtitle": "", "registry": " ".join(names), "filter": filter_raw}}
+    r, page = _saved_page(spec, make_data_json(auto_df))
+    return r, _document_models(page)
+
+
+def _filter_scripts(models):
+    return [m["id"] for m in _named(models, "CustomJS")
+            if m["attributes"].get("code") == _FILTER_JS]
+
+
+def _events(widget):
+    """``{event: [callback ids]}`` of a widget model in the document."""
+    cbs = widget["attributes"].get("js_property_callbacks") or {}
+    return {ev: _ids(refs) for ev, refs in cbs.get("entries", [])}
+
+
+class TestOneFilterCallbackAPage:
+
+    def test_the_callback_holds_the_script_and_its_placeholders(self, cds):
+        import dash_render as dr
+        cb = dr._dash_filter_callback(cds)
+        assert cb.code == _FILTER_JS
+        assert cb.args["source"] is cds
+        assert isinstance(cb.args["orig_source"], ColumnDataSource)
+        for k in ("filter_specs_json", "kpi_config_json", "agg_configs_json",
+                  "axis_plans_json"):
+            assert cb.args[k] == "[]", k
+        for k in ("all_widgets", "kpi_divs", "agg_sources",
+                  "all_graph_sources", "all_graph_sources_orig",
+                  "excluded_sources", "derived_sources",
+                  "derived_sources_orig", "axis_models"):
+            assert cb.args[k] == [], k
+        assert dr._dash_filter_callback(cds) is not cb
+
+    @pytest.mark.parametrize("build,var,event", [
+        ("build_dropdown", "foreign", "change:value"),
+        ("build_multi", "foreign", "change:value"),
+        ("build_slider", "mpg", "change:value_throttled"),
+        ("build_range", "weight", "change:value_throttled"),
+    ])
+    def test_a_builder_hangs_the_callback_it_is_given(self, cds, build, var,
+                                                      event):
+        import dash_render as dr
+        shared = dr._dash_filter_callback(cds)
+        w, cb = getattr(FilterBuilder, build)(var, cds, callback=shared)
+        assert cb is shared
+        assert w.js_property_callbacks == {event: [shared]}
+        # without one, the builder makes its own, as it always has
+        w2, cb2 = getattr(FilterBuilder, build)(var, cds)
+        assert cb2 is not shared and cb2.code == _FILTER_JS
+        assert w2.js_property_callbacks == {event: [cb2]}
+
+    def test_a_page_carries_the_script_once(self, auto_df):
+        r, models = _filter_page(
+            auto_df, "foreign, type(dropdown); foreign, type(multi); "
+                     "mpg, type(slider); weight, type(range)")
+        (sid,) = _filter_scripts(models)
+        events = {m["name"]: _events(m) for m in models.values()
+                  if m.get("name") in ("Select", "MultiChoice", "Slider",
+                                       "RangeSlider")}
+        assert events == {"Select": {"change:value": [sid]},
+                          "MultiChoice": {"change:value": [sid]},
+                          "Slider": {"change:value_throttled": [sid]},
+                          "RangeSlider": {"change:value_throttled": [sid]}}
+        # the build's list keeps one entry a widget, the one callback
+        assert len(r.filter_callbacks) == len(r.filter_widgets) == 4
+        assert all(cb is r.filter_callbacks[0] for cb in r.filter_callbacks)
+
+    @pytest.mark.parametrize("filter_raw", [
+        "weight, type(range) exclude(s1); foreign, type(dropdown)",
+        "foreign, type(dropdown); weight, type(range) exclude(s1)",
+    ])
+    def test_a_greyed_out_widget_hangs_no_callback(self, auto_df, filter_raw):
+        # The range reaches no observation (its one graph excluded): it is
+        # drawn greyed out, with no callback, before or after the dropdown.
+        r, models = _filter_page(auto_df, filter_raw, names=("s1",))
+        (sid,) = _filter_scripts(models)
+        (rs,) = _named(models, "RangeSlider")
+        (sel,) = _named(models, "Select")
+        assert rs["attributes"].get("disabled") is True
+        assert _events(rs) == {}
+        assert _events(sel) == {"change:value": [sid]}

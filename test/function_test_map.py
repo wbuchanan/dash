@@ -564,6 +564,7 @@ FUNCTIONS = {
  '_dash_filter_effective_type': 'test/test_resource_limits.py::TestADropdownOnAContinuousVariable::test_within_the_limit_nothing_changes',
  '_dash_filter_applies': 'test/test_shared_function_tests.py::TestFilterHelpers::test_filter_applies_unless_exclude_removes_the_target',
  '_dash_filter_base_title': 'test/test_unlabelled_variables.py::TestFilterBaseTitle::test_label_then_variable_label_then_name',
+ '_dash_filter_callback': 'test/test_filters.py::TestOneFilterCallbackAPage::test_the_callback_holds_the_script_and_its_placeholders',
  '_dash_filter_label': 'test/test_help_claims_3.py::TestAFilterGroupEndsOnlyOutsideItsText::test_the_label_loses_one_pair_of_quotes',
  '_dash_filter_numeric': 'test/test_dropdown_values.py::TestOptionValues::test_the_numeric_test_is_the_dtype',
  '_dash_filter_rangeable': 'test/test_filter_widget_data.py::TestTheRangeableTest::test_it_reads_the_columns_type',
