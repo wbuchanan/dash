@@ -438,9 +438,16 @@ The generated app's first draw is slower because each app starts an engine of it
 
 The whole-suite run takes 282 s at `2305ebf1` (Python 174 s, certification 108 s, the notebook tier beside it), inside the five-minute bound; it took 310 s at the first close and 318 s before option B (30nov2026).  The margin is small: the two parts run one after the other, and a loaded machine takes it past the bound.
 
-## Retirement list (proposed to the maintainer at ARCH-4's close)
+## Retirement list (approved by the maintainer and carried out, 02dec2026)
 
-Nothing below is removed before the maintainer approves the list (PLAN.md section 5); until then each item stays and its tests stay green.
+The maintainer approved the list on 02dec2026, on condition that the extent pass's removal passed the output record first; it did (1,002 entries identical under Bokeh 3.9 and 3.8), and every item below is removed.  Two things differ from the list as proposed:
+
+- `_dash_layer_extent` is kept, as a named test seam (`TEST_ONLY` in `test/function_test_map.py`): eleven test files ask it what an axis's layers draw, not the two tests the list named, and it is a call into the page's `dash_axis_extent` and `dash_axis_hull`, with no rule of its own.  The redundant pass in `_dash_count_axes` (four calls a figure axis, and the entries' `lo`, `hi`, `tin`, `bases` and `span`) is gone.
+- The whole of `scripts/arch/trial4t1/` went with the translator, not its fit pair alone: every file in it imports `scripts/py2js.py`, and its one test file was the translator's.  The trial's report (`arch4-trial-4T1.md`) stays.
+
+After the removals: the output record is identical with callback code left out, and the Stata surface likewise (both baselines re-taken, BASELINE-CHANGES.md section 15); the pictures are identical but for the unseeded `jitter()` example; the whole-suite run passes (Python 24,157, notebook 148, certification PASS; 327 s in this run, over the five-minute bound, against 282 s in the run before it: the time varies by that much from run to run), the batch tier 8,229, the release certification tier 21 of 21, the release tier 471 and one browser test (`test_stale_cue_browser.py::TestTheLevelLegendInChrome::test_the_saved_legend_follows_the_move`) that failed in the full run and passes alone.  Tests retired: 2 (`TestSolve`), 3 (`test_exact_rss`), `test_py2js.py`'s, and the three translator classes of `test_twins_generated.py`.  The saved page's filter script is 3,087 characters shorter.
+
+The list as proposed:
 
 | Item | Why it can go | What still protects the user |
 |---|---|---|
@@ -458,7 +465,7 @@ Nothing below is removed before the maintainer approves the list (PLAN.md sectio
 | Pairs whose rule is the page's alone, the build calling it in the engine | 0 | 222 of 222 |
 | Wrapper pairs over a generated function | 0 | 0 (13 before E4) |
 | Pairs of a generated function and its definition | 0 | 0 (26 before E4) |
-| Script functions with recorded vectors | 170 of 239 | 278 of 370 |
+| Script functions with recorded vectors | 170 of 239 | 276 of 368 |
 
 ## Tests touched, and why
 

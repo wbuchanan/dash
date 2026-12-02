@@ -2,7 +2,7 @@
 (ARCH-4, 28nov2026).
 
 The date-tick model the page runs is generated from its one definition
-(dates.ticks, scripts/gen_twins.py).  Node runs that script against
+(dates.ticks; first generated, the page's own text since ARCH-4's E4).  Node runs that script against
 stand-ins of the page's models; this file loads the saved page in headless
 Chrome, moves the filter there, and requires that no error is reported,
 that the move takes effect and that the date axis is ticked again.  The

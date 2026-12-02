@@ -1,11 +1,12 @@
-"""The rules with one definition (ARCH-4; scripts/gen_twins.py).
+"""The rules that first took one definition (ARCH-4).
 
-A rule the saved page recomputes after a move is written once, in
-dash_render.py in the restricted form of scripts/py2js.py, and the page's
-JavaScript is generated from it.  This file holds: the drift guard (the
-JavaScript in the file is what the definitions give), the generator's own
-functions, the helpers both languages share, and each converted rule
-against an oracle that is neither copy.
+A rule the saved page recomputes after a move is held once, as the page's
+own JavaScript, which the build runs through its engine (option B).  The
+calendar, the date ticks, the counting rules, the minor ticks and the key,
+the format writer's text helpers, the t distribution and the small helpers
+were first generated from a restricted Python definition; the translator
+that wrote them was retired at ARCH-4's close (02dec2026), and this file
+holds each of those rules to an oracle that is neither copy.
 """
 import datetime
 import json
@@ -24,11 +25,7 @@ sys.path.insert(0, _HERE)
 import dash_render as dr  # noqa: E402
 import page_calls  # noqa: E402
 import js_twins as T  # noqa: E402
-from scripts import gen_twins, py2js  # noqa: E402
 from scripts.arch import jsvec  # noqa: E402
-
-with open(os.path.join(_REPO, "dash_render.py"), encoding="utf-8") as _fh:
-    SOURCE = _fh.read()
 
 #: A page function called in the engine (ARCH-4 option B): the calendar
 #: and the format writer's text helpers were generated from a Python
@@ -49,133 +46,6 @@ def _js_table(name):
     m = re.search(r"const %s = (\[[^\]]*\]);" % re.escape(name),
                   dr._dash_js_library_text())
     return json.loads(m.group(1))
-
-SMALL = '''x = 1
-# BEGIN one definition demo.one (note)
-_DASH_R_T = [1, 2]
-
-
-def _dash_r_add(a, b):
-    return a + b + _DASH_R_T[0] + _dash_r_fdiv(a, 2)
-# END one definition demo.one
-JS = """
-var before = 1;
-// BEGIN generated demo.one (stale)
-function stale() {}
-// END generated demo.one
-var after = 2;
-"""
-'''
-DEMO = {"demo.one": {"prelude": True}}
-
-
-class TestTheDriftGuard:
-
-    def test_the_javascript_is_what_the_definitions_give(self):
-        assert gen_twins.render(SOURCE) == SOURCE
-
-    def test_check_says_so(self, capsys):
-        assert gen_twins.main(["--check"]) == 0
-        assert "up to date" in capsys.readouterr().out
-
-    def test_every_block_has_its_definition_and_its_place(self):
-        assert sorted(gen_twins.definitions(SOURCE)) == sorted(gen_twins.BLOCKS)
-
-    def test_a_generated_function_is_registered_as_one(self):
-        """Each function of a definition is a pair of the registry, marked
-        generated and compared bit for bit; nothing else is so marked."""
-        made = set()
-        for source in gen_twins.definitions(SOURCE).values():
-            for line in source.splitlines():
-                if line.startswith("def "):
-                    made.add(gen_twins.js_name(line[4:line.index("(")]))
-        marked = {k for k, e in T.PAIRS.items() if e.get("generated")}
-        assert marked == made
-        for k in marked:
-            # a definition that uses exp or log (libm) agrees across the
-            # two languages closely, not bit for bit
-            assert T.PAIRS[k]["how"] in ("same", "near"), k
-            assert T.PAIRS[k]["py"] == "_" + k, k
-
-
-class TestTheGenerator:
-
-    def test_definitions(self):
-        got = gen_twins.definitions(SMALL)
-        assert list(got) == ["demo.one"]
-        assert got["demo.one"].startswith("_DASH_R_T = [1, 2]\n")
-        assert got["demo.one"].rstrip().endswith("_dash_r_fdiv(a, 2)")
-
-    def test_js_name(self):
-        assert gen_twins.js_name("_dash_r_add") == "dash_r_add"
-        with pytest.raises(py2js.Refused):
-            gen_twins.js_name("add")
-
-    def test_generate_writes_the_helpers_then_the_rule(self):
-        js = gen_twins.generate("demo.one", gen_twins.definitions(SMALL)["demo.one"],
-                                DEMO)
-        assert js.startswith(py2js.PRELUDE_JS)
-        assert "const _DASH_R_T = [1, 2];" in js
-        assert "function dash_r_add(a, b) {" in js
-        assert "dash_r_fdiv(a, 2)" in js
-
-    def test_generate_reads_a_table_the_script_declares(self):
-        src = "def _dash_r_f(a):\n    return a + _DASH_OUTSIDE[0]\n"
-        js = gen_twins.generate("x", src, {"x": {"extern": ("_DASH_OUTSIDE",)}})
-        assert "_DASH_OUTSIDE[0]" in js and "const" not in js
-        with pytest.raises(py2js.Refused):
-            gen_twins.generate("x", src, {"x": {}})
-
-    def test_generate_refuses_text_a_script_constant_would_change(self):
-        src = 'def _dash_r_f(a):\n    return "a\\\\b"\n'
-        with pytest.raises(py2js.Refused) as info:
-            gen_twins.generate("x", src, {"x": {}})
-        assert "backslash" in str(info.value)
-
-    def test_render_replaces_only_what_is_between_the_markers(self):
-        out = gen_twins.render(SMALL, DEMO)
-        assert "function stale" not in out and "function dash_r_add" in out
-        assert "var before = 1;\n// BEGIN generated demo.one (by scripts/" in out
-        assert out.endswith('// END generated demo.one\nvar after = 2;\n"""\n')
-        assert gen_twins.render(out, DEMO) == out
-
-    @pytest.mark.parametrize("text,blocks", [
-        (SMALL, {}),
-        (SMALL, {"demo.one": {}, "demo.two": {}}),
-        (SMALL.replace("// BEGIN generated", "// begin generated"), DEMO),
-        (SMALL.replace("# BEGIN one definition", "# begin one definition"), DEMO),
-    ])
-    def test_render_refuses_a_block_without_its_other_half(self, text, blocks):
-        with pytest.raises(ValueError):
-            gen_twins.render(text, blocks)
-
-
-class TestTheSharedHelpers:
-
-    def test_div_is_ieee_division(self):
-        assert py2js.div(1, 4) == 0.25
-        assert py2js.div(1, 0) == math.inf
-        assert py2js.div(-1, 0) == -math.inf
-        assert py2js.div(1, -0.0) == -math.inf
-        assert math.isnan(py2js.div(0, 0))
-        assert math.isnan(py2js.div(math.nan, 0))
-
-    def test_fdiv_floors(self):
-        # the page's own (its Python copy went with the last block that
-        # used it, ARCH-4 option B)
-        assert _js("dash_r_fdiv", 7, 2) == 3 and _js("dash_r_fdiv", -7, 2) == -4
-
-    def test_pmod_is_never_negative(self):
-        assert _js("dash_r_pmod", 7, 5) == 2 and _js("dash_r_pmod", -7, 5) == 3
-        assert _js("dash_r_pmod", -120, 1000) == 880
-
-    def test_they_are_the_translator_s_own(self):
-        for a, b in ((7, 2), (-7, 2), (0, 5), (-120, 1000), (1, 0), (0, 0)):
-            assert T.canon(py2js.div(a, b)) == T.canon(py2js.div(a, b))
-        for a, b in ((7, 2), (-7, 2), (0, 5), (-120, 1000)):
-            assert _js("dash_r_fdiv", a, b) == py2js.fdiv(a, b)
-            assert _js("dash_r_pmod", a, b) == py2js.pmod(a, b)
-
 
 def _stream(seed, n):
     s = seed

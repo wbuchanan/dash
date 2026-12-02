@@ -39386,36 +39386,6 @@ function dash_wmean(v, w) {
     for (let i = 0; i < v.length; i++) { s += w[i] * v[i]; sw += w[i]; }
     return s / sw;
 }
-// A k x k linear system A x = b by Gaussian elimination with partial
-// pivoting; null when it is singular or the solution is not finite.
-// No caller since dash_wls took _dash_wls's rules (BUGS.md, "The page's
-// least squares kept every column of a nearly collinear design"): on
-// ARCH-4's retirement list.
-function dash_solve(A, b) {
-    const k = b.length;
-    const M = A.map((row, i) => row.slice().concat([b[i]]));
-    for (let col = 0; col < k; col++) {
-        let p = col;
-        for (let r = col + 1; r < k; r++) {
-            if (Math.abs(M[r][col]) > Math.abs(M[p][col])) p = r;
-        }
-        if (!(Math.abs(M[p][col]) > 0)) return null;
-        if (p !== col) { const t = M[p]; M[p] = M[col]; M[col] = t; }
-        for (let r = col + 1; r < k; r++) {
-            const f = M[r][col] / M[col][col];
-            if (f === 0) continue;
-            for (let c = col; c <= k; c++) M[r][c] -= f * M[col][c];
-        }
-    }
-    const x = new Array(k).fill(0);
-    for (let r = k - 1; r >= 0; r--) {
-        let s = M[r][k];
-        for (let c = r + 1; c < k; c++) s -= M[r][c] * x[c];
-        x[r] = s / M[r][r];
-        if (!isFinite(x[r])) return null;
-    }
-    return x;
-}
 // One-sided Jacobi SVD (Hestenes) of an n x k matrix given as rows, for
 // the few columns of a fitted line's design: {U: k columns of n values
 // (unit length where the singular value is not 0), S: the k singular
@@ -41494,50 +41464,6 @@ function dash_fp_design(xx, p1, p2) {
         const h2 = (p1 === p2) ? h1 * l : (p2 === 0 ? l : Math.pow(v, p2));
         return [1, h1, h2];
     });
-}
-// The weighted residual sum of squares of y on [1, h1, h2] (WP-31 F1g),
-// by twice-orthogonalised Gram-Schmidt on typed arrays with dash_wls's
-// omission rule (a column whose residual on the earlier kept ones is below
-// 1e-12 of its own norm is left out); y enters centred on its weighted
-// mean (sw: the square roots of dash_weight_norm's weights), which the
-// constant column makes exact and which keeps the sum accurate to the
-// centred total.  NaN when no column is kept.  No caller since the search
-// took _fp_screen's rule (BUGS.md, "The page's least squares kept every
-// column of a nearly collinear design"): on ARCH-4's retirement list.
-function dash_fp_rss(h1, h2, sw, yc) {
-    const n = yc.length;
-    const Q = [];
-    const cols = [sw, h1, h2];
-    for (let j = 0; j < 3; j++) {
-        const c = cols[j], v = new Float64Array(n);
-        let nv0 = 0;
-        for (let i = 0; i < n; i++) { const e = (j === 0 ? c[i] : c[i] * sw[i]); v[i] = e; nv0 += e * e; }
-        nv0 = Math.sqrt(nv0);
-        if (!(nv0 > 0) || !isFinite(nv0)) continue;
-        for (let pass = 0; pass < 2; pass++) {
-            for (const q of Q) {
-                let d = 0;
-                for (let i = 0; i < n; i++) d += q[i] * v[i];
-                for (let i = 0; i < n; i++) v[i] -= d * q[i];
-            }
-        }
-        let nv = 0;
-        for (let i = 0; i < n; i++) nv += v[i] * v[i];
-        nv = Math.sqrt(nv);
-        if (nv > 1e-12 * nv0) { for (let i = 0; i < n; i++) v[i] /= nv; Q.push(v); }
-    }
-    if (!Q.length) return NaN;
-    const r = Float64Array.from(yc);
-    for (let pass = 0; pass < 2; pass++) {
-        for (const q of Q) {
-            let d = 0;
-            for (let i = 0; i < n; i++) d += q[i] * r[i];
-            for (let i = 0; i < n; i++) r[i] -= d * q[i];
-        }
-    }
-    let rss = 0;
-    for (let i = 0; i < n; i++) rss += r[i] * r[i];
-    return rss;
 }
 // _fp_screen: the power pairs [p1, p2] of dash_fp_fit's search that could
 // win it, in search order.  Each pair's residual sum of squares is found from its
@@ -58611,7 +58537,9 @@ def _dash_layer_extent(renderers, range_attr, name, kind=None, role="data"):
     """``(low, high)`` of every value the layers on range *name* draw, or
     None when they draw none (WP-30 P1.3a).
 
-    The reader of :func:`_dash_count_axes`, with numpy: every coordinate
+    Read by tests alone since ARCH-4's retirement took the build's unused
+    extent pass out of :func:`_dash_count_axes` (the page's finishing flow
+    reads the layers itself): every coordinate
     field of ``_DASH_Y_COORDS`` (on ``y_range_name``) or
     ``_DASH_X_COORDS`` over each renderer's view rows (an IndexFilter's
     ``indices``, a BooleanFilter's ``booleans``) and every coordinate
@@ -60103,10 +60031,10 @@ def _dash_keep_primary_ranges(fig):
 
 def _dash_count_axes(fig, every_axis=False, refinish=False):
     """Each axis of *fig* that asked for ``#N`` ticks, as a dict: the axis,
-    its ticker and placeholders, its range, its kind (None, "log" or a
-    Stata date kind) and the minimum and maximum its layers draw (None
-    when they draw nothing).  Keyed by side and place, so a by() graph's
-    panels line up.
+    its ticker and placeholders, its range and its kind (None, "log" or a
+    Stata date kind).  Keyed by side and place, so a by() graph's panels
+    line up.  What its layers draw is read by the page's finishing flow
+    (``dash_axis_group``, :func:`_dash_axis_finish_run`), not here.
 
     With *every_axis* (WP-28 B2), every continuous axis of a known kind is
     returned, ``base``/``every`` None where it asked for no ``#N``: the
@@ -60115,11 +60043,7 @@ def _dash_count_axes(fig, every_axis=False, refinish=False):
     the second range's) and ``pool`` (the renderers a bar's width is read
     from).
 
-    WP-30 P1.3a: the minimum and maximum are read by
-    :func:`_dash_layer_extent` over EVERY layer on the axis's range -- a
-    fit, a band, scatteri and function included, as twoway's scale spans
-    them; the x pool a primary-limited autorange used to narrow is gone
-    (_fit_grid draws over the observed range, not 10% past it).  An entry
+    An entry
     also records ``default`` (its placeholder is a default axis's,
     :func:`_dash_default_ticker`) and, on a *refinish* (after a filter
     move), ``hold``: an axis whose ``#N`` placeholder is no FixedTicker
@@ -60175,18 +60099,6 @@ def _dash_count_axes(fig, every_axis=False, refinish=False):
                         fig, letter if name == "default" else name)
                     if kind is None:
                         continue        # a date axis of no known unit
-                ext = _dash_layer_extent(pool, range_attr, name, kind)
-                # WP-44 AX-11: a log axis is ticked over every finite value
-                # its layers draw, as twoway ticks it (natscale over them,
-                # the ticks at or below 0 left out; axis_scale_truth.json
-                # ax11_c20); its hull keeps the positive ones (ext).
-                tin = (_dash_layer_extent(pool, range_attr, name, None)
-                       if kind == "log" else None)
-                bext = _dash_layer_extent(pool, range_attr, name, kind,
-                                          role="base")
-                # WP-34 AX-4: a histogram's span (hull only).
-                sext = _dash_layer_extent(pool, range_attr, name, kind,
-                                          role="hull")
                 _uk = (getattr(fig, "_dash_unit_kind", None) or {}).get(
                     letter if name == "default" else name)
                 if kind is None:
@@ -60207,11 +60119,6 @@ def _dash_count_axes(fig, every_axis=False, refinish=False):
                             "hold": bool(refinish and base is not None
                                          and not isinstance(base,
                                                             FixedTicker)),
-                            "lo": ext[0] if ext else None,
-                            "hi": ext[1] if ext else None,
-                            "tin": list(tin) if tin else None,
-                            "bases": list(bext) if bext else [],
-                            "span": list(sext) if sext else [],
                             # WP-31 D15: Stata's answers for the page.
                             "stata": getattr(fig, "_dash_stata_ticks",
                                              None)})

@@ -408,18 +408,6 @@ class TestTPpf:
             assert g == pytest.approx(math.lgamma(x), rel=1e-13, abs=1e-14)
 
 
-@requires_node
-class TestSolve:
-    def test_singular(self):
-        assert _js("dash_solve([[1, 2], [2, 4]], [1, 2])") is None
-
-    def test_pivot(self):
-        A = [[0.0, 2.0, 1.0], [1.0, 1.0, 1.0], [2.0, 1.0, 3.0]]
-        b = [5.0, 6.0, 13.0]
-        got = _js("dash_solve(%s, %s)" % (json.dumps(A), json.dumps(b)))
-        np.testing.assert_allclose(got, np.linalg.solve(A, b), rtol=1e-13)
-
-
 # ---------------------------------------------------------------------------
 # The two branches against the Python mappers
 # ---------------------------------------------------------------------------
@@ -2610,27 +2598,6 @@ class TestFpTwin:
         assert _js("dash_fp_grid([5], 20000)") == [5.0]
         got = _js("dash_fp_grid([1, 2, 3, 4, 5], 3)")
         assert got == [1.0, 3.0, 5.0]
-
-    @pytest.mark.parametrize("wtype", [None, "aw", "fw"])
-    def test_exact_rss(self, wtype):
-        # dash_fp_rss: the weighted rss of y on [1, h1, h2], y centred on
-        # its weighted mean, against numpy's least squares.
-        rng = np.random.default_rng(7)
-        x = rng.uniform(1.0, 9.0, 40)
-        y = 3.0 + np.log(x) + rng.normal(0.0, 0.3, 40)
-        w = None if wtype is None else rng.integers(1, 5, 40).astype(float)
-        h1, h2 = np.sqrt(x), np.sqrt(x) * np.log(x)
-        ww = (np.ones(40) if w is None else w if wtype == "fw"
-              else w * 40 / w.sum())
-        sw = np.sqrt(ww)
-        yc = (y - np.average(y, weights=ww)) * sw
-        got = _js("dash_fp_rss(%s, %s, Float64Array.from(%s), "
-                  "Float64Array.from(%s))" % tuple(
-                      js_runner._floats(v) for v in (h1, h2, sw, yc)))
-        X = np.column_stack([np.ones(40), h1, h2]) * sw[:, None]
-        beta = np.linalg.lstsq(X, y * sw, rcond=None)[0]
-        assert got == pytest.approx(float(((y * sw - X @ beta) ** 2).sum()),
-                                    rel=1e-10)
 
     def test_insert_breaks_and_gap_x(self):
         xs, ys = [1.0, 2.0, 4.0], [10.0, 20.0, 40.0]

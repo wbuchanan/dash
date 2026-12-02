@@ -27,7 +27,7 @@ A pair's entry: {"py": the Python name, "how": how the two are compared}.
                     record) until ARCH-4 moves its family
 
 A pair marked "generated": True is no longer two hand copies: its
-JavaScript is written by scripts/gen_twins.py from the Python (ARCH-4,
+JavaScript was written by a translator from the Python (ARCH-4,
 TR-4.3; test/test_twins_generated.py).  It stays in the registry so that
 the Python is still held to the recorded results.
 

@@ -139,7 +139,7 @@ def live_counts(rel):
     return counts
 
 
-FROZEN = {  # frozen at 9523a448 (WP-50 50-03-01); rebased onto f11d6c86, one count moved; tests the S3 batches added (by_layout, by_text, graph_text, js_fit_refit, scheme_consumption) counted 21nov2026; the served tests' counts moved with them to the _served.py files 27nov2026; the served tests' counts moved with them to the _served.py files 27nov2026; the served tests' counts moved with them to the _served.py files 27nov2026; the served tests' counts moved with them to the _served.py files 27nov2026; the saved-page halves of the two-format tests added 27nov2026; tests ARCH-4 task 5a added (date_axis_residuals, default_axes, server_layer_defects, by_remainder, js_fit_refit) counted 01dec2026
+FROZEN = {  # frozen at 9523a448 (WP-50 50-03-01); rebased onto f11d6c86, one count moved; tests the S3 batches added (by_layout, by_text, graph_text, js_fit_refit, scheme_consumption) counted 21nov2026; the served tests' counts moved with them to the _served.py files 27nov2026; the served tests' counts moved with them to the _served.py files 27nov2026; the served tests' counts moved with them to the _served.py files 27nov2026; the served tests' counts moved with them to the _served.py files 27nov2026; the saved-page halves of the two-format tests added 27nov2026; tests ARCH-4 task 5a added (date_axis_residuals, default_axes, server_layer_defects, by_remainder, js_fit_refit) counted 01dec2026; ARCH-4's retirement list, approved 02dec2026, took TestSolve (2) and TestFpTwin::test_exact_rss (3) out of test_js_fit_refit.py
  'test/test_axis_format_fallback.py': {'TestAdversarial::test_format_text_never_reaches_code': 1,
                                        'TestAfterAMove::test_formatters_survive_a_move': 1,
                                        'TestAgainstTwoway::test_the_axis_text': 15,
@@ -1534,7 +1534,6 @@ FROZEN = {  # frozen at 9523a448 (WP-50 50-03-01); rebased onto f11d6c86, one co
                                'TestFpConfig::test_fpfitci_config_keys': 1,
                                'TestFpStaleKind::test_every_fit_type_is_refit': 1,
                                'TestFpStaleKind::test_fpfit_and_fpfitci_are_refit': 1,
-                               'TestFpTwin::test_exact_rss': 3,
                                'TestFpTwin::test_fixture_pairs': 6,
                                'TestFpTwin::test_grid': 1,
                                'TestFpTwin::test_insert_breaks_and_gap_x': 1,
@@ -1618,8 +1617,6 @@ FROZEN = {  # frozen at 9523a448 (WP-50 50-03-01); rebased onto f11d6c86, one co
                                'TestRotTwin::test_fewer_distinct_x_than_the_global_fit_is_missing': 1,
                                'TestRotTwin::test_fixture_rows': 785,
                                'TestRotTwin::test_overflow_guard': 1,
-                               'TestSolve::test_pivot': 1,
-                               'TestSolve::test_singular': 1,
                                'TestSplineTwin::test_fixture_curves': 20,
                                'TestSplineTwin::test_two_knots': 1,
                                'TestStaleKind::test_lfit_and_qfit_are_refit': 1,

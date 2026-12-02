@@ -106,26 +106,12 @@ class TestTheRegistryIsComplete:
                    and e.get("route") != "engine"]
         assert len(by_hand) == 0
 
-    def test_a_wrapper_pair_holds_no_rule(self):
-        """An "over" pair: both copies call the generated function and the
-        script's is a short wrapper; a Python copy longer than a short
-        wrapper says what else it does ("keeps")."""
-        import inspect
-        from scripts import gen_twins
-        lib = jsvec.library(dr)[0]
-        over = {k: e for k, e in T.PAIRS.items()
-                if e.get("over") and e.get("route") != "engine"}
-        assert len(over) == 0
-        for key, e in over.items():
-            assert e["over"] in gen_twins.BLOCKS, key
-            m = jsvec._HEADER.search(lib, lib.index("function %s(" % key))
-            text = jsvec.function_text(lib, m)
-            assert "dash_r_" in text and len(text.splitlines()) <= 12, key
-            src = inspect.getsource(T.resolve(dr, e["py"]))
-            body = src[src.index('"""', src.index('"""') + 3) + 3:]
-            assert "_dash_r_" in body, key
-            if len(body.strip().splitlines()) > 12:
-                assert e.get("keeps"), key
+    def test_no_wrapper_pair_is_left(self):
+        """An "over" pair was two wrappers over a generated function; the
+        generated definitions became the page's own text (E4) and the
+        translator was retired (02dec2026), so none may come back."""
+        assert not [k for k, e in T.PAIRS.items()
+                    if e.get("over") or e.get("generated")]
 
 
 class TestTheEnginePairs:

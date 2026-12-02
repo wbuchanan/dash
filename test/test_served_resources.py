@@ -652,7 +652,9 @@ _SAVED_DIGEST = (
     # 35911c7 -> c73fffc: TR-B5: lpoly's and fpfit's rules on typed arrays, the
     # design's columns, the median's sort (script text only); the same proof
     # against aa3cee08.
-    "c73fffc34e96f8e437aa18576e6c37f1dbae1a6b4f43fb5b60355c76bb6d56e7")
+    # c73fffc -> 9c0d48c: ARCH-4's retirement: the page's unused dash_solve and
+    # dash_fp_rss go (script text only); the same proof against 2305ebf1.
+    "9c0d48ce07da96cc53f2cdbbe38778a333712deab36529790f70a135bc31a9cc")
 
 
 # ===========================================================================

@@ -979,3 +979,11 @@ Every filter widget held a callback of its own, each with the whole filter scrip
 - **Model baselines, Bokeh 3.9 and 3.8** (both re-taken): `corpus/everything at once`, `corpus/two filters, filterposition(left)` and `corpus/layout(bs) with a title, filters and tabs`, the three entries with two working filter widgets, in their saved layer (full and masked).  `record.py diff` against the tree before the change names one difference in each: `CustomJS: 2 differing models -> 0`, the two identical callbacks held once.  Their after-move layers and every other entry are unchanged.
 - **Stata surface** (`stata.json`; the four units run twice, the same both times, their records replaced): `example-comprehensive_demo` (three filters), `example-feature_tour`, `example-full_dashboard` and `help-dash-3171`.  In each page, and in the three examples' own pages, the documents' canonical forms hold the same models, the callback the same and held once where it was held three or two times, and the page's shell is the same.  Every return code, output line, r() and global is the same; `check-stata` is identical against the updated baseline.
 - **Pictures:** no corpus unit changed; `pixels.json` stands.
+
+## 15. 02dec2026: ARCH-4's retirement list carried out (the maintainer's approval)
+
+The page's unused `dash_solve` and `dash_fp_rss` leave the filter script; the build's unused extent pass leaves `_dash_count_axes`.  Both model baselines and `stata.json` (two runs merged) re-taken.  No drawn number, note, return code, output line, r() or global moved: the output record's 1,002 entries and the Stata surface's 1,264 units are identical with callback code left out, under Bokeh 3.9 and 3.8.  The full digests of the pages that carry the filter script moved with its text.  The pictures are identical to `pixels.json`, which stands, but for the unseeded `jitter()` example.
+
+### Records that changed
+
+None in what is drawn (callback code text only).

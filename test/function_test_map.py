@@ -1908,6 +1908,14 @@ DEAD = {}
 #: runs) -- and pointed their tests at the production functions.  Each kept
 #: one has its test in FUNCTIONS too.
 TEST_ONLY = {
+    "_dash_layer_extent": (
+        "ARCH-4's retirement (02dec2026) took the build's unused extent pass "
+        "out of _dash_count_axes, its last caller; this keeps it under WP-26's seam "
+        "rule as the tests' reader "
+        "of the page's dash_axis_extent and dash_axis_hull over a figure's "
+        "layers: eleven test files ask it what an axis's layers draw "
+        "(test_default_axes.py, test_help_claims_7.py, "
+        "test_histogram_bin_axis.py and others)."),
     "_rarea_closing_edges": (
         "S3 batch 6 keeps it under WP-26's seam rule: the pure Python twin of "
         "_DASH_CLOSING_EDGE_JS's unmoved edges, which the page computes in "
