@@ -109,3 +109,6 @@ Two further things are kept: a selection on histogram bars after a filter move (
 
 ---
 
+### Deferred to the application's return
+
+- **The contour key after a move ignores a graph `zlabel()`** (BUGS.md, "The served app's contour key after a move ignored a graph zlabel()"; found 01dec2026 in ARCH-4 task 5a; will not be fixed until the application is brought back, the maintainer's ruling of 02dec2026).  The served redraw's key falls back to #5 ticks in %9.0gc.  Suggested fix: hand the page's `dash_contour_key_follow` the rule's ticks and the key's format, which `_dash_ckey` does not carry.
