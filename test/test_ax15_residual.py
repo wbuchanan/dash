@@ -207,6 +207,61 @@ class TestTheOracle:
         finally:
             tst._oracle_reset(False)
 
+    def test_an_answer_asked_again_is_kept_once(self, monkeypatch):
+        """A by() graph's shared scale is asked for once a panel: the
+        table held Stata's row for it once a panel, and so did every page
+        (BUGS.md "A by() page carried Stata's ticks for its shared scale
+        once a panel").  A range asked again, at another count or in
+        another unit, is its own row."""
+        import test_stata_ticks as tst
+        monkeypatch.setitem(sys.modules, "sfi",
+                            tst._FakeStata(tst._ends))
+        tst._oracle_reset(True)
+        try:
+            table = [[1.0, 9.0, 4, "", [1.0, 9.0]]]
+            for _ in range(2):
+                assert dr._dash_stata_oracle_kept(
+                    table, 1.0, 9.0, 5, "") == [1.0, 9.0]
+                assert dr._dash_stata_oracle_kept(
+                    table, 1.0, 9.0, 4, "") == [1.0, 9.0]
+            assert table == [[1.0, 9.0, 4, "", [1.0, 9.0]],
+                             (1.0, 9.0, 5, "", (1.0, 9.0))]
+        finally:
+            tst._oracle_reset(False)
+
+    def test_a_common_step_s_answers_reach_every_panel_s_table(
+            self, monkeypatch):
+        """_dash_js_stata with also: an answer Stata gives while the rule
+        runs is kept in each table named, once -- a by() graph's panels
+        each hold their own, and the common step asked for the shared
+        scale into the first panel's alone (BUGS.md "A by() page carried
+        Stata's ticks for its shared scale once a panel")."""
+        import test_stata_ticks as tst
+        monkeypatch.setitem(sys.modules, "sfi",
+                            tst._FakeStata(tst._ends))
+        tst._oracle_reset(True)
+        try:
+            first, second = [], [[1.0, 9.0, 5, "", [1.0, 9.0]]]
+            for _ in range(2):
+                assert dr._dash_js_stata(first, "dash_axis_ticks", 1.0, 9.0,
+                                         5, "", None, also=[second, None]) \
+                    == [1.0, 9.0]
+                dr._dash_js_stata(first, "dash_axis_ticks", 2.0, 8.0, 5, "",
+                                  None, also=[second])
+            want = [(1.0, 9.0, 5, "", (1.0, 9.0)), (2.0, 8.0, 5, "", (2.0, 8.0))]
+            assert first == want
+            assert second == [[1.0, 9.0, 5, "", [1.0, 9.0]], want[1]]
+        finally:
+            tst._oracle_reset(False)
+
+    def test_a_row_s_key(self):
+        """_dash_stata_row_key: a row's range, count and unit, as numbers;
+        None for anything that is no row."""
+        assert dr._dash_stata_row_key([1, 9.0, 4.0, "d", [1, 9]]) == \
+            (1.0, 9.0, 4, "d")
+        for bad in (None, "row", [1.0, 2.0], ["a", 2.0, 5, ""], 7):
+            assert dr._dash_stata_row_key(bad) is None
+
     def test_no_answer_keeps_natscale(self):
         """With no Stata answer the axis keeps natscale over its numbers."""
         lo = float(dr._dash_literal_to_ms([14977], "td")[0])

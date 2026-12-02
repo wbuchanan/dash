@@ -1424,7 +1424,7 @@ def _dash_js_map(name, column, *args, arrays="list"):
 _DASH_JS_STATA_RUNS = 4
 
 
-def _dash_js_stata(table, name, *args, arrays="list"):
+def _dash_js_stata(table, name, *args, arrays="list", also=()):
     """_dash_js for a rule that ticks an axis, with Stata's own answers:
     while it runs, the page's natscale and tsnatscale take Stata's ticks
     for a range the build holds -- a row of *table*
@@ -1436,7 +1436,9 @@ def _dash_js_stata(table, name, *args, arrays="list"):
     Stata after the run, and the rule run again with the answers, until
     none is new.  A page holds no such rows: its natscale is the model.
     A date axis past Stata's dates is ticked as the build ticks it
-    (:func:`_dash_off_date_answer`), asked of Python as Stata is."""
+    (:func:`_dash_off_date_answer`), asked of Python as Stata is.  An
+    answer Stata gives is kept in each list of *also* too (the tables of
+    a by() graph's other panels, whose common step this is)."""
     rows = []
     for r in table or ():
         try:
@@ -1456,6 +1458,8 @@ def _dash_js_stata(table, name, *args, arrays="list"):
                             [float(t) for t in got or ()]])
                 continue
             got = _dash_stata_oracle_kept(table, lo, hi, int(n), unit)
+            for t in also or ():
+                _dash_stata_oracle_kept(t, lo, hi, int(n), unit)
             if got:
                 new.append([float(lo), float(hi), int(n), unit,
                             [float(t) for t in got]])
@@ -51597,11 +51601,24 @@ def _dash_stata_oracle(lo, hi, n, unit):
 def _dash_stata_oracle_kept(table, lo, hi, n, unit):
     """:func:`_dash_stata_oracle`'s answer, kept in *table* when *table*
     is a list (the asking graph's own), as :func:`_dash_stata_or_model`
-    keeps it; None for no answer (WP-44 AX-15 residual)."""
+    keeps it; None for no answer (WP-44 AX-15 residual).  A range the
+    table already holds at that count and unit is not kept again (a by()
+    graph's shared scale is asked for once a panel)."""
     got = _dash_stata_oracle(lo, hi, n, unit)
     if got and isinstance(table, list):
-        table.append((float(lo), float(hi), int(n), unit, tuple(got)))
+        key = (float(lo), float(hi), int(n), unit)
+        if not any(_dash_stata_row_key(r) == key for r in table):
+            table.append(key + (tuple(got),))
     return got or None
+
+
+def _dash_stata_row_key(row):
+    """A tick table row's ``(lo, hi, count, unit)``; None for a row that
+    is not one."""
+    try:
+        return (float(row[0]), float(row[1]), int(row[2]), row[3])
+    except (TypeError, ValueError, IndexError, OverflowError):
+        return None
 
 
 def _dash_stata_num(v):
@@ -60662,12 +60679,15 @@ def _dash_axis_finish_run(figs, share=(), refin=False):
             plain[i] = {k: float(getattr(m, k)) for k in ("start", "end")
                         if isinstance(getattr(m, k), num)
                         and not isinstance(getattr(m, k), bool)}
-    table = next((getattr(f, "_dash_stata_ticks", None) for f in figs
-                  if getattr(f, "_dash_stata_ticks", None) is not None),
-                 None)
+    tables = [t for t in (getattr(f, "_dash_stata_ticks", None)
+                          for f in figs) if t is not None]
+    table = tables[0] if tables else None
+    # each panel holds its own table: Stata's answers of a common step go
+    # into every one, as each panel's own finish kept them
     res = _dash_js_stata(table, "dash_axis_group",
                          {"share": list(share), "panels": panels}, plain,
-                         bool(refin), {}, {})
+                         bool(refin), {}, {},
+                         also=[t for t in tables[1:] if t is not table])
     st, recs, ticks = res["st"], res["hulls"], res["tickers"] or {}
     for pi, f in enumerate(figs):
         for i, e in enumerate(f._dash_hull_axes or ()):
@@ -88711,6 +88731,7 @@ class ServerAppBuilder:
                          "_dash_stata_pick", "_dash_stata_tick_table",
                          "_dash_stata_num",
                          "_dash_stata_oracle", "_dash_stata_oracle_kept",
+                         "_dash_stata_row_key",
                          "_dash_stata_ticks_of",
                          # D1d: the outer axes' minor-label pool.
                          "_dash_minor_pool_size",

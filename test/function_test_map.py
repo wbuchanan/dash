@@ -645,6 +645,7 @@ FUNCTIONS = {
  '_dash_renumber_text_axes': 'test/test_axis_order_d9b.py::TestTextFollowsItsAxis::test_renumbered',
  '_dash_stata_oracle': 'test/test_stata_ticks.py::TestTheOracle::test_command_order_and_restore',
  '_dash_stata_oracle_kept': 'test/test_ax15_residual.py::TestTheOracle::test_the_kept_answer',
+ '_dash_stata_row_key': 'test/test_ax15_residual.py::TestTheOracle::test_a_row_s_key',
  '_dash_clear_off_fill': 'test/test_axis_scales_p9.py::TestOffFill::test_space_kept',
  '_dash_layer_rows_vars': 'test/test_axis_rows_p9.py::TestTheHelpers::test_layer_rows_vars',
  '_dash_rows_partial': 'test/test_axis_rows_p9.py::TestTheHelpers::test_rows_partial',
