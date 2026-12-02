@@ -944,11 +944,7 @@ class TestTheOutputPathRule:
                                      "standalone", launch=True)
 
 
-def _free_port():
-    import socket
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
+from common_helpers import _free_port  # noqa: E402,F401
 
 
 @pytest.mark.serve

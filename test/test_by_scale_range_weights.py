@@ -26,26 +26,20 @@ sys.path.insert(0, _HERE)
 import dash_render as dr  # noqa: E402
 import by_grid_helpers as tbg  # noqa: E402
 from by_panel_probe import by_grid, is_chrome, panel_label_title  # noqa: E402
+from common_helpers import json_once  # noqa: E402,F401
+from common_helpers import keyed  # noqa: E402,F401
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "by_scale_range_truth.json")
 _MODES = ("saved", "served")
-_T = None
 
 
-def _truth():
-    global _T
-    if _T is None:
-        with open(_FIXTURE, encoding="utf-8") as fh:
-            _T = json.load(fh)
-    return _T
+_truth = json_once(_FIXTURE)
 
 
-def _probe(pid):
-    return _truth()["probes"][pid]
+_probe = keyed(_truth, "probes")
 
 
-def _pt(v):
-    return dr.OptionTranslator.css_to_pt(v)
+from by_axes_keys_helpers import _pt  # noqa: E402,F401
 
 
 def _ratio(a, b, text):

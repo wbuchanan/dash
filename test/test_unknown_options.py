@@ -20,11 +20,10 @@ _FIX = os.path.join(_ROOT, "test", "fixtures", "unknown_option_truth.json")
 sys.path.insert(0, os.path.join(_ROOT, "scripts"))
 
 import gen_twoway_takes_table as gen  # noqa: E402
+from common_helpers import json_reader  # noqa: E402,F401
 
 
-def _fixture():
-    with open(_FIX, encoding="utf-8") as fh:
-        return json.load(fh)
+_fixture = json_reader(_FIX)
 
 
 class TestTheTableIsTheFixture:

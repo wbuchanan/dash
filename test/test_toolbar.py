@@ -556,9 +556,7 @@ class TestWhatIsActiveWhenThePageOpens:
 # The help
 # ---------------------------------------------------------------------------
 
-def _help():
-    with open(os.path.join(_ROOT, "dash.sthlp"), encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _help  # noqa: E402,F401
 
 
 def _toolbar_section():

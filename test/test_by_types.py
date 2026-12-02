@@ -63,11 +63,11 @@ from by_panel_probe import by_grid  # noqa: E402
 from conftest import load_app, render_models  # noqa: E402
 from known_differences import dead_rows, known_problems  # noqa: E402
 from server_layer_defects_helpers import plot_for  # noqa: E402
+from common_helpers import json_once  # noqa: E402,F401
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "by_types_truth.json")
 _SEQ = itertools.count()
 _TMP = tempfile.mkdtemp(prefix="dash_by_types_")
-_TRUTH = None
 
 #: The 44 plot types the probes draw (D-33-12.a), written out so that
 #: collection never depends on the fixture.
@@ -123,12 +123,7 @@ _BASE_FIELDS = {"bar": {"bottom"}, "area": {"y1"}, "spike": {"y0"},
                 "dropline": {"y0"}}
 
 
-def _truth():
-    global _TRUTH
-    if _TRUTH is None:
-        with open(_FIXTURE, encoding="utf-8") as fh:
-            _TRUTH = json.load(fh)
-    return _TRUTH
+_truth = json_once(_FIXTURE)
 
 
 def _ptype(pid):

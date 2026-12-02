@@ -76,14 +76,7 @@ from served_bs_layout_helpers import (  # noqa: E402,F401
 
 
 
-def _saved(tmp_path, spec):
-    """(renderer, page, warnings) from the saved-dashboard renderer."""
-    sp, dp = _write_inputs(tmp_path, spec)
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
-        r = DashRenderer(sp, dp)
-        page = r.render()
-    return r, page, [str(w.message) for w in caught]
+from keyword_names_helpers import _saved  # noqa: E402,F401
 
 
 def _served(tmp_path, spec):

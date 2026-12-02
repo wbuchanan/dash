@@ -16,6 +16,7 @@ sys.path.insert(0, _HERE)
 sys.path.insert(0, os.path.join(_HERE, ".."))
 import dash_render as dr  # noqa: E402
 from conftest import make_data_json, load_app  # noqa: E402
+from dash_render import SchemeParser  # noqa: E402
 
 
 @pytest.fixture
@@ -96,3 +97,13 @@ def _figure(mode, wd, plots, scheme):
             if isinstance(m, _fig_cls)]
     assert len(figs) == 1
     return figs[0]
+
+
+class _ParsesAScheme:
+    """A test class that writes a scheme into the working folder and parses
+    it by name."""
+
+    @staticmethod
+    def _parse(wd, name, text):
+        (wd / (name + ".scheme")).write_text(text, encoding="utf-8")
+        return SchemeParser(name)

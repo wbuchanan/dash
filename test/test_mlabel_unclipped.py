@@ -32,15 +32,14 @@ sys.path.insert(0, _HERE)
 
 from marker_label_parity_helpers import _both  # noqa: E402
 from server_layer_defects_helpers import plot_for  # noqa: E402
+from common_helpers import json_reader  # noqa: E402,F401
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "mlabel_clip_truth.json")
 #: The levels BokehJS clips to the frame whatever the renderer.
 _CLIPPED_LEVELS = ("image", "underlay", "glyph")
 
 
-def _truth():
-    with open(_FIXTURE, encoding="utf-8") as fh:
-        return json.load(fh)
+_truth = json_reader(_FIXTURE)
 
 
 def _label(probe, text):

@@ -124,10 +124,7 @@ def _three_series(scheme, legend):
                     {"scheme": scheme}, {"legend": legend})
 
 
-def _legend(fig):
-    lgs = list(fig.legend)
-    assert len(lgs) == 1, f"{len(lgs)} legends"
-    return lgs[0]
+from scheme_rendered_output_helpers import _legend  # noqa: E402,F401
 
 
 def _side_of(fig, lg):

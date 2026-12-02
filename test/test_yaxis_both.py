@@ -32,24 +32,17 @@ sys.path.insert(0, _HERE)
 import dash_render as dr  # noqa: E402
 import mode_parity_helpers as tp  # noqa: E402
 from server_layer_defects_helpers import plot_for  # noqa: E402
+from common_helpers import json_fixture  # noqa: E402,F401
 
 _FIX = os.path.join(_HERE, "fixtures", "parsed_values_truth.json")
 _SRC = os.path.join(_HERE, "..", "dash_render.py")
 MODES = ("saved", "served")
 
 
-@pytest.fixture(scope="module")
-def truth():
-    with open(_FIX, encoding="utf-8") as fh:
-        return json.load(fh)
+truth = json_fixture(_FIX)
 
 
-def _models(mode, spec):
-    if mode == "saved":
-        r, _w = tp._standalone(spec)
-        return list(r._last_layout_root.references())
-    doc, _w = tp._served(spec)
-    return [m for root in doc.roots for m in root.references()]
+from axes_three_to_nine_helpers import _models  # noqa: E402,F401
 
 
 def _figure(models):

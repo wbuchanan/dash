@@ -108,3 +108,8 @@ def _xaxis(fig):
 
 def _ticks(ax):
     return [float(t) for t in getattr(ax.ticker, "ticks", [])]
+
+
+def _yaxis(fig):
+    return [a for a in fig.yaxis
+            if getattr(a, "y_range_name", "default") == "default"][0]

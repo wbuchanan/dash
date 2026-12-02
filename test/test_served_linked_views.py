@@ -438,12 +438,7 @@ class TestNoServedViewPointsPastItsSource:
 # 6. A layer redrawn from a copy of the shared source
 # ---------------------------------------------------------------------------
 
-def _field(spec):
-    if isinstance(spec, str):
-        return spec
-    if isinstance(spec, dict):
-        return spec.get("field")
-    return getattr(spec, "field", None)
+from marker_label_parity_helpers import _field  # noqa: E402,F401
 
 
 def _points(r):

@@ -27,6 +27,7 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
 import default_axes_helpers as da  # noqa: E402
+from common_helpers import json_reader  # noqa: E402,F401
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "range_ticks_truth.json")
 _AXIS_TRUTH = os.path.join(_HERE, "fixtures", "axis_truth.json")
@@ -54,9 +55,7 @@ _PROBES = {
 _AXES = {"x1": ("x", "default"), "y1": ("y", "default"), "y2": ("y", 2)}
 
 
-def _truth():
-    with open(_FIXTURE, encoding="utf-8") as fh:
-        return json.load(fh)
+_truth = json_reader(_FIXTURE)
 
 
 def _name(f, which):

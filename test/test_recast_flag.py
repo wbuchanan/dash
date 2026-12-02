@@ -101,9 +101,7 @@ def _bars(fig):
             if type(r.glyph).__name__ in ("VBar", "HBar")]
 
 
-def _num(v):
-    v = v.get("value") if isinstance(v, dict) else getattr(v, "value", v)
-    return float(v)
+from horizontal_helpers import _num  # noqa: E402,F401
 
 
 def _range(fig, letter):

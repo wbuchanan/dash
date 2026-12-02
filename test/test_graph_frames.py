@@ -47,9 +47,7 @@ _HELP = os.path.join(_HERE, "..", "dash.sthlp")
 _NAN = float("nan")
 
 
-def _help():
-    with open(_HELP, encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _help  # noqa: E402,F401
 
 
 from common_helpers import _between  # noqa: E402,F401

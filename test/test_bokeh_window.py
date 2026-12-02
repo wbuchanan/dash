@@ -49,9 +49,7 @@ CEIL = "3.10"
 SPEC = "bokeh>=3.8,<%s" % CEIL
 
 
-def _read(rel):
-    with open(os.path.join(_ROOT, rel), encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _repo_read as _read  # noqa: E402,F401
 
 
 def _files():

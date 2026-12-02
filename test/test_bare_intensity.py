@@ -26,6 +26,7 @@ import mode_parity_helpers as tmp  # noqa: E402
 from mode_parity_helpers import _layout_tree, _served, _spec, _standalone
 from server_layer_defects_helpers import plot_for  # noqa: E402
 from probe_groups import probe_params, representative  # noqa: E402
+from common_helpers import json_reader  # noqa: E402,F401
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _FIX = os.path.join(_HERE, "fixtures", "bare_intensity_truth.json")
@@ -33,9 +34,7 @@ _SCHEMES = ("s1rcolor", "s2color", "stcolor", "sttrans")
 _VALUES = ("*.5", "*2", "%50", "*.5%50")
 
 
-def _truth():
-    with open(_FIX, encoding="utf-8") as fh:
-        return json.load(fh)
+_truth = json_reader(_FIX)
 
 
 # probe id -> (plots, graph options, the colour families checked).  The

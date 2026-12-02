@@ -20,9 +20,7 @@ _BUILD = ("/opt/anaconda3/bin/python3 -m venv --system-site-packages "
           "--without-pip")
 
 
-def _read(*parts):
-    with open(os.path.join(_ROOT, *parts), encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _repo_read as _read  # noqa: E402,F401
 
 
 def _guard(*args):

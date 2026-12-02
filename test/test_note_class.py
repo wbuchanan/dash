@@ -52,14 +52,7 @@ _COLOUR_OPTS = tuple(p.split("(")[0] for p in T["_meta"]["options"]
                      if "color(" in p and p != "bcolor(bogus)")
 
 
-def _saved(plots, go=None):
-    """The saved page's warnings for *plots* under graph options *go*."""
-    _, sp, dp = tov._write(tp._spec(plots, None, go))
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
-        r = dr.DashRenderer(sp, dp)
-        render_models(r)
-    return sorted(str(w.message) for w in caught)
+from note_class_helpers import _saved  # noqa: E402,F401
 
 
 def _opt(probe):

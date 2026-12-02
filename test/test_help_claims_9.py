@@ -15,13 +15,10 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.join(_HERE, "..")
 
 
-def _read(name):
-    with open(os.path.join(_ROOT, name), encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _repo_read as _read  # noqa: E402,F401
 
 
-def _help():
-    return _read("dash.sthlp")
+from common_helpers import _help  # noqa: E402,F401
 
 
 def _between(text, start, end):

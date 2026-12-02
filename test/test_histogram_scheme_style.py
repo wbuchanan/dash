@@ -32,8 +32,7 @@ with open(_FIXTURE, encoding="utf-8") as _fh:
     TRUTH = json.load(_fh)
 
 
-def _col(v):
-    return str(getattr(v, "value", v)).lower()
+from histogram_scheme_style_helpers import _col  # noqa: E402,F401
 
 
 def _quads(plots, scheme, mode):

@@ -193,10 +193,7 @@ def _both(tmp_path, spec, df=_DF):
     return r, page, sw, doc, ns, vw
 
 
-def _sub(tmp_path, name):
-    p = tmp_path / name
-    p.mkdir(exist_ok=True)
-    return p
+from help_claims_2_helpers import _sub  # noqa: E402,F401
 
 
 def _figure_models(doc):
@@ -233,9 +230,7 @@ def _naming(ws, option):
 # The help's own text, collapsed as a reader reads it
 # ---------------------------------------------------------------------------
 
-def _help():
-    with open(_HELP, encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _help  # noqa: E402,F401
 
 
 def _section(start, end):
@@ -954,9 +949,7 @@ class TestTheLauncherBehindDashServe:
 # 5. Exporting
 # ===========================================================================
 
-def _button(root):
-    found = list(root.select({"name": "dash_csv_download"}))
-    return found[0] if found else None
+from export_helpers import _button  # noqa: E402,F401
 
 
 def _parent_of(models, child):

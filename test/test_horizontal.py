@@ -33,6 +33,7 @@ import dash_render as dr  # noqa: E402
 import join_order_helpers as jo  # noqa: E402
 import mode_parity_helpers as tp  # noqa: E402
 from server_layer_defects_helpers import plot_for  # noqa: E402
+from common_helpers import json_reader  # noqa: E402,F401
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "horizontal_truth.json")
 _ADO = os.path.join(os.path.dirname(_HERE), "dash.ado")
@@ -47,9 +48,7 @@ _MLABEL = {"bar", "dropline", "rcapsym", "dot", "rscatter", "rconnected",
 _H = {"horizontal": "horizontal"}
 
 
-def _truth():
-    with open(_FIXTURE, encoding="utf-8") as fh:
-        return json.load(fh)
+_truth = json_reader(_FIXTURE)
 
 
 def _build(spec, mode, df=None):
@@ -99,9 +98,7 @@ def _props(m):
     return out
 
 
-def _num(v):
-    v = v.get("value") if isinstance(v, dict) else getattr(v, "value", v)
-    return float(v)
+from horizontal_helpers import _num  # noqa: E402,F401
 
 
 def _norm(v):

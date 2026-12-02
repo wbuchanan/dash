@@ -31,9 +31,7 @@ from bare_dash_helpers import (  # noqa: E402,F401
     _CURDOC_ATTACH, _figures)
 
 
-def _read(name):
-    with open(os.path.join(ROOT, name), encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _repo_read as _read  # noqa: E402,F401
 
 
 class TestTheEmptyGraph:

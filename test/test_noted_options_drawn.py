@@ -67,9 +67,7 @@ def _draw(plots, mode, scheme="stcolor"):
     return d, [m for m in d.warnings if m.startswith("dash")]
 
 
-def _renderers(d):
-    return [r for f in d.figures for r in f.renderers
-            if isinstance(r, GlyphRenderer)]
+from intensity_blend_helpers import _renderers  # noqa: E402,F401
 
 
 def _back(d):

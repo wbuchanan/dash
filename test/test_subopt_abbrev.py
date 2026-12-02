@@ -24,6 +24,7 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 
 import dash_render as dr  # noqa: E402
 from conftest import make_data_json, load_app  # noqa: E402
+from common_helpers import json_fixture  # noqa: E402,F401
 
 _MODES = ("saved", "served")
 _SEQ = itertools.count()
@@ -146,8 +147,7 @@ def _spec(plots, go):
                               "formats": {}, "limits": {}}}
 
 
-def _sc(y="mpg", x="weight"):
-    return {"type": "scatter", "yvar": y, "xvar": x, "options": {}}
+from natscale_helpers import _sc  # noqa: E402,F401
 
 
 def _lf(y="mpg", x="weight"):
@@ -397,14 +397,10 @@ class TestLegendInOneCopy:
         assert lg.ncols == 2
 
 
-def _yaxis(fig):
-    return [a for a in fig.yaxis
-            if getattr(a, "y_range_name", "default") == "default"][0]
+from axis_label_grammar_helpers import _yaxis  # noqa: E402,F401
 
 
-def _xaxis(fig):
-    return [a for a in fig.xaxis
-            if getattr(a, "x_range_name", "default") == "default"][0]
+from axis_label_grammar_helpers import _xaxis  # noqa: E402,F401
 
 
 @pytest.mark.parametrize("mode", _MODES)
@@ -665,12 +661,10 @@ _FIXTURE_EXPECT = {
 }
 
 
-class TestTheFixture:
+truth = json_fixture(_FIXTURE, scope="class")
 
-    @pytest.fixture(scope="class")
-    def truth(self):
-        with open(_FIXTURE, encoding="utf-8") as fh:
-            return json.load(fh)
+
+class TestTheFixture:
 
     def test_meta(self, truth):
         meta = truth["_meta"]

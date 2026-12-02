@@ -142,18 +142,12 @@ class TestTheServedDownloadWritesCalendarDates(helpers_of(_src.TestTheServedDown
                    for v in got[1:]), got
 
 
-class TestAnUnknownFilterTypeIsNamedInBothModes:
+class TestAnUnknownFilterTypeIsNamedInBothModes(helpers_of(_src.TestAnUnknownFilterTypeIsNamedInBothModes)):
     """``_dash_warn_filter_type``.
 
     Audit: never served -- the app calls it for a filter whose type() it
     cannot build, and no test had given the app one.  Mutation: body
     skipped (no warning; the widget is still left out)."""
-
-    def _spec(self, ftype):
-        return _spec([{"type": "scatter", "yvar": "mpg", "xvar": "weight",
-                       "options": {}}],
-                     build_options={"filters": [{"varname": "mpg",
-                                                 "type": ftype}]})
 
     def test_both_modes_say_so_in_the_same_words(self, tmp_path):
         _r, sw = _saved(tmp_path, self._spec("checkbox"), _Q)

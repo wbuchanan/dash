@@ -36,6 +36,8 @@ from bokeh.models import Axis, Title  # noqa: E402
 
 import dash_render as dr  # noqa: E402
 import mode_parity_helpers as tp  # noqa: E402
+import functools  # noqa: E402,F401
+from textbox_placement_helpers import _svg_in  # noqa: E402,F401
 
 MODES = ("saved", "served")
 
@@ -63,8 +65,7 @@ def _where(fig, key):
     return out[0]
 
 
-def _svg(case, text="E"):
-    return [t for t in TRUTH[case]["texts"] if t["text"] == text][0]
+_svg = functools.partial(_svg_in, TRUTH)
 
 
 class TestTheFixture:

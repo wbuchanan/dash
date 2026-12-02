@@ -71,12 +71,7 @@ def _opts_of(command):
     return out
 
 
-def _canonical(labels):
-    seen, out = {}, []
-    for lab in labels:
-        seen.setdefault(lab, len(seen))
-        out.append(seen[lab])
-    return out
+from colorvar_steps_helpers import _canonical  # noqa: E402,F401
 
 
 class TestAgainstTwoway:

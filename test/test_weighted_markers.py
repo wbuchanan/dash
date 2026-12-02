@@ -58,9 +58,7 @@ MARKER_TYPES = ["scatter", "connected", "dot", "dropline", "rscatter",
 _ZERO_R = 0.25
 
 
-def _read(name):
-    with open(os.path.join(REPO, name), encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _repo_read as _read  # noqa: E402,F401
 
 
 def _page_sizes(w, base, max_mult=10.0):

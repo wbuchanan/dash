@@ -19,7 +19,6 @@ from conftest import load_app, memo_build  # noqa: E402
 _FIXTURE = os.path.join(_HERE, "fixtures", "by_text_truth.json")
 _SEQ = itertools.count()
 _TMP = tempfile.mkdtemp(prefix="dash_by_text_")
-_TRUTH = None
 #: {"<probe>": "<GAPS4 id>", "<probe>:text": ..., "<probe>:offset": ...}
 #: (WP-33 BY-24, D-33-12.g as ruled in D44, D-33-10.a): a probe whose side
 #: or alignment differs from twoway's (TestPlacementMatchesTwoway, plain
@@ -31,14 +30,10 @@ BY_POSITION_KNOWN = {
 #: Differences a ruling keeps (D-33-10.a's companion dict; empty).
 BY_POSITION_DELIBERATE = {}
 from conftest import render_models  # noqa: E402
+from common_helpers import json_once  # noqa: E402,F401
 
 
-def _truth():
-    global _TRUTH
-    if _TRUTH is None:
-        with open(_FIXTURE, encoding="utf-8") as fh:
-            _TRUTH = json.load(fh)
-    return _TRUTH
+_truth = json_once(_FIXTURE)
 
 
 def _spec(go, if_expr="", scheme="", filt=""):

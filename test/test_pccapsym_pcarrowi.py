@@ -72,8 +72,7 @@ def _pc_source(**extra):
     return ColumnDataSource(data)
 
 
-def _labelsets(fig):
-    return [r for r in _mls_center(fig) if isinstance(r, _MLS)]
+from common_helpers import _labelsets  # noqa: E402,F401
 
 
 def _col(renderer, attr):

@@ -108,8 +108,7 @@ def _factor(name):
             / BOKEH_H[SHAPE[name][0]])
 
 
-def _sc(**o):
-    return plot_for("scatter", o)
+from mode_parity_helpers import _sc  # noqa: E402,F401
 
 
 def _drawn(mode, plots, scheme="s2color"):

@@ -428,9 +428,7 @@ class TestTheServedCopy:
 # dash.ado
 # ---------------------------------------------------------------------------
 
-def _ado():
-    with open(os.path.join(_HERE, "..", "dash.ado"), encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _ado  # noqa: E402,F401
 
 
 class TestTheAdoText:

@@ -157,3 +157,7 @@ def _axis_drawn(fig, which):
     # WP-41 VF-6: an axis moved into its row's outer cell is drawn there.
     return any(a.visible or "dash_by_outer_yaxis" in (a.tags or [])
                for a in axes)
+
+
+def _pt(v):
+    return dr.OptionTranslator.css_to_pt(v)

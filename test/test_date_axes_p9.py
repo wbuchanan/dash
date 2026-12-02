@@ -57,13 +57,7 @@ def _frame():
 _DF = _frame()
 
 
-def _L(t, y=None, x=None, **o):
-    p = {"type": t, "options": dict(o)}
-    if y is not None:
-        p["yvar"] = y
-    if x is not None:
-        p["xvar"] = x
-    return p
+from date_axis_residuals_helpers import _L  # noqa: E402,F401
 
 
 def _U(t, var, **o):

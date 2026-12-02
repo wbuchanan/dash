@@ -27,6 +27,7 @@ import colorvar_key_helpers as tck  # noqa: E402
 import colorvar_truth_helpers as tct  # noqa: E402
 import mode_parity_helpers as tp  # noqa: E402
 from server_layer_defects_helpers import plot_for  # noqa: E402
+from scale_frame_helpers import _ScaleProbe  # noqa: E402,F401
 
 if responsive_probe.find_chrome() is None:
     pytest.skip("headless Chrome is not installed (set DASH_CHROME); "
@@ -335,15 +336,7 @@ _WINDOW_JS = r"""
 
 
 class _WindowProbe(range_probe.RangeProbe):
-    def viewport(self, w, h=900):
-        """Set the page to *w* x *h* CSS px and reload it."""
-        self._send("Emulation.setDeviceMetricsOverride",
-                   {"width": w, "height": h, "deviceScaleFactor": 1,
-                    "mobile": False})
-        self._eval("window.__dashOld = true")
-        self._send("Page.reload", {})
-        self._wait_for("!window.__dashOld && (" + range_probe._READY_JS
-                       + ")")
+    viewport = _ScaleProbe.viewport
 
     def resize(self, w, h=900):
         """Set the page to *w* x *h* CSS px as a window drag would."""

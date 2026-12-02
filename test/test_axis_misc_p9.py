@@ -23,6 +23,7 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import dash_render as _dr  # noqa: E402
+from common_helpers import json_reader  # noqa: E402,F401
 
 _ROOT = os.path.join(os.path.dirname(__file__), "..")
 _TRUTH = os.path.join(_ROOT, "test", "fixtures", "axis_misc_truth.json")
@@ -30,9 +31,7 @@ _MODES = ("saved", "served")
 _SEQ = _it.count()
 
 
-def _truth():
-    with open(_TRUTH, encoding="utf-8") as fh:
-        return json.load(fh)
+_truth = json_reader(_TRUTH)
 
 
 def _grid_strokes(row, kind):

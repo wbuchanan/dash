@@ -56,9 +56,7 @@ _MATA_FILE = "dash_parse.mata"
 _COMMANDS = ("dash", "dash_setup")
 
 
-def _read(name, root=None):
-    with open(os.path.join(root or _ROOT, name), encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _read_in as _read  # noqa: E402,F401
 
 
 # ---------------------------------------------------------------------------

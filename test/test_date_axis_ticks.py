@@ -243,10 +243,7 @@ _MOVES = (("IF1", "v", (_P["IF1"]["data_lo"], _P["IF1"]["data_hi"])),
           ("IF3", "mv", (_P["IF3"]["data_lo"], _P["IF3"]["data_hi"])))
 
 
-def _move(mode, obj, value):
-    if mode == "saved":
-        return tda_h._move_saved(obj, "RangeSlider", value)
-    return tda_h._move_served(obj, "RangeSlider", value)
+from date_axis_ticks_helpers import _move  # noqa: E402,F401
 
 
 class TestAfterAFilterMove:

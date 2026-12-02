@@ -53,6 +53,12 @@ def _colour_of(mapper, value):
     return pal[min(k, len(pal) - 1)]
 
 
-def _rgb(h):
-    h = h.lstrip("#")
-    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+from colorvar_options_helpers import _rgb  # noqa: E402,F401
+
+
+def _canonical(labels):
+    seen, out = {}, []
+    for lab in labels:
+        seen.setdefault(lab, len(seen))
+        out.append(seen[lab])
+    return out

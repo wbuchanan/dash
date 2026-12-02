@@ -83,16 +83,10 @@ def _plot_types():
     return _between(_help(), "{marker plottypes}", "{marker differences}")
 
 
-def _differences():
-    return _between(_help(), "{marker differences}", "{marker subcommands}")
+from common_helpers import _differences  # noqa: E402,F401
 
 
-def _prose(text):
-    """SMCL reduced to its words: directives unwrapped, lines joined."""
-    t = re.sub(r"\{(?:cmd|it|opt|bf|ul|cmdab)[: ]([^{}]*)\}", r"\1", text)
-    t = re.sub(r"\{helpb? [^:}]*:([^}]*)\}", r"\1", t)
-    t = re.sub(r"\{helpb? ([^:}]*)\}", r"\1", t)
-    return re.sub(r"\s+", " ", t)
+from false_sentences_helpers import _prose  # noqa: E402,F401
 
 
 # ===========================================================================

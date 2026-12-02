@@ -31,6 +31,7 @@ from bokeh.plotting import figure
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from conftest import render_models  # noqa: E402
 from conftest import drawn_renderers  # noqa: E402
+from common_helpers import gm  # noqa: E402,F401
 
 
 def _make_data_json(columns: dict) -> dict:
@@ -220,9 +221,6 @@ class TestPipelineRangePlots:
 # T1-05, T1-06 — Return type regression (Bug 3)
 # ================================================================
 class TestReturnTypeConsistency:
-    @pytest.fixture
-    def fig(self):
-        return figure()
 
     @pytest.fixture
     def range_cds(self):
@@ -232,10 +230,6 @@ class TestReturnTypeConsistency:
             "x":  np.linspace(0, 10, 20),
         })
         return ColumnDataSource(df)
-
-    @pytest.fixture
-    def gm(self):
-        return GlyphMapper()
 
     def test_map_rarea_returns_list(self, fig, range_cds, gm):
         """map_rarea() must return a list for consistency with other range methods."""

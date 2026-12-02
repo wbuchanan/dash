@@ -36,8 +36,7 @@ _LINK = "{help dash##graphintegration:Stata graph integration}"
 from common_helpers import _read  # noqa: E402,F401
 
 
-def _help():
-    return _read(_HELP)
+from common_helpers import _help  # noqa: E402,F401
 
 
 from common_helpers import _between  # noqa: E402,F401
@@ -58,8 +57,7 @@ def _description():
                           "{marker install}"))
 
 
-def _differences():
-    return _between(_help(), "{marker differences}", "{marker subcommands}")
+from common_helpers import _differences  # noqa: E402,F401
 
 
 def _item():

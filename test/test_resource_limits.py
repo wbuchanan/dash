@@ -43,11 +43,10 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # by_panel_probe (WP-30 P1.15a)
 
 import dash_render as dr
+from common_helpers import _help  # noqa: E402,F401
 
 
-@pytest.fixture
-def gm():
-    return dr.GlyphMapper()
+from common_helpers import gm  # noqa: E402,F401
 
 
 @pytest.fixture
@@ -965,11 +964,7 @@ class TestTheHelpDocumentsEveryLimit:
     """The user is told to set a global; the help must say which, what it
     defaults to, and how far it goes -- the same numbers the code uses."""
 
-    @staticmethod
-    def _help():
-        with open(os.path.join(_HERE, "..", "dash.sthlp"),
-                  encoding="utf-8") as fh:
-            return fh.read()
+    _help = staticmethod(_help)
 
     def test_every_global_appears_with_its_default_and_ceiling(self):
         text = self._help()

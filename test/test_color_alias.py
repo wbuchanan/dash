@@ -41,9 +41,7 @@ _X = [1760.0, 2200.0, 3000.0, 3600.0, 4840.0]
 _Y = [30.0, 26.0, 21.0, 18.0, 12.0]
 
 
-@pytest.fixture
-def gm():
-    return dr.GlyphMapper()
+from common_helpers import gm  # noqa: E402,F401
 
 
 @pytest.fixture

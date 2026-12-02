@@ -419,10 +419,7 @@ class TestHorizontal:
         assert _major_ticks(_axis(figs[0], "x")) == e[4]
 
 
-def _move(mode, obj, value):
-    if mode == "saved":
-        return tda_h._move_saved(obj, "RangeSlider", value)
-    return tda_h._move_served(obj, "RangeSlider", value)
+from date_axis_ticks_helpers import _move  # noqa: E402,F401
 
 
 class TestAfterAMove:

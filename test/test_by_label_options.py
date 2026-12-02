@@ -34,25 +34,20 @@ sys.path.insert(0, _HERE)
 import dash_render as dr  # noqa: E402
 from by_panel_probe import by_grid, panel_label_title  # noqa: E402
 from conftest import load_app, make_data_json, render_models  # noqa: E402
+from common_helpers import json_once  # noqa: E402,F401
+from common_helpers import keyed  # noqa: E402,F401
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "by_label_truth.json")
 _MODES = ("saved", "served")
 _SEQ = itertools.count()
 _TMP = tempfile.mkdtemp(prefix="dash_by_label_")
-_TRUTH = None
 _NOTE = "subtitle() sub-option"
 
 
-def _truth():
-    global _TRUTH
-    if _TRUTH is None:
-        with open(_FIXTURE, encoding="utf-8") as fh:
-            _TRUTH = json.load(fh)
-    return _TRUTH
+_truth = json_once(_FIXTURE)
 
 
-def _probe(pid):
-    return _truth()["probes"][pid]
+_probe = keyed(_truth, "probes")
 
 
 def _frame():

@@ -23,9 +23,7 @@ ROOT = os.path.dirname(HERE)
 FIXTURE = os.path.join(HERE, "fixtures", "graph_export_truth.json")
 
 
-def _read(name):
-    with open(os.path.join(ROOT, name), encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _repo_read as _read  # noqa: E402,F401
 
 
 def _code(text):

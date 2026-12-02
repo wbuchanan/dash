@@ -309,17 +309,7 @@ class TestTheSchemeKeys:
 _SEQ = itertools.count()
 
 
-def _spec(plots, scheme):
-    return {"graphs": [{"plots": plots,
-                        "graph_options": {"name": "g1", "title": '"t"'},
-                        "if_expr": "", "in_expr": ""}],
-            "kpis": [],
-            "build_options": {"layout": "auto", "link": "", "filter": "",
-                              "theme": "", "scheme": scheme,
-                              "session_scheme": "", "title": "",
-                              "subtitle": "", "registry": "g1", "tabs": "",
-                              "filter_position": "top", "csv": "0",
-                              "level": "95", "formats": {}, "limits": {}}}
+from scheme_linewidth_helpers import _spec  # noqa: E402,F401
 
 
 def _figure(mode, wd, plots, scheme):

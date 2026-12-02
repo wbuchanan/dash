@@ -233,21 +233,13 @@ def _figure(mode, tmp_path, plots, go):
     return figs[0]
 
 
-def _sc(y, x, **opts):
-    return {"type": "scatter", "yvar": y, "xvar": x, "options": opts}
+from natscale_helpers import _sc  # noqa: E402,F401
 
 
-def _axis(side):
-    from bokeh.models.axes import ContinuousAxis
-    axes = [a for a in side if isinstance(a, ContinuousAxis)]
-    assert len(axes) == 1, axes
-    return axes[0]
+from natscale_helpers import _axis  # noqa: E402,F401
 
 
-def _ticks(ax):
-    from bokeh.models import FixedTicker
-    assert isinstance(ax.ticker, FixedTicker), type(ax.ticker).__name__
-    return list(ax.ticker.ticks)
+from natscale_helpers import _ticks  # noqa: E402,F401
 
 
 @pytest.mark.parametrize("mode", _MODES)

@@ -25,6 +25,7 @@ sys.path.insert(0, _HERE)
 
 import responsive_probe  # noqa: E402
 from scripts.corpus import dash_run, twoway_run  # noqa: E402
+from common_helpers import _ViewportCalls  # noqa: E402,F401
 
 
 def _ex(i, cmd="dash scatter mpg weight", setup=("sysuse auto, clear",), plottype="scatter"):
@@ -297,7 +298,7 @@ class TestLetterbox:
         assert 'translate(252,0) scale(0.72)' in dash_run.letterbox(tall, 720, 432)
 
 
-class _StubProbe:
+class _StubProbe(_ViewportCalls):
     """Canned answers for export_page: a lone figure for good.html, an
     exception for bad.html."""
 
@@ -308,9 +309,6 @@ class _StubProbe:
     def navigate(self, path, ready=None):
         self.calls.append(("navigate", os.path.basename(path)))
         self.page = os.path.basename(path)
-
-    def viewport(self, w=None, h=None):
-        self.calls.append(("viewport", w, h))
 
     def js_errors(self):
         return ["old error"]

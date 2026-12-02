@@ -29,35 +29,20 @@ import dash_render as dr  # noqa: E402
 # The contour rules are the page's (ARCH-4 option B): the Python names
 # below stand in for the deleted Python copies, calling the page's own
 # functions through the engine.
-def _tps_fit(x, y, z):
-    f = dr._dash_js("dash_tps_fit", *(np.asarray(a, dtype=float).ravel()
-                                      for a in (x, y, z)))
-    return np.asarray(f["w"], dtype=float), f["note"]
+from contour_interp_helpers import _tps_fit  # noqa: E402,F401
 
 
-def _tps_eval(w, x, y, gx, gy):
-    x, y = (np.asarray(a, dtype=float).ravel() for a in (x, y))
-    return np.array([dr._dash_js("dash_tps_eval", np.asarray(w, dtype=float),
-                                 x, y, float(a), float(b))
-                     for a, b in zip(np.ravel(gx), np.ravel(gy))])
+from contour_interp_helpers import _tps_eval  # noqa: E402,F401
 
 
-def _tps_kernel(d2):
-    return np.array([dr._dash_js("dash_tps_kernel", float(v))
-                     for v in np.ravel(d2)]).reshape(np.shape(d2))
+from contour_interp_helpers import _tps_kernel  # noqa: E402,F401
 
 
-def _shepard(x, y, z, gx, gy):
-    x, y, z = (np.asarray(a, dtype=float).ravel() for a in (x, y, z))
-    return np.array([dr._dash_js("dash_shepard", x, y, z, float(a), float(b))
-                     for a, b in zip(np.ravel(gx), np.ravel(gy))])
+from contour_interp_helpers import _shepard  # noqa: E402,F401
 
 
-def _contour_grid(x, y):
-    return (np.asarray(dr._dash_js("dash_contour_grid",
-                                   np.asarray(x, dtype=float)), dtype=float),
-            np.asarray(dr._dash_js("dash_contour_grid",
-                                   np.asarray(y, dtype=float)), dtype=float))
+from contour_interp_helpers import _contour_grid  # noqa: E402,F401
+from common_helpers import json_fixture  # noqa: E402,F401
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _FIXTURE = os.path.join(_HERE, "fixtures", "contour_truth.json")
@@ -67,10 +52,7 @@ _CONSTANTS = ("_DASH_CONTOUR_EXACT_MAX", "_DASH_CONTOUR_FALLBACK_N",
               "_DASH_CONTOUR_INTERPS")
 
 
-@pytest.fixture(scope="module")
-def truth():
-    with open(_FIXTURE, encoding="utf-8") as fh:
-        return json.load(fh)
+truth = json_fixture(_FIXTURE)
 
 
 def _scatter(n, seed=7):

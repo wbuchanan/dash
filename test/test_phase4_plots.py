@@ -60,14 +60,7 @@ def ts_cds(ts_df):
     return ColumnDataSource(ts_df)
 
 
-@pytest.fixture
-def fig():
-    return figure()
-
-
-@pytest.fixture
-def gm():
-    return GlyphMapper()
+from common_helpers import gm  # noqa: E402,F401
 
 
 # ================================================================

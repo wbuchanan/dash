@@ -27,6 +27,7 @@ from corpus_gallery_helpers import (  # noqa: E402,F401
 sys.path.insert(0, _ROOT)
 
 from scripts.corpus import gallery, ledger, summary, twoway_run  # noqa: E402
+from common_helpers import _Calls  # noqa: E402,F401
 
 #: Where GitHub Pages serves docs/gallery (.github/workflows/pages.yml), the
 #: link make gallery writes into README.md's block.
@@ -39,7 +40,6 @@ _DA_SVG = '<svg xmlns="http://www.w3.org/2000/svg"><path id="d1" d="M1 1L2 2"/><
 _PNG_IMAGE = '<image href="data:image/png;base64,iVBORw0KGgo=" width="4" height="4"/>'
 
 _IDS = ("help-scatter-aaaa0001", "help-scatter-bbbb0002", "audit-line-cccc0003")
-
 
 
 def _write_jsonl(path, rows):
@@ -826,10 +826,7 @@ class TestCorpusJson:
         assert n["live"] + n["static"] + n["refused_shown"] == n["gallery"]
 
 
-class _StubProbe:
-
-    def __init__(self):
-        self.calls = []
+class _StubProbe(_Calls):
 
     def navigate(self, path, ready=None):
         self.calls.append(("navigate", path))

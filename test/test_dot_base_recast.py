@@ -45,8 +45,7 @@ with open(_FIXTURE, encoding="utf-8") as _fh:
 _MODES = ("saved", "served")
 
 
-def _dot(**o):
-    return {"type": "dot", "yvar": "mpg", "xvar": "weight", "options": o}
+from dot_base_recast_helpers import _dot  # noqa: E402,F401
 
 
 def _map(o):

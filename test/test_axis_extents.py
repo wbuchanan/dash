@@ -77,17 +77,7 @@ def _auto():
     })
 
 
-def _spec(plots, go, formats=None):
-    g = dict(go, name="g1", title='"t"')
-    return {"graphs": [{"plots": plots, "graph_options": g,
-                        "if_expr": "", "in_expr": ""}],
-            "kpis": [],
-            "build_options": {"layout": "auto", "link": "", "filter": "",
-                              "theme": "", "scheme": "", "session_scheme": "",
-                              "title": "", "subtitle": "", "registry": "g1",
-                              "tabs": "", "filter_position": "top",
-                              "csv": "0", "level": "95",
-                              "formats": dict(formats or {}), "limits": {}}}
+from axis_label_grammar_helpers import _spec  # noqa: E402,F401
 
 
 def _figures(mode, tmp_path, df, plots, go, formats=None, notes=None):
@@ -130,8 +120,7 @@ def _figures(mode, tmp_path, df, plots, go, formats=None, notes=None):
     return out
 
 
-def _sc(y="mpg", x="weight", **opts):
-    return {"type": "scatter", "yvar": y, "xvar": x, "options": opts}
+from natscale_helpers import _sc  # noqa: E402,F401
 
 
 def _one(mode, tmp_path, go, plots=None, df=None, formats=None, notes=None):

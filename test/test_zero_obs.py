@@ -57,9 +57,7 @@ _CASES = ("a", "b1", "b2", "c", "d", "f", "e1", "e2")
 _LIT_CASES = ("a", "b1", "c", "e2")
 
 
-def _ado():
-    with open(os.path.join(_ROOT, "dash.ado"), encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _ado  # noqa: E402,F401
 
 
 def _program_body(src, name):

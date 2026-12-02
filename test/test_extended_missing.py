@@ -26,15 +26,14 @@ import by_axes_keys_helpers as tk  # noqa: E402
 import by_grid_helpers as tg  # noqa: E402
 from by_panel_probe import panel_label  # noqa: E402
 from js_runner import mask_parity  # noqa: E402
+from common_helpers import json_reader  # noqa: E402,F401
 
 _FIX = os.path.join(os.path.dirname(__file__), "fixtures",
                     "data_locale_truth.json")
 MODES = ("saved", "served")
 
 
-def _truth():
-    with open(_FIX, encoding="utf-8") as fh:
-        return json.load(fh)
+_truth = json_reader(_FIX)
 
 
 def _data(labelled=False):
@@ -100,7 +99,6 @@ class TestTheFixture:
 
 from extended_missing_helpers import (  # noqa: E402,F401
     _Missing, _Sfi)
-
 
 
 class TestTheDataPath:

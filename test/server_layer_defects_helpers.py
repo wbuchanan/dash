@@ -17,6 +17,7 @@ sys.path.insert(0, _HERE)
 import dash_render as dr
 from conftest import make_data_json, load_app
 from conftest import drawn_renderers  # noqa: E402
+from conftest import memo_build  # noqa: E402
 _SEQ = itertools.count()
 _DF = pd.DataFrame({
     "mpg":     [22.0, 17.0, 25.0, 30.0, 21.0, 19.0, 14.0, 28.0, 16.0, 23.0],
@@ -197,3 +198,11 @@ def drawn_rows(figs):
         out.append((type(getattr(r, "glyph", None)).__name__,
                     len(idx) if idx is not None else n))
     return out
+
+
+def once_in_dir(build):
+    """*build* kept per spec, run in the folder the once-builds share."""
+    @memo_build()
+    def once(spec):
+        return build(_once_dir(), spec)
+    return once

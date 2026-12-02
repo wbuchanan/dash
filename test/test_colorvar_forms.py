@@ -55,18 +55,7 @@ def _df(n=20):
     })
 
 
-def _bins(options, values):
-    """The bin label _apply_colorvar gives each value, and the factors."""
-    gm = dr.GlyphMapper(dr.OptionTranslator(), dr.SchemeParser("s2color"))
-    src = ColumnDataSource({"v": list(values),
-                            "y": [1.0] * len(values)})
-    fig = figure()
-    rend = fig.scatter(x="v", y="y", source=src)
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        gm._apply_colorvar(fig, rend, src, dict(options, colorvar="v"))
-    # WP-29 P0.16: the missing sentinel is None / the colour column is named under __dash_cvar.
-    return cb.colour_values(rend), list(cb.colour_mapper(rend).factors)
+from colorvar_forms_helpers import _bins  # noqa: E402,F401
 
 
 from colorvar_forms_helpers import (  # noqa: E402,F401

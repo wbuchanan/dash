@@ -676,12 +676,16 @@ class TestDashboardTitleEscaping:
 # Reference lines
 # ======================================================================
 
-class TestReferenceLines:
+class _ReadsSpans:
+    """A figure's reference lines."""
 
     def _spans(self, fig):
         from bokeh.models import Span
         return [r for r in fig.center if isinstance(r, Span)] + \
                [r for r in fig.renderers if isinstance(r, Span)]
+
+
+class TestReferenceLines(_ReadsSpans):
 
     def test_a_bare_xline_still_draws(self):
         fig, _ = _fig_with_gopts(_SCATTER, {"xline": "3000"})
@@ -752,7 +756,7 @@ class TestReferenceLines:
         assert str(s.line_color).lower() in ("blue", "#0000ff")
 
 
-class TestRepeatedReferenceLines:
+class TestRepeatedReferenceLines(_ReadsSpans):
     """A repeated yline(): each copy is its own line in its own style.
 
     Measured 24sep2026 from twoway's SVG export: yline(20, lcolor(red))
@@ -763,11 +767,6 @@ class TestRepeatedReferenceLines:
     (test_twoway_option_parity.cscript TP-14d); the renderer drew every
     position in one style, the last sub-options found.
     """
-
-    def _spans(self, fig):
-        from bokeh.models import Span
-        return [r for r in fig.center if isinstance(r, Span)] + \
-               [r for r in fig.renderers if isinstance(r, Span)]
 
     def test_each_copy_keeps_its_own_style(self):
         fig, _ = _fig_with_gopts(

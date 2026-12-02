@@ -748,12 +748,7 @@ def _filled_page(mode, tmp):
         return file_html(doc, INLINE, "served")
 
 
-def _chrome_ok():
-    try:
-        import responsive_probe as rp
-        return rp.find_chrome() is not None
-    except ImportError:
-        return False
+from arrowhead_schemes_helpers import _chrome_ok  # noqa: E402,F401
 
 
 def _box(pts):

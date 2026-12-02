@@ -22,15 +22,14 @@ sys.path.insert(0, _HERE)
 
 import dash_only_rulings as R  # noqa: E402
 import known_differences  # noqa: E402
+from common_helpers import json_reader  # noqa: E402,F401
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "dash_only_words_truth.json")
 _MATA = os.path.join(_REPO, "dash_parse.mata")
 _HELP = os.path.join(_REPO, "dash.sthlp")
 
 
-def _fixture():
-    with open(_FIXTURE, encoding="utf-8") as fh:
-        return json.load(fh)
+_fixture = json_reader(_FIXTURE)
 
 
 def _dash_list():

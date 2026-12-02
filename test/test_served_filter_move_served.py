@@ -97,7 +97,7 @@ class TestTheReportedCase(helpers_of(_src.TestTheReportedCase)):
         assert ends == ((2020.0, 2830.0), (27.1737, 19.352)), ends
 
 
-class TestTheTotalPanelAfterAMove:
+class TestTheTotalPanelAfterAMove(helpers_of(_src.TestTheTotalPanelAfterAMove)):
     """by(foreign, total), observation 10's foreign missing, a price range
     of 4500-11385.  Stata, 24sep2026: ``twoway scatter mpg weight if price
     >= 4500 & price <= 11385, by(foreign, total)`` leaves sersets of 2, 3
@@ -107,15 +107,6 @@ class TestTheTotalPanelAfterAMove:
     13.1101 at 4080.  The served move handed the Total panel every row the
     range kept, observation 10 included."""
 
-    @pytest.fixture(autouse=True)
-    def _with_a_missing_group(self, monkeypatch):
-        monkeypatch.setattr(tp, "_DF", _missing_foreign())
-
-    @staticmethod
-    def _spec(ptype):
-        return tp._spec([plot_for(ptype)], {"filter": _RANGE},
-                        {"by": "foreign, total"})
-
     @staticmethod
     def _served(spec):
         doc, _ = tp._served(spec)
@@ -124,12 +115,6 @@ class TestTheTotalPanelAfterAMove:
             warnings.simplefilter("ignore")
             _move(doc, "RangeSlider", _PRICE_RANGE)
         return [tp._figure_profile(f) for f in figs]
-
-    @staticmethod
-    def _saved(spec):
-        std, _ = tp._saved_with_qualifier(
-            spec, "price >= 4500 & price <= 11385")
-        return std
 
     def test_each_panels_scatter_holds_statas_rows(self):
         spec = self._spec("scatter")

@@ -69,12 +69,6 @@ def cds(auto_df):
     return ColumnDataSource(auto_df)
 
 
-@pytest.fixture
-def fig():
-    """Blank Bokeh figure."""
-    return figure()
-
-
 #: Every plot type whose colour option a test here sets.  The colour those
 #: tests set is magenta (#ff00ff): a test that sets navy and finds #1a476f
 #: proves nothing, because navy is s2color's first series colour and the
@@ -97,10 +91,7 @@ def test_the_colour_under_test_is_no_default_of_the_scheme():
     assert OptionTranslator.translate_mcolor("magenta") == "#ff00ff"
 
 
-@pytest.fixture
-def gm():
-    """GlyphMapper instance."""
-    return GlyphMapper()
+from common_helpers import gm  # noqa: E402,F401
 
 
 # ================================================================
@@ -796,9 +787,7 @@ def range_df():
     return pd.DataFrame({"lo": x * 0.5, "hi": x * 1.5, "xvar": x})
 
 
-@pytest.fixture
-def range_cds(range_df):
-    return ColumnDataSource(range_df)
+from glyphs_helpers import range_cds  # noqa: E402,F401
 
 
 @pytest.fixture
@@ -1631,8 +1620,8 @@ class TestMapRconnected:
         assert sorted(r.glyph.y for r in lines) == ["hi", "lo"]
 
 
-class TestMapPcspike:
-    """Unit tests for map_pcspike."""
+class _PairedCoordinates:
+    """The paired-coordinate source two classes draw from."""
 
     @pytest.fixture
     def pc_cds(self):
@@ -1643,6 +1632,10 @@ class TestMapPcspike:
             "x2": [2.0, 3.0, 4.0],
         })
         return ColumnDataSource(df)
+
+
+class TestMapPcspike(_PairedCoordinates):
+    """Unit tests for map_pcspike."""
 
     def test_pcspike_returns_renderer(self, fig, pc_cds, gm):
         """map_pcspike returns a GlyphRenderer."""
@@ -1666,18 +1659,8 @@ class TestMapPcspike:
         assert r.glyph.line_color == "#ff0000"
 
 
-class TestMapPcarrow:
+class TestMapPcarrow(_PairedCoordinates):
     """Unit tests for map_pcarrow."""
-
-    @pytest.fixture
-    def pc_cds(self):
-        df = pd.DataFrame({
-            "y1": [1.0, 2.0, 3.0],
-            "x1": [1.0, 2.0, 3.0],
-            "y2": [2.0, 3.0, 4.0],
-            "x2": [2.0, 3.0, 4.0],
-        })
-        return ColumnDataSource(df)
 
     def test_pcarrow_lwidth_applied(self, fig, pc_cds, gm):
         """lwidth(thick)=3.072 applied to segment renderer via _apply_line_opts."""

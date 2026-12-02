@@ -32,24 +32,20 @@ import colour_bins as cb  # noqa: E402
 import colorvar_truth_helpers as ct_h  # noqa: E402
 import mode_parity_helpers as tp  # noqa: E402
 from server_layer_defects_helpers import plot_for  # noqa: E402
+from common_helpers import json_once  # noqa: E402,F401
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "colorvar_refusal_truth.json")
 _MODES = ["saved", "served"]
 
 
-@functools.lru_cache(maxsize=None)
-def _truth():
-    with open(_FIXTURE, encoding="utf-8") as fh:
-        return json.load(fh)
+_truth = json_once(_FIXTURE)
 
 
 def _probe(key):
     return _truth()["probes"][key]
 
 
-def _read(name):
-    with open(os.path.join(_ROOT, name), encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _repo_read as _read  # noqa: E402,F401
 
 
 # ---------------------------------------------------------------------------

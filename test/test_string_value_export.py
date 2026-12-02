@@ -360,9 +360,7 @@ class TestThePageCarriesNoValueAsMarkup:
 # dash.ado exports through the writer, and never through jsonio
 # ===========================================================================
 
-def _ado():
-    with open(_ADO, encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _ado  # noqa: E402,F401
 
 
 class TestDashAdoUsesTheWriter:

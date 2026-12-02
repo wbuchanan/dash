@@ -248,20 +248,10 @@ def _served_figures(doc):
     return [m for m in _walk(doc) if type(m).__name__ == "figure"]
 
 
-def _labelsets(fig):
-    # WP-47 MS-15: the marker labels are Text glyph renderers, read as the
-    # LabelSets they were (conftest.MarkerLabels).
-    return [x for x in (list(fig.center) + list(fig.above) + list(fig.below)
-                        + list(fig.left) + list(fig.right))
-            if isinstance(x, LabelSet)] + mlabel_sets(fig)
+from marker_label_parity_helpers import _labelsets  # noqa: E402,F401
 
 
-def _field(spec):
-    if isinstance(spec, str):
-        return spec
-    if isinstance(spec, dict):
-        return spec.get("field")
-    return getattr(spec, "field", None)
+from marker_label_parity_helpers import _field  # noqa: E402,F401
 
 
 def _drawn(value):
@@ -1433,11 +1423,7 @@ class TestTheHelpSaysSo:
 # 7. "Live Bokeh Server (blocking -- Ctrl+C to stop)"
 # ===========================================================================
 
-def _free_port():
-    import socket
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
+from common_helpers import _free_port  # noqa: E402,F401
 
 
 @pytest.mark.serve

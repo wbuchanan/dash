@@ -686,12 +686,7 @@ def head_geometry(layer):
     return ratios, halves
 
 
-def _chrome_ok():
-    try:
-        import responsive_probe as rp
-        return rp.find_chrome() is not None
-    except ImportError:
-        return False
+from arrowhead_schemes_helpers import _chrome_ok  # noqa: E402,F401
 
 
 @pytest.mark.skipif(not _chrome_ok(), reason="headless Chrome is not "

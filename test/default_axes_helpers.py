@@ -19,11 +19,10 @@ from conftest import make_data_json  # noqa: E402
 _FIXTURE = os.path.join(_HERE, "fixtures", "default_axes_truth.json")
 P = tb_h._plot
 from conftest import render_models  # noqa: E402
+from common_helpers import json_reader  # noqa: E402,F401
 
 
-def _truth():
-    with open(_FIXTURE, encoding="utf-8") as fh:
-        return json.load(fh)
+_truth = json_reader(_FIXTURE)
 
 
 def _frame(which="auto"):

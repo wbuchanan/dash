@@ -141,6 +141,7 @@ from common_helpers import _mls_select  # noqa: E402,F401
 
 
 from common_helpers import _mls_all  # noqa: E402,F401
+from common_helpers import json_reader  # noqa: E402,F401
 
 
 def _unparse(rule):
@@ -862,11 +863,7 @@ def _the_one_reading_saved(std_w, text):
     return hits[0]
 
 
-def _figures(r, doc):
-    """(saved figure, served figure) of a one-graph spec."""
-    std = list(r.figures.values())[0]
-    srv = [m for m in tp._walk_models(doc) if type(m).__name__ == "figure"][0]
-    return std, srv
+from twoway_option_parity_helpers import _figures  # noqa: E402,F401
 
 
 class TestOneNotePerOptionPerRender:
@@ -1140,9 +1137,7 @@ _PROBED_LIVE = {"zlabel",
                 "scale", "fxsize", "fysize"}
 
 
-def _fixture():
-    with open(_FIXTURE, encoding="utf-8") as fh:
-        return json.load(fh)
+_fixture = json_reader(_FIXTURE)
 
 
 class TestTheOracleFixtureIsInStep:

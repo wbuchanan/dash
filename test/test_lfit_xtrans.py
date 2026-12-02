@@ -46,9 +46,7 @@ _CI = {"x": [1800.0, 4080.0], "y": [30.0, 20.0], "lo": [28.0, 18.0],
        "hi": [32.0, 22.0], "nobs": 0}
 
 
-def _read(name):
-    with open(os.path.join(_ROOT, name), encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _repo_read as _read  # noqa: E402,F401
 
 
 def _program(src, name):

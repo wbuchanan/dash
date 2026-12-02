@@ -180,16 +180,8 @@ def call_expecting_graceful(fn, context: str):
 # Fixtures
 # ================================================================
 
-@pytest.fixture
-def fig():
-    """Blank Bokeh figure."""
-    return figure()
 
-
-@pytest.fixture
-def gm():
-    """GlyphMapper instance."""
-    return GlyphMapper()
+from common_helpers import gm  # noqa: E402,F401
 
 
 @pytest.fixture

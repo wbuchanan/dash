@@ -24,9 +24,7 @@ import dash_render as dr  # noqa: E402
 FITS = ("lfit", "qfit", "fpfit", "lowess", "lpoly", "mspline", "mband")
 
 
-@pytest.fixture
-def gm():
-    return dr.GlyphMapper()
+from common_helpers import gm  # noqa: E402,F401
 
 
 def _src(n=12, seed=3):

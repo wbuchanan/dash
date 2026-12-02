@@ -285,9 +285,7 @@ class TestTheBundle:
 # ---------------------------------------------------------------------------
 
 
-def _cb():
-    import test_csp_browser
-    return test_csp_browser
+from export_composite_helpers import _cb  # noqa: E402,F401
 
 
 def _export(p, i=0, timeout=30):

@@ -46,6 +46,7 @@ import dash_render as dr  # noqa: E402
 from server_layer_defects_helpers import plot_for  # noqa: E402
 import mode_parity_helpers as tp_h  # noqa: E402
 from scheme_resolution_helpers import each  # noqa: E402
+from common_helpers import json_reader  # noqa: E402,F401
 
 MODES = ("saved", "served")
 _FIXTURE = os.path.join(os.path.dirname(__file__), "fixtures",
@@ -553,9 +554,7 @@ class TestTextboxPlace:
 # scripts/extract_chrome_truth.do), against both modes
 # ---------------------------------------------------------------------------
 
-def _truth():
-    with open(_FIXTURE, encoding="utf-8") as fh:
-        return json.load(fh)
+_truth = json_reader(_FIXTURE)
 
 
 _PROBES = ("economist_y2", "s2color_y2", "s2color_yh", "stcolor_xgrid",

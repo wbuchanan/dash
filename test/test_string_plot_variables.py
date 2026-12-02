@@ -81,10 +81,7 @@ def _with_string_column(monkeypatch, colname="s",
     return df
 
 
-def _plot(ptype, **fields):
-    p = {"type": ptype, "options": {}}
-    p.update(fields)
-    return p
+from embedded_cells_helpers import _plot  # noqa: E402,F401
 
 
 # One type per parser family (section-08 Evidence table), every variable

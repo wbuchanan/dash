@@ -85,11 +85,10 @@ _P1, _P2 = "#1a476f", "#90353b"
 
 
 from common_helpers import _read  # noqa: E402,F401
+from common_helpers import json_reader  # noqa: E402,F401
 
 
-def _fixture():
-    with open(_FIX, encoding="utf-8") as fh:
-        return json.load(fh)
+_fixture = json_reader(_FIX)
 
 
 class TestTheFixture:

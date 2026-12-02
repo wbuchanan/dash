@@ -55,8 +55,7 @@ def _fig(plots, scheme, mode, bo=None):
     return d.figures[0]
 
 
-def _col(v):
-    return str(getattr(v, "value", v)).lower()
+from histogram_scheme_style_helpers import _col  # noqa: E402,F401
 
 
 def _alphas(fig, band=_BAND):

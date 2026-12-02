@@ -24,6 +24,7 @@ import by_axes_keys_helpers as tk  # noqa: E402
 import by_grid_helpers as tg  # noqa: E402
 from js_runner import requires_node, run_js  # noqa: E402
 from conftest import load_app, render_models  # noqa: E402
+from common_helpers import json_reader  # noqa: E402,F401
 
 _FIX = os.path.join(os.path.dirname(__file__), "fixtures",
                     "data_locale_truth.json")
@@ -31,9 +32,7 @@ _SRC = os.path.join(os.path.dirname(__file__), "..", "dash_render.py")
 MODES = ("saved", "served")
 
 
-def _truth():
-    with open(_FIX, encoding="utf-8") as fh:
-        return json.load(fh)
+_truth = json_reader(_FIX)
 
 
 #: (fixture key, value, format): display under set dp comma.

@@ -19,6 +19,8 @@ import mode_parity_helpers as tp  # noqa: E402
 from filter_exclude_helpers import _node  # noqa: E402
 from help_claims_4_helpers import _encode  # noqa: E402
 from conftest import drawn_renderers  # noqa: E402
+import functools  # noqa: E402,F401
+from common_helpers import _div_cards  # noqa: E402,F401
 _FIXTURE = os.path.join(_HERE, "fixtures", "kpi_pctile_truth.json")
 
 
@@ -65,8 +67,7 @@ def _cards(texts):
     return out
 
 
-def _served_cards(doc):
-    return _cards(d.text for d in doc.select({"type": Div}))
+_served_cards = functools.partial(_div_cards, _cards)
 
 
 def _move(doc, kind, want):

@@ -42,7 +42,7 @@ pytestmark = pytest.mark.batch
 
 from by_text_helpers import (  # noqa: E402,F401
     BY_POSITION_DELIBERATE, BY_POSITION_KNOWN, _FIXTURE, _HERE, _RING0,
-    _RING0_FIXTURE, _SEQ, _TMP, _TRUTH, _draw, _has_panel_grid, _known,
+    _RING0_FIXTURE, _SEQ, _TMP, _draw, _has_panel_grid, _known,
     _probe_spec, _ring0_truth, _spec, _truth, _write)
 sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)

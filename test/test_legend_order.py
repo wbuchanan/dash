@@ -431,10 +431,7 @@ class TestTheFixture:
             assert k in meta, k
 
 
-@pytest.fixture
-def wd(tmp_path, monkeypatch):
-    monkeypatch.chdir(tmp_path)
-    return tmp_path
+from scheme_linewidth_helpers import wd  # noqa: E402,F401
 
 
 # ---- the saved page's half of the tests of both formats ----------------------

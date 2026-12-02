@@ -48,6 +48,7 @@ from saved_filter_layers_helpers import _MOVES, _render  # noqa: E402
 from saved_stale_cue_helpers import _act, _one_cue  # noqa: E402
 from server_layer_defects_helpers import plot_for  # noqa: E402
 from conftest import drawn_renderers  # noqa: E402
+from common_helpers import json_reader  # noqa: E402,F401
 
 _ROOT = os.path.dirname(_HERE)
 _FIX = os.path.join(_HERE, "fixtures", "fit_options_truth.json")
@@ -55,14 +56,10 @@ _MODES = ["saved", "served"]
 _CI = ["lfitci", "qfitci", "fpfitci", "lpolyci"]
 
 
-def _truth():
-    with open(_FIX, encoding="utf-8") as fh:
-        return json.load(fh)
+_truth = json_reader(_FIX)
 
 
-def _ado():
-    with open(os.path.join(_ROOT, "dash.ado"), encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _ado  # noqa: E402,F401
 
 
 from fit_options_helpers import (  # noqa: E402,F401

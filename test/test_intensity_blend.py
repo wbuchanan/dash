@@ -48,9 +48,7 @@ def _drawn(plots, mode, scheme=None):
     return _draw(tp._spec(plots, bo, {}), mode)
 
 
-def _renderers(d):
-    return [r for f in d.figures for r in f.renderers
-            if isinstance(r, GlyphRenderer)]
+from intensity_blend_helpers import _renderers  # noqa: E402,F401
 
 
 def _of(d, cls):
@@ -462,26 +460,13 @@ class TestTheFixture:
             assert _PROBES[k]["notes"] == [], k
 
 
-class _Mismatch(Exception):
-    """One fixture row that differs; collected, never swallowed: the
-    loop that catches it fails naming every such row."""
+from common_helpers import _Mismatch  # noqa: E402,F401
 
 
-def _expect(ok, why):
-    if not ok:
-        raise _Mismatch(why)
+from common_helpers import _expect  # noqa: E402,F401
 
 
-def _mismatches(ids, check):
-    """``"id: why"`` for each id whose ``check(id)`` raised _Mismatch."""
-    bad = []
-    for i in ids:
-        try:
-            check(i)
-        except _Mismatch as e:
-            bad.append("%s: %s" % (i, str(e).splitlines()[0] if str(e)
-                                   else "differs"))
-    return bad
+from common_helpers import _mismatches  # noqa: E402,F401
 
 
 def _category(pid):

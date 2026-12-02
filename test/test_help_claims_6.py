@@ -92,6 +92,7 @@ _AUTO = pd.DataFrame({
 # ---------------------------------------------------------------------------
 
 from conftest import render_models  # noqa: E402
+from common_helpers import json_reader  # noqa: E402,F401
 
 
 def _renderers(root):
@@ -702,9 +703,7 @@ class TestLpolyciBand:
 # 6. lowess: bwidth(1) is Stata's 0.8, and logit's clamp is Stata's
 # ===========================================================================
 
-def _fixture():
-    with open(_FIXTURE, encoding="utf-8") as fh:
-        return json.load(fh)
+_fixture = json_reader(_FIXTURE)
 
 
 class TestLowessEdges:
@@ -1070,9 +1069,7 @@ class TestDefaultBandwidth:
 # 10. What the help says -- the sections themselves
 # ===========================================================================
 
-def _help():
-    with open(_HELP, encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _help  # noqa: E402,F401
 
 
 def _section(start, end):

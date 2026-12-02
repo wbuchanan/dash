@@ -83,8 +83,7 @@ _VLN = {"foreign": "origin"}
 from conftest import render_models  # noqa: E402
 
 
-def _sc(y, x):
-    return {"type": "scatter", "yvar": y, "xvar": x, "options": {}}
+from natscale_helpers import _sc  # noqa: E402,F401
 
 
 def _graph(name, plots, **go):

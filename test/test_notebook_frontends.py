@@ -269,8 +269,7 @@ def _one_pixel(png):
     return tuple(zlib.decompress(data)[1:4])
 
 
-def _collapse(s):
-    return " ".join(str(s).split())
+from notebook_browser_helpers import _collapse  # noqa: E402,F401
 
 
 def _covered_line(text, title, work):

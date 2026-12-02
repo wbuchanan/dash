@@ -113,6 +113,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(_HERE, ".."))
 
 from dash_render import OptionTranslator, SchemeParser  # noqa: E402
+from common_helpers import json_once  # noqa: E402,F401
 
 _DIR = os.path.join(_HERE, "fixtures", "scheme_visual")
 _TRUTH = os.path.join(_DIR, "truth.json")
@@ -177,12 +178,7 @@ PCT_TOL = 0.01
 #: for line widths.
 RATIO_TOL = 0.01
 
-@functools.lru_cache(maxsize=None)
-def _truth():
-    # Committed (test_fixtures_are_committed.py): a missing record is a
-    # defect and fails here, it is not a reason to skip.
-    with open(_TRUTH, encoding="utf-8") as fh:
-        return json.load(fh)
+_truth = json_once(_TRUTH)
 
 
 def _scheme(name):

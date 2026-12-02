@@ -82,16 +82,10 @@ _TWO_FILTER_SPEC = {
                     {"varname": "price", "type": "range"}]}}
 
 
-def _kpi_card(name, stat="count", var="mpg"):
-    return {"name": name, "stat": stat, "var": var, "fmt": "%9.0f",
-            "title": name, "subtitle": "", "color": "", "bgcolor": "",
-            "update": "filter", "if_expr": "", "in_expr": ""}
+from help_claims_3_helpers import _kpi_card  # noqa: E402,F401
 
 
-def _card_value(text, name):
-    m = re.search(r'id="kpi_val_%s"[^>]*>([^<]*)<' % re.escape(name),
-                  text or "")
-    return m.group(1) if m else None
+from help_claims_3_helpers import _card_value  # noqa: E402,F401
 
 
 #: One graph, one KPI (count of mpg), a price range filter, neither excluded.

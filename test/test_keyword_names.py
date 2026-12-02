@@ -68,12 +68,7 @@ def _graph(name, plots=None, **go):
             "if_expr": "", "in_expr": ""}
 
 
-def _kpi(name, **kw):
-    k = {"name": name, "stat": "mean", "var": "mpg", "fmt": "%9.2f",
-         "title": name, "subtitle": "", "color": "", "bgcolor": "",
-         "update": "filter", "if_expr": "", "in_expr": ""}
-    k.update(kw)
-    return k
+from keyword_names_helpers import _kpi  # noqa: E402,F401
 
 
 def _spec(graphs, kpis=(), **bo):
@@ -86,14 +81,7 @@ def _spec(graphs, kpis=(), **bo):
     return {"graphs": graphs, "kpis": list(kpis), "build_options": build}
 
 
-def _saved(tmp_path, spec):
-    """(renderer, page, warnings) from the saved-dashboard renderer."""
-    sp, dp = _write_inputs(tmp_path, spec)
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
-        r = DashRenderer(sp, dp)
-        page = r.render()
-    return r, page, [str(w.message) for w in caught]
+from keyword_names_helpers import _saved  # noqa: E402,F401
 
 
 def _served(tmp_path, spec):

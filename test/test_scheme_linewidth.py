@@ -43,6 +43,7 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 import dash_render as dr  # noqa: E402
 from dash_render import SchemeParser  # noqa: E402
 from conftest import drawn_renderers  # noqa: E402
+from scheme_linewidth_helpers import _ParsesAScheme  # noqa: E402,F401
 
 with open(os.path.join(_HERE, "fixtures", "linewidth_chain_truth.json"),
           encoding="utf-8") as _fh:
@@ -122,9 +123,7 @@ from scheme_linewidth_helpers import (  # noqa: E402,F401
     _DF, _N, _SEQ, _figure, _layers, _spec, wd)
 
 
-def _parse(wd, name, text):
-    (wd / (name + ".scheme")).write_text(text, encoding="utf-8")
-    return SchemeParser(name)
+_parse = _ParsesAScheme._parse
 
 
 class TestTheChainAgainstStata:

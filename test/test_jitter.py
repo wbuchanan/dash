@@ -41,9 +41,7 @@ def auto_df():
     })
 
 
-@pytest.fixture
-def gm():
-    return GlyphMapper()
+from common_helpers import gm  # noqa: E402,F401
 
 
 def _make_source(df, xcol, ycol):

@@ -67,9 +67,7 @@ def _grid(gm, name, src, options=None):
     return np.asarray(d[key], dtype=float)
 
 
-@pytest.fixture
-def gm():
-    return dr.GlyphMapper()
+from common_helpers import gm  # noqa: E402,F401
 
 
 class TestAFitSpansTheObservedRange:

@@ -66,10 +66,7 @@ def _legend(mode, plots, legend=""):
     return lgs[0]
 
 
-def _text(it):
-    lab = it.label
-    return lab.get("value") if isinstance(lab, dict) else getattr(
-        lab, "value", lab)
+from legend_geometry_helpers import _text  # noqa: E402,F401
 
 
 @pytest.mark.parametrize("mode", MODES)

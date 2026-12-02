@@ -49,6 +49,7 @@ import dash_render as dr  # noqa: E402
 from serve_token_probe import FakeStdin  # noqa: E402  (WP-29 P0.12a)
 from conftest import exec_app, make_data_json  # noqa: E402
 from serve_launcher_helpers import _DF, _SPEC, _free_port  # noqa: E402
+from common_helpers import _Calls, _HttpdStub  # noqa: E402,F401
 
 _RENDER = os.path.join(_ROOT, "dash_render.py")
 
@@ -141,7 +142,6 @@ def _run_inputs(tmp_path):
     return run
 
 
-
 def _launcher(run, port, timeout_min=1):
     """A parent process that runs the renderer as dash serve does (runpy on
     dash_render.py, with the box); returns the Popen."""
@@ -160,9 +160,7 @@ def _launcher(run, port, timeout_min=1):
                             stderr=subprocess.DEVNULL, env=env)
 
 
-class _FakeLoop:
-    def __init__(self):
-        self.calls = []
+class _FakeLoop(_Calls):
 
     def add_callback(self, fn, *a):
         self.calls.append(fn)
@@ -526,7 +524,7 @@ class TestNoCopyOfTheDataWhileServing:
         assert not bad, sorted(set(bad))
 
 
-class _HealthStub:
+class _HealthStub(_HttpdStub):
     """A local /health that answers 200 on a free port."""
 
     def __enter__(self):
@@ -544,10 +542,6 @@ class _HealthStub:
         threading.Thread(target=self.httpd.serve_forever,
                          daemon=True).start()
         return self
-
-    def __exit__(self, *exc):
-        self.httpd.shutdown()
-        self.httpd.server_close()
 
 
 def _fake_child(banner, seconds=1.5):

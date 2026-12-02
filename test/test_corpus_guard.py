@@ -21,6 +21,8 @@ _HERE = os.path.join(_ROOT, "test")
 sys.path.insert(0, _ROOT)
 
 from scripts.corpus import dash_run, guard, twoway_run  # noqa: E402
+from common_helpers import json_reader  # noqa: E402,F401
+from common_helpers import _Context  # noqa: E402,F401
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "corpus_guard_truth.json")
 _SCRIPT = "scripts/extract_corpus_guard_truth.do"
@@ -187,17 +189,11 @@ class TestGuardDo:
                 assert m.group(0).startswith(allowed), (name, m.group(0))
 
 
-class _Probe:
+class _Probe(_Context):
     opened = []
 
     def __init__(self, path, chrome=None, timeout=60, ready=None):
         _Probe.opened.append((path, ready))
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, *a):
-        return False
 
 
 class TestMeasure:
@@ -317,9 +313,7 @@ class TestMain:
         assert len(out) == 3
 
 
-def _fixture():
-    with open(_FIXTURE, encoding="utf-8") as fh:
-        return json.load(fh)
+_fixture = json_reader(_FIXTURE)
 
 
 class TestTheList:

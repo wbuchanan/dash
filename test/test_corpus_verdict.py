@@ -26,6 +26,7 @@ sys.path.insert(0, _HERE)
 
 import responsive_probe  # noqa: E402
 from scripts.corpus import ledger, verdict  # noqa: E402
+from common_helpers import _Context  # noqa: E402,F401
 
 _SMOKE = os.path.join(_HERE, "fixtures", "svg_truth_smoke.svg")
 _CHROME = responsive_probe.find_chrome()
@@ -1165,7 +1166,7 @@ class TestGallery:
         assert g({"rc_twoway": 0, "rc_dash": 0, "differences": [], "skip": "x"}) is False
 
 
-class _StubProbe:
+class _StubProbe(_Context):
 
     def __init__(self, w, h):
         self.w, self.h = w, h
@@ -1173,9 +1174,6 @@ class _StubProbe:
     def eval_async(self, expr):
         assert "drawImage" in expr
         return base64.b64encode(bytes([200]) * (self.w * self.h)).decode("ascii")
-
-    def __exit__(self, *exc):
-        return False
 
 
 class TestJudge:

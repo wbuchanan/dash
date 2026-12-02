@@ -160,12 +160,7 @@ def _painted(figs):
     return out
 
 
-def _close(got, want):
-    """Sorted colour lists equal to within 1/255 a channel."""
-    got, want = sorted(got), sorted(want)
-    return len(got) == len(want) and all(
-        abs(a - b) <= 1 for g, w in zip(got, want)
-        for a, b in zip(_rgb(g), _rgb(w)))
+from colorvar_parts_helpers import _close  # noqa: E402,F401
 
 
 _FILLONLY = {"colorvar": "z", "colorfillonly": "colorfillonly"}

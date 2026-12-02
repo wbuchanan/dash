@@ -43,16 +43,11 @@ _MODES = ("saved", "served")
 from by_axes_keys_helpers import (  # noqa: E402,F401
     _ONE, _SEQ, _TMP, _TWO, _axis_drawn, _build, _cell, _cell_side, _graph,
     _grids, _one_root, _p, _panels, _spec)
-_FIX = None
+from common_helpers import json_once  # noqa: E402,F401
 _BUILT = {}
 
 
-def _fix():
-    global _FIX
-    if _FIX is None:
-        with open(_FIXTURE, encoding="utf-8") as fh:
-            _FIX = json.load(fh)
-    return _FIX
+_fix = json_once(_FIXTURE)
 
 
 # headroom stands in for twoway's price on the second axis and in the
@@ -1622,8 +1617,7 @@ class TestColorUsePlegendUnderBy:
         assert dr._dash_by_colour_bar_cell(None, Legend(items=[])) is None
 
 
-def _pt(v):
-    return dr.OptionTranslator.css_to_pt(v)
+from by_axes_keys_helpers import _pt  # noqa: E402,F401
 
 
 class TestHoleLegendScale:

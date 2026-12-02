@@ -72,15 +72,9 @@ from textbox_placement_helpers import (  # noqa: E402,F401
     _fig, _figs)
 
 
-def _box(fig, key):
-    """[(panel, index, model)] of the dash_textbox models of *key*."""
-    out = []
-    for side in ("center", "above", "below", "left", "right"):
-        for i, m in enumerate(getattr(fig, side)):
-            tags = list(getattr(m, "tags", None) or [])
-            if "dash_textbox" in tags and key in tags:
-                out.append((side, i, m))
-    return out
+from textbox_placement_helpers import _box  # noqa: E402,F401
+import functools  # noqa: E402,F401
+from textbox_placement_helpers import _svg_in  # noqa: E402,F401
 
 
 def _one(fig, key):
@@ -98,8 +92,7 @@ def _named(caught, word):
             and word in w]
 
 
-def _svg(case, text):
-    return [t for t in TRUTH[case]["texts"] if t["text"] == text][0]
+_svg = functools.partial(_svg_in, TRUTH)
 
 
 # ============================================================

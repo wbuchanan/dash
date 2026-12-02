@@ -93,16 +93,8 @@ def _served(spec):
     return doc, mod, msgs
 
 
-class _Drawn:
-    """What one mode drew: its figures, its scheme, its KPI Divs' inline
-    stylesheets and (standalone) its page."""
-
-    def __init__(self, figures, scheme, div_css, page, warnings_):
-        self.figures = figures
-        self.scheme = scheme
-        self.div_css = div_css
-        self.page = page
-        self.warnings = warnings_
+class _OneFigureAndCss:
+    """What a drawn page answers from its ``figures`` and ``scheme``."""
 
     @property
     def fig(self):
@@ -112,6 +104,18 @@ class _Drawn:
     @property
     def css(self):
         return self.scheme.css_block()
+
+
+class _Drawn(_OneFigureAndCss):
+    """What one mode drew: its figures, its scheme, its KPI Divs' inline
+    stylesheets and (standalone) its page."""
+
+    def __init__(self, figures, scheme, div_css, page, warnings_):
+        self.figures = figures
+        self.scheme = scheme
+        self.div_css = div_css
+        self.page = page
+        self.warnings = warnings_
 
 
 def _div_css(divs):

@@ -29,6 +29,7 @@ import mode_parity_helpers as tp  # noqa: E402
 from server_layer_defects_helpers import plot_for  # noqa: E402
 
 from bokeh.models import Axis, LinearAxis, Plot, Select  # noqa: E402
+from common_helpers import json_fixture  # noqa: E402,F401
 
 _MODES = ("saved", "served")
 _FIXTURE = os.path.join(_HERE, "fixtures", "axis_subopt_truth.json")
@@ -66,7 +67,6 @@ def _side(fig, ax):
 def _y(mode, go, plots=None, scheme="s2color"):
     figs, caught = _figs(mode, go, plots, scheme)
     return figs[0], _axis(figs[0]), caught
-
 
 
 # ===========================================================================
@@ -583,10 +583,7 @@ class TestAdversarial:
 # twoway's truth fixture
 # ===========================================================================
 
-@pytest.fixture(scope="module")
-def truth():
-    with open(_FIXTURE, encoding="utf-8") as fh:
-        return json.load(fh)
+truth = json_fixture(_FIXTURE)
 
 
 class TestTheTruthFixture:

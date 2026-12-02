@@ -42,13 +42,12 @@ from conftest import make_data_json, load_app  # noqa: E402
 
 from sizing_helpers import (  # noqa: E402,F401
     _DF, _FIXED, _FIXED_TITLED, _MODES, _SEQ, _figure, _pt, _sc, _spec)
+from common_helpers import json_reader  # noqa: E402,F401
 _FIX = os.path.join(_HERE, "fixtures", "sizing_truth.json")
 _ADO = os.path.join(_HERE, "..", "dash.ado")
 
 
-def _truth():
-    with open(_FIX, encoding="utf-8") as fh:
-        return json.load(fh)
+_truth = json_reader(_FIX)
 
 
 def _sizes(fig):

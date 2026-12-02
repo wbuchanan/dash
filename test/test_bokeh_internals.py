@@ -54,9 +54,7 @@ PROBE = ("localhost.dash-origin-check.invalid:1", ["localhost:1"])
 KEY = "dashTestKey_0123456789abcdefghijklmnopqrstuvwxyz"
 
 
-def _read(rel):
-    with open(os.path.join(_ROOT, rel), encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _repo_read as _read  # noqa: E402,F401
 
 
 def _files(labels=None):

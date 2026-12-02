@@ -207,3 +207,7 @@ class _NotebookProbe(range_probe.RangeProbe):
                 return fr
             time.sleep(0.3)
         raise RuntimeError("the frames did not draw")
+
+
+def _collapse(s):
+    return " ".join(str(s).split())

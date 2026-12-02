@@ -62,12 +62,10 @@ from common_helpers import _mls_select  # noqa: E402,F401
 
 
 from common_helpers import _mls_all  # noqa: E402,F401
+from common_helpers import json_fixture  # noqa: E402,F401
 
 
-@pytest.fixture(scope="module")
-def truth():
-    with open(_FIXTURE) as fh:
-        return json.load(fh)
+truth = json_fixture(_FIXTURE)
 
 
 # ======================================================================

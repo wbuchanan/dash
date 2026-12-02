@@ -74,14 +74,7 @@ class TestHoverOnAUnicodeName:
         assert not [m for m in served_w if "not a plain name" in m]
 
 
-class TestColorvarOnAUnicodeName:
-
-    @staticmethod
-    def _has_mapper(renderer):
-        fc = renderer.glyph.fill_color
-        if isinstance(fc, dict):
-            return "transform" in fc
-        return getattr(fc, "transform", None) is not None
+class TestColorvarOnAUnicodeName(helpers_of(_src.TestColorvarOnAUnicodeName)):
 
     def test_colours_are_drawn_in_both_modes(self, unicode_df):
         spec = make_spec([plot_for("scatter",

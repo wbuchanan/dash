@@ -295,9 +295,7 @@ def _zero_frame():
                          "y": [(i - 6) / 10 * 7 for i in range(1, n + 1)]})
 
 
-def _yaxis(fig):
-    return [a for a in fig.yaxis
-            if getattr(a, "y_range_name", "default") == "default"][0]
+from axis_label_grammar_helpers import _yaxis  # noqa: E402,F401
 
 
 class TestTheNumlistRule:

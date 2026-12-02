@@ -28,13 +28,10 @@ import dash_render as dr  # noqa: E402
 import dash_setup_lib as dsl  # noqa: E402
 
 
-def _read(*parts):
-    with open(os.path.join(_ROOT, *parts), encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _repo_read as _read  # noqa: E402,F401
 
 
-def _help():
-    return _read("dash.sthlp")
+from common_helpers import _help  # noqa: E402,F401
 
 
 def _trial_facts():

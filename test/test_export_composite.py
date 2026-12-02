@@ -711,9 +711,7 @@ def _run_action(p, tag, timeout=30):
     return blobs[0], dl[0]
 
 
-def _cb():
-    import test_csp_browser
-    return test_csp_browser
+from export_composite_helpers import _cb  # noqa: E402,F401
 
 
 def _composite_spec(cb):

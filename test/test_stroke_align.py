@@ -61,8 +61,7 @@ def _scatters(fs, dots=False):
     return out
 
 
-def _dot(**o):
-    return {"type": "dot", "yvar": "mpg", "xvar": "weight", "options": o}
+from dot_base_recast_helpers import _dot  # noqa: E402,F401
 
 
 class TestTheRule:

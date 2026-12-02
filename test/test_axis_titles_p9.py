@@ -43,6 +43,7 @@ sys.path.insert(0, _HERE)
 import dash_render as dr  # noqa: E402
 import by_scales_helpers as tda_tb  # noqa: E402
 import default_axes_helpers as tda_h  # noqa: E402
+from axis_titles_p9_helpers import _figs  # noqa: E402,F401
 
 tb = tda_tb
 P = tb._plot
@@ -58,19 +59,6 @@ _UNITS_PER_PT = 10.0
 _PX = dr.OptionTranslator.PX_PER_PT / _UNITS_PER_PT     # px per SVG unit
 
 
-def _figs(mode, go, plots=None, scheme=""):
-    """The first figure and every warning the build printed."""
-    from conftest import render_models
-    spec = tda_h._spec(plots or _SC, go, scheme=scheme, formats=_FORMATS)
-    with warnings.catch_warnings(record=True) as w:
-        warnings.simplefilter("always")
-        if mode == "saved":
-            _tag, sp, dp = tda_h._write(spec, "auto")
-            r = render_models(dr.DashRenderer(sp, dp))
-            figs = tb._panels(list(r.figures.values()))
-        else:
-            figs = tda_h._figs(mode, spec)
-    return figs[0], [str(x.message) for x in w]
 
 
 def _notes(warns):
@@ -866,9 +854,7 @@ _ROOM_JS = """(() => {
 })()"""
 
 
-def _chrome():
-    import responsive_probe
-    return responsive_probe.find_chrome()
+from legend_column_helpers import _chrome  # noqa: E402,F401
 
 
 @pytest.mark.release

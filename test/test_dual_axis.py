@@ -62,11 +62,16 @@ def _make_renderer(plots, graph_opts=None):
 # DAX-01 – 06: Figure-level secondary axis setup
 # ============================================================
 
-class TestSecondaryAxisSetup:
+class _BuildsAFigure:
+    """The first figure of a spec's plots."""
+
     def _get_fig(self, plots, graph_opts=None):
         dr = _make_renderer(plots, graph_opts)
         figs = dr._build_figures()
         return list(figs.values())[0]
+
+
+class TestSecondaryAxisSetup(_BuildsAFigure):
 
     def test_no_secondary_axis_by_default(self):
         """DAX-01: figure has no extra_y_ranges when no yaxis(2) plot."""
@@ -134,11 +139,7 @@ class TestSecondaryAxisSetup:
 # DAX-07 – 09: Secondary axis options (title, ticks, log scale)
 # ============================================================
 
-class TestSecondaryAxisOptions:
-    def _get_fig(self, plots, graph_opts=None):
-        dr = _make_renderer(plots, graph_opts)
-        figs = dr._build_figures()
-        return list(figs.values())[0]
+class TestSecondaryAxisOptions(_BuildsAFigure):
 
     def test_ytitle2_on_right_axis(self):
         """DAX-07: ytitle2 option sets axis_label on the right axis (beside
@@ -198,11 +199,7 @@ class TestSecondaryAxisOptions:
 # DAX-10 – 11: Multi-layer secondary axis
 # ============================================================
 
-class TestMultiLayerSecondaryAxis:
-    def _get_fig(self, plots, graph_opts=None):
-        dr = _make_renderer(plots, graph_opts)
-        figs = dr._build_figures()
-        return list(figs.values())[0]
+class TestMultiLayerSecondaryAxis(_BuildsAFigure):
 
     def test_multiple_secondary_layers_all_assigned(self):
         """DAX-10: all plot layers with yaxis(2) get y_range_name='y2'."""
@@ -239,11 +236,7 @@ class TestMultiLayerSecondaryAxis:
 # DAX-12: Security — injection in yaxis option value
 # ============================================================
 
-class TestSecondaryAxisSecurity:
-    def _get_fig(self, plots, graph_opts=None):
-        dr = _make_renderer(plots, graph_opts)
-        figs = dr._build_figures()
-        return list(figs.values())[0]
+class TestSecondaryAxisSecurity(_BuildsAFigure):
 
     def test_non_numeric_yaxis_treated_as_primary(self):
         """DAX-12: non-numeric yaxis value doesn't crash and uses primary axis."""

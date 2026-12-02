@@ -47,8 +47,7 @@ def _markers(plots, scheme, mode):
             and type(r.glyph).__name__ == "Scatter"]
 
 
-def _sc(**o):
-    return plot_for("scatter", o)
+from mode_parity_helpers import _sc  # noqa: E402,F401
 
 
 class TestSymbolTraits:

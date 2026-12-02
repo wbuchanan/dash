@@ -75,6 +75,7 @@ _SEQ = iter(range(10 ** 6))
 from serve_token_helpers import (  # noqa: E402,F401
     _LOGGERS, _Proc, _app_cmd, _drop_filters, _free_port, _run_main,
     _status)
+from common_helpers import _HttpdStub  # noqa: E402,F401
 
 
 # ---------------------------------------------------------------------------
@@ -1168,7 +1169,7 @@ class TestTheAppResolvesItsToken:
 # ===========================================================================
 # The launcher hands the key over
 # ===========================================================================
-class _HealthStub:
+class _HealthStub(_HttpdStub):
     """A local /health that answers *code* on every probe."""
 
     def __init__(self, code=200):
@@ -1190,10 +1191,6 @@ class _HealthStub:
     def __enter__(self):
         threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
         return self
-
-    def __exit__(self, *exc):
-        self.httpd.shutdown()
-        self.httpd.server_close()
 
 
 def _fake_child_class(state, passes=5, stdout="", stderr="", rc=0,

@@ -164,9 +164,7 @@ from common_helpers import _mls_all  # noqa: E402,F401
 _ADO = os.path.join(_HERE, "..", "dash.ado")
 
 
-def _ado():
-    with open(_ADO, encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _ado  # noqa: E402,F401
 
 
 def _declared(prog):

@@ -61,10 +61,7 @@ def _spec(graphs, kpis=(), **build):
     return {"graphs": list(graphs), "kpis": list(kpis), "build_options": bo}
 
 
-def _kpi(name, stat, var):
-    return {"name": name, "stat": stat, "var": var, "fmt": "", "title": name,
-            "subtitle": "", "color": "", "bgcolor": "", "update": "filter",
-            "if_expr": "", "in_expr": ""}
+from date_range_helpers import _kpi  # noqa: E402,F401
 
 
 def _df(n=12):

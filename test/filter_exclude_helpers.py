@@ -29,6 +29,7 @@ _MOVES = {
 }
 from conftest import render_models  # noqa: E402
 from conftest import drawn_renderers  # noqa: E402
+import functools  # noqa: E402,F401
 
 
 def _graph(name, if_expr="", **go):
@@ -77,10 +78,11 @@ def _encode(v, models):
     return _plain(v)
 
 
-def _stand_in(m, models):
+def _stand_in_with(encode, m, models):
+    """What stands in for model *m*, its values put through *encode*."""
     if isinstance(m, ColumnDataSource):
         return {"__type__": "ColumnDataSource",
-                "data": {str(c): _encode(list(v), models)
+                "data": {str(c): encode(list(v), models)
                          for c, v in m.data.items()}}
     if isinstance(m, BooleanFilter):
         return {"__type__": "BooleanFilter",
@@ -89,8 +91,11 @@ def _stand_in(m, models):
         return {"__type__": "Div", "text": m.text}
     props = m.properties()
     return {"__type__": type(m).__name__,
-            **{p: _encode(getattr(m, p), models)
+            **{p: encode(getattr(m, p), models)
                for p in ("value", "start", "end", "step") if p in props}}
+
+
+_stand_in = functools.partial(_stand_in_with, _encode)
 
 
 def _run_callback(args, code):

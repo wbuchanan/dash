@@ -11,6 +11,10 @@ sys.path.insert(0, _HERE)
 from server_layer_defects_helpers import plot_for  # noqa: E402
 import mode_parity_helpers as tp_h  # noqa: E402
 import colour_bins as cb  # noqa: E402
+from bokeh.models import ColumnDataSource  # noqa: E402
+import dash_render as dr  # noqa: E402
+from bokeh.plotting import figure  # noqa: E402
+import warnings  # noqa: E402
 
 
 def _both(bo=None, go=None, plots=None):
@@ -49,3 +53,17 @@ def _colorbar(fig_or_doc):
     out.label = cell._dash_key_title
     out.axis = ax
     return out
+
+
+def _bins(options, values):
+    """The bin label _apply_colorvar gives each value, and the factors."""
+    gm = dr.GlyphMapper(dr.OptionTranslator(), dr.SchemeParser("s2color"))
+    src = ColumnDataSource({"v": list(values),
+                            "y": [1.0] * len(values)})
+    fig = figure()
+    rend = fig.scatter(x="v", y="y", source=src)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        gm._apply_colorvar(fig, rend, src, dict(options, colorvar="v"))
+    # WP-29 P0.16: the missing sentinel is None / the colour column is named under __dash_cvar.
+    return cb.colour_values(rend), list(cb.colour_mapper(rend).factors)

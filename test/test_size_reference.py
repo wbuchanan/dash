@@ -25,13 +25,12 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 
 import dash_render as dr  # noqa: E402
 from sizing_helpers import _MODES, _figure, _pt  # noqa: E402
+from common_helpers import json_reader  # noqa: E402,F401
 
 _FIX = os.path.join(_HERE, "fixtures", "sizing_truth.json")
 
 
-def _truth():
-    with open(_FIX, encoding="utf-8") as fh:
-        return json.load(fh)
+_truth = json_reader(_FIX)
 
 
 def _title_pt(f):

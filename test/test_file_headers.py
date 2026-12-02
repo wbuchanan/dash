@@ -33,9 +33,7 @@ sys.path.insert(0, _HERE)
 import program_coverage_map_helpers as _units_parse  # noqa: E402
 
 
-def _read(name, root=None):
-    with open(os.path.join(root or _ROOT, name), encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _read_in as _read  # noqa: E402,F401
 
 
 def _header(text):

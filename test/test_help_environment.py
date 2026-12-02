@@ -24,8 +24,7 @@ _HELP = os.path.join(_ROOT, "dash.sthlp")
 from common_helpers import _read  # noqa: E402,F401
 
 
-def _help():
-    return _read(_HELP)
+from common_helpers import _help  # noqa: E402,F401
 
 
 from common_helpers import _between  # noqa: E402,F401
@@ -52,8 +51,7 @@ def _requirements():
     return _read(os.path.join(_ROOT, "dash_requirements.txt"))
 
 
-def _differences():
-    return _between(_help(), "{marker differences}", "{marker subcommands}")
+from common_helpers import _differences  # noqa: E402,F401
 
 
 def _differences_entry(title):

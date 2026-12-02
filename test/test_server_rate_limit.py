@@ -64,12 +64,7 @@ from conftest import exec_app, make_spec, make_data_json
 from serve_token_probe import TEST_TOKEN, token_args
 
 
-class _Req:
-    def __init__(self, remote_ip="10.0.0.1", arguments=None, **headers):
-        self.remote_ip = remote_ip
-        self.headers = headers
-        # WP-29 P0.12a: a session request carries the dashboard's key.
-        self.arguments = token_args() if arguments is None else arguments
+from adversarial_matrix_helpers import _Req  # noqa: E402,F401
 
 
 @pytest.fixture(scope="module")

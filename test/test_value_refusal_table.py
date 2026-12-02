@@ -20,9 +20,7 @@ GEN = os.path.join(ROOT, "scripts", "gen_value_refusal_table.py")
 CODES = os.path.join(ROOT, "test", "fixtures", "value_codes_truth.json")
 
 
-def _read(name):
-    with open(os.path.join(ROOT, name), encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _repo_read as _read  # noqa: E402,F401
 
 
 def _child_env():

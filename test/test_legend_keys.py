@@ -389,8 +389,7 @@ class TestHorizontalKey:
 
 # ---- LT-21: marker keys at the marker's size (the key painter) ----------
 
-def _sc(y="mpg", **o):
-    return bk._p("scatter", y=y, **o)
+from legend_keys_helpers import _sc  # noqa: E402,F401
 
 
 def _figs(mode, plots, scheme="s2color", go=None):

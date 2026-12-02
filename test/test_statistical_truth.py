@@ -31,6 +31,7 @@ sys.path.insert(0, _HERE)
 
 import dash_render
 from dash_render import GlyphMapper, OptionTranslator, SchemeParser
+from common_helpers import json_fixture  # noqa: E402,F401
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "stat_truth.json")
 _DATA_DIR = os.path.join(_HERE, "fixtures", "data")
@@ -41,10 +42,7 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-@pytest.fixture(scope="module")
-def truth():
-    with open(_FIXTURE) as fh:
-        return json.load(fh)
+truth = json_fixture(_FIXTURE)
 
 
 @pytest.fixture(scope="module")
@@ -61,9 +59,7 @@ def datasets(truth):
     return out
 
 
-@pytest.fixture
-def mapper():
-    return GlyphMapper(OptionTranslator(), SchemeParser("s2color"))
+from statistical_defaults_helpers import mapper  # noqa: E402,F401
 
 
 def test_every_probe_dataset_is_present(truth, datasets):

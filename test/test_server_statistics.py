@@ -47,6 +47,8 @@ _DF = pd.DataFrame({"mpg": _M, "weight": _W})
 
 
 from conftest import render_models  # noqa: E402
+import functools  # noqa: E402,F401
+from kernel_flags_helpers import _write_with  # noqa: E402,F401
 
 
 def _spec(ptype, options=None):
@@ -61,13 +63,7 @@ def _spec(ptype, options=None):
                               "scheme": "", "session_scheme": ""}}
 
 
-def _write(tmp_path, spec):
-    tag = next(_SEQ)
-    sp = tmp_path / f"s_{tag}.json"
-    dp = tmp_path / f"d_{tag}.json"
-    sp.write_text(json.dumps(spec))
-    dp.write_text(json.dumps(make_data_json(_DF)))
-    return tag, str(sp), str(dp)
+_write = functools.partial(_write_with, _DF, _SEQ)
 
 
 def _server_sources(tmp_path, spec):
@@ -98,11 +94,7 @@ def _standalone_sources(tmp_path, spec):
     return out
 
 
-def _pick(sources, *cols):
-    for d in sources:
-        if set(cols) <= set(d) and len(d[cols[0]]) > 0:
-            return {c: np.asarray(d[c], dtype=float) for c in cols}
-    return None
+from kernel_flags_helpers import _pick  # noqa: E402,F401
 
 
 class TestKernelDensity:

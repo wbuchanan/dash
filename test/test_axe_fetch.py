@@ -16,22 +16,17 @@ import threading
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import axe_fetch  # noqa: E402
+from common_helpers import _Context  # noqa: E402,F401
 
 _DATA = b"/* axe stand-in */"
 
 
-class _Resp:
+class _Resp(_Context):
     def __init__(self, data):
         self._data = data
 
     def read(self):
         return self._data
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, *exc):
-        return False
 
 
 def test_concurrent_fetches_each_write_their_own_part_file(monkeypatch,

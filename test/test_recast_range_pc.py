@@ -199,9 +199,7 @@ class TestPciRecast:
 # dash.ado
 # ===========================================================================
 
-def _read(name):
-    with open(os.path.join(_REPO, name), encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _repo_read as _read  # noqa: E402,F401
 
 
 class TestUnknownName:

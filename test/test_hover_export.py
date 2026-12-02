@@ -58,9 +58,7 @@ from conftest import render_models  # noqa: E402
 from conftest import drawn_renderers  # noqa: E402
 
 
-def _read(name):
-    with open(os.path.join(_ROOT, name), encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _repo_read as _read  # noqa: E402,F401
 
 
 def _program(text, name):

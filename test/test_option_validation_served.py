@@ -196,9 +196,7 @@ class TestABadValueNoLongerAbortsTheRender:
                         "integer; drawing unseeded."), line
 
 
-class TestMlabelWithSeveralNamesUsesTheFirst:
-    def _labelsets(self, fig):
-        return [x for x in _mls_center(fig) if isinstance(x, _MLS)]
+class TestMlabelWithSeveralNamesUsesTheFirst(helpers_of(_src.TestMlabelWithSeveralNamesUsesTheFirst)):
 
     def test_labels_come_from_the_first_and_the_rest_are_named(self):
         r, doc, std_w, srv_w = _both(

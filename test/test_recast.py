@@ -31,14 +31,13 @@ import join_order_helpers as jo  # noqa: E402
 import mode_parity_helpers as tp  # noqa: E402
 from server_layer_defects_helpers import plot_for  # noqa: E402
 from conftest import drawn_renderers  # noqa: E402
+from common_helpers import json_reader  # noqa: E402,F401
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "recast_truth.json")
 _HELP = os.path.join(os.path.dirname(_HERE), "dash.sthlp")
 
 
-def _truth():
-    with open(_FIXTURE, encoding="utf-8") as fh:
-        return json.load(fh)
+_truth = json_reader(_FIXTURE)
 
 
 def _glyphs(fig):

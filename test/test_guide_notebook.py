@@ -22,9 +22,7 @@ sys.path.insert(0, os.path.join(_ROOT, "scripts"))
 import guide_notebook as gn  # noqa: E402
 
 
-def _read(*parts):
-    with open(os.path.join(_ROOT, *parts), encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _repo_read as _read  # noqa: E402,F401
 
 
 def _git(*args):

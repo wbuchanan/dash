@@ -48,6 +48,7 @@ _FIXTURE = os.path.join(_HERE, "fixtures", "unlabelled_truth.json")
 
 
 from conftest import render_models  # noqa: E402
+from common_helpers import keyed  # noqa: E402,F401
 
 
 def _truth():
@@ -58,8 +59,7 @@ def _truth():
         return json.load(fh)
 
 
-def _probe(pid):
-    return _truth()["probes"][pid]
+_probe = keyed(_truth, "probes")
 
 
 def _rotated(pid):

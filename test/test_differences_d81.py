@@ -26,9 +26,7 @@ sys.path.insert(0, _HERE)
 sys.path.insert(0, os.path.join(_HERE, ".."))
 
 
-def _help():
-    with open(os.path.join(_HERE, "..", "dash.sthlp"), encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _help  # noqa: E402,F401
 
 
 from common_helpers import _flat  # noqa: E402,F401

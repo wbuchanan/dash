@@ -34,19 +34,10 @@ def range_df():
     })
 
 
-@pytest.fixture
-def range_cds(range_df):
-    return ColumnDataSource(range_df)
+from glyphs_helpers import range_cds  # noqa: E402,F401
 
 
-@pytest.fixture
-def fig():
-    return figure()
-
-
-@pytest.fixture
-def gm():
-    return GlyphMapper()
+from common_helpers import gm  # noqa: E402,F401
 
 
 # ================================================================

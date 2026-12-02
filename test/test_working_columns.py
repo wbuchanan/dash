@@ -36,9 +36,7 @@ from adversarial_matrix_helpers import _load_app, _write_inputs  # noqa: E402
 _SEQ = itertools.count()
 
 
-def _read(name):
-    with open(os.path.join(_ROOT, name), encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _repo_read as _read  # noqa: E402,F401
 
 
 def _code_lines(text, comment):

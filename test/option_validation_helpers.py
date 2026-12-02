@@ -28,9 +28,7 @@ _TOKEN = re.compile(
     r"((?:,[^\s\"'`@]*)?)((?:@[a-z0-9|]+)?)(?![\w])")
 
 
-def _ado():
-    with open(_ADO, encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _ado  # noqa: E402,F401
 
 
 def _parse_rules(text):

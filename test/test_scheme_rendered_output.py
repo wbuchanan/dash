@@ -78,6 +78,7 @@ import dash_render as dr  # noqa: E402
 from conftest import load_app  # noqa: E402
 import mode_parity_helpers as tp  # noqa: E402
 from server_layer_defects_helpers import plot_for  # noqa: E402
+from scheme_resolution_helpers import _OneFigureAndCss  # noqa: E402,F401
 
 SCHEMES = sorted(dr.SchemeParser._BUILTIN_NAMES)
 MODES = ("standalone", "served")
@@ -240,22 +241,13 @@ def _served_with_module(spec):
     return doc, mod
 
 
-class _Page:
+class _Page(_OneFigureAndCss):
     """What one mode drew: its figures, its KPI Divs and its scheme."""
 
     def __init__(self, figures, kpis, scheme):
         self.figures = figures
         self.kpis = kpis
         self.scheme = scheme
-
-    @property
-    def fig(self):
-        assert len(self.figures) == 1, f"{len(self.figures)} figures"
-        return self.figures[0]
-
-    @property
-    def css(self):
-        return self.scheme.css_block()
 
 
 _KPI_NAME = re.compile(r'id="kpi_val_([^"]*)"')
@@ -334,10 +326,7 @@ def _label(fig, text):
     return hits[0]
 
 
-def _legend(fig):
-    lgs = list(fig.legend)
-    assert len(lgs) == 1, f"{len(lgs)} legends"
-    return lgs[0]
+from scheme_rendered_output_helpers import _legend  # noqa: E402,F401
 
 
 def _legend_side(fig, lg):

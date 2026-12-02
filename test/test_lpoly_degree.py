@@ -34,6 +34,7 @@ sys.path.insert(0, _HERE)
 import dash_render as dr  # noqa: E402
 import mode_parity_helpers as tp  # noqa: E402
 from server_layer_defects_helpers import plot_for  # noqa: E402
+from common_helpers import json_fixture  # noqa: E402,F401
 
 _FIX = os.path.join(_HERE, "fixtures", "parsed_values_truth.json")
 _ADO = os.path.join(_HERE, "..", "dash.ado")
@@ -45,10 +46,7 @@ _KERNELS = ("epanechnikov", "epan2", "biweight", "cosine", "gaussian",
 _TOL = {4: 5e-4, 5: 5e-4, 6: 1e-2, 7: 1e-2}
 
 
-@pytest.fixture(scope="module")
-def truth():
-    with open(_FIX, encoding="utf-8") as fh:
-        return json.load(fh)
+truth = json_fixture(_FIX)
 
 
 def _auto():
@@ -65,11 +63,7 @@ def _plot_tokens():
     return m.group(1).replace("///", " ").split()
 
 
-def _validate_value_src():
-    with open(_ADO, encoding="utf-8") as fh:
-        src = fh.read()
-    # With its stages (_dash_vv_*; ARCH-2) put back in place.
-    return ado_reads.inlined(src, "_dash_validate_value")
+from common_helpers import _validate_value_src  # noqa: E402,F401
 
 
 class TestTheFixture:

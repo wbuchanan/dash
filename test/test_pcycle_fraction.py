@@ -25,15 +25,14 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 import dash_render as dr  # noqa: E402
 from colorvar_options_helpers import _figs, tmp  # noqa: E402,F401
 from server_layer_defects_helpers import plot_for  # noqa: E402
+from common_helpers import json_reader  # noqa: E402,F401
 
 _FIX = os.path.join(_HERE, "fixtures", "pcycle_fraction_truth.json")
 _ADO = os.path.join(_HERE, "..", "dash.ado")
 _MODES = ("saved", "served")
 
 
-def _truth():
-    with open(_FIX, encoding="utf-8") as fh:
-        return json.load(fh)
+_truth = json_reader(_FIX)
 
 
 def _probes():

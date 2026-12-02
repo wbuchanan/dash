@@ -126,11 +126,7 @@ _DM_LAST_MS = 999129600000.0
 from conftest import render_models  # noqa: E402
 
 
-def _graph(name, if_expr="", **go):
-    opts = {"name": name, "title": name}
-    opts.update(go)
-    return {"plots": [dict(_SCATTER)], "graph_options": opts,
-            "if_expr": if_expr, "in_expr": ""}
+from filter_exclude_helpers import _graph  # noqa: E402,F401
 
 
 def _spec(shape, fvar, ftype):

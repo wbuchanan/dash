@@ -27,11 +27,10 @@ _FIX = os.path.join(_HERE, "fixtures", "stat_refusal_truth.json")
 
 
 from common_helpers import _read  # noqa: E402,F401
+from common_helpers import json_reader  # noqa: E402,F401
 
 
-def _truth():
-    with open(_FIX, encoding="utf-8") as fh:
-        return json.load(fh)
+_truth = json_reader(_FIX)
 
 
 def _rows(probe):

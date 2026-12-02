@@ -41,27 +41,20 @@ def xdist_group_of(item):
 from common_helpers import _read  # noqa: E402,F401
 
 
-def _help():
-    return _read(_HELP)
+from common_helpers import _help  # noqa: E402,F401
 
 
 from common_helpers import _between  # noqa: E402,F401
 
 
-def _prose(text):
-    """SMCL reduced to its words: directives unwrapped, lines joined."""
-    t = re.sub(r"\{(?:cmd|it|opt|bf|ul|cmdab)[: ]([^{}]*)\}", r"\1", text)
-    t = re.sub(r"\{helpb? [^:}]*:([^}]*)\}", r"\1", t)
-    t = re.sub(r"\{helpb? ([^:}]*)\}", r"\1", t)
-    return re.sub(r"\s+", " ", t)
+from false_sentences_helpers import _prose  # noqa: E402,F401
 
 
 def _root(name):
     return _read(os.path.join(_ROOT, name))
 
 
-def _differences():
-    return _between(_help(), "{marker differences}", "{marker subcommands}")
+from common_helpers import _differences  # noqa: E402,F401
 
 
 def _pkg_text():

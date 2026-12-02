@@ -28,12 +28,13 @@ from filter_exclude_helpers import _node  # noqa: E402
 _FIXTURE = os.path.join(_HERE, "fixtures", "kpi_pctile_truth.json")
 _SEQ = count()
 from conftest import render_models  # noqa: E402
+from common_helpers import json_fixture  # noqa: E402,F401
+import functools  # noqa: E402,F401
+from common_helpers import _div_cards  # noqa: E402,F401
+from filter_exclude_helpers import _stand_in_with  # noqa: E402,F401
 
 
-@pytest.fixture(scope="module")
-def truth():
-    with open(_FIXTURE, encoding="utf-8") as fh:
-        return json.load(fh)
+truth = json_fixture(_FIXTURE)
 
 
 def _auto(truth):
@@ -113,20 +114,7 @@ def _encode(v, models):
     return _plain(v)
 
 
-def _stand_in(m, models):
-    if isinstance(m, ColumnDataSource):
-        return {"__type__": "ColumnDataSource",
-                "data": {str(c): _encode(list(v), models)
-                         for c, v in m.data.items()}}
-    if isinstance(m, BooleanFilter):
-        return {"__type__": "BooleanFilter",
-                "booleans": [bool(b) for b in (m.booleans or [])]}
-    if isinstance(m, Div):
-        return {"__type__": "Div", "text": m.text}
-    props = m.properties()
-    return {"__type__": type(m).__name__,
-            **{p: _encode(getattr(m, p), models)
-               for p in ("value", "start", "end", "step") if p in props}}
+_stand_in = functools.partial(_stand_in_with, _encode)
 
 
 def _run_js(args, code, cb_obj=None):
@@ -229,8 +217,7 @@ def _served_session(ns):
     return doc
 
 
-def _served_cards(doc):
-    return _cards(d.text for d in doc.select({"type": Div}))
+_served_cards = functools.partial(_div_cards, _cards)
 
 
 def _served_widget(doc, varname):

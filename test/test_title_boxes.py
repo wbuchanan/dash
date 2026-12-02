@@ -36,29 +36,12 @@ with open(_FIXTURE, encoding="utf-8") as _fh:
     TRUTH = json.load(_fh)
 
 
-def _figs(mode, go, plots=None, scheme="s2color"):
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
-        figs, _c = tp_h._figures_in(mode, tp_h._spec(
-            plots or [tp_h._sc()], {"scheme": scheme}, go))
-    return figs, [str(w.message) for w in caught] + list(_c or [])
+from textbox_placement_helpers import _fig, _figs  # noqa: E402,F401
 
 
-def _fig(mode, go, plots=None, scheme="s2color"):
-    figs, caught = _figs(mode, go, plots, scheme)
-    assert len(figs) == 1, len(figs)
-    return figs[0], caught
 
 
-def _box(fig, key):
-    """[(panel, index, model)] of the dash_textbox models of *key*."""
-    out = []
-    for side in ("center", "above", "below", "left", "right"):
-        for i, m in enumerate(getattr(fig, side)):
-            tags = list(getattr(m, "tags", None) or [])
-            if "dash_textbox" in tags and key in tags:
-                out.append((side, i, m))
-    return out
+from textbox_placement_helpers import _box  # noqa: E402,F401
 
 
 def _model(fig, key):

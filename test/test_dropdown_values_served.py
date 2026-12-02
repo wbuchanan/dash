@@ -91,25 +91,7 @@ class TestOneRule(helpers_of(_src.TestOneRule)):
             assert py_mask == want
 
 
-class TestBothModes:
-
-    def _spec_and_data(self, tmp_path):
-        df = pd.DataFrame({
-            "y": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0],
-            "s": ["01", "nan", "", "01", "01", "nan"],
-            "x": [5e-05, 1e21, 1.0, 5e-05, 2.0, 1e21],
-        })
-        spec = make_spec(
-            [{"type": "scatter", "yvar": "y", "xvar": "y", "options": {}}],
-            filters=[{"varname": "s", "type": "dropdown"},
-                    {"varname": "x", "type": "dropdown"}])
-        sp, dp = _write_inputs(tmp_path, spec, df)
-        data = json.load(open(dp))
-        data["StataJSON"]["variableIsString"]["s"] = True
-        data["StataJSON"]["variableTypeIsString"]["s"] = True
-        with open(dp, "w") as fh:
-            json.dump(data, fh)
-        return sp, dp
+class TestBothModes(helpers_of(_src.TestBothModes)):
 
     def test_both_modes_select_the_same_rows(self, tmp_path):
         sp, dp = self._spec_and_data(tmp_path)

@@ -29,6 +29,7 @@ import dash_render as dr  # noqa: E402
 from mode_parity_helpers import _served, _spec, _standalone  # noqa: E402
 from mode_parity_helpers import _EMPTIED_LAYERS  # noqa: E402
 from server_layer_defects_helpers import plot_for  # noqa: E402
+from common_helpers import json_reader  # noqa: E402,F401
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "emptied_layer_truth.json")
 _QUAL = {0: "price > 20000", 1: "price >= 11385", 2: "price >= 10000"}
@@ -36,9 +37,7 @@ _PROPS = ("line_color", "fill_color", "line_width", "line_dash",
           "line_alpha", "fill_alpha")
 
 
-def _truth():
-    with open(_FIXTURE, encoding="utf-8") as fh:
-        return json.load(fh)
+_truth = json_reader(_FIXTURE)
 
 
 def _style(r):

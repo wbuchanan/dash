@@ -34,18 +34,13 @@ from probe_groups import probe_params, representative  # noqa: E402
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "by_grid_truth.json")
 _MODES = ("saved", "served")
-_T = None
 from by_grid_helpers import (  # noqa: E402,F401
     _SEQ, _TMP, _build, _data, _grids, _many)
+from common_helpers import json_once  # noqa: E402,F401
 _UNIT = dr.OptionTranslator.PT_PER_RS * dr.OptionTranslator.PX_PER_PT
 
 
-def _truth():
-    global _T
-    if _T is None:
-        with open(_FIXTURE, encoding="utf-8") as fh:
-            _T = json.load(fh)
-    return _T
+_truth = json_once(_FIXTURE)
 
 
 def _cells(grid):

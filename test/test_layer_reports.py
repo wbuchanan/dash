@@ -423,10 +423,7 @@ def _layer(ptype, **opts):
             "options": {k: str(v) for k, v in opts.items()}}
 
 
-def _sub(tmp_path, name):
-    p = tmp_path / name
-    p.mkdir(exist_ok=True)
-    return p
+from help_claims_2_helpers import _sub  # noqa: E402,F401
 
 
 def _drawn_saved(r):

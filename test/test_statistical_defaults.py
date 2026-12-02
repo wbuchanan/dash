@@ -48,9 +48,7 @@ from dash_render import GlyphMapper, OptionTranslator, SchemeParser
 from conftest import make_dr
 
 
-@pytest.fixture
-def mapper():
-    return GlyphMapper(OptionTranslator(), SchemeParser("s2color"))
+from statistical_defaults_helpers import mapper  # noqa: E402,F401
 
 
 def _xy(n=200, seed=0, x_lo=0.0, x_hi=1000.0):

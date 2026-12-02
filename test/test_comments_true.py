@@ -18,9 +18,7 @@ import dash_render as dr  # noqa: E402
 _ROOT = os.path.join(os.path.dirname(__file__), "..")
 
 
-def _read(name):
-    with open(os.path.join(_ROOT, name), encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _repo_read as _read  # noqa: E402,F401
 
 
 class TestComments:

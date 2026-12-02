@@ -29,6 +29,7 @@ import by_axes_keys_helpers as tbk_h  # noqa: E402
 import mode_parity_helpers as tp  # noqa: E402
 from conftest import make_data_json  # noqa: E402
 from colorvar_key_helpers import _surface  # noqa: E402
+from common_helpers import json_reader  # noqa: E402,F401
 
 _MODES = ("saved", "served")
 _FIX = os.path.join(_HERE, "fixtures", "colorlist_truth.json")
@@ -44,9 +45,7 @@ def _auto():
     return make_data_json(tp._DF, tp._VALUE_LABELS, tp._LABEL_NAMES)
 
 
-def _truth():
-    with open(_FIX, encoding="utf-8") as fh:
-        return json.load(fh)["probes"]
+_truth = json_reader(_FIX, "probes")
 
 
 def _hex(rgb):

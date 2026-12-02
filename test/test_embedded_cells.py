@@ -23,10 +23,7 @@ import dash_render as dr  # noqa: E402
 import mode_parity_helpers as tp  # noqa: E402
 
 _ROOT = os.path.join(_HERE, "..")
-def _plot(ptype, **fields):
-    p = {"type": ptype, "options": {}}
-    p.update(fields)
-    return p
+from embedded_cells_helpers import _plot  # noqa: E402,F401
 
 
 #: The pins whose whole subject was the removed count (WP-33 33-15,

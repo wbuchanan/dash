@@ -87,6 +87,7 @@ from common_helpers import _mls_select  # noqa: E402,F401
 
 
 from common_helpers import _mls_all  # noqa: E402,F401
+from server_layer_defects_helpers import once_in_dir  # noqa: E402,F401
 
 
 def _write(tmp_path, spec, df=_DF):
@@ -146,11 +147,7 @@ def app_source(tmp_path, spec, df=_DF):
 # Profiles: everything a panel shows that has drifted before
 # ---------------------------------------------------------------------------
 
-def _label_of(item):
-    lab = item.label
-    if isinstance(lab, dict):
-        return lab.get("value", lab)
-    return getattr(lab, "value", str(lab))
+from mode_parity_helpers import _label_of  # noqa: E402,F401
 
 
 def panel_profile(fig):
@@ -229,10 +226,8 @@ def _standalone_once(spec):
     return standalone(_once_dir(), spec)
 
 
-@memo_build()
-def _served_once(spec):
-    """``served`` kept per spec, as ``_standalone_once``."""
-    return served(_once_dir(), spec)
+#: ``served`` kept per spec, as ``_standalone_once``.
+_served_once = once_in_dir(served)
 
 
 #: The sweep checks that read _standalone_once/_served_once share one

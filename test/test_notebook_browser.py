@@ -62,8 +62,7 @@ _UNDER_JS = r"""
 """
 
 
-def _collapse(s):
-    return " ".join(str(s).split())
+from notebook_browser_helpers import _collapse  # noqa: E402,F401
 
 
 @pytest.fixture(scope="module")

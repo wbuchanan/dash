@@ -50,6 +50,8 @@ from scheme_resolution_helpers import each  # noqa: E402
 
 from conftest import render_models  # noqa: E402
 from conftest import drawn_renderers  # noqa: E402
+from scheme_linewidth_helpers import wd  # noqa: E402,F401
+from scheme_linewidth_helpers import _ParsesAScheme  # noqa: E402,F401
 
 
 def _df(n=30):
@@ -1626,7 +1628,7 @@ class TestDirectivesOnlyAUserSchemeCarries:
 # A child's p# through every shipped scheme (S3 batch)
 # ======================================================================
 
-class TestAChildPHashReachesWhatStatasChainReaches:
+class TestAChildPHashReachesWhatStatasChainReaches(_ParsesAScheme):
     """`#include <scheme>' then `color p1 red' and `linepattern p1 dash',
     for each of the twenty shipped schemes, against what Stata draws.
 
@@ -1669,16 +1671,6 @@ class TestAChildPHashReachesWhatStatasChainReaches:
     _LINEPLOT_KEPT = {
         "stmono2": "#000000", "stsj": "#000000", "s2mono": "#000000",
         "sj": "#000000", "s2manual": "#000000", "s2gmanual": "#606060"}
-
-    @pytest.fixture
-    def wd(self, tmp_path, monkeypatch):
-        monkeypatch.chdir(tmp_path)
-        return tmp_path
-
-    @staticmethod
-    def _parse(wd, name, text):
-        (wd / (name + ".scheme")).write_text(text, encoding="utf-8")
-        return SchemeParser(name)
 
     def test_the_twenty_are_the_ones_measured(self):
         assert len(self._SCHEMES) == 26  # 20 -> 26: P1.25a ships the six StataCorp schemes
@@ -1750,11 +1742,6 @@ class TestAnIncludeIsSplicedWhereItStands:
     file from turning them into an exhaustion or a read outside the
     sandbox.  Stata's note, measured 24sep2026 (`#include w26nosuch'):
     "(note: scheme w26nosuch not found, using s2color)", rc 0."""
-
-    @pytest.fixture
-    def wd(self, tmp_path, monkeypatch):
-        monkeypatch.chdir(tmp_path)
-        return tmp_path
 
     @staticmethod
     def _parse(wd, name, text):
@@ -1878,7 +1865,7 @@ class TestAnIncludeIsSplicedWhereItStands:
 # A child's `symbol p' / `symbol p#' through every shipped scheme (S3 batch)
 # ======================================================================
 
-class TestAChildSymbolReachesWhatStatasChainReaches:
+class TestAChildSymbolReachesWhatStatasChainReaches(_ParsesAScheme):
     """`#include <scheme>' then `symbol p diamond', `symbol p1 diamond' or
     `symbol p2 diamond', for each of the twenty shipped schemes, against
     what Stata draws.
@@ -1909,16 +1896,6 @@ class TestAChildSymbolReachesWhatStatasChainReaches:
                        "sj", "s2manual", "s1manual", "s2gmanual"}
     _DIAMOND = dash_render.OptionTranslator.translate_msymbol("diamond")
     _CIRCLE = dash_render.OptionTranslator.translate_msymbol("circle")
-
-    @pytest.fixture
-    def wd(self, tmp_path, monkeypatch):
-        monkeypatch.chdir(tmp_path)
-        return tmp_path
-
-    @staticmethod
-    def _parse(wd, name, text):
-        (wd / (name + ".scheme")).write_text(text, encoding="utf-8")
-        return SchemeParser(name)
 
     def test_the_nine_are_a_subset_of_the_twenty(self):
         assert len(self._SCHEMES) == 26  # 20 -> 26: P1.25a ships the six StataCorp schemes
@@ -1985,7 +1962,7 @@ class TestAChildSymbolReachesWhatStatasChainReaches:
             assert sch.p_symbols == [self._CIRCLE] * 15, bad[:40]
 
 
-class TestAChildSymbolsizeReachesWhatStatasChainReaches:
+class TestAChildSymbolsizeReachesWhatStatasChainReaches(_ParsesAScheme):
     """`#include <scheme>' then `symbolsize p huge' or `symbolsize p1
     huge', for each of the twenty shipped schemes, against what Stata
     draws.  style/markerstyle-p#.style says `set size scheme p#', so the
@@ -2007,16 +1984,6 @@ class TestAChildSymbolsizeReachesWhatStatasChainReaches:
     both sizes 4.8611 (huge)."""
 
     _SCHEMES = sorted(SchemeParser._BUILTIN_NAMES)
-
-    @pytest.fixture
-    def wd(self, tmp_path, monkeypatch):
-        monkeypatch.chdir(tmp_path)
-        return tmp_path
-
-    @staticmethod
-    def _parse(wd, name, text):
-        (wd / (name + ".scheme")).write_text(text, encoding="utf-8")
-        return SchemeParser(name)
 
     @each("scheme", _SCHEMES)
     def test_a_bare_symbolsize_p(self, wd, scheme):

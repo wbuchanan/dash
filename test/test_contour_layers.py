@@ -405,19 +405,7 @@ class TestBrushedCopies:
         assert cr.line_renderer.glyph.line_color == "black"
 
 
-def _even_odd(px, py, X, Y):
-    """The points (X, Y) inside the ring (px, py), by the even-odd rule."""
-    px, py = np.asarray(px, float), np.asarray(py, float)
-    inside = np.zeros(X.shape, bool)
-    j = len(px) - 1
-    for i in range(len(px)):
-        xi, yi, xj, yj = px[i], py[i], px[j], py[j]
-        cross = (yi > Y) != (yj > Y)
-        with np.errstate(divide="ignore", invalid="ignore"):
-            xc = (xj - xi) * (Y - yi) / (yj - yi) + xi
-        inside ^= cross & (X < xc)
-        j = i
-    return inside
+from contour_js_helpers import _even_odd  # noqa: E402,F401
 
 
 def _twoway_raster(rows, X, Y):

@@ -58,14 +58,7 @@ _FOLDS = {"bcolor": ("acolor", "color", "lcolor"),
 _WHOLE = ("lalign", "mlalign", "p")
 
 
-def _saved(plots, go=None):
-    """The saved page's warnings for *plots* under graph options *go*."""
-    _, sp, dp = tov._write(tp._spec(plots, None, go))
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
-        r = dr.DashRenderer(sp, dp)
-        render_models(r)
-    return sorted(str(w.message) for w in caught)
+from note_class_helpers import _saved  # noqa: E402,F401
 
 
 def _pick(raw, i):

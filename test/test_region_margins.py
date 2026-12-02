@@ -28,6 +28,7 @@ sys.path.insert(0, _HERE)
 import dash_render as dr  # noqa: E402
 import by_scales_helpers as tb  # noqa: E402
 import default_axes_helpers as tda  # noqa: E402
+from common_helpers import json_reader  # noqa: E402,F401
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "margin_truth.json")
 _MODES = ("saved", "served")
@@ -141,9 +142,7 @@ for _n in getattr(dr.SchemeParser, "_MARGINSTYLES", {}):
 _RESIDUAL = {"NM_allsides_ms"}
 
 
-def _truth():
-    with open(_FIXTURE, encoding="utf-8") as fh:
-        return json.load(fh)
+_truth = json_reader(_FIXTURE)
 
 
 def _spec(pid, filt=""):

@@ -40,7 +40,7 @@ import pytest
 pytestmark = pytest.mark.batch
 
 from by_remainder_helpers import (  # noqa: E402,F401
-    _FIX, _FIXTURE, _HERE, _box, _data, _fix, _probe)
+    _FIXTURE, _HERE, _box, _data, _fix, _probe)
 sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 

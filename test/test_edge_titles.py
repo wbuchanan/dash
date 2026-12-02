@@ -65,18 +65,9 @@ def _lab(k):
     return k[:2].upper()
 
 
-def _figs(mode, go, plots=None, scheme="s2color"):
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
-        figs, _c = tp_h._figures_in(mode, tp_h._spec(
-            plots or [tp_h._sc()], {"scheme": scheme}, go))
-    return figs, [str(w.message) for w in caught] + list(_c or [])
+from textbox_placement_helpers import _fig, _figs  # noqa: E402,F401
 
 
-def _fig(mode, go, plots=None, scheme="s2color"):
-    figs, caught = _figs(mode, go, plots, scheme)
-    assert len(figs) == 1, len(figs)
-    return figs[0], caught
 
 
 def _edges(fig, key=None):

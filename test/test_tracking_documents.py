@@ -150,9 +150,7 @@ _SKIP_DIRS = {".git", ".claude", "__pycache__", ".pytest_cache",
               "node_modules"}
 
 
-def _read(name):
-    with open(os.path.join(_ROOT, name), encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _repo_read as _read  # noqa: E402,F401
 
 
 # ===========================================================================

@@ -60,8 +60,7 @@ from conftest import render_models  # noqa: E402
 from conftest import drawn_renderers  # noqa: E402
 
 
-def _hex(c):
-    return c.lower() if isinstance(c, str) else c
+from style_names_helpers import _hex  # noqa: E402,F401
 
 
 def _draw(plots, scheme="stcolor", mode="standalone"):

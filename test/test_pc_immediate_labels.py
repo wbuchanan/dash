@@ -51,6 +51,7 @@ from common_helpers import _mls_select  # noqa: E402,F401
 
 
 from common_helpers import _mls_all  # noqa: E402,F401
+from common_helpers import json_reader  # noqa: E402,F401
 
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "immediate_label_truth.json")
@@ -61,9 +62,7 @@ _PC_VALUES = [[20.0, 2000.0, 30.0, 4000.0, "A", None],
               [25.0, 3000.0, 35.0, 4000.0, "B", 9]]
 
 
-def _truth():
-    with open(_FIXTURE, encoding="utf-8") as fh:
-        return json.load(fh)
+_truth = json_reader(_FIXTURE)
 
 
 def _field(v):

@@ -15,6 +15,7 @@ from PIL import Image
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, _ROOT)
 from scripts.corpus import pairs  # noqa: E402
+from common_helpers import _Calls, _Context, _ViewportCalls  # noqa: E402,F401
 
 _ROW = {"id": "a-1", "title": "T", "setup": ["sysuse auto, clear"],
         "twoway": 'scatter mpg weight, mcolor("255 0 255")', "kind": "image",
@@ -104,18 +105,12 @@ class TestTheStataHalf:
         assert pairs.twoway_png(str(tmp_path), "b") is None
 
 
-class _Probe:
+class _Probe(_ViewportCalls, _Calls, _Context):
     def __init__(self, path=None, timeout=None):
-        self.calls = []
-
-    def __enter__(self):
-        return self
+        _Calls.__init__(self)
 
     def __exit__(self, *a):
         self.calls.append("exit")
-
-    def viewport(self, w, h):
-        self.calls.append(("viewport", w, h))
 
     def navigate(self, path):
         self.calls.append(("navigate", path))

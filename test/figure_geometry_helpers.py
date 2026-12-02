@@ -9,9 +9,8 @@ import sys
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, _HERE)
 sys.path.insert(0, os.path.join(_HERE, ".."))
+from common_helpers import json_reader  # noqa: E402,F401
 _FIX = os.path.join(_HERE, "fixtures", "figure_geometry_truth.json")
 
 
-def _truth():
-    with open(_FIX, encoding="utf-8") as fh:
-        return json.load(fh)["probes"]
+_truth = json_reader(_FIX, "probes")

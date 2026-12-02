@@ -40,8 +40,7 @@ def _spec(plots, go):
             "kpis": [], "build_options": b}
 
 
-def _sc(**o):
-    return {"type": "scatter", "yvar": "mpg", "xvar": "weight", "options": o}
+from size_units_helpers import _sc  # noqa: E402,F401
 
 
 def _figure(mode, wd, go=None, plots=None):

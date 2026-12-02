@@ -10,16 +10,11 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 import by_grid_helpers as tg  # noqa: E402
+from common_helpers import json_once  # noqa: E402,F401
 _FIXTURE = os.path.join(_HERE, "fixtures", "by_remainder_truth.json")
-_FIX = None
 
 
-def _fix():
-    global _FIX
-    if _FIX is None:
-        with open(_FIXTURE, encoding="utf-8") as fh:
-            _FIX = json.load(fh)
-    return _FIX
+_fix = json_once(_FIXTURE)
 
 
 def _probe(pid):

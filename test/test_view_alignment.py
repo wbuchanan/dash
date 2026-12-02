@@ -113,11 +113,7 @@ _ALIGNED_ALREADY = [
 from conftest import render_models  # noqa: E402
 
 
-def _source(frame):
-    """A ColumnDataSource carrying the row-identity column the views use."""
-    data = {c: list(frame[c]) for c in frame.columns}
-    data[dr._ROW_ID_COLUMN] = list(range(len(frame)))
-    return ColumnDataSource(data)
+from computed_layer_rows_helpers import _source  # noqa: E402,F401
 
 
 def _mask_view(frame, condition):

@@ -53,6 +53,7 @@ from common_helpers import _mls_select  # noqa: E402,F401
 
 
 from common_helpers import _mls_all  # noqa: E402,F401
+from common_helpers import _flat  # noqa: E402,F401
 
 
 _FIX = os.path.join(os.path.dirname(__file__), "fixtures")
@@ -96,8 +97,7 @@ def _drawn(mode, plots, scheme="s2color"):
     return rs, d.warnings
 
 
-def _sc(**o):
-    return plot_for("scatter", o)
+from mode_parity_helpers import _sc  # noqa: E402,F401
 
 
 def _vertices(d):
@@ -844,9 +844,7 @@ class TestTheHelp:
     _HELP = open(os.path.join(os.path.dirname(__file__), "..", "dash.sthlp"),
                  encoding="utf-8").read()
 
-    @staticmethod
-    def _flat(text):
-        return " ".join(text.split())
+    _flat = staticmethod(_flat)
 
     def test_dot_floor_includes_the_outline(self):
         assert ("a dot is drawn at least one pixel across, its outline "

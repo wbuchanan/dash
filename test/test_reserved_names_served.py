@@ -60,25 +60,10 @@ class TestAKpiNamedLikeAGraphsPanel(helpers_of(_src.TestAKpiNamedLikeAGraphsPane
         _one_refusal(built, "KPI", "g2__by__0")
 
 
-class TestTheBootstrapPagesOwnKeys:
+class TestTheBootstrapPagesOwnKeys(helpers_of(_src.TestTheBootstrapPagesOwnKeys)):
     """The saved layout(bs) page keys its tab strip __tabs__ and its
     filters __fw_0__, ...  A graph of either name replaced the part, or the
     part the graph; refused, each part is on the page once."""
-
-    @staticmethod
-    def _roots(r, page):
-        """What the page embeds, in page order."""
-        ids = {f.id: "figure:" + k for k, f in r.figures.items()}
-        # Flipped (BUGS.md "A graph's canvas ended before its own x axis, x
-        # title and colour key labels"): an embedded root is the figure's graph region
-        # box, which holds the figure.
-        ids.update({f._dash_region_cell.id: "figure:" + k
-                    for k, f in r.figures.items()
-                    if getattr(f, "_dash_region_cell", None) is not None})
-        ids.update({w.id: "filter" for w in r.filter_widgets})
-        body = page[page.index('<div class="db-container">'):]
-        return [ids.get(x, "other") for x in
-                re.findall(r'data-root-id="([^"]+)"', body)]
 
     def test_a_graph_named_like_the_tab_strip(self, tmp_path):
         spec = _spec([_graph("g1"), _graph("__tabs__")], layout="bs",

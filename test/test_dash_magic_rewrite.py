@@ -35,6 +35,7 @@ sys.path.insert(0, ROOT)
 
 import dash_magic as dm  # noqa: E402
 from dash_magic import Event, Statement  # noqa: E402
+from common_helpers import json_reader  # noqa: E402,F401
 
 _TSV = os.path.join(_HERE, "fixtures", "dash_magic_rewrite.tsv")
 _TRUTH = os.path.join(_HERE, "fixtures", "wp51_command_words_truth.json")
@@ -96,9 +97,7 @@ _ROWS = _rows()
 _FAMILIES = sorted({r["family"] for r in _ROWS})
 
 
-def _truth():
-    with open(_TRUTH, encoding="utf-8") as fh:
-        return json.load(fh)
+_truth = json_reader(_TRUTH)
 
 
 _LINE_END = re.compile(r"\r\n|\r|\n")

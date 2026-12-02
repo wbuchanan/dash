@@ -541,7 +541,6 @@ def _both_figures(dr_module, tmp_path, df, plot, **graph_options):
     return r.figures["g1"], served[0]
 
 
-
 def _saved_figure(dr_module, tmp_path, df, plot, **graph_options):
     """The saved half of ``_both_figures``: the saved page's DashRenderer
     figure for one graph of one layer."""
@@ -1482,8 +1481,8 @@ def _load_app_module(dr_module, auto_df, spec_dict):
                 pass
 
 
-class TestRateLimiterEnforcement:
-    """BUG-RL regression: _LIMITER must be called on every server request path."""
+class _HasAMinimalSpec:
+    """The smallest spec the rate limiter tests serve."""
 
     def _minimal_spec(self):
         return _make_spec_json(graphs=[{
@@ -1493,13 +1492,17 @@ class TestRateLimiterEnforcement:
         }])
 
 
+class TestRateLimiterEnforcement(_HasAMinimalSpec):
+    """BUG-RL regression: _LIMITER must be called on every server request path."""
+
+
 # ================================================================
 # BUG-30: Generated server rate limiter keeps unbounded per-IP state
 # Empty per-IP entries must be deleted after pruning and a global
 # _MAX_IPS cap must prevent unbounded growth under IP churn.
 # ================================================================
 
-class TestRateLimiterBoundedMemory:
+class TestRateLimiterBoundedMemory(_HasAMinimalSpec):
     """BUG-30: _RateLimiter._store must not grow without bound.
 
     Pre-fix: keys were NEVER deleted from `_store`; after timestamps expired,
@@ -1517,13 +1520,6 @@ class TestRateLimiterBoundedMemory:
     no live key is evicted. The bound itself, ``len(_store) <= _MAX_IPS``,
     is unchanged. test_server_rate_limit.py covers the new contract.
     """
-
-    def _minimal_spec(self):
-        return _make_spec_json(graphs=[{
-            "plots": [{"type": "scatter", "yvar": "mpg", "xvar": "weight",
-                       "options": {}}],
-            "graph_options": {"name": "g1"},
-        }])
 
 
 # ================================================================
