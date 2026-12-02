@@ -404,10 +404,10 @@ Head `5e4be647` and this report's commit.  The served suite was not run at the c
 | Page functions' record (278 of 370 with vectors, 1,825 vectors) | identical |
 | Stata surface (1,264 units, console Stata) | baseline re-taken (BASELINE-CHANGES.md section 13): against the tree before ARCH-4, every return code, output line, r() and global the same; drawn numbers within 1.09e-10 |
 | Pictures (338 corpus pages, headless Chrome) | baseline re-taken (the same section): the exported SVG the same for 335; the filled contour, the contourline and the unseeded `jitter()` example differ |
-| The whole-suite run (`test-all`) | Python 24,294 passed; notebook 148 passed; certification PASS; 310 s |
-| Batch tier | 8,234 passed |
-| Release tier, the real-browser tests among them | 472 passed, 2 skipped (no built example pages; no scikit-image), as on 28nov2026 |
-| Release certification tier | 19 of 21 scripts passed; the two that failed named Python functions task 5a had made the page's (BUGS.md, fixed `590be1d4`) and pass now, run alone in that tier |
+| The whole-suite run (`test-all`) | Python 24,302 passed; notebook 148 passed; certification PASS; 282 s (at `2305ebf1`, 02dec2026; 310 s at the first close) |
+| Batch tier | 8,234 passed (again at `2305ebf1`) |
+| Release tier, the real-browser tests among them | 472 passed, 2 skipped (no built example pages; no scikit-image), as on 28nov2026 (again at `2305ebf1`) |
+| Release certification tier | 21 of 21 scripts passed at `2305ebf1` (19 of 21 at the first close: two named Python functions task 5a had made the page's; BUGS.md, fixed `590be1d4`) |
 
 After the close, on the maintainer's choice of 02dec2026: one filter callback a page (below, Guard metrics; BASELINE-CHANGES.md section 14).  Three record entries and four Stata units changed, each page only in holding an identical callback fewer times; the record, the Stata surface and the pictures check identical against the re-taken baselines.
 
@@ -436,7 +436,7 @@ The generated app's first draw is slower because each app starts an engine of it
 
 ### Whole-suite time
 
-The whole-suite run takes 310 s (Python 194 s, certification 116 s, the notebook tier beside it), against the five-minute bound and 318 s before option B (30nov2026).  The two parts run one after the other; neither can be shortened without retiring tests (the retirement list) or running the certification beside the Python tier, which the bound of 12 processes allows only with fewer Python workers.
+The whole-suite run takes 282 s at `2305ebf1` (Python 174 s, certification 108 s, the notebook tier beside it), inside the five-minute bound; it took 310 s at the first close and 318 s before option B (30nov2026).  The margin is small: the two parts run one after the other, and a loaded machine takes it past the bound.
 
 ## Retirement list (proposed to the maintainer at ARCH-4's close)
 
@@ -481,4 +481,4 @@ Nothing below is removed before the maintainer approves the list (PLAN.md sectio
 
 ## Not run
 
-The served suite at the close (the maintainer's order of 01dec2026).  The release certification tier as a whole after `590be1d4` (its two failing scripts were run again alone, and pass).
+The served suite at the close (the maintainer's order of 01dec2026).
