@@ -317,6 +317,8 @@ FUNCTIONS = {
  'GlyphMapper._range_point_mapper.<locals>.mapper': 'test/test_fit_family.py::TestTheRangePointRows::test_the_range_then_the_marker',
  'GlyphMapper._variant_mapper': 'test/test_fit_family.py::TestTheVariantRows::test_the_factory_fixes_the_argument',
  'GlyphMapper._variant_mapper.<locals>.mapper': 'test/test_fit_family.py::TestTheVariantRows::test_each_variant_is_its_base_with_the_argument',
+ 'GlyphMapper._range_rows': 'test/test_fit_family.py::TestTheSharedReaders::test_a_range_layer_s_rows',
+ 'GlyphMapper._kernel_option': 'test/test_fit_family.py::TestTheSharedReaders::test_the_kernel_option',
  'GlyphMapper._map_fit': 'test/test_fit_family.py::TestTheFitMappers::test_the_skeleton_draws_the_line_in_the_row_s_columns',
  'GlyphMapper._fit_mapper': 'test/test_fit_family.py::TestTheFitMappers::test_the_factory_binds_the_type_and_its_function',
  'GlyphMapper._fit_mapper.<locals>.mapper': 'test/test_fit_family.py::TestTheFitMappers::test_a_row_makes_a_mapper_named_for_its_type',

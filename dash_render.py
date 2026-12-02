@@ -25486,14 +25486,7 @@ class GlyphMapper:
         degree = int(_stat_option_float(options, "degree", 0.0, "lpoly",
                                         lo=0.0) or 0.0)
 
-        kernel = str(options.get("kernel", "") or "epanechnikov").strip().lower()
-        if kernel not in _KERNELS:
-            warnings.warn(
-                f"dash: lpoly kernel({options.get('kernel')}) is not one of "
-                f"{sorted(_KERNELS)}; using epanechnikov.",
-                UserWarning, stacklevel=2,
-            )
-            kernel = "epanechnikov"
+        kernel = self._kernel_option(options, "lpoly")
 
         # n(): the grid size, by twoway's rule (_lpoly_grid_plan).  dash drew
         # 200 points and read n() for nothing.
@@ -25622,14 +25615,7 @@ class GlyphMapper:
         # Every nonnegative integer (WP-31 D35), as map_lpoly reads it.
         degree = int(_stat_option_float(options, "degree", 0.0, "lpoly",
                                         lo=0.0) or 0.0)
-        kernel = str(options.get("kernel", "") or "epanechnikov").strip().lower()
-        if kernel not in _KERNELS:
-            warnings.warn(
-                f"dash: lpolyci kernel({options.get('kernel')}) is not one of "
-                f"{sorted(_KERNELS)}; using epanechnikov.",
-                UserWarning, stacklevel=2,
-            )
-            kernel = "epanechnikov"
+        kernel = self._kernel_option(options, "lpolyci")
         level = _resolve_level(options, self.default_level, "lpolyci")
 
         n_grid, _n_all, _n_user = self._lpoly_grid_plan(options, "lpolyci",
@@ -26770,14 +26756,7 @@ class GlyphMapper:
         # its grid at y = 0, bwidth(1) the kernel's peak at 22 (measured
         # 19oct2026), rc 0 and no message.
 
-        kernel = str(options.get("kernel", "") or "epanechnikov").strip().lower()
-        if kernel not in _KERNELS:
-            warnings.warn(
-                f"dash: kdensity kernel({options.get('kernel')}) is not one of "
-                f"{sorted(_KERNELS)}; using epanechnikov.",
-                UserWarning, stacklevel=2,
-            )
-            kernel = "epanechnikov"
+        kernel = self._kernel_option(options, "kdensity")
 
         default_bw = _stata_kde_bandwidth(arr, w, wtype)
         bw = _stat_option_float(options, "bwidth", default_bw, "kdensity",
@@ -27562,6 +27541,34 @@ class GlyphMapper:
         self._colorvar_layer(fig, [(r, source)], options)
         return [r]
 
+    def _range_rows(self, source, view, xvar, y1var, y2var):
+        """``(x, y1, y2, sel)``: a range layer's three columns as float
+        arrays over the rows its *view* selects, and the selection (None
+        without a view).  The rows are taken here and the layer's copy
+        drawn with no view, so the saved page's filter callback keeps a
+        move's rows (rcap, rcapsym)."""
+        cols = [np.array(_dash_float_values(source.data[v]))
+                for v in (xvar, y1var, y2var)]
+        sel = self._view_mask(view, len(cols[0]))
+        if sel is not None:
+            cols = [c[sel] for c in cols]
+        return cols[0], cols[1], cols[2], sel
+
+    @staticmethod
+    def _kernel_option(options, ptype):
+        """``kernel()`` of a *ptype* layer, in lower case: epanechnikov
+        when absent, and, with a note, when it names no kernel of
+        ``_KERNELS`` (lpoly, lpolyci, kdensity)."""
+        kernel = str(options.get("kernel", "") or "epanechnikov").strip().lower()
+        if kernel not in _KERNELS:
+            warnings.warn(
+                f"dash: {ptype} kernel({options.get('kernel')}) is not one of "
+                f"{sorted(_KERNELS)}; using epanechnikov.",
+                UserWarning, stacklevel=3,
+            )
+            kernel = "epanechnikov"
+        return kernel
+
     def map_rspike(
         self,
         fig: Any,
@@ -27631,16 +27638,10 @@ class GlyphMapper:
         Returns:
             List with [spine_renderer, bottom_cap_renderer, top_cap_renderer].
         """
-        x_arr = np.array(_dash_float_values(source.data[xvar]))
-        y1_arr = np.array(_dash_float_values(source.data[y1var]))
-        y2_arr = np.array(_dash_float_values(source.data[y2var]))
-
         # The layer's own rows are taken first and the copy drawn with no
         # view, so the saved page's filter callback keeps a move's rows.
-        _cap_sel = self._view_mask(view, len(x_arr))
-        if _cap_sel is not None:
-            x_arr, y1_arr, y2_arr = (x_arr[_cap_sel], y1_arr[_cap_sel],
-                                     y2_arr[_cap_sel])
+        x_arr, y1_arr, y2_arr, _cap_sel = self._range_rows(
+            source, view, xvar, y1var, y2var)
         view = None
         # The caller's other columns ride along -- any variable hover()
         # names, and the row identity -- for the rows drawn.
@@ -27761,9 +27762,6 @@ class GlyphMapper:
         _rl2_kwargs: dict = dict(x=xvar, y=y2var, source=_bound_src[y2var],
                                   line_color=self.scheme.default_color(color_idx, "line"),
                                   line_width=self.scheme.plot_line_width(color_idx, "other"))
-        if view is not None:
-            _rl1_kwargs["view"] = view
-            _rl2_kwargs["view"] = view
         _rl1_kwargs.update(self._scheme_alpha_kw(color_idx, "line"))
         _rl2_kwargs.update(self._scheme_alpha_kw(color_idx, "line"))
         # colorvar() (D39 D-15f): each bound one line a colour level, as
@@ -28357,19 +28355,13 @@ class GlyphMapper:
         Returns:
             List of three renderers: [spine, bot_scatter, top_scatter].
         """
-        x_arr  = np.array(_dash_float_values(source.data[xvar]))
-        y1_arr = np.array(_dash_float_values(source.data[y1var]))
-        y2_arr = np.array(_dash_float_values(source.data[y2var]))
-
         # The layer's own rows are taken first and the copy drawn with no
         # view, so the saved page's filter callback keeps a move's rows.
-        _cap_sel = self._view_mask(view, len(x_arr))
+        x_arr, y1_arr, y2_arr, _cap_sel = self._range_rows(
+            source, view, xvar, y1var, y2var)
         _label_source = source
-        if _cap_sel is not None:
-            x_arr, y1_arr, y2_arr = (x_arr[_cap_sel], y1_arr[_cap_sel],
-                                     y2_arr[_cap_sel])
-            if _dash_mlabel_names(options)[0]:
-                _label_source = self._subset_source(source, _cap_sel)
+        if _cap_sel is not None and _dash_mlabel_names(options)[0]:
+            _label_source = self._subset_source(source, _cap_sel)
         view = None
 
         # The layer's rows, and with them the caller's other columns -- the
@@ -28424,26 +28416,14 @@ class GlyphMapper:
                                     legend_label=y1var,
                                     **self._scheme_alpha_kw(color_idx, "rcap"))
         _rcs_mlw = self.scheme.plot_line_width(color_idx, "mark")
-        _rcs_bdot_kw: dict  = dict(x=_rcs_xy[0][0], y=_rcs_xy[0][1],
-                                    source=cap_source,
-                                    marker=_rcs_marker,
-                                    fill_color=mark_color, line_color=mark_line,
-                                    size=self.scheme.default_marker_size(color_idx),
-                                    line_width=_rcs_mlw,
-                                    **self._marker_alpha_kw(color_idx))
-        _rcs_tdot_kw: dict  = dict(x=_rcs_xy[1][0], y=_rcs_xy[1][1],
-                                    source=cap_source,
-                                    marker=_rcs_marker,
-                                    fill_color=mark_color, line_color=mark_line,
-                                    size=self.scheme.default_marker_size(color_idx),
-                                    line_width=_rcs_mlw,
-                                    **self._marker_alpha_kw(color_idx))
-        if view is not None:
-            for _kw in (_rcs_spine_kw, _rcs_bdot_kw, _rcs_tdot_kw):
-                _kw["view"] = view
+        _rcs_dot_kw: dict = dict(source=cap_source, marker=_rcs_marker,
+                                 fill_color=mark_color, line_color=mark_line,
+                                 size=self.scheme.default_marker_size(color_idx),
+                                 line_width=_rcs_mlw,
+                                 **self._marker_alpha_kw(color_idx))
         spine   = fig.segment(**_rcs_spine_kw)
-        bot_dot = fig.scatter(**_rcs_bdot_kw)
-        top_dot = fig.scatter(**_rcs_tdot_kw)
+        bot_dot = fig.scatter(x=_rcs_xy[0][0], y=_rcs_xy[0][1], **_rcs_dot_kw)
+        top_dot = fig.scatter(x=_rcs_xy[1][0], y=_rcs_xy[1][1], **_rcs_dot_kw)
         self._style_restyle(spine, options, ("aline",))
         if "spine" in _rcs_explicit:
             spine.glyph.line_color = color
@@ -28468,10 +28448,12 @@ class GlyphMapper:
         # dash labelled the top end only.  One LabelSet per end, both over
         # the caller's source, as the top one always was -- restricted to
         # the layer's own rows, which it labelled every row of.
-        self._apply_mlabel_opts(fig, _label_source, options, xvar, y1var,
-                                radius_px=self._mlabel_radius_px(options, self.scheme.default_marker_size(color_idx)), color_idx=color_idx, layer_vars=((y1var, y2var), xvar))
-        self._apply_mlabel_opts(fig, _label_source, options, xvar, y2var,
-                                radius_px=self._mlabel_radius_px(options, self.scheme.default_marker_size(color_idx)), color_idx=color_idx, layer_vars=((y1var, y2var), xvar))
+        for _end in (y1var, y2var):
+            self._apply_mlabel_opts(
+                fig, _label_source, options, xvar, _end,
+                radius_px=self._mlabel_radius_px(
+                    options, self.scheme.default_marker_size(color_idx)),
+                color_idx=color_idx, layer_vars=((y1var, y2var), xvar))
         return [spine, bot_dot, top_dot]
 
     def _map_range_point(self, base, fig, source, y1var, y2var, xvar,
@@ -29663,8 +29645,8 @@ class GlyphMapper:
                              x1var: str, y2var: str, x2var: str,
                              options: "dict[str, str]",
                              view=None,
-                             head_px: "float | None" = None
-                             ) -> "pd.DataFrame":
+                             head_px: "float | None" = None,
+                             need=None) -> "pd.DataFrame":
         """The rows a paired-coordinate arrow layer draws, as a frame.
 
         Its four coordinates and, when ``mlabel()`` names a column the data
@@ -29682,6 +29664,10 @@ class GlyphMapper:
         marker (measured 13oct2026: 4 shafts, 8 head strokes and no
         ``<circle>`` where 5, 10 and none are drawn with every point,
         test/fixtures/arrowhead_truth.json ``onepoint``).
+
+        *need* names the columns a row must hold to be kept (every
+        coordinate by default): pccapsym keeps a row whose first point is
+        present (WP-47 basic:PT-15).
         """
         clean = pd.DataFrame({
             y1var: source.data[y1var],
@@ -29702,7 +29688,7 @@ class GlyphMapper:
         _pc_sel = self._view_mask(view, len(clean))
         if _pc_sel is not None:
             clean = clean[_pc_sel]
-        clean = clean.dropna(subset=coords)
+        clean = clean.dropna(subset=list(need) if need else coords)
         if head_px is not None:
             clean[self._HEAD_PX] = pd.Series(float(head_px),
                                              index=clean.index, dtype=float)
@@ -30560,30 +30546,11 @@ class GlyphMapper:
         Returns:
             ``[spike Segment renderer, marker Scatter renderer]``.
         """
-        coords = list(dict.fromkeys([y1var, x1var, y2var, x2var]))
-        clean = pd.DataFrame({c: source.data[c] for c in coords})
-        # The label column rides along -- the ONE extra column, so the source
-        # is the same whichever mode built the one handed in -- and a missing
-        # label never decides which rows are drawn.
-        _lab, _ = _dash_mlabel_names(options)
-        if _lab and _lab in source.data and _lab not in clean.columns:
-            # A date column as its array: pandas 2.3 reads a LIST of
-            # millisecond datetimes back as objects once one is past 2262,
-            # and the array below then carried a missing one to JSON as a
-            # bare NaN (measured 24sep2026).
-            _lv = source.data[_lab]
-            clean[_lab] = (_lv if getattr(_lv, "dtype", None) is not None
-                           and _lv.dtype.kind == "M" else list(_lv))
-        # The row identity rides along, for the saved page's filter callback.
-        if _ROW_ID_COLUMN in source.data and _ROW_ID_COLUMN not in clean:
-            clean[_ROW_ID_COLUMN] = list(source.data[_ROW_ID_COLUMN])
-        # Masked by the layer's own view BEFORE the rows are dropped: the
-        # view's filter is sized to the caller's source, and Bokeh applies
-        # it by position (see map_pcspike).
-        _pc_sel = self._view_mask(view, len(clean))
-        if _pc_sel is not None:
-            clean = clean[_pc_sel]
-        clean = clean.dropna(subset=[y1var, x1var])  # WP-47 basic:PT-15: twoway marks and labels a first point whose second is missing (H02)
+        # The rows of the layer's view whose first point is present: twoway
+        # marks and labels a first point whose second is missing (WP-47
+        # basic:PT-15, H02).  With the label's values and the row identity.
+        clean = self._pc_clean_with_label(source, y1var, x1var, y2var, x2var,
+                                          options, view, need=(y1var, x1var))
 
         # Arrays, not lists: tolist() turns a %td label column into
         # Timestamps and NaT, and Bokeh writes NaT as a bare NaN, which no
@@ -30904,9 +30871,6 @@ class GlyphMapper:
         Returns:
             List with the single scatter GlyphRenderer.
         """
-        x_arr = np.array(_dash_float_values(source.data[xvar]))
-        y1_arr = np.array(_dash_float_values(source.data[y1var]))
-        y2_arr = np.array(_dash_float_values(source.data[y2var]))
         # The marker-label values, when mlabel() names a column the data
         # has; stacked below exactly as the points are.
         _lab = _dash_mlabel_names(options)[0]
@@ -30924,16 +30888,13 @@ class GlyphMapper:
         # it drops a row when ANY named column is NaN, which would discard
         # the y2 point of an observation whose y1 alone is missing.  The
         # per-entry test below keeps that point, as it always has.
-        _rs_sel = self._view_mask(view, len(x_arr))
         # Each point's row in *source*, stacked as the points are, so the
         # caller's other columns (hover()'s variables) ride along with it.
-        _rs_rows = np.arange(len(x_arr))
+        _rs_rows = np.arange(len(source.data[xvar]))
+        x_arr, y1_arr, y2_arr, _rs_sel = self._range_rows(
+            source, view, xvar, y1var, y2var)
         if _rs_sel is not None:
             _rs_rows = _rs_rows[_rs_sel]
-        if _rs_sel is not None:
-            x_arr = x_arr[_rs_sel]
-            y1_arr = y1_arr[_rs_sel]
-            y2_arr = y2_arr[_rs_sel]
             if _rs_ids is not None:
                 _rs_ids = _rs_ids[_rs_sel]
             if lab_vals is not None:

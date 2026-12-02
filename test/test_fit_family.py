@@ -396,3 +396,52 @@ class TestTheVariantRows:
             r for r in rs if type(r).__name__ == "ContourRenderer"
         ).fill_renderer.data_source.data.get("xs")
         assert not fills(lines) and len(fills(both)) > 0
+
+
+# ---------------------------------------------------------------------------
+# What the range and paired-coordinate mappers read in one place
+# ---------------------------------------------------------------------------
+
+class TestTheSharedReaders:
+
+    def test_a_range_layer_s_rows(self, gm):
+        from bokeh.models import BooleanFilter, CDSView
+        src = ColumnDataSource({"x1": [1.0, 2.0, 3.0],
+                                "lo": [1.0, float("nan"), 3.0],
+                                "hi": [4.0, 5.0, 6.0]})
+        x, lo, hi, sel = gm._range_rows(src, None, "x1", "lo", "hi")
+        assert sel is None and x.tolist() == [1.0, 2.0, 3.0]
+        assert np.isnan(lo[1]) and hi.dtype == float
+        view = CDSView(filter=BooleanFilter([True, False, True]))
+        x, lo, hi, sel = gm._range_rows(src, view, "x1", "lo", "hi")
+        assert (x.tolist(), lo.tolist(), hi.tolist()) == (
+            [1.0, 3.0], [1.0, 3.0], [4.0, 6.0])
+        assert list(sel) == [True, False, True]
+
+    def test_the_kernel_option(self, gm):
+        assert gm._kernel_option({}, "lpoly") == "epanechnikov"
+        assert gm._kernel_option({"kernel": " Gaussian "}, "lpoly") == \
+            "gaussian"
+        for ptype in ("lpoly", "lpolyci", "kdensity"):
+            with pytest.warns(UserWarning, match=r"dash: %s kernel\(nosuch\) "
+                              r"is not one of .*using epanechnikov" % ptype):
+                assert gm._kernel_option({"kernel": "nosuch"}, ptype) == \
+                    "epanechnikov"
+
+    def test_the_paired_rows_a_layer_keeps(self, gm):
+        """_pc_clean_with_label's *need*: every coordinate by default; the
+        first point alone for pccapsym, which marks a first point whose
+        second is missing."""
+        src = ColumnDataSource({"y1": [1.0, 2.0, float("nan")],
+                                "x1": [1.0, 2.0, 3.0],
+                                "y2": [3.0, float("nan"), 5.0],
+                                "x2": [4.0, 5.0, 6.0]})
+        every = gm._pc_clean_with_label(src, "y1", "x1", "y2", "x2", {})
+        first = gm._pc_clean_with_label(src, "y1", "x1", "y2", "x2", {},
+                                        need=("y1", "x1"))
+        assert list(every.index) == [0] and list(first.index) == [0, 1]
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            seg, dots = gm.map_pccapsym(figure(), src, "y1", "x1", "y2",
+                                        "x2", {})
+        assert len(seg.data_source.data["x1"]) == 2
