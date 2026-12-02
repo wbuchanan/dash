@@ -242,11 +242,17 @@ def hand_type_lists(text, types, comment, python=False):
 
 
 def plot_types(tree):
-    """The plot-type names: the `map_<name>' methods of GlyphMapper."""
+    """The plot-type names: the `map_<name>' methods of GlyphMapper, those
+    it defines and those a family's row makes (`map_<name> = <factory>(...)'
+    in the class body, ARCH-5)."""
     for n in tree.body:
         if isinstance(n, ast.ClassDef) and n.name == "GlyphMapper":
-            return sorted(m.name[4:] for m in n.body
-                          if isinstance(m, ast.FunctionDef) and m.name.startswith("map_"))
+            made = [t.id for m in n.body if isinstance(m, ast.Assign)
+                    and isinstance(m.value, ast.Call)
+                    for t in m.targets if isinstance(t, ast.Name)]
+            return sorted(x[4:] for x in made + [
+                m.name for m in n.body if isinstance(m, ast.FunctionDef)]
+                if x.startswith("map_"))
     return []
 
 
