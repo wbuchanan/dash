@@ -4,7 +4,7 @@
 "entries": 1002,
 "layer": "model",
 "python": "3.13",
-"rev": "0856d16b"
+"rev": "818f1b69+"
 },
 "records": {
 "ado_scheme/ado-path graph-level scheme(wp32own) beside scheme(wp32ado)": {
@@ -2677,8 +2677,8 @@
 },
 "corpus/everything at once": {
 "saved": {
-"full": "d54849cdecc4aa2e3ea4f1e81f77042835979c286c5f2bf039885edb5d8aaecb",
-"nocode": "c40223bf4d482ab0f18772d4414cb62ffc516bf6bef17125544a8586d95ff4a4",
+"full": "f76942e9b257fb8a2b239e6a3b9f0a5ad16fa3be8b7ada2c427e3e460c925880",
+"nocode": "7061ee8716c9eddc7cc65b6eefd0b4c91a6eea8c84b3ed66dbedf6704e429670",
 "notes": [
 "dash: hover() does not reach plot 2 (lfit) of graph 'g1': its points are computed from the observations, not observations, so its tooltip shows only what it draws."
 ]
@@ -3586,8 +3586,8 @@
 },
 "corpus/layout(bs) with a title, filters and tabs": {
 "saved": {
-"full": "3303026a39e15a6b18fdcf28facced7299639fd2f41aabbdb0e4a0101124a47a",
-"nocode": "221f1b5ef7ab01ef0b617ba6e5d8a9a560c213e9f2738ae3d2c08ad2fda6500b",
+"full": "c44502dad1df246e4fbcda1a6e9363c0cdaec66c2da4630e20d6df54d9871fd7",
+"nocode": "132689085c865faacb07f5252831560e6ce553e76b1915c98550deb15129fd84",
 "notes": [],
 "shell": "2ea9b5a17e4f713a5399b6467544880360da4498e432e2be54cc0ba6a44cc4ca"
 },
@@ -6931,8 +6931,8 @@
 },
 "corpus/two filters, filterposition(left)": {
 "saved": {
-"full": "3c2e314fc44ddf5769ce89e134b9a09dfb5efa14f13c54f5d7f551aebc355a4f",
-"nocode": "3d31fe4b6830cbba77e42308d09f08a6760c989ea088d3d21960e34df23a0965",
+"full": "691059dcf5c15fb826e47d7757793203d96db7acd72c6eb47f192ca16a2f17f5",
+"nocode": "fe5a36a11387fe1f10b961b97124f9f8afaab67f205bf7c0201917d2416bf1e4",
 "notes": []
 },
 "served": {

@@ -3,7 +3,7 @@
  "code_lines": {
   "dash.ado": 10480,
   "dash_parse.mata": 11679,
-  "dash_render.py": 64031
+  "dash_render.py": 64005
  },
  "copy_list_names": 754,
  "export_run_copies": 2,
@@ -11,10 +11,10 @@
  "guards": {
   "entry": "corpus/everything at once",
   "reps": 5,
-  "saved_page_bytes": 3151396,
-  "saved_page_seconds": 0.187,
+  "saved_page_bytes": 2695230,
+  "saved_page_seconds": 0.186,
   "served_app_bytes": 4168846,
-  "served_app_seconds": 0.744
+  "served_app_seconds": 0.731
  },
  "javascript_functions": 370,
  "javascript_lines": 14639,
@@ -48,18 +48,18 @@
  },
  "plot_types": 44,
  "programs_over_200_lines": 14,
- "python_functions": 1694,
- "python_functions_over_100_lines": 127,
+ "python_functions": 1695,
+ "python_functions_over_100_lines": 126,
  "tests": {
   "cert_lines": 127564,
   "cert_scripts": 89,
   "files": 928,
-  "lines": 343134,
-  "test_functions": 14381
+  "lines": 343239,
+  "test_functions": 14385
  },
  "total_lines": {
   "dash.ado": 18362,
   "dash_parse.mata": 17318,
-  "dash_render.py": 95025
+  "dash_render.py": 95018
  }
 }

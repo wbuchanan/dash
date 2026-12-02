@@ -389,24 +389,28 @@ Head `5e4be647` and this report's commit.  The served suite was not run at the c
 | Release tier, the real-browser tests among them | 472 passed, 2 skipped (no built example pages; no scikit-image), as on 28nov2026 |
 | Release certification tier | 19 of 21 scripts passed; the two that failed named Python functions task 5a had made the page's (BUGS.md, fixed `590be1d4`) and pass now, run alone in that tier |
 
+After the close, on the maintainer's choice of 02dec2026: one filter callback a page (below, Guard metrics; BASELINE-CHANGES.md section 14).  Three record entries and four Stata units changed, each page only in holding an identical callback fewer times; the record, the Stata surface and the pictures check identical against the re-taken baselines.
+
 Found and fixed at the close, each with its BUGS.md entry and test: a by() graph's shared-scale rows of Stata's ticks were held twice in the first panel's plan and not in the others' (`44f8f6af`); the two release certification scripts (`590be1d4`, with a guard in the everyday tier that every private name a certification script reads from `dash_render` exists).
 
 ### Guard metrics (PLAN.md 3.3: none may get worse by more than 5%)
 
-Measured on one day, the tree before option B (`7bc17f9d`) and this one run in turn, five times each (`scripts/arch/metrics.py --guards`, entry `corpus/everything at once`); `.archplan/arch_metrics-arch4.json`.
+Measured on one day, the tree before option B (`7bc17f9d`) and this one run in turn (`scripts/arch/metrics.py --guards`, entry `corpus/everything at once`, each run the median of five builds; the build time the median of eight runs a tree); `.archplan/arch_metrics-arch4.json` holds one run's.
 
 | Guard | Before option B | Now | Change |
 |---|---|---|---|
-| Build one saved page (warm) | 0.175 s | 0.186 s | **+6%** |
-| Size of that saved page | 2,935,833 bytes | 3,151,396 bytes | **+7.3%** |
+| Build one saved page (warm) | 0.173 s | 0.179 s | +3.2% (+6% before one callback a page) |
+| Size of that saved page | 2,935,833 bytes | 2,695,230 bytes | -8.2% (+7.3% before one callback a page) |
 | Size of the generated app | 4,064,091 bytes (ARCH-0) | 4,168,846 bytes | +2.6% |
 | Generated app, build and first draw | 0.188 s | 0.74 s | 3.9 times (the application is suspended) |
 | `dash scatter` in a Stata session | 0.106 s | 0.106 to 0.119 s (measured 01dec2026, above) | up to +12% |
 
-Two guards on the saved page are past their bound, and the plan's rule for that is to stop and report (ARCH-4, risks):
+At the first measure two guards on the saved page were past their bound (+7.3% in size, +6% in build time), which the plan's rule stops and reports (ARCH-4, risks).  What was found, and what the maintainer chose (02dec2026):
 
-- **Size, +215 KB.**  All of it is the filter script (`_FILTER_JS`): 341,353 characters before option B, 437,975 now, and this page carries it twice (two callbacks hold the same text).  It grew because the page's rules are now the only ones: where the build had a faithful rule and the page a simpler one (least squares with regress's rank rule, lpoly's rule of thumb in exact sums, kdensity's bandwidth in summarize's arithmetic, the contour solve), the page took the faithful one.  BR-B4 expected growth by the split functions' headers only; that was wrong.  Measured: 27% of the script is comments (428,506 characters to 311,856 without them; the other page scripts 11 to 19%), so writing page scripts without their comments would put this page near 2.88 MB, under the size before option B.  Carrying the script once a page would save 96 to 117 KB more.  Neither is done: each changes what every page carries, and is the maintainer's choice.
-- **Time, +11 ms.**  28 engine calls a build take 5.8 ms (70 calls and 11 ms before `5e4be647`, which remembers a pair of margins); the rest is the larger page text.  A smaller script would take some of it back.
+- **The page carried the filter script once a filter.**  Every filter widget held a callback of its own, each with the whole filter script (`_FILTER_JS`), and since GAPS2 E2 (`cdb3a3df`, 26sep2026) every one of them was handed the same lists of graphs, cards and copies, each with the filters that reach it; the script reads every widget's current value and never which one moved, so the callbacks differed only in being separate models, and Bokeh wrote the script for each.  On this page: no filter 2.23 MB, one 2.69 MB, two 3.15 MB, three 3.61 MB, four 4.07 MB (about 457 KB a filter).  The duplication was there before option B too (about 350 KB a filter).
+- **The script grew** from 341,353 characters before option B to 428,506 (437,975 as the page writes it): where the build had a faithful rule and the page a simpler one (least squares with regress's rank rule, lpoly's rule of thumb in exact sums, kdensity's bandwidth in summarize's arithmetic, the contour solve), the page took the faithful one.  BR-B4 expected growth by the split functions' headers only; that was wrong.
+- **The maintainer chose one shared callback a page** (02dec2026; `exclude()` and a card's `update()` are carried in the lists every callback was already handed, so what each filter reaches is unchanged).  Every filter widget now hangs the page's one callback on its own event (`_dash_filter_callback`): the script is written once whatever the number of filters, and this page is 8.2% smaller than before option B.  Not done: writing page scripts without their comments (27% of the filter script; about 120 KB more on every page with a filter).
+- **Time.**  28 engine calls a build take 5.8 ms (70 calls and 11 ms before `5e4be647`, which remembers a pair of margins); one string of 430,000 characters fewer to write takes back the rest of the overrun.
 
 The generated app's first draw is slower because each app starts an engine of its own (about half a second); the served application is suspended, so nothing was done.
 

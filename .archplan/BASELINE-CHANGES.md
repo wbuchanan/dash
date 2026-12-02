@@ -969,3 +969,13 @@ None in what is drawn (callback code text only).
 ### Records that changed
 
 In substance: `ex-plot_types_tour-0ae0bee7` (contour), `ex-plot_types_tour-efa27326` (contourline), `help-axis_label_options-045ec53a` and `help-axis_label_options-8d890e21` (the two fixes), and last digits as above.
+
+## 14. 02dec2026: one filter callback a page (the maintainer's choice)
+
+Every filter widget held a callback of its own, each with the whole filter script, and every one was handed the same arguments (GAPS2 E2); the widgets now hang the page's one callback on their own events (`_dash_filter_callback`).  A page with k filters held k identical callback models and holds one.
+
+### Records that changed
+
+- **Model baselines, Bokeh 3.9 and 3.8** (both re-taken): `corpus/everything at once`, `corpus/two filters, filterposition(left)` and `corpus/layout(bs) with a title, filters and tabs`, the three entries with two working filter widgets, in their saved layer (full and masked).  `record.py diff` against the tree before the change names one difference in each: `CustomJS: 2 differing models -> 0`, the two identical callbacks held once.  Their after-move layers and every other entry are unchanged.
+- **Stata surface** (`stata.json`; the four units run twice, the same both times, their records replaced): `example-comprehensive_demo` (three filters), `example-feature_tour`, `example-full_dashboard` and `help-dash-3171`.  In each page, and in the three examples' own pages, the documents' canonical forms hold the same models, the callback the same and held once where it was held three or two times, and the page's shell is the same.  Every return code, output line, r() and global is the same; `check-stata` is identical against the updated baseline.
+- **Pictures:** no corpus unit changed; `pixels.json` stands.
