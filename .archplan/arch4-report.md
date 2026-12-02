@@ -370,9 +370,49 @@ Tests after the conversions (01dec2026), none failing in what dash draws:
 Speed after task 6's remainder (`0856d16b`, the same measure): lpolyci 0.66 s against 0.67 s before option B (0.93 s before the change); fpfit and fpfitci 0.46 s against 0.34 s (0.50 s); qfit 0.40 s against 0.36 s (0.43 s), qfitci 0.36 s against 0.32 s; dot 0.89 s against 0.68 s (1.04 s); lpoly 0.48 s against 0.41 s; mspline 0.38 s against 0.35 s; mband, rpspike, scatter and lfitci within 8%.  Every result bit for bit as before (BASELINE-CHANGES.md section 12).  What is left of the difference is the engine's own cost on a rule's first call: it runs on one thread (`--single-threaded`, so that a build never leaves a compiler thread behind), and its compiler shares that thread with the rule.  Timed again in a warm engine, as the second and later dash commands of a Stata session find it, dash_fp_fit takes 0.05 s (0.09 s cold) and dash_dot_positions 0.02 s (0.04 s).  Two V8 flags that warm it earlier (`--always-sparkplug`, `--no-lazy-feedback-allocation`) gave 3 to 8% on the fits and nothing on dot: not taken.
 
 Left:
-- `_dash_count_axes` still works out each axis's extent, which the build has not read since the finishing flow became the page's: redundant work, within the speed bound; removing it leaves `_dash_layer_extent` to tests alone.
-- The KPI card's mean, sd and variance take the page's sums, not summarize's quad sums (`dash_qsum`): their last digits may differ from Stata's.
+- (On the retirement list.) `_dash_count_axes` still works out each axis's extent, which the build has not read since the finishing flow became the page's: redundant work, within the speed bound; removing it leaves `_dash_layer_extent` to tests alone.
+- The KPI card's mean, sd and variance take the page's sums, not summarize's quad sums (`dash_qsum`): their last digits may differ from Stata's.  Not a change of ARCH-4's (the build's numpy sums differed in the same digits), and under a card's display format: left as it is (D89).
 - An engine call makes 4 + k evaluations for k large results; under load each can wait.
+
+## Close (task 8, 01dec2026)
+
+Head `5e4be647` and this report's commit.  The served suite was not run at the close, on the maintainer's order of 01dec2026 ("Stop running the server tests"); it last ran after task 5a (30,301 passed, above).
+
+| Check | Result |
+|---|---|
+| Output record, drawn models and moves (1,002 entries), Bokeh 3.9 and 3.8 | identical |
+| Page functions' record (278 of 370 with vectors, 1,825 vectors) | identical |
+| Stata surface (1,264 units, console Stata) | baseline re-taken (BASELINE-CHANGES.md section 13): against the tree before ARCH-4, every return code, output line, r() and global the same; drawn numbers within 1.09e-10 |
+| Pictures (338 corpus pages, headless Chrome) | baseline re-taken (the same section): the exported SVG the same for 335; the filled contour, the contourline and the unseeded `jitter()` example differ |
+| The whole-suite run (`test-all`) | Python 24,294 passed; notebook 148 passed; certification PASS; 310 s |
+| Batch tier | 8,234 passed |
+| Release tier, the real-browser tests among them | 472 passed, 2 skipped (no built example pages; no scikit-image), as on 28nov2026 |
+| Release certification tier | 19 of 21 scripts passed; the two that failed named Python functions task 5a had made the page's (BUGS.md, fixed `590be1d4`) and pass now, run alone in that tier |
+
+Found and fixed at the close, each with its BUGS.md entry and test: a by() graph's shared-scale rows of Stata's ticks were held twice in the first panel's plan and not in the others' (`44f8f6af`); the two release certification scripts (`590be1d4`, with a guard in the everyday tier that every private name a certification script reads from `dash_render` exists).
+
+### Guard metrics (PLAN.md 3.3: none may get worse by more than 5%)
+
+Measured on one day, the tree before option B (`7bc17f9d`) and this one run in turn, five times each (`scripts/arch/metrics.py --guards`, entry `corpus/everything at once`); `.archplan/arch_metrics-arch4.json`.
+
+| Guard | Before option B | Now | Change |
+|---|---|---|---|
+| Build one saved page (warm) | 0.175 s | 0.186 s | **+6%** |
+| Size of that saved page | 2,935,833 bytes | 3,151,396 bytes | **+7.3%** |
+| Size of the generated app | 4,064,091 bytes (ARCH-0) | 4,168,846 bytes | +2.6% |
+| Generated app, build and first draw | 0.188 s | 0.74 s | 3.9 times (the application is suspended) |
+| `dash scatter` in a Stata session | 0.106 s | 0.106 to 0.119 s (measured 01dec2026, above) | up to +12% |
+
+Two guards on the saved page are past their bound, and the plan's rule for that is to stop and report (ARCH-4, risks):
+
+- **Size, +215 KB.**  All of it is the filter script (`_FILTER_JS`): 341,353 characters before option B, 437,975 now, and this page carries it twice (two callbacks hold the same text).  It grew because the page's rules are now the only ones: where the build had a faithful rule and the page a simpler one (least squares with regress's rank rule, lpoly's rule of thumb in exact sums, kdensity's bandwidth in summarize's arithmetic, the contour solve), the page took the faithful one.  BR-B4 expected growth by the split functions' headers only; that was wrong.  Measured: 27% of the script is comments (428,506 characters to 311,856 without them; the other page scripts 11 to 19%), so writing page scripts without their comments would put this page near 2.88 MB, under the size before option B.  Carrying the script once a page would save 96 to 117 KB more.  Neither is done: each changes what every page carries, and is the maintainer's choice.
+- **Time, +11 ms.**  28 engine calls a build take 5.8 ms (70 calls and 11 ms before `5e4be647`, which remembers a pair of margins); the rest is the larger page text.  A smaller script would take some of it back.
+
+The generated app's first draw is slower because each app starts an engine of its own (about half a second); the served application is suspended, so nothing was done.
+
+### Whole-suite time
+
+The whole-suite run takes 310 s (Python 194 s, certification 116 s, the notebook tier beside it), against the five-minute bound and 318 s before option B (30nov2026).  The two parts run one after the other; neither can be shortened without retiring tests (the retirement list) or running the certification beside the Python tier, which the bound of 12 processes allows only with fewer Python workers.
 
 ## Retirement list (proposed to the maintainer at ARCH-4's close)
 
@@ -383,6 +423,7 @@ Nothing below is removed before the maintainer approves the list (PLAN.md sectio
 | The page's `dash_solve`; `test_js_fit_refit.py::TestSolve` (2 tests); its jsvec vectors | No caller since the page's least squares took `_dash_wls`'s rules (BUGS.md, "The page's least squares kept every column of a nearly collinear design", 01dec2026) | `test_page_least_squares.py`; `test_js_fit_refit.py::TestWlsTwin` |
 | The page's `dash_fp_rss`; `test_js_fit_refit.py::TestFpTwin::test_exact_rss` (3 cases); its jsvec vectors | No caller since the page's fp search took `_fp_screen`'s rule (same entry) | `test_page_least_squares.py::TestThePageSFpScreen`; the fp edge tests against Stata |
 | Trial 4-T1's fit pair: `scripts/arch/trial4t1/fit_r.py`, `fit_record.json` and the fit cases of `test_py2js.py::TestTheTrialSources` | They hold the trial's sources to the page's least squares as it was before that fix; they retire with the translator at E4 | The trial's report (`arch4-trial-4T1.md`) |
+| `_dash_count_axes`'s extent pass and `_dash_layer_extent`, with `test_axis_extents.py::TestTheHelpers::test_layer_extent_equals_the_python_reader` and `::test_layer_extent_is_the_pages_dash_axis_extent` | The build has not read these extents since the finishing flow became the page's (task 5a): the pass is redundant work, and without it `_dash_layer_extent` is called by tests alone | `test_axis_extents.py`'s tests of the page's `dash_axis_extent`; the record's 1,002 entries |
 | The translator: `scripts/py2js.py`, `scripts/gen_twins.py` (its `BLOCKS` is empty since E4), `test/test_py2js.py`, and `test_twins_generated.py`'s TestTheDriftGuard, TestTheGenerator and TestTheSharedHelpers | No block is generated any more: every rule it wrote is the page's own text, which the build runs | The page functions' record (`jsvec`), the registry's engine pairs, and `test_twins_generated.py`'s rule tests, which now call the page's functions |
 
 ## Measures
@@ -416,4 +457,4 @@ Nothing below is removed before the maintainer approves the list (PLAN.md sectio
 
 ## Not run
 
-`make test-all` as a whole (the Python tier was run; the notebook tier and the Stata certification were not), the release tiers, the real-browser move tests.  They are due at the package's close.
+The served suite at the close (the maintainer's order of 01dec2026).  The release certification tier as a whole after `590be1d4` (its two failing scripts were run again alone, and pass).
