@@ -118,10 +118,6 @@ LEAF = {
 
 
 class TestTheFixture:
-    def test_meta(self):
-        assert sorted(TRUTH["_meta"]) == ["born_date", "dash_commit",
-                                          "extracted", "source",
-                                          "stata_version"]
 
     def test_twoway_draws_each_file_as_its_value(self):
         for k in list(LEAF) + ["L_color", "L_lcolor", "L_textboxstyle",

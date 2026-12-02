@@ -231,8 +231,3 @@ class TestAutoAgainstStata:
         assert st["g2"][0] == both["count"] and st["k2"] == str(both["count"])
         assert st["g1"][1] == pytest.approx(one["mean_mpg"], rel=1e-9)
         assert st["g2"][1] == pytest.approx(both["mean_mpg"], rel=1e-9)
-
-    def test_the_fixture_meta_carries_the_four_provenance_keys(self):
-        meta = _truth()["_meta"]
-        for key in ("stata_version", "born_date", "dash_commit", "extracted"):
-            assert key in meta

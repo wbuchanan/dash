@@ -83,11 +83,6 @@ def _axis(fig, letter, name):
 
 
 class TestTheFixture:
-    def test_meta(self):
-        assert _T["_meta"]["source"] == "scripts/extract_axisn_date_truth.do"
-        assert sorted(_T["_meta"]) == ["born_date", "dash_commit",
-                                       "extracted", "source",
-                                       "stata_version"]
 
     def test_twoway(self):
         def col(rec, side, first):

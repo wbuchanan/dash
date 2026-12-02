@@ -863,11 +863,6 @@ def _mismatches(ids, check):
 
 class TestTheKeyTextTruth:
 
-    def test_the_fixture_is_stamped(self):
-        meta = _truth()["_meta"]
-        for k in ("stata_version", "born_date", "dash_commit", "extracted"):
-            assert meta.get(k), k
-
     def test_the_key_format_is_eight_wide_comma_general(self):
         disp = _truth()["display"]
         assert disp

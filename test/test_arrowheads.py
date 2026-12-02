@@ -167,11 +167,6 @@ def _sub(p, q):
 
 
 class TestTheFixture:
-    def test_meta_is_stamped(self):
-        assert sorted(TRUTH["_meta"]) == ["born_date", "dash_commit",
-                                          "extracted", "source",
-                                          "stata_version"]
-        assert TRUTH["_meta"]["source"] == "scripts/extract_arrowhead_truth.do"
 
     def test_twoways_defaults(self):
         d = TRUTH["heads"]["default"]

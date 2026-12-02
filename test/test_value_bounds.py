@@ -97,12 +97,6 @@ def _render(mode, plots):
 
 
 class TestTheFixture:
-    def test_meta_is_stamped(self, truth):
-        assert sorted(truth["_meta"]) == ["born_date", "dash_commit",
-                                          "extracted", "source",
-                                          "stata_version"]
-        assert truth["_meta"]["source"] == \
-            "scripts/extract_value_bounds_truth.do"
 
     def test_twoways_readings(self, truth):
         # The readings the rules below are written from.

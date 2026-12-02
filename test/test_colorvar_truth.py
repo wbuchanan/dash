@@ -137,12 +137,6 @@ class TestAgainstTwoway:
     def test_the_fixture_self_check_held(self):
         assert _truth()["_meta"]["marker_order_selfcheck"] == "observation"
 
-    def test_the_fixture_meta_carries_the_four_provenance_keys(self):
-        meta = _truth()["_meta"]
-        for key in ("stata_version", "born_date", "dash_commit", "extracted"):
-            assert key in meta
-
-
 # ---------------------------------------------------------------------------
 # colorlevels() outside 2..100, as twoway draws it (measured 30sep2026,
 # StataNow 19, `twoway scatter mpg weight, colorvar(price) colorlevels(#)',

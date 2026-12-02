@@ -121,12 +121,6 @@ def _drawn(mode, plots, scheme="s2color"):
 
 
 class TestTheFixture:
-    def test_meta(self):
-        assert sorted(TRUTH["_meta"]) >= sorted(
-            ["born_date", "dash_commit", "extracted", "source",
-             "stata_version"])
-        assert TRUTH["_meta"]["source"] == \
-            "scripts/extract_symbol_pattern_truth.do"
 
     def test_every_probe(self):
         want = set(SHAPE) | set(NOT_STATA) | {

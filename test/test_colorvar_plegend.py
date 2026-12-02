@@ -153,12 +153,6 @@ def _swatch_colour(r):
 
 class TestTheFixture:
 
-    def test_meta(self):
-        meta = TRUTH["_meta"]
-        for k in ("stata_version", "born_date", "dash_commit", "extracted"):
-            assert meta.get(k), k
-        assert meta["source"] == "scripts/extract_colorvar_plegend_truth.do"
-
     def test_the_k5_key(self):
         assert PROBES["K5"]["key"]["texts"] == ["5", "4", "3", "2", "1",
                                                 "Other"]

@@ -81,11 +81,6 @@ def _near_is_lowest(rec, side):
 
 
 class TestTheFixture:
-    def test_meta(self):
-        assert _T["_meta"]["source"] == "scripts/extract_axisn_alt_truth.do"
-        assert sorted(_T["_meta"]) == ["born_date", "dash_commit",
-                                       "extracted", "source",
-                                       "stata_version"]
 
     def test_twoway_alternates_axes_two_and_three(self):
         assert _near_is_lowest(_T["y"]["y2alt"], "right")

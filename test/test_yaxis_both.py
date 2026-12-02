@@ -80,12 +80,6 @@ def _both(**o):
 
 
 class TestTheFixture:
-    def test_meta_is_stamped(self, truth):
-        assert sorted(truth["_meta"]) == ["born_date", "dash_commit",
-                                          "extracted", "source",
-                                          "stata_version"]
-        assert truth["_meta"]["source"] == \
-            "scripts/extract_parsed_values_truth.do"
 
     def test_twoway_draws_the_layer_once_on_one_scale(self, truth):
         b = truth["yaxis"]["both"]

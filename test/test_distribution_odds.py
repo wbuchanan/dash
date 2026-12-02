@@ -89,12 +89,6 @@ def _serset_x(key):
 
 class TestTheFixture:
 
-    def test_meta(self):
-        assert sorted(_T["_meta"]) == ["born_date", "dash_commit",
-                                       "extracted", "source",
-                                       "stata_version"]
-        assert all(_T["_meta"][k] for k in _T["_meta"])
-
     def test_what_twoway_measured(self):
         assert _T["H01"]["bar_size"] == pytest.approx(
             _T["H00"]["bar_size"] * .8)

@@ -68,10 +68,6 @@ def _geometry(grid):
 
 
 class TestTheFixture:
-    def test_meta(self):
-        assert sorted(_truth()["_meta"]) == ["born_date", "dash_commit",
-                                             "extracted", "source",
-                                             "stata_version"]
 
     def test_style_wins_in_twoway(self):
         p = _truth()["probes"]

@@ -83,10 +83,6 @@ def _labels(key, side="x"):
 
 
 class TestTheTruth:
-    def test_meta(self):
-        m = _T["_meta"]
-        assert m["source"] == "scripts/extract_ax15_residual_truth.do"
-        assert m["stata_version"] and m["dash_commit"]
 
     @pytest.mark.parametrize("key, graph", [
         ("d_hi8", "past_hi8"), ("d_hi8_n8", "past_hi8_n8"),

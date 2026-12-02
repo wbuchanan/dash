@@ -61,12 +61,6 @@ def _rbar_mw(mode, tmp_path, case="s1", **o):
 
 class TestTheFixture:
 
-    def test_meta_is_stamped(self):
-        assert sorted(_T["_meta"]) == ["born_date", "dash_commit",
-                                       "extracted", "source",
-                                       "stata_version"]
-        assert all(_T["_meta"][k] for k in _T["_meta"])
-
     def test_twoways_width_is_its_msize(self):
         for k in ("mwidth", "mwidth_small", "mwidth_large", "mwidth_vlarge",
                   "mwidth_2", "spacing"):

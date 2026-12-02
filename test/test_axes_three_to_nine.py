@@ -100,11 +100,6 @@ def _measured(truth, key):
 
 
 class TestTheFixture:
-    def test_meta(self, truth):
-        assert sorted(truth["_meta"]) == ["born_date", "dash_commit",
-                                          "extracted", "source",
-                                          "stata_version"]
-        assert truth["_meta"]["source"] == "scripts/extract_axes_n_truth.do"
 
     def test_keys(self, truth):
         assert sorted(truth) == ["_meta", "bounds", "refusals", "routed",

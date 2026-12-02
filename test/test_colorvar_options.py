@@ -126,12 +126,6 @@ _PALETTES = {
 
 class TestTheFixture:
 
-    def test_meta(self):
-        m = TRUTH["_meta"]
-        assert sorted(m) == ["born_date", "dash_commit", "extracted",
-                             "source", "stata_version"]
-        assert m["source"] == "scripts/extract_colorvar_options_truth.do"
-
     def test_every_dash_scheme_is_measured(self):
         assert sorted(TRUTH["schemes"]) == sorted(
             dr.SchemeParser._BUILTIN_NAMES)

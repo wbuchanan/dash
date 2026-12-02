@@ -91,12 +91,6 @@ def _refused(opt):
 
 
 class TestTheFixture:
-    def test_meta_is_stamped(self):
-        assert sorted(TRUTH["_meta"]) == ["born_date", "dash_commit",
-                                          "extracted", "source",
-                                          "stata_version"]
-        assert TRUTH["_meta"]["source"] == \
-            "scripts/extract_applicability_truth.do"
 
     def test_every_pair_was_measured(self):
         assert tuple(TRUTH["options"]) == OPTIONS

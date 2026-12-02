@@ -86,10 +86,6 @@ RED = ("#ff0000", round(RED_W, 3), RED_DASH)
 # ---------------------------------------------------------------------------
 
 class TestTheFixture:
-    def test_meta(self):
-        assert sorted(TRUTH["_meta"]) == ["born_date", "dash_commit",
-                                          "extracted", "source",
-                                          "stata_version"]
 
     def test_161(self):
         f = TRUTH["all.files"]

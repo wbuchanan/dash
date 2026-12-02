@@ -389,13 +389,6 @@ def _dash_stroke_segs(fig, rec, tags=("dash_rarea_outline",)):
 
 class TestTheFixture:
 
-    def test_meta(self):
-        m = _T["_meta"]
-        for k in ("stata_version", "born_date", "dash_commit", "extracted",
-                  "source"):
-            assert m.get(k), k
-        assert m["source"] == "scripts/extract_rarea_gap_truth.do"
-
     def test_every_probe_ran(self):
         assert all(r["rc"] == 0 for k, r in _T.items() if k != "_meta")
 

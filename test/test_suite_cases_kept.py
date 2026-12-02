@@ -139,7 +139,7 @@ def live_counts(rel):
     return counts
 
 
-FROZEN = {  # frozen at 9523a448 (WP-50 50-03-01); rebased onto f11d6c86, one count moved; tests the S3 batches added (by_layout, by_text, graph_text, js_fit_refit, scheme_consumption) counted 21nov2026; the served tests' counts moved with them to the _served.py files 27nov2026; the served tests' counts moved with them to the _served.py files 27nov2026; the served tests' counts moved with them to the _served.py files 27nov2026; the served tests' counts moved with them to the _served.py files 27nov2026; the saved-page halves of the two-format tests added 27nov2026; tests ARCH-4 task 5a added (date_axis_residuals, default_axes, server_layer_defects, by_remainder, js_fit_refit) counted 01dec2026; ARCH-4's retirement list, approved 02dec2026, took TestSolve (2) and TestFpTwin::test_exact_rss (3) out of test_js_fit_refit.py
+FROZEN = {  # frozen at 9523a448 (WP-50 50-03-01); rebased onto f11d6c86, one count moved; tests the S3 batches added (by_layout, by_text, graph_text, js_fit_refit, scheme_consumption) counted 21nov2026; the served tests' counts moved with them to the _served.py files 27nov2026; the served tests' counts moved with them to the _served.py files 27nov2026; the served tests' counts moved with them to the _served.py files 27nov2026; the served tests' counts moved with them to the _served.py files 27nov2026; the saved-page halves of the two-format tests added 27nov2026; tests ARCH-4 task 5a added (date_axis_residuals, default_axes, server_layer_defects, by_remainder, js_fit_refit) counted 01dec2026; ARCH-4's retirement list, approved 02dec2026, took TestSolve (2) and TestFpTwin::test_exact_rss (3) out of test_js_fit_refit.py; ARCH-6's 36 stamp-only tests, approved for retirement 02dec2026, taken out (six of them in files counted here)
  'test/test_axis_format_fallback.py': {'TestAdversarial::test_format_text_never_reaches_code': 1,
                                        'TestAfterAMove::test_formatters_survive_a_move': 1,
                                        'TestAgainstTwoway::test_the_axis_text': 15,
@@ -259,7 +259,6 @@ FROZEN = {  # frozen at 9523a448 (WP-50 50-03-01); rebased onto f11d6c86, one co
                             'TestTheBandsAsTwoway::test_the_bands': 2,
                             'TestTheCompactWord::test_routed': 5,
                             'TestTheCompactWord::test_spellings': 7,
-                            'TestTheFixture::test_meta': 1,
                             'TestTheFixture::test_style_wins_in_twoway': 1,
                             'TestTheOuterAxisSpan::test_exact_spacing': 1,
                             'TestTheOuterAxisSpan::test_the_label_room': 1,
@@ -458,7 +457,6 @@ FROZEN = {  # frozen at 9523a448 (WP-50 50-03-01); rebased onto f11d6c86, one co
                                       'TestTheKeyHelpers::test_the_key_format_rule': 1,
                                       'TestTheKeyHelpers::test_the_measure_word_reads_the_tag': 1,
                                       'TestTheKeyTextTruth::test_every_probe_keys_as_twoway': 2,
-                                      'TestTheKeyTextTruth::test_the_fixture_is_stamped': 1,
                                       'TestTheKeyTextTruth::test_the_histogram_measures_are_twoways_titles': 1,
                                       'TestTheKeyTextTruth::test_the_key_format_is_eight_wide_comma_general': 1,
                                       'TestTheKeyTextTruth::test_twoway_refuses_what_dash_refuses': 1,
@@ -490,7 +488,6 @@ FROZEN = {  # frozen at 9523a448 (WP-50 50-03-01); rebased onto f11d6c86, one co
                                'TestStataTruth::test_margin': 1,
                                'TestStataTruth::test_probes': 12,
                                'TestStataTruth::test_schemes': 2,
-                               'TestStataTruth::test_the_meta_stamp': 1,
                                'TestTheColourKeyKeepsItsTicker::test_zlabel_count_stays_basic': 1,
                                'TestTheHelpers::test_a_hostile_size_is_bounded': 1,
                                'TestTheHelpers::test_a_typed_layer_stays_off_a_date_axis': 1,
@@ -690,7 +687,6 @@ FROZEN = {  # frozen at 9523a448 (WP-50 50-03-01); rebased onto f11d6c86, one co
                                 'TestStoredPointsExact::test_x_is_rebuilt_exactly': 1,
                                 'TestTheFallbackSaysWhatItNeeds::test_each_refusal_names_what_it_met': 2,
                                 'TestTheFallbackSaysWhatItNeeds::test_points_that_cannot_be_read_say_so': 2,
-                                'TestTheFixture::test_meta_keys': 1,
                                 'TestTheHelp::test_the_fallback_rule_is_stated': 1,
                                 'TestTheNeedsPointsMark::test_mark_needs_points_marks_each_renderer': 1,
                                 'TestTheNeedsPointsMark::test_the_mark_is_never_serialised': 2,
@@ -1965,7 +1961,6 @@ FROZEN = {  # frozen at 9523a448 (WP-50 50-03-01); rebased onto f11d6c86, one co
                                'TestStyleBundle::test_the_marker_bundle_is_the_scatter_default': 1,
                                'TestTheEmptyPlanIsInert::test_the_corpus_draws_the_same_with_the_plan_bypassed': 1,
                                'TestTheFixture::test_every_shipped_scheme_is_recorded': 1,
-                               'TestTheFixture::test_meta_is_stamped': 1,
                                'TestTheFixture::test_twoways_notes_are_recorded': 1,
                                'TestTheHelp::test_2282_no_longer_says_p_is_pstyle': 1,
                                'TestTheHelp::test_the_named_styles_paragraph_states_the_order': 1},
@@ -3288,7 +3283,6 @@ FROZEN = {  # frozen at 9523a448 (WP-50 50-03-01); rebased onto f11d6c86, one co
                                   'TestSecondAxisTitleIsATextbox::test_text_lines_size_colour': 2,
                                   'TestSecondAxisTitleIsATextbox::test_xtitle2_is_read_the_same_way': 2,
                                   'TestTheFixtureIsPinned::test_dash_draws_what_twoway_draws': 16,
-                                  'TestTheFixtureIsPinned::test_meta_carries_the_stata_build': 1,
                                   'TestTheTable::test_every_prefix': 1,
                                   'TestTheTable::test_parse_canonicalises': 1},
  'test/test_textbox_grammar_served.py': {'TestAbbreviationsAreSubOptions::test_a_full_name_and_an_abbreviation_together': 1,

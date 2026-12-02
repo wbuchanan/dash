@@ -195,11 +195,6 @@ _PARAMS = probe_params(sorted(_PROBES), representative(
 class TestStataTruth:
     """twoway's ticks and scale for every probe, in each mode."""
 
-    def test_the_meta_stamp(self):
-        m = _truth()["_meta"]
-        assert all(m.get(k) for k in ("stata_version", "born_date",
-                                      "dash_commit", "extracted"))
-
     @pytest.mark.parametrize("mode,group", _PARAMS)
     def test_probes(self, mode, group):
         rows, bad = _truth()["probes"], []

@@ -68,12 +68,6 @@ def _plot_left(key):
 # ---------------------------------------------------------------------------
 
 class TestTheFixture:
-    def test_meta(self):
-        m = _T["_meta"]
-        assert sorted(k for k in m if k != "scheme") == [
-            "born_date", "dash_commit", "extracted", "source",
-            "stata_version"]
-        assert m["source"] == "scripts/extract_axis_look_truth.do"
 
     def test_keys(self):
         for k in ("plain", "labgap_small", "labgap_large", "alt_default",

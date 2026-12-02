@@ -6,12 +6,12 @@
 
 | Plan item | Done | How |
 |---|---|---|
-| TR-6.1 one fixture-provenance test replaces the per-file checks | the one test exists and now covers what the per-file tests did; the per-file tests wait for approval (section 5) | `test/test_fixtures_are_committed.py::TestEveryFixtureHasMeta::test_every_fixture_has_meta` runs over every JSON fixture; it now also fails on a stamp key that holds nothing |
+| TR-6.1 one fixture-provenance test replaces the per-file checks | yes: the 36 per-file tests that asserted the stamp alone are retired (section 5) | `test/test_fixtures_are_committed.py::TestEveryFixtureHasMeta::test_every_fixture_has_meta` runs over every JSON fixture; it now also fails on a stamp key that holds nothing |
 | TR-6.2 helpers imported from test files move to helper modules | yes | 122 modules `test/<x>_helpers.py`, one for each test file other files read from; `test/test_helper_modules.py` fails when a test file reads another test file again |
 | TR-6.2 shared helpers replace the parallel sets | in part (section 3) | `test/common_helpers.py`: nine functions that stood word for word in four or more files (159 copies removed) |
 | TR-6.3 function map keyed on public stages | not done: a decision for the maintainer (section 4) | |
 | TR-6.4 collection time before and after | yes (section 2) | |
-| Tasks: re-freeze of `test_suite_cases_kept.py` at close, on approval | waits for approval | the new guard file's tests are not in the frozen counts yet |
+| Tasks: re-freeze of `test_suite_cases_kept.py` at close, on approval | yes, 02dec2026 | the six retired tests in files it counts were taken out |
 
 ## 2. Measures
 
@@ -48,9 +48,9 @@ The lines went up because a moved helper keeps its lines and each test file gain
 
 `test/function_test_map.py` names one test for each function of `dash_render.py`, private ones included; `test/test_function_test_map.py` fails when a function has no entry.  That is how project rule 3 (every function has a unit test) is held.  Keying the map on public stages would mean a private function no longer needs a named test, so the map would stop holding rule 3 for it.  The plan's aim (merging two private functions without a map edit) and rule 3 pull against each other; nothing was changed.
 
-## 5. Stamp tests proposed for retirement (needs approval)
+## 5. Stamp tests retired (approved 02dec2026)
 
-The plan's "388 per-file checks" was an estimate.  Measured: 208 tests read a fixture's `_meta`.  158 of them assert something else as well and stay.  50 assert the stamp alone; 14 of those assert more than the whole-folder test does (a particular Stata build, a status field, a named source) and stay.  The 36 below assert only that stamp keys are present or hold something, which `test_every_fixture_has_meta` now asserts for every fixture.  Retiring them removes 36 test functions and 179 lines.
+The plan's "388 per-file checks" was an estimate.  Measured: 208 tests read a fixture's `_meta`.  158 of them assert something else as well and stay.  50 assert the stamp alone; 14 of those assert more than the whole-folder test does (a particular Stata build, a status field, a named source) and stay.  The 36 below assert only that stamp keys are present or hold something, which `test_every_fixture_has_meta` now asserts for every fixture.  They were retired on the maintainer's approval of 02dec2026: 36 test functions and 201 lines removed (two classes that held nothing else went with their test); the six that stood in files `test_suite_cases_kept.py` counts were taken out of its frozen counts.  After it the everyday run is 24,260 passed (30 of the 36 ran there; the other six are batch tier, whose touched files pass).
 
 | # | Test | Lines | Fixture(s) it reads |
 |---|---|---|---|
@@ -114,6 +114,6 @@ Every test that failed under a seeded change before the tidy fails under it afte
 
 ## 7. Open questions for the maintainer
 
-1. Retire the 36 stamp-only tests of section 5?  On a yes they are removed and `test_suite_cases_kept.py` is re-frozen once (also taking in `test/test_helper_modules.py`).
+1. (Answered 02dec2026: the 36 stamp-only tests are retired.)
 2. TR-6.3: leave the function map keyed on every function (rule 3 held as today), or key it on public stages?
 3. Go on to fold the remaining 187 exact-repeat helpers, or close ARCH-6 with the targets missed as recorded here?

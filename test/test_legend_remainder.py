@@ -55,11 +55,6 @@ def _px(units):
 
 
 class TestTheFixture:
-    def test_meta(self):
-        m = _TRUTH["_meta"]
-        assert {"born_date", "dash_commit", "extracted", "source",
-                "stata_version"} <= set(m)
-        assert m["source"] == "scripts/extract_legend_remainder_truth.do"
 
     def test_colgap_is_the_column_gap(self):
         base, zero = _TRUTH["base"], _TRUTH["colgap_zero"]

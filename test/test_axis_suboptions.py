@@ -590,10 +590,6 @@ def truth():
 
 
 class TestTheTruthFixture:
-    def test_meta_is_stamped(self, truth):
-        meta = truth["_meta"]
-        for k in ("stata_version", "born_date", "dash_commit", "extracted"):
-            assert meta.get(k), k
 
     def test_the_literals_are_twoways(self, truth):
         """Each literal the tests above use, against twoway's members."""

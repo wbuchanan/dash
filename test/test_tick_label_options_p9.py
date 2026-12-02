@@ -74,13 +74,6 @@ def _grid_strokes(row, kind="hlines"):
                    if ln.get("stroke") not in (None, "#000000")})
 
 
-class TestTheFixture:
-    def test_meta(self):
-        m = _T["_meta"]
-        assert m["source"] == "scripts/extract_tick_style_truth.do"
-        assert m["stata_version"] and m["dash_commit"]
-
-
 @pytest.mark.parametrize("mode", _MODES)
 class TestCustom:
     """AX-5: a custom option styles its own ticks only, and its grid

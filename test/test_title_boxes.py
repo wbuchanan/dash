@@ -116,13 +116,6 @@ with open(os.path.join(_HERE, "fixtures", "quote_truth.json"),
 # ============================================================
 class TestTheFixture:
 
-    def test_meta_is_stamped(self):
-        m = TRUTH["_meta"]
-        for k in ("stata_version", "born_date", "dash_commit", "extracted",
-                  "source"):
-            assert m.get(k), k
-        assert m["source"] == "scripts/extract_title_box_truth.do"
-
     @pytest.mark.parametrize("scheme", ["stcolor", "s2color"])
     @pytest.mark.parametrize("key", sorted(_BOX_KEYS))
     def test_boxes_as_measured(self, scheme, key):
@@ -145,13 +138,6 @@ class TestTheQuoteFixture:
     probe a literal command line; twoway refuses a stray double quote
     followed by an apostrophe in option text and draws the compound and
     apostrophe controls."""
-
-    def test_meta_is_stamped(self):
-        m = QUOTES["_meta"]
-        for k in ("stata_version", "born_date", "dash_commit", "extracted",
-                  "source"):
-            assert m.get(k), k
-        assert m["source"] == "scripts/extract_quote_truth.do"
 
     def test_controls_draw_and_strays_refuse(self):
         rows = {k: v for k, v in QUOTES.items() if k != "_meta"}

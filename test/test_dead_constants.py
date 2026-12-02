@@ -35,12 +35,6 @@ KEYS = ("sl.eq_glued", "sl.eq_trail", "sl.paren", "sl.msym_unknown",
 
 
 class TestTheFixture:
-    def test_meta(self):
-        meta = TRUTH["_meta"]
-        for k in ("stata_version", "born_date", "dash_commit", "extracted",
-                  "source"):
-            assert meta.get(k), k
-        assert meta["source"] == "scripts/extract_colour_width_edges_truth.do"
 
     def test_keys(self):
         missing = [k for k in KEYS if k not in TRUTH]

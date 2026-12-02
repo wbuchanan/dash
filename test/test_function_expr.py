@@ -554,13 +554,6 @@ class TestStataGrammarFallback:
 # Against twoway's fixture
 # ---------------------------------------------------------------------------
 
-class TestTheFixture:
-    def test_meta_keys(self):
-        meta = _fixture()["_meta"]
-        for k in ("stata_version", "born_date", "dash_commit", "extracted"):
-            assert meta.get(k), k
-
-
 def _probe_spec(probes, with_points):
     graphs = []
     for p in probes:

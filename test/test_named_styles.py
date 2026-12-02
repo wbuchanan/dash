@@ -497,10 +497,6 @@ def _blend(hexval, f):
 
 
 class TestTheFixture:
-    def test_meta_is_stamped(self):
-        m = TRUTH["_meta"]
-        assert all(m.get(k) for k in ("stata_version", "born_date",
-                                      "dash_commit", "extracted"))
 
     def test_every_shipped_scheme_is_recorded(self):
         assert set(TRUTH["schemes"]) == set(dr.SchemeParser._BUILTIN_NAMES)

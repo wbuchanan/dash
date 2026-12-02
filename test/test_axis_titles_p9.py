@@ -106,12 +106,6 @@ def _side_of(f, model):
 # ---------------------------------------------------------------------------
 
 class TestTheFixture:
-    def test_meta(self):
-        m = _T["_meta"]
-        assert m["source"] == "scripts/extract_axis_title_truth.do"
-        assert sorted(k for k in m if k != "scheme") == [
-            "born_date", "dash_commit", "extracted", "source",
-            "stata_version"]
 
     def test_every_probe_drew(self):
         for k, row in _T.items():

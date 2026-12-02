@@ -64,12 +64,6 @@ def _close(a, b, tol=1e-9):
 
 
 class TestTheFixture:
-    def test_meta(self):
-        assert sorted(_TRUTH["_meta"]) == ["born_date", "dash_commit",
-                                           "extracted", "source",
-                                           "stata_version"]
-        assert _TRUTH["_meta"]["source"] == \
-            "scripts/extract_axis2_move_truth.do"
 
     def test_keys(self):
         # "text" added by WP-31 D9b (added text on a renumbered axis).

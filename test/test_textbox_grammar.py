@@ -509,11 +509,6 @@ class TestTheFixtureIsPinned:
         got = text.split("\n") if text else []
         assert got == truth["probes"][pid]["added_texts"], (pid, got)
 
-    def test_meta_carries_the_stata_build(self, truth):
-        for k in ("stata_version", "born_date", "dash_commit", "extracted"):
-            assert k in truth["_meta"], k
-
-
 class TestTheServedCopy:
     """The served app carries the section's own names, or the served
     _textbox_canon raises NameError at build time."""

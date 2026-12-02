@@ -111,12 +111,6 @@ def _midpoints(fig, ax, letter):
 
 
 class TestTheFixture:
-    def test_meta(self):
-        assert _T["_meta"]["source"] == \
-            "scripts/extract_axisn_minor_truth.do"
-        assert sorted(_T["_meta"]) == ["born_date", "dash_commit",
-                                       "extracted", "source",
-                                       "stata_version"]
 
     def test_twoway_draws_them(self):
         def col(rec, side, first):

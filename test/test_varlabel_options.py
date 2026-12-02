@@ -56,13 +56,6 @@ def legend_keys(fig):
 
 class TestTheFixture:
 
-    def test_meta(self):
-        assert sorted(T["_meta"]) == ["born_date", "dash_commit", "extracted",
-                                      "source", "stata_version"]
-        assert all(T["_meta"][k] for k in T["_meta"])
-        assert T["_meta"]["source"] == \
-            "scripts/extract_varlabel_mlabel_truth.do"
-
     def test_keys(self):
         # WP-47 47-02: varformat, mlabel_pattern and empty added; S3
         # batch 2 nofit (test_empty_layer_titles.py::TestNofitTitles).
