@@ -164,3 +164,109 @@ class TestTheRows:
             assert drawn.glyph.line_width == gm.scheme.plot_line_width(0, "")
             got = _draw(gm, ptype, _src(), {"recast": "scatter"})
             assert isinstance(got, list) and len(got) == 1
+
+
+# ---------------------------------------------------------------------------
+# The fit-with-interval family
+# ---------------------------------------------------------------------------
+
+FITCIS = ("lfitci", "qfitci", "fpfitci")
+
+
+class TestTheIntervalMappers:
+
+    @pytest.mark.parametrize("ptype", FITCIS)
+    def test_a_row_makes_a_mapper_named_for_its_type(self, ptype):
+        m = getattr(dr.GlyphMapper, "map_" + ptype)
+        assert (m.__name__, m.__qualname__) == (
+            "map_" + ptype, "GlyphMapper.map_" + ptype)
+        assert "_fitci_" + ptype in m.__doc__
+        assert set(dr.GlyphMapper._FITCI_ROWS) == set(FITCIS)
+
+    def test_the_factory_binds_the_type_and_its_function(self, gm):
+        def compute(self, fig, source, yvar, xvar, options, view, cidx):
+            return ("drawn", (yvar, xvar, cidx))
+        m = dr.GlyphMapper._fitci_mapper("lfitci", compute, "A summary.")
+        assert m.__doc__.startswith("A summary.")
+        assert m(gm, figure(), _src(), "y1", "x1", {}, color_idx=1) == \
+            ("y1", "x1", 1)
+
+    @pytest.mark.parametrize("ptype", FITCIS)
+    def test_the_skeleton_draws_band_and_line_from_the_row_s_columns(
+            self, gm, ptype):
+        row = dr.GlyphMapper._FITCI_ROWS[ptype]
+        xc, yc = row["cols"]
+        got = _draw(gm, ptype, _src())
+        assert len(got) == 2
+        line = next(r for r in got if type(r.glyph).__name__ == "Line")
+        band = next(r for r in got if r is not line)
+        data = line.data_source.data
+        assert list(data) == [xc, yc, "y_lower", "y_upper"]
+        assert isinstance(data[xc], list) == bool(row.get("tolist"))
+        assert len(data[xc]) >= 2
+        assert all(lo <= y <= hi for lo, y, hi in zip(
+            data["y_lower"], data[yc], data["y_upper"]))
+        # no gap: the band reads the line's source
+        assert band.data_source is line.data_source
+        assert line._dash_agg_config["type"] == ptype
+
+
+class TestTheIntervalRows:
+    """What a type does differently from the skeleton's rule."""
+
+    def test_lfitci(self, gm):
+        one = ColumnDataSource({"x1": [1.0], "y1": [2.0]})
+        for r in _draw(gm, "lfitci", one):
+            assert (r._dash_unfit, r._dash_insufficient) == ("regress", True)
+        for r in _draw(gm, "qfitci", one):
+            assert r._dash_unfit == "regress"
+            assert not hasattr(r, "_dash_insufficient")
+
+    @pytest.mark.parametrize("ptype", ["lfitci", "qfitci"])
+    def test_the_empty_layer(self, gm, ptype):
+        none = ColumnDataSource({"x1": [], "y1": []})
+        got = _draw(gm, ptype, none)
+        line = next(r for r in got if type(r.glyph).__name__ == "Line")
+        assert list(line.data_source.data) == [
+            "x_fit", "y_fit", "y_lower", "y_upper"]
+        assert all(r._dash_unfit == "regress" for r in got)
+        assert line.visible and line._dash_agg_config["type"] == ptype
+        hidden = next(r for r in _draw(gm, ptype, none, {"nofit": "nofit"})
+                      if type(r.glyph).__name__ == "Line")
+        assert hidden.visible is False and hidden._dash_nofit is True
+
+    def test_fpfitci(self, gm):
+        none = ColumnDataSource({"x1": [], "y1": []})
+        got = _draw(gm, "fpfitci", none)
+        line = next(r for r in got if type(r.glyph).__name__ == "Line")
+        band = next(r for r in got if r is not line)
+        assert all(r._dash_unfit == "fracpoly" for r in got)
+        assert band.data_source is line.data_source
+        # nofit leaves an empty layer's line as it is
+        again = next(r for r in _draw(gm, "fpfitci", none,
+                                      {"nofit": "nofit"})
+                     if type(r.glyph).__name__ == "Line")
+        assert again.visible and not hasattr(again, "_dash_nofit")
+        # cmissing(n): the band has a source of its own, also when empty
+        got = _draw(gm, "fpfitci", none, {"cmissing": "n"})
+        line = next(r for r in got if type(r.glyph).__name__ == "Line")
+        band = next(r for r in got if r is not line)
+        assert band.data_source is not line.data_source
+        got = _draw(gm, "fpfitci", _src(), {"cmissing": "n"})
+        line = next(r for r in got if type(r.glyph).__name__ == "Line")
+        band = next(r for r in got if r is not line)
+        assert band.data_source is not line.data_source
+        assert band._dash_agg_config.get("split") is True
+        # enough rows and nothing to fit: empty, not "unfit"
+        flat = ColumnDataSource({"x1": [1.0, 2.0, 3.0], "y1": [5.0] * 3})
+        assert not any(hasattr(r, "_dash_unfit")
+                       for r in _draw(gm, "fpfitci", flat))
+
+    def test_lpolyci_is_not_a_row(self, gm):
+        assert "lpolyci" not in dr.GlyphMapper._FITCI_ROWS
+        got = _draw(gm, "lpolyci", _src(40))
+        line = next(r for r in got if type(r.glyph).__name__ == "Line")
+        band = next(r for r in got if r is not line)
+        assert band.data_source is not line.data_source
+        assert (line._dash_agg_config["role"],
+                band._dash_agg_config["role"]) == ("line", "band")

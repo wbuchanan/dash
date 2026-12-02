@@ -24856,16 +24856,155 @@ class GlyphMapper:
     map_qfit = _fit_mapper(
         "qfit", _fit_qfit, "Add a quadratic fit line to *fig*.")
 
-    def map_lfitci(
-        self,
-        fig: Any,
-        source: ColumnDataSource,
-        yvar: str,
-        xvar: str,
-        options: dict[str, str],
-        view=None,
-        color_idx: int = 0,
-    ) -> list:
+    # ------------------------------------------------------------------
+    # The fit-with-interval family (ARCH-5): one skeleton, a row and a
+    # compute function a type
+    # ------------------------------------------------------------------
+
+    #: A fit-with-interval type's row: its source's x and fit columns (the
+    #: limits are ``y_lower`` and ``y_upper`` for all); then only what
+    #: differs -- ``nofit`` an empty layer's line hidden under nofit,
+    #: ``tolist`` the columns held as lists, ``split`` the band drawn from
+    #: a copy split at its gaps (:func:`_dash_fill_split`), ``tag`` the
+    #: page refit's tagger ("fp": :meth:`_fp_tag` with the fp config; else
+    #: :meth:`_tag_fitci` with the layer's weights).
+    _FITCI_ROWS = {
+        "lfitci":  {"cols": ("x_fit", "y_fit"), "nofit": True},
+        "qfitci":  {"cols": ("x_fit", "y_fit"), "nofit": True},
+        "fpfitci": {"cols": ("x_fp", "y_fp"), "tolist": True, "split": True,
+                    "tag": "fp"},
+    }
+
+    def _map_fitci(self, ptype, compute, fig, source, yvar, xvar, options,
+                   view=None, color_idx=0):
+        """Draw a fit layer with its interval, of type *ptype*: the
+        skeleton every row of :data:`_FITCI_ROWS` shares.
+
+        The type's compute function, *compute* (``_fitci_<ptype>``), reads
+        the layer's rows and options and estimates; it answers one of
+
+        - ``("drawn", result)``: drawn already (the points Stata computed,
+          :meth:`_fit_points_draw`), returned as it is;
+        - ``("empty", ref, marks)``: nothing to fit.  The skeleton draws an
+          empty band and line in the populated branch's style
+          (:meth:`_ci_band_glyphs`, :meth:`_ci_line_restyle`), marks them
+          and tags the line;
+        - ``("band", xs, ys, lo, hi, ref, marks)``: the fit and its limits
+          in Stata units.  The skeleton places them on the figure's axes,
+          drops a point with no date there with one note, builds the
+          layer's source and draws band and line
+          (:meth:`_render_ci_band`), tagged for the page's refit.
+
+        *ref* is what the row's tagger takes: the layer's ``(wtype, w)``,
+        or the fp config.  Band below line or above, as the options say
+        (:meth:`_ci_below`).
+
+        What a type does differently, each pinned by a test:
+
+        ============ ==================================================== ====
+        type         exception                                            test
+        ============ ==================================================== ====
+        lfitci       one row marks the empty layer "insufficient" after   test_fit_family.py::TestTheIntervalRows::test_lfitci
+                     "unfit"
+        lfitci,      an empty layer is unfit ("regress"); under nofit its  ::test_the_empty_layer
+        qfitci       line is hidden and the band keyed alone
+        fpfitci      columns held as lists; the band from a copy split at  ::test_fpfitci
+                     its gaps, its own (also when empty) under
+                     cmissing(n) with a config; unfit ("fracpoly") only
+                     below two rows; nofit leaves an empty layer's line
+        lpolyci      not a row: its line and band draw from two sources    ::test_lpolyci_is_not_a_row
+                     over different grid points and are tagged by role
+                     (:meth:`map_lpolyci`)
+        ============ ==================================================== ====
+        """
+        row = self._FITCI_ROWS[ptype]
+        got = compute(self, fig, source, yvar, xvar, options, view,
+                      color_idx)
+        if got[0] == "drawn":
+            return got[1]
+        xc, yc = row["cols"]
+        ref, marks = got[-2], got[-1]
+        color = self.scheme.default_color(color_idx, "line")
+        width = self.scheme.plot_line_width(color_idx, "lineplot")
+        if got[0] == "empty":
+            # The ci style, as a band with rows draws it: an empty layer's
+            # legend key is the band twoway keys.
+            empty = ColumnDataSource(
+                {xc: [], yc: [], "y_lower": [], "y_upper": []})
+            band_r, _ = self._ci_band_glyphs(
+                fig, (ColumnDataSource(
+                    {xc: [], yc: [], "y_lower": [], "y_upper": []})
+                      if marks.get("own_band") else empty),
+                xc, "y_lower", "y_upper", options)
+            line_r = fig.line(**self._scheme_alpha_kw(color_idx, "line"),
+                              x=xc, y=yc, source=empty, line_color=color,
+                              line_width=width, legend_label=yvar)
+            self._ci_line_restyle(line_r, options)
+            # WP-47 DG-7: under nofit the line is hidden and the band
+            # keyed alone, as on a layer with rows.
+            if row.get("nofit") and str(options.get("nofit", "")
+                                        or "").strip():
+                line_r.visible = False
+                line_r._dash_nofit = True
+            self._mark_unfit([line_r, band_r], marks.get("unfit") or "")
+            if marks.get("insufficient"):
+                self._mark_insufficient([line_r, band_r])
+        else:
+            xs, _ox = self._on_axis(fig, got[1], xvar, "x", options)
+            ys, _oy = self._on_axis(fig, got[2], yvar, "y", options)
+            lo, _ol = self._on_axis(fig, got[3], yvar, "y", options)
+            hi, _ou = self._on_axis(fig, got[4], yvar, "y", options)
+            xs, ys, lo, hi = self._drop_off_dates(
+                ptype, "point(s)", _ox | _oy | _ol | _ou, xs, ys, lo, hi)
+            if row.get("tolist"):
+                xs, ys, lo, hi = (xs.tolist(), ys.tolist(), lo.tolist(),
+                                  hi.tolist())
+            ci_source = ColumnDataSource(
+                {xc: xs, yc: ys, "y_lower": lo, "y_upper": hi})
+            band_source = None
+            if row.get("split"):
+                # cmissing(n): the band from its own copy, split at the
+                # gaps; without a gap it follows the line's source.
+                band_source = ColumnDataSource(dict(ci_source.data))
+                if not _dash_fill_split(
+                        band_source, xc, ("y_lower", "y_upper", yc),
+                        "y_lower", options) and not marks.get("own_band"):
+                    band_source = None
+            line_r, band_r = self._render_ci_band(
+                fig, ci_source, xc, yc, color, yvar, options,
+                line_width=width, band_source=band_source,
+                alpha_kw=self._scheme_alpha_kw(color_idx, "line"),
+                color_idx=color_idx)
+        if row.get("tag") == "fp":
+            self._fp_tag(line_r, band_r, source, view, ref)
+        else:
+            self._tag_fitci(line_r, ptype, source, view, xvar, yvar,
+                            ref[0], ref[1], fig, options)
+        return self._ci_below(fig, [line_r, band_r], options)
+
+    def _fitci_mapper(ptype, compute, summary):  # noqa: N805 -- called in the class body
+        """The mapper of fit-with-interval type *ptype*, ``map_<ptype>``:
+        :meth:`_map_fitci` on its row and its compute function."""
+        def mapper(self, fig, source, yvar, xvar, options, view=None,
+                   color_idx=0):
+            return self._map_fitci(ptype, compute, fig, source, yvar, xvar,
+                                   options, view, color_idx)
+        mapper.__name__ = "map_" + ptype
+        mapper.__qualname__ = "GlyphMapper.map_" + ptype
+        mapper.__doc__ = (
+            summary + "\n\n        Drawn by :meth:`_map_fitci` from "
+            ":meth:`_fitci_%s`'s fit and limits.\n\n        Args:\n"
+            "            fig:     Bokeh Figure object.\n"
+            "            source:  Shared ColumnDataSource.\n"
+            "            yvar:    Name of the y variable.\n"
+            "            xvar:    Name of the x variable.\n"
+            "            options: Translated plot-level options dict.\n\n"
+            "        Returns:\n            ``[line, band]`` in drawing "
+            "order.\n        " % ptype)
+        return mapper
+
+    def _fitci_lfitci(self, fig, source, yvar, xvar, options, view,
+                     color_idx):
         """Add a linear fit line with a 95% confidence interval band to *fig*.
 
         Args:
@@ -24890,47 +25029,11 @@ class GlyphMapper:
         _pts = self._fit_points_draw(fig, "lfitci", xvar, yvar, options,
                                      color_idx, n)
         if _pts is not None:
-            return _pts
+            return ("drawn", _pts)
 
-        # Need at least 2 points.  An x with no spread is drawn: regress
-        # omits it and fits the constant (_dash_wls drops the zero column),
-        # so the line is the mean of y and the band the mean's interval --
-        # as twoway lfit draws the mean (measured 24sep2026).  This drew
-        # nothing, and said the layer drew nothing.  Two points are the
-        # line through them and no band: df = 0, and twoway's serset
-        # carries the line and a missing band (measured 24sep2026: x = 1 3,
-        # y = 2 5, n(5) plots 2 2.75 3.5 4.25 5, the limits missing); dash
-        # drew nothing there, and said so.
-        empty_ci_src = ColumnDataSource({
-            "x_fit": [], "y_fit": [], "y_lower": [], "y_upper": []
-        })
-        _lfitci_color = self.scheme.default_color(color_idx, "line")
         if n < 2:
-            # The ci style, as a band with rows draws it: an empty
-            # layer's legend key is the band twoway keys.
-            band_r, _ = self._ci_band_glyphs(
-                fig, empty_ci_src, "x_fit", "y_lower", "y_upper", options)
-            line_r = fig.line(**self._scheme_alpha_kw(color_idx, "line"), x="x_fit", y="y_fit", source=empty_ci_src,
-                              line_color=_lfitci_color, line_width=self.scheme.plot_line_width(color_idx, "lineplot"),
-                              legend_label=yvar)
-            self._ci_line_restyle(line_r, options)
-            # WP-47 DG-7: under nofit the line is hidden and the band keyed
-            # alone, as on a layer with rows (varlabel_mlabel_truth.json
-            # empty.lfitci_nofit keys "95% CI").
-            if str(options.get("nofit", "") or "").strip():
-                line_r.visible = False
-                line_r._dash_nofit = True
-            # twoway lfitci on no observations: nothing, and the note that
-            # regress could not fit the model (one it refuses, r(2001); in
-            # a by() panel of one, the note and "insufficient
-            # observations", rc 0).
-            self._mark_unfit([line_r, band_r], "regress")
-            if n == 1:
-                self._mark_insufficient([line_r, band_r])
-            # The saved page's refit (WP-31 F1b).
-            self._tag_fitci(line_r, "lfitci", source, view, xvar, yvar,
-                            wtype, w, fig, options)
-            return self._ci_below(fig, [line_r, band_r], options)
+            return ("empty", (wtype, w),
+                    dict(unfit="regress", insufficient=n == 1))
 
         # `regress y x [weight]' then `predict, stdp|stdf|stdr' on Stata's
         # grid (twoway__lfit_serset.ado:32, 71-95).  The design is centred
@@ -24953,32 +25056,11 @@ class GlyphMapper:
         y_lower = y_fit - t_crit * se_band
         y_upper = y_fit + t_crit * se_band
 
-        # WP-29 P0.8: computed in Stata units, drawn where the figure's
-        # axes draw the variables (_on_axis); a point with no date there
-        # is dropped with one note.
-        x_fit, _ox = self._on_axis(fig, x_fit, xvar, "x", options)
-        y_fit, _oy = self._on_axis(fig, y_fit, yvar, "y", options)
-        y_lower, _ol = self._on_axis(fig, y_lower, yvar, "y", options)
-        y_upper, _ou = self._on_axis(fig, y_upper, yvar, "y", options)
-        x_fit, y_fit, y_lower, y_upper = self._drop_off_dates(
-            "lfitci", "point(s)", _ox | _oy | _ol | _ou,
-            x_fit, y_fit, y_lower, y_upper)
+        return ("band", x_fit, y_fit, y_lower, y_upper, (wtype, w), {})
 
-        ci_source = ColumnDataSource({
-            "x_fit": x_fit, "y_fit": y_fit,
-            "y_lower": y_lower, "y_upper": y_upper,
-        })
-
-        line_r, band_r = self._render_ci_band(
-            fig, ci_source, "x_fit", "y_fit", _lfitci_color, yvar, options,
-            line_width=self.scheme.plot_line_width(color_idx, "lineplot"),
-            alpha_kw=self._scheme_alpha_kw(color_idx, "line"),
-            color_idx=color_idx,
-        )
-        # The saved page's refit (WP-31 F1b): line and band from ci_source.
-        self._tag_fitci(line_r, "lfitci", source, view, xvar, yvar, wtype,
-                        w, fig, options)
-        return self._ci_below(fig, [line_r, band_r], options)
+    map_lfitci = _fitci_mapper(
+        "lfitci", _fitci_lfitci,
+        "Add a linear fit line with its confidence band to *fig*.")
 
     @staticmethod
     def _fitci_std_for(options, wtype, layer: str) -> str:
@@ -25003,16 +25085,8 @@ class GlyphMapper:
             return "none"
         return std
 
-    def map_qfitci(
-        self,
-        fig: Any,
-        source: ColumnDataSource,
-        yvar: str,
-        xvar: str,
-        options: dict[str, str],
-        view=None,
-        color_idx: int = 0,
-    ) -> list:
+    def _fitci_qfitci(self, fig, source, yvar, xvar, options, view,
+                     color_idx):
         """Add a quadratic fit line with its confidence band to *fig*.
 
         The band is analytic (``_dash_fitci_se`` from the fit's standard
@@ -25040,37 +25114,14 @@ class GlyphMapper:
         _pts = self._fit_points_draw(fig, "qfitci", xvar, yvar, options,
                                      color_idx, len(x))
         if _pts is not None:
-            return _pts
+            return ("drawn", _pts)
 
         # Two points are fitted, as qfit fits them (_qfit_design), the band
         # missing (df 0): twoway's serset on x = 1 3, y = 2 5 is 2 2.46875
         # 3.125 3.96875 5 with the limits missing (measured 24sep2026).
         # dash drew nothing below three, and said so.
-        _qfitci_color = self.scheme.default_color(color_idx, "line")
         if len(x) < 2:
-            empty_ci_src = ColumnDataSource({
-                "x_fit": [], "y_fit": [], "y_lower": [], "y_upper": []
-            })
-            # The ci style, as a band with rows draws it: an empty
-            # layer's legend key is the band twoway keys.
-            band_r, _ = self._ci_band_glyphs(
-                fig, empty_ci_src, "x_fit", "y_lower", "y_upper", options)
-            line_r = fig.line(**self._scheme_alpha_kw(color_idx, "line"), x="x_fit", y="y_fit", source=empty_ci_src,
-                              line_color=_qfitci_color, line_width=self.scheme.plot_line_width(color_idx, "lineplot"),
-                              legend_label=yvar)
-            self._ci_line_restyle(line_r, options)
-            # WP-47 DG-7: under nofit the line is hidden and the band keyed
-            # alone, as on a layer with rows (varlabel_mlabel_truth.json
-            # empty.lfitci_nofit keys "95% CI").
-            if str(options.get("nofit", "") or "").strip():
-                line_r.visible = False
-                line_r._dash_nofit = True
-            # twoway qfitci on none or one: nothing, and regress's note.
-            self._mark_unfit([line_r, band_r], "regress")
-            # The saved page's refit (WP-31 F1b).
-            self._tag_fitci(line_r, "qfitci", source, view, xvar, yvar,
-                            wtype, w, fig, options)
-            return self._ci_below(fig, [line_r, band_r], options)
+            return ("empty", (wtype, w), dict(unfit="regress"))
 
         x_fit = _fit_grid(x, options, "qfitci")
 
@@ -25101,34 +25152,11 @@ class GlyphMapper:
                 fallback=y_fit, level=_lvl, seed=_resolve_seed(options),
             )
 
-        # WP-29 P0.8: computed in Stata units, drawn where the figure's
-        # axes draw the variables (_on_axis); a point with no date there
-        # is dropped with one note.
-        x_fit, _ox = self._on_axis(fig, x_fit, xvar, "x", options)
-        y_fit, _oy = self._on_axis(fig, y_fit, yvar, "y", options)
-        y_lower, _ol = self._on_axis(fig, y_lower, yvar, "y", options)
-        y_upper, _ou = self._on_axis(fig, y_upper, yvar, "y", options)
-        x_fit, y_fit, y_lower, y_upper = self._drop_off_dates(
-            "qfitci", "point(s)", _ox | _oy | _ol | _ou,
-            x_fit, y_fit, y_lower, y_upper)
+        return ("band", x_fit, y_fit, y_lower, y_upper, (wtype, w), {})
 
-        ci_source = ColumnDataSource({
-            "x_fit": x_fit, "y_fit": y_fit,
-            "y_lower": y_lower, "y_upper": y_upper,
-        })
-        line_r, band_r = self._render_ci_band(
-            fig, ci_source, "x_fit", "y_fit", _qfitci_color, yvar, options,
-            line_width=self.scheme.plot_line_width(color_idx, "lineplot"),
-            alpha_kw=self._scheme_alpha_kw(color_idx, "line"),
-            color_idx=color_idx,
-        )
-        # The saved page's refit (WP-31 F1b): line and band from ci_source.
-        # The LinAlgError bootstrap above is a fallback _dash_wls leaves
-        # unreachable (it omits a collinear column); the page refits the
-        # analytic band.
-        self._tag_fitci(line_r, "qfitci", source, view, xvar, yvar, wtype,
-                        w, fig, options)
-        return self._ci_below(fig, [line_r, band_r], options)
+    map_qfitci = _fitci_mapper(
+        "qfitci", _fitci_qfitci,
+        "Add a quadratic fit line with its confidence band to *fig*.")
 
     def _fit_lowess(self, fig, source, yvar, xvar, options, view,
                    color_idx):
@@ -25870,16 +25898,8 @@ class GlyphMapper:
     map_fpfit = _fit_mapper(
         "fpfit", _fit_fpfit, "Add a fractional polynomial fit line to *fig*.")
 
-    def map_fpfitci(
-        self,
-        fig: Any,
-        source: ColumnDataSource,
-        yvar: str,
-        xvar: str,
-        options: "dict[str, str]",
-        view=None,
-        color_idx: int = 0,
-    ) -> list:
+    def _fitci_fpfitci(self, fig, source, yvar, xvar, options, view,
+                      color_idx):
         """Add a fractional polynomial fit and its confidence band to *fig*.
 
         The fit is :meth:`map_fpfit`'s; the band is Stata's, the t band on
@@ -25907,12 +25927,8 @@ class GlyphMapper:
         _pts = self._fit_points_draw(fig, "fpfitci", xvar, yvar, options,
                                      color_idx, len(x))
         if _pts is not None:
-            return _pts
+            return ("drawn", _pts)
 
-        _fpfitci_color = self.scheme.default_color(color_idx, "line")
-        empty_src = ColumnDataSource({
-            "x_fp": [], "y_fp": [], "y_lower": [], "y_upper": []
-        })
         _fp_report_unsupported(options, "fpfitci")
         # The saved page's refit (WP-31 F1g): None when the layer is not
         # refitted (ciplot()/fitplot() draw a part as another type).
@@ -25924,21 +25940,9 @@ class GlyphMapper:
                      and _dash_join_spec(options)[1] == "n")
         fit = self._fp_fit(x, y, w, wtype) if len(x) >= 2 else None
         if fit is None:
-            # The ci style, as a band with rows draws it: an empty
-            # layer's legend key is the band twoway keys.
-            band_r, _ = self._ci_band_glyphs(
-                fig, (ColumnDataSource(
-                    {"x_fp": [], "y_fp": [], "y_lower": [], "y_upper": []})
-                      if _own_band else empty_src),
-                "x_fp", "y_lower", "y_upper", options)
-            line_r = fig.line(**self._scheme_alpha_kw(color_idx, "line"), x="x_fp", y="y_fp", source=empty_src,
-                              line_color=_fpfitci_color, line_width=self.scheme.plot_line_width(color_idx, "lineplot"),
-                              legend_label=yvar)
-            self._ci_line_restyle(line_r, options)
-            if len(x) < 2:
-                self._mark_unfit([line_r, band_r], "fracpoly")
-            self._fp_tag(line_r, band_r, source, view, _cfg)
-            return self._ci_below(fig, [line_r, band_r], options)
+            return ("empty", _cfg,
+                    dict(unfit="fracpoly" if len(x) < 2 else None,
+                         own_band=_own_band))
 
         x_grid = _fp_grid(x)
         if w is not None:
@@ -25972,34 +25976,12 @@ class GlyphMapper:
             x_grid[valid], [y_fit[valid], y_lower[valid], y_upper[valid]],
             self._cmiss_gap_x(source, view, xvar, yvar, options,
                               distinct=True))
-        _xd, _ox = self._on_axis(fig, _gx, xvar, "x", options)
-        _yd, _oy = self._on_axis(fig, _gy, yvar, "y", options)
-        _yl, _ol = self._on_axis(fig, _gl, yvar, "y", options)
-        _yu, _ou = self._on_axis(fig, _gu, yvar, "y", options)
-        _xd, _yd, _yl, _yu = self._drop_off_dates(
-            "fpfitci", "point(s)", _ox | _oy | _ol | _ou, _xd, _yd, _yl, _yu)
-        ci_src = ColumnDataSource({
-            "x_fp":    _xd.tolist(),
-            "y_fp":    _yd.tolist(),
-            "y_lower": _yl.tolist(),
-            "y_upper": _yu.tolist(),
-        })
-        # A band split at its missing points draws from its own copy; the
-        # line keeps its NaN rows and breaks there (WP-31 C6).
-        _band_src = ColumnDataSource(dict(ci_src.data))
-        if not _dash_fill_split(_band_src, "x_fp",
-                                ("y_lower", "y_upper", "y_fp"), "y_lower",
-                                options) and not _own_band:
-            _band_src = None
-        line_r, band_r = self._render_ci_band(
-            fig, ci_src, "x_fp", "y_fp", _fpfitci_color, yvar, options,
-            line_width=self.scheme.plot_line_width(color_idx, "lineplot"),
-            band_source=_band_src,
-            alpha_kw=self._scheme_alpha_kw(color_idx, "line"),
-            color_idx=color_idx,
-        )
-        self._fp_tag(line_r, band_r, source, view, _cfg)
-        return self._ci_below(fig, [line_r, band_r], options)
+        return ("band", _gx, _gy, _gl, _gu, _cfg,
+                dict(own_band=_own_band))
+
+    map_fpfitci = _fitci_mapper(
+        "fpfitci", _fitci_fpfitci,
+        "Add a fractional polynomial fit with its confidence band to *fig*.")
 
     @staticmethod
     def _hist_bar_edges(left, right, gap=0.0, offset=0.0):

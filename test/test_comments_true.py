@@ -25,7 +25,7 @@ def _read(name):
 
 class TestComments:
     def test_qfitci_docstring(self):
-        doc = inspect.getdoc(dr.GlyphMapper.map_qfitci)
+        doc = inspect.getdoc(dr.GlyphMapper._fitci_qfitci)
         assert "500 resamples" not in doc
         assert "_dash_fitci_se" in doc
         assert "LinAlgError" in doc
