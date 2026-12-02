@@ -1,19 +1,27 @@
-# ARCH-4: one definition of what is recomputed after a move (in progress)
+# ARCH-4: one definition of what is recomputed after a move
+
+> **Status (02dec2026): closed but for the maintainer's approval of the retirement list.**  Every rule the page recomputes after a move has one definition, the page's JavaScript, which the build calls through an engine (option B, from "Option B: the page's library is the one definition" on).  The sections before it record the first route, restricted Python translated to JavaScript (28 to 30nov2026); each is marked where option B replaced what it says.  No rule is held twice any more: "left by hand" and "stays by hand" in those sections describe that first route only.
 
 Branch `architecture-consolidation`.  Tasks 1 and 2 (the function record, the twin registry, trial 4-T1) are in `.archplan/arch4-trial-4T1.md`.  This file tracks task 3, the families, and is finished at the package's close.
 
 ## Rulings (maintainer, 28nov2026)
+
+> **Superseded by option B (01dec2026).**  Ruling 1's last clause, "functions that write models stay by hand", no longer holds: each such function was split into a rule the build calls and the code that writes the page's models (task 4, E3).  Ruling 2 stands.
 
 1. Convert the families to single definitions, in this order: dates and date ticks; counting rules; a second small trial for number formats, then that family if it passes; fits; functions that write models stay by hand.
 2. For the fit family, the fitted-line numbers may change in insignificant digits, so fits may take one definition.  Each changed record is to be listed in `.archplan/BASELINE-CHANGES.md`.
 
 ## How a converted rule is held
 
+> **Superseded by option B (01dec2026).**  This is the first route.  A rule is now held once as the page's own JavaScript; the restricted Python definitions, their markers and the generated blocks are gone (task 5, E4), and the translator is on the retirement list.
+
 - The rule is written once in `dash_render.py`, between `# BEGIN one definition <id>` and `# END one definition <id>`, in the restricted form of `scripts/py2js.py`.
 - `scripts/gen_twins.py` writes its JavaScript into the script constant between `// BEGIN generated <id>` and `// END generated <id>`.  `test/test_twins_generated.py` fails if the two drift apart.
 - The function record (`scripts/arch/jsvec.py`) replays every held vector on the new script before any is added (`add`), and the registry's single test holds the Python to the same vectors.
 
 ## Families
+
+> **Superseded by option B (01dec2026).**  The table's "stay by hand" rows (the number formats' digit writers and parser, the fits on a whole column) were converted under option B: tasks 2 and 3, "Formats, values and dates" and "Counting, ticks, dates, grids, fits" below.
 
 | Family | Definition | Functions in it | State | Commit |
 |---|---|---|---|---|
@@ -53,6 +61,8 @@ One number changed inside Python and is not visible anywhere: `_dash_ts_cost` ad
 
 ### Dates: what is left by hand, and why
 
+> **Superseded by option B (01dec2026).**  Nothing in this section is held twice now.  `dash_g12`, `dash_ms_to_ts_unit`, `dash_ts_unit_to_ms`, `dash_tsnatscale` and `dash_ts_axis_ticks` are the page's alone; the Python names that remain call them through the engine (`_dash_tsnatscale_ticks` is gone; the build asks Stata through `_dash_js_stata`).
+
 | Script function | Why it stays |
 |---|---|
 | `dash_date_units`, `dash_ts_unit_to_ms`, `dash_ms_to_ts_unit`, `dash_stata_number_of`, `dash_stata_value_of`, `dash_unix_ms_to_unit` | conversions between a Stata unit and milliseconds; their Python copies work on whole numpy columns, so the pair is a scalar against a vector, not two copies of one text |
@@ -61,6 +71,8 @@ One number changed inside Python and is not visible anywhere: `_dash_ts_cost` ad
 | `dash_tsnatscale`, `dash_ts_axis_ticks` | entry points: coercion, a table read by key, a try and catch |
 
 ### Counting rules: proof and what is left
+
+> **Superseded by option B (01dec2026).**  The rows below that say "stays by hand" were converted: `dash_natscale` is the page's rule (`_dash_natscale_ticks` calls it), and `dash_invsym_keep` is the page's, in doubles (task 5a; the build's exact-fraction copy is gone).  The numpy column rules named here (weighted percentile, card moments, histogram bins, mband medians) are the page's too.
 
 | Check | Result |
 |---|---|
@@ -85,6 +97,8 @@ The rest of the family, looked at 28nov2026:
 The counting family is closed: six functions in four definitions.
 
 ## The number-format trial (28nov2026)
+
+> **Superseded by option B (01dec2026).**  The trial's limit (the translator could not hold digit text and `Decimal`) does not apply to the engine route: all fifteen format functions, the `f`, `g` and `e` writers and the parser among them, are the page's alone (task 2, "Formats, values and dates" below).
 
 Question: can rules that build and read text have one definition?  The module `scripts.arch.trial4t1.run_fmt` prints the figures.
 
@@ -129,6 +143,8 @@ The maintainer chose (a) on 28nov2026: the helpers and the date writer, no rewri
 
 ### Fits (29nov2026)
 
+> **Superseded by option B (01dec2026).**  The column-based fits this section leaves by hand for speed (least squares, fp, lowess, lpoly, kernels, surfaces) and `dash_invnormal` are the page's alone now (tasks 2 to 5a); their speed on large data is under "For the speed task" and "Conversions" below.
+
 **What plain loops cost.**  The restricted form is loops; numpy does a regression on a whole column in compiled code.  Measured on the regression itself (`_dash_wls` against the trial's loop version of the same arithmetic):
 
 | Rows | numpy | plain loops | Slower by |
@@ -154,6 +170,8 @@ So, by the rule this package adopted for the counting rules (a rule is converted
 `dash_invnormal` stays by hand: Python takes the normal quantile from the standard library's exact routine, the script from a bisection.
 
 ### Small helpers (30nov2026)
+
+> **Superseded by option B (01dec2026).**  The two helpers this section leaves by hand, `dash_key_levels_layout` and `dash_ts_axis_ticks`, are the page's alone (task 2 and task 5a).
 
 The maintainer asked for the small helpers to be converted.  Thirteen pairs now call one definition; two script functions whose callers already passed the definition's own arguments are gone (`dash_contour_fill_levels`, `dash_mband_default_bands`).
 
@@ -184,6 +202,8 @@ Two helpers stay by hand: `dash_key_levels_layout` keys zlabel()'s labels by the
 Blast radius: GitNexus rated `_dash_key_ticks` CRITICAL (42 symbols upstream) and `_dash_minor_rule` HIGH (9); the comparison above was sized for that.
 
 ## What is left: trial 4-T2 (30nov2026)
+
+> **Superseded by option B (01dec2026).**  The 98 pairs this section counts were the reason for option B; all are converted ("Measures": pairs still written twice by hand, 0).
 
 The 98 pairs still written by hand, why the build needs the drawn values, and three ways to consolidate them, measured: `.archplan/arch4-trial-4T2.md`.
 
