@@ -553,10 +553,25 @@ class TestTheMemo:
         dr._dash_js_memo("dash_fmt_text", -0.0, "%9.1f")
         assert len(counted) == 2
 
-    def test_a_call_with_a_list_is_not_remembered(self, counted):
-        dr._dash_js_memo("dash_r_sorted", [3.0, 1.0])
-        dr._dash_js_memo("dash_r_sorted", [3.0, 1.0])
-        assert len(counted) == 2
+    def test_a_call_with_a_column_is_not_remembered(self, counted):
+        col = [3.0, 1.0, 2.0, 5.0, 4.0]
+        assert dr._dash_js_memo("dash_r_sorted", col) == sorted(col)
+        dr._dash_js_memo("dash_r_sorted", col)
+        dr._dash_js_memo("dash_r_sorted", [[3.0, 1.0]])
+        dr._dash_js_memo("dash_r_sorted", [[3.0, 1.0]])
+        assert len(counted) == 4
+
+    def test_a_short_list_of_small_values_is_remembered(self, counted):
+        """Flipped (ARCH-4 task 8): a pair of margins went as a list and so
+        crossed every time, 40 times in the guard build."""
+        a = dr._dash_js_memo("dash_axis_margin_pair", [0.1, 0.2])
+        b = dr._dash_js_memo("dash_axis_margin_pair", (0.1, 0.2))
+        c = dr._dash_js_memo("dash_axis_margin_pair", [0.1, 0.2])
+        assert a == b == c and counted == ["dash_axis_margin_pair"] * 2
+        # an int and its float, a list and its number, are other calls
+        dr._dash_js_memo("dash_r_sorted", [1, 2.0])
+        dr._dash_js_memo("dash_r_sorted", [1.0, 2.0])
+        assert len(counted) == 4
 
     def test_a_caller_changing_the_result_changes_nothing_kept(self, ident, counted):
         first = dr._dash_js_memo(ident, "abc")

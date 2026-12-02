@@ -1471,14 +1471,21 @@ def _dash_js_stata(table, name, *args, arrays="list", also=()):
 
 def _dash_js_memo(name, *args):
     """_dash_js, remembered for the process when every argument is None, a
-    bool, a number or a text (the result is kept as the engine's text and
-    read afresh on each use, so a caller that changes it changes nothing
-    here); otherwise a plain call."""
+    bool, a number, a text or a list or tuple of at most four of those (a
+    pair of margins: an axis asks for the same one many times a build;
+    never a column) -- the result is kept as the engine's text and read
+    afresh on each use, so a caller that changes it changes nothing here;
+    otherwise a plain call."""
     small = (type(None), bool, int, float, str, np.bool_, np.integer,
              np.floating)
-    if not all(isinstance(a, small) for a in args):
+    if not all(isinstance(a, small) or (
+            isinstance(a, (list, tuple)) and len(a) <= 4
+            and all(isinstance(v, small) for v in a)) for a in args):
         return _dash_js(name, *args)
-    key = (name,) + tuple((type(a).__name__, repr(a)) for a in args)
+    key = (name,) + tuple(
+        (type(a).__name__, repr(a)) if isinstance(a, small) else
+        (type(a).__name__,) + tuple((type(v).__name__, repr(v)) for v in a)
+        for a in args)
     memo = _DASH_JS["memo"]
     text = memo.get(key)
     if text is None:
