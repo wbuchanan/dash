@@ -8,7 +8,7 @@
 |---|---|---|
 | TR-6.1 one fixture-provenance test replaces the per-file checks | yes: the 36 per-file tests that asserted the stamp alone are retired (section 5) | `test/test_fixtures_are_committed.py::TestEveryFixtureHasMeta::test_every_fixture_has_meta` runs over every JSON fixture; it now also fails on a stamp key that holds nothing |
 | TR-6.2 helpers imported from test files move to helper modules | yes | 122 modules `test/<x>_helpers.py`, one for each test file other files read from; `test/test_helper_modules.py` fails when a test file reads another test file again |
-| TR-6.2 shared helpers replace the parallel sets | in part (section 3) | `test/common_helpers.py`: nine functions that stood word for word in four or more files (159 copies removed) |
+| TR-6.2 shared helpers replace the parallel sets | in part (section 3); no helper is written twice any more (section 8) | `test/common_helpers.py`: nine functions that stood word for word in four or more files (159 copies removed) |
 | TR-6.3 function map keyed on public stages | not done: a decision for the maintainer (section 4) | |
 | TR-6.4 collection time before and after | yes (section 2) | |
 | Tasks: re-freeze of `test_suite_cases_kept.py` at close, on approval | yes, 02dec2026 | the six retired tests in files it counts were taken out |
@@ -42,7 +42,7 @@ What was safe, and was done:
 
 The lines went up because a moved helper keeps its lines and each test file gains the lines that import its helpers back (its own tests and its served twin still read them from it).
 
-187 exact repeats remain in groups that stand in two or three files, or whose copies read names their own file defines.  Folding those is possible and would be the next step if the targets matter (section 6, question 3).
+187 exact repeats remained after the tidy, in groups that stood in two or three files or whose copies read names their own file defines.  They were folded on the maintainer's instruction of 02dec2026 (section 8).
 
 ## 4. TR-6.3: the function map
 
@@ -116,4 +116,37 @@ Every test that failed under a seeded change before the tidy fails under it afte
 
 1. (Answered 02dec2026: the 36 stamp-only tests are retired.)
 2. TR-6.3: leave the function map keyed on every function (rule 3 held as today), or key it on public stages?
-3. Go on to fold the remaining 187 exact-repeat helpers, or close ARCH-6 with the targets missed as recorded here?
+3. (Answered 02dec2026: no helper may be written twice; done, section 8.)
+
+## 8. No helper is written twice (02dec2026, commit `2dcf9a2b`)
+
+The maintainer's rule: no function has a repeat.  Counted over `test/test_*.py` and `test/*_helpers.py` together (the 187 of section 2 counted test files alone), 127 name-and-body pairs stood in two or more places, 224 copies too many.  All are folded; the count is 0.
+
+| How | What |
+|---|---|
+| One copy in a helper module, the rest import it | helpers that read nothing of their file but imports; 22 new helper modules |
+| One reader in `test/common_helpers.py` | a repository file (`_repo_read`), `dash.ado` (`_ado`), the help (`_help`, `_differences`), `_validate_value_src`, a JSON fixture; every copy read the same file, or its own path, which it now hands over: `_truth = json_reader(_FIXTURE)`, `json_once`, `json_fixture`, `keyed` |
+| One function of the file's own value, bound in each file | `_write_with`, `_svg_in`, `_div_cards`, `_stand_in_with`, `once_in_dir` |
+| One fixture | `fig` is conftest's; `gm` in `common_helpers`; `wd`, `mapper`, `range_cds` in helper modules |
+| One base class | helpers held in several classes of a file; the stand-in classes (`_Context`, `_Calls`, `_ViewportCalls`, `_HttpdStub`, `_OneFigureAndCss`, `_ParsesAScheme`) |
+| The base file's class (`helpers_of`) | six classes of served twin files |
+| Other (a same-meaning copy with wider defaults) | `_kpi`, `_sc`, `_free_port`, `_labelsets` |
+
+Two folds change what a file hands over, with the same result: `_sc` and `_kpi` take the copy whose arguments have defaults, and `test_tick_label_options_p9.py` builds with the format table of `test_axis_titles_p9.py`, which adds a format for `price`, a variable it does not plot.
+
+A helper that carries the mode (`saved`/`served`) is kept as a real function, never bound with `functools.partial`: `scripts/served_tests.py` cannot follow a partial and listed six files' mode-split tests as served whole (their saved-page cases would have been switched off).  That was caught by the list's own check and corrected before the commit; the list is as before but for the two new guard tests.
+
+**Guard.**  `test/test_helper_modules.py::test_no_helper_is_written_twice` fails when a function that is no test stands under one name with one body in two places.
+
+**Measures after.**
+
+| Measure | After the tidy | Now |
+|---|---|---|
+| Exact repeats (test files and helper modules) | 0 |
+| Helper definitions inside test files | 4,991 | 4,695 (target under 2,500: still missed) |
+| Lines in every Python file of `test/` | 358,967 (after the retirement) | 358,706 |
+| Helper modules | 145 |
+
+**Proof.**  Every test id collected before is collected now, less the 36 retired, plus 24 of the guard.  Each of the 929 test files collects alone.  Everyday run: 24,284 passed.  Batch tier, whole: 8,223 passed.  The seeded-change trial was run again on a scratch copy of `2dcf9a2b`: for each of the ten changes the failing set is the one of section 6, test for test (12, 26, 0, 0, 32, 1, 3, 24, 0, 84).  The six served twin files that changed collect, and were not run (the served application is suspended).  Not run: the notebook tier and the Stata certification scripts.
+
+The 4,695 definitions that remain are each the only one of their name and body.  Reaching 2,500 would mean merging helpers whose bodies differ, which changes what tests build (section 3).
