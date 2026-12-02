@@ -956,3 +956,16 @@ Both model baselines re-taken at `0856d16b` under Bokeh 3.9 and 3.8.  No drawn n
 ### Records that changed
 
 None in what is drawn (callback code text only).
+
+## 13. 01dec2026: the Stata-surface and picture baselines re-taken at ARCH-4's close (`44f8f6af`)
+
+`stata.json` (the merge of two runs) and `pixels.json` re-taken at `44f8f6af`.  They had stood since ARCH-1 (`274db527`, amended for row 3), so every page of theirs that carries script text had moved with ARCH-4's callback code, and the masked digests of pages with a transform with the record's wider mask (`2b71fb14`).  What changed in substance was measured against the tree of 27nov2026 (`a3692069`, before ARCH-4), both run on the same day with the same Stata, Chrome and record tools:
+
+- **Stata's side:** of the 1,264 units, every return code, every line of output, every r() and every global is the same.
+- **Pages (796 written):** 214 pages of 106 units differ with callback code left out.  Their drawn numbers differ by at most 1.09e-10 of their column's scale (a contourline's level lines; everything else 1.5e-13 or less).  The plans the callbacks read differ in the ends of the ranges whose Stata ticks they hold (last digits: the page's arithmetic pads the range now) and, on the two `xmtick(##N)`/`xmlabel(##N)` help examples, by the two fixes of 01dec2026 (`8869f52b`, `c67c17d9`).  The filled contour's polygons have their new layout (rows 8 and 10).  The unseeded `jitter()` example differs from run to run, as before.
+- **A regression found by this comparison and fixed first** (`44f8f6af`, BUGS.md): a by() graph's shared-scale rows were held twice in the first panel's plan and not in the others'.
+- **Pictures (338 corpus pages through headless Chrome):** the old tree's pages exported today give the old baseline exactly, so Chrome has not moved.  The exported SVG is the same for 335 pages; the three that differ are the filled contour and the contourline (rows 8 and 10) and the unseeded `jitter()` example.  The dumps of the drawn views differ for 290 pages: 206 only in the ids Bokeh gave its models (fewer are made), 83 in numbers within 1e-9, and the `jitter()` example.
+
+### Records that changed
+
+In substance: `ex-plot_types_tour-0ae0bee7` (contour), `ex-plot_types_tour-efa27326` (contourline), `help-axis_label_options-045ec53a` and `help-axis_label_options-8d890e21` (the two fixes), and last digits as above.
