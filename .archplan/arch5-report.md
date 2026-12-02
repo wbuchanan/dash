@@ -55,7 +55,7 @@ Guard metrics (`.archplan/arch_metrics-arch5.json`, against `arch_metrics-arch4.
 
 - New: `test/test_fit_family.py` (the mappers a row makes; each skeleton per type; recast(); every row's exceptions; the shared readers).
 - Changed readers: `test/table_reads.py` (`mapper_types`) and `scripts/arch/metrics.py` (`plot_types`) count a mapper a row makes; `test_statistical_truth.py` and `test_comments_true.py` read lowess's default and qfitci's note from their compute functions.
-- No test was removed.  **For the maintainer:** the plan's task "mapper unit tests reduced to per-family tests plus one row per type, on approval" is not done.  The candidates are the per-type tests of what the skeletons now do once (the empty line's marks and tag, recast()'s target, the off-date drop) in `test_glyphs.py`, `test_js_fit_refit.py`, `test_recast_refit.py` and `test_polyline_ordering.py`; a list with counts can be drawn up on request.
+- No test was removed.  **For the maintainer:** the plan's task "mapper unit tests reduced to per-family tests plus one row per type, on approval" is not done.  The candidates are listed in `.archplan/arch5-test-reduction.md`: 66 test functions in `test_glyphs.py` and `test_phase4_plots.py`, awaiting approval.
 
 ## 6. Checks at the close
 
